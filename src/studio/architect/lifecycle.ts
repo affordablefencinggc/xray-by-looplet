@@ -4,6 +4,10 @@ import { validateProject, type ArchitectProject } from "./model.ts";
 export type LifecycleStatus = "existing" | "new" | "demolished" | "repaired";
 export type LifecycleRecord = { status: LifecycleStatus; reference: string };
 export type AlterationStatus = LifecycleStatus | "unassigned";
+export type OpeningDemolitionDisposition =
+  | { kind: "retain-void"; reference: string }
+  | { kind: "infill"; reference: string };
+export type RepairBasis = { reference: string; height: number };
 export type AlterationRow = {
   id: string;
   kind: "wall" | "opening" | "slab" | "roof";
@@ -11,7 +15,8 @@ export type AlterationRow = {
   levelId: string;
   status: AlterationStatus;
   reference: string;
-  demolitionDisposition?: { kind: "retain-void"; reference: string };
+  demolitionDisposition?: OpeningDemolitionDisposition;
+  repairBasis?: RepairBasis;
 };
 export type AlterationWarning = {
   code: "new-opening-demolished-host";
@@ -41,20 +46,55 @@ export function setElementLifecycle(
   if (record === null) delete element.lifecycle;
   else element.lifecycle = record;
   if ("wallId" in element && record?.status !== "demolished") delete element.demolitionDisposition;
+  // A changed-repair before state only has meaning while the wall is repaired.
+  if ("layers" in element && record?.status !== "repaired") delete element.repairBasis;
   return validateProject(next);
 }
 
-/** Explicit removal of the fixture while retaining its authored opening cut. */
+const dispositionSchema = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("retain-void"), reference: z.string().trim().min(1).max(500) }).strict(),
+  z.object({ kind: z.literal("infill"), reference: z.string().trim().min(1).max(500) }).strict(),
+]);
+
+/** Explicit authored disposition for a demolished door or window.
+ * retain-void removes the fixture and keeps its authored cut; infill removes the
+ * fixture and closes the cut using only the host wall's own authored layers.
+ * Neither may be inferred: the operator authors one with an explicit reference.
+ */
 export function setOpeningDemolitionDisposition(project: ArchitectProject, id: string,
-  disposition: { kind: "retain-void"; reference: string } | null): ArchitectProject {
+  disposition: OpeningDemolitionDisposition | null): ArchitectProject {
   const next = validateProject(project);
   const opening = next.openings.find(item => item.id === id);
   if (!opening) throw Error("Demolition disposition requires an existing opening.");
   if (disposition === null) delete opening.demolitionDisposition;
   else {
     if (opening.kind === "void" || opening.lifecycle?.status !== "demolished")
-      throw Error("Assign demolished work status to a door or window before retaining its void.");
-    opening.demolitionDisposition = z.object({ kind: z.literal("retain-void"), reference: z.string().trim().min(1).max(500) }).strict().parse(disposition);
+      throw Error("Assign demolished work status to a door or window before retaining or infilling its void.");
+    opening.demolitionDisposition = dispositionSchema.parse(disposition);
+  }
+  return validateProject(next);
+}
+
+const repairBasisInputSchema = z.object({
+  reference: z.string().trim().min(1).max(500),
+  height: z.number().finite().positive().max(1e6),
+}).strict();
+
+/** Explicit authored before-alteration shape for a repair whose geometry changed.
+ * It describes the earlier dimensions of this same wall and is never derived from
+ * the current geometry, a survey or frozen issue history. Without it a repaired
+ * wall keeps its existing unchanged-across-stages meaning.
+ */
+export function setWallRepairBasis(project: ArchitectProject, id: string,
+  basis: RepairBasis | null): ArchitectProject {
+  const next = validateProject(project);
+  const wall = next.walls.find(item => item.id === id);
+  if (!wall) throw Error("A changed-repair before state requires an existing wall.");
+  if (basis === null) delete wall.repairBasis;
+  else {
+    if (wall.lifecycle?.status !== "repaired")
+      throw Error("Assign repaired work status to the wall before recording its changed-repair before state.");
+    wall.repairBasis = repairBasisInputSchema.parse(basis);
   }
   return validateProject(next);
 }
@@ -91,6 +131,7 @@ export function alterationSchedule(project: ArchitectProject): {
         status,
         reference: element.lifecycle?.reference ?? "",
         ...("wallId" in element && element.demolitionDisposition ? { demolitionDisposition: element.demolitionDisposition } : {}),
+        ...("layers" in element && element.repairBasis ? { repairBasis: element.repairBasis } : {}),
       });
       counts[status]++;
       if (status === "new" && host?.lifecycle?.status === "demolished") {
@@ -117,12 +158,13 @@ export function alterationScheduleCsv(project: ArchitectProject): string {
     const safe = /^[\s\u0000-\u001f\u007f-\u009f]*[=+\-@]/u.test(text) ? "'" + text : text;
     return '"' + safe.replace(/"/g, '""') + '"';
   };
-  const headers = ["projectId", "revision", "id", "kind", "name", "levelId", "status", "reference", "draftOnly", "quoteEligible", "demolitionDisposition", "dispositionReference"];
+  const headers = ["projectId", "revision", "id", "kind", "name", "levelId", "status", "reference", "draftOnly", "quoteEligible", "demolitionDisposition", "dispositionReference", "repairBasisReference", "repairBasisHeight"];
   return [
     headers.map(cell).join(","),
     ...schedule.rows.map((row) => [
       project.id, project.revision, row.id, row.kind, row.name, row.levelId,
       row.status, row.reference, schedule.draftOnly, schedule.quoteEligible, row.demolitionDisposition?.kind ?? "", row.demolitionDisposition?.reference ?? "",
+      row.repairBasis?.reference ?? "", row.repairBasis?.height ?? "",
     ].map(cell).join(",")),
   ].join("\r\n") + "\r\n";
 }

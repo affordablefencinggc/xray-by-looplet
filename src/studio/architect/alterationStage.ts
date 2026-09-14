@@ -30,9 +30,9 @@ function fingerprint(p: ArchitectProject): string {
   });
 }
 
-/** Explicit session review: the operator declares that existing/repaired geometry
- * is unchanged across stages at this signature. It cannot reconstruct an earlier
- * shape or validate survey evidence. Reloading should require a new review.
+/** Explicit session review of authored dispositions and before-repair heights,
+ * with other existing/repaired geometry unchanged across stages at this signature.
+ * It cannot infer earlier shapes or validate survey evidence. Reload requires review.
  */
 export function createAlterationBasis(project: ArchitectProject, reference: string): AlterationBasis {
   if (typeof reference !== "string" || !reference.trim() || reference.trim().length > 500) {
@@ -75,6 +75,11 @@ export function resolveAlterationStage(
       blockers.push({ elementId: opening.id, reason: "A demolished opening in a retained wall needs explicit retain-void or authored infill disposition; this resolver cannot invent it." });
     }
   }
+  for (const wall of p.walls) {
+    if (wall.repairBasis && wall.lifecycle?.status !== "repaired") {
+      blockers.push({ elementId: wall.id, reason: "A changed-repair before state belongs to a wall classified as repaired; review the contradictory intent." });
+    }
+  }
   if (blockers.length) return { ready: false, stage, blockers };
 
   const excludedIds: string[] = [];
@@ -84,13 +89,30 @@ export function resolveAlterationStage(
     return included;
   };
   p.walls = p.walls.filter(present);
+  // An authored changed-repair before state restores only that wall's own earlier
+  // authored dimensions. The proposed stage keeps the current authored geometry,
+  // and the canonical project and frozen history are never rewritten.
+  for (const wall of p.walls) {
+    if (stage === "before" && wall.repairBasis) wall.height = wall.repairBasis.height;
+    delete wall.repairBasis;
+  }
   const retainedHosts = new Set(p.walls.map((wall) => wall.id));
   p.openings = p.openings.filter((opening) => {
     if (!retainedHosts.has(opening.wallId)) { excludedIds.push(opening.id); return false; }
-    if (stage === "proposed" && opening.lifecycle!.status === "demolished" && opening.demolitionDisposition?.kind === "retain-void") {
-      opening.kind = "void";
-      delete opening.demolitionDisposition;
-      return true;
+    if (stage === "proposed" && opening.lifecycle!.status === "demolished") {
+      // retain-void keeps the authored cut as an explicit empty aperture.
+      if (opening.demolitionDisposition?.kind === "retain-void") {
+        opening.kind = "void";
+        delete opening.demolitionDisposition;
+        return true;
+      }
+      // Explicit infill closes the aperture: the opening is simply absent, so the
+      // host wall's own authored layers span the former cut. No wall, layer,
+      // assembly or material is invented, and the before stage keeps the fixture.
+      if (opening.demolitionDisposition?.kind === "infill") {
+        excludedIds.push(opening.id);
+        return false;
+      }
     }
     return present(opening);
   });

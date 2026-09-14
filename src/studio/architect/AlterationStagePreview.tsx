@@ -50,7 +50,7 @@ function StageReview({ project, onChange }: StageProps) {
   const confirmBasis = () => {
     invalidateExport();
     if (!confirmed || !reference.trim()) {
-      setError("Enter a reference and confirm the unchanged geometry assumption before reviewing these stages.");
+      setError("Enter a reference and confirm the recorded changes and remaining unchanged geometry before reviewing these stages.");
       return;
     }
     try { setBasis(createAlterationBasis(project, reference.trim())); setError(""); }
@@ -93,13 +93,13 @@ function StageReview({ project, onChange }: StageProps) {
   };
   return <div className="alteration-stage-content">
     <p>Compare before and proposed geometry using the assigned work statuses. This read-only preview does not change your design.</p>
-    <p>Existing and repaired elements use the current geometry in both stages. Review that assumption against your survey and brief; a changed shape needs separate before and proposed records.</p>
+    <p>Existing and repaired elements use current geometry in both stages unless a repaired wall has an explicit before-repair height. Full opening infill uses the host wall layers in the proposed stage. Review these authored records against your survey and brief; other changed shapes need separate supported records.</p>
     <label htmlFor={referenceId}>Survey / brief reference for this review (required)</label>
     <input id={referenceId} value={reference} maxLength={500} placeholder="Document, revision and page or item"
       onChange={(event) => { invalidateExport(); setReference(event.target.value); setBasis(null); setConfirmed(false); setError(""); }} />
     <label className="alteration-stage-confirm">
       <input type="checkbox" checked={confirmed} onChange={(event) => { invalidateExport(); setConfirmed(event.target.checked); setBasis(null); }} />
-      <span>I confirm existing and repaired elements have unchanged geometry between before and proposed.</span>
+      <span>I confirm the recorded infill and before-repair heights, and that other existing and repaired geometry is unchanged between stages.</span>
     </label>
     <button type="button" className="alteration-stage-review" onClick={confirmBasis}>Review stage geometry</button>
     {error && <p className="alteration-stage-error" role="alert">{error}</p>}

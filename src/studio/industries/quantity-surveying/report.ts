@@ -41,13 +41,17 @@ export function csvCell(value: string): string {
   return `"${safe.replace(/"/g, '""')}"`;
 }
 
+/** The exact CSV columns, in export order. Shared with the assistant boundary so an
+ * explanation of the export is grounded in the real header rather than inferred. */
+export const CSV_COLUMNS = ['Hierarchy', 'Hierarchy revision', 'Item reference', 'Quantity', 'Unit', 'Evidence',
+  'Assignment', 'Classification', 'Classification path', 'Source reference status', 'Document ID',
+  'Source SHA-256', 'Source revision', 'Sheet (1-based)', 'Region ID', 'Calibration ID', 'Report status', 'Verified quote eligible'] as const;
+
 /** Exactly one row per actual item, including items directly assigned to a parent. No rollup rows. */
 export function quantityReportCsv(report: QuantityReport): string {
   // Fail rather than produce a partial export if the caller supplied broken hierarchy/source data.
   const checked = filterQuantityReport(report, { assignment: 'all', nodeId: '' });
-  const header = ['Hierarchy', 'Hierarchy revision', 'Item reference', 'Quantity', 'Unit', 'Evidence',
-    'Assignment', 'Classification', 'Classification path', 'Source reference status', 'Document ID',
-    'Source SHA-256', 'Source revision', 'Sheet (1-based)', 'Region ID', 'Calibration ID', 'Report status', 'Verified quote eligible'];
+  const header = [...CSV_COLUMNS];
   const rows = checked.rows.map(row => [checked.hierarchyId, checked.hierarchyRevision, row.id, row.quantity, row.unit,
     row.evidence, row.nodeId === null ? 'Unassigned' : 'Classified', row.nodeId ?? '',
     JSON.stringify(classificationPath(checked, row.nodeId)), row.source === null ? 'Unavailable' : 'Supplied reference; not independently verified',

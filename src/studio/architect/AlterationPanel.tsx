@@ -1,6 +1,6 @@
 import { useId, useMemo, useState } from "react";
 import type { ArchitectProject } from "./model";
-import { alterationSchedule, alterationScheduleCsv, setElementLifecycle, setOpeningDemolitionDisposition } from "./lifecycle";
+import { alterationSchedule, alterationScheduleCsv, setElementLifecycle, setOpeningDemolitionDisposition, setWallRepairBasis } from "./lifecycle";
 import "./alterationPanel.css";
 
 const statuses = ["existing", "new", "demolished", "repaired"] as const;
@@ -24,10 +24,25 @@ function AssignmentEditor({ project, row, onChange }: {
   const [error, setError] = useState("");
   const dispositionId = useId();
   const [dispositionReference, setDispositionReference] = useState(row.demolitionDisposition?.reference ?? "");
-  const retainVoid = (clear: boolean) => {
-    if (!clear && !dispositionReference.trim()) { setError("Enter a reference confirming that the opening void is retained."); return; }
+  const [dispositionKind, setDispositionKind] = useState<"retain-void" | "infill">(row.demolitionDisposition?.kind ?? "retain-void");
+  const [repairHeight, setRepairHeight] = useState(row.repairBasis ? String(row.repairBasis.height) : "");
+  const [repairReference, setRepairReference] = useState(row.repairBasis?.reference ?? "");
+  const repairReferenceId = useId();
+  const saveRepair = (clear: boolean) => {
+    if (!clear && (!repairReference.trim() || !repairHeight.trim() || !Number.isFinite(Number(repairHeight)) || Number(repairHeight) <= 0)) {
+      setError("Enter a positive before-repair height in millimetres and its reference."); return;
+    }
     try {
-      if (!onChange(setOpeningDemolitionDisposition(project, row.id, clear ? null : { kind: "retain-void", reference: dispositionReference.trim() }))) {
+      if (!onChange(setWallRepairBasis(project, row.id, clear ? null : { height: Number(repairHeight), reference: repairReference.trim() }))) {
+        setError("The before-repair basis was not saved. Check the workspace save message and try again."); return;
+      }
+      setError("");
+    } catch (cause) { setError(cause instanceof Error ? cause.message : "The before-repair basis could not be saved."); }
+  };
+  const retainVoid = (clear: boolean) => {
+    if (!clear && !dispositionReference.trim()) { setError("Enter a reference confirming the selected opening disposition."); return; }
+    try {
+      if (!onChange(setOpeningDemolitionDisposition(project, row.id, clear ? null : { kind: dispositionKind, reference: dispositionReference.trim() }))) {
         setError("The opening disposition was not saved. Check the workspace save message and try again."); return;
       }
       setError("");
@@ -65,15 +80,35 @@ function AssignmentEditor({ project, row, onChange }: {
       <button type="button" disabled={row.status === "unassigned"} onClick={() => apply(true)}>Clear assignment</button>
     </div>
     {row.kind === "opening" && row.status === "demolished" && project.openings.some((opening) => opening.id === row.id && (opening.kind === "door" || opening.kind === "window")) && <div className="alteration-disposition">
-      <strong>Demolished opening: retained void</strong>
-      <p>The door or window is removed while the hole in its host wall remains. Record an explicit reference for this intent.</p>
-      <label htmlFor={dispositionId}>Retained-void reference (required)</label>
+      <strong>Demolished opening disposition</strong>
+      <label>Opening disposition
+        <select aria-label="Opening disposition" value={dispositionKind} onChange={(event) => { setDispositionKind(event.target.value as "retain-void" | "infill"); setError(""); }}>
+          <option value="retain-void">Retain empty aperture</option>
+          <option value="infill">Full infill with host wall layers</option>
+        </select>
+      </label>
+      <p>{dispositionKind === "infill" ? "Close the full aperture in the proposed stage using the host wall's existing authored layers. Partial infill and different infill materials are not supported." : "Remove the door or window while retaining the hole in its host wall."}</p>
+      <label htmlFor={dispositionId}>Opening disposition reference (required)</label>
       <textarea id={dispositionId} value={dispositionReference} maxLength={500} rows={2} onChange={(event) => { setDispositionReference(event.target.value); setError(""); }} />
       <div className="alteration-actions">
-        <button type="button" onClick={() => retainVoid(false)}>Save retained void</button>
-        <button type="button" disabled={!row.demolitionDisposition} onClick={() => retainVoid(true)}>Clear void disposition</button>
+        <button type="button" onClick={() => retainVoid(false)}>{dispositionKind === "infill" ? "Save full infill" : "Save retained void"}</button>
+        <button type="button" disabled={!row.demolitionDisposition} onClick={() => retainVoid(true)}>Clear opening disposition</button>
       </div>
-      <p>{row.demolitionDisposition ? `Saved: ${row.demolitionDisposition.reference}` : "No disposition recorded."}</p>
+      <p>{row.demolitionDisposition ? `Saved ${row.demolitionDisposition.kind}: ${row.demolitionDisposition.reference}` : "No disposition recorded."}</p>
+    </div>}
+    {row.kind === "wall" && row.status === "repaired" && <div className="alteration-disposition">
+      <strong>Before-repair wall height</strong>
+      <p>Supply the earlier height of this wall. Its proposed height and layer stack stay as authored. Other changes to the before shape are not supported.</p>
+      <label>Before-repair height (mm)
+        <input type="number" min="0.001" max="1000000" step="any" value={repairHeight} onChange={(event) => { setRepairHeight(event.target.value); setError(""); }} />
+      </label>
+      <label htmlFor={repairReferenceId}>Before-repair reference (required)</label>
+      <textarea id={repairReferenceId} value={repairReference} maxLength={500} rows={2} onChange={(event) => { setRepairReference(event.target.value); setError(""); }} />
+      <div className="alteration-actions">
+        <button type="button" onClick={() => saveRepair(false)}>Save before-repair height</button>
+        <button type="button" disabled={!row.repairBasis} onClick={() => saveRepair(true)}>Clear before-repair basis</button>
+      </div>
+      <p>{row.repairBasis ? `Saved: ${row.repairBasis.height} mm; ${row.repairBasis.reference}` : "No independent before-repair height recorded."}</p>
     </div>}
     {error && <p className="alteration-error" id={errorId} role="alert">{error}</p>}
   </div>;

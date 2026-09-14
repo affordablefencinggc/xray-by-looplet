@@ -52,8 +52,12 @@ test("missing or cleared disposition blocks retained-host stages and invalidates
 
 test("disposition rejects invalid reference, unsupported kind, wrong lifecycle and missing identities atomically", () => {
   const p = fixture(), original = structuredClone(p);
+  // RES-01 supersedes the earlier assertion that "infill" is unrepresentable:
+  // authored infill is now an explicit member alongside retain-void, proven in
+  // alterationInfill.test.ts. Every other rejection is unchanged, and an
+  // unsupported disposition kind must still be refused.
   for (const value of [undefined, { ...disposition, reference: " " }, { ...disposition, reference: "x".repeat(501) },
-    { ...disposition, reference: 42 }, { kind: "infill", reference: "No authored infill" }, { ...disposition, approved: true }]) {
+    { ...disposition, reference: 42 }, { kind: "partial-infill", reference: "Not supported" }, { ...disposition, approved: true }]) {
     assert.throws(() => setOpeningDemolitionDisposition(p, "removed-door", value as typeof disposition));
   }
   assert.throws(() => setOpeningDemolitionDisposition(p, "missing", disposition));

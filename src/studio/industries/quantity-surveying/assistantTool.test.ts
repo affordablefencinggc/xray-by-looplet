@@ -1,8 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { z } from "zod";
-import { classificationInputSchema, type ClassificationInput } from "./classification.ts";
-import { execute, inputSchema, name } from "./assistantTool.ts";
+import { classificationInputSchema, classifyQuantities, type ClassificationInput } from "./classification.ts";
+import { quantityReportCsv } from "./report.ts";
+import { description, execute, inputSchema, name } from "./assistantTool.ts";
 
 function example(): ClassificationInput {
   return {
@@ -91,6 +92,51 @@ test("explicit root/source nulls remain valid and the declaration explains their
   assert.match(schema.properties.nodes.items.properties.parentId.description, /JSON null.*top-level/);
   assert.ok(schema.properties.items.items.properties.source.anyOf.some((part: any) => part.type === "null"));
   assert.match(schema.properties.items.items.properties.source.description, /Do not replace null/);
+});
+
+// QS-01: both recorded answer failures were inferences the payload never supplied.
+// These bind the explanation to the actual export instead of the model's guess.
+test("result carries the real CSV columns so an explanation never has to infer them", () => {
+  const result = execute(example());
+  const header = quantityReportCsv(classifyQuantities(example())).split("\r\n")[0]
+    .split('","').map(cell => cell.replace(/^"|"$/g, ""));
+  assert.deepEqual(result.reportContract.csvColumns, header,
+    "assistant-visible CSV columns must match the bytes quantityReportCsv actually writes");
+  assert.ok(result.reportContract.csvColumns.includes("Classification path"),
+    "the ancestor path column is the fact the failed answer denied existed");
+  assert.ok(result.reportContract.csvColumns.includes("Classification"));
+});
+
+test("result states item-once aggregation, not disjoint evidence, as why inclusive totals are safe", () => {
+  const contract = execute(example()).reportContract;
+  assert.match(contract.rollupOverlapRule, /INCLUSIVE/);
+  assert.match(contract.rollupOverlapRule, /never be added together/i);
+  assert.match(contract.rollupOverlapRule, /not from units or evidence classes being disjoint/i);
+  assert.match(contract.totalsRule, /exactly once/);
+  assert.match(contract.csvRowRule, /no rollup, subtotal or ancestor records/i);
+  assert.match(contract.csvHierarchyRule, /Classification path/);
+});
+
+// The overlap the explanation must describe: building.rollup re-counts wall's two items.
+test("inclusive rollup demonstrably re-counts descendant items rather than adding new ones", () => {
+  const result = execute(example());
+  const building = result.nodes.find(node => node.id === "building")!;
+  const wall = result.nodes.find(node => node.id === "wall")!;
+  const area = (rows: typeof building.rollup) => rows.find(row => row.unit === "m2")!;
+  assert.equal(area(wall.direct).quantity, "0.3");
+  assert.equal(area(building.rollup).quantity, "0.3");
+  assert.equal(building.direct.some(row => row.unit === "m2"), false,
+    "building holds no direct m2 item, so its 0.3 m2 is entirely wall's items re-counted");
+  assert.equal(result.totals.find(row => row.unit === "m2" && row.evidence === "sample")!.quantity, "0.3",
+    "summing wall 0.3 + building 0.3 would double-count; the item-once total stays 0.3");
+});
+
+test("tool description explains the CSV and overlap mechanism it previously only asserted", () => {
+  assert.match(description, /one record per actual item/i);
+  assert.match(description, /no rollup records/i);
+  assert.match(description, /classification path/i);
+  assert.match(description, /never be added together/i);
+  assert.match(description, /counted exactly once, not because units or evidence classes are disjoint/i);
 });
 
 test("failed live placeholder arguments are rejected with nullable alternatives, never repaired silently", () => {

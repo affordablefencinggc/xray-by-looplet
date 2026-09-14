@@ -27,10 +27,22 @@ export const layerSchema = z
     wastePercent: z.number().min(0).max(100),
   })
   .strict();
+/** Authored before-alteration shape for a repair whose geometry changes.
+ * It records only the earlier dimensions of this same authored wall; it never
+ * reconstructs a survey, rewrites frozen issue history or invents an assembly.
+ * Absent, a repaired element keeps its unchanged-across-stages meaning.
+ */
+export const repairBasisSchema = z
+  .object({
+    reference: z.string().trim().min(1).max(500),
+    height: positive,
+  })
+  .strict();
 const wallSchema = z
   .object({
     ...entity,
     lifecycle,
+    repairBasis: repairBasisSchema.optional(),
     levelId: id,
     name: z.string().min(1).max(120),
     a: point,
@@ -43,7 +55,13 @@ const openingSchema = z
   .object({
     ...entity,
     lifecycle,
-    demolitionDisposition: z.object({ kind: z.literal("retain-void"), reference: z.string().trim().min(1).max(500) }).strict().optional(),
+    // Explicit authored intent for a demolished door/window in a retained wall.
+    // retain-void keeps the authored cut; infill closes it using only the host
+    // wall's own authored layers. Neither is ever inferred by a resolver.
+    demolitionDisposition: z.discriminatedUnion("kind", [
+      z.object({ kind: z.literal("retain-void"), reference: z.string().trim().min(1).max(500) }).strict(),
+      z.object({ kind: z.literal("infill"), reference: z.string().trim().min(1).max(500) }).strict(),
+    ]).optional(),
     wallId: id,
     tag: z.string().min(1).max(30),
     kind: z.enum(["door", "window", "void"]),
@@ -233,6 +251,10 @@ export function validateProject(value: unknown): ArchitectProject {
     }
   for (const w of p.walls) {
     if (distance(w.a, w.b) < 1) throw Error("A wall must be at least 1 mm long.");
+    // A before-alteration shape is meaningless unless the wall is authored as
+    // repaired; it must never silently survive a later classification change.
+    if (w.repairBasis && w.lifecycle?.status !== "repaired")
+      throw Error("A changed-repair before state requires a wall classified as repaired.");
     if (new Set(w.layers.map((l) => l.id)).size !== w.layers.length)
       throw Error("Duplicate wall layer.");
     for (const l of w.layers)

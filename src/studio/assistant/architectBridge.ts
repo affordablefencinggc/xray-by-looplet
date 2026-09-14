@@ -163,7 +163,10 @@ export const architectEditOperationSchema = z.discriminatedUnion("kind", [
     reference: z.string().trim().min(1).max(500),
   }).strict().nullable() }).strict(),
   z.object({ kind: z.literal("set-opening-disposition"), id, disposition: z.object({
-    kind: z.literal("retain-void"), reference: z.string().trim().min(1).max(500),
+    kind: z.enum(["retain-void", "infill"]), reference: z.string().trim().min(1).max(500),
+  }).strict().nullable() }).strict(),
+  z.object({ kind: z.literal("set-wall-repair-basis"), id, basis: z.object({
+    heightMm: positive, reference: z.string().trim().min(1).max(500),
   }).strict().nullable() }).strict(),
   /** Removes one entity by ID. Removing a wall also removes its hosted openings and dimensions; a level must be empty first. */
   z.object({ kind: z.literal("remove"), id }).strict(),
@@ -292,17 +295,27 @@ function prepareArchitectEditsDraft(project: ArchitectProject, input: unknown, m
       if (operation.lifecycle === null) delete element.lifecycle;
       else element.lifecycle = operation.lifecycle;
       if ("wallId" in element && operation.lifecycle?.status !== "demolished") delete element.demolitionDisposition;
+      if ("layers" in element && operation.lifecycle?.status !== "repaired") delete element.repairBasis;
       change(ENTITY_KIND[key], element.id);
       notices.push(`Element ${element.id}: lifecycle ${element.lifecycle?.status ?? "unassigned"}. Authored classification only; quantities are not phase-filtered and this is not verified survey evidence.`);
     } else if (operation.kind === "set-opening-disposition") {
       const opening = find("openings", operation.id, "opening");
       if (operation.disposition === null) delete opening.demolitionDisposition;
       else {
-        if (opening.kind === "void" || opening.lifecycle?.status !== "demolished") throw Error("Retain-void requires a demolished door or window.");
+        if (opening.kind === "void" || opening.lifecycle?.status !== "demolished") throw Error("Demolition disposition requires a demolished door or window.");
         opening.demolitionDisposition = operation.disposition;
       }
       change("opening", opening.id);
-      notices.push(`Opening ${opening.id}: ${operation.disposition ? "retain authored void after fixture demolition" : "demolition disposition cleared"}. No infill, source verification or procurement is inferred.`);
+      notices.push(`Opening ${opening.id}: ${operation.disposition?.kind === "infill" ? "explicit full infill using the host wall's authored layers" : operation.disposition ? "retain authored void after fixture demolition" : "demolition disposition cleared"}. No infill, source verification or procurement is inferred.`);
+    } else if (operation.kind === "set-wall-repair-basis") {
+      const wall = find("walls", operation.id, "wall");
+      if (operation.basis === null) delete wall.repairBasis;
+      else {
+        if (wall.lifecycle?.status !== "repaired") throw Error("A before-repair height requires repaired work status.");
+        wall.repairBasis = { height: operation.basis.heightMm, reference: operation.basis.reference };
+      }
+      change("wall", wall.id);
+      notices.push(`Wall ${wall.id}: ${operation.basis ? "authored before-repair height recorded; proposed height unchanged" : "before-repair basis cleared"}. No survey verification or quantity approval is inferred.`);
     } else if (operation.kind === "set-opening") {
       const patch = defined({ offset: operation.offsetMm, width: operation.widthMm, height: operation.heightMm, sill: operation.sillMm, tag: operation.tag, hinge: operation.hinge, swing: operation.swing });
       requireChange(patch, "Changing an opening");
