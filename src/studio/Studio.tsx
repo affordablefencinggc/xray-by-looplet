@@ -1,10 +1,14 @@
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { MessageSquareText, Send, X } from "lucide-react";
 import { pickAndRunTakeoff } from "./engine";
 import { useStudio, type Pane } from "./store";
 import { buildLoopletQuoteLines, pushToLoopletCrm } from "./crmBridge";
 import { handleStudioKeyDown, shouldIgnoreShortcuts } from "./shortcuts";
+import { askStudioAssistant, type AssistantMessage } from "./assistant";
 
-const SourceModelViewer = lazy(() => import("./SourceModelViewer").then((module) => ({ default: module.SourceModelViewer })));
+const SourceModelViewer = lazy(() =>
+  import("./SourceModelViewer").then((module) => ({ default: module.SourceModelViewer })),
+);
 
 const PANES: { id: Pane; label: string }[] = [
   { id: "overview", label: "Overview" },
@@ -20,6 +24,9 @@ const PANES: { id: Pane; label: string }[] = [
 
 export function Studio() {
   const s = useStudio();
+  const [chatOpen, setChatOpen] = useState(false);
+  const [mobileLeftOpen, setMobileLeftOpen] = useState(false);
+  const [mobileRightOpen, setMobileRightOpen] = useState(false);
   // Global keyboard shortcuts for tool switching and navigation
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -36,7 +43,7 @@ export function Studio() {
           commitPending: s.commitPending,
           pendingLength: s.pending.length,
         },
-        PANES
+        PANES,
       );
     };
 
@@ -49,18 +56,26 @@ export function Studio() {
       const r = await pickAndRunTakeoff();
       if (r.name) s.setPlan(r.name, r.takeoff, r.model, r.sourcePreviewUrl, r.note);
     } catch (err) {
-      s.setPlan(s.planName ?? "", null, null, null, err instanceof Error ? err.message : String(err));
+      s.setPlan(
+        s.planName ?? "",
+        null,
+        null,
+        null,
+        err instanceof Error ? err.message : String(err),
+      );
     }
   }
 
   return (
-    <div className="flex h-dvh flex-col bg-bg text-ink">
-      <header className="flex items-center gap-2.5 border-b border-line bg-header px-3 py-2">
-        <div className="flex min-w-0 items-center gap-2 font-mono text-[11px] tracking-[0.12em]">
-          <span className="grid size-7 shrink-0 place-items-center rounded-full bg-navy text-[10px] text-paper">XR</span>
+    <div className="studio-app flex h-dvh flex-col bg-bg text-ink">
+      <header className="studio-header flex items-center gap-2.5 border-b border-line bg-header px-3 py-2">
+        <div className="studio-brand flex min-w-0 items-center gap-2 font-mono text-[11px] tracking-[0.12em]">
+          <span className="grid size-7 shrink-0 place-items-center rounded-full bg-navy text-[10px] text-paper">
+            XR
+          </span>
           <span className="hidden truncate sm:inline">X-RAY BY LOOPLET</span>
         </div>
-        <nav className="flex flex-1 justify-center gap-0.5" aria-label="Panes">
+        <nav className="studio-nav flex flex-1 justify-center gap-0.5" aria-label="Panes">
           {PANES.map((p) => (
             <button
               key={p.id}
@@ -72,8 +87,52 @@ export function Studio() {
             </button>
           ))}
         </nav>
-        <div className="ml-auto flex items-center gap-2">
-          <button type="button" className="pill" aria-pressed={s.capsOpen} onClick={() => s.toggle("capsOpen")}>
+        <div className="studio-actions ml-auto flex items-center gap-2">
+          <button
+            type="button"
+            className="pill mobile-rail-trigger"
+            aria-pressed={mobileLeftOpen}
+            onClick={() => {
+              setChatOpen(false);
+              setMobileRightOpen(false);
+              setMobileLeftOpen((open) => !open);
+            }}
+          >
+            Pages
+          </button>
+          <button
+            type="button"
+            className="pill mobile-rail-trigger"
+            aria-pressed={mobileRightOpen}
+            onClick={() => {
+              setChatOpen(false);
+              if (s.rightCollapsed) s.toggle("rightCollapsed");
+              setMobileLeftOpen(false);
+              setMobileRightOpen((open) => !open);
+            }}
+          >
+            Details
+          </button>
+          <button
+            type="button"
+            className="pill studio-chat-trigger"
+            aria-haspopup="dialog"
+            aria-expanded={chatOpen}
+            onClick={() => {
+              setMobileLeftOpen(false);
+              setMobileRightOpen(false);
+              setChatOpen((open) => !open);
+            }}
+          >
+            <MessageSquareText size={15} aria-hidden="true" />
+            <span>AI chat</span>
+          </button>
+          <button
+            type="button"
+            className="pill"
+            aria-pressed={s.capsOpen}
+            onClick={() => s.toggle("capsOpen")}
+          >
             Capabilities
           </button>
           <button type="button" className="pill-dark" onClick={() => void openPlan()}>
@@ -82,77 +141,110 @@ export function Studio() {
         </div>
       </header>
 
-      <div className="flex items-center gap-2 px-3 py-2 font-mono text-[10px] tracking-[0.18em] text-muted">
-        {s.pane === "model" && (
-          <>
-            SOURCE-LINKED MODEL
-          </>
-        )}
-        {s.pane === "measure" && <>MEASURE · scale first · then length / area / count</>}
-        {s.pane === "sketch" && <>SKETCH · manual traces only · never quantities</>}
-        {s.pane === "overview" && <>STUDIO · evidence-first takeoff</>}
-        {s.pane === "sheets" && <>SHEETS · {s.planName ?? "no plan"}</>}
-        {s.pane === "components" && <>COMPONENTS · open-ended trades</>}
-        {s.pane === "review" && <>REVIEW · flags from missing evidence</>}
-        {s.pane === "cost" && <>COST · BOM from measured markups only</>}
-        {s.pane === "proof" && <>PROOF · export the evidence pack</>}
-      </div>
-
       <div
-        className={`grid min-h-0 flex-1 ${s.lifted ? "grid-cols-1" : s.rightCollapsed ? "grid-cols-[168px_1fr]" : "grid-cols-[168px_minmax(0,1fr)_260px]"}`}
+        className={`studio-grid grid min-h-0 flex-1 ${s.rightCollapsed ? "grid-cols-[168px_minmax(0,1fr)_34px]" : "grid-cols-[168px_minmax(0,1fr)_260px]"}`}
+        data-lifted={s.lifted}
+        data-right-collapsed={s.rightCollapsed}
+        data-mobile-left-open={mobileLeftOpen}
+        data-mobile-right-open={mobileRightOpen}
       >
-        {!s.lifted && (
-          <aside className="overflow-auto border-r border-line p-3">
-            <h2 className="kicker mb-2">
-            Plan pages <span className="float-right">{pageCount(s.takeoff) || "—"}</span>
-            </h2>
-            <div className="mb-2 flex gap-1">
-              <button type="button" className="pill" onClick={() => void openPlan()}>
-                Open plan
-              </button>
-              <button type="button" className="pill" onClick={() => s.setSheet(0)}>
-                First page
-              </button>
-            </div>
-            {Array.from({ length: pageCount(s.takeoff) }, (_, page) => (
-              <button key={page} type="button" className={`sheet-btn ${s.sheet === page ? "active" : ""}`} onClick={() => s.setSheet(page)}>
-                Page {String(page + 1).padStart(2, "0")}
-              </button>
-            ))}
-            {pageCount(s.takeoff) === 0 && <p className="rounded-lg bg-card px-3 py-2 text-muted">No plan pages loaded.</p>}
-            <h2 className="kicker mt-4">
-              Evidence layers <span className="float-right">Live</span>
-            </h2>
-            <p className="mt-2 flex justify-between text-muted">
-              Measurements <b className="text-ink">{s.markups.filter((m) => m.kind !== "sketch").length}</b>
-            </p>
-            <p className="flex justify-between text-muted">
-              Takeoff evidence <b className="text-ink">{s.markups.length}</b>
-            </p>
-            <p className="flex justify-between text-muted">
-              Review flags <b className="text-ink">{s.scaleM === 1 && s.markups.length ? 1 : 0}</b>
-            </p>
-          </aside>
+        {(mobileLeftOpen || mobileRightOpen) && (
+          <button
+            className="mobile-rail-backdrop"
+            type="button"
+            aria-label="Close side panel"
+            onClick={() => {
+              setMobileLeftOpen(false);
+              setMobileRightOpen(false);
+            }}
+          />
         )}
+        <aside
+          className="studio-left-rail overflow-auto border-r border-line p-3"
+          aria-label="Project information, plan pages and evidence layers"
+        >
+          <ProjectInfo />
+          <h2 className="kicker mb-2">
+            Plan pages <span className="float-right">{pageCount(s.takeoff) || "—"}</span>
+          </h2>
+          <div className="mb-2 flex gap-1">
+            <button type="button" className="pill" onClick={() => void openPlan()}>
+              Open plan
+            </button>
+            <button type="button" className="pill" onClick={() => s.setSheet(0)}>
+              First page
+            </button>
+          </div>
+          {Array.from({ length: pageCount(s.takeoff) }, (_, page) => (
+            <button
+              key={page}
+              type="button"
+              className={`sheet-btn ${s.sheet === page ? "active" : ""}`}
+              onClick={() => s.setSheet(page)}
+            >
+              Page {String(page + 1).padStart(2, "0")}
+            </button>
+          ))}
+          {pageCount(s.takeoff) === 0 && (
+            <p className="rounded-lg bg-card px-3 py-2 text-muted">No plan pages loaded.</p>
+          )}
+          <h2 className="kicker mt-4">
+            Evidence layers <span className="float-right">Live</span>
+          </h2>
+          <p className="mt-2 flex justify-between text-muted">
+            Measurements{" "}
+            <b className="text-ink">{s.markups.filter((m) => m.kind !== "sketch").length}</b>
+          </p>
+          <p className="flex justify-between text-muted">
+            Takeoff evidence <b className="text-ink">{s.markups.length}</b>
+          </p>
+          <p className="flex justify-between text-muted">
+            Review flags <b className="text-ink">{s.scaleM === 1 && s.markups.length ? 1 : 0}</b>
+          </p>
+        </aside>
 
-        <section className={`flex min-w-0 flex-col gap-2.5 ${s.lifted ? "overflow-hidden p-0" : "overflow-auto p-3"}`}>
-          {s.pane === "overview" && <Overview />}
-          {s.pane === "sheets" && <SheetsPane />}
-          {s.pane === "measure" && <MeasurePane />}
-          {s.pane === "sketch" && <SketchPane />}
-          {s.pane === "components" && <ComponentsPane />}
-          {s.pane === "model" && <ModelPane />}
-          {s.pane === "review" && <ReviewPane />}
-          {s.pane === "cost" && <CostPane />}
-          {s.pane === "proof" && <ProofPane />}
+        <section
+          className={`studio-workspace relative flex min-w-0 flex-col gap-2.5 ${s.lifted ? "overflow-hidden p-0" : "overflow-hidden p-3"}`}
+        >
+          <WorkspaceHeading pane={s.pane} planName={s.planName} />
+          <div
+            className={`studio-pane-content flex min-h-0 min-w-0 flex-1 flex-col gap-2.5 ${s.lifted ? "overflow-hidden" : "overflow-auto"}`}
+          >
+            {s.pane === "overview" && <Overview />}
+            {s.pane === "sheets" && <SheetsPane />}
+            {s.pane === "measure" && <MeasurePane />}
+            {s.pane === "sketch" && <SketchPane />}
+            {s.pane === "components" && <ComponentsPane />}
+            {s.pane === "model" && <ModelPane />}
+            {s.pane === "review" && <ReviewPane />}
+            {s.pane === "cost" && <CostPane />}
+            {s.pane === "proof" && <ProofPane />}
+          </div>
+          {chatOpen && <AssistantChat onClose={() => setChatOpen(false)} />}
         </section>
 
-        {!s.lifted && !s.rightCollapsed && <RightRail />}
+        {s.rightCollapsed ? (
+          <div className="studio-rail-reopen border-l border-line p-1.5">
+            <button
+              type="button"
+              className="rail-reopen-button"
+              aria-label="Expand readiness rail"
+              onClick={() => s.toggle("rightCollapsed")}
+            >
+              ‹
+            </button>
+          </div>
+        ) : (
+          <RightRail />
+        )}
       </div>
 
-      <footer className="flex flex-wrap gap-3.5 border-t border-line px-3 py-1.5 font-mono text-[10px] tracking-wider text-muted">
+      <footer className="studio-footer flex flex-wrap gap-3.5 border-t border-line px-3 py-1.5 font-mono text-[10px] tracking-wider text-muted">
         <span>Mode {s.pane} readiness</span>
-        <span>Page {pageCount(s.takeoff) ? Math.min(s.sheet + 1, pageCount(s.takeoff)) : "—"} / {pageCount(s.takeoff) || "—"}</span>
+        <span>
+          Page {pageCount(s.takeoff) ? Math.min(s.sheet + 1, pageCount(s.takeoff)) : "—"} /{" "}
+          {pageCount(s.takeoff) || "—"}
+        </span>
         <span>Markups {s.markups.length}</span>
         <span>Evidence-first — quantities never re-derived here</span>
         <span>{s.planName ?? "no plan"}</span>
@@ -163,9 +255,206 @@ export function Studio() {
   );
 }
 
+function WorkspaceHeading({ pane, planName }: { pane: Pane; planName: string | null }) {
+  const title = PANES.find((item) => item.id === pane)?.label ?? "Studio";
+  const descriptor: Record<Pane, string> = {
+    overview: "Evidence-first takeoff",
+    sheets: `Source pages${planName ? ` · ${planName}` : " · no plan loaded"}`,
+    measure: "Set scale, then measure length, area, or count",
+    sketch: "Manual traces stay separate from takeoff quantities",
+    components: "Open-ended trades, grounded in the sheet",
+    model: "Source-linked model · no sample geometry",
+    review: "Flags from missing or unconfirmed evidence",
+    cost: "Quote lines use measured markups only",
+    proof: "Export the evidence behind this takeoff",
+  };
+
+  return (
+    <div className="workspace-heading flex items-end justify-between gap-4">
+      <div className="min-w-0">
+        <div className="kicker">X-Ray studio / {title}</div>
+        <p className="mt-1 truncate text-muted">{descriptor[pane]}</p>
+      </div>
+      <span className="hidden shrink-0 font-mono text-[10px] tracking-[0.14em] text-muted xl:block">
+        SOURCE LINKED · REVIEWABLE
+      </span>
+    </div>
+  );
+}
+
+function ProjectInfo() {
+  const s = useStudio();
+  const pages = pageCount(s.takeoff);
+  const extension = s.planName?.split(".").pop()?.toUpperCase();
+  const pageLabel = pages ? `${pages} ${pages === 1 ? "page" : "pages"}` : "Pages pending";
+  return (
+    <section className="project-info" aria-label="Current project">
+      <div className="project-info-top">
+        <span className="kicker">Project</span>
+        <span className={`project-status ${s.planName ? "loaded" : "empty"}`}>
+          <span aria-hidden="true" />
+          {s.planName ? "Loaded" : "No plan"}
+        </span>
+      </div>
+      <h2 title={s.planName ?? undefined}>{s.planName ?? "Start a project"}</h2>
+      <p>
+        {s.planName
+          ? `${extension || "SOURCE"} · ${pageLabel}`
+          : "Open a PDF, DXF, SVG, or IFC plan to see project details here."}
+      </p>
+      {s.planName && <small>{s.engineNote}</small>}
+    </section>
+  );
+}
+
+function AssistantChat({ onClose }: { onClose: () => void }) {
+  const s = useStudio();
+  const [messages, setMessages] = useState<AssistantMessage[]>([]);
+  const [draft, setDraft] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const endRef = useRef<HTMLDivElement>(null);
+  const counts = {
+    planLoaded: Boolean(s.planName),
+    page: s.sheet + 1,
+    pageCount: pageCount(s.takeoff),
+    entityCount: recordArray(s.takeoff, "entities").length,
+    componentCount: s.model?.objects.length ?? 0,
+    markupCount: s.markups.length,
+  };
+
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ block: "end", behavior: "smooth" });
+  }, [messages, busy, error]);
+
+  async function send(text: string) {
+    const content = text.trim();
+    if (!content || busy) return;
+    const previous = messages;
+    const conversation = [...previous, { role: "user" as const, content }].slice(-10);
+    setMessages(conversation);
+    setDraft("");
+    setError(null);
+    setBusy(true);
+    try {
+      const result = await askStudioAssistant({
+        data: { messages: conversation, context: counts },
+      });
+      if (!result.ok) throw new Error(result.error);
+      setMessages((current) =>
+        [...current, { role: "assistant" as const, content: result.text }].slice(-10),
+      );
+    } catch {
+      setMessages(previous);
+      setDraft(content);
+      setError("I couldn't reach AI chat. Check that the assistant is available, then try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <section
+      className="assistant-chat"
+      role="dialog"
+      aria-modal="false"
+      aria-labelledby="assistant-chat-title"
+    >
+      <header className="assistant-chat-header">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <span className="assistant-chat-mark">
+            <MessageSquareText size={16} aria-hidden="true" />
+          </span>
+          <div className="min-w-0">
+            <h2 id="assistant-chat-title">AI chat</h2>
+            <p>For this takeoff</p>
+          </div>
+        </div>
+        <button className="chat-close" type="button" onClick={onClose} aria-label="Close AI chat">
+          <X size={17} />
+        </button>
+      </header>
+      <div className="assistant-chat-privacy">
+        Uses visible takeoff counts and your messages. The plan file and drawing are not sent.
+      </div>
+      <div className="assistant-chat-messages" aria-live="polite" aria-relevant="additions text">
+        {messages.length === 0 ? (
+          <div className="assistant-chat-welcome">
+            <span className="kicker">X-RAY ASSISTANT</span>
+            <h3>What would you like to understand?</h3>
+            <p>
+              I can explain the current takeoff state and help you navigate the evidence. Quantities
+              remain tied to X-Ray’s source and measurements.
+            </p>
+            <div className="assistant-prompts">
+              {[
+                "Explain the current model status",
+                "What evidence is still missing?",
+                "How do I measure an area?",
+              ].map((prompt) => (
+                <button key={prompt} type="button" onClick={() => setDraft(prompt)}>
+                  {prompt}
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : (
+          messages.map((message, index) => (
+            <div className={`assistant-message ${message.role}`} key={`${message.role}-${index}`}>
+              <span className="assistant-message-role">
+                {message.role === "user" ? "You" : "Assistant"}
+              </span>
+              <p>{message.content}</p>
+            </div>
+          ))
+        )}
+        {busy && (
+          <div className="assistant-thinking" role="status">
+            Thinking…
+          </div>
+        )}
+        {error && (
+          <p className="assistant-chat-error" role="alert">
+            {error}
+          </p>
+        )}
+        <div ref={endRef} />
+      </div>
+      <form
+        className="assistant-chat-composer"
+        onSubmit={(event) => {
+          event.preventDefault();
+          void send(draft);
+        }}
+      >
+        <textarea
+          rows={2}
+          maxLength={1400}
+          aria-label="Message the X-Ray assistant"
+          placeholder="Ask about this takeoff…"
+          value={draft}
+          onChange={(event) => setDraft(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === "Enter" && !event.shiftKey) {
+              event.preventDefault();
+              void send(draft);
+            }
+          }}
+        />
+        <button type="submit" disabled={!draft.trim() || busy} aria-label="Send message">
+          <Send size={16} />
+        </button>
+      </form>
+      <div className="assistant-chat-footnote">
+        AI answers can be wrong. Verify quantities against source evidence.
+      </div>
+    </section>
+  );
+}
+
 function Stat({ k, v, n }: { k: string; v: string; n: string }) {
   return (
-    <div className="rounded-2xl bg-card px-3.5 py-3">
+    <div className="studio-stat rounded-2xl bg-card px-3.5 py-3">
       <div className="kicker">{k}</div>
       <b className="mt-1 block text-[28px] tracking-tight">{v}</b>
       <small className="text-muted">{n}</small>
@@ -180,13 +469,22 @@ function Overview() {
   return (
     <>
       <p className="max-w-prose text-muted">
-        Source evidence and deterministic quantities stay connected to the plan. The interactive model contains only
-        placed components returned by the CAD/IFC adapter; it does not fill gaps with a sample building.
+        Source evidence and deterministic quantities stay connected to the plan. The interactive
+        model contains only placed components returned by the CAD/IFC adapter; it does not fill gaps
+        with a sample building.
       </p>
       <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
         <Stat k="Plan source" v={s.planName ? "Loaded" : "None"} n={s.engineNote} />
-        <Stat k="Extracted entities" v={String(entities.length)} n="From the deterministic takeoff" />
-        <Stat k="Manual geometry" v={String(s.markups.length)} n="Measured lines, areas and markers" />
+        <Stat
+          k="Extracted entities"
+          v={String(entities.length)}
+          n="From the deterministic takeoff"
+        />
+        <Stat
+          k="Manual geometry"
+          v={String(s.markups.length)}
+          n="Measured lines, areas and markers"
+        />
         <Stat k="Placed components" v={String(modelParts)} n="Source-linked CAD/IFC instances" />
       </div>
       <ModelViewer model={s.model} planName={s.planName} />
@@ -198,7 +496,10 @@ function SheetsPane() {
   const s = useStudio();
   return (
     <>
-      <p className="text-muted">Page {s.sheet + 1} from the selected source. Original PDF and SVG files open in their native viewer.</p>
+      <p className="text-muted">
+        Page {s.sheet + 1} from the selected source. Original PDF and SVG files open in their native
+        viewer.
+      </p>
       <SourceDrawingPane />
     </>
   );
@@ -209,22 +510,56 @@ function SourceDrawingPane() {
   const extension = s.planName?.split(".").pop()?.toLowerCase() ?? "";
   const page = Math.min(s.sheet + 1, Math.max(1, pageCount(s.takeoff)));
   if (!s.planName) {
-    return <div className="grid min-h-[320px] flex-1 place-items-center rounded-[18px] border border-dashed border-line bg-card p-8 text-center text-muted">Open a plan to view its original pages here.</div>;
+    return (
+      <div className="grid min-h-[320px] flex-1 place-items-center rounded-[18px] border border-dashed border-line bg-card p-8 text-center text-muted">
+        Open a plan to view its original pages here.
+      </div>
+    );
   }
   if (!s.sourcePreviewUrl) {
-    return <div className="grid min-h-[320px] flex-1 place-items-center rounded-[18px] border border-line bg-card p-8 text-center"><div><p className="font-medium">{s.planName}</p><p className="mt-2 text-muted">The source is loaded in the desktop engine. Its page preview is unavailable in this view.</p></div></div>;
+    return (
+      <div className="grid min-h-[320px] flex-1 place-items-center rounded-[18px] border border-line bg-card p-8 text-center">
+        <div>
+          <p className="font-medium">{s.planName}</p>
+          <p className="mt-2 text-muted">
+            The source is loaded in the desktop engine. Its page preview is unavailable in this
+            view.
+          </p>
+        </div>
+      </div>
+    );
   }
   if (extension === "pdf" || extension === "svg") {
-    const source = extension === "pdf" ? `${s.sourcePreviewUrl}#page=${page}&toolbar=1` : s.sourcePreviewUrl;
-    return <div className="relative min-h-[320px] flex-1 overflow-hidden rounded-[18px] border border-line bg-white lg:min-h-[480px]">
-      <iframe title={`${s.planName}, page ${page}`} className="absolute inset-0 size-full bg-white" src={source} sandbox="allow-same-origin" referrerPolicy="no-referrer" />
-    </div>;
+    const source =
+      extension === "pdf" ? `${s.sourcePreviewUrl}#page=${page}&toolbar=1` : s.sourcePreviewUrl;
+    return (
+      <div className="relative min-h-[320px] flex-1 overflow-hidden rounded-[18px] border border-line bg-white lg:min-h-[480px]">
+        <iframe
+          title={`${s.planName}, page ${page}`}
+          className="absolute inset-0 size-full bg-white"
+          src={source}
+          sandbox="allow-same-origin"
+          referrerPolicy="no-referrer"
+        />
+      </div>
+    );
   }
-  return <div className="grid min-h-[320px] flex-1 place-items-center rounded-[18px] border border-line bg-card p-8 text-center"><div><p className="font-medium">{s.planName}</p><p className="mt-2 text-muted">This source format has no built-in page viewer here. Use Model to orbit and inspect any placed CAD/IFC components.</p></div></div>;
+  return (
+    <div className="grid min-h-[320px] flex-1 place-items-center rounded-[18px] border border-line bg-card p-8 text-center">
+      <div>
+        <p className="font-medium">{s.planName}</p>
+        <p className="mt-2 text-muted">
+          This source format has no built-in page viewer here. Use Model to orbit and inspect any
+          placed CAD/IFC components.
+        </p>
+      </div>
+    </div>
+  );
 }
 
 function pageCount(takeoff: unknown | null): number {
-  const document = takeoff && typeof takeoff === "object" ? (takeoff as { document?: unknown }).document : null;
+  const document =
+    takeoff && typeof takeoff === "object" ? (takeoff as { document?: unknown }).document : null;
   if (!document || typeof document !== "object") return 0;
   const pages = (document as { pages?: unknown }).pages;
   return Array.isArray(pages) ? pages.length : 0;
@@ -236,10 +571,24 @@ function recordArray(value: unknown, key: string): unknown[] {
   return Array.isArray(candidate) ? candidate : [];
 }
 
-function ModelViewer({ model, planName }: { model: import("./sourceModel").PresentationModel | null; planName: string | null }) {
-  return <Suspense fallback={<div className="grid min-h-[320px] flex-1 place-items-center rounded-[18px] border border-line bg-card text-muted">Loading interactive model…</div>}>
-    <SourceModelViewer model={model} planName={planName} />
-  </Suspense>;
+function ModelViewer({
+  model,
+  planName,
+}: {
+  model: import("./sourceModel").PresentationModel | null;
+  planName: string | null;
+}) {
+  return (
+    <Suspense
+      fallback={
+        <div className="grid min-h-[320px] flex-1 place-items-center rounded-[18px] border border-line bg-card text-muted">
+          Loading interactive model…
+        </div>
+      }
+    >
+      <SourceModelViewer model={model} planName={planName} />
+    </Suspense>
+  );
 }
 
 function MeasurePane() {
@@ -247,39 +596,109 @@ function MeasurePane() {
   return (
     <>
       <div className="flex flex-wrap items-center gap-2">
-        <button type="button" className="pill" aria-pressed={s.tool === "length"} onClick={() => s.setTool("length")}>
-          Length <kbd className="ml-1 text-[9px] opacity-70 font-mono bg-white/10 px-1 py-0.5 rounded">L</kbd>
+        <button
+          type="button"
+          className="pill"
+          aria-pressed={s.tool === "length"}
+          onClick={() => s.setTool("length")}
+        >
+          Length{" "}
+          <kbd className="ml-1 text-[9px] opacity-70 font-mono bg-white/10 px-1 py-0.5 rounded">
+            L
+          </kbd>
         </button>
-        <button type="button" className="pill" aria-pressed={s.tool === "area"} onClick={() => s.setTool("area")}>
-          Area <kbd className="ml-1 text-[9px] opacity-70 font-mono bg-white/10 px-1 py-0.5 rounded">A</kbd>
+        <button
+          type="button"
+          className="pill"
+          aria-pressed={s.tool === "area"}
+          onClick={() => s.setTool("area")}
+        >
+          Area{" "}
+          <kbd className="ml-1 text-[9px] opacity-70 font-mono bg-white/10 px-1 py-0.5 rounded">
+            A
+          </kbd>
         </button>
-        <button type="button" className="pill" aria-pressed={s.tool === "count"} onClick={() => s.setTool("count")}>
-          Count <kbd className="ml-1 text-[9px] opacity-70 font-mono bg-white/10 px-1 py-0.5 rounded">C</kbd>
+        <button
+          type="button"
+          className="pill"
+          aria-pressed={s.tool === "count"}
+          onClick={() => s.setTool("count")}
+        >
+          Count{" "}
+          <kbd className="ml-1 text-[9px] opacity-70 font-mono bg-white/10 px-1 py-0.5 rounded">
+            C
+          </kbd>
         </button>
-        <label className="kicker ml-2">
-          Scale m / drawing unit
-          <input
-            className="ml-2 w-20 rounded-full bg-navy px-2 py-1 text-paper"
-            type="number"
-            step="0.01"
-            min="0.001"
-            value={s.scaleM}
-            onChange={(e) => s.setScale(Number(e.target.value) || 1)}
-          />
-        </label>
+        <ScaleControl id="pane-scale" />
         <button type="button" className="pill" onClick={() => s.commitPending()}>
-          Close area <kbd className="ml-1 text-[9px] opacity-70 font-mono bg-white/10 px-1 py-0.5 rounded">Enter</kbd>
+          Close area{" "}
+          <kbd className="ml-1 text-[9px] opacity-70 font-mono bg-white/10 px-1 py-0.5 rounded">
+            Enter
+          </kbd>
         </button>
-        <button type="button" className="pill" onClick={() => { s.clearPending(); s.setTool("none"); }}>
-          Cancel <kbd className="ml-1 text-[9px] opacity-70 font-mono bg-white/10 px-1 py-0.5 rounded">Esc</kbd>
+        <button
+          type="button"
+          className="pill"
+          onClick={() => {
+            s.clearPending();
+            s.setTool("none");
+          }}
+        >
+          Cancel{" "}
+          <kbd className="ml-1 text-[9px] opacity-70 font-mono bg-white/10 px-1 py-0.5 rounded">
+            Esc
+          </kbd>
         </button>
       </div>
       <p className="text-muted">
-        Shortcuts: <span className="font-mono text-cyan">L</span> Length · <span className="font-mono text-cyan">A</span> Area · <span className="font-mono text-cyan">C</span> Count · <span className="font-mono text-amber-400">S</span> Snap · <span className="font-mono text-muted">Esc</span> Cancel. Two clicks for length. Polygon then Close area.
+        Shortcuts: <span className="font-mono text-cyan">L</span> Length ·{" "}
+        <span className="font-mono text-cyan">A</span> Area ·{" "}
+        <span className="font-mono text-cyan">C</span> Count ·{" "}
+        <span className="font-mono text-amber-400">S</span> Snap ·{" "}
+        <span className="font-mono text-muted">Esc</span> Cancel. Two clicks for length. Polygon
+        then Close area.
       </p>
       <SourceDrawingPane />
       <MarkupList />
     </>
+  );
+}
+
+function ScaleControl({ id }: { id: string }) {
+  const s = useStudio();
+  const [draft, setDraft] = useState(String(s.scaleM));
+
+  useEffect(() => {
+    setDraft(String(s.scaleM));
+  }, [s.scaleM]);
+
+  function commit() {
+    const value = Number(draft);
+    if (Number.isFinite(value) && value >= 0.001) {
+      s.setScale(value);
+      setDraft(String(value));
+    } else {
+      setDraft(String(s.scaleM));
+    }
+  }
+
+  return (
+    <label className="scale-control" htmlFor={id}>
+      <span>Measurement scale · m / unit</span>
+      <input
+        id={id}
+        type="number"
+        inputMode="decimal"
+        min="0.001"
+        step="0.01"
+        value={draft}
+        onChange={(event) => setDraft(event.target.value)}
+        onBlur={commit}
+        onKeyDown={(event) => {
+          if (event.key === "Enter") commit();
+        }}
+      />
+    </label>
   );
 }
 
@@ -288,17 +707,34 @@ function SketchPane() {
   return (
     <>
       <div className="flex gap-2">
-        <button type="button" className="pill" aria-pressed={s.tool === "sketch"} onClick={() => s.setTool("sketch")}>
-          Manual layer <kbd className="ml-1 text-[9px] opacity-70 font-mono bg-white/10 px-1 py-0.5 rounded">M</kbd>
+        <button
+          type="button"
+          className="pill"
+          aria-pressed={s.tool === "sketch"}
+          onClick={() => s.setTool("sketch")}
+        >
+          Manual layer{" "}
+          <kbd className="ml-1 text-[9px] opacity-70 font-mono bg-white/10 px-1 py-0.5 rounded">
+            M
+          </kbd>
         </button>
         <button type="button" className="pill" onClick={() => s.commitPending()}>
-          Commit trace <kbd className="ml-1 text-[9px] opacity-70 font-mono bg-white/10 px-1 py-0.5 rounded">Enter</kbd>
+          Commit trace{" "}
+          <kbd className="ml-1 text-[9px] opacity-70 font-mono bg-white/10 px-1 py-0.5 rounded">
+            Enter
+          </kbd>
         </button>
         <button type="button" className="pill" onClick={() => s.clearPending()}>
-          Cancel <kbd className="ml-1 text-[9px] opacity-70 font-mono bg-white/10 px-1 py-0.5 rounded">Esc</kbd>
+          Cancel{" "}
+          <kbd className="ml-1 text-[9px] opacity-70 font-mono bg-white/10 px-1 py-0.5 rounded">
+            Esc
+          </kbd>
         </button>
       </div>
-      <p className="text-muted">Manual traces are stored as separate markups. The source drawing is shown below; measured values are not derived from a mock sheet.</p>
+      <p className="text-muted">
+        Manual traces are stored as separate markups. The source drawing is shown below; measured
+        values are not derived from a mock sheet.
+      </p>
       <SourceDrawingPane />
       <MarkupList />
     </>
@@ -311,7 +747,8 @@ function ComponentsPane() {
   return (
     <>
       <p className="text-muted">
-        Right rail is open-ended. No default fence, Colorbond, or trade pack. Add only what this sheet evidences.
+        Right rail is open-ended. No default fence, Colorbond, or trade pack. Add only what this
+        sheet evidences.
       </p>
       <form
         className="flex gap-2"
@@ -332,9 +769,16 @@ function ComponentsPane() {
         </button>
       </form>
       <ul className="space-y-2">
-        {s.trades.length === 0 && <li className="rounded-2xl bg-card p-4 text-muted">Nothing listed. That is correct until you add it.</li>}
+        {s.trades.length === 0 && (
+          <li className="rounded-2xl bg-card p-4 text-muted">
+            Nothing listed. That is correct until you add it.
+          </li>
+        )}
         {s.trades.map((t) => (
-          <li key={t.id} className="flex items-center justify-between rounded-2xl bg-card px-4 py-3">
+          <li
+            key={t.id}
+            className="flex items-center justify-between rounded-2xl bg-card px-4 py-3"
+          >
             <div>
               <b>{t.name}</b>
               <p className="text-muted">{t.note}</p>
@@ -357,14 +801,27 @@ function ModelPane() {
       {!s.lifted && (
         <>
           <p className="max-w-prose text-muted">
-            Orbit the source-linked CAD/IFC components, then select one to inspect its placement, type, layer, and
-            original instance identity. Assumed heights are display-only and marked for review.
+            Orbit the source-linked CAD/IFC components, then select one to inspect its placement,
+            type, layer, and original instance identity. Assumed heights are display-only and marked
+            for review.
           </p>
           <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
             <Stat k="Plan file" v={s.planName ? "Loaded" : "None"} n={s.engineNote} />
-            <Stat k="Extracted entities" v={String(entities.length)} n="Deterministic source evidence" />
-            <Stat k="Manual markups" v={String(s.markups.length)} n="Separate from engine quantities" />
-            <Stat k="Placed components" v={String(s.model?.objects.length ?? 0)} n="Source-linked instances" />
+            <Stat
+              k="Extracted entities"
+              v={String(entities.length)}
+              n="Deterministic source evidence"
+            />
+            <Stat
+              k="Manual markups"
+              v={String(s.markups.length)}
+              n="Separate from engine quantities"
+            />
+            <Stat
+              k="Placed components"
+              v={String(s.model?.objects.length ?? 0)}
+              n="Source-linked instances"
+            />
           </div>
         </>
       )}
@@ -376,7 +833,10 @@ function ModelPane() {
 function RightRail() {
   const s = useStudio();
   return (
-    <aside className="overflow-auto border-l border-line p-3">
+    <aside
+      className="studio-right-rail overflow-auto border-l border-line p-3"
+      aria-label="Model readiness and job boundary"
+    >
       <div className="mb-2 flex items-start justify-between">
         <h2 className="kicker">Model readiness</h2>
         <button type="button" className="pill" onClick={() => s.toggle("rightCollapsed")}>
@@ -397,7 +857,10 @@ function RightRail() {
             : "This file produced no placed CAD/IFC components. PDF text quantities do not create 3D objects."}
         </p>
         <div className="kicker mt-2.5">Model boundary</div>
-        <p className="mt-2">Presentation heights are flagged when assumed. Model geometry never changes takeoff quantities.</p>
+        <p className="mt-2">
+          Presentation heights are flagged when assumed. Model geometry never changes takeoff
+          quantities.
+        </p>
         {s.trades.length > 0 && (
           <>
             <div className="kicker mt-2.5">Trades on this job</div>
@@ -408,6 +871,19 @@ function RightRail() {
             </ul>
           </>
         )}
+      </div>
+      <div className="project-settings mt-2.5 rounded-[14px] bg-card p-3">
+        <div className="kicker">Project settings</div>
+        <ScaleControl id="rail-scale" />
+        <button
+          type="button"
+          className="settings-toggle mt-2.5"
+          aria-pressed={s.snappingEnabled}
+          onClick={() => s.toggleSnapping()}
+        >
+          <span>Snap measurement points</span>
+          <b>{s.snappingEnabled ? "On" : "Off"}</b>
+        </button>
       </div>
     </aside>
   );
@@ -448,12 +924,16 @@ function ReviewPane() {
   const s = useStudio();
   const flags: string[] = [];
   if (!s.planName) flags.push("No plan file attached.");
-  if (s.markups.length && s.scaleM === 1) flags.push("Scale still at 1 m / unit — confirm against a drawn bar.");
+  if (s.markups.length && s.scaleM === 1)
+    flags.push("Scale still at 1 m / unit — confirm against a drawn bar.");
   if (s.trades.length === 0) flags.push("No trades listed. Right rail stays empty on purpose.");
-  if (s.markups.filter((m) => m.kind === "area").length === 0) flags.push("No area marks. GFA is not invented.");
+  if (s.markups.filter((m) => m.kind === "area").length === 0)
+    flags.push("No area marks. GFA is not invented.");
   return (
     <>
-      <p className="text-muted">Review flags come from missing evidence, never from a language model.</p>
+      <p className="text-muted">
+        Review flags come from missing evidence, never from a language model.
+      </p>
       <ul className="space-y-2">
         {flags.map((f) => (
           <li key={f} className="rounded-2xl bg-card px-4 py-3">
@@ -503,7 +983,8 @@ function CostPane() {
   return (
     <>
       <p className="text-muted">
-        Bill of quantities is the sum of your marks. Direct push converts your takeoffs into live Looplet CRM Quote Line Items.
+        Bill of quantities is the sum of your marks. Direct push converts your takeoffs into live
+        Looplet CRM Quote Line Items.
       </p>
       <table className="w-full border-collapse">
         <thead>
@@ -550,11 +1031,7 @@ function CostPane() {
         >
           {pushed ? "✓ Staged for Looplet CRM!" : "Push to Looplet CRM Quote Composer"}
         </button>
-        <button
-          type="button"
-          className="pill cursor-pointer"
-          onClick={handleDownloadQuoteJson}
-        >
+        <button type="button" className="pill cursor-pointer" onClick={handleDownloadQuoteJson}>
           Download Quote Lines JSON
         </button>
       </div>
@@ -607,12 +1084,18 @@ function ProofPane() {
   }
   return (
     <>
-      <p className="text-muted">Proof is the evidence pack: plan name, scale, markups, trades. No regenerated numbers.</p>
+      <p className="text-muted">
+        Proof is the evidence pack: plan name, scale, markups, trades. No regenerated numbers.
+      </p>
       <button type="button" className="pill-dark inline-flex items-center gap-2" onClick={download}>
         Export evidence JSON
       </button>
       <pre className="mt-3 overflow-auto rounded-2xl bg-navy p-4 text-cyan">
-        {JSON.stringify({ plan: s.planName, markups: s.markups.length, trades: s.trades.map((t) => t.name) }, null, 2)}
+        {JSON.stringify(
+          { plan: s.planName, markups: s.markups.length, trades: s.trades.map((t) => t.name) },
+          null,
+          2,
+        )}
       </pre>
     </>
   );
@@ -621,13 +1104,18 @@ function ProofPane() {
 function Capabilities({ onClose }: { onClose: () => void }) {
   return (
     <div className="fixed inset-0 z-50 grid place-items-center bg-navy/40 p-6" onClick={onClose}>
-      <div className="max-w-lg rounded-2xl bg-paper p-6 text-ink shadow-xl" onClick={(e) => e.stopPropagation()}>
+      <div
+        className="max-w-lg rounded-2xl bg-paper p-6 text-ink shadow-xl"
+        onClick={(e) => e.stopPropagation()}
+      >
         <h2 className="font-mono text-sm tracking-[0.16em]">CAPABILITIES</h2>
         <ul className="mt-3 list-disc space-y-1 pl-5">
           <li>Run the deterministic takeoff on local PDF, DXF, SVG, and IFC sources</li>
           <li>View the original PDF or SVG page and browse extracted evidence</li>
           <li>Orbit and select source-linked CAD/IFC component instances</li>
-          <li>Inspect type, trade, source layer, placement path, attributes, and height confidence</li>
+          <li>
+            Inspect type, trade, source layer, placement path, attributes, and height confidence
+          </li>
           <li>Assumed display heights are labelled and never become quantities</li>
           <li>Needle MCP assistance proposes one supported action for explicit execution</li>
           <li>Open-ended trades — nothing defaulted</li>
