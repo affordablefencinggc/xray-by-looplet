@@ -3,7 +3,7 @@
 
 use tauri::AppHandle;
 use tauri_plugin_dialog::DialogExt;
-use xray_engine_host::{engine_status, run_takeoff};
+use xray_engine_host::{engine_status, run_model, run_takeoff};
 
 #[tauri::command]
 fn xray_engine_status() -> serde_json::Value {
@@ -16,11 +16,16 @@ fn xray_run_takeoff(pdf_path: String) -> Result<serde_json::Value, String> {
 }
 
 #[tauri::command]
+fn xray_run_model(pdf_path: String) -> Result<serde_json::Value, String> {
+    run_model(&pdf_path).map_err(|e| e.0)
+}
+
+#[tauri::command]
 fn xray_pick_plan(app: AppHandle) -> Result<Option<String>, String> {
     let picked = app
         .dialog()
         .file()
-        .add_filter("Plans (PDF / DXF / SVG)", &["pdf", "dxf", "svg"])
+        .add_filter("Plans (PDF / DXF / SVG / IFC)", &["pdf", "dxf", "svg", "ifc"])
         .blocking_pick_file();
     Ok(picked.and_then(|p| p.into_path().ok()).map(|p| p.to_string_lossy().into_owned()))
 }
@@ -31,6 +36,7 @@ pub fn run() {
         .plugin(tauri_plugin_dialog::init())
         .invoke_handler(tauri::generate_handler![
             xray_run_takeoff,
+            xray_run_model,
             xray_engine_status,
             xray_pick_plan
         ])

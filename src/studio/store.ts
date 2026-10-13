@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { SHEETS, type SheetKind } from "./geometry";
+import type { PresentationModel } from "./sourceModel";
 
 export type Pane =
   | "overview"
@@ -44,6 +45,8 @@ type StudioState = {
   dist: number;
   planName: string | null;
   takeoff: unknown | null;
+  model: PresentationModel | null;
+  sourcePreviewUrl: string | null;
   engineNote: string;
   scaleM: number;
   tool: Tool;
@@ -82,7 +85,7 @@ type StudioState = {
   setZoom2d: (zoom: number) => void;
   setPan2d: (pan: { x: number; y: number }) => void;
   setPlanName: (name: string | null) => void;
-  setPlan: (name: string, takeoff: unknown | null, note: string) => void;
+  setPlan: (name: string, takeoff: unknown | null, model: PresentationModel | null, sourcePreviewUrl: string | null, note: string) => void;
   addPoint: (p: { x: number; y: number }) => void;
   commitPending: () => void;
   clearPending: () => void;
@@ -110,7 +113,7 @@ function polyArea(pts: { x: number; y: number }[]) {
 
 export const useStudio = create<StudioState>((set, get) => ({
   pane: "model",
-  sheet: 16,
+  sheet: 0,
   skin: "navy",
   lifted: false,
   chromeHidden: false,
@@ -124,9 +127,11 @@ export const useStudio = create<StudioState>((set, get) => ({
   az: -0.7,
   el: 0.35,
   dist: 1,
-  planName: "Ruffles.pdf",
+  planName: null,
   takeoff: null,
-  engineNote: "demo filename — PDF engine runs in the Tauri shell",
+  model: null,
+  sourcePreviewUrl: null,
+  engineNote: "No plan loaded",
   scaleM: 1,
   tool: "none",
   pending: [],
@@ -188,7 +193,11 @@ export const useStudio = create<StudioState>((set, get) => ({
   setZoom2d: (zoom2d) => set({ zoom2d }),
   setPan2d: (pan2d) => set({ pan2d }),
   setPlanName: (name) => set({ planName: name }),
-  setPlan: (name, takeoff, note) => set({ planName: name, takeoff, engineNote: note }),
+  setPlan: (name, takeoff, model, sourcePreviewUrl, note) => {
+    const previous = get().sourcePreviewUrl;
+    if (previous?.startsWith("blob:") && previous !== sourcePreviewUrl) URL.revokeObjectURL(previous);
+    set({ planName: name, takeoff, model, sourcePreviewUrl, engineNote: note });
+  },
   addPoint: (p) => {
     const { tool, pending, sheet, scaleM, markups } = get();
     if (tool === "count") {

@@ -74,15 +74,22 @@ fn scratch_dir() -> Result<PathBuf, EngineError> {
     Ok(out)
 }
 
-fn command_for(pdf_path: &str, out: &Path) -> Command {
+fn command_for(pdf_path: &str, out: &Path, include_model: bool) -> Command {
     if let Some(bin) = resolve_engine_path() {
         let mut c = Command::new(bin);
         c.args(["run", pdf_path, "--out", &out.to_string_lossy()]);
+        if include_model {
+            c.arg("--model");
+        }
         return c;
     }
-    let mut c = Command::new("python3");
+    let python = if cfg!(windows) { "python" } else { "python3" };
+    let mut c = Command::new(python);
     c.args(["-m", "xray", "run", pdf_path, "--out", &out.to_string_lossy()])
         .env("PYTHONPATH", python_src_dir());
+    if include_model {
+        c.arg("--model");
+    }
     c
 }
 
@@ -123,37 +130,68 @@ fn wait_with_timeout(mut child: std::process::Child) -> Result<std::process::Out
     })
 }
 
-pub fn run_takeoff(pdf_path: &str) -> Result<serde_json::Value, EngineError> {
+fn run_engine(pdf_path: &str, include_model: bool) -> Result<serde_json::Value, EngineError> {
     let pdf = Path::new(pdf_path);
     if !pdf.is_file() {
         return Err(EngineError(format!("no such file: {pdf_path}")));
     }
     let out = scratch_dir()?;
-    let mut cmd = command_for(pdf_path, &out);
-    cmd.stdout(Stdio::piped()).stderr(Stdio::piped());
-    let child = cmd
-        .spawn()
-        .map_err(|e| EngineError(format!("failed to spawn engine: {e}")))?;
-    let output = wait_with_timeout(child)?;
-    let result = if !output.status.success() {
-        let stderr = String::from_utf8_lossy(&output.stderr);
-        let stdout = String::from_utf8_lossy(&output.stdout);
-        Err(EngineError(format!(
-            "engine exit {}: {stderr}{stdout}",
-            output.status
-        )))
-    } else {
-        let json_path = std::fs::read_dir(&out)
+    let result = (|| {
+        let mut cmd = command_for(pdf_path, &out, include_model);
+        cmd.stdout(Stdio::piped()).stderr(Stdio::piped());
+        let child = cmd
+            .spawn()
+            .map_err(|e| EngineError(format!("failed to spawn engine: {e}")))?;
+        let output = wait_with_timeout(child)?;
+        if !output.status.success() {
+            let stderr = String::from_utf8_lossy(&output.stderr);
+            let stdout = String::from_utf8_lossy(&output.stdout);
+            return Err(EngineError(format!(
+                "engine exit {}: {stderr}{stdout}",
+                output.status
+            )));
+        }
+
+        let entries = std::fs::read_dir(&out)
             .map_err(|e| EngineError(e.to_string()))?
-            .filter_map(|e| e.ok())
-            .map(|e| e.path())
-            .find(|p| p.extension().is_some_and(|x| x == "json"))
+            .filter_map(|e| e.ok().map(|entry| entry.path()))
+            .collect::<Vec<_>>();
+        let takeoff_path = entries
+            .iter()
+            .find(|p| p.file_name().is_some_and(|name| name.to_string_lossy().ends_with(".xray.json")))
             .ok_or_else(|| EngineError("engine produced no takeoff JSON".into()))?;
-        let raw = std::fs::read_to_string(&json_path).map_err(|e| EngineError(e.to_string()))?;
-        serde_json::from_str(&raw).map_err(|e| EngineError(e.to_string()))
-    };
+        let raw = std::fs::read_to_string(takeoff_path)
+            .map_err(|e| EngineError(e.to_string()))?;
+        let takeoff: serde_json::Value = serde_json::from_str(&raw)
+            .map_err(|e| EngineError(e.to_string()))?;
+
+        if !include_model {
+            return Ok(takeoff);
+        }
+        let model_path = entries
+            .iter()
+            .find(|p| p.file_name().is_some_and(|name| name.to_string_lossy().ends_with(".model.json")))
+            .ok_or_else(|| EngineError("engine produced no presentation model".into()))?;
+        let model_raw = std::fs::read_to_string(model_path)
+            .map_err(|e| EngineError(e.to_string()))?;
+        let model: serde_json::Value = serde_json::from_str(&model_raw)
+            .map_err(|e| EngineError(e.to_string()))?;
+        Ok(serde_json::json!({
+            "schema": "xray.model-result/v1",
+            "takeoff": takeoff,
+            "model": model,
+        }))
+    })();
     let _ = std::fs::remove_dir_all(&out);
     result
+}
+
+pub fn run_takeoff(pdf_path: &str) -> Result<serde_json::Value, EngineError> {
+    run_engine(pdf_path, false)
+}
+
+pub fn run_model(pdf_path: &str) -> Result<serde_json::Value, EngineError> {
+    run_engine(pdf_path, true)
 }
 
 #[cfg(test)]

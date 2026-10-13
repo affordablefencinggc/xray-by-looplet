@@ -1,11 +1,10 @@
-import { useEffect, useRef, useState } from "react";
-import { ChevronUp, Download, Network } from "lucide-react";
-import { HOUSE, SHEETS } from "./geometry";
-import { IsoCanvas, PlanCanvas } from "./IsoCanvas";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { pickAndRunTakeoff } from "./engine";
 import { useStudio, type Pane } from "./store";
 import { buildLoopletQuoteLines, pushToLoopletCrm } from "./crmBridge";
 import { handleStudioKeyDown, shouldIgnoreShortcuts } from "./shortcuts";
+
+const SourceModelViewer = lazy(() => import("./SourceModelViewer").then((module) => ({ default: module.SourceModelViewer })));
 
 const PANES: { id: Pane; label: string }[] = [
   { id: "overview", label: "Overview" },
@@ -21,8 +20,6 @@ const PANES: { id: Pane; label: string }[] = [
 
 export function Studio() {
   const s = useStudio();
-  const sheet = SHEETS[s.sheet];
-
   // Global keyboard shortcuts for tool switching and navigation
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -50,9 +47,9 @@ export function Studio() {
   async function openPlan() {
     try {
       const r = await pickAndRunTakeoff();
-      if (r.name) s.setPlan(r.name, r.takeoff, r.note);
+      if (r.name) s.setPlan(r.name, r.takeoff, r.model, r.sourcePreviewUrl, r.note);
     } catch (err) {
-      s.setPlan(s.planName ?? "open failed", null, err instanceof Error ? err.message : String(err));
+      s.setPlan(s.planName ?? "", null, null, null, err instanceof Error ? err.message : String(err));
     }
   }
 
@@ -76,36 +73,9 @@ export function Studio() {
           ))}
         </nav>
         <div className="ml-auto flex items-center gap-2">
-          <a
-            className="pill inline-flex items-center gap-1.5 no-underline"
-            href="/mindmap-topdown.html"
-            target="_blank"
-            rel="noreferrer"
-            title="Open top-down architecture mind map & editable TODO"
-          >
-            <Network className="size-3.5 text-cyan" />
-            Mind Map
-          </a>
           <button type="button" className="pill" aria-pressed={s.capsOpen} onClick={() => s.toggle("capsOpen")}>
             Capabilities
           </button>
-          <button
-            type="button"
-            className="pill"
-            aria-pressed={s.skin === "navy"}
-            onClick={() => s.setSkin(s.skin === "navy" ? "paper" : "navy")}
-          >
-            Charcoal
-          </button>
-          <InstallButton />
-          <a
-            className="pill-dark inline-flex items-center gap-1.5 no-underline"
-            href="/xray-model-pipeline.html"
-            download="xray-by-looplet.html"
-          >
-            <Download className="size-3.5" />
-            Download
-          </a>
           <button type="button" className="pill-dark" onClick={() => void openPlan()}>
             Open plan
           </button>
@@ -115,13 +85,7 @@ export function Studio() {
       <div className="flex items-center gap-2 px-3 py-2 font-mono text-[10px] tracking-[0.18em] text-muted">
         {s.pane === "model" && (
           <>
-            MODEL PIPELINE
-            <button type="button" className="pill tracking-normal">
-              Export plan nodes
-            </button>
-            <button type="button" className="pill tracking-normal">
-              Sketch guidance
-            </button>
+            SOURCE-LINKED MODEL
           </>
         )}
         {s.pane === "measure" && <>MEASURE · scale first · then length / area / count</>}
@@ -140,26 +104,22 @@ export function Studio() {
         {!s.lifted && (
           <aside className="overflow-auto border-r border-line p-3">
             <h2 className="kicker mb-2">
-              Project sheets <span className="float-right">{SHEETS.length}</span>
+            Plan pages <span className="float-right">{pageCount(s.takeoff) || "—"}</span>
             </h2>
             <div className="mb-2 flex gap-1">
               <button type="button" className="pill" onClick={() => void openPlan()}>
                 Open plan
               </button>
-              <button type="button" className="pill" onClick={() => s.fit()}>
-                Fit sheet
+              <button type="button" className="pill" onClick={() => s.setSheet(0)}>
+                First page
               </button>
             </div>
-            {SHEETS.map((sh) => (
-              <button
-                key={sh.index}
-                type="button"
-                className={`sheet-btn ${s.sheet === sh.index ? "active" : ""}`}
-                onClick={() => s.setSheet(sh.index)}
-              >
-                {String(sh.n).padStart(2, "0")} {sh.title}
+            {Array.from({ length: pageCount(s.takeoff) }, (_, page) => (
+              <button key={page} type="button" className={`sheet-btn ${s.sheet === page ? "active" : ""}`} onClick={() => s.setSheet(page)}>
+                Page {String(page + 1).padStart(2, "0")}
               </button>
             ))}
+            {pageCount(s.takeoff) === 0 && <p className="rounded-lg bg-card px-3 py-2 text-muted">No plan pages loaded.</p>}
             <h2 className="kicker mt-4">
               Evidence layers <span className="float-right">Live</span>
             </h2>
@@ -192,67 +152,14 @@ export function Studio() {
 
       <footer className="flex flex-wrap gap-3.5 border-t border-line px-3 py-1.5 font-mono text-[10px] tracking-wider text-muted">
         <span>Mode {s.pane} readiness</span>
-        <span>
-          Sheet {sheet.n} / 24
-        </span>
+        <span>Page {pageCount(s.takeoff) ? Math.min(s.sheet + 1, pageCount(s.takeoff)) : "—"} / {pageCount(s.takeoff) || "—"}</span>
         <span>Markups {s.markups.length}</span>
         <span>Evidence-first — quantities never re-derived here</span>
         <span>{s.planName ?? "no plan"}</span>
-        <a className="ml-auto inline-flex items-center gap-1 text-ink underline" href="/xray-model-pipeline.html" download="xray-by-looplet.html">
-          <Download className="size-3" />
-          Download
-        </a>
       </footer>
 
       {s.capsOpen && <Capabilities onClose={() => s.toggle("capsOpen")} />}
     </div>
-  );
-}
-
-function InstallButton() {
-  const [help, setHelp] = useState(false);
-
-  function insideGrokShell() {
-    try {
-      return window.self !== window.top || /grok\.com$/i.test(window.location.hostname);
-    } catch {
-      return true;
-    }
-  }
-
-  return (
-    <>
-      <button type="button" className="pill" onClick={() => setHelp(true)}>
-        Install on this PC
-      </button>
-      {help && (
-        <div className="fixed inset-0 z-50 grid place-items-center bg-navy/40 p-6" onClick={() => setHelp(false)}>
-          <div className="max-w-md rounded-2xl bg-paper p-6 text-ink shadow-xl" onClick={(e) => e.stopPropagation()}>
-            <h2 className="font-mono text-sm tracking-[0.16em]">THAT WAS GROK, NOT X-RAY</h2>
-            <p className="mt-3 text-muted">
-              Chrome’s “Install Grok app · Publisher: grok.com” is the chat site. This studio is running inside it, so
-              the install icon always offers Grok. Click <b>Not now</b>.
-            </p>
-            <p className="mt-3 text-muted">
-              To put X-Ray on your PC, use <b>Download</b> in the header. That saves <code>xray-by-looplet.html</code> —
-              open that file. It is not a Grok install.
-            </p>
-            {insideGrokShell() ? null : (
-              <p className="mt-3 text-muted">If you opened this studio on its own tab (not grok.com), Chrome can then install *this* site as an app.</p>
-            )}
-            <div className="mt-4 flex gap-2">
-              <a className="pill-dark inline-flex items-center gap-1.5 no-underline" href="/xray-model-pipeline.html" download="xray-by-looplet.html">
-                <Download className="size-3.5" />
-                Download X-Ray
-              </a>
-              <button type="button" className="pill" onClick={() => setHelp(false)}>
-                Close
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-    </>
   );
 }
 
@@ -268,40 +175,71 @@ function Stat({ k, v, n }: { k: string; v: string; n: string }) {
 
 function Overview() {
   const s = useStudio();
+  const entities = recordArray(s.takeoff, "entities");
+  const modelParts = s.model?.objects.length ?? 0;
   return (
     <>
       <p className="max-w-prose text-muted">
-        X-Ray by Looplet is an evidence-first takeoff studio. Open a construction PDF, set scale, mark length /
-        area / count, then hand a BOM to Looplet. The model never invents quantities.
+        Source evidence and deterministic quantities stay connected to the plan. The interactive model contains only
+        placed components returned by the CAD/IFC adapter; it does not fill gaps with a sample building.
       </p>
-      <div className="grid grid-cols-4 gap-2.5">
-        <Stat k="Qualified plan" v={s.planName ? "Yes" : "No"} n={s.planName ? "24 source sheets · OCR off" : "Open a plan"} />
-        <Stat k="Source vectors" v="demo" n="Native line segments on this sheet" />
+      <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
+        <Stat k="Plan source" v={s.planName ? "Loaded" : "None"} n={s.engineNote} />
+        <Stat k="Extracted entities" v={String(entities.length)} n="From the deterministic takeoff" />
         <Stat k="Manual geometry" v={String(s.markups.length)} n="Measured lines, areas and markers" />
-        <Stat k="Semantic instances" v="0" n="Required for exact recursive assembly identity" />
+        <Stat k="Placed components" v={String(modelParts)} n="Source-linked CAD/IFC instances" />
       </div>
-      <div className="relative min-h-[320px] flex-1 overflow-hidden rounded-[18px]">
-        <Stage />
-      </div>
+      <ModelViewer model={s.model} planName={s.planName} />
     </>
   );
 }
 
 function SheetsPane() {
   const s = useStudio();
-  const sh = SHEETS[s.sheet];
   return (
     <>
-      <p className="text-muted">
-        {sh.title} · {sh.kind} · Use scroll wheel to zoom, click & drag to pan.
-      </p>
-      <div className="relative min-h-[420px] flex-1 overflow-hidden rounded-[18px]">
-        <div className={`stage absolute inset-0 ${s.skin === "paper" ? "paper" : ""}`}>
-          {sh.kind === "elev" ? <IsoCanvas /> : <PlanCanvas interactive={false} />}
-        </div>
-      </div>
+      <p className="text-muted">Page {s.sheet + 1} from the selected source. Original PDF and SVG files open in their native viewer.</p>
+      <SourceDrawingPane />
     </>
   );
+}
+
+function SourceDrawingPane() {
+  const s = useStudio();
+  const extension = s.planName?.split(".").pop()?.toLowerCase() ?? "";
+  const page = Math.min(s.sheet + 1, Math.max(1, pageCount(s.takeoff)));
+  if (!s.planName) {
+    return <div className="grid min-h-[320px] flex-1 place-items-center rounded-[18px] border border-dashed border-line bg-card p-8 text-center text-muted">Open a plan to view its original pages here.</div>;
+  }
+  if (!s.sourcePreviewUrl) {
+    return <div className="grid min-h-[320px] flex-1 place-items-center rounded-[18px] border border-line bg-card p-8 text-center"><div><p className="font-medium">{s.planName}</p><p className="mt-2 text-muted">The source is loaded in the desktop engine. Its page preview is unavailable in this view.</p></div></div>;
+  }
+  if (extension === "pdf" || extension === "svg") {
+    const source = extension === "pdf" ? `${s.sourcePreviewUrl}#page=${page}&toolbar=1` : s.sourcePreviewUrl;
+    return <div className="relative min-h-[320px] flex-1 overflow-hidden rounded-[18px] border border-line bg-white lg:min-h-[480px]">
+      <iframe title={`${s.planName}, page ${page}`} className="absolute inset-0 size-full bg-white" src={source} sandbox="allow-same-origin" referrerPolicy="no-referrer" />
+    </div>;
+  }
+  return <div className="grid min-h-[320px] flex-1 place-items-center rounded-[18px] border border-line bg-card p-8 text-center"><div><p className="font-medium">{s.planName}</p><p className="mt-2 text-muted">This source format has no built-in page viewer here. Use Model to orbit and inspect any placed CAD/IFC components.</p></div></div>;
+}
+
+function pageCount(takeoff: unknown | null): number {
+  const document = takeoff && typeof takeoff === "object" ? (takeoff as { document?: unknown }).document : null;
+  if (!document || typeof document !== "object") return 0;
+  const pages = (document as { pages?: unknown }).pages;
+  return Array.isArray(pages) ? pages.length : 0;
+}
+
+function recordArray(value: unknown, key: string): unknown[] {
+  if (!value || typeof value !== "object") return [];
+  const candidate = (value as Record<string, unknown>)[key];
+  return Array.isArray(candidate) ? candidate : [];
+}
+
+function ModelViewer({ model, planName }: { model: import("./sourceModel").PresentationModel | null; planName: string | null }) {
+  return <Suspense fallback={<div className="grid min-h-[320px] flex-1 place-items-center rounded-[18px] border border-line bg-card text-muted">Loading interactive model…</div>}>
+    <SourceModelViewer model={model} planName={planName} />
+  </Suspense>;
 }
 
 function MeasurePane() {
@@ -339,11 +277,7 @@ function MeasurePane() {
       <p className="text-muted">
         Shortcuts: <span className="font-mono text-cyan">L</span> Length · <span className="font-mono text-cyan">A</span> Area · <span className="font-mono text-cyan">C</span> Count · <span className="font-mono text-amber-400">S</span> Snap · <span className="font-mono text-muted">Esc</span> Cancel. Two clicks for length. Polygon then Close area.
       </p>
-      <div className="relative min-h-[360px] flex-1 overflow-hidden rounded-[18px]">
-        <div className={`stage absolute inset-0 ${s.skin === "paper" ? "paper" : ""}`}>
-          <PlanCanvas interactive />
-        </div>
-      </div>
+      <SourceDrawingPane />
       <MarkupList />
     </>
   );
@@ -364,12 +298,8 @@ function SketchPane() {
           Cancel <kbd className="ml-1 text-[9px] opacity-70 font-mono bg-white/10 px-1 py-0.5 rounded">Esc</kbd>
         </button>
       </div>
-      <p className="text-muted">Click a polyline on the plan, then Commit. Height in Model only raises these traces after scale.</p>
-      <div className="relative min-h-[360px] flex-1 overflow-hidden rounded-[18px]">
-        <div className={`stage absolute inset-0 ${s.skin === "paper" ? "paper" : ""}`}>
-          <PlanCanvas interactive />
-        </div>
-      </div>
+      <p className="text-muted">Manual traces are stored as separate markups. The source drawing is shown below; measured values are not derived from a mock sheet.</p>
+      <SourceDrawingPane />
       <MarkupList />
     </>
   );
@@ -421,220 +351,25 @@ function ComponentsPane() {
 
 function ModelPane() {
   const s = useStudio();
+  const entities = recordArray(s.takeoff, "entities");
   return (
     <>
       {!s.lifted && (
         <>
           <p className="max-w-prose text-muted">
-            This workspace shows exactly how far the current source can travel—from plan geometry to a labelled
-            graph, wireframe, solid model and optional render.
+            Orbit the source-linked CAD/IFC components, then select one to inspect its placement, type, layer, and
+            original instance identity. Assumed heights are display-only and marked for review.
           </p>
-          <div className="grid grid-cols-4 gap-2.5">
-            <Stat k="Qualified plan" v={s.planName ? "Yes" : "No"} n={s.engineNote} />
-            <Stat k="Source vectors" v={String(HOUSE.B.length + HOUSE.R.length)} n="Demo mesh segments on this sheet — not a PDF parse" />
-            <Stat k="Manual geometry" v={String(s.markups.length)} n="Measured lines, areas and component markers" />
-            <Stat k="Semantic instances" v="0" n="Required for exact recursive assembly identity" />
+          <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
+            <Stat k="Plan file" v={s.planName ? "Loaded" : "None"} n={s.engineNote} />
+            <Stat k="Extracted entities" v={String(entities.length)} n="Deterministic source evidence" />
+            <Stat k="Manual markups" v={String(s.markups.length)} n="Separate from engine quantities" />
+            <Stat k="Placed components" v={String(s.model?.objects.length ?? 0)} n="Source-linked instances" />
           </div>
         </>
       )}
-      <div className={`relative min-h-[280px] flex-1 ${s.lifted ? "min-h-0" : ""}`}>
-        <Stage />
-      </div>
-      {!s.lifted && (
-        <p className="rounded-xl bg-card px-3 py-2.5 text-muted">
-          <b className="text-ink">Truth boundary:</b> this is an interactive wireframe of native plan paths, not a
-          semantic BIM reconstruction. Buildings first, roofs second. Exact bolts, brackets and concealed hardware
-          still need CAD instances or explicit manual evidence.
-        </p>
-      )}
+      <ModelViewer model={s.model} planName={s.planName} />
     </>
-  );
-}
-
-function Stage() {
-  const s = useStudio();
-  const canvasRef = useRef<HTMLDivElement>(null);
-
-  function saveStill() {
-    const canvas = canvasRef.current?.querySelector("canvas");
-    if (!canvas) return;
-    const a = document.createElement("a");
-    a.href = canvas.toDataURL("image/png");
-    a.download = `xray-sheet-${s.sheet + 1}.png`;
-    a.click();
-  }
-
-  return (
-    <div
-      ref={canvasRef}
-      className={`stage relative h-full min-h-[320px] overflow-hidden rounded-[18px] ${s.skin === "paper" ? "paper bg-paper text-ink" : "bg-navy text-paper"}`}
-    >
-      {!s.chromeHidden && (
-        <div className="absolute inset-x-0 top-0 z-10 flex flex-wrap items-center gap-1.5 bg-gradient-to-b from-navy/90 to-transparent px-3 py-2 font-mono text-[10px] uppercase tracking-[0.12em]">
-          <span className="text-cbar">Source sheet</span>
-          <select
-            className="rounded-full bg-navy px-2.5 py-1.5 text-paper"
-            value={s.sheet}
-            onChange={(e) => s.setSheet(Number(e.target.value))}
-          >
-            {SHEETS.map((sh) => (
-              <option key={sh.index} value={sh.index}>
-                {sh.title}
-              </option>
-            ))}
-          </select>
-          <span className="text-cbar">Presentation height (m)</span>
-          <input
-            className="w-16 rounded-full bg-navy px-2.5 py-1.5 text-paper"
-            type="number"
-            min={0}
-            step={0.1}
-            value={s.height}
-            onChange={(e) => s.setHeight(Number(e.target.value) || 0)}
-          />
-          <button type="button" className="stage-btn" aria-pressed={s.showSrc} onClick={() => s.toggle("showSrc")}>
-            Source vectors
-          </button>
-          <button type="button" className="stage-btn" aria-pressed={s.showBld} onClick={() => s.toggle("showBld")}>
-            Building
-          </button>
-          <button type="button" className="stage-btn" aria-pressed={s.showRoof} onClick={() => s.toggle("showRoof")}>
-            Roof
-          </button>
-          <button type="button" className="stage-btn" aria-pressed={s.showSurfaces} onClick={() => s.toggleSurfaces()}>
-            Shaded Surfaces
-          </button>
-          <button type="button" className="stage-btn" aria-pressed={s.showMan} onClick={() => s.toggle("showMan")}>
-            Manual layer
-          </button>
-          <span className="text-cbar ml-1">Storeys</span>
-          <select
-            className="rounded-full bg-navy px-2 py-1 text-paper"
-            value={s.floors}
-            onChange={(e) => s.setFloors(Number(e.target.value))}
-          >
-            <option value={1}>1 Storey</option>
-            <option value={2}>2 Storeys</option>
-            <option value={3}>3 Storeys</option>
-            <option value={4}>4 Storeys</option>
-            <option value={8}>8 Storeys (Midrise)</option>
-            <option value={16}>16 Storeys (Highrise)</option>
-            <option value={25}>25 Storeys (Tower)</option>
-            <option value={40}>40 Storeys (Skyscraper)</option>
-          </select>
-          {s.floors > 1 && (
-            <>
-              <button
-                type="button"
-                className="stage-btn"
-                aria-pressed={s.explodeFloors > 0}
-                onClick={() => s.setExplodeFloors(s.explodeFloors > 0 ? 0 : 1.2)}
-                title="Explode storeys vertically"
-              >
-                Explode {s.explodeFloors > 0 ? "ON" : "OFF"}
-              </button>
-              <select
-                className="rounded-full bg-navy px-2 py-1 text-paper"
-                value={s.activeFloor === null ? "all" : String(s.activeFloor)}
-                onChange={(e) => s.setActiveFloor(e.target.value === "all" ? null : Number(e.target.value))}
-                title="Isolate specific storey level"
-              >
-                <option value="all">All Levels</option>
-                {Array.from({ length: s.floors }, (_, i) => (
-                  <option key={i} value={i}>
-                    {i === 0 ? "Ground (L0)" : `Level ${i} (L${i})`}
-                  </option>
-                ))}
-              </select>
-            </>
-          )}
-          <button type="button" className="stage-btn" aria-pressed={s.pose === "standing"} onClick={() => s.stand()}>
-            Stand 3D
-          </button>
-          <button type="button" className="stage-btn" aria-pressed={s.pose === "laid"} onClick={() => s.lay()}>
-            Lay Flat
-          </button>
-          <span className="flex-1" />
-          <button type="button" className="stage-btn" aria-pressed={s.cam === "plan"} onClick={() => s.setCam("plan")}>
-            Plan
-          </button>
-          <button type="button" className="stage-btn" aria-pressed={s.cam === "iso"} onClick={() => s.setCam("iso")}>
-            Isometric
-          </button>
-          <button type="button" className="stage-btn" onClick={() => s.fit()}>
-            Fit
-          </button>
-          <button type="button" className="stage-btn" onClick={saveStill}>
-            Save still
-          </button>
-          <a
-            className="stage-btn inline-flex items-center no-underline"
-            href="/xray-model-pipeline.html"
-            download="xray-by-looplet.html"
-          >
-            Download
-          </a>
-          <span className="flex items-center gap-1" title="Canvas colour">
-            <button
-              type="button"
-              className={`size-3.5 rounded-full border-2 bg-navy ${s.skin === "navy" ? "border-cyan" : "border-transparent"}`}
-              aria-label="Charcoal canvas"
-              onClick={() => s.setSkin("navy")}
-            />
-            <button
-              type="button"
-              className={`size-3.5 rounded-full border-2 bg-paper ${s.skin === "paper" ? "border-cyan" : "border-transparent"}`}
-              aria-label="Paper canvas"
-              onClick={() => s.setSkin("paper")}
-            />
-          </span>
-          <button type="button" className="stage-btn grid size-7 place-items-center p-0" title="Lift menu — full canvas" onClick={() => s.lift()}>
-            <ChevronUp className="size-3.5" />
-          </button>
-        </div>
-      )}
-      {s.chromeHidden && (
-        <button
-          type="button"
-          className="stage-btn absolute top-2 right-2 z-10 grid size-7 place-items-center p-0"
-          title="Restore menu"
-          onClick={() => s.lift()}
-        >
-          <ChevronUp className="size-3.5 rotate-180" />
-        </button>
-      )}
-      {!s.chromeHidden && (
-        <>
-          <p className="pointer-events-none absolute top-16 left-3.5 z-[2] font-mono text-[10px] tracking-wider text-cbar">
-            Height only raises measured geometry after page-scale calibration. It never creates quantities.
-          </p>
-          <div className="pointer-events-none absolute top-[86px] left-3.5 z-[2] font-mono text-[10px] uppercase tracking-[0.16em] text-cbar">
-            <div>Qualified source geometry</div>
-            <div>{s.pose === "standing" ? "3D wireframe · building then roof" : "Plan · laid on ground"}</div>
-            <div className="pointer-events-auto mt-2 flex gap-3 text-paper">
-              <Swatch on={s.showSrc} onClick={() => s.toggle("showSrc")} color="bg-cyan" label="PDF vectors" />
-              <Swatch on={s.showBld} onClick={() => s.toggle("showBld")} color="bg-cyan" label="building" />
-              <Swatch on={s.showRoof} onClick={() => s.toggle("showRoof")} color="bg-roof" label="roof" />
-              <Swatch on={s.showMan} onClick={() => s.toggle("showMan")} color="bg-manual" label="manual" />
-              <span className={s.height > 0 && s.showMan ? "" : "opacity-35"}>
-                <i className="mr-1.5 inline-block size-2 bg-extrude" />
-                extruded
-              </span>
-            </div>
-          </div>
-        </>
-      )}
-      <IsoCanvas />
-    </div>
-  );
-}
-
-function Swatch({ on, onClick, color, label }: { on: boolean; onClick: () => void; color: string; label: string }) {
-  return (
-    <button type="button" className={`bg-transparent p-0 tracking-inherit ${on ? "" : "opacity-35"}`} onClick={onClick}>
-      <i className={`mr-1.5 inline-block size-2 ${color}`} />
-      {label}
-    </button>
   );
 }
 
@@ -650,22 +385,19 @@ function RightRail() {
       </div>
       <p className="text-muted">Track the validated path from source geometry.</p>
       <div className="mt-2.5 rounded-[14px] bg-card p-3">
-        <Row a="Source" b={s.planName ? "Qualified" : "Missing"} />
-        <Row a="Source viewer" b="Available" />
-        <Row a="Semantic graph" b="Not evidenced" />
+        <Row a="Takeoff result" b={s.takeoff ? "Available" : "Not run"} />
+        <Row a="Placed components" b={String(s.model?.objects.length ?? 0)} />
+        <Row a="Source pages" b={String(pageCount(s.takeoff))} />
       </div>
       <div className="mt-2.5 rounded-[14px] bg-card p-3">
         <div className="kicker">Current boundary</div>
         <p className="mt-2">
-          The interactive source viewer is connected. PDF paths remain unlabelled line evidence; semantic solids still
-          need CAD/IFC objects or explicit manual evidence.
+          {s.model?.objects.length
+            ? "Each selectable solid links back to a source placement and its layer, type, and attributes."
+            : "This file produced no placed CAD/IFC components. PDF text quantities do not create 3D objects."}
         </p>
-        <div className="kicker mt-2.5">On this sheet</div>
-        <p className="mt-2">
-          {SHEETS[s.sheet].kind === "elev"
-            ? "Elevation · building mass + roof prism. No fence pack unless the sheet shows fence."
-            : "Plan · rooms as native walls. Trades only appear if you add them."}
-        </p>
+        <div className="kicker mt-2.5">Model boundary</div>
+        <p className="mt-2">Presentation heights are flagged when assumed. Model geometry never changes takeoff quantities.</p>
         {s.trades.length > 0 && (
           <>
             <div className="kicker mt-2.5">Trades on this job</div>
@@ -877,7 +609,7 @@ function ProofPane() {
     <>
       <p className="text-muted">Proof is the evidence pack: plan name, scale, markups, trades. No regenerated numbers.</p>
       <button type="button" className="pill-dark inline-flex items-center gap-2" onClick={download}>
-        <Download className="size-4" /> Export evidence JSON
+        Export evidence JSON
       </button>
       <pre className="mt-3 overflow-auto rounded-2xl bg-navy p-4 text-cyan">
         {JSON.stringify({ plan: s.planName, markups: s.markups.length, trades: s.trades.map((t) => t.name) }, null, 2)}
@@ -892,22 +624,15 @@ function Capabilities({ onClose }: { onClose: () => void }) {
       <div className="max-w-lg rounded-2xl bg-paper p-6 text-ink shadow-xl" onClick={(e) => e.stopPropagation()}>
         <h2 className="font-mono text-sm tracking-[0.16em]">CAPABILITIES</h2>
         <ul className="mt-3 list-disc space-y-1 pl-5">
-          <li>Open a construction plan (PDF name recorded; vector takeoff is a later engine pass)</li>
-          <li>24-sheet job, elevation and plan poses</li>
-          <li>3D isometric wireframe — building first, roof second</li>
-          <li>Stand 3D / Lay Flat / Plan / Isometric / Fit</li>
-          <li>Canvas colour (charcoal navy or paper) and lift-up full canvas</li>
-          <li>Measure length, area, count after you set scale</li>
-          <li>Manual sketch layer, raised only by presentation height</li>
+          <li>Run the deterministic takeoff on local PDF, DXF, SVG, and IFC sources</li>
+          <li>View the original PDF or SVG page and browse extracted evidence</li>
+          <li>Orbit and select source-linked CAD/IFC component instances</li>
+          <li>Inspect type, trade, source layer, placement path, attributes, and height confidence</li>
+          <li>Assumed display heights are labelled and never become quantities</li>
+          <li>Needle MCP assistance proposes one supported action for explicit execution</li>
           <li>Open-ended trades — nothing defaulted</li>
-          <li>BOM and proof from markups only. LLM never writes a quantity.</li>
+          <li>Quantities and checks come from the deterministic engine, not Needle.</li>
         </ul>
-        <p className="mt-3 text-muted">
-          Download a static Model page:{" "}
-          <a className="underline" href="/xray-model-pipeline.html" download>
-            xray-model-pipeline.html
-          </a>
-        </p>
         <button type="button" className="pill-dark mt-4" onClick={onClose}>
           Close
         </button>

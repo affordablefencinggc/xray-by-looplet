@@ -23,8 +23,10 @@ from mcp.server.fastmcp import FastMCP
 from xray import ENGINE_NAME, __version__, engine
 from xray.markup_writer import write_marked_pdf
 from xray.wireframe import build_scene, roundtrip_check
+from xray.presentation_model import build_presentation_model
 
 from server.quote_lines import build_quote_draft
+from server.needle_router import propose_action
 
 mcp = FastMCP("xray-by-looplet")
 
@@ -80,6 +82,21 @@ def wireframe_scene(pdf_path: str, height: float | None = None) -> dict:
     scene = build_scene(tk, default_height=height)
     check = roundtrip_check(scene, tk)
     return {"scene": scene, "roundtrip": check}
+
+
+@mcp.tool()
+def solid_scene(pdf_path: str, height: float | None = None) -> dict:
+    """Return source-linked selectable component boxes from CAD/IFC placements.
+    Geometry is presentation-only; assumed heights are never takeoff quantities."""
+    tk = engine.run(pdf_path)
+    return build_presentation_model(tk, default_height=height)
+
+
+@mcp.tool()
+def needle_assist(query: str, pdf_path: str) -> dict:
+    """Ask local Needle to select one supported X-Ray operation. Returns a
+    proposal only; invoke run_takeoff, quote_draft, or solid_scene separately."""
+    return propose_action(query, pdf_path)
 
 
 if __name__ == "__main__":

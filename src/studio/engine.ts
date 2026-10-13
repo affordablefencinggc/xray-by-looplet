@@ -17,13 +17,15 @@ export function detectHost(): XRayHost {
 }
 
 const PLAN_FILTER = {
-  name: "Plans (PDF / DXF / SVG)",
-  extensions: ["pdf", "dxf", "svg"],
+  name: "Plans (PDF / DXF / SVG / IFC)",
+  extensions: ["pdf", "dxf", "svg", "ifc"],
 };
 
 export async function pickAndRunTakeoff(): Promise<{
   name: string;
   takeoff: unknown | null;
+  model: import("./sourceModel").PresentationModel | null;
+  sourcePreviewUrl: string | null;
   note: string;
 }> {
   const host = detectHost();
@@ -35,27 +37,60 @@ export async function pickAndRunTakeoff(): Promise<{
       const viaPlugin = await open({ multiple: false, filters: [PLAN_FILTER] });
       picked = !viaPlugin || Array.isArray(viaPlugin) ? null : String(viaPlugin);
     }
-    if (!picked) return { name: "", takeoff: null, note: "cancelled" };
-    const takeoff = await invoke("xray_run_takeoff", { pdfPath: picked });
+    if (!picked) return { name: "", takeoff: null, model: null, sourcePreviewUrl: null, note: "cancelled" };
+    const result = await invoke<unknown>("xray_run_model", { pdfPath: picked });
+    const envelope = result as { takeoff?: unknown; model?: unknown };
+    const { parsePresentationModel } = await import("./sourceModel");
+    const model = parsePresentationModel(envelope?.model);
     const name = String(picked).split(/[/\\]/).pop() || String(picked);
-    return { name, takeoff, note: "engine" };
+    return {
+      name,
+      takeoff: envelope.takeoff ?? null,
+      model,
+      sourcePreviewUrl: null,
+      note: "Deterministic engine · source-linked components only",
+    };
   }
 
   return new Promise((resolve) => {
     const input = document.createElement("input");
     input.type = "file";
-    input.accept = "application/pdf,.pdf,.dxf,.svg,image/svg+xml";
+    input.accept = "application/pdf,.pdf,.dxf,.svg,image/svg+xml,.ifc,model/ifc";
     input.onchange = () => {
       const f = input.files?.[0];
       if (!f) {
-        resolve({ name: "", takeoff: null, note: "cancelled" });
+        resolve({ name: "", takeoff: null, model: null, sourcePreviewUrl: null, note: "cancelled" });
         return;
       }
-      resolve({
-        name: f.name,
-        takeoff: null,
-        note: "web preview — filename only; PDF engine runs in the Tauri shell",
-      });
+      void (async () => {
+        try {
+          const response = await fetch(`/api/takeoff?name=${encodeURIComponent(f.name)}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/octet-stream" },
+            body: f,
+          });
+          const payload = await response.json().catch(() => ({})) as {
+            takeoff?: unknown; model?: unknown; error?: string;
+          };
+          if (!response.ok) throw new Error(payload.error || "The local engine could not process this plan.");
+          const { parsePresentationModel } = await import("./sourceModel");
+          resolve({
+            name: f.name,
+            takeoff: payload.takeoff ?? null,
+            model: parsePresentationModel(payload.model),
+            sourcePreviewUrl: URL.createObjectURL(f),
+            note: "Deterministic engine · source-linked components only",
+          });
+        } catch (error) {
+          resolve({
+            name: f.name,
+            takeoff: null,
+            model: null,
+            sourcePreviewUrl: URL.createObjectURL(f),
+            note: error instanceof Error ? error.message : "The local engine could not process this plan.",
+          });
+        }
+      })();
     };
     input.click();
   });

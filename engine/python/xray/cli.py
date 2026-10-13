@@ -32,6 +32,11 @@ def _build_parser() -> argparse.ArgumentParser:
     run_p.add_argument("--ocr", action="store_true",
                        help="OCR raster/scanned pages (needs an OCR engine "
                             "installed, e.g. pytesseract + tesseract)")
+    run_p.add_argument("--model", action="store_true",
+                       help="also write a source-linked presentation model JSON")
+    run_p.add_argument("--model-height", type=float, default=None, metavar="UNITS",
+                       help="explicit presentation height for model components; "
+                            "otherwise assumed heights are flagged")
     return ap
 
 
@@ -101,6 +106,12 @@ def main(argv=None) -> int:
     if is_pdf:
         write_marked_pdf(str(pdf), str(marked_path), result)
 
+    if args.model:
+        from xray.presentation_model import build_presentation_model
+        model_path = out_dir / f"{pdf.stem}.model.json"
+        model = build_presentation_model(result, default_height=args.model_height)
+        model_path.write_text(json.dumps(model, indent=2), encoding="utf-8")
+
     print(_summary(result))
     from xray.advisor import assess_input
     adv = assess_input(result)
@@ -112,6 +123,8 @@ def main(argv=None) -> int:
     else:
         print(f"note     : marked-up PDF skipped ({pdf.suffix} source has no PDF "
               f"pages; evidence is the entity ids in the takeoff JSON)")
+    if args.model:
+        print(f"wrote    : {model_path}")
 
     if args.report:
         from xray.report import render_quote_html
