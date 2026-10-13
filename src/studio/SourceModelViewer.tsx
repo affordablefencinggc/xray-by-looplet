@@ -15,12 +15,23 @@ export function SourceModelViewer({ model, planName }: Props) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [filter, setFilter] = useState("");
   const [rendererError, setRendererError] = useState<string | null>(null);
+  const [view, setView] = useState<"plan" | "iso">("iso");
+  const [wireframe, setWireframe] = useState(false);
+  const viewRef = useRef<"plan" | "iso">("iso");
+  const wireframeRef = useRef(false);
   const selected = model?.objects.find((part) => part.nodeId === selectedId) ?? null;
   const matches = useMemo(() => {
     const term = filter.trim().toLowerCase();
     if (!term || !model) return [];
     return model.objects.filter((part) => `${part.type} ${part.nodeId} ${part.source.layer} ${part.trade}`.toLowerCase().includes(term)).slice(0, 100);
   }, [filter, model]);
+
+  useEffect(() => {
+    wireframeRef.current = wireframe;
+    hostRef.current?.querySelector("canvas")?.dispatchEvent(
+      new CustomEvent("xray-wireframe", { detail: wireframe }),
+    );
+  }, [wireframe]);
 
   useEffect(() => {
     setSelectedId(null);
@@ -96,6 +107,7 @@ export function SourceModelViewer({ model, planName }: Props) {
     for (const type of typeNames) {
       const parts = byType.get(type)!;
       const material = new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.76, metalness: 0.04, vertexColors: true });
+      material.wireframe = wireframeRef.current;
       const mesh = new THREE.InstancedMesh(unitBox, material, parts.length);
       mesh.name = type;
       mesh.userData.nodeIds = parts.map((part) => part.nodeId);
@@ -122,12 +134,50 @@ export function SourceModelViewer({ model, planName }: Props) {
     controls.minDistance = extent * 0.06;
     controls.maxDistance = extent * 25;
     controls.update();
-    const fitHandler = () => {
-      camera.position.set(center.x + extent * 1.5, center.y + extent * 1.1, center.z + extent * 1.7);
+    let currentView: "plan" | "iso" = viewRef.current;
+    const applyView = (nextView: "plan" | "iso") => {
+      currentView = nextView;
+      if (nextView === "plan") {
+        camera.up.set(0, 0, -1);
+        camera.position.set(center.x, center.y + extent * 2.8, center.z);
+      } else {
+        camera.up.set(0, 1, 0);
+        camera.position.set(center.x + extent * 1.5, center.y + extent * 1.1, center.z + extent * 1.7);
+      }
+      camera.lookAt(center);
       controls.target.copy(center);
       controls.update();
     };
+    const fitHandler = () => applyView(currentView);
+    const viewHandler = (event: Event) => {
+      const detail = (event as CustomEvent<"plan" | "iso">).detail;
+      applyView(detail === "plan" ? "plan" : "iso");
+    };
+    const wireframeHandler = (event: Event) => {
+      const enabled = Boolean((event as CustomEvent<boolean>).detail);
+      for (const group of instanceGroups) {
+        const materials = Array.isArray(group.mesh.material) ? group.mesh.material : [group.mesh.material];
+        for (const entry of materials) {
+          if (entry instanceof THREE.MeshStandardMaterial) entry.wireframe = enabled;
+        }
+      }
+    };
+    const exportHandler = () => {
+      renderer.domElement.toBlob((blob) => {
+        if (!blob) return;
+        const downloadUrl = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = downloadUrl;
+        link.download = `${(planName ?? "xray-model").replace(/[^a-z0-9-_]+/gi, "-")}-model.png`;
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
+      }, "image/png");
+    };
+    applyView(currentView);
     renderer.domElement.addEventListener("xray-fit", fitHandler);
+    renderer.domElement.addEventListener("xray-view", viewHandler);
+    renderer.domElement.addEventListener("xray-wireframe", wireframeHandler);
+    renderer.domElement.addEventListener("xray-export", exportHandler);
 
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
@@ -161,6 +211,9 @@ export function SourceModelViewer({ model, planName }: Props) {
       observer.disconnect();
       renderer.domElement.removeEventListener("click", handleClick);
       renderer.domElement.removeEventListener("xray-fit", fitHandler);
+      renderer.domElement.removeEventListener("xray-view", viewHandler);
+      renderer.domElement.removeEventListener("xray-wireframe", wireframeHandler);
+      renderer.domElement.removeEventListener("xray-export", exportHandler);
       controls.dispose();
       groupsRef.current = [];
       scene.traverse((object) => {
@@ -185,6 +238,20 @@ export function SourceModelViewer({ model, planName }: Props) {
     canvas.dispatchEvent(new CustomEvent("xray-fit"));
   }
 
+  function chooseView(next: "plan" | "iso") {
+    viewRef.current = next;
+    setView(next);
+    hostRef.current?.querySelector("canvas")?.dispatchEvent(new CustomEvent("xray-view", { detail: next }));
+  }
+
+  function toggleWireframe() {
+    setWireframe((current) => !current);
+  }
+
+  function exportPng() {
+    hostRef.current?.querySelector("canvas")?.dispatchEvent(new CustomEvent("xray-export"));
+  }
+
   if (!model || model.objects.length === 0) {
     return (
       <section className="flex min-h-[320px] flex-1 flex-col justify-center rounded-[18px] border border-line bg-[#ecece6] px-6 py-10 text-ink">
@@ -206,6 +273,12 @@ export function SourceModelViewer({ model, planName }: Props) {
       <div className="relative min-h-[340px] lg:min-h-[500px]">
         <div ref={hostRef} className="absolute inset-0" />
         {rendererError && <p role="status" className="absolute inset-x-4 top-4 rounded-xl bg-white/90 p-3 text-sm">{rendererError}</p>}
+        <div className="absolute left-3 top-3 flex flex-wrap gap-1 rounded-xl border border-line bg-white/90 p-1.5 shadow-sm">
+          <button type="button" className="pill" aria-pressed={view === "iso"} onClick={() => chooseView("iso")}>Isometric</button>
+          <button type="button" className="pill" aria-pressed={view === "plan"} onClick={() => chooseView("plan")}>Plan</button>
+          <button type="button" className="pill" aria-pressed={wireframe} onClick={toggleWireframe}>{wireframe ? "Solid" : "Wireframe"}</button>
+          <button type="button" className="pill" onClick={exportPng}>PNG</button>
+        </div>
         <div className="absolute bottom-3 left-3 rounded-lg bg-white/80 px-2.5 py-1.5 text-xs text-muted">Drag to orbit · scroll to zoom · click a part to inspect</div>
         <button type="button" className="absolute right-3 top-3 rounded-full border border-line bg-white px-3 py-1.5 text-xs" onClick={fit}>Fit model</button>
       </div>

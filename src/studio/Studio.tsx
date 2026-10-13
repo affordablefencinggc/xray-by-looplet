@@ -1,10 +1,11 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
-import { MessageSquareText, Send, X } from "lucide-react";
+import { Box, FileText, FileUp, MessageSquareText, Ruler, Send, X } from "lucide-react";
 import { pickAndRunTakeoff } from "./engine";
 import { useStudio, type Pane } from "./store";
 import { buildLoopletQuoteLines, pushToLoopletCrm } from "./crmBridge";
 import { handleStudioKeyDown, shouldIgnoreShortcuts } from "./shortcuts";
 import { askStudioAssistant, type AssistantMessage } from "./assistant";
+import { SourceDrawingViewer } from "./SourceDrawingViewer";
 
 const SourceModelViewer = lazy(() =>
   import("./SourceModelViewer").then((module) => ({ default: module.SourceModelViewer })),
@@ -165,7 +166,7 @@ export function Studio() {
         >
           <ProjectInfo />
           <h2 className="kicker mb-2">
-            Plan pages <span className="float-right">{pageCount(s.takeoff) || "—"}</span>
+            Plan pages <span className="float-right">{pageCount(s.takeoff, s.sourcePageCount) || "—"}</span>
           </h2>
           <div className="mb-2 flex gap-1">
             <button type="button" className="pill" onClick={() => void openPlan()}>
@@ -175,7 +176,7 @@ export function Studio() {
               First page
             </button>
           </div>
-          {Array.from({ length: pageCount(s.takeoff) }, (_, page) => (
+          {Array.from({ length: pageCount(s.takeoff, s.sourcePageCount) }, (_, page) => (
             <button
               key={page}
               type="button"
@@ -185,7 +186,7 @@ export function Studio() {
               Page {String(page + 1).padStart(2, "0")}
             </button>
           ))}
-          {pageCount(s.takeoff) === 0 && (
+          {pageCount(s.takeoff, s.sourcePageCount) === 0 && (
             <p className="rounded-lg bg-card px-3 py-2 text-muted">No plan pages loaded.</p>
           )}
           <h2 className="kicker mt-4">
@@ -210,7 +211,7 @@ export function Studio() {
           <div
             className={`studio-pane-content flex min-h-0 min-w-0 flex-1 flex-col gap-2.5 ${s.lifted ? "overflow-hidden" : "overflow-auto"}`}
           >
-            {s.pane === "overview" && <Overview />}
+            {s.pane === "overview" && <Overview onOpenPlan={() => void openPlan()} />}
             {s.pane === "sheets" && <SheetsPane />}
             {s.pane === "measure" && <MeasurePane />}
             {s.pane === "sketch" && <SketchPane />}
@@ -242,8 +243,8 @@ export function Studio() {
       <footer className="studio-footer flex flex-wrap gap-3.5 border-t border-line px-3 py-1.5 font-mono text-[10px] tracking-wider text-muted">
         <span>Mode {s.pane} readiness</span>
         <span>
-          Page {pageCount(s.takeoff) ? Math.min(s.sheet + 1, pageCount(s.takeoff)) : "—"} /{" "}
-          {pageCount(s.takeoff) || "—"}
+          Page {pageCount(s.takeoff, s.sourcePageCount) ? Math.min(s.sheet + 1, pageCount(s.takeoff, s.sourcePageCount)) : "—"} /{" "}
+          {pageCount(s.takeoff, s.sourcePageCount) || "—"}
         </span>
         <span>Markups {s.markups.length}</span>
         <span>Evidence-first — quantities never re-derived here</span>
@@ -284,7 +285,7 @@ function WorkspaceHeading({ pane, planName }: { pane: Pane; planName: string | n
 
 function ProjectInfo() {
   const s = useStudio();
-  const pages = pageCount(s.takeoff);
+  const pages = pageCount(s.takeoff, s.sourcePageCount);
   const extension = s.planName?.split(".").pop()?.toUpperCase();
   const pageLabel = pages ? `${pages} ${pages === 1 ? "page" : "pages"}` : "Pages pending";
   return (
@@ -317,7 +318,7 @@ function AssistantChat({ onClose }: { onClose: () => void }) {
   const counts = {
     planLoaded: Boolean(s.planName),
     page: s.sheet + 1,
-    pageCount: pageCount(s.takeoff),
+    pageCount: pageCount(s.takeoff, s.sourcePageCount),
     entityCount: recordArray(s.takeoff, "entities").length,
     componentCount: s.model?.objects.length ?? 0,
     markupCount: s.markups.length,
@@ -462,16 +463,17 @@ function Stat({ k, v, n }: { k: string; v: string; n: string }) {
   );
 }
 
-function Overview() {
+function Overview({ onOpenPlan }: { onOpenPlan: () => void }) {
   const s = useStudio();
   const entities = recordArray(s.takeoff, "entities");
   const modelParts = s.model?.objects.length ?? 0;
+  const hasPlan = Boolean(s.planName);
+  const extension = s.planName?.split(".").pop()?.toLowerCase();
   return (
     <>
       <p className="max-w-prose text-muted">
-        Source evidence and deterministic quantities stay connected to the plan. The interactive
-        model contains only placed components returned by the CAD/IFC adapter; it does not fill gaps
-        with a sample building.
+        Source evidence and deterministic quantities stay connected to the plan. Open the drawing
+        here, then use the other panes for measuring, reviewing, costing, and proof.
       </p>
       <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
         <Stat k="Plan source" v={s.planName ? "Loaded" : "None"} n={s.engineNote} />
@@ -487,7 +489,43 @@ function Overview() {
         />
         <Stat k="Placed components" v={String(modelParts)} n="Source-linked CAD/IFC instances" />
       </div>
-      <ModelViewer model={s.model} planName={s.planName} />
+      {hasPlan && (extension === "pdf" || extension === "svg") ? (
+        <SourceDrawingPane />
+      ) : hasPlan && modelParts > 0 ? (
+        <ModelViewer model={s.model} planName={s.planName} />
+      ) : hasPlan ? (
+        <SourceDrawingPane />
+      ) : (
+        <section className="flex min-h-[360px] flex-1 flex-col items-center justify-center rounded-[18px] border border-dashed border-line bg-card px-6 py-10 text-center">
+          <div className="grid size-12 place-items-center rounded-full bg-[#e7e2d5] text-ink">
+            <FileUp size={21} aria-hidden="true" />
+          </div>
+          <p className="kicker mt-4">Start with your source</p>
+          <h2 className="mt-2 text-xl font-semibold tracking-tight">Bring a drawing into X-Ray</h2>
+          <p className="mt-2 max-w-lg text-sm text-muted">
+            Open a PDF, DXF, SVG, or IFC. The workspace will show the original source page, then keep
+            measurements, component instances, costs, and review evidence connected to it.
+          </p>
+          <button type="button" className="pill-dark mt-5 inline-flex items-center gap-2" onClick={onOpenPlan}>
+            <FileUp size={15} aria-hidden="true" /> Open a plan
+          </button>
+          <div className="mt-7 grid w-full max-w-3xl grid-cols-1 gap-2 text-left sm:grid-cols-3">
+            {[
+              { title: "Sheets", detail: "Browse the original pages", pane: "sheets" as const },
+              { title: "Measure", detail: "Calibrate and mark quantities", pane: "measure" as const },
+              { title: "Model", detail: "Inspect placed CAD / IFC parts", pane: "model" as const },
+            ].map((item) => (
+              <button key={item.pane} type="button" className="rounded-xl border border-line bg-white/70 p-3 text-left transition hover:border-ink/30" onClick={() => s.setPane(item.pane)}>
+                <span className="flex items-center gap-2 text-sm font-medium">
+                  {item.pane === "sheets" ? <FileText size={15} aria-hidden="true" /> : item.pane === "measure" ? <Ruler size={15} aria-hidden="true" /> : <Box size={15} aria-hidden="true" />}
+                  {item.title}
+                </span>
+                <span className="mt-1 block pl-[23px] text-xs text-muted">{item.detail}</span>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
     </>
   );
 }
@@ -508,7 +546,7 @@ function SheetsPane() {
 function SourceDrawingPane() {
   const s = useStudio();
   const extension = s.planName?.split(".").pop()?.toLowerCase() ?? "";
-  const page = Math.min(s.sheet + 1, Math.max(1, pageCount(s.takeoff)));
+  const page = Math.min(s.sheet + 1, Math.max(1, pageCount(s.takeoff, s.sourcePageCount)));
   if (!s.planName) {
     return (
       <div className="grid min-h-[320px] flex-1 place-items-center rounded-[18px] border border-dashed border-line bg-card p-8 text-center text-muted">
@@ -530,19 +568,7 @@ function SourceDrawingPane() {
     );
   }
   if (extension === "pdf" || extension === "svg") {
-    const source =
-      extension === "pdf" ? `${s.sourcePreviewUrl}#page=${page}&toolbar=1` : s.sourcePreviewUrl;
-    return (
-      <div className="relative min-h-[320px] flex-1 overflow-hidden rounded-[18px] border border-line bg-white lg:min-h-[480px]">
-        <iframe
-          title={`${s.planName}, page ${page}`}
-          className="absolute inset-0 size-full bg-white"
-          src={source}
-          sandbox="allow-same-origin"
-          referrerPolicy="no-referrer"
-        />
-      </div>
-    );
+    return <SourceDrawingViewer url={s.sourcePreviewUrl} page={page} pageName={s.planName} kind={extension} />;
   }
   return (
     <div className="grid min-h-[320px] flex-1 place-items-center rounded-[18px] border border-line bg-card p-8 text-center">
@@ -557,12 +583,12 @@ function SourceDrawingPane() {
   );
 }
 
-function pageCount(takeoff: unknown | null): number {
+function pageCount(takeoff: unknown | null, fallback = 0): number {
   const document =
     takeoff && typeof takeoff === "object" ? (takeoff as { document?: unknown }).document : null;
-  if (!document || typeof document !== "object") return 0;
+  if (!document || typeof document !== "object") return fallback;
   const pages = (document as { pages?: unknown }).pages;
-  return Array.isArray(pages) ? pages.length : 0;
+  return Array.isArray(pages) ? pages.length : fallback;
 }
 
 function recordArray(value: unknown, key: string): unknown[] {
@@ -630,12 +656,14 @@ function MeasurePane() {
           </kbd>
         </button>
         <ScaleControl id="pane-scale" />
-        <button type="button" className="pill" onClick={() => s.commitPending()}>
-          Close area{" "}
-          <kbd className="ml-1 text-[9px] opacity-70 font-mono bg-white/10 px-1 py-0.5 rounded">
-            Enter
-          </kbd>
-        </button>
+        {s.tool === "area" && (
+          <button type="button" className="pill" onClick={() => s.commitPending()}>
+            Close area{" "}
+            <kbd className="ml-1 text-[9px] opacity-70 font-mono bg-white/10 px-1 py-0.5 rounded">
+              Enter
+            </kbd>
+          </button>
+        )}
         <button
           type="button"
           className="pill"
@@ -667,6 +695,8 @@ function MeasurePane() {
 function ScaleControl({ id }: { id: string }) {
   const s = useStudio();
   const [draft, setDraft] = useState(String(s.scaleM));
+  const [knownDistance, setKnownDistance] = useState("");
+  const [calibrationError, setCalibrationError] = useState<string | null>(null);
 
   useEffect(() => {
     setDraft(String(s.scaleM));
@@ -682,23 +712,62 @@ function ScaleControl({ id }: { id: string }) {
     }
   }
 
+  function applyCalibration() {
+    const knownMeters = Number(knownDistance);
+    const points = s.pending;
+    if (!Number.isFinite(knownMeters) || knownMeters <= 0 || points.length !== 2) return;
+    const drawingUnits = Math.hypot(points[1].x - points[0].x, points[1].y - points[0].y);
+    const nextScale = knownMeters / drawingUnits;
+    if (!Number.isFinite(nextScale) || nextScale < 0.001) {
+      setCalibrationError("That distance is outside the supported scale range.");
+      return;
+    }
+    s.setScale(nextScale);
+    setDraft(String(nextScale));
+    setKnownDistance("");
+    setCalibrationError(null);
+    s.clearPending();
+    s.setTool("none");
+  }
+
   return (
-    <label className="scale-control" htmlFor={id}>
-      <span>Measurement scale · m / unit</span>
-      <input
-        id={id}
-        type="number"
-        inputMode="decimal"
-        min="0.001"
-        step="0.01"
-        value={draft}
-        onChange={(event) => setDraft(event.target.value)}
-        onBlur={commit}
-        onKeyDown={(event) => {
-          if (event.key === "Enter") commit();
-        }}
-      />
-    </label>
+    <div className="scale-control">
+      <label htmlFor={id}>
+        <span>Measurement scale · m / unit</span>
+        <input
+          id={id}
+          type="number"
+          inputMode="decimal"
+          min="0.001"
+          step="0.01"
+          value={draft}
+          onChange={(event) => setDraft(event.target.value)}
+          onBlur={commit}
+          onKeyDown={(event) => {
+            if (event.key === "Enter") commit();
+          }}
+        />
+      </label>
+      <button type="button" className="pill mt-2 w-full" aria-pressed={s.tool === "calibrate"} onClick={() => { setCalibrationError(null); s.setTool(s.tool === "calibrate" ? "none" : "calibrate"); }}>
+        {s.tool === "calibrate" ? "Cancel calibration" : "Calibrate from drawing"}
+      </button>
+      {s.tool === "calibrate" && (
+        <div className="mt-2 grid gap-1.5 rounded-lg border border-line bg-white/70 p-2">
+          <p className="text-[11px] text-muted">Click both ends of a labelled dimension on the source page.</p>
+          <p className="font-mono text-[10px] text-muted">{s.pending.length} / 2 points selected</p>
+          {s.pending.length === 2 && (
+            <>
+              <label className="grid gap-1 text-[11px] text-muted" htmlFor={`${id}-known-distance`}>
+                Known distance · metres
+                <input id={`${id}-known-distance`} type="number" min="0.001" step="0.01" inputMode="decimal" value={knownDistance} onChange={(event) => setKnownDistance(event.target.value)} placeholder="e.g. 16" />
+              </label>
+              <button type="button" className="pill-dark" disabled={!Number.isFinite(Number(knownDistance)) || Number(knownDistance) <= 0} onClick={applyCalibration}>Apply scale</button>
+            </>
+          )}
+          {calibrationError && <p role="alert" className="text-[11px] text-red-800">{calibrationError}</p>}
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -718,12 +787,14 @@ function SketchPane() {
             M
           </kbd>
         </button>
-        <button type="button" className="pill" onClick={() => s.commitPending()}>
-          Commit trace{" "}
-          <kbd className="ml-1 text-[9px] opacity-70 font-mono bg-white/10 px-1 py-0.5 rounded">
-            Enter
-          </kbd>
-        </button>
+        {s.tool === "sketch" && (
+          <button type="button" className="pill" onClick={() => s.commitPending()}>
+            Commit trace{" "}
+            <kbd className="ml-1 text-[9px] opacity-70 font-mono bg-white/10 px-1 py-0.5 rounded">
+              Enter
+            </kbd>
+          </button>
+        )}
         <button type="button" className="pill" onClick={() => s.clearPending()}>
           Cancel{" "}
           <kbd className="ml-1 text-[9px] opacity-70 font-mono bg-white/10 px-1 py-0.5 rounded">
@@ -847,7 +918,7 @@ function RightRail() {
       <div className="mt-2.5 rounded-[14px] bg-card p-3">
         <Row a="Takeoff result" b={s.takeoff ? "Available" : "Not run"} />
         <Row a="Placed components" b={String(s.model?.objects.length ?? 0)} />
-        <Row a="Source pages" b={String(pageCount(s.takeoff))} />
+        <Row a="Source pages" b={String(pageCount(s.takeoff, s.sourcePageCount))} />
       </div>
       <div className="mt-2.5 rounded-[14px] bg-card p-3">
         <div className="kicker">Current boundary</div>
