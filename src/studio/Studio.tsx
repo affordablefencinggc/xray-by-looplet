@@ -6,9 +6,16 @@ import { buildLoopletQuoteLines, pushToLoopletCrm } from "./crmBridge";
 import { handleStudioKeyDown, shouldIgnoreShortcuts } from "./shortcuts";
 import { askStudioAssistant, type AssistantMessage } from "./assistant";
 import { SourceDrawingViewer } from "./SourceDrawingViewer";
+import { loadSourceBuildingForFile, type SourceBuildingObject } from "./sourceBuilding";
+import { startStudioPersistence } from "./projectPersistence";
+import type { ModelSelection } from "./store";
+import type { PresentationPart } from "./sourceModel";
 
 const SourceModelViewer = lazy(() =>
   import("./SourceModelViewer").then((module) => ({ default: module.SourceModelViewer })),
+);
+const SourceBuildingViewer = lazy(() =>
+  import("./SourceBuildingViewer").then((module) => ({ default: module.SourceBuildingViewer })),
 );
 
 const PANES: { id: Pane; label: string }[] = [
@@ -25,9 +32,29 @@ const PANES: { id: Pane; label: string }[] = [
 
 export function Studio() {
   const s = useStudio();
+  const [workspaceReady, setWorkspaceReady] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
   const [mobileLeftOpen, setMobileLeftOpen] = useState(false);
   const [mobileRightOpen, setMobileRightOpen] = useState(false);
+  useEffect(() => {
+    let active = true;
+    void startStudioPersistence()
+      .catch(() => undefined)
+      .finally(() => { if (active) setWorkspaceReady(true); });
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    if (!s.sourceFile) {
+      s.setSourceBuilding(null);
+      return () => { active = false; };
+    }
+    void loadSourceBuildingForFile(s.sourceFile)
+      .then((building) => { if (active) s.setSourceBuilding(building); })
+      .catch(() => { if (active) s.setSourceBuilding(null); });
+    return () => { active = false; };
+  }, [s.sourceFile, s.setSourceBuilding]);
   // Global keyboard shortcuts for tool switching and navigation
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -55,7 +82,7 @@ export function Studio() {
   async function openPlan() {
     try {
       const r = await pickAndRunTakeoff();
-      if (r.name) s.setPlan(r.name, r.takeoff, r.model, r.sourcePreviewUrl, r.note);
+      if (r.name) s.setPlan(r.name, r.takeoff, r.model, r.sourcePreviewUrl, r.note, r.sourceFile);
     } catch (err) {
       s.setPlan(
         s.planName ?? "",
@@ -68,7 +95,7 @@ export function Studio() {
   }
 
   return (
-    <div className="studio-app flex h-dvh flex-col bg-bg text-ink">
+    <div className="studio-app relative flex h-dvh flex-col bg-bg text-ink" aria-busy={!workspaceReady}>
       <header className="studio-header flex items-center gap-2.5 border-b border-line bg-header px-3 py-2">
         <div className="studio-brand flex min-w-0 items-center gap-2 font-mono text-[11px] tracking-[0.12em]">
           <span className="grid size-7 shrink-0 place-items-center rounded-full bg-navy text-[10px] text-paper">
@@ -252,6 +279,11 @@ export function Studio() {
       </footer>
 
       {s.capsOpen && <Capabilities onClose={() => s.toggle("capsOpen")} />}
+      {!workspaceReady && (
+        <div className="absolute inset-0 z-30 grid place-items-center bg-bg/90 text-sm text-muted" role="status">
+          Restoring this device’s X-Ray workspace…
+        </div>
+      )}
     </div>
   );
 }
@@ -466,7 +498,7 @@ function Stat({ k, v, n }: { k: string; v: string; n: string }) {
 function Overview({ onOpenPlan }: { onOpenPlan: () => void }) {
   const s = useStudio();
   const entities = recordArray(s.takeoff, "entities");
-  const modelParts = s.model?.objects.length ?? 0;
+  const modelParts = s.sourceBuilding?.objects.length ?? s.model?.objects.length ?? 0;
   const hasPlan = Boolean(s.planName);
   const extension = s.planName?.split(".").pop()?.toLowerCase();
   return (
@@ -487,9 +519,15 @@ function Overview({ onOpenPlan }: { onOpenPlan: () => void }) {
           v={String(s.markups.length)}
           n="Measured lines, areas and markers"
         />
-        <Stat k="Placed components" v={String(modelParts)} n="Source-linked CAD/IFC instances" />
+        <Stat
+          k={s.sourceBuilding ? "Interactive model parts" : "Placed components"}
+          v={String(modelParts)}
+          n={s.sourceBuilding ? "Source-bound visual reconstruction · approximate" : "Source-linked CAD/IFC instances"}
+        />
       </div>
-      {hasPlan && (extension === "pdf" || extension === "svg") ? (
+      {hasPlan && s.sourceBuilding ? (
+        <SourceBuildingStage />
+      ) : hasPlan && (extension === "pdf" || extension === "svg") ? (
         <SourceDrawingPane />
       ) : hasPlan && modelParts > 0 ? (
         <ModelViewer model={s.model} planName={s.planName} />
@@ -604,6 +642,7 @@ function ModelViewer({
   model: import("./sourceModel").PresentationModel | null;
   planName: string | null;
 }) {
+  const s = useStudio();
   return (
     <Suspense
       fallback={
@@ -612,9 +651,61 @@ function ModelViewer({
         </div>
       }
     >
-      <SourceModelViewer model={model} planName={planName} />
+      <SourceModelViewer
+        model={model}
+        planName={planName}
+        selectedId={s.selectedModelPart?.id ?? null}
+        onSelect={(part) => s.setSelectedModelPart(selectionFromPresentationPart(part))}
+      />
     </Suspense>
   );
+}
+
+function SourceBuildingStage() {
+  const s = useStudio();
+  if (!s.sourceBuilding) return null;
+  return (
+    <Suspense fallback={<div className="grid min-h-[380px] flex-1 place-items-center rounded-[18px] border border-line bg-card text-sm text-muted">Loading the source-bound model…</div>}>
+      <SourceBuildingViewer
+        building={s.sourceBuilding}
+        planName={s.planName}
+        selectedId={s.selectedModelPart?.id ?? null}
+        showRoof={s.showRoof}
+        onToggleRoof={() => s.toggle("showRoof")}
+        onSelect={s.setSelectedModelPart}
+      />
+    </Suspense>
+  );
+}
+
+function selectionFromPresentationPart(part: PresentationPart): ModelSelection {
+  const details = [
+    { label: "Trade", value: part.trade || "Unassigned" },
+    { label: "Height", value: part.heightTier === "given" ? "Given by source" : "Assumed for display · needs review" },
+    { label: "Layer", value: part.source.layer || "Unspecified" },
+    { label: "Source path", value: part.source.path.join(" / ") || part.source.id },
+    ...Object.entries(part.source.attributes).map(([label, value]) => ({ label, value: typeof value === "string" ? value : JSON.stringify(value) })),
+  ];
+  return { id: part.nodeId, name: part.type, category: part.type, details, evidence: [] };
+}
+
+function selectionForSourceBuilding(part: SourceBuildingObject): ModelSelection {
+  const material = part.material;
+  return {
+    id: part.id,
+    name: part.label,
+    category: part.category,
+    details: [
+      { label: "Material", value: material },
+      { label: "Evidence", value: part.evidenceState },
+      { label: "Triangles", value: String(part.indices.length / 3) },
+    ],
+    evidence: part.sourceRefs.map((reference) => ({
+      page: reference.page,
+      evidenceState: reference.evidenceState,
+      note: reference.note,
+    })),
+  };
 }
 
 function MeasurePane() {
@@ -867,14 +958,14 @@ function ComponentsPane() {
 function ModelPane() {
   const s = useStudio();
   const entities = recordArray(s.takeoff, "entities");
+  const modelParts = s.sourceBuilding?.objects.length ?? s.model?.objects.length ?? 0;
   return (
     <>
       {!s.lifted && (
         <>
           <p className="max-w-prose text-muted">
-            Orbit the source-linked CAD/IFC components, then select one to inspect its placement,
-            type, layer, and original instance identity. Assumed heights are display-only and marked
-            for review.
+            Orbit the source-bound reconstruction or CAD/IFC components, then select a part to inspect
+            its drawing evidence in the right rail. Visual assumptions stay separate from takeoff quantities.
           </p>
           <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
             <Stat k="Plan file" v={s.planName ? "Loaded" : "None"} n={s.engineNote} />
@@ -888,21 +979,30 @@ function ModelPane() {
               v={String(s.markups.length)}
               n="Separate from engine quantities"
             />
-            <Stat
-              k="Placed components"
-              v={String(s.model?.objects.length ?? 0)}
-              n="Source-linked instances"
-            />
+              <Stat
+                k={s.sourceBuilding ? "Interactive model parts" : "Placed components"}
+                v={String(modelParts)}
+                n={s.sourceBuilding ? "Source-bound visual reconstruction · approximate" : "Source-linked instances"}
+              />
           </div>
         </>
       )}
-      <ModelViewer model={s.model} planName={s.planName} />
+      {s.sourceBuilding ? <SourceBuildingStage /> : <ModelViewer model={s.model} planName={s.planName} />}
     </>
   );
 }
 
 function RightRail() {
   const s = useStudio();
+  const [modelSearch, setModelSearch] = useState("");
+  const modelCount = s.sourceBuilding?.objects.length ?? s.model?.objects.length ?? 0;
+  const term = modelSearch.trim().toLowerCase();
+  const candidates = s.sourceBuilding
+    ? s.sourceBuilding.objects.map((part) => ({ id: part.id, name: part.label, category: part.category }))
+    : (s.model?.objects ?? []).map((part) => ({ id: part.nodeId, name: part.type, category: part.trade || part.type }));
+  const matches = term
+    ? candidates.filter((part) => `${part.id} ${part.name} ${part.category}`.toLowerCase().includes(term)).slice(0, 12)
+    : [];
   return (
     <aside
       className="studio-right-rail overflow-auto border-l border-line p-3"
@@ -917,20 +1017,23 @@ function RightRail() {
       <p className="text-muted">Track the validated path from source geometry.</p>
       <div className="mt-2.5 rounded-[14px] bg-card p-3">
         <Row a="Takeoff result" b={s.takeoff ? "Available" : "Not run"} />
-        <Row a="Placed components" b={String(s.model?.objects.length ?? 0)} />
+        <Row a="Model parts" b={String(modelCount)} />
         <Row a="Source pages" b={String(pageCount(s.takeoff, s.sourcePageCount))} />
       </div>
       <div className="mt-2.5 rounded-[14px] bg-card p-3">
         <div className="kicker">Current boundary</div>
         <p className="mt-2">
-          {s.model?.objects.length
+          {s.sourceBuilding
+            ? "This model matches the exact uploaded drawing set. It is a source-bound visual reconstruction, not a verified BIM or quantity model."
+            : s.model?.objects.length
             ? "Each selectable solid links back to a source placement and its layer, type, and attributes."
             : "This file produced no placed CAD/IFC components. PDF text quantities do not create 3D objects."}
         </p>
         <div className="kicker mt-2.5">Model boundary</div>
         <p className="mt-2">
-          Presentation heights are flagged when assumed. Model geometry never changes takeoff
-          quantities.
+          {s.sourceBuilding
+            ? "Some finishes and joins are approximate. Model geometry never changes takeoff quantities."
+            : "Presentation heights are flagged when assumed. Model geometry never changes takeoff quantities."}
         </p>
         {s.trades.length > 0 && (
           <>
@@ -943,6 +1046,70 @@ function RightRail() {
           </>
         )}
       </div>
+      {(s.sourceBuilding || s.model) && (
+        <div className="mt-2.5 rounded-[14px] bg-card p-3">
+          <div className="kicker">Inspect model parts</div>
+          <input
+            className="mt-2 w-full rounded-lg border border-line bg-paper px-2.5 py-2 text-xs text-ink"
+            aria-label="Find a model part"
+            placeholder="Search name or type"
+            value={modelSearch}
+            onChange={(event) => setModelSearch(event.target.value)}
+          />
+          {matches.length > 0 && (
+            <div className="mt-1 max-h-36 overflow-auto rounded-lg border border-line bg-paper" role="listbox" aria-label="Matching model parts">
+              {matches.map((part) => (
+                <button
+                  type="button"
+                  role="option"
+                  aria-selected={s.selectedModelPart?.id === part.id}
+                  key={part.id}
+                  className="block w-full border-b border-line px-2.5 py-2 text-left last:border-0 hover:bg-bg"
+                  onClick={() => {
+                    const sourcePart = s.sourceBuilding?.objects.find((item) => item.id === part.id);
+                    const placedPart = s.model?.objects.find((item) => item.nodeId === part.id);
+                    if (sourcePart) s.setSelectedModelPart(selectionForSourceBuilding(sourcePart));
+                    else if (placedPart) s.setSelectedModelPart(selectionFromPresentationPart(placedPart));
+                  }}
+                >
+                  <span className="block truncate text-xs font-medium">{part.name}</span>
+                  <span className="block truncate font-mono text-[9px] text-muted">{part.category} · {part.id}</span>
+                </button>
+              ))}
+            </div>
+          )}
+          {term && matches.length === 0 && <p className="mt-2 text-xs text-muted">No matching model parts.</p>}
+          {s.selectedModelPart && (
+            <div className="mt-3 border-t border-line pt-3">
+              <p className="kicker">Selected part</p>
+              <h3 className="mt-1 break-words text-sm font-semibold">{s.selectedModelPart.name}</h3>
+              <p className="mt-0.5 font-mono text-[10px] text-muted">{s.selectedModelPart.category} · {s.selectedModelPart.id}</p>
+              <dl className="mt-3 space-y-2 text-xs">
+                {s.selectedModelPart.details.map((item) => (
+                  <div key={`${item.label}:${item.value}`}>
+                    <dt className="text-[9px] uppercase tracking-wide text-muted">{item.label}</dt>
+                    <dd className="mt-0.5 break-words">{item.value}</dd>
+                  </div>
+                ))}
+              </dl>
+              {s.selectedModelPart.evidence.length > 0 && (
+                <div className="mt-3 border-t border-line pt-2.5">
+                  <p className="kicker">Drawing evidence</p>
+                  {s.selectedModelPart.evidence.map((item, index) => (
+                    <div key={`${item.page}:${index}`} className="mt-2 rounded-lg border border-line bg-paper p-2">
+                      <div className="flex items-start justify-between gap-2">
+                        <b className="text-[10px]">Page {item.page} · {item.evidenceState}</b>
+                        <button type="button" className="pill" onClick={() => { s.setSheet(item.page - 1); s.setPane("sheets"); }}>Open</button>
+                      </div>
+                      <p className="mt-1 text-[10px] leading-relaxed text-muted">{item.note}</p>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      )}
       <div className="project-settings mt-2.5 rounded-[14px] bg-card p-3">
         <div className="kicker">Project settings</div>
         <ScaleControl id="rail-scale" />

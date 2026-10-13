@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { SHEETS, type SheetKind } from "./geometry";
 import type { PresentationModel } from "./sourceModel";
+import type { SourceBuildingData } from "./sourceBuilding";
 
 export type Pane =
   | "overview"
@@ -27,7 +28,21 @@ export type Markup = {
 
 export type Trade = { id: string; name: string; note: string };
 
-type StudioState = {
+export type ModelEvidenceRef = {
+  page: number;
+  evidenceState: string;
+  note: string;
+};
+
+export type ModelSelection = {
+  id: string;
+  name: string;
+  category: string;
+  details: { label: string; value: string }[];
+  evidence: ModelEvidenceRef[];
+};
+
+export type StudioState = {
   pane: Pane;
   sheet: number;
   skin: "navy" | "paper";
@@ -46,7 +61,10 @@ type StudioState = {
   planName: string | null;
   takeoff: unknown | null;
   model: PresentationModel | null;
+  sourceFile: Blob | null;
   sourcePreviewUrl: string | null;
+  sourceBuilding: SourceBuildingData | null;
+  selectedModelPart: ModelSelection | null;
   sourcePageCount: number;
   engineNote: string;
   scaleM: number;
@@ -87,7 +105,9 @@ type StudioState = {
   setPan2d: (pan: { x: number; y: number }) => void;
   setPlanName: (name: string | null) => void;
   setSourcePageCount: (count: number) => void;
-  setPlan: (name: string, takeoff: unknown | null, model: PresentationModel | null, sourcePreviewUrl: string | null, note: string) => void;
+  setPlan: (name: string, takeoff: unknown | null, model: PresentationModel | null, sourcePreviewUrl: string | null, note: string, sourceFile?: Blob | null) => void;
+  setSourceBuilding: (sourceBuilding: SourceBuildingData | null) => void;
+  setSelectedModelPart: (selectedModelPart: ModelSelection | null) => void;
   addPoint: (p: { x: number; y: number }) => void;
   commitPending: () => void;
   clearPending: () => void;
@@ -132,7 +152,10 @@ export const useStudio = create<StudioState>((set, get) => ({
   planName: null,
   takeoff: null,
   model: null,
+  sourceFile: null,
   sourcePreviewUrl: null,
+  sourceBuilding: null,
+  selectedModelPart: null,
   sourcePageCount: 0,
   engineNote: "No plan loaded",
   scaleM: 1,
@@ -197,11 +220,16 @@ export const useStudio = create<StudioState>((set, get) => ({
   setPan2d: (pan2d) => set({ pan2d }),
   setPlanName: (name) => set({ planName: name }),
   setSourcePageCount: (sourcePageCount) => set({ sourcePageCount: Math.max(0, sourcePageCount) }),
-  setPlan: (name, takeoff, model, sourcePreviewUrl, note) => {
+  setPlan: (name, takeoff, model, sourcePreviewUrl, note, sourceFile = null) => {
     const previous = get().sourcePreviewUrl;
     if (previous?.startsWith("blob:") && previous !== sourcePreviewUrl) URL.revokeObjectURL(previous);
-    set({ planName: name, takeoff, model, sourcePreviewUrl, sourcePageCount: 0, engineNote: note });
+    set({ planName: name, takeoff, model, sourceFile, sourcePreviewUrl, sourceBuilding: null, selectedModelPart: null, sourcePageCount: 0, engineNote: note });
   },
+  setSourceBuilding: (sourceBuilding) => set({
+    sourceBuilding,
+    sourcePageCount: sourceBuilding ? Math.max(get().sourcePageCount, sourceBuilding.source.pageCount) : get().sourcePageCount,
+  }),
+  setSelectedModelPart: (selectedModelPart) => set({ selectedModelPart }),
   addPoint: (p) => {
     const { tool, pending, sheet, scaleM, markups } = get();
     if (tool === "count") {

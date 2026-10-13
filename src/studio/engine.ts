@@ -26,6 +26,7 @@ export async function pickAndRunTakeoff(): Promise<{
   takeoff: unknown | null;
   model: import("./sourceModel").PresentationModel | null;
   sourcePreviewUrl: string | null;
+  sourceFile: Blob | null;
   note: string;
 }> {
   const host = detectHost();
@@ -37,7 +38,7 @@ export async function pickAndRunTakeoff(): Promise<{
       const viaPlugin = await open({ multiple: false, filters: [PLAN_FILTER] });
       picked = !viaPlugin || Array.isArray(viaPlugin) ? null : String(viaPlugin);
     }
-    if (!picked) return { name: "", takeoff: null, model: null, sourcePreviewUrl: null, note: "cancelled" };
+    if (!picked) return { name: "", takeoff: null, model: null, sourcePreviewUrl: null, sourceFile: null, note: "cancelled" };
     const result = await invoke<unknown>("xray_run_model", { pdfPath: picked });
     const envelope = result as { takeoff?: unknown; model?: unknown };
     const { parsePresentationModel } = await import("./sourceModel");
@@ -48,6 +49,7 @@ export async function pickAndRunTakeoff(): Promise<{
       takeoff: envelope.takeoff ?? null,
       model,
       sourcePreviewUrl: null,
+      sourceFile: null,
       note: "Deterministic engine · source-linked components only",
     };
   }
@@ -56,10 +58,17 @@ export async function pickAndRunTakeoff(): Promise<{
     const input = document.createElement("input");
     input.type = "file";
     input.accept = "application/pdf,.pdf,.dxf,.svg,image/svg+xml,.ifc,model/ifc";
+    input.setAttribute("aria-hidden", "true");
+    input.tabIndex = -1;
+    input.style.position = "fixed";
+    input.style.left = "-10000px";
+    input.style.top = "0";
+    document.body.append(input);
     input.onchange = () => {
       const f = input.files?.[0];
+      input.remove();
       if (!f) {
-        resolve({ name: "", takeoff: null, model: null, sourcePreviewUrl: null, note: "cancelled" });
+        resolve({ name: "", takeoff: null, model: null, sourcePreviewUrl: null, sourceFile: null, note: "cancelled" });
         return;
       }
       void (async () => {
@@ -79,6 +88,7 @@ export async function pickAndRunTakeoff(): Promise<{
             takeoff: payload.takeoff ?? null,
             model: parsePresentationModel(payload.model),
             sourcePreviewUrl: URL.createObjectURL(f),
+            sourceFile: f,
             note: "Deterministic engine · source-linked components only",
           });
         } catch (error) {
@@ -87,6 +97,7 @@ export async function pickAndRunTakeoff(): Promise<{
             takeoff: null,
             model: null,
             sourcePreviewUrl: URL.createObjectURL(f),
+            sourceFile: f,
             note: error instanceof Error ? error.message : "The local engine could not process this plan.",
           });
         }
