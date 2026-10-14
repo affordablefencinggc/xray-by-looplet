@@ -60,6 +60,11 @@ def _build_parser() -> argparse.ArgumentParser:
     run_p.add_argument("--ocr", action="store_true",
                        help="OCR raster/scanned pages (needs an OCR engine "
                             "installed, e.g. pytesseract + tesseract)")
+    run_p.add_argument("--view", action="store_true",
+                       help="for a CAD source (DXF/DWG), also write a vector PDF "
+                            "view (<name>.view.pdf) and its handle map "
+                            "(<name>.view.json) so the sheet can be shown, "
+                            "measured on and cited. Never changes the takeoff.")
     return ap
 
 
@@ -144,6 +149,22 @@ def main(argv=None) -> int:
     if is_pdf:
         write_marked_pdf(str(pdf), str(marked_path), result)
 
+    view_note = None
+    if args.view and pdf.suffix.lower() in (".dxf", ".dwg"):
+        # A view is a convenience on top of the takeoff: if it cannot be drawn
+        # the takeoff above still stands, so this never fails the run.
+        view_pdf = out_dir / f"{pdf.stem}.view.pdf"
+        view_json = out_dir / f"{pdf.stem}.view.json"
+        try:
+            from xray.viewpdf import convert_cad_to_view_pdf
+            view_map = convert_cad_to_view_pdf(str(pdf), str(view_pdf))
+            view_json.write_text(json.dumps(view_map, indent=2), encoding="utf-8")
+            view_note = f"wrote    : {view_pdf}"
+        except Exception as e:  # noqa: BLE001 - reported, never fatal
+            view_pdf.unlink(missing_ok=True)
+            view_json.unlink(missing_ok=True)
+            view_note = f"note     : PDF view skipped ({type(e).__name__}: {e})"
+
     print(_summary(result))
     from xray.advisor import assess_input
     adv = assess_input(result)
@@ -155,6 +176,8 @@ def main(argv=None) -> int:
     else:
         print(f"note     : marked-up PDF skipped ({pdf.suffix} source has no PDF "
               f"pages; evidence is the entity ids in the takeoff JSON)")
+    if view_note:
+        print(view_note)
 
     if args.report:
         from xray.report import render_quote_html
