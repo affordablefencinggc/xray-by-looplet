@@ -133,6 +133,12 @@ export function SourceDrawingViewer({
     [page, s.markups],
   );
 
+  const highlightBoxes = useMemo(
+    // Engine boxes are in PDF points, which is only the viewer's space for PDFs.
+    () => (kind === "pdf" ? (s.highlight?.boxes.filter((box) => box.page === page - 1) ?? []) : []),
+    [kind, page, s.highlight],
+  );
+
   const resetZoom = useCallback(() => {
     s.setZoom2d(1);
     hostRef.current?.scrollTo({ top: 0, left: 0, behavior: "smooth" });
@@ -181,14 +187,14 @@ export function SourceDrawingViewer({
             {!size && <img src={url} alt="" className="sr-only" onLoad={(event) => { showSize(event.currentTarget.naturalWidth, event.currentTarget.naturalHeight); s.setSourcePageCount(1); if (s.sheet > 0) s.setSheet(0); }} onError={() => setLoadError("This SVG page could not be opened.")} />}
             {size && <div className="relative mx-auto my-auto w-fit overflow-hidden bg-white shadow-sm" style={{ width: frameWidth, height: frameHeight }}>
               <img src={url} alt={`${pageName}, page ${page}`} className="absolute inset-0 size-full select-none object-fill" draggable={false} />
-              <MarkupOverlay size={size} markups={currentMarkup} tool={s.tool} pending={s.pending} hover={hover} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerLeave={() => setHover(null)} />
+              <MarkupOverlay size={size} markups={currentMarkup} highlights={highlightBoxes} tool={s.tool} pending={s.pending} hover={hover} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerLeave={() => setHover(null)} />
             </div>}
           </>
         )}
         {kind === "pdf" && (
           <div className="relative mx-auto my-auto w-fit overflow-hidden bg-white shadow-sm" style={{ width: frameWidth, height: frameHeight }}>
             <canvas ref={canvasRef} className="absolute inset-0 block" />
-            {size && <MarkupOverlay size={size} markups={currentMarkup} tool={s.tool} pending={s.pending} hover={hover} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerLeave={() => setHover(null)} />}
+            {size && <MarkupOverlay size={size} markups={currentMarkup} highlights={highlightBoxes} tool={s.tool} pending={s.pending} hover={hover} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerLeave={() => setHover(null)} />}
           </div>
         )}
         {loadError && <div role="alert" className="absolute inset-4 grid place-items-center rounded-xl border border-amber-700/20 bg-white/95 p-5 text-center text-sm text-muted">{loadError}</div>}
@@ -196,7 +202,7 @@ export function SourceDrawingViewer({
       </div>
       <div className="flex items-center justify-between gap-3 border-t border-line bg-card/80 px-3 py-1.5 text-[10px] text-muted">
         <span>{s.tool === "none" ? "Choose a tool in Measure or Sketch to mark this source page." : toolHint(s.tool)}</span>
-        <span className="shrink-0 font-mono">{currentMarkup.length} marks on this page</span>
+        <span className="shrink-0 font-mono">{currentMarkup.length} marks on this page{highlightBoxes.length ? ` · ${highlightBoxes.length} evidence` : ""}</span>
       </div>
     </section>
   );
@@ -205,6 +211,7 @@ export function SourceDrawingViewer({
 function MarkupOverlay({
   size,
   markups,
+  highlights,
   tool,
   pending,
   hover,
@@ -214,6 +221,7 @@ function MarkupOverlay({
 }: {
   size: PageSize;
   markups: Markup[];
+  highlights: { bbox: [number, number, number, number]; raw: string }[];
   tool: Tool;
   pending: { x: number; y: number }[];
   hover: { x: number; y: number } | null;
@@ -237,6 +245,20 @@ function MarkupOverlay({
       onPointerMove={onPointerMove}
       onPointerLeave={onPointerLeave}
     >
+      {highlights.map((box, index) => {
+        const unit = Math.max(size.width, size.height);
+        const pad = unit / 300;
+        const [x0, y0, x1, y1] = box.bbox;
+        const cx = (x0 + x1) / 2;
+        const cy = (y0 + y1) / 2;
+        return (
+          <g key={`evidence-${index}`} pointerEvents="none">
+            <circle cx={cx} cy={cy} r={unit / 55 + Math.max(x1 - x0, y1 - y0) / 2} fill="none" stroke="#d68c2f" strokeWidth={unit / 500} strokeDasharray={`${unit / 120} ${unit / 160}`} />
+            <rect x={x0 - pad} y={y0 - pad} width={x1 - x0 + pad * 2} height={y1 - y0 + pad * 2} fill="rgba(214,140,47,.22)" stroke="#b86d12" strokeWidth={unit / 700} />
+            <title>{box.raw}</title>
+          </g>
+        );
+      })}
       {markups.map((markup) => <ExistingMarkup key={markup.id} markup={markup} path={path(markup.points)} pageSize={size} />)}
       {pending.length > 0 && (
         <>

@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 const MAX_UPLOAD_BYTES = 30 * 1024 * 1024;
+const MAX_VIEW_PDF_BYTES = 24 * 1024 * 1024;
 const ALLOWED_EXTENSIONS = new Set([".pdf", ".dxf", ".svg", ".ifc"]);
 
 export const Route = createFileRoute("/api/takeoff")({
@@ -56,7 +57,7 @@ export const Route = createFileRoute("/api/takeoff")({
         try {
           await writeFile(sourcePath, data, { flag: "wx" });
           const python = process.env.XRAY_PYTHON || (process.platform === "win32" ? "python" : "python3");
-          const child = spawn(python, ["-B", "-m", "xray", "run", sourcePath, "--out", outputDir, "--model"], {
+          const child = spawn(python, ["-B", "-m", "xray", "run", sourcePath, "--out", outputDir, "--model", "--view"], {
             cwd: root,
             env: {
               ...process.env,
@@ -104,10 +105,27 @@ export const Route = createFileRoute("/api/takeoff")({
           const displayName = filename.replace(/[\\/\0\r\n]/g, "_").slice(0, 160) || "plan";
           if (takeoff.document) takeoff.document.path = displayName;
           if (model.source) model.source.name = displayName;
+          // A CAD source also yields a PDF view of its sheet (engine viewpdf.py).
+          // It is optional: a missing or oversized view just means no page viewer.
+          let view: { map: unknown; pdf: string } | null = null;
+          try {
+            const [mapText, pdfBytes] = await Promise.all([
+              readFile(join(outputDir, "plan.view.json"), "utf8"),
+              readFile(join(outputDir, "plan.view.pdf")),
+            ]);
+            if (pdfBytes.byteLength > 0 && pdfBytes.byteLength <= MAX_VIEW_PDF_BYTES) {
+              const map = JSON.parse(mapText) as { source?: string };
+              map.source = displayName;
+              view = { map, pdf: pdfBytes.toString("base64") };
+            }
+          } catch {
+            view = null;
+          }
           return Response.json({
             schema: "xray.model-result/v1",
             takeoff,
             model,
+            view,
           }, { headers: { "Cache-Control": "no-store" } });
         } catch (error) {
           if (request.signal.aborted) return new Response(null, { status: 499 });

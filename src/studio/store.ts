@@ -2,10 +2,13 @@ import { create } from "zustand";
 import { SHEETS, type SheetKind } from "./geometry";
 import type { PresentationModel } from "./sourceModel";
 import type { SourceBuildingData } from "./sourceBuilding";
+import type { ViewMap } from "./viewMap";
+import { MIN_SCALE_M, markupValue, rescaleSheetMarkups, sheetScale } from "./scale";
 
 export type Pane =
   | "overview"
   | "sheets"
+  | "takeoff"
   | "measure"
   | "sketch"
   | "components"
@@ -27,6 +30,12 @@ export type Markup = {
 };
 
 export type Trade = { id: string; name: string; note: string };
+
+/** Engine evidence being shown on the source sheet (PDF points, zero-based pages). */
+export type EvidenceHighlight = {
+  label: string;
+  boxes: { page: number; bbox: [number, number, number, number]; raw: string }[];
+};
 
 export type ModelEvidenceRef = {
   page: number;
@@ -66,12 +75,18 @@ export type StudioState = {
   sourceBuilding: SourceBuildingData | null;
   selectedModelPart: ModelSelection | null;
   sourcePageCount: number;
+  /** Set when the previewed PDF is a converted view of a CAD source. */
+  viewMap: ViewMap | null;
   engineNote: string;
+  /** Scale of the active sheet (mirror of scaleBySheet[sheet], 1 when unset). */
   scaleM: number;
+  /** Metres per drawing unit, per zero-based sheet. Absent = the user never set one. */
+  scaleBySheet: Record<number, number>;
   tool: Tool;
   pending: { x: number; y: number }[];
   markups: Markup[];
   trades: Trade[];
+  highlight: EvidenceHighlight | null;
   capsOpen: boolean;
   rightCollapsed: boolean;
   zoom2d: number;
@@ -101,11 +116,12 @@ export type StudioState = {
   setHeight: (h: number) => void;
   setScale: (m: number) => void;
   setTool: (t: Tool) => void;
+  setHighlight: (highlight: EvidenceHighlight | null) => void;
   setZoom2d: (zoom: number) => void;
   setPan2d: (pan: { x: number; y: number }) => void;
   setPlanName: (name: string | null) => void;
   setSourcePageCount: (count: number) => void;
-  setPlan: (name: string, takeoff: unknown | null, model: PresentationModel | null, sourcePreviewUrl: string | null, note: string, sourceFile?: Blob | null) => void;
+  setPlan: (name: string, takeoff: unknown | null, model: PresentationModel | null, sourcePreviewUrl: string | null, note: string, sourceFile?: Blob | null, viewMap?: ViewMap | null) => void;
   setSourceBuilding: (sourceBuilding: SourceBuildingData | null) => void;
   setSelectedModelPart: (selectedModelPart: ModelSelection | null) => void;
   addPoint: (p: { x: number; y: number }) => void;
@@ -118,19 +134,6 @@ export type StudioState = {
 
 function uid() {
   return Math.random().toString(36).slice(2, 9);
-}
-
-function dist2(a: { x: number; y: number }, b: { x: number; y: number }) {
-  return Math.hypot(b.x - a.x, b.y - a.y);
-}
-
-function polyArea(pts: { x: number; y: number }[]) {
-  let s = 0;
-  for (let i = 0; i < pts.length; i++) {
-    const j = (i + 1) % pts.length;
-    s += pts[i].x * pts[j].y - pts[j].x * pts[i].y;
-  }
-  return Math.abs(s) / 2;
 }
 
 export const useStudio = create<StudioState>((set, get) => ({
@@ -157,12 +160,15 @@ export const useStudio = create<StudioState>((set, get) => ({
   sourceBuilding: null,
   selectedModelPart: null,
   sourcePageCount: 0,
+  viewMap: null,
   engineNote: "No plan loaded",
   scaleM: 1,
+  scaleBySheet: {},
   tool: "none",
   pending: [],
   markups: [],
   trades: [],
+  highlight: null,
   capsOpen: false,
   rightCollapsed: false,
   zoom2d: 1,
@@ -180,10 +186,11 @@ export const useStudio = create<StudioState>((set, get) => ({
   setPane: (pane) => set({ pane, lifted: pane === "model" ? get().lifted : false, chromeHidden: false }),
   setSheet: (sheet) => {
     const kind: SheetKind = SHEETS[sheet]?.kind ?? "plan";
+    const scaleM = sheetScale(get().scaleBySheet, sheet) ?? 1;
     if (kind === "elev") {
-      set({ sheet, pose: "standing", cam: "iso", az: -0.7, el: 0.35 });
+      set({ sheet, scaleM, pending: [], pose: "standing", cam: "iso", az: -0.7, el: 0.35 });
     } else {
-      set({ sheet, pose: "laid", cam: "plan", az: -Math.PI / 2, el: 1.38 });
+      set({ sheet, scaleM, pending: [], pose: "laid", cam: "plan", az: -Math.PI / 2, el: 1.38 });
     }
   },
   toggle: (k) => set({ [k]: !get()[k] } as Partial<StudioState>),
@@ -214,16 +221,26 @@ export const useStudio = create<StudioState>((set, get) => ({
   setOrbit: (az, el) => set({ az, el }),
   setDist: (dist) => set({ dist }),
   setHeight: (h) => set({ height: h }),
-  setScale: (m) => set({ scaleM: Math.max(0.001, m) }),
+  setScale: (m) => {
+    const { sheet, scaleBySheet, markups } = get();
+    const scaleM = Math.max(MIN_SCALE_M, m);
+    set({
+      scaleM,
+      scaleBySheet: { ...scaleBySheet, [sheet]: scaleM },
+      // Stored values were derived from the old scale; re-derive from the points.
+      markups: rescaleSheetMarkups(markups, sheet, scaleM),
+    });
+  },
   setTool: (t) => set({ tool: t, pending: [] }),
+  setHighlight: (highlight) => set({ highlight }),
   setZoom2d: (zoom2d) => set({ zoom2d }),
   setPan2d: (pan2d) => set({ pan2d }),
   setPlanName: (name) => set({ planName: name }),
   setSourcePageCount: (sourcePageCount) => set({ sourcePageCount: Math.max(0, sourcePageCount) }),
-  setPlan: (name, takeoff, model, sourcePreviewUrl, note, sourceFile = null) => {
+  setPlan: (name, takeoff, model, sourcePreviewUrl, note, sourceFile = null, viewMap = null) => {
     const previous = get().sourcePreviewUrl;
     if (previous?.startsWith("blob:") && previous !== sourcePreviewUrl) URL.revokeObjectURL(previous);
-    set({ planName: name, takeoff, model, sourceFile, sourcePreviewUrl, sourceBuilding: null, selectedModelPart: null, sourcePageCount: 0, engineNote: note });
+    set({ planName: name, takeoff, model, highlight: null, sourceFile, sourcePreviewUrl, sourceBuilding: null, selectedModelPart: null, sourcePageCount: 0, viewMap, engineNote: note });
   },
   setSourceBuilding: (sourceBuilding) => set({
     sourceBuilding,
@@ -256,7 +273,7 @@ export const useStudio = create<StudioState>((set, get) => ({
     }
     const next = [...pending, p];
     if (tool === "length" && next.length === 2) {
-      const metres = dist2(next[0], next[1]) * scaleM;
+      const metres = markupValue("length", next, scaleM);
       set({
         pending: [],
         markups: [
@@ -287,7 +304,7 @@ export const useStudio = create<StudioState>((set, get) => ({
             id: uid(),
             kind: "area",
             label: "Area",
-            value: polyArea(pending) * scaleM * scaleM,
+            value: markupValue("area", pending, scaleM),
             unit: "m²",
             sheet,
             points: pending,
@@ -297,7 +314,7 @@ export const useStudio = create<StudioState>((set, get) => ({
       return;
     }
     if (tool === "sketch" && pending.length >= 2) {
-      const metres = pending.slice(1).reduce((acc, pt, i) => acc + dist2(pending[i], pt) * scaleM, 0);
+      const metres = markupValue("sketch", pending, scaleM);
       set({
         pending: [],
         markups: [

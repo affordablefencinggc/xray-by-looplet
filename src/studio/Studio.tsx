@@ -1,9 +1,22 @@
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { Box, FileText, FileUp, MessageSquareText, Ruler, Send, X } from "lucide-react";
 import { pickAndRunTakeoff } from "./engine";
 import { useStudio, type Pane } from "./store";
 import { buildLoopletQuoteLines, pushToLoopletCrm } from "./crmBridge";
 import { handleStudioKeyDown, shouldIgnoreShortcuts } from "./shortcuts";
+import { engineScaleForSheet, sheetsMissingScale } from "./scale";
+import {
+  TIER_LABEL,
+  displayUnit,
+  evidencePages,
+  groupByTrade,
+  parseTakeoff,
+  resolveEvidence,
+  summarizeTakeoff,
+  type EngineQuantity,
+  type Tier,
+  type TakeoffView,
+} from "./takeoffResult";
 import { askStudioAssistant, type AssistantMessage } from "./assistant";
 import { SourceDrawingViewer } from "./SourceDrawingViewer";
 import { loadSourceBuildingForFile, type SourceBuildingObject } from "./sourceBuilding";
@@ -21,6 +34,7 @@ const SourceBuildingViewer = lazy(() =>
 const PANES: { id: Pane; label: string }[] = [
   { id: "overview", label: "Overview" },
   { id: "sheets", label: "Sheets" },
+  { id: "takeoff", label: "Takeoff" },
   { id: "measure", label: "Measure" },
   { id: "sketch", label: "Sketch" },
   { id: "components", label: "Components" },
@@ -32,6 +46,7 @@ const PANES: { id: Pane; label: string }[] = [
 
 export function Studio() {
   const s = useStudio();
+  const engineReviewCount = useMemo(() => parseTakeoff(s.takeoff)?.review.length ?? 0, [s.takeoff]);
   const [workspaceReady, setWorkspaceReady] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
   const [mobileLeftOpen, setMobileLeftOpen] = useState(false);
@@ -82,7 +97,7 @@ export function Studio() {
   async function openPlan() {
     try {
       const r = await pickAndRunTakeoff();
-      if (r.name) s.setPlan(r.name, r.takeoff, r.model, r.sourcePreviewUrl, r.note, r.sourceFile);
+      if (r.name) s.setPlan(r.name, r.takeoff, r.model, r.sourcePreviewUrl, r.note, r.sourceFile, r.viewMap);
     } catch (err) {
       s.setPlan(
         s.planName ?? "",
@@ -227,7 +242,7 @@ export function Studio() {
             Takeoff evidence <b className="text-ink">{s.markups.length}</b>
           </p>
           <p className="flex justify-between text-muted">
-            Review flags <b className="text-ink">{s.scaleM === 1 && s.markups.length ? 1 : 0}</b>
+            Review flags <b className="text-ink">{sheetsMissingScale(s.markups, s.scaleBySheet).length + engineReviewCount}</b>
           </p>
         </aside>
 
@@ -240,6 +255,7 @@ export function Studio() {
           >
             {s.pane === "overview" && <Overview onOpenPlan={() => void openPlan()} />}
             {s.pane === "sheets" && <SheetsPane />}
+            {s.pane === "takeoff" && <TakeoffPane />}
             {s.pane === "measure" && <MeasurePane />}
             {s.pane === "sketch" && <SketchPane />}
             {s.pane === "components" && <ComponentsPane />}
@@ -293,12 +309,13 @@ function WorkspaceHeading({ pane, planName }: { pane: Pane; planName: string | n
   const descriptor: Record<Pane, string> = {
     overview: "Evidence-first takeoff",
     sheets: `Source pages${planName ? ` · ${planName}` : " · no plan loaded"}`,
+    takeoff: "Engine quantities, confidence and the evidence behind each",
     measure: "Set scale, then measure length, area, or count",
     sketch: "Manual traces stay separate from takeoff quantities",
     components: "Open-ended trades, grounded in the sheet",
     model: "Source-linked model · no sample geometry",
     review: "Flags from missing or unconfirmed evidence",
-    cost: "Quote lines use measured markups only",
+    cost: "Engine quantities and measured markups, staged unpriced",
     proof: "Export the evidence behind this takeoff",
   };
 
@@ -527,14 +544,14 @@ function Overview({ onOpenPlan }: { onOpenPlan: () => void }) {
       </div>
       {hasPlan && s.sourceBuilding ? (
         <SourceBuildingStage />
-      ) : hasPlan && (extension === "pdf" || extension === "svg") ? (
+      ) : hasPlan && (extension === "pdf" || extension === "svg" || s.viewMap) ? (
         <SourceDrawingPane />
       ) : hasPlan && modelParts > 0 ? (
         <ModelViewer model={s.model} planName={s.planName} />
       ) : hasPlan ? (
         <SourceDrawingPane />
       ) : (
-        <section className="flex min-h-[360px] flex-1 flex-col items-center justify-center rounded-[18px] border border-dashed border-line bg-card px-6 py-10 text-center">
+        <section className="flex min-h-[360px] flex-[1_0_auto] flex-col items-center justify-center rounded-[18px] border border-dashed border-line bg-card px-6 py-10 text-center">
           <div className="grid size-12 place-items-center rounded-full bg-[#e7e2d5] text-ink">
             <FileUp size={21} aria-hidden="true" />
           </div>
@@ -604,6 +621,9 @@ function SourceDrawingPane() {
         </div>
       </div>
     );
+  }
+  if (s.viewMap) {
+    return <SourceDrawingViewer url={s.sourcePreviewUrl} page={page} pageName={s.planName} kind="pdf" />;
   }
   if (extension === "pdf" || extension === "svg") {
     return <SourceDrawingViewer url={s.sourcePreviewUrl} page={page} pageName={s.planName} kind={extension} />;
@@ -708,6 +728,195 @@ function selectionForSourceBuilding(part: SourceBuildingObject): ModelSelection 
   };
 }
 
+function TierBadge({ tier }: { tier: Tier }) {
+  const tone =
+    tier === "reconciled"
+      ? "bg-emerald-100 text-emerald-900"
+      : tier === "single-source"
+        ? "bg-amber-100 text-amber-900"
+        : "bg-red-100 text-red-900";
+  return <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-medium ${tone}`}>{TIER_LABEL[tier]}</span>;
+}
+
+function formatQty(qty: number, unit: string) {
+  return unit === "ea" ? String(Math.round(qty)) : qty.toFixed(2);
+}
+
+function TakeoffPane() {
+  const s = useStudio();
+  const view = useMemo(() => parseTakeoff(s.takeoff, s.viewMap), [s.takeoff, s.viewMap]);
+  const [openId, setOpenId] = useState<string | null>(null);
+
+  if (!view) {
+    return (
+      <p className="rounded-2xl bg-card px-4 py-3 text-muted">
+        {s.planName
+          ? `The engine produced no quantities for ${s.planName}. ${s.engineNote} Use Measure to take quantities off the drawing by hand.`
+          : "Open a PDF, DXF, SVG or IFC plan and the engine's quantities, checks and evidence appear here."}
+      </p>
+    );
+  }
+
+  const summary = summarizeTakeoff(view);
+  const highlightPages = s.highlight ? [...new Set(s.highlight.boxes.map((box) => box.page))].sort((x, y) => x - y) : [];
+
+  function showEvidence(label: string, ids: string[]) {
+    const boxes = resolveEvidence(view as TakeoffView, ids);
+    if (boxes.length === 0) return;
+    s.setHighlight({ label, boxes: boxes.map((b) => ({ page: b.page, bbox: b.bbox, raw: b.raw })) });
+    const pages = evidencePages(boxes);
+    if (pages.length > 0 && !pages.includes(s.sheet)) s.setSheet(pages[0]);
+  }
+
+  return (
+    <div className="grid gap-3 lg:min-h-0 lg:flex-1 lg:grid-cols-[minmax(320px,430px)_minmax(0,1fr)]">
+      <div className="space-y-3 lg:min-h-0 lg:overflow-auto lg:pr-1">
+        <div className="grid grid-cols-2 gap-2">
+          <Stat k="Quantities" v={String(summary.quantities)} n="From the deterministic engine" />
+          <Stat k="Needs review" v={String(summary.byTier["needs-human"])} n="Confirm before ordering" />
+          <Stat k="Reconciled" v={String(summary.byTier.reconciled)} n="Cross-checked in the drawing" />
+          <Stat k="Checks flagged" v={String(summary.checksFlagged)} n={`${summary.checksPassed} passed`} />
+        </div>
+        {view.coverageRatio !== null && !view.viewMap && (
+          <p className="text-[11px] text-muted">
+            Text coverage {Math.round(view.coverageRatio * 100)}%
+            {view.lowCoveragePages.length > 0 &&
+              ` · thin on page${view.lowCoveragePages.length === 1 ? "" : "s"} ${view.lowCoveragePages.join(", ")}`}
+            . Quantities only reflect what the drawing states.
+          </p>
+        )}
+
+        {view.quantities.length === 0 && (
+          <p className="rounded-2xl bg-card px-4 py-3 text-muted">No trade pack recognised quantities in this file.</p>
+        )}
+        {groupByTrade(view.quantities).map((group) => (
+          <section key={group.trade} aria-label={group.trade}>
+            <h3 className="kicker mb-1.5">{group.trade}</h3>
+            <ul className="space-y-1.5">
+              {group.items.map((q) => (
+                <QuantityRow
+                  key={q.id}
+                  q={q}
+                  open={openId === q.id}
+                  evidenceCount={resolveEvidence(view, q.evidence).length}
+                  onToggle={() => setOpenId(openId === q.id ? null : q.id)}
+                  onShow={() => showEvidence(q.item, q.evidence)}
+                />
+              ))}
+            </ul>
+          </section>
+        ))}
+
+        {view.checks.length > 0 && (
+          <section aria-label="Engine checks">
+            <h3 className="kicker mb-1.5">Checks</h3>
+            <ul className="space-y-1.5">
+              {[...view.checks]
+                .sort((a, b) => Number(a.status === "pass") - Number(b.status === "pass"))
+                .map((c) => {
+                  const hasEvidence = resolveEvidence(view, c.evidence).length > 0;
+                  return (
+                    <li key={c.id} className="rounded-xl bg-card px-3 py-2 text-[12px]">
+                      <div className="flex items-start justify-between gap-2">
+                        <span className={c.status === "pass" ? "text-emerald-800" : "font-medium text-red-800"}>
+                          {c.status === "pass" ? "Pass" : "Flag"} · {c.kind}
+                        </span>
+                        {hasEvidence && (
+                          <button type="button" className="pill shrink-0" onClick={() => showEvidence(c.kind, c.evidence)}>
+                            Show
+                          </button>
+                        )}
+                      </div>
+                      <p className="mt-0.5 text-muted">{c.detail}</p>
+                    </li>
+                  );
+                })}
+            </ul>
+          </section>
+        )}
+      </div>
+
+      <div className="flex min-h-[320px] min-w-0 flex-col gap-2">
+        {s.highlight && (
+          <div className="flex items-center justify-between gap-2 rounded-xl bg-card px-3 py-2 text-[12px]">
+            <span className="min-w-0 truncate">
+              Evidence for <b>{s.highlight.label}</b> · {s.highlight.boxes.length} on page{highlightPages.length === 1 ? "" : "s"} {highlightPages.map((n) => n + 1).join(", ")}
+            </span>
+            <button type="button" className="pill shrink-0" onClick={() => s.setHighlight(null)}>
+              Clear
+            </button>
+          </div>
+        )}
+        <SourceDrawingPane />
+      </div>
+    </div>
+  );
+}
+
+function QuantityRow({
+  q,
+  open,
+  evidenceCount,
+  onToggle,
+  onShow,
+}: {
+  q: EngineQuantity;
+  open: boolean;
+  evidenceCount: number;
+  onToggle: () => void;
+  onShow: () => void;
+}) {
+  const unit = displayUnit(q.unit);
+  return (
+    <li className="rounded-xl bg-card px-3 py-2">
+      <button type="button" className="flex w-full items-start justify-between gap-3 text-left" aria-expanded={open} onClick={onToggle}>
+        <span className="min-w-0">
+          <span className="block text-sm font-medium">{q.item}</span>
+          <span className="mt-1 block"><TierBadge tier={q.tier} /></span>
+        </span>
+        <span className="shrink-0 text-right font-mono text-sm">
+          {formatQty(q.qty, q.unit)} {unit}
+          {q.orderQty !== null && (
+            <span className="block text-[10px] text-muted">order {formatQty(q.orderQty, q.unit)} {unit}</span>
+          )}
+        </span>
+      </button>
+      {open && (
+        <div className="mt-2 space-y-1.5 border-t border-line pt-2 text-[12px]">
+          {q.formula && (
+            <p>
+              <span className="kicker">How</span>
+              <span className="block font-mono text-[11px]">{q.formula}</span>
+            </p>
+          )}
+          {q.notes && <p className="text-muted">{q.notes}</p>}
+          {q.allowances.length > 0 && (
+            <p className="text-muted">
+              Allowances: {q.allowances.map((a) => `${a.name} ${Math.round(a.factor * 1000) / 10}% (${a.source})`).join("; ")}
+            </p>
+          )}
+          {q.purchase.length > 0 && (
+            <ul className="text-muted">
+              {q.purchase.map((line, i) => (
+                <li key={i}>
+                  Buy {line.count} × {line.stockLengthM} m = {line.orderedM} m, {line.offcutM} m offcut
+                </li>
+              ))}
+            </ul>
+          )}
+          {evidenceCount > 0 ? (
+            <button type="button" className="pill" onClick={onShow}>
+              Show {evidenceCount} piece{evidenceCount === 1 ? "" : "s"} of evidence on the sheet
+            </button>
+          ) : (
+            <p className="text-muted">No on-sheet evidence is cited for this figure (it comes from a table or a rule).</p>
+          )}
+        </div>
+      )}
+    </li>
+  );
+}
+
 function MeasurePane() {
   const s = useStudio();
   return (
@@ -788,6 +997,8 @@ function ScaleControl({ id }: { id: string }) {
   const [draft, setDraft] = useState(String(s.scaleM));
   const [knownDistance, setKnownDistance] = useState("");
   const [calibrationError, setCalibrationError] = useState<string | null>(null);
+  const engineScale = engineScaleForSheet(s.takeoff, s.sheet, s.viewMap);
+  const sheetHasScale = s.scaleBySheet[s.sheet] !== undefined;
 
   useEffect(() => {
     setDraft(String(s.scaleM));
@@ -824,7 +1035,7 @@ function ScaleControl({ id }: { id: string }) {
   return (
     <div className="scale-control">
       <label htmlFor={id}>
-        <span>Measurement scale · m / unit</span>
+        <span>Sheet {s.sheet + 1} scale · m / unit{sheetHasScale ? "" : " (not set)"}</span>
         <input
           id={id}
           type="number"
@@ -839,6 +1050,16 @@ function ScaleControl({ id }: { id: string }) {
           }}
         />
       </label>
+      {engineScale && engineScale.scaleM !== s.scaleBySheet[s.sheet] && (
+        <button
+          type="button"
+          className="pill mt-2 w-full"
+          title={engineScale.note ?? `Found by the engine from: ${engineScale.methods.join(", ")}`}
+          onClick={() => s.setScale(engineScale.scaleM)}
+        >
+          Use drawing scale {engineScale.label}
+        </button>
+      )}
       <button type="button" className="pill mt-2 w-full" aria-pressed={s.tool === "calibrate"} onClick={() => { setCalibrationError(null); s.setTool(s.tool === "calibrate" ? "none" : "calibrate"); }}>
         {s.tool === "calibrate" ? "Cancel calibration" : "Calibrate from drawing"}
       </button>
@@ -1160,10 +1381,12 @@ function MarkupList() {
 
 function ReviewPane() {
   const s = useStudio();
+  const engineReview = useMemo(() => parseTakeoff(s.takeoff)?.review ?? [], [s.takeoff]);
   const flags: string[] = [];
   if (!s.planName) flags.push("No plan file attached.");
-  if (s.markups.length && s.scaleM === 1)
-    flags.push("Scale still at 1 m / unit — confirm against a drawn bar.");
+  for (const missing of sheetsMissingScale(s.markups, s.scaleBySheet)) {
+    flags.push(`Sheet ${missing + 1} has measurements but no scale set — values are in drawing units, not metres.`);
+  }
   if (s.trades.length === 0) flags.push("No trades listed. Right rail stays empty on purpose.");
   if (s.markups.filter((m) => m.kind === "area").length === 0)
     flags.push("No area marks. GFA is not invented.");
@@ -1178,8 +1401,21 @@ function ReviewPane() {
             {f}
           </li>
         ))}
-        {flags.length === 0 && <li className="rounded-2xl bg-card px-4 py-3">No flags.</li>}
+        {flags.length === 0 && engineReview.length === 0 && <li className="rounded-2xl bg-card px-4 py-3">No flags.</li>}
       </ul>
+      {engineReview.length > 0 && (
+        <>
+          <h3 className="kicker">Engine review · {engineReview.length}</h3>
+          <ul className="space-y-2">
+            {engineReview.map((item, i) => (
+              <li key={`${item.ref}-${i}`} className="rounded-2xl bg-card px-4 py-3">
+                {item.reason}
+                {item.ref && <span className="mt-0.5 block font-mono text-[10px] text-muted">{item.ref}</span>}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
       <MarkupList />
     </>
   );
@@ -1188,12 +1424,8 @@ function ReviewPane() {
 function CostPane() {
   const s = useStudio();
   const [pushed, setPushed] = useState(false);
-  const lengths = s.markups.filter((m) => m.kind === "length" || m.kind === "sketch");
-  const areas = s.markups.filter((m) => m.kind === "area");
-  const counts = s.markups.filter((m) => m.kind === "count");
-  const sum = (arr: typeof s.markups) => arr.reduce((a, m) => a + m.value, 0);
-
-  const staged = buildLoopletQuoteLines(s.markups, s.trades, s.planName, s.sheet);
+  const engineQuantities = useMemo(() => parseTakeoff(s.takeoff)?.quantities ?? [], [s.takeoff]);
+  const staged = buildLoopletQuoteLines(s.markups, s.trades, s.planName, s.sheet, s.scaleBySheet, engineQuantities);
 
   function handlePushToCrm() {
     const res = pushToLoopletCrm(staged);
@@ -1221,39 +1453,43 @@ function CostPane() {
   return (
     <>
       <p className="text-muted">
-        Bill of quantities is the sum of your marks. Direct push converts your takeoffs into live
-        Looplet CRM Quote Line Items.
+        Engine quantities and your manual marks, kept separate per sheet because each sheet has its own
+        scale. Direct push stages them as unpriced Looplet CRM quote lines.
       </p>
-      <table className="w-full border-collapse">
-        <thead>
-          <tr className="kicker text-left">
-            <th className="py-2">Item</th>
-            <th>Qty</th>
-            <th>Unit</th>
-            <th>Source</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr className="border-t border-line">
-            <td className="py-2">Measured length</td>
-            <td>{sum(lengths).toFixed(2)}</td>
-            <td>m</td>
-            <td>markups</td>
-          </tr>
-          <tr className="border-t border-line">
-            <td className="py-2">Measured area</td>
-            <td>{sum(areas).toFixed(2)}</td>
-            <td>m²</td>
-            <td>markups</td>
-          </tr>
-          <tr className="border-t border-line">
-            <td className="py-2">Counted items</td>
-            <td>{sum(counts).toFixed(0)}</td>
-            <td>ea</td>
-            <td>markups</td>
-          </tr>
-        </tbody>
-      </table>
+      {staged.lines.length === 0 ? (
+        <p className="rounded-2xl bg-card px-4 py-3 text-muted">No measurements yet. Mark lengths, areas or counts and they total here by sheet.</p>
+      ) : (
+        <table className="w-full border-collapse">
+          <thead>
+            <tr className="kicker text-left">
+              <th className="py-2">Item</th>
+              <th>Sheet</th>
+              <th>Qty</th>
+              <th>Unit</th>
+              <th>Scale / tier</th>
+            </tr>
+          </thead>
+          <tbody>
+            {staged.lines.map((line) => (
+              <tr key={line.id} className="border-t border-line">
+                <td className="py-2">{line.name}</td>
+                <td>{line.sheet ?? "all"}</td>
+                <td>{line.unit === "ea" ? line.quantity.toFixed(0) : line.quantity.toFixed(2)}</td>
+                <td>{line.unit}</td>
+                <td className={line.tier ? (line.review_required ? "text-red-800" : "text-muted") : line.scale_confirmed === false ? "text-red-800" : "text-muted"}>
+                  {line.tier
+                    ? TIER_LABEL[line.tier]
+                    : line.unit === "ea"
+                      ? "—"
+                      : line.scale_confirmed
+                        ? "set"
+                        : "not set"}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
 
       {s.trades.map((t) => (
         <p key={t.id} className="mt-2 rounded-xl bg-card px-3 py-2">
@@ -1275,20 +1511,9 @@ function CostPane() {
       </div>
 
       {staged.lines.length > 0 && (
-        <div className="mt-3 rounded-xl bg-card p-3 font-mono text-[11px]">
-          <div className="flex justify-between text-muted">
-            <span>Estimated Subtotal (ex GST):</span>
-            <span className="text-paper">${staged.subtotal.toFixed(2)}</span>
-          </div>
-          <div className="flex justify-between text-muted">
-            <span>GST (10%):</span>
-            <span className="text-paper">${staged.tax.toFixed(2)}</span>
-          </div>
-          <div className="flex justify-between font-bold text-cyan mt-1 pt-1 border-t border-line">
-            <span>Estimated Total:</span>
-            <span>${staged.total.toFixed(2)} AUD</span>
-          </div>
-        </div>
+        <p className="mt-3 rounded-xl bg-card px-3 py-2 text-[11px] text-muted">
+          X-Ray stages quantities only. Every line goes to the quote composer unpriced and is priced there from your price book.
+        </p>
       )}
     </>
   );
@@ -1305,9 +1530,15 @@ function ProofPane() {
             plan: s.planName,
             sheet: s.sheet + 1,
             scaleM: s.scaleM,
+            scaleBySheet: s.scaleBySheet,
             markups: s.markups,
             trades: s.trades,
-            note: "Quantities are only the markups. Nothing else was derived.",
+            engine: {
+              quantities: recordArray(s.takeoff, "quantities"),
+              checks: recordArray(s.takeoff, "checks"),
+              review: recordArray(s.takeoff, "review"),
+            },
+            note: "Manual markups are the user's own measurements. engine.* is copied verbatim from the deterministic engine with its evidence ids; nothing was re-derived here.",
           },
           null,
           2,
@@ -1323,14 +1554,20 @@ function ProofPane() {
   return (
     <>
       <p className="text-muted">
-        Proof is the evidence pack: plan name, scale, markups, trades. No regenerated numbers.
+        Proof is the evidence pack: plan name, per-sheet scale, your markups and trades, plus the engine's quantities, checks and review items. No regenerated numbers.
       </p>
       <button type="button" className="pill-dark inline-flex items-center gap-2" onClick={download}>
         Export evidence JSON
       </button>
       <pre className="mt-3 overflow-auto rounded-2xl bg-navy p-4 text-cyan">
         {JSON.stringify(
-          { plan: s.planName, markups: s.markups.length, trades: s.trades.map((t) => t.name) },
+          {
+            plan: s.planName,
+            markups: s.markups.length,
+            engineQuantities: recordArray(s.takeoff, "quantities").length,
+            engineChecks: recordArray(s.takeoff, "checks").length,
+            trades: s.trades.map((t) => t.name),
+          },
           null,
           2,
         )}

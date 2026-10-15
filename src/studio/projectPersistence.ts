@@ -1,3 +1,4 @@
+import { sheetScale } from "./scale";
 import { useStudio, type StudioState } from "./store";
 
 const DATABASE_NAME = "xray-studio-local-projects";
@@ -8,7 +9,7 @@ const ACTIVE_PROJECT_KEY = "active";
 const persistedFields = [
   "pane", "sheet", "skin", "lifted", "chromeHidden", "showSrc", "showBld", "showRoof", "showMan",
   "pose", "cam", "height", "az", "el", "dist", "planName", "takeoff", "model", "sourceFile",
-  "sourcePageCount", "engineNote", "scaleM", "tool", "pending", "markups", "trades", "capsOpen",
+  "sourcePageCount", "viewMap", "engineNote", "scaleM", "scaleBySheet", "tool", "pending", "markups", "trades", "capsOpen",
   "rightCollapsed", "zoom2d", "pan2d", "snappingEnabled", "floors", "explodeFloors", "activeFloor",
   "showSurfaces", "selectedModelPart",
 ] as const satisfies readonly (keyof StudioState)[];
@@ -33,8 +34,18 @@ function restoreAndSubscribe(): Promise<void> {
     const saved = await readProject(db);
     if (saved?.version === 1 && saved.state && typeof saved.state === "object") {
       const sourceFile = saved.state.sourceFile instanceof Blob ? saved.state.sourceFile : null;
+      // Projects saved before per-sheet scale carried one global scaleM; it was
+      // set against the sheet that was open, so attribute it to that sheet only.
+      const savedScaleBySheet =
+        saved.state.scaleBySheet && typeof saved.state.scaleBySheet === "object"
+          ? saved.state.scaleBySheet
+          : typeof saved.state.scaleM === "number" && saved.state.scaleM !== 1
+            ? { [saved.state.sheet ?? 0]: saved.state.scaleM }
+            : {};
       useStudio.setState({
         ...saved.state,
+        scaleBySheet: savedScaleBySheet,
+        scaleM: sheetScale(savedScaleBySheet, saved.state.sheet ?? 0) ?? 1,
         sourceFile,
         sourcePreviewUrl: sourceFile ? URL.createObjectURL(sourceFile) : null,
         sourceBuilding: null,
