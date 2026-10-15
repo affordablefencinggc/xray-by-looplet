@@ -1,0 +1,103 @@
+"""cad_view — stdin/stdout bridge that draws a DXF as a vector PDF view.
+
+Request  (one JSON object on stdin):
+    {"dxfBase64": "<bytes>", "sha256": "<hex of the decoded bytes>"}
+
+Response (one JSON object on stdout):
+    {"schema": "xray.cad-view/v1", "sourceSha256": "...", "map": {...},
+     "pdfBase64": "...", "pdfSha256": "..."}
+    or {"error": "<user-safe message>"}
+
+The PDF is a *view*: it lets the studio show, measure on and cite a CAD sheet.
+Quantities never come from it. See viewpdf.py for the scale and handle-map
+contract. Same discipline as assistant_geometry: bounded input, hash-bound
+request and result, no parser traceback ever reaches the caller.
+"""
+from __future__ import annotations
+
+import base64
+import binascii
+import hashlib
+import json
+import sys
+import tempfile
+from pathlib import Path
+
+SCHEMA = "xray.cad-view/v1"
+MAX_REQUEST = 42 * 1024 * 1024
+MAX_DXF = 30 * 1024 * 1024
+MAX_RESPONSE = 26 * 1024 * 1024
+
+
+class CadViewError(Exception):
+    """An error whose message is safe to show the user."""
+
+
+def _decode(request: dict) -> tuple[bytes, str]:
+    if not isinstance(request, dict) or set(request) != {"dxfBase64", "sha256"}:
+        raise CadViewError("Invalid CAD view request.")
+    encoded, claimed = request["dxfBase64"], request["sha256"]
+    if not isinstance(encoded, str) or not isinstance(claimed, str):
+        raise CadViewError("Invalid CAD view request.")
+    try:
+        content = base64.b64decode(encoded, validate=True)
+    except (binascii.Error, ValueError) as error:
+        raise CadViewError("The CAD file could not be decoded.") from error
+    if not content:
+        raise CadViewError("The CAD file is empty.")
+    if len(content) > MAX_DXF:
+        raise CadViewError("The CAD file is too large to draw.")
+    digest = hashlib.sha256(content).hexdigest()
+    if digest != claimed.lower():
+        raise CadViewError("The CAD file does not match its recorded hash.")
+    return content, digest
+
+
+def inspect(request: dict) -> dict:
+    """Draw one DXF and return the view result (pure; no network, no globals)."""
+    from xray.viewpdf import ViewError, convert_cad_to_view_pdf
+
+    content, digest = _decode(request)
+    with tempfile.TemporaryDirectory(prefix="xray-cadview-") as folder:
+        src = Path(folder) / "source.dxf"
+        out = Path(folder) / "view.pdf"
+        src.write_bytes(content)
+        try:
+            view_map = convert_cad_to_view_pdf(src, out)
+        except ViewError as error:
+            raise CadViewError(f"This drawing cannot be shown: {error}.") from error
+        except Exception as error:  # a malformed file must not leak a traceback
+            raise CadViewError("This file could not be read as a DXF drawing.") from error
+        pdf = out.read_bytes()
+    view_map["source"] = "source.dxf"
+    return {
+        "schema": SCHEMA,
+        "sourceSha256": digest,
+        "map": view_map,
+        "pdfBase64": base64.b64encode(pdf).decode("ascii"),
+        "pdfSha256": hashlib.sha256(pdf).hexdigest(),
+    }
+
+
+def main() -> int:
+    try:
+        raw = sys.stdin.buffer.read(MAX_REQUEST + 1)
+        if len(raw) > MAX_REQUEST:
+            raise CadViewError("Request too large.")
+        try:
+            request = json.loads(raw)
+        except ValueError as error:
+            raise CadViewError("Invalid CAD view request.") from error
+        encoded = json.dumps(inspect(request), separators=(",", ":"), allow_nan=False)
+        if len(encoded.encode()) > MAX_RESPONSE:
+            raise CadViewError("This drawing is too large to draw as a single sheet.")
+        print(encoded)
+    except Exception as error:  # noqa: BLE001 - mapped to a safe message
+        message = str(error) if isinstance(error, CadViewError) else "The CAD view could not be created."
+        print(json.dumps({"error": message}))
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
