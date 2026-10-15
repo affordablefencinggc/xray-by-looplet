@@ -34,6 +34,11 @@ def _build_parser() -> argparse.ArgumentParser:
                             "installed, e.g. pytesseract + tesseract)")
     run_p.add_argument("--model", action="store_true",
                        help="also write a source-linked presentation model JSON")
+    run_p.add_argument("--view", action="store_true",
+                       help="for a CAD source (DXF/DWG), also write a vector PDF "
+                            "view (<name>.view.pdf) and its handle map "
+                            "(<name>.view.json) so the sheet can be shown, "
+                            "measured on and cited. Never changes the takeoff.")
     run_p.add_argument("--model-height", type=float, default=None, metavar="UNITS",
                        help="explicit presentation height for model components; "
                             "otherwise assumed heights are flagged")
@@ -112,6 +117,22 @@ def main(argv=None) -> int:
         model = build_presentation_model(result, default_height=args.model_height)
         model_path.write_text(json.dumps(model, indent=2), encoding="utf-8")
 
+    view_note = None
+    if args.view and pdf.suffix.lower() in (".dxf", ".dwg"):
+        # A view is a convenience on top of the takeoff: if it cannot be drawn
+        # the takeoff above still stands, so this never fails the run.
+        view_pdf = out_dir / f"{pdf.stem}.view.pdf"
+        view_json = out_dir / f"{pdf.stem}.view.json"
+        try:
+            from xray.viewpdf import convert_cad_to_view_pdf
+            view_map = convert_cad_to_view_pdf(str(pdf), str(view_pdf))
+            view_json.write_text(json.dumps(view_map, indent=2), encoding="utf-8")
+            view_note = f"wrote    : {view_pdf}"
+        except Exception as e:  # noqa: BLE001 - reported, never fatal
+            view_pdf.unlink(missing_ok=True)
+            view_json.unlink(missing_ok=True)
+            view_note = f"note     : PDF view skipped ({type(e).__name__}: {e})"
+
     print(_summary(result))
     from xray.advisor import assess_input
     adv = assess_input(result)
@@ -125,6 +146,8 @@ def main(argv=None) -> int:
               f"pages; evidence is the entity ids in the takeoff JSON)")
     if args.model:
         print(f"wrote    : {model_path}")
+    if view_note:
+        print(view_note)
 
     if args.report:
         from xray.report import render_quote_html

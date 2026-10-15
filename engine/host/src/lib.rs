@@ -79,7 +79,8 @@ fn command_for(pdf_path: &str, out: &Path, include_model: bool) -> Command {
         let mut c = Command::new(bin);
         c.args(["run", pdf_path, "--out", &out.to_string_lossy()]);
         if include_model {
-            c.arg("--model");
+            // --view adds a PDF view of a CAD sheet; ignored for other sources.
+            c.args(["--model", "--view"]);
         }
         return c;
     }
@@ -88,7 +89,7 @@ fn command_for(pdf_path: &str, out: &Path, include_model: bool) -> Command {
     c.args(["-m", "xray", "run", pdf_path, "--out", &out.to_string_lossy()])
         .env("PYTHONPATH", python_src_dir());
     if include_model {
-        c.arg("--model");
+        c.args(["--model", "--view"]);
     }
     c
 }
@@ -180,10 +181,57 @@ fn run_engine(pdf_path: &str, include_model: bool) -> Result<serde_json::Value, 
             "schema": "xray.model-result/v1",
             "takeoff": takeoff,
             "model": model,
+            "view": read_view(&entries),
         }))
     })();
     let _ = std::fs::remove_dir_all(&out);
     result
+}
+
+/// Largest PDF view returned inline; a bigger one is dropped, never truncated.
+const MAX_VIEW_PDF_BYTES: u64 = 24 * 1024 * 1024;
+
+/// The PDF view of a CAD sheet (`<name>.view.pdf` + `<name>.view.json`), if the
+/// engine wrote one. It is optional, so any problem simply means no view.
+fn read_view(entries: &[PathBuf]) -> serde_json::Value {
+    let find = |suffix: &str| {
+        entries.iter().find(|p| {
+            p.file_name()
+                .is_some_and(|name| name.to_string_lossy().ends_with(suffix))
+        })
+    };
+    let (Some(map_path), Some(pdf_path)) = (find(".view.json"), find(".view.pdf")) else {
+        return serde_json::Value::Null;
+    };
+    let Ok(meta) = std::fs::metadata(pdf_path) else {
+        return serde_json::Value::Null;
+    };
+    if meta.len() == 0 || meta.len() > MAX_VIEW_PDF_BYTES {
+        return serde_json::Value::Null;
+    }
+    let (Ok(map_raw), Ok(pdf_bytes)) = (std::fs::read_to_string(map_path), std::fs::read(pdf_path))
+    else {
+        return serde_json::Value::Null;
+    };
+    let Ok(map) = serde_json::from_str::<serde_json::Value>(&map_raw) else {
+        return serde_json::Value::Null;
+    };
+    serde_json::json!({ "map": map, "pdf": base64_encode(&pdf_bytes) })
+}
+
+/// RFC 4648 standard base64 (padded). Local so the host needs no extra crate.
+fn base64_encode(bytes: &[u8]) -> String {
+    const TABLE: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    let mut out = String::with_capacity(bytes.len().div_ceil(3) * 4);
+    for chunk in bytes.chunks(3) {
+        let b = [chunk[0], *chunk.get(1).unwrap_or(&0), *chunk.get(2).unwrap_or(&0)];
+        let n = (u32::from(b[0]) << 16) | (u32::from(b[1]) << 8) | u32::from(b[2]);
+        out.push(TABLE[(n >> 18) as usize & 63] as char);
+        out.push(TABLE[(n >> 12) as usize & 63] as char);
+        out.push(if chunk.len() > 1 { TABLE[(n >> 6) as usize & 63] as char } else { '=' });
+        out.push(if chunk.len() > 2 { TABLE[n as usize & 63] as char } else { '=' });
+    }
+    out
 }
 
 pub fn run_takeoff(pdf_path: &str) -> Result<serde_json::Value, EngineError> {
@@ -197,6 +245,40 @@ pub fn run_model(pdf_path: &str) -> Result<serde_json::Value, EngineError> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn base64_matches_the_rfc_4648_vectors() {
+        assert_eq!(base64_encode(b""), "");
+        assert_eq!(base64_encode(b"f"), "Zg==");
+        assert_eq!(base64_encode(b"fo"), "Zm8=");
+        assert_eq!(base64_encode(b"foo"), "Zm9v");
+        assert_eq!(base64_encode(b"foob"), "Zm9vYg==");
+        assert_eq!(base64_encode(b"fooba"), "Zm9vYmE=");
+        assert_eq!(base64_encode(b"foobar"), "Zm9vYmFy");
+        assert_eq!(base64_encode(&[0xFF, 0xFE, 0xFD]), "//79");
+    }
+
+    #[test]
+    fn read_view_needs_both_files_and_drops_a_bad_map() {
+        let dir = std::env::temp_dir().join(format!("xray-view-test-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let map = dir.join("plan.view.json");
+        let pdf = dir.join("plan.view.pdf");
+        std::fs::write(&map, r#"{"schema":"xray.view-map/v1"}"#).unwrap();
+
+        // the PDF is missing -> no view
+        assert!(read_view(&[map.clone()]).is_null());
+
+        std::fs::write(&pdf, b"%PDF-1.7").unwrap();
+        let view = read_view(&[map.clone(), pdf.clone()]);
+        assert_eq!(view["map"]["schema"], "xray.view-map/v1");
+        assert_eq!(view["pdf"], base64_encode(b"%PDF-1.7"));
+
+        // a map that is not JSON -> no view, never a half-built one
+        std::fs::write(&map, "not json").unwrap();
+        assert!(read_view(&[map, pdf]).is_null());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
 
     #[test]
     fn python_package_is_on_disk() {

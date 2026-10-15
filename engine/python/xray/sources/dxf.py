@@ -208,6 +208,27 @@ def resolve_units(doc, symbols, blocks) -> dict:
             "basis": basis, "mismatch": mismatch, "verified": verified}
 
 
+def open_cad_document(p: Path):
+    """Open a DXF (or a DWG via the ODA converter) as an ezdxf document.
+
+    Shared by the takeoff adapter and the PDF view converter so both read the
+    same file the same way.
+    """
+    import ezdxf  # imported here so the engine works without CAD deps
+
+    if p.suffix.lower() == ".dwg":
+        try:
+            from ezdxf.addons import odafc
+            return odafc.readfile(str(p))
+        except Exception as e:
+            raise ValueError(
+                f"Failed to read DWG file {p.name}. Direct binary DWG parsing "
+                "requires the ODA File Converter (odafc) to be installed and configured. "
+                "Alternatively, please pre-convert your DWG files to DXF format."
+            ) from e
+    return ezdxf.readfile(str(p))
+
+
 class DxfAdapter(SourceAdapter):
     name = "dxf"
 
@@ -216,21 +237,8 @@ class DxfAdapter(SourceAdapter):
         return ext.endswith(".dxf") or ext.endswith(".dwg")
 
     def read(self, path: str | Path) -> ReadResult:
-        import ezdxf  # imported here so the engine works without CAD deps
-
         p = Path(path)
-        if p.suffix.lower() == ".dwg":
-            try:
-                from ezdxf.addons import odafc
-                doc = odafc.readfile(str(p))
-            except Exception as e:
-                raise ValueError(
-                    f"Failed to read DWG file {p.name}. Direct binary DWG parsing "
-                    "requires the ODA File Converter (odafc) to be installed and configured. "
-                    "Alternatively, please pre-convert your DWG files to DXF format."
-                ) from e
-        else:
-            doc = ezdxf.readfile(str(path))
+        doc = open_cad_document(p)
 
         msp = doc.modelspace()
 
