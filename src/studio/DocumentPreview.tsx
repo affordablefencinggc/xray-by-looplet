@@ -1,9 +1,22 @@
-import { createContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { PlanBinary } from "./documentContract";
 import { parseSvgViewBox, svgSourceBounds, sourceViewport, sourceToCanvas, type SourcePage, type SourcePoint } from "./documentViewport";
 
 
 export const SourceScopeContext = createContext<((context: CanvasRenderingContext2D) => void) | null>(null);
+
+/**
+ * The PDF sheet the engine drew for the active CAD document, when it recorded
+ * one at import. Supplied from above so this component stays free of store
+ * coupling; absent means "draw the original", which is every non-CAD document.
+ */
+export type CadSheetState = {
+  documentId: string;
+  status: "loading" | "ready" | "error";
+  pdfBytes: Uint8Array | null;
+  error: string | null;
+};
+export const CadSheetContext = createContext<CadSheetState | null>(null);
 
 type Point = { x: number; y: number };
 type DxfPath = { d: string; closed: boolean };
@@ -189,7 +202,18 @@ export type DocumentPreviewProps = {
 
 type ReadySource = { key: string; page: SourcePage; url: string | null; kind: "svg" | "pdf" | "dxf" };
 
-export function DocumentPreview({ binary, pageIndex = 0, pageCount = null, className = "", loading = false, error = null, zoom = 1, pan = {x:0,y:0}, showSource = true, onSourceReady, children }: DocumentPreviewProps) {
+export function DocumentPreview({ binary: sourceBinary, pageIndex = 0, pageCount = null, className = "", loading: loadingProp = false, error: errorProp = null, zoom = 1, pan = {x:0,y:0}, showSource = true, onSourceReady, children }: DocumentPreviewProps) {
+  // A CAD document recorded with a PDF sheet at import is drawn through that
+  // sheet (exact scale, every entity); any other document is drawn unchanged.
+  const sheetContext = useContext(CadSheetContext);
+  const sheet = sourceBinary?.kind === "dxf" && sheetContext?.documentId === sourceBinary.documentId ? sheetContext : null;
+  const sheetBytes = sheet?.pdfBytes ?? null;
+  const binary = useMemo<PlanBinary | null>(
+    () => (sourceBinary && sheetBytes ? { ...sourceBinary, kind: "pdf", bytes: sheetBytes } : sourceBinary),
+    [sourceBinary, sheetBytes],
+  );
+  const loading = loadingProp || sheet?.status === "loading";
+  const error = errorProp ?? sheet?.error ?? null;
   const viewportRef = useRef<HTMLDivElement>(null);
   const sourceImageRef = useRef<HTMLImageElement>(null);
   const [size, setSize] = useState({width:0,height:0});

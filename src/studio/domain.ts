@@ -75,6 +75,21 @@ export const documentRevisionSchema = z.object({
     .regex(/^[a-f0-9]{64}$/)
     .nullable(),
   source: z.enum(["sample", "web", "desktop"]),
+  /**
+   * Present only when this CAD document was drawn as a vector PDF sheet at import
+   * (engine cad_view). The decision is made once, before any measurement exists,
+   * and is what keeps coordinates unambiguous: a document without it keeps the
+   * legacy renderer forever, so earlier measurements are never reinterpreted.
+   */
+  cadView: z.object({
+    renderer: z.literal("cad-view-v1"),
+    pdfSha256: z.string().regex(/^[a-f0-9]{64}$/),
+    ratio: z.string().max(20).nullable(),
+    mmPerPt: z.number().finite().positive().nullable(),
+    unit: z.string().max(10),
+    unitBasis: z.string().max(300),
+    unitVerified: z.boolean(),
+  }).strict().optional(),
 });
 
 /** Present only for general takeoffs. Absent means the established fencing specification. */

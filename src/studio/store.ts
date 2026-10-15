@@ -293,6 +293,8 @@ type StudioState = {
   setHeight: (h: number) => void;
   setScale: (m: number) => void;
   applyPrintedSheetScale: (denominator: number, evidence: string, expectedRevision: number, recoveryKey: string) => void;
+  /** Lock the exact scale of a CAD sheet drawn by the engine (see DocumentRevision.cadView). */
+  applyCadViewScale: (expectedRevision: number, recoveryKey: string) => void;
   startCalibrationCapture: () => void;
   cancelCalibrationCapture: () => void;
   addCalibrationPoint: (point: CalibrationPoint) => void;
@@ -1060,6 +1062,44 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
       const fresh = { ...createUnverifiedCalibration(state.sheet), coordinateSpace: 'source-page-v1' as const };
       const next = lockCalibration(unlockedCalibrationWithCandidates(fresh, [candidate]), candidate.id);
       set({ job: revisedCalibration(state.job, next, `Applied printed 1:${denominator} on sheet ${state.sheet + 1}; prior calibration preserved in ${recoveryKey}.`), currentCalibration: next, scaleM: next.metresPerUnit, calibrationError: null, calibrationCapture: null, pending: [], tool: 'none', traceUndoStack: [], traceRedoStack: [] });
+    } catch (error) { set(calibrationFailure(error instanceof Error ? error.message : String(error))); }
+  },
+  applyCadViewScale: (expectedRevision, recoveryKey) => {
+    try {
+      const state = get();
+      if (state.job.revision !== expectedRevision) throw Error("The project changed. Try applying the scale again.");
+      const document = state.job.documents.find(item => item.id === state.job.activeDocumentId);
+      const view = document?.cadView;
+      if (!document || document.source === "sample" || document.kind !== "dxf" || !document.sha256 || !view || state.activePlanBinary?.sha256 !== document.sha256)
+        throw Error("Open the original CAD drawing before applying its sheet scale.");
+      if (view.mmPerPt === null) throw Error("This drawing's units could not be determined, so no sheet scale is available. Calibrate from a known dimension instead.");
+      if (state.sheet !== 0) throw Error("A CAD drawing has a single sheet.");
+      if (calibrationHasGeometry(state.job, state.sheet)) throw Error("This sheet already has measurements. They are preserved; a new scale cannot silently change them.");
+      const prior = activeCalibration(state.job, state.sheet);
+      const archive = JSON.parse(localStorage.getItem(recoveryKey) || "null");
+      if (archive?.projectId !== state.job.id || archive?.revision !== expectedRevision || archive?.sha256 !== document.sha256 || JSON.stringify(archive?.calibration) !== JSON.stringify(prior))
+        throw Error("The previous calibration must be saved before applying a new scale.");
+      const basis = view.unitVerified
+        ? `confirmed by ${view.unitBasis}`
+        : `from ${view.unitBasis || "the file header"}, not corroborated by the drawing geometry`;
+      const candidate = createScaleCalibrationCandidate({
+        id: `cad-view-${state.sheet}-${view.ratio ?? "units"}`,
+        source: "declared",
+        metresPerUnit: view.mmPerPt / 1000,
+        confidence: view.unitVerified ? 0.95 : 0.8,
+        provenance: {
+          method: "CAD sheet units",
+          evidence: `CAD drawing drawn at ${view.ratio ?? "its native scale"} from declared units (${view.unit}), ${basis}. One PDF point = ${view.mmPerPt.toFixed(4)} mm.`,
+          documentId: document.id,
+        },
+      });
+      const fresh = { ...createUnverifiedCalibration(state.sheet), coordinateSpace: "source-page-v1" as const };
+      const next = lockCalibration(unlockedCalibrationWithCandidates(fresh, [candidate]), candidate.id);
+      set({
+        job: revisedCalibration(state.job, next, `Applied CAD sheet scale ${view.ratio ?? ""} on sheet ${state.sheet + 1}; prior calibration preserved in ${recoveryKey}.`),
+        currentCalibration: next, scaleM: next.metresPerUnit, calibrationError: null, calibrationCapture: null,
+        pending: [], tool: "none", traceUndoStack: [], traceRedoStack: [],
+      });
     } catch (error) { set(calibrationFailure(error instanceof Error ? error.message : String(error))); }
   },
   startCalibrationCapture: () => {
