@@ -186,7 +186,9 @@ function checkMindmapTodo() {
   if (!fs.existsSync(TODO_PATH)) return { ok: false, error: 'File missing' };
 
   const content = fs.readFileSync(TODO_PATH, 'utf-8');
-  const lines = content.split('\n');
+  // CRLF checkouts leave a trailing \r that `.` does not match, so the task
+  // regex below would silently count zero tasks.
+  const lines = content.split(/\r?\n/);
   const counts = { total: 0, done: 0, in_progress: 0, todo: 0 };
   const inProgressList = [];
   const todoList = [];

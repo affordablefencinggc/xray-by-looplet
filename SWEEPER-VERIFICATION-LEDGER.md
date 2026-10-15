@@ -1,27 +1,25 @@
 # X-Ray by Looplet — Verification Sweeper Ledger
-Generated: 2026-09-03T12:26:28.885Z
-Mode: Continuous Watchdog
+Generated: 2026-10-14T14:48:18.097Z
+Mode: Single Sweep
 
 ## Workspace Health Snapshot
-- **Git Branch**: `main`
+- **Git Branch**: `codex/xray-needle-engine-bridge`
 - **Conflict Markers**: ✅ None
-- **Git State**: 0 modified, 1 staged, 6 untracked
+- **Git State**: 0 modified, 10 staged, 4 untracked
 - **Relative Imports**: ✅ 100% resolved
 - **TODO Progress**: 85 / 85 (100%)
 - **Active / In-Progress Tasks**: None
-- **FastMCP Tools**: engine_info, run_takeoff, quote_draft, run_takeoff_calibrated, marked_pdf, wireframe_scene
+- **FastMCP Tools**: engine_info, run_takeoff, quote_draft, run_takeoff_calibrated, marked_pdf, wireframe_scene, solid_scene, needle_assist
 - **Dev Server**: Online (8080)
 
 ## Broken Imports Radar
 _None detected._
 
 ## Untracked Files Radar (Daniel's Salvage Rule)
-- `.agents/`
 - `.autopilot/`
-- `.claude/`
-- `.grok/skills/ledger/`
-- `engine/bin/`
-- `scripts/chat-autopilot-cdp.cjs`
+- `APP-FINISH-LEDGER.md`
+- `"Riley AI Metallic Tech Badge.png"`
+- `{}`
 
 ## Active In-Progress Slices
 _None currently running._

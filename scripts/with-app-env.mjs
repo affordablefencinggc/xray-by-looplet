@@ -104,6 +104,37 @@ export function isMainModule(moduleUrl) {
   }
 }
 
+/**
+ * Windows cmd.exe quoting: wrap tokens that need it and escape embedded
+ * double quotes. Without this Node joins argv unquoted (DEP0190), so a
+ * command path containing spaces is split into a broken command.
+ */
+export function quoteForCmd(arg) {
+  return /^[A-Za-z0-9_@%+=:,./\\-]+$/.test(arg) ? arg : `"${arg.replace(/"/g, '\\"')}"`;
+}
+
+/**
+ * Spawn the child command.
+ *
+ * On Windows, bare command names and .cmd/.bat shims must go through
+ * cmd.exe (Node cannot spawn a .cmd directly since 18.20), but a direct
+ * .exe path must NOT: going through the shell means unquoted argv
+ * joining, which breaks any path containing spaces.
+ */
+export function spawnChild(command, args, env) {
+  if (process.platform !== "win32") {
+    return spawn(command, args, { stdio: "inherit", env });
+  }
+  if (/^[^\\/:]+$/.test(command) || /\.cmd"?$/i.test(command) || /\.bat"?$/i.test(command)) {
+    return spawn([command, ...args].map(quoteForCmd).join(" "), {
+      stdio: "inherit",
+      env,
+      shell: true,
+    });
+  }
+  return spawn(command, args, { stdio: "inherit", env });
+}
+
 function main(argv) {
   const [command, ...args] = argv;
   if (!command) {
@@ -111,7 +142,7 @@ function main(argv) {
     process.exit(2);
   }
   const env = mergeAppEnv(readAppEnv(projectRoot()), process.env);
-  const child = spawn(command, args, { stdio: "inherit", env, shell: process.platform === "win32" });
+  const child = spawnChild(command, args, env);
   // The dev server is long-running and is stopped by signalling this wrapper.
   for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"]) {
     process.on(signal, () => child.kill(signal));
