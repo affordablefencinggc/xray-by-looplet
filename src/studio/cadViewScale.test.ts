@@ -143,7 +143,7 @@ describe("attachCadView at import", () => {
   it("records the sheet on the revision for a DXF", async () => {
     const result = await attachCadView(imported("dxf"), async () => view);
     assert.deepEqual(result.revision.cadView, {
-      renderer: "cad-view-v1", pdfSha256: PDF_SHA, ratio: "1:50", mmPerPt: MM_PER_PT,
+      renderer: "cad-view-v1", pdfSha256: PDF_SHA, widthPt: 1, heightPt: 1, ratio: "1:50", mmPerPt: MM_PER_PT,
       unit: "mm", unitBasis: "block name DOOR_900MM", unitVerified: true,
     });
     assert.match(result.note, /CAD sheet at 1:50/);

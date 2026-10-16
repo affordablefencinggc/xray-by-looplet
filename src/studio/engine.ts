@@ -100,6 +100,8 @@ export async function attachCadView(
         cadView: {
           renderer: "cad-view-v1",
           pdfSha256: view.pdfSha256,
+          widthPt: page.widthPt,
+          heightPt: page.heightPt,
           ratio: page.ratio,
           mmPerPt: page.mmPerPt,
           unit: page.unit,

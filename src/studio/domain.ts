@@ -84,6 +84,9 @@ export const documentRevisionSchema = z.object({
   cadView: z.object({
     renderer: z.literal("cad-view-v1"),
     pdfSha256: z.string().regex(/^[a-f0-9]{64}$/),
+    /** Page size of the recorded sheet; lets a re-rendered sheet be accepted when the coordinates are identical. */
+    widthPt: z.number().finite().positive().optional(),
+    heightPt: z.number().finite().positive().optional(),
     ratio: z.string().max(20).nullable(),
     mmPerPt: z.number().finite().positive().nullable(),
     unit: z.string().max(10),
