@@ -231,6 +231,47 @@ class SceneTests(unittest.TestCase):
         self.assertEqual(sorted({v for o in scene['objects'] for v in o['positions'][1::3]}),
                          [0.0, 2.6, 3.0])
 
+    def test_a_roof_is_generated_as_a_separate_estimated_5_to_12_part(self):
+        walls = [rect_path(100, 100, 4100, 200), rect_path(100, 3100, 4100, 3200),
+                 rect_path(100, 200, 200, 3100), rect_path(4000, 200, 4100, 3100)]
+        scene = self.scene_for(walls)
+        roof = next(part for part in scene['objects'] if part['category'] == 'roof')
+        self.assertEqual(scene['summary']['roofFaces'], 4)
+        self.assertEqual(scene['summary']['roofPitchRatio'], '5:12')
+        self.assertEqual(scene['summary']['roofPitchEvidence'], 'inferred')
+        self.assertEqual(scene['summary']['roofForm'], 'hip')
+        self.assertIn('5:12', roof['label'])
+        self.assertEqual(roof['evidenceState'], 'inferred')
+        self.assertGreater(max(roof['positions'][1::3]), 2.7)
+        self.assertIn('never used for quantities', roof['sourceRefs'][0]['note'])
+        self.assertTrue(validate_trace_scene(scene))
+
+    def test_explicit_roof_pitch_is_linked_to_its_own_source_sheet(self):
+        page = page_with([rect_path(100, 100, 4100, 200), rect_path(100, 3100, 4100, 3200),
+                          rect_path(100, 200, 200, 3100), rect_path(4000, 200, 4100, 3100)])
+        extracted = extracted_for(page)
+        extracted['source']['pageCount'] = 2
+        scene = build_scene(extracted, 1, 1.0, roof_spec={
+            'pitchDeg': 30, 'pitchRatio': '6:12', 'pitchEvidence': 'dimensioned',
+            'form': 'gable', 'formEvidence': 'dimensioned', 'page': 2,
+            'pageSizePt': [800, 600], 'text': '6:12 roof pitch · gable roof',
+        })
+        roof = next(part for part in scene['objects'] if part['category'] == 'roof')
+        self.assertEqual(roof['label'], 'Estimated gable roof · 6:12 (30.0°)')
+        self.assertEqual(scene['summary']['roofPitchEvidence'], 'dimensioned')
+        self.assertEqual(scene['summary']['roofForm'], 'gable')
+        self.assertIn(2, [sheet['page'] for sheet in scene['sourceSheets']])
+        note = next(ref for ref in roof['sourceRefs'] if ref['page'] == 2)
+        self.assertEqual(note['dimension'], {'value': 30.0, 'unit': 'deg', 'text': '6:12 roof pitch · gable roof'})
+        self.assertTrue(validate_trace_scene(scene))
+
+    def test_compact_building_still_gets_a_roof_part(self):
+        walls = [rect_path(100, 100, 1000, 200), rect_path(100, 1300, 1000, 1400),
+                 rect_path(100, 200, 200, 1300), rect_path(900, 200, 1000, 1300)]
+        scene = self.scene_for(walls)
+        self.assertEqual(scene['summary']['roofFaces'], 4)
+        self.assertEqual(sum(1 for part in scene['objects'] if part['category'] == 'roof'), 1)
+
     def test_unverified_calibration_is_disclosed_in_the_scene(self):
         scene = self.scene_for([rect_path(100, 200, 1100, 300)],
                                scale={'value': '1:100', 'verified': False})

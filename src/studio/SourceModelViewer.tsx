@@ -12,6 +12,7 @@ type Props = {
 };
 
 type InstanceGroup = { mesh: THREE.InstancedMesh; edges: THREE.LineSegments; parts: PresentationPart[]; color: string; selectedColor: string };
+type DirectMeshGroup = { meshes: THREE.Mesh[]; edges: THREE.LineSegments[]; parts: PresentationPart[]; color: string; selectedColor: string };
 type SceneControls = {
   setView: (view: "plan" | "iso") => void;
   fit: () => void;
@@ -27,6 +28,7 @@ export function SourceModelViewer({ model, planName, message, mode = "components
   const controlsRef = useRef<SceneControls | null>(null);
   const selectedRef = useRef<string | null>(null);
   const groupsRef = useRef<InstanceGroup[]>([]);
+  const directGroupsRef = useRef<DirectMeshGroup[]>([]);
   const viewRef = useRef<"plan" | "iso">("iso");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [view, setView] = useState<"plan" | "iso">("iso");
@@ -137,11 +139,53 @@ export function SourceModelViewer({ model, planName, message, mode = "components
       partsByType.set(part.type, parts);
     }
     const instanceGroups: InstanceGroup[] = [];
+    const directGroups: DirectMeshGroup[] = [];
     const boxGeometry = new THREE.BoxGeometry(1, 1, 1);
     const typeNames = [...partsByType.keys()].sort((left, right) => left.localeCompare(right));
     typeNames.forEach((type, typeIndex) => {
       const parts = partsByType.get(type)!;
       const groupColor = colorToken(host, TYPE_COLOR_TOKENS[typeIndex % TYPE_COLOR_TOKENS.length]);
+      if (parts.every((part) => part.mesh)) {
+        const meshes: THREE.Mesh[] = [], edges: THREE.LineSegments[] = [];
+        parts.forEach((part) => {
+          const sourceMesh = part.mesh!;
+          const positions = new Float32Array(sourceMesh.positions.length);
+          for (let offset = 0; offset < sourceMesh.positions.length; offset += 3) {
+            positions[offset] = sourceMesh.positions[offset]!;
+            positions[offset + 1] = sourceMesh.positions[offset + 2]!;
+            positions[offset + 2] = -sourceMesh.positions[offset + 1]!;
+          }
+          const geometry = new THREE.BufferGeometry();
+          geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+          geometry.setIndex(sourceMesh.indices);
+          geometry.computeVertexNormals();
+          geometry.computeBoundingSphere();
+          const material = new THREE.MeshStandardMaterial({
+            color: colorToken(host, "--color-card"),
+            roughness: 0.78,
+            metalness: 0.02,
+            side: THREE.DoubleSide,
+            transparent: initialWireframe,
+            opacity: initialWireframe ? 0 : 1,
+            colorWrite: !initialWireframe,
+            depthWrite: !initialWireframe,
+          });
+          const mesh = new THREE.Mesh(geometry, material);
+          mesh.name = part.type;
+          mesh.userData.sourceNodeId = part.nodeId;
+          scene.add(mesh);
+          const edgeGeometry = new THREE.EdgesGeometry(geometry);
+          const edge = new THREE.LineSegments(edgeGeometry, new THREE.LineBasicMaterial({ color: groupColor }));
+          edge.userData.sourceNodeId = part.nodeId;
+          edge.visible = initialWireframe;
+          edge.frustumCulled = false;
+          scene.add(edge);
+          meshes.push(mesh);
+          edges.push(edge);
+        });
+        directGroups.push({ meshes, edges, parts, color: groupColor, selectedColor: colorToken(host, "--color-action") });
+        return;
+      }
       const material = new THREE.MeshStandardMaterial({
         color: colorToken(host, "--color-card"),
         roughness: 0.78,
@@ -191,6 +235,7 @@ export function SourceModelViewer({ model, planName, message, mode = "components
       instanceGroups.push({ mesh, edges, parts, color: groupColor, selectedColor: colorToken(host, "--color-action") });
     });
     groupsRef.current = instanceGroups;
+    directGroupsRef.current = directGroups;
 
     const orbit = new OrbitControls(camera, renderer.domElement);
     orbit.target.copy(center);
@@ -217,6 +262,16 @@ export function SourceModelViewer({ model, planName, message, mode = "components
         }
         group.edges.visible = enabled;
       }
+      for (const group of directGroups) {
+        for (const mesh of group.meshes) {
+          const material = mesh.material as THREE.MeshStandardMaterial;
+          material.transparent = enabled;
+          material.opacity = enabled ? 0 : 1;
+          material.colorWrite = !enabled;
+          material.depthWrite = !enabled;
+        }
+        for (const edge of group.edges) edge.visible = enabled;
+      }
     };
     let pendingFrame = 0;
     const draw = () => {
@@ -241,8 +296,16 @@ export function SourceModelViewer({ model, planName, message, mode = "components
         -((event.clientY - rect.top) / rect.height) * 2 + 1,
       );
       raycaster.setFromCamera(pointer, camera);
-      const hit = raycaster.intersectObjects(instanceGroups.map((group) => group.mesh), false)[0];
-      if (!hit || hit.instanceId === undefined) return;
+      const hit = raycaster.intersectObjects([
+        ...instanceGroups.map((group) => group.mesh),
+        ...directGroups.flatMap((group) => group.meshes),
+      ], false)[0];
+      if (!hit) return;
+      if (hit.instanceId === undefined) {
+        const nodeId = hit.object.userData.sourceNodeId;
+        if (typeof nodeId === "string") setSelectedId(nodeId);
+        return;
+      }
       const group = instanceGroups.find((entry) => entry.mesh === hit.object);
       const part = group?.parts[hit.instanceId];
       if (part) setSelectedId(part.nodeId);
@@ -269,6 +332,7 @@ export function SourceModelViewer({ model, planName, message, mode = "components
       orbit.dispose();
       controlsRef.current = null;
       groupsRef.current = [];
+      directGroupsRef.current = [];
       scene.traverse((object) => {
         if (object instanceof THREE.Mesh || object instanceof THREE.InstancedMesh) {
           object.geometry.dispose();
@@ -298,6 +362,13 @@ export function SourceModelViewer({ model, planName, message, mode = "components
       });
       if (group.mesh.instanceColor) group.mesh.instanceColor.needsUpdate = true;
       group.edges.geometry.getAttribute("color").needsUpdate = true;
+    }
+    for (const group of directGroupsRef.current) {
+      group.parts.forEach((part, index) => {
+        const color = part.nodeId === selectedId ? group.selectedColor : group.color;
+        (group.meshes[index]!.material as THREE.MeshStandardMaterial).color.set(color);
+        (group.edges[index]!.material as THREE.LineBasicMaterial).color.set(color);
+      });
     }
     selectedRef.current = selectedId;
     controlsRef.current?.render();
@@ -361,10 +432,11 @@ export function SourceModelViewer({ model, planName, message, mode = "components
     </div>
     <footer className="grid gap-2 border-t border-line px-3 py-2.5 text-xs sm:grid-cols-2">
       <div><span className="kicker">Drawing</span><p className="truncate" title={planName}>{planName}</p></div>
-      <div><span className="kicker">{mode === "plan-trace" ? "Traced object" : "Component"}</span><p>{selectedPart ? `${selectedPart.type} · ${selectedPart.source.layer || "unlayered"} · ${selectedPart.source.id}` : `Select a ${mode === "plan-trace" ? "traced object" : "component"} to inspect its source link.`}</p></div>
+      <div><span className="kicker">{mode === "plan-trace" ? "Traced object" : "Component"}</span><p>{selectedPart ? `${typeof selectedPart.source.attributes.sourceLabel === "string" ? selectedPart.source.attributes.sourceLabel : selectedPart.type} · ${selectedPart.source.layer || "unlayered"} · ${selectedPart.source.id}` : `Select a ${mode === "plan-trace" ? "traced object" : "component"} to inspect its source link.`}</p></div>
       {selectedPart && <p className="text-muted sm:col-span-2">
-        {mode === "plan-trace" ? "Wall height and opening head/sill heights are display assumptions." : `Height: ${selectedPart.heightTier === "given" ? "supplied by the drawing" : "display assumption"}.`} Geometry is for viewing and does not change takeoff quantities.
+        {mode === "plan-trace" ? "Wall/opening heights and any estimated roof form or pitch are display assumptions." : `Height: ${selectedPart.heightTier === "given" ? "supplied by the drawing" : "display assumption"}.`} Geometry is for viewing and does not change takeoff quantities.
       </p>}
+      {selectedPart && typeof selectedPart.source.attributes.note === "string" && <p className="text-muted sm:col-span-2">{selectedPart.source.attributes.note}</p>}
       <div className="sm:col-span-2">
         <label className="flex flex-wrap items-center gap-2">
           <span className="kicker">Find a source {mode === "plan-trace" ? "element" : "component"}</span>

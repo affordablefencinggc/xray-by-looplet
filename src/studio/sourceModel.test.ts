@@ -16,6 +16,7 @@ function fixture() {
       type: "DOOR_900",
       trade: "openings",
       heightTier: "needs-human",
+      mesh: { positions: [0, 0, 0, 900, 120, 2100, 0, 120, 2100], indices: [0, 1, 2] },
       box: [0, 0, 0, 900, 120, 2100],
       source: { id: "door-1", layer: "DOORS", path: ["door-1"], attributes: { mark: "D1" } },
     }],
@@ -49,4 +50,20 @@ test("rejects non-finite geometry before rendering", () => {
   const model = fixture();
   model.objects[0].box[0] = Number.NaN;
   assert.equal(parsePresentationModel(model), null);
+});
+
+test("accepts bounded direct source meshes for generated roof planes", () => {
+  const model = fixture();
+  model.objects[0].mesh = { positions: [0, 0, 0, 900, 120, 2100, 0, 120, 2100], indices: [0, 1, 2] };
+  assert.ok(parsePresentationModel(model));
+});
+
+test("rejects direct meshes with invalid indices or vertices outside their component bounds", () => {
+  const badIndex = fixture();
+  badIndex.objects[0].mesh = { positions: [0, 0, 0, 900, 120, 2100, 0, 120, 2100], indices: [0, 1, 3] };
+  assert.equal(parsePresentationModel(badIndex), null);
+
+  const outsideBox = fixture();
+  outsideBox.objects[0].mesh = { positions: [0, 0, 0, 901, 120, 2100, 0, 120, 2100], indices: [0, 1, 2] };
+  assert.equal(parsePresentationModel(outsideBox), null);
 });

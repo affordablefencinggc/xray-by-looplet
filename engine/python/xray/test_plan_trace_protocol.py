@@ -2,9 +2,10 @@
 import base64
 import hashlib
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
-from xray.plan_trace_protocol import ProtocolError, _decode_request, trace_request
+from xray.plan_trace_protocol import ProtocolError, _decode_request, _roof_spec, trace_request
 
 
 PDF = b"%PDF-protocol-test"
@@ -40,6 +41,33 @@ class RequestTests(unittest.TestCase):
             _decode_request(request(page=True))
         with self.assertRaisesRegex(ProtocolError, "request"):
             _decode_request(request(path="C:/private/drawing.pdf"))
+
+
+class RoofNoteTests(unittest.TestCase):
+    def test_reads_degree_and_ratio_pitch_notes_and_roof_form(self):
+        with patch("xray.plan_trace_protocol._page_size", return_value=(800.0, 600.0)):
+            degrees = _roof_spec({3: "roof pitch 22.5°; hip roof"}, Path("drawing.pdf"))
+            ratio = _roof_spec({4: "roof pitch 5:12"}, Path("drawing.pdf"))
+        self.assertEqual(degrees["pitchDeg"], 22.5)
+        self.assertEqual(degrees["form"], "hip")
+        self.assertEqual(degrees["pitchEvidence"], "dimensioned")
+        self.assertEqual({note["kind"] for note in degrees["sourceNotes"]}, {"pitch", "form"})
+        self.assertAlmostEqual(ratio["pitchDeg"], 22.6199, places=3)
+        self.assertEqual(ratio["pitchRatio"], "5:12")
+
+    def test_conflicting_pitch_notes_are_marked_ambiguous_for_estimate(self):
+        with patch("xray.plan_trace_protocol._page_size", return_value=(800.0, 600.0)):
+            spec = _roof_spec({2: "roof pitch 18°", 5: "roof pitch 30 degrees"}, Path("drawing.pdf"))
+        self.assertEqual(spec["pitchEvidence"], "ambiguous")
+        self.assertEqual(spec["pitchRatio"], "5:12")
+        self.assertIn("Conflicting", spec["text"])
+
+    def test_roof_notes_on_different_sheets_keep_both_source_links(self):
+        with patch("xray.plan_trace_protocol._page_size", side_effect=[(900.0, 600.0), (800.0, 600.0)]):
+            spec = _roof_spec({2: "roof pitch 6:12", 7: "gable roof"}, Path("drawing.pdf"))
+        self.assertEqual([(note["page"], note["kind"]) for note in spec["sourceNotes"]],
+                         [(2, "pitch"), (7, "form")])
+        self.assertEqual(spec["page"], 2)
 
 
 class DiscoveryTests(unittest.TestCase):

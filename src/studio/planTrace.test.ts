@@ -23,7 +23,7 @@ function sourceBuilding() {
     units: "m",
     coordinateSystem: "+X right, +Y up, +Z down",
     bounds: { min: [0, 0, 0], max: [2, 3, 4] },
-    materials: { wall: { color: "#455b55" } },
+    materials: { wall: { color: "#455b55" }, roof: { color: "#8b9695" } },
     objects: [
       {
         id: "wall-1",
@@ -43,14 +43,38 @@ function sourceBuilding() {
         evidenceState: "traced",
         level: "ground",
       },
+      {
+        id: "roof-estimated-main",
+        category: "roof",
+        label: "Estimated hip roof · 5:12 (22.6°)",
+        positions: [0, 2, 0, 2, 2, 0, 1, 3, 2, 0, 2, 4, 2, 2, 4],
+        indices: [0, 1, 2, 0, 2, 3, 1, 4, 2, 3, 2, 4],
+        material: "roof",
+        sourceRefs: [{
+          page: 1,
+          region: [0, 0, 200, 150],
+          evidenceState: "inferred",
+          note: "5:12 pitch assumed for display only; never used for quantities.",
+        }],
+        evidenceState: "inferred",
+        level: "roof",
+      },
     ],
     assumptions: ["Display geometry only; no quantity changes."],
-    sourceSheets: [{ page: 2, title: "Page 2", width: 200, height: 150, role: "plan" }],
+    sourceSheets: [
+      { page: 1, title: "Page 1", width: 200, height: 150, role: "roof-note" },
+      { page: 2, title: "Page 2", width: 200, height: 150, role: "plan" },
+    ],
     summary: {
       wallRuns: 1,
       openings: 0,
-      roofFaces: 0,
-      objects: 1,
+      roofFaces: 4,
+      roofForm: "hip",
+      roofFormEvidence: "inferred",
+      roofPitchDeg: 22.6199,
+      roofPitchRatio: "5:12",
+      roofPitchEvidence: "inferred",
+      objects: 2,
       visibleNamedRooms: 0,
       method: "test",
       status: "automatic-approximate",
@@ -73,6 +97,10 @@ test("maps the tracer's Y-up source-building meshes to the interactive viewer's 
   assert.deepEqual(model.bounds.max, [2, 4, 3]);
   assert.equal(model.heightBasis, "assumed");
   assert.match(model.heightNote, /No geometry changes takeoff quantities/);
+  assert.deepEqual(model.objects[1].mesh?.indices.slice(0, 3), [0, 2, 1]);
+  assert.deepEqual(model.objects[1].mesh?.positions.slice(0, 3), [0, 0, 2]);
+  assert.equal(model.objects[1].source.attributes.sourceLabel, "Estimated hip roof · 5:12 (22.6°)");
+  assert.match(String(model.objects[1].source.attributes.note), /5:12 pitch assumed/);
 });
 
 test("automatically discovers a calibrated page and binds the result to the uploaded bytes", async () => {
@@ -87,11 +115,13 @@ test("automatically discovers a calibrated page and binds the result to the uplo
   });
   assert.equal(result.selection.page, 2);
   assert.equal(result.model.objects[0].source.attributes.page, 2);
+  assert.equal(result.model.objects[1].source.attributes.page, 1);
+  assert.match(String(result.model.objects[1].source.attributes.note), /Sheet 1:/);
 });
 
 test("rejects mismatched source/page results before returning a model", async () => {
   const wrongPage = response();
-  wrongPage.selection.page = 1;
+  wrongPage.selection.page = 3;
   await assert.rejects(
     generatePlanTrace(source, null, undefined, async () => Response.json(wrongPage)),
     /does not belong/,

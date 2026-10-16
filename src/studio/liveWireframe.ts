@@ -41,12 +41,12 @@ export function pathData(path: LivePath): string {
   return path.commands.map(([kind, ...values]) => `${kind}${values.join(" ")}`).join(" ");
 }
 
-/** A prepared model is an explicit alternative, never a substitute for running the source engine. */
+/** The current source is the default; prepared and authored models are explicit alternatives. */
 export function currentModelKind(source: PlanBinary | null, activeDocumentId: string | null, catalogHashes: readonly string[], designed: boolean, preferred?: "live" | "catalog" | "designed") {
   if (source && source.documentId !== activeDocumentId) return "waiting" as const;
-  if (designed && preferred !== "live" && preferred !== "catalog") return "designed" as const;
   if (!source) return "waiting" as const;
-  if (catalogHashes.includes(source.sha256) && preferred !== "live") return "catalog" as const;
+  if (preferred === "designed" && designed) return "designed" as const;
+  if (preferred === "catalog" && catalogHashes.includes(source.sha256)) return "catalog" as const;
   return "live" as const;
 }
 

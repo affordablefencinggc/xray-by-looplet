@@ -12,13 +12,13 @@ function fixture() {
     pages: [{ page: 2, widthPt: 600, heightPt: 400, coordinateSystem: "display-page-top-left-points", status: "partial", pathCount: 1,
       counts: { objects: 3, paths: 1, segments: 5 }, omissions: { text: 2 }, paths: [{ id: "p2/0", commands: [["M", 0, 0], ["L", 10, 0], ["C", 12, 0, 12, 4, 10, 4], ["Z"]] }] }] };
 }
-test("exact catalog source opens its interactive reconstruction; unknown sources stay live", () => {
+test("the active drawing opens its live trace by default, including when a prepared reconstruction exists", () => {
   assert.equal(currentModelKind(source, source.documentId, ["0".repeat(64)], false), "live");
-  assert.equal(currentModelKind(source, source.documentId, [source.sha256], false), "catalog");
+  assert.equal(currentModelKind(source, source.documentId, [source.sha256], false), "live");
+  assert.equal(currentModelKind(source, source.documentId, [], true), "live");
   assert.equal(currentModelKind(source, source.documentId, [source.sha256], false, "live"), "live");
   assert.equal(currentModelKind(source, "other-document", [source.sha256], false), "waiting");
   assert.equal(currentModelKind(null, null, [], false), "waiting");
-  assert.equal(currentModelKind(source, source.documentId, [], true), "designed");
 });
 test("prepared and authored results are explicit alternatives; live remains reachable for either", () => {
   assert.equal(currentModelKind(source, source.documentId, [source.sha256], false, "catalog"), "catalog");

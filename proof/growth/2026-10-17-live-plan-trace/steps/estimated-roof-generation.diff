@@ -1,0 +1,693 @@
+diff --git a/engine/python/xray/plan_trace.py b/engine/python/xray/plan_trace.py
+index 0756adac..83b546fa 100644
+--- a/engine/python/xray/plan_trace.py
++++ b/engine/python/xray/plan_trace.py
+@@ -1 +1 @@
+-"""plan_trace.py — automatic PDF plan linework tracer (walls and openings).
++"""plan_trace.py — automatic PDF plan linework tracer (walls, openings, roof estimate).
+@@ -77,0 +78,3 @@ DEFAULT_HEAD_DEPTH_M = 0.60
++DEFAULT_ROOF_PITCH_RATIO = '5:12'
++DEFAULT_ROOF_PITCH_DEG = math.degrees(math.atan(5 / 12))
++MIN_ROOF_SPAN_M = 0.6  # reject wall-only traces while allowing compact buildings
+@@ -949,0 +953 @@ MATERIALS = {
++    'roof': {'color': '#8b9695', 'roughness': 0.75, 'metalness': 0.14},
+@@ -969,0 +974,72 @@ def _reference(number, rect, note, state, page_w, page_h, trace=None):
++def _roof_mesh(rect, mm_per_pt, eave_height_m, pitch_deg, form='hip'):
++    """Create a simple, display-only roof over the traced wall envelope."""
++    x0, z0, x1, z1 = rect
++    m_per_pt = mm_per_pt / 1000.0
++    width_m, depth_m = (x1 - x0) * m_per_pt, (z1 - z0) * m_per_pt
++    if width_m < MIN_ROOF_SPAN_M or depth_m < MIN_ROOF_SPAN_M:
++        return None
++    if not math.isfinite(pitch_deg) or not 5.0 <= pitch_deg <= 60.0:
++        raise PlanTraceError('Roof pitch must be between 5 and 60 degrees for a display model.')
++    rise = math.tan(math.radians(pitch_deg)) * min(width_m, depth_m) / 2.0
++    ridge_y = eave_height_m + rise
++    faces = []
++    if width_m >= depth_m:
++        mid = (z0 + z1) / 2.0
++        r0, r1 = x0 + (z1 - z0) / 2.0, x1 - (z1 - z0) / 2.0
++        if form == 'gable':
++            faces = [
++                [[x0,z0,eave_height_m],[x1,z0,eave_height_m],[x1,mid,ridge_y],[x0,mid,ridge_y]],
++                [[x0,mid,ridge_y],[x1,mid,ridge_y],[x1,z1,eave_height_m],[x0,z1,eave_height_m]],
++                [[x0,z0,eave_height_m],[x0,z1,eave_height_m],[x0,mid,ridge_y]],
++                [[x1,z0,eave_height_m],[x1,z1,eave_height_m],[x1,mid,ridge_y]],
++            ]
++        elif r1 - r0 <= 1e-7:
++            ridge = [r0, mid, ridge_y]
++            faces = [
++                [[x0,z0,eave_height_m],[x1,z0,eave_height_m],ridge],
++                [[x0,z1,eave_height_m],[x1,z1,eave_height_m],ridge],
++                [[x0,z0,eave_height_m],[x0,z1,eave_height_m],ridge],
++                [[x1,z0,eave_height_m],[x1,z1,eave_height_m],ridge],
++            ]
++        else:
++            faces = [
++                [[x0,z0,eave_height_m],[x1,z0,eave_height_m],[r1,mid,ridge_y],[r0,mid,ridge_y]],
++                [[x0,z1,eave_height_m],[x1,z1,eave_height_m],[r1,mid,ridge_y],[r0,mid,ridge_y]],
++                [[x0,z0,eave_height_m],[x0,z1,eave_height_m],[r0,mid,ridge_y]],
++                [[x1,z0,eave_height_m],[x1,z1,eave_height_m],[r1,mid,ridge_y]],
++            ]
++    else:
++        mid = (x0 + x1) / 2.0
++        r0, r1 = z0 + (x1 - x0) / 2.0, z1 - (x1 - x0) / 2.0
++        if form == 'gable':
++            faces = [
++                [[x0,z0,eave_height_m],[mid,z0,ridge_y],[mid,z1,ridge_y],[x0,z1,eave_height_m]],
++                [[mid,z0,ridge_y],[x1,z0,eave_height_m],[x1,z1,eave_height_m],[mid,z1,ridge_y]],
++                [[x0,z0,eave_height_m],[x1,z0,eave_height_m],[mid,z0,ridge_y]],
++                [[x0,z1,eave_height_m],[x1,z1,eave_height_m],[mid,z1,ridge_y]],
++            ]
++        elif r1 - r0 <= 1e-7:
++            ridge = [mid, r0, ridge_y]
++            faces = [
++                [[x0,z0,eave_height_m],[x0,z1,eave_height_m],ridge],
++                [[x1,z0,eave_height_m],[x1,z1,eave_height_m],ridge],
++                [[x0,z0,eave_height_m],[x1,z0,eave_height_m],ridge],
++                [[x0,z1,eave_height_m],[x1,z1,eave_height_m],ridge],
++            ]
++        else:
++            faces = [
++                [[x0,z0,eave_height_m],[x0,z1,eave_height_m],[mid,r1,ridge_y],[mid,r0,ridge_y]],
++                [[x1,z0,eave_height_m],[x1,z1,eave_height_m],[mid,r1,ridge_y],[mid,r0,ridge_y]],
++                [[x0,z0,eave_height_m],[x1,z0,eave_height_m],[mid,r0,ridge_y]],
++                [[x0,z1,eave_height_m],[x1,z1,eave_height_m],[mid,r1,ridge_y]],
++            ]
++    positions, indices = [], []
++    for face in faces:
++        base = len(positions) // 3
++        for x, z, height in face:
++            positions.extend([round(x * m_per_pt, 5), round(height, 5), round(z * m_per_pt, 5)])
++        for i in range(1, len(face) - 1):
++            indices.extend([base, base + i, base + i + 1])
++    return {'positions': positions, 'indices': indices, 'faces': len(faces)}
++
++
+@@ -998 +1074 @@ def build_scene(extracted, number, mm_per_pt, wall_height_m=DEFAULT_WALL_HEIGHT_
+-                head_depth_m=DEFAULT_HEAD_DEPTH_M, scale=None):
++                head_depth_m=DEFAULT_HEAD_DEPTH_M, scale=None, roof_spec=None):
+@@ -1102,0 +1179,110 @@ def build_scene(extracted, number, mm_per_pt, wall_height_m=DEFAULT_WALL_HEIGHT_
++    roof_rect, roof_mesh = None, None
++    roof_pitch, roof_form = DEFAULT_ROOF_PITCH_DEG, 'hip'
++    roof_pitch_ratio = DEFAULT_ROOF_PITCH_RATIO
++    roof_pitch_state, roof_form_state = 'inferred', 'inferred'
++    roof_note_page, roof_note_text = None, None
++    roof_note_sources, roof_note_sheets = [], []
++    if bands:
++        roof_rect = (min(band['rect'][0] for band in bands),
++                     min(band['rect'][1] for band in bands),
++                     max(band['rect'][2] for band in bands),
++                     max(band['rect'][3] for band in bands))
++        if roof_spec:
++            try:
++                roof_pitch = float(roof_spec.get('pitchDeg', DEFAULT_ROOF_PITCH_DEG))
++                roof_note_page = int(roof_spec.get('page', number))
++            except (TypeError, ValueError) as error:
++                raise PlanTraceError('Roof pitch note is invalid.') from error
++            if not 1 <= roof_note_page <= int(extracted['source']['pageCount']):
++                raise PlanTraceError('Roof pitch note refers to an unavailable source page.')
++            roof_note_text = str(roof_spec.get('text') or '')[:300]
++            roof_pitch_ratio = str(roof_spec.get('pitchRatio') or roof_pitch_ratio)[:20]
++            if roof_spec.get('pitchEvidence') == 'dimensioned' and not roof_spec.get('pitchRatio'):
++                roof_pitch_ratio = None
++            if roof_note_page != number:
++                size = roof_spec.get('pageSizePt')
++                if not isinstance(size, (list, tuple)) or len(size) != 2:
++                    raise PlanTraceError('Roof pitch source page dimensions are missing.')
++                roof_note_size = [float(size[0]), float(size[1])]
++                if any(not math.isfinite(value) or value <= 0 for value in roof_note_size):
++                    raise PlanTraceError('Roof pitch source page dimensions are invalid.')
++            if roof_spec.get('form') in ('hip', 'gable'):
++                roof_form = roof_spec['form']
++            roof_pitch_state = roof_spec.get('pitchEvidence', 'inferred')
++            if roof_pitch_state not in ('inferred', 'dimensioned', 'ambiguous'):
++                raise PlanTraceError('Roof pitch evidence state is invalid.')
++            roof_form_state = roof_spec.get('formEvidence', 'inferred')
++            if roof_form_state not in ('inferred', 'dimensioned', 'ambiguous'):
++                raise PlanTraceError('Roof form evidence state is invalid.')
++            roof_note_sources = roof_spec.get('sourceNotes') or []
++            if not roof_note_sources and roof_note_page is not None:
++                roof_note_sources = [{
++                    'page': roof_note_page, 'text': roof_note_text or f'{roof_form} roof note',
++                    'kind': 'pitch' if roof_pitch_state != 'inferred' else 'form',
++                    'pageSizePt': roof_spec.get('pageSizePt') or [page_w, page_h],
++                }]
++            if not isinstance(roof_note_sources, list) or len(roof_note_sources) > 20:
++                raise PlanTraceError('Roof note sources exceed the supported limit.')
++            page_sizes = {}
++            for source_note in roof_note_sources:
++                if not isinstance(source_note, dict):
++                    raise PlanTraceError('Roof note source is invalid.')
++                source_page = int(source_note.get('page', 0))
++                if not 1 <= source_page <= int(extracted['source']['pageCount']):
++                    raise PlanTraceError('Roof note refers to an unavailable source page.')
++                size = source_note.get('pageSizePt') or ([page_w, page_h] if source_page == number else None)
++                if not isinstance(size, (list, tuple)) or len(size) != 2:
++                    raise PlanTraceError('Roof note source page dimensions are missing.')
++                source_size = [float(size[0]), float(size[1])]
++                if any(not math.isfinite(value) or value <= 0 for value in source_size):
++                    raise PlanTraceError('Roof note source page dimensions are invalid.')
++                source_note['pageSizePt'] = source_size
++                page_sizes[source_page] = source_size
++            roof_note_sheets = [
++                {'page': source_page, 'title': f'Page {source_page}',
++                 'width': size[0], 'height': size[1], 'role': 'roof-note'}
++                for source_page, size in sorted(page_sizes.items()) if source_page != number
++            ]
++        roof_mesh = _roof_mesh(roof_rect, mm_per_pt, float(wall_height_m), roof_pitch, roof_form)
++        if roof_mesh:
++            pitch_label = (f'{roof_pitch_ratio} ({roof_pitch:.1f}°)' if roof_pitch_ratio
++                           else f'{roof_pitch:.1f}°')
++            pitch_description = (
++                f'{pitch_label} pitch read from source sheet {roof_note_page}.'
++                if roof_pitch_state == 'dimensioned' else
++                f'{roof_note_text}; {pitch_label} assumed for display.'
++                if roof_pitch_state == 'ambiguous' else
++                f'{pitch_label} pitch assumed for display because no explicit pitch was read.')
++            form_description = (
++                f'{roof_form} form read from source notes.'
++                if roof_form_state == 'dimensioned' else
++                f'Conflicting roof-form notes; {roof_form} form assumed for display.'
++                if roof_form_state == 'ambiguous' else
++                f'{roof_form} form assumed for display.')
++            plan_note = ('Estimated roof envelope over the traced wall extents; '
++                         f'{form_description} {pitch_description} Roof joins, overhangs '
++                         'and framing are not surveyed. Presentation only; never used for quantities.')
++            roof_refs = [_reference(number, roof_rect, plan_note, 'inferred', page_w, page_h)]
++            for source_note in roof_note_sources:
++                source_page = int(source_note['page'])
++                ref_w, ref_h = source_note['pageSizePt']
++                kind = source_note.get('kind')
++                dimensioned = ((kind == 'pitch' and roof_pitch_state == 'dimensioned') or
++                               (kind == 'form' and roof_form_state == 'dimensioned'))
++                note_ref = _reference(
++                    source_page, (0, 0, ref_w, ref_h),
++                    str(source_note.get('text') or f'Roof note on source sheet {source_page}.')[:300],
++                    'dimensioned' if dimensioned else 'inferred', ref_w, ref_h)
++                if kind == 'pitch' and roof_pitch_state == 'dimensioned':
++                    note_ref['dimension'] = {'value': roof_pitch, 'unit': 'deg',
++                                             'text': str(source_note.get('text') or f'{roof_pitch:g}°')[:300]}
++                if not any(ref['page'] == source_page and ref['note'] == note_ref['note'] for ref in roof_refs):
++                    roof_refs.append(note_ref)
++            objects.append({
++                'id': 'roof-estimated-main', 'category': 'roof',
++                'label': f'Estimated {roof_form} roof · {pitch_label}',
++                'positions': roof_mesh['positions'], 'indices': roof_mesh['indices'],
++                'material': 'roof', 'sourceRefs': roof_refs,
++                'evidenceState': 'inferred', 'level': 'roof',
++            })
++
+@@ -1155,2 +1341,4 @@ def build_scene(extracted, number, mm_per_pt, wall_height_m=DEFAULT_WALL_HEIGHT_
+-            'Room identity, room names, internal/external classification, slabs, '
+-            'roofs, services and finishes are not attempted by this module.',
++            'An estimated roof envelope is generated over the traced wall extents. '
++            'Unless the PDF contains readable roof notes, its hip form and '
++            f'{DEFAULT_ROOF_PITCH_RATIO} pitch ({DEFAULT_ROOF_PITCH_DEG:.1f} degrees) are display assumptions. Roof joins, '
++            'overhangs, framing, services and finishes are not reconstructed.',
+@@ -1158,2 +1346,3 @@ def build_scene(extracted, number, mm_per_pt, wall_height_m=DEFAULT_WALL_HEIGHT_
+-        'sourceSheets': [{'page': number, 'title': f'Page {number}',
+-                          'width': page_w, 'height': page_h, 'role': 'plan'}],
++        'sourceSheets': ([{'page': number, 'title': f'Page {number}',
++                           'width': page_w, 'height': page_h, 'role': 'plan'}]
++                         + (roof_note_sheets if bands else [])),
+@@ -1164 +1353,6 @@ def build_scene(extracted, number, mm_per_pt, wall_height_m=DEFAULT_WALL_HEIGHT_
+-            'roofFaces': 0,
++            'roofFaces': roof_mesh['faces'] if roof_mesh else 0,
++            'roofForm': roof_form if roof_mesh else None,
++            'roofFormEvidence': roof_form_state if roof_mesh else None,
++            'roofPitchDeg': roof_pitch if roof_mesh else None,
++            'roofPitchRatio': roof_pitch_ratio if roof_mesh else None,
++            'roofPitchEvidence': roof_pitch_state if roof_mesh else None,
+diff --git a/engine/python/xray/plan_trace_protocol.py b/engine/python/xray/plan_trace_protocol.py
+index 6604c21e..12fb6362 100644
+--- a/engine/python/xray/plan_trace_protocol.py
++++ b/engine/python/xray/plan_trace_protocol.py
+@@ -13,0 +14 @@ import json
++import math
+@@ -103,0 +105,84 @@ def _page_text(pdf_path: Path) -> dict[int, str]:
++def _page_size(pdf_path: Path, page_number: int) -> tuple[float, float]:
++    """Return a source page's point dimensions for a cross-sheet evidence link."""
++    import pypdfium2 as pdfium
++
++    with pdfium.PdfDocument(str(pdf_path)) as document:
++        if not 1 <= page_number <= len(document):
++            raise ProtocolError('Roof note source page is unavailable.')
++        page = document[page_number - 1]
++        try:
++            width, height = page.get_size()
++            return float(width), float(height)
++        finally:
++            page.close()
++
++
++def _roof_spec(texts: dict[int, str], pdf_path: Path) -> dict | None:
++    """Read explicit roof pitch/form notes; otherwise leave the pitch inferred."""
++    notes = []
++    forms = []
++    degree = re.compile(
++        r'\b(?:roof\s+(?:pitch|slope)|pitch|slope)\s*(?:is|of|=|:)?\s*'
++        r'(\d{1,2}(?:\.\d+)?)\s*(?:°(?![\w])|deg(?:ree)?s?\b)')
++    ratio = re.compile(
++        r'\b(?:roof\s+(?:pitch|slope)|pitch|slope)\s*(?:is|of|=|:)?\s*'
++        r'(\d{1,2}(?:\.\d+)?)\s*:\s*12\b')
++    reverse = re.compile(
++        r'\b(\d{1,2}(?:\.\d+)?)\s*(?:°(?![\w])|deg(?:ree)?s?\b)\s*'
++        r'(?:roof\s+)?(?:pitch|slope)\b')
++    for page, text in sorted(texts.items()):
++        if re.search(r'\bhip(?:ped)?\s+roof\b', text):
++            forms.append(('hip', page, 'hip roof'))
++        if re.search(r'\bgable\s+roof\b', text):
++            forms.append(('gable', page, 'gable roof'))
++        for pattern, is_degree in ((degree, True), (ratio, False), (reverse, True)):
++            for match in pattern.finditer(text):
++                value = float(match.group(1))
++                pitch_ratio = None if is_degree else f'{value:g}:12'
++                pitch = value if is_degree else math.degrees(math.atan(value / 12.0))
++                if 5.0 <= pitch <= 60.0:
++                    notes.append((round(pitch, 4), page, match.group(0), pitch_ratio))
++    if not notes and not forms:
++        return None
++    unique = sorted({note[0] for note in notes})
++    spec = {'pitchEvidence': 'inferred', 'formEvidence': 'inferred'}
++    source_notes = []
++    if notes:
++        if len(unique) == 1:
++            pitch, page, text, pitch_ratio = next((note for note in notes if note[3]), notes[0])
++            spec.update({'pitchDeg': pitch, 'pitchEvidence': 'dimensioned'})
++            if pitch_ratio:
++                spec['pitchRatio'] = pitch_ratio
++            source_notes.append({'page': page, 'kind': 'pitch', 'text': text})
++        else:
++            unique_notes = {}
++            for note in notes:
++                unique_notes.setdefault(note[1], note)
++            pages = sorted(unique_notes)
++            spec.update({'pitchEvidence': 'ambiguous',
++                         'pitchRatio': '5:12',
++                         'text': 'Conflicting roof pitch notes on source sheets ' + ', '.join(map(str, pages))})
++            source_notes.extend({'page': page, 'kind': 'pitch', 'text': note[2]}
++                                for page, note in sorted(unique_notes.items()))
++    form_types = {form[0] for form in forms}
++    if len(form_types) == 1:
++        form, page, text = sorted(forms, key=lambda item: item[1])[0]
++        spec.update({'form': form, 'formEvidence': 'dimensioned'})
++        source_notes.append({'page': page, 'kind': 'form', 'text': text})
++    elif forms:
++        spec.update({'form': 'hip', 'formEvidence': 'ambiguous'})
++        unique_forms = {}
++        for form in forms:
++            unique_forms.setdefault(form[1], form)
++        source_notes.extend({'page': page, 'kind': 'form', 'text': form[2]}
++                            for page, form in sorted(unique_forms.items()))
++        spec['text'] = (str(spec.get('text') or '') + '; conflicting roof-form notes; hip form assumed').strip('; ')
++    for source_note in source_notes:
++        source_note['pageSizePt'] = list(_page_size(pdf_path, int(source_note['page'])))
++    if source_notes:
++        spec['sourceNotes'] = source_notes[:20]
++        spec['page'] = source_notes[0]['page']
++        spec['pageSizePt'] = source_notes[0]['pageSizePt']
++    return spec
++
++
+@@ -174,0 +260,2 @@ def trace_request(raw: object, *, engine_runner=None) -> dict:
++        roof_spec = _roof_spec(texts, pdf_path)
++
+@@ -185 +272,5 @@ def trace_request(raw: object, *, engine_runner=None) -> dict:
+-                    scene = build_scene(extracted, page, float(scale["mmPerPt"]), scale=scale)
++                    if roof_spec is None:
++                        scene = build_scene(extracted, page, float(scale["mmPerPt"]), scale=scale)
++                    else:
++                        scene = build_scene(extracted, page, float(scale["mmPerPt"]),
++                                            scale=scale, roof_spec=roof_spec)
+diff --git a/engine/python/xray/test_plan_trace.py b/engine/python/xray/test_plan_trace.py
+index 9fffd351..875cef4f 100644
+--- a/engine/python/xray/test_plan_trace.py
++++ b/engine/python/xray/test_plan_trace.py
+@@ -233,0 +234,41 @@ class SceneTests(unittest.TestCase):
++    def test_a_roof_is_generated_as_a_separate_estimated_5_to_12_part(self):
++        walls = [rect_path(100, 100, 4100, 200), rect_path(100, 3100, 4100, 3200),
++                 rect_path(100, 200, 200, 3100), rect_path(4000, 200, 4100, 3100)]
++        scene = self.scene_for(walls)
++        roof = next(part for part in scene['objects'] if part['category'] == 'roof')
++        self.assertEqual(scene['summary']['roofFaces'], 4)
++        self.assertEqual(scene['summary']['roofPitchRatio'], '5:12')
++        self.assertEqual(scene['summary']['roofPitchEvidence'], 'inferred')
++        self.assertEqual(scene['summary']['roofForm'], 'hip')
++        self.assertIn('5:12', roof['label'])
++        self.assertEqual(roof['evidenceState'], 'inferred')
++        self.assertGreater(max(roof['positions'][1::3]), 2.7)
++        self.assertIn('never used for quantities', roof['sourceRefs'][0]['note'])
++        self.assertTrue(validate_trace_scene(scene))
++
++    def test_explicit_roof_pitch_is_linked_to_its_own_source_sheet(self):
++        page = page_with([rect_path(100, 100, 4100, 200), rect_path(100, 3100, 4100, 3200),
++                          rect_path(100, 200, 200, 3100), rect_path(4000, 200, 4100, 3100)])
++        extracted = extracted_for(page)
++        extracted['source']['pageCount'] = 2
++        scene = build_scene(extracted, 1, 1.0, roof_spec={
++            'pitchDeg': 30, 'pitchRatio': '6:12', 'pitchEvidence': 'dimensioned',
++            'form': 'gable', 'formEvidence': 'dimensioned', 'page': 2,
++            'pageSizePt': [800, 600], 'text': '6:12 roof pitch · gable roof',
++        })
++        roof = next(part for part in scene['objects'] if part['category'] == 'roof')
++        self.assertEqual(roof['label'], 'Estimated gable roof · 6:12 (30.0°)')
++        self.assertEqual(scene['summary']['roofPitchEvidence'], 'dimensioned')
++        self.assertEqual(scene['summary']['roofForm'], 'gable')
++        self.assertIn(2, [sheet['page'] for sheet in scene['sourceSheets']])
++        note = next(ref for ref in roof['sourceRefs'] if ref['page'] == 2)
++        self.assertEqual(note['dimension'], {'value': 30.0, 'unit': 'deg', 'text': '6:12 roof pitch · gable roof'})
++        self.assertTrue(validate_trace_scene(scene))
++
++    def test_compact_building_still_gets_a_roof_part(self):
++        walls = [rect_path(100, 100, 1000, 200), rect_path(100, 1300, 1000, 1400),
++                 rect_path(100, 200, 200, 1300), rect_path(900, 200, 1000, 1300)]
++        scene = self.scene_for(walls)
++        self.assertEqual(scene['summary']['roofFaces'], 4)
++        self.assertEqual(sum(1 for part in scene['objects'] if part['category'] == 'roof'), 1)
++
+diff --git a/engine/python/xray/test_plan_trace_protocol.py b/engine/python/xray/test_plan_trace_protocol.py
+index 9e88dcd2..57fe2b5b 100644
+--- a/engine/python/xray/test_plan_trace_protocol.py
++++ b/engine/python/xray/test_plan_trace_protocol.py
+@@ -4,0 +5 @@ import unittest
++from pathlib import Path
+@@ -7 +8 @@ from unittest.mock import patch
+-from xray.plan_trace_protocol import ProtocolError, _decode_request, trace_request
++from xray.plan_trace_protocol import ProtocolError, _decode_request, _roof_spec, trace_request
+@@ -44,0 +46,27 @@ class RequestTests(unittest.TestCase):
++class RoofNoteTests(unittest.TestCase):
++    def test_reads_degree_and_ratio_pitch_notes_and_roof_form(self):
++        with patch("xray.plan_trace_protocol._page_size", return_value=(800.0, 600.0)):
++            degrees = _roof_spec({3: "roof pitch 22.5°; hip roof"}, Path("drawing.pdf"))
++            ratio = _roof_spec({4: "roof pitch 5:12"}, Path("drawing.pdf"))
++        self.assertEqual(degrees["pitchDeg"], 22.5)
++        self.assertEqual(degrees["form"], "hip")
++        self.assertEqual(degrees["pitchEvidence"], "dimensioned")
++        self.assertEqual({note["kind"] for note in degrees["sourceNotes"]}, {"pitch", "form"})
++        self.assertAlmostEqual(ratio["pitchDeg"], 22.6199, places=3)
++        self.assertEqual(ratio["pitchRatio"], "5:12")
++
++    def test_conflicting_pitch_notes_are_marked_ambiguous_for_estimate(self):
++        with patch("xray.plan_trace_protocol._page_size", return_value=(800.0, 600.0)):
++            spec = _roof_spec({2: "roof pitch 18°", 5: "roof pitch 30 degrees"}, Path("drawing.pdf"))
++        self.assertEqual(spec["pitchEvidence"], "ambiguous")
++        self.assertEqual(spec["pitchRatio"], "5:12")
++        self.assertIn("Conflicting", spec["text"])
++
++    def test_roof_notes_on_different_sheets_keep_both_source_links(self):
++        with patch("xray.plan_trace_protocol._page_size", side_effect=[(900.0, 600.0), (800.0, 600.0)]):
++            spec = _roof_spec({2: "roof pitch 6:12", 7: "gable roof"}, Path("drawing.pdf"))
++        self.assertEqual([(note["page"], note["kind"]) for note in spec["sourceNotes"]],
++                         [(2, "pitch"), (7, "form")])
++        self.assertEqual(spec["page"], 2)
++
++
+diff --git a/src/studio/LiveWireframeViewer.tsx b/src/studio/LiveWireframeViewer.tsx
+index 1c141fbc..df2ee9ba 100644
+--- a/src/studio/LiveWireframeViewer.tsx
++++ b/src/studio/LiveWireframeViewer.tsx
+@@ -154,0 +155,3 @@ export function LiveWireframeViewer({
++  const roofDescription = trace?.scene.summary.roofFaces
++    ? `${trace.scene.summary.roofForm ?? "estimated"} roof · ${trace.scene.summary.roofPitchRatio ? `${trace.scene.summary.roofPitchRatio} (${trace.scene.summary.roofPitchDeg?.toFixed(1)}°)` : `${trace.scene.summary.roofPitchDeg?.toFixed(1) ?? "?"}°`} ${trace.scene.summary.roofPitchEvidence === "dimensioned" ? "from drawing" : "estimated"}`
++    : "roof not generated";
+@@ -156 +159 @@ export function LiveWireframeViewer({
+-    ? `Sheet ${trace.selection.page} · ${trace.scene.summary.wallRuns} wall runs · ${trace.scene.summary.openings} openings · ${trace.scene.summary.calibration?.value ?? "verified scale"} verified`
++    ? `Sheet ${trace.selection.page} · ${trace.scene.summary.wallRuns} wall runs · ${trace.scene.summary.openings} openings · ${roofDescription} · ${trace.scene.summary.calibration?.value ?? "verified scale"} verified`
+@@ -257,2 +260,4 @@ export function LiveWireframeViewer({
+-        Python scans calibrated sheets, traces wall bands and openings, then builds an orbitable
+-        wireframe. Model heights are display assumptions and never change takeoff quantities.
++        Python scans calibrated sheets, traces wall bands and openings, then builds the roof as an
++        additional 3D part. When the PDF has no readable roof pitch, the model uses an explicitly
++        labelled 5:12 (22.6°) hip-roof estimate. Estimated geometry is presentation-only and never changes
++        takeoff quantities.
+@@ -318 +323 @@ export function LiveWireframeViewer({
+-              ? `${drawing.pages[0].pathCount.toLocaleString()} paths · ${drawing.pages[0].counts.segments.toLocaleString()} source segments · ${drawing.pages[0].widthPt.toFixed(2)} × ${drawing.pages[0].heightPt.toFixed(2)} page points`
++                ? `${drawing.pages[0].pathCount.toLocaleString()} paths · ${drawing.pages[0].counts.segments.toLocaleString()} source segments · ${drawing.pages[0].widthPt.toFixed(2)} × ${drawing.pages[0].heightPt.toFixed(2)} page points`
+@@ -378,3 +383,4 @@ export function LiveWireframeViewer({
+-          verified scale and vector wall marks. Curved walls, room names, roof geometry and some
+-          symbols are not reconstructed; inferred heights remain presentation-only. The model does
+-          not modify takeoff quantities.
++          verified scale and vector wall marks. Curved walls, room names, complex roof intersections,
++          framing and some symbols are not reconstructed. The generated roof uses the traced wall
++          envelope with a pitch/form read from source notes or explicitly marked as an estimate.
++          Inferred geometry remains presentation-only and does not modify takeoff quantities.
+diff --git a/src/studio/SourceModelViewer.tsx b/src/studio/SourceModelViewer.tsx
+index a8f069db..cb2b1f30 100644
+--- a/src/studio/SourceModelViewer.tsx
++++ b/src/studio/SourceModelViewer.tsx
+@@ -14,0 +15 @@ type InstanceGroup = { mesh: THREE.InstancedMesh; edges: THREE.LineSegments; par
++type DirectMeshGroup = { meshes: THREE.Mesh[]; edges: THREE.LineSegments[]; parts: PresentationPart[]; color: string; selectedColor: string };
+@@ -29,0 +31 @@ export function SourceModelViewer({ model, planName, message, mode = "components
++  const directGroupsRef = useRef<DirectMeshGroup[]>([]);
+@@ -139,0 +142 @@ export function SourceModelViewer({ model, planName, message, mode = "components
++    const directGroups: DirectMeshGroup[] = [];
+@@ -144,0 +148,41 @@ export function SourceModelViewer({ model, planName, message, mode = "components
++      if (parts.every((part) => part.mesh)) {
++        const meshes: THREE.Mesh[] = [], edges: THREE.LineSegments[] = [];
++        parts.forEach((part) => {
++          const sourceMesh = part.mesh!;
++          const positions = new Float32Array(sourceMesh.positions.length);
++          for (let offset = 0; offset < sourceMesh.positions.length; offset += 3) {
++            positions[offset] = sourceMesh.positions[offset]!;
++            positions[offset + 1] = sourceMesh.positions[offset + 2]!;
++            positions[offset + 2] = -sourceMesh.positions[offset + 1]!;
++          }
++          const geometry = new THREE.BufferGeometry();
++          geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
++          geometry.setIndex(sourceMesh.indices);
++          geometry.computeVertexNormals();
++          geometry.computeBoundingSphere();
++          const material = new THREE.MeshStandardMaterial({
++            color: colorToken(host, "--color-card"),
++            roughness: 0.78,
++            metalness: 0.02,
++            side: THREE.DoubleSide,
++            transparent: initialWireframe,
++            opacity: initialWireframe ? 0 : 1,
++            colorWrite: !initialWireframe,
++            depthWrite: !initialWireframe,
++          });
++          const mesh = new THREE.Mesh(geometry, material);
++          mesh.name = part.type;
++          mesh.userData.sourceNodeId = part.nodeId;
++          scene.add(mesh);
++          const edgeGeometry = new THREE.EdgesGeometry(geometry);
++          const edge = new THREE.LineSegments(edgeGeometry, new THREE.LineBasicMaterial({ color: groupColor }));
++          edge.userData.sourceNodeId = part.nodeId;
++          edge.visible = initialWireframe;
++          edge.frustumCulled = false;
++          scene.add(edge);
++          meshes.push(mesh);
++          edges.push(edge);
++        });
++        directGroups.push({ meshes, edges, parts, color: groupColor, selectedColor: colorToken(host, "--color-action") });
++        return;
++      }
+@@ -193,0 +238 @@ export function SourceModelViewer({ model, planName, message, mode = "components
++    directGroupsRef.current = directGroups;
+@@ -219,0 +265,10 @@ export function SourceModelViewer({ model, planName, message, mode = "components
++      for (const group of directGroups) {
++        for (const mesh of group.meshes) {
++          const material = mesh.material as THREE.MeshStandardMaterial;
++          material.transparent = enabled;
++          material.opacity = enabled ? 0 : 1;
++          material.colorWrite = !enabled;
++          material.depthWrite = !enabled;
++        }
++        for (const edge of group.edges) edge.visible = enabled;
++      }
+@@ -244,2 +299,10 @@ export function SourceModelViewer({ model, planName, message, mode = "components
+-      const hit = raycaster.intersectObjects(instanceGroups.map((group) => group.mesh), false)[0];
+-      if (!hit || hit.instanceId === undefined) return;
++      const hit = raycaster.intersectObjects([
++        ...instanceGroups.map((group) => group.mesh),
++        ...directGroups.flatMap((group) => group.meshes),
++      ], false)[0];
++      if (!hit) return;
++      if (hit.instanceId === undefined) {
++        const nodeId = hit.object.userData.sourceNodeId;
++        if (typeof nodeId === "string") setSelectedId(nodeId);
++        return;
++      }
+@@ -271,0 +335 @@ export function SourceModelViewer({ model, planName, message, mode = "components
++      directGroupsRef.current = [];
+@@ -301,0 +366,7 @@ export function SourceModelViewer({ model, planName, message, mode = "components
++    for (const group of directGroupsRef.current) {
++      group.parts.forEach((part, index) => {
++        const color = part.nodeId === selectedId ? group.selectedColor : group.color;
++        (group.meshes[index]!.material as THREE.MeshStandardMaterial).color.set(color);
++        (group.edges[index]!.material as THREE.LineBasicMaterial).color.set(color);
++      });
++    }
+@@ -364 +435 @@ export function SourceModelViewer({ model, planName, message, mode = "components
+-      <div><span className="kicker">{mode === "plan-trace" ? "Traced object" : "Component"}</span><p>{selectedPart ? `${selectedPart.type} · ${selectedPart.source.layer || "unlayered"} · ${selectedPart.source.id}` : `Select a ${mode === "plan-trace" ? "traced object" : "component"} to inspect its source link.`}</p></div>
++      <div><span className="kicker">{mode === "plan-trace" ? "Traced object" : "Component"}</span><p>{selectedPart ? `${typeof selectedPart.source.attributes.sourceLabel === "string" ? selectedPart.source.attributes.sourceLabel : selectedPart.type} · ${selectedPart.source.layer || "unlayered"} · ${selectedPart.source.id}` : `Select a ${mode === "plan-trace" ? "traced object" : "component"} to inspect its source link.`}</p></div>
+@@ -366 +437 @@ export function SourceModelViewer({ model, planName, message, mode = "components
+-        {mode === "plan-trace" ? "Wall height and opening head/sill heights are display assumptions." : `Height: ${selectedPart.heightTier === "given" ? "supplied by the drawing" : "display assumption"}.`} Geometry is for viewing and does not change takeoff quantities.
++        {mode === "plan-trace" ? "Wall/opening heights and any estimated roof form or pitch are display assumptions." : `Height: ${selectedPart.heightTier === "given" ? "supplied by the drawing" : "display assumption"}.`} Geometry is for viewing and does not change takeoff quantities.
+@@ -367,0 +439 @@ export function SourceModelViewer({ model, planName, message, mode = "components
++      {selectedPart && typeof selectedPart.source.attributes.note === "string" && <p className="text-muted sm:col-span-2">{selectedPart.source.attributes.note}</p>}
+diff --git a/src/studio/liveWireframe.test.ts b/src/studio/liveWireframe.test.ts
+index bc4ab4bd..aa9ca874 100644
+--- a/src/studio/liveWireframe.test.ts
++++ b/src/studio/liveWireframe.test.ts
+@@ -15 +15 @@ function fixture() {
+-test("exact catalog source opens its interactive reconstruction; unknown sources stay live", () => {
++test("the active drawing opens its live trace by default, including when a prepared reconstruction exists", () => {
+@@ -17 +17,2 @@ test("exact catalog source opens its interactive reconstruction; unknown sources
+-  assert.equal(currentModelKind(source, source.documentId, [source.sha256], false), "catalog");
++  assert.equal(currentModelKind(source, source.documentId, [source.sha256], false), "live");
++  assert.equal(currentModelKind(source, source.documentId, [], true), "live");
+@@ -21 +21,0 @@ test("exact catalog source opens its interactive reconstruction; unknown sources
+-  assert.equal(currentModelKind(source, source.documentId, [], true), "designed");
+diff --git a/src/studio/liveWireframe.ts b/src/studio/liveWireframe.ts
+index 2c199554..434802a9 100644
+--- a/src/studio/liveWireframe.ts
++++ b/src/studio/liveWireframe.ts
+@@ -44 +44 @@ export function pathData(path: LivePath): string {
+-/** A prepared model is an explicit alternative, never a substitute for running the source engine. */
++/** The current source is the default; prepared and authored models are explicit alternatives. */
+@@ -47 +46,0 @@ export function currentModelKind(source: PlanBinary | null, activeDocumentId: st
+-  if (designed && preferred !== "live" && preferred !== "catalog") return "designed" as const;
+@@ -49 +48,2 @@ export function currentModelKind(source: PlanBinary | null, activeDocumentId: st
+-  if (catalogHashes.includes(source.sha256) && preferred !== "live") return "catalog" as const;
++  if (preferred === "designed" && designed) return "designed" as const;
++  if (preferred === "catalog" && catalogHashes.includes(source.sha256)) return "catalog" as const;
+diff --git a/src/studio/planTrace.test.ts b/src/studio/planTrace.test.ts
+index 4dd25b03..b297d8f9 100644
+--- a/src/studio/planTrace.test.ts
++++ b/src/studio/planTrace.test.ts
+@@ -26 +26 @@ function sourceBuilding() {
+-    materials: { wall: { color: "#455b55" } },
++    materials: { wall: { color: "#455b55" }, roof: { color: "#8b9695" } },
+@@ -45,0 +46,16 @@ function sourceBuilding() {
++      {
++        id: "roof-estimated-main",
++        category: "roof",
++        label: "Estimated hip roof · 5:12 (22.6°)",
++        positions: [0, 2, 0, 2, 2, 0, 1, 3, 2, 0, 2, 4, 2, 2, 4],
++        indices: [0, 1, 2, 0, 2, 3, 1, 4, 2, 3, 2, 4],
++        material: "roof",
++        sourceRefs: [{
++          page: 1,
++          region: [0, 0, 200, 150],
++          evidenceState: "inferred",
++          note: "5:12 pitch assumed for display only; never used for quantities.",
++        }],
++        evidenceState: "inferred",
++        level: "roof",
++      },
+@@ -48 +64,4 @@ function sourceBuilding() {
+-    sourceSheets: [{ page: 2, title: "Page 2", width: 200, height: 150, role: "plan" }],
++    sourceSheets: [
++      { page: 1, title: "Page 1", width: 200, height: 150, role: "roof-note" },
++      { page: 2, title: "Page 2", width: 200, height: 150, role: "plan" },
++    ],
+@@ -52,2 +71,7 @@ function sourceBuilding() {
+-      roofFaces: 0,
+-      objects: 1,
++      roofFaces: 4,
++      roofForm: "hip",
++      roofFormEvidence: "inferred",
++      roofPitchDeg: 22.6199,
++      roofPitchRatio: "5:12",
++      roofPitchEvidence: "inferred",
++      objects: 2,
+@@ -75,0 +100,4 @@ test("maps the tracer's Y-up source-building meshes to the interactive viewer's
++  assert.deepEqual(model.objects[1].mesh?.indices.slice(0, 3), [0, 2, 1]);
++  assert.deepEqual(model.objects[1].mesh?.positions.slice(0, 3), [0, 0, 2]);
++  assert.equal(model.objects[1].source.attributes.sourceLabel, "Estimated hip roof · 5:12 (22.6°)");
++  assert.match(String(model.objects[1].source.attributes.note), /5:12 pitch assumed/);
+@@ -89,0 +118,2 @@ test("automatically discovers a calibrated page and binds the result to the uplo
++  assert.equal(result.model.objects[1].source.attributes.page, 1);
++  assert.match(String(result.model.objects[1].source.attributes.note), /Sheet 1:/);
+@@ -94 +124 @@ test("rejects mismatched source/page results before returning a model", async ()
+-  wrongPage.selection.page = 1;
++  wrongPage.selection.page = 3;
+diff --git a/src/studio/planTrace.ts b/src/studio/planTrace.ts
+index f082cb5c..ca9e88af 100644
+--- a/src/studio/planTrace.ts
++++ b/src/studio/planTrace.ts
+@@ -29 +29 @@ export type LivePlanTrace = {
+-/** Convert the tracers' Y-up cuboid meshes into the source-model viewer's Z-up box contract. */
++/** Convert traced source meshes into the interactive viewer while preserving source links. */
+@@ -50,0 +51,8 @@ export function sourceBuildingToPresentationModel(scene: SourceBuilding): Presen
++    const meshPositions: number[] = [];
++    for (let offset = 0; offset < part.positions.length; offset += 3) {
++      meshPositions.push(part.positions[offset]!, part.positions[offset + 2]!, part.positions[offset + 1]!);
++    }
++    const meshIndices: number[] = [];
++    for (let offset = 0; offset < part.indices.length; offset += 3) {
++      meshIndices.push(part.indices[offset]!, part.indices[offset + 2]!, part.indices[offset + 1]!);
++    }
+@@ -55,0 +64 @@ export function sourceBuildingToPresentationModel(scene: SourceBuilding): Presen
++      mesh: { positions: meshPositions, indices: meshIndices },
+@@ -66 +75 @@ export function sourceBuildingToPresentationModel(scene: SourceBuilding): Presen
+-          note: ref.note,
++          note: part.sourceRefs.map((reference) => `Sheet ${reference.page}: ${reference.note}`).join(" "),
+@@ -80 +89 @@ export function sourceBuildingToPresentationModel(scene: SourceBuilding): Presen
+-      "Wall height and opening head/sill heights are presentation assumptions. No geometry changes takeoff quantities.",
++      "Wall/opening heights and any estimated roof pitch/form are presentation geometry. No geometry changes takeoff quantities.",
+@@ -158,3 +166,0 @@ export async function generatePlanTrace(
+-    scene.objects.some((part) =>
+-      part.sourceRefs.some((ref) => ref.page !== output.selection.page),
+-    ) ||
+diff --git a/src/studio/sourceBuilding.ts b/src/studio/sourceBuilding.ts
+index f6aee03d..62bcc76c 100644
+--- a/src/studio/sourceBuilding.ts
++++ b/src/studio/sourceBuilding.ts
+@@ -186,0 +187,5 @@ const sceneSchema = z
++        roofForm: z.enum(["hip", "gable"]).nullable().optional(),
++        roofFormEvidence: z.enum(["inferred", "dimensioned", "ambiguous"]).nullable().optional(),
++        roofPitchDeg: z.number().finite().min(5).max(60).nullable().optional(),
++        roofPitchRatio: z.string().regex(/^\d{1,2}(?:\.\d+)?:12$/).nullable().optional(),
++        roofPitchEvidence: z.enum(["inferred", "dimensioned", "ambiguous"]).nullable().optional(),
+diff --git a/src/studio/sourceModel.test.ts b/src/studio/sourceModel.test.ts
+index 7be47b61..199c35dd 100644
+--- a/src/studio/sourceModel.test.ts
++++ b/src/studio/sourceModel.test.ts
+@@ -18,0 +19 @@ function fixture() {
++      mesh: { positions: [0, 0, 0, 900, 120, 2100, 0, 120, 2100], indices: [0, 1, 2] },
+@@ -52,0 +54,16 @@ test("rejects non-finite geometry before rendering", () => {
++
++test("accepts bounded direct source meshes for generated roof planes", () => {
++  const model = fixture();
++  model.objects[0].mesh = { positions: [0, 0, 0, 900, 120, 2100, 0, 120, 2100], indices: [0, 1, 2] };
++  assert.ok(parsePresentationModel(model));
++});
++
++test("rejects direct meshes with invalid indices or vertices outside their component bounds", () => {
++  const badIndex = fixture();
++  badIndex.objects[0].mesh = { positions: [0, 0, 0, 900, 120, 2100, 0, 120, 2100], indices: [0, 1, 3] };
++  assert.equal(parsePresentationModel(badIndex), null);
++
++  const outsideBox = fixture();
++  outsideBox.objects[0].mesh = { positions: [0, 0, 0, 901, 120, 2100, 0, 120, 2100], indices: [0, 1, 2] };
++  assert.equal(parsePresentationModel(outsideBox), null);
++});
+diff --git a/src/studio/sourceModel.ts b/src/studio/sourceModel.ts
+index 8977c82b..ac497f1d 100644
+--- a/src/studio/sourceModel.ts
++++ b/src/studio/sourceModel.ts
+@@ -10,0 +11,4 @@ const sourcePart = z.object({
++  mesh: z.object({
++    positions: z.array(finiteCoordinate).min(9).max(600_000),
++    indices: z.array(z.number().int().nonnegative()).min(3).max(600_000),
++  }).strict().optional(),
+@@ -52,0 +57,15 @@ const presentationModelSchema = z.object({
++    if (part.mesh && (part.mesh.positions.length % 3 || part.mesh.indices.length % 3 ||
++        part.mesh.indices.some(index => index >= part.mesh!.positions.length / 3))) {
++      context.addIssue({ code: "custom", message: "The source model contains invalid source mesh geometry." });
++    }
++    if (part.mesh) {
++      for (let offset = 0; offset < part.mesh.positions.length; offset += 3) {
++        const [x, y, z] = part.mesh.positions.slice(offset, offset + 3);
++        if (x! < part.box[0] - 0.01 || x! > part.box[3] + 0.01 ||
++            y! < part.box[1] - 0.01 || y! > part.box[4] + 0.01 ||
++            z! < part.box[2] - 0.01 || z! > part.box[5] + 0.01) {
++          context.addIssue({ code: "custom", message: "The source mesh exceeds its verified part bounds." });
++          break;
++        }
++      }
++    }

@@ -152,8 +152,11 @@ export function LiveWireframeViewer({
         .join(" · ")
     : "";
   const tracedPage = trace?.selection.page;
+  const roofDescription = trace?.scene.summary.roofFaces
+    ? `${trace.scene.summary.roofForm ?? "estimated"} roof · ${trace.scene.summary.roofPitchRatio ? `${trace.scene.summary.roofPitchRatio} (${trace.scene.summary.roofPitchDeg?.toFixed(1)}°)` : `${trace.scene.summary.roofPitchDeg?.toFixed(1) ?? "?"}°`} ${trace.scene.summary.roofPitchEvidence === "dimensioned" ? "from drawing" : "estimated"}`
+    : "roof not generated";
   const modelMessage = trace
-    ? `Sheet ${trace.selection.page} · ${trace.scene.summary.wallRuns} wall runs · ${trace.scene.summary.openings} openings · ${trace.scene.summary.calibration?.value ?? "verified scale"} verified`
+    ? `Sheet ${trace.selection.page} · ${trace.scene.summary.wallRuns} wall runs · ${trace.scene.summary.openings} openings · ${roofDescription} · ${trace.scene.summary.calibration?.value ?? "verified scale"} verified`
     : undefined;
 
   return (
@@ -254,8 +257,10 @@ export function LiveWireframeViewer({
       </AdjustableTopRow>
       <p className="live-wireframe-notice">
         <strong>Automatic, source-linked 3D from the drawing’s own vector plan marks.</strong>{" "}
-        Python scans calibrated sheets, traces wall bands and openings, then builds an orbitable
-        wireframe. Model heights are display assumptions and never change takeoff quantities.
+        Python scans calibrated sheets, traces wall bands and openings, then builds the roof as an
+        additional 3D part. When the PDF has no readable roof pitch, the model uses an explicitly
+        labelled 5:12 (22.6°) hip-roof estimate. Estimated geometry is presentation-only and never changes
+        takeoff quantities.
       </p>
       <div role="status" className="live-wireframe-status">
         {running
@@ -315,7 +320,7 @@ export function LiveWireframeViewer({
         <>
           <div role="status" className="live-wireframe-status">
             {drawing
-              ? `${drawing.pages[0].pathCount.toLocaleString()} paths · ${drawing.pages[0].counts.segments.toLocaleString()} source segments · ${drawing.pages[0].widthPt.toFixed(2)} × ${drawing.pages[0].heightPt.toFixed(2)} page points`
+                ? `${drawing.pages[0].pathCount.toLocaleString()} paths · ${drawing.pages[0].counts.segments.toLocaleString()} source segments · ${drawing.pages[0].widthPt.toFixed(2)} × ${drawing.pages[0].heightPt.toFixed(2)} page points`
               : running
                 ? "Waiting for the 2D source outline…"
                 : "No 2D source outline available."}
@@ -375,9 +380,10 @@ export function LiveWireframeViewer({
         <code>{source.sha256}</code>
         <p>
           Job {jobId} · document {source.documentId}. The deterministic plan tracer requires a
-          verified scale and vector wall marks. Curved walls, room names, roof geometry and some
-          symbols are not reconstructed; inferred heights remain presentation-only. The model does
-          not modify takeoff quantities.
+          verified scale and vector wall marks. Curved walls, room names, complex roof intersections,
+          framing and some symbols are not reconstructed. The generated roof uses the traced wall
+          envelope with a pitch/form read from source notes or explicitly marked as an estimate.
+          Inferred geometry remains presentation-only and does not modify takeoff quantities.
         </p>
       </details>
     </section>

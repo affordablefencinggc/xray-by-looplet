@@ -1,4 +1,4 @@
-"""plan_trace.py — automatic PDF plan linework tracer (walls and openings).
+"""plan_trace.py — automatic PDF plan linework tracer (walls, openings, roof estimate).
 
 This is the additive bridge between the bounded vector extractor
 (`xray.source_wireframe.extract_pdf`) and the existing source-building contract
@@ -75,6 +75,9 @@ MAX_WALLS = 6_000
 # Presentation-only: assumed storey height and lintel depth, never measured.
 DEFAULT_WALL_HEIGHT_M = 2.70
 DEFAULT_HEAD_DEPTH_M = 0.60
+DEFAULT_ROOF_PITCH_RATIO = '5:12'
+DEFAULT_ROOF_PITCH_DEG = math.degrees(math.atan(5 / 12))
+MIN_ROOF_SPAN_M = 0.6  # reject wall-only traces while allowing compact buildings
 
 # Small window openings can be bounded by wall fragments shorter than the main
 # wall reader's 500 mm minimum. Only recover such a gap when multiple interior
@@ -947,6 +950,7 @@ def merge_gaps(groups, mm_per_pt):
 MATERIALS = {
     'wall': {'color': '#e4ddcc', 'roughness': 0.88},
     'opening': {'color': '#65a5b0', 'opacity': 0.45, 'roughness': 0.25},
+    'roof': {'color': '#8b9695', 'roughness': 0.75, 'metalness': 0.14},
 }
 
 
@@ -965,6 +969,78 @@ def _reference(number, rect, note, state, page_w, page_h, trace=None):
         'evidenceState': state,
         'note': note,
     }
+
+
+def _roof_mesh(rect, mm_per_pt, eave_height_m, pitch_deg, form='hip'):
+    """Create a simple, display-only roof over the traced wall envelope."""
+    x0, z0, x1, z1 = rect
+    m_per_pt = mm_per_pt / 1000.0
+    width_m, depth_m = (x1 - x0) * m_per_pt, (z1 - z0) * m_per_pt
+    if width_m < MIN_ROOF_SPAN_M or depth_m < MIN_ROOF_SPAN_M:
+        return None
+    if not math.isfinite(pitch_deg) or not 5.0 <= pitch_deg <= 60.0:
+        raise PlanTraceError('Roof pitch must be between 5 and 60 degrees for a display model.')
+    rise = math.tan(math.radians(pitch_deg)) * min(width_m, depth_m) / 2.0
+    ridge_y = eave_height_m + rise
+    faces = []
+    if width_m >= depth_m:
+        mid = (z0 + z1) / 2.0
+        r0, r1 = x0 + (z1 - z0) / 2.0, x1 - (z1 - z0) / 2.0
+        if form == 'gable':
+            faces = [
+                [[x0,z0,eave_height_m],[x1,z0,eave_height_m],[x1,mid,ridge_y],[x0,mid,ridge_y]],
+                [[x0,mid,ridge_y],[x1,mid,ridge_y],[x1,z1,eave_height_m],[x0,z1,eave_height_m]],
+                [[x0,z0,eave_height_m],[x0,z1,eave_height_m],[x0,mid,ridge_y]],
+                [[x1,z0,eave_height_m],[x1,z1,eave_height_m],[x1,mid,ridge_y]],
+            ]
+        elif r1 - r0 <= 1e-7:
+            ridge = [r0, mid, ridge_y]
+            faces = [
+                [[x0,z0,eave_height_m],[x1,z0,eave_height_m],ridge],
+                [[x0,z1,eave_height_m],[x1,z1,eave_height_m],ridge],
+                [[x0,z0,eave_height_m],[x0,z1,eave_height_m],ridge],
+                [[x1,z0,eave_height_m],[x1,z1,eave_height_m],ridge],
+            ]
+        else:
+            faces = [
+                [[x0,z0,eave_height_m],[x1,z0,eave_height_m],[r1,mid,ridge_y],[r0,mid,ridge_y]],
+                [[x0,z1,eave_height_m],[x1,z1,eave_height_m],[r1,mid,ridge_y],[r0,mid,ridge_y]],
+                [[x0,z0,eave_height_m],[x0,z1,eave_height_m],[r0,mid,ridge_y]],
+                [[x1,z0,eave_height_m],[x1,z1,eave_height_m],[r1,mid,ridge_y]],
+            ]
+    else:
+        mid = (x0 + x1) / 2.0
+        r0, r1 = z0 + (x1 - x0) / 2.0, z1 - (x1 - x0) / 2.0
+        if form == 'gable':
+            faces = [
+                [[x0,z0,eave_height_m],[mid,z0,ridge_y],[mid,z1,ridge_y],[x0,z1,eave_height_m]],
+                [[mid,z0,ridge_y],[x1,z0,eave_height_m],[x1,z1,eave_height_m],[mid,z1,ridge_y]],
+                [[x0,z0,eave_height_m],[x1,z0,eave_height_m],[mid,z0,ridge_y]],
+                [[x0,z1,eave_height_m],[x1,z1,eave_height_m],[mid,z1,ridge_y]],
+            ]
+        elif r1 - r0 <= 1e-7:
+            ridge = [mid, r0, ridge_y]
+            faces = [
+                [[x0,z0,eave_height_m],[x0,z1,eave_height_m],ridge],
+                [[x1,z0,eave_height_m],[x1,z1,eave_height_m],ridge],
+                [[x0,z0,eave_height_m],[x1,z0,eave_height_m],ridge],
+                [[x0,z1,eave_height_m],[x1,z1,eave_height_m],ridge],
+            ]
+        else:
+            faces = [
+                [[x0,z0,eave_height_m],[x0,z1,eave_height_m],[mid,r1,ridge_y],[mid,r0,ridge_y]],
+                [[x1,z0,eave_height_m],[x1,z1,eave_height_m],[mid,r1,ridge_y],[mid,r0,ridge_y]],
+                [[x0,z0,eave_height_m],[x1,z0,eave_height_m],[mid,r0,ridge_y]],
+                [[x0,z1,eave_height_m],[x1,z1,eave_height_m],[mid,r1,ridge_y]],
+            ]
+    positions, indices = [], []
+    for face in faces:
+        base = len(positions) // 3
+        for x, z, height in face:
+            positions.extend([round(x * m_per_pt, 5), round(height, 5), round(z * m_per_pt, 5)])
+        for i in range(1, len(face) - 1):
+            indices.extend([base, base + i, base + i + 1])
+    return {'positions': positions, 'indices': indices, 'faces': len(faces)}
 
 
 def _extents(axis, perp, a, b, thickness_pt):
@@ -995,7 +1071,7 @@ def _box(shape, mm_per_pt, page_w, page_h):
 
 
 def build_scene(extracted, number, mm_per_pt, wall_height_m=DEFAULT_WALL_HEIGHT_M,
-                head_depth_m=DEFAULT_HEAD_DEPTH_M, scale=None):
+                head_depth_m=DEFAULT_HEAD_DEPTH_M, scale=None, roof_spec=None):
     """Turn one extracted page into a validated xray.source-building/v1 scene."""
     page = next((p for p in extracted['pages'] if p['page'] == number), None)
     if page is None:
@@ -1100,6 +1176,116 @@ def build_scene(extracted, number, mm_per_pt, wall_height_m=DEFAULT_WALL_HEIGHT_
             'level': 'ground',
         })
 
+    roof_rect, roof_mesh = None, None
+    roof_pitch, roof_form = DEFAULT_ROOF_PITCH_DEG, 'hip'
+    roof_pitch_ratio = DEFAULT_ROOF_PITCH_RATIO
+    roof_pitch_state, roof_form_state = 'inferred', 'inferred'
+    roof_note_page, roof_note_text = None, None
+    roof_note_sources, roof_note_sheets = [], []
+    if bands:
+        roof_rect = (min(band['rect'][0] for band in bands),
+                     min(band['rect'][1] for band in bands),
+                     max(band['rect'][2] for band in bands),
+                     max(band['rect'][3] for band in bands))
+        if roof_spec:
+            try:
+                roof_pitch = float(roof_spec.get('pitchDeg', DEFAULT_ROOF_PITCH_DEG))
+                roof_note_page = int(roof_spec.get('page', number))
+            except (TypeError, ValueError) as error:
+                raise PlanTraceError('Roof pitch note is invalid.') from error
+            if not 1 <= roof_note_page <= int(extracted['source']['pageCount']):
+                raise PlanTraceError('Roof pitch note refers to an unavailable source page.')
+            roof_note_text = str(roof_spec.get('text') or '')[:300]
+            roof_pitch_ratio = str(roof_spec.get('pitchRatio') or roof_pitch_ratio)[:20]
+            if roof_spec.get('pitchEvidence') == 'dimensioned' and not roof_spec.get('pitchRatio'):
+                roof_pitch_ratio = None
+            if roof_note_page != number:
+                size = roof_spec.get('pageSizePt')
+                if not isinstance(size, (list, tuple)) or len(size) != 2:
+                    raise PlanTraceError('Roof pitch source page dimensions are missing.')
+                roof_note_size = [float(size[0]), float(size[1])]
+                if any(not math.isfinite(value) or value <= 0 for value in roof_note_size):
+                    raise PlanTraceError('Roof pitch source page dimensions are invalid.')
+            if roof_spec.get('form') in ('hip', 'gable'):
+                roof_form = roof_spec['form']
+            roof_pitch_state = roof_spec.get('pitchEvidence', 'inferred')
+            if roof_pitch_state not in ('inferred', 'dimensioned', 'ambiguous'):
+                raise PlanTraceError('Roof pitch evidence state is invalid.')
+            roof_form_state = roof_spec.get('formEvidence', 'inferred')
+            if roof_form_state not in ('inferred', 'dimensioned', 'ambiguous'):
+                raise PlanTraceError('Roof form evidence state is invalid.')
+            roof_note_sources = roof_spec.get('sourceNotes') or []
+            if not roof_note_sources and roof_note_page is not None:
+                roof_note_sources = [{
+                    'page': roof_note_page, 'text': roof_note_text or f'{roof_form} roof note',
+                    'kind': 'pitch' if roof_pitch_state != 'inferred' else 'form',
+                    'pageSizePt': roof_spec.get('pageSizePt') or [page_w, page_h],
+                }]
+            if not isinstance(roof_note_sources, list) or len(roof_note_sources) > 20:
+                raise PlanTraceError('Roof note sources exceed the supported limit.')
+            page_sizes = {}
+            for source_note in roof_note_sources:
+                if not isinstance(source_note, dict):
+                    raise PlanTraceError('Roof note source is invalid.')
+                source_page = int(source_note.get('page', 0))
+                if not 1 <= source_page <= int(extracted['source']['pageCount']):
+                    raise PlanTraceError('Roof note refers to an unavailable source page.')
+                size = source_note.get('pageSizePt') or ([page_w, page_h] if source_page == number else None)
+                if not isinstance(size, (list, tuple)) or len(size) != 2:
+                    raise PlanTraceError('Roof note source page dimensions are missing.')
+                source_size = [float(size[0]), float(size[1])]
+                if any(not math.isfinite(value) or value <= 0 for value in source_size):
+                    raise PlanTraceError('Roof note source page dimensions are invalid.')
+                source_note['pageSizePt'] = source_size
+                page_sizes[source_page] = source_size
+            roof_note_sheets = [
+                {'page': source_page, 'title': f'Page {source_page}',
+                 'width': size[0], 'height': size[1], 'role': 'roof-note'}
+                for source_page, size in sorted(page_sizes.items()) if source_page != number
+            ]
+        roof_mesh = _roof_mesh(roof_rect, mm_per_pt, float(wall_height_m), roof_pitch, roof_form)
+        if roof_mesh:
+            pitch_label = (f'{roof_pitch_ratio} ({roof_pitch:.1f}°)' if roof_pitch_ratio
+                           else f'{roof_pitch:.1f}°')
+            pitch_description = (
+                f'{pitch_label} pitch read from source sheet {roof_note_page}.'
+                if roof_pitch_state == 'dimensioned' else
+                f'{roof_note_text}; {pitch_label} assumed for display.'
+                if roof_pitch_state == 'ambiguous' else
+                f'{pitch_label} pitch assumed for display because no explicit pitch was read.')
+            form_description = (
+                f'{roof_form} form read from source notes.'
+                if roof_form_state == 'dimensioned' else
+                f'Conflicting roof-form notes; {roof_form} form assumed for display.'
+                if roof_form_state == 'ambiguous' else
+                f'{roof_form} form assumed for display.')
+            plan_note = ('Estimated roof envelope over the traced wall extents; '
+                         f'{form_description} {pitch_description} Roof joins, overhangs '
+                         'and framing are not surveyed. Presentation only; never used for quantities.')
+            roof_refs = [_reference(number, roof_rect, plan_note, 'inferred', page_w, page_h)]
+            for source_note in roof_note_sources:
+                source_page = int(source_note['page'])
+                ref_w, ref_h = source_note['pageSizePt']
+                kind = source_note.get('kind')
+                dimensioned = ((kind == 'pitch' and roof_pitch_state == 'dimensioned') or
+                               (kind == 'form' and roof_form_state == 'dimensioned'))
+                note_ref = _reference(
+                    source_page, (0, 0, ref_w, ref_h),
+                    str(source_note.get('text') or f'Roof note on source sheet {source_page}.')[:300],
+                    'dimensioned' if dimensioned else 'inferred', ref_w, ref_h)
+                if kind == 'pitch' and roof_pitch_state == 'dimensioned':
+                    note_ref['dimension'] = {'value': roof_pitch, 'unit': 'deg',
+                                             'text': str(source_note.get('text') or f'{roof_pitch:g}°')[:300]}
+                if not any(ref['page'] == source_page and ref['note'] == note_ref['note'] for ref in roof_refs):
+                    roof_refs.append(note_ref)
+            objects.append({
+                'id': 'roof-estimated-main', 'category': 'roof',
+                'label': f'Estimated {roof_form} roof · {pitch_label}',
+                'positions': roof_mesh['positions'], 'indices': roof_mesh['indices'],
+                'material': 'roof', 'sourceRefs': roof_refs,
+                'evidenceState': 'inferred', 'level': 'roof',
+            })
+
     thicknesses = sorted(band['thicknessMm'] for band in bands)
     median = thicknesses[len(thicknesses) // 2] if thicknesses else 0.0
     positions = [o['positions'] for o in objects]
@@ -1152,16 +1338,24 @@ def build_scene(extracted, number, mm_per_pt, wall_height_m=DEFAULT_WALL_HEIGHT_
             'also require short wall fragments plus multiple paired interior rules. '
             'Opening type and head/sill heights remain inferred, and openings are '
             'not currently subtracted from wall lengths.',
-            'Room identity, room names, internal/external classification, slabs, '
-            'roofs, services and finishes are not attempted by this module.',
+            'An estimated roof envelope is generated over the traced wall extents. '
+            'Unless the PDF contains readable roof notes, its hip form and '
+            f'{DEFAULT_ROOF_PITCH_RATIO} pitch ({DEFAULT_ROOF_PITCH_DEG:.1f} degrees) are display assumptions. Roof joins, '
+            'overhangs, framing, services and finishes are not reconstructed.',
         ],
-        'sourceSheets': [{'page': number, 'title': f'Page {number}',
-                          'width': page_w, 'height': page_h, 'role': 'plan'}],
+        'sourceSheets': ([{'page': number, 'title': f'Page {number}',
+                           'width': page_w, 'height': page_h, 'role': 'plan'}]
+                         + (roof_note_sheets if bands else [])),
         'summary': {
             'wallRuns': len(bands),
             'openings': len(gaps),
             'ruleConfirmedWindows': sum(1 for gap in gaps if gap.get('windowRules')),
-            'roofFaces': 0,
+            'roofFaces': roof_mesh['faces'] if roof_mesh else 0,
+            'roofForm': roof_form if roof_mesh else None,
+            'roofFormEvidence': roof_form_state if roof_mesh else None,
+            'roofPitchDeg': roof_pitch if roof_mesh else None,
+            'roofPitchRatio': roof_pitch_ratio if roof_mesh else None,
+            'roofPitchEvidence': roof_pitch_state if roof_mesh else None,
             'objects': len(objects),
             'visibleNamedRooms': 0,
             'fromClosedBands': sum(1 for band in bands if not band.get('paired')),

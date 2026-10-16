@@ -26,7 +26,7 @@ export type LivePlanTrace = {
   model: PresentationModel;
 };
 
-/** Convert the tracers' Y-up cuboid meshes into the source-model viewer's Z-up box contract. */
+/** Convert traced source meshes into the interactive viewer while preserving source links. */
 export function sourceBuildingToPresentationModel(scene: SourceBuilding): PresentationModel {
   const counts: Record<string, number> = {};
   const objects = scene.objects.map((part) => {
@@ -48,11 +48,20 @@ export function sourceBuildingToPresentationModel(scene: SourceBuilding): Presen
     ];
     const ref = part.sourceRefs[0]!;
     counts[part.category] = (counts[part.category] ?? 0) + 1;
+    const meshPositions: number[] = [];
+    for (let offset = 0; offset < part.positions.length; offset += 3) {
+      meshPositions.push(part.positions[offset]!, part.positions[offset + 2]!, part.positions[offset + 1]!);
+    }
+    const meshIndices: number[] = [];
+    for (let offset = 0; offset < part.indices.length; offset += 3) {
+      meshIndices.push(part.indices[offset]!, part.indices[offset + 2]!, part.indices[offset + 1]!);
+    }
     return {
       nodeId: part.id,
       type: part.category,
       trade: "plan-trace",
       heightTier: "needs-human" as const,
+      mesh: { positions: meshPositions, indices: meshIndices },
       // PresentationModel's viewer uses X/Y as plan axes and Z as vertical.
       box: [x0, z0, y0, x1, z1, y1] as [number, number, number, number, number, number],
       source: {
@@ -63,7 +72,7 @@ export function sourceBuildingToPresentationModel(scene: SourceBuilding): Presen
           page: ref.page,
           region: ref.region,
           evidenceState: part.evidenceState,
-          note: ref.note,
+          note: part.sourceRefs.map((reference) => `Sheet ${reference.page}: ${reference.note}`).join(" "),
           sourceLabel: part.label,
         },
       },
@@ -77,7 +86,7 @@ export function sourceBuildingToPresentationModel(scene: SourceBuilding): Presen
     presentationOnly: true,
     heightBasis: "assumed",
     heightNote:
-      "Wall height and opening head/sill heights are presentation assumptions. No geometry changes takeoff quantities.",
+      "Wall/opening heights and any estimated roof pitch/form are presentation geometry. No geometry changes takeoff quantities.",
     bounds: {
       min: [scene.bounds.min[0], scene.bounds.min[2], scene.bounds.min[1]],
       max: [scene.bounds.max[0], scene.bounds.max[2], scene.bounds.max[1]],
@@ -155,9 +164,6 @@ export async function generatePlanTrace(
     scene.source.sha256 !== source.sha256 ||
     scene.source.pageCount > 100 ||
     !scene.sourceSheets.some((sheet) => sheet.page === output.selection.page) ||
-    scene.objects.some((part) =>
-      part.sourceRefs.some((ref) => ref.page !== output.selection.page),
-    ) ||
     (page === null && output.selection.mode !== "automatic") ||
     (page !== null && (output.selection.mode !== "selected" || output.selection.page !== page))
   )

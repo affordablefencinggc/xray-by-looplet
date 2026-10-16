@@ -11,6 +11,7 @@ import binascii
 from contextlib import redirect_stdout
 import hashlib
 import json
+import math
 import os
 import re
 import sys
@@ -101,6 +102,90 @@ def _page_text(pdf_path: Path) -> dict[int, str]:
     return result
 
 
+def _page_size(pdf_path: Path, page_number: int) -> tuple[float, float]:
+    """Return a source page's point dimensions for a cross-sheet evidence link."""
+    import pypdfium2 as pdfium
+
+    with pdfium.PdfDocument(str(pdf_path)) as document:
+        if not 1 <= page_number <= len(document):
+            raise ProtocolError('Roof note source page is unavailable.')
+        page = document[page_number - 1]
+        try:
+            width, height = page.get_size()
+            return float(width), float(height)
+        finally:
+            page.close()
+
+
+def _roof_spec(texts: dict[int, str], pdf_path: Path) -> dict | None:
+    """Read explicit roof pitch/form notes; otherwise leave the pitch inferred."""
+    notes = []
+    forms = []
+    degree = re.compile(
+        r'\b(?:roof\s+(?:pitch|slope)|pitch|slope)\s*(?:is|of|=|:)?\s*'
+        r'(\d{1,2}(?:\.\d+)?)\s*(?:°(?![\w])|deg(?:ree)?s?\b)')
+    ratio = re.compile(
+        r'\b(?:roof\s+(?:pitch|slope)|pitch|slope)\s*(?:is|of|=|:)?\s*'
+        r'(\d{1,2}(?:\.\d+)?)\s*:\s*12\b')
+    reverse = re.compile(
+        r'\b(\d{1,2}(?:\.\d+)?)\s*(?:°(?![\w])|deg(?:ree)?s?\b)\s*'
+        r'(?:roof\s+)?(?:pitch|slope)\b')
+    for page, text in sorted(texts.items()):
+        if re.search(r'\bhip(?:ped)?\s+roof\b', text):
+            forms.append(('hip', page, 'hip roof'))
+        if re.search(r'\bgable\s+roof\b', text):
+            forms.append(('gable', page, 'gable roof'))
+        for pattern, is_degree in ((degree, True), (ratio, False), (reverse, True)):
+            for match in pattern.finditer(text):
+                value = float(match.group(1))
+                pitch_ratio = None if is_degree else f'{value:g}:12'
+                pitch = value if is_degree else math.degrees(math.atan(value / 12.0))
+                if 5.0 <= pitch <= 60.0:
+                    notes.append((round(pitch, 4), page, match.group(0), pitch_ratio))
+    if not notes and not forms:
+        return None
+    unique = sorted({note[0] for note in notes})
+    spec = {'pitchEvidence': 'inferred', 'formEvidence': 'inferred'}
+    source_notes = []
+    if notes:
+        if len(unique) == 1:
+            pitch, page, text, pitch_ratio = next((note for note in notes if note[3]), notes[0])
+            spec.update({'pitchDeg': pitch, 'pitchEvidence': 'dimensioned'})
+            if pitch_ratio:
+                spec['pitchRatio'] = pitch_ratio
+            source_notes.append({'page': page, 'kind': 'pitch', 'text': text})
+        else:
+            unique_notes = {}
+            for note in notes:
+                unique_notes.setdefault(note[1], note)
+            pages = sorted(unique_notes)
+            spec.update({'pitchEvidence': 'ambiguous',
+                         'pitchRatio': '5:12',
+                         'text': 'Conflicting roof pitch notes on source sheets ' + ', '.join(map(str, pages))})
+            source_notes.extend({'page': page, 'kind': 'pitch', 'text': note[2]}
+                                for page, note in sorted(unique_notes.items()))
+    form_types = {form[0] for form in forms}
+    if len(form_types) == 1:
+        form, page, text = sorted(forms, key=lambda item: item[1])[0]
+        spec.update({'form': form, 'formEvidence': 'dimensioned'})
+        source_notes.append({'page': page, 'kind': 'form', 'text': text})
+    elif forms:
+        spec.update({'form': 'hip', 'formEvidence': 'ambiguous'})
+        unique_forms = {}
+        for form in forms:
+            unique_forms.setdefault(form[1], form)
+        source_notes.extend({'page': page, 'kind': 'form', 'text': form[2]}
+                            for page, form in sorted(unique_forms.items()))
+        spec['text'] = (str(spec.get('text') or '') + '; conflicting roof-form notes; hip form assumed').strip('; ')
+    for source_note in source_notes:
+        source_note['pageSizePt'] = list(_page_size(pdf_path, int(source_note['page'])))
+    if source_notes:
+        spec['sourceNotes'] = source_notes[:20]
+        spec['page'] = source_notes[0]['page']
+        spec['pageSizePt'] = source_notes[0]['pageSizePt']
+    return spec
+
+
 def _text_score(text: str) -> int:
     score = sum(weight for term, weight in _PLAN_TERMS if term in text)
     score -= sum(weight for term, weight in _NON_PLAN_TERMS if term in text)
@@ -172,6 +257,8 @@ def trace_request(raw: object, *, engine_runner=None) -> dict:
                 raise ProtocolError("No page has a verified drawing scale, so a measured 3D plan cannot be produced yet.")
             mode = "automatic"
 
+        roof_spec = _roof_spec(texts, pdf_path)
+
         with redirect_stdout(sys.stderr):
             extracted = extract_pdf(str(pdf_path), candidates)
             scenes: list[tuple[int, int, dict]] = []
@@ -182,7 +269,11 @@ def trace_request(raw: object, *, engine_runner=None) -> dict:
                     failures += 1
                     continue
                 try:
-                    scene = build_scene(extracted, page, float(scale["mmPerPt"]), scale=scale)
+                    if roof_spec is None:
+                        scene = build_scene(extracted, page, float(scale["mmPerPt"]), scale=scale)
+                    else:
+                        scene = build_scene(extracted, page, float(scale["mmPerPt"]),
+                                            scale=scale, roof_spec=roof_spec)
                     scene["source"]["name"] = name
                     scenes.append((_scene_score(scene, _text_score(texts.get(page, ""))), page, scene))
                 except (PlanTraceError, KeyError, TypeError, ValueError):

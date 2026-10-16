@@ -707,3 +707,10 @@ After pushed 2200c9a7, branch feat/closeout-sc09-remainder. Current Windows app 
 ### 2026-09-24 - local proof-link follow-up
 
 After native checkpoint 14c3e9e4, [SC-15 evidence-link correction](proof/growth/2026-09-24-local-closeout/steps/SC-15-evidence-links.md) records the retained validation failure, corrected URLs, executed link/open-tag/diff checks, exact diff and correctly labelled accompanying screenshots. Product and captured test artifacts are unchanged. Recovery remains feat/closeout-sc09-remainder.
+
+## 2026-10-17 — NEW-011: Additional roof geometry in the live plan trace
+
+- [ ] NEW-011 remains partial until the user's source PDF is loaded and the roof is visually checked in the app.
+- The deterministic trace now adds a separately selectable roof mesh. Missing/contradictory pitch uses an explicit 5:12 (22.6°) display estimate; source notes and pitch are linked where readable. Roof geometry does not affect takeoff quantities.
+- Evidence: 73 Python tests, 14 focused Node tests, typecheck and targeted ESLint pass; a real calibrated fixture run returned 428 wall runs, 35 openings, 464 objects and a four-face roof mesh. Exact diff and limits: [NEW-011 proof](proof/growth/2026-10-17-live-plan-trace/steps/estimated-roof-generation.md).
+- The current browser tab has no plan loaded. Visual proof on the user's drawing, complex roof intersections, framing, overhangs and construction accuracy remain open.
