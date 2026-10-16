@@ -1157,10 +1157,7 @@ fn validate_cad_view_result(
         }
     };
     if response.get("schema").and_then(Value::as_str) != Some("xray.cad-view/v1")
-        || response
-            .get("sourceSha256")
-            .and_then(Value::as_str)
-            != Some(expected_source_sha256)
+        || response.get("sourceSha256").and_then(Value::as_str) != Some(expected_source_sha256)
         || !valid_digest(response.get("pdfSha256").and_then(Value::as_str))
         || !valid_pdf
         || !valid_map
@@ -1809,7 +1806,10 @@ mod tests {
                 .env("XRAY_TEST_FIXTURE", "1")
                 .env("XRAY_TEST_BEHAVIOR", "ok")
                 .env("XRAY_TEST_RESULT", &invocation.result_path)
-                .env("XRAY_TEST_RESPONSE", fixture_path("../cad/cad-view-response.json"));
+                .env(
+                    "XRAY_TEST_RESPONSE",
+                    fixture_path("../cad/cad-view-response.json"),
+                );
             Ok(command)
         }
 

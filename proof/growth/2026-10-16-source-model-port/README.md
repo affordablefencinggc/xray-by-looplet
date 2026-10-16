@@ -53,8 +53,9 @@ viewer screenshot. Choose “Source-linked components” for this CAD view.
   39 passed, 1 ignored; the separate status-handshake integration binary passed
   4 tests.
 - `cargo test --manifest-path src-tauri/Cargo.toml --lib` — 55 passed.
-- `cargo fmt --manifest-path src-tauri/Cargo.toml -- --check` and
-  `git diff --check` — passed.
+- `cargo fmt --manifest-path engine/host/Cargo.toml -- --check`,
+  `cargo fmt --manifest-path src-tauri/Cargo.toml -- --check`, and
+  `git diff --check` — passed after formatting the host change.
 - The local app at `http://localhost:8080/` rendered and had no browser console
   errors in the current preview tab. The source-model capture and the retained
   viewer state are linked in step 02.

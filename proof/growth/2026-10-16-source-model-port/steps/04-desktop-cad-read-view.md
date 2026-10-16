@@ -30,7 +30,8 @@ source-bound.
   `status_handshake` integration binary passed 4 tests.
 - `cargo test --manifest-path src-tauri/Cargo.toml --lib` — 55 passed,
   including CAD-view single-flight and cancellation coverage.
-- `cargo fmt --manifest-path src-tauri/Cargo.toml -- --check` — passed.
+- `cargo fmt --manifest-path engine/host/Cargo.toml -- --check` and
+  `cargo fmt --manifest-path src-tauri/Cargo.toml -- --check` — passed.
 
 ## Visible evidence
 
