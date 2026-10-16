@@ -362,6 +362,10 @@ function paintAngle(
   ctx.restore();
 }
 
+/** Two presses this close in time and place are one double click. */
+const DOUBLE_PRESS_MS = 500;
+const DOUBLE_PRESS_PX = 5;
+
 function distanceToSegment(
   point: CalibrationPoint,
   start: CalibrationPoint,
@@ -502,6 +506,7 @@ export function PlanCanvas({
   );
   const [isDragging, setIsDragging] = useState(false);
   const [hoverSnap, setHoverSnap] = useState<SnapTarget | null>(null);
+  const lastPress = useRef<{ x: number; y: number; t: number } | null>(null);
   const lineKey = activeDocument?.sha256 ? lineworkKey(activeDocument.id, activeDocument.sha256, s.sheet) : null;
   const lineIndex = useLineworkStore((state) => selectLineIndex(state, lineKey));
   /** The one place a pointer position becomes the point that is recorded, so what the
@@ -1339,7 +1344,13 @@ export function PlanCanvas({
               const targetPoint = sourceMode === "overlay" && frame
                 ? resolveSourcePoint(world, frame.scale, pointerMagnification(e), true).point
                 : hoverSnap && hoverSnap.snapped && s.snappingEnabled ? hoverSnap.point : world;
-              st.addPoint(targetPoint);
+              // The second press of a double click must not start a new shape right after the first finished
+              // one. Pointer events carry no click count, so a repeat is a press at the same spot, just after.
+              const previous = lastPress.current;
+              const repeat = previous !== null && e.timeStamp - previous.t < DOUBLE_PRESS_MS
+                && Math.hypot(e.clientX - previous.x, e.clientY - previous.y) < DOUBLE_PRESS_PX;
+              lastPress.current = { x: e.clientX, y: e.clientY, t: e.timeStamp };
+              if (!(isShapeTool(st.tool) && repeat)) st.addPoint(targetPoint);
             }
           }
         }}

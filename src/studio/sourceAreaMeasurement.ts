@@ -181,11 +181,16 @@ export type SourcePerimeterQuantity = {
 /**
  * The boundary length of a source area, from the same verified source, scale and topology as its
  * area. It does not need the room/roof classification: a fence around a lot has a perimeter whether
- * or not anyone decided it is a room.
+ * or not anyone decided it is a room. It is a PLAN length: a roof plane has none (see below).
  */
 export function measureSourcePerimeter(job: FencingJob, annotation: SourceAnnotation, sourceReady: boolean): SourcePerimeterQuantity {
   const prepared = prepareArea(job, annotation, sourceReady, false);
   if (!prepared.ok) return { value: null, withHolesM: null, unit: "m", formula: "", reason: prepared.reason };
+  // A roof plane's edges slope, and how much depends on each edge's direction against the fall
+  // line. Its plan outline is not an edge length, so it is never offered as one.
+  if (prepared.measurement?.entityType === "roof-plane") {
+    return { value: null, withHolesM: null, unit: "m", formula: "", reason: "A roof plane's edges slope, so its plan outline is not an edge length. Trace the eaves, ridge and rakes as runs." };
+  }
   const { calibration, outer, holes } = prepared;
   const length = (ring: readonly Point[]) => {
     let total = 0;

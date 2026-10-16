@@ -2835,7 +2835,8 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
   hydratePersistence: () => {
     if (get().persistenceHydrated) return Promise.resolve();
     if (hydrationFlight) return hydrationFlight;
-    set({ hydrationStatus: "loading", persistenceError: null, persistenceRecoveryBlocked: true, lastSavedJobRevision: null, lastSavedJobRaw: null });
+    // A drawing in progress belongs to the project that was open; it must not complete in the next one.
+    set({ hydrationStatus: "loading", persistenceError: null, persistenceRecoveryBlocked: true, lastSavedJobRevision: null, lastSavedJobRaw: null, tool: "none", pending: [] });
     hydrationFlight = (async () => {
       await Promise.resolve();
       const staleUrls = get().photoPreviewUrls;

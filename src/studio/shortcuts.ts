@@ -14,6 +14,8 @@ export interface KeyboardShortcutActions {
   deleteSelection?: () => void;
   clearSelection?: () => void;
   hasSelection?: boolean;
+  /** True where the letters R, E, B and N mean something else (the Draftsman view). */
+  suppressShapeKeys?: boolean;
 }
 
 export function shouldIgnoreShortcuts(activeElement: Element | null): boolean {
@@ -55,6 +57,7 @@ export function handleStudioKeyDown(
     return;
   }
   if (e.altKey) return;
+  if (actions.suppressShapeKeys && /^[rebn]$/i.test(key)) return;
 
   if (key === "Delete" || key === "Backspace") {
     if (actions.pendingLength > 0 && actions.undoLastPoint) {

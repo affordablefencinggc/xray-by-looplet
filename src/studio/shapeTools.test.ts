@@ -233,6 +233,63 @@ describe("perimeter", () => {
   });
 });
 
+// -- regressions found by independent review -----------------------------------
+
+describe("roof planes have no plan-length perimeter", () => {
+  beforeEach(() => freshStore());
+  const classify = (entityType: "room-area" | "roof-plane") => {
+    const job = structuredClone(S().job);
+    job.annotations = job.annotations!.map((a) => ({ ...a, measurement: { entityType, revision: 1, holes: [], roofSlope: null } }));
+    useStudio.setState({ job });
+  };
+  it("a roof plane is refused with the reason, so a sloped edge is never counted flat", () => {
+    click("rect", [0, 0], [100, 60]);
+    classify("roof-plane");
+    const p = listTakeoffMeasurements(S().job, { sourceReady: true }).find((r) => r.entityType === "perimeter")!;
+    assert.equal(p.quantity, null);
+    assert.match(p.reason ?? "", /edges slope/);
+  });
+  it("a room area keeps its perimeter", () => {
+    click("rect", [0, 0], [100, 60]);
+    classify("room-area");
+    const p = listTakeoffMeasurements(S().job, { sourceReady: true }).find((r) => r.entityType === "perimeter")!;
+    near(p.quantity!, 160);
+  });
+});
+
+describe("a drawing in progress does not outlive its project", () => {
+  beforeEach(() => freshStore());
+  it("loading a project clears the tool and its pending points", () => {
+    S().setTool("circle");
+    S().addPoint({ x: 5, y: 5 });
+    assert.equal(S().pending.length, 1);
+    useStudio.setState({ persistenceHydrated: false });
+    void S().hydratePersistence().catch(() => {});
+    assert.equal(S().tool, "none");
+    assert.deepEqual(S().pending, []);
+  });
+});
+
+describe("shape keys leave the Draftsman view alone", () => {
+  const base = { setPane: () => {}, setTool: () => {}, toggleSnapping: () => {}, cycleAngleLock: () => {}, clearPending: () => {}, commitPending: () => {}, pendingLength: 0 };
+  it("R, E, B and N do nothing where they mean something else, and work elsewhere", () => {
+    for (const suppress of [true, false]) {
+      const log: string[] = [];
+      const actions: KeyboardShortcutActions = { ...base, setPane: (p) => log.push(`pane:${p}`), setTool: (t) => log.push(`tool:${t}`), suppressShapeKeys: suppress };
+      let prevented = 0;
+      for (const key of ["r", "E", "b", "N"]) handleStudioKeyDown({ key, preventDefault: () => { prevented += 1; } }, actions, []);
+      assert.equal(log.length, suppress ? 0 : 8);
+      assert.equal(prevented, suppress ? 0 : 4, "the key is left to the other handler");
+    }
+  });
+  it("other keys still work while those are suppressed", () => {
+    const log: string[] = [];
+    const actions: KeyboardShortcutActions = { ...base, setTool: (t) => log.push(`tool:${t}`), suppressShapeKeys: true };
+    handleStudioKeyDown({ key: "k", preventDefault: () => {} }, actions, []);
+    assert.deepEqual(log, ["tool:marker"]);
+  });
+});
+
 describe("keys", () => {
   it("R, E, B and N pick the shape tools on the measure pane", () => {
     const seen: string[] = [];

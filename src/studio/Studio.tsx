@@ -162,6 +162,7 @@ function StudioContent() {
               }
             : {}),
           clearSelection: s.clearSelection,
+          suppressShapeKeys: s.pane === "model",
         },
         PANES
       );
