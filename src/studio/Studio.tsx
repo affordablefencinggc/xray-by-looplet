@@ -149,6 +149,12 @@ function StudioContent() {
           clearPending: s.clearPending,
           commitPending: s.commitPending,
           pendingLength: s.pending.length,
+          undo: s.undoTrace,
+          redo: s.redoTrace,
+          undoLastPoint: s.undoLastPoint,
+          deleteSelection: s.removeSelection,
+          clearSelection: s.clearSelection,
+          hasSelection: Boolean(s.selectedRunId || s.selectedGateId || s.selectedAreaId || s.multiSelectedIds.length),
         },
         PANES
       );

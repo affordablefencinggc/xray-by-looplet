@@ -8,6 +8,12 @@ export interface KeyboardShortcutActions {
   clearPending: () => void;
   commitPending: () => void;
   pendingLength: number;
+  undo?: () => void;
+  redo?: () => void;
+  undoLastPoint?: () => void;
+  deleteSelection?: () => void;
+  clearSelection?: () => void;
+  hasSelection?: boolean;
 }
 
 export function shouldIgnoreShortcuts(activeElement: Element | null): boolean {
@@ -26,11 +32,39 @@ export function shouldIgnoreShortcuts(activeElement: Element | null): boolean {
 }
 
 export function handleStudioKeyDown(
-  e: { key: string; preventDefault: () => void },
+  e: { key: string; preventDefault: () => void; ctrlKey?: boolean; metaKey?: boolean; altKey?: boolean; shiftKey?: boolean },
   actions: KeyboardShortcutActions,
   panes: { id: Pane; label: string }[]
 ) {
   const key = e.key;
+
+  if (e.ctrlKey || e.metaKey) {
+    // Undo/redo are ours; every other Ctrl/Cmd combination (copy, save, find, ...) belongs to the browser.
+    const lower = key.toLowerCase();
+    if (e.altKey) return;
+    if (lower === "z") {
+      e.preventDefault();
+      if (e.shiftKey) actions.redo?.();
+      else if (actions.pendingLength > 0 && actions.undoLastPoint) actions.undoLastPoint();
+      else actions.undo?.();
+    } else if (lower === "y") {
+      e.preventDefault();
+      actions.redo?.();
+    }
+    return;
+  }
+  if (e.altKey) return;
+
+  if (key === "Delete" || key === "Backspace") {
+    if (actions.pendingLength > 0 && actions.undoLastPoint) {
+      e.preventDefault();
+      actions.undoLastPoint();
+    } else if (actions.hasSelection && actions.deleteSelection) {
+      e.preventDefault();
+      actions.deleteSelection();
+    }
+    return;
+  }
 
   if (key === "l" || key === "L") {
     e.preventDefault();
@@ -61,6 +95,7 @@ export function handleStudioKeyDown(
   } else if (key === "Escape") {
     e.preventDefault();
     actions.clearPending();
+    actions.clearSelection?.();
     actions.setTool("none");
   } else if (key === "Enter") {
     if (actions.pendingLength > 0) {

@@ -452,6 +452,7 @@ export function PlanCanvas({
     vertexPreview.sheet === s.sheet && vertexPreview.runRevision === (run.revision ?? 1)
       ? { ...run, points: run.points.map((point, index) => index === vertexPreview.vertexIndex ? vertexPreview.point : point) } : run);
   const currentGates = s.job.gates.filter((gate) => gate.sheet === s.sheet);
+  const multiSelected = new Set(s.multiSelectedIds);
   const currentMarkers = (s.job.annotations ?? []).filter(
     (annotation) => annotation.kind === "marker" && annotation.sheet === s.sheet && annotation.documentId === s.job.activeDocumentId,
   );
@@ -799,7 +800,7 @@ export function PlanCanvas({
         }
 
         for (const area of currentAreas) {
-          const selected = area.id === selectedAreaId;
+          const selected = area.id === selectedAreaId || multiSelected.has(area.id);
           const rings = [area.points, ...(area.measurement?.holes ?? [])];
           ctx.save();
           ctx.strokeStyle = selected ? "#ffb000" : PAL.manual;
@@ -822,7 +823,7 @@ export function PlanCanvas({
 
         for (const run of currentRuns) {
           if (run.points.length < 2) continue;
-          const selected = run.id === selectedRunId;
+          const selected = run.id === selectedRunId || multiSelected.has(run.id);
           ctx.save();
           ctx.strokeStyle = selected ? "#ffb000" : navy ? PAL.cyan : PAL.planInk;
           ctx.lineWidth = (selected ? 4 : 2.5) / drawZoom;
@@ -843,6 +844,11 @@ export function PlanCanvas({
           const q = to(marker.points[0].x, marker.points[0].y);
           const number = /(\d+)$/.exec(marker.label)?.[1] ?? String(index + 1);
           ctx.save();
+          ctx.beginPath();
+          if (multiSelected.has(marker.id)) {
+            ctx.beginPath(); ctx.arc(q[0], q[1], 14 / drawZoom, 0, Math.PI * 2);
+            ctx.strokeStyle = "#ffb000"; ctx.lineWidth = 3 / drawZoom; ctx.stroke();
+          }
           ctx.beginPath();
           ctx.arc(q[0], q[1], 9 / drawZoom, 0, Math.PI * 2);
           ctx.fillStyle = "#147562";
@@ -877,7 +883,7 @@ export function PlanCanvas({
 
           ctx.save();
           const markerSize = 9 / drawZoom;
-          ctx.strokeStyle = gate.runId === selectedRunId ? "#ffb000" : "#ff4f87";
+          ctx.strokeStyle = gate.runId === selectedRunId || multiSelected.has(gate.id) ? "#ffb000" : "#ff4f87";
           ctx.fillStyle = navy ? PAL.navy : "#ffffff";
           ctx.lineWidth = 3 / drawZoom;
           if (associatedRun && segmentIndex !== null) {
@@ -1137,6 +1143,22 @@ export function PlanCanvas({
             sourceBounds,
           };
           const selectedRun = currentRuns.find((run) => run.id === selectedRunId);
+          if (interactive && !legacyReadOnly && !calibrationCaptureActive && s.tool === "none" && e.button === 0 && !e.shiftKey) {
+            const reach = 12 / pointerMagnification(e);
+            const markerHit = currentMarkers.find((marker) => hitTestRunVertices(canvasPoint, { id: marker.id, points: marker.points }, viewport, reach));
+            if (e.ctrlKey || e.metaKey) {
+              // Group selection: any run, trace, area or marker under the pointer joins or leaves it.
+              const areaPaths = currentAreas.flatMap(area => [area.points, ...(area.measurement?.holes ?? [])].filter(ring => ring.length > 0).map(ring => ({ id: area.id, points: [...ring, ring[0]] })));
+              const id = markerHit?.id
+                ?? hitTestFenceRuns(canvasPoint, areaPaths, viewport, 10 / pointerMagnification(e))?.runId
+                ?? hitTestFenceRuns(canvasPoint, currentRuns, viewport, 10 / pointerMagnification(e))?.runId;
+              if (id) { useStudio.getState().toggleMultiSelect(id); e.preventDefault(); return; }
+            } else if (markerHit) {
+              useStudio.getState().selectMarker(markerHit.id);
+              e.preventDefault();
+              return;
+            }
+          }
           if (interactive && !legacyReadOnly && !calibrationCaptureActive && s.tool === "none" && e.button === 0 && !e.shiftKey) {
             const selectedArea = currentAreas.find(area => area.id === selectedAreaId);
             if (selectedArea?.measurement && onMoveAreaVertex && editMode === "move") {
