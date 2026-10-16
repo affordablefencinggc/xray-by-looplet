@@ -27,6 +27,9 @@ function createMockActions(overrides?: Partial<KeyboardShortcutActions>) {
     toggleSnapping: () => {
       log.push("toggleSnapping");
     },
+    cycleAngleLock: () => {
+      log.push("cycleAngleLock");
+    },
     clearPending: () => {
       log.push("clearPending");
     },
@@ -40,6 +43,18 @@ function createMockActions(overrides?: Partial<KeyboardShortcutActions>) {
 }
 
 describe("Keyboard Shortcuts Engine", () => {
+  describe("angle lock key", () => {
+    it("O and o cycle ortho/polar and prevent the default", () => {
+      for (const key of ["o", "O"]) {
+        const { actions, log } = createMockActions();
+        let prevented = false;
+        handleStudioKeyDown({ key, preventDefault: () => { prevented = true; } }, actions, MOCK_PANES);
+        assert.deepEqual(log, ["cycleAngleLock"]);
+        assert.equal(prevented, true);
+      }
+    });
+  });
+
   describe("shouldIgnoreShortcuts", () => {
     it("returns false for null activeElement", () => {
       assert.equal(shouldIgnoreShortcuts(null), false);

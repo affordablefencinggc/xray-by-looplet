@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as FloorLabRouteImport } from './routes/floor-lab'
 import { Route as ApiArchitectAiRouteImport } from './routes/api.architect-ai'
 import { Route as ApiAssistantAiRouteImport } from './routes/api.assistant-ai'
+import { Route as ApiCadViewRouteImport } from './routes/api.cad-view'
 import { Route as ApiLoopletSiteRenderRouteImport } from './routes/api.looplet-site-render'
 import { Route as ApiMaterialAiRouteImport } from './routes/api.material-ai'
 import { Route as ApiMcpConnectionRouteImport } from './routes/api.mcp-connection'
@@ -41,6 +42,11 @@ const ApiArchitectAiRoute = ApiArchitectAiRouteImport.update({
 const ApiAssistantAiRoute = ApiAssistantAiRouteImport.update({
   id: '/api/assistant-ai',
   path: '/api/assistant-ai',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiCadViewRoute = ApiCadViewRouteImport.update({
+  id: '/api/cad-view',
+  path: '/api/cad-view',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiLoopletSiteRenderRoute = ApiLoopletSiteRenderRouteImport.update({
@@ -94,6 +100,7 @@ export interface FileRoutesByFullPath {
   '/floor-lab': typeof FloorLabRoute
   '/api/architect-ai': typeof ApiArchitectAiRoute
   '/api/assistant-ai': typeof ApiAssistantAiRoute
+  '/api/cad-view': typeof ApiCadViewRoute
   '/api/looplet-site-render': typeof ApiLoopletSiteRenderRoute
   '/api/material-ai': typeof ApiMaterialAiRoute
   '/api/mcp-connection': typeof ApiMcpConnectionRoute
@@ -109,6 +116,7 @@ export interface FileRoutesByTo {
   '/floor-lab': typeof FloorLabRoute
   '/api/architect-ai': typeof ApiArchitectAiRoute
   '/api/assistant-ai': typeof ApiAssistantAiRoute
+  '/api/cad-view': typeof ApiCadViewRoute
   '/api/looplet-site-render': typeof ApiLoopletSiteRenderRoute
   '/api/material-ai': typeof ApiMaterialAiRoute
   '/api/mcp-connection': typeof ApiMcpConnectionRoute
@@ -125,6 +133,7 @@ export interface FileRoutesById {
   '/floor-lab': typeof FloorLabRoute
   '/api/architect-ai': typeof ApiArchitectAiRoute
   '/api/assistant-ai': typeof ApiAssistantAiRoute
+  '/api/cad-view': typeof ApiCadViewRoute
   '/api/looplet-site-render': typeof ApiLoopletSiteRenderRoute
   '/api/material-ai': typeof ApiMaterialAiRoute
   '/api/mcp-connection': typeof ApiMcpConnectionRoute
@@ -142,6 +151,7 @@ export interface FileRouteTypes {
     | '/floor-lab'
     | '/api/architect-ai'
     | '/api/assistant-ai'
+    | '/api/cad-view'
     | '/api/looplet-site-render'
     | '/api/material-ai'
     | '/api/mcp-connection'
@@ -157,6 +167,7 @@ export interface FileRouteTypes {
     | '/floor-lab'
     | '/api/architect-ai'
     | '/api/assistant-ai'
+    | '/api/cad-view'
     | '/api/looplet-site-render'
     | '/api/material-ai'
     | '/api/mcp-connection'
@@ -172,6 +183,7 @@ export interface FileRouteTypes {
     | '/floor-lab'
     | '/api/architect-ai'
     | '/api/assistant-ai'
+    | '/api/cad-view'
     | '/api/looplet-site-render'
     | '/api/material-ai'
     | '/api/mcp-connection'
@@ -188,6 +200,7 @@ export interface RootRouteChildren {
   FloorLabRoute: typeof FloorLabRoute
   ApiArchitectAiRoute: typeof ApiArchitectAiRoute
   ApiAssistantAiRoute: typeof ApiAssistantAiRoute
+  ApiCadViewRoute: typeof ApiCadViewRoute
   ApiLoopletSiteRenderRoute: typeof ApiLoopletSiteRenderRoute
   ApiMaterialAiRoute: typeof ApiMaterialAiRoute
   ApiMcpConnectionRoute: typeof ApiMcpConnectionRoute
@@ -227,6 +240,13 @@ declare module '@tanstack/react-router' {
       path: '/api/assistant-ai'
       fullPath: '/api/assistant-ai'
       preLoaderRoute: typeof ApiAssistantAiRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/cad-view': {
+      id: '/api/cad-view'
+      path: '/api/cad-view'
+      fullPath: '/api/cad-view'
+      preLoaderRoute: typeof ApiCadViewRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/looplet-site-render': {
@@ -300,6 +320,7 @@ const rootRouteChildren: RootRouteChildren = {
   FloorLabRoute: FloorLabRoute,
   ApiArchitectAiRoute: ApiArchitectAiRoute,
   ApiAssistantAiRoute: ApiAssistantAiRoute,
+  ApiCadViewRoute: ApiCadViewRoute,
   ApiLoopletSiteRenderRoute: ApiLoopletSiteRenderRoute,
   ApiMaterialAiRoute: ApiMaterialAiRoute,
   ApiMcpConnectionRoute: ApiMcpConnectionRoute,

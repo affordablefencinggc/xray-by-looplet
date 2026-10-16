@@ -1,3 +1,5 @@
+import { POLAR_STEPS, type AngleLock } from "./linework.ts";
+import { buildShape, isShapeTool, SHAPE_CLICKS, type ShapeTool } from "./shapes.ts";
 import { create } from "zustand";
 import { browserSingleton } from './browserSingleton.ts';
 import { changeSourceArea, type SourceAreaChange } from "./sourceAreaChanges.ts";
@@ -13,6 +15,8 @@ import {
   type GateSpecification,
   type PhotoEvidence,
   type RunSpecification,
+  type TakeoffItem,
+  type TakeoffAssignment,
   type SiteDetails,
 } from "./domain.ts";
 import {
@@ -22,6 +26,17 @@ import {
 } from "./documentWorkspaces.ts";
 import { FENCING_JOB_STORAGE_KEY, loadOrCreateBrowserProject, saveFencingJob, type JobPersistenceResult } from "./persistence.ts";
 import type { ImportedPlan, PlanBinary, StoredPlanContent } from "./documentContract.ts";
+import { polygonProblem } from "./polygon.ts";
+import {
+  addTakeoffItem as addItemToList,
+  assignMeasurement,
+  pruneAssignments,
+  removeTakeoffItem as removeItemFromList,
+  updateTakeoffItem as updateItemInList,
+  TakeoffItemError,
+  type MeasurementEntityType,
+  type TakeoffItemDraft,
+} from "./takeoffItems.ts";
 // [SC-21 designed model] begin
 import type { SourceBuilding } from "./sourceBuilding.ts";
 // [SC-21 designed model] end
@@ -29,6 +44,9 @@ import { createBrowserPlanStore } from "./documents.ts";
 import { printedScaleMetresPerPoint } from './printedScale.ts';
 import {
   calibrationSchema,
+  canvasPointToDocument,
+  documentPointToCanvas,
+  type DocumentToCanvasTransform,
   createScaleCalibrationCandidate,
   createTwoPointCalibrationCandidate,
   createUnverifiedCalibration,
@@ -105,11 +123,11 @@ export type Pane =
   | "cost"
   | "proof";
 
-export type Tool = "none" | "length" | "area" | "count" | "sketch";
+export type Tool = "none" | "length" | "area" | "count" | "sketch" | "marker" | "rect" | "circle" | "arc" | "angle";
 
 export type Markup = {
   id: string;
-  kind: "length" | "area" | "count" | "sketch";
+  kind: "length" | "area" | "count" | "sketch" | "marker" | "angle";
   label: string;
   value: number;
   unit: string;
@@ -137,12 +155,25 @@ export const TRACE_HISTORY_LIMIT = 100;
 export type StoreTraceCommand =
   | TraceCommand
   | { type: "create-run"; runId: string }
-  | { type: "remove-run"; runId: string; expectedRevision: number };
+  | { type: "remove-run"; runId: string; expectedRevision: number }
+  /** A source annotation (area, trace, marker) was added, edited or removed. */
+  | { type: "annotation-change"; summary: string }
+  /** Several runs, gates and annotations were removed in one step. */
+  | { type: "remove-many"; ids: string[] };
+
+export type AnnotationSnapshot = NonNullable<FencingJob["annotations"]>;
 
 export type TraceHistoryEntry = {
   command: StoreTraceCommand;
   previous: TraceState;
   next: TraceState;
+  /** The source annotations before and after, for entries that changed any. */
+  annotations?: { previous: AnnotationSnapshot; next: AnnotationSnapshot };
+  /** Takeoff assignments that pointed at items this step removed, put back when it is undone. */
+  assignments?: TakeoffAssignment[];
+  /** What the step did and on which sheet, for the note shown after an undo or redo. */
+  summary?: string;
+  sheet?: number;
 };
 
 export type GateDraft = Partial<Omit<GateSpecification, "widthM">> & {
@@ -181,7 +212,13 @@ type StudioState = {
   selectedVertexIndex: number | null;
   selectedGateId: string | null;
   traceError: string | null;
+  /** Why the last takeoff-item edit was refused, or null. */
+  takeoffItemError: string | null;
   traceUndoStack: TraceHistoryEntry[];
+  /** Ids (runs, gates, annotations) picked together with Ctrl/Cmd-click, removed together by Delete. */
+  multiSelectedIds: string[];
+  /** What the last undo or redo did, so a step on another sheet or pane is never silent. */
+  historyNote: string | null;
   traceRedoStack: TraceHistoryEntry[];
   photoPreviewUrls: Record<string, string>;
   photoError: string | null;
@@ -242,6 +279,9 @@ type StudioState = {
   zoom2d: number;
   pan2d: { x: number; y: number };
   snappingEnabled: boolean;
+  /** Holds a trace on an axis (ortho) or on steps of `polarStepDeg` (polar). */
+  angleLock: AngleLock;
+  polarStepDeg: number;
   floors: number;
   explodeFloors: number;
   activeFloor: number | null;
@@ -278,6 +318,9 @@ type StudioState = {
       | "showSurfaces",
   ) => void;
   toggleSnapping: () => void;
+  cycleAngleLock: () => void;
+  setAngleLock: (lock: AngleLock) => void;
+  setPolarStepDeg: (step: number) => void;
   toggleSurfaces: () => void;
   setFloors: (floors: number) => void;
   setExplodeFloors: (val: number) => void;
@@ -294,6 +337,8 @@ type StudioState = {
   setHeight: (h: number) => void;
   setScale: (m: number) => void;
   applyPrintedSheetScale: (denominator: number, evidence: string, expectedRevision: number, recoveryKey: string) => void;
+  /** Lock the exact scale of a CAD sheet drawn by the engine (see DocumentRevision.cadView). */
+  applyCadViewScale: (expectedRevision: number, recoveryKey: string) => void;
   startCalibrationCapture: () => void;
   cancelCalibrationCapture: () => void;
   addCalibrationPoint: (point: CalibrationPoint) => void;
@@ -339,6 +384,16 @@ type StudioState = {
   loadCurrentInventory: () => InventoryPersistenceLoadResult;
   updateSite: (site: Partial<SiteDetails>) => void;
   updateJobName: (name: string) => void;
+  /** Returns the new item's id, or null with takeoffItemError set. */
+  addTakeoffItem: (draft: TakeoffItemDraft) => string | null;
+  updateTakeoffItem: (
+    id: string,
+    patch: Partial<Pick<TakeoffItem, "name" | "kind" | "wastePercent" | "note">>,
+  ) => boolean;
+  removeTakeoffItem: (id: string) => boolean;
+  /** itemId null removes the assignment. Returns false with takeoffItemError set when refused. */
+  assignTakeoffItem: (entityType: MeasurementEntityType, entityId: string, itemId: string | null) => boolean;
+  clearTakeoffItemError: () => void;
   updateRunSpecification: (
     runId: string,
     expectedRevision: number,
@@ -354,6 +409,15 @@ type StudioState = {
   approveGate: (gateId: string, expectedRevision: number, actor: string, note?: string) => void;
   rejectGate: (gateId: string, expectedRevision: number, actor: string, note?: string) => void;
   selectRun: (runId: string | null) => void;
+  /** Ctrl/Cmd-click: add or remove one run, gate, area, trace or marker from the group selection. */
+  toggleMultiSelect: (id: string) => void;
+  /** Plain click on a marker: select just that marker. */
+  selectMarker: (id: string) => void;
+  clearSelection: () => void;
+  /** Delete the group selection (and the single selection) as one undoable step. */
+  removeSelection: () => void;
+  /** Take back the last point of the trace in progress. */
+  undoLastPoint: () => void;
   addPhotos: (files: File[]) => Promise<void>;
   updatePhotoEvidence: (
     photoId: string,
@@ -372,6 +436,37 @@ type StudioState = {
   /** Another window changed the stored main job record; returns true when this window became stale. */
   noteExternalProjectWrite: (newValue: string | null) => boolean;
 };
+
+/**
+ * Build the markup a finished shape tool draws, in document space so a rotated or skewed sheet
+ * transform cannot turn a circle into an ellipse, then map its points back to the sheet.
+ */
+function shapeMarkup(
+  tool: ShapeTool,
+  clicked: ReadonlyArray<{ x: number; y: number }>,
+  calibration: { transform: DocumentToCanvasTransform; metresPerUnit: number },
+  sheet: number,
+): { markup: Markup } | { error: string } {
+  const built = buildShape(tool, clicked.map((point) => canvasPointToDocument(point, calibration.transform)));
+  if ("error" in built) return built;
+  const mpu = calibration.metresPerUnit;
+  const back = (points: Array<{ x: number; y: number }>) => points.map((point) => documentPointToCanvas(point, calibration.transform));
+  if (built.type === "ring") {
+    const label = built.tool === "rect" ? "Rectangle" : `Circle \u00d8 ${(2 * (built.radiusDoc ?? 0) * mpu).toFixed(2)} m`;
+    return { markup: { id: uid(), kind: "area", label, value: built.areaDoc * mpu * mpu, unit: "m\u00b2", sheet, points: back(built.points) } };
+  }
+  if (built.type === "polyline") {
+    return { markup: { id: uid(), kind: "sketch", label: `Arc R ${(built.radiusDoc * mpu).toFixed(2)} m`, value: built.lengthDoc * mpu, unit: "m", sheet, points: back(built.points) } };
+  }
+  return { markup: { id: uid(), kind: "angle", label: "Angle", value: built.degrees, unit: "\u00b0", sheet, points: clicked.map((point) => ({ ...point })) } };
+}
+
+/** Two clicks closer than this (source-page units, about a point) are one marker. */
+const MARKER_MIN_SPACING = 0.5;
+
+function takeoffItemMessage(error: unknown): string {
+  return error instanceof TakeoffItemError ? error.message : "The takeoff item could not be changed.";
+}
 
 function uid() {
   return Math.random().toString(36).slice(2, 9);
@@ -646,6 +741,176 @@ function boundedHistory(entries: TraceHistoryEntry[]): TraceHistoryEntry[] {
   return entries.slice(-TRACE_HISTORY_LIMIT);
 }
 
+/** A later change to the same item that history did not record, so this step cannot be reversed safely. */
+class HistoryConflict extends Error {}
+
+/** Compare items by content. The revision counter and review decision are rewritten by the store itself
+ * when geometry moves, so they do not count as someone else's edit. */
+function sameContent(a: unknown, b: unknown): boolean {
+  const strip = (_key: string, value: unknown) => (_key === "revision" || _key === "review" ? undefined : value);
+  return JSON.stringify(a, strip) === JSON.stringify(b, strip);
+}
+
+/**
+ * Move a collection from the state `from` to the state `to` by applying only what the step changed.
+ * Items the step did not touch keep whatever they are now, so an edit made after the step (a run's
+ * specification, a photo link) is never overwritten by an old snapshot.
+ */
+function mergeById<T extends { id: string }>(current: readonly T[], from: readonly T[], to: readonly T[], what: string): T[] {
+  const fromMap = new Map(from.map((item) => [item.id, item]));
+  const toMap = new Map(to.map((item) => [item.id, item]));
+  const currentMap = new Map(current.map((item) => [item.id, item]));
+  const out = new Map(current.map((item) => [item.id, item]));
+  for (const item of from) if (!toMap.has(item.id)) out.delete(item.id);
+  for (const item of to) {
+    const was = fromMap.get(item.id);
+    if (!was) { if (!out.has(item.id)) out.set(item.id, item); continue; }
+    if (sameContent(was, item)) continue;
+    const now = currentMap.get(item.id);
+    if (!now) continue;
+    if (!sameContent(now, was)) throw new HistoryConflict(`This ${what} was changed after that step, so the step can no longer be reversed safely.`);
+    out.set(item.id, item);
+  }
+  const ordered = to.filter((item) => out.has(item.id)).map((item) => out.get(item.id)!);
+  const placed = new Set(ordered.map((item) => item.id));
+  for (const [id, item] of out) if (!placed.has(id)) ordered.push(item);
+  return ordered;
+}
+
+/** Move the job to one side of a history entry (traces and, when recorded, annotations). */
+function applyHistoryEntry(
+  state: StudioState,
+  entry: TraceHistoryEntry,
+  side: "previous" | "next",
+) {
+  const verb = side === "previous" ? "Undid" : "Redid";
+  const other = side === "previous" ? "next" : "previous";
+  let job = state.job;
+  let trace = traceStateFromJob(job);
+  if (entry.command.type !== "annotation-change") {
+    const target: TraceState = {
+      runs: mergeById(trace.runs, entry[other].runs, entry[side].runs, "run"),
+      gates: mergeById(trace.gates, entry[other].gates, entry[side].gates, "gate"),
+    };
+    assertTraceChangeAuthority(job, target);
+    trace = target;
+    job = revisedTraceJob(job, trace, {
+      entityType: "job",
+      entityId: job.id,
+      action: "update",
+      summary: `${verb} a trace change.`,
+    });
+  }
+  if (entry.annotations) {
+    const target = mergeById(job.annotations ?? [], entry.annotations[other], entry.annotations[side], "drawing item");
+    const current = job.annotations ?? [];
+    for (const sheet of changedAnnotationSheets(current, target)) assertSourceCoordinateAuthority(job, sheet);
+    job = appendJobRevision(
+      { ...job, annotations: target },
+      { entityType: "job", entityId: job.id, action: "update", summary: `${verb} a drawing change.` },
+    );
+  }
+  if (entry.assignments?.length && side === "previous") {
+    // The step removed items that were assigned to takeoff lines; they come back assigned.
+    const live = new Set<string>([...trace.runs.map((r) => r.id), ...trace.gates.map((g) => g.id), ...(job.annotations ?? []).map((a) => a.id)]);
+    const items = new Set((job.takeoffItems ?? []).map((item) => item.id));
+    const have = new Set((job.takeoffAssignments ?? []).map((item) => `${item.entityType}:${item.entityId}`));
+    const back = entry.assignments.filter((item) => live.has(item.entityId) && items.has(item.itemId) && !have.has(`${item.entityType}:${item.entityId}`));
+    if (back.length) job = { ...job, takeoffAssignments: [...(job.takeoffAssignments ?? []), ...back] };
+  }
+  const ids = new Set(job.annotations?.map((item) => item.id) ?? []);
+  const live = new Set<string>([...trace.runs.map((r) => r.id), ...trace.gates.map((g) => g.id), ...ids]);
+  const note = `${verb}: ${(entry.summary ?? "a change").replace(/\.$/, "")}${entry.sheet !== undefined && !/sheet \d/.test(entry.summary ?? "") ? ` (sheet ${entry.sheet + 1})` : ""}.`;
+  return {
+    job,
+    markups: markupsFromJob(job),
+    ...repairedSelection(state, trace),
+    selectedAreaId: state.selectedAreaId && ids.has(state.selectedAreaId) ? state.selectedAreaId : null,
+    multiSelectedIds: state.multiSelectedIds.filter((id) => live.has(id)),
+    historyNote: note,
+  };
+}
+
+/**
+ * What Delete or a group action would act on: the group, plus the single selection, limited to
+ * items on the sheet and drawing that are open. A selected gate means the gate, not its run.
+ */
+export function selectionIds(
+  state: Pick<StudioState, "job" | "sheet" | "multiSelectedIds" | "selectedRunId" | "selectedGateId" | "selectedAreaId">,
+): string[] {
+  const visible = new Set<string>([
+    ...state.job.runs.filter((run) => run.sheet === state.sheet).map((run) => run.id),
+    ...state.job.gates.filter((gate) => gate.sheet === state.sheet).map((gate) => gate.id),
+    ...(state.job.annotations ?? [])
+      .filter((item) => item.sheet === state.sheet && item.documentId === state.job.activeDocumentId)
+      .map((item) => item.id),
+  ]);
+  const single = state.selectedGateId ? [state.selectedGateId] : [state.selectedRunId, state.selectedAreaId];
+  return [...new Set([...state.multiSelectedIds, ...single].filter((id): id is string => Boolean(id) && visible.has(id as string)))];
+}
+
+/** A history entry recording what really happened to the job, including anything the store adjusted. */
+function historyEntryFor(
+  command: StoreTraceCommand,
+  before: FencingJob,
+  after: FencingJob,
+  withAnnotations: boolean,
+): TraceHistoryEntry {
+  const previous = traceStateFromJob(before);
+  const next = traceStateFromJob(after);
+  const ids = (job: FencingJob) => new Set<string>([
+    ...job.runs.map((r) => r.id), ...job.gates.map((g) => g.id), ...(job.annotations ?? []).map((a) => a.id),
+  ]);
+  const kept = ids(after);
+  const gone = [...ids(before)].filter((id) => !kept.has(id));
+  const assignments = (before.takeoffAssignments ?? []).filter((item) => gone.includes(item.entityId));
+  // The sheet the step touched: the first run, gate or annotation that differs.
+  const sheetOf = () => {
+    for (const run of [...previous.runs, ...next.runs]) {
+      const other = (previous.runs.includes(run) ? next.runs : previous.runs).find((r) => r.id === run.id);
+      if (!other || !sameContent(other, run)) return run.sheet;
+    }
+    for (const gate of [...previous.gates, ...next.gates]) {
+      const other = (previous.gates.includes(gate) ? next.gates : previous.gates).find((g) => g.id === gate.id);
+      if (!other || !sameContent(other, gate)) return gate.sheet;
+    }
+    const sheets = changedAnnotationSheets(before.annotations ?? [], after.annotations ?? []);
+    return sheets[0];
+  };
+  return {
+    command,
+    previous,
+    next,
+    ...(withAnnotations ? { annotations: { previous: before.annotations ?? [], next: after.annotations ?? [] } } : {}),
+    ...(assignments.length ? { assignments } : {}),
+    summary: after.revisionHistory.at(-1)?.summary,
+    sheet: sheetOf(),
+  };
+}
+
+/** One undoable step for a change that touched source annotations (and, optionally, traces). */
+function annotationHistory(
+  stack: TraceHistoryEntry[],
+  before: FencingJob,
+  after: FencingJob,
+  command: StoreTraceCommand,
+) {
+  return {
+    traceUndoStack: boundedHistory([...stack, historyEntryFor(command, before, after, true)]),
+    traceRedoStack: [] as TraceHistoryEntry[],
+  };
+}
+
+/** Sheets whose annotations differ between two snapshots (each needs source authority to change). */
+function changedAnnotationSheets(from: AnnotationSnapshot, to: AnnotationSnapshot): number[] {
+  const before = new Map(from.map((item) => [item.id, JSON.stringify(item)]));
+  const after = new Map(to.map((item) => [item.id, JSON.stringify(item)]));
+  const sheets = new Set<number>();
+  for (const item of from) if (after.get(item.id) !== before.get(item.id)) sheets.add(item.sheet);
+  for (const item of to) if (before.get(item.id) !== after.get(item.id)) sheets.add(item.sheet);
+  return [...sheets];
+}
+
 function calibrationHasGeometry(job: FencingJob, sheet: number): boolean {
   return (
     job.runs.some((run) => run.sheet === sheet) ||
@@ -758,7 +1023,7 @@ function jobForImportedPlan(job: FencingJob, imported: ImportedPlan, sheet = 0):
 
 function appendSourceMarkup(job: FencingJob, markup: Markup): FencingJob {
   const document = job.documents.find((item) => item.id === job.activeDocumentId);
-  if (!document || (markup.kind !== "area" && markup.kind !== "sketch"))
+  if (!document || (markup.kind !== "area" && markup.kind !== "sketch" && markup.kind !== "marker" && markup.kind !== "angle"))
     throw Error("A source document is required for this annotation.");
   const annotation = {
     ...markup,
@@ -816,12 +1081,15 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
   job: initialJob,
   bomState: createBomState(initialJob.id),
   bomPersistenceError: null,
+  takeoffItemError: null,
   selectedRunId: null,
   selectedAreaId: null,
   selectedVertexIndex: null,
   selectedGateId: null,
   traceError: null,
   traceUndoStack: [],
+  multiSelectedIds: [],
+  historyNote: null,
   traceRedoStack: [],
   photoPreviewUrls: {},
   photoError: null,
@@ -878,6 +1146,8 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
   zoom2d: 1,
   pan2d: { x: 0, y: 0 },
   snappingEnabled: true,
+  angleLock: "off",
+  polarStepDeg: 15,
   floors: 1,
   explodeFloors: 0,
   activeFloor: null,
@@ -951,6 +1221,9 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
   setCapturedView: (val) => set({ capturedView: val }),
   toggleGeometryLock: () => set({ geometryLock: !get().geometryLock }),
   toggleSnapping: () => set({ snappingEnabled: !get().snappingEnabled }),
+  cycleAngleLock: () => set({ angleLock: ({ off: "ortho", ortho: "polar", polar: "off" } as const)[get().angleLock] }),
+  setAngleLock: (angleLock) => set({ angleLock }),
+  setPolarStepDeg: (step) => { if (POLAR_STEPS.includes(step as (typeof POLAR_STEPS)[number])) set({ polarStepDeg: step }); },
   toggleSurfaces: () => set({ showSurfaces: !get().showSurfaces }),
   setFloors: (floors) => set({ floors: Math.max(1, Math.min(100, floors)) }),
   setExplodeFloors: (val) => set({ explodeFloors: Math.max(0, Math.min(3, val)) }),
@@ -987,6 +1260,7 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
       selectedRunId: selectedRun?.id ?? selectedGate?.runId ?? null,
       selectedVertexIndex: selectedRun ? state.selectedVertexIndex : null,
       selectedGateId: selectedGate?.id ?? null,
+      ...(safeSheet === state.sheet ? {} : { multiSelectedIds: [] as string[], selectedAreaId: null, historyNote: null }),
     };
     if (activeDocument?.source !== "sample") {
       set({
@@ -1063,7 +1337,45 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
       const candidate = createScaleCalibrationCandidate({ id: `printed-${state.sheet}-${denominator}`, source: 'declared', metresPerUnit: printedScaleMetresPerPoint(denominator), confidence: 0.95, provenance: { method: 'printed PDF scale', evidence, documentId: document.id } });
       const fresh = { ...createUnverifiedCalibration(state.sheet), coordinateSpace: 'source-page-v1' as const };
       const next = lockCalibration(unlockedCalibrationWithCandidates(fresh, [candidate]), candidate.id);
-      set({ job: revisedCalibration(state.job, next, `Applied printed 1:${denominator} on sheet ${state.sheet + 1}; prior calibration preserved in ${recoveryKey}.`), currentCalibration: next, scaleM: next.metresPerUnit, calibrationError: null, calibrationCapture: null, pending: [], tool: 'none', traceUndoStack: [], traceRedoStack: [] });
+      set({ job: revisedCalibration(state.job, next, `Applied printed 1:${denominator} on sheet ${state.sheet + 1}; prior calibration preserved in ${recoveryKey}.`), currentCalibration: next, scaleM: next.metresPerUnit, calibrationError: null, calibrationCapture: null, pending: [], tool: 'none', traceUndoStack: [], multiSelectedIds: [], selectedAreaId: null, historyNote: null, traceRedoStack: [] });
+    } catch (error) { set(calibrationFailure(error instanceof Error ? error.message : String(error))); }
+  },
+  applyCadViewScale: (expectedRevision, recoveryKey) => {
+    try {
+      const state = get();
+      if (state.job.revision !== expectedRevision) throw Error("The project changed. Try applying the scale again.");
+      const document = state.job.documents.find(item => item.id === state.job.activeDocumentId);
+      const view = document?.cadView;
+      if (!document || document.source === "sample" || document.kind !== "dxf" || !document.sha256 || !view || state.activePlanBinary?.sha256 !== document.sha256)
+        throw Error("Open the original CAD drawing before applying its sheet scale.");
+      if (view.mmPerPt === null) throw Error("This drawing's units could not be determined, so no sheet scale is available. Calibrate from a known dimension instead.");
+      if (state.sheet !== 0) throw Error("A CAD drawing has a single sheet.");
+      if (calibrationHasGeometry(state.job, state.sheet)) throw Error("This sheet already has measurements. They are preserved; a new scale cannot silently change them.");
+      const prior = activeCalibration(state.job, state.sheet);
+      const archive = JSON.parse(localStorage.getItem(recoveryKey) || "null");
+      if (archive?.projectId !== state.job.id || archive?.revision !== expectedRevision || archive?.sha256 !== document.sha256 || JSON.stringify(archive?.calibration) !== JSON.stringify(prior))
+        throw Error("The previous calibration must be saved before applying a new scale.");
+      const basis = view.unitVerified
+        ? `confirmed by ${view.unitBasis}`
+        : `from ${view.unitBasis || "the file header"}, not corroborated by the drawing geometry`;
+      const candidate = createScaleCalibrationCandidate({
+        id: `cad-view-${state.sheet}-${view.ratio ?? "units"}`,
+        source: "declared",
+        metresPerUnit: view.mmPerPt / 1000,
+        confidence: view.unitVerified ? 0.95 : 0.8,
+        provenance: {
+          method: "CAD sheet units",
+          evidence: `CAD drawing drawn at ${view.ratio ?? "its native scale"} from declared units (${view.unit}), ${basis}. One PDF point = ${view.mmPerPt.toFixed(4)} mm.`,
+          documentId: document.id,
+        },
+      });
+      const fresh = { ...createUnverifiedCalibration(state.sheet), coordinateSpace: "source-page-v1" as const };
+      const next = lockCalibration(unlockedCalibrationWithCandidates(fresh, [candidate]), candidate.id);
+      set({
+        job: revisedCalibration(state.job, next, `Applied CAD sheet scale ${view.ratio ?? ""} on sheet ${state.sheet + 1}; prior calibration preserved in ${recoveryKey}.`),
+        currentCalibration: next, scaleM: next.metresPerUnit, calibrationError: null, calibrationCapture: null,
+        pending: [], tool: "none", traceUndoStack: [], multiSelectedIds: [], selectedAreaId: null, historyNote: null, traceRedoStack: [],
+      });
     } catch (error) { set(calibrationFailure(error instanceof Error ? error.message : String(error))); }
   },
   startCalibrationCapture: () => {
@@ -1146,7 +1458,7 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
         calibrationCapture: null,
         calibrationError: null,
         pending: [],
-        traceUndoStack: [],
+        traceUndoStack: [], multiSelectedIds: [], selectedAreaId: null, historyNote: null,
         traceRedoStack: [],
       });
     } catch (error) {
@@ -1174,7 +1486,7 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
         scaleM: 1,
         calibrationError: null,
         pending: [],
-        traceUndoStack: [],
+        traceUndoStack: [], multiSelectedIds: [], selectedAreaId: null, historyNote: null,
         traceRedoStack: [],
       });
     } catch (error) {
@@ -1201,7 +1513,7 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
         scaleM: 1,
         calibrationError: null,
         pending: [],
-        traceUndoStack: [],
+        traceUndoStack: [], multiSelectedIds: [], selectedAreaId: null, historyNote: null,
         traceRedoStack: [],
       });
     } catch (error) {
@@ -1244,7 +1556,7 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
         calibrationCapture: null,
         calibrationError: null,
         pending: [],
-        traceUndoStack: [],
+        traceUndoStack: [], multiSelectedIds: [], selectedAreaId: null, historyNote: null,
         traceRedoStack: [],
       });
     } catch (error) {
@@ -1266,7 +1578,7 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
         scaleM: 1,
         calibrationError: null,
         pending: [],
-        traceUndoStack: [],
+        traceUndoStack: [], multiSelectedIds: [], selectedAreaId: null, historyNote: null,
         traceRedoStack: [],
       });
     } catch (error) {
@@ -1337,7 +1649,7 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
         selectedRunId: null,
         selectedVertexIndex: null,
         selectedGateId: null,
-        traceUndoStack: [],
+        traceUndoStack: [], multiSelectedIds: [], selectedAreaId: null, historyNote: null,
         traceRedoStack: [],
         tool: "none",
         zoom2d: 1,
@@ -1392,7 +1704,7 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
         selectedVertexIndex: null,
         selectedGateId: null,
         traceError: null,
-        traceUndoStack: [],
+        traceUndoStack: [], multiSelectedIds: [], selectedAreaId: null, historyNote: null,
         traceRedoStack: [],
         pending: [],
         markups: [],
@@ -1416,7 +1728,7 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
       get().addCalibrationPoint(p);
       return;
     }
-    const { tool, pending, sheet, job } = get();
+    const { tool, pending, sheet, job, markups } = get();
     try {
       assertSourceCoordinateAuthority(job, sheet);
     } catch (error) {
@@ -1433,7 +1745,7 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
       return;
     }
     const calibration = activeCalibration(job, sheet);
-    if ((tool === "length" || tool === "area" || tool === "sketch") && !calibration.locked) {
+    if ((tool === "length" || tool === "area" || tool === "sketch" || tool === "marker" || isShapeTool(tool)) && !calibration.locked) {
       set(
         calibrationFailure(
           "Lock a verified calibration for this sheet before drawing metric measurements.",
@@ -1441,8 +1753,35 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
       );
       return;
     }
+    if (tool === "marker") {
+      // A double click must not count one thing twice.
+      const duplicate = markups.some(
+        (markup) => markup.kind === "marker" && markup.sheet === sheet &&
+          Math.hypot(markup.points[0].x - p.x, markup.points[0].y - p.y) < MARKER_MIN_SPACING,
+      );
+      // Silent on purpose: a notice banner shifts the canvas, so the second click of a
+      // double click would land somewhere else and count a different spot.
+      if (duplicate) return;
+      // The next number after the highest in use, so removing Mark 02 never makes a second Mark 03.
+      const number = markups.reduce((highest, markup) => {
+        const used = markup.kind === "marker" ? Number(/(\d+)$/.exec(markup.label)?.[1] ?? 0) : 0;
+        return Math.max(highest, used);
+      }, 0) + 1;
+      const markup: Markup = {
+        id: uid(), kind: "marker", label: `Mark ${String(number).padStart(2, "0")}`,
+        value: 1, unit: "ea", sheet, points: [p],
+      };
+      const nextJob = appendSourceMarkup(job, markup);
+      set({
+        markups: [...markups, markup], job: nextJob, traceError: null,
+        ...annotationHistory(get().traceUndoStack, job, nextJob, { type: "annotation-change", summary: `Placed ${markup.label}.` }),
+      });
+      return;
+    }
     const next = [...pending, p];
     set({ pending: next });
+    // A shape tool draws as soon as its last click lands; there is nothing to finish.
+    if (isShapeTool(tool) && next.length >= SHAPE_CLICKS[tool]) get().commitPending();
   },
   commitPending: () => {
     const { tool, pending, sheet, markups, job } = get();
@@ -1453,12 +1792,30 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
       return;
     }
     const calibration = activeCalibration(job, sheet);
-    if ((tool === "length" || tool === "area" || tool === "sketch") && !calibration.locked) {
+    if ((tool === "length" || tool === "area" || tool === "sketch" || isShapeTool(tool)) && !calibration.locked) {
       set(
         calibrationFailure(
           "Lock a verified calibration for this sheet before drawing metric measurements.",
         ),
       );
+      return;
+    }
+    if (isShapeTool(tool)) {
+      if (pending.length < SHAPE_CLICKS[tool]) return;
+      try {
+        const built = shapeMarkup(tool, pending.slice(0, SHAPE_CLICKS[tool]), calibration, sheet);
+        if ("error" in built) {
+          set({ pending: [], traceError: built.error });
+          return;
+        }
+        const nextJob = appendSourceMarkup(job, built.markup);
+        set({
+          pending: [], markups: [...markups, built.markup], job: nextJob, traceError: null,
+          ...annotationHistory(get().traceUndoStack, job, nextJob, { type: "annotation-change", summary: `Drew ${built.markup.label}.` }),
+        });
+      } catch (error) {
+        set({ pending: [], traceError: error instanceof Error ? error.message : String(error) });
+      }
       return;
     }
     if (tool === "length" && pending.length >= 2) {
@@ -1482,18 +1839,16 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
           previous.gates,
         );
         const next = { ...previous, runs: [...previous.runs, run] };
-        const history: TraceHistoryEntry = {
-          command: { type: "create-run", runId: id },
-          previous,
-          next,
-        };
-        set((state) => ({
-          job: revisedTraceJob(state.job, next, {
+        set((state) => {
+          const created = revisedTraceJob(state.job, next, {
             entityType: "run",
             entityId: id,
             action: "create",
             summary: `Created ${run.label}.`,
-          }),
+          });
+          const history = historyEntryFor({ type: "create-run", runId: id }, state.job, created, false);
+          return {
+          job: created,
           markups: markupsWithTrace(state.markups, next),
           pending: [],
           selectedRunId: id,
@@ -1502,29 +1857,44 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
           traceError: null,
           traceUndoStack: boundedHistory([...state.traceUndoStack, history]),
           traceRedoStack: [],
-        }));
+          };
+        });
       } catch (error) {
         set({ traceError: error instanceof Error ? error.message : String(error), pending: [] });
       }
       return;
     }
     if (tool === "area" && pending.length >= 3) {
+      // A self-crossing outline has a plausible shoelace sum that is not an area.
+      const problem = polygonProblem(pending);
+      if (problem) {
+        set({ traceError: `The area outline ${problem}. Cancel and redraw it so it does not cross itself.` });
+        return;
+      }
+      // Same document-space step runs use, so a non-identity transform cannot make
+      // an area and a run on the same sheet disagree.
+      const documentPoints = pending.map((point) => canvasPointToDocument(point, calibration.transform));
       const markup: Markup = {
         id: uid(),
         kind: "area",
         label: "Area",
-        value: polyArea(pending) * calibration.metresPerUnit * calibration.metresPerUnit,
+        value: polyArea(documentPoints) * calibration.metresPerUnit * calibration.metresPerUnit,
         unit: "m\u00b2",
         sheet,
         points: pending,
       };
-      set({ pending: [], markups: [...markups, markup], job: appendSourceMarkup(job, markup) });
+      const nextJob = appendSourceMarkup(job, markup);
+      set({
+        pending: [], markups: [...markups, markup], job: nextJob,
+        ...annotationHistory(get().traceUndoStack, job, nextJob, { type: "annotation-change", summary: `Drew ${markup.label}.` }),
+      });
       return;
     }
     if (tool === "sketch" && pending.length >= 2) {
-      const metres = pending
+      const documentPoints = pending.map((point) => canvasPointToDocument(point, calibration.transform));
+      const metres = documentPoints
         .slice(1)
-        .reduce((acc, pt, i) => acc + dist2(pending[i], pt) * calibration.metresPerUnit, 0);
+        .reduce((acc, pt, i) => acc + dist2(documentPoints[i], pt) * calibration.metresPerUnit, 0);
       const markup: Markup = {
         id: uid(),
         kind: "sketch",
@@ -1534,12 +1904,17 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
         sheet,
         points: pending,
       };
-      set({ pending: [], markups: [...markups, markup], job: appendSourceMarkup(job, markup) });
+      const nextJob = appendSourceMarkup(job, markup);
+      set({
+        pending: [], markups: [...markups, markup], job: nextJob,
+        ...annotationHistory(get().traceUndoStack, job, nextJob, { type: "annotation-change", summary: `Drew ${markup.label}.` }),
+      });
     }
   },
   clearPending: () => set({ pending: [] }),
   selectSourceArea: (id) => {
     const state = get();
+    if (state.multiSelectedIds.length) set({ multiSelectedIds: [] });
     if (id !== null && !state.job.annotations?.some(item => item.id === id && item.kind === "area" && item.sheet === state.sheet && item.documentId === state.job.activeDocumentId)) return;
     set({ selectedAreaId: id, selectedRunId: null, selectedVertexIndex: null, selectedGateId: null, tool: "none", pending: [], traceError: null });
   },
@@ -1554,7 +1929,10 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
       const annotation = state.job.annotations?.find(item => item.id === id);
       if (annotation?.sheet !== state.sheet) throw Error("Open the source area's sheet before editing.");
       const job = changeSourceArea(state.job, id, expectedRevision, change);
-      set({ job, markups: markupsFromJob(job), traceError: null });
+      set({
+        job, markups: markupsFromJob(job), traceError: null,
+        ...annotationHistory(state.traceUndoStack, state.job, job, { type: "annotation-change", summary: "Edited an area." }),
+      });
       return true;
     } catch (error) {
       set({ traceError: error instanceof Error ? error.message : String(error) });
@@ -1584,6 +1962,7 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
       selectedGateId: gateId,
       selectedRunId: gate.runId,
       selectedVertexIndex: null,
+      multiSelectedIds: [],
       traceError: null,
     });
   },
@@ -1593,9 +1972,10 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
       const previous = traceStateFromJob(state.job);
       const result = applyTraceCommand(previous, command, state.job.calibrations);
       assertTraceChangeAuthority(state.job, result.next);
-      const history: TraceHistoryEntry = { command, previous: result.previous, next: result.next };
+      const revised = revisedTraceJob(state.job, result.next, traceRevisionDescriptor(state.job, command));
+      const history = historyEntryFor(command, state.job, revised, false);
       set({
-        job: revisedTraceJob(state.job, result.next, traceRevisionDescriptor(state.job, command)),
+        job: revised,
         markups: markupsWithTrace(state.markups, result.next),
         ...repairedSelection(state, result.next),
         traceError: null,
@@ -1776,18 +2156,15 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
         gates: previous.gates.filter((gate) => gate.runId !== runId),
       };
       assertTraceChangeAuthority(state.job, next);
-      const history: TraceHistoryEntry = {
-        command: { type: "remove-run", runId, expectedRevision: run.revision },
-        previous,
-        next,
-      };
+      const removed = revisedTraceJob(state.job, next, {
+        entityType: "run",
+        entityId: run.id,
+        action: "delete",
+        summary: `Removed ${run.label}.`,
+      });
+      const history = historyEntryFor({ type: "remove-run", runId, expectedRevision: run.revision }, state.job, removed, false);
       set({
-        job: revisedTraceJob(state.job, next, {
-          entityType: "run",
-          entityId: run.id,
-          action: "delete",
-          summary: `Removed ${run.label}.`,
-        }),
+        job: removed,
         markups: markupsWithTrace(state.markups, next),
         ...repairedSelection(state, next),
         traceError: null,
@@ -1803,48 +2180,54 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
     const entry = state.traceUndoStack.at(-1);
     if (!entry) return;
     try {
-      assertTraceChangeAuthority(state.job, entry.previous);
+      const applied = applyHistoryEntry(state, entry, "previous");
+      // The redo side records what the job really became, not what the step first recorded.
+      const settled: TraceHistoryEntry = {
+        ...entry,
+        previous: traceStateFromJob(applied.job),
+        ...(entry.annotations ? { annotations: { previous: applied.job.annotations ?? [], next: entry.annotations.next } } : {}),
+      };
+      set({
+        ...applied,
+        traceError: null,
+        traceUndoStack: state.traceUndoStack.slice(0, -1),
+        traceRedoStack: boundedHistory([...state.traceRedoStack, settled]),
+      });
     } catch (error) {
-      set({ traceError: error instanceof Error ? error.message : String(error) });
-      return;
+      if (error instanceof HistoryConflict) {
+        // This step can never be reversed now; drop it so earlier steps are not blocked behind it.
+        set({
+          traceUndoStack: state.traceUndoStack.slice(0, -1),
+          traceError: `${error.message} It was skipped; edit the item directly.`,
+        });
+      } else set({ traceError: error instanceof Error ? error.message : String(error) });
     }
-    set({
-      job: revisedTraceJob(state.job, entry.previous, {
-        entityType: "job",
-        entityId: state.job.id,
-        action: "update",
-        summary: "Undid a trace change.",
-      }),
-      markups: markupsWithTrace(state.markups, entry.previous),
-      ...repairedSelection(state, entry.previous),
-      traceError: null,
-      traceUndoStack: state.traceUndoStack.slice(0, -1),
-      traceRedoStack: boundedHistory([...state.traceRedoStack, entry]),
-    });
   },
   redoTrace: () => {
     const state = get();
     const entry = state.traceRedoStack.at(-1);
     if (!entry) return;
     try {
-      assertTraceChangeAuthority(state.job, entry.next);
+      const applied = applyHistoryEntry(state, entry, "next");
+      const settled: TraceHistoryEntry = {
+        ...entry,
+        next: traceStateFromJob(applied.job),
+        ...(entry.annotations ? { annotations: { previous: entry.annotations.previous, next: applied.job.annotations ?? [] } } : {}),
+      };
+      set({
+        ...applied,
+        traceError: null,
+        traceUndoStack: boundedHistory([...state.traceUndoStack, settled]),
+        traceRedoStack: state.traceRedoStack.slice(0, -1),
+      });
     } catch (error) {
-      set({ traceError: error instanceof Error ? error.message : String(error) });
-      return;
+      if (error instanceof HistoryConflict) {
+        set({
+          traceRedoStack: state.traceRedoStack.slice(0, -1),
+          traceError: `${error.message} It was skipped; edit the item directly.`,
+        });
+      } else set({ traceError: error instanceof Error ? error.message : String(error) });
     }
-    set({
-      job: revisedTraceJob(state.job, entry.next, {
-        entityType: "job",
-        entityId: state.job.id,
-        action: "update",
-        summary: "Redid a trace change.",
-      }),
-      markups: markupsWithTrace(state.markups, entry.next),
-      ...repairedSelection(state, entry.next),
-      traceError: null,
-      traceUndoStack: boundedHistory([...state.traceUndoStack, entry]),
-      traceRedoStack: state.traceRedoStack.slice(0, -1),
-    });
   },
   removeMarkup: (id) => {
     if (get().job.runs.some((run) => run.id === id)) {
@@ -1863,19 +2246,25 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
       set({ traceError: error instanceof Error ? error.message : String(error) });
       return;
     }
+    if (!annotation) {
+      set({ markups: state.markups.filter((markup) => markup.id !== id) });
+      return;
+    }
+    const nextJob = appendJobRevision(
+      { ...state.job, annotations: state.job.annotations!.filter((item) => item.id !== id) },
+      {
+        entityType: "job",
+        entityId: state.job.id,
+        action: "update",
+        summary: `Removed ${annotation.label}.`,
+      },
+    );
     set({
       markups: state.markups.filter((markup) => markup.id !== id),
-      job: annotation
-        ? appendJobRevision(
-            { ...state.job, annotations: state.job.annotations!.filter((item) => item.id !== id) },
-            {
-              entityType: "job",
-              entityId: state.job.id,
-              action: "update",
-              summary: `Removed ${annotation.label}.`,
-            },
-          )
-        : state.job,
+      job: nextJob,
+      selectedAreaId: state.selectedAreaId === id ? null : state.selectedAreaId,
+      multiSelectedIds: state.multiSelectedIds.filter((entry) => entry !== id),
+      ...annotationHistory(state.traceUndoStack, state.job, nextJob, { type: "annotation-change", summary: `Removed ${annotation.label}.` }),
     });
   },
   addTrade: (name) => {
@@ -1991,6 +2380,81 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
       ),
     }));
   },
+  addTakeoffItem: (draft) => {
+    try {
+      const { job } = get();
+      const result = addItemToList(job.takeoffItems ?? [], draft);
+      set({
+        job: appendJobRevision(
+          { ...job, takeoffItems: result.items },
+          { entityType: "job", entityId: job.id, action: "create", summary: `Added takeoff item "${result.item.name}".` },
+        ),
+        takeoffItemError: null,
+      });
+      return result.item.id;
+    } catch (error) {
+      set({ takeoffItemError: takeoffItemMessage(error) });
+      return null;
+    }
+  },
+  updateTakeoffItem: (id, patch) => {
+    try {
+      const { job } = get();
+      const items = updateItemInList(job.takeoffItems ?? [], job.takeoffAssignments ?? [], id, patch);
+      const renamed = patch.name !== undefined ? ` and renamed it to "${patch.name.trim()}"` : "";
+      set({
+        job: appendJobRevision(
+          { ...job, takeoffItems: items },
+          { entityType: "job", entityId: job.id, action: "update", summary: `Updated takeoff item${renamed}.` },
+        ),
+        takeoffItemError: null,
+      });
+      return true;
+    } catch (error) {
+      set({ takeoffItemError: takeoffItemMessage(error) });
+      return false;
+    }
+  },
+  removeTakeoffItem: (id) => {
+    try {
+      const { job } = get();
+      const name = (job.takeoffItems ?? []).find((item) => item.id === id)?.name ?? "item";
+      const result = removeItemFromList(job.takeoffItems ?? [], job.takeoffAssignments ?? [], id);
+      set({
+        job: appendJobRevision(
+          { ...job, takeoffItems: result.items, takeoffAssignments: result.assignments },
+          { entityType: "job", entityId: job.id, action: "delete", summary: `Removed takeoff item "${name}".` },
+        ),
+        takeoffItemError: null,
+      });
+      return true;
+    } catch (error) {
+      set({ takeoffItemError: takeoffItemMessage(error) });
+      return false;
+    }
+  },
+  assignTakeoffItem: (entityType, entityId, itemId) => {
+    try {
+      const { job } = get();
+      const assignments = assignMeasurement(job.takeoffItems ?? [], job.takeoffAssignments ?? [], entityType, entityId, itemId);
+      const withoutOrphans = pruneAssignments({ ...job, takeoffAssignments: assignments });
+      set({
+        job: appendJobRevision(
+          { ...job, takeoffAssignments: withoutOrphans },
+          {
+            entityType: "job", entityId: job.id, action: itemId === null ? "unlink" : "link",
+            summary: itemId === null ? `Unassigned a ${entityType} from its takeoff item.` : `Assigned a ${entityType} to a takeoff item.`,
+          },
+        ),
+        takeoffItemError: null,
+      });
+      return true;
+    } catch (error) {
+      set({ takeoffItemError: takeoffItemMessage(error) });
+      return false;
+    }
+  },
+  clearTakeoffItemError: () => set({ takeoffItemError: null }),
   updateRunSpecification: (runId, expectedRevision, patch) => {
     try {
       set((state) => ({
@@ -2090,7 +2554,79 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
     }
   },
   selectRun: (selectedRunId) =>
-    set({ selectedRunId, selectedAreaId: null, selectedVertexIndex: null, selectedGateId: null, traceError: null }),
+    set({ selectedRunId, selectedAreaId: null, selectedVertexIndex: null, selectedGateId: null, multiSelectedIds: [], traceError: null }),
+  toggleMultiSelect: (id) => {
+    const state = get();
+    const live = new Set<string>([
+      ...state.job.runs.map((run) => run.id),
+      ...state.job.gates.map((gate) => gate.id),
+      ...(state.job.annotations ?? []).filter((item) => item.documentId === state.job.activeDocumentId).map((item) => item.id),
+    ]);
+    if (!live.has(id)) return;
+    // The first Ctrl-click keeps whatever was already selected.
+    const seed = state.multiSelectedIds.length ? state.multiSelectedIds : selectionIds(state);
+    const next = seed.includes(id) ? seed.filter((entry) => entry !== id) : [...seed, id];
+    set({
+      multiSelectedIds: next, selectedRunId: null, selectedGateId: null, selectedAreaId: null,
+      selectedVertexIndex: null, tool: "none", pending: [], traceError: null,
+    });
+  },
+  selectMarker: (id) => {
+    const state = get();
+    if (!state.job.annotations?.some((item) => item.id === id && item.kind === "marker")) return;
+    set({
+      multiSelectedIds: [id], selectedRunId: null, selectedGateId: null, selectedAreaId: null,
+      selectedVertexIndex: null, tool: "none", pending: [], traceError: null,
+    });
+  },
+  clearSelection: () => set({
+    multiSelectedIds: [], selectedRunId: null, selectedGateId: null, selectedAreaId: null, selectedVertexIndex: null,
+  }),
+  undoLastPoint: () => set((state) => ({ pending: state.pending.slice(0, -1) })),
+  removeSelection: () => {
+    const state = get();
+    const ids = new Set<string>(selectionIds(state));
+    if (!ids.size) return;
+    try {
+      const before = traceStateFromJob(state.job);
+      const runs = before.runs.filter((run) => !ids.has(run.id));
+      const gates = before.gates.filter((gate) => !ids.has(gate.id) && !(gate.runId && ids.has(gate.runId)));
+      const annotations = (state.job.annotations ?? []).filter((item) => !ids.has(item.id));
+      const removedTrace = before.runs.length - runs.length + (before.gates.length - gates.length);
+      const removedAnnotations = (state.job.annotations ?? []).length - annotations.length;
+      if (removedTrace + removedAnnotations === 0) return;
+      const after: TraceState = { runs, gates };
+      let job = state.job;
+      if (removedTrace > 0) {
+        assertTraceChangeAuthority(job, after);
+        job = revisedTraceJob(job, after, {
+          entityType: "job", entityId: job.id, action: "update",
+          summary: `Removed ${removedTrace} traced item${removedTrace === 1 ? "" : "s"}.`,
+        });
+      }
+      if (removedAnnotations > 0) {
+        for (const sheet of changedAnnotationSheets(state.job.annotations ?? [], annotations)) assertSourceCoordinateAuthority(job, sheet);
+        job = appendJobRevision({ ...job, annotations }, {
+          entityType: "job", entityId: job.id, action: "update",
+          summary: `Removed ${removedAnnotations} drawing item${removedAnnotations === 1 ? "" : "s"}.`,
+        });
+      }
+      const command: StoreTraceCommand = removedTrace > 0
+        ? { type: "remove-many", ids: [...ids] }
+        : { type: "annotation-change", summary: "Removed drawing items." };
+      set({
+        job,
+        markups: markupsFromJob(job),
+        ...repairedSelection(state, after),
+        selectedAreaId: null,
+        multiSelectedIds: [],
+        traceError: null,
+        ...annotationHistory(state.traceUndoStack, state.job, job, command),
+      });
+    } catch (error) {
+      set({ traceError: error instanceof Error ? error.message : String(error) });
+    }
+  },
   addPhotos: async (files) => {
     if (files.length === 0) return;
     const timestamp = nowIso();
@@ -2303,7 +2839,8 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
   hydratePersistence: () => {
     if (get().persistenceHydrated) return Promise.resolve();
     if (hydrationFlight) return hydrationFlight;
-    set({ hydrationStatus: "loading", persistenceError: null, persistenceRecoveryBlocked: true, lastSavedJobRevision: null, lastSavedJobRaw: null });
+    // A drawing in progress belongs to the project that was open; it must not complete in the next one.
+    set({ hydrationStatus: "loading", persistenceError: null, persistenceRecoveryBlocked: true, lastSavedJobRevision: null, lastSavedJobRaw: null, tool: "none", pending: [] });
     hydrationFlight = (async () => {
       await Promise.resolve();
       const staleUrls = get().photoPreviewUrls;
@@ -2336,7 +2873,7 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
       const job = loaded.job;
       const persistedBom = loadBomState(job.id);
       let bomState = persistedBom.ok ? persistedBom.state : createBomState(job.id);
-      let bomPersistenceError =
+      const bomPersistenceError =
         !persistedBom.ok && persistedBom.reason !== "not-found"
           ? `Saved BOM state could not be restored (${persistedBom.reason}).`
           : null;
@@ -2404,7 +2941,7 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
         pending: [],
         tool: "none",
         traceError,
-        traceUndoStack: [],
+        traceUndoStack: [], multiSelectedIds: [], historyNote: null,
         traceRedoStack: [],
         photoPreviewUrls: {},
         photoError: null,

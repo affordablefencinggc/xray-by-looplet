@@ -1,9 +1,35 @@
-import { createContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { PlanBinary } from "./documentContract";
 import { parseSvgViewBox, svgSourceBounds, sourceViewport, sourceToCanvas, type SourcePage, type SourcePoint } from "./documentViewport";
 
 
 export const SourceScopeContext = createContext<((context: CanvasRenderingContext2D) => void) | null>(null);
+
+/**
+ * The PDF sheet the engine drew for the active CAD document, when it recorded
+ * one at import. Supplied from above so this component stays free of store
+ * coupling; absent means "draw the original", which is every non-CAD document.
+ */
+export type CadSheetState = {
+  documentId: string;
+  status: "loading" | "ready" | "error";
+  pdfBytes: Uint8Array | null;
+  error: string | null;
+};
+export const CadSheetContext = createContext<CadSheetState | null>(null);
+
+/**
+ * Evidence to ring on the source sheet (page units, top-left origin). It is
+ * painted into the same canvas pass as the sheet itself, so it always lines up
+ * with the page at any zoom and pan.
+ */
+export type EvidenceHighlightState = {
+  documentId: string;
+  label: string;
+  boxes: { bbox: [number, number, number, number]; raw: string }[];
+  clear: () => void;
+};
+export const EvidenceHighlightContext = createContext<EvidenceHighlightState | null>(null);
 
 type Point = { x: number; y: number };
 type DxfPath = { d: string; closed: boolean };
@@ -189,7 +215,20 @@ export type DocumentPreviewProps = {
 
 type ReadySource = { key: string; page: SourcePage; url: string | null; kind: "svg" | "pdf" | "dxf" };
 
-export function DocumentPreview({ binary, pageIndex = 0, pageCount = null, className = "", loading = false, error = null, zoom = 1, pan = {x:0,y:0}, showSource = true, onSourceReady, children }: DocumentPreviewProps) {
+export function DocumentPreview({ binary: sourceBinary, pageIndex = 0, pageCount = null, className = "", loading: loadingProp = false, error: errorProp = null, zoom = 1, pan = {x:0,y:0}, showSource = true, onSourceReady, children }: DocumentPreviewProps) {
+  // A CAD document recorded with a PDF sheet at import is drawn through that
+  // sheet (exact scale, every entity); any other document is drawn unchanged.
+  const evidenceContext = useContext(EvidenceHighlightContext);
+  const sheetContext = useContext(CadSheetContext);
+  const sheet = sourceBinary?.kind === "dxf" && sheetContext?.documentId === sourceBinary.documentId ? sheetContext : null;
+  const sheetBytes = sheet?.pdfBytes ?? null;
+  const binary = useMemo<PlanBinary | null>(
+    () => (sourceBinary && sheetBytes ? { ...sourceBinary, kind: "pdf", bytes: sheetBytes } : sourceBinary),
+    [sourceBinary, sheetBytes],
+  );
+  const evidenceBoxes = evidenceContext && sourceBinary && evidenceContext.documentId === sourceBinary.documentId ? evidenceContext.boxes : null;
+  const loading = loadingProp || sheet?.status === "loading";
+  const error = errorProp ?? sheet?.error ?? null;
   const viewportRef = useRef<HTMLDivElement>(null);
   const sourceImageRef = useRef<HTMLImageElement>(null);
   const [size, setSize] = useState({width:0,height:0});
@@ -280,9 +319,29 @@ export function DocumentPreview({ binary, pageIndex = 0, pageCount = null, class
       } else if (sourceImageRef.current?.complete && sourceImageRef.current.naturalWidth) {
         context.drawImage(sourceImageRef.current, 0, 0, ready.page.bounds.width, ready.page.bounds.height);
       }
+      if (evidenceBoxes?.length) {
+        // Constant on-screen weight at any zoom: sizes are divided by the page scale.
+        const px = 1 / frame.scale;
+        for (const { bbox: [x0, y0, x1, y1] } of evidenceBoxes) {
+          const left = x0 - ready.page.bounds.x;
+          const top = y0 - ready.page.bounds.y;
+          const width = Math.max(x1 - x0, 6 * px);
+          const height = Math.max(y1 - y0, 6 * px);
+          context.fillStyle = "rgba(214,140,47,.28)";
+          context.strokeStyle = "#b86d12";
+          context.lineWidth = 1.5 * px;
+          context.fillRect(left, top, width, height);
+          context.strokeRect(left, top, width, height);
+          context.beginPath();
+          context.setLineDash([6 * px, 4 * px]);
+          context.arc(left + width / 2, top + height / 2, Math.max(width, height) / 2 + 14 * px, 0, Math.PI * 2);
+          context.stroke();
+          context.setLineDash([]);
+        }
+      }
       context.restore();
     };
-  }, [available, ready, size.width, size.height, zoom, pan.x, pan.y, showSource, dxf]);
+  }, [available, ready, size.width, size.height, zoom, pan.x, pan.y, showSource, dxf, evidenceBoxes]);
   let message:ReactNode=null;
   if(error)message=<PreviewMessage title="Plan preview needs attention" detail={error} alert />;
   else if(loading)message=<PreviewMessage title="Retrieving verified plan" detail="Checking the stored file bytes before previewing this source." />;
@@ -301,6 +360,30 @@ export function DocumentPreview({ binary, pageIndex = 0, pageCount = null, class
       <div className="document-preview-source" aria-live="polite">
         {ready && viewport && ready.kind === "dxf" && dxf ? <svg className="document-source-page" style={style} viewBox={dxf.viewBox} role="img" aria-label={`${binary?.name}, DXF linework`} preserveAspectRatio="none"><g>{dxf.paths.map((path,index)=><path key={index} d={path.d}/>)}</g></svg> : null}
         {ready?.url && viewport ? <img ref={sourceImageRef} className="document-source-page" style={style} src={ready.url} alt={`${binary?.name} source plan`} data-source-rotation={ready.page.rotation} data-source-crop={ready.page.crop?.join(",")} onLoad={()=>setLoadedKey(key)} onError={()=>setFailure({key,message:"The source image could not be rendered. Original bytes remain attached."})}/> : null}
+        {ready && viewport && evidenceBoxes?.length ? (
+          <svg
+            className="document-source-page document-evidence-layer"
+            style={{ ...style, pointerEvents: "none" }}
+            viewBox={`${ready.page.bounds.x} ${ready.page.bounds.y} ${ready.page.bounds.width} ${ready.page.bounds.height}`}
+            preserveAspectRatio="none"
+            role="img"
+            aria-label={`${evidenceBoxes.length} evidence ${evidenceBoxes.length === 1 ? "place" : "places"} on this sheet`}
+          >
+            {evidenceBoxes.map(({ bbox: [x0, y0, x1, y1], raw }, index) => {
+              // Sizes are page units, so a few screen pixels is a few pixels / scale.
+              const pixel = 1 / viewport.scale;
+              const width = Math.max(x1 - x0, 6 * pixel);
+              const height = Math.max(y1 - y0, 6 * pixel);
+              return (
+                <g key={index}>
+                  <title>{raw}</title>
+                  <rect x={x0} y={y0} width={width} height={height} fill="rgba(214,140,47,.28)" stroke="#b86d12" strokeWidth={1.5 * pixel} />
+                  <circle cx={x0 + width / 2} cy={y0 + height / 2} r={Math.max(width, height) / 2 + 14 * pixel} fill="none" stroke="#b86d12" strokeWidth={1.5 * pixel} strokeDasharray={`${6 * pixel} ${4 * pixel}`} />
+                </g>
+              );
+            })}
+          </svg>
+        ) : null}
         {message}
       </div>
       {children ? <SourceScopeContext.Provider value={paintScopeSource}><div className="document-preview-overlay">{typeof children === "function" ? children(available ? ready.page : null) : children}</div></SourceScopeContext.Provider> : null}

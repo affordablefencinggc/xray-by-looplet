@@ -75,6 +75,24 @@ export const documentRevisionSchema = z.object({
     .regex(/^[a-f0-9]{64}$/)
     .nullable(),
   source: z.enum(["sample", "web", "desktop"]),
+  /**
+   * Present only when this CAD document was drawn as a vector PDF sheet at import
+   * (engine cad_view). The decision is made once, before any measurement exists,
+   * and is what keeps coordinates unambiguous: a document without it keeps the
+   * legacy renderer forever, so earlier measurements are never reinterpreted.
+   */
+  cadView: z.object({
+    renderer: z.literal("cad-view-v1"),
+    pdfSha256: z.string().regex(/^[a-f0-9]{64}$/),
+    /** Page size of the recorded sheet; lets a re-rendered sheet be accepted when the coordinates are identical. */
+    widthPt: z.number().finite().positive().optional(),
+    heightPt: z.number().finite().positive().optional(),
+    ratio: z.string().max(20).nullable(),
+    mmPerPt: z.number().finite().positive().nullable(),
+    unit: z.string().max(10),
+    unitBasis: z.string().max(300),
+    unitVerified: z.boolean(),
+  }).strict().optional(),
 });
 
 /** Present only for general takeoffs. Absent means the established fencing specification. */
@@ -298,12 +316,13 @@ export type SourceAreaMeasurement = z.infer<typeof sourceAreaMeasurementSchema>;
 
 export const sourceAnnotationSchema = z.object({
   id: z.string().min(1),
-  kind: z.enum(["sketch", "area"]),
+  /** "marker" is one placed count point. "angle" is two arm ends around a vertex (three points, degrees). */
+  kind: z.enum(["sketch", "area", "marker", "angle"]),
   label: z.string().max(200),
   value: z.number().finite().nonnegative(),
   unit: z.string().max(20),
   sheet: z.number().int().nonnegative(),
-  points: z.array(pointSchema).min(2).max(100000),
+  points: z.array(pointSchema).min(1).max(100000),
   documentId: z.string().min(1),
   sourceSha256: z
     .string()
@@ -329,6 +348,30 @@ export const documentWorkspaceSchema = z.object({
   status: z.enum(["draft", "in-review", "quote-ready", "sent"]),
   revisionHistory: z.array(revisionEventSchema).max(1000),
 });
+/**
+ * A named thing the estimator is taking off ("Boundary fence", "Slab", "Downpipes").
+ * Definitions are job-level and reusable across sheets; which measurements belong
+ * to which item is recorded separately, so run/area/gate shapes (and their
+ * review and revision logic) are untouched.
+ */
+export const takeoffItemSchema = z.object({
+  id: z.string().min(1).max(120),
+  name: z.string().trim().min(1).max(120),
+  kind: z.enum(["length", "area", "count"]),
+  /** Allowance added when the quantity is ordered; 0 means none. */
+  wastePercent: z.number().finite().min(0).max(100),
+  note: z.string().max(500),
+}).strict();
+
+export const takeoffAssignmentSchema = z.object({
+  entityType: z.enum(["run", "sketch", "area", "gate", "marker", "perimeter"]),
+  entityId: z.string().min(1).max(200),
+  itemId: z.string().min(1).max(120),
+}).strict();
+
+export type TakeoffItem = z.infer<typeof takeoffItemSchema>;
+export type TakeoffAssignment = z.infer<typeof takeoffAssignmentSchema>;
+
 const fencingJobDataSchema = z.object({
   schemaVersion: z.literal(JOB_SCHEMA_VERSION),
   id: z.string().min(1),
@@ -349,6 +392,9 @@ const fencingJobDataSchema = z.object({
   quoteDraft: quoteDraftSchema.nullable(),
   revisionHistory: z.array(revisionEventSchema).max(1000),
   annotations: z.array(sourceAnnotationSchema).max(10000).optional(),
+  /** Named takeoff items and the measurements assigned to them (see takeoffItems.ts). */
+  takeoffItems: z.array(takeoffItemSchema).max(500).optional(),
+  takeoffAssignments: z.array(takeoffAssignmentSchema).max(20000).optional(),
   documentWorkspaces: z.record(z.string(), documentWorkspaceSchema).optional(),
   activeSheet: z.number().int().nonnegative().optional(),
   componentRegistry: z
@@ -721,6 +767,9 @@ function refineFencingJob(
       annotation.sourceSha256 !== (activeDocument?.sha256 ?? null) ||
       (activeDocument?.pageCount != null && annotation.sheet >= activeDocument.pageCount) ||
       (annotation.kind === "area" && annotation.points.length < 3) ||
+      (annotation.kind === "sketch" && annotation.points.length < 2) ||
+      (annotation.kind === "marker" && annotation.points.length !== 1) ||
+      (annotation.kind === "angle" && annotation.points.length !== 3) ||
       (annotation.coordinateSpace === "source-page-v1" && annotation.sourceSha256 === null)
     ) {
       context.addIssue({

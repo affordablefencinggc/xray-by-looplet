@@ -1,5 +1,6 @@
 import { MAX_PLAN_BYTES, type DesktopPlanPayload, type ImportedPlan } from "./documentContract.ts";
 import { inspectPlanBytes, PlanInspectionError } from "./documents.ts";
+import { requestCadView, type CadView } from "./cadView.ts";
 
 export type XRayHost = "tauri" | "web";
 
@@ -75,7 +76,45 @@ export async function importPlanFile(file: File): Promise<ImportedPlan> {
     );
   }
   const bytes = new Uint8Array(await file.arrayBuffer());
-  return inspectPlanBytes({ name: file.name, bytes, source: "web", takeoff: null });
+  return attachCadView(await inspectPlanBytes({ name: file.name, bytes, source: "web", takeoff: null }));
+}
+
+/**
+ * For a DXF, ask the local engine to draw it as a vector PDF sheet and record
+ * that on the document revision. This is the only place the choice is made, and
+ * it is made before any measurement exists, so coordinates stay unambiguous.
+ * If the engine is unavailable the drawing imports exactly as before.
+ */
+export async function attachCadView(
+  imported: ImportedPlan,
+  request: (bytes: Uint8Array, sha256: string) => Promise<CadView> = requestCadView,
+): Promise<ImportedPlan> {
+  if (imported.binary.kind !== "dxf") return imported;
+  try {
+    const view = await request(imported.binary.bytes, imported.binary.sha256);
+    const page = view.map.pages[0];
+    return {
+      ...imported,
+      revision: {
+        ...imported.revision,
+        cadView: {
+          renderer: "cad-view-v1",
+          pdfSha256: view.pdfSha256,
+          widthPt: page.widthPt,
+          heightPt: page.heightPt,
+          ratio: page.ratio,
+          mmPerPt: page.mmPerPt,
+          unit: page.unit,
+          unitBasis: page.unitBasis.slice(0, 300),
+          unitVerified: page.unitVerified,
+        },
+      },
+      note: `${imported.note} Drawn as a CAD sheet${page.ratio ? ` at ${page.ratio}` : ""}.`,
+    };
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : "The CAD sheet engine is unavailable.";
+    return { ...imported, note: `${imported.note} CAD sheet view unavailable: ${reason}` };
+  }
 }
 
 function pickWebPlan(): Promise<File> {

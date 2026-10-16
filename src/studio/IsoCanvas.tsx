@@ -8,9 +8,12 @@ import { computeFaces } from "./faces";
 import { buildElevationStack } from "./elevationStack";
 import { buildWtcGeometry } from "./wtcModel";
 import { buildFencingGeometry } from "./fencingModel";
-import type { CalibrationPoint } from "./calibration";
+import { canvasPointToDocument, documentPointToCanvas, type CalibrationPoint } from "./calibration";
 import type { FenceRun } from "./domain";
-import { sourceViewport, sourceToCanvas, canvasToSource, pointOnSource, snapSourcePoint, type SourceBounds } from "./documentViewport";
+import { sourceViewport, sourceToCanvas, canvasToSource, pointOnSource, snapSourcePoint, type SourceBounds, type SourcePoint } from "./documentViewport";
+import { resolveLinePoint } from "./linework.ts";
+import { buildShape, isShapeTool, SHAPE_CLICKS } from "./shapes.ts";
+import { lineworkKey, selectLineIndex, useLineworkStore } from "./lineworkSource.ts";
 
 import { SourceScopeContext } from "./DocumentPreview";
 import { PlanScope, type DrawScopeScene } from "./PlanScope";
@@ -316,6 +319,53 @@ export type RunVertexHit = {
   distancePx: number;
 };
 
+/**
+ * An angle on the sheet: a small arc at the corner on the inside of the two arms, and the reading.
+ * Sizes are in screen units (divided by the zoom) so it reads the same at any magnification.
+ */
+function paintAngle(
+  ctx: CanvasRenderingContext2D,
+  a: [number, number],
+  vertex: [number, number],
+  b: [number, number],
+  degrees: number,
+  zoom: number,
+  ink: string,
+) {
+  const armA = Math.atan2(a[1] - vertex[1], a[0] - vertex[0]);
+  const armB = Math.atan2(b[1] - vertex[1], b[0] - vertex[0]);
+  const shortest = Math.min(Math.hypot(a[0] - vertex[0], a[1] - vertex[1]), Math.hypot(b[0] - vertex[0], b[1] - vertex[1]));
+  const radius = Math.max(4 / zoom, Math.min(26 / zoom, shortest * 0.45));
+  // Sweep the short way round, so the arc is always the angle that was measured.
+  let delta = armB - armA;
+  while (delta > Math.PI) delta -= 2 * Math.PI;
+  while (delta < -Math.PI) delta += 2 * Math.PI;
+  ctx.save();
+  ctx.strokeStyle = ink;
+  ctx.fillStyle = ink;
+  ctx.lineWidth = 1.6 / zoom;
+  ctx.beginPath();
+  ctx.moveTo(vertex[0], vertex[1]);
+  ctx.arc(vertex[0], vertex[1], radius, armA, armA + delta, delta < 0);
+  ctx.closePath();
+  ctx.globalAlpha = 0.16;
+  ctx.fill();
+  ctx.globalAlpha = 1;
+  ctx.beginPath();
+  ctx.arc(vertex[0], vertex[1], radius, armA, armA + delta, delta < 0);
+  ctx.stroke();
+  const mid = armA + delta / 2;
+  ctx.font = `bold ${Math.max(9, 11 / zoom)}px monospace`;
+  ctx.textAlign = "left";
+  ctx.textBaseline = "middle";
+  ctx.fillText(`${degrees.toFixed(1)}°`, vertex[0] + Math.cos(mid) * (radius + 6 / zoom), vertex[1] + Math.sin(mid) * (radius + 6 / zoom));
+  ctx.restore();
+}
+
+/** Two presses this close in time and place are one double click. */
+const DOUBLE_PRESS_MS = 500;
+const DOUBLE_PRESS_PX = 5;
+
 function distanceToSegment(
   point: CalibrationPoint,
   start: CalibrationPoint,
@@ -450,8 +500,40 @@ export function PlanCanvas({
     vertexPreview.sheet === s.sheet && vertexPreview.runRevision === (run.revision ?? 1)
       ? { ...run, points: run.points.map((point, index) => index === vertexPreview.vertexIndex ? vertexPreview.point : point) } : run);
   const currentGates = s.job.gates.filter((gate) => gate.sheet === s.sheet);
+  const multiSelected = new Set(s.multiSelectedIds);
+  const currentMarkers = (s.job.annotations ?? []).filter(
+    (annotation) => annotation.kind === "marker" && annotation.sheet === s.sheet && annotation.documentId === s.job.activeDocumentId,
+  );
   const [isDragging, setIsDragging] = useState(false);
   const [hoverSnap, setHoverSnap] = useState<SnapTarget | null>(null);
+  const lastPress = useRef<{ x: number; y: number; t: number } | null>(null);
+  const lineKey = activeDocument?.sha256 ? lineworkKey(activeDocument.id, activeDocument.sha256, s.sheet) : null;
+  const lineIndex = useLineworkStore((state) => selectLineIndex(state, lineKey));
+  /** The one place a pointer position becomes the point that is recorded, so what the
+   * indicator shows is exactly what a click stores. Your own vertices, the drawing's
+   * lines and the ortho/polar lock all resolve here. */
+  const resolveSourcePoint = (world: SourcePoint, scale: number, magnification: number, withLock: boolean): SnapTarget => {
+    const state = useStudio.getState();
+    // A count marker marks the object under the click. Snapping would pull two close
+    // objects onto the same line end and the duplicate guard would then drop one.
+    if (state.tool === "marker") return { point: world, snapped: false, distance: 0, kind: "markup", lock: null };
+    const radius = 24 / (scale * magnification);
+    const own = snapSourcePoint(world, [...currentRuns.flatMap((run) => run.points), ...state.pending], radius, state.snappingEnabled);
+    const drawing = withLock && (state.tool === "length" || state.tool === "area" || state.tool === "sketch" || isShapeTool(state.tool));
+    const tracing = withLock && (state.tool === "length" || state.tool === "area" || state.tool === "sketch");
+    const from = drawing && state.pending.length ? state.pending[state.pending.length - 1] : null;
+    const line = resolveLinePoint(lineIndex, world, {
+      radius, from, lock: tracing ? state.angleLock : "off", polarStepDeg: state.polarStepDeg, snapEnabled: state.snappingEnabled,
+    });
+    const lock = line.lockHeld && line.lock.ray && from && line.lock.angleDeg !== null && state.angleLock !== "off"
+      ? { angleDeg: line.lock.angleDeg, from: { ...from }, mode: state.angleLock }
+      : null;
+    if (own.snapped && (!line.snap || own.distance <= line.snap.distance)) {
+      return { point: own.point, snapped: true, distance: own.distance, kind: "markup", lock: null };
+    }
+    if (line.snap) return { point: line.point, snapped: true, distance: line.snap.distance, kind: line.snap.kind, lock };
+    return { point: line.point, snapped: false, distance: 0, kind: "markup", lock };
+  };
   const drag = useRef<
     | { kind: "pan"; x: number; y: number }
     | { kind: "vertex"; runId: string; vertexIndex: number }
@@ -759,6 +841,9 @@ export function PlanCanvas({
           });
           if (m.kind === "area") ctx.closePath();
           ctx.stroke();
+          if (m.kind === "angle" && m.points.length === 3) {
+            paintAngle(ctx, to(m.points[0].x, m.points[0].y), to(m.points[1].x, m.points[1].y), to(m.points[2].x, m.points[2].y), m.value, drawZoom, PAL.manual);
+          }
           if (m.kind === "count") {
             const q = to(m.points[0].x, m.points[0].y);
             ctx.beginPath();
@@ -768,7 +853,7 @@ export function PlanCanvas({
         }
 
         for (const area of currentAreas) {
-          const selected = area.id === selectedAreaId;
+          const selected = area.id === selectedAreaId || multiSelected.has(area.id);
           const rings = [area.points, ...(area.measurement?.holes ?? [])];
           ctx.save();
           ctx.strokeStyle = selected ? "#ffb000" : PAL.manual;
@@ -791,7 +876,7 @@ export function PlanCanvas({
 
         for (const run of currentRuns) {
           if (run.points.length < 2) continue;
-          const selected = run.id === selectedRunId;
+          const selected = run.id === selectedRunId || multiSelected.has(run.id);
           ctx.save();
           ctx.strokeStyle = selected ? "#ffb000" : navy ? PAL.cyan : PAL.planInk;
           ctx.lineWidth = (selected ? 4 : 2.5) / drawZoom;
@@ -804,6 +889,31 @@ export function PlanCanvas({
             else ctx.lineTo(rendered[0], rendered[1]);
           });
           ctx.stroke();
+          ctx.restore();
+        }
+
+        // Numbered count markers: constant on-screen size at any zoom.
+        for (const [index, marker] of currentMarkers.entries()) {
+          const q = to(marker.points[0].x, marker.points[0].y);
+          const number = /(\d+)$/.exec(marker.label)?.[1] ?? String(index + 1);
+          ctx.save();
+          ctx.beginPath();
+          if (multiSelected.has(marker.id)) {
+            ctx.beginPath(); ctx.arc(q[0], q[1], 14 / drawZoom, 0, Math.PI * 2);
+            ctx.strokeStyle = "#ffb000"; ctx.lineWidth = 3 / drawZoom; ctx.stroke();
+          }
+          ctx.beginPath();
+          ctx.arc(q[0], q[1], 9 / drawZoom, 0, Math.PI * 2);
+          ctx.fillStyle = "#147562";
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = 2 / drawZoom;
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = "#ffffff";
+          ctx.font = `600 ${10 / drawZoom}px sans-serif`;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(String(Number(number)), q[0], q[1] + 0.5 / drawZoom);
           ctx.restore();
         }
 
@@ -826,7 +936,7 @@ export function PlanCanvas({
 
           ctx.save();
           const markerSize = 9 / drawZoom;
-          ctx.strokeStyle = gate.runId === selectedRunId ? "#ffb000" : "#ff4f87";
+          ctx.strokeStyle = gate.runId === selectedRunId || multiSelected.has(gate.id) ? "#ffb000" : "#ff4f87";
           ctx.fillStyle = navy ? PAL.navy : "#ffffff";
           ctx.lineWidth = 3 / drawZoom;
           if (associatedRun && segmentIndex !== null) {
@@ -910,39 +1020,110 @@ export function PlanCanvas({
         ctx.restore();
       }
 
-      // Snapping visual indicator
-      if (!calibrationCaptureActive && hoverSnap && hoverSnap.snapped && s.snappingEnabled && s.tool !== "none") {
+      // Shape tools: show the whole shape as it will be drawn, with its size.
+      if (!calibrationCaptureActive && interactive && isShapeTool(s.tool) && s.pending.length > 0 && hoverSnap) {
+        const need = SHAPE_CLICKS[s.tool];
+        const clicked = [...s.pending, hoverSnap.point];
+        if (clicked.length === need) {
+          try {
+            const cal = s.currentCalibration;
+            const built = buildShape(s.tool, clicked.map((point) => canvasPointToDocument(point, cal.transform)));
+            const mpu = cal.metresPerUnit;
+            const tip = to(hoverSnap.point.x, hoverSnap.point.y);
+            ctx.save();
+            ctx.strokeStyle = PAL.manual;
+            ctx.fillStyle = "rgba(110,155,184,0.14)";
+            ctx.lineWidth = 1.6 / drawZoom;
+            ctx.setLineDash([5 / drawZoom, 4 / drawZoom]);
+            let text = "";
+            if ("error" in built) {
+              text = "";
+            } else if (built.type === "angle") {
+              ctx.setLineDash([]);
+              paintAngle(ctx, to(clicked[0].x, clicked[0].y), to(clicked[1].x, clicked[1].y), to(clicked[2].x, clicked[2].y), built.degrees, drawZoom, PAL.manual);
+            } else {
+              ctx.beginPath();
+              built.points.forEach((point, index) => {
+                const canvasPoint = documentPointToCanvas(point, cal.transform);
+                const q = to(canvasPoint.x, canvasPoint.y);
+                if (index === 0) ctx.moveTo(q[0], q[1]); else ctx.lineTo(q[0], q[1]);
+              });
+              if (built.type === "ring") { ctx.closePath(); ctx.fill(); }
+              ctx.stroke();
+              text = built.type === "ring"
+                ? built.tool === "circle" ? `Ø ${(2 * (built.radiusDoc ?? 0) * mpu).toFixed(2)} m · ${(built.areaDoc * mpu * mpu).toFixed(2)} m²` : `${(built.areaDoc * mpu * mpu).toFixed(2)} m²`
+                : `R ${(built.radiusDoc * mpu).toFixed(2)} m · ${(built.lengthDoc * mpu).toFixed(2)} m`;
+            }
+            if (text) {
+              ctx.setLineDash([]);
+              ctx.font = `bold ${Math.max(9, 10 / drawZoom)}px monospace`;
+              ctx.fillStyle = navy ? "#7fdbff" : "#1c6ea4";
+              ctx.fillText(text, tip[0] + 12 / drawZoom, tip[1] - 10 / drawZoom);
+            }
+            ctx.restore();
+          } catch { /* a preview must never break drawing */ }
+        }
+      }
+
+      // Angle lock guide: the held direction, so ortho/polar is visible, not implied.
+      if (hoverSnap?.lock && s.tool !== "none" && s.pending.length > 0) {
+        const origin = to(hoverSnap.lock.from.x, hoverSnap.lock.from.y);
+        const head = to(hoverSnap.point.x, hoverSnap.point.y);
+        const dx = head[0] - origin[0], dy = head[1] - origin[1];
+        const span = Math.hypot(dx, dy) || 1;
+        const reach = 4000 / drawZoom;
+        ctx.save();
+        ctx.strokeStyle = "rgba(0, 150, 120, 0.55)";
+        ctx.lineWidth = 1 / drawZoom;
+        ctx.setLineDash([2 / drawZoom, 5 / drawZoom]);
+        ctx.beginPath();
+        ctx.moveTo(origin[0] - (dx / span) * reach, origin[1] - (dy / span) * reach);
+        ctx.lineTo(origin[0] + (dx / span) * reach, origin[1] + (dy / span) * reach);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.font = `bold ${Math.max(9, 10 / drawZoom)}px monospace`;
+        ctx.fillStyle = "#006b57";
+        const degrees = Math.abs(hoverSnap.lock.angleDeg) % 180 === 0 ? Math.abs(hoverSnap.lock.angleDeg) : hoverSnap.lock.angleDeg;
+        ctx.fillText(`${hoverSnap.lock.mode === "ortho" ? "Ortho" : "Polar"} ${degrees}°`, head[0] + 12 / drawZoom, head[1] + 16 / drawZoom);
+        ctx.restore();
+      }
+
+      // Snapping visual indicator: the shape says what was found.
+      if (hoverSnap && hoverSnap.snapped && s.snappingEnabled && (s.tool !== "none" || calibrationCaptureActive)) {
         const sp = to(hoverSnap.point.x, hoverSnap.point.y);
+        const kind = hoverSnap.kind ?? "markup";
+        const sz = 7 / drawZoom;
         ctx.save();
         ctx.strokeStyle = "#ff007f";
-        ctx.fillStyle = "rgba(255, 0, 127, 0.3)";
+        ctx.fillStyle = "rgba(255, 0, 127, 0.18)";
         ctx.lineWidth = 1.8 / drawZoom;
-        const sz = 7 / drawZoom;
-        // Diamond
         ctx.beginPath();
-        ctx.moveTo(sp[0], sp[1] - sz);
-        ctx.lineTo(sp[0] + sz, sp[1]);
-        ctx.lineTo(sp[0], sp[1] + sz);
-        ctx.lineTo(sp[0] - sz, sp[1]);
-        ctx.closePath();
-        ctx.fill();
+        if (kind === "midpoint") {
+          ctx.moveTo(sp[0], sp[1] - sz); ctx.lineTo(sp[0] + sz, sp[1] + sz * 0.8); ctx.lineTo(sp[0] - sz, sp[1] + sz * 0.8); ctx.closePath();
+        } else if (kind === "intersection") {
+          ctx.moveTo(sp[0] - sz, sp[1] - sz); ctx.lineTo(sp[0] + sz, sp[1] + sz);
+          ctx.moveTo(sp[0] + sz, sp[1] - sz); ctx.lineTo(sp[0] - sz, sp[1] + sz);
+        } else if (kind === "perpendicular") {
+          ctx.moveTo(sp[0] - sz, sp[1] + sz); ctx.lineTo(sp[0] - sz, sp[1] - sz); ctx.lineTo(sp[0] + sz, sp[1] - sz);
+          ctx.moveTo(sp[0] - sz, sp[1]); ctx.lineTo(sp[0], sp[1]); ctx.lineTo(sp[0], sp[1] - sz);
+        } else if (kind === "nearest") {
+          ctx.moveTo(sp[0] - sz, sp[1] - sz); ctx.lineTo(sp[0] + sz, sp[1] - sz); ctx.lineTo(sp[0] - sz, sp[1] + sz); ctx.lineTo(sp[0] + sz, sp[1] + sz); ctx.closePath();
+        } else if (kind === "endpoint") {
+          ctx.rect(sp[0] - sz, sp[1] - sz, sz * 2, sz * 2);
+        } else {
+          ctx.moveTo(sp[0], sp[1] - sz); ctx.lineTo(sp[0] + sz, sp[1]); ctx.lineTo(sp[0], sp[1] + sz); ctx.lineTo(sp[0] - sz, sp[1]); ctx.closePath();
+        }
+        if (kind !== "intersection" && kind !== "perpendicular") ctx.fill();
         ctx.stroke();
-
-        // Crosshairs
-        ctx.beginPath();
-        ctx.moveTo(sp[0] - sz * 1.5, sp[1]);
-        ctx.lineTo(sp[0] + sz * 1.5, sp[1]);
-        ctx.moveTo(sp[0], sp[1] - sz * 1.5);
-        ctx.lineTo(sp[0], sp[1] + sz * 1.5);
-        ctx.stroke();
-
-        // Coordinates callout
+        const names: Record<string, string> = {
+          endpoint: "Endpoint", midpoint: "Midpoint", intersection: "Intersection", perpendicular: "Perpendicular", nearest: "Nearest on line", markup: "Point", vertex: "Point",
+        };
         ctx.font = `bold ${Math.max(9, 10 / drawZoom)}px monospace`;
         ctx.fillStyle = navy ? "#7fdbff" : "#050b14";
         ctx.fillText(
-          `SNAP (${hoverSnap.point.x.toFixed(2)}, ${hoverSnap.point.y.toFixed(2)}) ${sourceMode === "overlay" ? "source units" : "m"}`,
+          `${names[kind] ?? "Snap"}  ${hoverSnap.point.x.toFixed(2)}, ${hoverSnap.point.y.toFixed(2)}${sourceMode === "overlay" ? " pt" : " m"}`,
           sp[0] + sz * 1.6,
-          sp[1] - sz * 0.6
+          sp[1] - sz * 0.6,
         );
         ctx.restore();
       }
@@ -1061,6 +1242,24 @@ export function PlanCanvas({
           };
           const selectedRun = currentRuns.find((run) => run.id === selectedRunId);
           if (interactive && !legacyReadOnly && !calibrationCaptureActive && s.tool === "none" && e.button === 0 && !e.shiftKey) {
+            const reach = 12 / pointerMagnification(e);
+            const markerHit = currentMarkers.find((marker) => hitTestRunVertices(canvasPoint, { id: marker.id, points: marker.points }, viewport, reach));
+            if (e.ctrlKey || e.metaKey) {
+              // Group selection: any run, trace, area or marker under the pointer joins or leaves it.
+              const areaPaths = currentAreas.flatMap(area => [area.points, ...(area.measurement?.holes ?? [])].filter(ring => ring.length > 0).map(ring => ({ id: area.id, points: [...ring, ring[0]] })));
+              const id = markerHit?.id
+                ?? hitTestFenceRuns(canvasPoint, areaPaths, viewport, 10 / pointerMagnification(e))?.runId
+                ?? hitTestFenceRuns(canvasPoint, currentRuns, viewport, 10 / pointerMagnification(e))?.runId;
+              if (id) { useStudio.getState().toggleMultiSelect(id); e.preventDefault(); return; }
+            } else if (markerHit && !(selectedRun && hitTestRunVertices(canvasPoint, selectedRun, viewport, reach))
+              && !(currentAreas.some(area => area.id === selectedAreaId) && [currentAreas.find(area => area.id === selectedAreaId)!.points, ...(currentAreas.find(area => area.id === selectedAreaId)!.measurement?.holes ?? [])].some(ring => hitTestRunVertices(canvasPoint, { id: "area", points: ring }, viewport, reach)))) {
+              // A handle of the shape being edited wins over a marker underneath it.
+              useStudio.getState().selectMarker(markerHit.id);
+              e.preventDefault();
+              return;
+            }
+          }
+          if (interactive && !legacyReadOnly && !calibrationCaptureActive && s.tool === "none" && e.button === 0 && !e.shiftKey) {
             const selectedArea = currentAreas.find(area => area.id === selectedAreaId);
             if (selectedArea?.measurement && onMoveAreaVertex && editMode === "move") {
               const rings = [selectedArea.points, ...selectedArea.measurement.holes];
@@ -1102,7 +1301,11 @@ export function PlanCanvas({
           if(sourceMode === "overlay" && sourceBounds && mode !== "pan" && !pointOnSource(toWorld(e),sourceBounds))return;
           if (mode === "calibration") {
             if (hoverSnap) setHoverSnap(null);
-            onCalibrationPoint?.(toWorld(e));
+            {
+              const frame = sourceBounds ? sourceViewport(sourceBounds, rect.width, rect.height, zoom, pan) : null;
+              const world = toWorld(e);
+              onCalibrationPoint?.(sourceMode === "overlay" && frame ? resolveSourcePoint(world, frame.scale, pointerMagnification(e), false).point : world);
+            }
             e.preventDefault();
           } else if (mode === "move-vertex" && vertexHit) {
             if (hoverSnap) setHoverSnap(null);
@@ -1139,9 +1342,15 @@ export function PlanCanvas({
               const world=toWorld(e);
               const frame=sourceBounds?sourceViewport(sourceBounds,rect.width,rect.height,zoom,pan):null;
               const targetPoint = sourceMode === "overlay" && frame
-                ? snapSourcePoint(world,[...currentRuns.flatMap(run=>run.points),...s.pending],24/(frame.scale*pointerMagnification(e)),s.snappingEnabled).point
+                ? resolveSourcePoint(world, frame.scale, pointerMagnification(e), true).point
                 : hoverSnap && hoverSnap.snapped && s.snappingEnabled ? hoverSnap.point : world;
-              st.addPoint(targetPoint);
+              // The second press of a double click must not start a new shape right after the first finished
+              // one. Pointer events carry no click count, so a repeat is a press at the same spot, just after.
+              const previous = lastPress.current;
+              const repeat = previous !== null && e.timeStamp - previous.t < DOUBLE_PRESS_MS
+                && Math.hypot(e.clientX - previous.x, e.clientY - previous.y) < DOUBLE_PRESS_PX;
+              lastPress.current = { x: e.clientX, y: e.clientY, t: e.timeStamp };
+              if (!(isShapeTool(st.tool) && repeat)) st.addPoint(targetPoint);
             }
           }
         }}
@@ -1149,7 +1358,10 @@ export function PlanCanvas({
           if(sourceMode === "overlay" && !sourceBounds)return;
           if (placingScope) return;
           if (calibrationCaptureActive && !legacyReadOnly) {
-            if (hoverSnap) setHoverSnap(null);
+            const canvas = ref.current;
+            const frame = canvas && sourceBounds ? sourceViewport(sourceBounds, canvas.clientWidth, canvas.clientHeight, zoom, pan) : null;
+            if (frame && sourceMode === "overlay" && lineIndex) setHoverSnap(resolveSourcePoint(toWorld(e), frame.scale, pointerMagnification(e), false));
+            else if (hoverSnap) setHoverSnap(null);
           } else if (drag.current?.kind === "area") {
             const point = toWorld(e), preview = areaPreviewRef.current;
             if (preview && editMode === "move" && s.tool === "none" && !legacyReadOnly &&
@@ -1180,7 +1392,7 @@ export function PlanCanvas({
               const snapRadius = 24 / (sc * zoom * pointerMagnification(e));
               const frame=sourceBounds?sourceViewport(sourceBounds,canvas.clientWidth,canvas.clientHeight,zoom,pan):null;
               const target = sourceMode === "overlay" && frame
-                ? snapSourcePoint(w,[...currentRuns.flatMap(run=>run.points),...s.pending],24/(frame.scale*pointerMagnification(e)),s.snappingEnabled)
+                ? resolveSourcePoint(w, frame.scale, pointerMagnification(e), true)
                 : getSnapPoint(w, s.markups, s.pending, snapRadius, s.snappingEnabled, kind, s.floors);
               setHoverSnap(target);
             }

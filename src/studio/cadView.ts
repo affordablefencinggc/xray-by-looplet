@@ -1,0 +1,112 @@
+import { parseViewMap, type ViewMap } from './cadViewMap.ts';
+import { sanitizeLinework, type Linework } from './linework.ts';
+
+/**
+ * Client for the local CAD view bridge (POST /api/cad-view): asks the Python
+ * engine to draw a DXF as a one-page vector PDF with an exact scale and an
+ * entity-handle -> page-box map. The PDF is a view only; it never replaces the
+ * original bytes the job is bound to.
+ */
+export type CadView = {
+  sourceSha256: string;
+  pdfSha256: string;
+  pdfBytes: Uint8Array;
+  map: ViewMap;
+  /**
+   * The engine's quantities for the original drawing (tier, formula, evidence
+   * handles), or null with the reason in takeoffError. Parse with parseTakeoff.
+   */
+  takeoff: unknown | null;
+  takeoffError: string | null;
+  /** The drawing's own lines in sheet units, for snapping; null when the engine sent none. */
+  linework: Linework | null;
+};
+
+export class CadViewError extends Error {
+  readonly status: number;
+  constructor(message: string, status = 0) { super(message); this.name = 'CadViewError'; this.status = status; }
+}
+
+export type CadViewOptions = { signal?: AbortSignal; fetcher?: typeof fetch };
+
+function toBase64(bytes: Uint8Array): string {
+  let binary = '';
+  const step = 0x8000;
+  for (let i = 0; i < bytes.length; i += step) binary += String.fromCharCode(...bytes.subarray(i, i + step));
+  return btoa(binary);
+}
+
+function fromBase64(value: string): Uint8Array {
+  const binary = atob(value);
+  const out = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) out[i] = binary.charCodeAt(i);
+  return out;
+}
+
+async function sha256Hex(bytes: Uint8Array): Promise<string> {
+  const digest = await crypto.subtle.digest('SHA-256', Uint8Array.from(bytes));
+  return [...new Uint8Array(digest)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+const cache = new Map<string, Promise<CadView>>();
+
+/** Draw (or reuse) the PDF view of a DXF identified by the SHA-256 of `bytes`. */
+export function requestCadView(bytes: Uint8Array, sha256: string, options: CadViewOptions = {}): Promise<CadView> {
+  const key = sha256.toLowerCase();
+  const hit = cache.get(key);
+  if (hit) return hit;
+  const pending = fetchCadView(bytes, key, options).catch(error => {
+    cache.delete(key); // a failure is never cached; the next attempt may succeed
+    throw error;
+  });
+  cache.set(key, pending);
+  return pending;
+}
+
+export function forgetCadViews(): void { cache.clear(); }
+
+async function fetchCadView(bytes: Uint8Array, sha256: string, options: CadViewOptions): Promise<CadView> {
+  if (!/^[a-f0-9]{64}$/.test(sha256)) throw new CadViewError('The drawing has no valid hash.');
+  const doFetch = options.fetcher ?? fetch;
+  let response: Response;
+  try {
+    response = await doFetch('/api/cad-view', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ dxfBase64: toBase64(bytes), sha256 }),
+      signal: options.signal,
+    });
+  } catch (error) {
+    if (options.signal?.aborted) throw error;
+    throw new CadViewError('The CAD view engine could not be reached.');
+  }
+  let payload: unknown;
+  try { payload = await response.json(); } catch { payload = null; }
+  const body = (payload && typeof payload === 'object' ? payload : {}) as Record<string, unknown>;
+  if (!response.ok) {
+    throw new CadViewError(typeof body.error === 'string' ? body.error : 'The CAD view could not be drawn.', response.status);
+  }
+  if (body.schema !== 'xray.cad-view/v1' || body.sourceSha256 !== sha256 || typeof body.pdfBase64 !== 'string' || typeof body.pdfSha256 !== 'string') {
+    throw new CadViewError('The CAD view does not match the drawing that was sent.');
+  }
+  const map = parseViewMap(body.map);
+  if (!map) throw new CadViewError('The CAD view has no usable sheet.');
+  let pdfBytes: Uint8Array;
+  try { pdfBytes = fromBase64(body.pdfBase64); } catch { throw new CadViewError('The CAD view could not be decoded.'); }
+  if (await sha256Hex(pdfBytes) !== body.pdfSha256) throw new CadViewError('The CAD view was corrupted in transit.');
+  const takeoff = body.takeoff && typeof body.takeoff === 'object' ? body.takeoff : null;
+  const takeoffError = typeof body.takeoffError === 'string' ? body.takeoffError : null;
+  return { sourceSha256: sha256, pdfSha256: body.pdfSha256, pdfBytes, map, takeoff, takeoffError, linework: parseLinework(body.linework) };
+}
+
+function numberList(value: unknown): number[] {
+  return Array.isArray(value) ? value.filter((item): item is number => typeof item === 'number') : [];
+}
+
+/** Snap geometry is a convenience: anything malformed is dropped, never an error. */
+function parseLinework(raw: unknown): Linework | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const value = raw as Record<string, unknown>;
+  const clean = sanitizeLinework({ lines: numberList(value.lines), points: numberList(value.points), truncated: value.truncated === true });
+  return clean.lines.length || clean.points.length ? clean : null;
+}

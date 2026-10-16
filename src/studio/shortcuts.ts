@@ -4,9 +4,18 @@ export interface KeyboardShortcutActions {
   setPane: (pane: Pane) => void;
   setTool: (tool: Tool) => void;
   toggleSnapping: () => void;
+  cycleAngleLock: () => void;
   clearPending: () => void;
   commitPending: () => void;
   pendingLength: number;
+  undo?: () => void;
+  redo?: () => void;
+  undoLastPoint?: () => void;
+  deleteSelection?: () => void;
+  clearSelection?: () => void;
+  hasSelection?: boolean;
+  /** True where the letters R, E, B and N mean something else (the Draftsman view). */
+  suppressShapeKeys?: boolean;
 }
 
 export function shouldIgnoreShortcuts(activeElement: Element | null): boolean {
@@ -25,11 +34,41 @@ export function shouldIgnoreShortcuts(activeElement: Element | null): boolean {
 }
 
 export function handleStudioKeyDown(
-  e: { key: string; preventDefault: () => void },
+  e: { key: string; preventDefault: () => void; ctrlKey?: boolean; metaKey?: boolean; altKey?: boolean; shiftKey?: boolean; code?: string },
   actions: KeyboardShortcutActions,
   panes: { id: Pane; label: string }[]
 ) {
   const key = e.key;
+
+  if (e.ctrlKey || e.metaKey) {
+    // Undo/redo are ours; every other Ctrl/Cmd combination (copy, save, find, ...) belongs to the browser.
+    const lower = key.toLowerCase();
+    if (e.altKey) return;
+    // The physical key wins on layouts whose letters are not Latin (Ctrl+Z is still the Z key).
+    if (lower === "z" || e.code === "KeyZ") {
+      e.preventDefault();
+      if (e.shiftKey) actions.redo?.();
+      else if (actions.pendingLength > 0 && actions.undoLastPoint) actions.undoLastPoint();
+      else actions.undo?.();
+    } else if (lower === "y" || e.code === "KeyY") {
+      e.preventDefault();
+      actions.redo?.();
+    }
+    return;
+  }
+  if (e.altKey) return;
+  if (actions.suppressShapeKeys && /^[rebn]$/i.test(key)) return;
+
+  if (key === "Delete" || key === "Backspace") {
+    if (actions.pendingLength > 0 && actions.undoLastPoint) {
+      e.preventDefault();
+      actions.undoLastPoint();
+    } else if (actions.hasSelection && actions.deleteSelection) {
+      e.preventDefault();
+      actions.deleteSelection();
+    }
+    return;
+  }
 
   if (key === "l" || key === "L") {
     e.preventDefault();
@@ -43,6 +82,26 @@ export function handleStudioKeyDown(
     e.preventDefault();
     actions.setPane("measure");
     actions.setTool("count");
+  } else if (key === "r" || key === "R") {
+    e.preventDefault();
+    actions.setPane("measure");
+    actions.setTool("rect");
+  } else if (key === "e" || key === "E") {
+    e.preventDefault();
+    actions.setPane("measure");
+    actions.setTool("circle");
+  } else if (key === "b" || key === "B") {
+    e.preventDefault();
+    actions.setPane("measure");
+    actions.setTool("arc");
+  } else if (key === "n" || key === "N") {
+    e.preventDefault();
+    actions.setPane("measure");
+    actions.setTool("angle");
+  } else if (key === "k" || key === "K") {
+    e.preventDefault();
+    actions.setPane("measure");
+    actions.setTool("marker");
   } else if (key === "m" || key === "M") {
     e.preventDefault();
     actions.setPane("measure");
@@ -50,9 +109,13 @@ export function handleStudioKeyDown(
   } else if (key === "s" || key === "S") {
     e.preventDefault();
     actions.toggleSnapping();
+  } else if (key === "o" || key === "O") {
+    e.preventDefault();
+    actions.cycleAngleLock();
   } else if (key === "Escape") {
     e.preventDefault();
     actions.clearPending();
+    actions.clearSelection?.();
     actions.setTool("none");
   } else if (key === "Enter") {
     if (actions.pendingLength > 0) {
