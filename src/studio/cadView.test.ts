@@ -14,7 +14,25 @@ const map = {
     unitBasis: 'block name WIN_1200MM', unitVerified: true, unitMismatch: false }],
   handles: { '9B': [100, 200, 160, 260], A1: [500.5, 90, 400, 40], bad: [1, 2] },
 };
-const good = { schema: 'xray.cad-view/v1', sourceSha256: sha, map, pdfBase64: Buffer.from(pdf).toString('base64'), pdfSha256: pdfSha };
+const presentationModel = {
+  schema: 'xray.presentation-model/v1',
+  source: { sha256: sha, name: 'source.dxf', units: 'mm' },
+  coordinateSystem: 'Source X/Y are plan coordinates; source Z is presentation height.',
+  presentationOnly: true,
+  heightBasis: 'assumed',
+  heightNote: 'Unspecified component heights are display assumptions.',
+  bounds: { min: [0, 0, 0], max: [900, 120, 2100] },
+  objects: [{ nodeId: 'door-1', type: 'DOOR_900', trade: 'openings', heightTier: 'needs-human',
+    box: [0, 0, 0, 900, 120, 2100],
+    source: { id: 'door-1', layer: 'DOORS', path: ['door-1'], attributes: { mark: 'D1' } } }],
+  byType: { DOOR_900: 1 },
+  roundtrip: { ok: true, byType: { DOOR_900: 1 }, mismatches: {} },
+};
+const good = {
+  schema: 'xray.cad-view/v1', sourceSha256: sha, map,
+  pdfBase64: Buffer.from(pdf).toString('base64'), pdfSha256: pdfSha,
+  presentationModel, presentationModelError: null,
+};
 const reply = (status: number, body: unknown) =>
   (async () => new Response(JSON.stringify(body), { status })) as unknown as typeof fetch;
 
@@ -49,6 +67,40 @@ test('requestCadView returns bytes and map for a hash-bound reply', async () => 
   assert.equal(view.map.pages[0].ratio, '1:20');
   assert.equal(view.takeoff, null, 'a reply without a takeoff yields none');
   assert.equal(view.takeoffError, null);
+  assert.equal(view.presentationModel?.source.sha256, sha);
+  assert.equal(view.presentationModel?.objects[0].source.attributes.mark, 'D1');
+});
+
+test('desktop CAD view uses the isolated Tauri read-view command and preserves source binding', async () => {
+  forgetCadViews();
+  const commands: Array<{ command: string; args?: Record<string, unknown> }> = [];
+  const view = await requestCadView(dxf, sha, {
+    fetcher: async () => { throw new Error('desktop should not use the web endpoint'); },
+    tauriInvoker: async (command, args) => {
+      commands.push({ command, args });
+      return good;
+    },
+  });
+  assert.equal(commands[0]?.command, 'xray_read_cad_view');
+  assert.equal(commands[0]?.args?.sourceSha256, sha);
+  assert.equal(typeof commands[0]?.args?.sourceBytesBase64, 'string');
+  assert.equal(typeof commands[0]?.args?.requestId, 'string');
+  assert.equal(view.sourceSha256, sha);
+  assert.equal(view.presentationModel?.source.sha256, sha);
+});
+
+test('an invalid or differently bound presentation model is dropped while the sheet survives', async () => {
+  const invalid = await requestCadView(dxf, sha, { fetcher: reply(200, { ...good, presentationModel: { ...presentationModel, byType: { DOOR_900: 4 } } }) });
+  assert.equal(invalid.presentationModel, null);
+  assert.match(invalid.presentationModelError ?? '', /did not match/);
+  assert.equal(invalid.pdfBytes.length > 0, true);
+
+  forgetCadViews();
+  const foreign = { ...presentationModel, source: { ...presentationModel.source, sha256: 'f'.repeat(64) } };
+  const mismatch = await requestCadView(dxf, sha, { fetcher: reply(200, { ...good, presentationModel: foreign }) });
+  assert.equal(mismatch.presentationModel, null);
+  assert.match(mismatch.presentationModelError ?? '', /did not match/);
+  assert.equal(mismatch.pdfBytes.length > 0, true);
 });
 
 test('the engine takeoff and its failure reason are carried through', async () => {

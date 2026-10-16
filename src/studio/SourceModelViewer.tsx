@@ -1,0 +1,347 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import type { PresentationModel, PresentationPart } from "./sourceModel.ts";
+
+type Props = {
+  model: PresentationModel | null;
+  planName: string;
+  message?: string | null;
+};
+
+type InstanceGroup = { mesh: THREE.InstancedMesh; parts: PresentationPart[]; color: string; selectedColor: string };
+type SceneControls = {
+  setView: (view: "plan" | "iso") => void;
+  fit: () => void;
+  setWireframe: (enabled: boolean) => void;
+  render: () => void;
+};
+
+const TYPE_COLOR_TOKENS = ["--color-model-part-one", "--color-model-part-two", "--color-model-part-three"];
+
+/** Interactive, source-bound CAD component view; it does not invent missing parts. */
+export function SourceModelViewer({ model, planName, message }: Props) {
+  const hostRef = useRef<HTMLDivElement>(null);
+  const controlsRef = useRef<SceneControls | null>(null);
+  const selectedRef = useRef<string | null>(null);
+  const groupsRef = useRef<InstanceGroup[]>([]);
+  const viewRef = useRef<"plan" | "iso">("iso");
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [view, setView] = useState<"plan" | "iso">("iso");
+  const [wireframe, setWireframe] = useState(false);
+  const [rendererError, setRendererError] = useState<string | null>(null);
+  const [search, setSearch] = useState("");
+
+  const selectedPart = useMemo(
+    () => model?.objects.find((part) => part.nodeId === selectedId) ?? null,
+    [model, selectedId],
+  );
+  const typeSummary = useMemo(() => {
+    if (!model) return "";
+    return Object.entries(model.byType)
+      .sort(([left], [right]) => left.localeCompare(right))
+      .map(([type, count]) => `${type} ${count}`)
+      .join(" · ");
+  }, [model]);
+  const searchResults = useMemo(() => {
+    const term = search.trim().toLocaleLowerCase();
+    if (!term || !model) return [];
+    return model.objects.filter((part) =>
+      `${part.type} ${part.nodeId} ${part.source.id} ${part.source.layer}`.toLocaleLowerCase().includes(term),
+    ).slice(0, 20);
+  }, [model, search]);
+
+  useEffect(() => { selectedRef.current = selectedId; }, [selectedId]);
+  useEffect(() => {
+    setSelectedId(null);
+    setSearch("");
+  }, [model?.source.sha256]);
+
+  useEffect(() => {
+    const host = hostRef.current;
+    if (!host || !model || model.objects.length === 0) return;
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance", preserveDrawingBuffer: true });
+    } catch {
+      setRendererError("This browser could not start the interactive 3D view. The source component list and evidence remain available below.");
+      return;
+    }
+    setRendererError(null);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(Math.max(host.clientWidth, 1), Math.max(host.clientHeight, 1));
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.05;
+    renderer.domElement.setAttribute(
+      "aria-label",
+      "Interactive CAD component model. Drag to orbit, scroll to zoom, and select a component to inspect its drawing source.",
+    );
+    host.replaceChildren(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(colorToken(host, "--color-model-canvas"));
+    const camera = new THREE.PerspectiveCamera(
+      42,
+      Math.max(host.clientWidth, 1) / Math.max(host.clientHeight, 1),
+      0.001,
+      1e14,
+    );
+    const center = new THREE.Vector3(
+      (model.bounds.min[0] + model.bounds.max[0]) / 2,
+      (model.bounds.min[2] + model.bounds.max[2]) / 2,
+      -(model.bounds.min[1] + model.bounds.max[1]) / 2,
+    );
+    const extent = Math.max(
+      model.bounds.max[0] - model.bounds.min[0],
+      model.bounds.max[1] - model.bounds.min[1],
+      model.bounds.max[2] - model.bounds.min[2],
+      1,
+    );
+    const positionCamera = (next: "plan" | "iso") => {
+      if (next === "plan") {
+        camera.up.set(0, 0, -1);
+        camera.position.set(center.x, center.y + extent * 2.8, center.z);
+      } else {
+        camera.up.set(0, 1, 0);
+        camera.position.set(center.x + extent * 1.55, center.y + extent * 1.15, center.z + extent * 1.7);
+      }
+      camera.lookAt(center);
+      camera.updateProjectionMatrix();
+    };
+    const fit = () => positionCamera(viewRef.current);
+
+    scene.add(new THREE.HemisphereLight(colorToken(host, "--color-card"), colorToken(host, "--color-muted"), 2.0));
+    const key = new THREE.DirectionalLight(colorToken(host, "--color-card"), 3.0);
+    key.position.set(center.x + extent, center.y + extent * 2, center.z + extent * 1.5);
+    scene.add(key);
+    const fill = new THREE.DirectionalLight(colorToken(host, "--color-model-part-two"), 1.2);
+    fill.position.set(center.x - extent, center.y + extent * 0.7, center.z - extent);
+    scene.add(fill);
+
+    const grid = new THREE.GridHelper(extent * 1.8, 20, colorToken(host, "--color-heading-line"), colorToken(host, "--color-line"));
+    grid.position.set(center.x, model.bounds.min[2], center.z);
+    scene.add(grid);
+
+    const partsByType = new Map<string, PresentationPart[]>();
+    for (const part of model.objects) {
+      const parts = partsByType.get(part.type) ?? [];
+      parts.push(part);
+      partsByType.set(part.type, parts);
+    }
+    const instanceGroups: InstanceGroup[] = [];
+    const boxGeometry = new THREE.BoxGeometry(1, 1, 1);
+    const typeNames = [...partsByType.keys()].sort((left, right) => left.localeCompare(right));
+    typeNames.forEach((type, typeIndex) => {
+      const parts = partsByType.get(type)!;
+      const groupColor = colorToken(host, TYPE_COLOR_TOKENS[typeIndex % TYPE_COLOR_TOKENS.length]);
+      const material = new THREE.MeshStandardMaterial({
+        color: colorToken(host, "--color-card"),
+        roughness: 0.78,
+        metalness: 0.02,
+        wireframe,
+      });
+      const mesh = new THREE.InstancedMesh(boxGeometry, material, parts.length);
+      mesh.name = type;
+      const transform = new THREE.Object3D();
+      const normalColor = new THREE.Color(groupColor);
+      parts.forEach((part, index) => {
+        const [x0, y0, z0, x1, y1, z1] = part.box;
+        transform.position.set((x0 + x1) / 2, (z0 + z1) / 2, -(y0 + y1) / 2);
+        transform.scale.set(x1 - x0, z1 - z0, y1 - y0);
+        transform.updateMatrix();
+        mesh.setMatrixAt(index, transform.matrix);
+        mesh.setColorAt(index, part.nodeId === selectedRef.current ? new THREE.Color(colorToken(host, "--color-action")) : normalColor);
+      });
+      mesh.instanceMatrix.needsUpdate = true;
+      if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+      scene.add(mesh);
+      instanceGroups.push({ mesh, parts, color: groupColor, selectedColor: colorToken(host, "--color-action") });
+    });
+    groupsRef.current = instanceGroups;
+
+    const orbit = new OrbitControls(camera, renderer.domElement);
+    orbit.target.copy(center);
+    orbit.enableDamping = true;
+    orbit.dampingFactor = 0.075;
+    orbit.minDistance = Math.max(extent * 0.04, 0.001);
+    orbit.maxDistance = extent * 25;
+    positionCamera(viewRef.current);
+    orbit.update();
+
+    const setView = (next: "plan" | "iso") => {
+      viewRef.current = next;
+      positionCamera(next);
+      orbit.target.copy(center);
+      orbit.update();
+    };
+    const setWireframeMode = (enabled: boolean) => {
+      for (const group of instanceGroups) {
+        if (group.mesh.material instanceof THREE.MeshStandardMaterial) {
+          group.mesh.material.wireframe = enabled;
+        }
+      }
+    };
+    let pendingFrame = 0;
+    const draw = () => {
+      if (pendingFrame) return;
+      pendingFrame = requestAnimationFrame(() => {
+        pendingFrame = 0;
+        const moving = orbit.update();
+        renderer.render(scene, camera);
+        if (moving) draw();
+      });
+    };
+    orbit.addEventListener("change", draw);
+    controlsRef.current = { setView, fit, setWireframe: setWireframeMode, render: draw };
+
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    const selectPart = (event: MouseEvent) => {
+      const rect = renderer.domElement.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      pointer.set(
+        ((event.clientX - rect.left) / rect.width) * 2 - 1,
+        -((event.clientY - rect.top) / rect.height) * 2 + 1,
+      );
+      raycaster.setFromCamera(pointer, camera);
+      const hit = raycaster.intersectObjects(instanceGroups.map((group) => group.mesh), false)[0];
+      if (!hit || hit.instanceId === undefined) return;
+      const group = instanceGroups.find((entry) => entry.mesh === hit.object);
+      const part = group?.parts[hit.instanceId];
+      if (part) setSelectedId(part.nodeId);
+    };
+    renderer.domElement.addEventListener("click", selectPart);
+
+    const resize = new ResizeObserver(() => {
+      const width = host.clientWidth;
+      const height = host.clientHeight;
+      if (width < 1 || height < 1) return;
+      camera.aspect = width / height;
+      camera.updateProjectionMatrix();
+      renderer.setSize(width, height);
+      draw();
+    });
+    resize.observe(host);
+    draw();
+
+    return () => {
+      if (pendingFrame) cancelAnimationFrame(pendingFrame);
+      resize.disconnect();
+      orbit.removeEventListener("change", draw);
+      renderer.domElement.removeEventListener("click", selectPart);
+      orbit.dispose();
+      controlsRef.current = null;
+      groupsRef.current = [];
+      scene.traverse((object) => {
+        if (object instanceof THREE.Mesh || object instanceof THREE.InstancedMesh) {
+          object.geometry.dispose();
+          const materials = Array.isArray(object.material) ? object.material : [object.material];
+          materials.forEach((entry) => entry.dispose());
+        } else if (object instanceof THREE.GridHelper) {
+          object.geometry.dispose();
+          const materials = Array.isArray(object.material) ? object.material : [object.material];
+          materials.forEach((entry) => entry.dispose());
+        }
+      });
+      renderer.dispose();
+      renderer.domElement.remove();
+    };
+  }, [model]);
+
+  useEffect(() => {
+    for (const group of groupsRef.current) {
+      group.parts.forEach((part, index) => {
+        const color = part.nodeId === selectedId
+          ? new THREE.Color(group.selectedColor)
+          : new THREE.Color(group.color);
+        group.mesh.setColorAt(index, color);
+      });
+      if (group.mesh.instanceColor) group.mesh.instanceColor.needsUpdate = true;
+    }
+    selectedRef.current = selectedId;
+    controlsRef.current?.render();
+  }, [model, selectedId]);
+
+  function changeView(next: "plan" | "iso") {
+    viewRef.current = next;
+    setView(next);
+    controlsRef.current?.setView(next);
+  }
+
+  function changeWireframe() {
+    setWireframe((current) => {
+      const next = !current;
+      controlsRef.current?.setWireframe(next);
+      controlsRef.current?.render();
+      return next;
+    });
+  }
+
+  function exportPng() {
+    const canvas = hostRef.current?.querySelector("canvas");
+    if (!canvas) return;
+    canvas.toBlob((blob) => {
+      if (!blob) return;
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `${planName.replace(/[^a-z0-9-_]+/gi, "-")}-source-model.png`;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }, "image/png");
+  }
+
+  if (!model || model.objects.length === 0) {
+    return <section className="flex min-h-96 flex-col items-center justify-center rounded-panel border border-line bg-paper p-8 text-center text-ink">
+      <p className="kicker">Source model</p>
+      <h2 className="mt-3 text-xl font-semibold">No placed CAD components to show</h2>
+      <p className="mt-2 max-w-xl text-sm text-muted">
+        {message ?? "This drawing contains no source-linked placed components. The model stays empty instead of inventing a building; its sheets and measurements remain available."}
+      </p>
+    </section>;
+  }
+
+  return <section className="flex min-h-96 min-w-0 flex-1 flex-col overflow-hidden rounded-panel border border-line bg-paper text-ink" aria-label="Source-linked 3D model">
+    <header className="flex flex-wrap items-center gap-2 border-b border-line px-3 py-2.5">
+      <div className="min-w-0 flex-1">
+        <h2 className="kicker">Source-linked model · {model.objects.length.toLocaleString()} parts</h2>
+        <p className="truncate text-xs text-muted" title={typeSummary}>{typeSummary || "No component types"}</p>
+      </div>
+      <button type="button" className="pill" aria-pressed={view === "iso"} onClick={() => changeView("iso")}>Isometric</button>
+      <button type="button" className="pill" aria-pressed={view === "plan"} onClick={() => changeView("plan")}>Plan</button>
+      <button type="button" className="pill" aria-pressed={wireframe} onClick={changeWireframe}>{wireframe ? "Solid" : "Wireframe"}</button>
+      <button type="button" className="pill" onClick={() => { controlsRef.current?.fit(); controlsRef.current?.render(); }}>Fit</button>
+      <button type="button" className="pill" onClick={exportPng}>PNG</button>
+    </header>
+    <div className="relative min-h-80 flex-1">
+      <div ref={hostRef} className="absolute inset-0" />
+      {rendererError && <p role="status" className="absolute inset-x-3 top-3 rounded-panel bg-card/95 p-3 text-sm">{rendererError}</p>}
+      <p className="pointer-events-none absolute bottom-2 left-2 rounded-panel bg-card/90 px-2 py-1 text-xs text-muted">Drag to orbit · scroll to zoom · select a part to inspect its source</p>
+    </div>
+    <footer className="grid gap-2 border-t border-line px-3 py-2.5 text-xs sm:grid-cols-2">
+      <div><span className="kicker">Drawing</span><p className="truncate" title={planName}>{planName}</p></div>
+      <div><span className="kicker">Component</span><p>{selectedPart ? `${selectedPart.type} · ${selectedPart.source.layer || "unlayered"} · ${selectedPart.source.id}` : "Select a component to inspect its source link."}</p></div>
+      {selectedPart && <p className="text-muted sm:col-span-2">
+        Height: {selectedPart.heightTier === "given" ? "supplied by the drawing" : "display assumption"}. Geometry is for viewing and does not change takeoff quantities.
+      </p>}
+      <div className="sm:col-span-2">
+        <label className="flex flex-wrap items-center gap-2">
+          <span className="kicker">Find a source component</span>
+          <input className="min-w-48 flex-1 rounded-panel border border-line bg-field px-2 py-1.5 text-field-ink" type="search" maxLength={120} value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Type a type, id, or layer" />
+        </label>
+        {search.trim().length >= 1 && <div className="mt-2 flex max-h-24 flex-wrap gap-1 overflow-auto" aria-label="Matching source components">
+          {searchResults.length > 0 ? searchResults.map((part) => <button key={part.nodeId} type="button" className="pill" aria-pressed={selectedId === part.nodeId} onClick={() => setSelectedId(part.nodeId)}>
+            {part.type} · {part.source.layer || part.source.id}
+          </button>) : <span className="text-muted">No matching source component.</span>}
+          {searchResults.length === 20 && <span className="self-center text-muted">Showing up to 20 matches.</span>}
+        </div>}
+      </div>
+      {message && <p role="status" className="text-muted sm:col-span-2">{message}</p>}
+    </footer>
+  </section>;
+}
+
+function colorToken(element: HTMLElement, name: string): string {
+  return getComputedStyle(element).getPropertyValue(name).trim() || "white";
+}

@@ -54,12 +54,12 @@ async function importDesktopPlan(): Promise<ImportedPlan> {
       "The desktop file metadata did not match its inspected plan contents.",
     );
   }
-  return {
+  return attachCadView({
     ...imported,
     note: payload.takeoff
       ? `${imported.note} Local takeoff completed.`
       : `${imported.note} Local takeoff is not available yet.`,
-  };
+  });
 }
 
 async function importWebPlan(): Promise<ImportedPlan> {

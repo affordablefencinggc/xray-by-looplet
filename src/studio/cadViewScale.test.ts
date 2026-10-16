@@ -135,7 +135,8 @@ describe("attachCadView at import", () => {
     note: "Imported.",
   });
   const view = {
-    sourceSha256: DXF_SHA, pdfSha256: PDF_SHA, pdfBytes: new Uint8Array([2]), takeoff: null, takeoffError: null, linework: null,
+    sourceSha256: DXF_SHA, pdfSha256: PDF_SHA, pdfBytes: new Uint8Array([2]), takeoff: null, takeoffError: null,
+    presentationModel: null, presentationModelError: null, linework: null,
     map: { kind: "cad", source: "plan.dxf", handles: {},
       pages: [{ n: 1, widthPt: 1, heightPt: 1, ratio: "1:50", mmPerPt: MM_PER_PT, unit: "mm", unitBasis: "block name DOOR_900MM", unitVerified: true, unitMismatch: false }] },
   } satisfies CadView;

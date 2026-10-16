@@ -6,7 +6,8 @@ Request  (one JSON object on stdin):
 Response (one JSON object on stdout):
     {"schema": "xray.cad-view/v1", "sourceSha256": "...", "map": {...},
      "pdfBase64": "...", "pdfSha256": "...",
-     "takeoff": {...} | null, "takeoffError": "..." | null}
+     "takeoff": {...} | null, "takeoffError": "..." | null,
+     "presentationModel": {...} | null, "presentationModelError": "..." | null}
     or {"error": "<user-safe message>"}
 
 The PDF is a *view*: it lets the studio show, measure on and cite a CAD sheet.
@@ -59,7 +60,7 @@ def _decode(request: dict) -> tuple[bytes, str]:
     return content, digest
 
 
-def _takeoff(source: Path) -> tuple[dict | None, str | None]:
+def _takeoff(source: Path, source_digest: str) -> tuple[dict | None, str | None, dict | None, str | None]:
     """Run the deterministic takeoff on the original DXF.
 
     Returns (result, None) or (None, user-safe reason). Never raises: a takeoff
@@ -70,14 +71,30 @@ def _takeoff(source: Path) -> tuple[dict | None, str | None]:
 
         result = engine.run(str(source))
     except Exception:  # noqa: BLE001 - mapped to a safe message
-        return None, "The engine could not read quantities from this drawing."
+        reason = "The engine could not read quantities from this drawing."
+        return None, reason, None, "The presentation model could not be created."
     document = dict(result.get("document") or {})
     document["path"] = "source.dxf"  # never leak the temporary path
     kept = {key: result[key] for key in ("engine", "quantities", "checks", "review") if key in result}
     kept["document"] = document
     # CAD evidence is entity handles, resolved through the sheet map, not text boxes.
     kept["entities"] = []
-    return kept, None
+
+    # The model consumes the same source symbols as the takeoff. It remains a
+    # presentation artifact and never becomes an input to quantity derivation.
+    presentation_model = None
+    model_error = None
+    try:
+        from xray.presentation_model import build_presentation_model
+
+        model_input = {**result, "document": document}
+        presentation_model = build_presentation_model(model_input)
+        if presentation_model["source"]["sha256"] != source_digest:
+            raise ValueError("model source binding mismatch")
+    except Exception:  # noqa: BLE001 - model failure must not hide the sheet or takeoff
+        presentation_model = None
+        model_error = "The source-linked presentation model could not be created."
+    return kept, None, presentation_model, model_error
 
 
 def inspect(request: dict) -> dict:
@@ -97,7 +114,7 @@ def inspect(request: dict) -> dict:
         except Exception as error:  # a malformed file must not leak a traceback
             raise CadViewError("This file could not be read as a DXF drawing.") from error
         pdf = out.read_bytes()
-        takeoff, takeoff_error = _takeoff(src)
+        takeoff, takeoff_error, presentation_model, presentation_model_error = _takeoff(src, digest)
     view_map["source"] = "source.dxf"
     return {
         "schema": SCHEMA,
@@ -108,7 +125,24 @@ def inspect(request: dict) -> dict:
         "pdfSha256": hashlib.sha256(pdf).hexdigest(),
         "takeoff": takeoff,
         "takeoffError": takeoff_error,
+        "presentationModel": presentation_model,
+        "presentationModelError": presentation_model_error,
     }
+
+
+def encode_response(result: dict) -> bytes:
+    """Serialize one bounded response, shedding only optional geometry first."""
+    encoded = json.dumps(result, separators=(",", ":"), allow_nan=False).encode("utf-8")
+    if len(encoded) > MAX_RESPONSE and result.get("linework"):
+        result["linework"] = {"lines": [], "points": [], "truncated": True}
+        encoded = json.dumps(result, separators=(",", ":"), allow_nan=False).encode("utf-8")
+    if len(encoded) > MAX_RESPONSE and result.get("presentationModel"):
+        result["presentationModel"] = None
+        result["presentationModelError"] = "The presentation model exceeds the response size limit."
+        encoded = json.dumps(result, separators=(",", ":"), allow_nan=False).encode("utf-8")
+    if len(encoded) > MAX_RESPONSE:
+        raise CadViewError("This drawing is too large to draw as a single sheet.")
+    return encoded
 
 
 def main() -> int:
@@ -121,14 +155,7 @@ def main() -> int:
         except ValueError as error:
             raise CadViewError("Invalid CAD view request.") from error
         result = inspect(request)
-        encoded = json.dumps(result, separators=(",", ":"), allow_nan=False)
-        if len(encoded.encode()) > MAX_RESPONSE and result.get("linework"):
-            # Snap geometry is optional: shed it before refusing a sheet that fits without it.
-            result["linework"] = {"lines": [], "points": [], "truncated": True}
-            encoded = json.dumps(result, separators=(",", ":"), allow_nan=False)
-        if len(encoded.encode()) > MAX_RESPONSE:
-            raise CadViewError("This drawing is too large to draw as a single sheet.")
-        print(encoded)
+        print(encode_response(result).decode("utf-8"))
     except Exception as error:  # noqa: BLE001 - mapped to a safe message
         message = str(error) if isinstance(error, CadViewError) else "The CAD view could not be created."
         print(json.dumps({"error": message}))

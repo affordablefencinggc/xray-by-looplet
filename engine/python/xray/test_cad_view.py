@@ -46,6 +46,9 @@ def test_returns_a_hash_bound_pdf_and_map():
     pdf = base64.b64decode(result["pdfBase64"])
     assert pdf.startswith(b"%PDF-")
     assert result["pdfSha256"] == hashlib.sha256(pdf).hexdigest()
+    assert result["presentationModel"]["schema"] == "xray.presentation-model/v1"
+    assert result["presentationModel"]["source"]["sha256"] == result["sourceSha256"]
+    assert result["presentationModel"]["presentationOnly"] is True
     page = result["map"]["pages"][0]
     assert page["unit"] == "mm" and page["mmPerPt"] > 0
     assert result["map"]["handles"], "evidence handles must be present"
@@ -114,12 +117,20 @@ def test_returns_the_native_takeoff_beside_the_sheet():
     # evidence is an entity handle that the sheet map resolves to a box
     evidence = items["DOOR_900MM"]["evidence"]
     assert evidence and all(h.split("/")[0] in result["map"]["handles"] for h in evidence)
+    model = result["presentationModel"]
+    assert model["byType"] == {"DOOR_900MM": 1}
+    assert model["objects"][0]["heightTier"] == "needs-human"
+    assert model["objects"][0]["source"]["id"] == model["objects"][0]["nodeId"]
+    assert model["roundtrip"]["ok"] is True
 
 
 def test_takeoff_never_leaks_the_temporary_path():
-    document = cad_view.inspect(_request(_dxf_bytes()))["takeoff"]["document"]
+    result = cad_view.inspect(_request(_dxf_bytes()))
+    document = result["takeoff"]["document"]
     assert document["path"] == "source.dxf"
     assert "xray-cadview-" not in json.dumps(document)
+    assert result["presentationModel"]["source"]["name"] == "source.dxf"
+    assert "xray-cadview-" not in json.dumps(result["presentationModel"])
 
 
 def test_the_sheet_survives_a_takeoff_failure(monkeypatch):
@@ -132,8 +143,26 @@ def test_the_sheet_survives_a_takeoff_failure(monkeypatch):
     result = cad_view.inspect(_request(_dxf_bytes()))
     assert result["takeoff"] is None
     assert result["takeoffError"] == "The engine could not read quantities from this drawing."
+    assert result["presentationModel"] is None
+    assert result["presentationModelError"] == "The presentation model could not be created."
     assert "secret" not in json.dumps(result)
     assert base64.b64decode(result["pdfBase64"]).startswith(b"%PDF-")
+
+
+def test_presentation_model_failure_does_not_hide_sheet_or_takeoff(monkeypatch):
+    from xray import presentation_model
+
+    monkeypatch.setattr(
+        presentation_model,
+        "build_presentation_model",
+        lambda *_args, **_kwargs: (_ for _ in ()).throw(RuntimeError("private details")),
+    )
+    result = cad_view.inspect(_request(_dxf_bytes()))
+    assert result["takeoff"] is not None
+    assert result["takeoffError"] is None
+    assert result["presentationModel"] is None
+    assert result["presentationModelError"] == "The source-linked presentation model could not be created."
+    assert "private details" not in json.dumps(result)
 
 
 def test_response_is_deterministic():

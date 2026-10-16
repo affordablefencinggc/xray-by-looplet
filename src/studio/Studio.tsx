@@ -44,6 +44,8 @@ import { SourceAreaEditor } from "./SourceAreaEditor";
 import { measureSourceArea, measureSourcePerimeter } from "./sourceAreaMeasurement";
 import { invalidateModelViews } from "./modelViewSnapshot";
 import { SourceBuildingViewer } from "./SourceBuildingViewer";
+import { SourceModelViewer } from "./SourceModelViewer";
+import { useCadViewFor } from "./useCadView";
 import { SourceTakeoffPanel } from "./SourceTakeoffPanel";
 import { ConnectionTrialPanel, OpenConnectionTrial } from "./ConnectionTrialPanel";
 import { ProjectMaterialsPanel } from "./ProjectMaterialsPanel";
@@ -1091,7 +1093,40 @@ function DemonstrationComponentsPane() {
 }
 
 function ModelPane() {
-  return <SourceBuildingViewer />;
+  const s = useStudio();
+  const binary = s.activePlanBinary;
+  const cad = useCadViewFor(binary);
+  const [mode, setMode] = useState<"source" | "building">("source");
+  const document = s.job.documents.find((item) => item.id === s.job.activeDocumentId);
+  const drawingName = document?.name ?? s.job.name;
+
+  return <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-2.5">
+    <nav className="flex flex-wrap items-center gap-2" role="tablist" aria-label="Model views">
+      <button type="button" className={`pill ${mode === "source" ? "on" : ""}`} role="tab" aria-selected={mode === "source"} onClick={() => setMode("source")}>
+        Source-linked components
+      </button>
+      <button type="button" className={`pill ${mode === "building" ? "on" : ""}`} role="tab" aria-selected={mode === "building"} onClick={() => setMode("building")}>
+        Existing building visualisation
+      </button>
+    </nav>
+    {mode === "building" ? <SourceBuildingViewer /> : cad.status === "loading" ? (
+      <section className="flex min-h-96 flex-1 items-center justify-center rounded-panel border border-line bg-paper p-8 text-center" role="status">
+        <div><p className="kicker">Source model</p><h2 className="mt-3 text-lg font-semibold">Reading components from {drawingName}</h2><p className="mt-2 text-sm text-muted">The drawing is checked against its saved source identity before display.</p></div>
+      </section>
+    ) : cad.status === "error" ? (
+      <section className="flex min-h-96 flex-1 flex-col items-center justify-center rounded-panel border border-line bg-paper p-8 text-center" role="alert">
+        <p className="kicker">Source model unavailable</p><h2 className="mt-3 text-lg font-semibold">The drawing could not be verified for this view</h2><p className="mt-2 max-w-xl text-sm text-muted">{cad.error}</p>
+      </section>
+    ) : (
+      <SourceModelViewer
+        model={cad.view?.presentationModel ?? null}
+        planName={drawingName}
+        message={cad.view?.presentationModelError ?? (binary?.kind === "dxf" && cad.status === "none"
+          ? "This CAD sheet has no saved engine view yet. Re-import it to generate a source-linked model from its own components."
+          : null)}
+      />
+    )}
+  </div>;
 }
 
 function Stage() {

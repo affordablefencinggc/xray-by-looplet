@@ -13,7 +13,9 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import os
 import sys
+import tempfile
 from pathlib import Path
 
 from xray import ENGINE_NAME, __version__
@@ -58,6 +60,11 @@ def _build_parser() -> argparse.ArgumentParser:
                        help="read one bounded UTF-8 JSON request from stdin")
     bom_p.add_argument("--result", required=True, metavar="PATH",
                        help="absent result file in the host working directory")
+    view_p = sub.add_parser("read-view", help="draw a hash-bound DXF sheet for the desktop viewer")
+    view_p.add_argument("--request-stdin", action="store_true", required=True,
+                        help="read one bounded CAD view request from stdin")
+    view_p.add_argument("--result", required=True, metavar="PATH",
+                        help="absent result file in the host working directory")
     run_p = sub.add_parser("run", help="run a takeoff on a plan PDF")
     run_p.add_argument("pdf", help="path to the plan PDF")
     run_p.add_argument("--out", default=None, metavar="DIR",
@@ -130,6 +137,8 @@ def main(argv=None) -> int:
     if args.cmd == "job-to-bom":
         from xray.bom_protocol import run_job_to_bom
         return run_job_to_bom(sys.stdin.buffer, args.result)
+    if args.cmd == "read-view":
+        return _read_view(sys.stdin.buffer, Path(args.result))
     if args.cmd != "run":  # pragma: no cover - argparse enforces this
         return 2
     if args.model_height is not None and not args.model:
@@ -227,3 +236,36 @@ def main(argv=None) -> int:
         report_path.write_text(render_quote_html(result), encoding="utf-8")
         print(f"wrote    : {report_path}")
     return 0
+
+
+def _read_view(stdin, result_path: Path) -> int:
+    """Desktop sidecar entry for the read-only, source-bound CAD view."""
+    from xray.cad_view import CadViewError, MAX_REQUEST, encode_response, inspect
+
+    try:
+        raw = stdin.read(MAX_REQUEST + 1)
+        if len(raw) > MAX_REQUEST:
+            raise CadViewError("Request too large.")
+        try:
+            request = json.loads(raw)
+        except (TypeError, ValueError) as error:
+            raise CadViewError("Invalid CAD view request.") from error
+        result = inspect(request)
+        encoded = encode_response(result)
+        # The host owns this private scratch directory and expects a bounded,
+        # single result file. Write through a sibling temp file, then replace.
+        result_path.parent.mkdir(parents=True, exist_ok=True)
+        fd, temporary = tempfile.mkstemp(prefix="xray-view-", suffix=".tmp", dir=result_path.parent)
+        try:
+            with os.fdopen(fd, "wb") as stream:
+                stream.write(encoded)
+                stream.flush()
+                os.fsync(stream.fileno())
+            os.replace(temporary, result_path)
+        finally:
+            Path(temporary).unlink(missing_ok=True)
+        return 0
+    except Exception as error:  # noqa: BLE001 - never leak parser paths or tracebacks
+        message = str(error) if isinstance(error, CadViewError) else "The CAD view could not be created."
+        print(f"error: {message}", file=sys.stderr)
+        return 1

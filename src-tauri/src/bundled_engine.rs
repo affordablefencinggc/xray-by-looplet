@@ -72,6 +72,9 @@ impl CommandFactory for SelectedEngine {
     fn command(&self, invocation: &Invocation) -> Result<Command, TransportError> {
         self.runner()?.command(invocation)
     }
+    fn cad_view_command(&self, invocation: &Invocation) -> Result<Command, TransportError> {
+        self.runner()?.cad_view_command(invocation)
+    }
     fn status_command(&self) -> Result<Command, TransportError> {
         self.runner()?.status_command()
     }
@@ -173,7 +176,7 @@ mod tests {
             engine.status_command().unwrap().get_program(),
             exe.as_os_str()
         );
-        // Both transport methods construct through the same checked runner.
+        // Every operation is routed through the same checked executable.
         let invocation = Invocation {
             scratch_dir: root.clone(),
             result_path: root.join("result.json"),
@@ -181,6 +184,12 @@ mod tests {
         assert_eq!(
             engine.command(&invocation).unwrap().get_program(),
             exe.as_os_str()
+        );
+        let view_command = engine.cad_view_command(&invocation).unwrap();
+        assert_eq!(view_command.get_program(), exe.as_os_str());
+        assert_eq!(
+            view_command.get_args().next(),
+            Some(std::ffi::OsStr::new("read-view"))
         );
         std::fs::remove_dir_all(root).unwrap();
     }

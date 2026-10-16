@@ -26,13 +26,23 @@ use std::sync::{
 use tauri::{AppHandle, Manager, RunEvent, State, WindowEvent};
 use tauri_plugin_dialog::DialogExt;
 use xray_engine_host::{
-    engine_status_with, run_bom_with, verify_source_sha256, CancellationToken, TransportError,
-    DEFAULT_LIMITS,
+    engine_status_with, run_bom_with, run_cad_view_with, verify_source_sha256, CancellationToken,
+    TransportError, TransportLimits, DEFAULT_LIMITS,
 };
 
 const MAX_PLAN_BYTES: u64 = 100 * 1024 * 1024;
 const MAX_PLAN_BASE64_BYTES: usize = (MAX_PLAN_BYTES as usize).div_ceil(3) * 4;
 const MAX_BOM_REQUEST_BYTES: usize = 1_048_576;
+const MAX_CAD_VIEW_BYTES: usize = 30 * 1024 * 1024;
+const MAX_CAD_VIEW_BASE64_BYTES: usize = MAX_CAD_VIEW_BYTES.div_ceil(3) * 4;
+const CAD_VIEW_LIMITS: TransportLimits = TransportLimits {
+    max_request_bytes: 42 * 1024 * 1024,
+    max_stdout_bytes: 64 * 1024,
+    max_stderr_bytes: 64 * 1024,
+    max_response_bytes: 26 * 1024 * 1024,
+    execution_duration: std::time::Duration::from_secs(60),
+    cancellation_grace: std::time::Duration::from_secs(2),
+};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 struct PlanMetadata {
@@ -134,6 +144,60 @@ impl BomRunner for ProductionBomRunner {
 struct BomInvocationState {
     runner: Arc<dyn BomRunner>,
     active: Mutex<HashMap<String, InvocationCancellation>>,
+}
+
+#[derive(Default)]
+struct CadViewInvocationState {
+    active: Mutex<HashMap<String, CancellationToken>>,
+}
+
+impl CadViewInvocationState {
+    fn register(&self, request_id: String, token: CancellationToken) -> bool {
+        let mut active = self
+            .active
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner());
+        if !active.is_empty() || active.contains_key(&request_id) {
+            return false;
+        }
+        active.insert(request_id, token);
+        true
+    }
+
+    fn cancel(&self, request_id: &str) -> bool {
+        let token = self
+            .active
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner())
+            .get(request_id)
+            .cloned();
+        if let Some(token) = token {
+            token.cancel();
+            true
+        } else {
+            false
+        }
+    }
+
+    fn finish(&self, request_id: &str) {
+        self.active
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner())
+            .remove(request_id);
+    }
+
+    fn cancel_all(&self) {
+        let tokens: Vec<_> = self
+            .active
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner())
+            .values()
+            .cloned()
+            .collect();
+        for token in tokens {
+            token.cancel();
+        }
+    }
 }
 
 impl BomInvocationState {
@@ -549,6 +613,68 @@ async fn xray_run_bom(
 }
 
 #[tauri::command]
+async fn xray_read_cad_view(
+    app: AppHandle,
+    state: State<'_, CadViewInvocationState>,
+    request_id: String,
+    source_sha256: String,
+    source_bytes_base64: String,
+) -> Result<Value, String> {
+    if request_id.is_empty()
+        || request_id.chars().count() > 160
+        || request_id.chars().any(char::is_control)
+        || source_sha256.len() != 64
+        || !source_sha256
+            .bytes()
+            .all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte))
+        || source_bytes_base64.is_empty()
+        || source_bytes_base64.len() > MAX_CAD_VIEW_BASE64_BYTES
+    {
+        return Err("The source drawing request is invalid or too large.".into());
+    }
+    let cancellation = CancellationToken::default();
+    if !state.register(request_id.clone(), cancellation.clone()) {
+        return Err("A CAD sheet is already being drawn. Try again in a moment.".into());
+    }
+    let engine = Arc::clone(app.state::<Arc<bundled_engine::SelectedEngine>>().inner());
+    let request_id_for_worker = request_id.clone();
+    let expected_sha256 = source_sha256.clone();
+    let result = tauri::async_runtime::spawn_blocking(move || {
+        verify_source_bytes(&source_bytes_base64, &expected_sha256, SourceKind::Dxf)
+            .map_err(|error| error.safe_message.to_string())?;
+        let request = serde_json::to_vec(&serde_json::json!({
+            "dxfBase64": source_bytes_base64,
+            "sha256": expected_sha256,
+        }))
+        .map_err(|_| "The source drawing request could not be prepared.".to_string())?;
+        run_cad_view_with(
+            engine.as_ref(),
+            &request,
+            &expected_sha256,
+            cancellation,
+            CAD_VIEW_LIMITS,
+            &std::env::temp_dir(),
+        )
+        .map_err(|error| error.safe_message.to_string())
+    })
+    .await
+    .unwrap_or_else(|_| Err("The CAD sheet worker stopped unexpectedly.".into()));
+    state.finish(&request_id_for_worker);
+    result
+}
+
+#[tauri::command]
+fn xray_cancel_cad_view(state: State<'_, CadViewInvocationState>, request_id: String) -> bool {
+    if request_id.is_empty()
+        || request_id.chars().count() > 160
+        || request_id.chars().any(char::is_control)
+    {
+        return false;
+    }
+    state.cancel(&request_id)
+}
+
+#[tauri::command]
 fn xray_cancel_bom(state: State<'_, BomInvocationState>, request_id: String) -> bool {
     if request_id.is_empty()
         || request_id.chars().count() > 160
@@ -694,6 +820,7 @@ pub fn run() {
         .manage(assistant_ai::AssistantAiState::default())
         .manage(minimax_ai::MinimaxState::default())
         .manage(cad::CadState::default())
+        .manage(CadViewInvocationState::default())
         .plugin(tauri_plugin_dialog::init())
         .setup(|app| {
             let engine = Arc::new(bundled_engine::SelectedEngine::new(
@@ -721,6 +848,7 @@ pub fn run() {
             }
             if matches!(event, WindowEvent::CloseRequested { .. }) {
                 window.state::<BomInvocationState>().cancel_all();
+                window.state::<CadViewInvocationState>().cancel_all();
                 window.state::<cad::CadState>().cancel_all();
                 window
                     .state::<assistant_ai::AssistantAiState>()
@@ -749,6 +877,8 @@ pub fn run() {
             xray_bom_status,
             xray_run_bom,
             xray_cancel_bom,
+            xray_read_cad_view,
+            xray_cancel_cad_view,
             xray_import_plan
         ])
         .build(tauri::generate_context!())
@@ -756,6 +886,7 @@ pub fn run() {
         .run(|app, event| {
             if matches!(event, RunEvent::ExitRequested { .. } | RunEvent::Exit) {
                 app.state::<BomInvocationState>().cancel_all();
+                app.state::<CadViewInvocationState>().cancel_all();
                 app.state::<cad::CadState>().cancel_all();
                 app.state::<assistant_ai::AssistantAiState>().cancel_all();
             }
@@ -768,6 +899,21 @@ mod tests {
     use sha2::{Digest, Sha256};
     use std::fs::{create_dir_all, remove_dir_all, write, OpenOptions};
     use std::path::PathBuf;
+
+    #[test]
+    fn cad_view_invocation_is_single_flight_cancellable_and_released() {
+        let state = CadViewInvocationState::default();
+        let token = CancellationToken::default();
+        assert!(state.register("view-1".into(), token.clone()));
+        assert!(!state.register("view-2".into(), CancellationToken::default()));
+        assert!(state.cancel("view-1"));
+        assert!(!state.cancel("missing"));
+        state.finish("view-1");
+        assert!(state.register("view-2".into(), CancellationToken::default()));
+        state.cancel_all();
+        state.finish("view-2");
+        assert!(state.active.lock().unwrap().is_empty());
+    }
     use std::sync::atomic::{AtomicUsize, Ordering as AtomicOrdering};
     use std::thread;
     use std::time::Duration;

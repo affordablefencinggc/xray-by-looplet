@@ -140,6 +140,17 @@ pub struct Invocation {
 /// Sole process-construction seam. Tests inject only harmless test processes.
 pub trait CommandFactory: Send + Sync {
     fn command(&self, invocation: &Invocation) -> Result<Command, TransportError>;
+    /// Separate source-sheet operation. Implementations must invoke the same
+    /// attested engine executable as `command`, with its fixed `read-view`
+    /// subcommand; callers never supply executable names or arguments.
+    fn cad_view_command(&self, _invocation: &Invocation) -> Result<Command, TransportError> {
+        Err(error(
+            TransportCode::UnsupportedContract,
+            TransportStage::Preflight,
+            false,
+            "The local engine does not support source-sheet views.",
+        ))
+    }
     fn status_command(&self) -> Result<Command, TransportError>;
 }
 
@@ -165,6 +176,19 @@ impl CommandFactory for ConfiguredRunner {
         command.creation_flags(0x08000000); // CREATE_NO_WINDOW retains redirected stdin/stdout.
         command.args([
             "job-to-bom",
+            "--request-stdin",
+            "--result",
+            invocation.result_path.to_string_lossy().as_ref(),
+        ]);
+        Ok(command)
+    }
+    fn cad_view_command(&self, invocation: &Invocation) -> Result<Command, TransportError> {
+        validate_executable(&self.executable)?;
+        let mut command = Command::new(&self.executable);
+        #[cfg(windows)]
+        command.creation_flags(0x08000000);
+        command.args([
+            "read-view",
             "--request-stdin",
             "--result",
             invocation.result_path.to_string_lossy().as_ref(),
@@ -615,12 +639,131 @@ pub fn run_bom_with(
         scratch_dir: scratch.0.clone(),
         result_path: result_path.clone(),
     };
-    let mut command = factory.command(&invocation)?;
+    run_child(
+        factory.command(&invocation)?,
+        &scratch.0,
+        request,
+        cancellation,
+        limits,
+    )?;
+    read_and_validate_result(
+        &result_path,
+        &scratch.0,
+        &binding,
+        limits.max_response_bytes,
+    )
+}
+
+/// Run the separate read-only CAD sheet command. The request and result use
+/// the existing source SHA binding; this operation has no access to BOM
+/// mutation tools and cannot affect quantities.
+pub fn run_cad_view_with(
+    factory: &dyn CommandFactory,
+    request: &[u8],
+    expected_source_sha256: &str,
+    cancellation: CancellationToken,
+    limits: TransportLimits,
+    scratch_root: &Path,
+) -> Result<Value, TransportError> {
+    const MAX_CAD_REQUEST_BYTES: usize = 42 * 1024 * 1024;
+    const MAX_DXF_BASE64_BYTES: usize = 40 * 1024 * 1024;
+    if request.is_empty() || request.len() > limits.max_request_bytes.min(MAX_CAD_REQUEST_BYTES) {
+        return Err(error(
+            TransportCode::InvalidRequest,
+            TransportStage::Preflight,
+            false,
+            "The source drawing request is too large.",
+        ));
+    }
+    if expected_source_sha256.len() != 64
+        || !expected_source_sha256
+            .bytes()
+            .all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte))
+    {
+        return Err(error(
+            TransportCode::InvalidRequest,
+            TransportStage::Preflight,
+            false,
+            "The source document binding is invalid.",
+        ));
+    }
+    let payload: Value = serde_json::from_slice(request).map_err(|_| {
+        error(
+            TransportCode::InvalidRequest,
+            TransportStage::Parse,
+            false,
+            "The source drawing request is invalid.",
+        )
+    })?;
+    let fields = payload.as_object().ok_or_else(|| {
+        error(
+            TransportCode::InvalidRequest,
+            TransportStage::Validate,
+            false,
+            "The source drawing request is invalid.",
+        )
+    })?;
+    let source_sha = fields.get("sha256").and_then(Value::as_str);
+    let dxf_base64 = fields.get("dxfBase64").and_then(Value::as_str);
+    if fields.len() != 2
+        || source_sha != Some(expected_source_sha256)
+        || dxf_base64.is_none_or(|encoded| {
+            encoded.len() < 4
+                || encoded.len() > MAX_DXF_BASE64_BYTES
+                || !encoded
+                    .bytes()
+                    .all(|byte| byte.is_ascii_alphanumeric() || b"+/=".contains(&byte))
+        })
+    {
+        return Err(error(
+            TransportCode::SourceBindingMismatch,
+            TransportStage::Bind,
+            false,
+            "The source drawing request does not match its verified document.",
+        ));
+    }
+    if cancellation.is_cancelled() {
+        return Err(error(
+            TransportCode::Cancelled,
+            TransportStage::Preflight,
+            true,
+            "The source drawing view was cancelled.",
+        ));
+    }
+
+    let scratch = create_scratch(scratch_root)?;
+    let result_path = scratch.0.join(format!(
+        "view-{}.json",
+        sha256_hex(expected_source_sha256.as_bytes())
+    ));
+    let invocation = Invocation {
+        scratch_dir: scratch.0.clone(),
+        result_path: result_path.clone(),
+    };
+    run_child(
+        factory.cad_view_command(&invocation)?,
+        &scratch.0,
+        request,
+        cancellation,
+        limits,
+    )?;
+    let result = read_result_value(&result_path, &scratch.0, limits.max_response_bytes)?;
+    validate_cad_view_result(&result, expected_source_sha256)?;
+    Ok(result)
+}
+
+fn run_child(
+    mut command: Command,
+    scratch_dir: &Path,
+    request: &[u8],
+    cancellation: CancellationToken,
+    limits: TransportLimits,
+) -> Result<(), TransportError> {
     command
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
-        .current_dir(&scratch.0);
+        .current_dir(scratch_dir);
     let mut process_tree = ProcessTree::prepare(&mut command)?;
     let mut child = command.spawn().map_err(|_| {
         error(
@@ -713,12 +856,7 @@ pub fn run_bom_with(
             "The calculation engine stopped before producing a result.",
         ));
     }
-    read_and_validate_result(
-        &result_path,
-        &scratch.0,
-        &binding,
-        limits.max_response_bytes,
-    )
+    Ok(())
 }
 
 fn wait_for_child(
@@ -833,10 +971,9 @@ fn bounded_diagnostic(stdout: &[u8], stderr: &[u8]) -> Vec<u8> {
         .collect()
 }
 
-fn read_and_validate_result(
+fn read_result_value(
     result_path: &Path,
     scratch: &Path,
-    binding: &Binding,
     limit: usize,
 ) -> Result<Value, TransportError> {
     let metadata = std::fs::symlink_metadata(result_path).map_err(|_| {
@@ -958,6 +1095,16 @@ fn read_and_validate_result(
             "The calculation engine produced an invalid result.",
         )
     })?;
+    Ok(response)
+}
+
+fn read_and_validate_result(
+    result_path: &Path,
+    scratch: &Path,
+    binding: &Binding,
+    limit: usize,
+) -> Result<Value, TransportError> {
+    let response = read_result_value(result_path, scratch, limit)?;
     let kind = if response.get("ok") == Some(&Value::Bool(true)) {
         "success"
     } else {
@@ -973,6 +1120,60 @@ fn read_and_validate_result(
     })?;
     validate_binding(&response, binding)?;
     Ok(response)
+}
+
+fn validate_cad_view_result(
+    response: &Value,
+    expected_source_sha256: &str,
+) -> Result<(), TransportError> {
+    let valid_digest = |value: Option<&str>| {
+        value.is_some_and(|digest| {
+            digest.len() == 64
+                && digest
+                    .bytes()
+                    .all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte))
+        })
+    };
+    let valid_pdf = response
+        .get("pdfBase64")
+        .and_then(Value::as_str)
+        .is_some_and(|pdf| !pdf.is_empty() && pdf.len() <= 25 * 1024 * 1024);
+    let valid_map = response
+        .get("map")
+        .and_then(Value::as_object)
+        .and_then(|map| map.get("pages"))
+        .and_then(Value::as_array)
+        .is_some_and(|pages| !pages.is_empty());
+    let model_bound = match response.get("presentationModel") {
+        None | Some(Value::Null) => true,
+        Some(model) => {
+            model.get("schema").and_then(Value::as_str) == Some("xray.presentation-model/v1")
+                && model.get("presentationOnly").and_then(Value::as_bool) == Some(true)
+                && model
+                    .get("source")
+                    .and_then(|source| source.get("sha256"))
+                    .and_then(Value::as_str)
+                    == Some(expected_source_sha256)
+        }
+    };
+    if response.get("schema").and_then(Value::as_str) != Some("xray.cad-view/v1")
+        || response
+            .get("sourceSha256")
+            .and_then(Value::as_str)
+            != Some(expected_source_sha256)
+        || !valid_digest(response.get("pdfSha256").and_then(Value::as_str))
+        || !valid_pdf
+        || !valid_map
+        || !model_bound
+    {
+        return Err(error(
+            TransportCode::ResponseContract,
+            TransportStage::Bind,
+            false,
+            "The source-sheet view does not match the supported contract.",
+        ));
+    }
+    Ok(())
 }
 
 fn validate_binding(response: &Value, expected: &Binding) -> Result<(), TransportError> {
@@ -1594,6 +1795,24 @@ mod tests {
             Ok(command)
         }
 
+        fn cad_view_command(&self, invocation: &Invocation) -> Result<Command, TransportError> {
+            self.spawned.fetch_add(1, Ordering::SeqCst);
+            let mut command = Command::new(std::env::current_exe().unwrap());
+            command
+                .args([
+                    "--exact",
+                    "tests::transport_fixture_process",
+                    "--ignored",
+                    "--nocapture",
+                    "--quiet",
+                ])
+                .env("XRAY_TEST_FIXTURE", "1")
+                .env("XRAY_TEST_BEHAVIOR", "ok")
+                .env("XRAY_TEST_RESULT", &invocation.result_path)
+                .env("XRAY_TEST_RESPONSE", fixture_path("../cad/cad-view-response.json"));
+            Ok(command)
+        }
+
         fn status_command(&self) -> Result<Command, TransportError> {
             let invocation = Invocation {
                 scratch_dir: std::env::temp_dir(),
@@ -1645,6 +1864,10 @@ mod tests {
             limits,
             root,
         )
+    }
+
+    fn cad_view_request(source_sha256: &str) -> Vec<u8> {
+        serde_json::to_vec(&json!({"dxfBase64":"MAo=","sha256":source_sha256})).unwrap()
     }
 
     fn run_tree_fixture(
@@ -2473,6 +2696,71 @@ mod tests {
             run_fixture("ok", CancellationToken::default(), short_limits(), &root).unwrap();
         assert_eq!(first, second);
         assert_root_empty(&root);
+        std::fs::remove_dir(root).unwrap();
+    }
+
+    #[test]
+    fn source_sheet_read_view_is_hash_bound_separate_and_cleans_its_private_result() {
+        let root = std::env::temp_dir().join(next_diagnostic_id());
+        std::fs::create_dir(&root).unwrap();
+        let source_sha256 = "a".repeat(64);
+        let factory = FixtureFactory::new("ok");
+        let result = run_cad_view_with(
+            &factory,
+            &cad_view_request(&source_sha256),
+            &source_sha256,
+            CancellationToken::default(),
+            short_limits(),
+            &root,
+        )
+        .unwrap();
+        assert_eq!(result["schema"], "xray.cad-view/v1");
+        assert_eq!(result["sourceSha256"], source_sha256);
+        assert_eq!(result["map"]["pages"].as_array().unwrap().len(), 1);
+        assert_eq!(factory.spawned.load(Ordering::SeqCst), 1);
+        assert_root_empty(&root);
+        std::fs::remove_dir(root).unwrap();
+    }
+
+    #[test]
+    fn source_sheet_read_view_rejects_wrong_binding_and_bad_engine_model() {
+        let source_sha256 = "a".repeat(64);
+        let factory = FixtureFactory::new("ok");
+        let root = std::env::temp_dir().join(next_diagnostic_id());
+        std::fs::create_dir(&root).unwrap();
+        let error = run_cad_view_with(
+            &factory,
+            &cad_view_request(&"b".repeat(64)),
+            &source_sha256,
+            CancellationToken::default(),
+            short_limits(),
+            &root,
+        )
+        .unwrap_err();
+        assert_eq!(error.code, TransportCode::SourceBindingMismatch);
+        assert_eq!(factory.spawned.load(Ordering::SeqCst), 0);
+        assert_root_empty(&root);
+
+        let mut bad_model = json!({
+            "schema":"xray.cad-view/v1",
+            "sourceSha256":source_sha256,
+            "map":{"pages":[{"page":1}]},
+            "pdfBase64":"JVBERi0=",
+            "pdfSha256":"b".repeat(64),
+            "presentationModel": {
+                "schema":"xray.presentation-model/v1",
+                "presentationOnly":true,
+                "source":{"sha256":"b".repeat(64)}
+            }
+        });
+        assert_eq!(
+            validate_cad_view_result(&bad_model, &source_sha256)
+                .unwrap_err()
+                .code,
+            TransportCode::ResponseContract
+        );
+        bad_model["presentationModel"] = Value::Null;
+        assert!(validate_cad_view_result(&bad_model, &source_sha256).is_ok());
         std::fs::remove_dir(root).unwrap();
     }
     #[test]

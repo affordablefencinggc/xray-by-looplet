@@ -1,5 +1,6 @@
 import { parseViewMap, type ViewMap } from './cadViewMap.ts';
 import { sanitizeLinework, type Linework } from './linework.ts';
+import { parsePresentationModel, type PresentationModel } from './sourceModel.ts';
 
 /**
  * Client for the local CAD view bridge (POST /api/cad-view): asks the Python
@@ -18,6 +19,9 @@ export type CadView = {
    */
   takeoff: unknown | null;
   takeoffError: string | null;
+  /** Source-linked display geometry; kept separate from quantities. */
+  presentationModel: PresentationModel | null;
+  presentationModelError: string | null;
   /** The drawing's own lines in sheet units, for snapping; null when the engine sent none. */
   linework: Linework | null;
 };
@@ -27,7 +31,12 @@ export class CadViewError extends Error {
   constructor(message: string, status = 0) { super(message); this.name = 'CadViewError'; this.status = status; }
 }
 
-export type CadViewOptions = { signal?: AbortSignal; fetcher?: typeof fetch };
+export type CadViewOptions = {
+  signal?: AbortSignal;
+  fetcher?: typeof fetch;
+  /** Test seam for the desktop bridge. Production uses Tauri's invoke. */
+  tauriInvoker?: (command: string, args?: Record<string, unknown>) => Promise<unknown>;
+};
 
 function toBase64(bytes: Uint8Array): string {
   let binary = '';
@@ -67,24 +76,62 @@ export function forgetCadViews(): void { cache.clear(); }
 
 async function fetchCadView(bytes: Uint8Array, sha256: string, options: CadViewOptions): Promise<CadView> {
   if (!/^[a-f0-9]{64}$/.test(sha256)) throw new CadViewError('The drawing has no valid hash.');
-  const doFetch = options.fetcher ?? fetch;
-  let response: Response;
-  try {
-    response = await doFetch('/api/cad-view', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ dxfBase64: toBase64(bytes), sha256 }),
-      signal: options.signal,
-    });
-  } catch (error) {
-    if (options.signal?.aborted) throw error;
-    throw new CadViewError('The CAD view engine could not be reached.');
-  }
-  let payload: unknown;
-  try { payload = await response.json(); } catch { payload = null; }
-  const body = (payload && typeof payload === 'object' ? payload : {}) as Record<string, unknown>;
-  if (!response.ok) {
-    throw new CadViewError(typeof body.error === 'string' ? body.error : 'The CAD view could not be drawn.', response.status);
+  options.signal?.throwIfAborted();
+  const request = { dxfBase64: toBase64(bytes), sha256 };
+  let body: Record<string, unknown>;
+  const isDesktop = typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window;
+  if (options.tauriInvoker || isDesktop) {
+    let invoke = options.tauriInvoker;
+    try {
+      if (!invoke) {
+        const tauri = await import('@tauri-apps/api/core');
+        invoke = tauri.invoke;
+      }
+      const requestId = globalThis.crypto?.randomUUID?.() ?? `cad-view-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+      const cancel = () => { void invoke?.('xray_cancel_cad_view', { requestId }).catch(() => {}); };
+      options.signal?.addEventListener('abort', cancel, { once: true });
+      let payload: unknown;
+      try {
+        options.signal?.throwIfAborted();
+        payload = await invoke('xray_read_cad_view', {
+          requestId,
+          sourceSha256: sha256,
+          sourceBytesBase64: request.dxfBase64,
+        });
+        options.signal?.throwIfAborted();
+      } catch (error) {
+        if (options.signal?.aborted) throw error;
+        const message = typeof error === 'string' ? error : error instanceof Error ? error.message : '';
+        throw new CadViewError(message.slice(0, 300) || 'The desktop CAD view could not be created.');
+      } finally {
+        options.signal?.removeEventListener('abort', cancel);
+      }
+      body = (payload && typeof payload === 'object' ? payload : {}) as Record<string, unknown>;
+    } catch (error) {
+      if (options.signal?.aborted) throw error;
+      if (error instanceof CadViewError) throw error;
+      throw new CadViewError('The desktop CAD view engine could not be reached.');
+    }
+  } else {
+    const doFetch = options.fetcher ?? fetch;
+    let response: Response;
+    try {
+      response = await doFetch('/api/cad-view', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(request),
+        signal: options.signal,
+      });
+    } catch (error) {
+      if (options.signal?.aborted) throw error;
+      throw new CadViewError('The CAD view engine could not be reached.');
+    }
+    let payload: unknown;
+    try { payload = await response.json(); } catch { payload = null; }
+    body = (payload && typeof payload === 'object' ? payload : {}) as Record<string, unknown>;
+    if (!response.ok) {
+      throw new CadViewError(typeof body.error === 'string' ? body.error : 'The CAD view could not be drawn.', response.status);
+    }
   }
   if (body.schema !== 'xray.cad-view/v1' || body.sourceSha256 !== sha256 || typeof body.pdfBase64 !== 'string' || typeof body.pdfSha256 !== 'string') {
     throw new CadViewError('The CAD view does not match the drawing that was sent.');
@@ -96,7 +143,24 @@ async function fetchCadView(bytes: Uint8Array, sha256: string, options: CadViewO
   if (await sha256Hex(pdfBytes) !== body.pdfSha256) throw new CadViewError('The CAD view was corrupted in transit.');
   const takeoff = body.takeoff && typeof body.takeoff === 'object' ? body.takeoff : null;
   const takeoffError = typeof body.takeoffError === 'string' ? body.takeoffError : null;
-  return { sourceSha256: sha256, pdfSha256: body.pdfSha256, pdfBytes, map, takeoff, takeoffError, linework: parseLinework(body.linework) };
+  const candidateModel = body.presentationModel == null ? null : parsePresentationModel(body.presentationModel);
+  const presentationModel = candidateModel?.source.sha256 === sha256 ? candidateModel : null;
+  const presentationModelError = typeof body.presentationModelError === 'string'
+    ? body.presentationModelError
+    : body.presentationModel != null && presentationModel === null
+      ? 'The source-linked presentation model did not match the current drawing.'
+      : null;
+  return {
+    sourceSha256: sha256,
+    pdfSha256: body.pdfSha256,
+    pdfBytes,
+    map,
+    takeoff,
+    takeoffError,
+    presentationModel,
+    presentationModelError,
+    linework: parseLinework(body.linework),
+  };
 }
 
 function numberList(value: unknown): number[] {
