@@ -11,6 +11,12 @@ export type CadView = {
   pdfSha256: string;
   pdfBytes: Uint8Array;
   map: ViewMap;
+  /**
+   * The engine's quantities for the original drawing (tier, formula, evidence
+   * handles), or null with the reason in takeoffError. Parse with parseTakeoff.
+   */
+  takeoff: unknown | null;
+  takeoffError: string | null;
 };
 
 export class CadViewError extends Error {
@@ -85,5 +91,7 @@ async function fetchCadView(bytes: Uint8Array, sha256: string, options: CadViewO
   let pdfBytes: Uint8Array;
   try { pdfBytes = fromBase64(body.pdfBase64); } catch { throw new CadViewError('The CAD view could not be decoded.'); }
   if (await sha256Hex(pdfBytes) !== body.pdfSha256) throw new CadViewError('The CAD view was corrupted in transit.');
-  return { sourceSha256: sha256, pdfSha256: body.pdfSha256, pdfBytes, map };
+  const takeoff = body.takeoff && typeof body.takeoff === 'object' ? body.takeoff : null;
+  const takeoffError = typeof body.takeoffError === 'string' ? body.takeoffError : null;
+  return { sourceSha256: sha256, pdfSha256: body.pdfSha256, pdfBytes, map, takeoff, takeoffError };
 }

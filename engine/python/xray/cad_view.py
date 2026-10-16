@@ -5,13 +5,19 @@ Request  (one JSON object on stdin):
 
 Response (one JSON object on stdout):
     {"schema": "xray.cad-view/v1", "sourceSha256": "...", "map": {...},
-     "pdfBase64": "...", "pdfSha256": "..."}
+     "pdfBase64": "...", "pdfSha256": "...",
+     "takeoff": {...} | null, "takeoffError": "..." | null}
     or {"error": "<user-safe message>"}
 
 The PDF is a *view*: it lets the studio show, measure on and cite a CAD sheet.
-Quantities never come from it. See viewpdf.py for the scale and handle-map
-contract. Same discipline as assistant_geometry: bounded input, hash-bound
-request and result, no parser traceback ever reaches the caller.
+Quantities never come from it; they come from the native file via engine.run,
+and are returned beside the view because their evidence is entity handles that
+the view's map resolves to boxes on the sheet. The takeoff is optional: if the
+engine cannot read quantities the sheet is still returned, with the reason.
+See viewpdf.py for the scale and handle-map contract.
+
+Same discipline as assistant_geometry: bounded input, hash-bound request and
+result, no parser traceback ever reaches the caller.
 """
 from __future__ import annotations
 
@@ -53,6 +59,27 @@ def _decode(request: dict) -> tuple[bytes, str]:
     return content, digest
 
 
+def _takeoff(source: Path) -> tuple[dict | None, str | None]:
+    """Run the deterministic takeoff on the original DXF.
+
+    Returns (result, None) or (None, user-safe reason). Never raises: a takeoff
+    problem must not take the sheet down with it.
+    """
+    try:
+        from xray import engine
+
+        result = engine.run(str(source))
+    except Exception:  # noqa: BLE001 - mapped to a safe message
+        return None, "The engine could not read quantities from this drawing."
+    document = dict(result.get("document") or {})
+    document["path"] = "source.dxf"  # never leak the temporary path
+    kept = {key: result[key] for key in ("engine", "quantities", "checks", "review") if key in result}
+    kept["document"] = document
+    # CAD evidence is entity handles, resolved through the sheet map, not text boxes.
+    kept["entities"] = []
+    return kept, None
+
+
 def inspect(request: dict) -> dict:
     """Draw one DXF and return the view result (pure; no network, no globals)."""
     from xray.viewpdf import ViewError, convert_cad_to_view_pdf
@@ -69,6 +96,7 @@ def inspect(request: dict) -> dict:
         except Exception as error:  # a malformed file must not leak a traceback
             raise CadViewError("This file could not be read as a DXF drawing.") from error
         pdf = out.read_bytes()
+        takeoff, takeoff_error = _takeoff(src)
     view_map["source"] = "source.dxf"
     return {
         "schema": SCHEMA,
@@ -76,6 +104,8 @@ def inspect(request: dict) -> dict:
         "map": view_map,
         "pdfBase64": base64.b64encode(pdf).decode("ascii"),
         "pdfSha256": hashlib.sha256(pdf).hexdigest(),
+        "takeoff": takeoff,
+        "takeoffError": takeoff_error,
     }
 
 

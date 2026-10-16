@@ -47,6 +47,21 @@ test('requestCadView returns bytes and map for a hash-bound reply', async () => 
   assert.equal(Buffer.from(sent!.dxfBase64, 'base64').equals(Buffer.from(dxf)), true);
   assert.equal(new TextDecoder().decode(view.pdfBytes), '%PDF-1.7 test view');
   assert.equal(view.map.pages[0].ratio, '1:20');
+  assert.equal(view.takeoff, null, 'a reply without a takeoff yields none');
+  assert.equal(view.takeoffError, null);
+});
+
+test('the engine takeoff and its failure reason are carried through', async () => {
+  const takeoff = { quantities: [{ id: 'q', item: 'DOOR_900MM', qty: 5, unit: 'ea', tier: 'reconciled', evidence: ['9B'] }] };
+  const withTakeoff = await requestCadView(dxf, sha, { fetcher: reply(200, { ...good, takeoff, takeoffError: null }) });
+  assert.deepEqual(withTakeoff.takeoff, takeoff);
+  forgetCadViews();
+  const failed = await requestCadView(dxf, sha, {
+    fetcher: reply(200, { ...good, takeoff: null, takeoffError: 'The engine could not read quantities from this drawing.' }),
+  });
+  assert.equal(failed.takeoff, null);
+  assert.match(failed.takeoffError ?? '', /could not read quantities/);
+  assert.equal(failed.pdfBytes.length > 0, true, 'the sheet is still returned');
 });
 
 test('a reply bound to a different drawing is refused', async () => {

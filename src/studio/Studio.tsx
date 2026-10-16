@@ -2,6 +2,8 @@ import {ArchitectWorkspace} from './architect/ArchitectWorkspace';
 import { McpConnectionButton } from './McpConnectionButton';
 import { PrintedScaleAction } from './PrintedScaleAction';
 import { CadViewScaleAction } from './CadViewScaleAction';
+import { CadEngineQuantities } from './CadEngineQuantities';
+import { EvidenceHighlightNotice } from './CadSheetProvider';
 import { CLOSE_SETTINGS_EVENT } from "./railLayout";
 import { WorkspaceRails } from "./WorkspaceRails";
 import { WorkflowNavigation } from "./WorkflowNavigation";
@@ -422,6 +424,7 @@ function MeasurePane() {
       <div className="measure-main-column">
         <PrintedScaleAction />
         <CadViewScaleAction />
+        <EvidenceHighlightNotice />
         <fieldset className="measure-tools" aria-label="Measurement tools" disabled={!sourceReady || legacyReadOnly || !calibration.locked}>
           <button type="button" className="pill" aria-pressed={s.tool === "length"} onClick={() => s.setTool("length")}>Run <kbd>L</kbd></button>
           <button type="button" className="pill" aria-pressed={s.tool === "area"} onClick={() => s.setTool("area")}>Area <kbd>A</kbd></button>
@@ -597,6 +600,7 @@ function SourceSketchPane() {
       <p className="text-muted">Draw source-linked annotation paths on the original plan, then commit the trace.</p>
       <PrintedScaleAction />
         <CadViewScaleAction />
+        <EvidenceHighlightNotice />
       {(!calibration.locked || legacyReadOnly) && <div className="integrity-notice" role="status"><strong>Calibrate this source before drawing</strong><span>Sketch points use the original page coordinates and its locked scale.</span><button type="button" className="pill" onClick={() => s.setPane("measure")}>Open Measure to calibrate</button></div>}
       {s.calibrationError && <IntegrityNotice title="Calibration needs attention" message={s.calibrationError} />}
       <SheetBookmarks />
@@ -619,6 +623,7 @@ function ComponentsPane() {
   if(projectMaterials)return <>{switcher}<ProjectMaterialsPanel key={s.job.id}/></>;
   if (active?.sha256 === CONNECTION_SOURCE.sha256) return <>{switcher}<ConnectionTrialPanel key={`${s.job.id}:${active.id}`} /></>;
   if (active?.sha256 === ALTITUDE_SHA) return <>{switcher}<OpenConnectionTrial /><SourceTakeoffPanel key={`${s.job.id}:${active.id}`} /></>;
+  if (active?.cadView) return <>{switcher}<CadEngineQuantities key={`${s.job.id}:${active.id}`} /></>;
   if (source.available) return <>{switcher}<OpenConnectionTrial /><SourceComponentsList /></>;
   return <>{switcher}<OpenConnectionTrial /><DemonstrationComponentsPane /></>;
 }

@@ -102,3 +102,40 @@ def test_module_entry_point_speaks_json_over_stdio():
         capture_output=True, env={**__import__("os").environ, **env}, timeout=60)
     assert bad.returncode == 1
     assert json.loads(bad.stdout) == {"error": "Invalid CAD view request."}
+
+
+def test_returns_the_native_takeoff_beside_the_sheet():
+    result = cad_view.inspect(_request(_dxf_bytes()))
+    assert result["takeoffError"] is None
+    takeoff = result["takeoff"]
+    items = {q["item"]: q for q in takeoff["quantities"]}
+    assert items["DOOR_900MM"]["qty"] == 1 and items["DOOR_900MM"]["unit"] == "ea"
+    assert items["DOOR_900MM"]["tier"] in ("reconciled", "single-source", "needs-human")
+    # evidence is an entity handle that the sheet map resolves to a box
+    evidence = items["DOOR_900MM"]["evidence"]
+    assert evidence and all(h.split("/")[0] in result["map"]["handles"] for h in evidence)
+
+
+def test_takeoff_never_leaks_the_temporary_path():
+    document = cad_view.inspect(_request(_dxf_bytes()))["takeoff"]["document"]
+    assert document["path"] == "source.dxf"
+    assert "xray-cadview-" not in json.dumps(document)
+
+
+def test_the_sheet_survives_a_takeoff_failure(monkeypatch):
+    from xray import engine
+
+    def boom(*_args, **_kwargs):
+        raise RuntimeError("secret internal path exploded")
+
+    monkeypatch.setattr(engine, "run", boom)
+    result = cad_view.inspect(_request(_dxf_bytes()))
+    assert result["takeoff"] is None
+    assert result["takeoffError"] == "The engine could not read quantities from this drawing."
+    assert "secret" not in json.dumps(result)
+    assert base64.b64decode(result["pdfBase64"]).startswith(b"%PDF-")
+
+
+def test_response_is_deterministic():
+    content = _dxf_bytes()
+    assert cad_view.inspect(_request(content)) == cad_view.inspect(_request(content))
