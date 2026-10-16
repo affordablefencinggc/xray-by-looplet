@@ -71,8 +71,8 @@ stock-length plan, CSV/PDF quote/JSON evidence, sheet manager, saved views.
 
 | # | Item | Needed | Effort |
 |---|---|---|---|
-| 4.1 | Engine quantities in the UI | Show tier, formula, allowances, purchase plan and evidence. Reconcile the two pipelines (legacy `engine.run` with entity-handle evidence vs frozen `job-to-bom`); BOM tier is a constant `single-source`. Decide one evidence-id scheme. | L |
-| 4.2 | CAD evidence rings | Resolve handle -> box (root of chain, strip `-vN`), highlight on the sheet, jump to the right place. Backend and map already exist. | M |
+| 4.1 | Engine quantities in the UI | **Done for CAD sources** (Option A, additive): `CadEngineQuantities` under Takeoff > Quantities & components shows tier, formula, allowances, purchase plan, checks and review items for a DXF drawn as a CAD sheet. **Still open:** PDF sources (engine quantities from the PDF text layer are not shown) and reconciling with the frozen `job-to-bom` path (BOM tier is still a constant `single-source`); that is the larger contract decision. | M (PDF) / L (reconcile) |
+| 4.2 | CAD evidence rings | **Done**: handle -> box (nested chains resolve to their root), "Show N places on the sheet" switches to Measure and rings them (DOM layer + magnifier), with a Clear notice; verified on the demo house (5 doors -> 5 rings, all inside the sheet). `-vN` mesh suffixes still not stripped (survey meshes). Exact part highlight for nested placements remains 3.8. | S |
 | 4.3 | Free-standing count marker | "Count" today is a gate on a run. | M |
 | 4.4 | Perimeter, rectangle, circle/arc, angle tools | None exist (`Tool = none/length/area/count/sketch`). | M-L |
 | 4.5 | Volume (area x depth) and run pitch factor | Volume is run x width x depth only; pitch applies to roof areas only. | M |
