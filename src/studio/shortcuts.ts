@@ -4,6 +4,7 @@ export interface KeyboardShortcutActions {
   setPane: (pane: Pane) => void;
   setTool: (tool: Tool) => void;
   toggleSnapping: () => void;
+  cycleAngleLock: () => void;
   clearPending: () => void;
   commitPending: () => void;
   pendingLength: number;
@@ -54,6 +55,9 @@ export function handleStudioKeyDown(
   } else if (key === "s" || key === "S") {
     e.preventDefault();
     actions.toggleSnapping();
+  } else if (key === "o" || key === "O") {
+    e.preventDefault();
+    actions.cycleAngleLock();
   } else if (key === "Escape") {
     e.preventDefault();
     actions.clearPending();

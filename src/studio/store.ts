@@ -1,3 +1,4 @@
+import { POLAR_STEPS, type AngleLock } from "./linework.ts";
 import { create } from "zustand";
 import { browserSingleton } from './browserSingleton.ts';
 import { changeSourceArea, type SourceAreaChange } from "./sourceAreaChanges.ts";
@@ -256,6 +257,9 @@ type StudioState = {
   zoom2d: number;
   pan2d: { x: number; y: number };
   snappingEnabled: boolean;
+  /** Holds a trace on an axis (ortho) or on steps of `polarStepDeg` (polar). */
+  angleLock: AngleLock;
+  polarStepDeg: number;
   floors: number;
   explodeFloors: number;
   activeFloor: number | null;
@@ -292,6 +296,9 @@ type StudioState = {
       | "showSurfaces",
   ) => void;
   toggleSnapping: () => void;
+  cycleAngleLock: () => void;
+  setAngleLock: (lock: AngleLock) => void;
+  setPolarStepDeg: (step: number) => void;
   toggleSurfaces: () => void;
   setFloors: (floors: number) => void;
   setExplodeFloors: (val: number) => void;
@@ -911,6 +918,8 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
   zoom2d: 1,
   pan2d: { x: 0, y: 0 },
   snappingEnabled: true,
+  angleLock: "off",
+  polarStepDeg: 15,
   floors: 1,
   explodeFloors: 0,
   activeFloor: null,
@@ -984,6 +993,9 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
   setCapturedView: (val) => set({ capturedView: val }),
   toggleGeometryLock: () => set({ geometryLock: !get().geometryLock }),
   toggleSnapping: () => set({ snappingEnabled: !get().snappingEnabled }),
+  cycleAngleLock: () => set({ angleLock: ({ off: "ortho", ortho: "polar", polar: "off" } as const)[get().angleLock] }),
+  setAngleLock: (angleLock) => set({ angleLock }),
+  setPolarStepDeg: (step) => { if (POLAR_STEPS.includes(step as (typeof POLAR_STEPS)[number])) set({ polarStepDeg: step }); },
   toggleSurfaces: () => set({ showSurfaces: !get().showSurfaces }),
   setFloors: (floors) => set({ floors: Math.max(1, Math.min(100, floors)) }),
   setExplodeFloors: (val) => set({ explodeFloors: Math.max(0, Math.min(3, val)) }),

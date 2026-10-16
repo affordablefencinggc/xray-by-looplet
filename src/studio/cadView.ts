@@ -1,4 +1,5 @@
 import { parseViewMap, type ViewMap } from './cadViewMap.ts';
+import { sanitizeLinework, type Linework } from './linework.ts';
 
 /**
  * Client for the local CAD view bridge (POST /api/cad-view): asks the Python
@@ -17,6 +18,8 @@ export type CadView = {
    */
   takeoff: unknown | null;
   takeoffError: string | null;
+  /** The drawing's own lines in sheet units, for snapping; null when the engine sent none. */
+  linework: Linework | null;
 };
 
 export class CadViewError extends Error {
@@ -93,5 +96,17 @@ async function fetchCadView(bytes: Uint8Array, sha256: string, options: CadViewO
   if (await sha256Hex(pdfBytes) !== body.pdfSha256) throw new CadViewError('The CAD view was corrupted in transit.');
   const takeoff = body.takeoff && typeof body.takeoff === 'object' ? body.takeoff : null;
   const takeoffError = typeof body.takeoffError === 'string' ? body.takeoffError : null;
-  return { sourceSha256: sha256, pdfSha256: body.pdfSha256, pdfBytes, map, takeoff, takeoffError };
+  return { sourceSha256: sha256, pdfSha256: body.pdfSha256, pdfBytes, map, takeoff, takeoffError, linework: parseLinework(body.linework) };
+}
+
+function numberList(value: unknown): number[] {
+  return Array.isArray(value) ? value.filter((item): item is number => typeof item === 'number') : [];
+}
+
+/** Snap geometry is a convenience: anything malformed is dropped, never an error. */
+function parseLinework(raw: unknown): Linework | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const value = raw as Record<string, unknown>;
+  const clean = sanitizeLinework({ lines: numberList(value.lines), points: numberList(value.points), truncated: value.truncated === true });
+  return clean.lines.length || clean.points.length ? clean : null;
 }

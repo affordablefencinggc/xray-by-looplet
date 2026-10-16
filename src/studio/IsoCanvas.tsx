@@ -10,7 +10,9 @@ import { buildWtcGeometry } from "./wtcModel";
 import { buildFencingGeometry } from "./fencingModel";
 import type { CalibrationPoint } from "./calibration";
 import type { FenceRun } from "./domain";
-import { sourceViewport, sourceToCanvas, canvasToSource, pointOnSource, snapSourcePoint, type SourceBounds } from "./documentViewport";
+import { sourceViewport, sourceToCanvas, canvasToSource, pointOnSource, snapSourcePoint, type SourceBounds, type SourcePoint } from "./documentViewport";
+import { resolveLinePoint } from "./linework.ts";
+import { lineworkKey, selectLineIndex, useLineworkStore } from "./lineworkSource.ts";
 
 import { SourceScopeContext } from "./DocumentPreview";
 import { PlanScope, type DrawScopeScene } from "./PlanScope";
@@ -455,6 +457,29 @@ export function PlanCanvas({
   );
   const [isDragging, setIsDragging] = useState(false);
   const [hoverSnap, setHoverSnap] = useState<SnapTarget | null>(null);
+  const lineKey = activeDocument?.sha256 ? lineworkKey(activeDocument.id, activeDocument.sha256, s.sheet) : null;
+  const lineIndex = useLineworkStore((state) => selectLineIndex(state, lineKey));
+  /** The one place a pointer position becomes the point that is recorded, so what the
+   * indicator shows is exactly what a click stores. Your own vertices, the drawing's
+   * lines and the ortho/polar lock all resolve here. */
+  const resolveSourcePoint = (world: SourcePoint, scale: number, magnification: number, withLock: boolean): SnapTarget => {
+    const state = useStudio.getState();
+    const radius = 24 / (scale * magnification);
+    const own = snapSourcePoint(world, [...currentRuns.flatMap((run) => run.points), ...state.pending], radius, state.snappingEnabled);
+    const tracing = withLock && (state.tool === "length" || state.tool === "area" || state.tool === "sketch");
+    const from = tracing && state.pending.length ? state.pending[state.pending.length - 1] : null;
+    const line = resolveLinePoint(lineIndex, world, {
+      radius, from, lock: tracing ? state.angleLock : "off", polarStepDeg: state.polarStepDeg, snapEnabled: state.snappingEnabled,
+    });
+    const lock = line.lock.ray && from && line.lock.angleDeg !== null && state.angleLock !== "off"
+      ? { angleDeg: line.lock.angleDeg, from: { ...from }, mode: state.angleLock }
+      : null;
+    if (own.snapped && (!line.snap || own.distance <= line.snap.distance)) {
+      return { point: own.point, snapped: true, distance: own.distance, kind: "markup", lock: null };
+    }
+    if (line.snap) return { point: line.point, snapped: true, distance: line.snap.distance, kind: line.snap.kind, lock };
+    return { point: line.point, snapped: false, distance: 0, kind: "markup", lock };
+  };
   const drag = useRef<
     | { kind: "pan"; x: number; y: number }
     | { kind: "vertex"; runId: string; vertexIndex: number }
@@ -933,39 +958,65 @@ export function PlanCanvas({
         ctx.restore();
       }
 
-      // Snapping visual indicator
-      if (!calibrationCaptureActive && hoverSnap && hoverSnap.snapped && s.snappingEnabled && s.tool !== "none") {
+      // Angle lock guide: the held direction, so ortho/polar is visible, not implied.
+      if (hoverSnap?.lock && s.tool !== "none" && s.pending.length > 0) {
+        const origin = to(hoverSnap.lock.from.x, hoverSnap.lock.from.y);
+        const head = to(hoverSnap.point.x, hoverSnap.point.y);
+        const dx = head[0] - origin[0], dy = head[1] - origin[1];
+        const span = Math.hypot(dx, dy) || 1;
+        const reach = 4000 / drawZoom;
+        ctx.save();
+        ctx.strokeStyle = "rgba(0, 150, 120, 0.55)";
+        ctx.lineWidth = 1 / drawZoom;
+        ctx.setLineDash([2 / drawZoom, 5 / drawZoom]);
+        ctx.beginPath();
+        ctx.moveTo(origin[0] - (dx / span) * reach, origin[1] - (dy / span) * reach);
+        ctx.lineTo(origin[0] + (dx / span) * reach, origin[1] + (dy / span) * reach);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.font = `bold ${Math.max(9, 10 / drawZoom)}px monospace`;
+        ctx.fillStyle = "#006b57";
+        const degrees = Math.abs(hoverSnap.lock.angleDeg) % 180 === 0 ? Math.abs(hoverSnap.lock.angleDeg) : hoverSnap.lock.angleDeg;
+        ctx.fillText(`${hoverSnap.lock.mode === "ortho" ? "Ortho" : "Polar"} ${degrees}°`, head[0] + 12 / drawZoom, head[1] + 16 / drawZoom);
+        ctx.restore();
+      }
+
+      // Snapping visual indicator: the shape says what was found.
+      if (hoverSnap && hoverSnap.snapped && s.snappingEnabled && (s.tool !== "none" || calibrationCaptureActive)) {
         const sp = to(hoverSnap.point.x, hoverSnap.point.y);
+        const kind = hoverSnap.kind ?? "markup";
+        const sz = 7 / drawZoom;
         ctx.save();
         ctx.strokeStyle = "#ff007f";
-        ctx.fillStyle = "rgba(255, 0, 127, 0.3)";
+        ctx.fillStyle = "rgba(255, 0, 127, 0.18)";
         ctx.lineWidth = 1.8 / drawZoom;
-        const sz = 7 / drawZoom;
-        // Diamond
         ctx.beginPath();
-        ctx.moveTo(sp[0], sp[1] - sz);
-        ctx.lineTo(sp[0] + sz, sp[1]);
-        ctx.lineTo(sp[0], sp[1] + sz);
-        ctx.lineTo(sp[0] - sz, sp[1]);
-        ctx.closePath();
-        ctx.fill();
+        if (kind === "midpoint") {
+          ctx.moveTo(sp[0], sp[1] - sz); ctx.lineTo(sp[0] + sz, sp[1] + sz * 0.8); ctx.lineTo(sp[0] - sz, sp[1] + sz * 0.8); ctx.closePath();
+        } else if (kind === "intersection") {
+          ctx.moveTo(sp[0] - sz, sp[1] - sz); ctx.lineTo(sp[0] + sz, sp[1] + sz);
+          ctx.moveTo(sp[0] + sz, sp[1] - sz); ctx.lineTo(sp[0] - sz, sp[1] + sz);
+        } else if (kind === "perpendicular") {
+          ctx.moveTo(sp[0] - sz, sp[1] + sz); ctx.lineTo(sp[0] - sz, sp[1] - sz); ctx.lineTo(sp[0] + sz, sp[1] - sz);
+          ctx.moveTo(sp[0] - sz, sp[1]); ctx.lineTo(sp[0], sp[1]); ctx.lineTo(sp[0], sp[1] - sz);
+        } else if (kind === "nearest") {
+          ctx.moveTo(sp[0] - sz, sp[1] - sz); ctx.lineTo(sp[0] + sz, sp[1] - sz); ctx.lineTo(sp[0] - sz, sp[1] + sz); ctx.lineTo(sp[0] + sz, sp[1] + sz); ctx.closePath();
+        } else if (kind === "endpoint") {
+          ctx.rect(sp[0] - sz, sp[1] - sz, sz * 2, sz * 2);
+        } else {
+          ctx.moveTo(sp[0], sp[1] - sz); ctx.lineTo(sp[0] + sz, sp[1]); ctx.lineTo(sp[0], sp[1] + sz); ctx.lineTo(sp[0] - sz, sp[1]); ctx.closePath();
+        }
+        if (kind !== "intersection" && kind !== "perpendicular") ctx.fill();
         ctx.stroke();
-
-        // Crosshairs
-        ctx.beginPath();
-        ctx.moveTo(sp[0] - sz * 1.5, sp[1]);
-        ctx.lineTo(sp[0] + sz * 1.5, sp[1]);
-        ctx.moveTo(sp[0], sp[1] - sz * 1.5);
-        ctx.lineTo(sp[0], sp[1] + sz * 1.5);
-        ctx.stroke();
-
-        // Coordinates callout
+        const names: Record<string, string> = {
+          endpoint: "Endpoint", midpoint: "Midpoint", intersection: "Intersection", perpendicular: "Perpendicular", nearest: "Nearest on line", markup: "Point", vertex: "Point",
+        };
         ctx.font = `bold ${Math.max(9, 10 / drawZoom)}px monospace`;
         ctx.fillStyle = navy ? "#7fdbff" : "#050b14";
         ctx.fillText(
-          `SNAP (${hoverSnap.point.x.toFixed(2)}, ${hoverSnap.point.y.toFixed(2)}) ${sourceMode === "overlay" ? "source units" : "m"}`,
+          `${names[kind] ?? "Snap"}  ${hoverSnap.point.x.toFixed(2)}, ${hoverSnap.point.y.toFixed(2)}${sourceMode === "overlay" ? " pt" : " m"}`,
           sp[0] + sz * 1.6,
-          sp[1] - sz * 0.6
+          sp[1] - sz * 0.6,
         );
         ctx.restore();
       }
@@ -1125,7 +1176,11 @@ export function PlanCanvas({
           if(sourceMode === "overlay" && sourceBounds && mode !== "pan" && !pointOnSource(toWorld(e),sourceBounds))return;
           if (mode === "calibration") {
             if (hoverSnap) setHoverSnap(null);
-            onCalibrationPoint?.(toWorld(e));
+            {
+              const frame = sourceBounds ? sourceViewport(sourceBounds, rect.width, rect.height, zoom, pan) : null;
+              const world = toWorld(e);
+              onCalibrationPoint?.(sourceMode === "overlay" && frame ? resolveSourcePoint(world, frame.scale, pointerMagnification(e), false).point : world);
+            }
             e.preventDefault();
           } else if (mode === "move-vertex" && vertexHit) {
             if (hoverSnap) setHoverSnap(null);
@@ -1162,7 +1217,7 @@ export function PlanCanvas({
               const world=toWorld(e);
               const frame=sourceBounds?sourceViewport(sourceBounds,rect.width,rect.height,zoom,pan):null;
               const targetPoint = sourceMode === "overlay" && frame
-                ? snapSourcePoint(world,[...currentRuns.flatMap(run=>run.points),...s.pending],24/(frame.scale*pointerMagnification(e)),s.snappingEnabled).point
+                ? resolveSourcePoint(world, frame.scale, pointerMagnification(e), true).point
                 : hoverSnap && hoverSnap.snapped && s.snappingEnabled ? hoverSnap.point : world;
               st.addPoint(targetPoint);
             }
@@ -1172,7 +1227,10 @@ export function PlanCanvas({
           if(sourceMode === "overlay" && !sourceBounds)return;
           if (placingScope) return;
           if (calibrationCaptureActive && !legacyReadOnly) {
-            if (hoverSnap) setHoverSnap(null);
+            const canvas = ref.current;
+            const frame = canvas && sourceBounds ? sourceViewport(sourceBounds, canvas.clientWidth, canvas.clientHeight, zoom, pan) : null;
+            if (frame && sourceMode === "overlay" && lineIndex) setHoverSnap(resolveSourcePoint(toWorld(e), frame.scale, pointerMagnification(e), false));
+            else if (hoverSnap) setHoverSnap(null);
           } else if (drag.current?.kind === "area") {
             const point = toWorld(e), preview = areaPreviewRef.current;
             if (preview && editMode === "move" && s.tool === "none" && !legacyReadOnly &&
@@ -1203,7 +1261,7 @@ export function PlanCanvas({
               const snapRadius = 24 / (sc * zoom * pointerMagnification(e));
               const frame=sourceBounds?sourceViewport(sourceBounds,canvas.clientWidth,canvas.clientHeight,zoom,pan):null;
               const target = sourceMode === "overlay" && frame
-                ? snapSourcePoint(w,[...currentRuns.flatMap(run=>run.points),...s.pending],24/(frame.scale*pointerMagnification(e)),s.snappingEnabled)
+                ? resolveSourcePoint(w, frame.scale, pointerMagnification(e), true)
                 : getSnapPoint(w, s.markups, s.pending, snapRadius, s.snappingEnabled, kind, s.floors);
               setHoverSnap(target);
             }

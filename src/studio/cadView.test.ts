@@ -64,6 +64,23 @@ test('the engine takeoff and its failure reason are carried through', async () =
   assert.equal(failed.pdfBytes.length > 0, true, 'the sheet is still returned');
 });
 
+test('the linework of the drawing is carried through, and bad linework is dropped without failing the sheet', async () => {
+  const linework = { lines: [0, 0, 10, 0, 10, 0, 10, 5], points: [1, 1, 2, 2], truncated: false };
+  const view = await requestCadView(dxf, sha, { fetcher: reply(200, { ...good, linework }) });
+  assert.deepEqual(Array.from(view.linework!.lines), linework.lines);
+  assert.deepEqual(Array.from(view.linework!.points), linework.points);
+  forgetCadViews();
+  const none = await requestCadView(dxf, sha, { fetcher: reply(200, good) });
+  assert.equal(none.linework, null, 'an older engine sends none');
+  forgetCadViews();
+  const junk = await requestCadView(dxf, sha, { fetcher: reply(200, { ...good, linework: { lines: ['a', null, 1, 2, NaN, 0], points: 'x', truncated: 'yes' } }) });
+  assert.equal(junk.linework, null);
+  assert.equal(junk.pdfBytes.length > 0, true);
+  forgetCadViews();
+  const partial = await requestCadView(dxf, sha, { fetcher: reply(200, { ...good, linework: { lines: [0, 0, 1, 1], points: [], truncated: true } }) });
+  assert.equal(partial.linework!.truncated, true);
+});
+
 test('a reply bound to a different drawing is refused', async () => {
   await assert.rejects(
     requestCadView(dxf, sha, { fetcher: reply(200, { ...good, sourceSha256: 'f'.repeat(64) }) }),

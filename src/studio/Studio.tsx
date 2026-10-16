@@ -72,6 +72,8 @@ import { loadFencingRecipeSet, saveFencingRecipeSet } from "./fencingRecipePersi
 // [PROVENANCE] Header "New" button: starts a genuinely empty project.
 import { switchProject } from "./assistant/projectSwitch";
 import { saveFencingJob } from "./persistence";
+import { LineworkStatus } from "./LineworkStatus";
+import { POLAR_STEPS } from "./linework.ts";
 
 const PANES: { id: Pane; label: string }[] = [
   { id: "overview", label: "Overview" },
@@ -143,6 +145,7 @@ function StudioContent() {
           setPane: s.setPane,
           setTool: s.setTool,
           toggleSnapping: s.toggleSnapping,
+          cycleAngleLock: s.cycleAngleLock,
           clearPending: s.clearPending,
           commitPending: s.commitPending,
           pendingLength: s.pending.length,
@@ -426,12 +429,25 @@ function MeasurePane() {
         <PrintedScaleAction />
         <CadViewScaleAction />
         <EvidenceHighlightNotice />
+        <LineworkStatus />
         <fieldset className="measure-tools" aria-label="Measurement tools" disabled={!sourceReady || legacyReadOnly || !calibration.locked}>
           <button type="button" className="pill" aria-pressed={s.tool === "length"} onClick={() => s.setTool("length")}>Run <kbd>L</kbd></button>
           <button type="button" className="pill" aria-pressed={s.tool === "area"} onClick={() => s.setTool("area")}>Area <kbd>A</kbd></button>
           <button type="button" className="pill" aria-pressed={s.tool === "count"} onClick={() => s.setTool("count")}>Gate <kbd>C</kbd></button>
           <button type="button" className="pill" aria-pressed={s.tool === "marker"} onClick={() => s.setTool("marker")}>Marker <kbd>K</kbd></button>
           <button type="button" className="pill" aria-pressed={s.snappingEnabled} onClick={s.toggleSnapping}>Snap <kbd>S</kbd></button>
+          <button type="button" className="pill" aria-pressed={s.angleLock !== "off"} onClick={s.cycleAngleLock}
+            title="Hold a trace on an axis (Ortho) or on set angles (Polar). Press O to change.">
+            {s.angleLock === "off" ? "Angle free" : s.angleLock === "ortho" ? "Ortho" : "Polar"} <kbd>O</kbd>
+          </button>
+          {s.angleLock === "polar" && (
+            <label className="measure-polar-step">
+              <span className="sr-only">Polar angle step</span>
+              <select aria-label="Polar angle step" value={s.polarStepDeg} onChange={(e) => s.setPolarStepDeg(Number(e.target.value))}>
+                {POLAR_STEPS.map((step) => <option key={step} value={step}>{step}°</option>)}
+              </select>
+            </label>
+          )}
           <span className="measure-tools-spacer" />
           <button type="button" className="pill" onClick={s.commitPending} disabled={s.pending.length < (s.tool === "area" ? 3 : 2)}>Finish trace</button>
           <button type="button" className="pill" onClick={() => { s.clearPending(); s.setTool("none"); }}>Cancel</button>

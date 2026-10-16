@@ -42,6 +42,7 @@ PAPERS = (("A4", 297, 210), ("A3", 420, 297), ("A2", 594, 420), ("A1", 841, 594)
 MARGIN_MM = 15.0
 MAX_PAGE_PT = 14400.0   # PDF's practical page limit (200 in)
 MAX_ENTITIES_BOXED = 200_000
+MAX_LINEWORK_SEGMENTS = 150_000   # straight segments offered for snapping
 
 
 class ViewError(ValueError):
@@ -96,6 +97,11 @@ class _PdfBackend:
         self._page_h = page_h_pt
         self._flatten = flatten
         self._stack: list[str | None] = []
+        # Snap geometry in page points, top-left origin (the same space as the
+        # handle boxes): straight segments, and the ends of arcs and curves.
+        self.lines: list[float] = []
+        self.points: list[float] = []
+        self.lines_truncated = False
 
     # -- BackendInterface (ezdxf calls these by name) --------------------------
     def configure(self, config): pass
@@ -121,15 +127,18 @@ class _PdfBackend:
         self.ops.append(f"{self._stroke(properties)} {p} m {p} l S")
 
     def draw_line(self, start, end, properties):
+        self._segment(start, end)
         self.ops.append(f"{self._stroke(properties)} {self._pt(start)} m {self._pt(end)} l S")
 
     def draw_solid_lines(self, lines, properties):
+        self._solid_run(lines)
         parts = [self._stroke(properties)]
         for a, b in lines:
             parts.append(f"{self._pt(a)} m {self._pt(b)} l S")
         self.ops.append(" ".join(parts))
 
     def draw_path(self, path, properties):
+        self._record_path(path)
         body = self._path_ops(path)
         if body:
             self.ops.append(f"{self._stroke(properties)} {body} S")
@@ -155,6 +164,68 @@ class _PdfBackend:
         x, y = self._tx(v.x), self._ty(v.y)
         self._touch(x, y)
         return f"{x:.3f} {y:.3f}"
+
+    def _page(self, v) -> tuple[float, float]:
+        return round(self._tx(v.x), 3), round(self._page_h - self._ty(v.y), 3)
+
+    def _solid_run(self, lines) -> None:
+        """A dashed linetype arrives as thousands of tiny pieces. The drawing's line is
+        the whole stretch, so consecutive collinear pieces are joined into one
+        segment (a corner starts a new one); the dash ends are not snap points."""
+        start = end = None
+        for a, b in lines:
+            ax, ay = self._tx(a.x), self._page_h - self._ty(a.y)
+            bx, by = self._tx(b.x), self._page_h - self._ty(b.y)
+            if start is not None:
+                dx, dy = end[0] - start[0], end[1] - start[1]
+                length = math.hypot(dx, dy)
+                ex, ey = bx - start[0], by - start[1]
+                ahead = (bx - end[0]) * dx + (by - end[1]) * dy >= 0
+                # Perpendicular offset of both new ends from the running line.
+                off_a = abs((ax - start[0]) * dy - (ay - start[1]) * dx) / length if length else 1.0
+                off_b = abs(ex * dy - ey * dx) / length if length else 1.0
+                if ahead and off_a < 0.02 and off_b < 0.02:
+                    end = (bx, by)
+                    continue
+                self._emit(start, end)
+            start, end = (ax, ay), (bx, by)
+        if start is not None:
+            self._emit(start, end)
+
+    def _emit(self, a, b) -> None:
+        if len(self.lines) >= 4 * MAX_LINEWORK_SEGMENTS:
+            self.lines_truncated = True
+            return
+        pa = (round(a[0], 3), round(a[1], 3))
+        pb = (round(b[0], 3), round(b[1], 3))
+        if pa != pb:
+            self.lines.extend((*pa, *pb))
+
+    def _segment(self, a, b) -> None:
+        if len(self.lines) >= 4 * MAX_LINEWORK_SEGMENTS:
+            self.lines_truncated = True
+            return
+        ax, ay = self._page(a)
+        bx, by = self._page(b)
+        if ax != bx or ay != by:
+            self.lines.extend((ax, ay, bx, by))
+
+    def _record_path(self, path) -> None:
+        """Straight pieces become segments; a curve keeps only its true ends, because
+        the flattened pieces of an arc are not points of the drawing."""
+        from ezdxf.path import Command
+        for sub in path.sub_paths():
+            cursor = sub.start
+            for cmd in sub.commands():
+                if cmd.type == Command.LINE_TO:
+                    self._segment(cursor, cmd.end)
+                elif cmd.type in (Command.CURVE3_TO, Command.CURVE4_TO):
+                    if len(self.points) >= 2 * MAX_LINEWORK_SEGMENTS:
+                        self.lines_truncated = True
+                    else:
+                        self.points.extend(self._page(cursor))
+                        self.points.extend(self._page(cmd.end))
+                cursor = cmd.end
 
     def _touch(self, x: float, y: float) -> None:
         handle = self._stack[0] if self._stack else None
@@ -191,8 +262,12 @@ class _PdfBackend:
         return " ".join(out)
 
 
-def convert_cad_to_view_pdf(src: str | Path, out_pdf: str | Path) -> dict:
-    """Write `out_pdf` (one page) for a DXF/DWG and return the view map."""
+def convert_cad_to_view_pdf(src: str | Path, out_pdf: str | Path,
+                            linework_out: dict | None = None) -> dict:
+    """Write `out_pdf` (one page) for a DXF/DWG and return the view map.
+
+    When `linework_out` is given it receives the drawing's snap geometry
+    (`lines`, `points`, `truncated`) in the same page units as the map."""
     import pikepdf
     from ezdxf import bbox as ezbbox
     from ezdxf.addons.drawing import Frontend, RenderContext
@@ -267,6 +342,9 @@ def convert_cad_to_view_pdf(src: str | Path, out_pdf: str | Path) -> dict:
     pdf.pages.append(pikepdf.Page(page))
     pdf.save(str(out_pdf), static_id=True, deterministic_id=True)
 
+    if linework_out is not None:
+        linework_out.update(lines=backend.lines, points=backend.points,
+                            truncated=backend.lines_truncated)
     handles = {h: [round(v, 2) for v in box] for h, box in sorted(backend.boxes.items())}
     return {
         "schema": SCHEMA,

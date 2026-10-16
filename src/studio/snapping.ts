@@ -10,7 +10,9 @@ export type SnapTarget = {
   point: { x: number; y: number };
   snapped: boolean;
   distance: number;
-  kind?: "vertex" | "midpoint" | "markup";
+  kind?: "vertex" | "midpoint" | "markup" | "endpoint" | "intersection" | "perpendicular" | "nearest";
+  /** Set while ortho/polar holds the angle: the direction and where it starts. */
+  lock?: { angleDeg: number; from: { x: number; y: number }; mode: "ortho" | "polar" } | null;
 };
 
 // Cache candidate plan vertices

@@ -168,7 +168,7 @@ describe("keyboard", () => {
       { key: "k", preventDefault: () => {} },
       {
         setPane: (pane) => log.push(`pane:${pane}`), setTool: (tool) => log.push(`tool:${tool}`),
-        toggleSnapping: () => {}, clearPending: () => {}, commitPending: () => {}, pendingLength: 0,
+        toggleSnapping: () => {}, cycleAngleLock: () => {}, clearPending: () => {}, commitPending: () => {}, pendingLength: 0,
       },
       [],
     );

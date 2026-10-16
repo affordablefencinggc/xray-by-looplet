@@ -89,8 +89,9 @@ def inspect(request: dict) -> dict:
         src = Path(folder) / "source.dxf"
         out = Path(folder) / "view.pdf"
         src.write_bytes(content)
+        linework: dict = {}
         try:
-            view_map = convert_cad_to_view_pdf(src, out)
+            view_map = convert_cad_to_view_pdf(src, out, linework_out=linework)
         except ViewError as error:
             raise CadViewError(f"This drawing cannot be shown: {error}.") from error
         except Exception as error:  # a malformed file must not leak a traceback
@@ -102,6 +103,7 @@ def inspect(request: dict) -> dict:
         "schema": SCHEMA,
         "sourceSha256": digest,
         "map": view_map,
+        "linework": linework,
         "pdfBase64": base64.b64encode(pdf).decode("ascii"),
         "pdfSha256": hashlib.sha256(pdf).hexdigest(),
         "takeoff": takeoff,
