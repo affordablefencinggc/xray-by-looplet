@@ -11,7 +11,7 @@ a future session) can see what exists, where it lives, how it was proven, and wh
 | Shared line of record | `...\az-web-bundle-r2\xray-recovery` | `codex/takeover-wardoo-plan-trace` @ `f85fbb9a` | The other agent works here: **66 uncommitted files** (viewer, wardoo, source geometry, persistence, roofing). Not touched by me. No dev server running |
 | Trial integration (proof only) | `...\az-web-bundle-r2\xray-integration-trial` | `integration/trial-20261016` @ `26623d6c` | Their uncommitted work as a snapshot, plus my 16 commits merged on top. Throw-away; see section 7 |
 | Production line | `...\az-web-bundle-r2\xray-app` | `main` @ `be29918a` | Untouched |
-| Old repo (superseded) | `C:\repos\xray-engine` | `codex/xray-needle-engine-bridge` @ `55c8536` | 3 of my commits; see section 6. Untracked `{}`, `.autopilot/`, `Riley AI Metallic Tech Badge.png` are **not mine** and are harmless (section 8) |
+| Old repo (NOT fully superseded) | `C:\repos\xray-engine` | `codex/xray-needle-engine-bridge` @ `55c8536` | Shallow clone of the same project: 3 of my commits plus 4 Needle-bridge commits whose work is **missing from recovery**; see sections 6 and 6b. Untracked `{}`, `.autopilot/`, `Riley AI Metallic Tech Badge.png` are **not mine** and are harmless (section 8) |
 
 Earlier this session my checkout was on a **detached HEAD** with six commits on no branch. That is fixed:
 `claude/dxf-view-hookup` now points at them.
