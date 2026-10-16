@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -25,6 +26,17 @@ class _SafeArgumentParser(argparse.ArgumentParser):
     def error(self, message):
         # Argument values can contain private paths or request fragments.
         self.exit(2, "error: Invalid command or arguments.\n")
+
+
+def _presentation_height(value: str) -> float:
+    """Parse a positive, finite display height without leaking argument text."""
+    try:
+        height = float(value)
+    except (TypeError, ValueError, OverflowError) as error:
+        raise argparse.ArgumentTypeError("must be a number") from error
+    if not math.isfinite(height) or height <= 0 or height > 1e12:
+        raise argparse.ArgumentTypeError("must be finite, positive, and bounded")
+    return height
 
 #: Fixed result filename hosts use (engine/host/src/lib.rs RESULT_FILE_NAME).
 HOST_RESULT_NAME = "result.json"
@@ -65,6 +77,12 @@ def _build_parser() -> argparse.ArgumentParser:
                             "view (<name>.view.pdf) and its handle map "
                             "(<name>.view.json) so the sheet can be shown, "
                             "measured on and cited. Never changes the takeoff.")
+    run_p.add_argument("--model", action="store_true",
+                       help="also write a source-linked presentation model JSON")
+    run_p.add_argument("--model-height", type=_presentation_height, default=None,
+                       metavar="UNITS",
+                       help="fallback display height for components without a "
+                            "source height; these heights remain marked as assumptions")
     return ap
 
 
@@ -114,6 +132,8 @@ def main(argv=None) -> int:
         return run_job_to_bom(sys.stdin.buffer, args.result)
     if args.cmd != "run":  # pragma: no cover - argparse enforces this
         return 2
+    if args.model_height is not None and not args.model:
+        _build_parser().error("--model-height requires --model")
 
     pdf = Path(args.pdf)
     if not pdf.is_file():
@@ -149,6 +169,24 @@ def main(argv=None) -> int:
     if is_pdf:
         write_marked_pdf(str(pdf), str(marked_path), result)
 
+    model_path = None
+    model_note = None
+    if args.model:
+        from xray.presentation_model import build_presentation_model
+        model_path = out_dir / f"{pdf.stem}.model.json"
+        temporary_model = model_path.with_name(model_path.name + ".tmp")
+        try:
+            model = build_presentation_model(
+                result, default_height=args.model_height)
+            temporary_model.write_text(
+                json.dumps(model, indent=2, allow_nan=False), encoding="utf-8")
+            temporary_model.replace(model_path)
+        except Exception as error:  # optional view artifact; takeoff remains valid
+            temporary_model.unlink(missing_ok=True)
+            model_path.unlink(missing_ok=True)
+            model_note = (
+                f"note     : presentation model skipped ({type(error).__name__})")
+
     view_note = None
     if args.view and pdf.suffix.lower() in (".dxf", ".dwg"):
         # A view is a convenience on top of the takeoff: if it cannot be drawn
@@ -176,6 +214,10 @@ def main(argv=None) -> int:
     else:
         print(f"note     : marked-up PDF skipped ({pdf.suffix} source has no PDF "
               f"pages; evidence is the entity ids in the takeoff JSON)")
+    if model_path and model_note is None:
+        print(f"wrote    : {model_path}")
+    if model_note:
+        print(model_note)
     if view_note:
         print(view_note)
 
