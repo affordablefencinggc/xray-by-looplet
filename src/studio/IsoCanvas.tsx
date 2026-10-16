@@ -1153,7 +1153,9 @@ export function PlanCanvas({
                 ?? hitTestFenceRuns(canvasPoint, areaPaths, viewport, 10 / pointerMagnification(e))?.runId
                 ?? hitTestFenceRuns(canvasPoint, currentRuns, viewport, 10 / pointerMagnification(e))?.runId;
               if (id) { useStudio.getState().toggleMultiSelect(id); e.preventDefault(); return; }
-            } else if (markerHit) {
+            } else if (markerHit && !(selectedRun && hitTestRunVertices(canvasPoint, selectedRun, viewport, reach))
+              && !(currentAreas.some(area => area.id === selectedAreaId) && [currentAreas.find(area => area.id === selectedAreaId)!.points, ...(currentAreas.find(area => area.id === selectedAreaId)!.measurement?.holes ?? [])].some(ring => hitTestRunVertices(canvasPoint, { id: "area", points: ring }, viewport, reach)))) {
+              // A handle of the shape being edited wins over a marker underneath it.
               useStudio.getState().selectMarker(markerHit.id);
               e.preventDefault();
               return;

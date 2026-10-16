@@ -73,6 +73,7 @@ import { loadFencingRecipeSet, saveFencingRecipeSet } from "./fencingRecipePersi
 import { switchProject } from "./assistant/projectSwitch";
 import { saveFencingJob } from "./persistence";
 import { LineworkStatus } from "./LineworkStatus";
+import { selectionIds } from "./store";
 import { POLAR_STEPS } from "./linework.ts";
 
 const PANES: { id: Pane; label: string }[] = [
@@ -149,12 +150,17 @@ function StudioContent() {
           clearPending: s.clearPending,
           commitPending: s.commitPending,
           pendingLength: s.pending.length,
-          undo: s.undoTrace,
-          redo: s.redoTrace,
-          undoLastPoint: s.undoLastPoint,
-          deleteSelection: s.removeSelection,
+          // Undo, redo and Delete act on drawn measurements, so only where they are drawn and edited.
+          ...(s.pane === "measure" || s.pane === "sketch"
+            ? {
+                undo: s.undoTrace,
+                redo: s.redoTrace,
+                undoLastPoint: s.undoLastPoint,
+                deleteSelection: s.removeSelection,
+                hasSelection: selectionIds(s).length > 0,
+              }
+            : {}),
           clearSelection: s.clearSelection,
-          hasSelection: Boolean(s.selectedRunId || s.selectedGateId || s.selectedAreaId || s.multiSelectedIds.length),
         },
         PANES
       );
@@ -436,6 +442,7 @@ function MeasurePane() {
         <CadViewScaleAction />
         <EvidenceHighlightNotice />
         <LineworkStatus />
+        {s.historyNote ? <p className="linework-status text-muted" role="status" data-state="history">{s.historyNote}</p> : null}
         <fieldset className="measure-tools" aria-label="Measurement tools" disabled={!sourceReady || legacyReadOnly || !calibration.locked}>
           <button type="button" className="pill" aria-pressed={s.tool === "length"} onClick={() => s.setTool("length")}>Run <kbd>L</kbd></button>
           <button type="button" className="pill" aria-pressed={s.tool === "area"} onClick={() => s.setTool("area")}>Area <kbd>A</kbd></button>

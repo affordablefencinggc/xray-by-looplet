@@ -32,7 +32,7 @@ export function shouldIgnoreShortcuts(activeElement: Element | null): boolean {
 }
 
 export function handleStudioKeyDown(
-  e: { key: string; preventDefault: () => void; ctrlKey?: boolean; metaKey?: boolean; altKey?: boolean; shiftKey?: boolean },
+  e: { key: string; preventDefault: () => void; ctrlKey?: boolean; metaKey?: boolean; altKey?: boolean; shiftKey?: boolean; code?: string },
   actions: KeyboardShortcutActions,
   panes: { id: Pane; label: string }[]
 ) {
@@ -42,12 +42,13 @@ export function handleStudioKeyDown(
     // Undo/redo are ours; every other Ctrl/Cmd combination (copy, save, find, ...) belongs to the browser.
     const lower = key.toLowerCase();
     if (e.altKey) return;
-    if (lower === "z") {
+    // The physical key wins on layouts whose letters are not Latin (Ctrl+Z is still the Z key).
+    if (lower === "z" || e.code === "KeyZ") {
       e.preventDefault();
       if (e.shiftKey) actions.redo?.();
       else if (actions.pendingLength > 0 && actions.undoLastPoint) actions.undoLastPoint();
       else actions.undo?.();
-    } else if (lower === "y") {
+    } else if (lower === "y" || e.code === "KeyY") {
       e.preventDefault();
       actions.redo?.();
     }

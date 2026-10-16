@@ -15,6 +15,7 @@ import {
   type PhotoEvidence,
   type RunSpecification,
   type TakeoffItem,
+  type TakeoffAssignment,
   type SiteDetails,
 } from "./domain.ts";
 import {
@@ -165,6 +166,11 @@ export type TraceHistoryEntry = {
   next: TraceState;
   /** The source annotations before and after, for entries that changed any. */
   annotations?: { previous: AnnotationSnapshot; next: AnnotationSnapshot };
+  /** Takeoff assignments that pointed at items this step removed, put back when it is undone. */
+  assignments?: TakeoffAssignment[];
+  /** What the step did and on which sheet, for the note shown after an undo or redo. */
+  summary?: string;
+  sheet?: number;
 };
 
 export type GateDraft = Partial<Omit<GateSpecification, "widthM">> & {
@@ -208,6 +214,8 @@ type StudioState = {
   traceUndoStack: TraceHistoryEntry[];
   /** Ids (runs, gates, annotations) picked together with Ctrl/Cmd-click, removed together by Delete. */
   multiSelectedIds: string[];
+  /** What the last undo or redo did, so a step on another sheet or pane is never silent. */
+  historyNote: string | null;
   traceRedoStack: TraceHistoryEntry[];
   photoPreviewUrls: Record<string, string>;
   photoError: string | null;
@@ -705,6 +713,42 @@ function boundedHistory(entries: TraceHistoryEntry[]): TraceHistoryEntry[] {
   return entries.slice(-TRACE_HISTORY_LIMIT);
 }
 
+/** A later change to the same item that history did not record, so this step cannot be reversed safely. */
+class HistoryConflict extends Error {}
+
+/** Compare items by content. The revision counter and review decision are rewritten by the store itself
+ * when geometry moves, so they do not count as someone else's edit. */
+function sameContent(a: unknown, b: unknown): boolean {
+  const strip = (_key: string, value: unknown) => (_key === "revision" || _key === "review" ? undefined : value);
+  return JSON.stringify(a, strip) === JSON.stringify(b, strip);
+}
+
+/**
+ * Move a collection from the state `from` to the state `to` by applying only what the step changed.
+ * Items the step did not touch keep whatever they are now, so an edit made after the step (a run's
+ * specification, a photo link) is never overwritten by an old snapshot.
+ */
+function mergeById<T extends { id: string }>(current: readonly T[], from: readonly T[], to: readonly T[], what: string): T[] {
+  const fromMap = new Map(from.map((item) => [item.id, item]));
+  const toMap = new Map(to.map((item) => [item.id, item]));
+  const currentMap = new Map(current.map((item) => [item.id, item]));
+  const out = new Map(current.map((item) => [item.id, item]));
+  for (const item of from) if (!toMap.has(item.id)) out.delete(item.id);
+  for (const item of to) {
+    const was = fromMap.get(item.id);
+    if (!was) { if (!out.has(item.id)) out.set(item.id, item); continue; }
+    if (sameContent(was, item)) continue;
+    const now = currentMap.get(item.id);
+    if (!now) continue;
+    if (!sameContent(now, was)) throw new HistoryConflict(`This ${what} was changed after that step, so the step can no longer be reversed safely.`);
+    out.set(item.id, item);
+  }
+  const ordered = to.filter((item) => out.has(item.id)).map((item) => out.get(item.id)!);
+  const placed = new Set(ordered.map((item) => item.id));
+  for (const [id, item] of out) if (!placed.has(id)) ordered.push(item);
+  return ordered;
+}
+
 /** Move the job to one side of a history entry (traces and, when recorded, annotations). */
 function applyHistoryEntry(
   state: StudioState,
@@ -712,12 +756,16 @@ function applyHistoryEntry(
   side: "previous" | "next",
 ) {
   const verb = side === "previous" ? "Undid" : "Redid";
+  const other = side === "previous" ? "next" : "previous";
   let job = state.job;
   let trace = traceStateFromJob(job);
-  const changesTrace = entry.command.type !== "annotation-change";
-  if (changesTrace) {
-    assertTraceChangeAuthority(job, entry[side]);
-    trace = entry[side];
+  if (entry.command.type !== "annotation-change") {
+    const target: TraceState = {
+      runs: mergeById(trace.runs, entry[other].runs, entry[side].runs, "run"),
+      gates: mergeById(trace.gates, entry[other].gates, entry[side].gates, "gate"),
+    };
+    assertTraceChangeAuthority(job, target);
+    trace = target;
     job = revisedTraceJob(job, trace, {
       entityType: "job",
       entityId: job.id,
@@ -726,7 +774,7 @@ function applyHistoryEntry(
     });
   }
   if (entry.annotations) {
-    const target = entry.annotations[side];
+    const target = mergeById(job.annotations ?? [], entry.annotations[other], entry.annotations[side], "drawing item");
     const current = job.annotations ?? [];
     for (const sheet of changedAnnotationSheets(current, target)) assertSourceCoordinateAuthority(job, sheet);
     job = appendJobRevision(
@@ -734,14 +782,81 @@ function applyHistoryEntry(
       { entityType: "job", entityId: job.id, action: "update", summary: `${verb} a drawing change.` },
     );
   }
+  if (entry.assignments?.length && side === "previous") {
+    // The step removed items that were assigned to takeoff lines; they come back assigned.
+    const live = new Set<string>([...trace.runs.map((r) => r.id), ...trace.gates.map((g) => g.id), ...(job.annotations ?? []).map((a) => a.id)]);
+    const items = new Set((job.takeoffItems ?? []).map((item) => item.id));
+    const have = new Set((job.takeoffAssignments ?? []).map((item) => `${item.entityType}:${item.entityId}`));
+    const back = entry.assignments.filter((item) => live.has(item.entityId) && items.has(item.itemId) && !have.has(`${item.entityType}:${item.entityId}`));
+    if (back.length) job = { ...job, takeoffAssignments: [...(job.takeoffAssignments ?? []), ...back] };
+  }
   const ids = new Set(job.annotations?.map((item) => item.id) ?? []);
   const live = new Set<string>([...trace.runs.map((r) => r.id), ...trace.gates.map((g) => g.id), ...ids]);
+  const note = `${verb}: ${(entry.summary ?? "a change").replace(/\.$/, "")}${entry.sheet !== undefined && !/sheet \d/.test(entry.summary ?? "") ? ` (sheet ${entry.sheet + 1})` : ""}.`;
   return {
     job,
     markups: markupsFromJob(job),
     ...repairedSelection(state, trace),
     selectedAreaId: state.selectedAreaId && ids.has(state.selectedAreaId) ? state.selectedAreaId : null,
     multiSelectedIds: state.multiSelectedIds.filter((id) => live.has(id)),
+    historyNote: note,
+  };
+}
+
+/**
+ * What Delete or a group action would act on: the group, plus the single selection, limited to
+ * items on the sheet and drawing that are open. A selected gate means the gate, not its run.
+ */
+export function selectionIds(
+  state: Pick<StudioState, "job" | "sheet" | "multiSelectedIds" | "selectedRunId" | "selectedGateId" | "selectedAreaId">,
+): string[] {
+  const visible = new Set<string>([
+    ...state.job.runs.filter((run) => run.sheet === state.sheet).map((run) => run.id),
+    ...state.job.gates.filter((gate) => gate.sheet === state.sheet).map((gate) => gate.id),
+    ...(state.job.annotations ?? [])
+      .filter((item) => item.sheet === state.sheet && item.documentId === state.job.activeDocumentId)
+      .map((item) => item.id),
+  ]);
+  const single = state.selectedGateId ? [state.selectedGateId] : [state.selectedRunId, state.selectedAreaId];
+  return [...new Set([...state.multiSelectedIds, ...single].filter((id): id is string => Boolean(id) && visible.has(id as string)))];
+}
+
+/** A history entry recording what really happened to the job, including anything the store adjusted. */
+function historyEntryFor(
+  command: StoreTraceCommand,
+  before: FencingJob,
+  after: FencingJob,
+  withAnnotations: boolean,
+): TraceHistoryEntry {
+  const previous = traceStateFromJob(before);
+  const next = traceStateFromJob(after);
+  const ids = (job: FencingJob) => new Set<string>([
+    ...job.runs.map((r) => r.id), ...job.gates.map((g) => g.id), ...(job.annotations ?? []).map((a) => a.id),
+  ]);
+  const kept = ids(after);
+  const gone = [...ids(before)].filter((id) => !kept.has(id));
+  const assignments = (before.takeoffAssignments ?? []).filter((item) => gone.includes(item.entityId));
+  // The sheet the step touched: the first run, gate or annotation that differs.
+  const sheetOf = () => {
+    for (const run of [...previous.runs, ...next.runs]) {
+      const other = (previous.runs.includes(run) ? next.runs : previous.runs).find((r) => r.id === run.id);
+      if (!other || !sameContent(other, run)) return run.sheet;
+    }
+    for (const gate of [...previous.gates, ...next.gates]) {
+      const other = (previous.gates.includes(gate) ? next.gates : previous.gates).find((g) => g.id === gate.id);
+      if (!other || !sameContent(other, gate)) return gate.sheet;
+    }
+    const sheets = changedAnnotationSheets(before.annotations ?? [], after.annotations ?? []);
+    return sheets[0];
+  };
+  return {
+    command,
+    previous,
+    next,
+    ...(withAnnotations ? { annotations: { previous: before.annotations ?? [], next: after.annotations ?? [] } } : {}),
+    ...(assignments.length ? { assignments } : {}),
+    summary: after.revisionHistory.at(-1)?.summary,
+    sheet: sheetOf(),
   };
 }
 
@@ -752,13 +867,10 @@ function annotationHistory(
   after: FencingJob,
   command: StoreTraceCommand,
 ) {
-  const entry: TraceHistoryEntry = {
-    command,
-    previous: traceStateFromJob(before),
-    next: traceStateFromJob(after),
-    annotations: { previous: before.annotations ?? [], next: after.annotations ?? [] },
+  return {
+    traceUndoStack: boundedHistory([...stack, historyEntryFor(command, before, after, true)]),
+    traceRedoStack: [] as TraceHistoryEntry[],
   };
-  return { traceUndoStack: boundedHistory([...stack, entry]), traceRedoStack: [] as TraceHistoryEntry[] };
 }
 
 /** Sheets whose annotations differ between two snapshots (each needs source authority to change). */
@@ -949,6 +1061,7 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
   traceError: null,
   traceUndoStack: [],
   multiSelectedIds: [],
+  historyNote: null,
   traceRedoStack: [],
   photoPreviewUrls: {},
   photoError: null,
@@ -1116,6 +1229,7 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
       selectedRunId: selectedRun?.id ?? selectedGate?.runId ?? null,
       selectedVertexIndex: selectedRun ? state.selectedVertexIndex : null,
       selectedGateId: selectedGate?.id ?? null,
+      ...(safeSheet === state.sheet ? {} : { multiSelectedIds: [] as string[], selectedAreaId: null, historyNote: null }),
     };
     if (activeDocument?.source !== "sample") {
       set({
@@ -1192,7 +1306,7 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
       const candidate = createScaleCalibrationCandidate({ id: `printed-${state.sheet}-${denominator}`, source: 'declared', metresPerUnit: printedScaleMetresPerPoint(denominator), confidence: 0.95, provenance: { method: 'printed PDF scale', evidence, documentId: document.id } });
       const fresh = { ...createUnverifiedCalibration(state.sheet), coordinateSpace: 'source-page-v1' as const };
       const next = lockCalibration(unlockedCalibrationWithCandidates(fresh, [candidate]), candidate.id);
-      set({ job: revisedCalibration(state.job, next, `Applied printed 1:${denominator} on sheet ${state.sheet + 1}; prior calibration preserved in ${recoveryKey}.`), currentCalibration: next, scaleM: next.metresPerUnit, calibrationError: null, calibrationCapture: null, pending: [], tool: 'none', traceUndoStack: [], multiSelectedIds: [], traceRedoStack: [] });
+      set({ job: revisedCalibration(state.job, next, `Applied printed 1:${denominator} on sheet ${state.sheet + 1}; prior calibration preserved in ${recoveryKey}.`), currentCalibration: next, scaleM: next.metresPerUnit, calibrationError: null, calibrationCapture: null, pending: [], tool: 'none', traceUndoStack: [], multiSelectedIds: [], selectedAreaId: null, historyNote: null, traceRedoStack: [] });
     } catch (error) { set(calibrationFailure(error instanceof Error ? error.message : String(error))); }
   },
   applyCadViewScale: (expectedRevision, recoveryKey) => {
@@ -1229,7 +1343,7 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
       set({
         job: revisedCalibration(state.job, next, `Applied CAD sheet scale ${view.ratio ?? ""} on sheet ${state.sheet + 1}; prior calibration preserved in ${recoveryKey}.`),
         currentCalibration: next, scaleM: next.metresPerUnit, calibrationError: null, calibrationCapture: null,
-        pending: [], tool: "none", traceUndoStack: [], multiSelectedIds: [], traceRedoStack: [],
+        pending: [], tool: "none", traceUndoStack: [], multiSelectedIds: [], selectedAreaId: null, historyNote: null, traceRedoStack: [],
       });
     } catch (error) { set(calibrationFailure(error instanceof Error ? error.message : String(error))); }
   },
@@ -1313,7 +1427,7 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
         calibrationCapture: null,
         calibrationError: null,
         pending: [],
-        traceUndoStack: [], multiSelectedIds: [],
+        traceUndoStack: [], multiSelectedIds: [], selectedAreaId: null, historyNote: null,
         traceRedoStack: [],
       });
     } catch (error) {
@@ -1341,7 +1455,7 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
         scaleM: 1,
         calibrationError: null,
         pending: [],
-        traceUndoStack: [], multiSelectedIds: [],
+        traceUndoStack: [], multiSelectedIds: [], selectedAreaId: null, historyNote: null,
         traceRedoStack: [],
       });
     } catch (error) {
@@ -1368,7 +1482,7 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
         scaleM: 1,
         calibrationError: null,
         pending: [],
-        traceUndoStack: [], multiSelectedIds: [],
+        traceUndoStack: [], multiSelectedIds: [], selectedAreaId: null, historyNote: null,
         traceRedoStack: [],
       });
     } catch (error) {
@@ -1411,7 +1525,7 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
         calibrationCapture: null,
         calibrationError: null,
         pending: [],
-        traceUndoStack: [], multiSelectedIds: [],
+        traceUndoStack: [], multiSelectedIds: [], selectedAreaId: null, historyNote: null,
         traceRedoStack: [],
       });
     } catch (error) {
@@ -1433,7 +1547,7 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
         scaleM: 1,
         calibrationError: null,
         pending: [],
-        traceUndoStack: [], multiSelectedIds: [],
+        traceUndoStack: [], multiSelectedIds: [], selectedAreaId: null, historyNote: null,
         traceRedoStack: [],
       });
     } catch (error) {
@@ -1504,7 +1618,7 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
         selectedRunId: null,
         selectedVertexIndex: null,
         selectedGateId: null,
-        traceUndoStack: [], multiSelectedIds: [],
+        traceUndoStack: [], multiSelectedIds: [], selectedAreaId: null, historyNote: null,
         traceRedoStack: [],
         tool: "none",
         zoom2d: 1,
@@ -1559,7 +1673,7 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
         selectedVertexIndex: null,
         selectedGateId: null,
         traceError: null,
-        traceUndoStack: [], multiSelectedIds: [],
+        traceUndoStack: [], multiSelectedIds: [], selectedAreaId: null, historyNote: null,
         traceRedoStack: [],
         pending: [],
         markups: [],
@@ -1674,18 +1788,16 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
           previous.gates,
         );
         const next = { ...previous, runs: [...previous.runs, run] };
-        const history: TraceHistoryEntry = {
-          command: { type: "create-run", runId: id },
-          previous,
-          next,
-        };
-        set((state) => ({
-          job: revisedTraceJob(state.job, next, {
+        set((state) => {
+          const created = revisedTraceJob(state.job, next, {
             entityType: "run",
             entityId: id,
             action: "create",
             summary: `Created ${run.label}.`,
-          }),
+          });
+          const history = historyEntryFor({ type: "create-run", runId: id }, state.job, created, false);
+          return {
+          job: created,
           markups: markupsWithTrace(state.markups, next),
           pending: [],
           selectedRunId: id,
@@ -1694,7 +1806,8 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
           traceError: null,
           traceUndoStack: boundedHistory([...state.traceUndoStack, history]),
           traceRedoStack: [],
-        }));
+          };
+        });
       } catch (error) {
         set({ traceError: error instanceof Error ? error.message : String(error), pending: [] });
       }
@@ -1798,6 +1911,7 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
       selectedGateId: gateId,
       selectedRunId: gate.runId,
       selectedVertexIndex: null,
+      multiSelectedIds: [],
       traceError: null,
     });
   },
@@ -1807,9 +1921,10 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
       const previous = traceStateFromJob(state.job);
       const result = applyTraceCommand(previous, command, state.job.calibrations);
       assertTraceChangeAuthority(state.job, result.next);
-      const history: TraceHistoryEntry = { command, previous: result.previous, next: result.next };
+      const revised = revisedTraceJob(state.job, result.next, traceRevisionDescriptor(state.job, command));
+      const history = historyEntryFor(command, state.job, revised, false);
       set({
-        job: revisedTraceJob(state.job, result.next, traceRevisionDescriptor(state.job, command)),
+        job: revised,
         markups: markupsWithTrace(state.markups, result.next),
         ...repairedSelection(state, result.next),
         traceError: null,
@@ -1990,18 +2105,15 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
         gates: previous.gates.filter((gate) => gate.runId !== runId),
       };
       assertTraceChangeAuthority(state.job, next);
-      const history: TraceHistoryEntry = {
-        command: { type: "remove-run", runId, expectedRevision: run.revision },
-        previous,
-        next,
-      };
+      const removed = revisedTraceJob(state.job, next, {
+        entityType: "run",
+        entityId: run.id,
+        action: "delete",
+        summary: `Removed ${run.label}.`,
+      });
+      const history = historyEntryFor({ type: "remove-run", runId, expectedRevision: run.revision }, state.job, removed, false);
       set({
-        job: revisedTraceJob(state.job, next, {
-          entityType: "run",
-          entityId: run.id,
-          action: "delete",
-          summary: `Removed ${run.label}.`,
-        }),
+        job: removed,
         markups: markupsWithTrace(state.markups, next),
         ...repairedSelection(state, next),
         traceError: null,
@@ -2018,14 +2130,26 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
     if (!entry) return;
     try {
       const applied = applyHistoryEntry(state, entry, "previous");
+      // The redo side records what the job really became, not what the step first recorded.
+      const settled: TraceHistoryEntry = {
+        ...entry,
+        previous: traceStateFromJob(applied.job),
+        ...(entry.annotations ? { annotations: { previous: applied.job.annotations ?? [], next: entry.annotations.next } } : {}),
+      };
       set({
         ...applied,
         traceError: null,
         traceUndoStack: state.traceUndoStack.slice(0, -1),
-        traceRedoStack: boundedHistory([...state.traceRedoStack, entry]),
+        traceRedoStack: boundedHistory([...state.traceRedoStack, settled]),
       });
     } catch (error) {
-      set({ traceError: error instanceof Error ? error.message : String(error) });
+      if (error instanceof HistoryConflict) {
+        // This step can never be reversed now; drop it so earlier steps are not blocked behind it.
+        set({
+          traceUndoStack: state.traceUndoStack.slice(0, -1),
+          traceError: `${error.message} It was skipped; edit the item directly.`,
+        });
+      } else set({ traceError: error instanceof Error ? error.message : String(error) });
     }
   },
   redoTrace: () => {
@@ -2034,14 +2158,24 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
     if (!entry) return;
     try {
       const applied = applyHistoryEntry(state, entry, "next");
+      const settled: TraceHistoryEntry = {
+        ...entry,
+        next: traceStateFromJob(applied.job),
+        ...(entry.annotations ? { annotations: { previous: entry.annotations.previous, next: applied.job.annotations ?? [] } } : {}),
+      };
       set({
         ...applied,
         traceError: null,
-        traceUndoStack: boundedHistory([...state.traceUndoStack, entry]),
+        traceUndoStack: boundedHistory([...state.traceUndoStack, settled]),
         traceRedoStack: state.traceRedoStack.slice(0, -1),
       });
     } catch (error) {
-      set({ traceError: error instanceof Error ? error.message : String(error) });
+      if (error instanceof HistoryConflict) {
+        set({
+          traceRedoStack: state.traceRedoStack.slice(0, -1),
+          traceError: `${error.message} It was skipped; edit the item directly.`,
+        });
+      } else set({ traceError: error instanceof Error ? error.message : String(error) });
     }
   },
   removeMarkup: (id) => {
@@ -2379,9 +2513,7 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
     ]);
     if (!live.has(id)) return;
     // The first Ctrl-click keeps whatever was already selected.
-    const seed = state.multiSelectedIds.length
-      ? state.multiSelectedIds
-      : [state.selectedRunId, state.selectedGateId, state.selectedAreaId].filter((entry): entry is string => Boolean(entry));
+    const seed = state.multiSelectedIds.length ? state.multiSelectedIds : selectionIds(state);
     const next = seed.includes(id) ? seed.filter((entry) => entry !== id) : [...seed, id];
     set({
       multiSelectedIds: next, selectedRunId: null, selectedGateId: null, selectedAreaId: null,
@@ -2402,10 +2534,7 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
   undoLastPoint: () => set((state) => ({ pending: state.pending.slice(0, -1) })),
   removeSelection: () => {
     const state = get();
-    const ids = new Set<string>(
-      [...state.multiSelectedIds, state.selectedRunId, state.selectedGateId, state.selectedAreaId]
-        .filter((entry): entry is string => Boolean(entry)),
-    );
+    const ids = new Set<string>(selectionIds(state));
     if (!ids.size) return;
     try {
       const before = traceStateFromJob(state.job);
@@ -2757,7 +2886,7 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
         selectedVertexIndex: null,
         selectedGateId: null,
         traceError,
-        traceUndoStack: [], multiSelectedIds: [],
+        traceUndoStack: [], multiSelectedIds: [], selectedAreaId: null, historyNote: null,
         traceRedoStack: [],
         photoPreviewUrls: {},
         photoError: null,
