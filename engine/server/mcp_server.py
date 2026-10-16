@@ -3,6 +3,7 @@
 Copied from danielsivyer4567/xray-by-looplet/server/mcp_server.py.
 Stdio transport. Tools: engine_info, list_disciplines, run_takeoff,
 quote_draft, run_takeoff_calibrated, marked_pdf, wireframe_scene.
+Presentation-only: solid_scene. Optional local routing: needle_assist.
 
 Run from repo root:
   PYTHONPATH=engine/python:engine python -m server.mcp_server
@@ -30,8 +31,10 @@ from pydantic import StrictFloat, StrictInt
 from xray import ENGINE_NAME, __version__, engine
 from xray.disciplines import list_disciplines as _list_disciplines
 from xray.markup_writer import write_marked_pdf
+from xray.presentation_model import build_presentation_model
 from xray.wireframe import build_scene, roundtrip_check
 
+from server.needle_router import propose_action
 from server.quote_lines import build_quote_draft
 
 mcp = FastMCP("xray-by-looplet")
@@ -179,6 +182,26 @@ def wireframe_scene(pdf_path: str, height: float | None = None) -> dict:
     scene = build_scene(tk, default_height=height)
     check = roundtrip_check(scene, tk)
     return {"scene": scene, "roundtrip": check}
+
+
+@mcp.tool()
+def solid_scene(pdf_path: str, height: float | None = None) -> dict:
+    """Return source-linked CAD/IFC component boxes for display only.
+
+    Assumed heights are presentation metadata and never alter takeoff quantities.
+    """
+    takeoff = _cached_takeoff(pdf_path)
+    return build_presentation_model(takeoff, default_height=height)
+
+
+@mcp.tool()
+def needle_assist(query: str, pdf_path: str) -> dict:
+    """Ask local Needle to propose one supported X-Ray operation.
+
+    This tool returns a suggestion only. Call run_takeoff, quote_draft, or
+    solid_scene separately to execute an operation.
+    """
+    return propose_action(query, pdf_path)
 
 
 if __name__ == "__main__":
