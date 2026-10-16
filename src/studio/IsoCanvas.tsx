@@ -464,6 +464,9 @@ export function PlanCanvas({
    * lines and the ortho/polar lock all resolve here. */
   const resolveSourcePoint = (world: SourcePoint, scale: number, magnification: number, withLock: boolean): SnapTarget => {
     const state = useStudio.getState();
+    // A count marker marks the object under the click. Snapping would pull two close
+    // objects onto the same line end and the duplicate guard would then drop one.
+    if (state.tool === "marker") return { point: world, snapped: false, distance: 0, kind: "markup", lock: null };
     const radius = 24 / (scale * magnification);
     const own = snapSourcePoint(world, [...currentRuns.flatMap((run) => run.points), ...state.pending], radius, state.snappingEnabled);
     const tracing = withLock && (state.tool === "length" || state.tool === "area" || state.tool === "sketch");
@@ -471,7 +474,7 @@ export function PlanCanvas({
     const line = resolveLinePoint(lineIndex, world, {
       radius, from, lock: tracing ? state.angleLock : "off", polarStepDeg: state.polarStepDeg, snapEnabled: state.snappingEnabled,
     });
-    const lock = line.lock.ray && from && line.lock.angleDeg !== null && state.angleLock !== "off"
+    const lock = line.lockHeld && line.lock.ray && from && line.lock.angleDeg !== null && state.angleLock !== "off"
       ? { angleDeg: line.lock.angleDeg, from: { ...from }, mode: state.angleLock }
       : null;
     if (own.snapped && (!line.snap || own.distance <= line.snap.distance)) {

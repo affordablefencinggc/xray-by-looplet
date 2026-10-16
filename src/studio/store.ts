@@ -1531,7 +1531,11 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
       // Silent on purpose: a notice banner shifts the canvas, so the second click of a
       // double click would land somewhere else and count a different spot.
       if (duplicate) return;
-      const number = markups.filter((markup) => markup.kind === "marker").length + 1;
+      // The next number after the highest in use, so removing Mark 02 never makes a second Mark 03.
+      const number = markups.reduce((highest, markup) => {
+        const used = markup.kind === "marker" ? Number(/(\d+)$/.exec(markup.label)?.[1] ?? 0) : 0;
+        return Math.max(highest, used);
+      }, 0) + 1;
       const markup: Markup = {
         id: uid(), kind: "marker", label: `Mark ${String(number).padStart(2, "0")}`,
         value: 1, unit: "ea", sheet, points: [p],

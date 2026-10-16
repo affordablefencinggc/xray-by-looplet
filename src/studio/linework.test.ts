@@ -224,3 +224,47 @@ describe("resolving the point a click records", () => {
     assert.equal(r.lock.ray, null);
   });
 });
+
+describe("review regressions", () => {
+  it("a long diagonal is found everywhere along it, including cells it only clips", () => {
+    const lines: number[] = [0, 0, 1000, 970];
+    for (let i = 0; i < 1100; i += 1) { const x = (i % 33) * 30, y = Math.floor(i / 33) * 30; lines.push(x, y, x + 1, y + 1); }
+    const big = buildLineIndex({ lines, points: [], truncated: false });
+    let missed = 0, probes = 0;
+    for (let k = 1; k < 999; k += 0.7) {
+      const p = { x: k, y: k * 0.97 };
+      probes += 1;
+      if (!snapToLinework(big, p, { radius: 6, kinds: new Set(["nearest", "midpoint", "endpoint"]) })) missed += 1;
+    }
+    assert.equal(missed, 0, `${missed} of ${probes} points on the line had no snap`);
+  });
+
+  it("a real endpoint is still found among dozens of crossing strokes", () => {
+    const lines: number[] = [0, 0, 6, 0];                       // a wall ending at (6, 0)
+    for (let i = 0; i < 60; i += 1) lines.push(-3 + (i % 5) * 0.2, -20, -3 + (i % 5) * 0.2, 20); // hatch-like verticals through the cursor
+    const dense = buildLineIndex({ lines, points: [], truncated: false });
+    const hit = snapToLinework(dense, { x: -3, y: 0 }, { radius: 24, kinds: new Set(["endpoint"]) });
+    assert.ok(hit, "endpoint exists within the radius");
+  });
+
+  it("with an angle lock only hits on the locked direction count, never an off-axis crossing", () => {
+    const cross = buildLineIndex({ lines: [100, 2, 108, 10, 100, 10, 108, 2], points: [], truncated: false });
+    const r = resolveLinePoint(cross, { x: 100, y: 30 }, { radius: 10, snapEnabled: true, from: { x: 0, y: 0 }, lock: "ortho" });
+    assert.equal(r.point.y, 0, "stays on the horizontal");
+    assert.equal(r.lockHeld, true);
+  });
+
+  it("an object snap that leaves the held direction says the lock is not held", () => {
+    const cross = buildLineIndex({ lines: [100, -4, 106, -8], points: [], truncated: false });
+    const r = resolveLinePoint(cross, { x: 100, y: -3 }, { radius: 10, snapEnabled: true, from: { x: 0, y: 0 }, lock: "ortho" });
+    assert.equal(r.snap?.kind, "endpoint");
+    assert.equal(r.lockHeld, false);
+  });
+
+  it("a lock that holds reports so", () => {
+    const r = resolveLinePoint(null, { x: 50, y: 3 }, { radius: 5, snapEnabled: true, from: { x: 0, y: 0 }, lock: "ortho" });
+    assert.equal(r.lockHeld, true);
+    const free = resolveLinePoint(null, { x: 50, y: 3 }, { radius: 5, snapEnabled: true, from: { x: 0, y: 0 }, lock: "off" });
+    assert.equal(free.lockHeld, false);
+  });
+});

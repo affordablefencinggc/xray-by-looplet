@@ -3,18 +3,24 @@ import { describe, it } from "node:test";
 import { extractPdfLinework, joinCollinear, multiply, type PdfPageLike } from "./pdfLinework.ts";
 import type { Linework } from "./linework.ts";
 
-type Page = { content: string; width?: number; height?: number; rotate?: number; form?: { matrix: string; content: string } };
+type Page = { content: string; width?: number; height?: number; rotate?: number; form?: { matrix: string; content: string }; layers?: { hidden: boolean } };
 
 /** A one page PDF assembled by hand, with a correct cross reference table. */
-function buildPdf({ content, width = 200, height = 100, rotate = 0, form }: Page): Uint8Array {
+function buildPdf({ content, width = 200, height = 100, rotate = 0, form, layers }: Page): Uint8Array {
   const objects: string[] = [];
-  const resources = form ? "/Resources << /XObject << /F1 5 0 R >> >>" : "/Resources << >>";
-  objects.push("<< /Type /Catalog /Pages 2 0 R >>");
+  const props = layers ? "/Properties << /L1 6 0 R >>" : "";
+  const resources = form ? `/Resources << /XObject << /F1 5 0 R >> ${props} >>` : `/Resources << ${props} >>`;
+  const catalog = layers ? `<< /Type /Catalog /Pages 2 0 R /OCProperties << /OCGs [6 0 R] /D << ${layers.hidden ? "/OFF [6 0 R]" : "/ON [6 0 R]"} >> >> >>` : "<< /Type /Catalog /Pages 2 0 R >>";
+  objects.push(catalog);
   objects.push("<< /Type /Pages /Kids [3 0 R] /Count 1 >>");
   objects.push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${width} ${height}] ${rotate ? `/Rotate ${rotate}` : ""} ${resources} /Contents 4 0 R >>`);
   objects.push(`<< /Length ${content.length} >>\nstream\n${content}\nendstream`);
   if (form) {
     objects.push(`<< /Type /XObject /Subtype /Form /BBox [0 0 1000 1000] /Matrix ${form.matrix} /Length ${form.content.length} >>\nstream\n${form.content}\nendstream`);
+  }
+  if (layers) {
+    if (!form) objects.push("<< /Type /XObject /Subtype /Form /BBox [0 0 1 1] /Length 0 >>\nstream\n\nendstream");
+    objects.push("<< /Type /OCG /Name (Old revision) >>");
   }
   let out = "%PDF-1.4\n";
   const offsets: number[] = [];
@@ -31,7 +37,8 @@ async function lineworkOf(page: Page): Promise<Linework> {
   const task = pdfjs.getDocument({ data: buildPdf(page), verbosity: 0 });
   try {
     const doc = await task.promise;
-    return await extractPdfLinework((await doc.getPage(1)) as unknown as PdfPageLike, pdfjs as never);
+    const layers = page.layers ? await doc.getOptionalContentConfig() : null;
+    return await extractPdfLinework((await doc.getPage(1)) as unknown as PdfPageLike, pdfjs as never, layers);
   } finally { await task.destroy(); }
 }
 
@@ -145,5 +152,42 @@ describe("dashed lines", () => {
     assert.deepEqual(joinCollinear([0, 0, 5, 0, 4, 0, 2, 0]), [0, 0, 5, 0, 4, 0, 2, 0], "doubling back is not joined");
     assert.deepEqual(joinCollinear([0, 0, 5, 0, 6, 0.5, 9, 0.5]), [0, 0, 5, 0, 6, 0.5, 9, 0.5], "parallel but offset stays separate");
     assert.deepEqual(joinCollinear([]), []);
+  });
+});
+
+describe("review regressions", () => {
+  it("an opening between two collinear walls is not bridged", () => {
+    assert.deepEqual(joinCollinear([0, 0, 1000, 0, 1500, 0, 3000, 0]), [0, 0, 1000, 0, 1500, 0, 3000, 0]);
+  });
+  it("a reversed piece is not swallowed", () => {
+    assert.deepEqual(joinCollinear([0, 0, 10, 0, 20, 0, 15, 0]), [0, 0, 10, 0, 20, 0, 15, 0]);
+  });
+  it("two short separate lines far apart are not one dashed line", () => {
+    assert.deepEqual(joinCollinear([0, 0, 10, 0, 50, 0, 60, 0]), [0, 0, 10, 0, 50, 0, 60, 0]);
+  });
+  it("a long solid line with a vertex in the middle keeps both pieces", () => {
+    assert.deepEqual(joinCollinear([0, 0, 500, 0, 500, 0, 1000, 0]), [0, 0, 500, 0, 500, 0, 1000, 0]);
+  });
+
+  it("a layer that is switched off is not linework, a visible one is", async () => {
+    const stroke = "/OC /L1 BDC 10 10 m 150 10 l S EMC 10 40 m 150 40 l S";
+    const hidden = await lineworkOf({ content: stroke, layers: { hidden: true } });
+    assert.deepEqual(segs(hidden), [[10, 60, 150, 60]]);
+    const shown = await lineworkOf({ content: stroke, layers: { hidden: false } });
+    assert.equal(segs(shown).length, 2);
+  });
+
+  it("an arc split into several beziers keeps only its two ends", async () => {
+    // three quarter-ish pieces of one smooth curve (tangent continuous)
+    const c = "100 50 m 100 77.6 77.6 100 50 100 c 22.4 100 0 77.6 0 50 c 0 22.4 22.4 0 50 0 c S";
+    const lw = await lineworkOf({ content: c.replace(" c S", " S").replace("50 0 c", "50 0"), width: 200 });
+    const pts = Array.from(lw.points);
+    assert.equal(pts.length, 4, "two ends (x, y each), no interior joints: " + pts.join(","));
+  });
+
+  it("two curves meeting at a corner keep the joint", async () => {
+    const lw = await lineworkOf({ content: "0 0 m 20 40 40 40 50 0 c 60 40 80 40 100 0 c S", width: 200 });
+    const xs = new Set(Array.from(lw.points).filter((_, i) => i % 2 === 0).map(v => Math.round(v)));
+    assert.deepEqual([...xs].sort((a, b) => a - b), [0, 50, 100]);
   });
 });

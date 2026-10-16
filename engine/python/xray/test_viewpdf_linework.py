@@ -160,3 +160,105 @@ def test_the_bridge_returns_linework_beside_the_sheet(tmp_path):
     assert len(lw["lines"]) == 5 * 4
     assert all(isinstance(v, float) for v in lw["lines"])
     assert "linework" not in result["map"], "the map stays the small, strict structure the client expects"
+
+
+# -- regressions found by independent review -----------------------------------
+
+def test_an_opening_between_two_collinear_walls_is_not_bridged(tmp_path):
+    doc = ezdxf.new("R2018")
+    doc.units = ezdxf.units.MM
+    msp = doc.modelspace()
+    msp.add_line((0, 0), (3000, 0))
+    msp.add_line((4000, 0), (7000, 0))   # a 1 m door opening between two wall pieces
+    path = tmp_path / "opening.dxf"
+    doc.saveas(path)
+    _, lw = _convert(path, tmp_path)
+    segs = sorted(_segments(lw))
+    assert len(segs) == 2, "the opening must stay open"
+    assert segs[0][2] < segs[1][0] - 1, "a real gap between the two pieces"
+
+
+def test_pattern_hatch_strokes_are_not_linework(tmp_path):
+    doc = ezdxf.new("R2018", setup=True)
+    doc.units = ezdxf.units.MM
+    msp = doc.modelspace()
+    msp.add_lwpolyline([(0, 0), (5000, 0), (5000, 3000), (0, 3000)], close=True)
+    hatch = msp.add_hatch()
+    hatch.set_pattern_fill("ANSI31", scale=50)
+    hatch.paths.add_polyline_path([(0, 0), (5000, 0), (5000, 3000), (0, 3000)], is_closed=True)
+    path = tmp_path / "hatch.dxf"
+    doc.saveas(path)
+    _, lw = _convert(path, tmp_path)
+    assert len(_segments(lw)) == 4, "only the outline, not the hatch pattern"
+
+
+def test_a_sheet_with_a_pattern_hatch_draws_identically_every_time(tmp_path):
+    doc = ezdxf.new("R2018", setup=True)
+    doc.units = ezdxf.units.MM
+    msp = doc.modelspace()
+    msp.add_lwpolyline([(0, 0), (5000, 0), (5000, 3000), (0, 3000)], close=True)
+    hatch = msp.add_hatch()
+    hatch.set_pattern_fill("ANSI31", scale=50)
+    hatch.paths.add_polyline_path([(0, 0), (5000, 0), (5000, 3000), (0, 3000)], is_closed=True)
+    path = tmp_path / "hatch2.dxf"
+    doc.saveas(path)
+    first = (tmp_path / "a.pdf"); second = (tmp_path / "b.pdf")
+    convert_cad_to_view_pdf(path, first)
+    convert_cad_to_view_pdf(path, second)
+    assert first.read_bytes() == second.read_bytes()
+
+
+def test_a_long_arc_keeps_only_its_two_real_ends(tmp_path):
+    doc = ezdxf.new("R2018")
+    doc.units = ezdxf.units.MM
+    doc.modelspace().add_arc((0, 0), 500, 0, 270)
+    path = tmp_path / "long-arc.dxf"
+    doc.saveas(path)
+    _, lw = _convert(path, tmp_path)
+    pts = lw["points"]
+    ends = {(round(pts[i], 1), round(pts[i + 1], 1)) for i in range(0, len(pts), 2)}
+    assert len(ends) == 2, f"interior bezier joints leaked: {ends}"
+
+
+def test_a_vertex_where_two_arcs_meet_at_a_corner_is_kept(tmp_path):
+    doc = ezdxf.new("R2018")
+    doc.units = ezdxf.units.MM
+    # a bulging polyline whose two arc pieces meet at a visible kink
+    doc.modelspace().add_lwpolyline([(0, 0, 0, 0, 0.5), (1000, 0, 0, 0, 0.5), (2000, 0, 0, 0, 0)], format="xyseb")
+    path = tmp_path / "two-arcs.dxf"
+    doc.saveas(path)
+    view, lw = _convert(path, tmp_path)
+    pts = lw["points"]
+    xs = sorted({round(pts[i], 0) for i in range(0, len(pts), 2)})
+    # three distinct x positions: both outer ends and the shared middle vertex
+    assert len(xs) >= 3, xs
+
+
+def test_an_oversized_response_sheds_linework_before_failing(tmp_path, monkeypatch):
+    src, *_ = _house(tmp_path)
+    content = src.read_bytes()
+    request = {"dxfBase64": base64.b64encode(content).decode("ascii"),
+               "sha256": hashlib.sha256(content).hexdigest()}
+    full = len(__import__("json").dumps(cad_view.inspect(request), separators=(",", ":")))
+    import json, sys
+    monkeypatch.setattr(cad_view, "MAX_RESPONSE", full - 100)
+    monkeypatch.setattr(sys, "stdin", type("S", (), {"buffer": io.BytesIO(json.dumps(request).encode())})())
+    out = io.StringIO()
+    monkeypatch.setattr(sys, "stdout", out)
+    assert cad_view.main() == 0
+    result = json.loads(out.getvalue())
+    assert "error" not in result
+    assert result["linework"] == {"lines": [], "points": [], "truncated": True}
+    assert result["pdfBase64"], "the sheet itself is still delivered"
+
+
+def test_an_s_curve_has_no_point_at_its_smooth_joint(tmp_path):
+    doc = ezdxf.new("R2018")
+    doc.units = ezdxf.units.MM
+    doc.modelspace().add_lwpolyline([(0, 0, 0, 0, 0.5), (1000, 0, 0, 0, -0.5), (2000, 0, 0, 0, 0)], format="xyseb")
+    path = tmp_path / "s.dxf"
+    doc.saveas(path)
+    _, lw = _convert(path, tmp_path)
+    pts = lw["points"]
+    xs = sorted({round(pts[i], 0) for i in range(0, len(pts), 2)})
+    assert len(xs) == 2, xs

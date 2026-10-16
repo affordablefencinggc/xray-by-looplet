@@ -41,7 +41,8 @@ export const useLineworkStore = create<LineworkState>((set) => ({
       set({ key, status: "empty", index: null, source, segments: 0, truncated: linework.truncated });
       return;
     }
-    set({ key, status: "ready", index: buildLineIndex(linework), source, segments, truncated: linework.truncated });
+    const index = buildLineIndex(linework);
+    set({ key, status: "ready", index, source, segments, truncated: linework.truncated || index.incomplete });
   },
   setUnavailable: (key, status) => set({ key, status, index: null, source: null, segments: 0, truncated: false }),
 }));

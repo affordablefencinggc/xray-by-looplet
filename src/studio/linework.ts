@@ -40,7 +40,10 @@ const KIND_BIAS: Record<SnapKind, number> = {
 
 /** Fraction of the pick radius within which the nearest point on a line is offered. */
 const NEAREST_REACH = 0.5;
-const MAX_LOCAL_SEGMENTS = 48;
+/** Segments within reach that each contribute their own points. */
+const MAX_FOUND_SEGMENTS = 2000;
+/** Of those, the nearest this many are checked pairwise for crossings (O(n^2)). */
+const MAX_CROSSING_SEGMENTS = 48;
 const MAX_CELL_ENTRIES = 4_000_000;
 
 export type LineIndex = {
@@ -52,6 +55,8 @@ export type LineIndex = {
   rows: number;
   cells: Map<number, number[]>;
   pointCells: Map<number, number[]>;
+  /** True when the grid stopped early, so some segments cannot be found by a query. */
+  incomplete: boolean;
 };
 
 export function emptyLinework(): Linework {
@@ -99,7 +104,7 @@ export function buildLineIndex(linework: Linework): LineIndex {
   for (let i = 0; i + 3 < lines.length; i += 4) { grow(lines[i], lines[i + 1]); grow(lines[i + 2], lines[i + 3]); }
   for (let i = 0; i + 1 < points.length; i += 2) grow(points[i], points[i + 1]);
   if (!Number.isFinite(minX)) {
-    return { linework, cell: 1, minX: 0, minY: 0, cols: 1, rows: 1, cells: new Map(), pointCells: new Map() };
+    return { linework, cell: 1, minX: 0, minY: 0, cols: 1, rows: 1, cells: new Map(), pointCells: new Map(), incomplete: false };
   }
   const count = Math.floor(lines.length / 4) + Math.floor(points.length / 2);
   const span = Math.max(maxX - minX, maxY - minY, 1e-6);
@@ -111,6 +116,7 @@ export function buildLineIndex(linework: Linework): LineIndex {
   const cells = new Map<number, number[]>();
   const pointCells = new Map<number, number[]>();
   let entries = 0;
+  let incomplete = false;
   const col = (x: number) => Math.min(cols - 1, Math.max(0, Math.floor((x - minX) / cell)));
   const row = (y: number) => Math.min(rows - 1, Math.max(0, Math.floor((y - minY) / cell)));
   const add = (map: Map<number, number[]>, key: number, id: number) => {
@@ -121,23 +127,25 @@ export function buildLineIndex(linework: Linework): LineIndex {
   for (let i = 0, id = 0; i + 3 < lines.length; i += 4, id += 1) {
     const c0 = col(Math.min(lines[i], lines[i + 2])), c1 = col(Math.max(lines[i], lines[i + 2]));
     const r0 = row(Math.min(lines[i + 1], lines[i + 3])), r1 = row(Math.max(lines[i + 1], lines[i + 3]));
-    // A very long diagonal would fill a huge box of cells; walk it instead.
-    if ((c1 - c0 + 1) * (r1 - r0 + 1) > 256) {
-      const steps = Math.max(c1 - c0, r1 - r0) * 2 + 1;
-      const seen = new Set<number>();
-      for (let s = 0; s <= steps; s += 1) {
-        const t = s / steps;
-        const key = row(lines[i + 1] + (lines[i + 3] - lines[i + 1]) * t) * cols
-          + col(lines[i] + (lines[i + 2] - lines[i]) * t);
-        if (!seen.has(key)) { seen.add(key); add(cells, key, id); }
-      }
-    } else {
+    if (entries > MAX_CELL_ENTRIES) { incomplete = true; break; }
+    const ax = lines[i], ay = lines[i + 1], bx = lines[i + 2], by = lines[i + 3];
+    if (c0 === c1 || r0 === r1 || (c1 - c0 + 1) * (r1 - r0 + 1) <= 256) {
       for (let r = r0; r <= r1; r += 1) for (let c = c0; c <= c1; c += 1) add(cells, r * cols + c, id);
+    } else {
+      // A long diagonal: cover exactly the cells it crosses, one column at a time, so
+      // no cell it clips at a corner is missed.
+      const left = Math.min(ax, bx), right = Math.max(ax, bx);
+      const slope = (by - ay) / (bx - ax);
+      for (let c = c0; c <= c1; c += 1) {
+        const x0 = Math.max(left, minX + c * cell), x1 = Math.min(right, minX + (c + 1) * cell);
+        const y0 = ay + (x0 - ax) * slope, y1 = ay + (x1 - ax) * slope;
+        const rLo = row(Math.min(y0, y1)), rHi = row(Math.max(y0, y1));
+        for (let r = rLo; r <= rHi; r += 1) add(cells, r * cols + c, id);
+      }
     }
-    if (entries > MAX_CELL_ENTRIES) break;
   }
   for (let i = 0, id = 0; i + 1 < points.length; i += 2, id += 1) add(pointCells, row(points[i + 1]) * cols + col(points[i]), id);
-  return { linework, cell, minX, minY, cols, rows, cells, pointCells };
+  return { linework, cell, minX, minY, cols, rows, cells, pointCells, incomplete };
 }
 
 function cellRange(index: LineIndex, p: Point, radius: number) {
@@ -169,7 +177,7 @@ function segmentsNear(index: LineIndex, p: Point, radius: number): Segment[] {
     }
   }
   found.sort((a, b) => a.d - b.d);
-  return found.slice(0, MAX_LOCAL_SEGMENTS);
+  return found.slice(0, MAX_FOUND_SEGMENTS);
 }
 
 export function distanceToSegment(p: Point, ax: number, ay: number, bx: number, by: number): number {
@@ -255,10 +263,12 @@ export function snapToLinework(index: LineIndex, p: Point, options: SnapOptions)
       if (ids) for (const id of ids) offer({ x: pts[id * 2], y: pts[id * 2 + 1] }, "endpoint");
     }
   }
-  if (allowed("intersection")) {
-    for (let i = 0; i < segments.length; i += 1) {
-      for (let j = i + 1; j < segments.length; j += 1) {
-        const hit = segmentIntersection(segments[i], segments[j]);
+  // With an angle lock only the locked direction's own hits count, never an off-axis crossing.
+  if (allowed("intersection") && !options.ray) {
+    const near = segments.slice(0, MAX_CROSSING_SEGMENTS);
+    for (let i = 0; i < near.length; i += 1) {
+      for (let j = i + 1; j < near.length; j += 1) {
+        const hit = segmentIntersection(near[i], near[j]);
         if (hit) offer(hit, "intersection");
       }
     }
@@ -340,6 +350,8 @@ export function constrainAngle(
 
 export type ResolvedPoint = {
   point: Point;
+  /** False when an object snap overrode the angle lock, so the lock must not be shown. */
+  lockHeld: boolean;
   /** What the point locked onto, if anything. */
   snap: LineworkSnap | null;
   lock: AngleLockResult;
@@ -360,7 +372,7 @@ export function resolveLinePoint(
   },
 ): ResolvedPoint {
   const lock = constrainAngle(options.from ?? null, pointer, options.lock ?? "off", options.polarStepDeg);
-  if (!options.snapEnabled || !index) return { point: lock.point, snap: null, lock };
+  if (!options.snapEnabled || !index) return { point: lock.point, snap: null, lock, lockHeld: lock.ray !== null };
   const from = options.from ?? null;
   const pointKinds = new Set<SnapKind>(["endpoint", "intersection", "midpoint", "perpendicular"]);
   // A real point of the drawing under the cursor always wins, even off the lock.
@@ -371,5 +383,12 @@ export function resolveLinePoint(
   } else if (!snap) {
     snap = snapToLinework(index, pointer, { radius: options.radius, from, kinds: new Set<SnapKind>(["nearest"]) });
   }
-  return { point: snap ? snap.point : lock.point, snap, lock };
+  const point = snap ? snap.point : lock.point;
+  let lockHeld = lock.ray !== null;
+  if (lockHeld && from && lock.ray && snap) {
+    // An object snap that is not on the held direction overrides the lock.
+    const off = Math.abs((point.x - from.x) * lock.ray.uy - (point.y - from.y) * lock.ray.ux);
+    lockHeld = off < 1e-6 * Math.max(1, Math.hypot(point.x - from.x, point.y - from.y));
+  }
+  return { point, snap, lock, lockHeld };
 }

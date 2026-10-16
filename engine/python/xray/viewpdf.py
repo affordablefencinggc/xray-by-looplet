@@ -43,6 +43,12 @@ MARGIN_MM = 15.0
 MAX_PAGE_PT = 14400.0   # PDF's practical page limit (200 in)
 MAX_ENTITIES_BOXED = 200_000
 MAX_LINEWORK_SEGMENTS = 150_000   # straight segments offered for snapping
+# A dash is short and its gap is short. Pieces longer than this, or separated by
+# more than this (page points), are separate drawn lines, never one dashed line.
+DASH_MAX_PT = 24.0
+# Fill hatches and images are not lines the drafter drew; they carry no snap points.
+NO_LINEWORK_TYPES = frozenset({"HATCH", "IMAGE", "WIPEOUT", "MESH"})
+TANGENT_BREAK_DEG = 0.5
 
 
 class ViewError(ValueError):
@@ -86,6 +92,15 @@ def _choose_page(width_mm: float, height_mm: float):
     return ratio, width_mm / ratio + 2 * MARGIN_MM, height_mm / ratio + 2 * MARGIN_MM
 
 
+def _turn_deg(a: tuple[float, float], b: tuple[float, float]) -> float:
+    """Angle between two direction vectors, in degrees; 0 for a degenerate one."""
+    la, lb = math.hypot(*a), math.hypot(*b)
+    if la < 1e-12 or lb < 1e-12:
+        return 0.0
+    c = (a[0] * b[0] + a[1] * b[1]) / (la * lb)
+    return math.degrees(math.acos(max(-1.0, min(1.0, c))))
+
+
 class _PdfBackend:
     """An ezdxf drawing backend that writes PDF operators and records, per
     top-level entity, the page box its strokes cover."""
@@ -97,6 +112,7 @@ class _PdfBackend:
         self._page_h = page_h_pt
         self._flatten = flatten
         self._stack: list[str | None] = []
+        self._capture_lines = True
         # Snap geometry in page points, top-left origin (the same space as the
         # handle boxes): straight segments, and the ends of arcs and curves.
         self.lines: list[float] = []
@@ -116,6 +132,7 @@ class _PdfBackend:
         handle = None
         if not self._stack:
             handle = str(getattr(entity.dxf, "handle", "") or "") or None
+            self._capture_lines = entity.dxftype() not in NO_LINEWORK_TYPES
         self._stack.append(handle)
 
     def exit_entity(self, entity):
@@ -169,26 +186,33 @@ class _PdfBackend:
         return round(self._tx(v.x), 3), round(self._page_h - self._ty(v.y), 3)
 
     def _solid_run(self, lines) -> None:
-        """A dashed linetype arrives as thousands of tiny pieces. The drawing's line is
-        the whole stretch, so consecutive collinear pieces are joined into one
-        segment (a corner starts a new one); the dash ends are not snap points."""
+        """A dashed linetype arrives as many short pieces. When consecutive pieces are
+        short, collinear, moving the same way and separated by a short gap they are one
+        dashed line and are joined; a corner, a long piece or a real opening starts a
+        new segment. Dash ends are then not snap points."""
+        if not self._capture_lines:
+            return
         start = end = None
+        last_len = 0.0
         for a, b in lines:
             ax, ay = self._tx(a.x), self._page_h - self._ty(a.y)
             bx, by = self._tx(b.x), self._page_h - self._ty(b.y)
+            piece = math.hypot(bx - ax, by - ay)
             if start is not None:
                 dx, dy = end[0] - start[0], end[1] - start[1]
                 length = math.hypot(dx, dy)
-                ex, ey = bx - start[0], by - start[1]
-                ahead = (bx - end[0]) * dx + (by - end[1]) * dy >= 0
-                # Perpendicular offset of both new ends from the running line.
-                off_a = abs((ax - start[0]) * dy - (ay - start[1]) * dx) / length if length else 1.0
-                off_b = abs(ex * dy - ey * dx) / length if length else 1.0
-                if ahead and off_a < 0.02 and off_b < 0.02:
-                    end = (bx, by)
-                    continue
+                gap = math.hypot(ax - end[0], ay - end[1])
+                if length > 0 and piece <= DASH_MAX_PT and last_len <= DASH_MAX_PT and gap <= DASH_MAX_PT:
+                    forward = (ax - end[0]) * dx + (ay - end[1]) * dy >= -1e-9                         and (bx - ax) * dx + (by - ay) * dy > 0
+                    off_a = abs((ax - start[0]) * dy - (ay - start[1]) * dx) / length
+                    off_b = abs((bx - start[0]) * dy - (by - start[1]) * dx) / length
+                    if forward and off_a < 0.02 and off_b < 0.02:
+                        end = (bx, by)
+                        last_len = piece
+                        continue
                 self._emit(start, end)
             start, end = (ax, ay), (bx, by)
+            last_len = piece
         if start is not None:
             self._emit(start, end)
 
@@ -211,21 +235,43 @@ class _PdfBackend:
             self.lines.extend((ax, ay, bx, by))
 
     def _record_path(self, path) -> None:
-        """Straight pieces become segments; a curve keeps only its true ends, because
-        the flattened pieces of an arc are not points of the drawing."""
+        """Straight pieces become segments. A curve keeps its two true ends (and any
+        joint where the tangent really changes, such as two arcs meeting at a vertex);
+        the bezier pieces an arc is split into are not points of the drawing."""
+        if not self._capture_lines:
+            return
         from ezdxf.path import Command
         for sub in path.sub_paths():
             cursor = sub.start
+            run_tangent = None          # outgoing tangent of the previous curve piece
             for cmd in sub.commands():
                 if cmd.type == Command.LINE_TO:
+                    if run_tangent is not None:
+                        self._point(cursor)
+                        run_tangent = None
                     self._segment(cursor, cmd.end)
                 elif cmd.type in (Command.CURVE3_TO, Command.CURVE4_TO):
-                    if len(self.points) >= 2 * MAX_LINEWORK_SEGMENTS:
-                        self.lines_truncated = True
-                    else:
-                        self.points.extend(self._page(cursor))
-                        self.points.extend(self._page(cmd.end))
+                    first = cmd.ctrl if cmd.type == Command.CURVE3_TO else cmd.ctrl1
+                    last = cmd.ctrl if cmd.type == Command.CURVE3_TO else cmd.ctrl2
+                    tan_in = (first.x - cursor.x, first.y - cursor.y)
+                    if run_tangent is None:
+                        self._point(cursor)
+                    elif _turn_deg(run_tangent, tan_in) > TANGENT_BREAK_DEG:
+                        self._point(cursor)
+                    run_tangent = (cmd.end.x - last.x, cmd.end.y - last.y)
+                else:
+                    if run_tangent is not None:
+                        self._point(cursor)
+                        run_tangent = None
                 cursor = cmd.end
+            if run_tangent is not None:
+                self._point(cursor)
+
+    def _point(self, v) -> None:
+        if len(self.points) >= 2 * MAX_LINEWORK_SEGMENTS:
+            self.lines_truncated = True
+            return
+        self.points.extend(self._page(v))
 
     def _touch(self, x: float, y: float) -> None:
         handle = self._stack[0] if self._stack else None
@@ -327,6 +373,8 @@ def convert_cad_to_view_pdf(src: str | Path, out_pdf: str | Path,
     )
     config = Configuration(background_policy=BackgroundPolicy.WHITE,
                            color_policy=ColorPolicy.COLOR)
+    import random
+    random.seed(0x58524159)  # ezdxf jiggles hatch patterns with an unseeded random()
     Frontend(RenderContext(doc), backend, config=config).draw_layout(msp, finalize=True)
     if not backend.ops:
         raise ViewError("the drawing produced nothing visible")

@@ -53,7 +53,8 @@ export function LineworkProvider() {
       if (cancelled) return;
       if (sheet + 1 > document.numPages) throw Error("The PDF page is unavailable.");
       const page = await document.getPage(sheet + 1);
-      const linework = await extractPdfLinework(page as unknown as PdfPageLike, pdfjs as never);
+      const layers = await document.getOptionalContentConfig().catch(() => null);
+      const linework = await extractPdfLinework(page as unknown as PdfPageLike, pdfjs as never, layers);
       if (!cancelled) useLineworkStore.getState().setReady(key, "pdf", linework);
     })().catch(() => {
       if (!cancelled) useLineworkStore.getState().setUnavailable(key, "error");

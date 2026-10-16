@@ -20,6 +20,9 @@ export type PdfOpTable = {
   constructPath: number;
   paintFormXObjectBegin: number;
   paintFormXObjectEnd: number;
+  beginMarkedContent: number;
+  beginMarkedContentProps: number;
+  endMarkedContent: number;
   /** Paint operators that stroke the path (stroke, closeStroke, fillStroke, ...). */
   strokes: ReadonlySet<number>;
   /** Paint operators that stroke and close the path. */
@@ -33,6 +36,9 @@ export type PdfDrawOps = {
   quadraticCurveTo: number;
   closePath: number;
 };
+
+/** Decides whether an optional-content group or membership dictionary is shown. */
+export type OptionalContentVisibility = { isVisible(group: unknown): boolean };
 
 export type PdfOperatorList = {
   fnArray: ArrayLike<number>;
@@ -69,34 +75,46 @@ function pathData(value: unknown): ArrayLike<number> | null {
 
 const MAX_OPERATORS = 6_000_000;
 const JOIN_TOLERANCE = 0.02;
+/** A dash and the gap after it are short. Longer pieces are separate drawn lines. */
+export const DASH_MAX = 24;
+const TANGENT_BREAK_DEG = 0.5;
 
 /**
- * A dashed or dotted line is stored as many tiny strokes. The line the user drew
- * is the whole stretch, so consecutive pieces that continue in the same direction
- * are joined into one segment; a corner, or a piece that doubles back, starts a
- * new one. Dash ends are then not offered as snap points.
+ * A dashed or dotted line is stored as many short strokes. The line the user drew
+ * is the whole stretch, so consecutive pieces that are each short, separated by a
+ * short gap, collinear and moving the same way are joined into one segment. A
+ * corner, a long piece, a reversal or a real opening (two walls with a door between
+ * them) starts a new one, so wall ends and openings stay snappable.
  */
-export function joinCollinear(flat: ArrayLike<number>): number[] {
+export function joinCollinear(flat: ArrayLike<number>, maxDash = DASH_MAX): number[] {
   const out: number[] = [];
-  let sx = 0, sy = 0, ex = 0, ey = 0, open = false;
+  let sx = 0, sy = 0, ex = 0, ey = 0, lastLen = 0, open = false;
   const flush = () => { if (open) out.push(sx, sy, ex, ey); };
   for (let i = 0; i + 3 < flat.length; i += 4) {
     const ax = flat[i], ay = flat[i + 1], bx = flat[i + 2], by = flat[i + 3];
+    const piece = Math.hypot(bx - ax, by - ay);
     if (open) {
       const dx = ex - sx, dy = ey - sy;
       const length = Math.hypot(dx, dy);
-      if (length > 0) {
-        const ahead = (bx - ex) * dx + (by - ey) * dy >= 0 && (ax - sx) * dx + (ay - sy) * dy >= 0;
+      const gap = Math.hypot(ax - ex, ay - ey);
+      if (length > 0 && piece <= maxDash && lastLen <= maxDash && gap <= maxDash) {
+        const forward = (ax - ex) * dx + (ay - ey) * dy >= -1e-9 && (bx - ax) * dx + (by - ay) * dy > 0;
         const offA = Math.abs((ax - sx) * dy - (ay - sy) * dx) / length;
         const offB = Math.abs((bx - sx) * dy - (by - sy) * dx) / length;
-        if (ahead && offA < JOIN_TOLERANCE && offB < JOIN_TOLERANCE) { ex = bx; ey = by; continue; }
+        if (forward && offA < JOIN_TOLERANCE && offB < JOIN_TOLERANCE) { ex = bx; ey = by; lastLen = piece; continue; }
       }
       flush();
     }
-    sx = ax; sy = ay; ex = bx; ey = by; open = true;
+    sx = ax; sy = ay; ex = bx; ey = by; lastLen = piece; open = true;
   }
   flush();
   return out;
+}
+
+function turnDeg(ax: number, ay: number, bx: number, by: number): number {
+  const la = Math.hypot(ax, ay), lb = Math.hypot(bx, by);
+  if (la < 1e-12 || lb < 1e-12) return 0;
+  return (Math.acos(Math.max(-1, Math.min(1, (ax * bx + ay * by) / (la * lb)))) * 180) / Math.PI;
 }
 
 export function lineworkFromOperatorList(
@@ -104,12 +122,16 @@ export function lineworkFromOperatorList(
   ops: PdfOpTable,
   draw: PdfDrawOps,
   viewportTransform: Matrix,
+  optionalContent: OptionalContentVisibility | null = null,
 ): Linework {
   const lines: number[] = [];
   const points: number[] = [];
   let truncated = false;
   let ctm: Matrix = IDENTITY;
   const stack: Matrix[] = [];
+  // One entry per open marked-content section; content is hidden if any is hidden.
+  const hidden: boolean[] = [];
+  let hiddenDepth = 0;
   const total = Math.min(list.fnArray.length, MAX_OPERATORS);
   if (list.fnArray.length > MAX_OPERATORS) truncated = true;
 
@@ -130,7 +152,24 @@ export function lineworkFromOperatorList(
       continue;
     }
     if (fn === ops.paintFormXObjectEnd) { ctm = stack.pop() ?? IDENTITY; continue; }
+    if (fn === ops.beginMarkedContent || fn === ops.beginMarkedContentProps) {
+      let shown = true;
+      if (fn === ops.beginMarkedContentProps && optionalContent) {
+        const args = list.argsArray[i] as unknown[] | null;
+        if (args && args[0] === "OC") {
+          try { shown = optionalContent.isVisible(args[1]); } catch { shown = true; }
+        }
+      }
+      hidden.push(!shown);
+      if (!shown) hiddenDepth += 1;
+      continue;
+    }
+    if (fn === ops.endMarkedContent) {
+      if (hidden.pop()) hiddenDepth -= 1;
+      continue;
+    }
     if (fn !== ops.constructPath) continue;
+    if (hiddenDepth > 0) continue; // a layer that is switched off is not on the sheet
 
     const args = list.argsArray[i] as unknown[] | null;
     if (!args || !ops.strokes.has(args[0] as number)) continue;
@@ -144,6 +183,8 @@ export function lineworkFromOperatorList(
     const closes = ops.closesAndStrokes.has(args[0] as number);
 
     let cx = 0, cy = 0, sx = 0, sy = 0, open = false;
+    let tangent: [number, number] | null = null; // outgoing tangent of the previous curve piece
+    const endRun = () => { if (tangent) { points.push(...map(cx, cy)); tangent = null; } };
     const pathLines: number[] = [];
     const segment = (x: number, y: number) => {
       const [ax, ay] = map(cx, cy);
@@ -153,23 +194,32 @@ export function lineworkFromOperatorList(
     for (let k = 0; k < data.length;) {
       const code = data[k];
       if (code === draw.moveTo) {
+        endRun();
         cx = sx = data[k + 1]; cy = sy = data[k + 2]; open = true; k += 3;
       } else if (code === draw.lineTo) {
+        endRun();
         if (open) segment(data[k + 1], data[k + 2]);
         cx = data[k + 1]; cy = data[k + 2]; k += 3;
-      } else if (code === draw.curveTo) {
-        if (open) points.push(...map(cx, cy), ...map(data[k + 5], data[k + 6]));
-        cx = data[k + 5]; cy = data[k + 6]; k += 7;
-      } else if (code === draw.quadraticCurveTo) {
-        if (open) points.push(...map(cx, cy), ...map(data[k + 3], data[k + 4]));
-        cx = data[k + 3]; cy = data[k + 4]; k += 5;
+      } else if (code === draw.curveTo || code === draw.quadraticCurveTo) {
+        const cubic = code === draw.curveTo;
+        const fx = data[k + 1], fy = data[k + 2];
+        const lx = cubic ? data[k + 3] : data[k + 1], ly = cubic ? data[k + 4] : data[k + 2];
+        const ex = cubic ? data[k + 5] : data[k + 3], ey = cubic ? data[k + 6] : data[k + 4];
+        if (open) {
+          // Only the true ends of a curve, and a joint where the direction really changes.
+          if (!tangent || turnDeg(tangent[0], tangent[1], fx - cx, fy - cy) > TANGENT_BREAK_DEG) points.push(...map(cx, cy));
+          tangent = [ex - lx, ey - ly];
+        }
+        cx = ex; cy = ey; k += cubic ? 7 : 5;
       } else if (code === draw.closePath) {
+        endRun();
         if (open && (cx !== sx || cy !== sy)) segment(sx, sy);
         cx = sx; cy = sy; k += 1;
       } else {
         break; // an operator this build does not know: stop rather than misread coordinates
       }
     }
+    endRun();
     if (closes && open && (cx !== sx || cy !== sy)) segment(sx, sy);
     for (const v of pathLines) lines.push(v);
     if (lines.length / 4 > 2_000_000) { truncated = true; break; }
@@ -194,6 +244,7 @@ export function opTables(pdfjs: PdfJsLike): { ops: PdfOpTable; draw: PdfDrawOps 
     ops: {
       save: o.save, restore: o.restore, transform: o.transform, constructPath: o.constructPath,
       paintFormXObjectBegin: o.paintFormXObjectBegin, paintFormXObjectEnd: o.paintFormXObjectEnd,
+      beginMarkedContent: o.beginMarkedContent, beginMarkedContentProps: o.beginMarkedContentProps, endMarkedContent: o.endMarkedContent,
       strokes: new Set([o.stroke, o.closeStroke, o.fillStroke, o.eoFillStroke, o.closeFillStroke, o.closeEOFillStroke]),
       closesAndStrokes: new Set([o.closeStroke, o.closeFillStroke, o.closeEOFillStroke]),
     },
@@ -206,10 +257,14 @@ export type PdfPageLike = {
   getOperatorList(): Promise<PdfOperatorList>;
 };
 
-export async function extractPdfLinework(page: PdfPageLike, pdfjs: PdfJsLike): Promise<Linework> {
+export async function extractPdfLinework(
+  page: PdfPageLike,
+  pdfjs: PdfJsLike,
+  optionalContent: OptionalContentVisibility | null = null,
+): Promise<Linework> {
   const { ops, draw } = opTables(pdfjs);
   const viewport = page.getViewport({ scale: 1 });
   const transform = asMatrix(viewport.transform);
   if (!transform) return { lines: [], points: [], truncated: false };
-  return lineworkFromOperatorList(await page.getOperatorList(), ops, draw, transform);
+  return lineworkFromOperatorList(await page.getOperatorList(), ops, draw, transform, optionalContent);
 }

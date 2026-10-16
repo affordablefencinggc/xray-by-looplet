@@ -120,7 +120,12 @@ def main() -> int:
             request = json.loads(raw)
         except ValueError as error:
             raise CadViewError("Invalid CAD view request.") from error
-        encoded = json.dumps(inspect(request), separators=(",", ":"), allow_nan=False)
+        result = inspect(request)
+        encoded = json.dumps(result, separators=(",", ":"), allow_nan=False)
+        if len(encoded.encode()) > MAX_RESPONSE and result.get("linework"):
+            # Snap geometry is optional: shed it before refusing a sheet that fits without it.
+            result["linework"] = {"lines": [], "points": [], "truncated": True}
+            encoded = json.dumps(result, separators=(",", ":"), allow_nan=False)
         if len(encoded.encode()) > MAX_RESPONSE:
             raise CadViewError("This drawing is too large to draw as a single sheet.")
         print(encoded)

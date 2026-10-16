@@ -104,6 +104,23 @@ describe("count markers", () => {
   });
 });
 
+describe("numbering", () => {
+  beforeEach(() => freshStore());
+  it("never reuses a number after a marker is removed", () => {
+    mark(10, 10); mark(40, 10); mark(70, 10);
+    const [, second] = markers();
+    useStudio.getState().removeMarkup(second.id);
+    mark(100, 10);
+    assert.deepEqual(markers().map((m) => m.label), ["Mark 01", "Mark 03", "Mark 04"]);
+  });
+  it("removing the last one lets its number come back (nothing else uses it)", () => {
+    mark(10, 10); mark(40, 10);
+    useStudio.getState().removeMarkup(markers()[1].id);
+    mark(70, 10);
+    assert.deepEqual(markers().map((m) => m.label), ["Mark 01", "Mark 02"]);
+  });
+});
+
 describe("validation", () => {
   beforeEach(() => freshStore());
 
