@@ -1221,3 +1221,24 @@
 .cad-check p { margin: 2px 0 0; color: var(--color-muted); }
 .cad-check[data-status="flag"] > div strong, .cad-check[data-status="flag"] > p:first-child { color: var(--color-danger); }
 @media (max-width: 560px) { .cad-quantities-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Named takeoff items (TakeoffItemsView) */
+.takeoff-items { display: flex; flex-direction: column; gap: 12px; padding: 14px 16px; border-radius: var(--radius-panel); background: var(--color-card); box-shadow: var(--shadow-plane); }
+.takeoff-items h2 { margin: 0; font-size: 16px; }
+.takeoff-items h3 { margin: 4px 0 6px; font-family: var(--font-mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--color-muted); }
+.takeoff-items header p, .takeoff-items-empty, .takeoff-muted { margin: 2px 0 0; color: var(--color-muted); font-size: 13px; }
+.takeoff-item-form { display: grid; grid-template-columns: minmax(160px, 2fr) minmax(120px, 1fr) 90px auto; gap: 8px; align-items: end; }
+.takeoff-item-form label { display: grid; gap: 4px; font-size: 12px; color: var(--color-muted); }
+.takeoff-item-form input, .takeoff-item-form select, .takeoff-items-table select, .takeoff-item-name, .takeoff-waste input { min-height: 36px; padding: 4px 8px; border: 1px solid var(--color-line); border-radius: 8px; background: var(--color-paper); color: var(--color-ink); font: inherit; }
+.takeoff-items-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.takeoff-items-table th { padding: 6px 8px; text-align: left; font-family: var(--font-mono); font-size: 11px; font-weight: 500; color: var(--color-muted); border-bottom: 1px solid var(--color-line); }
+.takeoff-items-table td { padding: 8px; vertical-align: top; border-bottom: 1px solid var(--color-line); }
+.takeoff-items-table small { display: block; margin-top: 2px; color: var(--color-muted); }
+.takeoff-item-name { width: 100%; min-width: 120px; font-weight: 500; }
+.takeoff-number { white-space: nowrap; text-align: right; font-family: var(--font-mono); }
+.takeoff-waste { display: inline-flex; gap: 2px; align-items: center; margin-left: 8px; color: var(--color-muted); }
+.takeoff-waste input { width: 64px; min-height: 28px; }
+.takeoff-sheet-quantity, .takeoff-warning { display: block; }
+.takeoff-warning { color: var(--color-danger); }
+.takeoff-items footer { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+@media (max-width: 760px) { .takeoff-item-form { grid-template-columns: 1fr 1fr; } .takeoff-item-form button { grid-column: 1 / -1; } .takeoff-items-table { display: block; overflow-x: auto; } }

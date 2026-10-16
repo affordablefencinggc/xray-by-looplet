@@ -347,6 +347,30 @@ export const documentWorkspaceSchema = z.object({
   status: z.enum(["draft", "in-review", "quote-ready", "sent"]),
   revisionHistory: z.array(revisionEventSchema).max(1000),
 });
+/**
+ * A named thing the estimator is taking off ("Boundary fence", "Slab", "Downpipes").
+ * Definitions are job-level and reusable across sheets; which measurements belong
+ * to which item is recorded separately, so run/area/gate shapes (and their
+ * review and revision logic) are untouched.
+ */
+export const takeoffItemSchema = z.object({
+  id: z.string().min(1).max(120),
+  name: z.string().trim().min(1).max(120),
+  kind: z.enum(["length", "area", "count"]),
+  /** Allowance added when the quantity is ordered; 0 means none. */
+  wastePercent: z.number().finite().min(0).max(100),
+  note: z.string().max(500),
+}).strict();
+
+export const takeoffAssignmentSchema = z.object({
+  entityType: z.enum(["run", "sketch", "area", "gate"]),
+  entityId: z.string().min(1).max(200),
+  itemId: z.string().min(1).max(120),
+}).strict();
+
+export type TakeoffItem = z.infer<typeof takeoffItemSchema>;
+export type TakeoffAssignment = z.infer<typeof takeoffAssignmentSchema>;
+
 const fencingJobDataSchema = z.object({
   schemaVersion: z.literal(JOB_SCHEMA_VERSION),
   id: z.string().min(1),
@@ -367,6 +391,9 @@ const fencingJobDataSchema = z.object({
   quoteDraft: quoteDraftSchema.nullable(),
   revisionHistory: z.array(revisionEventSchema).max(1000),
   annotations: z.array(sourceAnnotationSchema).max(10000).optional(),
+  /** Named takeoff items and the measurements assigned to them (see takeoffItems.ts). */
+  takeoffItems: z.array(takeoffItemSchema).max(500).optional(),
+  takeoffAssignments: z.array(takeoffAssignmentSchema).max(20000).optional(),
   documentWorkspaces: z.record(z.string(), documentWorkspaceSchema).optional(),
   activeSheet: z.number().int().nonnegative().optional(),
   componentRegistry: z

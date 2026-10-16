@@ -3,6 +3,7 @@ import { McpConnectionButton } from './McpConnectionButton';
 import { PrintedScaleAction } from './PrintedScaleAction';
 import { CadViewScaleAction } from './CadViewScaleAction';
 import { CadEngineQuantities } from './CadEngineQuantities';
+import { TakeoffItemsPanel } from './TakeoffItemsPanel';
 import { EvidenceHighlightNotice } from './CadSheetProvider';
 import { CLOSE_SETTINGS_EVENT } from "./railLayout";
 import { WorkspaceRails } from "./WorkspaceRails";
@@ -462,6 +463,7 @@ function MeasurePane() {
         </DocumentPreview>
         <MarkupList />
         <SourceAreaEditor sourceReady={sourceReady && !legacyReadOnly} editing={editMode === "move"} onEdit={() => { s.setTool("none"); setEditMode("move"); }} />
+        <TakeoffItemsPanel />
       </div>
       <fieldset className="measure-inspector-boundary" disabled={!sourceReady || legacyReadOnly}><MeasureInspector selectedRun={selectedRun} sourceReady={sourceReady} legacyReadOnly={legacyReadOnly} editMode={editMode} onEditModeChange={(mode) => { s.setTool("none"); setEditMode(mode); }} /></fieldset>
     </div>

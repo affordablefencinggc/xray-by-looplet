@@ -13,6 +13,7 @@ import {
   type GateSpecification,
   type PhotoEvidence,
   type RunSpecification,
+  type TakeoffItem,
   type SiteDetails,
 } from "./domain.ts";
 import {
@@ -23,6 +24,16 @@ import {
 import { FENCING_JOB_STORAGE_KEY, loadOrCreateBrowserProject, saveFencingJob, type JobPersistenceResult } from "./persistence.ts";
 import type { ImportedPlan, PlanBinary, StoredPlanContent } from "./documentContract.ts";
 import { polygonProblem } from "./polygon.ts";
+import {
+  addTakeoffItem as addItemToList,
+  assignMeasurement,
+  pruneAssignments,
+  removeTakeoffItem as removeItemFromList,
+  updateTakeoffItem as updateItemInList,
+  TakeoffItemError,
+  type MeasurementEntityType,
+  type TakeoffItemDraft,
+} from "./takeoffItems.ts";
 // [SC-21 designed model] begin
 import type { SourceBuilding } from "./sourceBuilding.ts";
 // [SC-21 designed model] end
@@ -183,6 +194,8 @@ type StudioState = {
   selectedVertexIndex: number | null;
   selectedGateId: string | null;
   traceError: string | null;
+  /** Why the last takeoff-item edit was refused, or null. */
+  takeoffItemError: string | null;
   traceUndoStack: TraceHistoryEntry[];
   traceRedoStack: TraceHistoryEntry[];
   photoPreviewUrls: Record<string, string>;
@@ -342,6 +355,16 @@ type StudioState = {
   loadCurrentInventory: () => InventoryPersistenceLoadResult;
   updateSite: (site: Partial<SiteDetails>) => void;
   updateJobName: (name: string) => void;
+  /** Returns the new item's id, or null with takeoffItemError set. */
+  addTakeoffItem: (draft: TakeoffItemDraft) => string | null;
+  updateTakeoffItem: (
+    id: string,
+    patch: Partial<Pick<TakeoffItem, "name" | "kind" | "wastePercent" | "note">>,
+  ) => boolean;
+  removeTakeoffItem: (id: string) => boolean;
+  /** itemId null removes the assignment. Returns false with takeoffItemError set when refused. */
+  assignTakeoffItem: (entityType: MeasurementEntityType, entityId: string, itemId: string | null) => boolean;
+  clearTakeoffItemError: () => void;
   updateRunSpecification: (
     runId: string,
     expectedRevision: number,
@@ -375,6 +398,10 @@ type StudioState = {
   /** Another window changed the stored main job record; returns true when this window became stale. */
   noteExternalProjectWrite: (newValue: string | null) => boolean;
 };
+
+function takeoffItemMessage(error: unknown): string {
+  return error instanceof TakeoffItemError ? error.message : "The takeoff item could not be changed.";
+}
 
 function uid() {
   return Math.random().toString(36).slice(2, 9);
@@ -819,6 +846,7 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
   job: initialJob,
   bomState: createBomState(initialJob.id),
   bomPersistenceError: null,
+  takeoffItemError: null,
   selectedRunId: null,
   selectedAreaId: null,
   selectedVertexIndex: null,
@@ -2039,6 +2067,81 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
       ),
     }));
   },
+  addTakeoffItem: (draft) => {
+    try {
+      const { job } = get();
+      const result = addItemToList(job.takeoffItems ?? [], draft);
+      set({
+        job: appendJobRevision(
+          { ...job, takeoffItems: result.items },
+          { entityType: "job", entityId: job.id, action: "create", summary: `Added takeoff item "${result.item.name}".` },
+        ),
+        takeoffItemError: null,
+      });
+      return result.item.id;
+    } catch (error) {
+      set({ takeoffItemError: takeoffItemMessage(error) });
+      return null;
+    }
+  },
+  updateTakeoffItem: (id, patch) => {
+    try {
+      const { job } = get();
+      const items = updateItemInList(job.takeoffItems ?? [], job.takeoffAssignments ?? [], id, patch);
+      const renamed = patch.name !== undefined ? ` and renamed it to "${patch.name.trim()}"` : "";
+      set({
+        job: appendJobRevision(
+          { ...job, takeoffItems: items },
+          { entityType: "job", entityId: job.id, action: "update", summary: `Updated takeoff item${renamed}.` },
+        ),
+        takeoffItemError: null,
+      });
+      return true;
+    } catch (error) {
+      set({ takeoffItemError: takeoffItemMessage(error) });
+      return false;
+    }
+  },
+  removeTakeoffItem: (id) => {
+    try {
+      const { job } = get();
+      const name = (job.takeoffItems ?? []).find((item) => item.id === id)?.name ?? "item";
+      const result = removeItemFromList(job.takeoffItems ?? [], job.takeoffAssignments ?? [], id);
+      set({
+        job: appendJobRevision(
+          { ...job, takeoffItems: result.items, takeoffAssignments: result.assignments },
+          { entityType: "job", entityId: job.id, action: "delete", summary: `Removed takeoff item "${name}".` },
+        ),
+        takeoffItemError: null,
+      });
+      return true;
+    } catch (error) {
+      set({ takeoffItemError: takeoffItemMessage(error) });
+      return false;
+    }
+  },
+  assignTakeoffItem: (entityType, entityId, itemId) => {
+    try {
+      const { job } = get();
+      const assignments = assignMeasurement(job.takeoffItems ?? [], job.takeoffAssignments ?? [], entityType, entityId, itemId);
+      const withoutOrphans = pruneAssignments({ ...job, takeoffAssignments: assignments });
+      set({
+        job: appendJobRevision(
+          { ...job, takeoffAssignments: withoutOrphans },
+          {
+            entityType: "job", entityId: job.id, action: itemId === null ? "unlink" : "link",
+            summary: itemId === null ? `Unassigned a ${entityType} from its takeoff item.` : `Assigned a ${entityType} to a takeoff item.`,
+          },
+        ),
+        takeoffItemError: null,
+      });
+      return true;
+    } catch (error) {
+      set({ takeoffItemError: takeoffItemMessage(error) });
+      return false;
+    }
+  },
+  clearTakeoffItemError: () => set({ takeoffItemError: null }),
   updateRunSpecification: (runId, expectedRevision, patch) => {
     try {
       set((state) => ({
