@@ -10,7 +10,7 @@ import type {
 
 const KIND_LABEL: Record<MeasurementKind, string> = { length: "Length (m)", area: "Area (m²)", count: "Count (ea)" };
 const ENTITY_LABEL: Record<MeasurementEntityType, string> = {
-  run: "Run", sketch: "Trace", area: "Area", gate: "Gate",
+  run: "Run", sketch: "Trace", area: "Area", gate: "Gate", marker: "Marker",
 };
 
 function format(quantity: number, unit: string): string {

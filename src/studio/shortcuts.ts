@@ -43,6 +43,10 @@ export function handleStudioKeyDown(
     e.preventDefault();
     actions.setPane("measure");
     actions.setTool("count");
+  } else if (key === "k" || key === "K") {
+    e.preventDefault();
+    actions.setPane("measure");
+    actions.setTool("marker");
   } else if (key === "m" || key === "M") {
     e.preventDefault();
     actions.setPane("measure");

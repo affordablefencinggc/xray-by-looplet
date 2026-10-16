@@ -430,6 +430,7 @@ function MeasurePane() {
           <button type="button" className="pill" aria-pressed={s.tool === "length"} onClick={() => s.setTool("length")}>Run <kbd>L</kbd></button>
           <button type="button" className="pill" aria-pressed={s.tool === "area"} onClick={() => s.setTool("area")}>Area <kbd>A</kbd></button>
           <button type="button" className="pill" aria-pressed={s.tool === "count"} onClick={() => s.setTool("count")}>Gate <kbd>C</kbd></button>
+          <button type="button" className="pill" aria-pressed={s.tool === "marker"} onClick={() => s.setTool("marker")}>Marker <kbd>K</kbd></button>
           <button type="button" className="pill" aria-pressed={s.snappingEnabled} onClick={s.toggleSnapping}>Snap <kbd>S</kbd></button>
           <span className="measure-tools-spacer" />
           <button type="button" className="pill" onClick={s.commitPending} disabled={s.pending.length < (s.tool === "area" ? 3 : 2)}>Finish trace</button>
@@ -1633,7 +1634,7 @@ function MarkupList() {
           <span>
             {area ? quantity?.value === null ? "Unverified area" : `${quantity?.value} m²` : <>{(m.kind === "length"
               ? s.job.runs.find((run) => run.id === m.id)?.netLengthM ?? m.value
-              : m.value).toFixed(m.kind === "count" ? 0 : 2)} {m.unit}</>}
+              : m.value).toFixed(m.kind === "count" || m.kind === "marker" ? 0 : 2)} {m.unit}</>}
             <button type="button" className="pill ml-2" aria-label={`Remove ${m.label}`} title={`Remove ${m.label}`}
               onClick={() => { if (window.confirm(`Remove ${m.label} from sheet ${m.sheet + 1}? Its measurement and any linked gate or review decision go with it.`)) s.removeMarkup(m.id); }}>
               ×

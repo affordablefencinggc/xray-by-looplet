@@ -49,6 +49,7 @@ const KIND_OF: Record<MeasurementEntityType, MeasurementKind> = {
   sketch: "length",
   area: "area",
   gate: "count",
+  marker: "count",
 };
 const UNIT_OF: Record<MeasurementKind, MeasurementUnit> = { length: "m", area: "m²", count: "ea" };
 
@@ -106,6 +107,17 @@ function measureAnnotation(
   sourceReady: boolean,
   itemFor: (type: MeasurementEntityType, id: string) => string | null,
 ): TakeoffMeasurement {
+  if (annotation.kind === "marker") {
+    // A marker is one placed point. It counts only when placed on verified source coordinates.
+    const verified = annotation.coordinateSpace === "source-page-v1" && annotation.sourceSha256 !== null;
+    return {
+      entityType: "marker", entityId: annotation.id, label: annotation.label || "Marker", sheet: annotation.sheet,
+      kind: "count", unit: "ea",
+      quantity: verified ? 1 : null,
+      reason: verified ? null : "This marker was placed before its drawing's coordinates were verified.",
+      itemId: itemFor("marker", annotation.id),
+    };
+  }
   if (annotation.kind === "area") {
     const result = measureSourceArea(job, annotation, sourceReady);
     return {
@@ -281,7 +293,7 @@ export function assignMeasurement(
   const item = items.find((candidate) => candidate.id === itemId);
   if (!item) throw new TakeoffItemError("That takeoff item no longer exists.");
   if (item.kind !== KIND_OF[entityType]) {
-    const noun = entityType === "area" ? "an area" : entityType === "gate" ? "a gate" : "a length";
+    const noun = entityType === "area" ? "an area" : entityType === "gate" ? "a gate" : entityType === "marker" ? "a count marker" : "a length";
     throw new TakeoffItemError(`"${item.name}" measures ${item.kind}, so it cannot take ${noun}.`);
   }
   return [...others, { entityType, entityId, itemId }];
@@ -298,7 +310,7 @@ export function pruneAssignments(job: FencingJob): TakeoffAssignment[] {
   const collect = (runs: FencingJob["runs"], gates: FencingJob["gates"], annotations: readonly SourceAnnotationRecord[]) => {
     for (const run of runs) live.add(assignmentKey("run", run.id));
     for (const gate of gates) live.add(assignmentKey("gate", gate.id));
-    for (const annotation of annotations) live.add(assignmentKey(annotation.kind === "area" ? "area" : "sketch", annotation.id));
+    for (const annotation of annotations) live.add(assignmentKey(annotation.kind === "area" ? "area" : annotation.kind === "marker" ? "marker" : "sketch", annotation.id));
   };
   collect(job.runs, job.gates, job.annotations ?? []);
   for (const workspace of Object.values(job.documentWorkspaces ?? {})) {

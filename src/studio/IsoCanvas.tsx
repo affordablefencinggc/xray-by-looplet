@@ -450,6 +450,9 @@ export function PlanCanvas({
     vertexPreview.sheet === s.sheet && vertexPreview.runRevision === (run.revision ?? 1)
       ? { ...run, points: run.points.map((point, index) => index === vertexPreview.vertexIndex ? vertexPreview.point : point) } : run);
   const currentGates = s.job.gates.filter((gate) => gate.sheet === s.sheet);
+  const currentMarkers = (s.job.annotations ?? []).filter(
+    (annotation) => annotation.kind === "marker" && annotation.sheet === s.sheet && annotation.documentId === s.job.activeDocumentId,
+  );
   const [isDragging, setIsDragging] = useState(false);
   const [hoverSnap, setHoverSnap] = useState<SnapTarget | null>(null);
   const drag = useRef<
@@ -804,6 +807,26 @@ export function PlanCanvas({
             else ctx.lineTo(rendered[0], rendered[1]);
           });
           ctx.stroke();
+          ctx.restore();
+        }
+
+        // Numbered count markers: constant on-screen size at any zoom.
+        for (const [index, marker] of currentMarkers.entries()) {
+          const q = to(marker.points[0].x, marker.points[0].y);
+          const number = /(\d+)$/.exec(marker.label)?.[1] ?? String(index + 1);
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(q[0], q[1], 9 / drawZoom, 0, Math.PI * 2);
+          ctx.fillStyle = "#147562";
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = 2 / drawZoom;
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = "#ffffff";
+          ctx.font = `600 ${10 / drawZoom}px sans-serif`;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(String(Number(number)), q[0], q[1] + 0.5 / drawZoom);
           ctx.restore();
         }
 

@@ -316,12 +316,13 @@ export type SourceAreaMeasurement = z.infer<typeof sourceAreaMeasurementSchema>;
 
 export const sourceAnnotationSchema = z.object({
   id: z.string().min(1),
-  kind: z.enum(["sketch", "area"]),
+  /** "marker" is one placed count point: exactly one point, worth one each. */
+  kind: z.enum(["sketch", "area", "marker"]),
   label: z.string().max(200),
   value: z.number().finite().nonnegative(),
   unit: z.string().max(20),
   sheet: z.number().int().nonnegative(),
-  points: z.array(pointSchema).min(2).max(100000),
+  points: z.array(pointSchema).min(1).max(100000),
   documentId: z.string().min(1),
   sourceSha256: z
     .string()
@@ -363,7 +364,7 @@ export const takeoffItemSchema = z.object({
 }).strict();
 
 export const takeoffAssignmentSchema = z.object({
-  entityType: z.enum(["run", "sketch", "area", "gate"]),
+  entityType: z.enum(["run", "sketch", "area", "gate", "marker"]),
   entityId: z.string().min(1).max(200),
   itemId: z.string().min(1).max(120),
 }).strict();
@@ -766,6 +767,8 @@ function refineFencingJob(
       annotation.sourceSha256 !== (activeDocument?.sha256 ?? null) ||
       (activeDocument?.pageCount != null && annotation.sheet >= activeDocument.pageCount) ||
       (annotation.kind === "area" && annotation.points.length < 3) ||
+      (annotation.kind === "sketch" && annotation.points.length < 2) ||
+      (annotation.kind === "marker" && annotation.points.length !== 1) ||
       (annotation.coordinateSpace === "source-page-v1" && annotation.sourceSha256 === null)
     ) {
       context.addIssue({

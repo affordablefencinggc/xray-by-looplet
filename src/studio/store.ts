@@ -118,11 +118,11 @@ export type Pane =
   | "cost"
   | "proof";
 
-export type Tool = "none" | "length" | "area" | "count" | "sketch";
+export type Tool = "none" | "length" | "area" | "count" | "sketch" | "marker";
 
 export type Markup = {
   id: string;
-  kind: "length" | "area" | "count" | "sketch";
+  kind: "length" | "area" | "count" | "sketch" | "marker";
   label: string;
   value: number;
   unit: string;
@@ -398,6 +398,9 @@ type StudioState = {
   /** Another window changed the stored main job record; returns true when this window became stale. */
   noteExternalProjectWrite: (newValue: string | null) => boolean;
 };
+
+/** Two clicks closer than this (source-page units, about a point) are one marker. */
+const MARKER_MIN_SPACING = 0.5;
 
 function takeoffItemMessage(error: unknown): string {
   return error instanceof TakeoffItemError ? error.message : "The takeoff item could not be changed.";
@@ -788,7 +791,7 @@ function jobForImportedPlan(job: FencingJob, imported: ImportedPlan, sheet = 0):
 
 function appendSourceMarkup(job: FencingJob, markup: Markup): FencingJob {
   const document = job.documents.find((item) => item.id === job.activeDocumentId);
-  if (!document || (markup.kind !== "area" && markup.kind !== "sketch"))
+  if (!document || (markup.kind !== "area" && markup.kind !== "sketch" && markup.kind !== "marker"))
     throw Error("A source document is required for this annotation.");
   const annotation = {
     ...markup,
@@ -1482,7 +1485,7 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
       get().addCalibrationPoint(p);
       return;
     }
-    const { tool, pending, sheet, job } = get();
+    const { tool, pending, sheet, job, markups } = get();
     try {
       assertSourceCoordinateAuthority(job, sheet);
     } catch (error) {
@@ -1499,12 +1502,29 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
       return;
     }
     const calibration = activeCalibration(job, sheet);
-    if ((tool === "length" || tool === "area" || tool === "sketch") && !calibration.locked) {
+    if ((tool === "length" || tool === "area" || tool === "sketch" || tool === "marker") && !calibration.locked) {
       set(
         calibrationFailure(
           "Lock a verified calibration for this sheet before drawing metric measurements.",
         ),
       );
+      return;
+    }
+    if (tool === "marker") {
+      // A double click must not count one thing twice.
+      const duplicate = markups.some(
+        (markup) => markup.kind === "marker" && markup.sheet === sheet &&
+          Math.hypot(markup.points[0].x - p.x, markup.points[0].y - p.y) < MARKER_MIN_SPACING,
+      );
+      // Silent on purpose: a notice banner shifts the canvas, so the second click of a
+      // double click would land somewhere else and count a different spot.
+      if (duplicate) return;
+      const number = markups.filter((markup) => markup.kind === "marker").length + 1;
+      const markup: Markup = {
+        id: uid(), kind: "marker", label: `Mark ${String(number).padStart(2, "0")}`,
+        value: 1, unit: "ea", sheet, points: [p],
+      };
+      set({ markups: [...markups, markup], job: appendSourceMarkup(job, markup), traceError: null });
       return;
     }
     const next = [...pending, p];
