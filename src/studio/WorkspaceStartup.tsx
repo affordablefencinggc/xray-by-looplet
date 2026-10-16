@@ -159,7 +159,13 @@ export function WorkspaceStartup({ children }: { children: ReactNode }) {
           setBusy(false);
           return;
         }
-        void enterExclusive(session);
+        void enterExclusive(session).catch((failure: unknown) => {
+          if (disposed) return;
+          paused = true;
+          setReady(false);
+          setError(failure instanceof Error ? failure.message : String(failure));
+          setBusy(false);
+        });
       };
       unsubscribe = session.subscribe(apply);
       apply();

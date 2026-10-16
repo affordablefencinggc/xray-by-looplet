@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { createDefaultJob } from "./domain.ts";
 import { recoverStoredJournal } from "./persistence/recoveryJournal.ts";
+import { PROJECT_REGISTRY_KEY, emptyRegistry, serializeRegistry, shelfKey, upsertEntry } from "./projectRegistry.ts";
 import {
   FENCING_JOB_STORAGE_KEY,
   LEGACY_FENCING_JOB_STORAGE_KEY,
@@ -25,7 +26,210 @@ class MemoryStorage {
   removeItem(key: string) {
     this.values.delete(key);
   }
+
+  snapshot() {
+    return [...this.values.entries()];
+  }
 }
+
+describe("missing active project recovery", () => {
+  function fixture() {
+    const storage = new MemoryStorage();
+    const job = { ...createDefaultJob("2026-09-04T00:00:00.000Z"), name: "In-progress boundary" };
+    const raw = JSON.stringify(job, null, 2);
+    const registry = upsertEntry(emptyRegistry(), job);
+    storage.setItem(PROJECT_REGISTRY_KEY, serializeRegistry(registry));
+    storage.setItem(shelfKey(job.id), raw);
+    return { storage, job, raw, registry };
+  }
+
+  it("recovers the sole active shelf, verifies the saved identity and retains the original shelf bytes", () => {
+    const { storage, job, raw, registry } = fixture();
+    const fallback = createDefaultJob();
+    const loaded = loadOrCreateProject(fallback, storage);
+    assert.equal(loaded.error, null);
+    assert.equal(loaded.job?.id, job.id);
+    assert.equal(loaded.job?.name, job.name);
+    assert.equal(loaded.job?.revision, job.revision);
+    assert.equal(loaded.raw, storage.getItem(FENCING_JOB_STORAGE_KEY));
+    assert.deepEqual(loadFencingJob(storage), loaded);
+    assert.equal(storage.getItem(shelfKey(job.id)), raw);
+    assert.equal(storage.getItem(PROJECT_REGISTRY_KEY), serializeRegistry(registry));
+    const beforeReopen = storage.snapshot();
+    assert.deepEqual(loadOrCreateProject(createDefaultJob(), storage), loaded);
+    assert.deepEqual(storage.snapshot(), beforeReopen, "reopen does not rewrite recovered work");
+  });
+
+  it("blocks multiple candidates without choosing the most recently updated project", () => {
+    const { storage, registry } = fixture();
+    const newer = { ...createDefaultJob("2026-10-01T00:00:00.000Z"), name: "Newer work" };
+    storage.setItem(PROJECT_REGISTRY_KEY, serializeRegistry(upsertEntry(registry, newer)));
+    storage.setItem(shelfKey(newer.id), JSON.stringify(newer));
+    const before = storage.snapshot();
+    const loaded = loadOrCreateProject(createDefaultJob(), storage);
+    assert.equal(loaded.job, null);
+    assert.match(loaded.error ?? "", /2 saved projects.*cannot safely choose/i);
+    assert.match(loaded.error ?? "", /recover the intended active project record.*retry/i);
+    assert.deepEqual(storage.snapshot(), before);
+  });
+
+  it("allows a genuinely new project when only archived entries remain, preserving their bytes", () => {
+    const { storage, job, registry } = fixture();
+    const archived = serializeRegistry({ ...registry, entries: registry.entries.map(entry => ({ ...entry, archived: true })) });
+    storage.setItem(PROJECT_REGISTRY_KEY, archived);
+    storage.setItem(shelfKey(job.id), "{archived-unreadable");
+    const fallback = createDefaultJob();
+    assert.equal(loadOrCreateProject(fallback, storage).job?.id, fallback.id);
+    assert.equal(storage.getItem(PROJECT_REGISTRY_KEY), archived);
+    assert.equal(storage.getItem(shelfKey(job.id)), "{archived-unreadable");
+  });
+
+  it("recovers one active project even when other projects are archived", () => {
+    const { storage, job, registry } = fixture();
+    const archived = createDefaultJob();
+    const next = upsertEntry(registry, archived);
+    next.entries = next.entries.map(entry => entry.id === archived.id ? { ...entry, archived: true } : entry);
+    storage.setItem(PROJECT_REGISTRY_KEY, serializeRegistry(next));
+    assert.equal(loadOrCreateProject(createDefaultJob(), storage).job?.id, job.id);
+    assert.equal(storage.getItem(shelfKey(archived.id)), null, "archived shelves are not required for active recovery");
+  });
+
+  for (const registryRaw of ["{broken", "", JSON.stringify({ schema: "unknown", entries: [] }), JSON.stringify({ schema: "xray.projects/v1", entries: [{}] })]) {
+    it(`blocks a malformed registry instead of treating it as empty: ${registryRaw}`, () => {
+      const { storage } = fixture();
+      storage.setItem(PROJECT_REGISTRY_KEY, registryRaw);
+      const before = storage.snapshot();
+      const loaded = loadOrCreateProject(createDefaultJob(), storage);
+      assert.equal(loaded.job, null);
+      assert.match(loaded.error ?? "", /library is unreadable/i);
+      assert.deepEqual(storage.snapshot(), before);
+    });
+  }
+
+  for (const failure of ["missing", "json", "schema", "id", "revision"] as const) {
+    it(`blocks a ${failure} shelf failure without writing a fallback`, () => {
+      const { storage, job } = fixture();
+      if (failure === "missing") storage.removeItem(shelfKey(job.id));
+      else storage.setItem(shelfKey(job.id), failure === "json" ? "{broken" : JSON.stringify({
+        ...job,
+        ...(failure === "schema" ? { documents: "not an array" } : {}),
+        ...(failure === "id" ? { id: "different-project" } : {}),
+        ...(failure === "revision" ? { revision: job.revision + 1 } : {}),
+      }));
+      const before = storage.snapshot();
+      const loaded = loadOrCreateProject(createDefaultJob(), storage);
+      assert.equal(loaded.job, null);
+      assert.match(loaded.error ?? "", /missing|unreadable|does not match/i);
+      assert.deepEqual(storage.snapshot(), before);
+    });
+  }
+
+  it("does not skip a broken active entry to recover its valid sibling", () => {
+    const { storage, registry } = fixture();
+    const missing = createDefaultJob();
+    storage.setItem(PROJECT_REGISTRY_KEY, serializeRegistry(upsertEntry(registry, missing)));
+    const before = storage.snapshot();
+    const loaded = loadOrCreateProject(createDefaultJob(), storage);
+    assert.equal(loaded.job, null);
+    assert.match(loaded.error ?? "", /saved record.*missing/i);
+    assert.deepEqual(storage.snapshot(), before);
+  });
+
+  for (const key of [FENCING_JOB_STORAGE_KEY, LEGACY_FENCING_JOB_STORAGE_KEY]) {
+    it(`preserves a valid current record in ${key}, including an empty project, without consulting shelves`, () => {
+      const { storage } = fixture();
+      const current = createDefaultJob("2026-08-01T00:00:00.000Z");
+      const raw = JSON.stringify({ ...current, schemaVersion: key === LEGACY_FENCING_JOB_STORAGE_KEY ? 1 : 2 });
+      storage.setItem(key, raw);
+      if (key === FENCING_JOB_STORAGE_KEY) storage.setItem(LEGACY_FENCING_JOB_STORAGE_KEY, JSON.stringify(createDefaultJob()));
+      // Active records must win even when the registry is unreadable.
+      storage.setItem(PROJECT_REGISTRY_KEY, "{broken");
+      const before = storage.snapshot();
+      const loaded = loadOrCreateProject(createDefaultJob(), storage);
+      assert.equal(loaded.error, null);
+      assert.equal(loaded.job?.id, current.id);
+      assert.equal(loaded.raw, raw);
+      assert.deepEqual(storage.snapshot(), before);
+    });
+
+    it(`blocks corrupt active bytes in ${key} even with a valid shelf available`, () => {
+      const { storage } = fixture();
+      storage.setItem(key, "{broken");
+      if (key === FENCING_JOB_STORAGE_KEY) storage.setItem(LEGACY_FENCING_JOB_STORAGE_KEY, JSON.stringify(createDefaultJob()));
+      const before = storage.snapshot();
+      const loaded = loadOrCreateProject(createDefaultJob(), storage);
+      assert.equal(loaded.job, null);
+      assert.match(loaded.error ?? "", /not valid JSON/i);
+      assert.equal(loaded.raw, "{broken");
+      assert.deepEqual(storage.snapshot(), before);
+    });
+
+    it(`preserves a competing ${key} record written before the recovery CAS`, () => {
+      const { storage, job, raw } = fixture();
+      const winner = createDefaultJob();
+      const winningRaw = JSON.stringify({ ...winner, schemaVersion: key === LEGACY_FENCING_JOB_STORAGE_KEY ? 1 : 2 });
+      let writes = 0;
+      const racing = {
+        getItem(address: string) {
+          const value = storage.getItem(address);
+          if (address === shelfKey(job.id)) storage.setItem(key, winningRaw);
+          return value;
+        },
+        setItem(address: string, value: string) { writes++; storage.setItem(address, value); },
+        removeItem(address: string) { writes++; storage.removeItem(address); },
+      };
+      const loaded = loadOrCreateProject(createDefaultJob(), racing);
+      assert.equal(loaded.error, null);
+      assert.equal(loaded.job?.id, winner.id);
+      assert.equal(loaded.raw, winningRaw);
+      assert.equal(storage.getItem(key), winningRaw);
+      assert.equal(storage.getItem(shelfKey(job.id)), raw);
+      assert.equal(writes, 0, "recovery must not overwrite the winner or remove the shelf");
+    });
+  }
+
+  for (const failure of ["registry", "shelf"] as const) {
+    it(`blocks recovery when the ${failure} read throws`, () => {
+      const { storage, job } = fixture();
+      const before = storage.snapshot();
+      const unreadable = {
+        getItem(key: string) {
+          if (key === (failure === "registry" ? PROJECT_REGISTRY_KEY : shelfKey(job.id))) throw Error("Storage read denied");
+          return storage.getItem(key);
+        },
+        setItem: storage.setItem.bind(storage), removeItem: storage.removeItem.bind(storage),
+      };
+      const loaded = loadOrCreateProject(createDefaultJob(), unreadable);
+      assert.equal(loaded.job, null);
+      assert.match(loaded.error ?? "", /Storage read denied/);
+      assert.deepEqual(storage.snapshot(), before);
+    });
+  }
+
+  for (const failure of ["quota", "dropped"] as const) {
+    it(`does not report a recovered job after a ${failure} main write`, () => {
+      const { storage, job, raw } = fixture();
+      const registryRaw = storage.getItem(PROJECT_REGISTRY_KEY);
+      const failing = {
+        getItem: storage.getItem.bind(storage),
+        setItem(key: string, value: string) {
+          if (key === FENCING_JOB_STORAGE_KEY) {
+            if (failure === "quota") throw Error("Quota exceeded");
+            return;
+          }
+          storage.setItem(key, value);
+        },
+        removeItem: storage.removeItem.bind(storage),
+      };
+      const loaded = loadOrCreateProject(createDefaultJob(), failing);
+      assert.equal(loaded.job, null);
+      assert.match(loaded.error ?? "", failure === "quota" ? /Quota exceeded/ : /could not be verified/i);
+      assert.equal(storage.getItem(FENCING_JOB_STORAGE_KEY), null);
+      assert.equal(storage.getItem(shelfKey(job.id)), raw);
+      assert.equal(storage.getItem(PROJECT_REGISTRY_KEY), registryRaw);
+    });
+  }
+});
 
 describe("project persistence", () => {
   it("persists a new project identity before separate libraries are saved and reuses it after reopen", () => {

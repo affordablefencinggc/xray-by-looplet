@@ -39,6 +39,10 @@ import {
 import { createMagicPencilDraftsman, type DraftsmanStatus } from "./MagicPencilDraftsman";
 import { DraftsmanControlDock } from "./DraftsmanControlDock";
 import { registerDraftsmanController } from "./assistant/draftsmanBridge";
+import { LiveWireframeViewer } from "./LiveWireframeViewer";
+import { currentModelKind } from "./liveWireframe";
+import { AdjustableTopRow } from "./AdjustableTopRow";
+import { isDesignedBuildingCurrent } from "./designedBuildingScope";
 
 type ViewOptions = {
   wireframe: boolean;
@@ -730,6 +734,38 @@ function createBuildingScene(
 }
 
 export function SourceBuildingViewer() {
+  const job = useStudio(s => s.job), binary = useStudio(s => s.activePlanBinary);
+  const sheet = useStudio(s => s.sheet), documentError = useStudio(s => s.documentError);
+  const hydrated = useStudio(s => s.persistenceHydrated), blocked = useStudio(s => s.persistenceRecoveryBlocked);
+  const designed = useStudio(s => s.designedBuilding), scope = useStudio(s => s.designedBuildingScope);
+  const boundDesign = !!designed && isDesignedBuildingCurrent(scope, job.id, job.activeDocumentId, binary?.sha256 ?? null);
+  const key = `${job.id}:${job.activeDocumentId}:${binary?.sha256 ?? ""}`;
+  const [selection, setSelection] = useState<{ key: string; kind: "live" | "catalog" | "designed" } | null>(null);
+  const viewKey = `${key}:${designed?.source.sha256 ?? ""}`;
+  const catalog = BUILDING_CATALOG.find(c => c.sha256 === binary?.sha256);
+  const kind = currentModelKind(binary, job.activeDocumentId, BUILDING_CATALOG.map(c => c.sha256), boundDesign, selection?.key === viewKey ? selection.kind : undefined);
+  const showDesign = kind === "designed";
+  if (!hydrated || blocked || kind === "waiting") return <div className="source-building p-5" role="status">
+    <strong>{job.name}</strong><p>{documentError || (blocked ? "Project recovery is active; model generation is paused." : !hydrated ? "Loading the current project…" : "Select a saved plan or import your drawing into this project. No example building is shown as your job.")}</p>
+  </div>;
+  const content = kind === "live" && binary
+    ? <LiveWireframeViewer key={`${key}:${sheet}`} source={binary} jobId={job.id} jobName={job.name}
+      page={sheet + 1} pageCount={job.documents.find(d => d.id === job.activeDocumentId)?.pageCount ?? 1} />
+    : <CatalogBuildingViewer key={`${key}:${kind}:${showDesign ? designed?.source.sha256 : ""}`} useDesigned={showDesign} />;
+  return <div className="source-building">
+    {binary && <AdjustableTopRow id="model-source-selection" label="Model source selection" minHeight={50}>
+      <div className="live-wireframe-controls p-3">
+        <strong>Active job: {job.name}</strong>
+        <button type="button" className="pill" aria-pressed={kind === "live"} onClick={() => setSelection({ key: viewKey, kind: "live" })}>Current drawing · live source outlines</button>
+        {catalog && <button type="button" className="pill" aria-pressed={kind === "catalog"} onClick={() => setSelection({ key: viewKey, kind: "catalog" })}>Prepared reconstruction · not a live engine run</button>}
+        {boundDesign && <button type="button" className="pill" aria-pressed={showDesign} onClick={() => setSelection({ key: viewKey, kind: "designed" })}>Authored design · not measured from PDF</button>}
+      </div>
+    </AdjustableTopRow>}
+    <div className="min-h-0 flex-1">{content}</div>
+  </div>;
+}
+
+function CatalogBuildingViewer({ useDesigned }: { useDesigned: boolean }) {
   const controlDock = useRef<HTMLDivElement>(null);
   const [navigationMode, setNavigationMode] = useState<NavigationMode>("orbit");
   const [navigationCapture, setNavigationCapture] = useState<"locked" | "drag" | null>(null);
@@ -796,10 +832,11 @@ export function SourceBuildingViewer() {
   useEffect(() => {
     if (binary) sessionViewOptions.set(binary.sha256, options);
   }, [binary, options]);
-  const [chosen, setChosen] = useState<string>(BUILDING_CATALOG[0].id);
+  const [chosen, setChosen] = useState<string>(() => BUILDING_CATALOG.find(c => c.sha256 === binary?.sha256)?.id ?? BUILDING_CATALOG[0].id);
   const config = BUILDING_CATALOG.find((c) => c.id === chosen)!;
+  const sourceUrl = "sourceUrl" in config ? config.sourceUrl : undefined;
   // [SC-21 designed model] begin
-  const designedBuilding = useStudio((s) => s.designedBuilding), designed = designedBuilding !== null,
+  const savedDesignedBuilding = useStudio((s) => s.designedBuilding), designedBuilding = useDesigned ? savedDesignedBuilding : null, designed = designedBuilding !== null,
     modelTitle = designed ? "Designed model" : config.title;
   // [SC-21 designed model] end
   const [verifiedBytes, setVerifiedBytes] = useState<Uint8Array | null>(null);
@@ -850,7 +887,8 @@ export function SourceBuildingViewer() {
     setDraftsmanActive(false); setDraftsmanStatus(null);
     if (designedBuilding) { setModel(designedBuilding); setSceneDigest(designedBuilding.source.sha256); return; }
     // [SC-21 designed model] end
-    void fetchBuildingBytes(config.sceneUrl, 20 * 1024 * 1024, abort.signal)
+    // Coalesce mount cleanup/re-entry before starting a large prepared-model request.
+    const timer = setTimeout(() => { void fetchBuildingBytes(config.sceneUrl, 20 * 1024 * 1024, abort.signal)
       .then(async (bytes) => {
         const digest = await crypto.subtle.digest("SHA-256", new Uint8Array(bytes).buffer);
         if (!abort.signal.aborted)
@@ -866,8 +904,8 @@ export function SourceBuildingViewer() {
       })
       .catch((e) => {
         if (!abort.signal.aborted) setError(e instanceof Error ? e.message : String(e));
-      });
-    return () => abort.abort();
+      }); }, 0);
+    return () => { clearTimeout(timer); abort.abort(); };
   }, [config, designedBuilding]); // [SC-21 designed model]
   useEffect(() => {
     let active = true;
@@ -1090,7 +1128,8 @@ export function SourceBuildingViewer() {
     setLoading(true);
     setError(null);
     try {
-      const bytes = await fetchBuildingBytes(config.sourceUrl, 100 * 1024 * 1024);
+      if (!sourceUrl) throw Error("This reconstruction needs its matching source drawing attached in the active project.");
+      const bytes = await fetchBuildingBytes(sourceUrl, 100 * 1024 * 1024);
       const imported = await inspectPlanBytes({
         name: model.source.name,
         bytes,
@@ -1245,7 +1284,7 @@ export function SourceBuildingViewer() {
                 >
                   <span className="building-page-number">{String(i + 1).padStart(2, "0")}</span>
                   <span>{sourceSheet?.title ?? `Sheet ${i + 1}`}</span>
-                  {sourceSheet && <img src={sourceSheet.image} alt="" loading="lazy" />}
+                  {sourceSheet?.image && <img src={sourceSheet.image} alt="" loading="lazy" />}
                 </button>
               );
             })}
@@ -1527,11 +1566,11 @@ export function SourceBuildingViewer() {
             </>
           ) : (
             <div className="building-empty">
-              {model && (
+              {model?.sourceSheets.find((s) => s.role.includes("elev"))?.image && (
                 <img
                   src={
                     model.sourceSheets.find((s) => s.role.includes("elev"))?.image ??
-                    model.sourceSheets[0].image
+                    model.sourceSheets[0]?.image
                   }
                   alt={`Original ${config.title} drawing`}
                 />
@@ -1562,13 +1601,15 @@ export function SourceBuildingViewer() {
                 <p>
                   {binary && !checking
                     ? `${binary.name} is kept separate from the ${config.title} model. Import the matching original to see this reconstruction.`
-                    : `Open the ${model?.source.pageCount ?? "original"}-sheet ${config.title} PDF to explore its documented walls, openings, roof and rooms.`}
+                    : sourceUrl
+                      ? `Open the ${model?.source.pageCount ?? "original"}-sheet ${config.title} PDF to explore its documented walls, openings, roof and rooms.`
+                      : `Attach the matching ${model?.source.pageCount ?? "source"}-sheet PDF to verify this reconstruction against its drawing evidence.`}
                 </p>
                 <div style={{ display: "flex", gap: "10px", flexWrap: "wrap", marginTop: "6px" }}>
                   <button
                     type="button"
                     className="building-primary"
-                    disabled={!model || loading || !hydrated || checking}
+                    disabled={!model || !sourceUrl || loading || !hydrated || checking}
                     onClick={() => void openSource()}
                   >
                     {loading ? "Importing and verifying PDF…" : `Open ${config.title} plan in 3D`}
@@ -1643,26 +1684,37 @@ export function SourceBuildingViewer() {
           )}
           {sheet && !designed && (
             <>
-              <a
-                className="building-source-image"
-                href={sheet.image}
-                target="_blank"
-                rel="noreferrer"
-                aria-label={`Open original source page ${sheet.page}`}
-              >
-                <img src={sheet.image} alt={`${sheet.title}, original page ${sheet.page}`} />
-                {ref && (
-                  <span
-                    className="building-source-region"
-                    style={{
-                      left: `${(ref.region[0] / sheet.width) * 100}%`,
-                      top: `${(ref.region[1] / sheet.height) * 100}%`,
-                      width: `${((ref.region[2] - ref.region[0]) / sheet.width) * 100}%`,
-                      height: `${((ref.region[3] - ref.region[1]) / sheet.height) * 100}%`,
-                    }}
-                  />
-                )}
-              </a>
+              {sheet.image ? (
+                <a
+                  className="building-source-image"
+                  href={sheet.image}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label={`Open original source page ${sheet.page}`}
+                >
+                  <img src={sheet.image} alt={`${sheet.title}, original page ${sheet.page}`} />
+                  {ref && (
+                    <span
+                      className="building-source-region"
+                      style={{
+                        left: `${(ref.region[0] / sheet.width) * 100}%`,
+                        top: `${(ref.region[1] / sheet.height) * 100}%`,
+                        width: `${((ref.region[2] - ref.region[0]) / sheet.width) * 100}%`,
+                        height: `${((ref.region[3] - ref.region[1]) / sheet.height) * 100}%`,
+                      }}
+                    />
+                  )}
+                </a>
+              ) : binary?.sha256 === model?.source.sha256 ? (
+                <DocumentPreview
+                  binary={binary}
+                  pageIndex={sheet.page - 1}
+                  pageCount={activeDocument?.pageCount}
+                  className="building-source-document"
+                />
+              ) : (
+                <p className="building-source-unavailable">Attach the matching source PDF to view this drawing sheet.</p>
+              )}
               <div className="building-sheet-label">
                 <b>Page {sheet.page}</b>
                 <span>{sheet.title}</span>

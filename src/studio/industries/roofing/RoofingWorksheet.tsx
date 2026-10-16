@@ -347,7 +347,7 @@ export function RoofingWorksheet({ draftPlanes, disabled = false }: RoofingWorks
       {viewMode === "flashings-schedules" ? (
         <FlashingFixingsPanel takeoff={takeoff} disabled={disabled} />
       ) : viewMode === "stock-nesting" ? (
-        <CuttingListPanel takeoff={takeoff} disabled={disabled} />
+        <CuttingListPanel takeoff={takeoff} takeoffLabel="Roof preset" disabled={disabled} />
       ) : (
         <>
           {/* Main Graphical Canvas / SVG Viewport */}
@@ -685,7 +685,7 @@ export function RoofingWorksheet({ draftPlanes, disabled = false }: RoofingWorks
 
       {/* Integrated Stock Sheet Cutting Diagram & Nesting */}
       <div style={{ marginTop: "1.5rem" }}>
-        <CuttingListPanel takeoff={takeoff} disabled={disabled} />
+        <CuttingListPanel takeoff={takeoff} takeoffLabel="Roof preset" disabled={disabled} />
       </div>
 
       {/* Integrated Flashing & Fixings Schedule Deliverable */}

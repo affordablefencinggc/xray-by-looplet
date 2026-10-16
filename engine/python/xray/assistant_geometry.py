@@ -51,6 +51,9 @@ def lines(paths, box):
 
 def inspect(request):
     import pypdfium2 as pdfium
+    output = request.get('output', 'inspection')
+    if output not in ('inspection', 'wireframe'):
+        raise WireframeError('Unsupported source output.')
     content = base64.b64decode(request['pdfBase64'], validate=True)
     if not 0 < len(content) <= 30*1024*1024:
         raise WireframeError('PDF byte limit exceeded.')
@@ -67,6 +70,10 @@ def inspect(request):
         source = Path(directory) / 'source.pdf'
         source.write_bytes(content)
         extracted = extract_pdf(source, [page_number])
+    if output == 'wireframe':
+        # Reuse the real extractor, including cubic paths and omission counts.
+        # No symbol/wall inference, scale conversion, or saved model fallback.
+        return extracted
     page_data = extracted['pages'][0]
     width, height = page_data['widthPt'], page_data['heightPt']
     box = region_box(request.get('region'), width, height)

@@ -1,0 +1,85 @@
+import { z } from "zod";
+import type { PlanBinary } from "./documentContract.ts";
+
+const coordinate = z.number().finite().min(-1e8).max(1e8);
+const count = z.number().int().nonnegative().max(600000);
+const command = z.union([
+  z.tuple([z.literal("M"), coordinate, coordinate]),
+  z.tuple([z.literal("L"), coordinate, coordinate]),
+  z.tuple([z.literal("C"), coordinate, coordinate, coordinate, coordinate, coordinate, coordinate]),
+  z.tuple([z.literal("Z")]),
+]);
+const pageSchema = z.object({
+  page: z.number().int().min(1).max(100),
+  widthPt: coordinate.refine(v => v > 0), heightPt: coordinate.refine(v => v > 0),
+  coordinateSystem: z.literal("display-page-top-left-points"),
+  status: z.enum(["partial", "unsupported"]), pathCount: count,
+  counts: z.object({ objects: count, paths: count, segments: count }),
+  omissions: z.record(z.string().max(100), count),
+  paths: z.array(z.object({ id: z.string().min(1).max(300), commands: z.array(command).min(1).max(600000) })).max(200000),
+}).superRefine((page, ctx) => {
+  if (page.pathCount !== page.paths.length || (page.status === "unsupported") !== (page.paths.length === 0))
+    ctx.addIssue({ code: "custom", message: "Path count or extraction status mismatch." });
+  const ids = new Set<string>(); let commands = 0;
+  for (const path of page.paths) {
+    commands += path.commands.length;
+    if (ids.has(path.id) || path.commands[0][0] !== "M") ctx.addIssue({ code: "custom", message: "Invalid path identity or start." });
+    ids.add(path.id);
+  }
+  if (commands > 600000) ctx.addIssue({ code: "custom", message: "Path command limit exceeded." });
+});
+const sceneSchema = z.object({
+  schema: z.literal("xray.source-wireframe/v1"), kind: z.literal("pdf-path-outlines"),
+  authority: z.literal("presentation-only-not-quantities-or-building-reconstruction"),
+  source: z.object({ sha256: z.string().regex(/^[a-f0-9]{64}$/), bytes: z.number().int().positive().max(30 * 1024 * 1024), pageCount: z.number().int().min(1).max(100) }),
+  status: z.enum(["partial", "unsupported"]), pages: z.array(pageSchema).length(1),
+});
+export type LiveWireframe = z.infer<typeof sceneSchema>;
+export type LivePath = LiveWireframe["pages"][number]["paths"][number];
+
+export function pathData(path: LivePath): string {
+  return path.commands.map(([kind, ...values]) => `${kind}${values.join(" ")}`).join(" ");
+}
+
+/** A prepared model is an explicit alternative, never a substitute for running the source engine. */
+export function currentModelKind(source: PlanBinary | null, activeDocumentId: string | null, catalogHashes: readonly string[], designed: boolean, preferred?: "live" | "catalog" | "designed") {
+  if (source && source.documentId !== activeDocumentId) return "waiting" as const;
+  if (designed && preferred !== "live" && preferred !== "catalog") return "designed" as const;
+  if (!source) return "waiting" as const;
+  if (catalogHashes.includes(source.sha256) && preferred !== "live") return "catalog" as const;
+  return "live" as const;
+}
+
+export function parseLiveWireframe(raw: unknown, source: Pick<PlanBinary, "sha256" | "sizeBytes">, page: number): LiveWireframe {
+  const scene = sceneSchema.parse(raw);
+  if (scene.source.sha256 !== source.sha256 || scene.source.bytes !== source.sizeBytes || scene.pages[0].page !== page || page > scene.source.pageCount || scene.status !== scene.pages[0].status)
+    throw Error("Wireframe result does not match the active source and page.");
+  return scene;
+}
+
+/** Runs the existing local Python engine on current bytes; never loads a cached model. */
+export async function generateLiveWireframe(source: PlanBinary, page: number, signal?: AbortSignal, fetcher: typeof fetch = fetch): Promise<LiveWireframe> {
+  signal?.throwIfAborted();
+  if (source.kind !== "pdf" || source.bytes.length === 0 || source.bytes.length > 30 * 1024 * 1024)
+    throw Error("Live source wireframe currently supports PDFs up to 30 MB; this format is not connected.");
+  if (!Number.isInteger(page) || page < 1 || page > 100) throw Error("Choose a supported source page (1–100).");
+  const bytes = Uint8Array.from(source.bytes);
+  const digest = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)), n => n.toString(16).padStart(2, "0")).join("");
+  if (digest !== source.sha256 || bytes.length !== source.sizeBytes) throw Error("Source bytes do not match the current document identity.");
+  signal?.throwIfAborted();
+  let binary = "";
+  for (let offset = 0; offset < bytes.length; offset += 16384) binary += String.fromCharCode(...bytes.subarray(offset, offset + 16384));
+  const deadline = AbortSignal.timeout(50000);
+  const response = await fetcher("/api/source-geometry", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    signal: signal ? AbortSignal.any([signal, deadline]) : deadline,
+    body: JSON.stringify({ pdfBase64: btoa(binary), sha256: source.sha256, page, output: "wireframe" }),
+  });
+  const text = await response.text();
+  signal?.throwIfAborted();
+  if (text.length > 12 * 1024 * 1024) throw Error("Wireframe exceeds the bounded result size.");
+  let raw;
+  try { raw = JSON.parse(text); } catch { throw Error("The live Python source engine did not return a result. No example model was substituted."); }
+  if (!response.ok) throw Error(typeof raw?.error === "string" ? raw.error : "Live source extraction failed; no example model was substituted.");
+  return parseLiveWireframe(raw, source, page);
+}

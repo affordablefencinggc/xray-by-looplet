@@ -313,6 +313,35 @@ for (const displayMode of ['wireframe', 'solid'] as const) {
   });
 }
 
+test("Model mode refuses a same-job source change during the awaited design read", async () => {
+  const f = fixture(), design = demonstration(f.state.job.id);
+  const original = f.state.job.activeDocumentId;
+  let mounted = 0;
+  f.port.architectAvailable = () => true;
+  f.port.mountDesignedModel = () => { mounted++; };
+  f.port.architect = async () => {
+    f.state.job = { ...f.state.job, activeDocumentId: "new-source" };
+    return { ready: true, project: design };
+  };
+  const result = await f.execute("show_design_in_model", { expectedJobId: design.id });
+  assert.equal(result.isError, true);
+  assert.match(message(result), /active drawing changed/);
+  assert.equal(mounted, 0);
+  assert.equal(f.state.pane, "sheets");
+  assert.notEqual(f.state.job.activeDocumentId, original);
+  assert.equal(f.writes, 0);
+});
+
+test("Model mount receives captured source scope for atomic live-store validation", async () => {
+  const f = fixture(), design = demonstration(f.state.job.id);
+  f.port.architectAvailable = () => true;
+  f.port.architect = async () => ({ ready: true, project: design });
+  f.port.mountDesignedModel = (_scene, scope) => {
+    assert.deepEqual(scope, { jobId: f.state.job.id, documentId: f.state.job.activeDocumentId, sha256: null });
+  };
+  assert.equal((await f.execute("show_design_in_model", { expectedJobId: design.id })).isError, undefined);
+});
+
 test("Model mode refuses stale revisions, pending work, empty designs, changed projects and sessions without a viewer", async () => {
   const f = fixture(), design = demonstration(f.state.job.id), args = { expectedJobId: f.state.job.id, expectedRevision: design.revision };
   let mounted = 0;

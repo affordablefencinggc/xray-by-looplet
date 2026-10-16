@@ -1,0 +1,37 @@
+{
+  "model": "jev-latest",
+  "state": {
+    "task": "Make Wardoo interactive in the shared 3D source-building viewer, like the other houses, and compare it with the working example.",
+    "proposed_delivery": "You're right. I missed the point: Wardoo needed to work like the other interactive house models. It is now loaded in the shared 3D viewer, like Caroline, with orbit, wireframe, roof, wall-cutaway and plan controls. Select a part to inspect it; the 1200 × 1510 mm window shows its 1510 mm dimension from page 6 of the matched 14-sheet Wardoo drawing set. The model contains 334 selectable source-linked parts, and the live preview is left open on Wardoo.\n\nI worked on branch codex/takeover-wardoo-plan-trace. Typecheck and production build pass; the targeted checks pass (5 Python and 12 Node). The built app also renders on desktop and mobile without browser errors or horizontal overflow.\n\n![Wardoo 3D model](C:/Users/danie/Documents/Codex/2026-10-03/qu/work/az-web-bundle-r2/xray-recovery/proof/growth/2026-10-13-plan-trace/steps/wardoo-interactive-model/wardoo-solid-model.png)\n\n[Detailed proof](C:/Users/danie/Documents/Codex/2026-10-03/qu/work/az-web-bundle-r2/xray-recovery/proof/growth/2026-10-13-plan-trace/steps/wardoo-interactive-model.md) · [Jev review receipt](C:/Users/danie/Documents/Codex/2026-10-03/qu/work/az-web-bundle-r2/xray-recovery/proof/growth/2026-10-13-plan-trace/steps/wardoo-interactive-model/jev-review-receipt.json)\n\nThe reconstruction is approximate and intended for visualization. It is not for construction or verified quantities.",
+    "evidence": "Live preview http://127.0.0.1:8082 remains open on Wardoo in the shared 3D viewer. Live browser state shows Wardoo selected, Original PDF matched with 14 sheets, solid mode and roof on, Orbit enabled, all viewer controls, 334 source-linked parts, and a selected Window 1200 x 1510 mm ASW. The inspector shows 1510 mm, Page 6, Ground floor plan, and the source annotation. Direct UI checks verified visible orbit change, wireframe, roof toggle, wall cutaway, plan and reset, and selecting the part. Orbit exits plan mode.\n\nThe pinned Wardoo source hash resolves to the model asset with 334 objects and seven source-sheet references. Fast CDP asset scenario passed 5/5 operations and recorded zero browser errors. Targeted Wardoo Python tests passed 5/5; source-routing/catalog tests passed 12/12; npm run typecheck passed. npm run build generated the Vercel production output. Built-output smoke returned HTTP 200 with visible content on desktop 1280x800 and mobile 390x844, zero browser console/page errors, and no horizontal overflow. Visual screenshot captures and JSON verdict are saved under proof/growth/2026-10-13-plan-trace/steps/wardoo-interactive-model/.\n\nThe build/root smoke is separate from the source-bound interactive check; the Wardoo controls and evidence were directly exercised in the live viewer. Geometry and roof details are approximate. The UI labels the reconstruction preliminary, not for construction or verified quantities. One source viewer file contains unrelated pre-existing Cline changes; all changes remain uncommitted on the requested takeover branch."
+  },
+  "questions": {
+    "accuracy": {
+      "type": "choice",
+      "instructions": "Does the proposed delivery accurately describe the Wardoo interactive viewer, its source match, its controls, and the verification results without claims that exceed the evidence?",
+      "criteria": {
+        "approve": "The important claims are accurate and supported by the supplied evidence.",
+        "revise": "A material claim is inaccurate, unsupported, or needs correction.",
+        "insufficient_evidence": "The evidence provided is not enough to decide."
+      }
+    },
+    "requirement_coverage": {
+      "type": "choice",
+      "instructions": "Does the proposed delivery clearly show that Wardoo now meets the request to be interactive like the other models, and make the completed outcome and proof easy to inspect?",
+      "criteria": {
+        "approve": "The interaction request and comparison with Caroline are covered, with useful proof and next-use context.",
+        "revise": "The outcome or interaction requirement is missing or unclear.",
+        "insufficient_evidence": "The supplied information does not establish whether the request was met."
+      }
+    },
+    "limits": {
+      "type": "choice",
+      "instructions": "Are the reconstruction limitations stated clearly enough to avoid implying construction-grade or verified quantity accuracy?",
+      "criteria": {
+        "approve": "Approximation and non-construction/non-verified-quantity limits are clear.",
+        "revise": "The limitations need stronger or more accurate wording.",
+        "insufficient_evidence": "There is not enough information to assess the stated limits."
+      }
+    }
+  }
+}

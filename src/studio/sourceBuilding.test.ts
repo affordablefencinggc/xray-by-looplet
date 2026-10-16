@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
-import { parseSourceBuilding, sourceBytesMatch, fetchBuildingBytes } from "./sourceBuilding.ts";
+import { BUILDING_CATALOG, parseSourceBuilding, sourceBytesMatch, fetchBuildingBytes } from "./sourceBuilding.ts";
 
 const fixture = JSON.parse(
   await readFile(
@@ -56,4 +56,18 @@ test("source stream size gate applies to declared length and actual streamed byt
   } finally {
     globalThis.fetch = original;
   }
+});
+test("Wardoo catalog entry parses its pinned interactive scene without publishing source pages or PDF", async () => {
+  const entry = BUILDING_CATALOG.find((item) => item.id === "wardoo");
+  assert.ok(entry);
+  assert.equal(entry.sha256, "79126aaa2a59dfb835d840e9cbfb97225b2d905046ed6505db27aaabc191f59a");
+  assert.equal("sourceUrl" in entry, false);
+  const raw = JSON.parse(await readFile(new URL(`../../public${entry.sceneUrl}`, import.meta.url), "utf8"));
+  const scene = parseSourceBuilding(raw);
+  assert.equal(scene.source.sha256, entry.sha256);
+  assert.equal(scene.summary.floors, 1);
+  assert.ok(scene.objects.some((item) => item.category === "roof"));
+  assert.ok(scene.objects.some((item) => item.category === "window"));
+  assert.ok(scene.objects.some((item) => item.category === "room"));
+  assert.ok(scene.sourceSheets.every((sheet) => sheet.image === undefined));
 });

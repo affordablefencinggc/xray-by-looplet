@@ -231,6 +231,15 @@ export function ComponentLocationMaps({
   const floorLabel =
     model.storeys?.find((s) => s.id === part.storey)?.label ?? part.level ?? "Floor not assigned";
   function sourceImage() {
+    if (!sheet.image) {
+      return (
+        <div className="location-source location-source-unavailable" role="img" aria-label={`Source page ${sheet.page}: ${sheet.title}`}>
+          <span>Source page {sheet.page}</span>
+          <strong>{sheet.title}</strong>
+          <small>Open this page in Drawing sheets to view the attached source.</small>
+        </div>
+      );
+    }
     return (
       <div className="location-source">
         <img src={sheet.image} alt={`Source page ${sheet.page}: ${sheet.title}`} />

@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 1,
+  "method": "raw CDP hot-socket declarative opcode batch; fail-fast; reactive readiness",
+  "host": "Daniels",
+  "startedAt": "2026-10-13T02:28:32.003Z",
+  "completedAt": "2026-10-13T02:28:34.380Z",
+  "node": "v24.19.0",
+  "browserVersion": {
+    "protocolVersion": "1.3",
+    "product": "Chrome/154.0.8037.98",
+    "revision": "@b859317bf11f6be47f9b7799ec690a0a42a1fb33",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/154.0.0.0 Safari/537.36",
+    "jsVersion": "15.4.80.20"
+  },
+  "sourceHashes": {
+    "fast-cdp.mjs": "8a56dd9bb68c5c101768a02e92a328edb6b1458b16de70eca64153b13352d426",
+    "run-fast-cdp.ps1": "98a5af121aca4178ad0c3637ed95560354f7692da0892cca0530cf48ee78bcf6",
+    "invoke-dans1-fast-cdp.ps1": "29e174494fb34fa4acde2c8b0b8da1e82fd50945a31542f02e52bd2ca21f38e5",
+    "scenario:wardoo-catalog-asset-fast-cdp.scenario.json": "5bf0e87c685d3ac4bb9fa63d8785e1ec64be6facab1e461c3d95941bfe07085c"
+  },
+  "scenarioSha256": "5bf0e87c685d3ac4bb9fa63d8785e1ec64be6facab1e461c3d95941bfe07085c",
+  "plannedOperations": 5,
+  "completedOperations": 5,
+  "elapsedMs": 2375.1295999999998,
+  "verdict": "PASS",
+  "error": null,
+  "browserErrors": [],
+  "expectedCancellations": [],
+  "observedCancellations": [],
+  "screenshots": [],
+  "cleanup": {
+    "attempted": true,
+    "disposed": [
+      "default"
+    ],
+    "errors": []
+  },
+  "receipts": [
+    {
+      "index": 0,
+      "opcode": "open",
+      "context": "http://127.0.0.1:8082/",
+      "elapsedMs": 231.00899999999996,
+      "value": {
+        "frameId": "E82C7EDA483C7281BA818658016CFFD7",
+        "url": "http://127.0.0.1:8082/"
+      }
+    },
+    {
+      "index": 1,
+      "opcode": "set",
+      "context": "viewport",
+      "elapsedMs": 25.447799999999972,
+      "value": {
+        "width": 1440,
+        "height": 900,
+        "deviceScaleFactor": 1
+      }
+    },
+    {
+      "index": 2,
+      "opcode": "wait",
+      "context": "--fn",
+      "elapsedMs": 1958.9059000000002,
+      "value": true
+    },
+    {
+      "index": 3,
+      "opcode": "eval",
+      "context": "(async()=>{const r=await fetch('/models/wardoo/source-building.json');if(!r.ok)throw Error('Wardoo model asset returned '+r.status);const m=await r.json();if(m.source.sha256!=='79126aaa2a59dfb835d840e9cbfb97225b2d905046ed6505db27aaabc191f59a'||m.objects.length!==334)throw Error('Unexpected Wardoo model identity/count');return {status:r.status,sha256:m.source.sha256,objects:m.objects.length,sourceSheets:m.sourceSheets.length}})()",
+      "elapsedMs": 50.466599999999744,
+      "value": {
+        "status": 200,
+        "sha256": "79126aaa2a59dfb835d840e9cbfb97225b2d905046ed6505db27aaabc191f59a",
+        "objects": 334,
+        "sourceSheets": 7
+      }
+    },
+    {
+      "index": 4,
+      "opcode": "errors",
+      "context": null,
+      "elapsedMs": 0.015600000000176806,
+      "value": {
+        "count": 0
+      }
+    }
+  ],
+  "limitations": [
+    "Browser-level CDP is host authority and is never delegated to untrusted workers.",
+    "This runner proves the supplied loopback scenario only; it does not claim deployment or live-device verification."
+  ]
+}

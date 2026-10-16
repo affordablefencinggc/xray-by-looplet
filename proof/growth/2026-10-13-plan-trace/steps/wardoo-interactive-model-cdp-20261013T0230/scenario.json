@@ -1,0 +1,119 @@
+[
+  [
+    "open",
+    "http://127.0.0.1:8082/"
+  ],
+  [
+    "set",
+    "viewport",
+    "1600",
+    "1000"
+  ],
+  [
+    "wait",
+    "--fn",
+    "document.querySelector('[data-hydration-status]')?.getAttribute('data-hydration-status')==='ready'"
+  ],
+  [
+    "find",
+    "role",
+    "button",
+    "click",
+    "--name",
+    "Visualise",
+    "--exact"
+  ],
+  [
+    "wait",
+    "--fn",
+    "document.body.innerText.includes('3D viewer')"
+  ],
+  [
+    "find",
+    "role",
+    "button",
+    "click",
+    "--name",
+    "3D viewer",
+    "--exact"
+  ],
+  [
+    "wait",
+    "--fn",
+    "!!document.querySelector('.building-canvas')"
+  ],
+  [
+    "find",
+    "role",
+    "button",
+    "click",
+    "--name",
+    "Wardoo secondary dwelling",
+    "--exact"
+  ],
+  [
+    "wait",
+    "--fn",
+    "document.querySelector('.building-canvas canvas')?.dataset.meshCount==='334'"
+  ],
+  [
+    "assert",
+    "default",
+    "document.body.innerText.includes('334 source-linked parts') && document.body.innerText.includes('Original PDF matched')",
+    "Wardoo model did not render with matched drawing evidence and 334 source-linked parts"
+  ],
+  [
+    "screenshot",
+    "wardoo-interactive-model/wardoo-interactive-solid.png"
+  ],
+  [
+    "drag",
+    "--from",
+    "(()=>{const r=document.querySelector('.building-canvas canvas').getBoundingClientRect();return{x:r.x+r.width*.35,y:r.y+r.height*.52}})()",
+    "--to",
+    "(()=>{const r=document.querySelector('.building-canvas canvas').getBoundingClientRect();return{x:r.x+r.width*.57,y:r.y+r.height*.64}})()",
+    "--steps",
+    "12",
+    "--button",
+    "left"
+  ],
+  [
+    "screenshot",
+    "wardoo-interactive-model/wardoo-interactive-orbit.png"
+  ],
+  [
+    "find",
+    "role",
+    "checkbox",
+    "click",
+    "--name",
+    "Wireframe",
+    "--exact"
+  ],
+  [
+    "screenshot",
+    "wardoo-interactive-model/wardoo-interactive-wireframe.png"
+  ],
+  [
+    "find",
+    "role",
+    "checkbox",
+    "click",
+    "--name",
+    "Roof on",
+    "--exact"
+  ],
+  [
+    "assert",
+    "default",
+    "document.body.innerText.includes('Roof off')",
+    "Wardoo roof control did not toggle off"
+  ],
+  [
+    "screenshot",
+    "wardoo-interactive-model/wardoo-interactive-roof-off.png"
+  ],
+  [
+    "errors"
+  ]
+]

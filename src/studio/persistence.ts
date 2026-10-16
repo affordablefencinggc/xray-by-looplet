@@ -6,6 +6,7 @@ import {
   type FencingJob,
 } from "./domain.ts";
 import { commitStagedWrite, stageJournalledWrite } from "./persistence/recoveryJournal.ts";
+import { readRegistryStrict, shelfKey } from "./projectRegistry.ts";
 
 export const FENCING_JOB_STORAGE_KEY = "xray:fencing-job:v2";
 export const LEGACY_FENCING_JOB_STORAGE_KEY = "xray:fencing-job:v1";
@@ -149,8 +150,36 @@ export function saveFencingJob(
 export function loadOrCreateProject(fallback: FencingJob, storage: StorageLike | null = browserStorage()): JobLoadResult {
   const loaded = loadFencingJob(storage);
   if (loaded.job || loaded.error) return loaded;
+  if (!storage) return { job: null, error: "Browser storage is unavailable.", raw: null };
+
+  // Only an absent main AND legacy record permits shelf recovery. Never replace a valid
+  // current project (even an empty one), or reinterpret unreadable active bytes as absence.
+  let candidate = fallback;
+  try {
+    const entries = readRegistryStrict(storage).entries.filter(entry => !entry.archived);
+    const jobs = entries.map(entry => {
+      const raw = storage.getItem(shelfKey(entry.id));
+      if (raw === null) throw Error(`The saved record for “${entry.name}” (${entry.id}) is missing.`);
+      let job: FencingJob;
+      try { job = parseFencingJob(raw); }
+      catch { throw Error(`The saved record for “${entry.name}” (${entry.id}) is unreadable or invalid.`); }
+      if (job.id !== entry.id || job.revision !== entry.revision)
+        throw Error(`The saved record for “${entry.name}” (${entry.id}) does not match its library identity and revision.`);
+      return job;
+    });
+    if (jobs.length > 1)
+      throw Error(`The active project record is missing and ${jobs.length} saved projects are available. X-Ray cannot safely choose which project to resume.`);
+    candidate = jobs[0] ?? fallback;
+  } catch (error) {
+    return {
+      job: null,
+      error: `${messageOf(error)} Saved projects have been preserved. Recover the intended active project record, then retry loading saved project.`,
+      raw: null,
+    };
+  }
   // The slot must still be empty at write time; a window that initialised first keeps its record.
-  const saved = saveFencingJob(fallback, storage, { expectedRaw: null });
+  // The normal writer verifies its readback. Retain any shelf as a recovery copy.
+  const saved = saveFencingJob(candidate, storage, { expectedRaw: null });
   if (!saved.ok && !saved.stale) return { job: null, error: saved.error, raw: null };
   return loadFencingJob(storage);
 }

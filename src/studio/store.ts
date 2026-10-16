@@ -202,6 +202,7 @@ type StudioState = {
   // [SC-21 designed model] begin
   /** Model mode: the designed scene the Model viewer shows instead of the catalog. Session-only; never persisted. */
   designedBuilding: SourceBuilding | null;
+  designedBuildingScope: { jobId: string; documentId: string | null; sha256: string | null } | null;
   setDesignedBuilding: (scene: SourceBuilding | null) => void;
   // [SC-21 designed model] end
   sheet: number;
@@ -838,6 +839,7 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
   pane: "sheets",
   // [SC-21 designed model] begin
   designedBuilding: null,
+  designedBuildingScope: null,
   // [SC-21 designed model] end
   sheet: 0,
   skin: "paper",
@@ -956,7 +958,9 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
   setPane: (pane) =>
     set({ pane, lifted: pane === "model" ? get().lifted : false, chromeHidden: false }),
   // [SC-21 designed model] begin
-  setDesignedBuilding: (scene) => set({ designedBuilding: scene }),
+  setDesignedBuilding: (scene) => set((state) => ({ designedBuilding: scene, designedBuildingScope: scene ? {
+    jobId: state.job.id, documentId: state.job.activeDocumentId, sha256: state.activePlanBinary?.sha256 ?? null,
+  } : null })),
   // [SC-21 designed model] end
   setSheet: (sheet) => {
     const state = get();
@@ -2396,6 +2400,9 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
         selectedRunId: null,
         selectedVertexIndex: null,
         selectedGateId: null,
+        selectedAreaId: null,
+        pending: [],
+        tool: "none",
         traceError,
         traceUndoStack: [],
         traceRedoStack: [],

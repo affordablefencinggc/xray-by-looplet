@@ -12,6 +12,7 @@ import { draftsmanControlSchema, draftsmanMcpActions, draftsmanMcpSchema, hasDra
 import { DESIGNED_SCENE_ENTRY, WORKBENCH_STRUCTURE, loadCatalogScene, sourceBuildingQuerySchema, summariseSourceBuilding, type SourceBuildingQuery } from "./workbenchStructure.ts";
 import { buildDesignedScene } from "../architect/designedScene.ts";
 import type { SourceBuilding } from "../sourceBuilding.ts";
+import { isDesignedBuildingCurrent, type DesignedBuildingScope } from "../designedBuildingScope.ts";
 import { applySheetAction, backupSchema, describePriceBooks, describeSourceSheets, describeTakeoffEvidence, sheetActionSchema, sheetReadSchema, takeoffReadSchema } from "./workbenchTools.ts";
 import { architectEditSchema } from "./architectBridge.ts";
 import { calibrateSheet, calibrateSheetSchema, removeTrace, removeTraceSchema, reviewTakeoffItem, reviewTakeoffItemSchema, traceRun, traceRunSchema, type TakeoffPort } from "./takeoffTools.ts";
@@ -60,7 +61,7 @@ export type AppToolPort = {
   /** Export delivery; the browser default hands bytes to an anchor download. */
   exportDelivery?: ExportDeliveryDeps;
   /** Model mode: mounts a designed scene in the Model viewer (null returns it to the catalog). Session state only; never written to the project. */
-  mountDesignedModel?(scene: SourceBuilding | null): void | Promise<void>;
+  mountDesignedModel?(scene: SourceBuilding | null, expectedScope?: DesignedBuildingScope): void | Promise<void>;
   setModelDisplay?(expectedJobId: string, designRevision: number, mode: "solid" | "wireframe", sceneSha256: string): Promise<void>;
 };
 const idSchema = z.string().min(1).max(100);
@@ -432,6 +433,7 @@ export function createAppTools(port: AppToolPort): AppTool[] {
     tool(RENDER_TOOL_NAME, RENDER_TOOL_DESCRIPTION, RENDER_TOOL_INPUT_SCHEMA as unknown as AppTool["inputSchema"], input => requestRender(port, input)),
     tool("show_design_in_model", "Model mode: turn the current architectural design into a Model-viewer scene ('Designed model') and select the Model pane, so the Magic Pencil can animate its existing geometry (control_draftsman), the view can be captured (capture_workspace_image target source-building) or rendered, and the user sees it in the 3D viewer. Every part is labelled inferred: designed geometry, not measured from a source drawing; nothing is written to the project. Read the design first and pass expectedRevision to bind the scene to it. Opens Sketch's Architectural workspace through the existing UI when its controller is not mounted. Set displayMode to wireframe or solid to select and verify that actual viewer mode.", objectSchema({ expectedJobId: id, expectedRevision: { type: "integer", minimum: 1 }, displayMode: { enum: ["solid", "wireframe"] } }, ["expectedJobId"]), async input => {
       const args = designedModelSchema.parse(input), state = await port.getState(); checkProject(state, args.expectedJobId);
+      const expectedScope = { jobId: state.job.id, documentId: state.job.activeDocumentId, sha256: state.activePlanBinary?.sha256 ?? null };
       if (!port.mountDesignedModel) throw Error("Model mode is unavailable in this session.");
       if (args.displayMode && !port.setModelDisplay) throw Error("Model display selection is unavailable in this session.");
       if (state.pending?.length || state.calibrationCapture?.points.length) throw Error("Finish or cancel the pending trace or calibration before opening Model mode.");
@@ -447,7 +449,9 @@ export function createAppTools(port: AppToolPort): AppTool[] {
       if (args.expectedRevision !== undefined && read.project.revision !== args.expectedRevision) throw Error("The design revision changed. Read the design again before showing it in Model.");
       const scene = buildDesignedScene(read.project);
       const before = await port.getState(); checkProject(before, args.expectedJobId);
-      await port.mountDesignedModel(scene);
+      if (!isDesignedBuildingCurrent(expectedScope, before.job.id, before.job.activeDocumentId, before.activePlanBinary?.sha256 ?? null))
+        throw Error("The active drawing changed while the design was being prepared. The existing model was preserved.");
+      await port.mountDesignedModel(scene, expectedScope);
       before.setPane("model");
       const current = await port.getState(); checkProject(current, args.expectedJobId);
       if (current.pane !== "model") throw Error("The Model pane could not be selected.");
@@ -459,9 +463,9 @@ export function createAppTools(port: AppToolPort): AppTool[] {
         note: "Designed geometry, not measured from a source drawing. control_draftsman animates existing geometry, capture_workspace_image (source-building) captures it, read_source_building (building 'designed') summarises it and hide_designed_model returns the viewer to the catalog." });
     }),
     tool("hide_designed_model", "Leave Model mode: remove the designed model from the Model viewer so it shows its catalogued source reconstructions again. Does not navigate or change the project.", objectSchema({ expectedJobId: id }), async input => {
-      const args = architectReadSchema.parse(input); checkProject(await port.getState(), args.expectedJobId);
+      const args = architectReadSchema.parse(input), state = await port.getState(); checkProject(state, args.expectedJobId);
       if (!port.mountDesignedModel) throw Error("Model mode is unavailable in this session.");
-      await port.mountDesignedModel(null);
+      await port.mountDesignedModel(null, { jobId: state.job.id, documentId: state.job.activeDocumentId, sha256: state.activePlanBinary?.sha256 ?? null });
       checkProject(await port.getState(), args.expectedJobId);
       return text({ mounted: false, building: DESIGNED_SCENE_ENTRY.id, origin: "designed", note: "The Model viewer returned to its catalogued source reconstructions." });
     }),
@@ -494,7 +498,11 @@ let studioModule: typeof import("../store.ts") | null = null;
 export async function readCatalogSourceBuilding(query: SourceBuildingQuery, designedScene?: () => SourceBuilding | null | Promise<SourceBuilding | null>): Promise<unknown> {
   const { expectedJobId: _job, ...rest } = query;
   if (rest.building === DESIGNED_SCENE_ENTRY.id) {
-    const scene = await (designedScene ?? (async () => { studioModule ??= await import("../store.ts"); return studioModule.useStudio.getState().designedBuilding; }))();
+    const scene = await (designedScene ?? (async () => {
+      studioModule ??= await import("../store.ts");
+      const state = studioModule.useStudio.getState();
+      return state.job.id === query.expectedJobId && isDesignedBuildingCurrent(state.designedBuildingScope, state.job.id, state.job.activeDocumentId, state.activePlanBinary?.sha256 ?? null) ? state.designedBuilding : null;
+    }))();
     if (!scene) throw Error("No designed model is mounted in the Model viewer. Use show_design_in_model first.");
     return summariseSourceBuilding(scene, rest, DESIGNED_SCENE_ENTRY);
   }
@@ -531,7 +539,15 @@ export const appTools: AppTool[] = createAppTools({
     }
     throw Error("Model mounted, but the requested display mode was not confirmed. Inspect the viewer before retrying.");
   },
-  mountDesignedModel: async scene => { studioModule ??= await import("../store.ts"); studioModule.useStudio.getState().setDesignedBuilding(scene); },
+  mountDesignedModel: async (scene, expectedScope) => {
+    studioModule ??= await import("../store.ts");
+    const state = studioModule.useStudio.getState();
+    if (expectedScope && !isDesignedBuildingCurrent(expectedScope, state.job.id, state.job.activeDocumentId, state.activePlanBinary?.sha256 ?? null))
+      throw Error("The active project or drawing changed before the model could be mounted.");
+    if (scene === null && state.designedBuilding && !isDesignedBuildingCurrent(state.designedBuildingScope, state.job.id, state.job.activeDocumentId, state.activePlanBinary?.sha256 ?? null))
+      throw Error("The retained model belongs to another project or drawing and was preserved.");
+    state.setDesignedBuilding(scene);
+  },
   storage: typeof localStorage === "undefined" ? undefined : localStorage,
   sheetChanged: key => { void import("../useSheetLifecycle.ts").then(module => module.notifySheetLifecycleChanged(key)); },
   priceBooks: jobId => readBrowserPriceBooks(jobId),

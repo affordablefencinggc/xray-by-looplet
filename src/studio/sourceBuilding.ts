@@ -28,6 +28,13 @@ export const BUILDING_CATALOG = [
     sample: false,
   },
   {
+    id: "wardoo",
+    title: "Wardoo secondary dwelling",
+    sceneUrl: "/models/wardoo/source-building.json",
+    sha256: "79126aaa2a59dfb835d840e9cbfb97225b2d905046ed6505db27aaabc191f59a",
+    sample: false,
+  },
+  {
     id: "ruffles",
     title: "Ruffles sample",
     sceneUrl: BUILDING_SCENE_URL,
@@ -141,7 +148,7 @@ const sceneSchema = z
           .object({
             page: z.number().int().min(1).max(1000),
             title: z.string().min(1).max(300),
-            image: z.string().regex(/^\/models\/[a-z0-9-]+\/source-page-\d+\.png$/),
+            image: z.string().regex(/^\/models\/[a-z0-9-]+\/source-page-\d+\.png$/).optional(),
             width: z.number().positive().max(10000),
             height: z.number().positive().max(10000),
             role: z.string().max(100),

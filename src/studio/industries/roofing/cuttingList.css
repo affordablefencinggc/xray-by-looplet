@@ -1,0 +1,122 @@
+/* Inherit the workbench's paper / navy tokens instead of imposing another theme. */
+.cutting-list-panel { container-type: inline-size; min-width: 0; color: var(--color-ink); background: var(--color-card); border: 1px solid var(--color-line); border-radius: var(--radius-panel); overflow: hidden; font-size: 13px; line-height: 1.5; }
+.cutting-list-panel * { box-sizing: border-box; }
+.cutting-list-panel h3, .cutting-list-panel h4, .cutting-list-panel p, .cutting-list-panel dl { margin: 0; }
+.cutting-list-panel button, .cutting-list-panel input, .cutting-list-panel select { font: inherit; color: var(--color-ink); }
+.cutting-list-panel button { min-height: 40px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 1px solid var(--color-line); border-radius: 6px; padding: 8px 12px; background: var(--color-card); cursor: pointer; }
+.cutting-list-panel button:hover:not(:disabled) { background: var(--color-paper); }
+.cutting-list-panel button:disabled { opacity: .45; cursor: not-allowed; }
+.cutting-list-panel :is(button, input, select, summary, [tabindex]):focus-visible { outline: 2px solid var(--color-blue); outline-offset: 3px; }
+.cutting-list-panel input, .cutting-list-panel select { min-height: 40px; width: 100%; min-width: 0; background: var(--color-field); color: var(--color-field-ink); border: 1px solid var(--color-line); border-radius: 6px; padding: 8px 10px; }
+.cutting-list-panel input::placeholder { color: var(--color-field-muted); }
+.cutting-list-panel fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.takeoff-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 24px 24px 16px; }
+.takeoff-eyebrow { display: flex; align-items: center; gap: 6px; color: var(--color-muted); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 6px; }
+.cutting-list-panel .takeoff-heading h3 { font-size: 24px; line-height: 1.2; font-weight: 600; letter-spacing: -.03em; color: var(--color-ink); margin-bottom: 8px; }
+.takeoff-heading p, .takeoff-schedule-heading p { color: var(--color-muted); }
+.takeoff-draft { flex-shrink: 0; font-size: 11px; font-weight: 600; border: 1px solid var(--color-line); background: var(--color-paper); color: var(--color-muted); padding: 4px 8px; border-radius: 4px; }
+.takeoff-source-row { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; padding: 0 24px 20px; }
+.takeoff-segmented { display: inline-flex; max-width: 100%; gap: 2px; padding: 3px; background: var(--color-paper); border: 1px solid var(--color-line); border-radius: 8px; }
+.cutting-list-panel .takeoff-segmented button { border-color: transparent; min-height: 36px; font-size: 12px; background: transparent; padding: 6px 12px; }
+.cutting-list-panel .takeoff-segmented button[aria-pressed="true"] { background: var(--color-card); border-color: var(--color-line); font-weight: 600; }
+.takeoff-source-note { color: var(--color-muted); font-size: 12px; }
+.cutting-list-panel .takeoff-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(180px, 1.25fr); margin: 0 24px 20px; border: 1px solid var(--color-line); border-radius: 8px; overflow: hidden; }
+.takeoff-metrics > div { padding: 16px; min-width: 0; border-inline-end: 1px solid var(--color-line); }
+.takeoff-metrics > div:last-child { border: 0; }
+.takeoff-metrics dt { color: var(--color-muted); font-size: 12px; margin-bottom: 8px; }
+.takeoff-metrics dd { font-size: 25px; font-weight: 600; letter-spacing: -.04em; line-height: 1.2; margin: 0 0 6px; font-variant-numeric: tabular-nums; }
+.takeoff-metrics small { font-size: 13px; letter-spacing: normal; font-weight: 400; margin-left: 3px; }
+.takeoff-metrics span { display: block; font-size: 11px; color: var(--color-muted); }
+.takeoff-cost-metric { background: var(--color-paper); }
+.takeoff-settings { margin: 0 24px 20px; border-block: 1px solid var(--color-line); }
+.cutting-list-panel summary { cursor: pointer; min-height: 44px; }
+.takeoff-settings > summary { display: flex; gap: 8px; align-items: center; padding: 12px 0; list-style: none; }
+.takeoff-settings > summary::-webkit-details-marker { display: none; }
+.takeoff-settings > summary > span { margin-left: auto; color: var(--color-muted); font-size: 12px; text-align: right; }
+.takeoff-settings[open] > summary > svg:last-child { transform: rotate(180deg); }
+.cutting-list-panel .takeoff-settings-grid { display: grid; grid-template-columns: 1.6fr repeat(4, minmax(0, 1fr)); gap: 16px; padding: 4px 0 20px; }
+.takeoff-settings-grid label, .takeoff-add-cut label { display: grid; align-content: start; gap: 6px; font-size: 12px; color: var(--color-muted); }
+.takeoff-stock-options > span { display: block; font-size: 12px; color: var(--color-muted); margin-bottom: 6px; }
+.takeoff-stock-options > div { display: flex; flex-wrap: wrap; gap: 4px; }
+.cutting-list-panel .takeoff-stock-options button { padding: 6px 8px; font-size: 12px; }
+.takeoff-stock-options button[aria-pressed="true"] { background: var(--color-selected); border-color: var(--color-blue); }
+.takeoff-manual { margin: 0 24px 20px; }
+.takeoff-manual legend { font-weight: 600; margin-bottom: 8px; }
+.takeoff-manual legend span { font-weight: 400; color: var(--color-muted); }
+.takeoff-add-cut { display: grid; grid-template-columns: 2fr 1fr auto; align-items: end; gap: 12px; }
+.cutting-list-panel .takeoff-primary { background: var(--color-action); color: var(--color-on-action); border-color: var(--color-action); }
+.cutting-list-panel .takeoff-primary:hover:not(:disabled) { background: var(--color-action-hover); }
+.takeoff-manual summary { padding: 12px 0; }
+.takeoff-manual-list { max-height: 240px; overflow: auto; list-style: none; margin: 0; padding: 0; }
+.takeoff-manual-list li { display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--color-line); padding: 6px 0; }
+.takeoff-manual-list li > span { flex: 1; }
+.takeoff-error { margin: 0 24px 20px; padding: 16px; color: var(--color-danger); background: var(--color-paper); border-left: 3px solid var(--color-danger); }
+.takeoff-schedule-heading { padding: 0 24px 16px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.cutting-list-panel .takeoff-schedule-heading h4 { color: var(--color-ink); font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+.takeoff-schedule-heading p { font-size: 12px; }
+.takeoff-toolbar { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; padding: 0 24px 16px; }
+.takeoff-search { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 180px; max-width: 400px; border: 1px solid var(--color-line); border-radius: 6px; padding-left: 12px; background: var(--color-field); color: var(--color-field-muted); }
+.cutting-list-panel .takeoff-search input:not([type=checkbox]) { border: 0; background: transparent; }
+.cutting-list-panel .takeoff-filter { display: flex; align-items: center; gap: 8px; color: var(--color-muted); font-size: 12px; }
+.cutting-list-panel .takeoff-filter select { width: auto; }
+.takeoff-result-count { margin-left: auto; color: var(--color-muted); font-size: 12px; }
+.takeoff-table-scroll { max-width: 100%; max-height: 600px; overflow: auto; overscroll-behavior: contain; }
+.cutting-list-panel .takeoff-table { width: 100%; min-width: 620px; border-collapse: collapse; font-size: 13px; table-layout: auto; }
+.cutting-list-panel .takeoff-table :is(th, td) { padding: 12px 16px; border: 0; border-bottom: 1px solid var(--color-line); text-align: left; vertical-align: middle; color: var(--color-ink); }
+.cutting-list-panel .takeoff-table thead th { position: sticky; top: 0; z-index: 1; font-size: 11px; font-weight: 500; color: var(--color-muted); background: var(--color-paper); white-space: nowrap; }
+.takeoff-table tbody th { width: 19%; font-weight: 400; }
+.cutting-list-panel .takeoff-table :is(th, td):first-child { padding-left: 24px; }
+.takeoff-table tbody td:nth-child(2) { width: 40%; }
+.takeoff-table tbody tr:not(.takeoff-detail-row):hover, .takeoff-table tbody tr.is-expanded { background: var(--color-context-surface); }
+.takeoff-placement { display: block; max-width: 540px; overflow-wrap: anywhere; }
+.takeoff-cell-note { display: block; font-size: 11px; font-weight: 400; color: var(--color-muted); margin-top: 3px; }
+.cutting-list-panel .takeoff-table .takeoff-number { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.takeoff-status { display: block; font-size: 11px; color: var(--color-muted); margin-top: 3px; }
+.takeoff-status.is-reusable { color: var(--color-blue); font-weight: 600; }
+.cutting-list-panel .takeoff-icon-button { padding: 8px; width: 40px; }
+.takeoff-icon-button[aria-expanded="true"] svg { transform: rotate(180deg); }
+.cutting-list-panel .takeoff-table .takeoff-detail-row > td { padding: 0; }
+.takeoff-sheet-detail { background: var(--color-context-surface); padding: 16px 24px; }
+.takeoff-detail-heading, .takeoff-diagram-legend { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; font-size: 12px; }
+.takeoff-detail-heading > span, .takeoff-diagram-legend { color: var(--color-muted); }
+.takeoff-diagram { padding: 12px 0; }
+.takeoff-cut-bar { display: flex; width: 100%; height: 32px; border-radius: 4px; overflow: hidden; background: var(--color-line); }
+.takeoff-cut-bar > span { flex-shrink: 0; min-width: 0; }
+.takeoff-cut-segment { background: var(--color-action); color: var(--color-on-action); text-align: center; line-height: 32px; white-space: nowrap; overflow: hidden; font-size: 11px; }
+.takeoff-kerf-segment { background: var(--color-ink); }
+.takeoff-offcut-segment.is-reusable { background: var(--color-cbar); }
+.takeoff-offcut-segment.is-scrap { background: repeating-linear-gradient(135deg, var(--color-line) 0, var(--color-line) 4px, var(--color-paper) 4px, var(--color-paper) 8px); }
+.takeoff-diagram-legend { margin-top: 8px; font-size: 11px; }
+.takeoff-cut-assignments { max-height: 220px; overflow: auto; }
+.takeoff-cut-assignments > div { display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: 16px; border-top: 1px solid var(--color-line); padding: 8px 0; font-size: 12px; overflow-wrap: anywhere; }
+.takeoff-pagination { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 24px; font-size: 12px; color: var(--color-muted); }
+.takeoff-pagination > div { display: flex; gap: 6px; }
+.takeoff-footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 24px; background: var(--color-paper); border-top: 1px solid var(--color-line); font-size: 12px; }
+.takeoff-footer > span { font-weight: 600; }
+.takeoff-footer > span > span { display: block; font-size: 11px; font-weight: 400; color: var(--color-muted); margin-top: 4px; }
+.takeoff-footer > div { display: flex; align-items: center; gap: 16px; color: var(--color-muted); }
+.takeoff-footer strong { font-size: 20px; font-weight: 600; color: var(--color-ink); font-variant-numeric: tabular-nums; }
+.cutting-list-panel .takeoff-disclaimer { padding: 12px 24px; font-size: 11px; color: var(--color-muted); }
+.takeoff-empty { display: grid; justify-items: center; gap: 8px; padding: 40px 24px; color: var(--color-muted); text-align: center; }
+.takeoff-sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@container (max-width: 1000px) {
+  .cutting-list-panel .takeoff-metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .takeoff-metrics > div { border-bottom: 1px solid var(--color-line); }
+  .takeoff-metrics > div:nth-child(3) { border-inline-end: 0; }
+  .takeoff-metrics > div:nth-child(4) { border-bottom: 0; }
+  .takeoff-metrics > div:last-child { grid-column: span 2; }
+  .cutting-list-panel .takeoff-settings-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .takeoff-stock-options { grid-column: 1 / -1; }
+}
+@container (max-width: 700px) {
+  .takeoff-heading, .takeoff-source-row, .takeoff-schedule-heading, .takeoff-toolbar, .takeoff-pagination, .takeoff-footer { padding-left: 16px; padding-right: 16px; }
+  .cutting-list-panel .takeoff-metrics, .takeoff-settings, .takeoff-manual { margin-left: 16px; margin-right: 16px; }
+  .takeoff-metrics dd { font-size: 21px; }
+  .takeoff-metrics > div { padding: 12px; }
+  .takeoff-schedule-heading, .takeoff-footer, .takeoff-settings > summary { flex-wrap: wrap; }
+  .takeoff-settings > summary > span { margin-left: 0; flex: 1; }
+  .takeoff-source-note { width: 100%; }
+  .takeoff-add-cut { grid-template-columns: 1fr 1fr; }
+  .takeoff-add-cut > button { grid-column: 1 / -1; }
+  .takeoff-result-count { width: 100%; margin-left: 0; }
+}

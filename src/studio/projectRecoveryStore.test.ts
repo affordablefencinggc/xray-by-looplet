@@ -51,6 +51,23 @@ for (const payload of ["{unreadable", JSON.stringify({ ...createDefaultJob(), sc
   });
 }
 
+test("rehydrating another job clears unfinished project-scoped tracing and selection", async () => {
+  await useStudio.getState().hydratePersistence();
+  const target = createDefaultJob(); target.name = "Next active job";
+  useStudio.setState({ pending: [{ x: 10, y: 20 }, { x: 30, y: 40 }], tool: "length", selectedAreaId: "old-area" });
+  data.set(FENCING_JOB_STORAGE_KEY, JSON.stringify(target));
+  useStudio.setState({ persistenceRecoveryBlocked: true });
+  await useStudio.getState().retryProjectLoad();
+  const restored = useStudio.getState();
+  assert.equal(restored.job.id, target.id);
+  assert.deepEqual(restored.pending, []);
+  assert.equal(restored.tool, "none");
+  assert.equal(restored.selectedAreaId, null);
+  const before = JSON.stringify(restored.job);
+  restored.commitPending();
+  assert.equal(JSON.stringify(useStudio.getState().job), before);
+});
+
 test("read failure remains blocked, then retry restores the original identity before allowing saves", async () => {
   const job = createDefaultJob(); job.name = "Recovered architectural project";
   data.set(FENCING_JOB_STORAGE_KEY, JSON.stringify(job)); denyRead = true;

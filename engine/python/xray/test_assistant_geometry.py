@@ -44,6 +44,25 @@ class AssistantGeometryTests(unittest.TestCase):
         with self.assertRaises(WireframeError):
             inspect({**request, 'page': 2})
 
+    def test_live_wireframe_uses_full_extractor_and_retains_identity(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory)/'fixture.pdf'
+            source_fixture(path)
+            content = path.read_bytes()
+            from xray.source_wireframe import extract_pdf
+            expected = extract_pdf(path, [1])
+        request = dict(pdfBase64=base64.b64encode(content).decode(), sha256=hashlib.sha256(content).hexdigest(), page=1, output='wireframe')
+        result = inspect(request)
+        self.assertEqual(result['schema'], 'xray.source-wireframe/v1')
+        self.assertEqual(result['source']['sha256'], request['sha256'])
+        self.assertEqual(result['pages'], expected['pages'])
+        self.assertEqual(result['authority'], 'presentation-only-not-quantities-or-building-reconstruction')
+        self.assertNotIn('image', result)
+        with self.assertRaises(WireframeError):
+            inspect({**request, 'sha256': '0'*64})
+        with self.assertRaises(WireframeError):
+            inspect({**request, 'output': 'invented'})
+
 
 if __name__ == '__main__':
     unittest.main()

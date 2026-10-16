@@ -1,0 +1,65 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import type { PlanBinary } from "./documentContract.ts";
+import { currentModelKind, generateLiveWireframe, parseLiveWireframe, pathData } from "./liveWireframe.ts";
+
+const bytes = new TextEncoder().encode("%PDF-live-source");
+const source: PlanBinary = { bytes, sizeBytes: bytes.length, sha256: createHash("sha256").update(bytes).digest("hex"), kind: "pdf", mimeType: "application/pdf", documentId: "wardoo-document", name: "plan.pdf" };
+function fixture() {
+  return { schema: "xray.source-wireframe/v1", kind: "pdf-path-outlines", authority: "presentation-only-not-quantities-or-building-reconstruction",
+    source: { sha256: source.sha256, bytes: source.sizeBytes, pageCount: 3 }, status: "partial",
+    pages: [{ page: 2, widthPt: 600, heightPt: 400, coordinateSystem: "display-page-top-left-points", status: "partial", pathCount: 1,
+      counts: { objects: 3, paths: 1, segments: 5 }, omissions: { text: 2 }, paths: [{ id: "p2/0", commands: [["M", 0, 0], ["L", 10, 0], ["C", 12, 0, 12, 4, 10, 4], ["Z"]] }] }] };
+}
+test("exact catalog source opens its interactive reconstruction; unknown sources stay live", () => {
+  assert.equal(currentModelKind(source, source.documentId, ["0".repeat(64)], false), "live");
+  assert.equal(currentModelKind(source, source.documentId, [source.sha256], false), "catalog");
+  assert.equal(currentModelKind(source, source.documentId, [source.sha256], false, "live"), "live");
+  assert.equal(currentModelKind(source, "other-document", [source.sha256], false), "waiting");
+  assert.equal(currentModelKind(null, null, [], false), "waiting");
+  assert.equal(currentModelKind(source, source.documentId, [], true), "designed");
+});
+test("prepared and authored results are explicit alternatives; live remains reachable for either", () => {
+  assert.equal(currentModelKind(source, source.documentId, [source.sha256], false, "catalog"), "catalog");
+  assert.equal(currentModelKind(source, source.documentId, [source.sha256], true, "live"), "live");
+  assert.equal(currentModelKind(source, source.documentId, [source.sha256], true, "catalog"), "catalog");
+  assert.equal(currentModelKind(source, source.documentId, [], true, "designed"), "designed");
+  assert.equal(currentModelKind(source, source.documentId, [], false, "catalog"), "live");
+  assert.equal(currentModelKind(source, source.documentId, [], false, "designed"), "live");
+  assert.equal(currentModelKind(source, "other-document", [source.sha256], true, "catalog"), "waiting");
+});
+test("live request sends actual bytes/page and renders source curves without invented heights", async () => {
+  const result = await generateLiveWireframe(source, 2, undefined, async (url, init) => {
+    assert.equal(url, "/api/source-geometry");
+    const body = JSON.parse(String(init?.body));
+    assert.equal(body.output, "wireframe"); assert.equal(body.page, 2); assert.equal(body.sha256, source.sha256);
+    assert.equal(atob(body.pdfBase64), new TextDecoder().decode(bytes));
+    return Response.json(fixture());
+  });
+  assert.equal(pathData(result.pages[0].paths[0]), "M0 0 L10 0 C12 0 12 4 10 4 Z");
+  assert.match(result.authority, /not-quantities/);
+});
+test("mismatched bytes stop before request; unavailable engine never substitutes a model", async () => {
+  let calls = 0;
+  await assert.rejects(generateLiveWireframe({ ...source, sha256: "0".repeat(64) }, 2, undefined, async () => { calls++; return Response.json(fixture()); }), /identity/);
+  assert.equal(calls, 0);
+  await assert.rejects(generateLiveWireframe(source, 2, undefined, async () => Response.json({ error: "Python unavailable" }, { status: 503 })), /Python unavailable/);
+});
+test("result rejects other source/page, count mismatches, invalid commands and nonfinite geometry", () => {
+  const badSource = fixture(); badSource.source.sha256 = "0".repeat(64);
+  assert.throws(() => parseLiveWireframe(badSource, source, 2), /active source/);
+  assert.throws(() => parseLiveWireframe(fixture(), source, 1), /active source/);
+  const badCount = fixture(); badCount.pages[0].pathCount = 2;
+  assert.throws(() => parseLiveWireframe(badCount, source, 2), /count/i);
+  const badPath = fixture(); badPath.pages[0].paths[0].commands[1] = ["script", 0, 0];
+  assert.throws(() => parseLiveWireframe(badPath, source, 2));
+  const badNumber = fixture(); badNumber.pages[0].widthPt = Infinity;
+  assert.throws(() => parseLiveWireframe(badNumber, source, 2));
+});
+test("cancellation prevents a late previous-document result, even if the transport ignores abort", async () => {
+  const controller = new AbortController();
+  await assert.rejects(generateLiveWireframe(source, 2, controller.signal, async () => {
+    controller.abort(); return Response.json(fixture());
+  }), { name: "AbortError" });
+});

@@ -17,7 +17,7 @@ $ProgressPreference = 'SilentlyContinue'
 
 function Assert-Dans1 {
   $name = ([Net.Dns]::GetHostName() -split '\.')[0].Trim().ToLowerInvariant()
-  if ($name -cne 'dans1' -and -not ($AllowLocalExecution -and $name -ceq 'daniel')) { throw "Expected DANS1, or explicitly authorized local execution on DANIEL; observed '$name'." }
+  if ($name -cne 'dans1' -and -not ($AllowLocalExecution -and $name -cin @('daniel', 'daniels'))) { throw "Expected DANS1, or explicitly authorized local execution on DANIEL/DANIELS; observed '$name'." }
 }
 
 function Get-ListeningConnections([int]$Port) {
@@ -257,7 +257,7 @@ try {
   if ($websocket.Scheme -cne 'ws' -or $websocket.Host -cne '127.0.0.1' -or $websocket.Port -ne $CdpPort -or $websocket.AbsolutePath -notmatch '^/devtools/browser/[a-f0-9-]+$') { throw 'Browser endpoint does not match the verified loopback listener.' }
   @([string]$CdpPort, $websocket.AbsolutePath) | Set-Content -LiteralPath $endpointFile -Encoding ASCII
 
-  $executionHost = if ($AllowLocalExecution) { 'daniel' } else { 'dans1' }
+  $executionHost = if ($AllowLocalExecution) { ([Net.Dns]::GetHostName() -split '\.')[0].Trim().ToLowerInvariant() } else { 'dans1' }
   & $Node (Join-Path $PSScriptRoot 'fast-cdp.mjs') --execution-host $executionHost --endpoint-file $endpointFile --scenario $scenarioFull --output $outputFull --origin $previewUri.AbsoluteUri --run-id $RunId --close-browser true
   $nodeExitCode = $LASTEXITCODE
   if ($nodeExitCode -ne 0) { throw "Fast CDP runner exited with code $nodeExitCode." }

@@ -1,0 +1,7 @@
+[
+  ["open", "http://127.0.0.1:8082/"],
+  ["set", "viewport", "1440", "900"],
+  ["wait", "--fn", "document.querySelector('[data-hydration-status]')?.getAttribute('data-hydration-status')==='ready'"],
+  ["eval", "(async()=>{const r=await fetch('/models/wardoo/source-building.json');if(!r.ok)throw Error('Wardoo model asset returned '+r.status);const m=await r.json();if(m.source.sha256!=='79126aaa2a59dfb835d840e9cbfb97225b2d905046ed6505db27aaabc191f59a'||m.objects.length!==334)throw Error('Unexpected Wardoo model identity/count');return {status:r.status,sha256:m.source.sha256,objects:m.objects.length,sourceSheets:m.sourceSheets.length}})()"],
+  ["errors"]
+]

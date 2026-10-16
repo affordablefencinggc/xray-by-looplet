@@ -419,7 +419,9 @@ export function LiveAssistant() {
     setLoading(true);
     setMessage("");
     const current = useStudio.getState();
-    const target = current.pane === "model" || current.designedBuilding ? "model" : "sketch";
+    const scope = current.designedBuildingScope;
+    const hasCurrentDesign = !!current.designedBuilding && scope?.jobId === current.job.id && scope.documentId === current.job.activeDocumentId && scope.sha256 === (current.activePlanBinary?.sha256 ?? null);
+    const target = current.pane === "model" || hasCurrentDesign ? "model" : "sketch";
     try {
       const result = await callAssistantTool("navigate_workspace", {
         expectedJobId: current.job.id,
