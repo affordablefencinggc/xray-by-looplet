@@ -1,4 +1,5 @@
 import { POLAR_STEPS, type AngleLock } from "./linework.ts";
+import { buildShape, isShapeTool, SHAPE_CLICKS, type ShapeTool } from "./shapes.ts";
 import { create } from "zustand";
 import { browserSingleton } from './browserSingleton.ts';
 import { changeSourceArea, type SourceAreaChange } from "./sourceAreaChanges.ts";
@@ -44,6 +45,8 @@ import { printedScaleMetresPerPoint } from './printedScale.ts';
 import {
   calibrationSchema,
   canvasPointToDocument,
+  documentPointToCanvas,
+  type DocumentToCanvasTransform,
   createScaleCalibrationCandidate,
   createTwoPointCalibrationCandidate,
   createUnverifiedCalibration,
@@ -120,11 +123,11 @@ export type Pane =
   | "cost"
   | "proof";
 
-export type Tool = "none" | "length" | "area" | "count" | "sketch" | "marker";
+export type Tool = "none" | "length" | "area" | "count" | "sketch" | "marker" | "rect" | "circle" | "arc" | "angle";
 
 export type Markup = {
   id: string;
-  kind: "length" | "area" | "count" | "sketch" | "marker";
+  kind: "length" | "area" | "count" | "sketch" | "marker" | "angle";
   label: string;
   value: number;
   unit: string;
@@ -432,6 +435,30 @@ type StudioState = {
   /** Another window changed the stored main job record; returns true when this window became stale. */
   noteExternalProjectWrite: (newValue: string | null) => boolean;
 };
+
+/**
+ * Build the markup a finished shape tool draws, in document space so a rotated or skewed sheet
+ * transform cannot turn a circle into an ellipse, then map its points back to the sheet.
+ */
+function shapeMarkup(
+  tool: ShapeTool,
+  clicked: ReadonlyArray<{ x: number; y: number }>,
+  calibration: { transform: DocumentToCanvasTransform; metresPerUnit: number },
+  sheet: number,
+): { markup: Markup } | { error: string } {
+  const built = buildShape(tool, clicked.map((point) => canvasPointToDocument(point, calibration.transform)));
+  if ("error" in built) return built;
+  const mpu = calibration.metresPerUnit;
+  const back = (points: Array<{ x: number; y: number }>) => points.map((point) => documentPointToCanvas(point, calibration.transform));
+  if (built.type === "ring") {
+    const label = built.tool === "rect" ? "Rectangle" : `Circle \u00d8 ${(2 * (built.radiusDoc ?? 0) * mpu).toFixed(2)} m`;
+    return { markup: { id: uid(), kind: "area", label, value: built.areaDoc * mpu * mpu, unit: "m\u00b2", sheet, points: back(built.points) } };
+  }
+  if (built.type === "polyline") {
+    return { markup: { id: uid(), kind: "sketch", label: `Arc R ${(built.radiusDoc * mpu).toFixed(2)} m`, value: built.lengthDoc * mpu, unit: "m", sheet, points: back(built.points) } };
+  }
+  return { markup: { id: uid(), kind: "angle", label: "Angle", value: built.degrees, unit: "\u00b0", sheet, points: clicked.map((point) => ({ ...point })) } };
+}
 
 /** Two clicks closer than this (source-page units, about a point) are one marker. */
 const MARKER_MIN_SPACING = 0.5;
@@ -995,7 +1022,7 @@ function jobForImportedPlan(job: FencingJob, imported: ImportedPlan, sheet = 0):
 
 function appendSourceMarkup(job: FencingJob, markup: Markup): FencingJob {
   const document = job.documents.find((item) => item.id === job.activeDocumentId);
-  if (!document || (markup.kind !== "area" && markup.kind !== "sketch" && markup.kind !== "marker"))
+  if (!document || (markup.kind !== "area" && markup.kind !== "sketch" && markup.kind !== "marker" && markup.kind !== "angle"))
     throw Error("A source document is required for this annotation.");
   const annotation = {
     ...markup,
@@ -1714,7 +1741,7 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
       return;
     }
     const calibration = activeCalibration(job, sheet);
-    if ((tool === "length" || tool === "area" || tool === "sketch" || tool === "marker") && !calibration.locked) {
+    if ((tool === "length" || tool === "area" || tool === "sketch" || tool === "marker" || isShapeTool(tool)) && !calibration.locked) {
       set(
         calibrationFailure(
           "Lock a verified calibration for this sheet before drawing metric measurements.",
@@ -1749,6 +1776,8 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
     }
     const next = [...pending, p];
     set({ pending: next });
+    // A shape tool draws as soon as its last click lands; there is nothing to finish.
+    if (isShapeTool(tool) && next.length >= SHAPE_CLICKS[tool]) get().commitPending();
   },
   commitPending: () => {
     const { tool, pending, sheet, markups, job } = get();
@@ -1759,12 +1788,30 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
       return;
     }
     const calibration = activeCalibration(job, sheet);
-    if ((tool === "length" || tool === "area" || tool === "sketch") && !calibration.locked) {
+    if ((tool === "length" || tool === "area" || tool === "sketch" || isShapeTool(tool)) && !calibration.locked) {
       set(
         calibrationFailure(
           "Lock a verified calibration for this sheet before drawing metric measurements.",
         ),
       );
+      return;
+    }
+    if (isShapeTool(tool)) {
+      if (pending.length < SHAPE_CLICKS[tool]) return;
+      try {
+        const built = shapeMarkup(tool, pending.slice(0, SHAPE_CLICKS[tool]), calibration, sheet);
+        if ("error" in built) {
+          set({ pending: [], traceError: built.error });
+          return;
+        }
+        const nextJob = appendSourceMarkup(job, built.markup);
+        set({
+          pending: [], markups: [...markups, built.markup], job: nextJob, traceError: null,
+          ...annotationHistory(get().traceUndoStack, job, nextJob, { type: "annotation-change", summary: `Drew ${built.markup.label}.` }),
+        });
+      } catch (error) {
+        set({ pending: [], traceError: error instanceof Error ? error.message : String(error) });
+      }
       return;
     }
     if (tool === "length" && pending.length >= 2) {

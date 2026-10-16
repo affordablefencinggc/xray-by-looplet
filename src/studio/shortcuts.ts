@@ -79,6 +79,22 @@ export function handleStudioKeyDown(
     e.preventDefault();
     actions.setPane("measure");
     actions.setTool("count");
+  } else if (key === "r" || key === "R") {
+    e.preventDefault();
+    actions.setPane("measure");
+    actions.setTool("rect");
+  } else if (key === "e" || key === "E") {
+    e.preventDefault();
+    actions.setPane("measure");
+    actions.setTool("circle");
+  } else if (key === "b" || key === "B") {
+    e.preventDefault();
+    actions.setPane("measure");
+    actions.setTool("arc");
+  } else if (key === "n" || key === "N") {
+    e.preventDefault();
+    actions.setPane("measure");
+    actions.setTool("angle");
   } else if (key === "k" || key === "K") {
     e.preventDefault();
     actions.setPane("measure");

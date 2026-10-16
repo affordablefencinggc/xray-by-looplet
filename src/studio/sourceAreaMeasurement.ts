@@ -77,67 +77,82 @@ function strictlyInside(point: Point, ring: readonly Point[]): boolean {
 /** Calibrated source geometry only. Annotation.value is a display cache, never
  * a measurement operand. A roof without current explicit slope evidence may
  * expose its projected area, but cannot establish a true-area QS binding. */
-export function measureSourceArea(job: FencingJob, annotation: SourceAnnotation, sourceReady: boolean): SourceAreaQuantity {
-  const unavailable = (reason: string, projectedAreaM2: number | null = null): SourceAreaQuantity =>
-    ({ value: null, projectedAreaM2, unit: "m²", formula: "", reason });
+type PreparedArea =
+  | { ok: false; reason: string }
+  | { ok: true; current: SourceAnnotation; measurement: SourceAnnotation["measurement"]; document: FencingJob["documents"][number]; calibration: ReturnType<typeof calibrationSchema.parse>; outer: Point[]; holes: Point[][] };
+
+/** The source, scale and boundary checks shared by area and perimeter measurement. */
+function prepareArea(job: FencingJob, annotation: SourceAnnotation, sourceReady: boolean, needClassification: boolean): PreparedArea {
+  const fail = (reason: string): PreparedArea => ({ ok: false, reason });
   const parsed = sourceAnnotationSchema.safeParse(annotation);
-  if (!parsed.success) return unavailable("The source area metadata or coordinates are invalid.");
+  if (!parsed.success) return fail("The source area metadata or coordinates are invalid.");
   const current = parsed.data, measurement = current.measurement;
-  if (current.kind !== "area" || !measurement) return unavailable("Explicitly classify this source area as a room area or roof plane.");
+  if (needClassification && (current.kind !== "area" || !measurement)) return fail("Explicitly classify this source area as a room area or roof plane.");
+  if (current.kind !== "area") return fail("Only an area has a boundary to measure.");
   const documents = job.documents.filter(entry => entry.id === job.activeDocumentId);
   const document = documents.length === 1 ? documents[0] : null;
   if (!sourceReady || !document?.sha256 || !/^[a-f0-9]{64}$/.test(document.sha256) || document.source === "sample") {
-    return unavailable("Verify the original source drawing before calculating.");
+    return fail("Verify the original source drawing before calculating.");
   }
   if (current.coordinateSpace !== "source-page-v1" || current.documentId !== document.id || current.sourceSha256 !== document.sha256) {
-    return unavailable("The area must reference the current source document revision in source-page coordinates.");
+    return fail("The area must reference the current source document revision in source-page coordinates.");
   }
-  if (document.pageCount !== null && current.sheet >= document.pageCount) return unavailable("The area sheet is outside the source drawing.");
+  if (document.pageCount !== null && current.sheet >= document.pageCount) return fail("The area sheet is outside the source drawing.");
   if (job.runs.some(run => run.id === current.id) || (job.annotations ?? []).filter(entry => entry.id === current.id).length > 1) {
-    return unavailable("The area identity is ambiguous in this workspace.");
+    return fail("The area identity is ambiguous in this workspace.");
   }
   const calibrations = job.calibrations.filter(entry => entry.sheet === current.sheet);
   const parsedCalibration = calibrationSchema.safeParse(calibrations.length === 1 ? calibrations[0] : null);
-  if (!parsedCalibration.success) return unavailable("Lock one valid source-bound calibration for this area's sheet.");
+  if (!parsedCalibration.success) return fail("Lock one valid source-bound calibration for this area's sheet.");
   const calibration = parsedCalibration.data;
   const candidate = calibration.candidates.find(entry => entry.id === calibration.selectedCandidateId);
   if (!calibration.locked || calibration.coordinateSpace !== "source-page-v1" || !candidate
     || candidate.provenance.documentId !== document.id || candidate.source === "inferred"
     || candidate.confidence <= 0 || calibration.source !== candidate.source) {
-    return unavailable("Lock a reviewed, non-inferred source-bound calibration for this area's sheet.");
+    return fail("Lock a reviewed, non-inferred source-bound calibration for this area's sheet.");
   }
   if (candidate.metresPerUnit !== calibration.metresPerUnit || candidate.knownDistanceM !== calibration.knownDistanceM
     || JSON.stringify(candidate.points) !== JSON.stringify(calibration.points)
     || JSON.stringify(candidate.inputDistance) !== JSON.stringify(calibration.inputDistance)) {
-    return unavailable("The scale no longer matches its reviewed candidate.");
+    return fail("The scale no longer matches its reviewed candidate.");
   }
   if (candidate.points && candidate.knownDistanceM !== null) {
     const distance = measureCanvasDistanceM(candidate.points[0], candidate.points[1], calibration, current.sheet);
     if (!Number.isFinite(distance) || Math.abs(distance - candidate.knownDistanceM) > Number.EPSILON * 32 * Math.max(distance, candidate.knownDistanceM)) {
-      return unavailable("The calibration transform no longer matches its reviewed distance.");
+      return fail("The calibration transform no longer matches its reviewed distance.");
     }
   }
   // Quadratic topology validation is deliberately bounded; no truncated ring
   // or simplified approximation can become a verified quantity.
-  const rings = [current.points, ...measurement.holes];
-  if (rings.reduce((total, ring) => total + ring.length, 0) > 4096) return unavailable("This area exceeds the 4096-vertex topology review limit.");
+  const rings = [current.points, ...(measurement?.holes ?? [])];
+  if (rings.reduce((total, ring) => total + ring.length, 0) > 4096) return fail("This area exceeds the 4096-vertex topology review limit.");
   const transformed = rings.map(ring => {
     const open = ring.length > 1 && equalPoint(ring[0], ring[ring.length - 1]) ? ring.slice(0, -1) : ring;
     return open.map(point => canvasPointToDocument(point, calibration.transform));
   });
-  if (!transformed.every(simpleRing)) return unavailable("Every boundary must be a positive, simple ring without crossings or repeated edges.");
+  if (!transformed.every(simpleRing)) return fail("Every boundary must be a positive, simple ring without crossings or repeated edges.");
   const [outer, ...holes] = transformed;
   for (let i = 0; i < holes.length; i++) {
     const hole = holes[i];
     if (!hole.every(point => strictlyInside(point, outer)) || ringsIntersect(hole, outer)) {
-      return unavailable("Every hole must be strictly inside the outer boundary without touching or crossing it.");
+      return fail("Every hole must be strictly inside the outer boundary without touching or crossing it.");
     }
     for (let j = 0; j < i; j++) {
       if (ringsIntersect(hole, holes[j]) || strictlyInside(hole[0], holes[j]) || strictlyInside(holes[j][0], hole)) {
-        return unavailable("Holes must not overlap, touch, or contain one another; deduct each opening once.");
+        return fail("Holes must not overlap, touch, or contain one another; deduct each opening once.");
       }
     }
   }
+  return { ok: true, current, measurement, document, calibration, outer, holes };
+}
+
+export function measureSourceArea(job: FencingJob, annotation: SourceAnnotation, sourceReady: boolean): SourceAreaQuantity {
+  const unavailable = (reason: string, projectedAreaM2: number | null = null): SourceAreaQuantity =>
+    ({ value: null, projectedAreaM2, unit: "m²", formula: "", reason });
+  const prepared = prepareArea(job, annotation, sourceReady, true);
+  if (!prepared.ok) return unavailable(prepared.reason);
+  const { current, measurement, document, calibration, outer, holes } = prepared;
+  if (!measurement) return unavailable("Explicitly classify this source area as a room area or roof plane.");
   const projectedAreaM2 = area(outer, calibration.metresPerUnit)
     - holes.reduce((sum, hole) => sum + area(hole, calibration.metresPerUnit), 0);
   if (!Number.isFinite(projectedAreaM2) || projectedAreaM2 <= 0) return unavailable("The net projected area must be positive and finite.");
@@ -151,4 +166,37 @@ export function measureSourceArea(job: FencingJob, annotation: SourceAnnotation,
   const value = projectedAreaM2 / Math.cos(slope.pitchDegrees * Math.PI / 180);
   if (!Number.isFinite(value) || value <= 0) return unavailable("The true roof surface area must be positive and finite.", projectedAreaM2);
   return { value, projectedAreaM2, unit: "m²", formula: `${projectedFormula} / cos(${slope.pitchDegrees}°)`, reason: null };
+}
+
+export type SourcePerimeterQuantity = {
+  /** Length of the outer boundary. */
+  value: number | null;
+  /** Outer boundary plus the boundary of every opening cut out of it. */
+  withHolesM: number | null;
+  unit: "m";
+  formula: string;
+  reason: string | null;
+};
+
+/**
+ * The boundary length of a source area, from the same verified source, scale and topology as its
+ * area. It does not need the room/roof classification: a fence around a lot has a perimeter whether
+ * or not anyone decided it is a room.
+ */
+export function measureSourcePerimeter(job: FencingJob, annotation: SourceAnnotation, sourceReady: boolean): SourcePerimeterQuantity {
+  const prepared = prepareArea(job, annotation, sourceReady, false);
+  if (!prepared.ok) return { value: null, withHolesM: null, unit: "m", formula: "", reason: prepared.reason };
+  const { calibration, outer, holes } = prepared;
+  const length = (ring: readonly Point[]) => {
+    let total = 0;
+    for (let i = 0; i < ring.length; i++) {
+      const a = ring[i], b = ring[(i + 1) % ring.length];
+      total += Math.hypot((b.x - a.x) * calibration.metresPerUnit, (b.y - a.y) * calibration.metresPerUnit);
+    }
+    return total;
+  };
+  const value = length(outer);
+  if (!Number.isFinite(value) || value <= 0) return { value: null, withHolesM: null, unit: "m", formula: "", reason: "The boundary length must be positive and finite." };
+  const withHolesM = value + holes.reduce((sum, hole) => sum + length(hole), 0);
+  return { value, withHolesM, unit: "m", formula: `outer boundary × ${calibration.metresPerUnit}`, reason: null };
 }

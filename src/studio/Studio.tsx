@@ -41,7 +41,7 @@ import { QsMeasuredGeometryPreview } from "./industries/quantity-surveying/QsMea
 import { QsMeasuredGeometryScope } from "./industries/quantity-surveying/QsMeasuredGeometryScope";
 import { qsMeasuredGeometry } from "./industries/quantity-surveying/qsMeasuredGeometry";
 import { SourceAreaEditor } from "./SourceAreaEditor";
-import { measureSourceArea } from "./sourceAreaMeasurement";
+import { measureSourceArea, measureSourcePerimeter } from "./sourceAreaMeasurement";
 import { invalidateModelViews } from "./modelViewSnapshot";
 import { SourceBuildingViewer } from "./SourceBuildingViewer";
 import { SourceTakeoffPanel } from "./SourceTakeoffPanel";
@@ -75,6 +75,7 @@ import { saveFencingJob } from "./persistence";
 import { LineworkStatus } from "./LineworkStatus";
 import { selectionIds } from "./store";
 import { POLAR_STEPS } from "./linework.ts";
+import { isShapeTool, SHAPE_CLICKS } from "./shapes.ts";
 
 const PANES: { id: Pane; label: string }[] = [
   { id: "overview", label: "Overview" },
@@ -448,6 +449,10 @@ function MeasurePane() {
           <button type="button" className="pill" aria-pressed={s.tool === "area"} onClick={() => s.setTool("area")}>Area <kbd>A</kbd></button>
           <button type="button" className="pill" aria-pressed={s.tool === "count"} onClick={() => s.setTool("count")}>Gate <kbd>C</kbd></button>
           <button type="button" className="pill" aria-pressed={s.tool === "marker"} onClick={() => s.setTool("marker")}>Marker <kbd>K</kbd></button>
+          <button type="button" className="pill" aria-pressed={s.tool === "rect"} onClick={() => s.setTool("rect")} title="Click two opposite corners">Rectangle <kbd>R</kbd></button>
+          <button type="button" className="pill" aria-pressed={s.tool === "circle"} onClick={() => s.setTool("circle")} title="Click the centre, then a point on the edge">Circle <kbd>E</kbd></button>
+          <button type="button" className="pill" aria-pressed={s.tool === "arc"} onClick={() => s.setTool("arc")} title="Click the start, a point on the curve, then the end">Arc <kbd>B</kbd></button>
+          <button type="button" className="pill" aria-pressed={s.tool === "angle"} onClick={() => s.setTool("angle")} title="Click the end of one arm, the corner, then the end of the other arm">Angle <kbd>N</kbd></button>
           <button type="button" className="pill" aria-pressed={s.snappingEnabled} onClick={s.toggleSnapping}>Snap <kbd>S</kbd></button>
           <button type="button" className="pill" aria-pressed={s.angleLock !== "off"} onClick={s.cycleAngleLock}
             title="Hold a trace on an axis (Ortho) or on set angles (Polar). Press O to change.">
@@ -462,7 +467,7 @@ function MeasurePane() {
             </label>
           )}
           <span className="measure-tools-spacer" />
-          <button type="button" className="pill" onClick={s.commitPending} disabled={s.pending.length < (s.tool === "area" ? 3 : 2)}>Finish trace</button>
+          <button type="button" className="pill" onClick={s.commitPending} disabled={s.pending.length < (isShapeTool(s.tool) ? SHAPE_CLICKS[s.tool] : s.tool === "area" ? 3 : 2)}>Finish trace</button>
           <button type="button" className="pill" onClick={() => { s.clearPending(); s.setTool("none"); }}>Cancel</button>
         </fieldset>
         {legacyReadOnly ? <div className="integrity-notice" role="status"><strong>Saved measurements need source-coordinate recovery</strong><span>These older coordinates are preserved read-only. They cannot prove alignment to this source or authorize quantities. Export the current manifest in Proof before a reviewed retrace; automatic conversion is unavailable.</span><button type="button" className="pill" onClick={()=>s.setPane("proof")}>Open Proof for export</button></div> : null}
@@ -1655,15 +1660,18 @@ function MarkupList() {
       {s.markups.map((m) => {
         const area = m.kind === "area" ? s.job.annotations?.find(entry => entry.id === m.id && entry.measurement) : null;
         const quantity = area ? measureSourceArea(s.job, area, s.assetReadiness.document.state === "ready") : null;
+        const outline = m.kind === "area" ? s.job.annotations?.find(entry => entry.id === m.id) : undefined;
+        const edge = outline ? measureSourcePerimeter(s.job, outline, s.assetReadiness.document.state === "ready") : null;
         return (
         <li key={m.id} className="flex justify-between rounded-xl bg-card px-3 py-2">
           <span>
             {m.label} · sheet {m.sheet + 1}
+            {edge?.value != null ? <span className="text-muted"> · perimeter {edge.value.toFixed(2)} m</span> : null}
           </span>
           <span>
             {area ? quantity?.value === null ? "Unverified area" : `${quantity?.value} m²` : <>{(m.kind === "length"
               ? s.job.runs.find((run) => run.id === m.id)?.netLengthM ?? m.value
-              : m.value).toFixed(m.kind === "count" || m.kind === "marker" ? 0 : 2)} {m.unit}</>}
+              : m.value).toFixed(m.kind === "count" || m.kind === "marker" ? 0 : m.kind === "angle" ? 1 : 2)} {m.unit}</>}
             <button type="button" className="pill ml-2" aria-label={`Remove ${m.label}`} title={`Remove ${m.label}`}
               onClick={() => { if (window.confirm(`Remove ${m.label} from sheet ${m.sheet + 1}? Its measurement and any linked gate or review decision go with it.`)) s.removeMarkup(m.id); }}>
               ×

@@ -8,10 +8,11 @@ import { computeFaces } from "./faces";
 import { buildElevationStack } from "./elevationStack";
 import { buildWtcGeometry } from "./wtcModel";
 import { buildFencingGeometry } from "./fencingModel";
-import type { CalibrationPoint } from "./calibration";
+import { canvasPointToDocument, documentPointToCanvas, type CalibrationPoint } from "./calibration";
 import type { FenceRun } from "./domain";
 import { sourceViewport, sourceToCanvas, canvasToSource, pointOnSource, snapSourcePoint, type SourceBounds, type SourcePoint } from "./documentViewport";
 import { resolveLinePoint } from "./linework.ts";
+import { buildShape, isShapeTool, SHAPE_CLICKS } from "./shapes.ts";
 import { lineworkKey, selectLineIndex, useLineworkStore } from "./lineworkSource.ts";
 
 import { SourceScopeContext } from "./DocumentPreview";
@@ -318,6 +319,49 @@ export type RunVertexHit = {
   distancePx: number;
 };
 
+/**
+ * An angle on the sheet: a small arc at the corner on the inside of the two arms, and the reading.
+ * Sizes are in screen units (divided by the zoom) so it reads the same at any magnification.
+ */
+function paintAngle(
+  ctx: CanvasRenderingContext2D,
+  a: [number, number],
+  vertex: [number, number],
+  b: [number, number],
+  degrees: number,
+  zoom: number,
+  ink: string,
+) {
+  const armA = Math.atan2(a[1] - vertex[1], a[0] - vertex[0]);
+  const armB = Math.atan2(b[1] - vertex[1], b[0] - vertex[0]);
+  const shortest = Math.min(Math.hypot(a[0] - vertex[0], a[1] - vertex[1]), Math.hypot(b[0] - vertex[0], b[1] - vertex[1]));
+  const radius = Math.max(4 / zoom, Math.min(26 / zoom, shortest * 0.45));
+  // Sweep the short way round, so the arc is always the angle that was measured.
+  let delta = armB - armA;
+  while (delta > Math.PI) delta -= 2 * Math.PI;
+  while (delta < -Math.PI) delta += 2 * Math.PI;
+  ctx.save();
+  ctx.strokeStyle = ink;
+  ctx.fillStyle = ink;
+  ctx.lineWidth = 1.6 / zoom;
+  ctx.beginPath();
+  ctx.moveTo(vertex[0], vertex[1]);
+  ctx.arc(vertex[0], vertex[1], radius, armA, armA + delta, delta < 0);
+  ctx.closePath();
+  ctx.globalAlpha = 0.16;
+  ctx.fill();
+  ctx.globalAlpha = 1;
+  ctx.beginPath();
+  ctx.arc(vertex[0], vertex[1], radius, armA, armA + delta, delta < 0);
+  ctx.stroke();
+  const mid = armA + delta / 2;
+  ctx.font = `bold ${Math.max(9, 11 / zoom)}px monospace`;
+  ctx.textAlign = "left";
+  ctx.textBaseline = "middle";
+  ctx.fillText(`${degrees.toFixed(1)}°`, vertex[0] + Math.cos(mid) * (radius + 6 / zoom), vertex[1] + Math.sin(mid) * (radius + 6 / zoom));
+  ctx.restore();
+}
+
 function distanceToSegment(
   point: CalibrationPoint,
   start: CalibrationPoint,
@@ -470,8 +514,9 @@ export function PlanCanvas({
     if (state.tool === "marker") return { point: world, snapped: false, distance: 0, kind: "markup", lock: null };
     const radius = 24 / (scale * magnification);
     const own = snapSourcePoint(world, [...currentRuns.flatMap((run) => run.points), ...state.pending], radius, state.snappingEnabled);
+    const drawing = withLock && (state.tool === "length" || state.tool === "area" || state.tool === "sketch" || isShapeTool(state.tool));
     const tracing = withLock && (state.tool === "length" || state.tool === "area" || state.tool === "sketch");
-    const from = tracing && state.pending.length ? state.pending[state.pending.length - 1] : null;
+    const from = drawing && state.pending.length ? state.pending[state.pending.length - 1] : null;
     const line = resolveLinePoint(lineIndex, world, {
       radius, from, lock: tracing ? state.angleLock : "off", polarStepDeg: state.polarStepDeg, snapEnabled: state.snappingEnabled,
     });
@@ -791,6 +836,9 @@ export function PlanCanvas({
           });
           if (m.kind === "area") ctx.closePath();
           ctx.stroke();
+          if (m.kind === "angle" && m.points.length === 3) {
+            paintAngle(ctx, to(m.points[0].x, m.points[0].y), to(m.points[1].x, m.points[1].y), to(m.points[2].x, m.points[2].y), m.value, drawZoom, PAL.manual);
+          }
           if (m.kind === "count") {
             const q = to(m.points[0].x, m.points[0].y);
             ctx.beginPath();
@@ -965,6 +1013,51 @@ export function PlanCanvas({
         ctx.fillStyle = navy ? "#7fdbff" : "#1c6ea4";
         ctx.fillText(text, midX + 5 / drawZoom, midY - 3 / drawZoom);
         ctx.restore();
+      }
+
+      // Shape tools: show the whole shape as it will be drawn, with its size.
+      if (!calibrationCaptureActive && interactive && isShapeTool(s.tool) && s.pending.length > 0 && hoverSnap) {
+        const need = SHAPE_CLICKS[s.tool];
+        const clicked = [...s.pending, hoverSnap.point];
+        if (clicked.length === need) {
+          try {
+            const cal = s.currentCalibration;
+            const built = buildShape(s.tool, clicked.map((point) => canvasPointToDocument(point, cal.transform)));
+            const mpu = cal.metresPerUnit;
+            const tip = to(hoverSnap.point.x, hoverSnap.point.y);
+            ctx.save();
+            ctx.strokeStyle = PAL.manual;
+            ctx.fillStyle = "rgba(110,155,184,0.14)";
+            ctx.lineWidth = 1.6 / drawZoom;
+            ctx.setLineDash([5 / drawZoom, 4 / drawZoom]);
+            let text = "";
+            if ("error" in built) {
+              text = "";
+            } else if (built.type === "angle") {
+              ctx.setLineDash([]);
+              paintAngle(ctx, to(clicked[0].x, clicked[0].y), to(clicked[1].x, clicked[1].y), to(clicked[2].x, clicked[2].y), built.degrees, drawZoom, PAL.manual);
+            } else {
+              ctx.beginPath();
+              built.points.forEach((point, index) => {
+                const canvasPoint = documentPointToCanvas(point, cal.transform);
+                const q = to(canvasPoint.x, canvasPoint.y);
+                if (index === 0) ctx.moveTo(q[0], q[1]); else ctx.lineTo(q[0], q[1]);
+              });
+              if (built.type === "ring") { ctx.closePath(); ctx.fill(); }
+              ctx.stroke();
+              text = built.type === "ring"
+                ? built.tool === "circle" ? `Ø ${(2 * (built.radiusDoc ?? 0) * mpu).toFixed(2)} m · ${(built.areaDoc * mpu * mpu).toFixed(2)} m²` : `${(built.areaDoc * mpu * mpu).toFixed(2)} m²`
+                : `R ${(built.radiusDoc * mpu).toFixed(2)} m · ${(built.lengthDoc * mpu).toFixed(2)} m`;
+            }
+            if (text) {
+              ctx.setLineDash([]);
+              ctx.font = `bold ${Math.max(9, 10 / drawZoom)}px monospace`;
+              ctx.fillStyle = navy ? "#7fdbff" : "#1c6ea4";
+              ctx.fillText(text, tip[0] + 12 / drawZoom, tip[1] - 10 / drawZoom);
+            }
+            ctx.restore();
+          } catch { /* a preview must never break drawing */ }
+        }
       }
 
       // Angle lock guide: the held direction, so ortho/polar is visible, not implied.

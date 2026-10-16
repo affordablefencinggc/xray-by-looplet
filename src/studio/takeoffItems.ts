@@ -5,7 +5,7 @@ import {
   type TakeoffAssignment,
   type TakeoffItem,
 } from "./domain.ts";
-import { measureSourceArea } from "./sourceAreaMeasurement.ts";
+import { measureSourceArea, measureSourcePerimeter } from "./sourceAreaMeasurement.ts";
 import { calculatePolylineDistanceM } from "./tracing.ts";
 
 /**
@@ -50,6 +50,7 @@ const KIND_OF: Record<MeasurementEntityType, MeasurementKind> = {
   area: "area",
   gate: "count",
   marker: "count",
+  perimeter: "length",
 };
 const UNIT_OF: Record<MeasurementKind, MeasurementUnit> = { length: "m", area: "m²", count: "ea" };
 
@@ -96,7 +97,7 @@ export function listTakeoffMeasurements(job: FencingJob, options: { sourceReady:
   }
 
   for (const annotation of job.annotations ?? []) {
-    out.push(measureAnnotation(job, annotation, options.sourceReady, itemFor));
+    out.push(...measureAnnotation(job, annotation, options.sourceReady, itemFor));
   }
   return out;
 }
@@ -106,26 +107,38 @@ function measureAnnotation(
   annotation: SourceAnnotationRecord,
   sourceReady: boolean,
   itemFor: (type: MeasurementEntityType, id: string) => string | null,
-): TakeoffMeasurement {
+): TakeoffMeasurement[] {
+  // An angle is a reading, not a quantity: nothing is taken off from it.
+  if (annotation.kind === "angle") return [];
   if (annotation.kind === "marker") {
     // A marker is one placed point. It counts only when placed on verified source coordinates.
     const verified = annotation.coordinateSpace === "source-page-v1" && annotation.sourceSha256 !== null;
-    return {
+    return [{
       entityType: "marker", entityId: annotation.id, label: annotation.label || "Marker", sheet: annotation.sheet,
       kind: "count", unit: "ea",
       quantity: verified ? 1 : null,
       reason: verified ? null : "This marker was placed before its drawing's coordinates were verified.",
       itemId: itemFor("marker", annotation.id),
-    };
+    }];
   }
   if (annotation.kind === "area") {
     const result = measureSourceArea(job, annotation, sourceReady);
-    return {
-      entityType: "area", entityId: annotation.id, label: annotation.label || "Area", sheet: annotation.sheet,
-      kind: "area", unit: "m²",
-      quantity: result.value, reason: result.value === null ? result.reason : null,
-      itemId: itemFor("area", annotation.id),
-    };
+    const edge = measureSourcePerimeter(job, annotation, sourceReady);
+    const name = annotation.label || "Area";
+    return [
+      {
+        entityType: "area", entityId: annotation.id, label: name, sheet: annotation.sheet,
+        kind: "area", unit: "m²",
+        quantity: result.value, reason: result.value === null ? result.reason : null,
+        itemId: itemFor("area", annotation.id),
+      },
+      {
+        entityType: "perimeter", entityId: annotation.id, label: `${name} perimeter`, sheet: annotation.sheet,
+        kind: "length", unit: "m",
+        quantity: edge.value, reason: edge.value === null ? edge.reason : null,
+        itemId: itemFor("perimeter", annotation.id),
+      },
+    ];
   }
   // A sketch trace: recompute from its points on the sheet's locked calibration.
   const base = {
@@ -133,11 +146,11 @@ function measureAnnotation(
     sheet: annotation.sheet, kind: "length" as const, unit: "m" as const, itemId: itemFor("sketch", annotation.id),
   };
   const calibration = getCalibrationForSheet(job.calibrations, annotation.sheet);
-  if (!calibration) return { ...base, quantity: null, reason: "Lock a calibration for this sheet to measure the trace." };
+  if (!calibration) return [{ ...base, quantity: null, reason: "Lock a calibration for this sheet to measure the trace." }];
   try {
-    return { ...base, quantity: calculatePolylineDistanceM(annotation.points, calibration), reason: null };
+    return [{ ...base, quantity: calculatePolylineDistanceM(annotation.points, calibration), reason: null }];
   } catch (error) {
-    return { ...base, quantity: null, reason: reasonFrom(error, "This trace cannot be measured yet.") };
+    return [{ ...base, quantity: null, reason: reasonFrom(error, "This trace cannot be measured yet.") }];
   }
 }
 
@@ -293,7 +306,7 @@ export function assignMeasurement(
   const item = items.find((candidate) => candidate.id === itemId);
   if (!item) throw new TakeoffItemError("That takeoff item no longer exists.");
   if (item.kind !== KIND_OF[entityType]) {
-    const noun = entityType === "area" ? "an area" : entityType === "gate" ? "a gate" : entityType === "marker" ? "a count marker" : "a length";
+    const noun = entityType === "area" ? "an area" : entityType === "gate" ? "a gate" : entityType === "marker" ? "a count marker" : entityType === "perimeter" ? "a perimeter" : "a length";
     throw new TakeoffItemError(`"${item.name}" measures ${item.kind}, so it cannot take ${noun}.`);
   }
   return [...others, { entityType, entityId, itemId }];
@@ -310,7 +323,11 @@ export function pruneAssignments(job: FencingJob): TakeoffAssignment[] {
   const collect = (runs: FencingJob["runs"], gates: FencingJob["gates"], annotations: readonly SourceAnnotationRecord[]) => {
     for (const run of runs) live.add(assignmentKey("run", run.id));
     for (const gate of gates) live.add(assignmentKey("gate", gate.id));
-    for (const annotation of annotations) live.add(assignmentKey(annotation.kind === "area" ? "area" : annotation.kind === "marker" ? "marker" : "sketch", annotation.id));
+    for (const annotation of annotations) {
+      if (annotation.kind === "angle") continue;
+      live.add(assignmentKey(annotation.kind === "area" ? "area" : annotation.kind === "marker" ? "marker" : "sketch", annotation.id));
+      if (annotation.kind === "area") live.add(assignmentKey("perimeter", annotation.id));
+    }
   };
   collect(job.runs, job.gates, job.annotations ?? []);
   for (const workspace of Object.values(job.documentWorkspaces ?? {})) {
