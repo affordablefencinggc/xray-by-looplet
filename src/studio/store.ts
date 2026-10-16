@@ -22,6 +22,7 @@ import {
 } from "./documentWorkspaces.ts";
 import { FENCING_JOB_STORAGE_KEY, loadOrCreateBrowserProject, saveFencingJob, type JobPersistenceResult } from "./persistence.ts";
 import type { ImportedPlan, PlanBinary, StoredPlanContent } from "./documentContract.ts";
+import { polygonProblem } from "./polygon.ts";
 // [SC-21 designed model] begin
 import type { SourceBuilding } from "./sourceBuilding.ts";
 // [SC-21 designed model] end
@@ -29,6 +30,7 @@ import { createBrowserPlanStore } from "./documents.ts";
 import { printedScaleMetresPerPoint } from './printedScale.ts';
 import {
   calibrationSchema,
+  canvasPointToDocument,
   createScaleCalibrationCandidate,
   createTwoPointCalibrationCandidate,
   createUnverifiedCalibration,
@@ -1545,11 +1547,20 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
       return;
     }
     if (tool === "area" && pending.length >= 3) {
+      // A self-crossing outline has a plausible shoelace sum that is not an area.
+      const problem = polygonProblem(pending);
+      if (problem) {
+        set({ traceError: `The area outline ${problem}. Cancel and redraw it so it does not cross itself.` });
+        return;
+      }
+      // Same document-space step runs use, so a non-identity transform cannot make
+      // an area and a run on the same sheet disagree.
+      const documentPoints = pending.map((point) => canvasPointToDocument(point, calibration.transform));
       const markup: Markup = {
         id: uid(),
         kind: "area",
         label: "Area",
-        value: polyArea(pending) * calibration.metresPerUnit * calibration.metresPerUnit,
+        value: polyArea(documentPoints) * calibration.metresPerUnit * calibration.metresPerUnit,
         unit: "m\u00b2",
         sheet,
         points: pending,
@@ -1558,9 +1569,10 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
       return;
     }
     if (tool === "sketch" && pending.length >= 2) {
-      const metres = pending
+      const documentPoints = pending.map((point) => canvasPointToDocument(point, calibration.transform));
+      const metres = documentPoints
         .slice(1)
-        .reduce((acc, pt, i) => acc + dist2(pending[i], pt) * calibration.metresPerUnit, 0);
+        .reduce((acc, pt, i) => acc + dist2(documentPoints[i], pt) * calibration.metresPerUnit, 0);
       const markup: Markup = {
         id: uid(),
         kind: "sketch",
@@ -2372,7 +2384,7 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
       const job = loaded.job;
       const persistedBom = loadBomState(job.id);
       let bomState = persistedBom.ok ? persistedBom.state : createBomState(job.id);
-      let bomPersistenceError =
+      const bomPersistenceError =
         !persistedBom.ok && persistedBom.reason !== "not-found"
           ? `Saved BOM state could not be restored (${persistedBom.reason}).`
           : null;
