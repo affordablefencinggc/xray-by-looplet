@@ -1155,12 +1155,15 @@ def build_scene(extracted, number, mm_per_pt, wall_height_m=DEFAULT_WALL_HEIGHT_
             'Room identity, room names, internal/external classification, slabs, '
             'roofs, services and finishes are not attempted by this module.',
         ],
-        'sourceSheets': [{'page': number, 'title': f'Page {number}', 'role': 'plan'}],
+        'sourceSheets': [{'page': number, 'title': f'Page {number}',
+                          'width': page_w, 'height': page_h, 'role': 'plan'}],
         'summary': {
             'wallRuns': len(bands),
             'openings': len(gaps),
             'ruleConfirmedWindows': sum(1 for gap in gaps if gap.get('windowRules')),
+            'roofFaces': 0,
             'objects': len(objects),
+            'visibleNamedRooms': 0,
             'fromClosedBands': sum(1 for band in bands if not band.get('paired')),
             'fromOpenPairs': sum(1 for band in bands if band.get('paired')),
             'excludedOutsideRegion': outside,

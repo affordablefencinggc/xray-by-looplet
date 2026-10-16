@@ -44,7 +44,7 @@ export const BUILDING_CATALOG = [
   },
 ] as const;
 export const ROOF_CATEGORIES = new Set(["roof", "roof-trim", "solar", "skylight"]);
-export const WALL_CATEGORIES = new Set(["wall", "window", "door", "trim"]);
+export const WALL_CATEGORIES = new Set(["wall", "window", "door", "opening", "trim"]);
 const number = z.number().finite().min(-10000).max(10000);
 const point = z.tuple([number, number]);
 const vector = z.tuple([number, number, number]);
@@ -80,6 +80,7 @@ const object = z
       "column",
       "window",
       "door",
+      "opening",
       "fixture",
       "solar",
       "skylight",
@@ -142,6 +143,7 @@ const sceneSchema = z
     ),
     objects: z.array(object).min(1).max(5000),
     assumptions: z.array(z.string().max(3000)).min(1).max(100),
+    diagnostics: z.record(z.string().max(100), z.unknown()).optional(),
     sourceSheets: z
       .array(
         z
@@ -163,6 +165,24 @@ const sceneSchema = z
         wallRuns: z.number().int().nonnegative(),
         openings: z.number().int().nonnegative(),
         apertures: z.number().int().nonnegative().optional(),
+        ruleConfirmedWindows: z.number().int().nonnegative().optional(),
+        fromClosedBands: z.number().int().nonnegative().optional(),
+        fromOpenPairs: z.number().int().nonnegative().optional(),
+        excludedOutsideRegion: z.number().int().nonnegative().optional(),
+        excludedRegularArray: z.number().int().nonnegative().optional(),
+        wallHeightM: z.number().positive().optional(),
+        thicknessMm: z.object({
+          min: z.number().positive().nullable(),
+          median: z.number().positive().nullable(),
+          max: z.number().positive().nullable(),
+        }).strict().optional(),
+        readMode: z.enum(["poche", "outline", "shape"]).optional(),
+        calibration: z.object({
+          mmPerPt: z.number().positive(),
+          value: z.string().min(1).max(100).nullable(),
+          verified: z.boolean(),
+          source: z.string().min(1).max(100),
+        }).strict().optional(),
         roofFaces: z.number().int().nonnegative(),
         objects: z.number().int().positive(),
         visibleNamedRooms: z.number().int().nonnegative(),

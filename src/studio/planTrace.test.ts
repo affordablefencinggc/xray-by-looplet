@@ -1,0 +1,105 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import type { PlanBinary } from "./documentContract.ts";
+import { parseSourceBuilding } from "./sourceBuilding.ts";
+import { generatePlanTrace, sourceBuildingToPresentationModel } from "./planTrace.ts";
+import { createHash } from "node:crypto";
+
+const bytes = new TextEncoder().encode("%PDF-plan-trace-test");
+const source: PlanBinary = {
+  bytes,
+  sizeBytes: bytes.length,
+  sha256: createHash("sha256").update(bytes).digest("hex"),
+  kind: "pdf",
+  mimeType: "application/pdf",
+  documentId: "plan-trace-test",
+  name: "plan.pdf",
+};
+
+function sourceBuilding() {
+  return parseSourceBuilding({
+    schema: "xray.source-building/v1",
+    source: { name: source.name, sha256: source.sha256, pageCount: 2 },
+    units: "m",
+    coordinateSystem: "+X right, +Y up, +Z down",
+    bounds: { min: [0, 0, 0], max: [2, 3, 4] },
+    materials: { wall: { color: "#455b55" } },
+    objects: [
+      {
+        id: "wall-1",
+        category: "wall",
+        label: "wall band",
+        positions: [0, 0, 0, 2, 0, 0, 2, 3, 0, 0, 3, 0, 0, 0, 4, 2, 0, 4, 2, 3, 4, 0, 3, 4],
+        indices: [0, 2, 1],
+        material: "wall",
+        sourceRefs: [
+          {
+            page: 2,
+            region: [10, 20, 100, 120],
+            evidenceState: "traced",
+            note: "Source wall band.",
+          },
+        ],
+        evidenceState: "traced",
+        level: "ground",
+      },
+    ],
+    assumptions: ["Display geometry only; no quantity changes."],
+    sourceSheets: [{ page: 2, title: "Page 2", width: 200, height: 150, role: "plan" }],
+    summary: {
+      wallRuns: 1,
+      openings: 0,
+      roofFaces: 0,
+      objects: 1,
+      visibleNamedRooms: 0,
+      method: "test",
+      status: "automatic-approximate",
+      calibration: { mmPerPt: 1, value: "1:50", verified: true, source: "xray-engine" },
+    },
+  });
+}
+
+function response() {
+  return {
+    schema: "xray.plan-trace-result/v1",
+    selection: { mode: "automatic", page: 2, checkedPages: 2, traceablePages: 1, failedPages: 1 },
+    scene: sourceBuilding(),
+  };
+}
+
+test("maps the tracer's Y-up source-building meshes to the interactive viewer's Z-up boxes", () => {
+  const model = sourceBuildingToPresentationModel(sourceBuilding()!);
+  assert.deepEqual(model.objects[0].box, [0, 0, 0, 2, 4, 3]);
+  assert.deepEqual(model.bounds.max, [2, 4, 3]);
+  assert.equal(model.heightBasis, "assumed");
+  assert.match(model.heightNote, /No geometry changes takeoff quantities/);
+});
+
+test("automatically discovers a calibrated page and binds the result to the uploaded bytes", async () => {
+  const result = await generatePlanTrace(source, null, undefined, async (url, init) => {
+    assert.equal(url, "/api/plan-trace");
+    const body = JSON.parse(String(init?.body));
+    assert.equal(body.page, undefined);
+    assert.equal(body.sha256, source.sha256);
+    assert.equal(body.name, source.name);
+    assert.equal(atob(body.pdfBase64), new TextDecoder().decode(bytes));
+    return Response.json(response());
+  });
+  assert.equal(result.selection.page, 2);
+  assert.equal(result.model.objects[0].source.attributes.page, 2);
+});
+
+test("rejects mismatched source/page results before returning a model", async () => {
+  const wrongPage = response();
+  wrongPage.selection.page = 1;
+  await assert.rejects(
+    generatePlanTrace(source, null, undefined, async () => Response.json(wrongPage)),
+    /does not belong/,
+  );
+  await assert.rejects(
+    generatePlanTrace({ ...source, sha256: "0".repeat(64) }, null, undefined, async () =>
+      Response.json(response()),
+    ),
+    /identity/,
+  );
+});

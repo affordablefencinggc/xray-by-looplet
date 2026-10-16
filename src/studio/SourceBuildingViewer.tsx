@@ -749,14 +749,14 @@ export function SourceBuildingViewer() {
     <strong>{job.name}</strong><p>{documentError || (blocked ? "Project recovery is active; model generation is paused." : !hydrated ? "Loading the current project…" : "Select a saved plan or import your drawing into this project. No example building is shown as your job.")}</p>
   </div>;
   const content = kind === "live" && binary
-    ? <LiveWireframeViewer key={`${key}:${sheet}`} source={binary} jobId={job.id} jobName={job.name}
+    ? <LiveWireframeViewer key={key} source={binary} jobId={job.id} jobName={job.name}
       page={sheet + 1} pageCount={job.documents.find(d => d.id === job.activeDocumentId)?.pageCount ?? 1} />
     : <CatalogBuildingViewer key={`${key}:${kind}:${showDesign ? designed?.source.sha256 : ""}`} useDesigned={showDesign} />;
   return <div className="source-building">
     {binary && <AdjustableTopRow id="model-source-selection" label="Model source selection" minHeight={50}>
       <div className="live-wireframe-controls p-3">
         <strong>Active job: {job.name}</strong>
-        <button type="button" className="pill" aria-pressed={kind === "live"} onClick={() => setSelection({ key: viewKey, kind: "live" })}>Current drawing · live source outlines</button>
+        <button type="button" className="pill" aria-pressed={kind === "live"} onClick={() => setSelection({ key: viewKey, kind: "live" })}>Current drawing · automatic 3D trace</button>
         {catalog && <button type="button" className="pill" aria-pressed={kind === "catalog"} onClick={() => setSelection({ key: viewKey, kind: "catalog" })}>Prepared reconstruction · not a live engine run</button>}
         {boundDesign && <button type="button" className="pill" aria-pressed={showDesign} onClick={() => setSelection({ key: viewKey, kind: "designed" })}>Authored design · not measured from PDF</button>}
       </div>

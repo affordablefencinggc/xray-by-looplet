@@ -1,0 +1,204 @@
+import { z } from "zod";
+import { AssistantServiceError, allowAssistantRequest } from "./assistantAi.server.ts";
+import { parseSourceBuilding, type SourceBuilding } from "../studio/sourceBuilding.ts";
+import type { ChildProcessWithoutNullStreams } from "node:child_process";
+
+const requestSchema = z
+  .object({
+    pdfBase64: z
+      .string()
+      .min(4)
+      .max(40 * 1024 * 1024)
+      .regex(/^[A-Za-z0-9+/]*={0,2}$/),
+    sha256: z.string().regex(/^[a-f0-9]{64}$/),
+    name: z.string().min(1).max(300),
+    page: z.number().int().min(1).max(100).optional(),
+  })
+  .strict();
+
+const outputSchema = z
+  .object({
+    schema: z.literal("xray.plan-trace-result/v1"),
+    selection: z
+      .object({
+        mode: z.enum(["automatic", "selected"]),
+        page: z.number().int().min(1).max(100),
+        checkedPages: z.number().int().positive().max(20),
+        traceablePages: z.number().int().positive().max(20),
+        failedPages: z.number().int().nonnegative().max(20),
+      })
+      .strict(),
+    scene: z.unknown(),
+  })
+  .strict();
+
+export type PlanTraceResult = {
+  schema: "xray.plan-trace-result/v1";
+  selection: z.infer<typeof outputSchema>["selection"];
+  scene: SourceBuilding;
+};
+
+export function validatePlanTraceResult(
+  raw: unknown,
+  input: z.infer<typeof requestSchema>,
+): PlanTraceResult {
+  const output = outputSchema.parse(raw);
+  const scene = parseSourceBuilding(output.scene);
+  if (
+    scene.source.sha256 !== input.sha256 ||
+    !scene.sourceSheets.some((sheet) => sheet.page === output.selection.page) ||
+    scene.objects.some((part) =>
+      part.sourceRefs.some((ref) => ref.page !== output.selection.page),
+    ) ||
+    (input.page !== undefined &&
+      (output.selection.mode !== "selected" || output.selection.page !== input.page)) ||
+    (input.page === undefined && output.selection.mode !== "automatic")
+  ) {
+    throw new AssistantServiceError(
+      "Python trace result does not match the active document and selected sheet.",
+      422,
+    );
+  }
+  return { ...output, scene };
+}
+
+export function planTraceAccess(
+  request: Request,
+  env: Record<string, string | undefined> = process.env,
+) {
+  if (
+    env.NODE_ENV !== "development" ||
+    !["localhost", "127.0.0.1", "[::1]"].includes(new URL(request.url).hostname)
+  )
+    return "host-unavailable" as const;
+  if (!allowAssistantRequest(request)) return "cross-site-refused" as const;
+  return null;
+}
+
+let busy = false;
+export async function runPlanTrace(raw: unknown, signal?: AbortSignal): Promise<PlanTraceResult> {
+  const parsed = requestSchema.safeParse(raw);
+  if (!parsed.success) throw new AssistantServiceError("Invalid plan trace request.", 400);
+  if (busy)
+    throw new AssistantServiceError(
+      "A source model is already being traced. Wait for it to finish, then retry.",
+      409,
+    );
+  signal?.throwIfAborted();
+  busy = true;
+  let childOwned = false;
+  let workDir: string | null = null;
+  try {
+    const { spawn } = await import("node:child_process");
+    const { mkdtemp, rm } = await import("node:fs/promises");
+    const { tmpdir } = await import("node:os");
+    const { resolve, delimiter, join } = await import("node:path");
+    workDir = await mkdtemp(join(tmpdir(), "xray-plan-trace-"));
+    return await new Promise<PlanTraceResult>((resolveResult, rejectResult) => {
+      const child: ChildProcessWithoutNullStreams = spawn(
+        process.env.XRAY_PYTHON_EXECUTABLE || "python",
+        ["-B", "-m", "xray.plan_trace_protocol"],
+        {
+          cwd: process.cwd(),
+          windowsHide: true,
+          shell: false,
+          env: {
+            ...process.env,
+            PYTHONPATH: [resolve("engine/python"), process.env.PYTHONPATH]
+              .filter(Boolean)
+              .join(delimiter),
+            XRAY_PLAN_TRACE_TMPDIR: workDir!,
+          },
+          stdio: ["pipe", "pipe", "pipe"],
+        },
+      );
+      childOwned = true;
+      const chunks: Buffer[] = [];
+      let bytes = 0,
+        finished = false;
+      const finish = (error?: Error, value?: PlanTraceResult) => {
+        if (finished) return;
+        finished = true;
+        clearTimeout(timer);
+        signal?.removeEventListener("abort", abort);
+        if (error) {
+          child.kill();
+          rejectResult(error);
+        } else resolveResult(value!);
+      };
+      const abort = () =>
+        finish(
+          new AssistantServiceError(
+            "Plan tracing was cancelled; no partial scene was returned.",
+            499,
+          ),
+        );
+      const timer = setTimeout(
+        () =>
+          finish(
+            new AssistantServiceError(
+              "Plan tracing timed out. The drawing and takeoff were not changed.",
+              504,
+            ),
+          ),
+        120_000,
+      );
+      signal?.addEventListener("abort", abort, { once: true });
+      child.on("error", () =>
+        finish(new AssistantServiceError("The local Python plan tracer is unavailable.", 503)),
+      );
+      child.stdin.on("error", () =>
+        finish(new AssistantServiceError("The Python tracer could not read this PDF.", 502)),
+      );
+      child.stderr.resume();
+      child.stdout.on("data", (chunk: Buffer) => {
+        bytes += chunk.length;
+        if (bytes > 14 * 1024 * 1024)
+          finish(
+            new AssistantServiceError(
+              "The traced scene exceeds its safe result size; no partial model was returned.",
+              413,
+            ),
+          );
+        else chunks.push(chunk);
+      });
+      child.on("close", (code) => {
+        void (async () => {
+          if (workDir) await rm(workDir, { recursive: true, force: true }).catch(() => {});
+          busy = false;
+          if (finished) return;
+          try {
+            const rawResult = JSON.parse(Buffer.concat(chunks).toString("utf8"));
+            if (code !== 0 || rawResult.error)
+              throw new AssistantServiceError(
+                typeof rawResult.error === "string"
+                  ? rawResult.error
+                  : "Python plan tracing failed; no scene was generated.",
+                422,
+              );
+            finish(undefined, validatePlanTraceResult(rawResult, parsed.data));
+          } catch (error) {
+            finish(
+              error instanceof AssistantServiceError
+                ? error
+                : new AssistantServiceError(
+                    error instanceof Error ? error.message : "Invalid Python plan trace result.",
+                    422,
+                  ),
+            );
+          }
+        })();
+      });
+      if (signal?.aborted) abort();
+      else child.stdin.end(JSON.stringify(parsed.data));
+    });
+  } finally {
+    if (!childOwned) {
+      if (workDir) {
+        const { rm } = await import("node:fs/promises");
+        await rm(workDir, { recursive: true, force: true }).catch(() => {});
+      }
+      busy = false;
+    }
+  }
+}

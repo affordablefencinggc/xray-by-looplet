@@ -1,0 +1,1614 @@
+diff --git a/engine/python/xray/plan_trace.py b/engine/python/xray/plan_trace.py
+index d3e20253..0756adac 100644
+--- a/engine/python/xray/plan_trace.py
++++ b/engine/python/xray/plan_trace.py
+@@ -1158 +1158,2 @@ def build_scene(extracted, number, mm_per_pt, wall_height_m=DEFAULT_WALL_HEIGHT_
+-        'sourceSheets': [{'page': number, 'title': f'Page {number}', 'role': 'plan'}],
++        'sourceSheets': [{'page': number, 'title': f'Page {number}',
++                          'width': page_w, 'height': page_h, 'role': 'plan'}],
+@@ -1162,0 +1164 @@ def build_scene(extracted, number, mm_per_pt, wall_height_m=DEFAULT_WALL_HEIGHT_
++            'roofFaces': 0,
+@@ -1163,0 +1166 @@ def build_scene(extracted, number, mm_per_pt, wall_height_m=DEFAULT_WALL_HEIGHT_
++            'visibleNamedRooms': 0,
+diff --git a/engine/python/xray/plan_trace_protocol.py b/engine/python/xray/plan_trace_protocol.py
+new file mode 100644
+index 00000000..6604c21e
+--- /dev/null
++++ b/engine/python/xray/plan_trace_protocol.py
+@@ -0,0 +1,224 @@
++"""Bounded stdin/stdout bridge for automatic source-linked PDF plan tracing.
++
++This adapter accepts document bytes, never a caller-selected filesystem path.
++It uses the deterministic X-Ray page calibration and the existing plan tracer;
++the resulting scene is presentation geometry and is not fed into takeoff.
++"""
++from __future__ import annotations
++
++import base64
++import binascii
++from contextlib import redirect_stdout
++import hashlib
++import json
++import os
++import re
++import sys
++import tempfile
++from contextlib import contextmanager
++from pathlib import Path
++
++from xray.plan_trace import PlanTraceError, build_scene
++from xray.source_wireframe import MAX_BYTES, MAX_PAGES, extract_pdf
++
++MAX_REQUEST_BYTES = 42 * 1024 * 1024
++MAX_AUTO_CANDIDATES = 20
++_PLAN_TERMS = (
++    ("ground floor plan", 100), ("first floor plan", 100),
++    ("upper floor plan", 95), ("floor plan", 90),
++    ("proposed plan", 70), ("architectural plan", 60),
++    ("ground floor", 50), ("first floor", 50), ("upper floor", 45),
++    ("plan", 12),
++)
++_NON_PLAN_TERMS = (
++    ("elevation", 80), ("section", 80), ("schedule", 55),
++    ("details", 45), ("roof plan", 35), ("site plan", 30),
++)
++
++
++class ProtocolError(ValueError):
++    """Invalid or unsupported request; no scene was produced."""
++
++
++@contextmanager
++def _workspace():
++    """Use a server-owned temp folder when provided, otherwise clean our own."""
++    parent = os.environ.get("XRAY_PLAN_TRACE_TMPDIR")
++    if parent:
++        root = Path(parent).resolve()
++        if not root.is_dir() or not root.name.startswith("xray-plan-trace-"):
++            raise ProtocolError("Temporary trace workspace is unavailable.")
++        yield root
++    else:
++        with tempfile.TemporaryDirectory(prefix="xray-plan-trace-") as temp_dir:
++            yield Path(temp_dir)
++
++
++def _decode_request(raw: object) -> tuple[bytes, str, str, int | None]:
++    if not isinstance(raw, dict) or set(raw) - {"pdfBase64", "sha256", "name", "page"}:
++        raise ProtocolError("Invalid plan trace request.")
++    encoded, digest, name, page = raw.get("pdfBase64"), raw.get("sha256"), raw.get("name"), raw.get("page")
++    if not isinstance(encoded, str) or not 4 <= len(encoded) <= ((MAX_BYTES + 2) // 3) * 4:
++        raise ProtocolError("PDF data is missing or exceeds the 30 MB limit.")
++    if not re.fullmatch(r"[A-Za-z0-9+/]*={0,2}", encoded):
++        raise ProtocolError("PDF data is not valid base64.")
++    if not isinstance(digest, str) or not re.fullmatch(r"[a-f0-9]{64}", digest):
++        raise ProtocolError("Source identity is invalid.")
++    if not isinstance(name, str) or not name.strip() or len(name) > 300:
++        raise ProtocolError("Source name is invalid.")
++    if page is not None and (type(page) is not int or not 1 <= page <= MAX_PAGES):
++        raise ProtocolError("Choose a supported source page (1–100).")
++    try:
++        content = base64.b64decode(encoded, validate=True)
++    except (binascii.Error, ValueError) as error:
++        raise ProtocolError("PDF data is not valid base64.") from error
++    if not 0 < len(content) <= MAX_BYTES or not content.startswith(b"%PDF-"):
++        raise ProtocolError("Unsupported PDF data; no model was generated.")
++    if hashlib.sha256(content).hexdigest() != digest:
++        raise ProtocolError("PDF bytes do not match the active source identity.")
++    safe_name = Path(name.replace("\\", "/")).name
++    safe_name = re.sub(r"[^\w.() -]", "_", safe_name, flags=re.UNICODE).strip(" .")[:240] or "source.pdf"
++    return content, digest, safe_name, page
++
++
++def _page_text(pdf_path: Path) -> dict[int, str]:
++    import pypdfium2 as pdfium
++
++    result: dict[int, str] = {}
++    with pdfium.PdfDocument(str(pdf_path)) as document:
++        if not 0 < len(document) <= MAX_PAGES:
++            raise ProtocolError("PDF page limit exceeded.")
++        for index in range(len(document)):
++            page = document[index]
++            text_page = None
++            try:
++                text_page = page.get_textpage()
++                result[index + 1] = text_page.get_text_range()[:200_000].casefold()
++            finally:
++                if text_page is not None:
++                    text_page.close()
++                page.close()
++    return result
++
++
++def _text_score(text: str) -> int:
++    score = sum(weight for term, weight in _PLAN_TERMS if term in text)
++    score -= sum(weight for term, weight in _NON_PLAN_TERMS if term in text)
++    return score
++
++
++def _calibration_pages(engine_result: object) -> dict[int, dict[str, object]]:
++    document = engine_result.get("document") if isinstance(engine_result, dict) else None
++    pages = document.get("pages") if isinstance(document, dict) else None
++    if not isinstance(pages, list):
++        raise ProtocolError("The drawing scale check did not return page results.")
++    scales: dict[int, dict[str, object]] = {}
++    for item in pages:
++        if not isinstance(item, dict):
++            continue
++        number = item.get("n")
++        scale = item.get("scale")
++        if type(number) is not int or not 1 <= number <= MAX_PAGES or not isinstance(scale, dict):
++            continue
++        try:
++            mm_per_pt = float(scale.get("mmPerPt"))
++        except (TypeError, ValueError):
++            continue
++        if scale.get("verified") is True and mm_per_pt > 0:
++            scales[number] = {
++                "mmPerPt": mm_per_pt,
++                "value": str(scale.get("value") or "verified scale"),
++                "verified": True,
++                "source": "xray-engine",
++            }
++    return scales
++
++
++def _scene_score(scene: dict, title_score: int) -> int:
++    summary = scene["summary"]
++    return (int(summary["wallRuns"]) * 3 + int(summary["openings"]) * 5
++            + int(summary.get("ruleConfirmedWindows", 0)) * 3 + title_score)
++
++
++def trace_request(raw: object, *, engine_runner=None) -> dict:
++    """Run the deterministic calibration and select or discover a plan sheet."""
++    content, digest, name, requested_page = _decode_request(raw)
++    with _workspace() as work_dir:
++        pdf_path = work_dir / "source.pdf"
++        pdf_path.write_bytes(content)
++        if engine_runner is None:
++            from xray.engine import run as engine_runner
++        # The engine may report diagnostics. Keep stdout exclusively for the
++        # machine-readable protocol response.
++        with redirect_stdout(sys.stderr):
++            engine_result = engine_runner(str(pdf_path))
++        document = engine_result.get("document", {}) if isinstance(engine_result, dict) else {}
++        if document.get("sha256") != digest:
++            raise ProtocolError("Calibration result does not match this source PDF.")
++        scales = _calibration_pages(engine_result)
++        if requested_page is not None:
++            if requested_page not in scales:
++                raise ProtocolError(f"Page {requested_page} has no verified drawing scale; the 3D model was not guessed.")
++            texts = _page_text(pdf_path)
++            candidates = [requested_page]
++            mode = "selected"
++        else:
++            texts = _page_text(pdf_path)
++            candidates = sorted(
++                scales,
++                key=lambda page: (-_text_score(texts.get(page, "")), page),
++            )[:MAX_AUTO_CANDIDATES]
++            if not candidates:
++                raise ProtocolError("No page has a verified drawing scale, so a measured 3D plan cannot be produced yet.")
++            mode = "automatic"
++
++        with redirect_stdout(sys.stderr):
++            extracted = extract_pdf(str(pdf_path), candidates)
++            scenes: list[tuple[int, int, dict]] = []
++            failures = 0
++            for page in candidates:
++                scale = scales.get(page)
++                if not scale:
++                    failures += 1
++                    continue
++                try:
++                    scene = build_scene(extracted, page, float(scale["mmPerPt"]), scale=scale)
++                    scene["source"]["name"] = name
++                    scenes.append((_scene_score(scene, _text_score(texts.get(page, ""))), page, scene))
++                except (PlanTraceError, KeyError, TypeError, ValueError):
++                    failures += 1
++        if not scenes:
++            raise ProtocolError("No calibrated plan sheet produced traceable wall geometry. The 2D source drawing remains available.")
++        _, selected_page, scene = max(scenes, key=lambda result: (result[0], -result[1]))
++        return {
++            "schema": "xray.plan-trace-result/v1",
++            "selection": {
++                "mode": mode,
++                "page": selected_page,
++                "checkedPages": len(candidates),
++                "traceablePages": len(scenes),
++                "failedPages": failures,
++            },
++            "scene": scene,
++        }
++
++
++def main() -> int:
++    try:
++        raw = sys.stdin.buffer.read(MAX_REQUEST_BYTES + 1)
++        if len(raw) > MAX_REQUEST_BYTES:
++            raise ProtocolError("Plan trace request exceeds its size limit.")
++        request = json.loads(raw)
++        response = trace_request(request)
++        sys.stdout.write(json.dumps(response, separators=(",", ":"), allow_nan=False))
++        return 0
++    except (ProtocolError, PlanTraceError, json.JSONDecodeError) as error:
++        sys.stdout.write(json.dumps({"error": str(error)[:1000]}, separators=(",", ":")))
++        return 1
++    except Exception as error:  # fail closed; details stay out of the response
++        sys.stdout.write(json.dumps({"error": f"Plan tracing failed ({type(error).__name__}); no model was generated."}, separators=(",", ":")))
++        return 1
++
++
++if __name__ == "__main__":
++    raise SystemExit(main())
+diff --git a/engine/python/xray/test_plan_trace_protocol.py b/engine/python/xray/test_plan_trace_protocol.py
+new file mode 100644
+index 00000000..9e88dcd2
+--- /dev/null
++++ b/engine/python/xray/test_plan_trace_protocol.py
+@@ -0,0 +1,81 @@
++"""Focused contract tests for the automatic source-plan trace protocol."""
++import base64
++import hashlib
++import unittest
++from unittest.mock import patch
++
++from xray.plan_trace_protocol import ProtocolError, _decode_request, trace_request
++
++
++PDF = b"%PDF-protocol-test"
++DIGEST = hashlib.sha256(PDF).hexdigest()
++
++
++def request(**changes):
++    value = {"pdfBase64": base64.b64encode(PDF).decode("ascii"), "sha256": DIGEST, "name": "test-plan.pdf"}
++    value.update(changes)
++    return value
++
++
++def fake_scene(page, walls, openings):
++    return {
++        "source": {"sha256": DIGEST, "name": "source.pdf", "pageCount": 3},
++        "sourceSheets": [{"page": page, "title": f"Page {page}", "role": "plan"}],
++        "objects": [],
++        "summary": {"wallRuns": walls, "openings": openings, "ruleConfirmedWindows": 0, "objects": walls + openings,
++                    "calibration": {"value": "1:50"}},
++    }
++
++
++class RequestTests(unittest.TestCase):
++    def test_rejects_wrong_source_hash_and_unsupported_pdf(self):
++        with self.assertRaisesRegex(ProtocolError, "identity"):
++            _decode_request(request(sha256="0" * 64))
++        bad = base64.b64encode(b"not a PDF").decode("ascii")
++        with self.assertRaisesRegex(ProtocolError, "Unsupported PDF"):
++            _decode_request(request(pdfBase64=bad, sha256=hashlib.sha256(b"not a PDF").hexdigest()))
++
++    def test_rejects_paths_and_invalid_page_values(self):
++        with self.assertRaisesRegex(ProtocolError, "page"):
++            _decode_request(request(page=True))
++        with self.assertRaisesRegex(ProtocolError, "request"):
++            _decode_request(request(path="C:/private/drawing.pdf"))
++
++
++class DiscoveryTests(unittest.TestCase):
++    def setUp(self):
++        self.engine = {"document": {"sha256": DIGEST, "pages": [
++            {"n": 1, "scale": {"verified": True, "mmPerPt": 1, "value": "1:50"}},
++            {"n": 2, "scale": {"verified": True, "mmPerPt": 1, "value": "1:50"}},
++            {"n": 3, "scale": {"verified": True, "mmPerPt": 1, "value": "1:50"}},
++        ]}}
++
++    def test_auto_selects_the_most_plan_like_trace_and_records_candidate_counts(self):
++        with patch("xray.plan_trace_protocol.extract_pdf", return_value={"pages": []}), \
++             patch("xray.plan_trace_protocol._page_text", return_value={
++                 1: "title sheet contents ground floor plan",
++                 2: "ground floor plan",
++                 3: "front elevation and section",
++             }), \
++             patch("xray.plan_trace_protocol.build_scene", side_effect=lambda extracted, page, mm, scale: {
++                 1: fake_scene(1, 0, 0), 2: fake_scene(2, 20, 8), 3: fake_scene(3, 25, 12),
++             }[page]):
++            result = trace_request(request(), engine_runner=lambda path: self.engine)
++        self.assertEqual(result["selection"], {"mode": "automatic", "page": 2, "checkedPages": 3, "traceablePages": 3, "failedPages": 0})
++        self.assertEqual(result["scene"]["source"]["name"], "test-plan.pdf")
++
++    def test_explicit_page_is_kept_and_requires_verified_calibration(self):
++        with patch("xray.plan_trace_protocol.extract_pdf", return_value={"pages": []}), \
++             patch("xray.plan_trace_protocol._page_text", return_value={1: "title", 2: "ground floor plan", 3: "elevation"}), \
++             patch("xray.plan_trace_protocol.build_scene", side_effect=lambda extracted, page, mm, scale: fake_scene(page, 10, 2)):
++            result = trace_request(request(page=3), engine_runner=lambda path: self.engine)
++        self.assertEqual(result["selection"]["mode"], "selected")
++        self.assertEqual(result["selection"]["page"], 3)
++
++        unverified = {"document": {"sha256": DIGEST, "pages": [{"n": 3, "scale": {"verified": False, "mmPerPt": 1}}]}}
++        with self.assertRaisesRegex(ProtocolError, "no verified drawing scale"):
++            trace_request(request(page=3), engine_runner=lambda path: unverified)
++
++
++if __name__ == "__main__":
++    unittest.main()
+diff --git a/proof/growth/2026-10-17-live-plan-trace/steps/automatic-plan-trace-integration.md b/proof/growth/2026-10-17-live-plan-trace/steps/automatic-plan-trace-integration.md
+new file mode 100644
+index 00000000..34e3bd67
+--- /dev/null
++++ b/proof/growth/2026-10-17-live-plan-trace/steps/automatic-plan-trace-integration.md
+@@ -0,0 +1,32 @@
++# Automatic plan trace integration — 2026-10-17
++
++## Scope
++
++Connected the existing deterministic Python plan tracer to the Model view for newly imported PDFs. The first sheet opens an automatic scan of pages with verified engine calibration; later sheet changes run the tracer for that selected page. The result is rendered in the interactive Three.js viewer with true box-edge wireframe as its initial display. The existing 2D source-line view and original-page comparison remain available.
++
++The bridge accepts PDF bytes rather than filesystem paths, checks the source SHA-256, uses a short-lived server-owned temporary folder, bounds input/output/runtime, validates the returned `xray.source-building/v1` scene, and rejects uncalibrated pages. No AI call or quantity mutation is involved.
++
++## Executed evidence
++
++| Check | Result |
++| --- | --- |
++| `python -B -m unittest xray.test_plan_trace xray.test_plan_trace_protocol` | 67 tests passed |
++| Focused Node tests for the new bridge, source model, source building, and 2D wireframe | 18/18 passed |
++| `npm run typecheck` | Passed |
++| ESLint on the nine changed TypeScript files | Passed, no warnings |
++| `npm run build:dev` | Passed |
++| Direct Python-protocol-to-TypeScript-scene integration using the available 14-page PDF | Automatically selected page 6 from 10 calibrated candidates; 10 traceable, 0 failed; 25 wall runs, 13 openings, 38 objects; engine scale 1:50 verified; SHA-256 matched; `parseSourceBuilding` accepted the result |
++| Local dev server | Vite ready on port 8080 |
++
++The integration run also reported 47 PDF objects/probes skipped for image coverage. This is a source-reader warning, not a reason to infer missing geometry.
++
++## Evidence and limits
++
++- Every traced object retains page and source-region references. The scene remains `automatic-approximate`; wall heights are presentation assumptions, opening heights are inferred, and the model never changes takeoff quantities.
++- The tracer handles PDFs up to 30 MB and 100 pages, and automatically scores at most 20 pages with verified scale. It needs vector wall marks plus a verified page scale. Scanned-only pages, curved/diagonal walls, rooms, roofs, slabs, services and finishes are not reconstructed. If tracing fails, the 2D source-line view remains available.
++- A visual browser inspection, desktop/mobile screenshots, and a different-document user run are pending. The local browser inspection was blocked by the active browser security policy; the dev server is running for the user’s planned document check. No visual-acceptance claim is made.
++- No source-backed takeoff, quote input, construction-ready model, or photorealistic render is produced by this step.
++
++## Files and diff
++
++The complete text diff against the branch base, including newly created source files, is in [code.diff](code.diff). The generated Wardoo artifacts under the parent proof folder are pre-existing evidence and are not part of this implementation diff.
+diff --git a/scripts/src-test-files.json b/scripts/src-test-files.json
+index 7dc11f85..f63e0b02 100644
+--- a/scripts/src-test-files.json
++++ b/scripts/src-test-files.json
+@@ -73,0 +74 @@
++  "src/studio/planTrace.test.ts",
+@@ -218,0 +220 @@
++  "src/lib/planTrace.server.test.ts",
+diff --git a/src/lib/planTrace.server.test.ts b/src/lib/planTrace.server.test.ts
+new file mode 100644
+index 00000000..7c65f5b9
+--- /dev/null
++++ b/src/lib/planTrace.server.test.ts
+@@ -0,0 +1,72 @@
++import assert from "node:assert/strict";
++import test from "node:test";
++import { validatePlanTraceResult } from "./planTrace.server.ts";
++
++const sha = "a".repeat(64);
++function scene() {
++  return {
++    schema: "xray.source-building/v1",
++    source: { name: "plan.pdf", sha256: sha, pageCount: 2 },
++    units: "m",
++    coordinateSystem: "+X right, +Y up, +Z down",
++    bounds: { min: [0, 0, 0], max: [2, 3, 4] },
++    materials: { wall: { color: "#455b55" } },
++    objects: [
++      {
++        id: "wall-1",
++        category: "wall",
++        label: "wall band",
++        positions: [0, 0, 0, 2, 0, 0, 2, 3, 0, 0, 3, 0, 0, 0, 4, 2, 0, 4, 2, 3, 4, 0, 3, 4],
++        indices: [0, 2, 1],
++        material: "wall",
++        sourceRefs: [
++          {
++            page: 2,
++            region: [10, 20, 100, 120],
++            evidenceState: "traced",
++            note: "Measured source band.",
++          },
++        ],
++        evidenceState: "traced",
++        level: "ground",
++      },
++    ],
++    assumptions: ["Display geometry only."],
++    sourceSheets: [{ page: 2, title: "Page 2", width: 200, height: 150, role: "plan" }],
++    summary: {
++      wallRuns: 1,
++      openings: 0,
++      roofFaces: 0,
++      objects: 1,
++      visibleNamedRooms: 0,
++      method: "automatic vector trace",
++      status: "automatic-approximate",
++      calibration: { mmPerPt: 1, value: "1:50", verified: true, source: "xray-engine" },
++    },
++  };
++}
++function output() {
++  return {
++    schema: "xray.plan-trace-result/v1",
++    selection: { mode: "automatic", page: 2, checkedPages: 2, traceablePages: 1, failedPages: 1 },
++    scene: scene(),
++  };
++}
++const input = { pdfBase64: "JVBERi0=", sha256: sha, name: "plan.pdf" };
++
++test("server accepts only source-matched automatic plan scenes", () => {
++  assert.equal(validatePlanTraceResult(output(), input).selection.page, 2);
++  const mismatch = output();
++  mismatch.scene.source.sha256 = "b".repeat(64);
++  assert.throws(() => validatePlanTraceResult(mismatch, input), /does not match/);
++  const wrongPage = output();
++  wrongPage.selection.page = 1;
++  assert.throws(() => validatePlanTraceResult(wrongPage, input), /does not match/);
++});
++
++test("selected-page requests cannot accept an automatic or different-sheet response", () => {
++  assert.throws(() => validatePlanTraceResult(output(), { ...input, page: 1 }), /does not match/);
++  const selected = output();
++  selected.selection.mode = "selected";
++  assert.equal(validatePlanTraceResult(selected, { ...input, page: 2 }).selection.mode, "selected");
++});
+diff --git a/src/lib/planTrace.server.ts b/src/lib/planTrace.server.ts
+new file mode 100644
+index 00000000..f07e4e9f
+--- /dev/null
++++ b/src/lib/planTrace.server.ts
+@@ -0,0 +1,204 @@
++import { z } from "zod";
++import { AssistantServiceError, allowAssistantRequest } from "./assistantAi.server.ts";
++import { parseSourceBuilding, type SourceBuilding } from "../studio/sourceBuilding.ts";
++import type { ChildProcessWithoutNullStreams } from "node:child_process";
++
++const requestSchema = z
++  .object({
++    pdfBase64: z
++      .string()
++      .min(4)
++      .max(40 * 1024 * 1024)
++      .regex(/^[A-Za-z0-9+/]*={0,2}$/),
++    sha256: z.string().regex(/^[a-f0-9]{64}$/),
++    name: z.string().min(1).max(300),
++    page: z.number().int().min(1).max(100).optional(),
++  })
++  .strict();
++
++const outputSchema = z
++  .object({
++    schema: z.literal("xray.plan-trace-result/v1"),
++    selection: z
++      .object({
++        mode: z.enum(["automatic", "selected"]),
++        page: z.number().int().min(1).max(100),
++        checkedPages: z.number().int().positive().max(20),
++        traceablePages: z.number().int().positive().max(20),
++        failedPages: z.number().int().nonnegative().max(20),
++      })
++      .strict(),
++    scene: z.unknown(),
++  })
++  .strict();
++
++export type PlanTraceResult = {
++  schema: "xray.plan-trace-result/v1";
++  selection: z.infer<typeof outputSchema>["selection"];
++  scene: SourceBuilding;
++};
++
++export function validatePlanTraceResult(
++  raw: unknown,
++  input: z.infer<typeof requestSchema>,
++): PlanTraceResult {
++  const output = outputSchema.parse(raw);
++  const scene = parseSourceBuilding(output.scene);
++  if (
++    scene.source.sha256 !== input.sha256 ||
++    !scene.sourceSheets.some((sheet) => sheet.page === output.selection.page) ||
++    scene.objects.some((part) =>
++      part.sourceRefs.some((ref) => ref.page !== output.selection.page),
++    ) ||
++    (input.page !== undefined &&
++      (output.selection.mode !== "selected" || output.selection.page !== input.page)) ||
++    (input.page === undefined && output.selection.mode !== "automatic")
++  ) {
++    throw new AssistantServiceError(
++      "Python trace result does not match the active document and selected sheet.",
++      422,
++    );
++  }
++  return { ...output, scene };
++}
++
++export function planTraceAccess(
++  request: Request,
++  env: Record<string, string | undefined> = process.env,
++) {
++  if (
++    env.NODE_ENV !== "development" ||
++    !["localhost", "127.0.0.1", "[::1]"].includes(new URL(request.url).hostname)
++  )
++    return "host-unavailable" as const;
++  if (!allowAssistantRequest(request)) return "cross-site-refused" as const;
++  return null;
++}
++
++let busy = false;
++export async function runPlanTrace(raw: unknown, signal?: AbortSignal): Promise<PlanTraceResult> {
++  const parsed = requestSchema.safeParse(raw);
++  if (!parsed.success) throw new AssistantServiceError("Invalid plan trace request.", 400);
++  if (busy)
++    throw new AssistantServiceError(
++      "A source model is already being traced. Wait for it to finish, then retry.",
++      409,
++    );
++  signal?.throwIfAborted();
++  busy = true;
++  let childOwned = false;
++  let workDir: string | null = null;
++  try {
++    const { spawn } = await import("node:child_process");
++    const { mkdtemp, rm } = await import("node:fs/promises");
++    const { tmpdir } = await import("node:os");
++    const { resolve, delimiter, join } = await import("node:path");
++    workDir = await mkdtemp(join(tmpdir(), "xray-plan-trace-"));
++    return await new Promise<PlanTraceResult>((resolveResult, rejectResult) => {
++      const child: ChildProcessWithoutNullStreams = spawn(
++        process.env.XRAY_PYTHON_EXECUTABLE || "python",
++        ["-B", "-m", "xray.plan_trace_protocol"],
++        {
++          cwd: process.cwd(),
++          windowsHide: true,
++          shell: false,
++          env: {
++            ...process.env,
++            PYTHONPATH: [resolve("engine/python"), process.env.PYTHONPATH]
++              .filter(Boolean)
++              .join(delimiter),
++            XRAY_PLAN_TRACE_TMPDIR: workDir!,
++          },
++          stdio: ["pipe", "pipe", "pipe"],
++        },
++      );
++      childOwned = true;
++      const chunks: Buffer[] = [];
++      let bytes = 0,
++        finished = false;
++      const finish = (error?: Error, value?: PlanTraceResult) => {
++        if (finished) return;
++        finished = true;
++        clearTimeout(timer);
++        signal?.removeEventListener("abort", abort);
++        if (error) {
++          child.kill();
++          rejectResult(error);
++        } else resolveResult(value!);
++      };
++      const abort = () =>
++        finish(
++          new AssistantServiceError(
++            "Plan tracing was cancelled; no partial scene was returned.",
++            499,
++          ),
++        );
++      const timer = setTimeout(
++        () =>
++          finish(
++            new AssistantServiceError(
++              "Plan tracing timed out. The drawing and takeoff were not changed.",
++              504,
++            ),
++          ),
++        120_000,
++      );
++      signal?.addEventListener("abort", abort, { once: true });
++      child.on("error", () =>
++        finish(new AssistantServiceError("The local Python plan tracer is unavailable.", 503)),
++      );
++      child.stdin.on("error", () =>
++        finish(new AssistantServiceError("The Python tracer could not read this PDF.", 502)),
++      );
++      child.stderr.resume();
++      child.stdout.on("data", (chunk: Buffer) => {
++        bytes += chunk.length;
++        if (bytes > 14 * 1024 * 1024)
++          finish(
++            new AssistantServiceError(
++              "The traced scene exceeds its safe result size; no partial model was returned.",
++              413,
++            ),
++          );
++        else chunks.push(chunk);
++      });
++      child.on("close", (code) => {
++        void (async () => {
++          if (workDir) await rm(workDir, { recursive: true, force: true }).catch(() => {});
++          busy = false;
++          if (finished) return;
++          try {
++            const rawResult = JSON.parse(Buffer.concat(chunks).toString("utf8"));
++            if (code !== 0 || rawResult.error)
++              throw new AssistantServiceError(
++                typeof rawResult.error === "string"
++                  ? rawResult.error
++                  : "Python plan tracing failed; no scene was generated.",
++                422,
++              );
++            finish(undefined, validatePlanTraceResult(rawResult, parsed.data));
++          } catch (error) {
++            finish(
++              error instanceof AssistantServiceError
++                ? error
++                : new AssistantServiceError(
++                    error instanceof Error ? error.message : "Invalid Python plan trace result.",
++                    422,
++                  ),
++            );
++          }
++        })();
++      });
++      if (signal?.aborted) abort();
++      else child.stdin.end(JSON.stringify(parsed.data));
++    });
++  } finally {
++    if (!childOwned) {
++      if (workDir) {
++        const { rm } = await import("node:fs/promises");
++        await rm(workDir, { recursive: true, force: true }).catch(() => {});
++      }
++      busy = false;
++    }
++  }
++}
+diff --git a/src/routeTree.gen.ts b/src/routeTree.gen.ts
+index c64fdf4d..94bb65c0 100644
+--- a/src/routeTree.gen.ts
++++ b/src/routeTree.gen.ts
+@@ -20,0 +21 @@ import { Route as ApiMinimaxAiRouteImport } from './routes/api.minimax-ai'
++import { Route as ApiPlanTraceRouteImport } from './routes/api.plan-trace'
+@@ -71,0 +73,5 @@ const ApiMinimaxAiRoute = ApiMinimaxAiRouteImport.update({
++const ApiPlanTraceRoute = ApiPlanTraceRouteImport.update({
++  id: '/api/plan-trace',
++  path: '/api/plan-trace',
++  getParentRoute: () => rootRouteImport,
++} as any)
+@@ -107,0 +114 @@ export interface FileRoutesByFullPath {
++  '/api/plan-trace': typeof ApiPlanTraceRoute
+@@ -123,0 +131 @@ export interface FileRoutesByTo {
++  '/api/plan-trace': typeof ApiPlanTraceRoute
+@@ -140,0 +149 @@ export interface FileRoutesById {
++  '/api/plan-trace': typeof ApiPlanTraceRoute
+@@ -158,0 +168 @@ export interface FileRouteTypes {
++    | '/api/plan-trace'
+@@ -174,0 +185 @@ export interface FileRouteTypes {
++    | '/api/plan-trace'
+@@ -190,0 +202 @@ export interface FileRouteTypes {
++    | '/api/plan-trace'
+@@ -207,0 +220 @@ export interface RootRouteChildren {
++  ApiPlanTraceRoute: typeof ApiPlanTraceRoute
+@@ -279,0 +293,7 @@ declare module '@tanstack/react-router' {
++    '/api/plan-trace': {
++      id: '/api/plan-trace'
++      path: '/api/plan-trace'
++      fullPath: '/api/plan-trace'
++      preLoaderRoute: typeof ApiPlanTraceRouteImport
++      parentRoute: typeof rootRouteImport
++    }
+@@ -327,0 +348 @@ const rootRouteChildren: RootRouteChildren = {
++  ApiPlanTraceRoute: ApiPlanTraceRoute,
+diff --git a/src/routes/api.plan-trace.ts b/src/routes/api.plan-trace.ts
+new file mode 100644
+index 00000000..6057cc84
+--- /dev/null
++++ b/src/routes/api.plan-trace.ts
+@@ -0,0 +1,30 @@
++import { createFileRoute } from "@tanstack/react-router";
++
++export const Route = createFileRoute("/api/plan-trace")({
++  server: {
++    handlers: {
++      POST: async ({ request }) => {
++        const { planTraceAccess, runPlanTrace } = await import("../lib/planTrace.server");
++        const denied = planTraceAccess(request);
++        if (denied === "host-unavailable")
++          return Response.json(
++            { error: "Automatic 3D tracing requires the local Python engine." },
++            { status: 503 },
++          );
++        if (denied) return Response.json({ error: "Cross-site request refused." }, { status: 403 });
++        if (request.headers.get("content-type")?.split(";")[0] !== "application/json")
++          return Response.json({ error: "Expected JSON." }, { status: 415 });
++        const { readAssistantBody, assistantFailure } = await import("../lib/assistantAi.server");
++        try {
++          const raw = await readAssistantBody(request.body, 42 * 1024 * 1024);
++          return Response.json(await runPlanTrace(JSON.parse(raw), request.signal), {
++            headers: { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" },
++          });
++        } catch (error) {
++          const failure = assistantFailure(error);
++          return Response.json({ error: failure.error }, { status: failure.status });
++        }
++      },
++    },
++  },
++});
+diff --git a/src/studio/LiveWireframeViewer.tsx b/src/studio/LiveWireframeViewer.tsx
+index 0d78c74e..1c141fbc 100644
+--- a/src/studio/LiveWireframeViewer.tsx
++++ b/src/studio/LiveWireframeViewer.tsx
+@@ -1,2 +1,2 @@
+-import { useEffect, useMemo, useState } from "react";
+-import type { PlanBinary } from "./documentContract";
++import { useEffect, useMemo, useRef, useState } from "react";
++import type { PlanBinary } from "./documentContract.ts";
+@@ -5,0 +6,2 @@ import { DocumentPreview } from "./DocumentPreview";
++import { SourceModelViewer } from "./SourceModelViewer";
++import { generatePlanTrace, type LivePlanTrace } from "./planTrace";
+@@ -9,2 +11,14 @@ import "./liveWireframe.css";
+-export function LiveWireframeViewer({ source, jobId, jobName, page, pageCount }: {
+-  source: PlanBinary; jobId: string; jobName: string; page: number; pageCount: number;
++type ViewMode = "model" | "outlines";
++
++export function LiveWireframeViewer({
++  source,
++  jobId,
++  jobName,
++  page,
++  pageCount,
++}: {
++  source: PlanBinary;
++  jobId: string;
++  jobName: string;
++  page: number;
++  pageCount: number;
+@@ -12,2 +26,4 @@ export function LiveWireframeViewer({ source, jobId, jobName, page, pageCount }:
+-  const [result, setResult] = useState<LiveWireframe | null>(null);
+-  const [error, setError] = useState<string | null>(null);
++  const [trace, setTrace] = useState<LivePlanTrace | null>(null);
++  const [traceError, setTraceError] = useState<string | null>(null);
++  const [drawing, setDrawing] = useState<LiveWireframe | null>(null);
++  const [outlineError, setOutlineError] = useState<string | null>(null);
+@@ -14,0 +31 @@ export function LiveWireframeViewer({ source, jobId, jobName, page, pageCount }:
++  const [phase, setPhase] = useState<"tracing" | "outlines">("tracing");
+@@ -17,0 +35,3 @@ export function LiveWireframeViewer({ source, jobId, jobName, page, pageCount }:
++  const [viewMode, setViewMode] = useState<ViewMode>("model");
++  const autoDiscoveryForSource = useRef<string | null>(null);
++  const cachedTrace = useRef<LivePlanTrace | null>(null);
+@@ -18,0 +39 @@ export function LiveWireframeViewer({ source, jobId, jobName, page, pageCount }:
++
+@@ -21,2 +42,7 @@ export function LiveWireframeViewer({ source, jobId, jobName, page, pageCount }:
+-      setResult(null); setRunning(false);
+-      setError("This build has no live Python connection. No example model was substituted.");
++      setTrace(null);
++      setDrawing(null);
++      setRunning(false);
++      setTraceError(
++        "Automatic plan tracing needs the local Python engine. No example model was substituted.",
++      );
++      setViewMode("outlines");
+@@ -26,10 +52,89 @@ export function LiveWireframeViewer({ source, jobId, jobName, page, pageCount }:
+-    setResult(null); setError(null); setRunning(true); setZoom(1);
+-    // Hydration can restore the document before its selected sheet. Coalesce that
+-    // transient state instead of launching and immediately cancelling a worker.
+-    const timer = setTimeout(() => { void generateLiveWireframe(source, page, controller.signal).then(value => {
+-      const current = useStudio.getState();
+-      if (!controller.signal.aborted && current.job.id === jobId && current.job.activeDocumentId === source.documentId && current.activePlanBinary === source && current.sheet + 1 === page) setResult(value);
+-    }).catch(cause => {
+-      if (!controller.signal.aborted) setError(cause instanceof Error ? cause.message : String(cause));
+-    }).finally(() => { if (!controller.signal.aborted) setRunning(false); }); }, 250);
+-    return () => { clearTimeout(timer); controller.abort(); };
++    // On the first sheet of a newly imported PDF, scan calibrated pages and
++    // identify the architectural plan. Later page changes trace the chosen page.
++    const discover = autoDiscoveryForSource.current !== source.sha256;
++    if (discover) autoDiscoveryForSource.current = source.sha256;
++    const cached =
++      attempt === 0 &&
++      cachedTrace.current?.scene.source.sha256 === source.sha256 &&
++      cachedTrace.current.selection.page === page
++        ? cachedTrace.current
++        : null;
++    setTrace(cached);
++    setDrawing(null);
++    setTraceError(null);
++    setOutlineError(null);
++    setRunning(true);
++    setPhase("tracing");
++    setZoom(1);
++    const timer = setTimeout(() => {
++      void (async () => {
++        let currentTrace: LivePlanTrace;
++        try {
++          currentTrace =
++            cached ?? (await generatePlanTrace(source, discover ? null : page, controller.signal));
++          const current = useStudio.getState();
++          if (
++            controller.signal.aborted ||
++            current.job.id !== jobId ||
++            current.job.activeDocumentId !== source.documentId ||
++            current.activePlanBinary !== source
++          )
++            return;
++          cachedTrace.current = currentTrace;
++          setTrace(currentTrace);
++          setTraceError(null);
++          if (
++            currentTrace.selection.mode === "automatic" &&
++            currentTrace.selection.page !== current.sheet + 1
++          )
++            current.setSheet(currentTrace.selection.page - 1);
++          setPhase("outlines");
++          try {
++            const outlines = await generateLiveWireframe(
++              source,
++              currentTrace.selection.page,
++              controller.signal,
++            );
++            const after = useStudio.getState();
++            if (
++              !controller.signal.aborted &&
++              after.job.id === jobId &&
++              after.job.activeDocumentId === source.documentId &&
++              after.activePlanBinary === source
++            )
++              setDrawing(outlines);
++          } catch (cause) {
++            if (!controller.signal.aborted)
++              setOutlineError(cause instanceof Error ? cause.message : String(cause));
++          }
++        } catch (cause) {
++          if (!controller.signal.aborted) {
++            setTraceError(cause instanceof Error ? cause.message : String(cause));
++            setViewMode("outlines");
++            setPhase("outlines");
++            try {
++              const outlines = await generateLiveWireframe(source, page, controller.signal);
++              const after = useStudio.getState();
++              if (
++                !controller.signal.aborted &&
++                after.job.id === jobId &&
++                after.job.activeDocumentId === source.documentId &&
++                after.activePlanBinary === source
++              )
++                setDrawing(outlines);
++            } catch (outlineCause) {
++              if (!controller.signal.aborted)
++                setOutlineError(
++                  outlineCause instanceof Error ? outlineCause.message : String(outlineCause),
++                );
++            }
++          }
++        } finally {
++          if (!controller.signal.aborted) setRunning(false);
++        }
++      })();
++    }, 250);
++    return () => {
++      clearTimeout(timer);
++      controller.abort();
++    };
+@@ -37,29 +142,126 @@ export function LiveWireframeViewer({ source, jobId, jobName, page, pageCount }:
+-  const drawing = result?.pages[0];
+-  const paths = useMemo(() => drawing?.paths.map(path => ({ id: path.id, d: pathData(path) })) ?? [], [drawing]);
+-  const omissions = drawing ? Object.entries(drawing.omissions).filter(([, count]) => count > 0).map(([name, count]) => `${name}: ${count}`).join(" · ") : "";
+-  return <section className="live-wireframe" aria-label="Current project live wireframe" data-live-status={running ? "running" : error ? "error" : drawing?.status ?? "idle"}
+-    data-job-id={jobId} data-source-sha256={source.sha256} data-document-id={source.documentId} data-page={page}>
+-    <AdjustableTopRow id="live-wireframe" label="Live wireframe controls" minHeight={88}>
+-      <div className="live-wireframe-heading"><div><strong>{jobName}</strong><div>{source.name} · Page {page} of {pageCount}</div></div>
+-        <div className="live-wireframe-controls">
+-          <label>Source page <select aria-label="Wireframe source page" value={page} onChange={event => useStudio.getState().setSheet(Number(event.target.value) - 1)}>
+-            {Array.from({ length: Math.min(pageCount, 100) }, (_, i) => <option key={i} value={i + 1}>{i + 1}</option>)}
+-          </select></label>
+-          <button type="button" className="pill" disabled={running || !engineAvailable} onClick={() => setAttempt(value => value + 1)}>Regenerate from current PDF</button>
+-          <button type="button" className="pill" disabled={!drawing} onClick={() => setZoom(value => Math.min(8, value * 1.4))}>Zoom +</button>
+-          <button type="button" className="pill" disabled={!drawing} onClick={() => setZoom(value => Math.max(1, value / 1.4))}>Zoom −</button>
+-          <button type="button" className="pill" onClick={() => setZoom(1)}>Fit</button>
+-          <button type="button" className="pill" aria-pressed={compare} onClick={() => setCompare(value => !value)}>Compare original</button>
+-        </div></div>
+-    </AdjustableTopRow>
+-    <p className="live-wireframe-notice"><strong>Live 2D source outlines—not a reconstructed 3D building or a quantity takeoff.</strong> Uses local Python extraction when connected. Heights, walls and roof faces are not inferred.</p>
+-    <div role="status" className="live-wireframe-status">{running ? "Running Python source extraction on the current drawing…" : drawing ? `${drawing.pathCount.toLocaleString()} paths · ${drawing.counts.segments.toLocaleString()} source segments · ${drawing.widthPt.toFixed(2)} × ${drawing.heightPt.toFixed(2)} page points` : "No live geometry available."}</div>
+-    {error && <p role="alert" className="live-wireframe-notice">{error} Your drawing and saved jobs are unchanged.</p>}
+-    {drawing?.status === "unsupported" && <p className="live-wireframe-notice">No supported vector paths were found on this page. Scanned images need tracing; no substitute building has been generated.</p>}
+-    {drawing && <p className="live-wireframe-notice">Omitted objects: {omissions || "none reported"}. Outlines preserve curves but not fills, text, clipping or image content. These omissions can make the drawing incomplete.</p>}
+-    <div className="live-wireframe-panes" data-compare={compare}>
+-      <div className="live-wireframe-canvas">
+-        {drawing && paths.length > 0 && <svg role="img" aria-label={`Live extracted wireframe, ${source.name}, page ${page}`} viewBox={`0 0 ${drawing.widthPt} ${drawing.heightPt}`}
+-          style={{ width: `${zoom * 100}%`, height: `${zoom * 100}%` }} data-path-count={paths.length}>
+-          <g fill="none" stroke="currentColor" strokeWidth={0.55} strokeLinecap="round" strokeLinejoin="round">{paths.map(path => <path key={path.id} d={path.d} />)}</g>
+-        </svg>}
++
++  const drawingPage = drawing?.pages[0];
++  const paths = useMemo(
++    () => drawingPage?.paths.map((path) => ({ id: path.id, d: pathData(path) })) ?? [],
++    [drawingPage],
++  );
++  const omissions = drawingPage
++    ? Object.entries(drawingPage.omissions)
++        .filter(([, count]) => count > 0)
++        .map(([name, count]) => `${name}: ${count}`)
++        .join(" · ")
++    : "";
++  const tracedPage = trace?.selection.page;
++  const modelMessage = trace
++    ? `Sheet ${trace.selection.page} · ${trace.scene.summary.wallRuns} wall runs · ${trace.scene.summary.openings} openings · ${trace.scene.summary.calibration?.value ?? "verified scale"} verified`
++    : undefined;
++
++  return (
++    <section
++      className="live-wireframe"
++      aria-label="Current project automatic plan model"
++      data-live-status={
++        running ? "running" : traceError ? "error" : (trace?.scene.summary.status ?? "idle")
++      }
++      data-job-id={jobId}
++      data-source-sha256={source.sha256}
++      data-document-id={source.documentId}
++      data-page={tracedPage ?? page}
++    >
++      <AdjustableTopRow id="live-wireframe" label="Automatic plan model controls" minHeight={88}>
++        <div className="live-wireframe-heading">
++          <div>
++            <strong>{jobName}</strong>
++            <div>
++              {source.name} ·{" "}
++              {tracedPage
++                ? `Plan sheet ${tracedPage} of ${pageCount}`
++                : `Sheet ${page} of ${pageCount}`}
++            </div>
++          </div>
++          <div className="live-wireframe-controls">
++            <label>
++              Source page{" "}
++              <select
++                aria-label="Plan source page"
++                value={page}
++                onChange={(event) => useStudio.getState().setSheet(Number(event.target.value) - 1)}
++              >
++                {Array.from({ length: Math.min(pageCount, 100) }, (_, i) => (
++                  <option key={i} value={i + 1}>
++                    {i + 1}
++                  </option>
++                ))}
++              </select>
++            </label>
++            <button
++              type="button"
++              className="pill"
++              aria-pressed={viewMode === "model"}
++              onClick={() => setViewMode("model")}
++            >
++              Interactive 3D
++            </button>
++            <button
++              type="button"
++              className="pill"
++              aria-pressed={viewMode === "outlines"}
++              onClick={() => setViewMode("outlines")}
++            >
++              2D source lines
++            </button>
++            <button
++              type="button"
++              className="pill"
++              disabled={running || !engineAvailable}
++              onClick={() => setAttempt((value) => value + 1)}
++            >
++              Regenerate from current PDF
++            </button>
++            {viewMode === "outlines" && (
++              <>
++                <button
++                  type="button"
++                  className="pill"
++                  disabled={!drawingPage}
++                  onClick={() => setZoom((value) => Math.min(8, value * 1.4))}
++                >
++                  Zoom +
++                </button>
++                <button
++                  type="button"
++                  className="pill"
++                  disabled={!drawingPage}
++                  onClick={() => setZoom((value) => Math.max(1, value / 1.4))}
++                >
++                  Zoom −
++                </button>
++                <button type="button" className="pill" onClick={() => setZoom(1)}>
++                  Fit
++                </button>
++                <button
++                  type="button"
++                  className="pill"
++                  aria-pressed={compare}
++                  onClick={() => setCompare((value) => !value)}
++                >
++                  Compare original
++                </button>
++              </>
++            )}
++          </div>
++        </div>
++      </AdjustableTopRow>
++      <p className="live-wireframe-notice">
++        <strong>Automatic, source-linked 3D from the drawing’s own vector plan marks.</strong>{" "}
++        Python scans calibrated sheets, traces wall bands and openings, then builds an orbitable
++        wireframe. Model heights are display assumptions and never change takeoff quantities.
++      </p>
++      <div role="status" className="live-wireframe-status">
++        {running
++          ? phase === "tracing"
++            ? "Checking drawing scales and tracing plan sheets with the local Python engine…"
++            : "Building the 2D source outline for the selected plan sheet…"
++          : trace
++            ? `Plan sheet ${trace.selection.page} · ${trace.scene.summary.wallRuns} wall runs · ${trace.scene.summary.openings} openings · ${trace.scene.summary.objects} source-linked objects · ${trace.scene.summary.calibration?.value ?? "verified scale"} verified calibration${trace.selection.mode === "automatic" ? ` · automatically selected from ${trace.selection.checkedPages} calibrated sheets` : ""}`
++            : "No automatic 3D plan model is available."}
+@@ -67,5 +269,117 @@ export function LiveWireframeViewer({ source, jobId, jobName, page, pageCount }:
+-      {compare && <div className="live-wireframe-original"><DocumentPreview binary={source} pageIndex={page - 1} /></div>}
+-    </div>
+-    <details className="live-wireframe-notice"><summary>Source identity and limits</summary><code>{source.sha256}</code><p>Job {jobId} · document {source.documentId}. Changing job, document or sheet discards the previous result. This connection is currently available in the local development app; desktop packaging and hosted deployment are not qualified.</p></details>
+-  </section>;
+-}
+\ No newline at end of file
++      {traceError && (
++        <p role="alert" className="live-wireframe-notice">
++          {traceError} The original drawing and quantity takeoff are unchanged.
++        </p>
++      )}
++      {outlineError && (
++        <p role="status" className="live-wireframe-notice">
++          The interactive model is ready; the optional 2D outline could not be generated:{" "}
++          {outlineError}
++        </p>
++      )}
++
++      {viewMode === "model" && trace && (
++        <div className="live-wireframe-model">
++          <SourceModelViewer
++            mode="plan-trace"
++            model={trace.model}
++            planName={source.name}
++            modelRevision={trace.selection.page}
++            message={modelMessage}
++          />
++          <details className="live-wireframe-notice">
++            <summary>How this model was generated</summary>
++            <p>
++              {trace.scene.summary.method}. Source PDF: <code>{source.sha256}</code>. Sheet{" "}
++              {trace.selection.page} uses{" "}
++              {trace.scene.summary.calibration?.value ?? "verified scale"}; calibration is verified
++              by the deterministic X-Ray engine.
++            </p>
++            <p>{trace.scene.assumptions.join(" ")}</p>
++          </details>
++        </div>
++      )}
++      {viewMode === "model" && !trace && (
++        <div className="live-wireframe-empty" role="status">
++          <p className="kicker">Interactive model</p>
++          <h2>{running ? "Tracing your drawing" : "No source-linked model to show"}</h2>
++          <p>
++            {running
++              ? "The Python engine is finding a calibrated plan sheet and tracing its wall geometry."
++              : (traceError ??
++                "The drawing produced no traceable plan geometry. Switch to 2D source lines to inspect what the engine could read.")}
++          </p>
++        </div>
++      )}
++      {viewMode === "outlines" && (
++        <>
++          <div role="status" className="live-wireframe-status">
++            {drawing
++              ? `${drawing.pages[0].pathCount.toLocaleString()} paths · ${drawing.pages[0].counts.segments.toLocaleString()} source segments · ${drawing.pages[0].widthPt.toFixed(2)} × ${drawing.pages[0].heightPt.toFixed(2)} page points`
++              : running
++                ? "Waiting for the 2D source outline…"
++                : "No 2D source outline available."}
++          </div>
++          {traceError && !drawing && (
++            <p role="alert" className="live-wireframe-notice">
++              {traceError}
++            </p>
++          )}
++          {drawingPage?.status === "unsupported" && (
++            <p className="live-wireframe-notice">
++              No supported vector paths were found on this page. Scanned images need tracing; no
++              substitute building has been generated.
++            </p>
++          )}
++          {drawingPage && (
++            <p className="live-wireframe-notice">
++              Omitted objects: {omissions || "none reported"}. Outlines preserve curves but not
++              fills, text, clipping or image content. These omissions can make the drawing
++              incomplete.
++            </p>
++          )}
++          <div className="live-wireframe-panes" data-compare={compare}>
++            <div className="live-wireframe-canvas">
++              {drawingPage && paths.length > 0 && (
++                <svg
++                  role="img"
++                  aria-label={`Live extracted wireframe, ${source.name}, page ${drawingPage.page}`}
++                  viewBox={`0 0 ${drawingPage.widthPt} ${drawingPage.heightPt}`}
++                  style={{ width: `${zoom * 100}%`, height: `${zoom * 100}%` }}
++                  data-path-count={paths.length}
++                >
++                  <g
++                    fill="none"
++                    stroke="currentColor"
++                    strokeWidth={0.55}
++                    strokeLinecap="round"
++                    strokeLinejoin="round"
++                  >
++                    {paths.map((path) => (
++                      <path key={path.id} d={path.d} />
++                    ))}
++                  </g>
++                </svg>
++              )}
++            </div>
++            {compare && (
++              <div className="live-wireframe-original">
++                <DocumentPreview binary={source} pageIndex={(drawingPage?.page ?? page) - 1} />
++              </div>
++            )}
++          </div>
++        </>
++      )}
++      <details className="live-wireframe-notice">
++        <summary>Source identity and limits</summary>
++        <code>{source.sha256}</code>
++        <p>
++          Job {jobId} · document {source.documentId}. The deterministic plan tracer requires a
++          verified scale and vector wall marks. Curved walls, room names, roof geometry and some
++          symbols are not reconstructed; inferred heights remain presentation-only. The model does
++          not modify takeoff quantities.
++        </p>
++      </details>
++    </section>
++  );
++}
+diff --git a/src/studio/SourceBuildingViewer.tsx b/src/studio/SourceBuildingViewer.tsx
+index 7c27aaf6..91a919f4 100644
+--- a/src/studio/SourceBuildingViewer.tsx
++++ b/src/studio/SourceBuildingViewer.tsx
+@@ -752 +752 @@ export function SourceBuildingViewer() {
+-    ? <LiveWireframeViewer key={`${key}:${sheet}`} source={binary} jobId={job.id} jobName={job.name}
++    ? <LiveWireframeViewer key={key} source={binary} jobId={job.id} jobName={job.name}
+@@ -759 +759 @@ export function SourceBuildingViewer() {
+-        <button type="button" className="pill" aria-pressed={kind === "live"} onClick={() => setSelection({ key: viewKey, kind: "live" })}>Current drawing · live source outlines</button>
++        <button type="button" className="pill" aria-pressed={kind === "live"} onClick={() => setSelection({ key: viewKey, kind: "live" })}>Current drawing · automatic 3D trace</button>
+diff --git a/src/studio/SourceModelViewer.tsx b/src/studio/SourceModelViewer.tsx
+index fc331957..a8f069db 100644
+--- a/src/studio/SourceModelViewer.tsx
++++ b/src/studio/SourceModelViewer.tsx
+@@ -9,0 +10,2 @@ type Props = {
++  mode?: "components" | "plan-trace";
++  modelRevision?: string | number;
+@@ -12 +14 @@ type Props = {
+-type InstanceGroup = { mesh: THREE.InstancedMesh; parts: PresentationPart[]; color: string; selectedColor: string };
++type InstanceGroup = { mesh: THREE.InstancedMesh; edges: THREE.LineSegments; parts: PresentationPart[]; color: string; selectedColor: string };
+@@ -23 +25 @@ const TYPE_COLOR_TOKENS = ["--color-model-part-one", "--color-model-part-two", "
+-export function SourceModelViewer({ model, planName, message }: Props) {
++export function SourceModelViewer({ model, planName, message, mode = "components", modelRevision }: Props) {
+@@ -31 +33,2 @@ export function SourceModelViewer({ model, planName, message }: Props) {
+-  const [wireframe, setWireframe] = useState(false);
++  const [wireframe, setWireframe] = useState(mode === "plan-trace");
++  const wireframeRef = useRef(wireframe);
+@@ -54,0 +58 @@ export function SourceModelViewer({ model, planName, message }: Props) {
++  useEffect(() => { wireframeRef.current = wireframe; }, [wireframe]);
+@@ -58 +62 @@ export function SourceModelViewer({ model, planName, message }: Props) {
+-  }, [model?.source.sha256]);
++  }, [model?.source.sha256, modelRevision]);
+@@ -78 +82,3 @@ export function SourceModelViewer({ model, planName, message }: Props) {
+-      "Interactive CAD component model. Drag to orbit, scroll to zoom, and select a component to inspect its drawing source.",
++      mode === "plan-trace"
++        ? "Interactive automatic plan trace. Drag to orbit, scroll to zoom, and select an object to inspect its drawing source."
++        : "Interactive CAD component model. Drag to orbit, scroll to zoom, and select a component to inspect its drawing source.",
+@@ -82,0 +89 @@ export function SourceModelViewer({ model, planName, message }: Props) {
++    const initialWireframe = wireframeRef.current;
+@@ -142 +149,4 @@ export function SourceModelViewer({ model, planName, message }: Props) {
+-        wireframe,
++        transparent: initialWireframe,
++        opacity: initialWireframe ? 0 : 1,
++        colorWrite: !initialWireframe,
++        depthWrite: !initialWireframe,
+@@ -159 +169,23 @@ export function SourceModelViewer({ model, planName, message }: Props) {
+-      instanceGroups.push({ mesh, parts, color: groupColor, selectedColor: colorToken(host, "--color-action") });
++
++      const edgePositions: number[] = [], edgeColors: number[] = [];
++      const edgePairs = [[0, 1], [1, 2], [2, 3], [3, 0], [4, 5], [5, 6], [6, 7], [7, 4], [0, 4], [1, 5], [2, 6], [3, 7]] as const;
++      parts.forEach(part => {
++        const [x0, y0, z0, x1, y1, z1] = part.box;
++        const corners = [
++          [x0, z0, -y0], [x1, z0, -y0], [x1, z1, -y0], [x0, z1, -y0],
++          [x0, z0, -y1], [x1, z0, -y1], [x1, z1, -y1], [x0, z1, -y1],
++        ];
++        for (const [start, end] of edgePairs) {
++          edgePositions.push(...corners[start]!, ...corners[end]!);
++          edgeColors.push(normalColor.r, normalColor.g, normalColor.b, normalColor.r, normalColor.g, normalColor.b);
++        }
++      });
++      const edgeGeometry = new THREE.BufferGeometry();
++      edgeGeometry.setAttribute("position", new THREE.Float32BufferAttribute(edgePositions, 3));
++      edgeGeometry.setAttribute("color", new THREE.Float32BufferAttribute(edgeColors, 3));
++      edgeGeometry.computeBoundingSphere();
++      const edges = new THREE.LineSegments(edgeGeometry, new THREE.LineBasicMaterial({ vertexColors: true }));
++      edges.visible = initialWireframe;
++      edges.frustumCulled = false;
++      scene.add(edges);
++      instanceGroups.push({ mesh, edges, parts, color: groupColor, selectedColor: colorToken(host, "--color-action") });
+@@ -181 +213,4 @@ export function SourceModelViewer({ model, planName, message }: Props) {
+-          group.mesh.material.wireframe = enabled;
++          group.mesh.material.transparent = enabled;
++          group.mesh.material.opacity = enabled ? 0 : 1;
++          group.mesh.material.colorWrite = !enabled;
++          group.mesh.material.depthWrite = !enabled;
+@@ -182,0 +218 @@ export function SourceModelViewer({ model, planName, message }: Props) {
++        group.edges.visible = enabled;
+@@ -241 +277 @@ export function SourceModelViewer({ model, planName, message }: Props) {
+-        } else if (object instanceof THREE.GridHelper) {
++        } else if (object instanceof THREE.LineSegments || object instanceof THREE.GridHelper) {
+@@ -250 +286 @@ export function SourceModelViewer({ model, planName, message }: Props) {
+-  }, [model]);
++  }, [model, mode]);
+@@ -258,0 +295,3 @@ export function SourceModelViewer({ model, planName, message }: Props) {
++        const attribute = group.edges.geometry.getAttribute("color");
++        const firstVertex = index * 24;
++        for (let vertex = firstVertex; vertex < firstVertex + 24; vertex++) attribute.setXYZ(vertex, color.r, color.g, color.b);
+@@ -260,0 +300 @@ export function SourceModelViewer({ model, planName, message }: Props) {
++      group.edges.geometry.getAttribute("color").needsUpdate = true;
+@@ -305 +345 @@ export function SourceModelViewer({ model, planName, message }: Props) {
+-  return <section className="flex min-h-96 min-w-0 flex-1 flex-col overflow-hidden rounded-panel border border-line bg-paper text-ink" aria-label="Source-linked 3D model">
++  return <section className="flex min-h-96 min-w-0 flex-1 flex-col overflow-hidden rounded-panel border border-line bg-paper text-ink" aria-label={mode === "plan-trace" ? "Automatic plan trace 3D model" : "Source-linked 3D model"}>
+@@ -308 +348 @@ export function SourceModelViewer({ model, planName, message }: Props) {
+-        <h2 className="kicker">Source-linked model · {model.objects.length.toLocaleString()} parts</h2>
++        <h2 className="kicker">{mode === "plan-trace" ? "Automatic plan trace" : "Source-linked model"} · {model.objects.length.toLocaleString()} parts</h2>
+@@ -320 +360 @@ export function SourceModelViewer({ model, planName, message }: Props) {
+-      <p className="pointer-events-none absolute bottom-2 left-2 rounded-panel bg-card/90 px-2 py-1 text-xs text-muted">Drag to orbit · scroll to zoom · select a part to inspect its source</p>
++      <p className="pointer-events-none absolute bottom-2 left-2 rounded-panel bg-card/90 px-2 py-1 text-xs text-muted">Drag to orbit · scroll to zoom · select a {mode === "plan-trace" ? "traced object" : "part"} to inspect its source</p>
+@@ -324 +364 @@ export function SourceModelViewer({ model, planName, message }: Props) {
+-      <div><span className="kicker">Component</span><p>{selectedPart ? `${selectedPart.type} · ${selectedPart.source.layer || "unlayered"} · ${selectedPart.source.id}` : "Select a component to inspect its source link."}</p></div>
++      <div><span className="kicker">{mode === "plan-trace" ? "Traced object" : "Component"}</span><p>{selectedPart ? `${selectedPart.type} · ${selectedPart.source.layer || "unlayered"} · ${selectedPart.source.id}` : `Select a ${mode === "plan-trace" ? "traced object" : "component"} to inspect its source link.`}</p></div>
+@@ -326 +366 @@ export function SourceModelViewer({ model, planName, message }: Props) {
+-        Height: {selectedPart.heightTier === "given" ? "supplied by the drawing" : "display assumption"}. Geometry is for viewing and does not change takeoff quantities.
++        {mode === "plan-trace" ? "Wall height and opening head/sill heights are display assumptions." : `Height: ${selectedPart.heightTier === "given" ? "supplied by the drawing" : "display assumption"}.`} Geometry is for viewing and does not change takeoff quantities.
+@@ -330 +370 @@ export function SourceModelViewer({ model, planName, message }: Props) {
+-          <span className="kicker">Find a source component</span>
++          <span className="kicker">Find a source {mode === "plan-trace" ? "element" : "component"}</span>
+diff --git a/src/studio/liveWireframe.css b/src/studio/liveWireframe.css
+index b01e6fb8..6aba903a 100644
+--- a/src/studio/liveWireframe.css
++++ b/src/studio/liveWireframe.css
+@@ -5,0 +6 @@
++.live-wireframe-controls select, .live-wireframe-controls .pill, .live-wireframe-model .pill { min-height: 44px; }
+@@ -15 +16,6 @@
+-@media (max-width: 900px) { .live-wireframe-panes[data-compare="true"] { grid-template-columns: minmax(0, 1fr); grid-template-rows: repeat(2, minmax(240px, 1fr)); overflow: auto; } }
+\ No newline at end of file
++.live-wireframe-model { display: flex; flex: 1; flex-direction: column; min-height: 360px; overflow: auto; }
++.live-wireframe-model > section { flex: 1; }
++.live-wireframe-empty { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center; min-height: 320px; margin: 12px 20px; padding: 24px; border: 1px solid var(--color-line); border-radius: 16px; background: var(--color-card); text-align: center; }
++.live-wireframe-empty h2 { margin: 8px 0; font-size: 20px; }
++.live-wireframe-empty p:last-child { max-width: 620px; color: var(--color-muted); }
++@media (max-width: 900px) { .live-wireframe-panes[data-compare="true"] { grid-template-columns: minmax(0, 1fr); grid-template-rows: repeat(2, minmax(240px, 1fr)); overflow: auto; } }
+diff --git a/src/studio/planTrace.test.ts b/src/studio/planTrace.test.ts
+new file mode 100644
+index 00000000..4dd25b03
+--- /dev/null
++++ b/src/studio/planTrace.test.ts
+@@ -0,0 +1,105 @@
++import assert from "node:assert/strict";
++import test from "node:test";
++import type { PlanBinary } from "./documentContract.ts";
++import { parseSourceBuilding } from "./sourceBuilding.ts";
++import { generatePlanTrace, sourceBuildingToPresentationModel } from "./planTrace.ts";
++import { createHash } from "node:crypto";
++
++const bytes = new TextEncoder().encode("%PDF-plan-trace-test");
++const source: PlanBinary = {
++  bytes,
++  sizeBytes: bytes.length,
++  sha256: createHash("sha256").update(bytes).digest("hex"),
++  kind: "pdf",
++  mimeType: "application/pdf",
++  documentId: "plan-trace-test",
++  name: "plan.pdf",
++};
++
++function sourceBuilding() {
++  return parseSourceBuilding({
++    schema: "xray.source-building/v1",
++    source: { name: source.name, sha256: source.sha256, pageCount: 2 },
++    units: "m",
++    coordinateSystem: "+X right, +Y up, +Z down",
++    bounds: { min: [0, 0, 0], max: [2, 3, 4] },
++    materials: { wall: { color: "#455b55" } },
++    objects: [
++      {
++        id: "wall-1",
++        category: "wall",
++        label: "wall band",
++        positions: [0, 0, 0, 2, 0, 0, 2, 3, 0, 0, 3, 0, 0, 0, 4, 2, 0, 4, 2, 3, 4, 0, 3, 4],
++        indices: [0, 2, 1],
++        material: "wall",
++        sourceRefs: [
++          {
++            page: 2,
++            region: [10, 20, 100, 120],
++            evidenceState: "traced",
++            note: "Source wall band.",
++          },
++        ],
++        evidenceState: "traced",
++        level: "ground",
++      },
++    ],
++    assumptions: ["Display geometry only; no quantity changes."],
++    sourceSheets: [{ page: 2, title: "Page 2", width: 200, height: 150, role: "plan" }],
++    summary: {
++      wallRuns: 1,
++      openings: 0,
++      roofFaces: 0,
++      objects: 1,
++      visibleNamedRooms: 0,
++      method: "test",
++      status: "automatic-approximate",
++      calibration: { mmPerPt: 1, value: "1:50", verified: true, source: "xray-engine" },
++    },
++  });
++}
++
++function response() {
++  return {
++    schema: "xray.plan-trace-result/v1",
++    selection: { mode: "automatic", page: 2, checkedPages: 2, traceablePages: 1, failedPages: 1 },
++    scene: sourceBuilding(),
++  };
++}
++
++test("maps the tracer's Y-up source-building meshes to the interactive viewer's Z-up boxes", () => {
++  const model = sourceBuildingToPresentationModel(sourceBuilding()!);
++  assert.deepEqual(model.objects[0].box, [0, 0, 0, 2, 4, 3]);
++  assert.deepEqual(model.bounds.max, [2, 4, 3]);
++  assert.equal(model.heightBasis, "assumed");
++  assert.match(model.heightNote, /No geometry changes takeoff quantities/);
++});
++
++test("automatically discovers a calibrated page and binds the result to the uploaded bytes", async () => {
++  const result = await generatePlanTrace(source, null, undefined, async (url, init) => {
++    assert.equal(url, "/api/plan-trace");
++    const body = JSON.parse(String(init?.body));
++    assert.equal(body.page, undefined);
++    assert.equal(body.sha256, source.sha256);
++    assert.equal(body.name, source.name);
++    assert.equal(atob(body.pdfBase64), new TextDecoder().decode(bytes));
++    return Response.json(response());
++  });
++  assert.equal(result.selection.page, 2);
++  assert.equal(result.model.objects[0].source.attributes.page, 2);
++});
++
++test("rejects mismatched source/page results before returning a model", async () => {
++  const wrongPage = response();
++  wrongPage.selection.page = 1;
++  await assert.rejects(
++    generatePlanTrace(source, null, undefined, async () => Response.json(wrongPage)),
++    /does not belong/,
++  );
++  await assert.rejects(
++    generatePlanTrace({ ...source, sha256: "0".repeat(64) }, null, undefined, async () =>
++      Response.json(response()),
++    ),
++    /identity/,
++  );
++});
+diff --git a/src/studio/planTrace.ts b/src/studio/planTrace.ts
+new file mode 100644
+index 00000000..f082cb5c
+--- /dev/null
++++ b/src/studio/planTrace.ts
+@@ -0,0 +1,166 @@
++import { z } from "zod";
++import type { PlanBinary } from "./documentContract.ts";
++import { parseSourceBuilding, type SourceBuilding } from "./sourceBuilding.ts";
++import { parsePresentationModel, type PresentationModel } from "./sourceModel.ts";
++
++const resultSchema = z
++  .object({
++    schema: z.literal("xray.plan-trace-result/v1"),
++    selection: z
++      .object({
++        mode: z.enum(["automatic", "selected"]),
++        page: z.number().int().min(1).max(100),
++        checkedPages: z.number().int().positive().max(20),
++        traceablePages: z.number().int().positive().max(20),
++        failedPages: z.number().int().nonnegative().max(20),
++      })
++      .strict(),
++    scene: z.unknown(),
++  })
++  .strict();
++
++export type PlanTraceSelection = z.infer<typeof resultSchema>["selection"];
++export type LivePlanTrace = {
++  selection: PlanTraceSelection;
++  scene: SourceBuilding;
++  model: PresentationModel;
++};
++
++/** Convert the tracers' Y-up cuboid meshes into the source-model viewer's Z-up box contract. */
++export function sourceBuildingToPresentationModel(scene: SourceBuilding): PresentationModel {
++  const counts: Record<string, number> = {};
++  const objects = scene.objects.map((part) => {
++    const minimum = [Infinity, Infinity, Infinity],
++      maximum = [-Infinity, -Infinity, -Infinity];
++    for (let offset = 0; offset < part.positions.length; offset += 3) {
++      for (let axis = 0; axis < 3; axis++) {
++        minimum[axis] = Math.min(minimum[axis], part.positions[offset + axis]);
++        maximum[axis] = Math.max(maximum[axis], part.positions[offset + axis]);
++      }
++    }
++    const [x0, y0, z0, x1, y1, z1] = [
++      minimum[0],
++      minimum[1],
++      minimum[2],
++      maximum[0],
++      maximum[1],
++      maximum[2],
++    ];
++    const ref = part.sourceRefs[0]!;
++    counts[part.category] = (counts[part.category] ?? 0) + 1;
++    return {
++      nodeId: part.id,
++      type: part.category,
++      trade: "plan-trace",
++      heightTier: "needs-human" as const,
++      // PresentationModel's viewer uses X/Y as plan axes and Z as vertical.
++      box: [x0, z0, y0, x1, z1, y1] as [number, number, number, number, number, number],
++      source: {
++        id: `page-${ref.page}:${part.id}`,
++        layer: part.category,
++        path: [],
++        attributes: {
++          page: ref.page,
++          region: ref.region,
++          evidenceState: part.evidenceState,
++          note: ref.note,
++          sourceLabel: part.label,
++        },
++      },
++    };
++  });
++  const model = parsePresentationModel({
++    schema: "xray.presentation-model/v1",
++    source: { sha256: scene.source.sha256, name: scene.source.name, units: scene.units },
++    coordinateSystem:
++      "Viewer Z-up mapping of the automatic source-building Y-up scene; source page points remain linked in each part.",
++    presentationOnly: true,
++    heightBasis: "assumed",
++    heightNote:
++      "Wall height and opening head/sill heights are presentation assumptions. No geometry changes takeoff quantities.",
++    bounds: {
++      min: [scene.bounds.min[0], scene.bounds.min[2], scene.bounds.min[1]],
++      max: [scene.bounds.max[0], scene.bounds.max[2], scene.bounds.max[1]],
++    },
++    objects,
++    byType: counts,
++    roundtrip: { ok: true, byType: counts, mismatches: {} },
++  });
++  if (!model)
++    throw Error(
++      "The automatic plan trace could not be converted into a safe interactive 3D model.",
++    );
++  return model;
++}
++
++function encodeBase64(bytes: Uint8Array): string {
++  let binary = "";
++  for (let offset = 0; offset < bytes.length; offset += 16_384)
++    binary += String.fromCharCode(...bytes.subarray(offset, offset + 16_384));
++  return btoa(binary);
++}
++
++/** Run a bounded, deterministic local-Python trace on this source; null page discovers the plan sheet. */
++export async function generatePlanTrace(
++  source: PlanBinary,
++  page: number | null,
++  signal?: AbortSignal,
++  fetcher: typeof fetch = fetch,
++): Promise<LivePlanTrace> {
++  signal?.throwIfAborted();
++  if (source.kind !== "pdf" || source.bytes.length === 0 || source.bytes.length > 30 * 1024 * 1024)
++    throw Error("Automatic 3D plan tracing supports PDFs up to 30 MB.");
++  if (page !== null && (!Number.isInteger(page) || page < 1 || page > 100))
++    throw Error("Choose a supported source page (1–100).");
++  const bytes = Uint8Array.from(source.bytes);
++  const digest = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)), (value) =>
++    value.toString(16).padStart(2, "0"),
++  ).join("");
++  if (digest !== source.sha256 || bytes.length !== source.sizeBytes)
++    throw Error("PDF bytes do not match the current document identity.");
++  signal?.throwIfAborted();
++  const deadline = AbortSignal.timeout(125_000);
++  const response = await fetcher("/api/plan-trace", {
++    method: "POST",
++    headers: { "Content-Type": "application/json" },
++    signal: signal ? AbortSignal.any([signal, deadline]) : deadline,
++    body: JSON.stringify({
++      pdfBase64: encodeBase64(bytes),
++      sha256: source.sha256,
++      name: source.name,
++      ...(page === null ? {} : { page }),
++    }),
++  });
++  const text = await response.text();
++  signal?.throwIfAborted();
++  if (text.length > 14 * 1024 * 1024)
++    throw Error("The automatic model exceeds its safe result size.");
++  let raw: unknown;
++  try {
++    raw = JSON.parse(text);
++  } catch {
++    throw Error("The local Python plan tracer returned no valid scene.");
++  }
++  if (!response.ok) {
++    const error = z.object({ error: z.string().max(1000) }).safeParse(raw);
++    throw Error(
++      error.success
++        ? error.data.error
++        : "Automatic plan tracing failed; no example model was substituted.",
++    );
++  }
++  const output = resultSchema.parse(raw);
++  const scene = parseSourceBuilding(output.scene);
++  if (
++    scene.source.sha256 !== source.sha256 ||
++    scene.source.pageCount > 100 ||
++    !scene.sourceSheets.some((sheet) => sheet.page === output.selection.page) ||
++    scene.objects.some((part) =>
++      part.sourceRefs.some((ref) => ref.page !== output.selection.page),
++    ) ||
++    (page === null && output.selection.mode !== "automatic") ||
++    (page !== null && (output.selection.mode !== "selected" || output.selection.page !== page))
++  )
++    throw Error("The generated scene does not belong to this drawing and page.");
++  return { selection: output.selection, scene, model: sourceBuildingToPresentationModel(scene) };
++}
+diff --git a/src/studio/sourceBuilding.ts b/src/studio/sourceBuilding.ts
+index 5ff0adf2..f6aee03d 100644
+--- a/src/studio/sourceBuilding.ts
++++ b/src/studio/sourceBuilding.ts
+@@ -47 +47 @@ export const ROOF_CATEGORIES = new Set(["roof", "roof-trim", "solar", "skylight"
+-export const WALL_CATEGORIES = new Set(["wall", "window", "door", "trim"]);
++export const WALL_CATEGORIES = new Set(["wall", "window", "door", "opening", "trim"]);
+@@ -82,0 +83 @@ const object = z
++      "opening",
+@@ -144,0 +146 @@ const sceneSchema = z
++    diagnostics: z.record(z.string().max(100), z.unknown()).optional(),
+@@ -165,0 +168,18 @@ const sceneSchema = z
++        ruleConfirmedWindows: z.number().int().nonnegative().optional(),
++        fromClosedBands: z.number().int().nonnegative().optional(),
++        fromOpenPairs: z.number().int().nonnegative().optional(),
++        excludedOutsideRegion: z.number().int().nonnegative().optional(),
++        excludedRegularArray: z.number().int().nonnegative().optional(),
++        wallHeightM: z.number().positive().optional(),
++        thicknessMm: z.object({
++          min: z.number().positive().nullable(),
++          median: z.number().positive().nullable(),
++          max: z.number().positive().nullable(),
++        }).strict().optional(),
++        readMode: z.enum(["poche", "outline", "shape"]).optional(),
++        calibration: z.object({
++          mmPerPt: z.number().positive(),
++          value: z.string().min(1).max(100).nullable(),
++          verified: z.boolean(),
++          source: z.string().min(1).max(100),
++        }).strict().optional(),
+diff --git a/walkthrough.md b/walkthrough.md
+index b702e473..34b94ca9 100644
+--- a/walkthrough.md
++++ b/walkthrough.md
+@@ -947,0 +948,4 @@ Takeover branch `codex/takeover-wardoo-plan-trace`: commit `d8f0f26a` reads the
++
++## 2026-10-17 — Automatic plan trace from the live Model view
++
++On branch `codex/automatic-live-plan-trace-20261017`, the Model view now runs the deterministic Python plan tracer for imported PDFs, discovers a calibrated plan sheet on first use, and presents the source-linked result as an interactive 3D wireframe. The 2D source-outline view and original-page comparison remain available. Source hashes and page regions are validated; generated geometry never changes takeoff quantities. A direct run through the new protocol selected sheet 6 from 10 calibrated candidates and returned 25 wall runs, 13 openings and 38 scene objects at engine-verified 1:50; the TypeScript source-building parser accepted the scene. Python tests 67/67, focused Node tests 18/18, typecheck, changed-file lint and development build passed. [Implementation proof, exact diff, limits and pending visual acceptance](proof/growth/2026-10-17-live-plan-trace/steps/automatic-plan-trace-integration.md). Browser screenshots and a new-document user run remain pending because browser inspection was blocked in this session; the local dev server is running at port 8080 for the user’s planned check. The result remains approximate presentation geometry, not a takeoff or construction-ready model.

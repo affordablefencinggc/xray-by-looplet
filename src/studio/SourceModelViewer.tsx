@@ -7,9 +7,11 @@ type Props = {
   model: PresentationModel | null;
   planName: string;
   message?: string | null;
+  mode?: "components" | "plan-trace";
+  modelRevision?: string | number;
 };
 
-type InstanceGroup = { mesh: THREE.InstancedMesh; parts: PresentationPart[]; color: string; selectedColor: string };
+type InstanceGroup = { mesh: THREE.InstancedMesh; edges: THREE.LineSegments; parts: PresentationPart[]; color: string; selectedColor: string };
 type SceneControls = {
   setView: (view: "plan" | "iso") => void;
   fit: () => void;
@@ -20,7 +22,7 @@ type SceneControls = {
 const TYPE_COLOR_TOKENS = ["--color-model-part-one", "--color-model-part-two", "--color-model-part-three"];
 
 /** Interactive, source-bound CAD component view; it does not invent missing parts. */
-export function SourceModelViewer({ model, planName, message }: Props) {
+export function SourceModelViewer({ model, planName, message, mode = "components", modelRevision }: Props) {
   const hostRef = useRef<HTMLDivElement>(null);
   const controlsRef = useRef<SceneControls | null>(null);
   const selectedRef = useRef<string | null>(null);
@@ -28,7 +30,8 @@ export function SourceModelViewer({ model, planName, message }: Props) {
   const viewRef = useRef<"plan" | "iso">("iso");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [view, setView] = useState<"plan" | "iso">("iso");
-  const [wireframe, setWireframe] = useState(false);
+  const [wireframe, setWireframe] = useState(mode === "plan-trace");
+  const wireframeRef = useRef(wireframe);
   const [rendererError, setRendererError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
 
@@ -52,10 +55,11 @@ export function SourceModelViewer({ model, planName, message }: Props) {
   }, [model, search]);
 
   useEffect(() => { selectedRef.current = selectedId; }, [selectedId]);
+  useEffect(() => { wireframeRef.current = wireframe; }, [wireframe]);
   useEffect(() => {
     setSelectedId(null);
     setSearch("");
-  }, [model?.source.sha256]);
+  }, [model?.source.sha256, modelRevision]);
 
   useEffect(() => {
     const host = hostRef.current;
@@ -75,11 +79,14 @@ export function SourceModelViewer({ model, planName, message }: Props) {
     renderer.toneMappingExposure = 1.05;
     renderer.domElement.setAttribute(
       "aria-label",
-      "Interactive CAD component model. Drag to orbit, scroll to zoom, and select a component to inspect its drawing source.",
+      mode === "plan-trace"
+        ? "Interactive automatic plan trace. Drag to orbit, scroll to zoom, and select an object to inspect its drawing source."
+        : "Interactive CAD component model. Drag to orbit, scroll to zoom, and select a component to inspect its drawing source.",
     );
     host.replaceChildren(renderer.domElement);
 
     const scene = new THREE.Scene();
+    const initialWireframe = wireframeRef.current;
     scene.background = new THREE.Color(colorToken(host, "--color-model-canvas"));
     const camera = new THREE.PerspectiveCamera(
       42,
@@ -139,7 +146,10 @@ export function SourceModelViewer({ model, planName, message }: Props) {
         color: colorToken(host, "--color-card"),
         roughness: 0.78,
         metalness: 0.02,
-        wireframe,
+        transparent: initialWireframe,
+        opacity: initialWireframe ? 0 : 1,
+        colorWrite: !initialWireframe,
+        depthWrite: !initialWireframe,
       });
       const mesh = new THREE.InstancedMesh(boxGeometry, material, parts.length);
       mesh.name = type;
@@ -156,7 +166,29 @@ export function SourceModelViewer({ model, planName, message }: Props) {
       mesh.instanceMatrix.needsUpdate = true;
       if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
       scene.add(mesh);
-      instanceGroups.push({ mesh, parts, color: groupColor, selectedColor: colorToken(host, "--color-action") });
+
+      const edgePositions: number[] = [], edgeColors: number[] = [];
+      const edgePairs = [[0, 1], [1, 2], [2, 3], [3, 0], [4, 5], [5, 6], [6, 7], [7, 4], [0, 4], [1, 5], [2, 6], [3, 7]] as const;
+      parts.forEach(part => {
+        const [x0, y0, z0, x1, y1, z1] = part.box;
+        const corners = [
+          [x0, z0, -y0], [x1, z0, -y0], [x1, z1, -y0], [x0, z1, -y0],
+          [x0, z0, -y1], [x1, z0, -y1], [x1, z1, -y1], [x0, z1, -y1],
+        ];
+        for (const [start, end] of edgePairs) {
+          edgePositions.push(...corners[start]!, ...corners[end]!);
+          edgeColors.push(normalColor.r, normalColor.g, normalColor.b, normalColor.r, normalColor.g, normalColor.b);
+        }
+      });
+      const edgeGeometry = new THREE.BufferGeometry();
+      edgeGeometry.setAttribute("position", new THREE.Float32BufferAttribute(edgePositions, 3));
+      edgeGeometry.setAttribute("color", new THREE.Float32BufferAttribute(edgeColors, 3));
+      edgeGeometry.computeBoundingSphere();
+      const edges = new THREE.LineSegments(edgeGeometry, new THREE.LineBasicMaterial({ vertexColors: true }));
+      edges.visible = initialWireframe;
+      edges.frustumCulled = false;
+      scene.add(edges);
+      instanceGroups.push({ mesh, edges, parts, color: groupColor, selectedColor: colorToken(host, "--color-action") });
     });
     groupsRef.current = instanceGroups;
 
@@ -178,8 +210,12 @@ export function SourceModelViewer({ model, planName, message }: Props) {
     const setWireframeMode = (enabled: boolean) => {
       for (const group of instanceGroups) {
         if (group.mesh.material instanceof THREE.MeshStandardMaterial) {
-          group.mesh.material.wireframe = enabled;
+          group.mesh.material.transparent = enabled;
+          group.mesh.material.opacity = enabled ? 0 : 1;
+          group.mesh.material.colorWrite = !enabled;
+          group.mesh.material.depthWrite = !enabled;
         }
+        group.edges.visible = enabled;
       }
     };
     let pendingFrame = 0;
@@ -238,7 +274,7 @@ export function SourceModelViewer({ model, planName, message }: Props) {
           object.geometry.dispose();
           const materials = Array.isArray(object.material) ? object.material : [object.material];
           materials.forEach((entry) => entry.dispose());
-        } else if (object instanceof THREE.GridHelper) {
+        } else if (object instanceof THREE.LineSegments || object instanceof THREE.GridHelper) {
           object.geometry.dispose();
           const materials = Array.isArray(object.material) ? object.material : [object.material];
           materials.forEach((entry) => entry.dispose());
@@ -247,7 +283,7 @@ export function SourceModelViewer({ model, planName, message }: Props) {
       renderer.dispose();
       renderer.domElement.remove();
     };
-  }, [model]);
+  }, [model, mode]);
 
   useEffect(() => {
     for (const group of groupsRef.current) {
@@ -256,8 +292,12 @@ export function SourceModelViewer({ model, planName, message }: Props) {
           ? new THREE.Color(group.selectedColor)
           : new THREE.Color(group.color);
         group.mesh.setColorAt(index, color);
+        const attribute = group.edges.geometry.getAttribute("color");
+        const firstVertex = index * 24;
+        for (let vertex = firstVertex; vertex < firstVertex + 24; vertex++) attribute.setXYZ(vertex, color.r, color.g, color.b);
       });
       if (group.mesh.instanceColor) group.mesh.instanceColor.needsUpdate = true;
+      group.edges.geometry.getAttribute("color").needsUpdate = true;
     }
     selectedRef.current = selectedId;
     controlsRef.current?.render();
@@ -302,10 +342,10 @@ export function SourceModelViewer({ model, planName, message }: Props) {
     </section>;
   }
 
-  return <section className="flex min-h-96 min-w-0 flex-1 flex-col overflow-hidden rounded-panel border border-line bg-paper text-ink" aria-label="Source-linked 3D model">
+  return <section className="flex min-h-96 min-w-0 flex-1 flex-col overflow-hidden rounded-panel border border-line bg-paper text-ink" aria-label={mode === "plan-trace" ? "Automatic plan trace 3D model" : "Source-linked 3D model"}>
     <header className="flex flex-wrap items-center gap-2 border-b border-line px-3 py-2.5">
       <div className="min-w-0 flex-1">
-        <h2 className="kicker">Source-linked model · {model.objects.length.toLocaleString()} parts</h2>
+        <h2 className="kicker">{mode === "plan-trace" ? "Automatic plan trace" : "Source-linked model"} · {model.objects.length.toLocaleString()} parts</h2>
         <p className="truncate text-xs text-muted" title={typeSummary}>{typeSummary || "No component types"}</p>
       </div>
       <button type="button" className="pill" aria-pressed={view === "iso"} onClick={() => changeView("iso")}>Isometric</button>
@@ -317,17 +357,17 @@ export function SourceModelViewer({ model, planName, message }: Props) {
     <div className="relative min-h-80 flex-1">
       <div ref={hostRef} className="absolute inset-0" />
       {rendererError && <p role="status" className="absolute inset-x-3 top-3 rounded-panel bg-card/95 p-3 text-sm">{rendererError}</p>}
-      <p className="pointer-events-none absolute bottom-2 left-2 rounded-panel bg-card/90 px-2 py-1 text-xs text-muted">Drag to orbit · scroll to zoom · select a part to inspect its source</p>
+      <p className="pointer-events-none absolute bottom-2 left-2 rounded-panel bg-card/90 px-2 py-1 text-xs text-muted">Drag to orbit · scroll to zoom · select a {mode === "plan-trace" ? "traced object" : "part"} to inspect its source</p>
     </div>
     <footer className="grid gap-2 border-t border-line px-3 py-2.5 text-xs sm:grid-cols-2">
       <div><span className="kicker">Drawing</span><p className="truncate" title={planName}>{planName}</p></div>
-      <div><span className="kicker">Component</span><p>{selectedPart ? `${selectedPart.type} · ${selectedPart.source.layer || "unlayered"} · ${selectedPart.source.id}` : "Select a component to inspect its source link."}</p></div>
+      <div><span className="kicker">{mode === "plan-trace" ? "Traced object" : "Component"}</span><p>{selectedPart ? `${selectedPart.type} · ${selectedPart.source.layer || "unlayered"} · ${selectedPart.source.id}` : `Select a ${mode === "plan-trace" ? "traced object" : "component"} to inspect its source link.`}</p></div>
       {selectedPart && <p className="text-muted sm:col-span-2">
-        Height: {selectedPart.heightTier === "given" ? "supplied by the drawing" : "display assumption"}. Geometry is for viewing and does not change takeoff quantities.
+        {mode === "plan-trace" ? "Wall height and opening head/sill heights are display assumptions." : `Height: ${selectedPart.heightTier === "given" ? "supplied by the drawing" : "display assumption"}.`} Geometry is for viewing and does not change takeoff quantities.
       </p>}
       <div className="sm:col-span-2">
         <label className="flex flex-wrap items-center gap-2">
-          <span className="kicker">Find a source component</span>
+          <span className="kicker">Find a source {mode === "plan-trace" ? "element" : "component"}</span>
           <input className="min-w-48 flex-1 rounded-panel border border-line bg-field px-2 py-1.5 text-field-ink" type="search" maxLength={120} value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Type a type, id, or layer" />
         </label>
         {search.trim().length >= 1 && <div className="mt-2 flex max-h-24 flex-wrap gap-1 overflow-auto" aria-label="Matching source components">

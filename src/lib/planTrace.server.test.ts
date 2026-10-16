@@ -1,0 +1,72 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { validatePlanTraceResult } from "./planTrace.server.ts";
+
+const sha = "a".repeat(64);
+function scene() {
+  return {
+    schema: "xray.source-building/v1",
+    source: { name: "plan.pdf", sha256: sha, pageCount: 2 },
+    units: "m",
+    coordinateSystem: "+X right, +Y up, +Z down",
+    bounds: { min: [0, 0, 0], max: [2, 3, 4] },
+    materials: { wall: { color: "#455b55" } },
+    objects: [
+      {
+        id: "wall-1",
+        category: "wall",
+        label: "wall band",
+        positions: [0, 0, 0, 2, 0, 0, 2, 3, 0, 0, 3, 0, 0, 0, 4, 2, 0, 4, 2, 3, 4, 0, 3, 4],
+        indices: [0, 2, 1],
+        material: "wall",
+        sourceRefs: [
+          {
+            page: 2,
+            region: [10, 20, 100, 120],
+            evidenceState: "traced",
+            note: "Measured source band.",
+          },
+        ],
+        evidenceState: "traced",
+        level: "ground",
+      },
+    ],
+    assumptions: ["Display geometry only."],
+    sourceSheets: [{ page: 2, title: "Page 2", width: 200, height: 150, role: "plan" }],
+    summary: {
+      wallRuns: 1,
+      openings: 0,
+      roofFaces: 0,
+      objects: 1,
+      visibleNamedRooms: 0,
+      method: "automatic vector trace",
+      status: "automatic-approximate",
+      calibration: { mmPerPt: 1, value: "1:50", verified: true, source: "xray-engine" },
+    },
+  };
+}
+function output() {
+  return {
+    schema: "xray.plan-trace-result/v1",
+    selection: { mode: "automatic", page: 2, checkedPages: 2, traceablePages: 1, failedPages: 1 },
+    scene: scene(),
+  };
+}
+const input = { pdfBase64: "JVBERi0=", sha256: sha, name: "plan.pdf" };
+
+test("server accepts only source-matched automatic plan scenes", () => {
+  assert.equal(validatePlanTraceResult(output(), input).selection.page, 2);
+  const mismatch = output();
+  mismatch.scene.source.sha256 = "b".repeat(64);
+  assert.throws(() => validatePlanTraceResult(mismatch, input), /does not match/);
+  const wrongPage = output();
+  wrongPage.selection.page = 1;
+  assert.throws(() => validatePlanTraceResult(wrongPage, input), /does not match/);
+});
+
+test("selected-page requests cannot accept an automatic or different-sheet response", () => {
+  assert.throws(() => validatePlanTraceResult(output(), { ...input, page: 1 }), /does not match/);
+  const selected = output();
+  selected.selection.mode = "selected";
+  assert.equal(validatePlanTraceResult(selected, { ...input, page: 2 }).selection.mode, "selected");
+});

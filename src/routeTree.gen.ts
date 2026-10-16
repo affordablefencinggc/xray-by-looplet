@@ -18,6 +18,7 @@ import { Route as ApiLoopletSiteRenderRouteImport } from './routes/api.looplet-s
 import { Route as ApiMaterialAiRouteImport } from './routes/api.material-ai'
 import { Route as ApiMcpConnectionRouteImport } from './routes/api.mcp-connection'
 import { Route as ApiMinimaxAiRouteImport } from './routes/api.minimax-ai'
+import { Route as ApiPlanTraceRouteImport } from './routes/api.plan-trace'
 import { Route as ApiPricingResearchRouteImport } from './routes/api.pricing-research'
 import { Route as ApiRenderAiRouteImport } from './routes/api.render-ai'
 import { Route as ApiSourceGeometryRouteImport } from './routes/api.source-geometry'
@@ -69,6 +70,11 @@ const ApiMinimaxAiRoute = ApiMinimaxAiRouteImport.update({
   path: '/api/minimax-ai',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPlanTraceRoute = ApiPlanTraceRouteImport.update({
+  id: '/api/plan-trace',
+  path: '/api/plan-trace',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPricingResearchRoute = ApiPricingResearchRouteImport.update({
   id: '/api/pricing-research',
   path: '/api/pricing-research',
@@ -105,6 +111,7 @@ export interface FileRoutesByFullPath {
   '/api/material-ai': typeof ApiMaterialAiRoute
   '/api/mcp-connection': typeof ApiMcpConnectionRoute
   '/api/minimax-ai': typeof ApiMinimaxAiRoute
+  '/api/plan-trace': typeof ApiPlanTraceRoute
   '/api/pricing-research': typeof ApiPricingResearchRoute
   '/api/render-ai': typeof ApiRenderAiRoute
   '/api/source-geometry': typeof ApiSourceGeometryRoute
@@ -121,6 +128,7 @@ export interface FileRoutesByTo {
   '/api/material-ai': typeof ApiMaterialAiRoute
   '/api/mcp-connection': typeof ApiMcpConnectionRoute
   '/api/minimax-ai': typeof ApiMinimaxAiRoute
+  '/api/plan-trace': typeof ApiPlanTraceRoute
   '/api/pricing-research': typeof ApiPricingResearchRoute
   '/api/render-ai': typeof ApiRenderAiRoute
   '/api/source-geometry': typeof ApiSourceGeometryRoute
@@ -138,6 +146,7 @@ export interface FileRoutesById {
   '/api/material-ai': typeof ApiMaterialAiRoute
   '/api/mcp-connection': typeof ApiMcpConnectionRoute
   '/api/minimax-ai': typeof ApiMinimaxAiRoute
+  '/api/plan-trace': typeof ApiPlanTraceRoute
   '/api/pricing-research': typeof ApiPricingResearchRoute
   '/api/render-ai': typeof ApiRenderAiRoute
   '/api/source-geometry': typeof ApiSourceGeometryRoute
@@ -156,6 +165,7 @@ export interface FileRouteTypes {
     | '/api/material-ai'
     | '/api/mcp-connection'
     | '/api/minimax-ai'
+    | '/api/plan-trace'
     | '/api/pricing-research'
     | '/api/render-ai'
     | '/api/source-geometry'
@@ -172,6 +182,7 @@ export interface FileRouteTypes {
     | '/api/material-ai'
     | '/api/mcp-connection'
     | '/api/minimax-ai'
+    | '/api/plan-trace'
     | '/api/pricing-research'
     | '/api/render-ai'
     | '/api/source-geometry'
@@ -188,6 +199,7 @@ export interface FileRouteTypes {
     | '/api/material-ai'
     | '/api/mcp-connection'
     | '/api/minimax-ai'
+    | '/api/plan-trace'
     | '/api/pricing-research'
     | '/api/render-ai'
     | '/api/source-geometry'
@@ -205,6 +217,7 @@ export interface RootRouteChildren {
   ApiMaterialAiRoute: typeof ApiMaterialAiRoute
   ApiMcpConnectionRoute: typeof ApiMcpConnectionRoute
   ApiMinimaxAiRoute: typeof ApiMinimaxAiRoute
+  ApiPlanTraceRoute: typeof ApiPlanTraceRoute
   ApiPricingResearchRoute: typeof ApiPricingResearchRoute
   ApiRenderAiRoute: typeof ApiRenderAiRoute
   ApiSourceGeometryRoute: typeof ApiSourceGeometryRoute
@@ -277,6 +290,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiMinimaxAiRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/plan-trace': {
+      id: '/api/plan-trace'
+      path: '/api/plan-trace'
+      fullPath: '/api/plan-trace'
+      preLoaderRoute: typeof ApiPlanTraceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/pricing-research': {
       id: '/api/pricing-research'
       path: '/api/pricing-research'
@@ -325,6 +345,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiMaterialAiRoute: ApiMaterialAiRoute,
   ApiMcpConnectionRoute: ApiMcpConnectionRoute,
   ApiMinimaxAiRoute: ApiMinimaxAiRoute,
+  ApiPlanTraceRoute: ApiPlanTraceRoute,
   ApiPricingResearchRoute: ApiPricingResearchRoute,
   ApiRenderAiRoute: ApiRenderAiRoute,
   ApiSourceGeometryRoute: ApiSourceGeometryRoute,

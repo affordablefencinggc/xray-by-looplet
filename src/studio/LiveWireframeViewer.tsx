@@ -1,71 +1,385 @@
-import { useEffect, useMemo, useState } from "react";
-import type { PlanBinary } from "./documentContract";
+import { useEffect, useMemo, useRef, useState } from "react";
+import type { PlanBinary } from "./documentContract.ts";
 import { useStudio } from "./store";
 import { AdjustableTopRow } from "./AdjustableTopRow";
 import { DocumentPreview } from "./DocumentPreview";
+import { SourceModelViewer } from "./SourceModelViewer";
+import { generatePlanTrace, type LivePlanTrace } from "./planTrace";
 import { generateLiveWireframe, pathData, type LiveWireframe } from "./liveWireframe";
 import "./liveWireframe.css";
 
-export function LiveWireframeViewer({ source, jobId, jobName, page, pageCount }: {
-  source: PlanBinary; jobId: string; jobName: string; page: number; pageCount: number;
+type ViewMode = "model" | "outlines";
+
+export function LiveWireframeViewer({
+  source,
+  jobId,
+  jobName,
+  page,
+  pageCount,
+}: {
+  source: PlanBinary;
+  jobId: string;
+  jobName: string;
+  page: number;
+  pageCount: number;
 }) {
-  const [result, setResult] = useState<LiveWireframe | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [trace, setTrace] = useState<LivePlanTrace | null>(null);
+  const [traceError, setTraceError] = useState<string | null>(null);
+  const [drawing, setDrawing] = useState<LiveWireframe | null>(null);
+  const [outlineError, setOutlineError] = useState<string | null>(null);
   const [running, setRunning] = useState(true);
+  const [phase, setPhase] = useState<"tracing" | "outlines">("tracing");
   const [attempt, setAttempt] = useState(0);
   const [zoom, setZoom] = useState(1);
   const [compare, setCompare] = useState(false);
+  const [viewMode, setViewMode] = useState<ViewMode>("model");
+  const autoDiscoveryForSource = useRef<string | null>(null);
+  const cachedTrace = useRef<LivePlanTrace | null>(null);
   const engineAvailable = import.meta.env.DEV;
+
   useEffect(() => {
     if (!engineAvailable) {
-      setResult(null); setRunning(false);
-      setError("This build has no live Python connection. No example model was substituted.");
+      setTrace(null);
+      setDrawing(null);
+      setRunning(false);
+      setTraceError(
+        "Automatic plan tracing needs the local Python engine. No example model was substituted.",
+      );
+      setViewMode("outlines");
       return;
     }
     const controller = new AbortController();
-    setResult(null); setError(null); setRunning(true); setZoom(1);
-    // Hydration can restore the document before its selected sheet. Coalesce that
-    // transient state instead of launching and immediately cancelling a worker.
-    const timer = setTimeout(() => { void generateLiveWireframe(source, page, controller.signal).then(value => {
-      const current = useStudio.getState();
-      if (!controller.signal.aborted && current.job.id === jobId && current.job.activeDocumentId === source.documentId && current.activePlanBinary === source && current.sheet + 1 === page) setResult(value);
-    }).catch(cause => {
-      if (!controller.signal.aborted) setError(cause instanceof Error ? cause.message : String(cause));
-    }).finally(() => { if (!controller.signal.aborted) setRunning(false); }); }, 250);
-    return () => { clearTimeout(timer); controller.abort(); };
+    // On the first sheet of a newly imported PDF, scan calibrated pages and
+    // identify the architectural plan. Later page changes trace the chosen page.
+    const discover = autoDiscoveryForSource.current !== source.sha256;
+    if (discover) autoDiscoveryForSource.current = source.sha256;
+    const cached =
+      attempt === 0 &&
+      cachedTrace.current?.scene.source.sha256 === source.sha256 &&
+      cachedTrace.current.selection.page === page
+        ? cachedTrace.current
+        : null;
+    setTrace(cached);
+    setDrawing(null);
+    setTraceError(null);
+    setOutlineError(null);
+    setRunning(true);
+    setPhase("tracing");
+    setZoom(1);
+    const timer = setTimeout(() => {
+      void (async () => {
+        let currentTrace: LivePlanTrace;
+        try {
+          currentTrace =
+            cached ?? (await generatePlanTrace(source, discover ? null : page, controller.signal));
+          const current = useStudio.getState();
+          if (
+            controller.signal.aborted ||
+            current.job.id !== jobId ||
+            current.job.activeDocumentId !== source.documentId ||
+            current.activePlanBinary !== source
+          )
+            return;
+          cachedTrace.current = currentTrace;
+          setTrace(currentTrace);
+          setTraceError(null);
+          if (
+            currentTrace.selection.mode === "automatic" &&
+            currentTrace.selection.page !== current.sheet + 1
+          )
+            current.setSheet(currentTrace.selection.page - 1);
+          setPhase("outlines");
+          try {
+            const outlines = await generateLiveWireframe(
+              source,
+              currentTrace.selection.page,
+              controller.signal,
+            );
+            const after = useStudio.getState();
+            if (
+              !controller.signal.aborted &&
+              after.job.id === jobId &&
+              after.job.activeDocumentId === source.documentId &&
+              after.activePlanBinary === source
+            )
+              setDrawing(outlines);
+          } catch (cause) {
+            if (!controller.signal.aborted)
+              setOutlineError(cause instanceof Error ? cause.message : String(cause));
+          }
+        } catch (cause) {
+          if (!controller.signal.aborted) {
+            setTraceError(cause instanceof Error ? cause.message : String(cause));
+            setViewMode("outlines");
+            setPhase("outlines");
+            try {
+              const outlines = await generateLiveWireframe(source, page, controller.signal);
+              const after = useStudio.getState();
+              if (
+                !controller.signal.aborted &&
+                after.job.id === jobId &&
+                after.job.activeDocumentId === source.documentId &&
+                after.activePlanBinary === source
+              )
+                setDrawing(outlines);
+            } catch (outlineCause) {
+              if (!controller.signal.aborted)
+                setOutlineError(
+                  outlineCause instanceof Error ? outlineCause.message : String(outlineCause),
+                );
+            }
+          }
+        } finally {
+          if (!controller.signal.aborted) setRunning(false);
+        }
+      })();
+    }, 250);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
   }, [source, jobId, page, attempt, engineAvailable]);
-  const drawing = result?.pages[0];
-  const paths = useMemo(() => drawing?.paths.map(path => ({ id: path.id, d: pathData(path) })) ?? [], [drawing]);
-  const omissions = drawing ? Object.entries(drawing.omissions).filter(([, count]) => count > 0).map(([name, count]) => `${name}: ${count}`).join(" · ") : "";
-  return <section className="live-wireframe" aria-label="Current project live wireframe" data-live-status={running ? "running" : error ? "error" : drawing?.status ?? "idle"}
-    data-job-id={jobId} data-source-sha256={source.sha256} data-document-id={source.documentId} data-page={page}>
-    <AdjustableTopRow id="live-wireframe" label="Live wireframe controls" minHeight={88}>
-      <div className="live-wireframe-heading"><div><strong>{jobName}</strong><div>{source.name} · Page {page} of {pageCount}</div></div>
-        <div className="live-wireframe-controls">
-          <label>Source page <select aria-label="Wireframe source page" value={page} onChange={event => useStudio.getState().setSheet(Number(event.target.value) - 1)}>
-            {Array.from({ length: Math.min(pageCount, 100) }, (_, i) => <option key={i} value={i + 1}>{i + 1}</option>)}
-          </select></label>
-          <button type="button" className="pill" disabled={running || !engineAvailable} onClick={() => setAttempt(value => value + 1)}>Regenerate from current PDF</button>
-          <button type="button" className="pill" disabled={!drawing} onClick={() => setZoom(value => Math.min(8, value * 1.4))}>Zoom +</button>
-          <button type="button" className="pill" disabled={!drawing} onClick={() => setZoom(value => Math.max(1, value / 1.4))}>Zoom −</button>
-          <button type="button" className="pill" onClick={() => setZoom(1)}>Fit</button>
-          <button type="button" className="pill" aria-pressed={compare} onClick={() => setCompare(value => !value)}>Compare original</button>
-        </div></div>
-    </AdjustableTopRow>
-    <p className="live-wireframe-notice"><strong>Live 2D source outlines—not a reconstructed 3D building or a quantity takeoff.</strong> Uses local Python extraction when connected. Heights, walls and roof faces are not inferred.</p>
-    <div role="status" className="live-wireframe-status">{running ? "Running Python source extraction on the current drawing…" : drawing ? `${drawing.pathCount.toLocaleString()} paths · ${drawing.counts.segments.toLocaleString()} source segments · ${drawing.widthPt.toFixed(2)} × ${drawing.heightPt.toFixed(2)} page points` : "No live geometry available."}</div>
-    {error && <p role="alert" className="live-wireframe-notice">{error} Your drawing and saved jobs are unchanged.</p>}
-    {drawing?.status === "unsupported" && <p className="live-wireframe-notice">No supported vector paths were found on this page. Scanned images need tracing; no substitute building has been generated.</p>}
-    {drawing && <p className="live-wireframe-notice">Omitted objects: {omissions || "none reported"}. Outlines preserve curves but not fills, text, clipping or image content. These omissions can make the drawing incomplete.</p>}
-    <div className="live-wireframe-panes" data-compare={compare}>
-      <div className="live-wireframe-canvas">
-        {drawing && paths.length > 0 && <svg role="img" aria-label={`Live extracted wireframe, ${source.name}, page ${page}`} viewBox={`0 0 ${drawing.widthPt} ${drawing.heightPt}`}
-          style={{ width: `${zoom * 100}%`, height: `${zoom * 100}%` }} data-path-count={paths.length}>
-          <g fill="none" stroke="currentColor" strokeWidth={0.55} strokeLinecap="round" strokeLinejoin="round">{paths.map(path => <path key={path.id} d={path.d} />)}</g>
-        </svg>}
+
+  const drawingPage = drawing?.pages[0];
+  const paths = useMemo(
+    () => drawingPage?.paths.map((path) => ({ id: path.id, d: pathData(path) })) ?? [],
+    [drawingPage],
+  );
+  const omissions = drawingPage
+    ? Object.entries(drawingPage.omissions)
+        .filter(([, count]) => count > 0)
+        .map(([name, count]) => `${name}: ${count}`)
+        .join(" · ")
+    : "";
+  const tracedPage = trace?.selection.page;
+  const modelMessage = trace
+    ? `Sheet ${trace.selection.page} · ${trace.scene.summary.wallRuns} wall runs · ${trace.scene.summary.openings} openings · ${trace.scene.summary.calibration?.value ?? "verified scale"} verified`
+    : undefined;
+
+  return (
+    <section
+      className="live-wireframe"
+      aria-label="Current project automatic plan model"
+      data-live-status={
+        running ? "running" : traceError ? "error" : (trace?.scene.summary.status ?? "idle")
+      }
+      data-job-id={jobId}
+      data-source-sha256={source.sha256}
+      data-document-id={source.documentId}
+      data-page={tracedPage ?? page}
+    >
+      <AdjustableTopRow id="live-wireframe" label="Automatic plan model controls" minHeight={88}>
+        <div className="live-wireframe-heading">
+          <div>
+            <strong>{jobName}</strong>
+            <div>
+              {source.name} ·{" "}
+              {tracedPage
+                ? `Plan sheet ${tracedPage} of ${pageCount}`
+                : `Sheet ${page} of ${pageCount}`}
+            </div>
+          </div>
+          <div className="live-wireframe-controls">
+            <label>
+              Source page{" "}
+              <select
+                aria-label="Plan source page"
+                value={page}
+                onChange={(event) => useStudio.getState().setSheet(Number(event.target.value) - 1)}
+              >
+                {Array.from({ length: Math.min(pageCount, 100) }, (_, i) => (
+                  <option key={i} value={i + 1}>
+                    {i + 1}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <button
+              type="button"
+              className="pill"
+              aria-pressed={viewMode === "model"}
+              onClick={() => setViewMode("model")}
+            >
+              Interactive 3D
+            </button>
+            <button
+              type="button"
+              className="pill"
+              aria-pressed={viewMode === "outlines"}
+              onClick={() => setViewMode("outlines")}
+            >
+              2D source lines
+            </button>
+            <button
+              type="button"
+              className="pill"
+              disabled={running || !engineAvailable}
+              onClick={() => setAttempt((value) => value + 1)}
+            >
+              Regenerate from current PDF
+            </button>
+            {viewMode === "outlines" && (
+              <>
+                <button
+                  type="button"
+                  className="pill"
+                  disabled={!drawingPage}
+                  onClick={() => setZoom((value) => Math.min(8, value * 1.4))}
+                >
+                  Zoom +
+                </button>
+                <button
+                  type="button"
+                  className="pill"
+                  disabled={!drawingPage}
+                  onClick={() => setZoom((value) => Math.max(1, value / 1.4))}
+                >
+                  Zoom −
+                </button>
+                <button type="button" className="pill" onClick={() => setZoom(1)}>
+                  Fit
+                </button>
+                <button
+                  type="button"
+                  className="pill"
+                  aria-pressed={compare}
+                  onClick={() => setCompare((value) => !value)}
+                >
+                  Compare original
+                </button>
+              </>
+            )}
+          </div>
+        </div>
+      </AdjustableTopRow>
+      <p className="live-wireframe-notice">
+        <strong>Automatic, source-linked 3D from the drawing’s own vector plan marks.</strong>{" "}
+        Python scans calibrated sheets, traces wall bands and openings, then builds an orbitable
+        wireframe. Model heights are display assumptions and never change takeoff quantities.
+      </p>
+      <div role="status" className="live-wireframe-status">
+        {running
+          ? phase === "tracing"
+            ? "Checking drawing scales and tracing plan sheets with the local Python engine…"
+            : "Building the 2D source outline for the selected plan sheet…"
+          : trace
+            ? `Plan sheet ${trace.selection.page} · ${trace.scene.summary.wallRuns} wall runs · ${trace.scene.summary.openings} openings · ${trace.scene.summary.objects} source-linked objects · ${trace.scene.summary.calibration?.value ?? "verified scale"} verified calibration${trace.selection.mode === "automatic" ? ` · automatically selected from ${trace.selection.checkedPages} calibrated sheets` : ""}`
+            : "No automatic 3D plan model is available."}
       </div>
-      {compare && <div className="live-wireframe-original"><DocumentPreview binary={source} pageIndex={page - 1} /></div>}
-    </div>
-    <details className="live-wireframe-notice"><summary>Source identity and limits</summary><code>{source.sha256}</code><p>Job {jobId} · document {source.documentId}. Changing job, document or sheet discards the previous result. This connection is currently available in the local development app; desktop packaging and hosted deployment are not qualified.</p></details>
-  </section>;
+      {traceError && (
+        <p role="alert" className="live-wireframe-notice">
+          {traceError} The original drawing and quantity takeoff are unchanged.
+        </p>
+      )}
+      {outlineError && (
+        <p role="status" className="live-wireframe-notice">
+          The interactive model is ready; the optional 2D outline could not be generated:{" "}
+          {outlineError}
+        </p>
+      )}
+
+      {viewMode === "model" && trace && (
+        <div className="live-wireframe-model">
+          <SourceModelViewer
+            mode="plan-trace"
+            model={trace.model}
+            planName={source.name}
+            modelRevision={trace.selection.page}
+            message={modelMessage}
+          />
+          <details className="live-wireframe-notice">
+            <summary>How this model was generated</summary>
+            <p>
+              {trace.scene.summary.method}. Source PDF: <code>{source.sha256}</code>. Sheet{" "}
+              {trace.selection.page} uses{" "}
+              {trace.scene.summary.calibration?.value ?? "verified scale"}; calibration is verified
+              by the deterministic X-Ray engine.
+            </p>
+            <p>{trace.scene.assumptions.join(" ")}</p>
+          </details>
+        </div>
+      )}
+      {viewMode === "model" && !trace && (
+        <div className="live-wireframe-empty" role="status">
+          <p className="kicker">Interactive model</p>
+          <h2>{running ? "Tracing your drawing" : "No source-linked model to show"}</h2>
+          <p>
+            {running
+              ? "The Python engine is finding a calibrated plan sheet and tracing its wall geometry."
+              : (traceError ??
+                "The drawing produced no traceable plan geometry. Switch to 2D source lines to inspect what the engine could read.")}
+          </p>
+        </div>
+      )}
+      {viewMode === "outlines" && (
+        <>
+          <div role="status" className="live-wireframe-status">
+            {drawing
+              ? `${drawing.pages[0].pathCount.toLocaleString()} paths · ${drawing.pages[0].counts.segments.toLocaleString()} source segments · ${drawing.pages[0].widthPt.toFixed(2)} × ${drawing.pages[0].heightPt.toFixed(2)} page points`
+              : running
+                ? "Waiting for the 2D source outline…"
+                : "No 2D source outline available."}
+          </div>
+          {traceError && !drawing && (
+            <p role="alert" className="live-wireframe-notice">
+              {traceError}
+            </p>
+          )}
+          {drawingPage?.status === "unsupported" && (
+            <p className="live-wireframe-notice">
+              No supported vector paths were found on this page. Scanned images need tracing; no
+              substitute building has been generated.
+            </p>
+          )}
+          {drawingPage && (
+            <p className="live-wireframe-notice">
+              Omitted objects: {omissions || "none reported"}. Outlines preserve curves but not
+              fills, text, clipping or image content. These omissions can make the drawing
+              incomplete.
+            </p>
+          )}
+          <div className="live-wireframe-panes" data-compare={compare}>
+            <div className="live-wireframe-canvas">
+              {drawingPage && paths.length > 0 && (
+                <svg
+                  role="img"
+                  aria-label={`Live extracted wireframe, ${source.name}, page ${drawingPage.page}`}
+                  viewBox={`0 0 ${drawingPage.widthPt} ${drawingPage.heightPt}`}
+                  style={{ width: `${zoom * 100}%`, height: `${zoom * 100}%` }}
+                  data-path-count={paths.length}
+                >
+                  <g
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth={0.55}
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    {paths.map((path) => (
+                      <path key={path.id} d={path.d} />
+                    ))}
+                  </g>
+                </svg>
+              )}
+            </div>
+            {compare && (
+              <div className="live-wireframe-original">
+                <DocumentPreview binary={source} pageIndex={(drawingPage?.page ?? page) - 1} />
+              </div>
+            )}
+          </div>
+        </>
+      )}
+      <details className="live-wireframe-notice">
+        <summary>Source identity and limits</summary>
+        <code>{source.sha256}</code>
+        <p>
+          Job {jobId} · document {source.documentId}. The deterministic plan tracer requires a
+          verified scale and vector wall marks. Curved walls, room names, roof geometry and some
+          symbols are not reconstructed; inferred heights remain presentation-only. The model does
+          not modify takeoff quantities.
+        </p>
+      </details>
+    </section>
+  );
 }

@@ -1,0 +1,166 @@
+import { z } from "zod";
+import type { PlanBinary } from "./documentContract.ts";
+import { parseSourceBuilding, type SourceBuilding } from "./sourceBuilding.ts";
+import { parsePresentationModel, type PresentationModel } from "./sourceModel.ts";
+
+const resultSchema = z
+  .object({
+    schema: z.literal("xray.plan-trace-result/v1"),
+    selection: z
+      .object({
+        mode: z.enum(["automatic", "selected"]),
+        page: z.number().int().min(1).max(100),
+        checkedPages: z.number().int().positive().max(20),
+        traceablePages: z.number().int().positive().max(20),
+        failedPages: z.number().int().nonnegative().max(20),
+      })
+      .strict(),
+    scene: z.unknown(),
+  })
+  .strict();
+
+export type PlanTraceSelection = z.infer<typeof resultSchema>["selection"];
+export type LivePlanTrace = {
+  selection: PlanTraceSelection;
+  scene: SourceBuilding;
+  model: PresentationModel;
+};
+
+/** Convert the tracers' Y-up cuboid meshes into the source-model viewer's Z-up box contract. */
+export function sourceBuildingToPresentationModel(scene: SourceBuilding): PresentationModel {
+  const counts: Record<string, number> = {};
+  const objects = scene.objects.map((part) => {
+    const minimum = [Infinity, Infinity, Infinity],
+      maximum = [-Infinity, -Infinity, -Infinity];
+    for (let offset = 0; offset < part.positions.length; offset += 3) {
+      for (let axis = 0; axis < 3; axis++) {
+        minimum[axis] = Math.min(minimum[axis], part.positions[offset + axis]);
+        maximum[axis] = Math.max(maximum[axis], part.positions[offset + axis]);
+      }
+    }
+    const [x0, y0, z0, x1, y1, z1] = [
+      minimum[0],
+      minimum[1],
+      minimum[2],
+      maximum[0],
+      maximum[1],
+      maximum[2],
+    ];
+    const ref = part.sourceRefs[0]!;
+    counts[part.category] = (counts[part.category] ?? 0) + 1;
+    return {
+      nodeId: part.id,
+      type: part.category,
+      trade: "plan-trace",
+      heightTier: "needs-human" as const,
+      // PresentationModel's viewer uses X/Y as plan axes and Z as vertical.
+      box: [x0, z0, y0, x1, z1, y1] as [number, number, number, number, number, number],
+      source: {
+        id: `page-${ref.page}:${part.id}`,
+        layer: part.category,
+        path: [],
+        attributes: {
+          page: ref.page,
+          region: ref.region,
+          evidenceState: part.evidenceState,
+          note: ref.note,
+          sourceLabel: part.label,
+        },
+      },
+    };
+  });
+  const model = parsePresentationModel({
+    schema: "xray.presentation-model/v1",
+    source: { sha256: scene.source.sha256, name: scene.source.name, units: scene.units },
+    coordinateSystem:
+      "Viewer Z-up mapping of the automatic source-building Y-up scene; source page points remain linked in each part.",
+    presentationOnly: true,
+    heightBasis: "assumed",
+    heightNote:
+      "Wall height and opening head/sill heights are presentation assumptions. No geometry changes takeoff quantities.",
+    bounds: {
+      min: [scene.bounds.min[0], scene.bounds.min[2], scene.bounds.min[1]],
+      max: [scene.bounds.max[0], scene.bounds.max[2], scene.bounds.max[1]],
+    },
+    objects,
+    byType: counts,
+    roundtrip: { ok: true, byType: counts, mismatches: {} },
+  });
+  if (!model)
+    throw Error(
+      "The automatic plan trace could not be converted into a safe interactive 3D model.",
+    );
+  return model;
+}
+
+function encodeBase64(bytes: Uint8Array): string {
+  let binary = "";
+  for (let offset = 0; offset < bytes.length; offset += 16_384)
+    binary += String.fromCharCode(...bytes.subarray(offset, offset + 16_384));
+  return btoa(binary);
+}
+
+/** Run a bounded, deterministic local-Python trace on this source; null page discovers the plan sheet. */
+export async function generatePlanTrace(
+  source: PlanBinary,
+  page: number | null,
+  signal?: AbortSignal,
+  fetcher: typeof fetch = fetch,
+): Promise<LivePlanTrace> {
+  signal?.throwIfAborted();
+  if (source.kind !== "pdf" || source.bytes.length === 0 || source.bytes.length > 30 * 1024 * 1024)
+    throw Error("Automatic 3D plan tracing supports PDFs up to 30 MB.");
+  if (page !== null && (!Number.isInteger(page) || page < 1 || page > 100))
+    throw Error("Choose a supported source page (1–100).");
+  const bytes = Uint8Array.from(source.bytes);
+  const digest = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)), (value) =>
+    value.toString(16).padStart(2, "0"),
+  ).join("");
+  if (digest !== source.sha256 || bytes.length !== source.sizeBytes)
+    throw Error("PDF bytes do not match the current document identity.");
+  signal?.throwIfAborted();
+  const deadline = AbortSignal.timeout(125_000);
+  const response = await fetcher("/api/plan-trace", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    signal: signal ? AbortSignal.any([signal, deadline]) : deadline,
+    body: JSON.stringify({
+      pdfBase64: encodeBase64(bytes),
+      sha256: source.sha256,
+      name: source.name,
+      ...(page === null ? {} : { page }),
+    }),
+  });
+  const text = await response.text();
+  signal?.throwIfAborted();
+  if (text.length > 14 * 1024 * 1024)
+    throw Error("The automatic model exceeds its safe result size.");
+  let raw: unknown;
+  try {
+    raw = JSON.parse(text);
+  } catch {
+    throw Error("The local Python plan tracer returned no valid scene.");
+  }
+  if (!response.ok) {
+    const error = z.object({ error: z.string().max(1000) }).safeParse(raw);
+    throw Error(
+      error.success
+        ? error.data.error
+        : "Automatic plan tracing failed; no example model was substituted.",
+    );
+  }
+  const output = resultSchema.parse(raw);
+  const scene = parseSourceBuilding(output.scene);
+  if (
+    scene.source.sha256 !== source.sha256 ||
+    scene.source.pageCount > 100 ||
+    !scene.sourceSheets.some((sheet) => sheet.page === output.selection.page) ||
+    scene.objects.some((part) =>
+      part.sourceRefs.some((ref) => ref.page !== output.selection.page),
+    ) ||
+    (page === null && output.selection.mode !== "automatic") ||
+    (page !== null && (output.selection.mode !== "selected" || output.selection.page !== page))
+  )
+    throw Error("The generated scene does not belong to this drawing and page.");
+  return { selection: output.selection, scene, model: sourceBuildingToPresentationModel(scene) };
+}
