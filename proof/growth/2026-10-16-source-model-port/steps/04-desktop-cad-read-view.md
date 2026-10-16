@@ -8,7 +8,8 @@ source-bound.
 
 ## Source change
 
-- Commit: `cf05ff91` — `feat(studio): connect CAD source model to desktop viewer`.
+- Main implementation: `cf05ff91` — `feat(studio): connect CAD source model to desktop viewer`.
+- Host rustfmt follow-up: `20fdf521` — `style(host): format CAD read-view bridge`.
 - Python: `engine/python/xray/cad_view.py` returns the hash-bound model beside
   the CAD sheet and takeoff; `engine/python/xray/cli.py` adds the bounded
   `read-view --request-stdin --result` sidecar command.

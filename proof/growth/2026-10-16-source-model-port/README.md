@@ -23,6 +23,7 @@ reference; its implementation files were not copied into this checkout.
 - Source model/CLI: `081e6947`.
 - Needle router: `1316e7bc`.
 - Viewer plus desktop CAD read-view: `cf05ff91`.
+- Host formatting follow-up: `20fdf521`.
 
 The targeted ports were applied on the verified tree; the old branch's 263
 commits were not merged over it. The reviewed `-s ours` ancestry merge keeps the
