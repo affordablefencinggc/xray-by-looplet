@@ -103,6 +103,22 @@ From the old repo's three commits:
 | `55c8536` | `scale.ts`, `takeoffResult.ts`, `viewMap.ts`, `crmBridge.ts` rewrite, `api.takeoff.ts`, `SourceDrawingViewer.tsx` | **Superseded.** Equivalents exist in recovery: `printedScale.ts` + `applyCadViewScale`, `takeoffResult.ts`, `cadViewMap.ts`, `api.cad-view.ts`. The recovery `crmBridge.ts` is already the unpriced version (the old one removed a hard-coded $45/lm price) |
 | `1446db4` | Windows test-gate glob fix, ledgers | Not needed: recovery's own gate runs all script tests on Windows (exit 0) |
 
+### 6b. Correction: the old repo's four EARLIER commits (not mine) are mostly NOT in recovery
+
+The old repo is a shallow clone of the same project: its history joins the recovery line at `ee4372e`, then has **7 commits of its own**: my three above plus four from the Needle bridge branch (`c4ada483`, `137e8db1`, `dd303b77`, `83aee603`, 2026-10-14). Compared file by file against the integrated result:
+
+| Old-only file | State in the integrated result | Why it matters |
+| --- | --- | --- |
+| `engine/python/xray/presentation_model.py` + test, and `cli.py --model` | **MISSING** | Builds a source-linked 3D presentation model **from a drawing's own takeoff symbols** (heights given or marked as display assumptions; never feeds quantities). This is the closest existing answer to "Visualise should show *this* document" |
+| `src/studio/sourceModel.ts` + test, `SourceModelViewer.tsx` | **MISSING** | Zod schema and a Three.js instanced viewer for that model |
+| `engine/server/needle_router.py`, `requirements-needle.txt`, `test_needle_router.py`, `mcp_server.py` edits | **MISSING** | Guarded tool router for the MCP server: proposes one existing action, never executes it, telemetry forced off |
+| `engine/host/src/lib.rs`, `src-tauri/src/lib.rs` edits | **MISSING** | Host plumbing for the model and `read_view` (see above) |
+| `APP-FINISH-LEDGER.md` | missing | Old verification ledger; documentation only |
+| `scale.ts`, `viewMap.ts`, `SourceDrawingViewer.tsx`, `projectPersistence.ts`, `assistant.ts`, `api.takeoff.ts` | missing, **superseded** | Recovery has its own: `printedScale.ts`/`applyCadViewScale`, `cadViewMap.ts`, `DocumentPreview`, `persistence.ts`, `assistant/`, `api.cad-view.ts` |
+| `viewpdf.py`, `takeoffResult.ts`, `SourceBuildingViewer.tsx`, `sourceBuilding.ts`, `demo-house.dxf` | present but **different** | Recovery's versions are later and extended |
+
+So the earlier line in this document and in my notes that "everything useful was ported" was wrong. The presentation model, its viewer and the Needle router still exist only on `codex/xray-needle-engine-bridge`. They must be ported on purpose, not dropped by the final reconcile.
+
 Other:
 - Investor images: **dropped at your request.** Files remain at `C:\workspace\screenshots\investor\` (outside every repo, uncommitted).
 - Visualise showing the wrong building and `/floor-lab` not following the document: diagnosed (section 7), **not built by me**, because the other agent's uncommitted work already addresses it.
