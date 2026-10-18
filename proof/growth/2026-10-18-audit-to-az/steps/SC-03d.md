@@ -19,3 +19,11 @@
 ## A–Z tracking and limits
 
 This presentation repair does not complete a new acceptance requirement and does not add an A–Z tick. D-09 remains checked from its earlier, separate revision-lineage evidence. This slice does not claim a production build, native build, or deployment qualification. The existing local development preview remained running.
+
+## Follow-up — Responsive Project dialog width (2026-10-18)
+
+The source drawing register was still constrained by the generic 680px Project-dialog rule, which left its intended two-column content squeezed. The register gets a responsive 1180px desktop maximum while the separate compact Project dialog retains its 680px maximum.
+
+Verification: the isolated browser session used only `Synthetic-A101-P1.svg`. At 1280×800, the Project dialog is 1178px wide and the register is 1128px wide, split into two columns (419.484px / 658.516px); both have matching client and scroll widths. The 18×18px radio controls are left aligned with a 9px label gap. The alternate dark skin resolves to the app's charcoal and light-text tokens. Browser errors: none. The current desktop and dark desktop captures are `evidence-sc-03d-ui-repair-latest/project-register-wide-desktop.png` and `project-register-dark-desktop.png`; the corresponding measurements are in `evidence-sc-03d-ui-repair-latest/browser-results.json`.
+
+This layout follow-up does not satisfy a product acceptance row, so no A–Z checkbox changes. The host preview remained running. No production or native build was run for this CSS-only follow-up.
