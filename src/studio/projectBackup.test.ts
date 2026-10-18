@@ -1,6 +1,8 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
+import { Buffer } from "node:buffer";
 import { createDefaultJob, type FencingJob } from "./domain.ts";
+import { MAX_PLAN_PAGES } from "./documentContract.ts";
 import { inspectPlanBytes } from "./documents.ts";
 import { importPhotoFile } from "./evidence.ts";
 import { captureDocumentWorkspace, restoreDocumentWorkspace } from "./documentWorkspaces.ts";
@@ -9,6 +11,20 @@ import { changeAuthoredSheets, reviewAuthoredSheetArchive } from "./architect/au
 import { createSheetLifecycle, changeSheetLifecycle, sheetSourceIdentity } from "./sheetLifecycle.ts";
 import { emptyPriceBookLibrary } from "./pricing/priceBooks.ts";
 import { BACKUP_FORMAT, backupContents, backupDigest, captureProjectBackup, decodeBackupBytes, emptyBackupRecords, parseProjectBackup, validateProjectBackup, type BackupCapturePort } from "./projectBackup.ts";
+import { browserRestorePorts } from "./workspaceRestoreStorage.ts";
+
+function minimalPdf(pageCount: number) {
+  const pages = Array.from({ length: pageCount }, (_, index) => {
+    const id = index + 3;
+    return `${id} 0 obj\n<< /Type /Page /Parent 2 0 R >>\nendobj`;
+  });
+  const kids = pages.map((_, index) => `${index + 3} 0 R`).join(" ");
+  return new TextEncoder().encode([
+    "%PDF-1.4", "1 0 obj", "<< /Type /Catalog /Pages 2 0 R >>", "endobj", "2 0 obj",
+    `<< /Type /Pages /Kids [${kids}] /Count ${pageCount} >>`, "endobj", ...pages,
+    "trailer", "<< /Root 1 0 R >>", "%%EOF",
+  ].join("\n"));
+}
 
 async function fixture() {
   const first = await inspectPlanBytes({ name: "Site.svg", bytes: new TextEncoder().encode('<svg xmlns="http://www.w3.org/2000/svg"><path d="M0 0L10 0"/></svg>'), source: "web" });
@@ -101,6 +117,33 @@ describe("portable main workspace backups", () => {
     await assert.rejects(validateProjectBackup(page), /verification/);
     const kind = structuredClone(value); kind.job.documents[0].kind = "pdf";
     await assert.rejects(validateProjectBackup(kind), /verification/);
+  });
+  it("rejects an oversized original before the restore port opens the IndexedDB asset store", async () => {
+    const { value } = await fixture();
+    const oversized = structuredClone(value);
+    const original = oversized.job.documents[0]!;
+    const inspected = await inspectPlanBytes({ name: "Site.pdf", bytes: minimalPdf(MAX_PLAN_PAGES + 1), source: "web" });
+    inspected.revision.id = original.id;
+    inspected.binary.documentId = original.id;
+    oversized.job.documents[0] = inspected.revision;
+    oversized.job.documentWorkspaces![original.id]!.sourceSha256 = inspected.binary.sha256;
+    const asset = oversized.assets.find(item => item.kind === "plan" && item.id === original.id)!;
+    asset.name = inspected.binary.name;
+    asset.mimeType = inspected.binary.mimeType;
+    asset.sha256 = inspected.binary.sha256;
+    asset.bytesBase64 = Buffer.from(inspected.binary.bytes).toString("base64");
+
+    const previousIndexedDb = Object.getOwnPropertyDescriptor(globalThis, "indexedDB");
+    let opens = 0;
+    Object.defineProperty(globalThis, "indexedDB", { configurable: true,
+      value: { open: () => { opens++; throw Error("Unexpected IndexedDB access."); } } as unknown as IDBFactory });
+    try {
+      await assert.rejects(browserRestorePorts().ensureAssets(JSON.stringify(oversized)), new RegExp(`exceeds the ${MAX_PLAN_PAGES}-page storage limit`));
+      assert.equal(opens, 0, "invalid backup must be rejected before the restore asset store opens");
+    } finally {
+      if (previousIndexedDb) Object.defineProperty(globalThis, "indexedDB", previousIndexedDb);
+      else Reflect.deleteProperty(globalThis, "indexedDB");
+    }
   });
   it("rejects invalid encoding, future formats and unexpected top-level data", async () => {
     const { value } = await fixture();

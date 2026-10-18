@@ -1,5 +1,6 @@
 import {
   MAX_PLAN_BYTES,
+  MAX_PLAN_PAGES,
   PLAN_CONTENT_DB,
   PLAN_CONTENT_STORE,
   type ImportedPlan,
@@ -7,7 +8,7 @@ import {
   type StoredPlanContent,
   type SupportedPlanKind,
 } from "./documentContract.ts";
-import type { DocumentRevision } from "./domain.ts";
+import { documentRevisionSchema, type DocumentRevision } from "./domain.ts";
 
 const MIME_BY_KIND: Record<SupportedPlanKind, string> = {
   pdf: "application/pdf",
@@ -42,6 +43,105 @@ export class PlanInspectionError extends Error {
     this.name = "PlanInspectionError";
     this.code = code;
   }
+}
+
+/** Verify the revision and binary metadata agree before writing source bytes to shared origin storage. */
+export function isPlanMimeType(kind: unknown, mimeType: unknown): kind is SupportedPlanKind {
+  return (
+    (kind === "pdf" || kind === "dxf" || kind === "svg" || kind === "dwg") &&
+    mimeType === MIME_BY_KIND[kind]
+  );
+}
+
+/** Validate the complete revision and return a synchronous snapshot of mutable import data. */
+export async function validateImportedPlan(imported: ImportedPlan): Promise<ImportedPlan> {
+  const revisionResult = documentRevisionSchema.safeParse(imported?.revision);
+  const sourceBinary = imported?.binary;
+  if (!revisionResult.success || !sourceBinary || !(sourceBinary.bytes instanceof Uint8Array)) {
+    throw new Error("The imported plan metadata is invalid. The source was not saved.");
+  }
+  const revision = revisionResult.data;
+  const binary = {
+    documentId: sourceBinary.documentId,
+    name: sourceBinary.name,
+    kind: sourceBinary.kind,
+    mimeType: sourceBinary.mimeType,
+    sizeBytes: sourceBinary.sizeBytes,
+    sha256: sourceBinary.sha256,
+    // Copy before the first await so callers cannot mutate the bytes while WebCrypto hashes them.
+    bytes: new Uint8Array(sourceBinary.bytes),
+  };
+  const expectedMimeType = MIME_BY_KIND[binary.kind];
+  if (
+    !expectedMimeType ||
+    typeof binary.documentId !== "string" ||
+    binary.documentId.length === 0 ||
+    typeof binary.name !== "string" ||
+    binary.name.length === 0 ||
+    binary.name.length > 300 ||
+    binary.name.trim() !== binary.name ||
+    revision.id !== binary.documentId ||
+    revision.name !== binary.name ||
+    revision.kind !== binary.kind ||
+    revision.sha256 !== binary.sha256 ||
+    binary.mimeType !== expectedMimeType ||
+    !Number.isSafeInteger(binary.sizeBytes) ||
+    binary.sizeBytes <= 0 ||
+    binary.sizeBytes > MAX_PLAN_BYTES ||
+    typeof revision.pageCount !== "number" ||
+    !Number.isSafeInteger(revision.pageCount) ||
+    revision.pageCount < 1 ||
+    binary.bytes.byteLength !== binary.sizeBytes
+  ) {
+    throw new Error("The imported plan metadata does not match its source. The source was not saved.");
+  }
+  if (revision.source === "sample" || (revision.cadView !== undefined && revision.kind !== "dxf")) {
+    throw new Error("The imported plan revision is not a supported source. The source was not saved.");
+  }
+  if (revision.sha256 === null || revision.pageCount === null) {
+    throw new Error("The imported plan revision is missing its source hash or page count. The source was not saved.");
+  }
+  if (revision.pageCount > MAX_PLAN_PAGES) {
+    throw new Error(`The imported plan exceeds the ${MAX_PLAN_PAGES}-page storage limit. The source was not saved.`);
+  }
+  if (kindFromName(binary.name) !== binary.kind || detectKind(binary.bytes) !== binary.kind) {
+    throw new Error("The imported plan name or bytes do not match the declared file format. The source was not saved.");
+  }
+  const actualPageCount = binary.kind === "pdf" ? await countPdfPages(binary.bytes) : 1;
+  if (revision.pageCount !== actualPageCount) {
+    throw new Error("The imported plan page count does not match its source. The source was not saved.");
+  }
+  if (await hashBytes(binary.bytes) !== binary.sha256) {
+    throw new Error("The imported plan bytes do not match their SHA-256 identity. The source was not saved.");
+  }
+  return {
+    revision,
+    binary,
+    takeoff: imported.takeoff ?? null,
+    note: imported.note,
+  };
+}
+
+/** Validate before writing, with a hook for the workbench's stale-selection guard. */
+export async function persistImportedPlanContent(
+  imported: ImportedPlan,
+  store: PlanContentStore,
+  beforeWrite?: (validated: ImportedPlan) => void,
+): Promise<ImportedPlan> {
+  const validated = await validateImportedPlan(imported);
+  const { binary } = validated;
+  const source = binary.bytes;
+  const bytes = source.buffer.slice(source.byteOffset, source.byteOffset + source.byteLength) as ArrayBuffer;
+  await store.put({
+    documentId: binary.documentId,
+    name: binary.name,
+    kind: binary.kind,
+    mimeType: binary.mimeType,
+    sizeBytes: binary.sizeBytes,
+    sha256: binary.sha256,
+    bytes,
+  }, () => beforeWrite?.(validated));
+  return validated;
 }
 
 export async function inspectPlanBytes(
@@ -305,17 +405,18 @@ export function createBrowserPlanStore(): PlanContentStore {
   const transact = async <T>(
     mode: IDBTransactionMode,
     operation: string,
-    issue: (store: IDBObjectStore, setResult: (value: T) => void) => void,
+    issue: (store: IDBObjectStore, setResult: (value: T) => void, abort: (error: Error) => void) => void,
   ): Promise<T> => {
     const db = await open();
     return new Promise<T>((resolve, reject) => {
       let result: T;
       let failed = false;
+      let abortReason: Error | null = null;
       const transaction = db.transaction(PLAN_CONTENT_STORE, mode);
       const fail = () => {
         if (failed) return;
         failed = true;
-        reject(new Error(`Could not ${operation} plan content: ${transaction.error?.message ?? "the browser storage transaction failed"}`));
+        reject(abortReason ?? new Error(`Could not ${operation} plan content: ${transaction.error?.message ?? "the browser storage transaction failed"}`));
       };
       transaction.onabort = fail;
       transaction.onerror = fail;
@@ -323,9 +424,14 @@ export function createBrowserPlanStore(): PlanContentStore {
         if (!failed) resolve(result);
       };
       try {
-        issue(transaction.objectStore(PLAN_CONTENT_STORE), (value) => {
-          result = value;
-        });
+        issue(
+          transaction.objectStore(PLAN_CONTENT_STORE),
+          (value) => { result = value; },
+          (error) => {
+            abortReason = error;
+            transaction.abort();
+          },
+        );
       } catch (error) {
         failed = true;
         transaction.abort();
@@ -352,11 +458,33 @@ export function createBrowserPlanStore(): PlanContentStore {
         };
       });
     },
-    async put(content) {
-      await transact<void>("readwrite", "save", (store, setResult) => {
-        if (!isStoredPlanContent(content)) throw new Error("the plan content record is invalid");
-        store.put({ ...content, bytes: content.bytes.slice(0) });
-        setResult(undefined);
+    async put(content, beforeWrite) {
+      if (!isStoredPlanContent(content)) throw new Error("Could not save plan content: the plan content record is invalid");
+      // Snapshot every field and the bytes before hashing. Never persist a later view of caller-owned memory.
+      const snapshot: StoredPlanContent = { ...content, bytes: content.bytes.slice(0) };
+      if (await hashBytes(new Uint8Array(snapshot.bytes)) !== snapshot.sha256) {
+        throw new Error("Could not save plan content: the plan bytes do not match their SHA-256 identity");
+      }
+      await transact<void>("readwrite", "save", (store, setResult, abort) => {
+        const request = store.get(snapshot.documentId);
+        request.onsuccess = () => {
+          try {
+            // Check after all asynchronous work, immediately before deciding whether to add bytes.
+            beforeWrite?.();
+          } catch (error) {
+            abort(error instanceof Error ? error : new Error(String(error)));
+            return;
+          }
+          const existing = request.result as StoredPlanContent | undefined;
+          if (existing === undefined) {
+            store.add(snapshot);
+            setResult(undefined);
+          } else if (sameStoredPlanContent(existing, snapshot)) {
+            setResult(undefined);
+          } else {
+            abort(new Error("A different plan source already uses this document ID. The saved source was preserved."));
+          }
+        };
       });
     },
     async remove(documentId) {
@@ -368,15 +496,29 @@ export function createBrowserPlanStore(): PlanContentStore {
   };
 }
 
+function sameStoredPlanContent(left: unknown, right: StoredPlanContent): boolean {
+  if (!isStoredPlanContent(left)) return false;
+  if (
+    left.documentId !== right.documentId ||
+    left.name !== right.name ||
+    left.kind !== right.kind ||
+    left.mimeType !== right.mimeType ||
+    left.sizeBytes !== right.sizeBytes ||
+    left.sha256 !== right.sha256
+  ) return false;
+  const a = new Uint8Array(left.bytes);
+  const b = new Uint8Array(right.bytes);
+  return a.length === b.length && a.every((byte, index) => byte === b[index]);
+}
+
 function isStoredPlanContent(value: unknown): value is StoredPlanContent {
   if (!value || typeof value !== "object") return false;
   const record = value as Partial<StoredPlanContent>;
   return (
     typeof record.documentId === "string" && record.documentId.length > 0 &&
     typeof record.name === "string" && record.name.length > 0 &&
-    (record.kind === "pdf" || record.kind === "dxf" || record.kind === "svg" || record.kind === "dwg") &&
-    typeof record.mimeType === "string" &&
-    Number.isSafeInteger(record.sizeBytes) && Number(record.sizeBytes) >= 0 &&
+    isPlanMimeType(record.kind, record.mimeType) &&
+    Number.isSafeInteger(record.sizeBytes) && Number(record.sizeBytes) > 0 && Number(record.sizeBytes) <= MAX_PLAN_BYTES &&
     typeof record.sha256 === "string" && /^[a-f0-9]{64}$/.test(record.sha256) &&
     record.bytes instanceof ArrayBuffer && record.bytes.byteLength === record.sizeBytes
   );

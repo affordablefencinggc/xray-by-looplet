@@ -38,7 +38,7 @@ DONE (interaction): isolated 54/54-operation browser scenario seeds legacy 68px/
 Files: `src/studio/AdjustableTopRow.tsx`, `src/studio/adjustableTopRow.css`, `src/studio/adjustableTopRow.test.ts`, `scenarios/top-row-layout.json`, and proof under `evidence-sc-02-final/` and `evidence-sc-02-interaction-r10/`.
 Depends on: SC-01.
 Notes: maps AF-52 / U-03 and the user's exact saved-height/seam diagnosis. The focused fix is proven; the broader U-03 checklist item remains partial. The browser run did not use customer material or assert tracing-engine output.
-Commit: pending fresh Jev review and Daniel's checkpoint name.
+Checkpoint names: `top-row-content-fit` covers the saved-height/content-fit portion; `top-row-layout` names the complete SC-02 slice. They were delivered together in one commit: `f21c09af` (`top-row-layout`). Jev approved the exact staged snapshot on 2026-10-18.
 
 ### SC-03 — Project/source identity, drawing register, and revisions [pending]
 
@@ -47,6 +47,15 @@ Files: select by the smallest actual code boundary after SC-02; no predetermined
 Depends on: SC-01; preserve source identity invariants.
 Maps: AF-02, AF-05–AF-09, AF-35, AF-53.
 Commit: —.
+
+#### SC-03a — Conflict-safe plan-content persistence [implementation verified; scoped sub-slice]
+
+DONE (machine): 54 focused document/workspace/evidence/backup tests pass, including stale imports, source-byte and revision snapshots, page-count/hash/kind/MIME checks, conflicting document-ID preservation, and a synthetic 5,001-page PDF rejected by backup parsing before the restore asset loop; TypeScript and diff checks pass.
+DONE (human): non-visual storage boundary; source identity is checked before its bytes are persisted or restored. This sub-slice does not prove project-switch UI flows or browser concurrency.
+Files: `src/studio/documentContract.ts`, `src/studio/documents.ts`, `src/studio/documents.test.ts`, `src/studio/evidenceStore.test.ts`, `src/studio/projectBackup.ts`, `src/studio/projectBackup.test.ts`, `src/studio/store.ts`, `proof/growth/2026-10-18-audit-to-az/steps/SC-03a.md`, its focused test/typecheck evidence, and `walkthrough.md`.
+Depends on: SC-01; preserves source identity invariants.
+Notes: `MAX_PLAN_PAGES` is enforced both for ordinary imports and for plans embedded in portable project backups. The restore-port regression proves the invalid backup is rejected before IndexedDB opens; a direct fake-IndexedDB transaction `add`-count assertion remains outside this sub-slice.
+Checkpoint name: `plan-store-integrity` (Daniel supplied).
 
 ### SC-04 — Calibration, takeoff reconciliation, and evidence exports [pending]
 

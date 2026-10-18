@@ -351,6 +351,10 @@ describe("studio specification and evidence commands", () => {
       bytes: bytes.buffer.slice(0),
     };
     assert.equal((await verifyStoredPlanContent(content, document)).sha256, hash);
+    await assert.rejects(
+      verifyStoredPlanContent({ ...content, mimeType: "application/pdf" }, document),
+      /canonical document metadata/,
+    );
     const corrupt = { ...content, bytes: content.bytes.slice(0) };
     new Uint8Array(corrupt.bytes)[0] ^= 0xff;
     await assert.rejects(verifyStoredPlanContent(corrupt, document), /SHA-256/i);

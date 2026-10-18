@@ -3,8 +3,15 @@ import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
-import { MAX_PLAN_BYTES } from "./documentContract.ts";
-import { inspectPlanBytes, PlanInspectionError } from "./documents.ts";
+import { MAX_PLAN_BYTES, MAX_PLAN_PAGES, PLAN_CONTENT_DB, PLAN_CONTENT_STORE, type StoredPlanContent } from "./documentContract.ts";
+import { useStudio } from "./store.ts";
+import {
+  createBrowserPlanStore,
+  inspectPlanBytes,
+  persistImportedPlanContent,
+  PlanInspectionError,
+  validateImportedPlan,
+} from "./documents.ts";
 
 const encoder = new TextEncoder();
 const at = "2026-09-04T00:00:00.000Z";
@@ -32,6 +39,156 @@ function minimalPdf(pageCount = 2) {
     "<< /Root 1 0 R >>",
     "%%EOF",
   ].join("\n"));
+}
+
+function fakePlanIndexedDb() {
+  let storeCreated = false;
+  let records = new Map<string, StoredPlanContent>();
+  const database = {
+    objectStoreNames: { contains: (name: string) => name === PLAN_CONTENT_STORE && storeCreated },
+    createObjectStore(name: string, options: { keyPath: string }) {
+      assert.equal(name, PLAN_CONTENT_STORE);
+      assert.equal(options.keyPath, "documentId");
+      storeCreated = true;
+      return {};
+    },
+    close() {},
+    transaction(name: string, mode: IDBTransactionMode) {
+      assert.equal(name, PLAN_CONTENT_STORE);
+      const writable = mode === "readwrite";
+      const working = writable ? new Map(records) : records;
+      let pending = 0;
+      let settled = false;
+      let aborted = false;
+      const transaction: Record<string, unknown> = {
+        error: null,
+        oncomplete: null,
+        onabort: null,
+        onerror: null,
+        abort() {
+          if (settled || aborted) return;
+          aborted = true;
+          queueMicrotask(() => (transaction.onabort as (() => void) | null)?.());
+        },
+      };
+      const finish = () => queueMicrotask(() => {
+        if (settled || aborted || pending !== 0) return;
+        settled = true;
+        if (writable) records = working;
+        (transaction.oncomplete as (() => void) | null)?.();
+      });
+      const request = <T,>(operation: () => T) => {
+        pending++;
+        const result: Record<string, unknown> = { result: undefined, error: null, transaction, onsuccess: null, onerror: null };
+        queueMicrotask(() => {
+          if (aborted) { pending--; return; }
+          try {
+            result.result = operation();
+            (result.onsuccess as (() => void) | null)?.();
+          } catch (error) {
+            result.error = error;
+            transaction.error = error;
+            (result.onerror as (() => void) | null)?.();
+            (transaction.onerror as (() => void) | null)?.();
+            (transaction.abort as () => void)();
+          } finally {
+            pending--;
+            if (pending === 0) finish();
+          }
+        });
+        return result;
+      };
+      transaction.objectStore = (storeName: string) => {
+        assert.equal(storeName, PLAN_CONTENT_STORE);
+        return {
+          get: (id: string) => request(() => {
+            const row = working.get(String(id));
+            return row === undefined ? undefined : structuredClone(row);
+          }),
+          add: (row: StoredPlanContent) => request(() => {
+            if (working.has(row.documentId)) throw new Error("ConstraintError");
+            working.set(row.documentId, structuredClone(row));
+          }),
+          put: (row: StoredPlanContent) => request(() => { working.set(row.documentId, structuredClone(row)); }),
+          delete: (id: string) => request(() => { working.delete(String(id)); }),
+        };
+      };
+      return transaction as unknown as IDBTransaction;
+    },
+  };
+  const factory = {
+    open(name: string, version: number) {
+      assert.equal(name, PLAN_CONTENT_DB);
+      assert.equal(version, 1);
+      const request: Record<string, unknown> = { result: null, error: null, onsuccess: null, onupgradeneeded: null, onerror: null, onblocked: null };
+      queueMicrotask(() => {
+        request.result = database;
+        (request.onupgradeneeded as (() => void) | null)?.();
+        (request.onsuccess as (() => void) | null)?.();
+      });
+      return request as unknown as IDBOpenDBRequest;
+    },
+  };
+  return factory as unknown as IDBFactory;
+}
+
+async function withFakePlanIndexedDb<T>(run: () => Promise<T>): Promise<T> {
+  const previous = Object.getOwnPropertyDescriptor(globalThis, "indexedDB");
+  Object.defineProperty(globalThis, "indexedDB", { configurable: true, value: fakePlanIndexedDb() });
+  try {
+    return await run();
+  } finally {
+    if (previous) Object.defineProperty(globalThis, "indexedDB", previous);
+    else Reflect.deleteProperty(globalThis, "indexedDB");
+  }
+}
+
+async function withPausedDigest<T>(
+  callToPause: number,
+  run: (pause: { entered: Promise<void>; release: () => void }) => Promise<T>,
+): Promise<T> {
+  const originalCrypto = globalThis.crypto;
+  const cryptoDescriptor = Object.getOwnPropertyDescriptor(globalThis, "crypto");
+  const originalDigest = originalCrypto.subtle.digest.bind(originalCrypto.subtle);
+  let digestCount = 0;
+  let markPaused!: () => void;
+  let releaseDigest!: () => void;
+  const entered = new Promise<void>((resolve) => { markPaused = resolve; });
+  const gate = new Promise<void>((resolve) => { releaseDigest = resolve; });
+  const cryptoWithPausedDigest = {
+    subtle: {
+      digest: async (algorithm: AlgorithmIdentifier, data: BufferSource) => {
+        digestCount += 1;
+        if (digestCount === callToPause) {
+          markPaused();
+          await gate;
+        }
+        return originalDigest(algorithm, data);
+      },
+    },
+  } as unknown as Crypto;
+  Object.defineProperty(globalThis, "crypto", { configurable: true, value: cryptoWithPausedDigest });
+  try {
+    return await run({ entered, release: () => releaseDigest() });
+  } finally {
+    releaseDigest();
+    if (cryptoDescriptor) Object.defineProperty(globalThis, "crypto", cryptoDescriptor);
+    else Reflect.deleteProperty(globalThis, "crypto");
+  }
+}
+
+function planContent(documentId: string, name: string, value: string): StoredPlanContent {
+  const source = bytes(value);
+  const data = source.buffer.slice(source.byteOffset, source.byteOffset + source.byteLength) as ArrayBuffer;
+  return {
+    documentId,
+    name,
+    kind: "svg",
+    mimeType: "image/svg+xml",
+    sizeBytes: data.byteLength,
+    sha256: createHash("sha256").update(source).digest("hex"),
+    bytes: data,
+  };
 }
 
 describe("inspectPlanBytes", () => {
@@ -134,6 +291,270 @@ describe("inspectPlanBytes", () => {
       const plan = await inspectPlanBytes({ name, bytes: new Uint8Array(await readFile(path)), source: "web" }, at);
       assert.equal(plan.revision.pageCount, expectedPages, name);
       assert.equal(plan.revision.sha256?.length, 64, name);
+    }
+  });
+});
+
+describe("plan source identity protection", () => {
+  it("accepts an identical saved source but rejects conflicting content without replacing it", async () => {
+    await withFakePlanIndexedDb(async () => {
+      const store = createBrowserPlanStore();
+      const original = planContent("shared-document-id", "plan.svg", "<svg>original</svg>");
+      await store.put(original);
+      await store.put(structuredClone(original));
+
+      const conflicting = planContent("shared-document-id", "plan.svg", "<svg>different</svg>");
+      await assert.rejects(store.put(conflicting), /different plan source.*preserved/);
+      const saved = await store.get(original.documentId);
+      assert.equal(saved?.sha256, original.sha256);
+      assert.deepEqual([...new Uint8Array(saved!.bytes)], [...new Uint8Array(original.bytes)]);
+
+      await assert.rejects(store.put({ ...original, name: "renamed.svg" }), /different plan source.*preserved/);
+      const stillSaved = await store.get(original.documentId);
+      assert.equal(stillSaved?.name, original.name);
+      assert.equal(stillSaved?.sha256, original.sha256);
+    });
+  });
+
+  it("rejects mismatched revision identity and tampered imported bytes before persistence", async () => {
+    const imported = await inspectPlanBytes({
+      name: "identity.svg",
+      bytes: bytes('<svg xmlns="http://www.w3.org/2000/svg"><path d="M0 0"/></svg>'),
+      source: "web",
+    }, at);
+    await validateImportedPlan(imported);
+    await assert.rejects(
+      validateImportedPlan({ ...imported, revision: { ...imported.revision, id: "different-document-id" } }),
+      /metadata does not match/,
+    );
+    const tamperedBytes = new Uint8Array(imported.binary.bytes);
+    tamperedBytes[0] = 0;
+    const tampered = { ...imported, binary: { ...imported.binary, bytes: tamperedBytes } };
+    await assert.rejects(validateImportedPlan(tampered), /file format|do not match their SHA-256 identity/);
+    await withFakePlanIndexedDb(async () => {
+      const store = createBrowserPlanStore();
+      const data = tampered.binary.bytes.buffer.slice(
+        tampered.binary.bytes.byteOffset,
+        tampered.binary.bytes.byteOffset + tampered.binary.bytes.byteLength,
+      ) as ArrayBuffer;
+      await assert.rejects(store.put({ ...tampered.binary, bytes: data }), /do not match their SHA-256 identity/);
+      assert.equal(await store.get(imported.revision.id), null);
+    });
+  });
+
+  it("rejects invalid revision metadata before any plan bytes are written", async () => {
+    const imported = await inspectPlanBytes({
+      name: "revision.svg",
+      bytes: bytes('<svg xmlns="http://www.w3.org/2000/svg"><path d="M0 0"/></svg>'),
+      source: "web",
+    }, at);
+    const validCadView = {
+      renderer: "cad-view-v1" as const,
+      pdfSha256: "a".repeat(64),
+      widthPt: 100,
+      heightPt: 100,
+      ratio: null,
+      mmPerPt: null,
+      unit: "mm",
+      unitBasis: "not recorded",
+      unitVerified: false,
+    };
+    const invalidRevisions: unknown[] = [
+      { ...imported.revision, importedAt: "yesterday" },
+      { ...imported.revision, source: "other" },
+      { ...imported.revision, cadView: { ...validCadView, pdfSha256: "bad" } },
+      { ...imported.revision, cadView: validCadView },
+      { ...imported.revision, pageCount: null },
+      { ...imported.revision, sha256: null },
+    ];
+
+    for (const [index, revision] of invalidRevisions.entries()) {
+      await withFakePlanIndexedDb(async () => {
+        const store = createBrowserPlanStore();
+        const rejected = { ...imported, revision: revision as typeof imported.revision };
+        await assert.rejects(persistImportedPlanContent(rejected, store), /revision|metadata|source/i, `case ${index}`);
+        assert.equal(await store.get(imported.revision.id), null, `case ${index} wrote no plan bytes`);
+      });
+    }
+  });
+
+  it("accepts an actual PDF at the maximum supported page-count boundary", async () => {
+    const imported = await inspectPlanBytes({
+      name: "maximum-page-count.pdf",
+      bytes: minimalPdf(MAX_PLAN_PAGES),
+      source: "web",
+    }, at);
+    const validated = await validateImportedPlan(imported);
+
+    assert.equal(validated.revision.pageCount, MAX_PLAN_PAGES);
+  });
+
+  it("rejects a PDF over the page limit before any plan bytes are written", async () => {
+    const imported = await inspectPlanBytes({
+      name: "over-limit.pdf",
+      bytes: minimalPdf(MAX_PLAN_PAGES + 1),
+      source: "web",
+    }, at);
+
+    await withFakePlanIndexedDb(async () => {
+      const store = createBrowserPlanStore();
+      await assert.rejects(
+        persistImportedPlanContent(imported, store),
+        new RegExp(`exceeds the ${MAX_PLAN_PAGES}-page storage limit`),
+      );
+      assert.equal(await store.get(imported.revision.id), null);
+    });
+  });
+
+  it("rejects a PDF revision whose page count differs from its page tree before writing", async () => {
+    const imported = await inspectPlanBytes({ name: "two-pages.pdf", bytes: minimalPdf(2), source: "web" }, at);
+    const forged = { ...imported, revision: { ...imported.revision, pageCount: 1 } };
+
+    await withFakePlanIndexedDb(async () => {
+      const store = createBrowserPlanStore();
+      await assert.rejects(persistImportedPlanContent(forged, store), /page count does not match its source/);
+      assert.equal(await store.get(imported.revision.id), null);
+    });
+  });
+
+  it("snapshots revision metadata before asynchronous source verification", async () => {
+    const imported = await inspectPlanBytes({
+      name: "revision-snapshot.svg",
+      bytes: bytes('<svg xmlns="http://www.w3.org/2000/svg"><path d="M0 0"/></svg>'),
+      source: "web",
+    }, at);
+    const validation = validateImportedPlan(imported);
+    imported.revision.name = "mutated-after-validation.svg";
+    const validated = await validation;
+
+    assert.equal(validated.revision.name, "revision-snapshot.svg");
+    assert.equal(validated.binary.name, "revision-snapshot.svg");
+  });
+
+  it("registers the verified revision snapshot when the caller mutates metadata during import", async () => {
+    const previousState = useStudio.getState();
+    try {
+      await withFakePlanIndexedDb(async () => {
+        const imported = await inspectPlanBytes({
+          name: "verified-name.svg",
+          bytes: bytes('<svg xmlns="http://www.w3.org/2000/svg"><path d="M0 0"/></svg>'),
+          source: "web",
+        }, at);
+        await withPausedDigest(1, async ({ entered, release }) => {
+          const saving = useStudio.getState().importPlan(imported);
+          await entered;
+          imported.revision.name = "mutated-name.svg";
+          release();
+          await saving;
+        });
+
+        const registered = useStudio.getState().job.documents.find((document) => document.id === imported.revision.id);
+        assert.equal(registered?.name, "verified-name.svg");
+        assert.equal(registered?.sha256, imported.binary.sha256);
+        assert.equal(useStudio.getState().activePlanBinary?.name, "verified-name.svg");
+      });
+    } finally {
+      useStudio.setState(previousState, true);
+    }
+  });
+
+  it("preserves valid DXF CAD-view metadata without confusing its generated sheet hash with the source hash", async () => {
+    const imported = await inspectPlanBytes({
+      name: "site.dxf",
+      bytes: bytes("0\nSECTION\n2\nENTITIES\n0\nENDSEC\n0\nEOF\n"),
+      source: "desktop",
+    }, at);
+    const cadView = {
+      renderer: "cad-view-v1" as const,
+      pdfSha256: "b".repeat(64),
+      widthPt: 120,
+      heightPt: 80,
+      ratio: null,
+      mmPerPt: null,
+      unit: "mm",
+      unitBasis: "drawing units",
+      unitVerified: true,
+    };
+    const validated = await validateImportedPlan({
+      ...imported,
+      revision: { ...imported.revision, cadView },
+    });
+    assert.equal(validated.revision.cadView?.pdfSha256, cadView.pdfSha256);
+    assert.notEqual(validated.revision.cadView?.pdfSha256, validated.revision.sha256);
+  });
+
+  it("stores the original byte snapshot if the caller mutates its buffer during asynchronous hashing", async () => {
+    await withFakePlanIndexedDb(async () => {
+      const store = createBrowserPlanStore();
+      const content = planContent("snapshot-document-id", "plan.svg", "<svg>original snapshot</svg>");
+      const originalBytes = new Uint8Array(content.bytes.slice(0));
+      const save = store.put(content);
+      new Uint8Array(content.bytes)[0] ^= 0xff;
+      await save;
+
+      const stored = await store.get(content.documentId);
+      assert.deepEqual([...new Uint8Array(stored!.bytes)], [...originalBytes]);
+      assert.equal(stored?.sha256, createHash("sha256").update(originalBytes).digest("hex"));
+    });
+  });
+
+  it("rejects a kind and MIME mismatch at the plan-content write boundary", async () => {
+    await withFakePlanIndexedDb(async () => {
+      const store = createBrowserPlanStore();
+      const content = planContent("mime-document-id", "plan.svg", "<svg>mime</svg>");
+      await assert.rejects(store.put({ ...content, mimeType: "application/pdf" }), /record is invalid/);
+      assert.equal(await store.get(content.documentId), null);
+    });
+  });
+
+  it("rejects bytes whose signature disagrees with the declared plan kind before writing", async () => {
+    const imported = await inspectPlanBytes({
+      name: "source.svg",
+      bytes: bytes('<svg xmlns="http://www.w3.org/2000/svg"><path d="M0 0"/></svg>'),
+      source: "web",
+    }, at);
+    const forged = {
+      ...imported,
+      revision: { ...imported.revision, name: "claimed.pdf", kind: "pdf" as const },
+      binary: { ...imported.binary, name: "claimed.pdf", kind: "pdf" as const, mimeType: "application/pdf" },
+    };
+
+    await withFakePlanIndexedDb(async () => {
+      const store = createBrowserPlanStore();
+      await assert.rejects(persistImportedPlanContent(forged, store), /declared file format/);
+      assert.equal(await store.get(imported.revision.id), null);
+
+      const wrongExtension = {
+        ...imported,
+        revision: { ...imported.revision, name: "claimed.pdf" },
+        binary: { ...imported.binary, name: "claimed.pdf" },
+      };
+      await assert.rejects(persistImportedPlanContent(wrongExtension, store), /declared file format/);
+      assert.equal(await store.get(imported.revision.id), null);
+    });
+  });
+
+  it("rejects stale imports after the final content hash and before adding bytes", async () => {
+    const previousState = useStudio.getState();
+    try {
+      await withFakePlanIndexedDb(async () => {
+        const imported = await inspectPlanBytes({
+          name: "stale-import.svg",
+          bytes: bytes('<svg xmlns="http://www.w3.org/2000/svg"><path d="M0 0"/></svg>'),
+          source: "web",
+        }, at);
+        const store = createBrowserPlanStore();
+        await withPausedDigest(2, async ({ entered, release }) => {
+          const saving = useStudio.getState().importPlan(imported);
+          await entered;
+          useStudio.setState({ job: { ...useStudio.getState().job } });
+          release();
+          await assert.rejects(saving, /workbench changed while the source was checked/);
+          assert.equal(await store.get(imported.revision.id), null);
+        });
+      });
+    } finally {
+      useStudio.setState(previousState, true);
     }
   });
 });

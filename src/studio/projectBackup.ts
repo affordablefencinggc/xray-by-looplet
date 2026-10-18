@@ -9,7 +9,7 @@ import { trialSchema } from "./construction/connectionTrial.ts";
 import { loadFencingRecipeSet } from "./fencingRecipePersistence.ts";
 import { inspectPlanBytes } from "./documents.ts";
 import { verifyPhotoContent, type StoredPhotoContent } from "./evidence.ts";
-import type { StoredPlanContent } from "./documentContract.ts";
+import { MAX_PLAN_PAGES, type StoredPlanContent } from "./documentContract.ts";
 import { validateJobSheetMetadata } from "./sheetLifecycle.ts";
 import { parseIndustryDraftLibrary } from "./industries/draftStorage.ts";
 import { parsePriceBookLibrary } from "./pricing/priceBooks.ts";
@@ -129,6 +129,8 @@ export async function validateProjectBackup(input: unknown): Promise<ProjectBack
       if (!document || !["pdf", "dxf", "svg", "dwg"].includes(document.kind)) throw Error("Unreferenced or unsupported original plan.");
       if (asset.name !== document.name) throw Error("Original plan name does not match its document.");
       const inspected = await inspectPlanBytes({ name: asset.name, bytes: new Uint8Array(bytes), source: "web" });
+      if (inspected.revision.pageCount !== null && inspected.revision.pageCount > MAX_PLAN_PAGES)
+        throw Error(`Original plan “${asset.name}” exceeds the ${MAX_PLAN_PAGES}-page storage limit.`);
       if (inspected.binary.sha256 !== asset.sha256 || asset.sha256 !== document.sha256 ||
         inspected.binary.kind !== document.kind || inspected.binary.mimeType !== asset.mimeType || inspected.revision.pageCount !== document.pageCount)
         throw Error(`Original plan “${asset.name}” failed metadata or SHA-256 verification.`);

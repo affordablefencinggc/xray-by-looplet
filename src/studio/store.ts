@@ -40,7 +40,7 @@ import {
 // [SC-21 designed model] begin
 import type { SourceBuilding } from "./sourceBuilding.ts";
 // [SC-21 designed model] end
-import { createBrowserPlanStore } from "./documents.ts";
+import { createBrowserPlanStore, isPlanMimeType, persistImportedPlanContent } from "./documents.ts";
 import { printedScaleMetresPerPoint } from './printedScale.ts';
 import {
   calibrationSchema,
@@ -953,10 +953,6 @@ function markupsFromJob(job: FencingJob): Markup[] {
   ];
 }
 
-function storedContent(binary: PlanBinary): StoredPlanContent {
-  return { ...binary, bytes: Uint8Array.from(binary.bytes).buffer };
-}
-
 function planBinary(content: StoredPlanContent): PlanBinary {
   return { ...content, bytes: new Uint8Array(content.bytes.slice(0)) };
 }
@@ -975,6 +971,7 @@ export async function verifyStoredPlanContent(
     content.documentId !== document.id ||
     content.name !== document.name ||
     content.kind !== document.kind ||
+    !isPlanMimeType(document.kind, content.mimeType) ||
     content.bytes.byteLength !== content.sizeBytes
   ) {
     throw new Error(`${document.name} saved bytes do not match the canonical document metadata.`);
@@ -1679,7 +1676,21 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
       if (before.job.documents.some((item) => item.id === imported.revision.id))
         throw Error("This source ID already exists. Select the saved plan instead.");
       const version = ++documentSelectionVersion;
-      await createBrowserPlanStore().put(storedContent(imported.binary));
+      const validated = await persistImportedPlanContent(
+        imported,
+        createBrowserPlanStore(),
+        () => {
+          if (
+            version !== documentSelectionVersion ||
+            get().job !== before.job ||
+            get().pending !== before.pending ||
+            get().calibrationCapture !== before.calibrationCapture
+          )
+            throw Error(
+              "The workbench changed while the source was checked. Current work was preserved; open the plan again.",
+            );
+        },
+      );
       if (
         version !== documentSelectionVersion ||
         get().job !== before.job ||
@@ -1690,11 +1701,11 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
           "The workbench changed while the source was stored. Current evidence was preserved; open the plan again.",
         );
       set((state) => ({
-        activePlanBinary: imported.binary,
+        activePlanBinary: validated.binary,
         documentError: null,
-        planName: imported.revision.name,
-        takeoff: imported.takeoff,
-        engineNote: imported.note,
+        planName: validated.revision.name,
+        takeoff: validated.takeoff,
+        engineNote: validated.note,
         sheet: 0,
         scaleM: 1,
         currentCalibration: createUnverifiedCalibration(0),
@@ -1708,7 +1719,7 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
         traceRedoStack: [],
         pending: [],
         markups: [],
-        job: jobForImportedPlan(state.job, imported, state.sheet),
+        job: jobForImportedPlan(state.job, validated, state.sheet),
         assetReadiness: {
           document: { state: "ready", message: null },
           photos: {},

@@ -1,0 +1,74 @@
+▶ source-bound document workspaces
+  ✔ round-trips two source evidence packages and last pages through durable storage and JSON export/import (15.396ms)
+  ✔ preserves old v2 data without adding guessed coordinates or inactive evidence (0.5118ms)
+  ✔ verifies exact target bytes before preparing a switch, rejecting missing/tampered sources without changing current evidence (4.9324ms)
+  ✔ rejects unfinished capture before loading and stale asynchronous selections after loading (0.4895ms)
+  ✔ rejects source/page corruption in active annotations and archived workspaces (1.3623ms)
+  ✔ persists actual store sketch/area commits, deletion, components and page selection with exact source points (5.0319ms)
+✔ source-bound document workspaces (28.7562ms)
+▶ inspectPlanBytes
+  ✔ inspects a PDF, hashes the real bytes, and counts page-tree leaves (3.6903ms)
+  ✔ accepts minimal ASCII DXF and assigns one logical page (0.7422ms)
+  ✔ accepts minimal SVG and preserves a supplied takeoff (0.6604ms)
+Warning: Indexing all PDF objects
+  ✔ gives every import a unique document id (0.6759ms)
+  ✔ rejects empty and unsupported files (0.4612ms)
+  ✔ rejects extension/content mismatches and bad magic (0.3703ms)
+  ✔ rejects bytes beyond the 100 MB boundary before hashing (3.7918ms)
+  ✔ fails conservatively when a PDF page tree cannot be counted (102.7172ms)
+  ✔ rejects a PDF whose declared count contradicts its page tree (0.2756ms)
+  ✔ counts the repository's compressed and uncompressed PDF fixtures (32.0729ms)
+✔ inspectPlanBytes (146.5612ms)
+▶ plan source identity protection
+  ✔ accepts an identical saved source but rejects conflicting content without replacing it (2.1926ms)
+  ✔ rejects mismatched revision identity and tampered imported bytes before persistence (1.4564ms)
+  ✔ rejects invalid revision metadata before any plan bytes are written (1.8014ms)
+  ✔ accepts an actual PDF at the maximum supported page-count boundary (7.1607ms)
+  ✔ rejects a PDF over the page limit before any plan bytes are written (2.9528ms)
+  ✔ rejects a PDF revision whose page count differs from its page tree before writing (0.4827ms)
+  ✔ snapshots revision metadata before asynchronous source verification (0.3458ms)
+  ✔ registers the verified revision snapshot when the caller mutates metadata during import (4.2306ms)
+  ✔ preserves valid DXF CAD-view metadata without confusing its generated sheet hash with the source hash (0.5111ms)
+  ✔ stores the original byte snapshot if the caller mutates its buffer during asynchronous hashing (0.4359ms)
+  ✔ rejects a kind and MIME mismatch at the plan-content write boundary (0.1771ms)
+  ✔ rejects bytes whose signature disagrees with the declared plan kind before writing (0.425ms)
+  ✔ rejects stale imports after the final content hash and before adding bytes (0.8402ms)
+✔ plan source identity protection (23.5595ms)
+▶ studio specification and evidence commands
+  ✔ updates run and gate specifications with caller-provided revisions (8.4203ms)
+  ✔ adds, links, updates, reorders and removes metadata with contiguous order (5.9402ms)
+  ✔ rejects a stale remove before touching binary storage (1.579ms)
+  ✔ fails an unavailable browser photo import atomically (4.4783ms)
+  ✔ records exactly one global revision event for site, name, calibration and trace commands (3.1277ms)
+  ✔ exposes atomic store approval commands and invalidates approval on geometry changes (2.4327ms)
+  ✔ hydrates as one idempotent flight and revokes stale preview URLs (8.2951ms)
+  ✔ rehashes retrieved plan bytes against canonical document metadata (1.7105ms)
+✔ studio specification and evidence commands (37.1357ms)
+▶ portable main workspace backups
+  ✔ keeps v1 packages readable and version-binds new sheet and pricing records (23.3062ms)
+  ✔ round-trips source-bound sheet organisation and job-bound pricing without accepting mismatched records (8.205ms)
+  ✔ round-trips two source documents, inactive-plan photo evidence and the full architectural design (3.3306ms)
+  ✔ preserves every authored sheet layout, active selection, managed order and archived sheet through capture and parsing (9.4185ms)
+  ✔ refuses a missing inactive-plan photo instead of producing an incomplete backup (2.8634ms)
+  ✔ rejects missing plans, duplicate assets and unreferenced assets (2.3893ms)
+  ✔ rejects modified source bytes, mismatched MIME types and page counts (3.0312ms)
+  ✔ rejects an oversized original before the restore port opens the IndexedDB asset store (13.9128ms)
+  ✔ rejects invalid encoding, future formats and unexpected top-level data (2.8748ms)
+  ✔ rejects another project's design and corrupt saved modules (3.2226ms)
+  ✔ rejects changes to the job or another saved module during capture (4.0625ms)
+  ✔ rejects a job change that completes during the final asynchronous module read (2.6341ms)
+  ✔ refuses a removed or silently changed original even when job and module records stay unchanged (2.7418ms)
+  ✔ rechecks inactive-document photo bytes before returning the package (2.0241ms)
+  ✔ does not conceal a stored original's wrong identity, kind or byte length (1.62ms)
+  ✔ accepts an empty job with clear zero-original coverage and trims its backup label (0.3689ms)
+✔ portable main workspace backups (87.43ms)
+✔ captures industry drafts, validates project identity and retains omitted legacy records (4.9597ms)
+ℹ tests 54
+ℹ suites 5
+ℹ pass 54
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 486.7177
+EXIT_CODE=0
