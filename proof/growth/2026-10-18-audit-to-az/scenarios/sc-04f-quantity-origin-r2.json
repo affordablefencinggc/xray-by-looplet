@@ -1,0 +1,63 @@
+[
+  [
+    "set",
+    "viewport",
+    "1280",
+    "800"
+  ],
+  [
+    "open",
+    "http://127.0.0.1:8188/"
+  ],
+  [
+    "wait",
+    "--fn",
+    "document.querySelector('.workbench')?.dataset.hydrationStatus === 'ready'"
+  ],
+  [
+    "eval",
+    "(async()=>{\n  const [{useStudio},{createDefaultJob},{createUnverifiedCalibration}] = await Promise.all([\n    import('/src/studio/store.ts'),\n    import('/src/studio/domain.ts'),\n    import('/src/studio/calibration.ts')\n  ]);\n  await useStudio.getState().hydratePersistence();\n  const existing = useStudio.getState().job.documents.filter(d=>d.source==='web');\n  if(existing.length) throw Error('isolated browser profile unexpectedly contains imported project data');\n  const timestamp='2026-10-19T00:00:00.000Z';\n  const svg='<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"100\" height=\"100\"><path d=\"M10 10L90 10L90 90L10 90Z\"/></svg>';\n  const bytes=new TextEncoder().encode(svg);\n  const digest=await crypto.subtle.digest('SHA-256',bytes);\n  const sha256=[...new Uint8Array(digest)].map(value=>value.toString(16).padStart(2,'0')).join('');\n  const base=createDefaultJob(timestamp);\n  const projectId='project-synthetic-quantity-origin';\n  const documentId='document-synthetic-quantity-origin';\n  const documentName='Synthetic-Provenance-Test.svg';\n  const calibration={...createUnverifiedCalibration(0),coordinateSpace:'source-page-v1'};\n  const job={\n    ...base,id:projectId,name:'Synthetic quantity-origin fixture',revision:1,updatedAt:timestamp,\n    documents:[{id:documentId,name:documentName,kind:'svg',importedAt:timestamp,pageCount:1,sha256,source:'web'}],\n    activeDocumentId:documentId,calibrations:[calibration],runs:[],gates:[],photos:[],annotations:[],takeoffItems:[],takeoffAssignments:[]\n  };\n  useStudio.setState({\n    job,pane:'measure',sheet:0,currentCalibration:calibration,scaleM:1,pending:[],markups:[],tool:'none',\n    selectedRunId:null,persistenceHydrated:true,hydrationStatus:'ready',persistenceRecoveryBlocked:false,\n    projectWriteStale:false,activePlanProjectId:projectId,\n    activePlanBinary:{documentId,name:documentName,kind:'svg',mimeType:'image/svg+xml',sizeBytes:bytes.length,sha256,bytes},\n    assetReadiness:{document:{state:'ready',message:null},photos:{}}\n  });\n  useStudio.getState().ingestCalibrationCandidate({\n    id:'synthetic-origin-scale',source:'declared',metresPerUnit:0.5,confidence:1,\n    provenance:{method:'Synthetic known-scale fixture',evidence:'Test-only scale; no real drawing or customer geometry.',documentId,sourceSha256:sha256}\n  });\n  useStudio.getState().resolveCalibrationCandidate('synthetic-origin-scale');\n  useStudio.getState().lockCurrentCalibration('synthetic-origin-scale');\n  const locked=useStudio.getState().job.calibrations[0];\n  if(!locked?.locked) throw Error('synthetic calibration did not lock: '+JSON.stringify(useStudio.getState().calibrationError));\n  const ids=[];\n  for(const origin of ['manual','assistant','manual']){\n    useStudio.getState().setTool('length');\n    useStudio.setState({pending:[{x:10,y:10},{x:30,y:10}]});\n    useStudio.getState().commitPending(origin);\n    const state=useStudio.getState();\n    if(state.traceError||state.calibrationError||state.job.runs.length!==ids.length+1)\n      throw Error('synthetic trace was not saved: '+JSON.stringify({traceError:state.traceError,calibrationError:state.calibrationError,runs:state.job.runs.length,tool:state.tool,pending:state.pending.length}));\n    ids.push(state.job.runs[state.job.runs.length-1].id);\n  }\n  const itemId=useStudio.getState().addTakeoffItem({name:'Synthetic measured run',kind:'length',wastePercent:5});\n  if(!itemId) throw Error('synthetic takeoff item creation failed');\n  for(const id of ids) if(!useStudio.getState().assignTakeoffItem('run',id,itemId)) throw Error('synthetic trace assignment failed');\n  const legacyJob=structuredClone(useStudio.getState().job);\n  delete legacyJob.runs.find(run=>run.id===ids[2]).quantityOrigin;\n  useStudio.setState({job:legacyJob});\n  useStudio.getState().setPane('measure');\n  return {\n    source:documentName,documentId,sourceSha256:sha256,runIds:ids,\n    runQuantitiesM:useStudio.getState().job.runs.map(run=>run.netLengthM),\n    storedOrigins:useStudio.getState().job.runs.map(run=>run.quantityOrigin??'unrecorded'),itemId\n  };\n})()"
+  ],
+  [
+    "wait",
+    "--fn",
+    "document.querySelector('.takeoff-origin-summary')?.innerText.includes('Model quantities are excluded') && document.querySelectorAll('.takeoff-items-table .takeoff-origin-badge').length === 3"
+  ],
+  [
+    "eval",
+    "(()=>{\n  const summary=document.querySelector('.takeoff-origin-summary');\n  const rows=[...document.querySelectorAll('.takeoff-items-table .takeoff-origin-badge')].map(x=>x.innerText.trim());\n  const counts=Object.fromEntries([...summary.querySelectorAll('li')].map(li=>[li.firstElementChild.textContent.trim(),Number(li.querySelector('strong').textContent)]));\n  const expected=['Manual','AI assistant','Origin not recorded'];\n  if(!summary||!expected.every(value=>rows.includes(value))) throw Error('origin rows are missing: '+JSON.stringify(rows));\n  if(counts.Manual!==1||counts['AI assistant']!==1||counts['Origin not recorded']!==1||counts['Model-linked']!==0) throw Error('origin counts mismatch: '+JSON.stringify(counts));\n  if(!document.body.innerText.includes('Origin is not approval')) throw Error('origin caveat is missing');\n  return {rows,counts,modelQuantitiesExcluded:true};\n})()"
+  ],
+  [
+    "eval",
+    "document.querySelector('.takeoff-origin-summary')?.scrollIntoView({block:'center'});true"
+  ],
+  [
+    "screenshot",
+    "01-quantity-origin-desktop-summary.png"
+  ],
+  [
+    "eval",
+    "document.querySelector('.takeoff-items-table')?.scrollIntoView({block:'center'});true"
+  ],
+  [
+    "screenshot",
+    "02-quantity-origin-desktop-rows.png"
+  ],
+  [
+    "set",
+    "viewport",
+    "1024",
+    "768"
+  ],
+  [
+    "eval",
+    "(()=>{\n  const summary=document.querySelector('.takeoff-origin-summary');\n  const badges=[...document.querySelectorAll('.takeoff-items-table .takeoff-origin-badge')];\n  if(!summary||badges.length!==3) throw Error('quantity-origin content disappeared at tablet viewport');\n  const bounds=[summary,...badges].map(node=>node.getBoundingClientRect());\n  if(bounds.some(r=>r.width<=0||r.height<=0||r.left<0||r.right>innerWidth)) throw Error('quantity-origin content is clipped at tablet viewport');\n  if(document.documentElement.scrollWidth>innerWidth) throw Error('page has horizontal overflow at tablet viewport');\n  return {viewport:[innerWidth,innerHeight],visibleOriginBadges:badges.length,documentWidth:document.documentElement.scrollWidth};\n})()"
+  ],
+  [
+    "screenshot",
+    "03-quantity-origin-tablet.png"
+  ],
+  [
+    "errors"
+  ]
+]

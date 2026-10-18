@@ -130,6 +130,7 @@ const calibrationSummary = (calibration: Calibration | null) => calibration ? {
 } : null;
 const runSummary = (run: FenceRun, readbackVerified: boolean) => ({
   runId: run.id, revision: run.revision, label: run.label, sheet: run.sheet, originalPage: run.sheet + 1, vertices: run.points.length,
+  quantityOrigin: run.quantityOrigin ?? "unrecorded",
   sourceRef: run.sourceRef ?? null,
   points: readbackVerified ? run.points : null,
   lengthM: readbackVerified ? run.lengthM : null,
@@ -226,7 +227,7 @@ export function traceRun(port: TakeoffPort, input: unknown) {
     }
     const before = port.getState();
     const knownIds = new Set(before.job.runs.map(run => run.id));
-    before.commitPending();
+    before.commitPending("assistant");
     const after = port.getState();
     const created = after.job.runs.filter(run => !knownIds.has(run.id));
     if (after.job.revision !== before.job.revision + 1 || created.length !== 1 || after.selectedRunId !== created[0].id || after.traceError !== null) {

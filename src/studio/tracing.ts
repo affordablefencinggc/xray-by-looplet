@@ -1,6 +1,6 @@
 import type { Calibration, CalibrationPoint } from "./calibration.ts";
 import { canvasPointToDocument, documentPointToCanvas, getCalibrationForSheet, measureCanvasDistanceM } from "./calibration.ts";
-import type { FenceRun, GateRecord, ReviewDecision, RunSpecification } from "./domain.ts";
+import type { FenceRun, GateRecord, QuantityOrigin, ReviewDecision, RunSpecification } from "./domain.ts";
 
 const GEOMETRY_EPSILON_M = 1e-9;
 const TOPOLOGY_EPSILON_M = 1e-6;
@@ -96,6 +96,13 @@ export function createEditableRun(run: FenceRun, calibration: Calibration, gates
     ...lengths,
     lengthM: lengths.netLengthM,
   };
+}
+
+function mergedQuantityOrigin(first?: QuantityOrigin, second?: QuantityOrigin): QuantityOrigin {
+  const left = first ?? "unrecorded", right = second ?? "unrecorded";
+  if (left === right) return left;
+  if (left === "unrecorded" || right === "unrecorded") return "unrecorded";
+  return "mixed";
 }
 
 /** Upgrades persisted v1 runs/gates into the fully measured editable trace state. */
@@ -240,6 +247,7 @@ export function applyTraceCommand(
         ...first,
         id: command.mergedRunId,
         revision: Math.max(first.revision, second.revision) + 1,
+        quantityOrigin: mergedQuantityOrigin(first.quantityOrigin, second.quantityOrigin),
         label: command.label ?? first.label,
         points: [...firstPoints, ...secondPoints.slice(1)],
         specification: mergeSpecifications(

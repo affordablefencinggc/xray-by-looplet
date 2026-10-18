@@ -107,7 +107,7 @@ function fakePort(job: FencingJob, options: { autosave?: boolean } = {}) {
       if (metricTool(s.tool) && !calibrationFor(s.job, s.sheet).locked) { fail("Lock a verified calibration for this sheet before drawing metric measurements."); return; }
       set({ pending: [...s.pending, p] });
     },
-    commitPending: () => {
+    commitPending: (origin: "manual" | "assistant" = "manual") => {
       const s = get();
       try { assertAuthority(s.job, s.sheet); } catch (error) { fail(message(error)); return; }
       const calibration = calibrationFor(s.job, s.sheet);
@@ -116,7 +116,7 @@ function fakePort(job: FencingJob, options: { autosave?: boolean } = {}) {
       try {
         const previous = migrateTraceState(s.job.runs, s.job.gates, s.job.calibrations), id = createId("run");
         const activeDocument = s.job.documents.find(d => d.id === s.job.activeDocumentId)!;
-        const run = createEditableRun({ id, revision: 1, sourceRef: { documentId: activeDocument.id, sourceSha256: activeDocument.sha256! }, sheet: s.sheet, label: `Run ${String(s.job.runs.length + 1).padStart(2, "0")}`, points: s.pending, lengthM: 0, specification: createNewRunSpecification(s.job), photoIds: [], review: createReviewDecision() }, calibration, previous.gates);
+        const run = createEditableRun({ id, revision: 1, sourceRef: { documentId: activeDocument.id, sourceSha256: activeDocument.sha256! }, sheet: s.sheet, label: `Run ${String(s.job.runs.length + 1).padStart(2, "0")}`, points: s.pending, lengthM: 0, specification: createNewRunSpecification(s.job), photoIds: [], review: createReviewDecision(), quantityOrigin: origin }, calibration, previous.gates);
         const next = { ...previous, runs: [...previous.runs, run] };
         set({ job: traced(s.job, next, { entityType: "run", entityId: id, action: "create", summary: `Created ${run.label}.` }), pending: [], selectedRunId: id, traceError: null });
       } catch (error) { set({ traceError: message(error), pending: [] }); }
@@ -249,6 +249,7 @@ test("traceRun draws through the Measure tool, identifies the run by id diff and
   assert.equal(state.job.runs.length, 1); assert.equal(receipt.runId, run.id); assert.equal(receipt.revision, 1); assert.equal(receipt.label, "Run 01"); assert.equal(receipt.requestedLabel, "Boundary");
   assert.ok(receipt.notices[0].includes("\"Boundary\" was not applied"));
   assert.equal(receipt.vertices, 3); assert.equal(receipt.review, "draft"); assert.equal(receipt.sheet, 0); assert.equal(receipt.originalPage, 1);
+  assert.equal(receipt.quantityOrigin, "assistant"); assert.equal(run.quantityOrigin, "assistant");
   assert.ok(Math.abs(receipt.lengthM! - 7) < 1e-9); assert.equal(receipt.lengthM, run.lengthM); assert.equal(receipt.grossLengthM, run.grossLengthM); assert.equal(receipt.gateDeductionM, 0);
   assert.deepEqual(receipt.projectRevision, { before: 3, after: 4 }); assert.equal(receipt.readbackVerified, true); assert.equal(receipt.saved, true); assert.equal(receipt.coordinateSpace, "source-page-v1");
   assert.ok(receipt.missingSpecification.includes("trade / work package")); assert.ok(receipt.blockers.some(b => b.code === "run-specification" && b.entityId === run.id));

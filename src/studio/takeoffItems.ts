@@ -5,6 +5,7 @@ import {
   type FencingJob,
   type TakeoffAssignment,
   type TakeoffItem,
+  type QuantityOrigin,
 } from "./domain.ts";
 import { measureSourceArea, measureSourcePerimeter } from "./sourceAreaMeasurement.ts";
 import { calculatePolylineDistanceM, calculateRunLengths } from "./tracing.ts";
@@ -32,6 +33,8 @@ export type TakeoffMeasurement = {
   sheet: number;
   kind: MeasurementKind;
   unit: MeasurementUnit;
+  /** Creation origin; older saved entities with no tag remain explicitly unrecorded. */
+  quantityOrigin?: QuantityOrigin;
   /** Null when this measurement cannot be counted yet; `reason` says why. */
   quantity: number | null;
   reason: string | null;
@@ -64,6 +67,8 @@ export function entityKind(entityType: MeasurementEntityType): MeasurementKind {
 export function unitOf(kind: MeasurementKind): MeasurementUnit {
   return UNIT_OF[kind];
 }
+
+const recordedOrigin = (entity: { quantityOrigin?: QuantityOrigin }): QuantityOrigin => entity.quantityOrigin ?? "unrecorded";
 
 export function assignmentKey(entityType: MeasurementEntityType, entityId: string): string {
   return `${entityType}:${entityId}`;
@@ -161,6 +166,7 @@ export function listTakeoffMeasurements(job: FencingJob, options: { sourceReady:
       sheet,
       kind: KIND_OF[entityType],
       unit: UNIT_OF[KIND_OF[entityType]],
+      quantityOrigin: originForEntity(job, entityType, entityId),
       quantity: null,
       reason,
       itemId: itemFor(entityType, entityId),
@@ -221,6 +227,7 @@ export function listTakeoffMeasurements(job: FencingJob, options: { sourceReady:
     }
     out.push({
       entityType: "run", entityId: run.id, label: run.label, sheet: run.sheet, kind: "length", unit: "m",
+      quantityOrigin: recordedOrigin(run),
       quantity: quantity !== null && Number.isFinite(quantity) ? quantity : null,
       reason: reason ?? (quantity !== null && Number.isFinite(quantity) ? null : "This run has no measured length."),
       itemId: itemFor("run", run.id),
@@ -253,6 +260,7 @@ export function listTakeoffMeasurements(job: FencingJob, options: { sourceReady:
             : null);
     out.push({
       entityType: "gate", entityId: gate.id, label: gate.label, sheet: gate.sheet, kind: "count", unit: "ea",
+      quantityOrigin: recordedOrigin(gate),
       quantity: issue ? null : 1, reason: issue, itemId: itemFor("gate", gate.id),
     });
   }
@@ -261,6 +269,12 @@ export function listTakeoffMeasurements(job: FencingJob, options: { sourceReady:
     out.push(...measureAnnotation(job, annotation, options.sourceReady, itemFor));
   }
   return out;
+}
+
+function originForEntity(job: FencingJob, entityType: MeasurementEntityType, entityId: string): QuantityOrigin {
+  if (entityType === "run") return recordedOrigin(job.runs.find((entry) => entry.id === entityId) ?? {});
+  if (entityType === "gate") return recordedOrigin(job.gates.find((entry) => entry.id === entityId) ?? {});
+  return recordedOrigin((job.annotations ?? []).find((entry) => entry.id === entityId) ?? {});
 }
 
 function measureAnnotation(
@@ -277,7 +291,7 @@ function measureAnnotation(
     const verified = !issue && annotation.coordinateSpace === "source-page-v1" && annotation.sourceSha256 !== null;
     return [{
       entityType: "marker", entityId: annotation.id, label: annotation.label || "Marker", sheet: annotation.sheet,
-      kind: "count", unit: "ea",
+      kind: "count", unit: "ea", quantityOrigin: recordedOrigin(annotation),
       quantity: verified ? 1 : null,
       reason: verified ? null : issue ?? "This marker was placed before its drawing's coordinates were verified.",
       itemId: itemFor("marker", annotation.id),
@@ -290,13 +304,13 @@ function measureAnnotation(
     return [
       {
         entityType: "area", entityId: annotation.id, label: name, sheet: annotation.sheet,
-        kind: "area", unit: "m²",
+        kind: "area", unit: "m²", quantityOrigin: recordedOrigin(annotation),
         quantity: result.value, reason: result.value === null ? result.reason : null,
         itemId: itemFor("area", annotation.id),
       },
       {
         entityType: "perimeter", entityId: annotation.id, label: `${name} perimeter`, sheet: annotation.sheet,
-        kind: "length", unit: "m",
+        kind: "length", unit: "m", quantityOrigin: recordedOrigin(annotation),
         quantity: edge.value, reason: edge.value === null ? edge.reason : null,
         itemId: itemFor("perimeter", annotation.id),
       },
@@ -306,6 +320,7 @@ function measureAnnotation(
   const base = {
     entityType: "sketch" as const, entityId: annotation.id, label: annotation.label || "Manual trace",
     sheet: annotation.sheet, kind: "length" as const, unit: "m" as const, itemId: itemFor("sketch", annotation.id),
+    quantityOrigin: recordedOrigin(annotation),
   };
   const authorityIssue = annotationSourceIssue(job, annotation, sourceReady);
   if (authorityIssue) return [{ ...base, quantity: null, reason: authorityIssue }];
@@ -565,7 +580,7 @@ export function takeoffEvidenceCsv(
   const rows: unknown[][] = [[
     "Record type", "Drawing", "Item", "Measurement", "Entity type", "Entity ID", "Unit", "Sheet",
     "Measurement count", "Quantity", "Waste percent", "Order quantity", "Uncounted", "Evidence status",
-    "Source page", "Source region", "Related part ID", "Related part status", "Review reason", "Rounding rule",
+    "Source page", "Source region", "Related part ID", "Related part status", "Review reason", "Rounding rule", "Quantity origin",
   ]];
   const round = (n: number) => Math.round(n * 1000) / 1000;
   const aggregateRounding = "Totals round to 0.001 after aggregation; count order quantities round up after waste.";
@@ -574,13 +589,14 @@ export function takeoffEvidenceCsv(
     for (const sheet of total.bySheet) {
       rows.push([
         "item-sheet", drawingLabel, total.item.name, "", "", "", total.unit, sheet.sheet + 1,
-        sheet.measurements, round(sheet.quantity), "", "", "", "summary only", "", "", "", "not applicable", "", aggregateRounding,
+        sheet.measurements, round(sheet.quantity), "", "", "", "summary only", "", "", "", "not applicable", "", aggregateRounding, "",
       ]);
     }
     rows.push([
       "item-total", drawingLabel, total.item.name, "", "", "", total.unit, "all", total.measurements - total.uncounted,
       round(total.quantity), total.item.wastePercent, round(total.orderQuantity), total.uncounted,
       "summary only", "", "", "", "not applicable", "", aggregateRounding,
+      "",
     ]);
   }
 
@@ -597,6 +613,7 @@ export function takeoffEvidenceCsv(
       group.filter((measurement) => measurement.quantity !== null).length,
       round(quantity), "", "", group.filter((measurement) => measurement.quantity === null).length,
       "summary only", "", "", "", "not applicable", "", aggregateRounding,
+      "",
     ]);
   }
 
@@ -619,6 +636,7 @@ export function takeoffEvidenceCsv(
       source ? source.sheet + 1 : "", source ? JSON.stringify(source.region) : "", "",
       "no verified model-part association", reviewReason,
       "Full calculated precision; summary rows round to 0.001 after aggregation.",
+      measurement.quantityOrigin ?? "unrecorded",
     ]);
   }
 

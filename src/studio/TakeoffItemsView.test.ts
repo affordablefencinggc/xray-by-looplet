@@ -35,7 +35,7 @@ const slab: TakeoffItem = { id: "i-slab", name: "Slab", kind: "area", wastePerce
 
 const measurement = (over: Partial<TakeoffMeasurement>): TakeoffMeasurement => ({
   entityType: "run", entityId: "r1", label: "Run 01", sheet: 0, kind: "length", unit: "m",
-  quantity: 5, reason: null, itemId: null, ...over,
+  quantity: 5, quantityOrigin: "unrecorded", reason: null, itemId: null, ...over,
 });
 
 function totalsFor(items: TakeoffItem[], measurements: TakeoffMeasurement[]): TakeoffTotals {
@@ -88,6 +88,23 @@ describe("TakeoffItemsView", () => {
     assert.match(html, /<strong>25\.00<\/strong> m/);
     assert.match(html, /<strong>27\.50<\/strong> m/, "10% allowance on 25 m");
     assert.match(html, /Length \(m\) · 3 measurements/);
+  });
+
+  it("shows the creation origin of each quantity and keeps missing legacy origins explicit", () => {
+    const rows = [
+      measurement({ entityId: "manual", label: "Manual trace", quantityOrigin: "manual" }),
+      measurement({ entityId: "assistant", label: "Assistant trace", quantityOrigin: "assistant" }),
+      measurement({ entityId: "model", label: "Model quantity", quantityOrigin: "model" }),
+      measurement({ entityId: "mixed", label: "Merged trace", quantityOrigin: "mixed" }),
+      measurement({ entityId: "legacy", label: "Older trace", quantityOrigin: undefined }),
+    ];
+    const html = render({}, [fence], rows);
+    for (const label of ["Manual", "AI assistant", "Model-linked", "Mixed origins", "Origin not recorded"])
+      assert.match(html, new RegExp(label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
+    assert.match(html, /Each measurement shows how its geometry was first created/);
+    assert.match(html, /Model quantities are excluded until a verified model-part association exists/);
+    assert.match(html, /Older record; origin was not saved\. None is assumed\./);
+    assert.match(html, /<th>Measurement<\/th><th>Sheet<\/th><th>Quantity<\/th><th>Item<\/th><th>Source<\/th>/);
   });
 
   it("offers a measurement only the items that can take it", () => {

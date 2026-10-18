@@ -18,6 +18,7 @@ import {
   type RunSpecification,
   type TakeoffItem,
   type TakeoffAssignment,
+  type QuantityCreationOrigin,
   type SiteDetails,
 } from "./domain.ts";
 import {
@@ -379,7 +380,7 @@ type StudioState = {
     expectedJobRevision: number,
   ) => { ok: boolean; error?: string };
   addPoint: (p: { x: number; y: number }) => void;
-  commitPending: () => void;
+  commitPending: (origin?: QuantityCreationOrigin) => void;
   clearPending: () => void;
   removeMarkup: (id: string) => void;
   selectSourceArea: (id: string | null) => void;
@@ -1186,6 +1187,7 @@ function appendSourceMarkup(job: FencingJob, markup: Markup): FencingJob {
   const annotation = {
     ...markup,
     kind: markup.kind,
+    quantityOrigin: "manual" as const,
     documentId: document.id,
     sourceSha256: document.sha256 ?? null,
     coordinateSpace:
@@ -2173,7 +2175,7 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
     // A shape tool draws as soon as its last click lands; there is nothing to finish.
     if (isShapeTool(tool) && next.length >= SHAPE_CLICKS[tool]) get().commitPending();
   },
-  commitPending: () => {
+  commitPending: (origin: QuantityCreationOrigin = "manual") => {
     const state = get();
     const { tool, pending, sheet, markups, job } = state;
     try {
@@ -2236,6 +2238,7 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
             specification: createNewRunSpecification(job),
             photoIds: [],
             review: createReviewDecision(),
+            quantityOrigin: origin,
           },
           calibration,
           previous.gates,
@@ -2527,6 +2530,7 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
       notes: input.notes ?? existing?.notes ?? "",
       photoIds: existing?.photoIds ?? [],
       review: existing?.review ?? createReviewDecision(),
+      quantityOrigin: existing ? (existing.quantityOrigin ?? "unrecorded") : "manual",
     };
     const before = state.traceUndoStack.at(-1);
     get().executeTraceCommand({

@@ -13,6 +13,10 @@ export const LEGACY_JOB_SCHEMA_VERSION = 1 as const;
 
 const isoDateTime = z.string().datetime({ offset: true });
 const pointSchema = z.object({ x: z.number().finite(), y: z.number().finite() });
+/** How a takeoff geometry record was first created; absence on old records means unknown. */
+export const quantityOriginSchema = z.enum(["manual", "assistant", "model", "mixed", "unrecorded"]);
+export type QuantityOrigin = z.infer<typeof quantityOriginSchema>;
+export type QuantityCreationOrigin = Extract<QuantityOrigin, "manual" | "assistant">;
 const sourceReferenceSchema = z.object({
   documentId: z.string().min(1),
   sourceSha256: z.string().regex(/^[a-f0-9]{64}$/),
@@ -317,6 +321,8 @@ export const reviewDecisionSchema = z
 export const fenceRunSchema = z.object({
   id: z.string().min(1),
   revision: requiredEntityRevision,
+  /** Optional for older jobs; missing provenance is displayed as unrecorded, never guessed. */
+  quantityOrigin: quantityOriginSchema.optional(),
   /** Exact imported drawing identity; absent/null is retained for legacy/sample traces. */
   sourceRef: sourceReferenceSchema.nullable().optional(),
   sheet: z.number().int().nonnegative(),
@@ -335,6 +341,8 @@ export const gateSchema = z
   .object({
     id: z.string().min(1),
     revision: requiredEntityRevision,
+    /** Optional for older jobs; missing provenance is displayed as unrecorded, never guessed. */
+    quantityOrigin: quantityOriginSchema.optional(),
     /** Exact imported drawing identity; absent/null is retained for legacy/sample traces. */
     sourceRef: sourceReferenceSchema.nullable().optional(),
     sheet: z.number().int().nonnegative(),
@@ -420,6 +428,8 @@ export type SourceAreaMeasurement = z.infer<typeof sourceAreaMeasurementSchema>;
 
 export const sourceAnnotationSchema = z.object({
   id: z.string().min(1),
+  /** Optional for older jobs; missing provenance is displayed as unrecorded, never guessed. */
+  quantityOrigin: quantityOriginSchema.optional(),
   /** "marker" is one placed count point. "angle" is two arm ends around a vertex (three points, degrees). */
   kind: z.enum(["sketch", "area", "marker", "angle"]),
   label: z.string().max(200),

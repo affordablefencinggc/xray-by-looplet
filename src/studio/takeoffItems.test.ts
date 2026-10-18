@@ -139,7 +139,17 @@ describe("totals from real measurements", () => {
     const sketch = listed.find((m) => m.entityType === "sketch")!;
     assert.ok(Math.abs(run.quantity! - 5) < 1e-9);
     assert.ok(Math.abs(sketch.quantity! - 5) < 1e-9);
+    assert.equal(run.quantityOrigin, "manual");
+    assert.equal(sketch.quantityOrigin, "manual");
     assert.equal(run.unit, "m");
+  });
+
+  it("keeps old measurement origin absent instead of relabeling it as manual", () => {
+    drawRun([{ x: 0, y: 0 }, { x: 10, y: 0 }]);
+    const job = structuredClone(useStudio.getState().job);
+    delete job.runs[0].quantityOrigin;
+    const row = listTakeoffMeasurements(job, { sourceReady: true }).find((entry) => entry.entityType === "run")!;
+    assert.equal(row.quantityOrigin, "unrecorded");
   });
 
   it("recomputes runs from current points and linked gate widths, withholding stale persisted lengths", () => {
@@ -147,6 +157,7 @@ describe("totals from real measurements", () => {
     const run = useStudio.getState().job.runs[0];
     useStudio.getState().upsertGate({ runId: run.id, point: { x: 5, y: 0 }, widthM: 1 });
     const job = structuredClone(useStudio.getState().job);
+    assert.equal(job.gates[0].quantityOrigin, "manual");
     const expectedRun = listTakeoffMeasurements(job, { sourceReady: true }).find((entry) => entry.entityType === "run")!;
     assert.equal(expectedRun.quantity, 4, "5 m gross minus the 1 m linked gate opening");
 
@@ -543,19 +554,19 @@ describe("csv export", () => {
     const item: TakeoffItem = { id: "i", name: "Boundary fence", kind: "length", wastePercent: 10, note: "" };
     const counted = {
       entityType: "run" as const, entityId: "r1", label: "West boundary", sheet: 0, kind: "length" as const, unit: "m" as const,
-      quantity: 10.1234567, reason: null, itemId: "i",
+      quantity: 10.1234567, quantityOrigin: "manual" as const, reason: null, itemId: "i",
     };
     const countedAgain = {
       entityType: "run" as const, entityId: "r2", label: "East boundary", sheet: 0, kind: "length" as const, unit: "m" as const,
-      quantity: 0.3333333, reason: null, itemId: "i",
+      quantity: 0.3333333, quantityOrigin: "assistant" as const, reason: null, itemId: "i",
     };
     const uncounted = {
       entityType: "sketch" as const, entityId: "s1", label: "Needs calibration", sheet: 1, kind: "length" as const, unit: "m" as const,
-      quantity: null, reason: "Lock a calibration first.", itemId: "i",
+      quantity: null, quantityOrigin: "unrecorded" as const, reason: "Lock a calibration first.", itemId: "i",
     };
     const unassigned = {
       entityType: "gate" as const, entityId: "g1", label: "=unassigned gate", sheet: 0, kind: "count" as const, unit: "ea" as const,
-      quantity: 1, reason: null, itemId: null,
+      quantity: 1, quantityOrigin: "model" as const, reason: null, itemId: null,
     };
     const totals = {
       items: [{ item, unit: "m" as const, quantity: counted.quantity + countedAgain.quantity, orderQuantity: 11.502469,
@@ -589,6 +600,9 @@ describe("csv export", () => {
     assert.equal(sourceRow["Source page"], "1");
     assert.equal(sourceRow["Source region"], '{"x":3.5,"y":4.5,"width":0,"height":10}');
     assert.equal(sourceRow["Related part status"], "no verified model-part association");
+    assert.equal(sourceRow["Quantity origin"], "manual");
+    assert.equal(measurementRows.find((record) => record["Entity ID"] === "r2")!["Quantity origin"], "assistant");
+    assert.equal(unassignedRow["Quantity origin"], "model");
     assert.equal(uncountedRow["Review reason"], "Lock a calibration first.");
     assert.equal(uncountedRow["Source region"], "", "sheet-mismatched links are omitted");
     assert.equal(unassignedRow.Item, "(unassigned)");

@@ -247,6 +247,18 @@ describe("pure editable trace commands", () => {
     }, [calibration]), /do not meet/);
   });
 
+  it("marks merged runs as mixed when their creation origins differ", () => {
+    const calibration = lockedCalibration();
+    const first = run({ id: "first-origin", quantityOrigin: "assistant", points: [{ x: 0, y: 0 }, { x: 5, y: 0 }] });
+    const second = run({ id: "second-origin", quantityOrigin: "manual", points: [{ x: 5, y: 0 }, { x: 10, y: 0 }] });
+    const original = migrateTraceState([first, second], [], [calibration]);
+    const result = applyTraceCommand(original, {
+      type: "merge-runs", firstRunId: first.id, firstExpectedRevision: 1, firstEndpoint: "end",
+      secondRunId: second.id, secondExpectedRevision: 1, secondEndpoint: "start", mergedRunId: "mixed-origin",
+    }, [calibration]);
+    assert.equal(result.next.runs[0].quantityOrigin, "mixed");
+  });
+
   it("places and removes a gate while recomputing net length and preserving undo state", () => {
     const original = stateWith();
     const placed = applyTraceCommand(original, { type: "place-gate", gate: gate({ point: { x: 5, y: 2 } }), runId: "run-1", expectedRevision: null }, [lockedCalibration()]);

@@ -503,7 +503,7 @@ function MeasurePane() {
             </label>
           )}
           <span className="measure-tools-spacer" />
-          <button type="button" className="pill" onClick={s.commitPending} disabled={s.pending.length < (isShapeTool(s.tool) ? SHAPE_CLICKS[s.tool] : s.tool === "area" ? 3 : 2)}>Finish trace</button>
+          <button type="button" className="pill" onClick={() => s.commitPending()} disabled={s.pending.length < (isShapeTool(s.tool) ? SHAPE_CLICKS[s.tool] : s.tool === "area" ? 3 : 2)}>Finish trace</button>
           <button type="button" className="pill" onClick={() => { s.clearPending(); s.setTool("none"); }}>Cancel</button>
         </fieldset>
         {legacyReadOnly ? <div className="integrity-notice" role="status"><strong>Saved measurements need source-coordinate recovery</strong><span>These older coordinates are preserved read-only. They cannot prove alignment to this source or authorize quantities. Export the current manifest in Proof before a reviewed retrace; automatic conversion is unavailable.</span><button type="button" className="pill" onClick={()=>s.setPane("proof")}>Open Proof for export</button></div> : null}

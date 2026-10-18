@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import type { TakeoffItem } from "./domain.ts";
+import type { QuantityOrigin, TakeoffItem } from "./domain.ts";
 import type {
   MeasurementEntityType,
   MeasurementKind,
@@ -12,6 +12,20 @@ import type { TakeoffSourceTarget } from "./takeoffSourceLink.ts";
 const KIND_LABEL: Record<MeasurementKind, string> = { length: "Length (m)", area: "Area (m²)", count: "Count (ea)" };
 const ENTITY_LABEL: Record<MeasurementEntityType, string> = {
   run: "Run", sketch: "Trace", area: "Area", gate: "Gate", marker: "Marker", perimeter: "Perimeter",
+};
+const ORIGIN_LABEL: Record<QuantityOrigin, string> = {
+  manual: "Manual",
+  assistant: "AI assistant",
+  model: "Model-linked",
+  mixed: "Mixed origins",
+  unrecorded: "Origin not recorded",
+};
+const ORIGIN_DETAIL: Record<QuantityOrigin, string> = {
+  manual: "Created in Measure.",
+  assistant: "Created by the assistant trace tool.",
+  model: "Derived from an explicitly associated model part.",
+  mixed: "Combined from different creation origins.",
+  unrecorded: "Older record; origin was not saved. None is assumed.",
 };
 
 function format(quantity: number, unit: string): string {
@@ -53,6 +67,11 @@ export function TakeoffItemsView(props: TakeoffItemsViewProps) {
     setName("");
   }
 
+  const originCounts = (Object.keys(ORIGIN_LABEL) as QuantityOrigin[]).map((origin) => ({
+    origin,
+    count: measurements.filter((measurement) => (measurement.quantityOrigin ?? "unrecorded") === origin).length,
+  }));
+
   return (
     <section className="takeoff-items" aria-label="Takeoff items">
       <header>
@@ -69,6 +88,12 @@ export function TakeoffItemsView(props: TakeoffItemsViewProps) {
       )}
 
       {sourceNavigationStatus && <p className="takeoff-source-status" role="status">{sourceNavigationStatus}</p>}
+
+      <section className="takeoff-origin-summary" aria-label="Quantity origin key">
+        <h3>Quantity origins</h3>
+        <p>Each measurement shows how its geometry was first created. Origin is not approval. Model quantities are excluded until a verified model-part association exists.</p>
+        <ul>{originCounts.map(({ origin, count }) => <li key={origin}><span>{ORIGIN_LABEL[origin]}</span><strong>{count}</strong></li>)}</ul>
+      </section>
 
       <form className="takeoff-item-form" onSubmit={submit} aria-label="Add a takeoff item">
         <label>
@@ -161,9 +186,16 @@ export function TakeoffItemsView(props: TakeoffItemsViewProps) {
               {measurements.map((measurement) => {
                 const compatible = items.filter((item) => item.kind === measurement.kind);
                 const sourceTarget = sourceLinks.get(`${measurement.entityType}:${measurement.entityId}`);
+                const origin = measurement.quantityOrigin ?? "unrecorded";
                 return (
                   <tr key={`${measurement.entityType}:${measurement.entityId}`}>
-                    <td>{measurement.label} <small>{ENTITY_LABEL[measurement.entityType]}</small></td>
+                    <td>
+                      {measurement.label} <small>{ENTITY_LABEL[measurement.entityType]}</small>
+                      <span className={`takeoff-origin-badge takeoff-origin-${origin}`} aria-label={`Origin: ${ORIGIN_LABEL[origin]}`} title={ORIGIN_DETAIL[origin]}>
+                        {ORIGIN_LABEL[origin]}
+                      </span>
+                      <small>{ORIGIN_DETAIL[origin]}</small>
+                    </td>
                     <td>{measurement.sheet + 1}</td>
                     <td className="takeoff-number">
                       {measurement.quantity === null
