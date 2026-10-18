@@ -24,6 +24,7 @@ const FRAME_ROLE_COLOUR: Record<string, string> = {
   "frame-bottom-plate": "#788271",
   "frame-top-plate": "#687d8d",
   "frame-ribbon-plate": "#e8b339",
+  "frame-stud": "#0a6c86",
   "frame-noggin": "#567674",
 };
 const FRAME_LABEL: Record<Exclude<FramingKind, "fixing">, string> = {
@@ -84,6 +85,7 @@ function boxOf(part: BuildingPart): Box {
 const round3 = (value: number) => Math.round(value * 1000) / 1000 + 0;
 const studClass = (thicknessM: number): StudSizeId => (thicknessM < 0.08 ? "70x35" : "90x45");
 const studThicknessM = (stud: StudSizeId) => STUD_SIZES.find((entry) => entry.id === stud)!.thicknessMm / 1000;
+const minimumPlateDepthM = (stud: StudSizeId) => STUD_SIZES.find((entry) => entry.id === stud)!.plateWidthMm / 1000;
 
 interface Piece { id: string; axis: Axis; centre: number; a: number; b: number; t: number; h: number; refs: SourceRef[] }
 interface Gap { id: string; axis: Axis; centre: number; a: number; b: number; headM: number }
@@ -214,8 +216,8 @@ export interface FramingBatch {
 
 /** One request per stud size (90 mm and 70 mm walls follow different rules). The wall height is the traced one and includes the plates, so the studs are shorter by the plates. */
 export function framingBatches(runs: readonly TraceRun[], wallHeightM: number, defaults: FramingDefaults): FramingBatch[] {
-  if (defaults.doubleTopPlate !== true || defaults.staggerNoggings !== true) {
-    throw new Error("Ribbon plates and staggered noggings are fixed framing rules. Reload the Framing settings before generating this wall frame.");
+  if (defaults.doubleTopPlate !== true || defaults.staggerStuds !== true || defaults.staggerNoggings !== true) {
+    throw new Error("Ribbon plates, staggered studs and staggered noggings are fixed framing rules. Reload the Framing settings before generating this wall frame.");
   }
   const batches: FramingBatch[] = [];
   for (const stud of ["90x45", "70x35"] as const) {
@@ -234,6 +236,9 @@ export function framingBatches(runs: readonly TraceRun[], wallHeightM: number, d
             id: run.id,
             label: run.label,
             lengthM,
+            // Wall lines give the traced wall centre/thickness, not the stud-face layout.
+            // The fixed display recipe supplies a standard inferred wide plate per stud size.
+            frameDepthM: round3(minimumPlateDepthM(stud)),
             corners: [...run.corners],
             junctions: run.junctions.filter((j) => j >= 0 && j <= lengthM),
             openings: run.openings.map((o, i) => {
@@ -246,6 +251,7 @@ export function framingBatches(runs: readonly TraceRun[], wallHeightM: number, d
         heightM: studLengthM,
         studSize: stud,
         doubleTopPlate: true,
+        staggerStuds: true,
         staggerNoggings: true,
         noggingRows: noggingRowsFor(studLengthM, defaults),
         kerfM: defaults.kerfM,
@@ -347,14 +353,17 @@ export function framedScene(scene: SourceBuilding, runs: readonly TraceRun[], me
     }
     const recipe = merged.recipes.find((entry) => entry.studSize === run.stud) ?? merged.recipes[0];
     const baseY = recipe.studThicknessM;                           // the studs stand on the bottom plate
-    const half = run.thicknessM / 2;
+    const frameDepthM = wall.frameDepthM;
+    const faceOffset = (frameDepthM - recipe.studThicknessM) / 2;
     for (const part of wall.components) {
       if (part.kind === "fixing") continue;
       const kind = part.kind;                                      // never a fixing here: those are counted, not drawn
       const along0 = run.a + part.x0M, along1 = run.a + part.x1M, y0 = baseY + part.z0M, y1 = baseY + part.z1M;
+      const crossCentre = part.face === "near" ? run.centre - faceOffset : part.face === "far" ? run.centre + faceOffset : run.centre;
+      const crossHalf = part.face === "both" ? frameDepthM / 2 : recipe.studThicknessM / 2;
       const mesh = run.axis === "x"
-        ? boxMesh(along0, y0, run.centre - half, along1, y1, run.centre + half)
-        : boxMesh(run.centre - half, y0, along0, run.centre + half, y1, along1);
+        ? boxMesh(along0, y0, crossCentre - crossHalf, along1, y1, crossCentre + crossHalf)
+        : boxMesh(crossCentre - crossHalf, y0, along0, crossCentre + crossHalf, y1, along1);
       const plateLabel = part.kind === "plate"
         ? part.z0M >= recipe.heightM + recipe.studThicknessM - 0.001 ? "Ribbon plate"
           : part.z0M >= recipe.heightM - 0.001 ? "Top plate" : "Bottom plate"
@@ -387,16 +396,26 @@ export function framedScene(scene: SourceBuilding, runs: readonly TraceRun[], me
   if (scene.objects.length + parts.length > MAX_OBJECTS) throw new Error(`Framing this trace would draw ${parts.length.toLocaleString()} parts, more than the model can hold. Frame fewer walls.`);
   materials["wall-ghost"] = { ...(scene.materials.wall ?? { color: "#e4ddcc", roughness: 0.88 }), opacity: 0.1 };
   const objects = [...scene.objects.map((part) => (part.category === "wall" ? { ...part, material: "wall-ghost" } : part)), ...parts];
+  const bounds = { min: [...scene.bounds.min] as [number, number, number], max: [...scene.bounds.max] as [number, number, number] };
+  for (const part of objects) {
+    for (let i = 0; i < part.positions.length; i += 3) {
+      for (let axis = 0; axis < 3; axis += 1) {
+        bounds.min[axis] = Math.min(bounds.min[axis], part.positions[i + axis]!);
+        bounds.max[axis] = Math.max(bounds.max[axis], part.positions[i + axis]!);
+      }
+    }
+  }
   const next: SourceBuilding = {
     ...scene,
+    bounds,
     materials,
     objects,
     assumptions: [
       ...scene.assumptions,
-      `Framing parts (${parts.length}) are generated from this drawing's traced wall runs by the rules in Settings > Framing: studs at the maximum centres for the traced wall thickness (90 mm walls 600 mm, 70 mm walls 450 mm), ${merged.recipes[0]?.cornerStuds ?? 2} studs at each corner, ${merged.recipes[0]?.junctionStuds ?? 2} extra studs at each junction, and jack studs from opening widths. ` +
+      `Framing parts (${parts.length}) are generated from this drawing's traced wall runs by the rules in Settings > Framing: near and far stud rows staggered by half a centre, with the ${merged.recipes[0]?.studSize ?? "selected"} timber's deep dimension running along each wall and its narrow face across an inferred ${minimumPlateDepthM(merged.recipes[0]?.studSize ?? "90x45") * 1000} mm plate; centres are maximums for each face (90 mm studs 600 mm, 70 mm studs 450 mm); ${merged.recipes[0]?.cornerStuds ?? 2} extra studs per face at each corner, ${merged.recipes[0]?.junctionStuds ?? 2} extra studs per face at each junction, and jack studs from opening widths. ` +
         `${merged.recipes[0]?.doubleTopPlate ? "The configured user rule adds two top members; the upper member is the ribbon plate." : "The configured recipe uses one top member."} ` +
         `${merged.recipes[0]?.staggerNoggings ? "The configured user rule alternates nogging heights above and below each row centreline." : "Nogging members use a common row height."} ` +
-        "Wall and opening heights are trace assumptions. The drawing does not show these framing members: they remain inferred presentation geometry, not source-proven construction details, takeoff quantities or priced work.",
+        "Staggered stud framing is an inferred display assembly; it is not assumed to provide acoustic performance and is not a structural or code-compliance design. Wall and opening heights are trace assumptions. The drawing does not show these framing members: they remain inferred presentation geometry, not source-proven construction details, takeoff quantities or priced work.",
     ],
     summary: { ...scene.summary, objects: objects.length },
   };

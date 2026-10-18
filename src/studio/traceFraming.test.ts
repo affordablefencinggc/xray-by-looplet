@@ -40,35 +40,44 @@ function syntheticScene(joinedWallPiece = false): SourceBuilding {
 function resultFor(request: WallFramingRequest, componentsOmitted = false): WallFramingResult {
   const wall = request.walls[0]!;
   const thickness = request.studSize === "90x45" ? 0.045 : 0.035;
+  const studDepth = request.studSize === "90x45" ? 0.09 : 0.07;
   const centre = request.studSize === "90x45" ? 0.6 : 0.45;
   const bays = Math.ceil(wall.lengthM / centre - 1e-9);
-  const last = wall.lengthM - thickness / 2;
-  const xs = Array.from({ length: bays + 1 }, (_, i) => Math.min(Math.max(i * centre, thickness / 2), last));
+  const last = wall.lengthM - studDepth / 2;
+  const xs = Array.from({ length: bays + 1 }, (_, i) => Math.min(Math.max(i * centre, studDepth / 2), last));
+  const far = [studDepth / 2];
+  for (let at = centre / 2; at < wall.lengthM - 1e-9; at += centre) far.push(Math.min(Math.max(at, studDepth / 2), last));
+  far.push(last);
+  const faceRows = [{ face: "near" as const, xs }, { face: "far" as const, xs: far }];
   const parts: WallFramingResult["walls"][number]["components"] = [];
-  const add = (id: string, kind: "plate" | "stud" | "noggin", x0M: number, x1M: number, z0M: number, z1M: number) => {
-    parts.push({ id, kind, x0M, x1M, z0M, z1M, lengthM: kind === "stud" ? z1M - z0M : x1M - x0M });
+  const add = (id: string, kind: "plate" | "stud" | "noggin", x0M: number, x1M: number, z0M: number, z1M: number, face: "near" | "far" | "both") => {
+    parts.push({ id, kind, x0M, x1M, z0M, z1M, lengthM: kind === "stud" ? z1M - z0M : x1M - x0M, face });
   };
-  add("p1", "plate", 0, wall.lengthM, -thickness, 0);
-  add("p2", "plate", 0, wall.lengthM, request.heightM, request.heightM + thickness);
-  add("p3", "plate", 0, wall.lengthM, request.heightM + thickness, request.heightM + 2 * thickness);
-  xs.forEach((x, i) => add(`s${i + 1}`, "stud", x - thickness / 2, x + thickness / 2, 0, request.heightM));
+  add("p1", "plate", 0, wall.lengthM, -thickness, 0, "both");
+  add("p2", "plate", 0, wall.lengthM, request.heightM, request.heightM + thickness, "both");
+  add("p3", "plate", 0, wall.lengthM, request.heightM + thickness, request.heightM + 2 * thickness, "both");
+  let studIndex = 0, nogginIndex = 0;
   const row = request.heightM / 2;
-  for (let i = 0; i < xs.length - 1; i++) {
-    const upper = i % 2 === 0;
-    const z0 = row - thickness / 2 + (upper ? thickness : -thickness);
-    add(`n${i + 1}`, "noggin", xs[i] + thickness / 2, xs[i + 1] - thickness / 2, z0, z0 + thickness);
+  for (const { face, xs: faceXs } of faceRows) {
+    faceXs.forEach((x) => add(`s${++studIndex}`, "stud", x - studDepth / 2, x + studDepth / 2, 0, request.heightM, face));
+    for (let i = 0; i < faceXs.length - 1; i++) {
+      const upper = i % 2 === 0;
+      const z0 = row - thickness / 2 + (upper ? thickness : -thickness);
+      add(`n${++nogginIndex}`, "noggin", faceXs[i]! + studDepth / 2, faceXs[i + 1]! - studDepth / 2, z0, z0 + thickness, face);
+    }
   }
   const count = (kind: string) => parts.filter((part) => part.kind === kind).length;
   return {
-    schema: "xray.wall-framing/v1", status: "recipe-estimate",
+    schema: "xray.wall-framing/v2", status: "recipe-estimate",
     recipe: {
       name: "synthetic-wall-recipe", defaultsDate: "synthetic", heightM: request.heightM, studSize: request.studSize,
       studCentreM: centre, studThicknessM: thickness, centreRule: "synthetic", doubleTopPlate: request.doubleTopPlate,
+      staggerStuds: request.staggerStuds,
       staggerNoggings: request.staggerNoggings, noggingRows: request.noggingRows, kerfM: request.kerfM,
       stockLengthsM: [2.4, 3.6, 6], cornerStuds: 2, junctionStuds: 2, fullHeightStudsPerSide: 1,
     },
     tags: { plate: "p", stud: "s", noggin: "n" },
-    walls: [{ id: wall.id, label: wall.label, lengthM: wall.lengthM, corners: [], junctions: [], openings: [], rows: [], components: parts, componentsOmitted }],
+    walls: [{ id: wall.id, label: wall.label, lengthM: wall.lengthM, frameDepthM: wall.frameDepthM, corners: [], junctions: [], openings: [], rows: [], components: parts, componentsOmitted }],
     totals: [
       { item: "wall plates 90x45", qty: count("plate") * wall.lengthM, unit: "lm", walls: 1, ids: "p1-p3" },
       { item: "wall studs 90x45", qty: count("stud"), unit: "ea", walls: 1, ids: `s1-s${count("stud")}` },
@@ -93,7 +102,7 @@ test("source-building contract accepts every generated timber-member category", 
   assert.deepEqual(parsed.objects.map((entry) => entry.category), categories);
 });
 
-test("the traced run keeps the source page and builds requests with both configured rules", () => {
+test("the traced run keeps the source page and builds requests with the fixed framing rules", () => {
   const scene = syntheticScene();
   const traced = runsFromTrace(scene);
   assert.equal(traced.runs.length, 1);
@@ -103,10 +112,16 @@ test("the traced run keeps the source page and builds requests with both configu
   assert.equal(batches.length, 1);
   assert.ok(batches[0]!.request.schema === WALL_FRAMING_REQUEST_SCHEMA);
   assert.equal(batches[0]!.request.doubleTopPlate, true);
+  assert.equal(batches[0]!.request.staggerStuds, true);
   assert.equal(batches[0]!.request.staggerNoggings, true);
+  assert.equal(batches[0]!.request.walls[0]!.frameDepthM, 0.14);
   assert.equal(batches[0]!.request.heightM, 2.565);
   assert.throws(
     () => framingBatches(traced.runs, traced.wallHeightM, { ...defaults, doubleTopPlate: false }),
+    /fixed framing rules/,
+  );
+  assert.throws(
+    () => framingBatches(traced.runs, traced.wallHeightM, { ...defaults, staggerStuds: false }),
     /fixed framing rules/,
   );
   assert.throws(
@@ -125,12 +140,26 @@ test("a framed scene visibly contains both top members and alternating noggings 
   assert.ok(frames.some((part) => part.label === "Top plate p2" && part.category === "frame-top-plate"));
   assert.ok(frames.some((part) => part.label === "Bottom plate p1" && part.category === "frame-bottom-plate"));
   assert.ok(frames.some((part) => part.label === "Ribbon plate p3" && part.category === "frame-ribbon-plate"));
+  const studs = frames.filter((part) => part.category === "frame-stud");
+  const nearStud = studs.find((part) => part.id === "s1")!;
+  const nearSecondStud = studs.find((part) => part.id === "s2")!;
+  const farStud = studs.find((part) => part.id === "s8")!;
+  const farSecondStud = studs.find((part) => part.id === "s9")!;
+  const nearX = nearStud.positions.filter((_value, index) => index % 3 === 0);
+  const nearSecondX = nearSecondStud.positions.filter((_value, index) => index % 3 === 0);
+  const farSecondX = farSecondStud.positions.filter((_value, index) => index % 3 === 0);
+  const nearZ = nearStud.positions.filter((_value, index) => index % 3 === 2);
+  const farZ = farStud.positions.filter((_value, index) => index % 3 === 2);
+  assert.ok(Math.abs((Math.max(...nearX) - Math.min(...nearX)) - 0.09) < 1e-9, "90 mm timber depth runs along the wall");
+  assert.ok(Math.abs(((Math.min(...nearSecondX) + Math.max(...nearSecondX)) / 2) - ((Math.min(...farSecondX) + Math.max(...farSecondX)) / 2) - 0.3) < 1e-9, "the far stud face is staggered by half the 600 mm centre along the wall");
+  assert.ok(Math.abs(((Math.min(...farZ) + Math.max(...farZ)) / 2) - ((Math.min(...nearZ) + Math.max(...nearZ)) / 2) - 0.095) < 1e-9, "faces are separate and offset across the plate");
+  assert.ok(outcome.framed.scene.bounds.min[2] < scene.bounds.min[2], "inferred framing widens the declared scene bounds");
   const noggins = frames.filter((part) => part.category === "frame-noggin");
   const elevations = noggins.map((part) => {
     const ys = part.positions.filter((_value, index) => index % 3 === 1);
     return [Math.min(...ys), Math.max(...ys)];
   });
-  assert.equal(elevations.length, 6);
+  assert.equal(elevations.length, 13);
   assert.notDeepEqual(elevations[0], elevations[1]);
   assert.ok(Math.abs((elevations[0]![0] - elevations[1]![1]) - 0.045) < 1e-9, "adjacent blocks leave a visible gap around the shared row centreline");
   for (const part of frames) {

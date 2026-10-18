@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "typescriptFocusedTests": {
+    "passed": 25,
+    "failed": 0,
+    "log": "typescript-tests.log"
+  },
+  "pythonFocusedTests": {
+    "passed": 9,
+    "failed": 0,
+    "log": "python-tests.log"
+  },
+  "typecheck": {
+    "command": "npm run typecheck",
+    "exitCode": 0,
+    "log": "typecheck.log"
+  },
+  "pythonCompile": {
+    "command": "python -m py_compile engine/python/xray/wall_frame.py engine/python/xray/wall_grid.py engine/python/xray/assemblies.py engine/python/xray/wall_framing_protocol.py",
+    "exitCode": 0,
+    "log": "python-compile.log"
+  },
+  "diffCheck": {
+    "command": "git diff --check",
+    "exitCode": 0,
+    "log": "diff-check.log"
+  },
+  "browserRun": {
+    "path": "proof/growth/2026-10-19-framing-rules/browser-run-r44/browser-results.json",
+    "verdict": "PASS",
+    "operations": 36,
+    "errors": 0
+  },
+  "geometryClaim": {
+    "totalTimberParts": 31,
+    "bottomPlates": 1,
+    "topPlates": 1,
+    "ribbonPlates": 1,
+    "staggeredFieldStuds": 15,
+    "noggings": 13,
+    "nearStuds": 7,
+    "farStuds": 8,
+    "nearGridSecondCenterM": 0.6,
+    "farGridSecondCenterM": 0.3,
+    "inferredPlateDepthM": 0.14
+  },
+  "limits": "No customer drawing was used. The generated wall is inferred display geometry from a synthetic plan and does not affect source-linked takeoff quantities.",
+  "binding": "source-binding.json"
+}

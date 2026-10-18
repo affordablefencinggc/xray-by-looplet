@@ -372,7 +372,7 @@ export function LiveWireframeViewer({
       )}
       {framingOutcome && showFraming && (
         <p role="note" className="live-wireframe-notice" data-testid="live-trace-framing-summary">
-          {framingOutcome.counts.parts.toLocaleString()} individually tagged timber parts · a separate ribbon plate above the top plate, with noggings alternating above and below the row centreline, applied from saved framing defaults. Inferred presentation geometry; not an engineered design or takeoff.
+          {framingOutcome.counts.parts.toLocaleString()} individually tagged timber parts · two stud faces staggered by half a centre across an inferred {Math.round(Math.max(...framingOutcome.merged.walls.map((wall) => wall.frameDepthM)) * 1000)} mm plate · a separate ribbon plate above the top plate · noggings alternating above and below the row centreline, applied from saved framing defaults. Inferred presentation geometry; not an engineered design or takeoff.
         </p>
       )}
       {traceError && (

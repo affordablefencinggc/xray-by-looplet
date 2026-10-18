@@ -12,7 +12,7 @@ metres) and only then placed anywhere else, so openings are punched by interval 
 (which would leave gaps in the running numbers). It is a two-pass design: this module builds the lightweight list of parts in memory;
 a drawing, DXF or 3D view is a later pass over that list.
 
-    stud     s   the straight run at the chosen centres: ceil(length / centre) + 1 positions, every spacing at most the centre
+    stud     s   two staggered face rows at the chosen centres: each timber is laid flat with its deep dimension along the wall
     corner   c   2 (the builder's number) beside the end stud at each end that turns a corner
     junction j   extra studs centred where another wall connects
     king     k   a full-height stud outside the jack studs on each side of an opening
@@ -34,6 +34,7 @@ from __future__ import annotations
 import math
 
 from xray.assemblies import WallInput
+from xray.wall_grid import staggered_stud_rows
 
 PREFIX = {"stud": "s", "corner": "c", "junction": "j", "king": "k", "jack": "jk", "crip_over": "ca", "crip_under": "cb",
           "sill": "sl", "lintel": "l", "plate": "p", "noggin": "n", "fixing": "f"}
@@ -84,12 +85,12 @@ def lintel_for(width_m: float, cfg: dict) -> tuple[float, str, bool]:
 
 def _zone(opening, cfg: dict) -> float:
     """Width of the jack and king studs on each side of an opening."""
-    return (int(opening.jacks_per_side) + int(cfg.get("king_studs_per_side", 1))) * float(cfg["stud_thickness_m"])
+    return (int(opening.jacks_per_side) + int(cfg.get("king_studs_per_side", 1))) * float(cfg["stud_depth_m"])
 
 
 def validate_openings(length: float, height: float, openings, cfg: dict, junctions=()) -> None:
     """Raises ValueError, in words a builder can act on, when an opening cannot be framed as asked."""
-    t = float(cfg["stud_thickness_m"])
+    t = float(cfg["stud_depth_m"])
     previous, previous_label = 0.0, ""
     for o in sorted(openings, key=lambda item: item.at_m):
         depth, _, _ = lintel_for(o.width_m, cfg)
@@ -114,12 +115,12 @@ def generate_wall(wall: WallInput, cfg: dict, counter: dict[str, int]) -> tuple[
     """Every component of one wall, tagged from `counter` (which carries the running numbers from earlier walls), and a summary of how the
     straight-run grid came out: {"bays", "positions", "merged", "inside", "touching"}."""
     length, height = float(wall.length_m), float(wall.height_m)
-    thick, centre = float(cfg["stud_thickness_m"]), float(cfg["stud_centre_m"])
+    thick, stud_width, centre = float(cfg["stud_thickness_m"]), float(cfg["stud_depth_m"]), float(cfg["stud_centre_m"])
     per_stud = int(cfg["fixings_per_stud"])
     corner_each, junction_each = int(cfg.get("corner_studs", 2)), int(cfg.get("junction_studs", 2))
     king_each = int(cfg.get("king_studs_per_side", 1))
     min_cripple, min_remnant = float(cfg["min_cripple_m"]), float(cfg["min_plate_remnant_m"])
-    low, high = thick / 2, length - thick / 2
+    low, high = stud_width / 2, length - stud_width / 2
     openings = sorted(wall.openings, key=lambda o: o.at_m)
     validate_openings(length, height, openings, cfg, wall.junctions)
     parts: list[dict] = []
@@ -131,7 +132,8 @@ def generate_wall(wall: WallInput, cfg: dict, counter: dict[str, int]) -> tuple[
         counter[kind] += 1
         cut = (z1 - z0) if kind in VERTICAL_KINDS else (x1 - x0)
         part = {"id": f"{PREFIX[kind]}{counter[kind]}", "kind": kind, "x0M": round(x0, 4), "x1M": round(x1, 4),
-                "z0M": round(z0, 4), "z1M": round(z1, 4), "lengthM": _up_tenth_mm(cut)}
+                "z0M": round(z0, 4), "z1M": round(z1, 4), "lengthM": _up_tenth_mm(cut),
+                "face": extra.pop("face", "both" if kind == "plate" else "near")}
         if kind in FIXED_KINDS:
             first = counter["fixing"] + 1
             counter["fixing"] += per_stud
@@ -140,9 +142,9 @@ def generate_wall(wall: WallInput, cfg: dict, counter: dict[str, int]) -> tuple[
         parts.append(part)
         return part
 
-    def post(kind: str, x: float, z0: float, z1: float, **extra) -> dict:
+    def post(kind: str, x: float, z0: float, z1: float, face: str = "near", **extra) -> dict:
         x = clamp(x)
-        return add(kind, x - thick / 2, x + thick / 2, z0, z1, **extra)
+        return add(kind, x - stud_width / 2, x + stud_width / 2, z0, z1, face=face, **extra)
 
     # what each opening needs: where its studs stand, what lintel it has, how high that reaches
     info = []
@@ -177,96 +179,96 @@ def generate_wall(wall: WallInput, cfg: dict, counter: dict[str, int]) -> tuple[
             add("plate", x, x + piece, height + k * thick, height + (k + 1) * thick)
             x += piece
 
-    # the straight run: a grid position is a full stud, is already one of an opening's own studs, or is inside an opening
-    bays = math.ceil(length / centre - 1e-9)
-    xs = [clamp(min(i * centre, length)) for i in range(bays + 1)]
-    for i in range(bays - 1, 0, -1):                    # a short last bay would put two studs on top of each other: move the grid stud in, never out
-        xs[i] = min(xs[i], xs[i + 1] - thick)
-    status: list[tuple[str, dict | None]] = []
-    for x in xs:
-        owner = next((z for z in info if z["zl"] - thick / 2 - 1e-9 <= x <= z["a"] + 1e-9 or z["b"] - 1e-9 <= x <= z["zr"] + thick / 2 + 1e-9), None)
-        inside = next((z for z in info if z["a"] < x < z["b"]), None)
-        status.append(("merged", owner) if owner else ("inside", inside) if inside else ("full", None))
-    for x, (state, z) in zip(xs, status):
-        if state == "full":
-            post("stud", x, 0.0, height)
-        elif state == "inside":
-            over = height - z["top"]
-            if over >= min_cripple:
-                post("crip_over", x, z["top"], height, opening=z["o"].label)
-            under = z["sill"] - thick
-            if z["sill"] and under >= min_cripple:
-                post("crip_under", x, 0.0, under, opening=z["o"].label)
+    # Each wall gets a near and far stud row. The far row is offset by half a
+    # centre; both rows keep their own end studs and their own opening members.
+    face_grids: list[tuple[str, list[float], list[tuple[str, dict | None]]]] = []
+    for face, xs in staggered_stud_rows(length, centre, stud_width):
+        status: list[tuple[str, dict | None]] = []
+        for x in xs:
+            owner = next((z for z in info if z["zl"] - stud_width / 2 - 1e-9 <= x <= z["a"] + 1e-9 or z["b"] - 1e-9 <= x <= z["zr"] + stud_width / 2 + 1e-9), None)
+            inside = next((z for z in info if z["a"] < x < z["b"]), None)
+            status.append(("merged", owner) if owner else ("inside", inside) if inside else ("full", None))
+        face_grids.append((face, xs, status))
 
-    # corners: beside the end stud, at each end that turns a corner
-    for end in wall.corners:
-        for k in range(1, corner_each + 1):
-            post("corner", (thick / 2 + k * thick) if end == "start" else (length - thick / 2 - k * thick), 0.0, height)
-    # junctions: centred where the other wall connects
-    for at in wall.junctions:
-        for k in range(junction_each):
-            post("junction", at + (k - (junction_each - 1) / 2) * thick, 0.0, height)
-    # openings: jack studs carry the lintel (cut to the head height), kings stand outside them full height
-    for z in info:
-        o = z["o"]
-        for edge, sign in ((z["a"], -1), (z["b"], 1)):
-            for k in range(z["J"]):
-                post("jack", edge + sign * (thick / 2 + k * thick), 0.0, float(o.head_m), opening=o.label)
-            for k in range(king_each):
-                post("king", edge + sign * (thick / 2 + (z["J"] + k) * thick), 0.0, height, opening=o.label)
-        if z["sill"]:
-            add("sill", z["a"], z["b"], z["sill"] - thick, z["sill"], opening=o.label)
-        reach = z["J"] * thick
-        add("lintel", z["a"] - reach, z["b"] + reach, float(o.head_m), z["top"], opening=o.label, sku=z["sku"], depthM=z["depth"], engineered=z["engineered"])
+    for face, xs, status in face_grids:
+        for x, (state, z) in zip(xs, status):
+            if state == "full":
+                post("stud", x, 0.0, height, face=face)
+            elif state == "inside":
+                over = height - z["top"]
+                if over >= min_cripple:
+                    post("crip_over", x, z["top"], height, face=face, opening=z["o"].label)
+                under = z["sill"] - thick
+                if z["sill"] and under >= min_cripple:
+                    post("crip_under", x, 0.0, under, face=face, opening=z["o"].label)
+
+    # Corners, junctions and openings are duplicated within each face, so every
+    # displayed part remains an individually tagged and counted member.
+    for face, _, _ in face_grids:
+        for end in wall.corners:
+            for k in range(1, corner_each + 1):
+                post("corner", (stud_width / 2 + k * stud_width) if end == "start" else (length - stud_width / 2 - k * stud_width), 0.0, height, face=face)
+        for at in wall.junctions:
+            for k in range(junction_each):
+                post("junction", at + (k - (junction_each - 1) / 2) * stud_width, 0.0, height, face=face)
+        for z in info:
+            o = z["o"]
+            for edge, sign in ((z["a"], -1), (z["b"], 1)):
+                for k in range(z["J"]):
+                    post("jack", edge + sign * (stud_width / 2 + k * stud_width), 0.0, float(o.head_m), face=face, opening=o.label)
+                for k in range(king_each):
+                    post("king", edge + sign * (stud_width / 2 + (z["J"] + k) * stud_width), 0.0, height, face=face, opening=o.label)
+            if z["sill"]:
+                add("sill", z["a"], z["b"], z["sill"] - thick, z["sill"], face=face, opening=o.label)
+            reach = z["J"] * stud_width
+            add("lintel", z["a"] - reach, z["b"] + reach, float(o.head_m), z["top"], face=face, opening=o.label, sku=z["sku"], depthM=z["depth"], engineered=z["engineered"])
 
     # noggins: between the studs that are there at that height, stopped at the jambs, never across an opening
     rows_n = int(cfg["noggin_rows"])
     if rows_n:
         for r in range(1, rows_n + 1):
             z_row = height * r / (rows_n + 1)
-            members: list[tuple[float, float]] = []
-            for x, (state, zone) in zip(xs, status):
-                if state == "full":
-                    members.append((x - thick / 2, x + thick / 2))
-                elif state == "inside":
-                    over_ok = height - zone["top"] >= min_cripple and z_row >= zone["top"]
-                    under_ok = bool(zone["sill"]) and zone["sill"] - thick >= min_cripple and z_row <= zone["sill"] - thick
-                    if over_ok or under_ok:
-                        members.append((x - thick / 2, x + thick / 2))
-            for z in info:
-                members.append((z["zl"], z["zl"] + king_each * thick))
-                members.append((z["b"] + z["J"] * thick, z["zr"]))
-                if z_row <= z["o"].head_m:
-                    members.append((z["a"] - z["J"] * thick, z["a"]))
-                    members.append((z["b"], z["b"] + z["J"] * thick))
-            members.sort()
-            stagger_index = 0
-            for (_, right), (left, _) in zip(members, members[1:]):
-                if left - right <= 1e-6:
-                    continue
-                middle = (left + right) / 2
-                # Move each noggin's centre by one full member height above or
-                # below the row datum. A half-height offset made adjacent
-                # pieces meet at the datum, so the whole row read as one
-                # continuous horizontal rail in the 3D viewer.
-                offset = (thick if stagger_index % 2 == 0 else -thick) if cfg.get("stagger_noggings", True) else 0.0
-                z_centre = z_row + offset
-                z0, z1 = z_centre - thick / 2, z_centre + thick / 2
-                opening_collision = any(
-                    z["a"] - z["J"] * thick <= middle <= z["b"] + z["J"] * thick
-                    and z0 < z["top"] - 1e-9
-                    and z1 > (z["sill"] - thick if z["sill"] else 0.0) + 1e-9
-                    for z in info
-                )
-                # Keep the whole member clear of the bottom and top plates and of an opening's lintel/sill zone.
-                if z0 >= -1e-9 and z1 <= height + 1e-9 and not opening_collision:
-                    add("noggin", right, left, z0, z1)
-                # Keep the up/down pattern tied to each clear stud bay even when this bay is
-                # omitted because it crosses an opening or cannot fit a member.
-                stagger_index += 1
-    summary = {"bays": bays, "positions": len(xs), "merged": sum(1 for state, _ in status if state == "merged"),
-               "inside": sum(1 for state, _ in status if state == "inside"),
-               "touching": sum(1 for i in range(bays) if xs[i + 1] - xs[i] - thick <= 1e-6)}     # bays with studs touching: no noggin fits
+            for face, xs, status in face_grids:
+                members: list[tuple[float, float]] = []
+                for x, (state, zone) in zip(xs, status):
+                    if state == "full":
+                        members.append((x - stud_width / 2, x + stud_width / 2))
+                    elif state == "inside":
+                        over_ok = height - zone["top"] >= min_cripple and z_row >= zone["top"]
+                        under_ok = bool(zone["sill"]) and zone["sill"] - thick >= min_cripple and z_row <= zone["sill"] - thick
+                        if over_ok or under_ok:
+                            members.append((x - stud_width / 2, x + stud_width / 2))
+                for z in info:
+                    members.append((z["zl"], z["zl"] + king_each * stud_width))
+                    members.append((z["b"] + z["J"] * stud_width, z["zr"]))
+                    if z_row <= z["o"].head_m:
+                        members.append((z["a"] - z["J"] * stud_width, z["a"]))
+                        members.append((z["b"], z["b"] + z["J"] * stud_width))
+                members.sort()
+                stagger_index = 0
+                for (_, right), (left, _) in zip(members, members[1:]):
+                    if left - right <= 1e-6:
+                        continue
+                    middle = (left + right) / 2
+                    # Keep the up/down nogging pattern visible on each face.
+                    offset = (thick if stagger_index % 2 == 0 else -thick) if cfg.get("stagger_noggings", True) else 0.0
+                    z_centre = z_row + offset
+                    z0, z1 = z_centre - thick / 2, z_centre + thick / 2
+                    opening_collision = any(
+                        z["a"] - z["J"] * stud_width <= middle <= z["b"] + z["J"] * stud_width
+                        and z0 < z["top"] - 1e-9
+                        and z1 > (z["sill"] - thick if z["sill"] else 0.0) + 1e-9
+                        for z in info
+                    )
+                    if z0 >= -1e-9 and z1 <= height + 1e-9 and not opening_collision:
+                        add("noggin", right, left, z0, z1, face=face)
+                    stagger_index += 1
+    grid_summaries = [(xs, status) for _, xs, status in face_grids]
+    bays = sum(max(0, len(xs) - 1) for xs, _ in grid_summaries)
+    summary = {"bays": bays, "positions": sum(len(xs) for xs, _ in grid_summaries),
+               "merged": sum(state == "merged" for _, status in grid_summaries for state, _ in status),
+               "inside": sum(state == "inside" for _, status in grid_summaries for state, _ in status),
+               "touching": sum(1 for xs, _ in grid_summaries for i in range(len(xs) - 1) if xs[i + 1] - xs[i] - stud_width <= 1e-6)}
     return parts, summary
 
 

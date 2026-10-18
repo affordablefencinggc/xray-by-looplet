@@ -40,7 +40,7 @@ import { createMagicPencilDraftsman, type DraftsmanStatus } from "./MagicPencilD
 import { DraftsmanControlDock } from "./DraftsmanControlDock";
 import { registerDraftsmanController } from "./assistant/draftsmanBridge";
 import { LiveWireframeViewer } from "./LiveWireframeViewer";
-import { currentModelKind } from "./liveWireframe";
+import { currentModelKind, supportsLiveTraceSource } from "./liveWireframe";
 import { AdjustableTopRow } from "./AdjustableTopRow";
 import { isDesignedBuildingCurrent } from "./designedBuildingScope";
 
@@ -745,6 +745,7 @@ export function SourceBuildingViewer() {
   const catalog = BUILDING_CATALOG.find(c => c.sha256 === binary?.sha256);
   const kind = currentModelKind(binary, job.activeDocumentId, BUILDING_CATALOG.map(c => c.sha256), boundDesign, selection?.key === viewKey ? selection.kind : undefined);
   const showDesign = kind === "designed";
+  const canBuildFromActiveDrawing = supportsLiveTraceSource(binary, import.meta.env.DEV);
   if (!hydrated || blocked || kind === "waiting") return <div className="source-building p-5" role="status">
     <strong>{job.name}</strong><p>{documentError || (blocked ? "Project recovery is active; model generation is paused." : !hydrated ? "Loading the current project…" : "Select a saved plan or import your drawing into this project. No example building is shown as your job.")}</p>
   </div>;
@@ -756,7 +757,9 @@ export function SourceBuildingViewer() {
     {binary && <AdjustableTopRow id="model-source-selection" label="Model source selection" minHeight={50}>
       <div className="live-wireframe-controls p-3">
         <strong>Active job: {job.name}</strong>
-        <button type="button" className="pill" aria-pressed={kind === "live"} onClick={() => setSelection({ key: viewKey, kind: "live" })}>Current drawing · automatic 3D trace</button>
+        {canBuildFromActiveDrawing
+          ? <button type="button" className="pill" aria-pressed={kind === "live"} onClick={() => setSelection({ key: viewKey, kind: "live" })}>Current drawing · automatic 3D trace</button>
+          : <span className="text-sm text-muted" role="status" data-testid="live-trace-source-unavailable">Live model generation needs a matching PDF up to 30 MB in the local preview.</span>}
         {catalog && <button type="button" className="pill" aria-pressed={kind === "catalog"} onClick={() => setSelection({ key: viewKey, kind: "catalog" })}>Prepared reconstruction · not a live engine run</button>}
         {boundDesign && <button type="button" className="pill" aria-pressed={showDesign} onClick={() => setSelection({ key: viewKey, kind: "designed" })}>Authored design · not measured from PDF</button>}
       </div>
@@ -769,15 +772,17 @@ export function SourceBuildingViewer() {
       >
         <span>
           <strong>{kind === "catalog" ? "Prepared reconstruction selected." : "Authored design selected."}</strong>{" "}
-          This saved model does not rerun the framing rules. Build from the active drawing to apply the ribbon plate and staggered noggings defaults.
+          This saved snapshot does not rebuild from settings. Your ribbon-plate, staggered-stud-row and staggered-nogging defaults are saved on this device and apply to a new live build. New 90×45 frames use an inferred plate at least 140 mm wide; 70×35 frames use at least 120 mm. The drawing may not specify that assembly.
         </span>
-        <button
-          type="button"
-          className="pill min-h-11"
-          onClick={() => setSelection({ key: viewKey, kind: "live" })}
-        >
-          Build from active drawing
-        </button>
+        {canBuildFromActiveDrawing
+          ? <button
+              type="button"
+              className="pill min-h-11"
+              onClick={() => setSelection({ key: viewKey, kind: "live" })}
+            >
+              Build from active drawing
+            </button>
+          : <span className="text-sm text-muted">Automatic rebuild requires a matching PDF up to 30 MB in the local preview.</span>}
       </div>
     )}
     <div className="min-h-0 flex-1">{content}</div>

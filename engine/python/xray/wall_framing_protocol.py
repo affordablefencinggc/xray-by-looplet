@@ -17,13 +17,13 @@ This is a RECIPE ESTIMATE, not a structural design. Lintel sizes come from the t
 against AS 1684 or an engineer). The measured lengths are evidence and never change; the height, centres and stock lengths are stated
 inputs and defaults. Nothing here enters a quote or a takeoff total.
 
-    request  (stdin, JSON):  {"schema": "xray.wall-framing-request/v1",
-                              "walls": [{"id", "label", "lengthM", "corners"?: ["start"|"end"], "junctions"?: [atM],
+    request  (stdin, JSON):  {"schema": "xray.wall-framing-request/v2",
+                              "walls": [{"id", "label", "lengthM", "frameDepthM", "corners"?: ["start"|"end"], "junctions"?: [atM],
                                          "openings"?: [{"label", "atM", "widthM", "headM", "sillM"?, "jacksPerSide"?: 1|2|3}]}, ...],
-                              "heightM": 2.4, "studSize": "90x45" | "70x35", "doubleTopPlate": true, "staggerNoggings": true, "noggingRows": 1, "kerfM": 0,
+                              "heightM": 2.4, "studSize": "90x45" | "70x35", "doubleTopPlate": true, "staggerStuds": true, "staggerNoggings": true, "noggingRows": 1, "kerfM": 0,
                               "cornerStuds"?: 2, "junctionStuds"?: 2}
     stud centres follow the stud size: 600 mm for 90 mm studs, 450 mm for 70 mm studs
-    response (stdout, JSON): {"schema": "xray.wall-framing/v1", ...}  or  {"error": "..."} with exit code 2
+    response (stdout, JSON): {"schema": "xray.wall-framing/v2", ...}  or  {"error": "..."} with exit code 2
 """
 from __future__ import annotations
 
@@ -36,8 +36,8 @@ from xray.assemblies import AU_TIMBER_STOCK_M, DEFAULT_WALL_CONFIG, Opening, Wal
 from xray.orders import MAX_EXACT_CUTLIST_PIECES, CannotSource, StockProfile, convert_uniform, pack_cutlist
 from xray.wall_frame import FIXED_KINDS, PREFIX, count_by_kind, generate_wall, item_name, kind_of_item, new_counter, plate_pieces as _plate_pieces, tag_range, validate_openings
 
-REQUEST_SCHEMA = "xray.wall-framing-request/v1"
-RESPONSE_SCHEMA = "xray.wall-framing/v1"
+REQUEST_SCHEMA = "xray.wall-framing-request/v2"
+RESPONSE_SCHEMA = "xray.wall-framing/v2"
 MAX_REQUEST_BYTES = 512 * 1024
 MIN_WALL_M = 0.1                 # shorter than this has no room for two studs and a noggin
 MAX_WALLS = 500
@@ -48,14 +48,14 @@ MAX_JUNCTIONS = 50
 MAX_EXACT_PACK_PIECES = 12
 MAX_COMPONENTS_SHOWN = 6000      # the response stays small; the counting is always done on every wall
 MAX_STOCK_M = max(AU_TIMBER_STOCK_M)
-_ALLOWED_KEYS = {"schema", "walls", "heightM", "studSize", "doubleTopPlate", "staggerNoggings", "noggingRows", "kerfM", "cornerStuds", "junctionStuds"}
+_ALLOWED_KEYS = {"schema", "walls", "heightM", "studSize", "doubleTopPlate", "staggerStuds", "staggerNoggings", "noggingRows", "kerfM", "cornerStuds", "junctionStuds"}
 # The builder's rule: 600 mm centres for 90 mm studs, 450 mm centres for 70 mm studs. It lives here once; the studio shows what came back.
 STUD_SIZES = {
-    "90x45": {"centreM": 0.6, "thicknessM": 0.045, "recipe": "external_wall_90x45_MGP10"},
-    "70x35": {"centreM": 0.45, "thicknessM": 0.035, "recipe": "wall_70x35_MGP10"},
+    "90x45": {"centreM": 0.6, "thicknessM": 0.045, "depthM": 0.09, "minimumPlateWidthM": 0.14, "recipe": "external_wall_90x45_MGP10"},
+    "70x35": {"centreM": 0.45, "thicknessM": 0.035, "depthM": 0.07, "minimumPlateWidthM": 0.12, "recipe": "wall_70x35_MGP10"},
 }
-CENTRE_RULE = "600 mm centres for 90 mm studs, 450 mm centres for 70 mm studs"
-_WALL_KEYS = {"id", "label", "lengthM", "corners", "junctions", "openings"}
+CENTRE_RULE = "600 mm centres per face for 90 mm studs, 450 mm centres per face for 70 mm studs"
+_WALL_KEYS = {"id", "label", "lengthM", "frameDepthM", "corners", "junctions", "openings"}
 _OPENING_KEYS = {"label", "atM", "widthM", "headM", "sillM", "jacksPerSide"}
 EXCLUDED = ("a check of the lintel sizes against AS 1684 or an engineer (the sizes come from your table)", "bracing and tie-downs", "spans or any structural check")
 
@@ -120,11 +120,17 @@ def _build_config(raw: dict) -> dict:
     if size not in STUD_SIZES:
         raise ProtocolError("Stud size must be 90x45 or 70x35.")
     chosen = STUD_SIZES[size]
-    config.update(section=size, stud_centre_m=chosen["centreM"], stud_thickness_m=chosen["thicknessM"], recipe=chosen["recipe"])
+    config.update(section=size, stud_centre_m=chosen["centreM"], stud_thickness_m=chosen["thicknessM"], stud_depth_m=chosen["depthM"],
+                  minimum_frame_depth_m=chosen["minimumPlateWidthM"], frame_depth_m=chosen["minimumPlateWidthM"],
+                  plate_section=f"{round(chosen['minimumPlateWidthM'] * 1000):d}x{round(chosen['thicknessM'] * 1000):d}", recipe=chosen["recipe"])
     double = raw.get("doubleTopPlate", config["double_top_plate"])
     if double is not True:
         raise ProtocolError("The ribbon plate is a fixed framing rule; doubleTopPlate must be true.")
     config["double_top_plate"] = double
+    stagger_studs = raw.get("staggerStuds", config["stagger_studs"])
+    if stagger_studs is not True:
+        raise ProtocolError("Staggered stud rows are a fixed framing rule; staggerStuds must be true.")
+    config["stagger_studs"] = stagger_studs
     stagger = raw.get("staggerNoggings", config["stagger_noggings"])
     if stagger is not True:
         raise ProtocolError("Staggered noggings are a fixed framing rule; staggerNoggings must be true.")
@@ -150,7 +156,7 @@ def parse_request(raw) -> tuple[list[dict], float, dict]:
     config = _build_config(raw)
     walls, seen = [], set()
     for n, wall in enumerate(walls_in, 1):
-        if not isinstance(wall, dict) or set(wall) - _WALL_KEYS or not {"id", "lengthM"} <= set(wall):
+        if not isinstance(wall, dict) or set(wall) - _WALL_KEYS or not {"id", "lengthM", "frameDepthM"} <= set(wall):
             raise ProtocolError(f"Wall {n} is malformed.")
         wall_id = _text(wall["id"], f"Wall {n} id", 160)
         if wall_id in seen:
@@ -158,6 +164,9 @@ def parse_request(raw) -> tuple[list[dict], float, dict]:
         seen.add(wall_id)
         label = _text(wall.get("label", wall_id), f"Wall {n} label", 200)
         length = _number(wall["lengthM"], f"Wall {n} length", MIN_WALL_M, 200.0)
+        frame_depth = _number(wall["frameDepthM"], f"Wall {n} framing plate width", 0.12, 0.5)
+        if frame_depth + 1e-9 < config["minimum_frame_depth_m"]:
+            raise ProtocolError(f"Wall {n}: {config['section']} staggered rows need an inferred plate at least {config['minimum_frame_depth_m'] * 1000:g} mm wide.")
         openings_in = wall.get("openings", [])
         if not isinstance(openings_in, list) or len(openings_in) > MAX_OPENINGS_PER_WALL:
             raise ProtocolError(f"Wall {n} can have at most {MAX_OPENINGS_PER_WALL} openings.")
@@ -167,7 +176,7 @@ def parse_request(raw) -> tuple[list[dict], float, dict]:
             validate_openings(length, height, [_as_opening(o) for o in openings], config, junctions)
         except ValueError as error:
             raise ProtocolError(f"Wall {n}: {error}") from error
-        walls.append({"id": wall_id, "label": label, "lengthM": length, "corners": _corners(wall.get("corners", []), n),
+        walls.append({"id": wall_id, "label": label, "lengthM": length, "frameDepthM": frame_depth, "corners": _corners(wall.get("corners", []), n),
                       "junctions": junctions, "openings": openings})
     return walls, height, config
 
@@ -273,9 +282,9 @@ def _rows_for_wall(item: WallInput, config: dict, section: str, parts: list[dict
         doors = sum(1 for o in item.openings if not o.sill_m)
         stud = by_item[item_name("stud", section)]
         stud.update(qty=_up1(built["stud"]), tier="reconciled", formula=(
-            f"ceil({_fmt(length)} / {_fmt(config['stud_centre_m'])}) + 1 = {summary['positions']} stud positions; {summary['merged']} fall on an opening's own studs "
-            f"and {summary['inside']} inside an opening (cut into cripples where there is room), leaving {built['stud']} full-height @ {_fmt(height)} m"))
-        by_item[item_name("plate", section)].update(qty=_up1(plate_m), formula=(
+            f"two staggered faces at maximum {_fmt(config['stud_centre_m'])} m centres = {summary['positions']} positions; {summary['merged']} merge with opening members "
+            f"and {summary['inside']} fall inside an opening (cut into cripples where there is room), leaving {built['stud']} full-height @ {_fmt(height)} m"))
+        by_item[f"wall plates {config['plate_section']}"].update(qty=_up1(plate_m), formula=(
             f"{plate_rows} rows x {_fmt(length)} m = {_fmt(plate_rows * length)} lm, the bottom row cut at {doors} door(s): {_fmt(plate_m)} lm of plate in "
             f"{built['plate']} piece(s)"))
         by_item[item_name("noggin", section)].update(qty=_up1(built["noggin"]), formula=(
@@ -312,22 +321,25 @@ def _rows_for_wall(item: WallInput, config: dict, section: str, parts: list[dict
 def work_out(walls: list[dict], height_m: float, config: dict) -> dict:
     """Build every wall component by component (each tagged with its running number), count what was built, check the count against the
     recipe formulas, then work out one pooled order for the whole job."""
-    per_wall, totals, everything = [], {}, []
+    per_wall, totals, everything, plate_stock_by_size = [], {}, [], {}
     counter, shown = new_counter(), 0
     section = config["section"]
     for index, wall in enumerate(walls, 1):
         item = WallInput(length_m=wall["lengthM"], height_m=height_m, evidence=(wall["id"],), label=f"w{index}", corners=tuple(wall["corners"]),
                          junctions=tuple(wall["junctions"]), openings=tuple(_as_opening(o) for o in wall["openings"]))
-        parts, summary = generate_wall(item, config, counter)
+        plate_section = f"{round(wall['frameDepthM'] * 1000):d}x{round(config['stud_thickness_m'] * 1000):d}"
+        wall_config = {**config, "frame_depth_m": wall["frameDepthM"], "plate_section": plate_section}
+        parts, summary = generate_wall(item, wall_config, counter)
         everything += parts
-        entries = _rows_for_wall(item, config, section, parts, summary, index)
+        plate_stock_by_size.setdefault(plate_section, []).extend(part["lengthM"] for part in parts if part["kind"] == "plate")
+        entries = _rows_for_wall(item, wall_config, section, parts, summary, index)
         for row in entries:
             total = totals.setdefault(row["item"], {"item": row["item"], "qty": 0.0, "unit": row["unit"], "walls": 0, "kind": row["kind"]})
             total["qty"] = _up1(total["qty"] + row["qty"])
             total["walls"] += 1
         keep = shown + len(parts) <= MAX_COMPONENTS_SHOWN
         shown += len(parts) if keep else 0
-        per_wall.append({"id": wall["id"], "label": wall["label"], "lengthM": wall["lengthM"], "corners": list(wall["corners"]),
+        per_wall.append({"id": wall["id"], "label": wall["label"], "lengthM": wall["lengthM"], "frameDepthM": wall["frameDepthM"], "corners": list(wall["corners"]),
                          "junctions": list(wall["junctions"]), "openings": list(wall["openings"]),
                          "rows": [{key: row[key] for key in ("item", "qty", "unit", "formula", "tier", "ids")} for row in entries],
                          "components": parts if keep else [], "componentsOmitted": not keep})
@@ -343,15 +355,15 @@ def work_out(walls: list[dict], height_m: float, config: dict) -> dict:
     full = [item_name(kind, section) for kind in ("stud", "corner", "junction", "king")]
     studs = int(round(sum(totals[name]["qty"] for name in full if name in totals)))
     extra = [f"{int(round(totals[name]['qty']))} {name.rsplit(' ', 1)[0]}" for name in full[1:] if name in totals]
-    plate_lengths = [p["lengthM"] for p in kind_parts("plate")]
     noggins = kind_parts("noggin")
     try:
         order = [
             _order_row(item_name("stud", section), convert_uniform(height_m, studs, _profile("stud", config)),
                        f"{studs} studs cut to {height_m:g} m, all walls pooled" + (f" (including {', '.join(extra)})" if extra else "")),
-            _cut_list_order(item_name("plate", section), plate_lengths, config["plate_stock_m"], config,
-                            "{n} plate piece(s) (top, bottom and any second top row, the bottom cut at doors) packed as a cut list into {stock} m lengths; a wall is only split where it is longer than the stock"),
         ]
+        for plate_section, plate_lengths in sorted(plate_stock_by_size.items()):
+            order.append(_cut_list_order(f"wall plates {plate_section}", plate_lengths, config["plate_stock_m"], config,
+                                         "{n} inferred wide plate piece(s) (bottom, top and ribbon rows; bottom cut at doors) packed into {stock} m lengths; a wall is split only where it exceeds stock length"))
         if noggins:
             longest = max(p["lengthM"] for p in noggins)
             order.append(_order_row(item_name("noggin", section), convert_uniform(longest, len(noggins), _profile("noggin", config)),
@@ -376,7 +388,7 @@ def work_out(walls: list[dict], height_m: float, config: dict) -> dict:
         "recipe": {
             "name": config["recipe"], "defaultsDate": config["date"], "heightM": height_m, "studSize": section, "studCentreM": centre,
             "studThicknessM": thickness, "centreRule": CENTRE_RULE,
-            "doubleTopPlate": bool(config["double_top_plate"]), "staggerNoggings": bool(config["stagger_noggings"]),
+            "doubleTopPlate": bool(config["double_top_plate"]), "staggerStuds": bool(config["stagger_studs"]), "staggerNoggings": bool(config["stagger_noggings"]),
             "noggingRows": int(config["noggin_rows"]), "kerfM": float(config["kerf_m"]),
             "stockLengthsM": list(config["stud_stock_m"]),
             "cornerStuds": int(config["corner_studs"]), "junctionStuds": int(config["junction_studs"]), "fullHeightStudsPerSide": int(config["king_studs_per_side"]),
@@ -387,11 +399,11 @@ def work_out(walls: list[dict], height_m: float, config: dict) -> dict:
         "order": order,
         "assumptions": [
             "Measured wall lengths come from your takeoff and are not changed. Height, stud size, plate rows, noggin rows and kerf are the values you chose.",
-            ("Configured user framing rules add a second top-plate member as the ribbon plate and alternate each noggin above and below its row centreline. "
-             "Those members remain inferred presentation geometry: the source plan does not show them and they are not source-proven construction details."),
-            f"Stud centres follow your rule: {CENTRE_RULE}. This job uses {section} studs at {centre * 1000:g} mm centres; timber grade (recipe default MGP10) is not checked.",
+            (f"Configured user framing rules add a second top-plate member as the ribbon plate, lay studs flat so their {config['stud_depth_m'] * 1000:g} mm dimension runs along the wall, stagger the two stud faces by half a centre, and alternate each noggin above and below its row centreline. The inferred plate is at least {config['minimum_frame_depth_m'] * 1000:g} mm wide. "
+             "These inferred presentation parts are not source-proven construction details or an acoustic, structural or code-compliance design."),
+            f"Stud centres follow your rule: {CENTRE_RULE}. This job uses {section} studs at {centre * 1000:g} mm centres per face; timber grade (recipe default MGP10) is not checked.",
             f"Recipe {config['recipe']} with stock lengths {', '.join(f'{m:g}' for m in config['stud_stock_m'])} m (defaults dated {config['date']}); change them if your supplier differs.",
-            "Spacings are maximums, so every count rounds UP: studs are ceil(length / centres) + 1 positions per wall, plates run the wall length (rounded up to 0.1 m), four fixings per stud. Nothing is rounded down.",
+            "Spacings are maximums, so every count rounds UP on each face; every generated stud row member, plate piece and noggin is individually tagged and counted. Four fixings are counted per stud-like piece. Nothing is rounded down.",
             "Every quantity is counted off components that were generated one at a time, each tagged with the next number of its kind (s stud, c corner, j junction, k full-height beside an opening, jk jack, ca cripple above, cb cripple below, "
             "sl sill, l lintel, p plate piece, n noggin, f fixing) and placed on its wall; the highest tag of a kind is its total. The recipe formulas are worked out separately and must agree with the count, or no answer is given.",
             "Plates are ordered by packing the real plate pieces into whole stock lengths, not from their total, so the order cannot be short. Jack studs, cripples and sills are cut lists of their own lengths.",

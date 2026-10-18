@@ -37,6 +37,7 @@ import math
 from dataclasses import dataclass, field
 
 from xray.quantify import Quantity
+from xray.wall_grid import staggered_stud_rows
 from xray.orders import (
     StockProfile, Allowance, OrderResult,
     convert_uniform, convert_linear, pack_cutlist,
@@ -54,9 +55,14 @@ DEFAULT_WALL_CONFIG = {
     "recipe": "external_wall_90x45_MGP10",
     "stud_centre_m": 0.600,          # AS framing: 450 or 600 centres
     "double_top_plate": True,        # user rule: the second top row is the ribbon plate
+    "stagger_studs": True,           # user rule: two rows alternate across the wall depth
     "stagger_noggings": True,        # user rule: alternate each noggin above/below its row centreline
+    "frame_depth_m": 0.140,          # inferred minimum plate width for staggered 90x45 rows
+    "minimum_frame_depth_m": 0.140,
+    "plate_section": "140x45",
     "noggin_rows": 1,                # rows of noggins/blocking up the wall
     "stud_thickness_m": 0.045,       # 90x45 -> 45 mm face (noggin = centre - thickness)
+    "stud_depth_m": 0.090,           # 90 mm timber depth runs along the wall when the stud is laid flat
     "fixings_per_stud": 4,           # 2 fixings each end (to top + bottom plate)
     # Framing-rule inputs used by the component builder and request protocol.
     "section": "90x45",
@@ -162,9 +168,10 @@ def expand_wall(wall: WallInput, config: dict | None = None) -> list[Quantity]:
     ev = list(wall.evidence) + [rule_id]
     out: list[Quantity] = []
 
-    # --- studs: ceil(L / centre) + 1, each cut to wall height ---------------
-    bays = math.ceil(L / centre - 1e-9)          # openings between end studs
-    raw_studs = bays + 1
+    # --- studs: two staggered faces, each at the configured maximum centres -
+    face_rows = staggered_stud_rows(L, centre, float(cfg["stud_depth_m"]))
+    raw_studs = sum(len(positions) for _, positions in face_rows)
+    bays = sum(max(0, len(positions) - 1) for _, positions in face_rows)
     allowances = list(cfg.get("stud_allowances", ()))
     stud_count = raw_studs
     stud_alw_records: list[dict] = []
@@ -175,15 +182,15 @@ def expand_wall(wall: WallInput, config: dict | None = None) -> list[Quantity]:
         "stud", preferred=tuple(cfg["stud_stock_m"]), kerf_m=kerf,
         kg_per_m=kgm)
     stud_res = convert_uniform(H, stud_count, stud_profile)
-    stud_formula = (f"ceil({_fmt(L)} / {_fmt(centre)}) + 1 = {bays} + 1 "
-                    f"= {raw_studs} studs @ {_fmt(H)} m")
+    stud_formula = (f"{len(face_rows[0][1])} near-face + {len(face_rows[1][1])} far-face positions "
+                    f"= {raw_studs} staggered studs @ {_fmt(H)} m")
     if allowances:
         stud_formula += f" -> {stud_count} after allowances"
     q = Quantity(
         id=f"qty-{lbl}-studs", trade="carpentry", item="wall studs 90x45",
         qty=_r1(stud_count), unit="ea", formula=stud_formula, tier="reconciled",
         evidence=list(ev),
-        notes=(f"studs at {int(centre * 1000)} mm centres (recipe {recipe}, "
+        notes=(f"staggered near/far stud rows at {int(centre * 1000)} mm centres per face on {_fmt(cfg['frame_depth_m'] * 1000)} mm plates (recipe {recipe}, "
                f"default {date}); {stud_res.notes}"),
         order_qty=stud_res.order_qty,
         allowances=stud_alw_records,
@@ -200,20 +207,20 @@ def expand_wall(wall: WallInput, config: dict | None = None) -> list[Quantity]:
         "plate", preferred=tuple(cfg["plate_stock_m"]), kerf_m=kerf, kg_per_m=kgm)
     plate_res = convert_linear(plate_lm, plate_profile)
     out.append(Quantity(
-        id=f"qty-{lbl}-plates", trade="carpentry", item="wall plates 90x45",
+        id=f"qty-{lbl}-plates", trade="carpentry", item=f"wall plates {cfg.get('plate_section', '140x45')}",
         qty=_r1(plate_lm), unit="lm",
         formula=(f"{plate_rows} rows x {_fmt(L)} m "
                  f"({'double' if cfg['double_top_plate'] else 'single'} top + "
                  f"bottom) = {_fmt(plate_lm)} lm"),
         tier="reconciled", evidence=list(ev),
-        notes=(f"plates run the wall length (recipe {recipe}, default {date}); "
+        notes=(f"inferred wide plates {cfg.get('plate_section', '140x45')} run the wall length (recipe {recipe}, default {date}); "
                f"{plate_res.notes}"),
         order_qty=plate_res.order_qty,
         purchase=_purchase_rows(
             plate_res, f"plate stock {list(cfg['plate_stock_m'])} (default {date})")))
 
     # --- noggins: one per bay per row, each (centre - stud thickness) long --
-    noggin_len = centre - float(cfg["stud_thickness_m"])
+    noggin_len = centre - float(cfg["stud_depth_m"])
     noggin_count = bays * int(cfg["noggin_rows"])
     noggin_profile = StockProfile(
         "noggin", preferred=tuple(cfg["noggin_stock_m"]), kerf_m=kerf, kg_per_m=kgm)
@@ -221,9 +228,9 @@ def expand_wall(wall: WallInput, config: dict | None = None) -> list[Quantity]:
     out.append(Quantity(
         id=f"qty-{lbl}-noggins", trade="carpentry", item="wall noggins 90x45",
         qty=_r1(noggin_count), unit="ea",
-        formula=(f"{bays} bays x {int(cfg['noggin_rows'])} row(s) = {noggin_count} "
-                 f"noggins @ {noggin_len:g} m (centre {_fmt(centre)} - "
-                 f"thickness {_fmt(cfg['stud_thickness_m'])})"),
+        formula=(f"{bays} face bays x {int(cfg['noggin_rows'])} row(s) = {noggin_count} "
+                 f"noggins (nominal {_fmt(noggin_len)} m; edge bays cut to fit, centre {_fmt(centre)} - "
+                 f"stud depth {_fmt(cfg['stud_depth_m'])})"),
         tier="reconciled", evidence=list(ev),
         notes=(f"noggins between studs (recipe {recipe}, default {date}); "
                f"{noggin_res.notes}"),

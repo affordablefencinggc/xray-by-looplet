@@ -65,7 +65,10 @@ function FieldRow({ spec, values }: { spec: FieldSpec; values: FramingDefaults }
           Reset
         </button>
       ) : <span aria-hidden="true" />}
-      <p id={`${id}-basis`} className="takeoff-muted col-span-full">{spec.basis}</p>
+      <p id={`${id}-basis`} className="takeoff-muted col-span-full">
+        {spec.basis}
+        {spec.reference && <> <a className="underline underline-offset-2" href={spec.reference.href} target="_blank" rel="noreferrer">{spec.reference.label}</a></>}
+      </p>
       {problem && <p role="alert" className="takeoff-warning col-span-full">{problem}</p>}
     </div>
   );
@@ -81,7 +84,7 @@ export function FramingSettingsSection() {
       <p>
         These are the starting values for the wall framing list. They were set up from a search of Australian framing guides and supplier listings on {FRAMING_RESEARCH_DATE}, plus your own rules.
         Each one says where it came from. <strong>Your rule</strong> is something you stated; <strong>researched</strong> was found in a source but is not yet checked against your supplier or the standard;
-        <strong> assumed</strong> is common practice with no source. Adjustable choices and the fixed framing rules are kept in this browser profile and applied to every generated live frame. The ribbon plate and alternating noggings stay on as you requested.
+        <strong> assumed</strong> is common practice with no source. Adjustable choices and the fixed framing rules are kept in this browser profile and applied to every new generated live frame. The ribbon plate, two staggered stud faces and alternating noggings stay on as you requested. Existing saved models keep the framing they already contain until you build them again from the active drawing.
       </p>
       <p className="takeoff-muted">Your framing rules are defaults for visual framing and recipe estimates. They do not verify compliance with local building codes, standards, engineering or the project drawings.</p>
       <p className="takeoff-muted">This is a recipe estimate for ordering, not a structural design. Lintel sizes come from your own table and are not checked against AS 1684 or an engineer.</p>

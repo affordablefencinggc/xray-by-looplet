@@ -15,6 +15,7 @@ export type FramingDefaults = {
   wallHeightM: number;
   studSize: StudSizeId;
   doubleTopPlate: boolean;
+  staggerStuds: boolean;
   staggerNoggings: boolean;
   noggingRowsAuto: boolean;
   noggingRows: number;
@@ -49,6 +50,8 @@ export type FieldSpec = {
   fixedByRule?: boolean;
   /** Where the value came from, in words a person can check. */
   basis: string;
+  /** A small primary or industry reference for the stated framing context. */
+  reference?: { label: string; href: string };
 } & (NumberSpec | IntegerSpec | { type: "boolean" } | { type: "choice"; options: readonly { value: string; label: string }[] });
 
 const PEKAJ = "https://www.pekajgroup.com.au/blog/an-estimators-guide-to-frame-take-off-in-australia";
@@ -62,6 +65,9 @@ export const FRAMING_FIELDS: readonly FieldSpec[] = [
     basis: "Your rule: 90 mm studs at 600 mm centres, 70 mm studs at 450 mm centres. Centres are maximums, never averages." },
   { key: "doubleTopPlate", label: "Ribbon plate (second top plate)", unit: "", group: "Walls", type: "boolean", provenance: "your-rule", fixedByRule: true,
     basis: "Your rule: every generated framed wall has a second, continuous top plate (ribbon plate). This is your framing rule, not a building-code check; a project drawing or qualified designer may specify a different detail for a particular wall." },
+  { key: "staggerStuds", label: "Stagger studs across the wall", unit: "", group: "Walls", type: "boolean", provenance: "your-rule", fixedByRule: true,
+    basis: "Your rule: generated walls use two staggered stud rows on inferred wide plates (140 mm for 90×45, 120 mm for 70×35), at the selected centres on each face. The deep timber dimension runs along the wall. This is an inferred display assembly; the drawing may not specify this build-up. It is not an acoustic, structural or code-compliance design.",
+    reference: { label: "YourHome: staggered or double-stud systems must be designed and built as tested", href: "https://www.yourhome.gov.au/live-adapt/noise-control" } },
   { key: "staggerNoggings", label: "Stagger noggings around the centre line", unit: "", group: "Walls", type: "boolean", provenance: "your-rule", fixedByRule: true,
     basis: "Your rule: generated noggings alternate above and below the row centre line. This is your framing rule, not a building-code check." },
   { key: "noggingRowsAuto", label: "Choose noggin rows from the wall height", unit: "", group: "Walls", type: "boolean", provenance: "researched",
@@ -112,7 +118,7 @@ export const FRAMING_FIELDS: readonly FieldSpec[] = [
 /** The values a new job starts with. Every one is also listed, with its source, in FRAMING_FIELDS. */
 export function researchedFramingDefaults(): FramingDefaults {
   return {
-    wallHeightM: 2.4, studSize: "90x45", doubleTopPlate: true, staggerNoggings: true, noggingRowsAuto: true, noggingRows: 1, maxNoggingGapM: 1.35, kerfM: 0,
+    wallHeightM: 2.4, studSize: "90x45", doubleTopPlate: true, staggerStuds: true, staggerNoggings: true, noggingRowsAuto: true, noggingRows: 1, maxNoggingGapM: 1.35, kerfM: 0,
     cornerStuds: 2, junctionStuds: 2,
     doorWidthM: 0.87, doorHeadM: 2.1, doorJacks: 1,
     windowWidthM: 1.2, windowHeadM: 2.1, windowSillM: 0.9, windowJacks: 2, tripleFromWidthM: 1.8,
@@ -221,13 +227,13 @@ export function loadFramingDefaults(storage: StorageLike | null = browserStorage
     const loaded = sanitizeFramingDefaults(raw);
     if (!isLegacy) {
       const stored = raw && typeof raw === "object" && !Array.isArray(raw) ? raw as Record<string, unknown> : {};
-      if (stored.doubleTopPlate !== true || stored.staggerNoggings !== true) {
+      if (stored.doubleTopPlate !== true || stored.staggerStuds !== true || stored.staggerNoggings !== true) {
         saveFramingDefaults(loaded.values, storage);
       }
       return loaded;
     }
 
-    // The v1 baseline allowed a single top plate and did not have the stagger rule. Daniel's
+    // The v1 baseline allowed a single top plate and did not have the stagger rules. Daniel's
     // explicit always-on rules supersede that old baseline; retain all other valid choices.
     const migrated = loaded.values;
     if (saveFramingDefaults(migrated, storage)) {
@@ -243,14 +249,15 @@ export function saveFramingDefaults(values: FramingDefaults, storage: StorageLik
   if (!storage) return false;
   try {
     // Enforce the always-on rules even if a stale caller bypasses the field validator.
-    const normalized = { ...values, doubleTopPlate: true, staggerNoggings: true };
+    const normalized = { ...values, doubleTopPlate: true, staggerStuds: true, staggerNoggings: true };
     const researched = researchedFramingDefaults();
     const changed = Object.fromEntries(FRAMING_FIELDS.filter((field) => normalized[field.key] !== researched[field.key]).map((field) => [field.key, normalized[field.key]]));
-    // Store the two fixed rules explicitly. Other baseline values remain
+    // Store the fixed rules explicitly. Other baseline values remain
     // implicit so future researched defaults can still reach this device.
     storage.setItem(FRAMING_DEFAULTS_STORAGE_KEY, JSON.stringify({
       ...changed,
       doubleTopPlate: true,
+      staggerStuds: true,
       staggerNoggings: true,
     }));
     // A new v2 write is authoritative even if an older tab or backup left the legacy key behind.

@@ -47,9 +47,17 @@ export function SourceModelViewer({ model, planName, message, mode = "components
   const typeSummary = useMemo(() => {
     if (!model) return "";
     return Object.entries(model.byType)
+      .filter(([type]) => !isFraming || type.startsWith("frame-"))
       .sort(([left], [right]) => left.localeCompare(right))
       .map(([type, count]) => `${isFraming ? framingPartLabel(type) : type} ${count}`)
       .join(" · ");
+  }, [model, isFraming]);
+  const displayPartCount = useMemo(() => {
+    if (!model) return 0;
+    if (!isFraming) return model.objects.length;
+    return Object.entries(model.byType)
+      .filter(([type]) => type.startsWith("frame-"))
+      .reduce((total, [, count]) => total + count, 0);
   }, [model, isFraming]);
   const searchResults = useMemo(() => {
     const term = search.trim().toLocaleLowerCase();
@@ -442,8 +450,8 @@ export function SourceModelViewer({ model, planName, message, mode = "components
 
   return <section className="flex min-h-96 min-w-0 flex-1 flex-col overflow-hidden rounded-panel border border-line bg-paper text-ink" aria-label={isPlanTrace ? "Automatic plan trace 3D model" : isFraming ? "Generated wall framing 3D model" : "Source-linked 3D model"}>
     <header className="flex flex-wrap items-center gap-2 border-b border-line px-3 py-2.5">
-      <div className="min-w-0 flex-1">
-        <h2 className="kicker">{isPlanTrace ? "Automatic plan trace" : isFraming ? "Generated wall framing" : "Source-linked model"} · {model.objects.length.toLocaleString()} parts</h2>
+      <div className="min-w-0 basis-full flex-1 sm:basis-auto">
+        <h2 className="kicker">{isPlanTrace ? "Automatic plan trace" : isFraming ? "Generated wall framing" : "Source-linked model"} · {displayPartCount.toLocaleString()} parts</h2>
         <p className="truncate text-xs text-muted" title={typeSummary}>{typeSummary || "No component types"}</p>
       </div>
       <button type="button" className="pill" aria-pressed={view === "iso"} onClick={() => changeView("iso")}>Isometric</button>

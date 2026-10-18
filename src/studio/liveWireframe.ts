@@ -1,6 +1,18 @@
 import { z } from "zod";
 import type { PlanBinary } from "./documentContract.ts";
 
+export const MAX_LIVE_TRACE_SOURCE_BYTES = 30 * 1024 * 1024;
+
+/** Live reconstruction is currently a local-development PDF workflow. */
+export function supportsLiveTraceSource(
+  source: Pick<PlanBinary, "kind" | "sizeBytes" | "bytes"> | null | undefined,
+  engineAvailable: boolean,
+): boolean {
+  return !!source && engineAvailable && source.kind === "pdf" &&
+    source.bytes.length > 0 && source.bytes.length <= MAX_LIVE_TRACE_SOURCE_BYTES &&
+    source.bytes.length === source.sizeBytes;
+}
+
 const coordinate = z.number().finite().min(-1e8).max(1e8);
 const count = z.number().int().nonnegative().max(600000);
 const command = z.union([
@@ -60,7 +72,7 @@ export function parseLiveWireframe(raw: unknown, source: Pick<PlanBinary, "sha25
 /** Runs the existing local Python engine on current bytes; never loads a cached model. */
 export async function generateLiveWireframe(source: PlanBinary, page: number, signal?: AbortSignal, fetcher: typeof fetch = fetch): Promise<LiveWireframe> {
   signal?.throwIfAborted();
-  if (source.kind !== "pdf" || source.bytes.length === 0 || source.bytes.length > 30 * 1024 * 1024)
+  if (source.kind !== "pdf" || source.bytes.length === 0 || source.bytes.length > MAX_LIVE_TRACE_SOURCE_BYTES)
     throw Error("Live source wireframe currently supports PDFs up to 30 MB; this format is not connected.");
   if (!Number.isInteger(page) || page < 1 || page > 100) throw Error("Choose a supported source page (1–100).");
   const bytes = Uint8Array.from(source.bytes);

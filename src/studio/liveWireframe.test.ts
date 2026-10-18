@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import type { PlanBinary } from "./documentContract.ts";
-import { currentModelKind, generateLiveWireframe, parseLiveWireframe, pathData } from "./liveWireframe.ts";
+import { currentModelKind, generateLiveWireframe, MAX_LIVE_TRACE_SOURCE_BYTES, parseLiveWireframe, pathData, supportsLiveTraceSource } from "./liveWireframe.ts";
 
 const bytes = new TextEncoder().encode("%PDF-live-source");
 const source: PlanBinary = { bytes, sizeBytes: bytes.length, sha256: createHash("sha256").update(bytes).digest("hex"), kind: "pdf", mimeType: "application/pdf", documentId: "trace-fixture-document", name: "plan.pdf" };
@@ -19,6 +19,15 @@ test("the active drawing opens its live trace by default, including when a prepa
   assert.equal(currentModelKind(source, source.documentId, [source.sha256], false, "live"), "live");
   assert.equal(currentModelKind(source, "other-document", [source.sha256], false), "waiting");
   assert.equal(currentModelKind(null, null, [], false), "waiting");
+});
+test("the live build action is offered only for intact PDFs within the local engine limit", () => {
+  assert.equal(supportsLiveTraceSource(source, true), true);
+  assert.equal(supportsLiveTraceSource(source, false), false, "the live Python route is development-only");
+  assert.equal(supportsLiveTraceSource({ ...source, kind: "svg" }, true), false);
+  assert.equal(supportsLiveTraceSource({ ...source, bytes: new Uint8Array() }, true), false);
+  assert.equal(supportsLiveTraceSource({ ...source, sizeBytes: source.sizeBytes + 1 }, true), false);
+  assert.equal(supportsLiveTraceSource({ ...source, bytes: new Uint8Array(MAX_LIVE_TRACE_SOURCE_BYTES + 1), sizeBytes: MAX_LIVE_TRACE_SOURCE_BYTES + 1 }, true), false);
+  assert.equal(supportsLiveTraceSource(null, true), false);
 });
 test("prepared and authored results are explicit alternatives; live remains reachable for either", () => {
   assert.equal(currentModelKind(source, source.documentId, [source.sha256], false, "catalog"), "catalog");

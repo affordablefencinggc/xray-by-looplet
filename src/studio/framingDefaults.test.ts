@@ -37,10 +37,13 @@ test("the rules the builder stated are marked as his, and nothing unsourced is m
   const d = researchedFramingDefaults();
   assert.equal(d.studSize, "90x45");
   assert.equal(d.doubleTopPlate, true);
+  assert.equal(d.staggerStuds, true);
   assert.equal(d.staggerNoggings, true);
   assert.equal(source.doubleTopPlate, "your-rule");
+  assert.equal(source.staggerStuds, "your-rule");
   assert.equal(source.staggerNoggings, "your-rule");
   assert.equal(fieldAccepts("doubleTopPlate", false), false, "the ribbon plate cannot be switched off");
+  assert.equal(fieldAccepts("staggerStuds", false), false, "the stud rows cannot be switched off");
   assert.equal(fieldAccepts("staggerNoggings", false), false, "staggering cannot be switched off");
   assert.equal(d.cornerStuds, 2);
   assert.equal(d.maxNoggingGapM, 1.35);
@@ -92,14 +95,14 @@ test("fixed framing rules are saved by default, and adjustable values survive a 
   const storage = memory();
   const d = researchedFramingDefaults();
   assert.equal(saveFramingDefaults(d, storage), true);
-  assert.deepEqual(JSON.parse(storage.values.get(FRAMING_DEFAULTS_STORAGE_KEY)!), { doubleTopPlate: true, staggerNoggings: true });
+  assert.deepEqual(JSON.parse(storage.values.get(FRAMING_DEFAULTS_STORAGE_KEY)!), { doubleTopPlate: true, staggerStuds: true, staggerNoggings: true });
   const edited = { ...d, wallHeightM: 2.7, windowSillM: 1.05, studSize: "70x35" as const, doubleTopPlate: false, staggerNoggings: false };
   assert.equal(saveFramingDefaults(edited, storage), true);
   assert.deepEqual(JSON.parse(storage.values.get(FRAMING_DEFAULTS_STORAGE_KEY)!), {
-    wallHeightM: 2.7, studSize: "70x35", windowSillM: 1.05, doubleTopPlate: true, staggerNoggings: true,
+    wallHeightM: 2.7, studSize: "70x35", windowSillM: 1.05, doubleTopPlate: true, staggerStuds: true, staggerNoggings: true,
   });
   const loaded = loadFramingDefaults(storage);
-  assert.deepEqual(loaded.values, { ...edited, doubleTopPlate: true, staggerNoggings: true });
+  assert.deepEqual(loaded.values, { ...edited, doubleTopPlate: true, staggerStuds: true, staggerNoggings: true });
   assert.deepEqual(loaded.problems, []);
   assert.deepEqual(changedFields(loaded.values).sort(), ["studSize", "wallHeightM", "windowSillM"]);
   assert.deepEqual(changedFields(d), []);
@@ -109,9 +112,11 @@ test("loading a fresh settings store persists fixed framing rules before the fir
   const storage = memory();
   const loaded = loadFramingDefaults(storage);
   assert.equal(loaded.values.doubleTopPlate, true);
+  assert.equal(loaded.values.staggerStuds, true);
   assert.equal(loaded.values.staggerNoggings, true);
   assert.deepEqual(JSON.parse(storage.values.get(FRAMING_DEFAULTS_STORAGE_KEY)!), {
     doubleTopPlate: true,
+    staggerStuds: true,
     staggerNoggings: true,
   });
 });
@@ -124,25 +129,27 @@ test("migrating a v1 save preserves other choices and upgrades old framing flags
   assert.equal(loaded.values.wallHeightM, 2.7);
   assert.equal(loaded.values.studSize, "70x35");
   assert.equal(loaded.values.doubleTopPlate, true);
+  assert.equal(loaded.values.staggerStuds, true);
   assert.equal(loaded.values.staggerNoggings, true, "the new user rule is added during migration");
   assert.deepEqual(loaded.problems, []);
   assert.equal(storage.values.has(LEGACY_FRAMING_DEFAULTS_STORAGE_KEY), false, "the legacy save is removed after migration");
   assert.deepEqual(JSON.parse(storage.values.get(FRAMING_DEFAULTS_STORAGE_KEY)!), {
-    wallHeightM: 2.7, studSize: "70x35", doubleTopPlate: true, staggerNoggings: true,
+    wallHeightM: 2.7, studSize: "70x35", doubleTopPlate: true, staggerStuds: true, staggerNoggings: true,
   });
 });
 
 test("a stale or malformed v2 save cannot switch either fixed framing rule off", () => {
   for (const stored of [
-    { doubleTopPlate: false, staggerNoggings: false, wallHeightM: 2.7 },
-    { doubleTopPlate: "false", staggerNoggings: null, wallHeightM: 2.7 },
+    { doubleTopPlate: false, staggerStuds: false, staggerNoggings: false, wallHeightM: 2.7 },
+    { doubleTopPlate: "false", staggerStuds: null, staggerNoggings: null, wallHeightM: 2.7 },
   ]) {
     const storage = memory({ [FRAMING_DEFAULTS_STORAGE_KEY]: JSON.stringify(stored) });
     const loaded = loadFramingDefaults(storage);
     assert.equal(loaded.values.doubleTopPlate, true);
+    assert.equal(loaded.values.staggerStuds, true);
     assert.equal(loaded.values.staggerNoggings, true);
     assert.deepEqual(JSON.parse(storage.values.get(FRAMING_DEFAULTS_STORAGE_KEY)!), {
-      wallHeightM: 2.7, doubleTopPlate: true, staggerNoggings: true,
+      wallHeightM: 2.7, doubleTopPlate: true, staggerStuds: true, staggerNoggings: true,
     });
   }
 });

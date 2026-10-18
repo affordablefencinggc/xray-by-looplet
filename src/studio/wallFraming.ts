@@ -12,15 +12,15 @@ function csvCell(value: unknown): string {
   return `"${text.replaceAll('"', '""')}"`;
 }
 
-export const WALL_FRAMING_REQUEST_SCHEMA = "xray.wall-framing-request/v1";
-export const WALL_FRAMING_RESPONSE_SCHEMA = "xray.wall-framing/v1";
+export const WALL_FRAMING_REQUEST_SCHEMA = "xray.wall-framing-request/v2";
+export const WALL_FRAMING_RESPONSE_SCHEMA = "xray.wall-framing/v2";
 export const MAX_FRAMING_WALLS = 500;
 export const MIN_WALL_LENGTH_M = 0.1;           // shorter than this has no room for two studs and a noggin
 
 /** The builder's rule, shown before calculating. The Python side owns it and a test keeps the two equal. */
 export const STUD_SIZES = [
-  { id: "90x45", label: "90 × 45 mm", centreMm: 600, thicknessMm: 45 },
-  { id: "70x35", label: "70 × 35 mm", centreMm: 450, thicknessMm: 35 },
+  { id: "90x45", label: "90 × 45 mm", centreMm: 600, thicknessMm: 45, depthMm: 90, plateWidthMm: 140 },
+  { id: "70x35", label: "70 × 35 mm", centreMm: 450, thicknessMm: 35, depthMm: 70, plateWidthMm: 120 },
 ] as const;
 export type StudSizeId = (typeof STUD_SIZES)[number]["id"];
 
@@ -46,6 +46,8 @@ export const wallFramingRequestSchema = z
             id: z.string().min(1).max(160),
             label: z.string().min(1).max(200),
             lengthM: z.number().finite().min(MIN_WALL_LENGTH_M).max(200),
+            /** The display plate width; inferred from source thickness with a 140 mm (90x45) or 120 mm (70x35) minimum. */
+            frameDepthM: z.number().finite().min(0.12).max(0.5),
             /** The ends of this wall that turn a corner (each carries the corner studs). */
             corners: z.array(z.enum(["start", "end"])).max(2).optional(),
             /** Where other walls join this one, in metres along it. */
@@ -60,13 +62,26 @@ export const wallFramingRequestSchema = z
     studSize: z.enum(["90x45", "70x35"]),
     // These two settings are locked user rules; they cannot be turned off per request.
     doubleTopPlate: z.literal(true),
+    staggerStuds: z.literal(true),
     staggerNoggings: z.literal(true),
     noggingRows: z.number().int().min(0).max(4),
     kerfM: z.number().finite().min(0).max(0.01),
     cornerStuds: z.number().int().min(0).max(6).optional(),
     junctionStuds: z.number().int().min(0).max(6).optional(),
   })
-  .strict();
+  .strict()
+  .superRefine((request, context) => {
+    const minimumPlateWidthM = STUD_SIZES.find((entry) => entry.id === request.studSize)!.plateWidthMm / 1000;
+    request.walls.forEach((wall, index) => {
+      if (wall.frameDepthM + 1e-9 < minimumPlateWidthM) {
+        context.addIssue({
+          code: "custom",
+          path: ["walls", index, "frameDepthM"],
+          message: `${request.studSize} staggered rows require an inferred plate at least ${minimumPlateWidthM * 1000} mm wide.`,
+        });
+      }
+    });
+  });
 export type WallFramingRequest = z.infer<typeof wallFramingRequestSchema>;
 
 const row = z
@@ -97,6 +112,7 @@ const partSchema = z
   .object({
     id: z.string(),
     kind: z.enum(["stud", "corner", "junction", "king", "jack", "crip_over", "crip_under", "sill", "lintel", "plate", "noggin", "fixing"]),
+    face: z.enum(["near", "far", "both"]),
     x0M: z.number(),
     x1M: z.number(),
     z0M: z.number(),
@@ -124,6 +140,7 @@ export const wallFramingResultSchema = z
         studThicknessM: z.number(),
         centreRule: z.string(),
         doubleTopPlate: z.literal(true),
+        staggerStuds: z.literal(true),
         staggerNoggings: z.literal(true),
         noggingRows: z.number().int(),
         kerfM: z.number(),
@@ -141,6 +158,7 @@ export const wallFramingResultSchema = z
           id: z.string(),
           label: z.string(),
           lengthM: z.number(),
+          frameDepthM: z.number(),
           corners: z.array(z.enum(["start", "end"])),
           junctions: z.array(z.number()),
           openings: z.array(openingSchema),
@@ -199,7 +217,7 @@ export function wallsForItem(
       tooShort += 1;
       continue;
     }
-    walls.push({ id: `${m.entityType}:${m.entityId}`, label: `${m.label} · sheet ${m.sheet + 1}`, lengthM });
+    walls.push({ id: `${m.entityType}:${m.entityId}`, label: `${m.label} · sheet ${m.sheet + 1}`, lengthM, frameDepthM: 0.14 });
   }
   return { walls: walls.slice(0, MAX_FRAMING_WALLS), tooShort, notCounted, overLimit: Math.max(0, walls.length - MAX_FRAMING_WALLS), ignored };
 }

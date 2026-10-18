@@ -5,16 +5,18 @@ from copy import deepcopy
 
 from xray.assemblies import DEFAULT_WALL_CONFIG, Opening, WallInput
 from xray.wall_frame import count_by_kind, generate_wall, new_counter
+from xray.wall_grid import staggered_stud_rows
 from xray.wall_framing_protocol import parse_request, work_out
 
 
 def request(**updates):
     value = {
-        "schema": "xray.wall-framing-request/v1",
-        "walls": [{"id": "synthetic-wall-01", "label": "Synthetic wall", "lengthM": 3.6}],
+        "schema": "xray.wall-framing-request/v2",
+        "walls": [{"id": "synthetic-wall-01", "label": "Synthetic wall", "lengthM": 3.6, "frameDepthM": 0.14}],
         "heightM": 2.4,
         "studSize": "90x45",
         "doubleTopPlate": True,
+        "staggerStuds": True,
         "staggerNoggings": True,
         "noggingRows": 1,
         "kerfM": 0,
@@ -25,11 +27,13 @@ def request(**updates):
 
 def test_recipe_defaults_include_ribbon_plate_and_staggered_noggings():
     assert DEFAULT_WALL_CONFIG["double_top_plate"] is True
+    assert DEFAULT_WALL_CONFIG["stagger_studs"] is True
     assert DEFAULT_WALL_CONFIG["stagger_noggings"] is True
     _, _, config = parse_request(
-        {key: value for key, value in request().items() if key not in {"doubleTopPlate", "staggerNoggings"}}
+        {key: value for key, value in request().items() if key not in {"doubleTopPlate", "staggerStuds", "staggerNoggings"}}
     )
     assert config["double_top_plate"] is True
+    assert config["stagger_studs"] is True
     assert config["stagger_noggings"] is True
 
 
@@ -43,14 +47,34 @@ def test_every_wall_has_two_top_members_and_the_second_is_the_ribbon_row():
     assert count_by_kind(parts)["plate"] == 3  # one bottom member plus both top members
 
 
-def test_nogging_elevations_alternate_around_each_row_centreline_without_plate_overlap():
+def test_staggered_rows_use_the_full_timber_depth_and_count_each_face():
+    config = deepcopy(DEFAULT_WALL_CONFIG)
+    config.update(section="90x45", stud_centre_m=0.6, stud_thickness_m=0.045, stud_depth_m=0.09, noggin_rows=1)
+    parts, _ = generate_wall(WallInput(length_m=3.6, height_m=2.4), config, new_counter())
+    studs = [part for part in parts if part["kind"] == "stud"]
+    near = [part for part in studs if part["face"] == "near"]
+    far = [part for part in studs if part["face"] == "far"]
+    assert (len(near), len(far), len(studs)) == (7, 8, 15)
+    near_centres = [round((part["x0M"] + part["x1M"]) / 2, 3) for part in near]
+    far_centres = [round((part["x0M"] + part["x1M"]) / 2, 3) for part in far]
+    assert near_centres == [0.045, 0.6, 1.2, 1.8, 2.4, 3.0, 3.555]
+    assert far_centres == [0.045, 0.3, 0.9, 1.5, 2.1, 2.7, 3.3, 3.555]
+    grid = [(face, [round(value, 3) for value in values]) for face, values in staggered_stud_rows(3.6, 0.6, 0.09)]
+    assert grid == [("near", near_centres), ("far", far_centres)]
+    assert all(abs((part["x1M"] - part["x0M"]) - 0.09) < 1e-9 for part in studs)
+    assert max(part["x1M"] for part in studs) <= 3.6
+    assert all(right["x0M"] - left["x0M"] <= 0.6 + 1e-9 for row in (near, far) for left, right in zip(row, row[1:]))
+
+
+def test_staggered_stud_faces_each_get_noggings_that_alternate_without_plate_overlap():
     config = deepcopy(DEFAULT_WALL_CONFIG)
     config.update(section="90x45", stud_centre_m=0.6, stud_thickness_m=0.045, noggin_rows=1, stagger_noggings=True)
     parts, _ = generate_wall(WallInput(length_m=3.6, height_m=2.4), config, new_counter())
     noggins = [part for part in parts if part["kind"] == "noggin"]
-    assert len(noggins) == 6
-    expected = [(1.2225, 1.2675), (1.1325, 1.1775)] * 3
+    assert len(noggins) == 13
+    expected = [(1.2225, 1.2675), (1.1325, 1.1775)] * 3 + [(1.2225, 1.2675), (1.1325, 1.1775)] * 3 + [(1.2225, 1.2675)]
     assert [(part["z0M"], part["z1M"]) for part in noggins] == expected
+    assert {part["face"] for part in noggins} == {"near", "far"}
     assert all(part["z0M"] >= 0 and part["z1M"] <= 2.4 for part in noggins)
     # The alternating row must leave a visible gap between adjacent blocks;
     # touching edges previously rendered as a single continuous rail.
@@ -58,12 +82,13 @@ def test_nogging_elevations_alternate_around_each_row_centreline_without_plate_o
         assert abs((upper["z0M"] - lower["z1M"]) - 0.045) < 1e-9
 
 
-def test_disabling_stagger_is_explicit_and_preserves_row_count():
+def test_noggings_can_be_unstaggered_in_low_level_recipe_but_both_stud_faces_remain():
     config = deepcopy(DEFAULT_WALL_CONFIG)
     config.update(section="90x45", stud_centre_m=0.6, stud_thickness_m=0.045, noggin_rows=1, stagger_noggings=False)
     parts, _ = generate_wall(WallInput(length_m=3.6, height_m=2.4), config, new_counter())
     noggins = [part for part in parts if part["kind"] == "noggin"]
-    assert len(noggins) == 6
+    assert len(noggins) == 13
+    assert {part["face"] for part in noggins} == {"near", "far"}
     assert {(part["z0M"], part["z1M"]) for part in noggins} == {(1.1775, 1.2225)}
 
 
@@ -89,19 +114,24 @@ def test_protocol_quantities_and_ids_are_derived_from_generated_members():
     wall = result["walls"][0]
     counts = count_by_kind(wall["components"])
     assert counts["plate"] == 3
-    assert counts["noggin"] == 6
+    assert counts["stud"] == 15
+    assert counts["noggin"] == 13
     assert wall["rows"]
     totals = {row["item"]: row for row in result["totals"]}
-    assert (totals["wall plates 90x45"]["qty"], totals["wall plates 90x45"]["ids"]) == (10.8, "p1-p3")
-    assert (totals["wall noggins 90x45"]["qty"], totals["wall noggins 90x45"]["ids"]) == (6, "n1-n6")
+    assert (totals["wall plates 140x45"]["qty"], totals["wall plates 140x45"]["ids"]) == (10.8, "p1-p3")
+    assert any(row["item"] == "wall plates 140x45" for row in result["order"])
+    assert (totals["wall studs 90x45"]["qty"], totals["wall studs 90x45"]["ids"]) == (15, "s1-s15")
+    assert (totals["wall noggins 90x45"]["qty"], totals["wall noggins 90x45"]["ids"]) == (13, "n1-n13")
     assert result["recipe"]["doubleTopPlate"] is True
+    assert result["recipe"]["staggerStuds"] is True
     assert result["recipe"]["staggerNoggings"] is True
-    assert any("ribbon plate" in text and "alternate each noggin" in text for text in result["assumptions"])
+    assert any("ribbon plate" in text and "stagger the two stud faces" in text for text in result["assumptions"])
 
 
 def test_protocol_refuses_requests_that_disable_either_fixed_user_rule():
     for updates, expected in (
         ({"doubleTopPlate": False}, "doubleTopPlate must be true"),
+        ({"staggerStuds": False}, "staggerStuds must be true"),
         ({"staggerNoggings": False}, "staggerNoggings must be true"),
         ({"staggerNoggings": "yes"}, "staggerNoggings must be true"),
     ):
@@ -111,3 +141,15 @@ def test_protocol_refuses_requests_that_disable_either_fixed_user_rule():
             assert expected in str(error)
         else:
             raise AssertionError(f"request {updates!r} must be refused")
+
+
+def test_each_stud_size_requires_its_inferred_plate_width():
+    try:
+        parse_request(request(walls=[{"id": "narrow", "lengthM": 3.6, "frameDepthM": 0.12}]))
+    except ValueError as error:
+        assert "at least 140 mm" in str(error)
+    else:
+        raise AssertionError("90x45 staggered rows must reject a plate narrower than 140 mm")
+    _, _, config = parse_request(request(studSize="70x35", walls=[{"id": "narrow", "lengthM": 3.6, "frameDepthM": 0.12}]))
+    assert config["stud_depth_m"] == 0.07
+    assert config["minimum_frame_depth_m"] == 0.12
