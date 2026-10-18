@@ -1,0 +1,51 @@
+✔ register parses all 375 rows with the states the register itself reports (2.2299ms)
+✔ the current reviewed checklist state is read without dropping redacted rows (2.1868ms)
+✔ weakest takes the least-ready state, not the most-ready (0.3065ms)
+✔ an unknown requirement id is reported rather than silently skipped (1.6642ms)
+✔ all shipped specs validate with no errors (55.711ms)
+✔ a named blocker floors a task to gap however ready its rows are (56.9512ms)
+✔ a task with no blocker keeps its derived state (50.5049ms)
+✔ rows proposed and merged now exist in the register (2.09ms)
+✔ category row counts match the merged register shape (1.4507ms)
+✔ every spec requirement resolves to a real register row (53.8921ms)
+✔ no spec claims a verified task (47.4887ms)
+✔ report keeps exact reviewed state, tick and evidence references (1.1067ms)
+✔ missing, duplicate, unknown and falsely checked requirements fail closed (0.366ms)
+✔ an unchecked recorded assessment is never promoted to checked (0.1047ms)
+✔ audit crosswalk covers every generated positional audit reference exactly once (2.0535ms)
+✔ every grouped finding maps to existing A–Z requirements without changing their assessment (0.2869ms)
+✔ the five positive audit observations are mapped as strengths, not implementation claims (0.1289ms)
+✔ the current catalogue source contains the counts used by the generated A–Z (0.0607ms)
+✔ generated crosswalk preserves catalogue requirement IDs and assessment states (0.4781ms)
+✖ generated A–Z report keeps all rows and displays only reviewed verified ticks (0.6823ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 19
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 343.5542
+
+✖ failing tests:
+
+test at planning\professional-coverage\audit-crosswalk.test.mjs:66:1
+✖ generated A–Z report keeps all rows and displays only reviewed verified ticks (0.6823ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  4 !== 7
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine/planning/professional-coverage/audit-crosswalk.test.mjs:72:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 4,
+    expected: 7,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

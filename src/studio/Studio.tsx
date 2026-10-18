@@ -30,6 +30,7 @@ import { ProjectPlanSwitcher } from "./ProjectPlanSwitcher";
 import { ProjectLibrary } from "./ProjectLibrary";
 import { ProjectBackups } from "./ProjectBackups";
 import { ProjectDetails } from "./ProjectDetails";
+import { SourceDrawingRegister } from "./SourceDrawingRegister";
 import { ProjectRecoveryNotice, ProjectSaveFailure } from "./ProjectRecoveryNotice";
 import { SheetManager } from "./SheetManager";
 import { useSheetLifecycle } from "./useSheetLifecycle.ts";
@@ -243,6 +244,11 @@ function StudioContent() {
         <div className="project-menu-content">
           <ProjectDetails />
           <ProjectPlanSwitcher onSelect={async id => { await s.selectDocument(id); setProjectMenuOpen(false); }} onOpenPlan={async () => { await openPlan(); setProjectMenuOpen(false); }} onNewProject={async () => { setNewProjectError(""); setNewProjectOpen(true); setProjectMenuOpen(false); }} />
+          <SourceDrawingRegister
+            job={s.job}
+            onCommand={(command, expectedJobId, expectedJobRevision) =>
+              s.updateSourceDrawingRegister(command, expectedJobId, expectedJobRevision)}
+          />
           <ProjectBackups />
           <ProjectLibrary />
         </div>

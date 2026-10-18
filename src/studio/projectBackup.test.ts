@@ -73,6 +73,66 @@ describe("portable main workspace backups", () => {
     assert.equal(await backupDigest(decodeBackupBytes(restored.assets.find(a => a.id === photo.record.id)!.bytesBase64)), photo.record.sha256);
     assert.equal(JSON.parse(restored.records.architecture!).walls.length, 5);
   });
+  it("captures and restores an explicitly confirmed source-drawing revision chain with its project", async () => {
+    const { job, port, first } = await fixture();
+    const secondRevision = await inspectPlanBytes({
+      name: "Revision P2.svg",
+      bytes: new TextEncoder().encode('<svg xmlns="http://www.w3.org/2000/svg"><path d="M0 0L20 0"/></svg>'),
+      source: "web",
+    });
+    const withRegister: FencingJob = {
+      ...job,
+      documents: [...job.documents, secondRevision.revision],
+      sourceDrawingRegister: {
+        schemaVersion: 1,
+        drawings: [{
+          id: "synthetic-drawing-family",
+          title: "Synthetic boundary plan",
+          drawingNumber: "A-101",
+          discipline: "Architectural",
+          revisions: [
+            {
+              documentId: first.revision.id,
+              sourceSha256: first.revision.sha256!,
+              revisionLabel: "P1",
+              issueDateText: "2026-01-02",
+              metadataConfirmed: true,
+              supersedesDocumentId: null,
+            },
+            {
+              documentId: secondRevision.revision.id,
+              sourceSha256: secondRevision.revision.sha256!,
+              revisionLabel: "P2",
+              issueDateText: "2026-02-03",
+              metadataConfirmed: true,
+              supersedesDocumentId: first.revision.id,
+            },
+          ],
+          currentDocumentId: secondRevision.revision.id,
+        }],
+      },
+    };
+    const registerPort: BackupCapturePort = {
+      ...port,
+      currentJob: () => withRegister,
+      plan: async (projectId, revision) => {
+        if (revision.id === secondRevision.revision.id) {
+          return {
+            ...secondRevision.binary,
+            projectId,
+            bytes: new Uint8Array(secondRevision.binary.bytes).buffer,
+          };
+        }
+        return port.plan(projectId, revision);
+      },
+    };
+
+    const captured = await captureProjectBackup(withRegister, "Synthetic revision pair", registerPort);
+    const restored = await parseProjectBackup(JSON.stringify(captured));
+    assert.deepEqual(restored.job.sourceDrawingRegister, withRegister.sourceDrawingRegister);
+    assert.equal(restored.job.sourceDrawingRegister?.drawings[0]?.currentDocumentId, secondRevision.revision.id);
+    assert.equal(restored.job.sourceDrawingRegister?.drawings[0]?.revisions[0]?.documentId, first.revision.id);
+  });
   it("preserves every authored sheet layout, active selection, managed order and archived sheet through capture and parsing", async () => {
     const { job, port, records } = await fixture();
     let design = changeAuthoredSheets(demonstration(job.id), { type: "add" });

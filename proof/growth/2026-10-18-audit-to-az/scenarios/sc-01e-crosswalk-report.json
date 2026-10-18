@@ -1,0 +1,11 @@
+[
+  ["open", "http://127.0.0.1:8092/industry-coverage/index.html"],
+  ["wait", "--fn", "document.querySelector('.audit-alignment details summary')?.textContent.includes('53 actionable findings')", "30000"],
+  ["set", "viewport", "1280", "800"],
+  ["eval", "(()=>{const section=document.querySelector('.audit-alignment');const details=section?.querySelector('details');if(!section||!details)throw Error('Audit crosswalk section missing');details.open=true;section.scrollIntoView({block:'start'});const heads=[...section.querySelectorAll('thead th')].map(x=>x.textContent.trim());if(heads.length!==5||!heads.some(x=>x.includes('Direct A–Z'))||!heads.some(x=>x.includes('Related A–Z'))||!heads.some(x=>x.includes('Uncovered acceptance')))throw Error('Expected five separated mapping columns');if(section.querySelectorAll('tbody tr').length!==58)throw Error('Expected 58 audit note rows');return {headers:heads,rows:58,summary:details.querySelector('summary')?.textContent.trim()}})()"],
+  ["screenshot", "audit-crosswalk-desktop.png"],
+  ["set", "viewport", "390", "844"],
+  ["eval", "(()=>{const section=document.querySelector('.audit-alignment');const wrap=section?.querySelector('.tablewrap');if(!section||!wrap)throw Error('Crosswalk not available at mobile width');section.scrollIntoView({block:'start'});wrap.scrollLeft=0;if(document.documentElement.scrollWidth>innerWidth)throw Error('Report has horizontal page overflow at mobile width');if(wrap.scrollWidth<=wrap.clientWidth)throw Error('Narrow-screen table should be horizontally scrollable');return {viewport:[innerWidth,innerHeight],documentWidth:document.documentElement.scrollWidth,tableClientWidth:wrap.clientWidth,tableScrollWidth:wrap.scrollWidth}})()"],
+  ["screenshot", "audit-crosswalk-mobile.png"],
+  ["errors"]
+]

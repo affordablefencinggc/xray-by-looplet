@@ -105,6 +105,40 @@ export const constructionRunSpecificationSchema = z.object({
   reference: z.string().max(2000),
 }).strict();
 
+/**
+ * A project-local, explicitly curated drawing lineage. This records only what
+ * an operator confirms; file names, import times and hashes never decide which
+ * issue is current.
+ */
+export const sourceDrawingRevisionEntrySchema = z.object({
+  documentId: z.string().min(1).max(200),
+  sourceSha256: z.string().regex(/^[a-f0-9]{64}$/),
+  revisionLabel: z.string().max(80).nullable(),
+  issueDateText: z.string().max(40).nullable(),
+  metadataConfirmed: z.boolean(),
+  /** The earlier source this revision explicitly replaces, if known. */
+  supersedesDocumentId: z.string().min(1).max(200).nullable(),
+}).strict();
+
+export const sourceDrawingRecordSchema = z.object({
+  id: z.string().min(1).max(200),
+  title: z.string().min(1).max(200),
+  drawingNumber: z.string().max(80).nullable(),
+  discipline: z.string().max(80).nullable(),
+  revisions: z.array(sourceDrawingRevisionEntrySchema).min(1).max(1000),
+  /** Explicit operator choice; null means no current issue has been confirmed. */
+  currentDocumentId: z.string().min(1).max(200).nullable(),
+}).strict();
+
+export const sourceDrawingRegisterSchema = z.object({
+  schemaVersion: z.literal(1),
+  drawings: z.array(sourceDrawingRecordSchema).max(1000),
+}).strict();
+
+export type SourceDrawingRevisionEntry = z.infer<typeof sourceDrawingRevisionEntrySchema>;
+export type SourceDrawingRecord = z.infer<typeof sourceDrawingRecordSchema>;
+export type SourceDrawingRegister = z.infer<typeof sourceDrawingRegisterSchema>;
+
 export const runSpecificationSchema = z.object({
   construction: constructionRunSpecificationSchema.optional(),
   constructionEnabled: z.boolean().optional(),
@@ -383,6 +417,8 @@ const fencingJobDataSchema = z.object({
   updatedAt: isoDateTime,
   site: siteDetailsSchema,
   documents: z.array(documentRevisionSchema),
+  /** Optional for legacy v2 jobs; absent records are never reconstructed from filenames. */
+  sourceDrawingRegister: sourceDrawingRegisterSchema.optional(),
   activeDocumentId: z.string().nullable(),
   calibrations: z.array(calibrationSchema),
   runs: z.array(fenceRunSchema),
@@ -430,6 +466,73 @@ function refineFencingJob(
       path: ["activeDocumentId"],
       message: `Active document ${job.activeDocumentId} is not present in the document revisions.`,
     });
+  }
+  if (job.sourceDrawingRegister) {
+    const drawingIds = new Set<string>();
+    const registeredDocumentIds = new Set<string>();
+    for (let drawingIndex = 0; drawingIndex < job.sourceDrawingRegister.drawings.length; drawingIndex += 1) {
+      const drawing = job.sourceDrawingRegister.drawings[drawingIndex];
+      const drawingPath = ["sourceDrawingRegister", "drawings", drawingIndex] as const;
+      if (drawingIds.has(drawing.id)) {
+        context.addIssue({ code: "custom", path: [...drawingPath, "id"], message: `Duplicate source drawing ID: ${drawing.id}.` });
+      }
+      drawingIds.add(drawing.id);
+
+      const revisionIds = new Set<string>();
+      for (let revisionIndex = 0; revisionIndex < drawing.revisions.length; revisionIndex += 1) {
+        const revision = drawing.revisions[revisionIndex];
+        if (revisionIds.has(revision.documentId)) {
+          context.addIssue({ code: "custom", path: [...drawingPath, "revisions", revisionIndex, "documentId"], message: `Duplicate document in drawing lineage: ${revision.documentId}.` });
+        }
+        revisionIds.add(revision.documentId);
+
+        if (registeredDocumentIds.has(revision.documentId)) {
+          context.addIssue({ code: "custom", path: [...drawingPath, "revisions", revisionIndex, "documentId"], message: `Document ${revision.documentId} is already registered to another drawing.` });
+        }
+        registeredDocumentIds.add(revision.documentId);
+
+        const sourceDocument = job.documents.find((document) => document.id === revision.documentId);
+        if (!sourceDocument) {
+          context.addIssue({ code: "custom", path: [...drawingPath, "revisions", revisionIndex, "documentId"], message: `Drawing revision ${revision.documentId} is not in this project.` });
+        } else if (sourceDocument.source === "sample") {
+          context.addIssue({ code: "custom", path: [...drawingPath, "revisions", revisionIndex, "documentId"], message: "Sample documents cannot be registered as project drawings." });
+        } else if (!sourceDocument.sha256 || sourceDocument.sha256 !== revision.sourceSha256) {
+          context.addIssue({ code: "custom", path: [...drawingPath, "revisions", revisionIndex, "sourceSha256"], message: "Drawing revision hash must match the exact imported source." });
+        }
+
+        if (revision.supersedesDocumentId && revision.supersedesDocumentId === revision.documentId) {
+          context.addIssue({ code: "custom", path: [...drawingPath, "revisions", revisionIndex, "supersedesDocumentId"], message: "A drawing revision cannot supersede itself." });
+        }
+      }
+
+      for (let revisionIndex = 0; revisionIndex < drawing.revisions.length; revisionIndex += 1) {
+        const revision = drawing.revisions[revisionIndex];
+        if (revision.supersedesDocumentId && !revisionIds.has(revision.supersedesDocumentId)) {
+          context.addIssue({ code: "custom", path: [...drawingPath, "revisions", revisionIndex, "supersedesDocumentId"], message: "A superseded revision must belong to the same drawing." });
+        }
+      }
+
+      if (drawing.currentDocumentId && !revisionIds.has(drawing.currentDocumentId)) {
+        context.addIssue({ code: "custom", path: [...drawingPath, "currentDocumentId"], message: "The selected current drawing must be one of its registered revisions." });
+      }
+
+      const supersedesByDocument = new Map(drawing.revisions.map((revision) => [revision.documentId, revision.supersedesDocumentId]));
+      const visiting = new Set<string>();
+      const visited = new Set<string>();
+      const hasCycle = (id: string): boolean => {
+        if (visiting.has(id)) return true;
+        if (visited.has(id)) return false;
+        visiting.add(id);
+        const predecessor = supersedesByDocument.get(id);
+        const cycle = predecessor ? hasCycle(predecessor) : false;
+        visiting.delete(id);
+        visited.add(id);
+        return cycle;
+      };
+      if ([...revisionIds].some(hasCycle)) {
+        context.addIssue({ code: "custom", path: [...drawingPath, "revisions"], message: "Drawing revision supersession links cannot contain a cycle." });
+      }
+    }
   }
   const sheets = new Set<number>();
   for (let index = 0; index < job.calibrations.length; index += 1) {

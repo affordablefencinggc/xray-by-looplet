@@ -1,0 +1,383 @@
+{
+  "schemaVersion": 1,
+  "method": "raw CDP hot-socket declarative opcode batch; fail-fast; reactive readiness",
+  "host": "Daniels",
+  "startedAt": "2026-10-18T09:41:19.948Z",
+  "completedAt": "2026-10-18T09:41:26.224Z",
+  "node": "v24.19.0",
+  "browserVersion": {
+    "protocolVersion": "1.3",
+    "product": "Chrome/155.0.8059.82",
+    "revision": "@c56fe5daef8be123f68808a4bb705ff378cd2019",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+    "jsVersion": "15.5.35.23"
+  },
+  "sourceHashes": {
+    "fast-cdp.mjs": "8a56dd9bb68c5c101768a02e92a328edb6b1458b16de70eca64153b13352d426",
+    "run-fast-cdp.ps1": "98a5af121aca4178ad0c3637ed95560354f7692da0892cca0530cf48ee78bcf6",
+    "invoke-dans1-fast-cdp.ps1": "29e174494fb34fa4acde2c8b0b8da1e82fd50945a31542f02e52bd2ca21f38e5",
+    "scenario:scenario-r4.json": "2c8d3bc831b4c5c0f7414f09cecf2b32d25b39c225f05fc3b375a82d28429a92"
+  },
+  "scenarioSha256": "2c8d3bc831b4c5c0f7414f09cecf2b32d25b39c225f05fc3b375a82d28429a92",
+  "plannedOperations": 33,
+  "completedOperations": 30,
+  "elapsedMs": 6274.6364,
+  "verdict": "FAIL",
+  "error": {
+    "name": "ProductFailure",
+    "message": "Error: undersized register actions: Save drawing identity, Confirm source metadata, Reopen metadata review, Set as current issue, Confirm source metadata, Reopen metadata review, Selected as current issue\n    at <anonymous>:1:732\n    at <anonymous>:1:941"
+  },
+  "browserErrors": [],
+  "expectedCancellations": [],
+  "observedCancellations": [],
+  "screenshots": [
+    {
+      "eventId": "c6409534-0eab-4285-9562-4f6b260da743",
+      "context": "default",
+      "targetId": "2B30A1E481AF572CB2AA8947EF819710",
+      "file": "unregistered-synthetic-sources.png",
+      "bytes": 129644,
+      "sha256": "694776ebb8c81e3f486f42c2fb7c3d32d99fc4fd6f8f169c74cd381b838b1760"
+    },
+    {
+      "eventId": "412484e0-f2b2-4ea2-bb5e-f7c3e9223a86",
+      "context": "default",
+      "targetId": "2B30A1E481AF572CB2AA8947EF819710",
+      "file": "stale-current-requires-review.png",
+      "bytes": 135873,
+      "sha256": "3a9908068e48988052d488aa6f8999e1c095203bb3f8e575eaf7480b9b73b134"
+    },
+    {
+      "eventId": "11df8647-47f8-4763-9f20-4d96f8bf7f31",
+      "context": "default",
+      "targetId": "2B30A1E481AF572CB2AA8947EF819710",
+      "file": "revision-register-persisted-desktop.png",
+      "bytes": 130044,
+      "sha256": "ab16b4211167ccbe0bfb19e3d04c953cb978206716bf27853647084132797657"
+    },
+    {
+      "eventId": "caf643fb-3fa6-4a22-90e5-848026c16aff",
+      "context": "default",
+      "targetId": "2B30A1E481AF572CB2AA8947EF819710",
+      "file": "failure-op-30-default.png",
+      "bytes": 89748,
+      "sha256": "4d0d57b2dfac3356fc40a29970f0fcda8dacdcae24445fbde4d8865a8223c71b"
+    }
+  ],
+  "cleanup": {
+    "attempted": true,
+    "disposed": [
+      "default"
+    ],
+    "errors": []
+  },
+  "receipts": [
+    {
+      "index": 0,
+      "opcode": "open",
+      "context": "http://127.0.0.1:8096",
+      "elapsedMs": 112.40980000000002,
+      "value": {
+        "frameId": "2B30A1E481AF572CB2AA8947EF819710",
+        "url": "http://127.0.0.1:8096"
+      }
+    },
+    {
+      "index": 1,
+      "opcode": "set",
+      "context": "viewport",
+      "elapsedMs": 15.636600000000016,
+      "value": {
+        "width": 1440,
+        "height": 1100,
+        "deviceScaleFactor": 1
+      }
+    },
+    {
+      "index": 2,
+      "opcode": "wait",
+      "context": "--fn",
+      "elapsedMs": 4480.4598000000005,
+      "value": true
+    },
+    {
+      "index": 3,
+      "opcode": "eval",
+      "context": "(async()=>{const {useStudio}=await import('/src/studio/store.ts');const {inspectPlanBytes}=await import('/src/studio/documents.ts');await useStudio.getState().hydratePersistence();const p1=await inspectPlanBytes({name:'Synthetic-A101-P1.svg',bytes:new TextEncoder().encode('<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"100\" height=\"100\"><path d=\"M10 10L90 10L90 90L10 90Z\"/></svg>'),source:'web'},'2026-10-18T00:00:00.000Z');await useStudio.getState().importPlan(p1);const p2=await inspectPlanBytes({name:'Synthetic-A101-P2.svg',bytes:new TextEncoder().encode('<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"100\" height=\"100\"><path d=\"M10 10L90 10L90 90L10 90Z\"/><path d=\"M10 50L90 50\"/></svg>'),source:'web'},'2026-10-18T00:00:01.000Z');await useStudio.getState().importPlan(p2);window.__syntheticDrawingDocs={p1:p1.revision.id,p2:p2.revision.id};return {p1:p1.revision.id,p2:p2.revision.id,imported:useStudio.getState().job.documents.filter(d=>d.source==='web').map(d=>d.name),project:useStudio.getState().job.id};})()",
+      "elapsedMs": 136.83919999999944,
+      "value": {
+        "p1": "document-0ba224ca-1373-4a3b-bc8d-88d502f949d0",
+        "p2": "document-a8d572ba-6a9b-4ec7-b209-fa2cbb75ff5d",
+        "imported": [
+          "Synthetic-A101-P1.svg",
+          "Synthetic-A101-P2.svg"
+        ],
+        "project": "job-56644494-7ecf-41cf-8656-619ea4aa54b0"
+      }
+    },
+    {
+      "index": 4,
+      "opcode": "find",
+      "context": "role",
+      "elapsedMs": 87.10409999999956,
+      "value": {
+        "role": "button",
+        "name": "Project",
+        "exact": true,
+        "backendDOMNodeId": 101,
+        "point": {
+          "x": 228.265625,
+          "y": 38.25
+        }
+      }
+    },
+    {
+      "index": 5,
+      "opcode": "wait",
+      "context": "--fn",
+      "elapsedMs": 5.1273999999993976,
+      "value": true
+    },
+    {
+      "index": 6,
+      "opcode": "eval",
+      "context": "(()=>{const dialog=document.querySelector('dialog[aria-label=Project]');(()=>{const p=dialog.querySelector('.source-drawing-register');const h=dialog.querySelector('.workspace-dialog-heading');dialog.scrollTo({top:p.getBoundingClientRect().top-dialog.getBoundingClientRect().top+dialog.scrollTop-h.getBoundingClientRect().height-8});})();return {sources:dialog.querySelectorAll('.sdr-unregistered-tag').length,labels:[...dialog.querySelectorAll('.sdr-unassigned-file strong')].map(e=>e.textContent)};})()",
+      "elapsedMs": 0.934200000000601,
+      "value": {
+        "sources": 2,
+        "labels": [
+          "Synthetic-A101-P1.svg",
+          "Synthetic-A101-P2.svg"
+        ]
+      }
+    },
+    {
+      "index": 7,
+      "opcode": "screenshot",
+      "context": "unregistered-synthetic-sources.png",
+      "elapsedMs": 178.63190000000031,
+      "value": {
+        "eventId": "c6409534-0eab-4285-9562-4f6b260da743",
+        "context": "default",
+        "targetId": "2B30A1E481AF572CB2AA8947EF819710",
+        "file": "unregistered-synthetic-sources.png",
+        "bytes": 129644,
+        "sha256": "694776ebb8c81e3f486f42c2fb7c3d32d99fc4fd6f8f169c74cd381b838b1760"
+      }
+    },
+    {
+      "index": 8,
+      "opcode": "eval",
+      "context": "(()=>{const form=document.querySelector('.sdr-source-form');const set=(el,v)=>{const d=Object.getOwnPropertyDescriptor(Object.getPrototypeOf(el),'value');d?.set?.call(el,v);el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));};const source=form.querySelector('select');set(source,window.__syntheticDrawingDocs.p1);const fields=form.querySelector('.sdr-field-grid');for(const [i,v] of ['Synthetic boundary plan','A-101','Architectural','P1','2026-01-02'].entries())set(fields.querySelectorAll('input')[i],v);form.requestSubmit();return true;})()",
+      "elapsedMs": 42.19909999999982,
+      "value": true
+    },
+    {
+      "index": 9,
+      "opcode": "wait",
+      "context": "--fn",
+      "elapsedMs": 10.526400000000649,
+      "value": true
+    },
+    {
+      "index": 10,
+      "opcode": "eval",
+      "context": "(()=>{const issue=[...document.querySelectorAll('.sdr-issue')].find(e=>e.textContent.includes('Synthetic-A101-P1.svg'));if(!issue)throw Error('Synthetic P1 issue not rendered');issue.querySelector('.sdr-metadata-form').requestSubmit();return true;})()",
+      "elapsedMs": 18.750300000000607,
+      "value": true
+    },
+    {
+      "index": 11,
+      "opcode": "wait",
+      "context": "--fn",
+      "elapsedMs": 5.890900000000329,
+      "value": true
+    },
+    {
+      "index": 12,
+      "opcode": "eval",
+      "context": "(()=>{const form=document.querySelector('.sdr-source-form');const radio=form.querySelector('input[name=source-drawing-mode][value=new-revision]');radio.click();const set=(el,v)=>{const d=Object.getOwnPropertyDescriptor(Object.getPrototypeOf(el),'value');d?.set?.call(el,v);el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));};const selects=form.querySelectorAll('select');set(selects[0],window.__syntheticDrawingDocs.p2);set(selects[1],selects[1].options[1].value);set(selects[2],selects[2].options[1].value);const fields=form.querySelector('.sdr-field-grid');for(const [i,v] of ['P2','2026-02-03'].entries())set(fields.querySelectorAll('input')[i],v);form.requestSubmit();return [...form.querySelectorAll('select')].map(s=>s.value);})()",
+      "elapsedMs": 46.12469999999939,
+      "value": [
+        "document-a8d572ba-6a9b-4ec7-b209-fa2cbb75ff5d",
+        "drawing-e89982be-3de3-408a-9779-be42fafd8089",
+        "document-0ba224ca-1373-4a3b-bc8d-88d502f949d0"
+      ]
+    },
+    {
+      "index": 13,
+      "opcode": "wait",
+      "context": "--fn",
+      "elapsedMs": 6.951600000000326,
+      "value": true
+    },
+    {
+      "index": 14,
+      "opcode": "eval",
+      "context": "(()=>{const issues=[...document.querySelectorAll('.sdr-issue')];const read=n=>issues.find(e=>e.textContent.includes(n))?.querySelector('.sdr-status')?.textContent.trim();if(read('Synthetic-A101-P1.svg')!=='Needs review'||read('Synthetic-A101-P2.svg')!=='Needs review')throw Error('stale current issue was not kept in review: '+JSON.stringify(issues.map(e=>e.innerText)));return {p1:read('Synthetic-A101-P1.svg'),p2:read('Synthetic-A101-P2.svg')};})()",
+      "elapsedMs": 0.8019999999996799,
+      "value": {
+        "p1": "Needs review",
+        "p2": "Needs review"
+      }
+    },
+    {
+      "index": 15,
+      "opcode": "screenshot",
+      "context": "stale-current-requires-review.png",
+      "elapsedMs": 98.20199999999932,
+      "value": {
+        "eventId": "412484e0-f2b2-4ea2-bb5e-f7c3e9223a86",
+        "context": "default",
+        "targetId": "2B30A1E481AF572CB2AA8947EF819710",
+        "file": "stale-current-requires-review.png",
+        "bytes": 135873,
+        "sha256": "3a9908068e48988052d488aa6f8999e1c095203bb3f8e575eaf7480b9b73b134"
+      }
+    },
+    {
+      "index": 16,
+      "opcode": "eval",
+      "context": "(()=>{const p2=[...document.querySelectorAll('.sdr-issue')].find(e=>e.textContent.includes('Synthetic-A101-P2.svg'));p2.querySelector('.sdr-metadata-form').requestSubmit();return true;})()",
+      "elapsedMs": 17.441400000000613,
+      "value": true
+    },
+    {
+      "index": 17,
+      "opcode": "wait",
+      "context": "--fn",
+      "elapsedMs": 5.593499999999949,
+      "value": true
+    },
+    {
+      "index": 18,
+      "opcode": "eval",
+      "context": "(()=>{const p2=[...document.querySelectorAll('.sdr-issue')].find(e=>e.textContent.includes('Synthetic-A101-P2.svg'));const b=[...p2.querySelectorAll('button')].find(e=>e.textContent.includes('Set as current issue'));if(!b)throw Error('Current issue action missing');b.click();return true;})()",
+      "elapsedMs": 16.647899999999936,
+      "value": true
+    },
+    {
+      "index": 19,
+      "opcode": "wait",
+      "context": "--fn",
+      "elapsedMs": 3.9327000000002954,
+      "value": true
+    },
+    {
+      "index": 20,
+      "opcode": "eval",
+      "context": "(()=>{const options=[...document.querySelectorAll('.workspace-plan-switcher select option')].map(o=>o.textContent);if(!options.some(x=>x.includes('Synthetic-A101-P1.svg'))||!options.some(x=>x.includes('Synthetic-A101-P2.svg')))throw Error('Historical revision missing from project plan selector');const select=document.querySelector('.workspace-plan-switcher select');const option=[...select.options].find(o=>o.textContent.includes('Synthetic-A101-P1.svg'));const d=Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value');d.set.call(select,option.value);select.dispatchEvent(new Event('change',{bubbles:true}));return options;})()",
+      "elapsedMs": 7.491399999999885,
+      "value": [
+        "📂 Open plan file (PDF, CAD, Image)…",
+        "Synthetic-A101-P1.svg",
+        "Synthetic-A101-P2.svg"
+      ]
+    },
+    {
+      "index": 21,
+      "opcode": "wait",
+      "context": "--fn",
+      "elapsedMs": 17.0579000000007,
+      "value": true
+    },
+    {
+      "index": 22,
+      "opcode": "eval",
+      "context": "(async()=>{const {useStudio}=await import('/src/studio/store.ts');return {active:useStudio.getState().job.activeDocumentId,p1:window.__syntheticDrawingDocs.p1,p2:window.__syntheticDrawingDocs.p2,planName:useStudio.getState().planName}})()",
+      "elapsedMs": 12.945700000000215,
+      "value": {
+        "active": "document-0ba224ca-1373-4a3b-bc8d-88d502f949d0",
+        "p1": "document-0ba224ca-1373-4a3b-bc8d-88d502f949d0",
+        "p2": "document-a8d572ba-6a9b-4ec7-b209-fa2cbb75ff5d",
+        "planName": "Synthetic-A101-P1.svg"
+      }
+    },
+    {
+      "index": 23,
+      "opcode": "navigate",
+      "context": "default",
+      "elapsedMs": 15.793899999999667,
+      "value": {
+        "frameId": "2B30A1E481AF572CB2AA8947EF819710",
+        "url": "http://127.0.0.1:8096"
+      }
+    },
+    {
+      "index": 24,
+      "opcode": "wait",
+      "context": "--fn",
+      "elapsedMs": 600.7822999999999,
+      "value": true
+    },
+    {
+      "index": 25,
+      "opcode": "find",
+      "context": "role",
+      "elapsedMs": 63.922199999999975,
+      "value": {
+        "role": "button",
+        "name": "Project",
+        "exact": true,
+        "backendDOMNodeId": 1264,
+        "point": {
+          "x": 228.265625,
+          "y": 38.25
+        }
+      }
+    },
+    {
+      "index": 26,
+      "opcode": "wait",
+      "context": "--fn",
+      "elapsedMs": 8.2503999999999,
+      "value": true
+    },
+    {
+      "index": 27,
+      "opcode": "eval",
+      "context": "(()=>{const issues=[...document.querySelectorAll('.sdr-issue')];const read=n=>issues.find(e=>e.textContent.includes(n))?.querySelector('.sdr-status')?.textContent.trim();const statuses={p1:read('Synthetic-A101-P1.svg'),p2:read('Synthetic-A101-P2.svg')};if(statuses.p1!=='Superseded'||statuses.p2!=='Current')throw Error('revision register did not survive reload: '+JSON.stringify(statuses));(()=>{const d=document.querySelector('dialog[aria-label=Project]');const p=d.querySelector('.source-drawing-register');const h=d.querySelector('.workspace-dialog-heading');d.scrollTo({top:p.getBoundingClientRect().top-d.getBoundingClientRect().top+d.scrollTop-h.getBoundingClientRect().height-8});})();return statuses;})()",
+      "elapsedMs": 0.9752999999991516,
+      "value": {
+        "p1": "Superseded",
+        "p2": "Current"
+      }
+    },
+    {
+      "index": 28,
+      "opcode": "screenshot",
+      "context": "revision-register-persisted-desktop.png",
+      "elapsedMs": 92.59360000000015,
+      "value": {
+        "eventId": "11df8647-47f8-4763-9f20-4d96f8bf7f31",
+        "context": "default",
+        "targetId": "2B30A1E481AF572CB2AA8947EF819710",
+        "file": "revision-register-persisted-desktop.png",
+        "bytes": 130044,
+        "sha256": "ab16b4211167ccbe0bfb19e3d04c953cb978206716bf27853647084132797657"
+      }
+    },
+    {
+      "index": 29,
+      "opcode": "set",
+      "context": "viewport",
+      "elapsedMs": 13.368000000000393,
+      "value": {
+        "width": 1024,
+        "height": 768,
+        "deviceScaleFactor": 1
+      }
+    },
+    {
+      "index": 30,
+      "opcode": "eval",
+      "context": "(()=>{(()=>{const d=document.querySelector('dialog[aria-label=Project]');const p=d.querySelector('.source-drawing-register');const h=d.querySelector('.workspace-dialog-heading');d.scrollTo({top:p.getBoundingClientRect().top-d.getBoundingClientRect().top+d.scrollTop-h.getBoundingClientRect().height-8});})();const panel=document.querySelector('.source-drawing-register');const d=document.querySelector('dialog[aria-label=Project]');if(panel.scrollWidth>panel.clientWidth+2)throw Error('register overflows at tablet width');if(d.scrollWidth>d.clientWidth+2)throw Error('project dialog overflows at tablet width');const small=[...panel.querySelectorAll('button')].filter(b=>b.getBoundingClientRect().height<44);if(small.length)throw Error('undersized register actions: '+small.map(b=>b.textContent).join(', '));return {width:innerWidth,dialogWidth:d.clientWidth,panelWidth:panel.clientWidth,buttons:panel.querySelectorAll('button').length};})()",
+      "elapsedMs": 1.2653999999993175,
+      "error": "Error: undersized register actions: Save drawing identity, Confirm source metadata, Reopen metadata review, Set as current issue, Confirm source metadata, Reopen metadata review, Selected as current issue\n    at <anonymous>:1:732\n    at <anonymous>:1:941"
+    }
+  ],
+  "limitations": [
+    "Browser-level CDP is host authority and is never delegated to untrusted workers.",
+    "This runner proves the supplied loopback scenario only; it does not claim deployment or live-device verification."
+  ]
+}

@@ -1,0 +1,40 @@
+▶ portable main workspace backups
+  ✔ keeps v1 packages readable and version-binds new sheet and pricing records (22.3054ms)
+  ✔ round-trips source-bound sheet organisation and job-bound pricing without accepting mismatched records (9.6125ms)
+  ✔ round-trips two source documents, inactive-plan photo evidence and the full architectural design (5.2952ms)
+  ✔ captures and restores an explicitly confirmed source-drawing revision chain with its project (4.9556ms)
+  ✔ preserves every authored sheet layout, active selection, managed order and archived sheet through capture and parsing (6.2658ms)
+  ✔ refuses a missing inactive-plan photo instead of producing an incomplete backup (1.846ms)
+  ✔ rejects missing plans, duplicate assets and unreferenced assets (2.4599ms)
+  ✔ rejects modified source bytes, mismatched MIME types and page counts (3.1443ms)
+  ✔ rejects an oversized original before the restore port opens the IndexedDB asset store (11.8537ms)
+  ✔ rejects invalid encoding, future formats and unexpected top-level data (2.944ms)
+  ✔ rejects another project's design and corrupt saved modules (2.8485ms)
+  ✔ rejects changes to the job or another saved module during capture (2.9864ms)
+  ✔ rejects a job change that completes during the final asynchronous module read (3.3786ms)
+  ✔ refuses a removed or silently changed original even when job and module records stay unchanged (2.9241ms)
+  ✔ rechecks inactive-document photo bytes before returning the package (1.7363ms)
+  ✔ does not conceal a stored original's wrong identity, kind or byte length (2.1971ms)
+  ✔ refuses plan bytes returned from a different project namespace (3.211ms)
+  ✔ accepts an empty job with clear zero-original coverage and trims its backup label (0.4412ms)
+✔ portable main workspace backups (92.0416ms)
+✔ captures industry drafts, validates project identity and retains omitted legacy records (5.3129ms)
+▶ source drawing register
+  ✔ keeps legacy v2 jobs parseable and lists their imported sources as unregistered (7.8729ms)
+  ✔ registers a hashed imported source and rejects sample, unknown, unhashed, or assigned sources (1.8408ms)
+  ✔ confirms metadata and classifies only an explicitly linked current revision chain (1.6351ms)
+  ✔ leaves unlinked, branched, and incomplete lineages in needs-review (0.3918ms)
+  ✔ validates register identity, source hashes, and revision references at the job boundary (2.8085ms)
+  ✔ validates repeated document IDs within each project against that project's own bytes (1.2786ms)
+✔ source drawing register (16.8298ms)
+▶ source drawing register store guard
+  ✔ refuses commands opened for another project, a stale revision, or an untrusted save state (1.1223ms)
+✔ source drawing register store guard (1.7051ms)
+ℹ tests 26
+ℹ suites 3
+ℹ pass 26
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 501.2365

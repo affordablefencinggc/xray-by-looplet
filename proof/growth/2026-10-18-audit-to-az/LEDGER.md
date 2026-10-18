@@ -17,18 +17,53 @@ The crosswalk contains 53 grouped actionable findings plus 5 positive audit obse
 - A mapped requirement is a scope relationship, not an implementation claim.
 - Use synthetic or explicitly approved public fixtures for future acceptance; do not package or display customer plans, customer names, source hashes, or customer project imagery.
 - Stage exact paths only. Do not reset, clean, rewrite history, create a worktree, or publish/deploy.
-- Commit each completed slice only after its exact diff and proof are recorded and Jev reviews the exact delivery content. Daniel supplied `az-audit-crosswalk` for SC-01.
+- Commit each completed slice only after its exact diff and proof are recorded and Jev reviews the exact delivery content. Codex selects a concise checkpoint name unless Daniel supplies one; Daniel supplied `az-audit-crosswalk` for SC-01.
 
 ## Slices
 
 ### SC-01 — Audit crosswalk and in-app count repair [done]
 
 DONE (machine): generated crosswalk covers all 53 actionable findings and 5 positive observations, each of 109 positional labels once; all 375 requirement IDs remain unique and their reviewed states match the checklist; 28 categories / 68 profiles / 33 benchmark sources; focused tests and TypeScript pass.
-DONE (human): in-app Proof → Evidence & exports register shows 375 / 68, a searchable A–Z, the expanded audit crosswalk and clickable requirement targets. Desktop/tablet screenshots inspected; 18/18 browser operations pass with zero browser errors and no horizontal overflow.
+DONE (human): in-app Proof → Evidence & exports register shows 375 / 68, a searchable A–Z, a collapsible audit crosswalk disclosure (collapsed by default), and clickable requirement targets. Desktop/tablet screenshots inspected; 18/18 browser operations pass with zero browser errors and no horizontal overflow.
 Files: crosswalk source/tests, generator, generated catalogue and report, Proof count component/helper/tests, A–Z task register, branch ledger, mind-map TODO, this proof packet.
 Depends on: none.
 Notes: proof is in `steps/SC-01.md`; the first checker run compared against unreviewed default states and failed. It was corrected to compare against `PROFESSIONAL-A-Z-CHECKLIST.md`; the failed run remains recorded.
 Commit: `65ddce82` (`az-audit-crosswalk`); Jev approved the exact staged snapshot on 2026-10-18.
+
+#### SC-01b — Reconcile the visible progress summary and recheck Q-03 [verified; included in combined checkpoint]
+
+DONE (source, as of SC-01b): the checklist summary matched the 375 item-level assessments (7 verified, 98 partial, 250 gap, 19 dependency-blocked, 1 failed). A regression test compares the summary table with the individual rows. The previous 2026-09-19 headline was corrected from 116/375 to the actual historical 104/375; the current scoped evidence raised this to 105/375. SC-01d later rechecked two stale `verified` assessments and updated the current total to 5 verified and 100 partial.
+DONE (A–Z): Q-03 is now ticked after a current D-09 UI example met its literal acceptance with a matching source change, synthetic fixture identity, executed logs, built output, and inspected desktop/mobile screenshots. The explanation no longer claims the hook mechanically compares screenshots with diffs. Current checked rows: B-01, B-07, B-10, D-09, Q-03. Q-14 and Z-12 were later reassessed from their literal acceptance criteria and moved from stale verified labels to partial; both remain unchecked.
+DONE (checks): 18/18 assessment/crosswalk and privacy-row validator tests pass; typecheck and web build pass; built report responds 200 at desktop/mobile, with no console/page errors or horizontal overflow. Screenshots visually inspected.
+Files: `PROFESSIONAL-A-Z-CHECKLIST.md`, `planning/professional-coverage/audit-crosswalk.test.mjs`, generated catalogue/report/CSVs, `proof/growth/2026-10-18-audit-to-az/steps/SC-01b.md`, and linked evidence in `evidence-sc-03c/`.
+Depends on: SC-03c's D-09 evidence; does not broaden D-09's acceptance.
+Commit: included in `az-audit-drawing-register`; Codex selected this checkpoint under Daniel's updated rule. Jev approved the earlier SC-01b progress answer on 2026-10-18; the exact combined snapshot is receiving a fresh review.
+
+#### SC-01c — Show checked rows separately from verified assessments [verified]
+
+DONE (source): the generated A–Z report now displays the number of actually checked acceptance rows separately from the number of rows assessed as verified. Its note explains that verified status can still remain unchecked until current row-specific evidence is reviewed. This makes the ongoing checklist progress explicit without changing any A–Z state or checkbox.
+DONE (checks): catalogue generation retains 375 requirements / 68 profiles; the focused crosswalk suite passes 8/8; typecheck exits 0; production build succeeds; the served A–Z report returns HTTP 200 and contains separate 5-checked / 5-verified counters after SC-01d's status corrections. Fresh desktop/mobile browser capture passes 9/9 with zero browser errors and no mobile overflow.
+No new A–Z row was checked by this display-only slice. It is not product-feature acceptance evidence.
+Files: `planning/professional-coverage/generate.mjs`, `planning/professional-coverage/audit-crosswalk.test.mjs`, generated `public/industry-coverage/` files, and `proof/growth/2026-10-18-audit-to-az/evidence-sc-01c/`.
+Evidence: original 5-checked / 7-verified historical snapshot remains at `evidence-sc-01c/`; current visual recheck is `evidence-sc-01c-browser-r1/`. Jev approved the earlier SC-01c progress answer on 2026-10-18; the exact combined checkpoint is receiving a fresh review.
+
+#### SC-01d — Reassess stale A–Z states against current acceptance [verified; no new checkmarks]
+
+DONE (assessment): Q-14 and Z-12 were independently checked against their literal acceptance criteria and current source. Q-14 lacks a distinct `planned` state in the A–Z and has no current test demonstrating all four required states remain distinct. Z-12's policy is stated and a separate task-ledger gate exists, but A–Z rows do not track dependencies or reopen when code, proof, or build evidence changes. Both labels were stale; each is now `partial`, with its remaining boundary recorded in the row. Both checkboxes stay open.
+DONE (machine): the catalogue regenerated with 375 rows, 5 verified, 100 partial, 250 gap, 19 dependency-blocked, and 1 failed. The checked IDs remain B-01, B-07, B-10, D-09, and Q-03. Focused A–Z/crosswalk tests pass 7/7; the locally served report returns HTTP 200 and includes both rows as partial and the separate five checked/five verified counts. Evidence is in `evidence-sc-01d/`.
+No feature row was completed in this reassessment, so no new checkbox was ticked. The current report was subsequently inspected at desktop and mobile in `evidence-sc-01c-browser-r1/`; this confirms the corrected 5/5 checked/verified counters and no mobile overflow, not completion of Q-14 or Z-12.
+Files: `PROFESSIONAL-A-Z-CHECKLIST.md`, regenerated report/catalogue/CSVs and validation summary, `planning/professional-coverage/audit-crosswalk.test.mjs`, `steps/SC-01d.md`, and `evidence-sc-01d/`.
+Jev reviewed the exact response on 2026-10-18; accuracy, coverage, and clarity all approved. Request SHA-256 `6c1f2770038a7b1f17f76d69d01851b80d390d0a1ff2ae524abccb4c140d42dc`; request and receipt: `C:/Users/danie/.codex/reviews/xray-az-checkoff-followthrough-20261018-r2.request.json` and `C:/Users/danie/.codex/reviews/xray-az-checkoff-followthrough-20261018-r2.receipt.json`.
+Checkpoint: included in `az-audit-drawing-register`; Codex selected this checkpoint under Daniel's updated rule.
+
+#### SC-01e — Separate direct A–Z coverage from related scope and uncovered gaps [verified; commit pending]
+
+DONE (machine): the 58 audit notes now classify their checklist relationships as direct matches, related scope, or explicit uncovered acceptance. The generated report retains all 53 actionable findings, 5 positive observations, 109 positional labels, 375 requirements and their reviewed states. Summary: 114 direct links, 298 related links, 54 uncovered acceptance gaps. The crosswalk no longer emits the redacted D-01 mapping. Generator passes; focused crosswalk tests pass 8/8; `git diff --check` passes with only existing line-ending warnings.
+DONE (human/browser): the guarded raw-CDP scenario passes 9/9 operations at 1280×800 and 390×844, captures both screenshots, and reports zero browser errors. I inspected both images. At mobile width the document is 375px wide within the 390px viewport; the crosswalk table intentionally scrolls inside its labelled region (977px content inside 317px) and tells users to swipe/scroll. No page-level horizontal overflow.
+No A–Z row was newly checked: the current total remains 5 checked and 5 verified. Direct and related mapping is scope only, never evidence that the finding is implemented.
+Files: `planning/professional-coverage/audit-crosswalk.mjs`, new `audit-crosswalk-relations.mjs`, `audit-crosswalk.test.mjs`, `generate.mjs`, generated `public/industry-coverage/` outputs, `scenarios/sc-01e-crosswalk-report.json`, `steps/SC-01e.md`, `evidence-sc-01e-browser-r3/`, and `walkthrough.md`.
+Depends on: SC-01 progress/counter corrections; does not change assessment states.
+Checkpoint: `az-audit-drawing-register` (selected by Codex under Daniel's updated checkpoint-name rule; includes the evidence-backed current A–Z checkoffs); commit pending fresh Jev review.
 
 ### SC-02 — Persisted top-row layout and assistant seam [done]
 
@@ -65,6 +100,14 @@ Files: scoped storage contract/implementation and tests, project-aware store/run
 Depends on: SC-03a; preserves the same source-identity checks.
 Limits: the legacy store remains global and unassigned rows are not guessed into projects. Five broader source-suite tests still fail because they read the absent `public/models/fixture/source-building.json` (`ENOENT`); 2,300/2,305 passed. The missing fixture was not restored or recreated. Browser evidence covers one isolated synthetic workflow, not cross-browser/device behavior, competing-tab concurrency, a same-project drawing switch, or every import/project/archive/restore surface. Drawing register, relations, revision lineage/comparison and other SC-03 work remain open.
 Checkpoint: Daniel supplied `project-plan-isolation`; Jev approved the exact reviewed snapshot on 2026-10-18. SC-03 remains pending.
+
+#### SC-03c — Project drawing register and explicit revision lineage [implementation verified; scoped acceptance]
+
+DONE (machine): project-owned drawing records bind each registered issue to an imported document ID and exact SHA-256. Identity, lineage and current issue are operator-confirmed; ambiguous or stale lineages stay in review. Seven focused register/store tests plus 19 backup tests, 20 checklist/validator/crosswalk tests, TypeScript, the web build and `git diff --check` pass. The industry-spec parser now includes privacy-redacted rows by ID/state without restoring removed requirement text. At the time of SC-03c evidence, the generated A–Z had 375 requirements, 7 `verified` states and 4 actual checkbox ticks, with D-09 the sole new tick in that slice; SC-01c later reconciled checked count, and SC-01d later corrected stale Q-14/Z-12 assessments.
+DONE (browser): isolated synthetic workflow passes 37/37 operations with zero browser errors. P1 remains retrievable after P2 is linked; a stale current selection requires review; after confirming metadata and choosing P2, P1 is visibly Superseded and P2 Current, including after reload. Tablet register has no overflow and all actions meet 44px touch targets. The final built A–Z route renders at desktop/mobile with clean console and no horizontal overflow; screenshots show the D-09 tick below the sticky toolbar.
+Files: source register schema/model/UI/store integration, focused tests, project-backup round-trip test, privacy-safe A–Z parser/test update, D-09 assessment and regenerated in-app report, `proof/growth/2026-10-18-audit-to-az/steps/SC-03c.md`, and `proof/growth/2026-10-18-audit-to-az/evidence-sc-03c/`.
+Limits: manual metadata and lineage only; no title-block OCR, revision overlays/comparison, automatic latest-issue inference, native build, or deployment proof. D-09's stated acceptance is verified; broader SC-03 and all other A–Z rows remain as previously assessed. Q-03 is verified and ticked. Q-14 and Z-12 were later reassessed as partial in SC-01d.
+Jev approved the exact D-09-only delivery on 2026-10-18 (accuracy, coverage and clarity all approve); exact request and response are preserved in the local Codex review receipt `xray-az-d09-checkoff-20261018-root-v1/receipt-v2.json`. This code and evidence are included in `az-audit-drawing-register`, selected by Codex under Daniel's updated rule; the combined checkpoint receives a fresh review.
 
 ### SC-04 — Calibration, takeoff reconciliation, and evidence exports [pending]
 

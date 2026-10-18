@@ -1,0 +1,63 @@
+✖ register parses all 375 rows with the states the register itself reports (3.1116ms)
+✖ the current reviewed checklist state is read without dropping redacted rows (1.717ms)
+✔ weakest takes the least-ready state, not the most-ready (0.2404ms)
+✔ an unknown requirement id is reported rather than silently skipped (1.0118ms)
+✔ all shipped specs validate with no errors (51.0358ms)
+✔ a named blocker floors a task to gap however ready its rows are (49.5432ms)
+✔ a task with no blocker keeps its derived state (68.2212ms)
+✔ rows proposed and merged now exist in the register (1.6587ms)
+✔ category row counts match the merged register shape (1.2386ms)
+✔ every spec requirement resolves to a real register row (49.6256ms)
+✔ no spec claims a verified task (48.6319ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 9
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 341.4945
+
+✖ failing tests:
+
+test at planning\industry-specs\validate.test.mjs:12:1
+✖ register parses all 375 rows with the states the register itself reports (3.1116ms)
+  AssertionError [ERR_ASSERTION]: privacy-redacted rows still count without restoring their text
+  + actual - expected
+  
+  + 'Organization workspaces'
+  - 'Evidence removed'
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine/planning/industry-specs/validate.test.mjs:25:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'Organization workspaces',
+    expected: 'Evidence removed',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at planning\industry-specs\validate.test.mjs:30:1
+✖ the current reviewed checklist state is read without dropping redacted rows (1.717ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  'gap' !== 'partial'
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine/planning/industry-specs/validate.test.mjs:42:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'gap',
+    expected: 'partial',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

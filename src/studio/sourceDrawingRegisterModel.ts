@@ -1,0 +1,225 @@
+import {
+  createId,
+  type FencingJob,
+  type SourceDrawingRecord,
+  type SourceDrawingRevisionEntry,
+} from "./domain.ts";
+import { appendJobRevision } from "./evidenceCommands.ts";
+
+export type SourceDrawingRegisterCommand =
+  | {
+      type: "register-document";
+      documentId: string;
+      title: string;
+      drawingNumber: string;
+      discipline: string;
+      revisionLabel: string;
+      issueDateText: string;
+    }
+  | {
+      type: "add-revision";
+      drawingId: string;
+      documentId: string;
+      supersedesDocumentId: string;
+      revisionLabel: string;
+      issueDateText: string;
+    }
+  | {
+      type: "edit-drawing";
+      drawingId: string;
+      title: string;
+      drawingNumber: string;
+      discipline: string;
+    }
+  | {
+      type: "confirm-revision";
+      drawingId: string;
+      documentId: string;
+      revisionLabel: string;
+      issueDateText: string;
+      confirmed: boolean;
+    }
+  | {
+      type: "set-current";
+      drawingId: string;
+      documentId: string;
+    };
+
+export type SourceDrawingRevisionStatus = "current" | "superseded" | "needs-review";
+
+const cleanNullable = (value: string): string | null => value.trim() || null;
+
+function revisionFor(job: FencingJob, documentId: string): SourceDrawingRevisionEntry {
+  const document = job.documents.find((item) => item.id === documentId);
+  if (!document || document.source === "sample") {
+    throw new Error("Choose an imported project drawing; sample sources cannot be registered.");
+  }
+  if (!document.sha256) {
+    throw new Error("This source has no verified file hash, so it cannot be added to the drawing register yet.");
+  }
+  return {
+    documentId: document.id,
+    sourceSha256: document.sha256,
+    revisionLabel: null,
+    issueDateText: null,
+    metadataConfirmed: false,
+    supersedesDocumentId: null,
+  };
+}
+
+function registerOf(job: FencingJob) {
+  return job.sourceDrawingRegister ?? { schemaVersion: 1 as const, drawings: [] };
+}
+
+function appendRegisterRevision(job: FencingJob, drawings: SourceDrawingRecord[], summary: string, now?: string) {
+  return appendJobRevision(
+    { ...job, sourceDrawingRegister: { schemaVersion: 1, drawings } },
+    { entityType: "job", entityId: job.id, action: "update", summary },
+    now,
+  );
+}
+
+export function applySourceDrawingRegisterCommand(
+  job: FencingJob,
+  command: SourceDrawingRegisterCommand,
+  now?: string,
+): FencingJob {
+  const register = registerOf(job);
+  switch (command.type) {
+    case "register-document": {
+      const source = revisionFor(job, command.documentId);
+      if (register.drawings.some((drawing) => drawing.revisions.some((entry) => entry.documentId === source.documentId))) {
+        throw new Error("This source is already assigned to a drawing. Choose an unassigned source.");
+      }
+      const title = command.title.trim();
+      if (!title) throw new Error("Enter the drawing title before registering this source.");
+      const drawing: SourceDrawingRecord = {
+        id: createId("drawing"),
+        title,
+        drawingNumber: cleanNullable(command.drawingNumber),
+        discipline: cleanNullable(command.discipline),
+        revisions: [{
+          ...source,
+          revisionLabel: cleanNullable(command.revisionLabel),
+          issueDateText: cleanNullable(command.issueDateText),
+        }],
+        // Registering a single source is an explicit operator action; it is a
+        // selected issue, but remains review-needed until its metadata is checked.
+        currentDocumentId: source.documentId,
+      };
+      return appendRegisterRevision(job, [...register.drawings, drawing], `Registered source drawing “${title}”.`, now);
+    }
+    case "add-revision": {
+      const source = revisionFor(job, command.documentId);
+      if (register.drawings.some((drawing) => drawing.revisions.some((entry) => entry.documentId === source.documentId))) {
+        throw new Error("This source is already assigned to a drawing. Choose an unassigned source.");
+      }
+      const target = register.drawings.find((drawing) => drawing.id === command.drawingId);
+      if (!target) throw new Error("That drawing is no longer in this project register.");
+      if (!target.revisions.some((entry) => entry.documentId === command.supersedesDocumentId)) {
+        throw new Error("Select an existing issue of this drawing that the new source explicitly supersedes.");
+      }
+      const nextRevision: SourceDrawingRevisionEntry = {
+        ...source,
+        revisionLabel: cleanNullable(command.revisionLabel),
+        issueDateText: cleanNullable(command.issueDateText),
+        supersedesDocumentId: command.supersedesDocumentId,
+      };
+      const title = target.title;
+      const drawings = register.drawings.map((drawing) => drawing.id === target.id
+        ? { ...drawing, revisions: [...drawing.revisions, nextRevision] }
+        : drawing);
+      return appendRegisterRevision(job, drawings, `Added an explicitly linked revision to “${title}”.`, now);
+    }
+    case "edit-drawing": {
+      const title = command.title.trim();
+      if (!title) throw new Error("Enter the drawing title before saving.");
+      const target = register.drawings.find((drawing) => drawing.id === command.drawingId);
+      if (!target) throw new Error("That drawing is no longer in this project register.");
+      return appendRegisterRevision(job, register.drawings.map((drawing) => drawing.id === target.id
+        ? {
+            ...drawing,
+            title,
+            drawingNumber: cleanNullable(command.drawingNumber),
+            discipline: cleanNullable(command.discipline),
+            // An identity edit invalidates earlier confirmations; reconfirm each source.
+            revisions: drawing.revisions.map((revision) => ({ ...revision, metadataConfirmed: false })),
+          }
+        : drawing), `Updated drawing register details for “${title}”.`, now);
+    }
+    case "confirm-revision": {
+      const target = register.drawings.find((drawing) => drawing.id === command.drawingId);
+      if (!target) throw new Error("That drawing is no longer in this project register.");
+      if (!target.revisions.some((revision) => revision.documentId === command.documentId)) {
+        throw new Error("That source is not a revision of this drawing.");
+      }
+      const drawings = register.drawings.map((drawing) => drawing.id === target.id
+        ? {
+            ...drawing,
+            revisions: drawing.revisions.map((revision) => revision.documentId === command.documentId
+              ? {
+                  ...revision,
+                  revisionLabel: cleanNullable(command.revisionLabel),
+                  issueDateText: cleanNullable(command.issueDateText),
+                  metadataConfirmed: command.confirmed,
+                }
+              : revision),
+          }
+        : drawing);
+      return appendRegisterRevision(job, drawings, `${command.confirmed ? "Confirmed" : "Reopened"} drawing-source details in “${target.title}”.`, now);
+    }
+    case "set-current": {
+      const target = register.drawings.find((drawing) => drawing.id === command.drawingId);
+      if (!target?.revisions.some((revision) => revision.documentId === command.documentId)) {
+        throw new Error("Choose a registered source revision of this drawing.");
+      }
+      return appendRegisterRevision(job, register.drawings.map((drawing) => drawing.id === target.id
+        ? { ...drawing, currentDocumentId: command.documentId }
+        : drawing), `Selected a current source issue for “${target.title}”.`, now);
+    }
+  }
+}
+
+export function sourceDrawingRevisionStatus(
+  drawing: SourceDrawingRecord,
+  documentId: string,
+): SourceDrawingRevisionStatus {
+  const selected = drawing.revisions.find((revision) => revision.documentId === documentId);
+  if (!selected || drawing.currentDocumentId === null) return "needs-review";
+
+  const revisionById = new Map(drawing.revisions.map((revision) => [revision.documentId, revision]));
+  const successorCounts = new Map<string, number>();
+  for (const revision of drawing.revisions) {
+    if (revision.supersedesDocumentId) {
+      successorCounts.set(revision.supersedesDocumentId, (successorCounts.get(revision.supersedesDocumentId) ?? 0) + 1);
+    }
+  }
+  if ([...successorCounts.values()].some((count) => count > 1)) return "needs-review";
+  if (drawing.revisions.some((revision) => !revision.metadataConfirmed)) return "needs-review";
+
+  const current = revisionById.get(drawing.currentDocumentId);
+  if (!current) return "needs-review";
+  // A selected current issue cannot also be visibly superseded by a linked
+  // successor. Keep the lineage in review until the operator selects the
+  // later issue explicitly; never infer current status from labels or dates.
+  if ((successorCounts.get(current.documentId) ?? 0) > 0) return "needs-review";
+  if (selected.documentId === current.documentId) return "current";
+
+  const visited = new Set<string>();
+  let predecessor = current.supersedesDocumentId;
+  while (predecessor && !visited.has(predecessor)) {
+    if (predecessor === selected.documentId) return "superseded";
+    visited.add(predecessor);
+    predecessor = revisionById.get(predecessor)?.supersedesDocumentId ?? null;
+  }
+  return "needs-review";
+}
+
+export function unregisteredSourceDocumentIds(job: FencingJob): Set<string> {
+  const registered = new Set(
+    (job.sourceDrawingRegister?.drawings ?? []).flatMap((drawing) => drawing.revisions.map((revision) => revision.documentId)),
+  );
+  return new Set(job.documents
+    .filter((document) => document.source !== "sample" && !registered.has(document.id))
+    .map((document) => document.id));
+}

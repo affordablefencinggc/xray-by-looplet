@@ -229,13 +229,14 @@
           "state": "partial",
           "delivery": "open",
           "evidence": [
-            "proof/growth/2026-09-11-project-library/README.md"
+            "proof/growth/2026-09-11-project-library/README.md",
+            "proof/growth/2026-10-18-audit-to-az/evidence-sc-03b-project-scope/browser-acceptance.json"
           ],
           "code": [
             "src/studio/ProjectLibrary.tsx"
           ],
           "checked": false,
-          "assessmentText": "State: partial (updated 2026-09-11). Project library lists saved projects and reopens the exact project ID, revision 2 and original drawing after page reload, archive and restore. Code: src/studio/ProjectLibrary.tsx. Proof: proof/growth/2026-09-11-project-library/README.md. Remaining: full browser-process/installed-app restart with the same source fixture; a page reload is not that test. [section 04]"
+          "assessmentText": "State: partial (updated 2026-10-18). Project library lists saved projects and reopens the exact project ID, revision 2 and original drawing after page reload, archive and restore. SC-03b additionally proves project switching and reload restore the correct source when two projects deliberately reuse one document ID. Code: src/studio/ProjectLibrary.tsx. Proof: proof/growth/2026-09-11-project-library/README.md; proof/growth/2026-10-18-audit-to-az/evidence-sc-03b-project-scope/browser-acceptance.json. Remaining: full browser-process/installed-app restart with the same source fixture; a page reload is not that test. [section 04]"
         },
         {
           "id": "B-05",
@@ -294,7 +295,8 @@
           "state": "partial",
           "delivery": "open",
           "evidence": [
-            "proof/growth/2026-09-11-restore/README.md"
+            "proof/growth/2026-09-11-restore/README.md",
+            "proof/growth/2026-10-18-audit-to-az/evidence-sc-03b-project-scope/browser-acceptance.json"
           ],
           "code": [
             "src/studio/workspaceRestoreStorage.ts",
@@ -302,7 +304,7 @@
             "src/studio/WorkspaceStartup.tsx"
           ],
           "checked": false,
-          "assessmentText": "State: partial (reviewed 2026-09-11). V2 restoration now runs before editor hydration under an exclusive workspace lease, with an immutable incoming package, recovery copy, validated before/after journal, non-overwriting originals and active job switched last. A transferred package restores an exact project revision and original SVG SHA-256 in a fresh browser context. Code: src/studio/workspaceRestoreStorage.ts, src/studio/workspaceRestorePlan.ts, src/studio/WorkspaceStartup.tsx. Proof: proof/growth/2026-09-11-restore/README.md. Remaining: complete sources/models/rates/evidence fixture coverage, excluded assistant/runtime/model-preference context, installed/native and clean-machine acceptance. [section 04]"
+          "assessmentText": "State: partial (updated 2026-10-18). V2 restoration now runs before editor hydration under an exclusive workspace lease, with an immutable incoming package, recovery copy, validated before/after journal, non-overwriting originals and active job switched last. A transferred package restores an exact project revision and original SVG SHA-256 in a fresh browser context. SC-03b also verifies that portable archive review and restore retain the target project's bytes when a sibling project uses the same document ID, while preserving the sibling source. Code: src/studio/workspaceRestoreStorage.ts, src/studio/workspaceRestorePlan.ts, src/studio/WorkspaceStartup.tsx. Proof: proof/growth/2026-09-11-restore/README.md; proof/growth/2026-10-18-audit-to-az/evidence-sc-03b-project-scope/browser-acceptance.json. Remaining: complete sources/models/rates/evidence fixture coverage, excluded assistant/runtime/model-preference context, installed/native and clean-machine acceptance. [section 04]"
         },
         {
           "id": "B-10",
@@ -656,12 +658,28 @@
           "id": "D-09",
           "name": "Drawing revisions and supersession",
           "acceptance": "Old revision remains retrievable and visibly superseded",
-          "state": "gap",
+          "state": "verified",
           "delivery": "open",
-          "evidence": [],
-          "code": [],
-          "checked": false,
-          "assessmentText": "State: gap"
+          "evidence": [
+            "proof/growth/2026-10-18-audit-to-az/evidence-sc-03c/README.md",
+            "proof/growth/2026-10-18-audit-to-az/evidence-sc-03c/browser-run-r5/browser-results.json",
+            "proof/growth/2026-10-18-audit-to-az/evidence-sc-03c/browser-run-r5/current-revision-p2.png",
+            "proof/growth/2026-10-18-audit-to-az/evidence-sc-03c/browser-run-r5/revision-register-persisted-desktop.png",
+            "proof/growth/2026-10-18-audit-to-az/evidence-sc-03c/browser-run-r5/revision-register-tablet.png",
+            "proof/growth/2026-10-18-audit-to-az/evidence-sc-03c/register-tests-20261018.log",
+            "proof/growth/2026-10-18-audit-to-az/evidence-sc-03c/backup-tests-20261018.log",
+            "proof/growth/2026-10-18-audit-to-az/evidence-sc-03c/typecheck-20261018.log",
+            "proof/growth/2026-10-18-audit-to-az/evidence-sc-03c/web-build-20261018.log",
+            "proof/growth/2026-10-18-audit-to-az/evidence-sc-03c/web-build-smoke-20261018.json"
+          ],
+          "code": [
+            "src/studio/domain.ts",
+            "src/studio/sourceDrawingRegisterModel.ts",
+            "src/studio/SourceDrawingRegister.tsx",
+            "src/studio/store.ts"
+          ],
+          "checked": true,
+          "assessmentText": "State: verified. Code: src/studio/domain.ts, src/studio/sourceDrawingRegisterModel.ts, src/studio/SourceDrawingRegister.tsx, src/studio/store.ts; Proof: proof/growth/2026-10-18-audit-to-az/evidence-sc-03c/README.md, proof/growth/2026-10-18-audit-to-az/evidence-sc-03c/browser-run-r5/browser-results.json, proof/growth/2026-10-18-audit-to-az/evidence-sc-03c/browser-run-r5/current-revision-p2.png, proof/growth/2026-10-18-audit-to-az/evidence-sc-03c/browser-run-r5/revision-register-persisted-desktop.png, proof/growth/2026-10-18-audit-to-az/evidence-sc-03c/browser-run-r5/revision-register-tablet.png, proof/growth/2026-10-18-audit-to-az/evidence-sc-03c/register-tests-20261018.log, proof/growth/2026-10-18-audit-to-az/evidence-sc-03c/backup-tests-20261018.log, proof/growth/2026-10-18-audit-to-az/evidence-sc-03c/typecheck-20261018.log, proof/growth/2026-10-18-audit-to-az/evidence-sc-03c/web-build-20261018.log, proof/growth/2026-10-18-audit-to-az/evidence-sc-03c/web-build-smoke-20261018.json."
         },
         {
           "id": "D-10",
@@ -2812,13 +2830,14 @@
           "state": "verified",
           "delivery": "open",
           "evidence": [
-            "proof/growth/2026-09-09-guardrails/pipe-tests.log"
+            "proof/growth/2026-10-18-audit-to-az/evidence-sc-03c/az-d09-build-final-r2-20261018.png",
+            "proof/growth/2026-10-18-audit-to-az/evidence-sc-03c/README.md"
           ],
           "code": [
-            "scripts/guardrails/hook.mjs"
+            "src/studio/SourceDrawingRegister.tsx"
           ],
-          "checked": false,
-          "assessmentText": "State: verified (assessed 2026-09-10). Enforced by harness rather than convention: the repository guardrail hook blocks a completion claim carrying no proof path, and every accepted row in this register cites a code diff plus an executed log or inspected screenshot (`scripts/guardrails/hook.mjs`, `.claude/settings.json`; proof/growth/2026-09-09-guardrails/pipe-tests.log). Reviewed 2026-09-10. [section 06]"
+          "checked": true,
+          "assessmentText": "State: verified (rechecked 2026-10-18). The D-09 register row is the current example: its source diff in `src/studio/SourceDrawingRegister.tsx`, synthetic fixture identity, executed A–Z/register logs, built web output, and inspected desktop/mobile screenshots including `proof/growth/2026-10-18-audit-to-az/evidence-sc-03c/az-d09-build-final-r2-20261018.png` are recorded in `proof/growth/2026-10-18-audit-to-az/evidence-sc-03c/README.md`. The guardrail requires proof-like paths in completion claims, but does not mechanically compare a screenshot to its source diff; this tick is for the stated acceptance and current example, not for an automated match validator. [section 06]"
         },
         {
           "id": "Q-04",
@@ -2944,12 +2963,12 @@
           "id": "Q-14",
           "name": "Honest capability states",
           "acceptance": "Planned, partial, failed and verified remain visibly distinct",
-          "state": "verified",
+          "state": "partial",
           "delivery": "open",
           "evidence": [],
           "code": [],
           "checked": false,
-          "assessmentText": "State: verified (assessed 2026-09-10). This register keeps planned, gap, partial, failed, dependency-blocked and verified visibly distinct, forbids a tick without a code diff plus executed or inspected proof, and states its boundary in each row. Every row was re-assessed against shipping code on 2026-09-10 and stale claims were corrected rather than carried forward. [section 06]"
+          "assessmentText": "State: partial (rechecked 2026-10-18). The A–Z register displays gap, partial, in-progress, failed, dependency-blocked and verified states and keeps the checkbox separate from the assessment. The row-specific acceptance is still incomplete: `planned` is not a distinct A–Z state, and no current executed acceptance proof demonstrates all four required states remain visibly distinct. The separate capability checklist contains a planned option but does not prove this A–Z acceptance. [section 06]"
         }
       ]
     },
@@ -4514,12 +4533,12 @@
           "id": "Z-12",
           "name": "Proof expiry after changes",
           "acceptance": "Dependency changes reopen affected completed acceptance rows",
-          "state": "verified",
+          "state": "partial",
           "delivery": "open",
           "evidence": [],
           "code": [],
           "checked": false,
-          "assessmentText": "State: verified (assessed 2026-09-10). Stated as a governing rule of this register and applied in practice: a dependency change reopens its acceptance, superseded builds are marked superseded rather than deleted, and on 2026-09-10 every row was re-assessed against shipping code with stale claims corrected. Earlier candidate builds remain recorded as superseded with their failures preserved. [section 06]"
+          "assessmentText": "State: partial (rechecked 2026-10-18). The register states this policy, and the separate task ledger checks freshness for tasks that declare dependencies. The A–Z path does not record dependency links or automatically reopen a checked requirement when its code, proof or declared build changes; no current A–Z row-level acceptance test demonstrates that behavior. [section 06]"
         },
         {
           "id": "Z-13",
@@ -6705,7 +6724,10 @@
       "entries": 58,
       "actionableFindings": 53,
       "strengths": 5,
-      "references": 109
+      "references": 109,
+      "directLinks": 114,
+      "relatedLinks": 298,
+      "uncoveredGaps": 54
     },
     "findings": [
       {
@@ -6719,11 +6741,23 @@
           "S2-G01",
           "R-P0-02"
         ],
-        "requirements": [
-          "T-01",
+        "directRequirements": [
+          "T-01"
+        ],
+        "relatedRequirements": [
+          "T-02",
           "T-10",
           "T-12",
-          "D-08",
+          "Q-07"
+        ],
+        "uncovered": [
+          "Show each sheet’s calibration source, revision, and conflicts consistently; block measurement on stale or contradictory calibration."
+        ],
+        "requirements": [
+          "T-01",
+          "T-02",
+          "T-10",
+          "T-12",
           "Q-07"
         ]
       },
@@ -6737,15 +6771,33 @@
           "S5-A01",
           "R-P0-01"
         ],
-        "requirements": [
-          "A-05",
-          "B-05",
-          "D-01",
-          "Q-01",
+        "directRequirements": [],
+        "relatedRequirements": [
+          "B-01",
+          "B-03",
+          "D-09",
+          "I-10",
+          "Q-07",
           "R-05",
+          "T-09",
+          "T-10",
           "U-13",
-          "X-10",
-          "Z-06"
+          "X-10"
+        ],
+        "uncovered": [
+          "Fail closed when active project or source identity mismatches across documents, derived geometry, measurements, and tool proposals."
+        ],
+        "requirements": [
+          "B-01",
+          "B-03",
+          "D-09",
+          "I-10",
+          "Q-07",
+          "R-05",
+          "T-09",
+          "T-10",
+          "U-13",
+          "X-10"
         ]
       },
       {
@@ -6759,11 +6811,25 @@
           "S3-A02",
           "R-P2-01"
         ],
+        "directRequirements": [],
+        "relatedRequirements": [
+          "C-08",
+          "PH-01",
+          "Q-07",
+          "R-05",
+          "T-10",
+          "T-12",
+          "X-06"
+        ],
+        "uncovered": [
+          "Seed editable design from reviewed traced geometry while preserving trace identity, authored edits, and separate quantity provenance."
+        ],
         "requirements": [
           "C-08",
-          "D-12",
           "PH-01",
+          "Q-07",
           "R-05",
+          "T-10",
           "T-12",
           "X-06"
         ]
@@ -6778,12 +6844,27 @@
           "S2-A03",
           "R-P0-03"
         ],
-        "requirements": [
-          "Q-01",
-          "Q-07",
+        "directRequirements": [
           "T-03",
+          "T-04",
           "T-08",
           "T-10",
+          "T-15"
+        ],
+        "relatedRequirements": [
+          "Q-07",
+          "T-13"
+        ],
+        "uncovered": [
+          "Reconcile fragmented or missing geometry across views before totals are shown."
+        ],
+        "requirements": [
+          "T-03",
+          "T-04",
+          "T-08",
+          "T-10",
+          "T-15",
+          "Q-07",
           "T-13"
         ]
       },
@@ -6799,13 +6880,25 @@
           "S1-A03",
           "R-P1-01"
         ],
-        "requirements": [
+        "directRequirements": [],
+        "relatedRequirements": [
           "D-02",
+          "D-06",
           "D-07",
           "D-09",
           "D-11",
-          "D-12",
-          "T-06"
+          "D-13"
+        ],
+        "uncovered": [
+          "Extract canonical titles, disciplines, and sheet roles from title blocks and registers, then use them consistently throughout the app."
+        ],
+        "requirements": [
+          "D-02",
+          "D-06",
+          "D-07",
+          "D-09",
+          "D-11",
+          "D-13"
         ]
       },
       {
@@ -6815,12 +6908,26 @@
         "refs": [
           "S1-G03"
         ],
-        "requirements": [
+        "directRequirements": [
           "D-09",
           "D-10",
           "D-15",
           "T-09",
           "V-02"
+        ],
+        "relatedRequirements": [
+          "T-10"
+        ],
+        "uncovered": [
+          "Preserve dependent-work source links through revision comparison."
+        ],
+        "requirements": [
+          "D-09",
+          "D-10",
+          "D-15",
+          "T-09",
+          "V-02",
+          "T-10"
         ]
       },
       {
@@ -6831,10 +6938,18 @@
           "S1-G05",
           "S1-A04"
         ],
+        "directRequirements": [],
+        "relatedRequirements": [
+          "D-11",
+          "K-06",
+          "T-10"
+        ],
+        "uncovered": [
+          "Make extracted specification and schedule text searchable and link each result to its exact source page and region."
+        ],
         "requirements": [
           "D-11",
           "K-06",
-          "Q-01",
           "T-10"
         ]
       },
@@ -6845,11 +6960,19 @@
         "refs": [
           "S1-G06"
         ],
-        "requirements": [
-          "D-01",
+        "directRequirements": [],
+        "relatedRequirements": [
+          "D-12",
           "I-10",
-          "I-13",
-          "J-02"
+          "I-13"
+        ],
+        "uncovered": [
+          "Support typed, project-scoped document sets with explicit links among plans, reports, and supporting files."
+        ],
+        "requirements": [
+          "D-12",
+          "I-10",
+          "I-13"
         ]
       },
       {
@@ -6859,11 +6982,17 @@
         "refs": [
           "S1-G07"
         ],
+        "directRequirements": [],
+        "relatedRequirements": [
+          "D-09",
+          "I-10"
+        ],
+        "uncovered": [
+          "Flag missing, superseded, or outdated required project documents for review instead of silently filling gaps with assumptions."
+        ],
         "requirements": [
           "D-09",
-          "D-12",
-          "Q-05",
-          "U-09"
+          "I-10"
         ]
       },
       {
@@ -6874,6 +7003,24 @@
           "E05",
           "S2-G03"
         ],
+        "directRequirements": [],
+        "relatedRequirements": [
+          "E-08",
+          "H-06",
+          "H-08",
+          "L-03",
+          "N-01",
+          "S-07",
+          "S-10",
+          "T-03",
+          "T-05",
+          "T-06",
+          "T-07",
+          "Y-05"
+        ],
+        "uncovered": [
+          "Verify takeoff coverage for all material and work families needed for a whole-building estimate."
+        ],
         "requirements": [
           "E-08",
           "H-06",
@@ -6882,6 +7029,8 @@
           "N-01",
           "S-07",
           "S-10",
+          "T-03",
+          "T-05",
           "T-06",
           "T-07",
           "Y-05"
@@ -6894,10 +7043,16 @@
         "refs": [
           "S2-G04"
         ],
+        "directRequirements": [
+          "K-05",
+          "T-06",
+          "T-15"
+        ],
+        "relatedRequirements": [],
+        "uncovered": [],
         "requirements": [
           "K-05",
           "T-06",
-          "T-07",
           "T-15"
         ]
       },
@@ -6909,10 +7064,26 @@
           "S2-G05",
           "S2-A02"
         ],
+        "directRequirements": [
+          "E-09",
+          "T-07",
+          "T-12"
+        ],
+        "relatedRequirements": [
+          "R-05",
+          "T-11",
+          "X-06"
+        ],
+        "uncovered": [
+          "Keep unsupported types, heights, grades, and treatments as explicit, reviewable assumptions."
+        ],
         "requirements": [
-          "Q-14",
+          "E-09",
+          "T-07",
           "T-12",
-          "T-13"
+          "R-05",
+          "T-11",
+          "X-06"
         ]
       },
       {
@@ -6923,10 +7094,20 @@
           "S2-G06",
           "S2-A01"
         ],
-        "requirements": [
-          "I-08",
+        "directRequirements": [],
+        "relatedRequirements": [
           "I-09",
-          "Q-01",
+          "R-05",
+          "T-10",
+          "T-13"
+        ],
+        "uncovered": [
+          "Require exports to include item, quantity, unit, evidence state, source reference, and related part identities."
+        ],
+        "requirements": [
+          "I-09",
+          "R-05",
+          "T-10",
           "T-13"
         ]
       },
@@ -6937,11 +7118,23 @@
         "refs": [
           "S2-A04"
         ],
-        "requirements": [
+        "directRequirements": [
+          "E-09",
+          "T-07",
+          "T-11"
+        ],
+        "relatedRequirements": [
           "E-08",
+          "T-12"
+        ],
+        "uncovered": [
+          "Require unresolved assembly assumptions to be reviewed before ordering quantities are used."
+        ],
+        "requirements": [
           "E-09",
           "T-07",
           "T-11",
+          "E-08",
           "T-12"
         ]
       },
@@ -6952,10 +7145,17 @@
         "refs": [
           "S2-A05"
         ],
+        "directRequirements": [],
+        "relatedRequirements": [
+          "Q-07",
+          "T-12"
+        ],
+        "uncovered": [
+          "Explicitly require presentation-geometry changes to leave measured source takeoff values unchanged."
+        ],
         "requirements": [
-          "R-05",
-          "T-12",
-          "T-14"
+          "Q-07",
+          "T-12"
         ]
       },
       {
@@ -6966,10 +7166,26 @@
           "S3-G02",
           "S3-A03"
         ],
-        "requirements": [
+        "directRequirements": [],
+        "relatedRequirements": [
+          "B-01",
           "G-01",
-          "J-01",
-          "Q-01",
+          "G-02",
+          "G-05",
+          "G-06",
+          "G-07",
+          "T-05"
+        ],
+        "uncovered": [
+          "Bind floor references and project levels to source evidence or an explicit user-confirmed assumption."
+        ],
+        "requirements": [
+          "B-01",
+          "G-01",
+          "G-02",
+          "G-05",
+          "G-06",
+          "G-07",
           "T-05"
         ]
       },
@@ -6979,6 +7195,16 @@
         "finding": "Represent existing, retained, removed, and new elements so renovation work can be scheduled and quantified separately.",
         "refs": [
           "S3-G03"
+        ],
+        "directRequirements": [
+          "PH-01",
+          "PH-02"
+        ],
+        "relatedRequirements": [
+          "PH-03"
+        ],
+        "uncovered": [
+          "Represent retained elements as a distinct lifecycle status."
         ],
         "requirements": [
           "PH-01",
@@ -6994,8 +7220,22 @@
           "S3-G04",
           "S3-A04"
         ],
-        "requirements": [
+        "directRequirements": [],
+        "relatedRequirements": [
+          "Q-04",
           "Q-05",
+          "Q-06",
+          "Q-07",
+          "Q-09",
+          "Q-10"
+        ],
+        "uncovered": [
+          "Design checks must inspect current model objects, use selected rules, and show the relevant evidence, references, conflicts, and unresolved decisions."
+        ],
+        "requirements": [
+          "Q-04",
+          "Q-05",
+          "Q-06",
           "Q-07",
           "Q-09",
           "Q-10"
@@ -7008,11 +7248,29 @@
         "refs": [
           "S3-G05"
         ],
-        "requirements": [
+        "directRequirements": [
+          "I-14"
+        ],
+        "relatedRequirements": [
+          "I-01",
+          "I-02",
           "I-03",
-          "I-14",
-          "C-06",
           "D-12",
+          "T-10",
+          "R-12",
+          "V-13"
+        ],
+        "uncovered": [
+          "A per-format account of which identities, dimensions, layers, and source links survive export and re-import."
+        ],
+        "requirements": [
+          "I-14",
+          "I-01",
+          "I-02",
+          "I-03",
+          "D-12",
+          "T-10",
+          "R-12",
           "V-13"
         ]
       },
@@ -7025,12 +7283,27 @@
           "S4-A01",
           "R-P2-03"
         ],
-        "requirements": [
-          "D-01",
+        "directRequirements": [],
+        "relatedRequirements": [
+          "B-04",
+          "D-09",
           "G-05",
+          "G-10",
           "L-01",
-          "Q-01",
-          "T-10"
+          "T-10",
+          "V-01"
+        ],
+        "uncovered": [
+          "Boundary and level records must be derived from a selected site sheet in the active project and bound to that sheet’s source region and revision."
+        ],
+        "requirements": [
+          "B-04",
+          "D-09",
+          "G-05",
+          "G-10",
+          "L-01",
+          "T-10",
+          "V-01"
         ]
       },
       {
@@ -7040,13 +7313,32 @@
         "refs": [
           "S4-G02"
         ],
+        "directRequirements": [
+          "G-02",
+          "G-05",
+          "G-06",
+          "G-07"
+        ],
+        "relatedRequirements": [
+          "B-04",
+          "G-01",
+          "G-10",
+          "G-12",
+          "L-01"
+        ],
+        "uncovered": [
+          "One project-scoped site-record set covering existing structures, access, setbacks, and service locations alongside survey data."
+        ],
         "requirements": [
           "G-02",
           "G-05",
           "G-06",
           "G-07",
-          "L-01",
-          "T-05"
+          "B-04",
+          "G-01",
+          "G-10",
+          "G-12",
+          "L-01"
         ]
       },
       {
@@ -7057,10 +7349,33 @@
           "S4-G03",
           "S4-A02"
         ],
+        "directRequirements": [
+          "L-02",
+          "L-03",
+          "L-07"
+        ],
+        "relatedRequirements": [
+          "G-01",
+          "G-03",
+          "G-09",
+          "G-10",
+          "Q-08",
+          "S-10",
+          "T-05"
+        ],
+        "uncovered": [
+          "Cut, fill, batter, retaining, and spoil calculations must be gated by a declared ground model with explicit confidence and supported limits."
+        ],
         "requirements": [
           "L-02",
           "L-03",
-          "Q-04",
+          "L-07",
+          "G-01",
+          "G-03",
+          "G-09",
+          "G-10",
+          "Q-08",
+          "S-10",
           "T-05"
         ]
       },
@@ -7071,12 +7386,30 @@
         "refs": [
           "S4-G04"
         ],
+        "directRequirements": [
+          "F-06"
+        ],
+        "relatedRequirements": [
+          "G-01",
+          "G-02",
+          "G-03",
+          "G-05",
+          "G-09",
+          "G-10",
+          "G-13"
+        ],
+        "uncovered": [
+          "Approved survey or setout evidence must release the hold point before dependent construction stages proceed."
+        ],
         "requirements": [
           "F-06",
+          "G-01",
           "G-02",
-          "G-13",
-          "Q-01",
-          "SO-01"
+          "G-03",
+          "G-05",
+          "G-09",
+          "G-10",
+          "G-13"
         ]
       },
       {
@@ -7087,11 +7420,30 @@
           "S4-G05",
           "S4-A03"
         ],
-        "requirements": [
+        "directRequirements": [],
+        "relatedRequirements": [
+          "H-01",
+          "H-02",
           "H-06",
           "H-08",
+          "N-01",
           "N-08",
           "N-10",
+          "N-12",
+          "Y-05"
+        ],
+        "uncovered": [
+          "Building-service routes must be editable by trade, linked to active-project evidence, and explicit about connection assumptions."
+        ],
+        "requirements": [
+          "H-01",
+          "H-02",
+          "H-06",
+          "H-08",
+          "N-01",
+          "N-08",
+          "N-10",
+          "N-12",
           "Y-05"
         ]
       },
@@ -7102,10 +7454,30 @@
         "refs": [
           "S4-G06"
         ],
-        "requirements": [
-          "L-01",
+        "directRequirements": [
+          "L-04",
           "L-06",
           "L-07",
+          "T-10"
+        ],
+        "relatedRequirements": [
+          "L-01",
+          "L-08",
+          "T-03",
+          "T-04",
+          "T-06"
+        ],
+        "uncovered": [
+          "Active-project quantity coverage for fencing and general site access, coordinated with the other external works."
+        ],
+        "requirements": [
+          "L-04",
+          "L-06",
+          "L-07",
+          "T-10",
+          "L-01",
+          "L-08",
+          "T-03",
           "T-04",
           "T-06"
         ]
@@ -7118,12 +7490,22 @@
           "S4-G07",
           "S4-A04"
         ],
-        "requirements": [
+        "directRequirements": [],
+        "relatedRequirements": [
+          "G-10",
           "G-12",
           "L-01",
-          "Q-08",
           "Q-09",
-          "Q-10",
+          "S-10"
+        ],
+        "uncovered": [
+          "Required geotechnical and site-constraint reports must be linked to supplied or authoritative evidence, with missing reports visibly flagged."
+        ],
+        "requirements": [
+          "G-10",
+          "G-12",
+          "L-01",
+          "Q-09",
           "S-10"
         ]
       },
@@ -7137,11 +7519,28 @@
           "S5-A02",
           "S5-A03"
         ],
-        "requirements": [
-          "Q-01",
-          "Q-14",
+        "directRequirements": [
+          "R-05"
+        ],
+        "relatedRequirements": [
+          "D-09",
+          "G-10",
+          "PH-01",
           "R-04",
+          "R-12",
+          "T-10",
+          "T-12"
+        ],
+        "uncovered": [
+          "Parts need distinct visual states and counts for source-traced, authored, and estimated geometry, with each part retaining its source revision and assumptions."
+        ],
+        "requirements": [
           "R-05",
+          "D-09",
+          "G-10",
+          "PH-01",
+          "R-04",
+          "R-12",
           "T-10",
           "T-12"
         ]
@@ -7156,10 +7555,25 @@
           "S5-A04",
           "R-P2-02"
         ],
-        "requirements": [
-          "F-05",
+        "directRequirements": [],
+        "relatedRequirements": [
+          "F-06",
+          "J-05",
           "PH-01",
-          "Q-04",
+          "PH-02",
+          "R-04",
+          "R-05",
+          "T-03",
+          "T-07"
+        ],
+        "uncovered": [
+          "A reversible, cumulative foundation-up sequence must keep completed counted pieces visible and add only the next evidence-backed stage."
+        ],
+        "requirements": [
+          "F-06",
+          "J-05",
+          "PH-01",
+          "PH-02",
           "R-04",
           "R-05",
           "T-03",
@@ -7173,12 +7587,28 @@
         "refs": [
           "S5-G05"
         ],
+        "directRequirements": [],
+        "relatedRequirements": [
+          "R-01",
+          "R-02",
+          "R-03",
+          "R-05",
+          "R-06",
+          "R-07",
+          "R-08",
+          "U-04"
+        ],
+        "uncovered": [
+          "Camera, clipping, roof, wall, and framing controls must remain bound to the selected source model and its current evidence state."
+        ],
         "requirements": [
           "R-01",
           "R-02",
           "R-03",
+          "R-05",
           "R-06",
           "R-07",
+          "R-08",
           "U-04"
         ]
       },
@@ -7192,11 +7622,27 @@
           "S6-A01",
           "R-P3-01"
         ],
+        "directRequirements": [
+          "E-08",
+          "E-09",
+          "E-10",
+          "E-15"
+        ],
+        "relatedRequirements": [
+          "E-04",
+          "E-07",
+          "J-03"
+        ],
+        "uncovered": [
+          "Tax and general allowance line items need explicit acceptance; E-04 addresses currency and tax basis, while E-15 covers preliminaries and site allowances."
+        ],
         "requirements": [
           "E-08",
           "E-09",
           "E-10",
           "E-15",
+          "E-04",
+          "E-07",
           "J-03"
         ]
       },
@@ -7207,12 +7653,26 @@
         "refs": [
           "S6-G02"
         ],
+        "directRequirements": [
+          "E-03",
+          "P-07"
+        ],
+        "relatedRequirements": [
+          "E-04",
+          "E-05",
+          "E-12",
+          "T-11"
+        ],
+        "uncovered": [
+          "Applied rate records must remain explicitly separate from measured quantities in the estimate."
+        ],
         "requirements": [
           "E-03",
-          "E-04",
-          "E-12",
           "P-07",
-          "K-12"
+          "E-04",
+          "E-05",
+          "E-12",
+          "T-11"
         ]
       },
       {
@@ -7224,12 +7684,29 @@
           "S6-A02",
           "S6-A04"
         ],
-        "requirements": [
+        "directRequirements": [],
+        "relatedRequirements": [
           "E-09",
-          "E-11",
           "E-13",
           "J-03",
-          "Q-14"
+          "Q-10",
+          "T-08",
+          "T-10",
+          "T-13",
+          "V-12"
+        ],
+        "uncovered": [
+          "Missing or unreviewed quantities, assumptions, and scope must block or qualify totals; the issued estimate must be distinguished from a supplier quote, engineering approval, and construction instruction."
+        ],
+        "requirements": [
+          "E-09",
+          "E-13",
+          "J-03",
+          "Q-10",
+          "T-08",
+          "T-10",
+          "T-13",
+          "V-12"
         ]
       },
       {
@@ -7239,12 +7716,31 @@
         "refs": [
           "S6-G04"
         ],
+        "directRequirements": [],
+        "relatedRequirements": [
+          "E-08",
+          "E-15",
+          "F-06",
+          "J-04",
+          "J-05",
+          "J-10",
+          "PH-01",
+          "T-06",
+          "T-10"
+        ],
+        "uncovered": [
+          "Source-backed construction stages must explicitly map to estimate work packages and their totals."
+        ],
         "requirements": [
           "E-08",
           "E-15",
+          "F-06",
           "J-04",
+          "J-05",
           "J-10",
-          "T-06"
+          "PH-01",
+          "T-06",
+          "T-10"
         ]
       },
       {
@@ -7256,13 +7752,32 @@
           "S6-A03",
           "R-P3-03"
         ],
-        "requirements": [
-          "B-12",
+        "directRequirements": [
           "E-13",
+          "V-01",
+          "V-02"
+        ],
+        "relatedRequirements": [
+          "B-12",
           "E-14",
+          "J-03",
           "J-09",
           "Q-11",
-          "V-01"
+          "V-11"
+        ],
+        "uncovered": [
+          "An issued-quote audit trail must preserve exact per-line decision changes alongside frozen quantities, rates, and exclusions."
+        ],
+        "requirements": [
+          "E-13",
+          "V-01",
+          "V-02",
+          "B-12",
+          "E-14",
+          "J-03",
+          "J-09",
+          "Q-11",
+          "V-11"
         ]
       },
       {
@@ -7274,10 +7789,25 @@
           "C-G01",
           "C-A02"
         ],
-        "requirements": [
-          "Q-01",
+        "directRequirements": [
           "Q-05",
+          "Q-06",
+          "Q-07"
+        ],
+        "relatedRequirements": [
+          "Q-01",
+          "Q-11",
+          "Q-14"
+        ],
+        "uncovered": [
+          "A general check that inspects the complete active project and reports source conflicts and unresolved decisions."
+        ],
+        "requirements": [
+          "Q-05",
+          "Q-06",
           "Q-07",
+          "Q-01",
+          "Q-11",
           "Q-14"
         ]
       },
@@ -7289,11 +7819,26 @@
           "C-G02",
           "R-P3-02"
         ],
-        "requirements": [
-          "J-02",
+        "directRequirements": [
+          "Q-05",
+          "Q-09"
+        ],
+        "relatedRequirements": [
           "K-06",
+          "K-11",
+          "Q-10",
+          "X-04"
+        ],
+        "uncovered": [
+          "A user-managed local construction-rules library with upload, update, jurisdiction, edition, and effective-date handling."
+        ],
+        "requirements": [
+          "Q-05",
           "Q-09",
-          "Q-10"
+          "K-06",
+          "K-11",
+          "Q-10",
+          "X-04"
         ]
       },
       {
@@ -7304,9 +7849,27 @@
           "C-G03",
           "C-A01"
         ],
-        "requirements": [
+        "directRequirements": [],
+        "relatedRequirements": [
+          "D-12",
           "Q-01",
+          "Q-09",
           "Q-11",
+          "R-05",
+          "T-10",
+          "U-03",
+          "U-05"
+        ],
+        "uncovered": [
+          "Compact clickable plan and rule citations that open the exact passage and collapse without covering the workspace."
+        ],
+        "requirements": [
+          "D-12",
+          "Q-01",
+          "Q-09",
+          "Q-11",
+          "R-05",
+          "T-10",
           "U-03",
           "U-05"
         ]
@@ -7319,9 +7882,22 @@
           "C-G04",
           "C-A03"
         ],
+        "directRequirements": [
+          "X-10",
+          "X-12"
+        ],
+        "relatedRequirements": [
+          "U-13",
+          "X-13",
+          "Z-06"
+        ],
+        "uncovered": [
+          "An explicit guard that binds each proposed assistant action to the active project and source identity before review or execution."
+        ],
         "requirements": [
           "X-10",
           "X-12",
+          "U-13",
           "X-13",
           "Z-06"
         ]
@@ -7334,11 +7910,24 @@
           "C-G05",
           "C-A04"
         ],
-        "requirements": [
-          "Q-11",
+        "directRequirements": [
           "U-14",
           "X-10",
+          "X-14",
           "Z-08"
+        ],
+        "relatedRequirements": [
+          "Q-11",
+          "U-09"
+        ],
+        "uncovered": [],
+        "requirements": [
+          "U-14",
+          "X-10",
+          "X-14",
+          "Z-08",
+          "Q-11",
+          "U-09"
         ]
       },
       {
@@ -7349,13 +7938,36 @@
           "L01",
           "R-P1-02"
         ],
+        "directRequirements": [
+          "B-01"
+        ],
+        "relatedRequirements": [
+          "B-04",
+          "B-09",
+          "D-02",
+          "D-03",
+          "D-06",
+          "D-11",
+          "I-10",
+          "Q-01",
+          "Q-11",
+          "V-01"
+        ],
+        "uncovered": [
+          "A typed document register with stable source IDs and explicit links between plans and supporting reports."
+        ],
         "requirements": [
           "B-01",
-          "D-01",
+          "B-04",
+          "B-09",
           "D-02",
-          "J-02",
+          "D-03",
+          "D-06",
+          "D-11",
+          "I-10",
           "Q-01",
-          "Z-06"
+          "Q-11",
+          "V-01"
         ]
       },
       {
@@ -7365,13 +7977,32 @@
         "refs": [
           "L02"
         ],
-        "requirements": [
-          "F-06",
+        "directRequirements": [
+          "G-01",
           "G-02",
           "G-05",
+          "G-13",
+          "L-01"
+        ],
+        "relatedRequirements": [
+          "F-06",
+          "G-03",
+          "L-03",
+          "Q-09"
+        ],
+        "uncovered": [
+          "A criterion requiring site review and survey setout to precede earthworks and slab work."
+        ],
+        "requirements": [
+          "G-01",
+          "G-02",
+          "G-05",
+          "G-13",
           "L-01",
-          "Q-09",
-          "SO-01"
+          "F-06",
+          "G-03",
+          "L-03",
+          "Q-09"
         ]
       },
       {
@@ -7381,8 +8012,23 @@
         "refs": [
           "L03"
         ],
-        "requirements": [
+        "directRequirements": [
+          "F-11",
           "F-12",
+          "L-02",
+          "L-03",
+          "L-11"
+        ],
+        "relatedRequirements": [
+          "Q-04"
+        ],
+        "uncovered": [
+          "A site-preparation sequence that places access, erosion controls, temporary works, and earthworks before below-ground services and foundations."
+        ],
+        "requirements": [
+          "F-11",
+          "F-12",
+          "L-02",
           "L-03",
           "L-11",
           "Q-04"
@@ -7395,11 +8041,24 @@
         "refs": [
           "L04"
         ],
+        "directRequirements": [
+          "H-06",
+          "Y-05",
+          "Y-10"
+        ],
+        "relatedRequirements": [
+          "H-08",
+          "N-10"
+        ],
+        "uncovered": [
+          "A criterion for coordinating below-ground routes and their construction sequence before foundation and slab work."
+        ],
         "requirements": [
           "H-06",
+          "Y-05",
+          "Y-10",
           "H-08",
-          "N-10",
-          "Y-05"
+          "N-10"
         ]
       },
       {
@@ -7409,13 +8068,32 @@
         "refs": [
           "L05"
         ],
-        "requirements": [
-          "E-08",
-          "Q-04",
+        "directRequirements": [
           "S-07",
           "S-10",
+          "S-13",
+          "T-03",
           "T-05",
-          "T-07"
+          "T-07",
+          "T-10"
+        ],
+        "relatedRequirements": [
+          "E-08",
+          "Q-04"
+        ],
+        "uncovered": [
+          "A cumulative foundation-stage sequence covering preparation, footings, reinforcement, and concrete, with every installed component accounted for."
+        ],
+        "requirements": [
+          "S-07",
+          "S-10",
+          "S-13",
+          "T-03",
+          "T-05",
+          "T-07",
+          "T-10",
+          "E-08",
+          "Q-04"
         ]
       },
       {
@@ -7425,11 +8103,28 @@
         "refs": [
           "L06"
         ],
-        "requirements": [
+        "directRequirements": [
+          "R-05"
+        ],
+        "relatedRequirements": [
+          "M-05",
           "PH-01",
           "R-04",
           "S-08",
-          "T-07"
+          "T-07",
+          "T-10"
+        ],
+        "uncovered": [
+          "A criterion requiring source-evidenced ground structure and wall framing to appear as counted components in construction order."
+        ],
+        "requirements": [
+          "R-05",
+          "M-05",
+          "PH-01",
+          "R-04",
+          "S-08",
+          "T-07",
+          "T-10"
         ]
       },
       {
@@ -7439,11 +8134,25 @@
         "refs": [
           "L07"
         ],
-        "requirements": [
-          "E-08",
-          "H-08",
+        "directRequirements": [
           "R-06",
+          "T-10"
+        ],
+        "relatedRequirements": [
+          "H-08",
           "S-08",
+          "S-09",
+          "T-07"
+        ],
+        "uncovered": [
+          "A roof-stage criterion for tie-down, cladding, and weatherproofing installation in source-linked sequence."
+        ],
+        "requirements": [
+          "R-06",
+          "T-10",
+          "H-08",
+          "S-08",
+          "S-09",
           "T-07"
         ]
       },
@@ -7454,11 +8163,25 @@
         "refs": [
           "L08"
         ],
+        "directRequirements": [],
+        "relatedRequirements": [
+          "D-12",
+          "H-08",
+          "R-04",
+          "R-06",
+          "T-06",
+          "T-10"
+        ],
+        "uncovered": [
+          "A criterion for source-linked window and door installation and external-envelope sequencing after roof structure."
+        ],
         "requirements": [
           "D-12",
           "H-08",
+          "R-04",
           "R-06",
-          "T-06"
+          "T-06",
+          "T-10"
         ]
       },
       {
@@ -7468,11 +8191,61 @@
         "refs": [
           "L09"
         ],
-        "requirements": [
+        "directRequirements": [],
+        "relatedRequirements": [
+          "F-06",
+          "H-01",
+          "H-02",
+          "H-03",
+          "H-04",
+          "H-05",
           "H-06",
+          "H-08",
+          "H-09",
+          "H-13",
+          "H-14",
+          "J-05",
           "N-01",
+          "N-02",
+          "N-03",
+          "N-06",
+          "N-07",
           "N-08",
-          "Y-05"
+          "N-10",
+          "N-14",
+          "PH-01",
+          "R-04",
+          "Y-05",
+          "Y-10"
+        ],
+        "uncovered": [
+          "A criterion that sequences above-ground electrical, plumbing, ventilation, and other services according to their dependencies."
+        ],
+        "requirements": [
+          "F-06",
+          "H-01",
+          "H-02",
+          "H-03",
+          "H-04",
+          "H-05",
+          "H-06",
+          "H-08",
+          "H-09",
+          "H-13",
+          "H-14",
+          "J-05",
+          "N-01",
+          "N-02",
+          "N-03",
+          "N-06",
+          "N-07",
+          "N-08",
+          "N-10",
+          "N-14",
+          "PH-01",
+          "R-04",
+          "Y-05",
+          "Y-10"
         ]
       },
       {
@@ -7482,12 +8255,25 @@
         "refs": [
           "L10"
         ],
-        "requirements": [
+        "directRequirements": [],
+        "relatedRequirements": [
           "E-08",
-          "J-02",
+          "K-06",
           "PH-01",
           "R-04",
-          "T-07"
+          "T-07",
+          "T-10"
+        ],
+        "uncovered": [
+          "Trade-specific acceptance for insulation, linings, wet-area protection, and finishes as cumulative installation stages."
+        ],
+        "requirements": [
+          "E-08",
+          "K-06",
+          "PH-01",
+          "R-04",
+          "T-07",
+          "T-10"
         ]
       },
       {
@@ -7497,12 +8283,42 @@
         "refs": [
           "L11"
         ],
-        "requirements": [
-          "E-08",
-          "L-06",
+        "directRequirements": [
+          "H-14",
+          "M-06",
           "N-14",
+          "O-01",
           "O-02",
           "O-03"
+        ],
+        "relatedRequirements": [
+          "E-08",
+          "L-02",
+          "L-06",
+          "L-07",
+          "L-08",
+          "L-09",
+          "L-14",
+          "T-07"
+        ],
+        "uncovered": [
+          "A unified fitout criterion that sequences fixtures, joinery, appliances, and external works through commissioning and handover."
+        ],
+        "requirements": [
+          "H-14",
+          "M-06",
+          "N-14",
+          "O-01",
+          "O-02",
+          "O-03",
+          "E-08",
+          "L-02",
+          "L-06",
+          "L-07",
+          "L-08",
+          "L-09",
+          "L-14",
+          "T-07"
         ]
       },
       {
@@ -7512,12 +8328,27 @@
         "refs": [
           "L12"
         ],
-        "requirements": [
+        "directRequirements": [
+          "F-05",
           "F-06",
           "J-14",
           "O-03",
           "Q-01",
-          "Q-11"
+          "Q-10",
+          "Q-11",
+          "V-03"
+        ],
+        "relatedRequirements": [],
+        "uncovered": [],
+        "requirements": [
+          "F-05",
+          "F-06",
+          "J-14",
+          "O-03",
+          "Q-01",
+          "Q-10",
+          "Q-11",
+          "V-03"
         ]
       },
       {
@@ -7527,10 +8358,28 @@
         "refs": [
           "E10"
         ],
-        "requirements": [
-          "U-03",
+        "directRequirements": [
+          "U-03"
+        ],
+        "relatedRequirements": [
+          "R-01",
           "U-04",
           "U-05",
+          "U-06",
+          "U-07",
+          "U-08",
+          "U-09"
+        ],
+        "uncovered": [
+          "An explicit criterion that prevents assistant UI from covering active drawing or model evidence."
+        ],
+        "requirements": [
+          "U-03",
+          "R-01",
+          "U-04",
+          "U-05",
+          "U-06",
+          "U-07",
           "U-08",
           "U-09"
         ]
@@ -7543,13 +8392,54 @@
           "R-P4-01",
           "R-P4-02"
         ],
-        "requirements": [
+        "directRequirements": [
+          "B-04",
+          "B-09",
+          "D-15",
+          "I-08",
+          "I-09",
+          "U-06",
+          "U-07",
+          "U-13",
+          "V-01",
+          "V-02",
+          "Z-04",
+          "Z-12",
+          "Z-14"
+        ],
+        "relatedRequirements": [
+          "I-10",
+          "Q-01",
           "Q-02",
           "Q-11",
           "Q-12",
+          "V-03",
+          "Z-06"
+        ],
+        "uncovered": [
+          "One end-to-end acceptance scenario that exercises multiple linked documents, revisions, project isolation, exports, reloads, and the generalized audit together."
+        ],
+        "requirements": [
+          "B-04",
+          "B-09",
+          "D-15",
+          "I-08",
+          "I-09",
+          "U-06",
+          "U-07",
           "U-13",
-          "Z-06",
-          "Z-14"
+          "V-01",
+          "V-02",
+          "Z-04",
+          "Z-12",
+          "Z-14",
+          "I-10",
+          "Q-01",
+          "Q-02",
+          "Q-11",
+          "Q-12",
+          "V-03",
+          "Z-06"
         ]
       },
       {
@@ -7560,9 +8450,21 @@
         "refs": [
           "S1-W01"
         ],
+        "directRequirements": [],
+        "relatedRequirements": [
+          "B-04",
+          "B-05",
+          "I-13",
+          "Q-11"
+        ],
+        "uncovered": [
+          "Retention and verification of imported source identity and page count across the workflow."
+        ],
         "requirements": [
-          "D-01",
-          "Q-01"
+          "B-04",
+          "B-05",
+          "I-13",
+          "Q-11"
         ]
       },
       {
@@ -7573,10 +8475,18 @@
         "refs": [
           "S1-W02"
         ],
-        "requirements": [
-          "Q-01",
+        "directRequirements": [
           "R-05",
           "T-10"
+        ],
+        "relatedRequirements": [
+          "Q-01"
+        ],
+        "uncovered": [],
+        "requirements": [
+          "R-05",
+          "T-10",
+          "Q-01"
         ]
       },
       {
@@ -7587,9 +8497,23 @@
         "refs": [
           "S1-W03"
         ],
+        "directRequirements": [
+          "B-04",
+          "D-14",
+          "R-05"
+        ],
+        "relatedRequirements": [
+          "B-05",
+          "U-03"
+        ],
+        "uncovered": [
+          "An explicit acceptance criterion that source pages remain available while users switch between project stages."
+        ],
         "requirements": [
-          "D-01",
+          "B-04",
+          "D-14",
           "R-05",
+          "B-05",
           "U-03"
         ]
       },
@@ -7601,10 +8525,20 @@
         "refs": [
           "S5-S01"
         ],
-        "requirements": [
+        "directRequirements": [
+          "R-05"
+        ],
+        "relatedRequirements": [
           "Q-01",
+          "Q-14"
+        ],
+        "uncovered": [
+          "A criterion requiring inferred geometry labels to remain visibly distinct from source-verified geometry during inspection."
+        ],
+        "requirements": [
           "R-05",
-          "T-12"
+          "Q-01",
+          "Q-14"
         ]
       },
       {
@@ -7615,9 +8549,16 @@
         "refs": [
           "S5-S02"
         ],
+        "directRequirements": [],
+        "relatedRequirements": [
+          "Q-01",
+          "R-05"
+        ],
+        "uncovered": [
+          "A criterion that shows the deterministic live-trace output, active source identity, and extraction limitations, including for an unrecognized drawing."
+        ],
         "requirements": [
-          "D-01",
-          "R-04",
+          "Q-01",
           "R-05"
         ]
       }

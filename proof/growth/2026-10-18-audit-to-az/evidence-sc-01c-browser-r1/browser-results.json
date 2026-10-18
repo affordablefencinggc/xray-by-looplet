@@ -1,0 +1,182 @@
+{
+  "schemaVersion": 1,
+  "method": "raw CDP hot-socket declarative opcode batch; fail-fast; reactive readiness",
+  "host": "Daniels",
+  "startedAt": "2026-10-18T11:01:06.130Z",
+  "completedAt": "2026-10-18T11:01:06.663Z",
+  "node": "v24.19.0",
+  "browserVersion": {
+    "protocolVersion": "1.3",
+    "product": "Chrome/155.0.8059.82",
+    "revision": "@c56fe5daef8be123f68808a4bb705ff378cd2019",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+    "jsVersion": "15.5.35.23"
+  },
+  "sourceHashes": {
+    "fast-cdp.mjs": "8a56dd9bb68c5c101768a02e92a328edb6b1458b16de70eca64153b13352d426",
+    "run-fast-cdp.ps1": "98a5af121aca4178ad0c3637ed95560354f7692da0892cca0530cf48ee78bcf6",
+    "invoke-dans1-fast-cdp.ps1": "29e174494fb34fa4acde2c8b0b8da1e82fd50945a31542f02e52bd2ca21f38e5",
+    "scenario:sc-01c-progress-counters.json": "57c24bd45051d76d3d91f902ff3f0a8ee5a99e02ce15d24dddcd774e6e70e4a9"
+  },
+  "scenarioSha256": "57c24bd45051d76d3d91f902ff3f0a8ee5a99e02ce15d24dddcd774e6e70e4a9",
+  "plannedOperations": 9,
+  "completedOperations": 9,
+  "elapsedMs": 531.5613999999999,
+  "verdict": "PASS",
+  "error": null,
+  "browserErrors": [],
+  "expectedCancellations": [],
+  "observedCancellations": [],
+  "screenshots": [
+    {
+      "eventId": "339d6c2c-8643-499a-a42a-9bee29bc6aa1",
+      "context": "default",
+      "targetId": "56C9BF34B3D78B062DED2A81666CE1B2",
+      "file": "az-progress-desktop.png",
+      "bytes": 65657,
+      "sha256": "2f790b1fd0356b67ddc5c01babdf7ef70a0ca4ce67f8c115a1ffc940e81020a6"
+    },
+    {
+      "eventId": "663784b1-7a94-4322-960e-e39e9193c77a",
+      "context": "default",
+      "targetId": "56C9BF34B3D78B062DED2A81666CE1B2",
+      "file": "az-progress-mobile.png",
+      "bytes": 39658,
+      "sha256": "5aab067179e4afbacdb5f96a59aaf5a0b35fe3a406c4c8c9b9d9149731357e33"
+    }
+  ],
+  "cleanup": {
+    "attempted": true,
+    "disposed": [
+      "default"
+    ],
+    "errors": []
+  },
+  "receipts": [
+    {
+      "index": 0,
+      "opcode": "open",
+      "context": "http://127.0.0.1:8093/industry-coverage/index.html",
+      "elapsedMs": 102.3467,
+      "value": {
+        "frameId": "56C9BF34B3D78B062DED2A81666CE1B2",
+        "url": "http://127.0.0.1:8093/industry-coverage/index.html"
+      }
+    },
+    {
+      "index": 1,
+      "opcode": "wait",
+      "context": "--fn",
+      "elapsedMs": 119.96010000000001,
+      "value": true
+    },
+    {
+      "index": 2,
+      "opcode": "set",
+      "context": "viewport",
+      "elapsedMs": 24.669100000000014,
+      "value": {
+        "width": 1280,
+        "height": 800,
+        "deviceScaleFactor": 1
+      }
+    },
+    {
+      "index": 3,
+      "opcode": "eval",
+      "context": "(()=>{const cards=[...document.querySelectorAll('header .counts div')].map(card=>({value:card.querySelector('strong')?.textContent.trim(),label:card.querySelector('span')?.textContent.trim()}));if(cards[0]?.value!=='375'||cards[1]?.value!=='5'||cards[4]?.value!=='5')throw Error('Expected 375 requirements, 5 checked rows, and 5 verified rows');if(!cards[1]?.label.includes('Acceptance rows checked')||!cards[4]?.label.includes('Rows assessed as verified'))throw Error('Checked and verified counters are not separately labelled');return cards})()",
+      "elapsedMs": 0.7799999999999727,
+      "value": [
+        {
+          "value": "375",
+          "label": "Testable requirements"
+        },
+        {
+          "value": "5",
+          "label": "Acceptance rows checked"
+        },
+        {
+          "value": "68",
+          "label": "Industry & role profiles"
+        },
+        {
+          "value": "33",
+          "label": "Primary references"
+        },
+        {
+          "value": "5",
+          "label": "Rows assessed as verified"
+        }
+      ]
+    },
+    {
+      "index": 4,
+      "opcode": "screenshot",
+      "context": "az-progress-desktop.png",
+      "elapsedMs": 96.42170000000004,
+      "value": {
+        "eventId": "339d6c2c-8643-499a-a42a-9bee29bc6aa1",
+        "context": "default",
+        "targetId": "56C9BF34B3D78B062DED2A81666CE1B2",
+        "file": "az-progress-desktop.png",
+        "bytes": 65657,
+        "sha256": "2f790b1fd0356b67ddc5c01babdf7ef70a0ca4ce67f8c115a1ffc940e81020a6"
+      }
+    },
+    {
+      "index": 5,
+      "opcode": "set",
+      "context": "viewport",
+      "elapsedMs": 21.443100000000015,
+      "value": {
+        "width": 390,
+        "height": 844,
+        "deviceScaleFactor": 1
+      }
+    },
+    {
+      "index": 6,
+      "opcode": "eval",
+      "context": "(()=>{const width=document.documentElement.scrollWidth;if(width>innerWidth)throw Error('A–Z report overflows the mobile viewport');const counts=document.querySelector('header .counts')?.getBoundingClientRect();if(!counts||counts.left<0||counts.right>innerWidth)throw Error('A–Z counters are clipped on mobile');return {viewport:[innerWidth,innerHeight],documentWidth:width,counters:{left:counts.left,right:counts.right}}})()",
+      "elapsedMs": 14.36930000000001,
+      "value": {
+        "viewport": [
+          390,
+          844
+        ],
+        "documentWidth": 375,
+        "counters": {
+          "left": 20,
+          "right": 355
+        }
+      }
+    },
+    {
+      "index": 7,
+      "opcode": "screenshot",
+      "context": "az-progress-mobile.png",
+      "elapsedMs": 72.79149999999998,
+      "value": {
+        "eventId": "663784b1-7a94-4322-960e-e39e9193c77a",
+        "context": "default",
+        "targetId": "56C9BF34B3D78B062DED2A81666CE1B2",
+        "file": "az-progress-mobile.png",
+        "bytes": 39658,
+        "sha256": "5aab067179e4afbacdb5f96a59aaf5a0b35fe3a406c4c8c9b9d9149731357e33"
+      }
+    },
+    {
+      "index": 8,
+      "opcode": "errors",
+      "context": null,
+      "elapsedMs": 0.008699999999976171,
+      "value": {
+        "count": 0
+      }
+    }
+  ],
+  "limitations": [
+    "Browser-level CDP is host authority and is never delegated to untrusted workers.",
+    "This runner proves the supplied loopback scenario only; it does not claim deployment or live-device verification."
+  ]
+}

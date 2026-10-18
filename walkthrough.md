@@ -962,3 +962,52 @@ Proof: [SC-03a](proof/growth/2026-10-18-audit-to-az/steps/SC-03a.md). Jev approv
 New plan bytes are stored under a project/document composite identity. The legacy global store remains intact, and a legacy row is copied into a project only when its actual bytes and metadata match that project's exact revision. Import, load, delete, backup/preflight, restore, and active scene state now use the selected project identity; repeated document IDs in different projects stay separate. Focused tests pass 114/114 and TypeScript passes. The isolated synthetic browser journey passes seven checks: import to Project A, reuse its document ID with distinct source bytes in Project B, confirm each scoped source, reload Project B, export and review its portable archive, restore Project B, and confirm Project A remains intact. Browser errors: 0; five screenshots were inspected. The full source run is 2,300/2,305: five model-walk tests cannot read the absent `public/models/fixture/source-building.json`; the missing fixture was not restored. The browser journey does not exercise switching drawings inside one project. Legacy ownership for nonmatching rows, browser/device concurrency, every import/archive surface, and the remaining drawing register/revision work stay open.
 
 Proof: [SC-03b](proof/growth/2026-10-18-audit-to-az/steps/SC-03b.md), including the [browser report](proof/growth/2026-10-18-audit-to-az/evidence-sc-03b-project-scope/browser-acceptance.json). Jev approved the exact reviewed snapshot on 2026-10-18, and Daniel supplied checkpoint `project-plan-isolation`.
+
+## 2026-10-18 — SC-03c drawing revision register and A–Z evidence tick
+
+Added project-owned drawing issue records with explicit source identity, revision relationships, review confirmation and current-issue selection. The synthetic P1→P2 flow proves the former issue remains selectable and is marked Superseded after reload while P2 is Current. At the original SC-03c snapshot, the 375-row A–Z had 7 `verified` states and 4 checkbox ticks. SC-01b later rechecked and ticked Q-03; SC-01d corrected stale Q-14 and Z-12 assessments. The current combined state is 5 `verified` and 5 checked rows. No customer project material was used.
+
+Proof: [SC-03c](proof/growth/2026-10-18-audit-to-az/steps/SC-03c.md), [interactive synthetic run](proof/growth/2026-10-18-audit-to-az/evidence-sc-03c/browser-run-r5/browser-results.json), [desktop A–Z row](proof/growth/2026-10-18-audit-to-az/evidence-sc-03c/az-d09-build-final-r2-20261018.png), and [mobile A–Z row](proof/growth/2026-10-18-audit-to-az/evidence-sc-03c/az-d09-build-final-r2-20261018-mobile.png). Source-register/backup tests: 26/26; checklist, validator and crosswalk tests: 20/20; TypeScript and web build pass. The combined evidence packet records raw test output and the staged whitespace notices are limited to captured output and Markdown hard breaks; no source-code whitespace issue was reported. No customer drawing, screenshot or fixture was used. Jev's earlier exact D-09 review is recorded in `xray-az-d09-checkoff-20261018-root-v1/receipt-v2.json`; this combined checkpoint receives a fresh review. Checkpoint: `az-audit-drawing-register`.
+
+## 2026-10-18 — SC-01b live A–Z progress and Q-03 recheck
+
+Corrected the visible state totals to match the 375 individual reviewed rows and added a regression test so future summary drift fails. Rechecked Q-03 against its literal acceptance using the current D-09 UI example, then ticked Q-03 with the matching source diff, synthetic input identity, executed checks, built report, and inspected desktop/mobile screenshots. The current checklist has five checked rows (B-01, B-07, B-10, D-09, Q-03); Q-14 and Z-12 stay open because their own acceptance criteria still lack current row-specific evidence. The “375 of 375 shown” UI string means every row matches the current filter, not that all rows are complete. At the SC-01b snapshot the counts were 7 verified, 98 partial, 250 gaps, 19 dependency-blocked, and 1 failed; SC-01d later corrected the current totals to 5 verified and 100 partial.
+
+Proof: [SC-01b record](proof/growth/2026-10-18-audit-to-az/steps/SC-01b.md), [desktop screenshot](proof/growth/2026-10-18-audit-to-az/evidence-sc-03c/az-q03-built-20261018.png), [mobile screenshot](proof/growth/2026-10-18-audit-to-az/evidence-sc-03c/az-q03-built-20261018-mobile.png), and [built smoke report](proof/growth/2026-10-18-audit-to-az/evidence-sc-03c/az-q03-built-20261018.json). Focused checks: 18/18; TypeScript and web build pass. The combined checkpoint is `az-audit-drawing-register`; fresh Jev review covers the exact combined snapshot.
+
+## [A-Z SC-01c] Checked-row progress counter
+
+**Date:** 2026-10-18
+**Branch:** `codex/automatic-live-plan-trace-20261017`
+**Commit / working state:** included in checkpoint `az-audit-drawing-register`
+
+### Scope
+
+Display the actual number of checked A–Z acceptance rows separately from rows whose assessment state is `verified`, and explain why an item can be verified yet still open. This is report clarity only; it does not check a requirement row.
+
+### Verification
+
+- `node planning/professional-coverage/generate.mjs` — 28 categories, 375 requirements, 68 profiles, 58 audit notes, 109 positional references.
+- `node --test planning/professional-coverage/audit-crosswalk.test.mjs` — 7/7 passed.
+- `npm run typecheck` — exit 0.
+- `npm run build` — succeeded; the database migration step skipped because `DATABASE_URL` was unset.
+- The local A–Z report route returned HTTP 200. Its historical generated HTML carried separate 5 checked / 7 verified counters and the filter message used the 375-row total.
+- A fresh post-SC-01d browser check is recorded in [the browser result](proof/growth/2026-10-18-audit-to-az/evidence-sc-01c-browser-r1/browser-results.json) with [desktop](proof/growth/2026-10-18-audit-to-az/evidence-sc-01c-browser-r1/az-progress-desktop.png) and [mobile](proof/growth/2026-10-18-audit-to-az/evidence-sc-01c-browser-r1/az-progress-mobile.png) captures. It confirms 5 checked / 5 verified rows and no page overflow at 390px.
+
+### Boundary
+
+This display-only slice does not satisfy a product-feature acceptance row and did not check a requirement. The later capture closes the visual gap against the current 5/5 count. Mobile device and deployment checks remain outside this slice.
+
+## [A-Z SC-01d] Reassess stale capability and dependency-proof states
+
+Rechecked Q-14 and Z-12 against their complete stated acceptance and current evidence. Both had stale `verified` labels: Q-14 lacks a distinct `planned` A–Z state and proof that the required states stay distinct; Z-12 does not track row dependencies or reopen checked rows when evidence expires. Both are now `partial` and unchecked. No feature row was newly completed. The current 375-row total is 5 verified, 100 partial, 250 gaps, 19 dependency-blocked, and 1 failed; checked IDs remain B-01, B-07, B-10, D-09, and Q-03.
+
+Proof: [SC-01d](proof/growth/2026-10-18-audit-to-az/steps/SC-01d.md), [state reconciliation](proof/growth/2026-10-18-audit-to-az/evidence-sc-01d/catalogue-state-check.json), and the later [current counter browser check](proof/growth/2026-10-18-audit-to-az/evidence-sc-01c-browser-r1/browser-results.json). This corrected assessment does not claim either acceptance is complete.
+
+Evidence: `proof/growth/2026-10-18-audit-to-az/evidence-sc-01c/`.
+
+## [A-Z SC-01e] Audit crosswalk coverage distinctions
+
+Separated the A–Z requirements that directly match an audit note from adjacent requirements and from acceptance that the catalogue does not yet require. The report now summarizes 53 actionable findings, 5 positive observations, 109 positional labels, 114 direct links, 298 related links, and 54 uncovered gaps. The generated report preserves all 375 requirements and their review states. This mapping does not certify implementation and did not tick a checklist item; 5 items remain checked and 5 have a `verified` assessment.
+
+Proof: [SC-01e](proof/growth/2026-10-18-audit-to-az/steps/SC-01e.md), [browser report](proof/growth/2026-10-18-audit-to-az/evidence-sc-01e-browser-r3/browser-results.json), and inspected [desktop](proof/growth/2026-10-18-audit-to-az/evidence-sc-01e-browser-r3/audit-crosswalk-desktop.png) / [mobile](proof/growth/2026-10-18-audit-to-az/evidence-sc-01e-browser-r3/audit-crosswalk-mobile.png) screenshots. Generator, current 45/45 focused suites, typecheck, web build, and 9/9 browser operations pass; browser errors 0 and mobile document width 375px at a 390px viewport. The staged whitespace scan reports only captured output and Markdown hard-break whitespace; it found no issue in the changed implementation files. Checkpoint selected: `az-audit-drawing-register`; the combined snapshot awaits fresh Jev review.

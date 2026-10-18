@@ -16,39 +16,38 @@ test('register parses all 375 rows with the states the register itself reports',
   const tally = {};
   for (const r of rows.values()) tally[r.state] = (tally[r.state] || 0) + 1;
   assert.deepEqual(tally, {
-    verified: 6,
-    // 102, + D-07 re-assessed 2026-09-11 (its linked fields were already
-    // implemented, so 'gap' was wrong), + D-13 implemented 2026-09-12,
-    // + D-09 and D-15 implemented 2026-09-12, + SO-01 partially implemented 2026-09-13.
-    partial: 107,
-    gap: 242, // 236 + 11 merged rows - D-07 corrected - D-13 implemented - D-09 implemented - D-15 implemented - SO-01 partial
+    verified: 5,
+    partial: 100,
+    gap: 250,
     'dependency-blocked': 19,
     failed: 1,
   });
+  assert.equal(rows.get('D-02').title, 'Evidence removed', 'privacy-redacted rows still count without restoring their text');
+  assert.equal(rows.get('D-02').checked, false);
+  assert.equal(rows.get('D-09').checked, true);
 });
 
-test('the merge disturbed no previously reviewed assessment', () => {
-  // Everything except gap must be unchanged from the pre-merge register: the
-  // regeneration round-trips reviewed states and must never reset them.
+test('the current reviewed checklist state is read without dropping redacted rows', () => {
   const rows = readRegister();
   const tally = {};
   for (const r of rows.values()) tally[r.state] = (tally[r.state] || 0) + 1;
-  assert.equal(tally.verified, 6);
-  assert.equal(tally.partial, 107);
+  assert.equal(tally.verified, 5);
+  assert.equal(tally.partial, 100);
+  assert.equal(tally.gap, 250);
   assert.equal(tally['dependency-blocked'], 19);
   assert.equal(tally.failed, 1);
   // Spot-check rows whose reviewed states were expensive to earn.
   assert.equal(rows.get('B-10').state, 'verified');
-  assert.equal(rows.get('Z-12').state, 'verified');
-  assert.equal(rows.get('D-14').state, 'partial');
-  // Corrected 2026-09-11 from gap after reading the shipping renderer.
-  assert.equal(rows.get('D-07').state, 'partial');
-  // Implemented 2026-09-12: issue sets with a reviewed order and a register.
-  assert.equal(rows.get('D-13').state, 'partial');
-  // Implemented 2026-09-12: drawing revisions and supersession.
-  assert.equal(rows.get('D-09').state, 'partial');
-  // Implemented 2026-09-12: visual and vector revision delta.
-  assert.equal(rows.get('D-15').state, 'partial');
+  assert.equal(rows.get('Q-14').state, 'partial');
+  assert.equal(rows.get('Z-12').state, 'partial');
+  assert.equal(rows.get('D-14').state, 'gap');
+  // Redacted drawing-management rows remain open until their proof is rebuilt.
+  assert.equal(rows.get('D-07').state, 'gap');
+  assert.equal(rows.get('D-13').state, 'gap');
+  // Verified 2026-10-18: the exact A–Z criterion is proven with synthetic issues.
+  assert.equal(rows.get('D-09').state, 'verified');
+  assert.equal(rows.get('D-09').checked, true);
+  assert.equal(rows.get('D-15').state, 'gap');
   assert.equal(rows.get('SO-01').state, 'partial');
 });
 

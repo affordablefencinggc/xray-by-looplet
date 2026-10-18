@@ -1,0 +1,19 @@
+▶ source drawing register
+  ✔ keeps legacy v2 jobs parseable and lists their imported sources as unregistered (6.993ms)
+  ✔ registers a hashed imported source and rejects sample, unknown, unhashed, or assigned sources (1.7649ms)
+  ✔ confirms metadata and classifies only an explicitly linked current revision chain (1.6535ms)
+  ✔ leaves unlinked, branched, and incomplete lineages in needs-review (0.3767ms)
+  ✔ validates register identity, source hashes, and revision references at the job boundary (1.7004ms)
+  ✔ validates repeated document IDs within each project against that project's own bytes (1.0652ms)
+✔ source drawing register (14.5526ms)
+▶ source drawing register store guard
+  ✔ refuses commands opened for another project, a stale revision, or an untrusted save state (1.207ms)
+✔ source drawing register store guard (1.7442ms)
+ℹ tests 7
+ℹ suites 2
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 243.951

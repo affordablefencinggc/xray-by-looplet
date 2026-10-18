@@ -1,0 +1,156 @@
+[
+  [
+    "open",
+    "{{ORIGIN}}"
+  ],
+  [
+    "set",
+    "viewport",
+    "1440",
+    "1100"
+  ],
+  [
+    "wait",
+    "--fn",
+    "document.querySelector('.workbench')?.dataset.hydrationStatus === 'ready'"
+  ],
+  [
+    "eval",
+    "(async()=>{const {useStudio}=await import('/src/studio/store.ts');const {inspectPlanBytes}=await import('/src/studio/documents.ts');await useStudio.getState().hydratePersistence();const p1=await inspectPlanBytes({name:'Synthetic-A101-P1.svg',bytes:new TextEncoder().encode('<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"100\" height=\"100\"><path d=\"M10 10L90 10L90 90L10 90Z\"/></svg>'),source:'web'},'2026-10-18T00:00:00.000Z');await useStudio.getState().importPlan(p1);const p2=await inspectPlanBytes({name:'Synthetic-A101-P2.svg',bytes:new TextEncoder().encode('<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"100\" height=\"100\"><path d=\"M10 10L90 10L90 90L10 90Z\"/><path d=\"M10 50L90 50\"/></svg>'),source:'web'},'2026-10-18T00:00:01.000Z');await useStudio.getState().importPlan(p2);window.__syntheticDrawingDocs={p1:p1.revision.id,p2:p2.revision.id};return {p1:p1.revision.id,p2:p2.revision.id,imported:useStudio.getState().job.documents.filter(d=>d.source==='web').map(d=>d.name),project:useStudio.getState().job.id};})()"
+  ],
+  [
+    "find",
+    "role",
+    "button",
+    "click",
+    "--name",
+    "Project",
+    "--exact"
+  ],
+  [
+    "wait",
+    "--fn",
+    "!!document.querySelector('dialog[aria-label=Project] .source-drawing-register')"
+  ],
+  [
+    "eval",
+    "(()=>{const dialog=document.querySelector('dialog[aria-label=Project]');dialog.querySelector('.source-drawing-register').scrollIntoView({block:'start'});return {sources:dialog.querySelectorAll('.sdr-unregistered-tag').length,labels:[...dialog.querySelectorAll('.sdr-unassigned-file strong')].map(e=>e.textContent)};})()"
+  ],
+  [
+    "screenshot",
+    "unregistered-synthetic-sources.png"
+  ],
+  [
+    "eval",
+    "(()=>{const form=document.querySelector('.sdr-source-form');const set=(el,v)=>{const d=Object.getOwnPropertyDescriptor(Object.getPrototypeOf(el),'value');d?.set?.call(el,v);el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));};const source=form.querySelector('select');set(source,window.__syntheticDrawingDocs.p1);const fields=form.querySelector('.sdr-field-grid');for(const [i,v] of ['Synthetic boundary plan','A-101','Architectural','P1','2026-01-02'].entries())set(fields.querySelectorAll('input')[i],v);form.requestSubmit();return true;})()"
+  ],
+  [
+    "wait",
+    "--fn",
+    "[...document.querySelectorAll('.sdr-family-heading h4')].some(e=>e.textContent==='Synthetic boundary plan')"
+  ],
+  [
+    "eval",
+    "(()=>{const issue=[...document.querySelectorAll('.sdr-issue')].find(e=>e.textContent.includes('Synthetic-A101-P1.svg'));if(!issue)throw Error('Synthetic P1 issue not rendered');issue.querySelector('.sdr-metadata-form').requestSubmit();return true;})()"
+  ],
+  [
+    "wait",
+    "--fn",
+    "[...document.querySelectorAll('.sdr-issue')].some(e=>e.textContent.includes('Synthetic-A101-P1.svg')&&e.querySelector('.sdr-status')?.textContent.trim()==='Current')"
+  ],
+  [
+    "eval",
+    "(()=>{const form=document.querySelector('.sdr-source-form');const radio=form.querySelector('input[name=source-drawing-mode][value=new-revision]');radio.click();const set=(el,v)=>{const d=Object.getOwnPropertyDescriptor(Object.getPrototypeOf(el),'value');d?.set?.call(el,v);el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));};const selects=form.querySelectorAll('select');set(selects[0],window.__syntheticDrawingDocs.p2);set(selects[1],selects[1].options[1].value);set(selects[2],selects[2].options[1].value);const fields=form.querySelector('.sdr-field-grid');for(const [i,v] of ['P2','2026-02-03'].entries())set(fields.querySelectorAll('input')[i],v);form.requestSubmit();return [...form.querySelectorAll('select')].map(s=>s.value);})()"
+  ],
+  [
+    "wait",
+    "--fn",
+    "[...document.querySelectorAll('.sdr-issue')].some(e=>e.textContent.includes('Synthetic-A101-P2.svg'))"
+  ],
+  [
+    "eval",
+    "(()=>{const issues=[...document.querySelectorAll('.sdr-issue')];const read=n=>issues.find(e=>e.textContent.includes(n))?.querySelector('.sdr-status')?.textContent.trim();if(read('Synthetic-A101-P1.svg')!=='Needs review'||read('Synthetic-A101-P2.svg')!=='Needs review')throw Error('stale current issue was not kept in review: '+JSON.stringify(issues.map(e=>e.innerText)));return {p1:read('Synthetic-A101-P1.svg'),p2:read('Synthetic-A101-P2.svg')};})()"
+  ],
+  [
+    "screenshot",
+    "stale-current-requires-review.png"
+  ],
+  [
+    "eval",
+    "(()=>{const p2=[...document.querySelectorAll('.sdr-issue')].find(e=>e.textContent.includes('Synthetic-A101-P2.svg'));p2.querySelector('.sdr-metadata-form').requestSubmit();return true;})()"
+  ],
+  [
+    "wait",
+    "--fn",
+    "[...document.querySelectorAll('.sdr-issue')].some(e=>e.textContent.includes('Synthetic-A101-P2.svg')&&e.querySelectorAll('input')[0]?.value==='P2')"
+  ],
+  [
+    "eval",
+    "(()=>{const p2=[...document.querySelectorAll('.sdr-issue')].find(e=>e.textContent.includes('Synthetic-A101-P2.svg'));const b=[...p2.querySelectorAll('button')].find(e=>e.textContent.includes('Set as current issue'));if(!b)throw Error('Current issue action missing');b.click();return true;})()"
+  ],
+  [
+    "wait",
+    "--fn",
+    "(()=>{const issues=[...document.querySelectorAll('.sdr-issue')];const read=n=>issues.find(e=>e.textContent.includes(n))?.querySelector('.sdr-status')?.textContent.trim();return read('Synthetic-A101-P1.svg')==='Superseded'&&read('Synthetic-A101-P2.svg')==='Current'})()"
+  ],
+  [
+    "eval",
+    "(()=>{const options=[...document.querySelectorAll('.workspace-plan-switcher select option')].map(o=>o.textContent);if(!options.some(x=>x.includes('Synthetic-A101-P1.svg'))||!options.some(x=>x.includes('Synthetic-A101-P2.svg')))throw Error('Historical revision missing from project plan selector');const select=document.querySelector('.workspace-plan-switcher select');const option=[...select.options].find(o=>o.textContent.includes('Synthetic-A101-P1.svg'));const d=Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value');d.set.call(select,option.value);select.dispatchEvent(new Event('change',{bubbles:true}));return options;})()"
+  ],
+  [
+    "wait",
+    "--fn",
+    "(async()=>{const {useStudio}=await import('/src/studio/store.ts');return useStudio.getState().job.activeDocumentId===window.__syntheticDrawingDocs.p1})()"
+  ],
+  [
+    "eval",
+    "(async()=>{const {useStudio}=await import('/src/studio/store.ts');return {active:useStudio.getState().job.activeDocumentId,p1:window.__syntheticDrawingDocs.p1,p2:window.__syntheticDrawingDocs.p2,planName:useStudio.getState().planName}})()"
+  ],
+  [
+    "reload"
+  ],
+  [
+    "wait",
+    "--fn",
+    "document.querySelector('.workbench')?.dataset.hydrationStatus === 'ready'"
+  ],
+  [
+    "find",
+    "role",
+    "button",
+    "click",
+    "--name",
+    "Project",
+    "--exact"
+  ],
+  [
+    "wait",
+    "--fn",
+    "!!document.querySelector('dialog[aria-label=Project] .source-drawing-register')"
+  ],
+  [
+    "eval",
+    "(()=>{const issues=[...document.querySelectorAll('.sdr-issue')];const read=n=>issues.find(e=>e.textContent.includes(n))?.querySelector('.sdr-status')?.textContent.trim();const statuses={p1:read('Synthetic-A101-P1.svg'),p2:read('Synthetic-A101-P2.svg')};if(statuses.p1!=='Superseded'||statuses.p2!=='Current')throw Error('revision register did not survive reload: '+JSON.stringify(statuses));document.querySelector('.source-drawing-register').scrollIntoView({block:'start'});return statuses;})()"
+  ],
+  [
+    "screenshot",
+    "revision-register-persisted-desktop.png"
+  ],
+  [
+    "set",
+    "viewport",
+    "1024",
+    "768"
+  ],
+  [
+    "eval",
+    "(()=>{document.querySelector('.source-drawing-register').scrollIntoView({block:'start'});const panel=document.querySelector('.source-drawing-register');const d=document.querySelector('dialog[aria-label=Project]');if(panel.scrollWidth>panel.clientWidth+2)throw Error('register overflows at tablet width');if(d.scrollWidth>d.clientWidth+2)throw Error('project dialog overflows at tablet width');const small=[...panel.querySelectorAll('button')].filter(b=>b.getBoundingClientRect().height<44);if(small.length)throw Error('undersized register actions: '+small.map(b=>b.textContent).join(', '));return {width:innerWidth,dialogWidth:d.clientWidth,panelWidth:panel.clientWidth,buttons:panel.querySelectorAll('button').length};})()"
+  ],
+  [
+    "screenshot",
+    "revision-register-tablet.png"
+  ],
+  [
+    "errors"
+  ]
+]

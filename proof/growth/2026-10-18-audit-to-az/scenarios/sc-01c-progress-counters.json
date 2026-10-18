@@ -1,0 +1,11 @@
+[
+  ["open", "http://127.0.0.1:8093/industry-coverage/index.html"],
+  ["wait", "--fn", "document.querySelector('header .counts')?.textContent.includes('Acceptance rows checked')"],
+  ["set", "viewport", "1280", "800"],
+  ["eval", "(()=>{const cards=[...document.querySelectorAll('header .counts div')].map(card=>({value:card.querySelector('strong')?.textContent.trim(),label:card.querySelector('span')?.textContent.trim()}));if(cards[0]?.value!=='375'||cards[1]?.value!=='5'||cards[4]?.value!=='5')throw Error('Expected 375 requirements, 5 checked rows, and 5 verified rows');if(!cards[1]?.label.includes('Acceptance rows checked')||!cards[4]?.label.includes('Rows assessed as verified'))throw Error('Checked and verified counters are not separately labelled');return cards})()"],
+  ["screenshot", "az-progress-desktop.png"],
+  ["set", "viewport", "390", "844"],
+  ["eval", "(()=>{const width=document.documentElement.scrollWidth;if(width>innerWidth)throw Error('A–Z report overflows the mobile viewport');const counts=document.querySelector('header .counts')?.getBoundingClientRect();if(!counts||counts.left<0||counts.right>innerWidth)throw Error('A–Z counters are clipped on mobile');return {viewport:[innerWidth,innerHeight],documentWidth:width,counters:{left:counts.left,right:counts.right}}})()"],
+  ["screenshot", "az-progress-mobile.png"],
+  ["errors"]
+]

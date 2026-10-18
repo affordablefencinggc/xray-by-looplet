@@ -13,8 +13,11 @@ import {
 
 const requirementIds = new Set(categories.flatMap((category) => category.items.map((item) => item.id)));
 const generated = JSON.parse(readFileSync(resolve(import.meta.dirname, "../../public/industry-coverage/catalogue.json"), "utf8"));
+const validation = JSON.parse(readFileSync(resolve(import.meta.dirname, "validation.json"), "utf8"));
+const reportHtml = readFileSync(resolve(import.meta.dirname, "../../public/industry-coverage/index.html"), "utf8");
+const checklistText = readFileSync(resolve(import.meta.dirname, "../../PROFESSIONAL-A-Z-CHECKLIST.md"), "utf8");
 const reviewed = readAssessment(
-  readFileSync(resolve(import.meta.dirname, "../../PROFESSIONAL-A-Z-CHECKLIST.md"), "utf8"),
+  checklistText,
   [...requirementIds],
 );
 
@@ -24,6 +27,9 @@ test("audit crosswalk covers every generated positional audit reference exactly 
   assert.equal(result.actionableFindings, 53);
   assert.equal(result.strengths, 5);
   assert.equal(result.references, 109);
+  assert.ok(result.directLinks > 0);
+  assert.ok(result.relatedLinks > 0);
+  assert.ok(result.uncoveredGaps > 0);
   assert.deepEqual(
     [...auditReferenceIndex].map((reference) => reference.id),
     requiredAuditRefs,
@@ -31,12 +37,23 @@ test("audit crosswalk covers every generated positional audit reference exactly 
   assert.equal(auditReferenceIndex.every((reference) => reference.section && reference.item > 0), true);
 });
 
-test("every grouped finding maps to existing A–Z requirements without changing their assessment", () => {
+test("every audit note separates direct matches, related scope, and uncovered acceptance", () => {
   for (const finding of auditCrosswalk) {
     assert.ok(finding.finding.length > 0);
-    assert.ok(finding.requirements.length > 0);
+    assert.ok(Array.isArray(finding.directRequirements), finding.id);
+    assert.ok(Array.isArray(finding.relatedRequirements), finding.id);
+    assert.ok(Array.isArray(finding.uncovered), finding.id);
+    assert.deepEqual(
+      finding.requirements,
+      [...new Set([...finding.directRequirements, ...finding.relatedRequirements])],
+      finding.id,
+    );
+    assert.ok(finding.requirements.length > 0 || finding.uncovered.length > 0, finding.id);
+    assert.equal(finding.directRequirements.some((id) => finding.relatedRequirements.includes(id)), false, finding.id);
     assert.ok(finding.requirements.every((id) => requirementIds.has(id)), finding.id);
+    assert.ok(finding.uncovered.every((gap) => gap.trim().length > 0), finding.id);
   }
+  assert.equal(auditCrosswalk.some((finding) => finding.requirements.includes("D-01")), false);
 });
 
 test("the five positive audit observations are mapped as strengths, not implementation claims", () => {
@@ -52,6 +69,17 @@ test("the current catalogue source contains the counts used by the generated A�
   assert.equal(requirementIds.size, 375);
 });
 
+test("checklist summary counts match the item-level reviewed states", () => {
+  const summary = new Map(
+    [...checklistText.matchAll(/^\| (verified|partial|dependency-blocked|failed|gap) \| (\d+) \|/gm)]
+      .map(([, state, count]) => [state, Number(count)]),
+  );
+  const actual = new Map();
+  for (const row of reviewed.rows.values()) actual.set(row.state, (actual.get(row.state) ?? 0) + 1);
+
+  assert.deepEqual(Object.fromEntries(summary), Object.fromEntries(actual));
+});
+
 test("generated crosswalk preserves catalogue requirement IDs and assessment states", () => {
   const generatedItems = generated.categories.flatMap((category) => category.items);
   const sourceAssessment = new Map([...reviewed.rows].map(([id, row]) => [id, row.state]));
@@ -60,4 +88,50 @@ test("generated crosswalk preserves catalogue requirement IDs and assessment sta
   assert.equal(generated.industries.length, 68);
   assert.equal(generated.auditAlignment.findings.length, 58);
   assert.equal(generated.auditAlignment.references.length, 109);
+  const crosswalkSummary = validateAuditCrosswalk(requirementIds);
+  assert.deepEqual(generated.auditAlignment.summary, crosswalkSummary);
+  assert.deepEqual(validation.auditAlignment, crosswalkSummary);
+  assert.equal(generated.auditAlignment.findings.every((finding) =>
+    Array.isArray(finding.directRequirements) &&
+    Array.isArray(finding.relatedRequirements) &&
+    Array.isArray(finding.uncovered)), true);
+  assert.equal(JSON.stringify(generated.auditAlignment).includes("D-01"), false);
+});
+
+test("report explains direct, related, and uncovered audit scope separately", () => {
+  assert.ok(reportHtml.includes("Direct A–Z acceptance matches"));
+  assert.ok(reportHtml.includes("Related A–Z scope"));
+  assert.ok(reportHtml.includes("Uncovered acceptance gaps"));
+  assert.ok(reportHtml.includes("No direct acceptance match"));
+  assert.ok(reportHtml.includes("scope links only"));
+  assert.ok(reportHtml.includes("swipe or scroll the mapping table sideways"));
+  assert.ok(reportHtml.includes('aria-label="Full app audit to A–Z crosswalk"'));
+  assert.ok(reportHtml.includes("114 direct links"));
+  assert.ok(reportHtml.includes("298 related links"));
+  assert.ok(reportHtml.includes("54 uncovered acceptance gaps"));
+});
+
+test("generated A–Z report keeps all rows and displays only reviewed verified ticks", () => {
+  const generatedItems = generated.categories.flatMap((category) => category.items);
+  const checked = generatedItems.filter((item) => item.checked);
+  const verified = generatedItems.filter((item) => item.state === "verified");
+  const revisionRow = generatedItems.find((item) => item.id === "D-09");
+
+  assert.equal(generatedItems.length, 375);
+  assert.equal(verified.length, 5);
+  assert.deepEqual(checked.map((item) => item.id).sort(), ["B-01", "B-07", "B-10", "D-09", "Q-03"]);
+  assert.ok(checked.every((item) => item.state === "verified"));
+  assert.ok(reportHtml.includes("<strong>5</strong><span>Acceptance rows checked</span>"));
+  assert.ok(reportHtml.includes("<strong>5</strong><span>Rows assessed as verified</span>"));
+  assert.ok(reportHtml.includes("A checked row has current evidence for its full acceptance criteria"));
+  assert.equal(revisionRow?.checked, true);
+  assert.equal(revisionRow?.state, "verified");
+  for (const id of ["Q-14", "Z-12"]) {
+    const row = generatedItems.find((item) => item.id === id);
+    assert.equal(row?.checked, false, `${id} stays open until its row-specific acceptance passes`);
+    assert.equal(row?.state, "partial", `${id} has a named remaining acceptance boundary`);
+  }
+  assert.equal(validation.verifiedRequirements, 5);
+  assert.ok(reportHtml.includes('id="requirement-D-09"'));
+  assert.ok(reportHtml.includes("scroll-margin-top:145px"));
 });

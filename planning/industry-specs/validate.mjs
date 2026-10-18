@@ -21,11 +21,14 @@ export function readRegister(path = REGISTER) {
   // Normalise CRLF: these files are routinely edited on Windows, and a trailing
   // \r would otherwise be captured into every parsed value.
   const md = readFileSync(path, 'utf8').replace(/\r\n/g, '\n');
-  const re = /^- \[[ x]\] \*\*([A-Z]{1,2}-\d{2}) ([^*]+)\*\* — (.*?)\s*State: (verified|partial|gap|dependency-blocked|failed|in-progress|not-assessed)/gm;
+  // Keep privacy-redacted rows in the register count too. Older checklist
+  // rows may retain only `** State: gap`; reviewed rows include acceptance text
+  // after an em dash. Both forms still carry the row ID and reviewed state.
+  const re = /^- \[([ x])\] \*\*([A-Z]{1,2}-\d{2}) ([^*]+)\*\*(?: — [^\n]*?)?\s*State: (verified|partial|gap|dependency-blocked|failed|in-progress|not-assessed)/gm;
   const rows = new Map();
   let m;
   while ((m = re.exec(md))) {
-    rows.set(m[1], { id: m[1], title: m[2].trim(), state: m[4] });
+    rows.set(m[2], { id: m[2], title: m[3].trim(), checked: m[1] === 'x', state: m[4] });
   }
   return rows;
 }
