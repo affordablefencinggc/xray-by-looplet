@@ -43,6 +43,7 @@ import type { SourceBuilding } from "./sourceBuilding.ts";
 import { createBrowserPlanStore, isPlanMimeType, persistImportedPlanContent } from "./documents.ts";
 import { printedScaleMetresPerPoint } from './printedScale.ts';
 import { applySourceDrawingRegisterCommand, type SourceDrawingRegisterCommand } from "./sourceDrawingRegisterModel.ts";
+import { applySupportingDocumentRegisterCommand, type SupportingDocumentRegisterCommand } from "./supportingDocumentRegisterModel.ts";
 import {
   calibrationSchema,
   canvasPointToDocument,
@@ -358,6 +359,11 @@ type StudioState = {
   selectDocument: (documentId: string) => Promise<void>;
   updateSourceDrawingRegister: (
     command: SourceDrawingRegisterCommand,
+    expectedJobId: string,
+    expectedJobRevision: number,
+  ) => { ok: boolean; error?: string };
+  updateSupportingDocumentRegister: (
+    command: SupportingDocumentRegisterCommand,
     expectedJobId: string,
     expectedJobRevision: number,
   ) => { ok: boolean; error?: string };
@@ -1616,6 +1622,25 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
       return { ok: true };
     } catch (error) {
       return { ok: false, error: error instanceof Error ? error.message : "The drawing register could not be updated." };
+    }
+  },
+  updateSupportingDocumentRegister: (command, expectedJobId, expectedJobRevision) => {
+    const before = get();
+    if (!before.persistenceHydrated || before.persistenceRecoveryBlocked) {
+      return { ok: false, error: "The project is still restoring or needs recovery. Supporting-document edits are paused." };
+    }
+    if (before.projectWriteStale) {
+      return { ok: false, error: "A newer project revision exists in storage. Reload the project before editing its supporting-document register." };
+    }
+    if (before.job.id !== expectedJobId || before.job.revision !== expectedJobRevision) {
+      return { ok: false, error: "The project changed while this supporting-document edit was open. Review the current project and try again." };
+    }
+    try {
+      const job = applySupportingDocumentRegisterCommand(before.job, command);
+      set({ job });
+      return { ok: true };
+    } catch (error) {
+      return { ok: false, error: error instanceof Error ? error.message : "The supporting-document register could not be updated." };
     }
   },
   selectDocument: async (documentId) => {

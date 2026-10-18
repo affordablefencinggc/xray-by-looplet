@@ -139,6 +139,68 @@ export type SourceDrawingRevisionEntry = z.infer<typeof sourceDrawingRevisionEnt
 export type SourceDrawingRecord = z.infer<typeof sourceDrawingRecordSchema>;
 export type SourceDrawingRegister = z.infer<typeof sourceDrawingRegisterSchema>;
 
+/** Supporting files are classified and linked only by an explicit operator choice. */
+export const supportingDocumentTypeSchema = z.enum([
+  "survey",
+  "geotechnical-report",
+  "engineering-report",
+  "services-plan",
+  "approval",
+  "specification",
+  "schedule",
+  "other",
+]);
+
+export const supportingDocumentScopeSchema = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("project") }).strict(),
+  z.object({
+    kind: z.literal("drawings"),
+    drawingIds: z.array(z.string().min(1).max(200)).min(1).max(1000),
+  }).strict(),
+]);
+
+export const supportingDrawingReferenceSchema = z.object({
+  drawingId: z.string().min(1).max(200),
+  sourceDocumentId: z.string().min(1).max(200),
+  sourceSha256: z.string().regex(/^[a-f0-9]{64}$/),
+}).strict();
+
+export const supportingDocumentEntrySchema = z.object({
+  id: z.string().min(1).max(200),
+  documentId: z.string().min(1).max(200),
+  sourceSha256: z.string().regex(/^[a-f0-9]{64}$/),
+  type: supportingDocumentTypeSchema,
+  title: z.string().min(1).max(200),
+  reviewState: z.enum(["needs-review", "confirmed-current", "superseded"]),
+  scope: supportingDocumentScopeSchema,
+  /** Exact plan issues the report was reviewed against; never inferred from names or dates. */
+  drawingReferences: z.array(supportingDrawingReferenceSchema).max(1000),
+  note: z.string().max(1000),
+}).strict();
+
+export const requiredSupportingDocumentSchema = z.object({
+  id: z.string().min(1).max(200),
+  type: supportingDocumentTypeSchema,
+  label: z.string().min(1).max(200),
+  scope: supportingDocumentScopeSchema,
+  /** Evidence is attached to a requirement only after an explicit operator selection. */
+  evidenceEntryIds: z.array(z.string().min(1).max(200)).max(2000),
+}).strict();
+
+export const supportingDocumentRegisterSchema = z.object({
+  schemaVersion: z.literal(1),
+  entries: z.array(supportingDocumentEntrySchema).max(2000),
+  /** Empty means the project has no declared required supporting documents. */
+  requirements: z.array(requiredSupportingDocumentSchema).max(1000),
+}).strict();
+
+export type SupportingDocumentType = z.infer<typeof supportingDocumentTypeSchema>;
+export type SupportingDocumentScope = z.infer<typeof supportingDocumentScopeSchema>;
+export type SupportingDrawingReference = z.infer<typeof supportingDrawingReferenceSchema>;
+export type SupportingDocumentRegisterEntry = z.infer<typeof supportingDocumentEntrySchema>;
+export type RequiredSupportingDocument = z.infer<typeof requiredSupportingDocumentSchema>;
+export type SupportingDocumentRegister = z.infer<typeof supportingDocumentRegisterSchema>;
+
 export const runSpecificationSchema = z.object({
   construction: constructionRunSpecificationSchema.optional(),
   constructionEnabled: z.boolean().optional(),
@@ -419,6 +481,8 @@ const fencingJobDataSchema = z.object({
   documents: z.array(documentRevisionSchema),
   /** Optional for legacy v2 jobs; absent records are never reconstructed from filenames. */
   sourceDrawingRegister: sourceDrawingRegisterSchema.optional(),
+  /** Optional project-scoped links to imported supporting documents and explicit requirements. */
+  supportingDocumentRegister: supportingDocumentRegisterSchema.optional(),
   activeDocumentId: z.string().nullable(),
   calibrations: z.array(calibrationSchema),
   runs: z.array(fenceRunSchema),
@@ -531,6 +595,112 @@ function refineFencingJob(
       };
       if ([...revisionIds].some(hasCycle)) {
         context.addIssue({ code: "custom", path: [...drawingPath, "revisions"], message: "Drawing revision supersession links cannot contain a cycle." });
+      }
+    }
+  }
+  if (job.supportingDocumentRegister) {
+    const drawingIds = new Set((job.sourceDrawingRegister?.drawings ?? []).map((drawing) => drawing.id));
+    const drawingSourceDocumentIds = new Set(
+      (job.sourceDrawingRegister?.drawings ?? []).flatMap((drawing) => drawing.revisions.map((revision) => revision.documentId)),
+    );
+    const supportingEntryIds = new Set<string>();
+    const supportingDocumentIds = new Set<string>();
+    const checkScope = (scope: z.infer<typeof supportingDocumentScopeSchema>, path: (string | number)[]) => {
+      if (scope.kind !== "drawings") return;
+      const seen = new Set<string>();
+      for (let index = 0; index < scope.drawingIds.length; index += 1) {
+        const drawingId = scope.drawingIds[index]!;
+        if (seen.has(drawingId)) {
+          context.addIssue({ code: "custom", path: [...path, "drawingIds", index], message: `Duplicate drawing link ${drawingId}.` });
+        }
+        seen.add(drawingId);
+        if (!drawingIds.has(drawingId)) {
+          context.addIssue({ code: "custom", path: [...path, "drawingIds", index], message: `Drawing ${drawingId} is not registered in this project.` });
+        }
+      }
+    };
+
+    for (let index = 0; index < job.supportingDocumentRegister.entries.length; index += 1) {
+      const entry = job.supportingDocumentRegister.entries[index]!;
+      const path = ["supportingDocumentRegister", "entries", index] as const;
+      if (supportingEntryIds.has(entry.id)) {
+        context.addIssue({ code: "custom", path: [...path, "id"], message: `Duplicate supporting-document entry ID: ${entry.id}.` });
+      }
+      supportingEntryIds.add(entry.id);
+      if (supportingDocumentIds.has(entry.documentId)) {
+        context.addIssue({ code: "custom", path: [...path, "documentId"], message: `Source ${entry.documentId} is already listed in the supporting-document register.` });
+      }
+      supportingDocumentIds.add(entry.documentId);
+
+      const sourceDocument = job.documents.find((document) => document.id === entry.documentId);
+      if (!sourceDocument) {
+        context.addIssue({ code: "custom", path: [...path, "documentId"], message: `Supporting source ${entry.documentId} is not in this project.` });
+      } else if (sourceDocument.source === "sample") {
+        context.addIssue({ code: "custom", path: [...path, "documentId"], message: "Sample documents cannot be registered as project supporting documents." });
+      } else if (!sourceDocument.sha256 || sourceDocument.sha256 !== entry.sourceSha256) {
+        context.addIssue({ code: "custom", path: [...path, "sourceSha256"], message: "Supporting-document hash must match the exact imported source." });
+      }
+      if (drawingSourceDocumentIds.has(entry.documentId)) {
+        context.addIssue({ code: "custom", path: [...path, "documentId"], message: "A registered drawing issue cannot also be listed as a supporting document." });
+      }
+      checkScope(entry.scope, [...path, "scope"]);
+      const refsByDrawing = new Map<string, typeof entry.drawingReferences[number]>();
+      for (let referenceIndex = 0; referenceIndex < entry.drawingReferences.length; referenceIndex += 1) {
+        const reference = entry.drawingReferences[referenceIndex]!;
+        const referencePath = [...path, "drawingReferences", referenceIndex];
+        if (refsByDrawing.has(reference.drawingId)) {
+          context.addIssue({ code: "custom", path: [...referencePath, "drawingId"], message: `Duplicate linked plan family ${reference.drawingId}.` });
+        }
+        refsByDrawing.set(reference.drawingId, reference);
+        const drawing = job.sourceDrawingRegister?.drawings.find((item) => item.id === reference.drawingId);
+        const revision = drawing?.revisions.find((item) => item.documentId === reference.sourceDocumentId);
+        if (!revision) {
+          context.addIssue({ code: "custom", path: [...referencePath, "sourceDocumentId"], message: "Linked plan issue must belong to the selected project drawing family." });
+        } else if (revision.sourceSha256 !== reference.sourceSha256) {
+          context.addIssue({ code: "custom", path: [...referencePath, "sourceSha256"], message: "Linked plan hash must match the exact registered drawing issue." });
+        }
+      }
+      const scopedDrawingIds = entry.scope.kind === "drawings" ? entry.scope.drawingIds : [];
+      if (scopedDrawingIds.length !== entry.drawingReferences.length || scopedDrawingIds.some((id) => !refsByDrawing.has(id))) {
+        context.addIssue({ code: "custom", path: [...path, "drawingReferences"], message: "Each drawing-scoped supporting document must link one exact source issue for every selected drawing." });
+      }
+    }
+
+    const requirementIds = new Set<string>();
+    for (let index = 0; index < job.supportingDocumentRegister.requirements.length; index += 1) {
+      const requirement = job.supportingDocumentRegister.requirements[index]!;
+      const path = ["supportingDocumentRegister", "requirements", index] as const;
+      if (requirementIds.has(requirement.id)) {
+        context.addIssue({ code: "custom", path: [...path, "id"], message: `Duplicate supporting-document requirement ID: ${requirement.id}.` });
+      }
+      requirementIds.add(requirement.id);
+      checkScope(requirement.scope, [...path, "scope"]);
+      const seenEntryIds = new Set<string>();
+      for (let linkIndex = 0; linkIndex < requirement.evidenceEntryIds.length; linkIndex += 1) {
+        const entryId = requirement.evidenceEntryIds[linkIndex]!;
+        const entry = job.supportingDocumentRegister.entries.find((candidate) => candidate.id === entryId);
+        if (seenEntryIds.has(entryId)) {
+          context.addIssue({ code: "custom", path: [...path, "evidenceEntryIds", linkIndex], message: `Duplicate supporting-document evidence link ${entryId}.` });
+        }
+        seenEntryIds.add(entryId);
+        if (!entry) {
+          context.addIssue({ code: "custom", path: [...path, "evidenceEntryIds", linkIndex], message: `Supporting-document evidence ${entryId} is not registered in this project.` });
+          continue;
+        }
+        if (entry.type !== requirement.type) {
+          context.addIssue({ code: "custom", path: [...path, "evidenceEntryIds", linkIndex], message: "Linked evidence must have the same explicitly recorded document type as the requirement." });
+        }
+        if (requirement.scope.kind === "project") {
+          if (entry.scope.kind !== "project") {
+            context.addIssue({ code: "custom", path: [...path, "evidenceEntryIds", linkIndex], message: "Project-wide requirements can only link project-wide supporting documents." });
+          }
+        } else if (entry.scope.kind === "drawings") {
+          const requiredDrawingIds = requirement.scope.drawingIds;
+          const evidenceDrawingIds = entry.scope.drawingIds;
+          if (!requiredDrawingIds.some((drawingId) => evidenceDrawingIds.includes(drawingId))) {
+            context.addIssue({ code: "custom", path: [...path, "evidenceEntryIds", linkIndex], message: "Linked evidence must apply to at least one drawing named by the requirement." });
+          }
+        }
       }
     }
   }

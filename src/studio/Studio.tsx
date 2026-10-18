@@ -31,6 +31,7 @@ import { ProjectLibrary } from "./ProjectLibrary";
 import { ProjectBackups } from "./ProjectBackups";
 import { ProjectDetails } from "./ProjectDetails";
 import { SourceDrawingRegister } from "./SourceDrawingRegister";
+import { SupportingDocumentRegister } from "./SupportingDocumentRegister";
 import { ProjectRecoveryNotice, ProjectSaveFailure } from "./ProjectRecoveryNotice";
 import { SheetManager } from "./SheetManager";
 import { useSheetLifecycle } from "./useSheetLifecycle.ts";
@@ -249,6 +250,22 @@ function StudioContent() {
             onCommand={(command, expectedJobId, expectedJobRevision) =>
               s.updateSourceDrawingRegister(command, expectedJobId, expectedJobRevision)}
           />
+          <details className="project-supporting-documents">
+            <summary>
+              <span className="project-supporting-documents-title">
+                <strong>Supporting documents</strong>
+                <small>Site records and required evidence</small>
+              </span>
+              <span className="project-supporting-documents-count" aria-label={`${s.job.supportingDocumentRegister?.entries.length ?? 0} supporting documents and ${s.job.supportingDocumentRegister?.requirements.length ?? 0} required-document checks`}>
+                {s.job.supportingDocumentRegister?.entries.length ?? 0} documents · {s.job.supportingDocumentRegister?.requirements.length ?? 0} checks
+              </span>
+            </summary>
+            <SupportingDocumentRegister
+              job={s.job}
+              onCommand={(command, expectedJobId, expectedJobRevision) =>
+                s.updateSupportingDocumentRegister(command, expectedJobId, expectedJobRevision)}
+            />
+          </details>
           <ProjectBackups />
           <ProjectLibrary />
         </div>

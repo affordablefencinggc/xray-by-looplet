@@ -12,6 +12,10 @@ import { createSheetLifecycle, changeSheetLifecycle, sheetSourceIdentity } from 
 import { emptyPriceBookLibrary } from "./pricing/priceBooks.ts";
 import { BACKUP_FORMAT, backupContents, backupDigest, captureProjectBackup, decodeBackupBytes, emptyBackupRecords, parseProjectBackup, validateProjectBackup, type BackupCapturePort } from "./projectBackup.ts";
 import { browserRestorePorts } from "./workspaceRestoreStorage.ts";
+import {
+  applySupportingDocumentRegisterCommand,
+  getSupportingDocumentRequirementStatus,
+} from "./supportingDocumentRegisterModel.ts";
 
 function minimalPdf(pageCount: number) {
   const pages = Array.from({ length: pageCount }, (_, index) => {
@@ -38,7 +42,7 @@ async function fixture() {
       return b ? { ...b, projectId, bytes: new Uint8Array(b.bytes).buffer } : null; },
     photo: async id => id === photo.content.id ? photo.content : null };
   const value = await captureProjectBackup(job, "Tender issue A", port);
-  return { value, job, records, port, first, photo };
+  return { value, job, records, port, first, second, photo };
 }
 describe("portable main workspace backups", () => {
   it("keeps v1 packages readable and version-binds new sheet and pricing records", async () => {
@@ -132,6 +136,73 @@ describe("portable main workspace backups", () => {
     assert.deepEqual(restored.job.sourceDrawingRegister, withRegister.sourceDrawingRegister);
     assert.equal(restored.job.sourceDrawingRegister?.drawings[0]?.currentDocumentId, secondRevision.revision.id);
     assert.equal(restored.job.sourceDrawingRegister?.drawings[0]?.revisions[0]?.documentId, first.revision.id);
+  });
+  it("round-trips supporting-document evidence bound to the exact registered drawing issue", async () => {
+    const { job, port, first, second } = await fixture();
+    const drawingId = "synthetic-drawing-a101";
+    const scopedJob: FencingJob = {
+      ...job,
+      sourceDrawingRegister: {
+        schemaVersion: 1,
+        drawings: [{
+          id: drawingId,
+          title: "Synthetic site plan",
+          drawingNumber: "A-101",
+          discipline: "Architectural",
+          revisions: [{
+            documentId: first.revision.id,
+            sourceSha256: first.revision.sha256!,
+            revisionLabel: "P1",
+            issueDateText: "2026-01-02",
+            metadataConfirmed: true,
+            supersedesDocumentId: null,
+          }],
+          currentDocumentId: first.revision.id,
+        }],
+      },
+    };
+    const now = "2026-10-18T00:00:00.000Z";
+    const required = applySupportingDocumentRegisterCommand(scopedJob, {
+      type: "require-supporting-document",
+      documentType: "geotechnical-report",
+      label: "Synthetic ground report for A-101",
+      scope: { kind: "drawings", drawingIds: [drawingId] },
+    }, now);
+    const registered = applySupportingDocumentRegisterCommand(required, {
+      type: "register-supporting-document",
+      documentId: second.revision.id,
+      documentType: "geotechnical-report",
+      title: "Synthetic A-101 ground report",
+      scope: { kind: "drawings", drawingIds: [drawingId] },
+      drawingReferences: [{ drawingId, sourceDocumentId: first.revision.id, sourceSha256: first.revision.sha256! }],
+      note: "Synthetic backup round-trip record.",
+    }, now);
+    const entry = registered.supportingDocumentRegister!.entries[0]!;
+    const linked = applySupportingDocumentRegisterCommand(registered, {
+      type: "link-supporting-document-evidence",
+      requirementId: registered.supportingDocumentRegister!.requirements[0]!.id,
+      evidenceEntryIds: [entry.id],
+    }, now);
+    const complete = applySupportingDocumentRegisterCommand(linked, {
+      type: "update-supporting-document",
+      entryId: entry.id,
+      documentType: entry.type,
+      title: entry.title,
+      reviewState: "confirmed-current",
+      scope: entry.scope,
+      drawingReferences: entry.drawingReferences,
+      note: entry.note,
+    }, now);
+    const capturePort: BackupCapturePort = { ...port, currentJob: () => complete };
+    const backup = await captureProjectBackup(complete, "Synthetic supporting evidence", capturePort);
+    const restored = await parseProjectBackup(JSON.stringify(backup));
+
+    assert.deepEqual(restored.job.supportingDocumentRegister, complete.supportingDocumentRegister);
+    assert.deepEqual(restored.job.sourceDrawingRegister, complete.sourceDrawingRegister);
+    assert.equal(restored.job.supportingDocumentRegister?.entries[0]?.sourceSha256, second.revision.sha256,
+      "supporting document keeps the exact imported source hash");
+    assert.equal(restored.job.supportingDocumentRegister?.entries[0]?.drawingReferences[0]?.sourceSha256, first.revision.sha256);
+    assert.equal(getSupportingDocumentRequirementStatus(restored.job)[0]?.status, "satisfied");
   });
   it("preserves every authored sheet layout, active selection, managed order and archived sheet through capture and parsing", async () => {
     const { job, port, records } = await fixture();
