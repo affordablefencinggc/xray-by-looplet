@@ -15,6 +15,8 @@ const requirementIds = new Set(categories.flatMap((category) => category.items.m
 const generated = JSON.parse(readFileSync(resolve(import.meta.dirname, "../../public/industry-coverage/catalogue.json"), "utf8"));
 const validation = JSON.parse(readFileSync(resolve(import.meta.dirname, "validation.json"), "utf8"));
 const reportHtml = readFileSync(resolve(import.meta.dirname, "../../public/industry-coverage/index.html"), "utf8");
+const requirementsCsv = readFileSync(resolve(import.meta.dirname, "../../public/industry-coverage/requirements.csv"), "utf8");
+const industriesCsv = readFileSync(resolve(import.meta.dirname, "../../public/industry-coverage/industries.csv"), "utf8");
 const checklistText = readFileSync(resolve(import.meta.dirname, "../../PROFESSIONAL-A-Z-CHECKLIST.md"), "utf8");
 const reviewed = readAssessment(
   checklistText,
@@ -136,6 +138,32 @@ test("checklist summary counts match the item-level reviewed states", () => {
   assert.deepEqual(Object.fromEntries(summary), Object.fromEntries(actual));
 });
 
+test("current checklist reconciliation prose matches assessed states and checked rows", () => {
+  const stateCounts = new Map();
+  for (const row of reviewed.rows.values()) stateCounts.set(row.state, (stateCounts.get(row.state) ?? 0) + 1);
+  const requirementCount = reviewed.rows.size;
+  const stateCoverage = (stateCounts.get("verified") ?? 0) + (stateCounts.get("partial") ?? 0);
+  const checkedIds = [...reviewed.rows.entries()].filter(([, row]) => row.checked).map(([id]) => id).sort();
+  const currentSummary = checklistText.match(/Current reconciliation, 2026-10-19: \*\*(\d+) \/ (\d+) state coverage = (\d+) verified \+ (\d+) partial\*\*; gaps (\d+), dependency-blocked (\d+), failed (\d+)\./);
+  const checkedSummary = checklistText.match(/^\*\*(\d+) rows carry a verified state, and (\d+) rows are ticked:\*\* (.+)$/m);
+
+  assert.ok(currentSummary, "checklist must include its current dated reconciliation");
+  assert.deepEqual(currentSummary.slice(1).map(Number), [
+    stateCoverage,
+    requirementCount,
+    stateCounts.get("verified") ?? 0,
+    stateCounts.get("partial") ?? 0,
+    stateCounts.get("gap") ?? 0,
+    stateCounts.get("dependency-blocked") ?? 0,
+    stateCounts.get("failed") ?? 0,
+  ]);
+  assert.ok(checkedSummary, "checklist must state the current verified and checked row totals");
+  assert.equal(Number(checkedSummary[1]), stateCounts.get("verified"));
+  assert.equal(Number(checkedSummary[2]), checkedIds.length);
+  const proseCheckedIds = [...checkedSummary[3].matchAll(/`([A-Z]{1,2}-\d+)`/g)].map(([, id]) => id).sort();
+  assert.deepEqual(proseCheckedIds, checkedIds);
+});
+
 test("generated crosswalk preserves catalogue requirement IDs and assessment states", () => {
   const generatedItems = generated.categories.flatMap((category) => category.items);
   const sourceAssessment = new Map([...reviewed.rows].map(([id, row]) => [id, row.state]));
@@ -152,6 +180,23 @@ test("generated crosswalk preserves catalogue requirement IDs and assessment sta
     Array.isArray(finding.relatedRequirements) &&
     Array.isArray(finding.uncovered)), true);
   assert.equal(JSON.stringify(generated.auditAlignment).includes("D-01"), false);
+});
+
+test("A–Z requirement and profile IDs stay aligned across JSON, CSV, and HTML", () => {
+  const generatedItems = generated.categories.flatMap((category) => category.items);
+  const jsonRequirementIds = generatedItems.map((item) => item.id).sort();
+  const csvRequirementIds = [...requirementsCsv.matchAll(/^\"([A-Z]{1,2}-\d+)\"/gm)].map(([, id]) => id).sort();
+  const htmlRequirementIds = [...reportHtml.matchAll(/id=\"requirement-([A-Z]{1,2}-\d+)\"/g)].map(([, id]) => id).sort();
+  const jsonProfileIds = generated.industries.map((industry) => industry.id).sort();
+  const csvProfileIds = [...industriesCsv.matchAll(/^(\"IND-\d+\"),/gm)].map(([, quotedId]) => quotedId.slice(1, -1)).sort();
+  const htmlProfileIds = [...reportHtml.matchAll(/data-profile=\"(IND-\d+)\"/g)].map(([, id]) => id).sort();
+
+  assert.equal(new Set(jsonRequirementIds).size, 375);
+  assert.equal(new Set(jsonProfileIds).size, 68);
+  assert.deepEqual(csvRequirementIds, jsonRequirementIds);
+  assert.deepEqual(htmlRequirementIds, jsonRequirementIds);
+  assert.deepEqual(csvProfileIds, jsonProfileIds);
+  assert.deepEqual(htmlProfileIds, jsonProfileIds);
 });
 
 test("report explains direct, related, and uncovered audit scope separately", () => {

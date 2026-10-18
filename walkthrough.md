@@ -1084,3 +1084,15 @@ Ticked T-10 after a new, isolated browser run proved that all six quantity-link 
 Proof: [SC-04c step](proof/growth/2026-10-18-audit-to-az/steps/SC-04c.md), [repeatable run](proof/growth/2026-10-18-audit-to-az/evidence-sc-04c-source-region-live-20261019/live-navigation-check.mjs), [results](proof/growth/2026-10-18-audit-to-az/evidence-sc-04c-source-region-live-20261019/browser-results.json), focused test log and six inspected entity screenshots in that evidence directory. The A–Z remains 375 rows / 68 profiles; one more row is now checked. T-01 and T-12 remain open, as does parent SC-04.
 
 The attached Project-dialog screenshot still differs from the current source-bound capture. The current code renders its light and charcoal themes consistently, with compact aligned radio controls and no horizontal overflow. A clean synthetic browser run does not reveal which cached tab or separate served checkout produced the screenshot, so this acceptance commit makes no additional CSS change.
+
+## 2026-10-19 — SC-03d current source-bound visual proof
+
+- Rechecked the supplied Project register appearance against the current branch with a clean Fast CDP profile and `Synthetic-A101-P1.svg` only. The run completed 16/16 operations with zero browser errors; desktop and tablet layout checks pass, and the alternate charcoal skin retains readable contrast.
+- Current UI source hashes match HEAD `48ffd279`; inspected captures show the light app theme and compact controls. This confirms the current checkout's render without claiming what produced the supplied screenshot or inspecting the user's active tab.
+- Proof: [result](proof/growth/2026-10-19-project-register-current/cdp-proof-r2/browser-results.json), [source binding](proof/growth/2026-10-19-project-register-current/source-binding-cdp-r2.json), [light desktop](proof/growth/2026-10-19-project-register-current/cdp-proof-r2/register-light-desktop.png), [dark desktop](proof/growth/2026-10-19-project-register-current/cdp-proof-r2/register-dark-desktop.png), and [tablet](proof/growth/2026-10-19-project-register-current/cdp-proof-r2/register-light-tablet.png). No A–Z feature requirement was newly checked.
+
+## 2026-10-19 — SC-01j A–Z status reconciliation
+
+- Corrected stale current-count prose to 7 verified, 98 partial, 250 gap, 19 dependency-blocked and 1 failed across 375 requirements; the checked list now matches the seven already checked rows, including T-10.
+- Added guards matching current prose to row state/checked data and matching all requirement/profile IDs across JSON, CSV and HTML. Focused test output: [12 passed, 0 failed](proof/growth/2026-10-19-audit-to-az-status-sync/evidence/focused-tests.log). `git diff --check` passes.
+- No feature row was newly checked and no generated output needed regeneration. Detailed record: [SC-01j](proof/growth/2026-10-19-audit-to-az-status-sync/steps/SC-01j.md).
