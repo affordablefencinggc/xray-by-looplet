@@ -4,6 +4,7 @@ import { useStudio } from "./store";
 import { AdjustableTopRow } from "./AdjustableTopRow";
 import { DocumentPreview } from "./DocumentPreview";
 import { SourceModelViewer } from "./SourceModelViewer";
+import { LoopletMark } from "./LoopletMark";
 import { generatePlanTrace, type LivePlanTrace } from "./planTrace";
 import { generateLiveWireframe, pathData, type LiveWireframe } from "./liveWireframe";
 import "./liveWireframe.css";
@@ -306,6 +307,7 @@ export function LiveWireframeViewer({
       )}
       {viewMode === "model" && !trace && (
         <div className="live-wireframe-empty" role="status">
+          {running && <LoopletMark size={30} spinning className="live-wireframe-loading-mark" />}
           <p className="kicker">Interactive model</p>
           <h2>{running ? "Tracing your drawing" : "No source-linked model to show"}</h2>
           <p>

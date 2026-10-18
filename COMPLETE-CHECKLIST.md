@@ -694,3 +694,8 @@ After native checkpoint 14c3e9e4, [SC-15 evidence-link correction](proof/growth/
 - The deterministic trace now adds a separately selectable roof mesh. Missing/contradictory pitch uses an explicit 5:12 (22.6°) display estimate; source notes and pitch are linked where readable. Roof geometry does not affect takeoff quantities.
 - Evidence: 73 Python tests, 14 focused Node tests, typecheck and targeted ESLint pass; a real calibrated fixture run returned 428 wall runs, 35 openings, 464 objects and a four-face roof mesh. Exact diff and limits: [NEW-011 proof](proof/growth/2026-10-17-live-plan-trace/steps/estimated-roof-generation.md).
 - The current browser tab has no plan loaded. Visual proof on the user's drawing, complex roof intersections, framing, overhangs and construction accuracy remain open.
+
+## 2026-10-18 — LM-01 Looplet mark and loading motion
+
+- [x] Extract the Looplet mark with transparent background, replace the blue XR badge, and show the matching reversing spinner during project restoration and drawing tracing. [LM-01 proof](proof/growth/2026-10-18-looplet-mark/steps/LM-01.md)
+- Desktop/tablet visual verification and motion-style checks are recorded with screenshots. This is a brand/loading affordance only; it does not imply a drawing is being processed when the app has no active trace.

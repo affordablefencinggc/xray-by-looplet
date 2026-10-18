@@ -1,0 +1,14 @@
+[
+  ["open", "http://127.0.0.1:8084/"],
+  ["set", "viewport", "1440", "900"],
+  ["eval", "(()=>({hydration:document.querySelector('.workbench')?.dataset.hydrationStatus,loaderVisible:!!document.querySelector('.studio-header-actions .studio-loading-mark')}))()"],
+  ["screenshot", "dashboard-loading.png"],
+  ["wait", "--fn", "document.querySelector('.workbench')?.dataset.hydrationStatus==='ready'"],
+  ["eval", "(()=>{const mark=document.querySelector('.studio-brand .looplet-mark');if(!mark)throw Error('Header mark missing');if(!mark.complete||mark.naturalWidth!==512)throw Error('Transparent mark asset failed to load');const bg=getComputedStyle(mark).backgroundColor;if(bg!=='rgba(0, 0, 0, 0)')throw Error('Header mark has a painted background: '+bg);const r=mark.getBoundingClientRect();if(r.width!==28||r.height!==28)throw Error('Header mark dimensions differ from 28px');return {naturalWidth:mark.naturalWidth,background:bg,rect:{x:r.x,y:r.y,width:r.width,height:r.height}}})()"],
+  ["eval", "(()=>{const probe=document.createElement('img');probe.className='looplet-mark looplet-mark--spinning';document.body.append(probe);const style=getComputedStyle(probe);const result={name:style.animationName,direction:style.animationDirection,duration:style.animationDuration};probe.remove();if(result.name!=='looplet-spin-return'||result.direction!=='alternate'||result.duration!=='1.8s')throw Error('Logo loading motion is not clockwise then reversing: '+JSON.stringify(result));return result})()"],
+  ["screenshot", "dashboard-desktop.png"],
+  ["set", "viewport", "1024", "768"],
+  ["eval", "(()=>{const mark=document.querySelector('.studio-brand .looplet-mark');const r=mark?.getBoundingClientRect();if(!r||r.width!==28||r.height!==28||r.left<0||r.right>innerWidth)throw Error('Tablet header mark clipped');return {left:r.left,right:r.right,viewport:innerWidth}})()"],
+  ["screenshot", "dashboard-tablet.png"],
+  ["errors"]
+]

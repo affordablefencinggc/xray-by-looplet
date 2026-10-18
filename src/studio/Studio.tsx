@@ -10,6 +10,7 @@ import { WorkspaceRails } from "./WorkspaceRails";
 import { WorkflowNavigation } from "./WorkflowNavigation";
 import { WorkspaceDialog } from "./WorkspaceDialog";
 import { AdjustableTopRow } from "./AdjustableTopRow";
+import { LoopletMark } from "./LoopletMark";
 import { SourceComponentsProvider, SourceComponentsList, SourceComponentsInspector, useSourceComponents } from "./SourceComponents";
 import { CapabilitiesChecklist } from "./CapabilitiesChecklist";
 import { SettingsRail, AccountButton, type SettingsSection } from "./SettingsRail";
@@ -221,7 +222,7 @@ function StudioContent() {
       <AdjustableTopRow id="header" label="Header" minHeight={54}>
       <header className="studio-header flex items-center gap-2.5 border-b border-line bg-header px-3 py-2">
         <div className="studio-brand flex min-w-0 items-center gap-2 font-mono text-[11px] tracking-[0.12em]">
-          <span className="grid size-7 shrink-0 place-items-center rounded-full bg-navy text-[10px] text-paper">XR</span>
+          <LoopletMark />
           <span className="truncate font-semibold">X-RAY BY LOOPLET</span>
         </div>
         <button type="button" className="pill project-menu-trigger" aria-haspopup="dialog" aria-expanded={projectMenuOpen} onClick={() => setProjectMenuOpen(true)}>Project <ChevronDown size={13} /></button>
@@ -232,6 +233,7 @@ function StudioContent() {
         <div className="studio-header-actions ml-auto flex items-center gap-2">
           <McpConnectionButton />
           <button type="button" className="pill" aria-pressed={settingsOpen} onClick={() => setSettingsOpen(v=>!v)}>Settings</button>
+          {(!s.persistenceHydrated && s.hydrationStatus !== "error" || s.hydrationStatus === "loading") && <LoopletMark size={22} spinning className="studio-loading-mark" />}
           <AccountButton onClick={()=>{setSettingsSection("Account");setSettingsOpen(true);}} />
         </div>
       </header>

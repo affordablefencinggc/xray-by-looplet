@@ -931,3 +931,10 @@ On branch `codex/automatic-live-plan-trace-20261017`, the Model view now runs th
 ## 2026-10-17 — NEW-011: estimated roof part for live plan generation
 
 The active drawing remains the default model. The deterministic trace adds a separate, selectable roof mesh over the traced wall envelope. Explicit pitch/form notes are parsed and linked when readable; a missing or conflicting pitch uses the labelled 5:12 (22.6°) hip-roof display estimate. The viewer renders the roof mesh itself and shows its source/estimate note when selected. Geometry remains inferred presentation-only; takeoff quantities are unchanged. Python 73/73, focused Node 14/14, typecheck, targeted ESLint and diff check pass. A real fixture protocol run selected page 3 of five calibrated candidates and generated 428 wall runs, 35 openings and a four-face roof (source SHA-256 `9a98fdd29bbb36486082b6f1aaf7fc08bdb04c5fbe724acd6b6acae69a6f2cd9`). The current app tab has no plan loaded, so the user's document has not received visual verification. See [NEW-011 proof](proof/growth/2026-10-17-live-plan-trace/steps/estimated-roof-generation.md); status remains partial pending that check.
+
+## 2026-10-18 — LM-01 Looplet mark and loading motion
+
+- Replaced the blue XR badge with the extracted Looplet orbital mark on a transparent background. Added the mark at the upper right during project restoration and drawing tracing.
+- The loader completes one clockwise revolution, then reverses counter-clockwise; reduced-motion settings disable the animation.
+- Evidence: `proof/growth/2026-10-18-looplet-mark/looplet-mark.scenario.json` and `cdp-final3/` record the actual header asset, transparent background, 28 px layout bounds, alternating 1.8 s motion, desktop/tablet layout and browser console. The ready-state screenshots do not claim to show animation.
+- Implementation proof: [LM-01](proof/growth/2026-10-18-looplet-mark/steps/LM-01.md). No customer drawing was opened.

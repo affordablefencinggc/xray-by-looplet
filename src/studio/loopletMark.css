@@ -1,0 +1,25 @@
+.looplet-mark {
+  display: block;
+  flex: 0 0 auto;
+  object-fit: contain;
+  background: transparent;
+  user-select: none;
+}
+
+.looplet-mark--spinning {
+  transform-origin: 50% 50%;
+  animation: looplet-spin-return 1.8s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate;
+}
+
+.studio-loading-mark {
+  margin-inline: 2px 4px;
+}
+
+@keyframes looplet-spin-return {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .looplet-mark--spinning { animation: none; }
+}
