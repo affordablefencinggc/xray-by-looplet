@@ -1,0 +1,66 @@
+{
+  "utc": "2026-10-18T23:06:00.872077+00:00",
+  "request_sha256": "7a908caa9391c9877f67619629f02f8d832da87052d29722b0c3304de8d1acc1",
+  "request": {
+    "questions": {
+      "final_report": {
+        "criteria": {
+          "revise": "At least one material statement is inaccurate, incomplete, or unsupported; identify it.",
+          "insufficient_evidence": "The supplied evidence is insufficient to assess a material claim.",
+          "approve": "Every material claim matches the source and recorded evidence, is actionable, and states its limits."
+        },
+        "instructions": "Review exact proposed_user_report against the included source findings and recorded evidence. Check accuracy, request coverage, actionability, construction-safety wording and whether limits match the proof. Choose approve, revise, or insufficient_evidence. If revising, identify the specific unsupported or inaccurate statement.",
+        "type": "choice"
+      }
+    },
+    "model": "jev-latest",
+    "state": {
+      "user_request": "Why did the framing lose the ribbon plate and staggered studs, why did defaults not save, fix without questions; then ensure each completed topic gets a commit.",
+      "branch": "codex/automatic-live-plan-trace-20261017",
+      "base_commit": "04f967772aedfe67d26f14e66217fd863d07ea61",
+      "result_commit": "27574938f25add6f0e7b9a9ded3ebc70203e36a5",
+      "checkpoint": "staggered-stud-ribbon-defaults",
+      "push": "not pushed",
+      "source_findings": {
+        "implementation": "framingDefaults.ts persists the fixed rules and migrates old false values; wallFraming.ts and engine/python/xray generate two staggered stud faces, top and ribbon plates, and alternating noggings; SourceModelViewer counts only frame-* objects for framing mode.",
+        "snapshot_behavior": "Saved authored/prepared models remain snapshots; SourceBuildingViewer exposes Build from active drawing only where supported to regenerate from the active PDF.",
+        "limits": "Generated framing is inferred display/recipe geometry. It does not modify source-linked takeoff quantities and is not an engineering or code-compliance determination."
+      },
+      "evidence": {
+        "typescript_tests": "proof/growth/2026-10-19-framing-rules/evidence-fr05-staggered-rows/typescript-tests.log: 25 passed, 0 failed.",
+        "python_tests": "proof/growth/2026-10-19-framing-rules/evidence-fr05-staggered-rows/python-tests.log: 9 passed.",
+        "typecheck": "proof/growth/2026-10-19-framing-rules/evidence-fr05-staggered-rows/typecheck.log; exit code 0.",
+        "python_compile": "proof/growth/2026-10-19-framing-rules/evidence-fr05-staggered-rows/python-compile.log; exit code 0.",
+        "diff_check": "proof/growth/2026-10-19-framing-rules/evidence-fr05-staggered-rows/diff-check.log; exit code 0.",
+        "browser": "proof/growth/2026-10-19-framing-rules/browser-run-r44/browser-results.json: PASS, 36/36 operations, zero browser errors and zero cleanup errors; source context synthetic.",
+        "geometry": "Browser report shows 31 individually tagged timber parts: 1 bottom plate, 1 top plate, 1 ribbon plate, 15 staggered studs (7 near, 8 far), 13 noggings; two stud rows offset by half a 600 mm centre; inferred plate depth 140 mm.",
+        "visual": "Inspected proof/growth/2026-10-19-framing-rules/browser-run-r44/framing-desktop-regenerated.png (1440x900), framing-mobile.png and framing-mobile-canvas.png (390x844).",
+        "source_binding": "proof/growth/2026-10-19-framing-rules/evidence-fr05-staggered-rows/source-binding.json binds changed source hashes, synthetic fixture hash, scenario hash, screenshots and browser results.",
+        "a_to_z": "No Professional A-Z row was changed for this user framing rule.",
+        "other_work": "Staged and committed paths were the framing implementation, FR-04/FR-05 topic records, walkthrough and synthetic evidence. Unrelated working tree changes were unstaged and uncommitted."
+      },
+      "proposed_user_report": "Checkpoint **staggered-stud-ribbon-defaults** is committed locally on `codex/automatic-live-plan-trace-20261017` as `27574938f25add6f0e7b9a9ded3ebc70203e36a5`.\n\nNew live framing builds now apply the saved defaults: a bottom plate, top plate and separate ribbon plate; two staggered stud faces; and alternating noggings. The framing settings persist in this browser profile. Existing saved model snapshots keep their previous geometry until **Build from active drawing** regenerates them. The model tags and counts the generated pieces; the synthetic wall run shows 31 parts (3 plates, 15 studs and 13 noggings).\n\nVerification recorded for this checkpoint: 25 focused TypeScript tests, 9 Python geometry tests, typecheck, Python compile and scoped diff check passed. The fresh synthetic browser run passed 36/36 operations with zero browser errors. I inspected the desktop and 390 \u00d7 844 mobile captures. [Desktop generated frame](C:/repos/xray-engine/proof/growth/2026-10-19-framing-rules/browser-run-r44/framing-desktop-regenerated.png) \u00b7 [Mobile view](C:/repos/xray-engine/proof/growth/2026-10-19-framing-rules/browser-run-r44/framing-mobile.png) \u00b7 [FR-05 record](C:/repos/xray-engine/proof/growth/2026-10-19-framing-rules/steps/FR-05.md) \u00b7 [verification summary](C:/repos/xray-engine/proof/growth/2026-10-19-framing-rules/evidence-fr05-staggered-rows/verification.json).\n\nThe geometry is inferred presentation/recipe geometry, not a structural or code-compliance design, and does not feed takeoff quantities. No customer drawing was used. No Professional A\u2013Z row was changed. Other in-progress work in the checkout was left uncommitted and unstaged. This checkpoint was committed locally and not pushed.\n\nI\u2019ll commit completed topics as separate checkpoints going forward. Jev\u2019s exact review receipt is [jev-review-receipt-fr05.json](C:/repos/xray-engine/proof/growth/2026-10-19-framing-rules/evidence-fr05-staggered-rows/jev-review-receipt-fr05.json)."
+    }
+  },
+  "status": "response_received",
+  "approved": false,
+  "response": {
+    "model": "jev-1.13.0",
+    "answers": {
+      "final_report": {
+        "type": "choice",
+        "choice": "revise",
+        "confidence": 0.51,
+        "probabilities": {
+          "revise": 0.67,
+          "insufficient_evidence": 0.01,
+          "approve": 0.32
+        }
+      }
+    },
+    "usage": {
+      "input_tokens": 1925,
+      "output_tokens": 47
+    }
+  }
+}

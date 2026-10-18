@@ -1,0 +1,124 @@
+{
+  "utc": "2026-10-18T23:07:00.807593+00:00",
+  "request_sha256": "7b34c1ce5a4b69433de707e0b79e94446a607d7dddfe063de5744004547899f0",
+  "request": {
+    "questions": {
+      "final_report": {
+        "criteria": {
+          "revise": "At least one material statement in this review area is inaccurate, incomplete, or unsupported.",
+          "insufficient_evidence": "The supplied evidence does not establish one or more material statements in this review area.",
+          "approve": "Every material statement in this review area matches the source and recorded evidence, is actionable where relevant, and states its limits."
+        },
+        "instructions": "Review the exact proposed_user_report across every claim and its limits. Approve only if the complete report is accurate, supported, actionable and has no omitted material limitation. Choose approve, revise, or insufficient_evidence. Do not infer beyond the provided evidence.",
+        "type": "choice"
+      },
+      "implementation": {
+        "criteria": {
+          "revise": "At least one material statement in this review area is inaccurate, incomplete, or unsupported.",
+          "insufficient_evidence": "The supplied evidence does not establish one or more material statements in this review area.",
+          "approve": "Every material statement in this review area matches the source and recorded evidence, is actionable where relevant, and states its limits."
+        },
+        "instructions": "Check the stated live generation behavior against src/studio/framingDefaults.ts, src/studio/wallFraming.ts, engine/python/xray/wall_frame.py, engine/python/xray/assemblies.py and the committed diff. Approve only if the bottom/top/ribbon plates, two half-centre staggered stud faces, alternating noggings, persistence and regeneration behavior are accurately described. Choose approve, revise, or insufficient_evidence. Do not infer beyond the provided evidence.",
+        "type": "choice"
+      },
+      "verification": {
+        "criteria": {
+          "revise": "At least one material statement in this review area is inaccurate, incomplete, or unsupported.",
+          "insufficient_evidence": "The supplied evidence does not establish one or more material statements in this review area.",
+          "approve": "Every material statement in this review area matches the source and recorded evidence, is actionable where relevant, and states its limits."
+        },
+        "instructions": "Check all test totals, browser operation count, error counts, synthetic source classification, piece counts and inspected screenshots against the saved logs and browser report. Approve only if every evidence claim matches. Choose approve, revise, or insufficient_evidence. Do not infer beyond the provided evidence.",
+        "type": "choice"
+      },
+      "limits_and_scope": {
+        "criteria": {
+          "revise": "At least one material statement in this review area is inaccurate, incomplete, or unsupported.",
+          "insufficient_evidence": "The supplied evidence does not establish one or more material statements in this review area.",
+          "approve": "Every material statement in this review area matches the source and recorded evidence, is actionable where relevant, and states its limits."
+        },
+        "instructions": "Check the non-engineering/non-code/non-quantity caveats, no-customer-document statement, A\u2013Z wording, local-only/no-push statement and exclusion of unrelated work against the source binding, commit and current git state. Approve only if scope is precise and not misleading. Choose approve, revise, or insufficient_evidence. Do not infer beyond the provided evidence.",
+        "type": "choice"
+      }
+    },
+    "model": "jev-latest",
+    "state": {
+      "user_request": "Fix missing top ribbon plate and staggered studs, persist as default, do not ask; ensure each completed topic has a commit.",
+      "branch": "codex/automatic-live-plan-trace-20261017",
+      "base_commit": "04f967772aedfe67d26f14e66217fd863d07ea61",
+      "result_commit": "27574938f25add6f0e7b9a9ded3ebc70203e36a5",
+      "checkpoint": "staggered-stud-ribbon-defaults",
+      "push": "not pushed",
+      "source_findings": {
+        "implementation": "framingDefaults.ts persists fixed rules and migrates old false flags; wallFraming.ts and engine/python/xray generate two stud faces with a half-centre shift, bottom and top plates plus the ribbon, and alternating noggings; the live model count filters to frame-* categories. SourceModelViewer is updated to put the model title on its own row at narrow widths.",
+        "snapshot_behavior": "Saved authored/prepared models remain snapshots. SourceBuildingViewer offers the Build from active drawing handoff only for supported intact PDFs with a local engine.",
+        "limits": "The frame is inferred display and recipe geometry, not engineering or code compliance; it does not alter takeoff quantities.",
+        "review_revision": "The prior Jev response selected revise but the choice-only interface returned no rationale. The revised report now clarifies that the A\u2013Z statement applies only to this framing checkpoint and that unrelated A\u2013Z work remains outside the commit. Review checks are split into implementation, verification, limits/scope, and whole-report coverage."
+      },
+      "evidence": {
+        "typescript_tests": "proof/growth/2026-10-19-framing-rules/evidence-fr05-staggered-rows/typescript-tests.log: 25 passed, 0 failed.",
+        "python_tests": "proof/growth/2026-10-19-framing-rules/evidence-fr05-staggered-rows/python-tests.log: 9 passed.",
+        "typecheck": "proof/growth/2026-10-19-framing-rules/evidence-fr05-staggered-rows/typecheck.log and exit-code file: 0.",
+        "python_compile": "proof/growth/2026-10-19-framing-rules/evidence-fr05-staggered-rows/python-compile.log and exit-code file: 0.",
+        "diff_check": "proof/growth/2026-10-19-framing-rules/evidence-fr05-staggered-rows/diff-check.log and exit-code file: 0; cached check passed before commit.",
+        "browser": "proof/growth/2026-10-19-framing-rules/browser-run-r44/browser-results.json: PASS, 36/36, zero browser errors, zero cleanup errors, context synthetic.",
+        "geometry": "31 parts: 1 bottom plate, 1 top plate, 1 ribbon, 15 studs (7 near and 8 far), and 13 noggings; half-centre offset, inferred 140 mm plate for the synthetic 90\u00d745 case.",
+        "visual": "Inspected r44 desktop regenerated image at 1440x900 plus mobile at 390x844 and separate mobile canvas capture.",
+        "source_binding": "proof/growth/2026-10-19-framing-rules/evidence-fr05-staggered-rows/source-binding.json records hashes for changed sources, synthetic PDF, scenario, browser results and screenshots.",
+        "commit": "git show confirms result commit 27574938f25add6f0e7b9a9ded3ebc70203e36a5 contains only the framing code, tests, topic record and synthetic evidence; git status confirms unrelated edits remain unstaged/uncommitted.",
+        "preview": "http://127.0.0.1:8080/ returned HTTP 200 after the commit."
+      },
+      "proposed_user_report": "Checkpoint **staggered-stud-ribbon-defaults** is committed locally on `codex/automatic-live-plan-trace-20261017` as `27574938f25add6f0e7b9a9ded3ebc70203e36a5`.\n\nNew live framing builds now apply the saved defaults: a bottom plate, top plate and separate ribbon plate; two stud faces staggered by half a centre across an inferred plate; and alternating noggings. These fixed framing rules persist in this browser profile. Existing saved model snapshots keep their previous geometry until **Build from active drawing** regenerates them. Each generated member is tagged and counted; the synthetic wall run shows 31 pieces (3 plates, 15 studs and 13 noggings).\n\nVerification for this checkpoint: 25 focused TypeScript tests, 9 Python geometry tests, typecheck, Python compile and scoped diff check passed. The synthetic browser run passed 36/36 operations with zero browser or cleanup errors. I inspected the desktop and 390 \u00d7 844 mobile captures. [Desktop generated frame](C:/repos/xray-engine/proof/growth/2026-10-19-framing-rules/browser-run-r44/framing-desktop-regenerated.png) \u00b7 [Mobile view](C:/repos/xray-engine/proof/growth/2026-10-19-framing-rules/browser-run-r44/framing-mobile.png) \u00b7 [FR-05 record](C:/repos/xray-engine/proof/growth/2026-10-19-framing-rules/steps/FR-05.md) \u00b7 [verification summary](C:/repos/xray-engine/proof/growth/2026-10-19-framing-rules/evidence-fr05-staggered-rows/verification.json).\n\nThis is inferred presentation and recipe geometry, not a structural or code-compliance design, and it does not feed takeoff quantities. The proof uses a synthetic drawing only; no customer drawing was used. This framing checkpoint did not change an A\u2013Z row; unrelated A\u2013Z work in the checkout remains outside this commit. Other in-progress changes were left unstaged and uncommitted. This checkpoint is local and was not pushed.\n\nUnderstood: I\u2019ll commit each completed topic as its own checkpoint. Jev\u2019s exact review receipt is [jev-review-receipt-fr05-r2.json](C:/repos/xray-engine/proof/growth/2026-10-19-framing-rules/evidence-fr05-staggered-rows/jev-review-receipt-fr05-r2.json)."
+    }
+  },
+  "status": "response_received",
+  "approved": true,
+  "response": {
+    "model": "jev-1.13.0",
+    "answers": {
+      "final_report": {
+        "type": "choice",
+        "choice": "approve",
+        "confidence": 0.16,
+        "probabilities": {
+          "revise": 0.43,
+          "insufficient_evidence": 0.13,
+          "approve": 0.44
+        }
+      },
+      "implementation": {
+        "type": "choice",
+        "choice": "approve",
+        "confidence": 0.56,
+        "probabilities": {
+          "revise": 0.14,
+          "insufficient_evidence": 0.15,
+          "approve": 0.71
+        }
+      },
+      "verification": {
+        "type": "choice",
+        "choice": "approve",
+        "confidence": 0.45,
+        "probabilities": {
+          "revise": 0.3,
+          "insufficient_evidence": 0.07,
+          "approve": 0.63
+        }
+      },
+      "limits_and_scope": {
+        "type": "choice",
+        "choice": "approve",
+        "confidence": 0.58,
+        "probabilities": {
+          "revise": 0.16,
+          "insufficient_evidence": 0.12,
+          "approve": 0.72
+        }
+      }
+    },
+    "usage": {
+      "input_tokens": 2639,
+      "output_tokens": 174
+    }
+  }
+}
