@@ -3443,17 +3443,22 @@
           "id": "T-10",
           "name": "Measurement source links",
           "acceptance": "Each quantity opens exact page, region and source revision",
-          "state": "partial",
+          "state": "verified",
           "delivery": "open",
           "evidence": [
             "proof/growth/2026-10-18-audit-to-az/steps/SC-04c.md",
-            "proof/growth/2026-10-18-audit-to-az/evidence-sc-04c-source-region/focused-tests.log",
-            "proof/growth/2026-10-18-audit-to-az/evidence-sc-04c-source-region/source-tests.log",
-            "proof/growth/2026-10-18-audit-to-az/evidence-sc-04c-source-region/typecheck.log",
-            "proof/growth/2026-10-18-audit-to-az/evidence-sc-04c-source-region/production-build.log"
+            "proof/growth/2026-10-18-audit-to-az/evidence-sc-04c-source-region-live-20261019/live-navigation-check.mjs",
+            "proof/growth/2026-10-18-audit-to-az/evidence-sc-04c-source-region-live-20261019/browser-results.json",
+            "proof/growth/2026-10-18-audit-to-az/evidence-sc-04c-source-region-live-20261019/focused-tests.log",
+            "proof/growth/2026-10-18-audit-to-az/evidence-sc-04c-source-region-live-20261019/focused-run-page-1.png",
+            "proof/growth/2026-10-18-audit-to-az/evidence-sc-04c-source-region-live-20261019/focused-gate-page-2.png",
+            "proof/growth/2026-10-18-audit-to-az/evidence-sc-04c-source-region-live-20261019/focused-area-page-2.png",
+            "proof/growth/2026-10-18-audit-to-az/evidence-sc-04c-source-region-live-20261019/focused-perimeter-page-2.png",
+            "proof/growth/2026-10-18-audit-to-az/evidence-sc-04c-source-region-live-20261019/focused-sketch-page-3.png",
+            "proof/growth/2026-10-18-audit-to-az/evidence-sc-04c-source-region-live-20261019/focused-marker-page-3.png",
+            "proof/growth/2026-10-18-audit-to-az/evidence-sc-04c-source-region-live-20261019/tablet-last-region.png"
           ],
           "code": [
-            "src/studio/bomContract.ts",
             "src/studio/takeoffSourceLink.ts",
             "src/studio/takeoffSourceLink.test.ts",
             "src/studio/TakeoffItemsPanel.tsx",
@@ -3461,8 +3466,8 @@
             "src/studio/IsoCanvas.tsx",
             "src/studio/store.ts"
           ],
-          "checked": false,
-          "assessmentText": "State: partial (assessed 2026-09-10; SC-04c implementation in progress). Existing calculation operands retain evidence and document/calibration/photo identity checks (`src/studio/bomContract.ts`); SC-04b binds quantities to source revisions. SC-04c adds fail-closed “Open region” links for run, gate, area, perimeter, sketch, and marker measurements, with click-time project/document/hash/page/entity revalidation and selected-region focus on the source sheet. The UI reports that the current revision is verified without showing a source filename or checksum. Focused tests pass 51/51, the source suite passes 2,379/2,379, TypeScript and production build pass. Remaining: a live, screenshot-backed journey proving each supported type opens the correct page and highlighted region; local browser use is disabled in the current Work settings, so this row remains partial and unchecked. [src/studio/takeoffSourceLink.ts; src/studio/takeoffSourceLink.test.ts; src/studio/TakeoffItemsPanel.tsx; src/studio/TakeoffItemsView.tsx; src/studio/IsoCanvas.tsx; src/studio/store.ts; proof/growth/2026-10-18-audit-to-az/steps/SC-04c.md; proof/growth/2026-10-18-audit-to-az/evidence-sc-04c-source-region/focused-tests.log; proof/growth/2026-10-18-audit-to-az/evidence-sc-04c-source-region/source-tests.log; proof/growth/2026-10-18-audit-to-az/evidence-sc-04c-source-region/typecheck.log; proof/growth/2026-10-18-audit-to-az/evidence-sc-04c-source-region/production-build.log; section 04]"
+          "checked": true,
+          "assessmentText": "State: verified (assessed 2026-10-19 against live synthetic browser evidence). The existing resolver fails closed on project/document/hash/page/entity mismatch, re-resolves at click time, and exposes no source filename or checksum. A fresh isolated browser project with a generated three-page PDF clicked all six supported links (run, gate, area, perimeter, sketch, marker): each opened its expected page, selected the linked entity, returned a new `focused` result and showed the current-revision status. Canvas pixel inspection confirmed a visible orange selection overlay for all six. The browser reported zero errors. Focused current tests pass 22/22; desktop and tablet layouts have no horizontal overflow. No customer drawing, screenshot or persisted project data was used. [src/studio/takeoffSourceLink.ts; src/studio/takeoffSourceLink.test.ts; src/studio/TakeoffItemsPanel.tsx; src/studio/TakeoffItemsView.tsx; src/studio/IsoCanvas.tsx; src/studio/store.ts; proof/growth/2026-10-18-audit-to-az/steps/SC-04c.md; proof/growth/2026-10-18-audit-to-az/evidence-sc-04c-source-region-live-20261019/live-navigation-check.mjs; proof/growth/2026-10-18-audit-to-az/evidence-sc-04c-source-region-live-20261019/browser-results.json; proof/growth/2026-10-18-audit-to-az/evidence-sc-04c-source-region-live-20261019/focused-tests.log; proof/growth/2026-10-18-audit-to-az/evidence-sc-04c-source-region-live-20261019/focused-run-page-1.png; proof/growth/2026-10-18-audit-to-az/evidence-sc-04c-source-region-live-20261019/focused-gate-page-2.png; proof/growth/2026-10-18-audit-to-az/evidence-sc-04c-source-region-live-20261019/focused-area-page-2.png; proof/growth/2026-10-18-audit-to-az/evidence-sc-04c-source-region-live-20261019/focused-perimeter-page-2.png; proof/growth/2026-10-18-audit-to-az/evidence-sc-04c-source-region-live-20261019/focused-sketch-page-3.png; proof/growth/2026-10-18-audit-to-az/evidence-sc-04c-source-region-live-20261019/focused-marker-page-3.png; proof/growth/2026-10-18-audit-to-az/evidence-sc-04c-source-region-live-20261019/tablet-last-region.png; section 04]"
         },
         {
           "id": "T-11",

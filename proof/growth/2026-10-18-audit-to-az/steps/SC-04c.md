@@ -1,6 +1,6 @@
 # SC-04c — Takeoff source-region navigation
 
-**Status:** implementation in progress; live browser acceptance remains open.
+**Status:** T-10 acceptance verified on 2026-10-19. Parent SC-04 remains open.
 
 ## Implemented
 
@@ -20,13 +20,15 @@
 
 Logs: `proof/growth/2026-10-18-audit-to-az/evidence-sc-04c-source-region/`.
 
-## Remaining acceptance and A–Z status
+## Live browser acceptance and A–Z status
 
-The live page-to-region interaction and screenshot-backed UI inspection are not proven. The current Work settings returned “Local browser use is disabled in Work settings.” I did not try another browser-control path. Therefore **T-10 remains partial and unchecked**, and this is an implementation checkpoint rather than a completed requirement. Browser verification must demonstrate the correct page, selected region, and current revision for every supported entity type, with zero browser errors and a responsive layout.
+A fresh isolated browser project imported only a generated three-page PDF and exercised all six supported links: run, gate, area, perimeter, sketch and marker. Each click opened the expected page, selected the linked entity, produced a new `focused` result, displayed the current-revision status, and painted a visible orange geometry overlay. The runner sampled the source overlay canvas and found orange selection pixels in each case. The app reported zero browser errors. Desktop (1280×800) and tablet (1024×768) layouts showed no horizontal overflow.
+
+The fixture explicitly created a fresh project with source-page-v1 geometry and calibrations. It did not reuse persisted project data or customer material. `T-10` is now **verified and checked**, bringing the A–Z to 7/375 checked. This closes only the exact source-link acceptance; `SC-04` remains open. `T-01` and `T-12` remain partial, and no engineering, structural, code-compliance, deployment, or native-build approval is claimed.
 
 All tests use generated synthetic source identities. No customer file, customer screenshot, or derived customer model was used. No engineering, structural, code-compliance, deployment, or native-build approval is claimed.
 
-## Exact changed source paths
+## Existing implementation paths exercised by this acceptance
 
 - `src/studio/takeoffSourceLink.ts`
 - `src/studio/takeoffSourceLink.test.ts`
@@ -44,4 +46,6 @@ All tests use generated synthetic source identities. No customer file, customer 
 - `public/industry-coverage/requirements.csv`
 - `public/industry-coverage/index.html`
 
-Checkpoint: `takeoff-source-region-links` (Codex selected under Daniel’s updated naming rule). Jev approved the exact partial-progress package on 2026-10-19; all four review criteria approved. Local receipt: `C:/Users/danie/.codex/reviews/xray-t10-source-region-progress-20261019-r1.receipt.json`; request SHA-256 `9b48db7b74bdf3baa0f6f3af13e2915165423d6e746f5ba63cffa8158332f042`. This approval covers only the bounded implementation-progress claim; visual acceptance remains open.
+Checkpoint: `takeoff-source-region-links` (implementation, commit `ce370791`). Current acceptance evidence: [live browser report](../evidence-sc-04c-source-region-live-20261019/browser-results.json), [repeatable browser script](../evidence-sc-04c-source-region-live-20261019/live-navigation-check.mjs), [focused tests](../evidence-sc-04c-source-region-live-20261019/focused-tests.log), and inspected screenshots for [run](../evidence-sc-04c-source-region-live-20261019/focused-run-page-1.png), [gate](../evidence-sc-04c-source-region-live-20261019/focused-gate-page-2.png), [area](../evidence-sc-04c-source-region-live-20261019/focused-area-page-2.png), [perimeter](../evidence-sc-04c-source-region-live-20261019/focused-perimeter-page-2.png), [sketch](../evidence-sc-04c-source-region-live-20261019/focused-sketch-page-3.png), [marker](../evidence-sc-04c-source-region-live-20261019/focused-marker-page-3.png), and [tablet layout](../evidence-sc-04c-source-region-live-20261019/tablet-last-region.png). The earlier implementation tests, full source-suite, typecheck and build are recorded in [SC-04b](SC-04b.md) under `evidence-sc-04b/root-final-20261019/`.
+
+This acceptance checkpoint closes only T-10. T-01's upload → rotate → calibrate → measure → reload journey and T-12's single reviewable distinction between manual, model and assistant quantity origins remain open. No engineering, compliance, production deployment, or native-build approval is claimed.
