@@ -2,7 +2,7 @@
 
 **Status:** verified bounded source/logic slice; parent SC-04 remains open.
 **Branch:** `codex/automatic-live-plan-trace-20261017`
-**Checkpoint:** `calibration-source-guard` (pending Jev review and local commit).
+**Checkpoint:** `calibration-source-guard`, commit `5f551a30`.
 
 ## Requirement and change
 
@@ -26,6 +26,7 @@ Sample-source handling is preserved. Calibration is bound here using the candida
 - [Production build output](../evidence-sc-04a/build.stdout.log), [diagnostics](../evidence-sc-04a/build.stderr.log), [repeatable cap runner](../evidence-sc-04a/run-build-capped.ps1), and [CPU-cap record](../evidence-sc-04a/build.cpu-cap.json): exit 0 with the Windows Job Object hard cap set to 20% before releasing the build. The build reports the existing large-chunk warning and ineffective `GLTFLoader` dynamic-import warning; the database migration step skipped because `DATABASE_URL` is unset.
 - The captured build/typecheck logs had only trailing spaces and an extra blank line at end of file; those formatting-only bytes were trimmed. Their substantive output and exit codes are preserved. The staged source/docs/evidence whitespace check passes; output and exit code are in [diff-check evidence](../evidence-sc-04a/diff-check.log) and [exit code](../evidence-sc-04a/diff-check.exit-code.txt).
 - All test inputs used synthetic document identifiers. No customer source drawing, address, screenshot, or derived model was opened or added to this proof packet.
+- Jev approved the exact staged snapshot for accuracy, coverage, actionability and evidence. Review model: `jev-1.13.0`; UTC: `2026-10-18T14:42:17.465849+00:00`; request SHA-256: `d91bbf67b52dc3d0723b46889780a2ee6cc70e0dab22e1a452d35e32d4eeb64f`. The request and receipt are stored locally at `C:/Users/danie/.codex/reviews/xray-calibration-source-guard-20261019-r2.request.json` and `C:/Users/danie/.codex/reviews/xray-calibration-source-guard-20261019-r2.receipt.json`.
 
 ## Boundaries and open work
 

@@ -157,7 +157,7 @@ DONE (machine): calibration candidate ingestion, manual candidate updates, expli
 DONE (executed proof): each rejection uses synthetic document IDs. The persisted-candidate selection regression proves the job and current calibration remain unchanged after rejection. No customer drawing or derived model was used.
 Files: `src/studio/store.ts`, `src/studio/domain.ts`, `src/studio/takeoffItems.ts`, their three focused test files, `proof/growth/2026-10-18-audit-to-az/steps/SC-04a.md`, and `evidence-sc-04a/`.
 Limits: calibration binding relies on the candidate's `documentId`; this slice does not add a source hash/revision field to calibration provenance or prove document-ID immutability. The rotated-PDF calibration → measurement → reload journey (T-01), source-revision display, full takeoff reconciliation, and evidence export acceptance remain open. No A–Z feature row was checked. No native build, deployment or engineering approval is claimed.
-Checkpoint: `calibration-source-guard` is pending fresh Jev review of the staged snapshot.
+Checkpoint: `calibration-source-guard`, commit `5f551a30`. Jev approved accuracy, coverage, actionability and evidence for the exact staged snapshot on 2026-10-18 UTC. The local request hash and receipt are recorded in the step proof.
 
 ### SC-05 — Design, site, ground model, services, and slab [pending]
 
