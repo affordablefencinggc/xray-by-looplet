@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import type { PresentationModel, PresentationPart } from "./sourceModel.ts";
+import { FRAMING_ROLE_COLORS, FRAMING_ROLE_LEGEND, framingRoleColor } from "./framingPalette.ts";
 
 type Props = {
   model: PresentationModel | null;
@@ -59,7 +60,11 @@ export function SourceModelViewer({ model, planName, message, mode = "components
   }, [model, search]);
 
   useEffect(() => { selectedRef.current = selectedId; }, [selectedId]);
-  useEffect(() => { wireframeRef.current = wireframe; }, [wireframe]);
+  useEffect(() => {
+    wireframeRef.current = wireframe;
+    controlsRef.current?.setWireframe(wireframe);
+    controlsRef.current?.render();
+  }, [wireframe]);
   useEffect(() => { setWireframe(isPlanTrace); }, [isPlanTrace]);
   useEffect(() => {
     setSelectedId(null);
@@ -149,9 +154,13 @@ export function SourceModelViewer({ model, planName, message, mode = "components
     const typeNames = [...partsByType.keys()].sort((left, right) => left.localeCompare(right));
     typeNames.forEach((type, typeIndex) => {
       const parts = partsByType.get(type)!;
-      const groupColor = isFraming
+      const isFrameMember = isFraming && type.startsWith("frame-");
+      const isGhostWall = isFraming && type === "wall";
+      const groupColor = isFrameMember
         ? framingPartColor(host, type, typeIndex)
-        : colorToken(host, TYPE_COLOR_TOKENS[typeIndex % TYPE_COLOR_TOKENS.length]);
+        : isGhostWall
+          ? colorToken(host, "--color-model-canvas")
+          : colorToken(host, TYPE_COLOR_TOKENS[typeIndex % TYPE_COLOR_TOKENS.length]);
       if (parts.every((part) => part.mesh)) {
         const meshes: THREE.Mesh[] = [], edges: THREE.LineSegments[] = [];
         parts.forEach((part) => {
@@ -167,18 +176,29 @@ export function SourceModelViewer({ model, planName, message, mode = "components
           geometry.setIndex(sourceMesh.indices);
           geometry.computeVertexNormals();
           geometry.computeBoundingSphere();
-          const material = new THREE.MeshStandardMaterial({
-            // In framing mode, fill members by their construction role so
-            // stacked plate layers remain visually distinct in solid view.
-            color: isFraming ? groupColor : colorToken(host, "--color-card"),
-            roughness: 0.78,
-            metalness: 0.02,
-            side: THREE.DoubleSide,
-            transparent: initialWireframe,
-            opacity: initialWireframe ? 0 : 1,
-            colorWrite: !initialWireframe,
-            depthWrite: !initialWireframe,
-          });
+          // Keep framing roles legible under the viewer lights. Basic material
+          // preserves the role palette for generated timber; imported CAD and
+          // traced source geometry retain their shaded architectural material.
+          const material = isFrameMember
+            ? new THREE.MeshBasicMaterial({
+              color: groupColor,
+              side: THREE.DoubleSide,
+              transparent: initialWireframe,
+              opacity: initialWireframe ? 0 : 1,
+              colorWrite: !initialWireframe,
+              depthWrite: !initialWireframe,
+              toneMapped: false,
+            })
+            : new THREE.MeshStandardMaterial({
+              color: isGhostWall ? groupColor : colorToken(host, "--color-card"),
+              roughness: 0.78,
+              metalness: 0.02,
+              side: THREE.DoubleSide,
+              transparent: initialWireframe || isGhostWall,
+              opacity: initialWireframe ? 0 : isGhostWall ? 0.12 : 1,
+              colorWrite: !initialWireframe,
+              depthWrite: !initialWireframe && !isGhostWall,
+            });
           const mesh = new THREE.Mesh(geometry, material);
           mesh.name = part.type;
           mesh.userData.sourceNodeId = part.nodeId;
@@ -272,13 +292,14 @@ export function SourceModelViewer({ model, planName, message, mode = "components
         group.edges.visible = enabled;
       }
       for (const group of directGroups) {
-        for (const mesh of group.meshes) {
-          const material = mesh.material as THREE.MeshStandardMaterial;
-          material.transparent = enabled;
-          material.opacity = enabled ? 0 : 1;
+        group.meshes.forEach((mesh, index) => {
+          const material = mesh.material as THREE.MeshBasicMaterial | THREE.MeshStandardMaterial;
+          const isGhostWall = isFraming && group.parts[index]?.type === "wall";
+          material.transparent = enabled || isGhostWall;
+          material.opacity = enabled ? 0 : isGhostWall ? 0.12 : 1;
           material.colorWrite = !enabled;
-          material.depthWrite = !enabled;
-        }
+          material.depthWrite = !enabled && !isGhostWall;
+        });
         for (const edge of group.edges) edge.visible = enabled;
       }
     };
@@ -375,7 +396,9 @@ export function SourceModelViewer({ model, planName, message, mode = "components
     for (const group of directGroupsRef.current) {
       group.parts.forEach((part, index) => {
         const color = part.nodeId === selectedId ? group.selectedColor : group.color;
-        (group.meshes[index]!.material as THREE.MeshStandardMaterial).color.set(color);
+        const material = group.meshes[index]!.material as THREE.MeshBasicMaterial | THREE.MeshStandardMaterial;
+        material.color.set(color);
+        if (material instanceof THREE.MeshStandardMaterial) material.emissive.set("#000000");
         (group.edges[index]!.material as THREE.LineBasicMaterial).color.set(color);
       });
     }
@@ -390,12 +413,7 @@ export function SourceModelViewer({ model, planName, message, mode = "components
   }
 
   function changeWireframe() {
-    setWireframe((current) => {
-      const next = !current;
-      controlsRef.current?.setWireframe(next);
-      controlsRef.current?.render();
-      return next;
-    });
+    setWireframe((current) => !current);
   }
 
   function exportPng() {
@@ -433,6 +451,12 @@ export function SourceModelViewer({ model, planName, message, mode = "components
       <button type="button" className="pill" aria-pressed={wireframe} onClick={changeWireframe}>{wireframe ? "Solid" : "Wireframe"}</button>
       <button type="button" className="pill" onClick={() => { controlsRef.current?.fit(); controlsRef.current?.render(); }}>Fit</button>
       <button type="button" className="pill" onClick={exportPng}>PNG</button>
+      {isFraming && <ul className="flex basis-full flex-wrap items-center gap-x-3 gap-y-1 pt-1 text-[0.7rem]" aria-label="Framing role colour key" data-testid="framing-role-legend">
+        {FRAMING_ROLE_LEGEND.map((role) => <li key={role.type} className="inline-flex items-center gap-1.5 whitespace-nowrap">
+          <span className="size-2 rounded-full border border-ink/30" style={{ backgroundColor: FRAMING_ROLE_COLORS[role.type] }} aria-hidden="true" />
+          <span>{role.label} · {model.byType[role.type] ?? 0}</span>
+        </li>)}
+      </ul>}
     </header>
     <div className="relative min-h-80 flex-1">
       <div ref={hostRef} className="absolute inset-0" />
@@ -488,12 +512,5 @@ function framingPartLabel(type: string): string {
 }
 
 function framingPartColor(element: HTMLElement, type: string, index: number): string {
-  const roleToken: Record<string, string> = {
-    "frame-bottom-plate": "--color-model-part-three",
-    "frame-top-plate": "--color-model-part-two",
-    "frame-ribbon-plate": "--color-roof",
-    "frame-noggin": "--color-model-part-one",
-  };
-  const token = roleToken[type] ?? TYPE_COLOR_TOKENS[index % TYPE_COLOR_TOKENS.length];
-  return colorToken(element, token);
+  return framingRoleColor(type) ?? colorToken(element, TYPE_COLOR_TOKENS[index % TYPE_COLOR_TOKENS.length]);
 }
