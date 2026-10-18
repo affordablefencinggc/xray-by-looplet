@@ -23,22 +23,24 @@ async function fixture() {
     assets: [{ id: plan.binary.documentId, kind: "plan", name: plan.binary.name, mimeType: plan.binary.mimeType, sha256: plan.binary.sha256, bytesBase64: encodeBackupBytes(plan.binary.bytes.slice().buffer) },
       { id: photo.content.id, kind: "photo", name: photo.content.name, mimeType: photo.content.mimeType, sha256: photo.content.sha256, bytesBase64: encodeBackupBytes(photo.content.bytes) }] };
   const raw = new Map<string, string>([[FENCING_JOB_STORAGE_KEY, JSON.stringify(current)], ["unrelated-secret-key", "must not be read"]]);
-  const plans = new Map([[plan.binary.documentId, { ...plan.binary, bytes: plan.binary.bytes.slice().buffer }]]);
+  const planKey = (projectId: string, documentId: string) => `${projectId}:${documentId}`;
+  const plans = new Map([[planKey(target.id, plan.binary.documentId), { ...plan.binary, projectId: target.id, bytes: plan.binary.bytes.slice().buffer }]]);
   const photos = new Map([[photo.content.id, photo.content]]);
   const reads: string[] = [];
   const ports: BackupRestoreReadPorts = { currentJob: () => structuredClone(current), readLocal: key => { reads.push(key); return raw.get(key) ?? null; },
-    readMaterials: async () => null, plan: async id => plans.get(id) ?? null, photo: async id => photos.get(id) ?? null };
+    readMaterials: async () => null, plan: async (projectId, revision) => plans.get(planKey(projectId, revision.id)) ?? null,
+    photo: async id => photos.get(id) ?? null };
   return { backup, current, target, raw, plans, photos, ports, reads, plan, photo };
 }
 describe("read-only backup restore impact", () => {
   it("validates originals, inventories exact addresses and leaves every byte/record untouched", async () => {
-    const f = await fixture(), before = JSON.stringify([...f.raw]), planHash = await backupDigest(f.plans.get(f.plan.revision.id)!.bytes);
+    const f = await fixture(), before = JSON.stringify([...f.raw]), planHash = await backupDigest(f.plans.get(`${f.target.id}:${f.plan.revision.id}`)!.bytes);
     const result = await assessBackupRestore(f.backup, f.ports);
     assert.equal(result.canApply, false); assert.equal(result.project.sameProject, false); assert.deepEqual(result.blockingIssues, []);
     assert.equal(result.rows.find(r => r.key === architectKey(f.target.id))?.action, "add");
-    assert.equal(result.rows.find(r => r.key === f.plan.revision.id)?.action, "unchanged");
+    assert.equal(result.rows.find(r => r.key === `${f.target.id}:${f.plan.revision.id}`)?.action, "unchanged");
     assert.equal(result.rows.find(r => r.key === FENCING_JOB_STORAGE_KEY)?.action, "replace");
-    assert.equal(JSON.stringify([...f.raw]), before); assert.equal(await backupDigest(f.plans.get(f.plan.revision.id)!.bytes), planHash);
+    assert.equal(JSON.stringify([...f.raw]), before); assert.equal(await backupDigest(f.plans.get(`${f.target.id}:${f.plan.revision.id}`)!.bytes), planHash);
     assert(!f.reads.includes("unrelated-secret-key")); assert.match(result.fingerprint, /^[a-f0-9]{64}$/);
   });
   it("preserves global reference rates by default and identifies explicitly requested global removal", async () => {
@@ -74,12 +76,29 @@ describe("read-only backup restore impact", () => {
     await assert.rejects(assessBackupRestore(f.backup, f.ports)); assert.equal(f.reads.length, 0);
   });
   it("blocks a plan ID reused for different valid bytes, even with a truthful new stored hash", async () => {
-    const f = await fixture(), existing = f.plans.get(f.plan.revision.id)!;
+    const f = await fixture(), key = `${f.target.id}:${f.plan.revision.id}`, existing = f.plans.get(key)!;
     const bytes = new TextEncoder().encode('<svg xmlns="http://www.w3.org/2000/svg"><circle r="4"/></svg>').buffer;
-    f.plans.set(existing.documentId, { ...existing, bytes, sizeBytes: bytes.byteLength, sha256: await backupDigest(bytes) });
+    f.plans.set(key, { ...existing, bytes, sizeBytes: bytes.byteLength, sha256: await backupDigest(bytes) });
     const result = await assessBackupRestore(f.backup, f.ports);
-    assert.equal(result.rows.find(r => r.key === existing.documentId)?.action, "conflict");
-    assert(result.blockingIssues.some(e => e.includes("reused identity"))); assert.equal(f.plans.get(existing.documentId)!.bytes, bytes);
+    assert.equal(result.rows.find(r => r.key === key)?.action, "conflict");
+    assert(result.blockingIssues.some(e => e.includes("reused identity"))); assert.equal(f.plans.get(key)!.bytes, bytes);
+  });
+  it("keeps matching document IDs separate across current and target project namespaces", async () => {
+    const f = await fixture(), targetContent = f.plans.get(`${f.target.id}:${f.plan.revision.id}`)!;
+    const currentBytes = new TextEncoder().encode('<svg xmlns="http://www.w3.org/2000/svg"><circle r="4"/></svg>').buffer;
+    const currentHash = await backupDigest(currentBytes);
+    const currentRevision = { ...f.plan.revision, name: "Current copy.svg", sha256: currentHash };
+    f.current.documents = [currentRevision]; f.current.activeDocumentId = currentRevision.id;
+    f.raw.set(FENCING_JOB_STORAGE_KEY, JSON.stringify(f.current));
+    f.plans.set(`${f.current.id}:${currentRevision.id}`, { ...targetContent, projectId: f.current.id,
+      name: currentRevision.name, sha256: currentHash, sizeBytes: currentBytes.byteLength, bytes: currentBytes });
+
+    const result = await assessBackupRestore(f.backup, f.ports);
+    assert.deepEqual(result.blockingIssues, []);
+    assert.equal(result.rows.find(row => row.id === `plan:${f.current.id}:${currentRevision.id}`)?.action, "preserve");
+    assert.equal(result.rows.find(row => row.id === `plan:${f.target.id}:${currentRevision.id}`)?.action, "unchanged");
+    assert.notEqual(f.plans.get(`${f.current.id}:${currentRevision.id}`)!.sha256,
+      f.plans.get(`${f.target.id}:${currentRevision.id}`)!.sha256);
   });
   it("checks photo metadata as well as actual bytes; a claimed hash does not conceal corruption", async () => {
     const f = await fixture(); f.photos.set(f.photo.content.id, { ...f.photo.content, name: "Another photo.jpg" });
@@ -100,17 +119,20 @@ describe("read-only backup restore impact", () => {
     f.raw.set(FENCING_JOB_STORAGE_KEY, JSON.stringify(f.current)); f.plans.clear(); f.photos.clear();
     const result = await assessBackupRestore(f.backup, f.ports);
     assert.equal(result.project.sameProject, true);
-    assert.equal(result.rows.find(r => r.id === `plan:${f.plan.revision.id}`)?.action, "conflict");
+    assert.equal(result.rows.find(r => r.id === `plan:${f.target.id}:${f.plan.revision.id}`)?.action, "conflict");
     assert.equal(result.rows.find(r => r.id === `photo:${f.photo.content.id}`)?.action, "conflict");
     assert.equal(result.blockingIssues.filter(e => e.includes("is missing; a complete before-restore backup")).length, 2);
   });
-  it("checks current-job original expectations separately from incoming expectations", async () => {
+  it("checks current-job originals in their own namespace separately from the incoming project's originals", async () => {
     const f = await fixture(); f.current.documents = [{ ...f.plan.revision, name: "Current conflicting.svg" }];
     f.current.activeDocumentId = f.plan.revision.id;
     f.current.photos = [{ ...f.photo.record, sizeBytes: f.photo.record.sizeBytes + 1 }];
     f.raw.set(FENCING_JOB_STORAGE_KEY, JSON.stringify(f.current));
+    const targetContent = f.plans.get(`${f.target.id}:${f.plan.revision.id}`)!;
+    f.plans.set(`${f.current.id}:${f.plan.revision.id}`, { ...targetContent, projectId: f.current.id, name: "Different current source.svg" });
     const result = await assessBackupRestore(f.backup, f.ports);
-    assert.equal(result.rows.find(r => r.id === `plan:${f.plan.revision.id}`)?.action, "conflict");
+    assert.equal(result.rows.find(r => r.id === `plan:${f.current.id}:${f.plan.revision.id}`)?.action, "conflict");
+    assert.equal(result.rows.find(r => r.id === `plan:${f.target.id}:${f.plan.revision.id}`)?.action, "unchanged");
     assert.equal(result.rows.find(r => r.id === `photo:${f.photo.content.id}`)?.action, "conflict");
     assert.equal(result.blockingIssues.filter(e => e.includes("open project's metadata")).length, 2);
   });

@@ -31,7 +31,7 @@ export function ProjectPortableArchive({ busy, ready, onBusyChange }: Props) {
         throw Error("Resolve the workspace save errors before exporting its archive.");
       const plans = createBrowserPlanStore(), photos = createBrowserPhotoStore();
       const backup = await captureProjectBackup(state.job, state.job.name.slice(0, 120), {
-        records: readBackupRecords, plan: id => plans.get(id), photo: id => photos.get(id),
+        records: readBackupRecords, plan: (projectId, revision) => plans.get(projectId, revision), photo: id => photos.get(id),
         currentJob: () => useStudio.getState().job,
       });
       const archive = await createProjectArchive(backup, client.trim() || null);

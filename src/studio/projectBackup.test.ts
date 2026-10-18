@@ -34,7 +34,8 @@ async function fixture() {
   job = restoreDocumentWorkspace(captureDocumentWorkspace(job, 0), second.revision);
   const records = emptyBackupRecords(); records.architecture = JSON.stringify(demonstration(job.id));
   const port: BackupCapturePort = { records: async () => structuredClone(records), currentJob: () => job,
-    plan: async id => { const b = [first, second].find(p => p.binary.documentId === id)?.binary; return b ? { ...b, bytes: new Uint8Array(b.bytes).buffer } : null; },
+    plan: async (projectId, revision) => { const b = projectId === job.id ? [first, second].find(p => p.binary.documentId === revision.id)?.binary : undefined;
+      return b ? { ...b, projectId, bytes: new Uint8Array(b.bytes).buffer } : null; },
     photo: async id => id === photo.content.id ? photo.content : null };
   const value = await captureProjectBackup(job, "Tender issue A", port);
   return { value, job, records, port, first, photo };
@@ -181,9 +182,9 @@ describe("portable main workspace backups", () => {
     const { job, port, first } = await fixture();
     for (const change of ["removed", "bytes", "metadata"] as const) {
       let reads = 0;
-      await assert.rejects(captureProjectBackup(job, "Original race", { ...port, plan: async id => {
-        const content = await port.plan(id);
-        if (id !== first.revision.id || ++reads !== 2 || !content) return content;
+      await assert.rejects(captureProjectBackup(job, "Original race", { ...port, plan: async (projectId, revision) => {
+        const content = await port.plan(projectId, revision);
+        if (revision.id !== first.revision.id || ++reads !== 2 || !content) return content;
         if (change === "removed") return null;
         if (change === "metadata") return { ...content, name: "Renamed.svg" };
         const bytes = content.bytes.slice(0); new Uint8Array(bytes)[0] ^= 1;
@@ -207,14 +208,23 @@ describe("portable main workspace backups", () => {
   it("does not conceal a stored original's wrong identity, kind or byte length", async () => {
     const { job, port, first } = await fixture();
     for (const change of [{ documentId: "another-document" }, { kind: "pdf" as const }, { sizeBytes: 1 }]) {
-      await assert.rejects(captureProjectBackup(job, "Bad original", { ...port, plan: async id => {
-        const content = await port.plan(id);
-        return content && id === first.revision.id ? { ...content, ...change } : content;
+      await assert.rejects(captureProjectBackup(job, "Bad original", { ...port, plan: async (projectId, revision) => {
+        const content = await port.plan(projectId, revision);
+        return content && revision.id === first.revision.id ? { ...content, ...change } : content;
       } }), /metadata or identity verification/);
     }
     await assert.rejects(captureProjectBackup(job, "Bad evidence", { ...port, photo: async id => {
       const content = await port.photo(id); return content && { ...content, id: "another-photo" };
     } }), /identity verification/);
+  });
+  it("refuses plan bytes returned from a different project namespace", async () => {
+    const { job, port, first } = await fixture();
+    await assert.rejects(captureProjectBackup(job, "Wrong project content", { ...port,
+      plan: async (projectId, revision) => {
+        const content = await port.plan(projectId, revision);
+        return content && revision.id === first.revision.id ? { ...content, projectId: "another-project" } : content;
+      },
+    }), /metadata or identity verification/);
   });
   it("accepts an empty job with clear zero-original coverage and trims its backup label", async () => {
     const job = createDefaultJob();

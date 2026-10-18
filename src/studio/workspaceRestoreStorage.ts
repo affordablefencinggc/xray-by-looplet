@@ -6,7 +6,6 @@ import { restoreOperationSchema, type RestoreMutation, type RestoreOperation, ty
 import { loadFencingJob } from "./persistence.ts";
 import { createBrowserPlanStore } from "./documents.ts";
 import { createBrowserPhotoStore, PHOTO_CONTENT_DB, PHOTO_CONTENT_STORE } from "./evidence.ts";
-import { PLAN_CONTENT_DB, PLAN_CONTENT_STORE } from "./documentContract.ts";
 import { MATERIALS_DB, restoreMaterialDatabase } from "./projectMaterialsPersistence.ts";
 
 export const RESTORE_DATABASE = "xray-workspace-restore-v1";
@@ -110,7 +109,8 @@ function browserReadPorts() {
       const result = await restoreMaterialDatabase(id);
       if (result.blocked || result.error) throw Error(result.error ?? "Materials cannot be read.");
       return result.raw;
-    }, plan: (id: string) => plans.get(id), photo: (id: string) => photos.get(id) };
+    }, plan: (projectId: string, revision: ProjectBackup["job"]["documents"][number]) => plans.get(projectId, revision),
+    photo: (id: string) => photos.get(id) };
 }
 async function readRecord(storage: RestoreMutation["storage"], key: string): Promise<string | null> {
   if (storage === "local") return localStorage.getItem(key);
@@ -143,13 +143,33 @@ async function compareWrite(item: RestoreMutation, expected: string | null, valu
 }
 async function originals(serialized: string, insert: boolean) {
   const backup = await parseProjectBackup(serialized);
+  const plans = createBrowserPlanStore();
   for (const asset of backup.assets) {
     const bytes = decodeBackupBytes(asset.bytesBase64), plan = asset.kind === "plan";
-    const wanted = plan ? { documentId: asset.id, name: asset.name, kind: backup.job.documents.find(d => d.id === asset.id)!.kind,
-      mimeType: asset.mimeType, sizeBytes: bytes.byteLength, sha256: asset.sha256, bytes } :
-      { id: asset.id, name: asset.name, mimeType: asset.mimeType, sha256: asset.sha256, bytes };
-    await transaction<void>(plan ? PLAN_CONTENT_DB : PHOTO_CONTENT_DB, plan ? PLAN_CONTENT_STORE : PHOTO_CONTENT_STORE,
-      plan ? "documentId" : "id", insert ? "readwrite" : "readonly", (store, done, fail) => {
+    if (plan) {
+      const revision = backup.job.documents.find(d => d.id === asset.id);
+      if (!revision) throw Error(`Original plan “${asset.name}” has no target-project revision.`);
+      if (revision.kind !== "pdf" && revision.kind !== "dxf" && revision.kind !== "svg" && revision.kind !== "dwg")
+        throw Error(`Original plan “${asset.name}” has an unsupported target-project type.`);
+      const wanted = { documentId: asset.id, name: asset.name, kind: revision.kind, mimeType: asset.mimeType,
+        sizeBytes: bytes.byteLength, sha256: asset.sha256, bytes };
+      if (insert) {
+        // Plan bytes are always written through the project namespace; matching document IDs in
+        // another project are neither looked up nor overwritten here.
+        await plans.put(backup.job.id, wanted);
+      } else {
+        const existing = await plans.get(backup.job.id, revision);
+        const actualBytes = existing?.bytes instanceof ArrayBuffer ? new Uint8Array(existing.bytes) : null;
+        if (!existing || existing.projectId !== backup.job.id || existing.documentId !== asset.id ||
+          existing.name !== asset.name || existing.kind !== revision.kind || existing.mimeType !== asset.mimeType ||
+          existing.sha256 !== asset.sha256 || existing.sizeBytes !== bytes.byteLength || !actualBytes ||
+          actualBytes.length !== bytes.byteLength || !new Uint8Array(bytes).every((v, i) => actualBytes[i] === v))
+          throw Error(`Original file “${asset.name}” is missing or conflicts in the target project. Its stored bytes were not overwritten.`);
+      }
+      continue;
+    }
+    const wanted = { id: asset.id, name: asset.name, mimeType: asset.mimeType, sha256: asset.sha256, bytes };
+    await transaction<void>(PHOTO_CONTENT_DB, PHOTO_CONTENT_STORE, "id", insert ? "readwrite" : "readonly", (store, done, fail) => {
         const req = store.get(asset.id); req.onsuccess = () => {
           const existing = req.result;
           if (existing === undefined && insert) { store.add(wanted); done(); return; }

@@ -3,7 +3,9 @@ import type { DocumentRevision } from "./domain";
 export const MAX_PLAN_BYTES = 100 * 1024 * 1024;
 export const MAX_PLAN_PAGES = 5_000;
 export const PLAN_CONTENT_DB = "xray-plan-content-v1";
-export const PLAN_CONTENT_STORE = "documents";
+export const PLAN_CONTENT_DB_VERSION = 2;
+export const PLAN_CONTENT_LEGACY_STORE = "documents";
+export const PLAN_CONTENT_STORE = "projectDocuments";
 
 export type SupportedPlanKind = Extract<DocumentRevision["kind"], "pdf" | "dxf" | "svg" | "dwg">;
 
@@ -28,11 +30,17 @@ export type StoredPlanContent = Omit<PlanBinary, "bytes"> & {
   bytes: ArrayBuffer;
 };
 
+export type ProjectStoredPlanContent = StoredPlanContent & {
+  projectId: string;
+};
+
 export interface PlanContentStore {
-  get(documentId: string): Promise<StoredPlanContent | null>;
-  /** Add once; exact identity/content repeats are no-ops, conflicting reuse is rejected. */
-  put(content: StoredPlanContent, beforeWrite?: () => void): Promise<void>;
-  remove(documentId: string): Promise<void>;
+  /** Read from the project's namespace, promoting a legacy row only when it matches this revision exactly. */
+  get(projectId: string, expected: DocumentRevision): Promise<ProjectStoredPlanContent | null>;
+  /** Add once in this project; exact repeats are no-ops, conflicting reuse is rejected. */
+  put(projectId: string, content: StoredPlanContent, beforeWrite?: () => void): Promise<void>;
+  /** Remove only this project's document row. */
+  remove(projectId: string, documentId: string): Promise<void>;
 }
 
 export type DesktopPlanPayload = {

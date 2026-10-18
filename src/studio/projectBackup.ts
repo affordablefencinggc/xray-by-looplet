@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { fencingJobSchema, type FencingJob } from "./domain.ts";
+import { fencingJobSchema, type DocumentRevision, type FencingJob } from "./domain.ts";
 import { validateProject } from "./architect/model.ts";
 import { bomStateEnvelopeSchema } from "./bomState.ts";
 import { componentInventorySchema } from "./construction/inventory.ts";
@@ -9,7 +9,7 @@ import { trialSchema } from "./construction/connectionTrial.ts";
 import { loadFencingRecipeSet } from "./fencingRecipePersistence.ts";
 import { inspectPlanBytes } from "./documents.ts";
 import { verifyPhotoContent, type StoredPhotoContent } from "./evidence.ts";
-import { MAX_PLAN_PAGES, type StoredPlanContent } from "./documentContract.ts";
+import { MAX_PLAN_PAGES, type ProjectStoredPlanContent } from "./documentContract.ts";
 import { validateJobSheetMetadata } from "./sheetLifecycle.ts";
 import { parseIndustryDraftLibrary } from "./industries/draftStorage.ts";
 import { parsePriceBookLibrary } from "./pricing/priceBooks.ts";
@@ -164,7 +164,7 @@ export function backupContents(value: ProjectBackup) {
 }
 export type BackupCapturePort = {
   records(jobId: string, job: FencingJob): Promise<BackupRecords>;
-  plan(id: string): Promise<StoredPlanContent | null>;
+  plan(projectId: string, expectedDocumentRevision: DocumentRevision): Promise<ProjectStoredPlanContent | null>;
   photo(id: string): Promise<StoredPhotoContent | null>;
   currentJob(): FencingJob;
 };
@@ -174,9 +174,11 @@ export async function captureProjectBackup(job: FencingJob, name: string, port: 
   const assets: BackupAsset[] = [];
   let total = jobText.length + JSON.stringify(records).length;
   for (const doc of capturedJob.documents.filter(d => d.source !== "sample")) {
-    const content = await port.plan(doc.id);
+    const content = await port.plan(capturedJob.id, doc);
     if (!content) throw Error(`Original plan “${doc.name}” is missing. No backup was saved.`);
-    if (content.documentId !== doc.id || content.kind !== doc.kind || !(content.bytes instanceof ArrayBuffer) || content.sizeBytes !== content.bytes.byteLength)
+    if (content.projectId !== capturedJob.id || content.documentId !== doc.id || content.name !== doc.name ||
+      content.kind !== doc.kind || (doc.sha256 !== null && content.sha256 !== doc.sha256) ||
+      !(content.bytes instanceof ArrayBuffer) || content.sizeBytes !== content.bytes.byteLength)
       throw Error(`Original plan “${doc.name}” failed metadata or identity verification. No backup was saved.`);
     total += Math.ceil(content.bytes.byteLength / 3) * 4;
     if (total > MAX_BACKUP_BYTES) throw Error("Backup exceeds the 200 MB package limit.");
@@ -198,12 +200,15 @@ export async function captureProjectBackup(job: FencingJob, name: string, port: 
   // to bytes removed or replaced by another window during asynchronous capture.
   // These checks detect observed races; they are not an exclusive write lease.
   for (const asset of result.assets) {
-    const content = asset.kind === "plan" ? await port.plan(asset.id) : await port.photo(asset.id);
-    const plan = asset.kind === "plan" ? content as StoredPlanContent | null : null;
+    const planRevision = asset.kind === "plan" ? capturedJob.documents.find(d => d.id === asset.id) : undefined;
+    if (asset.kind === "plan" && !planRevision) throw Error("A captured plan revision disappeared while the backup was being prepared.");
+    const content = asset.kind === "plan" ? await port.plan(capturedJob.id, planRevision!) : await port.photo(asset.id);
+    const plan = asset.kind === "plan" ? content as ProjectStoredPlanContent | null : null;
     const photo = asset.kind === "photo" ? content as StoredPhotoContent | null : null;
     if (!content || !(content.bytes instanceof ArrayBuffer) || content.name !== asset.name ||
       content.mimeType !== asset.mimeType || content.sha256 !== asset.sha256 ||
-      (plan && (plan.documentId !== asset.id || plan.kind !== capturedJob.documents.find(d => d.id === asset.id)!.kind || plan.sizeBytes !== plan.bytes.byteLength)) ||
+      (plan && (plan.projectId !== capturedJob.id || plan.documentId !== asset.id || plan.name !== asset.name ||
+        plan.kind !== planRevision!.kind || plan.sizeBytes !== plan.bytes.byteLength)) ||
       (photo && photo.id !== asset.id) || await backupDigest(content.bytes) !== asset.sha256)
       throw Error("Project originals changed while the backup was being prepared. Save again to capture a consistent version.");
   }

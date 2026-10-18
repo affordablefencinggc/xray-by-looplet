@@ -3,7 +3,17 @@ import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
-import { MAX_PLAN_BYTES, MAX_PLAN_PAGES, PLAN_CONTENT_DB, PLAN_CONTENT_STORE, type StoredPlanContent } from "./documentContract.ts";
+import {
+  MAX_PLAN_BYTES,
+  MAX_PLAN_PAGES,
+  PLAN_CONTENT_DB,
+  PLAN_CONTENT_DB_VERSION,
+  PLAN_CONTENT_LEGACY_STORE,
+  PLAN_CONTENT_STORE,
+  type ProjectStoredPlanContent,
+  type StoredPlanContent,
+} from "./documentContract.ts";
+import type { DocumentRevision } from "./domain.ts";
 import { useStudio } from "./store.ts";
 import {
   createBrowserPlanStore,
@@ -15,6 +25,7 @@ import {
 
 const encoder = new TextEncoder();
 const at = "2026-09-04T00:00:00.000Z";
+const testProjectId = "documents-test-project";
 
 function bytes(value: string) {
   return encoder.encode(value);
@@ -41,22 +52,47 @@ function minimalPdf(pageCount = 2) {
   ].join("\n"));
 }
 
-function fakePlanIndexedDb() {
-  let storeCreated = false;
-  let records = new Map<string, StoredPlanContent>();
+type FakePlanIndexedDb = {
+  factory: IDBFactory;
+  seedLegacy: (record: StoredPlanContent) => void;
+  legacyRecord: (documentId: string) => StoredPlanContent | null;
+  scopedRecord: (projectId: string, documentId: string) => ProjectStoredPlanContent | null;
+  scopedRecordCount: () => number;
+  openedVersions: number[];
+};
+
+function fakePlanIndexedDb(): FakePlanIndexedDb {
+  const stores = new Map<string, Map<string, StoredPlanContent>>([
+    [PLAN_CONTENT_LEGACY_STORE, new Map()],
+  ]);
+  const keyPaths = new Map<string, string | string[]>([[PLAN_CONTENT_LEGACY_STORE, "documentId"]]);
+  const openedVersions: number[] = [];
+  const projectKey = (projectId: string, documentId: string) => JSON.stringify([projectId, documentId]);
+  const keyFor = (keyPath: string | string[], value: Record<string, unknown>) =>
+    typeof keyPath === "string"
+      ? String(value[keyPath])
+      : JSON.stringify(keyPath.map((field) => value[field]));
   const database = {
-    objectStoreNames: { contains: (name: string) => name === PLAN_CONTENT_STORE && storeCreated },
-    createObjectStore(name: string, options: { keyPath: string }) {
-      assert.equal(name, PLAN_CONTENT_STORE);
-      assert.equal(options.keyPath, "documentId");
-      storeCreated = true;
+    objectStoreNames: { contains: (name: string) => stores.has(name) },
+    createObjectStore(name: string, options: { keyPath: string | string[] }) {
+      assert.equal(name, PLAN_CONTENT_STORE, "the v2 upgrade adds only the project-scoped store");
+      assert.deepEqual(options.keyPath, ["projectId", "documentId"]);
+      assert.equal(stores.has(PLAN_CONTENT_LEGACY_STORE), true, "the v1 documents store must remain intact");
+      const records = new Map<string, StoredPlanContent>();
+      stores.set(name, records);
+      keyPaths.set(name, options.keyPath);
       return {};
     },
     close() {},
-    transaction(name: string, mode: IDBTransactionMode) {
-      assert.equal(name, PLAN_CONTENT_STORE);
+    transaction(names: string | string[], mode: IDBTransactionMode) {
+      const selectedStores = new Set(Array.isArray(names) ? names : [names]);
+      for (const name of selectedStores) assert.equal(stores.has(name), true, `store ${name} exists`);
       const writable = mode === "readwrite";
-      const working = writable ? new Map(records) : records;
+      const workingStores = new Map<string, Map<string, StoredPlanContent>>();
+      for (const name of selectedStores) {
+        const original = stores.get(name)!;
+        workingStores.set(name, writable ? new Map(original) : original);
+      }
       let pending = 0;
       let settled = false;
       let aborted = false;
@@ -74,7 +110,9 @@ function fakePlanIndexedDb() {
       const finish = () => queueMicrotask(() => {
         if (settled || aborted || pending !== 0) return;
         settled = true;
-        if (writable) records = working;
+        if (writable) {
+          for (const [name, records] of workingStores) stores.set(name, records);
+        }
         (transaction.oncomplete as (() => void) | null)?.();
       });
       const request = <T,>(operation: () => T) => {
@@ -99,18 +137,27 @@ function fakePlanIndexedDb() {
         return result;
       };
       transaction.objectStore = (storeName: string) => {
-        assert.equal(storeName, PLAN_CONTENT_STORE);
+        assert.equal(selectedStores.has(storeName), true, `store ${storeName} is in this transaction`);
+        const records = workingStores.get(storeName)!;
+        const keyPath = keyPaths.get(storeName)!;
         return {
-          get: (id: string) => request(() => {
-            const row = working.get(String(id));
+          get: (key: IDBValidKey) => request(() => {
+            const lookup = Array.isArray(key) ? JSON.stringify(key) : String(key);
+            const row = records.get(lookup);
             return row === undefined ? undefined : structuredClone(row);
           }),
-          add: (row: StoredPlanContent) => request(() => {
-            if (working.has(row.documentId)) throw new Error("ConstraintError");
-            working.set(row.documentId, structuredClone(row));
+          add: (row: StoredPlanContent & { projectId?: string }) => request(() => {
+            const key = keyFor(keyPath, row as unknown as Record<string, unknown>);
+            if (records.has(key)) throw new Error("ConstraintError");
+            records.set(key, structuredClone(row));
           }),
-          put: (row: StoredPlanContent) => request(() => { working.set(row.documentId, structuredClone(row)); }),
-          delete: (id: string) => request(() => { working.delete(String(id)); }),
+          put: (row: StoredPlanContent & { projectId?: string }) => request(() => {
+            const key = keyFor(keyPath, row as unknown as Record<string, unknown>);
+            records.set(key, structuredClone(row));
+          }),
+          delete: (key: IDBValidKey) => request(() => {
+            records.delete(Array.isArray(key) ? JSON.stringify(key) : String(key));
+          }),
         };
       };
       return transaction as unknown as IDBTransaction;
@@ -119,8 +166,9 @@ function fakePlanIndexedDb() {
   const factory = {
     open(name: string, version: number) {
       assert.equal(name, PLAN_CONTENT_DB);
-      assert.equal(version, 1);
-      const request: Record<string, unknown> = { result: null, error: null, onsuccess: null, onupgradeneeded: null, onerror: null, onblocked: null };
+      assert.equal(version, PLAN_CONTENT_DB_VERSION, "project-scoped storage upgrades the existing v1 database");
+      openedVersions.push(version);
+      const request: Record<string, unknown> = { result: null, error: null, onsuccess: null, onupgradeneeded: null, onerror: null, onblocked: null, oldVersion: 1 };
       queueMicrotask(() => {
         request.result = database;
         (request.onupgradeneeded as (() => void) | null)?.();
@@ -129,14 +177,32 @@ function fakePlanIndexedDb() {
       return request as unknown as IDBOpenDBRequest;
     },
   };
-  return factory as unknown as IDBFactory;
+  return {
+    factory: factory as unknown as IDBFactory,
+    seedLegacy(record) { stores.get(PLAN_CONTENT_LEGACY_STORE)!.set(record.documentId, structuredClone(record)); },
+    legacyRecord(documentId) {
+      const value = stores.get(PLAN_CONTENT_LEGACY_STORE)!.get(documentId);
+      return value === undefined ? null : structuredClone(value);
+    },
+    scopedRecord(projectId, documentId) {
+      const value = stores.get(PLAN_CONTENT_STORE)?.get(projectKey(projectId, documentId));
+      return value === undefined ? null : structuredClone(value) as ProjectStoredPlanContent;
+    },
+    scopedRecordCount: () => stores.get(PLAN_CONTENT_STORE)?.size ?? 0,
+    openedVersions,
+  };
 }
 
-async function withFakePlanIndexedDb<T>(run: () => Promise<T>): Promise<T> {
+/*
+ * The fake starts with a v1 `documents` store and models the v2 migration by
+ * preserving it while adding a compound-key `projectDocuments` store.
+ */
+async function withFakePlanIndexedDb<T>(run: (fake: FakePlanIndexedDb) => Promise<T>): Promise<T> {
+  const fake = fakePlanIndexedDb();
   const previous = Object.getOwnPropertyDescriptor(globalThis, "indexedDB");
-  Object.defineProperty(globalThis, "indexedDB", { configurable: true, value: fakePlanIndexedDb() });
+  Object.defineProperty(globalThis, "indexedDB", { configurable: true, value: fake.factory });
   try {
-    return await run();
+    return await run(fake);
   } finally {
     if (previous) Object.defineProperty(globalThis, "indexedDB", previous);
     else Reflect.deleteProperty(globalThis, "indexedDB");
@@ -188,6 +254,19 @@ function planContent(documentId: string, name: string, value: string): StoredPla
     sizeBytes: data.byteLength,
     sha256: createHash("sha256").update(source).digest("hex"),
     bytes: data,
+  };
+}
+
+function planRevision(content: StoredPlanContent, overrides: Partial<DocumentRevision> = {}): DocumentRevision {
+  return {
+    id: content.documentId,
+    name: content.name,
+    kind: content.kind,
+    importedAt: at,
+    pageCount: 1,
+    sha256: content.sha256,
+    source: "web",
+    ...overrides,
   };
 }
 
@@ -300,17 +379,18 @@ describe("plan source identity protection", () => {
     await withFakePlanIndexedDb(async () => {
       const store = createBrowserPlanStore();
       const original = planContent("shared-document-id", "plan.svg", "<svg>original</svg>");
-      await store.put(original);
-      await store.put(structuredClone(original));
+      await store.put(testProjectId, original);
+      await store.put(testProjectId, structuredClone(original));
 
       const conflicting = planContent("shared-document-id", "plan.svg", "<svg>different</svg>");
-      await assert.rejects(store.put(conflicting), /different plan source.*preserved/);
-      const saved = await store.get(original.documentId);
+      await assert.rejects(store.put(testProjectId, conflicting), /different plan source.*preserved/);
+      const saved = await store.get(testProjectId, planRevision(original));
       assert.equal(saved?.sha256, original.sha256);
       assert.deepEqual([...new Uint8Array(saved!.bytes)], [...new Uint8Array(original.bytes)]);
+      assert.equal(saved?.projectId, testProjectId);
 
-      await assert.rejects(store.put({ ...original, name: "renamed.svg" }), /different plan source.*preserved/);
-      const stillSaved = await store.get(original.documentId);
+      await assert.rejects(store.put(testProjectId, { ...original, name: "renamed.svg" }), /different plan source.*preserved/);
+      const stillSaved = await store.get(testProjectId, planRevision(original));
       assert.equal(stillSaved?.name, original.name);
       assert.equal(stillSaved?.sha256, original.sha256);
     });
@@ -337,8 +417,8 @@ describe("plan source identity protection", () => {
         tampered.binary.bytes.byteOffset,
         tampered.binary.bytes.byteOffset + tampered.binary.bytes.byteLength,
       ) as ArrayBuffer;
-      await assert.rejects(store.put({ ...tampered.binary, bytes: data }), /do not match their SHA-256 identity/);
-      assert.equal(await store.get(imported.revision.id), null);
+      await assert.rejects(store.put(testProjectId, { ...tampered.binary, bytes: data }), /do not match their SHA-256 identity/);
+      assert.equal(await store.get(testProjectId, imported.revision), null);
     });
   });
 
@@ -372,8 +452,8 @@ describe("plan source identity protection", () => {
       await withFakePlanIndexedDb(async () => {
         const store = createBrowserPlanStore();
         const rejected = { ...imported, revision: revision as typeof imported.revision };
-        await assert.rejects(persistImportedPlanContent(rejected, store), /revision|metadata|source/i, `case ${index}`);
-        assert.equal(await store.get(imported.revision.id), null, `case ${index} wrote no plan bytes`);
+        await assert.rejects(persistImportedPlanContent(rejected, testProjectId, store), /revision|metadata|source/i, `case ${index}`);
+        assert.equal(await store.get(testProjectId, imported.revision), null, `case ${index} wrote no plan bytes`);
       });
     }
   });
@@ -399,10 +479,10 @@ describe("plan source identity protection", () => {
     await withFakePlanIndexedDb(async () => {
       const store = createBrowserPlanStore();
       await assert.rejects(
-        persistImportedPlanContent(imported, store),
+        persistImportedPlanContent(imported, testProjectId, store),
         new RegExp(`exceeds the ${MAX_PLAN_PAGES}-page storage limit`),
       );
-      assert.equal(await store.get(imported.revision.id), null);
+      assert.equal(await store.get(testProjectId, imported.revision), null);
     });
   });
 
@@ -412,8 +492,8 @@ describe("plan source identity protection", () => {
 
     await withFakePlanIndexedDb(async () => {
       const store = createBrowserPlanStore();
-      await assert.rejects(persistImportedPlanContent(forged, store), /page count does not match its source/);
-      assert.equal(await store.get(imported.revision.id), null);
+      await assert.rejects(persistImportedPlanContent(forged, testProjectId, store), /page count does not match its source/);
+      assert.equal(await store.get(testProjectId, imported.revision), null);
     });
   });
 
@@ -488,11 +568,11 @@ describe("plan source identity protection", () => {
       const store = createBrowserPlanStore();
       const content = planContent("snapshot-document-id", "plan.svg", "<svg>original snapshot</svg>");
       const originalBytes = new Uint8Array(content.bytes.slice(0));
-      const save = store.put(content);
+      const save = store.put(testProjectId, content);
       new Uint8Array(content.bytes)[0] ^= 0xff;
       await save;
 
-      const stored = await store.get(content.documentId);
+      const stored = await store.get(testProjectId, planRevision(content));
       assert.deepEqual([...new Uint8Array(stored!.bytes)], [...originalBytes]);
       assert.equal(stored?.sha256, createHash("sha256").update(originalBytes).digest("hex"));
     });
@@ -502,8 +582,8 @@ describe("plan source identity protection", () => {
     await withFakePlanIndexedDb(async () => {
       const store = createBrowserPlanStore();
       const content = planContent("mime-document-id", "plan.svg", "<svg>mime</svg>");
-      await assert.rejects(store.put({ ...content, mimeType: "application/pdf" }), /record is invalid/);
-      assert.equal(await store.get(content.documentId), null);
+      await assert.rejects(store.put(testProjectId, { ...content, mimeType: "application/pdf" }), /record is invalid/);
+      assert.equal(await store.get(testProjectId, planRevision(content)), null);
     });
   });
 
@@ -521,16 +601,16 @@ describe("plan source identity protection", () => {
 
     await withFakePlanIndexedDb(async () => {
       const store = createBrowserPlanStore();
-      await assert.rejects(persistImportedPlanContent(forged, store), /declared file format/);
-      assert.equal(await store.get(imported.revision.id), null);
+      await assert.rejects(persistImportedPlanContent(forged, testProjectId, store), /declared file format/);
+      assert.equal(await store.get(testProjectId, imported.revision), null);
 
       const wrongExtension = {
         ...imported,
         revision: { ...imported.revision, name: "claimed.pdf" },
         binary: { ...imported.binary, name: "claimed.pdf" },
       };
-      await assert.rejects(persistImportedPlanContent(wrongExtension, store), /declared file format/);
-      assert.equal(await store.get(imported.revision.id), null);
+      await assert.rejects(persistImportedPlanContent(wrongExtension, testProjectId, store), /declared file format/);
+      assert.equal(await store.get(testProjectId, imported.revision), null);
     });
   });
 
@@ -550,11 +630,130 @@ describe("plan source identity protection", () => {
           useStudio.setState({ job: { ...useStudio.getState().job } });
           release();
           await assert.rejects(saving, /workbench changed while the source was checked/);
-          assert.equal(await store.get(imported.revision.id), null);
+          assert.equal(await store.get(testProjectId, imported.revision), null);
         });
       });
     } finally {
       useStudio.setState(previousState, true);
     }
+  });
+});
+
+describe("project-scoped plan content", () => {
+  it("isolates different bytes that reuse a document ID across projects", async () => {
+    await withFakePlanIndexedDb(async () => {
+      const store = createBrowserPlanStore();
+      const projectA = planContent("reused-document-id", "same-name.svg", '<svg xmlns="http://www.w3.org/2000/svg"><text>A</text></svg>');
+      const projectB = planContent("reused-document-id", "same-name.svg", '<svg xmlns="http://www.w3.org/2000/svg"><text>B</text></svg>');
+
+      await store.put("project-a", projectA);
+      await store.put("project-b", projectB);
+
+      const savedA = await store.get("project-a", planRevision(projectA));
+      const savedB = await store.get("project-b", planRevision(projectB));
+      assert.equal(savedA?.sha256, projectA.sha256);
+      assert.equal(savedB?.sha256, projectB.sha256);
+      assert.equal(savedA?.projectId, "project-a");
+      assert.equal(savedB?.projectId, "project-b");
+      assert.deepEqual(new Uint8Array(savedA!.bytes), new Uint8Array(projectA.bytes));
+      assert.deepEqual(new Uint8Array(savedB!.bytes), new Uint8Array(projectB.bytes));
+    });
+  });
+
+  it("rejects conflicting content within one project and preserves the first source", async () => {
+    await withFakePlanIndexedDb(async () => {
+      const store = createBrowserPlanStore();
+      const original = planContent("same-project-document", "plan.svg", '<svg xmlns="http://www.w3.org/2000/svg"><text>first</text></svg>');
+      const conflict = planContent("same-project-document", "plan.svg", '<svg xmlns="http://www.w3.org/2000/svg"><text>second</text></svg>');
+
+      await store.put("project-one", original);
+      await assert.rejects(store.put("project-one", conflict));
+
+      const saved = await store.get("project-one", planRevision(original));
+      assert.equal(saved?.sha256, original.sha256);
+      assert.equal(saved?.projectId, "project-one");
+      assert.deepEqual(new Uint8Array(saved!.bytes), new Uint8Array(original.bytes));
+    });
+  });
+
+  it("removes one project's document without deleting another project's matching ID", async () => {
+    await withFakePlanIndexedDb(async () => {
+      const store = createBrowserPlanStore();
+      const projectA = planContent("shared-document-id", "a.svg", '<svg xmlns="http://www.w3.org/2000/svg"><text>project a</text></svg>');
+      const projectB = planContent("shared-document-id", "b.svg", '<svg xmlns="http://www.w3.org/2000/svg"><text>project b</text></svg>');
+      await store.put("project-a", projectA);
+      await store.put("project-b", projectB);
+
+      await store.remove("project-a", projectA.documentId);
+
+      assert.equal(await store.get("project-a", planRevision(projectA)), null);
+      const savedB = await store.get("project-b", planRevision(projectB));
+      assert.equal(savedB?.sha256, projectB.sha256);
+      assert.deepEqual(new Uint8Array(savedB!.bytes), new Uint8Array(projectB.bytes));
+    });
+  });
+
+  it("promotes an exact legacy record once and leaves the v1 row available", async () => {
+    await withFakePlanIndexedDb(async (fake) => {
+      const store = createBrowserPlanStore();
+      const legacy = planContent("legacy-document-id", "legacy.svg", '<svg xmlns="http://www.w3.org/2000/svg"><text>legacy</text></svg>');
+      fake.seedLegacy(legacy);
+
+      const expected = planRevision(legacy);
+      const firstRead = await store.get("project-from-v1", expected);
+      const retryRead = await store.get("project-from-v1", expected);
+
+      assert.equal(firstRead?.sha256, legacy.sha256);
+      assert.equal(firstRead?.projectId, "project-from-v1");
+      assert.deepEqual(new Uint8Array(firstRead!.bytes), new Uint8Array(legacy.bytes));
+      assert.equal(retryRead?.sha256, legacy.sha256);
+      assert.equal(retryRead?.projectId, "project-from-v1");
+      assert.equal(fake.scopedRecordCount(), 1, "repeated reads must not create duplicate scoped copies");
+      assert.deepEqual(fake.scopedRecord("project-from-v1", legacy.documentId)?.bytes, legacy.bytes);
+      assert.deepEqual(fake.legacyRecord(legacy.documentId)?.bytes, legacy.bytes, "the v1 row remains intact after promotion");
+      assert.deepEqual(fake.openedVersions, [2]);
+    });
+  });
+
+  it("does not promote a legacy row when revision hash or metadata disagrees", async () => {
+    const mutations: Array<[string, (revision: DocumentRevision) => DocumentRevision]> = [
+      ["revision hash", (revision) => ({ ...revision, sha256: "f".repeat(64) })],
+      ["revision filename", (revision) => ({ ...revision, name: "different.svg" })],
+      ["revision page count", (revision) => ({ ...revision, pageCount: 2 })],
+    ];
+
+    for (const [label, mutateRevision] of mutations) {
+      await withFakePlanIndexedDb(async (fake) => {
+        const store = createBrowserPlanStore();
+        const legacy = planContent("legacy-mismatch-id", "legacy.svg", '<svg xmlns="http://www.w3.org/2000/svg"><text>legacy</text></svg>');
+        fake.seedLegacy(legacy);
+
+        const result = await store.get("project-mismatch", mutateRevision(planRevision(legacy)));
+
+        assert.equal(result, null, `${label} mismatch must not return legacy bytes`);
+        assert.equal(fake.scopedRecordCount(), 0, `${label} mismatch must not create a scoped copy`);
+        assert.equal(fake.legacyRecord(legacy.documentId)?.sha256, legacy.sha256, `${label} mismatch must retain the legacy row`);
+      });
+    }
+  });
+
+  it("does not promote legacy bytes whose actual digest disagrees with stored metadata", async () => {
+    await withFakePlanIndexedDb(async (fake) => {
+      const store = createBrowserPlanStore();
+      const original = planContent("tampered-legacy-id", "legacy.svg", '<svg xmlns="http://www.w3.org/2000/svg"><text>original</text></svg>');
+      const tamperedBytes = bytes('<svg xmlns="http://www.w3.org/2000/svg"><text>tampered</text></svg>');
+      assert.equal(tamperedBytes.byteLength, original.sizeBytes, "fixture changes bytes without changing recorded size");
+      fake.seedLegacy({
+        ...original,
+        bytes: tamperedBytes.buffer.slice(tamperedBytes.byteOffset, tamperedBytes.byteOffset + tamperedBytes.byteLength) as ArrayBuffer,
+      });
+
+      const result = await store.get("project-tampered", planRevision(original));
+
+      assert.equal(result, null);
+      assert.equal(fake.scopedRecordCount(), 0);
+      assert.equal(fake.legacyRecord(original.documentId)?.sha256, original.sha256, "a failed promotion does not delete or repair the legacy row");
+      assert.deepEqual(new Uint8Array(fake.legacyRecord(original.documentId)!.bytes), tamperedBytes);
+    });
   });
 });

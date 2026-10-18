@@ -489,7 +489,8 @@ export async function captureBrowserBackup(name: string): Promise<BackupSummary>
   if (!state.persistenceHydrated || state.hydrationStatus !== "ready") throw Error("Wait for the workspace to finish restoring before saving a backup.");
   if (state.persistenceError || state.bomPersistenceError || state.inventoryPersistenceError) throw Error("Resolve the workspace's save errors before creating a backup, so no working data is omitted.");
   const plans = createBrowserPlanStore(), photos = createBrowserPhotoStore();
-  const value = await captureProjectBackup(state.job, name, { records: readBackupRecords, plan: id => plans.get(id), photo: id => photos.get(id), currentJob: () => useStudio.getState().job });
+  const value = await captureProjectBackup(state.job, name, { records: readBackupRecords,
+    plan: (projectId, revision) => plans.get(projectId, revision), photo: id => photos.get(id), currentJob: () => useStudio.getState().job });
   return storeProjectBackup(value);
 }
 

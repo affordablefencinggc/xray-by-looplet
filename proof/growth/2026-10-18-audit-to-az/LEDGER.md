@@ -57,6 +57,15 @@ Depends on: SC-01; preserves source identity invariants.
 Notes: `MAX_PLAN_PAGES` is enforced both for ordinary imports and for plans embedded in portable project backups. The restore-port regression proves the invalid backup is rejected before IndexedDB opens; a direct fake-IndexedDB transaction `add`-count assertion remains outside this sub-slice.
 Checkpoint name: `plan-store-integrity` (Daniel supplied).
 
+#### SC-03b — Project-scoped plan bytes and active-source isolation [implementation, focused checks, targeted browser journey, Jev approved]
+
+DONE (machine): plan bytes now use a project/document composite key in a v2 IndexedDB store. The v1 globally keyed store is preserved; legacy content is promoted only when actual bytes and metadata match the exact requested project revision. Import, load, delete, backup/preflight, restore and active runtime source/model state carry project identity. Current and target backup namespaces remain separate when document IDs repeat. Focused tests 114/114, TypeScript, and `git diff --check` pass.
+DONE (browser): seven checks pass in a fresh isolated browser context with synthetic SVGs only: import Project A, reuse its document ID with different bytes in Project B, confirm scoped reads, reload Project B, export its archive, review and restore it, and confirm Project A remains intact. Browser errors: 0. Five screenshots were visually inspected.
+Files: scoped storage contract/implementation and tests, project-aware store/runtime and tests, backup/preflight/restore callers and tests, `PROFESSIONAL-A-Z-CHECKLIST.md` notes for B-04/B-09, `proof/growth/2026-10-18-audit-to-az/steps/SC-03b.md`, focused/typecheck/full-suite logs, browser harness/report/screenshots, and `walkthrough.md`.
+Depends on: SC-03a; preserves the same source-identity checks.
+Limits: the legacy store remains global and unassigned rows are not guessed into projects. Five broader source-suite tests still fail because they read the absent `public/models/fixture/source-building.json` (`ENOENT`); 2,300/2,305 passed. The missing fixture was not restored or recreated. Browser evidence covers one isolated synthetic workflow, not cross-browser/device behavior, competing-tab concurrency, a same-project drawing switch, or every import/project/archive/restore surface. Drawing register, relations, revision lineage/comparison and other SC-03 work remain open.
+Checkpoint: Daniel supplied `project-plan-isolation`; Jev approved the exact reviewed snapshot on 2026-10-18. SC-03 remains pending.
+
 ### SC-04 — Calibration, takeoff reconciliation, and evidence exports [pending]
 
 DONE (machine/human): per-sheet calibration, fragmented/duplicate/missing geometry reconciliation, trade classification, quantity provenance and itemized evidence exports; no unsupported quantity promoted to verified.

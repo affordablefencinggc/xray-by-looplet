@@ -2,9 +2,12 @@ import {
   MAX_PLAN_BYTES,
   MAX_PLAN_PAGES,
   PLAN_CONTENT_DB,
+  PLAN_CONTENT_DB_VERSION,
+  PLAN_CONTENT_LEGACY_STORE,
   PLAN_CONTENT_STORE,
   type ImportedPlan,
   type PlanContentStore,
+  type ProjectStoredPlanContent,
   type StoredPlanContent,
   type SupportedPlanKind,
 } from "./documentContract.ts";
@@ -125,14 +128,16 @@ export async function validateImportedPlan(imported: ImportedPlan): Promise<Impo
 /** Validate before writing, with a hook for the workbench's stale-selection guard. */
 export async function persistImportedPlanContent(
   imported: ImportedPlan,
+  projectId: string,
   store: PlanContentStore,
   beforeWrite?: (validated: ImportedPlan) => void,
 ): Promise<ImportedPlan> {
+  if (!isValidProjectId(projectId)) throw new Error("Could not save plan content: the project identity is invalid.");
   const validated = await validateImportedPlan(imported);
   const { binary } = validated;
   const source = binary.bytes;
   const bytes = source.buffer.slice(source.byteOffset, source.byteOffset + source.byteLength) as ArrayBuffer;
-  await store.put({
+  await store.put(projectId, {
     documentId: binary.documentId,
     name: binary.name,
     kind: binary.kind,
@@ -379,10 +384,14 @@ export function createBrowserPlanStore(): PlanContentStore {
     }
     if (database) return database;
     database = new Promise<IDBDatabase>((resolve, reject) => {
-      const request = globalThis.indexedDB.open(PLAN_CONTENT_DB, 1);
+      const request = globalThis.indexedDB.open(PLAN_CONTENT_DB, PLAN_CONTENT_DB_VERSION);
       request.onupgradeneeded = () => {
+        // Preserve v1's globally keyed originals. New writes use a separate project namespace.
+        if (!request.result.objectStoreNames.contains(PLAN_CONTENT_LEGACY_STORE)) {
+          request.result.createObjectStore(PLAN_CONTENT_LEGACY_STORE, { keyPath: "documentId" });
+        }
         if (!request.result.objectStoreNames.contains(PLAN_CONTENT_STORE)) {
-          request.result.createObjectStore(PLAN_CONTENT_STORE, { keyPath: "documentId" });
+          request.result.createObjectStore(PLAN_CONTENT_STORE, { keyPath: ["projectId", "documentId"] });
         }
       };
       request.onsuccess = () => {
@@ -403,6 +412,7 @@ export function createBrowserPlanStore(): PlanContentStore {
   };
 
   const transact = async <T>(
+    storeName: string,
     mode: IDBTransactionMode,
     operation: string,
     issue: (store: IDBObjectStore, setResult: (value: T) => void, abort: (error: Error) => void) => void,
@@ -412,7 +422,7 @@ export function createBrowserPlanStore(): PlanContentStore {
       let result: T;
       let failed = false;
       let abortReason: Error | null = null;
-      const transaction = db.transaction(PLAN_CONTENT_STORE, mode);
+      const transaction = db.transaction(storeName, mode);
       const fail = () => {
         if (failed) return;
         failed = true;
@@ -425,7 +435,7 @@ export function createBrowserPlanStore(): PlanContentStore {
       };
       try {
         issue(
-          transaction.objectStore(PLAN_CONTENT_STORE),
+          transaction.objectStore(storeName),
           (value) => { result = value; },
           (error) => {
             abortReason = error;
@@ -440,65 +450,104 @@ export function createBrowserPlanStore(): PlanContentStore {
     });
   };
 
+  const putScoped = async (projectId: string, content: StoredPlanContent, beforeWrite?: () => void) => {
+    if (!isValidProjectId(projectId)) throw new Error("Could not save plan content: the project identity is invalid.");
+    if (!isStoredPlanContent(content)) throw new Error("Could not save plan content: the plan content record is invalid");
+    // Snapshot every field and the bytes before hashing. Never persist a later view of caller-owned memory.
+    const snapshot: StoredPlanContent = { ...content, bytes: content.bytes.slice(0) };
+    if (await hashBytes(new Uint8Array(snapshot.bytes)) !== snapshot.sha256) {
+      throw new Error("Could not save plan content: the plan bytes do not match their SHA-256 identity");
+    }
+    const scopedSnapshot: ProjectStoredPlanContent = { ...snapshot, projectId };
+    await transact<void>(PLAN_CONTENT_STORE, "readwrite", "save", (store, setResult, abort) => {
+      const key = [projectId, snapshot.documentId];
+      const request = store.get(key);
+      request.onsuccess = () => {
+        try {
+          // Check after all asynchronous work, immediately before deciding whether to add bytes.
+          beforeWrite?.();
+        } catch (error) {
+          abort(error instanceof Error ? error : new Error(String(error)));
+          return;
+        }
+        const existing = request.result as ProjectStoredPlanContent | undefined;
+        if (existing === undefined) {
+          store.add(scopedSnapshot);
+          setResult(undefined);
+        } else if (sameStoredPlanContent(existing, scopedSnapshot)) {
+          setResult(undefined);
+        } else {
+          abort(new Error("A different plan source already uses this document ID in this project. The saved source was preserved."));
+        }
+      };
+    });
+  };
+
   return {
-    async get(documentId) {
-      return transact<StoredPlanContent | null>("readonly", "read", (store, setResult) => {
-        const request = store.get(documentId);
-        request.onsuccess = () => {
-          const value = request.result as StoredPlanContent | undefined;
-          if (value === undefined) {
-            setResult(null);
-            return;
-          }
-          if (!isStoredPlanContent(value)) {
-            request.transaction?.abort();
-            return;
-          }
-          setResult({ ...value, bytes: value.bytes.slice(0) });
-        };
+    async get(projectId, expected) {
+      if (!isValidProjectId(projectId)) throw new Error("Could not read plan content: the project identity is invalid.");
+      const parsedRevision = documentRevisionSchema.safeParse(expected);
+      if (!parsedRevision.success || !isUsablePlanRevision(parsedRevision.data)) return null;
+      const revision = parsedRevision.data;
+
+      const scoped = await transact<unknown | undefined>(PLAN_CONTENT_STORE, "readonly", "read", (store, setResult) => {
+        const request = store.get([projectId, revision.id]);
+        request.onsuccess = () => setResult(request.result);
       });
-    },
-    async put(content, beforeWrite) {
-      if (!isStoredPlanContent(content)) throw new Error("Could not save plan content: the plan content record is invalid");
-      // Snapshot every field and the bytes before hashing. Never persist a later view of caller-owned memory.
-      const snapshot: StoredPlanContent = { ...content, bytes: content.bytes.slice(0) };
-      if (await hashBytes(new Uint8Array(snapshot.bytes)) !== snapshot.sha256) {
-        throw new Error("Could not save plan content: the plan bytes do not match their SHA-256 identity");
+      if (scoped !== undefined) {
+        if (!isProjectStoredPlanContent(scoped, projectId) || !matchesRevision(scoped, revision)) return null;
+        return { ...scoped, bytes: scoped.bytes.slice(0) };
       }
-      await transact<void>("readwrite", "save", (store, setResult, abort) => {
-        const request = store.get(snapshot.documentId);
-        request.onsuccess = () => {
-          try {
-            // Check after all asynchronous work, immediately before deciding whether to add bytes.
-            beforeWrite?.();
-          } catch (error) {
-            abort(error instanceof Error ? error : new Error(String(error)));
-            return;
-          }
-          const existing = request.result as StoredPlanContent | undefined;
-          if (existing === undefined) {
-            store.add(snapshot);
-            setResult(undefined);
-          } else if (sameStoredPlanContent(existing, snapshot)) {
-            setResult(undefined);
-          } else {
-            abort(new Error("A different plan source already uses this document ID. The saved source was preserved."));
-          }
-        };
+
+      // v1 rows have no project owner. Promote only when their actual bytes validate
+      // against this project's exact document revision; leave the legacy row intact.
+      const legacy = await transact<unknown | undefined>(PLAN_CONTENT_LEGACY_STORE, "readonly", "read legacy source", (store, setResult) => {
+        const request = store.get(revision.id);
+        request.onsuccess = () => setResult(request.result);
       });
+      if (!isStoredPlanContent(legacy)) return null;
+
+      let validated: ImportedPlan;
+      try {
+        validated = await validateImportedPlan({
+          revision,
+          binary: { ...legacy, bytes: new Uint8Array(legacy.bytes.slice(0)) },
+          takeoff: null,
+          note: "Promoted a verified legacy plan into this project's storage.",
+        });
+      } catch {
+        return null;
+      }
+      const bytes = validated.binary.bytes;
+      const content: StoredPlanContent = {
+        documentId: validated.binary.documentId,
+        name: validated.binary.name,
+        kind: validated.binary.kind,
+        mimeType: validated.binary.mimeType,
+        sizeBytes: validated.binary.sizeBytes,
+        sha256: validated.binary.sha256,
+        bytes: bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer,
+      };
+      await putScoped(projectId, content);
+      return { ...content, projectId, bytes: content.bytes.slice(0) };
     },
-    async remove(documentId) {
-      await transact<void>("readwrite", "remove", (store, setResult) => {
-        store.delete(documentId);
+    put: putScoped,
+    async remove(projectId, documentId) {
+      if (!isValidProjectId(projectId) || typeof documentId !== "string" || !documentId) {
+        throw new Error("Could not remove plan content: the project or document identity is invalid.");
+      }
+      await transact<void>(PLAN_CONTENT_STORE, "readwrite", "remove", (store, setResult) => {
+        store.delete([projectId, documentId]);
         setResult(undefined);
       });
     },
   };
 }
 
-function sameStoredPlanContent(left: unknown, right: StoredPlanContent): boolean {
-  if (!isStoredPlanContent(left)) return false;
+function sameStoredPlanContent(left: unknown, right: ProjectStoredPlanContent): boolean {
+  if (!isProjectStoredPlanContent(left, right.projectId)) return false;
   if (
+    left.projectId !== right.projectId ||
     left.documentId !== right.documentId ||
     left.name !== right.name ||
     left.kind !== right.kind ||
@@ -509,6 +558,36 @@ function sameStoredPlanContent(left: unknown, right: StoredPlanContent): boolean
   const a = new Uint8Array(left.bytes);
   const b = new Uint8Array(right.bytes);
   return a.length === b.length && a.every((byte, index) => byte === b[index]);
+}
+
+function isProjectStoredPlanContent(value: unknown, projectId: string): value is ProjectStoredPlanContent {
+  return isStoredPlanContent(value) && (value as ProjectStoredPlanContent).projectId === projectId;
+}
+
+function isValidProjectId(projectId: unknown): projectId is string {
+  return typeof projectId === "string" && projectId.trim().length > 0 && projectId.length <= 300;
+}
+
+function isUsablePlanRevision(revision: DocumentRevision): boolean {
+  return (
+    revision.source !== "sample" &&
+    (revision.kind === "pdf" || revision.kind === "dxf" || revision.kind === "svg" || revision.kind === "dwg") &&
+    revision.sha256 !== null &&
+    revision.pageCount !== null &&
+    revision.pageCount <= MAX_PLAN_PAGES &&
+    (revision.cadView === undefined || revision.kind === "dxf")
+  );
+}
+
+function matchesRevision(content: StoredPlanContent, revision: DocumentRevision): boolean {
+  return (
+    content.documentId === revision.id &&
+    content.name === revision.name &&
+    content.kind === revision.kind &&
+    content.sha256 === revision.sha256 &&
+    isPlanMimeType(content.kind, content.mimeType) &&
+    content.bytes.byteLength === content.sizeBytes
+  );
 }
 
 function isStoredPlanContent(value: unknown): value is StoredPlanContent {

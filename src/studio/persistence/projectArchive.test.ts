@@ -17,7 +17,7 @@ async function fixture(withDrawing = true) {
   const records = emptyBackupRecords(); records.architecture = JSON.stringify(demonstration(job.id));
   const backup = await captureProjectBackup(job, "Portable issue", {
     currentJob: () => job, records: async () => records, photo: async () => null,
-    plan: async () => ({ ...plan.binary, bytes: Uint8Array.from(original).buffer }),
+    plan: async (projectId) => ({ ...plan.binary, projectId, bytes: Uint8Array.from(original).buffer }),
   });
   return { backup, original, archive: await createProjectArchive(backup, "Declared client") };
 }
@@ -57,7 +57,7 @@ describe("SC-15 portable ZIP container", () => {
       currentJob: () => job,
       records: async () => records,
       photo: async () => null,
-      plan: async () => ({ ...plan.binary, bytes: original.buffer.slice(original.byteOffset, original.byteOffset + original.byteLength) as ArrayBuffer }),
+      plan: async (projectId) => ({ ...plan.binary, projectId, bytes: original.buffer.slice(original.byteOffset, original.byteOffset + original.byteLength) as ArrayBuffer }),
     });
     const archive = await createProjectArchive(backup, "Declared client");
     const files = unzipSync(archive.bytes);

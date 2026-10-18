@@ -25,7 +25,7 @@ import {
   prepareDocumentSelection,
 } from "./documentWorkspaces.ts";
 import { FENCING_JOB_STORAGE_KEY, loadOrCreateBrowserProject, saveFencingJob, type JobPersistenceResult } from "./persistence.ts";
-import type { ImportedPlan, PlanBinary, StoredPlanContent } from "./documentContract.ts";
+import type { ImportedPlan, PlanBinary, ProjectStoredPlanContent, StoredPlanContent } from "./documentContract.ts";
 import { polygonProblem } from "./polygon.ts";
 import {
   addTakeoffItem as addItemToList,
@@ -223,6 +223,8 @@ type StudioState = {
   photoPreviewUrls: Record<string, string>;
   photoError: string | null;
   activePlanBinary: PlanBinary | null;
+  /** Project that owns the loaded bytes; document IDs alone are not a project boundary. */
+  activePlanProjectId: string | null;
   documentError: string | null;
   persistenceError: string | null;
   persistenceHydrated: boolean;
@@ -953,13 +955,15 @@ function markupsFromJob(job: FencingJob): Markup[] {
   ];
 }
 
-function planBinary(content: StoredPlanContent): PlanBinary {
-  return { ...content, bytes: new Uint8Array(content.bytes.slice(0)) };
+function planBinary(content: StoredPlanContent | ProjectStoredPlanContent): PlanBinary {
+  const { projectId: _projectId, ...binary } = content as StoredPlanContent & { projectId?: string };
+  return { ...binary, bytes: new Uint8Array(content.bytes.slice(0)) };
 }
 
 export async function verifyStoredPlanContent(
-  content: StoredPlanContent | null,
+  content: StoredPlanContent | ProjectStoredPlanContent | null,
   document: FencingJob["documents"][number],
+  expectedProjectId?: string,
 ): Promise<PlanBinary> {
   if (!content)
     throw new Error(
@@ -968,6 +972,8 @@ export async function verifyStoredPlanContent(
   if (document.sha256 === null)
     throw new Error(`${document.name} has no canonical SHA-256 metadata.`);
   if (
+    (expectedProjectId !== undefined &&
+      (!("projectId" in content) || content.projectId !== expectedProjectId)) ||
     content.documentId !== document.id ||
     content.name !== document.name ||
     content.kind !== document.kind ||
@@ -1091,6 +1097,7 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
   photoPreviewUrls: {},
   photoError: null,
   activePlanBinary: null,
+  activePlanProjectId: null,
   documentError: null,
   persistenceError: null,
   persistenceHydrated: false,
@@ -1588,25 +1595,51 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
   setPlanName: (name) => set({ planName: name }),
   selectDocument: async (documentId) => {
     const before = get();
-    if (documentId === before.job.activeDocumentId && before.activePlanBinary) return;
+    if (before.pending.length || before.calibrationCapture)
+      throw Error("Finish or cancel the current trace or calibration before switching plans.");
+    if (!before.job.documents.some((document) => document.id === documentId && document.source !== "sample"))
+      throw Error("The selected source plan is unavailable.");
+    if (
+      documentId === before.job.activeDocumentId &&
+      before.activePlanBinary &&
+      before.activePlanProjectId === before.job.id &&
+      before.activePlanBinary.documentId === documentId
+    ) return;
     const version = ++documentSelectionVersion;
+    set({
+      activePlanBinary: null,
+      activePlanProjectId: null,
+      designedBuilding: null,
+      designedBuildingScope: null,
+      planName: null,
+      takeoff: null,
+      documentError: null,
+      assetReadiness: {
+        ...get().assetReadiness,
+        document: { state: "loading", message: null },
+      },
+    });
     const unchanged = () =>
       version === documentSelectionVersion &&
       get().job === before.job &&
       get().sheet === before.sheet &&
       get().pending === before.pending &&
       get().calibrationCapture === before.calibrationCapture;
-    const prepared = await prepareDocumentSelection(
-      before,
-      documentId,
-      async (document) =>
-        verifyStoredPlanContent(await createBrowserPlanStore().get(document.id), document),
-      unchanged,
-    );
     const photoPreviewUrls: Record<string, string> = {};
-    const photoReadiness: RuntimeAssetReadiness["photos"] = {};
-    const messages: string[] = [];
     try {
+      const prepared = await prepareDocumentSelection(
+        before,
+        documentId,
+        async (document) =>
+          verifyStoredPlanContent(
+            await createBrowserPlanStore().get(before.job.id, document),
+            document,
+            before.job.id,
+          ),
+        unchanged,
+      );
+      const photoReadiness: RuntimeAssetReadiness["photos"] = {};
+      const messages: string[] = [];
       if (prepared.job.photos.length) {
         const contents = await createBrowserPhotoStore().list();
         const byId = new Map(contents.map((item) => [item.id, item]));
@@ -1636,6 +1669,7 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
       set({
         job,
         activePlanBinary: prepared.binary,
+        activePlanProjectId: before.job.id,
         planName: prepared.binary.name,
         sheet,
         currentCalibration: calibration,
@@ -1663,12 +1697,31 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
       for (const url of Object.values(before.photoPreviewUrls)) URL.revokeObjectURL(url);
     } catch (error) {
       for (const url of Object.values(photoPreviewUrls)) URL.revokeObjectURL(url);
+      const current = get();
+      if (version === documentSelectionVersion && current.job.id === before.job.id) {
+        const message = error instanceof Error ? error.message : String(error);
+        set({
+          activePlanBinary: null,
+          activePlanProjectId: null,
+          designedBuilding: null,
+          designedBuildingScope: null,
+          documentError: message,
+          assetReadiness: {
+            ...current.assetReadiness,
+            document: {
+              state: /missing/i.test(message) ? "missing" : "corrupt",
+              message,
+            },
+          },
+        });
+      }
       throw error;
     }
   },
   importPlan: async (imported) => {
+    const before = get();
+    let selectionVersion: number | null = null;
     try {
-      const before = get();
       if (before.pending.length || before.calibrationCapture)
         throw Error(
           "Finish or cancel the current trace or calibration before opening another plan.",
@@ -1676,8 +1729,23 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
       if (before.job.documents.some((item) => item.id === imported.revision.id))
         throw Error("This source ID already exists. Select the saved plan instead.");
       const version = ++documentSelectionVersion;
+      selectionVersion = version;
+      set({
+        activePlanBinary: null,
+        activePlanProjectId: null,
+        designedBuilding: null,
+        designedBuildingScope: null,
+        planName: null,
+        takeoff: null,
+        documentError: null,
+        assetReadiness: {
+          ...get().assetReadiness,
+          document: { state: "loading", message: null },
+        },
+      });
       const validated = await persistImportedPlanContent(
         imported,
+        before.job.id,
         createBrowserPlanStore(),
         () => {
           if (
@@ -1702,6 +1770,7 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
         );
       set((state) => ({
         activePlanBinary: validated.binary,
+        activePlanProjectId: before.job.id,
         documentError: null,
         planName: validated.revision.name,
         takeoff: validated.takeoff,
@@ -1730,7 +1799,24 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
       for (const url of Object.values(before.photoPreviewUrls)) URL.revokeObjectURL(url);
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
-      set({ documentError: message });
+      if (selectionVersion !== null && selectionVersion === documentSelectionVersion && get().job.id === before.job.id) {
+        set({
+          activePlanBinary: null,
+          activePlanProjectId: null,
+          designedBuilding: null,
+          designedBuildingScope: null,
+          documentError: message,
+          assetReadiness: {
+            ...get().assetReadiness,
+            document: {
+              state: /missing/i.test(message) ? "missing" : "corrupt",
+              message,
+            },
+          },
+        });
+      } else if (selectionVersion === null && get().job.id === before.job.id) {
+        set({ documentError: message });
+      }
       throw error;
     }
   },
@@ -2851,7 +2937,22 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
     if (get().persistenceHydrated) return Promise.resolve();
     if (hydrationFlight) return hydrationFlight;
     // A drawing in progress belongs to the project that was open; it must not complete in the next one.
-    set({ hydrationStatus: "loading", persistenceError: null, persistenceRecoveryBlocked: true, lastSavedJobRevision: null, lastSavedJobRaw: null, tool: "none", pending: [] });
+    ++documentSelectionVersion;
+    set({
+      hydrationStatus: "loading",
+      persistenceError: null,
+      persistenceRecoveryBlocked: true,
+      lastSavedJobRevision: null,
+      lastSavedJobRaw: null,
+      tool: "none",
+      pending: [],
+      activePlanBinary: null,
+      activePlanProjectId: null,
+      designedBuilding: null,
+      designedBuildingScope: null,
+      planName: null,
+      takeoff: null,
+    });
     hydrationFlight = (async () => {
       await Promise.resolve();
       const staleUrls = get().photoPreviewUrls;
@@ -2957,6 +3058,9 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
         photoPreviewUrls: {},
         photoError: null,
         activePlanBinary: null,
+        activePlanProjectId: null,
+        designedBuilding: null,
+        designedBuildingScope: null,
         documentError: null,
         planName:
           job.documents.find((document) => document.id === job.activeDocumentId)?.name ?? null,
@@ -3002,8 +3106,9 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
       } else {
         try {
           activePlanBinary = await verifyStoredPlanContent(
-            await createBrowserPlanStore().get(activeDocument.id),
+            await createBrowserPlanStore().get(job.id, activeDocument),
             activeDocument,
+            job.id,
           );
           assetReadiness.document = { state: "ready", message: null };
         } catch (error) {
@@ -3015,12 +3120,20 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
         }
       }
 
+      const finalState = get();
+      const sourceStillCurrent =
+        finalState.job.id === job.id && finalState.job.activeDocumentId === job.activeDocumentId;
       set({
         photoPreviewUrls,
         photoError: photoMessages.length > 0 ? photoMessages.join(" ") : null,
-        activePlanBinary,
-        documentError,
-        assetReadiness,
+        activePlanBinary: sourceStillCurrent ? activePlanBinary : finalState.activePlanBinary,
+        activePlanProjectId: sourceStillCurrent
+          ? activePlanBinary ? job.id : null
+          : finalState.activePlanProjectId,
+        documentError: sourceStillCurrent ? documentError : finalState.documentError,
+        assetReadiness: sourceStillCurrent
+          ? assetReadiness
+          : { ...assetReadiness, document: finalState.assetReadiness.document },
         persistenceHydrated: true,
         hydrationStatus: "ready",
         persistenceRecoveryBlocked: false,
@@ -3068,6 +3181,59 @@ useStudio.subscribe((state, previous) => {
   if (state.job === previous.job) return;
   const next = reconcileBomStateForJob(state.bomState, state.job);
   if (next !== state.bomState) useStudio.setState({ bomState: next });
+});
+
+useStudio.subscribe((state, previous) => {
+  const currentDocument = state.job.documents.find(
+    (document) => document.id === state.job.activeDocumentId,
+  );
+  const previousDocument = previous.job.documents.find(
+    (document) => document.id === previous.job.activeDocumentId,
+  );
+  if (
+    state.job.id === previous.job.id &&
+    state.job.activeDocumentId === previous.job.activeDocumentId &&
+    currentDocument?.sha256 === previousDocument?.sha256 &&
+    currentDocument?.name === previousDocument?.name &&
+    currentDocument?.kind === previousDocument?.kind
+  ) return;
+  const activeDocumentId = state.job.activeDocumentId;
+  const expectedSourceSha256 =
+    currentDocument && currentDocument.source !== "sample" ? currentDocument.sha256 : null;
+  const binaryMatchesCurrentSource = Boolean(
+    state.activePlanBinary &&
+      state.activePlanProjectId === state.job.id &&
+      currentDocument &&
+      currentDocument.source !== "sample" &&
+      state.activePlanBinary.documentId === activeDocumentId &&
+      state.activePlanBinary.name === currentDocument.name &&
+      state.activePlanBinary.kind === currentDocument.kind &&
+      state.activePlanBinary.sha256 === currentDocument.sha256,
+  );
+  const sceneMatchesCurrentSource = Boolean(
+    state.designedBuilding &&
+      state.designedBuildingScope &&
+      state.designedBuildingScope.jobId === state.job.id &&
+      state.designedBuildingScope.documentId === activeDocumentId &&
+      state.designedBuildingScope.sha256 === expectedSourceSha256,
+  );
+  const binaryScopeIsClear = binaryMatchesCurrentSource
+    ? state.activePlanProjectId === state.job.id
+    : state.activePlanBinary === null && state.activePlanProjectId === null;
+  if (
+    binaryScopeIsClear &&
+    (sceneMatchesCurrentSource || state.designedBuilding === null)
+  ) return;
+  useStudio.setState({
+    activePlanBinary: binaryMatchesCurrentSource ? state.activePlanBinary : null,
+    activePlanProjectId: binaryMatchesCurrentSource ? state.activePlanProjectId : null,
+    designedBuilding: sceneMatchesCurrentSource ? state.designedBuilding : null,
+    designedBuildingScope: sceneMatchesCurrentSource ? state.designedBuildingScope : null,
+    planName: binaryMatchesCurrentSource
+      ? state.planName
+      : state.job.documents.find((document) => document.id === activeDocumentId)?.name ?? null,
+    takeoff: binaryMatchesCurrentSource ? state.takeoff : null,
+  });
 });
 
 if (typeof window !== "undefined") {

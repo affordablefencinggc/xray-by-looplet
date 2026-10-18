@@ -1,0 +1,12 @@
+Full source test run: `npm run test:src`
+Captured test groups: 6
+Total: 2,305 tests; 2,300 passed; 5 failed.
+
+All five failures are ENOENT reads of the absent model fixture `public/models/fixture/source-building.json`:
+- `src/studio/cleanWalkPlan.test.ts`
+- `src/studio/walkCollision.test.ts`
+- `src/studio/walkStartPlacement.test.ts`
+- `src/studio/WalkDoors.test.ts`
+- `src/studio/sourceWalkDoors.test.ts`
+
+No fixture was restored or recreated. The focused SC-03b suites are recorded separately in `focused-tests.txt`.

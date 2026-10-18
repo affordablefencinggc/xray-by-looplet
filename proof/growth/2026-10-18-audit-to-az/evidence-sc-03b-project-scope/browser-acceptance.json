@@ -1,0 +1,71 @@
+{
+  "schema": "xray.sc03b.browser-acceptance/v1",
+  "baseUrl": "http://127.0.0.1:8080/",
+  "fixturePolicy": "Synthetic SVG drawings only; fresh isolated browser context.",
+  "setupNotes": "Project A is imported through the UI. Project B's synthetic SVG is imported through the app store action with Project A's document ID to exercise the collision case; project switching, archive review, and restore use the Project Library UI.",
+  "checks": [
+    {
+      "id": "synthetic-import-project-a",
+      "pass": true,
+      "projectId": "job-7602ea9d-1638-4c98-8f26-803c99eb7604",
+      "documentId": "document-c5ba8c1b-0ee5-4f17-b7c9-ab47a57a56b7",
+      "sourceSha256": "b68a0a936cb0157bc4204014e6e877d1acb1ba343183582a713137a14d1effe6"
+    },
+    {
+      "id": "same-document-id-isolated-by-project",
+      "pass": true,
+      "projectIds": [
+        "job-7602ea9d-1638-4c98-8f26-803c99eb7604",
+        "job-d43247ab-0a1e-4206-bcb2-2500b277de62"
+      ],
+      "documentId": "document-c5ba8c1b-0ee5-4f17-b7c9-ab47a57a56b7",
+      "sourceHashes": [
+        "b68a0a936cb0157bc4204014e6e877d1acb1ba343183582a713137a14d1effe6",
+        "820c6dd46ff187ad5e0a6f9cb2e5f79190f1705b95f2e41a006c9882aa5f0db5"
+      ]
+    },
+    {
+      "id": "reload-restores-selected-project-source",
+      "pass": true,
+      "projectId": "job-d43247ab-0a1e-4206-bcb2-2500b277de62"
+    },
+    {
+      "id": "portable-archive-exported",
+      "pass": true,
+      "filename": "Synthetic Project B.xray"
+    },
+    {
+      "id": "archive-restore-keeps-source-project-bound",
+      "pass": true,
+      "projectId": "job-d43247ab-0a1e-4206-bcb2-2500b277de62",
+      "documentId": "document-c5ba8c1b-0ee5-4f17-b7c9-ab47a57a56b7"
+    },
+    {
+      "id": "sibling-project-survives-restore",
+      "pass": true,
+      "projectId": "job-7602ea9d-1638-4c98-8f26-803c99eb7604",
+      "documentId": "document-c5ba8c1b-0ee5-4f17-b7c9-ab47a57a56b7"
+    },
+    {
+      "id": "browser-errors",
+      "pass": true,
+      "count": 0
+    }
+  ],
+  "browserErrors": [],
+  "result": "PASS",
+  "finalState": {
+    "projectA": {
+      "id": "job-7602ea9d-1638-4c98-8f26-803c99eb7604",
+      "documentId": "document-c5ba8c1b-0ee5-4f17-b7c9-ab47a57a56b7",
+      "sha256": "b68a0a936cb0157bc4204014e6e877d1acb1ba343183582a713137a14d1effe6"
+    },
+    "projectB": {
+      "id": "job-d43247ab-0a1e-4206-bcb2-2500b277de62",
+      "documentId": "document-c5ba8c1b-0ee5-4f17-b7c9-ab47a57a56b7",
+      "sha256": "820c6dd46ff187ad5e0a6f9cb2e5f79190f1705b95f2e41a006c9882aa5f0db5"
+    },
+    "restoredProject": "job-d43247ab-0a1e-4206-bcb2-2500b277de62",
+    "preservedProjectA": "job-7602ea9d-1638-4c98-8f26-803c99eb7604"
+  }
+}

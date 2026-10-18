@@ -1,5 +1,5 @@
 import { industryDraftKey } from "./industries/draftStorage.ts";
-import { fencingJobSchema, parseFencingJob, type FencingJob } from "./domain.ts";
+import { fencingJobSchema, parseFencingJob, type DocumentRevision, type FencingJob } from "./domain.ts";
 import { FENCING_JOB_STORAGE_KEY, LEGACY_FENCING_JOB_STORAGE_KEY } from "./persistence.ts";
 import { architectKey } from "./architect/persistence.ts";
 import { bomStorageKey } from "./bomPersistence.ts";
@@ -10,7 +10,7 @@ import { trialKey } from "./construction/connectionTrial.ts";
 import { MATERIALS_DB } from "./projectMaterialsPersistence.ts";
 import { priceBookKey, parsePriceBookLibrary } from "./pricing/priceBooks.ts";
 import { sheetLifecycleStorageKey, sheetSourceIdentity, validateJobSheetMetadata } from "./sheetLifecycle.ts";
-import { PLAN_CONTENT_DB, PLAN_CONTENT_STORE, MAX_PLAN_BYTES, type StoredPlanContent } from "./documentContract.ts";
+import { PLAN_CONTENT_DB, PLAN_CONTENT_STORE, MAX_PLAN_BYTES, type ProjectStoredPlanContent } from "./documentContract.ts";
 import { PHOTO_CONTENT_DB, PHOTO_CONTENT_STORE, MAX_PHOTO_BYTES, type StoredPhotoContent } from "./evidence.ts";
 import { backupDigest, backupPhotos, emptyBackupRecords, parseProjectBackup, validateBackupRecords, type BackupRecords, type ProjectBackup } from "./projectBackup.ts";
 
@@ -18,7 +18,7 @@ export type BackupRestoreReadPorts = {
   currentJob(): FencingJob;
   readLocal(key: string): string | null | Promise<string | null>;
   readMaterials(jobId: string): Promise<string | null>;
-  plan(id: string): Promise<StoredPlanContent | null>;
+  plan(projectId: string, expectedDocumentRevision: DocumentRevision): Promise<ProjectStoredPlanContent | null>;
   photo(id: string): Promise<StoredPhotoContent | null>;
 };
 export type RestoreImpactAction = "add" | "replace" | "remove" | "unchanged" | "preserve" | "unsupported" | "conflict";
@@ -43,7 +43,8 @@ type Snapshot = { liveJob: string; raw: Map<string, RawRead>; assets: Map<string
 const REFERENCE_KEY = "xray.price-sheet.v1";
 const MAX_RECORD_BYTES = 30 * 1024 * 1024;
 const local = (key: string) => `localStorage:${key}`;
-const assetKey = (kind: "plan" | "photo", id: string) => `${kind}:${id}`;
+const assetKey = (kind: "plan" | "photo", id: string, projectId?: string) =>
+  kind === "plan" ? `plan:${projectId ?? ""}:${id}` : `photo:${id}`;
 const describeJob = (job: FencingJob) => ({ id: job.id, name: job.name, revision: job.revision });
 
 /** Explicit record addresses only. No storage enumeration, mutation or restore capability. */
@@ -99,15 +100,21 @@ export async function assessBackupRestore(
   warnings.push("Only supported per-project stores and source identities listed here are inspected. Separate construction-runtime jobs, model preferences and unknown/orphaned source records are outside this package.");
 
   const originals = new Map<string, { kind: "plan" | "photo"; id: string; name: string; incoming: boolean; expected: string | null;
+    projectId?: string; planRevision?: DocumentRevision;
     currentPlan?: FencingJob["documents"][number]; currentPhoto?: FencingJob["photos"][number] }>();
-  for (const doc of current.documents.filter(d => d.source !== "sample")) originals.set(assetKey("plan", doc.id), { kind: "plan", id: doc.id, name: doc.name, incoming: false, expected: null, currentPlan: doc });
+  for (const doc of current.documents.filter(d => d.source !== "sample")) originals.set(assetKey("plan", doc.id, current.id), {
+    kind: "plan", id: doc.id, name: doc.name, incoming: false, expected: null, projectId: current.id, planRevision: doc, currentPlan: doc,
+  });
   for (const photo of backupPhotos(current)) originals.set(assetKey("photo", photo.id), { kind: "photo", id: photo.id, name: photo.name, incoming: false, expected: null, currentPhoto: photo });
   for (const asset of target.assets) {
     const doc = target.job.documents.find(d => d.id === asset.id);
-    const expected = asset.kind === "plan" ? JSON.stringify({ id: asset.id, name: asset.name, kind: doc!.kind, mimeType: asset.mimeType, sha256: asset.sha256 })
+    const expected = asset.kind === "plan" ? JSON.stringify({ projectId: target.job.id, id: asset.id, name: asset.name,
+      kind: doc!.kind, mimeType: asset.mimeType, sha256: asset.sha256 })
       : JSON.stringify({ id: asset.id, name: asset.name, mimeType: asset.mimeType, sha256: asset.sha256 });
-    const key = assetKey(asset.kind, asset.id);
-    originals.set(key, { ...originals.get(key), kind: asset.kind, id: asset.id, name: asset.name, incoming: true, expected });
+    const key = assetKey(asset.kind, asset.id, asset.kind === "plan" ? target.job.id : undefined);
+    const previous = originals.get(key);
+    originals.set(key, { ...previous, kind: asset.kind, id: asset.id, name: asset.name, incoming: true, expected,
+      ...(asset.kind === "plan" ? { projectId: target.job.id, planRevision: doc! } : {}) });
   }
   async function capture(): Promise<Snapshot> {
     const liveJob = JSON.stringify(fencingJobSchema.parse(structuredClone(ports.currentJob())));
@@ -121,15 +128,19 @@ export async function assessBackupRestore(
     }
     for (const [id, original] of originals) {
       try {
-        const content = original.kind === "plan" ? await ports.plan(original.id) : await ports.photo(original.id);
+        const content = original.kind === "plan"
+          ? await ports.plan(original.projectId!, original.planRevision!)
+          : await ports.photo(original.id);
         if (!content) { assets.set(id, { present: false, metadata: null, digest: null, error: false, currentMismatch: false }); continue; }
         if (!(content.bytes instanceof ArrayBuffer) || content.bytes.byteLength > (original.kind === "plan" ? MAX_PLAN_BYTES : MAX_PHOTO_BYTES)) throw Error("Unreadable original");
         const digest = await backupDigest(content.bytes);
         let metadata: string;
         if (original.kind === "plan") {
-          const plan = content as StoredPlanContent;
-          if (plan.sizeBytes !== plan.bytes.byteLength || plan.documentId !== original.id) throw Error("Original metadata mismatch");
-          metadata = JSON.stringify({ id: plan.documentId, name: plan.name, kind: plan.kind, mimeType: plan.mimeType, sha256: plan.sha256 });
+          const plan = content as ProjectStoredPlanContent;
+          if (plan.projectId !== original.projectId || plan.sizeBytes !== plan.bytes.byteLength || plan.documentId !== original.id)
+            throw Error("Original metadata mismatch");
+          metadata = JSON.stringify({ projectId: plan.projectId, id: plan.documentId, name: plan.name,
+            kind: plan.kind, mimeType: plan.mimeType, sha256: plan.sha256 });
         } else {
           const photo = content as StoredPhotoContent;
           if (photo.id !== original.id) throw Error("Original identity mismatch");
@@ -137,7 +148,7 @@ export async function assessBackupRestore(
         }
         const expectedCurrent = original.currentPlan ?? original.currentPhoto;
         const currentMismatch = !!expectedCurrent && (expectedCurrent.name !== content.name || expectedCurrent.sha256 !== digest ||
-          (original.currentPlan ? original.currentPlan.kind !== (content as StoredPlanContent).kind :
+          (original.currentPlan ? (expectedCurrent as DocumentRevision).kind !== (content as ProjectStoredPlanContent).kind :
             original.currentPhoto!.mimeType !== content.mimeType || original.currentPhoto!.sizeBytes !== content.bytes.byteLength));
         assets.set(id, { present: true, metadata, digest, error: digest !== content.sha256, currentMismatch });
       } catch { assets.set(id, { present: true, metadata: null, digest: null, error: true, currentMismatch: false }); }
@@ -188,7 +199,8 @@ export async function assessBackupRestore(
     if (before.error || (original.incoming && before.present && before.metadata !== original.expected)) blockingIssues.push(`Original ${original.kind} “${original.name}” has a reused identity, different metadata or corrupt bytes. Existing originals must not be overwritten.`);
     if (currentReferenced && !before.present) blockingIssues.push(`Current original ${original.kind} “${original.name}” is missing; a complete before-restore backup cannot yet be made.`);
     if (before.currentMismatch) blockingIssues.push(`Current original ${original.kind} “${original.name}” does not match the open project's metadata; a complete before-restore backup cannot yet be made.`);
-    rows.push({ id, label: `Original ${original.kind}: ${original.name}`, storage: "IndexedDB", key: original.id,
+    rows.push({ id, label: `Original ${original.kind}: ${original.name}`, storage: "IndexedDB",
+      key: original.kind === "plan" ? `${original.projectId}:${original.id}` : original.id,
       database: original.kind === "plan" ? PLAN_CONTENT_DB : PHOTO_CONTENT_DB, store: original.kind === "plan" ? PLAN_CONTENT_STORE : PHOTO_CONTENT_STORE,
       scope: original.incoming ? "target-project" : "current-project", action, existing: before.present, incoming: original.incoming,
       message: conflict ? currentReferenced && !before.present ? "A current-project original is missing; incoming bytes do not establish a complete before-restore backup."

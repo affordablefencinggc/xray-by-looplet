@@ -18,6 +18,7 @@ beforeEach(() => {
     selectedRunId: null, selectedAreaId: null, selectedVertexIndex: null, selectedGateId: null, traceError: null,
     persistenceHydrated: true, persistenceRecoveryBlocked: false, projectWriteStale: false,
     assetReadiness: { document: { state: "ready", message: null }, photos: {} },
+    activePlanProjectId: job.id,
     activePlanBinary: { documentId: "original", name: "Area.svg", kind: "svg", sha256: "a".repeat(64), mimeType: "image/svg+xml", sizeBytes: 0, bytes: new Uint8Array() },
   });
 });

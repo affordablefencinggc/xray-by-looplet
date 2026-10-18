@@ -37,6 +37,7 @@ function resetStore(job: FencingJob) {
   useStudio.setState({
     job, sheet: 0, currentCalibration: job.calibrations[0], scaleM: 1,
     calibrationCapture: null, calibrationError: null, pending: [], markups: [], selectedRunId: null, tool: "none",
+    activePlanProjectId: job.id,
     activePlanBinary: { documentId: "doc-cad", name: "house.dxf", kind: "dxf", mimeType: "image/vnd.dxf", sizeBytes: 1, sha256: DXF_SHA, bytes: new Uint8Array([1]) },
   });
 }
