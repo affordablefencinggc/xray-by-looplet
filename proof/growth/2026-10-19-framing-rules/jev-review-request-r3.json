@@ -1,0 +1,36 @@
+{
+  "model": "jev-latest",
+  "state": {
+    "branch": "codex/automatic-live-plan-trace-20261017",
+    "commit": "b6c93a153f96df8353625d783321b0b67cd4bc31",
+    "remote_ref": "origin/codex/automatic-live-plan-trace-20261017",
+    "request": "Repair the generated wall frame so its ribbon plate stays visible and the always-on ribbon/staggered-nogging rules persist as defaults.",
+    "proposed_user_report": "Fixed and committed as b6c93a1 (framing-ribbon-visibility-defaults) on codex/automatic-live-plan-trace-20261017; pushed to the configured local origin mirror, whose branch ref matches HEAD. The generated wall frame now keeps bottom, top, and ribbon plates as separate categories with app-palette colors and separate visible labels. The model summary lists the three plate layers and staggered noggings. Both fixed rules are written to browser-profile settings on first use; older or incomplete saves are normalized while adjustable preferences are retained. Here, staggered refers to noggings alternating above and below the row centreline; upright studs remain plumb. Checks passed: 15 focused TypeScript tests, 7 Python wall-framing geometry tests, npm run typecheck, and a 14-operation synthetic-plan browser run with zero browser errors. The user-facing preview returned HTTP 200 and remained running. 242 other paths remain pending in the shared checkout and were not included in this checkpoint. No production build or deployment was run. Framing is inferred presentation geometry, not structural engineering, code-compliance confirmation, or a certified takeoff.",
+    "evidence": {
+      "step_proof": "proof/growth/2026-10-19-framing-rules/steps/FR-02.md",
+      "source_tests": "proof/growth/2026-10-19-framing-rules/evidence-fr03/source-tests.log",
+      "python_tests": "proof/growth/2026-10-19-framing-rules/evidence-fr03/python-framing-tests.log",
+      "typecheck": "proof/growth/2026-10-19-framing-rules/evidence-fr03/typecheck.log",
+      "browser_results": "proof/growth/2026-10-19-framing-rules/browser-run-r8/browser-results.json",
+      "browser_launcher": "proof/growth/2026-10-19-framing-rules/browser-run-r8/launcher-results.json",
+      "screenshots": [
+        "proof/growth/2026-10-19-framing-rules/browser-run-r8/framing-desktop.png",
+        "proof/growth/2026-10-19-framing-rules/browser-run-r8/framing-tablet.png"
+      ],
+      "local_preview_check": "HTTP 200 at http://127.0.0.1:8080/; process PID 30192 was preserved.",
+      "branch_push": "git push origin: c87e8254..b6c93a15 HEAD -> codex/automatic-live-plan-trace-20261017; origin ref verified at b6c93a153f96df8353625d783321b0b67cd4bc31.",
+      "pending_checkout_paths": "git status after commit and push counted 242 paths not included in this checkpoint."
+    }
+  },
+  "questions": {
+    "final_report": {
+      "type": "choice",
+      "instructions": "Review the exact proposed user report against the supplied code, commit, local-origin ref, test logs, synthetic browser results, screenshots, preview check, and limits. Verify that it distinguishes nogging alternation from upright studs, does not overclaim that no other paths are pending, and treats the absence of a production build accurately.",
+      "criteria": {
+        "approve": "All completion, commit, push, preview, visual, test, pending-work, and limitation claims are directly supported and correctly scoped.",
+        "revise": "Any claim is unsupported, misleading, incomplete, or imprecise.",
+        "insufficient_evidence": "The supplied evidence is not enough to assess the report."
+      }
+    }
+  }
+}
