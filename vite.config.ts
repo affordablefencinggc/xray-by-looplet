@@ -153,6 +153,23 @@ export default defineConfig(({ command, isPreview }) => ({
     host: process.env.VITE_DEV_HOST ?? "0.0.0.0",
     port: 8080,
     strictPort: true,
+    fs: {
+      // Keep Vite's default sensitive-file denials and prevent direct HTTP
+      // access to repository evidence, engine sources and the legacy gallery.
+      deny: [
+        ".env",
+        ".env.*",
+        "*.{crt,pem,key,p12,pfx,cer,der}",
+        ".npmrc",
+        ".yarnrc.yml",
+        "**/.git/**",
+        "**/proof/**",
+        "**/engine/**",
+        "dashboard-curated-images.json",
+        "proof-images-catalogue.json",
+        "XRAY-STATUS-AND-PROOF-DASHBOARD.html",
+      ],
+    },
     watch: {
       ignored: ["**/.vercel/**", "**/.output/**", "**/dist/**", "**/snapshots/**", "**/src-tauri/target/**", "**/engine/host/target/**", "**/.autopilot/**", "**/.temp/**", "**/proof/**", "**/screenshots/**", "**/planning/control/**"],
     },

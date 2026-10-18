@@ -1,0 +1,40 @@
+{
+  "result": "PASS",
+  "scope": "proof gallery privacy boundary",
+  "checks": [
+    {
+      "path": "/",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "path": "/proof-images-catalogue.json",
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "path": "/dashboard-curated-images.json",
+      "status": 403,
+      "expected": 403
+    },
+    {
+      "path": "/XRAY-STATUS-AND-PROOF-DASHBOARD.html",
+      "status": 404,
+      "expected": 404
+    },
+    {
+      "path": "/industry-coverage/index.html",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "path": "/proof/growth/2026-10-19-project-dialog-recheck/evidence-r8/browser-results.json",
+      "status": 403,
+      "expected": 403
+    }
+  ],
+  "dashboardCuratedImageCount": 0,
+  "browserEvidence": "../evidence-r8/browser-results.json",
+  "syntheticFixtureOnly": true,
+  "customerDocumentsIncludedInEvidence": false
+}
