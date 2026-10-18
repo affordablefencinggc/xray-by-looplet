@@ -66,4 +66,8 @@ Parallel execution is frozen in `XRAY-CATERPILLAR-EXECUTION-MAP.md`: three sched
 
 - [ ] Refresh or retire outdated roof pitch/edge diagrams and other stale imagery, then bring their backgrounds, controls, charts, legends, and accents into the current X-Ray app color system. The legacy roof diagram reported on 2026-10-18 is the reference for this cleanup. Deferred by Daniel; do not change imagery or color styling as part of the current A–Z alignment slice.
 
-Document status: open (4)
+## Project register screenshot mismatch
+
+- [ ] Resolve the source of the supplied dark, vertically stacked Project-register appearance. The current source-bound synthetic preview shows compact themed controls, and the standalone `/industry-coverage/index.html` report does not itself render a Project dialog; the supplied screenshot's origin remains unknown. Keep this open until the same running preview is source-bound and the mismatch is explained.
+
+Document status: open (5)
