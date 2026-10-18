@@ -33,8 +33,3 @@ Work these in order. Each file is self-contained: goal, starting state, numbered
    - `node orchestrate.mjs transfer`
    - `node orchestrate.mjs build`
    - `node orchestrate.mjs collect`
-
-   The engine package is `C:\Users\danie\XRayBuilds\industry-visible-20260913\native-engine-selected-20260913` (SHA-256 `e4693d8f…`). The run ID comes from the web source only; if only native code changed, rename the old Dans1 `runs\<id>` and `incoming\<id>` folders (to keep them) before rebuilding.
-3. **Native QA.** `launch.mjs` in the same folder starts a Dans1 exe in a fresh isolated profile with loopback CDP. `run.sh <name>` streams a JSON scenario through `scripts/fast-cdp-test.mjs`, and `setfield.js` sets React inputs by label. The fence setup scenarios are e1-setup, e2-fence, e3-bom, p1-import and p2-map in `proof/growth/2026-09-23-quote-handover/scenarios/`. They load [private sample removed] sheet 12 at 1:250, trace a fence with a 2 m double gate, build the BOM, import the AFGC rates and map the materials.
-4. **Native dialogs** (folder picker, confirm) can be driven with Windows UI Automation or Win32 by the dialog's HWND; see the quote-handover README.
-5. **Install.** Check the setup hash, confirm the user app is closed, run `setup.exe /S`, then `cmp` the installed exe with the tested one: only a 3-byte bundle marker should differ.

@@ -2,11 +2,7 @@
 
 Authorized 2026-09-07: user asked to continue after current tasks, covering save/store-away, forwarding to staff, applying pricing sheets, Firecrawl pricing searches, removing/naming sheets, flexibility, and daily use by architects, draftspeople, engineers and other relevant industries.
 
-Active branch: feat/architect-cad-engine. Preserve existing uncommitted changes, user data and source evidence. Finish DWG and [private sample removed] roof verification/install first. No blanket claim of engineering certification or fabrication completeness.
-
 User clarification 2026-09-07: X-Ray is a separate repository and must work standalone. Do not modify Looplet CRM code. CRM conversion applies only to finished products; embedded operation remains an option, not a dependency for this work.
-
-Current slice: `PROFESSIONAL-NEXT-WAVE-TODO.md` — parallel sheet lifecycle, reviewed pricing, project metadata/backup integration and industry gap research. Previous [private sample removed]/backup/DWG update is installed and profile preserved. Applying a package to the editor remains a separate recovery slice.
 
 - [x] SC-00 Expanded researched scope register: PROFESSIONAL-A-Z-CHECKLIST.md and the searchable Proof-area report cover 364 acceptance requirements, 26 categories, 68 industry/professional profiles and 33 primary sources. Controls, downloaded CSV, screenshots and production parity verified; see PROFESSIONAL-COVERAGE-TODO.md. This does not close any product requirement below. Proof: `planning/professional-coverage/validation.json`.
 

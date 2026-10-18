@@ -7,10 +7,6 @@ Scope: standalone X-Ray; preserve working data, top settings and all five bottom
 
 ## SC-01 — Supported starting positions [done]
 
-- [x] Infer floor support, body clearance and useful heading from actual source geometry. Proof: `proof/growth/2026-09-08-07-navigation-source/`.
-- [x] Reject unsupported/obstructed manual placements and test both [private sample removed] floors. Proof: `proof/growth/2026-09-08-07-navigation-source/`.
-- [x] Inspect the resulting interior camera view in the real app. Proof: `proof/growth/2026-09-08-07-navigation-source/`.
-
 Files: `proof/growth/2026-09-08-07-navigation-source/`, `src/studio/walkStartPlacement.ts`, focused tests.
 
 ## SC-02 — Reliable input and capture recovery [done]

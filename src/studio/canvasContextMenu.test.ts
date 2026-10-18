@@ -130,7 +130,7 @@ describe("resolvePickTarget", () => {
 });
 
 const wall: CanvasReference = { kind: "architect-entity", entity: "wall", id: "w1", levelId: "lv-ground", levelName: "Ground", summary: "North wall" };
-const part: CanvasReference = { kind: "source-part", building: "[private sample removed]", partId: "p-1", category: "wall", label: "North wall", storey: "upper", evidenceState: "traced", summary: "s" };
+const part: CanvasReference = { kind: "source-part", building: "fixture", partId: "p-1", category: "wall", label: "North wall", storey: "upper", evidenceState: "traced", summary: "s" };
 const planView: CanvasReference = { kind: "view", target: "architect-plan", summary: "plan" };
 
 describe("menuItemsFor", () => {
@@ -159,7 +159,7 @@ describe("menuItemsFor", () => {
     assert.deepEqual(menuItemsFor(planView, { native: true }).map(item => item.id), ["reference", "explain", "improve", "modify", "pick"]);
   });
   it("adds a disabled 'select a part first' line when the model has no selection", () => {
-    const items = menuItemsFor(sourceBuildingViewReference({ id: "[private sample removed]", title: "[private sample removed] BR250157" }), { native: false, awaitingSelection: true });
+    const items = menuItemsFor(sourceBuildingViewReference({ id: "fixture", title: "fixture BR250157" }), { native: false, awaitingSelection: true });
     assert.deepEqual(items.map(item => item.id), ["reference", "select-note", "explain", "improve", "modify", "render", "pick"]);
     assert.equal(items[1].label, "Select a part first (left-click it)");
     assert.equal(items[1].disabled, true);
@@ -170,7 +170,7 @@ describe("menuItemsFor", () => {
 describe("captions and view references", () => {
   it("captions entities, parts and views so the user sees what will be referenced", () => {
     assert.deepEqual(menuCaption(wall), { title: "wall · w1", detail: "Level Ground" });
-    assert.deepEqual(menuCaption(part), { title: "wall · North wall", detail: "[private sample removed] part p-1 · storey upper" });
+    assert.deepEqual(menuCaption(part), { title: "wall · North wall", detail: "fixture part p-1 · storey upper" });
     assert.deepEqual(menuCaption(planView), { title: "Architectural plan view", detail: "plan" });
   });
   it("summarises the design cheaply and falls back when the workspace cannot be read", () => {

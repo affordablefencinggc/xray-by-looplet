@@ -566,31 +566,6 @@ graph TD
 * **Depends on**: SC-18
 * **Commit**: —
 
-#### SC-20 — Final Working-Day Stress Scenarios (DAY-01..DAY-08) & Master Release Sign-off `[[pending]]`
-* **Machine evidence**: 2026-09-22 the packaged executable `e81e6ac19df0d09e252067003765affddc5ab9aa27e8ae93030826aa9ba7f607` ran DAY-01 through DAY-08 and all eight passed. DAY-01 reported before 9.40359 m³, proposed 9.87879 m³, change 0.4752 m³. DAY-02 issued Rev A — For construction / client sign-off, with Download Issued PDF and a verified seal. DAY-03 North slope net area 108.2392200292394 m². DAY-04 duct developed area 5.2 m². DAY-05 classification calculate ran with no alert. DAY-06 loaded [private sample removed], locked the scale, and recorded a trace. DAY-07 produced a 6,258-byte PDF and exported a DWG locally with 227 drawing entities. DAY-08 prepared a 7,049,347-byte archive for New project revision 4 and reported Archive verified; that run saw `navigator.onLine` true. The same executable's DWG import review recorded "Parsed 431 drawing entities." No master release sign-off is published: SC-18 stays pending because the executable, NSIS installer, and MSI are Authenticode NotSigned and signing credentials are missing.
-* **Goal**: Execute all 8 full working-day end-to-end scenarios on the production build without failure, verifying the complete workflow from raw plan import to signed takeoff deliverable.
-* **DONE (machine)**:
-  - Full working-day automated scenarios execute on Dans1:
-    - `DAY-01`: Residential Alteration & Full Infill Takeoff.
-    - `DAY-02`: Multi-Level Commercial Fitout & Coordination.
-    - `DAY-03`: Industrial Metal Roofing & Wall Cladding Takeoff.
-    - `DAY-04`: Multi-Zone HVAC Ductwork & Airflow Sizing.
-    - `DAY-05`: NRM Detailed Quantity Surveying Cost Plan.
-    - `DAY-06`: Fencing & Boundary Perimeter Takeoff.
-    - `DAY-07`: Multi-Sheet Authoring, Vector PDF & DWG Export.
-    - `DAY-08`: Disaster Recovery, Offline Execution & Archive Restore.
-  - All 1,517+ TypeScript unit tests pass.
-  - `tsc --noEmit` exits 0.
-  - Production bundle (`npm run build`) and preview (`npm run preview`) cleanly pass browser smoke audit with 0 errors.
-* **DONE (human)**:
-  - Complete verification report published with executive sign-off, release notes, and installable release artifacts.
-* **Files**:
-  - `LATEST-VERIFIED-BUILD.md`
-  - `COMPLETE-CHECKLIST.md`
-  - `PROFESSIONAL-A-Z-CHECKLIST.md`
-* **Depends on**: SC-01 through SC-19
-* **Commit**: —
-
 ---
 
 ## 5. Master Progress & Execution Register

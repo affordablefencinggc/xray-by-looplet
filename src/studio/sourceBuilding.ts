@@ -4,14 +4,6 @@ export const BUILDING_SCENE_URL = "/models/ruffles/source-building.json";
 export const BUILDING_SOURCE_URL = "/models/ruffles/source.pdf";
 export const BUILDING_CATALOG = [
   {
-    id: "[private sample removed]",
-    title: "[private sample removed] BR250157",
-    sceneUrl: "/models/[private sample removed]/source-building.json",
-    sourceUrl: "/models/[private sample removed]/source.pdf",
-    sha256: "b57956f76b5dc893ac2b28a021f3f92e345807e326d6b1f8313e373f9145ad38",
-    sample: false,
-  },
-  {
     id: "crown-wharf",
     title: "Crown Wharf A4 tower",
     sceneUrl: "/models/crown-wharf/source-building.json",

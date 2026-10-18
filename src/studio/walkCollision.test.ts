@@ -77,19 +77,19 @@ test("malformed mesh fails closed repeatedly; changed attributes rebuild cached 
   wall.geometry.setIndex([0,1,999999]); assert.equal(w.validStart(v(-1)),false); assert.equal(w.validStart(v(-1)),false);
   assert.ok(w.move(v(-1),v(1)).blocked); assert.equal(w.validStart(v(NaN)),false);
 });
-const model=JSON.parse(fs.readFileSync(new URL("../../public/models/[private sample removed]/source-building.json",import.meta.url),"utf8"));
+const model=JSON.parse(fs.readFileSync(new URL("../../public/models/fixture/source-building.json",import.meta.url),"utf8"));
 const sourceMeshes=model.objects.map((part:{id:string;positions:number[];indices:number[];category:string})=>{
   const geometry=new THREE.BufferGeometry(); geometry.setAttribute("position",new THREE.Float32BufferAttribute(part.positions,3)); geometry.setIndex(part.indices);
   const mesh=new THREE.Mesh(geometry); mesh.name=part.id; mesh.userData.category=part.category; return mesh;
 }) as THREE.Mesh[];
-test("actual [private sample removed] selected starts remain walkable despite fine floor seams",()=>{
+test("actual fixture selected starts remain walkable despite fine floor seams",()=>{
   const w=world(sourceMeshes,sourceMeshes.filter(m=>["room","slab","stair"].includes(m.userData.category)));
   for(const point of [v(-1.3925,.015,-1.37),v(0,3.135,0)]) {
     assert.equal(w.validStart(point),true,point.toArray().join(","));
     const moved=w.move(point,v(.15,0,0)); assert.ok(moved.position.distanceTo(point)>.1,JSON.stringify(moved));
   }
 });
-test("full [private sample removed] stair surroundings retain physical blockers rather than inventing missing support",()=>{
+test("full fixture stair surroundings retain physical blockers rather than inventing missing support",()=>{
   const w=world(sourceMeshes,sourceMeshes.filter(m=>["room","slab","stair"].includes(m.userData.category)));
   const start=v(-6.21,-.07,2.7);
   assert.equal(w.validStart(start),true);
@@ -98,7 +98,7 @@ test("full [private sample removed] stair surroundings retain physical blockers 
   assert.ok(up.blocked && up.position.z>-2.405,"existing unsupported upper connection must remain blocked");
   const down=w.move(up.position,v(0,0,4.8)); assert.ok(down.position.z>2.6,JSON.stringify(down)); assert.ok(Math.abs(down.position.y+.07)<1e-5);
 });
-test("actual [private sample removed] 18-tread mesh supports ascent and descent without modifying original geometry",()=>{
+test("actual fixture 18-tread mesh supports ascent and descent without modifying original geometry",()=>{
   const stair=sourceMeshes.find(m=>m.name==="external-stairs")!;
   const original=Array.from(stair.geometry.attributes.position.array);
   const bounds=new THREE.Box3().setFromObject(stair), x=(bounds.min.x+bounds.max.x)/2;

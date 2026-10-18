@@ -5,8 +5,8 @@ import * as THREE from "three";
 import { prepareSourceWalkDoors } from "./sourceWalkDoors.ts";
 import type { SourceBuilding } from "./sourceBuilding.ts";
 
-test("[private sample removed] leaves retain glazing and moving mullions while door jambs remain fixed", () => {
-  const model = JSON.parse(fs.readFileSync("public/models/[private sample removed]/source-building.json", "utf8")) as SourceBuilding;
+test("fixture leaves retain glazing and moving mullions while door jambs remain fixed", () => {
+  const model = JSON.parse(fs.readFileSync("public/models/fixture/source-building.json", "utf8")) as SourceBuilding;
   const scene = new THREE.Scene(), meshes = new Map<string, THREE.Mesh>();
   for (const part of model.objects) {
     const geometry = new THREE.BufferGeometry();

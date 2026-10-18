@@ -5,7 +5,7 @@ import * as THREE from "three";
 import { buildCleanWalkPlan, sectionContours } from "./cleanWalkPlan.ts";
 import { parseSourceBuilding, type BuildingPart } from "./sourceBuilding.ts";
 import { recommendWalkStarts } from "./walkStartPlacement.ts";
-const model=parseSourceBuilding(JSON.parse(fs.readFileSync(new URL("../../public/models/[private sample removed]/source-building.json",import.meta.url),"utf8")));
+const model=parseSourceBuilding(JSON.parse(fs.readFileSync(new URL("../../public/models/fixture/source-building.json",import.meta.url),"utf8")));
 function composite(boxes:[number,number,number,number,number,number][]):BuildingPart {
   const positions:number[]=[],indices:number[]=[];
   for(const [x,y,z,sx,sy,sz] of boxes) {const g=new THREE.BoxGeometry(sx,sy,sz);g.translate(x,y,z);const offset=positions.length/3;positions.push(...g.attributes.position.array);indices.push(...[...g.index!.array].map(i=>i+offset));g.dispose();}
@@ -18,7 +18,7 @@ test("wall sections preserve a real doorway void while its overhead lintel remai
   assert.ok(loops.flat().every(p=>Math.abs(p[1])<=.10001));
   assert.equal(sectionContours(part,2.7).some(l=>inside([0,0],l)),true,"upper cut encounters the actual lintel");
 });
-test("clean plans retain true [private sample removed] floor/start coordinates and stairs while omitting decorative triangles",()=>{
+test("clean plans retain true fixture floor/start coordinates and stairs while omitting decorative triangles",()=>{
   const original=JSON.stringify(model);
   for(const floor of ["ground","upper"]) {
     const plan=buildCleanWalkPlan(model,floor), starts=recommendWalkStarts(model,floor);

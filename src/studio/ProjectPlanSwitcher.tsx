@@ -6,12 +6,11 @@ import "./workspace-shell.css";
 export interface ProjectPlanSwitcherProps {
   onSelect: (documentId: string) => Promise<void>;
   onOpenPlan?: () => Promise<void> | void;
-  /** [PROVENANCE] Starts a new, empty project from the header. */
+  /** Starts a new, empty project from the header. */
   onNewProject?: () => Promise<void> | void;
-  onLoadSample?: (sampleId?: string) => Promise<void> | void;
 }
 
-export function ProjectPlanSwitcher({ onSelect, onOpenPlan, onLoadSample, onNewProject }: ProjectPlanSwitcherProps) {
+export function ProjectPlanSwitcher({ onSelect, onOpenPlan, onNewProject }: ProjectPlanSwitcherProps) {
   const documents = useStudio(state => state.job.documents);
   const activeId = useStudio(state => state.job.activeDocumentId);
   const hydrated = useStudio(state => state.persistenceHydrated);
@@ -28,20 +27,6 @@ export function ProjectPlanSwitcher({ onSelect, onOpenPlan, onLoadSample, onNewP
           await onOpenPlan();
         } catch (e) {
           setError(e instanceof Error ? e.message : "Could not open plan file");
-        }
-      }
-      return;
-    }
-    if (val === "__SAMPLE_[private sample removed]__") {
-      if (onLoadSample) {
-        setSwitching(true);
-        setError(null);
-        try {
-          await onLoadSample("[private sample removed]");
-        } catch (e) {
-          setError(e instanceof Error ? e.message : "Could not load sample plan");
-        } finally {
-          setSwitching(false);
         }
       }
       return;
@@ -76,7 +61,6 @@ export function ProjectPlanSwitcher({ onSelect, onOpenPlan, onLoadSample, onNewP
           >
             {selected < 0 && <option value="">Open a plan to begin</option>}
             <option value="__OPEN_PLAN__">📂 Open plan file (PDF, CAD, Image)…</option>
-            {onLoadSample && <option value="__SAMPLE_[private sample removed]__">📄 Load sample plan ([private sample removed] BR250157 PDF)…</option>}
             {plans.length > 0 && (
               <optgroup label="Imported Project Plans">
                 {plans.map((document) => (
@@ -99,8 +83,6 @@ export function ProjectPlanSwitcher({ onSelect, onOpenPlan, onLoadSample, onNewP
               <span>Open</span>
             </button>
           )}
-          {/* [PROVENANCE] Start a genuinely empty project from the header, so new work never begins
-              on top of a job that already holds someone else's imported drawings. */}
           {onNewProject && (
             <button
               type="button"

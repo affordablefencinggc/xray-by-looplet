@@ -96,7 +96,6 @@ if(!existsSync(checklistPath))writeFileSync(checklistPath,md);
 
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const proofSources=[
-  ['screenshots/[private sample removed]-roof/dev-exterior.png','[private sample image removed]','[private project evidence removed]','Private project evidence removed.'],
   ['screenshots/dwg/native-import-review.png','dwg-review.png','DWG — import review','Actual desktop import confirmation before changing the design.'],
   ['screenshots/dwg/native-imported.png','dwg-imported.png','DWG — imported reference geometry','Imported fixture: 474 lines, 9 circles and 3 arcs. This screenshot does not prove undo or delivery.'],
 ];

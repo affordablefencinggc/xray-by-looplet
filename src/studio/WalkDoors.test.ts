@@ -97,8 +97,8 @@ test("duplicate leaf ownership is rejected before ambiguous interaction", () => 
   f.api.dispose();
 });
 
-test("actual [private sample removed] bifold retains close access near the original portal and reports open state when looking away", () => {
-  const model = JSON.parse(readFileSync(new URL("../../public/models/[private sample removed]/source-building.json", import.meta.url), "utf8"));
+test("actual fixture bifold retains close access near the original portal and reports open state when looking away", () => {
+  const model = JSON.parse(readFileSync(new URL("../../public/models/fixture/source-building.json", import.meta.url), "utf8"));
   const scene = new THREE.Scene(), meshes = new Map<string, THREE.Mesh>();
   for (const part of model.objects) {
     const geometry = new THREE.BufferGeometry();

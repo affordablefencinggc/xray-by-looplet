@@ -568,118 +568,100 @@
           "id": "D-01",
           "name": "Multi-file and multi-page import",
           "acceptance": "PDFs with different page sizes preserve every original page",
-          "state": "partial",
+          "state": "gap",
           "delivery": "open",
           "evidence": [],
           "code": [],
           "checked": false,
-          "assessmentText": "State: partial (assessed 2026-09-10). Multi-page PDF import stores each page with its own identity and dimensions, and a 13-page [private sample removed] set was imported and retained through native runs (SC-10, SC-13). Remaining: a fixture with deliberately mixed page sizes has not been asserted page by page. [section 04]"
+          "assessmentText": "State: gap"
         },
         {
           "id": "D-02",
           "name": "Sheet names and numbers",
           "acceptance": "Rename changes labels without breaking evidence references",
-          "state": "partial",
+          "state": "gap",
           "delivery": "open",
-          "evidence": [
-            "proof/growth/2026-09-08-az3-sheets/README.md"
-          ],
+          "evidence": [],
           "code": [],
           "checked": false,
-          "assessmentText": "State: partial — verified in development 2026-09-08 for source sheets: rename changes only the page label/discipline; calibrations, traces, items, annotations and saved views stay keyed by original page index and byte-identical; the new name shows in the register, heading and navigation after reload. Fixture [private sample removed] BR250157 (SHA-256 b57956f76b5dc893ac2b28a021f3f92e345807e326d6b1f8313e373f9145ad38, 13 pages); 37 focused tests; three verifiers not refuted. Code/proof: [SC-03 sheets](proof/growth/2026-09-08-az3-sheets/README.md). Remaining: authored architectural sheets, production/native build. [section 04]"
+          "assessmentText": "State: gap"
         },
         {
           "id": "D-03",
           "name": "Add and duplicate drawing sheets",
           "acceptance": "New sheet receives an independent identity and layout",
-          "state": "partial",
+          "state": "gap",
           "delivery": "open",
           "evidence": [],
-          "code": [
-            "src/studio/architect/authoredSheetSet.ts"
-          ],
+          "code": [],
           "checked": false,
-          "assessmentText": "State: partial (assessed 2026-09-10). Authored sheets can be added, duplicated, renamed, reordered, archived and recovered, each with an independent identity and layout, and duplication does not share viewport records (`src/studio/architect/authoredSheetSet.ts`, tests pass 2026-09-10). Remaining: no inspected screenshot of the authored sheet lifecycle at the declared viewports. [section 04]"
+          "assessmentText": "State: gap"
         },
         {
           "id": "D-04",
           "name": "Remove with impact preview",
           "acceptance": "Review lists dependent takeoffs, links and viewports before removal",
-          "state": "partial",
+          "state": "gap",
           "delivery": "open",
-          "evidence": [
-            "proof/growth/2026-09-08-az3-sheets/README.md"
-          ],
+          "evidence": [],
           "code": [],
           "checked": false,
-          "assessmentText": "State: partial — verified in development 2026-09-08 for source-page archive (the product's removal): the review lists calibrations, measured traces, located items, annotations, linked photos and, newly, saved views for that page, and storage stays unchanged until confirmation. Code/proof: [SC-03 sheets](proof/growth/2026-09-08-az3-sheets/README.md). Remaining: whole-source removal, SHA-bound construction takeoff registers (not page-scoped, so not counted), production/native build. [section 04]"
+          "assessmentText": "State: gap"
         },
         {
           "id": "D-05",
           "name": "Restore removed sheets",
           "acceptance": "Restored sheet recovers annotations, scale and original ordering",
-          "state": "partial",
+          "state": "gap",
           "delivery": "open",
-          "evidence": [
-            "proof/growth/2026-09-08-az3-sheets/README.md"
-          ],
+          "evidence": [],
           "code": [],
           "checked": false,
-          "assessmentText": "State: partial — verified in development 2026-09-08 as archive → recover: the page returns to its original managed slot with identical metadata, its locked scale and a real sketch annotation byte-identical after recover and reload (unit test with job evidence after archive and recover; browser assertions on 13 calibrations and the annotation at every step). Code/proof: [SC-03 sheets](proof/growth/2026-09-08-az3-sheets/README.md). Remaining: authored sheets, production/native build. [section 04]"
+          "assessmentText": "State: gap"
         },
         {
           "id": "D-06",
           "name": "Reorder and group sheets",
           "acceptance": "Discipline groups and order persist after restart and export",
-          "state": "partial",
+          "state": "gap",
           "delivery": "open",
           "evidence": [],
           "code": [],
           "checked": false,
-          "assessmentText": "State: partial (assessed 2026-09-10). Verified in the 2026-09-07 acceptance addendum in this file for source-sheet discipline groups, persistent managed order and an actual ordered-register download, retaining every original page identity through reload in browser and Windows-native runs. Remaining: the export is a JSON register, and authored multi-sheet publishing and reordering the source PDF itself are outside that acceptance. [section 04]"
+          "assessmentText": "State: gap"
         },
         {
           "id": "D-07",
           "name": "Title blocks and templates",
           "acceptance": "Project metadata updates linked fields without clipping",
-          "state": "partial",
+          "state": "gap",
           "delivery": "open",
-          "evidence": [
-            "proof/growth/2026-09-11-d13-export/README.md"
-          ],
-          "code": [
-            "src/studio/architect/ArchitectSheets.tsx"
-          ],
+          "evidence": [],
+          "code": [],
           "checked": false,
-          "assessmentText": "State: partial (re-assessed 2026-09-11). Corrected from gap: the 2026-09-10 assessment stated that project metadata cannot update linked fields, and that is wrong. A title block is drawn on every authored sheet and its fields are already linked to project metadata: project name, address, sheet number, design revision, paper size, model revision, a rotating north arrow driven by the sheet's northAngle, and a scale bar computed from the sheet scale (`src/studio/architect/ArchitectSheets.tsx`, the title strip below the frame; `authoredSheetSet.ts` holds number and northAngle per sheet; 21/21 architect tests pass 2026-09-11). Remaining, and the reason this is not verified: the block is hardcoded at fixed coordinates with no template concept, so its content and layout cannot be chosen, no firm or client title block can be substituted, and there is the fit is now proven at the maximum stored lengths (name 200, address 500) both on screen and in the exported PDF. The exported drawing is fitted with the embedded font's own metrics: at the schema maximum a 500 character address is drawn as 213 characters with a truncation marker on A3 and in full on A1, read back from the PDF content stream rather than asserted (proof/growth/2026-09-11-d13-export/README.md, pdf-text-verification.log; 51/51 tests). Remaining: no template system, so the block's content and layout cannot be chosen and no firm or client title block can be substituted; and no inspected screenshot of the PDF itself, because Chrome's PDF plugin does not expose its render surface to CDP here. [section 04]"
+          "assessmentText": "State: gap"
         },
         {
           "id": "D-08",
           "name": "Viewports and per-view scale",
           "acceptance": "Independent scales measure correctly in exported PDF",
-          "state": "partial",
+          "state": "gap",
           "delivery": "open",
           "evidence": [],
-          "code": [
-            "src/studio/architect/authoredSheetSet.ts"
-          ],
+          "code": [],
           "checked": false,
-          "assessmentText": "State: partial (assessed 2026-09-10). A sheet carries up to twelve viewports with independent view, level, scale and position, and resizing the paper refits frames without altering viewport scales (`src/studio/architect/authoredSheetSet.ts`). Export is real vector PDF (`sheets.ts`). Remaining: measuring an exported PDF at each declared viewport scale has not been executed. [section 04]"
+          "assessmentText": "State: gap"
         },
         {
           "id": "D-09",
           "name": "Drawing revisions and supersession",
           "acceptance": "Old revision remains retrievable and visibly superseded",
-          "state": "partial",
+          "state": "gap",
           "delivery": "open",
-          "evidence": [
-            "proof/growth/2026-09-12-d09-revisions/README.md"
-          ],
-          "code": [
-            "src/studio/architect/issueHistory.ts"
-          ],
+          "evidence": [],
+          "code": [],
           "checked": false,
-          "assessmentText": "State: partial (assessed 2026-09-12). Implemented: issue sets record immutable historical issue records and frozen sheet layouts with deterministic SHA-256 layout hashing and design revision tracking (`src/studio/architect/issueHistory.ts`, `model.ts`, `ArchitectSheets.tsx`). When a new revision is issued (e.g. Rev B), prior current issues automatically transition to `superseded` status with timestamps and pointers to the successor revision (`supersededByRevision: \"B\"`). The Drawing sheets tab displays an expandable \"Drawing revisions & history\" control with `CURRENT` and `SUPERSEDED` status badges and an issue register table. Clicking \"Inspect layout\" on an older revision retrieves the frozen layout onto the canvas stage, with a prominent `.arch-superseded-banner` alert and a diagonal semi-transparent red `SUPERSEDED` SVG watermark across the paper drawing, while locking viewport and sheet editing controls. Proven by 8 unit tests covering issue recording, stale-review refusal, supersession transitions, retrievability of modified/deleted sheets, and chronological lineage (92/92 architect tests passing, `tsc --noEmit` exit 0), plus an inspected Fast CDP browser scenario (`proof/growth/2026-09-12-d09-revisions/README.md`, `fast-cdp-execution.log`, 3 screenshots at 1680×1050). Remaining, and why this is not verified: development browser only, with no production minification build, no installed desktop package run, and no tablet capture; revision lineage is single-sequence rather than multi-party branching; and historical issues are persisted in client project state / LocalStorage rather than a central cloud-synced revision vault. [section 04]"
+          "assessmentText": "State: gap"
         },
         {
           "id": "D-10",
@@ -690,7 +672,7 @@
           "evidence": [],
           "code": [],
           "checked": false,
-          "assessmentText": "State: gap (assessed 2026-09-10). There is no revision overlay or slip-sheeting, so added and deleted geometry cannot be inspected between issues. [section 04]"
+          "assessmentText": "State: gap"
         },
         {
           "id": "D-11",
@@ -701,7 +683,7 @@
           "evidence": [],
           "code": [],
           "checked": false,
-          "assessmentText": "State: gap (assessed 2026-09-10). There is no OCR or automatic sheet indexing, and therefore no suggested names or visible uncertainty. [section 04]"
+          "assessmentText": "State: gap"
         },
         {
           "id": "D-12",
@@ -712,51 +694,40 @@
           "evidence": [],
           "code": [],
           "checked": false,
-          "assessmentText": "State: gap (assessed 2026-09-10). Cross-sheet references and detail callouts are not implemented. [section 04]"
+          "assessmentText": "State: gap"
         },
         {
           "id": "D-13",
           "name": "Batch printing and issue sets",
           "acceptance": "Selected sheets export in reviewed order with an issue register",
-          "state": "partial",
+          "state": "gap",
           "delivery": "open",
-          "evidence": [
-            "proof/growth/2026-09-12-d13-issue-set/README.md"
-          ],
-          "code": [
-            "src/studio/architect/issueSet.ts"
-          ],
+          "evidence": [],
+          "code": [],
           "checked": false,
-          "assessmentText": "State: partial (assessed 2026-09-12). Implemented: selected sheets are issued as one PDF whose first page is a drawing issue register listing every sheet in printed order with its number, size, scale and viewport count, plus the issue purpose, design revision, model revision and timestamp. Order follows the design's managed sheet order rather than click order, so the issued set matches the register the user reads on screen. An issue is reviewed before export and the review is refused if the design changed after it, in the UI and again inside the export function so a programmatic caller cannot bypass it. Each sheet renders through the existing single-sheet path and the pages are merged, so an issued drawing is the drawing the user saw, and mixed A1/A3 paper sizes survive (`src/studio/architect/issueSet.ts`, `sheets.ts` exportIssueSetPdf, `ArchitectSheets.tsx`). Proven by reading a committed 5-page issue back from its own bytes and by an inspected desktop browser journey covering selection, review and the stale-review refusal; 73/73 tests, `tsc --noEmit` exit 0 (proof/growth/2026-09-12-d13-issue-set/README.md). Remaining, and why this is not verified: development-server browser only, with no built-browser or installed-app run and no tablet capture; the browser proof does not exercise the file download itself; and no issue history is stored, so the project holds no record of what was issued when, which D-09 supersession would need. Single-sheet PDF export remains assessed under D-08. [section 04]"
+          "assessmentText": "State: gap"
         },
         {
           "id": "D-14",
           "name": "Bookmarks and saved views",
           "acceptance": "Personal navigation restores the correct page and viewport",
-          "state": "partial",
+          "state": "gap",
           "delivery": "open",
           "evidence": [],
           "code": [],
           "checked": false,
-          "assessmentText": "State: partial (assessed 2026-09-10). Verified in the 2026-09-07 acceptance addendum in this file for local original-page, zoom and source-relative-centre bookmarks, with pan, zoom, page switching, viewport restoration, resize, reload, removal and failed-write preservation passing, and a tablet sub-check at both declared orientations. Remaining: saved views are local project metadata, with no account synchronisation or sharing. [section 04]"
+          "assessmentText": "State: gap"
         },
         {
           "id": "D-15",
           "name": "Visual and vector revision delta",
           "acceptance": "Two issued revisions report added, removed and changed geometry with a quantity variance table",
-          "state": "partial",
+          "state": "gap",
           "delivery": "open",
-          "evidence": [
-            "proof/growth/2026-09-12-d15-delta/README.md",
-            "proof/growth/2026-09-12-visualise-review/README.md"
-          ],
-          "code": [
-            "src/studio/architect/revisionDelta.ts",
-            "src/studio/architect/issueHistory.ts",
-            "src/studio/architect/ArchitectSheets.tsx"
-          ],
+          "evidence": [],
+          "code": [],
           "checked": false,
-          "assessmentText": "State: partial (assessed 2026-09-12). Implemented: pure revision delta comparison engine (`src/studio/architect/revisionDelta.ts`) and project geometry snapshot capture on drawing issue (`src/studio/architect/issueHistory.ts`, `model.ts`). When an issue set is exported, a frozen geometry snapshot of project levels, walls, hosted openings, slabs, roofs, and annotations is saved alongside the sheet layouts. In the Drawing sheets tab (`src/studio/architect/ArchitectSheets.tsx`), an interactive \"Compare revisions (Revision Delta)\" panel enables instant comparison between any two issued revisions (e.g. Rev A vs Rev B) or between an issue and live WIP design. Reports: (1) high-level KPI cards for sheet modifications, geometry changes, net area variance, and material cost delta; (2) color-coded delta cards for added, removed, and modified sheets (detecting size, scale, and layout hash differences); (3) vector geometry element delta cards tracking modified wall lengths/alignments/layers, hosted door/window parameters (sill, hinge, swing, dimensions), slabs, and roofs; and (4) an interactive Quantity Variance Schedule with trade/material breakdowns, unit of measurement, baseline vs target quantities, delta (Δ) with color-coded badges, and percentage change. Proven by 7 unit tests (99/99 architect tests passing, `tsc --noEmit` exit 0) and an inspected Fast CDP browser scenario (`proof/growth/2026-09-12-d15-delta/README.md`, `fast-cdp-execution.log`, 3 screenshots at 1680×1050). Remaining, and why this is not verified: development browser only, with no production minification build, no installed desktop package run, and no tablet capture; geometry delta uses element ID and parameter diffing rather than raster pixel-diff shaders or 3D mesh boolean intersection; and historical issues and snapshots are persisted in client project state / LocalStorage rather than a central cloud-synced revision vault. Review corrections 2026-09-12: legacy geometry now fails closed, missed element/layout changes are detected, and slab/roof detail cards are complete. Machine tests pass; full interaction proof remains pending. Prior annotation-comparison and legacy-fallback claims are superseded by proof/growth/2026-09-12-visualise-review/README.md. Review corrections 2026-09-12: legacy geometry now fails closed, missed element/layout changes are detected, and slab/roof detail cards are complete. Machine tests pass; full interaction proof remains pending. Prior annotation-comparison and legacy-fallback claims are superseded by proof/growth/2026-09-12-visualise-review/README.md. [section 04]"
+          "assessmentText": "State: gap"
         }
       ]
     },
@@ -3343,12 +3314,15 @@
           "acceptance": "Known distance measures correctly after rotation and reload",
           "state": "partial",
           "delivery": "open",
-          "evidence": [],
+          "evidence": [
+            "proof/growth/2026-10-13-plan-trace/steps/wardoo-window-rules-r3/README.md",
+            "proof/growth/2026-10-13-plan-trace/steps/wardoo-opening-code-audit.md"
+          ],
           "code": [
             "src/studio/calibration.ts"
           ],
           "checked": false,
-          "assessmentText": "State: partial (assessed 2026-09-10). Per-sheet calibration converts every supported input unit to metres, round-trips points through a rotated, scaled and translated transform, and is stored per page with duplicate page records rejected and version-1 records migrated (`src/studio/calibration.ts`; `calibration.test.ts`). Remaining: measurement after a deliberate sheet rotation and reload is asserted at transform level, not through an inspected UI journey. [section 04]"
+          "assessmentText": "State: partial (assessed 2026-09-10). Per-sheet calibration converts every supported input unit to metres, round-trips points through a rotated, scaled and translated transform, and is stored per page with duplicate page records rejected and version-1 records migrated (`src/studio/calibration.ts`; `calibration.test.ts`). The engine’s declared 1:50 scale and Wardoo sheet-6 trace are recorded in the [2026-10-13 step proof](proof/growth/2026-10-13-plan-trace/steps/wardoo-window-rules-r3/README.md); the annotated-width comparison is recorded in the [opening audit](proof/growth/2026-10-13-plan-trace/steps/wardoo-opening-code-audit.md). These are source-level evidence only. Remaining: measurement after a deliberate sheet rotation and reload is asserted at transform level, not through an inspected UI journey. [section 04]"
         },
         {
           "id": "T-02",
@@ -6449,58 +6423,80 @@
   "initialFindings": [
     [
       "Saving",
-      "Main record protected in development; whole-project lifecycle open (updated 2026-09-08)",
-      "The main project record now refuses stale writes, pauses on another window's newer revision and survives quota failures with retry (B-02, B-12, B-13 partial). Architect design uses saveArchitect and backup/restore; other inventories have separate persistence. This does not prove one complete project backup. Relevant rows: B-02,B-04,B-09,B-12,B-13. Code: src/studio/persistence.ts; src/studio/store.ts; src/studio/architect/persistence.ts; proof/growth/2026-09-08-az3-protected-saves/README.md."
+      "Code exists; fresh daily audit open",
+      "Architect design uses saveArchitect and backup/restore; other inventories have separate persistence. This does not prove one complete project backup.",
+      "src/studio/architect/persistence.ts; src/studio/store.ts; src/studio/construction/projectMaterials.ts",
+      "B-02,B-04,B-09"
     ],
     [
       "Archive/store away",
-      "Verified built-browser project archive (2026-09-11)",
-      "Project library archives inactive projects and restores their identities, saved records and original drawing bytes. Recycle bin and portable backup application remain separate. B-07 proof: proof/growth/2026-09-11-project-library/README.md."
+      "Gap; unified lifecycle not established",
+      "Document workspaces preserve per-source work, but a user-facing whole-project archive/restore workflow still needs implementation and end-to-end proof.",
+      "src/studio/documentWorkspaces.ts",
+      "B-07,B-08"
     ],
     [
       "Name sheets",
       "Partial",
-      "Architectural sheet number is editable. Source-sheet display names, drawing titles, groups and persistent rename need separate acceptance. Relevant rows: D-02. Code: src/studio/architect/ArchitectSheets.tsx."
+      "Architectural sheet number is editable. Source-sheet display names, drawing titles, groups and persistent rename need separate acceptance.",
+      "src/studio/architect/ArchitectSheets.tsx",
+      "D-02"
     ],
     [
       "Remove sheets",
-      "Partial (updated 2026-09-08)",
-      "Source-page archive with an impact review (calibrations, traces, items, annotations, linked photos, saved views) and recover to the original slot are verified in development; whole-source removal and a recycle bin remain open. Relevant rows: D-04,D-05. Code: src/studio/sheetLifecycle.ts; src/studio/SheetManager.tsx; proof/growth/2026-09-08-az3-sheets/README.md."
+      "Gap",
+      "Viewport removal exists inside one architectural sheet; this is not source-sheet removal, impact review or a recycle bin.",
+      "src/studio/architect/ArchitectSheets.tsx; src/studio/store.ts",
+      "D-04,D-05"
     ],
     [
       "Multiple authored sheets",
-      "Partial (re-assessed 2026-09-10)",
-      "A named sheet set exists: add, duplicate, select, rename, reorder, archive and recover, with up to twelve viewports per sheet at independent view, level, scale and position, and a paper resize that refits frames without altering viewport scales. Remaining: a hardcoded title block exists with linked project fields but no template system and no clipping proof (D-07, re-assessed 2026-09-11), no issue sets or batch printing (D-13), and no inspected screenshot of the lifecycle. Relevant rows: D-03,D-08,D-13. Code: src/studio/architect/authoredSheetSet.ts. Relevant rows: D-03,D-06,D-13. Code: src/studio/architect/model.ts; src/studio/architect/ArchitectSheets.tsx."
+      "Partial",
+      "Architect model currently has one sheet with up to four viewports. A proper named sheet-set lifecycle remains open.",
+      "src/studio/architect/model.ts; src/studio/architect/ArchitectSheets.tsx",
+      "D-03,D-06,D-13"
     ],
     [
       "Apply pricing sheets",
       "Partial rates; workbook workflow missing",
-      "Wall layers accept manual rates and supplier references. Workbook selection/mapping, currency/tax normalization and reviewed bulk application remain open. Relevant rows: E-01,E-02,E-04,E-06. Code: src/studio/architect/ArchitectInspector.tsx; src/studio/architect/ArchitectWorkspace.tsx."
+      "Wall layers accept manual rates and supplier references. Workbook selection/mapping, currency/tax normalization and reviewed bulk application remain open.",
+      "src/studio/architect/ArchitectInspector.tsx; src/studio/architect/ArchitectWorkspace.tsx",
+      "E-01,E-02,E-04,E-06"
     ],
     [
       "Firecrawl pricing",
-      "Bounded search contract in development; live credential open (updated 2026-09-08)",
-      "Server-only, credential-gated v2 search with truthful failure states and a Cost-pane panel exists; no live request has been made, and scrape/proposal/rate review (P-03..P-08) remain open. Relevant rows: P-01,P-03,P-08,P-09. Code: src/lib/pricingResearch.server.ts; src/studio/pricing/PricingResearchPanel.tsx; proof/growth/2026-09-08-az3-pricing-research/README.md."
+      "Integration gap",
+      "Official v2 API supports search/scrape. Application integration, credential provisioning, bounded live test and rate-review proof remain open.",
+      "planning/professional-coverage/catalogue.mjs",
+      "P-01,P-03,P-08,P-09"
     ],
     [
       "Forward to staff",
       "Partial exports; live handoff unavailable",
-      "Current CRM bridge explicitly returns an unavailable result. A complete portable package and authenticated transmission/receipt are separate deliverables. Relevant rows: V-03,V-05,V-06. Code: src/studio/crmBridge.ts; src/studio/TakeoffTransferPanel.tsx."
+      "Current CRM bridge explicitly returns an unavailable result. A complete portable package and authenticated transmission/receipt are separate deliverables.",
+      "src/studio/crmBridge.ts; src/studio/TakeoffTransferPanel.tsx",
+      "V-03,V-05,V-06"
     ],
     [
       "DWG",
       "Implemented; bounded native checks pass",
-      "Independent readback verifies a 431-entity two-level fixture and the 412-entity UI export. Native import/cancel/undo/redo pass after correcting stale level selection. Final installation is tracked in DWG-TODO.md. Relevant rows: I-02,C-14. Code: src-tauri/src/cad.rs; src/studio/architect/ArchitectCadExchange.tsx; DWG-TODO.md."
+      "Independent readback verifies a 431-entity two-level fixture and the 412-entity UI export. Native import/cancel/undo/redo pass after correcting stale level selection. Final installation is tracked in DWG-TODO.md.",
+      "src-tauri/src/cad.rs; src/studio/architect/ArchitectCadExchange.tsx; DWG-TODO.md",
+      "I-02,C-14"
     ],
     [
       "Roof facade",
       "Geometry and native visual checks pass",
-      "[private sample removed] gables now have intersecting slopes and host-roof cutouts. Geometry regression, development and native screenshots exist. Final installed delivery remains a separate check. Relevant rows: R-06. Code: scripts/build-[private sample removed]-model.mjs; src/studio/[private sample removed]Building.test.ts."
+      "Private project evidence removed",
+      "Private project evidence removed",
+      "R-06"
     ],
     [
       "Engineering readiness",
       "Unassessed by discipline",
-      "A model or export does not establish a validated structural, hydraulic, electrical or geotechnical solver. Benchmark validation and qualified review remain separate gates. Relevant rows: H-03,N-03,S-04,Q-08,Q-10. Code: planning/professional-coverage/industries.mjs."
+      "A model or export does not establish a validated structural, hydraulic, electrical or geotechnical solver. Benchmark validation and qualified review remain separate gates.",
+      "planning/professional-coverage/industries.mjs",
+      "H-03,N-03,S-04,Q-08,Q-10"
     ]
   ],
   "sources": [

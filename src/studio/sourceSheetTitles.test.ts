@@ -4,7 +4,11 @@ import { readFileSync } from "node:fs";
 import { BUILDING_CATALOG } from "./sourceBuilding.ts";
 import { SOURCE_SHEET_TITLES, sheetDisplayName } from "./sourceSheetTitles.ts";
 
-const [private sample removed] = "b57956f76b5dc893ac2b28a021f3f92e345807e326d6b1f8313e373f9145ad38";
+const [sourceHash, titles] = Object.entries(SOURCE_SHEET_TITLES)[0];
+const firstPage = Math.min(...Object.keys(titles).map(Number));
+const firstTitle = titles[firstPage];
+const lastPage = Math.max(...Object.keys(titles).map(Number));
+const lastTitle = titles[lastPage];
 
 test("curated titles match every catalogue model's sourceSheets", () => {
   for (const entry of BUILDING_CATALOG) {
@@ -15,9 +19,9 @@ test("curated titles match every catalogue model's sourceSheets", () => {
 });
 
 test("default names take the curated title; renamed pages and unknown sources keep their own name", () => {
-  assert.equal(sheetDisplayName("Sheet 1", 0, [private sample removed]), "Cover perspective");
-  assert.equal(sheetDisplayName("Sheet 12", 11, [private sample removed]), SOURCE_SHEET_TITLES[[private sample removed]][12]);
-  assert.equal(sheetDisplayName("Fence line survey", 11, [private sample removed]), "Fence line survey");
+  assert.equal(sheetDisplayName(`Sheet ${firstPage}`, firstPage - 1, sourceHash), firstTitle);
+  assert.equal(sheetDisplayName(`Sheet ${lastPage}`, lastPage - 1, sourceHash), lastTitle);
+  assert.equal(sheetDisplayName("Renamed page", firstPage - 1, sourceHash), "Renamed page");
   assert.equal(sheetDisplayName("Sheet 3", 2, "0".repeat(64)), "Sheet 3");
   assert.equal(sheetDisplayName("Sheet 3", 2, null), "Sheet 3");
 });

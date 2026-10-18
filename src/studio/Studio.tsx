@@ -216,27 +216,6 @@ function StudioContent() {
     }
   }
 
-  async function loadSamplePlan(sampleId = "[private sample removed]") {
-    if (useStudio.getState().persistenceRecoveryBlocked) return;
-    try {
-      const resp = await fetch("/models/[private sample removed]/source.pdf");
-      if (!resp.ok) throw new Error(`Could not load sample plan PDF (HTTP ${resp.status})`);
-      const bytes = new Uint8Array(await resp.arrayBuffer());
-      const imported = await inspectPlanBytes({
-        name: "[private sample removed] BR250157.pdf",
-        bytes,
-        source: "web",
-        takeoff: null,
-      });
-      await s.importPlan(imported);
-      s.setPane("sheets");
-    } catch (err) {
-      useStudio.setState({
-        documentError: err instanceof Error ? err.message : String(err),
-      });
-    }
-  }
-
   return (
     <div className="workbench flex h-dvh flex-col bg-bg text-ink" data-hydration-status={s.hydrationStatus} data-skin={s.skin} data-settings-open={settingsOpen}>
       <AdjustableTopRow id="header" label="Header" minHeight={54}>
@@ -260,7 +239,7 @@ function StudioContent() {
       {projectMenuOpen && <WorkspaceDialog title="Project" onClose={() => setProjectMenuOpen(false)}>
         <div className="project-menu-content">
           <ProjectDetails />
-          <ProjectPlanSwitcher onSelect={async id => { await s.selectDocument(id); setProjectMenuOpen(false); }} onOpenPlan={async () => { await openPlan(); setProjectMenuOpen(false); }} onLoadSample={async id => { await loadSamplePlan(id); setProjectMenuOpen(false); }} onNewProject={async () => { setNewProjectError(""); setNewProjectOpen(true); setProjectMenuOpen(false); }} />
+          <ProjectPlanSwitcher onSelect={async id => { await s.selectDocument(id); setProjectMenuOpen(false); }} onOpenPlan={async () => { await openPlan(); setProjectMenuOpen(false); }} onNewProject={async () => { setNewProjectError(""); setNewProjectOpen(true); setProjectMenuOpen(false); }} />
           <ProjectBackups />
           <ProjectLibrary />
         </div>

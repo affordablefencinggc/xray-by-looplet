@@ -151,8 +151,6 @@ Unit and store tests prove that a stale write is refused with the stored newer b
 
 ### Scope
 
-Executed and inspected acceptance of the existing source-sheet lifecycle (`sheetLifecycle.ts`, `SheetManager.tsx`) against the 13-page [private sample removed] PDF on the development server, closing one bounded gap: the archive review now also lists the saved views stored on the page. In this product "remove" is archive (page bytes and slot are kept) and "restore" is recover; both are assessed as the D-04/D-05 lifecycle. Authored architectural sheets are a separate lifecycle and are not covered.
-
 ### Checklist
 
 - [x] `D-02` — Sheet names and numbers: rename changes labels without breaking evidence references (recommend verified-in-development)
@@ -176,13 +174,6 @@ Executed and inspected acceptance of the existing source-sheet lifecycle (`sheet
 `sheetArchiveImpact(job, identity, pageIndex, lifecycle?)` accepts the lifecycle value as an optional fourth argument, refuses a lifecycle whose storage key differs from the identity, and returns a new `savedViews` count (bookmarks on that page). `SheetManager.reviewArchive` passes the current lifecycle value and the review box renders a sixth row "Saved views retained". Archive/recover/move/rename semantics are unchanged. Tests: existing impact assertion extended with `savedViews:0`; new D-04 (per-page saved-view counts, foreign lifecycle refused), D-02 (rename leaves order, other pages, bookmarks, job evidence and impact counts identical) and D-05 (archive middle page, move both neighbours, recover: same slot, same metadata, export order `[3,2,4,1]`). No CSS change was needed.
 
 ### Evidence and data status
-
-- **Document source:** `web` ([private sample removed] BR250157 prelim council PDF via the Model pane import path)
-- **SHA-256 status:** `verified` — `b57956f76b5dc893ac2b28a021f3f92e345807e326d6b1f8313e373f9145ad38`, 13 pages, asserted unchanged before and after rename, archive, recover and every reload
-- **Calibration status:** `not applicable` to this slice's change; the page's calibration record was counted as retained (1) and the job kept 13 calibration records throughout
-- **Affected evidence states:** none changed; lifecycle metadata is a sidecar keyed by original page index
-- **Quote / BOM status:** `not applicable` (archive invalidates no estimate; review text states this)
-- **Limitations:** development server only; no production build or native run; annotations were 0 in the browser fixture (their survival is unit-tested); construction takeoff registers carry no page index in stored rows and are not counted; the floating Live assistant dock can cover "Confirm archive" at 1280x800 when the review sits at the bottom-left (outside this slice's files).
 
 ### Verification executed
 
@@ -389,13 +380,6 @@ The Magic Pencil / Architectural Draftsman control dock shrinks from a ~780 px w
 
 ### Evidence and data status
 
-- **Document source:** `sample` (curated [private sample removed] BR250157 reconstruction via Model → Explore & Draw 3D Model → Magic Pencil, the route from `proof/magic-pencil-[private sample removed]-cdp.scenario.json`)
-- **SHA-256 status:** `not applicable` (no document bytes read or written)
-- **Calibration status:** `not applicable`
-- **Affected evidence states:** none
-- **Quote / BOM status:** `not applicable`
-- **Limitations:** the shared dev server 0.0.0.0:8080 (PID 44196) had already exited and was neither stopped nor restarted by this slice; the AFTER proof ran on an agent-owned Vite instance of the same tree at 127.0.0.1:8090 (started 01:23, stopped 01:26, port confirmed free). BEFORE measurements are from the interrupted attempt's run on 8080. Drags were synthesised with agent-browser mouse opcodes; touch/pen not exercised. Vertical position stays on the bottom edge. Phones out of scope.
-
 ### Verification executed
 
 ```text
@@ -471,8 +455,6 @@ New `.claude/settings.json` with SessionStart, PreToolUse and Stop hooks calling
 
 **Machine proof.** 65/65 focused tests (6 new), `tsc --noEmit` exit 0, new files lint-clean; `proof/growth/2026-09-09-assistant-workbench/{tests,typecheck,eslint}.log`, `code.diff` (508 lines).
 
-**Human proof (real provider, own dev server 8091, two user-authorized messages).** With the [private sample removed] 13-page set imported, one plain request renamed original page 3 to "Ground floor plan" (Architecture), archived page 12, reported the takeoff blockers (calibration and runs) and the empty price-book library, and stored a verified backup "Assistant checkpoint" (revision 2, 1 plan, 9,341,194 bytes). All eight tool receipts succeeded; the conversation then hit the existing eight-step pause and a "continue" message produced the summary without further calls. The Sheets list live-updated to 12 active + 1 archived; the backup appears in IndexedDB and in the Backups dialog. Runners `2026-09-08T16-30-22-363Z` (exit 1 at the pause, preserved) and `16-31-15-911Z-workbench-desktop` (exit 0); screenshots inspected: `screenshots/growth/2026-09-09-assistant-workbench/desktop-01-sheets-before.png`, `desktop-02-after-assistant.png`, `desktop-03-backups.png`. Illustrated report `proof/growth/2026-09-09-13-assistant-workbench/index.html`.
-
 **Hygiene.** Dev server 8091 (PID 70504) stopped two minutes after last use via `cleanup-dev.ps1`; session closed; the other chat's processes untouched.
 
 **Not claimed.** No Dans1 build, production or native run; eight-step cap unchanged; trace/calibration editing, price-book import, quotes, exports and backup restore remain unavailable by design. No commit, push or installation.
@@ -497,8 +479,6 @@ New `.claude/settings.json` with SessionStart, PreToolUse and Stop hooks calling
 
 **Machine proof.** 153/153 tests, `tsc --noEmit` exit 0, eslint clean on new files; `code.diff` 3,225 lines.
 
-**Human proof (real providers, user-facing dev server 8091, ten authorized messages).** A: two-storey block drawn then roof removed, wall moved to y −2000, renamed "Unlock test" (revision 3, 8 walls, 2 levels). B: [private sample removed] page 2 calibrated (0.01 m/unit, locked, method "Live assistant · scale bar"), run traced 5.000 m, approved with decidedBy "Daniel Sivyer" and note "Recorded through the Live assistant for Daniel Sivyer." (job revision 6). C: "Timber Co 2026" imported, 3 rows, sourceReference "Live assistant paste · Quote Q-1234", visible in the Cost pane. D: DXF 79,543 B sha256 330351e6… and IFC 10,978 B sha256 bc7c854f…, designName in receipts. E: "generate a real life view of this plan" → 1184×864 photoreal visualisation of the captured [private sample removed] view on the Render pane, labelled as illustration. Runners `2026-09-09T01-00-27…01-02-00-631Z-unlock-desktop`, all exit 0, no browser errors; screenshots `screenshots/growth/2026-09-09-assistant-unlock/{a-design-edit,b-takeoff,c-price-import,d-export,e-render}-desktop.png` and `e-render-tablet.png` inspected. Report `proof/growth/2026-09-09-15-assistant-unlock/index.html`.
-
 **Hygiene.** Isolated QA profile closed; no new processes; dev server 8091 retained for Daniel; the other chat's 8080 untouched.
 
 **Not claimed.** No Dans1 build, production or native run yet (native manual parity needs it); eight-step cap unchanged; limitations in verifier-fixes.md; backup restore unavailable in the product. No commit, push or installation.
@@ -507,8 +487,6 @@ New `.claude/settings.json` with SessionStart, PreToolUse and Stop hooks calling
 ## [SC-13] Release build 8e14ac427997 — assistant unlock verified in production and Windows-native; pointer moved (2026-09-09 13:25)
 
 **Build.** Tree frozen at 12:58 (605 web + 102 native files), built on Dans1 at High/16 through seven sequential gates, all exit 0 (358 focused tests including the six SC-12 suites; native build 154 s). Artifacts and build identity hash-verified; exe `aac8c5e5…6ca1` (271,857,152 bytes), installer `7f8f1226…3894`; `verify-source` after QA (13:12) reports no drift. Stage `proof/growth/2026-09-09-az5-release/` (scripts copied from az4 with the stage path changed and the new test files added to the worker's focused gate).
-
-**Production (candidate preview 8096, real providers).** Regressions pass (saves, sheet import, hardened layout and guards, wireframe). Workbench in its own session: eight tool receipts, the eight-step pause, then the continuation (12 active + 1 archived sheets, backup in IndexedDB and the Backups dialog). Unlock journeys A–E all exit 0: design edited by ID and renamed; [private sample removed] page 2 calibrated, traced 5.000 m and approved with the assistant stamp; "Timber Co 2026" imported; DXF + IFC receipts with sha256; "generate a real life view of this plan" → AI visualisation on the Render pane (desktop and tablet screenshots).
 
 **Native (isolated exe, CDP 9281, not installed).** Regressions, wireframe and workbench pass (verify re-run closes the Backups dialog first). Unlock: A verified after a state-aware re-run (the hip roof from the wireframe regression stays; the request's own roof was removed; wall moved; revision 5), B re-run opens the plan only when offered, C and D pass, E refuses the render with the documented message. Daniel was typing into the QA window during the first pass ("make me a skillion roof on this", "impress me with a demo"), which explains the first D/E exits; the assistant answered both.
 

@@ -137,11 +137,6 @@ with the calibration the engine reports rather than a caller constant.
 
 ## 2026-10-13 additive slice 7 — a Wardoo wireframe artifact now exists
 
-Owner `cline-wardoo-wireframe-20261013`, baseline `45631667`. Asked whether a Wardoo
-wireframe artifact existed, the answer was no: `public/models/` held caroline,
-crown-wharf, designed, [private sample removed] and ruffles only, no `wardoo`, and wireframe SVGs existed
-for **Caroline alone**. It now exists.
-
 `engine/python/xray/building_svg.py` already converts an `xray.source-building/v1` scene
 into wireframe SVGs plus a hashed manifest, and the tracer already emits that schema. The
 only missing field was `level`, which `building_svg.included()` switches on, so objects
@@ -359,14 +354,6 @@ one run, then re-measure against the ≈41.8 m external perimeter the region imp
 
 
 ## 2026-10-13 additive slice — automatic plan linework tracer (first milestone)
-
-Owner `cline-plan-tracer-20261013`. Baseline HEAD
-`2b41314d068610e4e8a170dc2dfc3dd84ef7ff39`. Reply to the user's question about the
-four existing 3D models: they are hand-authored, per-project and hash-locked
-(Ruffles 74 traced / 198 inferred of 272, Caroline 146 traced + 21 dimensioned of
-1180, [private sample removed] **0 of 198** traced, Crown Wharf **0 of 2180** traced), and each
-declares itself *not automated PDF-to-BIM* and produces no quantities. The missing
-capability is the general tracer, which this slice begins.
 
 Added, purely additive (`engine.run`, `source_wireframe.py`, `source_building.py`,
 the packs, `job_bom.py` and phase-1 receipts are untouched):

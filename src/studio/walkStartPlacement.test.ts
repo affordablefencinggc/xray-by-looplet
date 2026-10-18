@@ -5,9 +5,9 @@ import * as THREE from "three";
 import { parseSourceBuilding, type BuildingPart, type SourceBuilding } from "./sourceBuilding.ts";
 import { assessWalkStart, listWalkFloors, recommendWalkStarts } from "./walkStartPlacement.ts";
 
-const model = parseSourceBuilding(JSON.parse(fs.readFileSync(new URL("../../public/models/[private sample removed]/source-building.json", import.meta.url), "utf8")));
+const model = parseSourceBuilding(JSON.parse(fs.readFileSync(new URL("../../public/models/fixture/source-building.json", import.meta.url), "utf8")));
 const original = JSON.stringify(model);
-test("[private sample removed] recommends real clear room starts on both floors with canonical camera heading", () => {
+test("fixture recommends real clear room starts on both floors with canonical camera heading", () => {
   const material = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide });
   const meshes = model.objects.filter(p => p.category !== "room").map(part => {
     const geometry = new THREE.BufferGeometry(); geometry.setAttribute("position", new THREE.Float32BufferAttribute(part.positions, 3)); geometry.setIndex(part.indices);

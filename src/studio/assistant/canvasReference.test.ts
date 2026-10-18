@@ -59,13 +59,13 @@ describe("describeArchitectEntity", () => {
 describe("describeSourcePart", () => {
   const scene = { objects: [{ id: "p-1", category: "wall" as const, label: "North wall", storey: "upper", positions: [0, 0, 0, 4, 0, 0, 4, 2.7, 1], indices: [0, 1, 2], material: "brick", evidenceState: "traced" as const, sourceRefs: [{ page: 3, region: [0, 0, 1, 1] as [number, number, number, number], evidenceState: "traced" as const, note: "" }] }] };
   it("reports bounds in metres, evidence and source pages", () => {
-    const ref = describeSourcePart(scene, "[private sample removed]", "p-1");
+    const ref = describeSourcePart(scene, "fixture", "p-1");
     assert.equal(ref?.kind, "source-part");
     if (ref?.kind !== "source-part") return;
     assert.equal(ref.storey, "upper");
     assert.match(ref.summary, /4\.00 × 1\.00 m footprint, 2\.70 m tall/);
     assert.match(ref.summary, /evidence traced, source pages 3/);
-    assert.equal(describeSourcePart(scene, "[private sample removed]", "nope"), null);
+    assert.equal(describeSourcePart(scene, "fixture", "nope"), null);
   });
 });
 
@@ -89,7 +89,7 @@ describe("useCanvasPick", () => {
     useLiveAssistant.setState({ draft: "", open: false });
     useCanvasPick.getState().start({ prompt: "Click a wall", accept: ["architect-entity"], intent: "Move this wall 500 mm north." });
     assert.equal(useCanvasPick.getState().resolve({ kind: "view", target: "architect-plan", summary: "x" }), false);
-    assert.equal(useCanvasPick.getState().resolve(describeSourcePart({ objects: [] }, "[private sample removed]", "p") ?? { kind: "source-part", building: "[private sample removed]", partId: "p", category: "wall", label: "w", storey: null, evidenceState: "traced", summary: "s" }), false);
+    assert.equal(useCanvasPick.getState().resolve(describeSourcePart({ objects: [] }, "fixture", "p") ?? { kind: "source-part", building: "fixture", partId: "p", category: "wall", label: "w", storey: null, evidenceState: "traced", summary: "s" }), false);
     assert.ok(useCanvasPick.getState().request, "still picking after a rejected kind");
     assert.equal(useCanvasPick.getState().resolve(describeArchitectEntity(design, "w1")!), true);
     assert.equal(useCanvasPick.getState().request, null);

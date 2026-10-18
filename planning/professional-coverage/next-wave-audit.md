@@ -6,21 +6,6 @@ The strongest next sequence is: recover a complete editing workspace; manage she
 
 ## Ranked gaps and observable exits
 
-| Priority | Existing rows | Concrete next slice | Acceptance before checking the product row |
-|---|---|---|---|
-| 1 | B-09, B-10, B-11, Z-07 | Apply a verified backup to the editing workspace | Fresh isolated profile opens the restored original PDF, annotation, architecture, takeoff and commercial records. Corrupt asset or interrupted application preserves the old confirmed workspace. Compare original hashes and semantic state after restart. |
-| 2 | B-01, B-03, B-04 | Project identity and switching | Two projects with the same display name have different IDs. A renamed [private sample removed] project no longer inherits an unrelated sample job title. Switching and restart retain the selected project's sources, rates and design. |
-| 3 | D-02, D-04, D-05, D-06 | Rename, remove, restore and order sheets | Remove a sheet with annotations, calibration and takeoff references; inspect impact before applying. Undo/restore recovers the same sheet identity and dependencies. Original source bytes stay unchanged. |
-| 4 | E-01, E-02, E-03, E-06 | Named price-book lifecycle | Import, map, name and version a book; preview matches; apply only selected rows; preserve manual overrides; remove application and undo. Old estimate retains its exact rate revision. CSV-only support must be labelled separately from XLSX workbook support. |
-| 5 | E-04, E-05, P-04, P-05 | Comparable commercial quantities | Distinguish price per pack, sheet, metre, square metre and tonne. Require pack factor, currency, tax basis and product variant. Unknown conversions cannot produce an amount. Changing tax basis cannot silently double tax. |
-| 6 | P-01, P-02, P-09, P-10 | Bounded supplier search | A click starts one capped search; real links, query, country, timestamp and provider usage appear. Key missing, cancellation, 401, 402, 429 and timeout produce truthful recoverable states. No search starts during render or project open. |
-| 7 | P-03, P-06, P-07, P-08 | Source-backed price proposal | Scrape only selected URLs. Show supplier, SKU, size/grade/finish, raw price text, price basis, availability and evidence. Quote-only remains unknown. Reject leaves rates untouched; accepted proposal becomes a revisioned price-book entry. |
-| 8 | V-03, V-04, I-14 | Selective portable handoff | Package manifest enumerates exact documents/revisions and included commercial fields. Recipient opens it on a fresh profile. Excluded rates are absent from bytes, not merely hidden by CSS; loss report lists any deliberately omitted context. |
-| 9 | A-01, A-03, A-04, A-07, V-05, V-06, V-07 | Authenticated staff delivery | Named recipient sees only authorized package. Duplicate submission creates one transmittal; sent status requires a durable transport receipt. Receipt, download and recipient acknowledgement are separate events. Revocation blocks future authorized fetches. |
-| 10 | D-09, D-10, V-02, V-12 | Controlled revised issue | Issue revision A, revise one sheet, compare, then issue B with explicit purpose/status. A remains retrievable and visibly superseded. Work in progress cannot acquire approved status through export alone. |
-| 11 | F-01, F-08, F-14, V-11 | Offline field round trip | Isolated second device/profile downloads a field package, goes offline, adds a photo/redline, restarts, reconnects and reviews a deliberately conflicting edit. Both originals remain recoverable. |
-| 12 | Q-08, Q-09, Q-10, Z-14 | Discipline-specific release gates | Each claimed discipline runs a sourced known-answer fixture, source-to-result trace and full working-day scenario. Supported calculation scope and professional review remain explicit. |
-
 These are implementation priorities inferred from the repository and benchmarks, not a ranking by market share.
 
 ## Firecrawl: verified contract and proposed integration

@@ -4,8 +4,6 @@
  * sourceSheetTitles.test.ts keeps this table in step with each public/models/<id>/source-building.json.
  */
 export const SOURCE_SHEET_TITLES: Readonly<Record<string, Readonly<Record<number, string>>>> = {
-  // [private sample removed]
-  "b57956f76b5dc893ac2b28a021f3f92e345807e326d6b1f8313e373f9145ad38": {"1":"Cover perspective","2":"Site plan","3":"Lower / ground plan","4":"Upper floor plan","5":"Front and right elevations","6":"Rear and left elevations","7":"Lower floor coverings","8":"Upper floor coverings","9":"Lower electrical","10":"Upper electrical","11":"Health and safety","12":"Survey 1","13":"Survey 2"},
   // crown-wharf
   "32a99e7680a94f7690bc1639913563f279a3452bcb9f0dd4e4ef63997ab2639a": {"27":"Ground level","28":"Level 01","29":"Level 02","30":"Level 03","31":"Levels 04–07","32":"Levels 08–11","33":"Levels 12–17","34":"Levels 18–30","35":"Level 31","36":"Roof and lift overruns"},
   // caroline

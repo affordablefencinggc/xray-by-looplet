@@ -139,20 +139,13 @@ Rebuilt and installed current source on feat/model-wireframe-navigation; saved u
 - 2026-09-06 | feat/model-wireframe-navigation | Sketch demonstration + native silver chrome + Live assistant locally installed. No staging/commit/merge/push. Recovery/proof: proof/audit/IW-SKETCH-SILVER/.
 
 
-- 2026-09-06 | feat/model-wireframe-navigation | [private sample removed] BR250157 Three.js reconstruction installed:186 source-linked assemblies, original13-page PDF, plan/cutaway views. Typecheck,655 tests, web/NSIS builds and9 UI scenarios across web/native plus filming repeat passed. Inferred geometry and unresolved outdoor datum remain explicit; no quantity accuracy claim. Proof: proof/audit/IW-[private sample removed]-3D/completion.md. No stage/commit/merge/push.
-
 - 2026-09-07 | feat/architect-cad-engine | Continued existing branch from 3e422f0; architecture closeout, restored navigation and private Deepgram voice deployed/installed. Profile retained; exact NSIS marker normalization and installed UI proof recorded. No branch creation, worktree, staging, commit, merge or push. Recovery and diff: proof/audit/IW-ARCHITECT-SKETCH/completion.md. Native DWG remains open.
 
 
 ## 2026-09-07 ? Native DWG, roof repair and professional A?Z register
 
-On feat/architect-cad-engine (baseline 3e422f0), completed the researched 364-requirement / 26-category / 68-profile / 33-reference register and searchable Proof viewer. Verified local Windows DWG geometry exchange, actual native download with independent readback, import/cancel/undo/redo, the stale-level undo fix, and [private sample removed] gable/roof intersections. Typecheck, 684 JS/TS tests, 29 Rust tests, web/Windows builds and dev/production smoke pass. **Installed delivery remains open:** the existing app did not close normally; no installer started, and user decision on force-closing is pending. Expanded product requirements remain open. No stage, commit, merge, push or worktree. [Diff, screenshots, logs, scope and recovery](proof/audit/IW-DWG/completion.md).
-
-
 - [x] 2026-09-07 | feat/architect-cad-engine | Named workspace backup library verified: immutable save, rename, archive, reload, portable download, validated import preview/library and real IndexedDB rollback/conflict checks. 692 tests at backup snapshot, typecheck, web/native builds, desktop/mobile/native proof. Editor restoration remains open; installed app not replaced. Evidence: proof/audit/IW-PROJECT-BACKUP/completion.md.
 - [x] 2026-09-07 | Dans1 isolated web build worker verified over existing trusted SSH alias. Portable runtime, explicit hashed snapshots, BelowNormal builds with six workers, built-output browser smoke. Native toolchain remains open. Evidence: DANS1-BUILD-TODO.md and proof/audit/IW-DANS1/. No CRM changes, stage, commit, merge, push or deployment.
-
-- [x] 2026-09-07 | feat/architect-cad-engine, baseline 3e422f0 | [private sample removed] enclosure/roof strip fixed and bottom model controls restored. Sixteen focused tests, typecheck, dev/production smoke and native/installed scenarios passed. Dans1 web and NSIS builds complete at BelowNormal with six workers. Installed update includes previously verified DWG and backup library; profile hashes unchanged, no forced user-process closure, normal app reopened and screenshot inspected. Code diff, exact artifact identity, logs and recovery: proof/audit/IW-[private sample removed]-ENCLOSURE/completion.md. Backup application, Firecrawl and staff handoff remain open. No CRM edits, staging, commit, merge or push.
 
 - 2026-09-07 | feat/architect-cad-engine | Continued authorized parallel professional workflow work on baseline 3e422f0. Shared sheet/pricing/backup work and model control correction verified against final source snapshot 44c9a5bdd386. Uncommitted changes preserved; no new branch/worktree/staging/commit/merge/push. Verified Windows package remains uninstalled and user profile unchanged. Recovery and proof: proof/audit/IW-PROFESSIONAL-NEXT/completion.md; implementation.diff records 25 paths including preserved earlier shared-file edits.
 
@@ -202,9 +195,6 @@ Navigation source commit `6b55950` is local. Build, 110 tests, final browser/Win
 ## 2026-09-08 - Walkthrough boundaries and polish accepted within tested scope
 
 Source checkpoint 844e091 on feat/architect-cad-engine. Both pickers say "Pick your walkthrough starting point" and use clean aligned plans. Solid geometry, real stair/threshold traversal, E/button door operation and a body-mounted CC0 reaching rig are implemented. Original Fly, arrival animation and bottom controls remain verified. Dans1 candidate38a64f0b8c2b: five gates and145tests pass; High/16 CPU policy observed;631source files without drift. Production Source158commands, Architect/tablet/reduced-motion/asset recovery330commands and Windows-native183commands pass (671total). All relevant screenshots inspected. Native retained13sheets,2pricebooks,saved view and unchanged backup review verified; isolatedQAapp closed normally. [Stage09 illustrated proof](proof/growth/2026-09-08-09-walkthrough-polish/index.html).
-
-Full A-Z rows remain PARTIAL: wider model/platform coverage is open. The real ~0.92m unsupported [private sample removed] stair connection remains blocked; inferred door styles are presentation approximations. Instruction overlays partly cover the hand in compact views. No physical tablet, macOS/Linux-native, installation or whole-industry certification claimed. Remote publication remains held by the previously recorded automatic approval rejection; no new push attempted.
-
 
 ## Walkthrough publication verified
 
@@ -265,10 +255,6 @@ Requirement: ASSISTANT-MCP conversational UI and user-directed one-floor correct
 
 Three disjoint slices on feat/architect-cad-engine (ledger AZ-WAVE3-LEDGER.md, entries in walkthrough.md), implemented by parallel agents and each checked by three independent refuters with one repair round. Development-server proof only; no build, installation, commit or publication.
 
-- B-12/B-13/B-02 partial: the main project record refuses stale writes (compare-and-swap), pauses on another window's newer revision with reload/download actions, and survives injected quota failures with retry. 49 focused tests; same-window, two-tab and tablet Fast CDP scenarios with inspected screenshots. proof/growth/2026-09-08-az3-protected-saves/README.md.
-- D-02/D-04/D-05 partial (verified in development for source sheets): rename keeps evidence references; the archive review now also lists saved views; recover restores slot, locked scale and a real annotation byte-identically. [private sample removed] fixture SHA b57956f7…45ad38, 37 focused tests, desktop and tablet screenshots. proof/growth/2026-09-08-az3-sheets/README.md.
-- P-01/P-02/P-09/P-10 partial, live credential dependency-blocked: server-only Firecrawl v2 search contract with strict response validation, truthful typed failures, single-flight and caps; Cost-pane panel proven in its not-configured state with a seeded price book unchanged across a failure. 27 tests. No live request. proof/growth/2026-09-08-az3-pricing-research/README.md.
-
 Integrated gate on the combined tree: focused suite exit 0 (see proof/growth/2026-09-08-az3-wave/tests-integrated-final.log), typecheck exit 0, git diff --check clean; scope manifest proof/growth/2026-09-08-az3-wave/source-manifest.json. All owned browser sessions closed. No full-application acceptance, Dans1 build, or Burj Khalifa research/model claim.
 
 
@@ -284,18 +270,12 @@ SC-08 (partial, development verified): `draw_architect_elements` now accepts lev
 
 ## 2026-09-09 - Assistant workbench tools: sheets, takeoff evidence, price books, backups
 
-SC-10 (partial, development verified): five assistant tools — read/manage source sheets (rename, archive, recover through the Sheets pane's own sidecar), read takeoff evidence and readiness blockers, read price books, capture a verified workspace backup — with 65/65 focused tests and typecheck exit 0. With the [private sample removed] set imported, one real-provider request renamed page 3, archived page 12, reported blockers and price books and stored a 9.3 MB verified backup; the Sheets list live-updated and the Backups dialog shows the checkpoint (three inspected screenshots). The existing eight-step conversation cap paused the reply after the eighth tool; a continue message finished it. Evidence: proof/growth/2026-09-09-assistant-workbench/README.md, report proof/growth/2026-09-09-13-assistant-workbench/index.html. Not done: Dans1 build/production/native runs; trace, calibration, quote, export and restore actions stay unavailable by design. No commit, push or installation.
-
-
 ## 2026-09-09 - Release build b1117e054a71 verified; assistant wireframe and workbench tools in production and native; pointer moved
 
 SC-11 (done): Dans1 build b1117e054a71 passed all seven gates (299 focused tests); 26 production and Windows-native scenario runs (519 commands) verified the az3 regressions plus the assistant's multi-storey wireframe (draw, undo, reload) and workbench journeys (rename/archive sheets, takeoff blockers, price books, verified backup) on both platforms with the real provider; the native app closed gracefully, so LATEST-VERIFIED-BUILD.md now points at b1117e054a71 (exe SHA-256 97efa973a7c7d38fac15f54b60c4d35a3c736d2f845ff6a178f3771709d628a2). SC-08 and SC-10 are therefore done. Evidence: proof/growth/2026-09-09-az4-release/verification.md and qa/runs.md; report proof/growth/2026-09-09-14-az4-release/index.html. Not installed, not committed, not published.
 
 
 ## 2026-09-09 - Assistant unlock: design edits, takeoff calibration/trace/review, price-book import, exports, AI render
-
-SC-12 (done, development verified): eight new assistant tools built by a 20-agent workflow with adversarial verification (every major finding fixed), 153/153 tests, typecheck exit 0. Five real-provider journeys on the user's dev server passed every assertion: design edited by ID and renamed; [private sample removed] page 2 calibrated, traced (5.000 m) and approved for a named reviewer with the assistant stamp; a pasted CSV imported as a provenance-marked price book; DXF/IFC exported with sha256 receipts; and "generate a real life view of this plan" produced a gemini-2.5-flash-image visualisation on the Render pane. Evidence: proof/growth/2026-09-09-assistant-unlock/README.md, verifier-fixes.md; report proof/growth/2026-09-09-15-assistant-unlock/index.html. Not done: Dans1 build/production/native runs. No commit, push or installation.
-
 
 ## 2026-09-09 - Release build 8e14ac427997 verified; assistant unlock in production and native; pointer moved
 
