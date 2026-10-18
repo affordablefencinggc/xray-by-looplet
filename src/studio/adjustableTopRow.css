@@ -1,19 +1,26 @@
 .adjustable-top-row {
   position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 44px;
+  align-items: stretch;
   flex: 0 0 auto;
   min-width: 0;
   max-width: 100%;
+  box-sizing: border-box;
+  min-height: max-content;
   background: var(--color-header, var(--color-paper));
   border-bottom: 1px solid var(--color-line);
 }
 .adjustable-top-content {
-  height: 100%;
-  padding: 0 0 18px;
+  grid-column: 1;
+  grid-row: 1;
+  min-width: 0;
+  height: auto;
+  padding: 0;
   box-sizing: border-box;
-  overflow: auto;
+  overflow: visible;
 }
 .adjustable-top-content[hidden] { display: none; }
-.adjustable-top-row[data-compact="true"] .adjustable-top-content { padding-bottom: 0; }
 .workbench .adjustable-top-content > .studio-header {
   min-height: 54px;
   height: 100%;
@@ -31,11 +38,12 @@
   min-height: 28px;
 }
 .top-row-toggle {
-  position: absolute;
+  position: relative;
   z-index: 4;
-  left: clamp(22px, var(--assistant-seam-left, calc(100vw - 400px)), calc(100% - 22px));
-  bottom: 0;
-  transform: translateX(-50%);
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: stretch;
+  align-self: center;
   width: 44px;
   height: 44px;
   display: grid;
@@ -90,7 +98,7 @@
   background: #000;
 }
 
-.top-row-expand { display: block; position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; background: transparent; text-align: left; cursor: pointer; color: var(--color-muted); }
+.top-row-expand { display: block; position: relative; grid-column: 1 / -1; grid-row: 1; width: 100%; min-height: 28px; height: 28px; padding: 0; border: 0; background: transparent; text-align: left; cursor: pointer; color: var(--color-muted); }
 .top-row-expand:hover, .top-row-expand:focus-visible { background: var(--color-selected); color: var(--color-ink); }
 .top-row-expand .top-row-caption { line-height: 27px; }
-.top-row-chevron { position: absolute; left: clamp(14px, var(--assistant-seam-left, calc(100vw - 400px)), calc(100% - 14px)); top: 8px; transform: translateX(-50%); }
+.top-row-chevron { position: absolute; left: auto; right: 14px; top: 8px; transform: none; }

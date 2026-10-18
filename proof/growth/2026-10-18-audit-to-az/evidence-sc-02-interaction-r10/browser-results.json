@@ -1,0 +1,692 @@
+{
+  "schemaVersion": 1,
+  "method": "raw CDP hot-socket declarative opcode batch; fail-fast; reactive readiness",
+  "host": "Daniels",
+  "startedAt": "2026-10-18T07:45:58.700Z",
+  "completedAt": "2026-10-18T07:46:02.837Z",
+  "node": "v24.19.0",
+  "browserVersion": {
+    "protocolVersion": "1.3",
+    "product": "Chrome/155.0.8059.82",
+    "revision": "@c56fe5daef8be123f68808a4bb705ff378cd2019",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+    "jsVersion": "15.5.35.23"
+  },
+  "sourceHashes": {
+    "fast-cdp.mjs": "8a56dd9bb68c5c101768a02e92a328edb6b1458b16de70eca64153b13352d426",
+    "run-fast-cdp.ps1": "98a5af121aca4178ad0c3637ed95560354f7692da0892cca0530cf48ee78bcf6",
+    "invoke-dans1-fast-cdp.ps1": "29e174494fb34fa4acde2c8b0b8da1e82fd50945a31542f02e52bd2ca21f38e5",
+    "scenario:top-row-layout.json": "6e4e7f78aeaa72ba08bd33530060bce2868a79c512d7c2aef4a65124e450e405"
+  },
+  "scenarioSha256": "6e4e7f78aeaa72ba08bd33530060bce2868a79c512d7c2aef4a65124e450e405",
+  "plannedOperations": 54,
+  "completedOperations": 54,
+  "elapsedMs": 4135.5498,
+  "verdict": "PASS",
+  "error": null,
+  "browserErrors": [],
+  "expectedCancellations": [],
+  "observedCancellations": [],
+  "screenshots": [
+    {
+      "eventId": "2e2c791d-aa49-4340-be14-158e2b4a337b",
+      "context": "default",
+      "targetId": "32575DF5DD98971BBB4A415A0538F64B",
+      "file": "desktop-restored-heights.png",
+      "bytes": 46689,
+      "sha256": "131f0af13641015d1ca371fd7ed37d88da72cd62e8aea42631e71baa218a0b9a"
+    },
+    {
+      "eventId": "a5da7c30-1c15-4f4e-bba2-449543cb3b2a",
+      "context": "default",
+      "targetId": "32575DF5DD98971BBB4A415A0538F64B",
+      "file": "desktop-source-row.png",
+      "bytes": 77294,
+      "sha256": "fe78a7c1ba07f560ec897a9ede77a54db4b05e0b12da4f7bba08519a4416da2a"
+    },
+    {
+      "eventId": "afda438c-4e38-499f-a21e-adbd5777d4ef",
+      "context": "default",
+      "targetId": "32575DF5DD98971BBB4A415A0538F64B",
+      "file": "desktop-pointer-resize.png",
+      "bytes": 83408,
+      "sha256": "e68bc56ae241219b69a088814092755170adf23ef66ace6faec6b77725bfb006"
+    },
+    {
+      "eventId": "277c11af-10c0-49b9-af0d-3c7976a0625c",
+      "context": "default",
+      "targetId": "32575DF5DD98971BBB4A415A0538F64B",
+      "file": "desktop-reset-source-row.png",
+      "bytes": 77267,
+      "sha256": "f6379d5a63bcac8d1e62f9a4d806caacd212d3861aafe272366d030ed7a87615"
+    },
+    {
+      "eventId": "24157cfd-de1f-4a62-8b8d-e760c644c829",
+      "context": "default",
+      "targetId": "32575DF5DD98971BBB4A415A0538F64B",
+      "file": "tablet-layout.png",
+      "bytes": 74763,
+      "sha256": "169e9027da3af8d9528c741f63c8cba441ca3237ab27ba5fc3910e0c9d578942"
+    },
+    {
+      "eventId": "9a07dc09-942c-4a3d-91d4-4a52c0b68fae",
+      "context": "default",
+      "targetId": "32575DF5DD98971BBB4A415A0538F64B",
+      "file": "mobile-layout.png",
+      "bytes": 53995,
+      "sha256": "bf4533eb46af40c36c3363e3d6b4bde87e83ce7641a00afc2319b926ecdbe74d"
+    }
+  ],
+  "cleanup": {
+    "attempted": true,
+    "disposed": [],
+    "errors": []
+  },
+  "receipts": [
+    {
+      "index": 0,
+      "opcode": "context",
+      "context": "default",
+      "elapsedMs": 66.2632,
+      "value": {
+        "created": "default",
+        "targetId": "32575DF5DD98971BBB4A415A0538F64B"
+      }
+    },
+    {
+      "index": 1,
+      "opcode": "viewport",
+      "context": "default",
+      "elapsedMs": 2.6798,
+      "value": {
+        "width": 1280,
+        "height": 800,
+        "deviceScaleFactor": 1
+      }
+    },
+    {
+      "index": 2,
+      "opcode": "init-script",
+      "context": "default",
+      "elapsedMs": 0.3681999999999874,
+      "value": {
+        "identifier": "1"
+      }
+    },
+    {
+      "index": 3,
+      "opcode": "navigate",
+      "context": "default",
+      "elapsedMs": 10.35459999999999,
+      "value": {
+        "frameId": "32575DF5DD98971BBB4A415A0538F64B",
+        "url": "http://127.0.0.1:8092/"
+      }
+    },
+    {
+      "index": 4,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 2328.3028,
+      "value": true
+    },
+    {
+      "index": 5,
+      "opcode": "assert",
+      "context": "default",
+      "elapsedMs": 8.524899999999889,
+      "value": [
+        {
+          "id": "header",
+          "preferredHeight": "68px",
+          "rowHeight": 77.5,
+          "contentHeight": 76.5,
+          "contentOverflow": "visible",
+          "toggleRightInset": 0
+        },
+        {
+          "id": "mode",
+          "preferredHeight": "44px",
+          "rowHeight": 45,
+          "contentHeight": 44,
+          "contentOverflow": "visible",
+          "toggleRightInset": 0
+        }
+      ]
+    },
+    {
+      "index": 6,
+      "opcode": "screenshot",
+      "context": "default",
+      "elapsedMs": 75.53770000000031,
+      "value": {
+        "eventId": "2e2c791d-aa49-4340-be14-158e2b4a337b",
+        "context": "default",
+        "targetId": "32575DF5DD98971BBB4A415A0538F64B",
+        "file": "desktop-restored-heights.png",
+        "bytes": 46689,
+        "sha256": "131f0af13641015d1ca371fd7ed37d88da72cd62e8aea42631e71baa218a0b9a"
+      }
+    },
+    {
+      "index": 7,
+      "opcode": "find",
+      "context": "role",
+      "elapsedMs": 8.696399999999812,
+      "value": {
+        "role": "button",
+        "name": "Collapse workspace tools",
+        "exact": true,
+        "backendDOMNodeId": 130,
+        "point": {
+          "x": 1258,
+          "y": 144.5
+        }
+      }
+    },
+    {
+      "index": 8,
+      "opcode": "assert",
+      "context": "default",
+      "elapsedMs": 0.5464000000001761,
+      "value": {
+        "collapsed": "true",
+        "chevronRightInset": 14
+      }
+    },
+    {
+      "index": 9,
+      "opcode": "navigate",
+      "context": "default",
+      "elapsedMs": 13.472800000000007,
+      "value": {
+        "frameId": "32575DF5DD98971BBB4A415A0538F64B",
+        "url": "http://127.0.0.1:8092/"
+      }
+    },
+    {
+      "index": 10,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 316.1819999999998,
+      "value": true
+    },
+    {
+      "index": 11,
+      "opcode": "assert",
+      "context": "default",
+      "elapsedMs": 4.8445999999999,
+      "value": true
+    },
+    {
+      "index": 12,
+      "opcode": "find",
+      "context": "role",
+      "elapsedMs": 43.04460000000017,
+      "value": {
+        "role": "button",
+        "name": "Expand workspace tools",
+        "exact": true,
+        "backendDOMNodeId": 355,
+        "point": {
+          "x": 640,
+          "y": 136.5
+        }
+      }
+    },
+    {
+      "index": 13,
+      "opcode": "assert",
+      "context": "default",
+      "elapsedMs": 0.42780000000038854,
+      "value": true
+    },
+    {
+      "index": 14,
+      "opcode": "eval",
+      "context": "default",
+      "elapsedMs": 1.2979999999997744,
+      "value": true
+    },
+    {
+      "index": 15,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 33.19589999999971,
+      "value": true
+    },
+    {
+      "index": 16,
+      "opcode": "find",
+      "context": "role",
+      "elapsedMs": 36.70699999999988,
+      "value": {
+        "role": "button",
+        "name": "Visualise",
+        "exact": true,
+        "backendDOMNodeId": 337,
+        "point": {
+          "x": 720.546875,
+          "y": 99.5
+        }
+      }
+    },
+    {
+      "index": 17,
+      "opcode": "find",
+      "context": "role",
+      "elapsedMs": 30.679699999999684,
+      "value": {
+        "role": "tab",
+        "name": "Existing building visualisation",
+        "exact": true,
+        "backendDOMNodeId": 645,
+        "point": {
+          "x": 268.1484375,
+          "y": 181.5
+        }
+      }
+    },
+    {
+      "index": 18,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 8.682400000000143,
+      "value": true
+    },
+    {
+      "index": 19,
+      "opcode": "assert",
+      "context": "default",
+      "elapsedMs": 0.9528000000000247,
+      "value": {
+        "source": "synthetic SVG only",
+        "preferredHeight": "68px",
+        "rowHeight": 69,
+        "contentHeight": 68,
+        "contentOverflow": "visible"
+      }
+    },
+    {
+      "index": 20,
+      "opcode": "screenshot",
+      "context": "default",
+      "elapsedMs": 80.0304000000001,
+      "value": {
+        "eventId": "a5da7c30-1c15-4f4e-bba2-449543cb3b2a",
+        "context": "default",
+        "targetId": "32575DF5DD98971BBB4A415A0538F64B",
+        "file": "desktop-source-row.png",
+        "bytes": 77294,
+        "sha256": "fe78a7c1ba07f560ec897a9ede77a54db4b05e0b12da4f7bba08519a4416da2a"
+      }
+    },
+    {
+      "index": 21,
+      "opcode": "find",
+      "context": "role",
+      "elapsedMs": 20.82609999999977,
+      "value": {
+        "role": "button",
+        "name": "Collapse model source selection",
+        "exact": true,
+        "backendDOMNodeId": 682,
+        "point": {
+          "x": 1258,
+          "y": 239.5
+        }
+      }
+    },
+    {
+      "index": 22,
+      "opcode": "assert",
+      "context": "default",
+      "elapsedMs": 0.4459999999999127,
+      "value": true
+    },
+    {
+      "index": 23,
+      "opcode": "find",
+      "context": "role",
+      "elapsedMs": 15.845200000000204,
+      "value": {
+        "role": "button",
+        "name": "Expand model source selection",
+        "exact": true,
+        "backendDOMNodeId": 682,
+        "point": {
+          "x": 640,
+          "y": 219.5
+        }
+      }
+    },
+    {
+      "index": 24,
+      "opcode": "eval",
+      "context": "default",
+      "elapsedMs": 0.5625999999997475,
+      "value": true
+    },
+    {
+      "index": 25,
+      "opcode": "key",
+      "context": "ArrowDown",
+      "elapsedMs": 1.6356000000000677,
+      "value": {
+        "key": "ArrowDown",
+        "modifiers": 0,
+        "method": "Input.dispatchKeyEvent down/up"
+      }
+    },
+    {
+      "index": 26,
+      "opcode": "assert",
+      "context": "default",
+      "elapsedMs": 0.27280000000018845,
+      "value": true
+    },
+    {
+      "index": 27,
+      "opcode": "key",
+      "context": "Home",
+      "elapsedMs": 1.054700000000139,
+      "value": {
+        "key": "Home",
+        "modifiers": 0,
+        "method": "Input.dispatchKeyEvent down/up"
+      }
+    },
+    {
+      "index": 28,
+      "opcode": "assert",
+      "context": "default",
+      "elapsedMs": 0.2549000000003616,
+      "value": true
+    },
+    {
+      "index": 29,
+      "opcode": "drag",
+      "context": "--from",
+      "elapsedMs": 210.5572000000002,
+      "value": {
+        "from": [
+          640,
+          273
+        ],
+        "to": [
+          640,
+          297
+        ],
+        "steps": 12,
+        "button": "left"
+      }
+    },
+    {
+      "index": 30,
+      "opcode": "assert",
+      "context": "default",
+      "elapsedMs": 0.4829000000004271,
+      "value": {
+        "resizedHeight": 91,
+        "persistedHeight": 91
+      }
+    },
+    {
+      "index": 31,
+      "opcode": "screenshot",
+      "context": "default",
+      "elapsedMs": 82.88540000000012,
+      "value": {
+        "eventId": "afda438c-4e38-499f-a21e-adbd5777d4ef",
+        "context": "default",
+        "targetId": "32575DF5DD98971BBB4A415A0538F64B",
+        "file": "desktop-pointer-resize.png",
+        "bytes": 83408,
+        "sha256": "e68bc56ae241219b69a088814092755170adf23ef66ace6faec6b77725bfb006"
+      }
+    },
+    {
+      "index": 32,
+      "opcode": "navigate",
+      "context": "default",
+      "elapsedMs": 9.353100000000268,
+      "value": {
+        "frameId": "32575DF5DD98971BBB4A415A0538F64B",
+        "url": "http://127.0.0.1:8092/"
+      }
+    },
+    {
+      "index": 33,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 305.84270000000015,
+      "value": true
+    },
+    {
+      "index": 34,
+      "opcode": "find",
+      "context": "role",
+      "elapsedMs": 26.157400000000052,
+      "value": {
+        "role": "button",
+        "name": "Visualise",
+        "exact": true,
+        "backendDOMNodeId": 892,
+        "point": {
+          "x": 720.546875,
+          "y": 99.5
+        }
+      }
+    },
+    {
+      "index": 35,
+      "opcode": "find",
+      "context": "role",
+      "elapsedMs": 16.042199999999866,
+      "value": {
+        "role": "tab",
+        "name": "Existing building visualisation",
+        "exact": true,
+        "backendDOMNodeId": 1134,
+        "point": {
+          "x": 268.1484375,
+          "y": 181.5
+        }
+      }
+    },
+    {
+      "index": 36,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 9.995499999999993,
+      "value": true
+    },
+    {
+      "index": 37,
+      "opcode": "assert",
+      "context": "default",
+      "elapsedMs": 0.5671999999999571,
+      "value": {
+        "restoredHeight": 93,
+        "storedHeight": 93
+      }
+    },
+    {
+      "index": 38,
+      "opcode": "mouseMove",
+      "context": "default",
+      "elapsedMs": 15.04220000000032,
+      "value": {
+        "x": 640,
+        "y": 297
+      }
+    },
+    {
+      "index": 39,
+      "opcode": "mouseDown",
+      "context": "default",
+      "elapsedMs": 16.884399999999914,
+      "value": {
+        "x": 640,
+        "y": 297,
+        "button": "left"
+      }
+    },
+    {
+      "index": 40,
+      "opcode": "mouseUp",
+      "context": "default",
+      "elapsedMs": 0.657799999999952,
+      "value": {
+        "x": 640,
+        "y": 297,
+        "button": "left"
+      }
+    },
+    {
+      "index": 41,
+      "opcode": "mouseDown",
+      "context": "default",
+      "elapsedMs": 15.51969999999983,
+      "value": {
+        "x": 640,
+        "y": 297,
+        "button": "left"
+      }
+    },
+    {
+      "index": 42,
+      "opcode": "mouseUp",
+      "context": "default",
+      "elapsedMs": 1.4202000000000226,
+      "value": {
+        "x": 640,
+        "y": 297,
+        "button": "left"
+      }
+    },
+    {
+      "index": 43,
+      "opcode": "assert",
+      "context": "default",
+      "elapsedMs": 0.3375999999998385,
+      "value": true
+    },
+    {
+      "index": 44,
+      "opcode": "assert",
+      "context": "default",
+      "elapsedMs": 0.2737999999999374,
+      "value": true
+    },
+    {
+      "index": 45,
+      "opcode": "screenshot",
+      "context": "default",
+      "elapsedMs": 94.28450000000021,
+      "value": {
+        "eventId": "277c11af-10c0-49b9-af0d-3c7976a0625c",
+        "context": "default",
+        "targetId": "32575DF5DD98971BBB4A415A0538F64B",
+        "file": "desktop-reset-source-row.png",
+        "bytes": 77267,
+        "sha256": "f6379d5a63bcac8d1e62f9a4d806caacd212d3861aafe272366d030ed7a87615"
+      }
+    },
+    {
+      "index": 46,
+      "opcode": "viewport",
+      "context": "default",
+      "elapsedMs": 5.653600000000097,
+      "value": {
+        "width": 1024,
+        "height": 768,
+        "deviceScaleFactor": 1
+      }
+    },
+    {
+      "index": 47,
+      "opcode": "assert",
+      "context": "default",
+      "elapsedMs": 2.7674999999999272,
+      "value": {
+        "width": 1024,
+        "rows": 5,
+        "horizontalOverflow": false
+      }
+    },
+    {
+      "index": 48,
+      "opcode": "screenshot",
+      "context": "default",
+      "elapsedMs": 88.45330000000013,
+      "value": {
+        "eventId": "24157cfd-de1f-4a62-8b8d-e760c644c829",
+        "context": "default",
+        "targetId": "32575DF5DD98971BBB4A415A0538F64B",
+        "file": "tablet-layout.png",
+        "bytes": 74763,
+        "sha256": "169e9027da3af8d9528c741f63c8cba441ca3237ab27ba5fc3910e0c9d578942"
+      }
+    },
+    {
+      "index": 49,
+      "opcode": "viewport",
+      "context": "default",
+      "elapsedMs": 6.425700000000234,
+      "value": {
+        "width": 390,
+        "height": 844,
+        "deviceScaleFactor": 1
+      }
+    },
+    {
+      "index": 50,
+      "opcode": "assert",
+      "context": "default",
+      "elapsedMs": 2.836899999999787,
+      "value": {
+        "width": 390,
+        "rowHeight": 94.390625,
+        "contentHeight": 93.390625,
+        "horizontalOverflow": false
+      }
+    },
+    {
+      "index": 51,
+      "opcode": "screenshot",
+      "context": "default",
+      "elapsedMs": 62.81690000000026,
+      "value": {
+        "eventId": "9a07dc09-942c-4a3d-91d4-4a52c0b68fae",
+        "context": "default",
+        "targetId": "32575DF5DD98971BBB4A415A0538F64B",
+        "file": "mobile-layout.png",
+        "bytes": 53995,
+        "sha256": "bf4533eb46af40c36c3363e3d6b4bde87e83ce7641a00afc2319b926ecdbe74d"
+      }
+    },
+    {
+      "index": 52,
+      "opcode": "errors",
+      "context": null,
+      "elapsedMs": 0.012600000000020373,
+      "value": {
+        "count": 0
+      }
+    },
+    {
+      "index": 53,
+      "opcode": "dispose",
+      "context": "default",
+      "elapsedMs": 6.777199999999539,
+      "value": {
+        "disposed": "default"
+      }
+    }
+  ],
+  "limitations": [
+    "Browser-level CDP is host authority and is never delegated to untrusted workers.",
+    "This runner proves the supplied loopback scenario only; it does not claim deployment or live-device verification."
+  ]
+}

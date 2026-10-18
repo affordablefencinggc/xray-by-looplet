@@ -11,7 +11,7 @@ export function AdjustableTopRow({ id, label, minHeight, compact = false, childr
   const [ready, setReady] = useState(false);
   const row = useRef<HTMLDivElement>(null);
   const drag = useRef<{ y: number; height: number } | null>(null);
-  const expandedMinimum = minHeight + (compact ? 0 : 18);
+  const expandedMinimum = minHeight;
   const key = `xray:top-row:${id}:v1`;
   useEffect(() => {
     try {
@@ -41,8 +41,9 @@ export function AdjustableTopRow({ id, label, minHeight, compact = false, childr
     if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
   };
   return <div ref={row} className="adjustable-top-row" data-top-row={id} data-collapsed={collapsed} data-compact={compact}
-    style={{ height: collapsed ? 28 : height ?? undefined, minHeight: collapsed ? 28 : expandedMinimum }}>
-    <div id={`top-row-${id}`} className="adjustable-top-content" hidden={collapsed}>{children}</div>
+    style={{ height: collapsed ? 28 : height ?? undefined, minHeight: collapsed ? 28 : "max-content" }}>
+    <div id={`top-row-${id}`} className="adjustable-top-content" hidden={collapsed}
+      style={{ minHeight: collapsed ? undefined : expandedMinimum }}>{children}</div>
     {collapsed ? <button type="button" className="top-row-expand" aria-label={`Expand ${label.toLowerCase()}`}
       aria-expanded={false} aria-controls={`top-row-${id}`} onClick={() => setCollapsed(false)}>
       <span className="top-row-caption">{label}</span><ChevronDown className="top-row-chevron" size={12} />

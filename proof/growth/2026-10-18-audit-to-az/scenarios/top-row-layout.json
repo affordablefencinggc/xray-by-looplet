@@ -1,0 +1,340 @@
+{
+  "operations": [
+    [
+      "context",
+      "default"
+    ],
+    [
+      "viewport",
+      "default",
+      1280,
+      800
+    ],
+    [
+      "init-script",
+      "default",
+      "(()=>{if(location.hostname!==\"127.0.0.1\")return;const seed=(id,height,compact)=>{const key=\"xray:top-row:\"+id+\":v1\";if(localStorage.getItem(key)===null)localStorage.setItem(key,JSON.stringify({collapsed:false,height,compact}));};seed(\"header\",68,false);seed(\"mode\",44,false);seed(\"model-source-selection\",68,false);document.addEventListener(\"DOMContentLoaded\",()=>document.documentElement?.style.setProperty(\"--assistant-seam-left\",\"1378px\"));const nativeClick=HTMLInputElement.prototype.click;HTMLInputElement.prototype.click=function(){if(this.type===\"file\"&&this.accept.includes(\".svg\")&&!window.__sc02UploadStarted){window.__sc02UploadStarted=true;const svg=\"<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'><path d='M10 10 H90 V90 H10 Z' fill='none' stroke='#111'/></svg>\";const files=new DataTransfer();files.items.add(new File([svg],\"synthetic-layout.svg\",{type:\"image/svg+xml\"}));this.files=files.files;this.dispatchEvent(new Event(\"change\",{bubbles:true}));return;}return nativeClick.apply(this,arguments);};})()"
+    ],
+    [
+      "navigate",
+      "default",
+      "{{ORIGIN}}/"
+    ],
+    [
+      "wait",
+      "default",
+      "document.querySelector('[data-hydration-status=\"ready\"]')&&document.querySelector('[data-top-row=\"mode\"]')?.style.height===\"44px\"&&document.querySelector('[data-top-row=\"header\"]')?.style.height===\"68px\"",
+      30000
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const check=id=>{const row=document.querySelector('[data-top-row=\"'+id+'\"]');if(!row)throw Error('Missing row '+id);const content=row.querySelector('.adjustable-top-content'),toggle=row.querySelector('.top-row-toggle');if(!content||!toggle)throw Error('Missing expanded content or toggle for '+id);const r=row.getBoundingClientRect(),c=content.getBoundingClientRect(),t=toggle.getBoundingClientRect(),overflow=getComputedStyle(content).overflowY;if(r.height+1<c.height||c.bottom>r.bottom+1||c.right>t.left+1||overflow!=='visible'||content.scrollHeight>content.clientHeight+1)throw Error('Clipped, overlapping, or scrollable content in '+id);if(Math.abs(r.right-t.right)>1)throw Error('Toggle is not at row right edge in '+id);return{id,preferredHeight:row.style.height,rowHeight:r.height,contentHeight:c.height,contentOverflow:overflow,toggleRightInset:r.right-t.right};};return[check('header'),check('mode')];})()",
+      "Restored 68px header and 44px mode rows fit without nested scrolling or overlap"
+    ],
+    [
+      "screenshot",
+      "default",
+      "desktop-restored-heights.png"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Collapse workspace tools",
+      "--exact"
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const row=document.querySelector('[data-top-row=\"mode\"]'),icon=row?.querySelector('.top-row-chevron'),r=row?.getBoundingClientRect(),c=icon?.getBoundingClientRect();if(row?.dataset.collapsed!=='true'||!c||Math.abs((r.right-c.right)-14)>2)throw Error('Collapsed mode row or right-edge chevron is misplaced');return{collapsed:row.dataset.collapsed,chevronRightInset:r.right-c.right};})()",
+      "Collapsed mode row keeps its chevron at the row-local right inset"
+    ],
+    [
+      "navigate",
+      "default",
+      "{{ORIGIN}}/"
+    ],
+    [
+      "wait",
+      "default",
+      "document.querySelector('[data-top-row=\"mode\"]')?.dataset.collapsed===\"true\"",
+      30000
+    ],
+    [
+      "assert",
+      "default",
+      "document.querySelector('[data-top-row=\"mode\"]')?.dataset.collapsed===\"true\"",
+      "Collapsed state survives reload"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Expand workspace tools",
+      "--exact"
+    ],
+    [
+      "assert",
+      "default",
+      "document.querySelector('[data-top-row=\"mode\"]')?.dataset.collapsed===\"false\"",
+      "Expanded mode row reopens"
+    ],
+    [
+      "eval",
+      "default",
+      "(()=>{const b=[...document.querySelectorAll(\"button\")].find(x=>x.textContent.trim()===\"Open drawing\");if(!b)throw Error(\"Open drawing control not found\");b.click();return true})()"
+    ],
+    [
+      "wait",
+      "default",
+      "window.__sc02UploadStarted===true&&document.querySelectorAll('.sheet-btn').length>0",
+      30000
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Visualise",
+      "--exact"
+    ],
+    [
+      "find",
+      "role",
+      "tab",
+      "click",
+      "--name",
+      "Existing building visualisation",
+      "--exact"
+    ],
+    [
+      "wait",
+      "default",
+      "document.querySelector('[data-top-row=\"model-source-selection\"]')?.style.height===\"68px\"",
+      30000
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const row=document.querySelector('[data-top-row=\"model-source-selection\"]');const content=row?.querySelector('.adjustable-top-content'),toggle=row?.querySelector('.top-row-toggle');if(!row||!content||!toggle||row.style.height!=='68px')throw Error('Synthetic source row did not restore the 68px preference');const r=row.getBoundingClientRect(),c=content.getBoundingClientRect(),t=toggle.getBoundingClientRect(),overflow=getComputedStyle(content).overflowY;if(r.height+1<c.height||c.bottom>r.bottom+1||c.right>t.left+1||overflow!=='visible'||content.scrollHeight>content.clientHeight+1||Math.abs(r.right-t.right)>1)throw Error('Synthetic source row is clipped, scrollable, or overlaps its toggle');return{source:'synthetic SVG only',preferredHeight:row.style.height,rowHeight:r.height,contentHeight:c.height,contentOverflow:overflow};})()",
+      "Synthetic source row restores 68px without clipping"
+    ],
+    [
+      "screenshot",
+      "default",
+      "desktop-source-row.png"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Collapse model source selection",
+      "--exact"
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const row=document.querySelector('[data-top-row=\"model-source-selection\"]'),icon=row?.querySelector('.top-row-chevron'),r=row?.getBoundingClientRect(),c=icon?.getBoundingClientRect();if(row?.dataset.collapsed!=='true'||!c||Math.abs((r.right-c.right)-14)>2)throw Error('Collapsed source row chevron is misplaced');return true;})()",
+      "Source-row chevron remains row-local with a stale assistant seam"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Expand model source selection",
+      "--exact"
+    ],
+    [
+      "eval",
+      "default",
+      "(()=>{const e=document.querySelector('[data-top-row=\"model-source-selection\"] .top-row-resizer');if(!e)throw Error('Source row resizer missing');e.focus();return true})()"
+    ],
+    [
+      "key",
+      "ArrowDown"
+    ],
+    [
+      "assert",
+      "default",
+      "Number(document.querySelector('[data-top-row=\"model-source-selection\"] .top-row-resizer')?.getAttribute('aria-valuenow'))>68",
+      "Keyboard ArrowDown increases the saved row height"
+    ],
+    [
+      "key",
+      "Home"
+    ],
+    [
+      "assert",
+      "default",
+      "Number(document.querySelector('[data-top-row=\"model-source-selection\"] .top-row-resizer')?.getAttribute('aria-valuenow'))===50",
+      "Keyboard Home resets the row to its configured minimum"
+    ],
+    [
+      "drag",
+      "--from",
+      "(()=>{const r=document.querySelector('[data-top-row=\"model-source-selection\"] .top-row-resizer').getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2}})()",
+      "--to",
+      "(()=>{const r=document.querySelector('[data-top-row=\"model-source-selection\"] .top-row-resizer').getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2+24}})()",
+      "--steps",
+      "12"
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const value=Number(document.querySelector('[data-top-row=\"model-source-selection\"] .top-row-resizer')?.getAttribute('aria-valuenow'));const saved=JSON.parse(localStorage.getItem('xray:top-row:model-source-selection:v1')||'null');if(value<74||saved?.height<74)throw Error('Pointer resize was not persisted: '+value);return{resizedHeight:value,persistedHeight:saved.height};})()",
+      "Pointer drag changes and persists the source-row height"
+    ],
+    [
+      "screenshot",
+      "default",
+      "desktop-pointer-resize.png"
+    ],
+    [
+      "navigate",
+      "default",
+      "{{ORIGIN}}/"
+    ],
+    [
+      "wait",
+      "default",
+      "document.querySelector('[data-hydration-status=\"ready\"]')&&document.querySelector('[data-top-row=\"mode\"]')",
+      30000
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Visualise",
+      "--exact"
+    ],
+    [
+      "find",
+      "role",
+      "tab",
+      "click",
+      "--name",
+      "Existing building visualisation",
+      "--exact"
+    ],
+    [
+      "wait",
+      "default",
+      "(()=>{const row=document.querySelector(\"[data-top-row=\\\"model-source-selection\\\"]\"),saved=JSON.parse(localStorage.getItem(\"xray:top-row:model-source-selection:v1\")||\"null\");return row&&row.querySelector(\".top-row-resizer\")&&Number.parseFloat(row.style.height)===saved?.height})()",
+      30000
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const row=document.querySelector('[data-top-row=\"model-source-selection\"]'),saved=JSON.parse(localStorage.getItem('xray:top-row:model-source-selection:v1')||'null'),height=Number.parseFloat(row?.style.height);if(height<74||height!==saved?.height)throw Error('Reload did not restore pointer-resized height: '+height+' / '+saved?.height);return{restoredHeight:height,storedHeight:saved.height};})()",
+      "Pointer-resized height restores after a reload"
+    ],
+    [
+      "mouseMove",
+      "default",
+      640,
+      297
+    ],
+    [
+      "mouseDown",
+      "default",
+      640,
+      297,
+      "left",
+      1
+    ],
+    [
+      "mouseUp",
+      "default",
+      640,
+      297,
+      "left",
+      1
+    ],
+    [
+      "mouseDown",
+      "default",
+      640,
+      297,
+      "left",
+      2
+    ],
+    [
+      "mouseUp",
+      "default",
+      640,
+      297,
+      "left",
+      2
+    ],
+    [
+      "assert",
+      "default",
+      "Number(document.querySelector(\"[data-top-row=\\\"model-source-selection\\\"] .top-row-resizer\")?.getAttribute(\"aria-valuenow\"))===50",
+      "A real two-click pointer sequence resets the source row"
+    ],
+    [
+      "assert",
+      "default",
+      "Number(document.querySelector('[data-top-row=\"model-source-selection\"] .top-row-resizer')?.getAttribute('aria-valuenow'))===50",
+      "Double-click reset returns the source row to its configured minimum"
+    ],
+    [
+      "screenshot",
+      "default",
+      "desktop-reset-source-row.png"
+    ],
+    [
+      "viewport",
+      "default",
+      1024,
+      768
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const rows=[...document.querySelectorAll('.adjustable-top-row:not([data-collapsed=\"true\"])')];if(document.documentElement.scrollWidth>innerWidth+1)throw Error('Tablet horizontal overflow');for(const row of rows){const c=row.querySelector('.adjustable-top-content'),r=row.getBoundingClientRect(),b=c.getBoundingClientRect();if(c&&b.bottom>r.bottom+1)throw Error('Tablet row content clipped: '+row.dataset.topRow);}return{width:innerWidth,rows:rows.length,horizontalOverflow:false};})()",
+      "Tablet layout has no row clipping or horizontal overflow"
+    ],
+    [
+      "screenshot",
+      "default",
+      "tablet-layout.png"
+    ],
+    [
+      "viewport",
+      "default",
+      390,
+      844
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{if(document.documentElement.scrollWidth>innerWidth+1)throw Error('Mobile horizontal overflow');const row=document.querySelector('[data-top-row=\"model-source-selection\"]'),content=row?.querySelector('.adjustable-top-content'),r=row?.getBoundingClientRect(),c=content?.getBoundingClientRect();if(!row||!content||c.bottom>r.bottom+1)throw Error('Mobile source-row content is clipped');return{width:innerWidth,rowHeight:r.height,contentHeight:c.height,horizontalOverflow:false};})()",
+      "Mobile source row has no clipping or horizontal overflow"
+    ],
+    [
+      "screenshot",
+      "default",
+      "mobile-layout.png"
+    ],
+    [
+      "errors"
+    ],
+    [
+      "dispose",
+      "default"
+    ]
+  ]
+}

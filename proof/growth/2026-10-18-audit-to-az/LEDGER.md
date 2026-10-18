@@ -21,23 +21,24 @@ The crosswalk contains 53 grouped actionable findings plus 5 positive audit obse
 
 ## Slices
 
-### SC-01 — Audit crosswalk and in-app count repair [in-progress]
+### SC-01 — Audit crosswalk and in-app count repair [done]
 
 DONE (machine): generated crosswalk covers all 53 actionable findings and 5 positive observations, each of 109 positional labels once; all 375 requirement IDs remain unique and their reviewed states match the checklist; 28 categories / 68 profiles / 33 benchmark sources; focused tests and TypeScript pass.
 DONE (human): in-app Proof → Evidence & exports register shows 375 / 68, a searchable A–Z, the expanded audit crosswalk and clickable requirement targets. Desktop/tablet screenshots inspected; 18/18 browser operations pass with zero browser errors and no horizontal overflow.
 Files: crosswalk source/tests, generator, generated catalogue and report, Proof count component/helper/tests, A–Z task register, branch ledger, mind-map TODO, this proof packet.
 Depends on: none.
 Notes: proof is in `steps/SC-01.md`; the first checker run compared against unreviewed default states and failed. It was corrected to compare against `PROFESSIONAL-A-Z-CHECKLIST.md`; the failed run remains recorded.
-Commit: Jev approved the exact staged content on 2026-10-18; local `az-audit-crosswalk` checkpoint is next.
+Commit: `65ddce82` (`az-audit-crosswalk`); Jev approved the exact staged snapshot on 2026-10-18.
 
-### SC-02 — Persisted top-row layout and assistant seam [pending]
+### SC-02 — Persisted top-row layout and assistant seam [done]
 
-DONE (machine): restore small saved heights without clipping or nested scrollbars; anchor collapse controls to each row rather than a stale viewport seam; test persisted legacy values and resize/collapse/reopen/reset paths.
-DONE (human): verify controls and drawing/model area at desktop and tablet; assistant expanded/collapsed states do not cover source evidence; no console errors.
-Files: expected `src/studio/AdjustableTopRow.tsx`, `src/studio/adjustableTopRow.css`, and focused tests only after final boundary review.
+DONE (source): rows size to intrinsic content even when the saved height is smaller; the collapse target occupies a 44px row-local column and its chevron is pinned to the collapsed row's right edge. Focused CSS contract tests pass.
+DONE (render smoke): fresh empty-project desktop/mobile smoke has no console/page errors and no horizontal overflow; both screenshots were inspected.
+DONE (interaction): isolated 54/54-operation browser scenario seeds legacy 68px/44px heights, imports only a synthetic SVG, verifies row bounds and scrollbar/overlap behavior, collapse and reload, keyboard and pointer resizing, saved height and real two-click reset, and tablet/mobile layout. The browser reports zero errors.
+Files: `src/studio/AdjustableTopRow.tsx`, `src/studio/adjustableTopRow.css`, `src/studio/adjustableTopRow.test.ts`, `scenarios/top-row-layout.json`, and proof under `evidence-sc-02-final/` and `evidence-sc-02-interaction-r10/`.
 Depends on: SC-01.
-Notes: maps AF-52 / U-03 and the user's exact saved-height/seam diagnosis. Read-only parallel review recommends this as the next bounded implementation. No changes in this slice yet.
-Commit: —.
+Notes: maps AF-52 / U-03 and the user's exact saved-height/seam diagnosis. The focused fix is proven; the broader U-03 checklist item remains partial. The browser run did not use customer material or assert tracing-engine output.
+Commit: pending fresh Jev review and Daniel's checkpoint name.
 
 ### SC-03 — Project/source identity, drawing register, and revisions [pending]
 
