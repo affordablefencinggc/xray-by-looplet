@@ -55,6 +55,34 @@ function declared(id: string, metresPerUnit: number) {
 
 describe("studio calibration store", () => {
   beforeEach(() => resetStore());
+  it("persists a deliberate source-page rotation and binds the later calibration to that frame", () => {
+    const job = twoPageJob();
+    job.documents[0].kind = "pdf";
+    resetStore(job);
+
+    useStudio.getState().rotateSourcePage(0, "clockwise");
+    assert.equal(useStudio.getState().calibrationError, null);
+    assert.equal(useStudio.getState().job.calibrations[0].pageRotationDeg, 90);
+    assert.equal(useStudio.getState().job.calibrations[1].pageRotationDeg, 0);
+
+    useStudio.getState().ingestCalibrationCandidate(declared("rotated-source-scale", 0.01));
+    let state = useStudio.getState();
+    assert.equal(state.calibrationError, null);
+    assert.equal(state.job.calibrations[0].candidates[0].pageRotationDeg, 90);
+
+    state.lockCurrentCalibration();
+    state = useStudio.getState();
+    assert.equal(state.calibrationError, null);
+    assert.equal(state.currentCalibration.locked, true);
+    assert.equal(state.currentCalibration.candidates[0].pageRotationDeg, 90);
+    const lockedJob = structuredClone(state.job);
+
+    state.rotateSourcePage(0, "clockwise");
+    state = useStudio.getState();
+    assert.deepEqual(state.job, lockedJob);
+    assert.match(state.calibrationError ?? "", /locked once calibration or measurements exist/);
+  });
+
   it('applies a printed PDF scale only after preserving the prior calibration and refuses stale or measured sheets', () => {
     const job = twoPageJob(); const sha = 'a'.repeat(64);
     job.documents[0].sha256 = sha; job.documents[0].kind = 'pdf';

@@ -55,6 +55,7 @@ import {
   createTwoPointCalibrationCandidate,
   createUnverifiedCalibration,
   getCalibrationForSheet,
+  rotatePageRotationDeg,
   lockCalibration,
   reconcileCalibrationCandidates,
   unlockCalibration,
@@ -319,6 +320,7 @@ type StudioState = {
   toggleGeometryLock: () => void;
   setPane: (pane: Pane) => void;
   setSheet: (sheet: number) => void;
+  rotateSourcePage: (sheet: number, direction: "clockwise" | "counterclockwise") => void;
   toggle: (
     k:
       | "showSrc"
@@ -620,9 +622,13 @@ function assertCalibrationSourceBinding(
     if (calibration.locked) throw new Error(`Locked calibration for sheet ${sheet + 1} has no selected source candidate.`);
     return;
   }
+  if (candidate.pageRotationDeg !== calibration.pageRotationDeg) {
+    throw new Error(`Calibration evidence for sheet ${sheet + 1} belongs to a different page orientation.`);
+  }
   assertCalibrationCandidateSourceBinding(job, candidate, sheet);
   if (calibration.locked && (
     calibration.selectedCandidateId !== candidate.id ||
+    calibration.pageRotationDeg !== candidate.pageRotationDeg ||
     calibration.source !== candidate.source ||
     calibration.metresPerUnit !== candidate.metresPerUnit
   )) {
@@ -1449,6 +1455,35 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
       });
     }
   },
+  rotateSourcePage: (sheet, direction) => {
+    try {
+      const state = get();
+      const document = state.job.documents.find((entry) => entry.id === state.job.activeDocumentId);
+      if (!Number.isInteger(sheet) || sheet < 0 || (document?.pageCount != null && sheet >= document.pageCount))
+        throw Error("Choose a page in the active source drawing before rotating it.");
+      if (!document || document.source === "sample" || document.kind !== "pdf")
+        throw Error("Page rotation is available for an imported PDF drawing.");
+      assertLoadedSourceMatches(state, "rotating the source page");
+      const calibration = activeCalibration(state.job, sheet);
+      if (calibration.locked || calibration.candidates.length > 0 || calibrationHasGeometry(state.job, sheet))
+        throw Error("Page orientation is locked once calibration or measurements exist. Remove that evidence before rotating the page.");
+      const next = calibrationSchema.parse({
+        ...calibration,
+        pageRotationDeg: rotatePageRotationDeg(calibration.pageRotationDeg, direction),
+      });
+      const job = revisedCalibration(state.job, next, `Rotated source page ${sheet + 1} ${direction}.`);
+      set({
+        job,
+        ...(state.sheet === sheet ? { currentCalibration: next } : {}),
+        calibrationError: null,
+        calibrationCapture: null,
+        pending: [],
+        tool: "none",
+      });
+    } catch (error) {
+      set(calibrationFailure(error instanceof Error ? error.message : String(error)));
+    }
+  },
   toggle: (k) => set({ [k]: !get()[k] } as Partial<StudioState>),
   setSkin: (skin) => set({ skin }),
   lift: () =>
@@ -1490,8 +1525,8 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
       const prior = activeCalibration(state.job, state.sheet);
       const archive = JSON.parse(localStorage.getItem(recoveryKey) || 'null');
       if (archive?.projectId !== state.job.id || archive?.revision !== expectedRevision || archive?.sha256 !== document.sha256 || JSON.stringify(archive?.calibration) !== JSON.stringify(prior)) throw Error('The previous calibration must be saved before applying a new scale.');
-      const candidate = createScaleCalibrationCandidate({ id: `printed-${state.sheet}-${denominator}`, source: 'declared', metresPerUnit: printedScaleMetresPerPoint(denominator), confidence: 0.95, provenance: { method: 'printed PDF scale', evidence, documentId: document.id, sourceSha256: document.sha256 } });
-      const fresh = { ...createUnverifiedCalibration(state.sheet), coordinateSpace: 'source-page-v1' as const };
+      const candidate = createScaleCalibrationCandidate({ id: `printed-${state.sheet}-${denominator}`, pageRotationDeg: prior.pageRotationDeg, source: 'declared', metresPerUnit: printedScaleMetresPerPoint(denominator), confidence: 0.95, provenance: { method: 'printed PDF scale', evidence, documentId: document.id, sourceSha256: document.sha256 } });
+      const fresh = { ...createUnverifiedCalibration(state.sheet), pageRotationDeg: prior.pageRotationDeg, coordinateSpace: 'source-page-v1' as const };
       const next = lockCalibration(unlockedCalibrationWithCandidates(fresh, [candidate]), candidate.id);
       set({ job: revisedCalibration(state.job, next, `Applied printed 1:${denominator} on sheet ${state.sheet + 1}; prior calibration preserved in ${recoveryKey}.`), currentCalibration: next, scaleM: next.metresPerUnit, calibrationError: null, calibrationCapture: null, pending: [], tool: 'none', traceUndoStack: [], multiSelectedIds: [], selectedAreaId: null, historyNote: null, traceRedoStack: [] });
     } catch (error) { set(calibrationFailure(error instanceof Error ? error.message : String(error))); }
@@ -1517,6 +1552,7 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
         : `from ${view.unitBasis || "the file header"}, not corroborated by the drawing geometry`;
       const candidate = createScaleCalibrationCandidate({
         id: `cad-view-${state.sheet}-${view.ratio ?? "units"}`,
+        pageRotationDeg: prior.pageRotationDeg,
         source: "declared",
         metresPerUnit: view.mmPerPt / 1000,
         confidence: view.unitVerified ? 0.95 : 0.8,
@@ -1527,7 +1563,7 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
           sourceSha256: document.sha256,
         },
       });
-      const fresh = { ...createUnverifiedCalibration(state.sheet), coordinateSpace: "source-page-v1" as const };
+      const fresh = { ...createUnverifiedCalibration(state.sheet), pageRotationDeg: prior.pageRotationDeg, coordinateSpace: "source-page-v1" as const };
       const next = lockCalibration(unlockedCalibrationWithCandidates(fresh, [candidate]), candidate.id);
       set({
         job: revisedCalibration(state.job, next, `Applied CAD sheet scale ${view.ratio ?? ""} on sheet ${state.sheet + 1}; prior calibration preserved in ${recoveryKey}.`),
@@ -1621,6 +1657,7 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
       const candidateId = input.candidateId ?? `manual-sheet-${state.sheet}`;
       const candidate = createTwoPointCalibrationCandidate({
         id: candidateId,
+        pageRotationDeg: calibration.pageRotationDeg,
         source: "manual",
         points: [capture.points[0], capture.points[1]],
         distance: input.distance,
@@ -1663,7 +1700,10 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
       assertCalibrationCanChange(state.job, state.sheet);
       const calibration = activeCalibration(state.job, state.sheet);
       assertLoadedSourceMatches(state, "adding calibration evidence");
-      const candidate = createScaleCalibrationCandidate(input);
+      const candidate = createScaleCalibrationCandidate({
+        ...input,
+        pageRotationDeg: input.pageRotationDeg ?? calibration.pageRotationDeg,
+      });
       assertCalibrationCandidateSourceBinding(state.job, candidate, state.sheet);
       const candidates = [
         ...calibration.candidates.filter((entry) => entry.id !== candidate.id),

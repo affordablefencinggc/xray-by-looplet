@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 1,
+  "method": "raw CDP hot-socket declarative opcode batch; fail-fast; reactive readiness",
+  "host": "Daniels",
+  "startedAt": "2026-10-18T23:27:32.350Z",
+  "completedAt": "2026-10-18T23:27:32.845Z",
+  "node": "v24.19.0",
+  "browserVersion": {
+    "protocolVersion": "1.3",
+    "product": "Chrome/155.0.8059.82",
+    "revision": "@c56fe5daef8be123f68808a4bb705ff378cd2019",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+    "jsVersion": "15.5.35.23"
+  },
+  "sourceHashes": {
+    "fast-cdp.mjs": "8a56dd9bb68c5c101768a02e92a328edb6b1458b16de70eca64153b13352d426",
+    "run-fast-cdp.ps1": "98a5af121aca4178ad0c3637ed95560354f7692da0892cca0530cf48ee78bcf6",
+    "invoke-dans1-fast-cdp.ps1": "29e174494fb34fa4acde2c8b0b8da1e82fd50945a31542f02e52bd2ca21f38e5",
+    "scenario:sc-04e-t01-public-report-r2.json": "797f2216e5816279a4b41fee55766ff59219800ecc960a2f7d5965d50d4bf400"
+  },
+  "scenarioSha256": "797f2216e5816279a4b41fee55766ff59219800ecc960a2f7d5965d50d4bf400",
+  "plannedOperations": 6,
+  "completedOperations": 6,
+  "elapsedMs": 493.4895,
+  "verdict": "PASS",
+  "error": null,
+  "browserErrors": [],
+  "expectedCancellations": [],
+  "observedCancellations": [],
+  "screenshots": [
+    {
+      "eventId": "197472f3-5c4f-4cbc-b70e-53a061b1a786",
+      "context": "default",
+      "targetId": "64A1E9546CF720C401FACBCEB4399884",
+      "file": "t01-verified-in-public-a-z.png",
+      "bytes": 132758,
+      "sha256": "f5b2d8cdc8ddad0fd8718934de468994cf02e13924ebbe09c1c52b9c7ea7ca26"
+    }
+  ],
+  "cleanup": {
+    "attempted": true,
+    "disposed": [
+      "default"
+    ],
+    "errors": []
+  },
+  "receipts": [
+    {
+      "index": 0,
+      "opcode": "open",
+      "context": "http://127.0.0.1:8096/industry-coverage/index.html",
+      "elapsedMs": 123.7887,
+      "value": {
+        "frameId": "64A1E9546CF720C401FACBCEB4399884",
+        "url": "http://127.0.0.1:8096/industry-coverage/index.html"
+      }
+    },
+    {
+      "index": 1,
+      "opcode": "set",
+      "context": "viewport",
+      "elapsedMs": 147.2829,
+      "value": {
+        "width": 1440,
+        "height": 1000,
+        "deviceScaleFactor": 1
+      }
+    },
+    {
+      "index": 2,
+      "opcode": "wait",
+      "context": "--fn",
+      "elapsedMs": 1.823599999999999,
+      "value": true
+    },
+    {
+      "index": 3,
+      "opcode": "eval",
+      "context": "(()=>{const row=document.querySelector('#requirement-T-01');if(!row)throw Error('T-01 row is missing');row.scrollIntoView({block:'center'});return {url:location.href,rowId:'T-01',checked:row.querySelector('.check')?.getAttribute('aria-label')==='Checked',state:row.querySelector('.muted')?.textContent.includes('State: verified')===true,acceptance:row.querySelector('.acceptance')?.textContent};})()",
+      "elapsedMs": 0.9710000000000036,
+      "value": {
+        "url": "http://127.0.0.1:8096/industry-coverage/index.html",
+        "rowId": "T-01",
+        "checked": true,
+        "state": true,
+        "acceptance": "Pass when: Known distance measures correctly after rotation and reload."
+      }
+    },
+    {
+      "index": 4,
+      "opcode": "screenshot",
+      "context": "t01-verified-in-public-a-z.png",
+      "elapsedMs": 134.05060000000003,
+      "value": {
+        "eventId": "197472f3-5c4f-4cbc-b70e-53a061b1a786",
+        "context": "default",
+        "targetId": "64A1E9546CF720C401FACBCEB4399884",
+        "file": "t01-verified-in-public-a-z.png",
+        "bytes": 132758,
+        "sha256": "f5b2d8cdc8ddad0fd8718934de468994cf02e13924ebbe09c1c52b9c7ea7ca26"
+      }
+    },
+    {
+      "index": 5,
+      "opcode": "errors",
+      "context": null,
+      "elapsedMs": 0.00760000000002492,
+      "value": {
+        "count": 0
+      }
+    }
+  ],
+  "limitations": [
+    "Browser-level CDP is host authority and is never delegated to untrusted workers.",
+    "This runner proves the supplied loopback scenario only; it does not claim deployment or live-device verification."
+  ]
+}

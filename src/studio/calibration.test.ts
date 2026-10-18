@@ -13,6 +13,8 @@ import {
   lockCalibration,
   measureCanvasDistanceM,
   reconcileCalibrationCandidates,
+  rotatePageRotationDeg,
+  sourceBoundCalibrationIssue,
   unlockCalibration,
   type CalibrationCandidate,
   type DocumentToCanvasTransform,
@@ -104,6 +106,44 @@ describe("calibration units and geometry", () => {
 });
 
 describe("calibration candidate trust and locking", () => {
+  it("keeps page orientation on candidates and rejects a lock reused in another rotation", () => {
+    const candidate = createScaleCalibrationCandidate({
+      id: "rotated-scale",
+      pageRotationDeg: 90,
+      source: "declared",
+      metresPerUnit: 0.01,
+      confidence: 0.95,
+      provenance: { ...provenance, sourceSha256: "a".repeat(64) },
+    });
+    const locked = lockCalibration({
+      ...createUnverifiedCalibration(2),
+      pageRotationDeg: 90,
+      coordinateSpace: "source-page-v1",
+      candidates: [candidate],
+    }, candidate.id);
+
+    assert.equal(candidate.pageRotationDeg, 90);
+    assert.equal(sourceBoundCalibrationIssue(locked, {
+      sheet: 2,
+      documentId: "doc-1",
+      sourceSha256: "a".repeat(64),
+    }), null);
+    assert.match(sourceBoundCalibrationIssue({ ...locked, pageRotationDeg: 180 }, {
+      sheet: 2,
+      documentId: "doc-1",
+      sourceSha256: "a".repeat(64),
+    }) ?? "", /different page orientation/);
+    assert.equal(calibrationSchema.safeParse({ ...locked, pageRotationDeg: 180 }).success, false);
+  });
+
+  it("rotates only in quarter turns and defaults migrated records to their original orientation", () => {
+    assert.equal(rotatePageRotationDeg(0, "clockwise"), 90);
+    assert.equal(rotatePageRotationDeg(90, "clockwise"), 180);
+    assert.equal(rotatePageRotationDeg(180, "clockwise"), 270);
+    assert.equal(rotatePageRotationDeg(270, "clockwise"), 0);
+    assert.equal(rotatePageRotationDeg(0, "counterclockwise"), 270);
+  });
+
   it("creates declared and inferred scale candidates with auditable provenance", () => {
     const declared = createScaleCalibrationCandidate({
       id: "title-block",
@@ -212,6 +252,7 @@ describe("page-specific job calibration contract", () => {
       points: [{ x: 0, y: 0 }, { x: 10, y: 0 }],
     });
     const migrated = parseFencingJob(legacyLocked).calibrations[0];
+    assert.equal(migrated.pageRotationDeg, 0);
     assert.equal(migrated.locked, true);
     assert.equal(migrated.selectedCandidateId, "legacy-sheet-0");
     assert.equal(migrated.candidates[0].inputDistance?.unit, "m");

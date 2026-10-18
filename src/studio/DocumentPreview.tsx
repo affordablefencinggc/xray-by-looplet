@@ -1,9 +1,16 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { RotateCcw, RotateCw } from "lucide-react";
 import type { PlanBinary } from "./documentContract";
-import { parseSvgViewBox, svgSourceBounds, sourceViewport, sourceToCanvas, type SourcePage, type SourcePoint } from "./documentViewport";
+import { combinedPageRotationDegrees, parseSvgViewBox, svgSourceBounds, sourceViewport, sourceToCanvas, type PageRotationDegrees, type SourcePage, type SourcePoint } from "./documentViewport";
 
 
 export const SourceScopeContext = createContext<((context: CanvasRenderingContext2D) => void) | null>(null);
+export type SourcePageRotationControls = {
+  getRotation: (sheet: number) => PageRotationDegrees;
+  canRotate: (sheet: number) => boolean;
+  rotate: (sheet: number, direction: "clockwise" | "counterclockwise") => void;
+};
+export const SourcePageRotationContext = createContext<SourcePageRotationControls | null>(null);
 
 /**
  * The PDF sheet the engine drew for the active CAD document, when it recorded
@@ -220,6 +227,9 @@ export function DocumentPreview({ binary: sourceBinary, pageIndex = 0, pageCount
   // sheet (exact scale, every entity); any other document is drawn unchanged.
   const evidenceContext = useContext(EvidenceHighlightContext);
   const sheetContext = useContext(CadSheetContext);
+  const rotationControls = useContext(SourcePageRotationContext);
+  const pageRotationDeg = rotationControls?.getRotation(pageIndex) ?? 0;
+  const canRotatePage = Boolean(rotationControls && sourceBinary?.kind === "pdf" && rotationControls.canRotate(pageIndex));
   const sheet = sourceBinary?.kind === "dxf" && sheetContext?.documentId === sourceBinary.documentId ? sheetContext : null;
   const sheetBytes = sheet?.pdfBytes ?? null;
   const binary = useMemo<PlanBinary | null>(
@@ -236,7 +246,7 @@ export function DocumentPreview({ binary: sourceBinary, pageIndex = 0, pageCount
   const [loadedKey, setLoadedKey] = useState<string | null>(null);
   const [failure, setFailure] = useState<{key:string; message:string}|null>(null);
   const dxf = useMemo(() => binary?.kind === "dxf" ? dxfToSvgGeometry(binary.bytes) : null, [binary]);
-  const key = `${binary?.documentId ?? "none"}:${binary?.sha256 ?? ""}:${pageIndex}`;
+  const key = `${binary?.documentId ?? "none"}:${binary?.sha256 ?? ""}:${pageIndex}:${pageRotationDeg}`;
   const ready = readySource?.key === key ? readySource : null;
   const available = !loading && !error && ready && (ready.kind === "dxf" || loadedKey === key) && failure?.key !== key;
   const page = Math.floor(pageIndex) + 1;
@@ -280,22 +290,23 @@ export function DocumentPreview({ binary: sourceBinary, pageIndex = 0, pageCount
         if(cancelled)return;
         if(page>document.numPages)throw Error("The requested PDF page is unavailable.");
         const pdfPage=await document.getPage(page);
-        const intrinsic=pdfPage.getViewport({scale:1});
+        const effectiveRotation=combinedPageRotationDegrees(pdfPage.rotate,pageRotationDeg);
+        const intrinsic=pdfPage.getViewport({scale:1,rotation:effectiveRotation});
         const renderScale=Math.min(2,4096/intrinsic.width,4096/intrinsic.height,Math.sqrt(16000000/(intrinsic.width*intrinsic.height)));
         if(!Number.isFinite(renderScale) || renderScale<=0)throw Error("The PDF page has invalid dimensions.");
-        const raster=pdfPage.getViewport({scale:renderScale});
+        const raster=pdfPage.getViewport({scale:renderScale,rotation:effectiveRotation});
         const canvas=window.document.createElement("canvas");canvas.width=Math.ceil(raster.width);canvas.height=Math.ceil(raster.height);
         await pdfPage.render({canvas,viewport:raster}).promise;
         if(cancelled)return;
         const blob=await new Promise<Blob>((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(Error("PDF page rendering failed.")),"image/png"));
         if(cancelled)return;
         url=URL.createObjectURL(blob);
-        setReadySource({key,kind:"pdf",url,page:{bounds:{x:0,y:0,width:intrinsic.width,height:intrinsic.height},rotation:pdfPage.rotate,crop:[...pdfPage.view]}});
+        setReadySource({key,kind:"pdf",url,page:{bounds:{x:0,y:0,width:intrinsic.width,height:intrinsic.height},rotation:effectiveRotation,crop:[...pdfPage.view]}});
       }
     }
     void prepare().catch(reason=>{if(!cancelled)setFailure({key,message:reason instanceof Error?reason.message:"Source preview failed."});});
     return()=>{cancelled=true;if(url)URL.revokeObjectURL(url);void destroy?.().catch(()=>{});};
-  }, [binary,pageIndex,pageCount,loading,error,key,dxf]);
+  }, [binary,pageIndex,pageCount,pageRotationDeg,loading,error,key,dxf]);
 
   const viewport=ready?sourceViewport(ready.page.bounds,size.width,size.height,zoom,pan):null;
   const origin=viewport && ready?sourceToCanvas({x:ready.page.bounds.x,y:ready.page.bounds.y},viewport):null;
@@ -354,6 +365,11 @@ export function DocumentPreview({ binary: sourceBinary, pageIndex = 0, pageCount
       <span className="document-preview-name">{binary.name}</span>
       <span className="document-preview-page">Page {page}{pageCount ? ` of ${pageCount}` : ""}</span>
       <span className="document-preview-kind">{binary.kind.toUpperCase()} · {formatFileSize(binary.sizeBytes)}</span>
+      {binary.kind === "pdf" && rotationControls ? <span className="document-page-rotation-controls" aria-label="Source page orientation controls">
+        <span className="document-page-rotation-label">Page rotation {ready?.page.rotation ?? pageRotationDeg}°</span>
+        <button type="button" className="pill document-page-rotation-button" aria-label="Rotate source page counterclockwise" title="Rotate page counterclockwise before calibrating" disabled={!available || !canRotatePage} onClick={() => rotationControls.rotate(pageIndex,"counterclockwise")}><RotateCcw size={14} aria-hidden="true" /><span>Rotate left</span></button>
+        <button type="button" className="pill document-page-rotation-button" aria-label="Rotate source page clockwise" title="Rotate page clockwise before calibrating" disabled={!available || !canRotatePage} onClick={() => rotationControls.rotate(pageIndex,"clockwise")}><RotateCw size={14} aria-hidden="true" /><span>Rotate right</span></button>
+      </span> : null}
       <code className="document-preview-hash" title={binary.sha256}>SHA-256 {binary.sha256}</code>
     </figcaption> : null}
     <div className="document-preview-viewport" ref={viewportRef}>

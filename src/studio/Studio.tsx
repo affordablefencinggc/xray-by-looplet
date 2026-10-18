@@ -60,7 +60,7 @@ import { CONNECTION_SOURCE } from "./construction/connectionTrial";
 import { ALTITUDE_SHA } from "./construction/altitudeTakeoff";
 import { RenderStudio } from "./RenderStudio";
 import { CalibrationPanel } from "./CalibrationPanel";
-import { DocumentPreview } from "./DocumentPreview";
+import { DocumentPreview, SourcePageRotationContext } from "./DocumentPreview";
 import { SheetBookmarks } from "./SourceSheetBookmarks";
 import { PhotoEvidencePanel } from "./PhotoEvidencePanel";
 import { SpecificationPanel } from "./SpecificationPanel";
@@ -222,7 +222,22 @@ function StudioContent() {
     }
   }
 
+  const sourcePageRotationControls = {
+    getRotation: (sheet: number) => s.job.calibrations.find((entry) => entry.sheet === sheet)?.pageRotationDeg ?? 0,
+    canRotate: (sheet: number) => {
+      const active = s.job.documents.find((entry) => entry.id === s.job.activeDocumentId);
+      const calibration = s.job.calibrations.find((entry) => entry.sheet === sheet);
+      return Boolean(active && active.source !== "sample" && active.kind === "pdf" &&
+        !calibration?.locked && !calibration?.candidates.length &&
+        !s.job.runs.some((run) => run.sheet === sheet) &&
+        !s.job.gates.some((gate) => gate.sheet === sheet) &&
+        !(s.job.annotations ?? []).some((annotation) => annotation.sheet === sheet));
+    },
+    rotate: s.rotateSourcePage,
+  };
+
   return (
+    <SourcePageRotationContext.Provider value={sourcePageRotationControls}>
     <div className="workbench flex h-dvh flex-col bg-bg text-ink" data-hydration-status={s.hydrationStatus} data-skin={s.skin} data-settings-open={settingsOpen}>
       <AdjustableTopRow id="header" label="Header" minHeight={54}>
       <header className="studio-header flex items-center gap-2.5 border-b border-line bg-header px-3 py-2">
@@ -352,6 +367,7 @@ function StudioContent() {
 
       {s.capsOpen && <CapabilitiesChecklist onClose={() => s.toggle("capsOpen")} />}
     </div>
+    </SourcePageRotationContext.Provider>
   );
 }
 

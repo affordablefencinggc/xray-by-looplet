@@ -1,7 +1,15 @@
 import { describe,it } from "node:test";
 import assert from "node:assert/strict";
-import {sourceViewport,sourceToCanvas,canvasToSource,parseSvgViewBox,svgSourceBounds,snapSourcePoint,pointOnSource} from "./documentViewport.ts";
+import {combinedPageRotationDegrees,normalizePageRotationDegrees,sourceViewport,sourceToCanvas,canvasToSource,parseSvgViewBox,svgSourceBounds,snapSourcePoint,pointOnSource} from "./documentViewport.ts";
 describe("actual source viewport",()=>{
+  it("normalizes intrinsic PDF rotation with the user's quarter-turn page view",()=>{
+    assert.equal(combinedPageRotationDegrees(270,90),0);
+    assert.equal(combinedPageRotationDegrees(90,90),180);
+    assert.equal(normalizePageRotationDegrees(-90),270);
+    assert.equal(normalizePageRotationDegrees(720),0);
+    assert.throws(()=>normalizePageRotationDegrees(45),/quarter turns/);
+    assert.throws(()=>normalizePageRotationDegrees(Number.NaN),/finite/);
+  });
   it("round trips landscape, portrait, nonzero crop origins, zoom/pan and mobile resize",()=>{
     for(const bounds of [{x:0,y:0,width:12000,height:8000},{x:-200,y:40,width:200,height:600},{x:0,y:0,width:400,height:200}])
       for(const [width,height] of [[1280,700],[374,350],[700,1280]])for(const zoom of [.2,1,1.25,4]){

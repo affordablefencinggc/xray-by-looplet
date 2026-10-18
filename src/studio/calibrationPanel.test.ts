@@ -32,6 +32,7 @@ after(() => rmSync(compiledDir, { recursive: true, force: true }));
 
 const firstCandidate = {
   id: "declared-a",
+  pageRotationDeg: 0 as const,
   source: "declared" as const,
   metresPerUnit: 0.01,
   confidence: 0.82,
@@ -56,6 +57,7 @@ const secondCandidate = {
 function calibration(overrides: Partial<Calibration> = {}): Calibration {
   return {
     sheet: 0,
+    pageRotationDeg: 0,
     metresPerUnit: 1,
     source: "unverified",
     confidence: 0,

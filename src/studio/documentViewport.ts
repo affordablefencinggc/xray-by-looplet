@@ -6,6 +6,18 @@ export type SourcePoint = { x: number; y: number };
 export type SourceBounds = { x: number; y: number; width: number; height: number };
 export type SourcePage = { bounds: SourceBounds; rotation: number; crop: readonly number[] | null };
 export type SourceViewport = { scale: number; x: number; y: number; bounds: SourceBounds };
+export type PageRotationDegrees = 0 | 90 | 180 | 270;
+
+export function normalizePageRotationDegrees(rotation: number): PageRotationDegrees {
+  if (!Number.isFinite(rotation)) throw new Error("Page rotation must be finite.");
+  const normalized = ((rotation % 360) + 360) % 360;
+  if (normalized % 90 !== 0) throw new Error("PDF page rotation must use quarter turns.");
+  return normalized as PageRotationDegrees;
+}
+
+export function combinedPageRotationDegrees(sourceRotation: number, viewRotation: PageRotationDegrees): PageRotationDegrees {
+  return normalizePageRotationDegrees(sourceRotation + viewRotation);
+}
 
 export function validSourceBounds(bounds: SourceBounds): boolean {
   return [bounds.x,bounds.y,bounds.width,bounds.height].every(n=>Number.isFinite(n) && Math.abs(n)<=1e9)

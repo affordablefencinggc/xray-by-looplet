@@ -48,6 +48,8 @@ export const calibrationProvenanceSchema = z.object({
 
 export const calibrationCandidateSchema = z.object({
   id: z.string().min(1),
+  /** Quarter-turn frame in which the candidate's points and scale were recorded. */
+  pageRotationDeg: z.union([z.literal(0), z.literal(90), z.literal(180), z.literal(270)]).default(0),
   source: calibrationCandidateSourceSchema,
   metresPerUnit: z.number().positive().finite(),
   confidence: z.number().min(0).max(1),
@@ -77,6 +79,8 @@ export const calibrationConflictSchema = z.object({
 
 export const calibrationSchema = z.object({
   sheet: z.number().int().nonnegative(),
+  /** User-selected quarter-turn view offset. Source bytes are immutable. */
+  pageRotationDeg: z.union([z.literal(0), z.literal(90), z.literal(180), z.literal(270)]).default(0),
   /** Absence identifies preserved pre-IW005 procedural coordinates. */
   coordinateSpace: z.enum(["legacy-procedural-v0", "source-page-v1"]).optional(),
   metresPerUnit: z.number().positive().finite(),
@@ -97,6 +101,10 @@ export const calibrationSchema = z.object({
   }
   if (calibration.selectedCandidateId && !ids.includes(calibration.selectedCandidateId)) {
     context.addIssue({ code: "custom", path: ["selectedCandidateId"], message: "Selected calibration candidate does not exist." });
+  }
+  const selectedCandidate = calibration.candidates.find((candidate) => candidate.id === calibration.selectedCandidateId);
+  if (selectedCandidate && selectedCandidate.pageRotationDeg !== calibration.pageRotationDeg) {
+    context.addIssue({ code: "custom", path: ["selectedCandidateId"], message: "The selected calibration candidate belongs to a different page orientation." });
   }
   if (calibration.conflict && calibration.conflict.candidateIds.some((id) => !ids.includes(id))) {
     context.addIssue({ code: "custom", path: ["conflict"], message: "Conflict references an unknown candidate." });
@@ -189,6 +197,11 @@ export function sourceBoundCalibrationIssue(
     return "Lock a calibration tied to the active source drawing and sheet.";
   }
   if (
+    candidate.pageRotationDeg !== calibration.pageRotationDeg
+  ) {
+    return "The selected calibration evidence belongs to a different page orientation.";
+  }
+  if (
     calibration.sheet !== expected.sheet ||
     candidate.provenance.documentId !== expected.documentId ||
     candidate.provenance.sourceSha256 !== expected.sourceSha256
@@ -240,6 +253,7 @@ export function getCalibrationForSheet(calibrations: readonly Calibration[], she
 
 export type TwoPointCandidateInput = {
   id: string;
+  pageRotationDeg?: Calibration["pageRotationDeg"];
   source: CalibrationCandidate["source"];
   points: [CalibrationPoint, CalibrationPoint];
   distance: CalibrationInputDistance;
@@ -250,6 +264,7 @@ export type TwoPointCandidateInput = {
 
 export type ScaleCandidateInput = {
   id: string;
+  pageRotationDeg?: Calibration["pageRotationDeg"];
   source: "declared" | "inferred";
   metresPerUnit: number;
   confidence: number;
@@ -275,6 +290,7 @@ export function createTwoPointCalibrationCandidate(input: TwoPointCandidateInput
   const knownDistanceM = convertDistanceToMetres(input.distance.value, input.distance.unit);
   return calibrationCandidateSchema.parse({
     id: input.id,
+    pageRotationDeg: input.pageRotationDeg ?? 0,
     source: input.source,
     metresPerUnit: knownDistanceM / documentDistance,
     confidence: input.confidence,
@@ -369,6 +385,7 @@ export function unlockCalibration(calibration: Calibration): Calibration {
 export function createUnverifiedCalibration(sheet: number, transform: DocumentToCanvasTransform = IDENTITY_DOCUMENT_TO_CANVAS): Calibration {
   return calibrationSchema.parse({
     sheet,
+    pageRotationDeg: 0,
     metresPerUnit: 1,
     source: "unverified",
     confidence: 0,
@@ -381,6 +398,14 @@ export function createUnverifiedCalibration(sheet: number, transform: DocumentTo
     selectedCandidateId: null,
     conflict: null,
   });
+}
+
+export function rotatePageRotationDeg(
+  current: Calibration["pageRotationDeg"],
+  direction: "clockwise" | "counterclockwise",
+): Calibration["pageRotationDeg"] {
+  const delta = direction === "clockwise" ? 90 : -90;
+  return (((current + delta) % 360 + 360) % 360) as Calibration["pageRotationDeg"];
 }
 
 function pointDistance(first: CalibrationPoint, second: CalibrationPoint): number {
