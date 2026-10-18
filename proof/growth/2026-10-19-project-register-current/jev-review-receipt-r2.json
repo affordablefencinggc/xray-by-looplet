@@ -1,0 +1,109 @@
+{
+  "utc": "2026-10-18T19:37:57.889035+00:00",
+  "request_sha256": "9085f0edb6aa17d3025fa329899b2a194e8ef9acdc592a170b56b5710a2229d8",
+  "request": {
+    "model": "jev-latest",
+    "questions": {
+      "accuracy": {
+        "type": "choice",
+        "instructions": "Review the proposed delivery: The screenshot supplied by the user shows a navy Project source register with oversized/stacked mode controls. A fresh isolated Fast CDP run on the current X-Ray checkout produces a different render: app-paper light surface, compact aligned choices, and a charcoal/light-text alternate skin. The run binds to C:\\repos\\xray-engine, branch codex/automatic-live-plan-trace-20261017, HEAD 48ffd27970a208629db99fbbbfe98c1ac6a3722b. It does not establish which tab/cache/other render produced the supplied screenshot, and does not claim that the user's active browser tab was inspected. Does the proposed wording accurately state that limited comparison and uncertainty? Evidence: cdp-proof-r2/browser-results.json, source-binding-cdp-r2.json, and inspected screenshots register-light-desktop.png / register-dark-desktop.png / register-light-tablet.png.",
+        "criteria": {
+          "approve": "Claims match the evidence and the screenshot source remains explicitly unknown.",
+          "revise": "A claim is inaccurate or stronger than evidence supports.",
+          "insufficient_evidence": "The evidence does not support a useful comparison."
+        }
+      },
+      "visual_evidence": {
+        "type": "choice",
+        "instructions": "The isolated browser run used only Synthetic-A101-P1.svg, completed 16/16 Fast CDP operations with zero browser errors, verified 18x18px radios, 44px mode rows and a 10px gap at 1280x800, checked no horizontal overflow at 1280x800 and 1024x768, and captured the light desktop, dark desktop and tablet states. The UI sources are bound to HEAD by source-binding-cdp-r2.json. Is this enough to support the narrow statement that the current checkout renders the compact app-themed register correctly in this synthetic preview?",
+        "criteria": {
+          "approve": "The evidence supports this narrow current-checkout claim and does not imply production qualification.",
+          "revise": "The response should narrow or qualify the claim further.",
+          "insufficient_evidence": "The capture or source binding is not sufficient."
+        }
+      },
+      "az_reconciliation": {
+        "type": "choice",
+        "instructions": "The current checklist table and parsed row records show 375 requirements: 7 verified, 98 partial, 250 gap, 19 dependency-blocked, and 1 failed. Seven rows are already checked: B-01, B-07, B-10, D-09, Q-03, T-10, T-13. The Markdown prose had said 6 verified, 99 partial and six checked; it is corrected without changing any requirement-row checkbox. New regression assertions compare the current prose against parsed states/checked IDs and compare all 375 requirement IDs and 68 profile IDs across JSON, CSV and HTML. Focused test log shows 12/12 pass; git diff --check exits 0. Does the proposed delivery accurately distinguish this documentation/test correction from newly completed product features? Evidence: PROFESSIONAL-A-Z-CHECKLIST.md, planning/professional-coverage/audit-crosswalk.test.mjs, evidence/focused-tests.log, and proof/growth/2026-10-19-audit-to-az-status-sync/steps/SC-01j.md.",
+        "criteria": {
+          "approve": "Counts and scope are accurately reported; no product feature is implied complete.",
+          "revise": "A status or scope detail needs correction.",
+          "insufficient_evidence": "The cited row data or generated artifacts do not support the statement."
+        }
+      },
+      "actionability": {
+        "type": "choice",
+        "instructions": "The proposed user-facing note will say that the current isolated checkout render differs from the supplied screenshot, that we cannot identify its origin or infer the user's active tab state, and that the current verified screenshot is attached. It will state the A-Z prose/test correction and current counts, while noting that no feature checkbox was newly added. Is this clear and appropriately actionable without asking the user to run terminal commands?",
+        "criteria": {
+          "approve": "The explanation is concise, useful and avoids unsupported instructions.",
+          "revise": "The response needs a clearer next step or narrower wording.",
+          "insufficient_evidence": "The evidence is insufficient for actionable guidance."
+        }
+      }
+    },
+    "state": {
+      "proposed_delivery": "The screenshot shows a navy Project source register with oversized, vertically stacked mode choices. A fresh isolated Fast CDP run on the current checkout renders the register in the app-paper light theme with compact side-by-side choices; its alternate charcoal theme also has light readable text. The source fix is already committed as 3142feb6. The current run binds to branch codex/automatic-live-plan-trace-20261017 at 48ffd27970a208629db99fbbbfe98c1ac6a3722b, completes 16/16 operations with zero browser errors, and checks desktop/tablet overflow. This proves the current isolated checkout render, but cannot identify the screenshot's source or confirm the user's active tab. Separately, the checklist prose was corrected to match the seven already-checked rows and item states; no new feature requirement was checked.",
+      "evidence_summary": {
+        "visual": "proof/growth/2026-10-19-project-register-current/cdp-proof-r2/browser-results.json; source-binding-cdp-r2.json; inspected light desktop, dark desktop and tablet screenshots; synthetic fixture only.",
+        "az": "proof/growth/2026-10-19-audit-to-az-status-sync/evidence/focused-tests.log shows 12 passed, 0 failed; the test compares the summary prose and checked IDs with row data and checks 375 requirement IDs and 68 profile IDs across JSON, CSV and HTML.",
+        "privacy": "The review request includes no customer plan, user screenshot, credentials or account data."
+      },
+      "delivery_limits": [
+        "Do not claim the user's active browser tab was inspected.",
+        "Do not claim a new product feature was completed or an A-Z feature row newly checked.",
+        "Keep the screenshot origin unknown unless further evidence identifies it."
+      ]
+    }
+  },
+  "status": "response_received",
+  "approved": true,
+  "response": {
+    "model": "jev-1.13.0",
+    "answers": {
+      "accuracy": {
+        "type": "choice",
+        "choice": "approve",
+        "confidence": 0.59,
+        "probabilities": {
+          "approve": 0.73,
+          "revise": 0.27,
+          "insufficient_evidence": 0.0
+        }
+      },
+      "visual_evidence": {
+        "type": "choice",
+        "choice": "approve",
+        "confidence": 0.53,
+        "probabilities": {
+          "approve": 0.69,
+          "revise": 0.15,
+          "insufficient_evidence": 0.16
+        }
+      },
+      "az_reconciliation": {
+        "type": "choice",
+        "choice": "approve",
+        "confidence": 0.92,
+        "probabilities": {
+          "approve": 0.95,
+          "revise": 0.04,
+          "insufficient_evidence": 0.01
+        }
+      },
+      "actionability": {
+        "type": "choice",
+        "choice": "approve",
+        "confidence": 0.82,
+        "probabilities": {
+          "approve": 0.88,
+          "revise": 0.12,
+          "insufficient_evidence": 0.0
+        }
+      }
+    },
+    "usage": {
+      "input_tokens": 1744,
+      "output_tokens": 181
+    }
+  }
+}
