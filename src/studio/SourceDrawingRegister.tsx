@@ -139,7 +139,7 @@ export function SourceDrawingRegister({ job, onCommand }: {
     {error && <p className="sdr-alert" role="alert">{error}</p>}
     {message && <p className="sdr-message" role="status">{message}</p>}
 
-    <div className="sdr-columns">
+    <div className="sdr-columns" data-has-drawings={register.length > 0 ? "true" : "false"}>
       <section className="sdr-add-source" aria-labelledby="sdr-add-heading">
         <div className="sdr-section-heading">
           <div>

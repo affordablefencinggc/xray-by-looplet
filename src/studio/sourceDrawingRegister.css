@@ -103,6 +103,7 @@
   gap: 14px;
   min-width: 0;
 }
+.sdr-columns[data-has-drawings="false"] { grid-template-columns: minmax(0, 1fr); }
 .sdr-add-source,
 .sdr-families {
   display: grid;
@@ -235,6 +236,7 @@
 
 .sdr-mode {
   display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 4px;
   min-width: 0;
   margin: 0;
@@ -242,14 +244,17 @@
   border: 1px solid var(--sdr-border);
   border-radius: 6px;
 }
-.sdr-mode legend { padding: 0 4px; color: var(--sdr-muted); font-size: 11px; font-weight: 700; }
+.sdr-mode legend { grid-column: 1 / -1; padding: 0 4px; color: var(--sdr-muted); font-size: 11px; font-weight: 700; }
 .sdr-mode label {
   display: flex;
   align-items: center;
   gap: 9px;
-  min-height: 42px;
-  padding: 4px 2px;
+  min-height: 44px;
+  padding: 8px 10px;
   color: var(--sdr-ink);
+  background: var(--sdr-inset);
+  border: 1px solid var(--sdr-border);
+  border-radius: 6px;
   cursor: pointer;
 }
 .workspace-dialog .source-drawing-register .sdr-mode > label {
@@ -262,6 +267,7 @@
   text-align: left;
 }
 .workspace-dialog .source-drawing-register .sdr-mode input[type="radio"] {
+  appearance: auto;
   flex: 0 0 18px;
   width: 18px;
   min-width: 18px;
@@ -386,6 +392,7 @@
 }
 
 @container (max-width: 560px) {
+  .sdr-mode { grid-template-columns: minmax(0, 1fr); }
   .sdr-field-grid,
   .sdr-identity-form,
   .sdr-metadata-form { grid-template-columns: minmax(0, 1fr); }
