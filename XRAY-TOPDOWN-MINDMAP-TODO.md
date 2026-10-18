@@ -62,4 +62,8 @@ The remaining tail is now preflighted at row level without advancing it: `SC09-P
 The feature-to-acceptance audit is also explicit: `XRAY-FEATURE-ACCEPTANCE-CROSSWALK.md` maps every one of the 139 inventory IDs to an ordered owner, final disposition, build target, machine test and human proof. The first audit exposed 45 requirements absent from BR/RP/PR/IR/DC; they now have concrete residual gates FC-001…FC-045, bringing the complete planned acceptance set to 324 rows. These are planning rows only, not completed work, and none may be assigned back into a completed SC-00…SC-06 slice.
 
 Parallel execution is frozen in `XRAY-CATERPILLAR-EXECUTION-MAP.md`: three schedule partitions cover all 359 active-forward acceptance rows exactly once across 76 dependency-ordered waves, with per-wave contract/domain, implementation/UI and independent test/proof lanes, explicit entry gates, merge barriers, external decisions and prohibited overlap. FC-003, then FC-004, then FC-007, then FC-009/010 wait for the real FC-001 page rail in SC-11D4…D7. Parallel lanes never advance the next dependent wave before the current merge barrier closes.
+## Deferred visual backlog
+
+- [ ] Refresh or retire outdated roof pitch/edge diagrams and other stale imagery, then bring their backgrounds, controls, charts, legends, and accents into the current X-Ray app color system. The legacy roof diagram reported on 2026-10-18 is the reference for this cleanup. Deferred by Daniel; do not change imagery or color styling as part of the current A–Z alignment slice.
+
 Document status: open (4)

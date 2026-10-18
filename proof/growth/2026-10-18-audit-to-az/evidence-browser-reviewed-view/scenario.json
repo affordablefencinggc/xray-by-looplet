@@ -1,0 +1,89 @@
+[
+  [
+    "context",
+    "default"
+  ],
+  [
+    "navigate",
+    "default",
+    "http://127.0.0.1:8082/"
+  ],
+  [
+    "wait",
+    "--fn",
+    "document.readyState === 'complete' && !!document.querySelector('button')"
+  ],
+  [
+    "find",
+    "role",
+    "button",
+    "click",
+    "--name",
+    "Checks",
+    "--exact"
+  ],
+  [
+    "find",
+    "role",
+    "button",
+    "click",
+    "--name",
+    "Evidence & exports",
+    "--exact"
+  ],
+  [
+    "wait",
+    "--fn",
+    "!!document.querySelector('.proof-revisions summary')"
+  ],
+  [
+    "eval",
+    "(()=>{const summary=document.querySelector('.proof-revisions');summary.open=true;summary.scrollIntoView({block:'start'});return 'Opened the in-app A–Z register';})()"
+  ],
+  [
+    "wait",
+    "--fn",
+    "(()=>{const f=document.querySelector('iframe[title=\"Professional A to Z requirements and proof\"]');return !!f?.contentDocument?.querySelector('.audit-alignment');})()"
+  ],
+  [
+    "eval",
+    "(()=>{const summaries=[...document.querySelectorAll('.proof-revisions summary')].map(x=>x.textContent.trim());if(!summaries.some(x=>x.includes('375 requirements across 68 industry profiles')))throw Error('In-app A–Z count is not 375 / 68: '+summaries.join(' | '));const frame=document.querySelector('iframe[title=\"Professional A to Z requirements and proof\"]');const d=frame.contentDocument;const crosswalk=d.querySelector('.audit-alignment');const details=crosswalk.querySelector('details');details.open=true;crosswalk.querySelector('summary').scrollIntoView({block:'start'});const rows=crosswalk.querySelectorAll('tbody tr').length;const links=crosswalk.querySelectorAll('a[href^=\"#requirement-\"]').length;if(rows!==58)throw Error('Expected 58 mapped audit notes, got '+rows);if(![...crosswalk.querySelectorAll('tbody tr th small')].some(label=>label.textContent.includes('Strength')))throw Error('Strength rows are not explicitly labelled');if(!crosswalk.textContent.includes('Reference labels are generated from the audit section and item position'))throw Error('Synthetic positional reference limitation is not visible');if(!crosswalk.querySelector('a[href=\"#requirement-T-01\"]'))throw Error('Missing clickable A–Z requirement mapping');return {summary:summaries.find(x=>x.includes('375 requirements')),crosswalkRows:rows,clickableRequirementLinks:links,iframeWidth:d.documentElement.scrollWidth,viewportWidth:frame.clientWidth};})()"
+  ],
+  [
+    "eval",
+    "(async()=>{const f=document.querySelector('iframe[title=\"Professional A to Z requirements and proof\"]');const d=f.contentDocument;const expected=['requirements.csv','industries.csv','catalogue.json'];const links=[...d.querySelectorAll('header a[download]')].map(a=>({name:a.getAttribute('href'),download:a.hasAttribute('download')}));if(expected.some(name=>!links.some(link=>link.name===name&&link.download)))throw Error('Missing in-app download link: '+JSON.stringify(links));const responses=await Promise.all(expected.map(async name=>{const r=await fetch(new URL(name,'http://127.0.0.1:8082/industry-coverage/'));if(!r.ok)throw Error(name+' returned HTTP '+r.status);const body=await r.text();if(name.endsWith('.csv')){const rows=[];let row=[],field='',quoted=false;for(let i=0;i<body.length;i++){const c=body[i];if(quoted){if(c==='\"'&&body[i+1]==='\"'){field+='\"';i++;}else if(c==='\"')quoted=false;else field+=c;}else if(c==='\"')quoted=true;else if(c===','){row.push(field);field='';}else if(c==='\\n'){row.push(field);rows.push(row);row=[];field='';}else if(c!=='\\r')field+=c;}if(field||row.length){row.push(field);rows.push(row);}return {name,status:r.status,header:rows[0][0].replace(/^\\uFEFF/,''),dataRows:rows.length-1};}const catalogue=JSON.parse(body);return {name,status:r.status,requirements:catalogue.categories.reduce((n,c)=>n+c.items.length,0),profiles:catalogue.industries.length,alignment:catalogue.auditAlignment.summary,referenceIdMeaning:catalogue.auditAlignment.referenceIdMeaning};}));const req=responses.find(x=>x.name==='requirements.csv'),ind=responses.find(x=>x.name==='industries.csv'),json=responses.find(x=>x.name==='catalogue.json');if(req.dataRows!==375||req.header!=='ID')throw Error('Requirements CSV count/header mismatch: '+JSON.stringify(req));if(ind.dataRows!==68||ind.header!=='ID')throw Error('Industry CSV count/header mismatch: '+JSON.stringify(ind));if(json.requirements!==375||json.profiles!==68||json.alignment.entries!==58||json.alignment.actionableFindings!==53||json.alignment.strengths!==5||json.alignment.references!==109)throw Error('Catalogue JSON mismatch: '+JSON.stringify(json));return {downloadLinks:links,csvRows:{requirements:req.dataRows,industries:ind.dataRows},catalogue:json};})()"
+  ],
+  [
+    "screenshot",
+    "screenshots/audit-crosswalk-desktop.png"
+  ],
+  [
+    "eval",
+    "(()=>{const d=document.querySelector('iframe[title=\"Professional A to Z requirements and proof\"]').contentDocument;const link=d.querySelector('.audit-alignment a[href=\"#requirement-T-01\"]');link.click();if(d.location.hash!=='#requirement-T-01')throw Error('Requirement link did not navigate to its target: '+d.location.hash);const target=d.getElementById('requirement-T-01');if(!target)throw Error('Linked A–Z requirement target is missing');return {clicked:'T-01',target:target.querySelector('.reqid')?.textContent.trim(),hash:d.location.hash};})()"
+  ],
+  [
+    "screenshot",
+    "screenshots/audit-clickthrough-desktop.png"
+  ],
+  [
+    "eval",
+    "(()=>{const f=document.querySelector('iframe[title=\"Professional A to Z requirements and proof\"]');const d=f.contentDocument;const s=d.querySelector('#search');s.value='roof';s.dispatchEvent(new Event('input',{bubbles:true}));const result=d.querySelector('#results').textContent;if(!result.includes('of 375 requirements shown'))throw Error('Search total is stale: '+result);if(!Number(result.split(' ')[0]))throw Error('Search returned no roof matches: '+result);d.querySelector('#reset').click();if(d.querySelector('#results').textContent!=='375 of 375 requirements shown. Unchecked items remain open.')throw Error('Reset did not restore the full register');return {search:result,reset:d.querySelector('#results').textContent};})()"
+  ],
+  [
+    "viewport",
+    "default",
+    "1024",
+    "768"
+  ],
+  [
+    "eval",
+    "(()=>{const f=document.querySelector('iframe[title=\"Professional A to Z requirements and proof\"]');const d=f.contentDocument;const crosswalk=d.querySelector('.audit-alignment');crosswalk.querySelector('summary').scrollIntoView({block:'start'});const result={viewport:innerWidth+'x'+innerHeight,appScrollWidth:document.documentElement.scrollWidth,iframeClientWidth:f.clientWidth,iframeDocumentWidth:d.documentElement.scrollWidth,crosswalkRows:crosswalk.querySelectorAll('tbody tr').length};if(document.documentElement.scrollWidth>innerWidth)throw Error('App has horizontal overflow at tablet width');if(d.documentElement.scrollWidth>d.documentElement.clientWidth)throw Error('A–Z page has horizontal document overflow at tablet width');return result;})()"
+  ],
+  [
+    "screenshot",
+    "screenshots/audit-crosswalk-tablet.png"
+  ],
+  [
+    "errors"
+  ]
+]

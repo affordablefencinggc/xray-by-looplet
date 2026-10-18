@@ -17,6 +17,7 @@ import { SettingsRail, AccountButton, type SettingsSection } from "./SettingsRai
 import "./workspacePanels.css";
 import "./surfaceContrast.css";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { summarizeProfessionalCoverage, type ProfessionalCoverageSummary } from "./professionalCoverageSummary";
 import { AlertTriangle, ArrowUpRight, Check, ChevronDown, ChevronRight, ChevronUp, Download, ExternalLink, FileUp, FolderOpen, RefreshCw, Ruler, ScanLine, Search } from "lucide-react";
 import { HOUSE } from "./geometry";
 import { IsoCanvas, PlanCanvas } from "./IsoCanvas";
@@ -2059,6 +2060,24 @@ function CostPane() {
 function ProofPane() {
   const s = useStudio();
   const activeDocument = s.job.documents.find((document) => document.id === s.job.activeDocumentId && document.source !== "sample");
+  const [coverageSummary, setCoverageSummary] = useState<ProfessionalCoverageSummary | null>(null);
+  useEffect(() => {
+    let current = true;
+    void fetch("/industry-coverage/catalogue.json", { cache: "no-cache" })
+      .then((response) => {
+        if (!response.ok) throw new Error("Coverage catalogue is unavailable");
+        return response.json() as Promise<unknown>;
+      })
+      .then((catalogue) => {
+        if (current) setCoverageSummary(summarizeProfessionalCoverage(catalogue));
+      })
+      .catch(() => {
+        if (current) setCoverageSummary(null);
+      });
+    return () => {
+      current = false;
+    };
+  }, []);
   function download() {
     const current = useStudio.getState();
     const readiness = getQuoteReadiness(current.job, current.assetReadiness, current.persistenceHydrated);
@@ -2089,7 +2108,10 @@ function ProofPane() {
     <div className="proof-workspace">
       <div className="proof-heading pane-heading-row"><div><span className="kicker">Revisioned evidence</span><h1>Proof manifest</h1><p>Original availability, SHA-256 metadata, links and revision history stay visible with every export.</p></div><button type="button" className="pill-dark inline-flex items-center gap-2" onClick={download}><Download className="size-4" /> Export current manifest</button></div>
       <details className="proof-revisions">
-        <summary>Professional A–Z delivery checklist · 364 requirements across 68 industry profiles</summary>
+        <summary>
+          Professional A–Z delivery checklist
+          {coverageSummary ? ` · ${coverageSummary.requirements} requirements across ${coverageSummary.profiles} industry profiles` : ""}
+        </summary>
         <iframe title="Professional A to Z requirements and proof" src="/industry-coverage/index.html" loading="lazy" style={{ width: "100%", height: "75vh", border: "1px solid var(--border, #ccd4c8)", marginTop: 12 }} />
       </details>
       <div className="proof-artifact-grid">

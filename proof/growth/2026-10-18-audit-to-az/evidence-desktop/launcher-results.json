@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "runId": "auditazdesktop20261018",
+  "host": "daniels",
+  "startedAt": "2026-10-18T06:54:19.6040264Z",
+  "completedAt": "2026-10-18T06:54:40.6426408Z",
+  "workspace": "C:\\repos\\xray-engine",
+  "scenario": "C:\\repos\\xray-engine\\proof\\growth\\2026-10-18-audit-to-az\\scenarios\\audit-crosswalk-browser.json",
+  "output": "C:\\repos\\xray-engine\\proof\\growth\\2026-10-18-audit-to-az\\evidence-desktop",
+  "preview": {
+    "uri": "http://127.0.0.1:8082/",
+    "existing": false,
+    "mode": "dev",
+    "rootPid": 23336
+  },
+  "browser": {
+    "rootPid": 76304,
+    "executable": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+    "cdpPort": 9373,
+    "profile": "C:\\Users\\danie\\AppData\\Local\\Temp\\xray-fast-cdp-profile-auditazdesktop20261018"
+  },
+  "nodeExitCode": 2,
+  "cleanup": [
+    {
+      "purpose": "browser",
+      "stopped": [],
+      "status": "already-exited"
+    },
+    {
+      "purpose": "preview",
+      "stopped": [
+        42988,
+        21272,
+        80148,
+        30808,
+        73968,
+        23160,
+        23336
+      ],
+      "status": "stopped"
+    }
+  ],
+  "verdict": "INFRA_FAILURE",
+  "error": "Fast CDP runner exited with code 2."
+}

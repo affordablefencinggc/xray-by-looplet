@@ -1,0 +1,258 @@
+{
+  "schemaVersion": 1,
+  "method": "raw CDP hot-socket declarative opcode batch; fail-fast; reactive readiness",
+  "host": "Daniels",
+  "startedAt": "2026-10-18T06:56:51.678Z",
+  "completedAt": "2026-10-18T06:56:54.602Z",
+  "node": "v24.19.0",
+  "browserVersion": {
+    "protocolVersion": "1.3",
+    "product": "Chrome/155.0.8059.82",
+    "revision": "@c56fe5daef8be123f68808a4bb705ff378cd2019",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+    "jsVersion": "15.5.35.23"
+  },
+  "sourceHashes": {
+    "fast-cdp.mjs": "8a56dd9bb68c5c101768a02e92a328edb6b1458b16de70eca64153b13352d426",
+    "run-fast-cdp.ps1": "98a5af121aca4178ad0c3637ed95560354f7692da0892cca0530cf48ee78bcf6",
+    "invoke-dans1-fast-cdp.ps1": "29e174494fb34fa4acde2c8b0b8da1e82fd50945a31542f02e52bd2ca21f38e5",
+    "scenario:audit-crosswalk-browser.json": "a924dba6144d37bd667deda67d2888ffbbf253bae8f23a3d5868b9da692f3e2d"
+  },
+  "scenarioSha256": "a924dba6144d37bd667deda67d2888ffbbf253bae8f23a3d5868b9da692f3e2d",
+  "plannedOperations": 17,
+  "completedOperations": 17,
+  "elapsedMs": 2923.4963,
+  "verdict": "PASS",
+  "error": null,
+  "browserErrors": [],
+  "expectedCancellations": [],
+  "observedCancellations": [],
+  "screenshots": [
+    {
+      "eventId": "aee19f79-5203-45a9-ab64-64f5fb7606c2",
+      "context": "default",
+      "targetId": "D7B5024E90D36E6E767446C65BA43229",
+      "file": "screenshots/audit-crosswalk-desktop.png",
+      "bytes": 18564,
+      "sha256": "5fb2f1b817015aa6f91b7b45111261927ee37fc7d8c227f90015eed8952c195f"
+    },
+    {
+      "eventId": "fbeeb173-5f18-4b20-902b-54af01a2fc0d",
+      "context": "default",
+      "targetId": "D7B5024E90D36E6E767446C65BA43229",
+      "file": "screenshots/audit-clickthrough-desktop.png",
+      "bytes": 24338,
+      "sha256": "c2a1f225ff58c4156f33c24e88c716856fe49daa3aa490a9c4d0ca53cf77f392"
+    },
+    {
+      "eventId": "dfa76c01-cd79-4408-b0d2-bf76ec507337",
+      "context": "default",
+      "targetId": "D7B5024E90D36E6E767446C65BA43229",
+      "file": "screenshots/audit-crosswalk-tablet.png",
+      "bytes": 76572,
+      "sha256": "0c1577893675f145eafe2045b5cf5e22b92f53f8047f6dcf39d39c7a3b987eb9"
+    }
+  ],
+  "cleanup": {
+    "attempted": true,
+    "disposed": [
+      "default"
+    ],
+    "errors": []
+  },
+  "receipts": [
+    {
+      "index": 0,
+      "opcode": "context",
+      "context": "default",
+      "elapsedMs": 59.6029,
+      "value": {
+        "created": "default",
+        "targetId": "D7B5024E90D36E6E767446C65BA43229"
+      }
+    },
+    {
+      "index": 1,
+      "opcode": "navigate",
+      "context": "default",
+      "elapsedMs": 11.411000000000001,
+      "value": {
+        "frameId": "D7B5024E90D36E6E767446C65BA43229",
+        "url": "http://127.0.0.1:8082/"
+      }
+    },
+    {
+      "index": 2,
+      "opcode": "wait",
+      "context": "--fn",
+      "elapsedMs": 2340.5339000000004,
+      "value": true
+    },
+    {
+      "index": 3,
+      "opcode": "find",
+      "context": "role",
+      "elapsedMs": 82.24739999999974,
+      "value": {
+        "role": "button",
+        "name": "Checks",
+        "exact": true,
+        "backendDOMNodeId": 115,
+        "point": {
+          "x": 709.7109375,
+          "y": 117.5
+        }
+      }
+    },
+    {
+      "index": 4,
+      "opcode": "find",
+      "context": "role",
+      "elapsedMs": 47.13889999999992,
+      "value": {
+        "role": "button",
+        "name": "Evidence & exports",
+        "exact": true,
+        "backendDOMNodeId": 278,
+        "point": {
+          "x": 212.40625,
+          "y": 180.5
+        }
+      }
+    },
+    {
+      "index": 5,
+      "opcode": "wait",
+      "context": "--fn",
+      "elapsedMs": 2.30199999999968,
+      "value": true
+    },
+    {
+      "index": 6,
+      "opcode": "eval",
+      "context": "(()=>{const summary=document.querySelector('.proof-revisions');summary.open=true;summary.scrollIntoView({block:'start'});return 'Opened the in-app A–Z register';})()",
+      "elapsedMs": 3.1983000000000175,
+      "value": "Opened the in-app A–Z register"
+    },
+    {
+      "index": 7,
+      "opcode": "wait",
+      "context": "--fn",
+      "elapsedMs": 76.99519999999984,
+      "value": true
+    },
+    {
+      "index": 8,
+      "opcode": "eval",
+      "context": "(()=>{const summaries=[...document.querySelectorAll('.proof-revisions summary')].map(x=>x.textContent.trim());if(!summaries.some(x=>x.includes('375 requirements across 68 industry profiles')))throw Error('In-app A–Z count is not 375 / 68: '+summaries.join(' | '));const frame=document.querySelector('iframe[title=\"Professional A to Z requirements and proof\"]');const d=frame.contentDocument;const crosswalk=d.querySelector('.audit-alignment');const details=crosswalk.querySelector('details');details.open=true;crosswalk.scrollIntoView({block:'start'});const rows=crosswalk.querySelectorAll('tbody tr').length;const links=crosswalk.querySelectorAll('a[href^=\"#requirement-\"]').length;if(rows!==53)throw Error('Expected 53 grouped audit findings, got '+rows);if(!crosswalk.querySelector('a[href=\"#requirement-T-01\"]'))throw Error('Missing clickable A–Z requirement mapping');return {summary:summaries.find(x=>x.includes('375 requirements')),crosswalkRows:rows,clickableRequirementLinks:links,iframeWidth:d.documentElement.scrollWidth,viewportWidth:frame.clientWidth};})()",
+      "elapsedMs": 15.476100000000315,
+      "value": {
+        "summary": "Professional A–Z delivery checklist · 375 requirements across 68 industry profiles",
+        "crosswalkRows": 53,
+        "clickableRequirementLinks": 263,
+        "iframeWidth": 680,
+        "viewportWidth": 695
+      }
+    },
+    {
+      "index": 9,
+      "opcode": "screenshot",
+      "context": "screenshots/audit-crosswalk-desktop.png",
+      "elapsedMs": 71.55330000000004,
+      "value": {
+        "eventId": "aee19f79-5203-45a9-ab64-64f5fb7606c2",
+        "context": "default",
+        "targetId": "D7B5024E90D36E6E767446C65BA43229",
+        "file": "screenshots/audit-crosswalk-desktop.png",
+        "bytes": 18564,
+        "sha256": "5fb2f1b817015aa6f91b7b45111261927ee37fc7d8c227f90015eed8952c195f"
+      }
+    },
+    {
+      "index": 10,
+      "opcode": "eval",
+      "context": "(()=>{const d=document.querySelector('iframe[title=\"Professional A to Z requirements and proof\"]').contentDocument;const link=d.querySelector('.audit-alignment a[href=\"#requirement-T-01\"]');link.click();if(d.location.hash!=='#requirement-T-01')throw Error('Requirement link did not navigate to its target: '+d.location.hash);const target=d.getElementById('requirement-T-01');if(!target)throw Error('Linked A–Z requirement target is missing');return {clicked:'T-01',target:target.querySelector('.reqid')?.textContent.trim(),hash:d.location.hash};})()",
+      "elapsedMs": 2.2171000000003005,
+      "value": {
+        "clicked": "T-01",
+        "target": "T-01",
+        "hash": "#requirement-T-01"
+      }
+    },
+    {
+      "index": 11,
+      "opcode": "screenshot",
+      "context": "screenshots/audit-clickthrough-desktop.png",
+      "elapsedMs": 61.51870000000008,
+      "value": {
+        "eventId": "fbeeb173-5f18-4b20-902b-54af01a2fc0d",
+        "context": "default",
+        "targetId": "D7B5024E90D36E6E767446C65BA43229",
+        "file": "screenshots/audit-clickthrough-desktop.png",
+        "bytes": 24338,
+        "sha256": "c2a1f225ff58c4156f33c24e88c716856fe49daa3aa490a9c4d0ca53cf77f392"
+      }
+    },
+    {
+      "index": 12,
+      "opcode": "eval",
+      "context": "(()=>{const f=document.querySelector('iframe[title=\"Professional A to Z requirements and proof\"]');const d=f.contentDocument;const s=d.querySelector('#search');s.value='roof';s.dispatchEvent(new Event('input',{bubbles:true}));const result=d.querySelector('#results').textContent;if(!result.includes('of 375 requirements shown'))throw Error('Search total is stale: '+result);if(!Number(result.split(' ')[0]))throw Error('Search returned no roof matches: '+result);d.querySelector('#reset').click();if(d.querySelector('#results').textContent!=='375 of 375 requirements shown. Unchecked items remain open.')throw Error('Reset did not restore the full register');return {search:result,reset:d.querySelector('#results').textContent};})()",
+      "elapsedMs": 1.594000000000051,
+      "value": {
+        "search": "6 of 375 requirements shown. Unchecked items remain open.",
+        "reset": "375 of 375 requirements shown. Unchecked items remain open."
+      }
+    },
+    {
+      "index": 13,
+      "opcode": "viewport",
+      "context": "default",
+      "elapsedMs": 19.987099999999828,
+      "value": {
+        "width": 1024,
+        "height": 768,
+        "deviceScaleFactor": 1
+      }
+    },
+    {
+      "index": 14,
+      "opcode": "eval",
+      "context": "(()=>{const f=document.querySelector('iframe[title=\"Professional A to Z requirements and proof\"]');const d=f.contentDocument;const result={viewport:innerWidth+'x'+innerHeight,appScrollWidth:document.documentElement.scrollWidth,iframeClientWidth:f.clientWidth,iframeDocumentWidth:d.documentElement.scrollWidth,crosswalkRows:d.querySelectorAll('.audit-alignment tbody tr').length};if(document.documentElement.scrollWidth>innerWidth)throw Error('App has horizontal overflow at tablet width');if(d.documentElement.scrollWidth>d.documentElement.clientWidth)throw Error('A–Z page has horizontal document overflow at tablet width');return result;})()",
+      "elapsedMs": 8.933300000000145,
+      "value": {
+        "viewport": "1024x768",
+        "appScrollWidth": 1024,
+        "iframeClientWidth": 555,
+        "iframeDocumentWidth": 540,
+        "crosswalkRows": 53
+      }
+    },
+    {
+      "index": 15,
+      "opcode": "screenshot",
+      "context": "screenshots/audit-crosswalk-tablet.png",
+      "elapsedMs": 55.077800000000025,
+      "value": {
+        "eventId": "dfa76c01-cd79-4408-b0d2-bf76ec507337",
+        "context": "default",
+        "targetId": "D7B5024E90D36E6E767446C65BA43229",
+        "file": "screenshots/audit-crosswalk-tablet.png",
+        "bytes": 76572,
+        "sha256": "0c1577893675f145eafe2045b5cf5e22b92f53f8047f6dcf39d39c7a3b987eb9"
+      }
+    },
+    {
+      "index": 16,
+      "opcode": "errors",
+      "context": null,
+      "elapsedMs": 0.01069999999981519,
+      "value": {
+        "count": 0
+      }
+    }
+  ],
+  "limitations": [
+    "Browser-level CDP is host authority and is never delegated to untrusted workers.",
+    "This runner proves the supplied loopback scenario only; it does not claim deployment or live-device verification."
+  ]
+}

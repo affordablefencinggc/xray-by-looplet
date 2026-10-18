@@ -3,6 +3,7 @@ import { resolve } from 'node:path';
 import { categories, sources, researchedAt } from './catalogue.mjs';
 import { industries, initialFindings as originalFindings, workingDay } from './industries.mjs';
 import { readAssessment } from './assessment.mjs';
+import { auditCrosswalk, auditReferenceIndex, validateAuditCrosswalk } from './audit-crosswalk.mjs';
 
 const root=resolve(import.meta.dirname,'../..');
 const out=resolve(root,'public/industry-coverage');
@@ -13,6 +14,7 @@ const initialFindings=reviewed?.findings.length ? reviewed.findings : originalFi
 mkdirSync(out,{recursive:true});
 const items=categories.flatMap(c=>c.items.map(i=>({...i,category:c.id,categoryName:c.title,benchmarks:c.benchmarks})));
 const ids=new Set(items.map(i=>i.id));
+const auditValidation=validateAuditCrosswalk(ids);
 // 26 A-Z categories plus SO and PH, added 2026-09-11 from the industry
 // specifications. Deliberate count: raise it only alongside a reviewed proposal.
 if(ids.size!==items.length || categories.length!==28 || items.some(i=>!i.name||!i.acceptance)) throw Error('Incomplete catalogue');
@@ -25,7 +27,7 @@ for(const i of items) if(i.checked) {
   if(!i.code.length||!i.evidence.length)throw Error(`${i.id}: missing code or proof`);
   for(const p of [...i.code,...i.evidence])if(!existsSync(resolve(root,p)))throw Error(`${i.id}: missing ${p}`);
 }
-const data={schema:'xray-professional-coverage/v1',researchedAt,scope:'Living requirements catalogue, not a parity or readiness claim',categories,industries,workingDay,initialFindings,sources};
+const data={schema:'xray-professional-coverage/v1',researchedAt,scope:'Living requirements catalogue, not a parity or readiness claim',categories,industries,workingDay,initialFindings,sources,auditAlignment:{schema:'xray-audit-az-alignment/v1',meaning:'Scope mapping only; a mapped requirement is not evidence that an audit finding is implemented.',referenceIdMeaning:'Reference labels are generated from audit section and item positions because the source audit supplies no stable IDs.',summary:auditValidation,findings:auditCrosswalk,references:auditReferenceIndex}};
 writeFileSync(resolve(out,'catalogue.json'),JSON.stringify(data,null,2)+'\n');
 const cell=s=>'"'+String(s).replaceAll('"','""')+'"';
 writeFileSync(resolve(out,'requirements.csv'),'\ufeff'+[
@@ -95,6 +97,22 @@ md+='\n\n## Evidence packet template\n\nFor every accepted row: requirement ID; 
 if(!existsSync(checklistPath))writeFileSync(checklistPath,md);
 
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const auditReferencesById=new Map(auditReferenceIndex.map(reference=>[reference.id,reference]));
+const requirementsById=new Map(items.map(item=>[item.id,item]));
+const requirementIdBySearchKey=new Map(items.map(item=>[item.id.toLowerCase(),item.id]));
+const auditAlignmentRows=auditCrosswalk.map(entry=>{
+  const references=entry.refs.map(id=>{
+    const reference=auditReferencesById.get(id);
+    return '<span title="' + esc(reference.section) + ' item ' + reference.item + '">' + esc(id) + ' <small>(' + esc(reference.section) + ' · ' + reference.item + ')</small></span>';
+  }).join(' ');
+  const mappedRequirements=entry.requirements.map(id=>{
+    const requirement=requirementsById.get(id);
+    return '<a href="#requirement-' + esc(id) + '">' + esc(id) + ' <small>(' + esc(requirement.state) + ')</small></a>';
+  }).join(' ');
+  const noteType=entry.kind==='strength'?'Strength':'Finding';
+  return '<tr><th scope="row">' + esc(entry.id) + ' <small>[' + noteType + ']</small><br>' + esc(entry.area) + '</th><td>' + esc(entry.finding) + '<br><small>' + references + '</small></td><td>' + mappedRequirements + '</td></tr>';
+}).join('');
+const auditAlignmentSection='<section class="audit-alignment"><h2>Full app audit → A–Z mapping</h2><p class="muted">This generalized crosswalk maps all actionable gaps and recommendations, plus the audit’s positive observations, to existing A–Z requirements. Reference labels are generated from the audit section and item position because the source audit has no stable reference IDs. Links show scope coverage only; they do not mark a requirement as implemented.</p><details><summary>' + auditValidation.actionableFindings + ' actionable findings · ' + auditValidation.strengths + ' observed strengths · ' + auditValidation.references + ' positional audit references · ' + items.length + ' A–Z requirements</summary><div class="tablewrap"><table><thead><tr><th>Audit note</th><th>Scope and positional reference</th><th>Mapped A–Z requirements and current states</th></tr></thead><tbody>' + auditAlignmentRows + '</tbody></table></div></details></section>';
 const proofSources=[
   ['screenshots/dwg/native-import-review.png','dwg-review.png','DWG — import review','Actual desktop import confirmation before changing the design.'],
   ['screenshots/dwg/native-imported.png','dwg-imported.png','DWG — imported reference geometry','Imported fixture: 474 lines, 9 circles and 3 arcs. This screenshot does not prove undo or delivery.'],
@@ -119,6 +137,16 @@ const search=document.getElementById('search'),industry=document.getElementById(
 function filter(){const query=search.value.trim().toLowerCase();const selected=profiles.find(p=>p.id===industry.value);let count=0;document.querySelectorAll('.category').forEach(section=>{const allowed=(!category.value||section.dataset.category===category.value)&&(!selected||selected.categories.includes(section.dataset.category));let matches=0;section.querySelectorAll('.requirement').forEach(row=>{const show=allowed&&row.dataset.search.includes(query);row.classList.toggle('hidden',!show);if(show){matches++;count++;}});section.classList.toggle('hidden',!matches);});document.getElementById('results').textContent=count+' of ${items.length} requirements shown. Unchecked items remain open.';document.querySelectorAll('[data-profile]').forEach(row=>row.classList.toggle('hidden',!!industry.value&&row.dataset.profile!==industry.value));}
 search.addEventListener('input',filter);industry.addEventListener('change',filter);category.addEventListener('change',filter);document.getElementById('reset').addEventListener('click',()=>{search.value='';industry.value='';category.value='';filter();});filter();
 </script></body></html>`;
-writeFileSync(resolve(out,'index.html'),html);
-writeFileSync(resolve(root,'planning/professional-coverage/validation.json'),JSON.stringify({researchedAt,categories:categories.length,requirements:items.length,profiles:industries.length,sources:sources.length,uniqueIds:ids.size,allAcceptancePresent:true,allCategoryReferencesValid:true,verifiedRequirements:items.filter(i=>i.state==='verified').length},null,2)+'\n');
-console.log(JSON.stringify({categories:categories.length,requirements:items.length,profiles:industries.length,sources:sources.length,out}));
+let anchoredRequirements=0;
+const htmlWithAnchors=html.replace(/<article class="requirement" data-search="([^ ]+) ([^"]*)"/g,(_match,id,search)=>{
+  anchoredRequirements++;
+  const requirementId=requirementIdBySearchKey.get(id);
+  if(!requirementId)throw Error('Unknown A–Z requirement anchor ' + id);
+  return '<article id="requirement-' + requirementId + '" class="requirement" data-search="' + id + ' ' + search + '"';
+});
+if(anchoredRequirements!==items.length)throw Error('Could not create stable links for every A–Z requirement');
+const htmlWithAlignment=htmlWithAnchors.replace('<section><h2>Find a requirement</h2>',auditAlignmentSection+'<section><h2>Find a requirement</h2>');
+if(!htmlWithAlignment.includes('<h2>Full app audit → A–Z mapping</h2>'))throw Error('Audit crosswalk was not added to the generated report');
+writeFileSync(resolve(out,'index.html'),htmlWithAlignment);
+writeFileSync(resolve(root,'planning/professional-coverage/validation.json'),JSON.stringify({researchedAt,categories:categories.length,requirements:items.length,profiles:industries.length,sources:sources.length,uniqueIds:ids.size,allAcceptancePresent:true,allCategoryReferencesValid:true,verifiedRequirements:items.filter(i=>i.state==='verified').length,auditAlignment:auditValidation},null,2)+'\n');
+console.log(JSON.stringify({categories:categories.length,requirements:items.length,profiles:industries.length,sources:sources.length,auditFindings:auditValidation.actionableFindings,auditStrengths:auditValidation.strengths,auditNotes:auditValidation.entries,auditReferences:auditValidation.references,out}));

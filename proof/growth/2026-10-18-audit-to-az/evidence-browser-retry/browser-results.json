@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 1,
+  "method": "raw CDP hot-socket declarative opcode batch; fail-fast; reactive readiness",
+  "host": "Daniels",
+  "startedAt": "2026-10-18T06:55:23.728Z",
+  "completedAt": "2026-10-18T06:55:26.559Z",
+  "node": "v24.19.0",
+  "browserVersion": {
+    "protocolVersion": "1.3",
+    "product": "Chrome/155.0.8059.82",
+    "revision": "@c56fe5daef8be123f68808a4bb705ff378cd2019",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+    "jsVersion": "15.5.35.23"
+  },
+  "sourceHashes": {
+    "fast-cdp.mjs": "8a56dd9bb68c5c101768a02e92a328edb6b1458b16de70eca64153b13352d426",
+    "run-fast-cdp.ps1": "98a5af121aca4178ad0c3637ed95560354f7692da0892cca0530cf48ee78bcf6",
+    "invoke-dans1-fast-cdp.ps1": "29e174494fb34fa4acde2c8b0b8da1e82fd50945a31542f02e52bd2ca21f38e5",
+    "scenario:audit-crosswalk-browser.json": "e5f1cf2c9dbf2d7ab88c04a2fc6124d4f84cc74eb03530a6f87beb88f0f57f51"
+  },
+  "scenarioSha256": "e5f1cf2c9dbf2d7ab88c04a2fc6124d4f84cc74eb03530a6f87beb88f0f57f51",
+  "plannedOperations": 16,
+  "completedOperations": 3,
+  "elapsedMs": 2830.4248000000002,
+  "verdict": "FAIL",
+  "error": {
+    "name": "ProductFailure",
+    "message": "No accessible button named \"Proof\""
+  },
+  "browserErrors": [],
+  "expectedCancellations": [],
+  "observedCancellations": [],
+  "screenshots": [
+    {
+      "eventId": "f482584d-2909-445c-84b1-a017fadd8621",
+      "context": "default",
+      "targetId": "FA4172DB710FCB6DAFD595282FCD3AAA",
+      "file": "failure-op-3-default.png",
+      "bytes": 34122,
+      "sha256": "cff13ff1a8a700d2885647d91801022de9a9f6820dda1a5c4ff5ee43f14c0fa0"
+    }
+  ],
+  "cleanup": {
+    "attempted": true,
+    "disposed": [
+      "default"
+    ],
+    "errors": []
+  },
+  "receipts": [
+    {
+      "index": 0,
+      "opcode": "context",
+      "context": "default",
+      "elapsedMs": 67.0872,
+      "value": {
+        "created": "default",
+        "targetId": "FA4172DB710FCB6DAFD595282FCD3AAA"
+      }
+    },
+    {
+      "index": 1,
+      "opcode": "navigate",
+      "context": "default",
+      "elapsedMs": 14.313199999999995,
+      "value": {
+        "frameId": "FA4172DB710FCB6DAFD595282FCD3AAA",
+        "url": "http://127.0.0.1:8082/"
+      }
+    },
+    {
+      "index": 2,
+      "opcode": "wait",
+      "context": "--fn",
+      "elapsedMs": 2553.7059999999997,
+      "value": true
+    },
+    {
+      "index": 3,
+      "opcode": "find",
+      "context": "role",
+      "elapsedMs": 35.59979999999996,
+      "error": "No accessible button named \"Proof\""
+    }
+  ],
+  "limitations": [
+    "Browser-level CDP is host authority and is never delegated to untrusted workers.",
+    "This runner proves the supplied loopback scenario only; it does not claim deployment or live-device verification."
+  ]
+}

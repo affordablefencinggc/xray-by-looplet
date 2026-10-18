@@ -1,0 +1,71 @@
+[
+  [
+    "navigate",
+    "http://127.0.0.1:8082/"
+  ],
+  [
+    "wait",
+    "--fn",
+    "document.readyState === 'complete' && !!document.querySelector('button')"
+  ],
+  [
+    "find",
+    "role",
+    "button",
+    "click",
+    "--name",
+    "Proof",
+    "--exact"
+  ],
+  [
+    "wait",
+    "--fn",
+    "!!document.querySelector('.proof-revisions summary')"
+  ],
+  [
+    "eval",
+    "(()=>{const summary=document.querySelector('.proof-revisions');summary.open=true;summary.scrollIntoView({block:'start'});return 'Opened the in-app A–Z register';})()"
+  ],
+  [
+    "wait",
+    "--fn",
+    "(()=>{const f=document.querySelector('iframe[title=\"Professional A to Z requirements and proof\"]');return !!f?.contentDocument?.querySelector('.audit-alignment');})()"
+  ],
+  [
+    "eval",
+    "(()=>{const summaries=[...document.querySelectorAll('.proof-revisions summary')].map(x=>x.textContent.trim());if(!summaries.some(x=>x.includes('375 requirements across 68 industry profiles')))throw Error('In-app A–Z count is not 375 / 68: '+summaries.join(' | '));const frame=document.querySelector('iframe[title=\"Professional A to Z requirements and proof\"]');const d=frame.contentDocument;const crosswalk=d.querySelector('.audit-alignment');const details=crosswalk.querySelector('details');details.open=true;crosswalk.scrollIntoView({block:'start'});const rows=crosswalk.querySelectorAll('tbody tr').length;const links=crosswalk.querySelectorAll('a[href^=\"#requirement-\"]').length;if(rows!==53)throw Error('Expected 53 grouped audit findings, got '+rows);if(!crosswalk.querySelector('a[href=\"#requirement-T-01\"]'))throw Error('Missing clickable A–Z requirement mapping');return {summary:summaries.find(x=>x.includes('375 requirements')),crosswalkRows:rows,clickableRequirementLinks:links,iframeWidth:d.documentElement.scrollWidth,viewportWidth:frame.clientWidth};})()"
+  ],
+  [
+    "screenshot",
+    "screenshots/audit-crosswalk-desktop.png"
+  ],
+  [
+    "eval",
+    "(()=>{const d=document.querySelector('iframe[title=\"Professional A to Z requirements and proof\"]').contentDocument;const link=d.querySelector('.audit-alignment a[href=\"#requirement-T-01\"]');link.click();if(d.location.hash!=='#requirement-T-01')throw Error('Requirement link did not navigate to its target: '+d.location.hash);const target=d.getElementById('requirement-T-01');if(!target)throw Error('Linked A–Z requirement target is missing');return {clicked:'T-01',target:target.querySelector('.reqid')?.textContent.trim(),hash:d.location.hash};})()"
+  ],
+  [
+    "screenshot",
+    "screenshots/audit-clickthrough-desktop.png"
+  ],
+  [
+    "eval",
+    "(()=>{const f=document.querySelector('iframe[title=\"Professional A to Z requirements and proof\"]');const d=f.contentDocument;const s=d.querySelector('#search');s.value='roof';s.dispatchEvent(new Event('input',{bubbles:true}));const result=d.querySelector('#results').textContent;if(!result.includes('of 375 requirements shown'))throw Error('Search total is stale: '+result);if(!Number(result.split(' ')[0]))throw Error('Search returned no roof matches: '+result);d.querySelector('#reset').click();if(d.querySelector('#results').textContent!=='375 of 375 requirements shown. Unchecked items remain open.')throw Error('Reset did not restore the full register');return {search:result,reset:d.querySelector('#results').textContent};})()"
+  ],
+  [
+    "viewport",
+    "default",
+    "1024",
+    "768"
+  ],
+  [
+    "eval",
+    "(()=>{const f=document.querySelector('iframe[title=\"Professional A to Z requirements and proof\"]');const d=f.contentDocument;const result={viewport:innerWidth+'x'+innerHeight,appScrollWidth:document.documentElement.scrollWidth,iframeClientWidth:f.clientWidth,iframeDocumentWidth:d.documentElement.scrollWidth,crosswalkRows:d.querySelectorAll('.audit-alignment tbody tr').length};if(document.documentElement.scrollWidth>innerWidth)throw Error('App has horizontal overflow at tablet width');if(d.documentElement.scrollWidth>d.documentElement.clientWidth)throw Error('A–Z page has horizontal document overflow at tablet width');return result;})()"
+  ],
+  [
+    "screenshot",
+    "screenshots/audit-crosswalk-tablet.png"
+  ],
+  [
+    "errors"
+  ]
+]
