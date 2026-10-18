@@ -1,0 +1,31 @@
+{
+  "state": {
+    "branch": "codex/automatic-live-plan-trace-20261017",
+    "commit": "3fd1d5d4f2453d40ca5a85206cf0ed94920c4925",
+    "prior_review": "Jev response r13 revised the previous report without giving a specific objection; r14 corrects the scope claim and explicitly distinguishes staggered noggings from staggered studs.",
+    "evidence": {
+      "source": "Commit 3fd1d5d4: SourceBuildingViewer displays a status banner for catalog/authored saved models and the Build from active drawing action selects the active source live model. The saved catalog geometry does not re-run framing rules.",
+      "defaults": "framingDefaults.ts defines fixed always-on ribbon plate and staggerNoggings, stores them in local storage and migrates old false values. framingDefaults.test.ts covers fresh save, reload, and migration.",
+      "limitation": "Current project plan was not inspected; evidence is synthetic only. The application rule is staggered noggings, while studs remain plumb. This change does not implement a double-wall staggered-stud framing system.",
+      "tests": "evidence-fr04-source-handoff-r1/typecheck.log reports npm run typecheck exit 0; viewer-tests.log reports node --test src/studio/liveWireframe.test.ts, 6 pass, 0 fail; diff-check.log exit 0.",
+      "visuals": "Inspected r37 saved-model-framing-notice-desktop.png, saved-model-framing-notice-mobile.png, and framing-desktop-regenerated.png.",
+      "geometry": "traceFraming.test.ts checks bottom/top/ribbon members and six noggings alternating around the centreline with a 0.045 m gap; source evidence remains inferred/source-linked.",
+      "browser": "browser-run-r37/browser-results.json is PASS, 34/34 operations, zero browserErrors. Synthetic saved model handoff returned to live model. Default migration preserved 2.7 m wall height. It confirmed three plate members, six noggings, 45 mm centreline gap, 44 px action and no horizontal overflow at 1280x800 and 390x844.",
+      "preview": "preview-check.json confirms port 8080 served HTTP 200 from PID 30192."
+    },
+    "proposed_user_report": "The reason the plate looked missing is that this screenshot is the prepared/saved model. Its stored geometry does not rerun when framing defaults change. The defaults are saved for live framing generation; they do not rewrite an older saved model.\n\nI added an in-view notice and a **Build from active drawing** action. Clicking it selects the active drawing's live model so the current saved framing defaults are applied; the prepared model stays available. In the live generator the bottom plate, top plate, and separate ribbon plate are all present. The stagger rule in the current rule book applies to the noggings, which alternate above and below the row centreline. The full-height studs remain plumb at their regular centres; this change does not create a separate double-wall staggered-stud layout.\n\nI verified the handoff and frame on a synthetic plan: defaults persisted and old false values were upgraded to true while preserving the saved wall height; the generated frame contained three plate members and six staggered noggings separated by 45 mm around the centreline. TypeScript passed, all six focused viewer tests passed, and the final browser run passed 34/34 operations with zero browser errors. The notice and action were checked at desktop and mobile sizes; the action is 44 px tall and neither view overflows horizontally. The local preview remains running.\n\nProof: [FR-04](C:/repos/xray-engine/proof/growth/2026-10-19-framing-rules/steps/FR-04.md), [desktop notice](C:/repos/xray-engine/proof/growth/2026-10-19-framing-rules/browser-run-r37/saved-model-framing-notice-desktop.png), [mobile notice](C:/repos/xray-engine/proof/growth/2026-10-19-framing-rules/browser-run-r37/saved-model-framing-notice-mobile.png), and [live generated frame](C:/repos/xray-engine/proof/growth/2026-10-19-framing-rules/browser-run-r37/framing-desktop-regenerated.png). Checkpoint `saved-model-framing-route` is commit `3fd1d5d4` on `codex/automatic-live-plan-trace-20261017`.\n\nThe test used synthetic geometry, not the current project plan. It does not validate structural adequacy, code compliance, takeoff quantities, or the exact geometry currently open in the browser. No A–Z acceptance row was checked.",
+    "request": "why did we lose the top plate ? frame should ever a ribbons plate on top. and studs should be staggard. why didnt this save as default.. dont ask questions just fix"
+  },
+  "questions": {
+    "final_report": {
+      "instructions": "Review exact proposed_user_report against supplied source, test, browser and screenshot evidence. Check accuracy, actionability, coverage of the request, and whether limitations are clear. Choose approve, revise or insufficient_evidence. If revising, state the specific unsupported or inaccurate claim.",
+      "type": "choice",
+      "criteria": {
+        "approve": "Every material claim matches evidence and all limitations relevant to the result are explicit.",
+        "revise": "At least one material statement is inaccurate, incomplete, or unsupported; identify it.",
+        "insufficient_evidence": "Evidence is insufficient to evaluate the report."
+      }
+    }
+  },
+  "model": "jev-latest"
+}

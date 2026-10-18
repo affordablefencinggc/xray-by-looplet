@@ -1,0 +1,31 @@
+{
+  "model": "jev-latest",
+  "state": {
+    "branch": "codex/automatic-live-plan-trace-20261017",
+    "commit": "3fd1d5d4f2453d40ca5a85206cf0ed94920c4925",
+    "remote_ref": "origin/codex/automatic-live-plan-trace-20261017 at f284e06212c9b3bf74e020f4cc3942c54e36397f; local is four commits ahead",
+    "request": "why did we lose the top plate ? frame should ever a ribbons plate on top. and studs should be staggard. why didnt this save as default.. dont ask questions just fix",
+    "proposed_user_report": "The framing defaults did save. The screenshot was showing a saved model, whose geometry does not rerun the live framing rules, so it stayed without the new frame treatment. I added a clear notice and a 44 px Build from active drawing action to that view. Clicking it returns directly to live generation from the current plan; the saved model remains available.\n\nThe live generator enforces and stores the separate ribbon-plate and nogging-stagger rules. The final synthetic browser run confirmed both defaults true, three plate members with the top plate and ribbon at separate elevations, six noggings with a 45 mm gap, and a successful saved-model-to-live handoff. Upright studs remain plumb; the horizontal noggings alternate around the centreline as you described earlier. TypeScript passes, six focused viewer tests pass, and Fast CDP passes 34/34 with zero browser errors. The saved-model notice and live frame were inspected at desktop and mobile sizes. The local preview remains running and served the change.\n\nProof: [FR-04](C:/repos/xray-engine/proof/growth/2026-10-19-framing-rules/steps/FR-04.md), [desktop notice](C:/repos/xray-engine/proof/growth/2026-10-19-framing-rules/browser-run-r37/saved-model-framing-notice-desktop.png), [mobile notice](C:/repos/xray-engine/proof/growth/2026-10-19-framing-rules/browser-run-r37/saved-model-framing-notice-mobile.png), and [regenerated frame](C:/repos/xray-engine/proof/growth/2026-10-19-framing-rules/browser-run-r37/framing-desktop-regenerated.png). Checkpoint `saved-model-framing-route` is commit `3fd1d5d4` on `codex/automatic-live-plan-trace-20261017`.\n\nThe run used a synthetic wall and authored model; it does not validate the user's active plan, structural adequacy, code compliance or takeoff quantities. No A–Z acceptance row was checked.",
+    "evidence": {
+      "finding": "The supplied screenshot shows the saved-model viewer controls. SourceBuildingViewer renders prepared/authored scenes through CatalogBuildingViewer; those saved scenes do not invoke the live plan-trace framing rules. Source: src/studio/SourceBuildingViewer.tsx, lines 736-783 and 787 onward. The current live-drawing default behavior is covered by src/studio/liveWireframe.test.ts.",
+      "source_change": "Commit 3fd1d5d4 changes only the model viewer surface for this feature: it shows a status notice when catalog/authored selection is active, states that it will not rerun framing rules, and switches to live with setSelection({key:viewKey,kind:'live'}) on Build from active drawing. The button uses min-h-11. Exact source hash is in proof/growth/2026-10-19-framing-rules/evidence-fr04-source-handoff-r1/source-binding.json.",
+      "browser": "proof/growth/2026-10-19-framing-rules/browser-run-r37/browser-results.json: PASS, 34 of 34 operations completed, browserErrors empty. On a synthetic plan, operation 3 migrated old false values to doubleTopPlate=true and staggerNoggings=true while preserving wallHeightM=2.7. Operation 6 reports three plate members, top elevations 2.265 m and 2.310 m, six noggings, and a 0.045 m stagger gap. Operations 7-19 bind a synthetic authored model, check the notice at desktop 1280x800 and mobile 390x844, measure the button at 44 px with no horizontal overflow, click Build from active drawing, and confirm the live canvas is selected and ready. The remaining checks validate distinct visible role colors and a successful live regenerate request. The final `errors` operation reports zero.",
+      "visuals": "Inspected proof/growth/2026-10-19-framing-rules/browser-run-r37/saved-model-framing-notice-desktop.png, saved-model-framing-notice-mobile.png, and framing-desktop-regenerated.png. The desktop and mobile notice captures show the source boundary and reachable action; the live capture shows separate top/ribbon role colors and the staggered wall frame.",
+      "tests": "proof/growth/2026-10-19-framing-rules/evidence-fr04-source-handoff-r1/typecheck.log: `npm run typecheck` exit 0. viewer-tests.log: node --test src/studio/liveWireframe.test.ts, 6 passed and 0 failed. diff-check.log exit 0. preview-check.json: port 8080 HTTP 200; the served module includes the new notice and 44 px class.",
+      "scope": "The run uses a synthetic fixture only, not a customer document. No quantities, structural adequacy, code compliance, deployment or A-Z completion are claimed. The user's active plan was not inspected. A prior desktop check found the action at 35 px; the button was corrected to 44 px before the final r37 run, which passes.",
+      "proof_record": "proof/growth/2026-10-19-framing-rules/steps/FR-04.md and walkthrough.md",
+      "remote_state": "The origin branch exists at f284e06212c9b3bf74e020f4cc3942c54e36397f; four local commits are not yet pushed. No force push or history rewrite is proposed."
+    }
+  },
+  "questions": {
+    "final_report": {
+      "type": "choice",
+      "instructions": "Review the exact proposed_user_report against the supplied source diff, executed test logs, browser results and inspected synthetic screenshots. Check accuracy, actionability, requirement coverage, and whether the report claims only what the evidence supports. Choose approve, revise, or insufficient_evidence. If revising, identify the unsupported or inaccurate statement.",
+      "criteria": {
+        "approve": "All material claims match the code and evidence, and limitations are clear.",
+        "revise": "At least one material statement is inaccurate, incomplete, or unsupported.",
+        "insufficient_evidence": "The supplied evidence is insufficient to assess the report."
+      }
+    }
+  }
+}
