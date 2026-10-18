@@ -41,3 +41,11 @@ Evidence: `proof/growth/2026-10-19-project-dialog-recheck/evidence-live-8080/bro
 The browser context for the supplied screenshot points at `/industry-coverage/index.html`. A fresh isolated visit to that exact route returned the standalone A–Z report with HTTP 200, zero dialogs, no Project register, no Project buttons, no iframe, and zero browser errors. In a separate source-bound workspace capture, the Project register renders with the current theme and compact controls. Therefore the A–Z report document itself does not render the visible Project dialog from the screenshot; these checks do not identify the overlay's origin.
 
 Evidence: `route-isolation-results.json`; the repeatable check is `route-isolation-check.mjs`. It reads no customer document or saved browser state. No application-source change or A–Z tick was made. No production/native build or deployment is claimed; the user-facing preview remains running.
+
+## Follow-up — App-themed register surface and mode controls (2026-10-19)
+
+The Project source register now follows the current workbench palette in both themes. Its new-drawing/revision options render as compact two-column cards with native 18×18px radios aligned beside the text; the shared dialog label rule no longer stretches or stacks those controls.
+
+Verification: the repeatable isolated browser capture uses a generated SVG fixture only. At desktop 1280×800 and mobile 390×844, the register and dialog have no horizontal overflow; the 44px choices keep the radio and label aligned with a 10px gap. The light palette is paper (`rgb(242, 237, 227)`) with ink (`rgb(28, 24, 18)`); the alternate theme is charcoal with light text. Browser errors: zero. I inspected the light desktop, mobile, and dark desktop captures.
+
+Evidence: `proof/growth/2026-10-18-audit-to-az/evidence-sc-03d-ui-repair-latest/capture.mjs`, `browser-results.json`, `register-light-desktop.png`, `register-light-mobile.png`, `register-dark-desktop.png`, and the dedicated synthetic layout regression output (`source-register-layout-test.log`, 1/1). This visual change does not complete an A–Z acceptance item; no checkbox changed. No customer document or screenshot was used. The local development preview remains running; no native build or deployment is claimed.

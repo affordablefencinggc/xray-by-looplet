@@ -1,10 +1,13 @@
 .source-drawing-register {
-  --sdr-ink: var(--color-ink);
-  --sdr-muted: var(--color-muted);
-  --sdr-border: var(--color-line);
-  --sdr-surface: var(--color-card);
-  --sdr-inset: var(--color-paper);
-  --sdr-soft: var(--color-header);
+  /* Keep the register's surfaces tied to the active workbench palette. The
+     explicit fallbacks also keep this section readable when rendered from a
+     dialog that is temporarily outside the themed workspace subtree. */
+  --sdr-ink: var(--color-ink, #1c1812);
+  --sdr-muted: var(--color-muted, #6b6256);
+  --sdr-border: var(--color-line, #d4cbb8);
+  --sdr-surface: var(--color-card, #fff);
+  --sdr-inset: var(--color-paper, #f2ede3);
+  --sdr-soft: var(--color-header, #f3ece0);
   --sdr-success-ink: #166534;
   --sdr-success-surface: #eaf5ed;
   --sdr-success-border: #9bc7a5;
@@ -13,12 +16,13 @@
   min-width: 0;
   padding: 18px;
   color: var(--sdr-ink);
-  background: var(--color-paper);
+  background: var(--color-paper, #f2ede3);
   border: 1px solid var(--sdr-border);
   border-radius: 10px;
   box-shadow: var(--shadow-plane);
   font-size: 13px;
   container-type: inline-size;
+  color-scheme: light;
 }
 
 .source-drawing-register *,
@@ -80,9 +84,16 @@
 .sdr-status-needs-review { color: var(--color-warn); border-color: var(--color-warn); }
 
 .workbench[data-skin="navy"] .source-drawing-register {
+  --sdr-ink: var(--color-ink, #f2f2f2);
+  --sdr-muted: var(--color-muted, #b9b9b9);
+  --sdr-border: var(--color-line, #404040);
+  --sdr-surface: var(--color-card, #303030);
+  --sdr-inset: var(--color-paper, #262626);
+  --sdr-soft: var(--color-header, #262626);
   --sdr-success-ink: #86efac;
   --sdr-success-surface: #163121;
   --sdr-success-border: #357447;
+  color-scheme: dark;
 }
 
 .sdr-alert,
@@ -258,26 +269,42 @@
   cursor: pointer;
 }
 .workspace-dialog .source-drawing-register .sdr-mode > label {
-  display: flex;
-  flex-direction: row;
+  /* workspacePanels.css gives every dialog label a stacked grid layout.
+     Define a two-track control row here so the radio cannot drift above or
+     away from its text when that global dialog rule is loaded later. */
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
   align-items: center;
-  justify-content: flex-start;
-  gap: 9px;
+  gap: 0 10px;
   width: 100%;
+  min-width: 0;
   text-align: left;
+  line-height: 1.35;
 }
-.workspace-dialog .source-drawing-register .sdr-mode input[type="radio"] {
+.workspace-dialog .source-drawing-register .sdr-mode > label > input[type="radio"] {
   appearance: auto;
-  flex: 0 0 18px;
+  grid-column: 1;
+  grid-row: 1;
+  justify-self: center;
+  flex: none;
   width: 18px;
   min-width: 18px;
+  max-width: 18px;
   height: 18px;
   min-height: 18px;
+  max-height: 18px;
   margin: 0;
   padding: 0;
   background: transparent;
   border: 0;
   accent-color: var(--color-action);
+}
+.workspace-dialog .source-drawing-register .sdr-mode > label > span {
+  grid-column: 2;
+  grid-row: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow-wrap: anywhere;
 }
 .sdr-mode label:has(input:disabled) { opacity: .55; cursor: not-allowed; }
 .sdr-guidance { margin: 0; color: var(--sdr-muted); font-size: 11px; line-height: 1.5; }

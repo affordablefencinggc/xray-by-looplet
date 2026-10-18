@@ -1064,3 +1064,9 @@ Proof: [SC-03d step record](proof/growth/2026-10-18-audit-to-az/steps/SC-03d.md)
 A fresh browser visit to `/industry-coverage/index.html` returned the standalone A–Z report (HTTP 200) with zero dialogs, no Project register, no Project buttons or iframe, and zero browser errors. A separate source-bound capture confirms the main workspace Project register itself uses the intended theme and compact radio controls. The visible Project overlay in the supplied screenshot is therefore not rendered by the report document; its origin remains unknown. No app code changed and no A–Z row was checked.
 
 Proof: [repeatable route check](proof/growth/2026-10-19-project-dialog-recheck/evidence-live-8080/route-isolation-check.mjs) and [captured result](proof/growth/2026-10-19-project-dialog-recheck/evidence-live-8080/route-isolation-results.json).
+
+## 2026-10-19 — Project register palette and radio repair
+
+Repaired the Project source register shown in the supplied screenshot: it now uses the active X-Ray workbench palette, and the new-drawing/revision choices keep their 18px radios aligned beside compact labels instead of inheriting the shared dialog's stacked-label layout. The visual review used a generated SVG fixture only.
+
+Proof: the isolated browser capture at `proof/growth/2026-10-18-audit-to-az/evidence-sc-03d-ui-repair-latest/` passed at desktop (1280×800) and mobile (390×844), reports zero browser errors and no horizontal overflow, and includes inspected light/dark captures. The dedicated synthetic layout regression passed 1/1. No A–Z acceptance checkbox was changed; no customer document or screenshot was used. Checkpoint: `project-register-theme-radio-fix`.
