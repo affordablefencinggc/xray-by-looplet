@@ -5,7 +5,7 @@ import type { PlanBinary } from "./documentContract.ts";
 import { currentModelKind, generateLiveWireframe, parseLiveWireframe, pathData } from "./liveWireframe.ts";
 
 const bytes = new TextEncoder().encode("%PDF-live-source");
-const source: PlanBinary = { bytes, sizeBytes: bytes.length, sha256: createHash("sha256").update(bytes).digest("hex"), kind: "pdf", mimeType: "application/pdf", documentId: "wardoo-document", name: "plan.pdf" };
+const source: PlanBinary = { bytes, sizeBytes: bytes.length, sha256: createHash("sha256").update(bytes).digest("hex"), kind: "pdf", mimeType: "application/pdf", documentId: "trace-fixture-document", name: "plan.pdf" };
 function fixture() {
   return { schema: "xray.source-wireframe/v1", kind: "pdf-path-outlines", authority: "presentation-only-not-quantities-or-building-reconstruction",
     source: { sha256: source.sha256, bytes: source.sizeBytes, pageCount: 3 }, status: "partial",

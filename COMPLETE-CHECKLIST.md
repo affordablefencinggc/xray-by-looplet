@@ -699,3 +699,9 @@ After native checkpoint 14c3e9e4, [SC-15 evidence-link correction](proof/growth/
 
 - [x] Extract the Looplet mark with transparent background, replace the blue XR badge, and show the matching reversing spinner during project restoration and drawing tracing. [LM-01 proof](proof/growth/2026-10-18-looplet-mark/steps/LM-01.md)
 - Desktop/tablet visual verification and motion-style checks are recorded with screenshots. This is a brand/loading affordance only; it does not imply a drawing is being processed when the app has no active trace.
+
+## 2026-10-18 — PR-01 private sample removed from active app surfaces
+
+- [x] Removed the customer-specific prepared scene and its source-hash page-title entry from the active model catalogue; regenerated the public coverage outputs without its references; added a standing project-isolation rule. The model selector waits when there is no active source or the source identity does not match, and unknown drawings stay on the live-trace path.
+- Evidence: focused source/model/scale tests 13/13, typecheck, coverage assessment 3/3, generated catalogue (28 categories / 375 requirements / 68 profiles / 33 sources), and targeted private-marker scan with 0 matches in active source/public outputs or the supplied documents. `PR-01` proof: [privacy cleanup](proof/growth/2026-10-18-privacy-cleanup/steps/PR-01.md).
+- Scope is active app/public assets and future-work guidance. Historical internal proof and Git history remain; the user's later clarification made display isolation the required outcome. The broad source suite still has five baseline fixture-read failures because its generic test fixture is absent from the baseline checkout.

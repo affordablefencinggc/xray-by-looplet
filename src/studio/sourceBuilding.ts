@@ -20,13 +20,6 @@ export const BUILDING_CATALOG = [
     sample: false,
   },
   {
-    id: "wardoo",
-    title: "Wardoo secondary dwelling",
-    sceneUrl: "/models/wardoo/source-building.json",
-    sha256: "79126aaa2a59dfb835d840e9cbfb97225b2d905046ed6505db27aaabc191f59a",
-    sample: false,
-  },
-  {
     id: "ruffles",
     title: "Ruffles sample",
     sceneUrl: BUILDING_SCENE_URL,

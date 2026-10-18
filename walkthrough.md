@@ -938,3 +938,9 @@ The active drawing remains the default model. The deterministic trace adds a sep
 - The loader completes one clockwise revolution, then reverses counter-clockwise; reduced-motion settings disable the animation.
 - Evidence: `proof/growth/2026-10-18-looplet-mark/looplet-mark.scenario.json` and `cdp-final3/` record the actual header asset, transparent background, 28 px layout bounds, alternating 1.8 s motion, desktop/tablet layout and browser console. The ready-state screenshots do not claim to show animation.
 - Implementation proof: [LM-01](proof/growth/2026-10-18-looplet-mark/steps/LM-01.md). No customer drawing was opened.
+
+## 2026-10-18 — PR-01 private sample removed from active app surfaces
+
+Removed a customer-specific prepared scene from the active model catalogue and public model assets, plus its source-hash page-title mapping. Regenerated public coverage data without its prior source references and added project guidance against packaging customer uploads or showing a different project's model as fallback. Empty or mismatched source identity returns a waiting state; unrecognized plans remain on the live-trace path. The supplied local audit was generalized in place; the supplied product catalogue already had no matching private markers.
+
+Proof: [PR-01](proof/growth/2026-10-18-privacy-cleanup/steps/PR-01.md). Focused model/source/scale tests 13/13, typecheck, and coverage assessment 3/3 pass. Full source suite remains non-green due to five baseline missing-fixture reads; no historical Git/proof rewrite or user-local browser-data purge was performed.

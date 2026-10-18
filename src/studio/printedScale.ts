@@ -1,4 +1,9 @@
-export function reviewedPrintedScale(_sha256: string, _sheet: number) {
+export type ReviewedPrintedScale = Readonly<{
+  denominator: number;
+  evidence: string;
+}>;
+
+export function reviewedPrintedScale(_sha256: string, _sheet: number): ReviewedPrintedScale | null {
   return null;
 }
 
