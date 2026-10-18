@@ -1,0 +1,92 @@
+{
+  "utc": "2026-10-18T20:41:29.773041+00:00",
+  "request_sha256": "5e10684bdb54c670520675451d16fb8ad7ec05eb5c5a2b0151a9bfd2cb053490",
+  "request": {
+    "model": "jev-latest",
+    "state": {
+      "branch": "codex/automatic-live-plan-trace-20261017",
+      "base_commit": "6fc8b9a0",
+      "request": "Repair generated wall framing so every wall has a ribbon plate (second top member), noggings alternate above and below the centreline, and older saved defaults cannot silently restore the old behavior.",
+      "implementation_summary": [
+        "Settings > Framing now treats ribbon top plates and alternating noggings as fixed user rules, both on by default.",
+        "The v1 preference migration preserves other valid choices, forces both rules on, writes the v2 representation and removes the legacy key. Unit and browser checks verify this.",
+        "The live drawing viewer automatically runs a bounded local Python framing pass over the active trace and displays individually tagged members. It checks source identity before displaying the result and retains trace source-page references.",
+        "The engine returns geometric members and a per-member count; the source trace model remains available if framing fails. These members are inferred presentation geometry, not a certified construction design or general takeoff."
+      ],
+      "important_interpretation": "Daniel previously described noggings as alternating above and below a centreline. Vertical studs stay plumb; the alternation applies to noggings.",
+      "source_paths": [
+        "engine/python/xray/assemblies.py",
+        "engine/python/xray/wall_frame.py",
+        "engine/python/xray/wall_framing_protocol.py",
+        "engine/python/xray/test_wall_framing_geometry.py",
+        "src/lib/wallFraming.server.ts",
+        "src/routes/api.wall-framing.ts",
+        "src/routeTree.gen.ts",
+        "src/studio/FramingSettings.tsx",
+        "src/studio/framingDefaults.ts",
+        "src/studio/framingDefaults.test.ts",
+        "src/studio/framingDefaultsStore.ts",
+        "src/studio/LiveWireframeViewer.tsx",
+        "src/studio/SettingsRail.tsx",
+        "src/studio/SourceModelViewer.tsx",
+        "src/studio/sourceBuilding.ts",
+        "src/studio/traceFraming.ts",
+        "src/studio/traceFraming.test.ts",
+        "src/studio/wallFraming.ts",
+        "src/studio/wallFraming.test.ts",
+        "scripts/src-test-files.json"
+      ],
+      "verification": {
+        "typescript": "node --experimental-strip-types --test src/studio/framingDefaults.test.ts src/studio/wallFraming.test.ts src/studio/traceFraming.test.ts: 16 passed, 0 failed.",
+        "python": "python -m pytest engine/python/xray/test_wall_framing_geometry.py -q: 7 passed.",
+        "typecheck": "npm run typecheck: exit 0.",
+        "browser": "Fast CDP run browser-run-r6: PASS; 14 operations; zero uncaught browser errors; desktop 1440x1000 and tablet 1024x768 screenshots.",
+        "browser_scope": "An isolated synthetic one-page PDF was imported. The /api/plan-trace response was a synthetic trace fixture. The /api/source-geometry response was a synthetic empty outline. The /api/wall-framing request was not intercepted and reached the local Python engine. It produced 16 individually tagged timber members: 3 plate parts, 7 studs, and 6 noggings, plus one faded traced wall in the model. The browser test first seeded v1 false flags and confirmed they migrated to true while preserving wallHeightM=2.7 and removing the legacy key.",
+        "visual_evidence": [
+          "proof/growth/2026-10-19-framing-rules/browser-run-r6/framing-desktop.png",
+          "proof/growth/2026-10-19-framing-rules/browser-run-r6/framing-tablet.png",
+          "proof/growth/2026-10-19-framing-rules/browser-run-r6/browser-results.json"
+        ],
+        "privacy": "No customer drawing, project address, or derived customer model was used. The normal preview on port 8080 stayed running; only the isolated test preview and browser were stopped."
+      },
+      "limitations": [
+        "The browser proof uses a synthetic trace; no real customer plan was run.",
+        "The generated framing is inferred and is not a structural design, engineering approval, code-compliance result, or standard takeoff.",
+        "No production or native build is claimed."
+      ],
+      "proposed_user_report": "Fixed: generated wall framing now includes the second top ribbon plate, and noggings alternate above/below the centreline by bay. Older saved settings that disabled either rule are upgraded while other preferences are preserved. On the synthetic live-view proof, the real Python framing endpoint generated 16 tagged timber members (3 plates, 7 studs, 6 noggings), with zero browser errors. This is inferred presentation geometry, not an engineered design or a certified takeoff. No customer drawing was used for the proof."
+    },
+    "questions": {
+      "framing_fix": {
+        "type": "choice",
+        "instructions": "Review the exact proposed user report against the supplied source-change summary, tests and synthetic browser evidence. Assess requirement coverage, saved-default migration, whether the visual claim is supported, and whether limits are stated accurately. Do not infer production, real-customer-plan, engineering, or code-compliance coverage.",
+        "criteria": {
+          "approve": "The source changes address the ribbon plate and alternating nogging rules in defaults, migration, Python generation and the live viewer; all reported counts and verification statements match the evidence; synthetic-trace and engineering/takeoff limits are clear.",
+          "revise": "A user-facing claim conflicts with the supplied source or executed output, the fix leaves a path that can still generate one top plate/aligned noggings from older settings, or material limits are omitted.",
+          "insufficient_evidence": "The supplied focused tests, source summary, or synthetic browser report do not support the claimed behavior or counts."
+        }
+      }
+    }
+  },
+  "status": "response_received",
+  "approved": true,
+  "response": {
+    "model": "jev-1.13.0",
+    "answers": {
+      "framing_fix": {
+        "type": "choice",
+        "choice": "approve",
+        "confidence": 0.91,
+        "probabilities": {
+          "approve": 0.94,
+          "revise": 0.06,
+          "insufficient_evidence": 0.0
+        }
+      }
+    },
+    "usage": {
+      "input_tokens": 1621,
+      "output_tokens": 47
+    }
+  }
+}

@@ -5,9 +5,10 @@ import { RAIL_WIDTHS_CHANGED_EVENT, DEFAULT_RAILS, RAIL_LAYOUT_KEY, readRailWidt
 import { useCurrentUserState } from "../lib/auth/use-current-user";
 import { authEnabled, signOut } from "../lib/auth/client";
 import { getDiscipline, listDisciplines } from "../lib/disciplines";
+import { FramingSettingsSection } from "./FramingSettings";
 
 export type SettingsSection =
-  "Appearance" | "Layout" | "Measurement" | "Discipline" | "Price sheets" | "Administration" | "Account";
+  "Appearance" | "Layout" | "Measurement" | "Framing" | "Discipline" | "Price sheets" | "Administration" | "Account";
 export function AccountButton({ onClick }: { onClick: () => void }) {
   const { user, isPending } = useCurrentUserState();
   const real = user && !user.isDevFallback ? user : null;
@@ -85,6 +86,7 @@ export function SettingsRail({
             "Appearance",
             "Layout",
             "Measurement",
+            "Framing",
             "Discipline",
             "Price sheets",
             "Administration",
@@ -204,6 +206,7 @@ export function SettingsRail({
             </p>
           </>
         )}
+        {section === "Framing" && <FramingSettingsSection />}
         {section === "Discipline" && (
           <>
             <h3>Takeoff discipline</h3>

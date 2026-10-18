@@ -53,10 +53,22 @@ DEFAULT_WALL_CONFIG = {
     "date": ASSEMBLY_DEFAULTS_DATE,
     "recipe": "external_wall_90x45_MGP10",
     "stud_centre_m": 0.600,          # AS framing: 450 or 600 centres
-    "double_top_plate": False,       # single top + single bottom = 2 plate rows
+    "double_top_plate": True,        # user rule: the second top row is the ribbon plate
+    "stagger_noggings": True,        # user rule: alternate each noggin above/below its row centreline
     "noggin_rows": 1,                # rows of noggins/blocking up the wall
     "stud_thickness_m": 0.045,       # 90x45 -> 45 mm face (noggin = centre - thickness)
     "fixings_per_stud": 4,           # 2 fixings each end (to top + bottom plate)
+    # Framing-rule inputs used by the component builder and request protocol.
+    "section": "90x45",
+    "corner_studs": 2,
+    "junction_studs": 2,
+    "king_studs_per_side": 1,
+    "min_cripple_m": 0.05,
+    "min_plate_remnant_m": 0.045,
+    # Builder-supplied sizing table; not verified against AS 1684 or an engineer.
+    "lintel_span_table": ((1.2, 0.140, "LINTEL_LVL_140x45"), (1.8, 0.190, "LINTEL_LVL_190x45"), (2.4, 0.240, "LINTEL_LVL_240x45"),
+                           (3.6, 0.290, "LINTEL_LVL_290x45"), (4.8, 0.300, "LINTEL_STEEL_PFC250")),
+    "engineered_lintel_depth_m": 0.3,
     # Stock profiles for each component. Cut lengths are chosen by the optimiser.
     "stud_stock_m": AU_TIMBER_STOCK_M,
     "plate_stock_m": AU_TIMBER_STOCK_M,
@@ -95,6 +107,17 @@ def _purchase_rows(res: OrderResult, source: str) -> list[dict]:
 
 
 @dataclass(frozen=True)
+class Opening:
+    """An opening located along a wall for deterministic framing geometry."""
+    label: str
+    width_m: float
+    head_m: float
+    jacks_per_side: int = 2
+    at_m: float = 0.0
+    sill_m: float = 0.0
+
+
+@dataclass(frozen=True)
 class WallInput:
     """One measured wall. `length_m` is the takeoff evidence this recipe expands;
     `height_m` is the stud cut length (finished wall height). `evidence` carries
@@ -103,6 +126,19 @@ class WallInput:
     height_m: float
     evidence: tuple[str, ...] = ()
     label: str = "wall"
+    corners: tuple[str, ...] = ()
+    junctions: tuple[float, ...] = ()
+    openings: tuple[Opening, ...] = ()
+
+
+def _up1(v: float) -> float:
+    """Round a material quantity up to one decimal place, absorbing float dust only."""
+    return math.ceil(float(v) * 10 - 1e-9) / 10
+
+
+def _up_mm(v: float) -> float:
+    """Round a cut length up to the next millimetre."""
+    return math.ceil(float(v) * 1000 - 1e-6) / 1000
 
 
 def expand_wall(wall: WallInput, config: dict | None = None) -> list[Quantity]:

@@ -7,7 +7,7 @@ type Props = {
   model: PresentationModel | null;
   planName: string;
   message?: string | null;
-  mode?: "components" | "plan-trace";
+  mode?: "components" | "plan-trace" | "framing";
   modelRevision?: string | number;
 };
 
@@ -36,6 +36,8 @@ export function SourceModelViewer({ model, planName, message, mode = "components
   const wireframeRef = useRef(wireframe);
   const [rendererError, setRendererError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
+  const isPlanTrace = mode === "plan-trace";
+  const isFraming = mode === "framing";
 
   const selectedPart = useMemo(
     () => model?.objects.find((part) => part.nodeId === selectedId) ?? null,
@@ -58,6 +60,7 @@ export function SourceModelViewer({ model, planName, message, mode = "components
 
   useEffect(() => { selectedRef.current = selectedId; }, [selectedId]);
   useEffect(() => { wireframeRef.current = wireframe; }, [wireframe]);
+  useEffect(() => { setWireframe(isPlanTrace); }, [isPlanTrace]);
   useEffect(() => {
     setSelectedId(null);
     setSearch("");
@@ -81,9 +84,11 @@ export function SourceModelViewer({ model, planName, message, mode = "components
     renderer.toneMappingExposure = 1.05;
     renderer.domElement.setAttribute(
       "aria-label",
-      mode === "plan-trace"
+      isPlanTrace
         ? "Interactive automatic plan trace. Drag to orbit, scroll to zoom, and select an object to inspect its drawing source."
-        : "Interactive CAD component model. Drag to orbit, scroll to zoom, and select a component to inspect its drawing source.",
+        : isFraming
+          ? "Interactive generated wall framing. Drag to orbit, scroll to zoom, and select an individually tagged timber part to inspect its source wall."
+          : "Interactive CAD component model. Drag to orbit, scroll to zoom, and select a component to inspect its drawing source.",
     );
     host.replaceChildren(renderer.domElement);
 
@@ -413,10 +418,10 @@ export function SourceModelViewer({ model, planName, message, mode = "components
     </section>;
   }
 
-  return <section className="flex min-h-96 min-w-0 flex-1 flex-col overflow-hidden rounded-panel border border-line bg-paper text-ink" aria-label={mode === "plan-trace" ? "Automatic plan trace 3D model" : "Source-linked 3D model"}>
+  return <section className="flex min-h-96 min-w-0 flex-1 flex-col overflow-hidden rounded-panel border border-line bg-paper text-ink" aria-label={isPlanTrace ? "Automatic plan trace 3D model" : isFraming ? "Generated wall framing 3D model" : "Source-linked 3D model"}>
     <header className="flex flex-wrap items-center gap-2 border-b border-line px-3 py-2.5">
       <div className="min-w-0 flex-1">
-        <h2 className="kicker">{mode === "plan-trace" ? "Automatic plan trace" : "Source-linked model"} · {model.objects.length.toLocaleString()} parts</h2>
+        <h2 className="kicker">{isPlanTrace ? "Automatic plan trace" : isFraming ? "Generated wall framing" : "Source-linked model"} · {model.objects.length.toLocaleString()} parts</h2>
         <p className="truncate text-xs text-muted" title={typeSummary}>{typeSummary || "No component types"}</p>
       </div>
       <button type="button" className="pill" aria-pressed={view === "iso"} onClick={() => changeView("iso")}>Isometric</button>
@@ -428,18 +433,18 @@ export function SourceModelViewer({ model, planName, message, mode = "components
     <div className="relative min-h-80 flex-1">
       <div ref={hostRef} className="absolute inset-0" />
       {rendererError && <p role="status" className="absolute inset-x-3 top-3 rounded-panel bg-card/95 p-3 text-sm">{rendererError}</p>}
-      <p className="pointer-events-none absolute bottom-2 left-2 rounded-panel bg-card/90 px-2 py-1 text-xs text-muted">Drag to orbit · scroll to zoom · select a {mode === "plan-trace" ? "traced object" : "part"} to inspect its source</p>
+      <p className="pointer-events-none absolute bottom-2 left-2 rounded-panel bg-card/90 px-2 py-1 text-xs text-muted">Drag to orbit · scroll to zoom · select a {isPlanTrace ? "traced object" : isFraming ? "framing part" : "part"} to inspect its source</p>
     </div>
     <footer className="grid gap-2 border-t border-line px-3 py-2.5 text-xs sm:grid-cols-2">
       <div><span className="kicker">Drawing</span><p className="truncate" title={planName}>{planName}</p></div>
-      <div><span className="kicker">{mode === "plan-trace" ? "Traced object" : "Component"}</span><p>{selectedPart ? `${typeof selectedPart.source.attributes.sourceLabel === "string" ? selectedPart.source.attributes.sourceLabel : selectedPart.type} · ${selectedPart.source.layer || "unlayered"} · ${selectedPart.source.id}` : `Select a ${mode === "plan-trace" ? "traced object" : "component"} to inspect its source link.`}</p></div>
+      <div><span className="kicker">{isPlanTrace ? "Traced object" : isFraming ? "Generated part" : "Component"}</span><p>{selectedPart ? `${typeof selectedPart.source.attributes.sourceLabel === "string" ? selectedPart.source.attributes.sourceLabel : selectedPart.type} · ${selectedPart.source.layer || "unlayered"} · ${selectedPart.source.id}` : `Select a ${isPlanTrace ? "traced object" : isFraming ? "framing part" : "component"} to inspect its source link.`}</p></div>
       {selectedPart && <p className="text-muted sm:col-span-2">
-        {mode === "plan-trace" ? "Wall/opening heights and any estimated roof form or pitch are display assumptions." : `Height: ${selectedPart.heightTier === "given" ? "supplied by the drawing" : "display assumption"}.`} Geometry is for viewing and does not change takeoff quantities.
+        {isPlanTrace ? "Wall/opening heights and any estimated roof form or pitch are display assumptions." : isFraming ? "Timber members are inferred from traced walls and saved framing rules; the drawing does not show these parts. This is not an engineered design." : `Height: ${selectedPart.heightTier === "given" ? "supplied by the drawing" : "display assumption"}.`} Geometry is for viewing and does not change takeoff quantities.
       </p>}
       {selectedPart && typeof selectedPart.source.attributes.note === "string" && <p className="text-muted sm:col-span-2">{selectedPart.source.attributes.note}</p>}
       <div className="sm:col-span-2">
         <label className="flex flex-wrap items-center gap-2">
-          <span className="kicker">Find a source {mode === "plan-trace" ? "element" : "component"}</span>
+          <span className="kicker">Find a source {isPlanTrace ? "element" : isFraming ? "framing part" : "component"}</span>
           <input className="min-w-48 flex-1 rounded-panel border border-line bg-field px-2 py-1.5 text-field-ink" type="search" maxLength={120} value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Type a type, id, or layer" />
         </label>
         {search.trim().length >= 1 && <div className="mt-2 flex max-h-24 flex-wrap gap-1 overflow-auto" aria-label="Matching source components">

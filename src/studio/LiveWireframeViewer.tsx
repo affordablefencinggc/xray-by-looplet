@@ -5,8 +5,10 @@ import { AdjustableTopRow } from "./AdjustableTopRow";
 import { DocumentPreview } from "./DocumentPreview";
 import { SourceModelViewer } from "./SourceModelViewer";
 import { LoopletMark } from "./LoopletMark";
-import { generatePlanTrace, type LivePlanTrace } from "./planTrace";
+import { generatePlanTrace, sourceBuildingToPresentationModel, type LivePlanTrace } from "./planTrace";
 import { generateLiveWireframe, pathData, type LiveWireframe } from "./liveWireframe";
+import { useFramingDefaults } from "./framingDefaultsStore";
+import { frameTrace, type FramingOutcome } from "./traceFraming";
 import "./liveWireframe.css";
 
 type ViewMode = "model" | "outlines";
@@ -34,6 +36,13 @@ export function LiveWireframeViewer({
   const [zoom, setZoom] = useState(1);
   const [compare, setCompare] = useState(false);
   const [viewMode, setViewMode] = useState<ViewMode>("model");
+  const framingDefaults = useFramingDefaults();
+  const [framingOutcome, setFramingOutcome] = useState<FramingOutcome | null>(null);
+  const [framingRunning, setFramingRunning] = useState(false);
+  const [framingError, setFramingError] = useState<string | null>(null);
+  const [showFraming, setShowFraming] = useState(true);
+  const [framingAttempt, setFramingAttempt] = useState(0);
+  const pendingFraming = useRef(new Map<string, Promise<FramingOutcome>>());
   const autoDiscoveryForSource = useRef<string | null>(null);
   const cachedTrace = useRef<LivePlanTrace | null>(null);
   const engineAvailable = import.meta.env.DEV;
@@ -141,6 +150,58 @@ export function LiveWireframeViewer({
     };
   }, [source, jobId, page, attempt, engineAvailable]);
 
+  // Framing is a deterministic, presentation-only second pass over the active
+  // trace. Rebuild it whenever that trace or its saved rules change so a stale
+  // single-plate model can never survive regeneration or settings changes.
+  useEffect(() => {
+    if (!trace) {
+      setFramingOutcome(null);
+      setFramingError(null);
+      setFramingRunning(false);
+      setShowFraming(true);
+      return;
+    }
+    let active = true;
+    const defaultsKey = JSON.stringify(framingDefaults);
+    const key = `${trace.scene.source.sha256}:${trace.selection.page}:${defaultsKey}:${framingAttempt}`;
+    setFramingOutcome(null);
+    setFramingError(null);
+    setFramingRunning(true);
+    setShowFraming(true);
+    let pending = pendingFraming.current.get(key);
+    if (!pending) {
+      pending = frameTrace(trace.scene, framingDefaults);
+      pendingFraming.current.set(key, pending);
+    }
+    void pending
+      .then((outcome) => {
+        if (!active) return;
+        if (outcome.framed.scene.source.sha256 !== trace.scene.source.sha256) {
+          throw new Error("The generated framing belongs to a different source drawing and was discarded.");
+        }
+        setFramingOutcome(outcome);
+      })
+      .catch((cause) => {
+        if (active) setFramingError(cause instanceof Error ? cause.message : String(cause));
+      })
+      .finally(() => {
+        if (active) setFramingRunning(false);
+        if (pendingFraming.current.get(key) === pending) pendingFraming.current.delete(key);
+      });
+    return () => { active = false; };
+  }, [trace, framingDefaults, framingAttempt]);
+
+  const displayedModel = useMemo(() => {
+    if (trace && showFraming && framingOutcome) {
+      try {
+        return sourceBuildingToPresentationModel(framingOutcome.framed.scene);
+      } catch {
+        return trace.model;
+      }
+    }
+    return trace?.model ?? null;
+  }, [trace, showFraming, framingOutcome]);
+
   const drawingPage = drawing?.pages[0];
   const paths = useMemo(
     () => drawingPage?.paths.map((path) => ({ id: path.id, d: pathData(path) })) ?? [],
@@ -198,6 +259,30 @@ export function LiveWireframeViewer({
                 ))}
               </select>
             </label>
+            {trace && (
+              <button
+                type="button"
+                className="pill"
+                data-testid="live-trace-framing"
+                aria-pressed={Boolean(framingOutcome && showFraming)}
+                disabled={framingRunning}
+                onClick={() => {
+                  if (framingError || !framingOutcome) {
+                    setFramingAttempt((value) => value + 1);
+                    return;
+                  }
+                  setShowFraming((value) => !value);
+                }}
+              >
+                {framingRunning
+                  ? "Framing walls…"
+                  : framingError
+                    ? "Retry wall framing"
+                    : framingOutcome
+                      ? `${showFraming ? "Framing" : "Show framing"} · ${framingOutcome.counts.parts} parts`
+                      : "Build wall framing"}
+              </button>
+            )}
             <button
               type="button"
               className="pill"
@@ -272,6 +357,24 @@ export function LiveWireframeViewer({
             ? `Plan sheet ${trace.selection.page} · ${trace.scene.summary.wallRuns} wall runs · ${trace.scene.summary.openings} openings · ${trace.scene.summary.objects} source-linked objects · ${trace.scene.summary.calibration?.value ?? "verified scale"} verified calibration${trace.selection.mode === "automatic" ? ` · automatically selected from ${trace.selection.checkedPages} calibrated sheets` : ""}`
             : "No automatic 3D plan model is available."}
       </div>
+      {framingRunning && trace && (
+        <p role="status" className="live-wireframe-notice" data-testid="live-trace-framing-progress">
+          Applying saved framing rules to this drawing’s traced walls…
+        </p>
+      )}
+      {framingError && trace && (
+        <p role="alert" className="live-wireframe-notice" data-testid="live-trace-framing-error">
+          Wall framing could not be generated: {framingError}. The source-linked plan model remains available.
+          <button type="button" className="pill" onClick={() => setFramingAttempt((value) => value + 1)}>
+            Retry
+          </button>
+        </p>
+      )}
+      {framingOutcome && showFraming && (
+        <p role="note" className="live-wireframe-notice" data-testid="live-trace-framing-summary">
+          {framingOutcome.counts.parts.toLocaleString()} individually tagged timber parts · ribbon top plates and staggered noggings applied from saved framing defaults. Inferred presentation geometry; not an engineered design or takeoff.
+        </p>
+      )}
       {traceError && (
         <p role="alert" className="live-wireframe-notice">
           {traceError} The original drawing and quantity takeoff are unchanged.
@@ -287,10 +390,10 @@ export function LiveWireframeViewer({
       {viewMode === "model" && trace && (
         <div className="live-wireframe-model">
           <SourceModelViewer
-            mode="plan-trace"
-            model={trace.model}
+            mode={framingOutcome && showFraming ? "framing" : "plan-trace"}
+            model={displayedModel}
             planName={source.name}
-            modelRevision={trace.selection.page}
+            modelRevision={`${trace.selection.page}:${framingOutcome?.framed.parts ?? 0}:${showFraming ? "framed" : "trace"}`}
             message={modelMessage}
           />
           <details className="live-wireframe-notice">

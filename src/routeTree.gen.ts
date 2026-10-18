@@ -24,6 +24,7 @@ import { Route as ApiRenderAiRouteImport } from './routes/api.render-ai'
 import { Route as ApiSourceGeometryRouteImport } from './routes/api.source-geometry'
 import { Route as ApiStandardsLibraryRouteImport } from './routes/api.standards-library'
 import { Route as ApiVoiceRouteImport } from './routes/api.voice'
+import { Route as ApiWallFramingRouteImport } from './routes/api.wall-framing'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -100,6 +101,11 @@ const ApiVoiceRoute = ApiVoiceRouteImport.update({
   path: '/api/voice',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiWallFramingRoute = ApiWallFramingRouteImport.update({
+  id: '/api/wall-framing',
+  path: '/api/wall-framing',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -117,6 +123,7 @@ export interface FileRoutesByFullPath {
   '/api/source-geometry': typeof ApiSourceGeometryRoute
   '/api/standards-library': typeof ApiStandardsLibraryRoute
   '/api/voice': typeof ApiVoiceRoute
+  '/api/wall-framing': typeof ApiWallFramingRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -134,6 +141,7 @@ export interface FileRoutesByTo {
   '/api/source-geometry': typeof ApiSourceGeometryRoute
   '/api/standards-library': typeof ApiStandardsLibraryRoute
   '/api/voice': typeof ApiVoiceRoute
+  '/api/wall-framing': typeof ApiWallFramingRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -152,6 +160,7 @@ export interface FileRoutesById {
   '/api/source-geometry': typeof ApiSourceGeometryRoute
   '/api/standards-library': typeof ApiStandardsLibraryRoute
   '/api/voice': typeof ApiVoiceRoute
+  '/api/wall-framing': typeof ApiWallFramingRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -171,6 +180,7 @@ export interface FileRouteTypes {
     | '/api/source-geometry'
     | '/api/standards-library'
     | '/api/voice'
+    | '/api/wall-framing'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -188,6 +198,7 @@ export interface FileRouteTypes {
     | '/api/source-geometry'
     | '/api/standards-library'
     | '/api/voice'
+    | '/api/wall-framing'
   id:
     | '__root__'
     | '/'
@@ -205,6 +216,7 @@ export interface FileRouteTypes {
     | '/api/source-geometry'
     | '/api/standards-library'
     | '/api/voice'
+    | '/api/wall-framing'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -223,6 +235,7 @@ export interface RootRouteChildren {
   ApiSourceGeometryRoute: typeof ApiSourceGeometryRoute
   ApiStandardsLibraryRoute: typeof ApiStandardsLibraryRoute
   ApiVoiceRoute: typeof ApiVoiceRoute
+  ApiWallFramingRoute: typeof ApiWallFramingRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -332,6 +345,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiVoiceRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/wall-framing': {
+      id: '/api/wall-framing'
+      path: '/api/wall-framing'
+      fullPath: '/api/wall-framing'
+      preLoaderRoute: typeof ApiWallFramingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -351,6 +371,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiSourceGeometryRoute: ApiSourceGeometryRoute,
   ApiStandardsLibraryRoute: ApiStandardsLibraryRoute,
   ApiVoiceRoute: ApiVoiceRoute,
+  ApiWallFramingRoute: ApiWallFramingRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

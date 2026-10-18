@@ -1,0 +1,101 @@
+import { useState } from "react";
+import { FRAMING_FIELDS, FRAMING_RESEARCH_DATE, PROVENANCE_LABEL, changedFields, fieldAccepts, researchedFramingDefaults, type FieldSpec, type FramingDefaults, type FramingGroup } from "./framingDefaults.ts";
+import { resetAllFramingDefaults, resetFramingDefault, setFramingDefault, useFramingDefaults } from "./framingDefaultsStore.ts";
+
+const GROUPS: FramingGroup[] = ["Walls", "Corners and junctions", "Doors", "Windows", "Carport and garage openings", "Finding corners and openings"];
+const touch = { minHeight: 44 } as const;
+
+function limitText(spec: FieldSpec): string {
+  if (spec.type === "number" || spec.type === "integer") return `${spec.min} to ${spec.max}${spec.unit ? ` ${spec.unit}` : ""}`;
+  return "";
+}
+
+/** One setting: a field that only accepts a value the engine can use, with where the starting value came from and a way back to it. */
+function FieldRow({ spec, values }: { spec: FieldSpec; values: FramingDefaults }) {
+  const value = values[spec.key];
+  const researched = researchedFramingDefaults()[spec.key];
+  const [draft, setDraft] = useState<string | null>(null);
+  const [problem, setProblem] = useState("");
+  const id = `framing-default-${spec.key}`;
+  const changed = value !== researched;
+
+  function commit(text: string) {
+    const parsed = spec.type === "number" || spec.type === "integer" ? Number(text) : text;
+    if (text.trim() === "" || (typeof parsed === "number" && !Number.isFinite(parsed)) || !fieldAccepts(spec.key, parsed)) {
+      setProblem(`Use a ${spec.type === "integer" ? "whole number" : "number"} from ${limitText(spec)}.`);
+      return;
+    }
+    setProblem("");
+    setDraft(null);
+    setFramingDefault(spec.key, parsed as never);
+  }
+
+  return (
+    <div className="grid grid-cols-[minmax(0,1fr)_minmax(90px,1fr)] items-center gap-x-3 gap-y-1 border-b border-line py-2 last:border-b-0" data-testid={`framing-setting-${spec.key}`}>
+      <label className="min-w-0" htmlFor={id}>
+        {spec.label}
+        {spec.unit && spec.type !== "boolean" ? <span className="takeoff-muted"> ({spec.unit})</span> : null}
+      </label>
+      {spec.type === "boolean" ? (
+        <input
+          id={id}
+          type="checkbox"
+          style={{ width: 28, height: 28 }}
+          checked={Boolean(value)}
+          disabled={spec.fixedByRule}
+          aria-label={spec.fixedByRule ? `${spec.label}, fixed by your rule` : spec.label}
+          title={spec.fixedByRule ? "This is a fixed rule you asked the app to apply to every generated wall." : undefined}
+          onChange={(event) => setFramingDefault(spec.key, event.target.checked as never)}
+        />
+      ) : spec.type === "choice" ? (
+        <select id={id} className="min-w-0 w-full" style={touch} value={String(value)} onChange={(event) => setFramingDefault(spec.key, event.target.value as never)}>
+          {spec.options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+        </select>
+      ) : (
+        <input
+          id={id} className="min-w-0 w-full" style={touch} type="number" inputMode="decimal" min={spec.min} max={spec.max} step={spec.type === "integer" ? 1 : spec.step}
+          value={draft ?? String(value)} aria-invalid={problem ? true : undefined} aria-describedby={`${id}-basis`}
+          onChange={(event) => setDraft(event.target.value)} onBlur={(event) => (draft !== null ? commit(event.target.value) : undefined)}
+          onKeyDown={(event) => { if (event.key === "Enter") commit((event.target as HTMLInputElement).value); if (event.key === "Escape") { setDraft(null); setProblem(""); } }}
+        />
+      )}
+      <span className={`inline-flex w-fit rounded-full border border-line px-2 py-1 font-mono text-[11px] ${spec.provenance === "your-rule" ? "font-semibold text-ink" : "text-muted"}`} data-testid={`framing-source-${spec.key}`} title={spec.basis}>{PROVENANCE_LABEL[spec.provenance]}</span>
+      {changed ? (
+        <button type="button" className="pill" style={touch} onClick={() => { setDraft(null); setProblem(""); resetFramingDefault(spec.key); }} aria-label={`Put ${spec.label} back to ${String(researched)}`}>
+          Reset
+        </button>
+      ) : <span aria-hidden="true" />}
+      <p id={`${id}-basis`} className="takeoff-muted col-span-full">{spec.basis}</p>
+      {problem && <p role="alert" className="takeoff-warning col-span-full">{problem}</p>}
+    </div>
+  );
+}
+
+/** Settings > Framing: every number the wall framing list starts from, where it came from, and the way to change it. */
+export function FramingSettingsSection() {
+  const values = useFramingDefaults();
+  const changed = changedFields(values);
+  return (
+    <div data-testid="framing-settings">
+      <h3>Framing defaults</h3>
+      <p>
+        These are the starting values for the wall framing list. They were set up from a search of Australian framing guides and supplier listings on {FRAMING_RESEARCH_DATE}, plus your own rules.
+        Each one says where it came from. <strong>Your rule</strong> is something you stated; <strong>researched</strong> was found in a source but is not yet checked against your supplier or the standard;
+        <strong> assumed</strong> is common practice with no source. Adjustable choices are kept on this device. The checked ribbon-plate and staggered-nogging rules are fixed on as you requested.
+      </p>
+      <p className="takeoff-muted">Your framing rules are defaults for visual framing and recipe estimates. They do not verify compliance with local building codes, standards, engineering or the project drawings.</p>
+      <p className="takeoff-muted">This is a recipe estimate for ordering, not a structural design. Lintel sizes come from your own table and are not checked against AS 1684 or an engineer.</p>
+      <div className="takeoff-actions">
+        <button type="button" className="pill" style={touch} disabled={changed.length === 0} onClick={resetAllFramingDefaults} data-testid="framing-reset-all">
+          Put every default back{changed.length ? ` (${changed.length} changed)` : ""}
+        </button>
+      </div>
+      {GROUPS.map((group) => (
+        <fieldset key={group} className="min-w-0 rounded-panel border border-line px-3 pb-3 pt-1">
+          <legend className="px-2 font-mono text-[11px] uppercase tracking-widest text-muted">{group}</legend>
+          {FRAMING_FIELDS.filter((spec) => spec.group === group).map((spec) => <FieldRow key={spec.key} spec={spec} values={values} />)}
+        </fieldset>
+      ))}
+    </div>
+  );
+}
