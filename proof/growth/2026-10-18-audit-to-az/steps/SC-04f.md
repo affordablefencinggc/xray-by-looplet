@@ -31,7 +31,7 @@ This completes the bounded implementation and visibility slice. It does **not** 
 - `src/studio/assistant/takeoffTools.test.ts`
 - `src/styles.css`
 
-The exact code/test patch is preserved in [`source-diff.patch`](../evidence-sc-04f-quantity-origin/source-diff.patch). The prepared checkpoint is **`quantity-origin-visibility`**; it will be committed after review of this exact source/evidence package.
+The exact code/test patch is preserved in [`source-diff.patch`](../evidence-sc-04f-quantity-origin/source-diff.patch). The source/evidence checkpoint **`quantity-origin-visibility`** is commit `e6b50e755946fe04e27c0eaed435f5941c7a1e01` and was pushed to `origin/codex/automatic-live-plan-trace-20261017`.
 
 ## Executed checks
 
@@ -51,6 +51,7 @@ Evidence:
 - [Tablet quantity-origin view](../evidence-sc-04f-quantity-origin/raw-cdp-r4/03-quantity-origin-tablet.png)
 - [Repeatable synthetic scenario](../scenarios/sc-04f-quantity-origin-r2.json)
 - [Preview health and ownership](../evidence-sc-04f-quantity-origin/preview-health.log)
+- [Origin checkpoint push verification](../evidence-sc-04f-quantity-origin/origin-push-verification.log)
 - [Isolated preview stderr](../evidence-sc-04f-quantity-origin/raw-cdp-r4/preview.stderr.log)
 
 ## Limits
@@ -63,6 +64,6 @@ Evidence:
 
 Jev approved the exact prepared source/evidence package on 2026-10-19 (all applicable criteria approved). The request SHA-256 is `b5b62705fb0d298124e9002f70d79088e6c4628861cbbf1752838ddb3f721248`; see [review receipt](../evidence-sc-04f-quantity-origin/jev-review-receipt.json) and [review request](../evidence-sc-04f-quantity-origin/jev-review-request.json).
 
-Jev approved the revised exact source/evidence package, including the isolated preview stderr caveat, on 2026-10-19 (all applicable criteria approved). See [revised review receipt](../evidence-sc-04f-quantity-origin/jev-review-receipt-r2.json) and [revised request](../evidence-sc-04f-quantity-origin/jev-review-request-r2.json); request SHA-256 `3c2202f76f3816a1f3b2d24348937d3bc762001a7f50fa2ea5a39ef7b570d243`. The superseded initial request and receipt are preserved.
+Jev approved the revised exact source/evidence package, including the isolated preview stderr caveat, and the exact post-commit report on 2026-10-19 (all applicable criteria approved). See [pre-commit review receipt](../evidence-sc-04f-quantity-origin/jev-review-receipt-r2.json) and [request](../evidence-sc-04f-quantity-origin/jev-review-request-r2.json); request SHA-256 `3c2202f76f3816a1f3b2d24348937d3bc762001a7f50fa2ea5a39ef7b570d243`. The post-commit report review is [here](../evidence-sc-04f-quantity-origin/jev-review-receipt-r3.json) with its [request](../evidence-sc-04f-quantity-origin/jev-review-request-r3.json); request SHA-256 `19ed70e11ad4b5567d408679e4418d87287f7c22b4f927fab41c8274453f2c4b`. Superseded requests and receipts are preserved.
 
-Checkpoint: `quantity-origin-visibility`. This proof and the reviewed code diff will be committed together. No unrelated changes will be staged.
+Checkpoint: `quantity-origin-visibility`, commit `e6b50e755946fe04e27c0eaed435f5941c7a1e01` (pushed to origin). Only the listed source, test, ledger, and proof paths were included; unrelated checkout changes were left untouched.
