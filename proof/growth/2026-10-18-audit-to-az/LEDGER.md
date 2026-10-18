@@ -74,6 +74,14 @@ Files: `planning/professional-coverage/audit-crosswalk.mjs`, `audit-crosswalk-re
 Depends on: SC-01e; preserves the catalogue and assessment states.
 Checkpoint: `az-crosswalk-accuracy` (selected by Codex under Daniel's updated rule).
 
+#### SC-01g — Remove stale, unreviewed public proof images [verified; no A–Z state changes]
+
+DONE (source): removed orphaned DWG screenshot outputs that were not referenced by the generated report but remained directly downloadable. The generator now publishes no screenshot unless an image is reviewed and explicitly allowlisted; the empty section explains that no reviewed synthetic captures are available yet. The roof-facade summary is now unassessed from the current public evidence set.
+DONE (checks): generated report remains at 375 requirements / 68 profiles, with the same five checked IDs and unchanged assessment states. The report route returns HTTP 200; both old image URLs return HTTP 404; an isolated synthetic browser check previously found zero images and zero browser errors. Current static verification confirms the neutral unassessed text, no gallery images, and the same catalogue/checks. No removed image contents were opened or copied.
+Files: `planning/professional-coverage/generate.mjs`, `planning/professional-coverage/industries.mjs`, `public/industry-coverage/index.html`, `public/industry-coverage/catalogue.json`, removal of two stale images under `public/industry-coverage/proof/`, `planning/professional-coverage/public-assets.test.mjs`, `steps/SC-01g.md`, and `evidence-sc-01g/`.
+Depends on: SC-01f; preserves all catalogue and assessment states.
+Checkpoint: `public-proof-cleanup` (selected by Codex under Daniel's updated rule).
+
 ### SC-02 — Persisted top-row layout and assistant seam [done]
 
 DONE (source): rows size to intrinsic content even when the saved height is smaller; the collapse target occupies a 44px row-local column and its chevron is pinned to the collapsed row's right edge. Focused CSS contract tests pass.
