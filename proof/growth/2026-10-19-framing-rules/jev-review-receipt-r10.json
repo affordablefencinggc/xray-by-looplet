@@ -1,0 +1,57 @@
+{
+  "utc": "2026-10-18T21:49:30.207184+00:00",
+  "request_sha256": "673469ef228917aafa2bf96598d3f13b0f50468493d6418dcebd303388f73b60",
+  "request": {
+    "model": "jev-latest",
+    "state": {
+      "branch": "codex/automatic-live-plan-trace-20261017",
+      "commit": "173c2b3b6afba8149d73a016dc89f61603b306ca",
+      "remote_ref": "origin/codex/automatic-live-plan-trace-20261017",
+      "request": "Fix the missing-looking ribbon/top plate and nogging stagger; ensure the framing defaults are saved; do not ask questions.",
+      "proposed_user_report": "The ribbon/top plate has not been removed in the current generator. It already emits a separate top plate and ribbon plate, and the saved framing settings enforce both ribbon and stagger rules as true. A frame generated earlier may still be showing its old geometry; click Regenerate from current PDF to rebuild it with the current rules.\n\nThe visible stagger bug was nogging placement: the alternating blocks used half-thickness offsets, so neighbouring blocks met at the centreline and looked like one continuous rail. I changed the offset to one full member thickness above and below the line, leaving a 45 mm gap for the 45 mm thick synthetic member. The vertical studs remain plumb; it is the noggings that alternate.\n\nThe synthetic one-page browser run confirms a bottom plate, top plate and distinct ribbon plate; six noggings; the 45 mm gap; and migration of both old false preferences to true while preserving the 2.7 m wall-height choice. Python geometry tests: 7 passed; TypeScript framing/defaults tests: 17 passed; typecheck passed; browser: 18/18 operations with no browser errors.\n\nThis proof uses a synthetic plan. It does not verify the currently loaded drawing, structural adequacy, code compliance, takeoff quantities or deployment; generated framing is inferred presentation geometry and does not alter quantities. I did not check off an A\u2013Z feature row because this slice does not meet the broader timber-engineering/assembly acceptance criterion.\n\nCommitted locally on codex/automatic-live-plan-trace-20261017 as framing-stagger-gap-visible (173c2b3b6afba8149d73a016dc89f61603b306ca).",
+      "evidence": {
+        "generator_and_change": "engine/python/xray/wall_frame.py at commit 173c2b3b6afba8149d73a016dc89f61603b306ca emits a bottom plate and two top courses when double_top_plate is true. The previous alternating nogging centre offset was +/- half the member thickness; the committed change uses +/- one full thickness, leaving a full thickness gap. The test asserts six noggings, expected coordinates and 0.045 m gap for 0.045 m thickness.",
+        "defaults": "src/studio/framingDefaults.ts defines both fixed rules as true; saveFramingDefaults writes them explicitly and normalizes stale false values to true. loadFramingDefaults migrates v1 false flags to true and preserves other valid choices. The test suite covers first-use save, legacy migration and stale/malformed v2 values.",
+        "python_test": "python -m pytest -q engine/python/xray/test_wall_framing_geometry.py: 7 passed. Log: proof/growth/2026-10-19-framing-rules/wall-framing-pytest.log; exit code file says 0.",
+        "typescript_tests": "node --experimental-strip-types --test src/studio/traceFraming.test.ts src/studio/framingDefaults.test.ts src/studio/wallFraming.test.ts: 17 passed, 0 failed. Log: proof/growth/2026-10-19-framing-rules/framing-unit-tests.log; exit code file says 0.",
+        "typecheck": "npm run typecheck (tsc --noEmit) passed; proof/growth/2026-10-19-framing-rules/typecheck.log and typecheck.log.exit-code.txt.",
+        "browser_run": "proof/growth/2026-10-19-framing-rules/browser-run-r27/browser-results.json: PASS, 18 planned/completed, browserErrors empty, errors count 0. Captured migration: both fixed rules true, wallHeightM 2.7 retained, legacy key removed. Captured geometry: plateCount 3; topMemberBaseHeights [2.265, 2.31]; noggingCount 6; staggerGapM 0.04499999999999993; visible legend counts bottom 1, top 1, ribbon 1, noggings 6.",
+        "visual_proof": "Visually inspected proof/growth/2026-10-19-framing-rules/browser-run-r27/framing-desktop-zoomed.png. The screenshot shows the generated wall and distinct amber ribbon above the top plate; proof/growth/2026-10-19-framing-rules/browser-run-r27/framing-mobile.png is the 390x844 responsive viewport capture. The report does not claim physical-device touch testing.",
+        "regenerate_control": "src/studio/LiveWireframeViewer.tsx lines 35, 151, 306-308 show the Regenerate from current PDF button increments the trace attempt, which is a dependency of the trace effect. The button is visible in the browser screenshot. The report tells the user to use the current control but does not claim a separate click-path test.",
+        "scope_and_commit": "proof/growth/2026-10-19-framing-rules/steps/FR-03.md and source-hashes.json record exact source/test/proof hashes and state synthetic-only, inferred presentation geometry limits. walkthrough.md records the stage. Commit 173c2b3b6afba8149d73a016dc89f61603b306ca is local on codex/automatic-live-plan-trace-20261017. The wider A-Z checklist has no specific acceptance row satisfied by this synthetic visual rule check; no row was checked. The unrelated calibration/document rotation edits remain unstaged and outside the commit. The preview on port 8080 still returns HTTP 200."
+      }
+    },
+    "questions": {
+      "final_report": {
+        "type": "choice",
+        "instructions": "Review the exact proposed_user_report against the supplied code, tests, browser evidence and commit record. Check accuracy, relevance, actionability and that every claim stays within its proof limits. Choose approve, revise, or insufficient_evidence. If revising, name the unsupported claim or missing evidence.",
+        "criteria": {
+          "approve": "All statements are accurate, directly relevant to the request and supported by the provided evidence.",
+          "revise": "A statement is inaccurate, materially incomplete or unsupported.",
+          "insufficient_evidence": "The evidence is not sufficient to assess the report."
+        }
+      }
+    }
+  },
+  "status": "response_received",
+  "approved": true,
+  "response": {
+    "model": "jev-1.13.0",
+    "answers": {
+      "final_report": {
+        "type": "choice",
+        "choice": "approve",
+        "confidence": 0.38,
+        "probabilities": {
+          "approve": 0.59,
+          "revise": 0.41,
+          "insufficient_evidence": 0.0
+        }
+      }
+    },
+    "usage": {
+      "input_tokens": 1909,
+      "output_tokens": 46
+    }
+  }
+}
