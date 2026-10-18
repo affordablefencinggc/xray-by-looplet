@@ -253,7 +253,7 @@
   letter-spacing: -0.03em;
 }
 .workspace-dialog button,
-.workspace-dialog input,
+.workspace-dialog input:not([type="radio"]),
 .workspace-dialog select {
   min-height: 40px;
 }
@@ -262,7 +262,7 @@
   gap: 6px;
   font-weight: 500;
 }
-.workspace-dialog input:not([type="checkbox"]),
+.workspace-dialog input:not([type="checkbox"]):not([type="radio"]),
 .workspace-dialog select,
 .workspace-dialog textarea,
 .component-filters input,
@@ -872,7 +872,7 @@
     grid-column: 1/-1;
   }
   .workspace-dialog button,
-  .workspace-dialog input,
+  .workspace-dialog input:not([type="radio"]),
   .workspace-dialog select {
     min-height: 44px;
   }
