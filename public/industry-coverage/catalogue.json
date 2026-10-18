@@ -6727,7 +6727,7 @@
       "references": 109,
       "directLinks": 96,
       "relatedLinks": 328,
-      "uncoveredGaps": 59
+      "uncoveredGaps": 61
     },
     "findings": [
       {
@@ -6803,7 +6803,7 @@
       {
         "id": "AF-03",
         "area": "Trace-to-design continuity",
-        "finding": "Seed editable design from reviewed traced geometry while preserving original trace identity, authored edits, and separate quantity provenance.",
+        "finding": "Seed editable design from reviewed traced geometry while preserving original trace identity and separate quantity provenance; version and attribute authored edits, and show which parts changed versus remain source-linked.",
         "refs": [
           "E02",
           "S3-G01",
@@ -6822,7 +6822,8 @@
           "X-06"
         ],
         "uncovered": [
-          "Seed editable design from reviewed traced geometry while preserving trace identity, authored edits, and separate quantity provenance."
+          "Seed editable design from reviewed traced geometry while preserving trace identity and separate quantity provenance.",
+          "Authored edits must be versioned and attributable, with the model showing which parts changed and which remain source-linked."
         ],
         "requirements": [
           "C-08",
@@ -7361,7 +7362,7 @@
       {
         "id": "AF-22",
         "area": "Ground model and earthworks",
-        "finding": "Calculate cut, fill, batter, retaining, and spoil only from a declared ground model with visible confidence and limits.",
+        "finding": "Keep surveyed and interpreted site data in separate layers; calculate cut, fill, batter, retaining, and spoil only from a declared ground model with visible confidence and limits.",
         "refs": [
           "S4-G03",
           "S4-A02"
@@ -7381,6 +7382,7 @@
           "T-05"
         ],
         "uncovered": [
+          "Surveyed and interpreted site data must remain in separate layers.",
           "Cut, fill, batter, retaining, and spoil calculations must be gated by a declared ground model with explicit confidence and supported limits."
         ],
         "requirements": [
@@ -7532,7 +7534,7 @@
       {
         "id": "AF-27",
         "area": "Visual source relationship",
-        "finding": "Keep traced, authored, and estimated parts visually distinct and counted, with each part tied to its source region, assumptions, and revision; preserve live tracing for unrecognized drawings with visible source identity and limitations.",
+        "finding": "Keep traced, authored, and estimated parts visually distinct and counted, with each part tied to its source region, quantity basis, assumptions, and revision; preserve live tracing for unrecognized drawings with visible source identity and limitations.",
         "refs": [
           "S5-G02",
           "S5-G03",
@@ -7551,7 +7553,7 @@
           "T-12"
         ],
         "uncovered": [
-          "Parts need distinct visual states and counts for source-traced, authored, and estimated geometry, with each part retaining its source revision and assumptions.",
+          "Parts need distinct visual states and counts for source-traced, authored, and estimated geometry, with each part retaining its source revision, quantity basis, and assumptions.",
           "Unrecognized drawings must retain live tracing with visible source identity and limitations."
         ],
         "requirements": [
@@ -7568,7 +7570,7 @@
       {
         "id": "AF-28",
         "area": "Construction sequence visualization",
-        "finding": "Build a reversible, cumulative construction sequence from foundation upward; each stage keeps completed pieces visible and adds only its next evidence-backed, counted components.",
+        "finding": "Animate a reversible, cumulative construction sequence from foundation upward; each stage keeps completed pieces visible and adds only its next evidence-backed, counted components.",
         "refs": [
           "E06",
           "S5-G04",
@@ -7587,7 +7589,7 @@
           "T-07"
         ],
         "uncovered": [
-          "A reversible, cumulative foundation-up sequence must keep completed counted pieces visible and add only the next evidence-backed stage."
+          "A reversible, animated, cumulative foundation-up sequence must keep completed counted pieces visible and add only the next evidence-backed stage."
         ],
         "requirements": [
           "F-06",

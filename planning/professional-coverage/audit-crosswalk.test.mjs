@@ -81,6 +81,37 @@ test("audit references are grouped by their actual acceptance scope", () => {
   assert.match(byId.get("AF-40").uncovered.join(" "), /project-scoped checks.*missing/i);
 });
 
+test("compound audit acceptance remains explicit in each mapped finding", () => {
+  const byId = new Map(auditCrosswalk.map((finding) => [finding.id, finding]));
+  const authoredDesign = byId.get("AF-03");
+  assert.match(authoredDesign.finding, /version and attribute authored edits/i);
+  assert.match(authoredDesign.uncovered.join(" "), /versioned and attributable/i);
+  assert.match(authoredDesign.uncovered.join(" "), /which parts changed and which remain source-linked/i);
+
+  const groundModel = byId.get("AF-22");
+  assert.match(groundModel.finding, /surveyed and interpreted site data in separate layers/i);
+  assert.match(groundModel.uncovered.join(" "), /surveyed and interpreted site data must remain in separate layers/i);
+
+  const modelInspection = byId.get("AF-27");
+  assert.match(modelInspection.finding, /quantity basis/i);
+  assert.match(modelInspection.uncovered.join(" "), /source-traced, authored, and estimated geometry.*quantity basis/i);
+
+  const constructionSequence = byId.get("AF-28");
+  assert.match(constructionSequence.finding, /animate a reversible, cumulative construction sequence/i);
+  assert.match(constructionSequence.uncovered.join(" "), /reversible, animated, cumulative foundation-up sequence/i);
+
+  const reportText = reportHtml.toLowerCase();
+  for (const phrase of [
+    "versioned and attributable",
+    "which parts changed and which remain source-linked",
+    "surveyed and interpreted site data must remain in separate layers",
+    "quantity basis",
+    "reversible, animated, cumulative foundation-up sequence",
+  ]) {
+    assert.ok(reportText.includes(phrase.toLowerCase()), `generated report must preserve: ${phrase}`);
+  }
+});
+
 test("the five positive audit observations are mapped as strengths, not implementation claims", () => {
   const strengths = auditCrosswalk.filter((entry) => entry.kind === "strength");
   assert.equal(strengths.length, 5);
@@ -133,7 +164,7 @@ test("report explains direct, related, and uncovered audit scope separately", ()
   assert.ok(reportHtml.includes('aria-label="Full app audit to A–Z crosswalk"'));
   assert.ok(reportHtml.includes("96 direct links"));
   assert.ok(reportHtml.includes("328 related links"));
-  assert.ok(reportHtml.includes("59 uncovered acceptance gaps"));
+  assert.ok(reportHtml.includes("61 uncovered acceptance gaps"));
 });
 
 test("generated A–Z report keeps all rows and displays only reviewed verified ticks", () => {

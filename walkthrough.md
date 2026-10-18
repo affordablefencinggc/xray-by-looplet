@@ -1016,6 +1016,12 @@ Proof: [SC-01e](proof/growth/2026-10-18-audit-to-az/steps/SC-01e.md), [browser r
 
 Replaced the register's hardcoded navy treatment with the active X-Ray theme tokens and fixed its radio option sizing inside the Project dialog. The dialog's generic text-input selector had been applying full-width, padded, 40px-high styling to radio inputs; the scoped override restores 18px controls and aligned option rows. The current light workbench and alternate dark skin both use their matching theme colors.
 
+## [A–Z SC-01h] Preserve compound audit acceptance in the crosswalk
+
+Restored acceptance details omitted from four grouped audit mappings: versioned/attributable authored edits and changed-part visibility, separate surveyed and interpreted site layers, model-part quantity basis, and animated reversible construction sequencing. Generated report verification shows 375 requirements, 5 checked rows, 68 profiles, 5 rows assessed verified, 96 direct links, 328 related links and 61 uncovered gaps. No feature row was checked by this mapping correction.
+
+Proof: [SC-01h](proof/growth/2026-10-18-audit-to-az/steps/SC-01h.md), [crosswalk browser result](proof/growth/2026-10-18-audit-to-az/evidence-sc-01h/browser-results.json), and inspected [desktop](proof/growth/2026-10-18-audit-to-az/evidence-sc-01h/crosswalk-af28-desktop.png) / [mobile](proof/growth/2026-10-18-audit-to-az/evidence-sc-01h/crosswalk-mobile.png) screenshots. Focused mapping tests pass 10/10; generator reports 375 requirements / 68 profiles / 109 references; browser reports 200, zero errors and no mobile page overflow. I also rechecked the current Project register in an isolated browser using synthetic SVG data: [result](proof/growth/2026-10-18-audit-to-az/evidence-sc-01h/register-current/browser-results.json), [desktop](proof/growth/2026-10-18-audit-to-az/evidence-sc-01h/register-current/register-light-desktop.png), and [mobile](proof/growth/2026-10-18-audit-to-az/evidence-sc-01h/register-current/register-light-mobile.png). The current preview uses the light theme and compact radios shown in that proof.
+
 
 ## [A–Z SC-01f] Correct audit crosswalk scope and uncovered requirements
 

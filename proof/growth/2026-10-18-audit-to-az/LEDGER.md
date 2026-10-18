@@ -82,6 +82,24 @@ Files: `planning/professional-coverage/generate.mjs`, `planning/professional-cov
 Depends on: SC-01f; preserves all catalogue and assessment states.
 Checkpoint: `public-proof-cleanup` (selected by Codex under Daniel's updated rule).
 
+#### SC-01h — Preserve compound audit acceptance in the A–Z crosswalk [verified; no A–Z state changes]
+
+DONE (mapping): AF-03 now retains versioned/attributable authored edits and changed-versus-source-linked parts; AF-22 explicitly preserves separate surveyed/interpreted layers; AF-27 includes quantity basis; AF-28 requires an animated as well as reversible cumulative sequence. These criteria are present in both the rendered finding and explicit uncovered text where the A–Z does not accept them.
+DONE (machine): generated outputs preserve 375 requirements, 68 profiles, 5 checked rows, and 5 rows assessed verified. The crosswalk remains 53 actionable findings, 5 strengths, 109 positional references, 96 direct links and 328 related links; explicit uncovered gaps rise from 59 to 61. Focused tests pass 10/10; generator and `git diff --check` pass.
+DONE (browser): generated report returned HTTP 200; a desktop/mobile browser run verifies the AF-28 animation wording, no browser errors, and 390px document width with table overflow contained in the labelled mobile region. Both screenshots were inspected; only the generalized generated report was used. The current 8080 app view was also rechecked in an isolated browser with `Synthetic-A101-P1.svg`: cream theme, native 18px radios, no overflow and no browser errors. The uploaded dark register screenshot is not the current preview styling.
+Files: `planning/professional-coverage/audit-crosswalk.mjs`, `audit-crosswalk-relations.mjs`, `audit-crosswalk.test.mjs`, generated `public/industry-coverage/catalogue.json` and `index.html`, `steps/SC-01h.md`, `evidence-sc-01h/`, and `walkthrough.md`.
+Depends on: SC-01f; no requirement states or checkboxes changed.
+Checkpoint: `az-crosswalk-criteria-retention` (selected by Codex under Daniel's updated rule).
+
+#### SC-01i — Lock audit-reference positions without retaining source text [verified; no A–Z state changes]
+
+DONE (source check): a content-free manifest records all 109 audit reference IDs, their Markdown heading/item anchors, and normalized SHA-256 digests. The verifier accepts an explicit path or `XRAY_GENERALIZED_AUDIT_PATH`; it records neither the source path nor note text. The local generalized audit verifies 109/109 references.
+DONE (regression): six synthetic tests cover normalization, source-text omission, unchanged input, edited/reordered items, fail-closed anchor/order changes, and invalid positions. The broader professional-coverage regression suite passes 21/21, and these checks are included in the repository test command.
+Limits: hashes prove text/position stability only, not that a mapping is semantically correct. A clean checkout needs the caller to provide the generalized audit file to run the source comparison; no audit snapshot or customer file is bundled.
+Files: `planning/professional-coverage/audit-reference-lock.mjs`, `audit-reference-lock.json`, `generate-audit-reference-lock.mjs`, `verify-audit-reference-lock.mjs`, `audit-reference-lock.test.mjs`, `package.json`, `steps/SC-01i.md`, and `evidence-sc-01i/`.
+Depends on: SC-01h reference index; no A–Z assessment or checkbox changes.
+Checkpoint: `audit-reference-lock` (selected by Codex under Daniel's updated rule).
+
 ### SC-02 — Persisted top-row layout and assistant seam [done]
 
 DONE (source): rows size to intrinsic content even when the saved height is smaller; the collapse target occupies a 44px row-local column and its chevron is pinned to the collapsed row's right edge. Focused CSS contract tests pass.
