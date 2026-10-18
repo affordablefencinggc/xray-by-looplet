@@ -1,4 +1,4 @@
-import { calibrationSchema, canvasPointToDocument, measureCanvasDistanceM } from "./calibration.ts";
+import { calibrationSchema, canvasPointToDocument, sourceBoundCalibrationIssue } from "./calibration.ts";
 import { sourceAnnotationSchema, type FencingJob } from "./domain.ts";
 
 type Point = { x: number; y: number };
@@ -105,23 +105,12 @@ function prepareArea(job: FencingJob, annotation: SourceAnnotation, sourceReady:
   const parsedCalibration = calibrationSchema.safeParse(calibrations.length === 1 ? calibrations[0] : null);
   if (!parsedCalibration.success) return fail("Lock one valid source-bound calibration for this area's sheet.");
   const calibration = parsedCalibration.data;
-  const candidate = calibration.candidates.find(entry => entry.id === calibration.selectedCandidateId);
-  if (!calibration.locked || calibration.coordinateSpace !== "source-page-v1" || !candidate
-    || candidate.provenance.documentId !== document.id || candidate.source === "inferred"
-    || candidate.confidence <= 0 || calibration.source !== candidate.source) {
-    return fail("Lock a reviewed, non-inferred source-bound calibration for this area's sheet.");
-  }
-  if (candidate.metresPerUnit !== calibration.metresPerUnit || candidate.knownDistanceM !== calibration.knownDistanceM
-    || JSON.stringify(candidate.points) !== JSON.stringify(calibration.points)
-    || JSON.stringify(candidate.inputDistance) !== JSON.stringify(calibration.inputDistance)) {
-    return fail("The scale no longer matches its reviewed candidate.");
-  }
-  if (candidate.points && candidate.knownDistanceM !== null) {
-    const distance = measureCanvasDistanceM(candidate.points[0], candidate.points[1], calibration, current.sheet);
-    if (!Number.isFinite(distance) || Math.abs(distance - candidate.knownDistanceM) > Number.EPSILON * 32 * Math.max(distance, candidate.knownDistanceM)) {
-      return fail("The calibration transform no longer matches its reviewed distance.");
-    }
-  }
+  const calibrationIssue = sourceBoundCalibrationIssue(calibration, {
+    sheet: current.sheet,
+    documentId: document.id,
+    sourceSha256: document.sha256,
+  });
+  if (calibrationIssue) return fail(calibrationIssue);
   // Quadratic topology validation is deliberately bounded; no truncated ring
   // or simplified approximation can become a verified quantity.
   const rings = [current.points, ...(measurement?.holes ?? [])];

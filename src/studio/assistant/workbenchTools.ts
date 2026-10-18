@@ -2,6 +2,7 @@ import { z } from "zod";
 import { getJobBlockers, missingRunSpecificationFields, type FencingJob } from "../domain.ts";
 import { readSheetLifecycle, saveSheetLifecycle, sheetArchiveImpact, sheetLifecycleStorageKey, sheetSourceIdentity, type SheetLifecycle, type SheetStorage } from "../sheetLifecycle.ts";
 import type { PriceBookLibrary } from "../pricing/priceBooks.ts";
+import { listTakeoffMeasurements } from "../takeoffItems.ts";
 
 const id = z.string().min(1).max(100);
 export const sheetReadSchema = z.object({ expectedJobId: id }).strict();
@@ -60,9 +61,15 @@ export function applySheetAction(job: SheetJob, input: SheetActionInput, storage
 }
 
 /** Calibration, traces, located items and readiness blockers per sheet, read from the live project record. */
-export function describeTakeoffEvidence(job: FencingJob, sheet?: number) {
+export function describeTakeoffEvidence(job: FencingJob, sheet?: number, sourceReady = false) {
   const document = job.documents.find(doc => doc.id === job.activeDocumentId);
+  const illustrativeSample = document?.source === "sample";
   const sheets = sheet === undefined ? [...new Set([...job.calibrations.map(c => c.sheet), ...job.runs.map(r => r.sheet), ...job.gates.map(g => g.sheet)])].sort((a, b) => a - b) : [sheet];
+  const measurements = listTakeoffMeasurements(job, { sourceReady });
+  const measuredQuantity = (measurement: (typeof measurements)[number] | undefined) => illustrativeSample ? null : measurement?.quantity ?? null;
+  const quantityReason = (measurement: (typeof measurements)[number] | undefined, fallback: string) => illustrativeSample
+    ? "Bundled sample geometry is illustrative only; it is not a verified source takeoff."
+    : measurement?.reason ?? fallback;
   return {
     projectId: job.id, projectRevision: job.revision, activeDocument: document ? { id: document.id, name: document.name, source: document.source, sha256: document.sha256 ?? null, pageCount: document.pageCount ?? null } : null,
     sheets: sheets.map(index => {
@@ -70,12 +77,21 @@ export function describeTakeoffEvidence(job: FencingJob, sheet?: number) {
       return {
         sheet: index, originalPage: index + 1,
         calibration: calibration ? { locked: calibration.locked, source: calibration.source, confidence: calibration.confidence, coordinateSpace: calibration.coordinateSpace ?? "legacy-procedural-v0", metresPerUnit: calibration.metresPerUnit, knownDistanceM: calibration.knownDistanceM, candidates: calibration.candidates.length, conflict: calibration.conflict !== null } : null,
-        traces: job.runs.filter(r => r.sheet === index).map(run => ({ id: run.id, revision: run.revision, label: run.label, vertices: run.points.length, lengthM: run.lengthM, netLengthM: run.netLengthM ?? null, review: run.review.status, missingSpecification: missingRunSpecificationFields(run.specification), photos: run.photoIds.length })),
-        items: job.gates.filter(g => g.sheet === index).map(gate => ({ id: gate.id, revision: gate.revision, label: gate.label, onTraceId: gate.runId, review: gate.review.status, photos: gate.photoIds.length })),
+        traces: job.runs.filter(r => r.sheet === index).map(run => {
+          const measured = measurements.find(item => item.entityType === "run" && item.entityId === run.id);
+          const verified = measuredQuantity(measured);
+          return { id: run.id, revision: run.revision, label: run.label, vertices: run.points.length, lengthM: verified, grossLengthM: verified === null ? null : run.grossLengthM ?? run.lengthM, netLengthM: verified, quantityReason: quantityReason(measured, "This run is not available as a verified quantity."), review: run.review.status, missingSpecification: missingRunSpecificationFields(run.specification), photos: run.photoIds.length };
+        }),
+        items: job.gates.filter(g => g.sheet === index).map(gate => {
+          const measured = measurements.find(item => item.entityType === "gate" && item.entityId === gate.id);
+          return { id: gate.id, revision: gate.revision, label: gate.label, onTraceId: gate.runId, quantity: measuredQuantity(measured), quantityReason: quantityReason(measured, "This item is not available as a verified quantity."), review: gate.review.status, photos: gate.photoIds.length };
+        }),
       };
     }),
     blockers: getJobBlockers(job),
-    scope: "Lengths are only verified when the sheet's calibration is locked with source-page coordinates and the source identity matches; counts, lengths, areas and volumes stay separate. Nothing here is a quote.",
+    scope: illustrativeSample
+      ? "This bundled sample is illustrative, not a verified source takeoff; quantities are withheld. Imported-drawing quantities are exposed only when their source revision, loaded bytes and calibration match. Nothing here is a quote."
+      : "Stored lengths and counts are exposed only when their source revision, loaded bytes and calibration match the active drawing; otherwise quantities are withheld with a reason. Nothing here is a quote.",
   };
 }
 

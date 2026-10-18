@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import { beforeEach, describe, it } from "node:test";
-import { createUnverifiedCalibration } from "./calibration.ts";
+import { createTwoPointCalibrationCandidate, createUnverifiedCalibration, lockCalibration } from "./calibration.ts";
 import { createDefaultJob, fencingJobSchema, type FencingJob, type TakeoffItem } from "./domain.ts";
 import { useStudio } from "./store.ts";
+import { verifiedPlanRuntime } from "./testPlanRuntime.ts";
 import {
   TakeoffItemError,
   addTakeoffItem,
@@ -15,7 +16,7 @@ import {
   updateTakeoffItem,
 } from "./takeoffItems.ts";
 
-const provenance = { method: "test", evidence: "Supplied for this test.", documentId: "doc-test" };
+const provenance = { method: "test", evidence: "Supplied for this test.", documentId: "doc-test", sourceSha256: "a".repeat(64) };
 
 function lockedStore(metresPerUnit = 0.5) {
   const job = createDefaultJob("2026-09-04T00:00:00.000Z");
@@ -25,7 +26,7 @@ function lockedStore(metresPerUnit = 0.5) {
     ...createUnverifiedCalibration(sheet), coordinateSpace: "source-page-v1" as const,
   }));
   useStudio.setState({
-    job, sheet: 0, currentCalibration: job.calibrations[0], scaleM: 1,
+    job, ...verifiedPlanRuntime(job), sheet: 0, currentCalibration: job.calibrations[0], scaleM: 1,
     calibrationCapture: null, calibrationError: null, traceError: null, takeoffItemError: null,
     pending: [], markups: [], selectedRunId: null, tool: "none",
   });
@@ -139,6 +140,63 @@ describe("totals from real measurements", () => {
     assert.equal(run.unit, "m");
   });
 
+  it("recomputes runs from current points and linked gate widths, withholding stale persisted lengths", () => {
+    drawRun([{ x: 0, y: 0 }, { x: 10, y: 0 }]);
+    const run = useStudio.getState().job.runs[0];
+    useStudio.getState().upsertGate({ runId: run.id, point: { x: 5, y: 0 }, widthM: 1 });
+    const job = structuredClone(useStudio.getState().job);
+    const expectedRun = listTakeoffMeasurements(job, { sourceReady: true }).find((entry) => entry.entityType === "run")!;
+    assert.equal(expectedRun.quantity, 4, "5 m gross minus the 1 m linked gate opening");
+
+    const changedGeometry = structuredClone(job);
+    changedGeometry.runs[0].points[1].x = 20;
+    const staleGeometryMeasurement = listTakeoffMeasurements(changedGeometry, { sourceReady: true }).find((entry) => entry.entityType === "run")!;
+    assert.equal(staleGeometryMeasurement.quantity, null);
+    assert.match(staleGeometryMeasurement.reason ?? "", /stored run lengths do not match its current drawing geometry and linked gates/i);
+
+    const changedGateWidth = structuredClone(job);
+    changedGateWidth.gates[0].widthM = 2;
+    const staleGateMeasurement = listTakeoffMeasurements(changedGateWidth, { sourceReady: true }).find((entry) => entry.entityType === "run")!;
+    assert.equal(staleGateMeasurement.quantity, null);
+    assert.match(staleGateMeasurement.reason ?? "", /stored run lengths do not match its current drawing geometry and linked gates/i);
+  });
+
+  it("excludes stored and recalculated sample measurements from takeoff totals and CSV", () => {
+    drawRun([{ x: 0, y: 0 }, { x: 10, y: 0 }]);
+    drawSketch([{ x: 0, y: 4 }, { x: 0, y: 14 }]);
+    const run = useStudio.getState().job.runs[0];
+    useStudio.getState().upsertGate({ runId: run.id, point: { x: 5, y: 0 }, widthM: 1 });
+    useStudio.getState().setTool("area");
+    useStudio.setState({ pending: [{ x: 0, y: 20 }, { x: 10, y: 20 }, { x: 10, y: 30 }, { x: 0, y: 30 }] });
+    useStudio.getState().commitPending();
+    useStudio.getState().setTool("marker");
+    useStudio.getState().addPoint({ x: 15, y: 15 });
+
+    const job = structuredClone(useStudio.getState().job);
+    job.documents[0].source = "sample";
+    job.runs[0].lengthM = 123.45;
+    job.runs[0].netLengthM = 234.56;
+    job.takeoffItems = [{ id: "item-sample-check", name: "Boundary fence", kind: "length", wastePercent: 0, note: "" }];
+    job.takeoffAssignments = [{ entityType: "run", entityId: run.id, itemId: "item-sample-check" }];
+
+    const measurements = listTakeoffMeasurements(job, { sourceReady: false });
+    assert.deepEqual(new Set(measurements.map((measurement) => measurement.entityType)), new Set([
+      "run", "sketch", "gate", "area", "perimeter", "marker",
+    ]));
+    assert.ok(measurements.length >= 6);
+    for (const measurement of measurements) {
+      assert.equal(measurement.quantity, null, `${measurement.entityType} must not expose a sample quantity`);
+      assert.match(measurement.reason ?? "", /source is marked as a sample/i);
+    }
+
+    const totals = computeTakeoffTotals(job, measurements);
+    assert.equal(totals.items[0].quantity, 0);
+    assert.equal(totals.items[0].orderQuantity, 0);
+    assert.equal(totals.items[0].uncounted, 1);
+    const csv = takeoffItemsCsv(totals, "Synthetic drawing");
+    assert.doesNotMatch(csv, /123\.45|234\.56/);
+  });
+
   it("recomputes a sketch from its points rather than trusting the stored value", () => {
     drawSketch([{ x: 0, y: 0 }, { x: 20, y: 0 }]);
     const job = useStudio.getState().job;
@@ -167,6 +225,132 @@ describe("totals from real measurements", () => {
       const result = measurements.find((measurement) => measurement.entityType === type)!;
       assert.equal(result.quantity, null);
       assert.match(result.reason ?? "", /tied to the active source drawing/i);
+    }
+  });
+
+  it("withholds run and sketch quantities from an inferred locked calibration", () => {
+    drawRun([{ x: 0, y: 0 }, { x: 10, y: 0 }]);
+    drawSketch([{ x: 0, y: 4 }, { x: 0, y: 14 }]);
+    const job = structuredClone(useStudio.getState().job);
+    const calibration = job.calibrations[0];
+    calibration.source = "inferred";
+    calibration.candidates[0].source = "inferred";
+
+    const measurements = listTakeoffMeasurements(job, { sourceReady: true });
+    for (const type of ["run", "sketch"] as const) {
+      const result = measurements.find((measurement) => measurement.entityType === type)!;
+      assert.equal(result.quantity, null);
+      assert.match(result.reason ?? "", /non-inferred/i);
+    }
+  });
+
+  it("withholds run and sketch quantities when a scale-only calibration transform changes", () => {
+    drawRun([{ x: 0, y: 0 }, { x: 10, y: 0 }]);
+    drawSketch([{ x: 0, y: 4 }, { x: 0, y: 14 }]);
+    const job = structuredClone(useStudio.getState().job);
+    job.calibrations[0].transform.a = 2;
+
+    const measurements = listTakeoffMeasurements(job, { sourceReady: true });
+    for (const type of ["run", "sketch"] as const) {
+      const result = measurements.find((measurement) => measurement.entityType === type)!;
+      assert.equal(result.quantity, null);
+      assert.match(result.reason ?? "", /no reviewed two-point evidence/i);
+    }
+  });
+
+  it("withholds quantities when selected calibration scale metadata or transformed evidence drifts", () => {
+    const verifyWithheld = (job: FencingJob, expectedReason: RegExp) => {
+      const measurements = listTakeoffMeasurements(job, { sourceReady: true });
+      for (const type of ["run", "sketch"] as const) {
+        const result = measurements.find((measurement) => measurement.entityType === type)!;
+        assert.equal(result.quantity, null);
+        assert.match(result.reason ?? "", expectedReason);
+      }
+    };
+
+    drawRun([{ x: 0, y: 0 }, { x: 10, y: 0 }]);
+    drawSketch([{ x: 0, y: 4 }, { x: 0, y: 14 }]);
+    const changedScale = structuredClone(useStudio.getState().job);
+    changedScale.calibrations[0].metresPerUnit *= 2;
+    verifyWithheld(changedScale, /scale no longer matches its reviewed candidate/i);
+
+    lockedStore(0.5);
+    drawRun([{ x: 0, y: 0 }, { x: 10, y: 0 }]);
+    drawSketch([{ x: 0, y: 4 }, { x: 0, y: 14 }]);
+    const changedTransform = structuredClone(useStudio.getState().job);
+    const original = changedTransform.calibrations[0];
+    const candidate = createTwoPointCalibrationCandidate({
+      id: "manual-reference",
+      source: "manual",
+      points: [{ x: 0, y: 0 }, { x: 10, y: 0 }],
+      distance: { value: 5, unit: "m" },
+      transform: original.transform,
+      confidence: 1,
+      provenance,
+    });
+    changedTransform.calibrations[0] = lockCalibration({
+      ...original,
+      locked: false,
+      candidates: [candidate],
+      selectedCandidateId: candidate.id,
+    }, candidate.id);
+    changedTransform.calibrations[0].transform = { ...original.transform, a: 2 };
+    verifyWithheld(changedTransform, /transform no longer matches its reviewed distance/i);
+  });
+
+  it("withholds a run quantity and gate count when the linked gate belongs to another source revision", () => {
+    drawRun([{ x: 0, y: 0 }, { x: 10, y: 0 }]);
+    const run = useStudio.getState().job.runs[0];
+    useStudio.getState().upsertGate({ runId: run.id, point: { x: 5, y: 0 }, widthM: 1 });
+    const job = structuredClone(useStudio.getState().job);
+    job.gates[0].sourceRef = { documentId: "doc-test", sourceSha256: "b".repeat(64) };
+
+    const measurements = listTakeoffMeasurements(job, { sourceReady: true });
+    const runMeasurement = measurements.find((measurement) => measurement.entityType === "run")!;
+    const gate = measurements.find((measurement) => measurement.entityType === "gate")!;
+    assert.equal(runMeasurement.quantity, null);
+    assert.match(runMeasurement.reason ?? "", /same drawing revision as its run/i);
+    assert.equal(gate.quantity, null);
+    assert.match(gate.reason ?? "", /same drawing revision as its run/i);
+  });
+
+  it("withholds a run quantity when a linked gate belongs to a different source sheet", () => {
+    drawRun([{ x: 0, y: 0 }, { x: 10, y: 0 }]);
+    const run = useStudio.getState().job.runs[0];
+    useStudio.getState().upsertGate({ runId: run.id, point: { x: 5, y: 0 }, widthM: 1 });
+    const job = structuredClone(useStudio.getState().job);
+    job.gates[0].sheet = 1;
+
+    const measurements = listTakeoffMeasurements(job, { sourceReady: true });
+    const runMeasurement = measurements.find((measurement) => measurement.entityType === "run")!;
+    assert.equal(runMeasurement.quantity, null);
+    assert.match(runMeasurement.reason ?? "", /different source sheet/i);
+  });
+
+  it("withholds both run and gate after the same document ID is reused for changed bytes", () => {
+    drawRun([{ x: 0, y: 0 }, { x: 10, y: 0 }]);
+    const run = useStudio.getState().job.runs[0];
+    useStudio.getState().upsertGate({ runId: run.id, point: { x: 5, y: 0 }, widthM: 1 });
+    const job = structuredClone(useStudio.getState().job);
+    job.documents[0].sha256 = "b".repeat(64);
+
+    const measurements = listTakeoffMeasurements(job, { sourceReady: true });
+    for (const type of ["run", "gate"] as const) {
+      const measurement = measurements.find((entry) => entry.entityType === type)!;
+      assert.equal(measurement.quantity, null);
+      assert.match(measurement.reason ?? "", /active source drawing revision/i);
+    }
+  });
+
+  it("withholds imported drawing quantities while the matching source bytes are not open", () => {
+    drawRun([{ x: 0, y: 0 }, { x: 10, y: 0 }]);
+    const run = useStudio.getState().job.runs[0];
+    useStudio.getState().upsertGate({ runId: run.id, point: { x: 5, y: 0 }, widthM: 1 });
+    const measurements = listTakeoffMeasurements(useStudio.getState().job, { sourceReady: false });
+    for (const type of ["run", "gate"] as const) {
+      const measurement = measurements.find((entry) => entry.entityType === type)!;
+      assert.equal(measurement.quantity, null);
+      assert.match(measurement.reason ?? "", /Open and verify the matching original source/i);
     }
   });
 

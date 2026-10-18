@@ -222,6 +222,9 @@ export function applyTraceCommand(
       const first = requireRun(state, command.firstRunId, command.firstExpectedRevision);
       const second = requireRun(state, command.secondRunId, command.secondExpectedRevision);
       if (first.sheet !== second.sheet) throw new Error("Merged runs must be on the same sheet.");
+      if (JSON.stringify(first.sourceRef ?? null) !== JSON.stringify(second.sourceRef ?? null)) {
+        throw new Error("Merged runs must belong to the same source drawing revision.");
+      }
       if (JSON.stringify(specificationWithoutVertexAnnotations(first.specification))
         !== JSON.stringify(specificationWithoutVertexAnnotations(second.specification))) {
         throw new Error("Merged runs must have compatible specifications.");
@@ -267,6 +270,9 @@ export function applyTraceCommand(
       if (!run) throw new Error(`Unknown fence run: ${command.runId}`);
       const calibration = requireCalibration(calibrations, run.sheet);
       const existing = state.gates.find((entry) => entry.id === command.gate.id);
+      if (JSON.stringify(command.gate.sourceRef ?? null) !== JSON.stringify(run.sourceRef ?? null)) {
+        throw new Error(`Gate ${command.gate.id} must use the same source drawing revision as run ${run.id}.`);
+      }
       if (command.expectedRevision === null && existing) throw new Error(`Gate ID already exists: ${command.gate.id}`);
       if (command.expectedRevision !== null && !existing) throw new Error(`Unknown gate for update: ${command.gate.id}`);
       if (existing && command.expectedRevision !== existing.revision) {
@@ -342,6 +348,9 @@ export function validateTraceTopology(state: TraceState, calibrations: readonly 
       continue;
     }
     if (run.sheet !== gate.sheet) issues.push({ code: "gate-sheet", message: `Gate ${gate.id} and run ${run.id} must share a sheet.`, entityId: gate.id });
+    if (JSON.stringify(gate.sourceRef ?? null) !== JSON.stringify(run.sourceRef ?? null)) {
+      issues.push({ code: "gate-source", message: `Gate ${gate.id} and run ${run.id} must share a source drawing revision.`, entityId: gate.id });
+    }
     if (gate.segmentIndex === null || gate.segmentT === null || gate.segmentIndex >= run.points.length - 1) {
       issues.push({ code: "gate-placement", message: `Gate ${gate.id} does not have a valid run placement.`, entityId: gate.id });
       continue;

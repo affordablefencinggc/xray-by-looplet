@@ -11,6 +11,7 @@ import {
   createReviewDecision,
   createNewRunSpecification,
   type FencingJob,
+  type FenceRun,
   type GateRecord,
   type GateSpecification,
   type PhotoEvidence,
@@ -140,6 +141,8 @@ export type Markup = {
 export type Trade = { id: string; name: string; note: string };
 
 export type CalibrationCapture = {
+  projectId: string;
+  sourceRef: { documentId: string; sourceSha256: string } | null;
   sheet: number;
   points: CalibrationPoint[];
 };
@@ -522,21 +525,103 @@ function assertCalibrationCandidateSourceBinding(
       `Calibration for sheet ${sheet + 1} is tied to a different source document. Calibrate the active drawing before measuring.`,
     );
   }
+  if (!activeDocument.sha256 || !/^[a-f0-9]{64}$/.test(activeDocument.sha256)) {
+    throw new Error("The active source drawing has no verified file identity.");
+  }
+  if (candidate.provenance.sourceSha256 !== activeDocument.sha256) {
+    throw new Error(
+      `Calibration for sheet ${sheet + 1} is tied to a different source revision. Recalibrate the active drawing before measuring.`,
+    );
+  }
 }
 
-function assertCalibrationSourceBinding(
+function activeSourceReference(job: FencingJob): { documentId: string; sourceSha256: string } | null {
+  const activeDocument = job.documents.find((document) => document.id === job.activeDocumentId);
+  if (!activeDocument || activeDocument.source === "sample") return null;
+  if (!activeDocument.sha256 || !/^[a-f0-9]{64}$/.test(activeDocument.sha256)) {
+    throw new Error("The active source drawing has no verified file identity.");
+  }
+  return { documentId: activeDocument.id, sourceSha256: activeDocument.sha256 };
+}
+
+function assertLoadedSourceMatches(
+  state: Pick<StudioState, "job" | "activePlanProjectId" | "activePlanBinary" | "assetReadiness">,
+  label: string,
+): { documentId: string; sourceSha256: string } | null {
+  const document = state.job.documents.find((entry) => entry.id === state.job.activeDocumentId);
+  if (!document) throw new Error("Select an active source drawing before calibrating or measuring.");
+  if (document.source === "sample") return null;
+  const reference = activeSourceReference(state.job);
+  const binary = state.activePlanBinary;
+  if (
+    !reference ||
+    !binary ||
+    state.activePlanProjectId !== state.job.id ||
+    binary.documentId !== reference.documentId ||
+    binary.sha256 !== reference.sourceSha256 ||
+    state.assetReadiness.document.state !== "ready"
+  ) {
+    throw new Error(`Open and verify the matching original source drawing before ${label}.`);
+  }
+  return reference;
+}
+
+function assertMeasurementSourceBinding(
   job: FencingJob,
-  sheet: number,
-  calibration = activeCalibration(job, sheet),
-  candidateId = calibration.selectedCandidateId,
+  sourceRef: { documentId: string; sourceSha256: string } | null | undefined,
+  label: string,
 ): void {
   const activeDocument = job.documents.find((document) => document.id === job.activeDocumentId);
   if (activeDocument?.source === "sample") return;
+  if (!activeDocument || !activeDocument.sha256 ||
+      sourceRef?.documentId !== activeDocument.id || sourceRef.sourceSha256 !== activeDocument.sha256) {
+    throw new Error(`${label} must be tied to the active source drawing revision before it can be changed.`);
+  }
+}
+
+function assertReviewSourceAuthority(
+  state: Pick<StudioState, "job" | "activePlanProjectId" | "activePlanBinary" | "assetReadiness">,
+  item: FenceRun | GateRecord,
+): void {
+  const reference = assertLoadedSourceMatches(state, `approving ${item.label}`);
+  if (!reference) return;
+  assertMeasurementSourceBinding(state.job, item.sourceRef, item.label);
+  assertCalibrationSourceBinding(state, item.sheet);
+  if ("runId" in item && item.runId) {
+    const run = state.job.runs.find((entry) => entry.id === item.runId);
+    if (!run || run.sheet !== item.sheet ||
+        run.sourceRef?.documentId !== item.sourceRef?.documentId ||
+        run.sourceRef?.sourceSha256 !== item.sourceRef?.sourceSha256) {
+      throw new Error(`${item.label} must share its linked run's source revision and sheet before approval.`);
+    }
+  }
+}
+
+function assertCalibrationSourceBinding(
+  state: Pick<StudioState, "job" | "activePlanProjectId" | "activePlanBinary" | "assetReadiness">,
+  sheet: number,
+  calibration = activeCalibration(state.job, sheet),
+  candidateId = calibration.selectedCandidateId,
+): void {
+  const { job } = state;
+  const activeDocument = job.documents.find((document) => document.id === job.activeDocumentId);
+  if (activeDocument?.source === "sample") return;
+  assertLoadedSourceMatches(state, `using calibration on sheet ${sheet + 1}`);
   const candidate = calibration.candidates.find(
     (entry) => entry.id === candidateId,
   );
-  if (!candidate) return;
+  if (!candidate) {
+    if (calibration.locked) throw new Error(`Locked calibration for sheet ${sheet + 1} has no selected source candidate.`);
+    return;
+  }
   assertCalibrationCandidateSourceBinding(job, candidate, sheet);
+  if (calibration.locked && (
+    calibration.selectedCandidateId !== candidate.id ||
+    calibration.source !== candidate.source ||
+    calibration.metresPerUnit !== candidate.metresPerUnit
+  )) {
+    throw new Error(`Locked calibration for sheet ${sheet + 1} no longer matches its selected source evidence.`);
+  }
 }
 
 function usesImportedSource(job: FencingJob): boolean {
@@ -560,7 +645,11 @@ function assertSourceCoordinateAuthority(job: FencingJob, sheet: number) {
       "Legacy source coordinates are unverified. Preserve/export the evidence before a reviewed retrace.",
     );
 }
-function assertTraceChangeAuthority(job: FencingJob, next: TraceState) {
+function assertTraceChangeAuthority(
+  state: Pick<StudioState, "job" | "activePlanProjectId" | "activePlanBinary" | "assetReadiness">,
+  next: TraceState,
+) {
+  const { job } = state;
   // Commands/history can target another page. Validate every changed, inserted
   // or removed entity's actual page, including both sides of a reassociation.
   for (const kind of ["runs", "gates"] as const) {
@@ -570,8 +659,18 @@ function assertTraceChangeAuthority(job: FencingJob, next: TraceState) {
       const old = before.find((e) => e.id === id),
         incoming = after.find((e) => e.id === id);
       if (old && incoming && sameDurableEntity(old, incoming)) continue;
-      if (old) assertSourceCoordinateAuthority(job, old.sheet);
-      if (incoming) assertSourceCoordinateAuthority(job, incoming.sheet);
+      // Pure deletion cannot add or restore quantity. Allow it so stale traces
+      // can be cleaned up even when their original bytes are unavailable.
+      // Any edit, reassociation, or restoration still requires the exact source.
+      if (incoming) {
+        assertLoadedSourceMatches(state, "editing source-linked measurements");
+        if (old) assertSourceCoordinateAuthority(job, old.sheet);
+        assertSourceCoordinateAuthority(job, incoming.sheet);
+        assertMeasurementSourceBinding(job, incoming.sourceRef, incoming.label);
+        if (kind === "runs") {
+          assertCalibrationSourceBinding(state, incoming.sheet, activeCalibration(job, incoming.sheet));
+        }
+      }
     }
   }
 }
@@ -838,7 +937,7 @@ function applyHistoryEntry(
       runs: mergeById(trace.runs, entry[other].runs, entry[side].runs, "run"),
       gates: mergeById(trace.gates, entry[other].gates, entry[side].gates, "gate"),
     };
-    assertTraceChangeAuthority(job, target);
+    assertTraceChangeAuthority(state, target);
     trace = target;
     job = revisedTraceJob(job, trace, {
       entityType: "job",
@@ -1377,12 +1476,13 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
       const state = get();
       if (state.job.revision !== expectedRevision) throw Error('The project changed. Try applying the scale again.');
       const document = state.job.documents.find(item => item.id === state.job.activeDocumentId);
-      if (!document || document.source === 'sample' || document.kind !== 'pdf' || !document.sha256 || state.activePlanBinary?.sha256 !== document.sha256) throw Error('Open the original PDF before applying its printed scale.');
+      const loadedRef = assertLoadedSourceMatches(state, "applying its printed scale");
+      if (!document || document.source === 'sample' || document.kind !== 'pdf' || !document.sha256 || !loadedRef || loadedRef.documentId !== document.id || loadedRef.sourceSha256 !== document.sha256) throw Error('Open the original PDF before applying its printed scale.');
       if (calibrationHasGeometry(state.job, state.sheet)) throw Error('This sheet already has measurements. They are preserved; a new scale cannot silently change them.');
       const prior = activeCalibration(state.job, state.sheet);
       const archive = JSON.parse(localStorage.getItem(recoveryKey) || 'null');
       if (archive?.projectId !== state.job.id || archive?.revision !== expectedRevision || archive?.sha256 !== document.sha256 || JSON.stringify(archive?.calibration) !== JSON.stringify(prior)) throw Error('The previous calibration must be saved before applying a new scale.');
-      const candidate = createScaleCalibrationCandidate({ id: `printed-${state.sheet}-${denominator}`, source: 'declared', metresPerUnit: printedScaleMetresPerPoint(denominator), confidence: 0.95, provenance: { method: 'printed PDF scale', evidence, documentId: document.id } });
+      const candidate = createScaleCalibrationCandidate({ id: `printed-${state.sheet}-${denominator}`, source: 'declared', metresPerUnit: printedScaleMetresPerPoint(denominator), confidence: 0.95, provenance: { method: 'printed PDF scale', evidence, documentId: document.id, sourceSha256: document.sha256 } });
       const fresh = { ...createUnverifiedCalibration(state.sheet), coordinateSpace: 'source-page-v1' as const };
       const next = lockCalibration(unlockedCalibrationWithCandidates(fresh, [candidate]), candidate.id);
       set({ job: revisedCalibration(state.job, next, `Applied printed 1:${denominator} on sheet ${state.sheet + 1}; prior calibration preserved in ${recoveryKey}.`), currentCalibration: next, scaleM: next.metresPerUnit, calibrationError: null, calibrationCapture: null, pending: [], tool: 'none', traceUndoStack: [], multiSelectedIds: [], selectedAreaId: null, historyNote: null, traceRedoStack: [] });
@@ -1394,7 +1494,8 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
       if (state.job.revision !== expectedRevision) throw Error("The project changed. Try applying the scale again.");
       const document = state.job.documents.find(item => item.id === state.job.activeDocumentId);
       const view = document?.cadView;
-      if (!document || document.source === "sample" || document.kind !== "dxf" || !document.sha256 || !view || state.activePlanBinary?.sha256 !== document.sha256)
+      const loadedRef = assertLoadedSourceMatches(state, "applying its CAD sheet scale");
+      if (!document || document.source === "sample" || document.kind !== "dxf" || !document.sha256 || !view || !loadedRef || loadedRef.documentId !== document.id || loadedRef.sourceSha256 !== document.sha256)
         throw Error("Open the original CAD drawing before applying its sheet scale.");
       if (view.mmPerPt === null) throw Error("This drawing's units could not be determined, so no sheet scale is available. Calibrate from a known dimension instead.");
       if (state.sheet !== 0) throw Error("A CAD drawing has a single sheet.");
@@ -1415,6 +1516,7 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
           method: "CAD sheet units",
           evidence: `CAD drawing drawn at ${view.ratio ?? "its native scale"} from declared units (${view.unit}), ${basis}. One PDF point = ${view.mmPerPt.toFixed(4)} mm.`,
           documentId: document.id,
+          sourceSha256: document.sha256,
         },
       });
       const fresh = { ...createUnverifiedCalibration(state.sheet), coordinateSpace: "source-page-v1" as const };
@@ -1427,7 +1529,8 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
     } catch (error) { set(calibrationFailure(error instanceof Error ? error.message : String(error))); }
   },
   startCalibrationCapture: () => {
-    const { sheet, job } = get();
+    const state = get();
+    const { sheet, job } = state;
     if (hasLegacySourceEvidence(job, sheet)) {
       set(
         calibrationFailure(
@@ -1436,8 +1539,15 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
       );
       return;
     }
+    let sourceRef: { documentId: string; sourceSha256: string } | null;
+    try {
+      sourceRef = assertLoadedSourceMatches(state, "starting a two-point calibration");
+    } catch (error) {
+      set(calibrationFailure(error instanceof Error ? error.message : String(error)));
+      return;
+    }
     set({
-      calibrationCapture: { sheet, points: [] },
+      calibrationCapture: { projectId: job.id, sourceRef, sheet, points: [] },
       calibrationError: null,
       pending: [],
       tool: "none",
@@ -1447,8 +1557,17 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
   addCalibrationPoint: (point) => {
     const state = get();
     const capture = state.calibrationCapture;
-    if (!capture || capture.sheet !== state.sheet) {
+    if (!capture || capture.sheet !== state.sheet || capture.projectId !== state.job.id) {
       set(calibrationFailure("Start a two-point calibration on the current sheet first."));
+      return;
+    }
+    try {
+      const currentRef = assertLoadedSourceMatches(state, "capturing calibration points");
+      if (JSON.stringify(currentRef) !== JSON.stringify(capture.sourceRef)) {
+        throw new Error("The source drawing changed during calibration. Start the two-point capture again.");
+      }
+    } catch (error) {
+      set(calibrationFailure(error instanceof Error ? error.message : String(error)));
       return;
     }
     if (capture.points.length >= 2) {
@@ -1473,10 +1592,24 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
           "Capture exactly two points on the current sheet before entering a known distance.",
         );
       }
+      if (capture.projectId !== state.job.id) {
+        throw new Error("The project changed during calibration. Start the two-point capture again.");
+      }
       assertCalibrationCanChange(state.job, state.sheet);
       const calibration = activeCalibration(state.job, state.sheet);
+      const currentRef = assertLoadedSourceMatches(state, "saving a two-point calibration");
+      if (JSON.stringify(currentRef) !== JSON.stringify(capture.sourceRef)) {
+        throw new Error("The source drawing changed during calibration. Start the two-point capture again.");
+      }
       if (usesImportedSource(state.job) && input.coordinateSpace !== "source-page-v1")
         throw Error("Source calibration requires explicit source-page-v1 coordinates.");
+      if (capture.sourceRef && (
+        input.provenance.documentId !== capture.sourceRef.documentId ||
+        (input.provenance.sourceSha256 !== undefined && input.provenance.sourceSha256 !== null &&
+          input.provenance.sourceSha256 !== capture.sourceRef.sourceSha256)
+      )) {
+        throw new Error("The calibration evidence does not match the drawing captured from.");
+      }
       const candidateId = input.candidateId ?? `manual-sheet-${state.sheet}`;
       const candidate = createTwoPointCalibrationCandidate({
         id: candidateId,
@@ -1485,7 +1618,9 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
         distance: input.distance,
         transform: calibration.transform,
         confidence: input.confidence ?? 1,
-        provenance: input.provenance,
+        provenance: capture.sourceRef
+          ? { ...input.provenance, sourceSha256: capture.sourceRef.sourceSha256 }
+          : input.provenance,
       });
       assertCalibrationCandidateSourceBinding(state.job, candidate, state.sheet);
       const candidates = [
@@ -1519,6 +1654,7 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
       const state = get();
       assertCalibrationCanChange(state.job, state.sheet);
       const calibration = activeCalibration(state.job, state.sheet);
+      assertLoadedSourceMatches(state, "adding calibration evidence");
       const candidate = createScaleCalibrationCandidate(input);
       assertCalibrationCandidateSourceBinding(state.job, candidate, state.sheet);
       const candidates = [
@@ -1550,6 +1686,7 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
       const calibration = activeCalibration(state.job, state.sheet);
       const candidate = calibration.candidates.find((entry) => entry.id === candidateId);
       if (!candidate) throw new Error("The selected calibration candidate is not available on this sheet.");
+      assertLoadedSourceMatches(state, "resolving a calibration candidate");
       assertCalibrationCandidateSourceBinding(state.job, candidate, state.sheet);
       const next = unlockedCalibrationWithCandidates(
         calibration,
@@ -1582,8 +1719,10 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
         );
       const calibration = activeCalibration(state.job, state.sheet);
       const requestedCandidateId = candidateId ?? calibration.selectedCandidateId;
-      if (requestedCandidateId)
-        assertCalibrationSourceBinding(state.job, state.sheet, calibration, requestedCandidateId);
+      if (requestedCandidateId) {
+        assertLoadedSourceMatches(state, "locking its calibration");
+        assertCalibrationSourceBinding(state, state.sheet, calibration, requestedCandidateId);
+      }
       if (
         calibration.locked &&
         (candidateId === undefined || candidateId === calibration.selectedCandidateId)
@@ -1915,7 +2054,8 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
       get().addCalibrationPoint(p);
       return;
     }
-    const { tool, pending, sheet, job, markups } = get();
+    const state = get();
+    const { tool, pending, sheet, job, markups } = state;
     try {
       assertSourceCoordinateAuthority(job, sheet);
     } catch (error) {
@@ -1935,7 +2075,7 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
     const needsLockedCalibration = tool === "length" || tool === "area" || tool === "sketch" || tool === "marker" || isShapeTool(tool);
     if (needsLockedCalibration) {
       try {
-        assertCalibrationSourceBinding(job, sheet, calibration);
+        assertCalibrationSourceBinding(state, sheet, calibration);
       } catch (error) {
         set(calibrationFailure((error as Error).message));
         return;
@@ -1980,8 +2120,10 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
     if (isShapeTool(tool) && next.length >= SHAPE_CLICKS[tool]) get().commitPending();
   },
   commitPending: () => {
-    const { tool, pending, sheet, markups, job } = get();
+    const state = get();
+    const { tool, pending, sheet, markups, job } = state;
     try {
+      assertLoadedSourceMatches(state, "committing a drawing measurement");
       assertSourceCoordinateAuthority(job, sheet);
     } catch (error) {
       set(calibrationFailure((error as Error).message));
@@ -1991,7 +2133,7 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
     const needsLockedCalibration = tool === "length" || tool === "area" || tool === "sketch" || isShapeTool(tool);
     if (needsLockedCalibration) {
       try {
-        assertCalibrationSourceBinding(job, sheet, calibration);
+        assertCalibrationSourceBinding(state, sheet, calibration);
       } catch (error) {
         set(calibrationFailure((error as Error).message));
         return;
@@ -2032,6 +2174,7 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
           {
             id,
             revision: 1,
+            sourceRef: activeSourceReference(job),
             sheet,
             label: `Run ${String(runNumber).padStart(2, "0")}`,
             points: pending,
@@ -2129,7 +2272,7 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
       if (!state.persistenceHydrated || state.persistenceRecoveryBlocked || state.projectWriteStale || state.assetReadiness.document.state !== "ready")
         throw Error("Source and project storage must be ready before editing this area.");
       const document = state.job.documents.find(item => item.id === state.job.activeDocumentId);
-      if (state.activePlanBinary?.documentId !== document?.id || !document?.sha256 || state.activePlanBinary?.sha256 !== document.sha256)
+      if (state.activePlanProjectId !== state.job.id || state.activePlanBinary?.documentId !== document?.id || !document?.sha256 || state.activePlanBinary?.sha256 !== document.sha256)
         throw Error("Reopen the matching original source bytes before editing this area.");
       const annotation = state.job.annotations?.find(item => item.id === id);
       if (annotation?.sheet !== state.sheet) throw Error("Open the source area's sheet before editing.");
@@ -2176,7 +2319,7 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
       const state = get();
       const previous = traceStateFromJob(state.job);
       const result = applyTraceCommand(previous, command, state.job.calibrations);
-      assertTraceChangeAuthority(state.job, result.next);
+      assertTraceChangeAuthority(state, result.next);
       const revised = revisedTraceJob(state.job, result.next, traceRevisionDescriptor(state.job, command));
       const history = historyEntryFor(command, state.job, revised, false);
       set({
@@ -2310,6 +2453,7 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
       ...existing,
       id,
       revision: existing?.revision,
+      sourceRef: run.sourceRef ?? null,
       sheet: run.sheet,
       label: input.label ?? existing?.label ?? `Gate ${String(gateNumber).padStart(2, "0")}`,
       point: input.point,
@@ -2360,7 +2504,7 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
         runs: previous.runs.filter((entry) => entry.id !== runId),
         gates: previous.gates.filter((gate) => gate.runId !== runId),
       };
-      assertTraceChangeAuthority(state.job, next);
+      assertTraceChangeAuthority(state, next);
       const removed = revisedTraceJob(state.job, next, {
         entityType: "run",
         entityId: run.id,
@@ -2677,7 +2821,23 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
   },
   updateGateSpecification: (gateId, expectedRevision, patch) => {
     try {
-      set((state) => ({
+      const state = get();
+      const gate = state.job.gates.find((entry) => entry.id === gateId);
+      if (gate && patch.widthM !== undefined && patch.widthM !== gate.widthM) {
+        assertLoadedSourceMatches(state, "changing a measured gate width");
+        assertMeasurementSourceBinding(state.job, gate.sourceRef, gate.label);
+        if (gate.runId) {
+          const run = state.job.runs.find((entry) => entry.id === gate.runId);
+          if (!run || run.sheet !== gate.sheet ||
+              run.sourceRef?.documentId !== gate.sourceRef?.documentId ||
+              run.sourceRef?.sourceSha256 !== gate.sourceRef?.sourceSha256) {
+            throw new Error(`${gate.label} must share its linked run's source revision and sheet before its width changes.`);
+          }
+          assertMeasurementSourceBinding(state.job, run.sourceRef, run.label);
+          assertCalibrationSourceBinding(state, run.sheet);
+        }
+      }
+      set({
         job: applyEvidenceCommand(state.job, {
           type: "update-gate-specification",
           gateId,
@@ -2685,14 +2845,17 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
           patch,
         }),
         photoError: null,
-      }));
+      });
     } catch (error) {
       set({ photoError: error instanceof Error ? error.message : String(error) });
     }
   },
   approveRun: (runId, expectedRevision, actor, note) => {
     try {
-      set((state) => ({
+      const state = get();
+      const run = state.job.runs.find((entry) => entry.id === runId);
+      if (run) assertReviewSourceAuthority(state, run);
+      set({
         job: applyEvidenceCommand(state.job, {
           type: "review-run",
           runId,
@@ -2702,7 +2865,7 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
           note,
         }),
         traceError: null,
-      }));
+      });
     } catch (error) {
       set({ traceError: error instanceof Error ? error.message : String(error) });
     }
@@ -2726,7 +2889,10 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
   },
   approveGate: (gateId, expectedRevision, actor, note) => {
     try {
-      set((state) => ({
+      const state = get();
+      const gate = state.job.gates.find((entry) => entry.id === gateId);
+      if (gate) assertReviewSourceAuthority(state, gate);
+      set({
         job: applyEvidenceCommand(state.job, {
           type: "review-gate",
           gateId,
@@ -2736,7 +2902,7 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
           note,
         }),
         traceError: null,
-      }));
+      });
     } catch (error) {
       set({ traceError: error instanceof Error ? error.message : String(error) });
     }
@@ -2803,7 +2969,7 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
       const after: TraceState = { runs, gates };
       let job = state.job;
       if (removedTrace > 0) {
-        assertTraceChangeAuthority(job, after);
+        assertTraceChangeAuthority(state, after);
         job = revisedTraceJob(job, after, {
           entityType: "job", entityId: job.id, action: "update",
           summary: `Removed ${removedTrace} traced item${removedTrace === 1 ? "" : "s"}.`,

@@ -108,6 +108,41 @@ test("receipts become plain sentences with counts, revisions, files and hashes �
   assert.equal(context, "pane sketch · project \"Riverside\" · revision 15");
 });
 
+test("takeoff lengths enter receipts only for source-bound, verified run quantities", () => {
+  const identity = { projectId: "synthetic-project", sheet: 0, sourceKind: "pdf", documentId: "synthetic-document", sourceSha256: "a".repeat(64) };
+  const trace = { ...identity, lengthM: 12.48, readbackVerified: true, quantityReason: null, sourceBindingChanged: false };
+  assert.equal(summariseReceipt("trace_takeoff_run", JSON.stringify(trace)), "12.480 m");
+  assert.equal(summariseReceipt("review_takeoff_item", JSON.stringify({ ...trace, kind: "run" })), "12.480 m");
+
+  const unverifiedTrace = [
+    { ...trace, readbackVerified: false },
+    { ...trace, quantityReason: "The active source changed." },
+    { ...trace, sourceBindingChanged: true },
+    { ...trace, sourceKind: "sample" },
+    { ...trace, documentId: null },
+    { ...trace, sourceSha256: "not-a-source-hash" },
+    { lengthM: 12.48, locked: true },
+  ];
+  for (const result of unverifiedTrace) {
+    assert.doesNotMatch(summariseReceipt("trace_takeoff_run", JSON.stringify(result)), /12\.480 m/);
+  }
+
+  for (const result of [
+    { ...trace, kind: "gate" },
+    { ...trace, kind: "run", quantityReason: "Not eligible for measurement." },
+    { ...trace, kind: "run", readbackVerified: false },
+    { ...trace, kind: "run", sourceKind: "sample" },
+  ]) assert.doesNotMatch(summariseReceipt("review_takeoff_item", JSON.stringify(result)), /12\.480 m/);
+
+  // Removal verifies the deletion itself, but its receipt does not bind the removed value to an
+  // unchanged source after the mutation. Do not surface the optional pre-removal number.
+  assert.doesNotMatch(summariseReceipt("remove_takeoff_trace", JSON.stringify({
+    ...identity, removedLengthM: 12.48, removedLengthReason: null, readbackVerified: true,
+  })), /12\.480 m/);
+  // A similarly named field from any unrelated tool is not a takeoff quantity receipt.
+  assert.doesNotMatch(summariseReceipt("read_project_context", JSON.stringify({ lengthM: 12.48, locked: true })), /12\.480 m/);
+});
+
 test("running, failed and plain-text results are described without dumping the text", () => {
   assert.deepEqual(describeToolReceipt({ toolName: "save_project", text: "Running save_project…" }), { title: "Saved the project", status: "running", summary: "Working…", detail: null });
   const failed = describeToolReceipt({ toolName: "generate_render_visualisation", text: "Rendering is unavailable in this native build; use the web app.", failed: true });

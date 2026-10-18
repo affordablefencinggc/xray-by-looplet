@@ -1,12 +1,13 @@
-import { getCalibrationForSheet } from "./calibration.ts";
+import { getCalibrationForSheet, sourceBoundCalibrationIssue } from "./calibration.ts";
 import {
   createId,
+  type FenceRun,
   type FencingJob,
   type TakeoffAssignment,
   type TakeoffItem,
 } from "./domain.ts";
 import { measureSourceArea, measureSourcePerimeter } from "./sourceAreaMeasurement.ts";
-import { calculatePolylineDistanceM } from "./tracing.ts";
+import { calculatePolylineDistanceM, calculateRunLengths } from "./tracing.ts";
 
 /**
  * Named takeoff items and the totals they give.
@@ -36,6 +37,8 @@ export type TakeoffMeasurement = {
   reason: string | null;
   itemId: string | null;
 };
+
+const SAMPLE_QUANTITY_UNAVAILABLE = "This source is marked as a sample. Its illustrative measurements are not counted in this takeoff.";
 
 export class TakeoffItemError extends Error {
   constructor(message: string) {
@@ -70,35 +73,38 @@ function reasonFrom(error: unknown, fallback: string): string {
   return error instanceof Error && error.message ? error.message : fallback;
 }
 
-function sourceCalibrationIssue(job: FencingJob, sheet: number): string | null {
+function sourceCalibrationIssue(
+  job: FencingJob,
+  sheet: number,
+  sourceRef?: { documentId: string; sourceSha256: string } | null,
+  sourceReady = false,
+): string | null {
   const document = job.documents.find((entry) => entry.id === job.activeDocumentId);
   if (!document) return "Select an active source drawing before using this measurement.";
   if (document.source === "sample") return null;
   if (!document.sha256 || !/^[a-f0-9]{64}$/.test(document.sha256)) {
     return "The active source drawing has no verified file identity.";
   }
+  if (!sourceReady) return "Open and verify the matching original source drawing before using this measurement.";
+  if (sourceRef && (sourceRef.documentId !== document.id || sourceRef.sourceSha256 !== document.sha256)) {
+    return "This run is not bound to the active source drawing revision.";
+  }
+  if (sourceRef === null) return "This run is not bound to the active source drawing revision.";
   if (document.pageCount !== null && sheet >= document.pageCount) {
     return "This measurement is on a page outside the active source drawing.";
   }
   const calibration = getCalibrationForSheet(job.calibrations, sheet);
-  const candidate = calibration?.candidates.find((entry) => entry.id === calibration.selectedCandidateId);
-  if (
-    !calibration?.locked ||
-    calibration.coordinateSpace !== "source-page-v1" ||
-    !candidate ||
-    candidate.provenance.documentId !== document.id ||
-    candidate.source !== calibration.source ||
-    candidate.metresPerUnit !== calibration.metresPerUnit
-  ) {
-    return "Lock a calibration tied to the active source drawing before using this measurement.";
-  }
-  return null;
+  return sourceBoundCalibrationIssue(calibration, { sheet, documentId: document.id, sourceSha256: document.sha256 });
 }
 
-function annotationSourceIssue(job: FencingJob, annotation: SourceAnnotationRecord): string | null {
+function annotationSourceIssue(job: FencingJob, annotation: SourceAnnotationRecord, sourceReady: boolean): string | null {
   const document = job.documents.find((entry) => entry.id === job.activeDocumentId);
   if (!document) return "Select an active source drawing before using this measurement.";
   if (document.source === "sample") return null;
+  if (!sourceReady) return "Open and verify the matching original source drawing before using this measurement.";
+  if (annotation.coordinateSpace !== "source-page-v1" && annotation.kind === "marker") {
+    return "This marker was placed before its drawing's coordinates were verified.";
+  }
   if (
     annotation.coordinateSpace !== "source-page-v1" ||
     annotation.documentId !== document.id ||
@@ -110,7 +116,21 @@ function annotationSourceIssue(job: FencingJob, annotation: SourceAnnotationReco
   if (document.pageCount !== null && annotation.sheet >= document.pageCount) {
     return "This measurement is on a page outside the active source drawing.";
   }
-  return sourceCalibrationIssue(job, annotation.sheet);
+  return sourceCalibrationIssue(job, annotation.sheet, undefined, sourceReady);
+}
+
+function linkedGateIssue(job: FencingJob, run: FenceRun): string | null {
+  for (const gate of job.gates) {
+    if (gate.runId !== run.id) continue;
+    if (gate.sheet !== run.sheet) return "A linked gate is on a different source sheet than its run.";
+    if (
+      gate.sourceRef?.documentId !== run.sourceRef?.documentId ||
+      gate.sourceRef?.sourceSha256 !== run.sourceRef?.sourceSha256
+    ) {
+      return "A linked gate is not tied to the same drawing revision as its run.";
+    }
+  }
+  return null;
 }
 
 /** Everything on the active drawing that can be assigned, with what it is worth today. */
@@ -122,21 +142,118 @@ export function listTakeoffMeasurements(job: FencingJob, options: { sourceReady:
   const itemFor = (type: MeasurementEntityType, id: string) => assigned.get(assignmentKey(type, id)) ?? null;
   const out: TakeoffMeasurement[] = [];
 
+  // Central fail-closed boundary: sample runs, gates, and annotations may carry
+  // illustrative stored values. Do not surface them as takeoff measurements.
+  const activeDocuments = job.documents.filter((entry) => entry.id === job.activeDocumentId);
+  if (activeDocuments.length !== 1 || activeDocuments[0].source === "sample") {
+    const reason = activeDocuments.length === 1
+      ? SAMPLE_QUANTITY_UNAVAILABLE
+      : "Select one unambiguous active source drawing before using these measurements.";
+    const unavailable = (
+      entityType: MeasurementEntityType,
+      entityId: string,
+      label: string,
+      sheet: number,
+    ): TakeoffMeasurement => ({
+      entityType,
+      entityId,
+      label,
+      sheet,
+      kind: KIND_OF[entityType],
+      unit: UNIT_OF[KIND_OF[entityType]],
+      quantity: null,
+      reason,
+      itemId: itemFor(entityType, entityId),
+    });
+    for (const run of job.runs) out.push(unavailable("run", run.id, run.label, run.sheet));
+    for (const gate of job.gates) out.push(unavailable("gate", gate.id, gate.label, gate.sheet));
+    for (const annotation of job.annotations ?? []) {
+      if (annotation.kind === "angle") continue;
+      if (annotation.kind === "area") {
+        const label = annotation.label || "Area";
+        out.push(unavailable("area", annotation.id, label, annotation.sheet));
+        out.push(unavailable("perimeter", annotation.id, `${label} perimeter`, annotation.sheet));
+      } else {
+        out.push(unavailable(
+          annotation.kind === "marker" ? "marker" : "sketch",
+          annotation.id,
+          annotation.label || (annotation.kind === "marker" ? "Marker" : "Manual trace"),
+          annotation.sheet,
+        ));
+      }
+    }
+    return out;
+  }
+
   for (const run of job.runs) {
-    const authorityIssue = sourceCalibrationIssue(job, run.sheet);
-    const quantity = authorityIssue ? null : run.netLengthM ?? run.lengthM;
+    const authorityIssue = sourceCalibrationIssue(job, run.sheet, run.sourceRef ?? null, options.sourceReady) ?? linkedGateIssue(job, run);
+    let quantity: number | null = null;
+    let reason = authorityIssue;
+    if (!authorityIssue) {
+      const calibration = getCalibrationForSheet(job.calibrations, run.sheet);
+      if (!calibration) {
+        reason = "Lock a calibration for this sheet to measure the run.";
+      } else {
+        try {
+          const measured = calculateRunLengths(
+            run,
+            job.gates.filter((gate) => gate.runId === run.id),
+            calibration,
+          );
+          const persisted = [
+            { value: run.lengthM, expected: measured.netLengthM },
+            { value: run.grossLengthM, expected: measured.grossLengthM },
+            { value: run.gateDeductionM, expected: measured.gateDeductionM },
+            { value: run.netLengthM, expected: measured.netLengthM },
+          ];
+          const storedLengthsMatchGeometry = persisted.every(({ value, expected }) =>
+            value === undefined || (Number.isFinite(value) && Math.abs(value - expected) <= 1e-6));
+          if (!storedLengthsMatchGeometry) {
+            reason = "The stored run lengths do not match its current drawing geometry and linked gates. Recalculate the run before using this measurement.";
+          } else {
+            quantity = measured.netLengthM;
+            reason = null;
+          }
+        } catch (error) {
+          reason = reasonFrom(error, "This run cannot be measured from its current geometry.");
+        }
+      }
+    }
     out.push({
       entityType: "run", entityId: run.id, label: run.label, sheet: run.sheet, kind: "length", unit: "m",
-      quantity: Number.isFinite(quantity) ? quantity : null,
-      reason: authorityIssue ?? (Number.isFinite(quantity) ? null : "This run has no measured length."),
+      quantity: quantity !== null && Number.isFinite(quantity) ? quantity : null,
+      reason: reason ?? (quantity !== null && Number.isFinite(quantity) ? null : "This run has no measured length."),
       itemId: itemFor("run", run.id),
     });
   }
 
   for (const gate of job.gates) {
+    const document = job.documents.find((entry) => entry.id === job.activeDocumentId);
+    const linkedRun = gate.runId ? job.runs.find((run) => run.id === gate.runId) : null;
+    const pairIssue = gate.runId && !linkedRun
+      ? "This gate is linked to a run that is no longer available."
+      : linkedRun && gate.sheet !== linkedRun.sheet
+        ? "This gate and its run are on different source sheets."
+        : linkedRun && (
+          gate.sourceRef?.documentId !== linkedRun.sourceRef?.documentId ||
+          gate.sourceRef?.sourceSha256 !== linkedRun.sourceRef?.sourceSha256
+        )
+          ? "This gate is not tied to the same drawing revision as its run."
+          : null;
+    const issue = pairIssue ?? (!document
+      ? "Select an active source drawing before using this measurement."
+      : document.source === "sample"
+        ? null
+        : !options.sourceReady
+          ? "Open and verify the matching original source drawing before using this measurement."
+          : !document.sha256 || gate.sourceRef?.documentId !== document.id || gate.sourceRef.sourceSha256 !== document.sha256
+          ? "This gate is not bound to the active source drawing revision."
+          : document.pageCount !== null && gate.sheet >= document.pageCount
+            ? "This measurement is on a page outside the active source drawing."
+            : null);
     out.push({
       entityType: "gate", entityId: gate.id, label: gate.label, sheet: gate.sheet, kind: "count", unit: "ea",
-      quantity: 1, reason: null, itemId: itemFor("gate", gate.id),
+      quantity: issue ? null : 1, reason: issue, itemId: itemFor("gate", gate.id),
     });
   }
 
@@ -156,7 +273,7 @@ function measureAnnotation(
   if (annotation.kind === "angle") return [];
   if (annotation.kind === "marker") {
     // A marker is one placed point. It counts only when placed on verified source coordinates.
-    const issue = annotationSourceIssue(job, annotation);
+    const issue = annotationSourceIssue(job, annotation, sourceReady);
     const verified = !issue && annotation.coordinateSpace === "source-page-v1" && annotation.sourceSha256 !== null;
     return [{
       entityType: "marker", entityId: annotation.id, label: annotation.label || "Marker", sheet: annotation.sheet,
@@ -190,7 +307,7 @@ function measureAnnotation(
     entityType: "sketch" as const, entityId: annotation.id, label: annotation.label || "Manual trace",
     sheet: annotation.sheet, kind: "length" as const, unit: "m" as const, itemId: itemFor("sketch", annotation.id),
   };
-  const authorityIssue = annotationSourceIssue(job, annotation);
+  const authorityIssue = annotationSourceIssue(job, annotation, sourceReady);
   if (authorityIssue) return [{ ...base, quantity: null, reason: authorityIssue }];
   const calibration = getCalibrationForSheet(job.calibrations, annotation.sheet);
   if (!calibration) return [{ ...base, quantity: null, reason: "Lock a calibration for this sheet to measure the trace." }];

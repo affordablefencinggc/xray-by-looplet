@@ -3,11 +3,13 @@ import { beforeEach, describe, it } from "node:test";
 import { createUnverifiedCalibration } from "./calibration.ts";
 import { createDefaultJob, type FencingJob } from "./domain.ts";
 import { useStudio } from "./store.ts";
+import { verifiedPlanRuntime } from "./testPlanRuntime.ts";
 
 const provenance = {
   method: "store-test",
   evidence: "A scale explicitly supplied by the estimator for this test.",
   documentId: "doc-test",
+  sourceSha256: "a".repeat(64),
 };
 
 type Transform = { a: number; b: number; c: number; d: number; e: number; f: number };
@@ -15,7 +17,7 @@ const IDENTITY: Transform = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 };
 
 function sourceJob(transform: Transform = IDENTITY): FencingJob {
   const job = createDefaultJob("2026-09-04T00:00:00.000Z");
-  job.documents[0] = { ...job.documents[0], id: "doc-test", pageCount: 1, source: "web" };
+  job.documents[0] = { ...job.documents[0], id: "doc-test", pageCount: 1, source: "web", sha256: "a".repeat(64) };
   job.activeDocumentId = "doc-test";
   job.calibrations = [
     { ...createUnverifiedCalibration(0), coordinateSpace: "source-page-v1" as const, transform },
@@ -27,7 +29,7 @@ function sourceJob(transform: Transform = IDENTITY): FencingJob {
 function lockedStore(transform: Transform = IDENTITY, metresPerUnit = 0.5) {
   const job = sourceJob(transform);
   useStudio.setState({
-    job, sheet: 0, currentCalibration: job.calibrations[0], scaleM: 1,
+    job, ...verifiedPlanRuntime(job), sheet: 0, currentCalibration: job.calibrations[0], scaleM: 1,
     calibrationCapture: null, calibrationError: null, traceError: null,
     pending: [], markups: [], selectedRunId: null, tool: "none",
   });

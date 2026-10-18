@@ -13,6 +13,7 @@ import { sourceViewport, canvasToSource, sourceToCanvas } from "./documentViewpo
 import { useStudio } from "./store.ts";
 import { createDefaultJob } from "./domain.ts";
 import { createUnverifiedCalibration } from "./calibration.ts";
+import { verifiedPlanRuntime } from "./testPlanRuntime.ts";
 
 describe("Precision scope interaction", () => {
   it("maps translated/scaled pointers through an edge-clamped lens before the source transform, independently of DPR", () => {
@@ -100,11 +101,13 @@ describe("Precision scope interaction", () => {
   });
   it("commits inverse-mapped source points into real measured runs and sketches with the original locked scale", () => {
     const job = createDefaultJob("2026-09-05T00:00:00Z");
-    job.documents[0] = { ...job.documents[0], id: "scope-source", source: "web", pageCount: 1 };
+    const sourceSha256 = "a".repeat(64);
+    job.documents[0] = { ...job.documents[0], id: "scope-source", source: "web", pageCount: 1, sha256: sourceSha256 };
     job.activeDocumentId = "scope-source";
     job.calibrations = [{ ...createUnverifiedCalibration(0), coordinateSpace: "source-page-v1" }];
     useStudio.setState({
       job,
+      ...verifiedPlanRuntime(job),
       sheet: 0,
       currentCalibration: job.calibrations[0],
       calibrationCapture: null,
@@ -125,6 +128,7 @@ describe("Precision scope interaction", () => {
           method: "test",
           evidence: "Explicit deterministic scale",
           documentId: "scope-source",
+          sourceSha256,
         },
       });
     useStudio.getState().lockCurrentCalibration();

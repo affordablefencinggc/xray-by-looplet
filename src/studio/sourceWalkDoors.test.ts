@@ -1,12 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import fs from "node:fs";
 import * as THREE from "three";
 import { prepareSourceWalkDoors } from "./sourceWalkDoors.ts";
-import type { SourceBuilding } from "./sourceBuilding.ts";
+import { createSyntheticWalkBuilding } from "./testFixtures/syntheticWalkBuilding.ts";
 
-test("fixture leaves retain glazing and moving mullions while door jambs remain fixed", () => {
-  const model = JSON.parse(fs.readFileSync("public/models/fixture/source-building.json", "utf8")) as SourceBuilding;
+test("synthetic door leaves retain moving mullions while jambs stay fixed", () => {
+  const model = createSyntheticWalkBuilding();
   const scene = new THREE.Scene(), meshes = new Map<string, THREE.Mesh>();
   for (const part of model.objects) {
     const geometry = new THREE.BufferGeometry();

@@ -53,6 +53,19 @@ function toolEntries(entries: readonly CapturedEntry[]): CapturedEntry[] {
   return entries.filter(entry => entry && entry.kind === "tool" && !RUNNING.test(String(entry.text ?? "").trim()));
 }
 
+/** Failed JSON bodies can still have a success-shaped schema, so never summarize their fields. */
+function hasStructuredResult(text: string): boolean {
+  let body = text.trim();
+  if (body.startsWith("App preflight (not a model call)\n")) body = body.slice("App preflight (not a model call)\n".length).trimStart();
+  else if (body.startsWith("App preflight: ")) body = body.slice("App preflight: ".length).trimStart();
+  return body.startsWith("{") || body.startsWith("[");
+}
+
+/** Keep useful prose failures, but never persist a failed numeric/measurement summary. */
+function hasQuantityLikeText(summary: string): boolean {
+  return /\d|\b(?:quantity|quantities|length|area|volume|perimeter|mass|metres?|meters?|millimetres?|millimeters?|centimetres?|centimeters?|kilometres?|kilometers?|square|cubic)\b/i.test(summary);
+}
+
 /**
  * Receipts in the shape summariseTurn reads. Every result, failed or not, goes through
  * summariseReceipt: toolReceipt.ts:1 guarantees the chat never shows JSON or raw tool output, and
@@ -72,7 +85,8 @@ function receiptsFrom(tools: readonly CapturedEntry[]): ContextReceipt[] {
     const tool = String(entry.toolName ?? "tool");
     const text = String(entry.text ?? "");
     const said = summariseReceipt(tool, text).trim();
-    const summary = said || (entry.failed ? `${tool} failed` : "");
+    const failedResultHasMeasurements = entry.failed && (hasStructuredResult(text) || hasQuantityLikeText(said));
+    const summary = failedResultHasMeasurements ? `${tool} failed` : said || (entry.failed ? `${tool} failed` : "");
     if (!summary) continue;
     receipts.push({ tool, summary, ok: entry.failed ? false : true });
   }

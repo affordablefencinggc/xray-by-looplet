@@ -34,6 +34,8 @@ export type AppTool = { name: string; description: string; inputSchema: { type: 
 export const APP_PANES = ["overview", "sheets", "measure", "sketch", "components", "model", "render", "review", "cost", "proof"] as const;
 type AppState = {
   activePlanBinary?: import('../documentContract.ts').PlanBinary | null;
+  activePlanProjectId?: string | null;
+  assetReadiness?: { document: { state: string; message: string | null }; photos: Record<string, unknown> };
   job: Pick<FencingJob, "id" | "name" | "revision" | "documents" | "activeDocumentId" | "annotations" | "runs" | "gates" | "calibrations" | "photos">;
   pane: Pane; sheet: number; hydrationStatus: string; persistenceHydrated: boolean; persistenceRecoveryBlocked: boolean;
   persistenceError: string | null; lastSavedJobRevision: number | null;
@@ -361,9 +363,15 @@ export function createAppTools(port: AppToolPort): AppTool[] {
       const { storageKey: _key, ...rest } = result;
       return text(rest);
     }),
-    tool("read_takeoff_evidence", "Read calibration state, measured traces (with lengths, review status and missing specification fields), located items and readiness blockers per source sheet from the live project record. Optional sheet index narrows the result. Read-only; no quantities are invented.", objectSchema({ expectedJobId: id, sheet: { type: "integer", minimum: 0, maximum: 9999 } }, ["expectedJobId"]), async input => {
+    tool("read_takeoff_evidence", "Read calibration state, source-bound measured traces (with verified lengths or a reason they are withheld), review status, located items and readiness blockers per source sheet from the live project record. Bundled sample quantities are withheld as illustrative only. Optional sheet index narrows the result. Read-only; no quantities are invented.", objectSchema({ expectedJobId: id, sheet: { type: "integer", minimum: 0, maximum: 9999 } }, ["expectedJobId"]), async input => {
       const args = takeoffReadSchema.parse(input), state = await port.getState(); checkProject(state, args.expectedJobId);
-      return text(describeTakeoffEvidence(state.job as FencingJob, args.sheet));
+      const document = state.job.documents.find(entry => entry.id === state.job.activeDocumentId);
+      const sourceReady = document?.source !== "sample" && Boolean(
+        document?.sha256 && state.activePlanProjectId === state.job.id &&
+        state.activePlanBinary?.documentId === document.id && state.activePlanBinary.sha256 === document.sha256 &&
+        state.assetReadiness?.document.state === "ready",
+      );
+      return text(describeTakeoffEvidence(state.job as FencingJob, args.sheet, sourceReady));
     }),
     tool("read_price_books", "Read this project's imported price books: names, archived state, revisions with row counts and supplier metadata, and the number of priced worksheet lines. Rate rows are not listed; nothing is a quote.", objectSchema({ expectedJobId: id }), async input => {
       const args = sheetReadSchema.parse(input), state = await port.getState(); checkProject(state, args.expectedJobId);
@@ -393,12 +401,12 @@ export function createAppTools(port: AppToolPort): AppTool[] {
       if (!port.takeoff) throw Error("Takeoff tools are unavailable in this session.");
       return text(traceRun(port.takeoff, args));
     }),
-    tool("review_takeoff_item", "Currently unavailable to the assistant: the internal-draft authority gate blocks this tool. Its underlying UI operation can approve or reject one measured run or located item on behalf of a named human reviewer (actor must be the person's name as they gave it; never invent one). Needs the item's own revision from read_takeoff_evidence. The note records that the decision was made through the Live assistant. Refuses the bundled sample. Does not verify scale, source or specification; blockers are reported alongside.", objectSchema({ ...bound, kind: { enum: ["run", "gate"] }, id, expectedItemRevision: { type: "integer", minimum: 1 }, decision: { enum: ["approve", "reject"] }, actor: { type: "string", minLength: 1, maxLength: 120 }, note: { type: "string", maxLength: 1000 } }, ["expectedJobId", "expectedRevision", "kind", "id", "expectedItemRevision", "decision", "actor"]), async input => {
+    tool("review_takeoff_item", "Currently unavailable to the assistant: the internal-draft authority gate blocks this tool. Its underlying UI operation can approve or reject one measured run or located item on behalf of a named human reviewer (actor must be the person's name as they gave it; never invent one). Needs the item's own revision from read_takeoff_evidence. The note records that the decision was made through the Live assistant. Refuses the bundled sample. Approval requires the exact source bytes to be loaded and the item to match that source; calibration and specification status remain separate blockers.", objectSchema({ ...bound, kind: { enum: ["run", "gate"] }, id, expectedItemRevision: { type: "integer", minimum: 1 }, decision: { enum: ["approve", "reject"] }, actor: { type: "string", minLength: 1, maxLength: 120 }, note: { type: "string", maxLength: 1000 } }, ["expectedJobId", "expectedRevision", "kind", "id", "expectedItemRevision", "decision", "actor"]), async input => {
       const args = reviewTakeoffItemSchema.parse(input); checkProject(await port.getState(), args.expectedJobId, args.expectedRevision);
       if (!port.takeoff) throw Error("Takeoff tools are unavailable in this session.");
       return text(reviewTakeoffItem(port.takeoff, args));
     }),
-    tool("remove_takeoff_trace", "Remove one measured run and the located items placed on it, with the run's current revision. The source drawing, calibration and photos are untouched; Measure-pane undo remains available.", objectSchema({ ...bound, runId: id, expectedItemRevision: { type: "integer", minimum: 1 } }), async input => {
+    tool("remove_takeoff_trace", "Remove one measured run and the located items placed on it, with the run's current revision. The source drawing, calibration and photos are untouched. Any quantity is reported only if the exact matching source bytes were loaded and verified; Measure-pane undo requires those matching bytes.", objectSchema({ ...bound, runId: id, expectedItemRevision: { type: "integer", minimum: 1 } }), async input => {
       const args = removeTraceSchema.parse(input); checkProject(await port.getState(), args.expectedJobId, args.expectedRevision);
       if (!port.takeoff) throw Error("Takeoff tools are unavailable in this session.");
       return text(removeTrace(port.takeoff, args));

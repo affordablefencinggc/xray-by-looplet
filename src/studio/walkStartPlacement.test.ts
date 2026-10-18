@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
-import fs from "node:fs";
 import { test } from "node:test";
 import * as THREE from "three";
 import { parseSourceBuilding, type BuildingPart, type SourceBuilding } from "./sourceBuilding.ts";
 import { assessWalkStart, listWalkFloors, recommendWalkStarts } from "./walkStartPlacement.ts";
+import { createSyntheticWalkBuilding } from "./testFixtures/syntheticWalkBuilding.ts";
 
-const model = parseSourceBuilding(JSON.parse(fs.readFileSync(new URL("../../public/models/fixture/source-building.json", import.meta.url), "utf8")));
+const model = createSyntheticWalkBuilding();
 const original = JSON.stringify(model);
-test("fixture recommends real clear room starts on both floors with canonical camera heading", () => {
+test("synthetic building recommends clear room starts on both floors with canonical camera heading", () => {
   const material = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide });
   const meshes = model.objects.filter(p => p.category !== "room").map(part => {
     const geometry = new THREE.BufferGeometry(); geometry.setAttribute("position", new THREE.Float32BufferAttribute(part.positions, 3)); geometry.setIndex(part.indices);
@@ -15,7 +15,7 @@ test("fixture recommends real clear room starts on both floors with canonical ca
   });
   try {
     assert.deepEqual(listWalkFloors(model).map(f => f.id), ["ground", "upper"]);
-    for (const [floor, room, height] of [["ground", "lounge", .015], ["upper", "bed1", 3.135]] as const) {
+    for (const [floor, room, height] of [["ground", "synthetic-lounge", .015], ["upper", "synthetic-bed1", 3.135]] as const) {
       const starts = recommendWalkStarts(model, floor); assert.ok(starts.length >= 2);
       assert.equal(starts[0].supportId, room); assert.equal(starts[0].elevation, height);
       assert.equal(new Set(starts.map(p => p.supportId)).size, starts.length);
@@ -62,7 +62,7 @@ test("unsupported levels, missing elevation and invalid geometry fail without in
   assert.equal(assessWalkStart(scene([{ ...slab, indices: [0, 1, 99999] }]), "ground", { x: 1, z: 1 }).ok, false);
   assert.equal(assessWalkStart(scene([box("roof-only", "roof", 0, 3, 0, 10, .2, 10)]), "ground", { x: 0, z: 0 }).ok, false);
 });
-test("actual supporting stepdown elevation is retained and cramped spaces refuse a blank-wall start", () => {
+test("synthetic supporting stepdown elevation is retained and cramped spaces refuse a blank-wall start", () => {
   const lower = box("stepdown", "room", 0, -.17, 0, 5, .2, 5);
   const result = assessWalkStart(scene([lower]), "ground", { x: 0, z: 0 });
   assert.ok(result.ok); if (result.ok) assert.ok(Math.abs(result.placement.elevation + .07) < 1e-6);

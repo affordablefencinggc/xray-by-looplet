@@ -3,6 +3,7 @@ import { beforeEach, describe, it } from "node:test";
 import { createTwoPointCalibrationCandidate, createUnverifiedCalibration, lockCalibration } from "./calibration.ts";
 import { createDefaultJob, type FencingJob } from "./domain.ts";
 import { TRACE_HISTORY_LIMIT, useStudio } from "./store.ts";
+import { verifiedPlanRuntime } from "./testPlanRuntime.ts";
 
 function lockedCalibration() {
   const base = createUnverifiedCalibration(0);
@@ -13,7 +14,12 @@ function lockedCalibration() {
     distance: { value: 10, unit: "m" },
     transform: base.transform,
     confidence: 1,
-    provenance: { method: "two-point", evidence: "Verified site dimension", documentId: "doc-trace" },
+    provenance: {
+      method: "two-point",
+      evidence: "Verified site dimension",
+      documentId: "doc-trace",
+      sourceSha256: "c".repeat(64),
+    },
   });
   // These points are intrinsic source-page units, with ten units calibrated to ten metres.
   return lockCalibration({ ...base, coordinateSpace: "source-page-v1", candidates: [candidate] });
@@ -21,7 +27,7 @@ function lockedCalibration() {
 
 function traceJob(): FencingJob {
   const job = createDefaultJob("2026-09-04T00:00:00.000Z");
-  job.documents[0] = { ...job.documents[0], id: "doc-trace", source: "web" };
+  job.documents[0] = { ...job.documents[0], id: "doc-trace", source: "web", sha256: "c".repeat(64) };
   job.activeDocumentId = "doc-trace";
   job.calibrations = [lockedCalibration()];
   return job;
@@ -31,6 +37,7 @@ function resetStore() {
   const job = traceJob();
   useStudio.setState({
     job,
+    ...verifiedPlanRuntime(job),
     sheet: 0,
     currentCalibration: job.calibrations[0],
     scaleM: 1,
@@ -60,7 +67,7 @@ function createPolyline() {
 describe("studio editable tracing store", () => {
   beforeEach(resetStore);
 
-  for (const operation of ["move", "remove", "undo", "redo"] as const) {
+  for (const operation of ["move", "undo", "redo"] as const) {
     it(`preserves legacy target-page geometry during cross-page ${operation}`, () => {
       const run = createPolyline();
       if (operation === "undo" || operation === "redo") {
@@ -75,13 +82,30 @@ describe("studio editable tracing store", () => {
       useStudio.setState({ job, sheet: 1, currentCalibration: current });
       const before = JSON.stringify(job);
       if (operation === "move") useStudio.getState().moveRunVertex(run.id, 1, { x: 4, y: 0 });
-      if (operation === "remove") useStudio.getState().removeRun(run.id);
       if (operation === "undo") useStudio.getState().undoTrace();
       if (operation === "redo") useStudio.getState().redoTrace();
       assert.equal(JSON.stringify(useStudio.getState().job), before, "the target legacy sheet must remain byte-identical");
       assert.match(useStudio.getState().traceError ?? "", /legacy|source.page/i);
     });
   }
+
+  it("allows deletion of stale source-bound evidence from another selected page without changing calibration", () => {
+    const run = createPolyline();
+    const job = structuredClone(useStudio.getState().job);
+    delete job.calibrations[0].coordinateSpace;
+    job.documents[0].pageCount = 2;
+    job.calibrations.push({ ...lockedCalibration(), sheet: 1 });
+    useStudio.setState({ job, sheet: 1, currentCalibration: job.calibrations[1] });
+    const calibrationsBefore = JSON.stringify(job.calibrations);
+    const revisionBefore = job.revision;
+
+    useStudio.getState().removeRun(run.id);
+
+    assert.equal(useStudio.getState().job.runs.some((entry) => entry.id === run.id), false);
+    assert.equal(JSON.stringify(useStudio.getState().job.calibrations), calibrationsBefore);
+    assert.equal(useStudio.getState().job.revision, revisionBefore + 1);
+    assert.equal(useStudio.getState().traceError, null);
+  });
   it("permits a current-source target while preserving unrelated legacy page evidence", () => {
     const old = createPolyline();
     const job = structuredClone(useStudio.getState().job);
@@ -142,6 +166,35 @@ describe("studio editable tracing store", () => {
     assert.match(useStudio.getState().traceError ?? "", /stale/i);
     assert.equal(useStudio.getState().traceUndoStack.length, historyBefore);
     assert.equal(useStudio.getState().job.runs[0].revision, 4);
+  });
+
+  it("preserves but refuses to edit a run after the active document ID is reused for changed bytes", () => {
+    const run = createPolyline();
+    const beforePoints = structuredClone(run.points);
+    const nextJob = structuredClone(useStudio.getState().job);
+    nextJob.documents[0] = { ...nextJob.documents[0], sha256: "d".repeat(64) };
+    useStudio.setState({ job: nextJob });
+
+    useStudio.getState().moveRunVertex(run.id, 1, { x: 4, y: 0 });
+
+    const state = useStudio.getState();
+    assert.deepEqual(state.job.runs[0].points, beforePoints);
+    assert.equal(state.job.runs[0].sourceRef?.sourceSha256, "c".repeat(64));
+    assert.match(state.traceError ?? "", /matching original source drawing/i);
+  });
+
+  it("refuses trace edits when the locked calibration no longer matches its source revision", () => {
+    const run = createPolyline();
+    const beforePoints = structuredClone(run.points);
+    const job = structuredClone(useStudio.getState().job);
+    job.calibrations[0].candidates[0].provenance.sourceSha256 = "d".repeat(64);
+    useStudio.setState({ job });
+
+    useStudio.getState().moveRunVertex(run.id, 1, { x: 4, y: 0 });
+
+    const state = useStudio.getState();
+    assert.deepEqual(state.job.runs[0].points, beforePoints);
+    assert.match(state.traceError ?? "", /different source revision/i);
   });
 
   it("projects gate edits, deducts width, and restores them with undo and redo", () => {

@@ -46,6 +46,8 @@ import { QsMeasuredGeometryScope } from "./industries/quantity-surveying/QsMeasu
 import { qsMeasuredGeometry } from "./industries/quantity-surveying/qsMeasuredGeometry";
 import { SourceAreaEditor } from "./SourceAreaEditor";
 import { measureSourceArea, measureSourcePerimeter } from "./sourceAreaMeasurement";
+import { listTakeoffMeasurements } from "./takeoffItems.ts";
+import { MarkupQuantity, markupQuantityMeasurements } from "./MarkupQuantity.tsx";
 import { invalidateModelViews } from "./modelViewSnapshot";
 import { SourceBuildingViewer } from "./SourceBuildingViewer";
 import { SourceModelViewer } from "./SourceModelViewer";
@@ -444,6 +446,16 @@ function MeasurePane() {
   const legacyReadOnly=calibration.coordinateSpace !== "source-page-v1" && (calibration.candidates.length>0 || calibration.locked || s.job.runs.some(run=>run.sheet===s.sheet) || s.job.gates.some(gate=>gate.sheet===s.sheet));
   const selectedRunRecord = s.selectedRunId ? s.job.runs.find((run) => run.id === s.selectedRunId) ?? null : null;
   const selectedRun = selectedRunRecord ? editableRun(selectedRunRecord) : null;
+  const activeDocument = s.job.documents.find((document) => document.id === s.job.activeDocumentId) ?? null;
+  const sourceIdentityReady = activeDocument?.source === "sample" || Boolean(
+    activeDocument?.sha256 && s.activePlanProjectId === s.job.id &&
+    s.activePlanBinary?.documentId === activeDocument.id &&
+    s.activePlanBinary.sha256 === activeDocument.sha256 && s.assetReadiness.document.state === "ready",
+  );
+  const takeoffMeasurements = listTakeoffMeasurements(s.job, { sourceReady: sourceReady && sourceIdentityReady });
+  const selectedRunMeasurement = selectedRunRecord
+    ? takeoffMeasurements.find((measurement) => measurement.entityType === "run" && measurement.entityId === selectedRunRecord.id)
+    : null;
   return (
     <div className="measure-workspace">
       <div className="measure-main-column">
@@ -508,7 +520,7 @@ function MeasurePane() {
         <SourceAreaEditor sourceReady={sourceReady && !legacyReadOnly} editing={editMode === "move"} onEdit={() => { s.setTool("none"); setEditMode("move"); }} />
         <TakeoffItemsPanel />
       </div>
-      <fieldset className="measure-inspector-boundary" disabled={!sourceReady || legacyReadOnly}><MeasureInspector selectedRun={selectedRun} sourceReady={sourceReady} legacyReadOnly={legacyReadOnly} editMode={editMode} onEditModeChange={(mode) => { s.setTool("none"); setEditMode(mode); }} /></fieldset>
+      <fieldset className="measure-inspector-boundary" disabled={!sourceReady || legacyReadOnly}><MeasureInspector selectedRun={selectedRun} sourceReady={sourceReady} legacyReadOnly={legacyReadOnly} editMode={editMode} onEditModeChange={(mode) => { s.setTool("none"); setEditMode(mode); }} verifiedRunQuantity={selectedRunMeasurement?.quantity ?? null} runQuantityReason={selectedRunMeasurement?.reason ?? null} /></fieldset>
     </div>
   );
 }
@@ -521,7 +533,7 @@ function placedGate(gate: GateRecord): PlacedGate {
   return { ...gate, revision: gate.revision ?? 1, segmentIndex: gate.segmentIndex ?? null, segmentT: gate.segmentT ?? null };
 }
 
-function MeasureInspector({ selectedRun, sourceReady = false, legacyReadOnly = false, editMode, onEditModeChange }: { selectedRun: EditableFenceRun | null; sourceReady?: boolean; legacyReadOnly?: boolean; editMode: TraceEditMode; onEditModeChange: (mode: TraceEditMode) => void }) {
+function MeasureInspector({ selectedRun, sourceReady = false, legacyReadOnly = false, editMode, onEditModeChange, verifiedRunQuantity, runQuantityReason }: { selectedRun: EditableFenceRun | null; sourceReady?: boolean; legacyReadOnly?: boolean; editMode: TraceEditMode; onEditModeChange: (mode: TraceEditMode) => void; verifiedRunQuantity?: number | null; runQuantityReason?: string | null }) {
   const s = useStudio();
   const [distanceValue, setDistanceValue] = useState("");
   const [unit, setUnit] = useState<CalibrationInputUnit>("m");
@@ -577,6 +589,8 @@ function MeasureInspector({ selectedRun, sourceReady = false, legacyReadOnly = f
       {s.tool !== "none" ? <p className="text-xs text-muted" role="status">Drawing tool active; choose an edit mode to leave drawing.</p> : null}
       <TraceEditorPanel
         selectedRun={selectedRun}
+        verifiedRunQuantity={verifiedRunQuantity}
+        runQuantityReason={runQuantityReason}
         selectedGate={selectedGate}
         selectedVertexIndex={s.selectedVertexIndex}
         editMode={editMode}
@@ -606,7 +620,7 @@ function MeasureInspector({ selectedRun, sourceReady = false, legacyReadOnly = f
         onRemoveGate={(gateId) => s.removeGate(gateId)}
       />
       {editMode === "insert" && s.tool === "none" ? <p className="text-xs text-muted">Select a vertex, then use Insert after to add a midpoint next to it.</p> : null}
-      {selectedRun ? <SpecificationPanel run={selectedRun} onUpdate={s.updateRunSpecification} error={s.photoError} quantity={constructionRunQuantity(s.job, selectedRun, s.persistenceHydrated && s.assetReadiness.document.state === "ready")} /> : (
+      {selectedRun ? <SpecificationPanel run={selectedRun} onUpdate={s.updateRunSpecification} error={s.photoError} quantity={constructionRunQuantity(s.job, selectedRun, hasVerifiedActivePlanIdentity(s))} /> : (
         <section className="inspector-empty"><span className="eyebrow">Run specification</span><strong>Select a run</strong><p>Choose a measured run on the plan to record the construction evidence required for review.</p></section>
       )}
       <section className="measure-photo-summary">
@@ -1693,16 +1707,35 @@ function Row({ a, b }: { a: string; b: string }) {
   );
 }
 
+function hasVerifiedActivePlanIdentity(state: ReturnType<typeof useStudio.getState>): boolean {
+  const document = state.job.documents.find((entry) => entry.id === state.job.activeDocumentId);
+  return Boolean(
+    state.persistenceHydrated && document && document.source !== "sample" && document.sha256 &&
+    state.activePlanProjectId === state.job.id &&
+    state.activePlanBinary?.documentId === document.id &&
+    state.activePlanBinary.sha256 === document.sha256 &&
+    state.assetReadiness.document.state === "ready",
+  );
+}
+
 function MarkupList() {
   const s = useStudio();
+  const activeDocument = s.job.documents.find((document) => document.id === s.job.activeDocumentId) ?? null;
+  const sourceReady = activeDocument?.source === "sample" || Boolean(
+    activeDocument?.sha256 && s.activePlanProjectId === s.job.id &&
+    s.activePlanBinary?.documentId === activeDocument.id &&
+    s.activePlanBinary.sha256 === activeDocument.sha256 && s.assetReadiness.document.state === "ready",
+  );
+  const takeoffMeasurements = listTakeoffMeasurements(s.job, { sourceReady });
   if (!s.markups.length) return <p className="text-muted">No markups yet.</p>;
   return (
     <ul className="space-y-1">
       {s.markups.map((m) => {
         const area = m.kind === "area" ? s.job.annotations?.find(entry => entry.id === m.id && entry.measurement) : null;
-        const quantity = area ? measureSourceArea(s.job, area, s.assetReadiness.document.state === "ready") : null;
+        const quantity = area ? measureSourceArea(s.job, area, sourceReady) : null;
         const outline = m.kind === "area" ? s.job.annotations?.find(entry => entry.id === m.id) : undefined;
-        const edge = outline ? measureSourcePerimeter(s.job, outline, s.assetReadiness.document.state === "ready") : null;
+        const edge = outline ? measureSourcePerimeter(s.job, outline, sourceReady) : null;
+        const measuredQuantities = markupQuantityMeasurements(m, takeoffMeasurements);
         return (
         <li key={m.id} className="flex justify-between rounded-xl bg-card px-3 py-2">
           <span>
@@ -1710,9 +1743,13 @@ function MarkupList() {
             {edge?.value != null ? <span className="text-muted"> · perimeter {edge.value.toFixed(2)} m</span> : null}
           </span>
           <span>
-            {area ? quantity?.value === null ? "Unverified area" : `${quantity?.value} m²` : <>{(m.kind === "length"
-              ? s.job.runs.find((run) => run.id === m.id)?.netLengthM ?? m.value
-              : m.value).toFixed(m.kind === "count" || m.kind === "marker" ? 0 : m.kind === "angle" ? 1 : 2)} {m.unit}</>}
+            <MarkupQuantity
+              markup={m}
+              sourceReady={sourceReady}
+              lengthQuantity={measuredQuantities.lengthQuantity}
+              areaQuantity={quantity?.value ?? null}
+              countQuantity={measuredQuantities.countQuantity}
+            />
             <button type="button" className="pill ml-2" aria-label={`Remove ${m.label}`} title={`Remove ${m.label}`}
               onClick={() => { if (window.confirm(`Remove ${m.label} from sheet ${m.sheet + 1}? Its measurement and any linked gate or review decision go with it.`)) s.removeMarkup(m.id); }}>
               ×
@@ -2027,7 +2064,7 @@ function CostPane() {
         <header className="specification-heading-row"><div><span className="eyebrow">Measured geometry</span><h2>General construction quantities</h2></div></header>
         <p>Gross quantities by run. Openings, overlap and waste are not deducted. Review assembly rules, material specifications and unit conversions before ordering.</p>
         {generalRuns.map((run) => {
-          const quantity = constructionRunQuantity(s.job, run, s.persistenceHydrated && s.assetReadiness.document.state === "ready");
+          const quantity = constructionRunQuantity(s.job, run, hasVerifiedActivePlanIdentity(s));
           return <div className="specification-group" key={run.id}>
             <strong>{run.label}: {quantity.value === null ? "Quantity unavailable" : `${Number(quantity.value.toPrecision(10))} ${quantity.unit}`}</strong>
             <p>{quantity.reason ?? quantity.formula}</p>

@@ -8,6 +8,7 @@ import { createDefaultJob, createGateSpecification, createId, createNewRunSpecif
 import { appendJobRevision, applyEvidenceCommand, type EvidenceCommand, type RevisionDescriptor } from "../evidenceCommands.ts";
 import { createEditableRun, migrateTraceState, placeGateOnRun, type TraceState } from "../tracing.ts";
 import { useStudio } from "../store.ts";
+import { verifiedPlanRuntime } from "../testPlanRuntime.ts";
 import {
   BUSY_MEASURE_PANE_REFUSAL, LOCK_REQUIRED_MESSAGE, SAMPLE_SOURCE_REFUSAL, calibrateSheet, calibrateSheetSchema, removeTrace, removeTraceSchema, reviewTakeoffItem, reviewTakeoffItemSchema, traceRun, traceRunSchema,
   type TakeoffPort, type TakeoffState, LOCKED_CALIBRATION_REFUSAL } from "./takeoffTools.ts";
@@ -52,7 +53,7 @@ function fakePort(job: FencingJob, options: { autosave?: boolean } = {}) {
   const review = (command: EvidenceCommand) => { try { set({ job: applyEvidenceCommand(get().job, command), traceError: null }); } catch (error) { set({ traceError: message(error) }); } };
   const metricTool = (tool: TakeoffState["tool"]) => tool === "length" || tool === "area" || tool === "sketch";
   state = {
-    job, sheet: 0, currentCalibration: calibrationFor(job, 0), calibrationCapture: null, calibrationError: null, traceError: null, photoError: null, tool: "none", pending: [], selectedRunId: null,
+    job, ...verifiedPlanRuntime(job), sheet: 0, currentCalibration: calibrationFor(job, 0), calibrationCapture: null, calibrationError: null, traceError: null, photoError: null, tool: "none", pending: [], selectedRunId: null,
     hydrationStatus: "ready", persistenceHydrated: true, persistenceRecoveryBlocked: false, persistenceError: null, lastSavedJobRevision: job.revision,
     setSheet: sheet => {
       const s = get(), doc = s.job.documents.find(d => d.id === s.job.activeDocumentId), safe = Math.max(0, Math.min((doc?.pageCount ?? 1) - 1, sheet));
@@ -62,7 +63,8 @@ function fakePort(job: FencingJob, options: { autosave?: boolean } = {}) {
     startCalibrationCapture: () => {
       const s = get();
       if (legacy(s.job, s.sheet)) { fail("Legacy source coordinates require reviewed recovery; export the current manifest in Proof."); return; }
-      set({ calibrationCapture: { sheet: s.sheet, points: [] }, calibrationError: null, pending: [], tool: "none" });
+      const document = s.job.documents.find(item => item.id === s.job.activeDocumentId);
+      set({ calibrationCapture: { projectId: s.job.id, sourceRef: document && document.source !== "sample" && document.sha256 ? { documentId: document.id, sourceSha256: document.sha256 } : null, sheet: s.sheet, points: [] }, calibrationError: null, pending: [], tool: "none" });
     },
     cancelCalibrationCapture: () => set({ calibrationCapture: null, calibrationError: null }),
     addCalibrationPoint: p => {
@@ -79,7 +81,8 @@ function fakePort(job: FencingJob, options: { autosave?: boolean } = {}) {
         const calibration = calibrationFor(s.job, s.sheet);
         if (imported(s.job) && input.coordinateSpace !== "source-page-v1") throw Error("Source calibration requires explicit source-page-v1 coordinates.");
         const candidateId = input.candidateId ?? `manual-sheet-${s.sheet}`;
-        const candidate = createTwoPointCalibrationCandidate({ id: candidateId, source: "manual", points: [c.points[0], c.points[1]], distance: input.distance, transform: calibration.transform, confidence: input.confidence ?? 1, provenance: input.provenance });
+        const document = s.job.documents.find(d => d.id === s.job.activeDocumentId)!;
+        const candidate = createTwoPointCalibrationCandidate({ id: candidateId, source: "manual", points: [c.points[0], c.points[1]], distance: input.distance, transform: calibration.transform, confidence: input.confidence ?? 1, provenance: { ...input.provenance, sourceSha256: document.sha256 } });
         const next = unlockedWith({ ...calibration, coordinateSpace: input.coordinateSpace ?? calibration.coordinateSpace }, [...calibration.candidates.filter(e => e.id !== candidateId), candidate]);
         set({ job: revised(s.job, next, `Updated calibration candidate for sheet ${s.sheet + 1}.`), currentCalibration: next, calibrationCapture: null, calibrationError: null, pending: [] });
       } catch (error) { fail(message(error)); }
@@ -112,7 +115,8 @@ function fakePort(job: FencingJob, options: { autosave?: boolean } = {}) {
       if (s.tool !== "length" || s.pending.length < 2) return;
       try {
         const previous = migrateTraceState(s.job.runs, s.job.gates, s.job.calibrations), id = createId("run");
-        const run = createEditableRun({ id, revision: 1, sheet: s.sheet, label: `Run ${String(s.job.runs.length + 1).padStart(2, "0")}`, points: s.pending, lengthM: 0, specification: createNewRunSpecification(s.job), photoIds: [], review: createReviewDecision() }, calibration, previous.gates);
+        const activeDocument = s.job.documents.find(d => d.id === s.job.activeDocumentId)!;
+        const run = createEditableRun({ id, revision: 1, sourceRef: { documentId: activeDocument.id, sourceSha256: activeDocument.sha256! }, sheet: s.sheet, label: `Run ${String(s.job.runs.length + 1).padStart(2, "0")}`, points: s.pending, lengthM: 0, specification: createNewRunSpecification(s.job), photoIds: [], review: createReviewDecision() }, calibration, previous.gates);
         const next = { ...previous, runs: [...previous.runs, run] };
         set({ job: traced(s.job, next, { entityType: "run", entityId: id, action: "create", summary: `Created ${run.label}.` }), pending: [], selectedRunId: id, traceError: null });
       } catch (error) { set({ traceError: message(error), pending: [] }); }
@@ -148,7 +152,7 @@ const clean = (state: TakeoffState) => state.calibrationCapture === null && stat
 /** A locked source-page calibration plus one gate on the run, built with the real tracing helpers. */
 function withGate(job: FencingJob, runId: string): FencingJob {
   const run = job.runs.find(r => r.id === runId)!, calibration = job.calibrations.find(c => c.sheet === run.sheet)!;
-  const gate = placeGateOnRun({ ...createGateSpecification(), id: "gate-1", revision: 1, sheet: run.sheet, label: "Gate 01", point: run.points[1], runId: run.id, widthM: 1, photoIds: [], review: createReviewDecision() }, run, calibration);
+  const gate = placeGateOnRun({ ...createGateSpecification(), id: "gate-1", revision: 1, sourceRef: run.sourceRef ?? null, sheet: run.sheet, label: "Gate 01", point: run.points[1], runId: run.id, widthM: 1, photoIds: [], review: createReviewDecision() }, run, calibration);
   const measured = createEditableRun({ ...run, revision: (run.revision ?? 1) + 1 }, calibration, [gate]);
   return { ...job, gates: [gate], runs: job.runs.map(r => r.id === runId ? measured : r) };
 }
@@ -201,7 +205,7 @@ test("calibrateSheet fails closed before touching the store: sample source, wron
   assert.throws(() => calibrateSheet(f.port, { ...calibrateArgs(f.get(), 0), provenance: { ...provenance, documentId: "plan-9" } }), /must reference the active source document/);
   f.set({ pending: [{ x: 1, y: 1 }] });
   assert.throws(() => calibrateSheet(f.port, calibrateArgs(f.get(), 0)), { message: BUSY_MEASURE_PANE_REFUSAL });
-  f.set({ pending: [], calibrationCapture: { sheet: 0, points: [] } });
+  f.set({ pending: [], calibrationCapture: { projectId: f.get().job.id, sourceRef: { documentId: "plan-1", sourceSha256: "a".repeat(64) }, sheet: 0, points: [] } });
   assert.throws(() => calibrateSheet(f.port, calibrateArgs(f.get(), 0)), { message: BUSY_MEASURE_PANE_REFUSAL });
   f.set({ calibrationCapture: null, persistenceRecoveryBlocked: true });
   assert.throws(() => calibrateSheet(f.port, calibrateArgs(f.get(), 0)), /Wait for project recovery/);
@@ -257,6 +261,153 @@ test("traceRun draws through the Measure tool, identifies the run by id diff and
   const unsaved = fakePort(importedJob(), { autosave: false });
   calibrateSheet(unsaved.port, calibrateArgs(unsaved.get(), 0));
   assert.equal(traceRun(unsaved.port, traceArgs(unsaved.get(), 0)).saved, false);
+});
+
+test("traceRun does not verify readback when the stored run source revision differs from the captured source", () => {
+  const f = fakePort(importedJob());
+  calibrateSheet(f.port, calibrateArgs(f.get(), 0));
+  const mismatchedPort: TakeoffPort = {
+    getState: () => {
+      const current = f.port.getState();
+      return {
+        ...current,
+        commitPending: () => {
+          current.commitPending();
+          const job = f.get().job;
+          f.set({ job: {
+            ...job,
+            runs: job.runs.map(run => ({ ...run, sourceRef: { documentId: "plan-1", sourceSha256: "b".repeat(64) } })),
+          } });
+        },
+      };
+    },
+  };
+
+  const receipt = traceRun(mismatchedPort, traceArgs(f.get(), 0));
+  assert.equal(receipt.readbackVerified, false);
+  assert.equal(receipt.sourceBindingChanged, false);
+  assert.equal(receipt.lengthM, null);
+  assert.equal(receipt.grossLengthM, null);
+  assert.equal(receipt.netLengthM, null);
+  assert.ok("points" in receipt && "sourceRef" in receipt, "the stored run is returned with verification-gated geometry fields");
+  assert.equal(receipt.points, null);
+  assert.deepEqual(receipt.sourceRef, { documentId: "plan-1", sourceSha256: "b".repeat(64) });
+  const storedRun = f.get().job.runs.find(run => run.id === receipt.runId);
+  assert.ok(storedRun, "the newly traced run remains in the store for this readback check");
+  assert.equal(storedRun.sourceRef?.sourceSha256, "b".repeat(64));
+});
+
+test("traceRun withholds quantities if the active drawing changes during the store sequence", () => {
+  const f = fakePort(importedJob());
+  calibrateSheet(f.port, calibrateArgs(f.get(), 0));
+  const switchingPort: TakeoffPort = {
+    getState: () => {
+      const current = f.port.getState();
+      return {
+        ...current,
+        commitPending: () => {
+          current.commitPending();
+          const switched = structuredClone(f.get().job);
+          switched.documents.push({ id: "plan-2", name: "Other synthetic plan.svg", kind: "svg", source: "web", importedAt: NOW, sha256: "c".repeat(64), pageCount: 1 });
+          switched.activeDocumentId = "plan-2";
+          f.set({ job: switched, ...verifiedPlanRuntime(switched) });
+        },
+      };
+    },
+  };
+
+  const receipt = traceRun(switchingPort, traceArgs(f.get(), 0));
+  assert.equal(receipt.readbackVerified, false);
+  assert.equal(receipt.sourceBindingChanged, true);
+  assert.equal(receipt.lengthM, null);
+  assert.equal(receipt.grossLengthM, null);
+  assert.equal(receipt.netLengthM, null);
+  assert.ok("points" in receipt && "sourceRef" in receipt, "the stored run is returned with verification-gated geometry fields");
+  assert.equal(receipt.points, null);
+  assert.deepEqual(receipt.sourceRef, { documentId: "plan-1", sourceSha256: "a".repeat(64) });
+});
+
+test("traceRun withholds source points and gives a reason when a full readback fails despite a cached quantity", () => {
+  const f = fakePort(importedJob());
+  calibrateSheet(f.port, calibrateArgs(f.get(), 0));
+  const requestedSpecification = { construction: { trade: "Fencing", reference: "Synthetic scope" }, notes: "Requested specification" };
+  const mismatchedPort: TakeoffPort = {
+    getState: () => {
+      const current = f.port.getState();
+      return {
+        ...current,
+        commitPending: () => {
+          current.commitPending();
+        },
+        updateRunSpecification: (runId, expectedRevision, specification) => {
+          current.updateRunSpecification(runId, expectedRevision, specification);
+          const job = structuredClone(f.get().job);
+          job.runs = job.runs.map(run => ({ ...run, specification: { ...run.specification, notes: "Different stored specification" } }));
+          f.set({ job });
+        },
+      };
+    },
+  };
+
+  const receipt = traceRun(mismatchedPort, { ...traceArgs(f.get(), 0), specification: requestedSpecification });
+
+  assert.equal(receipt.readbackVerified, false);
+  assert.ok("points" in receipt && "sourceRef" in receipt, "the stored run is returned with verification-gated geometry fields");
+  assert.equal(receipt.points, null);
+  assert.equal(receipt.lengthM, null);
+  assert.equal(receipt.grossLengthM, null);
+  assert.equal(receipt.netLengthM, null);
+  assert.match(receipt.quantityReason ?? "", /source, calibration, geometry, and requested specification/i);
+  assert.deepEqual(receipt.sourceRef, { documentId: "plan-1", sourceSha256: "a".repeat(64) });
+  const storedRun = f.get().job.runs.find(run => run.id === receipt.runId);
+  assert.ok(storedRun, "the newly traced run remains in the store for this readback check");
+  assert.ok((storedRun.netLengthM ?? 0) > 0, "the test keeps a stored quantity to exercise the readback mismatch guard");
+});
+
+test("traceRun withholds imported quantities if the active source becomes a sample during the store sequence", () => {
+  const f = fakePort(importedJob());
+  calibrateSheet(f.port, calibrateArgs(f.get(), 0));
+  const beforeTrace = f.get();
+  const commitPending = beforeTrace.commitPending;
+  beforeTrace.commitPending = () => {
+    commitPending();
+    const job = structuredClone(f.get().job);
+    job.documents = job.documents.map(document => document.id === "plan-1" ? { ...document, source: "sample" } : document);
+    f.set({ job, ...verifiedPlanRuntime(job) });
+  };
+
+  const receipt = traceRun(f.port, traceArgs(f.get(), 0));
+
+  assert.equal(f.get().job.activeDocumentId, "plan-1");
+  assert.equal(f.get().job.documents[0].sha256, "a".repeat(64));
+  assert.equal(f.get().job.documents[0].source, "sample");
+  assert.equal(receipt.readbackVerified, false);
+  assert.equal(receipt.sourceBindingChanged, true);
+  assert.equal(receipt.lengthM, null);
+  assert.equal(receipt.grossLengthM, null);
+  assert.equal(receipt.netLengthM, null);
+  assert.match(receipt.quantityReason ?? "", /could not be verified against its active source, calibration, geometry, and requested specification/i);
+});
+
+test("traceRun withholds quantities if calibration provenance changes after the trace is committed", () => {
+  const f = fakePort(importedJob());
+  calibrateSheet(f.port, calibrateArgs(f.get(), 0));
+  const beforeTrace = f.get();
+  const commitPending = beforeTrace.commitPending;
+  beforeTrace.commitPending = () => {
+    commitPending();
+    const job = structuredClone(f.get().job);
+    job.calibrations[0].candidates[0].provenance.sourceSha256 = "b".repeat(64);
+    f.set({ job });
+  };
+
+  const receipt = traceRun(f.port, traceArgs(f.get(), 0));
+
+  assert.equal(receipt.readbackVerified, false);
+  assert.equal(receipt.lengthM, null);
+  assert.equal(receipt.grossLengthM, null);
+  assert.equal(receipt.netLengthM, null);
+  assert.match(receipt.quantityReason ?? "", /calibration tied to the active source drawing/i);
 });
 
 test("traceRun refuses samples, unlocked and legacy sheets, zero-length segments and invalid specifications without inventing a run", () => {
@@ -331,9 +482,74 @@ test("removeTrace removes the run and its located items only with the current it
   assert.equal(f.get().job.runs.length, 0); assert.equal(f.get().job.gates.length, 0); assert.ok(receipt.blockers.some(b => b.code === "runs"));
 });
 
+test("removeTrace may remove stale evidence without disclosing its quantity", () => {
+  const f = fakePort(importedJob());
+  calibrateSheet(f.port, calibrateArgs(f.get(), 0));
+  const traced = traceRun(f.port, traceArgs(f.get(), 0));
+  f.set({ activePlanBinary: null, activePlanProjectId: null, assetReadiness: { document: { state: "missing", message: null }, photos: {} } });
+  const receipt = removeTrace(f.port, { expectedJobId: f.get().job.id, expectedRevision: f.get().job.revision, runId: traced.runId, expectedItemRevision: traced.revision });
+  assert.equal(receipt.readbackVerified, true);
+  assert.equal(receipt.removedLengthM, null);
+  assert.match(receipt.removedLengthReason ?? "", /Open and verify/i);
+});
+
+test("review and removal receipts withhold a run whose stored lengths no longer match its geometry", () => {
+  const f = fakePort(importedJob());
+  calibrateSheet(f.port, calibrateArgs(f.get(), 0));
+  const traced = traceRun(f.port, traceArgs(f.get(), 0));
+  const changed = structuredClone(f.get().job);
+  changed.runs[0].points[1].x += 100;
+  f.set({ job: changed, ...verifiedPlanRuntime(changed) });
+
+  const beforeReview = f.get();
+  const reviewed = reviewTakeoffItem(f.port, {
+    expectedJobId: beforeReview.job.id,
+    expectedRevision: beforeReview.job.revision,
+    kind: "run",
+    id: traced.runId,
+    expectedItemRevision: beforeReview.job.runs[0].revision,
+    decision: "reject",
+    actor: "Synthetic reviewer",
+  });
+  assert.equal(reviewed.readbackVerified, true, "the review decision itself was recorded");
+  assert.equal(reviewed.lengthM, null, "a recorded review must not imply its stale quantity is valid");
+  assert.match(reviewed.quantityReason ?? "", /stored run lengths do not match its current drawing geometry and linked gates/i);
+
+  const beforeRemoval = f.get();
+  const removed = removeTrace(f.port, {
+    expectedJobId: beforeRemoval.job.id,
+    expectedRevision: beforeRemoval.job.revision,
+    runId: traced.runId,
+    expectedItemRevision: beforeRemoval.job.runs[0].revision,
+  });
+  assert.equal(removed.readbackVerified, true, "the trace removal itself was recorded");
+  assert.equal(removed.removedLengthM, null);
+  assert.match(removed.removedLengthReason ?? "", /stored run lengths do not match its current drawing geometry and linked gates/i);
+});
+
+test("removeTrace withholds illustrative lengths from bundled sample geometry", () => {
+  const f = fakePort(importedJob(1));
+  calibrateSheet(f.port, calibrateArgs(f.get(), 0));
+  const traced = traceRun(f.port, traceArgs(f.get(), 0));
+  const sampleJob = structuredClone(f.get().job);
+  sampleJob.documents[0].source = "sample";
+  f.set({ job: sampleJob });
+
+  const receipt = removeTrace(f.port, {
+    expectedJobId: f.get().job.id,
+    expectedRevision: f.get().job.revision,
+    runId: traced.runId,
+    expectedItemRevision: traced.revision,
+  });
+
+  assert.equal(receipt.readbackVerified, true);
+  assert.equal(receipt.removedLengthM, null);
+  assert.match(receipt.removedLengthReason ?? "", /illustrative only/i);
+});
+
 test("the real studio store accepts the port and runs calibrate, trace, review and remove end to end", () => {
   const job = importedJob();
-  useStudio.setState({ job, sheet: 0, currentCalibration: job.calibrations[0], scaleM: 1, tool: "none", pending: [], markups: [], selectedRunId: null, selectedVertexIndex: null, selectedGateId: null,
+  useStudio.setState({ job, ...verifiedPlanRuntime(job), sheet: 0, currentCalibration: job.calibrations[0], scaleM: 1, tool: "none", pending: [], markups: [], selectedRunId: null, selectedVertexIndex: null, selectedGateId: null,
     traceError: null, photoError: null, calibrationCapture: null, calibrationError: null, traceUndoStack: [], traceRedoStack: [],
     persistenceHydrated: true, persistenceRecoveryBlocked: false, hydrationStatus: "ready", persistenceError: null, lastSavedJobRevision: null });
   const port: TakeoffPort = { getState: () => useStudio.getState() };
@@ -357,4 +573,66 @@ test("the real studio store accepts the port and runs calibrate, trace, review a
   const removed = removeTrace(port, { expectedJobId: state().job.id, expectedRevision: state().job.revision, runId: run.id, expectedItemRevision: state().job.runs[0].revision });
   assert.equal(removed.readbackVerified, true); assert.equal(state().job.runs.length, 0); assert.equal(state().markups.some(m => m.id === run.id), false);
   assert.equal(state().job.revisionHistory.at(-1)?.summary, "Removed Run 01.");
+});
+
+test("the real store blocks approval without exact source bytes but still records rejection without a quantity", () => {
+  const job = importedJob();
+  useStudio.setState({ job, ...verifiedPlanRuntime(job), sheet: 0, currentCalibration: job.calibrations[0], scaleM: 1, tool: "none", pending: [], markups: [], selectedRunId: null,
+    traceError: null, photoError: null, calibrationCapture: null, calibrationError: null, traceUndoStack: [], traceRedoStack: [],
+    persistenceHydrated: true, persistenceRecoveryBlocked: false, hydrationStatus: "ready", persistenceError: null, lastSavedJobRevision: null });
+  const port: TakeoffPort = { getState: () => useStudio.getState() };
+  const state = () => useStudio.getState();
+  calibrateSheet(port, calibrateArgs(state(), 0));
+  const traced = traceRun(port, traceArgs(state(), 0));
+  const run = state().job.runs.find((entry) => entry.id === traced.runId)!;
+  useStudio.setState({ activePlanBinary: null, activePlanProjectId: null, assetReadiness: { document: { state: "missing", message: null }, photos: {} } });
+
+  assert.throws(() => reviewTakeoffItem(port, { expectedJobId: state().job.id, expectedRevision: state().job.revision, kind: "run", id: run.id, expectedItemRevision: run.revision, decision: "approve", actor: "Dana Estimator" }), /Open and verify the matching original source drawing/i);
+  assert.equal(state().job.runs[0].review.status, "draft");
+  useStudio.setState({ traceError: null });
+  const rejected = reviewTakeoffItem(port, { expectedJobId: state().job.id, expectedRevision: state().job.revision, kind: "run", id: run.id, expectedItemRevision: run.revision, decision: "reject", actor: "Dana Estimator" });
+  assert.equal(rejected.status.after, "rejected");
+  assert.equal(rejected.lengthM, null);
+  assert.match(rejected.quantityReason ?? "", /Open and verify the matching original source/i);
+});
+
+test("the real store blocks approval when the locked calibration is detached from its source candidate", () => {
+  const job = importedJob();
+  useStudio.setState({ job, ...verifiedPlanRuntime(job), sheet: 0, currentCalibration: job.calibrations[0], scaleM: 1, tool: "none", pending: [], markups: [], selectedRunId: null,
+    traceError: null, photoError: null, calibrationCapture: null, calibrationError: null, traceUndoStack: [], traceRedoStack: [],
+    persistenceHydrated: true, persistenceRecoveryBlocked: false, hydrationStatus: "ready", persistenceError: null, lastSavedJobRevision: null });
+  const port: TakeoffPort = { getState: () => useStudio.getState() };
+  const state = () => useStudio.getState();
+  calibrateSheet(port, calibrateArgs(state(), 0));
+  const traced = traceRun(port, traceArgs(state(), 0));
+  const run = state().job.runs.find((entry) => entry.id === traced.runId)!;
+  const corrupted = structuredClone(state().job);
+  corrupted.calibrations[0].candidates = [];
+  useStudio.setState({ job: corrupted });
+
+  assert.throws(() => reviewTakeoffItem(port, { expectedJobId: state().job.id, expectedRevision: state().job.revision, kind: "run", id: run.id, expectedItemRevision: run.revision, decision: "approve", actor: "Dana Estimator" }), /Locked calibration.*selected source candidate/i);
+  assert.equal(state().job.runs[0].review.status, "draft");
+  assert.equal(state().job.revision, corrupted.revision);
+});
+
+test("review approval can succeed while an unverified calibration still withholds the quantity", () => {
+  const job = importedJob();
+  useStudio.setState({ job, ...verifiedPlanRuntime(job), sheet: 0, currentCalibration: job.calibrations[0], scaleM: 1, tool: "none", pending: [], markups: [], selectedRunId: null,
+    traceError: null, photoError: null, calibrationCapture: null, calibrationError: null, traceUndoStack: [], traceRedoStack: [],
+    persistenceHydrated: true, persistenceRecoveryBlocked: false, hydrationStatus: "ready", persistenceError: null, lastSavedJobRevision: null });
+  const port: TakeoffPort = { getState: () => useStudio.getState() };
+  const state = () => useStudio.getState();
+  calibrateSheet(port, calibrateArgs(state(), 0));
+  const traced = traceRun(port, traceArgs(state(), 0));
+  const run = state().job.runs.find((entry) => entry.id === traced.runId)!;
+  const uncalibratedJob = structuredClone(state().job);
+  uncalibratedJob.calibrations[0] = createUnverifiedCalibration(0);
+  useStudio.setState({ job: uncalibratedJob, currentCalibration: uncalibratedJob.calibrations[0] });
+
+  const approved = reviewTakeoffItem(port, { expectedJobId: state().job.id, expectedRevision: state().job.revision, kind: "run", id: run.id, expectedItemRevision: run.revision, decision: "approve", actor: "Dana Estimator" });
+
+  assert.equal(approved.status.after, "approved");
+  assert.equal(approved.readbackVerified, true);
+  assert.equal(approved.lengthM, null);
+  assert.match(approved.quantityReason ?? "", /Lock a calibration tied to the active source drawing/i);
 });

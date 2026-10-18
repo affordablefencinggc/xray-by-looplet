@@ -12,7 +12,7 @@ function fixture() {
   const base = job.calibrations[0];
   const candidate = createTwoPointCalibrationCandidate({ id: "area-scale", source: "manual", points: [{ x: 0, y: 0 }, { x: 100, y: 0 }],
     distance: { value: 10, unit: "m" }, transform: base.transform, confidence: 1,
-    provenance: { method: "two-point", evidence: "10 metre source dimension", documentId: "area-source" } });
+    provenance: { method: "two-point", evidence: "10 metre source dimension", documentId: "area-source", sourceSha256: "a".repeat(64) } });
   job.calibrations = [lockCalibration({ ...base, coordinateSpace: "source-page-v1", candidates: [candidate] })];
   job.runs = [];
   job.annotations = [{ id: "room", kind: "area", label: "Traced polygon", value: 999, unit: "m²", sheet: 0,

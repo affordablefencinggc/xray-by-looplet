@@ -42,6 +42,8 @@ export const calibrationProvenanceSchema = z.object({
   method: z.string().min(1).max(120),
   evidence: z.string().min(1).max(1000),
   documentId: z.string().min(1).nullable(),
+  /** Optional only for preserved legacy records; new imported-source candidates bind this hash. */
+  sourceSha256: z.string().regex(/^[a-f0-9]{64}$/).nullable().optional(),
 });
 
 export const calibrationCandidateSchema = z.object({
@@ -171,6 +173,62 @@ export function measureCanvasDistanceM(
   const documentFirst = canvasPointToDocument(first, calibration.transform);
   const documentSecond = canvasPointToDocument(second, calibration.transform);
   return pointDistance(documentFirst, documentSecond) * calibration.metresPerUnit;
+}
+
+/**
+ * Fail-closed check for a locked calibration used to produce verified quantities.
+ * The selected evidence must belong to the active source revision and its stored
+ * scale fields and transformed reference distance must still agree.
+ */
+export function sourceBoundCalibrationIssue(
+  calibration: Calibration | null | undefined,
+  expected: { sheet: number; documentId: string; sourceSha256: string },
+): string | null {
+  const candidate = calibration?.candidates.find((entry) => entry.id === calibration.selectedCandidateId);
+  if (!calibration?.locked || calibration.coordinateSpace !== "source-page-v1" || !candidate) {
+    return "Lock a calibration tied to the active source drawing and sheet.";
+  }
+  if (
+    calibration.sheet !== expected.sheet ||
+    candidate.provenance.documentId !== expected.documentId ||
+    candidate.provenance.sourceSha256 !== expected.sourceSha256
+  ) {
+    return "Lock a source-bound calibration tied to the active source drawing before using this measurement.";
+  }
+  if (candidate.source === "inferred" || candidate.confidence <= 0 || calibration.source !== candidate.source) {
+    return "Lock a reviewed, non-inferred source-bound calibration for this sheet.";
+  }
+  if (
+    candidate.metresPerUnit !== calibration.metresPerUnit ||
+    candidate.knownDistanceM !== calibration.knownDistanceM ||
+    JSON.stringify(candidate.points) !== JSON.stringify(calibration.points) ||
+    JSON.stringify(candidate.inputDistance) !== JSON.stringify(calibration.inputDistance)
+  ) {
+    return "The scale no longer matches its reviewed candidate.";
+  }
+  if (candidate.points && candidate.knownDistanceM !== null) {
+    try {
+      const distance = measureCanvasDistanceM(candidate.points[0], candidate.points[1], calibration, expected.sheet);
+      if (!Number.isFinite(distance) || Math.abs(distance - candidate.knownDistanceM) > Number.EPSILON * 32 * Math.max(distance, candidate.knownDistanceM)) {
+        return "The calibration transform no longer matches its reviewed distance.";
+      }
+    } catch {
+      return "The calibration transform no longer matches its reviewed distance.";
+    }
+  } else if (
+    calibration.transform.a !== IDENTITY_DOCUMENT_TO_CANVAS.a ||
+    calibration.transform.b !== IDENTITY_DOCUMENT_TO_CANVAS.b ||
+    calibration.transform.c !== IDENTITY_DOCUMENT_TO_CANVAS.c ||
+    calibration.transform.d !== IDENTITY_DOCUMENT_TO_CANVAS.d ||
+    calibration.transform.e !== IDENTITY_DOCUMENT_TO_CANVAS.e ||
+    calibration.transform.f !== IDENTITY_DOCUMENT_TO_CANVAS.f
+  ) {
+    // source-page-v1 coordinates are the source page's own intrinsic units.
+    // Scale-only evidence has no point pair with which to check any affine map,
+    // so only its canonical identity page mapping can safely produce quantities.
+    return "The calibration transform has no reviewed two-point evidence and must remain the source-page identity.";
+  }
+  return null;
 }
 
 export function getCalibrationForSheet(calibrations: readonly Calibration[], sheet: number): Calibration | null {

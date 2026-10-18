@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { createTwoPointCalibrationCandidate, documentPointToCanvas, lockCalibration } from "./calibration.ts";
+import { createScaleCalibrationCandidate, createTwoPointCalibrationCandidate, documentPointToCanvas, lockCalibration } from "./calibration.ts";
 import { createDefaultJob, sourceAnnotationSchema, sourceAreaMeasurementSchema, type SourceAreaMeasurement } from "./domain.ts";
 import { measureSourceArea } from "./sourceAreaMeasurement.ts";
 
@@ -16,7 +16,7 @@ function fixture(entityType: SourceAreaMeasurement["entityType"] = "room-area") 
   const candidate = createTwoPointCalibrationCandidate({
     id: "area-scale", source: "manual", points: [{ x: 0, y: 0 }, { x: 100, y: 0 }],
     distance: { value: 10, unit: "m" }, transform: job.calibrations[0].transform, confidence: 1,
-    provenance: { method: "two-point", evidence: "Source dimension 10 metres", documentId: "area-source" },
+    provenance: { method: "two-point", evidence: "Source dimension 10 metres", documentId: "area-source", sourceSha256: "a".repeat(64) },
   });
   job.calibrations = [lockCalibration({ ...job.calibrations[0], coordinateSpace: "source-page-v1", candidates: [candidate] })];
   const annotation = sourceAnnotationSchema.parse({
@@ -92,6 +92,29 @@ test("source area applies the calibrated inverse affine page transform rather th
   });
   job.calibrations = [lockCalibration({ ...calibration, transform, candidates: [candidate], selectedCandidateId: null })];
   assert.equal(measureSourceArea(job, annotation, true).value, 99);
+});
+
+test("source area withholds quantity when a scale-only declared calibration has a changed transform", () => {
+  const { job, annotation } = fixture();
+  const original = job.calibrations[0];
+  const candidate = createScaleCalibrationCandidate({
+    id: "declared-page-scale",
+    source: "declared",
+    metresPerUnit: original.metresPerUnit,
+    confidence: 0.95,
+    provenance: original.candidates[0].provenance,
+  });
+  job.calibrations = [lockCalibration({
+    ...original,
+    locked: false,
+    candidates: [candidate],
+    selectedCandidateId: candidate.id,
+  }, candidate.id)];
+  job.calibrations[0].transform.a = 2;
+
+  const measured = measureSourceArea(job, annotation, true);
+  assert.equal(measured.value, null);
+  assert.match(measured.reason ?? "", /no reviewed two-point evidence/i);
 });
 
 test("source area retains sub-display precision without rounding and is stable under large page offsets", () => {

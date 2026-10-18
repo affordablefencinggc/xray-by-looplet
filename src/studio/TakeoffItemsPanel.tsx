@@ -14,6 +14,8 @@ function safeFileName(name: string): string {
 export function TakeoffItemsPanel() {
   const job = useStudio(state => state.job);
   const binary = useStudio(state => state.activePlanBinary);
+  const activePlanProjectId = useStudio(state => state.activePlanProjectId);
+  const assetReadiness = useStudio(state => state.assetReadiness);
   const error = useStudio(state => state.takeoffItemError);
   const addTakeoffItem = useStudio(state => state.addTakeoffItem);
   const updateTakeoffItem = useStudio(state => state.updateTakeoffItem);
@@ -23,7 +25,11 @@ export function TakeoffItemsPanel() {
 
   const document = job.documents.find(item => item.id === job.activeDocumentId) ?? null;
   // The same readiness the area measurement demands: the stored bytes are the verified original.
-  const sourceReady = Boolean(binary && document?.sha256 && binary.sha256 === document.sha256);
+  const sourceReady = Boolean(
+    document && document.source !== "sample" && document.sha256 &&
+    activePlanProjectId === job.id && binary?.documentId === document.id &&
+    binary.sha256 === document.sha256 && assetReadiness.document.state === "ready",
+  );
   const measurements = useMemo(() => listTakeoffMeasurements(job, { sourceReady }), [job, sourceReady]);
   const totals = useMemo(() => computeTakeoffTotals(job, measurements), [job, measurements]);
   const drawingName = document?.name ?? job.name;

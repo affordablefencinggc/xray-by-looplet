@@ -27,7 +27,14 @@ export function qsMeasuredGeometry(
   activeSheet: number,
   sourceReady: boolean,
 ): IndustryGeometryEntitySource[] {
-  const document = job.documents.find(entry => entry.id === job.activeDocumentId);
+  const activeDocuments = job.documents.filter(entry => entry.id === job.activeDocumentId);
+  // Sample geometry is illustrative. Keep its stored caches out of the QS
+  // measured-entity picker entirely; an unverified row would still expose the
+  // cached number and could be bound into a worksheet. Keep malformed or
+  // ambiguous geometry inspectable below, but never let its cached quantity
+  // survive when a verified live measurement is unavailable.
+  if (activeDocuments.length === 1 && activeDocuments[0].source === "sample") return [];
+  const document = activeDocuments.length === 1 ? activeDocuments[0] : undefined;
   const runs: IndustryGeometryEntitySource[] = job.runs.filter(run => run.sheet === activeSheet).map(run => {
     const measured = constructionRunQuantity(job, run, sourceReady);
     const valid = measured.value !== null;
@@ -40,7 +47,7 @@ export function qsMeasuredGeometry(
       label: `${run.label} · ${valid ? "gross geometry" : `unverified: ${measured.reason}`}`,
       revision: run.revision ?? 1,
       points: run.points,
-      measuredQuantity: decimalQuantity(measured.value ?? run.grossLengthM ?? run.lengthM),
+      measuredQuantity: decimalQuantity(measured.value ?? 0),
       unit: valid ? measured.unit : "m",
       calibrationId: valid && calibration ? calibrationIdentity(calibration) : null,
       sourceSha256: valid ? document?.sha256 ?? null : null,

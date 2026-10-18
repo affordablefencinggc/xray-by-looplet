@@ -1,0 +1,102 @@
+import { after, before, describe, it } from "node:test";
+import assert from "node:assert/strict";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import ts from "typescript";
+import React from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import type { MarkupMeasuredQuantity, MarkupQuantity as MarkupQuantityType } from "./MarkupQuantity.tsx";
+
+const here = dirname(fileURLToPath(import.meta.url));
+const cacheRoot = resolve("node_modules/.cache");
+mkdirSync(cacheRoot, { recursive: true });
+const dir = mkdtempSync(join(cacheRoot, "markup-quantity-test-"));
+const source = readFileSync(join(here, "MarkupQuantity.tsx"), "utf8");
+const js = ts.transpileModule(source, {
+  compilerOptions: {
+    target: ts.ScriptTarget.ES2022,
+    module: ts.ModuleKind.CommonJS,
+    jsx: ts.JsxEmit.ReactJSX,
+    esModuleInterop: true,
+  },
+  fileName: "MarkupQuantity.tsx",
+}).outputText.replace(/\.ts"\)/g, '.js")');
+writeFileSync(join(dir, "MarkupQuantity.js"), js);
+
+const require = createRequire(import.meta.url);
+let MarkupQuantity: typeof MarkupQuantityType;
+let markupQuantityMeasurements: typeof import("./MarkupQuantity.tsx").markupQuantityMeasurements;
+
+before(() => {
+  const component = require(join(dir, "MarkupQuantity.js"));
+  MarkupQuantity = component.MarkupQuantity;
+  markupQuantityMeasurements = component.markupQuantityMeasurements;
+});
+after(() => rmSync(dir, { recursive: true, force: true }));
+
+const sketch = {
+  id: "sketch-test",
+  kind: "sketch" as const,
+  label: "Sketch run",
+  value: 9876.54,
+  unit: "m",
+  sheet: 0,
+  points: [{ x: 0, y: 0 }, { x: 100, y: 0 }],
+};
+
+function renderSketch(sourceReady: boolean, lengthQuantity: number | null) {
+  return renderToStaticMarkup(React.createElement(MarkupQuantity, {
+    markup: sketch,
+    sourceReady,
+    lengthQuantity,
+    areaQuantity: null,
+    countQuantity: null,
+  }));
+}
+
+describe("MarkupQuantity", () => {
+  it("does not expose a cached sketch scalar while the source is unready", () => {
+    const html = renderSketch(false, null);
+    assert.equal(html, "Unverified length");
+    assert.doesNotMatch(html, /9876\.54/);
+  });
+
+  it("shows only the verified measured length for a ready sketch", () => {
+    const html = renderSketch(true, 12.34);
+    assert.equal(html, "12.34 m");
+    assert.doesNotMatch(html, /9876\.54/);
+  });
+
+  it("keeps a sketch unverified when no measured-length result exists", () => {
+    assert.equal(renderSketch(true, null), "Unverified length");
+  });
+
+  it("matches a sketch quantity by both annotation ID and sketch entity type", () => {
+    const measurements: MarkupMeasuredQuantity[] = [
+      { entityType: "run", entityId: "sketch-test", quantity: 99 },
+      { entityType: "sketch", entityId: "sketch-test", quantity: 12.34 },
+    ];
+    assert.deepEqual(markupQuantityMeasurements(sketch, measurements), {
+      lengthQuantity: 12.34,
+      countQuantity: null,
+    });
+    assert.deepEqual(markupQuantityMeasurements(sketch, [measurements[0]]), {
+      lengthQuantity: null,
+      countQuantity: null,
+    });
+  });
+
+  it("matches a marker count by marker type when a gate reuses its ID", () => {
+    const marker = { id: "shared-id", kind: "marker" as const };
+    const measurements: MarkupMeasuredQuantity[] = [
+      { entityType: "gate", entityId: marker.id, quantity: 3 },
+      { entityType: "marker", entityId: marker.id, quantity: 7 },
+    ];
+    assert.deepEqual(markupQuantityMeasurements(marker, measurements), {
+      lengthQuantity: null,
+      countQuantity: 7,
+    });
+  });
+});

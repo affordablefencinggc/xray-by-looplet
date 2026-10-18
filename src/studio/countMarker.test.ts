@@ -5,9 +5,10 @@ import { createDefaultJob, fencingJobSchema, type FencingJob } from "./domain.ts
 import { handleStudioKeyDown } from "./shortcuts.ts";
 import { useStudio } from "./store.ts";
 import { computeTakeoffTotals, listTakeoffMeasurements } from "./takeoffItems.ts";
+import { verifiedPlanRuntime } from "./testPlanRuntime.ts";
 
-const provenance = { method: "test", evidence: "Supplied for this test.", documentId: "doc-test" };
 const SHA = "c".repeat(64);
+const provenance = { method: "test", evidence: "Supplied for this test.", documentId: "doc-test", sourceSha256: SHA };
 
 function freshStore(options: { lock?: boolean } = {}) {
   const job = createDefaultJob("2026-09-04T00:00:00.000Z");
@@ -17,7 +18,7 @@ function freshStore(options: { lock?: boolean } = {}) {
     ...createUnverifiedCalibration(sheet), coordinateSpace: "source-page-v1" as const,
   }));
   useStudio.setState({
-    job, sheet: 0, currentCalibration: job.calibrations[0], scaleM: 1,
+    job, ...verifiedPlanRuntime(job), sheet: 0, currentCalibration: job.calibrations[0], scaleM: 1,
     calibrationCapture: null, calibrationError: null, traceError: null, takeoffItemError: null,
     pending: [], markups: [], selectedRunId: null, tool: "none",
   });

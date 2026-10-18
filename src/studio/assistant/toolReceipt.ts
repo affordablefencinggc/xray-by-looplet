@@ -86,6 +86,33 @@ const DRAFT_RECEIPTS: Record<string, string> = {
 const finiteQuantity = (value: unknown): value is number => typeof value === "number" && Number.isFinite(value) && value >= 0;
 const object = (value: unknown): value is Record<string, unknown> => !!value && typeof value === "object" && !Array.isArray(value);
 
+/**
+ * A top-level number named `lengthM` is not evidence by itself. Only takeoff tools with a
+ * source-bound verification receipt may put a quantity into the compact chat/context digest.
+ * Review readback verifies the review mutation separately, so it also needs a run-specific
+ * quantity reason of null. Removal receipts do not carry enough before/after source identity to
+ * safely summarize their optional removed quantity, so that value is intentionally omitted.
+ */
+function verifiedTakeoffLength(toolName: string, r: Record<string, unknown>): number | null {
+  const sourceBound = typeof r.projectId === "string" && r.projectId.trim().length > 0
+    && Number.isSafeInteger(r.sheet) && (r.sheet as number) >= 0
+    && typeof r.sourceKind === "string" && r.sourceKind.length > 0 && r.sourceKind !== "sample"
+    && typeof r.documentId === "string" && r.documentId.trim().length > 0
+    && typeof r.sourceSha256 === "string" && /^[0-9a-f]{64}$/i.test(r.sourceSha256);
+  const traceVerified = toolName === "trace_takeoff_run"
+    && r.readbackVerified === true
+    && r.quantityReason === null
+    && r.sourceBindingChanged === false
+    && sourceBound;
+  const reviewVerified = toolName === "review_takeoff_item"
+    && r.kind === "run"
+    && r.readbackVerified === true
+    && r.quantityReason === null
+    && sourceBound;
+  if (!traceVerified && !reviewVerified) return null;
+  return finiteQuantity(r.lengthM) ? r.lengthM : null;
+}
+
 /** Summaries use only actual result fields; input references remain in the stored receipt. */
 function draftSummary(name: string, r: Record<string, unknown>): string | null {
   if (!Object.hasOwn(DRAFT_RECEIPTS, name)) return null;
@@ -157,7 +184,8 @@ export function summariseReceipt(toolName: string, text: string): string {
   if (r.rendered === true) parts.push(`rendered ${num("width") && num("height") ? `${num("width")} × ${num("height")}` : "an image"}${str("model") ? ` with ${str("model")}` : ""}`);
   if (str("fileName")) parts.push(`${str("fileName")}${num("byteLength") !== null ? ` (${bytes(num("byteLength")!)})` : ""}`);
   if (str("sha256")) parts.push(`sha256 ${str("sha256")!.slice(0, 12)}…`);
-  if (num("lengthM") !== null) parts.push(`${num("lengthM")!.toFixed(3)} m`);
+  const takeoffLength = verifiedTakeoffLength(toolName, r);
+  if (takeoffLength !== null) parts.push(`${takeoffLength.toFixed(3)} m`);
   if (r.locked === true) parts.push("calibration locked");
   if (str("pane")) parts.push(`pane ${str("pane")}`);
   if (str("projectName")) parts.push(`project "${str("projectName")}"`);

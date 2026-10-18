@@ -7,6 +7,9 @@ export type TraceRunOption = Pick<EditableFenceRun, "id" | "label" | "revision">
 
 export type TraceEditorPanelProps = {
   selectedRun: EditableFenceRun | null;
+  /** Null means the stored run number is not currently authorized for display. */
+  verifiedRunQuantity?: number | null;
+  runQuantityReason?: string | null;
   selectedGate: PlacedGate | null;
   selectedVertexIndex: number | null;
   editMode: TraceEditMode;
@@ -54,6 +57,8 @@ export function canRemoveRunVertex(run: EditableFenceRun | null, vertexIndex: nu
 export function TraceEditorPanel(props: TraceEditorPanelProps) {
   const {
     selectedRun,
+    verifiedRunQuantity,
+    runQuantityReason,
     selectedGate,
     selectedVertexIndex,
     editMode,
@@ -113,10 +118,11 @@ export function TraceEditorPanel(props: TraceEditorPanelProps) {
           </div>
 
           <dl className="trace-length-summary">
-            <div><dt>Gross</dt><dd>{formatMetres(selectedRun.grossLengthM)}</dd></div>
-            <div><dt>Gate deduction</dt><dd>−{formatMetres(selectedRun.gateDeductionM)}</dd></div>
-            <div className="net"><dt>Net run</dt><dd>{formatMetres(selectedRun.netLengthM)}</dd></div>
+            <div><dt>Gross</dt><dd>{verifiedRunQuantity === undefined || verifiedRunQuantity !== null ? formatMetres(selectedRun.grossLengthM) : "Unverified"}</dd></div>
+            <div><dt>Gate deduction</dt><dd>{verifiedRunQuantity === undefined || verifiedRunQuantity !== null ? `−${formatMetres(selectedRun.gateDeductionM)}` : "Unverified"}</dd></div>
+            <div className="net"><dt>Net run</dt><dd>{verifiedRunQuantity === undefined ? formatMetres(selectedRun.netLengthM) : verifiedRunQuantity === null ? "Unverified" : formatMetres(verifiedRunQuantity)}</dd></div>
           </dl>
+          {verifiedRunQuantity === null && runQuantityReason ? <small className="text-muted" role="status">{runQuantityReason}</small> : null}
 
           <fieldset className="trace-edit-modes">
             <legend>Edit mode</legend>

@@ -12,11 +12,11 @@ function fixture() {
   const candidate = createTwoPointCalibrationCandidate({
     id: "qs-scale", source: "manual", points: [{ x: 0, y: 0 }, { x: 100, y: 0 }],
     distance: { value: 10, unit: "m" }, transform: job.calibrations[0].transform, confidence: 1,
-    provenance: { method: "two-point", evidence: "Controlled 10 metre reference", documentId: "qs-source" },
+    provenance: { method: "two-point", evidence: "Controlled 10 metre reference", documentId: "qs-source", sourceSha256: "a".repeat(64) },
   });
   job.calibrations = [lockCalibration({ ...job.calibrations[0], coordinateSpace: "source-page-v1", candidates: [candidate] })];
   job.runs = [{
-    id: "qs-wall", revision: 4, sheet: 0, label: "Measured wall", points: [{ x: 0, y: 0 }, { x: 50, y: 0 }],
+    id: "qs-wall", revision: 4, sourceRef: { documentId: "qs-source", sourceSha256: "a".repeat(64) }, sheet: 0, label: "Measured wall", points: [{ x: 0, y: 0 }, { x: 50, y: 0 }],
     lengthM: 999, grossLengthM: 998, netLengthM: 997, photoIds: [],
     review: { status: "needs-review", decidedBy: "", decidedAt: null, note: "" },
     specification: { ...createRunSpecification(), constructionEnabled: true,
@@ -65,7 +65,6 @@ test("QS measured geometry retains small quantities without display rounding to 
 });
 
 for (const [name, mutate] of [
-  ["sample source", (job: ReturnType<typeof fixture>) => { job.documents[0].source = "sample"; }],
   ["missing source hash", (job: ReturnType<typeof fixture>) => { job.documents[0].sha256 = null; }],
   ["missing active source", (job: ReturnType<typeof fixture>) => { job.activeDocumentId = "absent"; }],
   ["foreign calibration candidate", (job: ReturnType<typeof fixture>) => { job.calibrations[0].candidates[0].provenance.documentId = "foreign-source"; }],
@@ -81,8 +80,20 @@ for (const [name, mutate] of [
     assert.equal(entity.calibrationId, null);
     assert.equal(entity.sourceSha256, null);
     assert.match(entity.label, /unverified:/);
+    assert.equal(entity.measuredQuantity, "0", "invalid geometry never falls back to a cached quantity");
   });
 }
+
+test("QS measured-entity picker omits sample runs even when cached lengths are populated", () => {
+  const job = fixture();
+  job.documents[0].source = "sample";
+  job.runs[0].lengthM = 123.45;
+  job.runs[0].grossLengthM = 234.56;
+  job.runs[0].netLengthM = 345.67;
+
+  assert.deepEqual(qsMeasuredGeometry(job, 0, true), []);
+  assert.deepEqual(qsMeasuredGeometry(job, 0, false), []);
+});
 
 test("QS measured geometry requires original-byte readiness and uses only the requested sheet", () => {
   const job = fixture();
@@ -141,7 +152,6 @@ test("QS area bridge does not auto-promote legacy areas, sketches, other documen
 
 test("QS area bridge keeps invalid room/roof candidates inspectable without cached quantity or authority", () => {
   for (const mutate of [
-    (job: ReturnType<typeof withArea>) => { job.documents[0].source = "sample"; },
     (job: ReturnType<typeof withArea>) => { job.annotations![0].sourceSha256 = "b".repeat(64); },
     (job: ReturnType<typeof withArea>) => { job.annotations![0].measurement!.roofSlope = null; },
     (job: ReturnType<typeof withArea>) => { job.annotations![0].measurement!.roofSlope!.source.sheet = 1; },
@@ -160,6 +170,14 @@ test("QS area bridge keeps invalid room/roof candidates inspectable without cach
   const [, unready] = qsMeasuredGeometry(withArea(), 0, false);
   assert.equal(unready.calibrationId, null);
   assert.equal(unready.sourceSha256, null);
+});
+
+test("QS measured-entity picker omits sample room and roof areas rather than rendering a placeholder quantity", () => {
+  for (const entityType of ["room-area", "roof-plane"] as const) {
+    const job = withArea(entityType);
+    job.documents[0].source = "sample";
+    assert.deepEqual(qsMeasuredGeometry(job, 0, true), []);
+  }
 });
 
 test("QS area bridge retains tiny exact area decimals without silently rounding them to zero", () => {

@@ -178,9 +178,12 @@ describe("fencing job domain", () => {
       },
     });
     job.calibrations[0] = lockCalibration({ ...job.calibrations[0], coordinateSpace: "source-page-v1", candidates: [manual] });
-    job.documents[0] = { ...job.documents[0], source: "web", pageCount: 3 };
+    const sourceSha256 = "a".repeat(64);
+    job.documents[0] = { ...job.documents[0], source: "web", pageCount: 3, sha256: sourceSha256 };
+    manual.provenance.sourceSha256 = sourceSha256;
     job.runs.push({
       id: "run-1",
+      sourceRef: { documentId: job.activeDocumentId!, sourceSha256 },
       sheet: 2,
       label: "Run 01",
       points: [
@@ -216,7 +219,8 @@ describe("fencing job domain", () => {
   it("blocks quote readiness when a locked calibration belongs to another drawing", () => {
     const job = createDefaultJob();
     const activeDocumentId = job.activeDocumentId!;
-    job.documents[0] = { ...job.documents[0], source: "web", pageCount: 2 };
+    const sourceSha256 = "b".repeat(64);
+    job.documents[0] = { ...job.documents[0], source: "web", pageCount: 2, sha256: sourceSha256 };
     const candidate = createTwoPointCalibrationCandidate({
       id: "foreign-source-scale",
       source: "manual",
@@ -237,9 +241,10 @@ describe("fencing job domain", () => {
     });
     const blockers = getJobBlockers(job).filter((blocker) => blocker.code === "calibration");
     assert.equal(blockers.length, 1);
-    assert.match(blockers[0].message, /does not match the active source drawing/i);
+    assert.match(blockers[0].message, /does not match its selected source evidence/i);
 
     job.calibrations[0].candidates[0].provenance.documentId = activeDocumentId;
+    job.calibrations[0].candidates[0].provenance.sourceSha256 = sourceSha256;
     const currentDocumentCandidate = job.calibrations[0].candidates[0];
     job.calibrations[1] = lockCalibration({
       ...createUnverifiedCalibration(1),
@@ -248,6 +253,7 @@ describe("fencing job domain", () => {
     });
     job.runs.push({
       id: "outside-page-run",
+      sourceRef: { documentId: activeDocumentId, sourceSha256 },
       sheet: 2,
       label: "Synthetic outside-page run",
       points: [{ x: 0, y: 0 }, { x: 5, y: 0 }],
@@ -257,6 +263,66 @@ describe("fencing job domain", () => {
       review: createReviewDecision(),
     });
     assert.ok(getJobBlockers(job).some((blocker) => /not present in the active source drawing/i.test(blocker.message)));
+  });
+
+  it("blocks readiness if the locked calibration no longer matches its selected candidate", () => {
+    const job = createDefaultJob();
+    const sourceSha256 = "f".repeat(64);
+    const documentId = job.activeDocumentId!;
+    job.documents[0] = { ...job.documents[0], source: "web", pageCount: 1, sha256: sourceSha256 };
+    const candidate = createTwoPointCalibrationCandidate({
+      id: "candidate-scale",
+      source: "manual",
+      points: [{ x: 0, y: 0 }, { x: 5, y: 0 }],
+      distance: { value: 5, unit: "m" },
+      transform: job.calibrations[0].transform,
+      confidence: 1,
+      provenance: { method: "test", evidence: "Synthetic scale", documentId, sourceSha256 },
+    });
+    const locked = lockCalibration({
+      ...job.calibrations[0],
+      coordinateSpace: "source-page-v1",
+      candidates: [candidate],
+    });
+    job.calibrations[0] = { ...locked, metresPerUnit: locked.metresPerUnit * 2 };
+
+    assert.ok(getJobBlockers(job).some((blocker) => /does not match its selected source evidence/i.test(blocker.message)));
+  });
+
+  it("blocks a gate quantity when its persisted run belongs to another drawing revision", () => {
+    const job = createDefaultJob();
+    const documentId = job.activeDocumentId!;
+    const sourceSha256 = "e".repeat(64);
+    job.documents[0] = { ...job.documents[0], source: "web", pageCount: 1, sha256: sourceSha256 };
+    const run = {
+      id: "paired-run",
+      revision: 1,
+      sourceRef: { documentId, sourceSha256: "d".repeat(64) },
+      sheet: 0,
+      label: "Run 01",
+      points: [{ x: 0, y: 0 }, { x: 10, y: 0 }],
+      lengthM: 10,
+      specification: createRunSpecification(),
+      photoIds: [],
+      review: createReviewDecision(),
+    };
+    job.runs.push(run);
+    job.gates.push({
+      ...createGateSpecification(),
+      id: "paired-gate",
+      revision: 1,
+      sourceRef: { documentId, sourceSha256 },
+      sheet: 0,
+      label: "Gate 01",
+      point: { x: 5, y: 0 },
+      runId: run.id,
+      segmentIndex: 0,
+      segmentT: 0.5,
+      photoIds: [],
+      review: createReviewDecision(),
+    });
+
+    assert.ok(getJobBlockers(job).some((blocker) => blocker.entityId === "paired-gate" && /do not share the same source drawing revision/i.test(blocker.message)));
   });
 
   it("checks calibrated annotation sheets when resolving quote readiness", () => {
@@ -296,7 +362,7 @@ describe("fencing job domain", () => {
     }];
     const calibrationBlockers = getJobBlockers(job).filter((blocker) => blocker.code === "calibration");
     assert.equal(calibrationBlockers.length, 1);
-    assert.match(calibrationBlockers[0].message, /Sheet 2 calibration does not match the active source drawing/i);
+    assert.match(calibrationBlockers[0].message, /Sheet 2 calibration does not match its selected source evidence/i);
   });
 
   it("migrates version 1 records into the complete evidence contract", () => {

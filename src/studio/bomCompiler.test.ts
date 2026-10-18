@@ -87,12 +87,13 @@ function approvedJob(): FencingJob {
     distance: { value: 4.8, unit: "m" },
     transform: job.calibrations[0].transform,
     confidence: 1,
-    provenance: { method: "two-point", evidence: "Known boundary", documentId: "doc-plan" },
+    provenance: { method: "two-point", evidence: "Known boundary", documentId: "doc-plan", sourceSha256: HASH_A },
   });
   job.calibrations = [lockCalibration({ ...job.calibrations[0], coordinateSpace: "source-page-v1", candidates: [candidate] })];
   job.runs = [
     {
       id: "run-north",
+      sourceRef: { documentId: "doc-plan", sourceSha256: HASH_A },
       revision: 2,
       sheet: 0,
       label: "North boundary",
@@ -143,6 +144,13 @@ describe("job-to-BOM compiler", () => {
     const job=approvedJob();delete job.calibrations[0].coordinateSpace;const before=JSON.stringify(job);
     const result=await compileBomRequest({job,recipeSet:recipeSet(),runtimeAssets:READY,hydrationSettled:true,requestId:"legacy-rejected"});
     assert.equal(result.ok,false);if(!result.ok)assert.ok(result.issues.some(issue=>/legacy source coordinates/i.test(issue.message)));assert.equal(JSON.stringify(job),before);
+  });
+  it("rejects a run when its document ID is reused for changed source bytes", async () => {
+    const job = approvedJob();
+    job.documents[0].sha256 = "c".repeat(64);
+    const result = await compileBomRequest({ job, recipeSet: recipeSet(), runtimeAssets: READY, hydrationSettled: true, requestId: "changed-source" });
+    assert.equal(result.ok, false);
+    if (!result.ok) assert.ok(result.issues.some(issue => /drawing revision|source revision/i.test(issue.message)));
   });
   it("compiles an approved, verified job into sorted integer-millimetre input", async () => {
     const result = await compileBomRequest({
@@ -217,6 +225,7 @@ describe("job-to-BOM compiler", () => {
       sheet: 0,
       label: "Driveway gate",
       point: { x: 2.4, y: 0 },
+      sourceRef: job.runs[0].sourceRef,
       runId: "run-north",
       segmentIndex: 0,
       segmentT: 0.5,

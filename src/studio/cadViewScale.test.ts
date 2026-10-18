@@ -6,6 +6,7 @@ import { attachCadView } from "./engine.ts";
 import { useStudio } from "./store.ts";
 import type { CadView } from "./cadView.ts";
 import type { ImportedPlan } from "./documentContract.ts";
+import { verifiedPlanRuntime } from "./testPlanRuntime.ts";
 
 const DXF_SHA = "d".repeat(64);
 const PDF_SHA = "e".repeat(64);
@@ -37,8 +38,7 @@ function resetStore(job: FencingJob) {
   useStudio.setState({
     job, sheet: 0, currentCalibration: job.calibrations[0], scaleM: 1,
     calibrationCapture: null, calibrationError: null, pending: [], markups: [], selectedRunId: null, tool: "none",
-    activePlanProjectId: job.id,
-    activePlanBinary: { documentId: "doc-cad", name: "house.dxf", kind: "dxf", mimeType: "image/vnd.dxf", sizeBytes: 1, sha256: DXF_SHA, bytes: new Uint8Array([1]) },
+    ...verifiedPlanRuntime(job),
   });
 }
 

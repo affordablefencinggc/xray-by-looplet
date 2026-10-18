@@ -8,6 +8,7 @@ import ts from "typescript";
 import { createDefaultJob } from "./domain.ts";
 import { createUnverifiedCalibration } from "./calibration.ts";
 import { useStudio } from "./store.ts";
+import { verifiedPlanRuntime } from "./testPlanRuntime.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const cacheRoot = resolve("node_modules/.cache");
@@ -148,8 +149,8 @@ describe("PlanCanvas editing interaction precedence", () => {
     job.documents[0] = { ...job.documents[0], id: "source", source: "web", sha256: "a".repeat(64), pageCount: 1 };
     job.activeDocumentId = "source";
     job.calibrations = [{ ...createUnverifiedCalibration(0), coordinateSpace: "source-page-v1" }];
-    useStudio.setState({ job, sheet: 0, currentCalibration: job.calibrations[0], pending: [], calibrationCapture: null, markups: [], selectedRunId: null, selectedVertexIndex: null, traceUndoStack: [], traceRedoStack: [], tool: "none" });
-    useStudio.getState().ingestCalibrationCandidate({ id: "scale", source: "declared", metresPerUnit: .01, confidence: .95, provenance: { method: "test", evidence: "Known scale", documentId: "source" } });
+    useStudio.setState({ job, ...verifiedPlanRuntime(job), sheet: 0, currentCalibration: job.calibrations[0], pending: [], calibrationCapture: null, markups: [], selectedRunId: null, selectedVertexIndex: null, traceUndoStack: [], traceRedoStack: [], tool: "none" });
+    useStudio.getState().ingestCalibrationCandidate({ id: "scale", source: "declared", metresPerUnit: .01, confidence: .95, provenance: { method: "test", evidence: "Known scale", documentId: "source", sourceSha256: "a".repeat(64) } });
     useStudio.getState().lockCurrentCalibration();
     useStudio.getState().setTool("length");
     [{ x: 100, y: 100 }, { x: 200, y: 100 }].forEach(point => useStudio.getState().addPoint(point));

@@ -119,12 +119,16 @@ export async function compileBomRequest(
     }
     if (!calibration?.locked || !calibration.selectedCandidateId) continue;
     const candidate = calibration.candidates.find((entry) => entry.id === calibration.selectedCandidateId);
-    if (!candidate || !nearlyEqual(candidate.metresPerUnit, calibration.metresPerUnit)) {
+    if (!candidate || candidate.provenance.documentId !== document?.id ||
+        candidate.provenance.sourceSha256 !== document?.sha256 ||
+        !nearlyEqual(candidate.metresPerUnit, calibration.metresPerUnit)) {
       issues.push(problem("calibration", `Sheet ${sheet + 1} calibration does not match its selected candidate.`, `sheet-${sheet}`, "calibrations"));
       continue;
     }
     const digest = await digestValue({
       sheet,
+      documentId: candidate.provenance.documentId,
+      sourceSha256: candidate.provenance.sourceSha256,
       source: calibration.source,
       selectedCandidateId: calibration.selectedCandidateId,
       metresPerUnit: decimal(calibration.metresPerUnit),

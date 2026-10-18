@@ -4,9 +4,10 @@ import { createUnverifiedCalibration } from "./calibration.ts";
 import { createDefaultJob } from "./domain.ts";
 import { handleStudioKeyDown, type KeyboardShortcutActions } from "./shortcuts.ts";
 import { selectionIds, useStudio } from "./store.ts";
+import { verifiedPlanRuntime } from "./testPlanRuntime.ts";
 
-const provenance = { method: "test", evidence: "Supplied for this test.", documentId: "doc-test" };
 const SHA = "d".repeat(64);
+const provenance = { method: "test", evidence: "Supplied for this test.", documentId: "doc-test", sourceSha256: SHA };
 
 function freshStore() {
   const job = createDefaultJob("2026-09-04T00:00:00.000Z");
@@ -16,7 +17,7 @@ function freshStore() {
     ...createUnverifiedCalibration(sheet), coordinateSpace: "source-page-v1" as const,
   }));
   useStudio.setState({
-    job, sheet: 0, currentCalibration: job.calibrations[0], scaleM: 1,
+    job, ...verifiedPlanRuntime(job), sheet: 0, currentCalibration: job.calibrations[0], scaleM: 1,
     calibrationCapture: null, calibrationError: null, traceError: null, takeoffItemError: null,
     pending: [], markups: [], selectedRunId: null, selectedGateId: null, selectedAreaId: null,
     selectedVertexIndex: null, multiSelectedIds: [], tool: "none", traceUndoStack: [], traceRedoStack: [],

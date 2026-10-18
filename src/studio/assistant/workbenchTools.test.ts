@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { createDefaultJob, type FencingJob } from "../domain.ts";
+import { createDefaultJob, createGateSpecification, createReviewDecision, createRunSpecification, type FencingJob } from "../domain.ts";
+import { createTwoPointCalibrationCandidate, createUnverifiedCalibration, lockCalibration } from "../calibration.ts";
 import type { Pane } from "../store.ts";
 import { readSheetLifecycle, sheetLifecycleStorageKey, sheetSourceIdentity, type SheetStorage } from "../sheetLifecycle.ts";
 import { appendPriceBookRevision, emptyPriceBookLibrary, priceImportSchema } from "../pricing/priceBooks.ts";
@@ -62,8 +63,50 @@ test("takeoff evidence lists calibration, traces, items and blockers per sheet w
   const single = describeTakeoffEvidence(job, 0);
   assert.equal(single.sheets.length, 1); assert.equal(single.sheets[0].originalPage, 1);
   assert.ok(single.sheets[0].calibration === null || typeof single.sheets[0].calibration.locked === "boolean");
-  assert.ok(single.sheets[0].traces.every(trace => typeof trace.lengthM === "number" && Array.isArray(trace.missingSpecification)));
+  assert.ok(single.sheets[0].traces.every(trace => trace.lengthM === null && trace.netLengthM === null && /illustrative only/i.test(trace.quantityReason) && Array.isArray(trace.missingSpecification)));
+  assert.ok(single.sheets[0].items.every(item => item.quantity === null && /illustrative only/i.test(item.quantityReason)));
+  assert.match(value.scope, /illustrative, not a verified source takeoff/);
   assert.match(value.scope, /not a quote|Nothing here is a quote/);
+});
+
+test("takeoff evidence withholds a run whose stored length no longer matches its source geometry", () => {
+  const job = importedJob();
+  const calibration = { ...createUnverifiedCalibration(0), coordinateSpace: "source-page-v1" as const };
+  const candidate = createTwoPointCalibrationCandidate({
+    id: "synthetic-source-scale",
+    source: "manual",
+    points: [{ x: 0, y: 0 }, { x: 10, y: 0 }],
+    distance: { value: 5, unit: "m" },
+    transform: calibration.transform,
+    confidence: 1,
+    provenance: {
+      method: "test fixture",
+      evidence: "Synthetic dimensions for an automated regression.",
+      documentId: "plan-1",
+      sourceSha256: "b".repeat(64),
+    },
+  });
+  job.calibrations = [lockCalibration({ ...calibration, candidates: [candidate] })];
+  job.runs = [{
+    id: "synthetic-run",
+    revision: 1,
+    sourceRef: { documentId: "plan-1", sourceSha256: "b".repeat(64) },
+    sheet: 0,
+    label: "Synthetic line",
+    points: [{ x: 0, y: 0 }, { x: 20, y: 0 }],
+    lengthM: 5,
+    grossLengthM: 5,
+    gateDeductionM: 0,
+    netLengthM: 5,
+    specification: createRunSpecification(),
+    photoIds: [],
+    review: createReviewDecision(),
+  }];
+
+  const value = describeTakeoffEvidence(job, 0, true);
+  assert.equal(value.sheets[0].traces[0].lengthM, null);
+  assert.equal(value.sheets[0].traces[0].netLengthM, null);
+  assert.match(value.sheets[0].traces[0].quantityReason, /stored run lengths do not match its current drawing geometry and linked gates/i);
 });
 
 test("price book summary reports books, revisions and worksheet lines but no rate rows", () => {
@@ -127,4 +170,29 @@ test("takeoff, price book and backup tools bind to the project and verify the ba
   assert.match(message(await f.execute("capture_project_backup", args)), /does not match/);
   delete f.port.backup;
   assert.match(message(await f.execute("capture_project_backup", args)), /unavailable/);
+});
+
+test("assistant takeoff evidence labels bundled sample data and withholds its quantities", async () => {
+  const f = fixture();
+  f.state.job = createDefaultJob();
+  const sampleRun: FencingJob["runs"][number] = {
+    id: "sample-run", revision: 1, sourceRef: null, sheet: 0, label: "Illustrative boundary",
+    points: [{ x: 0, y: 0 }, { x: 10, y: 0 }], lengthM: 123.45, grossLengthM: 234.56, gateDeductionM: 1.11, netLengthM: 345.67,
+    specification: createRunSpecification(), photoIds: [], review: createReviewDecision(),
+  };
+  const sampleGate: FencingJob["gates"][number] = {
+    ...createGateSpecification(), id: "sample-gate", revision: 1, sourceRef: null, sheet: 0,
+    label: "Illustrative gate", point: { x: 5, y: 0 }, runId: sampleRun.id, photoIds: [], review: createReviewDecision(),
+  };
+  f.state.job.runs = [sampleRun];
+  f.state.job.gates = [sampleGate];
+  const takeoff = JSON.parse(message(await f.execute("read_takeoff_evidence", { expectedJobId: f.state.job.id })));
+  assert.doesNotMatch(JSON.stringify(takeoff), /123\.45|234\.56|1\.11|345\.67/, "the assistant must not disclose cached illustrative lengths");
+  assert.match(takeoff.scope, /illustrative, not a verified source takeoff/);
+  assert.equal(takeoff.sheets.flatMap((sheet: { traces: Array<unknown> }) => sheet.traces).length, 1);
+  assert.equal(takeoff.sheets.flatMap((sheet: { items: Array<unknown> }) => sheet.items).length, 1);
+  assert.ok(takeoff.sheets.flatMap((sheet: { traces: Array<{ lengthM: number | null; quantityReason: string }>; items: Array<{ quantity: number | null; quantityReason: string }> }) => sheet.traces)
+    .every((trace: { lengthM: number | null; quantityReason: string }) => trace.lengthM === null && /illustrative only/i.test(trace.quantityReason)));
+  assert.ok(takeoff.sheets.flatMap((sheet: { items: Array<{ quantity: number | null; quantityReason: string }> }) => sheet.items)
+    .every((item: { quantity: number | null; quantityReason: string }) => item.quantity === null && /illustrative only/i.test(item.quantityReason)));
 });

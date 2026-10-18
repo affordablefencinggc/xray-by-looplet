@@ -1,4 +1,4 @@
-import { measureCanvasDistanceM } from "../calibration.ts";
+import { measureCanvasDistanceM, sourceBoundCalibrationIssue } from "../calibration.ts";
 import { missingRunSpecificationFields, type FenceRun, type FencingJob } from "../domain.ts";
 
 export type ConstructionRunQuantity = {
@@ -17,17 +17,21 @@ export function constructionRunQuantity(job: FencingJob, run: FenceRun, sourceRe
   const missing = missingRunSpecificationFields(run.specification);
   if (missing.length) return unavailable(`Required: ${missing.join(", ")}.`);
   const doc = job.documents.find((entry) => entry.id === job.activeDocumentId);
-  if (!sourceReady || !doc?.sha256 || doc.source === "sample") return unavailable("Verify the original source drawing before calculating.");
+  if (!sourceReady || !doc?.sha256 || !/^[a-f0-9]{64}$/.test(doc.sha256) || doc.source === "sample") return unavailable("Verify the original source drawing before calculating.");
   if (doc.pageCount !== null && run.sheet >= doc.pageCount) return unavailable("The run sheet is outside the source drawing.");
-  const calibration = job.calibrations.find((entry) => entry.sheet === run.sheet);
-  const candidate = calibration?.candidates.find((entry) => entry.id === calibration.selectedCandidateId);
-  if (!calibration?.locked || calibration.coordinateSpace !== "source-page-v1" || !candidate ||
-      candidate.provenance.documentId !== doc.id || calibration.source === "unverified") {
+  if (run.sourceRef?.documentId !== doc.id || run.sourceRef.sourceSha256 !== doc.sha256) {
     return unavailable("Lock a source-bound calibration for this run's sheet.");
   }
-  if (Math.abs(candidate.metresPerUnit - calibration.metresPerUnit) > 1e-9 * Math.max(candidate.metresPerUnit, calibration.metresPerUnit)) {
-    return unavailable("The scale no longer matches its reviewed candidate.");
-  }
+  const calibrations = job.calibrations.filter((entry) => entry.sheet === run.sheet);
+  const calibration = calibrations.length === 1 ? calibrations[0] : null;
+  const calibrationIssue = sourceBoundCalibrationIssue(calibration, {
+    sheet: run.sheet,
+    documentId: doc.id,
+    sourceSha256: doc.sha256,
+  });
+  if (calibrationIssue) return unavailable(calibrationIssue);
+  // sourceBoundCalibrationIssue requires exactly one verified source-page calibration.
+  if (!calibration) return unavailable("Lock a source-bound calibration for this run's sheet.");
   let length = 0;
   try {
     for (let i = 1; i < run.points.length; i++) length += measureCanvasDistanceM(run.points[i - 1], run.points[i], calibration, run.sheet);

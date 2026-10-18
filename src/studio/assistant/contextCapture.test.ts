@@ -20,7 +20,8 @@ test("a turn with tool receipts records measured evidence and the tool names in 
     userText: "Trace the north boundary",
     entries: [
       { kind: "user", text: "Trace the north boundary" },
-      tool("trace_takeoff_run", JSON.stringify({ lengthM: 12.48, locked: true })),
+      tool("trace_takeoff_run", JSON.stringify({ projectId: "synthetic-project", sheet: 0, sourceKind: "pdf", documentId: "synthetic-document",
+        sourceSha256: "a".repeat(64), lengthM: 12.48, readbackVerified: true, quantityReason: null, sourceBindingChanged: false })),
       tool("save_project", JSON.stringify({ saved: true, projectRevision: 7 })),
       { kind: "assistant", text: "Done." },
     ],
@@ -34,6 +35,54 @@ test("a turn with tool receipts records measured evidence and the tool names in 
   assert.equal(store.written.length, 1);
   assert.equal(store.written[0]!.jobId, "job-1");
   assert.deepEqual(store.written[0]!.entry, stored);
+});
+
+test("unverified or sample takeoff numbers never enter the persisted context digest", async () => {
+  const store = recorder();
+  const stored = await captureTurn({
+    jobId: "job-1",
+    userText: "Trace the north boundary",
+    entries: [
+      tool("trace_takeoff_run", JSON.stringify({ lengthM: 999.99, locked: true })),
+      tool("review_takeoff_item", JSON.stringify({ kind: "run", lengthM: 888.88, readbackVerified: true, quantityReason: null,
+        sourceKind: "sample", documentId: "synthetic-sample", sourceSha256: "b".repeat(64) })),
+      tool("remove_takeoff_trace", JSON.stringify({ removedLengthM: 777.77, removedLengthReason: null, readbackVerified: true,
+        sourceKind: "pdf", documentId: "synthetic-document", sourceSha256: "c".repeat(64) })),
+    ],
+    append: store.append,
+    now: NOW,
+  });
+  assert.ok(stored);
+  assert.doesNotMatch(stored.summary, /999\.990|888\.880|777\.770/);
+  assert.equal(stored.evidence, "tool-receipt");
+  assert.equal(store.written.length, 1);
+});
+
+test("a failed source-verified trace cannot persist its quantity into the context digest", async () => {
+  const store = recorder();
+  const stored = await captureTurn({
+    jobId: "job-1",
+    userText: "Trace this synthetic boundary",
+    entries: [tool("trace_takeoff_run", JSON.stringify({
+      projectId: "synthetic-project",
+      sheet: 0,
+      sourceKind: "pdf",
+      documentId: "synthetic-document",
+      sourceSha256: "d".repeat(64),
+      lengthM: 345.678,
+      readbackVerified: true,
+      quantityReason: null,
+      sourceBindingChanged: false,
+    }), true)],
+    append: store.append,
+    now: NOW,
+  });
+  assert.ok(stored);
+  assert.doesNotMatch(stored.summary, /345\.678|345\.678 m/);
+  assert.match(stored.summary, /1 tool failed\./);
+  assert.equal(stored.evidence, "tool-receipt");
+  assert.equal(stored.tools.includes("trace_takeoff_run"), true);
+  assert.equal(store.written.length, 1);
 });
 
 test("a failed tool is still a receipt and its failure is counted in the summary", async () => {

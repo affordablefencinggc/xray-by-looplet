@@ -6,12 +6,14 @@ import {
   type FenceRun, type FencingJob, type GateRecord, type RunSpecification,
 } from "../domain.ts";
 import { calculateRunLengths } from "../tracing.ts";
+import { listTakeoffMeasurements } from "../takeoffItems.ts";
 
 type StudioState = ReturnType<typeof useStudio.getState>;
 /** The slice of the studio store these tools read and drive; browser wiring passes `useStudio.getState`. */
 export type TakeoffState = Pick<StudioState,
   | "job" | "sheet" | "currentCalibration" | "calibrationCapture" | "calibrationError" | "traceError" | "photoError" | "tool" | "pending" | "selectedRunId"
   | "hydrationStatus" | "persistenceHydrated" | "persistenceRecoveryBlocked" | "persistenceError" | "lastSavedJobRevision"
+  | "activePlanBinary" | "activePlanProjectId" | "assetReadiness"
   | "setSheet" | "startCalibrationCapture" | "cancelCalibrationCapture" | "addCalibrationPoint" | "upsertManualCalibrationCandidate" | "lockCurrentCalibration"
   | "setTool" | "addPoint" | "commitPending" | "clearPending" | "updateRunSpecification"
   | "approveRun" | "rejectRun" | "approveGate" | "rejectGate" | "removeRun">;
@@ -27,6 +29,7 @@ const bound = { expectedJobId: id, expectedRevision: revision };
 const actorName = z.string().trim().min(1).max(120);
 export const SOURCE_COORDINATE_SPACE = "source-page-v1" as const;
 export const SAMPLE_SOURCE_REFUSAL = "The active source is the bundled sample; sample sources cannot carry verified measurements. Import or select a source drawing first.";
+const SAMPLE_QUANTITY_REASON = "Bundled sample geometry is illustrative only; it is not a verified source takeoff.";
 export const BUSY_MEASURE_PANE_REFUSAL = "Finish or cancel the current trace or calibration in the Measure pane before the assistant changes takeoff evidence.";
 /** Verbatim store string (addPoint/commitPending); checked up front so an uncalibrated page is not reported as a legacy-coordinate problem. */
 export const LOCK_REQUIRED_MESSAGE = "Lock a verified calibration for this sheet before drawing metric measurements.";
@@ -62,6 +65,19 @@ const nearlyEqual = (left: number, right: number) => Math.abs(left - right) <= M
 const canonical = (value: unknown) => JSON.stringify(value, (_, entry) => entry && typeof entry === "object" && !Array.isArray(entry) ? Object.fromEntries(Object.entries(entry).sort(([a], [b]) => a.localeCompare(b))) : entry);
 const samePoints = (left: readonly CalibrationPoint[], right: readonly CalibrationPoint[]) => left.length === right.length && left.every((p, i) => p.x === right[i].x && p.y === right[i].y);
 const activeDocument = (job: FencingJob) => job.documents.find(document => document.id === job.activeDocumentId) ?? null;
+function sourceReadyForTakeoff(
+  state: TakeoffState,
+  expected?: { documentId: string; sourceSha256: string } | null,
+): boolean {
+  const document = activeDocument(state.job);
+  if (!document || document.source === "sample" || !document.sha256 || !/^[a-f0-9]{64}$/.test(document.sha256)) return false;
+  if (expected && (expected.documentId !== document.id || expected.sourceSha256 !== document.sha256)) return false;
+  return Boolean(
+    state.activePlanProjectId === state.job.id &&
+    state.activePlanBinary?.documentId === document.id && state.activePlanBinary.sha256 === document.sha256 &&
+    state.assetReadiness.document.state === "ready",
+  );
+}
 const findCalibration = (job: FencingJob, sheet: number): Calibration | null => job.calibrations.find(entry => entry.sheet === sheet) ?? null;
 
 function checkProject(state: TakeoffState, expectedJobId: string, expectedRevision?: number) {
@@ -112,9 +128,14 @@ const calibrationSummary = (calibration: Calibration | null) => calibration ? {
   locked: calibration.locked, source: calibration.source, confidence: calibration.confidence, coordinateSpace: calibration.coordinateSpace ?? "legacy-procedural-v0",
   metresPerUnit: calibration.metresPerUnit, knownDistanceM: calibration.knownDistanceM, selectedCandidateId: calibration.selectedCandidateId, candidates: calibration.candidates.length, conflict: calibration.conflict,
 } : null;
-const runSummary = (run: FenceRun) => ({
-  runId: run.id, revision: run.revision, label: run.label, sheet: run.sheet, originalPage: run.sheet + 1, vertices: run.points.length, points: run.points,
-  lengthM: run.lengthM, grossLengthM: run.grossLengthM ?? null, gateDeductionM: run.gateDeductionM ?? null, netLengthM: run.netLengthM ?? null,
+const runSummary = (run: FenceRun, readbackVerified: boolean) => ({
+  runId: run.id, revision: run.revision, label: run.label, sheet: run.sheet, originalPage: run.sheet + 1, vertices: run.points.length,
+  sourceRef: run.sourceRef ?? null,
+  points: readbackVerified ? run.points : null,
+  lengthM: readbackVerified ? run.lengthM : null,
+  grossLengthM: readbackVerified ? run.grossLengthM ?? null : null,
+  gateDeductionM: readbackVerified ? run.gateDeductionM ?? null : null,
+  netLengthM: readbackVerified ? run.netLengthM ?? null : null,
   review: run.review.status, missingSpecification: missingRunSpecificationFields(run.specification), photos: run.photoIds.length,
 });
 
@@ -162,7 +183,8 @@ export function calibrateSheet(port: TakeoffPort, input: unknown) {
   const expectedKnownM = convertDistanceToMetres(args.knownDistance.value, args.knownDistance.unit);
   const expectedMetresPerUnit = expectedKnownM / Math.hypot(args.points[1].x - args.points[0].x, args.points[1].y - args.points[0].y);
   const readbackVerified = Boolean(calibration && candidate && candidate.points && samePoints(candidate.points, args.points) && candidate.knownDistanceM !== null
-    && nearlyEqual(candidate.knownDistanceM, expectedKnownM) && nearlyEqual(candidate.metresPerUnit, expectedMetresPerUnit) && candidate.provenance.documentId === document.id
+    && nearlyEqual(candidate.knownDistanceM, expectedKnownM) && nearlyEqual(candidate.metresPerUnit, expectedMetresPerUnit)
+    && candidate.provenance.documentId === document.id && candidate.provenance.sourceSha256 === document.sha256
     && calibration.coordinateSpace === SOURCE_COORDINATE_SPACE && calibration.locked === args.lock
     && (!args.lock || (calibration.selectedCandidateId === candidateId && calibration.source === "manual" && nearlyEqual(calibration.metresPerUnit, candidate.metresPerUnit)))
     && state.calibrationError === null && state.calibrationCapture === null && state.pending.length === 0);
@@ -182,6 +204,11 @@ export function traceRun(port: TakeoffPort, input: unknown) {
   const initial = port.getState();
   checkProject(initial, args.expectedJobId, args.expectedRevision);
   requireImportedPage(initial, args.sheet);
+  const sourceDocument = activeDocument(initial.job);
+  if (!sourceDocument?.sha256 || !/^[a-f0-9]{64}$/.test(sourceDocument.sha256)) {
+    throw Error("The active source drawing has no verified file identity.");
+  }
+  const sourceRef = { documentId: sourceDocument.id, sourceSha256: sourceDocument.sha256 };
   const sheetCalibration = findCalibration(initial.job, args.sheet);
   if (!sheetCalibration?.locked || sheetCalibration.source === "unverified") throw Error(LOCK_REQUIRED_MESSAGE);
   const specification = args.specification ? mergeSpecification(createNewRunSpecification(initial.job), args.specification) : null;
@@ -221,17 +248,26 @@ export function traceRun(port: TakeoffPort, input: unknown) {
   const state = port.getState();
   const run = state.job.runs.find(entry => entry.id === runId) ?? null;
   const calibration = findCalibration(state.job, args.sheet);
-  const readbackVerified = Boolean(run && calibration && run.sheet === args.sheet && samePoints(run.points, args.points) && lengthsMatch(run, state.job.gates, calibration)
+  const finalDocument = activeDocument(state.job);
+  const sourceUnchanged = finalDocument?.source === sourceDocument.source && finalDocument.source !== "sample"
+    && finalDocument.id === sourceRef.documentId && finalDocument.sha256 === sourceRef.sourceSha256;
+  const verifiedMeasurement = run && finalDocument?.source !== "sample" ? listTakeoffMeasurements(state.job, { sourceReady: sourceReadyForTakeoff(state, sourceRef) })
+    .find(entry => entry.entityType === "run" && entry.entityId === run.id) : null;
+  const quantityVerified = verifiedMeasurement?.quantity !== null && verifiedMeasurement?.quantity !== undefined;
+  const readbackVerified = Boolean(run && calibration && run.sheet === args.sheet
+    && run.sourceRef?.documentId === sourceRef.documentId && run.sourceRef.sourceSha256 === sourceRef.sourceSha256
+    && samePoints(run.points, args.points) && lengthsMatch(run, state.job.gates, calibration) && sourceUnchanged && quantityVerified
     && (!specification || canonical(run.specification) === canonical(specification)) && state.traceError === null && state.calibrationError === null && state.pending.length === 0);
   return {
-    ...sourceIdentity(state, args.sheet), coordinateSpace: calibration?.coordinateSpace ?? "legacy-procedural-v0", ...(run ? runSummary(run) : { runId, revision: null, label: null, vertices: 0, lengthM: null, review: null }),
+    ...sourceIdentity(state, args.sheet), coordinateSpace: calibration?.coordinateSpace ?? "legacy-procedural-v0", ...(run ? runSummary(run, readbackVerified) : { runId, revision: null, label: null, vertices: 0, lengthM: null, grossLengthM: null, gateDeductionM: null, netLengthM: null, review: null }),
+    quantityReason: readbackVerified ? null : verifiedMeasurement?.reason ?? "The stored trace could not be verified against its active source, calibration, geometry, and requested specification.",
     requestedLabel: args.label ?? null, calibration: calibrationSummary(calibration), projectRevision: { before: revisionBefore, after: state.job.revision },
-    readbackVerified, saved: saved(state), blockers: getJobBlockers(state.job), notices,
-    scope: "Lengths are read back from the project record after the store measured them with the sheet's locked calibration; they are evidence only when the calibration and source identity are verified. Nothing here is a quote.",
+    readbackVerified, sourceBindingChanged: !sourceUnchanged, saved: saved(state), blockers: getJobBlockers(state.job), notices,
+    scope: "Lengths are read back from the project record after the store measured them with the sheet's locked calibration; they are disclosed only when the active source bytes, document identity, calibration and stored measurement still match. Nothing here is a quote.",
   };
 }
 
-/** Approve or reject one run or gate; the decision needs the item's own revision and does not check calibration or specification, so blockers are reported alongside. */
+/** Approve or reject one run or gate; approval requires the exact source bytes to be loaded, while rejection remains available for stale evidence. */
 export function reviewTakeoffItem(port: TakeoffPort, input: unknown) {
   const args = reviewTakeoffItemSchema.parse(input);
   const initial = port.getState();
@@ -249,15 +285,19 @@ export function reviewTakeoffItem(port: TakeoffPort, input: unknown) {
   const item = find(state.job);
   const expectedStatus = args.decision === "approve" ? "approved" : "rejected";
   if (state.job.revision !== revisionBefore + 1 || !item || item.review.status !== expectedStatus || state.traceError !== null) throw Error(storeError(snapshot(initial), state, "The review decision was not recorded."));
+  const measurements = listTakeoffMeasurements(state.job, { sourceReady: sourceReadyForTakeoff(state, item.sourceRef) });
+  const measured = measurements.find(entry => entry.entityType === args.kind && entry.entityId === item.id);
   const readbackVerified = item.revision === args.expectedItemRevision + 1 && item.review.decidedBy === args.actor && item.review.decidedAt !== null && item.review.note === note;
   return {
     ...sourceIdentity(state, item.sheet), kind: args.kind, id: item.id, label: item.label, decision: args.decision,
     status: { before: statusBefore, after: item.review.status }, itemRevision: { before: args.expectedItemRevision, after: item.revision },
     decidedBy: item.review.decidedBy, decidedAt: item.review.decidedAt, note: item.review.note,
-    lengthM: "lengthM" in item ? item.lengthM : null, missingSpecification: "specification" in item ? missingRunSpecificationFields(item.specification) : missingGateSpecificationFields(item),
+    lengthM: args.kind === "run" ? measured?.quantity ?? null : null,
+    quantityReason: measured?.reason ?? (args.kind === "run" ? "This run is not available as a verified quantity." : null),
+    missingSpecification: "specification" in item ? missingRunSpecificationFields(item.specification) : missingGateSpecificationFields(item),
     calibration: calibrationSummary(findCalibration(state.job, item.sheet)), projectRevision: { before: revisionBefore, after: state.job.revision },
     readbackVerified, saved: saved(state), blockers: getJobBlockers(state.job),
-    scope: "A review decision records the named human reviewer and when; the note states it was recorded through the Live assistant. It does not verify the scale, the source or the specification, and it is never available on the bundled sample. Any geometry, specification or evidence change resets it to needs-review.",
+    scope: "A review decision records the named human reviewer and when; approval requires the exact active source bytes to be loaded and bound to the measurement. Rejection remains available when source bytes are unavailable. Calibration and specification blockers are reported separately; the tool is never available on the bundled sample. Any geometry, specification or evidence change resets approval to needs-review.",
   };
 }
 
@@ -268,6 +308,9 @@ export function removeTrace(port: TakeoffPort, input: unknown) {
   checkProject(initial, args.expectedJobId, args.expectedRevision);
   const run = initial.job.runs.find(entry => entry.id === args.runId) ?? null;
   const linkedGateIds = initial.job.gates.filter(gate => gate.runId === args.runId).map(gate => gate.id);
+  const sampleSource = activeDocument(initial.job)?.source === "sample";
+  const priorMeasurement = run && !sampleSource ? listTakeoffMeasurements(initial.job, { sourceReady: sourceReadyForTakeoff(initial, run.sourceRef) })
+    .find(entry => entry.entityType === "run" && entry.entityId === run.id) : null;
   const revisionBefore = initial.job.revision;
   initial.removeRun(args.runId, args.expectedItemRevision);
   const state = port.getState();
@@ -275,10 +318,12 @@ export function removeTrace(port: TakeoffPort, input: unknown) {
   if (state.job.revision !== revisionBefore + 1 || remaining || !run || state.traceError !== null) throw Error(storeError(snapshot(initial), state, "The run was not removed."));
   const readbackVerified = !remaining && linkedGateIds.every(gateId => !state.job.gates.some(gate => gate.id === gateId)) && state.traceError === null;
   return {
-    ...sourceIdentity(state, run.sheet), runId: run.id, label: run.label, removedRevision: run.revision, removedLengthM: run.lengthM, removedItemIds: linkedGateIds,
+    ...sourceIdentity(state, run.sheet), runId: run.id, label: run.label, removedRevision: run.revision,
+    removedLengthM: sampleSource ? null : priorMeasurement?.quantity ?? null,
+    removedLengthReason: sampleSource ? SAMPLE_QUANTITY_REASON : priorMeasurement?.reason ?? null, removedItemIds: linkedGateIds,
     remainingRuns: state.job.runs.length, remainingItems: state.job.gates.length, projectRevision: { before: revisionBefore, after: state.job.revision },
     readbackVerified, saved: saved(state), blockers: getJobBlockers(state.job),
-    scope: "The trace and its located items are removed from the project record; the source drawing, calibration and photos are untouched. Undo remains available in the Measure pane.",
+    scope: "The trace and its located items are removed from the project record; the source drawing, calibration and photos are untouched. A removed quantity is included only if its exact source revision was loaded and verified. Undo requires those same original source bytes to be present and match the recorded hash.",
   };
 }
 

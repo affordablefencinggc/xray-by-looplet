@@ -5,9 +5,10 @@ import { createDefaultJob, fencingJobSchema } from "./domain.ts";
 import { handleStudioKeyDown, type KeyboardShortcutActions } from "./shortcuts.ts";
 import { useStudio } from "./store.ts";
 import { computeTakeoffTotals, listTakeoffMeasurements } from "./takeoffItems.ts";
+import { verifiedPlanRuntime } from "./testPlanRuntime.ts";
 
-const provenance = { method: "test", evidence: "Supplied for this test.", documentId: "doc-test" };
 const SHA = "e".repeat(64);
+const provenance = { method: "test", evidence: "Supplied for this test.", documentId: "doc-test", sourceSha256: SHA };
 const MPU = 0.5; // metres per unit
 
 function freshStore(options: { lock?: boolean } = {}) {
@@ -16,7 +17,7 @@ function freshStore(options: { lock?: boolean } = {}) {
   job.activeDocumentId = "doc-test";
   job.calibrations = [0, 1].map((sheet) => ({ ...createUnverifiedCalibration(sheet), coordinateSpace: "source-page-v1" as const }));
   useStudio.setState({
-    job, sheet: 0, currentCalibration: job.calibrations[0], scaleM: 1,
+    job, ...verifiedPlanRuntime(job), sheet: 0, currentCalibration: job.calibrations[0], scaleM: 1,
     calibrationCapture: null, calibrationError: null, traceError: null, takeoffItemError: null,
     pending: [], markups: [], selectedRunId: null, selectedGateId: null, selectedAreaId: null,
     selectedVertexIndex: null, multiSelectedIds: [], tool: "none", traceUndoStack: [], traceRedoStack: [],

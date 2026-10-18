@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
-import fs from "node:fs";
 import { test } from "node:test";
 import * as THREE from "three";
 import { createWalkCollisionWorld } from "./walkCollision.ts";
+import { createSyntheticWalkBuilding, SYNTHETIC_WALK_TEST } from "./testFixtures/syntheticWalkBuilding.ts";
 const v = (x=0,y=0,z=0) => new THREE.Vector3(x,y,z);
 const box = (x:number,y:number,z:number,sx:number,sy:number,sz:number) => {
   const mesh = new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz)); mesh.position.set(x,y,z); return mesh;
@@ -77,28 +77,29 @@ test("malformed mesh fails closed repeatedly; changed attributes rebuild cached 
   wall.geometry.setIndex([0,1,999999]); assert.equal(w.validStart(v(-1)),false); assert.equal(w.validStart(v(-1)),false);
   assert.ok(w.move(v(-1),v(1)).blocked); assert.equal(w.validStart(v(NaN)),false);
 });
-const model=JSON.parse(fs.readFileSync(new URL("../../public/models/fixture/source-building.json",import.meta.url),"utf8"));
+const model=createSyntheticWalkBuilding();
 const sourceMeshes=model.objects.map((part:{id:string;positions:number[];indices:number[];category:string})=>{
   const geometry=new THREE.BufferGeometry(); geometry.setAttribute("position",new THREE.Float32BufferAttribute(part.positions,3)); geometry.setIndex(part.indices);
   const mesh=new THREE.Mesh(geometry); mesh.name=part.id; mesh.userData.category=part.category; return mesh;
 }) as THREE.Mesh[];
-test("actual fixture selected starts remain walkable despite fine floor seams",()=>{
+test("synthetic floor seams remain walkable on ground and upper levels",()=>{
   const w=world(sourceMeshes,sourceMeshes.filter(m=>["room","slab","stair"].includes(m.userData.category)));
-  for(const point of [v(-1.3925,.015,-1.37),v(0,3.135,0)]) {
+  for(const point of [v(SYNTHETIC_WALK_TEST.groundSeam.x,SYNTHETIC_WALK_TEST.groundElevation,SYNTHETIC_WALK_TEST.groundSeam.z),v(SYNTHETIC_WALK_TEST.upperSeam.x,SYNTHETIC_WALK_TEST.upperElevation,SYNTHETIC_WALK_TEST.upperSeam.z)]) {
     assert.equal(w.validStart(point),true,point.toArray().join(","));
     const moved=w.move(point,v(.15,0,0)); assert.ok(moved.position.distanceTo(point)>.1,JSON.stringify(moved));
   }
 });
-test("full fixture stair surroundings retain physical blockers rather than inventing missing support",()=>{
+test("synthetic stair ends at an unsupported upper connection without inventing floor support",()=>{
   const w=world(sourceMeshes,sourceMeshes.filter(m=>["room","slab","stair"].includes(m.userData.category)));
-  const start=v(-6.21,-.07,2.7);
+  const { x, lowerZ } = SYNTHETIC_WALK_TEST.stair;
+  const start=v(x,SYNTHETIC_WALK_TEST.groundElevation,lowerZ);
   assert.equal(w.validStart(start),true);
-  const up=w.move(start,v(0,0,-5.5));
-  assert.ok(up.position.y>3,"real full model reaches upper stair tread");
-  assert.ok(up.blocked && up.position.z>-2.405,"existing unsupported upper connection must remain blocked");
-  const down=w.move(up.position,v(0,0,4.8)); assert.ok(down.position.z>2.6,JSON.stringify(down)); assert.ok(Math.abs(down.position.y+.07)<1e-5);
+  const up=w.move(start,v(0,0,-8));
+  assert.ok(up.position.y>3,"synthetic stair reaches its top tread");
+  assert.ok(up.blocked && up.position.z>0,"unsupported upper connection remains blocked");
+  const down=w.move(up.position,v(0,0,lowerZ-up.position.z)); assert.ok(down.position.z>lowerZ-.2,JSON.stringify(down)); assert.ok(Math.abs(down.position.y-SYNTHETIC_WALK_TEST.groundElevation)<1e-5);
 });
-test("actual fixture 18-tread mesh supports ascent and descent without modifying original geometry",()=>{
+test("synthetic 18-tread mesh supports ascent and descent without modifying original geometry",()=>{
   const stair=sourceMeshes.find(m=>m.name==="external-stairs")!;
   const original=Array.from(stair.geometry.attributes.position.array);
   const bounds=new THREE.Box3().setFromObject(stair), x=(bounds.min.x+bounds.max.x)/2;

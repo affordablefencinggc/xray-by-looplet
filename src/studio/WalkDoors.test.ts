@@ -1,9 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import * as THREE from "three";
 import { createWalkDoors, type WalkDoorDefinition, type WalkDoorState } from "./WalkDoors.ts";
 import { prepareSourceWalkDoors } from "./sourceWalkDoors.ts";
+import { createSyntheticWalkBuilding, SYNTHETIC_WALK_TEST } from "./testFixtures/syntheticWalkBuilding.ts";
 
 function fixture(options: { motion?: "swing" | "slide" | "lift"; reduced?: boolean; angle?: number; rotation?: number } = {}) {
   const scene = new THREE.Scene(), group = new THREE.Group(); scene.add(group);
@@ -97,8 +97,8 @@ test("duplicate leaf ownership is rejected before ambiguous interaction", () => 
   f.api.dispose();
 });
 
-test("actual fixture bifold retains close access near the original portal and reports open state when looking away", () => {
-  const model = JSON.parse(readFileSync(new URL("../../public/models/fixture/source-building.json", import.meta.url), "utf8"));
+test("synthetic bifold stays reachable at its source portal and reports open state when looking away", () => {
+  const model = createSyntheticWalkBuilding();
   const scene = new THREE.Scene(), meshes = new Map<string, THREE.Mesh>();
   for (const part of model.objects) {
     const geometry = new THREE.BufferGeometry();
@@ -112,20 +112,28 @@ test("actual fixture bifold retains close access near the original portal and re
   const api = createWalkDoors({ doors: prepared.doors, camera, canvas, solids: () => [...meshes.values(), ...prepared.extraMeshes], now: () => time,
     onChange: value => { state = value; }, invalidate() {} });
   const readState = () => state;
-  // At the actual collision-stop position the closed glass is clear, but an
-  // offset mullion would cross the body during sliding. Five centimetres back is safe.
-  camera.position.set(-0.04036, 1.665, 3.04828); camera.lookAt(-0.04036, 1.665, 4.04828);
+  const doorId = SYNTHETIC_WALK_TEST.bifoldDoorId;
+  const leaf = meshes.get(doorId)!;
+  const closedBounds = new THREE.Box3().setFromObject(leaf);
+  const center = closedBounds.getCenter(new THREE.Vector3());
+  const eyeY = 1.665;
+  const lookTowardPortal = () => camera.lookAt(center.x, eyeY, center.z);
+  // The invented panel sits across the approach. The capsule blocks its slide
+  // at close range, then clears it after a deliberate step back.
+  camera.position.set(center.x, eyeY, center.z + 0.22); lookTowardPortal();
   api.tick(true); assert.match(readState()?.blockedReason ?? "", /Step back/);
-  camera.position.z -= 0.05; api.tick(true); assert.equal(readState()?.blockedReason, undefined);
+  camera.position.z = center.z + 0.4; lookTowardPortal(); api.tick(true); assert.equal(readState()?.blockedReason, undefined);
+  const closedX = leaf.position.x;
   api.tick(true); api.interact(); time = 620; api.tick(true);
   assert.equal(readState()?.open, true);
-  camera.position.set(-0.04036, 1.665, 3.04828); camera.lookAt(-0.04036, 1.665, 4.04828); api.tick(true);
-  assert.equal(readState()?.id, "lower-terrace-wall-opening-1");
+  assert.ok(leaf.position.x > closedX + 0.9, "the displayed bifold leaf moves with its collision mesh");
+  camera.position.set(center.x, eyeY, center.z + 0.22); lookTowardPortal(); api.tick(true);
+  assert.equal(readState()?.id, doorId);
   assert.equal(readState()?.open, true); assert.match(readState()?.blockedReason ?? "", /clear/);
-  camera.lookAt(-0.04036, 1.665, 2.04828); api.tick(true);
+  camera.lookAt(center.x, eyeY, center.z + 1); api.tick(true);
   assert.equal(readState(), null);
-  assert.equal(JSON.parse(canvas.dataset.walkDoors!).find((door: { id: string }) => door.id === "lower-terrace-wall-opening-1").progress, 1);
-  camera.position.set(0, 1.58, 4.1); camera.lookAt(0, 1.58, 3.1); api.tick(true);
+  assert.equal(JSON.parse(canvas.dataset.walkDoors!).find((door: { id: string }) => door.id === doorId).progress, 1);
+  camera.position.set(center.x, 1.58, center.z + 0.4); camera.lookAt(center.x, 1.58, center.z); api.tick(true);
   assert.equal(readState()?.open, true); assert.equal(readState()?.blockedReason, undefined);
   api.interact(); time = 1240; api.tick(true); assert.equal(readState()?.open, false);
   api.dispose();

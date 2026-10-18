@@ -3,11 +3,13 @@ import { beforeEach, describe, it } from "node:test";
 import { createScaleCalibrationCandidate, createUnverifiedCalibration, lockCalibration } from "./calibration.ts";
 import { createDefaultJob, parseFencingJob, type FencingJob } from "./domain.ts";
 import { useStudio } from "./store.ts";
+import { verifiedPlanRuntime } from "./testPlanRuntime.ts";
 
 const provenance = {
   method: "store-test",
   evidence: "A scale explicitly supplied by the estimator for this test.",
   documentId: "doc-test",
+  sourceSha256: "a".repeat(64),
 };
 
 function twoPageJob(): FencingJob {
@@ -17,6 +19,7 @@ function twoPageJob(): FencingJob {
     id: "doc-test",
     pageCount: 2,
     source: "web",
+    sha256: "a".repeat(64),
   };
   job.activeDocumentId = "doc-test";
   // This fixture declares intrinsic page units; legacy fixtures below deliberately omit the marker.
@@ -27,6 +30,7 @@ function twoPageJob(): FencingJob {
 function resetStore(job = twoPageJob()) {
   useStudio.setState({
     job,
+    ...verifiedPlanRuntime(job),
     sheet: 0,
     currentCalibration: job.calibrations[0],
     scaleM: 1,
@@ -95,6 +99,40 @@ describe("studio calibration store", () => {
     assert.equal(JSON.stringify(state.job), before);
     assert.equal(state.currentCalibration.locked, false);
     assert.match(state.calibrationError ?? "", /different source document/i);
+  });
+
+  it("does not assign the active drawing hash to a candidate whose provenance omitted it", () => {
+    const job = twoPageJob();
+    resetStore(job);
+    const before = JSON.stringify(useStudio.getState().job);
+    useStudio.getState().ingestCalibrationCandidate({
+      ...declared("missing-source-hash", 0.1),
+      provenance: { ...provenance, sourceSha256: undefined },
+    });
+    const state = useStudio.getState();
+    assert.equal(JSON.stringify(state.job), before);
+    assert.equal(state.currentCalibration.candidates.length, 0);
+    assert.match(state.calibrationError ?? "", /different source revision/i);
+  });
+
+  it("requires verified loaded bytes before calibration capture or candidate ingestion", () => {
+    const job = twoPageJob();
+    resetStore(job);
+    const before = JSON.stringify(useStudio.getState().job);
+    useStudio.setState({
+      activePlanBinary: null,
+      activePlanProjectId: null,
+      assetReadiness: { document: { state: "missing", message: "Synthetic missing bytes" }, photos: {} },
+    });
+
+    useStudio.getState().startCalibrationCapture();
+    assert.equal(useStudio.getState().calibrationCapture, null);
+    assert.match(useStudio.getState().calibrationError ?? "", /Open and verify the matching original source drawing/i);
+
+    useStudio.getState().ingestCalibrationCandidate(declared("no-loaded-bytes", 0.1));
+    assert.equal(JSON.stringify(useStudio.getState().job), before);
+    assert.equal(useStudio.getState().currentCalibration.candidates.length, 0);
+    assert.match(useStudio.getState().calibrationError ?? "", /Open and verify the matching original source drawing/i);
   });
 
   it("refuses selecting a persisted candidate from another active source document", () => {
@@ -172,6 +210,21 @@ describe("studio calibration store", () => {
     useStudio.getState().setSheet(0);
     assert.equal(useStudio.getState().scaleM, 0.1);
     assert.equal(useStudio.getState().currentCalibration.selectedCandidateId, "page-0");
+  });
+
+  it("refuses to lock a calibration when the same document ID has changed source hash", () => {
+    useStudio.getState().ingestCalibrationCandidate(declared("revision-a", 0.1));
+    const before = JSON.stringify(useStudio.getState().job);
+    const job = structuredClone(useStudio.getState().job);
+    job.documents[0].sha256 = "b".repeat(64);
+    resetStore(job);
+
+    useStudio.getState().lockCurrentCalibration();
+
+    assert.equal(JSON.stringify(useStudio.getState().job), JSON.stringify(job));
+    assert.notEqual(JSON.stringify(useStudio.getState().job), before);
+    assert.equal(useStudio.getState().currentCalibration.locked, false);
+    assert.match(useStudio.getState().calibrationError ?? "", /different source revision/i);
   });
 
   it("requires explicit resolution before conflicting candidates can be locked", () => {

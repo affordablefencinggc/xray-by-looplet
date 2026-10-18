@@ -13,6 +13,10 @@ export const LEGACY_JOB_SCHEMA_VERSION = 1 as const;
 
 const isoDateTime = z.string().datetime({ offset: true });
 const pointSchema = z.object({ x: z.number().finite(), y: z.number().finite() });
+const sourceReferenceSchema = z.object({
+  documentId: z.string().min(1),
+  sourceSha256: z.string().regex(/^[a-f0-9]{64}$/),
+}).strict();
 const requiredEntityRevision = z
   .number()
   .int()
@@ -313,6 +317,8 @@ export const reviewDecisionSchema = z
 export const fenceRunSchema = z.object({
   id: z.string().min(1),
   revision: requiredEntityRevision,
+  /** Exact imported drawing identity; absent/null is retained for legacy/sample traces. */
+  sourceRef: sourceReferenceSchema.nullable().optional(),
   sheet: z.number().int().nonnegative(),
   label: z.string().min(1).max(120),
   points: z.array(pointSchema).min(2),
@@ -329,6 +335,8 @@ export const gateSchema = z
   .object({
     id: z.string().min(1),
     revision: requiredEntityRevision,
+    /** Exact imported drawing identity; absent/null is retained for legacy/sample traces. */
+    sourceRef: sourceReferenceSchema.nullable().optional(),
     sheet: z.number().int().nonnegative(),
     label: z.string().min(1).max(120),
     point: pointSchema,
@@ -1505,7 +1513,12 @@ export function getJobBlockers(job: FencingJob): JobBlocker[] {
     const requiresSourceBinding = activeDocument?.source !== "sample";
     const sourceMismatch = requiresSourceBinding && (
       !activeDocument || Boolean(
-        selectedCandidate && selectedCandidate.provenance.documentId !== activeDocument.id,
+        !activeDocument.sha256 ||
+        !selectedCandidate ||
+        selectedCandidate.provenance.documentId !== activeDocument.id ||
+        selectedCandidate.provenance.sourceSha256 !== activeDocument.sha256 ||
+        selectedCandidate.source !== calibration?.source ||
+        selectedCandidate.metresPerUnit !== calibration?.metresPerUnit,
       )
     );
     const pageOutOfRange = Boolean(
@@ -1527,10 +1540,10 @@ export function getJobBlockers(job: FencingJob): JobBlocker[] {
           calibration.coordinateSpace !== "source-page-v1" &&
           activeDocument?.source !== "sample"
             ? `Sheet ${sheet + 1} uses legacy source coordinates. Export the preserved evidence before a reviewed retrace; quantities are unverified.`
-            : sourceMismatch
-              ? `Sheet ${sheet + 1} calibration does not match the active source drawing. Recalibrate that sheet before using its quantities.`
-              : pageOutOfRange
-                ? `Sheet ${sheet + 1} is not present in the active source drawing.`
+            : pageOutOfRange
+              ? `Sheet ${sheet + 1} is not present in the active source drawing.`
+              : sourceMismatch
+                ? `Sheet ${sheet + 1} calibration does not match its selected source evidence. Recalibrate that sheet before using its quantities.`
                 : `Confirm and lock the drawing scale for sheet ${sheet + 1}.`,
       });
     }
@@ -1538,12 +1551,23 @@ export function getJobBlockers(job: FencingJob): JobBlocker[] {
   if (job.runs.length === 0)
     blockers.push({ code: "runs", message: "Trace at least one takeoff run." });
   for (const run of job.runs) {
+    if (activeDocument?.source !== "sample" && activeDocument && (
+      !activeDocument.sha256 || run.sourceRef?.documentId !== activeDocument.id ||
+      run.sourceRef.sourceSha256 !== activeDocument.sha256
+    )) {
+      blockers.push({
+        code: "document",
+        message: `${run.label} is not bound to the active drawing revision. Recreate or review this measurement on the current source.`,
+        entityId: run.id,
+      });
+    }
     const missing = missingRunSpecificationFields(run.specification);
     if (run.specification.construction && run.specification.constructionEnabled !== false) {
       const calibration = job.calibrations.find((entry) => entry.sheet === run.sheet);
       const candidate = calibration?.candidates.find((entry) => entry.id === calibration.selectedCandidateId);
       if (
-        (!candidate || candidate.provenance.documentId !== activeDocument?.id) &&
+        (!candidate || candidate.provenance.documentId !== activeDocument?.id ||
+          candidate.provenance.sourceSha256 !== activeDocument?.sha256) &&
         !calibrationBlockerSheets.has(run.sheet)
       ) {
         blockers.push({ code: "calibration", message: `${run.label} needs calibration evidence tied to the active drawing.`, entityId: run.id });
@@ -1565,6 +1589,36 @@ export function getJobBlockers(job: FencingJob): JobBlocker[] {
     }
   }
   for (const gate of job.gates) {
+    if (gate.runId) {
+      const run = job.runs.find((entry) => entry.id === gate.runId);
+      if (!run) {
+        blockers.push({
+          code: "document",
+          message: `${gate.label} is linked to a run that is no longer available. Review the gate before using its quantity.`,
+          entityId: gate.id,
+        });
+      } else if (
+        gate.sheet !== run.sheet ||
+        gate.sourceRef?.documentId !== run.sourceRef?.documentId ||
+        gate.sourceRef?.sourceSha256 !== run.sourceRef?.sourceSha256
+      ) {
+        blockers.push({
+          code: "document",
+          message: `${gate.label} and ${run.label} do not share the same source drawing revision and sheet. Review the gate before using its quantity.`,
+          entityId: gate.id,
+        });
+      }
+    }
+    if (activeDocument?.source !== "sample" && activeDocument && (
+      !activeDocument.sha256 || gate.sourceRef?.documentId !== activeDocument.id ||
+      gate.sourceRef.sourceSha256 !== activeDocument.sha256
+    )) {
+      blockers.push({
+        code: "document",
+        message: `${gate.label} is not bound to the active drawing revision. Recreate or review this measurement on the current source.`,
+        entityId: gate.id,
+      });
+    }
     const missing = missingGateSpecificationFields(gate);
     if (missing.length > 0) {
       blockers.push({
