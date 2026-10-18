@@ -1,40 +1,42 @@
 {
   "result": "PASS",
   "scope": "proof gallery privacy boundary",
+  "checkedAt": "2026-10-18T19:17:08.856Z",
+  "branch": "codex/automatic-live-plan-trace-20261017",
+  "sourceCommit": "10a824fad3d2b7519c4a811d883198d42c449d76",
   "checks": [
     {
       "path": "/",
-      "status": 200,
-      "expected": 200
+      "status": 200
     },
     {
       "path": "/proof-images-catalogue.json",
-      "status": 403,
-      "expected": 403
+      "status": 403
     },
     {
       "path": "/dashboard-curated-images.json",
-      "status": 403,
-      "expected": 403
+      "status": 403
     },
     {
       "path": "/XRAY-STATUS-AND-PROOF-DASHBOARD.html",
-      "status": 404,
-      "expected": 404
+      "status": 404
     },
     {
       "path": "/industry-coverage/index.html",
-      "status": 200,
-      "expected": 200
+      "status": 200
     },
     {
       "path": "/proof/growth/2026-10-19-project-dialog-recheck/evidence-r8/browser-results.json",
-      "status": 403,
-      "expected": 403
+      "status": 403
     }
   ],
   "dashboardCuratedImageCount": 0,
-  "browserEvidence": "../evidence-r8/browser-results.json",
-  "syntheticFixtureOnly": true,
-  "customerDocumentsIncludedInEvidence": false
+  "browserEvidence": {
+    "report": "../evidence-r8/browser-results.json",
+    "lightDesktop": "../evidence-r8/register-light-desktop.png",
+    "darkDesktop": "../evidence-r8/register-dark-desktop.png",
+    "lightMobile": "../evidence-r8/register-light-mobile.png",
+    "fixtureOnly": true,
+    "customerDocumentIncluded": false
+  }
 }
