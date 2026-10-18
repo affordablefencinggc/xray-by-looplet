@@ -178,7 +178,7 @@ describe("fencing job domain", () => {
       },
     });
     job.calibrations[0] = lockCalibration({ ...job.calibrations[0], coordinateSpace: "source-page-v1", candidates: [manual] });
-    job.documents[0] = { ...job.documents[0], source: "web" };
+    job.documents[0] = { ...job.documents[0], source: "web", pageCount: 3 };
     job.runs.push({
       id: "run-1",
       sheet: 2,
@@ -211,6 +211,92 @@ describe("fencing job domain", () => {
       }),
     );
     assert.deepEqual(getJobBlockers(job), []);
+  });
+
+  it("blocks quote readiness when a locked calibration belongs to another drawing", () => {
+    const job = createDefaultJob();
+    const activeDocumentId = job.activeDocumentId!;
+    job.documents[0] = { ...job.documents[0], source: "web", pageCount: 2 };
+    const candidate = createTwoPointCalibrationCandidate({
+      id: "foreign-source-scale",
+      source: "manual",
+      points: [{ x: 0, y: 0 }, { x: 5, y: 0 }],
+      distance: { value: 5, unit: "m" },
+      transform: job.calibrations[0].transform,
+      confidence: 1,
+      provenance: {
+        method: "two-point",
+        evidence: "Synthetic boundary dimension",
+        documentId: "another-document",
+      },
+    });
+    job.calibrations[0] = lockCalibration({
+      ...job.calibrations[0],
+      coordinateSpace: "source-page-v1",
+      candidates: [candidate],
+    });
+    const blockers = getJobBlockers(job).filter((blocker) => blocker.code === "calibration");
+    assert.equal(blockers.length, 1);
+    assert.match(blockers[0].message, /does not match the active source drawing/i);
+
+    job.calibrations[0].candidates[0].provenance.documentId = activeDocumentId;
+    const currentDocumentCandidate = job.calibrations[0].candidates[0];
+    job.calibrations[1] = lockCalibration({
+      ...createUnverifiedCalibration(1),
+      coordinateSpace: "source-page-v1",
+      candidates: [{ ...currentDocumentCandidate, id: "outside-page-scale" }],
+    });
+    job.runs.push({
+      id: "outside-page-run",
+      sheet: 2,
+      label: "Synthetic outside-page run",
+      points: [{ x: 0, y: 0 }, { x: 5, y: 0 }],
+      lengthM: 5,
+      specification: createRunSpecification(),
+      photoIds: [],
+      review: createReviewDecision(),
+    });
+    assert.ok(getJobBlockers(job).some((blocker) => /not present in the active source drawing/i.test(blocker.message)));
+  });
+
+  it("checks calibrated annotation sheets when resolving quote readiness", () => {
+    const job = createDefaultJob();
+    const activeDocumentId = job.activeDocumentId!;
+    const sourceSha256 = "a".repeat(64);
+    job.documents[0] = { ...job.documents[0], source: "web", pageCount: 2, sha256: sourceSha256 };
+    const foreignCandidate = createTwoPointCalibrationCandidate({
+      id: "foreign-sketch-scale",
+      source: "manual",
+      points: [{ x: 0, y: 0 }, { x: 5, y: 0 }],
+      distance: { value: 5, unit: "m" },
+      transform: job.calibrations[0].transform,
+      confidence: 1,
+      provenance: {
+        method: "two-point",
+        evidence: "Synthetic dimension",
+        documentId: "another-document",
+      },
+    });
+    job.calibrations[1] = lockCalibration({
+      ...createUnverifiedCalibration(1),
+      coordinateSpace: "source-page-v1",
+      candidates: [foreignCandidate],
+    });
+    job.annotations = [{
+      id: "synthetic-sketch",
+      kind: "sketch",
+      label: "Synthetic trace",
+      value: 5,
+      unit: "m",
+      sheet: 1,
+      points: [{ x: 0, y: 0 }, { x: 5, y: 0 }],
+      documentId: activeDocumentId,
+      sourceSha256,
+      coordinateSpace: "source-page-v1",
+    }];
+    const calibrationBlockers = getJobBlockers(job).filter((blocker) => blocker.code === "calibration");
+    assert.equal(calibrationBlockers.length, 1);
+    assert.match(calibrationBlockers[0].message, /Sheet 2 calibration does not match the active source drawing/i);
   });
 
   it("migrates version 1 records into the complete evidence contract", () => {

@@ -151,6 +151,14 @@ Maps: AF-01, AF-04, AF-10–AF-15.
 Depends on: SC-03.
 Commit: —.
 
+#### SC-04a — Bind calibration and metric quantities to the active drawing [verified bounded sub-slice; parent remains open]
+
+DONE (machine): calibration candidate ingestion, manual candidate updates, explicit candidate resolution, calibration locking, and metric drawing reject a candidate whose provenance names another active source document. Takeoff totals withhold imported-source run/sketch quantities when the candidate is foreign, and readiness checks calibrated annotation sheets as well as runs and checks imported page bounds. Sample-source behavior is preserved. Focused suite passes 109/109; TypeScript, production build under a hard 20% aggregate CPU cap, and `git diff --check` pass.
+DONE (executed proof): each rejection uses synthetic document IDs. The persisted-candidate selection regression proves the job and current calibration remain unchanged after rejection. No customer drawing or derived model was used.
+Files: `src/studio/store.ts`, `src/studio/domain.ts`, `src/studio/takeoffItems.ts`, their three focused test files, `proof/growth/2026-10-18-audit-to-az/steps/SC-04a.md`, and `evidence-sc-04a/`.
+Limits: calibration binding relies on the candidate's `documentId`; this slice does not add a source hash/revision field to calibration provenance or prove document-ID immutability. The rotated-PDF calibration → measurement → reload journey (T-01), source-revision display, full takeoff reconciliation, and evidence export acceptance remain open. No A–Z feature row was checked. No native build, deployment or engineering approval is claimed.
+Checkpoint: `calibration-source-guard` is pending fresh Jev review of the staged snapshot.
+
 ### SC-05 — Design, site, ground model, services, and slab [pending]
 
 DONE (machine/human): source-backed design continuity, levels/datums, renovation states, design checks, exchange-loss reporting, site survey/setout, earthworks limits, services, external work and foundation/slab sequence.

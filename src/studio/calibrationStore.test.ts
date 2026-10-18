@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { beforeEach, describe, it } from "node:test";
-import { createUnverifiedCalibration } from "./calibration.ts";
+import { createScaleCalibrationCandidate, createUnverifiedCalibration, lockCalibration } from "./calibration.ts";
 import { createDefaultJob, parseFencingJob, type FencingJob } from "./domain.ts";
 import { useStudio } from "./store.ts";
 
@@ -81,6 +81,69 @@ describe("studio calibration store", () => {
     const original=structuredClone(useStudio.getState().job);delete original.calibrations[0].coordinateSpace;
     resetStore(original);const before=JSON.stringify(original);useStudio.getState().setTool("length");useStudio.getState().addPoint({x:2,y:4});useStudio.getState().commitPending();useStudio.getState().startCalibrationCapture();useStudio.getState().lockCurrentCalibration();
     assert.equal(JSON.stringify(useStudio.getState().job),before);assert.match(useStudio.getState().calibrationError!,/legacy/i);assert.equal(useStudio.getState().calibrationCapture,null);assert.equal(useStudio.getState().pending.length,0);
+  });
+
+  it("refuses calibration candidates from another active source document", () => {
+    const job = twoPageJob();
+    resetStore(job);
+    const before = JSON.stringify(job);
+    useStudio.getState().ingestCalibrationCandidate({
+      ...declared("foreign-source", 0.1),
+      provenance: { ...provenance, documentId: "another-document" },
+    });
+    const state = useStudio.getState();
+    assert.equal(JSON.stringify(state.job), before);
+    assert.equal(state.currentCalibration.locked, false);
+    assert.match(state.calibrationError ?? "", /different source document/i);
+  });
+
+  it("refuses selecting a persisted candidate from another active source document", () => {
+    const job = twoPageJob();
+    const foreign = createScaleCalibrationCandidate({
+      ...declared("foreign-selected", 0.1),
+      provenance: { ...provenance, documentId: "another-document" },
+    });
+    job.calibrations[0] = {
+      ...job.calibrations[0],
+      candidates: [foreign],
+      selectedCandidateId: null,
+    };
+    resetStore(job);
+    const beforeJob = JSON.stringify(job);
+    const beforeCalibration = structuredClone(useStudio.getState().currentCalibration);
+
+    useStudio.getState().resolveCalibrationCandidate("foreign-selected");
+
+    const state = useStudio.getState();
+    assert.equal(JSON.stringify(state.job), beforeJob);
+    assert.deepEqual(state.currentCalibration, beforeCalibration);
+    assert.equal(state.currentCalibration.selectedCandidateId, null);
+    assert.equal(state.currentCalibration.locked, false);
+    assert.match(state.calibrationError ?? "", /different source document/i);
+  });
+
+  it("blocks drawing when a persisted locked calibration belongs to another source", () => {
+    const job = twoPageJob();
+    const foreign = createScaleCalibrationCandidate({
+      ...declared("foreign-source", 0.1),
+      provenance: { ...provenance, documentId: "another-document" },
+    });
+    job.calibrations[0] = lockCalibration({
+      ...job.calibrations[0],
+      coordinateSpace: "source-page-v1",
+      candidates: [foreign],
+    });
+    resetStore(job);
+    useStudio.getState().setTool("length");
+    useStudio.getState().addPoint({ x: 0, y: 0 });
+    useStudio.getState().addPoint({ x: 50, y: 0 });
+    useStudio.getState().commitPending();
+    assert.equal(useStudio.getState().job.runs.length, 0);
+    assert.equal(useStudio.getState().pending.length, 0);
+    assert.match(useStudio.getState().calibrationError ?? "", /different source document/i);
+
+    useStudio.getState().lockCurrentCalibration();
+    assert.match(useStudio.getState().calibrationError ?? "", /different source document/i);
   });
 
   it("isolates locked scales per page and loads only the current page scale", () => {

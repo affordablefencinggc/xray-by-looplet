@@ -1489,15 +1489,37 @@ export function getJobBlockers(job: FencingJob): JobBlocker[] {
   if (!activeDocument || activeDocument.source === "sample") {
     blockers.push({ code: "document", message: "Import or select a source document." });
   }
-  const measurementSheets = [...new Set(job.runs.map((run) => run.sheet))];
+  const measurementSheets = [...new Set([
+    ...job.runs.map((run) => run.sheet),
+    ...(job.annotations ?? [])
+      .filter((annotation) => annotation.kind === "sketch" || annotation.kind === "area")
+      .map((annotation) => annotation.sheet),
+  ])];
   const sheetsNeedingCalibration = measurementSheets.length > 0 ? measurementSheets : [0];
+  const calibrationBlockerSheets = new Set<number>();
   for (const sheet of sheetsNeedingCalibration) {
     const calibration = job.calibrations.find((entry) => entry.sheet === sheet);
+    const selectedCandidate = calibration?.candidates.find(
+      (candidate) => candidate.id === calibration.selectedCandidateId,
+    );
+    const requiresSourceBinding = activeDocument?.source !== "sample";
+    const sourceMismatch = requiresSourceBinding && (
+      !activeDocument || Boolean(
+        selectedCandidate && selectedCandidate.provenance.documentId !== activeDocument.id,
+      )
+    );
+    const pageOutOfRange = Boolean(
+      activeDocument && activeDocument.source !== "sample" &&
+      typeof activeDocument.pageCount === "number" && sheet >= activeDocument.pageCount,
+    );
     if (
       !calibration?.locked ||
       calibration.source === "unverified" ||
-      (activeDocument?.source !== "sample" && calibration.coordinateSpace !== "source-page-v1")
+      (activeDocument?.source !== "sample" && calibration.coordinateSpace !== "source-page-v1") ||
+      sourceMismatch ||
+      pageOutOfRange
     ) {
+      calibrationBlockerSheets.add(sheet);
       blockers.push({
         code: "calibration",
         message:
@@ -1505,7 +1527,11 @@ export function getJobBlockers(job: FencingJob): JobBlocker[] {
           calibration.coordinateSpace !== "source-page-v1" &&
           activeDocument?.source !== "sample"
             ? `Sheet ${sheet + 1} uses legacy source coordinates. Export the preserved evidence before a reviewed retrace; quantities are unverified.`
-            : `Confirm and lock the drawing scale for sheet ${sheet + 1}.`,
+            : sourceMismatch
+              ? `Sheet ${sheet + 1} calibration does not match the active source drawing. Recalibrate that sheet before using its quantities.`
+              : pageOutOfRange
+                ? `Sheet ${sheet + 1} is not present in the active source drawing.`
+                : `Confirm and lock the drawing scale for sheet ${sheet + 1}.`,
       });
     }
   }
@@ -1516,7 +1542,10 @@ export function getJobBlockers(job: FencingJob): JobBlocker[] {
     if (run.specification.construction && run.specification.constructionEnabled !== false) {
       const calibration = job.calibrations.find((entry) => entry.sheet === run.sheet);
       const candidate = calibration?.candidates.find((entry) => entry.id === calibration.selectedCandidateId);
-      if (!candidate || candidate.provenance.documentId !== activeDocument?.id) {
+      if (
+        (!candidate || candidate.provenance.documentId !== activeDocument?.id) &&
+        !calibrationBlockerSheets.has(run.sheet)
+      ) {
         blockers.push({ code: "calibration", message: `${run.label} needs calibration evidence tied to the active drawing.`, entityId: run.id });
       }
     }

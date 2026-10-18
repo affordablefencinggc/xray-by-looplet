@@ -70,6 +70,49 @@ function reasonFrom(error: unknown, fallback: string): string {
   return error instanceof Error && error.message ? error.message : fallback;
 }
 
+function sourceCalibrationIssue(job: FencingJob, sheet: number): string | null {
+  const document = job.documents.find((entry) => entry.id === job.activeDocumentId);
+  if (!document) return "Select an active source drawing before using this measurement.";
+  if (document.source === "sample") return null;
+  if (!document.sha256 || !/^[a-f0-9]{64}$/.test(document.sha256)) {
+    return "The active source drawing has no verified file identity.";
+  }
+  if (document.pageCount !== null && sheet >= document.pageCount) {
+    return "This measurement is on a page outside the active source drawing.";
+  }
+  const calibration = getCalibrationForSheet(job.calibrations, sheet);
+  const candidate = calibration?.candidates.find((entry) => entry.id === calibration.selectedCandidateId);
+  if (
+    !calibration?.locked ||
+    calibration.coordinateSpace !== "source-page-v1" ||
+    !candidate ||
+    candidate.provenance.documentId !== document.id ||
+    candidate.source !== calibration.source ||
+    candidate.metresPerUnit !== calibration.metresPerUnit
+  ) {
+    return "Lock a calibration tied to the active source drawing before using this measurement.";
+  }
+  return null;
+}
+
+function annotationSourceIssue(job: FencingJob, annotation: SourceAnnotationRecord): string | null {
+  const document = job.documents.find((entry) => entry.id === job.activeDocumentId);
+  if (!document) return "Select an active source drawing before using this measurement.";
+  if (document.source === "sample") return null;
+  if (
+    annotation.coordinateSpace !== "source-page-v1" ||
+    annotation.documentId !== document.id ||
+    !document.sha256 ||
+    annotation.sourceSha256 !== document.sha256
+  ) {
+    return "This measurement is not bound to the active source drawing revision.";
+  }
+  if (document.pageCount !== null && annotation.sheet >= document.pageCount) {
+    return "This measurement is on a page outside the active source drawing.";
+  }
+  return sourceCalibrationIssue(job, annotation.sheet);
+}
+
 /** Everything on the active drawing that can be assigned, with what it is worth today. */
 export function listTakeoffMeasurements(job: FencingJob, options: { sourceReady: boolean }): TakeoffMeasurement[] {
   const assigned = new Map<string, string>();
@@ -80,11 +123,12 @@ export function listTakeoffMeasurements(job: FencingJob, options: { sourceReady:
   const out: TakeoffMeasurement[] = [];
 
   for (const run of job.runs) {
-    const quantity = run.netLengthM ?? run.lengthM;
+    const authorityIssue = sourceCalibrationIssue(job, run.sheet);
+    const quantity = authorityIssue ? null : run.netLengthM ?? run.lengthM;
     out.push({
       entityType: "run", entityId: run.id, label: run.label, sheet: run.sheet, kind: "length", unit: "m",
       quantity: Number.isFinite(quantity) ? quantity : null,
-      reason: Number.isFinite(quantity) ? null : "This run has no measured length.",
+      reason: authorityIssue ?? (Number.isFinite(quantity) ? null : "This run has no measured length."),
       itemId: itemFor("run", run.id),
     });
   }
@@ -112,12 +156,13 @@ function measureAnnotation(
   if (annotation.kind === "angle") return [];
   if (annotation.kind === "marker") {
     // A marker is one placed point. It counts only when placed on verified source coordinates.
-    const verified = annotation.coordinateSpace === "source-page-v1" && annotation.sourceSha256 !== null;
+    const issue = annotationSourceIssue(job, annotation);
+    const verified = !issue && annotation.coordinateSpace === "source-page-v1" && annotation.sourceSha256 !== null;
     return [{
       entityType: "marker", entityId: annotation.id, label: annotation.label || "Marker", sheet: annotation.sheet,
       kind: "count", unit: "ea",
       quantity: verified ? 1 : null,
-      reason: verified ? null : "This marker was placed before its drawing's coordinates were verified.",
+      reason: verified ? null : issue ?? "This marker was placed before its drawing's coordinates were verified.",
       itemId: itemFor("marker", annotation.id),
     }];
   }
@@ -145,6 +190,8 @@ function measureAnnotation(
     entityType: "sketch" as const, entityId: annotation.id, label: annotation.label || "Manual trace",
     sheet: annotation.sheet, kind: "length" as const, unit: "m" as const, itemId: itemFor("sketch", annotation.id),
   };
+  const authorityIssue = annotationSourceIssue(job, annotation);
+  if (authorityIssue) return [{ ...base, quantity: null, reason: authorityIssue }];
   const calibration = getCalibrationForSheet(job.calibrations, annotation.sheet);
   if (!calibration) return [{ ...base, quantity: null, reason: "Lock a calibration for this sheet to measure the trace." }];
   try {

@@ -19,7 +19,7 @@ const provenance = { method: "test", evidence: "Supplied for this test.", docume
 
 function lockedStore(metresPerUnit = 0.5) {
   const job = createDefaultJob("2026-09-04T00:00:00.000Z");
-  job.documents[0] = { ...job.documents[0], id: "doc-test", pageCount: 3, source: "web" };
+  job.documents[0] = { ...job.documents[0], id: "doc-test", pageCount: 3, source: "web", sha256: "a".repeat(64) };
   job.activeDocumentId = "doc-test";
   job.calibrations = [0, 1, 2].map((sheet) => ({
     ...createUnverifiedCalibration(sheet), coordinateSpace: "source-page-v1" as const,
@@ -148,6 +148,26 @@ describe("totals from real measurements", () => {
     };
     const sketch = listTakeoffMeasurements(tampered, { sourceReady: true }).find((m) => m.entityType === "sketch")!;
     assert.ok(Math.abs(sketch.quantity! - 10) < 1e-9, `got ${sketch.quantity}`);
+  });
+
+  it("does not calculate a sketch or run with calibration from another active drawing", () => {
+    drawRun([{ x: 0, y: 0 }, { x: 10, y: 0 }]);
+    drawSketch([{ x: 0, y: 4 }, { x: 0, y: 14 }]);
+    const job = useStudio.getState().job;
+    const wrongScale = {
+      ...job.calibrations[0],
+      candidates: job.calibrations[0].candidates.map((candidate) => ({
+        ...candidate,
+        provenance: { ...candidate.provenance, documentId: "another-drawing" },
+      })),
+    };
+    const contaminated = { ...job, calibrations: [wrongScale, ...job.calibrations.slice(1)] };
+    const measurements = listTakeoffMeasurements(contaminated, { sourceReady: true });
+    for (const type of ["run", "sketch"] as const) {
+      const result = measurements.find((measurement) => measurement.entityType === type)!;
+      assert.equal(result.quantity, null);
+      assert.match(result.reason ?? "", /tied to the active source drawing/i);
+    }
   });
 
   it("an unclassified area is listed with its reason and counts for nothing", () => {

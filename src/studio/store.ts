@@ -507,6 +507,38 @@ function activeCalibration(job: FencingJob, sheet: number): Calibration {
   return getCalibrationForSheet(job.calibrations, sheet) ?? createUnverifiedCalibration(sheet);
 }
 
+function assertCalibrationCandidateSourceBinding(
+  job: FencingJob,
+  candidate: CalibrationCandidate,
+  sheet: number,
+): void {
+  const activeDocument = job.documents.find((document) => document.id === job.activeDocumentId);
+  if (activeDocument?.source === "sample") return;
+  if (!activeDocument) {
+    throw new Error("Select an active source document before calibrating or measuring this sheet.");
+  }
+  if (candidate.provenance.documentId !== activeDocument.id) {
+    throw new Error(
+      `Calibration for sheet ${sheet + 1} is tied to a different source document. Calibrate the active drawing before measuring.`,
+    );
+  }
+}
+
+function assertCalibrationSourceBinding(
+  job: FencingJob,
+  sheet: number,
+  calibration = activeCalibration(job, sheet),
+  candidateId = calibration.selectedCandidateId,
+): void {
+  const activeDocument = job.documents.find((document) => document.id === job.activeDocumentId);
+  if (activeDocument?.source === "sample") return;
+  const candidate = calibration.candidates.find(
+    (entry) => entry.id === candidateId,
+  );
+  if (!candidate) return;
+  assertCalibrationCandidateSourceBinding(job, candidate, sheet);
+}
+
 function usesImportedSource(job: FencingJob): boolean {
   return Boolean(
     job.documents.find(
@@ -1455,6 +1487,7 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
         confidence: input.confidence ?? 1,
         provenance: input.provenance,
       });
+      assertCalibrationCandidateSourceBinding(state.job, candidate, state.sheet);
       const candidates = [
         ...calibration.candidates.filter((entry) => entry.id !== candidateId),
         candidate,
@@ -1487,6 +1520,7 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
       assertCalibrationCanChange(state.job, state.sheet);
       const calibration = activeCalibration(state.job, state.sheet);
       const candidate = createScaleCalibrationCandidate(input);
+      assertCalibrationCandidateSourceBinding(state.job, candidate, state.sheet);
       const candidates = [
         ...calibration.candidates.filter((entry) => entry.id !== candidate.id),
         candidate,
@@ -1514,6 +1548,9 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
       const state = get();
       assertCalibrationCanChange(state.job, state.sheet);
       const calibration = activeCalibration(state.job, state.sheet);
+      const candidate = calibration.candidates.find((entry) => entry.id === candidateId);
+      if (!candidate) throw new Error("The selected calibration candidate is not available on this sheet.");
+      assertCalibrationCandidateSourceBinding(state.job, candidate, state.sheet);
       const next = unlockedCalibrationWithCandidates(
         calibration,
         calibration.candidates,
@@ -1544,6 +1581,9 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
           "Legacy source calibration cannot authorize measurements; export before reviewed recovery.",
         );
       const calibration = activeCalibration(state.job, state.sheet);
+      const requestedCandidateId = candidateId ?? calibration.selectedCandidateId;
+      if (requestedCandidateId)
+        assertCalibrationSourceBinding(state.job, state.sheet, calibration, requestedCandidateId);
       if (
         calibration.locked &&
         (candidateId === undefined || candidateId === calibration.selectedCandidateId)
@@ -1892,6 +1932,15 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
       return;
     }
     const calibration = activeCalibration(job, sheet);
+    const needsLockedCalibration = tool === "length" || tool === "area" || tool === "sketch" || tool === "marker" || isShapeTool(tool);
+    if (needsLockedCalibration) {
+      try {
+        assertCalibrationSourceBinding(job, sheet, calibration);
+      } catch (error) {
+        set(calibrationFailure((error as Error).message));
+        return;
+      }
+    }
     if ((tool === "length" || tool === "area" || tool === "sketch" || tool === "marker" || isShapeTool(tool)) && !calibration.locked) {
       set(
         calibrationFailure(
@@ -1939,6 +1988,15 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
       return;
     }
     const calibration = activeCalibration(job, sheet);
+    const needsLockedCalibration = tool === "length" || tool === "area" || tool === "sketch" || isShapeTool(tool);
+    if (needsLockedCalibration) {
+      try {
+        assertCalibrationSourceBinding(job, sheet, calibration);
+      } catch (error) {
+        set(calibrationFailure((error as Error).message));
+        return;
+      }
+    }
     if ((tool === "length" || tool === "area" || tool === "sketch" || isShapeTool(tool)) && !calibration.locked) {
       set(
         calibrationFailure(
