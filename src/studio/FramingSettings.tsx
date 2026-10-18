@@ -81,7 +81,7 @@ export function FramingSettingsSection() {
       <p>
         These are the starting values for the wall framing list. They were set up from a search of Australian framing guides and supplier listings on {FRAMING_RESEARCH_DATE}, plus your own rules.
         Each one says where it came from. <strong>Your rule</strong> is something you stated; <strong>researched</strong> was found in a source but is not yet checked against your supplier or the standard;
-        <strong> assumed</strong> is common practice with no source. Adjustable choices are kept on this device. The checked ribbon-plate and staggered-nogging rules are fixed on as you requested.
+        <strong> assumed</strong> is common practice with no source. Adjustable choices and the fixed framing rules are kept in this browser profile and applied to every generated live frame. The ribbon plate and alternating noggings stay on as you requested.
       </p>
       <p className="takeoff-muted">Your framing rules are defaults for visual framing and recipe estimates. They do not verify compliance with local building codes, standards, engineering or the project drawings.</p>
       <p className="takeoff-muted">This is a recipe estimate for ordering, not a structural design. Lintel sizes come from your own table and are not checked against AS 1684 or an engineer.</p>

@@ -20,6 +20,12 @@ const FRAME_COLOUR: Record<Exclude<FramingKind, "fixing">, string> = {
   stud: "#0a6c86", corner: "#7a3e9d", junction: "#a14b00", king: "#2c7a3f", jack: "#1f4fb5",
   crip_over: "#8a6d00", crip_under: "#8a6d00", sill: "#5a5a5a", lintel: "#b3261e", plate: "#14232e", noggin: "#475b69",
 };
+const FRAME_ROLE_COLOUR: Record<string, string> = {
+  "frame-bottom-plate": "#788271",
+  "frame-top-plate": "#687d8d",
+  "frame-ribbon-plate": "#e8b339",
+  "frame-noggin": "#567674",
+};
 const FRAME_LABEL: Record<Exclude<FramingKind, "fixing">, string> = {
   stud: "Stud", corner: "Corner stud", junction: "Junction stud", king: "King stud", jack: "Jack stud",
   crip_over: "Cripple above opening", crip_under: "Cripple below window", sill: "Sill trimmer", lintel: "Lintel",
@@ -349,12 +355,16 @@ export function framedScene(scene: SourceBuilding, runs: readonly TraceRun[], me
       const mesh = run.axis === "x"
         ? boxMesh(along0, y0, run.centre - half, along1, y1, run.centre + half)
         : boxMesh(run.centre - half, y0, along0, run.centre + half, y1, along1);
-      const material = `frame-${kind}`;
-      materials[material] = { color: FRAME_COLOUR[kind], roughness: 0.7 };
       const plateLabel = part.kind === "plate"
         ? part.z0M >= recipe.heightM + recipe.studThicknessM - 0.001 ? "Ribbon plate"
           : part.z0M >= recipe.heightM - 0.001 ? "Top plate" : "Bottom plate"
         : FRAME_LABEL[kind];
+      const category: BuildingPart["category"] = part.kind === "plate"
+        ? plateLabel === "Ribbon plate" ? "frame-ribbon-plate"
+          : plateLabel === "Top plate" ? "frame-top-plate" : "frame-bottom-plate"
+        : `frame-${kind}`;
+      const material = category;
+      materials[material] = { color: FRAME_ROLE_COLOUR[category] ?? FRAME_COLOUR[kind], roughness: 0.7 };
       const sourceRefs = run.refs.map(({ id, ref }) => ({
         ...ref,
         trace: undefined,
@@ -363,7 +373,7 @@ export function framedScene(scene: SourceBuilding, runs: readonly TraceRun[], me
       }));
       parts.push({
         id: part.id,
-        category: `frame-${kind}`,
+        category,
         label: `${plateLabel} ${part.id}`,
         positions: mesh.positions,
         indices: mesh.indices,

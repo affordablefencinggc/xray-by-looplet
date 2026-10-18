@@ -47,9 +47,9 @@ export function SourceModelViewer({ model, planName, message, mode = "components
     if (!model) return "";
     return Object.entries(model.byType)
       .sort(([left], [right]) => left.localeCompare(right))
-      .map(([type, count]) => `${type} ${count}`)
+      .map(([type, count]) => `${isFraming ? framingPartLabel(type) : type} ${count}`)
       .join(" · ");
-  }, [model]);
+  }, [model, isFraming]);
   const searchResults = useMemo(() => {
     const term = search.trim().toLocaleLowerCase();
     if (!term || !model) return [];
@@ -149,7 +149,9 @@ export function SourceModelViewer({ model, planName, message, mode = "components
     const typeNames = [...partsByType.keys()].sort((left, right) => left.localeCompare(right));
     typeNames.forEach((type, typeIndex) => {
       const parts = partsByType.get(type)!;
-      const groupColor = colorToken(host, TYPE_COLOR_TOKENS[typeIndex % TYPE_COLOR_TOKENS.length]);
+      const groupColor = isFraming
+        ? framingPartColor(host, type, typeIndex)
+        : colorToken(host, TYPE_COLOR_TOKENS[typeIndex % TYPE_COLOR_TOKENS.length]);
       if (parts.every((part) => part.mesh)) {
         const meshes: THREE.Mesh[] = [], edges: THREE.LineSegments[] = [];
         parts.forEach((part) => {
@@ -166,7 +168,9 @@ export function SourceModelViewer({ model, planName, message, mode = "components
           geometry.computeVertexNormals();
           geometry.computeBoundingSphere();
           const material = new THREE.MeshStandardMaterial({
-            color: colorToken(host, "--color-card"),
+            // In framing mode, fill members by their construction role so
+            // stacked plate layers remain visually distinct in solid view.
+            color: isFraming ? groupColor : colorToken(host, "--color-card"),
             roughness: 0.78,
             metalness: 0.02,
             side: THREE.DoubleSide,
@@ -461,4 +465,35 @@ export function SourceModelViewer({ model, planName, message, mode = "components
 
 function colorToken(element: HTMLElement, name: string): string {
   return getComputedStyle(element).getPropertyValue(name).trim() || "white";
+}
+
+function framingPartLabel(type: string): string {
+  const labels: Record<string, string> = {
+    "frame-bottom-plate": "Bottom plates",
+    "frame-top-plate": "Top plates",
+    "frame-ribbon-plate": "Ribbon plates",
+    "frame-noggin": "Staggered noggings",
+    "frame-stud": "Studs",
+    "frame-corner": "Corner studs",
+    "frame-junction": "Junction studs",
+    "frame-king": "King studs",
+    "frame-jack": "Jack studs",
+    "frame-crip_over": "Cripple studs above openings",
+    "frame-crip_under": "Cripple studs below windows",
+    "frame-sill": "Sill trimmers",
+    "frame-lintel": "Lintels",
+    "frame-plate": "Legacy plate parts",
+  };
+  return labels[type] ?? type.replace(/^frame-/, "").replaceAll("_", " ");
+}
+
+function framingPartColor(element: HTMLElement, type: string, index: number): string {
+  const roleToken: Record<string, string> = {
+    "frame-bottom-plate": "--color-model-part-three",
+    "frame-top-plate": "--color-model-part-two",
+    "frame-ribbon-plate": "--color-roof",
+    "frame-noggin": "--color-model-part-one",
+  };
+  const token = roleToken[type] ?? TYPE_COLOR_TOKENS[index % TYPE_COLOR_TOKENS.length];
+  return colorToken(element, token);
 }

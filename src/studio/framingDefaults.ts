@@ -209,13 +209,19 @@ export function loadFramingDefaults(storage: StorageLike | null = browserStorage
   } catch {
     return sanitizeFramingDefaults(null);
   }
-  if (!text) return sanitizeFramingDefaults(null);
+  if (!text) {
+    const defaults = sanitizeFramingDefaults(null);
+    // Keep the fixed framing rules explicitly present in this browser profile's
+    // settings store, even when every adjustable value is still at its baseline.
+    saveFramingDefaults(defaults.values, storage);
+    return defaults;
+  }
   try {
     const raw = JSON.parse(text) as unknown;
     const loaded = sanitizeFramingDefaults(raw);
     if (!isLegacy) {
       const stored = raw && typeof raw === "object" && !Array.isArray(raw) ? raw as Record<string, unknown> : {};
-      if (("doubleTopPlate" in stored && stored.doubleTopPlate !== true) || ("staggerNoggings" in stored && stored.staggerNoggings !== true)) {
+      if (stored.doubleTopPlate !== true || stored.staggerNoggings !== true) {
         saveFramingDefaults(loaded.values, storage);
       }
       return loaded;
@@ -240,8 +246,13 @@ export function saveFramingDefaults(values: FramingDefaults, storage: StorageLik
     const normalized = { ...values, doubleTopPlate: true, staggerNoggings: true };
     const researched = researchedFramingDefaults();
     const changed = Object.fromEntries(FRAMING_FIELDS.filter((field) => normalized[field.key] !== researched[field.key]).map((field) => [field.key, normalized[field.key]]));
-    if (Object.keys(changed).length === 0) storage.removeItem(FRAMING_DEFAULTS_STORAGE_KEY);       // nothing changed: nothing to keep, and future research updates apply
-    else storage.setItem(FRAMING_DEFAULTS_STORAGE_KEY, JSON.stringify(changed));
+    // Store the two fixed rules explicitly. Other baseline values remain
+    // implicit so future researched defaults can still reach this device.
+    storage.setItem(FRAMING_DEFAULTS_STORAGE_KEY, JSON.stringify({
+      ...changed,
+      doubleTopPlate: true,
+      staggerNoggings: true,
+    }));
     // A new v2 write is authoritative even if an older tab or backup left the legacy key behind.
     storage.removeItem(LEGACY_FRAMING_DEFAULTS_STORAGE_KEY);
     return true;

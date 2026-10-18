@@ -80,7 +80,7 @@ function resultFor(request: WallFramingRequest, componentsOmitted = false): Wall
 
 test("source-building contract accepts every generated timber-member category", () => {
   const categories = [
-    "frame-plate", "frame-stud", "frame-corner", "frame-junction", "frame-king", "frame-jack",
+    "frame-plate", "frame-bottom-plate", "frame-top-plate", "frame-ribbon-plate", "frame-stud", "frame-corner", "frame-junction", "frame-king", "frame-jack",
     "frame-crip_over", "frame-crip_under", "frame-sill", "frame-lintel", "frame-noggin",
   ] as const;
   const base = syntheticScene();
@@ -122,8 +122,9 @@ test("a framed scene visibly contains both top members and alternating noggings 
   const frames = outcome.framed.scene.objects.filter((part) => part.category.startsWith("frame-"));
   assert.equal(outcome.counts.parts, frames.length);
   assert.equal(new Set(frames.map((part) => part.id)).size, frames.length);
-  assert.ok(frames.some((part) => part.label === "Top plate p2"));
-  assert.ok(frames.some((part) => part.label === "Ribbon plate p3"));
+  assert.ok(frames.some((part) => part.label === "Top plate p2" && part.category === "frame-top-plate"));
+  assert.ok(frames.some((part) => part.label === "Bottom plate p1" && part.category === "frame-bottom-plate"));
+  assert.ok(frames.some((part) => part.label === "Ribbon plate p3" && part.category === "frame-ribbon-plate"));
   const noggins = frames.filter((part) => part.category === "frame-noggin");
   const elevations = noggins.map((part) => {
     const ys = part.positions.filter((_value, index) => index % 3 === 1);
