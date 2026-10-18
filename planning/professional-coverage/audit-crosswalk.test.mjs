@@ -56,6 +56,31 @@ test("every audit note separates direct matches, related scope, and uncovered ac
   assert.equal(auditCrosswalk.some((finding) => finding.requirements.includes("D-01")), false);
 });
 
+test("audit references are grouped by their actual acceptance scope", () => {
+  const byId = new Map(auditCrosswalk.map((finding) => [finding.id, finding]));
+
+  assert.ok(byId.get("AF-20").refs.includes("E05"));
+  assert.equal(byId.get("AF-10").refs.includes("E05"), false);
+  assert.ok(byId.get("AF-04").refs.includes("S2-A01"));
+  assert.equal(byId.get("AF-13").refs.includes("S2-A01"), false);
+
+  for (const id of ["AF-41", "AF-42", "AF-43", "AF-45", "AF-46"]) {
+    assert.deepEqual(byId.get(id).directRequirements, [], `${id} describes sequencing or installation scope`);
+  }
+  assert.ok(byId.get("AF-27").relatedRequirements.includes("R-05"));
+  assert.equal(byId.get("AF-27").directRequirements.includes("R-05"), false);
+  assert.ok(byId.get("AF-46").relatedRequirements.includes("R-06"));
+  assert.equal(byId.get("AF-46").directRequirements.includes("R-06"), false);
+
+  assert.match(byId.get("AF-27").uncovered.join(" "), /unrecognized drawings.*live tracing/i);
+  assert.match(byId.get("AF-26").uncovered.join(" "), /required reports and site hold points/i);
+  assert.match(byId.get("AF-32").uncovered.join(" "), /every subtotal.*explanation/i);
+  assert.ok(byId.get("AF-32").relatedRequirements.includes("E-10"));
+  assert.ok(byId.get("AF-30").relatedRequirements.includes("E-03"));
+  assert.ok(byId.get("AF-40").refs.includes("R-P1-02"));
+  assert.match(byId.get("AF-40").uncovered.join(" "), /project-scoped checks.*missing/i);
+});
+
 test("the five positive audit observations are mapped as strengths, not implementation claims", () => {
   const strengths = auditCrosswalk.filter((entry) => entry.kind === "strength");
   assert.equal(strengths.length, 5);
@@ -106,9 +131,9 @@ test("report explains direct, related, and uncovered audit scope separately", ()
   assert.ok(reportHtml.includes("scope links only"));
   assert.ok(reportHtml.includes("swipe or scroll the mapping table sideways"));
   assert.ok(reportHtml.includes('aria-label="Full app audit to A–Z crosswalk"'));
-  assert.ok(reportHtml.includes("114 direct links"));
-  assert.ok(reportHtml.includes("298 related links"));
-  assert.ok(reportHtml.includes("54 uncovered acceptance gaps"));
+  assert.ok(reportHtml.includes("96 direct links"));
+  assert.ok(reportHtml.includes("328 related links"));
+  assert.ok(reportHtml.includes("59 uncovered acceptance gaps"));
 });
 
 test("generated A–Z report keeps all rows and displays only reviewed verified ticks", () => {

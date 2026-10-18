@@ -1,0 +1,169 @@
+{
+  "schemaVersion": 1,
+  "method": "raw CDP hot-socket declarative opcode batch; fail-fast; reactive readiness",
+  "host": "Daniels",
+  "startedAt": "2026-10-18T11:39:51.041Z",
+  "completedAt": "2026-10-18T11:39:51.593Z",
+  "node": "v24.19.0",
+  "browserVersion": {
+    "protocolVersion": "1.3",
+    "product": "Chrome/155.0.8059.82",
+    "revision": "@c56fe5daef8be123f68808a4bb705ff378cd2019",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+    "jsVersion": "15.5.35.23"
+  },
+  "sourceHashes": {
+    "fast-cdp.mjs": "8a56dd9bb68c5c101768a02e92a328edb6b1458b16de70eca64153b13352d426",
+    "run-fast-cdp.ps1": "98a5af121aca4178ad0c3637ed95560354f7692da0892cca0530cf48ee78bcf6",
+    "invoke-dans1-fast-cdp.ps1": "29e174494fb34fa4acde2c8b0b8da1e82fd50945a31542f02e52bd2ca21f38e5",
+    "scenario:sc-01f-crosswalk-correction.json": "dacbac60225ea5e0c9653f4797b86de62caa3585ce9a3c87c4a94833963c1027"
+  },
+  "scenarioSha256": "dacbac60225ea5e0c9653f4797b86de62caa3585ce9a3c87c4a94833963c1027",
+  "plannedOperations": 9,
+  "completedOperations": 9,
+  "elapsedMs": 549.9121,
+  "verdict": "PASS",
+  "error": null,
+  "browserErrors": [],
+  "expectedCancellations": [],
+  "observedCancellations": [],
+  "screenshots": [
+    {
+      "eventId": "fb8c19c9-7599-4edf-964a-f961ae05770e",
+      "context": "default",
+      "targetId": "868D0900B361B9AE5AB11AFF12458113",
+      "file": "audit-crosswalk-desktop.png",
+      "bytes": 113983,
+      "sha256": "b4de7aeaa04a415bff71ed195ca1f4bfc38888927f8ac870461b20486b79d64d"
+    },
+    {
+      "eventId": "1fa02e58-55f2-41f7-8237-27dedd3cd915",
+      "context": "default",
+      "targetId": "868D0900B361B9AE5AB11AFF12458113",
+      "file": "audit-crosswalk-mobile.png",
+      "bytes": 51717,
+      "sha256": "62da594fd46b2d730e538bf72106d7f51ee8f998fd8b5c469e771ad363d8c3f0"
+    }
+  ],
+  "cleanup": {
+    "attempted": true,
+    "disposed": [
+      "default"
+    ],
+    "errors": []
+  },
+  "receipts": [
+    {
+      "index": 0,
+      "opcode": "open",
+      "context": "http://127.0.0.1:8080/industry-coverage/index.html",
+      "elapsedMs": 94.9411,
+      "value": {
+        "frameId": "868D0900B361B9AE5AB11AFF12458113",
+        "url": "http://127.0.0.1:8080/industry-coverage/index.html"
+      }
+    },
+    {
+      "index": 1,
+      "opcode": "wait",
+      "context": "--fn",
+      "elapsedMs": 82.10219999999998,
+      "value": true
+    },
+    {
+      "index": 2,
+      "opcode": "set",
+      "context": "viewport",
+      "elapsedMs": 44.77109999999999,
+      "value": {
+        "width": 1280,
+        "height": 800,
+        "deviceScaleFactor": 1
+      }
+    },
+    {
+      "index": 3,
+      "opcode": "eval",
+      "context": "(()=>{const section=document.querySelector('.audit-alignment');const details=section?.querySelector('details');if(!section||!details)throw Error('Audit crosswalk section missing');details.open=true;section.scrollIntoView({block:'start'});const heads=[...section.querySelectorAll('thead th')].map(x=>x.textContent.trim());if(heads.length!==5||!heads.some(x=>x.includes('Direct A–Z'))||!heads.some(x=>x.includes('Related A–Z'))||!heads.some(x=>x.includes('Uncovered acceptance')))throw Error('Expected five separated mapping columns');const rows=[...section.querySelectorAll('tbody tr')];if(rows.length!==58)throw Error('Expected 58 audit note rows');const summary=details.querySelector('summary')?.textContent.trim()??'';if(!summary.includes('53 actionable findings')||!summary.includes('109 positional audit references')||!summary.includes('96 direct links')||!summary.includes('328 related links')||!summary.includes('59 uncovered acceptance gaps'))throw Error('Crosswalk summary does not match the reviewed mapping');for(const id of ['AF-20','AF-27','AF-30','AF-32','AF-40'])if(!rows.some(row=>row.textContent.includes(id)))throw Error('Missing corrected audit row '+id);return {headers:heads,rows:rows.length,summary}})()",
+      "elapsedMs": 22.954700000000003,
+      "value": {
+        "headers": [
+          "Audit note",
+          "Finding and positional reference",
+          "Direct A–Z acceptance matches",
+          "Related A–Z scope",
+          "Uncovered acceptance gaps"
+        ],
+        "rows": 58,
+        "summary": "53 actionable findings · 5 observed strengths · 109 positional audit references · 96 direct links · 328 related links · 59 uncovered acceptance gaps"
+      }
+    },
+    {
+      "index": 4,
+      "opcode": "screenshot",
+      "context": "audit-crosswalk-desktop.png",
+      "elapsedMs": 112.6925,
+      "value": {
+        "eventId": "fb8c19c9-7599-4edf-964a-f961ae05770e",
+        "context": "default",
+        "targetId": "868D0900B361B9AE5AB11AFF12458113",
+        "file": "audit-crosswalk-desktop.png",
+        "bytes": 113983,
+        "sha256": "b4de7aeaa04a415bff71ed195ca1f4bfc38888927f8ac870461b20486b79d64d"
+      }
+    },
+    {
+      "index": 5,
+      "opcode": "set",
+      "context": "viewport",
+      "elapsedMs": 27.874599999999987,
+      "value": {
+        "width": 390,
+        "height": 844,
+        "deviceScaleFactor": 1
+      }
+    },
+    {
+      "index": 6,
+      "opcode": "eval",
+      "context": "(()=>{const section=document.querySelector('.audit-alignment');const wrap=section?.querySelector('.tablewrap');if(!section||!wrap)throw Error('Crosswalk not available at mobile width');section.scrollIntoView({block:'start'});wrap.scrollLeft=0;if(document.documentElement.scrollWidth>innerWidth)throw Error('Report has horizontal page overflow at mobile width');if(wrap.scrollWidth<=wrap.clientWidth)throw Error('Narrow-screen table should be horizontally scrollable');return {viewport:[innerWidth,innerHeight],documentWidth:document.documentElement.scrollWidth,tableClientWidth:wrap.clientWidth,tableScrollWidth:wrap.scrollWidth}})()",
+      "elapsedMs": 21.06129999999996,
+      "value": {
+        "viewport": [
+          390,
+          844
+        ],
+        "documentWidth": 375,
+        "tableClientWidth": 317,
+        "tableScrollWidth": 977
+      }
+    },
+    {
+      "index": 7,
+      "opcode": "screenshot",
+      "context": "audit-crosswalk-mobile.png",
+      "elapsedMs": 66.51199999999994,
+      "value": {
+        "eventId": "1fa02e58-55f2-41f7-8237-27dedd3cd915",
+        "context": "default",
+        "targetId": "868D0900B361B9AE5AB11AFF12458113",
+        "file": "audit-crosswalk-mobile.png",
+        "bytes": 51717,
+        "sha256": "62da594fd46b2d730e538bf72106d7f51ee8f998fd8b5c469e771ad363d8c3f0"
+      }
+    },
+    {
+      "index": 8,
+      "opcode": "errors",
+      "context": null,
+      "elapsedMs": 0.008100000000013097,
+      "value": {
+        "count": 0
+      }
+    }
+  ],
+  "limitations": [
+    "Browser-level CDP is host authority and is never delegated to untrusted workers.",
+    "This runner proves the supplied loopback scenario only; it does not claim deployment or live-device verification."
+  ]
+}

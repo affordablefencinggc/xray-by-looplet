@@ -6725,9 +6725,9 @@
       "actionableFindings": 53,
       "strengths": 5,
       "references": 109,
-      "directLinks": 114,
-      "relatedLinks": 298,
-      "uncoveredGaps": 54
+      "directLinks": 96,
+      "relatedLinks": 328,
+      "uncoveredGaps": 59
     },
     "findings": [
       {
@@ -6837,10 +6837,11 @@
       {
         "id": "AF-04",
         "area": "Takeoff reconciliation",
-        "finding": "Reconcile fragmented, duplicated, missing, and unclassified geometry before totals are shown, with source regions for every quantity.",
+        "finding": "Reconcile fragmented, duplicated, missing, and unclassified geometry before totals are shown, with the exact source page and region for every quantity.",
         "refs": [
           "E03",
           "S2-G02",
+          "S2-A01",
           "S2-A03",
           "R-P0-03"
         ],
@@ -7000,7 +7001,6 @@
         "area": "Whole-building quantities",
         "finding": "Cover the material and work families needed for a whole-building estimate, including site, concrete, structure, services, linings, finishes, and fixtures.",
         "refs": [
-          "E05",
           "S2-G03"
         ],
         "directRequirements": [],
@@ -7091,8 +7091,7 @@
         "area": "Evidence-bearing exports",
         "finding": "Include item, quantity, unit, evidence state, source reference, and related part identities in exports.",
         "refs": [
-          "S2-G06",
-          "S2-A01"
+          "S2-G06"
         ],
         "directRequirements": [],
         "relatedRequirements": [
@@ -7276,9 +7275,10 @@
       },
       {
         "id": "AF-20",
-        "area": "Active-project site source",
-        "finding": "Build site work from a site page in the active project and keep each interpreted boundary or level linked to its source region and revision.",
+        "area": "Site workflow and active-project source",
+        "finding": "Use the active project's site information for boundary, levels, services, access, and constraints; link interpreted data to its source and keep unsupported assumptions explicit.",
         "refs": [
+          "E05",
           "S4-G01",
           "S4-A01",
           "R-P2-03"
@@ -7287,23 +7287,40 @@
         "relatedRequirements": [
           "B-04",
           "D-09",
+          "G-01",
+          "G-02",
           "G-05",
+          "G-06",
+          "G-07",
           "G-10",
+          "G-12",
+          "H-06",
           "L-01",
           "T-10",
-          "V-01"
+          "V-01",
+          "Y-05",
+          "Y-10"
         ],
         "uncovered": [
-          "Boundary and level records must be derived from a selected site sheet in the active project and bound to that sheet’s source region and revision."
+          "Boundary and level records must be derived from a selected site sheet in the active project and bound to that sheet’s source region and revision.",
+          "When site-source data is absent, the workflow must keep assumptions explicit instead of silently filling gaps."
         ],
         "requirements": [
           "B-04",
           "D-09",
+          "G-01",
+          "G-02",
           "G-05",
+          "G-06",
+          "G-07",
           "G-10",
+          "G-12",
+          "H-06",
           "L-01",
           "T-10",
-          "V-01"
+          "V-01",
+          "Y-05",
+          "Y-10"
         ]
       },
       {
@@ -7485,13 +7502,14 @@
       {
         "id": "AF-26",
         "area": "Site constraints and reports",
-        "finding": "Link geotechnical and site-constraint flags to the supplied source document or an authoritative selected reference, and keep missing reports visible.",
+        "finding": "Link geotechnical and site-constraint flags, required reports, and hold points to supplied or authoritative evidence; keep missing evidence visible as a blocker or assumption.",
         "refs": [
           "S4-G07",
           "S4-A04"
         ],
         "directRequirements": [],
         "relatedRequirements": [
+          "F-06",
           "G-10",
           "G-12",
           "L-01",
@@ -7499,9 +7517,11 @@
           "S-10"
         ],
         "uncovered": [
-          "Required geotechnical and site-constraint reports must be linked to supplied or authoritative evidence, with missing reports visibly flagged."
+          "Required geotechnical and site-constraint reports must be linked to supplied or authoritative evidence, with missing reports visibly flagged.",
+          "Required reports and site hold points must be recorded as project checks; missing evidence must remain a visible blocker or assumption."
         ],
         "requirements": [
+          "F-06",
           "G-10",
           "G-12",
           "L-01",
@@ -7512,34 +7532,34 @@
       {
         "id": "AF-27",
         "area": "Visual source relationship",
-        "finding": "Keep traced, authored, and estimated parts visually distinct and counted, with each part tied to its source region, assumptions, and revision.",
+        "finding": "Keep traced, authored, and estimated parts visually distinct and counted, with each part tied to its source region, assumptions, and revision; preserve live tracing for unrecognized drawings with visible source identity and limitations.",
         "refs": [
           "S5-G02",
           "S5-G03",
           "S5-A02",
           "S5-A03"
         ],
-        "directRequirements": [
-          "R-05"
-        ],
+        "directRequirements": [],
         "relatedRequirements": [
           "D-09",
           "G-10",
           "PH-01",
           "R-04",
+          "R-05",
           "R-12",
           "T-10",
           "T-12"
         ],
         "uncovered": [
-          "Parts need distinct visual states and counts for source-traced, authored, and estimated geometry, with each part retaining its source revision and assumptions."
+          "Parts need distinct visual states and counts for source-traced, authored, and estimated geometry, with each part retaining its source revision and assumptions.",
+          "Unrecognized drawings must retain live tracing with visible source identity and limitations."
         ],
         "requirements": [
-          "R-05",
           "D-09",
           "G-10",
           "PH-01",
           "R-04",
+          "R-05",
           "R-12",
           "T-10",
           "T-12"
@@ -7615,7 +7635,7 @@
       {
         "id": "AF-30",
         "area": "Estimate structure",
-        "finding": "Separate material, labour, preliminaries, equipment, waste, margin, tax, allowances, exclusions, and contingencies into reviewable estimate lines.",
+        "finding": "Separate material, labour, preliminaries, equipment, waste, margin, tax, allowances, exclusions, and contingencies into reviewable estimate lines, alongside versioned rate libraries.",
         "refs": [
           "E07",
           "S6-G01",
@@ -7629,6 +7649,7 @@
           "E-15"
         ],
         "relatedRequirements": [
+          "E-03",
           "E-04",
           "E-07",
           "J-03"
@@ -7641,6 +7662,7 @@
           "E-09",
           "E-10",
           "E-15",
+          "E-03",
           "E-04",
           "E-07",
           "J-03"
@@ -7677,8 +7699,8 @@
       },
       {
         "id": "AF-32",
-        "area": "Estimate readiness blockers",
-        "finding": "Qualify or block totals when quantities, assumptions, or scope are missing or unreviewed; never present an estimate as a supplier quote, engineering approval, or construction instruction.",
+        "area": "Estimate readiness and explainable totals",
+        "finding": "Recalculate totals deterministically, explain every subtotal, and qualify or block totals when quantities, assumptions, or scope are missing or unreviewed; never present an estimate as a supplier quote, engineering approval, or construction instruction.",
         "refs": [
           "S6-G03",
           "S6-A02",
@@ -7687,6 +7709,7 @@
         "directRequirements": [],
         "relatedRequirements": [
           "E-09",
+          "E-10",
           "E-13",
           "J-03",
           "Q-10",
@@ -7696,10 +7719,12 @@
           "V-12"
         ],
         "uncovered": [
-          "Missing or unreviewed quantities, assumptions, and scope must block or qualify totals; the issued estimate must be distinguished from a supplier quote, engineering approval, and construction instruction."
+          "Missing or unreviewed quantities, assumptions, and scope must block or qualify totals; the issued estimate must be distinguished from a supplier quote, engineering approval, and construction instruction.",
+          "Totals must recalculate deterministically and every subtotal must have an explanation; E-10 covers explicit formula order and independent reconciliation, not subtotal explanations."
         ],
         "requirements": [
           "E-09",
+          "E-10",
           "E-13",
           "J-03",
           "Q-10",
@@ -7933,28 +7958,29 @@
       {
         "id": "AF-40",
         "area": "Project setup and document register",
-        "finding": "Start with project identity, document register, stable source IDs, and typed references before later stages consume the data.",
+        "finding": "Start with project identity, typed document sets, stable source IDs, and links between plans and supporting files; run project-scoped checks for missing or superseded required documents before later stages consume them.",
         "refs": [
           "L01",
           "R-P1-02"
         ],
-        "directRequirements": [
-          "B-01"
-        ],
+        "directRequirements": [],
         "relatedRequirements": [
+          "B-01",
           "B-04",
           "B-09",
           "D-02",
           "D-03",
           "D-06",
           "D-11",
+          "D-12",
           "I-10",
           "Q-01",
           "Q-11",
           "V-01"
         ],
         "uncovered": [
-          "A typed document register with stable source IDs and explicit links between plans and supporting reports."
+          "A typed document register with stable source IDs and explicit links between plans and supporting reports.",
+          "Project-scoped checks must flag missing, superseded, or outdated required documents before dependent work proceeds."
         ],
         "requirements": [
           "B-01",
@@ -7964,6 +7990,7 @@
           "D-03",
           "D-06",
           "D-11",
+          "D-12",
           "I-10",
           "Q-01",
           "Q-11",
@@ -7977,16 +8004,15 @@
         "refs": [
           "L02"
         ],
-        "directRequirements": [
-          "G-01",
-          "G-02",
-          "G-05",
-          "G-13",
-          "L-01"
-        ],
+        "directRequirements": [],
         "relatedRequirements": [
           "F-06",
+          "G-01",
+          "G-02",
           "G-03",
+          "G-05",
+          "G-13",
+          "L-01",
           "L-03",
           "Q-09"
         ],
@@ -7994,13 +8020,13 @@
           "A criterion requiring site review and survey setout to precede earthworks and slab work."
         ],
         "requirements": [
+          "F-06",
           "G-01",
           "G-02",
+          "G-03",
           "G-05",
           "G-13",
           "L-01",
-          "F-06",
-          "G-03",
           "L-03",
           "Q-09"
         ]
@@ -8012,14 +8038,13 @@
         "refs": [
           "L03"
         ],
-        "directRequirements": [
+        "directRequirements": [],
+        "relatedRequirements": [
           "F-11",
           "F-12",
           "L-02",
           "L-03",
-          "L-11"
-        ],
-        "relatedRequirements": [
+          "L-11",
           "Q-04"
         ],
         "uncovered": [
@@ -8041,24 +8066,23 @@
         "refs": [
           "L04"
         ],
-        "directRequirements": [
+        "directRequirements": [],
+        "relatedRequirements": [
           "H-06",
+          "H-08",
+          "N-10",
           "Y-05",
           "Y-10"
-        ],
-        "relatedRequirements": [
-          "H-08",
-          "N-10"
         ],
         "uncovered": [
           "A criterion for coordinating below-ground routes and their construction sequence before foundation and slab work."
         ],
         "requirements": [
           "H-06",
-          "Y-05",
-          "Y-10",
           "H-08",
-          "N-10"
+          "N-10",
+          "Y-05",
+          "Y-10"
         ]
       },
       {
@@ -8103,13 +8127,12 @@
         "refs": [
           "L06"
         ],
-        "directRequirements": [
-          "R-05"
-        ],
+        "directRequirements": [],
         "relatedRequirements": [
           "M-05",
           "PH-01",
           "R-04",
+          "R-05",
           "S-08",
           "T-07",
           "T-10"
@@ -8118,10 +8141,10 @@
           "A criterion requiring source-evidenced ground structure and wall framing to appear as counted components in construction order."
         ],
         "requirements": [
-          "R-05",
           "M-05",
           "PH-01",
           "R-04",
+          "R-05",
           "S-08",
           "T-07",
           "T-10"
@@ -8134,26 +8157,25 @@
         "refs": [
           "L07"
         ],
-        "directRequirements": [
-          "R-06",
-          "T-10"
-        ],
+        "directRequirements": [],
         "relatedRequirements": [
           "H-08",
+          "R-06",
           "S-08",
           "S-09",
-          "T-07"
+          "T-07",
+          "T-10"
         ],
         "uncovered": [
           "A roof-stage criterion for tie-down, cladding, and weatherproofing installation in source-linked sequence."
         ],
         "requirements": [
-          "R-06",
-          "T-10",
           "H-08",
+          "R-06",
           "S-08",
           "S-09",
-          "T-07"
+          "T-07",
+          "T-10"
         ]
       },
       {

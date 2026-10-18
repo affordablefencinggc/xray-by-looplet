@@ -56,14 +56,23 @@ Files: `PROFESSIONAL-A-Z-CHECKLIST.md`, regenerated report/catalogue/CSVs and va
 Jev reviewed the exact response on 2026-10-18; accuracy, coverage, and clarity all approved. Request SHA-256 `6c1f2770038a7b1f17f76d69d01851b80d390d0a1ff2ae524abccb4c140d42dc`; request and receipt: `C:/Users/danie/.codex/reviews/xray-az-checkoff-followthrough-20261018-r2.request.json` and `C:/Users/danie/.codex/reviews/xray-az-checkoff-followthrough-20261018-r2.receipt.json`.
 Checkpoint: included in `az-audit-drawing-register`; Codex selected this checkpoint under Daniel's updated rule.
 
-#### SC-01e — Separate direct A–Z coverage from related scope and uncovered gaps [verified; commit pending]
+#### SC-01e — Separate direct A–Z coverage from related scope and uncovered gaps [done]
 
 DONE (machine): the 58 audit notes now classify their checklist relationships as direct matches, related scope, or explicit uncovered acceptance. The generated report retains all 53 actionable findings, 5 positive observations, 109 positional labels, 375 requirements and their reviewed states. Summary: 114 direct links, 298 related links, 54 uncovered acceptance gaps. The crosswalk no longer emits the redacted D-01 mapping. Generator passes; focused crosswalk tests pass 8/8; `git diff --check` passes with only existing line-ending warnings.
 DONE (human/browser): the guarded raw-CDP scenario passes 9/9 operations at 1280×800 and 390×844, captures both screenshots, and reports zero browser errors. I inspected both images. At mobile width the document is 375px wide within the 390px viewport; the crosswalk table intentionally scrolls inside its labelled region (977px content inside 317px) and tells users to swipe/scroll. No page-level horizontal overflow.
 No A–Z row was newly checked: the current total remains 5 checked and 5 verified. Direct and related mapping is scope only, never evidence that the finding is implemented.
 Files: `planning/professional-coverage/audit-crosswalk.mjs`, new `audit-crosswalk-relations.mjs`, `audit-crosswalk.test.mjs`, `generate.mjs`, generated `public/industry-coverage/` outputs, `scenarios/sc-01e-crosswalk-report.json`, `steps/SC-01e.md`, `evidence-sc-01e-browser-r3/`, and `walkthrough.md`.
 Depends on: SC-01 progress/counter corrections; does not change assessment states.
-Checkpoint: `az-audit-drawing-register` (selected by Codex under Daniel's updated checkpoint-name rule; includes the evidence-backed current A–Z checkoffs); commit pending fresh Jev review.
+Checkpoint: `az-audit-drawing-register`, commit `56300c7d`. Jev approved the exact staged snapshot on 2026-10-18; receipt `C:/Users/danie/.codex/reviews/xray-az-audit-drawing-register-20261018-r2.receipt.json`.
+
+#### SC-01f — Correct audit crosswalk scope and uncovered requirements [verified]
+
+DONE (machine): corrected site/civil, exact source-region, report/hold-point, live-trace, estimate-subtotal, typed-document, and roadmap mappings. Construction-sequence findings no longer claim direct A–Z coverage from nearby functional requirements. Generator preserves 53 actionable findings, 5 strengths, 58 notes, 109 positional references, all 375 requirement IDs and existing reviewed states. Current crosswalk summary: 96 direct links, 328 related links, 59 uncovered acceptance gaps. Focused crosswalk tests pass 9/9; generation and `git diff --check` pass.
+DONE (human/browser): current report page passes 9/9 operations at 1280×800 and 390×844 with zero browser errors. The mobile document is 375px wide at a 390px viewport; the labelled crosswalk table scrolls inside its own region. Both screenshots were visually inspected. The user's existing app server on port 8080 returns HTTP 200 with the corrected summary and remained running. The project drawing-register styling fix is already in `01d892df`; separate synthetic browser proof shows the expected light theme and aligned compact radios.
+No A–Z state or checkbox changed: 5 rows remain checked and 5 are assessed verified. Crosswalk links are scope mapping, not implementation evidence.
+Files: `planning/professional-coverage/audit-crosswalk.mjs`, `audit-crosswalk-relations.mjs`, `audit-crosswalk.test.mjs`, generated `planning/professional-coverage/validation.json` and `public/industry-coverage/`, `proof/growth/2026-10-18-audit-to-az/scenarios/sc-01f-crosswalk-correction.json`, `steps/SC-01f.md`, `evidence-sc-01f-browser-r2/`, and this ledger plus `walkthrough.md`.
+Depends on: SC-01e; preserves the catalogue and assessment states.
+Checkpoint: `az-crosswalk-accuracy` (selected by Codex under Daniel's updated rule).
 
 ### SC-02 — Persisted top-row layout and assistant seam [done]
 
