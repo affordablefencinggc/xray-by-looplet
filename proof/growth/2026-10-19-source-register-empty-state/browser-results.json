@@ -1,0 +1,210 @@
+{
+  "schemaVersion": 1,
+  "method": "raw CDP hot-socket declarative opcode batch; fail-fast; reactive readiness",
+  "host": "Daniels",
+  "startedAt": "2026-10-18T14:00:57.238Z",
+  "completedAt": "2026-10-18T14:01:02.164Z",
+  "node": "v24.19.0",
+  "browserVersion": {
+    "protocolVersion": "1.3",
+    "product": "Chrome/155.0.8059.82",
+    "revision": "@c56fe5daef8be123f68808a4bb705ff378cd2019",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+    "jsVersion": "15.5.35.23"
+  },
+  "sourceHashes": {
+    "fast-cdp.mjs": "8a56dd9bb68c5c101768a02e92a328edb6b1458b16de70eca64153b13352d426",
+    "run-fast-cdp.ps1": "98a5af121aca4178ad0c3637ed95560354f7692da0892cca0530cf48ee78bcf6",
+    "invoke-dans1-fast-cdp.ps1": "29e174494fb34fa4acde2c8b0b8da1e82fd50945a31542f02e52bd2ca21f38e5",
+    "scenario:scenario.json": "d2471b7d1127d8dde0ffb33661d933ca743746dd418eb1d9d504fbc7f59c8b18"
+  },
+  "scenarioSha256": "d2471b7d1127d8dde0ffb33661d933ca743746dd418eb1d9d504fbc7f59c8b18",
+  "plannedOperations": 12,
+  "completedOperations": 12,
+  "elapsedMs": 4925.433,
+  "verdict": "PASS",
+  "error": null,
+  "browserErrors": [],
+  "expectedCancellations": [],
+  "observedCancellations": [],
+  "screenshots": [
+    {
+      "eventId": "6baf25a9-bc5d-40c4-93d9-2318713be694",
+      "context": "default",
+      "targetId": "9C389820947E1448CA25AFD64D6EE39B",
+      "file": "desktop.png",
+      "bytes": 120695,
+      "sha256": "ff36e15e291bb1a0f9a712ba601f5782b44e60eac3a4ade54317a1f1778a1cfa"
+    },
+    {
+      "eventId": "f301aec7-baa5-4188-96f2-c45954e607bd",
+      "context": "default",
+      "targetId": "9C389820947E1448CA25AFD64D6EE39B",
+      "file": "mobile.png",
+      "bytes": 60122,
+      "sha256": "baaf8a71e562cd6488466f390c8fc3f20fa574d5195789ea5b453d732a7c03e1"
+    }
+  ],
+  "cleanup": {
+    "attempted": true,
+    "disposed": [
+      "default"
+    ],
+    "errors": []
+  },
+  "receipts": [
+    {
+      "index": 0,
+      "opcode": "open",
+      "context": "http://127.0.0.1:18928",
+      "elapsedMs": 109.3159,
+      "value": {
+        "frameId": "9C389820947E1448CA25AFD64D6EE39B",
+        "url": "http://127.0.0.1:18928"
+      }
+    },
+    {
+      "index": 1,
+      "opcode": "set",
+      "context": "viewport",
+      "elapsedMs": 15.145299999999992,
+      "value": {
+        "width": 1440,
+        "height": 1100,
+        "deviceScaleFactor": 1
+      }
+    },
+    {
+      "index": 2,
+      "opcode": "wait",
+      "context": "--fn",
+      "elapsedMs": 4311.9092,
+      "value": true
+    },
+    {
+      "index": 3,
+      "opcode": "eval",
+      "context": "(async()=>{const {useStudio}=await import('/src/studio/store.ts');const {inspectPlanBytes}=await import('/src/studio/documents.ts');await useStudio.getState().hydratePersistence();const p=await inspectPlanBytes({name:'Synthetic-A101-P1.svg',bytes:new TextEncoder().encode('<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"100\" height=\"100\"><path d=\"M10 10L90 10L90 90L10 90Z\"/></svg>'),source:'web'},'2026-10-19T00:00:00.000Z');await useStudio.getState().importPlan(p);return useStudio.getState().job.documents.filter(d=>d.source==='web').map(d=>d.name);})()",
+      "elapsedMs": 61.292599999999766,
+      "value": [
+        "Synthetic-A101-P1.svg"
+      ]
+    },
+    {
+      "index": 4,
+      "opcode": "find",
+      "context": "role",
+      "elapsedMs": 118.08590000000004,
+      "value": {
+        "role": "button",
+        "name": "Project",
+        "exact": true,
+        "backendDOMNodeId": 102,
+        "point": {
+          "x": 228.265625,
+          "y": 38.25
+        }
+      }
+    },
+    {
+      "index": 5,
+      "opcode": "wait",
+      "context": "--fn",
+      "elapsedMs": 12.894499999999425,
+      "value": true
+    },
+    {
+      "index": 6,
+      "opcode": "eval",
+      "context": "(()=>{const d=document.querySelector('dialog[aria-label=Project]');const p=d.querySelector('.source-drawing-register');const c=p.querySelector('.sdr-columns');const add=p.querySelector('.sdr-add-source');const families=p.querySelector('.sdr-families');const mode=p.querySelector('.sdr-mode');const labels=[...mode.querySelectorAll('label')];const radios=labels.map(l=>getComputedStyle(l.querySelector('input[type=radio]')));const rects=labels.map(l=>l.getBoundingClientRect());const cs=getComputedStyle(c);const ms=getComputedStyle(mode);if(c.dataset.hasDrawings!=='false'||families.getBoundingClientRect().top<add.getBoundingClientRect().bottom-1)throw Error('Empty register must stack source entry and family empty state');if(labels.length!==2||rects[1].left-rects[0].left<100)throw Error('Record choices should be side-by-side cards on desktop');if(radios.some(r=>r.width!=='18px'||r.height!=='18px'))throw Error('Record choices are not compactly aligned');if(getComputedStyle(p).backgroundColor==='rgb(30, 41, 59)')throw Error('Register is using the retired dark navy panel');d.scrollTop=Math.max(0,p.offsetTop-d.clientHeight*.08);return {emptyGrid:cs.gridTemplateColumns,modeGrid:ms.gridTemplateColumns,choiceX:rects.map(r=>Math.round(r.left)),radioSizes:radios.map(r=>[r.width,r.height]),panelBackground:getComputedStyle(p).backgroundColor};})()",
+      "elapsedMs": 1.1130999999995765,
+      "value": {
+        "emptyGrid": "1077px",
+        "modeGrid": "repeat(2, minmax(0px, 1fr))",
+        "choiceX": [
+          200,
+          715
+        ],
+        "radioSizes": [
+          [
+            "18px",
+            "18px"
+          ],
+          [
+            "18px",
+            "18px"
+          ]
+        ],
+        "panelBackground": "rgb(242, 237, 227)"
+      }
+    },
+    {
+      "index": 7,
+      "opcode": "screenshot",
+      "context": "desktop.png",
+      "elapsedMs": 96.47910000000047,
+      "value": {
+        "eventId": "6baf25a9-bc5d-40c4-93d9-2318713be694",
+        "context": "default",
+        "targetId": "9C389820947E1448CA25AFD64D6EE39B",
+        "file": "desktop.png",
+        "bytes": 120695,
+        "sha256": "ff36e15e291bb1a0f9a712ba601f5782b44e60eac3a4ade54317a1f1778a1cfa"
+      }
+    },
+    {
+      "index": 8,
+      "opcode": "set",
+      "context": "viewport",
+      "elapsedMs": 16.8741,
+      "value": {
+        "width": 390,
+        "height": 844,
+        "deviceScaleFactor": 1
+      }
+    },
+    {
+      "index": 9,
+      "opcode": "eval",
+      "context": "(()=>{const d=document.querySelector('dialog[aria-label=Project]');const p=d.querySelector('.source-drawing-register');const labels=[...d.querySelectorAll('.sdr-mode label')];const r=labels.map(x=>x.getBoundingClientRect());if(document.documentElement.scrollWidth>innerWidth)throw Error('Mobile viewport has horizontal overflow');if(r.length!==2||Math.abs(r[1].top-r[0].top)<20)throw Error('Mobile choice cards did not stack');if(d.scrollWidth>d.clientWidth+1||p.scrollWidth>p.clientWidth+1)throw Error('Register content overflows horizontally on mobile');return {viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,dialogWidth:d.clientWidth,registerWidth:p.clientWidth,choiceY:r.map(x=>Math.round(x.top))};})()",
+      "elapsedMs": 6.4594999999999345,
+      "value": {
+        "viewport": 390,
+        "documentWidth": 390,
+        "dialogWidth": 325,
+        "registerWidth": 275,
+        "choiceY": [
+          703,
+          762
+        ]
+      }
+    },
+    {
+      "index": 10,
+      "opcode": "screenshot",
+      "context": "mobile.png",
+      "elapsedMs": 87.58920000000035,
+      "value": {
+        "eventId": "f301aec7-baa5-4188-96f2-c45954e607bd",
+        "context": "default",
+        "targetId": "9C389820947E1448CA25AFD64D6EE39B",
+        "file": "mobile.png",
+        "bytes": 60122,
+        "sha256": "baaf8a71e562cd6488466f390c8fc3f20fa574d5195789ea5b453d732a7c03e1"
+      }
+    },
+    {
+      "index": 11,
+      "opcode": "errors",
+      "context": null,
+      "elapsedMs": 0.025799999999435386,
+      "value": {
+        "count": 0
+      }
+    }
+  ],
+  "limitations": [
+    "Browser-level CDP is host authority and is never delegated to untrusted workers.",
+    "This runner proves the supplied loopback scenario only; it does not claim deployment or live-device verification."
+  ]
+}
