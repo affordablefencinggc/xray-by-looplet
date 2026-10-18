@@ -1,0 +1,28 @@
+{
+  "model": "jev-latest",
+  "state": {
+    "branch": "codex/automatic-live-plan-trace-20261017",
+    "commit": "11e0f9f3a1e061a4649e7b0078520130c3c2fe4e",
+    "remote_ref": "origin/codex/automatic-live-plan-trace-20261017",
+    "request": "Fix the missing-looking ribbon/top plate and nogging stagger; ensure the framing defaults are saved; do not ask questions.",
+    "proposed_user_report": "The current generator has not lost the ribbon plate: it already emits a separate top plate and ribbon, and the settings persist both ribbon and stagger as enforced defaults. If the model already on screen was generated earlier, click Regenerate from current PDF to rebuild it with the current settings; the control in [LiveWireframeViewer.tsx](C:/repos/xray-engine/src/studio/LiveWireframeViewer.tsx:306) starts the trace again. The defaults are in [framingDefaults.ts](C:/repos/xray-engine/src/studio/framingDefaults.ts).\n\nThe actual 3D visibility bug was nogging placement: the alternating blocks used half-thickness offsets, so neighbouring blocks met at the centreline and looked like one continuous rail. I changed the offset to one full member thickness above and below the line, leaving a 45 mm gap for the 45 mm thick synthetic member. The vertical studs remain plumb; it is the noggings that alternate. See [wall_frame.py](C:/repos/xray-engine/engine/python/xray/wall_frame.py:245).\n\nVerification on a synthetic one-page plan: Python geometry tests 7 passed; TypeScript framing/defaults tests 17 passed; typecheck passed; Fast CDP 18/18 operations with zero browser errors. The run shows a bottom plate, top plate and distinct ribbon plate, six noggings with a 0.045 m gap, and migration of both old false preferences to true while preserving the 2.7 m wall-height choice. The inspected captures are the [desktop proof](C:/repos/xray-engine/proof/growth/2026-10-19-framing-rules/browser-run-r27/framing-desktop-zoomed.png) and [390x844 responsive viewport proof](C:/repos/xray-engine/proof/growth/2026-10-19-framing-rules/browser-run-r27/framing-mobile.png); the detailed [FR-03 evidence record](C:/repos/xray-engine/proof/growth/2026-10-19-framing-rules/steps/FR-03.md) lists test and source hashes.\n\nThis proof uses a synthetic plan. It does not verify the currently loaded drawing, structural adequacy, code compliance, takeoff quantities or deployment; generated framing is inferred presentation geometry and does not alter quantities. No A-Z feature row was checked off because this slice does not meet the broader timber-engineering/assembly acceptance criterion.\n\nThe framing change is committed locally on codex/automatic-live-plan-trace-20261017 as framing-stagger-gap-visible (173c2b3b6afba8149d73a016dc89f61603b306ca). Its review record is saved in [jev-review-receipt-r10.json](C:/repos/xray-engine/proof/growth/2026-10-19-framing-rules/jev-review-receipt-r10.json). Unrelated calibration and document-rotation work remains outside that commit.",
+    "evidence": {
+      "source_and_logic": "Committed file engine/python/xray/wall_frame.py line 245 changed +/- half-height to +/- full thickness. The exact diff is in commit 173c2b3b6afba8149d73a016dc89f61603b306ca. `git show` confirms the separate commit scope and the independent later audit-record commit is 11e0f9f3a1e061a4649e7b0078520130c3c2fe4e.",
+      "defaults": "framingDefaults.ts researches both fixed rules as true; sanitize rejects false for fixed fields; save writes the values explicitly. r27 browser run verifies migration of a legacy false/false record to true/true while preserving a 2.7 m wall-height value and removing the v1 key.",
+      "tests_and_browser": "Python log reports 7 passed. TypeScript framing/defaults tests log reports 17 passed/0 failed. typecheck exit code 0. Browser result proof/growth/2026-10-19-framing-rules/browser-run-r27/browser-results.json is PASS, plannedOperations 18, completedOperations 18, browserErrors empty, error count zero; geometry and legend values match the report.",
+      "visual_scope": "Desktop and 390x844 responsive viewport captures were visually inspected. The report does not say physical-device touch emulation was performed. Synthetic fixture has a synthetic PDF SHA-256 and no customer drawing. Framing remains inferred and does not feed quantities.",
+      "review_and_status": "r10 receipt at proof/growth/2026-10-19-framing-rules/jev-review-receipt-r10.json is approved. The feature commit and review-receipt commit are local and not pushed. The unrelated calibration/document-rotation edits are still outside these commits. Local preview at 127.0.0.1:8080 returned 200. No A-Z row was checked."
+    }
+  },
+  "questions": {
+    "final_report": {
+      "type": "choice",
+      "instructions": "Review the exact proposed_user_report against the supplied source, tests, browser screenshots/results, saved review receipt and commit records. Check accuracy, coverage, actionability and evidence boundaries. Choose approve, revise, or insufficient_evidence. If revising, identify each unsupported or inaccurate statement.",
+      "criteria": {
+        "approve": "Every substantive statement is accurate and supported by the supplied evidence.",
+        "revise": "At least one statement is inaccurate, incomplete or unsupported.",
+        "insufficient_evidence": "The evidence is not enough to assess the proposed report."
+      }
+    }
+  }
+}
