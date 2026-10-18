@@ -32,6 +32,7 @@ export type TakeoffItemsViewProps = {
   onAssign: (entityType: MeasurementEntityType, entityId: string, itemId: string | null) => void;
   onOpenSource: (target: TakeoffSourceTarget) => void;
   onExport: () => void;
+  onExportEvidence: () => void;
   onDismissError: () => void;
 };
 
@@ -205,10 +206,13 @@ export function TakeoffItemsView(props: TakeoffItemsViewProps) {
 
       <footer>
         <button type="button" className="pill" onClick={props.onExport} disabled={items.length === 0 && measurements.length === 0}>
-          Download CSV
+          Download summary CSV
+        </button>
+        <button type="button" className="pill" onClick={props.onExportEvidence} disabled={items.length === 0 && measurements.length === 0}>
+          Download evidence CSV
         </button>
         <span className="takeoff-muted">
-          Lengths are in metres, areas in square metres, counts in each. Waste is added when ordering.
+          Lengths are in metres, areas in square metres, counts in each; waste is added when ordering. The evidence export includes individual measurements and only verified source regions; model-part IDs are not inferred.
         </span>
       </footer>
     </section>

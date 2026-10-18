@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { TakeoffItemsView } from "./TakeoffItemsView";
-import { computeTakeoffTotals, listTakeoffMeasurements, takeoffItemsCsv } from "./takeoffItems.ts";
+import { computeTakeoffTotals, listTakeoffMeasurements, takeoffEvidenceCsv, takeoffItemsCsv, TAKEOFF_EVIDENCE_CSV_FILENAME } from "./takeoffItems.ts";
 import { useStudio } from "./store";
 import {
   resolveTakeoffSourceTarget,
@@ -116,6 +116,42 @@ export function TakeoffItemsPanel() {
     setTimeout(() => URL.revokeObjectURL(link.href), 1000);
   }
 
+  function exportEvidenceCsv() {
+    const state = useStudio.getState();
+    const currentJob = state.job;
+    const currentDocument = currentJob.documents.find(item => item.id === currentJob.activeDocumentId) ?? null;
+    const currentBinary = state.activePlanBinary;
+    const currentSourceReady = Boolean(
+      currentDocument && currentDocument.source !== "sample" && currentDocument.sha256 &&
+      state.activePlanProjectId === currentJob.id && currentBinary?.documentId === currentDocument.id &&
+      currentBinary.sha256 === currentDocument.sha256 && state.assetReadiness.document.state === "ready",
+    );
+    const currentMeasurements = listTakeoffMeasurements(currentJob, { sourceReady: currentSourceReady });
+    const currentTotals = computeTakeoffTotals(currentJob, currentMeasurements);
+    const currentSource: ActiveSourceIdentity = {
+      projectId: state.activePlanProjectId,
+      documentId: currentBinary?.documentId ?? null,
+      sourceSha256: currentBinary?.sha256 ?? null,
+      ready: currentSourceReady && !state.projectWriteStale && !state.persistenceRecoveryBlocked,
+    };
+    const currentLinks = new Map<string, TakeoffSourceTarget>();
+    for (const measurement of currentMeasurements) {
+      const target = resolveTakeoffSourceTarget(currentJob, measurement, currentSource);
+      if (target) currentLinks.set(takeoffSourceKey(measurement.entityType, measurement.entityId), target);
+    }
+
+    const csv = takeoffEvidenceCsv(currentTotals, {
+      measurements: currentMeasurements,
+      sourceLinks: currentLinks,
+    });
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+    const link = window.document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = TAKEOFF_EVIDENCE_CSV_FILENAME;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  }
+
   return (
     <TakeoffItemsView
       items={job.takeoffItems ?? []}
@@ -131,6 +167,7 @@ export function TakeoffItemsPanel() {
       onAssign={(entityType, entityId, itemId) => { assignTakeoffItem(entityType, entityId, itemId); }}
       onOpenSource={openSource}
       onExport={exportCsv}
+      onExportEvidence={exportEvidenceCsv}
       onDismissError={clearError}
     />
   );

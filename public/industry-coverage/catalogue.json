@@ -3492,14 +3492,23 @@
           "id": "T-13",
           "name": "Reconciliation and audit exports",
           "acceptance": "Summary totals reproduce detailed rows with units and rounding",
-          "state": "partial",
+          "state": "verified",
           "delivery": "open",
-          "evidence": [],
-          "code": [
-            "src/studio/priceBooks.ts"
+          "evidence": [
+            "proof/growth/2026-10-18-audit-to-az/evidence-sc-04d-takeoff-csv/focused-tests.log",
+            "proof/growth/2026-10-18-audit-to-az/evidence-sc-04d-takeoff-csv/live-download/live-download-and-reopen.mjs",
+            "proof/growth/2026-10-18-audit-to-az/evidence-sc-04d-takeoff-csv/live-download/spreadsheet-reopen-report.json"
           ],
-          "checked": false,
-          "assessmentText": "State: partial (assessed 2026-09-10). Money totals are summed in integer minor units grouped by currency, tax basis and decimal places, so summary figures reproduce their rows without floating-point drift, and CSV export escapes formula-leading cells (`src/studio/priceBooks.ts`). Remaining: a reconciliation export that reproduces detailed rows with units and declared rounding is not implemented. [section 04]"
+          "code": [
+            "src/studio/pricing/priceBooks.ts",
+            "src/studio/takeoffItems.ts",
+            "src/studio/TakeoffItemsPanel.tsx",
+            "src/studio/TakeoffItemsView.tsx",
+            "src/studio/takeoffItems.test.ts",
+            "src/studio/TakeoffItemsView.test.ts"
+          ],
+          "checked": true,
+          "assessmentText": "State: verified (assessed 2026-10-19 against the live synthetic download/reopen proof). Money totals are summed in integer minor units grouped by currency, tax basis and decimal places, and CSV export escapes formula-leading cells (`src/studio/pricing/priceBooks.ts`). The takeoff evidence CSV includes item-sheet/item totals and measurement details, retains full precision in detail rows, and declares 0.001 rounding on aggregate rows. A live synthetic browser journey downloads the CSV and reopens it with SheetJS; the item total and detail both read 10 m. The export uses a neutral drawing label and fixed filename, omits source filename/checksum, and leaves related model-part IDs unavailable unless a verified association exists. The broader model-part association remains an uncovered AF-13 finding, separate from this reconciliation acceptance. Code, focused tests and live proof: `src/studio/takeoffItems.ts`, `src/studio/TakeoffItemsPanel.tsx`, `src/studio/TakeoffItemsView.tsx`, `src/studio/takeoffItems.test.ts`, `src/studio/TakeoffItemsView.test.ts`, `proof/growth/2026-10-18-audit-to-az/evidence-sc-04d-takeoff-csv/focused-tests.log`, `proof/growth/2026-10-18-audit-to-az/evidence-sc-04d-takeoff-csv/live-download/live-download-and-reopen.mjs`, and `proof/growth/2026-10-18-audit-to-az/evidence-sc-04d-takeoff-csv/live-download/spreadsheet-reopen-report.json`. [section 04]"
         },
         {
           "id": "T-14",
@@ -7114,7 +7123,7 @@
           "T-13"
         ],
         "uncovered": [
-          "Require exports to include item, quantity, unit, evidence state, source reference, and related part identities."
+          "Include related model-part identities only when a verified source-to-model association exists; the current takeoff evidence export has no such association."
         ],
         "requirements": [
           "I-09",

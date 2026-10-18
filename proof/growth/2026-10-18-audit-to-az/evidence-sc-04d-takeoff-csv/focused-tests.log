@@ -1,0 +1,62 @@
+▶ TakeoffItemsView
+  ✔ tells a new user what to do first (5.027ms)
+  ✔ shows each item with its sheet breakdown, total and quantity with waste (1.7766ms)
+  ✔ offers a measurement only the items that can take it (1.1628ms)
+  ✔ marks the selected item and says what is still unassigned (1.2258ms)
+  ✔ shows an uncountable measurement with its reason rather than a number (1.12ms)
+  ✔ shows a refused edit as an alert with its reason (1.2118ms)
+  ✔ offers a page-and-region source link only for verified measurement sources (1.2582ms)
+  ✔ marks a source as unavailable instead of offering a stale navigation action (1.4551ms)
+  ✔ counts are whole numbers and the add button needs a name (1.1999ms)
+  ✔ keeps the summary download and adds a separate evidence export (1.4989ms)
+  ✔ escapes item names rather than injecting them (1.0789ms)
+✔ TakeoffItemsView (18.7653ms)
+▶ item definitions
+  ✔ adds trimmed, typed items with an allowance (0.5299ms)
+  ✔ refuses empty names, duplicates in any case, bad kinds and bad waste (0.5113ms)
+  ✔ renames within the uniqueness rule and blocks changing kind while measurements are assigned (0.2807ms)
+  ✔ removing an item drops its assignments and only its assignments (0.7352ms)
+✔ item definitions (2.8772ms)
+▶ assignment rules
+  ✔ only lets a measurement go to an item of the same kind (0.289ms)
+  ✔ reassigning replaces, and null unassigns (0.1295ms)
+  ✔ refuses an item that no longer exists (0.0788ms)
+✔ assignment rules (0.6384ms)
+▶ totals from real measurements
+  ✔ lists runs, sketches and gates with the authority the studio uses (9.4142ms)
+  ✔ recomputes runs from current points and linked gate widths, withholding stale persisted lengths (3.7008ms)
+  ✔ excludes stored and recalculated sample measurements from takeoff totals and CSV (5.0089ms)
+  ✔ recomputes a sketch from its points rather than trusting the stored value (0.9711ms)
+  ✔ does not calculate a sketch or run with calibration from another active drawing (1.263ms)
+  ✔ withholds run and sketch quantities from an inferred locked calibration (1.3226ms)
+  ✔ withholds run and sketch quantities when a scale-only calibration transform changes (1.1438ms)
+  ✔ withholds quantities when selected calibration scale metadata or transformed evidence drifts (2.9106ms)
+  ✔ withholds a run quantity and gate count when the linked gate belongs to another source revision (1.3818ms)
+  ✔ withholds a run quantity when a linked gate belongs to a different source sheet (1.6793ms)
+  ✔ withholds both run and gate after the same document ID is reused for changed bytes (1.1576ms)
+  ✔ withholds imported drawing quantities while the matching source bytes are not open (1.3187ms)
+  ✔ an unclassified area is listed with its reason and counts for nothing (1.4472ms)
+  ✔ totals an item across sheets with each sheet's own scale, applies the allowance, and keeps unassigned work visible (3.92ms)
+  ✔ rounds a count up to whole units after the allowance (0.5622ms)
+  ✔ an assigned measurement that cannot be counted is reported and never added (0.5372ms)
+  ✔ an assignment to a deleted item is treated as unassigned, not lost (0.4798ms)
+✔ totals from real measurements (38.735ms)
+▶ store actions
+  ✔ records items and assignments in the job with a revision event, and the job still validates (1.3235ms)
+  ✔ a refused edit changes nothing and says why (1.2517ms)
+  ✔ removing a measurement leaves no stale assignment after the next assignment (1.8751ms)
+  ✔ pruneAssignments keeps what another drawing's workspace still owns (0.6067ms)
+✔ store actions (5.1711ms)
+▶ csv export
+  ✔ writes sheet rows, an item total and the unassigned remainder (0.1122ms)
+  ✔ defuses names that a spreadsheet would run as a formula (0.0932ms)
+  ✔ adds measurement evidence without changing the summary export (0.6661ms)
+✔ csv export (0.9511ms)
+ℹ tests 42
+ℹ suites 6
+ℹ pass 42
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 342.7737

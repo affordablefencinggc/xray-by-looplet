@@ -534,3 +534,93 @@ export function takeoffItemsCsv(totals: TakeoffTotals, drawingName: string): str
   }
   return "﻿" + rows.map((row) => row.map(csvCell).join(",")).join("\r\n") + "\r\n";
 }
+
+export type TakeoffCsvSourceReference = {
+  entityType: MeasurementEntityType;
+  entityId: string;
+  sheet: number;
+  region: { x: number; y: number; width: number; height: number };
+};
+
+export type TakeoffEvidenceCsvOptions = {
+  measurements: readonly TakeoffMeasurement[];
+  sourceLinks: ReadonlyMap<string, TakeoffCsvSourceReference>;
+};
+
+export const TAKEOFF_EVIDENCE_CSV_FILENAME = "takeoff-evidence.csv";
+
+/**
+ * Reconciliation export with unchanged aggregate values and a separate row for
+ * every measurement. A source region is included only when the live resolver
+ * supplied a matching entity and sheet; no model-part identity is inferred.
+ */
+export function takeoffEvidenceCsv(
+  totals: TakeoffTotals,
+  evidence: TakeoffEvidenceCsvOptions,
+): string {
+  // Keep this exported artifact independent of customer filenames and project
+  // names. A generic label retains the column's meaning without disclosing the
+  // active source identity in a downloaded file.
+  const drawingLabel = "Active drawing";
+  const rows: unknown[][] = [[
+    "Record type", "Drawing", "Item", "Measurement", "Entity type", "Entity ID", "Unit", "Sheet",
+    "Measurement count", "Quantity", "Waste percent", "Order quantity", "Uncounted", "Evidence status",
+    "Source page", "Source region", "Related part ID", "Related part status", "Review reason", "Rounding rule",
+  ]];
+  const round = (n: number) => Math.round(n * 1000) / 1000;
+  const aggregateRounding = "Totals round to 0.001 after aggregation; count order quantities round up after waste.";
+
+  for (const total of totals.items) {
+    for (const sheet of total.bySheet) {
+      rows.push([
+        "item-sheet", drawingLabel, total.item.name, "", "", "", total.unit, sheet.sheet + 1,
+        sheet.measurements, round(sheet.quantity), "", "", "", "summary only", "", "", "", "not applicable", "", aggregateRounding,
+      ]);
+    }
+    rows.push([
+      "item-total", drawingLabel, total.item.name, "", "", "", total.unit, "all", total.measurements - total.uncounted,
+      round(total.quantity), total.item.wastePercent, round(total.orderQuantity), total.uncounted,
+      "summary only", "", "", "", "not applicable", "", aggregateRounding,
+    ]);
+  }
+
+  const unassignedByUnit = new Map<MeasurementUnit, TakeoffMeasurement[]>();
+  for (const measurement of totals.unassigned) {
+    const group = unassignedByUnit.get(measurement.unit) ?? [];
+    group.push(measurement);
+    unassignedByUnit.set(measurement.unit, group);
+  }
+  for (const [unit, group] of unassignedByUnit) {
+    const quantity = group.reduce((sum, measurement) => sum + (measurement.quantity ?? 0), 0);
+    rows.push([
+      "unassigned-total", drawingLabel, "(unassigned)", "", "", "", unit, "all",
+      group.filter((measurement) => measurement.quantity !== null).length,
+      round(quantity), "", "", group.filter((measurement) => measurement.quantity === null).length,
+      "summary only", "", "", "", "not applicable", "", aggregateRounding,
+    ]);
+  }
+
+  const itemNames = new Map(totals.items.map((total) => [total.item.id, total.item.name]));
+  for (const measurement of evidence.measurements) {
+    const candidate = evidence.sourceLinks.get(`${measurement.entityType}:${measurement.entityId}`);
+    const region = candidate?.region;
+    const validSource = Boolean(
+      candidate && candidate.entityType === measurement.entityType && candidate.entityId === measurement.entityId &&
+      candidate.sheet === measurement.sheet && region &&
+      [region.x, region.y, region.width, region.height].every(Number.isFinite) && region.width >= 0 && region.height >= 0,
+    );
+    const source = validSource ? candidate! : null;
+    const item = measurement.itemId ? itemNames.get(measurement.itemId) : null;
+    const reviewReason = measurement.reason ?? (source ? "" : "The current source revision could not be verified for this measurement.");
+    rows.push([
+      "measurement", drawingLabel, item ?? "(unassigned)", measurement.label, measurement.entityType, measurement.entityId,
+      measurement.unit, measurement.sheet + 1, 1, measurement.quantity ?? "", "", "", measurement.quantity === null ? 1 : 0,
+      source ? "source region verified for current revision" : "source reference unavailable",
+      source ? source.sheet + 1 : "", source ? JSON.stringify(source.region) : "", "",
+      "no verified model-part association", reviewReason,
+      "Full calculated precision; summary rows round to 0.001 after aggregation.",
+    ]);
+  }
+
+  return "﻿" + rows.map((row) => row.map(csvCell).join(",")).join("\r\n") + "\r\n";
+}

@@ -62,7 +62,7 @@ function totalsFor(items: TakeoffItem[], measurements: TakeoffMeasurement[]): Ta
 function render(over: Partial<TakeoffItemsViewProps> = {}, items: TakeoffItem[] = [fence, slab], measurements: TakeoffMeasurement[] = []) {
   const props: TakeoffItemsViewProps = {
     items, measurements, totals: totalsFor(items, measurements), sourceLinks: new Map(), sourceNavigationStatus: "", drawingName: "house.dxf", error: null,
-    onAdd: () => {}, onUpdate: () => {}, onRemove: () => {}, onAssign: () => {}, onOpenSource: () => {}, onExport: () => {}, onDismissError: () => {},
+    onAdd: () => {}, onUpdate: () => {}, onRemove: () => {}, onAssign: () => {}, onOpenSource: () => {}, onExport: () => {}, onExportEvidence: () => {}, onDismissError: () => {},
     ...over,
   };
   return renderToStaticMarkup(React.createElement(View, props));
@@ -152,6 +152,13 @@ describe("TakeoffItemsView", () => {
     ]);
     assert.match(html, /<strong>1<\/strong> ea/);
     assert.match(html, /<button type="submit" class="pill-dark" disabled="">Add item<\/button>/);
+  });
+
+  it("keeps the summary download and adds a separate evidence export", () => {
+    const html = render({}, [fence], [measurement({ entityId: "r1", itemId: "i-fence" })]);
+    assert.match(html, /Download summary CSV/);
+    assert.match(html, /Download evidence CSV/);
+    assert.match(html, /only verified source regions; model-part IDs are not inferred/);
   });
 
   it("escapes item names rather than injecting them", () => {

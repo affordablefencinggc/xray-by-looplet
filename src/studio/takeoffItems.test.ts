@@ -12,7 +12,9 @@ import {
   listTakeoffMeasurements,
   pruneAssignments,
   removeTakeoffItem,
+  takeoffEvidenceCsv,
   takeoffItemsCsv,
+  TAKEOFF_EVIDENCE_CSV_FILENAME,
   updateTakeoffItem,
 } from "./takeoffItems.ts";
 
@@ -536,4 +538,87 @@ describe("csv export", () => {
     assert.match(csv, /"'\+cmd\|' \/C calc'!A0"/);
     assert.doesNotMatch(csv, /(^|,)"=/m);
   });
+
+  it("adds measurement evidence without changing the summary export", () => {
+    const item: TakeoffItem = { id: "i", name: "Boundary fence", kind: "length", wastePercent: 10, note: "" };
+    const counted = {
+      entityType: "run" as const, entityId: "r1", label: "West boundary", sheet: 0, kind: "length" as const, unit: "m" as const,
+      quantity: 10.1234567, reason: null, itemId: "i",
+    };
+    const countedAgain = {
+      entityType: "run" as const, entityId: "r2", label: "East boundary", sheet: 0, kind: "length" as const, unit: "m" as const,
+      quantity: 0.3333333, reason: null, itemId: "i",
+    };
+    const uncounted = {
+      entityType: "sketch" as const, entityId: "s1", label: "Needs calibration", sheet: 1, kind: "length" as const, unit: "m" as const,
+      quantity: null, reason: "Lock a calibration first.", itemId: "i",
+    };
+    const unassigned = {
+      entityType: "gate" as const, entityId: "g1", label: "=unassigned gate", sheet: 0, kind: "count" as const, unit: "ea" as const,
+      quantity: 1, reason: null, itemId: null,
+    };
+    const totals = {
+      items: [{ item, unit: "m" as const, quantity: counted.quantity + countedAgain.quantity, orderQuantity: 11.502469,
+        bySheet: [{ sheet: 0, quantity: counted.quantity + countedAgain.quantity, measurements: 2 }], measurements: 3, uncounted: 1 }],
+      unassigned: [unassigned], uncounted: [uncounted],
+    };
+    const oldCsv = takeoffItemsCsv(totals, "Synthetic drawing");
+    const csv = takeoffEvidenceCsv(totals, {
+      measurements: [counted, countedAgain, uncounted, unassigned],
+      sourceLinks: new Map([
+        ["run:r1", { entityType: "run", entityId: "r1", sheet: 0, region: { x: 3.5, y: 4.5, width: 0, height: 10 } }],
+        ["sketch:s1", { entityType: "sketch", entityId: "s1", sheet: 9, region: { x: 1, y: 2, width: 3, height: 4 } }],
+      ]),
+    });
+    const rows = parseCsv(csv);
+    const header = rows[0]!;
+    const records = rows.slice(1).map((row) => Object.fromEntries(header.map((column, index) => [column, row[index] ?? ""])));
+    const measurementRows = records.filter((record) => record["Record type"] === "measurement");
+    const sourceRow = measurementRows.find((record) => record["Entity ID"] === "r1")!;
+    const uncountedRow = measurementRows.find((record) => record["Entity ID"] === "s1")!;
+    const unassignedRow = measurementRows.find((record) => record["Entity ID"] === "g1")!;
+    const totalRow = records.find((record) => record["Record type"] === "item-total")!;
+
+    assert.match(oldCsv, /"Synthetic drawing","Boundary fence","length","m","all","2","10\.457","10","11\.502","1"/);
+    assert.equal(totalRow.Quantity, "10.457");
+    assert.equal(totalRow.Drawing, "Active drawing", "new evidence export uses a neutral project label");
+    assert.equal(TAKEOFF_EVIDENCE_CSV_FILENAME, "takeoff-evidence.csv", "download filename does not expose the active source name");
+    assert.doesNotMatch(csv, /Synthetic drawing/, "source display names are not accepted by the evidence export API");
+    assert.equal(sourceRow.Quantity, "10.1234567", "detail retains full precision while summary rounds after aggregation");
+    assert.equal(sourceRow["Evidence status"], "source region verified for current revision");
+    assert.equal(sourceRow["Source page"], "1");
+    assert.equal(sourceRow["Source region"], '{"x":3.5,"y":4.5,"width":0,"height":10}');
+    assert.equal(sourceRow["Related part status"], "no verified model-part association");
+    assert.equal(uncountedRow["Review reason"], "Lock a calibration first.");
+    assert.equal(uncountedRow["Source region"], "", "sheet-mismatched links are omitted");
+    assert.equal(unassignedRow.Item, "(unassigned)");
+    assert.equal(unassignedRow.Measurement, "'=unassigned gate", "formula-leading measurement labels are escaped");
+    assert.equal(unassignedRow["Evidence status"], "source reference unavailable");
+    assert.equal(unassignedRow["Review reason"], "The current source revision could not be verified for this measurement.");
+    assert.ok(records.some((record) => record["Record type"] === "unassigned-total" && record.Unit === "ea" && record.Quantity === "1"));
+    const detailedLength = measurementRows.filter((record) => record.Item === "Boundary fence" && record.Quantity)
+      .reduce((sum, record) => sum + Number(record.Quantity), 0);
+    assert.equal(Math.round(detailedLength * 1000) / 1000, Number(totalRow.Quantity), "full-precision details reproduce the rounded item total");
+    assert.ok(!rows.flat().some((cell) => /^[a-f0-9]{64}$/i.test(cell)), "source checksums are not exported");
+    assert.ok(records.every((record) => record["Rounding rule"]), "the export declares its rounding policy");
+  });
 });
+
+function parseCsv(csv: string): string[][] {
+  const text = csv.replace(/^\uFEFF/, "");
+  const rows: string[][] = [];
+  let row: string[] = [], cell = "", quoted = false;
+  for (let i = 0; i < text.length; i += 1) {
+    const char = text[i]!;
+    if (quoted) {
+      if (char === '"' && text[i + 1] === '"') { cell += '"'; i += 1; }
+      else if (char === '"') quoted = false;
+      else cell += char;
+    } else if (char === '"') quoted = true;
+    else if (char === ",") { row.push(cell); cell = ""; }
+    else if (char === "\r" && text[i + 1] === "\n") { row.push(cell); rows.push(row); row = []; cell = ""; i += 1; }
+    else if (char !== "\r" && char !== "\n") cell += char;
+  }
+  if (cell || row.length) { row.push(cell); rows.push(row); }
+  return rows;
+}
