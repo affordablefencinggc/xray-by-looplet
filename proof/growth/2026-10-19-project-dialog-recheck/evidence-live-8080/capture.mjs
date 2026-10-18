@@ -101,8 +101,8 @@ try {
     if (metrics.panelScrollWidth > metrics.panelWidth + 2) throw new Error(`${label}: register overflows horizontally`);
     if (metrics.dialogScrollWidth > metrics.dialogWidth + 2) throw new Error(`${label}: project dialog overflows horizontally`);
     if (metrics.panelBackground === "rgb(30, 41, 59)") throw new Error(`${label}: obsolete navy register surface returned`);
-    if (metrics.labelDisplay !== "flex") throw new Error(`${label}: radio option label is not a row`);
-    if (metrics.labelJustify !== "flex-start" || metrics.radioToTextGap < 0 || metrics.radioToTextGap > 14 || metrics.labelHeight > 54) {
+    if (metrics.labelDisplay !== "grid") throw new Error(`${label}: radio option label is not a two-track row`);
+    if (metrics.radioToTextGap < 6 || metrics.radioToTextGap > 14 || metrics.labelHeight > 54) {
       throw new Error(`${label}: radio and option text are not compactly aligned`);
     }
     if (metrics.radio.width !== "18px" || metrics.radio.height !== "18px" || metrics.radio.minHeight !== "18px" || metrics.radio.padding !== "0px") {
@@ -148,7 +148,7 @@ try {
     if (skin === null) workbench.removeAttribute("data-skin");
     else workbench.setAttribute("data-skin", skin);
   }, originalSkin);
-  if (darkSkin.background !== "rgb(38, 38, 38)" || darkSkin.text !== "rgb(242, 242, 242)" || darkSkin.radioWidth !== "18px" || darkSkin.radioHeight !== "18px" || darkSkin.labelDisplay !== "flex" || darkSkin.labelJustify !== "flex-start") {
+  if (darkSkin.background !== "rgb(38, 38, 38)" || darkSkin.text !== "rgb(242, 242, 242)" || darkSkin.radioWidth !== "18px" || darkSkin.radioHeight !== "18px" || darkSkin.labelDisplay !== "grid") {
     throw new Error(`Alternate workbench skin mismatch: ${JSON.stringify(darkSkin)}`);
   }
   await page.setViewportSize({ width: 390, height: 844 });
