@@ -761,6 +761,25 @@ export function SourceBuildingViewer() {
         {boundDesign && <button type="button" className="pill" aria-pressed={showDesign} onClick={() => setSelection({ key: viewKey, kind: "designed" })}>Authored design · not measured from PDF</button>}
       </div>
     </AdjustableTopRow>}
+    {binary && (kind === "catalog" || kind === "designed") && (
+      <div
+        className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-card px-4 py-3 text-sm text-ink"
+        role="status"
+        data-testid="saved-model-framing-settings-notice"
+      >
+        <span>
+          <strong>{kind === "catalog" ? "Prepared reconstruction selected." : "Authored design selected."}</strong>{" "}
+          This saved model does not rerun the framing rules. Build from the active drawing to apply the ribbon plate and staggered noggings defaults.
+        </span>
+        <button
+          type="button"
+          className="pill min-h-11"
+          onClick={() => setSelection({ key: viewKey, kind: "live" })}
+        >
+          Build from active drawing
+        </button>
+      </div>
+    )}
     <div className="min-h-0 flex-1">{content}</div>
   </div>;
 }
