@@ -78,3 +78,4 @@ T-01 remains partial: a newly uploaded non-sample drawing has not completed an i
 - `src/studio/testPlanRuntime.ts`
 
 Checkpoint: `source-revision-quantity-integrity`.
+Commit: `ce370791`.
