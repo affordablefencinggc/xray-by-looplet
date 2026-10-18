@@ -1,0 +1,43 @@
+{
+  "utc": "2026-10-18T21:40:05.535259+00:00",
+  "request_sha256": "5e00bf51cdef292dd9adba5c02d689ddddbb043eb2eccbcdc6423ee727d4dbf5",
+  "request": {
+    "model": "jev-latest",
+    "state": {
+      "branch": "codex/automatic-live-plan-trace-20261017",
+      "commit": "f284e06212c9b3bf74e020f4cc3942c54e36397f"
+    },
+    "request": "The user asked to restore the visible ribbon plate, staggered noggings, and persistent defaults in generated wall framing, without questions.",
+    "proposed_user_report": "Fixed the framing stagger: noggings previously moved only half a member thickness above or below the row datum, so neighboring pieces touched and looked like one continuous rail. They now alternate with a 45 mm visible gap for the synthetic 45 mm member. The separate top plate and ribbon plate, and persistence of both fixed defaults, were already present in the current source; this slice does not claim to have added those features. The synthetic browser run confirmed the existing behavior by migrating a legacy save with both rules false to doubleTopPlate=true and staggerNoggings=true, preserving the 2.7 m wall-height setting, generating 1 bottom plate, 1 top plate, 1 ribbon plate, and 6 noggings with a 0.045 m gap, and reporting zero browser errors. The focused Python and TypeScript checks and typecheck pass. Upright studs remain plumb; the stagger rule applies to noggings. Verification is synthetic and local, not a validation of the user\u2019s current drawing, deployment, structural adequacy, code compliance, or a certified takeoff. Framing remains inferred presentation geometry and does not change quantities. No A\u2013Z checklist item was closed.",
+    "evidence": {
+      "step": "proof/growth/2026-10-19-framing-rules/steps/FR-03.md",
+      "sourceHashes": "proof/growth/2026-10-19-framing-rules/source-hashes.json",
+      "browserResult": "proof/growth/2026-10-19-framing-rules/browser-run-r26/browser-results.json (PASS, 18/18, zero browser errors; geometry and migrated settings recorded)",
+      "screenshot": "proof/growth/2026-10-19-framing-rules/browser-run-r26/framing-desktop-zoomed.png",
+      "pythonTests": "proof/growth/2026-10-19-framing-rules/wall-framing-pytest.log (7 passed)",
+      "typescriptTests": "proof/growth/2026-10-19-framing-rules/framing-unit-tests.log (17 passed)",
+      "typecheck": "proof/growth/2026-10-19-framing-rules/typecheck.log (exit 0)",
+      "source": [
+        "engine/python/xray/wall_frame.py",
+        "engine/python/xray/test_wall_framing_geometry.py",
+        "src/studio/framingDefaults.ts",
+        "src/studio/framingDefaults.test.ts",
+        "src/studio/traceFraming.test.ts"
+      ]
+    },
+    "questions": {
+      "final_report": {
+        "type": "choice",
+        "instructions": "Review the exact proposed_user_report against the source files and supplied evidence. Check accuracy, requirement coverage, actionability, and that no claim exceeds what the local synthetic evidence establishes. Choose approve, revise, or insufficient_evidence.",
+        "criteria": {
+          "approve": "Every substantive statement in the proposed report is accurate and supported by the supplied source and evidence.",
+          "revise": "At least one statement is inaccurate, incomplete, or needs correction.",
+          "insufficient_evidence": "The supplied source and evidence are not enough to evaluate the proposed report."
+        }
+      }
+    }
+  },
+  "status": "http_error",
+  "approved": false,
+  "http_status": 400
+}

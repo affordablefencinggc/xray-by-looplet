@@ -49,9 +49,13 @@ def test_nogging_elevations_alternate_around_each_row_centreline_without_plate_o
     parts, _ = generate_wall(WallInput(length_m=3.6, height_m=2.4), config, new_counter())
     noggins = [part for part in parts if part["kind"] == "noggin"]
     assert len(noggins) == 6
-    expected = [(1.2, 1.245), (1.155, 1.2)] * 3
+    expected = [(1.2225, 1.2675), (1.1325, 1.1775)] * 3
     assert [(part["z0M"], part["z1M"]) for part in noggins] == expected
     assert all(part["z0M"] >= 0 and part["z1M"] <= 2.4 for part in noggins)
+    # The alternating row must leave a visible gap between adjacent blocks;
+    # touching edges previously rendered as a single continuous rail.
+    for upper, lower in zip(noggins[::2], noggins[1::2]):
+        assert abs((upper["z0M"] - lower["z1M"]) - 0.045) < 1e-9
 
 
 def test_disabling_stagger_is_explicit_and_preserves_row_count():

@@ -1,0 +1,32 @@
+{
+  "model": "jev-latest",
+  "state": {
+    "branch": "codex/automatic-live-plan-trace-20261017",
+    "commit": "f284e06212c9b3bf74e020f4cc3942c54e36397f",
+    "remote_ref": "origin/codex/automatic-live-plan-trace-20261017",
+    "request": "Fix why the generated wall frame looks like it lost the ribbon plate and stagger; preserve the saved framing defaults and do not ask questions.",
+    "proposed_user_report": "Fixed the nogging appearance: adjacent pieces previously met at the row centreline and looked like one continuous rail. They now alternate above and below it with a 45 mm clear gap for the synthetic 45 mm member. The existing generator already makes a separate top plate and ribbon plate, and the existing framing defaults already persist both fixed rules; this slice corrects the nogging offset and does not claim to add the plates or defaults. The synthetic browser run confirms one bottom plate, one top plate, one ribbon plate and six noggings, a measured 0.045 m gap, and migration of both old false preferences to true while retaining the 2.7 m wall-height setting. Focused geometry and trace/default tests pass, as does typecheck; the browser run passes with zero errors. Vertical studs remain plumb; the up/down stagger applies to noggings. This local synthetic proof does not validate the user’s uploaded plan, deployment, structural adequacy, code compliance or a certified takeoff. The model remains inferred presentation geometry and does not change quantities. No A–Z item was closed.",
+    "evidence": {
+      "prior_review": "The previous exact-report request r8 returned `revise` without a reason. This revised report removes any implication that this slice created the plates/defaults and now includes exact source and runtime values.",
+      "generator_source": "engine/python/xray/wall_frame.py: for k in range(2 if cfg[\"double_top_plate\"] else 1), each top member occupies [height + k*thick, height + (k+1)*thick]. The current noggin calculation uses offset = +thick or -thick around z_row, then bounds z_centre ± thick/2. HEAD before the change used +thick/2 or -thick/2, which made adjacent blocks touch. With thickness 0.045 m, the new bounds leave a 0.045 m gap.",
+      "python_test": "engine/python/xray/test_wall_framing_geometry.py asserts six members, upper bounds [(1.2225,1.2675),(1.1325,1.1775)] repeated three times, and abs((upper.z0M-lower.z1M)-0.045)<1e-9. Execution: 7 passed in 0.18s; proof/growth/2026-10-19-framing-rules/wall-framing-pytest.log; exit 0.",
+      "default_source_and_test": "src/studio/framingDefaults.ts: researchedFramingDefaults sets doubleTopPlate:true and staggerNoggings:true; save normalizes both to true, stores both explicitly, and removes the legacy key. framingDefaults.test.ts verifies first-use persistence, migration of legacy false values to true while preserving other values, and refusal to turn either fixed rule off.",
+      "browser_runtime": "proof/growth/2026-10-19-framing-rules/browser-run-r26/browser-results.json has verdict PASS, 18 completed of 18 operations, browserErrors:[], and an errors count of zero. Captured values: migratedDefaults.doubleTopPlate=true; migratedDefaults.staggerNoggings=true; preservedWallHeightM=2.7; plateCount=3; topMemberBaseHeights=[2.265,2.31]; noggingCount=6; firstUpperBounds=[1.155,1.2]; nextLowerBounds=[1.065,1.11]; staggerGapM=0.04499999999999993; fixedRules both true. Visible legend: bottom plate 1, top plate 1, ribbon plate 1, staggered noggings 6.",
+      "typescript_tests": "node --experimental-strip-types --test src/studio/traceFraming.test.ts src/studio/framingDefaults.test.ts src/studio/wallFraming.test.ts: 17 passed, 0 failed; proof/growth/2026-10-19-framing-rules/framing-unit-tests.log; exit 0.",
+      "typecheck": "npm run typecheck runs tsc --noEmit; proof/growth/2026-10-19-framing-rules/typecheck.log; exit 0.",
+      "rendered_capture": "The zoomed desktop screenshot proof/growth/2026-10-19-framing-rules/browser-run-r26/framing-desktop-zoomed.png was visually inspected; it shows the generated wall, distinct amber ribbon over the top plate, and role legend. Mobile capture: browser-run-r26/framing-tablet.png at 390×844.",
+      "source_hashes_and_scope": "proof/growth/2026-10-19-framing-rules/source-hashes.json records the source/test/scenario/result hashes; steps/FR-03.md records the synthetic-only and presentation-only limits. No customer PDF is included."
+    }
+  },
+  "questions": {
+    "final_report": {
+      "type": "choice",
+      "instructions": "Assess the exact proposed_user_report against the quoted source behavior and supplied test/browser evidence. Check accuracy, requirement coverage, and evidence boundaries. Choose approve, revise, or insufficient_evidence. If choosing revise, identify which claim is unsupported in your explanation.",
+      "criteria": {
+        "approve": "Every substantive statement is accurate, relevant, and supported by the supplied evidence.",
+        "revise": "At least one statement is inaccurate, incomplete, or needs correction.",
+        "insufficient_evidence": "The supplied source and evidence are not enough to assess the report."
+      }
+    }
+  }
+}

@@ -1096,3 +1096,11 @@ The attached Project-dialog screenshot still differs from the current source-bou
 - Corrected stale current-count prose to 7 verified, 98 partial, 250 gap, 19 dependency-blocked and 1 failed across 375 requirements; the checked list now matches the seven already checked rows, including T-10.
 - Added guards matching current prose to row state/checked data and matching all requirement/profile IDs across JSON, CSV and HTML. Focused test output: [12 passed, 0 failed](proof/growth/2026-10-19-audit-to-az-status-sync/evidence/focused-tests.log). `git diff --check` passes.
 - No feature row was newly checked and no generated output needed regeneration. Detailed record: [SC-01j](proof/growth/2026-10-19-audit-to-az-status-sync/steps/SC-01j.md).
+
+## 2026-10-19 — FR-03 visible wall-framing rules
+
+- Corrected the generated nogging elevations so alternating members leave a visible 45 mm gap instead of touching and reading as a single rail. Upright studs remain plumb. The existing generator already creates a top plate plus a separate ribbon plate, and the existing saved defaults enforce both the ribbon plate and stagger rules; this change does not claim to introduce those defaults.
+- Proof on a synthetic one-page plan: Python wall-framing tests 7/7, framing defaults/trace tests 17/17, typecheck clean, Fast CDP 18/18 with zero browser errors. Browser evidence shows three plates (two top elevations), six noggings with a 0.045 m gap, and fixed defaults migrated from legacy false values while retaining the 2.7 m wall-height choice.
+- Desktop capture: `proof/growth/2026-10-19-framing-rules/browser-run-r27/framing-desktop-zoomed.png`; 390 × 844 mobile viewport capture: `proof/growth/2026-10-19-framing-rules/browser-run-r27/framing-mobile.png`. No A–Z row was newly checked: the synthetic framing rule proof does not satisfy the broader timber-engineering/assembly acceptance row.
+- Regenerate an existing displayed model with **Regenerate from current PDF**. This proof does not validate the user's current drawing, construction adequacy, code compliance, takeoff quantities or deployment; framing is inferred presentation geometry and does not affect quantities.
+- Full step: `proof/growth/2026-10-19-framing-rules/steps/FR-03.md`.

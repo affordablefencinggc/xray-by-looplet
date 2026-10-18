@@ -245,7 +245,11 @@ def generate_wall(wall: WallInput, cfg: dict, counter: dict[str, int]) -> tuple[
                 if left - right <= 1e-6:
                     continue
                 middle = (left + right) / 2
-                offset = (thick / 2 if stagger_index % 2 == 0 else -thick / 2) if cfg.get("stagger_noggings", True) else 0.0
+                # Move each noggin's centre by one full member height above or
+                # below the row datum. A half-height offset made adjacent
+                # pieces meet at the datum, so the whole row read as one
+                # continuous horizontal rail in the 3D viewer.
+                offset = (thick if stagger_index % 2 == 0 else -thick) if cfg.get("stagger_noggings", True) else 0.0
                 z_centre = z_row + offset
                 z0, z1 = z_centre - thick / 2, z_centre + thick / 2
                 opening_collision = any(

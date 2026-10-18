@@ -1,0 +1,60 @@
+{
+  "utc": "2026-10-18T21:40:35.428633+00:00",
+  "request_sha256": "6e20403636362d86a7f886252853de8189eac3801fb2885a1532b8e43ffddea0",
+  "request": {
+    "model": "jev-latest",
+    "state": {
+      "branch": "codex/automatic-live-plan-trace-20261017",
+      "commit": "f284e06212c9b3bf74e020f4cc3942c54e36397f",
+      "remote_ref": "origin/codex/automatic-live-plan-trace-20261017",
+      "request": "The user asked to restore the visible ribbon plate, staggered noggings, and persistent defaults in generated wall framing, without questions.",
+      "proposed_user_report": "Fixed the framing stagger: noggings previously moved only half a member thickness above or below the row datum, so neighboring pieces touched and looked like one continuous rail. They now alternate with a 45 mm visible gap for the synthetic 45 mm member. The separate top plate and ribbon plate, and persistence of both fixed defaults, were already present in the current source; this slice does not claim to have added those features. The synthetic browser run confirmed the existing behavior by migrating a legacy save with both rules false to doubleTopPlate=true and staggerNoggings=true, preserving the 2.7 m wall-height setting, generating 1 bottom plate, 1 top plate, 1 ribbon plate, and 6 noggings with a 0.045 m gap, and reporting zero browser errors. The focused Python and TypeScript checks and typecheck pass. Upright studs remain plumb; the stagger rule applies to noggings. Verification is synthetic and local, not a validation of the user\u2019s current drawing, deployment, structural adequacy, code compliance, or a certified takeoff. Framing remains inferred presentation geometry and does not change quantities. No A\u2013Z checklist item was closed.",
+      "evidence": {
+        "implementation": "engine/python/xray/wall_frame.py changes only the noggin centre offset from \u00b1 half a member thickness to \u00b1 one full member thickness; test_wall_framing_geometry.py and src/studio/traceFraming.test.ts assert the clear gap. Existing top-row generator creates the top plate and separate ribbon as two contiguous members.",
+        "saved_defaults": "src/studio/framingDefaults.ts and framingDefaults.test.ts verify fresh-save persistence, migration of old false flags to true, preservation of adjustable preferences, and prevention of turning off the two fixed rules.",
+        "python_tests": "proof/growth/2026-10-19-framing-rules/wall-framing-pytest.log reports 7 passed; exit code 0.",
+        "typescript_tests": "proof/growth/2026-10-19-framing-rules/framing-unit-tests.log reports 17 passed, 0 failed; exit code 0.",
+        "typecheck": "proof/growth/2026-10-19-framing-rules/typecheck.log records npm run typecheck; exit code 0.",
+        "browser_results": "proof/growth/2026-10-19-framing-rules/browser-run-r26/browser-results.json reports PASS, 18/18 operations, zero browser errors. The live local Python endpoint returned 3 plates, 2 distinct top elevations, 6 noggings, and a 0.045 m gap; migrated settings are both true while preserving 2.7 m wall height.",
+        "rendered_screenshots": [
+          "proof/growth/2026-10-19-framing-rules/browser-run-r26/framing-desktop-zoomed.png",
+          "proof/growth/2026-10-19-framing-rules/browser-run-r26/framing-tablet.png"
+        ],
+        "source_hashes": "proof/growth/2026-10-19-framing-rules/source-hashes.json binds the relevant source, tests, synthetic scenario, browser results and screenshots to the pre-commit HEAD.",
+        "scope_and_limits": "proof/growth/2026-10-19-framing-rules/steps/FR-03.md records the synthetic-only scope, presentation-only limitation, and no A\u2013Z item change."
+      }
+    },
+    "questions": {
+      "final_report": {
+        "type": "choice",
+        "instructions": "Review the exact proposed_user_report in state against the source files and supplied evidence. Check accuracy, requirement coverage, actionability, and that no claim exceeds what the local synthetic evidence establishes. Choose approve, revise, or insufficient_evidence.",
+        "criteria": {
+          "approve": "Every substantive statement in the proposed report is accurate and supported by the supplied source and evidence.",
+          "revise": "At least one statement is inaccurate, incomplete, or needs correction.",
+          "insufficient_evidence": "The supplied source and evidence are not enough to evaluate the proposed report."
+        }
+      }
+    }
+  },
+  "status": "response_received",
+  "approved": false,
+  "response": {
+    "model": "jev-1.13.0",
+    "answers": {
+      "final_report": {
+        "type": "choice",
+        "choice": "revise",
+        "confidence": 0.28,
+        "probabilities": {
+          "approve": 0.47,
+          "revise": 0.52,
+          "insufficient_evidence": 0.01
+        }
+      }
+    },
+    "usage": {
+      "input_tokens": 1361,
+      "output_tokens": 47
+    }
+  }
+}

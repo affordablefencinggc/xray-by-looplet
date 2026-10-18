@@ -55,7 +55,7 @@ function resultFor(request: WallFramingRequest, componentsOmitted = false): Wall
   const row = request.heightM / 2;
   for (let i = 0; i < xs.length - 1; i++) {
     const upper = i % 2 === 0;
-    const z0 = row - thickness / 2 + (upper ? thickness / 2 : -thickness / 2);
+    const z0 = row - thickness / 2 + (upper ? thickness : -thickness);
     add(`n${i + 1}`, "noggin", xs[i] + thickness / 2, xs[i + 1] - thickness / 2, z0, z0 + thickness);
   }
   const count = (kind: string) => parts.filter((part) => part.kind === kind).length;
@@ -132,7 +132,7 @@ test("a framed scene visibly contains both top members and alternating noggings 
   });
   assert.equal(elevations.length, 6);
   assert.notDeepEqual(elevations[0], elevations[1]);
-  assert.deepEqual(elevations[0]![0], elevations[1]![1]);
+  assert.ok(Math.abs((elevations[0]![0] - elevations[1]![1]) - 0.045) < 1e-9, "adjacent blocks leave a visible gap around the shared row centreline");
   for (const part of frames) {
     assert.equal(part.evidenceState, "inferred");
     assert.equal(part.sourceRefs[0]!.page, 1);
