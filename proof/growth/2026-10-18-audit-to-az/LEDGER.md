@@ -144,6 +144,14 @@ Files: source register schema/model/UI/store integration, focused tests, project
 Limits: manual metadata and lineage only; no title-block OCR, revision overlays/comparison, automatic latest-issue inference, native build, or deployment proof. D-09's stated acceptance is verified; broader SC-03 and all other A–Z rows remain as previously assessed. Q-03 is verified and ticked. Q-14 and Z-12 were later reassessed as partial in SC-01d.
 Jev approved the exact D-09-only delivery on 2026-10-18 (accuracy, coverage and clarity all approve); exact request and response are preserved in the local Codex review receipt `xray-az-d09-checkoff-20261018-root-v1/receipt-v2.json`. This code and evidence are included in `az-audit-drawing-register`, selected by Codex under Daniel's updated rule; the combined checkpoint receives a fresh review.
 
+#### SC-03d — Source register visual repair [verified bounded UI slice]
+
+DONE (source): the theme-token, radio sizing, and Project-dialog layout repairs are already committed in `01d892df`, `af8733b8`, and `0a7fc1cf`. This recheck made no application-source edits.
+DONE (browser): a source-bound isolated capture against the running 8080 preview used a generated synthetic SVG only. The report records checkout root, branch, HEAD `4efe6654`, listener ownership, and SHA-256 for four relevant source files; all four match HEAD. At 1280×800 and 390×844, the light theme matches the workbench colors, radio controls are 18×18px with 44px labels and a 9px gap, and the Project dialog/register have no horizontal overflow. The alternate dark theme resolves to charcoal and light text; browser errors: zero. Screenshots were visually inspected.
+Files: `steps/SC-03d.md`, `walkthrough.md`, `COMPLETE-CHECKLIST.md`, and the source-bound synthetic capture under `proof/growth/2026-10-19-project-dialog-recheck/evidence-live-8080/`.
+Limits: the user-provided image differs from this source-bound capture; the evidence cannot identify which checkout or cached styling produced it. This slice adds no A–Z tick and has no production/native build or deployment claim. The user-facing 8080 preview remained running; no customer plan or screenshot was added to the evidence.
+Checkpoint: `project-register-visual-recheck` (selected by Codex).
+
 ### SC-04 — Calibration, takeoff reconciliation, and evidence exports [pending]
 
 DONE (machine/human): per-sheet calibration, fragmented/duplicate/missing geometry reconciliation, trade classification, quantity provenance and itemized evidence exports; no unsupported quantity promoted to verified.

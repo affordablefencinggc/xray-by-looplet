@@ -1,9 +1,33 @@
-import { mkdirSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { execFileSync } from "node:child_process";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { chromium } from "playwright";
 
 const root = resolve("proof/growth/2026-10-19-project-dialog-recheck/evidence-live-8080");
 mkdirSync(root, { recursive: true });
+const startedAt = new Date().toISOString();
+const checkoutRoot = execFileSync("git", ["rev-parse", "--show-toplevel"], { encoding: "utf8" }).trim();
+const checkoutBranch = execFileSync("git", ["branch", "--show-current"], { encoding: "utf8" }).trim();
+const checkoutHead = execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim();
+const sourcePaths = [
+  "src/studio/SourceDrawingRegister.tsx",
+  "src/studio/sourceDrawingRegister.css",
+  "src/studio/workspacePanels.css",
+  "src/studio/surfaceContrast.css",
+];
+const sourceFiles = sourcePaths.map(path => {
+  const workingTreeSha256 = createHash("sha256").update(readFileSync(resolve(checkoutRoot, path))).digest("hex");
+  const headSha256 = createHash("sha256").update(execFileSync("git", ["show", `HEAD:${path}`])).digest("hex");
+  if (workingTreeSha256 !== headSha256) throw new Error(`${path} differs from the recorded checkout commit`);
+  return { path, sha256: workingTreeSha256, matchesHead: true };
+});
+const listener = process.platform === "win32"
+  ? JSON.parse(execFileSync("powershell.exe", ["-NoProfile", "-Command", "$listener = Get-NetTCPConnection -LocalPort 8080 -State Listen | Select-Object -First 1; if (!$listener) { throw 'No listener on 8080' }; $ownerId = $listener.OwningProcess; $process = Get-CimInstance Win32_Process -Filter \"ProcessId=$ownerId\"; [pscustomobject]@{ processId = $process.ProcessId; commandLine = $process.CommandLine } | ConvertTo-Json -Compress"], { encoding: "utf8" }))
+  : null;
+if (listener && !listener.commandLine.replaceAll("\\", "/").toLowerCase().includes(checkoutRoot.replaceAll("\\", "/").toLowerCase())) {
+  throw new Error("The live 8080 listener does not belong to the recorded checkout");
+}
 
 const browser = await chromium.launch({ headless: true, ...(process.platform === "win32" ? { channel: "msedge" } : {}) });
 const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
@@ -133,7 +157,12 @@ try {
 
   const report = {
     result: "PASS",
+    startedAt,
+    completedAt: new Date().toISOString(),
     routeStatus: 200,
+    origin: "http://127.0.0.1:8080/",
+    checkout: { root: checkoutRoot, branch: checkoutBranch, head: checkoutHead, sourceFiles },
+    listener,
     fixtures: importedNames,
     browserErrors,
     darkSkin,

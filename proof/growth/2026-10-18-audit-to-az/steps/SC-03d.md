@@ -28,16 +28,10 @@ Verification: the isolated browser session used only `Synthetic-A101-P1.svg`. At
 
 This layout follow-up does not satisfy a product acceptance row, so no A–Z checkbox changes. The host preview remained running. No production or native build was run for this CSS-only follow-up.
 
-## Recheck — Project dialog appearance (2026-10-19)
+## Recheck — Source-bound Project dialog rendering (2026-10-19)
 
-The user's screenshot shows the retired dark register panel and oversized, vertically spaced mode controls. A fresh isolated browser run against the current checkout used only the synthetic source `Synthetic-A101-P1.svg`; it passed 13/13 operations with zero browser errors and clean browser-context cleanup. At 1280×800 and 1024×768, the register uses the light workbench tokens, the radio controls are 18×18px with a 9px label gap, and the dialog/register have no horizontal overflow.
+The supplied screenshot shows a navy register panel and tall, vertically stacked mode choices. A fresh isolated capture against the running 8080 preview uses a generated synthetic SVG only. The machine report records the checkout root, branch, HEAD (`4efe6654ab3fdd2b3296b499092542ab2089bc24`), listener ownership, and SHA-256 for four relevant UI source files; every source hash matches that HEAD.
 
-Inspected captures: `proof/growth/2026-10-19-project-dialog-recheck/evidence-r5/project-register-desktop.png` and `project-register-tablet.png`. Machine report: `proof/growth/2026-10-19-project-dialog-recheck/evidence-r5/browser-results.json`; scenario: `proof/growth/2026-10-19-project-dialog-recheck/scenario-synthetic.json`.
+At 1280×800 and 390×844, the light theme uses the workbench paper/surface colors (`rgb(242, 237, 227)` and `rgb(28, 24, 18)`), mode choices have aligned 18×18px radios, 44px labels and a 9px label gap, and the register/dialog have no horizontal overflow. The alternate dark-theme capture resolves to the charcoal surface and light text. The report records zero browser errors. I inspected the light desktop, dark desktop and narrow screenshots.
 
-This verifies the current checkout in a clean synthetic browser context; it cannot establish which checkout or cached stylesheet produced the user's screenshot. No application-source changes were made in this recheck, no A–Z row was newly checked, and no production/native build or deployment is claimed. The 8080 preview remains running.
-
-## Hardening follow-up — Shared dialog radio controls (2026-10-19)
-
-The shared Project-dialog field rules now exclude `input[type="radio"]` from text-field width, padding, surface, and minimum-height styling. This removes the global cascade hazard that could stretch native radio controls outside the source-register-specific override; the register retains its explicit 18×18px rule.
-
-Verification: `proof/growth/2026-10-19-project-dialog-recheck/evidence-live-8080/browser-results.json` was regenerated against the running 8080 checkout using only `Synthetic-A101-P1.svg`. It passed with zero browser errors, 18×18px radios, a 9px label gap, and no horizontal overflow at 1280×800 and 390×844; the light and alternate dark-theme captures were visually inspected. This CSS hardening does not complete an A–Z acceptance row, so no checkbox changed. The dev preview remains running; no production build or deployment is claimed.
+Evidence: `proof/growth/2026-10-19-project-dialog-recheck/evidence-live-8080/browser-results.json`, `capture-run.exit-code.txt`, `register-light-desktop.png`, `register-dark-desktop.png`, and `register-light-mobile.png`; the repeatable capture is `capture.mjs`. These artifacts contain no user-supplied plan or screenshot. The report cannot determine which checkout or cached styling produced the supplied image. Refreshing the current tab should load the source-bound rendering; if the navy panel remains, its rendering origin still needs diagnosis. No A–Z row was newly checked. No production build, native build or deployment is claimed; the user-facing preview remains running.
