@@ -7,6 +7,7 @@ import type {
   TakeoffMeasurement,
   TakeoffTotals,
 } from "./takeoffItems.ts";
+import type { TakeoffSourceTarget } from "./takeoffSourceLink.ts";
 
 const KIND_LABEL: Record<MeasurementKind, string> = { length: "Length (m)", area: "Area (m²)", count: "Count (ea)" };
 const ENTITY_LABEL: Record<MeasurementEntityType, string> = {
@@ -21,12 +22,15 @@ export type TakeoffItemsViewProps = {
   items: readonly TakeoffItem[];
   totals: TakeoffTotals;
   measurements: readonly TakeoffMeasurement[];
+  sourceLinks: ReadonlyMap<string, TakeoffSourceTarget>;
   drawingName: string;
+  sourceNavigationStatus: string;
   error: string | null;
   onAdd: (draft: TakeoffItemDraft) => void;
   onUpdate: (id: string, patch: Partial<Pick<TakeoffItem, "name" | "wastePercent">>) => void;
   onRemove: (id: string) => void;
   onAssign: (entityType: MeasurementEntityType, entityId: string, itemId: string | null) => void;
+  onOpenSource: (target: TakeoffSourceTarget) => void;
   onExport: () => void;
   onDismissError: () => void;
 };
@@ -37,7 +41,7 @@ export type TakeoffItemsViewProps = {
  * as the rest of the studio; this view adds nothing of its own.
  */
 export function TakeoffItemsView(props: TakeoffItemsViewProps) {
-  const { items, totals, measurements, drawingName, error } = props;
+  const { items, totals, measurements, sourceLinks, drawingName, sourceNavigationStatus, error } = props;
   const [name, setName] = useState("");
   const [kind, setKind] = useState<MeasurementKind>("length");
   const [waste, setWaste] = useState("0");
@@ -62,6 +66,8 @@ export function TakeoffItemsView(props: TakeoffItemsViewProps) {
           <button type="button" className="pill" onClick={props.onDismissError}>Dismiss</button>
         </div>
       )}
+
+      {sourceNavigationStatus && <p className="takeoff-source-status" role="status">{sourceNavigationStatus}</p>}
 
       <form className="takeoff-item-form" onSubmit={submit} aria-label="Add a takeoff item">
         <label>
@@ -149,10 +155,11 @@ export function TakeoffItemsView(props: TakeoffItemsViewProps) {
           <p className="takeoff-items-empty">Nothing measured yet. Runs, traces, areas and gates appear here to assign.</p>
         ) : (
           <table className="takeoff-items-table">
-            <thead><tr><th>Measurement</th><th>Sheet</th><th>Quantity</th><th>Item</th></tr></thead>
+            <thead><tr><th>Measurement</th><th>Sheet</th><th>Quantity</th><th>Item</th><th>Source</th></tr></thead>
             <tbody>
               {measurements.map((measurement) => {
                 const compatible = items.filter((item) => item.kind === measurement.kind);
+                const sourceTarget = sourceLinks.get(`${measurement.entityType}:${measurement.entityId}`);
                 return (
                   <tr key={`${measurement.entityType}:${measurement.entityId}`}>
                     <td>{measurement.label} <small>{ENTITY_LABEL[measurement.entityType]}</small></td>
@@ -171,6 +178,17 @@ export function TakeoffItemsView(props: TakeoffItemsViewProps) {
                         <option value="">Not assigned</option>
                         {compatible.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
                       </select>
+                    </td>
+                    <td className="takeoff-source-cell">
+                      {sourceTarget ? <>
+                        <button
+                          type="button"
+                          className="takeoff-source-link"
+                          aria-label={`Open source page ${sourceTarget.sheet + 1} region for ${measurement.label}`}
+                          onClick={() => props.onOpenSource(sourceTarget)}
+                        >Open region</button>
+                        <small>Page {sourceTarget.sheet + 1} · current verified revision</small>
+                      </> : <span className="takeoff-muted">Source revision unavailable</span>}
                     </td>
                   </tr>
                 );

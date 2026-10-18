@@ -3338,7 +3338,7 @@
             "src/studio/calibration.ts"
           ],
           "checked": false,
-          "assessmentText": "State: partial (assessed 2026-09-10). Per-sheet calibration converts supported input units to metres, round-trips points through rotated/scaled/translated transforms, persists by sheet, rejects duplicate page records and migrates legacy records (`src/studio/calibration.ts`; `calibration.test.ts`; `store.test.ts`). Remaining: end-to-end calibration through a deliberate page rotation and reload on a newly uploaded non-sample drawing has not been verified. [section 04]"
+          "assessmentText": "State: partial (assessed 2026-09-10). Per-sheet calibration converts supported input units to metres, round-trips points through rotated/scaled/translated transforms, persists by sheet, rejects duplicate page records and migrates legacy records (`src/studio/calibration.ts`; `calibration.test.ts`; `store.test.ts`). Remaining: end-to-end calibration through a deliberate page rotation and reload on a newly uploaded non-sample drawing has not been verified. SC-04b (2026-10-19) now binds calibration candidates and run/gate records to document ID plus SHA-256, and blocks reuse after the same ID points to changed bytes; it does not prove the rotated upload-calibrate-measure-reload journey. [section 04]"
         },
         {
           "id": "T-02",
@@ -3445,12 +3445,24 @@
           "acceptance": "Each quantity opens exact page, region and source revision",
           "state": "partial",
           "delivery": "open",
-          "evidence": [],
+          "evidence": [
+            "proof/growth/2026-10-18-audit-to-az/steps/SC-04c.md",
+            "proof/growth/2026-10-18-audit-to-az/evidence-sc-04c-source-region/focused-tests.log",
+            "proof/growth/2026-10-18-audit-to-az/evidence-sc-04c-source-region/source-tests.log",
+            "proof/growth/2026-10-18-audit-to-az/evidence-sc-04c-source-region/typecheck.log",
+            "proof/growth/2026-10-18-audit-to-az/evidence-sc-04c-source-region/production-build.log"
+          ],
           "code": [
-            "src/studio/bomContract.ts"
+            "src/studio/bomContract.ts",
+            "src/studio/takeoffSourceLink.ts",
+            "src/studio/takeoffSourceLink.test.ts",
+            "src/studio/TakeoffItemsPanel.tsx",
+            "src/studio/TakeoffItemsView.tsx",
+            "src/studio/IsoCanvas.tsx",
+            "src/studio/store.ts"
           ],
           "checked": false,
-          "assessmentText": "State: partial (assessed 2026-09-10). Every calculation operand requires at least one evidence reference, and document, calibration and photo evidence identity and digests are cross-validated (`src/studio/bomContract.ts`; BOM suites pass 2026-09-10). Remaining: opening the exact page region from a quantity is not proven by an inspected journey. [section 04]"
+          "assessmentText": "State: partial (assessed 2026-09-10; SC-04c implementation in progress). Existing calculation operands retain evidence and document/calibration/photo identity checks (`src/studio/bomContract.ts`); SC-04b binds quantities to source revisions. SC-04c adds fail-closed “Open region” links for run, gate, area, perimeter, sketch, and marker measurements, with click-time project/document/hash/page/entity revalidation and selected-region focus on the source sheet. The UI reports that the current revision is verified without showing a source filename or checksum. Focused tests pass 51/51, the source suite passes 2,379/2,379, TypeScript and production build pass. Remaining: a live, screenshot-backed journey proving each supported type opens the correct page and highlighted region; local browser use is disabled in the current Work settings, so this row remains partial and unchecked. [src/studio/takeoffSourceLink.ts; src/studio/takeoffSourceLink.test.ts; src/studio/TakeoffItemsPanel.tsx; src/studio/TakeoffItemsView.tsx; src/studio/IsoCanvas.tsx; src/studio/store.ts; proof/growth/2026-10-18-audit-to-az/steps/SC-04c.md; proof/growth/2026-10-18-audit-to-az/evidence-sc-04c-source-region/focused-tests.log; proof/growth/2026-10-18-audit-to-az/evidence-sc-04c-source-region/source-tests.log; proof/growth/2026-10-18-audit-to-az/evidence-sc-04c-source-region/typecheck.log; proof/growth/2026-10-18-audit-to-az/evidence-sc-04c-source-region/production-build.log; section 04]"
         },
         {
           "id": "T-11",
@@ -3474,7 +3486,7 @@
           "evidence": [],
           "code": [],
           "checked": false,
-          "assessmentText": "State: partial (assessed 2026-09-10). Provenance is enforced rather than optional: calibration candidates carry method, evidence and document id, and a candidate with empty evidence is rejected by test. Assistant-created measurements carry tool receipts bound to a revision (SC-12). Remaining: manual, model and AI origins are not surfaced as a single reviewable distinction in the interface. [section 04]"
+          "assessmentText": "State: partial (assessed 2026-09-10). Provenance is enforced rather than optional: calibration candidates carry method, evidence, document ID and (since SC-04b, 2026-10-19) source SHA-256; a candidate with empty evidence is rejected by test. Assistant-created measurements carry tool receipts bound to a revision (SC-12). Remaining: manual, model and AI origins are not surfaced as a single reviewable distinction in the interface. [section 04]"
         },
         {
           "id": "T-13",

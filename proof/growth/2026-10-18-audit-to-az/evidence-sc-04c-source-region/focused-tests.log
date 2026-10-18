@@ -1,0 +1,75 @@
+▶ TakeoffItemsView
+  ✔ tells a new user what to do first (5.2687ms)
+  ✔ shows each item with its sheet breakdown, total and quantity with waste (1.7589ms)
+  ✔ offers a measurement only the items that can take it (1.1569ms)
+  ✔ marks the selected item and says what is still unassigned (1.4293ms)
+  ✔ shows an uncountable measurement with its reason rather than a number (1.0534ms)
+  ✔ shows a refused edit as an alert with its reason (1.1151ms)
+  ✔ offers a page-and-region source link only for verified measurement sources (1.233ms)
+  ✔ marks a source as unavailable instead of offering a stale navigation action (1.0668ms)
+  ✔ counts are whole numbers and the add button needs a name (1.2157ms)
+  ✔ escapes item names rather than injecting them (2.3122ms)
+✔ TakeoffItemsView (18.3028ms)
+▶ actual source viewport
+  ✔ round trips landscape, portrait, nonzero crop origins, zoom/pan and mobile resize (0.7234ms)
+  ✔ keeps calibrated real landmark length invariant across the camera (0.1397ms)
+  ✔ rejects invalid, absent and percentage-only source dimensions (0.99ms)
+  ✔ source mode cannot snap to hidden procedural geometry (0.1451ms)
+  ✔ retains SVG root viewport margins when its aspect differs from viewBox (0.7097ms)
+✔ actual source viewport (3.4016ms)
+▶ item definitions
+  ✔ adds trimmed, typed items with an allowance (0.5889ms)
+  ✔ refuses empty names, duplicates in any case, bad kinds and bad waste (0.4028ms)
+  ✔ renames within the uniqueness rule and blocks changing kind while measurements are assigned (0.2395ms)
+  ✔ removing an item drops its assignments and only its assignments (0.4784ms)
+✔ item definitions (2.3326ms)
+▶ assignment rules
+  ✔ only lets a measurement go to an item of the same kind (0.2606ms)
+  ✔ reassigning replaces, and null unassigns (0.1119ms)
+  ✔ refuses an item that no longer exists (0.0697ms)
+✔ assignment rules (0.5711ms)
+▶ totals from real measurements
+  ✔ lists runs, sketches and gates with the authority the studio uses (8.2684ms)
+  ✔ recomputes runs from current points and linked gate widths, withholding stale persisted lengths (3.3071ms)
+  ✔ excludes stored and recalculated sample measurements from takeoff totals and CSV (3.7719ms)
+  ✔ recomputes a sketch from its points rather than trusting the stored value (1.0142ms)
+  ✔ does not calculate a sketch or run with calibration from another active drawing (1.8274ms)
+  ✔ withholds run and sketch quantities from an inferred locked calibration (1.2963ms)
+  ✔ withholds run and sketch quantities when a scale-only calibration transform changes (1.1056ms)
+  ✔ withholds quantities when selected calibration scale metadata or transformed evidence drifts (2.7094ms)
+  ✔ withholds a run quantity and gate count when the linked gate belongs to another source revision (1.3263ms)
+  ✔ withholds a run quantity when a linked gate belongs to a different source sheet (1.0921ms)
+  ✔ withholds both run and gate after the same document ID is reused for changed bytes (1.1723ms)
+  ✔ withholds imported drawing quantities while the matching source bytes are not open (1.0728ms)
+  ✔ an unclassified area is listed with its reason and counts for nothing (1.8441ms)
+  ✔ totals an item across sheets with each sheet's own scale, applies the allowance, and keeps unassigned work visible (3.9188ms)
+  ✔ rounds a count up to whole units after the allowance (0.5266ms)
+  ✔ an assigned measurement that cannot be counted is reported and never added (0.5393ms)
+  ✔ an assignment to a deleted item is treated as unassigned, not lost (0.4384ms)
+✔ totals from real measurements (35.6971ms)
+▶ store actions
+  ✔ records items and assignments in the job with a revision event, and the job still validates (1.2708ms)
+  ✔ a refused edit changes nothing and says why (0.7294ms)
+  ✔ removing a measurement leaves no stale assignment after the next assignment (1.8106ms)
+  ✔ pruneAssignments keeps what another drawing's workspace still owns (1.0034ms)
+✔ store actions (4.9158ms)
+▶ csv export
+  ✔ writes sheet rows, an item total and the unassigned remainder (0.1039ms)
+  ✔ defuses names that a spreadsheet would run as a formula (0.0883ms)
+✔ csv export (0.2371ms)
+▶ takeoff source links
+  ✔ resolves the exact source page and geometry for all six takeoff entity types (5.248ms)
+  ✔ fails closed when loaded bytes, project, sample state, or source readiness differs (0.1909ms)
+  ✔ refuses stale, legacy-unbound, wrong-sheet, wrong-kind, duplicate, and missing entities (0.1889ms)
+  ✔ detects a changed source page, revision, entity, or region before opening a cached link (0.1428ms)
+  ✔ centers and fits the selected source region using the page viewport transform (0.2176ms)
+  ✔ focuses zero-area points and rejects non-finite or off-page regions (0.0893ms)
+✔ takeoff source links (6.7524ms)
+ℹ tests 51
+ℹ suites 8
+ℹ pass 51
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 315.6625

@@ -507,6 +507,7 @@ function MeasurePane() {
             onCalibrationPoint={s.addCalibrationPoint}
             selectedRunId={s.selectedRunId}
             selectedAreaId={s.selectedAreaId}
+            selectedGateId={s.selectedGateId}
             selectedVertexIndex={s.selectedVertexIndex}
             editMode={editMode}
             onSelectRun={s.selectRun}

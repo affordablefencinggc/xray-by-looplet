@@ -10,6 +10,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import type { TakeoffItemsView as TakeoffItemsViewType, TakeoffItemsViewProps } from "./TakeoffItemsView.tsx";
 import type { TakeoffTotals, TakeoffMeasurement } from "./takeoffItems.ts";
 import type { TakeoffItem } from "./domain.ts";
+import type { TakeoffSourceTarget } from "./takeoffSourceLink.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const cacheRoot = resolve("node_modules/.cache");
@@ -60,8 +61,8 @@ function totalsFor(items: TakeoffItem[], measurements: TakeoffMeasurement[]): Ta
 
 function render(over: Partial<TakeoffItemsViewProps> = {}, items: TakeoffItem[] = [fence, slab], measurements: TakeoffMeasurement[] = []) {
   const props: TakeoffItemsViewProps = {
-    items, measurements, totals: totalsFor(items, measurements), drawingName: "house.dxf", error: null,
-    onAdd: () => {}, onUpdate: () => {}, onRemove: () => {}, onAssign: () => {}, onExport: () => {}, onDismissError: () => {},
+    items, measurements, totals: totalsFor(items, measurements), sourceLinks: new Map(), sourceNavigationStatus: "", drawingName: "house.dxf", error: null,
+    onAdd: () => {}, onUpdate: () => {}, onRemove: () => {}, onAssign: () => {}, onOpenSource: () => {}, onExport: () => {}, onDismissError: () => {},
     ...over,
   };
   return renderToStaticMarkup(React.createElement(View, props));
@@ -121,6 +122,27 @@ describe("TakeoffItemsView", () => {
     const html = render({ error: 'There is already an item called "Slab".' });
     assert.match(html, /role="alert"/);
     assert.match(html, /There is already an item called &quot;Slab&quot;\./);
+  });
+
+  it("offers a page-and-region source link only for verified measurement sources", () => {
+    const target: TakeoffSourceTarget = {
+      projectId: "project-a", documentId: "drawing-a", sourceSha256: "a".repeat(64),
+      sheet: 2, entityType: "run", entityId: "run-a", region: { x: 10, y: 20, width: 30, height: 4 },
+    };
+    const html = render({
+      sourceLinks: new Map([[`run:run-a`, target]]),
+      sourceNavigationStatus: "Showing page 3 · current source revision verified.",
+    }, [fence], [measurement({ entityId: "run-a", label: "Boundary west" })]);
+    assert.match(html, /Open source page 3 region for Boundary west/);
+    assert.match(html, /Page 3 · current verified revision/);
+    assert.match(html, /Showing page 3 · current source revision verified/);
+    assert.doesNotMatch(html, /synthetic\.svg|aaaa/);
+  });
+
+  it("marks a source as unavailable instead of offering a stale navigation action", () => {
+    const html = render({}, [fence], [measurement({ entityId: "run-a", label: "Boundary west" })]);
+    assert.match(html, /Source revision unavailable/);
+    assert.doesNotMatch(html, /Open source page/);
   });
 
   it("counts are whole numbers and the add button needs a name", () => {

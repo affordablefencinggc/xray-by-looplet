@@ -38,6 +38,7 @@ import {
   type MeasurementEntityType,
   type TakeoffItemDraft,
 } from "./takeoffItems.ts";
+import type { TakeoffSourceFocusRequest } from "./takeoffSourceLink.ts";
 // [SC-21 designed model] begin
 import type { SourceBuilding } from "./sourceBuilding.ts";
 // [SC-21 designed model] end
@@ -228,6 +229,11 @@ type StudioState = {
   photoPreviewUrls: Record<string, string>;
   photoError: string | null;
   activePlanBinary: PlanBinary | null;
+  /** One-shot focus request from an explicitly source-linked takeoff row; session-only. */
+  sourceFocusRequest: TakeoffSourceFocusRequest | null;
+  sourceFocusOutcome: { requestId: string; result: "focused" | "unavailable" } | null;
+  requestSourceFocus: (request: TakeoffSourceFocusRequest) => void;
+  finishSourceFocusRequest: (requestId: string, result: "focused" | "unavailable") => void;
   /** Project that owns the loaded bytes; document IDs alone are not a project boundary. */
   activePlanProjectId: string | null;
   documentError: string | null;
@@ -1240,6 +1246,8 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
   photoPreviewUrls: {},
   photoError: null,
   activePlanBinary: null,
+  sourceFocusRequest: null,
+  sourceFocusOutcome: null,
   activePlanProjectId: null,
   documentError: null,
   persistenceError: null,
@@ -1783,6 +1791,12 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
   setTool: (t) => set({ tool: t, pending: [] }),
   setZoom2d: (zoom2d) => set({ zoom2d }),
   setPan2d: (pan2d) => set({ pan2d }),
+  requestSourceFocus: (request) => set({ sourceFocusRequest: request, sourceFocusOutcome: null }),
+  finishSourceFocusRequest: (requestId, result) => set((state) =>
+    state.sourceFocusRequest?.requestId === requestId
+      ? { sourceFocusRequest: null, sourceFocusOutcome: { requestId, result } }
+      : {},
+  ),
   setPlanName: (name) => set({ planName: name }),
   updateSourceDrawingRegister: (command, expectedJobId, expectedJobRevision) => {
     const before = get();

@@ -11,6 +11,7 @@ import { buildFencingGeometry } from "./fencingModel";
 import { canvasPointToDocument, documentPointToCanvas, type CalibrationPoint } from "./calibration";
 import type { FenceRun } from "./domain";
 import { sourceViewport, sourceToCanvas, canvasToSource, pointOnSource, snapSourcePoint, type SourceBounds, type SourcePoint } from "./documentViewport";
+import { sourceFocusTransform } from "./takeoffSourceLink.ts";
 import { resolveLinePoint } from "./linework.ts";
 import { buildShape, isShapeTool, SHAPE_CLICKS } from "./shapes.ts";
 import { lineworkKey, selectLineIndex, useLineworkStore } from "./lineworkSource.ts";
@@ -217,6 +218,7 @@ export type PlanCanvasProps = {
   onCalibrationPoint?: (point: CalibrationPoint) => void;
   selectedRunId?: string | null;
   selectedAreaId?: string | null;
+  selectedGateId?: string | null;
   selectedVertexIndex?: number | null;
   editMode?: "select" | "move" | "insert";
   onSelectRun?: (runId: string | null) => void;
@@ -470,6 +472,7 @@ export function PlanCanvas({
   onCalibrationPoint,
   selectedRunId = null,
   selectedAreaId = null,
+  selectedGateId = null,
   selectedVertexIndex = null,
   editMode = "select",
   onSelectRun,
@@ -564,6 +567,38 @@ export function PlanCanvas({
     window.addEventListener("keydown", escape);
     return () => { observer.disconnect(); window.removeEventListener("keydown", escape); };
   }, []);
+  useEffect(() => {
+    const request = s.sourceFocusRequest;
+    if (!request) return;
+    const state = useStudio.getState();
+    const document = state.job.documents.find((item) => item.id === state.job.activeDocumentId);
+    if (
+      request.projectId !== state.job.id || request.documentId !== state.job.activeDocumentId ||
+      request.sourceSha256 !== document?.sha256 || request.sheet !== state.sheet
+    ) {
+      state.finishSourceFocusRequest(request.requestId, "unavailable");
+      return;
+    }
+    if (
+      !sourceBounds || canvasSize.width <= 0 || canvasSize.height <= 0 ||
+      state.persistenceRecoveryBlocked || state.assetReadiness.document.state !== "ready" ||
+      state.projectWriteStale ||
+      state.activePlanProjectId !== request.projectId || state.activePlanBinary?.documentId !== request.documentId ||
+      state.activePlanBinary.sha256 !== request.sourceSha256
+    ) return;
+    const transform = sourceFocusTransform(sourceBounds, request.region, canvasSize.width, canvasSize.height);
+    if (transform) {
+      state.setZoom2d(transform.zoom);
+      state.setPan2d(transform.pan);
+    }
+    state.finishSourceFocusRequest(request.requestId, transform ? "focused" : "unavailable");
+  }, [
+    s.sourceFocusRequest, s.sheet, s.job.id, s.job.activeDocumentId, activeDocument?.sha256,
+    s.activePlanProjectId, s.activePlanBinary?.documentId, s.activePlanBinary?.sha256,
+    s.persistenceRecoveryBlocked, s.assetReadiness.document.state, sourceBounds,
+    s.projectWriteStale,
+    canvasSize.width, canvasSize.height,
+  ]);
   const canvasPointer = (e: { clientX: number; clientY: number }) => {
     const canvas = ref.current!, r = canvas.getBoundingClientRect();
     return { x: (e.clientX - r.left) * canvas.clientWidth / r.width, y: (e.clientY - r.top) * canvas.clientHeight / r.height };
@@ -825,14 +860,16 @@ export function PlanCanvas({
       }
 
       if (s.showMan) {
-        ctx.strokeStyle = PAL.manual;
-        ctx.fillStyle = PAL.manual;
-        ctx.lineWidth = 1.2 / drawZoom;
         for (const m of s.markups) {
           if (m.sheet !== s.sheet) continue;
           if (currentRuns.some((run) => run.id === m.id)) continue;
           if (currentAreas.some(area => area.id === m.id)) continue;
           if (m.points.length === 0) continue;
+          const selected = multiSelected.has(m.id);
+          ctx.save();
+          ctx.strokeStyle = selected ? "#ffb000" : PAL.manual;
+          ctx.fillStyle = selected ? "#ffb000" : PAL.manual;
+          ctx.lineWidth = (selected ? 3.5 : 1.2) / drawZoom;
           ctx.beginPath();
           m.points.forEach((p, i) => {
             const q = to(p.x, p.y);
@@ -842,7 +879,7 @@ export function PlanCanvas({
           if (m.kind === "area") ctx.closePath();
           ctx.stroke();
           if (m.kind === "angle" && m.points.length === 3) {
-            paintAngle(ctx, to(m.points[0].x, m.points[0].y), to(m.points[1].x, m.points[1].y), to(m.points[2].x, m.points[2].y), m.value, drawZoom, PAL.manual);
+            paintAngle(ctx, to(m.points[0].x, m.points[0].y), to(m.points[1].x, m.points[1].y), to(m.points[2].x, m.points[2].y), m.value, drawZoom, selected ? "#ffb000" : PAL.manual);
           }
           if (m.kind === "count") {
             const q = to(m.points[0].x, m.points[0].y);
@@ -850,6 +887,7 @@ export function PlanCanvas({
             ctx.arc(q[0], q[1], 4 / drawZoom, 0, Math.PI * 2);
             ctx.fill();
           }
+          ctx.restore();
         }
 
         for (const area of currentAreas) {
@@ -936,7 +974,7 @@ export function PlanCanvas({
 
           ctx.save();
           const markerSize = 9 / drawZoom;
-          ctx.strokeStyle = gate.runId === selectedRunId || multiSelected.has(gate.id) ? "#ffb000" : "#ff4f87";
+          ctx.strokeStyle = gate.id === selectedGateId || gate.runId === selectedRunId || multiSelected.has(gate.id) ? "#ffb000" : "#ff4f87";
           ctx.fillStyle = navy ? PAL.navy : "#ffffff";
           ctx.lineWidth = 3 / drawZoom;
           if (associatedRun && segmentIndex !== null) {
