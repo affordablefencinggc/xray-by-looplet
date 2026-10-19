@@ -1,0 +1,23 @@
+[
+  ["context", "az-reconciliation"],
+  ["viewport", "az-reconciliation", 1280, 800],
+  ["navigate", "az-reconciliation", "{{ORIGIN}}/industry-coverage/index.html"],
+  ["wait", "az-reconciliation", "document.readyState === 'complete' && document.querySelectorAll('.requirement').length === 375"],
+  ["assert", "az-reconciliation", "document.getElementById('results').textContent.includes('Showing 375 of 375 A–Z requirements')", "A–Z opens with the 375-row denominator"],
+  ["screenshot", "az-reconciliation", "screenshots/desktop-default-1280x800.png"],
+  ["fill", "az-reconciliation", "#search", "A-01"],
+  ["assert", "az-reconciliation", "document.getElementById('results').textContent.includes('Showing 1 of 375') && document.querySelectorAll('.requirement:not(.hidden)').length === 1", "Exact ID search isolates one A–Z row"],
+  ["fill", "az-reconciliation", "#search", ""],
+  ["select", "az-reconciliation", "#industry", "IND-39"],
+  ["assert", "az-reconciliation", "document.getElementById('results').textContent.includes('Showing 115 of 375') && document.querySelectorAll('.requirement:not(.hidden)').length === 115", "Residential Building profile filter returns its mapped rows"],
+  ["select", "az-reconciliation", "#industry", ""],
+  ["select", "az-reconciliation", "#status", "verified"],
+  ["assert", "az-reconciliation", "document.getElementById('results').textContent.includes('Showing 10 of 375') && document.querySelectorAll('.requirement:not(.hidden)').length === 10", "Verified filter shows the current ten checked rows"],
+  ["screenshot", "az-reconciliation", "screenshots/desktop-verified-filter-1280x800.png"],
+  ["click-selector", "az-reconciliation", "#reset", 1],
+  ["assert", "az-reconciliation", "document.querySelectorAll('.requirement:not(.hidden)').length === 375", "Reset restores all 375 rows"],
+  ["viewport", "az-reconciliation", 1024, 768],
+  ["assert", "az-reconciliation", "document.documentElement.scrollWidth <= innerWidth + 1", "Tablet layout has no horizontal document overflow"],
+  ["screenshot", "az-reconciliation", "screenshots/tablet-default-1024x768.png"],
+  ["errors", "az-reconciliation"]
+]

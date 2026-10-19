@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "scope": "Rendered A–Z report interactions only; no product capability implementation claim",
+  "sourceCommitSha": "683f24505c940c18110b86d7f3edd73105ce35f4",
+  "sourceTreeClean": false,
+  "viewports": [
+    { "width": 1280, "height": 800 },
+    { "width": 1024, "height": 768 }
+  ],
+  "plannedOperations": 21,
+  "completedOperations": 21,
+  "verdict": "PASS",
+  "browserErrors": 0,
+  "cleanupErrors": 0,
+  "assertions": [
+    "375-row default denominator renders",
+    "A-01 exact ID search isolates one row",
+    "IND-39 Residential Building filter returns 115 mapped rows",
+    "verified filter displays the ten current checked rows",
+    "reset restores all 375 rows",
+    "tablet viewport has no horizontal document overflow"
+  ],
+  "screenshots": [
+    {
+      "file": "screenshots/desktop-default-1280x800.png",
+      "sha256": "29fc194ce0d8aad31676aeff4e1fdafa13b1bdc1b87fb879b2c426cbb817f4d2"
+    },
+    {
+      "file": "screenshots/desktop-verified-filter-1280x800.png",
+      "sha256": "4f0bb677858e4e53c42ab7b79dee616d05229159ddab073c804bffcc524380ce"
+    },
+    {
+      "file": "screenshots/tablet-default-1024x768.png",
+      "sha256": "cd42d3866060ea41ca48ad95a012867fda6fef263a4dbf43cba91f63e68788cc"
+    }
+  ],
+  "limitations": [
+    "Browser run used an isolated preview and began with a dirty source tree; this is not a clean-tree source binding.",
+    "This proves the report UI interactions only, not implementation of mapped product capabilities or correctness of construction work."
+  ]
+}

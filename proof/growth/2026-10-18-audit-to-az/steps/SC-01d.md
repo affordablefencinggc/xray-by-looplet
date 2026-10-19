@@ -22,6 +22,6 @@ Use the Professional A–Z as the running acceptance list and tick rows only as 
 
 ## Result
 
-The current A–Z totals are **5 verified + 100 partial + 250 gap + 19 dependency-blocked + 1 failed = 375 requirements**. The five checked rows remain B-01, B-07, B-10, D-09, and Q-03. The corrected statuses improve accuracy; they do not count as product-feature completion.
+At the SC-01d snapshot, A–Z totals were **5 verified + 100 partial + 250 gap + 19 dependency-blocked + 1 failed = 375 requirements**. The five checked rows were B-01, B-07, B-10, D-09, and Q-03. The corrected statuses improved accuracy; they did not count as product-feature completion.
 
 No customer documents or customer-derived imagery were read or included. Jev approved the earlier user-facing status correction on 2026-10-18 (accuracy, coverage, clarity); the combined checkpoint receives a fresh review. Checkpoint selected by Codex under Daniel's updated rule: `az-audit-drawing-register`.

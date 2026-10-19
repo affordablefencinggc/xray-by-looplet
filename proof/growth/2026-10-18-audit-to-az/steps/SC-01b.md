@@ -6,7 +6,7 @@ Keep the visible A–Z summary synchronized with the 375 item-level states, then
 
 ## Findings and changes
 
-- The summary table and item-level A–Z states disagreed. The previous 2026-09-19 line claimed 116/375 state coverage (6 verified + 110 partial), while the supplied catalogue and 375 individual rows showed 104/375 (6 verified + 98 partial). The corrected current counts are 105/375: 7 verified, 98 partial, 250 gap, 19 dependency-blocked, 1 failed.
+- The summary table and item-level A–Z states disagreed. The previous 2026-09-19 line claimed 116/375 state coverage (6 verified + 110 partial), while the supplied catalogue and 375 individual rows showed 104/375 (6 verified + 98 partial). At the SC-01b snapshot, corrected counts were 105/375: 7 verified, 98 partial, 250 gap, 19 dependency-blocked, 1 failed.
 - The checklist now explicitly distinguishes seven `verified` states from checked completion boxes. Five rows are ticked: B-01, B-07, B-10, D-09 and Q-03.
 - Q-03's stated acceptance is “Completed UI row has inspected PNG plus matching source diff.” The current D-09 register row supplies the example: source changes, synthetic input identity, executed tests, built output, and inspected desktop/mobile screenshots. The note also narrows the old hook claim: it requires a proof-like path in a completion claim but does not mechanically match a screenshot to a diff.
 - Q-14 and Z-12 stay unchecked. Current evidence does not show all required capability states as visibly distinct, or an acceptance row reopening after its dependency changes.
