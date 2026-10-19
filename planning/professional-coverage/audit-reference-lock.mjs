@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { auditReferenceIndex } from "./audit-crosswalk.mjs";
 
-export const auditReferenceLockSchema = "xray.audit-reference-lock/v1";
+export const auditReferenceLockSchema = "xray.audit-reference-lock/v2";
 
 // These are stable Markdown anchors in the generalized audit. The checked-in
 // lock stores only these anchors, item positions, and hashes, never source text
@@ -111,6 +111,12 @@ export const auditReferenceSectionAnchors = {
     heading: "Construction lifecycle gap map",
     headingLevel: 2,
   },
+  "Lifecycle completeness paragraph": {
+    heading: "Construction lifecycle gap map",
+    headingLevel: 2,
+    paragraph: 2,
+    paragraphCount: 2,
+  },
   "Prioritised roadmap — P0": {
     heading: "Prioritised roadmap",
     headingLevel: 2,
@@ -196,6 +202,29 @@ function listItems(lines) {
   return items;
 }
 
+function proseParagraphs(lines) {
+  const paragraphs = [];
+  let current = [];
+  const flush = () => {
+    if (current.length === 0) return;
+    const first = current[0].trim();
+    const isHeading = /^ {0,3}#{1,6}\s/.test(first);
+    const isList = /^(?:[-*+]|\d+[.)])\s+/.test(first);
+    if (!isHeading && !isList) paragraphs.push(normalizeAuditReferenceText(current.join(" ")));
+    current = [];
+  };
+
+  for (const line of lines) {
+    if (!line.trim()) {
+      flush();
+    } else {
+      current.push(line.trim());
+    }
+  }
+  flush();
+  return paragraphs;
+}
+
 function sha256(value) {
   return createHash("sha256").update(normalizeAuditReferenceText(value), "utf8").digest("hex");
 }
@@ -209,6 +238,17 @@ export function extractAuditReferenceItems(markdown, references = auditReference
   for (const reference of references) {
     const anchor = sectionAnchors[reference.section];
     if (!anchor) throw new Error(`Missing audit anchor mapping for ${reference.section}`);
+    if (Number.isInteger(anchor.paragraph)) {
+      const paragraphs = proseParagraphs(sectionContent(lines, headings, anchor));
+      if (paragraphs.length !== anchor.paragraphCount) {
+        throw new Error(`Unexpected paragraph count for ${reference.section}: expected ${anchor.paragraphCount}, found ${paragraphs.length}`);
+      }
+      if (reference.item !== 1 || anchor.paragraph < 1 || anchor.paragraph > paragraphs.length) {
+        throw new Error(`Missing audit paragraph ${anchor.paragraph} in ${reference.section}`);
+      }
+      result.set(reference.id, paragraphs[anchor.paragraph - 1]);
+      continue;
+    }
     if (!sectionCache.has(reference.section)) {
       const items = listItems(sectionContent(lines, headings, anchor));
       const sectionReferences = references.filter((candidate) => candidate.section === reference.section);
@@ -238,7 +278,9 @@ export function buildAuditReferenceLock(markdown, references = auditReferenceInd
       const anchor = sectionAnchors[reference.section];
       return {
         id: reference.id,
-        anchor: anchor.subheading ? { heading: anchor.heading, subheading: anchor.subheading } : { heading: anchor.heading },
+        anchor: Number.isInteger(anchor.paragraph)
+          ? { heading: anchor.heading, type: "paragraph", paragraph: anchor.paragraph, paragraphCount: anchor.paragraphCount }
+          : anchor.subheading ? { heading: anchor.heading, subheading: anchor.subheading } : { heading: anchor.heading },
         item: reference.item,
         sha256: sha256(items.get(reference.id)),
       };

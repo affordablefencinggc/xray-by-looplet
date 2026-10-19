@@ -1,0 +1,98 @@
+[
+  [
+    "context",
+    "az"
+  ],
+  [
+    "viewport",
+    "az",
+    1280,
+    800
+  ],
+  [
+    "navigate",
+    "az",
+    "{{ORIGIN}}/industry-coverage/index.html"
+  ],
+  [
+    "wait",
+    "az",
+    "document.readyState === 'complete' && document.querySelectorAll('.requirement').length === 375"
+  ],
+  [
+    "assert",
+    "az",
+    "document.getElementById('results').textContent.includes('Showing 375 of 375 A–Z requirements')",
+    "A–Z displays all 375 requirements"
+  ],
+  [
+    "screenshot",
+    "az",
+    "screenshots/desktop-default-1280x800.png"
+  ],
+  [
+    "fill",
+    "az",
+    "#search",
+    "A-01"
+  ],
+  [
+    "assert",
+    "az",
+    "document.getElementById('results').textContent.includes('Showing 1 of 375') && document.querySelectorAll('.requirement:not(.hidden)').length === 1",
+    "Search still filters the requirement register"
+  ],
+  [
+    "screenshot",
+    "az",
+    "screenshots/desktop-search-a01.png"
+  ],
+  [
+    "fill",
+    "az",
+    "#search",
+    ""
+  ],
+  [
+    "click-selector",
+    "az",
+    ".audit-alignment details summary",
+    1
+  ],
+  [
+    "assert",
+    "az",
+    "document.querySelector('.audit-alignment details').open && document.querySelectorAll('.audit-alignment tbody tr').length === 59 && [...document.querySelectorAll('.audit-alignment tbody tr')].some(row => row.textContent.includes('AF-59') && row.textContent.includes('L13') && row.textContent.includes('source requirement'))",
+    "Expanded crosswalk shows 59 findings including the new L13 lifecycle acceptance paragraph"
+  ],
+  [
+    "screenshot",
+    "az",
+    "screenshots/desktop-crosswalk-open-1280x800.png"
+  ],
+  [
+    "eval",
+    "az",
+    "(()=>{const row=[...document.querySelectorAll('.audit-alignment tbody tr')].find(item=>item.textContent.includes('AF-59')); if(!row) throw Error('AF-59 missing'); row.scrollIntoView({block:'center'}); return {id:'AF-59', containsL13:row.textContent.includes('L13'), containsStageEvidence:row.textContent.includes('source requirement'), text:row.textContent.slice(0,900)}})()"
+  ],
+  [
+    "viewport",
+    "az",
+    390,
+    844
+  ],
+  [
+    "assert",
+    "az",
+    "document.documentElement.scrollWidth <= innerWidth + 1",
+    "No page-level horizontal overflow at mobile width"
+  ],
+  [
+    "screenshot",
+    "az",
+    "screenshots/mobile-crosswalk-390x844.png"
+  ],
+  [
+    "errors"
+  ]
+]

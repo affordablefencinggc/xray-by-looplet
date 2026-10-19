@@ -13,6 +13,7 @@ export const requiredAuditRefs = [
   ...refs("S6-G", 5), ...refs("S6-A", 4),
   ...refs("C-G", 5), ...refs("C-A", 4),
   ...refs("L", 12),
+  "L13",
   "R-P0-01", "R-P0-02", "R-P0-03",
   "R-P1-01", "R-P1-02",
   "R-P2-01", "R-P2-02", "R-P2-03",
@@ -83,6 +84,7 @@ const auditCrosswalkSource = [
   { id: "AF-56", kind: "strength", area: "Project continuity — observed strength", finding: "Source pages remain available while users work in other stages.", refs: ["S1-W03"] },
   { id: "AF-57", kind: "strength", area: "Source-linked geometry — observed strength", finding: "Source-linked geometry and inferred labels are useful for inspection.", refs: ["S5-S01"] },
   { id: "AF-58", kind: "strength", area: "Live trace — observed strength", finding: "The live trace helps users understand what the engine extracted from the active drawing.", refs: ["S5-S02"] },
+  { id: "AF-59", area: "Stage-by-stage evidence and piece counts", finding: "Every construction stage must show its source requirement, each counted component, installation order, assumptions, and hold points; generic visual objects alone cannot satisfy a stage.", refs: ["L13"] },
 ];
 
 const relationById = new Map(auditCrosswalkRelations.map((entry) => [entry.id, entry]));
@@ -177,6 +179,7 @@ const auditReferenceSections = [
 export const auditReferenceIndex = requiredAuditRefs.map((id) => {
   const roadmap = /^R-P([0-4])-(\d{2})$/.exec(id);
   if (roadmap) return { id, section: `Prioritised roadmap — P${roadmap[1]}`, item: Number(roadmap[2]) };
+  if (id === "L13") return { id, section: "Lifecycle completeness paragraph", item: 1, paragraph: 2 };
   for (const [prefix, count, section] of auditReferenceSections) {
     if (id.startsWith(prefix)) {
       const item = Number(id.slice(prefix.length));

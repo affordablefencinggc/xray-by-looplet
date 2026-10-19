@@ -91,3 +91,56 @@ test("incomplete or duplicated item positions fail closed", () => {
     /positions are incomplete or duplicated/,
   );
 });
+
+test("a lifecycle acceptance paragraph is locked separately from the numbered stage list", () => {
+  const lifecycleReferences = [
+    { id: "L13", section: "Lifecycle completeness paragraph", item: 1 },
+  ];
+  const lifecycleAnchors = {
+    "Lifecycle completeness paragraph": {
+      heading: "Construction lifecycle gap map",
+      headingLevel: 2,
+      paragraph: 2,
+      paragraphCount: 2,
+    },
+  };
+  const lifecycleSource = [
+    "## Construction lifecycle gap map",
+    "The stages follow the project evidence and construction order:",
+    "",
+    "1. Site review.",
+    "2. Foundations.",
+    "",
+    "Each stage shows its requirement, counted components, order, assumptions, and hold points.",
+    "",
+    "## Prioritised roadmap",
+  ].join("\n");
+
+  const lock = buildAuditReferenceLock(lifecycleSource, lifecycleReferences, lifecycleAnchors);
+  assert.deepEqual(lock.references[0].anchor, {
+    heading: "Construction lifecycle gap map",
+    type: "paragraph",
+    paragraph: 2,
+    paragraphCount: 2,
+  });
+  assert.equal(lock.references[0].item, 1);
+  assert.equal(JSON.stringify(lock).includes("Each stage shows"), false);
+  assert.deepEqual(verifyAuditReferenceLock(lifecycleSource, lock, lifecycleReferences, lifecycleAnchors), {
+    ok: true,
+    checked: 1,
+    mismatched: [],
+    error: null,
+  });
+
+  const changedParagraph = lifecycleSource.replace("hold points.", "release checks.");
+  assert.deepEqual(verifyAuditReferenceLock(changedParagraph, lock, lifecycleReferences, lifecycleAnchors).mismatched, ["L13"]);
+
+  const ambiguousParagraph = lifecycleSource.replace(
+    "## Prioritised roadmap",
+    "An additional uncatalogued lifecycle note.\n\n## Prioritised roadmap",
+  );
+  assert.match(
+    verifyAuditReferenceLock(ambiguousParagraph, lock, lifecycleReferences, lifecycleAnchors).error,
+    /Unexpected paragraph count.*expected 2, found 3/,
+  );
+});

@@ -6851,17 +6851,17 @@
   "auditAlignment": {
     "schema": "xray-audit-az-alignment/v1",
     "meaning": "Scope mapping only; a mapped requirement is not evidence that an audit finding is implemented.",
-    "referenceIdMeaning": "Reference labels are generated from audit section and item positions because the source audit supplies no stable IDs.",
+    "referenceIdMeaning": "List entries use their section and item position; L13 identifies a separately locked lifecycle paragraph because the source audit has no stable IDs.",
     "summary": {
-      "entries": 58,
-      "actionableFindings": 53,
+      "entries": 59,
+      "actionableFindings": 54,
       "strengths": 5,
-      "references": 109,
-      "directLinks": 85,
-      "relatedLinks": 339,
-      "directExtensionLinks": 1,
-      "relatedExtensionLinks": 2,
-      "uncoveredGaps": 62
+      "references": 110,
+      "directLinks": 72,
+      "relatedLinks": 360,
+      "directExtensionLinks": 0,
+      "relatedExtensionLinks": 3,
+      "uncoveredGaps": 66
     },
     "findings": [
       {
@@ -6875,14 +6875,13 @@
           "S2-G01",
           "R-P0-02"
         ],
-        "directRequirements": [
-          "T-01"
-        ],
+        "directRequirements": [],
         "relatedRequirements": [
+          "Q-07",
+          "T-01",
           "T-02",
           "T-10",
-          "T-12",
-          "Q-07"
+          "T-12"
         ],
         "uncovered": [
           "Require a valid calibration for each source sheet before measurement; show the same calibration source, method, revision, and conflicts consistently across every view, and block measurement when calibration is missing, stale, contradictory, or inconsistent with the drawing."
@@ -6890,11 +6889,11 @@
         "directExtensions": [],
         "relatedExtensions": [],
         "requirements": [
+          "Q-07",
           "T-01",
           "T-02",
           "T-10",
-          "T-12",
-          "Q-07"
+          "T-12"
         ],
         "extensions": []
       },
@@ -7565,34 +7564,33 @@
           "S4-G03",
           "S4-A02"
         ],
-        "directRequirements": [
-          "L-02",
-          "L-03",
-          "L-07"
-        ],
+        "directRequirements": [],
         "relatedRequirements": [
           "G-01",
           "G-03",
           "G-09",
           "G-10",
+          "L-02",
+          "L-03",
+          "L-07",
           "Q-08",
           "S-10",
           "T-05"
         ],
         "uncovered": [
-          "Surveyed and interpreted site data must remain in separate layers.",
-          "Cut, fill, batter, retaining, and spoil calculations must be gated by a declared ground model with explicit confidence and supported limits."
+          "Keep surveyed terrain and interpreted or design terrain in separate, provenance- and revision-bearing layers.",
+          "Calculate cut, fill, batter, retaining, and spoil only against a declared ground model; expose its source, confidence, and supported area or limits, and block or visibly flag calculations where coverage or confidence is insufficient."
         ],
         "directExtensions": [],
         "relatedExtensions": [],
         "requirements": [
-          "L-02",
-          "L-03",
-          "L-07",
           "G-01",
           "G-03",
           "G-09",
           "G-10",
+          "L-02",
+          "L-03",
+          "L-07",
           "Q-08",
           "S-10",
           "T-05"
@@ -7871,30 +7869,31 @@
           "R-P3-01"
         ],
         "directRequirements": [
+          "E-03",
           "E-08",
-          "E-09",
-          "E-10",
           "E-15"
         ],
         "relatedRequirements": [
-          "E-03",
           "E-04",
           "E-07",
+          "E-09",
+          "E-10",
           "J-03"
         ],
         "uncovered": [
-          "Tax and general allowance line items need explicit acceptance; E-04 addresses currency and tax basis, while E-15 covers preliminaries and site allowances."
+          "The A–Z does not require equipment, waste, margin, tax, general allowances, exclusions, and contingencies as separate reviewable estimate lines. E-09 separates waste/yield assumptions from measured net quantities; E-10 requires formula order and reconciliation, not separate lines.",
+          "Tax basis, rate, and jurisdiction are not specified. E-04 only gates mixed-currency totals on reviewed conversion; E-15 covers preliminaries and site allowances, not general allowances or exclusions."
         ],
         "directExtensions": [],
         "relatedExtensions": [],
         "requirements": [
-          "E-08",
-          "E-09",
-          "E-10",
-          "E-15",
           "E-03",
+          "E-08",
+          "E-15",
           "E-04",
           "E-07",
+          "E-09",
+          "E-10",
           "J-03"
         ],
         "extensions": []
@@ -7917,7 +7916,8 @@
           "T-11"
         ],
         "uncovered": [
-          "Applied rate records must remain explicitly separate from measured quantities in the estimate."
+          "Record each rate's commercial effective or valid-from date separately from retrieval time, and bind its source and revision to the estimate line where applied.",
+          "Keep applied rate records separate from measured net quantities so rate edits cannot alter measurement values or provenance."
         ],
         "directExtensions": [],
         "relatedExtensions": [],
@@ -8158,24 +8158,24 @@
           "C-G04",
           "C-A03"
         ],
-        "directRequirements": [
-          "X-10",
-          "X-12"
-        ],
+        "directRequirements": [],
         "relatedRequirements": [
           "U-13",
+          "X-10",
+          "X-12",
           "X-13",
           "Z-06"
         ],
         "uncovered": [
-          "An explicit guard that binds each proposed assistant action to the active project and source identity before review or execution."
+          "Bind every proposed assistant action to the active project and source identity before review or execution.",
+          "Require explicit user review before edits are applied, and record the proposal, approval or rejection, execution result, and source reference in the active project."
         ],
         "directExtensions": [],
         "relatedExtensions": [],
         "requirements": [
+          "U-13",
           "X-10",
           "X-12",
-          "U-13",
           "X-13",
           "Z-06"
         ],
@@ -8413,13 +8413,13 @@
           "T-07",
           "T-10"
         ],
-        "directExtensions": [
+        "relatedExtensions": [
           "XRAY.EXT.001"
         ],
         "uncovered": [
-          "A criterion requiring source-evidenced ground structure and wall framing to appear as counted components in construction order."
+          "A criterion requiring the broader ground-level structure, beyond the wall-framing extension, to appear as source-evidenced, counted components in construction order."
         ],
-        "relatedExtensions": [],
+        "directExtensions": [],
         "requirements": [
           "M-05",
           "PH-01",
@@ -8600,43 +8600,42 @@
         "refs": [
           "L11"
         ],
-        "directRequirements": [
-          "H-14",
-          "M-06",
-          "N-14",
-          "O-01",
-          "O-02",
-          "O-03"
-        ],
+        "directRequirements": [],
         "relatedRequirements": [
           "E-08",
+          "H-14",
           "L-02",
           "L-06",
           "L-07",
           "L-08",
           "L-09",
           "L-14",
-          "T-07"
-        ],
-        "uncovered": [
-          "A unified fitout criterion that sequences fixtures, joinery, appliances, and external works through commissioning and handover."
-        ],
-        "directExtensions": [],
-        "relatedExtensions": [],
-        "requirements": [
-          "H-14",
           "M-06",
           "N-14",
           "O-01",
           "O-02",
           "O-03",
+          "T-07"
+        ],
+        "uncovered": [
+          "A unified fitout criterion must sequence fixtures, joinery, appliances, and external works through commissioning and handover, including their cross-package dependencies and retained evidence."
+        ],
+        "directExtensions": [],
+        "relatedExtensions": [],
+        "requirements": [
           "E-08",
+          "H-14",
           "L-02",
           "L-06",
           "L-07",
           "L-08",
           "L-09",
           "L-14",
+          "M-06",
+          "N-14",
+          "O-01",
+          "O-02",
+          "O-03",
           "T-07"
         ],
         "extensions": []
@@ -8903,6 +8902,41 @@
         "requirements": [
           "Q-01",
           "R-05"
+        ],
+        "extensions": []
+      },
+      {
+        "id": "AF-59",
+        "area": "Stage-by-stage evidence and piece counts",
+        "finding": "Every construction stage must show its source requirement, each counted component, installation order, assumptions, and hold points; generic visual objects alone cannot satisfy a stage.",
+        "refs": [
+          "L13"
+        ],
+        "directRequirements": [],
+        "relatedRequirements": [
+          "F-06",
+          "J-05",
+          "PH-01",
+          "Q-01",
+          "Q-11",
+          "R-05",
+          "T-07",
+          "T-10"
+        ],
+        "uncovered": [
+          "No existing acceptance covers the complete stage contract: link the source requirement and every individually counted component, show installation order, assumptions, and hold points, and prevent generic or decorative visual objects from satisfying a stage."
+        ],
+        "directExtensions": [],
+        "relatedExtensions": [],
+        "requirements": [
+          "F-06",
+          "J-05",
+          "PH-01",
+          "Q-01",
+          "Q-11",
+          "R-05",
+          "T-07",
+          "T-10"
         ],
         "extensions": []
       }
@@ -9389,6 +9423,12 @@
         "item": 12
       },
       {
+        "id": "L13",
+        "section": "Lifecycle completeness paragraph",
+        "item": 1,
+        "paragraph": 2
+      },
+      {
         "id": "R-P0-01",
         "section": "Prioritised roadmap — P0",
         "item": 1
@@ -9455,5 +9495,5 @@
       }
     ]
   },
-  "revision": "d3b2f8d6da9295a2"
+  "revision": "cd56de0545d59b70"
 }

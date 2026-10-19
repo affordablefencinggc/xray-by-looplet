@@ -23,22 +23,25 @@ const reviewed = readAssessment(
   [...requirementIds],
 );
 
-test("audit crosswalk covers every generated positional audit reference exactly once", () => {
+test("audit crosswalk covers every generated audit reference exactly once", () => {
   const result = validateAuditCrosswalk(requirementIds);
-  assert.equal(result.entries, 58);
-  assert.equal(result.actionableFindings, 53);
+  assert.equal(result.entries, 59);
+  assert.equal(result.actionableFindings, 54);
   assert.equal(result.strengths, 5);
-  assert.equal(result.references, 109);
-  assert.equal(result.directLinks, 85);
-  assert.equal(result.relatedLinks, 339);
-  assert.equal(result.directExtensionLinks, 1);
-  assert.equal(result.relatedExtensionLinks, 2);
-  assert.equal(result.uncoveredGaps, 62);
+  assert.equal(result.references, 110);
+  assert.equal(result.directLinks, 72);
+  assert.equal(result.relatedLinks, 360);
+  assert.equal(result.directExtensionLinks, 0);
+  assert.equal(result.relatedExtensionLinks, 3);
+  assert.equal(result.uncoveredGaps, 66);
   assert.deepEqual(
     [...auditReferenceIndex].map((reference) => reference.id),
     requiredAuditRefs,
   );
   assert.equal(auditReferenceIndex.every((reference) => reference.section && reference.item > 0), true);
+  assert.deepEqual(auditReferenceIndex.find((reference) => reference.id === "L13"), {
+    id: "L13", section: "Lifecycle completeness paragraph", item: 1, paragraph: 2,
+  });
 });
 
 test("every audit note separates direct matches, related scope, and uncovered acceptance", () => {
@@ -88,14 +91,15 @@ test("audit references are grouped by their actual acceptance scope", () => {
   assert.equal(byId.get("AF-46").directRequirements.includes("R-06"), false);
   assert.deepEqual(byId.get("AF-28").relatedExtensions, ["XRAY.EXT.001"]);
   assert.deepEqual(byId.get("AF-44").relatedExtensions, ["XRAY.EXT.001"]);
-  assert.deepEqual(byId.get("AF-45").directExtensions, ["XRAY.EXT.001"]);
+  assert.deepEqual(byId.get("AF-45").directExtensions, []);
+  assert.deepEqual(byId.get("AF-45").relatedExtensions, ["XRAY.EXT.001"]);
   assert.ok(auditCrosswalk.every((finding) => !finding.requirements.includes("F-15")));
 
   assert.match(byId.get("AF-27").uncovered.join(" "), /unrecognized drawings.*live tracing/i);
   assert.match(byId.get("AF-26").uncovered.join(" "), /required reports and site hold points/i);
   assert.match(byId.get("AF-32").uncovered.join(" "), /every subtotal.*explanation/i);
   assert.ok(byId.get("AF-32").relatedRequirements.includes("E-10"));
-  assert.ok(byId.get("AF-30").relatedRequirements.includes("E-03"));
+  assert.ok(byId.get("AF-30").directRequirements.includes("E-03"));
   assert.ok(byId.get("AF-40").refs.includes("R-P1-02"));
   assert.match(byId.get("AF-40").uncovered.join(" "), /project-scoped checks.*missing/i);
 });
@@ -116,6 +120,46 @@ test("compound findings are not marked direct when their complete acceptance rem
   assert.match(byId.get("AF-35").uncovered.join(" "), /complete active project/);
 });
 
+test("compound crosswalk links stay related when their whole acceptance remains uncovered", () => {
+  const byId = new Map(auditCrosswalk.map((finding) => [finding.id, finding]));
+
+  assert.deepEqual(byId.get("AF-01").directRequirements, []);
+  assert.ok(byId.get("AF-01").relatedRequirements.includes("T-01"));
+
+  assert.deepEqual(byId.get("AF-22").directRequirements, []);
+  assert.ok(byId.get("AF-22").relatedRequirements.includes("L-02"));
+  assert.ok(byId.get("AF-22").relatedRequirements.includes("L-03"));
+  assert.ok(byId.get("AF-22").relatedRequirements.includes("L-07"));
+  assert.match(byId.get("AF-22").uncovered.join(" "), /separate, provenance- and revision-bearing layers/);
+  assert.match(byId.get("AF-22").uncovered.join(" "), /declared ground model.*confidence.*supported area or limits/);
+
+  assert.deepEqual(byId.get("AF-30").directRequirements, ["E-03", "E-08", "E-15"]);
+  assert.ok(byId.get("AF-30").relatedRequirements.includes("E-04"));
+  assert.match(byId.get("AF-30").uncovered.join(" "), /E-04 only gates mixed-currency totals on reviewed conversion/);
+  assert.match(byId.get("AF-30").uncovered.join(" "), /Tax basis, rate, and jurisdiction are not specified/);
+
+  assert.deepEqual(byId.get("AF-31").directRequirements, ["E-03", "P-07"]);
+  assert.match(byId.get("AF-31").uncovered.join(" "), /effective or valid-from date separately from retrieval time/);
+  assert.match(byId.get("AF-31").uncovered.join(" "), /separate from measured net quantities/);
+
+  assert.deepEqual(byId.get("AF-38").directRequirements, []);
+  assert.ok(byId.get("AF-38").relatedRequirements.includes("X-10"));
+  assert.ok(byId.get("AF-38").relatedRequirements.includes("X-12"));
+  assert.match(byId.get("AF-38").uncovered.join(" "), /active project and source identity/);
+  assert.match(byId.get("AF-38").uncovered.join(" "), /approval or rejection, execution result/);
+
+  assert.deepEqual(byId.get("AF-50").directRequirements, []);
+  for (const id of ["H-14", "M-06", "N-14", "O-01", "O-02", "O-03"]) {
+    assert.ok(byId.get("AF-50").relatedRequirements.includes(id));
+  }
+
+  assert.deepEqual(byId.get("AF-59").refs, ["L13"]);
+  assert.deepEqual(byId.get("AF-59").directRequirements, []);
+  assert.deepEqual(byId.get("AF-59").relatedRequirements, ["F-06", "J-05", "PH-01", "Q-01", "Q-11", "R-05", "T-07", "T-10"]);
+  assert.match(byId.get("AF-59").uncovered.join(" "), /source requirement and every individually counted component/);
+  assert.match(byId.get("AF-59").uncovered.join(" "), /generic or decorative visual objects/);
+});
+
 test("uncovered audit acceptance keeps its missing evidence and construction-stage details explicit", () => {
   const byId = new Map(auditCrosswalk.map((finding) => [finding.id, finding]));
   const generatedById = new Map(generated.auditAlignment.findings.map((finding) => [finding.id, finding]));
@@ -129,6 +173,10 @@ test("uncovered audit acceptance keeps its missing evidence and construction-sta
     ["AF-27", ["exact source page and region", "decorative or uncounted geometry", "empty or waiting states"]],
     ["AF-28", ["foundations and slab before vertical construction", "animated, reversible, and cumulative", "assumptions and hold points"]],
     ["AF-35", ["missing evidence", "stale or superseded records"]],
+    ["AF-30", ["separate reviewable estimate lines", "Tax basis, rate, and jurisdiction are not specified"]],
+    ["AF-31", ["effective or valid-from date separately from retrieval time", "separate from measured net quantities"]],
+    ["AF-38", ["active project and source identity", "approval or rejection, execution result"]],
+    ["AF-59", ["source requirement and every individually counted component", "generic or decorative visual objects"]],
     ["AF-53", ["synthetic or explicitly approved public fixture", "supported desktop and tablet viewports", "private customer material is excluded"]],
   ]);
 
@@ -151,7 +199,7 @@ test("compound audit acceptance remains explicit in each mapped finding", () => 
 
   const groundModel = byId.get("AF-22");
   assert.match(groundModel.finding, /surveyed and interpreted site data in separate layers/i);
-  assert.match(groundModel.uncovered.join(" "), /surveyed and interpreted site data must remain in separate layers/i);
+  assert.match(groundModel.uncovered.join(" "), /surveyed terrain and interpreted or design terrain in separate/i);
 
   const modelInspection = byId.get("AF-27");
   assert.match(modelInspection.finding, /quantity basis/i);
@@ -165,7 +213,7 @@ test("compound audit acceptance remains explicit in each mapped finding", () => 
   for (const phrase of [
     "versioned and attributable",
     "which parts changed and which remain source-linked",
-    "surveyed and interpreted site data must remain in separate layers",
+    "surveyed terrain and interpreted or design terrain in separate, provenance- and revision-bearing layers",
     "quantity basis",
     "reversible, animated, cumulative foundation-up sequence",
   ]) {
@@ -240,8 +288,8 @@ test("generated crosswalk preserves catalogue requirement IDs and assessment sta
   assert.equal(validation.profiles, 68);
   assert.equal(validation.extensions, 1);
   assert.equal(validation.verifiedExtensions, 1);
-  assert.equal(generated.auditAlignment.findings.length, 58);
-  assert.equal(generated.auditAlignment.references.length, 109);
+  assert.equal(generated.auditAlignment.findings.length, 59);
+  assert.equal(generated.auditAlignment.references.length, 110);
   const crosswalkSummary = validateAuditCrosswalk(requirementIds);
   assert.deepEqual(generated.auditAlignment.summary, crosswalkSummary);
   assert.deepEqual(validation.auditAlignment, crosswalkSummary);
@@ -296,11 +344,13 @@ test("report explains direct, related, and uncovered audit scope separately", ()
   assert.ok(reportHtml.includes("scope links only"));
   assert.ok(reportHtml.includes("swipe or scroll the mapping table sideways"));
   assert.ok(reportHtml.includes('aria-label="Full app audit to A–Z crosswalk"'));
-  assert.ok(reportHtml.includes("85 direct A–Z links"));
-  assert.ok(reportHtml.includes("339 related A–Z links"));
-  assert.ok(reportHtml.includes("1 direct extension link"));
-  assert.ok(reportHtml.includes("2 related extension links"));
-  assert.ok(reportHtml.includes("62 uncovered acceptance gaps"));
+  assert.ok(reportHtml.includes("72 direct A–Z links"));
+  assert.ok(reportHtml.includes("360 related A–Z links"));
+  assert.ok(reportHtml.includes("0 direct extension links"));
+  assert.ok(reportHtml.includes("3 related extension links"));
+  assert.ok(reportHtml.includes("66 uncovered acceptance gaps"));
+  assert.ok(reportHtml.includes("L13"));
+  assert.ok(reportHtml.includes("paragraph 2"));
 });
 
 test("generated A–Z report keeps all rows and displays only reviewed verified ticks", () => {

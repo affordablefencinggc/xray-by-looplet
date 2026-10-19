@@ -1223,3 +1223,10 @@ At the T-09 checkpoint, before D-02 was reassessed, the regenerated A–Z record
 - Evidence and exact limits: [F-15 proof packet](proof/growth/2026-10-19-construction-sequence/step-01-source-bound-staging/README.md). Jev approved the scoped checklist promotion and count reconciliation; initial receipt: `proof/growth/2026-10-19-construction-sequence/step-01-source-bound-staging/jev-review-receipt-r1.json`; final-delivery receipt: `jev-review-receipt-r2.json`.
 - Synthetic PDF SHA-256: `276325fe1d54a50578f24f10c65e89aea68dd4e8f45cdf4152f5a31af3b1457f`. No customer document, customer geometry, live assistant provider, production build, native build, or deployment was part of this proof.
 - Recovery reference: commit `307e5a45938e82a34cfac6896c3a62e2c082ccc9` (`checkpoint: project-bound-construction-sequence`) on `codex/automatic-live-plan-trace-20261017`; no push.
+
+## 2026-10-20 — A–Z audit crosswalk scope correction
+
+- Reclassified broad audit findings as related where linked A–Z acceptance covers only a narrower facet; added the lifecycle acceptance paragraph as locked reference L13 and mapped it to AF-59 with no direct acceptance match. Regenerated catalogue, workflow registry, report, and validation summary. All 375 A–Z requirement rows, 68 industry profiles, checked flags, and assessment states are preserved.
+- Verification: source lock 110/110 references; focused crosswalk and lock suite 23/23; generated counts 59 audit notes, 72 direct and 360 related A–Z links, 3 related extension links, and 66 uncovered acceptance gaps; Fast CDP browser proof 18/18 with zero browser errors; mobile page-level overflow check and `git diff --check` pass.
+- Evidence and screenshots: [crosswalk proof packet](proof/growth/2026-10-20-audit-crosswalk-browser/README.md). This is planning/scope evidence only; it does not show implementation or justify changing any A–Z completion mark.
+- Checkpoint: `checkpoint: az-audit-crosswalk-scope-correction`.
