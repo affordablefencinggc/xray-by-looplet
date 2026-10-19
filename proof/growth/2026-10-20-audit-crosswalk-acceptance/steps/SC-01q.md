@@ -23,7 +23,9 @@ The generated report now shows 53 actionable findings, 5 observed strengths, 109
 
 - Source checkpoint `az-crosswalk-acceptance-scope`: commit `22d47567699324681162b75547a5a7502bb1e64e` on `codex/automatic-live-plan-trace-20261017`; local only, not pushed.
 - Source files: `planning/professional-coverage/audit-crosswalk-relations.mjs`, `planning/professional-coverage/audit-crosswalk.test.mjs`, `planning/professional-coverage/validation.json`, and generated `public/industry-coverage/catalogue.json`, `index.html`, and `workflows.json`.
+- Tracking and handover files committed with the proof checkpoint: `COMPLETE-CHECKLIST.md`, `XRAY-TOPDOWN-MINDMAP-TODO.md`, `proof/growth/2026-10-18-audit-to-az/LEDGER.md`, and `HANDOVER-TAKEOVER-20261020-AZ-CROSSWALK.md`.
 - Browser scenario: `sc-01q-crosswalk-scenario.json`. Results and screenshots: `browser-crosswalk-r2/` (initial test-harness indexing failure), `browser-crosswalk-r3/` (pre-commit pass), and `browser-crosswalk-postcommit-r1/` (post-commit pass). Machine logs are `sc-01q-generation.log`, `sc-01q-focused-tests.log`, `sc-01q-diff-check.log`, `sc-01q-status-preservation.log`, `sc-01q-postcommit-generation.log`, and `sc-01q-postcommit-tests.log` in this directory.
+- The proof/handover checkpoint is `8fb67e09e9962c9024fd05af0105af831c6bec3f` (`az-crosswalk-proof-handover`), with 50 paths total. Retrieve its exact path inventory with `git show --name-status 8fb67e09e9962c9024fd05af0105af831c6bec3f`.
 
 ## Remaining
 

@@ -8,10 +8,11 @@ Paste this into PowerShell to enter the same working checkout and branch:
 Set-Location 'C:\repos\xray-engine'
 git switch codex/automatic-live-plan-trace-20261017
 git log -1 --format='%h %s'
+git rev-parse HEAD
 git status --short
 ```
 
-The source checkpoint is `22d47567699324681162b75547a5a7502bb1e64e` (`checkpoint: az-crosswalk-acceptance-scope`). It is local and has not been pushed. The branch's current commit after the proof/handover commit is the same checkout; use `git log -1` to see its exact tip.
+The source checkpoint is `22d47567699324681162b75547a5a7502bb1e64e` (`checkpoint: az-crosswalk-acceptance-scope`). The proof/handover checkpoint is `8fb67e09e9962c9024fd05af0105af831c6bec3f` (`checkpoint: az-crosswalk-proof-handover`). Both are local and have not been pushed. The full current tip is printed by `git rev-parse HEAD` in the script above.
 
 The X-Ray preview is already running from this checkout at `http://localhost:8080/` (Vite on port 8080, process 58748 when this handover was written). Do not start a second `npm run dev` while that listener is active; it will report that port 8080 is in use.
 
@@ -19,7 +20,7 @@ The X-Ray preview is already running from this checkout at `http://localhost:808
 
 The source checkpoint tightens the audit-to-A–Z crosswalk's meaning of **direct**. AF-04, AF-11, and AF-35 now classify adjacent checklist rows as related and keep their missing full acceptance visible. The generated report shows 85 direct links, 339 related links, and 62 uncovered acceptance gaps. No A–Z assessment state or checkbox changed.
 
-Proof and the exact files are listed in `proof/growth/2026-10-20-audit-crosswalk-acceptance/steps/SC-01q.md`. The focused crosswalk suite passed 15/15 after commit. The post-commit desktop/tablet browser run passed 20/20 with no browser or cleanup errors; its runner records `sourceTreeClean: false` due to the shared checkout's unrelated local state. The isolated preview's stderr logged five aborted-request `ECONNRESET` events with HTTP status 500 and a Node `DEP0190` warning; their cause is unestablished, so do not treat the preview log as clean.
+Proof and source/report files are listed in `proof/growth/2026-10-20-audit-crosswalk-acceptance/steps/SC-01q.md`. The proof/handover commit also updates `COMPLETE-CHECKLIST.md`, `XRAY-TOPDOWN-MINDMAP-TODO.md`, and `proof/growth/2026-10-18-audit-to-az/LEDGER.md`. Its exact 50-path file list is available with `git show --name-status 8fb67e09e9962c9024fd05af0105af831c6bec3f`. The focused crosswalk suite passed 15/15 after commit. The post-commit desktop/tablet browser run passed 20/20 with no browser or cleanup errors; its runner records `sourceTreeClean: false` due to the shared checkout's unrelated local state. The isolated preview's stderr logged five aborted-request `ECONNRESET` events with HTTP status 500 and a Node `DEP0190` warning; their cause is unestablished, so do not treat the preview log as clean.
 
 ## Continue the larger goal
 
@@ -29,6 +30,6 @@ For residential building, continue with site survey/boundaries/setout, excavatio
 
 ## Shared checkout state
 
-This checkout contains unrelated modified tracked files: `LEDGER.json`, `LEDGER.md`, and `proof/master-plan.json`. It also contains many pre-existing untracked proof/build artifacts. They were not staged as part of this handover. Do not use `git add -A`, `git reset --hard`, or `git clean` until their ownership and purpose are checked. The only work added for this task is the two named checkpoint commits and the explicitly listed SC-01q proof/handover files.
+This checkout currently contains modified tracked files `LEDGER.json`, `LEDGER.md`, and `proof/master-plan.json`, plus 2,748 untracked paths. They were not staged as part of these checkpoints. Do not use `git add -A`, `git reset --hard`, or `git clean` until their ownership and purpose are checked. The scoped source changes and SC-01q proof/handover changes are committed in the two checkpoints above.
 
 Jev review receipts are saved locally at `C:/Users/danie/.codex/reviews/`; the source-scope receipt is `xray-az-crosswalk-strict-scope-20261020-r1.receipt.json`. No push, merge, deployment, native build, or customer-document use occurred in this slice.
