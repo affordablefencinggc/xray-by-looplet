@@ -1,7 +1,7 @@
 import { describe, it, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import { useStudio } from "./store.ts";
-import { createSampleStructuralInventory } from "./construction/inventory.ts";
+import { createSyntheticStructuralInventory } from "./construction/inventory.testFixtures.ts";
 import {
   loadComponentInventory,
   inventoryStorageKey,
@@ -12,7 +12,7 @@ describe("ComponentsPane & Evidence-Backed Component Inspector", () => {
   beforeEach(() => {
     useStudio.setState({
       pane: "components",
-      componentInventory: createSampleStructuralInventory(),
+      componentInventory: createSyntheticStructuralInventory(useStudio.getState().job.id),
       selectedComponentId: "conn-c1-01",
       componentFilterDiscipline: "all",
       componentFilterCategory: "all",
@@ -21,7 +21,7 @@ describe("ComponentsPane & Evidence-Backed Component Inspector", () => {
     });
   });
 
-  it("initializes with demonstration dataset of 12 connections and 48 bolts (total 60)", () => {
+  it("renders synthetic inventory counts without embedding a customer or demonstration project", () => {
     const state = useStudio.getState();
     assert.equal(state.componentInventory.instances.length, 60);
 
@@ -32,9 +32,9 @@ describe("ComponentsPane & Evidence-Backed Component Inspector", () => {
       (i) => i.parentAssemblyInstanceId !== null,
     );
 
-    assert.equal(connections.length, 12, "Must have exactly 12 baseplate connections");
-    assert.equal(bolts.length, 48, "Must have exactly 48 anchor bolts (12 x 4)");
-    assert.equal(state.componentInventory.evidence.length, 3, "Must have 3 linked drawing sheets");
+    assert.equal(connections.length, 12, "Synthetic fixture has 12 connection instances");
+    assert.equal(bolts.length, 48, "Synthetic fixture has 48 fastener instances");
+    assert.equal(state.componentInventory.evidence.length, 3, "Synthetic fixture has 3 evidence bindings");
   });
 
   it("selects components and exposes multi-view evidence bindings", () => {
@@ -49,8 +49,8 @@ describe("ComponentsPane & Evidence-Backed Component Inspector", () => {
     assert.equal(selected.spatial.nearestGrid, "B-1");
 
     // Parent connection has framing plan (S-101) and section (S-201) evidence
-    assert.ok(selected.evidenceIds.includes("ev-s101-plan"));
-    assert.ok(selected.evidenceIds.includes("ev-s201-section"));
+    assert.ok(selected.evidenceIds.includes("ev-synthetic-plan"));
+    assert.ok(selected.evidenceIds.includes("ev-synthetic-section"));
 
     // Now select child bolt 1 of connection 1
     const childBoltId = "conn-c1-01-child-anchor-bolt-1";
@@ -63,9 +63,9 @@ describe("ComponentsPane & Evidence-Backed Component Inspector", () => {
     assert.equal(selectedBolt.quantityBasis.method, "detail-rule");
 
     // Child bolt inherits plan, section and detail 4/S-501 evidence
-    assert.ok(selectedBolt.evidenceIds.includes("ev-s501-detail"));
-    assert.ok(selectedBolt.evidenceIds.includes("ev-s101-plan"));
-    assert.ok(selectedBolt.evidenceIds.includes("ev-s201-section"));
+    assert.ok(selectedBolt.evidenceIds.includes("ev-synthetic-detail"));
+    assert.ok(selectedBolt.evidenceIds.includes("ev-synthetic-plan"));
+    assert.ok(selectedBolt.evidenceIds.includes("ev-synthetic-section"));
   });
 
   it("filters inventory by discipline, category, and search query", () => {
@@ -103,7 +103,7 @@ describe("ComponentsPane & Evidence-Backed Component Inspector", () => {
     assert.equal(useStudio.getState().trades.length, 0);
   });
 
-  it("resets demonstration inventory cleanly on user command", () => {
+  it("replaces the active project inventory with a project-bound empty inventory", () => {
     const state = useStudio.getState();
     // Simulate empty inventory
     useStudio.setState({
@@ -115,9 +115,10 @@ describe("ComponentsPane & Evidence-Backed Component Inspector", () => {
     assert.equal(useStudio.getState().componentInventory.instances.length, 0);
 
     // Call reset
-    state.resetSampleInventory();
-    assert.equal(useStudio.getState().componentInventory.instances.length, 60);
-    assert.equal(useStudio.getState().selectedComponentId, "conn-c1-01");
+    state.replaceInventoryWithEmpty();
+    assert.equal(useStudio.getState().componentInventory.instances.length, 0);
+    assert.equal(useStudio.getState().componentInventory.projectId, useStudio.getState().job.id);
+    assert.equal(useStudio.getState().selectedComponentId, null);
   });
 
   it("persists inventory mutations and reloads them via store persistence actions", () => {

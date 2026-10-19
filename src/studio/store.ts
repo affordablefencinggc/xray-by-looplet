@@ -114,7 +114,7 @@ import {
 } from "./bomState.ts";
 import { loadBomState, saveBomState } from "./bomPersistence.ts";
 import {
-  createSampleStructuralInventory,
+  createEmptyInventory,
   componentInventorySchema,
   type ComponentInventory,
   type ComponentDiscipline,
@@ -415,7 +415,7 @@ type StudioState = {
   setComponentFilterDiscipline: (discipline: "all" | ComponentDiscipline) => void;
   setComponentFilterCategory: (category: "all" | string) => void;
   setComponentSearchQuery: (query: string) => void;
-  resetSampleInventory: () => void;
+  replaceInventoryWithEmpty: () => void;
   setComponentInventory: (inventory: ComponentInventory) => void;
   saveCurrentInventory: () => InventoryPersistenceWriteResult;
   loadCurrentInventory: () => InventoryPersistenceLoadResult;
@@ -1343,10 +1343,10 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
   pending: [],
   markups: [],
   trades: [],
-  componentInventory: createSampleStructuralInventory(),
+  componentInventory: createEmptyInventory(initialJob.id),
   inventoryPersistenceError: null,
   inventoryRecoveryBlocked: false,
-  selectedComponentId: "conn-c1-01",
+  selectedComponentId: null,
   componentFilterDiscipline: "all",
   componentFilterCategory: "all",
   componentSearchQuery: "",
@@ -2745,21 +2745,39 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
   setComponentFilterDiscipline: (discipline) => set({ componentFilterDiscipline: discipline }),
   setComponentFilterCategory: (category) => set({ componentFilterCategory: category }),
   setComponentSearchQuery: (query) => set({ componentSearchQuery: query }),
-  resetSampleInventory: () => {
-    const sample = createSampleStructuralInventory();
-    // Explicit replacement is a recovery action. Only a successful write can
-    // release an unreadable-data lock; a failed reset must retain protection.
-    const result = saveComponentInventory(get().job.id, sample);
+  replaceInventoryWithEmpty: () => {
+    const { job, inventoryRecoveryBlocked } = get();
+    const emptyInventory = createEmptyInventory(job.id);
+    // Replacing saved data is explicit recovery. Only a successful write can
+    // release an unreadable-data lock; a failed replacement must retain it.
+    const result = saveComponentInventory(job.id, emptyInventory);
     set({
-      componentInventory: sample,
-      selectedComponentId: "conn-c1-01",
-      inventoryRecoveryBlocked: result.ok ? false : get().inventoryRecoveryBlocked,
+      componentInventory: emptyInventory,
+      selectedComponentId: null,
+      inventoryRecoveryBlocked: result.ok ? false : inventoryRecoveryBlocked,
       inventoryPersistenceError: result.ok ? null
         : `Component inventory could not be saved (${result.reason}${result.preservedPrevious ? "; previous snapshot preserved" : ""}).`,
     });
   },
   setComponentInventory: (inventory) => {
-    const validated = componentInventorySchema.parse(inventory);
+    const state = get();
+    const parsed = componentInventorySchema.safeParse(inventory);
+    if (!parsed.success) {
+      set({
+        inventoryRecoveryBlocked: true,
+        inventoryPersistenceError: "Component inventory was not accepted because its data is invalid. Reload the saved project or explicitly replace its inventory with an empty one.",
+      });
+      return;
+    }
+    const validated = parsed.data;
+    if (validated.projectId !== state.job.id) {
+      set({
+        selectedComponentId: null,
+        inventoryRecoveryBlocked: true,
+        inventoryPersistenceError: "Component inventory belongs to a different project. The active inventory was left unchanged and persistence is blocked.",
+      });
+      return;
+    }
     // Editing in memory does not acknowledge a failed restore. The hydrated
     // autosave subscription uses the same guarded action as explicit Save.
     set({ componentInventory: validated });
@@ -2768,6 +2786,11 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
     const state = get();
     if (state.inventoryRecoveryBlocked) {
       return { ok: false, reason: "recovery-required", preservedPrevious: true };
+    }
+    if (state.componentInventory.projectId !== state.job.id) {
+      const error = "Component inventory belongs to a different project. Persistence is blocked until the active project is restored.";
+      set({ inventoryRecoveryBlocked: true, inventoryPersistenceError: error, selectedComponentId: null });
+      return { ok: false, reason: "project-mismatch", preservedPrevious: true };
     }
     const result = saveComponentInventory(state.job.id, state.componentInventory);
     if (result.ok) {
@@ -2782,9 +2805,13 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
     const state = get();
     const result = loadComponentInventory(state.job.id);
     if (result.ok) {
-      set({ componentInventory: result.inventory, inventoryPersistenceError: null, inventoryRecoveryBlocked: false });
-    } else if (result.reason !== "not-found") {
+      set({ componentInventory: result.inventory, selectedComponentId: null, inventoryPersistenceError: null, inventoryRecoveryBlocked: false });
+    } else if (result.reason === "not-found") {
+      set({ componentInventory: createEmptyInventory(state.job.id), selectedComponentId: null, inventoryPersistenceError: null, inventoryRecoveryBlocked: false });
+    } else {
       set({
+        componentInventory: createEmptyInventory(state.job.id),
+        selectedComponentId: null,
         inventoryRecoveryBlocked: true,
         inventoryPersistenceError: `Saved component inventory could not be restored (${result.reason}). Unreadable data preserved in storage; autosave blocked until recovery.`,
       });
@@ -3474,13 +3501,12 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
       if (!loaded.job) {
         const fallbackJobId = get().job.id;
         const persistedInventory = loadComponentInventory(fallbackJobId);
-        let inventoryPersistenceError: string | null = null;
-        if (persistedInventory.ok) {
-          set({ componentInventory: persistedInventory.inventory });
-        } else if (persistedInventory.reason !== "not-found") {
-          inventoryPersistenceError = `Saved component inventory could not be restored (${persistedInventory.reason}). Unreadable data preserved in storage; autosave blocked until recovery.`;
-        }
+        const inventoryPersistenceError = !persistedInventory.ok && persistedInventory.reason !== "not-found"
+          ? `Saved component inventory could not be restored (${persistedInventory.reason}). Unreadable data preserved in storage; autosave blocked until recovery.`
+          : null;
         set({
+          componentInventory: persistedInventory.ok ? persistedInventory.inventory : createEmptyInventory(fallbackJobId),
+          selectedComponentId: null,
           inventoryPersistenceError,
           inventoryRecoveryBlocked: inventoryPersistenceError !== null,
           persistenceError: loaded.error,
@@ -3538,7 +3564,7 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
       if (persistedInventory.ok) {
         componentInventory = persistedInventory.inventory;
       } else {
-        componentInventory = createSampleStructuralInventory();
+        componentInventory = createEmptyInventory(job.id);
         if (persistedInventory.reason !== "not-found") {
           inventoryPersistenceError = `Saved component inventory could not be restored (${persistedInventory.reason}). Unreadable data preserved in storage; autosave blocked until recovery.`;
         }
@@ -3550,6 +3576,7 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
         bomState,
         bomPersistenceError,
         componentInventory,
+        selectedComponentId: null,
         inventoryPersistenceError,
         inventoryRecoveryBlocked: inventoryPersistenceError !== null,
         markups: markupsFromJob(job),
@@ -3776,6 +3803,7 @@ if (typeof window !== "undefined") {
   useStudio.subscribe((state, previous) => {
     if (!state.persistenceHydrated || state.persistenceRecoveryBlocked) return;
     if (state.inventoryRecoveryBlocked) return;
+    if (state.componentInventory.projectId !== state.job.id) return;
     if (state.componentInventory === previous.componentInventory && previous.persistenceHydrated) return;
     state.saveCurrentInventory();
   });

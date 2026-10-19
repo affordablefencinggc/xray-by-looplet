@@ -94,7 +94,10 @@ export async function validateBackupRecords(records: BackupRecords, jobId: strin
   if (records.industryDrafts != null) parseIndustryDraftLibrary(records.industryDrafts, jobId);
   if (records.architecture !== null) sameId(validateProject(parse(records.architecture)).id, jobId, "Design");
   if (records.bom !== null) sameId(bomStateEnvelopeSchema.parse(parse(records.bom)).jobId, jobId, "BOM");
-  if (records.components !== null) componentInventorySchema.parse(parse(records.components));
+  if (records.components !== null) {
+    const inventory = componentInventorySchema.parse(parse(records.components));
+    sameId(inventory.projectId, jobId, "Component inventory");
+  }
   if (records.materials !== null) sameId(projectMaterialsSchema.parse(parse(records.materials)).projectId, jobId, "Materials");
   if (records.sourceTakeoff !== null) sameId(takeoffSchema.parse(parse(records.sourceTakeoff)).projectId, jobId, "Takeoff");
   if (records.connectionReview !== null) sameId(trialSchema.parse(parse(records.connectionReview)).projectId, jobId, "Connection review");

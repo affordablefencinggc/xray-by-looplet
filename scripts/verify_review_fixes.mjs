@@ -1,7 +1,7 @@
 // Diagnostic and proof script for the 4 review fixes
 import assert from "node:assert/strict";
 import { useStudio } from "../src/studio/store.ts";
-import { createSampleStructuralInventory } from "../src/studio/construction/inventory.ts";
+import { createSyntheticStructuralInventory } from "../src/studio/construction/inventory.testFixtures.ts";
 import {
   loadComponentInventory,
   saveComponentInventory,
@@ -43,7 +43,7 @@ console.log("\n[TEST 1] Testing Newer-Version Schema Hydration & Autosave Guard.
   // In store, verify state and autosave guard
   useStudio.setState({
     job: { ...useStudio.getState().job, id: jobId },
-    componentInventory: createSampleStructuralInventory(),
+    componentInventory: createSyntheticStructuralInventory(jobId),
     inventoryPersistenceError: `Saved component inventory could not be restored (${loadResult.reason}). Unreadable data preserved in storage; autosave blocked until recovery.`,
     persistenceHydrated: true,
   });
@@ -63,7 +63,7 @@ console.log("\n[TEST 1] Testing Newer-Version Schema Hydration & Autosave Guard.
 // -----------------------------------------------------------------------------
 console.log("\n[TEST 2] Testing Category Filtering with 'fastener'...");
 {
-  const inv = createSampleStructuralInventory();
+  const inv = createSyntheticStructuralInventory();
   const typesMap = new Map(inv.types.map((t) => [t.id, t]));
   const connections = inv.instances.filter((i) => i.parentAssemblyInstanceId === null);
   
@@ -112,7 +112,7 @@ console.log("\n[TEST 2] Testing Category Filtering with 'fastener'...");
 // -----------------------------------------------------------------------------
 console.log("\n[TEST 3] Testing Dynamic Unresolved Properties & RFI KPI Count...");
 {
-  const baseline = createSampleStructuralInventory();
+  const baseline = createSyntheticStructuralInventory();
   
   // Baseline check
   const baselineUnresolved = baseline.instances.reduce((acc, i) => acc + i.unresolvedProperties.length, 0);

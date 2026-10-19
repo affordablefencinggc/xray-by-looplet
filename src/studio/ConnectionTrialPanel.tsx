@@ -2,6 +2,10 @@ import { useEffect, useState } from "react";
 import { Download, FileSearch } from "lucide-react";
 import { useStudio } from "./store";
 import { inspectPlanBytes } from "./documents";
+import { createDefaultJob, fencingJobSchema } from "./domain.ts";
+import { saveFencingJob } from "./persistence.ts";
+import { switchProject } from "./assistant/projectSwitch.ts";
+import { isProjectActivityBusy } from "./projectActivity.ts";
 import { CONNECTION_SOURCE, CONNECTION_SCOPE, CONNECTION_EXCLUSIONS, CONNECTION_UNKNOWN, CONNECTION_EVIDENCE, TRIAL_CONNECTIONS,
   restoreTrial, saveTrial, trialExport, type TrialSession } from "./construction/connectionTrial";
 
@@ -9,20 +13,50 @@ export function OpenConnectionTrial() {
   const [busy, setBusy] = useState(false), [error, setError] = useState("");
   async function open() {
     const before = useStudio.getState();
+    let trialProjectCreated = false;
     setBusy(true); setError("");
     try {
+      if (!before.persistenceHydrated || before.persistenceRecoveryBlocked || before.hydrationStatus !== "ready") {
+        throw Error("Finish project recovery before opening the isolated trial.");
+      }
       const response = await fetch(CONNECTION_SOURCE.localUrl);
       if (!response.ok) throw Error("The reference drawing could not be loaded.");
       const imported = await inspectPlanBytes({ name: "Thornton Fire Station 8 structural.pdf", bytes: new Uint8Array(await response.arrayBuffer()), source: "web" });
       if (imported.binary.sha256 !== CONNECTION_SOURCE.sha256) throw Error("Reference drawing identity does not match. Nothing was imported.");
       const current = useStudio.getState();
       if (current.job.id !== before.job.id || current.activePlanBinary !== before.activePlanBinary) throw Error("The active project or drawing changed while loading. Please try again.");
-      await current.importPlan(imported);
-      useStudio.getState().setPane("components");
-    } catch (e) { setError(e instanceof Error ? e.message : String(e)); }
+      const trialJobText = JSON.stringify(fencingJobSchema.parse({
+        ...createDefaultJob(),
+        name: "Structural connection trial — Thornton Fire Station 8",
+      }));
+      const switched = await switchProject(null, {
+        store: { getState: () => useStudio.getState(), setState: (patch) => useStudio.setState(patch) },
+        storage: localStorage,
+        saveJob: (job, options) => saveFencingJob(job, undefined, options),
+        busy: isProjectActivityBusy(),
+        createJobText: () => trialJobText,
+      });
+      if (!switched.ok) throw Error(switched.error);
+      trialProjectCreated = true;
+      const isolated = useStudio.getState();
+      if (isolated.job.id !== switched.target.id || isolated.job.id === before.job.id) {
+        throw Error("The separate trial project could not be confirmed. Your original project was saved.");
+      }
+      await isolated.importPlan(imported);
+      const completed = useStudio.getState();
+      if (completed.job.id !== switched.target.id || completed.activePlanBinary?.sha256 !== CONNECTION_SOURCE.sha256) {
+        throw Error("The drawing did not finish importing into the separate trial project.");
+      }
+      completed.setPane("components");
+    } catch (e) {
+      const detail = e instanceof Error ? e.message : String(e);
+      setError(trialProjectCreated
+        ? `The separate trial project was created, but the reference drawing could not be imported: ${detail}`
+        : detail);
+    }
     finally { setBusy(false); }
   }
-  return <div className="connection-trial-entry"><button className="pill" onClick={open} disabled={busy}><FileSearch size={16} />{busy ? "Opening verified drawing…" : "Open structural bolt-count trial"}</button><span>Real bid drawings · one roof span · preliminary</span>{error && <p role="alert">{error}</p>}</div>;
+  return <div className="connection-trial-entry"><button className="pill" onClick={open} disabled={busy}><FileSearch size={16} />{busy ? "Creating separate trial project…" : "Open bolt-count trial in a separate project"}</button><span>Public reference drawing · your current project stays separate</span>{error && <p role="alert">{error}</p>}</div>;
 }
 
 export function ConnectionTrialPanel() {

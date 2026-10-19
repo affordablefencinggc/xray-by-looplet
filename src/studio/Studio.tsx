@@ -19,7 +19,7 @@ import "./workspacePanels.css";
 import "./surfaceContrast.css";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { summarizeProfessionalCoverage, type ProfessionalCoverageSummary } from "./professionalCoverageSummary";
-import { AlertTriangle, ArrowUpRight, Check, ChevronDown, ChevronRight, ChevronUp, Download, ExternalLink, FileUp, FolderOpen, RefreshCw, Ruler, ScanLine, Search } from "lucide-react";
+import { AlertTriangle, ArrowUpRight, Check, ChevronDown, ChevronRight, ChevronUp, Download, ExternalLink, FileUp, FolderOpen, Ruler, ScanLine, Search } from "lucide-react";
 import { HOUSE } from "./geometry";
 import { IsoCanvas, PlanCanvas } from "./IsoCanvas";
 import { detectHost, pickAndImportPlans, PlanImportCancelledError } from "./engine";
@@ -735,15 +735,12 @@ function ComponentsPane() {
   if (active?.sha256 === ALTITUDE_SHA) return <>{switcher}<OpenConnectionTrial /><SourceTakeoffPanel key={`${s.job.id}:${active.id}`} /></>;
   if (active?.cadView) return <>{switcher}<CadEngineQuantities key={`${s.job.id}:${active.id}`} /></>;
   if (source.available) return <>{switcher}<OpenConnectionTrial /><SourceComponentsList /></>;
-  return <>{switcher}<OpenConnectionTrial /><DemonstrationComponentsPane /></>;
+  return <>{switcher}<OpenConnectionTrial /><ComponentInventoryPane /></>;
 }
 
-function DemonstrationComponentsPane() {
+function ComponentInventoryPane() {
   const s = useStudio();
-  const [expandedConnections, setExpandedConnections] = useState<Record<string, boolean>>({
-    "conn-c1-01": true,
-    "conn-c1-02": true,
-  });
+  const [expandedConnections, setExpandedConnections] = useState<Record<string, boolean>>({});
   const [tradeInput, setTradeInput] = useState("");
 
   const inventory = s.componentInventory;
@@ -836,7 +833,7 @@ function DemonstrationComponentsPane() {
               <p className="font-semibold">{s.inventoryPersistenceError}</p>
               <p className="text-[11px] text-muted">
                 {s.inventoryRecoveryBlocked
-                  ? "Saved data is protected. Edits stay in this session until you restore it or explicitly replace it with demo data."
+                  ? "Saved data is protected. Restore it, or explicitly replace this project's inventory with an empty one."
                   : "Your latest edits are still in this session. Retry saving to keep them after reload."}
               </p>
             </div>
@@ -852,30 +849,28 @@ function DemonstrationComponentsPane() {
             <button
               type="button"
               className="pill text-xs bg-amber-600 text-white hover:bg-amber-700 font-medium"
-              onClick={() => s.resetSampleInventory()}
+              onClick={() => {
+                if (window.confirm("Replace this project's saved component inventory with an empty inventory? Other project files and inventories will not be changed.")) {
+                  s.replaceInventoryWithEmpty();
+                }
+              }}
             >
-              Reset to demo data
+              Replace with empty inventory
             </button>
           </div>
         </div>
       )}
 
-      {/* Demonstration Dataset Banner */}
+      {/* Active project inventory heading */}
       <div className="rounded-2xl border border-line bg-card p-3 flex flex-wrap items-center justify-between gap-2">
         <div>
           <div className="flex items-center gap-2">
-            <span className="font-mono text-xs font-semibold uppercase tracking-wider text-muted">Demonstration Dataset</span>
-            <span className="rounded bg-navy/10 px-1.5 py-0.5 text-[10px] font-medium text-ink">AS 4100 / AS 3678</span>
-            <span className="rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 px-1.5 py-0.5 text-[10px] font-medium">Multi-View Verified</span>
+            <span className="font-mono text-xs font-semibold uppercase tracking-wider text-muted">Component inventory</span>
+            <span className="rounded bg-navy/10 px-1.5 py-0.5 text-[10px] font-medium text-ink">{s.job.name}</span>
           </div>
           <p className="mt-1 text-xs text-muted">
-            12 Column Baseplates (Grid B) with 4-Bolt Detail Assembly Rule (Detail 4/S-501) &bull; Verified across S-101 (Framing Plan), S-201 (Section B-B), and S-501 (Detail).
+            Project-bound records only. Add components from this project's reviewed source evidence.
           </p>
-        </div>
-        <div className="flex items-center gap-2">
-          <button type="button" className="pill text-xs flex items-center gap-1.5" onClick={() => s.resetSampleInventory()}>
-            <RefreshCw className="size-3" /> Reset demo data
-          </button>
         </div>
       </div>
 
@@ -887,19 +882,19 @@ function DemonstrationComponentsPane() {
           <span className="text-[11px] text-muted">spatial entities</span>
         </div>
         <div className="rounded-2xl bg-card p-3">
-          <span className="kicker">Baseplate connections</span>
+          <span className="kicker">Root components</span>
           <b className="mt-1 block text-2xl tracking-tight">{connections.length}</b>
-          <span className="text-[11px] text-muted">12 on Grid B</span>
+          <span className="text-[11px] text-muted">Recorded in this project</span>
         </div>
         <div className="rounded-2xl bg-card p-3">
-          <span className="kicker">Anchor bolts</span>
+          <span className="kicker">Assembly children</span>
           <b className="mt-1 block text-2xl tracking-tight">{fasteners.length}</b>
-          <span className="text-[11px] text-muted">4x per baseplate (48 total)</span>
+          <span className="text-[11px] text-muted">Recorded in this project</span>
         </div>
         <div className="rounded-2xl bg-card p-3">
-          <span className="kicker">Linked sheets</span>
+          <span className="kicker">Evidence bindings</span>
           <b className="mt-1 block text-2xl tracking-tight">{inventory.evidence.length}</b>
-          <span className="text-[11px] text-muted">S-101, S-201, S-501</span>
+          <span className="text-[11px] text-muted">Source references attached</span>
         </div>
         <div className={`rounded-2xl p-3 border transition-colors ${
           totalUnresolved > 0 ? "bg-amber-500/10 border-amber-500/30" : "bg-card border-line"
@@ -909,7 +904,7 @@ function DemonstrationComponentsPane() {
             {totalUnresolved}
           </b>
           <span className={`text-[11px] ${totalUnresolved > 0 ? "text-amber-700 dark:text-amber-300 font-medium" : "text-muted"}`}>
-            {totalUnresolved === 0 ? "fully parameterized" : `${unresolvedInstancesCount} item${unresolvedInstancesCount > 1 ? "s" : ""} pending`}
+            {totalUnresolved === 0 ? "No unresolved fields recorded" : `${unresolvedInstancesCount} item${unresolvedInstancesCount > 1 ? "s" : ""} pending`}
           </span>
         </div>
       </div>
@@ -956,7 +951,12 @@ function DemonstrationComponentsPane() {
 
       {/* Hierarchical Component Tree */}
       <div className="space-y-2">
-        {filteredConnections.length === 0 ? (
+        {connections.length === 0 ? (
+          <div className="rounded-2xl bg-card p-6 text-center text-muted">
+            <strong className="block text-ink">No components recorded for this project.</strong>
+            <span className="mt-1 block text-xs">Add components after reviewing this project's source evidence. The inventory starts empty.</span>
+          </div>
+        ) : filteredConnections.length === 0 ? (
           <div className="rounded-2xl bg-card p-6 text-center text-muted">
             No components match the selected discipline or search filter.
           </div>
@@ -1053,12 +1053,18 @@ function DemonstrationComponentsPane() {
                           className="rounded-full border border-line bg-paper px-2.5 py-0.5 text-[11px] font-mono text-muted"
                           title={ev.notes}
                         >
-                          {ev.viewKind === "plan" ? "S-101 (Plan)" : ev.viewKind === "section" ? "S-201 (Section)" : "Detail"}
+                          {ev.viewKind === "detail"
+                            ? `Detail${ev.detailTag ? ` · ${ev.detailTag}` : ""} · p${ev.pageIndex + 1}`
+                            : `${ev.viewKind === "plan" ? "Plan" : "Section"} · p${ev.pageIndex + 1}`}
                         </span>
                       );
                     })}
-                    <span className="rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 px-2.5 py-0.5 text-[11px] font-medium">
-                      Verified
+                    <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium ${
+                      conn.review.status === "verified"
+                        ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
+                        : "bg-amber-500/15 text-amber-800 dark:text-amber-200"
+                    }`}>
+                      {conn.review.status === "stale_revision" ? "Needs re-review" : conn.review.status}
                     </span>
                   </div>
                 </div>
@@ -1069,8 +1075,8 @@ function DemonstrationComponentsPane() {
                     <div className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted flex items-center justify-between">
                       <span>
                         {s.componentFilterCategory === "fastener"
-                          ? `Filtered Fasteners (${displayedChildBolts.length} anchor bolts per Detail 4/S-501)`
-                          : `Expanded Assembly Children (${childBolts.length} anchor bolts per Detail 4/S-501)`}
+                          ? `Filtered fasteners (${displayedChildBolts.length})`
+                          : `Expanded assembly children (${childBolts.length})`}
                       </span>
                       <span className="font-mono text-[10px] text-muted">Quantity Basis: DETAIL_RULE (1:N)</span>
                     </div>
@@ -1091,7 +1097,7 @@ function DemonstrationComponentsPane() {
                           >
                             <div className="flex items-center gap-2">
                               <span className="font-mono text-xs font-bold text-ink">{bolt.displayMark}</span>
-                              <span className="text-xs text-muted">{boltType?.standardName ?? "M20 Bolt"}</span>
+                              <span className="text-xs text-muted">{boltType?.standardName ?? "Unspecified component type"}</span>
                               {bolt.unresolvedProperties.length > 0 && (
                                 <span className="rounded bg-amber-500/20 text-amber-700 dark:text-amber-300 px-1.5 py-0.5 text-[9px] font-medium flex items-center gap-0.5">
                                   <AlertTriangle className="size-2.5" />
@@ -1101,7 +1107,7 @@ function DemonstrationComponentsPane() {
                             </div>
                             <div className="flex items-center gap-1.5">
                               <span className="rounded bg-navy/10 dark:bg-white/10 px-2 py-0.5 text-[10px] font-mono text-muted">
-                                S-501 (Detail 4)
+                                Assembly child
                               </span>
                             </div>
                           </div>
@@ -1376,7 +1382,21 @@ function RightRail() {
   const source = useSourceComponents();
   if (s.pane === "proof") return <ProofRightRail />;
   if (s.pane === "cost") return <CostRightRail />;
-  if (s.pane === "components") return source.available ? <SourceComponentsInspector /> : <ComponentsRightRail />;
+  if (s.pane === "components") {
+    if (!s.persistenceHydrated || s.persistenceRecoveryBlocked || s.componentInventory.projectId !== s.job.id) {
+      return (
+        <aside className="studio-right-rail overflow-auto border-l border-line p-3" aria-label="Component inspector">
+          <span className="kicker">Component Inspector</span>
+          <p className="mt-2 text-xs text-muted">
+            {!s.persistenceHydrated
+              ? "Waiting for the active project to finish restoring."
+              : "Project inventory is unavailable until its saved data is restored."}
+          </p>
+        </aside>
+      );
+    }
+    return source.available ? <SourceComponentsInspector /> : <ComponentsRightRail />;
+  }
   return (
     <aside className="studio-right-rail overflow-auto border-l border-line p-3">
       <div className="mb-2 flex items-start justify-between">
@@ -1556,7 +1576,9 @@ function ComponentsRightRail() {
                 <div key={eId} className="rounded-xl border border-line/70 bg-paper/60 p-2.5 space-y-1.5">
                   <div className="flex items-center justify-between">
                     <span className="font-mono text-xs font-bold text-ink">
-                      {ev.viewKind === "plan" ? "Sheet S-101 (Framing Plan)" : ev.viewKind === "section" ? "Sheet S-201 (Section B-B)" : "Sheet S-501 (Detail 4)"}
+                      {ev.viewKind === "detail"
+                        ? `Detail${ev.detailTag ? ` · ${ev.detailTag}` : ""} · page ${ev.pageIndex + 1}`
+                        : `${ev.viewKind === "plan" ? "Plan" : "Section"} · page ${ev.pageIndex + 1}`}
                     </span>
                     <button
                       type="button"

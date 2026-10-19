@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { beforeEach, describe, it } from "node:test";
-import { createSampleStructuralInventory, updateDisplayMark } from "./inventory.ts";
+import { updateDisplayMark } from "./inventory.ts";
+import { createSyntheticStructuralInventory } from "./inventory.testFixtures.ts";
 import { inventoryStorageKey } from "./inventoryPersistence.ts";
 
 // Install storage BEFORE importing the store so its real browser autosave
@@ -30,6 +31,10 @@ function key() {
   return inventoryStorageKey(useStudio.getState().job.id);
 }
 
+function syntheticInventory() {
+  return createSyntheticStructuralInventory(useStudio.getState().job.id);
+}
+
 describe("inventory restore protection through real store actions and autosave", () => {
   beforeEach(() => {
     resetStudioHydrationForTests();
@@ -37,6 +42,16 @@ describe("inventory restore protection through real store actions and autosave",
     data.clear();
     failWrites = false;
     inventoryWrites = 0;
+  });
+
+  it("starts each fresh project with an empty inventory and no selected component", () => {
+    const state = useStudio.getState();
+
+    assert.equal(state.componentInventory.projectId, state.job.id);
+    assert.equal(state.componentInventory.instances.length, 0);
+    assert.equal(state.componentInventory.types.length, 0);
+    assert.equal(state.componentInventory.evidence.length, 0);
+    assert.equal(state.selectedComponentId, null);
   });
 
   for (const [reason, payload] of [
@@ -52,7 +67,7 @@ describe("inventory restore protection through real store actions and autosave",
       const restoreError = useStudio.getState().inventoryPersistenceError;
       assert.match(restoreError!, new RegExp(reason));
 
-      const edited = updateDisplayMark(useStudio.getState().componentInventory, "conn-c1-01", "My connection");
+      const edited = updateDisplayMark(syntheticInventory(), "conn-c1-01", "My connection");
       useStudio.getState().setComponentInventory(edited);
       assert.equal(data.get(storageKey), payload, "Ordinary edits must never replace unreadable saved data");
       assert.equal(useStudio.getState().inventoryPersistenceError, restoreError);
@@ -65,7 +80,7 @@ describe("inventory restore protection through real store actions and autosave",
 
       // A presentation-error change cannot release the independent recovery lock.
       useStudio.setState({ inventoryPersistenceError: null });
-      useStudio.setState({ componentInventory: createSampleStructuralInventory() });
+      useStudio.setState({ componentInventory: syntheticInventory() });
       assert.equal(data.get(storageKey), payload);
       assert.equal(inventoryWrites, 0);
     });
@@ -74,7 +89,7 @@ describe("inventory restore protection through real store actions and autosave",
   it("unblocks only after a successful restore and persists the next edit across reload", async () => {
     data.set(key(), "{broken");
     await useStudio.getState().hydratePersistence();
-    const restored = updateDisplayMark(createSampleStructuralInventory(), "conn-c1-01", "Recovered connection");
+    const restored = updateDisplayMark(syntheticInventory(), "conn-c1-01", "Recovered connection");
     data.set(key(), JSON.stringify(restored));
     assert.equal(useStudio.getState().loadCurrentInventory().ok, true);
     assert.equal(useStudio.getState().inventoryPersistenceError, null);
@@ -82,27 +97,61 @@ describe("inventory restore protection through real store actions and autosave",
     useStudio.getState().setComponentInventory(edited);
     assert.deepEqual(JSON.parse(data.get(key())!), edited);
 
-    useStudio.setState({ persistenceHydrated: false, componentInventory: createSampleStructuralInventory() });
+    useStudio.setState({ persistenceHydrated: false, componentInventory: syntheticInventory() });
     await useStudio.getState().hydratePersistence();
     assert.deepEqual(useStudio.getState().componentInventory, edited);
   });
 
-  it("keeps recovery blocked if explicit demo replacement fails, then permits a successful replacement", async () => {
+  it("keeps a foreign inventory out of the active project and preserves its stored bytes", async () => {
+    await useStudio.getState().hydratePersistence();
+    const active = syntheticInventory();
+    useStudio.getState().setComponentInventory(active);
+    const activeBytes = JSON.stringify(active);
+    data.set(key(), activeBytes);
+
+    useStudio.getState().setComponentInventory(createSyntheticStructuralInventory("another-synthetic-project"));
+
+    assert.deepEqual(useStudio.getState().componentInventory, active);
+    assert.equal(useStudio.getState().inventoryRecoveryBlocked, true);
+    assert.equal(data.get(key()), activeBytes, "A foreign in-memory value must not overwrite the active project's saved bytes");
+    const saveResult = useStudio.getState().saveCurrentInventory();
+    assert.equal(saveResult.ok, false);
+    if (!saveResult.ok) assert.equal(saveResult.reason, "recovery-required");
+  });
+
+  it("shows a project-bound empty inventory when the active key contains another project's record", async () => {
+    await useStudio.getState().hydratePersistence();
+    const foreignBytes = JSON.stringify(createSyntheticStructuralInventory("another-synthetic-project"));
+    data.set(key(), foreignBytes);
+
+    const result = useStudio.getState().loadCurrentInventory();
+
+    assert.equal(result.ok, false);
+    if (!result.ok) assert.equal(result.reason, "project-mismatch");
+    assert.equal(useStudio.getState().componentInventory.projectId, useStudio.getState().job.id);
+    assert.equal(useStudio.getState().componentInventory.instances.length, 0);
+    assert.equal(useStudio.getState().inventoryRecoveryBlocked, true);
+    assert.equal(data.get(key()), foreignBytes, "Mismatched source bytes stay preserved for recovery");
+  });
+
+  it("keeps recovery blocked if explicit empty replacement fails, then permits a successful replacement", async () => {
     const payload = "{broken saved work";
     data.set(key(), payload);
     await useStudio.getState().hydratePersistence();
     failWrites = true;
-    useStudio.getState().resetSampleInventory();
+    useStudio.getState().replaceInventoryWithEmpty();
     assert.equal(data.get(key()), payload);
     assert.ok(useStudio.getState().inventoryPersistenceError);
     failWrites = false;
     const beforeEditWrites = inventoryWrites;
-    useStudio.getState().setComponentInventory(createSampleStructuralInventory());
+    useStudio.getState().setComponentInventory(syntheticInventory());
     assert.equal(data.get(key()), payload);
     assert.equal(inventoryWrites, beforeEditWrites);
-    useStudio.getState().resetSampleInventory();
+    useStudio.getState().replaceInventoryWithEmpty();
     assert.equal(useStudio.getState().inventoryPersistenceError, null);
     assert.equal(JSON.parse(data.get(key())!).schema, "xray.component-inventory/v1");
+    assert.equal(JSON.parse(data.get(key())!).projectId, useStudio.getState().job.id);
+    assert.equal(JSON.parse(data.get(key())!).instances.length, 0);
     assert.equal(useStudio.getState().saveCurrentInventory().ok, true);
   });
 
@@ -110,7 +159,7 @@ describe("inventory restore protection through real store actions and autosave",
     await useStudio.getState().hydratePersistence();
     const previous = data.get(key());
     failWrites = true;
-    const edited = updateDisplayMark(useStudio.getState().componentInventory, "conn-c1-01", "Pending save");
+    const edited = updateDisplayMark(syntheticInventory(), "conn-c1-01", "Pending save");
     useStudio.getState().setComponentInventory(edited);
     assert.equal(data.get(key()), previous);
     assert.match(useStudio.getState().inventoryPersistenceError!, /write-failed/);

@@ -7,6 +7,7 @@ import { inspectPlanBytes } from "./documents.ts";
 import { importPhotoFile } from "./evidence.ts";
 import { captureDocumentWorkspace, restoreDocumentWorkspace } from "./documentWorkspaces.ts";
 import { demonstration } from "./architect/model.ts";
+import { createEmptyInventory } from "./construction/inventory.ts";
 import { changeAuthoredSheets, reviewAuthoredSheetArchive } from "./architect/authoredSheetSet.ts";
 import { createSheetLifecycle, changeSheetLifecycle, sheetSourceIdentity } from "./sheetLifecycle.ts";
 import { emptyPriceBookLibrary } from "./pricing/priceBooks.ts";
@@ -292,6 +293,11 @@ describe("portable main workspace backups", () => {
     await assert.rejects(validateProjectBackup(changed));
     changed.records.architecture = null; changed.records.components = "{}";
     await assert.rejects(validateProjectBackup(changed));
+  });
+  it("rejects a schema-valid component inventory belonging to another project", async () => {
+    const { value } = await fixture();
+    value.records.components = JSON.stringify(createEmptyInventory("another-synthetic-project"));
+    await assert.rejects(validateProjectBackup(value), /Component inventory belongs to a different project/);
   });
   it("rejects changes to the job or another saved module during capture", async () => {
     const { job, port, records } = await fixture();

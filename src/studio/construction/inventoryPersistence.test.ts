@@ -8,9 +8,8 @@ import {
   type ComponentInventoryStorageLike,
 } from "./inventoryPersistence.ts";
 import {
-  createSampleStructuralInventory,
-  type ComponentInventory,
-} from "./inventory.ts";
+  createSyntheticStructuralInventory,
+} from "./inventory.testFixtures.ts";
 
 class MemoryStorage implements ComponentInventoryStorageLike {
   public store = new Map<string, string>();
@@ -34,11 +33,11 @@ class MemoryStorage implements ComponentInventoryStorageLike {
 }
 
 describe("Component Inventory Persistence (xray:component-inventory:v1)", () => {
-  const jobId = "job-hospital-expansion-01";
+  const jobId = "synthetic-persistence-project";
 
   it("round-trips exact validated inventory via storage", () => {
     const storage = new MemoryStorage();
-    const original = createSampleStructuralInventory();
+    const original = createSyntheticStructuralInventory(jobId);
 
     const saveResult = saveComponentInventory(jobId, original, storage);
     assert.equal(saveResult.ok, true);
@@ -88,9 +87,31 @@ describe("Component Inventory Persistence (xray:component-inventory:v1)", () => 
     }
   });
 
+  it("rejects cross-project writes before storage is touched", () => {
+    const storage = new MemoryStorage();
+    const key = inventoryStorageKey(jobId);
+    const previous = "preserve-this-snapshot";
+    storage.store.set(key, previous);
+
+    const result = saveComponentInventory("another-synthetic-project", createSyntheticStructuralInventory("different-project"), storage);
+    assert.deepEqual(result, { ok: false, reason: "project-mismatch", preservedPrevious: true });
+    assert.equal(storage.store.get(key), previous);
+  });
+
+  it("rejects schema-valid storage with a different embedded project ID and preserves the bytes", () => {
+    const storage = new MemoryStorage();
+    const key = inventoryStorageKey(jobId);
+    const foreignBytes = JSON.stringify(createSyntheticStructuralInventory("another-synthetic-project"));
+    storage.store.set(key, foreignBytes);
+
+    const result = loadComponentInventory(jobId, storage);
+    assert.deepEqual(result, { ok: false, reason: "project-mismatch" });
+    assert.equal(storage.store.get(key), foreignBytes);
+  });
+
   it("preserves previous valid snapshot if a subsequent write fails", () => {
     const storage = new MemoryStorage();
-    const original = createSampleStructuralInventory();
+    const original = createSyntheticStructuralInventory(jobId);
 
     // First save succeeds
     const firstSave = saveComponentInventory(jobId, original, storage);
@@ -117,7 +138,7 @@ describe("Component Inventory Persistence (xray:component-inventory:v1)", () => 
 
   it("clears component inventory cleanly", () => {
     const storage = new MemoryStorage();
-    const original = createSampleStructuralInventory();
+    const original = createSyntheticStructuralInventory(jobId);
 
     saveComponentInventory(jobId, original, storage);
     assert.equal(loadComponentInventory(jobId, storage).ok, true);

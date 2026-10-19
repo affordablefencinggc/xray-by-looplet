@@ -1,0 +1,316 @@
+{
+  "schemaVersion": 1,
+  "method": "raw CDP hot-socket declarative opcode batch; fail-fast; reactive readiness",
+  "host": "Daniels",
+  "startedAt": "2026-10-19T20:27:05.555Z",
+  "completedAt": "2026-10-19T20:27:10.880Z",
+  "node": "v24.19.0",
+  "browserVersion": {
+    "protocolVersion": "1.3",
+    "product": "Chrome/155.0.8059.82",
+    "revision": "@c56fe5daef8be123f68808a4bb705ff378cd2019",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+    "jsVersion": "15.5.35.23"
+  },
+  "sourceCommitSha": "8b39f7c2e74c26d32f3d2f65da34d36c645f4c89",
+  "origin": "http://127.0.0.1:8087",
+  "sourceTreeClean": false,
+  "sourceHashes": {
+    "fast-cdp.mjs": "76c28120e2b3ff8bb0c3c5fa1bb09c6303f63ee9a1878aa5d0d0875c0e6d9319",
+    "run-fast-cdp.ps1": "75532a226e07f1665fcf9e9c884193badf2f778d553086ab34bd6fdbdbde95dc",
+    "invoke-dans1-fast-cdp.ps1": "29e174494fb34fa4acde2c8b0b8da1e82fd50945a31542f02e52bd2ca21f38e5",
+    "scenario:browser-scenario-dev-final-r1.json": "3567c7997bcc1c3f848a968003696eab0c1c5b8261d4f19cd5b966d51bbd1917"
+  },
+  "scenarioSha256": "3567c7997bcc1c3f848a968003696eab0c1c5b8261d4f19cd5b966d51bbd1917",
+  "plannedOperations": 22,
+  "completedOperations": 22,
+  "elapsedMs": 5324.796899999999,
+  "verdict": "PASS",
+  "error": null,
+  "browserErrors": [],
+  "expectedCancellations": [],
+  "observedCancellations": [],
+  "screenshots": [
+    {
+      "eventId": "9d32f6c7-dacf-4488-82b3-fdd5b7f4e855",
+      "context": "default",
+      "targetId": "BE8C216772C3A72B52F0340866E46FEA",
+      "file": "SC-03l/dev-components-empty-desktop.png",
+      "bytes": 110717,
+      "sha256": "8daf8140f81c1c2cd2045f4ea855779a9b7d11979fc0070e3a5c23e226aefd12"
+    },
+    {
+      "eventId": "7ebd6846-dbd2-4d5a-bd4e-639ccff5a15d",
+      "context": "default",
+      "targetId": "BE8C216772C3A72B52F0340866E46FEA",
+      "file": "SC-03l/dev-components-empty-mobile.png",
+      "bytes": 52527,
+      "sha256": "954d4f11f768814073ae4587708a89f6799bf1206f4a694d4a2a38ee490909e8"
+    }
+  ],
+  "cleanup": {
+    "attempted": true,
+    "disposed": [
+      "default"
+    ],
+    "errors": []
+  },
+  "receipts": [
+    {
+      "index": 0,
+      "opcode": "context",
+      "context": "default",
+      "elapsedMs": 96.2299,
+      "value": {
+        "created": "default",
+        "targetId": "BE8C216772C3A72B52F0340866E46FEA"
+      }
+    },
+    {
+      "index": 1,
+      "opcode": "viewport",
+      "context": "default",
+      "elapsedMs": 3.2212000000000103,
+      "value": {
+        "width": 1440,
+        "height": 1000,
+        "deviceScaleFactor": 1,
+        "mobile": false
+      }
+    },
+    {
+      "index": 2,
+      "opcode": "navigate",
+      "context": "default",
+      "elapsedMs": 19.7029,
+      "value": {
+        "frameId": "BE8C216772C3A72B52F0340866E46FEA",
+        "url": "http://127.0.0.1:8087/"
+      }
+    },
+    {
+      "index": 3,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 4601.9284,
+      "value": true
+    },
+    {
+      "index": 4,
+      "opcode": "find",
+      "context": "role",
+      "elapsedMs": 104.85630000000037,
+      "value": {
+        "role": "button",
+        "name": "Takeoff",
+        "exact": true,
+        "backendDOMNodeId": 112,
+        "point": {
+          "x": 593.1953125,
+          "y": 99.5
+        }
+      }
+    },
+    {
+      "index": 5,
+      "opcode": "find",
+      "context": "role",
+      "elapsedMs": 112.73750000000018,
+      "value": {
+        "role": "button",
+        "name": "Quantities & components",
+        "exact": true,
+        "backendDOMNodeId": 469,
+        "point": {
+          "x": 235.1875,
+          "y": 144.5
+        }
+      }
+    },
+    {
+      "index": 6,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 3.2036000000007334,
+      "value": true
+    },
+    {
+      "index": 7,
+      "opcode": "eval",
+      "context": "default",
+      "elapsedMs": 7.148799999999937,
+      "value": {
+        "emptyStateVisible": true,
+        "inventoryCounters": [
+          "0",
+          "0",
+          "0",
+          "0",
+          "0"
+        ],
+        "leakedFixtureLabels": []
+      }
+    },
+    {
+      "index": 8,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 10.965400000000045,
+      "value": {
+        "selector": "input[placeholder=\"Search marks, types, grids...\"]",
+        "value": "synthetic production probe",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 9,
+      "opcode": "eval",
+      "context": "default",
+      "elapsedMs": 1.9624999999996362,
+      "value": {
+        "searchValue": "synthetic production probe"
+      }
+    },
+    {
+      "index": 10,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 8.995300000000498,
+      "value": {
+        "selector": "input[placeholder=\"Search marks, types, grids...\"]",
+        "value": "",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 11,
+      "opcode": "eval",
+      "context": "default",
+      "elapsedMs": 0.7484999999996944,
+      "value": {
+        "searchCleared": true
+      }
+    },
+    {
+      "index": 12,
+      "opcode": "find",
+      "context": "role",
+      "elapsedMs": 28.975899999999456,
+      "value": {
+        "role": "button",
+        "name": "Project material takeoff",
+        "exact": true,
+        "backendDOMNodeId": 625,
+        "point": {
+          "x": 347.09375,
+          "y": 193.5
+        }
+      }
+    },
+    {
+      "index": 13,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 18.103100000000268,
+      "value": true
+    },
+    {
+      "index": 14,
+      "opcode": "find",
+      "context": "role",
+      "elapsedMs": 33.8086000000003,
+      "value": {
+        "role": "button",
+        "name": "Components & source trials",
+        "exact": true,
+        "backendDOMNodeId": 626,
+        "point": {
+          "x": 516.609375,
+          "y": 193.5
+        }
+      }
+    },
+    {
+      "index": 15,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 0.6977000000006228,
+      "value": true
+    },
+    {
+      "index": 16,
+      "opcode": "eval",
+      "context": "default",
+      "elapsedMs": 0.7001000000000204,
+      "value": {
+        "separateProjectCta": true,
+        "scopeCopy": true
+      }
+    },
+    {
+      "index": 17,
+      "opcode": "screenshot",
+      "context": "default",
+      "elapsedMs": 86.1854000000003,
+      "value": {
+        "eventId": "9d32f6c7-dacf-4488-82b3-fdd5b7f4e855",
+        "context": "default",
+        "targetId": "BE8C216772C3A72B52F0340866E46FEA",
+        "file": "SC-03l/dev-components-empty-desktop.png",
+        "bytes": 110717,
+        "sha256": "8daf8140f81c1c2cd2045f4ea855779a9b7d11979fc0070e3a5c23e226aefd12"
+      }
+    },
+    {
+      "index": 18,
+      "opcode": "viewport",
+      "context": "default",
+      "elapsedMs": 21.830399999999827,
+      "value": {
+        "width": 390,
+        "height": 844,
+        "deviceScaleFactor": 1,
+        "mobile": true
+      }
+    },
+    {
+      "index": 19,
+      "opcode": "eval",
+      "context": "default",
+      "elapsedMs": 18.442000000000007,
+      "value": {
+        "viewportWidth": 390,
+        "documentWidth": 390
+      }
+    },
+    {
+      "index": 20,
+      "opcode": "screenshot",
+      "context": "default",
+      "elapsedMs": 74.29979999999978,
+      "value": {
+        "eventId": "7ebd6846-dbd2-4d5a-bd4e-639ccff5a15d",
+        "context": "default",
+        "targetId": "BE8C216772C3A72B52F0340866E46FEA",
+        "file": "SC-03l/dev-components-empty-mobile.png",
+        "bytes": 52527,
+        "sha256": "954d4f11f768814073ae4587708a89f6799bf1206f4a694d4a2a38ee490909e8"
+      }
+    },
+    {
+      "index": 21,
+      "opcode": "errors",
+      "context": null,
+      "elapsedMs": 0.018000000000029104,
+      "value": {
+        "count": 0
+      }
+    }
+  ],
+  "limitations": [
+    "Browser-level CDP is host authority and is never delegated to untrusted workers.",
+    "This runner proves the supplied loopback scenario only; it does not claim deployment or live-device verification."
+  ]
+}

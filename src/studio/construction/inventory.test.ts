@@ -2,7 +2,6 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import {
   createEmptyInventory,
-  createSampleStructuralInventory,
   addEvidenceBinding,
   addComponentType,
   addAssemblyRule,
@@ -19,6 +18,7 @@ import {
   type ChildComponentQuota,
   type PhysicalInstance,
 } from "./inventory.ts";
+import { createSyntheticStructuralInventory } from "./inventory.testFixtures.ts";
 
 describe("Evidence-Backed Component Inventory Schema (xray.component-inventory/v1)", () => {
   const dummyHash = "a".repeat(64);
@@ -828,7 +828,7 @@ describe("Evidence-Backed Component Inventory Schema (xray.component-inventory/v
 
 describe("assembly rule reconciliation", () => {
   it("clears resolved rule requirements while retaining component-specific flags and evidence", () => {
-    let inv = createSampleStructuralInventory();
+    let inv = createSyntheticStructuralInventory();
     const rule = inv.assemblyRules[0];
     inv = updateAssemblyRule(inv, rule.id, rule.childQuotas.map((q) => ({
       ...q, unresolvedFields: ["embedment", "torque"],
@@ -854,7 +854,7 @@ describe("assembly rule reconciliation", () => {
   });
 
   it("advances materially changed components and marks their previous review stale without losing annotations", () => {
-    let inv = createSampleStructuralInventory();
+    let inv = createSyntheticStructuralInventory();
     const rule = inv.assemblyRules[0];
     const bolt = inv.instances.find((i) => i.parentAssemblyInstanceId !== null)!;
     const review = { status: "verified" as const, reviewedBy: "Original reviewer", reviewedAt: "2026-09-06T00:00:00.000Z", note: "M20 approved from section" };
@@ -880,7 +880,7 @@ describe("assembly rule reconciliation", () => {
 
   it("requires re-review when missing requirements or rule-derived positions change", () => {
     for (const change of ["requirement", "offset", "remove-offset"] as const) {
-      let inv = createSampleStructuralInventory();
+      let inv = createSyntheticStructuralInventory();
       const rule = inv.assemblyRules[0];
       const bolt = inv.instances.find((i) => i.parentAssemblyInstanceId !== null)!;
       inv = { ...inv, instances: inv.instances.map((i) => i.id === bolt.id ? {

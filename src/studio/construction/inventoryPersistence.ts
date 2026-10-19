@@ -20,14 +20,15 @@ export type InventoryPersistenceLoadResult =
         | "not-found"
         | "invalid-json"
         | "unsupported-version"
-        | "invalid-schema";
+        | "invalid-schema"
+        | "project-mismatch";
     };
 
 export type InventoryPersistenceWriteResult =
   | { ok: true; key: string }
   | {
       ok: false;
-      reason: "storage-unavailable" | "invalid-schema" | "read-failed" | "write-failed" | "recovery-required";
+      reason: "storage-unavailable" | "invalid-schema" | "project-mismatch" | "read-failed" | "write-failed" | "recovery-required";
       preservedPrevious: boolean;
     };
 
@@ -50,6 +51,9 @@ export function saveComponentInventory(
 
   try {
     inventory = componentInventorySchema.parse(inventoryInput);
+    if (inventory.projectId !== jobId.trim()) {
+      return { ok: false, reason: "project-mismatch", preservedPrevious: true };
+    }
     serialized = JSON.stringify(inventory);
     key = inventoryStorageKey(jobId);
   } catch {
@@ -122,6 +126,10 @@ export function loadComponentInventory(
   const validation = componentInventorySchema.safeParse(parsed);
   if (!validation.success) {
     return { ok: false, reason: "invalid-schema" };
+  }
+
+  if (validation.data.projectId !== jobId.trim()) {
+    return { ok: false, reason: "project-mismatch" };
   }
 
   return { ok: true, inventory: validation.data };
