@@ -396,3 +396,11 @@ DONE (implementation): each registered issue now has a read-only **Source-linked
 DONE (machine evidence): focused tests 5/5; full source suite 2,501/2,501 across seven batches; typecheck, changed-file ESLint, development build, and diff check exit 0. Preview route returned HTTP 200. Exact records: [SC-03l proof](../2026-10-19-source-revision-inventory/SC-03l.md) and its evidence folder.
 Limits: no interactive visual browser acceptance was available; this inventory is not a geometry or quantity comparison. Synthetic projects only; no customer source, live provider, professional review, production/native build, or deployment. No A–Z checkbox changed. SC-03 and AF-06 remain open; T-09 quantity comparison remains separate.
 Checkpoint: `source-revision-evidence-inventory`.
+
+#### SC-01q — Strict audit-to-A–Z match scope [bounded crosswalk slice]
+
+DONE (mapping): direct means the full A–Z acceptance materially covers the full finding. AF-04, AF-11, and AF-35 now retain adjacent rows as related scope and preserve full missing acceptance as uncovered. No A–Z assessment state or checkbox changed.
+DONE (verification): generator retains 375 requirements and 68 profiles; the focused suite passes 15/15 before and after commit; post-commit Fast CDP passes 20/20 with zero browser/cleanup errors at desktop and tablet. Report totals: 85 direct links, 339 related links, 62 uncovered acceptance gaps. Browser proof is scoped to the report; the shared checkout is dirty and no full-source clean-tree bind is claimed. Preview stderr logged five aborted `ECONNRESET` requests with HTTP 500 during run/cleanup and a Node `DEP0190` warning; cause is unestablished, so no clean server-log claim is made.
+Limits: 32 of 53 actionable audit findings still have no direct A–Z link. Mapping does not prove product implementation. No customer source, production/native build, deployment, engineering, or construction-code compliance approval is claimed.
+Proof: [SC-01q](proof/growth/2026-10-20-audit-crosswalk-acceptance/steps/SC-01q.md) and its scenario, logs, and pre/post-commit browser captures under `proof/growth/2026-10-20-audit-crosswalk-acceptance/steps/`.
+Checkpoint: `az-crosswalk-acceptance-scope`, source commit `22d47567699324681162b75547a5a7502bb1e64e`; local only, not pushed.

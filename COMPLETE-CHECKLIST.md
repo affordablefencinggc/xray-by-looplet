@@ -834,3 +834,9 @@ Evidence: [SC-04a proof](proof/growth/2026-10-18-audit-to-az/steps/SC-04a.md), [
 - Scope: historical wording only; it does not map or implement every product feature across all industries. The crosswalk still records 61 uncovered acceptance gaps and 29 actionable findings without a direct A–Z link. No requirement assessment or checked state changed.
 - Proof: [SC-01p record](proof/growth/2026-10-20-audit-crosswalk-acceptance/steps/SC-01p.md), [browser summary](proof/growth/2026-10-20-audit-crosswalk-acceptance/steps/snapshot-reconciliation-browser-summary.json), screenshots and test logs in the same directory.
 - Recovery: checkpoint `az-snapshot-reconciliation` on branch `codex/automatic-live-plan-trace-20261017`.
+
+## 2026-10-20 — SC-01q strict audit crosswalk scope
+
+- [x] Checkpoint `az-crosswalk-acceptance-scope`, source commit `22d47567`. AF-04, AF-11 and AF-35 no longer imply direct A–Z coverage where their full finding remains uncovered; related scope and missing acceptance are explicit. No feature row, assessment status, or A–Z checkbox changed.
+- Verification: generated report remains 375 requirements / 68 profiles; crosswalk tests 15/15 after commit; Fast CDP post-commit browser journey 20/20 with zero browser and cleanup errors at desktop and tablet. [SC-01q proof](proof/growth/2026-10-20-audit-crosswalk-acceptance/steps/SC-01q.md) contains the scenario, screenshots, results, and limits.
+- The broader A–Z goal remains open: 62 uncovered acceptance gaps and 32 actionable findings without direct A–Z links. Scope mapping is not product completion evidence.

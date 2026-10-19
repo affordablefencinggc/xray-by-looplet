@@ -73,8 +73,9 @@ Parallel execution is frozen in `XRAY-CATERPILLAR-EXECUTION-MAP.md`: three sched
 ## A–Z crosswalk progress — 2026-10-20
 
 - [x] SC-01o: strengthen ten audit-to-A–Z missing-acceptance statements and remove the fixed report denominator. Proof: `proof/growth/2026-10-20-audit-crosswalk-acceptance/steps/SC-01o.md`; source commit `ea04012397cf52a362e1227fd69fe593d1f29ab2`.
+- [x] SC-01q: tighten AF-04, AF-11 and AF-35 so a related checklist row is not presented as a direct match when the complete audit acceptance remains uncovered. Source commit `22d47567699324681162b75547a5a7502bb1e64e`; [proof](proof/growth/2026-10-20-audit-crosswalk-acceptance/steps/SC-01q.md). No A–Z assessment or feature checkbox changed.
 - The current report contains 375 A–Z requirements and 68 industry profiles. `XRAY.EXT.001` (legacy alias F-15) is a separate extension and is not an A–Z requirement. No A–Z assessment or checkbox changed in SC-01o.
-- Still open: 61 uncovered acceptance gaps and 29 actionable audit findings without direct A–Z links. Next residential-building construction sequence: AF-41 survey/boundary/elevation/setout; AF-42 site preparation and excavation; AF-43 underground services; AF-44 foundations and slab; then AF-45 framing and later vertical/envelope/service/finish stages.
+- Still open: 62 uncovered acceptance gaps and 32 actionable audit findings without direct A–Z links. Next residential-building construction sequence: AF-41 survey/boundary/elevation/setout; AF-42 site preparation and excavation; AF-43 underground services; AF-44 foundations and slab; then AF-45 framing and later vertical/envelope/service/finish stages.
 - Historical audit paragraphs that describe 376 A–Z rows including F-15 need wording reconciliation. Preserve the separate extension identity; do not add an A–Z checkbox for it.
 
 Document status: open (5)

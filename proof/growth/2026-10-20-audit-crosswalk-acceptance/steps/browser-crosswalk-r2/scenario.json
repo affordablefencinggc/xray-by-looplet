@@ -1,0 +1,111 @@
+[
+  [
+    "context",
+    "crosswalk"
+  ],
+  [
+    "viewport",
+    "crosswalk",
+    1280,
+    900
+  ],
+  [
+    "navigate",
+    "crosswalk",
+    "{{ORIGIN}}/industry-coverage/index.html"
+  ],
+  [
+    "wait",
+    "crosswalk",
+    "document.readyState === 'complete' && document.querySelectorAll('.requirement').length === 375"
+  ],
+  [
+    "assert",
+    "crosswalk",
+    "document.getElementById('results').textContent.includes('Showing 375 of 375 A–Z requirements')",
+    "The report shows all 375 current A–Z requirements"
+  ],
+  [
+    "assert",
+    "crosswalk",
+    "document.querySelectorAll('.requirement[data-checked=\"true\"]').length === 10 && document.querySelectorAll('.requirement[data-state=\"partial\"]').length === 98 && document.querySelectorAll('.requirement[data-state=\"gap\"]').length === 234 && document.querySelectorAll('.requirement[data-state=\"dependency-blocked\"]').length === 19 && document.querySelectorAll('.requirement[data-state=\"failed\"]').length === 1 && document.querySelectorAll('.requirement[data-state=\"not-assessed\"]').length === 13",
+    "The report retains the reviewed A–Z assessment distribution"
+  ],
+  [
+    "screenshot",
+    "crosswalk",
+    "screenshots/desktop-default-1280x900.png"
+  ],
+  [
+    "click-selector",
+    "crosswalk",
+    ".audit-alignment details summary",
+    1
+  ],
+  [
+    "assert",
+    "crosswalk",
+    "document.querySelector('.audit-alignment details').open && document.querySelector('.audit-alignment details summary').textContent.includes('85 direct A–Z links') && document.querySelector('.audit-alignment details summary').textContent.includes('339 related A–Z links') && document.querySelector('.audit-alignment details summary').textContent.includes('62 uncovered acceptance gaps')",
+    "The expanded crosswalk shows 85 direct links, 339 related links, and 62 uncovered gaps"
+  ],
+  [
+    "assert",
+    "crosswalk",
+    "(() => { const row = [...document.querySelectorAll('.audit-alignment tbody tr')].find(item => item.querySelector('th[scope=\"row\"]')?.textContent.startsWith('AF-04')); if (!row) return false; const cells = [...row.querySelectorAll('td')]; const ids = [...cells[3].querySelectorAll('a[href^=\"#requirement-\"]')].map(link => link.getAttribute('href').slice('#requirement-'.length)); return cells[2].textContent.trim() === 'No direct acceptance match' && ids.join(',') === 'Q-07,T-03,T-04,T-08,T-10,T-13,T-15' && cells[5].textContent.includes('across plans, elevations, and details') })()",
+    "AF-04 keeps all seven adjacent links related and its full reconciliation criterion uncovered"
+  ],
+  [
+    "assert",
+    "crosswalk",
+    "(() => { const row = [...document.querySelectorAll('.audit-alignment tbody tr')].find(item => item.querySelector('th[scope=\"row\"]')?.textContent.startsWith('AF-11')); if (!row) return false; const cells = [...row.querySelectorAll('td')]; const ids = [...cells[3].querySelectorAll('a[href^=\"#requirement-\"]')].map(link => link.getAttribute('href').slice('#requirement-'.length)); return cells[2].textContent.trim() === 'No direct acceptance match' && ids.join(',') === 'K-05,T-06,T-15' && cells[5].textContent.includes('accurate identity and a separate trade or work-package classification') })()",
+    "AF-11 keeps identity and trade classification acceptance explicitly uncovered"
+  ],
+  [
+    "assert",
+    "crosswalk",
+    "(() => { const row = [...document.querySelectorAll('.audit-alignment tbody tr')].find(item => item.querySelector('th[scope=\"row\"]')?.textContent.startsWith('AF-35')); if (!row) return false; const cells = [...row.querySelectorAll('td')]; const ids = [...cells[3].querySelectorAll('a[href^=\"#requirement-\"]')].map(link => link.getAttribute('href').slice('#requirement-'.length)); return cells[2].textContent.trim() === 'No direct acceptance match' && ids.join(',') === 'Q-01,Q-05,Q-06,Q-07,Q-11,Q-14' && cells[5].textContent.includes('complete active project') })()",
+    "AF-35 preserves full-project readiness as uncovered acceptance"
+  ],
+  [
+    "eval",
+    "crosswalk",
+    "(() => { const row = [...document.querySelectorAll('.audit-alignment tbody tr')].find(item => item.querySelector('th[scope=\"row\"]')?.textContent.startsWith('AF-04')); row.scrollIntoView({block:'center'}); document.querySelector('.audit-alignment .tablewrap').scrollLeft = 0; return {row: 'AF-04', top: row.getBoundingClientRect().top, summary: document.querySelector('.audit-alignment details summary').textContent.trim()}; })()"
+  ],
+  [
+    "screenshot",
+    "crosswalk",
+    "screenshots/desktop-af04-1280x900.png"
+  ],
+  [
+    "click-selector",
+    "crosswalk",
+    ".audit-alignment details summary",
+    1
+  ],
+  [
+    "assert",
+    "crosswalk",
+    "!document.querySelector('.audit-alignment details').open",
+    "The crosswalk summary collapses after inspection"
+  ],
+  [
+    "viewport",
+    "crosswalk",
+    768,
+    1024
+  ],
+  [
+    "assert",
+    "crosswalk",
+    "document.documentElement.scrollWidth <= innerWidth + 1",
+    "The report does not create page-level horizontal overflow at tablet width"
+  ],
+  [
+    "screenshot",
+    "crosswalk",
+    "screenshots/tablet-collapsed-768x1024.png"
+  ],
+  [
+    "errors"
+  ]
+]
