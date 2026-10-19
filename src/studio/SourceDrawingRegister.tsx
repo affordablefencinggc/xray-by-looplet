@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import type { FencingJob, SourceDrawingRecord, SourceDrawingRevisionEntry } from "./domain.ts";
 import {
+  sourceRevisionEvidenceInventory,
   sourceDrawingRevisionStatus,
   unregisteredSourceDocumentIds,
   type SourceDrawingRegisterCommand,
@@ -374,6 +375,7 @@ function RevisionIssue({ drawing, revision, job, onCommand }: {
     ? job.documents.find((document) => document.id === revision.supersedesDocumentId)
     : undefined;
   const status = sourceDrawingRevisionStatus(drawing, revision.documentId);
+  const inventory = sourceRevisionEvidenceInventory(job, drawing.id, revision.documentId);
   const selectedAsCurrent = drawing.currentDocumentId === revision.documentId;
   const [metadata, setMetadata] = useState({
     revisionLabel: revision.revisionLabel ?? "",
@@ -428,6 +430,34 @@ function RevisionIssue({ drawing, revision, job, onCommand }: {
       {revision.supersedesDocumentId && <span>Explicitly supersedes: {predecessor?.name ?? "Source file unavailable"}</span>}
       {selectedAsCurrent && status === "needs-review" && <span>This issue is explicitly selected as current; its metadata or lineage still needs review.</span>}
     </div>
+
+    <details className="sdr-evidence-inventory">
+      <summary>
+        <span>Source-linked work</span>
+        <span className="sdr-evidence-count">Read-only counts</span>
+      </summary>
+      <p className="sdr-evidence-note">
+        {inventory.sourceState === "missing" ? "Registered source document is missing or unhashed; counts are withheld. "
+          : inventory.sourceState === "hash-mismatch" ? "Imported source hash differs from the registered issue; counts are withheld. "
+          : inventory.workspaceState === "active" ? "Active issue workspace. "
+          : inventory.workspaceState === "saved" ? "Saved issue workspace. "
+          : inventory.workspaceState === "not-recorded" ? "No saved workspace for this issue. "
+          : inventory.workspaceState === "hash-mismatch" ? "Saved workspace hash differs from this issue; its workspace records are excluded. "
+          : "Issue source identity could not be verified; counts are withheld. "}
+        Counts include explicit document ID and exact file-hash matches only. Legacy or mismatched records are not inferred.
+      </p>
+      <dl className="sdr-evidence-counts">
+        <div><dt>Calibration candidates</dt><dd>{inventory.counts.calibrationCandidates}</dd></div>
+        <div><dt>Measured runs</dt><dd>{inventory.counts.measuredRuns}</dd></div>
+        <div><dt>Gates</dt><dd>{inventory.counts.gates}</dd></div>
+        <div><dt>Source annotations</dt><dd>{inventory.counts.sourceAnnotations}</dd></div>
+        <div><dt>Assigned measurements</dt><dd>{inventory.counts.assignedMeasurements}</dd></div>
+        <div><dt>Model-part links</dt><dd>{inventory.counts.modelPartLinks}</dd></div>
+        <div><dt>Overlap reviews</dt><dd>{inventory.counts.overlapReviews}</dd></div>
+        <div><dt>Supporting-document references</dt><dd>{inventory.counts.supportingDocumentReferences}</dd></div>
+      </dl>
+      <p className="sdr-evidence-note">This is a saved-link inventory. It does not compare drawing geometry or recalculate quantities.</p>
+    </details>
 
     <form className="sdr-metadata-form" onSubmit={confirmMetadata}>
       <label className="sdr-field">

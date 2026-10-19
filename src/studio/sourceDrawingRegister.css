@@ -384,6 +384,36 @@
 .sdr-issue-file strong { overflow-wrap: anywhere; }
 .sdr-issue-context { display: flex; flex-wrap: wrap; gap: 6px 12px; color: var(--sdr-muted); font-size: 11px; line-height: 1.45; }
 .sdr-issue-context > span { overflow-wrap: anywhere; }
+.sdr-evidence-inventory {
+  min-width: 0;
+  padding: 9px 10px;
+  background: var(--sdr-surface);
+  border: 1px solid var(--sdr-border);
+  border-radius: 6px;
+}
+.sdr-evidence-inventory > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 28px;
+  color: var(--sdr-ink);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.sdr-evidence-inventory > summary::marker { color: var(--sdr-muted); }
+.sdr-evidence-count { flex: 0 0 auto; color: var(--sdr-muted); font-size: 10px; font-weight: 600; }
+.sdr-evidence-note { margin: 7px 0 0; color: var(--sdr-muted); font-size: 10px; line-height: 1.45; }
+.sdr-evidence-counts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 12px;
+  margin: 8px 0 0;
+}
+.sdr-evidence-counts > div { display: flex; justify-content: space-between; gap: 8px; min-width: 0; }
+.sdr-evidence-counts dt { min-width: 0; color: var(--sdr-muted); font-size: 10px; line-height: 1.4; }
+.sdr-evidence-counts dd { flex: 0 0 auto; margin: 0; color: var(--sdr-ink); font-size: 10px; font-variant-numeric: tabular-nums; font-weight: 700; }
 .sdr-metadata-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .sdr-issue-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
 .sdr-issue-actions > button { flex: 0 1 auto; }
@@ -406,6 +436,7 @@
   .sdr-identity-form .sdr-field:first-child,
   .sdr-issue-actions { grid-column: auto; }
   .sdr-issue-actions { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .sdr-evidence-counts { grid-template-columns: minmax(0, 1fr); }
   .sdr-issue-actions > button,
   .sdr-primary,
   .sdr-secondary,
@@ -423,6 +454,7 @@
   .sdr-field-grid,
   .sdr-identity-form,
   .sdr-metadata-form { grid-template-columns: minmax(0, 1fr); }
+  .sdr-evidence-counts { grid-template-columns: minmax(0, 1fr); }
   .sdr-identity-form .sdr-field:first-child,
   .sdr-issue-actions { grid-column: auto; }
   .sdr-issue-actions { display: grid; grid-template-columns: minmax(0, 1fr); }

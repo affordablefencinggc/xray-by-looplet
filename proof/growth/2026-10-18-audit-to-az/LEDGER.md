@@ -374,3 +374,10 @@ DONE (implementation): the source sheet read returns its import timestamp alongs
 DONE (machine evidence): focused assistant/workbench tests 41/41; full source suite 2,496/2,496 across seven batches; typecheck, changed-file ESLint, `npm run build:dev`, generated-context check and diff check exit 0. Exact outputs and source diff: [SC-03k proof](steps/SC-03k-assistant-sheet-source-lock.md) and `evidence-sc-03k-assistant-sheet-lock/`.
 Limits: synthetic projects and controlled lock tests only; no live provider, real cross-tab browser journey, customer source, professional review or deployment. AF-02 and parent SC-03 remain open. No A–Z checkbox changed. Build advisories for one ineffective dynamic import and large chunks remain outside this slice.
 Checkpoint: `assistant-source-sheet-identity-lock`.
+
+#### SC-03l — Exact-source revision work inventory [verified bounded slice; parent remains open]
+
+DONE (implementation): each registered issue now has a read-only **Source-linked work** inventory for exact-hash calibration candidates, runs, gates, source annotations, assigned measurements, model-part links, overlap reviews, and supporting-document references. Saved workspaces with a source-hash mismatch are excluded; counts are not inferred from filenames, current issue selection, or workspace location. Changing the current issue does not move evidence or recalculate quantities.
+DONE (machine evidence): focused tests 5/5; full source suite 2,501/2,501 across seven batches; typecheck, changed-file ESLint, development build, and diff check exit 0. Preview route returned HTTP 200. Exact records: [SC-03l proof](../2026-10-19-source-revision-inventory/SC-03l.md) and its evidence folder.
+Limits: no interactive visual browser acceptance was available; this inventory is not a geometry or quantity comparison. Synthetic projects only; no customer source, live provider, professional review, production/native build, or deployment. No A–Z checkbox changed. SC-03 and AF-06 remain open; T-09 quantity comparison remains separate.
+Checkpoint: `source-revision-evidence-inventory`.

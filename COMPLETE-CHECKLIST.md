@@ -777,3 +777,9 @@ Evidence: [SC-04a proof](proof/growth/2026-10-18-audit-to-az/steps/SC-04a.md), [
 - [x] Checkpoint `assistant-source-sheet-identity-lock`. Assistant sheet edits now require the exact source hash, import time, page count, document ID and lifecycle revision from the preceding read; they serialize on the same source-specific lock as the Sheets panel and revalidate before writing.
 - Verification: focused assistant/workbench tests 41/41; source suite 2,496/2,496 across seven batches; typecheck, changed-file ESLint, development build, generated-context check and diff check passed. [SC-03k proof](proof/growth/2026-10-18-audit-to-az/steps/SC-03k-assistant-sheet-source-lock.md) and its evidence directory have exact results.
 - AF-02 and parent SC-03 remain open. This is a guarded assistant sheet-action path, not proof of complete project/source isolation. Tests are synthetic; no live provider or separate-browser/tab journey is claimed. No A–Z checkbox changed.
+
+## 2026-10-19 — SC-03l exact-source revision work inventory
+
+- [x] Checkpoint `source-revision-evidence-inventory`. The source drawing register now shows explicit exact-hash links for calibration candidates, measured runs, gates, source annotations, assigned measurements, model-part links, overlap reviews, and supporting-document references on each registered issue. A current-issue change does not move or recalculate older issue work.
+- Verification: focused tests 5/5; full source suite 2,501/2,501 across seven batches; typecheck, changed-file lint, development build, and diff check passed. The preview route returned HTTP 200. [SC-03l proof](proof/growth/2026-10-19-source-revision-inventory/SC-03l.md) and its evidence directory have exact results.
+- The inventory is read-only and not a visual geometry/quantity comparison. No interactive visual acceptance was available in this run. Parent SC-03/AF-06 and T-09 quantity-change comparison remain open; no A–Z checkbox changed.

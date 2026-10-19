@@ -47,6 +47,24 @@ export type SourceDrawingRegisterCommand =
 
 export type SourceDrawingRevisionStatus = "current" | "superseded" | "needs-review";
 
+export type SourceRevisionEvidenceInventory = {
+  drawingId: string;
+  documentId: string;
+  sourceSha256: string;
+  sourceState: "exact" | "missing" | "hash-mismatch";
+  workspaceState: "active" | "saved" | "not-recorded" | "hash-mismatch" | "source-unverified";
+  counts: {
+    calibrationCandidates: number;
+    measuredRuns: number;
+    gates: number;
+    sourceAnnotations: number;
+    assignedMeasurements: number;
+    modelPartLinks: number;
+    overlapReviews: number;
+    supportingDocumentReferences: number;
+  };
+};
+
 const cleanNullable = (value: string): string | null => value.trim() || null;
 
 function revisionFor(job: FencingJob, documentId: string): SourceDrawingRevisionEntry {
@@ -213,6 +231,103 @@ export function sourceDrawingRevisionStatus(
     predecessor = revisionById.get(predecessor)?.supersedesDocumentId ?? null;
   }
   return "needs-review";
+}
+
+/**
+ * Count only records whose stored source identity explicitly matches one
+ * registered issue. This is an inventory of saved links, not a geometry or
+ * quantity comparison; legacy and mismatched records are never attributed by
+ * filename, current selection, or workspace location alone.
+ */
+export function sourceRevisionEvidenceInventory(
+  job: FencingJob,
+  drawingId: string,
+  documentId: string,
+): SourceRevisionEvidenceInventory {
+  const drawing = job.sourceDrawingRegister?.drawings.find((item) => item.id === drawingId);
+  const revision = drawing?.revisions.find((item) => item.documentId === documentId);
+  if (!drawing || !revision) throw new Error("Choose an issue from this project's registered drawing.");
+
+  const source = job.documents.find((item) => item.id === documentId);
+  const sourceState: SourceRevisionEvidenceInventory["sourceState"] = !source || source.source === "sample" || !source.sha256
+    ? "missing"
+    : source.sha256 === revision.sourceSha256 ? "exact" : "hash-mismatch";
+
+  const counts: SourceRevisionEvidenceInventory["counts"] = {
+    calibrationCandidates: 0,
+    measuredRuns: 0,
+    gates: 0,
+    sourceAnnotations: 0,
+    assignedMeasurements: 0,
+    modelPartLinks: 0,
+    overlapReviews: 0,
+    supportingDocumentReferences: 0,
+  };
+  if (sourceState !== "exact") {
+    return { drawingId, documentId, sourceSha256: revision.sourceSha256, sourceState, workspaceState: "source-unverified", counts };
+  }
+
+  const workspace = job.activeDocumentId === documentId
+    ? {
+        documentId,
+        sourceSha256: source!.sha256 ?? null,
+        calibrations: job.calibrations,
+        runs: job.runs,
+        gates: job.gates,
+        annotations: job.annotations ?? [],
+      }
+    : job.documentWorkspaces?.[documentId];
+
+  let workspaceState: SourceRevisionEvidenceInventory["workspaceState"];
+  const workspaceMatches = Boolean(
+    workspace && workspace.documentId === documentId && workspace.sourceSha256 === revision.sourceSha256,
+  );
+  if (job.activeDocumentId === documentId) workspaceState = "active";
+  else if (!workspace) workspaceState = "not-recorded";
+  else if (!workspaceMatches) workspaceState = "hash-mismatch";
+  else workspaceState = "saved";
+
+  const exact = (reference: { documentId?: string | null; sourceSha256?: string | null } | null | undefined) =>
+    reference?.documentId === documentId && reference.sourceSha256 === revision.sourceSha256;
+
+  if (workspaceMatches && workspace) {
+    const exactRuns = workspace.runs.filter((run) => exact(run.sourceRef));
+    const exactGates = workspace.gates.filter((gate) => exact(gate.sourceRef));
+    const exactAnnotations = workspace.annotations.filter((annotation) => exact(annotation));
+    counts.measuredRuns = exactRuns.length;
+    counts.gates = exactGates.length;
+    counts.sourceAnnotations = exactAnnotations.length;
+    counts.calibrationCandidates = workspace.calibrations.reduce((count, calibration) =>
+      count + calibration.candidates.filter((candidate) => exact(candidate.provenance)).length, 0);
+
+    const linkedEntities = new Set<string>();
+    for (const run of exactRuns) linkedEntities.add(`run:${run.id}`);
+    for (const gate of exactGates) linkedEntities.add(`gate:${gate.id}`);
+    for (const annotation of exactAnnotations) {
+      const entityType = annotation.kind === "sketch" ? "sketch"
+        : annotation.kind === "area" ? "area"
+        : annotation.kind === "marker" ? "marker" : null;
+      if (entityType) linkedEntities.add(`${entityType}:${annotation.id}`);
+    }
+    counts.assignedMeasurements = new Set((job.takeoffAssignments ?? []).filter((assignment) =>
+      linkedEntities.has(`${assignment.entityType}:${assignment.entityId}`) &&
+      (job.takeoffItems ?? []).some((item) => item.id === assignment.itemId),
+    ).map((assignment) => `${assignment.entityType}:${assignment.entityId}`)).size;
+  }
+
+  counts.modelPartLinks = (job.takeoffModelPartAssociations ?? []).filter((association) =>
+    association.projectId === job.id && exact(association),
+  ).length;
+  counts.overlapReviews = (job.takeoffOverlapReviews ?? []).filter((review) =>
+    review.projectId === job.id && exact(review),
+  ).length;
+  counts.supportingDocumentReferences = (job.supportingDocumentRegister?.entries ?? []).reduce((count, entry) =>
+    count + entry.drawingReferences.filter((reference) =>
+      reference.drawingId === drawingId && reference.sourceDocumentId === documentId &&
+      reference.sourceSha256 === revision.sourceSha256,
+    ).length, 0);
+
+  return { drawingId, documentId, sourceSha256: revision.sourceSha256, sourceState, workspaceState, counts };
 }
 
 export function unregisteredSourceDocumentIds(job: FencingJob): Set<string> {
