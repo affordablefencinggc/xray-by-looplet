@@ -13,6 +13,7 @@ import type { TakeoffItem } from "./domain.ts";
 import type { TakeoffSourceTarget } from "./takeoffSourceLink.ts";
 import type { PublishedSourceModel, SourceModelPartOption } from "./SourceModelPartsContext.tsx";
 import type { ModelPartAssociationDisplay } from "./TakeoffItemsView.tsx";
+import type { CalibrationLineage } from "./calibrationRevision.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const cacheRoot = resolve("node_modules/.cache");
@@ -63,7 +64,7 @@ function totalsFor(items: TakeoffItem[], measurements: TakeoffMeasurement[]): Ta
 
 function render(over: Partial<TakeoffItemsViewProps> = {}, items: TakeoffItem[] = [fence, slab], measurements: TakeoffMeasurement[] = []) {
   const props: TakeoffItemsViewProps = {
-    items, measurements, totals: totalsFor(items, measurements), sourceLinks: new Map(), modelParts: [], sourceModel: null,
+    items, measurements, totals: totalsFor(items, measurements), calibrationLineages: new Map(), sourceLinks: new Map(), modelParts: [], sourceModel: null,
     modelPartAssociations: new Map(), sourceNavigationStatus: "", drawingName: "house.dxf", error: null,
     onAdd: () => {}, onUpdate: () => {}, onRemove: () => {}, onAssign: () => {}, onOpenSource: () => {}, onExport: () => {}, onExportEvidence: () => {}, onDismissError: () => {},
     onAssociateModelPart: () => {}, onRemoveModelPartAssociation: () => {}, onOpenModel: () => {},
@@ -108,7 +109,7 @@ describe("TakeoffItemsView", () => {
     assert.match(html, /Origin records how the quantity geometry was created/);
     assert.match(html, /A model-part link is a separate operator reference and never changes the measured quantity/);
     assert.match(html, /Older record; origin was not saved\. None is assumed\./);
-    assert.match(html, /<th>Measurement<\/th><th>Sheet<\/th><th>Quantity<\/th><th>Item<\/th><th>Source<\/th><th>Model parts<\/th>/);
+    assert.match(html, /<th>Measurement<\/th><th>Sheet<\/th><th>Calibration<\/th><th>Quantity<\/th><th>Item<\/th><th>Source<\/th><th>Model parts<\/th>/);
     assert.match(html, /<div class="takeoff-measurements-table-scroll" role="region" aria-label="Measurements table" tabindex="0"><table class="takeoff-items-table takeoff-measurements-table">/);
   });
 
@@ -159,6 +160,21 @@ describe("TakeoffItemsView", () => {
     assert.match(html, /saved link · source not verified/);
     assert.match(html, /Wall A/);
     assert.doesNotMatch(html, /operator-linked · current model/);
+  });
+
+  it("shows exact registered drawing and calibration lineage beside each sheet measurement", () => {
+    const lineage: CalibrationLineage = {
+      status: "current", sourceName: "Synthetic-plan.pdf", documentId: "doc-a", sourceSha256: "a".repeat(64),
+      drawingTitle: "Synthetic floor plan", drawingNumber: "A-01", revisionLabel: "B", issue: null,
+      sheet: 0, state: "locked", calibrationSource: "declared", candidateMethod: "two-point",
+      candidateDocumentId: "doc-a", candidateSourceSha256: "a".repeat(64), candidateMatchesActiveSource: true,
+      measurementIssue: null,
+    };
+    const html = render({ calibrationLineages: new Map([[0, lineage]]) }, [fence], [measurement({ entityId: "r1" })]);
+    assert.match(html, /Locked · current issue/);
+    assert.match(html, /Synthetic floor plan/);
+    assert.match(html, /Drawing A-01 · Rev B/);
+    assert.match(html, /SHA-256 · a{12}…/);
   });
 
   it("offers a measurement only the items that can take it", () => {

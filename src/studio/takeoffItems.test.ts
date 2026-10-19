@@ -242,6 +242,34 @@ describe("totals from real measurements", () => {
     }
   });
 
+  it("withholds quantities when the active file is an explicitly superseded drawing issue", () => {
+    drawRun([{ x: 0, y: 0 }, { x: 10, y: 0 }]);
+    const runRecord = useStudio.getState().job.runs[0];
+    useStudio.getState().upsertGate({ runId: runRecord.id, point: { x: 5, y: 0 }, widthM: 1 });
+    const job = structuredClone(useStudio.getState().job);
+    job.documents.push({ ...job.documents[0], id: "doc-current", name: "Synthetic-plan-current.pdf", sha256: "b".repeat(64) });
+    job.sourceDrawingRegister = {
+      schemaVersion: 1,
+      drawings: [{
+        id: "drawing-ground-floor",
+        title: "Synthetic ground floor plan",
+        drawingNumber: "A-01",
+        discipline: "Architecture",
+        revisions: [
+          { documentId: "doc-test", sourceSha256: "a".repeat(64), revisionLabel: "A", issueDateText: null, metadataConfirmed: true, supersedesDocumentId: null },
+          { documentId: "doc-current", sourceSha256: "b".repeat(64), revisionLabel: "B", issueDateText: null, metadataConfirmed: true, supersedesDocumentId: "doc-test" },
+        ],
+        currentDocumentId: "doc-current",
+      }],
+    };
+    const quantities = listTakeoffMeasurements(job, { sourceReady: true });
+    for (const entityType of ["run", "gate"] as const) {
+      const measurement = quantities.find((entry) => entry.entityType === entityType)!;
+      assert.equal(measurement.quantity, null);
+      assert.match(measurement.reason ?? "", /not confirmed as current/);
+    }
+  });
+
   it("withholds run and sketch quantities from an inferred locked calibration", () => {
     drawRun([{ x: 0, y: 0 }, { x: 10, y: 0 }]);
     drawSketch([{ x: 0, y: 4 }, { x: 0, y: 14 }]);

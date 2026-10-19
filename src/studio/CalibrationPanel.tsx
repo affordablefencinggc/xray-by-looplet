@@ -1,4 +1,5 @@
 import type { Calibration, CalibrationCandidate, CalibrationInputUnit } from "./calibration";
+import type { CalibrationLineage } from "./calibrationRevision.ts";
 
 export type CalibrationPanelProps = {
   /** Human-facing sheet number (normally one-based). */
@@ -18,6 +19,7 @@ export type CalibrationPanelProps = {
   disabled?: boolean;
   compatibilityBlocked?: boolean;
   error?: string | null;
+  lineage?: CalibrationLineage | null;
 };
 
 export type CalibrationPanelState = "uncalibrated" | "needs-resolution" | "ready" | "locked";
@@ -48,13 +50,14 @@ export function CalibrationPanel({
   disabled = false,
   compatibilityBlocked = false,
   error = null,
+  lineage = null,
 }: CalibrationPanelProps) {
   const panelState = compatibilityBlocked ? "uncalibrated" : deriveCalibrationPanelState(calibration);
   const selectedCandidateId = calibration?.selectedCandidateId ?? null;
   const candidates = calibration?.candidates ?? [];
   const distance = Number(distanceValue);
   const validDistance = Number.isFinite(distance) && distance > 0;
-  const canLock = !disabled && !captureActive && Boolean(selectedCandidateId) && !calibration?.locked;
+  const canLock = !disabled && !lineage?.issue && lineage?.state !== "conflict" && !captureActive && Boolean(selectedCandidateId) && !calibration?.locked;
   const captured = Math.min(2, Math.max(0, Math.floor(capturedPoints)));
 
   return (
@@ -72,6 +75,23 @@ export function CalibrationPanel({
           ? "Scale is locked for measurements on this sheet."
           : "Measurements remain untrusted until you choose evidence and lock the scale."}
       </p>
+
+      {lineage ? <section className="calibration-lineage" aria-label="Drawing revision and calibration source">
+        <span className="eyebrow">Drawing lineage · {lineageStatusLabel(lineage.status)}</span>
+        <strong>{lineage.drawingTitle ?? lineage.sourceName ?? "No active drawing"}</strong>
+        <span>
+          {lineage.drawingNumber ? `Drawing ${lineage.drawingNumber}` : "Drawing number not registered"}
+          {lineage.revisionLabel ? ` · Revision ${lineage.revisionLabel}` : " · Revision not registered"}
+        </span>
+        {lineage.sourceSha256 ? <code>SHA-256 · {lineage.sourceSha256.slice(0, 12)}…</code> : null}
+        {lineage.candidateMethod ? <span>
+          Calibration · {lineage.calibrationSource ?? "source unknown"} · {lineage.candidateMethod}
+          {lineage.candidateMatchesActiveSource === true ? " · matches active drawing" : " · does not match active drawing"}
+        </span> : <span>No calibration candidate selected for this sheet.</span>}
+        {lineage.measurementIssue && (lineage.issue || lineage.state === "conflict" || lineage.state === "locked") ? <div className="calibration-conflict" role="alert">
+          <strong>Measurement paused</strong><span>{lineage.measurementIssue}</span>
+        </div> : null}
+      </section> : null}
 
       {error ? <div className="calibration-conflict" role="alert"><strong>Calibration needs attention</strong><span>{error}</span></div> : null}
 
@@ -175,6 +195,21 @@ export function CalibrationPanel({
       </footer>
     </section>
   );
+}
+
+function lineageStatusLabel(status: CalibrationLineage["status"]): string {
+  const labels: Record<CalibrationLineage["status"], string> = {
+    "missing-source": "no source",
+    sample: "sample",
+    unverified: "source identity unverified",
+    unregistered: "unregistered source",
+    current: "current",
+    "not-current": "not current",
+    unconfirmed: "revision unconfirmed",
+    "hash-mismatch": "source mismatch",
+    ambiguous: "ambiguous registration",
+  };
+  return labels[status];
 }
 
 function CalibrationStatus({ state }: { state: CalibrationPanelState }) {

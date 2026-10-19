@@ -1,4 +1,5 @@
 import { calibrationSchema, canvasPointToDocument, sourceBoundCalibrationIssue } from "./calibration.ts";
+import { sourceDrawingRevisionContext } from "./calibrationRevision.ts";
 import { sourceAnnotationSchema, type FencingJob } from "./domain.ts";
 
 type Point = { x: number; y: number };
@@ -98,6 +99,8 @@ function prepareArea(job: FencingJob, annotation: SourceAnnotation, sourceReady:
     return fail("The area must reference the current source document revision in source-page coordinates.");
   }
   if (document.pageCount !== null && current.sheet >= document.pageCount) return fail("The area sheet is outside the source drawing.");
+  const revision = sourceDrawingRevisionContext(job);
+  if (revision.issue) return fail(revision.issue);
   if (job.runs.some(run => run.id === current.id) || (job.annotations ?? []).filter(entry => entry.id === current.id).length > 1) {
     return fail("The area identity is ambiguous in this workspace.");
   }

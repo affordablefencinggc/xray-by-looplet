@@ -1,0 +1,69 @@
+[
+  [
+    "context",
+    "default"
+  ],
+  [
+    "init-script",
+    "default",
+    "localStorage.setItem('xray:fencing-job:v2', \"{\\\"schemaVersion\\\":2,\\\"id\\\":\\\"synthetic-calibration-lineage-project\\\",\\\"revision\\\":1,\\\"name\\\":\\\"Synthetic calibration lineage review\\\",\\\"trade\\\":\\\"general\\\",\\\"status\\\":\\\"draft\\\",\\\"createdAt\\\":\\\"2026-10-19T00:00:00.000Z\\\",\\\"updatedAt\\\":\\\"2026-10-19T00:00:00.000Z\\\",\\\"site\\\":{\\\"address\\\":\\\"\\\",\\\"estimator\\\":\\\"\\\",\\\"inspectionDate\\\":\\\"\\\",\\\"notes\\\":\\\"\\\"},\\\"documents\\\":[{\\\"id\\\":\\\"synthetic-rev-a\\\",\\\"name\\\":\\\"Synthetic-ground-floor.pdf\\\",\\\"kind\\\":\\\"pdf\\\",\\\"importedAt\\\":\\\"2026-10-01T00:00:00.000Z\\\",\\\"pageCount\\\":1,\\\"sha256\\\":\\\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\\",\\\"source\\\":\\\"web\\\"},{\\\"id\\\":\\\"synthetic-rev-b\\\",\\\"name\\\":\\\"Synthetic-ground-floor.pdf\\\",\\\"kind\\\":\\\"pdf\\\",\\\"importedAt\\\":\\\"2026-10-19T00:00:00.000Z\\\",\\\"pageCount\\\":1,\\\"sha256\\\":\\\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\\\",\\\"source\\\":\\\"web\\\"}],\\\"activeDocumentId\\\":\\\"synthetic-rev-a\\\",\\\"calibrations\\\":[{\\\"sheet\\\":0,\\\"pageRotationDeg\\\":0,\\\"coordinateSpace\\\":\\\"source-page-v1\\\",\\\"metresPerUnit\\\":0.01,\\\"source\\\":\\\"declared\\\",\\\"confidence\\\":0.98,\\\"locked\\\":true,\\\"knownDistanceM\\\":null,\\\"points\\\":null,\\\"transform\\\":{\\\"a\\\":1,\\\"b\\\":0,\\\"c\\\":0,\\\"d\\\":1,\\\"e\\\":0,\\\"f\\\":0},\\\"inputDistance\\\":null,\\\"candidates\\\":[{\\\"id\\\":\\\"synthetic-rev-a-sheet-1-scale\\\",\\\"pageRotationDeg\\\":0,\\\"source\\\":\\\"declared\\\",\\\"metresPerUnit\\\":0.01,\\\"confidence\\\":0.98,\\\"inputDistance\\\":null,\\\"knownDistanceM\\\":null,\\\"points\\\":null,\\\"provenance\\\":{\\\"method\\\":\\\"synthetic title-block scale\\\",\\\"evidence\\\":\\\"Synthetic source states 1:100\\\",\\\"documentId\\\":\\\"synthetic-rev-a\\\",\\\"sourceSha256\\\":\\\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\\"}}],\\\"selectedCandidateId\\\":\\\"synthetic-rev-a-sheet-1-scale\\\",\\\"conflict\\\":null}],\\\"runs\\\":[],\\\"gates\\\":[],\\\"photos\\\":[],\\\"bom\\\":[],\\\"quoteDraft\\\":null,\\\"revisionHistory\\\":[],\\\"sourceDrawingRegister\\\":{\\\"schemaVersion\\\":1,\\\"drawings\\\":[{\\\"id\\\":\\\"synthetic-ground-floor\\\",\\\"title\\\":\\\"Synthetic ground floor plan\\\",\\\"drawingNumber\\\":\\\"A-01\\\",\\\"discipline\\\":\\\"Architecture\\\",\\\"revisions\\\":[{\\\"documentId\\\":\\\"synthetic-rev-a\\\",\\\"sourceSha256\\\":\\\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\\",\\\"revisionLabel\\\":\\\"A\\\",\\\"issueDateText\\\":\\\"2026-10-01\\\",\\\"metadataConfirmed\\\":true,\\\"supersedesDocumentId\\\":null},{\\\"documentId\\\":\\\"synthetic-rev-b\\\",\\\"sourceSha256\\\":\\\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\\\",\\\"revisionLabel\\\":\\\"B\\\",\\\"issueDateText\\\":\\\"2026-10-19\\\",\\\"metadataConfirmed\\\":true,\\\"supersedesDocumentId\\\":\\\"synthetic-rev-a\\\"}],\\\"currentDocumentId\\\":\\\"synthetic-rev-b\\\"}]}}\");"
+  ],
+  [
+    "navigate",
+    "default",
+    "http://127.0.0.1:8109/"
+  ],
+  [
+    "wait",
+    "default",
+    "!!document.querySelector('[data-hydration-status=\"ready\"]') || !!document.querySelector('.workflow-nav')"
+  ],
+  [
+    "find",
+    "role",
+    "button",
+    "click",
+    "--name",
+    "Takeoff",
+    "--exact"
+  ],
+  [
+    "wait",
+    "default",
+    "!!document.querySelector('.calibration-lineage')"
+  ],
+  [
+    "eval",
+    "default",
+    "(() => { const text = document.querySelector('.calibration-lineage')?.innerText ?? ''; if (!text.includes('Revision A') || !text.includes('not confirmed as current') || !document.querySelector('.calibration-lineage [role=\"alert\"]')) throw Error('Superseded drawing lineage is not visibly paused'); return { title: document.title, visibleLineage: text }; })()"
+  ],
+  [
+    "eval",
+    "default",
+    "document.querySelector('.calibration-lineage')?.scrollIntoView({ block: 'start' }); 'lineage panel in view'"
+  ],
+  [
+    "screenshot",
+    "default",
+    "superseded-issue-desktop.png"
+  ],
+  [
+    "viewport",
+    "default",
+    "390",
+    "844"
+  ],
+  [
+    "eval",
+    "default",
+    "(() => { const text = document.querySelector('.calibration-lineage')?.innerText ?? ''; if (!text.includes('not confirmed as current')) throw Error('Mobile lineage warning missing'); document.querySelector('.calibration-lineage')?.scrollIntoView({ block: 'start' }); const width = document.documentElement.scrollWidth; if (width > innerWidth + 1) throw Error('Horizontal overflow: ' + width + ' > ' + innerWidth); return { viewport: [innerWidth, innerHeight], documentWidth: width }; })()"
+  ],
+  [
+    "screenshot",
+    "default",
+    "superseded-issue-mobile.png"
+  ],
+  [
+    "errors"
+  ]
+]

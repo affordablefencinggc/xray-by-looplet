@@ -69,6 +69,7 @@ import {
   type CalibrationPoint,
   type ScaleCandidateInput,
 } from "./calibration.ts";
+import { sourceDrawingRevisionContext } from "./calibrationRevision.ts";
 import {
   applyTraceCommand,
   createEditableRun,
@@ -621,6 +622,11 @@ function assertCalibrationSourceBinding(
   const { job } = state;
   const activeDocument = job.documents.find((document) => document.id === job.activeDocumentId);
   if (activeDocument?.source === "sample") return;
+  const revisionIssue = sourceDrawingRevisionContext(job).issue;
+  if (revisionIssue) throw new Error(revisionIssue);
+  if (calibration.conflict) {
+    throw new Error("Calibration candidates conflict; select one explicitly before measuring.");
+  }
   assertLoadedSourceMatches(state, `using calibration on sheet ${sheet + 1}`);
   const candidate = calibration.candidates.find(
     (entry) => entry.id === candidateId,

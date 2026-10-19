@@ -55,6 +55,28 @@ test("roof metadata schema rejects invalid slope, azimuth, source references and
   assert.equal(sourceAreaMeasurementSchema.safeParse({ ...basis, roofSlope: { ...slope, verified: true } }).success, false);
 });
 
+test("source areas cannot produce quantities from a registered superseded issue", () => {
+  const { job, annotation } = fixture();
+  job.documents.push({ ...job.documents[0], id: "area-current", name: "Area-current.svg", sha256: "b".repeat(64) });
+  job.sourceDrawingRegister = {
+    schemaVersion: 1,
+    drawings: [{
+      id: "drawing-ground-floor",
+      title: "Synthetic ground floor plan",
+      drawingNumber: "A-01",
+      discipline: "Architecture",
+      revisions: [
+        { documentId: "area-source", sourceSha256: "a".repeat(64), revisionLabel: "A", issueDateText: null, metadataConfirmed: true, supersedesDocumentId: null },
+        { documentId: "area-current", sourceSha256: "b".repeat(64), revisionLabel: "B", issueDateText: null, metadataConfirmed: true, supersedesDocumentId: "area-source" },
+      ],
+      currentDocumentId: "area-current",
+    }],
+  };
+  const measured = measureSourceArea(job, annotation, true);
+  assert.equal(measured.value, null);
+  assert.match(measured.reason ?? "", /not confirmed as current/);
+});
+
 test("room measurement derives net calibrated polygon area and deducts every hole once, ignoring all cached values", () => {
   const { job, annotation } = fixture();
   annotation.measurement!.holes = [rectangle(10, 10, 20, 20), rectangle(60, 60, 10, 10)];

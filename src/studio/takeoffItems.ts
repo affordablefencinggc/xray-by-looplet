@@ -1,4 +1,5 @@
 import { getCalibrationForSheet, sourceBoundCalibrationIssue } from "./calibration.ts";
+import { sourceDrawingRevisionContext } from "./calibrationRevision.ts";
 import {
   createId,
   type FenceRun,
@@ -98,6 +99,8 @@ function sourceCalibrationIssue(
   if (document.pageCount !== null && sheet >= document.pageCount) {
     return "This measurement is on a page outside the active source drawing.";
   }
+  const revision = sourceDrawingRevisionContext(job);
+  if (revision.issue) return revision.issue;
   const calibration = getCalibrationForSheet(job.calibrations, sheet);
   return sourceBoundCalibrationIssue(calibration, { sheet, documentId: document.id, sourceSha256: document.sha256 });
 }
@@ -257,7 +260,7 @@ export function listTakeoffMeasurements(job: FencingJob, options: { sourceReady:
           ? "This gate is not bound to the active source drawing revision."
           : document.pageCount !== null && gate.sheet >= document.pageCount
             ? "This measurement is on a page outside the active source drawing."
-            : null);
+            : sourceDrawingRevisionContext(job).issue);
     out.push({
       entityType: "gate", entityId: gate.id, label: gate.label, sheet: gate.sheet, kind: "count", unit: "ea",
       quantityOrigin: recordedOrigin(gate),

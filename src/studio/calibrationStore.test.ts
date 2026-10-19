@@ -255,6 +255,38 @@ describe("studio calibration store", () => {
     assert.match(useStudio.getState().calibrationError ?? "", /different source revision/i);
   });
 
+  it("blocks calibration locking and measurement on a registered superseded issue", () => {
+    const job = twoPageJob();
+    job.documents.push({ ...job.documents[0], id: "doc-current", name: "Synthetic-plan-current.pdf", sha256: "b".repeat(64) });
+    job.sourceDrawingRegister = {
+      schemaVersion: 1,
+      drawings: [{
+        id: "drawing-ground-floor",
+        title: "Synthetic ground floor plan",
+        drawingNumber: "A-01",
+        discipline: "Architecture",
+        revisions: [
+          { documentId: "doc-test", sourceSha256: "a".repeat(64), revisionLabel: "A", issueDateText: null, metadataConfirmed: true, supersedesDocumentId: null },
+          { documentId: "doc-current", sourceSha256: "b".repeat(64), revisionLabel: "B", issueDateText: null, metadataConfirmed: true, supersedesDocumentId: "doc-test" },
+        ],
+        currentDocumentId: "doc-current",
+      }],
+    };
+    resetStore(job);
+    useStudio.getState().ingestCalibrationCandidate(declared("superseded-revision-scale", 0.1));
+    assert.equal(useStudio.getState().currentCalibration.candidates.length, 1);
+    useStudio.getState().lockCurrentCalibration();
+    assert.equal(useStudio.getState().currentCalibration.locked, false);
+    assert.match(useStudio.getState().calibrationError ?? "", /not confirmed as current/);
+
+    useStudio.getState().setTool("length");
+    useStudio.getState().addPoint({ x: 0, y: 0 });
+    useStudio.getState().addPoint({ x: 10, y: 0 });
+    useStudio.getState().commitPending();
+    assert.equal(useStudio.getState().job.runs.length, 0);
+    assert.match(useStudio.getState().calibrationError ?? "", /not confirmed as current/);
+  });
+
   it("requires explicit resolution before conflicting candidates can be locked", () => {
     useStudio.getState().ingestCalibrationCandidate(declared("declared", 0.1));
     useStudio.getState().ingestCalibrationCandidate({

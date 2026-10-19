@@ -192,6 +192,9 @@ export function sourceBoundCalibrationIssue(
   calibration: Calibration | null | undefined,
   expected: { sheet: number; documentId: string; sourceSha256: string },
 ): string | null {
+  if (calibration?.conflict) {
+    return "Calibration candidates conflict; select one explicitly before measuring.";
+  }
   const candidate = calibration?.candidates.find((entry) => entry.id === calibration.selectedCandidateId);
   if (!calibration?.locked || calibration.coordinateSpace !== "source-page-v1" || !candidate) {
     return "Lock a calibration tied to the active source drawing and sheet.";

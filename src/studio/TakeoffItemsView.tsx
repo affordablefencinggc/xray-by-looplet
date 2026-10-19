@@ -10,6 +10,7 @@ import type {
 } from "./takeoffItems.ts";
 import type { TakeoffSourceTarget } from "./takeoffSourceLink.ts";
 import type { ModelPartAssociationState } from "./takeoffModelPartAssociation.ts";
+import type { CalibrationLineage } from "./calibrationRevision.ts";
 
 const KIND_LABEL: Record<MeasurementKind, string> = { length: "Length (m)", area: "Area (m²)", count: "Count (ea)" };
 const ENTITY_LABEL: Record<MeasurementEntityType, string> = {
@@ -34,10 +35,22 @@ function format(quantity: number, unit: string): string {
   return unit === "ea" ? String(Math.round(quantity)) : quantity.toFixed(2);
 }
 
+function calibrationLineageLabel(lineage: CalibrationLineage): string {
+  if (lineage.state === "conflict") return "Scale conflict · paused";
+  if (lineage.state === "stale") return "Lineage issue · paused";
+  if (lineage.state === "locked" && lineage.measurementIssue) return "Calibration issue · paused";
+  if (lineage.status === "sample") return "Sample · illustrative";
+  if (lineage.state === "locked") return lineage.status === "current" ? "Locked · current issue" : "Locked · unregistered issue";
+  if (lineage.state === "unlocked") return "Calibration unlocked";
+  if (lineage.state === "uncalibrated") return "Not calibrated";
+  return "Calibration unavailable";
+}
+
 export type TakeoffItemsViewProps = {
   items: readonly TakeoffItem[];
   totals: TakeoffTotals;
   measurements: readonly TakeoffMeasurement[];
+  calibrationLineages: ReadonlyMap<number, CalibrationLineage>;
   sourceLinks: ReadonlyMap<string, TakeoffSourceTarget>;
   modelParts: readonly SourceModelPartOption[];
   sourceModel: PublishedSourceModel | null;
@@ -70,7 +83,7 @@ export type ModelPartAssociationDisplay = Pick<TakeoffModelPartAssociation,
  * as the rest of the studio; this view adds nothing of its own.
  */
 export function TakeoffItemsView(props: TakeoffItemsViewProps) {
-  const { items, totals, measurements, sourceLinks, modelParts, sourceModel, modelPartAssociations, drawingName, sourceNavigationStatus, error } = props;
+  const { items, totals, measurements, calibrationLineages, sourceLinks, modelParts, sourceModel, modelPartAssociations, drawingName, sourceNavigationStatus, error } = props;
   const [name, setName] = useState("");
   const [kind, setKind] = useState<MeasurementKind>("length");
   const [waste, setWaste] = useState("0");
@@ -196,13 +209,14 @@ export function TakeoffItemsView(props: TakeoffItemsViewProps) {
         ) : (
           <div className="takeoff-measurements-table-scroll" role="region" aria-label="Measurements table" tabIndex={0}>
             <table className="takeoff-items-table takeoff-measurements-table">
-              <thead><tr><th>Measurement</th><th>Sheet</th><th>Quantity</th><th>Item</th><th>Source</th><th>Model parts</th></tr></thead>
+              <thead><tr><th>Measurement</th><th>Sheet</th><th>Calibration</th><th>Quantity</th><th>Item</th><th>Source</th><th>Model parts</th></tr></thead>
               <tbody>
                 {measurements.map((measurement) => {
                   const compatible = items.filter((item) => item.kind === measurement.kind);
                   const sourceTarget = sourceLinks.get(`${measurement.entityType}:${measurement.entityId}`);
                   const origin = measurement.quantityOrigin ?? "unrecorded";
                   const partLinks = modelPartAssociations.get(`${measurement.entityType}:${measurement.entityId}`) ?? [];
+                  const lineage = calibrationLineages.get(measurement.sheet);
                   return (
                     <tr key={`${measurement.entityType}:${measurement.entityId}`}>
                       <td>
@@ -213,6 +227,15 @@ export function TakeoffItemsView(props: TakeoffItemsViewProps) {
                         <small>{ORIGIN_DETAIL[origin]}</small>
                       </td>
                       <td>{measurement.sheet + 1}</td>
+                      <td className="takeoff-calibration-cell">
+                        {lineage ? <>
+                          <strong>{calibrationLineageLabel(lineage)}</strong>
+                          <small>{lineage.drawingTitle ?? lineage.sourceName ?? "No source"}</small>
+                          <small>{lineage.drawingNumber ? `Drawing ${lineage.drawingNumber}` : "Drawing number not registered"}{lineage.revisionLabel ? ` · Rev ${lineage.revisionLabel}` : " · Rev not registered"}</small>
+                          {lineage.sourceSha256 ? <small>SHA-256 · {lineage.sourceSha256.slice(0, 12)}…</small> : null}
+                          {lineage.measurementIssue ? <small className="takeoff-warning">{lineage.measurementIssue}</small> : null}
+                        </> : <span className="takeoff-muted">Lineage unavailable</span>}
+                      </td>
                       <td className="takeoff-number">
                         {measurement.quantity === null
                           ? <span className="takeoff-warning" title={measurement.reason ?? undefined}>not counted</span>

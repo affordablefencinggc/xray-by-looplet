@@ -62,6 +62,8 @@ import { CONNECTION_SOURCE } from "./construction/connectionTrial";
 import { ALTITUDE_SHA } from "./construction/altitudeTakeoff";
 import { RenderStudio } from "./RenderStudio";
 import { CalibrationPanel } from "./CalibrationPanel";
+import { calibrationLineageForSheet } from "./calibrationRevision.ts";
+import type { CalibrationLineage } from "./calibrationRevision.ts";
 import { DocumentPreview, SourcePageRotationContext } from "./DocumentPreview";
 import { SheetBookmarks } from "./SourceSheetBookmarks";
 import { PhotoEvidencePanel } from "./PhotoEvidencePanel";
@@ -467,6 +469,7 @@ function MeasurePane() {
   const [editMode, setEditMode] = useState<TraceEditMode>("select");
   const [sourceReady,setSourceReady]=useState(false);
   const calibration=s.currentCalibration;
+  const calibrationLineage = calibrationLineageForSheet(s.job, s.sheet);
   const legacyReadOnly=calibration.coordinateSpace !== "source-page-v1" && (calibration.candidates.length>0 || calibration.locked || s.job.runs.some(run=>run.sheet===s.sheet) || s.job.gates.some(gate=>gate.sheet===s.sheet));
   const selectedRunRecord = s.selectedRunId ? s.job.runs.find((run) => run.id === s.selectedRunId) ?? null : null;
   const selectedRun = selectedRunRecord ? editableRun(selectedRunRecord) : null;
@@ -488,7 +491,7 @@ function MeasurePane() {
         <EvidenceHighlightNotice />
         <LineworkStatus />
         {s.historyNote ? <p className="linework-status text-muted" role="status" data-state="history">{s.historyNote}</p> : null}
-        <fieldset className="measure-tools" aria-label="Measurement tools" disabled={!sourceReady || legacyReadOnly || !calibration.locked}>
+        <fieldset className="measure-tools" aria-label="Measurement tools" disabled={!sourceReady || legacyReadOnly || !calibration.locked || Boolean(calibrationLineage.measurementIssue)}>
           <button type="button" className="pill" aria-pressed={s.tool === "length"} onClick={() => s.setTool("length")}>Run <kbd>L</kbd></button>
           <button type="button" className="pill" aria-pressed={s.tool === "area"} onClick={() => s.setTool("area")}>Area <kbd>A</kbd></button>
           <button type="button" className="pill" aria-pressed={s.tool === "count"} onClick={() => s.setTool("count")}>Gate <kbd>C</kbd></button>
@@ -515,6 +518,7 @@ function MeasurePane() {
           <button type="button" className="pill" onClick={() => { s.clearPending(); s.setTool("none"); }}>Cancel</button>
         </fieldset>
         {legacyReadOnly ? <div className="integrity-notice" role="status"><strong>Saved measurements need source-coordinate recovery</strong><span>These older coordinates are preserved read-only. They cannot prove alignment to this source or authorize quantities. Export the current manifest in Proof before a reviewed retrace; automatic conversion is unavailable.</span><button type="button" className="pill" onClick={()=>s.setPane("proof")}>Open Proof for export</button></div> : null}
+        {calibrationLineage.measurementIssue && !legacyReadOnly ? <div className="integrity-notice" role="alert"><strong>Measurement paused · drawing lineage needs attention</strong><span>{calibrationLineage.measurementIssue}</span><button type="button" className="pill" onClick={() => s.setPane("overview")}>Review drawing register</button></div> : null}
         {!legacyReadOnly && !calibration.locked && <div className="integrity-notice" role="status"><strong>Set the scale to start measuring</strong><span>In Calibration, enter a known distance, pick its two endpoints on the plan, then lock the scale. Run and Area will become available.</span></div>}
         {s.calibrationError ? <IntegrityNotice title="Calibration needs attention" message={s.calibrationError} /> : null}
         {s.traceError ? <IntegrityNotice title="Trace needs attention" message={s.traceError} /> : null}
@@ -545,7 +549,7 @@ function MeasurePane() {
         <SourceAreaEditor sourceReady={sourceReady && !legacyReadOnly} editing={editMode === "move"} onEdit={() => { s.setTool("none"); setEditMode("move"); }} />
         <TakeoffItemsPanel />
       </div>
-      <fieldset className="measure-inspector-boundary" disabled={!sourceReady || legacyReadOnly}><MeasureInspector selectedRun={selectedRun} sourceReady={sourceReady} legacyReadOnly={legacyReadOnly} editMode={editMode} onEditModeChange={(mode) => { s.setTool("none"); setEditMode(mode); }} verifiedRunQuantity={selectedRunMeasurement?.quantity ?? null} runQuantityReason={selectedRunMeasurement?.reason ?? null} /></fieldset>
+      <fieldset className="measure-inspector-boundary" disabled={!sourceReady || legacyReadOnly}><MeasureInspector selectedRun={selectedRun} sourceReady={sourceReady} legacyReadOnly={legacyReadOnly} lineage={calibrationLineage} editMode={editMode} onEditModeChange={(mode) => { s.setTool("none"); setEditMode(mode); }} verifiedRunQuantity={selectedRunMeasurement?.quantity ?? null} runQuantityReason={selectedRunMeasurement?.reason ?? null} /></fieldset>
     </div>
   );
 }
@@ -558,7 +562,7 @@ function placedGate(gate: GateRecord): PlacedGate {
   return { ...gate, revision: gate.revision ?? 1, segmentIndex: gate.segmentIndex ?? null, segmentT: gate.segmentT ?? null };
 }
 
-function MeasureInspector({ selectedRun, sourceReady = false, legacyReadOnly = false, editMode, onEditModeChange, verifiedRunQuantity, runQuantityReason }: { selectedRun: EditableFenceRun | null; sourceReady?: boolean; legacyReadOnly?: boolean; editMode: TraceEditMode; onEditModeChange: (mode: TraceEditMode) => void; verifiedRunQuantity?: number | null; runQuantityReason?: string | null }) {
+function MeasureInspector({ selectedRun, sourceReady = false, legacyReadOnly = false, lineage, editMode, onEditModeChange, verifiedRunQuantity, runQuantityReason }: { selectedRun: EditableFenceRun | null; sourceReady?: boolean; legacyReadOnly?: boolean; lineage: CalibrationLineage; editMode: TraceEditMode; onEditModeChange: (mode: TraceEditMode) => void; verifiedRunQuantity?: number | null; runQuantityReason?: string | null }) {
   const s = useStudio();
   const [distanceValue, setDistanceValue] = useState("");
   const [unit, setUnit] = useState<CalibrationInputUnit>("m");
@@ -597,6 +601,7 @@ function MeasureInspector({ selectedRun, sourceReady = false, legacyReadOnly = f
       <CalibrationPanel
         disabled={!sourceReady || legacyReadOnly}
         compatibilityBlocked={legacyReadOnly}
+        lineage={lineage}
         sheetNumber={s.sheet + 1}
         calibration={s.currentCalibration}
         captureActive={Boolean(s.calibrationCapture)}
@@ -667,14 +672,15 @@ function SourceSketchPane() {
   const s = useStudio();
   const [sourceReady, setSourceReady] = useState(false);
   const calibration = s.currentCalibration;
+  const calibrationLineage = calibrationLineageForSheet(s.job, s.sheet);
   const legacyReadOnly = calibration.coordinateSpace !== "source-page-v1" && (calibration.candidates.length > 0 || calibration.locked || s.job.runs.some(run => run.sheet === s.sheet));
   return (
     <>
       <div className="flex gap-2">
-        <button type="button" className="pill" disabled={!sourceReady || legacyReadOnly || !calibration.locked} aria-pressed={s.tool === "sketch"} onClick={() => s.setTool("sketch")}>
+        <button type="button" className="pill" disabled={!sourceReady || legacyReadOnly || !calibration.locked || Boolean(calibrationLineage.measurementIssue)} aria-pressed={s.tool === "sketch"} onClick={() => s.setTool("sketch")}>
           Manual layer
         </button>
-        <button type="button" className="pill" disabled={!sourceReady || legacyReadOnly || !calibration.locked} onClick={() => s.commitPending()}>
+        <button type="button" className="pill" disabled={!sourceReady || legacyReadOnly || !calibration.locked || Boolean(calibrationLineage.measurementIssue)} onClick={() => s.commitPending()}>
           Commit trace <kbd className="ml-1 text-[9px] opacity-70 font-mono bg-white/10 px-1 py-0.5 rounded">Enter</kbd>
         </button>
         <button type="button" className="pill" onClick={() => s.clearPending()}>
@@ -686,6 +692,7 @@ function SourceSketchPane() {
         <CadViewScaleAction />
         <EvidenceHighlightNotice />
       {(!calibration.locked || legacyReadOnly) && <div className="integrity-notice" role="status"><strong>Calibrate this source before drawing</strong><span>Sketch points use the original page coordinates and its locked scale.</span><button type="button" className="pill" onClick={() => s.setPane("measure")}>Open Measure to calibrate</button></div>}
+      {calibrationLineage.measurementIssue && !legacyReadOnly && <div className="integrity-notice" role="alert"><strong>Sketching paused · drawing lineage needs attention</strong><span>{calibrationLineage.measurementIssue}</span><button type="button" className="pill" onClick={() => s.setPane("overview")}>Review drawing register</button></div>}
       {s.calibrationError && <IntegrityNotice title="Calibration needs attention" message={s.calibrationError} />}
       <SheetBookmarks />
       <DocumentPreview binary={s.activePlanBinary} pageIndex={s.sheet} className="measure-document-preview" zoom={s.zoom2d} pan={s.pan2d} showSource={s.showSrc} onSourceReady={setSourceReady}>

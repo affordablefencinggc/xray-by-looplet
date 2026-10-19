@@ -7,6 +7,7 @@ import type { ModelPartAssociationDisplay } from "./TakeoffItemsView";
 import type { TakeoffMeasurement } from "./takeoffItems.ts";
 import type { SourceModelPartOption } from "./SourceModelPartsContext.tsx";
 import { getModelPartAssociationState, modelPartExportReferences } from "./takeoffModelPartAssociation.ts";
+import { calibrationLineageForSheet } from "./calibrationRevision.ts";
 import {
   resolveTakeoffSourceTarget,
   sameTakeoffSourceTarget,
@@ -59,6 +60,10 @@ export function TakeoffItemsPanel() {
   );
   const measurements = useMemo(() => listTakeoffMeasurements(job, { sourceReady }), [job, sourceReady]);
   const totals = useMemo(() => computeTakeoffTotals(job, measurements), [job, measurements]);
+  const calibrationLineages = useMemo(() => new Map(
+    [...new Set(measurements.map((measurement) => measurement.sheet))]
+      .map((sheet) => [sheet, calibrationLineageForSheet(job, sheet)] as const),
+  ), [job, measurements]);
   const drawingName = document?.name ?? job.name;
   const activeSource: ActiveSourceIdentity = {
     projectId: activePlanProjectId,
@@ -218,6 +223,7 @@ export function TakeoffItemsPanel() {
       items={job.takeoffItems ?? []}
       totals={totals}
       measurements={measurements}
+      calibrationLineages={calibrationLineages}
       sourceLinks={sourceLinks}
       modelParts={sourceModel?.parts ?? []}
       sourceModel={sourceModel}
