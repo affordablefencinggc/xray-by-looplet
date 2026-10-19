@@ -1,0 +1,31 @@
+{
+  "schema": "xray.d02-sheet-rename.browser-proof/v1",
+  "result": "pass",
+  "fixturePolicy": "Synthetic SVG only; dedicated isolated browser session and fresh project.",
+  "fixture": {
+    "name": "Synthetic-Sheet-Source.svg",
+    "pages": 1,
+    "sha256": "2768958bfef2955d0aea86d7dcc34d98afaf2f52c8246df364e6e116a58802ca",
+    "projectId": "job-1f6a8385-8667-485b-a847-998bbb6b3993",
+    "documentId": "document-e5e310a9-9727-4d25-848d-93c0675bf668"
+  },
+  "checks": [
+    { "id": "rename-through-sheet-manager", "pass": true, "name": "Ground floor plan", "discipline": "Architecture" },
+    { "id": "workspace-labels-update", "pass": true, "headingAndLeftRail": "Ground floor plan" },
+    { "id": "source-page-number-stays-fixed", "pass": true, "originalPage": 1 },
+    { "id": "source-and-project-identity-survive-reload", "pass": true, "sameDocument": true, "sameSha256": true, "sameProject": true },
+    { "id": "saved-view-remains-on-source-page", "pass": true, "savedViews": 1, "sameBookmarkId": true },
+    { "id": "browser-errors", "pass": true, "consoleErrors": 0, "pageErrors": 0 }
+  ],
+  "captures": [
+    "01-before-rename.png",
+    "02-renamed-before-reload.png",
+    "03-after-reload.png"
+  ],
+  "runnerReports": [
+    "browser-run/setup-runner-report.json",
+    "browser-run/rename-runner-report.json",
+    "browser-run/reload-runner-report.json"
+  ],
+  "notes": "The browser phase used the Sheet manager UI for rename. Import/setup and the page-indexed evidence fixture were created only inside the isolated synthetic session. Source identity was compared before and after reload."
+}

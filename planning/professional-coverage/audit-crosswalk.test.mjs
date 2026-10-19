@@ -190,17 +190,19 @@ test("generated crosswalk preserves catalogue requirement IDs and assessment sta
   assert.equal(JSON.stringify(generated.auditAlignment).includes("D-01"), false);
 });
 
-test("document rows with removed assessment rationale stay not-assessed until fresh row-specific review", () => {
+test("document rows without current row-specific evidence stay not-assessed", () => {
   const generatedItems = generated.categories.flatMap((category) => category.items);
   const documentItems = new Map(generatedItems.filter((item) => item.id.startsWith("D-")).map((item) => [item.id, item]));
-  for (const id of [...Array.from({ length: 8 }, (_, i) => `D-${String(i + 1).padStart(2, "0")}`), ...Array.from({ length: 6 }, (_, i) => `D-${String(i + 10).padStart(2, "0")}`)]) {
+  assert.equal(documentItems.get("D-02")?.state, "verified");
+  assert.equal(documentItems.get("D-02")?.checked, true);
+  for (const id of [...Array.from({ length: 8 }, (_, i) => `D-${String(i + 1).padStart(2, "0")}`).filter((id) => id !== "D-02"), ...Array.from({ length: 6 }, (_, i) => `D-${String(i + 10).padStart(2, "0")}`)]) {
     const item = documentItems.get(id);
     assert.equal(item?.state, "not-assessed", `${id} must not be reported as a gap without current row-specific evidence`);
     assert.equal(item?.checked, false, `${id} stays unchecked pending fresh acceptance evidence`);
     assert.equal(item?.name, categories.find((category) => category.id === "D")?.items.find((candidate) => candidate.id === id)?.name);
     assert.match(documentItems.get(id)?.assessmentText ?? "", /review reset 2026-10-19/i);
   }
-  assert.ok(reportHtml.includes("14</strong><span>Not assessed</span>"));
+  assert.ok(reportHtml.includes("13</strong><span>Not assessed</span>"));
   assert.doesNotMatch(checklistText, /\*\*D-\d{2} Evidence removed\*\*/);
 });
 
@@ -242,11 +244,11 @@ test("generated A–Z report keeps all rows and displays only reviewed verified 
   const provenanceRow = generatedItems.find((item) => item.id === "T-12");
 
   assert.equal(generatedItems.length, 375);
-  assert.equal(verified.length, 8);
-  assert.deepEqual(checked.map((item) => item.id).sort(), ["B-01", "B-07", "B-10", "D-09", "Q-03", "T-01", "T-10", "T-13"]);
+  assert.equal(verified.length, 10);
+  assert.deepEqual(checked.map((item) => item.id).sort(), ["B-01", "B-07", "B-10", "D-02", "D-09", "Q-03", "T-01", "T-09", "T-10", "T-13"]);
   assert.ok(checked.every((item) => item.state === "verified"));
-  assert.ok(reportHtml.includes("<strong>8</strong><span>Acceptance rows checked</span>"));
-  assert.ok(reportHtml.includes("<strong>8</strong><span>Rows assessed as verified</span>"));
+  assert.ok(reportHtml.includes("<strong>10</strong><span>Acceptance rows checked</span>"));
+  assert.ok(reportHtml.includes("<strong>10</strong><span>Rows assessed as verified</span>"));
   assert.ok(reportHtml.includes("A checked row has current evidence for its full acceptance criteria"));
   assert.equal(revisionRow?.checked, true);
   assert.equal(revisionRow?.state, "verified");
@@ -255,7 +257,7 @@ test("generated A–Z report keeps all rows and displays only reviewed verified 
     assert.equal(row?.checked, false, `${id} stays open until its row-specific acceptance passes`);
     assert.equal(row?.state, "partial", `${id} has a named remaining acceptance boundary`);
   }
-  assert.equal(validation.verifiedRequirements, 8);
+  assert.equal(validation.verifiedRequirements, 10);
   const reconciliationRow = generatedItems.find((item) => item.id === "T-13");
   assert.equal(reconciliationRow?.checked, true);
   assert.equal(reconciliationRow?.state, "verified");
