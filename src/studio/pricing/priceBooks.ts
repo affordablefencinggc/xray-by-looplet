@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { issuedQuoteSchema, quoteRate } from "./quoteRecord.ts";
 import { fencingStockRulesSchema } from "../fencingStockContract.ts";
+import { normalizeMaterialQuantity } from "./unitNormalization.ts";
 
 export const PRICE_CSV_LIMIT = 2 * 1024 * 1024;
 export const PRICE_LIBRARY_LIMIT = 4 * 1024 * 1024;
@@ -22,7 +23,7 @@ export type PriceMetadata = z.infer<typeof priceMetadataSchema>;
 export const priceRowSchema = z.object({
   sourceLine: z.number().int().positive(),
   stockCode: z.string().trim().max(100), description: z.string().trim().min(1).max(300),
-  unit: z.string().trim().min(1).max(40), rate: z.number().finite().nonnegative().max(1e9).refine(v => Number(v.toFixed(6)) === v, "Rate supports up to six decimal places."),
+  unit: z.string().min(1).max(40).refine(value => value.trim().length > 0, "Supplier unit is required."), rate: z.number().finite().nonnegative().max(1e9).refine(v => Number(v.toFixed(6)) === v, "Rate supports up to six decimal places."),
 }).strict();
 export type PriceRow = z.infer<typeof priceRowSchema>;
 const column = z.number().int().min(0).max(39);
@@ -58,16 +59,22 @@ const revisionSchema = z.object({ ...priceImportSchema.shape, revision: z.number
     if (!parsed.success) for (const issue of parsed.error.issues) ctx.addIssue({ code: "custom", message: issue.message }); });
 const bomKey = z.string().trim().min(1).max(500);
 const decimalFactor = z.string().regex(/^(?:0|[1-9]\d{0,9})(?:\.\d{1,6})?$/, "Use a decimal factor with up to six decimal places.").refine(v => Number(v) > 0 && Number(v) <= 1e6, "Factor must be greater than zero.");
+const packContentsSchema = z.object({ quantity: z.string().regex(/^(?:0|[1-9]\d{0,17})(?:\.\d{1,12})?$/).refine(value => /[1-9]/.test(value), "Pack contents must be greater than zero."), unit: z.string().trim().min(1).max(40) }).strict();
+export const unitNormalizationSchema = z.object({ schema: z.literal("xray.unit-normalization/v1"),
+  materialPackContents: packContentsSchema.optional(), ratePackContents: packContentsSchema.optional() }).strict();
+const requireOneConversionBasis = <T extends { factor?: string; normalization?: unknown }>(value: T, ctx: z.RefinementCtx) => {
+  if (Boolean(value.factor) === Boolean(value.normalization)) ctx.addIssue({ code: "custom", message: "Store either a legacy factor or an explicit dimensional normalization basis." });
+};
 /** Maps one material-register item (item code, or group key when uncoded) to a saved rate. */
 export const bomMappingSchema = z.object({ key: bomKey, bookId: z.string().uuid(), bookRevision: z.number().int().positive(), sourceLine: z.number().int().positive(),
-  factor: decimalFactor, rounding: z.enum(["exact", "up"]) }).strict();
+  factor: decimalFactor.optional(), normalization: unitNormalizationSchema.optional(), rounding: z.enum(["exact", "up"]) }).strict().superRefine(requireOneConversionBasis);
 export type BomMapping = z.infer<typeof bomMappingSchema>;
 export const bomNoRateSchema = z.object({ key: bomKey, commitRevision: z.number().int().positive(),
   description: z.string().min(1).max(500), quantity: z.string().regex(/^(?:0|[1-9]\d*)(?:\.\d+)?$/), unit: z.string().min(1).max(20),
   reason: z.string().trim().min(1).max(1000), reviewedAt: z.string().datetime() }).strict();
 /** A worksheet line whose quantity is derived from a committed material-register line. */
 const bomLinkSchema = z.object({ key: bomKey, commitRevision: z.number().int().positive(), bomQuantity: z.string().regex(/^(?:0|[1-9]\d*)(?:\.\d+)?$/), unit: z.string().min(1).max(20),
-  factor: decimalFactor, rounding: z.enum(["exact", "up"]) }).strict();
+  factor: decimalFactor.optional(), normalization: unitNormalizationSchema.optional(), rounding: z.enum(["exact", "up"]) }).strict().superRefine(requireOneConversionBasis);
 export const priceBookLibrarySchema = z.object({
   schema: z.literal("xray.price-books/v1"), jobId: z.string().min(1).max(200), revision: z.number().int().nonnegative(),
   books: z.array(z.object({ id: z.string().uuid(), name: z.string().trim().min(1).max(120), archived: z.boolean(),
@@ -266,7 +273,11 @@ export function pricedWorksheetCsv(library: PriceBookLibrary) {
     ...library.worksheet.map(line => { const r = resolvePricedLine(library, line), m = r.revision.metadata;
       return [r.row.description, r.row.stockCode, line.quantity, r.row.unit, quoteRate(r.row.rate), r.amount, m.currency, m.taxBasis, m.taxPercent, m.amountDecimals, m.supplier, m.effectiveDate,
         r.book.name, line.bookRevision, r.outdated ? "yes" : "no", m.sourceReference, r.revision.source.fileName, r.revision.source.sha256, line.sourceLine, library.jobId, line.addedAt, r.revision.source.worksheet ?? "", r.revision.source.headerRow ?? "",
-        line.bom ? `material register ${line.bom.commitRevision}: ${line.bom.key} ${line.bom.bomQuantity} ${line.bom.unit} x ${line.bom.factor}${line.bom.rounding === "up" ? " rounded up" : ""}` : "entered"]; })].map(row => row.map(cell).join(",")).join("\r\n") + "\r\n";
+        line.bom ? line.bom.normalization ? (() => {
+          const basis = normalizeMaterialQuantity({ quantity: line.bom!.bomQuantity, materialUnit: line.bom!.unit, supplierUnit: r.row.unit,
+            normalization: line.bom!.normalization!, rounding: line.bom!.rounding });
+          return `material register ${line.bom!.commitRevision}: ${line.bom!.key}; ${basis.basis}`;
+        })() : `material register ${line.bom.commitRevision}: ${line.bom.key} ${line.bom.bomQuantity} ${line.bom.unit} x ${line.bom.factor ?? "?"}${line.bom.rounding === "up" ? " rounded up" : ""} (legacy factor; dimensional basis not recorded)` : "entered"]; })].map(row => row.map(cell).join(",")).join("\r\n") + "\r\n";
 }
 export function priceRevisionCsv(book: PriceBook, revisionNumber: number) {
   const r = book.revisions.find(v => v.revision === revisionNumber);

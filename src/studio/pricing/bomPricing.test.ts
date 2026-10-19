@@ -74,7 +74,7 @@ test("mapped materials price themselves and a new material commit updates the sa
   assert.equal(pricedWorksheetTotals(revised.library)[0].amount, "1661.50"); // 55.50 + 1104 + 222 + 280
   assert.equal(revised.library.revision, first.library.revision + 1);
   const csv = pricedWorksheetCsv(revised.library);
-  assert.ok(csv.includes('"material register 2: TP-PALING 368 ea x 1"')); assert.ok(csv.includes('"entered"'));
+  assert.ok(csv.includes('"material register 2: TP-PALING 368 ea x 1 (legacy factor; dimensional basis not recorded)"')); assert.ok(csv.includes('"entered"'));
 });
 
 test("an unchanged register is a no-op, and removed materials or mappings drop their linked line", () => {

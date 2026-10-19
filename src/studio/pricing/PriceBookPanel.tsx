@@ -17,6 +17,7 @@ import type { BomBuildRequest } from "../bomContract.ts";
 import { buildFencingStockPlan, type FencingStockPlan } from "../fencingStock.ts";
 import type { FencingStockRule } from "../fencingStockContract.ts";
 import { FencingStockPanel } from "../FencingStockPanel.tsx";
+import { isPackUnit, normalizeMaterialQuantity, type UnitNormalization } from "./unitNormalization.ts";
 
 /** Committed material-register lines offered to the worksheet; `current` is false once the takeoff changed after the build. */
 export type PriceBookBomSource = BomPricingSource & { current: boolean };
@@ -113,11 +114,11 @@ export function PriceBookPanel({ jobId, onSessionChange, bom: materialBom = null
     } catch (error) { setNotice(priceBookError(error)); }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [bomSignature, value?.revision, busy]);
-  function saveMapping(key: string, rate: string, factor: string, roundUp: boolean, reason: string) {
+  function saveMapping(key: string, rate: string, normalization: UnitNormalization, roundUp: boolean, reason: string) {
     if (!value || !bom) return;
     try {
       const [bookId, revision, sourceLine] = rate.split("|");
-      const mapped = rate ? setBomMapping(value, { key, bookId, bookRevision: Number(revision), sourceLine: Number(sourceLine), factor: factor.trim() || "1", rounding: roundUp ? "up" : "exact" })
+      const mapped = rate ? setBomMapping(value, { key, bookId, bookRevision: Number(revision), sourceLine: Number(sourceLine), normalization, rounding: roundUp ? "up" : "exact" })
         : reason.trim() ? setBomNoRate(value, bom, key, reason) : clearBomMapping(value, key);
       const synced = bom.current ? syncBomPricedLines(mapped, bom).library : mapped;
       void save(priceBookLibrarySchema.parse({ ...synced, revision: value.revision + 1 }), rate ? `${key} priced from the material register.` : reason.trim() ? `${key}: no-rate reason saved for register ${bom.commitRevision}.` : `${key} is no longer priced from the material register.`);
@@ -223,7 +224,12 @@ export function PriceBookPanel({ jobId, onSessionChange, bom: materialBom = null
         <div className="price-actions"><button className="pill primary" disabled={disabled || !amount} onClick={() => { if (value && selection) { try { void save(addPricedLine(value, selection.bookId, selection.revision, selection.sourceLine, quantity), "Reviewed rate applied to the priced worksheet.").then(ok => { if (ok) setSelection(null); }); } catch (error) { setNotice(priceBookError(error)); } } }}><Plus size={16} />Add reviewed priced line</button><button className="pill" onClick={() => setSelection(null)}>Cancel line</button></div>
       </div>}
       {!value?.worksheet.length && <div className="price-empty"><h3>No priced lines yet</h3><p>Open a price book in the library and choose Use rate. You will review the quantity and amount before adding it.</p><button className="pill" onClick={() => setTab("library")}>Browse price books</button></div>}
-      {value?.worksheet.map(line => { const resolved = resolvePricedLine(value, line); return <article className="price-book-card" key={line.id}><h3>{resolved.row.description}</h3><p>{line.quantity} {resolved.row.unit} × {quoteRate(resolved.row.rate)} = <strong>{resolved.revision.metadata.currency} {resolved.amount}</strong> · {taxLabel(resolved.revision.metadata.taxBasis)}</p><p className="price-help">{resolved.book.name} · revision {line.bookRevision} · source line {line.sourceLine} · {resolved.revision.metadata.supplier} · effective {resolved.revision.metadata.effectiveDate}</p><p className="price-help">{resolved.revision.metadata.sourceReference}</p>{resolved.outdated && <p>Newer pricing is available. This applied line retains its original rate.</p>}{line.bom ? <p className="price-help" data-bom-linked={line.bom.key}>From material register {line.bom.commitRevision}: {line.bom.key} {line.bom.bomQuantity} {line.bom.unit} × {line.bom.factor}{line.bom.rounding === "up" ? ", rounded up" : ""}. Change or clear its mapping above to change this line.</p> : <details><summary>Remove this priced line</summary><p>This removes the worksheet line. The source price book remains.</p><button className="pill" disabled={disabled} onClick={() => { try { void save(removePricedLine(value, line.id), "Priced line removed; source rates preserved."); } catch (error) { setNotice(priceBookError(error)); } }}>Confirm remove priced line</button></details>}</article>; })}
+      {value?.worksheet.map(line => { const resolved = resolvePricedLine(value, line); let basis = "";
+        if (line.bom?.normalization) try { basis = normalizeMaterialQuantity({ quantity: line.bom.bomQuantity, materialUnit: line.bom.unit, supplierUnit: resolved.row.unit,
+          normalization: line.bom.normalization, rounding: line.bom.rounding }).basis; }
+        catch { basis = "Saved conversion basis no longer matches the source units; review this mapping."; }
+        return <article className="price-book-card" key={line.id}><h3>{resolved.row.description}</h3><p>{line.quantity} {resolved.row.unit} × {quoteRate(resolved.row.rate)} = <strong>{resolved.revision.metadata.currency} {resolved.amount}</strong> · {taxLabel(resolved.revision.metadata.taxBasis)}</p><p className="price-help">{resolved.book.name} · revision {line.bookRevision} · source line {line.sourceLine} · {resolved.revision.metadata.supplier} · effective {resolved.revision.metadata.effectiveDate}</p><p className="price-help">{resolved.revision.metadata.sourceReference}</p>{resolved.outdated && <p>Newer pricing is available. This applied line retains its original rate.</p>}{line.bom ? <p className="price-help" data-bom-linked={line.bom.key}>{line.bom.normalization ? <>Material register {line.bom.commitRevision}: {line.bom.key}. Dimensional basis: {basis}</> : <>Material register {line.bom.commitRevision}: {line.bom.key} {line.bom.bomQuantity} {line.bom.unit} × {line.bom.factor ?? "?"}{line.bom.rounding === "up" ? ", rounded up" : ""}. Legacy factor has no saved dimensional basis; review and re-save the mapping.</>} Change or clear its mapping above to change this line.</p> : <details><summary>Remove this priced line</summary><p>This removes the worksheet line. The source price book remains.</p><button className="pill" disabled={disabled} onClick={() => { try { void save(removePricedLine(value, line.id), "Priced line removed; source rates preserved."); } catch (error) { setNotice(priceBookError(error)); } }}>Confirm remove priced line</button></details>}</article>;
+      })}
     </>}
     <PricingResearchPanel projectId={jobId} />
   </section>;
@@ -242,37 +248,61 @@ function BookCard({ book, disabled, onUse, onSaveName, onArchive }: { book: Pric
   </article>;
 }
 
-function BomPricingSection({ bom, library, disabled, onSave }: { bom: PriceBookBomSource; library: PriceBookLibrary; disabled: boolean; onSave: (key: string, rate: string, factor: string, roundUp: boolean, reason: string) => void }) {
+function BomPricingSection({ bom, library, disabled, onSave }: { bom: PriceBookBomSource; library: PriceBookLibrary; disabled: boolean; onSave: (key: string, rate: string, normalization: UnitNormalization, roundUp: boolean, reason: string) => void }) {
   const options = library.books.filter(book => !book.archived).flatMap(book => { const revision = book.revisions.at(-1)!;
-    return revision.rows.map(row => ({ value: `${book.id}|${revision.revision}|${row.sourceLine}`, label: `${row.stockCode ? `${row.stockCode} · ` : ""}${row.description} · ${quoteRate(row.rate)} ${revision.metadata.currency}/${row.unit} (${book.name})` })); });
+    return revision.rows.map(row => ({ value: `${book.id}|${revision.revision}|${row.sourceLine}`, unit: row.unit,
+      label: `${row.stockCode ? `${row.stockCode} · ` : ""}${row.description} · ${quoteRate(row.rate)} ${revision.metadata.currency}/${row.unit} (${book.name})` })); });
   const mapped = library.bomMappings ?? [];
   const coverage = materialPriceCoverage(library, bom);
   return <div className="price-review" aria-label="Price from material register" data-bom-commit={bom.commitRevision} data-bom-current={bom.current}>
     <h3>Price from material register</h3>
     <p>{coverage.filter(l => l.status === "priced").length} priced · {coverage.filter(l => l.status === "no-rate").length} with a no-rate reason · {coverage.filter(l => l.status === "unreviewed").length} need review. No-rate materials are excluded from the total and listed in the quote.</p>
-    {bom.current ? <p className="price-help">Material register {bom.commitRevision} · {bom.lines.length} lines. Choose a rate for each material once; priced lines update whenever the materials are rebuilt. Factor converts the material unit to the rate unit (for example 1 ÷ 2.4 m lengths).</p>
+    {bom.current ? <p className="price-help">Material register {bom.commitRevision} · {bom.lines.length} lines. Choose a rate for each material once; priced lines update whenever the materials are rebuilt. Units must match by dimension. Pack sizes are never inferred from supplier text; enter each pack’s contents explicitly.</p>
       : <p role="alert">The takeoff changed after material register {bom.commitRevision}. Priced lines still show that register; rebuild the materials to update them.</p>}
     {!options.length && <p>Import a price book first to map materials to rates.</p>}
-    <div className="price-table-wrap"><table className="bom-pricing-table"><thead><tr><th>Material</th><th>Quantity</th><th>Rate</th><th>Factor</th><th><span className="sr-only">Action</span></th></tr></thead><tbody>
+    <div className="price-table-wrap"><table className="bom-pricing-table"><thead><tr><th>Material</th><th>Quantity</th><th>Rate</th><th>Unit conversion basis</th><th><span className="sr-only">Action</span></th></tr></thead><tbody>
       {bom.lines.map(line => { const current = mapped.find(m => m.key === line.key), noRate = library.bomNoRates?.find(n => n.key === line.key), status = coverage.find(l => l.key === line.key)!.status;
         if (line.noRateReason) return <tr key={line.key} data-bom-key={line.key}><td><strong>{line.key}</strong><br />{line.description}</td><td>{line.quantity} {line.unit}</td><td colSpan={3}>No separate rate · {line.noRateReason}</td></tr>;
         return <BomPricingRow key={`${line.key}-${bom.commitRevision}-${JSON.stringify([current, noRate])}`} line={line} options={options} disabled={disabled || !bom.current}
-          reason={noRate?.reason ?? ""} needsReview={status === "unreviewed"} initial={current ? { rate: `${current.bookId}|${current.bookRevision}|${current.sourceLine}`, factor: current.factor, roundUp: current.rounding === "up" } : null} onSave={onSave} />; })}
+          reason={noRate?.reason ?? ""} needsReview={status === "unreviewed"} initial={current ? { rate: `${current.bookId}|${current.bookRevision}|${current.sourceLine}`, factor: current.factor,
+            normalization: current.normalization, roundUp: current.rounding === "up" } : null} onSave={onSave} />; })}
     </tbody></table></div>
   </div>;
 }
 
-function BomPricingRow({ line, options, disabled, initial, reason: savedReason, needsReview, onSave }: { line: PriceBookBomSource["lines"][number]; options: { value: string; label: string }[]; disabled: boolean; reason: string; needsReview: boolean;
-  initial: { rate: string; factor: string; roundUp: boolean } | null; onSave: (key: string, rate: string, factor: string, roundUp: boolean, reason: string) => void }) {
-  const [rate, setRate] = useState(initial?.rate ?? ""), [factor, setFactor] = useState(initial?.factor ?? "1"), [roundUp, setRoundUp] = useState(initial?.roundUp ?? false);
+function BomPricingRow({ line, options, disabled, initial, reason: savedReason, needsReview, onSave }: { line: PriceBookBomSource["lines"][number]; options: { value: string; label: string; unit: string }[]; disabled: boolean; reason: string; needsReview: boolean;
+  initial: { rate: string; factor?: string; normalization?: UnitNormalization; roundUp: boolean } | null; onSave: (key: string, rate: string, normalization: UnitNormalization, roundUp: boolean, reason: string) => void }) {
+  const [rate, setRate] = useState(initial?.rate ?? ""), [normalization, setNormalization] = useState<UnitNormalization>(initial?.normalization ?? { schema: "xray.unit-normalization/v1" }), [roundUp, setRoundUp] = useState(initial?.roundUp ?? false);
   const [reason, setReason] = useState(savedReason);
-  const changed = rate !== (initial?.rate ?? "") || factor !== (initial?.factor ?? "1") || roundUp !== (initial?.roundUp ?? false) || (!rate && (reason !== savedReason || needsReview));
+  const selectedRate = options.find(option => option.value === rate);
+  const activeNormalization: UnitNormalization = { schema: "xray.unit-normalization/v1",
+    ...(isPackUnit(line.unit) && normalization.materialPackContents ? { materialPackContents: normalization.materialPackContents } : {}),
+    ...(selectedRate && isPackUnit(selectedRate.unit) && normalization.ratePackContents ? { ratePackContents: normalization.ratePackContents } : {}) };
+  let preview: ReturnType<typeof normalizeMaterialQuantity> | null = null, conversionError = "";
+  if (selectedRate) try { preview = normalizeMaterialQuantity({ quantity: line.quantity, materialUnit: line.unit, supplierUnit: selectedRate.unit, normalization: activeNormalization, rounding: roundUp ? "up" : "exact" }); }
+  catch (error) { conversionError = error instanceof Error ? error.message : "The unit conversion could not be checked."; }
+  const changed = rate !== (initial?.rate ?? "") || roundUp !== (initial?.roundUp ?? false)
+    || (!!rate && (!initial?.normalization || JSON.stringify(activeNormalization) !== JSON.stringify(initial.normalization)))
+    || (!rate && (reason !== savedReason || needsReview));
+  const setPackContents = (side: "material" | "rate", field: "quantity" | "unit", value: string) => {
+    const key = side === "material" ? "materialPackContents" : "ratePackContents";
+    const current = normalization[key] ?? { quantity: "", unit: "" };
+    setNormalization({ ...normalization, [key]: { ...current, [field]: value } });
+  };
+  const chooseRate = (value: string) => { setRate(value); setNormalization({ schema: "xray.unit-normalization/v1" }); };
+  const packContentsControls = (side: "material" | "rate", contents?: UnitNormalization["materialPackContents"]) => <label className="bom-pack-contents">{side === "material" ? "Material pack contents" : "Supplier pack contents"}<span>
+    <input aria-label={`${side} pack contents quantity for ${line.key}`} inputMode="decimal" value={contents?.quantity ?? ""} disabled={disabled} onChange={event => setPackContents(side, "quantity", event.target.value)} placeholder="Amount per pack" />
+    <select aria-label={`${side} pack contents unit for ${line.key}`} value={contents?.unit ?? ""} disabled={disabled} onChange={event => setPackContents(side, "unit", event.target.value)}><option value="">Choose unit</option><option value="each">each</option><option value="m">m</option><option value="cm">cm</option><option value="mm">mm</option><option value="m²">m²</option><option value="cm²">cm²</option><option value="mm²">mm²</option></select></span></label>;
   return <tr data-bom-key={line.key}><td><strong>{line.key}</strong><br />{line.description}</td><td className="price-scalar">{line.quantity} {line.unit}</td>
-    <td><select aria-label={`Rate for ${line.key}`} value={rate} disabled={disabled} onChange={event => setRate(event.target.value)}><option value="">Not priced</option>{options.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}</select>
+    <td><select aria-label={`Rate for ${line.key}`} value={rate} disabled={disabled} onChange={event => chooseRate(event.target.value)}><option value="">Not priced</option>{options.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}</select>
       {!rate && <label>No-rate reason<input aria-label={`No-rate reason for ${line.key}`} maxLength={1000} value={reason} disabled={disabled} onChange={e => setReason(e.target.value)} placeholder="Why this material is excluded" />{needsReview && <small>Review required for this register.</small>}</label>}</td>
-    <td><input aria-label={`Factor for ${line.key}`} inputMode="decimal" value={factor} disabled={disabled || !rate} onChange={event => setFactor(event.target.value)} />
-      <label className="bom-round-up"><input aria-label={`Round up ${line.key}`} type="checkbox" checked={roundUp} disabled={disabled || !rate} onChange={event => setRoundUp(event.target.checked)} />Round up</label></td>
-    <td><button className="pill" disabled={disabled || !changed || (!rate && !reason.trim() && !initial)} onClick={() => onSave(line.key, rate, factor, roundUp, reason)}>{!rate && !reason.trim() && initial ? "Clear" : "Save"}</button></td></tr>;
+    <td className="bom-conversion-basis">{selectedRate && isPackUnit(line.unit) && packContentsControls("material", normalization.materialPackContents)}
+      {selectedRate && isPackUnit(selectedRate.unit) && packContentsControls("rate", normalization.ratePackContents)}
+      {selectedRate && <label className="bom-round-up"><input aria-label={`Round up ${line.key}`} type="checkbox" checked={roundUp} disabled={disabled} onChange={event => setRoundUp(event.target.checked)} />Round up purchase quantity</label>}
+      {selectedRate && (conversionError ? <small role="alert">{conversionError}</small> : preview && <small data-unit-basis="explicit">{preview.basis}</small>)}
+      {selectedRate && initial?.factor && !initial.normalization && <small role="status">Saved legacy factor ×{initial.factor} has no dimensional basis. Saving replaces it with the explicit conversion shown here.</small>}
+    </td>
+    <td><button className="pill" disabled={disabled || !changed || (!!rate && !preview) || (!rate && !reason.trim() && !initial)} onClick={() => onSave(line.key, rate, activeNormalization, roundUp, reason)}>{!rate && !reason.trim() && initial ? "Clear" : "Save"}</button></td></tr>;
 }
 
 const QUOTE_FROM_KEY = "xray:quote-from:v1";

@@ -1,4 +1,5 @@
 import { priceBookLibrarySchema, priceLineAmount, type BomMapping, type PriceBookLibrary } from "./priceBooks.ts";
+import { normalizeMaterialQuantity } from "./unitNormalization.ts";
 
 /** The committed material-register lines the worksheet may price. Only a current (not invalidated) snapshot is passed. */
 export type BomPricingSource = {
@@ -78,6 +79,21 @@ export function clearBomMapping(library: PriceBookLibrary, key: string): PriceBo
   return priceBookLibrarySchema.parse({ ...current, revision: current.revision + 1, bomMappings: (current.bomMappings ?? []).filter(m => m.key !== key) });
 }
 
+function mappedQuantity(library: PriceBookLibrary, mapping: BomMapping, material: BomPricingSource["lines"][number]) {
+  if (!mapping.normalization) {
+    if (!mapping.factor) throw Error("This saved material mapping has no conversion basis. Review and save it again.");
+    return derivedQuantity(material.quantity, mapping.factor, mapping.rounding);
+  }
+  const rate = library.books.find(book => book.id === mapping.bookId)?.revisions.find(revision => revision.revision === mapping.bookRevision)?.rows.find(row => row.sourceLine === mapping.sourceLine);
+  if (!rate) throw Error("A mapped rate is missing from its price book.");
+  return normalizeMaterialQuantity({ quantity: material.quantity, materialUnit: material.unit, supplierUnit: rate.unit,
+    normalization: mapping.normalization, rounding: mapping.rounding }).quantity;
+}
+
+function mappingBasisLink(mapping: BomMapping) {
+  return mapping.normalization ? { normalization: mapping.normalization } : { factor: mapping.factor! };
+}
+
 /**
  * Brings BOM-linked worksheet lines in line with the current material register and mappings.
  * Manual lines are never touched. A linked line keeps its identity when its quantity or rate changes,
@@ -96,9 +112,9 @@ export function syncBomPricedLines(library: PriceBookLibrary, source: BomPricing
     const mapping = current.bomMappings?.find(m => m.key === line.bom!.key), material = byKey.get(line.bom.key);
     if (!mapping || !material || material.noRateReason) { changes.push({ kind: "removed", key: line.bom.key, quantity: line.quantity }); continue; }
     handled.add(mapping.key);
-    const quantity = derivedQuantity(material.quantity, mapping.factor, mapping.rounding);
+    const quantity = mappedQuantity(current, mapping, material);
     const next = { ...line, bookId: mapping.bookId, bookRevision: mapping.bookRevision, sourceLine: mapping.sourceLine, quantity,
-      bom: { key: mapping.key, commitRevision: source.commitRevision, bomQuantity: material.quantity, unit: material.unit, factor: mapping.factor, rounding: mapping.rounding } };
+      bom: { key: mapping.key, commitRevision: source.commitRevision, bomQuantity: material.quantity, unit: material.unit, ...mappingBasisLink(mapping), rounding: mapping.rounding } };
     if (JSON.stringify(next) !== JSON.stringify(line)) {
       if (quantity !== line.quantity) changes.push({ kind: "updated", key: mapping.key, from: line.quantity, to: quantity });
     }
@@ -107,9 +123,9 @@ export function syncBomPricedLines(library: PriceBookLibrary, source: BomPricing
   for (const mapping of current.bomMappings ?? []) {
     const material = byKey.get(mapping.key);
     if (handled.has(mapping.key) || !material || material.noRateReason) continue;
-    const quantity = derivedQuantity(material.quantity, mapping.factor, mapping.rounding);
+    const quantity = mappedQuantity(current, mapping, material);
     worksheet.push({ id: makeId(), bookId: mapping.bookId, bookRevision: mapping.bookRevision, sourceLine: mapping.sourceLine, quantity, addedAt: now,
-      bom: { key: mapping.key, commitRevision: source.commitRevision, bomQuantity: material.quantity, unit: material.unit, factor: mapping.factor, rounding: mapping.rounding } });
+      bom: { key: mapping.key, commitRevision: source.commitRevision, bomQuantity: material.quantity, unit: material.unit, ...mappingBasisLink(mapping), rounding: mapping.rounding } });
     changes.push({ kind: "added", key: mapping.key, quantity });
   }
   if (JSON.stringify(worksheet) === JSON.stringify(current.worksheet)) return { library: current, changes: [] };
