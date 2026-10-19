@@ -275,7 +275,7 @@ DONE (machine): the immutable project, active-document, source-hash, readiness a
 DONE (tests/build): focused work-packet tests pass 29/29, including project/document/hash/sheet changes at both async boundaries and provider handoff, plus unchanged and source-free success cases. Full `npm run test:src` passes 2,455/2,455 across seven batches; `npm run typecheck`, `npm run build:dev`, and `git diff --check` exit 0.
 Files: `src/studio/assistant/workPacket.ts`, `workPacketRuntime.ts`, `useAssistantChat.ts`, `workPacket.test.ts`, [the SC-03h step record](steps/SC-03h-assistant-stale-model-preparation.md), and `proof/growth/2026-10-19-assistant-stale-model-preparation/evidence/`.
 Limits: tests use synthetic project snapshots and deferred async operations; no live provider/browser journey or customer document was used. This closes only the model-input freshness race; it does not establish provider correctness, engineering/compliance review, production deployment, or native-build status. No A–Z row changed; AF-02 and parent SC-03 remain open.
-Checkpoint: `assistant-preparation-source-scope`.
+Checkpoint: `assistant-preparation-source-scope`, local commit `19dba48915285ab5fd968fdffb58b3a04d27d57b`; Jev precommit receipt: `C:/Users/danie/.codex/reviews/xray-assistant-preparation-source-scope-precommit.receipt.json` (request SHA-256 `7b9a5ca336b10727777566865597c8c5e1b56ad2fe9d882ea523e6e4442133c1`, all five checks approved).
 
 #### SC-04b — Source-revision quantity integrity [verified bounded sub-slice; parent remains open]
 

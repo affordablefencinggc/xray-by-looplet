@@ -35,4 +35,6 @@ The regressions use synthetic project snapshots, fake providers and controlled d
 
 ## Review and commit
 
-This proof and its exact source diff are submitted for Jev review before the scoped local commit. The checkpoint will be committed only after review of the staged snapshot. No push or merge is claimed.
+Jev reviewed and approved the exact staged source and proof snapshot before commit. The local receipt is `C:/Users/danie/.codex/reviews/xray-assistant-preparation-source-scope-precommit.receipt.json` (request SHA-256 `7b9a5ca336b10727777566865597c8c5e1b56ad2fe9d882ea523e6e4442133c1`); all five checks approved: accuracy, requirement coverage, actionability, claims matching evidence, and commit scope.
+
+The checkpoint was committed locally as `19dba48915285ab5fd968fdffb58b3a04d27d57b` (`assistant-preparation-source-scope`). No push or merge is claimed.
