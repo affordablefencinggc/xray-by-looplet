@@ -1197,3 +1197,11 @@ The attached Project-dialog screenshot still differs from the current source-bou
 - Verified 8 checked, 98 partial, 249 gap, 19 dependency-blocked, and 1 failed; 187 explicitly deferred rows. The supplied `catalogue (1).json` is a stale copy with 6 verified and 3 checked; it differs on 11 rows and was not overwritten.
 - Verification: focused tests 15/15; guarded browser run 13/13, zero browser errors; all state filters and Reset checked; desktop and 390×844 screenshots inspected; 8080 route HTTP 200; generated JSON/CSV/validation outputs unchanged.
 - Detailed proof: [SC-01m](proof/growth/2026-10-19-az-status-clarity/SC-01m.md). This is display clarity only; no A–Z row changed state or checked status, and the implementation epic remains open.
+
+## 2026-10-19 — T-09 revision quantity comparison
+
+The source drawing register now reconciles already-recorded takeoff quantities between an explicitly linked prior and current issue. Both source files are re-read from the active project and checked against their SHA-256; every named quantity on both issues, including explicit zeroes, must be reviewed before comparison. The result identifies each issue/hash and displays added, removed, changed, and unchanged quantities for lengths, areas, area-derived perimeters, and counts. Reviewing either issue in Measure preserves the register's current issue. The A–Z now marks T-09 verified; the other requirements are unchanged.
+
+Verification: focused tests 5/5; full source suite 2,502/2,502; typecheck and development build pass; synthetic browser run 28/28 with zero browser errors; desktop and 390px mobile captures inspected; `git diff --check` passes. [T-09 proof](proof/growth/2026-10-19-revision-quantity-comparison/steps/T-09.md) and its linked evidence record the exact scope. This compares measured/assigned quantities only; it does not detect geometry deltas automatically, validate takeoff accuracy, or use a customer plan. Checkpoint `revision-quantity-comparison`.
+
+The regenerated A–Z records 9 verified/checked, 98 partial, 234 gaps, 19 dependency-blocked, 14 not assessed, and 1 failed; 187 rows are explicitly deferred. All 375 Markdown rows match the generated JSON, and the live page's filters and mobile layout pass the recorded browser checks.

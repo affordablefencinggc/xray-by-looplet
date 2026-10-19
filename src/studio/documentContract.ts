@@ -37,6 +37,8 @@ export type ProjectStoredPlanContent = StoredPlanContent & {
 export interface PlanContentStore {
   /** Read from the project's namespace, promoting a legacy row only when it matches this revision exactly. */
   get(projectId: string, expected: DocumentRevision): Promise<ProjectStoredPlanContent | null>;
+  /** Read only from the project's namespace without promoting or changing legacy content. */
+  getReadOnly?(projectId: string, expected: DocumentRevision): Promise<ProjectStoredPlanContent | null>;
   /** Add once in this project; exact repeats are no-ops, conflicting reuse is rejected. */
   put(projectId: string, content: StoredPlanContent, beforeWrite?: () => void): Promise<void>;
   /** Remove only this project's document row. */

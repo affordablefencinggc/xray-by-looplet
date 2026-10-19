@@ -149,6 +149,35 @@ export async function persistImportedPlanContent(
   return validated;
 }
 
+/** Load and hash-check one exact project source without migrating or writing storage. */
+export async function readVerifiedProjectPlan(
+  projectId: string,
+  revision: DocumentRevision,
+  store: PlanContentStore = createBrowserPlanStore(),
+): Promise<ImportedPlan> {
+  if (!isValidProjectId(projectId)) throw new Error("Could not verify plan content: the project identity is invalid.");
+  if (!store.getReadOnly) throw new Error("Read-only project plan storage is unavailable in this browser.");
+  const content = await store.getReadOnly(projectId, revision);
+  if (!content || !isProjectStoredPlanContent(content, projectId) || !matchesRevision(content, revision)) {
+    throw new Error("The exact project source bytes are unavailable. Re-import this drawing before comparing revisions.");
+  }
+  const verified = await validateImportedPlan({
+    revision,
+    binary: {
+      documentId: content.documentId,
+      name: content.name,
+      kind: content.kind,
+      mimeType: content.mimeType,
+      sizeBytes: content.sizeBytes,
+      sha256: content.sha256,
+      bytes: new Uint8Array(content.bytes.slice(0)),
+    },
+    takeoff: null,
+    note: "Verified from the project's exact source record without modifying storage.",
+  });
+  return verified;
+}
+
 export async function inspectPlanBytes(
   input: {
     name: string;
@@ -484,6 +513,18 @@ export function createBrowserPlanStore(): PlanContentStore {
   };
 
   return {
+    async getReadOnly(projectId, expected) {
+      if (!isValidProjectId(projectId)) throw new Error("Could not read plan content: the project identity is invalid.");
+      const parsedRevision = documentRevisionSchema.safeParse(expected);
+      if (!parsedRevision.success || !isUsablePlanRevision(parsedRevision.data)) return null;
+      const revision = parsedRevision.data;
+      const scoped = await transact<unknown | undefined>(PLAN_CONTENT_STORE, "readonly", "read", (store, setResult) => {
+        const request = store.get([projectId, revision.id]);
+        request.onsuccess = () => setResult(request.result);
+      });
+      if (scoped === undefined || !isProjectStoredPlanContent(scoped, projectId) || !matchesRevision(scoped, revision)) return null;
+      return { ...scoped, bytes: scoped.bytes.slice(0) };
+    },
     async get(projectId, expected) {
       if (!isValidProjectId(projectId)) throw new Error("Could not read plan content: the project identity is invalid.");
       const parsedRevision = documentRevisionSchema.safeParse(expected);

@@ -1,0 +1,35 @@
+{
+  "model": "jev-latest",
+  "state": {
+    "user_request": "The user says the A–Z coverage page makes it look like nearly every item does not work. Explain what the states mean, report the current counts accurately, point to completed work, and continue the open list by recording the completed revision-quantity comparison.",
+    "proposed_user_report": "The A–Z page is a capability and acceptance roadmap, not a report that the app crashed. Its 375 requirements currently show 9 verified and checked, 98 partial, 234 gaps, 19 dependency-blocked, 14 not assessed, and 1 failed. 187 rows are explicitly deferred to Post-V1. So most benchmark targets remain incomplete: 234 are recorded as absent and 98 still lack full acceptance evidence. Partial, dependency-blocked, and not-assessed do not mean the feature was tested and found broken; gap means the target capability is absent; failed records one acceptance attempt that did not pass. The full completed-work log is COMPLETE-CHECKLIST.md, with the dated narrative in walkthrough.md.\n\nThis turn completed T-09 and checked it in the A–Z: the drawing register compares already-recorded assigned takeoff quantities across linked prior/current issues only after verifying both stored source hashes and explicit review of every named item, including zero quantities. The synthetic live browser run passed 28/28 assertions with no browser errors; the focused suite passed 5/5; the full source suite passed 2,502/2,502; typecheck, development build, and A–Z generated-data/live-page checks passed. The proof uses generated synthetic SVGs. It does not automatically detect drawing-geometry changes or verify takeoff accuracy, and it does not establish whole-app readiness.",
+    "evidence": {
+      "coverage_integrity": "proof/growth/2026-10-19-revision-quantity-comparison/evidence-r4/coverage-integrity.json reports PASS: 375 source rows, 9 checked, 9 verified, 98 partial, 234 gap, 19 dependency-blocked, 14 not-assessed, 1 failed, 187 deferred; all 375 generated JSON rows match checklist state/check values.",
+      "coverage_browser": "proof/growth/2026-10-19-revision-quantity-comparison/evidence-r4/coverage-page-browser-results.json reports 10 passing assertions, HTTP 200, verified and gap filters, T-09 checked, no 390px overflow, zero console/page errors.",
+      "revision_browser": "proof/growth/2026-10-19-revision-quantity-comparison/evidence-r4/browser-results.json reports 28 passing assertions, including exact source hashes, changes across lengths/areas/perimeters/counts, both Measure review actions, preserved current issue, zero browser errors.",
+      "tests": "proof/growth/2026-10-19-revision-quantity-comparison/evidence-r4/focused-tests.log is 5/5; source-tests.log totals 2,502 passed, 0 failed, 0 skipped across seven batches.",
+      "build_checks": "proof/growth/2026-10-19-revision-quantity-comparison/evidence-r4/typecheck.log and build-dev.log exited 0; coverage generation and git diff check exited 0.",
+      "visuals": [
+        "proof/growth/2026-10-19-revision-quantity-comparison/evidence-r4/coverage-summary-desktop.png",
+        "proof/growth/2026-10-19-revision-quantity-comparison/evidence-r4/coverage-summary-mobile.png",
+        "proof/growth/2026-10-19-revision-quantity-comparison/evidence-r4/revision-comparison-desktop.png",
+        "proof/growth/2026-10-19-revision-quantity-comparison/evidence-r4/revision-comparison-mobile-top.png",
+        "proof/growth/2026-10-19-revision-quantity-comparison/evidence-r4/revision-comparison-mobile-bottom.png",
+        "proof/growth/2026-10-19-revision-quantity-comparison/evidence-r4/review-prior-issue-measure.png"
+      ],
+      "checklist": "PROFESSIONAL-A-Z-CHECKLIST.md has T-09 checked as verified with explicit synthetic-only limits; proof/growth/2026-10-19-revision-quantity-comparison/steps/T-09.md records the acceptance.",
+      "completed_work_log": "COMPLETE-CHECKLIST.md and walkthrough.md record T-09 and link the proof."
+    }
+  },
+  "questions": {
+    "final_report": {
+      "type": "choice",
+      "instructions": "Review the exact proposed_user_report for factual accuracy, evidence support, coverage, and useful clarity. Verify that state counts sum to 375; 187 deferred is not described as all open work; partial/blocked/not-assessed are distinguished from broken software; the T-09 implementation is described as comparing recorded takeoff quantities rather than detecting drawing geometry; and the whole-app limitation is explicit. Choose approve, revise, or insufficient_evidence. If revising, identify the exact unsupported claim.",
+      "criteria": {
+        "approve": "Every material statement matches the provided evidence and limitations are clear.",
+        "revise": "At least one material statement needs a specific correction.",
+        "insufficient_evidence": "The supplied evidence cannot assess a material statement; identify what is missing."
+      }
+    }
+  }
+}

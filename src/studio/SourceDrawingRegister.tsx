@@ -1,11 +1,14 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { FencingJob, SourceDrawingRecord, SourceDrawingRevisionEntry } from "./domain.ts";
+import { createBrowserPlanStore, readVerifiedProjectPlan } from "./documents.ts";
 import {
   sourceRevisionEvidenceInventory,
   sourceDrawingRevisionStatus,
   unregisteredSourceDocumentIds,
   type SourceDrawingRegisterCommand,
 } from "./sourceDrawingRegisterModel.ts";
+import { compareRevisionQuantities, type RevisionQuantityComparison } from "./revisionQuantityComparison.ts";
+import { revisionTakeoffAssessment } from "./revisionTakeoffEvidence.ts";
 import "./sourceDrawingRegister.css";
 
 type CommandResult = { ok: boolean; error?: string };
@@ -43,9 +46,10 @@ const revisionStatusLabel = (status: ReturnType<typeof sourceDrawingRevisionStat
   return "Needs review";
 };
 
-export function SourceDrawingRegister({ job, onCommand }: {
+export function SourceDrawingRegister({ job, onCommand, onReviewRevision }: {
   job: FencingJob;
   onCommand: (command: SourceDrawingRegisterCommand, expectedJobId: string, expectedJobRevision: number) => CommandResult;
+  onReviewRevision: (documentId: string) => Promise<void> | void;
 }) {
   const jobRevisionKey = JSON.stringify([job.id, job.revision]);
   const [draftState, setDraftState] = useState({ key: jobRevisionKey, value: blankSourceDraft() });
@@ -82,6 +86,15 @@ export function SourceDrawingRegister({ job, onCommand }: {
     } catch (failure) {
       setFeedback({ jobId: job.id, error: failure instanceof Error ? failure.message : "The source drawing register could not be updated.", message: "" });
       return false;
+    }
+  }
+
+  async function reviewRevision(documentId: string) {
+    setFeedback({ jobId: job.id, error: "", message: "" });
+    try {
+      await onReviewRevision(documentId);
+    } catch (failure) {
+      setFeedback({ jobId: job.id, error: failure instanceof Error ? failure.message : "This drawing issue could not be opened in Measure.", message: "" });
     }
   }
 
@@ -289,17 +302,18 @@ export function SourceDrawingRegister({ job, onCommand }: {
 
         {register.length === 0 ? <p className="sdr-empty">No source drawing families have been registered yet.</p> :
           <div className="sdr-family-list">{register.map((drawing) => (
-            <DrawingFamily key={JSON.stringify([job.id, drawing.id])} drawing={drawing} job={job} onCommand={submitCommand} />
+            <DrawingFamily key={JSON.stringify([job.id, drawing.id])} drawing={drawing} job={job} onCommand={submitCommand} onReviewRevision={reviewRevision} />
           ))}</div>}
       </section>
     </div>
   </section>;
 }
 
-function DrawingFamily({ drawing, job, onCommand }: {
+function DrawingFamily({ drawing, job, onCommand, onReviewRevision }: {
   drawing: SourceDrawingRecord;
   job: FencingJob;
   onCommand: (command: SourceDrawingRegisterCommand, successMessage: string) => boolean;
+  onReviewRevision: (documentId: string) => Promise<void>;
 }) {
   const [identity, setIdentity] = useState({
     title: drawing.title,
@@ -358,17 +372,232 @@ function DrawingFamily({ drawing, job, onCommand }: {
 
     <div className="sdr-revision-list" aria-label={`Issues of ${drawing.title}`}>
       {drawing.revisions.map((revision) => (
-        <RevisionIssue key={JSON.stringify([job.id, revision.documentId])} drawing={drawing} revision={revision} job={job} onCommand={onCommand} />
+        <RevisionIssue key={JSON.stringify([job.id, revision.documentId])} drawing={drawing} revision={revision} job={job} onCommand={onCommand} onReviewRevision={onReviewRevision} />
       ))}
     </div>
+    <RevisionQuantityComparisonPanel drawing={drawing} job={job} onCommand={onCommand} onReviewRevision={onReviewRevision} />
   </article>;
 }
 
-function RevisionIssue({ drawing, revision, job, onCommand }: {
+function RevisionQuantityComparisonPanel({ drawing, job, onCommand, onReviewRevision }: {
+  drawing: SourceDrawingRecord;
+  job: FencingJob;
+  onCommand: (command: SourceDrawingRegisterCommand, successMessage: string) => boolean;
+  onReviewRevision: (documentId: string) => Promise<void>;
+}) {
+  const current = drawing.revisions.find((revision) => revision.documentId === drawing.currentDocumentId) ?? null;
+  const ancestors: SourceDrawingRevisionEntry[] = [];
+  const byId = new Map(drawing.revisions.map((revision) => [revision.documentId, revision]));
+  const visited = new Set<string>();
+  let cursor = current?.supersedesDocumentId ?? null;
+  while (cursor && !visited.has(cursor)) {
+    const ancestor = byId.get(cursor);
+    if (!ancestor) break;
+    ancestors.push(ancestor);
+    visited.add(cursor);
+    cursor = ancestor.supersedesDocumentId;
+  }
+  const [baseDocumentId, setBaseDocumentId] = useState(ancestors[0]?.documentId ?? "");
+  const [busyDocumentId, setBusyDocumentId] = useState("");
+  const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
+  const [comparisonState, setComparison] = useState<{ key: string; result: RevisionQuantityComparison } | null>(null);
+  const [coverageDrafts, setCoverageDrafts] = useState<Record<string, { evidenceFingerprint: string; coveredItemIds: string[] }>>({});
+  const comparisonRequest = useRef(0);
+  const firstAncestorDocumentId = ancestors[0]?.documentId ?? "";
+  const jobRevisionKey = `${job.id}:${job.revision}`;
+  const comparisonKey = JSON.stringify([job.id, job.revision, drawing.id, baseDocumentId, current?.documentId ?? null]);
+  const comparisonKeyRef = useRef(comparisonKey);
+  comparisonKeyRef.current = comparisonKey;
+  const comparison = comparisonState?.key === comparisonKey ? comparisonState.result : null;
+
+  useEffect(() => {
+    comparisonRequest.current += 1;
+    setBaseDocumentId(firstAncestorDocumentId);
+    setComparison(null);
+    setError("");
+    setMessage("");
+    setBusyDocumentId("");
+    setCoverageDrafts({});
+    return () => { comparisonRequest.current += 1; };
+  }, [jobRevisionKey, drawing.id, firstAncestorDocumentId, current?.documentId]);
+
+  function invalidateComparison() {
+    comparisonRequest.current += 1;
+    setComparison(null);
+    setError("");
+    setMessage("");
+    setBusyDocumentId("");
+  }
+
+  function toggleCoveredItem(revision: SourceDrawingRevisionEntry, evidenceFingerprint: string, itemId: string, checked: boolean, existingIds: string[]) {
+    setCoverageDrafts((previous) => {
+      const existing = previous[revision.documentId]?.evidenceFingerprint === evidenceFingerprint
+        ? previous[revision.documentId]!.coveredItemIds
+        : existingIds;
+      const next = new Set(existing);
+      if (checked) next.add(itemId);
+      else next.delete(itemId);
+      return { ...previous, [revision.documentId]: { evidenceFingerprint, coveredItemIds: [...next].sort() } };
+    });
+  }
+
+  async function confirmCompleteness(revision: SourceDrawingRevisionEntry, evidenceFingerprint: string, coveredItemIds: string[]) {
+    setError("");
+    setMessage("");
+    invalidateComparison();
+    setBusyDocumentId(revision.documentId);
+    try {
+      const document = job.documents.find((entry) => entry.id === revision.documentId);
+      if (!document || !revision.metadataConfirmed) throw new Error("Confirm the source issue's drawing metadata before reviewing its takeoff.");
+      await readVerifiedProjectPlan(job.id, document);
+      const assessment = revisionTakeoffAssessment(job, drawing.id, revision.documentId);
+      if (assessment.status !== "ready") throw new Error(assessment.reason);
+      if (assessment.evidenceFingerprint !== evidenceFingerprint) throw new Error("This issue's evidence changed while it was being reviewed. Review the updated quantities before confirming.");
+      const requiredIds = assessment.items.map((item) => item.itemId).sort();
+      const submittedIds = [...new Set(coveredItemIds)].sort();
+      if (requiredIds.length === 0) throw new Error("No takeoff items are available to review. Add the project's takeoff items before confirming coverage.");
+      if (JSON.stringify(requiredIds) !== JSON.stringify(submittedIds)) throw new Error("Review and check every takeoff item, including items with an explicit zero quantity.");
+      const saved = onCommand({ type: "confirm-takeoff-completeness", drawingId: drawing.id, documentId: revision.documentId, evidenceFingerprint, coveredItemIds: submittedIds }, "Takeoff completeness confirmed for this exact source issue.");
+      if (!saved) throw new Error("The project changed before the confirmation could be saved. Review the issue again.");
+      setMessage("Takeoff coverage was confirmed against the exact stored drawing and current evidence.");
+    } catch (failure) {
+      setError(failure instanceof Error ? failure.message : "Could not confirm takeoff completeness for this issue.");
+    } finally {
+      setBusyDocumentId("");
+    }
+  }
+
+  async function runComparison() {
+    setError("");
+    setMessage("");
+    setComparison(null);
+    if (!current || !baseDocumentId) {
+      setError("Choose a prior linked issue and a current issue before comparing.");
+      return;
+    }
+    const requestId = ++comparisonRequest.current;
+    const requestKey = comparisonKey;
+    setBusyDocumentId("compare");
+    try {
+      const store = createBrowserPlanStore();
+      const result = await compareRevisionQuantities(job, drawing.id, baseDocumentId, current.documentId, store);
+      if (comparisonRequest.current !== requestId || requestKey !== comparisonKeyRef.current) return;
+      setComparison({ key: requestKey, result });
+    } catch (failure) {
+      if (comparisonRequest.current === requestId && requestKey === comparisonKeyRef.current)
+        setError(failure instanceof Error ? failure.message : "Could not verify both source drawings for comparison.");
+    } finally {
+      if (comparisonRequest.current === requestId && requestKey === comparisonKeyRef.current) setBusyDocumentId("");
+    }
+  }
+
+  if (drawing.revisions.length < 2) return null;
+
+  return <section className="sdr-revision-compare" aria-label={`Revision quantity comparison for ${drawing.title}`}>
+    <header className="sdr-section-heading">
+      <div>
+        <h3>Compare revision quantities</h3>
+        <p>Read-only comparison of measured base quantities between explicitly linked drawing issues.</p>
+      </div>
+    </header>
+    <p className="sdr-guidance">Before comparing, confirm takeoff coverage for both issues after reviewing their source-linked measurements. This confirmation is tied to an evidence fingerprint and becomes stale if the source, geometry, calibration, assignment, item list, or overlap review changes. Waste allowances are excluded.</p>
+
+    <div className="sdr-completeness-list" aria-label="Takeoff review coverage by issue">
+      {drawing.revisions.map((revision) => {
+        const assessment = revisionTakeoffAssessment(job, drawing.id, revision.documentId);
+        const fingerprint = assessment.status === "ready" ? assessment.evidenceFingerprint : null;
+        const savedIds = fingerprint && revision.takeoffCompleteness?.scope === "quantity-v1" && revision.takeoffCompleteness.evidenceFingerprint === fingerprint
+          ? revision.takeoffCompleteness.coveredItemIds ?? []
+          : [];
+        const draft = fingerprint && coverageDrafts[revision.documentId]?.evidenceFingerprint === fingerprint
+          ? coverageDrafts[revision.documentId]!.coveredItemIds
+          : savedIds;
+        const covered = new Set(draft);
+        const allItemsCovered = assessment.status === "ready" && assessment.items.length > 0 && assessment.items.every((item) => covered.has(item.itemId));
+        const confirmed = Boolean(allItemsCovered && fingerprint && revision.takeoffCompleteness?.scope === "quantity-v1" && revision.takeoffCompleteness.evidenceFingerprint === fingerprint && assessment.items.every((item) => (revision.takeoffCompleteness?.coveredItemIds ?? []).includes(item.itemId)));
+        const document = job.documents.find((entry) => entry.id === revision.documentId);
+        const status = sourceDrawingRevisionStatus(drawing, revision.documentId);
+        return <div className="sdr-completeness-row" key={`${revision.documentId}-complete`}>
+          <div className="sdr-completeness-copy">
+            <strong>{revision.revisionLabel || document?.name || "Drawing issue"}</strong>
+            <span>{status === "needs-review" ? "Lineage or metadata needs review" : confirmed ? `Coverage confirmed · ${revision.takeoffCompleteness?.confirmedAt}` : assessment.status === "ready" ? "Review and check every measured or zero-quantity item below." : assessment.reason}</span>
+          </div>
+          {assessment.status === "ready" && <fieldset className="sdr-assessment-items">
+            <legend>Takeoff items · {assessment.items.length}</legend>
+            {assessment.items.length === 0 ? <p className="sdr-evidence-note">No takeoff items are available. Add the project item list before confirming this issue as complete.</p> : assessment.items.map((item) => <label className="sdr-assessment-item" key={item.itemId}>
+              <input
+                type="checkbox"
+                checked={covered.has(item.itemId)}
+                disabled={busyDocumentId !== "" || confirmed}
+                onChange={(event) => toggleCoveredItem(revision, fingerprint!, item.itemId, event.currentTarget.checked, savedIds)}
+              />
+              <span className="sdr-assessment-item-copy"><strong>{item.itemName}</strong><small>{item.kind} · {formatQuantity(item.quantity)} {item.unit} · {item.measurementCount} measured</small></span>
+            </label>)}
+          </fieldset>}
+          {assessment.status === "unavailable" && <p className="sdr-alert" role="status">Coverage review unavailable: {assessment.reason}</p>}
+          <button
+            type="button"
+            className="sdr-secondary sdr-confirm-coverage"
+            disabled={busyDocumentId !== "" || !fingerprint || !revision.metadataConfirmed || !allItemsCovered || confirmed}
+            onClick={() => void confirmCompleteness(revision, fingerprint!, [...covered])}
+          >
+            {busyDocumentId === revision.documentId ? "Verifying source…" : confirmed ? "Takeoff coverage confirmed" : "Confirm reviewed item coverage"}
+          </button>
+        </div>;
+      })}
+    </div>
+
+    {ancestors.length === 0 || !current ? <p className="sdr-empty">Select a current issue with an explicitly linked prior revision to compare their quantities.</p> : <div className="sdr-compare-controls">
+      <label className="sdr-field">
+        <span>Prior issue</span>
+        <select value={baseDocumentId} onChange={(event) => { invalidateComparison(); setBaseDocumentId(event.target.value); }}>
+          {ancestors.map((revision) => {
+            const document = job.documents.find((entry) => entry.id === revision.documentId);
+            return <option key={revision.documentId} value={revision.documentId}>{revision.revisionLabel || document?.name || revision.documentId}</option>;
+          })}
+        </select>
+      </label>
+      <div className="sdr-compare-current"><span>Current issue</span><strong>{current.revisionLabel || job.documents.find((entry) => entry.id === current.documentId)?.name || current.documentId}</strong></div>
+      <button type="button" className="sdr-primary" disabled={busyDocumentId !== "" || ancestors.length === 0 || !ancestors.some((entry) => entry.documentId === baseDocumentId)} onClick={() => void runComparison()}>
+        {busyDocumentId === "compare" ? "Verifying and comparing…" : "Compare quantities"}
+      </button>
+    </div>}
+
+    {error && <p className="sdr-alert" role="alert">{error}</p>}
+    {message && <p className="sdr-message" role="status">{message}</p>}
+    {comparison?.status === "unavailable" && <p className="sdr-alert" role="status">Comparison unavailable: {comparison.reason}</p>}
+    {comparison?.status === "ready" && <div className="sdr-compare-result" role="region" aria-label="Revision quantity comparison result">
+      <p className="sdr-evidence-note">
+        {comparison.base.revisionLabel || comparison.base.name} <code>{comparison.base.documentId} · SHA-256 {comparison.base.sha256}</code>
+        <span aria-hidden="true"> → </span>
+        {comparison.revised.revisionLabel || comparison.revised.name} <code>{comparison.revised.documentId} · SHA-256 {comparison.revised.sha256}</code>
+      </p>
+      <div className="sdr-compare-source-links" aria-label="Review the exact compared source issues">
+        <button type="button" className="sdr-quiet" onClick={() => void onReviewRevision(comparison.base.documentId)}>Review prior issue in Measure · {comparison.base.revisionLabel || comparison.base.name}</button>
+        <button type="button" className="sdr-quiet" onClick={() => void onReviewRevision(comparison.revised.documentId)}>Review current issue in Measure · {comparison.revised.revisionLabel || comparison.revised.name}</button>
+      </div>
+      {comparison.rows.length === 0 ? <p className="sdr-empty">No named takeoff items were recorded in either issue.</p> : <div className="sdr-compare-table-wrap"><table className="sdr-compare-table">
+        <thead><tr><th>Takeoff item</th><th>Prior</th><th>Current</th><th>Change</th><th>Difference</th></tr></thead>
+        <tbody>{comparison.rows.map((row) => <tr key={row.itemId}>
+          <th scope="row">{row.itemName}</th><td data-label="Prior">{formatQuantity(row.before)} {row.unit}</td><td data-label="Current">{formatQuantity(row.after)} {row.unit}</td><td data-label="Change">{row.change}</td><td data-label="Difference">{row.delta > 0 ? "+" : ""}{formatQuantity(row.delta)} {row.unit}</td>
+        </tr>)}</tbody>
+      </table></div>}
+      <p className="sdr-evidence-note">Quantities use the app’s measured takeoff rules and exact source-bound workspaces. This comparison does not certify design compliance or replace a professional drawing review.</p>
+    </div>}
+  </section>;
+}
+
+function formatQuantity(value: number): string {
+  return new Intl.NumberFormat(undefined, { maximumFractionDigits: 3 }).format(value);
+}
+
+function RevisionIssue({ drawing, revision, job, onCommand, onReviewRevision }: {
   drawing: SourceDrawingRecord;
   revision: SourceDrawingRevisionEntry;
   job: FencingJob;
   onCommand: (command: SourceDrawingRegisterCommand, successMessage: string) => boolean;
+  onReviewRevision: (documentId: string) => Promise<void>;
 }) {
   const source = job.documents.find((document) => document.id === revision.documentId);
   const predecessor = revision.supersedesDocumentId
@@ -469,6 +698,7 @@ function RevisionIssue({ drawing, revision, job, onCommand }: {
         <input maxLength={40} value={metadata.issueDateText} onChange={(event) => setMetadata((current) => ({ ...current, issueDateText: event.target.value }))} />
       </label>
       <div className="sdr-issue-actions">
+        <button className="sdr-quiet" type="button" disabled={!source} onClick={() => void onReviewRevision(revision.documentId)}>Review this issue in Measure</button>
         <button className="sdr-secondary" type="submit">Confirm source metadata</button>
         {revision.metadataConfirmed && <button className="sdr-quiet" type="button" onClick={reopenMetadata}>Reopen metadata review</button>}
         <button

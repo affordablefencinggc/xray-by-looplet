@@ -126,6 +126,13 @@ export const sourceDrawingRevisionEntrySchema = z.object({
   metadataConfirmed: z.boolean(),
   /** The earlier source this revision explicitly replaces, if known. */
   supersedesDocumentId: z.string().min(1).max(200).nullable(),
+  /** Operator attestation for a complete takeoff on this exact, fingerprinted issue. */
+  takeoffCompleteness: z.object({
+    scope: z.literal("quantity-v1"),
+    evidenceFingerprint: z.string().regex(/^[a-f0-9]{64}$/),
+    coveredItemIds: z.array(z.string().min(1).max(120)).max(10000),
+    confirmedAt: isoDateTime,
+  }).strict().optional(),
 }).strict();
 
 export const sourceDrawingRecordSchema = z.object({

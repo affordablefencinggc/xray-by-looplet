@@ -275,6 +275,11 @@ function StudioContent() {
             job={s.job}
             onCommand={(command, expectedJobId, expectedJobRevision) =>
               s.updateSourceDrawingRegister(command, expectedJobId, expectedJobRevision)}
+            onReviewRevision={async documentId => {
+              await useStudio.getState().selectDocument(documentId);
+              useStudio.getState().setPane("measure");
+              setProjectMenuOpen(false);
+            }}
           />
           <details className="project-supporting-documents">
             <summary>

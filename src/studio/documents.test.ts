@@ -20,6 +20,7 @@ import {
   inspectPlanBytes,
   persistImportedPlanContent,
   PlanInspectionError,
+  readVerifiedProjectPlan,
   validateImportedPlan,
 } from "./documents.ts";
 
@@ -375,6 +376,25 @@ describe("inspectPlanBytes", () => {
 });
 
 describe("plan source identity protection", () => {
+  it("verifies exact project bytes through a read-only lookup and never migrates legacy content", async () => {
+    await withFakePlanIndexedDb(async (fake) => {
+      const store = createBrowserPlanStore();
+      const original = planContent("readonly-document", "readonly.svg", '<svg xmlns="http://www.w3.org/2000/svg"><path d="M0 0L20 0"/></svg>');
+      const revision = planRevision(original);
+      fake.seedLegacy(original);
+      assert.equal(await store.getReadOnly!(testProjectId, revision), null);
+      assert.equal(fake.scopedRecordCount(), 0, "read-only lookup must not promote an unowned v1 row");
+      assert.ok(fake.legacyRecord(original.documentId), "read-only lookup must preserve the legacy row");
+
+      await store.put(testProjectId, original);
+      const verified = await readVerifiedProjectPlan(testProjectId, revision, store);
+      assert.equal(verified.binary.documentId, original.documentId);
+      assert.equal(verified.binary.sha256, original.sha256);
+      assert.equal(fake.scopedRecordCount(), 1);
+      assert.ok(fake.legacyRecord(original.documentId), "verification must not delete or rewrite the legacy row");
+    });
+  });
+
   it("accepts an identical saved source but rejects conflicting content without replacing it", async () => {
     await withFakePlanIndexedDb(async () => {
       const store = createBrowserPlanStore();
