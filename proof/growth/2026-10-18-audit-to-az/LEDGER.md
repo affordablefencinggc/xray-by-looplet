@@ -100,6 +100,13 @@ Files: `planning/professional-coverage/audit-reference-lock.mjs`, `audit-referen
 Depends on: SC-01h reference index; no A–Z assessment or checkbox changes.
 Checkpoint: `audit-reference-lock` (selected by Codex under Daniel's updated rule).
 
+#### SC-01j — Reassess U-13 sample isolation evidence [partial; no A–Z state changes]
+
+DONE (assessment): U-13 now distinguishes unit-tested active-source/PDF/engine/size/hash gates from existing synthetic browser evidence for source-bound model selection and stale-link behavior. The row remains partial and unchecked; no end-to-end onboarding or new-job isolation journey is claimed.
+DONE (checks): the focused live-trace suite passes 7/7 with no failures or skips; `git diff --check` exits 0. Evidence and step record: `steps/SC-01j.md`, with the prior synthetic browser evidence linked in `steps/SC-04g.md`.
+Limits: this is an evidence wording correction, not new product behavior, a fresh privacy scan, or an A–Z acceptance pass. No customer drawing was inspected.
+Checkpoint: `u13-isolation-evidence-reassessment` (selected by Codex under Daniel's updated naming rule).
+
 ### SC-02 — Persisted top-row layout and assistant seam [done]
 
 DONE (source): rows size to intrinsic content even when the saved height is smaller; the collapse target occupies a 44px row-local column and its chevron is pinned to the collapsed row's right edge. Focused CSS contract tests pass.
