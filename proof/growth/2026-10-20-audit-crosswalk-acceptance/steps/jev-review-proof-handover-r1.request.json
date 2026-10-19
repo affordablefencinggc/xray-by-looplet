@@ -1,0 +1,58 @@
+{
+  "model": "jev-latest",
+  "state": {
+    "user_request": "Commit the completed A–Z audit crosswalk work and provide an exact checkout and handover so the user can take over in the same branch.",
+    "branch": "codex/automatic-live-plan-trace-20261017",
+    "base_commit": "ea04012397cf52a362e1227fd69fe593d1f29ab2",
+    "checkpoint": "audit-crosswalk-proof-handover",
+    "commits": ["ea04012397cf52a362e1227fd69fe593d1f29ab2", "planned explicit-path proof/handover checkpoint"],
+    "proposed_user_report": "Committed the audit crosswalk change and its proof/handover on `codex/automatic-live-plan-trace-20261017`; neither commit was pushed.\n\nThe source checkpoint `ea04012397cf52a362e1227fd69fe593d1f29ab2` strengthens ten missing-acceptance notes and makes the generated denominator use the current requirement count. It changes no A–Z assessment state or checked row. The explicit-path proof/handover checkpoint `audit-crosswalk-proof-handover` contains the SC-01o record, final browser screenshots, ledger/checklist/TODO updates, and takeover instructions.\n\nVerification: generator/report tests passed 19/19; the isolated desktop/tablet browser journey passed 36/36 with zero browser errors. The preview log contains three aborted-request HTTP 500 / `ECONNRESET` entries whose cause is unknown. No production/native build or deployment was run.\n\nThe live A–Z report contains 375 requirements and 68 profiles: 10 verified, 98 partial, 234 gaps, 19 dependency-blocked, 1 failed, 13 not-assessed, and 0 in-progress. `XRAY.EXT.001` (legacy alias F-15) is separate from the A–Z requirements. Older records that count 376 requirements / 11 verified rows are historical and need reconciliation. The crosswalk still has 61 uncovered acceptance gaps and 29 actionable findings without a direct A–Z link; mapping does not prove those product features work.\n\nTakeover checkout:\n```powershell\nSet-Location 'C:\\repos\\xray-engine'\ngit switch codex/automatic-live-plan-trace-20261017\ngit status --short\n```\n\nFull handover: `HANDOVER-TAKEOVER-20261020.md`. The checkout still has unrelated local changes, including modified `LEDGER.json`, `LEDGER.md`, and `proof/master-plan.json`, plus many untracked proof/build artifacts. They were excluded; do not stage everything or reset/clean the checkout. The user's existing preview on port 8080 remains running.",
+    "evidence": {
+      "committed_source": [
+        "planning/professional-coverage/audit-crosswalk-relations.mjs",
+        "planning/professional-coverage/audit-crosswalk.test.mjs",
+        "planning/professional-coverage/generate.mjs",
+        "planning/professional-coverage/public-assets.test.mjs",
+        "public/industry-coverage/catalogue.json",
+        "public/industry-coverage/index.html",
+        "public/industry-coverage/workflows.json"
+      ],
+      "staged_proof_and_handover": [
+        "proof/growth/2026-10-20-audit-crosswalk-acceptance/steps/SC-01o.md",
+        "proof/growth/2026-10-20-audit-crosswalk-acceptance/steps/browser-final/browser-summary.json",
+        "proof/growth/2026-10-20-audit-crosswalk-acceptance/steps/browser-final/screenshots/",
+        "proof/growth/2026-10-20-audit-crosswalk-acceptance/steps/focused-tests-final.log",
+        "proof/growth/2026-10-20-audit-crosswalk-acceptance/steps/generation.log",
+        "proof/growth/2026-10-20-audit-crosswalk-acceptance/steps/status-preservation.log",
+        "proof/growth/2026-10-20-audit-crosswalk-acceptance/steps/diff-check.log",
+        "proof/growth/2026-10-20-audit-crosswalk-acceptance/steps/final-browser-scenario.json",
+        "proof/growth/2026-10-18-audit-to-az/LEDGER.md",
+        "COMPLETE-CHECKLIST.md",
+        "XRAY-TOPDOWN-MINDMAP-TODO.md",
+        "HANDOVER-TAKEOVER-20261020.md"
+      ],
+      "tests": "Focused Node generator/report suite: 19 passed, 0 failed, 0 skipped. git diff --cached --check exits 0.",
+      "browser": "Sanitized result records 36/36 operations PASS and browserErrors []. Checks the 375-row default view; A-01, IND-39, category and verified filters; reset; crosswalk expansion and AF-28 cumulative piece count; tablet overflow and touch target bounds. Preview stderr caveat: three aborted-request HTTP 500 / ECONNRESET entries, cause unestablished.",
+      "current_status": "Current generated catalogue and baseline comparison: 375 rows; 10 verified, 98 partial, 234 gap, 19 dependency-blocked, 1 failed, 13 not-assessed, 0 in-progress; every A–Z row's identity, acceptance, assessment, checked flag, and evidence fields remain byte-equivalent to pre-slice HEAD.",
+      "limitations": [
+        "This changes mapping/report language and a dynamic denominator, not the mapped product capabilities.",
+        "No A–Z requirement checkbox or status changed; 61 uncovered acceptance gaps and 29 findings without direct links remain open.",
+        "Earlier records that count F-15 as an A–Z row are historical; current code identifies it as the legacy alias of separate extension XRAY.EXT.001.",
+        "The browser runner started with sourceTreeClean=false; app source edits under review were present in that working tree and are now committed, but the runner does not hash the complete app tree.",
+        "The preview stderr traces have an unestablished cause; no clean-server-log claim is made.",
+        "No production/native build, deployment, customer plan, engineering approval, or construction-code compliance review is claimed."
+      ]
+    }
+  },
+  "questions": {
+    "delivery": {
+      "type": "choice",
+      "criteria": {
+        "approve": "The proposed report is accurate, actionable, and supported by the staged exact files, source commit, tests, browser summary/screenshots, and current catalogue. It clearly distinguishes the 375 A–Z rows from the separate XRAY.EXT.001 legacy F-15 extension, preserves the 61/29 open crosswalk limits, states the browser preview error caveat, and does not imply implementation completion or a clean source-tree browser bind.",
+        "revise": "A specific material statement is inaccurate or needs correction; identify it and cite the evidence.",
+        "insufficient_evidence": "A material statement cannot be verified from supplied evidence; identify the missing evidence."
+      },
+      "instructions": "Review the exact staged documentation/evidence checkpoint and proposed user report against the listed committed source, generated catalogue, test output, browser summary and screenshots. Choose approve, revise, or insufficient_evidence. Do not infer implementation success from scope mapping."
+    }
+  }
+}

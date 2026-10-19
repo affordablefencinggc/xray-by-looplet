@@ -1,5 +1,17 @@
 # X-Ray takeover handover — 2026-10-20
 
+## Current takeover state — 2026-10-20 (supersedes stale counts below)
+
+The exact checkout and branch remain `C:\repos\xray-engine` and `codex/automatic-live-plan-trace-20261017`. The latest application/report checkpoint is `ea04012397cf52a362e1227fd69fe593d1f29ab2` (`checkpoint: audit-crosswalk-acceptance-coverage`). It is local and has not been pushed.
+
+The current generated A–Z report has **375 requirements and 68 industry profiles**. Its status totals are 10 verified, 98 partial, 234 gap, 19 dependency-blocked, 1 failed, and 13 not-assessed (0 in-progress). `XRAY.EXT.001` (legacy alias F-15) is a separately tracked extension and is excluded from those A–Z totals. Older entries below that say 376 A–Z rows / 11 verified including F-15 are historical and superseded for the current report; reconcile those records while preserving the extension's separate identity. SC-01o did not change any A–Z row status or checkbox.
+
+SC-01o strengthened ten uncovered audit acceptance statements and made the generated report denominator data-driven. It did not implement those product capabilities. The crosswalk still records 61 uncovered acceptance gaps and 29 actionable findings without a direct A–Z link. Current proof and inspected desktop/tablet captures: `proof/growth/2026-10-20-audit-crosswalk-acceptance/steps/SC-01o.md` and `steps/browser-final/`.
+
+Verification: focused generator/report tests **19/19**; isolated browser journey **36/36**, zero browser errors; desktop default/search/profile/status/reset, category navigation, expanded crosswalk and AF-28 cumulative piece wording; tablet no-overflow and touch-target checks. The isolated preview's stderr contains three aborted-request HTTP 500 / `ECONNRESET` traces with unestablished cause. No production/native build or deployment was run. The user's existing preview at port 8080 was left up; the browser run used and stopped its own isolated preview.
+
+The worktree still contains unrelated uncommitted work. Immediately before this handover update, `git status` showed three modified tracked files (`LEDGER.json`, `LEDGER.md`, `proof/master-plan.json`) and 512 untracked status entries. Those were not included in the crosswalk checkpoint; recheck `git status --short` before staging anything. Do not stage all or clean/reset the workspace. The exact proof/handover checkpoint below contains only the listed audit proof and handover paths.
+
 ## Exact checkout
 
 Repository: C:\repos\xray-engine

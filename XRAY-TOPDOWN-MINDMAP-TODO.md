@@ -70,4 +70,11 @@ Parallel execution is frozen in `XRAY-CATERPILLAR-EXECUTION-MAP.md`: three sched
 
 - [ ] Resolve the source of the supplied dark, vertically stacked Project-register appearance. The current source-bound synthetic preview shows compact themed controls, and the standalone `/industry-coverage/index.html` report does not itself render a Project dialog; the supplied screenshot's origin remains unknown. Keep this open until the same running preview is source-bound and the mismatch is explained.
 
+## A–Z crosswalk progress — 2026-10-20
+
+- [x] SC-01o: strengthen ten audit-to-A–Z missing-acceptance statements and remove the fixed report denominator. Proof: `proof/growth/2026-10-20-audit-crosswalk-acceptance/steps/SC-01o.md`; source commit `ea04012397cf52a362e1227fd69fe593d1f29ab2`.
+- The current report contains 375 A–Z requirements and 68 industry profiles. `XRAY.EXT.001` (legacy alias F-15) is a separate extension and is not an A–Z requirement. No A–Z assessment or checkbox changed in SC-01o.
+- Still open: 61 uncovered acceptance gaps and 29 actionable audit findings without direct A–Z links. Next residential-building construction sequence: AF-41 survey/boundary/elevation/setout; AF-42 site preparation and excavation; AF-43 underground services; AF-44 foundations and slab; then AF-45 framing and later vertical/envelope/service/finish stages.
+- Historical audit paragraphs that describe 376 A–Z rows including F-15 need wording reconciliation. Preserve the separate extension identity; do not add an A–Z checkbox for it.
+
 Document status: open (5)

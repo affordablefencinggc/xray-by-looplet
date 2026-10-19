@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "evidenceType": "sanitized-browser-run-summary",
+  "sourceResultSha256": "84932c3cbef71b140f124c780c03764bfae81d6021fe2876376b07f0040c67d7",
+  "scenarioSha256": "e64df0f59a9fed1d35ca37f5f4213505a34e936795cc31154b784aded9c630cd",
+  "browser": "Chrome/155.0.8059.82",
+  "origin": "http://127.0.0.1:8093",
+  "sourceCommitAtRun": "d814fcfae5e4f4fcca6fe3d7b43d0e06c094ad23",
+  "sourceTreeCleanAtRun": false,
+  "plannedOperations": 36,
+  "completedOperations": 36,
+  "elapsedMs": 1405.6758000000002,
+  "verdict": "PASS",
+  "browserErrors": [],
+  "screenshots": [
+    {
+      "file": "screenshots/desktop-default-1280x800.png",
+      "bytes": 73445,
+      "sha256": "29fc194ce0d8aad31676aeff4e1fdafa13b1bdc1b87fb879b2c426cbb817f4d2"
+    },
+    {
+      "file": "screenshots/desktop-search-a01.png",
+      "bytes": 72950,
+      "sha256": "025aceb412aadfa0e4acb80dda8c4e75859c715de2defae428989ad124b21592"
+    },
+    {
+      "file": "screenshots/desktop-residential-profile.png",
+      "bytes": 89194,
+      "sha256": "4ecca5ec260a55ce873a3452b33a1e61fd474a0f22f60efff8d93b1d2c771e3a"
+    },
+    {
+      "file": "screenshots/desktop-verified-filter.png",
+      "bytes": 107293,
+      "sha256": "5bbf210154d729933088997c94a0d3f7b8110ac2d3067461f08a882a2c83962d"
+    },
+    {
+      "file": "screenshots/tablet-default-768x1024.png",
+      "bytes": 86116,
+      "sha256": "751275a26cbc67ba47d062611cfb058fecec30c39ca8afc6a361c284e8f0b31f"
+    },
+    {
+      "file": "screenshots/desktop-crosswalk-open-1280x800.png",
+      "bytes": 88775,
+      "sha256": "97153278d85cfc64527f7094b98c3b4eef01e4f3d2ca029da91617bd33c40349"
+    },
+    {
+      "file": "screenshots/desktop-af28-gap-1280x800.png",
+      "bytes": 85534,
+      "sha256": "9b22d4af5482a1b3b79de69c06a60c1d48ae7b3e42f22171bc76bc084d5e130d"
+    }
+  ],
+  "verifiedAssertions": [
+    "375 of 375 default A–Z rows; A–01 search returns 1; Residential Building IND-39 returns 115; category A returns 14; verified filter returns 10; reset restores 375.",
+    "Category navigation opens A; expanded crosswalk shows 58 notes and strengthened acceptance wording; AF-28 includes cumulative individually counted pieces.",
+    "At 768×1024 there is no horizontal overflow and the five filter controls are at least 44 px high."
+  ],
+  "serverLogCaveat": "The isolated preview stderr records three aborted-request HTTP 500 / ECONNRESET traces; cause is unestablished. Browser error list is empty.",
+  "limitations": [
+    "Browser-level CDP is host authority and is never delegated to untrusted workers.",
+    "This runner proves the supplied loopback scenario only; it does not claim deployment or live-device verification."
+  ]
+}
