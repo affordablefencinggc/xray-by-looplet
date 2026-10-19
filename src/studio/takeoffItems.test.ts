@@ -9,6 +9,7 @@ import {
   addTakeoffItem,
   assignMeasurement,
   computeTakeoffTotals,
+  detectTakeoffOverlapPairs,
   listTakeoffMeasurements,
   pruneAssignments,
   removeTakeoffItem,
@@ -16,6 +17,7 @@ import {
   takeoffItemsCsv,
   TAKEOFF_EVIDENCE_CSV_FILENAME,
   updateTakeoffItem,
+  type TakeoffMeasurement,
 } from "./takeoffItems.ts";
 
 const provenance = { method: "test", evidence: "Supplied for this test.", documentId: "doc-test", sourceSha256: "a".repeat(64) };
@@ -439,6 +441,158 @@ describe("totals from real measurements", () => {
     assert.ok(Math.abs(totals.unassigned[0].quantity! - 4) < 1e-9);
   });
 
+  it("holds reversed, fully overlapping source lines until the operator confirms intent", () => {
+    const itemId = useStudio.getState().addTakeoffItem({ name: "External wall", kind: "length" })!;
+    drawRun([{ x: 0, y: 0 }, { x: 10, y: 0 }]);
+    drawRun([{ x: 10, y: 0 }, { x: 0, y: 0 }]);
+    const [left, right] = useStudio.getState().job.runs;
+    assert.equal(useStudio.getState().assignTakeoffItem("run", left.id, itemId), true);
+    assert.equal(useStudio.getState().assignTakeoffItem("run", right.id, itemId), true);
+
+    const job = useStudio.getState().job;
+    const measurements = listTakeoffMeasurements(job, { sourceReady: true });
+    const totals = computeTakeoffTotals(job, measurements);
+    assert.equal(totals.overlapPairs.length, 1);
+    assert.equal(totals.overlapPairs[0]!.decision, null);
+    assert.equal(totals.items[0]!.quantity, 0, "both implicated lines are withheld pending review");
+    assert.equal(totals.items[0]!.overlapHeld, 2);
+    assert.equal(totals.items[0]!.countedMeasurements, 0);
+    const summary = takeoffItemsCsv(totals, "Synthetic drawing");
+    assert.match(summary, /"all","0","0","0","0","0","2","10","0","0"/);
+    const evidence = takeoffEvidenceCsv(totals, { measurements, sourceLinks: new Map() });
+    assert.match(evidence, /Held pending operator review/);
+    assert.match(evidence, /no · overlap review pending/);
+    const evidenceRows = parseCsv(evidence);
+    assert.equal(evidenceRows[0]!.length, 28);
+    const evidenceTotal = evidenceRows.find((row) => row[0] === "item-total")!;
+    assert.equal(evidenceTotal[24], "2");
+    assert.equal(evidenceTotal[25], "10");
+    assert.equal(evidenceTotal[26], "0");
+    assert.equal(evidenceTotal[27], "0");
+    assert.equal(useStudio.getState().reviewTakeoffOverlap(totals.overlapPairs[0]!.id, "include-both"), true);
+
+    const reviewedJob = useStudio.getState().job;
+    assert.equal(fencingJobSchema.safeParse(reviewedJob).success, true);
+    const reviewed = computeTakeoffTotals(reviewedJob, listTakeoffMeasurements(reviewedJob, { sourceReady: true }));
+    assert.equal(reviewed.overlapPairs[0]!.decision, "include-both");
+    assert.ok(Math.abs(reviewed.items[0]!.quantity - 10) < 1e-9);
+    assert.equal(reviewed.items[0]!.countedMeasurements, 2);
+    assert.equal(useStudio.getState().reviewTakeoffOverlap(totals.overlapPairs[0]!.id, null), true);
+    const reopened = computeTakeoffTotals(useStudio.getState().job, listTakeoffMeasurements(useStudio.getState().job, { sourceReady: true }));
+    assert.equal(reopened.overlapPairs[0]!.decision, null);
+    assert.equal(reopened.items[0]!.quantity, 0);
+    assert.equal(useStudio.getState().reviewTakeoffOverlap(totals.overlapPairs[0]!.id, "exclude-left"), true);
+    const excludedJob = useStudio.getState().job;
+    const excludedMeasurements = listTakeoffMeasurements(excludedJob, { sourceReady: true });
+    const excluded = computeTakeoffTotals(excludedJob, excludedMeasurements);
+    assert.equal(excluded.items[0]!.quantity, 5);
+    assert.equal(excluded.items[0]!.overlapExcluded, 1);
+    assert.equal(excluded.items[0]!.overlapExcludedQuantity, 5);
+    assert.match(takeoffEvidenceCsv(excluded, { measurements: excludedMeasurements, sourceLinks: new Map() }), /Excluded by operator as duplicate/);
+  });
+
+  it("detects partial overlaps while ignoring endpoint-only and crossing lines", () => {
+    const itemId = useStudio.getState().addTakeoffItem({ name: "Wall length", kind: "length" })!;
+    drawRun([{ x: 0, y: 0 }, { x: 10, y: 0 }]);
+    drawRun([{ x: 5, y: 0 }, { x: 15, y: 0 }]);
+    const [left, right] = useStudio.getState().job.runs;
+    for (const run of [left, right]) useStudio.getState().assignTakeoffItem("run", run.id, itemId);
+    const partialJob = useStudio.getState().job;
+    const partialTotals = computeTakeoffTotals(partialJob, listTakeoffMeasurements(partialJob, { sourceReady: true }));
+    assert.equal(partialTotals.overlapPairs.length, 1, "a positive collinear subsegment is reviewable");
+    assert.equal(partialTotals.items[0]!.overlapHeld, 2);
+
+    lockedStore(0.5);
+    const endpointItemId = useStudio.getState().addTakeoffItem({ name: "Separate runs", kind: "length" })!;
+    drawRun([{ x: 0, y: 0 }, { x: 5, y: 0 }]);
+    drawRun([{ x: 5, y: 0 }, { x: 10, y: 0 }]);
+    drawRun([{ x: 5, y: -2 }, { x: 5, y: 2 }]);
+    for (const run of useStudio.getState().job.runs) useStudio.getState().assignTakeoffItem("run", run.id, endpointItemId);
+    const endpointJob = useStudio.getState().job;
+    const endpointMeasurements = listTakeoffMeasurements(endpointJob, { sourceReady: true });
+    const endpointTotals = computeTakeoffTotals(endpointJob, endpointMeasurements);
+    assert.deepEqual(endpointTotals.overlapPairs, [], "touching only at a shared endpoint is not positive overlap");
+    assert.equal(endpointTotals.items[0]!.overlapHeld, 0);
+    assert.ok(Math.abs(endpointTotals.items[0]!.quantity - 7) < 1e-9, "crossing lines remain separate measured work");
+  });
+
+  it("fails closed when the line-set overlap scan reaches its configured limit", () => {
+    const itemId = useStudio.getState().addTakeoffItem({ name: "Large line set", kind: "length" })!;
+    drawRun([{ x: 0, y: 0 }, { x: 10, y: 0 }]);
+    const job = structuredClone(useStudio.getState().job);
+    const template = job.runs[0]!;
+    const runCount = 301;
+    const ids = Array.from({ length: runCount }, (_, index) => `synthetic-run-${index + 1}`);
+    job.runs = ids.map((id) => ({ ...structuredClone(template), id }));
+    const measurement: TakeoffMeasurement = {
+      entityType: "run", entityId: "", label: "Synthetic run", sheet: 0, kind: "length", unit: "m",
+      quantity: 5, reason: null, itemId,
+    };
+    const measurements = ids.map((entityId) => ({ ...measurement, entityId }));
+    const totals = computeTakeoffTotals(job, measurements);
+    assert.equal(totals.overlapPairs.length, 0, "the partial scan never emits partial decisions");
+    assert.equal(totals.overlapIssues.length, 1);
+    assert.equal(totals.items[0]!.overlapHeld, runCount);
+    assert.equal(totals.items[0]!.overlapHeldQuantity, runCount * 5);
+    assert.equal(totals.items[0]!.quantity, 0);
+    const csv = takeoffEvidenceCsv(totals, { measurements, sourceLinks: new Map() });
+    assert.match(csv, /Held · overlap scan incomplete/);
+    const csvRows = parseCsv(csv);
+    assert.ok(csvRows.every((row) => row.length === csvRows[0]!.length), "every evidence row uses the same export columns");
+  });
+
+  it("keeps a line held when it has both an explicit exclusion and another unresolved overlap", () => {
+    const itemId = useStudio.getState().addTakeoffItem({ name: "Shared wall line", kind: "length" })!;
+    for (let index = 0; index < 3; index += 1) drawRun([{ x: 0, y: 0 }, { x: 10, y: 0 }]);
+    const runs = useStudio.getState().job.runs;
+    for (const run of runs) useStudio.getState().assignTakeoffItem("run", run.id, itemId);
+    const job = useStudio.getState().job;
+    const before = computeTakeoffTotals(job, listTakeoffMeasurements(job, { sourceReady: true }));
+    assert.equal(before.overlapPairs.length, 3);
+    const pair = before.overlapPairs[0]!;
+    assert.equal(useStudio.getState().reviewTakeoffOverlap(pair.id, "exclude-left"), true);
+    const reviewedJob = useStudio.getState().job;
+    const totals = computeTakeoffTotals(reviewedJob, listTakeoffMeasurements(reviewedJob, { sourceReady: true }));
+    assert.equal(totals.items[0]!.quantity, 0, "unresolved overlap still blocks quantity even where another pair excluded a line");
+    assert.equal(totals.items[0]!.overlapHeld, 3);
+    assert.equal(totals.items[0]!.overlapExcluded, 0, "held status takes precedence until all related pairs are resolved");
+  });
+
+  it("keeps overlap scope separate by takeoff item and sheet, and invalidates decisions after geometry changes", () => {
+    const firstItemId = useStudio.getState().addTakeoffItem({ name: "Wall group A", kind: "length" })!;
+    const secondItemId = useStudio.getState().addTakeoffItem({ name: "Wall group B", kind: "length" })!;
+    drawRun([{ x: 0, y: 0 }, { x: 10, y: 0 }]);
+    drawRun([{ x: 0, y: 0 }, { x: 10, y: 0 }]);
+    const [first, second] = useStudio.getState().job.runs;
+    useStudio.getState().assignTakeoffItem("run", first.id, firstItemId);
+    useStudio.getState().assignTakeoffItem("run", second.id, secondItemId);
+    useStudio.getState().setSheet(1);
+    useStudio.getState().ingestCalibrationCandidate({
+      id: "declared-overlap-sheet-2", source: "declared", metresPerUnit: 0.5, confidence: 0.95, provenance,
+    });
+    useStudio.getState().lockCurrentCalibration();
+    drawRun([{ x: 0, y: 0 }, { x: 10, y: 0 }]);
+    const third = useStudio.getState().job.runs.at(-1)!;
+    useStudio.getState().assignTakeoffItem("run", third.id, firstItemId);
+    let job = useStudio.getState().job;
+    assert.equal(computeTakeoffTotals(job, listTakeoffMeasurements(job, { sourceReady: true })).overlapPairs.length, 0);
+
+    useStudio.getState().assignTakeoffItem("run", second.id, firstItemId);
+    job = useStudio.getState().job;
+    const original = computeTakeoffTotals(job, listTakeoffMeasurements(job, { sourceReady: true })).overlapPairs[0]!;
+    assert.ok(original);
+    assert.equal(useStudio.getState().reviewTakeoffOverlap(original.id, "include-both"), true);
+
+    const reviewedJob = useStudio.getState().job;
+    const changedGeometry: FencingJob = {
+      ...reviewedJob,
+      runs: reviewedJob.runs.map((run) => ({ ...run, points: run.id === second.id ? [{ x: 0, y: 0 }, { x: 12, y: 0 }] : run.points })),
+    };
+    const changedPair = detectTakeoffOverlapPairs(changedGeometry, listTakeoffMeasurements(reviewedJob, { sourceReady: true })).pairs[0]!;
+    assert.notEqual(changedPair.id, original.id, "geometry fingerprint changes the review identity");
+    assert.equal(changedPair.decision, null, "a review for old geometry cannot approve changed geometry");
+  });
+
   it("rounds a count up to whole units after the allowance", () => {
     const job: FencingJob = {
       ...useStudio.getState().job,
@@ -510,7 +664,8 @@ describe("source-bound model-part associations", () => {
     assert.equal(useStudio.getState().associateTakeoffModelPart(draft()), true);
 
     const saved = useStudio.getState().job;
-    const association = saved.takeoffModelPartAssociations?.[0]!;
+    const association = saved.takeoffModelPartAssociations?.[0];
+    assert.ok(association);
     assert.equal(association.projectId, saved.id);
     assert.equal(association.documentId, "doc-test");
     assert.equal(association.sourceSha256, "a".repeat(64));
@@ -537,7 +692,8 @@ describe("source-bound model-part associations", () => {
     drawRun([{ x: 0, y: 0 }, { x: 10, y: 0 }]);
     const store = useStudio.getState();
     assert.equal(store.associateTakeoffModelPart(draft()), true);
-    const first = useStudio.getState().job.takeoffModelPartAssociations?.[0]!;
+    const first = useStudio.getState().job.takeoffModelPartAssociations?.[0];
+    assert.ok(first);
     assert.equal(useStudio.getState().associateTakeoffModelPart(draft({
       modelFingerprint: "d".repeat(64),
       modelPartLabel: "Wall 01 refreshed",
@@ -631,27 +787,29 @@ describe("csv export", () => {
         items: [{
           item, unit: "m", quantity: 15, orderQuantity: 16.5,
           bySheet: [{ sheet: 0, quantity: 15, measurements: 2 }], measurements: 2, uncounted: 0,
+          overlapHeld: 2, overlapHeldQuantity: 6, overlapExcluded: 1, overlapExcludedQuantity: 3, countedMeasurements: 2,
         }],
         unassigned: [{
           entityType: "run", entityId: "r", label: "Run 03", sheet: 1, kind: "length", unit: "m",
           quantity: 20, reason: null, itemId: null,
         }],
-        uncounted: [],
+        uncounted: [], overlapPairs: [], overlapIssues: [],
       },
       "house.dxf",
     );
     const lines = csv.replace("﻿", "").trim().split("\r\n");
-    assert.equal(lines[0], '"Drawing","Item","Measures","Unit","Sheet","Measurements","Quantity","WastePercent","OrderQuantity","Uncounted"');
-    assert.equal(lines[1], '"house.dxf","Boundary fence","length","m","1","2","15","","",""');
-    assert.equal(lines[2], '"house.dxf","Boundary fence","length","m","all","2","15","10","16.5","0"');
-    assert.equal(lines[3], '"house.dxf","(unassigned)","length","m","2","1","20","","","0"');
+    assert.equal(lines[0], '"Drawing","Item","Measures","Unit","Sheet","Measurements","Quantity","WastePercent","OrderQuantity","Uncounted","OverlapHeldMeasurements","OverlapHeldQuantity","OverlapExcludedMeasurements","OverlapExcludedQuantity"');
+    assert.equal(lines[1], '"house.dxf","Boundary fence","length","m","1","2","15","","","","","","",""');
+    assert.equal(lines[2], '"house.dxf","Boundary fence","length","m","all","2","15","10","16.5","0","2","6","1","3"');
+    assert.equal(lines[3], '"house.dxf","(unassigned)","length","m","2","1","20","","","0","","","",""');
     assert.ok(csv.startsWith("﻿"), "UTF-8 BOM so spreadsheets open it correctly");
   });
 
   it("defuses names that a spreadsheet would run as a formula", () => {
     const evil: TakeoffItem = { id: "i", name: '=HYPERLINK("http://x","click")', kind: "count", wastePercent: 0, note: "" };
     const csv = takeoffItemsCsv(
-      { items: [{ item: evil, unit: "ea", quantity: 1, orderQuantity: 1, bySheet: [], measurements: 1, uncounted: 0 }], unassigned: [], uncounted: [] },
+      { items: [{ item: evil, unit: "ea", quantity: 1, orderQuantity: 1, bySheet: [], measurements: 1, uncounted: 0,
+        overlapHeld: 0, overlapHeldQuantity: 0, overlapExcluded: 0, overlapExcludedQuantity: 0, countedMeasurements: 1 }], unassigned: [], uncounted: [], overlapPairs: [], overlapIssues: [] },
       "+cmd|' /C calc'!A0",
     );
     assert.match(csv, /"'=HYPERLINK\(""http:\/\/x"",""click""\)"/);
@@ -679,8 +837,10 @@ describe("csv export", () => {
     };
     const totals = {
       items: [{ item, unit: "m" as const, quantity: counted.quantity + countedAgain.quantity, orderQuantity: 11.502469,
-        bySheet: [{ sheet: 0, quantity: counted.quantity + countedAgain.quantity, measurements: 2 }], measurements: 3, uncounted: 1 }],
+        bySheet: [{ sheet: 0, quantity: counted.quantity + countedAgain.quantity, measurements: 2 }], measurements: 3, uncounted: 1,
+        overlapHeld: 0, overlapHeldQuantity: 0, overlapExcluded: 0, overlapExcludedQuantity: 0, countedMeasurements: 2 }],
       unassigned: [unassigned], uncounted: [uncounted],
+      overlapPairs: [], overlapIssues: [],
     };
     const oldCsv = takeoffItemsCsv(totals, "Synthetic drawing");
     const csv = takeoffEvidenceCsv(totals, {

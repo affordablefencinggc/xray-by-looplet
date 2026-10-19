@@ -11,6 +11,7 @@ import {
   createReviewDecision,
   createNewRunSpecification,
   takeoffModelPartAssociationSchema,
+  takeoffOverlapReviewSchema,
   type FencingJob,
   type FenceRun,
   type GateRecord,
@@ -20,6 +21,7 @@ import {
   type TakeoffItem,
   type TakeoffAssignment,
   type TakeoffModelPartAssociationDraft,
+  type TakeoffOverlapDecision,
   type QuantityCreationOrigin,
   type SiteDetails,
 } from "./domain.ts";
@@ -39,6 +41,7 @@ import {
   removeTakeoffItem as removeItemFromList,
   updateTakeoffItem as updateItemInList,
   TakeoffItemError,
+  computeTakeoffTotals,
   type MeasurementEntityType,
   type TakeoffItemDraft,
 } from "./takeoffItems.ts";
@@ -74,8 +77,6 @@ import {
   applyTraceCommand,
   createEditableRun,
   migrateTraceState,
-  type EditableFenceRun,
-  type PlacedGate,
   type TraceCommand,
   type TraceState,
 } from "./tracing.ts";
@@ -423,6 +424,8 @@ type StudioState = {
   removeTakeoffItem: (id: string) => boolean;
   /** itemId null removes the assignment. Returns false with takeoffItemError set when refused. */
   assignTakeoffItem: (entityType: MeasurementEntityType, entityId: string, itemId: string | null) => boolean;
+  /** Resolves one exact current-source overlap pair, or reopens its review when decision is null. */
+  reviewTakeoffOverlap: (pairId: string, decision: TakeoffOverlapDecision | null) => boolean;
   /** Explicitly links a current-source model part to an existing takeoff measurement; quantity is untouched. */
   associateTakeoffModelPart: (draft: TakeoffModelPartAssociationDraft) => boolean;
   removeTakeoffModelPartAssociation: (id: string, expectedProjectId: string) => boolean;
@@ -2863,6 +2866,73 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
           {
             entityType: "job", entityId: job.id, action: itemId === null ? "unlink" : "link",
             summary: itemId === null ? `Unassigned a ${entityType} from its takeoff item.` : `Assigned a ${entityType} to a takeoff item.`,
+          },
+        ),
+        takeoffItemError: null,
+      });
+      return true;
+    } catch (error) {
+      set({ takeoffItemError: takeoffItemMessage(error) });
+      return false;
+    }
+  },
+  reviewTakeoffOverlap: (pairId, decision) => {
+    try {
+      const state = get();
+      const job = state.job;
+      const document = job.documents.find((entry) => entry.id === job.activeDocumentId) ?? null;
+      const binary = state.activePlanBinary;
+      if (
+        !document || document.source === "sample" || !document.sha256 ||
+        state.activePlanProjectId !== job.id || binary?.documentId !== document.id ||
+        binary.sha256 !== document.sha256 || state.assetReadiness.document.state !== "ready" ||
+        state.projectWriteStale || state.persistenceRecoveryBlocked
+      ) throw new TakeoffItemError("Open and verify this project's current drawing before reviewing line overlap.");
+
+      const measurements = listTakeoffMeasurements(job, { sourceReady: true });
+      const pair = computeTakeoffTotals(job, measurements).overlapPairs.find((candidate) => candidate.id === pairId);
+      if (!pair) throw new TakeoffItemError("This overlap review is stale. Refresh the current drawing and review its updated measurements.");
+      const currentReviews = job.takeoffOverlapReviews ?? [];
+      const existing = currentReviews.find((review) => review.pairId === pairId);
+      if (decision === null && pair.decision === null) {
+        throw new TakeoffItemError("This overlap pair is already awaiting review.");
+      }
+      if (decision !== null && pair.decision === decision) return true;
+
+      const nextReviews = decision === null
+        ? currentReviews.filter((review) => review.pairId !== pairId)
+        : [
+            ...currentReviews.filter((review) => review.pairId !== pairId),
+            takeoffOverlapReviewSchema.parse({
+              pairId: pair.id,
+              projectId: pair.projectId,
+              documentId: pair.documentId,
+              sourceSha256: pair.sourceSha256,
+              sheet: pair.sheet,
+              itemId: pair.itemId,
+              left: {
+                entityType: pair.left.entityType,
+                entityId: pair.left.entityId,
+                geometryFingerprint: pair.left.geometryFingerprint,
+              },
+              right: {
+                entityType: pair.right.entityType,
+                entityId: pair.right.entityId,
+                geometryFingerprint: pair.right.geometryFingerprint,
+              },
+              decision,
+              reviewedAt: new Date().toISOString(),
+              reviewedBy: "local operator",
+            }),
+          ];
+      if (nextReviews.length > 20000) throw new TakeoffItemError("This project has reached the saved overlap-review limit.");
+      if (decision === null && !existing) throw new TakeoffItemError("No saved decision exists for this overlap pair.");
+      set({
+        job: appendJobRevision(
+          { ...job, takeoffOverlapReviews: nextReviews },
+          {
+            entityType: "job", entityId: job.id, action: "update",
+            summary: decision === null ? "Reopened a source-line overlap review." : "Saved a source-line overlap review decision.",
           },
         ),
         takeoffItemError: null,

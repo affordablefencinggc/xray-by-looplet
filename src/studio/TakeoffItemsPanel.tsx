@@ -38,6 +38,7 @@ export function TakeoffItemsPanel() {
   const updateTakeoffItem = useStudio(state => state.updateTakeoffItem);
   const removeTakeoffItem = useStudio(state => state.removeTakeoffItem);
   const assignTakeoffItem = useStudio(state => state.assignTakeoffItem);
+  const reviewTakeoffOverlap = useStudio(state => state.reviewTakeoffOverlap);
   const clearError = useStudio(state => state.clearTakeoffItemError);
   const associateTakeoffModelPart = useStudio(state => state.associateTakeoffModelPart);
   const removeTakeoffModelPartAssociation = useStudio(state => state.removeTakeoffModelPartAssociation);
@@ -65,12 +66,12 @@ export function TakeoffItemsPanel() {
       .map((sheet) => [sheet, calibrationLineageForSheet(job, sheet)] as const),
   ), [job, measurements]);
   const drawingName = document?.name ?? job.name;
-  const activeSource: ActiveSourceIdentity = {
+  const activeSource = useMemo<ActiveSourceIdentity>(() => ({
     projectId: activePlanProjectId,
     documentId: binary?.documentId ?? null,
     sourceSha256: binary?.sha256 ?? null,
     ready: sourceReady && !projectWriteStale && !persistenceRecoveryBlocked,
-  };
+  }), [activePlanProjectId, binary?.documentId, binary?.sha256, sourceReady, projectWriteStale, persistenceRecoveryBlocked]);
   const sourceLinks = useMemo(() => {
     const links = new Map<string, TakeoffSourceTarget>();
     for (const measurement of measurements) {
@@ -78,7 +79,7 @@ export function TakeoffItemsPanel() {
       if (target) links.set(takeoffSourceKey(measurement.entityType, measurement.entityId), target);
     }
     return links;
-  }, [job, measurements, activeSource.projectId, activeSource.documentId, activeSource.sourceSha256, activeSource.ready]);
+  }, [job, measurements, activeSource]);
   const modelPartAssociations = useMemo(() => {
     const links = new Map<string, ModelPartAssociationDisplay[]>();
     for (const association of job.takeoffModelPartAssociations ?? []) {
@@ -235,6 +236,7 @@ export function TakeoffItemsPanel() {
       onUpdate={(id, patch) => { updateTakeoffItem(id, patch); }}
       onRemove={(id) => { removeTakeoffItem(id); }}
       onAssign={(entityType, entityId, itemId) => { assignTakeoffItem(entityType, entityId, itemId); }}
+      onReviewOverlap={(pairId, decision) => { reviewTakeoffOverlap(pairId, decision); }}
       onOpenSource={openSource}
       onAssociateModelPart={associateModelPart}
       onRemoveModelPartAssociation={(id) => { removeTakeoffModelPartAssociation(id, job.id); }}

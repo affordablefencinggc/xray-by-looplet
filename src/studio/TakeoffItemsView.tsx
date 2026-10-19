@@ -8,6 +8,8 @@ import type {
   TakeoffMeasurement,
   TakeoffTotals,
 } from "./takeoffItems.ts";
+import { takeoffOverlapDisposition, type TakeoffOverlapDisposition } from "./takeoffOverlapReview.ts";
+import type { TakeoffOverlapDecision } from "./domain.ts";
 import type { TakeoffSourceTarget } from "./takeoffSourceLink.ts";
 import type { ModelPartAssociationState } from "./takeoffModelPartAssociation.ts";
 import type { CalibrationLineage } from "./calibrationRevision.ts";
@@ -62,6 +64,7 @@ export type TakeoffItemsViewProps = {
   onUpdate: (id: string, patch: Partial<Pick<TakeoffItem, "name" | "wastePercent">>) => void;
   onRemove: (id: string) => void;
   onAssign: (entityType: MeasurementEntityType, entityId: string, itemId: string | null) => void;
+  onReviewOverlap: (pairId: string, decision: TakeoffOverlapDecision | null) => void;
   onOpenSource: (target: TakeoffSourceTarget) => void;
   onAssociateModelPart: (measurement: TakeoffMeasurement, part: SourceModelPartOption) => void;
   onRemoveModelPartAssociation: (id: string) => void;
@@ -142,6 +145,51 @@ export function TakeoffItemsView(props: TakeoffItemsViewProps) {
         <button type="submit" className="pill-dark" disabled={!name.trim()}>Add item</button>
       </form>
 
+      {(totals.overlapPairs.length > 0 || totals.overlapIssues.length > 0) && (
+        <section className="takeoff-overlap-review" aria-label="Overlapping line measurements">
+          <header>
+            <h3>Line overlap review</h3>
+            <p>Potentially shared run or trace lines on the same sheet and takeoff item. X-Ray does not guess which mark is a duplicate; unresolved lines stay out of the total.</p>
+          </header>
+          {totals.overlapIssues.map((issue) => {
+            const item = items.find((candidate) => candidate.id === issue.itemId);
+            return <div className="takeoff-overlap-issue" role="alert" key={`${issue.itemId}:${issue.sheet}`}>
+              <strong>Totals held · complete scan needed</strong>
+              <span>{item?.name ?? "Takeoff item"} · Sheet {issue.sheet + 1} · {issue.measurementCount} measured lines. {issue.reason}</span>
+            </div>;
+          })}
+          {totals.overlapPairs.map((pair) => {
+            const item = items.find((candidate) => candidate.id === pair.itemId);
+            const leftKey = `${pair.left.entityType}:${pair.left.entityId}`;
+            const rightKey = `${pair.right.entityType}:${pair.right.entityId}`;
+            const leftTarget = sourceLinks.get(leftKey);
+            const rightTarget = sourceLinks.get(rightKey);
+            const excludedKey = pair.decision === "exclude-left" ? leftKey : pair.decision === "exclude-right" ? rightKey : null;
+            return <article className="takeoff-overlap-pair" key={pair.id}>
+              <div className="takeoff-overlap-pair-heading">
+                <strong>{item?.name ?? "Takeoff item"} · Sheet {pair.sheet + 1}</strong>
+                <span className={pair.decision === null ? "takeoff-warning" : "takeoff-muted"}>
+                  {pair.decision === null ? "Review required" : pair.decision === "include-both" ? "Reviewed · both included" : "Reviewed · duplicate excluded"}
+                </span>
+              </div>
+              <p><strong>{pair.left.label}</strong> ({format(pair.left.quantity, "m")} m) shares a collinear line segment with <strong>{pair.right.label}</strong> ({format(pair.right.quantity, "m")} m).</p>
+              <div className="takeoff-overlap-source-links">
+                {leftTarget ? <button type="button" className="takeoff-source-link" onClick={() => props.onOpenSource(leftTarget)}>Open {pair.left.label} source region</button> : <span className="takeoff-muted">{pair.left.label}: source region unavailable</span>}
+                {rightTarget ? <button type="button" className="takeoff-source-link" onClick={() => props.onOpenSource(rightTarget)}>Open {pair.right.label} source region</button> : <span className="takeoff-muted">{pair.right.label}: source region unavailable</span>}
+              </div>
+              {pair.decision === null ? <div className="takeoff-overlap-actions" aria-label={`Review overlap between ${pair.left.label} and ${pair.right.label}`}>
+                <button type="button" className="pill" onClick={() => props.onReviewOverlap(pair.id, "include-both")}>Both are distinct · include both</button>
+                <button type="button" className="pill" onClick={() => props.onReviewOverlap(pair.id, "exclude-left")}>Exclude {pair.left.label} as duplicate</button>
+                <button type="button" className="pill" onClick={() => props.onReviewOverlap(pair.id, "exclude-right")}>Exclude {pair.right.label} as duplicate</button>
+              </div> : <div className="takeoff-overlap-resolution">
+                <span>{pair.decision === "include-both" ? "Operator confirmed both lines are distinct." : `Excluded ${excludedKey === leftKey ? pair.left.label : pair.right.label} from the total as a duplicate.`}</span>
+                <button type="button" className="pill" onClick={() => props.onReviewOverlap(pair.id, null)}>Reopen review</button>
+              </div>}
+            </article>;
+          })}
+        </section>
+      )}
+
       {items.length === 0 ? (
         <p className="takeoff-items-empty">No items yet. Add one, then assign measurements to see totals by sheet.</p>
       ) : (
@@ -168,10 +216,19 @@ export function TakeoffItemsView(props: TakeoffItemsViewProps) {
                   {total.uncounted > 0 && (
                     <span className="takeoff-warning">{total.uncounted} not counted yet (see below)</span>
                   )}
+                  {total.overlapHeld > 0 && (
+                    <span className="takeoff-warning">{total.overlapHeld} held pending overlap review; sheet quantities below are partial</span>
+                  )}
+                  {total.overlapExcluded > 0 && (
+                    <span className="takeoff-muted">{total.overlapExcluded} duplicate {total.overlapExcluded === 1 ? "measurement" : "measurements"} excluded by operator review</span>
+                  )}
                 </td>
-                <td className="takeoff-number"><strong>{format(total.quantity, total.unit)}</strong> {total.unit}</td>
                 <td className="takeoff-number">
-                  <strong>{format(total.orderQuantity, total.unit)}</strong> {total.unit}
+                  <strong>{format(total.quantity, total.unit)}</strong> {total.unit}
+                  {total.overlapHeld > 0 && <small className="takeoff-warning">Partial · overlap review required</small>}
+                </td>
+                <td className="takeoff-number">
+                  {total.overlapHeld > 0 ? <strong className="takeoff-warning">Withheld</strong> : <><strong>{format(total.orderQuantity, total.unit)}</strong> {total.unit}</>}
                   <label className="takeoff-waste">
                     <span className="sr-only">Waste percent for {total.item.name}</span>
                     <input
@@ -217,6 +274,14 @@ export function TakeoffItemsView(props: TakeoffItemsViewProps) {
                   const origin = measurement.quantityOrigin ?? "unrecorded";
                   const partLinks = modelPartAssociations.get(`${measurement.entityType}:${measurement.entityId}`) ?? [];
                   const lineage = calibrationLineages.get(measurement.sheet);
+                  const overlap = takeoffOverlapDisposition(totals, measurement);
+                  const overlapStatus: Record<TakeoffOverlapDisposition, string> = {
+                    clear: "",
+                    "needs-review": "Held · overlap review required",
+                    "scan-incomplete": "Held · overlap scan incomplete",
+                    "reviewed-included": "Overlap reviewed · included as distinct",
+                    "excluded-duplicate": "Excluded from total · duplicate",
+                  };
                   return (
                     <tr key={`${measurement.entityType}:${measurement.entityId}`}>
                       <td>
@@ -240,6 +305,7 @@ export function TakeoffItemsView(props: TakeoffItemsViewProps) {
                         {measurement.quantity === null
                           ? <span className="takeoff-warning" title={measurement.reason ?? undefined}>not counted</span>
                           : <>{format(measurement.quantity, measurement.unit)} {measurement.unit}</>}
+                        {overlap.status !== "clear" && <small className={overlap.status === "needs-review" || overlap.status === "scan-incomplete" || overlap.status === "excluded-duplicate" ? "takeoff-warning" : "takeoff-muted"}>{overlapStatus[overlap.status]}</small>}
                       </td>
                       <td>
                         <select

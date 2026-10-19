@@ -1,11 +1,15 @@
+import { sha256 } from "@noble/hashes/sha2.js";
 import { getCalibrationForSheet, sourceBoundCalibrationIssue } from "./calibration.ts";
 import { sourceDrawingRevisionContext } from "./calibrationRevision.ts";
+import { takeoffOverlapDisposition } from "./takeoffOverlapReview.ts";
 import {
   createId,
   type FenceRun,
   type FencingJob,
   type TakeoffAssignment,
   type TakeoffItem,
+  type TakeoffOverlapDecision,
+  type TakeoffOverlapReview,
   type QuantityOrigin,
 } from "./domain.ts";
 import { measureSourceArea, measureSourcePerimeter } from "./sourceAreaMeasurement.ts";
@@ -41,6 +45,38 @@ export type TakeoffMeasurement = {
   reason: string | null;
   itemId: string | null;
 };
+
+export type TakeoffOverlapEntity = {
+  entityType: "run" | "sketch";
+  entityId: string;
+  label: string;
+  quantity: number;
+  geometryFingerprint: string;
+};
+
+export type TakeoffOverlapPair = {
+  id: string;
+  projectId: string;
+  documentId: string;
+  sourceSha256: string;
+  sheet: number;
+  itemId: string;
+  left: TakeoffOverlapEntity;
+  right: TakeoffOverlapEntity;
+  decision: TakeoffOverlapDecision | null;
+};
+
+export type TakeoffOverlapAnalysisIssue = {
+  itemId: string;
+  sheet: number;
+  measurementCount: number;
+  reason: string;
+  entityKeys: readonly string[];
+};
+
+const MAX_OVERLAP_ENTITIES_PER_GROUP = 300;
+const MAX_OVERLAP_SEGMENTS_PER_ENTITY = 2_000;
+const MAX_OVERLAP_SEGMENT_PAIR_VISITS_PER_GROUP = 1_000_000;
 
 const SAMPLE_QUANTITY_UNAVAILABLE = "This source is marked as a sample. Its illustrative measurements are not counted in this takeoff.";
 
@@ -336,6 +372,242 @@ function measureAnnotation(
   }
 }
 
+type OverlapCandidate = {
+  measurement: TakeoffMeasurement;
+  points: { x: number; y: number }[];
+  geometryFingerprint: string | null;
+  bounds: { minX: number; minY: number; maxX: number; maxY: number } | null;
+};
+
+function sha256Hex(value: unknown): string {
+  const bytes = sha256(new TextEncoder().encode(JSON.stringify(value)));
+  return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
+function overlapEntityKey(entityType: "run" | "sketch", entityId: string): string {
+  return `${entityType}:${entityId}`;
+}
+
+function polylineBounds(points: readonly { x: number; y: number }[]): OverlapCandidate["bounds"] {
+  if (points.length < 2 || points.some((point) => !Number.isFinite(point.x) || !Number.isFinite(point.y))) return null;
+  return {
+    minX: Math.min(...points.map((point) => point.x)),
+    minY: Math.min(...points.map((point) => point.y)),
+    maxX: Math.max(...points.map((point) => point.x)),
+    maxY: Math.max(...points.map((point) => point.y)),
+  };
+}
+
+function candidatePoints(
+  job: FencingJob,
+  measurement: TakeoffMeasurement,
+  documentId: string,
+  sourceSha256: string,
+): { x: number; y: number }[] | null {
+  if (measurement.entityType === "run") {
+    const run = job.runs.find((entry) => entry.id === measurement.entityId);
+    if (
+      !run || run.sheet !== measurement.sheet ||
+      run.sourceRef?.documentId !== documentId || run.sourceRef.sourceSha256 !== sourceSha256
+    ) return null;
+    return run.points;
+  }
+  if (measurement.entityType === "sketch") {
+    const annotation = (job.annotations ?? []).find((entry) => entry.id === measurement.entityId && entry.kind === "sketch");
+    if (
+      !annotation || annotation.sheet !== measurement.sheet || annotation.coordinateSpace !== "source-page-v1" ||
+      annotation.documentId !== documentId || annotation.sourceSha256 !== sourceSha256
+    ) return null;
+    return annotation.points;
+  }
+  return null;
+}
+
+function segmentBoundsOverlap(
+  a: { x: number; y: number }, b: { x: number; y: number },
+  c: { x: number; y: number }, d: { x: number; y: number },
+): boolean {
+  return Math.max(Math.min(a.x, b.x), Math.min(c.x, d.x)) <= Math.min(Math.max(a.x, b.x), Math.max(c.x, d.x)) + 1e-7 &&
+    Math.max(Math.min(a.y, b.y), Math.min(c.y, d.y)) <= Math.min(Math.max(a.y, b.y), Math.max(c.y, d.y)) + 1e-7;
+}
+
+function segmentsSharePositiveCollinearLength(
+  a: { x: number; y: number }, b: { x: number; y: number },
+  c: { x: number; y: number }, d: { x: number; y: number },
+): boolean {
+  const ux = b.x - a.x, uy = b.y - a.y;
+  const vx = d.x - c.x, vy = d.y - c.y;
+  const lengthU = Math.hypot(ux, uy), lengthV = Math.hypot(vx, vy);
+  if (lengthU <= 1e-9 || lengthV <= 1e-9) return false;
+  const parallel = ux * vy - uy * vx;
+  if (Math.abs(parallel) > 1e-8 * lengthU * lengthV) return false;
+
+  const offsetC = (c.x - a.x) * uy - (c.y - a.y) * ux;
+  const offsetD = (d.x - a.x) * uy - (d.y - a.y) * ux;
+  const tolerance = 1e-7 * Math.max(1, lengthU, lengthV);
+  if (Math.abs(offsetC) / lengthU > tolerance || Math.abs(offsetD) / lengthU > tolerance) return false;
+
+  const projectionC = ((c.x - a.x) * ux + (c.y - a.y) * uy) / lengthU;
+  const projectionD = ((d.x - a.x) * ux + (d.y - a.y) * uy) / lengthU;
+  const overlap = Math.min(lengthU, Math.max(projectionC, projectionD)) - Math.max(0, Math.min(projectionC, projectionD));
+  return overlap > tolerance;
+}
+
+function polylinesSharePositiveCollinearLength(
+  left: readonly { x: number; y: number }[],
+  right: readonly { x: number; y: number }[],
+  visitBudget: number,
+): { overlap: boolean; visits: number; exceeded: boolean } {
+  const visitsNeeded = Math.max(0, left.length - 1) * Math.max(0, right.length - 1);
+  if (visitsNeeded > visitBudget) return { overlap: false, visits: 0, exceeded: true };
+  let visits = 0;
+  for (let leftIndex = 0; leftIndex < left.length - 1; leftIndex += 1) {
+    const a = left[leftIndex], b = left[leftIndex + 1];
+    for (let rightIndex = 0; rightIndex < right.length - 1; rightIndex += 1) {
+      const c = right[rightIndex], d = right[rightIndex + 1];
+      visits += 1;
+      if (segmentBoundsOverlap(a, b, c, d) && segmentsSharePositiveCollinearLength(a, b, c, d)) {
+        return { overlap: true, visits, exceeded: false };
+      }
+    }
+  }
+  return { overlap: false, visits, exceeded: false };
+}
+
+function sameReviewScope(review: TakeoffOverlapReview, pair: TakeoffOverlapPair): boolean {
+  return review.pairId === pair.id && review.projectId === pair.projectId &&
+    review.documentId === pair.documentId && review.sourceSha256 === pair.sourceSha256 &&
+    review.sheet === pair.sheet && review.itemId === pair.itemId &&
+    review.left.entityType === pair.left.entityType && review.left.entityId === pair.left.entityId &&
+    review.left.geometryFingerprint === pair.left.geometryFingerprint &&
+    review.right.entityType === pair.right.entityType && review.right.entityId === pair.right.entityId &&
+    review.right.geometryFingerprint === pair.right.geometryFingerprint;
+}
+
+/**
+ * Finds possible duplicate line takeoffs only inside one current project/source/sheet/item scope.
+ * It never infers intent: a detected pair is held until an operator resolves it.
+ */
+export function detectTakeoffOverlapPairs(
+  job: FencingJob,
+  measurements: readonly TakeoffMeasurement[],
+): { pairs: TakeoffOverlapPair[]; issues: TakeoffOverlapAnalysisIssue[] } {
+  const activeDocuments = job.documents.filter((document) => document.id === job.activeDocumentId);
+  const document = activeDocuments.length === 1 ? activeDocuments[0] : null;
+  if (
+    !document || document.source === "sample" || !document.sha256 ||
+    !/^[a-f0-9]{64}$/.test(document.sha256) || sourceDrawingRevisionContext(job).issue
+  ) return { pairs: [], issues: [] };
+
+  const items = new Map((job.takeoffItems ?? []).map((item) => [item.id, item]));
+  const groups = new Map<string, OverlapCandidate[]>();
+  const seenCandidates = new Set<string>();
+  for (const measurement of measurements) {
+    if (
+      (measurement.entityType !== "run" && measurement.entityType !== "sketch") ||
+      measurement.kind !== "length" || measurement.quantity === null || !Number.isFinite(measurement.quantity) ||
+      measurement.quantity <= 0 || !measurement.itemId || items.get(measurement.itemId)?.kind !== "length"
+    ) continue;
+    const points = candidatePoints(job, measurement, document.id, document.sha256);
+    if (!points || points.length < 2) continue;
+    const candidateKey = `${measurement.sheet}\u0000${measurement.itemId}\u0000${measurement.entityType}\u0000${measurement.entityId}`;
+    if (seenCandidates.has(candidateKey)) continue;
+    seenCandidates.add(candidateKey);
+    const bounds = points.length <= MAX_OVERLAP_SEGMENTS_PER_ENTITY + 1 ? polylineBounds(points) : null;
+    const candidate: OverlapCandidate = {
+      measurement,
+      points,
+      geometryFingerprint: bounds ? sha256Hex(points.map(({ x, y }) => [x, y])) : null,
+      bounds,
+    };
+    const groupKey = `${measurement.sheet}\u0000${measurement.itemId}`;
+    const group = groups.get(groupKey) ?? [];
+    group.push(candidate);
+    groups.set(groupKey, group);
+  }
+
+  const pairs: TakeoffOverlapPair[] = [];
+  const issues: TakeoffOverlapAnalysisIssue[] = [];
+  for (const candidates of groups.values()) {
+    if (candidates.length < 2) continue;
+    const itemId = candidates[0].measurement.itemId!;
+    const sheet = candidates[0].measurement.sheet;
+    const entityKeys = candidates.map(({ measurement }) => overlapEntityKey(measurement.entityType as "run" | "sketch", measurement.entityId));
+    const issue = (reason: string) => issues.push({ itemId, sheet, measurementCount: candidates.length, reason, entityKeys });
+    if (candidates.length > MAX_OVERLAP_ENTITIES_PER_GROUP) {
+      issue("The overlap scan limit was reached. Measurements in this item and sheet are held until the line set is reduced.");
+      continue;
+    }
+    if (candidates.some((candidate) => !candidate.bounds || !candidate.geometryFingerprint)) {
+      issue("One or more measured lines exceed the complete overlap-scan limit. Measurements in this item and sheet are held for review.");
+      continue;
+    }
+
+    let remainingVisits = MAX_OVERLAP_SEGMENT_PAIR_VISITS_PER_GROUP;
+    const found: TakeoffOverlapPair[] = [];
+    let scanExceeded = false;
+    const orderedCandidates = [...candidates].sort((a, b) => {
+      const leftKey = overlapEntityKey(a.measurement.entityType as "run" | "sketch", a.measurement.entityId);
+      const rightKey = overlapEntityKey(b.measurement.entityType as "run" | "sketch", b.measurement.entityId);
+      return leftKey < rightKey ? -1 : leftKey > rightKey ? 1 : 0;
+    });
+    for (let leftIndex = 0; leftIndex < orderedCandidates.length - 1 && !scanExceeded; leftIndex += 1) {
+      const leftCandidate = orderedCandidates[leftIndex];
+      for (let rightIndex = leftIndex + 1; rightIndex < orderedCandidates.length; rightIndex += 1) {
+        const rightCandidate = orderedCandidates[rightIndex];
+        const leftBounds = leftCandidate.bounds!, rightBounds = rightCandidate.bounds!;
+        if (
+          leftBounds.maxX < rightBounds.minX - 1e-7 || rightBounds.maxX < leftBounds.minX - 1e-7 ||
+          leftBounds.maxY < rightBounds.minY - 1e-7 || rightBounds.maxY < leftBounds.minY - 1e-7
+        ) continue;
+        const result = polylinesSharePositiveCollinearLength(leftCandidate.points, rightCandidate.points, remainingVisits);
+        if (result.exceeded) {
+          scanExceeded = true;
+          break;
+        }
+        remainingVisits -= result.visits;
+        if (!result.overlap) continue;
+
+        const leftRef = {
+          entityType: leftCandidate.measurement.entityType as "run" | "sketch",
+          entityId: leftCandidate.measurement.entityId,
+          geometryFingerprint: leftCandidate.geometryFingerprint!,
+        };
+        const rightRef = {
+          entityType: rightCandidate.measurement.entityType as "run" | "sketch",
+          entityId: rightCandidate.measurement.entityId,
+          geometryFingerprint: rightCandidate.geometryFingerprint!,
+        };
+        const scope = {
+          projectId: job.id,
+          documentId: document.id,
+          sourceSha256: document.sha256,
+          sheet,
+          itemId,
+          left: leftRef,
+          right: rightRef,
+        };
+        found.push({
+          ...scope,
+          id: sha256Hex(scope),
+          left: { ...leftRef, label: leftCandidate.measurement.label, quantity: leftCandidate.measurement.quantity! },
+          right: { ...rightRef, label: rightCandidate.measurement.label, quantity: rightCandidate.measurement.quantity! },
+          decision: null,
+        });
+      }
+    }
+    if (scanExceeded) {
+      issue("The complete overlap scan exceeded its calculation budget. Measurements in this item and sheet are held until the line set is reduced.");
+      continue;
+    }
+    for (const pair of found) {
+      const review = (job.takeoffOverlapReviews ?? []).find((candidate) => sameReviewScope(candidate, pair));
+      pairs.push({ ...pair, decision: review?.decision ?? null });
+    }
+  }
+  return { pairs, issues };
+}
+
 export type SheetQuantity = { sheet: number; quantity: number; measurements: number };
 
 export type ItemTotal = {
@@ -349,6 +621,16 @@ export type ItemTotal = {
   measurements: number;
   /** Assigned measurements that cannot be counted yet (see TakeoffTotals.uncounted). */
   uncounted: number;
+  /** Measurable quantities withheld because an overlap still needs operator review or a full scan. */
+  overlapHeld: number;
+  /** Sum of measured quantities held pending a decision, in the item's unit. */
+  overlapHeldQuantity: number;
+  /** Measurements the operator explicitly excluded as duplicates. */
+  overlapExcluded: number;
+  /** Sum of measured quantities explicitly excluded, in the item's unit. */
+  overlapExcludedQuantity: number;
+  /** Countable measurements included in the displayed total. */
+  countedMeasurements: number;
 };
 
 export type TakeoffTotals = {
@@ -357,10 +639,25 @@ export type TakeoffTotals = {
   unassigned: TakeoffMeasurement[];
   /** Assigned measurements that cannot be counted yet, each with its reason. */
   uncounted: TakeoffMeasurement[];
+  overlapPairs: TakeoffOverlapPair[];
+  overlapIssues: TakeoffOverlapAnalysisIssue[];
 };
 
 export function computeTakeoffTotals(job: FencingJob, measurements: readonly TakeoffMeasurement[]): TakeoffTotals {
   const items = job.takeoffItems ?? [];
+  const overlap = detectTakeoffOverlapPairs(job, measurements);
+  const overlapHeld = new Set<string>();
+  const overlapExcluded = new Set<string>();
+  for (const pair of overlap.pairs) {
+    const leftKey = overlapEntityKey(pair.left.entityType, pair.left.entityId);
+    const rightKey = overlapEntityKey(pair.right.entityType, pair.right.entityId);
+    if (pair.decision === null) {
+      overlapHeld.add(leftKey);
+      overlapHeld.add(rightKey);
+    } else if (pair.decision === "exclude-left") overlapExcluded.add(leftKey);
+    else if (pair.decision === "exclude-right") overlapExcluded.add(rightKey);
+  }
+  for (const issue of overlap.issues) for (const key of issue.entityKeys) overlapHeld.add(key);
   const known = new Set(items.map((item) => item.id));
   const byItem = new Map<string, TakeoffMeasurement[]>();
   const unassigned: TakeoffMeasurement[] = [];
@@ -382,12 +679,31 @@ export function computeTakeoffTotals(job: FencingJob, measurements: readonly Tak
     const sheets = new Map<number, SheetQuantity>();
     let quantity = 0;
     let uncountedCount = 0;
+    let heldCount = 0;
+    let heldQuantity = 0;
+    let excludedCount = 0;
+    let excludedQuantity = 0;
+    let countedMeasurements = 0;
     for (const member of members) {
       if (member.quantity === null) {
         uncountedCount += 1;
         continue;
       }
+      const entityKey = member.entityType === "run" || member.entityType === "sketch"
+        ? overlapEntityKey(member.entityType, member.entityId)
+        : null;
+      if (entityKey && overlapHeld.has(entityKey)) {
+        heldCount += 1;
+        heldQuantity += member.quantity;
+        continue;
+      }
+      if (entityKey && overlapExcluded.has(entityKey)) {
+        excludedCount += 1;
+        excludedQuantity += member.quantity;
+        continue;
+      }
       quantity += member.quantity;
+      countedMeasurements += 1;
       const row = sheets.get(member.sheet) ?? { sheet: member.sheet, quantity: 0, measurements: 0 };
       row.quantity += member.quantity;
       row.measurements += 1;
@@ -402,10 +718,17 @@ export function computeTakeoffTotals(job: FencingJob, measurements: readonly Tak
       bySheet: [...sheets.values()].sort((a, b) => a.sheet - b.sheet),
       measurements: members.length,
       uncounted: uncountedCount,
+      overlapHeld: heldCount,
+      overlapHeldQuantity: heldQuantity,
+      overlapExcluded: excludedCount,
+      overlapExcludedQuantity: excludedQuantity,
+      countedMeasurements,
     };
   });
-  return { items: totals, unassigned, uncounted };
+  return { items: totals, unassigned, uncounted, overlapPairs: overlap.pairs, overlapIssues: overlap.issues };
 }
+
+export type { TakeoffOverlapDisposition } from "./takeoffOverlapReview.ts";
 
 // ---- pure edits (each returns new arrays; the store applies them) ---------------
 
@@ -532,22 +855,23 @@ function csvCell(value: unknown): string {
 /** One row per item per sheet, plus an item total and the unassigned remainder. */
 export function takeoffItemsCsv(totals: TakeoffTotals, drawingName: string): string {
   const rows: unknown[][] = [
-    ["Drawing", "Item", "Measures", "Unit", "Sheet", "Measurements", "Quantity", "WastePercent", "OrderQuantity", "Uncounted"],
+    ["Drawing", "Item", "Measures", "Unit", "Sheet", "Measurements", "Quantity", "WastePercent", "OrderQuantity", "Uncounted", "OverlapHeldMeasurements", "OverlapHeldQuantity", "OverlapExcludedMeasurements", "OverlapExcludedQuantity"],
   ];
   const round = (n: number) => Math.round(n * 1000) / 1000;
   for (const total of totals.items) {
     for (const row of total.bySheet) {
-      rows.push([drawingName, total.item.name, total.item.kind, total.unit, row.sheet + 1, row.measurements, round(row.quantity), "", "", ""]);
+      rows.push([drawingName, total.item.name, total.item.kind, total.unit, row.sheet + 1, row.measurements, round(row.quantity), "", "", "", "", "", "", ""]);
     }
     rows.push([
-      drawingName, total.item.name, total.item.kind, total.unit, "all", total.measurements - total.uncounted,
+      drawingName, total.item.name, total.item.kind, total.unit, "all", total.countedMeasurements,
       round(total.quantity), total.item.wastePercent, round(total.orderQuantity), total.uncounted,
+      total.overlapHeld, round(total.overlapHeldQuantity), total.overlapExcluded, round(total.overlapExcludedQuantity),
     ]);
   }
   for (const measurement of totals.unassigned) {
     rows.push([
       drawingName, "(unassigned)", measurement.kind, measurement.unit, measurement.sheet + 1, 1,
-      measurement.quantity === null ? "" : round(measurement.quantity), "", "", measurement.quantity === null ? 1 : 0,
+      measurement.quantity === null ? "" : round(measurement.quantity), "", "", measurement.quantity === null ? 1 : 0, "", "", "", "",
     ]);
   }
   return "﻿" + rows.map((row) => row.map(csvCell).join(",")).join("\r\n") + "\r\n";
@@ -585,6 +909,8 @@ export function takeoffEvidenceCsv(
     "Record type", "Drawing", "Item", "Measurement", "Entity type", "Entity ID", "Unit", "Sheet",
     "Measurement count", "Quantity", "Waste percent", "Order quantity", "Uncounted", "Evidence status",
     "Source page", "Source region", "Related part ID", "Related part status", "Review reason", "Rounding rule", "Quantity origin",
+    "Overlap review", "Overlap partners", "Included in total", "Overlap held measurement count", "Overlap held quantity",
+    "Overlap excluded measurement count", "Overlap excluded quantity",
   ]];
   const round = (n: number) => Math.round(n * 1000) / 1000;
   const aggregateRounding = "Totals round to 0.001 after aggregation; count order quantities round up after waste.";
@@ -594,13 +920,14 @@ export function takeoffEvidenceCsv(
       rows.push([
         "item-sheet", drawingLabel, total.item.name, "", "", "", total.unit, sheet.sheet + 1,
         sheet.measurements, round(sheet.quantity), "", "", "", "summary only", "", "", "", "not applicable", "", aggregateRounding, "",
+        "summary only", "", "", "", "", "", "",
       ]);
     }
     rows.push([
-      "item-total", drawingLabel, total.item.name, "", "", "", total.unit, "all", total.measurements - total.uncounted,
+      "item-total", drawingLabel, total.item.name, "", "", "", total.unit, "all", total.countedMeasurements,
       round(total.quantity), total.item.wastePercent, round(total.orderQuantity), total.uncounted,
       "summary only", "", "", "", "not applicable", "", aggregateRounding,
-      "",
+      "", "summary only", "", "", total.overlapHeld, round(total.overlapHeldQuantity), total.overlapExcluded, round(total.overlapExcludedQuantity),
     ]);
   }
 
@@ -617,11 +944,20 @@ export function takeoffEvidenceCsv(
       group.filter((measurement) => measurement.quantity !== null).length,
       round(quantity), "", "", group.filter((measurement) => measurement.quantity === null).length,
       "summary only", "", "", "", "not applicable", "", aggregateRounding,
-      "",
+      "", "summary only", "", "", "", "", "", "",
     ]);
   }
 
   const itemNames = new Map(totals.items.map((total) => [total.item.id, total.item.name]));
+  for (const issue of totals.overlapIssues) {
+    rows.push([
+      "overlap-scan-issue", drawingLabel, itemNames.get(issue.itemId) ?? "(unknown item)", "Line overlap scan incomplete",
+      "run/sketch", issue.entityKeys.join("; "), "m", issue.sheet + 1, issue.measurementCount, "", "", "", "",
+      "source-linked lines held", "", "", "", "not applicable", issue.reason,
+      "No total is relied upon while the overlap scan is incomplete.", "", "Review required", "", "no · scan incomplete",
+      issue.measurementCount, "", "", "",
+    ]);
+  }
   for (const measurement of evidence.measurements) {
     const candidate = evidence.sourceLinks.get(`${measurement.entityType}:${measurement.entityId}`);
     const related = evidence.relatedParts?.get(`${measurement.entityType}:${measurement.entityId}`);
@@ -634,6 +970,16 @@ export function takeoffEvidenceCsv(
     const source = validSource ? candidate! : null;
     const item = measurement.itemId ? itemNames.get(measurement.itemId) : null;
     const reviewReason = measurement.reason ?? (source ? "" : "The current source revision could not be verified for this measurement.");
+    const overlapReview = takeoffOverlapDisposition(totals, measurement);
+    const overlapLabel = overlapReview.status === "clear" ? "No detected overlap"
+      : overlapReview.status === "needs-review" ? "Held pending operator review"
+        : overlapReview.status === "scan-incomplete" ? "Held · overlap scan incomplete"
+          : overlapReview.status === "excluded-duplicate" ? "Excluded by operator as duplicate"
+            : "Reviewed · included as distinct";
+    const includedInTotal = !item ? "not assigned" : measurement.quantity === null ? "no · quantity unavailable"
+      : overlapReview.status === "needs-review" ? "no · overlap review pending"
+        : overlapReview.status === "scan-incomplete" ? "no · overlap scan incomplete"
+        : overlapReview.status === "excluded-duplicate" ? "no · duplicate excluded" : "yes";
     rows.push([
       "measurement", drawingLabel, item ?? "(unassigned)", measurement.label, measurement.entityType, measurement.entityId,
       measurement.unit, measurement.sheet + 1, 1, measurement.quantity ?? "", "", "", measurement.quantity === null ? 1 : 0,
@@ -642,6 +988,11 @@ export function takeoffEvidenceCsv(
       related?.status ?? "no verified model-part association", reviewReason,
       "Full calculated precision; summary rows round to 0.001 after aggregation.",
       measurement.quantityOrigin ?? "unrecorded",
+      overlapLabel, overlapReview.partners.join("; "), includedInTotal,
+      (overlapReview.status === "needs-review" || overlapReview.status === "scan-incomplete") && measurement.quantity !== null ? 1 : 0,
+      overlapReview.status === "needs-review" || overlapReview.status === "scan-incomplete" ? measurement.quantity ?? "" : "",
+      overlapReview.status === "excluded-duplicate" && measurement.quantity !== null ? 1 : 0,
+      overlapReview.status === "excluded-duplicate" ? measurement.quantity ?? "" : "",
     ]);
   }
 

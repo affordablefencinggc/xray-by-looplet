@@ -483,6 +483,37 @@ export const takeoffAssignmentSchema = z.object({
   itemId: z.string().min(1).max(120),
 }).strict();
 
+export const takeoffOverlapDecisionSchema = z.enum(["include-both", "exclude-left", "exclude-right"]);
+export type TakeoffOverlapDecision = z.infer<typeof takeoffOverlapDecisionSchema>;
+
+const takeoffOverlapEntityReferenceSchema = z.object({
+  entityType: z.enum(["run", "sketch"]),
+  entityId: z.string().min(1).max(200),
+  geometryFingerprint: z.string().regex(/^[a-f0-9]{64}$/),
+}).strict();
+
+/** A local operator decision for one exact-source, exact-geometry overlap pair. */
+export const takeoffOverlapReviewSchema = z.object({
+  pairId: z.string().regex(/^[a-f0-9]{64}$/),
+  projectId: z.string().min(1).max(200),
+  documentId: z.string().min(1).max(200),
+  sourceSha256: z.string().regex(/^[a-f0-9]{64}$/),
+  sheet: z.number().int().nonnegative(),
+  itemId: z.string().min(1).max(120),
+  left: takeoffOverlapEntityReferenceSchema,
+  right: takeoffOverlapEntityReferenceSchema,
+  decision: takeoffOverlapDecisionSchema,
+  reviewedAt: isoDateTime,
+  reviewedBy: z.string().trim().min(1).max(120),
+}).strict().superRefine((review, context) => {
+  const leftKey = `${review.left.entityType}:${review.left.entityId}`;
+  const rightKey = `${review.right.entityType}:${review.right.entityId}`;
+  if (leftKey >= rightKey) {
+    context.addIssue({ code: "custom", path: ["left"], message: "Overlap pair entities must be unique and in canonical order." });
+  }
+});
+export type TakeoffOverlapReview = z.infer<typeof takeoffOverlapReviewSchema>;
+
 /** An operator-confirmed link from one takeoff measurement to one part in an exact-source model. */
 export const takeoffModelPartAssociationSchema = z.object({
   id: z.string().min(1).max(200),
@@ -533,6 +564,8 @@ const fencingJobDataSchema = z.object({
   /** Named takeoff items and the measurements assigned to them (see takeoffItems.ts). */
   takeoffItems: z.array(takeoffItemSchema).max(500).optional(),
   takeoffAssignments: z.array(takeoffAssignmentSchema).max(20000).optional(),
+  /** Source-, geometry- and assignment-bound operator decisions for overlapping length takeoffs. */
+  takeoffOverlapReviews: z.array(takeoffOverlapReviewSchema).max(20000).optional(),
   /** Explicit project/source-bound model part links; never create or alter quantities. */
   takeoffModelPartAssociations: z.array(takeoffModelPartAssociationSchema).max(20000).optional(),
   documentWorkspaces: z.record(z.string(), documentWorkspaceSchema).optional(),

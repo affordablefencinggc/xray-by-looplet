@@ -8,8 +8,8 @@ import ts from "typescript";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import type { TakeoffItemsView as TakeoffItemsViewType, TakeoffItemsViewProps } from "./TakeoffItemsView.tsx";
-import type { TakeoffTotals, TakeoffMeasurement } from "./takeoffItems.ts";
-import type { TakeoffItem } from "./domain.ts";
+import type { TakeoffTotals, TakeoffMeasurement, TakeoffOverlapPair } from "./takeoffItems.ts";
+import type { TakeoffItem, TakeoffOverlapDecision } from "./domain.ts";
 import type { TakeoffSourceTarget } from "./takeoffSourceLink.ts";
 import type { PublishedSourceModel, SourceModelPartOption } from "./SourceModelPartsContext.tsx";
 import type { ModelPartAssociationDisplay } from "./TakeoffItemsView.tsx";
@@ -20,12 +20,21 @@ const cacheRoot = resolve("node_modules/.cache");
 mkdirSync(cacheRoot, { recursive: true });
 const dir = mkdtempSync(join(cacheRoot, "takeoff-items-view-test-"));
 const source = readFileSync(join(here, "TakeoffItemsView.tsx"), "utf8");
+const overlapSource = readFileSync(join(here, "takeoffOverlapReview.ts"), "utf8");
+writeFileSync(
+  join(dir, "takeoffOverlapReview.cjs"),
+  ts.transpileModule(overlapSource, {
+    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS, esModuleInterop: true },
+    fileName: "takeoffOverlapReview.ts",
+  }).outputText,
+);
+const compiledView = ts.transpileModule(source, {
+  compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true },
+  fileName: "TakeoffItemsView.tsx",
+}).outputText.replaceAll("./takeoffOverlapReview.ts", "./takeoffOverlapReview.cjs");
 writeFileSync(
   join(dir, "TakeoffItemsView.cjs"),
-  ts.transpileModule(source, {
-    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true },
-    fileName: "TakeoffItemsView.tsx",
-  }).outputText,
+  compiledView,
 );
 
 const require = createRequire(import.meta.url);
@@ -55,10 +64,13 @@ function totalsFor(items: TakeoffItem[], measurements: TakeoffMeasurement[]): Ta
           measurements: members.filter((m) => m.sheet === sheet && m.quantity !== null).length,
         })),
         measurements: members.length, uncounted: members.filter((m) => m.quantity === null).length,
+        overlapHeld: 0, overlapHeldQuantity: 0, overlapExcluded: 0, overlapExcludedQuantity: 0,
+        countedMeasurements: members.filter((m) => m.quantity !== null).length,
       };
     }),
     unassigned: measurements.filter((m) => !m.itemId),
     uncounted: measurements.filter((m) => m.itemId && m.quantity === null),
+    overlapPairs: [], overlapIssues: [],
   };
 }
 
@@ -67,6 +79,7 @@ function render(over: Partial<TakeoffItemsViewProps> = {}, items: TakeoffItem[] 
     items, measurements, totals: totalsFor(items, measurements), calibrationLineages: new Map(), sourceLinks: new Map(), modelParts: [], sourceModel: null,
     modelPartAssociations: new Map(), sourceNavigationStatus: "", drawingName: "house.dxf", error: null,
     onAdd: () => {}, onUpdate: () => {}, onRemove: () => {}, onAssign: () => {}, onOpenSource: () => {}, onExport: () => {}, onExportEvidence: () => {}, onDismissError: () => {},
+    onReviewOverlap: (_pairId: string, _decision: TakeoffOverlapDecision | null) => {},
     onAssociateModelPart: () => {}, onRemoveModelPartAssociation: () => {}, onOpenModel: () => {},
     ...over,
   };
@@ -74,6 +87,43 @@ function render(over: Partial<TakeoffItemsViewProps> = {}, items: TakeoffItem[] 
 }
 
 describe("TakeoffItemsView", () => {
+  it("shows source-linked actions and held totals for an unresolved overlap", () => {
+    const pair: TakeoffOverlapPair = {
+      id: "f".repeat(64), projectId: "project-a", documentId: "doc-a", sourceSha256: "a".repeat(64),
+      sheet: 0, itemId: fence.id,
+      left: { entityType: "run", entityId: "r1", label: "North wall", quantity: 5, geometryFingerprint: "b".repeat(64) },
+      right: { entityType: "sketch", entityId: "s1", label: "Wall trace", quantity: 4, geometryFingerprint: "c".repeat(64) },
+      decision: null,
+    };
+    const totals = totalsFor([fence], [
+      measurement({ entityType: "run", entityId: "r1", label: "North wall", itemId: fence.id }),
+      measurement({ entityType: "sketch", entityId: "s1", label: "Wall trace", itemId: fence.id, quantity: 4 }),
+    ]);
+    totals.items[0] = { ...totals.items[0]!, quantity: 0, orderQuantity: 0, bySheet: [], overlapHeld: 2, overlapHeldQuantity: 9, countedMeasurements: 0 };
+    totals.overlapPairs = [pair];
+    const target = (entityType: "run" | "sketch", entityId: string): TakeoffSourceTarget => ({
+      projectId: "project-a", documentId: "doc-a", sourceSha256: "a".repeat(64), sheet: 0,
+      entityType, entityId, region: { x: 1, y: 2, width: 3, height: 4 },
+    });
+    const calls: Array<[string, TakeoffOverlapDecision | null]> = [];
+    const html = render({
+      totals,
+      sourceLinks: new Map([["run:r1", target("run", "r1")], ["sketch:s1", target("sketch", "s1")]]),
+      onReviewOverlap: (id, decision) => calls.push([id, decision]),
+    }, [fence], [
+      measurement({ entityType: "run", entityId: "r1", label: "North wall", itemId: fence.id }),
+      measurement({ entityType: "sketch", entityId: "s1", label: "Wall trace", itemId: fence.id, quantity: 4 }),
+    ]);
+    assert.match(html, /Line overlap review/);
+    assert.match(html, /Open North wall source region/);
+    assert.match(html, /Open Wall trace source region/);
+    assert.match(html, /Both are distinct · include both/);
+    assert.match(html, /Exclude North wall as duplicate/);
+    assert.match(html, /held pending overlap review/);
+    assert.match(html, /Withheld/);
+    assert.equal(calls.length, 0, "server rendering does not fire operator choices");
+  });
+
   it("tells a new user what to do first", () => {
     const html = render({}, [], []);
     assert.match(html, /No items yet\. Add one/);
