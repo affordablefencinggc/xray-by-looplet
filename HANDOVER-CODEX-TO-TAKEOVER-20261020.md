@@ -8,7 +8,7 @@ git switch codex/automatic-live-plan-trace-20261017
 git status --short
 ```
 
-This is the correct checkout and branch. At refresh time, `HEAD` is `7a6004071e5a497d8251a1bb8ff8899840143e71`, 55 commits ahead of `github/codex/automatic-live-plan-trace-20261017`. These commits have not been pushed. Do not continue in the nested `C:\repos\xray-engine\xray-engine` directory; that is a separate duplicate Git checkout.
+This is the correct checkout and branch. The local feature-branch commits have not been pushed. Run `git rev-parse HEAD` and `git status -sb` for the current commit and remote divergence. Do not continue in the nested `C:\repos\xray-engine\xray-engine` directory; that is a separate duplicate Git checkout.
 
 ## Takeover objective and next work
 
@@ -47,7 +47,7 @@ No fresh browser run or full build was performed for the latest A–Z page or th
 
 ## Working-tree and preview cautions
 
-At refresh, three tracked files remain modified: `LEDGER.json`, `LEDGER.md`, and `proof/master-plan.json`. They belong to a separate recovery-ledger scope and were not included in this handover commit. There are 455 untracked paths: 452 under `proof/`, plus root items `0`, `eng.traineddata`, and the nested checkout `xray-engine/`. The proof tree includes screenshots, CDP traces, logs, archives and other artifacts that have not been privacy-screened for bulk staging. Preserve them; do not use `git add .` or `git add -A`. Stage only reviewed paths.
+At refresh, three tracked files remain modified: `LEDGER.json`, `LEDGER.md`, and `proof/master-plan.json`. They belong to a separate recovery-ledger scope and were not included in this handover commit. There are 2,515 expanded untracked entries: 2,512 under `proof/`, plus `0`, `eng.traineddata`, and the nested checkout `xray-engine/`. The proof tree includes screenshots, CDP traces, logs, archives and other artifacts that have not been privacy-screened for bulk staging. Preserve them; do not use `git add .` or `git add -A`. Stage only reviewed paths.
 
 `git diff --check` passed for the remaining tracked changes at refresh time. That does not verify their meaning or provenance. No files from the remaining dirty set are included in the handover commit.
 
