@@ -1,68 +1,40 @@
 # X-Ray branch and checkout map — 2026-10-20
 
-This is the current branch/tree addendum to `HANDOVER-TAKEOVER-20261020-AZ-CROSSWALK.md`. It corrects the earlier checkout count after inspecting the sibling X-Ray repositories under `az-web-bundle-r2`. No customer plans or private sample documents were opened. No app code or A–Z assessment state was changed during this cleanup.
+I checked the current X-Ray repositories, their local and live remote branches, worktrees, dirty-file counts, and the app process serving port 8080. No branch or checkout was deleted, reset, merged, pushed, or pruned during this check. Existing dirty work remains intact.
 
-## Canonical working checkout
+## Canonical app
 
-Use `C:\repos\xray-engine` on `codex/automatic-live-plan-trace-20261017` for the current app. This inventory was captured from `0673ad6d34a7227ca2b40abdd2566094104f7ef2` (`checkpoint: xray-branch-tree-handover-20261020`) and is now committed at the head of that branch as `checkpoint: xray-branch-tree-cleanup-20261020`. The branch is currently 75 commits ahead of `github/codex/automatic-live-plan-trace-20261017`; it has not been pushed. Port 8080 remains served from this checkout.
+Use C:\repos\xray-engine on codex/automatic-live-plan-trace-20261017. It is the checkout serving the current app at http://localhost:8080. At the audit point, HEAD was 16eb0b9682aa212b2a9015e9678987ca7f19ca1e; it was 76 commits ahead and 0 behind its live GitHub branch at 04f967772aedfe67d26f14e66217fd863d07ea61. The current working tree has 3 modified tracked files, 2,748 untracked paths, and 0 staged paths. They were left untouched.
 
-Exact PowerShell entry:
+The live GitHub remote currently reports three branch heads: codex/automatic-live-plan-trace-20261017, claude/scene-render-3js-20261017, and codex/xray-ledger-completion-20261018. No other branch heads were returned by the direct remote query.
 
-```powershell
-Set-Location -LiteralPath 'C:\repos\xray-engine'
-git switch 'codex/automatic-live-plan-trace-20261017'
-git rev-parse HEAD
-```
+## Claude and ledger work
 
-This Git repository has two local branches and two registered worktrees:
+- The linked claude/scene-render-3js-20261017 checkout is at e9de1bfd3362ca52e7631a5f86dafe7d7a2fac4f. It has 42 patch-unique commits compared with the canonical branch and 48 dirty paths (32 modified tracked, 16 untracked). Preserve the checkout and its changes.
+- The separate xray-claude-standalone repository is on codex/xray-ledger-completion-20261018 at 0af2599191d65bc543687295875ead9dc44ddd34, matching its live remote branch. It extends the Claude tip by 6 commits that are not in the canonical branch and has 218 dirty paths (49 modified tracked, 169 untracked). Preserve it and its changes.
+- Git safety refs also retain Claude recovery work: a stash at 47fa5fd5, a Cline checkpoint at 22eb03c0, and two Codex turn-diff tree snapshots. The stash and Cline checkpoint each protect three commits not reachable from canonical HEAD. Preserve these refs.
 
-| Branch | Checkout / tip | State |
-| --- | --- | --- |
-| `codex/automatic-live-plan-trace-20261017` | `C:\repos\xray-engine`, current cleanup checkpoint | Active canonical checkout. 3 modified tracked files and 2,748 untracked file paths remain outside the committed handover; do not stage or clean them as a batch. |
-| `claude/scene-render-3js-20261017` | `...\xray-scene-render-claude`, `e9de1bfd` | Preserve. The remote tip matches. It has 42 commits not in the active branch and 32 modified tracked plus 16 untracked paths. |
+## Older integration repository
 
-The current active repository has these GitHub remote-tracking refs:
+The separate xray-app repository has four registered worktrees and four local branches:
 
-- `github/codex/automatic-live-plan-trace-20261017` at `04f96777`, 74 commits behind the active checkout and containing no commits unique to the remote tip.
-- `github/claude/scene-render-3js-20261017` at `e9de1bfd`, matching the Claude branch tip.
-- `github/codex/xray-ledger-completion-20261018` at `0af25991`, with 48 commits not present in the active branch. Preserve it.
+- main at 3e0d027e: clean.
+- integration/trial-20261016 at bfffb899: clean, with 64 commits beyond that repository's main; this history is not in the canonical branch. Preserve it.
+- integration/verified-20261016 at 87b68543: one untracked scripts/scene-render/render.html.
+- claude/dxf-view-hookup at 2ddccfc7: one untracked scripts/scene-render/render.html.
 
-A clean nested clone remains at `C:\repos\xray-engine\xray-engine`, branch `codex/automatic-live-plan-trace-20261017`, HEAD `d011b4cf`. It has no tracked, untracked, or ignored changes and contributes zero unique commits; it is 24 commits behind the active checkout. A prior removal attempt was blocked by local command policy; it remains untouched. Do not work from it or try to bypass that policy.
+The two untracked HTML files have the same SHA-256. The verified and DXF commit histories are already reachable from the canonical branch. Keep both files for now because their intended home has not been established. Both Git repositories report no stale worktree registrations.
 
-## Separate older app repository under `az-web-bundle-r2`
+## Redundant nested checkout candidate
 
-`C:\Users\danie\Documents\Codex\2026-10-03\qu\work\az-web-bundle-r2\xray-app` is a distinct Git repository at `main`, HEAD `3e0d027e`. It is not the canonical current checkout. Its local `origin/main` tracking ref was gone, so the stale upstream setting was cleared; the main checkout is clean.
-
-Four local branches and four registered worktrees remain in this repository:
-
-| Branch | Checkout / tip | State |
-| --- | --- | --- |
-| `main` | `xray-app`, `3e0d027e` | Clean base. |
-| `integration/trial-20261016` | `xray-integration-trial`, `bfffb899` | Clean, but contains the trial-only snapshot commit `b7225e65`; preserve. |
-| `integration/verified-20261016` | `xray-integration-verified-20261016`, `87b68543` | Preserve as the verified integration line; it has one untracked path. |
-| `claude/dxf-view-hookup` | `xray-recovery-claude-port`, `2ddccfc7` | Preserve; it has one untracked path. Its commit is also an ancestor of the verified integration line. |
-
-Cleanup in this repository removed these redundant local branch names after checking that their commits remain reachable:
-
-- `feat/closeout-sc09-remainder` (`872a862c0051085b2b32bd7e9959a0c5baa5d62e`) was already merged into `main`.
-- `claude/port-xray-engine-work-20261015` (`cdddcad2a846ee4c5287505e6fed4b5cbabfd0f7`) and `recovery/full-studio-20261011` (`f757a620e3d1d1f460d657af09ac900ea97179a9`) are ancestors of `integration/verified-20261016`.
-- The clean `xray-recovery` linked checkout and `codex/takeover-wardoo-plan-trace` branch (`97c39f24fa82eade3cc32c0d0f053de4546321e7`) were removed after confirming that commit is an ancestor of `integration/verified-20261016`. The worktree had no tracked or untracked source changes. It contained 86 ignored paths, including caches and generated outputs such as `.pytest_cache`, `.vercel`, `engine/cad/bin`, and Python `__pycache__`; the full set was not individually classified before removal. Those ignored paths were removed with the checkout. The commit history remains in the verified branch.
-
-A final worktree listing showed no stale registrations in either repository. Dry-run worktree pruning also reported no remaining stale entries.
-
-## Separate Claude ledger checkout
-
-`...\az-web-bundle-r2\xray-claude-standalone` is its own repository, not a worktree of either repository above. It has two local branches:
-
-- `codex/xray-ledger-completion-20261018` at `0af25991`, matching its GitHub branch. It has 49 modified tracked files and 169 untracked paths; preserve all of it.
-- `claude/scene-render-3js-20261017` at `e9de1bfd`.
-
-Do not merge, reset, delete, or stage its working files as part of general cleanup.
+C:\repos\xray-engine\xray-engine is clean at d011b4cf376060c0e436395a29ec0b39a29d533b, an ancestor 25 commits behind canonical HEAD, with no nested-only commits. Its 12 ref tips are present in canonical Git objects. It uses the canonical object store through Git alternates, has no ignored or untracked files, and is not serving the app. This is the only clearly redundant checkout candidate. A recursive removal attempt was blocked by command safety policy; no alternate deletion method was tried, and the checkout remains in place.
 
 ## Other related folders
 
-These paths are not Git repositories and were left untouched: `xray-app-backup-pre-git`, `xray-recovery-evidence`, and `C:\repos\xray-engine-proof-archive-20261019`. Other projects under `C:\repos` are outside this X-Ray cleanup.
+xray-app-backup-pre-git, xray-recovery-evidence, and C:\repos\xray-engine-proof-archive-20261019 are non-Git folders. They were left untouched and their contents were not inspected; the recovery-evidence folder is about 7 GB. They are not classified as duplicates.
 
-## Cleanup boundary
+## Cleanup disposition
 
-No remote branch was deleted and nothing was pushed. The remaining local branches are retained because their checkouts hold unique commits or uncommitted files. The active canonical checkout remains dirty with 3 tracked changes and 2,748 untracked paths; the full source tree was not made clean, staged, or reset. The 375-row A–Z count and assessment states were not changed by this branch/tree work.
+There are no stale registered worktrees or stale non-nested branch names in the checked Git repositories. The nested checkout local branch duplicates canonical history but remains attached to that checkout, which is the only clear removal candidate; its deletion attempt was blocked. The other branch refs are active, dirty, unique, or required base/default refs. No branch or checkout deletion is currently safe under the identified safety boundary. No cleanup touched the current 3 modified files or 2,748 untracked paths, the Claude dirty work, the standalone dirty work, or the older integration artifacts.
+
+The A–Z requirement count and status were not changed by this inventory.
