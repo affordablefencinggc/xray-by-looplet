@@ -1136,6 +1136,11 @@ function ModelPane() {
   const [mode, setMode] = useState<"source" | "building">("source");
   const document = s.job.documents.find((item) => item.id === s.job.activeDocumentId);
   const drawingName = document?.name ?? s.job.name;
+  const emptySourceMessage = !document || document.source === "sample"
+    ? "No source drawing is open in this project. Import a drawing to see its sheets and build a source-linked model."
+    : cad.view?.presentationModelError ?? (binary?.kind === "dxf" && cad.status === "none"
+      ? "This CAD sheet has no saved engine view yet. Re-import it to generate a source-linked model from its own components."
+      : null);
 
   return <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-2.5">
     <nav className="flex flex-wrap items-center gap-2" role="tablist" aria-label="Model views">
@@ -1158,9 +1163,7 @@ function ModelPane() {
       <SourceModelViewer
         model={cad.view?.presentationModel ?? null}
         planName={drawingName}
-        message={cad.view?.presentationModelError ?? (binary?.kind === "dxf" && cad.status === "none"
-          ? "This CAD sheet has no saved engine view yet. Re-import it to generate a source-linked model from its own components."
-          : null)}
+        message={emptySourceMessage}
       />
     )}
   </div>;

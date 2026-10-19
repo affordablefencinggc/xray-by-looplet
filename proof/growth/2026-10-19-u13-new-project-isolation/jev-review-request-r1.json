@@ -1,0 +1,103 @@
+{
+  "model": "jev-latest",
+  "state": {
+    "proposed_reply": [
+      "I fixed the empty-model copy for projects with no real source drawing. It now states that no source drawing is open, instead of implying a drawing and sheets are present.",
+      "A fresh isolated browser flow used only an inline synthetic SVG, created a new project through Project Library, and verified a fresh project ID, the empty sample placeholder only, no active plan bytes or project binding, and zero runs, gates or annotations. Visualise remained empty and the same state survived reload. The scenario passed 24/24 operations with zero browser errors and clean cleanup; npm run typecheck passed. The two screenshots show the model before and after reload.",
+      "U-13 remains partial and unchecked: the proof covers the Project Library creation path, not the header New workflow or every project-switch path. No customer drawing was used. The proof links from the updated A–Z row, and the local checkpoint commit is named u13-project-isolation-proof."
+    ],
+    "evidence": {
+      "source_change": "ModelPane in src/studio/Studio.tsx now gives an explicit no-source message when the active document is missing or is the sample placeholder; loaded-source CAD error paths remain unchanged.",
+      "typecheck": {
+        "command": "npm run typecheck",
+        "exitCode": 0,
+        "result": "TYPECHECK PASS"
+      },
+      "browser": {
+        "scenario": "proof/growth/2026-10-19-u13-new-project-isolation/scenario-r9.json",
+        "scenarioSha256": "eda372e94d588b934f5d06ca87cf62ccd0aed50c13f7f691e9ade8cd429f70b3",
+        "result": "PASS",
+        "planned": 24,
+        "completed": 24,
+        "browserErrors": 0,
+        "cleanupErrors": 0,
+        "beforeReload": {
+          "freshProjectId": true,
+          "documents": [{"id": "doc-sample", "source": "sample", "sha256": null}],
+          "activePlanBytesAbsent": true,
+          "activePlanProjectBindingAbsent": true,
+          "runs": 0,
+          "gates": 0,
+          "annotations": 0,
+          "viewerNoPlacedComponents": true,
+          "correctNoSourceCopy": true
+        },
+        "afterReload": {
+          "sourceBytesAndBindingAbsent": true,
+          "onlySamplePlaceholder": true,
+          "emptyViewer": true,
+          "correctNoSourceCopy": true
+        }
+      },
+      "visual": {
+        "desktopViewport": "1280x800",
+        "beforeReload": {
+          "path": "proof/growth/2026-10-19-u13-new-project-isolation/evidence-r1/new-project-empty-model.png",
+          "sha256": "2c26c5df0129422be6fc32c17832f334fa4911d9471bdfebffa0c113f6679700",
+          "observed": "Visualise 3D viewer has no placed CAD components and says no source drawing is open."
+        },
+        "afterReload": {
+          "path": "proof/growth/2026-10-19-u13-new-project-isolation/evidence-r1/new-project-empty-model-after-reload.png",
+          "sha256": "2c26c5df0129422be6fc32c17832f334fa4911d9471bdfebffa0c113f6679700",
+          "observed": "Same empty model and no-source message after page reload."
+        }
+      },
+      "checklist": "U-13 row remains unchecked and State: partial. Its evidence paragraph now links the narrow synthetic new-project proof. No requirement completion is claimed.",
+      "preview": "After the isolated run, the user preview at port 8080 returned HTTP 200; temporary proof ports were cleaned up."
+    },
+    "limits": [
+      "The run exercises Project Library creation after a source-bound synthetic SVG.",
+      "The header New workflow, alternate project-switch routes and end-to-end onboarding remain unverified.",
+      "No customer document, address or customer-derived geometry was used.",
+      "U-13 remains partial."
+    ]
+  },
+  "questions": {
+    "claims": {
+      "type": "choice",
+      "instructions": "Do the source diff, typecheck output, 24-operation synthetic browser result, state assertions and inspected screenshots support the three proposed reply claims?",
+      "criteria": {
+        "approve": "All claims accurately match the supplied evidence and do not imply broader onboarding coverage.",
+        "revise": "A stated result or scope exceeds or conflicts with the evidence.",
+        "insufficient_evidence": "The supplied output and screenshot observations do not establish the proposed claims."
+      }
+    },
+    "checklist_scope": {
+      "type": "choice",
+      "instructions": "Is retaining U-13 as partial and unchecked the correct treatment for this narrow Project Library path proof?",
+      "criteria": {
+        "approve": "The evidence is useful partial progress, but the uncovered header New and other paths prevent checking the full requirement.",
+        "revise": "The row should be checked or described differently based on this evidence.",
+        "insufficient_evidence": "The described checklist row or remaining scope is insufficient to judge."
+      }
+    },
+    "privacy": {
+      "type": "choice",
+      "instructions": "Is the described evidence suitable to commit as synthetic-only project-isolation proof, with customer data excluded?",
+      "criteria": {
+        "approve": "The scenario and screenshots contain only the synthetic source/project, and the review packet omits local personal paths and customer material.",
+        "revise": "The evidence includes personal/customer data or reveals unnecessary private details.",
+        "insufficient_evidence": "The evidence description does not establish the fixture or screenshot contents."
+      }
+    },
+    "delivery": {
+      "type": "choice",
+      "instructions": "Is the proposed delivery clear about the fix, verification, evidence locations, local checkpoint, and remaining limitation?",
+      "criteria": {
+        "approve": "The user can see what changed, how it was verified, where the proof is, and why U-13 remains partial.",
+        "revise": "A material outcome, limitation, or next action is unclear or unsupported.",
+        "insufficient_evidence": "The supplied details are not enough to assess delivery quality."
+      }
+    }
+  }
+}

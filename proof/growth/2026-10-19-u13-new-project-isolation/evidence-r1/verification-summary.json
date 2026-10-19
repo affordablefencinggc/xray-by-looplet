@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "runId": "u13-new-project-r13",
+  "scenario": "scenario-r9.json",
+  "scenarioSha256": "eda372e94d588b934f5d06ca87cf62ccd0aed50c13f7f691e9ade8cd429f70b3",
+  "verdict": "PASS",
+  "operations": {
+    "planned": 24,
+    "completed": 24
+  },
+  "environment": "Isolated Chromium session using synthetic SVG only",
+  "checks": {
+    "startingProjectHadActiveSyntheticPlan": true,
+    "syntheticSourceSha256": "43526439cbc4ecb47e489a2f8cd49ae3fd6d14c431be7c28cbc7ed2ec4bba27d",
+    "newProjectHasFreshId": true,
+    "newProjectDocuments": [
+      {
+        "id": "doc-sample",
+        "source": "sample",
+        "sha256": null
+      }
+    ],
+    "activePlanBytesAbsent": true,
+    "activePlanProjectBindingAbsent": true,
+    "runs": 0,
+    "gates": 0,
+    "annotations": 0,
+    "viewerShowsNoPlacedComponents": true,
+    "viewerUsesNoSourceDrawingCopy": true,
+    "reloadRetainsEmptySourceState": true,
+    "reloadRetainsCorrectCopy": true
+  },
+  "browserErrors": 0,
+  "cleanupErrors": 0,
+  "screenshots": [
+    {
+      "path": "new-project-empty-model.png",
+      "sha256": "2c26c5df0129422be6fc32c17832f334fa4911d9471bdfebffa0c113f6679700"
+    },
+    {
+      "path": "new-project-empty-model-after-reload.png",
+      "sha256": "2c26c5df0129422be6fc32c17832f334fa4911d9471bdfebffa0c113f6679700"
+    }
+  ],
+  "limits": [
+    "This proves the Project Library create-project path after a synthetic source-bound plan, plus reload persistence.",
+    "The header New workflow and other project-switch paths remain unverified.",
+    "U-13 remains partial; no customer plan was opened or used."
+  ]
+}
