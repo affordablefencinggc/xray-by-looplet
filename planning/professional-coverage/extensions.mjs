@@ -1,0 +1,31 @@
+export const xrayExtensions = [
+  {
+    id: "XRAY.EXT.001",
+    legacyAlias: "F-15",
+    title: "Project-bound construction sequence",
+    acceptance: "Source-traced and derived framing stages reveal individually identified parts in order; completed source geometry stays visible, visible counts match unique identities, and missing foundation evidence remains unresolved at zero generated parts.",
+    state: "verified",
+    scope: "A separately tracked X-Ray product extension; excluded from the 375-row A–Z catalogue and its status totals.",
+    scopeBoundary: "The accepted slice covers source-traced geometry and derived wall framing only. Foundations, slabs, underground services, roof construction, and the complete foundation-up lifecycle remain open.",
+    industryCode: "RBL",
+    legacyIndustryAlias: "IND-39",
+    topicId: "RBL.TOP.006",
+    sourceFindingRefs: ["AF-28", "AF-44", "AF-45"],
+    code: [
+      "src/studio/floorConstructionSequence.ts",
+      "src/studio/floorConstructionSequence.test.ts",
+      "src/studio/ProjectFloorLab.tsx",
+      "src/studio/SourceModelViewer.tsx",
+      "src/studio/projectFloorLab.css",
+    ],
+    evidence: [
+      "proof/growth/2026-10-19-construction-sequence/step-01-source-bound-staging/README.md",
+      "proof/growth/2026-10-19-construction-sequence/step-01-source-bound-staging/browser-r5/browser-results.json",
+      "proof/growth/2026-10-19-construction-sequence/step-01-source-bound-staging/browser-r5/04-wall-framing-complete.png",
+      "proof/growth/2026-10-19-construction-sequence/step-01-source-bound-staging/browser-r5/05-mobile-construction-steps.png",
+      "proof/growth/2026-10-19-construction-sequence/step-01-source-bound-staging/focused-tests.log",
+      "proof/growth/2026-10-19-construction-sequence/step-01-source-bound-staging/jev-review-request-r1.json",
+      "proof/growth/2026-10-19-construction-sequence/step-01-source-bound-staging/jev-review-receipt-r1.json",
+    ],
+  },
+];

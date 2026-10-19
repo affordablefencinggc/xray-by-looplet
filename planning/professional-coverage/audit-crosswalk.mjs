@@ -1,4 +1,5 @@
 import { auditCrosswalkRelations } from "./audit-crosswalk-relations.mjs";
+import { xrayExtensions } from "./extensions.mjs";
 
 const refs = (prefix, count) => Array.from({ length: count }, (_, index) => `${prefix}${String(index + 1).padStart(2, "0")}`);
 
@@ -91,11 +92,14 @@ export const auditCrosswalk = auditCrosswalkSource.map((entry) => {
   return {
     ...entry,
     ...relation,
+    directExtensions: [...(relation.directExtensions ?? [])],
+    relatedExtensions: [...(relation.relatedExtensions ?? [])],
     requirements: [...new Set([...relation.directRequirements, ...relation.relatedRequirements])],
+    extensions: [...new Set([...(relation.directExtensions ?? []), ...(relation.relatedExtensions ?? [])])],
   };
 });
 
-export function validateAuditCrosswalk(requirementIds) {
+export function validateAuditCrosswalk(requirementIds, extensionIds = new Set(xrayExtensions.map((extension) => extension.id))) {
   const ids = new Set(auditCrosswalk.map((entry) => entry.id));
   if (ids.size !== auditCrosswalk.length) throw new Error("Duplicate audit crosswalk ID");
   if (relationById.size !== auditCrosswalkSource.length || [...relationById.keys()].some((id) => !ids.has(id))) {
@@ -109,24 +113,37 @@ export function validateAuditCrosswalk(requirementIds) {
   if (missing.length || extra.length) throw new Error(`Audit refs incomplete: missing=${missing.join(",")}; extra=${extra.join(",")}`);
   let directLinks = 0;
   let relatedLinks = 0;
+  let directExtensionLinks = 0;
+  let relatedExtensionLinks = 0;
   let uncoveredGaps = 0;
   for (const entry of auditCrosswalk) {
-    if (!entry.finding || !Array.isArray(entry.directRequirements) || !Array.isArray(entry.relatedRequirements) || !Array.isArray(entry.uncovered)) {
+    if (!entry.finding || !Array.isArray(entry.directRequirements) || !Array.isArray(entry.relatedRequirements) || !Array.isArray(entry.directExtensions) || !Array.isArray(entry.relatedExtensions) || !Array.isArray(entry.uncovered)) {
       throw new Error(`${entry.id}: missing finding classification`);
     }
     const direct = new Set(entry.directRequirements);
     const related = new Set(entry.relatedRequirements);
+    const directExtensions = new Set(entry.directExtensions);
+    const relatedExtensions = new Set(entry.relatedExtensions);
     if (direct.size !== entry.directRequirements.length || related.size !== entry.relatedRequirements.length) {
       throw new Error(`${entry.id}: duplicate direct or related requirement`);
     }
+    if (directExtensions.size !== entry.directExtensions.length || relatedExtensions.size !== entry.relatedExtensions.length) {
+      throw new Error(`${entry.id}: duplicate direct or related extension`);
+    }
     if ([...direct].some((id) => related.has(id))) throw new Error(`${entry.id}: requirement is both direct and related`);
+    if ([...directExtensions].some((id) => relatedExtensions.has(id))) throw new Error(`${entry.id}: extension is both direct and related`);
     if (entry.uncovered.some((gap) => !gap.trim())) throw new Error(`${entry.id}: empty uncovered acceptance gap`);
-    if (!entry.requirements.length && !entry.uncovered.length) throw new Error(`${entry.id}: no mapping or uncovered scope`);
+    if (!entry.requirements.length && !entry.extensions.length && !entry.uncovered.length) throw new Error(`${entry.id}: no mapping or uncovered scope`);
     directLinks += direct.size;
     relatedLinks += related.size;
+    directExtensionLinks += directExtensions.size;
+    relatedExtensionLinks += relatedExtensions.size;
     uncoveredGaps += entry.uncovered.length;
     for (const requirement of entry.requirements) {
       if (!requirementIds.has(requirement)) throw new Error(`${entry.id}: unknown A–Z requirement ${requirement}`);
+    }
+    for (const extension of entry.extensions) {
+      if (!extensionIds.has(extension)) throw new Error(`${entry.id}: unknown X-Ray extension ${extension}`);
     }
   }
   const strengths = auditCrosswalk.filter((entry) => entry.kind === "strength").length;
@@ -137,6 +154,8 @@ export function validateAuditCrosswalk(requirementIds) {
     references: mappedRefs.size,
     directLinks,
     relatedLinks,
+    directExtensionLinks,
+    relatedExtensionLinks,
     uncoveredGaps,
   };
 }

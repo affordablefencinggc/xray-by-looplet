@@ -5,6 +5,8 @@ import { categories, sources, researchedAt } from './catalogue.mjs';
 import { industries, initialFindings as originalFindings, workingDay } from './industries.mjs';
 import { readAssessment } from './assessment.mjs';
 import { auditCrosswalk, auditReferenceIndex, validateAuditCrosswalk } from './audit-crosswalk.mjs';
+import { xrayExtensions } from './extensions.mjs';
+import { industryWorkflowRegistry } from '../industry-work/workflows.mjs';
 
 const root=resolve(import.meta.dirname,'../..');
 const out=resolve(root,'public/industry-coverage');
@@ -28,10 +30,31 @@ for(const i of items) if(i.checked) {
   if(!i.code.length||!i.evidence.length)throw Error(`${i.id}: missing code or proof`);
   for(const p of [...i.code,...i.evidence])if(!existsSync(resolve(root,p)))throw Error(`${i.id}: missing ${p}`);
 }
-const data={schema:'xray-professional-coverage/v1',researchedAt,scope:'Living requirements catalogue, not a parity or readiness claim',categories,industries,workingDay,initialFindings,sources,auditAlignment:{schema:'xray-audit-az-alignment/v1',meaning:'Scope mapping only; a mapped requirement is not evidence that an audit finding is implemented.',referenceIdMeaning:'Reference labels are generated from audit section and item positions because the source audit supplies no stable IDs.',summary:auditValidation,findings:auditCrosswalk,references:auditReferenceIndex}};
+const data={schema:'xray-professional-coverage/v1',researchedAt,scope:'Living requirements catalogue, not a parity or readiness claim',categories,industries,extensions:xrayExtensions,workingDay,initialFindings,sources,auditAlignment:{schema:'xray-audit-az-alignment/v1',meaning:'Scope mapping only; a mapped requirement is not evidence that an audit finding is implemented.',referenceIdMeaning:'Reference labels are generated from audit section and item positions because the source audit supplies no stable IDs.',summary:auditValidation,findings:auditCrosswalk,references:auditReferenceIndex}};
 const catalogueRevision=createHash('sha256').update(JSON.stringify(data)).digest('hex').slice(0,16);
 data.revision=catalogueRevision;
 writeFileSync(resolve(out,'catalogue.json'),JSON.stringify(data,null,2)+'\n');
+const workflowPayload={
+  schema:industryWorkflowRegistry.schema,
+  generatedAt:industryWorkflowRegistry.createdAt,
+  sourceIndustryProfileCount:industryWorkflowRegistry.sourceIndustryProfileCount,
+  extensions:industryWorkflowRegistry.extensions,
+  contractRef:industryWorkflowRegistry.contractRef,
+  permanentCodebook:industryWorkflowRegistry.permanentCodebook,
+  families:industryWorkflowRegistry.families,
+  officialReferences:industryWorkflowRegistry.officialReferences,
+  tools:industryWorkflowRegistry.tools,
+  settings:industryWorkflowRegistry.settings,
+  actions:industryWorkflowRegistry.actions,
+  evidenceRequirements:industryWorkflowRegistry.evidenceRequirements,
+  stages:industryWorkflowRegistry.stages,
+  industries:industryWorkflowRegistry.industries,
+  topics:industryWorkflowRegistry.topics,
+  proofContract:industryWorkflowRegistry.proofContract,
+};
+const workflowRevision=createHash('sha256').update(JSON.stringify(workflowPayload)).digest('hex').slice(0,16);
+workflowPayload.revision=workflowRevision;
+writeFileSync(resolve(out,'workflows.json'),JSON.stringify(workflowPayload,null,2)+'\n');
 const cell=s=>'"'+String(s).trimEnd().replaceAll('"','""')+'"';
 writeFileSync(resolve(out,'requirements.csv'),'\ufeff'+[
   ['ID','Category','Requirement','Acceptance test','State','Code','Proof','Benchmarks','Checked','Assessment'],
@@ -100,6 +123,86 @@ md+='\n\n## Evidence packet template\n\nFor every accepted row: requirement ID; 
 if(!existsSync(checklistPath))writeFileSync(checklistPath,md);
 
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const workflowStageById=new Map(workflowPayload.stages.map(stage=>[stage.id,stage]));
+const workflowActionById=new Map(workflowPayload.actions.map(action=>[action.id,action]));
+const workflowSettingById=new Map(workflowPayload.settings.map(setting=>[setting.id,setting]));
+const workflowToolById=new Map(workflowPayload.tools.map(tool=>[tool.id,tool]));
+const workflowEvidenceById=new Map(workflowPayload.evidenceRequirements.map(evidence=>[evidence.id,evidence]));
+const workflowSourceById=new Map(workflowPayload.officialReferences.map(source=>[source.id,source]));
+const workflowTopicIndex=workflowPayload.topics.map(topic=>{
+  const stages=topic.stageRefs.map(id=>workflowStageById.get(id)).filter(Boolean);
+  const sourceRefs=[...new Set([...topic.deepResearch.sourceRefs,...stages.flatMap(stage=>stage.sourceRefs??[])])];
+  const directAZ=[...new Set([
+    ...topic.exactAZLinks.flatMap(link=>link.directRequirements),
+    ...stages.flatMap(stage=>stage.directRequirementRefs??[]),
+  ])];
+  const relatedAZ=[...new Set([
+    ...topic.exactAZLinks.flatMap(link=>link.relatedRequirements),
+    ...stages.flatMap(stage=>stage.relatedRequirementRefs??[]),
+  ])].filter(id=>!directAZ.includes(id));
+  const directExtensions=[...new Set([
+    ...topic.exactAZLinks.flatMap(link=>link.directExtensions),
+    ...stages.flatMap(stage=>stage.directExtensionRefs??[]),
+  ])];
+  const relatedExtensions=[...new Set([
+    ...topic.exactAZLinks.flatMap(link=>link.relatedExtensions),
+    ...stages.flatMap(stage=>stage.relatedExtensionRefs??[]),
+  ])].filter(id=>!directExtensions.includes(id));
+  const sourceRefsResolved=sourceRefs.map(id=>workflowSourceById.get(id)).filter(Boolean);
+  const actions=topic.actionRefs.map(id=>workflowActionById.get(id)).filter(Boolean);
+  const settings=[...new Set(stages.flatMap(stage=>stage.settingRefs??[]))].map(id=>workflowSettingById.get(id)).filter(Boolean);
+  const tools=[...new Set(stages.flatMap(stage=>stage.toolRefs??[]))].map(id=>workflowToolById.get(id)).filter(Boolean);
+  const evidence=[...new Set(stages.flatMap(stage=>stage.evidenceRefs??[]))].map(id=>workflowEvidenceById.get(id)).filter(Boolean);
+  const uncovered=[...new Set([
+    ...topic.exactAZLinks.flatMap(link=>link.uncovered),
+    ...stages.flatMap(stage=>stage.uncovered??[]),
+  ])];
+  return {
+    ...topic,
+    stages,
+    actions,
+    settings,
+    tools,
+    evidence,
+    sources:sourceRefsResolved,
+    directAZ,
+    relatedAZ,
+    directExtensions,
+    relatedExtensions,
+    uncovered,
+  };
+});
+const workflowProfileIndex=workflowPayload.industries.map(profile=>{
+  const topics=workflowTopicIndex.filter(topic=>topic.industryCode===profile.code);
+  const stageRefs=profile.workflow.stageRefs;
+  const stages=stageRefs.map(id=>workflowStageById.get(id)).filter(Boolean);
+  const layout=profile.layout;
+  const searchParts=[profile.code,profile.legacyAlias,profile.name,...(profile.aliases??[]),layout.id,layout.profileFocus,layout.primaryPane,layout.leftRail,layout.rightRail];
+  return {
+    code:profile.code,
+    legacyAlias:profile.legacyAlias,
+    compatibilityAliases:profile.compatibilityAliases??[],
+    name:profile.name,
+    aliases:profile.aliases??[],
+    categoryRefs:profile.azCategoryRefs,
+    azRowMappingState:profile.azRowMappingState,
+    workflowCompleteness:profile.workflowCompleteness,
+    researchState:profile.researchState,
+    productCapabilityState:profile.productCapabilityState,
+    projectProgressState:profile.projectProgressState,
+    sourceProfile:profile.sourceProfile,
+    layout,
+    stages,
+    topics,
+    searchText:searchParts.join(' ').toLocaleLowerCase(),
+  };
+});
+const workflowUiPayload={
+  revision:workflowRevision,
+  industries:workflowProfileIndex,
+  extensions:workflowPayload.extensions,
+  sources:workflowPayload.officialReferences,
+};
 const auditReferencesById=new Map(auditReferenceIndex.map(reference=>[reference.id,reference]));
 const requirementsById=new Map(items.map(item=>[item.id,item]));
 const requirementIdBySearchKey=new Map(items.map(item=>[item.id.toLowerCase(),item.id]));
@@ -116,9 +219,15 @@ const auditAlignmentRows=auditCrosswalk.map(entry=>{
     ? '<ul>' + entry.uncovered.map(gap=>'<li>' + esc(gap) + '</li>').join('') + '</ul>'
     : '<span class="muted">No uncovered acceptance recorded for this note.</span>';
   const noteType=entry.kind==='strength'?'Strength':'Finding';
-  return '<tr><th scope="row">' + esc(entry.id) + ' <small>[' + noteType + ']</small><br>' + esc(entry.area) + '</th><td>' + esc(entry.finding) + '<br><small>' + references + '</small></td><td>' + renderRequirementLinks(entry.directRequirements,'No direct acceptance match') + '</td><td>' + renderRequirementLinks(entry.relatedRequirements,'None') + '</td><td>' + uncovered + '</td></tr>';
+  const renderExtensionLinks=(ids,emptyLabel)=>ids.length?ids.map(id=>{
+    const extension=xrayExtensions.find(item=>item.id===id);
+    if(!extension)throw Error('Unknown X-Ray extension link ' + id);
+    return '<span class="extension-link" title="Separate X-Ray extension; not an A–Z requirement"><strong>' + esc(id) + '</strong> · ' + esc(extension.legacyAlias) + ' <small>(' + esc(extension.state) + ')</small></span>';
+  }).join(' '):'<span class="muted">' + esc(emptyLabel) + '</span>';
+  const extensionLinks='<strong>Direct:</strong> ' + renderExtensionLinks(entry.directExtensions,'None') + '<br><strong>Related:</strong> ' + renderExtensionLinks(entry.relatedExtensions,'None');
+  return '<tr><th scope="row">' + esc(entry.id) + ' <small>[' + noteType + ']</small><br>' + esc(entry.area) + '</th><td>' + esc(entry.finding) + '<br><small>' + references + '</small></td><td>' + renderRequirementLinks(entry.directRequirements,'No direct acceptance match') + '</td><td>' + renderRequirementLinks(entry.relatedRequirements,'None') + '</td><td>' + extensionLinks + '</td><td>' + uncovered + '</td></tr>';
 }).join('');
-const auditAlignmentSection='<section class="audit-alignment"><h2>Full app audit → A–Z mapping</h2><p class="muted">Every generalized audit note is classified against the checklist: direct acceptance matches, related scope, and acceptance the A–Z does not yet require. Reference labels are generated from audit section and item position because the source audit has no stable IDs. These are scope links only; neither a direct match nor a checklist status proves the audit finding is implemented.</p><details><summary>' + auditValidation.actionableFindings + ' actionable findings · ' + auditValidation.strengths + ' observed strengths · ' + auditValidation.references + ' positional audit references · ' + auditValidation.directLinks + ' direct links · ' + auditValidation.relatedLinks + ' related links · ' + auditValidation.uncoveredGaps + ' uncovered acceptance gaps</summary><p class="muted">On narrow screens, swipe or scroll the mapping table sideways to compare all five columns.</p><div class="tablewrap" role="region" aria-label="Full app audit to A–Z crosswalk" tabindex="0"><table><thead><tr><th>Audit note</th><th>Finding and positional reference</th><th>Direct A–Z acceptance matches</th><th>Related A–Z scope</th><th>Uncovered acceptance gaps</th></tr></thead><tbody>' + auditAlignmentRows + '</tbody></table></div></details></section>';
+const auditAlignmentSection='<section class="audit-alignment"><h2>Full app audit → A–Z mapping</h2><p class="muted">Every generalized audit note is classified against the checklist: direct acceptance matches, related scope, separate X-Ray extensions, and acceptance the A–Z does not yet require. Reference labels are generated from audit section and item position because the source audit has no stable IDs. These are scope links only; neither a direct match nor a checklist status proves the audit finding is implemented.</p><details><summary>' + auditValidation.actionableFindings + ' actionable findings · ' + auditValidation.strengths + ' observed strengths · ' + auditValidation.references + ' positional audit references · ' + auditValidation.directLinks + ' direct A–Z links · ' + auditValidation.relatedLinks + ' related A–Z links · ' + auditValidation.directExtensionLinks + (auditValidation.directExtensionLinks === 1 ? ' direct extension link' : ' direct extension links') + ' · ' + auditValidation.relatedExtensionLinks + ' related extension links · ' + auditValidation.uncoveredGaps + ' uncovered acceptance gaps</summary><p class="muted">On narrow screens, swipe or scroll the mapping table sideways to compare all six columns. Extension links are counted separately from A–Z requirements.</p><div class="tablewrap" role="region" aria-label="Full app audit to A–Z crosswalk" tabindex="0"><table><thead><tr><th>Audit note</th><th>Finding and positional reference</th><th>Direct A–Z acceptance matches</th><th>Related A–Z scope</th><th>Separate X-Ray extensions</th><th>Uncovered acceptance gaps</th></tr></thead><tbody>' + auditAlignmentRows + '</tbody></table></div></details></section>';
 // Keep public proof images opt-in. Only add a source after its provenance is
 // reviewed and confirmed synthetic or explicitly approved for public use.
 const proofSources=[];
@@ -149,7 +258,7 @@ ${gallerySection}
 <section><h2>Benchmark source register</h2><p>Established vendor suites and specialist tools provide comparison coverage. This is not a market-share ranking. Version, license and platform limits must be checked when implementing an adapter.</p>${sources.map(([id,n,url,note])=>`<p class="source"><strong>${id}</strong> · <a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(n)}</a> — ${esc(note)}</p>`).join('')}</section><footer>Scope remains expandable. New specialist use cases require explicit acceptance and evidence before an industry-readiness claim. Generated from the versioned catalogue; checklist marks cannot be changed by clicking this report.</footer></main><script>
 const profiles=${JSON.stringify(industries.map(i=>({id:i.id,categories:i.categories})))};
 const search=document.getElementById('search'),industry=document.getElementById('industry'),category=document.getElementById('category');
-function filter(){const query=search.value.trim().toLowerCase();const selected=profiles.find(p=>p.id===industry.value);let count=0;document.querySelectorAll('.category').forEach(section=>{const allowed=(!category.value||section.dataset.category===category.value)&&(!selected||selected.categories.includes(section.dataset.category));let matches=0;section.querySelectorAll('.requirement').forEach(row=>{const show=allowed&&row.dataset.search.includes(query);row.classList.toggle('hidden',!show);if(show){matches++;count++;}});section.classList.toggle('hidden',!matches);});document.getElementById('results').textContent=count+' of ${items.length} requirements shown. ';document.querySelectorAll('[data-profile]').forEach(row=>row.classList.toggle('hidden',!!industry.value&&row.dataset.profile!==industry.value));}
+function filter(){const query=search.value.trim().toLowerCase();const selected=profiles.find(p=>p.id===industry.value);let count=0;document.querySelectorAll('.category').forEach(section=>{const allowed=(!category.value||section.dataset.category===category.value)&&(!selected||selected.categories.includes(section.dataset.category));let matches=0;section.querySelectorAll('.requirement').forEach(row=>{const show=allowed&&row.dataset.search.includes(query);row.classList.toggle('hidden',!show);if(show){matches++;count++;}});section.classList.toggle('hidden',!matches);});document.getElementById('results').textContent=count+' of '+${items.length}+' requirements shown. ';document.querySelectorAll('[data-profile]').forEach(row=>row.classList.toggle('hidden',!!industry.value&&row.dataset.profile!==industry.value));}
 search.addEventListener('input',filter);industry.addEventListener('change',filter);category.addEventListener('change',filter);document.getElementById('reset').addEventListener('click',()=>{search.value='';industry.value='';category.value='';filter();});filter();
 </script></body></html>`;
 let anchoredRequirements=0;
@@ -187,25 +296,78 @@ const stateGuide=`<section class="status-guide" aria-labelledby="status-guide-ti
 const stateFilter=`<label>Assessment state<select id="status"><option value="">All states</option>${stateDefinitions.map(state=>`<option value="${state.id}">${state.label} (${stateCounts[state.id]})</option>`).join('')}</select></label>`;
 const clarityCss=`.status-guide{background:#fffefa;border:1px solid #d4dbd2;border-radius:5px;padding:20px 22px}.status-guide>p{max-width:110ch}.state-counts{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:10px;margin:16px 0}.state-count{min-height:86px;padding:12px;border:1px solid #d4dbd2;border-radius:5px;background:#f8f7f1}.state-count>div{display:flex;align-items:baseline;gap:8px}.state-count strong{font-size:22px;font-weight:600}.state-count span{font-weight:650}.state-count small{display:block;margin-top:3px;color:#5e7067;font-size:12px}.requirement[data-state="verified"] .state{background:#e7f1e9;border-color:#91b99c}.requirement[data-state="partial"] .state{background:#fff3d7;border-color:#d8bb75}.requirement[data-state="gap"] .state{background:#f2e9e3;border-color:#c8a996}.requirement[data-state="dependency-blocked"] .state{background:#e8edf3;border-color:#aebccc}.requirement[data-state="failed"] .state{background:#f7e6e4;border-color:#d9a5a0}.requirement[data-state="in-progress"] .state{background:#e8f1f4;border-color:#a1c5d0}.requirement[data-deferred="true"] .state::after{content:"Post-V1 backlog";display:block;margin-top:3px;font-size:10px;font-weight:600;color:#53656e}.deferred-flag{display:inline-block;padding:2px 7px;border:1px solid #aebccc;border-radius:10px;background:#e8edf3;color:#31434b;font-size:11px;font-weight:650;white-space:nowrap}@media(max-width:650px){.status-guide{padding:16px}.state-counts{grid-template-columns:repeat(2,minmax(0,1fr))}.toolbar label{min-width:145px}}`;
 const touchTargetCss='.toolbar input,.toolbar select{min-height:44px}';
+const workflowCss=`.workflow-map{margin:18px 0 22px;padding:20px;background:#fffefa;border:1px solid #d4dbd2;border-radius:6px}.workflow-map>p{max-width:110ch}.workflow-status{padding:10px 12px;border-left:3px solid #55776a;background:#f3f5ef}.workflow-topic{margin:12px 0;padding:0;border:1px solid #d4dbd2;border-radius:5px;background:#fff}.workflow-topic>summary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:14px 16px}.workflow-topic-body{padding:0 16px 16px}.workflow-topic h4{margin:18px 0 7px;font-size:14px}.workflow-topic p{margin:6px 0}.workflow-topic ul{margin:6px 0;padding-left:20px}.workflow-topic li+li{margin-top:6px}.workflow-topic small{color:#53665e;overflow-wrap:anywhere}.workflow-topic .pill{display:inline-block;max-width:100%;padding:2px 8px;border:1px solid #c9cfbf;border-radius:99px;background:#f3f2e9;font-size:11px;white-space:normal;overflow-wrap:anywhere}.workflow-topic .workflow-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.workflow-topic .workflow-card{padding:10px;border:1px solid #e0e4dc;border-radius:4px;background:#faf9f5}.workflow-topic .workflow-id{font:12px ui-monospace,monospace;color:#53665e}.workflow-topic .source-card{padding:8px 0;border-top:1px solid #e0e4dc}.workflow-topic .source-card:first-child{border-top:0}.workflow-topic .mapping-links{display:flex;flex-wrap:wrap;gap:6px}.workflow-topic .mapping-links a{display:inline-block;padding:2px 7px;border:1px solid #c9cfbf;border-radius:4px;background:#f5f6f0;font-size:12px}.workflow-topic .uncovered-list{padding:10px 12px;background:#fff7e8;border-left:3px solid #bb8b42}.workflow-empty{padding:14px;border:1px dashed #b8c3b8;border-radius:4px;color:#53665e}@media(max-width:650px){.workflow-map{padding:14px}.workflow-topic>summary{grid-template-columns:1fr}.workflow-topic .pill{justify-self:start}}`;
+const workflowSection=`<section id="industry-work-map" class="workflow-map" aria-labelledby="industry-work-map-title"><h2 id="industry-work-map-title">Industry work map</h2><p>Choose an industry or search an exact industry, stage, action, setting, tool, evidence, A–Z requirement or separate X-Ray extension ID. Each result keeps its scope, research basis and proof state together. This map is a planning record: it does not claim the listed product actions are implemented or that mapped A–Z rows have passed.</p><p id="workflow-status" class="workflow-status" role="status" aria-live="polite">Select an industry, or search an exact ID such as RBL.STG.009, RBL.SET.008, XRAY.EXT.001 or its legacy alias F-15.</p><div id="workflow-results"><div class="workflow-empty">No industry selected. Search any registered ID to locate its scoped work topic.</div></div></section>`;
 let htmlWithClarity=htmlWithState
-  .replace('</style>',clarityCss+touchTargetCss+'</style>')
+  .replace('</style>',clarityCss+touchTargetCss+workflowCss+'</style>')
   .replace('<section><h2>What the current audit has found</h2>',stateGuide+'<section><h2>What the current audit has found</h2>')
-  .replace('<button id="reset"',stateFilter+'<button id="reset"');
+  .replace('<button id="reset"',stateFilter+'<button id="reset"')
+  .replace('<p id="results" role="status" aria-live="polite"></p>','<p id="results" role="status" aria-live="polite"></p>'+workflowSection)
+  .replace('<h2>Find a requirement</h2>','<h2>Find an A–Z requirement or an industry task</h2>')
+  .replace('Search requirements and acceptance','Search requirements and registered workflow IDs')
+  .replace('Try pricing, rename, roof, archive…','Try F-15, XRAY.EXT.001, RBL.STG.009, or underground services');
 const filterScriptStart="const search=document.getElementById('search'),industry=document.getElementById('industry'),category=document.getElementById('category');";
 const filterScriptEnd='filter();';
 const filterStartIndex=htmlWithClarity.indexOf(filterScriptStart);
 const filterEndIndex=htmlWithClarity.lastIndexOf(filterScriptEnd)+filterScriptEnd.length;
 if(filterStartIndex<0||filterEndIndex<filterScriptEnd.length)throw Error('Could not find generated A–Z filter script');
+const workflowUiScriptData=JSON.stringify(workflowUiPayload).replace(/</g,'\\u003c');
 const filterScript=`const search=document.getElementById('search'),industry=document.getElementById('industry'),category=document.getElementById('category'),status=document.getElementById('status');
-function filter(){const query=search.value.trim().toLowerCase();const selected=profiles.find(p=>p.id===industry.value);let count=0,checked=0,deferred=0;document.querySelectorAll('.category').forEach(section=>{const allowed=(!category.value||section.dataset.category===category.value)&&(!selected||selected.categories.includes(section.dataset.category));let matches=0;section.querySelectorAll('.requirement').forEach(row=>{const show=allowed&&row.dataset.search.includes(query)&&(!status.value||row.dataset.state===status.value);row.classList.toggle('hidden',!show);if(show){matches++;count++;if(row.dataset.checked==='true')checked++;if(row.dataset.deferred==='true')deferred++;}});section.classList.toggle('hidden',!matches);});document.getElementById('results').textContent='Showing '+count+' of ${items.length} requirements · '+checked+' checked with full acceptance evidence · '+deferred+' marked Post-V1 backlog.';document.querySelectorAll('[data-profile]').forEach(row=>row.classList.toggle('hidden',!!industry.value&&row.dataset.profile!==industry.value));}
-search.addEventListener('input',filter);industry.addEventListener('change',filter);category.addEventListener('change',filter);status.addEventListener('change',filter);document.getElementById('reset').addEventListener('click',()=>{search.value='';industry.value='';category.value='';status.value='';filter();});filter();`;
+let linkedReferenceId='';
+let linkedTopicId='';
+const workflowIndex=${workflowUiScriptData};
+const extensionById=new Map((workflowIndex.extensions??[]).map(extension=>[extension.id,extension]));
+const knownRequirementIds=new Set(${JSON.stringify(items.map(item=>item.id))});
+const requirementMeta=${JSON.stringify(items.map(item=>({id:item.id,category:item.category})))};
+const escapeHtml=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+const findProfile=()=>workflowIndex.industries.find(profile=>profile.legacyAlias===industry.value||profile.code===industry.value||(profile.compatibilityAliases??[]).includes(industry.value))||null;
+const getTopicText=(topic,profile)=>[
+  profile.searchText,topic.id,topic.title,topic.deepResearch.state,
+  ...topic.stages.flatMap(stage=>[stage.id,stage.title,stage.description,stage.applies,stage.condition,...(stage.requiredInputs??stage.inputs??[]),...(stage.expectedOutputs??stage.outputs??[]),...(stage.assumptions??[]),...(stage.uncovered??[])]),
+  ...topic.actions.flatMap(action=>[action.id,action.label,action.purpose,action.state]),
+  ...topic.settings.flatMap(setting=>[setting.id,setting.title,setting.source,setting.boundary,setting.state]),
+  ...topic.tools.flatMap(tool=>[tool.id,tool.title,tool.purpose,tool.state]),
+  ...topic.evidence.flatMap(evidence=>[evidence.id,evidence.title,evidence.verification,evidence.state]),
+  ...topic.sources.flatMap(source=>[source.id,source.issuer,source.jurisdiction,source.title,source.edition,source.effectiveDate,source.effectiveCondition,source.url]),
+  ...topic.directAZ,...topic.relatedAZ,...topic.directExtensions,...topic.relatedExtensions,
+  ...topic.exactAZLinks.flatMap(link=>[link.findingId,...link.directExtensions,...link.relatedExtensions,...link.uncovered]),
+  ...[...topic.directExtensions,...topic.relatedExtensions,...topic.exactAZLinks.flatMap(link=>[...link.directExtensions,...link.relatedExtensions])].flatMap(id=>{const extension=extensionById.get(id);return extension?[extension.id,extension.legacyAlias,extension.title,extension.scope,extension.scopeBoundary]:[];}),
+].join(' ').toLocaleLowerCase();
+const renderRowLinks=(ids,label)=>ids.length?'<div class="mapping-links">'+ids.map(id=>knownRequirementIds.has(id)?'<a href="#requirement-'+escapeHtml(id)+'" title="Open A–Z row '+escapeHtml(id)+'">'+escapeHtml(id)+'</a>':'').join('')+'</div>':'<span class="muted">'+escapeHtml(label)+'</span>';
+const renderExtensionLinks=(ids,label)=>ids.length?'<div class="mapping-links extension-links">'+ids.map(id=>{const extension=extensionById.get(id);return extension?'<span class="extension-link" title="Separate X-Ray extension; not an A–Z requirement"><b>'+escapeHtml(extension.id)+'</b> · '+escapeHtml(extension.legacyAlias)+' <small>('+escapeHtml(extension.state)+')</small></span>':'';}).join('')+'</div>':'<span class="muted">'+escapeHtml(label)+'</span>';
+const renderCodeCards=(items,titleOf,detailOf)=>items.length?'<div class="workflow-grid">'+items.map(item=>'<div class="workflow-card"><span class="workflow-id">'+escapeHtml(item.id)+'</span><br><strong>'+escapeHtml(titleOf(item))+'</strong>'+(detailOf(item)?'<p>'+escapeHtml(detailOf(item))+'</p>':'')+(item.state?'<small>'+escapeHtml(item.state)+'</small>':'')+'</div>').join('')+'</div>':'<p class="muted">None explicitly linked for this topic yet.</p>';
+function renderTopic(topic,profile,opened){
+  const stageCards=topic.stages.length?'<div class="workflow-grid">'+topic.stages.map(stage=>'<div class="workflow-card"><span class="workflow-id">'+escapeHtml(stage.id)+' · step '+escapeHtml(stage.order??'')+'</span><br><strong>'+escapeHtml(stage.title)+'</strong><p>'+escapeHtml(stage.description??'')+'</p><small>'+escapeHtml(stage.applies??'')+(stage.condition?' · '+escapeHtml(stage.condition):'')+' · '+escapeHtml(stage.researchState??'research not assessed')+'</small><p><b>Inputs:</b> '+escapeHtml((stage.requiredInputs??stage.inputs??[]).join('; ')||'Not recorded')+'</p><p><b>Outputs:</b> '+escapeHtml((stage.expectedOutputs??stage.outputs??[]).join('; ')||'Not recorded')+'</p></div>').join('')+'</div>':'<p class="muted">No stage-level map recorded.</p>';
+  const sources=topic.sources.length?topic.sources.map(source=>'<div class="source-card"><span class="workflow-id">'+escapeHtml(source.id)+'</span> · <a href="'+escapeHtml(source.url)+'" target="_blank" rel="noopener noreferrer">'+escapeHtml(source.title)+'</a><p><b>Issuer/jurisdiction:</b> '+escapeHtml(source.issuer)+' · '+escapeHtml(source.jurisdiction)+'</p><p><b>Edition/effective date:</b> '+escapeHtml(source.edition)+' · '+escapeHtml(source.effectiveDate)+'</p><p>'+escapeHtml(source.effectiveCondition)+'</p><small>Reviewed '+escapeHtml(source.reviewedAt)+' · '+escapeHtml(source.access)+' · source state: '+escapeHtml(source.researchState)+'</small></div>').join(''):'<p class="muted">No official source has been linked; research remains needed.</p>';
+  const crosswalk=topic.exactAZLinks.length?topic.exactAZLinks.map(link=>'<div class="workflow-card"><span class="workflow-id">'+escapeHtml(link.findingId)+'</span><p><b>Direct A–Z:</b> '+(link.directRequirements.length?renderRowLinks(link.directRequirements,'None classified'):'<span class="muted">None classified</span>')+'</p><p><b>Related A–Z:</b> '+(link.relatedRequirements.length?renderRowLinks(link.relatedRequirements,'None classified'):'<span class="muted">None classified</span>')+'</p><p><b>Separate extensions:</b> '+renderExtensionLinks([...(link.directExtensions??[]),...(link.relatedExtensions??[])],'None classified')+'</p>'+(link.uncovered.length?'<ul class="uncovered-list">'+link.uncovered.map(note=>'<li>'+escapeHtml(note)+'</li>').join('')+'</ul>':'')+'</div>').join(''):'<p class="muted">No audit crosswalk is available yet; exact A–Z row mapping remains research-needed.</p>';
+  const controls=topic.browserControlInventory??[];
+  const controlHtml=controls.length?'<div class="workflow-grid">'+controls.map(control=>'<div class="workflow-card"><span class="workflow-id">'+escapeHtml(control.stableControlId)+' · '+escapeHtml(control.actionId)+'</span><br><strong>'+escapeHtml(control.visibleLabel)+'</strong><p><b>Action:</b> '+escapeHtml(control.action)+'</p><p><b>Expected result:</b> '+escapeHtml(control.expectedObservableResult)+'</p><small>Scope: '+escapeHtml(control.scope)+'</small></div>').join('')+'</div>':'<p class="muted">No implementation controls are declared yet. During implementation, inventory every visible button, input, toggle, menu and navigation control on each changed screen; test its action and assert the resulting state.</p>';
+  const proof=topic.requiredArtifacts??{};
+  const researchState=topic.deepResearch.state;
+   return '<details class="workflow-topic" data-topic-id="'+escapeHtml(topic.id)+'" data-industry-code="'+escapeHtml(profile.code)+'"'+(opened?' open':'')+'><summary><span><span class="workflow-id">'+escapeHtml(topic.id)+'</span> · <strong>'+escapeHtml(topic.title)+'</strong></span><span class="pill">'+escapeHtml(researchState)+'</span></summary><div class="workflow-topic-body"><p><b>Scope:</b> '+escapeHtml(profile.name)+' ('+escapeHtml(profile.code)+' · '+escapeHtml(profile.legacyAlias)+'). Research state is separate from product completion and construction progress.</p><h4>Ordered stages</h4>'+stageCards+'<h4>Industry layout focus</h4><p>'+escapeHtml(profile.layout.profileFocus)+' Primary pane: <b>'+escapeHtml(profile.layout.primaryPane)+'</b> · left rail: <b>'+escapeHtml(profile.layout.leftRail)+'</b> · right rail: <b>'+escapeHtml(profile.layout.rightRail)+'</b>.</p><h4>Exact A–Z crosswalk · scope links only</h4><p><b>Direct rows:</b> '+renderRowLinks(topic.directAZ,'No direct acceptance row is linked yet.')+'</p><p><b>Related rows:</b> '+renderRowLinks(topic.relatedAZ,'No related row is linked yet.')+'</p><h4>Separate X-Ray extensions · not A–Z requirements</h4><p><b>Direct extensions:</b> '+renderExtensionLinks(topic.directExtensions,'None classified')+'</p><p><b>Related extensions:</b> '+renderExtensionLinks(topic.relatedExtensions,'None classified')+'</p><div class="workflow-grid">'+crosswalk+'</div>'+(topic.uncovered.length?'<h4>Uncovered acceptance work</h4><ul class="uncovered-list">'+topic.uncovered.map(note=>'<li>'+escapeHtml(note)+'</li>').join('')+'</ul>':'')+'<h4>Actions / expected controls</h4>'+controlHtml+renderCodeCards(topic.actions,action=>action.label,action=>action.purpose)+'<h4>Settings, tools, and evidence</h4>'+renderCodeCards(topic.settings,setting=>setting.title,setting=>setting.boundary)+renderCodeCards(topic.tools,tool=>tool.title,tool=>tool.purpose)+renderCodeCards(topic.evidence,evidence=>evidence.title,evidence=>evidence.verification)+'<h4>Deep research register</h4><p>Research status: <b>'+escapeHtml(researchState)+'</b>. Each source below retains issuing body, jurisdiction, title/edition, effective-date notes, access/licensing note and review date.</p>'+sources+'<h4>Topic acceptance gate</h4><p>Browser proof must click and assert every inventoried visible control, cover discovered visible controls, verify save/reopen where relevant, prove project/industry isolation with synthetic projects, capture desktop and mobile before/after snapshots with hashes, report zero console errors, commit the topic, then re-run its proof against the committed revision. Current topic evidence: <b>'+escapeHtml(topic.topicEvidenceState)+'</b>; A–Z mark allowed: <b>'+String(topic.aZCheckAllowed)+'</b>.</p><small>Expected artifacts: '+escapeHtml(Object.keys(proof).filter(key=>proof[key]===true||proof[key]==='must-be-zero'||proof[key]==='required-before-topic-passes'||proof[key]==='required-before-AZ-check').join(', ')||'topic proof contract')+'. A crosswalk or research record alone does not pass an A–Z requirement.</small></div></details>';
+}
+function renderWorkflowResults(query){
+  const selected=findProfile();
+  const candidates=selected?[selected]:workflowIndex.industries;
+  const matches=candidates.flatMap(profile=>profile.topics.filter(topic=>!query||getTopicText(topic,profile).includes(query)).map(topic=>({profile,topic}))).slice(0,60);
+  const statusNode=document.getElementById('workflow-status');
+  const resultsNode=document.getElementById('workflow-results');
+  if(!query&&!selected){statusNode.textContent='Select an industry, or search an exact ID such as RBL.STG.009, RBL.SET.008 or F-15.';resultsNode.innerHTML='<div class="workflow-empty">No industry selected. Search any registered ID to locate its scoped work topic.</div>';return;}
+  if(!matches.length){statusNode.textContent='No registered industry topic, stage, action, setting, tool, evidence record, source or A–Z mapping matches this search in the current scope.';resultsNode.innerHTML='<div class="workflow-empty">No match. Unregistered values such as C44.1 will stay unresolved until explicitly added as a reference alias.</div>';return;}
+  statusNode.textContent=(selected?'Scoped to '+selected.name+' ('+selected.code+'). ':'All industries search. ')+matches.length+' topic result'+(matches.length===1?'':'s')+'. Research and implementation states are shown separately; A–Z marks remain unchanged.';
+  resultsNode.innerHTML=matches.map(({profile,topic})=>renderTopic(topic,profile,Boolean(query)||topic.id===linkedTopicId)).join('');
+}
+function filter(){const query=search.value.trim().toLocaleLowerCase();const selected=findProfile();const exactRows=new Set(selected?selected.topics.flatMap(topic=>[...topic.directAZ,...topic.relatedAZ]):[]);const useExact=Boolean(selected&&exactRows.size);const profileCategories=new Set(selected?selected.categoryRefs:[]);const candidateRows=requirementMeta.filter(item=>(!category.value||item.category===category.value)&&(!selected||profileCategories.has(item.category)));let count=0,checked=0,deferred=0;document.querySelectorAll('.category').forEach(section=>{const allowed=(!category.value||section.dataset.category===category.value)&&(!selected||profileCategories.has(section.dataset.category));let matches=0;section.querySelectorAll('.requirement').forEach(row=>{const rowId=row.id.slice('requirement-'.length);const inIndustry=useExact?exactRows.has(rowId):allowed;const linkedReferenceInScope=rowId===linkedReferenceId&&(!selected||exactRows.has(rowId));const show=(inIndustry&&allowed||linkedReferenceInScope)&&row.dataset.search.includes(query)&&(!status.value||row.dataset.state===status.value);row.classList.toggle('hidden',!show);if(show){matches++;count++;if(row.dataset.checked==='true')checked++;if(row.dataset.deferred==='true')deferred++;}});section.classList.toggle('hidden',!matches);});let message='Showing '+count+' of '+${items.length}+' A–Z requirements · '+checked+' checked with full acceptance evidence · '+deferred+' marked Post-V1 backlog.';if(selected&&useExact){const mappedInProfile=candidateRows.filter(item=>exactRows.has(item.id)).length;message+=' '+mappedInProfile+' exact A–Z rows are mapped; '+(candidateRows.length-mappedInProfile)+' rows in this profile’s category scope still have no exact topic link.';}else if(selected){message+=' This profile has category-level scope only; exact row mapping is still research-needed.';}document.getElementById('results').textContent=message;document.querySelectorAll('[data-profile]').forEach(row=>row.classList.toggle('hidden',!!industry.value&&row.dataset.profile!==industry.value));renderWorkflowResults(query);}
+const clearLinkedReference=()=>{linkedReferenceId='';linkedTopicId='';};
+search.addEventListener('input',()=>{clearLinkedReference();filter();});industry.addEventListener('change',()=>{clearLinkedReference();filter();});category.addEventListener('change',()=>{clearLinkedReference();filter();});status.addEventListener('change',()=>{clearLinkedReference();filter();});document.addEventListener('click',event=>{const link=event.target.closest('.mapping-links a[href^="#requirement-"]');if(!link)return;event.preventDefault();const targetHash=link.hash;linkedReferenceId=targetHash.slice('#requirement-'.length);linkedTopicId=link.closest('.workflow-topic')?.dataset.topicId??'';search.value='';category.value='';status.value='';filter();const priorHistoryState=history.state&&typeof history.state==='object'?history.state:{};const referenceHistoryState={...priorHistoryState,industryCoverageReference:true};if(priorHistoryState.industryCoverageReference)history.replaceState(referenceHistoryState,'',targetHash);else history.pushState(referenceHistoryState,'',targetHash);document.getElementById('requirement-'+linkedReferenceId)?.scrollIntoView({block:'center'});});document.getElementById('reset').addEventListener('click',()=>{clearLinkedReference();search.value='';industry.value='';category.value='';status.value='';filter();});filter();`;
 htmlWithClarity=htmlWithClarity.slice(0,filterStartIndex)+filterScript+htmlWithClarity.slice(filterEndIndex);
-const htmlWithAlignment=htmlWithClarity.replace('<section><h2>Find a requirement</h2>',auditAlignmentSection+'<section><h2>Find a requirement</h2>');
+const htmlWithAlignment=htmlWithClarity.replace('<section><h2>Find an A–Z requirement or an industry task</h2>',auditAlignmentSection+'<section><h2>Find an A–Z requirement or an industry task</h2>');
 if(!htmlWithAlignment.includes('<h2>Full app audit → A–Z mapping</h2>'))throw Error('Audit crosswalk was not added to the generated report');
-const scopeNote='<p class="muted"><strong>Scope update:</strong> the supplied catalogue baseline contains 375 requirements. One additional X-Ray target, F-15, was added on 2026-10-19 from the requested project-bound construction sequence. This edition contains 376 requirements across the same 68 industry profiles.</p>';
+const scopeNote='<p class="muted"><strong>Scope update:</strong> this register contains 375 A–Z requirements. XRAY.EXT.001 (legacy alias F-15) is a separately counted X-Ray extension and is excluded from A–Z requirements and status totals. It is separate from the 375 rows across '+industries.length+' industry profiles. Residential Building is profile IND-39; IND-69 and BGC remain compatibility aliases. Extension scope covers the verified project-bound source-trace/framing slice only; foundation, slab, underground services, roof and full lifecycle stages remain open.</p>';
 const htmlWithScope=htmlWithAlignment.replace('<section class="status-guide" aria-labelledby="status-guide-title">','<section class="status-guide" aria-labelledby="status-guide-title">'+scopeNote);
-if(!htmlWithScope.includes('375 requirements')||!htmlWithScope.includes('F-15')||!htmlWithScope.includes('376 requirements'))throw Error('Catalogue scope provenance was not added to the generated report');
-const htmlWithRevision=htmlWithScope.replace('<head>','<head><meta name="xray-coverage-revision" content="'+catalogueRevision+'">');
+if(!htmlWithScope.includes('375 A–Z requirements')||!htmlWithScope.includes('XRAY.EXT.001')||!htmlWithScope.includes('F-15')||!htmlWithScope.includes('profile IND-39'))throw Error('Catalogue scope provenance was not added to the generated report');
+const htmlWithWorkflowsLink=htmlWithScope.replace('<a href="catalogue.json" download>Full catalogue JSON</a></p>','<a href="catalogue.json" download>Full catalogue JSON</a> · <a href="workflows.json" download>Industry workflow registry JSON</a></p>');
+const htmlWithRevision=htmlWithWorkflowsLink.replace('<head>','<head><meta name="xray-coverage-revision" content="'+catalogueRevision+'"><meta name="xray-workflow-revision" content="'+workflowRevision+'">');
 writeFileSync(resolve(out,'index.html'),htmlWithRevision);
-writeFileSync(resolve(root,'planning/professional-coverage/validation.json'),JSON.stringify({researchedAt,categories:categories.length,requirements:items.length,profiles:industries.length,sources:sources.length,uniqueIds:ids.size,allAcceptancePresent:true,allCategoryReferencesValid:true,verifiedRequirements:items.filter(i=>i.state==='verified').length,auditAlignment:auditValidation},null,2)+'\n');
-console.log(JSON.stringify({categories:categories.length,requirements:items.length,profiles:industries.length,sources:sources.length,auditFindings:auditValidation.actionableFindings,auditStrengths:auditValidation.strengths,auditNotes:auditValidation.entries,auditReferences:auditValidation.references,out}));
+writeFileSync(resolve(root,'planning/professional-coverage/validation.json'),JSON.stringify({researchedAt,categories:categories.length,requirements:items.length,profiles:industries.length,extensions:xrayExtensions.length,verifiedRequirements:items.filter(i=>i.state==='verified').length,verifiedExtensions:xrayExtensions.filter(extension=>extension.state==='verified').length,sources:sources.length,uniqueIds:ids.size,allAcceptancePresent:true,allCategoryReferencesValid:true,auditAlignment:auditValidation},null,2)+'\n');
+console.log(JSON.stringify({categories:categories.length,requirements:items.length,profiles:industries.length,sources:sources.length,workflowTopics:workflowPayload.topics.length,workflowRevision,auditFindings:auditValidation.actionableFindings,auditStrengths:auditValidation.strengths,auditNotes:auditValidation.entries,auditReferences:auditValidation.references,out}));

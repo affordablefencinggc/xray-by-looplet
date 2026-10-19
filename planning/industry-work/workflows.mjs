@@ -1,21 +1,15 @@
-import { readFileSync } from "node:fs";
+import { categories } from "../professional-coverage/catalogue.mjs";
 import { industries } from "../professional-coverage/industries.mjs";
 import { auditCrosswalk } from "../professional-coverage/audit-crosswalk.mjs";
+import { xrayExtensions } from "../professional-coverage/extensions.mjs";
 
 const reviewedAt = "2026-10-19";
-const catalogue = JSON.parse(
-  readFileSync(new URL("../../public/industry-coverage/catalogue.json", import.meta.url), "utf8"),
-);
 const requirementIds = new Set(
-  catalogue.categories.flatMap((category) => category.items.map((item) => item.id)),
+  categories.flatMap((category) => category.items.map((item) => item.id)),
 );
 const crosswalkById = new Map(auditCrosswalk.map((finding) => [finding.id, finding]));
 
 function registryCrosswalkMapping(finding) {
-  const directCorrection = finding.id === "AF-45" ? ["F-15"] : [];
-  const mappedUncovered = directCorrection.length
-    ? finding.uncovered.filter((criterion) => !/source-evidenced ground structure and wall framing to appear as counted components in construction order/i.test(criterion))
-    : [...finding.uncovered];
   return {
     findingId: finding.id,
     // Preserve the entire published finding verbatim before applying registry-only overlays.
@@ -25,22 +19,15 @@ function registryCrosswalkMapping(finding) {
       requirements: [...finding.requirements],
       directRequirements: [...finding.directRequirements],
       relatedRequirements: [...finding.relatedRequirements],
+      directExtensions: [...finding.directExtensions],
+      relatedExtensions: [...finding.relatedExtensions],
       uncovered: [...finding.uncovered],
     },
-    // Registry-specific map overlays direct acceptance links when the finding text names them.
-    directRequirements: [...new Set([...finding.directRequirements, ...directCorrection])],
+    directRequirements: [...finding.directRequirements],
     relatedRequirements: [...finding.relatedRequirements],
-    uncovered: mappedUncovered,
-    ...(directCorrection.length ? {
-      mappingCorrection: {
-        addedDirectRequirements: directCorrection,
-        rationale: "AF-45 describes source-evidenced counted wall framing in construction order; F-15 directly accepts source-traced/derived framing stages with individually identified parts, order, and matching counts.",
-        classification: "direct-requirement-link",
-        reclassifiedUncoveredCriteria: finding.uncovered.filter((criterion) => !mappedUncovered.includes(criterion)),
-        sourceFindingPreserved: true,
-        checkedStatusMutation: false,
-      },
-    } : {}),
+    directExtensions: [...finding.directExtensions],
+    relatedExtensions: [...finding.relatedExtensions],
+    uncovered: [...finding.uncovered],
   };
 }
 
@@ -58,7 +45,7 @@ const codebook = [
   ["IND-28", "FGE", "built"], ["IND-29", "ROC", "built"], ["IND-30", "HVC", "building-systems"],
   ["IND-31", "PGS", "building-systems"], ["IND-32", "FPS", "building-systems"], ["IND-33", "EBS", "building-systems"],
   ["IND-34", "CTL", "building-systems"], ["IND-35", "ICT", "building-systems"], ["IND-36", "REV", "building-systems"],
-  ["IND-37", "EDS", "energy-performance"], ["IND-38", "QSC", "commercial-delivery"], ["IND-39", "BGC", "built"],
+  ["IND-37", "EDS", "energy-performance"], ["IND-38", "QSC", "commercial-delivery"], ["IND-39", "RBL", "built", ["IND-69", "BGC", "Builders and general contractors"]],
   ["IND-40", "SSC", "commercial-delivery"], ["IND-41", "JKF", "fabrication"], ["IND-42", "MWF", "fabrication"],
   ["IND-43", "FGB", "built"], ["IND-44", "FTF", "built"], ["IND-45", "DRH", "demolition-circular"],
   ["IND-46", "MPC", "fabrication"], ["IND-47", "MIM", "fabrication"], ["IND-48", "ARP", "fabrication"],
@@ -68,7 +55,7 @@ const codebook = [
   ["IND-58", "PSO", "operations-assets"], ["IND-59", "DOP", "commercial-delivery"], ["IND-60", "BCI", "assurance-forensic"],
   ["IND-61", "ILA", "assurance-forensic"], ["IND-62", "ERT", "documentation"], ["IND-63", "HLC", "built"],
   ["IND-64", "DCC", "built"], ["IND-65", "RHR", "built"], ["IND-66", "WLI", "built"],
-  ["IND-67", "SMB", "fabrication"], ["IND-68", "RWC", "demolition-circular"], ["IND-69", "RBL", "built"],
+  ["IND-67", "SMB", "fabrication"], ["IND-68", "RWC", "demolition-circular"],
 ];
 
 const familyTemplates = {
@@ -207,7 +194,7 @@ const coreStages = [
   evidenceRefs: [], settingRefs: [], toolRefs: ["CORE.TOOL.001", "CORE.TOOL.005"],
   actionRefs: ["CORE.ACT.001", "CORE.ACT.002"], controlRefs: ["CORE.ACT.001", "CORE.ACT.002"],
   aZCategoryRefs: ["A", "B", "D", "I", "Q", "U", "V", "Z"],
-  directRequirementRefs: [], relatedRequirementRefs: [], uncovered: [], crosswalkFindings: [],
+  directRequirementRefs: [], relatedRequirementRefs: [], directExtensionRefs: [], relatedExtensionRefs: [], uncovered: [], crosswalkFindings: [],
   sourceRefs: [], workflowState: "template", capabilityState: "not-assessed",
 }));
 
@@ -222,7 +209,7 @@ const familyStages = Object.entries(familyTemplates).flatMap(([familyId, family]
   inputs: ["project-scoped source data", "profile-specific brief", "declared assumptions"],
   outputs: ["source-linked work package", "reviewable assumptions", "stage evidence set"],
   evidenceRefs: [], settingRefs: [], toolRefs: ["CORE.TOOL.001", "CORE.TOOL.002", `FAM.${familyId.toUpperCase()}.TOOL.001`],
-  actionRefs: [], controlRefs: [], aZCategoryRefs: [], directRequirementRefs: [], relatedRequirementRefs: [], uncovered: [],
+  actionRefs: [], controlRefs: [], aZCategoryRefs: [], directRequirementRefs: [], relatedRequirementRefs: [], directExtensionRefs: [], relatedExtensionRefs: [], uncovered: [],
   crosswalkFindings: [], sourceRefs: [], stageState: "not-started", capabilityState: "not-assessed",
   researchState: "research-needed", workflowState: "starter-template",
 })));
@@ -389,7 +376,10 @@ const familyTools = Object.keys(familyTemplates).map((familyId) => ({
 
 const commonAZCategories = ["A", "B", "D", "E", "I", "J", "Q", "U", "V", "Z"];
 const familyIds = new Set(Object.keys(familyTemplates));
-const codeEntryByLegacy = new Map(codebook.map(([legacyId, code, familyId]) => [legacyId, { legacyId, code, familyId }]));
+const codeEntryByLegacy = new Map(codebook.flatMap(([legacyAlias, code, familyId, compatibilityAliases = []]) => {
+  const entry = { legacyAlias, code, familyId, compatibilityAliases };
+  return [legacyAlias, ...compatibilityAliases].map((alias) => [alias, entry]);
+}));
 const industryByCode = new Map();
 
 const rblCrosswalkByStage = {
@@ -564,6 +554,8 @@ const rblStages = rblDescriptions.map((description, index) => {
   });
   const directRequirementRefs = [...new Set(crosswalkFindings.flatMap((f) => f.directRequirements))];
   const relatedRequirementRefs = [...new Set(crosswalkFindings.flatMap((f) => f.relatedRequirements))];
+  const directExtensionRefs = [...new Set(crosswalkFindings.flatMap((f) => f.directExtensions))];
+  const relatedExtensionRefs = [...new Set(crosswalkFindings.flatMap((f) => f.relatedExtensions))];
   const allAZ = [...new Set([...directRequirementRefs, ...relatedRequirementRefs])];
   const evidenceRef = `RBL.EVD.${String(seq).padStart(3, "0")}`;
   const actionRefs = seq <= 2 ? ["RBL.ACT.001", "RBL.ACT.002"]
@@ -608,7 +600,7 @@ const rblStages = rblDescriptions.map((description, index) => {
     expectedOutputs: [rblEvidenceKinds[index], "stage-specific source-linked part/count register", "open assumptions and hold points"],
     evidenceRefs: [evidenceRef], settingRefs, toolRefs, actionRefs, controlRefs: actionRefs,
     aZCategoryRefs: [...new Set([...allAZ.map((id) => id.split("-")[0]), "Q", "R", "T"])],
-    directRequirementRefs, relatedRequirementRefs,
+    directRequirementRefs, relatedRequirementRefs, directExtensionRefs, relatedExtensionRefs,
     uncovered: crosswalkFindings.flatMap((f) => f.uncovered), crosswalkFindings,
     sourceRefs, stageState: "not-started", capabilityState: "not-assessed",
     researchState: "partial-official-source-review", workflowState: "structured-starter",
@@ -697,7 +689,7 @@ function buildCrossIndustryLinks(profile, allProfiles) {
       ["HVC", "mechanical/HVAC interface when applicable", "candidate-work-package"],
       ["FPS", "fire services interface when required by building type/approval", "candidate-work-package"],
       ["LAR", "landscape and external works interface when in scope", "candidate-work-package"],
-      ["BGC", "builder-controlled work package coordination", "candidate-handoff"],
+      ["SSC", "specialty subcontractor work package coordination where applicable", "candidate-handoff"],
       ["BCI", "independent certification/inspection role; no authority transfer to the app", "candidate-handoff"],
     ].map(([code, reason, relationship]) => ({ targetIndustryCode: code, relationship, reason, basis: "Residential workflow topic map; validate scope/role per project.", state: "planning-candidate" }));
   }
@@ -1018,9 +1010,10 @@ const baseProfiles = industries.map((industry) => {
   if (!family) throw new Error(`Unknown workflow family ${codeEntry.familyId}`);
   const profile = {
     code: codeEntry.code,
-    legacyAlias: industry.id,
+    legacyAlias: codeEntry.legacyAlias,
+    compatibilityAliases: [...(codeEntry.compatibilityAliases ?? [])],
     name: industry.name,
-    aliases: [...new Set([industry.name, industry.roles, industry.scenario, ...(codeEntry.code === "RBL" ? ["Residential Building", "house builder", "low-rise", "decks to low-rise"] : [])])],
+    aliases: [...new Set([industry.name, industry.roles, industry.scenario, ...(codeEntry.compatibilityAliases ?? []), ...(codeEntry.code === "RBL" ? ["Residential Building", "house builder", "low-rise", "decks to low-rise"] : [])])],
     familyId: codeEntry.familyId,
     sourceProfile: { scenario: industry.scenario, roles: industry.roles, inputs: industry.inputs, outputs: industry.outputs },
     categories: [...industry.categories],
@@ -1076,7 +1069,7 @@ for (const profile of allIndustryLinks) {
     settingRefs: settings.filter((setting) => setting.scope === "project").map((setting) => setting.id),
     toolRefs: [`FAM.${profile.familyId.toUpperCase()}.TOOL.001`, "CORE.TOOL.006"],
     actionRefs: actions.map((action) => action.id), controlRefs: actions.map((action) => action.id),
-    aZCategoryRefs: profile.categories, directRequirementRefs: [], relatedRequirementRefs: [], uncovered: [], crosswalkFindings: [],
+    aZCategoryRefs: profile.categories, directRequirementRefs: [], relatedRequirementRefs: [], directExtensionRefs: [], relatedExtensionRefs: [], uncovered: [], crosswalkFindings: [],
     sourceRefs: [], stageState: "not-started", capabilityState: "not-assessed", researchState: "research-needed", workflowState: "starter-only",
     ownerScope: "project-and-source-revision",
   };
@@ -1208,9 +1201,10 @@ const workflowRegistry = {
     constructionProgressSeparateFromProductCapability: true,
     accountStateClaim: "verified-user-scope-required; absent that, local-device-only; no multi-user isolation claim",
   },
-  aZCategories: catalogue.categories.map(({ id, title }) => ({ id, title })),
+  aZCategories: categories.map(({ id, title }) => ({ id, title })),
   sourceIndustryProfileCount: industries.length,
-  permanentCodebook: codebook.map(([legacyAlias, code, familyId]) => ({ legacyAlias, code, familyId })),
+  permanentCodebook: codebook.map(([legacyAlias, code, familyId, compatibilityAliases = []]) => ({ legacyAlias, compatibilityAliases: [...compatibilityAliases], code, familyId })),
+  extensions: xrayExtensions,
   families: Object.entries(familyTemplates).map(([id, family]) => ({
     id, title: family.title, focus: family.focus,
     templateRef: `FAM.${id.toUpperCase()}.WF.001`,
@@ -1245,7 +1239,7 @@ const workflowRegistry = {
 
 export const industryWorkflowRegistry = workflowRegistry;
 export const validAZRequirementIds = requirementIds;
-export const validAZCategoryIds = new Set(catalogue.categories.map((category) => category.id));
+export const validAZCategoryIds = new Set(categories.map((category) => category.id));
 export const validCrosswalkIds = new Set(auditCrosswalk.map((finding) => finding.id));
 export const officialRBLReferences = officialSources;
 
@@ -1279,7 +1273,7 @@ export function validateWorkflowRegistry(registry = workflowRegistry) {
     }
   };
   const codebookCodes = registry.permanentCodebook.map((entry) => entry.code);
-  const legacyAliases = registry.permanentCodebook.map((entry) => entry.legacyAlias);
+  const legacyAliases = registry.permanentCodebook.flatMap((entry) => [entry.legacyAlias, ...(entry.compatibilityAliases ?? [])]);
   unique(codebookCodes, "permanent industry code");
   unique(legacyAliases, "legacy industry alias");
   unique(registry.industries.map((profile) => profile.code), "industry profile code");
@@ -1293,7 +1287,14 @@ export function validateWorkflowRegistry(registry = workflowRegistry) {
   const expectedCount = industries.length;
   if (registry.industries.length !== expectedCount) errors.push(`Expected ${expectedCount} industry profiles, found ${registry.industries.length}`);
   if (registry.permanentCodebook.length !== expectedCount) errors.push(`Expected ${expectedCount} explicit mnemonic codebook entries`);
-  if (!registry.industries.some((profile) => profile.code === "RBL" && profile.legacyAlias === "IND-69")) errors.push("Missing stable RBL / IND-69 compatibility mapping");
+  const residentialCompatibility = registry.industries.find((profile) => profile.code === "RBL" && profile.legacyAlias === "IND-39");
+  if (!residentialCompatibility || !["IND-69", "BGC", "Builders and general contractors"].every((alias) => residentialCompatibility.compatibilityAliases.includes(alias))) {
+    errors.push("Missing Residential Building IND-39 mapping or legacy IND-69/BGC compatibility aliases");
+  }
+  unique(registry.extensions.map((extension) => extension.id), "X-Ray extension ID");
+  const extensionAliases = registry.extensions.flatMap((extension) => [extension.id, extension.legacyAlias].filter(Boolean));
+  unique(extensionAliases, "X-Ray extension ID or alias");
+  const extensionIds = new Set(registry.extensions.map((extension) => extension.id));
   const stageIds = new Set(registry.stages.map((stage) => stage.id));
   const actionIds = new Set(registry.actions.map((action) => action.id));
   const settingIds = new Set(registry.settings.map((setting) => setting.id));
@@ -1331,10 +1332,12 @@ export function validateWorkflowRegistry(registry = workflowRegistry) {
   for (const stage of registry.stages) {
     for (const ref of stage.aZCategoryRefs) if (!categoryIds.has(ref)) errors.push(`${stage.id} references unknown A–Z category ${ref}`);
     for (const ref of [...stage.directRequirementRefs, ...stage.relatedRequirementRefs]) if (!requirementIds.has(ref)) errors.push(`${stage.id} references unknown A–Z requirement ${ref}`);
+    for (const ref of [...stage.directExtensionRefs, ...stage.relatedExtensionRefs]) if (!extensionIds.has(ref)) errors.push(`${stage.id} references unknown X-Ray extension ${ref}`);
     for (const ref of stage.dependsOnRefs ?? []) if (!stageIds.has(ref)) errors.push(`${stage.id} depends on unknown stage ${ref}`);
     for (const finding of stage.crosswalkFindings) {
       if (!crosswalkById.has(finding.findingId)) errors.push(`${stage.id} references unknown crosswalk ${finding.findingId}`);
       for (const id of [...finding.directRequirements, ...finding.relatedRequirements]) if (!requirementIds.has(id)) errors.push(`${stage.id} crosswalk has unknown A–Z ID ${id}`);
+      for (const id of [...finding.directExtensions, ...finding.relatedExtensions]) if (!extensionIds.has(id)) errors.push(`${stage.id} crosswalk has unknown extension ID ${id}`);
       if (finding.directRequirements.some((id) => finding.relatedRequirements.includes(id))) errors.push(`${stage.id} crosswalk classifies an A–Z row as both direct and related`);
     }
     for (const ref of stage.sourceRefs ?? []) if (!registry.officialReferences.some((source) => source.id === ref)) errors.push(`${stage.id} references unknown source ${ref}`);
@@ -1363,8 +1366,10 @@ export function validateWorkflowRegistry(registry = workflowRegistry) {
     for (const crosswalk of topic.exactAZLinks) {
       if (!crosswalkById.has(crosswalk.findingId)) errors.push(`${topic.id} references unknown crosswalk ${crosswalk.findingId}`);
       for (const id of [...crosswalk.directRequirements, ...crosswalk.relatedRequirements]) if (!requirementIds.has(id)) errors.push(`${topic.id} has unknown A–Z link ${id}`);
+      for (const id of [...crosswalk.directExtensions, ...crosswalk.relatedExtensions]) if (!extensionIds.has(id)) errors.push(`${topic.id} has unknown extension link ${id}`);
       if (crosswalk.directRequirements.some((id) => crosswalk.relatedRequirements.includes(id))) errors.push(`${topic.id} classifies an A–Z row as both direct and related`);
       for (const id of [...crosswalk.sourceFinding.directRequirements, ...crosswalk.sourceFinding.relatedRequirements]) if (!requirementIds.has(id)) errors.push(`${topic.id} source crosswalk has unknown A–Z link ${id}`);
+      for (const id of [...crosswalk.sourceFinding.directExtensions, ...crosswalk.sourceFinding.relatedExtensions]) if (!extensionIds.has(id)) errors.push(`${topic.id} source crosswalk has unknown extension ID ${id}`);
       if (crosswalk.mappingCorrection?.checkedStatusMutation !== undefined && crosswalk.mappingCorrection.checkedStatusMutation !== false) errors.push(`${topic.id} crosswalk correction claims to mutate checked state`);
       if (crosswalk.mappingCorrection?.sourceFindingPreserved !== undefined && crosswalk.mappingCorrection.sourceFindingPreserved !== true) errors.push(`${topic.id} crosswalk correction does not preserve the complete source finding`);
     }
@@ -1444,9 +1449,14 @@ export function searchWorkflowRegistry(query, { industryCode = null, includeDraf
   const scopedProfiles = industryCode ? [industryMap.get(industryCode)].filter(Boolean) : allIndustryLinks;
   const scope = industryCode ? { kind: "industry", industryCode, visibleLabel: industryMap.get(industryCode)?.name ?? "Unknown industry" } : { kind: "all-industries", visibleLabel: "All industries" };
   const results = [];
-  const exactProfile = scopedProfiles.find((profile) => profile.code === term.toUpperCase() || profile.legacyAlias === term.toUpperCase());
+  const exactProfile = scopedProfiles.find((profile) => profile.code === term.toUpperCase() || profile.legacyAlias.toUpperCase() === term.toUpperCase() || profile.compatibilityAliases.some((alias) => alias.toLocaleLowerCase() === normalized));
   if (exactProfile) {
-    results.push({ kind: "industry", id: exactProfile.code, legacyAlias: exactProfile.legacyAlias, title: exactProfile.name, scope, profile: exactProfile });
+    results.push({ kind: "industry", id: exactProfile.code, legacyAlias: exactProfile.legacyAlias, compatibilityAliases: [...exactProfile.compatibilityAliases], title: exactProfile.name, scope, profile: exactProfile });
+    return results;
+  }
+  const exactExtension = xrayExtensions.find((extension) => extension.id === term || extension.legacyAlias?.toLocaleLowerCase() === normalized);
+  if (exactExtension && (!industryCode || exactExtension.industryCode === industryCode)) {
+    results.push({ kind: "extension", id: exactExtension.id, legacyAlias: exactExtension.legacyAlias, title: exactExtension.title, industryCode: exactExtension.industryCode, scope, item: exactExtension });
     return results;
   }
   for (const profile of scopedProfiles) {

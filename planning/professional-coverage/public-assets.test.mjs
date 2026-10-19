@@ -5,6 +5,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 const generator = readFileSync('planning/professional-coverage/generate.mjs', 'utf8');
 const report = readFileSync('public/industry-coverage/index.html', 'utf8');
 const catalogue = JSON.parse(readFileSync('public/industry-coverage/catalogue.json', 'utf8'));
+const workflows = JSON.parse(readFileSync('public/industry-coverage/workflows.json', 'utf8'));
 const proofDirectory = 'public/industry-coverage/proof';
 
 test('industry coverage does not publish unreviewed or stale screenshot assets', () => {
@@ -26,10 +27,85 @@ test('industry coverage describes all catalogue rows without implying blocked it
   assert.match(catalogue.revision, /^[a-f0-9]{16}$/);
   assert.match(report, new RegExp(`<strong>${requirements.length}</strong><span>Requirements in A–Z register</span>`));
   assert.ok(report.includes(`<meta name="xray-coverage-revision" content="${catalogue.revision}">`));
-  assert.match(report, /supplied catalogue baseline contains 375 requirements\. One additional X-Ray target, F-15.*376 requirements across the same 68 industry profiles/i);
+  assert.match(report, /375 A–Z requirements.*XRAY\.EXT\.001.*legacy alias F-15.*excluded from A–Z requirements and status totals.*68 industry profiles.*Residential Building is profile IND-39/i);
   assert.doesNotMatch(generator, /Unchecked items remain open/);
   assert.doesNotMatch(report, /Testable requirements/i);
-  assert.ok(report.includes(`Showing '+count+' of ${requirements.length} requirements`));
+  assert.ok(report.includes(`Showing '+count+' of '+${requirements.length}+' A–Z requirements`));
+  assert.doesNotMatch(report, /of \$\{items\.length\} requirements/);
+});
+
+test('industry workflow catalogue maps exact IDs to scoped topics, research and proof gates', () => {
+  assert.equal(workflows.schema, 'xray-industry-workflows/v1');
+  assert.match(workflows.revision, /^[a-f0-9]{16}$/);
+  assert.equal(workflows.industries.length, 68);
+  assert.equal(workflows.permanentCodebook.length, workflows.industries.length);
+  assert.match(report, new RegExp(`<meta name="xray-workflow-revision" content="${workflows.revision}">`));
+  assert.match(report, /Industry workflow registry JSON/);
+  assert.match(report, /Find an A–Z requirement or an industry task/);
+  assert.match(report, /A–Z marks remain unchanged/);
+  assert.match(report, /RBL\.STG\.009/);
+
+  const residential = workflows.industries.find(profile => profile.code === 'RBL');
+  assert.ok(residential, 'Residential Building has a permanent profile code');
+  assert.equal(residential.legacyAlias, 'IND-39');
+  assert.ok(['IND-69', 'BGC', 'Builders and general contractors'].every(alias => residential.compatibilityAliases.includes(alias)));
+  assert.equal(workflows.industries.find(profile => profile.legacyAlias === 'IND-42')?.code, 'MWF');
+  assert.equal(workflows.extensions.length, 1);
+  assert.equal(workflows.extensions[0].id, 'XRAY.EXT.001');
+  assert.equal(workflows.extensions[0].legacyAlias, 'F-15');
+  assert.equal(residential.workflowCompleteness, 'structured-starter-not-complete');
+  assert.ok(residential.workflow.stageRefs.filter(id => id.startsWith('RBL.STG.')).length >= 26);
+  assert.equal(residential.azRowMappingState, 'exact-row-crosswalk-where-listed; uncovered-gaps-preserved');
+
+  const servicesTopic = workflows.topics.find(topic => topic.id === 'RBL.TOP.004');
+  assert.ok(servicesTopic);
+  assert.ok(servicesTopic.stageRefs.includes('RBL.STG.008'));
+  assert.ok(!servicesTopic.stageRefs.includes('RBL.STG.009'));
+  assert.ok(servicesTopic.stageRefs.includes('RBL.STG.010'));
+  assert.ok(servicesTopic.deepResearch.sourceRefs.length > 0);
+  assert.ok(servicesTopic.browserControlInventory.length > 0);
+  assert.equal(servicesTopic.topicEvidenceState, 'pending');
+  assert.equal(servicesTopic.aZCheckAllowed, false);
+  for (const control of servicesTopic.browserControlInventory) {
+    assert.ok(control.stableControlId);
+    assert.ok(control.actionId);
+    assert.ok(control.visibleLabel);
+    assert.ok(control.expectedObservableResult);
+    assert.ok(control.scope);
+  }
+
+  const qldExcavation = workflows.officialReferences.find(source => source.id === 'RBL.SRC.EXCAVATION-LEGAL');
+  assert.equal(qldExcavation.jurisdiction, 'Queensland, Australia');
+  assert.ok(qldExcavation.title && qldExcavation.edition && qldExcavation.effectiveDate && qldExcavation.reviewedAt && qldExcavation.access && qldExcavation.url);
+
+  const framingTopic = workflows.topics.find(topic => topic.id === 'RBL.TOP.006');
+  const framingStages = framingTopic.stageRefs.map(id => workflows.stages.find(stage => stage.id === id)).filter(Boolean);
+  const framingDirectRows = new Set([
+    ...framingTopic.exactAZLinks.flatMap(link => link.directRequirements),
+    ...framingStages.flatMap(stage => stage.directRequirementRefs),
+  ]);
+  assert.equal(framingDirectRows.has('F-15'), false, 'F-15 is not an A–Z requirement');
+  assert.ok(framingTopic.exactAZLinks.some(link => link.directExtensions?.includes('XRAY.EXT.001')));
+  assert.match(report, /Separate X-Ray extensions · not A–Z requirements/);
+  assert.match(report, /C44\.1 will stay unresolved until explicitly added as a reference alias/);
+  assert.equal(workflows.proofContract.browserEveryChangedControl, true);
+  assert.match(report, /desktopTabletBeforeAfterSnapshots/);
+});
+
+test('a mapped cross-industry A–Z link opens its exact row without widening the industry filter', () => {
+  const residential = workflows.industries.find(profile => profile.code === 'RBL');
+  const identityTopic = workflows.topics.find(topic => topic.id === 'RBL.TOP.001');
+  const referencedRequirementIds = identityTopic.exactAZLinks.flatMap(link => [...link.directRequirements, ...link.relatedRequirements]);
+  assert.ok(referencedRequirementIds.includes('X-10'));
+  assert.equal(residential.azCategoryRefs.includes('X'), false, 'X remains outside the ordinary Residential Building category filter');
+  assert.match(generator, /linkedReferenceInScope/);
+  assert.match(generator, /linkedTopicId=link\.closest\('\.workflow-topic'\)/);
+  assert.match(generator, /event\.preventDefault\(\).*history\.pushState\(referenceHistoryState,'',targetHash\)/);
+  assert.match(generator, /history\.replaceState\(referenceHistoryState,'',targetHash\)/);
+  assert.match(report, /linkedReferenceInScope/);
+  assert.match(report, /linkedTopicId=link\.closest\('\.workflow-topic'\)/);
+  assert.match(report, /event\.preventDefault\(\).*history\.pushState\(referenceHistoryState,'',targetHash\)/);
+  assert.match(report, /history\.replaceState\(referenceHistoryState,'',targetHash\)/);
 });
 
 test('A–Z status summary preserves every assessed row and identifies only explicit Post-V1 deferrals', () => {
@@ -49,7 +125,7 @@ test('A–Z status summary preserves every assessed row and identifies only expl
     assert.match(report, new RegExp(`<option value="${state}">`));
   }
   assert.match(report, /Post-V1 backlog/);
-  assert.match(report, /status\.addEventListener\('change',filter\)/);
+  assert.match(report, /status\.addEventListener\('change',\(\)=>\{clearLinkedReference\(\);filter\(\);\}\)/);
   assert.match(report, /status\.value=''/);
   assert.match(report, /\.toolbar input,\.toolbar select\{min-height:44px\}/);
 });

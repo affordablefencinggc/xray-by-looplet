@@ -29,11 +29,11 @@ test("registry validates without mutating A–Z status or checked-state data", (
   assert.ok(registry.industries.every((profile) => !Object.hasOwn(profile, "checked")));
 });
 
-test("all 69 profiles have unique permanent mnemonic codes and legacy aliases", () => {
+test("all 68 profiles have unique permanent mnemonic codes and legacy aliases", () => {
   const codes = registry.permanentCodebook.map((entry) => entry.code);
   const aliases = registry.permanentCodebook.map((entry) => entry.legacyAlias);
-  assert.equal(new Set(codes).size, 69);
-  assert.equal(new Set(aliases).size, 69);
+  assert.equal(new Set(codes).size, 68);
+  assert.equal(new Set(aliases).size, 68);
   assert.ok(codes.every((code) => /^[A-Z]{3}$/.test(code)));
   assert.ok(codes.every((code) => !/^IND-/.test(code)));
   assert.deepEqual(
@@ -317,24 +317,23 @@ test("residential stages cover slab and vertical build-up while preserving condi
   assert.match(rbl.settings.find((setting) => setting.id === "RBL.SET.009").boundary, /engineering review/i);
 });
 
-test("AF-45 maps F-15 as direct without rewriting source crosswalk or A–Z status", () => {
+test("AF-45 links the separate extension without rewriting source crosswalk or A–Z status", () => {
   const sourceAF45 = sourceCrosswalkById.get("AF-45");
   const mappedAF45 = topicById.get("RBL.TOP.006").exactAZLinks.find((finding) => finding.findingId === "AF-45");
   assert.ok(mappedAF45);
   assert.deepEqual(mappedAF45.sourceFinding, sourceAF45);
-  assert.ok(mappedAF45.directRequirements.includes("F-15"));
-  assert.ok(!mappedAF45.relatedRequirements.includes("F-15"));
-  assert.ok(!mappedAF45.uncovered.some((criterion) => /counted components in construction order/i.test(criterion)));
-  assert.deepEqual(mappedAF45.mappingCorrection.addedDirectRequirements, ["F-15"]);
-  assert.deepEqual(mappedAF45.mappingCorrection.reclassifiedUncoveredCriteria, sourceAF45.uncovered);
-  assert.equal(mappedAF45.mappingCorrection.sourceFindingPreserved, true);
-  assert.equal(mappedAF45.mappingCorrection.checkedStatusMutation, false);
-  assert.ok(["RBL.STG.017", "RBL.STG.018", "RBL.STG.019"].some((id) => stageById.get(id).directRequirementRefs.includes("F-15")));
+  assert.equal(mappedAF45.directRequirements.includes("F-15"), false);
+  assert.ok(mappedAF45.directExtensions.includes("XRAY.EXT.001"));
+  assert.deepEqual(mappedAF45.uncovered, sourceAF45.uncovered, "extension proof does not close any A–Z acceptance gap");
+  assert.deepEqual(mappedAF45.directRequirements, sourceAF45.directRequirements);
+  assert.deepEqual(mappedAF45.relatedRequirements, sourceAF45.relatedRequirements);
+  assert.ok(["RBL.STG.017", "RBL.STG.018", "RBL.STG.019"].some((id) => stageById.get(id).directExtensionRefs.includes("XRAY.EXT.001")));
+  assert.ok(["RBL.STG.017", "RBL.STG.018", "RBL.STG.019"].some((id) => stageById.get(id).relatedExtensionRefs.includes("XRAY.EXT.001")));
   assert.equal(stageById.get("RBL.STG.019").capabilityState, "not-assessed");
 });
 
 test("topic proof contract requires exact A–Z links, research, layout snapshots, and commit proof", () => {
-  assert.equal(registry.topics.length, 69 + 9);
+  assert.equal(registry.topics.length, 68 + 9);
   for (const topic of registry.topics) {
     assert.ok(topic.deepResearch.jurisdictionAndEffectiveDatesRequired);
     assert.ok(topic.deepResearch.unresolvedRulesMustStayResearchNeeded);
@@ -405,6 +404,10 @@ test("official source records include jurisdiction, review/effective date, condi
 test("mnemonic, compatibility, industry, stage and setting searches resolve in scoped context", () => {
   assert.equal(searchWorkflowRegistry("RBL")[0].id, "RBL");
   assert.equal(searchWorkflowRegistry("IND-69")[0].id, "RBL");
+  assert.equal(searchWorkflowRegistry("BGC")[0].id, "RBL");
+  assert.equal(searchWorkflowRegistry("Builders and general contractors")[0].id, "RBL");
+  assert.equal(searchWorkflowRegistry("IND-42")[0].id, "MWF");
+  assert.equal(searchWorkflowRegistry("F-15")[0].id, "XRAY.EXT.001");
   assert.equal(searchWorkflowRegistry("house builder").some((item) => item.id === "RBL"), true);
   assert.equal(searchWorkflowRegistry("RBL.STG.019", { industryCode: "RBL" })[0].id, "RBL.STG.019");
   assert.equal(searchWorkflowRegistry("RBL.SET.009", { industryCode: "RBL" })[0].id, "RBL.SET.009");
@@ -427,8 +430,8 @@ test("every stage has an industry-scoped topic owner, including the residential 
 });
 
 test("all industries have one topic and workflow actions do not leak profile data", () => {
-  assert.equal(registry.industries.length, 69);
-  assert.equal(registry.topics.filter((topic) => topic.industryCode !== "RBL").length, 68);
+  assert.equal(registry.industries.length, 68);
+  assert.equal(registry.topics.filter((topic) => topic.industryCode !== "RBL").length, 67);
   for (const profile of registry.industries) {
     assert.equal(profile.topicProofRefs.length, profile.code === "RBL" ? 10 : 1);
     assert.ok(profile.workflow.actionRefs.every((id) => {
