@@ -66,8 +66,12 @@ test("audit references are grouped by their actual acceptance scope", () => {
   assert.ok(byId.get("AF-04").refs.includes("S2-A01"));
   assert.equal(byId.get("AF-13").refs.includes("S2-A01"), false);
   assert.deepEqual(byId.get("AF-13").uncovered, [
-    "The operator chooses the run-to-part reference; the app does not independently verify that the selected model part geometrically corresponds to the measured quantity.",
+    "The A–Z has no acceptance criterion requiring exports to include the complete audit field set: item, quantity, unit, evidence state, source reference, and related part identities.",
   ]);
+  assert.match(byId.get("AF-13").finding, /item, quantity, unit, evidence state, source reference, and related part identities in exports/i);
+  assert.equal(byId.get("AF-13").uncovered.join(" ").includes("geometrically corresponds"), false);
+  assert.ok(reportHtml.includes("complete audit field set: item, quantity, unit, evidence state, source reference, and related part identities"));
+  assert.equal(reportHtml.includes("The operator chooses the run-to-part reference"), false);
 
   for (const id of ["AF-41", "AF-42", "AF-43", "AF-45", "AF-46"]) {
     assert.deepEqual(byId.get(id).directRequirements, [], `${id} describes sequencing or installation scope`);
