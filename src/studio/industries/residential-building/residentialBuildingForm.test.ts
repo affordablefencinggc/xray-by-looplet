@@ -291,9 +291,11 @@ test("visible Queensland excavation guidance preserves s304 duties, conditional 
   assert.match(panel, /The two-year minimum is conditional on that related incident/);
   assert.match(panel, /does not determine which duties apply or prove that they were met/);
   assert.match(panel, /This device-only draft does not ensure information remains available for inspection for the applicable period/);
-  assert.match(panel, /Queensland's approved Excavation Code of Practice 2021 p\.23 says a SWMS must be prepared/);
-  assert.match(panel, /WHS Regulation ss291 and 299 require a PCBU whose undertaking includes high-risk construction work to ensure a SWMS is prepared before that work starts/);
-  assert.match(panel, /does not inspect or verify its contents/);
+  assert.match(panel, /Excavation Work Code of Practice 2021 says in section 3\.6, PDF page 24 \(footer: Page 24 of 62\), that a SWMS must be prepared/);
+  assert.match(panel, /section 3\.3, PDF page 18/);
+  assert.match(panel, /WHS Act 2011 s26A/);
+  assert.match(panel, /WHS Regulation ss291 and 299 require a PCBU whose undertaking includes HRCW to ensure a SWMS is prepared before that work starts/);
+  assert.match(panel, /does not inspect or verify the source contents/);
   assert.match(panel, /If an underground electrical cable is found or contacted, do not move it; contact the electricity distributor immediately and follow its advice/);
   assert.match(panel, /Queensland only/);
 });

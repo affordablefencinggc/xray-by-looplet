@@ -255,7 +255,7 @@ const officialSources = [
   {
     id: "RBL.SRC.EXCAVATION", issuer: "Workplace Health and Safety Queensland",
     jurisdiction: "Queensland, Australia", title: "Excavation work Code of Practice 2021", edition: "Queensland approved code; commencement and variation listed as 2021-02-23",
-    effectiveDate: "2021-02-23", effectiveCondition: "This is Queensland's approved excavation code of practice under WHS Act ss274–275. Page 23 states a SWMS must be prepared to manage risks associated with excavation work involving underground services. WHS Regulation ss291 and 299 require a SWMS before the relevant high-risk construction work starts when a trigger applies. Use with current WHS legislation and the actual site's risks; do not treat every excavation as a triggered HRCW or let the app assess/approve a SWMS.",
+    effectiveDate: "2021-02-23", effectiveCondition: "This is Queensland's approved excavation code of practice under WHS Act s274. Section 3.6, PDF page 24 (footer: Page 24 of 62), says a SWMS must be prepared for managing risks associated with excavation work involving underground services. Section 3.3, PDF page 18, describes the WHS Regulation HRCW-based SWMS duty and says a SWMS is not required for other construction activities under that rule. WHS Act s26A requires a PCBU to comply with an approved code or manage work hazards and risks by a different method providing an equivalent or higher health-and-safety standard. WHS Regulation ss291 and 299 separately require a SWMS before HRCW starts when a trigger applies. Assess the actual work, method and duty-holder role; the app does not determine applicability or assess/approve a SWMS.",
     reviewedAt, currentAsOf: reviewedAt, access: "Public official PDF; link to source rather than redistributing text. Check latest code and legal amendments before each project.",
     researchState: "reviewed-for-excavation-workflow", url: "https://www.worksafe.qld.gov.au/__data/assets/pdf_file/0018/72630/excavation-work-cop-2021.pdf",
   },
@@ -277,7 +277,7 @@ const officialSources = [
   {
     id: "RBL.SRC.WHS-REGULATION", issuer: "Queensland Parliamentary Counsel / Queensland Government",
     jurisdiction: "Queensland, Australia", title: "Work Health and Safety Regulation 2011", edition: "Current in-force consolidation reviewed 2026-10-20; text current as at 2026-03-29",
-    effectiveDate: "Current in-force version as at 2026-03-29", effectiveCondition: "Section 304(1)–(4): before directing or allowing excavation to start, the person with management or control must take all reasonable steps to obtain current information for the workplace part being excavated and adjacent areas, give that information to any person they engage to excavate, and have regard to it; a receiving PCBU must also have regard to it. Section 304(5)–(6) requires the information to be available for inspection under the Act until excavation completes, or for at least 2 years after a related notifiable incident. Section 304(7) defines affected services, location including depth, and proposed-work conditions. Sections 291 and 299 define high-risk construction work and the pre-start SWMS duty for work that meets a trigger. Sections 301 and 303 add conditional principal-contractor-copy and retention/access duties. The separate approved Excavation Code p.23 states a SWMS must be prepared for excavation work involving underground services. Check current law, code and actual work/duty-holder applicability; the app only records self-reported status and linked evidence.",
+    effectiveDate: "Current in-force version as at 2026-03-29", effectiveCondition: "Section 304(1)–(4): before directing or allowing excavation to start, the person with management or control must take all reasonable steps to obtain current information for the workplace part being excavated and adjacent areas, give that information to any person they engage to excavate, and have regard to it; a receiving PCBU must also have regard to it. Section 304(5)–(6) requires the information to be available for inspection under the Act until excavation completes, or for at least 2 years after a related notifiable incident. Section 304(7) defines affected services, location including depth, and proposed-work conditions. Sections 291 and 299 define high-risk construction work and the pre-start SWMS duty for work that meets a trigger. Sections 301 and 303 add conditional principal-contractor-copy and retention/access duties. The approved Excavation Code section 3.6, PDF page 24, separately says a SWMS must be prepared for managing risks associated with excavation work involving underground services; WHS Act s26A provides the approved-code compliance or equivalent/higher-standard alternative. Check current law, code and actual work/duty-holder applicability; the app only records the operator's report of a duty-holder assessment and linked evidence.",
     reviewedAt: "2026-10-20", currentAsOf: "2026-10-20", access: "Official public Queensland legislation. Keep a current point-in-time copy/reference for the project; do not treat this workflow as a permit, clearance, or safety determination.",
     researchState: "reviewed-for-Queensland-excavation-duties; project-duty-holder-and-work-type-check-required", url: "https://www.legislation.qld.gov.au/view/whole/pdf/inforce/current/sl-2011-0240",
   },
@@ -865,16 +865,16 @@ const undergroundServicesClaimCitations = [
   },
   {
     sourceRef: "RBL.SRC.EXCAVATION",
-    claimOrRequirement: "A SWMS must be prepared to manage risks associated with excavation work involving underground services.",
+    claimOrRequirement: "The approved Excavation Work Code of Practice says a SWMS must be prepared for managing the risks associated with excavation work involving underground services. WHS Act s26A permits a different method only when it provides an equivalent or higher health-and-safety standard; WHS Regulation ss291 and 299 separately set the statutory SWMS duty for HRCW that meets a trigger.",
     issuingBody: "Workplace Health and Safety Queensland",
     jurisdiction: "Queensland, Australia",
     titleAndEdition: "Excavation Work Code of Practice 2021, Queensland approved code",
     effectiveDateOrInForceVersion: "Code commenced 2021-02-23; check amendments and project-date version",
-    specificLocator: "Excavation Work Code of Practice 2021, p.23",
+    specificLocator: "Excavation Work Code of Practice 2021, section 3.6, PDF page 24 (footer: Page 24 of 62); compare section 3.3, PDF page 18",
     officialUrlOrLocalDocumentId: "https://www.worksafe.qld.gov.au/__data/assets/pdf_file/0018/72630/excavation-work-cop-2021.pdf",
     accessAndLicensingNote: "Official public code PDF; link to the source rather than reproducing substantial text.",
     reviewedDate: "2026-10-20",
-    applicabilityAndLimitations: "Keep distinct from the WHS Regulation ss291/299 HRCW trigger and pre-start SWMS duty. The app cannot create, assess, approve or certify a SWMS.",
+    applicabilityAndLimitations: "Read the service-specific code statement with WHS Act s26A and the code's section 3.3 explanation of the HRCW-based Regulation duty. The actual PCBU/duty holder assesses the work and method. The app cannot decide applicability or create, assess, approve or certify a SWMS.",
   },
   {
     sourceRef: "RBL.SRC.WHS-ACT",

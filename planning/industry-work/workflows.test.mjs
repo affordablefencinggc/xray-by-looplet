@@ -142,6 +142,9 @@ test("RBL.TOP.004 has complete claim-level citations that resolve to the linked 
   }
   assert.ok(claims.some((claim) => claim.sourceRef === "RBL.SRC.WHS-ACT" && /274–275/.test(claim.specificLocator)));
   assert.ok(claims.some((claim) => claim.sourceRef === "RBL.SRC.WHS-REGULATION" && /304\(5\)–\(6\)/.test(claim.specificLocator)));
+  const undergroundServicesSwms = claims.find((claim) => claim.sourceRef === "RBL.SRC.EXCAVATION");
+  assert.match(undergroundServicesSwms.specificLocator, /section 3\.6, PDF page 24 \(footer: Page 24 of 62\)/i);
+  assert.match(undergroundServicesSwms.applicabilityAndLimitations, /WHS Act s26A/i);
   assert.ok(claims.some((claim) => claim.sourceRef === "RBL.SRC.ESO-UNDERGROUND-CABLES" && /electrical-cable-specific only/i.test(claim.applicabilityAndLimitations)));
 });
 
@@ -372,7 +375,10 @@ test("official source records include jurisdiction, review/effective date, condi
   const byda = registry.officialReferences.find((source) => source.id === "RBL.SRC.BYDA");
   const inspection = registry.officialReferences.find((source) => source.id === "RBL.SRC.INSPECTIONS");
   assert.match(ncc.effectiveCondition, /2027-05-01/);
-  assert.match(excavation.effectiveCondition, /before the relevant high-risk construction work starts/i);
+  assert.match(excavation.effectiveCondition, /WHS Regulation ss291 and 299 separately require a SWMS before HRCW starts when a trigger applies/i);
+  assert.match(excavation.effectiveCondition, /section 3\.6, PDF page 24 \(footer: Page 24 of 62\)/i);
+  assert.match(excavation.effectiveCondition, /section 3\.3, PDF page 18/i);
+  assert.match(excavation.effectiveCondition, /WHS Act s26A/i);
   assert.match(whsAct.effectiveCondition, /section 26A/i);
   assert.match(whsAct.effectiveCondition, /equivalent or higher/i);
   assert.match(whsAct.effectiveCondition, /sections? 274–275/i);
