@@ -76,6 +76,21 @@ test('industry workflow catalogue maps exact IDs to scoped topics, research and 
     assert.ok(control.scope);
   }
 
+  const separateExtensionFindings = workflows.topics.flatMap(topic =>
+    topic.exactAZLinks
+      .filter(link => ['AF-28', 'AF-44', 'AF-45'].includes(link.findingId))
+      .map(link => ({ topicId: topic.id, findingId: link.findingId, link })),
+  ).sort((left, right) => `${left.topicId}:${left.findingId}`.localeCompare(`${right.topicId}:${right.findingId}`));
+  assert.deepEqual(separateExtensionFindings.map(item => `${item.topicId}:${item.findingId}`), [
+    'RBL.TOP.005:AF-44',
+    'RBL.TOP.006:AF-28',
+    'RBL.TOP.006:AF-45',
+  ]);
+  for (const { link } of separateExtensionFindings) {
+    assert.ok(!link.directExtensions?.includes('XRAY.EXT.001'));
+    assert.ok(link.relatedExtensions?.includes('XRAY.EXT.001'));
+  }
+
   const qldExcavation = workflows.officialReferences.find(source => source.id === 'RBL.SRC.EXCAVATION-LEGAL');
   assert.equal(qldExcavation.jurisdiction, 'Queensland, Australia');
   assert.ok(qldExcavation.title && qldExcavation.edition && qldExcavation.effectiveDate && qldExcavation.reviewedAt && qldExcavation.access && qldExcavation.url);
@@ -87,7 +102,14 @@ test('industry workflow catalogue maps exact IDs to scoped topics, research and 
     ...framingStages.flatMap(stage => stage.directRequirementRefs),
   ]);
   assert.equal(framingDirectRows.has('F-15'), false, 'F-15 is not an A–Z requirement');
-  assert.ok(framingTopic.exactAZLinks.some(link => link.directExtensions?.includes('XRAY.EXT.001')));
+  const framingExtensionFindings = framingTopic.exactAZLinks
+    .filter(link => link.relatedExtensions?.includes('XRAY.EXT.001'))
+    .map(link => link.findingId)
+    .sort();
+  assert.deepEqual(framingExtensionFindings, ['AF-28', 'AF-45']);
+  assert.ok(framingTopic.exactAZLinks.every(link => !link.directExtensions?.includes('XRAY.EXT.001')));
+  assert.ok(framingStages.every(stage => !stage.directExtensionRefs.includes('XRAY.EXT.001')));
+  assert.ok(framingStages.some(stage => stage.relatedExtensionRefs.includes('XRAY.EXT.001')));
   assert.match(report, /Separate X-Ray extensions · not A–Z requirements/);
   assert.match(report, /C44\.1 will stay unresolved until explicitly added as a reference alias/);
   assert.equal(workflows.proofContract.browserEveryChangedControl, true);

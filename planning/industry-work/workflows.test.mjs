@@ -317,17 +317,18 @@ test("residential stages cover slab and vertical build-up while preserving condi
   assert.match(rbl.settings.find((setting) => setting.id === "RBL.SET.009").boundary, /engineering review/i);
 });
 
-test("AF-45 links the separate extension without rewriting source crosswalk or A–Z status", () => {
+test("AF-45 marks the framing extension as related scope and preserves open findings and A–Z status", () => {
   const sourceAF45 = sourceCrosswalkById.get("AF-45");
   const mappedAF45 = topicById.get("RBL.TOP.006").exactAZLinks.find((finding) => finding.findingId === "AF-45");
   assert.ok(mappedAF45);
   assert.deepEqual(mappedAF45.sourceFinding, sourceAF45);
   assert.equal(mappedAF45.directRequirements.includes("F-15"), false);
-  assert.ok(mappedAF45.directExtensions.includes("XRAY.EXT.001"));
+  assert.deepEqual(mappedAF45.directExtensions, []);
+  assert.deepEqual(mappedAF45.relatedExtensions, ["XRAY.EXT.001"]);
   assert.deepEqual(mappedAF45.uncovered, sourceAF45.uncovered, "extension proof does not close any A–Z acceptance gap");
   assert.deepEqual(mappedAF45.directRequirements, sourceAF45.directRequirements);
   assert.deepEqual(mappedAF45.relatedRequirements, sourceAF45.relatedRequirements);
-  assert.ok(["RBL.STG.017", "RBL.STG.018", "RBL.STG.019"].some((id) => stageById.get(id).directExtensionRefs.includes("XRAY.EXT.001")));
+  assert.ok(["RBL.STG.017", "RBL.STG.018", "RBL.STG.019"].every((id) => !stageById.get(id).directExtensionRefs.includes("XRAY.EXT.001")));
   assert.ok(["RBL.STG.017", "RBL.STG.018", "RBL.STG.019"].some((id) => stageById.get(id).relatedExtensionRefs.includes("XRAY.EXT.001")));
   assert.equal(stageById.get("RBL.STG.019").capabilityState, "not-assessed");
 });
