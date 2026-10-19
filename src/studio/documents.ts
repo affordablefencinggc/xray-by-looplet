@@ -1,5 +1,7 @@
 import {
   MAX_PLAN_BYTES,
+  MAX_PLAN_BATCH_BYTES,
+  MAX_PLAN_BATCH_FILES,
   MAX_PLAN_PAGES,
   PLAN_CONTENT_DB,
   PLAN_CONTENT_DB_VERSION,
@@ -146,6 +148,55 @@ export async function persistImportedPlanContent(
     sha256: binary.sha256,
     bytes,
   }, () => beforeWrite?.(validated));
+  return validated;
+}
+
+/** Validate every source first, then persist all source bytes in one project-scoped transaction. */
+export async function persistImportedPlanContents(
+  importedPlans: readonly ImportedPlan[],
+  projectId: string,
+  store: PlanContentStore,
+  beforeWrite?: () => void,
+): Promise<ImportedPlan[]> {
+  if (!isValidProjectId(projectId)) throw new Error("Could not save plan batch: the project identity is invalid.");
+  if (importedPlans.length === 0) throw new Error("Choose at least one drawing to import.");
+  if (importedPlans.length > MAX_PLAN_BATCH_FILES) {
+    throw new Error(`Choose no more than ${MAX_PLAN_BATCH_FILES} drawings in one import.`);
+  }
+  if (!store.putMany) throw new Error("Atomic drawing batch storage is unavailable. No drawings were saved.");
+
+  const ids = new Set<string>();
+  for (const imported of importedPlans) {
+    if (ids.has(imported.revision.id)) {
+      throw new Error("The selected batch contains the same source more than once. No drawings were saved.");
+    }
+    ids.add(imported.revision.id);
+  }
+
+  const validated: ImportedPlan[] = [];
+  let totalBytes = 0;
+  for (const imported of importedPlans) {
+    const plan = await validateImportedPlan(imported);
+    totalBytes += plan.binary.sizeBytes;
+    if (totalBytes > MAX_PLAN_BATCH_BYTES) {
+      throw new Error(`The selected drawings exceed the ${Math.round(MAX_PLAN_BATCH_BYTES / (1024 * 1024))} MB batch limit. No drawings were saved.`);
+    }
+    validated.push(plan);
+  }
+
+  const contents: StoredPlanContent[] = validated.map(({ binary }) => ({
+    documentId: binary.documentId,
+    name: binary.name,
+    kind: binary.kind,
+    mimeType: binary.mimeType,
+    sizeBytes: binary.sizeBytes,
+    sha256: binary.sha256,
+    bytes: binary.bytes.buffer.slice(
+      binary.bytes.byteOffset,
+      binary.bytes.byteOffset + binary.bytes.byteLength,
+    ) as ArrayBuffer,
+  }));
+  await store.putMany(projectId, contents, beforeWrite);
   return validated;
 }
 
@@ -512,6 +563,92 @@ export function createBrowserPlanStore(): PlanContentStore {
     });
   };
 
+  const putNewScoped = async (projectId: string, content: StoredPlanContent) => {
+    if (!isValidProjectId(projectId)) throw new Error("Could not save plan content: the project identity is invalid.");
+    if (!isStoredPlanContent(content)) throw new Error("Could not save plan content: the plan content record is invalid");
+    const snapshot: StoredPlanContent = { ...content, bytes: content.bytes.slice(0) };
+    if (await hashBytes(new Uint8Array(snapshot.bytes)) !== snapshot.sha256) {
+      throw new Error("Could not save plan content: the plan bytes do not match their SHA-256 identity");
+    }
+    const scopedSnapshot: ProjectStoredPlanContent = { ...snapshot, projectId };
+    await transact<void>(PLAN_CONTENT_STORE, "readwrite", "save new plan content", (store, setResult) => {
+      store.add(scopedSnapshot);
+      setResult(undefined);
+    });
+  };
+
+  const putManyScoped = async (
+    projectId: string,
+    contents: readonly StoredPlanContent[],
+    beforeWrite?: () => void,
+  ) => {
+    if (!isValidProjectId(projectId)) throw new Error("Could not save plan batch: the project identity is invalid.");
+    if (!Array.isArray(contents) || contents.length === 0) throw new Error("Choose at least one drawing to import.");
+    if (contents.length > MAX_PLAN_BATCH_FILES) {
+      throw new Error(`Choose no more than ${MAX_PLAN_BATCH_FILES} drawings in one import.`);
+    }
+
+    const seenDocumentIds = new Set<string>();
+    let totalBytes = 0;
+    const snapshots: ProjectStoredPlanContent[] = [];
+    for (const content of contents) {
+      if (!isStoredPlanContent(content)) throw new Error("Could not save plan batch: a drawing record is invalid.");
+      if (seenDocumentIds.has(content.documentId)) {
+        throw new Error("The selected batch contains the same source more than once. No drawings were saved.");
+      }
+      seenDocumentIds.add(content.documentId);
+      totalBytes += content.sizeBytes;
+      if (totalBytes > MAX_PLAN_BATCH_BYTES) {
+        throw new Error(`The selected drawings exceed the ${Math.round(MAX_PLAN_BATCH_BYTES / (1024 * 1024))} MB batch limit. No drawings were saved.`);
+      }
+      const snapshot: StoredPlanContent = { ...content, bytes: content.bytes.slice(0) };
+      if (await hashBytes(new Uint8Array(snapshot.bytes)) !== snapshot.sha256) {
+        throw new Error(`Could not save ${snapshot.name}: its bytes do not match the source hash. No drawings were saved.`);
+      }
+      snapshots.push({ ...snapshot, projectId });
+    }
+
+    await transact<void>(PLAN_CONTENT_STORE, "readwrite", "save drawing batch", (store, setResult, abort) => {
+      const existing = new Map<string, ProjectStoredPlanContent | undefined>();
+      let remaining = snapshots.length;
+      const checkAndWrite = () => {
+        try {
+          beforeWrite?.();
+        } catch (error) {
+          abort(error instanceof Error ? error : new Error(String(error)));
+          return;
+        }
+
+        const additions: ProjectStoredPlanContent[] = [];
+        for (const snapshot of snapshots) {
+          const previous = existing.get(snapshot.documentId);
+          if (previous === undefined) {
+            additions.push(snapshot);
+          } else if (!sameStoredPlanContent(previous, snapshot)) {
+            abort(new Error("A different plan source already uses a selected document ID in this project. No drawings were saved."));
+            return;
+          }
+        }
+
+        try {
+          for (const snapshot of additions) store.add(snapshot);
+          setResult(undefined);
+        } catch (error) {
+          abort(error instanceof Error ? error : new Error(String(error)));
+        }
+      };
+
+      for (const snapshot of snapshots) {
+        const request = store.get([projectId, snapshot.documentId]);
+        request.onsuccess = () => {
+          existing.set(snapshot.documentId, request.result as ProjectStoredPlanContent | undefined);
+          remaining -= 1;
+          if (remaining === 0) checkAndWrite();
+        };
+      }
+    });
+  };
+
   return {
     async getReadOnly(projectId, expected) {
       if (!isValidProjectId(projectId)) throw new Error("Could not read plan content: the project identity is invalid.");
@@ -573,6 +710,8 @@ export function createBrowserPlanStore(): PlanContentStore {
       return { ...content, projectId, bytes: content.bytes.slice(0) };
     },
     put: putScoped,
+    putNew: putNewScoped,
+    putMany: putManyScoped,
     async remove(projectId, documentId) {
       if (!isValidProjectId(projectId) || typeof documentId !== "string" || !documentId) {
         throw new Error("Could not remove plan content: the project or document identity is invalid.");

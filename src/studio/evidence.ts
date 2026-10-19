@@ -23,6 +23,8 @@ export type PhotoContentVerification =
 export interface PhotoContentStore {
   get(id: string): Promise<StoredPhotoContent | null>;
   put(content: StoredPhotoContent): Promise<void>;
+  /** Add only when the key is absent; conflicts are rejected for ownership-safe cleanup. */
+  putNew?(content: StoredPhotoContent): Promise<void>;
   delete(id: string): Promise<void>;
   list(): Promise<StoredPhotoContent[]>;
 }
@@ -143,6 +145,11 @@ export function createMemoryPhotoStore(): PhotoContentStore {
       assertStoredPhotoContent(content);
       contents.set(content.id, cloneContent(content));
     },
+    async putNew(content) {
+      assertStoredPhotoContent(content);
+      if (contents.has(content.id)) throw new Error("Photo content id already exists.");
+      contents.set(content.id, cloneContent(content));
+    },
     async delete(id) {
       contents.delete(id);
     },
@@ -259,6 +266,13 @@ export function createBrowserPhotoStore(): PhotoContentStore {
       assertStoredPhotoContent(content);
       await transact<void>("readwrite", "save", (store, setResult) => {
         store.put(cloneContent(content));
+        setResult(undefined);
+      });
+    },
+    async putNew(content) {
+      assertStoredPhotoContent(content);
+      await transact<void>("readwrite", "save new", (store, setResult) => {
+        store.add(cloneContent(content));
         setResult(undefined);
       });
     },

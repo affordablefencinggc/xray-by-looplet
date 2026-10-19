@@ -5,6 +5,7 @@ import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 import {
   MAX_PLAN_BYTES,
+  MAX_PLAN_BATCH_FILES,
   MAX_PLAN_PAGES,
   PLAN_CONTENT_DB,
   PLAN_CONTENT_DB_VERSION,
@@ -19,6 +20,7 @@ import {
   createBrowserPlanStore,
   inspectPlanBytes,
   persistImportedPlanContent,
+  persistImportedPlanContents,
   PlanInspectionError,
   readVerifiedProjectPlan,
   validateImportedPlan,
@@ -660,6 +662,116 @@ describe("plan source identity protection", () => {
 });
 
 describe("project-scoped plan content", () => {
+  it("stores a validated multi-source import batch in one project-scoped write", async () => {
+    await withFakePlanIndexedDb(async () => {
+      const store = createBrowserPlanStore();
+      const firstBytes = bytes('<svg xmlns="http://www.w3.org/2000/svg" width="120" height="80"><path d="M0 0"/></svg>');
+      const secondBytes = bytes('<svg xmlns="http://www.w3.org/2000/svg" width="240" height="160"><path d="M1 1"/></svg>');
+      const first = await inspectPlanBytes({ name: "north.svg", bytes: firstBytes, source: "web" }, at);
+      const second = await inspectPlanBytes({ name: "south.svg", bytes: secondBytes, source: "web" }, at);
+
+      const validated = await persistImportedPlanContents([first, second], testProjectId, store);
+
+      assert.deepEqual(validated.map(({ revision }) => revision.id), [first.revision.id, second.revision.id]);
+      assert.equal(await store.get(testProjectId, first.revision) !== null, true);
+      assert.equal(await store.get(testProjectId, second.revision) !== null, true);
+    });
+  });
+
+  it("registers all batch documents together and opens the last selected source", async () => {
+    const previousState = useStudio.getState();
+    try {
+      await withFakePlanIndexedDb(async () => {
+        const first = await inspectPlanBytes({
+          name: "batch-first.svg",
+          bytes: bytes('<svg xmlns="http://www.w3.org/2000/svg" width="120" height="80"><path d="M0 0"/></svg>'),
+          source: "web",
+        }, at);
+        const second = await inspectPlanBytes({
+          name: "batch-second.svg",
+          bytes: bytes('<svg xmlns="http://www.w3.org/2000/svg" width="240" height="160"><path d="M1 1"/></svg>'),
+          source: "web",
+        }, at);
+        const projectId = useStudio.getState().job.id;
+
+        await useStudio.getState().importPlans([first, second]);
+
+        const state = useStudio.getState();
+        assert.equal(state.job.id, projectId);
+        assert.equal(state.job.documents.some((document) => document.id === first.revision.id), true);
+        assert.equal(state.job.documents.some((document) => document.id === second.revision.id), true);
+        assert.equal(state.job.activeDocumentId, second.revision.id);
+        assert.equal(state.activePlanBinary?.documentId, second.revision.id);
+        assert.equal(state.activePlanProjectId, projectId);
+      });
+    } finally {
+      useStudio.setState(previousState, true);
+    }
+  });
+
+  it("leaves the whole batch unchanged when a selected ID conflicts", async () => {
+    await withFakePlanIndexedDb(async (fake) => {
+      const store = createBrowserPlanStore();
+      const existing = await inspectPlanBytes({
+        name: "existing.svg",
+        bytes: bytes('<svg xmlns="http://www.w3.org/2000/svg"><path d="M0 0"/></svg>'),
+        source: "web",
+      }, at);
+      await persistImportedPlanContent(existing, testProjectId, store);
+
+      const newPlan = await inspectPlanBytes({
+        name: "new.svg",
+        bytes: bytes('<svg xmlns="http://www.w3.org/2000/svg"><path d="M2 2"/></svg>'),
+        source: "web",
+      }, at);
+      const differentBytes = bytes('<svg xmlns="http://www.w3.org/2000/svg"><path d="M9 9"/></svg>');
+      const conflicting = await inspectPlanBytes({ name: existing.revision.name, bytes: differentBytes, source: "web" }, at);
+      const sameIdConflict = {
+        ...conflicting,
+        revision: { ...conflicting.revision, id: existing.revision.id },
+        binary: { ...conflicting.binary, documentId: existing.revision.id },
+      };
+
+      await assert.rejects(
+        persistImportedPlanContents([newPlan, sameIdConflict], testProjectId, store),
+        /different plan source|No drawings were saved/i,
+      );
+      assert.equal(fake.scopedRecordCount(), 1, "the new first item must not remain after a later item conflicts");
+      assert.equal(fake.scopedRecord(testProjectId, newPlan.revision.id), null);
+      assert.equal((await store.get(testProjectId, existing.revision))?.sha256, existing.binary.sha256);
+    });
+  });
+
+  it("rejects duplicate, over-count and stale batches before persisting any source", async () => {
+    await withFakePlanIndexedDb(async (fake) => {
+      const store = createBrowserPlanStore();
+      const imported = await inspectPlanBytes({
+        name: "bounded.svg",
+        bytes: bytes('<svg xmlns="http://www.w3.org/2000/svg"><path d="M0 0"/></svg>'),
+        source: "web",
+      }, at);
+
+      await assert.rejects(persistImportedPlanContents([imported, imported], testProjectId, store), /same source more than once/i);
+      await assert.rejects(
+        persistImportedPlanContents(
+          Array.from({ length: MAX_PLAN_BATCH_FILES + 1 }, (_, index) => ({
+            ...imported,
+            revision: { ...imported.revision, id: `batch-${index}` },
+            binary: { ...imported.binary, documentId: `batch-${index}` },
+          })),
+          testProjectId,
+          store,
+        ),
+        /no more than/i,
+      );
+      await assert.rejects(
+        persistImportedPlanContents([imported], testProjectId, store, () => { throw new Error("stale workbench"); }),
+        /stale workbench/,
+      );
+      assert.equal(fake.scopedRecordCount(), 0);
+    });
+  });
+
   it("isolates different bytes that reuse a document ID across projects", async () => {
     await withFakePlanIndexedDb(async () => {
       const store = createBrowserPlanStore();
