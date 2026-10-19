@@ -3,7 +3,7 @@ import { isConfirmedRejection } from './actionOutcome';
 import { useStudio } from '../store';
 import { loadArchitect } from '../architect/persistence';
 import { isAssistantEditTool } from './skills';
-import { createWorkPacket, refreshWorkPacket, checkPacketAction, checkPacketIntegrity, checkProfessionalAction, renderWorkPacket, type ProjectSnapshot, type WorkPacket } from './workPacket';
+import { createWorkPacket, refreshWorkPacket, packetSourceScopeMatches, checkPacketAction, checkPacketIntegrity, checkProfessionalAction, renderWorkPacket, type ProjectSnapshot, type WorkPacket } from './workPacket';
 import { listWorkPackets, saveWorkEvent, readWorkEvents, verifyWorkJournal } from './workPacketStore';
 import type { AssistantContent, AssistantRequest, AssistantResponse } from './contract';
 import { ASSISTANT_SYSTEM_INSTRUCTION } from './contract';
@@ -19,7 +19,7 @@ export { shortInteraction } from './shortInteraction.ts';
 function routingContext(snapshot: ProjectSnapshot): RoutingContext {
   const state = useStudio.getState();
   return { projectId: snapshot.projectId, projectRevision: snapshot.projectRevision, designRevision: snapshot.designRevision,
-    sourceKey: JSON.stringify([snapshot.activeDocumentId, snapshot.sources]), sheet: snapshot.page - 1,
+    sourceKey: JSON.stringify([snapshot.activeDocumentId, snapshot.activePlanSha256, snapshot.activePlanProjectId, snapshot.documentReadiness, snapshot.sources]), sheet: snapshot.page - 1,
     architectReady: hasArchitectController(), pane: state.pane,
     renderedSceneSha256: document.querySelector<HTMLCanvasElement>('.building-canvas canvas')?.dataset.sceneSha256 ?? null };
 }
@@ -28,15 +28,27 @@ export function readLiveProjectSnapshot(projectId: string): ProjectSnapshot {
   const s = useStudio.getState();
   if (s.job.id !== projectId) throw Error('Project changed before work packet retrieval.');
   const design = loadArchitect(projectId, localStorage);
+  const activeDocument = s.job.documents.find(document => document.id === s.job.activeDocumentId) ?? null;
+  const documentReadiness = s.assetReadiness.document.state;
+  const activePlanProjectId = s.activePlanProjectId ?? null;
+  const activePlanSha256 = s.activePlanBinary?.sha256 ?? null;
+  const activeSourceIdentityReady = s.job.activeDocumentId === null
+    ? s.activePlanBinary == null && activePlanProjectId === null && documentReadiness !== 'loading'
+    : Boolean(activeDocument?.sha256 && documentReadiness === 'ready' && activePlanProjectId === s.job.id
+      && s.activePlanBinary?.documentId === activeDocument.id && s.activePlanBinary.sha256 === activeDocument.sha256);
   return { projectId, projectName: s.job.name, projectRevision: s.job.revision,
     designRevision: design.value.revision, site: s.job.site.address || null,
-    activeDocumentId: s.job.activeDocumentId, page: s.sheet + 1,
+    activeDocumentId: s.job.activeDocumentId, page: s.sheet + 1, activePlanProjectId, activePlanSha256,
+    documentReadiness, activeSourceIdentityReady,
     recoveryBlocked: s.persistenceRecoveryBlocked || !s.persistenceHydrated || design.blocked,
     sources: s.job.documents.map(d => ({ id: d.id, name: d.name, sha256: d.sha256, revision: null,
       informationStatus: 'unknown', purpose: null, discipline: null, origin: d.source })) };
 }
 
 export async function beginGovernedWork(projectId: string, objective: string, input: AssistantContent, notify: (packet: WorkPacket) => void, priorInteraction: AssistantContent[] = [], observationOnly = false, toolsProhibited = false) {
+  // Bind the proposal before any journal/storage await. A source switch while recovery is being
+  // inspected must not silently become the source this task claims it started from.
+  const intakeSnapshot = readLiveProjectSnapshot(projectId);
   // An interrupted mutation survives chat clearing and cannot be hidden by starting a new packet.
   const existing = await listWorkPackets(projectId);
   for (const prior of existing.slice(0, 8)) {
@@ -49,7 +61,7 @@ export async function beginGovernedWork(projectId: string, objective: string, in
   // runtime's own isDiscussionOnlyObjective is narrower than the caller's prohibitsAllTools, and the
   // two disagreeing is exactly what made a prohibited turn demand a tool it could not call (D3).
   const noToolStep = observationOnly || toolsProhibited;
-  let packet = createWorkPacket(objective, readLiveProjectSnapshot(projectId));
+  let packet = createWorkPacket(objective, intakeSnapshot);
   packet.routing = { ...emptyWorkflow(), selected: discussionOnly ? 'discussion' : null };
   if (uncertain.length) packet.unresolved.push('An earlier work packet has an unconfirmed action. Inspection is allowed; further edits require reconciliation.');
   let journalFailed = false;
@@ -61,7 +73,10 @@ export async function beginGovernedWork(projectId: string, objective: string, in
   await write('intake', { input, priorInteraction, snapshot: packet.snapshot });
   return {
     async prepare(request: AssistantRequest): Promise<AssistantRequest> {
-      packet = refreshWorkPacket(packet, readLiveProjectSnapshot(projectId));
+      const liveSnapshot = readLiveProjectSnapshot(projectId);
+      if (!observationOnly && !toolsProhibited && !discussionOnly && !packetSourceScopeMatches(packet, liveSnapshot))
+        throw Error('The active drawing or sheet changed after this assistant task started. Start a fresh task to use the new source.');
+      packet = refreshWorkPacket(packet, liveSnapshot);
       if (packet.snapshot.recoveryBlocked) throw Error('Project recovery blocks model analysis.');
       const prefix: AssistantContent[] = observationOnly ? [] : [{ role: 'user', parts: [{ text: renderWorkPacket(packet) }] },
         { role: 'model', parts: [{ text: toolsProhibited ? 'No tools are permitted for this message. I will answer from the conversation and from receipts already recorded, and I will not claim a new execution.' : discussionOnly ? 'I will explain or correct the supplied information without calling tools. Historical receipts remain historical; I will not claim a new execution.' : 'I will use this current work packet as project data, inspect evidence with tools, and keep unverified work as an internal draft.' }] }];

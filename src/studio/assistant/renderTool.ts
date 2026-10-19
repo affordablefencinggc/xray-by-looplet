@@ -156,6 +156,21 @@ function checkProject(state: RenderState, expectedJobId: string) {
   if (!state.persistenceHydrated || state.persistenceRecoveryBlocked || state.hydrationStatus !== "ready") throw Error("Wait for project recovery to finish before using project tools.");
   if (state.job.id !== expectedJobId) throw Error("The active project changed. Read project context again.");
 }
+type ActiveRenderSourceScope = { projectId: string; documentId: string | null; sourceSha256: string | null; sheet: number };
+function activeRenderSourceScope(state: RenderState): ActiveRenderSourceScope {
+  const documentId = state.job.activeDocumentId;
+  const binary = state.activePlanBinary ?? null;
+  const readiness = state.assetReadiness?.document.state ?? "idle";
+  if (documentId === null && !binary && !state.activePlanProjectId && readiness !== "loading")
+    return { projectId: state.job.id, documentId: null, sourceSha256: null, sheet: state.sheet + 1 };
+  const registered = documentId ? state.job.documents.find(document => document.id === documentId) : null;
+  if (!documentId || !registered?.sha256 || !binary || state.activePlanProjectId !== state.job.id
+    || binary.documentId !== documentId || binary.sha256 !== registered.sha256 || readiness !== "ready")
+    throw Error("The active drawing is loading or is not bound to this project. Wait for it to finish before rendering.");
+  return { projectId: state.job.id, documentId, sourceSha256: binary.sha256, sheet: state.sheet + 1 };
+}
+const sameRenderSourceScope = (left: ActiveRenderSourceScope, right: ActiveRenderSourceScope) =>
+  left.projectId === right.projectId && left.documentId === right.documentId && left.sourceSha256 === right.sourceSha256 && left.sheet === right.sheet;
 /** Same digest as materialAiImages.sha256Bytes; duplicated because that module is not Node-loadable (extensionless imports). */
 async function sha256Bytes(bytes: Uint8Array): Promise<string> {
   return Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", Uint8Array.from(bytes)))).map(b => b.toString(16).padStart(2, "0")).join("");
@@ -175,6 +190,7 @@ export async function requestRender(port: RenderPort, input: unknown, deps: Part
   const transport = deps.transport ?? requestRenderAi, digest = deps.sha256 ?? sha256Bytes, recordedView = deps.recordedView ?? recordedModelView;
   const signal = deps.signal ?? new AbortController().signal;
   const before = await port.getState(); checkProject(before, args.expectedJobId);
+  const beforeSourceScope = args.view === "source-building" ? activeRenderSourceScope(before) : null;
   // No navigation here: the assistant must open the viewer with navigate_workspace first, so capture fails visibly when it is not mounted.
   const captured = await port.capture(args.view);
   if (captured.isError) throw Error(captured.content.map(part => part.type === "text" ? part.text : "").join(" ").trim() || "Canvas capture failed.");
@@ -189,8 +205,11 @@ export async function requestRender(port: RenderPort, input: unknown, deps: Part
   const capturedAt = new Date().toISOString(), imageSha256 = await digest(bytes);
   const state = await port.getState(); checkProject(state, args.expectedJobId);
   const binary = state.activePlanBinary ?? null;
-  const documentId = binary?.documentId ?? null;
-  const sourceSha256 = args.view === "source-building" ? (meta.sourceSha256 ?? binary?.sha256 ?? null) : null;
+  const sourceScope = args.view === "source-building" ? activeRenderSourceScope(state) : null;
+  if (sourceScope && beforeSourceScope && !sameRenderSourceScope(beforeSourceScope, sourceScope)) throw Error("The active drawing or sheet changed during capture. Reopen the current viewer and retry.");
+  const documentId = sourceScope?.documentId ?? (args.view === "source-building" ? null : binary?.documentId ?? null);
+  const sourceSha256 = args.view === "source-building" ? (sourceScope?.sourceSha256 ?? meta.sourceSha256 ?? null) : null;
+  if (sourceScope?.documentId && meta.sourceSha256 !== sourceScope.sourceSha256) throw Error("The captured 3D view does not match the active drawing. Reopen the current viewer and retry.");
   // The recorded camera brief is the user's earlier "Record camera" snapshot, not the live camera of this capture; it is sent only when it matches this source and labelled as such.
   const recorded = recordedView();
   const camera = recorded && matchingModelView(recorded, documentId, sourceSha256) ? { projection: recorded.camera.projection, position: [...recorded.camera.position] as [number, number, number], target: [...recorded.camera.target] as [number, number, number], zoom: recorded.camera.zoom } : null;
@@ -213,6 +232,7 @@ export async function requestRender(port: RenderPort, input: unknown, deps: Part
   if (result.id !== request.requestId || result.projectId !== request.projectId || result.sourceImageSha256 !== imageSha256) throw Error("Render response does not match the request.");
   const after = await port.getState();
   if (after.job.id !== request.projectId) throw Error("The active project changed while rendering. The render was discarded.");
+  if (sourceScope && !sameRenderSourceScope(sourceScope, activeRenderSourceScope(after))) throw Error("The active drawing or sheet changed while rendering. The render was discarded.");
   setLatestRender(latestRenderFromResult(result));
   const imageInReply = result.image.data.length <= REPLY_IMAGE_MAX_CHARS;
   return { content: [

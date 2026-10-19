@@ -1,10 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { createWorkPacket, refreshWorkPacket, checkPacketAction, checkPacketIntegrity, resolveGoverningSource, findingSchema, renderWorkPacket, type ProjectSnapshot } from './workPacket.ts';
+import { createWorkPacket, refreshWorkPacket, packetSourceScopeMatches, checkPacketAction, checkPacketIntegrity, resolveGoverningSource, findingSchema, renderWorkPacket, workPacketSchema, type ProjectSnapshot } from './workPacket.ts';
 import { hashEvent } from './workPacketStore.ts';
 const snapshot: ProjectSnapshot = { projectId: 'p1', projectName: 'Tower A', projectRevision: 1, designRevision: 1, site: null,
-  activeDocumentId: 's1', page: 6, recoveryBlocked: false, sources: [{ id: 's1', name: 'Structural P3.pdf', sha256: 'a'.repeat(64),
+  activeDocumentId: 's1', page: 6, activePlanProjectId: 'p1', activePlanSha256: 'a'.repeat(64), documentReadiness: 'ready', activeSourceIdentityReady: true,
+  recoveryBlocked: false, sources: [{ id: 's1', name: 'Structural P3.pdf', sha256: 'a'.repeat(64),
     revision: null, informationStatus: 'unknown', purpose: null, discipline: null, origin: 'desktop' }] };
 test('ingested filename/hash do not confer revision, governing status or professional authority', () => {
   const packet = createWorkPacket('Check Level 6', snapshot);
@@ -30,6 +31,52 @@ test('project switch, stale design, source replacement and pending action preven
   assert.throws(() => checkPacketAction({ ...p, pendingAction: 'unfinished' }, 'draw_architect_elements', {}, snapshot), /durable outcome/);
   assert.doesNotThrow(() => checkPacketAction({ ...p, pendingAction: 'unfinished' }, 'read_architect_design', {}, snapshot));
 });
+test('assistant edits keep their intake drawing and sheet scope after packet refresh', () => {
+  const packet = createWorkPacket('Draw the walls shown on the active sheet', snapshot);
+  const changed = { ...snapshot, activeDocumentId: 's2', activePlanSha256: 'b'.repeat(64), page: 2,
+    sources: [{ ...snapshot.sources[0], id: 's2', name: 'Structural P4.pdf', sha256: 'b'.repeat(64) }] };
+  const refreshed = refreshWorkPacket(packet, changed);
+  assert.deepEqual(refreshed.actionSourceScope, packet.actionSourceScope, 'refresh may update review context but cannot rebase the proposed edit');
+  assert.throws(() => checkPacketIntegrity(refreshed, 'draw_architect_elements', { expectedJobId: 'p1' }, changed), /drawing, source identity or sheet changed/);
+  assert.equal(refreshed.findings.every(finding => finding.status === 'review-required'), true);
+});
+test('source scope comparison detects sheet, replacement and loading transitions', () => {
+  const packet = createWorkPacket('Trace the active sheet', snapshot);
+  assert.equal(packetSourceScopeMatches(packet, snapshot), true);
+  assert.equal(packetSourceScopeMatches(packet, { ...snapshot, page: 7 }), false);
+  assert.equal(packetSourceScopeMatches(packet, { ...snapshot, activePlanSha256: 'b'.repeat(64) }), false);
+  assert.equal(packetSourceScopeMatches(packet, { ...snapshot, documentReadiness: 'loading', activePlanProjectId: null,
+    activePlanSha256: null, activeSourceIdentityReady: false }), false);
+  const sourceFree = { ...snapshot, activeDocumentId: null, page: 1, activePlanProjectId: null,
+    activePlanSha256: null, documentReadiness: 'idle' as const, activeSourceIdentityReady: true, sources: [] };
+  assert.equal(packetSourceScopeMatches(createWorkPacket('Illustrative concept', sourceFree), sourceFree), true);
+});
+test('same-document replacement and the pending-selection loading window block assistant edits', () => {
+  const packet = createWorkPacket('Draft source-backed walls', snapshot);
+  const sameIdReplacement = { ...snapshot, activePlanSha256: 'b'.repeat(64) };
+  const refreshedReplacement = refreshWorkPacket(packet, sameIdReplacement);
+  assert.throws(() => checkPacketIntegrity(refreshedReplacement, 'draw_architect_elements', {}, sameIdReplacement), /drawing, source identity or sheet changed/);
+  const loading = { ...snapshot, documentReadiness: 'loading' as const, activePlanProjectId: null, activePlanSha256: null, activeSourceIdentityReady: false };
+  const refreshedLoading = refreshWorkPacket(packet, loading);
+  assert.throws(() => checkPacketIntegrity(refreshedLoading, 'draw_architect_elements', {}, loading), /still loading/);
+});
+test('explicit source-free illustrative drafting remains available when no drawing is selected', () => {
+  const sourceFree: ProjectSnapshot = { ...snapshot, activeDocumentId: null, page: 1, activePlanProjectId: null,
+    activePlanSha256: null, documentReadiness: 'idle', activeSourceIdentityReady: true, sources: [] };
+  const packet = createWorkPacket('Create an illustrative concept without a plan', sourceFree);
+  assert.doesNotThrow(() => checkPacketIntegrity(packet, 'draw_architect_elements', { expectedJobId: 'p1' }, sourceFree));
+});
+test('legacy saved work packets remain readable but cannot perform unscoped assistant edits', () => {
+  const legacy = JSON.parse(JSON.stringify(createWorkPacket('Old saved task', snapshot))) as Record<string, unknown>;
+  const oldSnapshot = legacy.snapshot as Record<string, unknown>;
+  delete legacy.actionSourceScope;
+  delete oldSnapshot.activePlanProjectId; delete oldSnapshot.activePlanSha256; delete oldSnapshot.documentReadiness; delete oldSnapshot.activeSourceIdentityReady;
+  const parsed = workPacketSchema.parse(legacy);
+  assert.equal(parsed.actionSourceScope, undefined);
+  assert.equal(parsed.snapshot.activeSourceIdentityReady, false);
+  assert.equal(parsed.snapshot.documentReadiness, 'unverified');
+  assert.throws(() => checkPacketIntegrity(parsed, 'draw_architect_elements', {}, parsed.snapshot), /predates source-bound action checks/);
+});
 test('app editing permission never supplies professional approval or external issue authority', () => {
   const p = createWorkPacket('Prepare an RFI', snapshot);
   for (const tool of ['send_rfi', 'issue_instruction', 'certify_design', 'approve_design', 'review_takeoff_item'])
@@ -53,6 +100,13 @@ test('the authority refusal is separable from the packet integrity checks', () =
     assert.doesNotThrow(() => checkPacketIntegrity(p, tool, {}, snapshot), tool);
   // And the source order the whole fix rests on: the prompt is awaited before the authority refusal.
   const runtime = fs.readFileSync(new URL('./workPacketRuntime.ts', import.meta.url), 'utf8');
+  assert.ok(runtime.indexOf('const intakeSnapshot = readLiveProjectSnapshot(projectId);') < runtime.indexOf('const existing = await listWorkPackets(projectId);'),
+    'capture immutable source scope before awaiting saved task recovery');
+  const prepareStart = runtime.indexOf('async prepare(request: AssistantRequest)');
+  const scopeGate = runtime.indexOf('!packetSourceScopeMatches(packet, liveSnapshot)', prepareStart);
+  const refreshAtPrepare = runtime.indexOf('packet = refreshWorkPacket(packet, liveSnapshot);', prepareStart);
+  assert.ok(scopeGate > prepareStart && scopeGate < refreshAtPrepare,
+    'refuse a changed source before refreshing model context');
   assert.match(runtime, /checkPacketIntegrity\(packet, tool, args, snapshot\)/);
   assert.ok(runtime.indexOf('const refusal = await authorize?.();') > runtime.indexOf('checkPacketIntegrity(packet, tool, args, snapshot)'),
     'the packet checks must run before the permission prompt');

@@ -8,6 +8,7 @@ import { createAppTools, captureCanvasImage, readCatalogSourceBuilding, type App
 import { prepareArchitectElements, registerArchitectController, requestArchitectTool, hasArchitectController } from "./architectBridge.ts";
 import { buildDesignedScene } from "../architect/designedScene.ts";
 import type { SourceBuilding } from "../sourceBuilding.ts";
+import { hashAttachment } from "./attachmentFiles.ts";
 
 function fixture() {
   const job = createDefaultJob();
@@ -80,6 +81,58 @@ test('draft industry tools bind to the current project and preserve draft arithm
   assert.equal((await f.execute('calculate_draft_roof_area', { expectedJobId: 'another-project', input })).isError, true);
   f.state.persistenceRecoveryBlocked = true;
   assert.equal((await f.execute('calculate_draft_roof_area', { expectedJobId: f.state.job.id, input })).isError, true);
+});
+
+test('imported source reads require project binding and refuse same-ID replacement during the read', async () => {
+  const f = fixture(), textSource = '<svg xmlns="http://www.w3.org/2000/svg"><path d="M0 0L10 10"/></svg>';
+  const blob = new Blob([textSource], { type: "image/svg+xml" }), sourceSha = await hashAttachment(blob), replacementSha = "e".repeat(64);
+  const binary = { documentId: "synthetic-source", name: "synthetic-plan.svg", kind: "svg" as const, mimeType: "image/svg+xml",
+    sizeBytes: blob.size, sha256: sourceSha, bytes: new Uint8Array(await blob.arrayBuffer()) };
+  const document = { id: binary.documentId, name: binary.name, kind: "svg" as const, importedAt: "2026-10-19T00:00:00.000Z",
+    pageCount: 1, sha256: sourceSha, source: "web" as const };
+  const initial = { ...f.state, job: { ...f.state.job, documents: [document], activeDocumentId: document.id },
+    activePlanProjectId: f.state.job.id, activePlanBinary: binary,
+    assetReadiness: { document: { state: "ready", message: null }, photos: {} } };
+  f.port.getState = () => ({ ...initial, activePlanProjectId: "another-project" });
+  const unbound = await f.execute("read_assistant_file", { expectedJobId: f.state.job.id, fileId: document.id });
+  assert.equal(unbound.isError, true);
+  assert.match(message(unbound), /not loaded with matching bytes in this project/);
+
+  let stateReads = 0;
+  f.port.getState = () => {
+    stateReads++;
+    if (stateReads === 1) return initial;
+    return { ...initial, job: { ...initial.job, documents: [{ ...document, sha256: replacementSha }] },
+      activePlanBinary: { ...binary, sha256: replacementSha } };
+  };
+  const staleRead = await f.execute("read_assistant_file", { expectedJobId: f.state.job.id, fileId: document.id });
+  assert.equal(staleRead.isError, true);
+  assert.match(message(staleRead), /active source changed while reading/);
+});
+
+test('listing assistant attachments does not depend on an active drawing finishing its load', async () => {
+  const f = fixture(), document = { id: 'synthetic-loading-source', name: 'synthetic-plan.pdf', kind: 'pdf' as const,
+    importedAt: '2026-10-19T00:00:00.000Z', pageCount: 1, sha256: 'a'.repeat(64), source: 'web' as const };
+  const previous = Object.getOwnPropertyDescriptor(globalThis, 'indexedDB');
+  const fakeRequest = (result: unknown) => {
+    const request: { result?: unknown; onsuccess?: () => void } = {};
+    queueMicrotask(() => { request.result = result; request.onsuccess?.(); });
+    return request;
+  };
+  const fakeDatabase = { transaction: () => ({ objectStore: () => ({ index: () => ({ getAll: () => fakeRequest([]) }) }) }), close() {} };
+  Object.defineProperty(globalThis, 'indexedDB', { configurable: true, value: { open: () => fakeRequest(fakeDatabase) } as unknown as IDBFactory });
+  try {
+    f.port.getState = () => ({ ...f.state, job: { ...f.state.job, activeDocumentId: document.id, documents: [document] },
+      activePlanProjectId: null, activePlanBinary: null,
+      assetReadiness: { document: { state: 'loading', message: null }, photos: {} } });
+    const result = await f.execute('read_assistant_file', { expectedJobId: f.state.job.id });
+    assert.equal(result.isError, undefined);
+    assert.deepEqual(JSON.parse(message(result)), { files: [], total: 0, nextOffset: null,
+      evidence: 'User attachments; governing revision and calibration not established.' });
+  } finally {
+    if (previous) Object.defineProperty(globalThis, 'indexedDB', previous);
+    else Reflect.deleteProperty(globalThis, 'indexedDB');
+  }
 });
 
 test("SDK-free tools expose strict schemas; project context reports real recovery and save state", async () => {

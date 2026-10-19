@@ -5,6 +5,8 @@ import { workflowStateSchema } from './workflowRouting.ts';
 export const WORK_PACKET_POLICY = 'xray.internal-draft/1';
 const id = z.string().min(1).max(200);
 const nullableText = z.string().max(500).nullable();
+const sourceHash = z.string().regex(/^[a-f0-9]{64}$/).nullable();
+const documentReadiness = z.enum(['idle', 'loading', 'ready', 'missing', 'corrupt', 'unverified']);
 export const sourceIdentitySchema = z.object({
   id, name: z.string().max(500), sha256: z.string().regex(/^[a-f0-9]{64}$/).nullable(),
   revision: nullableText, informationStatus: z.enum(['unknown', 'wip', 'shared', 'published', 'superseded']),
@@ -14,9 +16,27 @@ export const projectSnapshotSchema = z.object({
   projectId: id, projectName: z.string().max(500), projectRevision: z.number().int().positive(),
   designRevision: z.number().int().positive().nullable(), site: nullableText,
   activeDocumentId: id.nullable(), page: z.number().int().positive(),
+  activePlanProjectId: id.nullable().default(null), activePlanSha256: sourceHash.default(null),
+  documentReadiness: documentReadiness.default('unverified'), activeSourceIdentityReady: z.boolean().default(false),
   sources: z.array(sourceIdentitySchema), recoveryBlocked: z.boolean(),
 }).strict();
 export type ProjectSnapshot = z.infer<typeof projectSnapshotSchema>;
+const actionSourceScopeSchema = z.object({
+  activeDocumentId: id.nullable(), page: z.number().int().positive(), activePlanProjectId: id.nullable(),
+  activePlanSha256: sourceHash, documentReadiness, activeSourceIdentityReady: z.boolean(),
+}).strict();
+type ActionSourceScope = z.infer<typeof actionSourceScopeSchema>;
+const actionSourceScope = (snapshot: ProjectSnapshot): ActionSourceScope => ({
+  activeDocumentId: snapshot.activeDocumentId, page: snapshot.page, activePlanProjectId: snapshot.activePlanProjectId,
+  activePlanSha256: snapshot.activePlanSha256, documentReadiness: snapshot.documentReadiness,
+  activeSourceIdentityReady: snapshot.activeSourceIdentityReady,
+});
+export function packetSourceScopeMatches(packet: WorkPacket, snapshot: ProjectSnapshot): boolean {
+  const scope = packet.actionSourceScope;
+  return scope !== undefined && scope.activeDocumentId === snapshot.activeDocumentId && scope.page === snapshot.page
+    && scope.activePlanProjectId === snapshot.activePlanProjectId && scope.activePlanSha256 === snapshot.activePlanSha256
+    && scope.documentReadiness === snapshot.documentReadiness && scope.activeSourceIdentityReady === snapshot.activeSourceIdentityReady;
+}
 export const findingSchema = z.object({
   id, statement: z.string().min(1).max(4000), basis: z.enum(['observed', 'calculated', 'inferred', 'assumed']),
   status: z.enum(['draft', 'review-required', 'superseded', 'blocked']),
@@ -37,6 +57,8 @@ export const workPacketSchema = z.object({
   unresolved: z.array(z.string().max(1000)), findings: z.array(findingSchema),
   acceptance: z.array(z.object({ name: z.string(), result: z.enum(['pass', 'unknown', 'fail']) }).strict()),
   nextAction: z.string().max(2000), pendingAction: id.nullable(),
+  /** Captured at intake and intentionally preserved when the working snapshot is refreshed. */
+  actionSourceScope: actionSourceScopeSchema.optional(),
   routing: workflowStateSchema.optional(),
   tokenUsage: z.object({ total: z.number().int().nonnegative().safe(), recordedResponses: z.number().int().nonnegative(), missingResponses: z.number().int().nonnegative() }).strict().optional(),
   sequence: z.number().int().nonnegative(), auditHead: z.string().regex(/^[a-f0-9]{64}$/).nullable(),
@@ -50,7 +72,8 @@ export function createWorkPacket(objective: string, snapshot: ProjectSnapshot, n
     unresolved: ['Discipline and task location are unspecified; confirm when needed for the requested action.', 'Governing source status/revision is unconfirmed for verified source conclusions. Professional authority and decision owner are unconfirmed for controlled approval or issue.'],
     findings: [], acceptance: [{ name: 'Project identity', result: 'pass' }, { name: 'Governing revisions and suitability', result: 'unknown' },
       { name: 'Units, scale, coordinates and datum for source work', result: 'unknown' }, { name: 'Professional issue authority', result: 'unknown' }],
-    nextAction: 'Inspect current project. Resolve workspace setup with available tools; scope missing evidence to the requested outcome. Internal illustrative drafts remain permitted subject to edit permissions; verified measurements require source calibration.', pendingAction: null, sequence: 0, auditHead: null });
+    nextAction: 'Inspect current project. Resolve workspace setup with available tools; scope missing evidence to the requested outcome. Internal illustrative drafts remain permitted subject to edit permissions; verified measurements require source calibration.', pendingAction: null,
+    actionSourceScope: actionSourceScope(snapshot), sequence: 0, auditHead: null });
 }
 
 /** Deliberately not upload-date based. Unknown status/revision cannot govern. */
@@ -64,10 +87,11 @@ export function resolveGoverningSource(sources: ProjectSnapshot['sources'], sele
 export function refreshWorkPacket(packet: WorkPacket, snapshot: ProjectSnapshot): WorkPacket {
   if (packet.projectId !== snapshot.projectId) throw Error('Project changed. The work packet belongs to another project.');
   const changed = packet.snapshot.projectRevision !== snapshot.projectRevision || packet.snapshot.designRevision !== snapshot.designRevision
-    || JSON.stringify(packet.snapshot.sources) !== JSON.stringify(snapshot.sources);
+    || JSON.stringify(packet.snapshot.sources) !== JSON.stringify(snapshot.sources)
+    || (packet.actionSourceScope !== undefined && JSON.stringify(packet.actionSourceScope) !== JSON.stringify(actionSourceScope(snapshot)));
   return { ...packet, snapshot, updatedAt: new Date().toISOString(),
     findings: packet.findings.map(f => ({ ...f, status: changed ? 'review-required' : f.status })),
-    unresolved: changed ? [...new Set([...packet.unresolved, 'Project/design/source revision changed; dependent conclusions require review.'])] : packet.unresolved };
+    unresolved: changed ? [...new Set([...packet.unresolved, 'Project/design/source revision changed, or the selected drawing/page changed; dependent conclusions require review.'])] : packet.unresolved };
 }
 
 export function checkProfessionalAction(tool: string): void {
@@ -79,6 +103,13 @@ export function checkPacketIntegrity(packet: WorkPacket, tool: string, args: Rec
   if (packet.projectId !== snapshot.projectId || (args.expectedJobId !== undefined && args.expectedJobId !== packet.projectId)) throw Error('Work packet project identity mismatch.');
   if (snapshot.recoveryBlocked) throw Error('Project recovery blocks this action.');
   if (packet.pendingAction && isAssistantEditTool(tool)) throw Error('An earlier tool has no durable outcome. Reconcile its saved state before another action.');
+  if (isAssistantEditTool(tool)) {
+    if (!packet.actionSourceScope) throw Error('This saved work packet predates source-bound action checks. Start a new assistant task after reading the current project context.');
+    if (snapshot.documentReadiness === 'loading') throw Error('The active drawing is still loading. Wait for it to finish, then start a fresh assistant task before editing.');
+    if (snapshot.activeDocumentId !== null && !snapshot.activeSourceIdentityReady) throw Error('The active drawing is not ready and bound to this project. Resolve its source state before assistant edits.');
+    if (!packetSourceScopeMatches(packet, snapshot))
+      throw Error('The active drawing, source identity or sheet changed during this assistant task. Refresh the task from the current project before editing.');
+  }
   if (packet.snapshot.projectRevision !== snapshot.projectRevision || packet.snapshot.designRevision !== snapshot.designRevision
     || JSON.stringify(packet.snapshot.sources) !== JSON.stringify(snapshot.sources)) throw Error('Work packet is stale. Refresh project and source revisions before acting.');
 }

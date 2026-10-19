@@ -130,6 +130,22 @@ function checkProject(state: AppState, expectedJobId?: string, expectedRevision?
   if (expectedRevision !== undefined && state.job.revision !== expectedRevision) throw Error("The project revision changed. Read project context again before saving.");
 }
 
+type BoundActiveSource = NonNullable<AppState["activePlanBinary"]>;
+function boundActiveSource(state: AppState): BoundActiveSource {
+  const documentId = state.job.activeDocumentId;
+  const document = documentId ? state.job.documents.find(entry => entry.id === documentId) : null;
+  const source = state.activePlanBinary;
+  if (!documentId || !document?.sha256 || !source || state.activePlanProjectId !== state.job.id || source.documentId !== documentId || source.sha256 !== document.sha256 || state.assetReadiness?.document.state !== "ready")
+    throw Error("The active drawing is not loaded with matching bytes in this project. Wait for loading or reopen the current drawing.");
+  return source;
+}
+function activeSourceStillBound(state: AppState, projectId: string, source: BoundActiveSource): boolean {
+  const document = state.job.documents.find(entry => entry.id === source.documentId);
+  return state.job.id === projectId && state.job.activeDocumentId === source.documentId && state.activePlanProjectId === projectId
+    && state.activePlanBinary?.documentId === source.documentId && state.activePlanBinary.sha256 === source.sha256
+    && document?.sha256 === source.sha256 && state.assetReadiness?.document.state === "ready";
+}
+
 /** Select the existing UI subworkspace once; its mounted controller remains the sole design writer. */
 export async function openArchitectWorkspace(expectedJobId: string): Promise<void> {
   await new Promise<void>((resolve, reject) => {
@@ -211,22 +227,21 @@ export function createAppTools(port: AppToolPort): AppTool[] {
       const args = z.object({ expectedJobId: idSchema, fileId: idSchema.optional(), page: z.number().int().positive().optional(), offset: z.number().int().nonnegative().optional() }).strict().parse(input);
       const state = await port.getState();
       checkProject(state, args.expectedJobId);
-      const source = state.activePlanBinary;
-      const registered = state.job.documents.find(doc => doc.id === state.job.activeDocumentId);
-      const matchedSource = source && registered?.id === source.documentId && registered.sha256 === source.sha256 ? source : null;
+      const readingActivePlan = args.fileId !== undefined && args.fileId === state.job.activeDocumentId;
+      const matchedSource = readingActivePlan && state.job.activeDocumentId ? boundActiveSource(state) : null;
       const result = await readAttachment(args.expectedJobId, args.fileId, args.page, args.offset, matchedSource);
       const after = await port.getState();
       checkProject(after, args.expectedJobId);
-      if (matchedSource && after.job.activeDocumentId !== matchedSource.documentId) throw Error('The active source changed while reading. Read the current source again.');
+      if (matchedSource && !activeSourceStillBound(after, args.expectedJobId, matchedSource)) throw Error('The active source changed while reading. Read the current source again.');
       return result;
     }),
     tool("read_source_geometry", "Read actual PDF line endpoints, stable segment IDs, positioned characters and a source close-up through the local Python engine. Use before reconstructing a PDF. Region is normalized [left,top,width,height], all returned coordinates are full-page top-left PDF points. Start with a small room region and use offset to retrieve additional groups of 200 segments sorted longest first. minimumLengthPt defaults to 2; use 0 to include short details. Page lines include hatching, fixtures and dimensions, not just walls. For engine-computed millimetres, supply a real scaleSegmentId and its printed knownLengthMm; the dimension association remains unverified, not locked calibration. No wall classification or guessed fallback. Returns unavailable if Python is not connected.", objectSchema({ expectedJobId: id, page: { type: 'integer', minimum: 1, maximum: 100 }, region: { type: 'array', items: { type: 'number', minimum: 0, maximum: 1 }, minItems: 4, maxItems: 4 }, offset: { type: 'integer', minimum: 0, maximum: 600000 }, minimumLengthPt: { type: 'number', minimum: 0, maximum: 1000 }, scaleSegmentId: { type: 'string', maxLength: 200 }, knownLengthMm: { type: 'number', exclusiveMinimum: 0, maximum: 100000 } }, ['expectedJobId', 'page']), async input => {
       const args = sourceGeometryArgs.parse(input), state = await port.getState(); checkProject(state, args.expectedJobId);
-      const source = state.activePlanBinary, registered = state.job.documents.find(doc => doc.id === state.job.activeDocumentId);
-      if (!source || source.documentId !== registered?.id || source.sha256 !== registered.sha256) throw Error('Open the matching original PDF before extracting coordinates.');
+      const source = boundActiveSource(state);
+      if (source.kind !== 'pdf') throw Error('Open the matching original PDF before extracting coordinates.');
       const result = await readSourceGeometry(source, args);
       const after = await port.getState(); checkProject(after, args.expectedJobId);
-      if (after.activePlanBinary?.sha256 !== source.sha256 || after.job.activeDocumentId !== source.documentId) throw Error('Source changed during extraction. Read the current source again.');
+      if (!activeSourceStillBound(after, args.expectedJobId, source)) throw Error('Source changed during extraction. Read the current source again.');
       return result;
     }),
     tool('prepare_source_room', 'Prepare an orthogonal room from ordered source wall-face segment IDs and a real door-leaf reference. Python calculates scale; geometry code intersects faces, offsets centerlines by half the stated wall thickness, and places the hosted opening. Returns ready-to-use draw_architect_elements operations plus a blue source overlay for inspection. Does not edit the project. Inspect the overlay before drawing, and use the returned operations unchanged. Caller must identify the correct source faces and printed door-width association; heights and material are unverified.', objectSchema({ expectedJobId:id, page:{type:'integer',minimum:1,maximum:100}, region:{type:'array',items:{type:'number',minimum:0,maximum:1},minItems:4,maxItems:4},
@@ -235,13 +250,13 @@ export function createAppTools(port: AppToolPort): AppTool[] {
       const args=sourceGeometryArgs.parse({expectedJobId,page,region,minimumLengthPt:10,scaleSegmentId:room.doorLeafId,knownLengthMm:room.doorWidthMm});
       sourceRoomSchema.parse(room);
       const state=await port.getState();checkProject(state,args.expectedJobId);
-      const source=state.activePlanBinary,registered=state.job.documents.find(d=>d.id===state.job.activeDocumentId);
-      if(!source||source.documentId!==registered?.id||source.sha256!==registered.sha256)throw Error('Open the matching original PDF.');
+      const source=boundActiveSource(state);
+      if(source.kind!=='pdf')throw Error('Open the matching original PDF.');
       const result=await readSourceGeometry(source,args),geometry=JSON.parse(result.content[0].text!);
       const prepared=prepareSourceRoom(geometry,room);
       const overlay=await sourceRoomOverlay(prepared,result.content[1] as {data:string;mimeType:string},geometry.regionPt);
       const after=await port.getState();checkProject(after,args.expectedJobId);
-      if(after.activePlanBinary?.sha256!==source.sha256||after.job.activeDocumentId!==source.documentId)throw Error('Source changed during preparation.');
+      if(!activeSourceStillBound(after,args.expectedJobId,source))throw Error('Source changed during preparation.');
       return {content:[{type:'text' as const,text:JSON.stringify({...prepared,documentId:source.documentId,note:'Blue geometry overlays the original source pixels; this is a proposal, not a saved or verified model.'})},overlay]};
     }),
     tool("read_project_context", "Read the current local project identity/revision, source list and save/recovery status. No external data is fetched.", objectSchema({}), async args => {

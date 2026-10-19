@@ -28,11 +28,14 @@ const snapshot = (documentId: string, sourceSha256: string): ModelViewSnapshot =
 });
 
 function fixture() {
-  const job = createDefaultJob();
+  const baseJob = createDefaultJob();
+  const job = { ...baseJob, activeDocumentId: "doc-1", documents: [{ id: "doc-1", name: "Fixture plan.pdf", kind: "pdf" as const,
+    importedAt: "2026-09-09T09:00:00.000Z", pageCount: 1, sha256: SOURCE_SHA, source: "web" as const }] };
   const state: RenderState = {
     job, pane: "model" as Pane, sheet: 2, hydrationStatus: "ready", persistenceHydrated: true, persistenceRecoveryBlocked: false, persistenceError: null, lastSavedJobRevision: job.revision,
     setPane(pane: Pane) { state.pane = pane; }, saveCurrentProject() { return { ok: true, error: null }; },
     activePlanBinary: { documentId: "doc-1", name: "Fixture plan.pdf", sha256: SOURCE_SHA, kind: "pdf", mimeType: "application/pdf", sizeBytes: 1, bytes: new Uint8Array([0]) },
+    activePlanProjectId: job.id, assetReadiness: { document: { state: "ready", message: null }, photos: {} },
     renderMaterials: { roof: "terracotta", walls: "", windows: "", landscaping: "", lighting: "", style: "", direction: "plain" },
   };
   const captures: string[] = [], sent: RenderAiRequest[] = [];
@@ -148,6 +151,18 @@ test("transport identity checks reject mismatched id, project, image hash and re
   const tamper = (patch: (result: RenderAiResult) => RenderAiResult) => ({ ...f.deps, transport: async (request: RenderAiRequest) => patch(echo(request)) });
   await assert.rejects(requestRender(f.port, { expectedJobId: f.job.id, view: "architect" }, tamper(r => ({ ...r, id: "8c806de6-124e-4232-925b-0196c1258646" }))), /does not match/);
   await assert.rejects(requestRender(f.port, { expectedJobId: f.job.id, view: "architect" }, tamper(r => ({ ...r, sourceImageSha256: "f".repeat(64) }))), /does not match/);
+  assert.equal(useLatestRender.getState().latest, null);
+});
+
+test("source-building render is discarded when the active drawing changes during provider work", async () => {
+  const f = fixture();
+  f.deps.transport = async request => {
+    const replacementSha = "e".repeat(64);
+    f.state.job = { ...f.job, documents: [{ ...f.job.documents[0], sha256: replacementSha }] };
+    f.state.activePlanBinary = { ...f.state.activePlanBinary!, sha256: replacementSha };
+    return echo(request);
+  };
+  await assert.rejects(requestRender(f.port, { expectedJobId: f.job.id, view: "source-building" }, f.deps), /active drawing or sheet changed while rendering/);
   assert.equal(useLatestRender.getState().latest, null);
 });
 
