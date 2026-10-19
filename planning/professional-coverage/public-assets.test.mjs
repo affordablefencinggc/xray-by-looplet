@@ -27,7 +27,9 @@ test('industry coverage describes all catalogue rows without implying blocked it
   assert.match(catalogue.revision, /^[a-f0-9]{16}$/);
   assert.match(report, new RegExp(`<strong>${requirements.length}</strong><span>Requirements in A–Z register</span>`));
   assert.ok(report.includes(`<meta name="xray-coverage-revision" content="${catalogue.revision}">`));
-  assert.match(report, /375 A–Z requirements.*XRAY\.EXT\.001.*legacy alias F-15.*excluded from A–Z requirements and status totals.*68 industry profiles.*Residential Building is profile IND-39/i);
+  assert.ok(report.includes(`${requirements.length} A–Z requirements`));
+  assert.ok(report.includes(`excluded from A–Z requirements and status totals. It is separate from the ${requirements.length} rows across ${catalogue.industries.length} industry profiles.`));
+  assert.match(report, /XRAY\.EXT\.001.*legacy alias F-15.*excluded from A–Z requirements and status totals.*Residential Building is profile IND-39/i);
   assert.doesNotMatch(generator, /Unchecked items remain open/);
   assert.doesNotMatch(report, /Testable requirements/i);
   assert.ok(report.includes(`Showing '+count+' of '+${requirements.length}+' A–Z requirements`));

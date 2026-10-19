@@ -6885,7 +6885,7 @@
           "Q-07"
         ],
         "uncovered": [
-          "Show each sheet’s calibration source, revision, and conflicts consistently; block measurement on stale or contradictory calibration."
+          "Require a valid calibration for each source sheet before measurement; show the same calibration source, method, revision, and conflicts consistently across every view, and block measurement when calibration is missing, stale, contradictory, or inconsistent with the drawing."
         ],
         "directExtensions": [],
         "relatedExtensions": [],
@@ -7001,7 +7001,7 @@
           "T-13"
         ],
         "uncovered": [
-          "Reconcile fragmented or missing geometry across views before totals are shown."
+          "Reconcile fragmented, duplicated, missing, and unclassified geometry across plans, elevations, and details before totals are shown; flag unresolved length, area, or count conflicts."
         ],
         "directExtensions": [],
         "relatedExtensions": [],
@@ -7038,7 +7038,7 @@
           "D-13"
         ],
         "uncovered": [
-          "Extract canonical titles, disciplines, and sheet roles from title blocks and registers, then use them consistently throughout the app."
+          "Extract canonical drawing titles, disciplines, sheet roles, numbers, and revisions from title blocks and registers; retain their source provenance, require confirmation when sources conflict, and use the confirmed identity consistently throughout the app."
         ],
         "directExtensions": [],
         "relatedExtensions": [],
@@ -7099,7 +7099,7 @@
           "T-10"
         ],
         "uncovered": [
-          "Make extracted specification and schedule text searchable and link each result to its exact source page and region."
+          "Make extracted specification and schedule text searchable and link each result to its exact source page and region; keep extracted text as text evidence and never treat a label or schedule value as measured geometry or quantity without a separate evidence state."
         ],
         "directExtensions": [],
         "relatedExtensions": [],
@@ -7181,7 +7181,7 @@
           "Y-05"
         ],
         "uncovered": [
-          "Verify takeoff coverage for all material and work families needed for a whole-building estimate."
+          "For each selected industry scenario, enumerate applicable whole-building work families—including site preparation and earthworks, concrete and foundations, structure, roof and envelope, services, linings, finishes, and fixtures—and show missing families before claiming whole-building coverage."
         ],
         "directExtensions": [],
         "relatedExtensions": [],
@@ -7243,7 +7243,7 @@
           "X-06"
         ],
         "uncovered": [
-          "Keep unsupported types, heights, grades, and treatments as explicit, reviewable assumptions."
+          "Keep source-traced, dimensioned, inferred, and user-entered quantities as distinct reviewable origins; preserve calibration and source lineage, never promote inferred or uncalibrated values into verified takeoff totals, and keep unsupported types, heights, grades, and treatments as explicit assumptions."
         ],
         "directExtensions": [],
         "relatedExtensions": [],
@@ -7765,7 +7765,7 @@
           "T-12"
         ],
         "uncovered": [
-          "Parts need distinct visual states and counts for source-traced, authored, and estimated geometry, with each part retaining its source revision, quantity basis, and assumptions.",
+          "Parts need distinct visual states and counts for source-traced, authored, and estimated geometry, with every piece tied to its exact source page and region, source revision, quantity basis, and assumptions; totals must not include decorative or uncounted geometry, and empty or waiting states must reflect the active source.",
           "Unrecognized drawings must retain live tracing with visible source identity and limitations."
         ],
         "directExtensions": [],
@@ -7807,7 +7807,7 @@
           "XRAY.EXT.001"
         ],
         "uncovered": [
-          "The full reversible, animated, cumulative foundation-up sequence remains uncovered; this slice covers source tracing and derived wall framing only."
+          "The full reversible, animated, cumulative foundation-up sequence remains uncovered: follow the selected plans and applicable rules; include applicable site preparation, underground services, foundations and slab before vertical construction; make each declared stage animated, reversible, and cumulative; retain and count completed pieces while adding only the next evidence-backed, individually counted parts; expose assumptions and hold points, and never satisfy a stage with decorative or sample geometry."
         ],
         "directExtensions": [],
         "requirements": [
@@ -8067,7 +8067,7 @@
           "Q-14"
         ],
         "uncovered": [
-          "A general check that inspects the complete active project and reports source conflicts and unresolved decisions."
+          "A general check must inspect the complete active project and report missing evidence, source conflicts, stale or superseded records, and unresolved decisions before dependent work is treated as ready."
         ],
         "directExtensions": [],
         "relatedExtensions": [],
@@ -8743,7 +8743,7 @@
           "Z-06"
         ],
         "uncovered": [
-          "One end-to-end acceptance scenario that exercises multiple linked documents, revisions, project isolation, exports, reloads, and the generalized audit together."
+          "One end-to-end acceptance scenario on a synthetic or explicitly approved public fixture must exercise linked documents, revisions, project isolation, exports, reloads, and the generalized audit together on supported desktop and tablet viewports, with source identity and evidence assertions; private customer material is excluded."
         ],
         "directExtensions": [],
         "relatedExtensions": [],
@@ -9455,5 +9455,5 @@
       }
     ]
   },
-  "revision": "6aef29b9b80390cf"
+  "revision": "981abe0cd2967384"
 }

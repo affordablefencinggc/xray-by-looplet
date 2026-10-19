@@ -12654,7 +12654,7 @@
       "relatedExtensionRefs": [],
       "uncovered": [
         "Fail closed when active project or source identity mismatches across documents, derived geometry, measurements, and tool proposals.",
-        "A general check that inspects the complete active project and reports source conflicts and unresolved decisions.",
+        "A general check must inspect the complete active project and report missing evidence, source conflicts, stale or superseded records, and unresolved decisions before dependent work is treated as ready.",
         "A user-managed local construction-rules library with upload, update, jurisdiction, edition, and effective-date handling.",
         "A typed document register with stable source IDs and explicit links between plans and supporting reports.",
         "Project-scoped checks must flag missing, superseded, or outdated required documents before dependent work proceeds."
@@ -12745,7 +12745,7 @@
               "Q-14"
             ],
             "uncovered": [
-              "A general check that inspects the complete active project and reports source conflicts and unresolved decisions."
+              "A general check must inspect the complete active project and report missing evidence, source conflicts, stale or superseded records, and unresolved decisions before dependent work is treated as ready."
             ],
             "directExtensions": [],
             "relatedExtensions": [],
@@ -12772,7 +12772,7 @@
           "directExtensions": [],
           "relatedExtensions": [],
           "uncovered": [
-            "A general check that inspects the complete active project and reports source conflicts and unresolved decisions."
+            "A general check must inspect the complete active project and report missing evidence, source conflicts, stale or superseded records, and unresolved decisions before dependent work is treated as ready."
           ]
         },
         {
@@ -13031,7 +13031,7 @@
       "directExtensionRefs": [],
       "relatedExtensionRefs": [],
       "uncovered": [
-        "Extract canonical titles, disciplines, and sheet roles from title blocks and registers, then use them consistently throughout the app.",
+        "Extract canonical drawing titles, disciplines, sheet roles, numbers, and revisions from title blocks and registers; retain their source provenance, require confirmation when sources conflict, and use the confirmed identity consistently throughout the app.",
         "Preserve dependent-work source links through revision comparison.",
         "Support typed, project-scoped document sets with explicit links among plans, reports, and supporting files.",
         "Flag missing, superseded, or outdated required project documents for review instead of silently filling gaps with assumptions.",
@@ -13063,7 +13063,7 @@
               "D-13"
             ],
             "uncovered": [
-              "Extract canonical titles, disciplines, and sheet roles from title blocks and registers, then use them consistently throughout the app."
+              "Extract canonical drawing titles, disciplines, sheet roles, numbers, and revisions from title blocks and registers; retain their source provenance, require confirmation when sources conflict, and use the confirmed identity consistently throughout the app."
             ],
             "directExtensions": [],
             "relatedExtensions": [],
@@ -13089,7 +13089,7 @@
           "directExtensions": [],
           "relatedExtensions": [],
           "uncovered": [
-            "Extract canonical titles, disciplines, and sheet roles from title blocks and registers, then use them consistently throughout the app."
+            "Extract canonical drawing titles, disciplines, sheet roles, numbers, and revisions from title blocks and registers; retain their source provenance, require confirmation when sources conflict, and use the confirmed identity consistently throughout the app."
           ]
         },
         {
@@ -17215,9 +17215,9 @@
         "XRAY.EXT.001"
       ],
       "uncovered": [
-        "Parts need distinct visual states and counts for source-traced, authored, and estimated geometry, with each part retaining its source revision, quantity basis, and assumptions.",
+        "Parts need distinct visual states and counts for source-traced, authored, and estimated geometry, with every piece tied to its exact source page and region, source revision, quantity basis, and assumptions; totals must not include decorative or uncounted geometry, and empty or waiting states must reflect the active source.",
         "Unrecognized drawings must retain live tracing with visible source identity and limitations.",
-        "The full reversible, animated, cumulative foundation-up sequence remains uncovered; this slice covers source tracing and derived wall framing only.",
+        "The full reversible, animated, cumulative foundation-up sequence remains uncovered: follow the selected plans and applicable rules; include applicable site preparation, underground services, foundations and slab before vertical construction; make each declared stage animated, reversible, and cumulative; retain and count completed pieces while adding only the next evidence-backed, individually counted parts; expose assumptions and hold points, and never satisfy a stage with decorative or sample geometry.",
         "Camera, clipping, roof, wall, and framing controls must remain bound to the selected source model and its current evidence state.",
         "A criterion requiring source-evidenced ground structure and wall framing to appear as counted components in construction order."
       ],
@@ -17246,7 +17246,7 @@
               "T-12"
             ],
             "uncovered": [
-              "Parts need distinct visual states and counts for source-traced, authored, and estimated geometry, with each part retaining its source revision, quantity basis, and assumptions.",
+              "Parts need distinct visual states and counts for source-traced, authored, and estimated geometry, with every piece tied to its exact source page and region, source revision, quantity basis, and assumptions; totals must not include decorative or uncounted geometry, and empty or waiting states must reflect the active source.",
               "Unrecognized drawings must retain live tracing with visible source identity and limitations."
             ],
             "directExtensions": [],
@@ -17277,7 +17277,7 @@
           "directExtensions": [],
           "relatedExtensions": [],
           "uncovered": [
-            "Parts need distinct visual states and counts for source-traced, authored, and estimated geometry, with each part retaining its source revision, quantity basis, and assumptions.",
+            "Parts need distinct visual states and counts for source-traced, authored, and estimated geometry, with every piece tied to its exact source page and region, source revision, quantity basis, and assumptions; totals must not include decorative or uncounted geometry, and empty or waiting states must reflect the active source.",
             "Unrecognized drawings must retain live tracing with visible source identity and limitations."
           ]
         },
@@ -17308,7 +17308,7 @@
               "XRAY.EXT.001"
             ],
             "uncovered": [
-              "The full reversible, animated, cumulative foundation-up sequence remains uncovered; this slice covers source tracing and derived wall framing only."
+              "The full reversible, animated, cumulative foundation-up sequence remains uncovered: follow the selected plans and applicable rules; include applicable site preparation, underground services, foundations and slab before vertical construction; make each declared stage animated, reversible, and cumulative; retain and count completed pieces while adding only the next evidence-backed, individually counted parts; expose assumptions and hold points, and never satisfy a stage with decorative or sample geometry."
             ],
             "directExtensions": [],
             "requirements": [
@@ -17341,7 +17341,7 @@
             "XRAY.EXT.001"
           ],
           "uncovered": [
-            "The full reversible, animated, cumulative foundation-up sequence remains uncovered; this slice covers source tracing and derived wall framing only."
+            "The full reversible, animated, cumulative foundation-up sequence remains uncovered: follow the selected plans and applicable rules; include applicable site preparation, underground services, foundations and slab before vertical construction; make each declared stage animated, reversible, and cumulative; retain and count completed pieces while adding only the next evidence-backed, individually counted parts; expose assumptions and hold points, and never satisfy a stage with decorative or sample geometry."
           ]
         },
         {
@@ -19062,7 +19062,7 @@
       "directExtensionRefs": [],
       "relatedExtensionRefs": [],
       "uncovered": [
-        "One end-to-end acceptance scenario that exercises multiple linked documents, revisions, project isolation, exports, reloads, and the generalized audit together."
+        "One end-to-end acceptance scenario on a synthetic or explicitly approved public fixture must exercise linked documents, revisions, project isolation, exports, reloads, and the generalized audit together on supported desktop and tablet viewports, with source identity and evidence assertions; private customer material is excluded."
       ],
       "crosswalkFindings": [
         {
@@ -19150,7 +19150,7 @@
               "Z-06"
             ],
             "uncovered": [
-              "One end-to-end acceptance scenario that exercises multiple linked documents, revisions, project isolation, exports, reloads, and the generalized audit together."
+              "One end-to-end acceptance scenario on a synthetic or explicitly approved public fixture must exercise linked documents, revisions, project isolation, exports, reloads, and the generalized audit together on supported desktop and tablet viewports, with source identity and evidence assertions; private customer material is excluded."
             ],
             "directExtensions": [],
             "relatedExtensions": [],
@@ -19205,7 +19205,7 @@
           "directExtensions": [],
           "relatedExtensions": [],
           "uncovered": [
-            "One end-to-end acceptance scenario that exercises multiple linked documents, revisions, project isolation, exports, reloads, and the generalized audit together."
+            "One end-to-end acceptance scenario on a synthetic or explicitly approved public fixture must exercise linked documents, revisions, project isolation, exports, reloads, and the generalized audit together on supported desktop and tablet viewports, with source identity and evidence assertions; private customer material is excluded."
           ]
         }
       ],
@@ -50596,7 +50596,7 @@
               "D-13"
             ],
             "uncovered": [
-              "Extract canonical titles, disciplines, and sheet roles from title blocks and registers, then use them consistently throughout the app."
+              "Extract canonical drawing titles, disciplines, sheet roles, numbers, and revisions from title blocks and registers; retain their source provenance, require confirmation when sources conflict, and use the confirmed identity consistently throughout the app."
             ],
             "directExtensions": [],
             "relatedExtensions": [],
@@ -50622,7 +50622,7 @@
           "directExtensions": [],
           "relatedExtensions": [],
           "uncovered": [
-            "Extract canonical titles, disciplines, and sheet roles from title blocks and registers, then use them consistently throughout the app."
+            "Extract canonical drawing titles, disciplines, sheet roles, numbers, and revisions from title blocks and registers; retain their source provenance, require confirmation when sources conflict, and use the confirmed identity consistently throughout the app."
           ]
         },
         {
@@ -50772,7 +50772,7 @@
               "Q-14"
             ],
             "uncovered": [
-              "A general check that inspects the complete active project and reports source conflicts and unresolved decisions."
+              "A general check must inspect the complete active project and report missing evidence, source conflicts, stale or superseded records, and unresolved decisions before dependent work is treated as ready."
             ],
             "directExtensions": [],
             "relatedExtensions": [],
@@ -50799,7 +50799,7 @@
           "directExtensions": [],
           "relatedExtensions": [],
           "uncovered": [
-            "A general check that inspects the complete active project and reports source conflicts and unresolved decisions."
+            "A general check must inspect the complete active project and report missing evidence, source conflicts, stale or superseded records, and unresolved decisions before dependent work is treated as ready."
           ]
         },
         {
@@ -53046,7 +53046,7 @@
               "T-12"
             ],
             "uncovered": [
-              "Parts need distinct visual states and counts for source-traced, authored, and estimated geometry, with each part retaining its source revision, quantity basis, and assumptions.",
+              "Parts need distinct visual states and counts for source-traced, authored, and estimated geometry, with every piece tied to its exact source page and region, source revision, quantity basis, and assumptions; totals must not include decorative or uncounted geometry, and empty or waiting states must reflect the active source.",
               "Unrecognized drawings must retain live tracing with visible source identity and limitations."
             ],
             "directExtensions": [],
@@ -53077,7 +53077,7 @@
           "directExtensions": [],
           "relatedExtensions": [],
           "uncovered": [
-            "Parts need distinct visual states and counts for source-traced, authored, and estimated geometry, with each part retaining its source revision, quantity basis, and assumptions.",
+            "Parts need distinct visual states and counts for source-traced, authored, and estimated geometry, with every piece tied to its exact source page and region, source revision, quantity basis, and assumptions; totals must not include decorative or uncounted geometry, and empty or waiting states must reflect the active source.",
             "Unrecognized drawings must retain live tracing with visible source identity and limitations."
           ]
         },
@@ -53108,7 +53108,7 @@
               "XRAY.EXT.001"
             ],
             "uncovered": [
-              "The full reversible, animated, cumulative foundation-up sequence remains uncovered; this slice covers source tracing and derived wall framing only."
+              "The full reversible, animated, cumulative foundation-up sequence remains uncovered: follow the selected plans and applicable rules; include applicable site preparation, underground services, foundations and slab before vertical construction; make each declared stage animated, reversible, and cumulative; retain and count completed pieces while adding only the next evidence-backed, individually counted parts; expose assumptions and hold points, and never satisfy a stage with decorative or sample geometry."
             ],
             "directExtensions": [],
             "requirements": [
@@ -53141,7 +53141,7 @@
             "XRAY.EXT.001"
           ],
           "uncovered": [
-            "The full reversible, animated, cumulative foundation-up sequence remains uncovered; this slice covers source tracing and derived wall framing only."
+            "The full reversible, animated, cumulative foundation-up sequence remains uncovered: follow the selected plans and applicable rules; include applicable site preparation, underground services, foundations and slab before vertical construction; make each declared stage animated, reversible, and cumulative; retain and count completed pieces while adding only the next evidence-backed, individually counted parts; expose assumptions and hold points, and never satisfy a stage with decorative or sample geometry."
           ]
         },
         {
@@ -54325,7 +54325,7 @@
               "Z-06"
             ],
             "uncovered": [
-              "One end-to-end acceptance scenario that exercises multiple linked documents, revisions, project isolation, exports, reloads, and the generalized audit together."
+              "One end-to-end acceptance scenario on a synthetic or explicitly approved public fixture must exercise linked documents, revisions, project isolation, exports, reloads, and the generalized audit together on supported desktop and tablet viewports, with source identity and evidence assertions; private customer material is excluded."
             ],
             "directExtensions": [],
             "relatedExtensions": [],
@@ -54380,7 +54380,7 @@
           "directExtensions": [],
           "relatedExtensions": [],
           "uncovered": [
-            "One end-to-end acceptance scenario that exercises multiple linked documents, revisions, project isolation, exports, reloads, and the generalized audit together."
+            "One end-to-end acceptance scenario on a synthetic or explicitly approved public fixture must exercise linked documents, revisions, project isolation, exports, reloads, and the generalized audit together on supported desktop and tablet viewports, with source identity and evidence assertions; private customer material is excluded."
           ]
         }
       ],
@@ -68486,5 +68486,5 @@
     "postCommitProofRequired": true,
     "aZStatusesAreNotMutatedByPlanningOrMapping": true
   },
-  "revision": "f08201d5d87559b8"
+  "revision": "140f06800fe00a0e"
 }

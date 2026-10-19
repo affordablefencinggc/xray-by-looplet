@@ -100,6 +100,32 @@ test("audit references are grouped by their actual acceptance scope", () => {
   assert.match(byId.get("AF-40").uncovered.join(" "), /project-scoped checks.*missing/i);
 });
 
+test("uncovered audit acceptance keeps its missing evidence and construction-stage details explicit", () => {
+  const byId = new Map(auditCrosswalk.map((finding) => [finding.id, finding]));
+  const generatedById = new Map(generated.auditAlignment.findings.map((finding) => [finding.id, finding]));
+  const requiredClauses = new Map([
+    ["AF-01", ["before measurement", "missing, stale, contradictory"]],
+    ["AF-04", ["fragmented, duplicated, missing, and unclassified", "length, area, or count conflicts"]],
+    ["AF-05", ["source provenance", "require confirmation when sources conflict"]],
+    ["AF-07", ["keep extracted text as text evidence", "separate evidence state"]],
+    ["AF-10", ["site preparation and earthworks", "show missing families"]],
+    ["AF-12", ["source-traced, dimensioned, inferred, and user-entered", "never promote inferred or uncalibrated"]],
+    ["AF-27", ["exact source page and region", "decorative or uncounted geometry", "empty or waiting states"]],
+    ["AF-28", ["foundations and slab before vertical construction", "animated, reversible, and cumulative", "assumptions and hold points"]],
+    ["AF-35", ["missing evidence", "stale or superseded records"]],
+    ["AF-53", ["synthetic or explicitly approved public fixture", "supported desktop and tablet viewports", "private customer material is excluded"]],
+  ]);
+
+  for (const [id, clauses] of requiredClauses) {
+    const finding = byId.get(id);
+    const generatedFinding = generatedById.get(id);
+    assert.ok(finding, `${id} exists in the source crosswalk`);
+    assert.deepEqual(generatedFinding?.uncovered, finding.uncovered, `${id} is present in generated catalogue data`);
+    const text = finding.uncovered.join(" ");
+    for (const clause of clauses) assert.ok(text.includes(clause), `${id} retains ${clause}`);
+  }
+});
+
 test("compound audit acceptance remains explicit in each mapped finding", () => {
   const byId = new Map(auditCrosswalk.map((finding) => [finding.id, finding]));
   const authoredDesign = byId.get("AF-03");
