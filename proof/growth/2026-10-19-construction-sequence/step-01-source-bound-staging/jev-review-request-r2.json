@@ -1,0 +1,109 @@
+{
+  "model": "jev-latest",
+  "state": {
+    "proposed_reply": [
+      "The completed-work list is here: [Industry Coverage → A–Z](http://localhost:8080/industry-coverage/index.html). Set the Status filter to Verified to show the checked rows only. The source register is [PROFESSIONAL-A-Z-CHECKLIST.md](</C:/repos/xray-engine/PROFESSIONAL-A-Z-CHECKLIST.md>).",
+      "There are 11 verified and checked requirements out of 376 total: B-01 Create and name projects; B-07 Archive and restore projects; B-10 Backup integrity preview; D-02 Sheet names and numbers; D-09 Drawing revisions and supersession; F-15 Project-bound construction sequence; Q-03 Screenshot and code-diff proof; T-01 Scale calibration per sheet; T-09 Revision quantity comparison; T-10 Measurement source links; and T-13 Reconciliation and audit exports.",
+      "The 376 requirements are the full coverage roadmap. Current states are 98 partial, 234 gaps, 19 dependency-blocked, 13 not-assessed, 1 failed (Q-13 installed-app verification), and 0 in-progress. Gap means the capability has not met acceptance; partial means some behaviour exists but a stated boundary remains. Dependency-blocked and not-assessed rows are not failed tests, so the register is a coverage status list rather than a list of broken controls.",
+      "The newest completed row, F-15, is bounded to a project-bound synthetic sequence: the foundation stage honestly shows zero generated foundation parts when the trace has no foundation evidence; five source-traced parts reveal one by one; then 214 derived wall-framing parts reveal while keeping the five source parts visible, for 219 unique visible identities. The sequence is display geometry, not structural design or takeoff.",
+      "F-15 was committed locally as 307e5a45 (`project-bound-construction-sequence`) on `codex/automatic-live-plan-trace-20261017`; it was not pushed. Its 37/37 synthetic browser operations had no browser errors, and the full 2,502 source tests, 13 A–Z crosswalk tests, typecheck, development build and lint passed. The 17/17 live A–Z browser check confirmed the 11-row verified filter and mobile layout. [F-15 proof packet](</C:/repos/xray-engine/proof/growth/2026-10-19-construction-sequence/step-01-source-bound-staging/README.md>), [A–Z browser report](</C:/repos/xray-engine/proof/growth/2026-10-19-construction-sequence/step-01-source-bound-staging/az-list-browser-r3/browser-results.json>), and [Jev review receipt](</C:/repos/xray-engine/proof/growth/2026-10-19-construction-sequence/step-01-source-bound-staging/jev-review-receipt-r2.json>).",
+      "The scope still open in this construction slice includes extracted foundations, footings, slabs and wet-area recesses, reinforcement, underground services, land cut/fill, roof framing and other construction stages. No customer plan or geometry was used."
+    ],
+    "evidence": {
+      "branch": "codex/automatic-live-plan-trace-20261017",
+      "base": "3e8928a2d29ff91de374d29a2a41a775cef077ad",
+      "checkpoint": "project-bound-construction-sequence",
+      "commit": "307e5a45",
+      "checklist": {
+        "total": 376,
+        "verifiedAndChecked": 11,
+        "checkedIds": [
+          "B-01",
+          "B-07",
+          "B-10",
+          "D-02",
+          "D-09",
+          "F-15",
+          "Q-03",
+          "T-01",
+          "T-09",
+          "T-10",
+          "T-13"
+        ],
+        "states": {
+          "partial": 98,
+          "gap": 234,
+          "dependencyBlocked": 19,
+          "notAssessed": 13,
+          "failed": 1,
+          "inProgress": 0
+        }
+      },
+      "azBrowser": {
+        "report": "proof/growth/2026-10-19-construction-sequence/step-01-source-bound-staging/az-list-browser-r3/browser-results.json",
+        "verdict": "PASS",
+        "operations": "17/17",
+        "browserErrors": 0,
+        "verifiedFilterRows": 11,
+        "mobileViewport": "390x844",
+        "mobileDocumentWidth": 375
+      },
+      "f15Browser": {
+        "report": "proof/growth/2026-10-19-construction-sequence/step-01-source-bound-staging/browser-r5/browser-results.json",
+        "verdict": "PASS",
+        "operations": "37/37",
+        "browserErrors": 0,
+        "cleanupErrors": 0,
+        "sourceParts": 5,
+        "inferredFramingParts": 214,
+        "cumulativeUniqueVisibleParts": 219,
+        "syntheticPlanSha256": "276325fe1d54a50578f24f10c65e89aea68dd4e8f45cdf4152f5a31af3b1457f"
+      },
+      "executedChecks": {
+        "fullSourceTests": "2,502 passed; 0 failed; 0 skipped; seven batches",
+        "focusedSequenceTests": "2 passed; 0 failed; 0 skipped",
+        "azCrosswalkTests": "13 passed; 0 failed; 0 skipped",
+        "typecheck": "exit 0",
+        "developmentBuild": "exit 0",
+        "changedFileLint": "exit 0",
+        "diffCheck": "exit 0"
+      },
+      "scopeLimits": [
+        "The 376 row count is the catalogue size, not a completed-feature count.",
+        "Only the checked/verified rows are being reported as completed.",
+        "F-15 uses synthetic plan data and display-only inferred framing; it is not a structural model or takeoff.",
+        "The construction foundation, slab, services, land, roof, and remaining stages are not complete in F-15.",
+        "The local commit has not been pushed or deployed."
+      ]
+    }
+  },
+  "questions": {
+    "completed_work_list": {
+      "type": "choice",
+      "criteria": {
+        "approve": "The 11 IDs/names, 376 total, and seven assessment-state counts match the current checklist, generated catalogue, and live A–Z evidence.",
+        "revise": "Any count, checked row, label, or interpretation in the proposed answer is inaccurate or misleading.",
+        "insufficient_evidence": "The provided checklist and live browser evidence do not establish the reported completed rows and states."
+      },
+      "instructions": "Does the proposed answer accurately identify where the completed list is, what is checked, and what the remaining states mean?"
+    },
+    "f15_completion_claim": {
+      "type": "choice",
+      "criteria": {
+        "approve": "The narrow F-15 behavior, commit, synthetic-only proof, test counts, and remaining construction gaps match current source and committed evidence.",
+        "revise": "The F-15 scope, commit or limits are overstated or incomplete.",
+        "insufficient_evidence": "The supplied code, tests, browser report or fixture provenance do not establish those claims."
+      },
+      "instructions": "Does the proposed F-15 completion summary match the implemented code and evidence?"
+    },
+    "communication_accuracy": {
+      "type": "choice",
+      "criteria": {
+        "approve": "The response distinguishes roadmap gaps from runtime failures and does not imply that all capabilities or the entire app are complete.",
+        "revise": "The response may make the user think every item is a broken app control or that the overall app is complete.",
+        "insufficient_evidence": "The distinction between the roadmap states and runtime failures is unsupported."
+      },
+      "instructions": "Is the explanation clear and careful about the catalogue's open items?"
+    }
+  }
+}
