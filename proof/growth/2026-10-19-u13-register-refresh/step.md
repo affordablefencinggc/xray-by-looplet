@@ -1,6 +1,7 @@
 # U-13 public register refresh
 
-**Checkpoint:** `u13-register-refresh` (Jev precommit review approved; local commit pending)
+**Checkpoint:** `u13-register-refresh`.
+**Commit:** `6bfeb44adea21585ed008bcbe690108662a79429` on `codex/automatic-live-plan-trace-20261017`.
 
 ## Scope
 

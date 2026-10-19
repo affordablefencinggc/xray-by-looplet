@@ -1,0 +1,35 @@
+{
+  "model": "jev-latest",
+  "questions": {
+    "commit_record": {
+      "type": "choice",
+      "criteria": {
+        "approve": "The step record references the exact successfully created commit, branch, and already-approved publication-sync content without claiming that any further requirement is complete.",
+        "revise": "The commit SHA, branch, commit scope, or completion state is inaccurate.",
+        "insufficient_evidence": "The commit object and scoped evidence are insufficient to verify the updated record."
+      },
+      "instructions": "Review the exact step update, commit object, and original approved evidence. Select exactly one criterion key."
+    }
+  },
+  "state": {
+    "proposed_reply": [
+      "The U-13 public register refresh is committed as 6bfeb44adea21585ed008bcbe690108662a79429 on codex/automatic-live-plan-trace-20261017. It synchronizes the already-reviewed assessment into the public JSON/CSV; 375 requirements and 68 profiles remain, and U-13 remains partial and unchecked."
+    ],
+    "exactRecordChanges": {
+      "files": [
+        "proof/growth/2026-10-19-u13-register-refresh/step.md"
+      ],
+      "details": "Postcommit metadata only: add the exact first commit SHA and branch to the previously approved step record. No source behavior, output, checklist state, or user data changes."
+    },
+    "evidence": {
+      "commit": "git show --check --oneline --stat HEAD reports 6bfeb44a u13-register-refresh; git show identifies exact commit SHA 6bfeb44adea21585ed008bcbe690108662a79429 and parent 8764ade8f72c3d24b3c2e32b11a7751e792eb0f1.",
+      "liveEndpoint": "GET http://127.0.0.1:8080/industry-coverage/catalogue.json returned 200; parsed result has 375 requirements, 68 profiles, U-13 partial/unchecked and 5 evidence references.",
+      "scope": "The first commit contains only 12 exact approved paths; no unrelated dirty paths were staged."
+    },
+    "plannedPaths": [
+      "proof/growth/2026-10-19-u13-register-refresh/step.md",
+      "proof/growth/2026-10-19-u13-register-refresh/jev-review-request-r3.json",
+      "proof/growth/2026-10-19-u13-register-refresh/jev-review-receipt-r3.json"
+    ]
+  }
+}
