@@ -2,8 +2,13 @@ import { useEffect, useState } from "react";
 import { FolderOpen } from "lucide-react";
 import { useStudio } from "./store";
 import { saveFencingJob } from "./persistence";
+import { createBrowserPlanStore } from "./documents";
+import { createBrowserPhotoStore } from "./evidence";
 import { defaultProjectText, switchProject } from "./assistant/projectSwitch";
-import { PROJECT_REGISTRY_KEY, entriesNewestFirst, parseRegistry, upsertEntry, type ProjectSummary } from "./projectRegistry";
+import {
+  PROJECT_REGISTRY_KEY, copyProjectDuplicateAssets, entriesNewestFirst, parseRegistry,
+  planProjectDuplicate, readRegistryStrict, upsertEntry, type ProjectSummary,
+} from "./projectRegistry";
 import { PROJECT_LIBRARY_CHANGED, setProjectArchived, withProjectLifecycle } from "./projectArchive";
 import { PROJECT_ACTIVITY_BUSY_MESSAGE, useProjectActivity } from "./projectActivity.ts";
 import { assessStorageQuota } from "./persistence/storageQuotaManager";
@@ -68,6 +73,46 @@ function LibraryContents() {
     } catch (failure) { setError(failure instanceof Error ? failure.message : "Project could not be opened."); }
     finally { setBusy(false); }
   }
+  async function duplicateCurrentProject() {
+    if (busy) return;
+    if (projectActivityBusy) { setError(PROJECT_ACTIVITY_BUSY_MESSAGE); return; }
+    if (!ready) { setError("Wait for this project to finish loading before duplicating it."); return; }
+    setBusy(true); setError(""); setNotice(""); setReview(null);
+    let cleanup: (() => Promise<void>) | null = null;
+    try {
+      const source = structuredClone(useStudio.getState().job);
+      const sourceText = JSON.stringify(source);
+      const id = `job-${crypto.randomUUID()}`;
+      const targetName = `${source.name} copy`.slice(0, 200);
+      const duplicate = planProjectDuplicate(source, {
+        id,
+        name: targetName,
+        createdAt: new Date().toISOString(),
+        createPhotoId: () => `photo-${crypto.randomUUID()}`,
+      }, readRegistryStrict(localStorage));
+      cleanup = await copyProjectDuplicateAssets(source, duplicate, createBrowserPlanStore(), createBrowserPhotoStore());
+      const result = await switchProject(null, {
+        store: { getState: useStudio.getState, setState: patch => useStudio.setState(patch) },
+        storage: localStorage, saveJob: (value, options) => saveFencingJob(value, undefined, options), busy: false,
+        createJobText: () => {
+          if (JSON.stringify(useStudio.getState().job) !== sourceText)
+            throw Error("The source project changed while its copy was being prepared. Nothing was opened; try again.");
+          return JSON.stringify(duplicate.job);
+        },
+      });
+      if (!result.ok) {
+        if (result.stage === "reload") cleanup = null; // The main project write succeeded; keep its source assets for recovery.
+        throw Error(result.error);
+      }
+      cleanup = null;
+      setNotice(`Created ${result.target.name} with a new project identity and independent copies of its source drawings and evidence photos.`);
+      setArchived(false); setFilter("");
+      window.dispatchEvent(new Event(PROJECT_LIBRARY_CHANGED)); refresh();
+    } catch (failure) {
+      if (cleanup) await cleanup().catch(() => undefined);
+      setError(failure instanceof Error ? failure.message : "The project could not be duplicated.");
+    } finally { setBusy(false); }
+  }
   async function changeArchive(entry: ProjectSummary, value: boolean) {
     if (busy) return;
     if (projectActivityBusy) { setError(PROJECT_ACTIVITY_BUSY_MESSAGE); return; }
@@ -91,9 +136,9 @@ function LibraryContents() {
     {review && <section className="project-archive-review" aria-label="Archive project review"><h3>Archive {review.name}?</h3><p>This removes it from Active projects and the assistant's project tabs. Its saved records and original files stay intact. Restore it from Archived whenever you need it.</p><p>Project ID: <code>{review.id}</code></p><div><button className="pill" disabled={busy || projectActivityBusy} onClick={() => void changeArchive(review, true)}>Confirm archive</button><button className="pill" disabled={busy} onClick={() => setReview(null)}>Cancel</button></div></section>}
     <ul className="project-library-list" aria-label={archived ? "Archived projects" : "Active projects"}>{rows.map(entry => <li key={entry.id} data-project-id={entry.id}>
       <div><strong>{entry.name}</strong><small>{entry.id === job.id ? "Open now · " : ""}Revision {entry.revision} · {new Date(entry.updatedAt).toLocaleDateString()}</small><code>{entry.id}</code></div>
-      <div className="project-library-actions">{archived ? <button className="pill" disabled={busy || projectActivityBusy || !ready} onClick={() => void changeArchive(entry, false)}>Restore</button> : <><button className="pill" disabled={busy || projectActivityBusy || !ready || entry.id === job.id} onClick={() => void openProject(entry.id)}>Open</button><button className="pill" disabled={busy || projectActivityBusy || !ready || entry.id === job.id} title={entry.id === job.id ? "Open another project before archiving this one" : "Archive project"} onClick={() => { setError(""); setReviewRaw(raw); setReview(entry); }}>Archive</button></>}</div>
+      <div className="project-library-actions">{archived ? <button className="pill" disabled={busy || projectActivityBusy || !ready} onClick={() => void changeArchive(entry, false)}>Restore</button> : <><button className="pill" disabled={busy || projectActivityBusy || !ready || entry.id === job.id} onClick={() => void openProject(entry.id)}>Open</button>{entry.id === job.id && <button className="pill" disabled={busy || projectActivityBusy || !ready} onClick={() => void duplicateCurrentProject()}>Duplicate</button>}<button className="pill" disabled={busy || projectActivityBusy || !ready || entry.id === job.id} title={entry.id === job.id ? "Open another project before archiving this one" : "Archive project"} onClick={() => { setError(""); setReviewRaw(raw); setReview(entry); }}>Archive</button></>}</div>
     </li>)}</ul>
     {!rows.length && <p>{filter ? "No projects match your search." : archived ? "No archived projects." : "No active projects."}</p>}
-    {!archived && <p className="project-library-note">To archive the open project, first open or create another project. Active and Archived lists stay on this device; export a portable archive to keep a separate copy.</p>}
+    {!archived && <p className="project-library-note">Duplicate copies the open project's saved record, exact original drawings and evidence photos under a new identity. Separate module workspaces and assistant conversations are not copied. To archive the open project, first open or create another project. Active and Archived lists stay on this device; export a portable archive to keep a separate copy.</p>}
   </section>;
 }

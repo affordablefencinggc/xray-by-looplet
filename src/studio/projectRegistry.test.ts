@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { describe, it } from "node:test";
-import { createDefaultJob, parseFencingJob } from "./domain.ts";
+import { createDefaultJob, createRunSpecification, createReviewDecision, parseFencingJob, type DocumentRevision } from "./domain.ts";
+import { inspectPlanBytes, persistImportedPlanContent, readVerifiedProjectPlan } from "./documents.ts";
+import { createMemoryPhotoStore, type PhotoContentStore, type StoredPhotoContent } from "./evidence.ts";
+import type { PlanContentStore, ProjectStoredPlanContent, StoredPlanContent } from "./documentContract.ts";
 import { FENCING_JOB_STORAGE_KEY, loadFencingJob, saveFencingJob } from "./persistence.ts";
 import { RECOVERY_JOURNAL_STORAGE_KEY } from "./persistence/recoveryJournal.ts";
 import {
@@ -12,6 +16,7 @@ import {
   applySwitchRollback,
   applySwitchWrites,
   closeTab,
+  copyProjectDuplicateAssets,
   emptyRegistry,
   entriesNewestFirst,
   hasShelvedJob,
@@ -21,6 +26,7 @@ import {
   parseRegistry,
   peekShelvedJobText,
   planProjectSwitch,
+  planProjectDuplicate,
   readRegistry,
   readTabs,
   removeEntry,
@@ -47,6 +53,32 @@ class MemoryStorage {
   keys() {
     return [...this.values.keys()];
   }
+}
+
+class MemoryPlanStore implements PlanContentStore {
+  private readonly records = new Map<string, ProjectStoredPlanContent>();
+  private key(projectId: string, documentId: string) { return JSON.stringify([projectId, documentId]); }
+  async get(projectId: string, expected: DocumentRevision) {
+    const documentId = expected.id;
+    const value = this.records.get(this.key(projectId, documentId));
+    return value ? structuredClone(value) : null;
+  }
+  async getReadOnly(projectId: string, expected: DocumentRevision) {
+    const documentId = expected.id;
+    const value = this.records.get(this.key(projectId, documentId));
+    return value ? structuredClone(value) : null;
+  }
+  async put(projectId: string, content: StoredPlanContent) {
+    const key = this.key(projectId, content.documentId);
+    if (this.records.has(key)) throw Error("Plan record already exists.");
+    this.records.set(key, { ...structuredClone(content), projectId });
+  }
+  async putNew(projectId: string, content: StoredPlanContent) {
+    const key = this.key(projectId, content.documentId);
+    if (this.records.has(key)) throw Error("Plan record already exists.");
+    this.records.set(key, { ...structuredClone(content), projectId });
+  }
+  async remove(projectId: string, documentId: string) { this.records.delete(this.key(projectId, documentId)); }
 }
 
 const summary = (id: string, updatedAt: string, name = id, revision = 1) => ({ id, name, updatedAt, revision });
@@ -225,6 +257,147 @@ describe("project switch planner", () => {
     applySwitchRollback(storage, plan);
     assert.equal(hasShelvedJob(storage, first.id), false);
     assert.deepEqual(readRegistry(storage), emptyRegistry());
+  });
+});
+
+describe("project duplication and source isolation", () => {
+  it("duplicates a same-document project under a fresh identity and keeps edits, saved records and source bytes independent", async () => {
+    const now = "2026-10-19T00:00:00.000Z";
+    const svg = new TextEncoder().encode('<svg xmlns="http://www.w3.org/2000/svg"><text>synthetic project copy fixture</text></svg>');
+    const imported = await inspectPlanBytes({ name: "synthetic-copy-fixture.svg", bytes: svg, source: "web" }, now);
+    const png = new Uint8Array(45);
+    png.set([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+    png[11] = 13; png.set([0x49, 0x48, 0x44, 0x52], 12);
+    png.set([0x49, 0x45, 0x4e, 0x44, 0xae, 0x42, 0x60, 0x82], png.length - 8);
+    const pngHash = createHash("sha256").update(png).digest("hex");
+    const sourcePhotoId = "photo-synthetic-source";
+    const runId = "run-synthetic-source";
+    const photo = {
+      id: sourcePhotoId, revision: 1, name: "synthetic-evidence.png", mimeType: "image/png", sizeBytes: png.length,
+      sha256: pngHash, order: 0, addedAt: now, updatedAt: now, capturedAt: null, source: "web" as const,
+      caption: "Synthetic fixture", runIds: [runId], gateIds: [],
+    };
+    const sourceJob = createDefaultJob(now);
+    sourceJob.id = "job-synthetic-source";
+    sourceJob.name = "Synthetic project";
+    sourceJob.site.address = "Original site";
+    sourceJob.documents.push(imported.revision);
+    sourceJob.activeDocumentId = imported.revision.id;
+    sourceJob.photos = [photo];
+    sourceJob.runs = [{
+      id: runId, revision: 1, sourceRef: null, sheet: 0, label: "Synthetic boundary",
+      points: [{ x: 0, y: 0 }, { x: 4, y: 0 }], lengthM: 4,
+      specification: createRunSpecification(), photoIds: [sourcePhotoId], review: createReviewDecision(),
+    }];
+    const validatedSource = parseFencingJob(sourceJob);
+    const plans = new MemoryPlanStore();
+    await persistImportedPlanContent(imported, validatedSource.id, plans);
+    const photos: PhotoContentStore = createMemoryPhotoStore();
+    const pngBuffer = png.buffer.slice(png.byteOffset, png.byteOffset + png.byteLength) as ArrayBuffer;
+    const sourcePhotoContent: StoredPhotoContent = { id: sourcePhotoId, name: photo.name, mimeType: "image/png", sha256: pngHash, bytes: pngBuffer };
+    await photos.put(sourcePhotoContent);
+
+    let generatedPhoto = 0;
+    const duplicate = planProjectDuplicate(validatedSource, {
+      id: "job-synthetic-duplicate", name: "Synthetic project copy", createdAt: now,
+      createPhotoId: () => `photo-synthetic-copy-${++generatedPhoto}`,
+    }, emptyRegistry());
+    assert.notEqual(duplicate.job.id, validatedSource.id);
+    assert.equal(duplicate.job.documents.find(item => item.id === imported.revision.id)?.sha256, imported.revision.sha256);
+    assert.notEqual(duplicate.job.site, validatedSource.site, "nested mutable site record is independently cloned");
+    assert.notEqual(duplicate.job.documents, validatedSource.documents, "document revision list is independently cloned");
+    assert.notEqual(duplicate.job.runs[0], validatedSource.runs[0], "measurement record is independently cloned");
+    assert.equal(duplicate.job.photos[0].id, duplicate.photoIds.get(sourcePhotoId));
+    assert.equal(duplicate.job.runs[0].photoIds[0], duplicate.job.photos[0].id, "photo links follow fresh photo identities");
+
+    duplicate.job.site.address = "Edited in duplicate";
+    assert.equal(validatedSource.site.address, "Original site");
+    validatedSource.site.address = "Edited in source";
+    assert.equal(duplicate.job.site.address, "Edited in duplicate");
+    duplicate.job.photos[0].caption = "Duplicate-only caption";
+    assert.equal(validatedSource.photos[0].caption, "Synthetic fixture");
+
+    const dispose = await copyProjectDuplicateAssets(validatedSource, duplicate, plans, photos);
+    const sourcePlan = await readVerifiedProjectPlan(validatedSource.id, imported.revision, plans);
+    const copiedPlan = await readVerifiedProjectPlan(duplicate.job.id, imported.revision, plans);
+    assert.equal(sourcePlan.binary.documentId, copiedPlan.binary.documentId, "same drawing identity is scoped by project id");
+    assert.equal(sourcePlan.binary.sha256, copiedPlan.binary.sha256);
+    assert.notEqual((await plans.getReadOnly!(validatedSource.id, imported.revision))?.projectId,
+      (await plans.getReadOnly!(duplicate.job.id, imported.revision))?.projectId);
+    assert.deepEqual([...sourcePlan.binary.bytes], [...copiedPlan.binary.bytes], "source bytes are exact and independently stored");
+    copiedPlan.binary.bytes[0] = 0;
+    assert.equal((await readVerifiedProjectPlan(duplicate.job.id, imported.revision, plans)).binary.bytes[0], svg[0], "a caller cannot mutate stored bytes through a read result");
+
+    const copiedPhoto = duplicate.job.photos[0];
+    const copiedPhotoContent = await photos.get(copiedPhoto.id);
+    assert.ok(copiedPhotoContent);
+    assert.notEqual(copiedPhotoContent.id, sourcePhotoContent.id);
+    assert.deepEqual(new Uint8Array(copiedPhotoContent.bytes), png);
+
+    // Exercise the actual active-project CAS persistence and shelf reload path with synthetic records.
+    const storage = new MemoryStorage();
+    const firstSave = saveFencingJob(validatedSource, storage);
+    assert.equal(firstSave.ok, true);
+    const toCopy = planProjectSwitch({ currentJob: validatedSource, currentRaw: firstSave.raw!, targetId: null,
+      registry: readRegistry(storage), shelvedTargetText: null, createJobText: () => JSON.stringify(duplicate.job) });
+    applySwitchWrites(storage, toCopy);
+    const copySave = saveFencingJob(parseFencingJob(JSON.parse(toCopy.nextMainText)), storage, { expectedRaw: firstSave.raw! });
+    assert.equal(copySave.ok, true);
+    applySwitchRemoves(storage, toCopy);
+    let reloadedCopy = loadFencingJob(storage).job!;
+    assert.equal(reloadedCopy.id, duplicate.job.id);
+    assert.equal(reloadedCopy.site.address, "Edited in duplicate");
+
+    const backToSource = planProjectSwitch({ currentJob: reloadedCopy, currentRaw: copySave.raw!, targetId: validatedSource.id,
+      registry: readRegistry(storage), shelvedTargetText: peekShelvedJobText(storage, validatedSource.id),
+      createJobText: () => { throw Error("unused"); } });
+    applySwitchWrites(storage, backToSource);
+    const sourceSave = saveFencingJob(parseFencingJob(JSON.parse(backToSource.nextMainText)), storage, { expectedRaw: copySave.raw! });
+    assert.equal(sourceSave.ok, true);
+    applySwitchRemoves(storage, backToSource);
+    const reloadedSource = loadFencingJob(storage).job!;
+    assert.equal(reloadedSource.id, validatedSource.id);
+    reloadedSource.site.address = "Source changed after copying";
+    const editedSourceSave = saveFencingJob(reloadedSource, storage, { expectedRaw: sourceSave.raw! });
+    assert.equal(editedSourceSave.ok, true);
+
+    const backToCopy = planProjectSwitch({ currentJob: reloadedSource, currentRaw: editedSourceSave.raw!, targetId: duplicate.job.id,
+      registry: readRegistry(storage), shelvedTargetText: peekShelvedJobText(storage, duplicate.job.id),
+      createJobText: () => { throw Error("unused"); } });
+    applySwitchWrites(storage, backToCopy);
+    assert.equal(saveFencingJob(parseFencingJob(JSON.parse(backToCopy.nextMainText)), storage, { expectedRaw: editedSourceSave.raw! }).ok, true);
+    applySwitchRemoves(storage, backToCopy);
+    reloadedCopy = loadFencingJob(storage).job!;
+    assert.equal(reloadedCopy.site.address, "Edited in duplicate", "source edits do not leak into the duplicate after persistence and reload");
+    assert.equal(parseFencingJob(JSON.parse(peekShelvedJobText(storage, validatedSource.id)!)).site.address, "Source changed after copying");
+
+    await plans.remove(duplicate.job.id, imported.revision.id);
+    assert.equal((await readVerifiedProjectPlan(validatedSource.id, imported.revision, plans)).binary.sha256, imported.revision.sha256,
+      "deleting the duplicate's same-id drawing does not delete the source project's drawing");
+    await photos.delete(copiedPhoto.id);
+    assert.ok(await photos.get(sourcePhotoId), "deleting the duplicate evidence does not delete the source evidence");
+    await dispose();
+
+    const racingPhotos: PhotoContentStore = {
+      get: id => photos.get(id),
+      put: content => photos.put(content),
+      putNew: async content => {
+        // Model a competing writer winning the ID after preflight, before this writer's add.
+        await photos.put(content);
+        throw Error("simulated concurrent photo id claim");
+      },
+      delete: id => photos.delete(id),
+      list: () => photos.list(),
+    };
+    await assert.rejects(
+      copyProjectDuplicateAssets(validatedSource, duplicate, plans, racingPhotos),
+      /simulated concurrent photo id claim/,
+    );
+    assert.equal(await plans.getReadOnly!(duplicate.job.id, imported.revision), null,
+      "a failed copy removes its own previously-added plan bytes");
+    assert.ok(await photos.get(copiedPhoto.id),
+      "a failed copy does not remove a photo record created by a competing writer");
+    await photos.delete(copiedPhoto.id);
   });
 });
 

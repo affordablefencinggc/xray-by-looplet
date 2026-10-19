@@ -1,4 +1,7 @@
-import type { FencingJob } from "./domain.ts";
+import { fencingJobSchema, type FencingJob } from "./domain.ts";
+import { readVerifiedProjectPlan, validateImportedPlan } from "./documents.ts";
+import { verifyPhotoContent, type PhotoContentStore, type StoredPhotoContent } from "./evidence.ts";
+import type { PlanContentStore } from "./documentContract.ts";
 
 /**
  * Multi-project index for the workspace.
@@ -20,6 +23,16 @@ export type StorageLike = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 export type ProjectSummary = { id: string; name: string; updatedAt: string; revision: number; archived?: boolean };
 export type ProjectRegistry = { schema: typeof PROJECT_REGISTRY_SCHEMA; entries: ProjectSummary[] };
 export type JobSummarySource = Pick<FencingJob, "id" | "name" | "revision" | "updatedAt">;
+
+export type ProjectDuplicatePlan = {
+  source: ProjectSummary;
+  target: ProjectSummary;
+  job: FencingJob;
+  /** New immutable evidence identities; document ids stay stable inside each project namespace. */
+  photoIds: ReadonlyMap<string, string>;
+};
+
+export type DuplicateAssetCleanup = () => Promise<void>;
 
 export function emptyRegistry(): ProjectRegistry {
   return { schema: PROJECT_REGISTRY_SCHEMA, entries: [] };
@@ -154,6 +167,156 @@ export function upsertEntry(registry: ProjectRegistry, job: JobSummarySource): P
   const entries = registry.entries.slice();
   entries[index] = { ...summary, ...(existing.archived === undefined ? {} : { archived: existing.archived }) };
   return { schema: PROJECT_REGISTRY_SCHEMA, entries };
+}
+
+/** Create a validated, deeply independent project snapshot with a fresh project and photo identity. */
+export function planProjectDuplicate(
+  sourceInput: FencingJob,
+  input: { id: string; name: string; createdAt: string; createPhotoId: () => string },
+  registry: ProjectRegistry,
+): ProjectDuplicatePlan {
+  const sourceJob = fencingJobSchema.parse(structuredClone(sourceInput));
+  const name = input.name.trim();
+  if (!input.id || input.id === sourceJob.id) throw Error("A duplicate project needs a fresh id.");
+  if (findEntry(registry, input.id)) throw Error(`A project with id ${input.id} is already listed; refusing to overwrite it.`);
+  if (!name || name.length > 200) throw Error("Enter a duplicate project name between 1 and 200 characters.");
+  if (!Number.isFinite(Date.parse(input.createdAt)) || new Date(input.createdAt).toISOString() !== input.createdAt)
+    throw Error("The duplicate project timestamp is invalid.");
+
+  const sourcePhotos = collectProjectPhotos(sourceJob);
+  const photoIds = new Map<string, string>();
+  const reservedPhotoIds = new Set(sourcePhotos.keys());
+  for (const sourcePhotoId of sourcePhotos.keys()) {
+    const targetPhotoId = input.createPhotoId();
+    if (!targetPhotoId || reservedPhotoIds.has(targetPhotoId) || photoIds.has(targetPhotoId))
+      throw Error("A duplicate photo needs a fresh id.");
+    photoIds.set(sourcePhotoId, targetPhotoId);
+  }
+
+  const job = structuredClone(sourceJob);
+  job.id = input.id;
+  job.name = name;
+  job.createdAt = input.createdAt;
+  job.updatedAt = input.createdAt;
+  job.revision = 1;
+  const rewritePhotos = <T extends { id: string }>(photos: T[]) => photos.map(photo => {
+    const id = photoIds.get(photo.id);
+    if (!id) throw Error("A photo reference is missing its duplicate identity.");
+    return { ...photo, id };
+  });
+  const rewritePhotoLinks = <T extends { photoIds: string[] }>(rows: T[]) => rows.map(row => ({
+    ...row,
+    photoIds: row.photoIds.map(id => {
+      const duplicateId = photoIds.get(id);
+      if (!duplicateId) throw Error("A linked photo is missing its duplicate identity.");
+      return duplicateId;
+    }),
+  }));
+  job.photos = rewritePhotos(job.photos);
+  job.runs = rewritePhotoLinks(job.runs);
+  job.gates = rewritePhotoLinks(job.gates);
+  for (const workspace of Object.values(job.documentWorkspaces ?? {})) {
+    workspace.photos = rewritePhotos(workspace.photos);
+    workspace.runs = rewritePhotoLinks(workspace.runs);
+    workspace.gates = rewritePhotoLinks(workspace.gates);
+  }
+
+  const validated = fencingJobSchema.parse(job);
+  return {
+    source: summarize(sourceJob),
+    target: summarize(validated),
+    job: validated,
+    photoIds,
+  };
+}
+
+/** Copy verified immutable source assets into the duplicate's project namespace. */
+export async function copyProjectDuplicateAssets(
+  source: FencingJob,
+  duplicate: ProjectDuplicatePlan,
+  plans: PlanContentStore,
+  photos: PhotoContentStore,
+): Promise<DuplicateAssetCleanup> {
+  const sourceJob = fencingJobSchema.parse(structuredClone(source));
+  const duplicateJob = fencingJobSchema.parse(structuredClone(duplicate.job));
+  if (sourceJob.id === duplicateJob.id || duplicate.source.id !== sourceJob.id || duplicate.target.id !== duplicateJob.id)
+    throw Error("The duplicate asset copy does not match the source and target project identities.");
+  if (!plans.getReadOnly || !plans.putNew || !photos.putNew)
+    throw Error("Ownership-safe source storage is unavailable; project duplication was stopped before writing.");
+
+  const sourceDocuments = sourceJob.documents.filter(document => document.source !== "sample");
+  for (const document of sourceDocuments) {
+    const targetDocument = duplicateJob.documents.find(item => item.id === document.id);
+    if (!targetDocument || targetDocument.name !== document.name || targetDocument.kind !== document.kind || targetDocument.sha256 !== document.sha256)
+      throw Error(`The duplicate project does not preserve the exact source identity for ${document.name}.`);
+  }
+
+  const verifiedPlans = await Promise.all(sourceDocuments.map(document => readVerifiedProjectPlan(sourceJob.id, document, plans)));
+  for (const document of sourceDocuments) {
+    if (await plans.getReadOnly(duplicateJob.id, document))
+      throw Error(`The new project already contains a source record for ${document.name}; refusing to overwrite it.`);
+  }
+
+  const sourcePhotos = collectProjectPhotos(sourceJob);
+  const verifiedPhotos: { sourceId: string; targetId: string; content: StoredPhotoContent }[] = [];
+  for (const [sourceId, photo] of sourcePhotos) {
+    const targetId = duplicate.photoIds.get(sourceId);
+    if (!targetId) throw Error(`The duplicate photo identity is missing for ${photo.name}.`);
+    if (photo.sha256 === null) continue; // Legacy records without an original stay explicitly unavailable.
+    const content = await photos.get(sourceId);
+    const verification = await verifyPhotoContent(content, photo);
+    if (verification.status !== "ready") throw Error(verification.message);
+    if (await photos.get(targetId)) throw Error(`The new photo id for ${photo.name} already exists; refusing to overwrite it.`);
+    verifiedPhotos.push({ sourceId, targetId, content: verification.content });
+  }
+
+  const copiedPlanIds: string[] = [];
+  const copiedPhotoIds: string[] = [];
+  const cleanup = async () => {
+    await Promise.allSettled([
+      ...copiedPlanIds.map(id => plans.remove(duplicateJob.id, id)),
+      ...copiedPhotoIds.map(id => photos.delete(id)),
+    ]);
+  };
+  try {
+    for (const imported of verifiedPlans) {
+      const validated = await validateImportedPlan(imported);
+      const { binary } = validated;
+      await plans.putNew(duplicateJob.id, {
+        documentId: binary.documentId,
+        name: binary.name,
+        kind: binary.kind,
+        mimeType: binary.mimeType,
+        sizeBytes: binary.sizeBytes,
+        sha256: binary.sha256,
+        bytes: binary.bytes.buffer.slice(
+          binary.bytes.byteOffset,
+          binary.bytes.byteOffset + binary.bytes.byteLength,
+        ) as ArrayBuffer,
+      });
+      copiedPlanIds.push(binary.documentId);
+    }
+    for (const item of verifiedPhotos) {
+      await photos.putNew({ ...item.content, id: item.targetId, bytes: item.content.bytes.slice(0) });
+      copiedPhotoIds.push(item.targetId);
+    }
+  } catch (error) {
+    await cleanup();
+    throw error;
+  }
+  return cleanup;
+}
+
+function collectProjectPhotos(job: FencingJob): Map<string, FencingJob["photos"][number]> {
+  const photos = new Map<string, FencingJob["photos"][number]>();
+  for (const photo of [...job.photos, ...Object.values(job.documentWorkspaces ?? {}).flatMap(workspace => workspace.photos)]) {
+    const previous = photos.get(photo.id);
+    if (previous && (previous.sha256 !== photo.sha256 || previous.name !== photo.name ||
+      previous.sizeBytes !== photo.sizeBytes || previous.mimeType !== photo.mimeType))
+      throw Error("A photo identity refers to conflicting originals across document workspaces.");
+    photos.set(photo.id, photo);
+  }
+  return photos;
 }
 
 export function removeEntry(registry: ProjectRegistry, id: string): ProjectRegistry {
