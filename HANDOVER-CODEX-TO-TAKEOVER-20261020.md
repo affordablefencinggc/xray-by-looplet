@@ -12,21 +12,23 @@ This is the correct checkout and branch. The local feature-branch commits have n
 
 ## Takeover objective and next work
 
-The active objective is to complete the residential-building workflow from site preparation and underground services through earthworks, slab/foundations, framing, enclosure, fitout and closeout; map each stage, app setting and tool to searchable industry-specific A–Z IDs; and keep every project, user, industry, plan and derived model isolated. Each completed topic needs its own browser-verified evidence and a commit before any requirement is marked complete.
+The active objective is to complete the residential-building workflow in construction order: site review and setout; excavation, levels and earthworks; below-ground services when applicable; foundations and the concrete slab; then framing, enclosure, fitout and closeout. Map each stage, app setting and tool to searchable industry-specific A–Z IDs, and keep every project, user, industry, plan and derived model isolated. Each completed topic needs its own browser-verified evidence and a commit before any requirement is marked complete.
 
 The supplied app audit is mapped to 58 themes / 109 anchored references. Mapping is not acceptance: 61 specific acceptance gaps remain, and no row should be checked off based only on the crosswalk. The current A–Z catalogue has 375 requirements, 28 categories and 68 profiles; the supplied October 18 catalogue snapshot is older in progress states.
 
-The highest-priority continuation is the privacy/source-isolation review. A read-only scan found tracked static model/source assets and app code with fixed sample-model paths. Do not open or render source PDFs or images. Remove any customer-derived material from active app and future-work surfaces, replace test dependence with synthetic fixtures, and ensure an empty/new project cannot show another project’s model. A separate collection under `public/sources/` has not had its provenance established; do not label it customer-private or retain it as safe until reviewed. Do not rewrite Git history or force-push.
+The highest-priority continuation is the privacy/source-isolation review. A read-only scan found tracked static assets under `public/models/` and fixed sample-model references in `src/studio/sourceBuilding.ts` and `src/studio/SourceBuildingViewer.tsx`. Do not open or render source PDFs or images. Remove any customer-derived material from active app and future-work surfaces, replace test dependence with synthetic fixtures, and ensure an empty/new project cannot show another project’s model. A separate collection under `public/sources/` and its references have not had their provenance established; do not label it customer-private or retain it as safe until reviewed. Do not rewrite Git history or force-push.
 
 After that, close the AF-02 project/source identity acceptance gap, then verify AF-01 per-sheet calibration. Preserve the 375-requirement scope unless the user explicitly changes it. Reuse the running preview; do not stop it. Every new topic should be implemented, browser-checked on laptop/desktop (no phone-specific testing), have a dedicated proof Markdown record, be committed with reviewed paths, and only then update the A–Z status.
 
-## Commits made in this handover
+## Relevant preceding code commits
 
 - `25c2de13a80206b3805a8ab762a1b11310b12286` — `fast-cdp-async-assertions`. Awaits async browser assertion predicates and adds unit coverage.
 - `311eee02dd36a804091b6a95cfcc6121ced03145` — `project-photo-and-workflow-isolation-wip`. Scopes photo binaries and backup/restore reads to project identity, adds guarded legacy-photo migration, and persists the chosen industry/workflow per project.
 - `0bc315c54b58ddd9b89061f7a460360bf27c4b03` — `az-profile-extension-reconciliation-wip`. Restores the A–Z scope to 375 requirements and 68 profiles; maps Residential Building to IND-39 with IND-69/BGC aliases; keeps Metal Fabrication as IND-42; records XRAY.EXT.001 separately with F-15 as a legacy alias; regenerates the index and workflow registry.
 
 The two `wip` commits are deliberately **open**, not accepted finish-line claims. No new A–Z requirement was checked off. SC-R06 remains unchecked pending fresh browser evidence.
+
+This handover was refreshed in the local commits `075e94c2` (`checkpoint: takeover-handover-refresh`) and `1571c6fd` (`checkpoint: takeover-status-counts`), then corrected in the latest `checkpoint: takeover-summary-correction` commit. Use `git rev-parse HEAD` to read that commit's full ID.
 
 ## Verification already run
 
@@ -43,7 +45,7 @@ No fresh browser run or full build was performed for the latest A–Z page or th
 1. Browser-verify the A–Z search/filter/profile scope, exact crosswalk links, and the separate XRAY.EXT.001 presentation. Use synthetic data, capture proof, check the console, and leave every A–Z requirement unchecked until its own acceptance evidence is complete and committed.
 2. Browser-verify project isolation with two synthetic projects, including colliding photo IDs, industry/workflow selection save/switch/reopen, duplicate, backup review/import/restore, and legacy-photo migration. Confirm backup review is read-only. Capture the required screenshots and storage proof before promoting the WIP commit.
 3. Review existing uncommitted `LEDGER.json`, `LEDGER.md`, and `proof/master-plan.json` for provenance and reconcile them deliberately. They were not included in the commits above.
-4. Review the 54-commit ahead history for customer or private material before pushing. No push was made.
+4. Review all unpushed history for customer or private material before pushing. The branch is ahead of its GitHub tracking ref; no push was made.
 
 ## Working-tree and preview cautions
 
