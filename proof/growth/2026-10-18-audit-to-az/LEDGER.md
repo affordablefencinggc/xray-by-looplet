@@ -107,6 +107,15 @@ DONE (checks): the focused live-trace suite passes 7/7 with no failures or skips
 Limits: this is an evidence wording correction, not new product behavior, a fresh privacy scan, or an A–Z acceptance pass. No customer drawing was inspected.
 Checkpoint: `u13-isolation-evidence-reassessment` (selected by Codex under Daniel's updated naming rule).
 
+#### SC-01k — Label the full A–Z register count accurately [verified bounded wording slice; no A–Z state changes]
+
+DONE (source): the generated report calls the 375-row total “Requirements in A–Z register” instead of “Testable requirements.” The latter incorrectly suggested every catalogued row was currently testable, including dependency-blocked and not-yet-implemented items. The regression derives the expected count from the catalogue and checks the full-register label, stale-label absence, and matching visible denominator.
+DONE (checks): the professional-coverage tests pass 14/14. A fresh isolated raw-CDP browser run passes 9/9 operations at desktop (1440×960) and tablet (1024×768), confirms 375 rows and the “375 of 375 requirements shown” denominator, reports no document overflow and zero browser errors, and captures screenshots inspected at both sizes. The current report shows 8 checked and 8 assessed-verified rows; this wording slice changes neither status nor checkbox.
+Limits: display wording only; no row's implementation or acceptance status changes. The isolated Vite runner's temporary server stderr recorded seven aborted HTTP requests (`ECONNRESET`, status 500), one standard-input `EPIPE`, and a Node `DEP0190` warning. Their timing and cause were not established; the browser run itself completed with zero browser errors. No customer data, phone-sized viewport, native build, deployment, or engineering/compliance acceptance is claimed. The user-facing 8080 preview remained running; the isolated browser preview and browser process were cleaned up.
+Evidence and step record: `proof/growth/2026-10-19-az-register-label/`, `steps/SC-01k.md`.
+Files: `planning/professional-coverage/generate.mjs`, `planning/professional-coverage/public-assets.test.mjs`, generated `public/industry-coverage/index.html`, scenario, browser report/screenshots and focused test output.
+Checkpoint: `az-register-label-honesty` (Codex-selected). Jev approved the exact source/proof text, evidence, and exact-path scope; request SHA-256 `8664e035973de5d4fd75f84d43e017c1d675621c5c134bd172bc5fb0ae33d504`, receipt `proof/growth/2026-10-19-az-register-label/jev-review-receipt-r2.json`. No A–Z checkbox was changed. Commit and origin push details follow after execution.
+
 ### SC-02 — Persisted top-row layout and assistant seam [done]
 
 DONE (source): rows size to intrinsic content even when the saved height is smaller; the collapse target occupies a 44px row-local column and its chevron is pinned to the collapsed row's right edge. Focused CSS contract tests pass.

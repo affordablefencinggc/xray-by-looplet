@@ -1,0 +1,124 @@
+{
+  "utc": "2026-10-19T03:30:09.253459+00:00",
+  "request_sha256": "8664e035973de5d4fd75f84d43e017c1d675621c5c134bd172bc5fb0ae33d504",
+  "request": {
+    "model": "jev-latest",
+    "questions": {
+      "exact_delivery": {
+        "type": "choice",
+        "criteria": {
+          "approve": "The exact proposed update, source patch, step record, audit-ledger entry and supplied evidence are accurate, aligned, useful, and do not overstate product acceptance.",
+          "revise": "There is a material error, unsupported claim, missing proof/limit, privacy issue, or mismatch between the proposed update and exact proof text.",
+          "insufficient_evidence": "The source patch or evidence is insufficient to evaluate the exact content."
+        },
+        "instructions": "Review the exact proposed update plus the exact source/proof text and evidence below. Select exactly one criterion key."
+      },
+      "commit_scope": {
+        "type": "choice",
+        "criteria": {
+          "approve": "The enumerated commit paths form one bounded A\u2013Z register-label topic and exclude unrelated pending work.",
+          "revise": "The listed files include unrelated changes or omit essential files for this topic.",
+          "insufficient_evidence": "The exact-path scope cannot be judged from the supplied file list/status."
+        },
+        "instructions": "Assess only the proposed exact-path checkpoint scope. Select exactly one criterion key."
+      }
+    },
+    "state": {
+      "proposed_reply": [
+        "The A\u2013Z total now says \u201cRequirements in A\u2013Z register,\u201d which clarifies that 375 is the register size and does not imply each row is testable. The new regression and crosswalk tests pass 14/14; the desktop/tablet browser check passes 9/9 with the expected 375 denominator, no horizontal overflow and zero browser errors. No checklist status or checkbox changed. The temporary browser preview logged seven ECONNRESET/500 aborted requests, one EPIPE, and a DEP0190 warning; their timing and cause remain unresolved. The main preview on port 8080 still serves the corrected page. I\u2019m committing only this topic as `az-register-label-honesty`."
+      ],
+      "exact_source_change": {
+        "files": [
+          "planning/professional-coverage/generate.mjs",
+          "planning/professional-coverage/public-assets.test.mjs",
+          "public/industry-coverage/index.html"
+        ],
+        "generatedLabelDiff": [
+          "- <span>Testable requirements</span>",
+          "+ <span>Requirements in A\u2013Z register</span>"
+        ],
+        "newTest": "test('industry coverage describes all catalogue rows without implying blocked items are testable', () => { const requirements = catalogue.categories.flatMap((category) => category.items); assert.match(report, new RegExp(`<strong>${requirements.length}</strong><span>Requirements in A\u2013Z register</span>`)); assert.doesNotMatch(report, /Testable requirements/i); assert.ok(report.includes(`count+' of ${requirements.length} requirements shown.`)); });"
+      },
+      "exact_step_record": "# SC-01k \u2014 Label the full A\u2013Z register count accurately\n\n**Status:** verified bounded wording slice. No A\u2013Z requirement state or checkbox changed.\n\n## Scope\n\nThe public A\u2013Z report counted every row in the register while labelling that number \u201cTestable requirements.\u201d Since the catalogue also contains dependency-blocked and unimplemented rows, the header could overstate what the count means. This changes only the count label and adds a regression check for the label and denominator.\n\n## Change\n\n- `planning/professional-coverage/generate.mjs`: change the first count label to \u201cRequirements in A\u2013Z register.\u201d\n- `public/industry-coverage/index.html`: regenerate the same wording into the rendered report.\n- `planning/professional-coverage/public-assets.test.mjs`: derive the total from catalogue rows and assert the matching count, the new label, no \u201cTestable requirements\u201d text, and the matching visible filter denominator.\n- The audit checklist and all catalogue row states/checkboxes are unchanged by this topic.\n\n## Verification\n\n- `node --test planning/professional-coverage/public-assets.test.mjs planning/professional-coverage/audit-crosswalk.test.mjs` \u2014 14 passed, 0 failed, 0 skipped. Full output: `proof/growth/2026-10-19-az-register-label/focused-tests.log`.\n- Fresh isolated raw-CDP report journey \u2014 9/9 operations passed. It confirmed 375 catalogue rows, the exact \u201cRequirements in A\u2013Z register\u201d label, no remaining \u201cTestable requirements\u201d phrase, the displayed \u201c375 of 375 requirements shown\u201d denominator, no desktop/tablet horizontal overflow, and zero browser errors.\n- Visually inspected `browser-run-r1/az-register-desktop.png` (1440\u00d7960) and `browser-run-r1/az-register-tablet.png` (1024\u00d7768). The report displays 8 checked and 8 verified rows; those pre-existing counts are unchanged by this wording slice.\n- Detailed operation/browser report: `proof/growth/2026-10-19-az-register-label/browser-run-r1/browser-results.json`. The runner's SHA-256 manifest and launch/cleanup report are alongside it.\n- The temporary preview's stderr contains seven aborted-request diagnostics (`ECONNRESET`, status 500), one standard-input `EPIPE`, and a Node `DEP0190` warning. Their timing and cause were not established. The browser scenario still returned PASS with zero browser errors. These diagnostics are recorded rather than described as harmless.\n- The user-facing 8080 preview remained alive throughout. The isolated preview and browser process were cleaned up by the runner.\n\n## Limits\n\nThis is a report-label correction, not an implementation or acceptance pass for any A\u2013Z capability. It does not make all 375 rows testable or complete. No row was checked; the catalogue remains 375 requirements and 68 profiles. Only desktop/tablet browser sizes were exercised for this topic. No customer plan or customer-derived data was used.\n\n## Checkpoint\n\n`az-register-label-honesty`; commit and origin push recorded in the audit ledger after review.",
+      "exact_ledger_entry": "#### SC-01k \u2014 Label the full A\u2013Z register count accurately [verified bounded wording slice; no A\u2013Z state changes]\n\nDONE (source): the generated report calls the 375-row total \u201cRequirements in A\u2013Z register\u201d instead of \u201cTestable requirements.\u201d The latter incorrectly suggested every catalogued row was currently testable, including dependency-blocked and not-yet-implemented items. The regression derives the expected count from the catalogue and checks the full-register label, stale-label absence, and matching visible denominator.\nDONE (checks): the professional-coverage tests pass 14/14. A fresh isolated raw-CDP browser run passes 9/9 operations at desktop (1440\u00d7960) and tablet (1024\u00d7768), confirms 375 rows and the \u201c375 of 375 requirements shown\u201d denominator, reports no document overflow and zero browser errors, and captures screenshots inspected at both sizes. The current report shows 8 checked and 8 assessed-verified rows; this wording slice changes neither status nor checkbox.\nLimits: display wording only; no row's implementation or acceptance status changes. The isolated Vite runner's temporary server stderr recorded seven aborted HTTP requests (`ECONNRESET`, status 500), one standard-input `EPIPE`, and a Node `DEP0190` warning. Their timing and cause were not established; the browser run itself completed with zero browser errors. No customer data, phone-sized viewport, native build, deployment, or engineering/compliance acceptance is claimed. The user-facing 8080 preview remained running; the isolated browser preview and browser process were cleaned up.\nEvidence and step record: `proof/growth/2026-10-19-az-register-label/`, `steps/SC-01k.md`.\nFiles: `planning/professional-coverage/generate.mjs`, `planning/professional-coverage/public-assets.test.mjs`, generated `public/industry-coverage/index.html`, scenario, browser report/screenshots and focused test output.\nCheckpoint: `az-register-label-honesty` (Codex-selected). No A\u2013Z checkbox was changed.",
+      "evidence": {
+        "branch": "codex/automatic-live-plan-trace-20261017",
+        "baseHead": "9c0337b724222be54f238cc373f582948c8b0af5",
+        "tests": "14 passed, 0 failed, 0 skipped; exit 0. Git diff check passes.",
+        "browser": "9/9 operations, PASS; no browser or cleanup errors. At 1440\u00d7960 the DOM checks exact label, total 375, old-label absence, denominator and no overflow. At 1024\u00d7768 it checks visible label and no overflow (document width 1009px).",
+        "screenshots": [
+          {
+            "path": "proof/growth/2026-10-19-az-register-label/browser-run-r1/az-register-desktop.png",
+            "sha256": "6607cc5df84fb78f8e83fdd475e8e84330114195a617c061b81fb64f667243f2",
+            "visuallyInspected": true
+          },
+          {
+            "path": "proof/growth/2026-10-19-az-register-label/browser-run-r1/az-register-tablet.png",
+            "sha256": "fa545e7371b0ebde3816d3401e5888ffae8bbca36311f99d3cc9355b1cb4bbc9",
+            "visuallyInspected": true
+          }
+        ],
+        "preview": "Port 8080 returned HTTP 200 and served the corrected label; the old label was absent. Listener PID 30192 remained present.",
+        "stderr": "Temporary Vite preview stderr records 7 aborted-request 500/ECONNRESET diagnostics, one EPIPE, and a DEP0190 warning. Cause and timing unestablished; browser runtime error count is zero.",
+        "privacy": "No customer plan, address, project name, or customer-derived geometry was included."
+      },
+      "plannedCheckpoint": "az-register-label-honesty",
+      "plannedPaths": [
+        "planning/professional-coverage/generate.mjs",
+        "planning/professional-coverage/public-assets.test.mjs",
+        "public/industry-coverage/index.html",
+        "proof/growth/2026-10-18-audit-to-az/LEDGER.md",
+        "proof/growth/2026-10-18-audit-to-az/steps/SC-01k.md",
+        "proof/growth/2026-10-19-az-register-label/scenario.json",
+        "proof/growth/2026-10-19-az-register-label/focused-tests.log",
+        "proof/growth/2026-10-19-az-register-label/jev-review-request.json",
+        "proof/growth/2026-10-19-az-register-label/jev-review-receipt.json",
+        "proof/growth/2026-10-19-az-register-label/jev-review-request-r2.json",
+        "proof/growth/2026-10-19-az-register-label/jev-review-receipt-r2.json",
+        "proof/growth/2026-10-19-az-register-label/browser-run-r1/browser-results.json",
+        "proof/growth/2026-10-19-az-register-label/browser-run-r1/launcher-results.json",
+        "proof/growth/2026-10-19-az-register-label/browser-run-r1/chrome.stderr.log",
+        "proof/growth/2026-10-19-az-register-label/browser-run-r1/chrome.stdout.log",
+        "proof/growth/2026-10-19-az-register-label/browser-run-r1/run-binding.json",
+        "proof/growth/2026-10-19-az-register-label/browser-run-r1/scenario.json",
+        "proof/growth/2026-10-19-az-register-label/browser-run-r1/verified-cdp-endpoint.txt",
+        "proof/growth/2026-10-19-az-register-label/browser-run-r1/preview.stderr.log",
+        "proof/growth/2026-10-19-az-register-label/browser-run-r1/preview.stdout.log",
+        "proof/growth/2026-10-19-az-register-label/browser-run-r1/sha256-manifest.json",
+        "proof/growth/2026-10-19-az-register-label/browser-run-r1/az-register-desktop.png",
+        "proof/growth/2026-10-19-az-register-label/browser-run-r1/az-register-tablet.png"
+      ]
+    }
+  },
+  "status": "response_received",
+  "approved": true,
+  "response": {
+    "model": "jev-1.13.0",
+    "answers": {
+      "exact_delivery": {
+        "type": "choice",
+        "choice": "approve",
+        "confidence": 0.86,
+        "probabilities": {
+          "approve": 0.91,
+          "revise": 0.09,
+          "insufficient_evidence": 0.0
+        }
+      },
+      "commit_scope": {
+        "type": "choice",
+        "choice": "approve",
+        "confidence": 0.74,
+        "probabilities": {
+          "approve": 0.83,
+          "revise": 0.17,
+          "insufficient_evidence": 0.0
+        }
+      }
+    },
+    "usage": {
+      "input_tokens": 3355,
+      "output_tokens": 89
+    }
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "model": "jev-latest",
+  "questions": {
+    "accuracy": {
+      "type": "choice",
+      "criteria": {
+        "approve": "The exact proposed update and source-change description are accurate, distinguish register size from capability/testability, and make no feature-completion claim.",
+        "revise": "There is a material factual error, unsupported claim, misleading wording, or missing qualification.",
+        "insufficient_evidence": "The supplied source diff or execution evidence is insufficient to assess accuracy."
+      },
+      "instructions": "Review the exact proposed update and supplied source/evidence summary. Select exactly one criterion key."
+    },
+    "evidence": {
+      "type": "choice",
+      "criteria": {
+        "approve": "The tests, browser checks, inspected screenshots and explicit server-stderr caveat support the claims as written; uncertainties are retained.",
+        "revise": "The proposed update overstates the evidence, omits a material failure/limit, or mischaracterizes a result.",
+        "insufficient_evidence": "The evidence provided is not enough to evaluate the claims."
+      },
+      "instructions": "Assess evidence coverage, including the recorded temporary-preview diagnostics. Select exactly one criterion key."
+    },
+    "commit_scope": {
+      "type": "choice",
+      "criteria": {
+        "approve": "The proposed exact-path commit is limited to the A–Z wording correction, its regression, generated report, and topic proof/ledger; it does not absorb unrelated pending work.",
+        "revise": "The proposed scope includes unrelated work or omits necessary evidence/proof for this topic.",
+        "insufficient_evidence": "The supplied file list/status is not enough to assess scope."
+      },
+      "instructions": "Assess whether the bounded topic is ready for its own checkpoint commit. Select exactly one criterion key."
+    }
+  },
+  "state": {
+    "proposed_reply": [
+      "The A–Z total now says “Requirements in A–Z register,” which clarifies that 375 is the register size and does not imply each row is testable. The new regression and crosswalk tests pass 14/14; the desktop/tablet browser check passes 9/9 with the expected 375 denominator, no horizontal overflow and zero browser errors. No checklist status or checkbox changed. The temporary browser preview logged seven ECONNRESET/500 aborted requests, one EPIPE, and a DEP0190 warning; their timing and cause remain unresolved. The main preview on port 8080 still serves the corrected page. I’m committing only this topic as `az-register-label-honesty`."
+    ],
+    "evidence": {
+      "branch": "codex/automatic-live-plan-trace-20261017",
+      "baseHead": "9c0337b724222be54f238cc373f582948c8b0af5",
+      "sourceChange": {
+        "files": [
+          "planning/professional-coverage/generate.mjs",
+          "planning/professional-coverage/public-assets.test.mjs",
+          "public/industry-coverage/index.html"
+        ],
+        "exactChange": "The generated report label changes from 'Testable requirements' to 'Requirements in A–Z register'. The test derives the 375-row count from catalogue.categories[].items and asserts the new label, absence of the old phrase and the same visible denominator."
+      },
+      "sourceTests": "node --test planning/professional-coverage/public-assets.test.mjs planning/professional-coverage/audit-crosswalk.test.mjs: 14 passed, 0 failed, 0 skipped; exit 0. Full output is in proof/growth/2026-10-19-az-register-label/focused-tests.log.",
+      "diffCheck": "git diff --check on changed source/report/ledger paths: PASS.",
+      "browser": {
+        "method": "Fresh isolated raw-CDP run against this checkout on host Daniels.",
+        "result": "9 planned operations, 9 completed, verdict PASS, browserErrors=[], cleanup.errors=[].",
+        "desktop": "1440x960; verified 375 count, exact label, old label absent, '375 of 375 requirements shown', and no horizontal overflow.",
+        "tablet": "1024x768; verified label remains visible, no horizontal overflow; document width 1009px.",
+        "screenshots": [
+          {"path":"proof/growth/2026-10-19-az-register-label/browser-run-r1/az-register-desktop.png","sha256":"6607cc5df84fb78f8e83fdd475e8e84330114195a617c061b81fb64f667243f2","visuallyInspected":true},
+          {"path":"proof/growth/2026-10-19-az-register-label/browser-run-r1/az-register-tablet.png","sha256":"fa545e7371b0ebde3816d3401e5888ffae8bbca36311f99d3cc9355b1cb4bbc9","visuallyInspected":true}
+        ],
+        "rawReport":"proof/growth/2026-10-19-az-register-label/browser-run-r1/browser-results.json"
+      },
+      "previewDiagnostics": "The isolated Vite preview stderr contains seven status-500 aborted-request reports with ECONNRESET, one EPIPE on standard input, and one Node DEP0190 warning. The diagnostic timing/root cause is unestablished; they are not suppressed or called harmless. The browser report has zero browser errors. The existing port-8080 preview returned HTTP 200 and contained the corrected label, with the old label absent; listener PID 30192 remained present.",
+      "registerState": "The current report displays 375 requirements, 8 checked rows, and 8 rows assessed verified. Those values were not changed by this topic; no A–Z checkbox was changed.",
+      "limitations": [
+        "This is a wording/report slice only; no A–Z product capability or acceptance row is completed.",
+        "Only desktop and tablet viewport checks were run; no phone, native build, deployment, or engineering/compliance acceptance is claimed.",
+        "No customer plan or customer-derived data was used."
+      ],
+      "plannedCheckpoint": "az-register-label-honesty",
+      "plannedFiles": [
+        "planning/professional-coverage/generate.mjs",
+        "planning/professional-coverage/public-assets.test.mjs",
+        "public/industry-coverage/index.html",
+        "proof/growth/2026-10-18-audit-to-az/LEDGER.md",
+        "proof/growth/2026-10-18-audit-to-az/steps/SC-01k.md",
+        "proof/growth/2026-10-19-az-register-label/scenario.json",
+        "proof/growth/2026-10-19-az-register-label/focused-tests.log",
+        "proof/growth/2026-10-19-az-register-label/jev-review-request.json",
+        "proof/growth/2026-10-19-az-register-label/jev-review-receipt.json",
+        "proof/growth/2026-10-19-az-register-label/browser-run-r1/browser-results.json",
+        "proof/growth/2026-10-19-az-register-label/browser-run-r1/launcher-results.json",
+        "proof/growth/2026-10-19-az-register-label/browser-run-r1/preview.stderr.log",
+        "proof/growth/2026-10-19-az-register-label/browser-run-r1/preview.stdout.log",
+        "proof/growth/2026-10-19-az-register-label/browser-run-r1/az-register-desktop.png",
+        "proof/growth/2026-10-19-az-register-label/browser-run-r1/az-register-tablet.png"
+      ]
+    }
+  }
+}

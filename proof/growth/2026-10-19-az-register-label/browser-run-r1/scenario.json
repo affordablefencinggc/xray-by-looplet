@@ -1,0 +1,42 @@
+[
+  [
+    "open",
+    "http://127.0.0.1:8082/industry-coverage/index.html"
+  ],
+  [
+    "wait",
+    "--fn",
+    "document.querySelector('header .counts')?.textContent.includes('Requirements in A–Z register')"
+  ],
+  [
+    "set",
+    "viewport",
+    "1440",
+    "960"
+  ],
+  [
+    "eval",
+    "(()=>{const cards=[...document.querySelectorAll('header .counts div')].map(card=>({value:card.querySelector('strong')?.textContent.trim(),label:card.querySelector('span')?.textContent.trim()}));if(cards[0]?.value!=='375'||cards[0]?.label!=='Requirements in A–Z register')throw Error('A–Z count is not labelled as the full requirements register');if(document.body.innerText.match(/Testable requirements/i))throw Error('Stale testability label remains');if(!document.body.innerText.includes('375 requirements shown.'))throw Error('Displayed filter denominator does not match register count');if(document.documentElement.scrollWidth>innerWidth)throw Error('Desktop report overflows');return {viewport:[innerWidth,innerHeight],firstCounter:cards[0],denominatorVisible:true}})()"
+  ],
+  [
+    "screenshot",
+    "az-register-desktop.png"
+  ],
+  [
+    "set",
+    "viewport",
+    "1024",
+    "768"
+  ],
+  [
+    "eval",
+    "(()=>{const width=document.documentElement.scrollWidth;const counts=document.querySelector('header .counts')?.getBoundingClientRect();if(width>innerWidth)throw Error('A–Z report overflows the tablet viewport');if(!counts||counts.left<0||counts.right>innerWidth)throw Error('A–Z counters are clipped on tablet');if(!document.querySelector('header .counts')?.textContent.includes('Requirements in A–Z register'))throw Error('Register label is missing on tablet');return {viewport:[innerWidth,innerHeight],documentWidth:width,counters:{left:counts.left,right:counts.right}}})()"
+  ],
+  [
+    "screenshot",
+    "az-register-tablet.png"
+  ],
+  [
+    "errors"
+  ]
+]

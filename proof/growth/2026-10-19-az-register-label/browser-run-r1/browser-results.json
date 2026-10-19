@@ -1,0 +1,171 @@
+{
+  "schemaVersion": 1,
+  "method": "raw CDP hot-socket declarative opcode batch; fail-fast; reactive readiness",
+  "host": "Daniels",
+  "startedAt": "2026-10-19T03:25:14.075Z",
+  "completedAt": "2026-10-19T03:25:14.610Z",
+  "node": "v24.19.0",
+  "browserVersion": {
+    "protocolVersion": "1.3",
+    "product": "Chrome/155.0.8059.82",
+    "revision": "@c56fe5daef8be123f68808a4bb705ff378cd2019",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+    "jsVersion": "15.5.35.23"
+  },
+  "sourceHashes": {
+    "fast-cdp.mjs": "8a56dd9bb68c5c101768a02e92a328edb6b1458b16de70eca64153b13352d426",
+    "run-fast-cdp.ps1": "98a5af121aca4178ad0c3637ed95560354f7692da0892cca0530cf48ee78bcf6",
+    "invoke-dans1-fast-cdp.ps1": "29e174494fb34fa4acde2c8b0b8da1e82fd50945a31542f02e52bd2ca21f38e5",
+    "scenario:scenario.json": "4bd1c165a5b331749f073d1a9b4d64b25a7ebadd767ebe8ef32889f3c15dba9e"
+  },
+  "scenarioSha256": "4bd1c165a5b331749f073d1a9b4d64b25a7ebadd767ebe8ef32889f3c15dba9e",
+  "plannedOperations": 9,
+  "completedOperations": 9,
+  "elapsedMs": 534.8761000000001,
+  "verdict": "PASS",
+  "error": null,
+  "browserErrors": [],
+  "expectedCancellations": [],
+  "observedCancellations": [],
+  "screenshots": [
+    {
+      "eventId": "d0d4e7ff-9a71-493b-9f92-209c04358ecd",
+      "context": "default",
+      "targetId": "C75A2D663EE1B1C48B2AA77F3C889C2B",
+      "file": "az-register-desktop.png",
+      "bytes": 82378,
+      "sha256": "6607cc5df84fb78f8e83fdd475e8e84330114195a617c061b81fb64f667243f2"
+    },
+    {
+      "eventId": "e1dc5da9-67ba-4033-8b26-fdea8a4cde6e",
+      "context": "default",
+      "targetId": "C75A2D663EE1B1C48B2AA77F3C889C2B",
+      "file": "az-register-tablet.png",
+      "bytes": 61795,
+      "sha256": "fa545e7371b0ebde3816d3401e5888ffae8bbca36311f99d3cc9355b1cb4bbc9"
+    }
+  ],
+  "cleanup": {
+    "attempted": true,
+    "disposed": [
+      "default"
+    ],
+    "errors": []
+  },
+  "receipts": [
+    {
+      "index": 0,
+      "opcode": "open",
+      "context": "http://127.0.0.1:8082/industry-coverage/index.html",
+      "elapsedMs": 111.3632,
+      "value": {
+        "frameId": "C75A2D663EE1B1C48B2AA77F3C889C2B",
+        "url": "http://127.0.0.1:8082/industry-coverage/index.html"
+      }
+    },
+    {
+      "index": 1,
+      "opcode": "wait",
+      "context": "--fn",
+      "elapsedMs": 121.99790000000002,
+      "value": true
+    },
+    {
+      "index": 2,
+      "opcode": "set",
+      "context": "viewport",
+      "elapsedMs": 23.1995,
+      "value": {
+        "width": 1440,
+        "height": 960,
+        "deviceScaleFactor": 1
+      }
+    },
+    {
+      "index": 3,
+      "opcode": "eval",
+      "context": "(()=>{const cards=[...document.querySelectorAll('header .counts div')].map(card=>({value:card.querySelector('strong')?.textContent.trim(),label:card.querySelector('span')?.textContent.trim()}));if(cards[0]?.value!=='375'||cards[0]?.label!=='Requirements in A–Z register')throw Error('A–Z count is not labelled as the full requirements register');if(document.body.innerText.match(/Testable requirements/i))throw Error('Stale testability label remains');if(!document.body.innerText.includes('375 requirements shown.'))throw Error('Displayed filter denominator does not match register count');if(document.documentElement.scrollWidth>innerWidth)throw Error('Desktop report overflows');return {viewport:[innerWidth,innerHeight],firstCounter:cards[0],denominatorVisible:true}})()",
+      "elapsedMs": 3.331099999999992,
+      "value": {
+        "viewport": [
+          1440,
+          960
+        ],
+        "firstCounter": {
+          "value": "375",
+          "label": "Requirements in A–Z register"
+        },
+        "denominatorVisible": true
+      }
+    },
+    {
+      "index": 4,
+      "opcode": "screenshot",
+      "context": "az-register-desktop.png",
+      "elapsedMs": 103.90160000000003,
+      "value": {
+        "eventId": "d0d4e7ff-9a71-493b-9f92-209c04358ecd",
+        "context": "default",
+        "targetId": "C75A2D663EE1B1C48B2AA77F3C889C2B",
+        "file": "az-register-desktop.png",
+        "bytes": 82378,
+        "sha256": "6607cc5df84fb78f8e83fdd475e8e84330114195a617c061b81fb64f667243f2"
+      }
+    },
+    {
+      "index": 5,
+      "opcode": "set",
+      "context": "viewport",
+      "elapsedMs": 12.61669999999998,
+      "value": {
+        "width": 1024,
+        "height": 768,
+        "deviceScaleFactor": 1
+      }
+    },
+    {
+      "index": 6,
+      "opcode": "eval",
+      "context": "(()=>{const width=document.documentElement.scrollWidth;const counts=document.querySelector('header .counts')?.getBoundingClientRect();if(width>innerWidth)throw Error('A–Z report overflows the tablet viewport');if(!counts||counts.left<0||counts.right>innerWidth)throw Error('A–Z counters are clipped on tablet');if(!document.querySelector('header .counts')?.textContent.includes('Requirements in A–Z register'))throw Error('Register label is missing on tablet');return {viewport:[innerWidth,innerHeight],documentWidth:width,counters:{left:counts.left,right:counts.right}}})()",
+      "elapsedMs": 0.7445000000000164,
+      "value": {
+        "viewport": [
+          1024,
+          768
+        ],
+        "documentWidth": 1009,
+        "counters": {
+          "left": 24,
+          "right": 985
+        }
+      }
+    },
+    {
+      "index": 7,
+      "opcode": "screenshot",
+      "context": "az-register-tablet.png",
+      "elapsedMs": 98.13690000000003,
+      "value": {
+        "eventId": "e1dc5da9-67ba-4033-8b26-fdea8a4cde6e",
+        "context": "default",
+        "targetId": "C75A2D663EE1B1C48B2AA77F3C889C2B",
+        "file": "az-register-tablet.png",
+        "bytes": 61795,
+        "sha256": "fa545e7371b0ebde3816d3401e5888ffae8bbca36311f99d3cc9355b1cb4bbc9"
+      }
+    },
+    {
+      "index": 8,
+      "opcode": "errors",
+      "context": null,
+      "elapsedMs": 0.008100000000013097,
+      "value": {
+        "count": 0
+      }
+    }
+  ],
+  "limitations": [
+    "Browser-level CDP is host authority and is never delegated to untrusted workers.",
+    "This runner proves the supplied loopback scenario only; it does not claim deployment or live-device verification."
+  ]
+}
