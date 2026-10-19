@@ -57,7 +57,7 @@ function BackupLibrary({ onClose }: { onClose: () => void }) {
         throw Error("Resolve the workspace's save errors before creating a backup, so no working data is omitted.");
       const plans = createBrowserPlanStore(), photos = createBrowserPhotoStore();
       const value = await captureProjectBackup(state.job, name, {
-        records: readBackupRecords, plan: (projectId, revision) => plans.get(projectId, revision), photo: id => photos.get(id),
+        records: readBackupRecords, plan: (projectId, revision) => plans.get(projectId, revision), photo: (projectId, id, expected) => photos.get(projectId, id, expected),
         currentJob: () => useStudio.getState().job,
       });
       await storeProjectBackup(value); await refresh(); setArchived(false); setFilter("");

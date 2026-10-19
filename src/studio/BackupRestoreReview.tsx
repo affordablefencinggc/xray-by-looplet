@@ -33,7 +33,7 @@ export function BackupRestoreReview({ backup }: { backup: ProjectBackup }) {
           if (result.blocked || result.error) throw Error(result.error ?? "Material inventory is unreadable.");
           return result.raw;
         },
-        plan: (projectId, revision) => plans.get(projectId, revision), photo: id => photos.get(id),
+        plan: (projectId, revision) => plans.get(projectId, revision), photo: (projectId, id, expected) => photos.get(projectId, id, expected),
       }, { restoreReferenceRates: includeRates, expectedFingerprint: fresh ? undefined : review?.fingerprint });
       if (ticket === generation.current) setReview(next);
     } catch (failure) {

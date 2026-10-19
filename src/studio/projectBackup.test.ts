@@ -40,7 +40,7 @@ async function fixture() {
   const port: BackupCapturePort = { records: async () => structuredClone(records), currentJob: () => job,
     plan: async (projectId, revision) => { const b = projectId === job.id ? [first, second].find(p => p.binary.documentId === revision.id)?.binary : undefined;
       return b ? { ...b, projectId, bytes: new Uint8Array(b.bytes).buffer } : null; },
-    photo: async id => id === photo.content.id ? photo.content : null };
+    photo: async (projectId, id) => id === photo.content.id ? { ...photo.content, projectId } : null };
   const value = await captureProjectBackup(job, "Tender issue A", port);
   return { value, job, records, port, first, second, photo };
 }
@@ -328,8 +328,8 @@ describe("portable main workspace backups", () => {
     const { job, port } = await fixture();
     assert.equal(job.photos.length, 0);
     let reads = 0;
-    await assert.rejects(captureProjectBackup(job, "Evidence race", { ...port, photo: async id => {
-      const content = await port.photo(id);
+    await assert.rejects(captureProjectBackup(job, "Evidence race", { ...port, photo: async (projectId, id, expected) => {
+      const content = await port.photo(projectId, id, expected);
       if (++reads !== 2 || !content) return content;
       const bytes = content.bytes.slice(0); new Uint8Array(bytes)[0] ^= 1;
       return { ...content, bytes };
@@ -344,8 +344,8 @@ describe("portable main workspace backups", () => {
         return content && revision.id === first.revision.id ? { ...content, ...change } : content;
       } }), /metadata or identity verification/);
     }
-    await assert.rejects(captureProjectBackup(job, "Bad evidence", { ...port, photo: async id => {
-      const content = await port.photo(id); return content && { ...content, id: "another-photo" };
+    await assert.rejects(captureProjectBackup(job, "Bad evidence", { ...port, photo: async (projectId, id, expected) => {
+      const content = await port.photo(projectId, id, expected); return content && { ...content, id: "another-photo" };
     } }), /identity verification/);
   });
   it("refuses plan bytes returned from a different project namespace", async () => {

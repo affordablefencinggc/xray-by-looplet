@@ -40,6 +40,15 @@ describe("fencing job domain", () => {
     assert.equal(parsed.site.address, "");
     assert.equal(parseFencingJob({ ...job, trade: "fencing" }).trade, "fencing");
     assert.equal(parsed.documents[0].source, "sample");
+    assert.equal(parsed.disciplineId, "auto");
+  });
+
+  it("defaults an older project record without a workflow selection to Auto-detect", () => {
+    const legacyShape = { ...createDefaultJob("2026-09-04T00:00:00.000Z") };
+    Reflect.deleteProperty(legacyShape, "disciplineId");
+    const parsed = parseFencingJob(legacyShape);
+    assert.equal(parsed.disciplineId, "auto");
+    assert.equal(fencingJobSchema.parse(legacyShape).disciplineId, undefined, "the schema remains able to read the old shape before load normalization");
   });
 
   it("fails closed for unknown schema versions", () => {

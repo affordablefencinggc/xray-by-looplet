@@ -1,13 +1,16 @@
 import type { PhotoEvidence } from "./domain.ts";
 
 export const MAX_PHOTO_BYTES = 25 * 1024 * 1024;
-export const PHOTO_CONTENT_DB = "xray-photo-content-v1";
-export const PHOTO_CONTENT_STORE = "photo-content";
+export const PHOTO_CONTENT_DB = "xray-photo-content-v2";
+export const PHOTO_CONTENT_STORE = "project-photo-content";
+export const PHOTO_CONTENT_CLAIM_STORE = "legacy-photo-claims";
+export const LEGACY_PHOTO_CONTENT_DB = "xray-photo-content-v1";
+export const LEGACY_PHOTO_CONTENT_STORE = "photo-content";
 
 const SUPPORTED_MIME_TYPES = ["image/jpeg", "image/png", "image/webp"] as const;
 type SupportedPhotoMimeType = (typeof SUPPORTED_MIME_TYPES)[number];
 
-export type StoredPhotoContent = {
+export type PhotoBinaryContent = {
   id: string;
   name: string;
   mimeType: SupportedPhotoMimeType;
@@ -15,18 +18,22 @@ export type StoredPhotoContent = {
   bytes: ArrayBuffer;
 };
 
+export type StoredPhotoContent = PhotoBinaryContent & { projectId: string };
+
 export type PhotoContentVerification =
-  | { status: "ready"; content: StoredPhotoContent }
+  | { status: "ready"; content: PhotoBinaryContent }
   | { status: "missing"; message: string }
   | { status: "corrupt"; message: string };
 
 export interface PhotoContentStore {
-  get(id: string): Promise<StoredPhotoContent | null>;
-  put(content: StoredPhotoContent): Promise<void>;
+  get(projectId: string, id: string, expected?: PhotoEvidence): Promise<StoredPhotoContent | null>;
+  /** Explicit project open/duplication path; preflight and inspection must use get(). */
+  getOrMigrateLegacy?(projectId: string, id: string, expected: PhotoEvidence): Promise<StoredPhotoContent | null>;
+  put(projectId: string, content: PhotoBinaryContent | StoredPhotoContent): Promise<void>;
   /** Add only when the key is absent; conflicts are rejected for ownership-safe cleanup. */
-  putNew?(content: StoredPhotoContent): Promise<void>;
-  delete(id: string): Promise<void>;
-  list(): Promise<StoredPhotoContent[]>;
+  putNew?(projectId: string, content: PhotoBinaryContent | StoredPhotoContent): Promise<void>;
+  delete(projectId: string, id: string): Promise<void>;
+  list(projectId: string): Promise<StoredPhotoContent[]>;
 }
 
 export class PhotoImportError extends Error {
@@ -47,7 +54,7 @@ export async function importPhotoFile(
   order: number,
   now = new Date().toISOString(),
   source: "web" | "desktop" = "web",
-): Promise<{ record: PhotoEvidence; content: StoredPhotoContent }> {
+): Promise<{ record: PhotoEvidence; content: PhotoBinaryContent }> {
   if (
     !file ||
     typeof file.name !== "string" ||
@@ -124,7 +131,7 @@ export async function importPhotoFile(
     runIds: [],
     gateIds: [],
   };
-  const content: StoredPhotoContent = {
+  const content: PhotoBinaryContent = {
     id,
     name: file.name,
     mimeType: detectedMimeType,
@@ -137,30 +144,40 @@ export async function importPhotoFile(
 export function createMemoryPhotoStore(): PhotoContentStore {
   const contents = new Map<string, StoredPhotoContent>();
   return {
-    async get(id) {
-      const content = contents.get(id);
+    async get(projectId, id) {
+      assertProjectId(projectId);
+      const content = contents.get(photoStorageKey(projectId, id));
       return content ? cloneContent(content) : null;
     },
-    async put(content) {
-      assertStoredPhotoContent(content);
-      contents.set(content.id, cloneContent(content));
+    async getOrMigrateLegacy(projectId, id, expected) {
+      assertProjectId(projectId);
+      const content = contents.get(photoStorageKey(projectId, id));
+      return content ? cloneContent(content) : null;
     },
-    async putNew(content) {
-      assertStoredPhotoContent(content);
-      if (contents.has(content.id)) throw new Error("Photo content id already exists.");
-      contents.set(content.id, cloneContent(content));
+    async put(projectId, content) {
+      const owned = ownedPhotoContent(projectId, content);
+      contents.set(photoStorageKey(projectId, owned.id), owned);
     },
-    async delete(id) {
-      contents.delete(id);
+    async putNew(projectId, content) {
+      const owned = ownedPhotoContent(projectId, content);
+      const key = photoStorageKey(projectId, owned.id);
+      if (contents.has(key)) throw new Error("Photo content id already exists in this project.");
+      contents.set(key, owned);
     },
-    async list() {
-      return [...contents.values()].map(cloneContent);
+    async delete(projectId, id) {
+      assertProjectId(projectId);
+      contents.delete(photoStorageKey(projectId, id));
+    },
+    async list(projectId) {
+      assertProjectId(projectId);
+      return [...contents.values()].filter(content => content.projectId === projectId).map(cloneContent);
     },
   };
 }
 
 export function createBrowserPhotoStore(): PhotoContentStore {
   let database: Promise<IDBDatabase> | null = null;
+  let legacyDatabase: Promise<IDBDatabase> | null = null;
 
   const open = () => {
     if (!globalThis.indexedDB) {
@@ -176,7 +193,11 @@ export function createBrowserPhotoStore(): PhotoContentStore {
       const request = globalThis.indexedDB.open(PHOTO_CONTENT_DB, 1);
       request.onupgradeneeded = () => {
         if (!request.result.objectStoreNames.contains(PHOTO_CONTENT_STORE)) {
-          request.result.createObjectStore(PHOTO_CONTENT_STORE, { keyPath: "id" });
+          const store = request.result.createObjectStore(PHOTO_CONTENT_STORE, { keyPath: ["projectId", "id"] });
+          store.createIndex("projectId", "projectId");
+        }
+        if (!request.result.objectStoreNames.contains(PHOTO_CONTENT_CLAIM_STORE)) {
+          request.result.createObjectStore(PHOTO_CONTENT_CLAIM_STORE, { keyPath: "id" });
         }
       };
       request.onsuccess = () => {
@@ -202,6 +223,58 @@ export function createBrowserPhotoStore(): PhotoContentStore {
       throw error;
     });
     return database;
+  };
+
+  const openLegacy = () => {
+    if (!globalThis.indexedDB) return Promise.reject(new PhotoImportError("unavailable", "Photo storage is unavailable in this browser."));
+    if (legacyDatabase) return legacyDatabase;
+    legacyDatabase = new Promise<IDBDatabase>((resolve, reject) => {
+      const request = globalThis.indexedDB.open(LEGACY_PHOTO_CONTENT_DB, 1);
+      request.onupgradeneeded = () => {
+        if (!request.result.objectStoreNames.contains(LEGACY_PHOTO_CONTENT_STORE))
+          request.result.createObjectStore(LEGACY_PHOTO_CONTENT_STORE, { keyPath: "id" });
+      };
+      request.onsuccess = () => {
+        const db = request.result;
+        db.onversionchange = () => { db.close(); legacyDatabase = null; };
+        resolve(db);
+      };
+      request.onerror = () => reject(request.error ?? Error("Legacy photo storage could not be opened."));
+      request.onblocked = () => reject(Error("Legacy photo storage is blocked by another app window."));
+    }).catch(error => { legacyDatabase = null; throw error; });
+    return legacyDatabase;
+  };
+
+  const readLegacy = async (id: string): Promise<PhotoBinaryContent | null> => {
+    const db = await openLegacy();
+    if (!db.objectStoreNames.contains(LEGACY_PHOTO_CONTENT_STORE)) return null;
+    return new Promise((resolve, reject) => {
+      const transaction = db.transaction(LEGACY_PHOTO_CONTENT_STORE, "readonly");
+      const request = transaction.objectStore(LEGACY_PHOTO_CONTENT_STORE).get(id);
+      request.onsuccess = () => {
+        if (request.result === undefined) { resolve(null); return; }
+        try {
+          const value = request.result as Partial<PhotoBinaryContent>;
+          if ("projectId" in value) { resolve(null); return; }
+          assertPhotoBinaryContent(value);
+          resolve(cloneBinaryContent(value as PhotoBinaryContent));
+        } catch { resolve(null); }
+      };
+      request.onerror = () => reject(request.error ?? Error("Legacy photo content could not be read."));
+      transaction.onabort = () => reject(transaction.error ?? Error("Legacy photo content read was aborted."));
+    });
+  };
+
+  const deleteLegacy = async (id: string) => {
+    const db = await openLegacy();
+    if (!db.objectStoreNames.contains(LEGACY_PHOTO_CONTENT_STORE)) return;
+    await new Promise<void>((resolve, reject) => {
+      const transaction = db.transaction(LEGACY_PHOTO_CONTENT_STORE, "readwrite");
+      transaction.objectStore(LEGACY_PHOTO_CONTENT_STORE).delete(id);
+      transaction.oncomplete = () => resolve();
+      transaction.onerror = () => reject(transaction.error ?? Error("Legacy photo content could not be removed after migration."));
+      transaction.onabort = () => reject(transaction.error ?? Error("Legacy photo cleanup was aborted."));
+    });
   };
 
   const transact = async <T>(
@@ -244,51 +317,109 @@ export function createBrowserPhotoStore(): PhotoContentStore {
     });
   };
 
-  return {
-    async get(id) {
-      return transact<StoredPhotoContent | null>("readonly", "read", (store, setResult) => {
-        const request = store.get(id);
-        request.onsuccess = () => {
-          if (request.result === undefined) {
-            setResult(null);
-            return;
-          }
+  const migrateLegacy = async (projectId: string, content: PhotoBinaryContent): Promise<StoredPhotoContent | null> => {
+    const db = await open();
+    const owned = ownedPhotoContent(projectId, content);
+    return new Promise((resolve, reject) => {
+      const transaction = db.transaction([PHOTO_CONTENT_STORE, PHOTO_CONTENT_CLAIM_STORE], "readwrite");
+      const photos = transaction.objectStore(PHOTO_CONTENT_STORE);
+      const claims = transaction.objectStore(PHOTO_CONTENT_CLAIM_STORE);
+      let result: StoredPhotoContent | null = null;
+      let failure: Error | null = null;
+      const abort = (error: Error) => { failure = error; transaction.abort(); };
+      const existing = photos.get([projectId, owned.id]);
+      existing.onsuccess = () => {
+        if (existing.result !== undefined) {
           try {
-            assertStoredPhotoContent(request.result);
-            setResult(cloneContent(request.result));
-          } catch {
-            request.transaction?.abort();
-          }
+            assertStoredPhotoContent(projectId, existing.result);
+            result = cloneContent(existing.result);
+          } catch { abort(Error("Saved photo has an invalid project owner.")); }
+          return;
+        }
+        const claim = claims.get(owned.id);
+        claim.onsuccess = () => {
+          if (claim.result !== undefined) return; // A previous claim, including a deletion tombstone, owns this old ID.
+          claims.add({ id: owned.id, projectId, sha256: owned.sha256 });
+          photos.add(owned);
+          result = cloneContent(owned);
         };
-      });
+        claim.onerror = () => abort(claim.error ?? Error("Legacy photo ownership could not be checked."));
+      };
+      existing.onerror = () => abort(existing.error ?? Error("Project photo storage could not be checked."));
+      transaction.oncomplete = () => resolve(result);
+      transaction.onabort = () => reject(failure ?? transaction.error ?? Error("Legacy photo migration was aborted."));
+      transaction.onerror = () => {};
+    });
+  };
+
+  const getStoredForProject = async (projectId: string, id: string): Promise<StoredPhotoContent | null> => {
+    assertProjectId(projectId);
+    return transact<StoredPhotoContent | null>("readonly", "read", (store, setResult) => {
+      const request = store.get([projectId, id]);
+      request.onsuccess = () => {
+        if (request.result === undefined) {
+          setResult(null);
+          return;
+        }
+        try {
+          assertStoredPhotoContent(projectId, request.result);
+          setResult(cloneContent(request.result));
+        } catch {
+          request.transaction?.abort();
+        }
+      };
+    });
+  };
+
+  return {
+    async get(projectId, id) {
+      // This strict read never scans localStorage or accesses the legacy global database.
+      return getStoredForProject(projectId, id);
     },
-    async put(content) {
-      assertStoredPhotoContent(content);
+    async getOrMigrateLegacy(projectId, id, expected) {
+      const stored = await getStoredForProject(projectId, id);
+      if (stored || expected.id !== id || expected.sha256 === null) return stored;
+      // Old global rows have no owner. They are copied into a project namespace only if
+      // exactly one valid saved project references this ID with matching canonical metadata.
+      if (!legacyPhotoHasUniqueOwner(projectId, expected)) return null;
+      const legacy = await readLegacy(id);
+      if (!legacy) return null;
+      const verification = await verifyPhotoContent(legacy, expected);
+      if (verification.status !== "ready") return null;
+      const migrated = await migrateLegacy(projectId, verification.content);
+      if (!migrated) return null;
+      try { await deleteLegacy(id); } catch { /* The ownership claim keeps any leftover legacy row inaccessible to other projects. */ }
+      return migrated;
+    },
+    async put(projectId, content) {
+      const owned = ownedPhotoContent(projectId, content);
       await transact<void>("readwrite", "save", (store, setResult) => {
-        store.put(cloneContent(content));
+        store.put(owned);
         setResult(undefined);
       });
     },
-    async putNew(content) {
-      assertStoredPhotoContent(content);
+    async putNew(projectId, content) {
+      const owned = ownedPhotoContent(projectId, content);
       await transact<void>("readwrite", "save new", (store, setResult) => {
-        store.add(cloneContent(content));
+        store.add(owned);
         setResult(undefined);
       });
     },
-    async delete(id) {
+    async delete(projectId, id) {
+      assertProjectId(projectId);
       await transact<void>("readwrite", "delete", (store, setResult) => {
-        store.delete(id);
+        store.delete([projectId, id]);
         setResult(undefined);
       });
     },
-    async list() {
+    async list(projectId) {
+      assertProjectId(projectId);
       return transact<StoredPhotoContent[]>("readonly", "list", (store, setResult) => {
-        const request = store.getAll();
+        const request = store.index("projectId").getAll(projectId);
         request.onsuccess = () => {
           const values = request.result;
           try {
-            values.forEach(assertStoredPhotoContent);
+            values.forEach(value => assertStoredPhotoContent(projectId, value));
             setResult(values.map(cloneContent));
           } catch {
             request.transaction?.abort();
@@ -300,8 +431,8 @@ export function createBrowserPhotoStore(): PhotoContentStore {
 }
 
 /** Creates a preview URL. The caller must revoke it with URL.revokeObjectURL. */
-export function photoContentObjectUrl(content: StoredPhotoContent): string {
-  assertStoredPhotoContent(content);
+export function photoContentObjectUrl(content: PhotoBinaryContent): string {
+  assertPhotoBinaryContent(content);
   if (typeof URL.createObjectURL !== "function") {
     throw new PhotoImportError("unavailable", "Photo previews are unavailable in this browser.");
   }
@@ -310,7 +441,7 @@ export function photoContentObjectUrl(content: StoredPhotoContent): string {
 
 /** Verifies stored bytes against canonical durable metadata before they become usable. */
 export async function verifyPhotoContent(
-  content: StoredPhotoContent | null,
+  content: PhotoBinaryContent | null,
   metadata: Pick<PhotoEvidence, "id" | "name" | "mimeType" | "sizeBytes" | "sha256">,
 ): Promise<PhotoContentVerification> {
   if (!content) {
@@ -320,7 +451,7 @@ export async function verifyPhotoContent(
     };
   }
   try {
-    assertStoredPhotoContent(content);
+    assertPhotoBinaryContent(content);
   } catch {
     return { status: "corrupt", message: `${metadata.name} has an invalid saved content record.` };
   }
@@ -342,7 +473,7 @@ export async function verifyPhotoContent(
   if (actualSha256 !== metadata.sha256 || actualSha256 !== content.sha256) {
     return { status: "corrupt", message: `${metadata.name} failed SHA-256 verification.` };
   }
-  return { status: "ready", content: cloneContent(content) };
+  return { status: "ready", content: cloneBinaryContent(content) };
 }
 
 function normaliseTimestamp(now: string): string {
@@ -432,9 +563,68 @@ function readUint32Le(bytes: Uint8Array, offset: number): number {
   );
 }
 
-function assertStoredPhotoContent(value: unknown): asserts value is StoredPhotoContent {
+function assertProjectId(projectId: string) {
+  if (typeof projectId !== "string" || !projectId.trim() || projectId.length > 200)
+    throw new Error("A valid project ID is required for photo storage.");
+}
+
+function photoStorageKey(projectId: string, id: string): string {
+  if (typeof id !== "string" || !id.trim() || id.length > 300) throw new Error("A valid photo ID is required.");
+  return JSON.stringify([projectId, id]);
+}
+
+function ownedPhotoContent(projectId: string, content: PhotoBinaryContent | StoredPhotoContent): StoredPhotoContent {
+  assertProjectId(projectId);
+  if ("projectId" in content && content.projectId !== projectId)
+    throw new Error("Photo content belongs to a different project.");
+  const owned = { ...content, projectId, bytes: content.bytes.slice(0) };
+  assertStoredPhotoContent(projectId, owned);
+  return owned;
+}
+
+function legacyPhotoHasUniqueOwner(projectId: string, expected: PhotoEvidence): boolean {
+  try {
+    const storage = globalThis.localStorage;
+    if (!storage) return false;
+    const keys = new Set(["xray:fencing-job:v2", "xray:fencing-job:v1"]);
+    for (let index = 0; index < storage.length; index += 1) {
+      const key = storage.key(index);
+      if (key?.startsWith("xray:project-shelf:v1:")) keys.add(key);
+    }
+    const owners = new Set<string>();
+    let conflictingMetadata = false;
+    for (const key of keys) {
+      const raw = storage.getItem(key);
+      if (!raw) continue;
+      let job: unknown;
+      try { job = JSON.parse(raw); } catch { continue; }
+      if (!job || typeof job !== "object") continue;
+      const record = job as { id?: unknown; photos?: unknown; documentWorkspaces?: unknown };
+      if (typeof record.id !== "string" || !record.id) continue;
+      const photos: unknown[] = Array.isArray(record.photos) ? record.photos : [];
+      if (record.documentWorkspaces && typeof record.documentWorkspaces === "object") {
+        for (const workspace of Object.values(record.documentWorkspaces)) {
+          if (workspace && typeof workspace === "object" && Array.isArray((workspace as { photos?: unknown }).photos))
+            photos.push(...(workspace as { photos: unknown[] }).photos);
+        }
+      }
+      for (const candidate of photos) {
+        if (!candidate || typeof candidate !== "object" || (candidate as { id?: unknown }).id !== expected.id) continue;
+        const photo = candidate as Partial<PhotoEvidence>;
+        if (photo.name !== expected.name || photo.mimeType !== expected.mimeType || photo.sizeBytes !== expected.sizeBytes ||
+          photo.sha256 !== expected.sha256) conflictingMetadata = true;
+        else owners.add(record.id);
+      }
+    }
+    return !conflictingMetadata && owners.size === 1 && owners.has(projectId);
+  } catch {
+    return false;
+  }
+}
+
+function assertPhotoBinaryContent(value: unknown): asserts value is PhotoBinaryContent {
   if (!value || typeof value !== "object") throw new Error("the photo content record is invalid");
-  const content = value as Partial<StoredPhotoContent>;
+  const content = value as Partial<PhotoBinaryContent>;
   if (
     typeof content.id !== "string" ||
     !content.id ||
@@ -454,6 +644,17 @@ function assertStoredPhotoContent(value: unknown): asserts value is StoredPhotoC
   }
 }
 
+function assertStoredPhotoContent(projectId: string, value: unknown): asserts value is StoredPhotoContent {
+  if (!value || typeof value !== "object") throw new Error("the photo content record is invalid");
+  const content = value as Partial<StoredPhotoContent>;
+  if (content.projectId !== projectId) throw new Error("the photo content record has a different project owner");
+  assertPhotoBinaryContent(value);
+}
+
 function cloneContent(content: StoredPhotoContent): StoredPhotoContent {
   return { ...content, bytes: content.bytes.slice(0) };
+}
+
+function cloneBinaryContent(content: PhotoBinaryContent): PhotoBinaryContent {
+  return { id: content.id, name: content.name, mimeType: content.mimeType, sha256: content.sha256, bytes: content.bytes.slice(0) };
 }

@@ -32,7 +32,7 @@ export const backupRecordsSchema = z.object({
 }).strict();
 export type BackupRecords = z.infer<typeof backupRecordsSchema>;
 const assetSchema = z.object({
-  id: text, kind: z.enum(["plan", "photo"]), name: text, mimeType: text,
+  id: text, projectId: text.optional(), kind: z.enum(["plan", "photo"]), name: text, mimeType: text,
   sha256: z.string().regex(/^[a-f0-9]{64}$/),
   bytesBase64: z.string().min(4).max(Math.ceil(100 * 1024 * 1024 / 3) * 4),
 }).strict();
@@ -118,11 +118,13 @@ export async function validateProjectBackup(input: unknown): Promise<ProjectBack
   if (value.records.priceBooks != null) parsePriceBookLibrary(value.records.priceBooks, value.job.id);
   const originals = value.job.documents.filter(d => d.source !== "sample");
   const photos = backupPhotos(value.job);
-  if (new Set(value.assets.map(a => `${a.kind}:${a.id}`)).size !== value.assets.length)
+  if (new Set(value.assets.map(a => `${a.projectId ?? value.job.id}:${a.kind}:${a.id}`)).size !== value.assets.length)
     throw Error("Duplicate original file identities.");
   if (value.assets.length !== originals.length + photos.length)
     throw Error("Backup must include exactly every referenced original plan and photo.");
   for (const asset of value.assets) {
+    if (asset.projectId !== undefined && asset.projectId !== value.job.id)
+      throw Error("An original file is assigned to a different project than the backup.");
     const bytes = decodeBackupAlphabet(asset.bytesBase64).buffer;
     if (asset.kind === "plan") {
       const document = originals.find(d => d.id === asset.id);
@@ -165,7 +167,7 @@ export function backupContents(value: ProjectBackup) {
 export type BackupCapturePort = {
   records(jobId: string, job: FencingJob): Promise<BackupRecords>;
   plan(projectId: string, expectedDocumentRevision: DocumentRevision): Promise<ProjectStoredPlanContent | null>;
-  photo(id: string): Promise<StoredPhotoContent | null>;
+  photo(projectId: string, id: string, expected: FencingJob["photos"][number]): Promise<StoredPhotoContent | null>;
   currentJob(): FencingJob;
 };
 export async function captureProjectBackup(job: FencingJob, name: string, port: BackupCapturePort): Promise<ProjectBackup> {
@@ -186,12 +188,13 @@ export async function captureProjectBackup(job: FencingJob, name: string, port: 
       sha256: content.sha256, bytesBase64: encodeBackupBytes(content.bytes) });
   }
   for (const photo of backupPhotos(capturedJob)) {
-    const content = await port.photo(photo.id);
+    const content = await port.photo(capturedJob.id, photo.id, photo);
     if (!content) throw Error(`Original photo “${photo.name}” is missing. No backup was saved.`);
-    if (content.id !== photo.id) throw Error(`Original photo “${photo.name}” failed identity verification. No backup was saved.`);
+    if (content.projectId !== capturedJob.id || content.id !== photo.id)
+      throw Error(`Original photo “${photo.name}” failed project identity verification. No backup was saved.`);
     total += Math.ceil(content.bytes.byteLength / 3) * 4;
     if (total > MAX_BACKUP_BYTES) throw Error("Backup exceeds the 200 MB package limit.");
-    assets.push({ id: photo.id, kind: "photo", name: content.name, mimeType: content.mimeType,
+    assets.push({ id: photo.id, projectId: capturedJob.id, kind: "photo", name: content.name, mimeType: content.mimeType,
       sha256: content.sha256, bytesBase64: encodeBackupBytes(content.bytes) });
   }
   const result = await validateProjectBackup({ format: BACKUP_FORMAT, name, job: capturedJob,
@@ -201,15 +204,17 @@ export async function captureProjectBackup(job: FencingJob, name: string, port: 
   // These checks detect observed races; they are not an exclusive write lease.
   for (const asset of result.assets) {
     const planRevision = asset.kind === "plan" ? capturedJob.documents.find(d => d.id === asset.id) : undefined;
+    const photoRevision = asset.kind === "photo" ? backupPhotos(capturedJob).find(photo => photo.id === asset.id) : undefined;
     if (asset.kind === "plan" && !planRevision) throw Error("A captured plan revision disappeared while the backup was being prepared.");
-    const content = asset.kind === "plan" ? await port.plan(capturedJob.id, planRevision!) : await port.photo(asset.id);
+    if (asset.kind === "photo" && !photoRevision) throw Error("A captured photo revision disappeared while the backup was being prepared.");
+    const content = asset.kind === "plan" ? await port.plan(capturedJob.id, planRevision!) : await port.photo(capturedJob.id, asset.id, photoRevision!);
     const plan = asset.kind === "plan" ? content as ProjectStoredPlanContent | null : null;
     const photo = asset.kind === "photo" ? content as StoredPhotoContent | null : null;
     if (!content || !(content.bytes instanceof ArrayBuffer) || content.name !== asset.name ||
       content.mimeType !== asset.mimeType || content.sha256 !== asset.sha256 ||
       (plan && (plan.projectId !== capturedJob.id || plan.documentId !== asset.id || plan.name !== asset.name ||
         plan.kind !== planRevision!.kind || plan.sizeBytes !== plan.bytes.byteLength)) ||
-      (photo && photo.id !== asset.id) || await backupDigest(content.bytes) !== asset.sha256)
+      (photo && (photo.projectId !== capturedJob.id || photo.id !== asset.id)) || await backupDigest(content.bytes) !== asset.sha256)
       throw Error("Project originals changed while the backup was being prepared. Save again to capture a consistent version.");
   }
   const finalRecords = await port.records(capturedJob.id, capturedJob);

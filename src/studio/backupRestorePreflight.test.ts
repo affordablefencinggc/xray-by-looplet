@@ -21,16 +21,17 @@ async function fixture() {
   records.sheetMetadata = JSON.stringify([createSheetLifecycle(sheetSourceIdentity(target.id, plan.revision)!)]);
   const backup: ProjectBackup = { format: BACKUP_FORMAT, name: "Recovery review", createdAt: new Date().toISOString(), job: target, records,
     assets: [{ id: plan.binary.documentId, kind: "plan", name: plan.binary.name, mimeType: plan.binary.mimeType, sha256: plan.binary.sha256, bytesBase64: encodeBackupBytes(plan.binary.bytes.slice().buffer) },
-      { id: photo.content.id, kind: "photo", name: photo.content.name, mimeType: photo.content.mimeType, sha256: photo.content.sha256, bytesBase64: encodeBackupBytes(photo.content.bytes) }] };
+      { id: photo.content.id, projectId: target.id, kind: "photo", name: photo.content.name, mimeType: photo.content.mimeType, sha256: photo.content.sha256, bytesBase64: encodeBackupBytes(photo.content.bytes) }] };
   const raw = new Map<string, string>([[FENCING_JOB_STORAGE_KEY, JSON.stringify(current)], ["unrelated-secret-key", "must not be read"]]);
   const planKey = (projectId: string, documentId: string) => `${projectId}:${documentId}`;
   const plans = new Map([[planKey(target.id, plan.binary.documentId), { ...plan.binary, projectId: target.id, bytes: plan.binary.bytes.slice().buffer }]]);
-  const photos = new Map([[photo.content.id, photo.content]]);
+  const photoKey = (projectId: string, id: string) => `${projectId}:${id}`;
+  const photos = new Map([[photoKey(target.id, photo.content.id), { ...photo.content, projectId: target.id }]]);
   const reads: string[] = [];
   const ports: BackupRestoreReadPorts = { currentJob: () => structuredClone(current), readLocal: key => { reads.push(key); return raw.get(key) ?? null; },
     readMaterials: async () => null, plan: async (projectId, revision) => plans.get(planKey(projectId, revision.id)) ?? null,
-    photo: async id => photos.get(id) ?? null };
-  return { backup, current, target, raw, plans, photos, ports, reads, plan, photo };
+    photo: async (projectId, id) => photos.get(photoKey(projectId, id)) ?? null };
+  return { backup, current, target, raw, plans, photos, ports, reads, plan, photo, photoKey };
 }
 describe("read-only backup restore impact", () => {
   it("validates originals, inventories exact addresses and leaves every byte/record untouched", async () => {
@@ -101,12 +102,12 @@ describe("read-only backup restore impact", () => {
       f.plans.get(`${f.target.id}:${currentRevision.id}`)!.sha256);
   });
   it("checks photo metadata as well as actual bytes; a claimed hash does not conceal corruption", async () => {
-    const f = await fixture(); f.photos.set(f.photo.content.id, { ...f.photo.content, name: "Another photo.jpg" });
+    const f = await fixture(); f.photos.set(f.photoKey(f.target.id, f.photo.content.id), { ...f.photo.content, projectId: f.target.id, name: "Another photo.jpg" });
     const metadata = await assessBackupRestore(f.backup, f.ports);
-    assert.equal(metadata.rows.find(r => r.key === f.photo.content.id)?.action, "conflict");
-    f.photos.set(f.photo.content.id, { ...f.photo.content, bytes: new Uint8Array([0,1,2]).buffer });
+    assert.equal(metadata.rows.find(r => r.key === `${f.target.id}:${f.photo.content.id}`)?.action, "conflict");
+    f.photos.set(f.photoKey(f.target.id, f.photo.content.id), { ...f.photo.content, projectId: f.target.id, bytes: new Uint8Array([0,1,2]).buffer });
     const bytes = await assessBackupRestore(f.backup, f.ports);
-    assert.equal(bytes.rows.find(r => r.key === f.photo.content.id)?.action, "conflict");
+    assert.equal(bytes.rows.find(r => r.key === `${f.target.id}:${f.photo.content.id}`)?.action, "conflict");
   });
   it("reports absent destination originals as additions without inserting them", async () => {
     const f = await fixture(); f.plans.clear(); f.photos.clear();
@@ -120,7 +121,7 @@ describe("read-only backup restore impact", () => {
     const result = await assessBackupRestore(f.backup, f.ports);
     assert.equal(result.project.sameProject, true);
     assert.equal(result.rows.find(r => r.id === `plan:${f.target.id}:${f.plan.revision.id}`)?.action, "conflict");
-    assert.equal(result.rows.find(r => r.id === `photo:${f.photo.content.id}`)?.action, "conflict");
+    assert.equal(result.rows.find(r => r.id === `photo:${f.target.id}:${f.photo.content.id}`)?.action, "conflict");
     assert.equal(result.blockingIssues.filter(e => e.includes("is missing; a complete before-restore backup")).length, 2);
   });
   it("checks current-job originals in their own namespace separately from the incoming project's originals", async () => {
@@ -130,10 +131,14 @@ describe("read-only backup restore impact", () => {
     f.raw.set(FENCING_JOB_STORAGE_KEY, JSON.stringify(f.current));
     const targetContent = f.plans.get(`${f.target.id}:${f.plan.revision.id}`)!;
     f.plans.set(`${f.current.id}:${f.plan.revision.id}`, { ...targetContent, projectId: f.current.id, name: "Different current source.svg" });
+    const currentPhotoBytes = f.photo.content.bytes.slice(0); new Uint8Array(currentPhotoBytes)[4] ^= 1;
+    f.photos.set(f.photoKey(f.current.id, f.photo.content.id), { ...f.photo.content, projectId: f.current.id,
+      sha256: await backupDigest(currentPhotoBytes), bytes: currentPhotoBytes });
     const result = await assessBackupRestore(f.backup, f.ports);
     assert.equal(result.rows.find(r => r.id === `plan:${f.current.id}:${f.plan.revision.id}`)?.action, "conflict");
     assert.equal(result.rows.find(r => r.id === `plan:${f.target.id}:${f.plan.revision.id}`)?.action, "unchanged");
-    assert.equal(result.rows.find(r => r.id === `photo:${f.photo.content.id}`)?.action, "conflict");
+    assert.equal(result.rows.find(r => r.id === `photo:${f.current.id}:${f.photo.content.id}`)?.action, "conflict");
+    assert.equal(result.rows.find(r => r.id === `photo:${f.target.id}:${f.photo.content.id}`)?.action, "unchanged");
     assert.equal(result.blockingIssues.filter(e => e.includes("open project's metadata")).length, 2);
   });
   it("blocks corrupt and wrong-owner destination modules while preserving their exact contents", async () => {

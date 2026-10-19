@@ -553,6 +553,8 @@ const fencingJobDataSchema = z.object({
   status: z.enum(["draft", "in-review", "quote-ready", "sent"]),
   createdAt: isoDateTime,
   updatedAt: isoDateTime,
+  /** Project-owned workflow selection; absence in older records means Auto-detect. */
+  disciplineId: z.string().trim().min(1).max(80).optional(),
   site: siteDetailsSchema,
   documents: z.array(documentRevisionSchema),
   /** Optional for legacy v2 jobs; absent records are never reconstructed from filenames. */
@@ -1274,6 +1276,7 @@ export function createDefaultJob(now = new Date().toISOString()): FencingJob {
     status: "draft",
     createdAt: now,
     updatedAt: now,
+    disciplineId: "auto",
     site: {
       address: "",
       estimator: "",
@@ -1304,7 +1307,8 @@ export function createDefaultJob(now = new Date().toISOString()): FencingJob {
 
 export function parseFencingJob(value: unknown): FencingJob {
   const candidate = typeof value === "string" ? JSON.parse(value) : value;
-  return fencingJobSchema.parse(migrateLegacyJob(candidate));
+  const parsed = fencingJobSchema.parse(migrateLegacyJob(candidate));
+  return parsed.disciplineId ? parsed : { ...parsed, disciplineId: "auto" };
 }
 
 function migrateLegacyJob(value: unknown): unknown {

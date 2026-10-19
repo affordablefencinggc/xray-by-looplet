@@ -294,8 +294,8 @@ describe("project duplication and source isolation", () => {
     await persistImportedPlanContent(imported, validatedSource.id, plans);
     const photos: PhotoContentStore = createMemoryPhotoStore();
     const pngBuffer = png.buffer.slice(png.byteOffset, png.byteOffset + png.byteLength) as ArrayBuffer;
-    const sourcePhotoContent: StoredPhotoContent = { id: sourcePhotoId, name: photo.name, mimeType: "image/png", sha256: pngHash, bytes: pngBuffer };
-    await photos.put(sourcePhotoContent);
+    const sourcePhotoContent: StoredPhotoContent = { projectId: validatedSource.id, id: sourcePhotoId, name: photo.name, mimeType: "image/png", sha256: pngHash, bytes: pngBuffer };
+    await photos.put(validatedSource.id, sourcePhotoContent);
 
     let generatedPhoto = 0;
     const duplicate = planProjectDuplicate(validatedSource, {
@@ -329,7 +329,7 @@ describe("project duplication and source isolation", () => {
     assert.equal((await readVerifiedProjectPlan(duplicate.job.id, imported.revision, plans)).binary.bytes[0], svg[0], "a caller cannot mutate stored bytes through a read result");
 
     const copiedPhoto = duplicate.job.photos[0];
-    const copiedPhotoContent = await photos.get(copiedPhoto.id);
+    const copiedPhotoContent = await photos.get(duplicate.job.id, copiedPhoto.id);
     assert.ok(copiedPhotoContent);
     assert.notEqual(copiedPhotoContent.id, sourcePhotoContent.id);
     assert.deepEqual(new Uint8Array(copiedPhotoContent.bytes), png);
@@ -374,20 +374,20 @@ describe("project duplication and source isolation", () => {
     await plans.remove(duplicate.job.id, imported.revision.id);
     assert.equal((await readVerifiedProjectPlan(validatedSource.id, imported.revision, plans)).binary.sha256, imported.revision.sha256,
       "deleting the duplicate's same-id drawing does not delete the source project's drawing");
-    await photos.delete(copiedPhoto.id);
-    assert.ok(await photos.get(sourcePhotoId), "deleting the duplicate evidence does not delete the source evidence");
+    await photos.delete(duplicate.job.id, copiedPhoto.id);
+    assert.ok(await photos.get(validatedSource.id, sourcePhotoId), "deleting the duplicate evidence does not delete the source evidence");
     await dispose();
 
     const racingPhotos: PhotoContentStore = {
-      get: id => photos.get(id),
-      put: content => photos.put(content),
-      putNew: async content => {
+      get: (projectId, id, expected) => photos.get(projectId, id, expected),
+      put: (projectId, content) => photos.put(projectId, content),
+      putNew: async (projectId, content) => {
         // Model a competing writer winning the ID after preflight, before this writer's add.
-        await photos.put(content);
+        await photos.put(projectId, content);
         throw Error("simulated concurrent photo id claim");
       },
-      delete: id => photos.delete(id),
-      list: () => photos.list(),
+      delete: (projectId, id) => photos.delete(projectId, id),
+      list: projectId => photos.list(projectId),
     };
     await assert.rejects(
       copyProjectDuplicateAssets(validatedSource, duplicate, plans, racingPhotos),
@@ -395,9 +395,9 @@ describe("project duplication and source isolation", () => {
     );
     assert.equal(await plans.getReadOnly!(duplicate.job.id, imported.revision), null,
       "a failed copy removes its own previously-added plan bytes");
-    assert.ok(await photos.get(copiedPhoto.id),
+    assert.ok(await photos.get(duplicate.job.id, copiedPhoto.id),
       "a failed copy does not remove a photo record created by a competing writer");
-    await photos.delete(copiedPhoto.id);
+    await photos.delete(duplicate.job.id, copiedPhoto.id);
   });
 });
 

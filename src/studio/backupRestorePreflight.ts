@@ -19,7 +19,7 @@ export type BackupRestoreReadPorts = {
   readLocal(key: string): string | null | Promise<string | null>;
   readMaterials(jobId: string): Promise<string | null>;
   plan(projectId: string, expectedDocumentRevision: DocumentRevision): Promise<ProjectStoredPlanContent | null>;
-  photo(id: string): Promise<StoredPhotoContent | null>;
+  photo(projectId: string, id: string, expected: FencingJob["photos"][number]): Promise<StoredPhotoContent | null>;
 };
 export type RestoreImpactAction = "add" | "replace" | "remove" | "unchanged" | "preserve" | "unsupported" | "conflict";
 export type RestoreImpactRow = {
@@ -44,7 +44,7 @@ const REFERENCE_KEY = "xray.price-sheet.v1";
 const MAX_RECORD_BYTES = 30 * 1024 * 1024;
 const local = (key: string) => `localStorage:${key}`;
 const assetKey = (kind: "plan" | "photo", id: string, projectId?: string) =>
-  kind === "plan" ? `plan:${projectId ?? ""}:${id}` : `photo:${id}`;
+  `${kind}:${projectId ?? ""}:${id}`;
 const describeJob = (job: FencingJob) => ({ id: job.id, name: job.name, revision: job.revision });
 
 /** Explicit record addresses only. No storage enumeration, mutation or restore capability. */
@@ -100,21 +100,22 @@ export async function assessBackupRestore(
   warnings.push("Only supported per-project stores and source identities listed here are inspected. Separate construction-runtime jobs, model preferences and unknown/orphaned source records are outside this package.");
 
   const originals = new Map<string, { kind: "plan" | "photo"; id: string; name: string; incoming: boolean; expected: string | null;
-    projectId?: string; planRevision?: DocumentRevision;
+    projectId?: string; planRevision?: DocumentRevision; photoRevision?: FencingJob["photos"][number];
     currentPlan?: FencingJob["documents"][number]; currentPhoto?: FencingJob["photos"][number] }>();
   for (const doc of current.documents.filter(d => d.source !== "sample")) originals.set(assetKey("plan", doc.id, current.id), {
     kind: "plan", id: doc.id, name: doc.name, incoming: false, expected: null, projectId: current.id, planRevision: doc, currentPlan: doc,
   });
-  for (const photo of backupPhotos(current)) originals.set(assetKey("photo", photo.id), { kind: "photo", id: photo.id, name: photo.name, incoming: false, expected: null, currentPhoto: photo });
+  for (const photo of backupPhotos(current)) originals.set(assetKey("photo", photo.id, current.id), { kind: "photo", id: photo.id, name: photo.name, incoming: false, expected: null, projectId: current.id, photoRevision: photo, currentPhoto: photo });
   for (const asset of target.assets) {
     const doc = target.job.documents.find(d => d.id === asset.id);
     const expected = asset.kind === "plan" ? JSON.stringify({ projectId: target.job.id, id: asset.id, name: asset.name,
       kind: doc!.kind, mimeType: asset.mimeType, sha256: asset.sha256 })
-      : JSON.stringify({ id: asset.id, name: asset.name, mimeType: asset.mimeType, sha256: asset.sha256 });
-    const key = assetKey(asset.kind, asset.id, asset.kind === "plan" ? target.job.id : undefined);
+      : JSON.stringify({ projectId: target.job.id, id: asset.id, name: asset.name, mimeType: asset.mimeType, sha256: asset.sha256 });
+    const key = assetKey(asset.kind, asset.id, target.job.id);
     const previous = originals.get(key);
+    const photoRevision = asset.kind === "photo" ? backupPhotos(target.job).find(photo => photo.id === asset.id) : undefined;
     originals.set(key, { ...previous, kind: asset.kind, id: asset.id, name: asset.name, incoming: true, expected,
-      ...(asset.kind === "plan" ? { projectId: target.job.id, planRevision: doc! } : {}) });
+      ...(asset.kind === "plan" ? { projectId: target.job.id, planRevision: doc! } : { projectId: target.job.id, photoRevision }) });
   }
   async function capture(): Promise<Snapshot> {
     const liveJob = JSON.stringify(fencingJobSchema.parse(structuredClone(ports.currentJob())));
@@ -130,7 +131,7 @@ export async function assessBackupRestore(
       try {
         const content = original.kind === "plan"
           ? await ports.plan(original.projectId!, original.planRevision!)
-          : await ports.photo(original.id);
+          : await ports.photo(original.projectId!, original.id, original.photoRevision!);
         if (!content) { assets.set(id, { present: false, metadata: null, digest: null, error: false, currentMismatch: false }); continue; }
         if (!(content.bytes instanceof ArrayBuffer) || content.bytes.byteLength > (original.kind === "plan" ? MAX_PLAN_BYTES : MAX_PHOTO_BYTES)) throw Error("Unreadable original");
         const digest = await backupDigest(content.bytes);
@@ -143,8 +144,8 @@ export async function assessBackupRestore(
             kind: plan.kind, mimeType: plan.mimeType, sha256: plan.sha256 });
         } else {
           const photo = content as StoredPhotoContent;
-          if (photo.id !== original.id) throw Error("Original identity mismatch");
-          metadata = JSON.stringify({ id: photo.id, name: photo.name, mimeType: photo.mimeType, sha256: photo.sha256 });
+          if (photo.projectId !== original.projectId || photo.id !== original.id) throw Error("Original project identity mismatch");
+          metadata = JSON.stringify({ projectId: photo.projectId, id: photo.id, name: photo.name, mimeType: photo.mimeType, sha256: photo.sha256 });
         }
         const expectedCurrent = original.currentPlan ?? original.currentPhoto;
         const currentMismatch = !!expectedCurrent && (expectedCurrent.name !== content.name || expectedCurrent.sha256 !== digest ||
@@ -200,7 +201,7 @@ export async function assessBackupRestore(
     if (currentReferenced && !before.present) blockingIssues.push(`Current original ${original.kind} “${original.name}” is missing; a complete before-restore backup cannot yet be made.`);
     if (before.currentMismatch) blockingIssues.push(`Current original ${original.kind} “${original.name}” does not match the open project's metadata; a complete before-restore backup cannot yet be made.`);
     rows.push({ id, label: `Original ${original.kind}: ${original.name}`, storage: "IndexedDB",
-      key: original.kind === "plan" ? `${original.projectId}:${original.id}` : original.id,
+      key: `${original.projectId}:${original.id}`,
       database: original.kind === "plan" ? PLAN_CONTENT_DB : PHOTO_CONTENT_DB, store: original.kind === "plan" ? PLAN_CONTENT_STORE : PHOTO_CONTENT_STORE,
       scope: original.incoming ? "target-project" : "current-project", action, existing: before.present, incoming: original.incoming,
       message: conflict ? currentReferenced && !before.present ? "A current-project original is missing; incoming bytes do not establish a complete before-restore backup."

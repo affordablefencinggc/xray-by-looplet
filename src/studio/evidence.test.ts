@@ -9,7 +9,6 @@ import {
   importPhotoFile,
   photoContentObjectUrl,
   verifyPhotoContent,
-  type StoredPhotoContent,
 } from "./evidence.ts";
 
 const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
@@ -164,28 +163,61 @@ describe("photo content stores", () => {
     assert.match(result.message, /SHA-256/i);
     assert.equal((await verifyPhotoContent(null, imported.record)).status, "missing");
   });
-  it("supports isolated memory CRUD and listing", async () => {
+  it("scopes memory CRUD and listing to the owning project", async () => {
     const imported = await importPhotoFile(
       new File([ownedBuffer(pngBytes())], "stored.png", { type: "image/png" }),
       0,
     );
     const store = createMemoryPhotoStore();
-    await store.put(imported.content);
+    const projectId = "photo-store-project";
+    await store.put(projectId, imported.content);
 
     new Uint8Array(imported.content.bytes)[20] = 0xff;
-    const stored = await store.get(imported.content.id);
+    const stored = await store.get(projectId, imported.content.id);
     assert.ok(stored);
+    assert.equal(stored.projectId, projectId);
     assert.notEqual(new Uint8Array(stored.bytes)[20], 0xff);
-    assert.equal((await store.list()).length, 1);
+    assert.equal((await store.list(projectId)).length, 1);
+    assert.equal((await store.get("another-project", imported.content.id)), null);
+    assert.deepEqual(await store.list("another-project"), []);
 
-    await store.delete(imported.content.id);
-    assert.equal(await store.get(imported.content.id), null);
-    assert.deepEqual(await store.list(), []);
+    await store.delete("another-project", imported.content.id);
+    assert.ok(await store.get(projectId, imported.content.id), "deleting through another project cannot delete the owner’s photo");
+    await store.delete(projectId, imported.content.id);
+    assert.equal(await store.get(projectId, imported.content.id), null);
+    assert.deepEqual(await store.list(projectId), []);
+  });
+
+  it("keeps colliding photo IDs isolated and rejects content tagged for another project", async () => {
+    const bytesA = pngBytes(), bytesB = pngBytes(); bytesA[20] = 11; bytesB[20] = 22;
+    const [a, b, unique] = await Promise.all([
+      importPhotoFile(new File([ownedBuffer(bytesA)], "a.png", { type: "image/png" }), 0),
+      importPhotoFile(new File([ownedBuffer(bytesB)], "b.png", { type: "image/png" }), 0),
+      importPhotoFile(new File([ownedBuffer(pngBytes())], "only-a.png", { type: "image/png" }), 1),
+    ]);
+    const store = createMemoryPhotoStore(), photoId = "photo-collides-across-projects";
+    await store.put("project-a", { ...a.content, id: photoId });
+    await store.put("project-a", unique.content);
+    await store.put("project-b", { ...b.content, id: photoId });
+
+    const aRead = await store.get("project-a", photoId), bRead = await store.get("project-b", photoId);
+    assert.ok(aRead && bRead);
+    assert.equal(aRead.projectId, "project-a"); assert.equal(bRead.projectId, "project-b");
+    assert.equal(new Uint8Array(aRead.bytes)[20], 11); assert.equal(new Uint8Array(bRead.bytes)[20], 22);
+    assert.equal(await store.get("project-b", unique.record.id), null, "a project cannot read a sibling-only photo ID");
+    assert.equal((await store.list("project-a")).length, 2);
+    assert.equal((await store.list("project-b")).length, 1);
+    await assert.rejects(store.put("project-b", { ...aRead, id: "foreign-owner-content" }), /different project/i);
+
+    await store.delete("project-b", photoId);
+    assert.equal(await store.get("project-b", photoId), null);
+    assert.equal(new Uint8Array((await store.get("project-a", photoId))!.bytes)[20], 11,
+      "deleting a colliding ID in project B leaves project A’s distinct bytes intact");
   });
 
   it("fails clearly when browser IndexedDB is unavailable", async () => {
     if (globalThis.indexedDB) return;
-    await assert.rejects(createBrowserPhotoStore().list(), (error: unknown) => {
+    await assert.rejects(createBrowserPhotoStore().list("photo-store-project"), (error: unknown) => {
       assert.ok(error instanceof PhotoImportError);
       return error.code === "unavailable" && /unavailable/i.test(error.message);
     });
@@ -197,7 +229,7 @@ describe("photo content stores", () => {
       new File([ownedBuffer(pngBytes())], "preview.png", { type: "image/png" }),
       0,
     );
-    const url = photoContentObjectUrl(content as StoredPhotoContent);
+    const url = photoContentObjectUrl(content);
     assert.match(url, /^blob:/);
     URL.revokeObjectURL(url);
   });

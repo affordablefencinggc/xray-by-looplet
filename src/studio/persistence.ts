@@ -105,7 +105,9 @@ export function saveFencingJob(
 ): JobPersistenceResult {
   if (!storage) return { ok: false, error: "Browser storage is unavailable." };
 
-  const parsed = fencingJobSchema.safeParse(job);
+  // Persist the backward-compatible project default even when a caller passes a
+  // legacy-shaped in-memory job that has not yet been loaded through parseFencingJob.
+  const parsed = fencingJobSchema.safeParse({ ...job, disciplineId: job.disciplineId ?? "auto" });
   if (!parsed.success) {
     return { ok: false, error: "The project failed validation and was not saved." };
   }

@@ -1,6 +1,6 @@
 import { fencingJobSchema, type FencingJob } from "./domain.ts";
 import { readVerifiedProjectPlan, validateImportedPlan } from "./documents.ts";
-import { verifyPhotoContent, type PhotoContentStore, type StoredPhotoContent } from "./evidence.ts";
+import { verifyPhotoContent, type PhotoBinaryContent, type PhotoContentStore } from "./evidence.ts";
 import type { PlanContentStore } from "./documentContract.ts";
 
 /**
@@ -258,15 +258,15 @@ export async function copyProjectDuplicateAssets(
   }
 
   const sourcePhotos = collectProjectPhotos(sourceJob);
-  const verifiedPhotos: { sourceId: string; targetId: string; content: StoredPhotoContent }[] = [];
+  const verifiedPhotos: { sourceId: string; targetId: string; content: PhotoBinaryContent }[] = [];
   for (const [sourceId, photo] of sourcePhotos) {
     const targetId = duplicate.photoIds.get(sourceId);
     if (!targetId) throw Error(`The duplicate photo identity is missing for ${photo.name}.`);
     if (photo.sha256 === null) continue; // Legacy records without an original stay explicitly unavailable.
-    const content = await photos.get(sourceId);
+    const content = await (photos.getOrMigrateLegacy?.(sourceJob.id, sourceId, photo) ?? photos.get(sourceJob.id, sourceId, photo));
     const verification = await verifyPhotoContent(content, photo);
     if (verification.status !== "ready") throw Error(verification.message);
-    if (await photos.get(targetId)) throw Error(`The new photo id for ${photo.name} already exists; refusing to overwrite it.`);
+    if (await photos.get(duplicateJob.id, targetId)) throw Error(`The new photo id for ${photo.name} already exists in the duplicate project; refusing to overwrite it.`);
     verifiedPhotos.push({ sourceId, targetId, content: verification.content });
   }
 
@@ -275,7 +275,7 @@ export async function copyProjectDuplicateAssets(
   const cleanup = async () => {
     await Promise.allSettled([
       ...copiedPlanIds.map(id => plans.remove(duplicateJob.id, id)),
-      ...copiedPhotoIds.map(id => photos.delete(id)),
+      ...copiedPhotoIds.map(id => photos.delete(duplicateJob.id, id)),
     ]);
   };
   try {
@@ -297,7 +297,7 @@ export async function copyProjectDuplicateAssets(
       copiedPlanIds.push(binary.documentId);
     }
     for (const item of verifiedPhotos) {
-      await photos.putNew({ ...item.content, id: item.targetId, bytes: item.content.bytes.slice(0) });
+      await photos.putNew(duplicateJob.id, { ...item.content, id: item.targetId, projectId: duplicateJob.id, bytes: item.content.bytes.slice(0) });
       copiedPhotoIds.push(item.targetId);
     }
   } catch (error) {

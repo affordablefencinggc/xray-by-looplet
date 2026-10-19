@@ -538,7 +538,7 @@ export async function captureBrowserBackup(name: string): Promise<BackupSummary>
   if (state.persistenceError || state.bomPersistenceError || state.inventoryPersistenceError) throw Error("Resolve the workspace's save errors before creating a backup, so no working data is omitted.");
   const plans = createBrowserPlanStore(), photos = createBrowserPhotoStore();
   const value = await captureProjectBackup(state.job, name, { records: readBackupRecords,
-    plan: (projectId, revision) => plans.get(projectId, revision), photo: id => photos.get(id), currentJob: () => useStudio.getState().job });
+    plan: (projectId, revision) => plans.get(projectId, revision), photo: (projectId, id, expected) => photos.get(projectId, id, expected), currentJob: () => useStudio.getState().job });
   return storeProjectBackup(value);
 }
 

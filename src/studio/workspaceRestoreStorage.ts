@@ -1,11 +1,11 @@
-import { backupDigest, captureProjectBackup, decodeBackupBytes, parseProjectBackup, type ProjectBackup } from "./projectBackup.ts";
+import { backupDigest, backupPhotos, captureProjectBackup, decodeBackupBytes, parseProjectBackup, type ProjectBackup } from "./projectBackup.ts";
 import { readBackupRecords, readProjectBackup, storeProjectBackup } from "./projectBackupStorage.ts";
 import { assessBackupRestore } from "./backupRestorePreflight.ts";
 import { planRestoreMutations, validateRestorePlan } from "./workspaceRestorePlan.ts";
 import { restoreOperationSchema, type RestoreMutation, type RestoreOperation, type RestorePorts } from "./workspaceRestore.ts";
 import { loadFencingJob } from "./persistence.ts";
 import { createBrowserPlanStore } from "./documents.ts";
-import { createBrowserPhotoStore, PHOTO_CONTENT_DB, PHOTO_CONTENT_STORE } from "./evidence.ts";
+import { createBrowserPhotoStore } from "./evidence.ts";
 import { MATERIALS_DB, restoreMaterialDatabase } from "./projectMaterialsPersistence.ts";
 
 export const RESTORE_DATABASE = "xray-workspace-restore-v1";
@@ -110,7 +110,7 @@ function browserReadPorts() {
       if (result.blocked || result.error) throw Error(result.error ?? "Materials cannot be read.");
       return result.raw;
     }, plan: (projectId: string, revision: ProjectBackup["job"]["documents"][number]) => plans.get(projectId, revision),
-    photo: (id: string) => photos.get(id) };
+    photo: (projectId: string, id: string, expected: ProjectBackup["job"]["photos"][number]) => photos.get(projectId, id, expected) };
 }
 async function readRecord(storage: RestoreMutation["storage"], key: string): Promise<string | null> {
   if (storage === "local") return localStorage.getItem(key);
@@ -143,7 +143,7 @@ async function compareWrite(item: RestoreMutation, expected: string | null, valu
 }
 async function originals(serialized: string, insert: boolean) {
   const backup = await parseProjectBackup(serialized);
-  const plans = createBrowserPlanStore();
+  const plans = createBrowserPlanStore(), photos = createBrowserPhotoStore();
   for (const asset of backup.assets) {
     const bytes = decodeBackupBytes(asset.bytesBase64), plan = asset.kind === "plan";
     if (plan) {
@@ -168,20 +168,21 @@ async function originals(serialized: string, insert: boolean) {
       }
       continue;
     }
-    const wanted = { id: asset.id, name: asset.name, mimeType: asset.mimeType, sha256: asset.sha256, bytes };
-    await transaction<void>(PHOTO_CONTENT_DB, PHOTO_CONTENT_STORE, "id", insert ? "readwrite" : "readonly", (store, done, fail) => {
-        const req = store.get(asset.id); req.onsuccess = () => {
-          const existing = req.result;
-          if (existing === undefined && insert) { store.add(wanted); done(); return; }
-          const existingBytes = existing?.bytes instanceof ArrayBuffer ? new Uint8Array(existing.bytes) : null;
-          if (!existing || !(existing.bytes instanceof ArrayBuffer) || existing.bytes.byteLength !== bytes.byteLength ||
-            Object.entries(wanted).some(([key, value]) => key !== "bytes" && existing[key] !== value) ||
-            !existingBytes || !new Uint8Array(bytes).every((v, i) => existingBytes[i] === v)) {
-            fail(Error(`Original file “${asset.name}” is missing or conflicts. Its stored bytes were not overwritten.`)); return;
-          }
-          done();
-        };
-      });
+    const expected = backupPhotos(backup.job).find(photo => photo.id === asset.id);
+    if (!expected) throw Error(`Original photo “${asset.name}” has no target-project evidence record.`);
+    const projectId = backup.job.id;
+    const wanted = { projectId, id: asset.id, name: asset.name, mimeType: asset.mimeType as "image/jpeg" | "image/png" | "image/webp", sha256: asset.sha256, bytes };
+    const existing = await photos.get(projectId, asset.id, expected);
+    if (!existing && insert) {
+      if (!photos.putNew) throw Error("Project-scoped photo storage is unavailable; restore was stopped before writing.");
+      await photos.putNew(projectId, wanted);
+      continue;
+    }
+    const existingBytes = existing?.bytes instanceof ArrayBuffer ? new Uint8Array(existing.bytes) : null;
+    if (!existing || existing.projectId !== projectId || existing.id !== asset.id || existing.name !== wanted.name ||
+      existing.mimeType !== wanted.mimeType || existing.sha256 !== wanted.sha256 || existing.bytes.byteLength !== bytes.byteLength ||
+      !existingBytes || !new Uint8Array(bytes).every((v, i) => existingBytes[i] === v))
+      throw Error(`Original file “${asset.name}” is missing or conflicts in the target project. Its stored bytes were not overwritten.`);
   }
 }
 export function browserRestorePorts(): RestorePorts {

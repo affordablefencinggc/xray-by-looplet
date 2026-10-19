@@ -2,6 +2,7 @@ import { POLAR_STEPS, type AngleLock } from "./linework.ts";
 import { buildShape, isShapeTool, SHAPE_CLICKS, type ShapeTool } from "./shapes.ts";
 import { create } from "zustand";
 import { browserSingleton } from './browserSingleton.ts';
+import { getDiscipline } from "../lib/disciplines.ts";
 import { changeSourceArea, type SourceAreaChange } from "./sourceAreaChanges.ts";
 import { SHEETS, type SheetKind } from "./geometry.ts";
 import {
@@ -1256,8 +1257,33 @@ let hydrationFlight: Promise<void> | null = null;
 let documentSelectionVersion = 0;
 
 const studioInstance = browserSingleton('xray.studio.store.v1', () => create<StudioState>((set, get) => ({
-  discipline: "auto",
-  setDiscipline: (id) => set({ discipline: id }),
+  discipline: initialJob.disciplineId ?? "auto",
+  setDiscipline: (id) => {
+    const state = get();
+    const selected = getDiscipline(id);
+    if (selected.id !== id) return;
+    if (!state.persistenceHydrated || state.persistenceRecoveryBlocked || state.hydrationStatus !== "ready") {
+      set({ persistenceError: "The project is still restoring or needs recovery. Its workflow selection was not changed." });
+      return;
+    }
+    if (state.projectWriteStale) {
+      set({ persistenceError: "A newer project revision exists in storage. Reload the project before changing its workflow selection." });
+      return;
+    }
+    if ((state.job.disciplineId ?? "auto") === id) {
+      if (state.discipline !== id) set({ discipline: id });
+      return;
+    }
+    try {
+      const job = appendJobRevision(
+        { ...state.job, disciplineId: id },
+        { entityType: "job", entityId: state.job.id, action: "update", summary: "Changed the project workflow selection." },
+      );
+      set({ job, discipline: id, persistenceError: null });
+    } catch (error) {
+      set({ persistenceError: error instanceof Error ? error.message : "The project workflow selection could not be saved." });
+    }
+  },
   job: initialJob,
   bomState: createBomState(initialJob.id),
   bomPersistenceError: null,
@@ -1946,10 +1972,11 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
       const photoReadiness: RuntimeAssetReadiness["photos"] = {};
       const messages: string[] = [];
       if (prepared.job.photos.length) {
-        const contents = await createBrowserPhotoStore().list();
-        const byId = new Map(contents.map((item) => [item.id, item]));
+        const photoStore = createBrowserPhotoStore();
         for (const photo of prepared.job.photos) {
-          const result = await verifyPhotoContent(byId.get(photo.id) ?? null, photo);
+          const storedPhoto = await (photoStore.getOrMigrateLegacy?.(prepared.job.id, photo.id, photo) ??
+            photoStore.get(prepared.job.id, photo.id, photo));
+          const result = await verifyPhotoContent(storedPhoto, photo);
           if (result.status === "ready") {
             photoPreviewUrls[photo.id] = photoContentObjectUrl(result.content);
             photoReadiness[photo.id] = { state: "ready", message: null };
@@ -3220,11 +3247,13 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
         ),
       );
       for (const item of imported) {
-        await photoStore.put(item.content);
+        await photoStore.put(original.job.id, item.content);
         savedIds.push(item.record.id);
         previewUrls[item.record.id] = photoContentObjectUrl(item.content);
       }
       const latest = get();
+      if (latest.job.id !== original.job.id)
+        throw new Error("The active project changed while photos were being added. The import was saved to the original project only; reopen it to continue.");
       let job = latest.job;
       for (let index = 0; index < imported.length; index += 1) {
         job = applyEvidenceCommand(
@@ -3252,7 +3281,7 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
       });
     } catch (error) {
       for (const url of Object.values(previewUrls)) URL.revokeObjectURL(url);
-      await Promise.allSettled(savedIds.map((id) => photoStore.delete(id)));
+      await Promise.allSettled(savedIds.map((id) => photoStore.delete(original.job.id, id)));
       const message = error instanceof Error ? error.message : String(error);
       set({ photoError: message });
       throw error;
@@ -3300,10 +3329,10 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
     const photoStore = createBrowserPhotoStore();
     try {
       const photo = state.job.photos.find((entry) => entry.id === photoId)!;
-      const content = photo.sha256 === null ? null : await photoStore.get(photoId);
-      if (photo.sha256 !== null) await photoStore.delete(photoId);
-      if (get().job.revision !== state.job.revision) {
-        if (content) await photoStore.put(content);
+      const content = photo.sha256 === null ? null : await photoStore.get(state.job.id, photoId, photo);
+      if (photo.sha256 !== null) await photoStore.delete(state.job.id, photoId);
+      if (get().job.id !== state.job.id || get().job.revision !== state.job.revision) {
+        if (content) await photoStore.put(state.job.id, content);
         throw new Error("The job changed while the photo was being removed. Try again.");
       }
       const previewUrl = state.photoPreviewUrls[photoId];
@@ -3421,6 +3450,7 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
     // A drawing in progress belongs to the project that was open; it must not complete in the next one.
     ++documentSelectionVersion;
     set({
+      discipline: "auto",
       hydrationStatus: "loading",
       persistenceError: null,
       persistenceRecoveryBlocked: true,
@@ -3516,6 +3546,7 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
 
       set({
         job,
+        discipline: getDiscipline(job.disciplineId).id,
         bomState,
         bomPersistenceError,
         componentInventory,
@@ -3554,10 +3585,11 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
       const photoMessages: string[] = [];
       if (job.photos.length > 0) {
         try {
-          const contents = await createBrowserPhotoStore().list();
-          const byId = new Map(contents.map((content) => [content.id, content]));
+          const photoStore = createBrowserPhotoStore();
           for (const photo of job.photos) {
-            const result = await verifyPhotoContent(byId.get(photo.id) ?? null, photo);
+            const storedPhoto = await (photoStore.getOrMigrateLegacy?.(job.id, photo.id, photo) ??
+              photoStore.get(job.id, photo.id, photo));
+            const result = await verifyPhotoContent(storedPhoto, photo);
             if (result.status === "ready") {
               photoPreviewUrls[photo.id] = photoContentObjectUrl(result.content);
               assetReadiness.photos[photo.id] = { state: "ready", message: null };
