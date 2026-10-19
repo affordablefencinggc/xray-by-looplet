@@ -1,4 +1,4 @@
-# X-Ray takeover handover — 2026-10-20
+# X-Ray takeover handover — 2026-10-20 (refreshed)
 
 ## Exact checkout
 
@@ -8,9 +8,17 @@ git switch codex/automatic-live-plan-trace-20261017
 git status --short
 ```
 
-This is the correct checkout and branch. Do not continue in the nested `C:\repos\xray-engine\xray-engine` directory; that is a separate duplicate Git checkout.
+This is the correct checkout and branch. At refresh time, `HEAD` is `7a6004071e5a497d8251a1bb8ff8899840143e71`, 55 commits ahead of `github/codex/automatic-live-plan-trace-20261017`. These commits have not been pushed. Do not continue in the nested `C:\repos\xray-engine\xray-engine` directory; that is a separate duplicate Git checkout.
 
-The branch was at `0bc315c54b58ddd9b89061f7a460360bf27c4b03` when this handover was written. It was 54 commits ahead of `github/codex/automatic-live-plan-trace-20261017`; these local commits have not been pushed.
+## Takeover objective and next work
+
+The active objective is to complete the residential-building workflow from site preparation and underground services through earthworks, slab/foundations, framing, enclosure, fitout and closeout; map each stage, app setting and tool to searchable industry-specific A–Z IDs; and keep every project, user, industry, plan and derived model isolated. Each completed topic needs its own browser-verified evidence and a commit before any requirement is marked complete.
+
+The supplied app audit is mapped to 58 themes / 109 anchored references. Mapping is not acceptance: 61 specific acceptance gaps remain, and no row should be checked off based only on the crosswalk. The current A–Z catalogue has 375 requirements, 28 categories and 68 profiles; the supplied October 18 catalogue snapshot is older in progress states.
+
+The highest-priority continuation is the privacy/source-isolation review. A read-only scan found tracked static model/source assets and app code with fixed sample-model paths. Do not open or render source PDFs or images. Remove any customer-derived material from active app and future-work surfaces, replace test dependence with synthetic fixtures, and ensure an empty/new project cannot show another project’s model. A separate collection under `public/sources/` has not had its provenance established; do not label it customer-private or retain it as safe until reviewed. Do not rewrite Git history or force-push.
+
+After that, close the AF-02 project/source identity acceptance gap, then verify AF-01 per-sheet calibration. Preserve the 375-requirement scope unless the user explicitly changes it. Reuse the running preview; do not stop it. Every new topic should be implemented, browser-checked on laptop/desktop (no phone-specific testing), have a dedicated proof Markdown record, be committed with reviewed paths, and only then update the A–Z status.
 
 ## Commits made in this handover
 
@@ -39,6 +47,8 @@ No fresh browser run or full build was performed for the latest A–Z page or th
 
 ## Working-tree and preview cautions
 
-At handover, three tracked files remain modified: `LEDGER.json`, `LEDGER.md`, and `proof/master-plan.json`. There are 2,515 untracked paths, including 2,512 under `proof/`, plus a nested checkout and accidental/unrelated files. The proof tree contains screenshots, CDP traces, logs, backup archives and other artifacts that have not been privacy-screened for bulk staging. Do not use `git add .` or `git add -A`; stage only reviewed paths.
+At refresh, three tracked files remain modified: `LEDGER.json`, `LEDGER.md`, and `proof/master-plan.json`. They belong to a separate recovery-ledger scope and were not included in this handover commit. There are 455 untracked paths: 452 under `proof/`, plus root items `0`, `eng.traineddata`, and the nested checkout `xray-engine/`. The proof tree includes screenshots, CDP traces, logs, archives and other artifacts that have not been privacy-screened for bulk staging. Preserve them; do not use `git add .` or `git add -A`. Stage only reviewed paths.
+
+`git diff --check` passed for the remaining tracked changes at refresh time. That does not verify their meaning or provenance. No files from the remaining dirty set are included in the handover commit.
 
 The existing X-Ray preview on port 8080 is listening under node PID 58748. Leave it running; do not kill the process to start another server.
