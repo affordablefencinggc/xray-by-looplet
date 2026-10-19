@@ -1,5 +1,36 @@
 # X-Ray branch and checkout map — reconciled 2026-10-20
 
+## Current refresh — 2026-10-20 09:28 Australia/Brisbane
+
+This refresh is the current snapshot; the sections below preserve the earlier measurement for history.
+
+### Canonical checkout and active branches
+
+- `C:\repos\xray-engine` is the canonical app checkout and the source of the live app on port 8080 (PID 58748; the process command line runs Vite from this path).
+- Current branch: `codex/automatic-live-plan-trace-20261017`, HEAD `812d9f3bc7f613408b369492e96afc4a8b9c3a4d` (`crosswalk-extension-scope-tests-20261020`). Its configured private GitHub upstream is `04f967772aedfe67d26f14e66217fd863d07ea61`: **81 commits ahead, 0 behind**. It has not been pushed.
+- Canonical working tree: 3 modified tracked files (`LEDGER.json`, `LEDGER.md`, `proof/master-plan.json`) and 2,747 untracked paths; 52,546 ignored files are present. These local files were preserved. The large proof collection is not disposable build output.
+- The canonical repository has two local branches and two registered worktrees: the active Codex branch above and `claude/scene-render-3js-20261017` at `e9de1bfd`. Both branch pointers are in use.
+- Private GitHub currently advertises three heads: Claude scene `e9de1bfd`, Codex live trace `04f96777`, and Codex ledger `0af25991`. Dry-run remote-prune checks on canonical `github` and `origin`, standalone-ledger `github`, legacy `origin`, and nested-clone `origin` found **no stale remote-tracking refs**. Dry-run worktree-prune checks on canonical and legacy repositories found **no stale worktree registrations**.
+- Current history comparisons are 127 canonical-only commits and 42 Claude-only commits; canonical-to-ledger is 127 canonical-only and 48 ledger-only commits. Both are divergent work lines with unfinished local changes; neither should be merged or removed as housekeeping.
+
+### Other X-Ray checkouts and why they stay
+
+| Checkout | Current branch / HEAD | Working tree | Disposition |
+| --- | --- | --- | --- |
+| `az-web-bundle-r2\xray-scene-render-claude` | `claude/scene-render-3js-20261017` / `e9de1bfd` | 32 tracked edits, 16 untracked paths; 43,571 ignored files | Keep: dirty Claude worktree; upstream tip matches, but local edits are unfinished. |
+| `az-web-bundle-r2\xray-claude-standalone` | `codex/xray-ledger-completion-20261018` / `0af25991` | 49 tracked edits, 169 untracked paths; 43,382 ignored files | Keep: separate dirty ledger checkout; branch tip matches its upstream. |
+| `az-web-bundle-r2\xray-app` | `main` / `3e0d027e` | Clean; 35,821 ignored files | Keep as parent repository for the legacy worktrees. |
+| `az-web-bundle-r2\xray-integration-trial` | `integration/trial-20261016` / `bfffb899` | Clean; 43,408 ignored files | Keep: 64 commits beyond legacy `main`; its tip is not in the canonical repository’s Git objects. |
+| `az-web-bundle-r2\xray-integration-verified-20261016` | `integration/verified-20261016` / `87b68543` | One untracked `scripts/scene-render/render.html`; 43,129 ignored files | Keep: branch history is an ancestor of canonical; preserve the unresolved artifact. |
+| `az-web-bundle-r2\xray-recovery-claude-port` | `claude/dxf-view-hookup` / `2ddccfc7` | One untracked `scripts/scene-render/render.html` | Keep: branch history is an ancestor of canonical; preserve the unresolved artifact. |
+| `C:\repos\xray-engine\xray-engine` | `codex/automatic-live-plan-trace-20261017` / `d011b4cf` | Clean; no untracked or ignored files | Redundant nested clone: 0 commits unique to it, 30 canonical-only commits. A deletion command was blocked by policy during this refresh, so it remains in place and excluded from the parent checkout’s status. I stopped without trying another deletion method. |
+
+The two untracked `render.html` files still have the same SHA-256, `7DDC0DCC58B758FFB9963A59EE4A84B00BD04C072B23454CB792F6FBA53DA924`; their intended destination is still unknown, so both remain untouched. `xray-app-backup-pre-git`, `xray-recovery-evidence`, and `C:\repos\xray-engine-proof-archive-20261019` are non-Git archive folders; they remain untouched and have not been re-audited.
+
+### Cleanup decision
+
+There are no stale worktree registrations or remote-tracking references to prune in the repositories checked. No work-bearing branch, checkout, or untracked artifact was deleted, reset, merged, or pushed. The only confirmed redundant tree is the nested clean clone listed above, but its physical deletion remains blocked by the command policy. The canonical line, Claude tree, ledger tree, legacy integration trial, and two unresolved scene-render artifacts are preserved. No A–Z status was changed by this refresh.
+
 This is a read-only inventory of branch heads and checkout state, plus two narrowly scoped local cleanups. The inventory was measured from the canonical checkout at `ca71db1a83218b478358ec5636765ee7ab9e169a`; this handover update will itself add a documentation-only commit afterward.
 
 ## The checkout currently serving the app
