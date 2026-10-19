@@ -1,62 +1,67 @@
-# X-Ray takeover handover — 2026-10-20
-
-This file is the current handover for continuing work in this checkout. It supersedes older checkout/count snapshots in `HANDOVER-TAKEOVER-20261020.md` where they differ. It records the state before this handover-only checkpoint is committed; the checkpoint will add one local commit and will not be pushed.
+# X-Ray A–Z takeover handover — 2026-10-20
 
 ## Exact checkout
 
 - Repository: `C:\repos\xray-engine`
 - Branch: `codex/automatic-live-plan-trace-20261017`
-- Previous HEAD: `c15c1921450f787fc89472ec99420f495c982c60` — `checkpoint: az-snapshot-reconciliation`
-- Last application-code checkpoint recorded in the existing handover: `2f9580f019a5984fa3e0c1bc562be7258aaacf39` — `checkpoint: project-inventory-isolation`
-- Upstream: `github/codex/automatic-live-plan-trace-20261017`; before this handover checkpoint, local branch was 67 commits ahead and not behind. This work is local; no push was requested or performed.
+- Base HEAD at this handover refresh: `b998e47c7f6b1719725201c4d3c8fdfe880025f5` (`checkpoint: takeover-handover-20261020`)
+- Upstream: `github/codex/automatic-live-plan-trace-20261017`; the local branch was 68 commits ahead and 0 behind at the refresh. No push was requested or performed.
+- This document is a handover refresh only. It does not change product code or any A–Z assessment state.
 
-In PowerShell, enter the exact working copy and branch:
+In PowerShell, enter the exact working copy and verify the branch:
 
 ```powershell
 Set-Location -LiteralPath 'C:\repos\xray-engine'
 git switch 'codex/automatic-live-plan-trace-20261017'
 git status --short --branch
+git log -1 --oneline
 ```
 
-The directory is already on this branch. The command confirms it and shows the shared checkout state.
+The checkout is already on this branch. `git status` will show pre-existing shared-worktree changes listed below; preserve them and do not stage them as part of this handover.
 
-## What is committed
+## Goal and product boundaries
 
-The prior committed slice `c15c1921450f787fc89472ec99420f495c982c60` is named `az-snapshot-reconciliation`. It corrected stale historical A–Z counts in the checklist/ledger and added proof for that documentation correction. It changed no A–Z state or checkbox.
+Complete the 375-row Professional A–Z and audit crosswalk; then implement and browser-verify scoped findings in committed slices. The active industry goal is **Residential Building Code**, from decks through low-rise buildings. The user asked to work in construction order, beginning with site/boundary and setout, excavation and underground services, foundation/slab, then building upward. Project documents, industry selection, users and settings must remain isolated from one another.
 
-Evidence:
+Do not mark an A–Z requirement complete until its exact acceptance is proven in the relevant interface and that work is committed. Registry entries, crosswalk matches, code presence and synthetic evidence are not proof of implementation, engineering approval, or code compliance.
 
-- `proof/growth/2026-10-20-audit-crosswalk-acceptance/steps/SC-01p.md`
-- `proof/growth/2026-10-20-audit-crosswalk-acceptance/steps/snapshot-reconciliation-tests.log`
-- `proof/growth/2026-10-20-audit-crosswalk-acceptance/steps/snapshot-reconciliation-browser-summary.json`
-- `proof/growth/2026-10-20-audit-crosswalk-acceptance/steps/snapshot-reconciliation-browser-r1/screenshots/`
+## Current A–Z and crosswalk state
 
-The focused crosswalk suite passed 14/14. The isolated raw-CDP report interaction check passed 21/21 operations at 1280×800 and 1024×768 with zero browser/cleanup errors. It checked the 375-row denominator, exact `A-01` search, `IND-39` filter, verified filter, reset and tablet overflow. Its run recorded `sourceTreeClean: false`; use it as rendered report-interaction proof only, not as a clean-source binding or proof of product capability. Screenshots were inspected. The existing preview on port 8080 was not stopped or replaced.
+- Catalogue: **375 requirements**, **28 categories**, **68 industry profiles**.
+- Assessment states: **10 verified/checked**, **98 partial**, **234 gap**, **19 dependency-blocked**, **1 failed**, **13 not-assessed**, **0 in-progress**.
+- Audit crosswalk: **53 actionable findings plus 5 strengths**, **109 positional references**, **96 direct links**, **328 related links**, **61 uncovered acceptance gaps**, and **29 actionable findings without a direct A–Z link**.
+- `XRAY.EXT.001` is a separate extension and is not part of the 375-row denominator.
+- Residential Building is profile `IND-39`; its 26-stage registry is a planning sequence, not evidence that those capabilities are implemented.
 
-Previous handover evidence for the application-code checkpoint is in `proof/growth/2026-10-20-project-inventory-isolation/SC-03l/SC-03l-project-inventory-isolation.md`.
+The entire index is present, but the audit-to-A–Z mapping is not fully closed: 61 acceptance gaps remain and 29 actionable findings have no direct A–Z link. Keep those counts visible; do not present the A–Z as fully verified.
 
-## Current A–Z and audit coverage
+## Read-only crosswalk reviews and recommended next work
 
-- Catalogue/index: 375 requirements, 28 categories and 68 industry profiles.
-- Assessment counts: 10 verified/checked, 98 partial, 234 gap, 19 dependency-blocked, 1 failed, 13 not-assessed, 0 in-progress.
-- Audit crosswalk: 53 actionable findings plus 5 strengths; 109 positional references; 96 direct links, 328 related links, 61 uncovered acceptance gaps, and 29 actionable findings with no direct A–Z link.
-- `XRAY.EXT.001` is separate from the 375-row A–Z denominator.
-- Residential Building is profile `IND-39`, covering the requested residential scope from decks through low-rise buildings. Its 26-stage registry is planning data, not proof that those capabilities are implemented.
+Three parallel read-only reviews covered AF-01 through AF-58. They changed no files or statuses. Apply the strict relation rule in `planning/professional-coverage/audit-crosswalk-relations.mjs`: **direct** means the full acceptance materially covers the finding; **related** means adjacent scope only.
 
-Three parallel read-only criteria audits reviewed AF-01 through AF-58 against the current catalogue/checklist. They changed no files or A–Z states and ran no tests. Main review candidates for the next crosswalk decision are:
+Key corrections/cautions from the reviews:
 
-- Possible direct addition: `AF-30 → E-03` for versioned price-book revisions.
-- Potentially too-broad direct links to re-evaluate: `AF-04 → T-15`; `AF-11 → K-05/T-15`; `AF-35 → Q-05/Q-06/Q-07`; `AF-36 → Q-05/Q-09`.
-- Possible omitted related links: `AF-02 → B-04`; `AF-08 → D-01`.
-- No other safe related-to-direct promotions were identified under the strict requirement that a direct link must cover the full acceptance criterion. Most remaining findings have specific uncovered clauses. The audit reports are in the current conversation; they have not been written into source/proof files or committed. Treat each candidate as needing local verification and Jev review before changing the crosswalk.
+- `AF-04 → T-15` should be related, not direct. T-15 is classification of measured items; it does not reconcile missing, fragmented or unclassified geometry across drawing views. Keep cross-view reconciliation uncovered until an acceptance criterion covers it.
+- `AF-11 → K-05/T-15` are related under the combined finding. `T-06` is the closest row for reclassification, but its current acceptance does not require accurate component identity and separate trade/work-package classification or prohibit misleading labels.
+- `AF-30 → E-03` should remain related. E-03 covers price-book versioning, only one clause of AF-30; tax and general allowance line items remain uncovered.
+- `AF-35 → Q-05/Q-06/Q-07` should be related. Those rows cover specific checks, not a general active-project review that reports missing evidence, source conflicts and unresolved decisions.
+- `AF-36` has direct `Q-05/Q-09`, but the user-managed local rules library with jurisdiction, edition and effective-date versioning remains uncovered. No safe direct promotion was identified.
+- For `AF-38`, the existing `X-10/X-12` links cover permission/rejection only; active project and source identity binding remains uncovered.
+- For AF-41–50 and AF-52–58, individual survey, services, geometry, evidence, fitout and handover requirements do not by themselves prove the full staged construction sequence, per-piece counts, stage persistence or assistant non-obstruction. Keep the specific uncovered clauses until exact acceptance and behavior exist.
+- Possible omitted related links `AF-02 → B-04` and `AF-08 → D-01` still need local verification before changing the relations file.
 
-## Current product boundary and next work
+Residential Building next-slice candidate: review whether the existing `F-06` authorized-hold acceptance should explicitly require current, source/revision-bound service information and responsible-party review before the excavation stage (`RBL.STG.008` before `RBL.STG.009`). Any wording must say the app records evidence and the external authorized decision; it must not infer or certify service locations or authorize excavation. `F-06` remains a gap. Existing bounded `RBL.TOP.004` synthetic browser evidence is only a service-evidence form and hold-only journey; it does not prove authorized release, route/installation sequencing, or an A–Z status change.
 
-The requested industry is Residential Building Code, from decks through low-rise buildings. Keep its workflow source- and project-bound, with distinct industry/user/settings scopes. Work in construction order: property boundary/survey/setout; site preparation and earthworks; below-ground services; footings and slab; ground structure and framing; roof and weatherproofing; external envelope; above-ground services; linings/finishes; fitout, commissioning and handover.
+## Committed evidence to resume from
 
-The current sequence implementation is limited: source-traced geometry and derived wall framing can be presented as cumulative parts; absent foundation evidence must remain empty rather than inventing a slab. There is no general automatic foundation/slab/underground-services generator for arbitrary drawings. Do not claim those stages or engineered quantities are implemented. Preserve explicit assumptions and source references. Do not tick an A–Z row until its exact acceptance is browser-proven where applicable and committed.
+- Latest pre-refresh A–Z documentation checkpoint: `c15c1921450f787fc89472ec99420f495c982c60` (`checkpoint: az-snapshot-reconciliation`). It corrected stale historical counts without changing an A–Z state or checkbox.
+- Latest recorded application-code checkpoint: `2f9580f019a5984fa3e0c1bc562be7258aaacf39` (`checkpoint: project-inventory-isolation`).
+- Crosswalk checkpoint: `ea040123` (`checkpoint: audit-crosswalk-acceptance-coverage`), followed by `683f2450` (`checkpoint: audit-crosswalk-proof-handover`).
+- Snapshot reconciliation proof: `proof/growth/2026-10-20-audit-crosswalk-acceptance/steps/SC-01p.md`, `snapshot-reconciliation-tests.log`, `snapshot-reconciliation-browser-summary.json`, and `snapshot-reconciliation-browser-r1/screenshots/`.
+- The committed focused crosswalk suite reported 14/14 passing. The isolated report browser run reported 21/21 interactions at 1280×800 and 1024×768, with zero browser/cleanup errors. It checked the 375-row count, `A-01` search, `IND-39` filter, verified filter, reset and tablet overflow. Its report said `sourceTreeClean: false`; treat it only as report-interaction proof, not proof of product capability or clean-source binding. Screenshots were inspected.
+- No tests were run for this handover refresh. No product-code change, full end-to-end A–Z mapping, clean-tree browser binding, production/native build, deployment, engineering approval or code-compliance determination is claimed.
 
-Start from:
+Resume with these source-of-truth files:
 
 - `proof/growth/2026-10-18-audit-to-az/LEDGER.md`
 - `proof/growth/2026-10-19-az-parallel-resourcing/foundation-next-wave/AUDIT.md`
@@ -67,17 +72,20 @@ Start from:
 - `public/industry-coverage/catalogue.json`
 - `public/industry-coverage/index.html`
 
-## Worktree boundaries
+## Shared worktree boundaries
 
-Before this handover file was created, the checkout had a clean index, these 3 modified tracked files, and 2,748 untracked paths:
+At the refresh, the index was clean, with **3 modified tracked files** and **2,748 untracked paths**:
 
-- Modified tracked: `LEDGER.json`, `LEDGER.md`, `proof/master-plan.json`.
-- Untracked: 2,745 paths under `proof/`, plus root entries `0`, `eng.traineddata`, and nested `xray-engine/`.
+- Modified tracked: `LEDGER.json`, `LEDGER.md`, `proof/master-plan.json`. Their current diffs concern a recovery-ledger status/evidence correction and document digests; they are not A–Z changes and were not included in this handover commit.
+- Untracked: **2,745 paths under `proof/`**, plus root entries `0`, `eng.traineddata`, and nested `xray-engine/`.
 
-These were not part of the `c15c1921` checkpoint and were not reviewed for ownership here. Do not discard them, stage them, or delete them as a group. The handover checkpoint stages only `HANDOVER-TAKEOVER-20261020-CURRENT.md`; recheck status after it commits. Do not use `git add -A`.
+These shared files were not reviewed for ownership or privacy. Do not stage, discard, move or delete them in bulk. In particular, inspect provenance and privacy before opening or staging any unknown proof artifact. Stage explicit paths only.
 
-## Privacy and evidence limits
+## Privacy
 
-The customer audit/catalogue copies in the user Documents folder were not opened during this handover, included, or changed. The crosswalk agents read only their assigned repository criteria/source files. No product-code change, full end-to-end A–Z mapping, clean-tree browser binding, production/native build, deployment, engineering approval, or code-compliance determination is claimed.
+Do not include or surface private customer documents, screenshots or extracted text in the app, fixtures, sample imagery or future-work displays. The supplied customer files in the user Documents folder were not opened or changed for this handover.
 
-Jev review receipt for this handover: `C:\Users\danie\.codex\reviews\xray-current-takeover-handover-20261020.receipt.json`.
+Jev review receipts for the handover refresh are stored at:
+
+- `C:\Users\danie\.codex\reviews\xray-takeover-handover-refresh-20261020-precommit.receipt.json`
+- `C:\Users\danie\.codex\reviews\xray-takeover-handover-refresh-20261020-postcommit.receipt.json`
