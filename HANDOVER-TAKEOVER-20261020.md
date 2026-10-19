@@ -1,0 +1,68 @@
+# X-Ray takeover handover — 2026-10-20
+
+## Exact checkout
+
+Repository: C:\repos\xray-engine
+Branch: codex/automatic-live-plan-trace-20261017
+Application-code baseline commit: 2f9580f019a5984fa3e0c1bc562be7258aaacf39
+Application-code checkpoint: checkpoint: project-inventory-isolation
+
+In PowerShell, enter this exact working copy and branch:
+
+    Set-Location 'C:\repos\xray-engine'
+    git switch codex/automatic-live-plan-trace-20261017
+    git status --short
+
+The commit is local; this turn did not push it. Do not run a broad reset/clean or stage everything. The checkout is not clean: 3 tracked files are modified (LEDGER.json, LEDGER.md, proof/master-plan.json), and 2,665 untracked entries remain (2,662 under proof/, plus 0, eng.traineddata, and the nested xray-engine/ directory). Those files were excluded from the checkpoint and need to be reviewed by their owner before they are staged or removed.
+
+## What this checkpoint changed
+
+Commit 2f9580f019a5984fa3e0c1bc562be7258aaacf39 records the project/inventory isolation slice and its proof.
+
+- Removed the fixed example component inventory from app initialization; the replacement inventory factory lives in a test-only fixture.
+- A new project starts with an empty inventory bound to that project's ID and no selected component.
+- Inventory load, save, live store mutation, autosave, and portable backup validation reject a foreign project ID while preserving the previous bytes and blocking unsafe autosave.
+- The former demo reset is now a confirmed action to replace the active project's inventory with an empty, project-bound inventory.
+- The bolt-count source trial saves/switches into its own project before importing the bundled public reference drawing; browser proof checks switching back and forth without cross-project documents or inventory.
+- The Components right rail waits for project hydration and shows a neutral restore state if inventory identity is not valid.
+
+Proof note and verification artifacts:
+proof/growth/2026-10-20-project-inventory-isolation/SC-03l/SC-03l-project-inventory-isolation.md
+
+Verification recorded there: typecheck pass; source suite 2,530/2,530 (0 failed, 0 skipped); 73 focused project/inventory/backup tests pass; four review-fix proof cases pass; production build pass; dev UI 22/22, isolated cross-project trial 15/15, built UI 22/22, all with zero browser errors. Desktop and mobile captures were inspected. The user preview on port 8080 remained up.
+
+## A–Z status and what is still open
+
+The A–Z index is not fully mapped or complete. The last audit found 375 requirements, 28 categories and 68 industry profiles. Crosswalk totals: 53 actionable findings and 5 strengths over 109 positional references (96 direct links, 328 related links), 61 uncovered acceptance gaps, and 29 actionable findings without a direct A–Z link.
+
+The last reviewed status register recorded 8 verified/checked, 98 partial, 249 gap, 19 dependency-blocked and 1 failed; 187 rows were explicitly deferred to Post-V1. Mapping links describe scope; they are not proof that a capability works. No A–Z checkbox or assessment was changed in the latest checkpoint.
+
+Start from these records:
+- proof/growth/2026-10-18-audit-to-az/LEDGER.md
+- proof/growth/2026-10-19-az-parallel-resourcing/foundation-next-wave/AUDIT.md
+- proof/growth/2026-10-19-az-parallel-resourcing/acceptance-reassessment/REPORT.md
+- planning/professional-coverage/audit-crosswalk-relations.mjs
+- public/industry-coverage/catalogue.json and public/industry-coverage/index.html
+
+The requested industry is Residential Building Code, from decks through low-rise buildings, not a portal-frame shed profile. Work in construction order and keep evidence IDs so a letter/number search locates each stage, setting, tool and issue.
+
+The next staged construction sequence in the crosswalk is:
+1. AF-41 — property boundary, survey/elevation review and setout.
+2. AF-42 — site preparation, excavation and earthworks.
+3. AF-43 — below-ground services.
+4. AF-44 — footings, slab preparation/recesses, reinforcement and concrete.
+5. AF-45 — ground structure and framing.
+6. AF-46 — roof and weatherproofing.
+7. AF-47 — external envelope.
+8. AF-48 — above-ground services.
+9. AF-49 — internal linings and finishes.
+
+F-15 is verified only for its narrow acceptance: source-traced parts and derived wall-framing parts remain individually identified and cumulative, while the foundation stage correctly has zero generated parts when foundation evidence is absent. It does not implement foundation geometry or the site-to-slab sequence. Current Floor Lab traces PDF walls/openings and derives framing; it has no active foundation/slab or underground-services generator. Survey DXF quantities are not joined to a renderable site/building coordinate model. Do not claim those stages or engineered quantities are implemented.
+
+For each next topic, set the acceptance and evidence IDs first, use the actual active project's sources, prove the complete user flow in browser at desktop and mobile sizes, visually inspect screenshots, then commit the topic. Update an A–Z row only when its exact acceptance is proven and that change is committed. Keep project, industry, user and settings records isolated.
+
+## Evidence limits
+
+The checks above prove only the scoped component-inventory and source-trial isolation behavior. They do not complete the broader A–Z, implement AF-41–AF-49, prove every workflow, or certify engineering/code compliance. No customer drawing was used in the isolation browser journey. No remote push or deployment was performed.
+
+Jev review receipt for this handover: `proof/growth/2026-10-20-project-inventory-isolation/SC-03l/jev-review-takeover-handover-20261020.json`.
