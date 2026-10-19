@@ -3,12 +3,29 @@
 ## Exact checkout
 
 ```powershell
-Set-Location 'C:\repos\xray-engine'
+Set-Location -LiteralPath 'C:\repos\xray-engine'
 git switch codex/automatic-live-plan-trace-20261017
-git status --short
+git status --short --branch
+git rev-parse HEAD
 ```
 
 This is the correct checkout and branch. The local feature-branch commits have not been pushed. Run `git rev-parse HEAD` and `git status -sb` for the current commit and remote divergence. Do not continue in the nested `C:\repos\xray-engine\xray-engine` directory; that is a separate duplicate Git checkout.
+
+## Current takeover snapshot — 2026-10-20
+
+At the start of this update, the application source had no uncommitted changes. Prior implementation checkpoints were committed at `5259caa2e5599f44dd80815fe10c4551218df926`, with 59 commits ahead of `github/codex/automatic-live-plan-trace-20261017` and none behind. This checkpoint adds the handover and a privacy-screened A–Z browser proof package only; the branch remains unpushed. Recent residential-building workflow commits are `cc06d0df` (RBL-TOP-004 workflow registry and topic proof tooling), `7fdf259a` (SWMS citation clarification), and `d011b4cf` (code citation link). Read their full messages with `git log --oneline -15` after checkout.
+
+The shared worktree also contains an unrelated, unfinished recovery-ledger diff in exactly three tracked files: `LEDGER.json`, `LEDGER.md`, and `proof/master-plan.json`. More than 2,500 files are untracked, mainly iterative proof artifacts; the remainder includes `0`, `eng.traineddata`, and a nested `xray-engine/` checkout. These were not swept into feature commits because the proof set has not been privacy-screened and the recovery-ledger diff is a separate scope. Preserve them while taking over; do not run `git add .` or `git add -A`.
+
+Fresh A–Z desktop browser verification completed on 2026-10-20 in an isolated preview created from this same checkout: Fast CDP **29/29 operations passed, 0 browser errors**. It rendered all **375/375** requirements and all **68** profile options/records; roof search, profile selection, category/state filtering, reset, and A/R/Z navigation were exercised. The committed proof note, four inspected screenshots, and replay scenario are in `proof/growth/2026-10-20-audit-to-az/`. This verified the index UI interactions only; it did not accept the audit gaps or change any A–Z status. The runner used a temporary 8091 preview because its guarded mode will not attach to the existing wildcard-bound 8080 preview; it stopped its own preview and left the user preview alone.
+
+For a one-line PowerShell checkout from another directory, use:
+
+```powershell
+Set-Location -LiteralPath 'C:\repos\xray-engine'; git switch codex/automatic-live-plan-trace-20261017
+```
+
+After switching, use `git rev-parse HEAD` and `git status --short --branch` to see the exact current handover commit and the preserved dirty set. The existing preview on port 8080 belongs to this checkout and was confirmed listening during this refresh; leave it running.
 
 ## Takeover objective and next work
 
