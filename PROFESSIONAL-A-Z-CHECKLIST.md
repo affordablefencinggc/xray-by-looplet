@@ -12,7 +12,7 @@ Delivery states: not-assessed → gap / partial / in-progress / failed / depende
 
 ## Assessment status, updated 2026-10-19
 
-Every one of the 375 rows now carries a state and its reasoning. No row is left not-assessed. The assessment read shipping source code rather than earlier ledger claims, and where a ledger and the code disagreed, the code decided.
+The 375 rows carry reviewed states where current row-level evidence supports one. Fourteen document-register rows are explicitly not-assessed because their current code-and-proof rationale is absent from the active assessment; historical notes are not being treated as current proof. Those rows need fresh review before they can be called gaps, partial, or verified.
 
 | State | Rows | Meaning |
 |---|---|---|
@@ -20,7 +20,8 @@ Every one of the 375 rows now carries a state and its reasoning. No row is left 
 | partial | 98 | Real implementation with executed proof, and a named remaining boundary. |
 | dependency-blocked | 19 | Cannot progress until an external dependency exists, chiefly an account service or a live search credential. |
 | failed | 1 | Attempted and not achieved: Q-13 installed-app verification. |
-| gap | 249 | Not implemented. Nothing to assess until the capability is built. |
+| gap | 235 | The assessed capability is not implemented to its stated acceptance. |
+| not-assessed | 14 | Current row-specific assessment evidence is missing; no implementation state is inferred. |
 
 Reading these numbers correctly matters more than the numbers. A gap is an honest absence, not a defect, and 13 whole categories are gaps because X-Ray holds discipline labels rather than engineering engines: G geospatial, H services, J programme, K libraries, L landscape, M manufacturing, N electrical, O operations, S structural, W whole-life, Y specialist assets, and the two added on 2026-09-11, SO set-out and PH phasing. Naming a trade in a takeoff category never constitutes a solver for it.
 
@@ -28,7 +29,7 @@ The 98 partial rows are where the product actually is. They are concentrated in 
 
 Reconciliation note, 2026-10-18: the prior 2026-09-19 headline of **116 / 375 coverage** did not match the item-level assessment. The 375 rows and the supplied catalogue showed **104 / 375 state coverage = 6 verified + 98 partial**, with 251 gaps, 19 dependency-blocked and 1 failed. E-08 and E-11 moved gap → **partial** with [explicit remaining boundaries](proof/growth/2026-09-19-sc10-qs-rate-delta/AZ-PARTIAL-ASSESSMENT.md); neither was ticked. Historical headlines 108/375 (6+102) and 114/375 (6+108) were earlier summaries. Closeout evidence lives in [XRAY-PRODUCTION-CLOSEOUT-LEDGER.md](XRAY-PRODUCTION-CLOSEOUT-LEDGER.md). SC-10 update, 2026-09-20: [297/297 development-browser PASS](proof/growth/2026-09-20-sc10-use-measured/steps/SC10-USE-MEASURED-01.md) proves explicit exact-measured copy without silent rounding, and SC-10 is `[[done]]`. SC-11 is now `[[done]]` for [mounted download/SHA-256 reopen and explicit restore, 379/379 PASS](proof/growth/2026-09-20-sc11-mounted-package/steps/SC11-MOUNTED-03.md), with [actual five-page PDF readback, 47/47 PASS](proof/growth/2026-09-20-sc11-mounted-package/steps/SC11-PDF-04.md). This does not promote any catalogue row or count. SC-09 stays `[[partial]]`; IND-38 has not passed a full working-day qualification. Historical failures remain preserved; legacy PDF-renderer compatibility and production/native/deployment qualification are not claimed.
 
-Current reconciliation, 2026-10-19: **106 / 375 state coverage = 8 verified + 98 partial**; gaps 249, dependency-blocked 19, failed 1. D-09 moved from gap to verified after the scoped drawing-revision acceptance was tested and reviewed. T-01 passed its synthetic upload → rotate → calibrate → measure → reload journey and was checked in SC-04e. T-10 has since passed its live source-region acceptance and was checked in SC-04c. Q-14 and Z-12 were reassessed below from their stated acceptance criteria and moved from stale `verified` labels to `partial`; they remain unticked.
+Current reconciliation, 2026-10-19: **106 / 375 state coverage = 8 verified + 98 partial**; gaps 235, dependency-blocked 19, failed 1, not-assessed 14. D-09 moved from gap to verified after the scoped drawing-revision acceptance was tested and reviewed. T-01 passed its synthetic upload → rotate → calibrate → measure → reload journey and was checked in SC-04e. T-10 has since passed its live source-region acceptance and was checked in SC-04c. Q-14 and Z-12 were reassessed below from their stated acceptance criteria and moved from stale `verified` labels to `partial`; they remain unticked. D-01–D-08 and D-10–D-15 require fresh row-specific review before assigning an implementation state.
 
 **8 rows carry a verified state, and 8 rows are ticked:** `B-01`, `B-07`, `B-10`, `D-09`, `Q-03`, `T-01`, `T-10`, and `T-13`. B-01 and B-07 have built-browser lifecycle proof, B-10 has protected replacement integrity proof (2026-09-11), D-09 has the scoped revision-register evidence recorded below, Q-03 has current UI evidence with matching code, test, build and inspected captures, T-01 has the synthetic rotated-sheet calibration journey in SC-04e, T-10 has the live source-region proof in SC-04c, and T-13 has a live synthetic CSV download/reopen plus detail-to-rounded-total evidence. Q-14's full state distinction and Z-12's dependency-change reopening remain open and unchecked.
 
@@ -735,19 +736,19 @@ Verified scoped U-03/D-15 follow-up: caption in the next row, compact tools with
 
 HVAC IND-30 update (2026-09-20): declared straight/wrap quantities, multi-zone duct review and sealed commissioning drafts qualified on DANS1 (2058 tests, dev 76/76, built 99/99). Pipe/fitting engineering, reviewed/issued commissioning and the development reload remain open. Per-step proof: proof/growth/2026-09-20-hvac-portion4/steps/SC12-STRAIGHT-WRAP-04.md, SC13-NETWORK-05.md, SC14-SCHEDULES-06.md.
 
-- [ ] **D-01 Roof repair evidence** State: gap
+- [ ] **D-01 Multi-file and multi-page import** — Current row-specific assessment evidence is missing; re-review implementation and acceptance before assigning a state. State: not-assessed (review reset 2026-10-19).
 
-- [ ] **D-02 Evidence removed** State: gap
-- [ ] **D-03 Evidence removed** State: gap
-- [ ] **D-04 Evidence removed** State: gap
-- [ ] **D-05 Evidence removed** State: gap
-- [ ] **D-06 Evidence removed** State: gap
-- [ ] **D-07 Evidence removed** State: gap
-- [ ] **D-08 Evidence removed** State: gap
+- [ ] **D-02 Sheet names and numbers** — Current row-specific assessment evidence is missing; re-review implementation and acceptance before assigning a state. State: not-assessed (review reset 2026-10-19).
+- [ ] **D-03 Add and duplicate drawing sheets** — Current row-specific assessment evidence is missing; re-review implementation and acceptance before assigning a state. State: not-assessed (review reset 2026-10-19).
+- [ ] **D-04 Remove with impact preview** — Current row-specific assessment evidence is missing; re-review implementation and acceptance before assigning a state. State: not-assessed (review reset 2026-10-19).
+- [ ] **D-05 Restore removed sheets** — Current row-specific assessment evidence is missing; re-review implementation and acceptance before assigning a state. State: not-assessed (review reset 2026-10-19).
+- [ ] **D-06 Reorder and group sheets** — Historical scoped evidence exists, but current row-specific acceptance must be revalidated. State: not-assessed (review reset 2026-10-19).
+- [ ] **D-07 Title blocks and templates** — Current row-specific assessment evidence is missing; re-review implementation and acceptance before assigning a state. State: not-assessed (review reset 2026-10-19).
+- [ ] **D-08 Viewports and per-view scale** — Current row-specific assessment evidence is missing; re-review implementation and acceptance before assigning a state. State: not-assessed (review reset 2026-10-19).
 - [x] **D-09 Drawing revisions and supersession** — Old revision remains retrievable and visibly superseded. State: verified. Code: src/studio/domain.ts, src/studio/sourceDrawingRegisterModel.ts, src/studio/SourceDrawingRegister.tsx, src/studio/store.ts; Proof: proof/growth/2026-10-18-audit-to-az/evidence-sc-03c/README.md, proof/growth/2026-10-18-audit-to-az/evidence-sc-03c/browser-run-r5/browser-results.json, proof/growth/2026-10-18-audit-to-az/evidence-sc-03c/browser-run-r5/current-revision-p2.png, proof/growth/2026-10-18-audit-to-az/evidence-sc-03c/browser-run-r5/revision-register-persisted-desktop.png, proof/growth/2026-10-18-audit-to-az/evidence-sc-03c/browser-run-r5/revision-register-tablet.png, proof/growth/2026-10-18-audit-to-az/evidence-sc-03c/register-tests-20261018.log, proof/growth/2026-10-18-audit-to-az/evidence-sc-03c/backup-tests-20261018.log, proof/growth/2026-10-18-audit-to-az/evidence-sc-03c/typecheck-20261018.log, proof/growth/2026-10-18-audit-to-az/evidence-sc-03c/web-build-20261018.log, proof/growth/2026-10-18-audit-to-az/evidence-sc-03c/web-build-smoke-20261018.json.
-- [ ] **D-10 Evidence removed** State: gap
-- [ ] **D-11 Evidence removed** State: gap
-- [ ] **D-12 Evidence removed** State: gap
-- [ ] **D-13 Evidence removed** State: gap
-- [ ] **D-14 Evidence removed** State: gap
-- [ ] **D-15 Evidence removed** State: gap
+- [ ] **D-10 Revision overlay and slip-sheeting** — Current row-specific assessment evidence is missing; re-review implementation and acceptance before assigning a state. State: not-assessed (review reset 2026-10-19).
+- [ ] **D-11 OCR and sheet indexing** — Current row-specific assessment evidence is missing; re-review implementation and acceptance before assigning a state. State: not-assessed (review reset 2026-10-19).
+- [ ] **D-12 Cross-sheet references and hyperlinks** — Current row-specific assessment evidence is missing; re-review implementation and acceptance before assigning a state. State: not-assessed (review reset 2026-10-19).
+- [ ] **D-13 Batch printing and issue sets** — Current row-specific assessment evidence is missing; re-review implementation and acceptance before assigning a state. State: not-assessed (review reset 2026-10-19).
+- [ ] **D-14 Bookmarks and saved views** — Historical scoped evidence exists, but current row-specific acceptance must be revalidated. State: not-assessed (review reset 2026-10-19).
+- [ ] **D-15 Visual and vector revision delta** — Current row-specific assessment evidence is missing; re-review implementation and acceptance before assigning a state. State: not-assessed (review reset 2026-10-19).

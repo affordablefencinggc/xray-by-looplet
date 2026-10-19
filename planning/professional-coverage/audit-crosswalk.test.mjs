@@ -136,7 +136,7 @@ test("the current catalogue source contains the counts used by the generated Aâ€
 
 test("checklist summary counts match the item-level reviewed states", () => {
   const summary = new Map(
-    [...checklistText.matchAll(/^\| (verified|partial|dependency-blocked|failed|gap) \| (\d+) \|/gm)]
+    [...checklistText.matchAll(/^\| (verified|partial|dependency-blocked|failed|gap|not-assessed) \| (\d+) \|/gm)]
       .map(([, state, count]) => [state, Number(count)]),
   );
   const actual = new Map();
@@ -151,7 +151,7 @@ test("current checklist reconciliation prose matches assessed states and checked
   const requirementCount = reviewed.rows.size;
   const stateCoverage = (stateCounts.get("verified") ?? 0) + (stateCounts.get("partial") ?? 0);
   const checkedIds = [...reviewed.rows.entries()].filter(([, row]) => row.checked).map(([id]) => id).sort();
-  const currentSummary = checklistText.match(/Current reconciliation, 2026-10-19: \*\*(\d+) \/ (\d+) state coverage = (\d+) verified \+ (\d+) partial\*\*; gaps (\d+), dependency-blocked (\d+), failed (\d+)\./);
+  const currentSummary = checklistText.match(/Current reconciliation, 2026-10-19: \*\*(\d+) \/ (\d+) state coverage = (\d+) verified \+ (\d+) partial\*\*; gaps (\d+), dependency-blocked (\d+), failed (\d+), not-assessed (\d+)\./);
   const checkedSummary = checklistText.match(/^\*\*(\d+) rows carry a verified state, and (\d+) rows are ticked:\*\* (.+)$/m);
 
   assert.ok(currentSummary, "checklist must include its current dated reconciliation");
@@ -163,6 +163,7 @@ test("current checklist reconciliation prose matches assessed states and checked
     stateCounts.get("gap") ?? 0,
     stateCounts.get("dependency-blocked") ?? 0,
     stateCounts.get("failed") ?? 0,
+    stateCounts.get("not-assessed") ?? 0,
   ]);
   assert.ok(checkedSummary, "checklist must state the current verified and checked row totals");
   assert.equal(Number(checkedSummary[1]), stateCounts.get("verified"));
@@ -187,6 +188,20 @@ test("generated crosswalk preserves catalogue requirement IDs and assessment sta
     Array.isArray(finding.relatedRequirements) &&
     Array.isArray(finding.uncovered)), true);
   assert.equal(JSON.stringify(generated.auditAlignment).includes("D-01"), false);
+});
+
+test("document rows with removed assessment rationale stay not-assessed until fresh row-specific review", () => {
+  const generatedItems = generated.categories.flatMap((category) => category.items);
+  const documentItems = new Map(generatedItems.filter((item) => item.id.startsWith("D-")).map((item) => [item.id, item]));
+  for (const id of [...Array.from({ length: 8 }, (_, i) => `D-${String(i + 1).padStart(2, "0")}`), ...Array.from({ length: 6 }, (_, i) => `D-${String(i + 10).padStart(2, "0")}`)]) {
+    const item = documentItems.get(id);
+    assert.equal(item?.state, "not-assessed", `${id} must not be reported as a gap without current row-specific evidence`);
+    assert.equal(item?.checked, false, `${id} stays unchecked pending fresh acceptance evidence`);
+    assert.equal(item?.name, categories.find((category) => category.id === "D")?.items.find((candidate) => candidate.id === id)?.name);
+    assert.match(documentItems.get(id)?.assessmentText ?? "", /review reset 2026-10-19/i);
+  }
+  assert.ok(reportHtml.includes("14</strong><span>Not assessed</span>"));
+  assert.doesNotMatch(checklistText, /\*\*D-\d{2} Evidence removed\*\*/);
 });
 
 test("Aâ€“Z requirement and profile IDs stay aligned across JSON, CSV, and HTML", () => {
