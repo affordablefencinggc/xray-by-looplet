@@ -352,7 +352,8 @@ function createStudio(host: HTMLDivElement, onStatus: (s: Status) => void): Floo
   return api;
 }
 
-export function FloorConstructionStudio() {
+/** Explicitly authored sample only; the project Floor Lab route never mounts this model. */
+export function IllustrativeFloorConstructionDemo() {
   const host = useRef<HTMLDivElement>(null),
     api = useRef<FloorApi | null>(null);
   const [status, setStatus] = useState<Status>({

@@ -1,4 +1,4 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { FloorConstructionStudio } from "@/studio/FloorConstructionStudio";
+import { ProjectFloorLab } from "@/studio/ProjectFloorLab";
 
-export const Route = createFileRoute("/floor-lab")({ component: FloorConstructionStudio });
+export const Route = createFileRoute("/floor-lab")({ component: ProjectFloorLab });
