@@ -1,0 +1,132 @@
+{
+  "utc": "2026-10-19T04:24:43.012847+00:00",
+  "request_sha256": "f0d97a6f48483ced8333d9de0bd0299f0fffdf02f8b4381e87b90cd3ce25f8e0",
+  "request": {
+    "model": "jev-latest",
+    "state": {
+      "proposed_reply": "Completed and committed the per-sheet calibration and drawing-revision lineage topic as e8c56f580e680dd480f7786a1608950710856f23 (calibration-revision-lineage-gate) on codex/automatic-live-plan-trace-20261017. Measure and Takeoff now show the drawing/revision identity and the calibration source; registered stale, unconfirmed, hash-mismatched, and ambiguous drawing issues plus unresolved scale conflicts pause calibration, measurement, sketching, and source-linked quantities. Verification: all 2,429 source tests passed; typecheck and the no-migration build:dev passed; an isolated synthetic browser run passed 13/13 operations with zero browser or cleanup errors at desktop and phone sizes. The browser fixture contains drawing metadata only, not plan bytes. The related AF-01 finding remains open because all-surface acceptance is incomplete; no Professional A\u2013Z checkbox changed. A production deployment build was not independently verified. Existing unrelated LEDGER.md and LEDGER.json edits were left untouched.",
+      "evidence": {
+        "commit": {
+          "sha": "e8c56f580e680dd480f7786a1608950710856f23",
+          "checkpoint": "calibration-revision-lineage-gate",
+          "branch": "codex/automatic-live-plan-trace-20261017"
+        },
+        "implementation": "src/studio/calibrationRevision.ts resolves revision lineage by active document ID and exact SHA-256; it reports unregistered sources without inventing revision metadata and fails closed for missing identity, ambiguity, hash mismatch, unconfirmed revision, and non-current issue. Calibration locking, Measure/Sketch UI, run/gate/sketch/area quantities, CalibrationPanel, and Takeoff rows use this context. Conflicts have an explicit stop reason. Source files and focused regression cases are in the committed diff.",
+        "tests": {
+          "command": "npm run test:src",
+          "batches": 7,
+          "passed": 2429,
+          "failed": 0,
+          "skipped": 0,
+          "log": "proof/growth/2026-10-19-calibration-lineage/checks-r1/test-src.log",
+          "typecheck": "npm run typecheck exited 0; proof/growth/2026-10-19-calibration-lineage/checks-r1/typecheck.log"
+        },
+        "build": "npm run build:dev exited 0; this no-migration Vite build is logged at proof/growth/2026-10-19-calibration-lineage/checks-r3/build-dev.log. npm run build was not run because its script also invokes db:migrate.",
+        "browser": {
+          "run": "calibration-lineage-r6",
+          "operations": "13/13",
+          "errors": 0,
+          "cleanupErrors": 0,
+          "desktop": "1280x800",
+          "phone": "390x844",
+          "phoneHorizontalOverflow": false,
+          "result": "proof/growth/2026-10-19-calibration-lineage/browser-r6/browser-results.json",
+          "desktopCapture": "proof/growth/2026-10-19-calibration-lineage/browser-r6/superseded-issue-desktop.png",
+          "phoneCapture": "proof/growth/2026-10-19-calibration-lineage/browser-r6/superseded-issue-mobile.png"
+        },
+        "scopeLimit": "The browser fixture uses synthetic active revision A and registered current revision B. It has no source-plan bytes; the visual proof is of lineage/status, while tests cover quantity and calibration gates. AF-01 remains open and no Professional A\u2013Z row is checked.",
+        "diffCheck": "git diff --cached --check exited 0 before commit; proof/growth/2026-10-19-calibration-lineage/checks-r4/diff-check.log",
+        "workingTree": "Post-commit tracked changes are only the pre-existing unstaged LEDGER.md and LEDGER.json edits."
+      }
+    },
+    "questions": {
+      "accuracy": {
+        "type": "choice",
+        "criteria": {
+          "approve": "The proposed reply accurately describes the implementation, commit, tests, browser proof, and limits.",
+          "revise": "A claim is inaccurate, overstated, or materially incomplete; specify what to change.",
+          "insufficient_evidence": "The supplied evidence cannot establish whether the claims are accurate."
+        },
+        "instructions": "Check the implementation summary and the cited test/build/browser evidence. Do not infer behavior beyond the supplied facts."
+      },
+      "coverage": {
+        "type": "choice",
+        "criteria": {
+          "approve": "The reply distinguishes this completed slice from the broader open AF-01 finding and correctly leaves the A\u2013Z checkbox unchanged.",
+          "revise": "The stated scope or remaining coverage is misleading; identify the correction.",
+          "insufficient_evidence": "The supplied evidence does not establish which parts of the finding remain open."
+        },
+        "instructions": "Assess whether the scope boundary and open status are explicit and defensible."
+      },
+      "evidence": {
+        "type": "choice",
+        "criteria": {
+          "approve": "The numeric test/build/browser claims match the included records and the synthetic fixture limitation is stated.",
+          "revise": "A count, viewport, browser result, or proof claim does not match its record; specify the discrepancy.",
+          "insufficient_evidence": "The records are inadequate to verify one or more claims; identify what is missing."
+        },
+        "instructions": "Check each quantitative and visual-proof statement against the supplied evidence fields and paths."
+      },
+      "actionability": {
+        "type": "choice",
+        "criteria": {
+          "approve": "The proposed reply clearly names the committed topic and checkpoint, gives concise verification, and states meaningful next boundaries.",
+          "revise": "The reply needs a specific clarity or actionability change; describe it.",
+          "insufficient_evidence": "There is not enough context to judge the delivery."
+        },
+        "instructions": "Review the proposed reply as a user-facing progress update; do not recommend unrelated work."
+      }
+    }
+  },
+  "status": "response_received",
+  "approved": true,
+  "response": {
+    "model": "jev-1.13.0",
+    "answers": {
+      "accuracy": {
+        "type": "choice",
+        "choice": "approve",
+        "confidence": 0.88,
+        "probabilities": {
+          "approve": 0.92,
+          "revise": 0.08,
+          "insufficient_evidence": 0.0
+        }
+      },
+      "coverage": {
+        "type": "choice",
+        "choice": "approve",
+        "confidence": 1.0,
+        "probabilities": {
+          "approve": 1.0,
+          "revise": 0.0,
+          "insufficient_evidence": 0.0
+        }
+      },
+      "evidence": {
+        "type": "choice",
+        "choice": "approve",
+        "confidence": 0.91,
+        "probabilities": {
+          "approve": 0.94,
+          "revise": 0.04,
+          "insufficient_evidence": 0.02
+        }
+      },
+      "actionability": {
+        "type": "choice",
+        "choice": "approve",
+        "confidence": 0.35,
+        "probabilities": {
+          "approve": 0.57,
+          "revise": 0.43,
+          "insufficient_evidence": 0.0
+        }
+      }
+    },
+    "usage": {
+      "input_tokens": 1806,
+      "output_tokens": 176
+    }
+  }
+}
