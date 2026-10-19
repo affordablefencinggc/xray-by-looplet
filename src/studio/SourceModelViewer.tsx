@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import type { PresentationModel, PresentationPart } from "./sourceModel.ts";
@@ -11,9 +11,11 @@ type Props = {
   message?: string | null;
   mode?: "components" | "plan-trace" | "framing";
   modelRevision?: string | number;
+  /** When supplied, only these part identities are visible and selectable. */
+  visibleNodeIds?: readonly string[];
 };
 
-type InstanceGroup = { mesh: THREE.InstancedMesh; edges: THREE.LineSegments; parts: PresentationPart[]; color: string; selectedColor: string };
+type InstanceGroup = { mesh: THREE.InstancedMesh; edges: THREE.LineSegments; parts: PresentationPart[]; edgePositions: Float32Array; color: string; selectedColor: string };
 type DirectMeshGroup = { meshes: THREE.Mesh[]; edges: THREE.LineSegments[]; parts: PresentationPart[]; color: string; selectedColor: string };
 type SceneControls = {
   setView: (view: "plan" | "iso") => void;
@@ -25,11 +27,12 @@ type SceneControls = {
 const TYPE_COLOR_TOKENS = ["--color-model-part-one", "--color-model-part-two", "--color-model-part-three"];
 
 /** Interactive, source-bound CAD component view; it does not invent missing parts. */
-export function SourceModelViewer({ model, planName, message, mode = "components", modelRevision }: Props) {
+export function SourceModelViewer({ model, planName, message, mode = "components", modelRevision, visibleNodeIds }: Props) {
   const hostRef = useRef<HTMLDivElement>(null);
-  const sourceModelParts = useSourceModelParts();
+  const { publish: publishSourceModelParts, clear: clearSourceModelParts } = useSourceModelParts();
   const controlsRef = useRef<SceneControls | null>(null);
   const selectedRef = useRef<string | null>(null);
+  const visibleNodeIdsRef = useRef<Set<string> | null>(null);
   const groupsRef = useRef<InstanceGroup[]>([]);
   const directGroupsRef = useRef<DirectMeshGroup[]>([]);
   const viewRef = useRef<"plan" | "iso">("iso");
@@ -41,33 +44,83 @@ export function SourceModelViewer({ model, planName, message, mode = "components
   const [search, setSearch] = useState("");
   const isPlanTrace = mode === "plan-trace";
   const isFraming = mode === "framing";
+  const visibleIdSet = useMemo(() => visibleNodeIds === undefined ? null : new Set(visibleNodeIds), [visibleNodeIds]);
+  visibleNodeIdsRef.current = visibleIdSet;
+  const visibleObjects = useMemo(
+    () => model?.objects.filter((part) => !visibleIdSet || visibleIdSet.has(part.nodeId)) ?? [],
+    [model, visibleIdSet],
+  );
 
   const selectedPart = useMemo(
-    () => model?.objects.find((part) => part.nodeId === selectedId) ?? null,
-    [model, selectedId],
+    () => visibleObjects.find((part) => part.nodeId === selectedId) ?? null,
+    [visibleObjects, selectedId],
   );
   const typeSummary = useMemo(() => {
     if (!model) return "";
-    return Object.entries(model.byType)
+    const visibleByType = new Map<string, number>();
+    for (const part of visibleObjects) visibleByType.set(part.type, (visibleByType.get(part.type) ?? 0) + 1);
+    return [...visibleByType.entries()]
       .filter(([type]) => !isFraming || type.startsWith("frame-"))
       .sort(([left], [right]) => left.localeCompare(right))
       .map(([type, count]) => `${isFraming ? framingPartLabel(type) : type} ${count}`)
       .join(" · ");
-  }, [model, isFraming]);
+  }, [model, visibleObjects, isFraming]);
   const displayPartCount = useMemo(() => {
     if (!model) return 0;
-    if (!isFraming) return model.objects.length;
-    return Object.entries(model.byType)
-      .filter(([type]) => type.startsWith("frame-"))
-      .reduce((total, [, count]) => total + count, 0);
-  }, [model, isFraming]);
+    if (!isFraming) return visibleObjects.length;
+    return visibleObjects.filter((part) => part.type.startsWith("frame-")).length;
+  }, [model, visibleObjects, isFraming]);
   const searchResults = useMemo(() => {
     const term = search.trim().toLocaleLowerCase();
     if (!term || !model) return [];
-    return model.objects.filter((part) =>
+    return visibleObjects.filter((part) =>
       `${part.type} ${part.nodeId} ${part.source.id} ${part.source.layer}`.toLocaleLowerCase().includes(term),
     ).slice(0, 20);
-  }, [model, search]);
+  }, [model, visibleObjects, search]);
+
+  const syncVisibleParts = useCallback(() => {
+    const isVisible = (id: string) => !visibleNodeIdsRef.current || visibleNodeIdsRef.current.has(id);
+    for (const group of groupsRef.current) {
+      const transform = new THREE.Object3D();
+      const positions = group.edges.geometry.getAttribute("position").array as Float32Array;
+      group.parts.forEach((part, index) => {
+        const visible = isVisible(part.nodeId);
+        const [x0, y0, z0, x1, y1, z1] = part.box;
+        transform.position.set((x0 + x1) / 2, (z0 + z1) / 2, -(y0 + y1) / 2);
+        transform.scale.set(visible ? x1 - x0 : 0, visible ? z1 - z0 : 0, visible ? y1 - y0 : 0);
+        transform.updateMatrix();
+        group.mesh.setMatrixAt(index, transform.matrix);
+        const start = index * 72;
+        if (visible) positions.set(group.edgePositions.subarray(start, start + 72), start);
+        else positions.fill(0, start, start + 72);
+      });
+      group.mesh.instanceMatrix.needsUpdate = true;
+      group.mesh.computeBoundingSphere();
+      group.edges.geometry.getAttribute("position").needsUpdate = true;
+    }
+    for (const group of directGroupsRef.current) {
+      group.parts.forEach((part, index) => {
+        const visible = isVisible(part.nodeId);
+        group.meshes[index]!.visible = visible;
+        group.edges[index]!.visible = wireframeRef.current && visible;
+      });
+    }
+    const visibleIds = [
+      ...groupsRef.current.flatMap((group) => group.parts.filter((part) => isVisible(part.nodeId)).map((part) => part.nodeId)),
+      ...directGroupsRef.current.flatMap((group) => group.parts.filter((part) => isVisible(part.nodeId)).map((part) => part.nodeId)),
+    ];
+    const canvas = hostRef.current?.querySelector("canvas");
+    if (canvas) {
+      canvas.dataset.visiblePartCount = String(visibleIds.length);
+      canvas.dataset.uniqueVisiblePartCount = String(new Set(visibleIds).size);
+    }
+    controlsRef.current?.render();
+  }, []);
+
+  useEffect(() => {
+    syncVisibleParts();
+    if (selectedId && visibleIdSet && !visibleIdSet.has(selectedId)) setSelectedId(null);
+  }, [visibleIdSet, selectedId, syncVisibleParts]);
 
   useEffect(() => { selectedRef.current = selectedId; }, [selectedId]);
   useEffect(() => {
@@ -81,9 +134,9 @@ export function SourceModelViewer({ model, planName, message, mode = "components
     setSearch("");
   }, [model?.source.sha256, modelRevision]);
   useEffect(() => {
-    if (model) sourceModelParts.publish(model, mode, modelRevision);
-    else sourceModelParts.clear();
-  }, [model, mode, modelRevision, sourceModelParts.publish, sourceModelParts.clear]);
+    if (model) publishSourceModelParts(model, mode, modelRevision);
+    else clearSourceModelParts();
+  }, [model, mode, modelRevision, publishSourceModelParts, clearSourceModelParts]);
 
   useEffect(() => {
     const host = hostRef.current;
@@ -216,11 +269,12 @@ export function SourceModelViewer({ model, planName, message, mode = "components
           const mesh = new THREE.Mesh(geometry, material);
           mesh.name = part.type;
           mesh.userData.sourceNodeId = part.nodeId;
+          mesh.visible = !visibleNodeIdsRef.current || visibleNodeIdsRef.current.has(part.nodeId);
           scene.add(mesh);
           const edgeGeometry = new THREE.EdgesGeometry(geometry);
           const edge = new THREE.LineSegments(edgeGeometry, new THREE.LineBasicMaterial({ color: groupColor }));
           edge.userData.sourceNodeId = part.nodeId;
-          edge.visible = initialWireframe;
+          edge.visible = initialWireframe && mesh.visible;
           edge.frustumCulled = false;
           scene.add(edge);
           meshes.push(mesh);
@@ -244,8 +298,9 @@ export function SourceModelViewer({ model, planName, message, mode = "components
       const normalColor = new THREE.Color(groupColor);
       parts.forEach((part, index) => {
         const [x0, y0, z0, x1, y1, z1] = part.box;
+        const visible = !visibleNodeIdsRef.current || visibleNodeIdsRef.current.has(part.nodeId);
         transform.position.set((x0 + x1) / 2, (z0 + z1) / 2, -(y0 + y1) / 2);
-        transform.scale.set(x1 - x0, z1 - z0, y1 - y0);
+        transform.scale.set(visible ? x1 - x0 : 0, visible ? z1 - z0 : 0, visible ? y1 - y0 : 0);
         transform.updateMatrix();
         mesh.setMatrixAt(index, transform.matrix);
         mesh.setColorAt(index, part.nodeId === selectedRef.current ? new THREE.Color(colorToken(host, "--color-action")) : normalColor);
@@ -275,7 +330,7 @@ export function SourceModelViewer({ model, planName, message, mode = "components
       edges.visible = initialWireframe;
       edges.frustumCulled = false;
       scene.add(edges);
-      instanceGroups.push({ mesh, edges, parts, color: groupColor, selectedColor: colorToken(host, "--color-action") });
+      instanceGroups.push({ mesh, edges, parts, edgePositions: new Float32Array(edgePositions), color: groupColor, selectedColor: colorToken(host, "--color-action") });
     });
     groupsRef.current = instanceGroups;
     directGroupsRef.current = directGroups;
@@ -314,7 +369,7 @@ export function SourceModelViewer({ model, planName, message, mode = "components
           material.colorWrite = !enabled;
           material.depthWrite = !enabled && !isGhostWall;
         });
-        for (const edge of group.edges) edge.visible = enabled;
+        for (const [index, edge] of group.edges.entries()) edge.visible = enabled && Boolean(visibleNodeIdsRef.current?.has(group.parts[index]!.nodeId) ?? true);
       }
     };
     let pendingFrame = 0;
@@ -329,6 +384,7 @@ export function SourceModelViewer({ model, planName, message, mode = "components
     };
     orbit.addEventListener("change", draw);
     controlsRef.current = { setView, fit, setWireframe: setWireframeMode, render: draw };
+    syncVisibleParts();
 
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
@@ -347,12 +403,12 @@ export function SourceModelViewer({ model, planName, message, mode = "components
       if (!hit) return;
       if (hit.instanceId === undefined) {
         const nodeId = hit.object.userData.sourceNodeId;
-        if (typeof nodeId === "string") setSelectedId(nodeId);
+        if (typeof nodeId === "string" && (!visibleNodeIdsRef.current || visibleNodeIdsRef.current.has(nodeId))) setSelectedId(nodeId);
         return;
       }
       const group = instanceGroups.find((entry) => entry.mesh === hit.object);
       const part = group?.parts[hit.instanceId];
-      if (part) setSelectedId(part.nodeId);
+      if (part && (!visibleNodeIdsRef.current || visibleNodeIdsRef.current.has(part.nodeId))) setSelectedId(part.nodeId);
     };
     renderer.domElement.addEventListener("click", selectPart);
 
@@ -391,7 +447,7 @@ export function SourceModelViewer({ model, planName, message, mode = "components
       renderer.dispose();
       renderer.domElement.remove();
     };
-  }, [model, mode]);
+  }, [model, mode, isFraming, isPlanTrace, syncVisibleParts]);
 
   useEffect(() => {
     for (const group of groupsRef.current) {
@@ -468,7 +524,7 @@ export function SourceModelViewer({ model, planName, message, mode = "components
       {isFraming && <ul className="flex basis-full flex-wrap items-center gap-x-3 gap-y-1 pt-1 text-[0.7rem]" aria-label="Framing role colour key" data-testid="framing-role-legend">
         {FRAMING_ROLE_LEGEND.map((role) => <li key={role.type} className="inline-flex items-center gap-1.5 whitespace-nowrap">
           <span className="size-2 rounded-full border border-ink/30" style={{ backgroundColor: FRAMING_ROLE_COLORS[role.type] }} aria-hidden="true" />
-          <span>{role.label} · {model.byType[role.type] ?? 0}</span>
+          <span>{role.label} · {visibleObjects.filter((part) => part.type === role.type).length}</span>
         </li>)}
       </ul>}
     </header>

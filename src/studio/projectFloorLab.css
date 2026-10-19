@@ -60,6 +60,14 @@
 .project-floor-toolbar button { min-height: 44px; padding: 8px 13px; border: 1px solid #d4d8cb; border-radius: 7px; background: #fffdf6; color: inherit; cursor: pointer; }
 .project-floor-toolbar button:hover { background: #e9e8de; }
 .project-floor-toolbar button:disabled { opacity: .55; cursor: progress; }
+.project-floor-sequence { display: grid; gap: 9px; padding: 11px 12px; border: 1px solid #d4d8cb; border-radius: 9px; background: #fffdf6; }
+.project-floor-sequence > p { margin: 0; color: #69736b; font-size: 11px; line-height: 1.5; }
+.project-floor-stage-controls { display: flex; flex-wrap: wrap; gap: 7px; }
+.project-floor-stage-controls button { min-height: 44px; padding: 7px 11px; border: 1px solid #d4d8cb; border-radius: 7px; background: #f6f3e9; color: inherit; font-size: 11px; font-weight: 600; cursor: pointer; }
+.project-floor-stage-controls button:hover:not(:disabled) { background: #e9e8de; }
+.project-floor-stage-controls button:disabled { opacity: .5; cursor: default; }
+.project-floor-stage-progress { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; color: #48534d; font-size: 10px; font-variant-numeric: tabular-nums; }
+.project-floor-stage-progress input { width: 100%; min-height: 44px; accent-color: #355f55; }
 .project-floor-loading { display: flex; align-items: center; gap: 9px; margin: 0; color: #69736b; font-size: 12px; }
 .project-floor-error,.project-floor-note { border: 1px solid #dfc5b7; border-radius: 8px; padding: 11px 13px; background: #fff9f4; color: #57372a; font-size: 12px; line-height: 1.5; }
 .project-floor-error { display: grid; gap: 4px; }
@@ -87,4 +95,6 @@
   .project-floor-main { padding: 12px 10px 16px; min-height: 65dvh; }
   .project-floor-toolbar { align-items: flex-start; }
   .project-floor-toolbar h2 { font-size: 14px; }
+  .project-floor-stage-controls { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .project-floor-stage-controls button { padding-inline: 6px; }
 }

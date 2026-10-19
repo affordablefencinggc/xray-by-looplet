@@ -1123,6 +1123,31 @@
           "code": [],
           "checked": false,
           "assessmentText": "State: gap (assessed 2026-09-10). There is no offline synchronisation, so there are no field conflicts to review. Single-profile stale-write refusal is assessed under B-12. [section 03]"
+        },
+        {
+          "id": "F-15",
+          "name": "Project-bound construction sequence",
+          "acceptance": "Source-traced and derived framing stages reveal individually identified parts in order; completed source geometry stays visible, visible counts match unique identities, and missing foundation evidence remains unresolved at zero generated parts",
+          "state": "verified",
+          "delivery": "open",
+          "evidence": [
+            "proof/growth/2026-10-19-construction-sequence/step-01-source-bound-staging/README.md",
+            "proof/growth/2026-10-19-construction-sequence/step-01-source-bound-staging/browser-r5/browser-results.json",
+            "proof/growth/2026-10-19-construction-sequence/step-01-source-bound-staging/browser-r5/04-wall-framing-complete.png",
+            "proof/growth/2026-10-19-construction-sequence/step-01-source-bound-staging/browser-r5/05-mobile-construction-steps.png",
+            "proof/growth/2026-10-19-construction-sequence/step-01-source-bound-staging/focused-tests.log",
+            "proof/growth/2026-10-19-construction-sequence/step-01-source-bound-staging/jev-review-request-r1.json",
+            "proof/growth/2026-10-19-construction-sequence/step-01-source-bound-staging/jev-review-receipt-r1.json"
+          ],
+          "code": [
+            "src/studio/floorConstructionSequence.ts",
+            "src/studio/floorConstructionSequence.test.ts",
+            "src/studio/ProjectFloorLab.tsx",
+            "src/studio/SourceModelViewer.tsx",
+            "src/studio/projectFloorLab.css"
+          ],
+          "checked": true,
+          "assessmentText": "State: verified (reviewed by Jev 2026-10-19). Code: `src/studio/floorConstructionSequence.ts`, `src/studio/floorConstructionSequence.test.ts`, `src/studio/ProjectFloorLab.tsx`, `src/studio/SourceModelViewer.tsx`, `src/studio/projectFloorLab.css`; Proof: [acceptance packet](proof/growth/2026-10-19-construction-sequence/step-01-source-bound-staging/README.md), [37/37 browser report](proof/growth/2026-10-19-construction-sequence/step-01-source-bound-staging/browser-r5/browser-results.json), [complete framing](proof/growth/2026-10-19-construction-sequence/step-01-source-bound-staging/browser-r5/04-wall-framing-complete.png), [mobile view](proof/growth/2026-10-19-construction-sequence/step-01-source-bound-staging/browser-r5/05-mobile-construction-steps.png), [2 focused tests](proof/growth/2026-10-19-construction-sequence/step-01-source-bound-staging/focused-tests.log), [Jev request](proof/growth/2026-10-19-construction-sequence/step-01-source-bound-staging/jev-review-request-r1.json), [Jev receipt](proof/growth/2026-10-19-construction-sequence/step-01-source-bound-staging/jev-review-receipt-r1.json). Scope boundary: only source-traced geometry and derived wall framing are shown; foundation, slab, services, roof and the broader sequence remain open. Display geometry is not structural design or takeoff."
         }
       ]
     },
@@ -6812,7 +6837,7 @@
       "strengths": 5,
       "references": 109,
       "directLinks": 96,
-      "relatedLinks": 328,
+      "relatedLinks": 330,
       "uncoveredGaps": 61
     },
     "findings": [
@@ -7666,6 +7691,7 @@
         "directRequirements": [],
         "relatedRequirements": [
           "F-06",
+          "F-15",
           "J-05",
           "PH-01",
           "PH-02",
@@ -7675,10 +7701,11 @@
           "T-07"
         ],
         "uncovered": [
-          "A reversible, animated, cumulative foundation-up sequence must keep completed counted pieces visible and add only the next evidence-backed stage."
+          "The full reversible, animated, cumulative foundation-up sequence remains uncovered; this slice covers source tracing and derived wall framing only."
         ],
         "requirements": [
           "F-06",
+          "F-15",
           "J-05",
           "PH-01",
           "PH-02",
@@ -8191,6 +8218,7 @@
         ],
         "relatedRequirements": [
           "E-08",
+          "F-15",
           "Q-04"
         ],
         "uncovered": [
@@ -8205,6 +8233,7 @@
           "T-07",
           "T-10",
           "E-08",
+          "F-15",
           "Q-04"
         ]
       },

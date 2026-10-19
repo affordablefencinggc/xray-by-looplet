@@ -1,0 +1,455 @@
+{
+  "schemaVersion": 1,
+  "method": "raw CDP hot-socket declarative opcode batch; fail-fast; reactive readiness",
+  "host": "Daniels",
+  "startedAt": "2026-10-19T10:52:52.876Z",
+  "completedAt": "2026-10-19T10:53:20.617Z",
+  "node": "v24.19.0",
+  "browserVersion": {
+    "protocolVersion": "1.3",
+    "product": "Chrome/155.0.8059.82",
+    "revision": "@c56fe5daef8be123f68808a4bb705ff378cd2019",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+    "jsVersion": "15.5.35.23"
+  },
+  "sourceHashes": {
+    "fast-cdp.mjs": "8a56dd9bb68c5c101768a02e92a328edb6b1458b16de70eca64153b13352d426",
+    "run-fast-cdp.ps1": "98a5af121aca4178ad0c3637ed95560354f7692da0892cca0530cf48ee78bcf6",
+    "invoke-dans1-fast-cdp.ps1": "29e174494fb34fa4acde2c8b0b8da1e82fd50945a31542f02e52bd2ca21f38e5",
+    "scenario:scenario.json": "43a5a14e6a1b28e68aef04686128bde5057395ebd7573375269c196f21115003"
+  },
+  "scenarioSha256": "43a5a14e6a1b28e68aef04686128bde5057395ebd7573375269c196f21115003",
+  "plannedOperations": 37,
+  "completedOperations": 37,
+  "elapsedMs": 27739.2415,
+  "verdict": "PASS",
+  "error": null,
+  "browserErrors": [],
+  "expectedCancellations": [],
+  "observedCancellations": [],
+  "screenshots": [
+    {
+      "eventId": "3fa9b38f-f412-48f3-bcbb-da8b8ebd8c92",
+      "context": "default",
+      "targetId": "0FF61FBC69397AFDCB39350E73EB7384",
+      "file": "01-foundation-honest-empty-stage.png",
+      "bytes": 113853,
+      "sha256": "2740d870d523a5aacbac1aad1719929996b45ae6d896c47b945f182475568d36"
+    },
+    {
+      "eventId": "98819991-10ae-4239-85e6-0c2853ff7c4d",
+      "context": "default",
+      "targetId": "0FF61FBC69397AFDCB39350E73EB7384",
+      "file": "02-source-trace-piece-by-piece.png",
+      "bytes": 104302,
+      "sha256": "5ad1358170f5c534bde891cbe8d7bb972f768bb8ec549c1f0440b040aa3e6153"
+    },
+    {
+      "eventId": "db6a93ef-d99d-45c3-b76c-5cc5c4cf3acf",
+      "context": "default",
+      "targetId": "0FF61FBC69397AFDCB39350E73EB7384",
+      "file": "03-wall-framing-piece-by-piece.png",
+      "bytes": 109527,
+      "sha256": "880d90e2605f3ab505bc1883dba7f6557bd6caa6ff13544979b49f53de282b6b"
+    },
+    {
+      "eventId": "da9d90a9-1c16-4d9b-ba23-c210948ca3c5",
+      "context": "default",
+      "targetId": "0FF61FBC69397AFDCB39350E73EB7384",
+      "file": "04-wall-framing-complete.png",
+      "bytes": 124069,
+      "sha256": "ce74a7377694d6da9c6146ddf0f551e924dad83e92145594a624dc079a4cde7e"
+    },
+    {
+      "eventId": "6d5eb3e6-936d-4fbe-a330-f6c6a1c622c6",
+      "context": "default",
+      "targetId": "0FF61FBC69397AFDCB39350E73EB7384",
+      "file": "05-mobile-construction-steps.png",
+      "bytes": 42605,
+      "sha256": "0ab770eec12b8b68da1b587d24a981c29229c9134b7ef46b1871853dd4ffd906"
+    }
+  ],
+  "cleanup": {
+    "attempted": true,
+    "disposed": [
+      "default"
+    ],
+    "errors": []
+  },
+  "receipts": [
+    {
+      "index": 0,
+      "opcode": "set",
+      "context": "viewport",
+      "elapsedMs": 266.7833,
+      "value": {
+        "width": 1440,
+        "height": 900,
+        "deviceScaleFactor": 1
+      }
+    },
+    {
+      "index": 1,
+      "opcode": "open",
+      "context": "http://127.0.0.1:8081/floor-lab",
+      "elapsedMs": 301.28489999999994,
+      "value": {
+        "frameId": "0FF61FBC69397AFDCB39350E73EB7384",
+        "url": "http://127.0.0.1:8081/floor-lab"
+      }
+    },
+    {
+      "index": 2,
+      "opcode": "wait",
+      "context": "--fn",
+      "elapsedMs": 27.896900000000073,
+      "value": true
+    },
+    {
+      "index": 3,
+      "opcode": "eval",
+      "context": "(async()=>{\n const [{useStudio},{createDefaultJob}] = await Promise.all([import('/src/studio/store.ts'),import('/src/studio/domain.ts')]);\n await useStudio.getState().hydratePersistence();\n if(useStudio.getState().job.documents.some(d=>d.source==='web')) throw Error('isolated browser profile unexpectedly contains imported project data');\n const bytes=Uint8Array.from(atob('JVBERi0xLjcKJcK1wrYKJSBXcml0dGVuIGJ5IE11UERGIDEuMjguMgoKMSAwIG9iago8PC9UeXBlL0NhdGFsb2cvUGFnZXMgMiAwIFIvSW5mbzw8L1Byb2R1Y2VyKE11UERGIDEuMjguMik+Pj4+CmVuZG9iagoKMiAwIG9iago8PC9UeXBlL1BhZ2VzL0NvdW50IDEvS2lkc1s0IDAgUl0+PgplbmRvYmoKCjMgMCBvYmoKPDwvRm9udDw8L2hlbHYgNSAwIFI+Pj4+CmVuZG9iagoKNCAwIG9iago8PC9UeXBlL1BhZ2UvTWVkaWFCb3hbMCAwIDExOTEgODQyXS9Sb3RhdGUgMC9SZXNvdXJjZXMgMyAwIFIvUGFyZW50IDIgMCBSL0NvbnRlbnRzWzYgMCBSIDcgMCBSIDggMCBSIDkgMCBSIDEwIDAgUiAxMSAwIFIgMTIgMCBSXT4+CmVuZG9iagoKNSAwIG9iago8PC9UeXBlL0ZvbnQvU3VidHlwZS9UeXBlMS9CYXNlRm9udC9IZWx2ZXRpY2EvRW5jb2RpbmcvV2luQW5zaUVuY29kaW5nPj4KZW5kb2JqCgo2IDAgb2JqCjw8L0xlbmd0aCA4Mj4+CnN0cmVhbQoKcQpCVAoxIDAgMCAxIDYwIDc4MiBUbQovaGVsdiAxNiBUZiBbPDQ3NTI0ZjU1NGU0NDIwNDY0YzRmNGY1MjIwNTA0YzQxNGU+XVRKCkVUClEKCmVuZHN0cmVhbQplbmRvYmoKCjcgMCBvYmoKPDwvTGVuZ3RoIDY4Pj4Kc3RyZWFtCgpxCkJUCjEgMCAwIDEgNjAgNzYwIFRtCi9oZWx2IDEyIFRmIFs8NTM0MzQxNGM0NTIwMzEzYTM1MzA+XVRKCkVUClEKCmVuZHN0cmVhbQplbmRvYmoKCjggMCBvYmoKPDwvTGVuZ3RoIDEzNC9GaWx0ZXIvRmxhdGVEZWNvZGU+PgpzdHJlYW0KeNodjLEOAjEMQ/d8Rf6AtmntOwkxnMTChtQNMd21YoCBhe8nrSwlcmI/+cpWJWpwRUVQ2qL1I6dXe/80Bq1dH+diXNGYsaD4XGEpMKHA3EU0kAU7IlMKAFYuzCwjMX2f9wMd2Tt7OhhGljmNbTT/mFPjZHc0pw9+d+HyrDe5VrnLH9yKJrsKZW5kc3RyZWFtCmVuZG9iagoKOSAwIG9iago8PC9MZW5ndGggNDc+PgpzdHJlYW0KCnEKMzMwIDU5Ni44OTc2NyA0MjAgNS4xMDIzNiByZQpoCjAgMCAwIHJnIGYKUQoKZW5kc3RyZWFtCmVuZG9iagoKMTAgMCBvYmoKPDwvTGVuZ3RoIDQxPj4Kc3RyZWFtCgpxCjMzMCAzMzIgNDIwIDUuMTAyMzYgcmUKaAowIDAgMCByZyBmClEKCmVuZHN0cmVhbQplbmRvYmoKCjExIDAgb2JqCjw8L0xlbmd0aCA0MT4+CnN0cmVhbQoKcQozMzAgMzMyIDUuMTAyMzYgMjcwIHJlCmgKMCAwIDAgcmcgZgpRCgplbmRzdHJlYW0KZW5kb2JqCgoxMiAwIG9iago8PC9MZW5ndGggNDc+PgpzdHJlYW0KCnEKNzQ0Ljg5NzY3IDMzMiA1LjEwMjM2IDI3MCByZQpoCjAgMCAwIHJnIGYKUQoKZW5kc3RyZWFtCmVuZG9iagoKeHJlZgowIDEzCjAwMDAwMDAwMDAgNjU1MzUgZiAKMDAwMDAwMDA0MiAwMDAwMCBuIAowMDAwMDAwMTIwIDAwMDAwIG4gCjAwMDAwMDAxNzIgMDAwMDAgbiAKMDAwMDAwMDIxMyAwMDAwMCBuIAowMDAwMDAwMzYwIDAwMDAwIG4gCjAwMDAwMDA0NDkgMDAwMDAgbiAKMDAwMDAwMDU4MCAwMDAwMCBuIAowMDAwMDAwNjk3IDAwMDAwIG4gCjAwMDAwMDA5MDAgMDAwMDAgbiAKMDAwMDAwMDk5NiAwMDAwMCBuIAowMDAwMDAxMDg3IDAwMDAwIG4gCjAwMDAwMDExNzggMDAwMDAgbiAKCnRyYWlsZXIKPDwvU2l6ZSAxMy9Sb290IDEgMCBSL0lEWzwxQ0MzOTY2OEMyOTc1RTY4QzJBNzE0MjhDMjhBNjYwMT48QjExN0E2OUI2MEFGRTc2MzI4RDNGODFBMzFERjA5QzQ+XT4+CnN0YXJ0eHJlZgoxMjc1CiUlRU9GCg=='),c=>c.charCodeAt(0));\n const digest=await crypto.subtle.digest('SHA-256',bytes);\n const sourceSha256=[...new Uint8Array(digest)].map(v=>v.toString(16).padStart(2,'0')).join('');\n const timestamp='2026-10-19T00:00:00.000Z';\n const base=createDefaultJob(timestamp);\n const projectId='project-synthetic-construction-sequence';\n const documentId='document-synthetic-rectangular-plan';\n const name='Synthetic-Rectangular-Plan.pdf';\n const job={...base,id:projectId,name:'Synthetic construction sequence fixture',revision:1,updatedAt:timestamp,\n  documents:[{id:documentId,name,kind:'pdf',importedAt:timestamp,pageCount:1,sha256:sourceSha256,source:'web'}],activeDocumentId:documentId};\n useStudio.setState({job,activePlanProjectId:projectId,sheet:0,\n  activePlanBinary:{documentId,name,kind:'pdf',mimeType:'application/pdf',sizeBytes:bytes.length,sha256:sourceSha256,bytes},\n  persistenceHydrated:true,hydrationStatus:'ready',persistenceRecoveryBlocked:false,projectWriteStale:false,\n  assetReadiness:{document:{state:'ready',message:null},photos:{}}});\n window.__floorFixture={projectId,documentId,name,sourceSha256,pdfBytes:bytes.length};\n return window.__floorFixture;\n})()",
+      "elapsedMs": 1535.5937999999999,
+      "value": {
+        "projectId": "project-synthetic-construction-sequence",
+        "documentId": "document-synthetic-rectangular-plan",
+        "name": "Synthetic-Rectangular-Plan.pdf",
+        "sourceSha256": "276325fe1d54a50578f24f10c65e89aea68dd4e8f45cdf4152f5a31af3b1457f",
+        "pdfBytes": 1672
+      }
+    },
+    {
+      "index": 4,
+      "opcode": "wait",
+      "context": "--fn",
+      "elapsedMs": 3817.7369000000003,
+      "value": true
+    },
+    {
+      "index": 5,
+      "opcode": "eval",
+      "context": "(()=>{const fixture=window.__floorFixture;const stage=document.querySelector('[data-testid=\"project-floor-sequence\"]');const canvas=document.querySelector('canvas');if(!fixture||fixture.name!=='Synthetic-Rectangular-Plan.pdf')throw Error('synthetic source fixture missing');if(!stage||stage.dataset.stageId!=='foundation')throw Error('foundation stage did not open first');if(stage.dataset.stepPartCount!=='0'||!document.body.innerText.includes('Not extracted · 0 generated parts'))throw Error('missing foundation evidence was not kept at zero');if(!canvas)throw Error('source model canvas missing');const visible=Number(canvas.dataset.visiblePartCount),unique=Number(canvas.dataset.uniqueVisiblePartCount);if(visible<1||visible!==unique||Number(stage.dataset.visiblePartCount)!==visible)throw Error('foundation context count is not unique and source-linked: '+JSON.stringify({visible,unique,stage:stage.dataset}));return {fixture,foundationParts:0,sourceContextParts:visible,uniqueVisibleParts:unique,viewerTitle:document.querySelector('[aria-label=\"Automatic plan trace 3D model\"] h2')?.innerText}})()",
+      "elapsedMs": 10.923999999999978,
+      "value": {
+        "fixture": {
+          "projectId": "project-synthetic-construction-sequence",
+          "documentId": "document-synthetic-rectangular-plan",
+          "name": "Synthetic-Rectangular-Plan.pdf",
+          "sourceSha256": "276325fe1d54a50578f24f10c65e89aea68dd4e8f45cdf4152f5a31af3b1457f",
+          "pdfBytes": 1672
+        },
+        "foundationParts": 0,
+        "sourceContextParts": 5,
+        "uniqueVisibleParts": 5,
+        "viewerTitle": "AUTOMATIC PLAN TRACE · 5 PARTS"
+      }
+    },
+    {
+      "index": 6,
+      "opcode": "screenshot",
+      "context": "01-foundation-honest-empty-stage.png",
+      "elapsedMs": 132.39940000000024,
+      "value": {
+        "eventId": "3fa9b38f-f412-48f3-bcbb-da8b8ebd8c92",
+        "context": "default",
+        "targetId": "0FF61FBC69397AFDCB39350E73EB7384",
+        "file": "01-foundation-honest-empty-stage.png",
+        "bytes": 113853,
+        "sha256": "2740d870d523a5aacbac1aad1719929996b45ae6d896c47b945f182475568d36"
+      }
+    },
+    {
+      "index": 7,
+      "opcode": "eval",
+      "context": "(()=>{const b=[...document.querySelectorAll('.project-floor-rail button')].find(x=>x.querySelector('strong')?.innerText==='Source-traced geometry');if(!b||b.disabled)throw Error('source-trace step unavailable');b.click();return 'selected source-traced geometry'})()",
+      "elapsedMs": 9.671699999999873,
+      "value": "selected source-traced geometry"
+    },
+    {
+      "index": 8,
+      "opcode": "wait",
+      "context": "--fn",
+      "elapsedMs": 11.905700000000252,
+      "value": true
+    },
+    {
+      "index": 9,
+      "opcode": "eval",
+      "context": "(()=>{const canvas=document.querySelector('canvas');const stage=document.querySelector('[data-testid=\"project-floor-sequence\"]');if(stage.dataset.visiblePartCount!=='0'||canvas.dataset.visiblePartCount!=='0')throw Error('source trace should start hidden for piece-by-piece reveal');const play=[...document.querySelectorAll('.project-floor-stage-controls button')].find(b=>b.innerText==='Play stage');if(!play||play.disabled)throw Error('source-trace play control unavailable');play.click();return 'source-trace reveal started'})()",
+      "elapsedMs": 11.76929999999993,
+      "value": "source-trace reveal started"
+    },
+    {
+      "index": 10,
+      "opcode": "wait",
+      "context": "--fn",
+      "elapsedMs": 90.92519999999968,
+      "value": true
+    },
+    {
+      "index": 11,
+      "opcode": "eval",
+      "context": "(()=>{const stage=document.querySelector('[data-testid=\"project-floor-sequence\"]');const range=document.querySelector('#floor-construction-progress');const canvas=document.querySelector('canvas');const shown=Number(range.value);if(shown>=Number(range.max)||Number(canvas.dataset.visiblePartCount)!==shown||canvas.dataset.visiblePartCount!==canvas.dataset.uniqueVisiblePartCount)throw Error('source-trace visible count does not match unique rendered parts');return {stage:stage.dataset.stageId,shown,total:Number(range.max),canvasParts:Number(canvas.dataset.visiblePartCount)}})()",
+      "elapsedMs": 2.438000000000102,
+      "value": {
+        "stage": "source-trace",
+        "shown": 1,
+        "total": 5,
+        "canvasParts": 1
+      }
+    },
+    {
+      "index": 12,
+      "opcode": "screenshot",
+      "context": "02-source-trace-piece-by-piece.png",
+      "elapsedMs": 118.51429999999982,
+      "value": {
+        "eventId": "98819991-10ae-4239-85e6-0c2853ff7c4d",
+        "context": "default",
+        "targetId": "0FF61FBC69397AFDCB39350E73EB7384",
+        "file": "02-source-trace-piece-by-piece.png",
+        "bytes": 104302,
+        "sha256": "5ad1358170f5c534bde891cbe8d7bb972f768bb8ec549c1f0440b040aa3e6153"
+      }
+    },
+    {
+      "index": 13,
+      "opcode": "eval",
+      "context": "(()=>{const pause=[...document.querySelectorAll(\".project-floor-stage-controls button\")].find(b=>b.innerText===\"Pause\");if(!pause||pause.disabled)throw Error(\"source-trace pause control unavailable\");pause.click();return \"paused source trace\"})()",
+      "elapsedMs": 10.463900000000649,
+      "value": "paused source trace"
+    },
+    {
+      "index": 14,
+      "opcode": "eval",
+      "context": "(()=>{const play=[...document.querySelectorAll(\".project-floor-stage-controls button\")].find(b=>b.innerText===\"Play stage\");if(!play||play.disabled)throw Error(\"source-trace play control unavailable after pause\");play.click();return \"finish source trace\"})()",
+      "elapsedMs": 17.427300000000287,
+      "value": "finish source trace"
+    },
+    {
+      "index": 15,
+      "opcode": "wait",
+      "context": "--fn",
+      "elapsedMs": 455.60599999999977,
+      "value": true
+    },
+    {
+      "index": 16,
+      "opcode": "eval",
+      "context": "(()=>{const stage=document.querySelector(\"[data-testid=project-floor-sequence]\");const canvas=document.querySelector(\"canvas\");if(stage.dataset.stageId!==\"source-trace\"||stage.dataset.visiblePartCount!==\"5\"||canvas.dataset.visiblePartCount!==\"5\"||canvas.dataset.uniqueVisiblePartCount!==\"5\")throw Error(\"completed trace must show all five unique source parts\");return {stage:stage.dataset.stageId,sourceParts:Number(canvas.dataset.visiblePartCount),unique:Number(canvas.dataset.uniqueVisiblePartCount)}})()",
+      "elapsedMs": 7.410899999999856,
+      "value": {
+        "stage": "source-trace",
+        "sourceParts": 5,
+        "unique": 5
+      }
+    },
+    {
+      "index": 17,
+      "opcode": "eval",
+      "context": "(()=>{const pause=[...document.querySelectorAll('.project-floor-stage-controls button')].find(x=>x.innerText==='Pause');if(pause&&!pause.disabled)pause.click();const next=[...document.querySelectorAll('.project-floor-stage-controls button')].find(x=>x.innerText==='Next →');if(!next||next.disabled)throw Error('source-bound framing stage unavailable');next.click();return 'advanced to wall framing'})()",
+      "elapsedMs": 62.71100000000024,
+      "value": "advanced to wall framing"
+    },
+    {
+      "index": 18,
+      "opcode": "wait",
+      "context": "--fn",
+      "elapsedMs": 40.3113000000003,
+      "value": true
+    },
+    {
+      "index": 19,
+      "opcode": "eval",
+      "context": "(()=>{const stage=document.querySelector('[data-testid=\"project-floor-sequence\"]');const canvas=document.querySelector('canvas');const traceCount=Number(stage.dataset.visiblePartCount);window.__floorFixture.tracePartCount=traceCount;if(traceCount<1||Number(canvas.dataset.visiblePartCount)!==traceCount)throw Error('previous source geometry was not retained at the start of framing');const total=Number(stage.dataset.stepPartCount);if(total<1)throw Error('synthetic drawing produced no individually countable frame parts');const play=[...document.querySelectorAll('.project-floor-stage-controls button')].find(b=>b.innerText==='Play stage');play.click();return {stage:stage.dataset.stageId,traceContext:traceCount,frameParts:total}})()",
+      "elapsedMs": 14.28819999999996,
+      "value": {
+        "stage": "wall-framing",
+        "traceContext": 5,
+        "frameParts": 214
+      }
+    },
+    {
+      "index": 20,
+      "opcode": "wait",
+      "context": "--fn",
+      "elapsedMs": 96.77010000000064,
+      "value": true
+    },
+    {
+      "index": 21,
+      "opcode": "eval",
+      "context": "(()=>{const stage=document.querySelector('[data-testid=\"project-floor-sequence\"]');const range=document.querySelector('#floor-construction-progress');const canvas=document.querySelector('canvas');const context=Number(window.__floorFixture.tracePartCount);const shown=Number(range.value);const expected=context+shown;const actual=Number(canvas.dataset.visiblePartCount);const unique=Number(canvas.dataset.uniqueVisiblePartCount);if(actual!==expected||actual!==unique||Number(stage.dataset.visiblePartCount)!==expected)throw Error('framing must keep prior trace and reveal individually counted unique parts: '+JSON.stringify({context,shown,expected,actual,unique,stage:stage.dataset}));return {stage:stage.dataset.stageId,sourceContext:context,framingShown:shown,framingTotal:Number(range.max),visible:actual,unique}})()",
+      "elapsedMs": 1.4582000000000335,
+      "value": {
+        "stage": "wall-framing",
+        "sourceContext": 5,
+        "framingShown": 1,
+        "framingTotal": 214,
+        "visible": 6,
+        "unique": 6
+      }
+    },
+    {
+      "index": 22,
+      "opcode": "screenshot",
+      "context": "03-wall-framing-piece-by-piece.png",
+      "elapsedMs": 107.2585999999992,
+      "value": {
+        "eventId": "db6a93ef-d99d-45c3-b76c-5cc5c4cf3acf",
+        "context": "default",
+        "targetId": "0FF61FBC69397AFDCB39350E73EB7384",
+        "file": "03-wall-framing-piece-by-piece.png",
+        "bytes": 109527,
+        "sha256": "880d90e2605f3ab505bc1883dba7f6557bd6caa6ff13544979b49f53de282b6b"
+      }
+    },
+    {
+      "index": 23,
+      "opcode": "eval",
+      "context": "(()=>{const pause=[...document.querySelectorAll(\".project-floor-stage-controls button\")].find(b=>b.innerText===\"Pause\");if(!pause||pause.disabled)throw Error(\"wall-framing pause control unavailable\");pause.click();return \"paused wall framing\"})()",
+      "elapsedMs": 15.63799999999992,
+      "value": "paused wall framing"
+    },
+    {
+      "index": 24,
+      "opcode": "eval",
+      "context": "(()=>{const play=[...document.querySelectorAll(\".project-floor-stage-controls button\")].find(b=>b.innerText===\"Play stage\");if(!play||play.disabled)throw Error(\"wall-framing play control unavailable after pause\");play.click();return \"finish all framing members\"})()",
+      "elapsedMs": 9.918900000000576,
+      "value": "finish all framing members"
+    },
+    {
+      "index": 25,
+      "opcode": "wait",
+      "context": "--fn",
+      "elapsedMs": 20096.5766,
+      "value": true
+    },
+    {
+      "index": 26,
+      "opcode": "eval",
+      "context": "(()=>{const stage=document.querySelector(\"[data-testid=project-floor-sequence]\");const canvas=document.querySelector(\"canvas\");const visible=Number(canvas.dataset.visiblePartCount);const unique=Number(canvas.dataset.uniqueVisiblePartCount);if(stage.dataset.stageId!==\"wall-framing\"||visible!==219||unique!==219||Number(stage.dataset.visiblePartCount)!==219)throw Error(\"completed framing must show five source parts and all 214 unique framing parts: \"+JSON.stringify({stage:stage.dataset,visible,unique}));return {stage:stage.dataset.stageId,sourceContext:5,framingParts:214,cumulativeVisible:visible,unique}})()",
+      "elapsedMs": 5.825799999998708,
+      "value": {
+        "stage": "wall-framing",
+        "sourceContext": 5,
+        "framingParts": 214,
+        "cumulativeVisible": 219,
+        "unique": 219
+      }
+    },
+    {
+      "index": 27,
+      "opcode": "screenshot",
+      "context": "04-wall-framing-complete.png",
+      "elapsedMs": 106.46120000000155,
+      "value": {
+        "eventId": "da9d90a9-1c16-4d9b-ba23-c210948ca3c5",
+        "context": "default",
+        "targetId": "0FF61FBC69397AFDCB39350E73EB7384",
+        "file": "04-wall-framing-complete.png",
+        "bytes": 124069,
+        "sha256": "ce74a7377694d6da9c6146ddf0f551e924dad83e92145594a624dc079a4cde7e"
+      }
+    },
+    {
+      "index": 28,
+      "opcode": "eval",
+      "context": "(()=>{const pause=[...document.querySelectorAll('.project-floor-stage-controls button')].find(x=>x.innerText==='Pause');if(pause&&!pause.disabled)pause.click();const replay=[...document.querySelectorAll('.project-floor-stage-controls button')].find(x=>x.innerText==='Replay');if(!replay||replay.disabled)throw Error('framing replay control unavailable');replay.click();return 'replayed framing stage'})()",
+      "elapsedMs": 8.546800000000076,
+      "value": "replayed framing stage"
+    },
+    {
+      "index": 29,
+      "opcode": "wait",
+      "context": "--fn",
+      "elapsedMs": 2.845000000001164,
+      "value": true
+    },
+    {
+      "index": 30,
+      "opcode": "eval",
+      "context": "(()=>{const stage=document.querySelector('[data-testid=\"project-floor-sequence\"]');const canvas=document.querySelector('canvas');const context=Number(window.__floorFixture.tracePartCount);if(Number(canvas.dataset.visiblePartCount)!==context||Number(canvas.dataset.uniqueVisiblePartCount)!==context||stage.dataset.visiblePartCount!==String(context))throw Error('replay should remove only new framing and retain completed source context');return {stage:stage.dataset.stageId,visibleSourceContext:context,framingShown:0}})()",
+      "elapsedMs": 1.2199000000000524,
+      "value": {
+        "stage": "wall-framing",
+        "visibleSourceContext": 5,
+        "framingShown": 0
+      }
+    },
+    {
+      "index": 31,
+      "opcode": "eval",
+      "context": "(()=>{const foundation=[...document.querySelectorAll('.project-floor-rail button')].find(b=>b.querySelector('strong')?.innerText==='Foundation & under-slab services');foundation.click();return 'returned to foundation stage'})()",
+      "elapsedMs": 31.630200000003242,
+      "value": "returned to foundation stage"
+    },
+    {
+      "index": 32,
+      "opcode": "wait",
+      "context": "--fn",
+      "elapsedMs": 69.7368000000024,
+      "value": true
+    },
+    {
+      "index": 33,
+      "opcode": "set",
+      "context": "viewport",
+      "elapsedMs": 16.68920000000071,
+      "value": {
+        "width": 390,
+        "height": 844,
+        "deviceScaleFactor": 1
+      }
+    },
+    {
+      "index": 34,
+      "opcode": "eval",
+      "context": "(()=>{const doc=document.documentElement;const rail=document.querySelector('.project-floor-rail');const buttons=[...document.querySelectorAll('.project-floor-stage-controls button')];const result={viewport:[innerWidth,innerHeight],documentWidth:doc.scrollWidth,railWidth:rail?.getBoundingClientRect().width,stageButtonHeights:buttons.map(b=>Math.round(b.getBoundingClientRect().height)),stage:document.querySelector('[data-testid=\"project-floor-sequence\"]')?.dataset.stageId};if(doc.scrollWidth>innerWidth)throw Error('horizontal page overflow at mobile width: '+JSON.stringify(result));if(buttons.some(b=>b.getBoundingClientRect().height<44))throw Error('stage control touch target is below 44px: '+JSON.stringify(result));return result})()",
+      "elapsedMs": 30.171700000002602,
+      "value": {
+        "viewport": [
+          390,
+          844
+        ],
+        "documentWidth": 390,
+        "railWidth": 390,
+        "stageButtonHeights": [
+          44,
+          44,
+          44,
+          44,
+          44
+        ],
+        "stage": "foundation"
+      }
+    },
+    {
+      "index": 35,
+      "opcode": "screenshot",
+      "context": "05-mobile-construction-steps.png",
+      "elapsedMs": 65.42269999999917,
+      "value": {
+        "eventId": "6d5eb3e6-936d-4fbe-a330-f6c6a1c622c6",
+        "context": "default",
+        "targetId": "0FF61FBC69397AFDCB39350E73EB7384",
+        "file": "05-mobile-construction-steps.png",
+        "bytes": 42605,
+        "sha256": "0ab770eec12b8b68da1b587d24a981c29229c9134b7ef46b1871853dd4ffd906"
+      }
+    },
+    {
+      "index": 36,
+      "opcode": "errors",
+      "context": null,
+      "elapsedMs": 0.017400000000634464,
+      "value": {
+        "count": 0
+      }
+    }
+  ],
+  "limitations": [
+    "Browser-level CDP is host authority and is never delegated to untrusted workers.",
+    "This runner proves the supplied loopback scenario only; it does not claim deployment or live-device verification."
+  ]
+}

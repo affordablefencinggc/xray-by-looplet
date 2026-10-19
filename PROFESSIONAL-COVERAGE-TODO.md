@@ -14,3 +14,5 @@ Branch: feat/architect-cad-engine. Baseline: 3e422f0084de607a775c2ede8dfecdf0b03
 
 No feature is checked here solely because a vendor advertises it or a button exists. Research/tracker completion is separate from implementing the catalogue. Source: planning/professional-coverage/. Generated checklist: PROFESSIONAL-A-Z-CHECKLIST.md. Preview: Proof → Professional A–Z delivery checklist.
 Document status: open (2)
+
+2026-10-19 F-15 implementation and scoped acceptance proof: checked the project-bound source trace → derived wall framing sequence after 2 focused tests, 2,502 full source tests, 13 A–Z crosswalk tests, development build/typecheck/lint, and synthetic desktop/mobile proof (37/37 operations, no browser errors). The list now has 376 requirements and 11 verified/checked rows. This closes only F-15's explicit bounded criterion; SC-R03 and SC-R04 remain open, as do the full foundation-up sequence and trade-specific stages. [F-15 evidence and limits](proof/growth/2026-10-19-construction-sequence/step-01-source-bound-staging/README.md). Checkpoint: `project-bound-construction-sequence`.

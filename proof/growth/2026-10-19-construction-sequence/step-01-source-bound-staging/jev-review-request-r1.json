@@ -1,0 +1,112 @@
+{
+  "model": "jev-latest",
+  "state": {
+    "proposed_reply": [
+      "The completed-work register is Industry Coverage → A–Z at http://localhost:8080/industry-coverage/index.html; its source checklist is PROFESSIONAL-A-Z-CHECKLIST.md. The 376 shown are the full roadmap, not 376 finished features.",
+      "After the proposed F-15 promotion, 11 requirements will be checked/verified, 98 partial, 234 gaps, 19 dependency-blocked, 1 failed, and 13 not-assessed (376 total). The checked IDs are B-01, B-07, B-10, D-02, D-09, F-15, Q-03, T-01, T-09, T-10, and T-13.",
+      "F-15 is limited to the tested project-bound sequence: foundation remains honestly at zero generated parts when unextracted, five synthetic source parts reveal individually, then 214 derived framing parts reveal while retaining all five; the final 219 visible identities are unique. The full foundation-up lifecycle remains open.",
+      "Evidence: proof/growth/2026-10-19-construction-sequence/step-01-source-bound-staging/README.md, the 37/37 Fast CDP report and five inspected desktop/mobile captures in browser-r5/, 2 focused tests, 2,502 full-source tests, 13 A–Z crosswalk tests, typecheck, development build, changed-file lint, and diff check all pass. A synthetic PDF with SHA-256 276325fe1d54a50578f24f10c65e89aea68dd4e8f45cdf4152f5a31af3b1457f was used; no customer plan was read.",
+      "The sequence is display geometry, not structural design or takeoff. Slab, footings, services, land work, roof framing and the remaining construction stages have not been extracted or implemented by this slice."
+    ],
+    "evidence": {
+      "branch": "codex/automatic-live-plan-trace-20261017",
+      "base": "3e8928a2d29ff91de374d29a2a41a775cef077ad",
+      "checkpoint": "project-bound-construction-sequence",
+      "checklistBeforePromotion": {
+        "verifiedCheckedRequirements": 10,
+        "inProgress": 1,
+        "otherStates": {
+          "partial": 98,
+          "gap": 234,
+          "dependency-blocked": 19,
+          "failed": 1,
+          "not-assessed": 13
+        },
+        "total": 376
+      },
+      "proposedChecklistAfterPromotion": {
+        "verifiedCheckedRequirements": 11,
+        "inProgress": 0,
+        "otherStates": {
+          "partial": 98,
+          "gap": 234,
+          "dependency-blocked": 19,
+          "failed": 1,
+          "not-assessed": 13
+        },
+        "total": 376,
+        "checkedIds": ["B-01", "B-07", "B-10", "D-02", "D-09", "F-15", "Q-03", "T-01", "T-09", "T-10", "T-13"]
+      },
+      "browser": {
+        "report": "proof/growth/2026-10-19-construction-sequence/step-01-source-bound-staging/browser-r5/browser-results.json",
+        "scenarioSha256": "43a5a14e6a1b28e68aef04686128bde5057395ebd7573375269c196f21115003",
+        "verdict": "PASS",
+        "operations": "37/37",
+        "browserErrors": 0,
+        "cleanupErrors": 0,
+        "sourceParts": 5,
+        "framingParts": 214,
+        "cumulativeVisibleAndUnique": 219,
+        "foundationParts": 0,
+        "inspectedScreenshots": [
+          {"path":"browser-r5/01-foundation-honest-empty-stage.png","sha256":"2740d870d523a5aacbac1aad1719929996b45ae6d896c47b945f182475568d36"},
+          {"path":"browser-r5/02-source-trace-piece-by-piece.png","sha256":"5ad1358170f5c534bde891cbe8d7bb972f768bb8ec549c1f0440b040aa3e6153"},
+          {"path":"browser-r5/03-wall-framing-piece-by-piece.png","sha256":"880d90e2605f3ab505bc1883dba7f6557bd6caa6ff13544979b49f53de282b6b"},
+          {"path":"browser-r5/04-wall-framing-complete.png","sha256":"ce74a7377694d6da9c6146ddf0f551e924dad83e92145594a624dc079a4cde7e"},
+          {"path":"browser-r5/05-mobile-construction-steps.png","sha256":"0ab770eec12b8b68da1b587d24a981c29229c9134b7ef46b1871853dd4ffd906"}
+        ]
+      },
+      "fixture": {
+        "path": "proof/growth/2026-10-19-construction-sequence/step-01-source-bound-staging/synthetic-rectangular-plan.pdf",
+        "bytes": 1672,
+        "sha256": "276325fe1d54a50578f24f10c65e89aea68dd4e8f45cdf4152f5a31af3b1457f"
+      },
+      "tests": {
+        "focusedConstructionSequence": "2 passed, 0 failed, 0 skipped",
+        "fullSource": "2,502 passed, 0 failed, 0 skipped across seven batches",
+        "azCrosswalk": "13 passed, 0 failed, 0 skipped"
+      },
+      "buildAndStaticChecks": {
+        "typecheck": 0,
+        "developmentBuild": 0,
+        "changedFileLint": 0,
+        "gitDiffCheck": 0
+      },
+      "scopeLimits": [
+        "Only the narrow F-15 acceptance is proposed for verification; AF-28's full reversible animated foundation-up lifecycle remains open.",
+        "The floor model and framing are display geometry; they do not determine takeoff quantities or provide structural design.",
+        "The proof is synthetic browser and unit-test evidence only; no live customer plan, provider call, production build, native build, deployment, or hardware browser check is claimed.",
+        "The working tree contains unrelated pending paths. The planned checkpoint will stage explicit F-15 paths only; no remote push is planned."
+      ]
+    }
+  },
+  "questions": {
+    "acceptance_scope": {
+      "type": "choice",
+      "criteria": {
+        "approve": "The stated synthetic trace/framing stages and honest empty foundation stage satisfy the exact bounded F-15 wording; broader AF-28 scope remains open.",
+        "revise": "The proposed F-15 acceptance is overstated or the remaining scope is misleading.",
+        "insufficient_evidence": "The supplied code, tests, fixture identity, browser assertions, or inspected captures do not establish the proposed F-15 behavior."
+      },
+      "instructions": "Should F-15 be marked verified and checked based on this bounded evidence?"
+    },
+    "checklist_reconciliation": {
+      "type": "choice",
+      "criteria": {
+        "approve": "The 376 total and proposed post-promotion state counts, checked IDs, and explanation of roadmap versus completed work are accurate.",
+        "revise": "The totals, checked IDs, or user-facing explanation are inaccurate or ambiguous.",
+        "insufficient_evidence": "The row-level checklist and generated-output evidence do not establish those counts."
+      },
+      "instructions": "Is the proposed A–Z completed-work count and checked list accurate and clearly bounded?"
+    },
+    "privacy_and_limits": {
+      "type": "choice",
+      "criteria": {
+        "approve": "The proof is synthetic-only and the message clearly says foundation/services and broader construction stages remain open.",
+        "revise": "The message implies customer data was used or claims complete foundation-up/building coverage.",
+        "insufficient_evidence": "The supplied fixture identity and limits do not support the privacy or scope statements."
+      },
+      "instructions": "Are the synthetic-only provenance and remaining limits reported accurately?"
+    }
+  }
+}

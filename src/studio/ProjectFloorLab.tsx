@@ -7,6 +7,7 @@ import { frameTrace, type FramingOutcome } from "./traceFraming.ts";
 import { getFramingDefaults, useFramingDefaults } from "./framingDefaultsStore.ts";
 import { useStudio } from "./store";
 import { resolveFloorLabSource, sameFloorLabBinding, type FloorLabBinding, type FloorLabState } from "./floorLabSource.ts";
+import { buildFloorConstructionSequence, visibleFloorConstructionPartIds } from "./floorConstructionSequence.ts";
 import "./projectFloorLab.css";
 
 type TraceResult = { binding: FloorLabBinding; trace: LivePlanTrace };
@@ -52,7 +53,9 @@ export function ProjectFloorLab() {
   const [traceError, setTraceError] = useState<string | null>(null);
   const [framingError, setFramingError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
-  const [view, setView] = useState<"trace" | "framing">("framing");
+  const [stageIndex, setStageIndex] = useState(0);
+  const [revealedCount, setRevealedCount] = useState(0);
+  const [playing, setPlaying] = useState(false);
 
   useEffect(() => {
     if (hydrationStatus === "idle" || hydrationStatus === "loading") void hydratePersistence();
@@ -76,7 +79,6 @@ export function ProjectFloorLab() {
     setFramingError(null);
     setTraceBusy(true);
     setFramingBusy(false);
-    setView("trace");
     void generatePlanTrace(sourceBinding.binary, sourceBinding.page, controller.signal)
       .then((trace) => {
         const current = resolveCurrentSource();
@@ -95,7 +97,7 @@ export function ProjectFloorLab() {
         if (!controller.signal.aborted) setTraceBusy(false);
       });
     return () => controller.abort();
-  }, [binding?.key, binding?.binary, attempt]);
+  }, [binding, attempt]);
 
   const currentTrace = binding && traceResult && sameFloorLabBinding(traceResult.binding, binding) ? traceResult.trace : null;
 
@@ -118,7 +120,6 @@ export function ProjectFloorLab() {
         if (outcome.framed.scene.source.sha256.toLowerCase() !== sourceBinding.sourceSha256)
           throw new Error("Generated framing was discarded because its source drawing changed.");
         setFramingResult({ binding: sourceBinding, outcome });
-        setView("framing");
       })
       .catch((cause) => {
         if (active) setFramingError(cause instanceof Error ? cause.message : "Wall framing could not be generated from this drawing.");
@@ -127,16 +128,52 @@ export function ProjectFloorLab() {
         if (active) setFramingBusy(false);
       });
     return () => { active = false; };
-  }, [binding?.key, currentTrace, defaultsKey]);
+  }, [binding, currentTrace, defaultsKey]);
 
   const currentFraming = binding && framingResult && sameFloorLabBinding(framingResult.binding, binding) ? framingResult.outcome : null;
-  const model = useMemo(() => {
-    if (view === "framing" && currentFraming) return sourceBuildingToPresentationModel(currentFraming.framed.scene);
-    return currentTrace?.model ?? null;
-  }, [view, currentFraming, currentTrace]);
+  const framedModel = useMemo(
+    () => currentFraming ? sourceBuildingToPresentationModel(currentFraming.framed.scene) : null,
+    [currentFraming],
+  );
+  const stages = useMemo(
+    () => buildFloorConstructionSequence(currentTrace?.model ?? null, framedModel),
+    [currentTrace?.model, framedModel],
+  );
+  const stage = stages[stageIndex] ?? stages[0]!;
+  const model = stage.modelKind === "framing" ? framedModel : currentTrace?.model ?? null;
+  const viewerMode = stage.modelKind === "framing" ? "framing" : "plan-trace";
+  const visibleNodeIds = useMemo(
+    () => visibleFloorConstructionPartIds(stage, revealedCount),
+    [stage, revealedCount],
+  );
+  const stageStepCount = stage.stepPartIds.length;
+  const safeRevealedCount = Math.min(revealedCount, stageStepCount);
+  const cumulativeVisibleCount = stage.contextPartIds.length + safeRevealedCount;
   const modelIsCurrent = Boolean(binding && model && model.source.sha256.toLowerCase() === binding.sourceSha256);
   const sourceTitle = binding?.sourceName ?? "No active drawing";
   const isRestoring = sourceState.status === "restoring";
+
+  useEffect(() => {
+    setStageIndex(0);
+    setRevealedCount(0);
+    setPlaying(false);
+  }, [binding?.key, binding?.page, attempt]);
+
+  useEffect(() => {
+    if (!playing || stageStepCount === 0 || safeRevealedCount >= stageStepCount) {
+      if (playing && safeRevealedCount >= stageStepCount) setPlaying(false);
+      return;
+    }
+    const timer = window.setTimeout(() => setRevealedCount((count) => Math.min(stageStepCount, count + 1)), 80);
+    return () => window.clearTimeout(timer);
+  }, [playing, stageStepCount, safeRevealedCount, binding?.key, binding?.page]);
+
+  function goToStage(nextIndex: number) {
+    if (nextIndex < 0 || nextIndex >= stages.length || stages[nextIndex]!.state === "waiting") return;
+    setPlaying(false);
+    setStageIndex(nextIndex);
+    setRevealedCount(nextIndex < stageIndex ? stages[nextIndex]!.stepPartIds.length : 0);
+  }
 
   function changePage(value: string) {
     const page = Number(value);
@@ -169,13 +206,10 @@ export function ProjectFloorLab() {
               </dl>
             </section>
             <section>
-              <p className="project-floor-kicker">MODEL LAYERS</p>
-              <button type="button" className={view === "trace" ? "is-selected" : ""} disabled={!currentTrace} aria-pressed={view === "trace"} onClick={() => setView("trace")}>
-                <span>01</span><strong>Plan trace</strong><small>{currentTrace ? `${currentTrace.scene.objects.length} source-linked parts` : traceBusy ? "Tracing current sheet…" : "Unavailable"}</small>
-              </button>
-              <button type="button" className={view === "framing" ? "is-selected" : ""} disabled={!currentFraming} aria-pressed={view === "framing"} onClick={() => setView("framing")}>
-                <span>02</span><strong>Wall framing</strong><small>{currentFraming ? `${currentFraming.counts.parts} inferred timber parts` : framingBusy ? "Building from this trace…" : "Unavailable for this sheet"}</small>
-              </button>
+              <p className="project-floor-kicker">CONSTRUCTION STEPS</p>
+              {stages.map((candidate, index) => <button key={candidate.id} type="button" className={stageIndex === index ? "is-selected" : ""} disabled={candidate.state === "waiting"} aria-pressed={stageIndex === index} onClick={() => goToStage(index)}>
+                <span>{String(index + 1).padStart(2, "0")}</span><strong>{candidate.title}</strong><small>{candidate.state === "unresolved" ? "Not extracted · 0 generated parts" : candidate.id === "source-trace" ? `${candidate.stepPartIds.length} source-linked parts` : candidate.state === "waiting" ? "Waiting for source-bound framing" : `${candidate.stepPartIds.length} inferred timber parts`}</small>
+              </button>)}
             </section>
             {currentFraming && <section className="project-floor-assumptions">
               <p className="project-floor-kicker">FRAMING BASIS</p>
@@ -187,11 +221,34 @@ export function ProjectFloorLab() {
           <section className="project-floor-main" aria-label="Project construction model">
             <div className="project-floor-toolbar">
               <div>
-                <p className="project-floor-kicker">{view === "framing" ? "SOURCE-DERIVED WALL FRAMING" : "AUTOMATIC PLAN TRACE"}</p>
-                <h2>{view === "framing" ? "Framing from this drawing" : "Geometry traced from this sheet"}</h2>
+                <p className="project-floor-kicker">STEP {String(stageIndex + 1).padStart(2, "0")} OF {stages.length} · {stage.id === "foundation" ? "FOUNDATION EVIDENCE" : stage.id === "wall-framing" ? "SOURCE-DERIVED WALL FRAMING" : "AUTOMATIC PLAN TRACE"}</p>
+                <h2>{stage.title}</h2>
               </div>
               <button type="button" onClick={() => setAttempt((value) => value + 1)} disabled={traceBusy} aria-label="Trace this drawing again">Regenerate</button>
             </div>
+
+            <section
+              className="project-floor-sequence"
+              aria-label="Step-by-step construction model"
+              data-testid="project-floor-sequence"
+              data-stage-id={stage.id}
+              data-step-part-count={stageStepCount}
+              data-visible-part-count={visibleNodeIds.length}
+              data-unique-visible-part-count={new Set(visibleNodeIds).size}
+            >
+              <p>{stage.description}</p>
+              <div className="project-floor-stage-controls">
+                <button type="button" onClick={() => goToStage(stageIndex - 1)} disabled={stageIndex === 0}>← Previous</button>
+                <button type="button" onClick={() => { setRevealedCount(0); setPlaying(true); }} disabled={playing || stageStepCount === 0 || safeRevealedCount >= stageStepCount}>Play stage</button>
+                <button type="button" onClick={() => setPlaying(false)} disabled={!playing}>Pause</button>
+                <button type="button" onClick={() => { setPlaying(false); setRevealedCount(0); }} disabled={stageStepCount === 0}>Replay</button>
+                <button type="button" onClick={() => goToStage(stageIndex + 1)} disabled={stageIndex + 1 >= stages.length || stages[stageIndex + 1]?.state === "waiting"}>Next →</button>
+              </div>
+              <div className="project-floor-stage-progress">
+                <label htmlFor="floor-construction-progress">{stage.id === "foundation" ? `Foundation parts: 0 · ${stage.contextPartIds.length} plan-context parts shown` : stage.id === "source-trace" ? `Source-traced parts shown: ${safeRevealedCount} / ${stageStepCount}` : `Cumulative visible: ${cumulativeVisibleCount} parts · wall-framing parts: ${safeRevealedCount} / ${stageStepCount}`}</label>
+                {stageStepCount > 0 && <input id="floor-construction-progress" type="range" min={0} max={stageStepCount} step={1} value={safeRevealedCount} aria-label={`${stage.title} revealed part count`} onChange={(event) => { setPlaying(false); setRevealedCount(Number(event.target.value)); }} />}
+              </div>
+            </section>
 
             {(traceBusy || framingBusy) && <p className="project-floor-loading" role="status"><LoopletMark size={22} spinning />{traceBusy ? "Tracing your drawing" : "Generating framing from this drawing"}</p>}
             {traceError && <div className="project-floor-error" role="alert"><strong>This drawing did not produce a model.</strong><span>{traceError}</span></div>}
@@ -200,9 +257,10 @@ export function ProjectFloorLab() {
             <SourceModelViewer
               model={modelIsCurrent ? model : null}
               planName={sourceTitle}
-              mode={view === "framing" && currentFraming ? "framing" : "plan-trace"}
-              modelRevision={`${sourceState.binding.key}:${view}:${defaultsKey}`}
-              message={traceBusy ? "The current drawing is being traced. No existing model is shown while this runs." : traceError ?? (currentTrace ? "This model is bound to the active project, drawing hash, and selected page. Display assumptions are not used for takeoff quantities." : "No current-project geometry is available to show. Floor Lab will not invent or reuse a sample building.")}
+              mode={viewerMode}
+              visibleNodeIds={visibleNodeIds}
+              modelRevision={`${sourceState.binding.key}:${viewerMode}:${defaultsKey}`}
+              message={traceBusy ? "The current drawing is being traced. No existing model is shown while this runs." : traceError ?? stage.description}
             />
 
             {currentTrace && <footer className="project-floor-evidence">

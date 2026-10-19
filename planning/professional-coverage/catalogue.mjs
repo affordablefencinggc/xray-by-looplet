@@ -136,6 +136,7 @@ Permits and safety observations => Expired permits and unresolved hazards remain
 Temporary works and lift planning => Reviewed configuration links to checked calculation package
 Progress quantities and claims => Claimed installed work reconciles verified measured evidence
 Offline synchronization conflicts => Conflicting field edits require review without losing either copy
+Project-bound construction sequence => Source-traced and derived framing stages reveal individually identified parts in order; completed source geometry stays visible, visible counts match unique identities, and missing foundation evidence remains unresolved at zero generated parts
 `],
 ['G','Geospatial, surveying and reality capture','GIS,TBC,TRIMBLE',`
 CRS, datum and geoid management => Known survey control transforms within stated tolerance
