@@ -483,6 +483,26 @@ export const takeoffAssignmentSchema = z.object({
   itemId: z.string().min(1).max(120),
 }).strict();
 
+/** An operator-confirmed link from one takeoff measurement to one part in an exact-source model. */
+export const takeoffModelPartAssociationSchema = z.object({
+  id: z.string().min(1).max(200),
+  projectId: z.string().min(1).max(200),
+  documentId: z.string().min(1).max(200),
+  sourceSha256: z.string().regex(/^[a-f0-9]{64}$/),
+  modelFingerprint: z.string().regex(/^[a-f0-9]{64}$/),
+  modelKind: z.enum(["components", "plan-trace", "framing"]),
+  entityType: z.enum(["run", "sketch", "area", "gate", "marker", "perimeter"]),
+  entityId: z.string().min(1).max(200),
+  modelPartId: z.string().min(1).max(300),
+  modelPartLabel: z.string().min(1).max(300),
+  modelPartType: z.string().min(1).max(200),
+  modelPartPage: z.number().int().positive().max(1000).nullable(),
+  linkedAt: isoDateTime,
+}).strict();
+
+export type TakeoffModelPartAssociation = z.infer<typeof takeoffModelPartAssociationSchema>;
+export type TakeoffModelPartAssociationDraft = Omit<TakeoffModelPartAssociation, "id" | "linkedAt">;
+
 export type TakeoffItem = z.infer<typeof takeoffItemSchema>;
 export type TakeoffAssignment = z.infer<typeof takeoffAssignmentSchema>;
 
@@ -513,6 +533,8 @@ const fencingJobDataSchema = z.object({
   /** Named takeoff items and the measurements assigned to them (see takeoffItems.ts). */
   takeoffItems: z.array(takeoffItemSchema).max(500).optional(),
   takeoffAssignments: z.array(takeoffAssignmentSchema).max(20000).optional(),
+  /** Explicit project/source-bound model part links; never create or alter quantities. */
+  takeoffModelPartAssociations: z.array(takeoffModelPartAssociationSchema).max(20000).optional(),
   documentWorkspaces: z.record(z.string(), documentWorkspaceSchema).optional(),
   activeSheet: z.number().int().nonnegative().optional(),
   componentRegistry: z

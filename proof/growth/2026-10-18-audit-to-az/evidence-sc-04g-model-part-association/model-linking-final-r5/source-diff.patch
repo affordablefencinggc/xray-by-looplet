@@ -1,0 +1,977 @@
+diff --git a/scripts/src-test-files.json b/scripts/src-test-files.json
+index 64593bbf..deb41daf 100644
+--- a/scripts/src-test-files.json
++++ b/scripts/src-test-files.json
+@@ -234,0 +235 @@
++  "src/studio/takeoffModelPartAssociation.test.ts",
+diff --git a/src/studio/SourceModelPartsContext.tsx b/src/studio/SourceModelPartsContext.tsx
+new file mode 100644
+index 00000000..d35e7b7b
+--- /dev/null
++++ b/src/studio/SourceModelPartsContext.tsx
+@@ -0,0 +1,147 @@
++import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
++import type { PresentationModel } from "./sourceModel.ts";
++import { useStudio } from "./store";
++
++export type SourceModelKind = "components" | "plan-trace" | "framing";
++
++export type SourceModelPartOption = {
++  id: string;
++  label: string;
++  type: string;
++  page: number | null;
++};
++
++export type PublishedSourceModel = {
++  projectId: string;
++  documentId: string;
++  sourceSha256: string;
++  fingerprint: string;
++  kind: SourceModelKind;
++  revision: string;
++  parts: SourceModelPartOption[];
++};
++
++type SourceModelPartsContextValue = {
++  current: PublishedSourceModel | null;
++  publish: (model: PresentationModel, kind: SourceModelKind, revision: string | number | undefined) => void;
++  clear: () => void;
++};
++
++const SourceModelPartsContext = createContext<SourceModelPartsContextValue>({
++  current: null,
++  publish: () => {},
++  clear: () => {},
++});
++
++function activeSourceBinding() {
++  const state = useStudio.getState();
++  const job = state.job;
++  const document = job.documents.find((entry) => entry.id === job.activeDocumentId) ?? null;
++  const binary = state.activePlanBinary;
++  if (
++    !document || document.source === "sample" || !document.sha256 ||
++    state.activePlanProjectId !== job.id || binary?.documentId !== document.id ||
++    binary.sha256 !== document.sha256 || state.assetReadiness.document.state !== "ready" ||
++    state.projectWriteStale || state.persistenceRecoveryBlocked
++  ) return null;
++  return {
++    projectId: job.id,
++    documentId: document.id,
++    sourceSha256: document.sha256,
++    key: `${job.id}\u0000${document.id}\u0000${document.sha256}`,
++  };
++}
++
++async function fingerprintModel(model: PresentationModel, kind: SourceModelKind, revision: string): Promise<string | null> {
++  if (!globalThis.crypto?.subtle) return null;
++  const parts = model.objects.map((part) => ({
++    id: part.nodeId,
++    type: part.type,
++    box: part.box,
++    sourceId: part.source.id,
++    layer: part.source.layer,
++    path: part.source.path,
++    page: typeof part.source.attributes.page === "number" ? part.source.attributes.page : null,
++    sourceLabel: typeof part.source.attributes.sourceLabel === "string" ? part.source.attributes.sourceLabel : null,
++    note: typeof part.source.attributes.note === "string" ? part.source.attributes.note : null,
++  })).sort((left, right) => left.id.localeCompare(right.id));
++  const payload = JSON.stringify({
++    schema: model.schema,
++    sourceSha256: model.source.sha256,
++    kind,
++    revision,
++    parts,
++  });
++  const bytes = new TextEncoder().encode(payload);
++  if (bytes.byteLength > 24 * 1024 * 1024) return null;
++  const digest = await globalThis.crypto.subtle.digest("SHA-256", bytes);
++  return [...new Uint8Array(digest)].map((value) => value.toString(16).padStart(2, "0")).join("");
++}
++
++export function SourceModelPartsProvider({ children }: { children: ReactNode }) {
++  const bindingKey = useStudio((state) => {
++    const job = state.job;
++    const document = job.documents.find((entry) => entry.id === job.activeDocumentId) ?? null;
++    const binary = state.activePlanBinary;
++    if (
++      !document || document.source === "sample" || !document.sha256 ||
++      state.activePlanProjectId !== job.id || binary?.documentId !== document.id ||
++      binary.sha256 !== document.sha256 || state.assetReadiness.document.state !== "ready" ||
++      state.projectWriteStale || state.persistenceRecoveryBlocked
++    ) return "";
++    return `${job.id}\u0000${document.id}\u0000${document.sha256}`;
++  });
++  const [published, setPublished] = useState<PublishedSourceModel | null>(null);
++  const generation = useRef(0);
++
++  useEffect(() => {
++    generation.current += 1;
++    setPublished((current) => current && bindingKey &&
++      `${current.projectId}\u0000${current.documentId}\u0000${current.sourceSha256}` === bindingKey
++      ? current
++      : null);
++  }, [bindingKey]);
++
++  const publish = useCallback((model: PresentationModel, kind: SourceModelKind, revision: string | number | undefined) => {
++    const binding = activeSourceBinding();
++    if (!binding || model.source.sha256.toLowerCase() !== binding.sourceSha256) return;
++    const token = ++generation.current;
++    const modelRevision = String(revision ?? "default").slice(0, 200);
++    setPublished(null);
++    void fingerprintModel(model, kind, modelRevision).then((fingerprint) => {
++      if (!fingerprint || token !== generation.current) return;
++      const current = activeSourceBinding();
++      if (!current || current.key !== binding.key || model.source.sha256.toLowerCase() !== current.sourceSha256) return;
++      const parts = model.objects.map((part) => ({
++        id: part.nodeId,
++        label: typeof part.source.attributes.sourceLabel === "string" && part.source.attributes.sourceLabel.trim()
++          ? part.source.attributes.sourceLabel.trim().slice(0, 300)
++          : part.type,
++        type: part.type,
++        page: typeof part.source.attributes.page === "number" && Number.isInteger(part.source.attributes.page) && part.source.attributes.page > 0 && part.source.attributes.page <= 1000
++          ? part.source.attributes.page
++          : null,
++      }));
++      setPublished({ ...binding, fingerprint, kind, revision: modelRevision, parts });
++    }).catch(() => {});
++  }, []);
++
++  const clear = useCallback(() => {
++    generation.current += 1;
++    setPublished(null);
++  }, []);
++
++  const current = useMemo(() => {
++    if (!published || !bindingKey) return null;
++    const parts = bindingKey.split("\u0000");
++    return published.projectId === parts[0] && published.documentId === parts[1] && published.sourceSha256 === parts[2]
++      ? published
++      : null;
++  }, [published, bindingKey]);
++
++  return <SourceModelPartsContext.Provider value={{ current, publish, clear }}>{children}</SourceModelPartsContext.Provider>;
++}
++
++export function useSourceModelParts(): SourceModelPartsContextValue {
++  return useContext(SourceModelPartsContext);
++}
+diff --git a/src/studio/SourceModelViewer.tsx b/src/studio/SourceModelViewer.tsx
+index e6a027d9..1420221b 100644
+--- a/src/studio/SourceModelViewer.tsx
++++ b/src/studio/SourceModelViewer.tsx
+@@ -5,0 +6 @@ import { FRAMING_ROLE_COLORS, FRAMING_ROLE_LEGEND, framingRoleColor } from "./fr
++import { useSourceModelParts } from "./SourceModelPartsContext.tsx";
+@@ -28,0 +30 @@ export function SourceModelViewer({ model, planName, message, mode = "components
++  const sourceModelParts = useSourceModelParts();
+@@ -80,0 +83,4 @@ export function SourceModelViewer({ model, planName, message, mode = "components
++  useEffect(() => {
++    if (model) sourceModelParts.publish(model, mode, modelRevision);
++    else sourceModelParts.clear();
++  }, [model, mode, modelRevision, sourceModelParts.publish, sourceModelParts.clear]);
+diff --git a/src/studio/Studio.tsx b/src/studio/Studio.tsx
+index 7f6929f6..1f113613 100644
+--- a/src/studio/Studio.tsx
++++ b/src/studio/Studio.tsx
+@@ -14,0 +15 @@ import { SourceComponentsProvider, SourceComponentsList, SourceComponentsInspect
++import { SourceModelPartsProvider } from "./SourceModelPartsContext.tsx";
+@@ -103 +104 @@ export function Studio() {
+-  return <WorkspaceRails pane={pane}><SourceComponentsProvider><StudioContent /></SourceComponentsProvider></WorkspaceRails>;
++  return <WorkspaceRails pane={pane}><SourceComponentsProvider><SourceModelPartsProvider><StudioContent /></SourceModelPartsProvider></SourceComponentsProvider></WorkspaceRails>;
+diff --git a/src/studio/TakeoffItemsPanel.tsx b/src/studio/TakeoffItemsPanel.tsx
+index b5f17073..a39477e0 100644
+--- a/src/studio/TakeoffItemsPanel.tsx
++++ b/src/studio/TakeoffItemsPanel.tsx
+@@ -4,0 +5,5 @@ import { useStudio } from "./store";
++import { useSourceModelParts } from "./SourceModelPartsContext.tsx";
++import type { ModelPartAssociationDisplay } from "./TakeoffItemsView";
++import type { TakeoffMeasurement } from "./takeoffItems.ts";
++import type { SourceModelPartOption } from "./SourceModelPartsContext.tsx";
++import { getModelPartAssociationState, modelPartExportReferences } from "./takeoffModelPartAssociation.ts";
+@@ -16 +20,0 @@ function safeFileName(name: string): string {
+-
+@@ -36,0 +41,3 @@ export function TakeoffItemsPanel() {
++  const associateTakeoffModelPart = useStudio(state => state.associateTakeoffModelPart);
++  const removeTakeoffModelPartAssociation = useStudio(state => state.removeTakeoffModelPartAssociation);
++  const sourceModel = useSourceModelParts().current;
+@@ -69,0 +77,25 @@ export function TakeoffItemsPanel() {
++  const modelPartAssociations = useMemo(() => {
++    const links = new Map<string, ModelPartAssociationDisplay[]>();
++    for (const association of job.takeoffModelPartAssociations ?? []) {
++      const state = getModelPartAssociationState(
++        association,
++        sourceModel,
++        {
++          projectId: job.id,
++          documentId: document?.id ?? null,
++          sourceSha256: document?.sha256 ?? null,
++          ready: activeSource.ready,
++        },
++      );
++      const key = takeoffSourceKey(association.entityType, association.entityId);
++      links.set(key, [...(links.get(key) ?? []), {
++        id: association.id,
++        modelPartId: association.modelPartId,
++        modelPartLabel: association.modelPartLabel,
++        modelPartType: association.modelPartType,
++        modelKind: association.modelKind,
++        state,
++      }]);
++    }
++    return links;
++  }, [job.id, job.takeoffModelPartAssociations, document?.id, document?.sha256, activeSource.ready, sourceModel]);
+@@ -136,0 +169 @@ export function TakeoffItemsPanel() {
++    const currentModel = sourceModel;
+@@ -141,0 +175,9 @@ export function TakeoffItemsPanel() {
++    const currentModelSource = {
++      projectId: currentJob.id,
++      documentId: currentDocument?.id ?? null,
++      sourceSha256: currentDocument?.sha256 ?? null,
++      ready: currentSource.ready,
++    };
++    const relatedParts = modelPartExportReferences(
++      currentJob.takeoffModelPartAssociations ?? [], currentMeasurements, currentModel, currentModelSource,
++    );
+@@ -145,0 +188 @@ export function TakeoffItemsPanel() {
++      relatedParts,
+@@ -154,0 +198,18 @@ export function TakeoffItemsPanel() {
++  function associateModelPart(measurement: TakeoffMeasurement, part: SourceModelPartOption) {
++    if (!sourceModel) return;
++    const linked = associateTakeoffModelPart({
++      projectId: sourceModel.projectId,
++      documentId: sourceModel.documentId,
++      sourceSha256: sourceModel.sourceSha256,
++      modelFingerprint: sourceModel.fingerprint,
++      modelKind: sourceModel.kind,
++      entityType: measurement.entityType,
++      entityId: measurement.entityId,
++      modelPartId: part.id,
++      modelPartLabel: part.label,
++      modelPartType: part.type,
++      modelPartPage: part.page,
++    });
++    if (linked) setSourceNavigationStatus("Model part linked to this measurement. The measured quantity and its origin were not changed.");
++  }
++
+@@ -160,0 +222,3 @@ export function TakeoffItemsPanel() {
++      modelParts={sourceModel?.parts ?? []}
++      sourceModel={sourceModel}
++      modelPartAssociations={modelPartAssociations}
+@@ -168,0 +233,3 @@ export function TakeoffItemsPanel() {
++      onAssociateModelPart={associateModelPart}
++      onRemoveModelPartAssociation={(id) => { removeTakeoffModelPartAssociation(id, job.id); }}
++      onOpenModel={() => useStudio.getState().setPane("model")}
+diff --git a/src/studio/TakeoffItemsView.test.ts b/src/studio/TakeoffItemsView.test.ts
+index 0dfaedeb..cbf68fda 100644
+--- a/src/studio/TakeoffItemsView.test.ts
++++ b/src/studio/TakeoffItemsView.test.ts
+@@ -13,0 +14,2 @@ import type { TakeoffSourceTarget } from "./takeoffSourceLink.ts";
++import type { PublishedSourceModel, SourceModelPartOption } from "./SourceModelPartsContext.tsx";
++import type { ModelPartAssociationDisplay } from "./TakeoffItemsView.tsx";
+@@ -64 +66,2 @@ function render(over: Partial<TakeoffItemsViewProps> = {}, items: TakeoffItem[]
+-    items, measurements, totals: totalsFor(items, measurements), sourceLinks: new Map(), sourceNavigationStatus: "", drawingName: "house.dxf", error: null,
++    items, measurements, totals: totalsFor(items, measurements), sourceLinks: new Map(), modelParts: [], sourceModel: null,
++    modelPartAssociations: new Map(), sourceNavigationStatus: "", drawingName: "house.dxf", error: null,
+@@ -65,0 +69 @@ function render(over: Partial<TakeoffItemsViewProps> = {}, items: TakeoffItem[]
++    onAssociateModelPart: () => {}, onRemoveModelPartAssociation: () => {}, onOpenModel: () => {},
+@@ -104,2 +108,2 @@ describe("TakeoffItemsView", () => {
+-    assert.match(html, /Each measurement shows how its geometry was first created/);
+-    assert.match(html, /Model quantities are excluded until a verified model-part association exists/);
++    assert.match(html, /Origin records how the quantity geometry was created/);
++    assert.match(html, /A model-part link is a separate operator reference and never changes the measured quantity/);
+@@ -107 +111,51 @@ describe("TakeoffItemsView", () => {
+-    assert.match(html, /<th>Measurement<\/th><th>Sheet<\/th><th>Quantity<\/th><th>Item<\/th><th>Source<\/th>/);
++    assert.match(html, /<th>Measurement<\/th><th>Sheet<\/th><th>Quantity<\/th><th>Item<\/th><th>Source<\/th><th>Model parts<\/th>/);
++    assert.match(html, /<div class="takeoff-measurements-table-scroll" role="region" aria-label="Measurements table" tabindex="0"><table class="takeoff-items-table takeoff-measurements-table">/);
++  });
++
++  it("offers only exact-source model parts and labels the operator link separately from quantity origin", () => {
++    const part: SourceModelPartOption = { id: "wall-ground-01", label: "Ground wall 01", type: "wall", page: 1 };
++    const model: PublishedSourceModel = {
++      projectId: "project-1", documentId: "doc-1", sourceSha256: "a".repeat(64),
++      fingerprint: "b".repeat(64), kind: "plan-trace", revision: "page-1", parts: [part],
++    };
++    const link: ModelPartAssociationDisplay = {
++      id: "link-1", modelPartId: part.id, modelPartLabel: part.label, modelPartType: part.type,
++      modelKind: "plan-trace", state: "current",
++    };
++    const html = render({ sourceModel: model, modelParts: [part], modelPartAssociations: new Map([["run:r1", [link]]]) }, [fence], [
++      measurement({ entityId: "r1", label: "North wall", quantityOrigin: "manual" }),
++    ]);
++    assert.match(html, /Ground wall 01/);
++    assert.match(html, /operator-linked · current model/);
++    assert.match(html, /Parts from the automatic trace model for this exact drawing/);
++    assert.match(html, /<option value="wall-ground-01">Ground wall 01 · wall · wall-ground-01<\/option>/);
++    assert.match(html, /Origin records how the quantity geometry was created/);
++    assert.match(html, /<span class="takeoff-origin-badge takeoff-origin-manual"[^>]*>Manual<\/span>/);
++  });
++
++  it("asks the user to open Model before linking when the matching model is unavailable", () => {
++    const html = render({}, [fence], [measurement({ entityId: "r1" })]);
++    assert.match(html, /Generate this drawing&#x27;s source-linked model before selecting a part/);
++    assert.match(html, />Open Model<\/button>/);
++    assert.doesNotMatch(html, /Choose a model part/);
++  });
++
++  it("keeps a saved model link visibly stale when its exact source is no longer active", () => {
++    const stale: ModelPartAssociationDisplay = {
++      id: "link-stale", modelPartId: "wall-old", modelPartLabel: "Old wall", modelPartType: "wall",
++      modelKind: "plan-trace", state: "source-stale",
++    };
++    const html = render({ modelPartAssociations: new Map([["run:r1", [stale]]]) }, [fence], [measurement({ entityId: "r1" })]);
++    assert.match(html, /saved link · different drawing revision/);
++    assert.match(html, /Old wall/);
++  });
++
++  it("does not call a saved model link current when source identity cannot be verified", () => {
++    const unverified: ModelPartAssociationDisplay = {
++      id: "link-unverified", modelPartId: "wall-a", modelPartLabel: "Wall A", modelPartType: "wall",
++      modelKind: "plan-trace", state: "source-unverified",
++    };
++    const html = render({ modelPartAssociations: new Map([["run:r1", [unverified]]]) }, [fence], [measurement({ entityId: "r1" })]);
++    assert.match(html, /saved link · source not verified/);
++    assert.match(html, /Wall A/);
++    assert.doesNotMatch(html, /operator-linked · current model/);
+@@ -178 +232 @@ describe("TakeoffItemsView", () => {
+-    assert.match(html, /only verified source regions; model-part IDs are not inferred/);
++    assert.match(html, /only verified source regions\. A related part ID appears only for an operator link to the exact current source model; it never supplies the quantity/);
+diff --git a/src/studio/TakeoffItemsView.tsx b/src/studio/TakeoffItemsView.tsx
+index 4b1fa5ed..8bd93a08 100644
+--- a/src/studio/TakeoffItemsView.tsx
++++ b/src/studio/TakeoffItemsView.tsx
+@@ -2 +2,2 @@ import { useState, type FormEvent } from "react";
+-import type { QuantityOrigin, TakeoffItem } from "./domain.ts";
++import type { QuantityOrigin, TakeoffItem, TakeoffModelPartAssociation } from "./domain.ts";
++import type { PublishedSourceModel, SourceModelPartOption } from "./SourceModelPartsContext.tsx";
+@@ -10,0 +12 @@ import type { TakeoffSourceTarget } from "./takeoffSourceLink.ts";
++import type { ModelPartAssociationState } from "./takeoffModelPartAssociation.ts";
+@@ -26 +28 @@ const ORIGIN_DETAIL: Record<QuantityOrigin, string> = {
+-  model: "Derived from an explicitly associated model part.",
++  model: "Saved as a quantity derived from an explicitly associated model part.",
+@@ -39,0 +42,3 @@ export type TakeoffItemsViewProps = {
++  modelParts: readonly SourceModelPartOption[];
++  sourceModel: PublishedSourceModel | null;
++  modelPartAssociations: ReadonlyMap<string, readonly ModelPartAssociationDisplay[]>;
+@@ -47,0 +53,3 @@ export type TakeoffItemsViewProps = {
++  onAssociateModelPart: (measurement: TakeoffMeasurement, part: SourceModelPartOption) => void;
++  onRemoveModelPartAssociation: (id: string) => void;
++  onOpenModel: () => void;
+@@ -52,0 +61,6 @@ export type TakeoffItemsViewProps = {
++export type ModelPartAssociationDisplay = Pick<TakeoffModelPartAssociation,
++  "id" | "modelPartId" | "modelPartLabel" | "modelPartType" | "modelKind"
++> & {
++  state: ModelPartAssociationState;
++};
++
+@@ -59 +73 @@ export function TakeoffItemsView(props: TakeoffItemsViewProps) {
+-  const { items, totals, measurements, sourceLinks, drawingName, sourceNavigationStatus, error } = props;
++  const { items, totals, measurements, sourceLinks, modelParts, sourceModel, modelPartAssociations, drawingName, sourceNavigationStatus, error } = props;
+@@ -94 +108 @@ export function TakeoffItemsView(props: TakeoffItemsViewProps) {
+-        <p>Each measurement shows how its geometry was first created. Origin is not approval. Model quantities are excluded until a verified model-part association exists.</p>
++        <p>Origin records how the quantity geometry was created; it is not approval. A model-part link is a separate operator reference and never changes the measured quantity.</p>
+@@ -183,48 +197,62 @@ export function TakeoffItemsView(props: TakeoffItemsViewProps) {
+-          <table className="takeoff-items-table">
+-            <thead><tr><th>Measurement</th><th>Sheet</th><th>Quantity</th><th>Item</th><th>Source</th></tr></thead>
+-            <tbody>
+-              {measurements.map((measurement) => {
+-                const compatible = items.filter((item) => item.kind === measurement.kind);
+-                const sourceTarget = sourceLinks.get(`${measurement.entityType}:${measurement.entityId}`);
+-                const origin = measurement.quantityOrigin ?? "unrecorded";
+-                return (
+-                  <tr key={`${measurement.entityType}:${measurement.entityId}`}>
+-                    <td>
+-                      {measurement.label} <small>{ENTITY_LABEL[measurement.entityType]}</small>
+-                      <span className={`takeoff-origin-badge takeoff-origin-${origin}`} aria-label={`Origin: ${ORIGIN_LABEL[origin]}`} title={ORIGIN_DETAIL[origin]}>
+-                        {ORIGIN_LABEL[origin]}
+-                      </span>
+-                      <small>{ORIGIN_DETAIL[origin]}</small>
+-                    </td>
+-                    <td>{measurement.sheet + 1}</td>
+-                    <td className="takeoff-number">
+-                      {measurement.quantity === null
+-                        ? <span className="takeoff-warning" title={measurement.reason ?? undefined}>not counted</span>
+-                        : <>{format(measurement.quantity, measurement.unit)} {measurement.unit}</>}
+-                    </td>
+-                    <td>
+-                      <select
+-                        aria-label={`Item for ${measurement.label}`}
+-                        value={measurement.itemId ?? ""}
+-                        onChange={(event) => props.onAssign(measurement.entityType, measurement.entityId, event.target.value || null)}
+-                      >
+-                        <option value="">Not assigned</option>
+-                        {compatible.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+-                      </select>
+-                    </td>
+-                    <td className="takeoff-source-cell">
+-                      {sourceTarget ? <>
+-                        <button
+-                          type="button"
+-                          className="takeoff-source-link"
+-                          aria-label={`Open source page ${sourceTarget.sheet + 1} region for ${measurement.label}`}
+-                          onClick={() => props.onOpenSource(sourceTarget)}
+-                        >Open region</button>
+-                        <small>Page {sourceTarget.sheet + 1} · current verified revision</small>
+-                      </> : <span className="takeoff-muted">Source revision unavailable</span>}
+-                    </td>
+-                  </tr>
+-                );
+-              })}
+-            </tbody>
+-          </table>
++          <div className="takeoff-measurements-table-scroll" role="region" aria-label="Measurements table" tabIndex={0}>
++            <table className="takeoff-items-table takeoff-measurements-table">
++              <thead><tr><th>Measurement</th><th>Sheet</th><th>Quantity</th><th>Item</th><th>Source</th><th>Model parts</th></tr></thead>
++              <tbody>
++                {measurements.map((measurement) => {
++                  const compatible = items.filter((item) => item.kind === measurement.kind);
++                  const sourceTarget = sourceLinks.get(`${measurement.entityType}:${measurement.entityId}`);
++                  const origin = measurement.quantityOrigin ?? "unrecorded";
++                  const partLinks = modelPartAssociations.get(`${measurement.entityType}:${measurement.entityId}`) ?? [];
++                  return (
++                    <tr key={`${measurement.entityType}:${measurement.entityId}`}>
++                      <td>
++                        {measurement.label} <small>{ENTITY_LABEL[measurement.entityType]}</small>
++                        <span className={`takeoff-origin-badge takeoff-origin-${origin}`} aria-label={`Origin: ${ORIGIN_LABEL[origin]}`} title={ORIGIN_DETAIL[origin]}>
++                          {ORIGIN_LABEL[origin]}
++                        </span>
++                        <small>{ORIGIN_DETAIL[origin]}</small>
++                      </td>
++                      <td>{measurement.sheet + 1}</td>
++                      <td className="takeoff-number">
++                        {measurement.quantity === null
++                          ? <span className="takeoff-warning" title={measurement.reason ?? undefined}>not counted</span>
++                          : <>{format(measurement.quantity, measurement.unit)} {measurement.unit}</>}
++                      </td>
++                      <td>
++                        <select
++                          aria-label={`Item for ${measurement.label}`}
++                          value={measurement.itemId ?? ""}
++                          onChange={(event) => props.onAssign(measurement.entityType, measurement.entityId, event.target.value || null)}
++                        >
++                          <option value="">Not assigned</option>
++                          {compatible.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
++                        </select>
++                      </td>
++                      <td className="takeoff-source-cell">
++                        {sourceTarget ? <>
++                          <button
++                            type="button"
++                            className="takeoff-source-link"
++                            aria-label={`Open source page ${sourceTarget.sheet + 1} region for ${measurement.label}`}
++                            onClick={() => props.onOpenSource(sourceTarget)}
++                          >Open region</button>
++                          <small>Page {sourceTarget.sheet + 1} · current verified revision</small>
++                        </> : <span className="takeoff-muted">Source revision unavailable</span>}
++                      </td>
++                      <td className="takeoff-model-parts-cell">
++                        <ModelPartLinkControl
++                          measurement={measurement}
++                          links={partLinks}
++                          parts={modelParts}
++                          sourceModel={sourceModel}
++                          onAssociate={props.onAssociateModelPart}
++                          onRemove={props.onRemoveModelPartAssociation}
++                          onOpenModel={props.onOpenModel}
++                        />
++                      </td>
++                    </tr>
++                  );
++                })}
++              </tbody>
++            </table>
++          </div>
+@@ -247 +275 @@ export function TakeoffItemsView(props: TakeoffItemsViewProps) {
+-          Lengths are in metres, areas in square metres, counts in each; waste is added when ordering. The evidence export includes individual measurements and only verified source regions; model-part IDs are not inferred.
++          Lengths are in metres, areas in square metres, counts in each; waste is added when ordering. The evidence export includes individual measurements and only verified source regions. A related part ID appears only for an operator link to the exact current source model; it never supplies the quantity.
+@@ -253,0 +282,63 @@ export function TakeoffItemsView(props: TakeoffItemsViewProps) {
++function ModelPartLinkControl({
++  measurement, links, parts, sourceModel, onAssociate, onRemove, onOpenModel,
++}: {
++  measurement: TakeoffMeasurement;
++  links: readonly ModelPartAssociationDisplay[];
++  parts: readonly SourceModelPartOption[];
++  sourceModel: PublishedSourceModel | null;
++  onAssociate: (measurement: TakeoffMeasurement, part: SourceModelPartOption) => void;
++  onRemove: (id: string) => void;
++  onOpenModel: () => void;
++}) {
++  const [search, setSearch] = useState("");
++  const [selectedPartId, setSelectedPartId] = useState("");
++  const filtered = parts.filter((part) => `${part.label} ${part.type} ${part.id}`.toLowerCase().includes(search.trim().toLowerCase())).slice(0, 30);
++  const selectedPart = filtered.find((part) => part.id === selectedPartId) ?? null;
++  const statusLabel: Record<ModelPartAssociationDisplay["state"], string> = {
++    current: "operator-linked · current model",
++    "source-unverified": "saved link · source not verified",
++    "source-stale": "saved link · different drawing revision",
++    "model-not-loaded": "saved link · open model to re-check",
++    "model-stale": "saved link · model version changed",
++    "part-missing": "saved link · part is not in current model",
++  };
++  return <div className="takeoff-model-part-links" data-testid={`model-part-links-${measurement.entityType}-${measurement.entityId}`}>
++    {links.length > 0 ? <ul aria-label={`Model part links for ${measurement.label}`}>
++      {links.map((link) => <li key={link.id}>
++        <span title={`${link.modelPartType} · ${link.modelPartId}`}>
++          <strong>{link.modelPartLabel}</strong> <small>{link.modelPartType} · {statusLabel[link.state]}</small>
++        </span>
++        <button type="button" className="pill" onClick={() => onRemove(link.id)} aria-label={`Remove model part ${link.modelPartLabel} from ${measurement.label}`}>Remove</button>
++      </li>)}
++    </ul> : <span className="takeoff-muted">No part linked</span>}
++    <details>
++      <summary>{links.length ? "Link another model part" : "Link a model part"}</summary>
++      {sourceModel && parts.length > 0 ? <div className="takeoff-model-part-picker">
++        <small>Parts from the {sourceModel.kind === "plan-trace" ? "automatic trace" : sourceModel.kind === "framing" ? "generated framing" : "source component"} model for this exact drawing.</small>
++        <label>
++          <span>Find a model part</span>
++          <input type="search" maxLength={120} value={search} onChange={(event) => { setSearch(event.target.value); setSelectedPartId(""); }} placeholder="Type a label, type, or part ID" />
++        </label>
++        <label>
++          <span>Matching parts</span>
++          <select aria-label={`Model part for ${measurement.label}`} value={selectedPartId} onChange={(event) => setSelectedPartId(event.target.value)}>
++            <option value="">Choose a model part…</option>
++            {filtered.map((part) => <option key={part.id} value={part.id}>{part.label} · {part.type} · {part.id}</option>)}
++          </select>
++        </label>
++        {filtered.length === 30 && <small>Showing the first 30 matches. Add more search text to narrow the list.</small>}
++        {!filtered.length && <small>No current model parts match this search.</small>}
++        <button type="button" className="pill-dark" disabled={!selectedPart} onClick={() => {
++          if (!selectedPart) return;
++          onAssociate(measurement, selectedPart);
++          setSelectedPartId("");
++        }}>Link selected part</button>
++        {selectedPart?.page && <small>Model source page {selectedPart.page}</small>}
++      </div> : <div className="takeoff-model-part-picker">
++        <p className="takeoff-muted">Generate this drawing&apos;s source-linked model before selecting a part. Saved links remain tied to their own project and drawing.</p>
++        <button type="button" className="pill" onClick={onOpenModel}>Open Model</button>
++      </div>}
++    </details>
++  </div>;
++}
++
+diff --git a/src/studio/domain.ts b/src/studio/domain.ts
+index e1f45ddd..df5cc0d3 100644
+--- a/src/studio/domain.ts
++++ b/src/studio/domain.ts
+@@ -485,0 +486,20 @@ export const takeoffAssignmentSchema = z.object({
++/** An operator-confirmed link from one takeoff measurement to one part in an exact-source model. */
++export const takeoffModelPartAssociationSchema = z.object({
++  id: z.string().min(1).max(200),
++  projectId: z.string().min(1).max(200),
++  documentId: z.string().min(1).max(200),
++  sourceSha256: z.string().regex(/^[a-f0-9]{64}$/),
++  modelFingerprint: z.string().regex(/^[a-f0-9]{64}$/),
++  modelKind: z.enum(["components", "plan-trace", "framing"]),
++  entityType: z.enum(["run", "sketch", "area", "gate", "marker", "perimeter"]),
++  entityId: z.string().min(1).max(200),
++  modelPartId: z.string().min(1).max(300),
++  modelPartLabel: z.string().min(1).max(300),
++  modelPartType: z.string().min(1).max(200),
++  modelPartPage: z.number().int().positive().max(1000).nullable(),
++  linkedAt: isoDateTime,
++}).strict();
++
++export type TakeoffModelPartAssociation = z.infer<typeof takeoffModelPartAssociationSchema>;
++export type TakeoffModelPartAssociationDraft = Omit<TakeoffModelPartAssociation, "id" | "linkedAt">;
++
+@@ -515,0 +536,2 @@ const fencingJobDataSchema = z.object({
++  /** Explicit project/source-bound model part links; never create or alter quantities. */
++  takeoffModelPartAssociations: z.array(takeoffModelPartAssociationSchema).max(20000).optional(),
+diff --git a/src/studio/store.ts b/src/studio/store.ts
+index 4e7a8287..943b4380 100644
+--- a/src/studio/store.ts
++++ b/src/studio/store.ts
+@@ -12,0 +13 @@ import {
++  takeoffModelPartAssociationSchema,
+@@ -20,0 +22 @@ import {
++  type TakeoffModelPartAssociationDraft,
+@@ -34,0 +37 @@ import {
++  listTakeoffMeasurements,
+@@ -421,0 +425,3 @@ type StudioState = {
++  /** Explicitly links a current-source model part to an existing takeoff measurement; quantity is untouched. */
++  associateTakeoffModelPart: (draft: TakeoffModelPartAssociationDraft) => boolean;
++  removeTakeoffModelPartAssociation: (id: string, expectedProjectId: string) => boolean;
+@@ -2863,0 +2870,77 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
++  associateTakeoffModelPart: (draft) => {
++    try {
++      const state = get();
++      const job = state.job;
++      const document = job.documents.find((entry) => entry.id === job.activeDocumentId) ?? null;
++      const binary = state.activePlanBinary;
++      if (
++        !document || document.source === "sample" || !document.sha256 ||
++        state.activePlanProjectId !== job.id || binary?.documentId !== document.id ||
++        binary.sha256 !== document.sha256 || state.assetReadiness.document.state !== "ready" ||
++        state.projectWriteStale || state.persistenceRecoveryBlocked
++      ) throw new Error("Open and verify the active project's original drawing before linking a model part.");
++      if (
++        draft.projectId !== job.id || draft.documentId !== document.id ||
++        draft.sourceSha256 !== document.sha256 || !/^[a-f0-9]{64}$/.test(draft.modelFingerprint)
++      ) throw new Error("This model part belongs to a different project or drawing revision. Refresh the source model and try again.");
++      const measurementExists = listTakeoffMeasurements(job, { sourceReady: true }).some(
++        (measurement) => measurement.entityType === draft.entityType && measurement.entityId === draft.entityId,
++      );
++      if (!measurementExists) throw new TakeoffItemError("The takeoff measurement no longer exists in this project.");
++      const associations = job.takeoffModelPartAssociations ?? [];
++      const sameMeasurement = associations.filter(
++        (association) => association.projectId === job.id && association.documentId === draft.documentId &&
++          association.sourceSha256 === draft.sourceSha256 && association.entityType === draft.entityType &&
++          association.entityId === draft.entityId,
++      );
++      if (sameMeasurement.length >= 30 && !sameMeasurement.some(
++        (association) => association.modelKind === draft.modelKind && association.modelPartId === draft.modelPartId,
++      )) throw new TakeoffItemError("A measurement can link up to 30 model parts. Remove an old link before adding another.");
++
++      const identity = (association: typeof associations[number]) =>
++        association.projectId === draft.projectId && association.documentId === draft.documentId &&
++        association.sourceSha256 === draft.sourceSha256 && association.modelKind === draft.modelKind &&
++        association.entityType === draft.entityType && association.entityId === draft.entityId &&
++        association.modelPartId === draft.modelPartId;
++      const existing = associations.find(identity);
++      const nextAssociation = takeoffModelPartAssociationSchema.parse({
++        ...draft,
++        id: existing?.id ?? createId("model-part-link"),
++        linkedAt: new Date().toISOString(),
++      });
++      const nextAssociations = existing
++        ? associations.map((association) => identity(association) ? nextAssociation : association)
++        : [...associations, nextAssociation];
++      set({
++        job: appendJobRevision(
++          { ...job, takeoffModelPartAssociations: nextAssociations },
++          { entityType: "job", entityId: job.id, action: "link", summary: "Linked one source-model part to a takeoff measurement; its quantity was unchanged." },
++        ),
++        takeoffItemError: null,
++      });
++      return true;
++    } catch (error) {
++      set({ takeoffItemError: error instanceof Error ? error.message : "The model-part link could not be saved." });
++      return false;
++    }
++  },
++  removeTakeoffModelPartAssociation: (id, expectedProjectId) => {
++    try {
++      const { job } = get();
++      if (job.id !== expectedProjectId) throw new Error("The active project changed. Reload its takeoff before removing this link.");
++      const associations = job.takeoffModelPartAssociations ?? [];
++      const remaining = associations.filter((association) => association.id !== id);
++      if (remaining.length === associations.length) throw new Error("This model-part link no longer exists.");
++      set({
++        job: appendJobRevision(
++          { ...job, takeoffModelPartAssociations: remaining },
++          { entityType: "job", entityId: job.id, action: "unlink", summary: "Removed a model-part link from a takeoff measurement." },
++        ),
++        takeoffItemError: null,
++      });
++      return true;
++    } catch (error) {
++      set({ takeoffItemError: error instanceof Error ? error.message : "The model-part link could not be removed." });
++      return false;
++    }
++  },
+diff --git a/src/studio/takeoffItems.test.ts b/src/studio/takeoffItems.test.ts
+index 8abf9967..86f193d6 100644
+--- a/src/studio/takeoffItems.test.ts
++++ b/src/studio/takeoffItems.test.ts
+@@ -4 +4 @@ import { createTwoPointCalibrationCandidate, createUnverifiedCalibration, lockCa
+-import { createDefaultJob, fencingJobSchema, type FencingJob, type TakeoffItem } from "./domain.ts";
++import { createDefaultJob, fencingJobSchema, type FencingJob, type TakeoffItem, type TakeoffModelPartAssociationDraft } from "./domain.ts";
+@@ -33,0 +34 @@ function lockedStore(metresPerUnit = 0.5) {
++    projectWriteStale: false, persistenceRecoveryBlocked: false,
+@@ -453,0 +455,80 @@ describe("totals from real measurements", () => {
++describe("source-bound model-part associations", () => {
++  beforeEach(() => lockedStore(0.5));
++
++  function draft(over: Partial<TakeoffModelPartAssociationDraft> = {}): TakeoffModelPartAssociationDraft {
++    const job = useStudio.getState().job;
++    return {
++      projectId: job.id,
++      documentId: "doc-test",
++      sourceSha256: "a".repeat(64),
++      modelFingerprint: "b".repeat(64),
++      modelKind: "plan-trace",
++      entityType: "run",
++      entityId: useStudio.getState().job.runs[0]?.id ?? "run-not-yet-drawn",
++      modelPartId: "wall-01",
++      modelPartLabel: "Wall 01",
++      modelPartType: "wall",
++      modelPartPage: 1,
++      ...over,
++    };
++  }
++
++  it("stores an operator link on the exact active project and source without changing the measured quantity", () => {
++    drawRun([{ x: 0, y: 0 }, { x: 10, y: 0 }]);
++    const beforeJob = useStudio.getState().job;
++    const before = listTakeoffMeasurements(beforeJob, { sourceReady: true }).find((entry) => entry.entityType === "run")!;
++    assert.equal(draft().entityId, before.entityId);
++    assert.equal(before.quantityOrigin, "manual");
++    assert.equal(useStudio.getState().associateTakeoffModelPart(draft()), true);
++
++    const saved = useStudio.getState().job;
++    const association = saved.takeoffModelPartAssociations?.[0]!;
++    assert.equal(association.projectId, saved.id);
++    assert.equal(association.documentId, "doc-test");
++    assert.equal(association.sourceSha256, "a".repeat(64));
++    assert.equal(association.modelFingerprint, "b".repeat(64));
++    assert.equal(association.modelPartId, "wall-01");
++    assert.equal(fencingJobSchema.safeParse(saved).success, true);
++
++    const after = listTakeoffMeasurements(saved, { sourceReady: true }).find((entry) => entry.entityType === "run")!;
++    assert.equal(after.quantity, before.quantity);
++    assert.equal(after.quantityOrigin, "manual", "a model reference does not rewrite how the quantity was created");
++  });
++
++  it("rejects a part from another project, source revision, or missing measurement", () => {
++    drawRun([{ x: 0, y: 0 }, { x: 10, y: 0 }]);
++    const action = useStudio.getState().associateTakeoffModelPart;
++    assert.equal(action(draft({ projectId: "another-project" })), false);
++    assert.match(useStudio.getState().takeoffItemError ?? "", /different project or drawing revision/);
++    assert.equal(useStudio.getState().associateTakeoffModelPart(draft({ sourceSha256: "c".repeat(64) })), false);
++    assert.equal(useStudio.getState().associateTakeoffModelPart(draft({ entityId: "missing-run" })), false);
++    assert.equal(useStudio.getState().job.takeoffModelPartAssociations?.length ?? 0, 0);
++  });
++
++  it("refreshes the same part link in place and permits its removal", () => {
++    drawRun([{ x: 0, y: 0 }, { x: 10, y: 0 }]);
++    const store = useStudio.getState();
++    assert.equal(store.associateTakeoffModelPart(draft()), true);
++    const first = useStudio.getState().job.takeoffModelPartAssociations?.[0]!;
++    assert.equal(useStudio.getState().associateTakeoffModelPart(draft({
++      modelFingerprint: "d".repeat(64),
++      modelPartLabel: "Wall 01 refreshed",
++    })), true);
++    const updated = useStudio.getState().job.takeoffModelPartAssociations ?? [];
++    assert.equal(updated.length, 1, "same source part refreshes rather than duplicating its link");
++    assert.equal(updated[0]!.id, first.id);
++    assert.equal(updated[0]!.modelFingerprint, "d".repeat(64));
++    assert.equal(updated[0]!.modelPartLabel, "Wall 01 refreshed");
++    assert.equal(useStudio.getState().removeTakeoffModelPartAssociation(first.id, useStudio.getState().job.id), true);
++    assert.equal(useStudio.getState().job.takeoffModelPartAssociations?.length ?? 0, 0);
++  });
++
++  it("fails closed while the source write is stale", () => {
++    drawRun([{ x: 0, y: 0 }, { x: 10, y: 0 }]);
++    useStudio.setState({ projectWriteStale: true });
++    assert.equal(useStudio.getState().associateTakeoffModelPart(draft()), false);
++    assert.match(useStudio.getState().takeoffItemError ?? "", /Open and verify the active project's original drawing/);
++    assert.equal(useStudio.getState().job.takeoffModelPartAssociations?.length ?? 0, 0);
++  });
++});
++
+@@ -582,0 +664,4 @@ describe("csv export", () => {
++      relatedParts: new Map([
++        ["run:r1", { ids: ["wall-01", "wall-02"], status: "operator-linked to exact current model; quantity unchanged" }],
++        ["run:r2", { ids: [], status: "saved link needs model-part recheck" }],
++      ]),
+@@ -602 +687,4 @@ describe("csv export", () => {
+-    assert.equal(sourceRow["Related part status"], "no verified model-part association");
++    assert.equal(sourceRow["Related part status"], "operator-linked to exact current model; quantity unchanged");
++    assert.equal(sourceRow["Related part ID"], "wall-01; wall-02");
++    assert.equal(measurementRows.find((record) => record["Entity ID"] === "r2")!["Related part ID"], "");
++    assert.equal(measurementRows.find((record) => record["Entity ID"] === "r2")!["Related part status"], "saved link needs model-part recheck");
+diff --git a/src/studio/takeoffItems.ts b/src/studio/takeoffItems.ts
+index 74f2d453..42e389fe 100644
+--- a/src/studio/takeoffItems.ts
++++ b/src/studio/takeoffItems.ts
+@@ -562,0 +563 @@ export type TakeoffEvidenceCsvOptions = {
++  relatedParts?: ReadonlyMap<string, { ids: readonly string[]; status: string }>;
+@@ -622,0 +624 @@ export function takeoffEvidenceCsv(
++    const related = evidence.relatedParts?.get(`${measurement.entityType}:${measurement.entityId}`);
+@@ -636,2 +638,2 @@ export function takeoffEvidenceCsv(
+-      source ? source.sheet + 1 : "", source ? JSON.stringify(source.region) : "", "",
+-      "no verified model-part association", reviewReason,
++      source ? source.sheet + 1 : "", source ? JSON.stringify(source.region) : "", related?.ids.join("; ") ?? "",
++      related?.status ?? "no verified model-part association", reviewReason,
+diff --git a/src/studio/takeoffModelPartAssociation.test.ts b/src/studio/takeoffModelPartAssociation.test.ts
+new file mode 100644
+index 00000000..f411dc4c
+--- /dev/null
++++ b/src/studio/takeoffModelPartAssociation.test.ts
+@@ -0,0 +1,81 @@
++import assert from "node:assert/strict";
++import { describe, it } from "node:test";
++import type { TakeoffModelPartAssociation } from "./domain.ts";
++import type { PublishedSourceModel } from "./SourceModelPartsContext.tsx";
++import { getModelPartAssociationState, modelPartExportReferences } from "./takeoffModelPartAssociation.ts";
++
++const association: TakeoffModelPartAssociation = {
++  id: "link-1",
++  projectId: "project-a",
++  documentId: "drawing-a",
++  sourceSha256: "a".repeat(64),
++  modelFingerprint: "b".repeat(64),
++  modelKind: "plan-trace",
++  entityType: "run",
++  entityId: "run-1",
++  modelPartId: "wall-1",
++  modelPartLabel: "Wall 1",
++  modelPartType: "wall",
++  modelPartPage: 1,
++  linkedAt: "2026-10-19T00:00:00.000Z",
++};
++
++const model: PublishedSourceModel = {
++  projectId: "project-a",
++  documentId: "drawing-a",
++  sourceSha256: "a".repeat(64),
++  fingerprint: "b".repeat(64),
++  kind: "plan-trace",
++  revision: "page-1",
++  parts: [{ id: "wall-1", label: "Wall 1", type: "wall", page: 1 }],
++};
++
++const active = { projectId: "project-a", documentId: "drawing-a", sourceSha256: "a".repeat(64), ready: true };
++
++describe("takeoff model-part association status", () => {
++  it("accepts only an exact, currently verified model and part", () => {
++    assert.equal(getModelPartAssociationState(association, model, active), "current");
++  });
++
++  it("never reports a link current when the active source is unverified", () => {
++    assert.equal(getModelPartAssociationState(association, model, { ...active, ready: false }), "source-unverified");
++    assert.equal(getModelPartAssociationState(association, model, { ...active, sourceSha256: null }), "source-unverified");
++  });
++
++  it("marks an association from another project or drawing revision stale", () => {
++    assert.equal(getModelPartAssociationState(association, model, { ...active, projectId: "project-b" }), "source-stale");
++    assert.equal(getModelPartAssociationState(association, model, { ...active, sourceSha256: "c".repeat(64) }), "source-stale");
++  });
++
++  it("requires the matching model snapshot to be loaded and the linked part to exist", () => {
++    assert.equal(getModelPartAssociationState(association, null, active), "model-not-loaded");
++    assert.equal(getModelPartAssociationState(association, { ...model, fingerprint: "d".repeat(64) }, active), "model-stale");
++    assert.equal(getModelPartAssociationState(association, { ...model, kind: "framing" }, active), "model-stale");
++    assert.equal(getModelPartAssociationState(association, { ...model, parts: [] }, active), "part-missing");
++  });
++
++  it("exports a part ID only while the exact active source and model are verified", () => {
++    const measurements = [{ entityType: "run" as const, entityId: "run-1" }];
++    const exact = modelPartExportReferences([association], measurements, model, active).get("run:run-1");
++    assert.deepEqual(exact?.ids, ["wall-1"]);
++    assert.match(exact?.status ?? "", /quantity unchanged/);
++
++    const unverified = modelPartExportReferences([association], measurements, model, { ...active, ready: false }).get("run:run-1");
++    assert.deepEqual(unverified?.ids, []);
++    assert.equal(unverified?.status, "active drawing identity could not be verified");
++
++    const oldRevision = modelPartExportReferences([association], measurements, model, {
++      ...active,
++      sourceSha256: "c".repeat(64),
++    }).get("run:run-1");
++    assert.deepEqual(oldRevision?.ids, []);
++    assert.equal(oldRevision?.status, "saved link belongs to a different drawing revision");
++  });
++
++  it("omits stale links when a measurement has both current and obsolete model references", () => {
++    const old = { ...association, id: "link-old", modelPartId: "wall-old", projectId: "project-old" };
++    const refs = modelPartExportReferences([association, old], [{ entityType: "run", entityId: "run-1" }], model, active);
++    assert.deepEqual(refs.get("run:run-1")?.ids, ["wall-1"]);
++    assert.match(refs.get("run:run-1")?.status ?? "", /stale links omitted/);
++  });
++});
+diff --git a/src/studio/takeoffModelPartAssociation.ts b/src/studio/takeoffModelPartAssociation.ts
+new file mode 100644
+index 00000000..c225be80
+--- /dev/null
++++ b/src/studio/takeoffModelPartAssociation.ts
+@@ -0,0 +1,82 @@
++import type { TakeoffModelPartAssociation } from "./domain.ts";
++import type { PublishedSourceModel } from "./SourceModelPartsContext.tsx";
++
++export type ModelPartAssociationState =
++  | "current"
++  | "source-unverified"
++  | "source-stale"
++  | "model-not-loaded"
++  | "model-stale"
++  | "part-missing";
++
++export type ActiveModelPartSource = {
++  projectId: string;
++  documentId: string | null;
++  sourceSha256: string | null;
++  ready: boolean;
++};
++
++export type ModelPartExportReference = { ids: readonly string[]; status: string };
++
++/** Resolve a saved part link only against the currently verified project, drawing and model snapshot. */
++export function getModelPartAssociationState(
++  association: TakeoffModelPartAssociation,
++  model: PublishedSourceModel | null,
++  active: ActiveModelPartSource,
++): ModelPartAssociationState {
++  if (!active.ready || !active.documentId || !active.sourceSha256) return "source-unverified";
++  if (
++    association.projectId !== active.projectId || association.documentId !== active.documentId ||
++    association.sourceSha256 !== active.sourceSha256
++  ) return "source-stale";
++  if (!model) return "model-not-loaded";
++  if (
++    model.projectId !== active.projectId || model.documentId !== active.documentId ||
++    model.sourceSha256 !== active.sourceSha256 || model.fingerprint !== association.modelFingerprint ||
++    model.kind !== association.modelKind
++  ) return "model-stale";
++  if (!model.parts.some((part) => part.id === association.modelPartId)) return "part-missing";
++  return "current";
++}
++
++/** Include part IDs in an evidence export only when every identity check is current at export time. */
++export function modelPartExportReferences(
++  associations: readonly TakeoffModelPartAssociation[],
++  measurements: readonly { entityType: TakeoffModelPartAssociation["entityType"]; entityId: string }[],
++  model: PublishedSourceModel | null,
++  active: ActiveModelPartSource,
++): ReadonlyMap<string, ModelPartExportReference> {
++  const result = new Map<string, ModelPartExportReference>();
++  for (const measurement of measurements) {
++    const key = `${measurement.entityType}:${measurement.entityId}`;
++    const related = associations.filter((association) =>
++      association.entityType === measurement.entityType && association.entityId === measurement.entityId,
++    );
++    if (!related.length) continue;
++    const states = related.map((association) => getModelPartAssociationState(association, model, active));
++    const currentIds = [...new Set(related.filter((_, index) => states[index] === "current").map((association) => association.modelPartId))];
++    if (currentIds.length) {
++      result.set(key, {
++        ids: currentIds,
++        status: states.every((state) => state === "current")
++          ? "operator-linked to the exact current source model; quantity unchanged"
++          : "current model parts linked by operator; stale links omitted; quantity unchanged",
++      });
++      continue;
++    }
++    const uniqueStates = new Set(states);
++    const status = uniqueStates.size === 1
++      ? states[0] === "source-unverified"
++        ? "active drawing identity could not be verified"
++        : states[0] === "source-stale"
++          ? "saved link belongs to a different drawing revision"
++          : states[0] === "model-not-loaded"
++            ? "saved link needs the matching source model loaded to re-check"
++            : states[0] === "model-stale"
++              ? "saved link needs re-check against the changed model"
++              : "saved link part is not present in the current model"
++      : "saved link needs model-part recheck";
++    result.set(key, { ids: [], status });
++  }
++  return result;
++}
+diff --git a/src/styles.css b/src/styles.css
+index 0a7c2a12..4f47ab6a 100644
+--- a/src/styles.css
++++ b/src/styles.css
+@@ -1246,0 +1247,10 @@
++.takeoff-measurements-table-scroll { width: 100%; max-width: 100%; overflow-x: auto; overscroll-behavior-inline: contain; scrollbar-width: thin; }
++.takeoff-measurements-table { width: max(100%, 884px); min-width: 884px; table-layout: fixed; }
++.takeoff-measurements-table th:nth-child(1), .takeoff-measurements-table td:nth-child(1) { width: 190px; }
++.takeoff-measurements-table th:nth-child(2), .takeoff-measurements-table td:nth-child(2) { width: 56px; }
++.takeoff-measurements-table th:nth-child(3), .takeoff-measurements-table td:nth-child(3) { width: 100px; }
++.takeoff-measurements-table th:nth-child(4), .takeoff-measurements-table td:nth-child(4) { width: 160px; }
++.takeoff-measurements-table th:nth-child(5), .takeoff-measurements-table td:nth-child(5) { width: 158px; }
++.takeoff-measurements-table th:nth-child(6), .takeoff-measurements-table td:nth-child(6) { width: 220px; }
++.takeoff-measurements-table td { overflow-wrap: anywhere; }
++.takeoff-model-parts-cell { min-width: 220px; }
+@@ -1273 +1283 @@
+-@media (max-width: 760px) { .takeoff-item-form { grid-template-columns: 1fr 1fr; } .takeoff-item-form button { grid-column: 1 / -1; } .takeoff-items-table { display: block; overflow-x: auto; } }
++@media (max-width: 760px) { .takeoff-item-form { grid-template-columns: 1fr 1fr; } .takeoff-item-form button { grid-column: 1 / -1; } }

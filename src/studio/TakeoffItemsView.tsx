@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
-import type { QuantityOrigin, TakeoffItem } from "./domain.ts";
+import type { QuantityOrigin, TakeoffItem, TakeoffModelPartAssociation } from "./domain.ts";
+import type { PublishedSourceModel, SourceModelPartOption } from "./SourceModelPartsContext.tsx";
 import type {
   MeasurementEntityType,
   MeasurementKind,
@@ -8,6 +9,7 @@ import type {
   TakeoffTotals,
 } from "./takeoffItems.ts";
 import type { TakeoffSourceTarget } from "./takeoffSourceLink.ts";
+import type { ModelPartAssociationState } from "./takeoffModelPartAssociation.ts";
 
 const KIND_LABEL: Record<MeasurementKind, string> = { length: "Length (m)", area: "Area (m²)", count: "Count (ea)" };
 const ENTITY_LABEL: Record<MeasurementEntityType, string> = {
@@ -23,7 +25,7 @@ const ORIGIN_LABEL: Record<QuantityOrigin, string> = {
 const ORIGIN_DETAIL: Record<QuantityOrigin, string> = {
   manual: "Created in Measure.",
   assistant: "Created by the assistant trace tool.",
-  model: "Derived from an explicitly associated model part.",
+  model: "Saved as a quantity derived from an explicitly associated model part.",
   mixed: "Combined from different creation origins.",
   unrecorded: "Older record; origin was not saved. None is assumed.",
 };
@@ -37,6 +39,9 @@ export type TakeoffItemsViewProps = {
   totals: TakeoffTotals;
   measurements: readonly TakeoffMeasurement[];
   sourceLinks: ReadonlyMap<string, TakeoffSourceTarget>;
+  modelParts: readonly SourceModelPartOption[];
+  sourceModel: PublishedSourceModel | null;
+  modelPartAssociations: ReadonlyMap<string, readonly ModelPartAssociationDisplay[]>;
   drawingName: string;
   sourceNavigationStatus: string;
   error: string | null;
@@ -45,9 +50,18 @@ export type TakeoffItemsViewProps = {
   onRemove: (id: string) => void;
   onAssign: (entityType: MeasurementEntityType, entityId: string, itemId: string | null) => void;
   onOpenSource: (target: TakeoffSourceTarget) => void;
+  onAssociateModelPart: (measurement: TakeoffMeasurement, part: SourceModelPartOption) => void;
+  onRemoveModelPartAssociation: (id: string) => void;
+  onOpenModel: () => void;
   onExport: () => void;
   onExportEvidence: () => void;
   onDismissError: () => void;
+};
+
+export type ModelPartAssociationDisplay = Pick<TakeoffModelPartAssociation,
+  "id" | "modelPartId" | "modelPartLabel" | "modelPartType" | "modelKind"
+> & {
+  state: ModelPartAssociationState;
 };
 
 /**
@@ -56,7 +70,7 @@ export type TakeoffItemsViewProps = {
  * as the rest of the studio; this view adds nothing of its own.
  */
 export function TakeoffItemsView(props: TakeoffItemsViewProps) {
-  const { items, totals, measurements, sourceLinks, drawingName, sourceNavigationStatus, error } = props;
+  const { items, totals, measurements, sourceLinks, modelParts, sourceModel, modelPartAssociations, drawingName, sourceNavigationStatus, error } = props;
   const [name, setName] = useState("");
   const [kind, setKind] = useState<MeasurementKind>("length");
   const [waste, setWaste] = useState("0");
@@ -91,7 +105,7 @@ export function TakeoffItemsView(props: TakeoffItemsViewProps) {
 
       <section className="takeoff-origin-summary" aria-label="Quantity origin key">
         <h3>Quantity origins</h3>
-        <p>Each measurement shows how its geometry was first created. Origin is not approval. Model quantities are excluded until a verified model-part association exists.</p>
+        <p>Origin records how the quantity geometry was created; it is not approval. A model-part link is a separate operator reference and never changes the measured quantity.</p>
         <ul>{originCounts.map(({ origin, count }) => <li key={origin}><span>{ORIGIN_LABEL[origin]}</span><strong>{count}</strong></li>)}</ul>
       </section>
 
@@ -180,54 +194,68 @@ export function TakeoffItemsView(props: TakeoffItemsViewProps) {
         {measurements.length === 0 ? (
           <p className="takeoff-items-empty">Nothing measured yet. Runs, traces, areas and gates appear here to assign.</p>
         ) : (
-          <table className="takeoff-items-table">
-            <thead><tr><th>Measurement</th><th>Sheet</th><th>Quantity</th><th>Item</th><th>Source</th></tr></thead>
-            <tbody>
-              {measurements.map((measurement) => {
-                const compatible = items.filter((item) => item.kind === measurement.kind);
-                const sourceTarget = sourceLinks.get(`${measurement.entityType}:${measurement.entityId}`);
-                const origin = measurement.quantityOrigin ?? "unrecorded";
-                return (
-                  <tr key={`${measurement.entityType}:${measurement.entityId}`}>
-                    <td>
-                      {measurement.label} <small>{ENTITY_LABEL[measurement.entityType]}</small>
-                      <span className={`takeoff-origin-badge takeoff-origin-${origin}`} aria-label={`Origin: ${ORIGIN_LABEL[origin]}`} title={ORIGIN_DETAIL[origin]}>
-                        {ORIGIN_LABEL[origin]}
-                      </span>
-                      <small>{ORIGIN_DETAIL[origin]}</small>
-                    </td>
-                    <td>{measurement.sheet + 1}</td>
-                    <td className="takeoff-number">
-                      {measurement.quantity === null
-                        ? <span className="takeoff-warning" title={measurement.reason ?? undefined}>not counted</span>
-                        : <>{format(measurement.quantity, measurement.unit)} {measurement.unit}</>}
-                    </td>
-                    <td>
-                      <select
-                        aria-label={`Item for ${measurement.label}`}
-                        value={measurement.itemId ?? ""}
-                        onChange={(event) => props.onAssign(measurement.entityType, measurement.entityId, event.target.value || null)}
-                      >
-                        <option value="">Not assigned</option>
-                        {compatible.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
-                      </select>
-                    </td>
-                    <td className="takeoff-source-cell">
-                      {sourceTarget ? <>
-                        <button
-                          type="button"
-                          className="takeoff-source-link"
-                          aria-label={`Open source page ${sourceTarget.sheet + 1} region for ${measurement.label}`}
-                          onClick={() => props.onOpenSource(sourceTarget)}
-                        >Open region</button>
-                        <small>Page {sourceTarget.sheet + 1} · current verified revision</small>
-                      </> : <span className="takeoff-muted">Source revision unavailable</span>}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+          <div className="takeoff-measurements-table-scroll" role="region" aria-label="Measurements table" tabIndex={0}>
+            <table className="takeoff-items-table takeoff-measurements-table">
+              <thead><tr><th>Measurement</th><th>Sheet</th><th>Quantity</th><th>Item</th><th>Source</th><th>Model parts</th></tr></thead>
+              <tbody>
+                {measurements.map((measurement) => {
+                  const compatible = items.filter((item) => item.kind === measurement.kind);
+                  const sourceTarget = sourceLinks.get(`${measurement.entityType}:${measurement.entityId}`);
+                  const origin = measurement.quantityOrigin ?? "unrecorded";
+                  const partLinks = modelPartAssociations.get(`${measurement.entityType}:${measurement.entityId}`) ?? [];
+                  return (
+                    <tr key={`${measurement.entityType}:${measurement.entityId}`}>
+                      <td>
+                        {measurement.label} <small>{ENTITY_LABEL[measurement.entityType]}</small>
+                        <span className={`takeoff-origin-badge takeoff-origin-${origin}`} aria-label={`Origin: ${ORIGIN_LABEL[origin]}`} title={ORIGIN_DETAIL[origin]}>
+                          {ORIGIN_LABEL[origin]}
+                        </span>
+                        <small>{ORIGIN_DETAIL[origin]}</small>
+                      </td>
+                      <td>{measurement.sheet + 1}</td>
+                      <td className="takeoff-number">
+                        {measurement.quantity === null
+                          ? <span className="takeoff-warning" title={measurement.reason ?? undefined}>not counted</span>
+                          : <>{format(measurement.quantity, measurement.unit)} {measurement.unit}</>}
+                      </td>
+                      <td>
+                        <select
+                          aria-label={`Item for ${measurement.label}`}
+                          value={measurement.itemId ?? ""}
+                          onChange={(event) => props.onAssign(measurement.entityType, measurement.entityId, event.target.value || null)}
+                        >
+                          <option value="">Not assigned</option>
+                          {compatible.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+                        </select>
+                      </td>
+                      <td className="takeoff-source-cell">
+                        {sourceTarget ? <>
+                          <button
+                            type="button"
+                            className="takeoff-source-link"
+                            aria-label={`Open source page ${sourceTarget.sheet + 1} region for ${measurement.label}`}
+                            onClick={() => props.onOpenSource(sourceTarget)}
+                          >Open region</button>
+                          <small>Page {sourceTarget.sheet + 1} · current verified revision</small>
+                        </> : <span className="takeoff-muted">Source revision unavailable</span>}
+                      </td>
+                      <td className="takeoff-model-parts-cell">
+                        <ModelPartLinkControl
+                          measurement={measurement}
+                          links={partLinks}
+                          parts={modelParts}
+                          sourceModel={sourceModel}
+                          onAssociate={props.onAssociateModelPart}
+                          onRemove={props.onRemoveModelPartAssociation}
+                          onOpenModel={props.onOpenModel}
+                        />
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
         )}
         {totals.unassigned.length > 0 && items.length > 0 && (
           <p className="takeoff-muted">
@@ -244,11 +272,74 @@ export function TakeoffItemsView(props: TakeoffItemsViewProps) {
           Download evidence CSV
         </button>
         <span className="takeoff-muted">
-          Lengths are in metres, areas in square metres, counts in each; waste is added when ordering. The evidence export includes individual measurements and only verified source regions; model-part IDs are not inferred.
+          Lengths are in metres, areas in square metres, counts in each; waste is added when ordering. The evidence export includes individual measurements and only verified source regions. A related part ID appears only for an operator link to the exact current source model; it never supplies the quantity.
         </span>
       </footer>
     </section>
   );
+}
+
+function ModelPartLinkControl({
+  measurement, links, parts, sourceModel, onAssociate, onRemove, onOpenModel,
+}: {
+  measurement: TakeoffMeasurement;
+  links: readonly ModelPartAssociationDisplay[];
+  parts: readonly SourceModelPartOption[];
+  sourceModel: PublishedSourceModel | null;
+  onAssociate: (measurement: TakeoffMeasurement, part: SourceModelPartOption) => void;
+  onRemove: (id: string) => void;
+  onOpenModel: () => void;
+}) {
+  const [search, setSearch] = useState("");
+  const [selectedPartId, setSelectedPartId] = useState("");
+  const filtered = parts.filter((part) => `${part.label} ${part.type} ${part.id}`.toLowerCase().includes(search.trim().toLowerCase())).slice(0, 30);
+  const selectedPart = filtered.find((part) => part.id === selectedPartId) ?? null;
+  const statusLabel: Record<ModelPartAssociationDisplay["state"], string> = {
+    current: "operator-linked · current model",
+    "source-unverified": "saved link · source not verified",
+    "source-stale": "saved link · different drawing revision",
+    "model-not-loaded": "saved link · open model to re-check",
+    "model-stale": "saved link · model version changed",
+    "part-missing": "saved link · part is not in current model",
+  };
+  return <div className="takeoff-model-part-links" data-testid={`model-part-links-${measurement.entityType}-${measurement.entityId}`}>
+    {links.length > 0 ? <ul aria-label={`Model part links for ${measurement.label}`}>
+      {links.map((link) => <li key={link.id}>
+        <span title={`${link.modelPartType} · ${link.modelPartId}`}>
+          <strong>{link.modelPartLabel}</strong> <small>{link.modelPartType} · {statusLabel[link.state]}</small>
+        </span>
+        <button type="button" className="pill" onClick={() => onRemove(link.id)} aria-label={`Remove model part ${link.modelPartLabel} from ${measurement.label}`}>Remove</button>
+      </li>)}
+    </ul> : <span className="takeoff-muted">No part linked</span>}
+    <details>
+      <summary>{links.length ? "Link another model part" : "Link a model part"}</summary>
+      {sourceModel && parts.length > 0 ? <div className="takeoff-model-part-picker">
+        <small>Parts from the {sourceModel.kind === "plan-trace" ? "automatic trace" : sourceModel.kind === "framing" ? "generated framing" : "source component"} model for this exact drawing.</small>
+        <label>
+          <span>Find a model part</span>
+          <input type="search" maxLength={120} value={search} onChange={(event) => { setSearch(event.target.value); setSelectedPartId(""); }} placeholder="Type a label, type, or part ID" />
+        </label>
+        <label>
+          <span>Matching parts</span>
+          <select aria-label={`Model part for ${measurement.label}`} value={selectedPartId} onChange={(event) => setSelectedPartId(event.target.value)}>
+            <option value="">Choose a model part…</option>
+            {filtered.map((part) => <option key={part.id} value={part.id}>{part.label} · {part.type} · {part.id}</option>)}
+          </select>
+        </label>
+        {filtered.length === 30 && <small>Showing the first 30 matches. Add more search text to narrow the list.</small>}
+        {!filtered.length && <small>No current model parts match this search.</small>}
+        <button type="button" className="pill-dark" disabled={!selectedPart} onClick={() => {
+          if (!selectedPart) return;
+          onAssociate(measurement, selectedPart);
+          setSelectedPartId("");
+        }}>Link selected part</button>
+        {selectedPart?.page && <small>Model source page {selectedPart.page}</small>}
+      </div> : <div className="takeoff-model-part-picker">
+        <p className="takeoff-muted">Generate this drawing&apos;s source-linked model before selecting a part. Saved links remain tied to their own project and drawing.</p>
+        <button type="button" className="pill" onClick={onOpenModel}>Open Model</button>
+      </div>}
+    </details>
+  </div>;
 }
 
 /** Rename in place; commits when the field loses focus or Enter is pressed. */

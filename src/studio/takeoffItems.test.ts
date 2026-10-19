@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { beforeEach, describe, it } from "node:test";
 import { createTwoPointCalibrationCandidate, createUnverifiedCalibration, lockCalibration } from "./calibration.ts";
-import { createDefaultJob, fencingJobSchema, type FencingJob, type TakeoffItem } from "./domain.ts";
+import { createDefaultJob, fencingJobSchema, type FencingJob, type TakeoffItem, type TakeoffModelPartAssociationDraft } from "./domain.ts";
 import { useStudio } from "./store.ts";
 import { verifiedPlanRuntime } from "./testPlanRuntime.ts";
 import {
@@ -31,6 +31,7 @@ function lockedStore(metresPerUnit = 0.5) {
     job, ...verifiedPlanRuntime(job), sheet: 0, currentCalibration: job.calibrations[0], scaleM: 1,
     calibrationCapture: null, calibrationError: null, traceError: null, takeoffItemError: null,
     pending: [], markups: [], selectedRunId: null, tool: "none",
+    projectWriteStale: false, persistenceRecoveryBlocked: false,
   });
   useStudio.getState().ingestCalibrationCandidate({
     id: "declared", source: "declared", metresPerUnit, confidence: 0.95, provenance,
@@ -451,6 +452,86 @@ describe("totals from real measurements", () => {
   });
 });
 
+describe("source-bound model-part associations", () => {
+  beforeEach(() => lockedStore(0.5));
+
+  function draft(over: Partial<TakeoffModelPartAssociationDraft> = {}): TakeoffModelPartAssociationDraft {
+    const job = useStudio.getState().job;
+    return {
+      projectId: job.id,
+      documentId: "doc-test",
+      sourceSha256: "a".repeat(64),
+      modelFingerprint: "b".repeat(64),
+      modelKind: "plan-trace",
+      entityType: "run",
+      entityId: useStudio.getState().job.runs[0]?.id ?? "run-not-yet-drawn",
+      modelPartId: "wall-01",
+      modelPartLabel: "Wall 01",
+      modelPartType: "wall",
+      modelPartPage: 1,
+      ...over,
+    };
+  }
+
+  it("stores an operator link on the exact active project and source without changing the measured quantity", () => {
+    drawRun([{ x: 0, y: 0 }, { x: 10, y: 0 }]);
+    const beforeJob = useStudio.getState().job;
+    const before = listTakeoffMeasurements(beforeJob, { sourceReady: true }).find((entry) => entry.entityType === "run")!;
+    assert.equal(draft().entityId, before.entityId);
+    assert.equal(before.quantityOrigin, "manual");
+    assert.equal(useStudio.getState().associateTakeoffModelPart(draft()), true);
+
+    const saved = useStudio.getState().job;
+    const association = saved.takeoffModelPartAssociations?.[0]!;
+    assert.equal(association.projectId, saved.id);
+    assert.equal(association.documentId, "doc-test");
+    assert.equal(association.sourceSha256, "a".repeat(64));
+    assert.equal(association.modelFingerprint, "b".repeat(64));
+    assert.equal(association.modelPartId, "wall-01");
+    assert.equal(fencingJobSchema.safeParse(saved).success, true);
+
+    const after = listTakeoffMeasurements(saved, { sourceReady: true }).find((entry) => entry.entityType === "run")!;
+    assert.equal(after.quantity, before.quantity);
+    assert.equal(after.quantityOrigin, "manual", "a model reference does not rewrite how the quantity was created");
+  });
+
+  it("rejects a part from another project, source revision, or missing measurement", () => {
+    drawRun([{ x: 0, y: 0 }, { x: 10, y: 0 }]);
+    const action = useStudio.getState().associateTakeoffModelPart;
+    assert.equal(action(draft({ projectId: "another-project" })), false);
+    assert.match(useStudio.getState().takeoffItemError ?? "", /different project or drawing revision/);
+    assert.equal(useStudio.getState().associateTakeoffModelPart(draft({ sourceSha256: "c".repeat(64) })), false);
+    assert.equal(useStudio.getState().associateTakeoffModelPart(draft({ entityId: "missing-run" })), false);
+    assert.equal(useStudio.getState().job.takeoffModelPartAssociations?.length ?? 0, 0);
+  });
+
+  it("refreshes the same part link in place and permits its removal", () => {
+    drawRun([{ x: 0, y: 0 }, { x: 10, y: 0 }]);
+    const store = useStudio.getState();
+    assert.equal(store.associateTakeoffModelPart(draft()), true);
+    const first = useStudio.getState().job.takeoffModelPartAssociations?.[0]!;
+    assert.equal(useStudio.getState().associateTakeoffModelPart(draft({
+      modelFingerprint: "d".repeat(64),
+      modelPartLabel: "Wall 01 refreshed",
+    })), true);
+    const updated = useStudio.getState().job.takeoffModelPartAssociations ?? [];
+    assert.equal(updated.length, 1, "same source part refreshes rather than duplicating its link");
+    assert.equal(updated[0]!.id, first.id);
+    assert.equal(updated[0]!.modelFingerprint, "d".repeat(64));
+    assert.equal(updated[0]!.modelPartLabel, "Wall 01 refreshed");
+    assert.equal(useStudio.getState().removeTakeoffModelPartAssociation(first.id, useStudio.getState().job.id), true);
+    assert.equal(useStudio.getState().job.takeoffModelPartAssociations?.length ?? 0, 0);
+  });
+
+  it("fails closed while the source write is stale", () => {
+    drawRun([{ x: 0, y: 0 }, { x: 10, y: 0 }]);
+    useStudio.setState({ projectWriteStale: true });
+    assert.equal(useStudio.getState().associateTakeoffModelPart(draft()), false);
+    assert.match(useStudio.getState().takeoffItemError ?? "", /Open and verify the active project's original drawing/);
+    assert.equal(useStudio.getState().job.takeoffModelPartAssociations?.length ?? 0, 0);
+  });
+});
+
 describe("store actions", () => {
   beforeEach(() => lockedStore(0.5));
 
@@ -580,6 +661,10 @@ describe("csv export", () => {
         ["run:r1", { entityType: "run", entityId: "r1", sheet: 0, region: { x: 3.5, y: 4.5, width: 0, height: 10 } }],
         ["sketch:s1", { entityType: "sketch", entityId: "s1", sheet: 9, region: { x: 1, y: 2, width: 3, height: 4 } }],
       ]),
+      relatedParts: new Map([
+        ["run:r1", { ids: ["wall-01", "wall-02"], status: "operator-linked to exact current model; quantity unchanged" }],
+        ["run:r2", { ids: [], status: "saved link needs model-part recheck" }],
+      ]),
     });
     const rows = parseCsv(csv);
     const header = rows[0]!;
@@ -599,7 +684,10 @@ describe("csv export", () => {
     assert.equal(sourceRow["Evidence status"], "source region verified for current revision");
     assert.equal(sourceRow["Source page"], "1");
     assert.equal(sourceRow["Source region"], '{"x":3.5,"y":4.5,"width":0,"height":10}');
-    assert.equal(sourceRow["Related part status"], "no verified model-part association");
+    assert.equal(sourceRow["Related part status"], "operator-linked to exact current model; quantity unchanged");
+    assert.equal(sourceRow["Related part ID"], "wall-01; wall-02");
+    assert.equal(measurementRows.find((record) => record["Entity ID"] === "r2")!["Related part ID"], "");
+    assert.equal(measurementRows.find((record) => record["Entity ID"] === "r2")!["Related part status"], "saved link needs model-part recheck");
     assert.equal(sourceRow["Quantity origin"], "manual");
     assert.equal(measurementRows.find((record) => record["Entity ID"] === "r2")!["Quantity origin"], "assistant");
     assert.equal(unassignedRow["Quantity origin"], "model");

@@ -2,6 +2,11 @@ import { useEffect, useMemo, useState } from "react";
 import { TakeoffItemsView } from "./TakeoffItemsView";
 import { computeTakeoffTotals, listTakeoffMeasurements, takeoffEvidenceCsv, takeoffItemsCsv, TAKEOFF_EVIDENCE_CSV_FILENAME } from "./takeoffItems.ts";
 import { useStudio } from "./store";
+import { useSourceModelParts } from "./SourceModelPartsContext.tsx";
+import type { ModelPartAssociationDisplay } from "./TakeoffItemsView";
+import type { TakeoffMeasurement } from "./takeoffItems.ts";
+import type { SourceModelPartOption } from "./SourceModelPartsContext.tsx";
+import { getModelPartAssociationState, modelPartExportReferences } from "./takeoffModelPartAssociation.ts";
 import {
   resolveTakeoffSourceTarget,
   sameTakeoffSourceTarget,
@@ -13,7 +18,6 @@ import {
 function safeFileName(name: string): string {
   return name.replace(/\.[^.]+$/, "").replace(/[^A-Za-z0-9._-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60) || "drawing";
 }
-
 /**
  * Named takeoff items for the active drawing. Binds the pure view to the store;
  * the quantities and the rules for what counts live in takeoffItems.ts.
@@ -34,6 +38,9 @@ export function TakeoffItemsPanel() {
   const removeTakeoffItem = useStudio(state => state.removeTakeoffItem);
   const assignTakeoffItem = useStudio(state => state.assignTakeoffItem);
   const clearError = useStudio(state => state.clearTakeoffItemError);
+  const associateTakeoffModelPart = useStudio(state => state.associateTakeoffModelPart);
+  const removeTakeoffModelPartAssociation = useStudio(state => state.removeTakeoffModelPartAssociation);
+  const sourceModel = useSourceModelParts().current;
 
   useEffect(() => {
     if (!pendingSourceFocus || sourceFocusOutcome?.requestId !== pendingSourceFocus.requestId) return;
@@ -67,6 +74,31 @@ export function TakeoffItemsPanel() {
     }
     return links;
   }, [job, measurements, activeSource.projectId, activeSource.documentId, activeSource.sourceSha256, activeSource.ready]);
+  const modelPartAssociations = useMemo(() => {
+    const links = new Map<string, ModelPartAssociationDisplay[]>();
+    for (const association of job.takeoffModelPartAssociations ?? []) {
+      const state = getModelPartAssociationState(
+        association,
+        sourceModel,
+        {
+          projectId: job.id,
+          documentId: document?.id ?? null,
+          sourceSha256: document?.sha256 ?? null,
+          ready: activeSource.ready,
+        },
+      );
+      const key = takeoffSourceKey(association.entityType, association.entityId);
+      links.set(key, [...(links.get(key) ?? []), {
+        id: association.id,
+        modelPartId: association.modelPartId,
+        modelPartLabel: association.modelPartLabel,
+        modelPartType: association.modelPartType,
+        modelKind: association.modelKind,
+        state,
+      }]);
+    }
+    return links;
+  }, [job.id, job.takeoffModelPartAssociations, document?.id, document?.sha256, activeSource.ready, sourceModel]);
 
   function openSource(target: TakeoffSourceTarget) {
     const state = useStudio.getState();
@@ -134,15 +166,26 @@ export function TakeoffItemsPanel() {
       sourceSha256: currentBinary?.sha256 ?? null,
       ready: currentSourceReady && !state.projectWriteStale && !state.persistenceRecoveryBlocked,
     };
+    const currentModel = sourceModel;
     const currentLinks = new Map<string, TakeoffSourceTarget>();
     for (const measurement of currentMeasurements) {
       const target = resolveTakeoffSourceTarget(currentJob, measurement, currentSource);
       if (target) currentLinks.set(takeoffSourceKey(measurement.entityType, measurement.entityId), target);
     }
+    const currentModelSource = {
+      projectId: currentJob.id,
+      documentId: currentDocument?.id ?? null,
+      sourceSha256: currentDocument?.sha256 ?? null,
+      ready: currentSource.ready,
+    };
+    const relatedParts = modelPartExportReferences(
+      currentJob.takeoffModelPartAssociations ?? [], currentMeasurements, currentModel, currentModelSource,
+    );
 
     const csv = takeoffEvidenceCsv(currentTotals, {
       measurements: currentMeasurements,
       sourceLinks: currentLinks,
+      relatedParts,
     });
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
     const link = window.document.createElement("a");
@@ -152,12 +195,33 @@ export function TakeoffItemsPanel() {
     setTimeout(() => URL.revokeObjectURL(link.href), 1000);
   }
 
+  function associateModelPart(measurement: TakeoffMeasurement, part: SourceModelPartOption) {
+    if (!sourceModel) return;
+    const linked = associateTakeoffModelPart({
+      projectId: sourceModel.projectId,
+      documentId: sourceModel.documentId,
+      sourceSha256: sourceModel.sourceSha256,
+      modelFingerprint: sourceModel.fingerprint,
+      modelKind: sourceModel.kind,
+      entityType: measurement.entityType,
+      entityId: measurement.entityId,
+      modelPartId: part.id,
+      modelPartLabel: part.label,
+      modelPartType: part.type,
+      modelPartPage: part.page,
+    });
+    if (linked) setSourceNavigationStatus("Model part linked to this measurement. The measured quantity and its origin were not changed.");
+  }
+
   return (
     <TakeoffItemsView
       items={job.takeoffItems ?? []}
       totals={totals}
       measurements={measurements}
       sourceLinks={sourceLinks}
+      modelParts={sourceModel?.parts ?? []}
+      sourceModel={sourceModel}
+      modelPartAssociations={modelPartAssociations}
       drawingName={drawingName}
       sourceNavigationStatus={sourceNavigationStatus}
       error={error}
@@ -166,6 +230,9 @@ export function TakeoffItemsPanel() {
       onRemove={(id) => { removeTakeoffItem(id); }}
       onAssign={(entityType, entityId, itemId) => { assignTakeoffItem(entityType, entityId, itemId); }}
       onOpenSource={openSource}
+      onAssociateModelPart={associateModelPart}
+      onRemoveModelPartAssociation={(id) => { removeTakeoffModelPartAssociation(id, job.id); }}
+      onOpenModel={() => useStudio.getState().setPane("model")}
       onExport={exportCsv}
       onExportEvidence={exportEvidenceCsv}
       onDismissError={clearError}

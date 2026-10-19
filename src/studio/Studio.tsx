@@ -12,6 +12,7 @@ import { WorkspaceDialog } from "./WorkspaceDialog";
 import { AdjustableTopRow } from "./AdjustableTopRow";
 import { LoopletMark } from "./LoopletMark";
 import { SourceComponentsProvider, SourceComponentsList, SourceComponentsInspector, useSourceComponents } from "./SourceComponents";
+import { SourceModelPartsProvider } from "./SourceModelPartsContext.tsx";
 import { CapabilitiesChecklist } from "./CapabilitiesChecklist";
 import { SettingsRail, AccountButton, type SettingsSection } from "./SettingsRail";
 import "./workspacePanels.css";
@@ -100,7 +101,7 @@ const PANES: { id: Pane; label: string }[] = [
 
 export function Studio() {
   const pane = useStudio(s => s.pane);
-  return <WorkspaceRails pane={pane}><SourceComponentsProvider><StudioContent /></SourceComponentsProvider></WorkspaceRails>;
+  return <WorkspaceRails pane={pane}><SourceComponentsProvider><SourceModelPartsProvider><StudioContent /></SourceModelPartsProvider></SourceComponentsProvider></WorkspaceRails>;
 }
 
 function StudioContent() {

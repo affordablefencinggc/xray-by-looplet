@@ -10,6 +10,7 @@ import {
   createId,
   createReviewDecision,
   createNewRunSpecification,
+  takeoffModelPartAssociationSchema,
   type FencingJob,
   type FenceRun,
   type GateRecord,
@@ -18,6 +19,7 @@ import {
   type RunSpecification,
   type TakeoffItem,
   type TakeoffAssignment,
+  type TakeoffModelPartAssociationDraft,
   type QuantityCreationOrigin,
   type SiteDetails,
 } from "./domain.ts";
@@ -32,6 +34,7 @@ import { polygonProblem } from "./polygon.ts";
 import {
   addTakeoffItem as addItemToList,
   assignMeasurement,
+  listTakeoffMeasurements,
   pruneAssignments,
   removeTakeoffItem as removeItemFromList,
   updateTakeoffItem as updateItemInList,
@@ -419,6 +422,9 @@ type StudioState = {
   removeTakeoffItem: (id: string) => boolean;
   /** itemId null removes the assignment. Returns false with takeoffItemError set when refused. */
   assignTakeoffItem: (entityType: MeasurementEntityType, entityId: string, itemId: string | null) => boolean;
+  /** Explicitly links a current-source model part to an existing takeoff measurement; quantity is untouched. */
+  associateTakeoffModelPart: (draft: TakeoffModelPartAssociationDraft) => boolean;
+  removeTakeoffModelPartAssociation: (id: string, expectedProjectId: string) => boolean;
   clearTakeoffItemError: () => void;
   updateRunSpecification: (
     runId: string,
@@ -2858,6 +2864,83 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
       return true;
     } catch (error) {
       set({ takeoffItemError: takeoffItemMessage(error) });
+      return false;
+    }
+  },
+  associateTakeoffModelPart: (draft) => {
+    try {
+      const state = get();
+      const job = state.job;
+      const document = job.documents.find((entry) => entry.id === job.activeDocumentId) ?? null;
+      const binary = state.activePlanBinary;
+      if (
+        !document || document.source === "sample" || !document.sha256 ||
+        state.activePlanProjectId !== job.id || binary?.documentId !== document.id ||
+        binary.sha256 !== document.sha256 || state.assetReadiness.document.state !== "ready" ||
+        state.projectWriteStale || state.persistenceRecoveryBlocked
+      ) throw new Error("Open and verify the active project's original drawing before linking a model part.");
+      if (
+        draft.projectId !== job.id || draft.documentId !== document.id ||
+        draft.sourceSha256 !== document.sha256 || !/^[a-f0-9]{64}$/.test(draft.modelFingerprint)
+      ) throw new Error("This model part belongs to a different project or drawing revision. Refresh the source model and try again.");
+      const measurementExists = listTakeoffMeasurements(job, { sourceReady: true }).some(
+        (measurement) => measurement.entityType === draft.entityType && measurement.entityId === draft.entityId,
+      );
+      if (!measurementExists) throw new TakeoffItemError("The takeoff measurement no longer exists in this project.");
+      const associations = job.takeoffModelPartAssociations ?? [];
+      const sameMeasurement = associations.filter(
+        (association) => association.projectId === job.id && association.documentId === draft.documentId &&
+          association.sourceSha256 === draft.sourceSha256 && association.entityType === draft.entityType &&
+          association.entityId === draft.entityId,
+      );
+      if (sameMeasurement.length >= 30 && !sameMeasurement.some(
+        (association) => association.modelKind === draft.modelKind && association.modelPartId === draft.modelPartId,
+      )) throw new TakeoffItemError("A measurement can link up to 30 model parts. Remove an old link before adding another.");
+
+      const identity = (association: typeof associations[number]) =>
+        association.projectId === draft.projectId && association.documentId === draft.documentId &&
+        association.sourceSha256 === draft.sourceSha256 && association.modelKind === draft.modelKind &&
+        association.entityType === draft.entityType && association.entityId === draft.entityId &&
+        association.modelPartId === draft.modelPartId;
+      const existing = associations.find(identity);
+      const nextAssociation = takeoffModelPartAssociationSchema.parse({
+        ...draft,
+        id: existing?.id ?? createId("model-part-link"),
+        linkedAt: new Date().toISOString(),
+      });
+      const nextAssociations = existing
+        ? associations.map((association) => identity(association) ? nextAssociation : association)
+        : [...associations, nextAssociation];
+      set({
+        job: appendJobRevision(
+          { ...job, takeoffModelPartAssociations: nextAssociations },
+          { entityType: "job", entityId: job.id, action: "link", summary: "Linked one source-model part to a takeoff measurement; its quantity was unchanged." },
+        ),
+        takeoffItemError: null,
+      });
+      return true;
+    } catch (error) {
+      set({ takeoffItemError: error instanceof Error ? error.message : "The model-part link could not be saved." });
+      return false;
+    }
+  },
+  removeTakeoffModelPartAssociation: (id, expectedProjectId) => {
+    try {
+      const { job } = get();
+      if (job.id !== expectedProjectId) throw new Error("The active project changed. Reload its takeoff before removing this link.");
+      const associations = job.takeoffModelPartAssociations ?? [];
+      const remaining = associations.filter((association) => association.id !== id);
+      if (remaining.length === associations.length) throw new Error("This model-part link no longer exists.");
+      set({
+        job: appendJobRevision(
+          { ...job, takeoffModelPartAssociations: remaining },
+          { entityType: "job", entityId: job.id, action: "unlink", summary: "Removed a model-part link from a takeoff measurement." },
+        ),
+        takeoffItemError: null,
+      });
+      return true;
+    } catch (error) {
+      set({ takeoffItemError: error instanceof Error ? error.message : "The model-part link could not be removed." });
       return false;
     }
   },

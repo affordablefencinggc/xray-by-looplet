@@ -560,6 +560,7 @@ export type TakeoffCsvSourceReference = {
 export type TakeoffEvidenceCsvOptions = {
   measurements: readonly TakeoffMeasurement[];
   sourceLinks: ReadonlyMap<string, TakeoffCsvSourceReference>;
+  relatedParts?: ReadonlyMap<string, { ids: readonly string[]; status: string }>;
 };
 
 export const TAKEOFF_EVIDENCE_CSV_FILENAME = "takeoff-evidence.csv";
@@ -620,6 +621,7 @@ export function takeoffEvidenceCsv(
   const itemNames = new Map(totals.items.map((total) => [total.item.id, total.item.name]));
   for (const measurement of evidence.measurements) {
     const candidate = evidence.sourceLinks.get(`${measurement.entityType}:${measurement.entityId}`);
+    const related = evidence.relatedParts?.get(`${measurement.entityType}:${measurement.entityId}`);
     const region = candidate?.region;
     const validSource = Boolean(
       candidate && candidate.entityType === measurement.entityType && candidate.entityId === measurement.entityId &&
@@ -633,8 +635,8 @@ export function takeoffEvidenceCsv(
       "measurement", drawingLabel, item ?? "(unassigned)", measurement.label, measurement.entityType, measurement.entityId,
       measurement.unit, measurement.sheet + 1, 1, measurement.quantity ?? "", "", "", measurement.quantity === null ? 1 : 0,
       source ? "source region verified for current revision" : "source reference unavailable",
-      source ? source.sheet + 1 : "", source ? JSON.stringify(source.region) : "", "",
-      "no verified model-part association", reviewReason,
+      source ? source.sheet + 1 : "", source ? JSON.stringify(source.region) : "", related?.ids.join("; ") ?? "",
+      related?.status ?? "no verified model-part association", reviewReason,
       "Full calculated precision; summary rows round to 0.001 after aggregation.",
       measurement.quantityOrigin ?? "unrecorded",
     ]);

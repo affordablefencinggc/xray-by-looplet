@@ -3,6 +3,7 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import type { PresentationModel, PresentationPart } from "./sourceModel.ts";
 import { FRAMING_ROLE_COLORS, FRAMING_ROLE_LEGEND, framingRoleColor } from "./framingPalette.ts";
+import { useSourceModelParts } from "./SourceModelPartsContext.tsx";
 
 type Props = {
   model: PresentationModel | null;
@@ -26,6 +27,7 @@ const TYPE_COLOR_TOKENS = ["--color-model-part-one", "--color-model-part-two", "
 /** Interactive, source-bound CAD component view; it does not invent missing parts. */
 export function SourceModelViewer({ model, planName, message, mode = "components", modelRevision }: Props) {
   const hostRef = useRef<HTMLDivElement>(null);
+  const sourceModelParts = useSourceModelParts();
   const controlsRef = useRef<SceneControls | null>(null);
   const selectedRef = useRef<string | null>(null);
   const groupsRef = useRef<InstanceGroup[]>([]);
@@ -78,6 +80,10 @@ export function SourceModelViewer({ model, planName, message, mode = "components
     setSelectedId(null);
     setSearch("");
   }, [model?.source.sha256, modelRevision]);
+  useEffect(() => {
+    if (model) sourceModelParts.publish(model, mode, modelRevision);
+    else sourceModelParts.clear();
+  }, [model, mode, modelRevision, sourceModelParts.publish, sourceModelParts.clear]);
 
   useEffect(() => {
     const host = hostRef.current;

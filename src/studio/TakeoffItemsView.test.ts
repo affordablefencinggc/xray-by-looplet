@@ -11,6 +11,8 @@ import type { TakeoffItemsView as TakeoffItemsViewType, TakeoffItemsViewProps } 
 import type { TakeoffTotals, TakeoffMeasurement } from "./takeoffItems.ts";
 import type { TakeoffItem } from "./domain.ts";
 import type { TakeoffSourceTarget } from "./takeoffSourceLink.ts";
+import type { PublishedSourceModel, SourceModelPartOption } from "./SourceModelPartsContext.tsx";
+import type { ModelPartAssociationDisplay } from "./TakeoffItemsView.tsx";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const cacheRoot = resolve("node_modules/.cache");
@@ -61,8 +63,10 @@ function totalsFor(items: TakeoffItem[], measurements: TakeoffMeasurement[]): Ta
 
 function render(over: Partial<TakeoffItemsViewProps> = {}, items: TakeoffItem[] = [fence, slab], measurements: TakeoffMeasurement[] = []) {
   const props: TakeoffItemsViewProps = {
-    items, measurements, totals: totalsFor(items, measurements), sourceLinks: new Map(), sourceNavigationStatus: "", drawingName: "house.dxf", error: null,
+    items, measurements, totals: totalsFor(items, measurements), sourceLinks: new Map(), modelParts: [], sourceModel: null,
+    modelPartAssociations: new Map(), sourceNavigationStatus: "", drawingName: "house.dxf", error: null,
     onAdd: () => {}, onUpdate: () => {}, onRemove: () => {}, onAssign: () => {}, onOpenSource: () => {}, onExport: () => {}, onExportEvidence: () => {}, onDismissError: () => {},
+    onAssociateModelPart: () => {}, onRemoveModelPartAssociation: () => {}, onOpenModel: () => {},
     ...over,
   };
   return renderToStaticMarkup(React.createElement(View, props));
@@ -101,10 +105,60 @@ describe("TakeoffItemsView", () => {
     const html = render({}, [fence], rows);
     for (const label of ["Manual", "AI assistant", "Model-linked", "Mixed origins", "Origin not recorded"])
       assert.match(html, new RegExp(label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
-    assert.match(html, /Each measurement shows how its geometry was first created/);
-    assert.match(html, /Model quantities are excluded until a verified model-part association exists/);
+    assert.match(html, /Origin records how the quantity geometry was created/);
+    assert.match(html, /A model-part link is a separate operator reference and never changes the measured quantity/);
     assert.match(html, /Older record; origin was not saved\. None is assumed\./);
-    assert.match(html, /<th>Measurement<\/th><th>Sheet<\/th><th>Quantity<\/th><th>Item<\/th><th>Source<\/th>/);
+    assert.match(html, /<th>Measurement<\/th><th>Sheet<\/th><th>Quantity<\/th><th>Item<\/th><th>Source<\/th><th>Model parts<\/th>/);
+    assert.match(html, /<div class="takeoff-measurements-table-scroll" role="region" aria-label="Measurements table" tabindex="0"><table class="takeoff-items-table takeoff-measurements-table">/);
+  });
+
+  it("offers only exact-source model parts and labels the operator link separately from quantity origin", () => {
+    const part: SourceModelPartOption = { id: "wall-ground-01", label: "Ground wall 01", type: "wall", page: 1 };
+    const model: PublishedSourceModel = {
+      projectId: "project-1", documentId: "doc-1", sourceSha256: "a".repeat(64),
+      fingerprint: "b".repeat(64), kind: "plan-trace", revision: "page-1", parts: [part],
+    };
+    const link: ModelPartAssociationDisplay = {
+      id: "link-1", modelPartId: part.id, modelPartLabel: part.label, modelPartType: part.type,
+      modelKind: "plan-trace", state: "current",
+    };
+    const html = render({ sourceModel: model, modelParts: [part], modelPartAssociations: new Map([["run:r1", [link]]]) }, [fence], [
+      measurement({ entityId: "r1", label: "North wall", quantityOrigin: "manual" }),
+    ]);
+    assert.match(html, /Ground wall 01/);
+    assert.match(html, /operator-linked · current model/);
+    assert.match(html, /Parts from the automatic trace model for this exact drawing/);
+    assert.match(html, /<option value="wall-ground-01">Ground wall 01 · wall · wall-ground-01<\/option>/);
+    assert.match(html, /Origin records how the quantity geometry was created/);
+    assert.match(html, /<span class="takeoff-origin-badge takeoff-origin-manual"[^>]*>Manual<\/span>/);
+  });
+
+  it("asks the user to open Model before linking when the matching model is unavailable", () => {
+    const html = render({}, [fence], [measurement({ entityId: "r1" })]);
+    assert.match(html, /Generate this drawing&#x27;s source-linked model before selecting a part/);
+    assert.match(html, />Open Model<\/button>/);
+    assert.doesNotMatch(html, /Choose a model part/);
+  });
+
+  it("keeps a saved model link visibly stale when its exact source is no longer active", () => {
+    const stale: ModelPartAssociationDisplay = {
+      id: "link-stale", modelPartId: "wall-old", modelPartLabel: "Old wall", modelPartType: "wall",
+      modelKind: "plan-trace", state: "source-stale",
+    };
+    const html = render({ modelPartAssociations: new Map([["run:r1", [stale]]]) }, [fence], [measurement({ entityId: "r1" })]);
+    assert.match(html, /saved link · different drawing revision/);
+    assert.match(html, /Old wall/);
+  });
+
+  it("does not call a saved model link current when source identity cannot be verified", () => {
+    const unverified: ModelPartAssociationDisplay = {
+      id: "link-unverified", modelPartId: "wall-a", modelPartLabel: "Wall A", modelPartType: "wall",
+      modelKind: "plan-trace", state: "source-unverified",
+    };
+    const html = render({ modelPartAssociations: new Map([["run:r1", [unverified]]]) }, [fence], [measurement({ entityId: "r1" })]);
+    assert.match(html, /saved link · source not verified/);
+    assert.match(html, /Wall A/);
+    assert.doesNotMatch(html, /operator-linked · current model/);
   });
 
   it("offers a measurement only the items that can take it", () => {
@@ -175,7 +229,7 @@ describe("TakeoffItemsView", () => {
     const html = render({}, [fence], [measurement({ entityId: "r1", itemId: "i-fence" })]);
     assert.match(html, /Download summary CSV/);
     assert.match(html, /Download evidence CSV/);
-    assert.match(html, /only verified source regions; model-part IDs are not inferred/);
+    assert.match(html, /only verified source regions\. A related part ID appears only for an operator link to the exact current source model; it never supplies the quantity/);
   });
 
   it("escapes item names rather than injecting them", () => {
