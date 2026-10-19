@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { runInNewContext } from "node:vm";
-import { assertScenarioOrigin, assertScenarioPopupAtOriginClosable, assertScenarioPopupClosable, clickSelectorSource, controlValueSource, FastCdpCampaign, findScenarioPopupForOrigin, matchesExpectedCancellation, normalizeExpectedPopupOrigin, normalizeLoopbackOrigin, scenarioTargetSnapshot, touchEmulationParameters, waitForFunctionSource, waitAcrossNavigation } from "./fast-cdp.mjs";
+import { assertScenarioOrigin, assertScenarioPopupAtOriginClosable, assertScenarioPopupClosable, clickSelectorSource, controlValueSource, FastCdpCampaign, findScenarioPopupForOrigin, matchesExpectedCancellation, normalizeExpectedPopupOrigin, normalizeLoopbackOrigin, scenarioAssertionSource, scenarioTargetSnapshot, touchEmulationParameters, waitForFunctionSource, waitAcrossNavigation } from "./fast-cdp.mjs";
 
 test("touch emulation disables without an invalid zero touch-point count", () => {
   assert.deepEqual(touchEmulationParameters(false), { enabled: false });
@@ -146,6 +146,16 @@ test("readiness rejects product failures and bounds repeated navigation loss", a
   calls = 0;
   await assert.rejects(waitAcrossNavigation(async () => { calls++; throw Error("Runtime.evaluate: Inspected target navigated or closed"); }, "false", 1000), /navigated or closed/);
   assert.equal(calls, 4);
+});
+
+test("scenario assertions await async predicates and reject false results", async () => {
+  const assertion = predicate => runInNewContext(scenarioAssertionSource(predicate, "Project isolation failed"));
+  assert.equal(await assertion("async () => true"), true);
+  assert.equal(await assertion("async () => ({ isolated: true })").then(value => value.isolated), true);
+  assert.equal(await assertion("true"), true);
+  await assert.rejects(assertion("async () => false"), /Project isolation failed/);
+  await assert.rejects(assertion("false"), /Project isolation failed/);
+  await assert.rejects(assertion("async () => { throw Error('predicate failed'); }"), /predicate failed/);
 });
 
 const request = { url: "http://127.0.0.1:8080/api/pricing-research", method: "GET" };

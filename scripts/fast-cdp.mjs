@@ -85,6 +85,12 @@ export function waitForFunctionSource(predicate, timeout) {
   })`;
 }
 
+export function scenarioAssertionSource(predicate, message) {
+  const source = JSON.stringify(String(predicate ?? "false"));
+  const failure = JSON.stringify(String(message ?? "Scenario assertion failed"));
+  return `(async()=>{const source=${source};const candidate=(0,eval)(source);const value=await(typeof candidate==='function'?candidate():candidate);if(!value)throw Error(${failure});return value===true?true:value})()`;
+}
+
 export function touchEmulationParameters(mobile) {
   return mobile ? { enabled: true, maxTouchPoints: 1 } : { enabled: false };
 }
@@ -835,9 +841,8 @@ export class FastCdpCampaign {
       return { key: name, modifiers, method: "Input.dispatchKeyEvent down/up" };
     }
     if (opcode === "assert") {
-      const predicate = JSON.stringify(String(args[1] ?? "false"));
-      const message = JSON.stringify(String(args[2] ?? `Assertion failed in ${context.name}`));
-      return this.socket.evaluate(`(()=>{const source=${predicate};const candidate=(0,eval)(source);const value=typeof candidate==='function'?candidate():candidate;if(!value)throw Error(${message});return value===true?true:value})()`, context.sessionId);
+      const source = scenarioAssertionSource(args[1], args[2] ?? `Assertion failed in ${context.name}`);
+      return this.socket.evaluate(source, context.sessionId);
     }
     if (opcode === "mouseMove") {
       await this.dispatchMouse(context, "mouseMoved", args[1], args[2], context.mouse.button, context.mouse.buttons);
