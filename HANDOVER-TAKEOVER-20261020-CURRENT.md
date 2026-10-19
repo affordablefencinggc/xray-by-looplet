@@ -4,8 +4,8 @@
 
 - Repository: `C:\repos\xray-engine`
 - Branch: `codex/automatic-live-plan-trace-20261017`
-- Base HEAD at this handover refresh: `b998e47c7f6b1719725201c4d3c8fdfe880025f5` (`checkpoint: takeover-handover-20261020`)
-- Upstream: `github/codex/automatic-live-plan-trace-20261017`; the local branch was 68 commits ahead and 0 behind at the refresh. No push was requested or performed.
+- Base HEAD at this handover refresh: `74fd978c22dc1af6f8083afb9f2b3df000209ad1` (`checkpoint: takeover-handover-review-20261020`)
+- Upstream: `github/codex/automatic-live-plan-trace-20261017`; the local branch was 69 commits ahead and 0 behind at the refresh. No push was requested or performed.
 - This document is a handover refresh only. It does not change product code or any A–Z assessment state.
 
 In PowerShell, enter the exact working copy and verify the branch:
@@ -13,7 +13,7 @@ In PowerShell, enter the exact working copy and verify the branch:
 ```powershell
 Set-Location -LiteralPath 'C:\repos\xray-engine'
 git switch 'codex/automatic-live-plan-trace-20261017'
-git status --short --branch
+git status --short --branch --untracked-files=no
 git log -1 --oneline
 ```
 
@@ -74,7 +74,7 @@ Resume with these source-of-truth files:
 
 ## Shared worktree boundaries
 
-At the refresh, the index was clean, with **3 modified tracked files** and **2,748 untracked paths**:
+At the handover refresh base, the index was clean, with **3 other modified tracked files** and **2,748 untracked paths**:
 
 - Modified tracked: `LEDGER.json`, `LEDGER.md`, `proof/master-plan.json`. Their current diffs concern a recovery-ledger status/evidence correction and document digests; they are not A–Z changes and were not included in this handover commit.
 - Untracked: **2,745 paths under `proof/`**, plus root entries `0`, `eng.traineddata`, and nested `xray-engine/`.
@@ -87,5 +87,5 @@ Do not include or surface private customer documents, screenshots or extracted t
 
 Jev review receipts for the handover refresh are stored at:
 
-- `C:\Users\danie\.codex\reviews\xray-takeover-handover-refresh-20261020-precommit.receipt.json`
-- `C:\Users\danie\.codex\reviews\xray-takeover-handover-refresh-20261020-postcommit.receipt.json`
+- `C:\Users\danie\.codex\reviews\xray-takeover-handover-refresh-20261020-precommit-r3.receipt.json`
+- `C:\Users\danie\.codex\reviews\xray-takeover-handover-refresh-20261020-postcommit-r3.receipt.json`
