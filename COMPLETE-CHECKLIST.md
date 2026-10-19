@@ -727,3 +727,10 @@ Evidence: [SC-04a proof](proof/growth/2026-10-18-audit-to-az/steps/SC-04a.md), [
 
 - `project-register-current-proof` — commit `ff2ea0a5`. A clean synthetic-only Fast CDP run on the current branch completed 16/16 operations with zero browser errors. Inspected captures show the compact, app-themed Project register at desktop and tablet sizes; the screenshot's source remains unknown. [SC-03d details](proof/growth/2026-10-18-audit-to-az/steps/SC-03d.md), [browser result](proof/growth/2026-10-19-project-register-current/cdp-proof-r2/browser-results.json), and [review receipt](proof/growth/2026-10-19-project-register-current/jev-review-receipt-r2.json).
 - `az-status-cross-output-reconcile` — commit `d37ba6d0`. Reconciled summary prose to 7 verified, 98 partial, 250 gap, 19 dependency-blocked and 1 failed out of 375; the seven existing ticks now match the row records. Added regression checks for summary consistency and 375 requirement / 68 profile IDs across JSON, CSV and HTML. Focused tests: 12 passed, 0 failed. No A–Z feature checkbox was newly checked. [SC-01j details](proof/growth/2026-10-19-audit-to-az-status-sync/steps/SC-01j.md).
+
+## 2026-10-19 — U-13 header Project → New route (partial requirement proof)
+
+- Verified the header New-project confirmation, fresh empty project, retained prior project record and original synthetic SVG bytes/hash after switch and reload. Fast CDP: 26/26 operations passed; zero browser errors and cleanup errors; tablet 1024 × 768 had no horizontal overflow.
+- This completes only the header New route proof. U-13 remains partial and unchecked because alternate switch routes and dedicated onboarding are still open.
+- Exact evidence: [U-13 header New step](proof/growth/2026-10-19-u13-new-project-isolation/steps/U-13-header-new-isolation.md), [scenario](proof/growth/2026-10-19-u13-new-project-isolation/scenario-header-new-r2.json), and [verification summary](proof/growth/2026-10-19-u13-new-project-isolation/evidence-header-new-r2/verification-summary.json). Synthetic SVG only; no customer data.
+- Recovery reference: branch `codex/automatic-live-plan-trace-20261017`; checkpoint name `u13-header-new-isolation`.

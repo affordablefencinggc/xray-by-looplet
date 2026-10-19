@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "runId": "u13-header-new-r2",
+  "scenario": "proof/growth/2026-10-19-u13-new-project-isolation/scenario-header-new-r2.json",
+  "scenarioSha256": "c8876697a5d8a167e622e31c622db5c87677f3264d8994c9f7ec13f36bcd7ed2",
+  "verdict": "PASS",
+  "operations": {
+    "planned": 26,
+    "completed": 26
+  },
+  "execution": {
+    "temporaryPreviewAndBrowserCleaned": true,
+    "isolatedLocalChromium": true,
+    "userPreview8080Retained": true,
+    "cleanupErrors": 0
+  },
+  "checks": {
+    "headerProjectNewConfirmation": true,
+    "currentProjectSavedBeforeSwitch": true,
+    "freshProjectId": true,
+    "newProjectHasOnlyEmptySamplePlaceholder": true,
+    "activePlanBytesAbsent": true,
+    "activePlanProjectBindingAbsent": true,
+    "newProjectRuns": 0,
+    "newProjectGates": 0,
+    "newProjectAnnotations": 0,
+    "previousProjectInLibraryAndShelf": true,
+    "previousSyntheticSourceBytesRetainedUnderOriginalProjectId": true,
+    "previousSyntheticSourceSha256": "e3dd82b7e645a139741fab77954f8b65ce7a373c50f3236f45de6f84c632f798",
+    "previousSyntheticSourceSha256ReverifiedAfterReload": true,
+    "visualiseShowsNoPlacedComponents": true,
+    "visualiseShowsNoSourceDrawingCopy": true,
+    "emptyStateRetainedAfterReload": true,
+    "tabletViewport": "1024x768",
+    "tabletHorizontalOverflow": false,
+    "browserErrors": 0
+  },
+  "screenshots": [
+    {
+      "sha256": "6dedb2c24f175393df7a38fc0e92056bb731092a12cf4dba139f417140f4c74d",
+      "path": "header-new-save-confirmation.png"
+    },
+    {
+      "sha256": "547ddc623043f19d1a674fc1ec5fc3d2b7bd9e2e0bc48a671050a5357542ce12",
+      "path": "header-new-empty-model.png"
+    },
+    {
+      "sha256": "549d5b818f091f587096fac83c4584d6a58c12e058f965cd884ef1c810cb328d",
+      "path": "header-new-empty-model-tablet.png"
+    },
+    {
+      "sha256": "547ddc623043f19d1a674fc1ec5fc3d2b7bd9e2e0bc48a671050a5357542ce12",
+      "path": "header-new-empty-model-after-reload.png"
+    }
+  ],
+  "limits": [
+    "This verifies the header Project → New route only. Other project-switch routes and dedicated onboarding remain uncovered.",
+    "The run used an inline synthetic SVG only; no customer drawing, address, or derived geometry was used.",
+    "This browser proof does not establish production deployment or a native desktop build."
+  ]
+}

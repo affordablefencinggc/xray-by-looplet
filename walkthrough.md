@@ -1137,3 +1137,11 @@ The attached Project-dialog screenshot still differs from the current source-bou
 - Proof: [SC-04g step](proof/growth/2026-10-18-audit-to-az/steps/SC-04g.md), [synthetic source drawing](proof/growth/2026-10-18-audit-to-az/evidence-sc-04g-model-part-association/synthetic-rectangular-plan.pdf) (SHA-256 `276325FE1D54A50578F24F10C65E89AEA68DD4E8F45CDF4152F5A31AF3B1457F`), and the [raw-CDP r6 evidence folder](proof/growth/2026-10-18-audit-to-az/evidence-sc-04g-model-part-association/raw-cdp-r6/).
 - Limits: operator references only; no model-derived Takeoff quantities, engineering/compliance claims, production build or deployment. T-12 remains partial and unchecked; no A–Z row changed. Three preview status-500/ECONNRESET aborted requests have an unestablished cause.
 - Checkpoint: `takeoff-model-part-links`.
+
+## 2026-10-19 — U-13 header Project → New isolation proof
+
+- Verified the existing header Project → New route with a synthetic SVG. The save confirmation precedes the switch; the new project receives a fresh ID and only the empty sample placeholder, with no source bytes/binding or evidence. The prior project remains in the library/shelf and its original source bytes remain SHA-256-verifiable under the original project ID after switch and reload.
+- Fast CDP `u13-header-new-r2`: 26/26 operations passed, zero browser errors, zero cleanup errors. At 1024 × 768 the page has no horizontal overflow. The user-facing 8080 preview remained open; the isolated test preview/browser were cleaned up.
+- No product source changed, so no typecheck/source-suite run is claimed. No customer document, address or derived geometry was used. U-13 remains partial and unchecked; other project-switch routes and dedicated onboarding are open.
+- Proof: [U-13 step](proof/growth/2026-10-19-u13-new-project-isolation/steps/U-13-header-new-isolation.md), [scenario](proof/growth/2026-10-19-u13-new-project-isolation/scenario-header-new-r2.json), [verification summary](proof/growth/2026-10-19-u13-new-project-isolation/evidence-header-new-r2/verification-summary.json).
+- Recovery: branch `codex/automatic-live-plan-trace-20261017`; checkpoint name `u13-header-new-isolation`.
