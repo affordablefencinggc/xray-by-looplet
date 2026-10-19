@@ -338,3 +338,10 @@ Checkpoint: `takeoff-model-part-links`, commit `61df211cd5e5b6406cca7ce1550f3d69
 #### Current Takeoff crosswalk and checklist wording [reconciled]
 
 The SC-04d and SC-04f entries above describe their historical checkpoint states, when model-part references were unavailable. SC-04g adds a narrow operator-confirmed reference; it does not derive model quantities or independently validate geometric correspondence. T-13 remains checked only for its literal summary/detail/unit/rounding criterion. Per SC-01l, geometric correspondence is a separate post-audit product gap, not AF-13's source-audit gap; T-12 remains partial and unchecked. No checkbox changed in this wording reconciliation.
+
+#### SC-04h — Source-line overlap review [bounded contribution; T-08 remains partial]
+
+DONE (implementation): positive-length collinear overlap is reviewed only for assigned run/sketch length measurements on the same active project, exact non-sample source revision, sheet, and length item. Unresolved pairs and incomplete scans stay out of relied-upon totals; the operator records whether both lines are distinct or excludes one. Decisions bind to project/source/sheet/item/geometry identity. Summary and evidence CSVs disclose held/excluded results.
+DONE (machine verification): focused tests pass 60/60; repository and source suite totals 2,700 passed, 0 failed, 2 skipped; typecheck, development build, A–Z crosswalk 12/12 and diff check pass. Exact records: [SC-04h proof](steps/SC-04h.md) and `evidence-sc-04h-overlap-review/`.
+Limits: no fresh browser visual proof; T-08 stays partial and unchecked. Area/count overlap, cross-view reconciliation and broader duplicate patterns remain open. No customer source was used and no engineering/compliance conclusion is claimed.
+Checkpoint: `source-line-overlap-review`, commit `4cdfbf8775db1dee4b071f0f0f5b8af37b83c5b0`; post-commit Jev receipt `C:/Users/danie/.codex/reviews/sc-04h-overlap-review-postcommit-r2-20261019.receipt.json`.
