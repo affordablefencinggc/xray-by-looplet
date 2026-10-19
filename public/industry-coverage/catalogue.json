@@ -3713,13 +3713,20 @@
           "acceptance": "Sample work cannot be mistaken for the user's source project",
           "state": "partial",
           "delivery": "open",
-          "evidence": [],
+          "evidence": [
+            "proof/growth/2026-10-18-audit-to-az/steps/SC-04g.md",
+            "proof/growth/2026-10-19-u13-new-project-isolation/steps/U-13-new-project-isolation.md",
+            "proof/growth/2026-10-19-u13-new-project-isolation/steps/U-13-header-new-isolation.md",
+            "proof/growth/2026-10-19-u13-new-project-isolation/steps/U-13-assistant-activity-project-switch-guard.md",
+            "proof/growth/2026-10-18-audit-to-az/steps/SC-01j.md"
+          ],
           "code": [
             "src/studio/liveWireframe.ts",
+            "src/studio/liveWireframe.test.ts",
             "src/studio/assistant/workbenchStructure.ts"
           ],
           "checked": false,
-          "assessmentText": "State: partial (reviewed 2026-10-18). Prepared reconstructions remain source-hash-bound; a missing or mismatched active document returns `waiting`, while an unrecognized uploaded plan stays on its live-trace path (`src/studio/liveWireframe.ts`; `liveWireframe.test.ts`). A customer-specific prepared scene and its hash-linked page titles were removed from active app assets, the public coverage catalogue was regenerated without its source references, and a project privacy/isolation rule was added to `AGENTS.project.md`. Sample sources remain flagged and are barred from verified price and quote outputs (`src/studio/assistant/workbenchStructure.ts`). Remaining: there is no onboarding flow or inspected end-to-end new-job isolation journey. [section 03]"
+          "assessmentText": "State: partial (reviewed 2026-10-19). Prepared reconstructions remain source-hash-bound; a missing or mismatched active document returns `waiting`, while an unrecognized uploaded plan stays on its live-trace path (`src/studio/liveWireframe.ts`; [source-gate tests](src/studio/liveWireframe.test.ts)). Those tests cover the active document, PDF/30 MiB/engine/byte-integrity gates, request hashing, and returned source/page identity. The synthetic browser evidence exercises source-bound model selection and stale-link behavior ([SC-04g proof](proof/growth/2026-10-18-audit-to-az/steps/SC-04g.md)); it does not prove onboarding or a new-job journey. A customer-specific prepared scene and its hash-linked page titles were removed from active app assets, the public coverage catalogue was regenerated without its source references, and a project privacy/isolation rule was added to `AGENTS.project.md`. Sample sources remain flagged and are barred from verified price and quote outputs (`src/studio/assistant/workbenchStructure.ts`). A synthetic browser proof verifies that creating a new Project Library project after a source-bound synthetic SVG leaves only the empty sample placeholder, no source bytes/binding or evidence, and the same empty model after reload ([Project Library proof](proof/growth/2026-10-19-u13-new-project-isolation/steps/U-13-new-project-isolation.md)). A separate synthetic browser proof now covers the header Project → New route: the current project is saved to the library and shelf with its original SVG bytes recoverable under the same project ID, while a fresh empty project contains only the sample placeholder and no prior evidence; Visualise stays empty after reload ([header New proof](proof/growth/2026-10-19-u13-new-project-isolation/steps/U-13-header-new-isolation.md)). A synthetic busy-state proof covers the header New confirmation, Project Library project actions, and the project-switch API while assistant/file activity is held ([assistant/file activity guard proof](proof/growth/2026-10-19-u13-new-project-isolation/steps/U-13-assistant-activity-project-switch-guard.md)); it does not simulate provider traffic or a second-tab race. Remaining: onboarding has no dedicated flow, and other switch workflows still need their own coverage, so U-13 remains partial and unchecked. [SC-01j reassessment](proof/growth/2026-10-18-audit-to-az/steps/SC-01j.md) · [section 03]"
         },
         {
           "id": "U-14",

@@ -1,0 +1,91 @@
+{
+  "utc": "2026-10-19T03:36:41.315348+00:00",
+  "request_sha256": "d083852f1dbebd61e4d855978967093d5e8f4860edeb69269641229b1f64acee",
+  "request": {
+    "model": "jev-latest",
+    "questions": {
+      "assessment_accuracy": {
+        "type": "choice",
+        "criteria": {
+          "approve": "The refreshed published catalogue accurately reflects the already-committed source assessment, keeps U-13 partial and unchecked, and adds no unsupported completion claim.",
+          "revise": "The generated JSON/CSV, evidence references, or partial/unchecked status are inaccurate or overstate completion.",
+          "insufficient_evidence": "The provided source, generated outputs, or executed checks are insufficient to assess the record."
+        },
+        "instructions": "Review the exact generated-output diff, source assessment, step proof, and execution evidence. Select exactly one criterion key."
+      },
+      "scope_control": {
+        "type": "choice",
+        "criteria": {
+          "approve": "This is a bounded publication-sync checkpoint with only the two generated A\u2013Z data outputs and its proof artifacts; no application behavior or requirement state changed.",
+          "revise": "The checkpoint includes unrelated changes, alters application behavior, or changes a requirement state.",
+          "insufficient_evidence": "The exact path list and diff do not establish the change scope."
+        },
+        "instructions": "Review the exact planned path list and diff. Select exactly one criterion key."
+      }
+    },
+    "state": {
+      "proposed_reply": [
+        "The published A\u2013Z JSON and CSV now include the already-reviewed U-13 isolation evidence. The catalogue remains at 375 requirements and 68 profiles; U-13 stays partial and unchecked. Generation succeeded, the 14 focused register/crosswalk tests passed, and the exact output assertion and diff check passed. This publication refresh does not complete the U-13 requirement or change application behavior."
+      ],
+      "exactRecordChanges": {
+        "files": [
+          "public/industry-coverage/catalogue.json",
+          "public/industry-coverage/requirements.csv",
+          "proof/growth/2026-10-19-u13-register-refresh/step.md"
+        ],
+        "change": "Regenerate the two public data outputs from the already-committed PROFESSIONAL-A-Z-CHECKLIST.md assessment and add a proof record. Public HTML was unchanged because it already contained the current U-13 assessment. U-13 remains partial and unchecked.",
+        "changeType": "Generated-data and proof-record update only; no application code or behavior change."
+      },
+      "evidence": {
+        "generation": "node planning/professional-coverage/generate.mjs exited 0; proof/growth/2026-10-19-u13-register-refresh/generate.log",
+        "tests": "node --test planning/professional-coverage/public-assets.test.mjs planning/professional-coverage/audit-crosswalk.test.mjs: 14 passed, 0 failed, 0 skipped; tests.log and tests.exit-code.txt",
+        "catalogueValidation": "catalogue-validation.json asserts 375 requirements, 68 profiles, U-13 partial/unchecked, five evidence references, explicit remaining scope, and unchanged existing HTML assessment",
+        "diff": "catalogue-output.patch SHA-256 F9610E1CDF29D9FABCD3A99B1DB3D6ECEAC84FF36D558483F2FDA818C928446C",
+        "diffCheck": "git diff --check exited 0 for the two generated data outputs"
+      },
+      "plannedPaths": [
+        "public/industry-coverage/catalogue.json",
+        "public/industry-coverage/requirements.csv",
+        "proof/growth/2026-10-19-u13-register-refresh/step.md",
+        "proof/growth/2026-10-19-u13-register-refresh/catalogue-output.patch",
+        "proof/growth/2026-10-19-u13-register-refresh/generate.log",
+        "proof/growth/2026-10-19-u13-register-refresh/tests.log",
+        "proof/growth/2026-10-19-u13-register-refresh/tests.exit-code.txt",
+        "proof/growth/2026-10-19-u13-register-refresh/catalogue-validation.json",
+        "proof/growth/2026-10-19-u13-register-refresh/jev-review-request.json",
+        "proof/growth/2026-10-19-u13-register-refresh/jev-review-receipt.json"
+      ]
+    }
+  },
+  "status": "response_received",
+  "approved": true,
+  "response": {
+    "model": "jev-1.13.0",
+    "answers": {
+      "assessment_accuracy": {
+        "type": "choice",
+        "choice": "approve",
+        "confidence": 0.95,
+        "probabilities": {
+          "approve": 0.97,
+          "revise": 0.01,
+          "insufficient_evidence": 0.02
+        }
+      },
+      "scope_control": {
+        "type": "choice",
+        "choice": "approve",
+        "confidence": 0.98,
+        "probabilities": {
+          "approve": 0.99,
+          "revise": 0.01,
+          "insufficient_evidence": 0.0
+        }
+      }
+    },
+    "usage": {
+      "input_tokens": 1311,
+      "output_tokens": 89
+    }
+  }
+}
