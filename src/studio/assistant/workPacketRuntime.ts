@@ -3,7 +3,7 @@ import { isConfirmedRejection } from './actionOutcome';
 import { useStudio } from '../store';
 import { loadArchitect } from '../architect/persistence';
 import { isAssistantEditTool } from './skills';
-import { createWorkPacket, refreshWorkPacket, assertWorkPacketSourceScope, awaitWorkPacketSourceScope, dispatchWorkPacketWithinSourceScope, WorkPacketSourceScopeChangedError, checkPacketAction, checkPacketIntegrity, checkProfessionalAction, renderWorkPacket, type ProjectSnapshot, type WorkPacket } from './workPacket';
+import { createWorkPacket, refreshWorkPacket, assertWorkPacketSourceScope, awaitWorkPacketSourceScope, awaitWorkPacketActionScope, dispatchWorkPacketWithinSourceScope, executeWorkPacketSourceTool, WorkPacketSourceScopeChangedError, checkPacketAction, checkPacketIntegrity, checkProfessionalAction, renderWorkPacket, type ProjectSnapshot, type WorkPacket } from './workPacket';
 import { listWorkPackets, saveWorkEvent, readWorkEvents, verifyWorkJournal } from './workPacketStore';
 import type { AssistantContent, AssistantRequest, AssistantResponse } from './contract';
 import { ASSISTANT_SYSTEM_INSTRUCTION } from './contract';
@@ -183,16 +183,19 @@ export async function beginGovernedWork(projectId: string, objective: string, in
       checkPacketAction(packet, tool, args, readLiveProjectSnapshot(projectId));
       const edits = isAssistantEditTool(tool), previousPending = packet.pendingAction;
       packet = { ...packet, pendingAction: edits ? crypto.randomUUID() : previousPending, nextAction: `Await actual result from ${tool}.` };
-      await write('tool-intent', { tool, args, snapshot });
-      // Persistence is asynchronous; recheck identity/revision after it, before execution.
-      try { checkPacketAction({ ...packet, pendingAction: null }, tool, args, readLiveProjectSnapshot(projectId)); }
+      // Persistence is asynchronous; recheck source/project identity after it and before execution.
+      try {
+        await awaitWorkPacketActionScope({ ...packet, pendingAction: null }, tool, args,
+          write('tool-intent', { tool, args, snapshot }), () => readLiveProjectSnapshot(projectId));
+      }
       catch (error) {
+        if (journalFailed) throw error;
         packet = { ...packet, pendingAction: previousPending };
         await write('tool-not-executed', { tool, reason: error instanceof Error ? error.message : 'Preflight failed' });
         throw error;
       }
       let result: ToolResult;
-      try { result = await execute(); }
+      try { result = await executeWorkPacketSourceTool(packet, tool, args, execute, () => readLiveProjectSnapshot(projectId)); }
       catch (error) {
         packet = { ...packet, state: 'blocked', pendingAction: edits ? packet.pendingAction : previousPending,
             nextAction: 'Reconcile current saved state with this attempted action before retrying.' };

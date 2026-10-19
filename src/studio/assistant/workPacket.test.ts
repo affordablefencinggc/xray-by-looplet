@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { createWorkPacket, refreshWorkPacket, packetSourceScopeMatches, assertWorkPacketSourceScope, awaitWorkPacketSourceScope, dispatchWorkPacketWithinSourceScope, checkPacketAction, checkPacketIntegrity, resolveGoverningSource, findingSchema, renderWorkPacket, workPacketSchema, type ProjectSnapshot } from './workPacket.ts';
+import { createWorkPacket, refreshWorkPacket, packetSourceScopeMatches, assertWorkPacketSourceScope, awaitWorkPacketSourceScope, awaitWorkPacketActionScope, dispatchWorkPacketWithinSourceScope, executeWorkPacketSourceTool, isAssistantActiveSourceTool, checkPacketAction, checkPacketIntegrity, resolveGoverningSource, findingSchema, renderWorkPacket, workPacketSchema, type ProjectSnapshot } from './workPacket.ts';
 import { hashEvent } from './workPacketStore.ts';
 const snapshot: ProjectSnapshot = { projectId: 'p1', projectName: 'Tower A', projectRevision: 1, designRevision: 1, site: null,
   activeDocumentId: 's1', page: 6, activePlanProjectId: 'p1', activePlanSha256: 'a'.repeat(64), documentReadiness: 'ready', activeSourceIdentityReady: true,
@@ -50,12 +50,120 @@ test('source scope comparison detects sheet, replacement and loading transitions
   assert.equal(packetSourceScopeMatches(packet, snapshot), true);
   assert.equal(packetSourceScopeMatches(packet, { ...snapshot, projectId: 'p2' }), false);
   assert.equal(packetSourceScopeMatches(packet, { ...snapshot, page: 7 }), false);
+  assert.equal(packetSourceScopeMatches(packet, { ...snapshot, activePlanProjectId: 'p2' }), false);
   assert.equal(packetSourceScopeMatches(packet, { ...snapshot, activePlanSha256: 'b'.repeat(64) }), false);
   assert.equal(packetSourceScopeMatches(packet, { ...snapshot, documentReadiness: 'loading', activePlanProjectId: null,
     activePlanSha256: null, activeSourceIdentityReady: false }), false);
+  assert.equal(packetSourceScopeMatches(packet, { ...snapshot, activeSourceIdentityReady: false }), false);
   const sourceFree = { ...snapshot, activeDocumentId: null, page: 1, activePlanProjectId: null,
     activePlanSha256: null, documentReadiness: 'idle' as const, activeSourceIdentityReady: true, sources: [] };
   assert.equal(packetSourceScopeMatches(createWorkPacket('Illustrative concept', sourceFree), sourceFree), true);
+});
+test('active-source tool classification gates live drawing/model reads without blocking independent references', () => {
+  const packet = createWorkPacket('Inspect the selected drawing', snapshot);
+  const sourceTools: [string, Record<string, unknown>][] = [
+    ['read_source_geometry', { page: 6 }], ['prepare_source_room', { page: 6 }],
+    ['read_source_sheets', {}], ['read_takeoff_evidence', {}],
+    ['read_assistant_file', { fileId: 's1' }],
+    ['read_source_building', { building: 'designed' }],
+    ['capture_workspace_image', { target: 'source-building' }],
+    ['generate_render_visualisation', { view: 'source-building' }],
+    ['control_draftsman', { action: 'status' }], ['read_draftsman_status', {}],
+    ['show_design_in_model', {}], ['hide_designed_model', {}],
+  ];
+  for (const [tool, args] of sourceTools) assert.equal(isAssistantActiveSourceTool(packet, tool, args), true, tool);
+  for (const [tool, args] of [
+    ['read_project_context', {}], ['read_architect_design', {}],
+    ['read_source_building', { building: 'catalog-house' }],
+    ['capture_workspace_image', { target: 'architect' }],
+    ['generate_render_visualisation', { view: 'architect' }],
+    ['read_assistant_file', {}], ['read_assistant_file', { fileId: 'separate-project-attachment' }],
+    ['search_standards_library', {}],
+  ] as [string, Record<string, unknown>][]) assert.equal(isAssistantActiveSourceTool(packet, tool, args), false, tool);
+
+  const changed = refreshWorkPacket(packet, { ...snapshot, activeDocumentId: 's2', activePlanSha256: 'b'.repeat(64),
+    sources: [{ ...snapshot.sources[0], id: 's2', name: 'Structural P4.pdf', sha256: 'b'.repeat(64) }] });
+  assert.equal(isAssistantActiveSourceTool(changed, 'read_assistant_file', { fileId: 's2' }), true,
+    'a task refreshed after a source switch still gates the newly active source against its immutable intake scope');
+  assert.equal(isAssistantActiveSourceTool(packet, 'read_assistant_file', { fileId: 'separate-project-attachment' }), false,
+    'explicit reads of a different project attachment remain available');
+});
+test('active-source tools reject source identity changes, unready sources and legacy packets', () => {
+  const packet = createWorkPacket('Inspect the selected drawing', snapshot);
+  const changed = { ...snapshot, activeDocumentId: 's2', activePlanSha256: 'b'.repeat(64),
+    sources: [{ ...snapshot.sources[0], id: 's2', name: 'Structural P4.pdf', sha256: 'b'.repeat(64) }] };
+  const refreshed = refreshWorkPacket(packet, changed);
+  const guardedCalls: [string, Record<string, unknown>][] = [
+    ['read_source_geometry', { page: 6 }], ['prepare_source_room', { page: 6 }],
+    ['read_source_sheets', {}], ['read_takeoff_evidence', {}],
+    ['read_assistant_file', { fileId: 's1' }], ['read_assistant_file', { fileId: 's2' }],
+    ['read_source_building', { building: 'designed' }],
+    ['capture_workspace_image', { target: 'source-building' }],
+    ['generate_render_visualisation', { view: 'source-building' }],
+    ['control_draftsman', { action: 'status' }], ['read_draftsman_status', {}],
+    ['show_design_in_model', {}], ['hide_designed_model', {}],
+  ];
+  for (const [tool, args] of guardedCalls)
+    assert.throws(() => checkPacketIntegrity(refreshed, tool, { expectedJobId: 'p1', ...args }, changed), /drawing, source identity or sheet changed/, tool);
+  assert.doesNotThrow(() => checkPacketIntegrity(refreshed, 'read_source_building', { expectedJobId: 'p1', building: 'catalog-house' }, changed),
+    'static catalogue scenes do not inherit the uploaded drawing scope');
+  assert.doesNotThrow(() => checkPacketIntegrity(refreshed, 'read_assistant_file', { expectedJobId: 'p1', fileId: 'separate-project-attachment' }, changed),
+    'project attachments unrelated to the active drawing remain readable');
+
+  for (const readiness of ['missing', 'corrupt', 'unverified'] as const) {
+    const unready = { ...snapshot, documentReadiness: readiness, activeSourceIdentityReady: false };
+    assert.throws(() => checkPacketIntegrity(createWorkPacket('Read source', unready), 'read_source_geometry', { page: 6 }, unready), /not ready and bound/);
+  }
+  const loading = { ...snapshot, documentReadiness: 'loading' as const, activePlanProjectId: null, activePlanSha256: null, activeSourceIdentityReady: false };
+  assert.throws(() => checkPacketIntegrity(createWorkPacket('Read source', loading), 'read_source_geometry', { page: 6 }, loading), /still loading/);
+  const orphanedPlan = { ...snapshot, activeDocumentId: null, activePlanProjectId: 'p1', activeSourceIdentityReady: false };
+  assert.throws(() => checkPacketIntegrity(createWorkPacket('Read source', orphanedPlan), 'read_takeoff_evidence', {}, orphanedPlan), /not ready and bound/);
+
+  const legacy = JSON.parse(JSON.stringify(packet)) as Record<string, unknown>;
+  delete legacy.actionSourceScope;
+  const parsed = workPacketSchema.parse(legacy);
+  assert.throws(() => checkPacketIntegrity(parsed, 'read_source_sheets', {}, snapshot), /predates source-bound action checks/);
+
+  const sourceFree = { ...snapshot, activeDocumentId: null, page: 1, activePlanProjectId: null,
+    activePlanSha256: null, documentReadiness: 'idle' as const, activeSourceIdentityReady: true, sources: [] };
+  const sourceFreePacket = createWorkPacket('Illustrative task with no drawing', sourceFree);
+  assert.throws(() => checkPacketIntegrity(sourceFreePacket, 'read_source_geometry', { page: 1 }, snapshot), /drawing, source identity or sheet changed/,
+    'a source-free task cannot silently adopt a plan uploaded later');
+});
+test('source-bound calls may request another page of the same active PDF but cannot follow a changed selection', () => {
+  const packet = createWorkPacket('Inspect the current drawing', snapshot);
+  assert.doesNotThrow(() => checkPacketAction(packet, 'read_source_geometry', { expectedJobId: 'p1', page: 8 }, snapshot),
+    'an explicit page argument within the same active PDF does not silently change the UI-selected scope');
+  assert.throws(() => checkPacketAction(packet, 'read_source_geometry', { expectedJobId: 'p1', page: 8 }, { ...snapshot, page: 8 }), /drawing, source identity or sheet changed/,
+    'a user-selected sheet change during an existing task does change the immutable source scope');
+});
+test('durable tool intent rechecks source scope before a handler can run', async () => {
+  const packet = createWorkPacket('Read geometry from this drawing', snapshot);
+  const intent = deferred<void>();
+  let live = snapshot;
+  let handlers = 0;
+  const call = awaitWorkPacketActionScope(packet, 'read_source_geometry', { expectedJobId: 'p1', page: 6 }, intent.promise, () => live)
+    .then(() => { handlers += 1; });
+  live = { ...snapshot, activeDocumentId: 's2', activePlanSha256: 'b'.repeat(64),
+    sources: [{ ...snapshot.sources[0], id: 's2', sha256: 'b'.repeat(64) }] };
+  intent.resolve(undefined);
+  await assert.rejects(call, /drawing, source identity or sheet changed/);
+  assert.equal(handlers, 0);
+});
+test('a source-bound result is withheld if the active drawing changes while its handler is running', async () => {
+  const packet = createWorkPacket('Read geometry from this drawing', snapshot);
+  const operation = deferred<string>();
+  let live = snapshot;
+  let handlers = 0;
+  const call = executeWorkPacketSourceTool(packet, 'read_source_geometry', { expectedJobId: 'p1', page: 6 }, () => {
+    handlers += 1;
+    return operation.promise;
+  }, () => live);
+  live = { ...snapshot, activeDocumentId: 's2', activePlanSha256: 'b'.repeat(64),
+    sources: [{ ...snapshot.sources[0], id: 's2', sha256: 'b'.repeat(64) }] };
+  operation.resolve('synthetic geometry');
+  await assert.rejects(call, /drawing, source identity or sheet changed/);
+  assert.equal(handlers, 1, 'the call was already in progress, but its result is withheld from the assistant');
 });
 const scopeChanges: { name: string; apply: (current: ProjectSnapshot) => ProjectSnapshot }[] = [
   { name: 'active project switch', apply: current => ({ ...current, projectId: 'p2' }) },
@@ -218,6 +326,17 @@ test('the authority refusal is separable from the packet integrity checks', () =
     'the packet checks must run before the permission prompt');
   assert.ok(runtime.indexOf('checkPacketAction(packet, tool, args, readLiveProjectSnapshot(projectId));') > runtime.indexOf('const refusal = await authorize?.();'),
     'the authority refusal must run after the user has decided');
+  const intentScopeGuard = runtime.indexOf('awaitWorkPacketActionScope(');
+  const intentWrite = runtime.indexOf("write('tool-intent'", intentScopeGuard);
+  const sourceToolDispatch = runtime.indexOf('executeWorkPacketSourceTool(');
+  const toolResultReceipt = runtime.indexOf("await write('tool-result'");
+  assert.ok(intentScopeGuard >= 0 && intentWrite > intentScopeGuard && sourceToolDispatch > intentWrite && toolResultReceipt > sourceToolDispatch,
+    'recheck after the durable tool intent, execute under source scope, and only then record a result receipt');
+  const packetSource = fs.readFileSync(new URL('./workPacket.ts', import.meta.url), 'utf8');
+  assert.match(packetSource, /const intent = await pendingIntent;\s*checkPacketAction\(packet, tool, args, readLiveSnapshot\(\)\);/,
+    'the helper checks current identity only after the journal intent resolves');
+  assert.match(packetSource, /const result = await execute\(\);\s*if \(isAssistantActiveSourceTool\(packet, tool, args\)\) checkPacketAction\(packet, tool, args, readLiveSnapshot\(\)\);/,
+    'source-bound results are rechecked before they can be returned to the assistant');
 });
 test('unknown source governance and decision owner allow internal setup and illustrative drafting', () => {
   const p = createWorkPacket('Create an illustrative wireframe in Model', { ...snapshot, sources: [], activeDocumentId: null });

@@ -138,18 +138,43 @@ export function checkProfessionalAction(tool: string): void {
   if (tool === 'review_takeoff_item' || /^(send_|issue_|approve_|certify_|publish_)/.test(tool)) throw Error('Professional approval or external issue requires verified human authority. This work packet permits internal drafts only.');
 }
 
+/** Tools that inspect or act on the live source/model selection rather than a static catalogue. */
+export function isAssistantActiveSourceTool(packet: WorkPacket, tool: string, args: Record<string, unknown>): boolean {
+  if ([
+    'read_source_geometry', 'prepare_source_room', 'read_source_sheets', 'read_takeoff_evidence',
+    'control_draftsman', 'read_draftsman_status', 'show_design_in_model', 'hide_designed_model',
+  ].includes(tool)) return true;
+  if (tool === 'read_assistant_file') {
+    const fileId = args.fileId;
+    return typeof fileId === 'string' && (
+      fileId === packet.actionSourceScope?.activeDocumentId || fileId === packet.snapshot.activeDocumentId
+    );
+  }
+  if (tool === 'read_source_building') return args.building === 'designed';
+  if (tool === 'capture_workspace_image') return args.target === 'source-building';
+  if (tool === 'generate_render_visualisation') return args.view === 'source-building';
+  return false;
+}
+
+function requiresAssistantSourceScope(packet: WorkPacket, tool: string, args: Record<string, unknown>): boolean {
+  return isAssistantEditTool(tool) || isAssistantActiveSourceTool(packet, tool, args);
+}
+
+function assertAssistantSourceScope(packet: WorkPacket, snapshot: ProjectSnapshot): void {
+  if (!packet.actionSourceScope) throw Error('This saved work packet predates source-bound action checks. Start a new assistant task after reading the current project context.');
+  if (snapshot.documentReadiness === 'loading') throw Error('The active drawing is still loading. Wait for it to finish, then start a fresh assistant task before using source-bound tools.');
+  const hasActiveSource = snapshot.activeDocumentId !== null || snapshot.activePlanProjectId !== null || snapshot.activePlanSha256 !== null;
+  if (hasActiveSource && !snapshot.activeSourceIdentityReady) throw Error('The active drawing is not ready and bound to this project. Resolve its source state before using source-bound tools.');
+  if (!packetSourceScopeMatches(packet, snapshot))
+    throw Error('The active drawing, source identity or sheet changed during this assistant task. Refresh the task from the current source before continuing.');
+}
+
 /** The packet checks that must hold before anything else runs: identity, recovery, pending action, staleness. */
 export function checkPacketIntegrity(packet: WorkPacket, tool: string, args: Record<string, unknown>, snapshot: ProjectSnapshot): void {
   if (packet.projectId !== snapshot.projectId || (args.expectedJobId !== undefined && args.expectedJobId !== packet.projectId)) throw Error('Work packet project identity mismatch.');
   if (snapshot.recoveryBlocked) throw Error('Project recovery blocks this action.');
   if (packet.pendingAction && isAssistantEditTool(tool)) throw Error('An earlier tool has no durable outcome. Reconcile its saved state before another action.');
-  if (isAssistantEditTool(tool)) {
-    if (!packet.actionSourceScope) throw Error('This saved work packet predates source-bound action checks. Start a new assistant task after reading the current project context.');
-    if (snapshot.documentReadiness === 'loading') throw Error('The active drawing is still loading. Wait for it to finish, then start a fresh assistant task before editing.');
-    if (snapshot.activeDocumentId !== null && !snapshot.activeSourceIdentityReady) throw Error('The active drawing is not ready and bound to this project. Resolve its source state before assistant edits.');
-    if (!packetSourceScopeMatches(packet, snapshot))
-      throw Error('The active drawing, source identity or sheet changed during this assistant task. Refresh the task from the current project before editing.');
-  }
+  if (requiresAssistantSourceScope(packet, tool, args)) assertAssistantSourceScope(packet, snapshot);
   if (packet.snapshot.projectRevision !== snapshot.projectRevision || packet.snapshot.designRevision !== snapshot.designRevision
     || JSON.stringify(packet.snapshot.sources) !== JSON.stringify(snapshot.sources)) throw Error('Work packet is stale. Refresh project and source revisions before acting.');
 }
@@ -166,6 +191,32 @@ export function checkPacketAction(packet: WorkPacket, tool: string, args: Record
   checkPacketIntegrity(packet, tool, args, snapshot);
   // No model role can manufacture professional approval through a tool argument.
   checkProfessionalAction(tool);
+}
+
+/** Recheck live identity after the durable intent write and before entering a tool handler. */
+export async function awaitWorkPacketActionScope<T>(
+  packet: WorkPacket,
+  tool: string,
+  args: Record<string, unknown>,
+  pendingIntent: Promise<T>,
+  readLiveSnapshot: () => ProjectSnapshot,
+): Promise<T> {
+  const intent = await pendingIntent;
+  checkPacketAction(packet, tool, args, readLiveSnapshot());
+  return intent;
+}
+
+/** Withhold source-bound tool results if the active source changes while the handler is running. */
+export async function executeWorkPacketSourceTool<T>(
+  packet: WorkPacket,
+  tool: string,
+  args: Record<string, unknown>,
+  execute: () => Promise<T>,
+  readLiveSnapshot: () => ProjectSnapshot,
+): Promise<T> {
+  const result = await execute();
+  if (isAssistantActiveSourceTool(packet, tool, args)) checkPacketAction(packet, tool, args, readLiveSnapshot());
+  return result;
 }
 
 /** Compact structured context; full artefacts and receipts remain in the task store. */
