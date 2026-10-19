@@ -33,9 +33,49 @@ const actionSourceScope = (snapshot: ProjectSnapshot): ActionSourceScope => ({
 });
 export function packetSourceScopeMatches(packet: WorkPacket, snapshot: ProjectSnapshot): boolean {
   const scope = packet.actionSourceScope;
-  return scope !== undefined && scope.activeDocumentId === snapshot.activeDocumentId && scope.page === snapshot.page
+  return packet.projectId === snapshot.projectId && scope !== undefined && scope.activeDocumentId === snapshot.activeDocumentId && scope.page === snapshot.page
     && scope.activePlanProjectId === snapshot.activePlanProjectId && scope.activePlanSha256 === snapshot.activePlanSha256
     && scope.documentReadiness === snapshot.documentReadiness && scope.activeSourceIdentityReady === snapshot.activeSourceIdentityReady;
+}
+const packetSourceScopeChangedMessage = 'The active drawing or sheet changed after this assistant task started. Start a fresh task to use the new source.';
+export class WorkPacketSourceScopeChangedError extends Error {
+  constructor() { super(packetSourceScopeChangedMessage); this.name = 'WorkPacketSourceScopeChangedError'; }
+}
+export function assertWorkPacketSourceScope(packet: WorkPacket, snapshot: ProjectSnapshot): void {
+  if (!packetSourceScopeMatches(packet, snapshot)) throw new WorkPacketSourceScopeChangedError();
+}
+/** Resolve an async preparation step only if its immutable source scope is still active. */
+export async function awaitWorkPacketSourceScope<T>(
+  packet: WorkPacket,
+  pending: Promise<T>,
+  readLiveSnapshot: () => ProjectSnapshot,
+  onSourceScopeChanged?: () => Promise<void>,
+): Promise<T> {
+  const value = await pending;
+  try { assertWorkPacketSourceScope(packet, readLiveSnapshot()); }
+  catch (error) {
+    if (error instanceof WorkPacketSourceScopeChangedError) {
+      try { await onSourceScopeChanged?.(); } catch { /* Keep the stale-source refusal primary; the journal marks its own failure. */ }
+    }
+    throw error;
+  }
+  return value;
+}
+/** Check synchronously at the provider handoff so no event-loop gap can send stale source context. */
+export async function dispatchWorkPacketWithinSourceScope<T>(
+  packet: WorkPacket,
+  readLiveSnapshot: () => ProjectSnapshot,
+  dispatch: () => Promise<T>,
+  onSourceScopeChanged?: () => Promise<void>,
+): Promise<T> {
+  try { assertWorkPacketSourceScope(packet, readLiveSnapshot()); }
+  catch (error) {
+    if (error instanceof WorkPacketSourceScopeChangedError) {
+      try { await onSourceScopeChanged?.(); } catch { /* Keep the stale-source refusal primary; the journal marks its own failure. */ }
+    }
+    throw error;
+  }
+  return dispatch();
 }
 export const findingSchema = z.object({
   id, statement: z.string().min(1).max(4000), basis: z.enum(['observed', 'calculated', 'inferred', 'assumed']),

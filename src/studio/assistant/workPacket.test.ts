@@ -1,12 +1,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { createWorkPacket, refreshWorkPacket, packetSourceScopeMatches, checkPacketAction, checkPacketIntegrity, resolveGoverningSource, findingSchema, renderWorkPacket, workPacketSchema, type ProjectSnapshot } from './workPacket.ts';
+import { createWorkPacket, refreshWorkPacket, packetSourceScopeMatches, assertWorkPacketSourceScope, awaitWorkPacketSourceScope, dispatchWorkPacketWithinSourceScope, checkPacketAction, checkPacketIntegrity, resolveGoverningSource, findingSchema, renderWorkPacket, workPacketSchema, type ProjectSnapshot } from './workPacket.ts';
 import { hashEvent } from './workPacketStore.ts';
 const snapshot: ProjectSnapshot = { projectId: 'p1', projectName: 'Tower A', projectRevision: 1, designRevision: 1, site: null,
   activeDocumentId: 's1', page: 6, activePlanProjectId: 'p1', activePlanSha256: 'a'.repeat(64), documentReadiness: 'ready', activeSourceIdentityReady: true,
   recoveryBlocked: false, sources: [{ id: 's1', name: 'Structural P3.pdf', sha256: 'a'.repeat(64),
     revision: null, informationStatus: 'unknown', purpose: null, discipline: null, origin: 'desktop' }] };
+function deferred<T>() {
+  let resolve!: (value: T) => void;
+  const promise = new Promise<T>(done => { resolve = done; });
+  return { promise, resolve };
+}
 test('ingested filename/hash do not confer revision, governing status or professional authority', () => {
   const packet = createWorkPacket('Check Level 6', snapshot);
   assert.equal(packet.professionalAuthority, 'unverified');
@@ -43,6 +48,7 @@ test('assistant edits keep their intake drawing and sheet scope after packet ref
 test('source scope comparison detects sheet, replacement and loading transitions', () => {
   const packet = createWorkPacket('Trace the active sheet', snapshot);
   assert.equal(packetSourceScopeMatches(packet, snapshot), true);
+  assert.equal(packetSourceScopeMatches(packet, { ...snapshot, projectId: 'p2' }), false);
   assert.equal(packetSourceScopeMatches(packet, { ...snapshot, page: 7 }), false);
   assert.equal(packetSourceScopeMatches(packet, { ...snapshot, activePlanSha256: 'b'.repeat(64) }), false);
   assert.equal(packetSourceScopeMatches(packet, { ...snapshot, documentReadiness: 'loading', activePlanProjectId: null,
@@ -50,6 +56,93 @@ test('source scope comparison detects sheet, replacement and loading transitions
   const sourceFree = { ...snapshot, activeDocumentId: null, page: 1, activePlanProjectId: null,
     activePlanSha256: null, documentReadiness: 'idle' as const, activeSourceIdentityReady: true, sources: [] };
   assert.equal(packetSourceScopeMatches(createWorkPacket('Illustrative concept', sourceFree), sourceFree), true);
+});
+const scopeChanges: { name: string; apply: (current: ProjectSnapshot) => ProjectSnapshot }[] = [
+  { name: 'active project switch', apply: current => ({ ...current, projectId: 'p2' }) },
+  { name: 'active document switch', apply: current => ({ ...current, activeDocumentId: 's2' }) },
+  { name: 'same-ID source byte replacement', apply: current => ({ ...current, activePlanSha256: 'b'.repeat(64) }) },
+  { name: 'sheet switch', apply: current => ({ ...current, page: current.page + 1 }) },
+];
+for (const change of scopeChanges) for (const boundary of ['attachment listing', 'checkpoint writing'] as const) {
+  test(`${change.name} during ${boundary} blocks model dispatch and records the blocked task`, async () => {
+    const packet = createWorkPacket('Inspect this active source', snapshot);
+    const originalScope = packet.actionSourceScope;
+    const attachments = deferred<string[]>();
+    const checkpoint = deferred<void>();
+    const checkpointStarted = deferred<void>();
+    let live = snapshot;
+    let modelDispatches = 0;
+    const blockedBoundaries: string[] = [];
+    const markBlocked = (name: string) => async () => { blockedBoundaries.push(name); };
+    const prepare = async () => {
+      const files = await awaitWorkPacketSourceScope(packet, attachments.promise, () => live, markBlocked('attachment-listing'));
+      checkpointStarted.resolve(undefined);
+      await awaitWorkPacketSourceScope(packet, checkpoint.promise, () => live, markBlocked('model-checkpoint'));
+      modelDispatches += 1;
+      return files;
+    };
+    const prepared = prepare();
+    if (boundary === 'attachment listing') {
+      live = change.apply(snapshot);
+      attachments.resolve([]);
+    } else {
+      attachments.resolve([]);
+      await checkpointStarted.promise;
+      live = change.apply(snapshot);
+      checkpoint.resolve(undefined);
+    }
+    await assert.rejects(prepared, /active drawing or sheet changed/);
+    assert.equal(modelDispatches, 0);
+    assert.deepEqual(packet.actionSourceScope, originalScope, 'source scope is never rebased to the changed project or drawing');
+    assert.deepEqual(blockedBoundaries, [boundary === 'attachment listing' ? 'attachment-listing' : 'model-checkpoint']);
+  });
+}
+for (const { name, initial } of [
+  { name: 'unchanged active source', initial: snapshot },
+  { name: 'source-free illustrative task', initial: { ...snapshot, activeDocumentId: null, page: 1,
+    activePlanProjectId: null, activePlanSha256: null, documentReadiness: 'idle' as const, activeSourceIdentityReady: true, sources: [] } },
+]) test(`${name} still prepares across both waits`, async () => {
+  const packet = createWorkPacket('Prepare an illustrative draft', initial);
+  const attachments = deferred<string[]>();
+  const checkpoint = deferred<void>();
+  const checkpointStarted = deferred<void>();
+  let modelDispatches = 0;
+  const prepare = async () => {
+    const files = await awaitWorkPacketSourceScope(packet, attachments.promise, () => initial);
+    checkpointStarted.resolve(undefined);
+    await awaitWorkPacketSourceScope(packet, checkpoint.promise, () => initial);
+    modelDispatches += 1;
+    return files;
+  };
+  const prepared = prepare();
+  attachments.resolve([]);
+  await checkpointStarted.promise;
+  checkpoint.resolve(undefined);
+  assert.deepEqual(await prepared, []);
+  assert.equal(modelDispatches, 1);
+  assert.doesNotThrow(() => assertWorkPacketSourceScope(packet, initial));
+});
+for (const change of scopeChanges) test(`${change.name} at provider handoff blocks dispatch and records the blocked task`, async () => {
+  const packet = createWorkPacket('Inspect this active source', snapshot);
+  let modelDispatches = 0;
+  const blockedBoundaries: string[] = [];
+  const pending = dispatchWorkPacketWithinSourceScope(packet, () => change.apply(snapshot), async () => {
+    modelDispatches += 1;
+    return 'sent';
+  }, async () => { blockedBoundaries.push('model-dispatch'); });
+  await assert.rejects(pending, /active drawing or sheet changed/);
+  assert.equal(modelDispatches, 0);
+  assert.deepEqual(blockedBoundaries, ['model-dispatch']);
+});
+test('provider handoff checks source and calls the provider without an intervening async wait', async () => {
+  const packet = createWorkPacket('Inspect this active source', snapshot);
+  let modelDispatches = 0;
+  const pending = dispatchWorkPacketWithinSourceScope(packet, () => snapshot, async () => {
+    modelDispatches += 1;
+    return 'sent';
+  });
+  assert.equal(modelDispatches, 1, 'provider dispatch starts in the same call stack as the final source check');
+  assert.equal(await pending, 'sent');
 });
 test('same-document replacement and the pending-selection loading window block assistant edits', () => {
   const packet = createWorkPacket('Draft source-backed walls', snapshot);
@@ -103,10 +196,23 @@ test('the authority refusal is separable from the packet integrity checks', () =
   assert.ok(runtime.indexOf('const intakeSnapshot = readLiveProjectSnapshot(projectId);') < runtime.indexOf('const existing = await listWorkPackets(projectId);'),
     'capture immutable source scope before awaiting saved task recovery');
   const prepareStart = runtime.indexOf('async prepare(request: AssistantRequest)');
-  const scopeGate = runtime.indexOf('!packetSourceScopeMatches(packet, liveSnapshot)', prepareStart);
+  const scopeGate = runtime.indexOf('assertWorkPacketSourceScope(packet, liveSnapshot);', prepareStart);
   const refreshAtPrepare = runtime.indexOf('packet = refreshWorkPacket(packet, liveSnapshot);', prepareStart);
   assert.ok(scopeGate > prepareStart && scopeGate < refreshAtPrepare,
     'refuse a changed source before refreshing model context');
+  const attachmentAwait = runtime.indexOf('awaitWorkPacketSourceScope(packet, listAssistantFiles(projectId)', prepareStart);
+  const checkpointAwait = runtime.indexOf("awaitWorkPacketSourceScope(packet, write('model-checkpoint'", prepareStart);
+  const dispatchGuard = runtime.indexOf('dispatchWorkPacketWithinSourceScope(packet, readPreparationSnapshot', runtime.indexOf('dispatchModelRequest'));
+  const requestReturn = runtime.indexOf('return { ...request, contents };', prepareStart);
+  assert.ok(attachmentAwait > prepareStart && checkpointAwait > attachmentAwait && requestReturn > checkpointAwait,
+    'recheck immutable source scope after attachment listing and durable checkpoint, before returning the model request');
+  assert.ok(dispatchGuard >= 0, 'the governed runtime exposes a final source check at model dispatch');
+  const chat = fs.readFileSync(new URL('./useAssistantChat.ts', import.meta.url), 'utf8');
+  const prepareAtCaller = chat.indexOf('const prepared = await governed!.prepare(request);');
+  const modelDispatchAtCaller = chat.indexOf('governed!.dispatchModelRequest(() => assistantTurn(prepared, signal, provider))', prepareAtCaller);
+  assert.ok(prepareAtCaller >= 0 && modelDispatchAtCaller > prepareAtCaller,
+    'the chat checks source scope synchronously at the provider handoff after asynchronous preparation');
+  assert.match(runtime, /model-preparation-blocked-source-change/);
   assert.match(runtime, /checkPacketIntegrity\(packet, tool, args, snapshot\)/);
   assert.ok(runtime.indexOf('const refusal = await authorize?.();') > runtime.indexOf('checkPacketIntegrity(packet, tool, args, snapshot)'),
     'the packet checks must run before the permission prompt');

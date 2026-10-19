@@ -199,7 +199,7 @@ export function useAssistantChat(jobId: string) {
         declarations: noTools ? [] : session.tools.filter(tool => assistantToolAllowed(tool.name, editsDeclared) && providerSupportsTool(provider, tool.name)).map(tool => ({ name: tool.name, description: tool.description || tool.name, parametersJsonSchema: tool.inputSchema })),
         turn: async (request, signal) => {
           const prepared = await governed!.prepare(request);
-          const response = await assistantTurn(prepared, signal, provider);
+          const response = await governed!.dispatchModelRequest(() => assistantTurn(prepared, signal, provider));
           finalResponse = !response.content.parts.some(part=>part.functionCall);
           finalText = response.content.parts.filter(part=>!part.thought).map(part=>part.text||'').join('\n');
           await governed!.response(response);
