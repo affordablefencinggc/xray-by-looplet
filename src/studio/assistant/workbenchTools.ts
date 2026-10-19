@@ -7,7 +7,12 @@ import { listTakeoffMeasurements } from "../takeoffItems.ts";
 const id = z.string().min(1).max(100);
 export const sheetReadSchema = z.object({ expectedJobId: id }).strict();
 export const sheetActionSchema = z.object({
-  expectedJobId: id, documentId: id, action: z.enum(["rename", "archive", "recover"]), pageIndex: z.number().int().nonnegative().max(9999),
+  expectedJobId: id, documentId: id,
+  expectedSourceSha256: z.string().regex(/^[a-f0-9]{64}$/),
+  expectedSourceImportedAt: z.string().datetime({ offset: true }),
+  expectedSourcePageCount: z.number().int().positive().max(10000),
+  expectedLifecycleRevision: z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER - 1),
+  action: z.enum(["rename", "archive", "recover"]), pageIndex: z.number().int().nonnegative().max(9999),
   name: z.string().trim().min(1).max(120).optional(), discipline: z.string().trim().min(1).max(80).optional(),
 }).strict();
 export type SheetActionInput = z.infer<typeof sheetActionSchema>;
@@ -31,7 +36,7 @@ export function describeSourceSheets(job: SheetJob, storage: Pick<Storage, "getI
   const identity = sheetSourceIdentity(job.id, document);
   if (!identity) return { available: false as const, reason: document.source === "sample" ? "The active source is the bundled sample; sample sheets are not organised or renamed." : "The active source has no verified identity yet." };
   const lifecycle = readSheetLifecycle(identity, storage);
-  return { available: true as const, documentId: document.id, sourceName: document.name, sourceSha256: identity.sha256, pageCount: identity.pageCount, lifecycleRevision: lifecycle.revision,
+  return { available: true as const, documentId: document.id, sourceName: document.name, sourceSha256: identity.sha256, sourceImportedAt: identity.importedAt, pageCount: identity.pageCount, lifecycleRevision: lifecycle.revision,
     pages: pageSummary(job, lifecycle), scope: "Names, disciplines and archive state only; original page numbers, drawing bytes, calibrations, traces and annotations are never changed by sheet organisation." };
 }
 
@@ -41,8 +46,12 @@ export function applySheetAction(job: SheetJob, input: SheetActionInput, storage
   if (!document || document.id !== input.documentId) throw Error("The active source drawing changed. Read the sheets again before editing.");
   const identity = sheetSourceIdentity(job.id, document);
   if (!identity) throw Error("Sample or unverified sources cannot be organised.");
+  if (identity.sha256 !== input.expectedSourceSha256 || identity.importedAt !== input.expectedSourceImportedAt || identity.pageCount !== input.expectedSourcePageCount) {
+    throw Error("The source drawing revision changed. Read the sheets again before editing.");
+  }
   if (input.pageIndex >= identity.pageCount) throw Error("That page is not part of this source.");
   const current = readSheetLifecycle(identity, storage);
+  if (current.revision !== input.expectedLifecycleRevision) throw Error("Sheet organisation changed since it was read. Read the sheets again before editing.");
   const page = current.pages.find(item => item.pageIndex === input.pageIndex)!;
   const impact = sheetArchiveImpact(job, identity, input.pageIndex, current);
   let next: SheetLifecycle;

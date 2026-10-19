@@ -367,3 +367,10 @@ DONE (implementation): a final synchronous scope check runs at handler dispatch.
 DONE (machine evidence): focused tests 51/51; full `npm run test:src` totals 2,483 passed, 0 failed, 0 skipped across seven batches; typecheck, changed-file lint, `npm run build:dev`, and diff check exit 0. Proof: [SC-03j step](steps/SC-03j-assistant-result-scope-boundary.md) and `evidence-sc-03j-source-result-race/`.
 Limits: controlled synthetic tests only; no live provider/browser concurrency or customer source. The separate `manage_source_sheet` expected-revision binding remains open. No A–Z checkbox changed.
 Checkpoint: `assistant-source-result-scope`, commit `2ab480c947daacc2de4b6b76e90e57e9595b0f90`; Jev approved the staged slice. Receipt: `C:/Users/danie/.codex/reviews/sc-03j-assistant-source-result-scope-20261019-r2.receipt.json`.
+
+#### SC-03k — Assistant sheet action source identity and lock [verified bounded sub-slice; AF-02 and SC-03 remain open]
+
+DONE (implementation): the source sheet read returns its import timestamp alongside source hash, document ID, page count and lifecycle revision. The assistant rename/archive/recover tool requires those read-back tokens, takes the same source-key exclusive Web Lock as the Sheets pane, and revalidates project, source identity and lifecycle revision inside the lock before saving the shared sidecar. It refuses without Web Locks and notifies the UI only after the guarded save.
+DONE (machine evidence): focused assistant/workbench tests 41/41; full source suite 2,496/2,496 across seven batches; typecheck, changed-file ESLint, `npm run build:dev`, generated-context check and diff check exit 0. Exact outputs and source diff: [SC-03k proof](steps/SC-03k-assistant-sheet-source-lock.md) and `evidence-sc-03k-assistant-sheet-lock/`.
+Limits: synthetic projects and controlled lock tests only; no live provider, real cross-tab browser journey, customer source, professional review or deployment. AF-02 and parent SC-03 remain open. No A–Z checkbox changed. Build advisories for one ineffective dynamic import and large chunks remain outside this slice.
+Checkpoint: `assistant-source-sheet-identity-lock`.

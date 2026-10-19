@@ -20,7 +20,7 @@ of the columns below.
 | Summarise a reconstruction | model | read_source_building | Sample scenes stay sample |
 | Illustrate the captured view | render | capture_workspace_image, generate_render_visualisation | Web only, never native |
 | List source sheets | sheets | read_source_sheets | Sidecar storage present |
-| Rename, archive or recover a sheet | sheets | read_source_sheets, manage_source_sheet | documentId and pageIndex from the read |
+| Rename, archive or recover a sheet | sheets | read_source_sheets, manage_source_sheet | Echo read source and lifecycle tokens |
 | Set the scale of a page | measure | read_takeoff_evidence, calibrate_source_sheet | Two points, the distance the user stated, their own evidence wording; not the sample; a locked page needs replaceLocked |
 | Measure a length | measure | read_takeoff_evidence, trace_takeoff_run | Calibration locked; lengths read back, never computed |
 | Approve or reject a measurement | review | read_takeoff_evidence, review_takeoff_item | Work packet authority gate blocks approval; reviewer/decision-owner names do not verify authority or unlock it |

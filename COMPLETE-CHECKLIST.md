@@ -771,3 +771,9 @@ Evidence: [SC-04a proof](proof/growth/2026-10-18-audit-to-az/steps/SC-04a.md), [
 - Limits and runner caveat: this display-only slice implements no new A–Z capability and does not change any checked row. Temporary preview stderr recorded aborted `ECONNRESET` HTTP 500 requests and Node `EPIPE`; cause unknown and preserved in the proof packet. The browser assertion result itself passed. No production build or deployment is claimed.
 - Proof: [SC-01m](proof/growth/2026-10-19-az-status-clarity/SC-01m.md), with test output and desktop/mobile captures under `proof/growth/2026-10-19-az-status-clarity/`.
 - Jev approved the exact staged source/proof snapshot; request SHA-256 `0f452c226a27eec5a831eadf66c41b82453c7fe7a3a98a1485d53ae56c9a010c`; receipt `C:/Users/danie/.codex/reviews/az-status-clarity-20261019-r1.receipt.json`.
+
+## 2026-10-19 — SC-03k assistant source-sheet action guard
+
+- [x] Checkpoint `assistant-source-sheet-identity-lock`. Assistant sheet edits now require the exact source hash, import time, page count, document ID and lifecycle revision from the preceding read; they serialize on the same source-specific lock as the Sheets panel and revalidate before writing.
+- Verification: focused assistant/workbench tests 41/41; source suite 2,496/2,496 across seven batches; typecheck, changed-file ESLint, development build, generated-context check and diff check passed. [SC-03k proof](proof/growth/2026-10-18-audit-to-az/steps/SC-03k-assistant-sheet-source-lock.md) and its evidence directory have exact results.
+- AF-02 and parent SC-03 remain open. This is a guarded assistant sheet-action path, not proof of complete project/source isolation. Tests are synthetic; no live provider or separate-browser/tab journey is claimed. No A–Z checkbox changed.

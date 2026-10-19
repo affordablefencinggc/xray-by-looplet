@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { createDefaultJob, createGateSpecification, createReviewDecision, createRunSpecification, type FencingJob } from "../domain.ts";
 import { createTwoPointCalibrationCandidate, createUnverifiedCalibration, lockCalibration } from "../calibration.ts";
 import type { Pane } from "../store.ts";
-import { readSheetLifecycle, sheetLifecycleStorageKey, sheetSourceIdentity, type SheetStorage } from "../sheetLifecycle.ts";
+import { readSheetLifecycle, saveSheetLifecycle, sheetLifecycleStorageKey, sheetSourceIdentity, type SheetStorage } from "../sheetLifecycle.ts";
 import { appendPriceBookRevision, emptyPriceBookLibrary, priceImportSchema } from "../pricing/priceBooks.ts";
 import { createAppTools, type AppToolPort } from "./appTools.ts";
 import { applySheetAction, describePriceBooks, describeSourceSheets, describeTakeoffEvidence } from "./workbenchTools.ts";
@@ -18,6 +18,12 @@ function importedJob(): FencingJob {
   job.documents = [{ id: "plan-1", name: "Architectural.pdf", kind: "pdf", source: "web", importedAt: "2026-09-07T00:00:00.000Z", sha256: "b".repeat(64), pageCount: 4 }];
   job.activeDocumentId = "plan-1";
   return job;
+}
+function sheetActionContext(job: FencingJob, store: SheetStorage) {
+  const sheets = describeSourceSheets(job, store);
+  if (!sheets.available) throw new Error("Synthetic imported fixture must have a source sheet register.");
+  return { expectedJobId: job.id, documentId: sheets.documentId, expectedSourceSha256: sheets.sourceSha256,
+    expectedSourceImportedAt: sheets.sourceImportedAt, expectedSourcePageCount: sheets.pageCount, expectedLifecycleRevision: sheets.lifecycleRevision };
 }
 
 test("sample sources are reported as not organisable; imported sources list pages with evidence counts", () => {
@@ -37,22 +43,57 @@ test("sample sources are reported as not organisable; imported sources list page
 
 test("sheet actions rename, archive and recover through the shared sidecar with identity and state checks", () => {
   const job = importedJob(), store = storage(), identity = sheetSourceIdentity(job.id, job.documents[0])!;
-  const renamed = applySheetAction(job, { expectedJobId: job.id, documentId: "plan-1", action: "rename", pageIndex: 1, name: "Ground floor plan", discipline: "Architecture" }, store);
+  const renamed = applySheetAction(job, { ...sheetActionContext(job, store), action: "rename", pageIndex: 1, name: "Ground floor plan", discipline: "Architecture" }, store);
   assert.equal(renamed.after.name, "Ground floor plan"); assert.equal(renamed.after.discipline, "Architecture"); assert.equal(renamed.before.name, "Sheet 2");
   assert.equal(renamed.storageKey, sheetLifecycleStorageKey(identity)); assert.equal(renamed.lifecycleRevision, 1);
   const saved = readSheetLifecycle(identity, store);
   assert.equal(saved.pages.find(page => page.pageIndex === 1)!.name, "Ground floor plan");
-  const archived = applySheetAction(job, { expectedJobId: job.id, documentId: "plan-1", action: "archive", pageIndex: 2 }, store);
+  const archived = applySheetAction(job, { ...sheetActionContext(job, store), action: "archive", pageIndex: 2 }, store);
   assert.equal(archived.after.archived, true); assert.deepEqual(archived.retained, { calibrations: 0, traces: 0, items: 0, annotations: 0, linkedPhotos: 0, savedViews: 0 });
-  assert.throws(() => applySheetAction(job, { expectedJobId: job.id, documentId: "plan-1", action: "archive", pageIndex: 2 }, store), /already archived/);
-  const recovered = applySheetAction(job, { expectedJobId: job.id, documentId: "plan-1", action: "recover", pageIndex: 2 }, store);
+  assert.throws(() => applySheetAction(job, { ...sheetActionContext(job, store), action: "archive", pageIndex: 2 }, store), /already archived/);
+  const recovered = applySheetAction(job, { ...sheetActionContext(job, store), action: "recover", pageIndex: 2 }, store);
   assert.equal(recovered.after.archived, false); assert.equal(recovered.lifecycleRevision, 3);
-  assert.throws(() => applySheetAction(job, { expectedJobId: job.id, documentId: "plan-1", action: "recover", pageIndex: 2 }, store), /not archived/);
-  assert.throws(() => applySheetAction(job, { expectedJobId: job.id, documentId: "plan-9", action: "archive", pageIndex: 0 }, store), /changed/);
-  assert.throws(() => applySheetAction(job, { expectedJobId: job.id, documentId: "plan-1", action: "archive", pageIndex: 4 }, store), /not part of this source/);
-  assert.throws(() => applySheetAction(job, { expectedJobId: job.id, documentId: "plan-1", action: "rename", pageIndex: 0 }, store), /name/);
-  assert.throws(() => applySheetAction(createDefaultJob(), { expectedJobId: "x", documentId: "doc-sample", action: "archive", pageIndex: 0 }, store), /Sample/);
+  assert.throws(() => applySheetAction(job, { ...sheetActionContext(job, store), action: "recover", pageIndex: 2 }, store), /not archived/);
+  assert.throws(() => applySheetAction(job, { ...sheetActionContext(job, store), documentId: "plan-9", action: "archive", pageIndex: 0 }, store), /changed/);
+  assert.throws(() => applySheetAction(job, { ...sheetActionContext(job, store), action: "archive", pageIndex: 4 }, store), /not part of this source/);
+  assert.throws(() => applySheetAction(job, { ...sheetActionContext(job, store), action: "rename", pageIndex: 0 }, store), /name/);
+  assert.throws(() => applySheetAction(createDefaultJob(), { expectedJobId: "x", documentId: "doc-sample", expectedSourceSha256: "b".repeat(64), expectedSourceImportedAt: "2026-09-07T00:00:00.000Z", expectedSourcePageCount: 1, expectedLifecycleRevision: 0, action: "archive", pageIndex: 0 }, store), /Sample/);
   assert.equal(readSheetLifecycle(identity, store).pages.find(page => page.pageIndex === 1)!.name, "Ground floor plan");
+});
+
+test("sheet actions reject a stale source identity or lifecycle revision without overwriting the newer sidecar", () => {
+  const job = importedJob(), store = storage(), readContext = sheetActionContext(job, store);
+  const identity = sheetSourceIdentity(job.id, job.documents[0])!;
+  const newer = saveSheetLifecycle(readSheetLifecycle(identity, store), { type: "rename", pageIndex: 0, name: "Concurrent update" }, store);
+  assert.equal(newer.revision, 1);
+  assert.throws(() => applySheetAction(job, { ...readContext, action: "rename", pageIndex: 0, name: "Stale overwrite" }, store), /changed since it was read/);
+  const afterStaleLifecycle = readSheetLifecycle(identity, store);
+  assert.equal(afterStaleLifecycle.revision, 1);
+  assert.equal(afterStaleLifecycle.pages[0].name, "Concurrent update");
+
+  const currentContext = sheetActionContext(job, store);
+  job.documents[0] = { ...job.documents[0], sha256: "c".repeat(64) };
+  assert.throws(() => applySheetAction(job, { ...currentContext, action: "archive", pageIndex: 0 }, store), /source drawing revision changed/);
+  assert.equal(readSheetLifecycle(identity, store).pages[0].name, "Concurrent update");
+});
+
+test("sheet actions refuse the same document ID when its source identity changes", () => {
+  const changes: Array<{ label: string; update: (job: FencingJob) => void }> = [
+    { label: "bytes", update: job => { job.documents[0] = { ...job.documents[0], sha256: "c".repeat(64) }; } },
+    { label: "import time", update: job => { job.documents[0] = { ...job.documents[0], importedAt: "2026-09-08T00:00:00.000Z" }; } },
+    { label: "page count", update: job => { job.documents[0] = { ...job.documents[0], pageCount: 5 }; } },
+  ];
+  for (const change of changes) {
+    const job = importedJob(), store = storage(), context = sheetActionContext(job, store);
+    const identity = sheetSourceIdentity(job.id, job.documents[0])!;
+    change.update(job);
+    assert.throws(
+      () => applySheetAction(job, { ...context, action: "rename", pageIndex: 0, name: "Stale source" }, store),
+      /source drawing revision changed/,
+      `changed ${change.label} under the same document ID`,
+    );
+    assert.equal(store.getItem(sheetLifecycleStorageKey(identity)), null, `no sidecar is written for changed ${change.label}`);
+  }
 });
 
 test("takeoff evidence lists calibration, traces, items and blockers per sheet without inventing quantities", () => {
@@ -139,18 +180,96 @@ test("sheet tools bind to the project, notify the Sheets pane and fail closed wi
   const f = fixture(), id = f.state.job.id;
   const list = JSON.parse(message(await f.execute("read_source_sheets", { expectedJobId: id })));
   assert.equal(list.available, true); assert.equal(list.pages.length, 4);
+  assert.equal(list.sourceImportedAt, f.state.job.documents[0].importedAt);
   assert.equal((await f.execute("read_source_sheets", { expectedJobId: "other" })).isError, true);
-  const result = await f.execute("manage_source_sheet", { expectedJobId: id, documentId: "plan-1", action: "rename", pageIndex: 0, name: "Cover" });
+  const sourceContext = { expectedJobId: id, documentId: list.documentId, expectedSourceSha256: list.sourceSha256,
+    expectedSourceImportedAt: list.sourceImportedAt, expectedSourcePageCount: list.pageCount, expectedLifecycleRevision: list.lifecycleRevision };
+  const result = await f.execute("manage_source_sheet", { ...sourceContext, action: "rename", pageIndex: 0, name: "Cover" });
   assert.equal(result.isError, undefined); const value = JSON.parse(message(result));
   assert.equal(value.after.name, "Cover"); assert.equal("storageKey" in value, false); assert.equal(f.notified.length, 1);
-  assert.equal((await f.execute("manage_source_sheet", { expectedJobId: id, documentId: "plan-1", action: "delete", pageIndex: 0 })).isError, true);
+  assert.equal((await f.execute("manage_source_sheet", { ...sourceContext, action: "delete", pageIndex: 0 })).isError, true);
   f.state.persistenceRecoveryBlocked = true;
-  assert.equal((await f.execute("manage_source_sheet", { expectedJobId: id, documentId: "plan-1", action: "archive", pageIndex: 0 })).isError, true);
+  assert.equal((await f.execute("manage_source_sheet", { ...sourceContext, action: "archive", pageIndex: 0 })).isError, true);
   f.state.persistenceRecoveryBlocked = false; delete f.port.storage;
   assert.match(message(await f.execute("read_source_sheets", { expectedJobId: id })), /unavailable/);
   assert.equal(f.notified.length, 1);
   assert.equal(assistantToolAllowed("manage_source_sheet", false), false); assert.equal(assistantToolAllowed("manage_source_sheet", true), true);
   assert.equal(assistantToolAllowed("read_source_sheets", false), true);
+});
+
+test("source sheet assistant action waits for the exact exclusive lifecycle lock before writing", async () => {
+  const f = fixture(), id = f.state.job.id;
+  const listing = JSON.parse(message(await f.execute("read_source_sheets", { expectedJobId: id })));
+  const identity = sheetSourceIdentity(id, f.state.job.documents[0])!;
+  const key = sheetLifecycleStorageKey(identity);
+  let enter!: () => void, release!: () => void;
+  const acquired = new Promise<void>(resolve => { enter = resolve; });
+  const gate = new Promise<void>(resolve => { release = resolve; });
+  const held = navigator.locks.request(key, { mode: "exclusive" }, async () => { enter(); await gate; });
+  await acquired;
+  const action = f.execute("manage_source_sheet", { expectedJobId: id, documentId: listing.documentId,
+    expectedSourceSha256: listing.sourceSha256, expectedSourceImportedAt: listing.sourceImportedAt,
+    expectedSourcePageCount: listing.pageCount, expectedLifecycleRevision: listing.lifecycleRevision,
+    action: "rename", pageIndex: 0, name: "Locked edit" });
+  await new Promise<void>(resolve => setImmediate(resolve));
+  assert.equal(f.store.map.size, 0, "the tool must not write while the UI's source-key lock is held");
+  assert.equal(f.notified.length, 0, "the tool must not notify before its locked write");
+  release();
+  await held;
+  const result = await action;
+  assert.equal(result.isError, undefined);
+  assert.equal(readSheetLifecycle(identity, f.store).pages[0].name, "Locked edit");
+  assert.equal(f.notified.length, 1);
+});
+
+test("source sheet assistant action rejects a changed source after waiting for the lifecycle lock", async () => {
+  const changes: Array<{ label: string; update: (f: ReturnType<typeof fixture>) => void }> = [
+    { label: "bytes", update: f => { f.state.job.documents[0] = { ...f.state.job.documents[0], sha256: "f".repeat(64) }; } },
+    { label: "import time", update: f => { f.state.job.documents[0] = { ...f.state.job.documents[0], importedAt: "2026-09-08T00:00:00.000Z" }; } },
+    { label: "page count", update: f => { f.state.job.documents[0] = { ...f.state.job.documents[0], pageCount: 5 }; } },
+  ];
+  for (const change of changes) {
+    const f = fixture(), id = f.state.job.id;
+    const listing = JSON.parse(message(await f.execute("read_source_sheets", { expectedJobId: id })));
+    const identity = sheetSourceIdentity(id, f.state.job.documents[0])!;
+    const key = sheetLifecycleStorageKey(identity);
+    let enter!: () => void, release!: () => void;
+    const acquired = new Promise<void>(resolve => { enter = resolve; });
+    const gate = new Promise<void>(resolve => { release = resolve; });
+    const held = navigator.locks.request(key, { mode: "exclusive" }, async () => { enter(); await gate; });
+    await acquired;
+    const action = f.execute("manage_source_sheet", { expectedJobId: id, documentId: listing.documentId,
+      expectedSourceSha256: listing.sourceSha256, expectedSourceImportedAt: listing.sourceImportedAt,
+      expectedSourcePageCount: listing.pageCount, expectedLifecycleRevision: listing.lifecycleRevision,
+      action: "archive", pageIndex: 0 });
+    await new Promise<void>(resolve => setImmediate(resolve));
+    change.update(f);
+    release();
+    await held;
+    const result = await action;
+    assert.equal(result.isError, true, `changed ${change.label} while the action was waiting`);
+    assert.match(message(result), /source drawing revision changed/);
+    assert.equal(f.store.map.size, 0, `no sidecar is written for changed ${change.label}`);
+    assert.equal(f.notified.length, 0, `no change event is sent for changed ${change.label}`);
+  }
+});
+
+test("source sheet assistant action fails closed when Web Locks are unavailable", async () => {
+  const f = fixture(), id = f.state.job.id;
+  const listing = JSON.parse(message(await f.execute("read_source_sheets", { expectedJobId: id })));
+  Object.defineProperty(navigator, "locks", { configurable: true, value: undefined });
+  try {
+    const result = await f.execute("manage_source_sheet", { expectedJobId: id, documentId: listing.documentId,
+      expectedSourceSha256: listing.sourceSha256, expectedSourceImportedAt: listing.sourceImportedAt,
+      expectedSourcePageCount: listing.pageCount, expectedLifecycleRevision: listing.lifecycleRevision,
+      action: "rename", pageIndex: 0, name: "Must remain unchanged" });
+    assert.equal(result.isError, true);
+    assert.match(message(result), /does not support cross-tab locks/);
+    assert.equal(f.store.map.size, 0);
+    assert.equal(f.notified.length, 0);
+  } finally {
+    Reflect.deleteProperty(navigator, "locks");
+  }
 });
 
 test("takeoff, price book and backup tools bind to the project and verify the backup identity", async () => {

@@ -14,6 +14,7 @@ import { buildDesignedScene } from "../architect/designedScene.ts";
 import type { SourceBuilding } from "../sourceBuilding.ts";
 import { isDesignedBuildingCurrent, type DesignedBuildingScope } from "../designedBuildingScope.ts";
 import { applySheetAction, backupSchema, describePriceBooks, describeSourceSheets, describeTakeoffEvidence, sheetActionSchema, sheetReadSchema, takeoffReadSchema } from "./workbenchTools.ts";
+import { sheetLifecycleStorageKey, sheetSourceIdentity } from "../sheetLifecycle.ts";
 import { architectEditSchema } from "./architectBridge.ts";
 import { calibrateSheet, calibrateSheetSchema, removeTrace, removeTraceSchema, reviewTakeoffItem, reviewTakeoffItemSchema, traceRun, traceRunSchema, type TakeoffPort } from "./takeoffTools.ts";
 import { browserPriceImportDeps, importPriceBook, notifyPriceBooksChanged, priceImportInputSchema, type PriceImportDeps } from "./priceImportTool.ts";
@@ -369,11 +370,35 @@ export function createAppTools(port: AppToolPort): AppTool[] {
       if (!port.storage) throw Error("Sheet organisation storage is unavailable in this session.");
       return text(describeSourceSheets(state.job as Parameters<typeof describeSourceSheets>[0], port.storage));
     }),
-    tool("manage_source_sheet", "Rename (with optional discipline), archive or recover one sheet of the active source drawing. Original page numbers, drawing bytes, calibrations, traces and annotations are retained; archiving only removes the page from active navigation and is reversible with recover. Read the sheets first for documentId and pageIndex.", objectSchema({ expectedJobId: id, documentId: id, action: { enum: ["rename", "archive", "recover"] }, pageIndex: { type: "integer", minimum: 0, maximum: 9999 }, name: { type: "string", minLength: 1, maxLength: 120 }, discipline: { type: "string", minLength: 1, maxLength: 80 } }, ["expectedJobId", "documentId", "action", "pageIndex"]), async input => {
+    tool("manage_source_sheet", "Rename (with optional discipline), archive or recover one sheet of the active source drawing. Original page numbers, drawing bytes, calibrations, traces and annotations are retained; archiving only removes the page from active navigation and is reversible with recover. Read the sheets first and pass its documentId, sourceSha256, sourceImportedAt, pageCount and lifecycleRevision unchanged.", objectSchema({ expectedJobId: id, documentId: id, expectedSourceSha256: { type: "string", pattern: "^[a-f0-9]{64}$" }, expectedSourceImportedAt: { type: "string", format: "date-time", maxLength: 64 }, expectedSourcePageCount: { type: "integer", minimum: 1, maximum: 10000 }, expectedLifecycleRevision: { type: "integer", minimum: 0, maximum: 9007199254740990 }, action: { enum: ["rename", "archive", "recover"] }, pageIndex: { type: "integer", minimum: 0, maximum: 9999 }, name: { type: "string", minLength: 1, maxLength: 120 }, discipline: { type: "string", minLength: 1, maxLength: 80 } }, ["expectedJobId", "documentId", "expectedSourceSha256", "expectedSourceImportedAt", "expectedSourcePageCount", "expectedLifecycleRevision", "action", "pageIndex"]), async input => {
       const args = sheetActionSchema.parse(input), state = await port.getState(); checkProject(state, args.expectedJobId);
       if (!port.storage) throw Error("Sheet organisation storage is unavailable in this session.");
-      const result = applySheetAction(state.job as Parameters<typeof applySheetAction>[0], args, port.storage);
-      port.sheetChanged?.(result.storageKey);
+      const document = state.job.documents.find(entry => entry.id === state.job.activeDocumentId);
+      const identity = document && sheetSourceIdentity(state.job.id, document);
+      if (!identity) throw Error("Sample or unverified sources cannot be organised.");
+      const sourceKey = sheetLifecycleStorageKey(identity);
+      const verifyReadContext = (job: AppState["job"]) => {
+        const activeDocument = job.documents.find(entry => entry.id === job.activeDocumentId);
+        const activeIdentity = activeDocument && sheetSourceIdentity(job.id, activeDocument);
+        if (!activeIdentity || sheetLifecycleStorageKey(activeIdentity) !== sourceKey ||
+            activeIdentity.sha256 !== args.expectedSourceSha256 || activeIdentity.importedAt !== args.expectedSourceImportedAt || activeIdentity.pageCount !== args.expectedSourcePageCount) {
+          throw Error("The source drawing revision changed. Read the sheets again before editing.");
+        }
+        const sheets = describeSourceSheets(job as Parameters<typeof describeSourceSheets>[0], port.storage!);
+        if (!sheets.available || sheets.lifecycleRevision !== args.expectedLifecycleRevision) {
+          throw Error("Sheet organisation changed since it was read. Read the sheets again before editing.");
+        }
+      };
+      verifyReadContext(state.job);
+      const locks = typeof navigator === "undefined" ? undefined : navigator.locks;
+      if (!locks) throw Error("Safe sheet editing is unavailable because this browser does not support cross-tab locks.");
+      const result = await locks.request(sourceKey, { mode: "exclusive" }, async () => {
+        const live = await port.getState(); checkProject(live, args.expectedJobId);
+        verifyReadContext(live.job);
+        const saved = applySheetAction(live.job as Parameters<typeof applySheetAction>[0], args, port.storage!);
+        port.sheetChanged?.(saved.storageKey);
+        return saved;
+      });
       checkProject(await port.getState(), args.expectedJobId);
       const { storageKey: _key, ...rest } = result;
       return text(rest);
