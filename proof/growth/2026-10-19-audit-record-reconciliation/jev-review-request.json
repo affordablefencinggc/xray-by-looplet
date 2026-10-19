@@ -1,0 +1,107 @@
+{
+  "model": "jev-latest",
+  "questions": {
+    "audit_record_reconciliation": {
+      "type": "choice",
+      "criteria": {
+        "approve": "The proposed report is accurate and actionable; each implementation and historical-commit claim matches the supplied records; T-12 remains partial and unchecked, T-13 is limited to its literal reconciliation acceptance, AF-13's remaining geometric-correspondence gap is explicit, no checklist state is overstated, and evidence/limitations match the run summaries.",
+        "revise": "A material statement is inaccurate, incomplete, misleading, or overstates evidence or checklist status; identify the exact correction.",
+        "insufficient_evidence": "The supplied diff summaries, commit references, tests, browser report, screenshots, or limits are insufficient to evaluate a material claim."
+      },
+      "instructions": "Review the exact proposed user-facing report and evidence inventory in state. Choose approve, revise, or insufficient_evidence. Check the distinction between SC-04d/f historical status and the later SC-04g operator-selected part reference. Confirm that the report does not imply model-derived quantities, independent geometric validation, broader AF-13 closure, or an A–Z tick change. Do not infer failures or results beyond the supplied logs and summaries."
+    }
+  },
+  "state": {
+    "user_request": "ensure after every completed topic you commit changes",
+    "active_scope": "One bounded A–Z/audit evidence reconciliation: correct the stale SC-03f commit status, add missing SC-04e and SC-04g ledger records, and align T-12, T-13, and AF-13 wording with the already-committed SC-04f/SC-04g behavior. This is not a new product feature or a full audit completion.",
+    "branch": "codex/automatic-live-plan-trace-20261017",
+    "base_commit": "2197407e178de6149376855842a0de5df884a662",
+    "checkpoint": "audit-record-reconciliation",
+    "pending_commit": true,
+    "source_diff": {
+      "path": "proof/growth/2026-10-19-audit-record-reconciliation/source-diff.patch",
+      "sha256": "a977a541a88552c2c9b6a41ef6a0ec11a68de8843a1be95ee45a34f7f475fb7a",
+      "note": "Exact Git diff for the tracked checklist, crosswalk, test, ledger, step-record, and regenerated public catalogue/report files. The generated HTML is a single long line; relevant final row text is included below."
+    },
+    "changed_files_manifest": {
+      "path": "proof/growth/2026-10-19-audit-record-reconciliation/changed-files-manifest.json",
+      "sha256": "343c388def9fe34a68df9c77870cd9e56870b7c8ffe3594b825481d4ab2855c3",
+      "note": "Lists the exact tracked changes and committed proof artifacts with byte count and SHA-256. Review request/receipt are separate review records."
+    },
+    "proposed_changes": {
+      "sc_03f": "Step proof and campaign ledger now identify existing commit b479b123371a828129a4af875911295158cce9b3. The earlier record's pending-local-commit phrase was stale. This reconciliation does not claim Jev approved the original commit before it occurred.",
+      "sc_04e": "Adds a bounded ledger record for commit a70954ea9e966a82f7389d0e96a1e051cbe4b08e: a generated two-page PDF was rotated, calibrated from a labelled 4.00 m dimension, reloaded, and measured at 3.999999279 m; page 2 kept its independent orientation. Existing evidence records 37/37 focused tests, 22/22 A–Z tests, typecheck/build success, 46/46 browser operations, and the T-01 report check. T-01 was the only A–Z row this slice checked.",
+      "sc_04g": "Adds a bounded ledger record for commit 61df211cd5e5b6406cca7ce1550f3d69d5384fbd: a current operator-selected run-to-part reference may export its part ID while project/source/model/part identity match; stale IDs are omitted. Existing evidence records 58 focused tests, 2,419/2,419 source tests, typecheck success, and 26/26 synthetic browser operations. The link does not derive quantities or independently verify geometric correspondence.",
+      "t_12": "The A–Z row now records SC-04f's Manual, Assistant, Mixed, and Unrecorded origins and SC-04g's operator-confirmed run-to-part reference. It explicitly says the reference does not derive quantity from geometry or change the recorded origin. T-12 stays partial and unchecked.",
+      "t_13": "The checked row now accurately says a related part ID is included only while the operator-confirmed reference matches active project, source document/revision, model fingerprint/version, and part; stale references are omitted. The text says this does not derive a model quantity or independently validate geometric correspondence. T-13 stays verified/checked only for its literal summary/detail/unit/rounding criterion.",
+      "af_13": "The uncovered clause now identifies the remaining gap: the operator chooses the run-to-part reference, and the app does not independently verify geometric correspondence to the measured quantity. The 61 uncovered-gap total is unchanged."
+    },
+    "current_generated_state": {
+      "requirements": 375,
+      "profiles": 68,
+      "verified_rows": 8,
+      "checked_rows": 8,
+      "t12": { "state": "partial", "checked": false },
+      "t13": { "state": "verified", "checked": true },
+      "audit_crosswalk": {
+        "actionable_findings": 53,
+        "strengths": 5,
+        "notes": 58,
+        "positional_references": 109,
+        "direct_links": 96,
+        "related_links": 328,
+        "uncovered_gaps": 61
+      },
+      "change_to_requirement_states_or_ticks": "none"
+    },
+    "executed_evidence": {
+      "generation": {
+        "result": "exit 0; 28 categories, 375 requirements, 68 profiles, 33 sources, 53 findings, 5 strengths, 58 notes, 109 references",
+        "summary": "proof/growth/2026-10-19-audit-record-reconciliation/generation-summary.json",
+        "exit_code_file": "proof/growth/2026-10-19-audit-record-reconciliation/generation.exit-code.txt"
+      },
+      "focused_tests": {
+        "command": "node --test planning/professional-coverage/assessment.test.mjs planning/professional-coverage/audit-crosswalk.test.mjs planning/professional-coverage/audit-reference-lock.test.mjs planning/professional-coverage/public-assets.test.mjs",
+        "result": "23 passed, 0 failed, 0 skipped",
+        "log": "proof/growth/2026-10-19-audit-record-reconciliation/focused-tests.log"
+      },
+      "diff_check": {
+        "result": "exit 0; only existing CRLF-to-LF advisory messages for three Markdown files",
+        "log": "proof/growth/2026-10-19-audit-record-reconciliation/diff-check.log",
+        "exit_code_file": "proof/growth/2026-10-19-audit-record-reconciliation/diff-check.exit-code.txt"
+      },
+      "browser": {
+        "method": "isolated Fast CDP against regenerated A–Z page",
+        "result": "13/13 operations; 0 browser errors; context cleanup succeeded with 0 errors",
+        "report": "proof/growth/2026-10-19-audit-record-reconciliation/browser-r2/browser-summary.json",
+        "scenario": "proof/growth/2026-10-19-audit-record-reconciliation/scenario.json",
+        "scenario_sha256": "57cec5d10a43d83f6bd4524cbbed173a8a53ee33d939af37af86447e29153553",
+        "visual_review": "Inspected T-12 desktop, T-13 desktop, AF-13 crosswalk desktop, and T-13 tablet captures. Tablet viewport had no horizontal overflow.",
+        "screenshots": [
+          "proof/growth/2026-10-19-audit-record-reconciliation/browser-r2/t12-provenance-desktop.png",
+          "proof/growth/2026-10-19-audit-record-reconciliation/browser-r2/t13-reconciliation-desktop.png",
+          "proof/growth/2026-10-19-audit-record-reconciliation/browser-r2/af13-crosswalk-desktop.png",
+          "proof/growth/2026-10-19-audit-record-reconciliation/browser-r2/t13-reconciliation-tablet.png"
+        ]
+      },
+      "existing_preview": {
+        "result": "HTTP 200; updated T-12, T-13, AF-13 and 375-requirement markers present; existing X-Ray preview left running",
+        "summary": "proof/growth/2026-10-19-audit-record-reconciliation/user-preview-verification.json"
+      },
+      "commit_ancestry": {
+        "b479b123371a828129a4af875911295158cce9b3": "verified ancestor of base commit",
+        "a70954ea9e966a82f7389d0e96a1e051cbe4b08e": "verified ancestor of base commit",
+        "61df211cd5e5b6406cca7ce1550f3d69d5384fbd": "verified ancestor of base commit"
+      }
+    },
+    "proposed_user_report": "Reconciled one A–Z/audit record topic and prepared it for the `audit-record-reconciliation` checkpoint. The register remains at 375 requirements / 68 profiles; no assessment states or ticks changed. T-12 remains partial and unchecked. T-13 remains checked only for summary/detail/unit/rounding reconciliation, and AF-13 now records the remaining geometric-correspondence gap.\n\nThe update records the already-committed SC-03f, SC-04e and SC-04g work accurately, including SC-04g's operator-selected source/model-bound part link and its limits. Generation succeeded, 23 focused tests passed, and the desktop/tablet browser check passed 13/13 with no browser errors. The existing preview served the revised page and remains running.\n\nNo product implementation changed in this bounded topic; no customer plan was used, and no production/native build, deployment, engineering approval or code-compliance claim is made. The final reply will identify the new checkpoint commit after it is created.",
+    "limitations": [
+      "No product implementation changed in this bounded reconciliation.",
+      "No production/native build or deployment was run for the documentation and generated-register wording change.",
+      "The browser check proves the selected synthetic A–Z report journey only.",
+      "SC-04g's model part is operator-selected; geometry correspondence and model-derived quantities are not established.",
+      "T-12 remains partial and unchecked; T-13 is not broader AF-13 completion.",
+      "No customer drawing, customer-derived fixture, or customer imagery was used."
+    ]
+  }
+}

@@ -65,6 +65,9 @@ test("audit references are grouped by their actual acceptance scope", () => {
   assert.equal(byId.get("AF-10").refs.includes("E05"), false);
   assert.ok(byId.get("AF-04").refs.includes("S2-A01"));
   assert.equal(byId.get("AF-13").refs.includes("S2-A01"), false);
+  assert.deepEqual(byId.get("AF-13").uncovered, [
+    "The operator chooses the run-to-part reference; the app does not independently verify that the selected model part geometrically corresponds to the measured quantity.",
+  ]);
 
   for (const id of ["AF-41", "AF-42", "AF-43", "AF-45", "AF-46"]) {
     assert.deepEqual(byId.get(id).directRequirements, [], `${id} describes sequencing or installation scope`);
@@ -217,6 +220,7 @@ test("generated A–Z report keeps all rows and displays only reviewed verified 
   const checked = generatedItems.filter((item) => item.checked);
   const verified = generatedItems.filter((item) => item.state === "verified");
   const revisionRow = generatedItems.find((item) => item.id === "D-09");
+  const provenanceRow = generatedItems.find((item) => item.id === "T-12");
 
   assert.equal(generatedItems.length, 375);
   assert.equal(verified.length, 8);
@@ -236,6 +240,12 @@ test("generated A–Z report keeps all rows and displays only reviewed verified 
   const reconciliationRow = generatedItems.find((item) => item.id === "T-13");
   assert.equal(reconciliationRow?.checked, true);
   assert.equal(reconciliationRow?.state, "verified");
+  assert.equal(provenanceRow?.checked, false);
+  assert.equal(provenanceRow?.state, "partial");
+  assert.ok(provenanceRow?.assessmentText.includes("SC-04f exposes Manual, Assistant, Mixed, and Unrecorded creation origins."));
+  assert.ok(provenanceRow?.assessmentText.includes("SC-04g adds an operator-confirmed run-to-part reference only"));
+  assert.ok(reconciliationRow?.assessmentText.includes("includes a related part ID only while the operator-confirmed run-to-part reference still matches"));
+  assert.ok(reconciliationRow?.assessmentText.includes("does not independently validate geometric correspondence"));
   assert.ok(reportHtml.includes('id="requirement-D-09"'));
   assert.ok(reportHtml.includes("scroll-margin-top:145px"));
 });

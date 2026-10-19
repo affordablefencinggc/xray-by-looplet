@@ -1,7 +1,7 @@
 # SC-03f — Project register post-commit visual recheck
 
 **Status:** verified visual recheck; no new product acceptance claim
-**Checkpoint:** `project-register-postcommit-proof` (pending Jev review and local commit)
+**Checkpoint:** `project-register-postcommit-proof`, committed as `b479b123371a828129a4af875911295158cce9b3`.
 
 ## Scope
 
@@ -25,4 +25,4 @@ This run used an isolated local loopback preview. It does not establish which ch
 
 ## Review and commit
 
-Jev review is required for this exact proof record and its evidence summary before the local checkpoint is committed. No push, merge, deployment, production build or native build is claimed.
+This proof record is already present in the branch at commit `b479b123371a828129a4af875911295158cce9b3`; the earlier “pending local commit” wording was stale. Its current status and the correction are recorded in [the 2026-10-19 audit reconciliation](../../2026-10-19-audit-record-reconciliation/reconciliation.md). No push, merge, deployment, production build or native build is claimed.

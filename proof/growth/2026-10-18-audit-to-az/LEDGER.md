@@ -251,7 +251,7 @@ DONE (visual/executed): an isolated synthetic-only run after `3142feb6` passes 1
 Evidence binding correction: the run used the parent `synthetic-register.scenario.json` (SHA-256 `2558cc3c…`), as recorded by the browser report and run binding. The launcher records that parent scenario path. The nested `cdp-proof-r2/scenario.json` is a structurally equivalent copy with a different byte hash and was not the run input. The corrected binding records both facts.
 Limits: preview stderr records three aborted-request HTTP 500 / `ECONNRESET` traces and a Node `EPIPE`; the log does not establish when or why. The browser report records zero browser errors, and the launcher reports exit 0 and complete cleanup. This isolated 8188 run does not identify the user's screenshot source or prove their active tab changed. No A–Z row was checked; no product-code change was made.
 Files: `steps/SC-03f.md`, `proof/growth/2026-10-19-project-register-current/source-binding-cdp-r2.json`, `source-binding-recheck.json`, `synthetic-register.scenario.json`, the redacted browser result, launcher summary, and run-binding summary under `cdp-proof-r2/`, and the three `cdp-proof-r2/register-*.png` captures. The summaries retain hashes of their raw local reports while excluding host identity and machine-specific paths.
-Checkpoint: `project-register-postcommit-proof` (pending Jev review and local commit).
+Checkpoint: `project-register-postcommit-proof`, commit `b479b123371a828129a4af875911295158cce9b3`. The previous pending-commit wording was stale; the correction is recorded in [SC-03f](steps/SC-03f.md) and the 2026-10-19 reconciliation proof.
 
 #### SC-04b — Source-revision quantity integrity [verified bounded sub-slice; parent remains open]
 
@@ -287,6 +287,13 @@ Files: `src/studio/takeoffItems.ts`, `src/studio/takeoffItems.test.ts`, `src/stu
 T-13 is checked for its literal criterion, **“Summary totals reproduce detailed rows with units and rounding.”** The live synthetic export and reopen evidence confirms the item total equals its detail rows with matching units. The broader model-part association remains a separate uncovered AF-13 finding and is not represented by these takeoff source IDs. SC-04 and the audit-to-A–Z goal remain open. No customer source or customer-derived fixture was used; no engineering, compliance, deployment, or native-build approval is claimed.
 Checkpoint: `takeoff-evidence-export`.
 
+#### SC-04e — Per-sheet rotation and calibration journey [verified bounded slice; T-01 checked]
+
+DONE (synthetic journey): a generated two-page PDF was rotated before calibration; the selected sheet was calibrated from a labelled 4.00 m dimension, locked, reloaded and measured at 3.999999279 m. The second page kept its independent 0° uncalibrated state.
+DONE (checks/browser): focused calibration/store/panel/viewport tests pass 37/37; the A–Z regression suite passes 22/22; typecheck and production build pass. Isolated Fast CDP passes 46/46 with zero browser errors and cleanup errors; the public A–Z T-01 check passes 6/6. Results and visual captures are recorded in [SC-04e](steps/SC-04e.md) and its linked evidence.
+T-01 was checked by this bounded acceptance; the evidence changes no other checklist row and does not close SC-04. Limits: synthetic PDF only; distorted scans, native behavior, deployment, engineering adequacy and code compliance are not established.
+Checkpoint: `per-sheet-rotation-calibration`, commit `a70954ea9e966a82f7389d0e96a1e051cbe4b08e`.
+
 #### SC-04f — Quantity creation-origin visibility [verified bounded slice; T-12 remains partial]
 
 DONE (implementation): newly created Measure geometry is recorded as manual; assistant trace-tool geometry is recorded as assistant-created. Origin persists with runs, gates, and source annotations. A merged run retains its shared origin, becomes mixed when different recorded origins are combined, and remains unrecorded if any input has no origin. Older saved records are not guessed to be manual.
@@ -296,3 +303,14 @@ DONE (live synthetic evidence): isolated raw-CDP desktop/tablet journey passes 1
 Files: the 12 source/test files listed in [SC-04f](steps/SC-04f.md), the exact source patch and verification logs in `evidence-sc-04f-quantity-origin/`, synthetic scenario `scenarios/sc-04f-quantity-origin-r2.json`, and the three `raw-cdp-r4` screenshots/report.
 Limits: model-origin association and model-derived quantities are not implemented; T-12 remains partial and unchecked. No A–Z checkbox was changed. Full production/native builds and deployment were not run. Synthetic evidence does not establish correctness for customer drawings, construction quantities, code compliance, or engineering use.
 Checkpoint: `quantity-origin-visibility`, commit `e6b50e755946fe04e27c0eaed435f5941c7a1e01`, pushed to `origin/codex/automatic-live-plan-trace-20261017`. Push verification: `evidence-sc-04f-quantity-origin/origin-push-verification.log`. Jev approved the revised exact source/evidence package, including the isolated preview stderr caveat, and the exact post-commit report on 2026-10-19. Receipts: `evidence-sc-04f-quantity-origin/jev-review-receipt-r2.json` (request SHA-256 `3c2202f76f3816a1f3b2d24348937d3bc762001a7f50fa2ea5a39ef7b570d243`) and `jev-review-receipt-r3.json` (request SHA-256 `19ed70e11ad4b5567d408679e4418d87287f7c22b4f927fab41c8274453f2c4b`). Superseded reviews are preserved beside them.
+
+#### SC-04g — Source-bound Takeoff to Model part references [verified bounded slice; T-12 remains partial]
+
+DONE (implementation): an operator can associate a measured Takeoff run with a part from the active project's generated model. The reference is bound to project, document/source hash, model fingerprint/version and part identity. Stale or mismatched references remain visibly stale and are omitted from the evidence CSV; current matching part IDs can be exported. The link does not modify measured quantity or recorded origin.
+DONE (checks/browser): 58 focused tests pass; the full source suite passes 2,419/2,419; typecheck and `git diff --check` pass. The isolated synthetic browser journey passes 26/26 with zero browser/cleanup errors and confirms current-ID inclusion, stale-ID omission, and unchanged quantity/origin. The exact evidence details are in [SC-04g](steps/SC-04g.md).
+Limits: this is an operator-selected reference, not model-derived quantity creation or independent geometric validation that the chosen part corresponds to the measured run. T-12 remains partial and unchecked. The preview log contains three aborted-request HTTP 500/ECONNRESET traces with unestablished cause; no production/native build, deployment, engineering approval or code-compliance claim is made.
+Checkpoint: `takeoff-model-part-links`, commit `61df211cd5e5b6406cca7ce1550f3d69d5384fbd`.
+
+#### Current Takeoff crosswalk and checklist wording [reconciled]
+
+The SC-04d and SC-04f entries above describe their historical checkpoint states, when model-part references were unavailable. SC-04g adds a narrow operator-confirmed reference; it does not derive model quantities or independently validate geometric correspondence. T-13 remains checked only for its literal summary/detail/unit/rounding criterion. AF-13 retains the remaining geometric-correspondence gap; T-12 remains partial and unchecked. No checkbox changed in this wording reconciliation.

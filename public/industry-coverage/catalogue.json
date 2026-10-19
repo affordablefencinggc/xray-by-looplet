@@ -3496,7 +3496,7 @@
           "evidence": [],
           "code": [],
           "checked": false,
-          "assessmentText": "State: partial (assessed 2026-09-10). Provenance is enforced rather than optional: calibration candidates carry method, evidence, document ID and (since SC-04b, 2026-10-19) source SHA-256; a candidate with empty evidence is rejected by test. Assistant-created measurements carry tool receipts bound to a revision (SC-12). Remaining: manual, model and AI origins are not surfaced as a single reviewable distinction in the interface. [section 04]"
+          "assessmentText": "State: partial (assessed 2026-09-10). Provenance is enforced rather than optional: calibration candidates carry method, evidence, document ID and (since SC-04b, 2026-10-19) source SHA-256; a candidate with empty evidence is rejected by test. Assistant-created measurements carry tool receipts bound to a revision (SC-12). SC-04f exposes Manual, Assistant, Mixed, and Unrecorded creation origins. SC-04g adds an operator-confirmed run-to-part reference only; it neither derives quantity from model geometry nor changes the measurement's recorded origin. Model-derived quantity origins therefore remain unavailable, so this row remains partial and unchecked. [section 04]"
         },
         {
           "id": "T-13",
@@ -3518,7 +3518,7 @@
             "src/studio/TakeoffItemsView.test.ts"
           ],
           "checked": true,
-          "assessmentText": "State: verified (assessed 2026-10-19 against the live synthetic download/reopen proof). Money totals are summed in integer minor units grouped by currency, tax basis and decimal places, and CSV export escapes formula-leading cells (`src/studio/pricing/priceBooks.ts`). The takeoff evidence CSV includes item-sheet/item totals and measurement details, retains full precision in detail rows, and declares 0.001 rounding on aggregate rows. A live synthetic browser journey downloads the CSV and reopens it with SheetJS; the item total and detail both read 10 m. The export uses a neutral drawing label and fixed filename, omits source filename/checksum, and leaves related model-part IDs unavailable unless a verified association exists. The broader model-part association remains an uncovered AF-13 finding, separate from this reconciliation acceptance. Code, focused tests and live proof: `src/studio/takeoffItems.ts`, `src/studio/TakeoffItemsPanel.tsx`, `src/studio/TakeoffItemsView.tsx`, `src/studio/takeoffItems.test.ts`, `src/studio/TakeoffItemsView.test.ts`, `proof/growth/2026-10-18-audit-to-az/evidence-sc-04d-takeoff-csv/focused-tests.log`, `proof/growth/2026-10-18-audit-to-az/evidence-sc-04d-takeoff-csv/live-download/live-download-and-reopen.mjs`, and `proof/growth/2026-10-18-audit-to-az/evidence-sc-04d-takeoff-csv/live-download/spreadsheet-reopen-report.json`. [section 04]"
+          "assessmentText": "State: verified (assessed 2026-10-19 against the live synthetic download/reopen proof). Money totals are summed in integer minor units grouped by currency, tax basis and decimal places, and CSV export escapes formula-leading cells (`src/studio/pricing/priceBooks.ts`). The takeoff evidence CSV includes item-sheet/item totals and measurement details, retains full precision in detail rows, and declares 0.001 rounding on aggregate rows. A live synthetic browser journey downloads the CSV and reopens it with SheetJS; the item total and detail both read 10 m. The export uses a neutral drawing label and fixed filename, omits source filename/checksum, and includes a related part ID only while the operator-confirmed run-to-part reference still matches the active project, source document/revision, model fingerprint/version, and part; stale references are omitted. This remains a reference, not a model-derived quantity, and does not independently validate geometric correspondence. T-13 remains verified only for its literal reconciliation acceptance; the wider AF-13 association gap remains open. Code, focused tests and live proof: `src/studio/takeoffItems.ts`, `src/studio/TakeoffItemsPanel.tsx`, `src/studio/TakeoffItemsView.tsx`, `src/studio/takeoffItems.test.ts`, `src/studio/TakeoffItemsView.test.ts`, `proof/growth/2026-10-18-audit-to-az/evidence-sc-04d-takeoff-csv/focused-tests.log`, `proof/growth/2026-10-18-audit-to-az/evidence-sc-04d-takeoff-csv/live-download/live-download-and-reopen.mjs`, and `proof/growth/2026-10-18-audit-to-az/evidence-sc-04d-takeoff-csv/live-download/spreadsheet-reopen-report.json`. [section 04]"
         },
         {
           "id": "T-14",
@@ -7140,7 +7140,7 @@
           "T-13"
         ],
         "uncovered": [
-          "Include related model-part identities only when a verified source-to-model association exists; the current takeoff evidence export has no such association."
+          "The operator chooses the run-to-part reference; the app does not independently verify that the selected model part geometrically corresponds to the measured quantity."
         ],
         "requirements": [
           "I-09",
