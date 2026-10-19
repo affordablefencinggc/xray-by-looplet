@@ -3,6 +3,7 @@ import { prohibitsAllTools } from './discussionOnly.ts';
 import { useEffect } from 'react';
 import { create } from 'zustand';
 import { browserSingleton } from '../browserSingleton';
+import { withProjectActivity } from '../projectActivity.ts';
 import { useStudio } from '../store';
 import { assistantTurn } from './transport';
 import { providerSupportsTool, useAssistantProvider } from './provider';
@@ -142,8 +143,7 @@ export function useAssistantChat(jobId: string) {
   // View changes, docking and React refresh can unmount this hook. Only Stop,
   // a real project switch or recovery may cancel the project-owned request.
   /** `allowProjectEdits` is kept for callers that still pass it; the permission mode (permissions.ts) is what decides. */
-  const send = async (text: string, images: ChatImage[], allowProjectEdits = false, fileContext = '', onAccepted?: () => void, reviewOnly = false) => {
-    if (!workspaceReady) throw Error('Your saved project and conversation are still opening.');
+  const sendWithinActivity = async (text: string, images: ChatImage[], allowProjectEdits = false, fileContext = '', onAccepted?: () => void, reviewOnly = false) => {
     const provider = useAssistantProvider.getState().provider;
     const developerMode = useDeveloperMode.getState().enabled;
     await ensureChat(jobId);
@@ -251,6 +251,10 @@ export function useAssistantChat(jobId: string) {
       // [SC-22 capture] end
     }
   };
+  const send = async (text: string, images: ChatImage[], allowProjectEdits = false, fileContext = '', onAccepted?: () => void, reviewOnly = false) => {
+    if (!workspaceReady) throw Error('Your saved project and conversation are still opening.');
+    return withProjectActivity(() => sendWithinActivity(text, images, allowProjectEdits, fileContext, onAccepted, reviewOnly));
+  };
   const postLocalExchange = (userText: string, assistantReply: string, toolEvent?: { toolName: string; text: string; failed?: boolean }) => {
     update(jobId, value => {
       const newEntries: ChatEntry[] = [
@@ -307,14 +311,18 @@ export function useAssistantChat(jobId: string) {
     ...record, send, postLocalExchange, loadingHistory: !historyReady,
     latestReply: () => useChats.getState().records[jobId]?.entries.filter(e=>e.kind==='assistant').at(-1)?.text || '',
     history: (histories.get(jobId)?.archive.threads || []).slice().reverse().map(t=>({id:t.id,title:chatTitle(t),updatedAt:t.updatedAt,active:t.id===record.id,archived:!!t.archivedAt,messages:t.entries.filter(e=>e.kind!=='tool').length,tools:t.entries.filter(e=>e.kind==='tool').length,request:t.entries.find(e=>e.kind==='user')?.text.slice(0,1200)||'',reply:t.entries.filter(e=>e.kind==='assistant').at(-1)?.text.slice(0,1800)||''})),
-    restoreHistory: async (id: string) => {
+    restoreHistory: async (id: string) => withProjectActivity(async () => {
       if(controllers.has(jobId)||record.busy)return false;
       await ensureChat(jobId); await flushChat(jobId);
       const thread=histories.get(jobId)?.archive.threads.find(t=>t.id===id);if(!thread)return false;
       const ok=await activateChat(jobId,restored({...thread,archivedAt:undefined}));if(ok)usePermissions.getState().resetChatGrants();return ok;
-    },
-    continueInNewChat: async (sourceId?: string) => { const ok = await continueInNewChat(sourceId); if (ok) usePermissions.getState().resetChatGrants(); return ok; },
-    archiveHistory: async (id: string) => {
+    }),
+    continueInNewChat: async (sourceId?: string) => withProjectActivity(async () => {
+      const ok = await continueInNewChat(sourceId);
+      if (ok) usePermissions.getState().resetChatGrants();
+      return ok;
+    }),
+    archiveHistory: async (id: string) => withProjectActivity(async () => {
       if(controllers.has(jobId)||changingChats.has(jobId))return false;
       changingChats.add(jobId);
       try {
@@ -327,8 +335,14 @@ export function useAssistantChat(jobId: string) {
         if(next.activeId!==record.id)usePermissions.getState().resetChatGrants();
         return true;
       } finally { changingChats.delete(jobId); }
-    },
+    }),
     stop: () => controllers.get(jobId)?.abort(),
-    clear: async () => { if(record.busy||controllers.has(jobId))return false; await ensureChat(jobId);const ok=await activateChat(jobId,empty());if(ok)usePermissions.getState().resetChatGrants();return ok; },
+    clear: async () => withProjectActivity(async () => {
+      if(record.busy||controllers.has(jobId))return false;
+      await ensureChat(jobId);
+      const ok=await activateChat(jobId,empty());
+      if(ok)usePermissions.getState().resetChatGrants();
+      return ok;
+    }),
   };
 }

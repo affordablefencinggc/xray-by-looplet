@@ -57,6 +57,7 @@ import { SourceTakeoffPanel } from "./SourceTakeoffPanel";
 import { ConnectionTrialPanel, OpenConnectionTrial } from "./ConnectionTrialPanel";
 import { ProjectMaterialsPanel } from "./ProjectMaterialsPanel";
 import { useLiveAssistant } from "./liveAssistantState";
+import { isProjectActivityBusy, PROJECT_ACTIVITY_BUSY_MESSAGE, useProjectActivity } from "./projectActivity.ts";
 import { CONNECTION_SOURCE } from "./construction/connectionTrial";
 import { ALTITUDE_SHA } from "./construction/altitudeTakeoff";
 import { RenderStudio } from "./RenderStudio";
@@ -106,6 +107,7 @@ export function Studio() {
 
 function StudioContent() {
   const s = useStudio();
+  const projectActivityBusy = useProjectActivity(state => state.activeActivities > 0 || state.switching);
   const [projectMenuOpen, setProjectMenuOpen] = useState(false);
   const [newProjectOpen, setNewProjectOpen] = useState(false);
   const [creatingProject, setCreatingProject] = useState(false);
@@ -191,6 +193,10 @@ function StudioContent() {
   async function startNewProject() {
     const state = useStudio.getState();
     if (state.persistenceRecoveryBlocked || creatingProject) return;
+    if (isProjectActivityBusy()) {
+      setNewProjectError(PROJECT_ACTIVITY_BUSY_MESSAGE);
+      return;
+    }
     const storage = typeof localStorage === "undefined" ? null : localStorage;
     if (!storage) {
       setNewProjectError("Browser storage is unavailable, so a new project cannot be created.");
@@ -198,14 +204,14 @@ function StudioContent() {
     }
     setCreatingProject(true); setNewProjectError("");
     try {
-    const result = await switchProject(null, {
-      store: { getState: () => useStudio.getState(), setState: (patch) => useStudio.setState(patch) },
-      storage,
-      saveJob: (job, options) => saveFencingJob(job, undefined, options),
-      busy: false,
-    });
-    if (!result.ok) setNewProjectError(result.error);
-    else setNewProjectOpen(false);
+      const result = await switchProject(null, {
+        store: { getState: () => useStudio.getState(), setState: (patch) => useStudio.setState(patch) },
+        storage,
+        saveJob: (job, options) => saveFencingJob(job, undefined, options),
+        busy: projectActivityBusy,
+      });
+      if (!result.ok) setNewProjectError(result.error);
+      else setNewProjectOpen(false);
     } catch (error) { setNewProjectError(error instanceof Error ? error.message : "The project could not be created. Your current project remains open."); }
     finally { setCreatingProject(false); }
   }
@@ -292,7 +298,8 @@ function StudioContent() {
         <div className="project-menu-content">
           <p><strong>{s.job.name}</strong> will be saved to the project library before the new workspace opens. You can return to it from Project library.</p>
           {newProjectError && <p role="alert">{newProjectError}</p>}
-          <div className="flex gap-2"><button type="button" className="pill" disabled={creatingProject} onClick={() => setNewProjectOpen(false)}>Keep current project</button><button type="button" className="pill" disabled={creatingProject || s.persistenceRecoveryBlocked} onClick={() => void startNewProject()}>{creatingProject ? "Saving current project…" : "Save and start new project"}</button></div>
+          {projectActivityBusy && <p role="status">Wait for assistant or file activity to finish before starting a new project.</p>}
+          <div className="flex gap-2"><button type="button" className="pill" disabled={creatingProject} onClick={() => setNewProjectOpen(false)}>Keep current project</button><button type="button" className="pill" disabled={creatingProject || projectActivityBusy || s.persistenceRecoveryBlocked} onClick={() => void startNewProject()}>{creatingProject ? "Saving current project…" : "Save and start new project"}</button></div>
         </div>
       </WorkspaceDialog>}
       <WorkflowNavigation pane={s.pane} onSelect={s.setPane} />

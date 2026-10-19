@@ -1,6 +1,7 @@
 import { createDefaultJob, fencingJobSchema, parseFencingJob, type FencingJob } from "../domain.ts";
 import type { JobPersistenceResult } from "../persistence.ts";
 import { withProjectLifecycle } from "../projectArchive.ts";
+import { ProjectActivityBusyError } from "../projectActivity.ts";
 import {
   applySwitchRemoves,
   applySwitchWrites,
@@ -76,7 +77,10 @@ export function defaultProjectText(now?: string): string {
 
 export async function switchProject(targetId: string | null, deps: ProjectSwitchDeps): Promise<ProjectSwitchResult> {
   try { return await withProjectLifecycle(() => switchProjectLocked(targetId, deps)); }
-  catch (error) { return { ok: false, stage: "write", error: messageOf(error) }; }
+  catch (error) {
+    if (error instanceof ProjectActivityBusyError) return { ok: false, stage: "busy", error: messageOf(error) };
+    return { ok: false, stage: "write", error: messageOf(error) };
+  }
 }
 
 async function switchProjectLocked(targetId: string | null, deps: ProjectSwitchDeps): Promise<ProjectSwitchResult> {

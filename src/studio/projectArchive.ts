@@ -1,18 +1,14 @@
 import { parseFencingJob } from "./domain.ts";
 import { FENCING_JOB_STORAGE_KEY } from "./persistence.ts";
+import { PROJECT_LIFECYCLE_LOCK, withProjectLifecycleLock } from "./projectActivity.ts";
 import { PROJECT_REGISTRY_KEY, readRegistryStrict, serializeRegistry, shelfKey, type StorageLike, type ProjectRegistry } from "./projectRegistry.ts";
 
-export const PROJECT_LIFECYCLE_LOCK = "xray:project-lifecycle:v1";
+export { PROJECT_LIFECYCLE_LOCK };
 export const PROJECT_LIBRARY_CHANGED = "xray:project-library-changed";
 
 /** The same origin lock protects archive and project switching in cooperating windows. */
 export async function withProjectLifecycle<T>(action: () => Promise<T>): Promise<T> {
-  if (typeof window === "undefined") return action();
-  if (!navigator.locks) throw Error("Project management needs browser storage locking. Use a supported browser.");
-  return navigator.locks.request(PROJECT_LIFECYCLE_LOCK, { mode: "exclusive", ifAvailable: true }, lock => {
-    if (!lock) throw Error("Another window is changing projects. Try again when it finishes.");
-    return action();
-  });
+  return withProjectLifecycleLock(action);
 }
 
 /** One metadata write; no original, shelf, module or conversation is removed or rewritten. */

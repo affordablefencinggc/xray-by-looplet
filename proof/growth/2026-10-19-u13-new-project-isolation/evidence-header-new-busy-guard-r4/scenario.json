@@ -1,0 +1,116 @@
+[
+  [
+    "context",
+    "u13-new-project-busy-guard-r4"
+  ],
+  [
+    "viewport",
+    "u13-new-project-busy-guard-r4",
+    "1280",
+    "800"
+  ],
+  [
+    "navigate",
+    "u13-new-project-busy-guard-r4",
+    "{{ORIGIN}}/"
+  ],
+  [
+    "wait",
+    "u13-new-project-busy-guard-r4",
+    "document.readyState === 'complete' && document.querySelector('[data-hydration-status=ready]') !== null"
+  ],
+  [
+    "eval",
+    "u13-new-project-busy-guard-r4",
+    "(async()=>{const {useStudio}=await import(location.origin+'/src/studio/store.ts');const s=useStudio.getState();if(s.activePlanBinary!==null||s.activePlanProjectId!==null||s.job.documents.some(d=>d.source!=='sample'))throw Error('The isolated browser did not start with a sample-only project');return {projectId:s.job.id,documents:s.job.documents.map(d=>({source:d.source,sha256:d.sha256})),activePlanAbsent:true};})()"
+  ],
+  [
+    "eval",
+    "u13-new-project-busy-guard-r4",
+    "(()=>{const button=document.querySelector('button.project-menu-trigger');if(!button)throw Error('Header Project control missing');button.click();return 'Opened the header Project dialog';})()"
+  ],
+  [
+    "wait",
+    "u13-new-project-busy-guard-r4",
+    "!!document.querySelector('button.workspace-plan-new-btn')"
+  ],
+  [
+    "eval",
+    "u13-new-project-busy-guard-r4",
+    "(()=>{const create=document.querySelector('button.workspace-plan-new-btn');if(!create||create.disabled)throw Error('Header New-project control missing or disabled');create.click();return 'Opened the header New-project confirmation';})()"
+  ],
+  [
+    "wait",
+    "u13-new-project-busy-guard-r4",
+    "(()=>{const dialog=document.querySelector('dialog[aria-label=\"Start a new project\"]');const confirm=[...(dialog?.querySelectorAll('button')??[])].find(b=>b.textContent.trim()==='Save and start new project');return !!dialog?.open&&!!confirm&&!confirm.disabled;})()"
+  ],
+  [
+    "eval",
+    "u13-new-project-busy-guard-r4",
+    "(async()=>{const {withProjectActivity}=await import(location.origin+'/src/studio/projectActivity.ts');let finish;let start;const started=new Promise(resolve=>{start=resolve;});window.__u13ActivityDone=withProjectActivity(async()=>{await new Promise(resolve=>{finish=resolve;window.__u13ReleaseActivity=resolve;start();});});window.__u13ReleaseActivity=null;await started;return 'Held a synthetic project activity lease';})()"
+  ],
+  [
+    "wait",
+    "u13-new-project-busy-guard-r4",
+    "(async()=>{const {useProjectActivity}=await import(location.origin+'/src/studio/projectActivity.ts');const dialog=document.querySelector('dialog[aria-label=\"Start a new project\"]');const confirm=[...(dialog?.querySelectorAll('button')??[])].find(b=>b.textContent.trim()==='Save and start new project');return useProjectActivity.getState().activeActivities===1&&!!confirm?.disabled&&dialog?.innerText.includes('Wait for assistant or file activity to finish');})()"
+  ],
+  [
+    "screenshot",
+    "u13-new-project-busy-guard-r4",
+    "project-switch-blocked-during-activity.png"
+  ],
+  [
+    "eval",
+    "u13-new-project-busy-guard-r4",
+    "(async()=>{const {useStudio}=await import(location.origin+'/src/studio/store.ts');const {switchProject}=await import(location.origin+'/src/studio/assistant/projectSwitch.ts');const {saveFencingJob}=await import(location.origin+'/src/studio/persistence.ts');const snapshot=()=>JSON.stringify([...Array(localStorage.length)].map((_,i)=>{const key=localStorage.key(i);return [key,localStorage.getItem(key)];}).filter(([key])=>key==='xray:fencing-job:v2'||key==='xray:projects:v1'||key.startsWith('xray:project-shelf:v1:')).sort(([a],[b])=>a.localeCompare(b)));const before=snapshot();const projectId=useStudio.getState().job.id;const result=await switchProject(null,{store:{getState:useStudio.getState,setState:patch=>useStudio.setState(patch)},storage:localStorage,saveJob:(job,options)=>saveFencingJob(job,undefined,options),busy:false});if(result.ok||result.stage!=='busy')throw Error('Programmatic project switch was not refused during active work');if(useStudio.getState().job.id!==projectId||snapshot()!==before)throw Error('A refused project switch changed project identity or project storage');return {blocked:true,stage:result.stage,projectUnchanged:true,projectStorageUnchanged:true};})()"
+  ],
+  [
+    "eval",
+    "u13-new-project-busy-guard-r4",
+    "(()=>{const dialog=document.querySelector('dialog[aria-label=\"Start a new project\"]');const keep=[...(dialog?.querySelectorAll('button')??[])].find(b=>b.textContent.trim()==='Keep current project');if(!keep||keep.disabled)throw Error('Keep-current-project control unavailable');keep.click();const project=document.querySelector('button.project-menu-trigger');if(!project)throw Error('Header Project control missing after dismissing New');project.click();return 'Returned to the Project dialog';})()"
+  ],
+  [
+    "wait",
+    "u13-new-project-busy-guard-r4",
+    "!!document.querySelector('button.project-library-trigger')"
+  ],
+  [
+    "eval",
+    "u13-new-project-busy-guard-r4",
+    "(()=>{const library=document.querySelector('button.project-library-trigger');if(!library)throw Error('Project library control missing from Project dialog');library.click();return 'Opened Project library while activity was held';})()"
+  ],
+  [
+    "wait",
+    "u13-new-project-busy-guard-r4",
+    "(()=>{const dialog=document.querySelector('dialog[aria-label=\"Project library\"]');const create=[...(dialog?.querySelectorAll('button')??[])].find(b=>b.textContent.trim()==='Create project');return !!dialog?.open&&!!create&&create.disabled;})()"
+  ],
+  [
+    "screenshot",
+    "u13-new-project-busy-guard-r4",
+    "project-library-switch-controls-disabled.png"
+  ],
+  [
+    "eval",
+    "u13-new-project-busy-guard-r4",
+    "(()=>{const close=document.querySelector('button[aria-label=\"Close Project library\"]');if(!close)throw Error('Project library close control missing');close.click();if(typeof window.__u13ReleaseActivity!=='function')throw Error('Synthetic activity release handle missing');window.__u13ReleaseActivity();return 'Released the synthetic activity lease';})()"
+  ],
+  [
+    "wait",
+    "u13-new-project-busy-guard-r4",
+    "(async()=>{const {useProjectActivity}=await import(location.origin+'/src/studio/projectActivity.ts');return useProjectActivity.getState().activeActivities===0;})()"
+  ],
+  [
+    "eval",
+    "u13-new-project-busy-guard-r4",
+    "(async()=>{await window.__u13ActivityDone;return 'Activity lease settled and released';})()"
+  ],
+  [
+    "eval",
+    "u13-new-project-busy-guard-r4",
+    "(async()=>{const {withProjectActivity,useProjectActivity}=await import(location.origin+'/src/studio/projectActivity.ts');let nested=false;await withProjectActivity(async()=>{if(useProjectActivity.getState().activeActivities!==1)throw Error('outer lease missing');await withProjectActivity(async()=>{nested=useProjectActivity.getState().activeActivities===2;});if(useProjectActivity.getState().activeActivities!==1)throw Error('inner lease did not release');});if(!nested||useProjectActivity.getState().activeActivities!==0)throw Error('nested shared lease failed to settle');return {nestedSharedLease:true,activeActivities:0};})()"
+  ],
+  [
+    "errors",
+    "u13-new-project-busy-guard-r4"
+  ]
+]

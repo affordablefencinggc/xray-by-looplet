@@ -13,6 +13,7 @@ import {
   writeRegistry,
   writeTabs,
 } from "../projectRegistry.ts";
+import { withProjectActivity } from "../projectActivity.ts";
 import {
   SWITCH_BUSY_MESSAGE,
   SWITCH_NOT_READY_MESSAGE,
@@ -130,6 +131,31 @@ describe("switchProject refusals", () => {
     assert.deepEqual(result, { ok: false, stage: "busy", error: SWITCH_BUSY_MESSAGE });
     assert.deepEqual(store.log, []);
     assert.deepEqual(storage.log, []);
+  });
+
+  it("refuses the header path while assistant preparation is active even if its caller says idle", async () => {
+    const storage = new MemoryStorage();
+    const store = new FakeStore(job("Open", "2026-05-01T00:00:00.000Z"), storage);
+    const initialJob = storage.getItem(FENCING_JOB_STORAGE_KEY);
+    let finishActivity!: () => void;
+    let activityStarted!: () => void;
+    const started = new Promise<void>((resolve) => { activityStarted = resolve; });
+    const activity = withProjectActivity(async () => {
+      activityStarted();
+      await new Promise<void>((resolve) => { finishActivity = resolve; });
+    });
+    await started;
+    try {
+      const result = await switchProject(null, depsFor(store, storage, { busy: false }));
+      assert.deepEqual(result, { ok: false, stage: "busy", error: "Wait for the current assistant or file activity to finish before changing projects." });
+      assert.deepEqual(store.log, []);
+      assert.deepEqual(storage.log, []);
+      assert.deepEqual(storage.keys(), [FENCING_JOB_STORAGE_KEY]);
+      assert.equal(storage.getItem(FENCING_JOB_STORAGE_KEY), initialJob, "the active project bytes remain untouched");
+    } finally {
+      finishActivity();
+      await activity;
+    }
   });
 
   it("refuses while the store is not hydrated, blocked, or not ready", async () => {

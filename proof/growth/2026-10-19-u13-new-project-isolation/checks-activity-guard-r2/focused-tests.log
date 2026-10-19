@@ -1,0 +1,35 @@
+▶ switchProject refusals
+  ✔ refuses while the chat is busy without touching the store or storage (6.0985ms)
+  ✔ refuses the header path while assistant preparation is active even if its caller says idle (0.4588ms)
+  ✔ refuses while the store is not hydrated, blocked, or not ready (0.4129ms)
+  ✔ refuses when saving the open project fails (stale main key) and writes nothing else (3.0015ms)
+  ✔ refuses an unknown or already-open target at the planning stage without writing (3.7396ms)
+  ✔ refuses a target whose bytes do not parse, before any storage write (1.0971ms)
+✔ switchProject refusals (15.5468ms)
+▶ switchProject rollback
+  ✔ rolls the shelf and registry back when the main-key write is stale, and leaves the store alone (0.9608ms)
+  ✔ restores the shelf slot's previous bytes when the main-key write loses a race (two windows shelving the same project) (1.7323ms)
+  ✔ rolls back when shelving itself throws (storage quota) (1.1551ms)
+✔ switchProject rollback (4.1459ms)
+▶ switchProject success
+  ✔ opens a shelved project in order: save → shelve+index → CAS main key → free shelf → tab → index → block → reload (3.1547ms)
+  ✔ creates a new project with the bytes saveFencingJob would write, and switching back restores the first (1.278ms)
+  ✔ reports a reload failure after the storage swap committed (0.4398ms)
+✔ switchProject success (5.0489ms)
+▶ project rows and tabs
+  ✔ lists the open project first with its live name, then the rest newest first (0.2143ms)
+  ✔ resolves tab names and drops ids that are neither open nor indexed (0.115ms)
+✔ project rows and tabs (0.3907ms)
+✔ project activity gate counts overlapping work and releases idempotently (1.1226ms)
+✔ assistant/file activity holds the shared project lifecycle boundary (0.4139ms)
+✔ nested assistant send leases keep the outer activity until both scopes settle (0.4522ms)
+✔ a switch reservation refuses new activity and releases after failure (0.2739ms)
+✔ failed activity releases its reservation (0.1452ms)
+ℹ tests 19
+ℹ suites 4
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 304.2173
