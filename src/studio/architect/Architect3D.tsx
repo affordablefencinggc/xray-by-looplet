@@ -13,6 +13,8 @@ import { createFirstPersonArm } from "../FirstPersonArm";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { wallSolids, roofFaces, roofTrims, type Polygon } from "./geometry";
 import { unit, add, mul, wallThickness, type ArchitectProject, type Point } from "./model";
+import { LIFECYCLE_APPEARANCE, LIFECYCLE_STATUSES, lifecycleElementCounts } from "./lifecycleAppearance.ts";
+import type { LifecycleStatus } from "./lifecycle.ts";
 function extrude(poly: Polygon, bottom: number, top: number) {
   const shape = new T.Shape(poly[0].map(([x, y]) => new T.Vector2(x / 1000, -y / 1000)));
   for (const h of poly.slice(1))
@@ -42,9 +44,10 @@ export function Architect3D({
   const [walkPicker, setWalkPicker] = useState(false);
   const [navigationError, setNavigationError] = useState<string | null>(null);
   const [doorState, setDoorState] = useState<WalkDoorState | null>(null);
+  const [lifecycleColorsEnabled, setLifecycleColorsEnabled] = useState(true);
   const host = useRef<HTMLDivElement>(null),
     api = useRef<{
-      update: (p: ArchitectProject, l: string, s: string | null, r: boolean) => void;
+      update: (p: ArchitectProject, l: string, s: string | null, r: boolean, lifecycleColors: boolean) => void;
       fit: () => void;
       navigate: (mode: "fly" | "walk", start?: WalkStart) => Promise<void>;
       capture: () => Promise<boolean>;
@@ -162,15 +165,20 @@ export function Architect3D({
       });
       group.clear();
     };
-    function update(p: ArchitectProject, l: string, s: string | null, roofs: boolean) {
+    function update(p: ArchitectProject, l: string, s: string | null, roofs: boolean, showLifecycleColors: boolean) {
       navigation?.stop();
       doors?.dispose(); doors = null; walkWorld = null;
       clear();
       const solids: T.Mesh[] = [], supports: T.Mesh[] = [];
       const doorLeaves: Parameters<typeof createWalkDoors>[0]["doors"][number][] = [];
-      const mesh = (g: T.BufferGeometry, id: string, color: string, opacity = 1, roughness = 0.7, metalness = opacity < 1 ? 0.1 : 0) => {
+      const mesh = (g: T.BufferGeometry, id: string, color: string, opacity = 1, roughness = 0.7, metalness = opacity < 1 ? 0.1 : 0, lifecycleStatus?: LifecycleStatus | null) => {
+        const visibleColor = id === s
+          ? "#bd7053"
+          : showLifecycleColors && lifecycleStatus !== null
+            ? LIFECYCLE_APPEARANCE[lifecycleStatus ?? "unassigned"].color
+            : color;
         const material = new T.MeshStandardMaterial({
-            color: id === s ? "#bd7053" : color,
+            color: visibleColor,
             roughness,
             metalness,
             opacity,
@@ -186,19 +194,23 @@ export function Architect3D({
         solids.push(m);
         return m;
       };
+      const wallsById = new Map(p.walls.map((wall) => [wall.id, wall]));
       for (const solid of wallSolids(p).filter(
         (w) => w.kind !== "void" && (l === "all" || w.levelId === l),
       ))
-        for (const poly of solid.polygons)
+        for (const poly of solid.polygons) {
+          const wall = wallsById.get(solid.wallId);
           mesh(
             extrude(poly, solid.bottom, solid.top),
             solid.wallId,
             solid.hatch === "brick" ? "#bba58c" : solid.hatch === "timber" ? "#bba581" : "#dedbd1",
+            1, 0.7, 0, wall?.lifecycle?.status,
           );
+        }
       for (const slab of p.slabs.filter((s) => l === "all" || s.levelId === l)) {
         const elevation = p.levels.find((l) => l.id === slab.levelId)!.elevation + slab.offset;
         const appearance = SURFACE_APPEARANCES[surfaceMaterialKey(slab.material)];
-        supports.push(mesh(extrude([slab.points], elevation - slab.thickness, elevation), slab.id, appearance.color, appearance.opacity, appearance.roughness, appearance.metalness));
+        supports.push(mesh(extrude([slab.points], elevation - slab.thickness, elevation), slab.id, appearance.color, appearance.opacity, appearance.roughness, appearance.metalness, slab.lifecycle?.status));
       }
       const beam = (
         a: Point,
@@ -209,6 +221,7 @@ export function Architect3D({
         id: string,
         color: string,
         opacity = 1,
+        lifecycleStatus?: LifecycleStatus | null,
       ) => {
         const g = new T.BoxGeometry(
           Math.hypot(b[0] - a[0], b[1] - a[1]) / 1000,
@@ -217,25 +230,25 @@ export function Architect3D({
         );
         g.rotateY(-Math.atan2(b[1] - a[1], b[0] - a[0]));
         g.translate((a[0] + b[0]) / 2000, (bottom + height / 2) / 1000, (a[1] + b[1]) / 2000);
-        return mesh(g, id, color, opacity);
+        return mesh(g, id, color, opacity, 0.7, opacity < 1 ? 0.1 : 0, lifecycleStatus);
       };
       for (const o of p.openings) {
         if (o.kind === "void") continue; // Wall solids retain the cut; there is no fixture or interactive leaf.
-        const w = p.walls.find((w) => w.id === o.wallId)!;
+        const w = wallsById.get(o.wallId)!;
         if (l !== "all" && w.levelId !== l) continue;
         const y = p.levels.find((l) => l.id === w.levelId)!.elevation + o.sill,
           d = unit(w.a, w.b),
           a = add(w.a, mul(d, o.offset - o.width / 2)),
           b = add(a, mul(d, o.width));
-        beam(a, add(a, mul(d, 40)), y, o.height, wallThickness(w), o.id, "#717e81");
-        beam(add(b, mul(d, -40)), b, y, o.height, wallThickness(w), o.id, "#717e81");
-        beam(a, b, y + o.height - 40, 40, wallThickness(w), o.id, "#717e81");
+        beam(a, add(a, mul(d, 40)), y, o.height, wallThickness(w), o.id, "#717e81", 1, o.lifecycle?.status);
+        beam(add(b, mul(d, -40)), b, y, o.height, wallThickness(w), o.id, "#717e81", 1, o.lifecycle?.status);
+        beam(a, b, y + o.height - 40, 40, wallThickness(w), o.id, "#717e81", 1, o.lifecycle?.status);
         if (o.kind === "window") {
-          beam(a, b, y, 40, wallThickness(w), o.id, "#717e81");
-          beam(a, b, y + 40, o.height - 80, 12, o.id, "#aac6c9", 0.5);
+          beam(a, b, y, 40, wallThickness(w), o.id, "#717e81", 1, o.lifecycle?.status);
+          beam(a, b, y + 40, o.height - 80, 12, o.id, "#aac6c9", 0.5, null);
         } else {
           const hinge = o.hinge === "left" ? a : b;
-          const leaf = beam(add(a, mul(d, 40)), add(b, mul(d, -40)), y + 5, o.height - 45, 40, o.id, "#c6c1b6");
+          const leaf = beam(add(a, mul(d, 40)), add(b, mul(d, -40)), y + 5, o.height - 45, 40, o.id, "#c6c1b6", 1, o.lifecycle?.status);
           doorLeaves.push({ id: o.id, label: "Door", meshes: [leaf], motion: "swing",
             hinge: new T.Vector3(hinge[0] / 1000, y / 1000, hinge[1] / 1000),
             swingAngle: (o.hinge === "left" ? -1 : 1) * (o.swing === "in" ? 1 : -1) * Math.PI / 2 });
@@ -256,7 +269,7 @@ export function Architect3D({
             const g = new T.BufferGeometry();
             g.setAttribute("position", new T.Float32BufferAttribute(positions, 3));
             g.computeVertexNormals();
-            mesh(g, r.id, "#677175");
+            mesh(g, r.id, "#677175", 1, 0.7, 0, r.lifecycle?.status);
             const crease = new T.LineSegments(
               new T.EdgesGeometry(g, 15),
               new T.LineBasicMaterial({ color: "#b4bdbb", transparent: true, opacity: 0.55 }),
@@ -277,7 +290,7 @@ export function Architect3D({
             const g = new T.BufferGeometry();
             g.setAttribute("position", new T.Float32BufferAttribute(positions, 3));
             g.computeVertexNormals();
-            mesh(g, r.id, trim.kind === "fascia" ? "#b4b8af" : "#617073");
+            mesh(g, r.id, trim.kind === "fascia" ? "#b4b8af" : "#617073", 1, 0.7, 0, r.lifecycle?.status);
           }
         }
       const b = new T.Box3().setFromObject(group);
@@ -293,6 +306,7 @@ export function Architect3D({
       renderer.domElement.dataset.projectRevision = String(p.revision);
       renderer.domElement.dataset.meshCount = String(group.children.length);
       renderer.domElement.dataset.selected = s ?? "";
+      renderer.domElement.dataset.lifecycleColors = showLifecycleColors ? "on" : "off";
       if (initial) {
         initial = false;
         fit();
@@ -348,8 +362,8 @@ export function Architect3D({
     };
   }, []);
   useEffect(() => {
-    api.current?.update(project, levelId, selected, roofVisible);
-  }, [project, levelId, selected, roofVisible]);
+    api.current?.update(project, levelId, selected, roofVisible, lifecycleColorsEnabled);
+  }, [project, levelId, selected, roofVisible, lifecycleColorsEnabled]);
   useEffect(() => {
     api.current?.fit();
   }, [fitToken]);
@@ -358,6 +372,7 @@ export function Architect3D({
     setNavigationError(null);
     void api.current?.navigate(next, start).catch((e) => setNavigationError(String(e.message)));
   }
+  const lifecycleCounts = lifecycleElementCounts(project, levelId, roofVisible);
   return <div className="architect-3d">
     <div className="architect-3d-render" ref={host} />
     <div className="arch-navigation" aria-label="Architectural 3D navigation">
@@ -366,6 +381,13 @@ export function Architect3D({
       <button aria-pressed={mode === "walk"} onClick={() => { api.current?.stop(); setWalkPicker(true); }}>Walk-through</button>
       {mode !== "orbit" && capture === "drag" && <button onClick={() => { void api.current?.capture(); }}>Capture mouse</button>}
     </div>
+    <section className="architect-lifecycle-legend" aria-label="Model lifecycle status legend" aria-description="Unassigned remains distinct. Counts are visible authored elements; void openings are excluded. Selected elements use the selection highlight. Colors affect display only." data-testid="architect-lifecycle-legend">
+      <header><strong>Lifecycle by element</strong><button type="button" aria-label="Toggle lifecycle colors" title={lifecycleColorsEnabled ? "Lifecycle colors on" : "Lifecycle colors off"} aria-pressed={lifecycleColorsEnabled} onClick={() => setLifecycleColorsEnabled((value) => !value)}>{lifecycleColorsEnabled ? "Colors on" : "Colors off"}</button></header>
+      <ul>{LIFECYCLE_STATUSES.map((status) => <li key={status}>
+        <span className="architect-lifecycle-swatch" aria-hidden="true" style={{ backgroundColor: LIFECYCLE_APPEARANCE[status].color }} />
+        <span>{LIFECYCLE_APPEARANCE[status].label}</span><b>{lifecycleCounts[status]}</b>
+      </li>)}</ul>
+    </section>
     {mode !== "orbit" && <div className="architect-walk-overlay">
       {mode === "walk" && <WalkDoorPrompt state={doorState} onInteract={() => api.current?.interactDoor()} />}
       <p className="architect-3d-caption">WASD move · {capture === "locked" ? "mouse look" : "drag to look · Capture mouse for free look"} · Shift faster · Esc or Orbit to exit{mode === "fly" ? " · Space/Ctrl altitude" : " · solid boundaries · E opens doors"}</p>

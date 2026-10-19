@@ -174,6 +174,13 @@ Maps: AF-03, AF-16–AF-26, AF-40–AF-44.
 Depends on: SC-03 and SC-04 where their evidence contracts are shared.
 Commit: —.
 
+#### SC-05a — Architect 3D lifecycle colors and element counts [verified bounded display slice; parent remains open]
+
+DONE (source): Architect 3D now shows five distinct lifecycle states—Unassigned, Existing, Demolished, New and Repaired—with an appearance toggle that restores source-material colors. Its compact key reports visible authored-element counts scoped to the selected level/all levels and roof visibility; void openings are excluded and each source element counts once. Selection highlighting and window-glass tint remain intact. No geometry or quantity calculation changes.
+DONE (synthetic evidence): fresh focused tests pass 20/20; `npm run typecheck` exits 0; the isolated raw-CDP scenario passes 20/20 operations with zero browser errors. The synthetic project has 5 walls, 3 openings, 1 slab and 1 roof; expected counts are Unassigned 4, Existing 3, Demolished 1, New 1, Repaired 1. Roof visibility updates counts, the appearance toggle restores source colors, framebuffer sampling detects four assigned colors, and the mobile key fits its model panel with a 44px toggle at 390px viewport width. Desktop/mobile screenshots were inspected. Evidence and step record: `proof/growth/2026-10-19-lifecycle-visuals/` and `steps/SC-05a-lifecycle-visuals.md`.
+Limits: display-only; it does not create lifecycle evidence, change quantities or geometry, establish source-backed code compliance, or complete a construction/procurement workflow. No A–Z state or checkbox changed; parent SC-05 remains pending. No customer plan/derived geometry, production/native build, or deployment was used or claimed. The user-facing preview on 8080 remained running; the isolated browser runner used a separate temporary preview.
+Checkpoint: `architect-lifecycle-colors` (Codex-selected under Daniel's updated naming rule). Jev approved the exact pre-commit source/evidence report; request SHA-256 `d8f6d9b74ca69c700ed9f8b3d0a603041db1684a40674dfeb09eeecdfe07606b`; request and receipt are in `proof/growth/2026-10-19-lifecycle-visuals/`. The local commit SHA is recorded in branch history.
+
 ### SC-06 — Source-linked model and cumulative construction stages [pending]
 
 DONE (machine/human): distinguish traced/authored/estimated parts, count each visible piece, preserve prior stages, keep viewer controls source-bound, and sequence framing/roof/envelope/services/finishes/commissioning/closeout.

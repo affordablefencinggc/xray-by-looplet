@@ -216,6 +216,46 @@
   border: 1px solid var(--color-line); border-radius: 8px;
 }
 .arch-navigation button { min-height: 44px; }
+.architect-lifecycle-legend {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 2;
+  width: min(250px, calc(100% - 16px));
+  padding: 6px 8px;
+  color: var(--color-ink);
+  background: #f8f7f1dc;
+  border: 1px solid var(--color-line);
+  border-radius: 8px;
+  box-shadow: 0 3px 12px #26372f1a;
+  font-size: 11px;
+}
+.architect-lifecycle-legend header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.architect-lifecycle-legend header button {
+  min-height: 44px;
+  padding: 4px 8px;
+  color: var(--color-ink);
+  background: #fffefa;
+  border: 1px solid var(--color-line);
+  border-radius: 6px;
+}
+.architect-lifecycle-legend ul {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 8px;
+  margin: 7px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.architect-lifecycle-legend li { display: flex; align-items: center; gap: 5px; min-width: 0; }
+.architect-lifecycle-legend li > span:nth-child(2) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.architect-lifecycle-legend li b { margin-left: auto; font-variant-numeric: tabular-nums; }
+.architect-lifecycle-swatch { width: 10px; height: 10px; flex: 0 0 10px; border: 1px solid #24313a55; border-radius: 50%; }
 .architect-3d-caption { right: 12px; }
 .arch-walk-plan {
   display: block; width: 100%; height: 280px; cursor: crosshair;
@@ -463,6 +503,13 @@
     border-left: 0;
     border-top: 1px solid #bdc9c0;
   }
+  .architect-lifecycle-legend {
+    top: 64px;
+    right: 8px;
+    left: 8px;
+    width: auto;
+  }
+  .architect-lifecycle-legend ul { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px 6px; }
   .architect-header {
     align-items: flex-start;
   }

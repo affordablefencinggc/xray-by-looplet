@@ -1,0 +1,334 @@
+{
+  "schemaVersion": 1,
+  "method": "raw CDP hot-socket declarative opcode batch; fail-fast; reactive readiness",
+  "host": "Daniels",
+  "startedAt": "2026-10-19T01:09:44.544Z",
+  "completedAt": "2026-10-19T01:09:50.577Z",
+  "node": "v24.19.0",
+  "browserVersion": {
+    "protocolVersion": "1.3",
+    "product": "Chrome/155.0.8059.82",
+    "revision": "@c56fe5daef8be123f68808a4bb705ff378cd2019",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+    "jsVersion": "15.5.35.23"
+  },
+  "sourceHashes": {
+    "fast-cdp.mjs": "8a56dd9bb68c5c101768a02e92a328edb6b1458b16de70eca64153b13352d426",
+    "run-fast-cdp.ps1": "98a5af121aca4178ad0c3637ed95560354f7692da0892cca0530cf48ee78bcf6",
+    "invoke-dans1-fast-cdp.ps1": "29e174494fb34fa4acde2c8b0b8da1e82fd50945a31542f02e52bd2ca21f38e5",
+    "scenario:lifecycle-visual-review.json": "d67d910c123e016722e406b0c66a3d6703ca2eaab8e3012798c4922560805695"
+  },
+  "scenarioSha256": "d67d910c123e016722e406b0c66a3d6703ca2eaab8e3012798c4922560805695",
+  "plannedOperations": 20,
+  "completedOperations": 20,
+  "elapsedMs": 6031.6917,
+  "verdict": "PASS",
+  "error": null,
+  "browserErrors": [],
+  "expectedCancellations": [],
+  "observedCancellations": [],
+  "screenshots": [
+    {
+      "eventId": "a19a8056-14df-4564-bb3b-4f608a9255f6",
+      "context": "default",
+      "targetId": "F001209BF9B95F9530958306829EECF3",
+      "file": "lifecycle-desktop.png",
+      "bytes": 141747,
+      "sha256": "815f7fb04d4b599abecb6d31c0aa42f659ae040fd6a2606a2f35738851e3f84f"
+    },
+    {
+      "eventId": "efaeb242-498d-4d5a-97a2-5f3216c74983",
+      "context": "default",
+      "targetId": "F001209BF9B95F9530958306829EECF3",
+      "file": "lifecycle-mobile.png",
+      "bytes": 61955,
+      "sha256": "385fb16e9750cb6bac96f1e490820b1763a3dbf61d26e4705f0761fa6974646d"
+    }
+  ],
+  "cleanup": {
+    "attempted": true,
+    "disposed": [
+      "default"
+    ],
+    "errors": []
+  },
+  "receipts": [
+    {
+      "index": 0,
+      "opcode": "set",
+      "context": "viewport",
+      "elapsedMs": 100.41149999999999,
+      "value": {
+        "width": 1280,
+        "height": 900,
+        "deviceScaleFactor": 1
+      }
+    },
+    {
+      "index": 1,
+      "opcode": "open",
+      "context": "http://127.0.0.1:8097/",
+      "elapsedMs": 20.27680000000001,
+      "value": {
+        "frameId": "F001209BF9B95F9530958306829EECF3",
+        "url": "http://127.0.0.1:8097/"
+      }
+    },
+    {
+      "index": 2,
+      "opcode": "wait",
+      "context": "--fn",
+      "elapsedMs": 4656.057900000001,
+      "value": true
+    },
+    {
+      "index": 3,
+      "opcode": "eval",
+      "context": "(async()=>{const [{useStudio},{demonstration},{setElementLifecycle},{loadArchitect,saveArchitect}]=await Promise.all([import('/src/studio/store.ts'),import('/src/studio/architect/model.ts'),import('/src/studio/architect/lifecycle.ts'),import('/src/studio/architect/persistence.ts')]);await useStudio.getState().hydratePersistence();const job=useStudio.getState().job;let project=demonstration(job.id);for(const [id,status] of [[project.walls[0].id,'existing'],[project.walls[1].id,'demolished'],[project.walls[2].id,'new'],[project.walls[3].id,'repaired'],[project.slabs[0].id,'existing'],[project.roofs[0].id,'existing']])project=setElementLifecycle(project,id,{status,reference:'Synthetic lifecycle visual QA'});const session=loadArchitect(project.id,localStorage);if(session.blocked)throw Error('Synthetic architectural project could not be loaded');const saved=saveArchitect(session,project,localStorage);if(saved.blocked||saved.error)throw Error(saved.error||'Synthetic architectural project did not persist');useStudio.getState().setPane('sketch');return {fixture:'Synthetic Architect demonstration; no customer drawing or geometry',projectId:project.id,counts:{walls:project.walls.length,openings:project.openings.length,slabs:project.slabs.length,roofs:project.roofs.length},savedBytes:saved.raw?.length??0}})()",
+      "elapsedMs": 68.35989999999947,
+      "value": {
+        "fixture": "Synthetic Architect demonstration; no customer drawing or geometry",
+        "projectId": "job-f551d8b5-e8b8-4287-8496-e0f3cd5bac05",
+        "counts": {
+          "walls": 5,
+          "openings": 3,
+          "slabs": 1,
+          "roofs": 1
+        },
+        "savedBytes": 6244
+      }
+    },
+    {
+      "index": 4,
+      "opcode": "wait",
+      "context": "--fn",
+      "elapsedMs": 12.146200000000135,
+      "value": true
+    },
+    {
+      "index": 5,
+      "opcode": "eval",
+      "context": "(()=>{const button=[...document.querySelectorAll('button')].find(node=>node.textContent.trim()==='Architectural workspace');if(!button)throw Error('Architectural workspace entry is missing');button.click();return 'Opened the synthetic architectural design workspace'})()",
+      "elapsedMs": 11.86660000000029,
+      "value": "Opened the synthetic architectural design workspace"
+    },
+    {
+      "index": 6,
+      "opcode": "wait",
+      "context": "--fn",
+      "elapsedMs": 377.6082999999999,
+      "value": true
+    },
+    {
+      "index": 7,
+      "opcode": "eval",
+      "context": "(()=>{const legend=document.querySelector('[data-testid=architect-lifecycle-legend]');const rows=[...legend.querySelectorAll('li')].map(row=>({label:row.children[1].textContent.trim(),count:Number(row.querySelector('b').textContent),color:getComputedStyle(row.querySelector('.architect-lifecycle-swatch')).backgroundColor}));const expected=[['Unassigned',4],['Existing',3],['Demolished',1],['New',1],['Repaired',1]];if(JSON.stringify(rows.map(({label,count})=>[label,count]))!==JSON.stringify(expected))throw Error('Lifecycle labels/counts do not match the ten synthetic authored elements: '+JSON.stringify(rows));if(new Set(rows.map(row=>row.color)).size!==5)throw Error('Lifecycle legend colors are not distinct: '+JSON.stringify(rows));const button=legend.querySelector('button');if(button.getBoundingClientRect().height<44)throw Error('Lifecycle toggle is below the 44px touch target minimum');return {rows,initialColorMode:document.querySelector('.architect-3d canvas').dataset.lifecycleColors}})()",
+      "elapsedMs": 286.3732,
+      "value": {
+        "rows": [
+          {
+            "label": "Unassigned",
+            "count": 4,
+            "color": "rgb(126, 133, 138)"
+          },
+          {
+            "label": "Existing",
+            "count": 3,
+            "color": "rgb(59, 111, 145)"
+          },
+          {
+            "label": "Demolished",
+            "count": 1,
+            "color": "rgb(181, 76, 72)"
+          },
+          {
+            "label": "New",
+            "count": 1,
+            "color": "rgb(40, 122, 98)"
+          },
+          {
+            "label": "Repaired",
+            "count": 1,
+            "color": "rgb(166, 109, 23)"
+          }
+        ],
+        "initialColorMode": "on"
+      }
+    },
+    {
+      "index": 8,
+      "opcode": "eval",
+      "context": "(()=>{const label=[...document.querySelectorAll('.architect-workspace label')].find(node=>node.textContent.trim()==='Roof');const checkbox=label?.querySelector('input[type=checkbox]');if(!checkbox?.checked)throw Error('Synthetic roof visibility control did not start enabled');checkbox.click();return 'Hid the roof to inspect the wall lifecycle colors'})()",
+      "elapsedMs": 46.43870000000061,
+      "value": "Hid the roof to inspect the wall lifecycle colors"
+    },
+    {
+      "index": 9,
+      "opcode": "wait",
+      "context": "--fn",
+      "elapsedMs": 63.04309999999987,
+      "value": true
+    },
+    {
+      "index": 10,
+      "opcode": "eval",
+      "context": "(()=>{const canvas=document.querySelector('.architect-3d canvas');const gl=canvas?.getContext('webgl2')||canvas?.getContext('webgl');if(!gl)throw Error('Architect 3D WebGL canvas is missing');const pixels=new Uint8Array(canvas.width*canvas.height*4);gl.readPixels(0,0,canvas.width,canvas.height,gl.RGBA,gl.UNSIGNED_BYTE,pixels);const matches={existingBlue:0,demolishedRed:0,newGreen:0,repairedAmber:0};for(let i=0;i<pixels.length;i+=4){const r=pixels[i],g=pixels[i+1],b=pixels[i+2];if(b>r*1.14&&b>g*1.04&&r<175)matches.existingBlue++;if(r>g*1.22&&r>b*1.12&&r>90)matches.demolishedRed++;if(g>r*1.16&&g>b*0.98&&g>65)matches.newGreen++;if(r>g*1.17&&g>b*1.25&&g>45)matches.repairedAmber++;}for(const [name,count] of Object.entries(matches))if(count<12)throw Error('Expected lifecycle hue is not visible in the WebGL model: '+JSON.stringify(matches));const bounds=canvas.getBoundingClientRect(),panel=document.querySelector('.architect-3d').getBoundingClientRect();if(bounds.width<200||bounds.height<160)throw Error('Architect 3D canvas is too small to inspect');return {canvas:{width:canvas.width,height:canvas.height},framebufferLifecyclePixels:matches,canvasBounds:bounds.toJSON(),modelBounds:panel.toJSON()}})()",
+      "elapsedMs": 10.032799999999952,
+      "value": {
+        "canvas": {
+          "width": 465,
+          "height": 400
+        },
+        "framebufferLifecyclePixels": {
+          "existingBlue": 9836,
+          "demolishedRed": 8722,
+          "newGreen": 10322,
+          "repairedAmber": 3846
+        },
+        "canvasBounds": {
+          "x": 531.4375,
+          "y": 634.140625,
+          "width": 465.5625,
+          "height": 400,
+          "top": 634.140625,
+          "right": 997,
+          "bottom": 1034.140625,
+          "left": 531.4375
+        },
+        "modelBounds": {
+          "x": 530.4375,
+          "y": 634.140625,
+          "width": 466.5625,
+          "height": 400,
+          "top": 634.140625,
+          "right": 997,
+          "bottom": 1034.140625,
+          "left": 530.4375
+        }
+      }
+    },
+    {
+      "index": 11,
+      "opcode": "screenshot",
+      "context": "lifecycle-desktop.png",
+      "elapsedMs": 82.48899999999958,
+      "value": {
+        "eventId": "a19a8056-14df-4564-bb3b-4f608a9255f6",
+        "context": "default",
+        "targetId": "F001209BF9B95F9530958306829EECF3",
+        "file": "lifecycle-desktop.png",
+        "bytes": 141747,
+        "sha256": "815f7fb04d4b599abecb6d31c0aa42f659ae040fd6a2606a2f35738851e3f84f"
+      }
+    },
+    {
+      "index": 12,
+      "opcode": "eval",
+      "context": "(()=>{const toggle=document.querySelector('[data-testid=architect-lifecycle-legend] button');toggle.click();return 'Toggled lifecycle colors off'})()",
+      "elapsedMs": 9.938300000000709,
+      "value": "Toggled lifecycle colors off"
+    },
+    {
+      "index": 13,
+      "opcode": "wait",
+      "context": "--fn",
+      "elapsedMs": 32.25410000000011,
+      "value": true
+    },
+    {
+      "index": 14,
+      "opcode": "eval",
+      "context": "(()=>{const canvas=document.querySelector('.architect-3d canvas');const toggle=document.querySelector('[data-testid=architect-lifecycle-legend] button');if(toggle.getAttribute('aria-pressed')!=='false'||canvas.dataset.lifecycleColors!=='off')throw Error('Material-color restore state did not update');toggle.click();return 'Restored lifecycle colors'})()",
+      "elapsedMs": 7.989700000000084,
+      "value": "Restored lifecycle colors"
+    },
+    {
+      "index": 15,
+      "opcode": "wait",
+      "context": "--fn",
+      "elapsedMs": 1.4040999999997439,
+      "value": true
+    },
+    {
+      "index": 16,
+      "opcode": "set",
+      "context": "viewport",
+      "elapsedMs": 50.694800000000214,
+      "value": {
+        "width": 390,
+        "height": 844,
+        "deviceScaleFactor": 1
+      }
+    },
+    {
+      "index": 17,
+      "opcode": "eval",
+      "context": "(()=>{const panel=document.querySelector('.architect-3d'),legend=document.querySelector('[data-testid=architect-lifecycle-legend]'),button=legend?.querySelector('button');if(!panel||!legend||!button)throw Error('Mobile lifecycle legend is missing');const p=panel.getBoundingClientRect(),r=legend.getBoundingClientRect();if(r.left<p.left-1||r.right>p.right+1||r.right>innerWidth+1)throw Error('Lifecycle legend overflows its 3D panel on mobile: '+JSON.stringify({panel:p.toJSON(),legend:r.toJSON(),viewport:innerWidth}));if(button.getBoundingClientRect().height<44)throw Error('Lifecycle toggle touch target is below 44px on mobile');legend.scrollIntoView({block:'center',behavior:'instant'});return {panel:p.toJSON(),legend:r.toJSON(),button:button.getBoundingClientRect().toJSON(),viewport:{width:innerWidth,height:innerHeight},documentWidth:document.documentElement.scrollWidth}})()",
+      "elapsedMs": 11.485799999999472,
+      "value": {
+        "panel": {
+          "x": 9,
+          "y": 1309.46875,
+          "width": 357,
+          "height": 300,
+          "top": 1309.46875,
+          "right": 366,
+          "bottom": 1609.46875,
+          "left": 9
+        },
+        "legend": {
+          "x": 17,
+          "y": 1374.46875,
+          "width": 341,
+          "height": 101.875,
+          "top": 1374.46875,
+          "right": 358,
+          "bottom": 1476.34375,
+          "left": 17
+        },
+        "button": {
+          "x": 288.6875,
+          "y": 481.46875,
+          "width": 60.3125,
+          "height": 44,
+          "top": 481.46875,
+          "right": 349,
+          "bottom": 525.46875,
+          "left": 288.6875
+        },
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "documentWidth": 390
+      }
+    },
+    {
+      "index": 18,
+      "opcode": "screenshot",
+      "context": "lifecycle-mobile.png",
+      "elapsedMs": 105.57639999999992,
+      "value": {
+        "eventId": "efaeb242-498d-4d5a-97a2-5f3216c74983",
+        "context": "default",
+        "targetId": "F001209BF9B95F9530958306829EECF3",
+        "file": "lifecycle-mobile.png",
+        "bytes": 61955,
+        "sha256": "385fb16e9750cb6bac96f1e490820b1763a3dbf61d26e4705f0761fa6974646d"
+      }
+    },
+    {
+      "index": 19,
+      "opcode": "errors",
+      "context": null,
+      "elapsedMs": 0.022800000000643195,
+      "value": {
+        "count": 0
+      }
+    }
+  ],
+  "limitations": [
+    "Browser-level CDP is host authority and is never delegated to untrusted workers.",
+    "This runner proves the supplied loopback scenario only; it does not claim deployment or live-device verification."
+  ]
+}
