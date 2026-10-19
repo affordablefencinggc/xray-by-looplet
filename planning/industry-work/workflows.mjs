@@ -736,7 +736,7 @@ function plannedBrowserControlInventory(actionRefs) {
 const undergroundServiceReferenceHrefs = Object.freeze({
   "RBL.TOP.004.REF.WHS": "https://www.legislation.qld.gov.au/view/whole/pdf/inforce/current/sl-2011-0240",
   "RBL.TOP.004.REF.WHS-ACT": "https://www.legislation.qld.gov.au/view/whole/html/inforce/current/act-2011-018",
-  "RBL.TOP.004.REF.EXCAVATION": "https://www.worksafe.qld.gov.au/__data/assets/pdf_file/0018/72630/excavation-work-cop-2021.pdf",
+  "RBL.TOP.004.REF.EXCAVATION": "https://www.worksafe.qld.gov.au/__data/assets/pdf_file/0018/72630/excavation-work-cop-2021.pdf#page=24",
   "RBL.TOP.004.REF.EXCAVATION-LEGAL": "https://www.worksafe.qld.gov.au/safety-and-prevention/hazards/workplace-hazards/construction/excavations",
   "RBL.TOP.004.REF.BYDA": "https://www.byda.com.au/before-you-dig/for-homeowners/",
   "RBL.TOP.004.REF.BYDA-COVERAGE": "https://www.byda.com.au/faqs/",
@@ -780,7 +780,7 @@ const topicControlInventory = {
     { stableControlId: "RBL.TOP.004.SERVICE.CONSTRAINTS", action: "fill-owner-constraints", visibleLabel: "Owner restrictions / conflicts / notes", controlKind: "input", expectedObservableResult: "The owner constraints and conflicts remain attached to this project's draft." },
     { stableControlId: "RBL.TOP.004.REF.WHS", action: "open-reference", visibleLabel: "WHS Regulation 2011 · excavation s304 and SWMS ss291, 299, 301, 303", controlKind: "link", expectedObservableResult: "The click targets the official current Queensland WHS Regulation source in a separate tab." },
     { stableControlId: "RBL.TOP.004.REF.WHS-ACT", action: "open-reference", visibleLabel: "WHS Act 2011 · approved-code duty and evidentiary role ss26A, 274–275", controlKind: "link", expectedObservableResult: "The click targets the official current Queensland WHS Act source for the approved-code duty, code approval, and the evidentiary role of approved codes in a separate tab." },
-    { stableControlId: "RBL.TOP.004.REF.EXCAVATION", action: "open-reference", visibleLabel: "Excavation Code of Practice 2021 · underground services p23", controlKind: "link", expectedObservableResult: "The click targets the official Queensland Excavation Code PDF in a separate tab." },
+    { stableControlId: "RBL.TOP.004.REF.EXCAVATION", action: "open-reference", visibleLabel: "Excavation Code of Practice 2021 · §3.6 underground services · PDF page 24", controlKind: "link", expectedObservableResult: "The click opens the official Queensland Excavation Code PDF at section 3.6 on PDF page 24 in a separate tab." },
     { stableControlId: "RBL.TOP.004.REF.EXCAVATION-LEGAL", action: "open-reference", visibleLabel: "WorkSafe Queensland · excavations and duties", controlKind: "link", expectedObservableResult: "The click targets the official WorkSafe Queensland excavation guidance in a separate tab." },
     { stableControlId: "RBL.TOP.004.REF.BYDA", action: "open-reference", visibleLabel: "BYDA · plan limits and private services", controlKind: "link", expectedObservableResult: "The click targets the current Before You Dig Australia plan-limit guidance in a separate tab." },
     { stableControlId: "RBL.TOP.004.REF.BYDA-COVERAGE", action: "open-reference", visibleLabel: "BYDA · asset-owner coverage and plan accuracy", controlKind: "link", expectedObservableResult: "The click targets current Before You Dig Australia guidance about plan accuracy, private services, and asset-owner coverage in a separate tab." },

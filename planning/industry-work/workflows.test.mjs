@@ -145,6 +145,9 @@ test("RBL.TOP.004 has complete claim-level citations that resolve to the linked 
   const undergroundServicesSwms = claims.find((claim) => claim.sourceRef === "RBL.SRC.EXCAVATION");
   assert.match(undergroundServicesSwms.specificLocator, /section 3\.6, PDF page 24 \(footer: Page 24 of 62\)/i);
   assert.match(undergroundServicesSwms.applicabilityAndLimitations, /WHS Act s26A/i);
+  const codeReference = [...topic.browserControlInventory, ...topic.additionalBrowserControlInventory].find((control) => control.stableControlId === "RBL.TOP.004.REF.EXCAVATION");
+  assert.equal(codeReference.href, "https://www.worksafe.qld.gov.au/__data/assets/pdf_file/0018/72630/excavation-work-cop-2021.pdf#page=24");
+  assert.match(codeReference.visibleLabel, /§3\.6 underground services · PDF page 24/i);
   assert.ok(claims.some((claim) => claim.sourceRef === "RBL.SRC.ESO-UNDERGROUND-CABLES" && /electrical-cable-specific only/i.test(claim.applicabilityAndLimitations)));
 });
 
