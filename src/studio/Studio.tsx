@@ -2212,7 +2212,19 @@ function ProofPane() {
           Professional A–Z delivery checklist
           {coverageSummary ? ` · ${coverageSummary.requirements} requirements across ${coverageSummary.profiles} industry profiles` : ""}
         </summary>
-        <iframe title="Professional A to Z requirements and proof" src="/industry-coverage/index.html" loading="lazy" style={{ width: "100%", height: "75vh", border: "1px solid var(--border, #ccd4c8)", marginTop: 12 }} />
+        {coverageSummary?.revision ? (
+          <iframe
+            key={coverageSummary.revision}
+            title="Professional A to Z requirements and proof"
+            src={`/industry-coverage/index.html?v=${encodeURIComponent(coverageSummary.revision)}`}
+            loading="lazy"
+            style={{ width: "100%", height: "75vh", border: "1px solid var(--border, #ccd4c8)", marginTop: 12 }}
+          />
+        ) : (
+          <p role="status" className="text-muted" style={{ marginTop: 12 }}>
+            Loading the current A–Z catalogue before opening its checklist.
+          </p>
+        )}
       </details>
       <div className="proof-artifact-grid">
         <section className="proof-source-artifact">

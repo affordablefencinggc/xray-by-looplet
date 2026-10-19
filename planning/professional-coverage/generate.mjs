@@ -1,4 +1,5 @@
 import { mkdirSync, writeFileSync, existsSync, readdirSync, rmSync, copyFileSync, readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { resolve } from 'node:path';
 import { categories, sources, researchedAt } from './catalogue.mjs';
 import { industries, initialFindings as originalFindings, workingDay } from './industries.mjs';
@@ -28,6 +29,8 @@ for(const i of items) if(i.checked) {
   for(const p of [...i.code,...i.evidence])if(!existsSync(resolve(root,p)))throw Error(`${i.id}: missing ${p}`);
 }
 const data={schema:'xray-professional-coverage/v1',researchedAt,scope:'Living requirements catalogue, not a parity or readiness claim',categories,industries,workingDay,initialFindings,sources,auditAlignment:{schema:'xray-audit-az-alignment/v1',meaning:'Scope mapping only; a mapped requirement is not evidence that an audit finding is implemented.',referenceIdMeaning:'Reference labels are generated from audit section and item positions because the source audit supplies no stable IDs.',summary:auditValidation,findings:auditCrosswalk,references:auditReferenceIndex}};
+const catalogueRevision=createHash('sha256').update(JSON.stringify(data)).digest('hex').slice(0,16);
+data.revision=catalogueRevision;
 writeFileSync(resolve(out,'catalogue.json'),JSON.stringify(data,null,2)+'\n');
 const cell=s=>'"'+String(s).trimEnd().replaceAll('"','""')+'"';
 writeFileSync(resolve(out,'requirements.csv'),'\ufeff'+[
@@ -146,7 +149,7 @@ ${gallerySection}
 <section><h2>Benchmark source register</h2><p>Established vendor suites and specialist tools provide comparison coverage. This is not a market-share ranking. Version, license and platform limits must be checked when implementing an adapter.</p>${sources.map(([id,n,url,note])=>`<p class="source"><strong>${id}</strong> · <a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(n)}</a> — ${esc(note)}</p>`).join('')}</section><footer>Scope remains expandable. New specialist use cases require explicit acceptance and evidence before an industry-readiness claim. Generated from the versioned catalogue; checklist marks cannot be changed by clicking this report.</footer></main><script>
 const profiles=${JSON.stringify(industries.map(i=>({id:i.id,categories:i.categories})))};
 const search=document.getElementById('search'),industry=document.getElementById('industry'),category=document.getElementById('category');
-function filter(){const query=search.value.trim().toLowerCase();const selected=profiles.find(p=>p.id===industry.value);let count=0;document.querySelectorAll('.category').forEach(section=>{const allowed=(!category.value||section.dataset.category===category.value)&&(!selected||selected.categories.includes(section.dataset.category));let matches=0;section.querySelectorAll('.requirement').forEach(row=>{const show=allowed&&row.dataset.search.includes(query);row.classList.toggle('hidden',!show);if(show){matches++;count++;}});section.classList.toggle('hidden',!matches);});document.getElementById('results').textContent=count+' of ${items.length} requirements shown. Unchecked items remain open.';document.querySelectorAll('[data-profile]').forEach(row=>row.classList.toggle('hidden',!!industry.value&&row.dataset.profile!==industry.value));}
+function filter(){const query=search.value.trim().toLowerCase();const selected=profiles.find(p=>p.id===industry.value);let count=0;document.querySelectorAll('.category').forEach(section=>{const allowed=(!category.value||section.dataset.category===category.value)&&(!selected||selected.categories.includes(section.dataset.category));let matches=0;section.querySelectorAll('.requirement').forEach(row=>{const show=allowed&&row.dataset.search.includes(query);row.classList.toggle('hidden',!show);if(show){matches++;count++;}});section.classList.toggle('hidden',!matches);});document.getElementById('results').textContent=count+' of ${items.length} requirements shown. ';document.querySelectorAll('[data-profile]').forEach(row=>row.classList.toggle('hidden',!!industry.value&&row.dataset.profile!==industry.value));}
 search.addEventListener('input',filter);industry.addEventListener('change',filter);category.addEventListener('change',filter);document.getElementById('reset').addEventListener('click',()=>{search.value='';industry.value='';category.value='';filter();});filter();
 </script></body></html>`;
 let anchoredRequirements=0;
@@ -199,6 +202,10 @@ search.addEventListener('input',filter);industry.addEventListener('change',filte
 htmlWithClarity=htmlWithClarity.slice(0,filterStartIndex)+filterScript+htmlWithClarity.slice(filterEndIndex);
 const htmlWithAlignment=htmlWithClarity.replace('<section><h2>Find a requirement</h2>',auditAlignmentSection+'<section><h2>Find a requirement</h2>');
 if(!htmlWithAlignment.includes('<h2>Full app audit → A–Z mapping</h2>'))throw Error('Audit crosswalk was not added to the generated report');
-writeFileSync(resolve(out,'index.html'),htmlWithAlignment);
+const scopeNote='<p class="muted"><strong>Scope update:</strong> the supplied catalogue baseline contains 375 requirements. One additional X-Ray target, F-15, was added on 2026-10-19 from the requested project-bound construction sequence. This edition contains 376 requirements across the same 68 industry profiles.</p>';
+const htmlWithScope=htmlWithAlignment.replace('<section class="status-guide" aria-labelledby="status-guide-title">','<section class="status-guide" aria-labelledby="status-guide-title">'+scopeNote);
+if(!htmlWithScope.includes('375 requirements')||!htmlWithScope.includes('F-15')||!htmlWithScope.includes('376 requirements'))throw Error('Catalogue scope provenance was not added to the generated report');
+const htmlWithRevision=htmlWithScope.replace('<head>','<head><meta name="xray-coverage-revision" content="'+catalogueRevision+'">');
+writeFileSync(resolve(out,'index.html'),htmlWithRevision);
 writeFileSync(resolve(root,'planning/professional-coverage/validation.json'),JSON.stringify({researchedAt,categories:categories.length,requirements:items.length,profiles:industries.length,sources:sources.length,uniqueIds:ids.size,allAcceptancePresent:true,allCategoryReferencesValid:true,verifiedRequirements:items.filter(i=>i.state==='verified').length,auditAlignment:auditValidation},null,2)+'\n');
 console.log(JSON.stringify({categories:categories.length,requirements:items.length,profiles:industries.length,sources:sources.length,auditFindings:auditValidation.actionableFindings,auditStrengths:auditValidation.strengths,auditNotes:auditValidation.entries,auditReferences:auditValidation.references,out}));

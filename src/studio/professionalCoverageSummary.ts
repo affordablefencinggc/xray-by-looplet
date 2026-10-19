@@ -1,6 +1,7 @@
 export type ProfessionalCoverageSummary = {
   requirements: number;
   profiles: number;
+  revision?: string;
 };
 
 export function summarizeProfessionalCoverage(value: unknown): ProfessionalCoverageSummary | null {
@@ -8,6 +9,7 @@ export function summarizeProfessionalCoverage(value: unknown): ProfessionalCover
   const catalogue = value as {
     categories?: unknown;
     industries?: unknown;
+    revision?: unknown;
   };
   if (!Array.isArray(catalogue.categories) || !Array.isArray(catalogue.industries)) return null;
 
@@ -20,5 +22,8 @@ export function summarizeProfessionalCoverage(value: unknown): ProfessionalCover
   }
 
   if (requirements === 0 || catalogue.industries.length === 0) return null;
-  return { requirements, profiles: catalogue.industries.length };
+  const revision = typeof catalogue.revision === "string" && /^[a-f0-9]{16}$/i.test(catalogue.revision)
+    ? catalogue.revision
+    : undefined;
+  return { requirements, profiles: catalogue.industries.length, ...(revision ? { revision } : {}) };
 }

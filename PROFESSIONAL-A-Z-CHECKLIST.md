@@ -12,6 +12,8 @@ Delivery states: not-assessed → gap / partial / in-progress / failed / depende
 
 ## Assessment status, updated 2026-10-19
 
+The supplied catalogue baseline contains 375 requirements. F-15 is one additional X-Ray target, added on 2026-10-19 from the user's request for a project-bound, piece-by-piece construction sequence; the current catalogue therefore contains 376 requirements across the same 68 profiles.
+
 The 376 rows carry reviewed states where current row-level evidence supports one. Thirteen document-register rows are explicitly not-assessed because their current code-and-proof rationale is absent from the active assessment; historical notes are not being treated as current proof. D-02 and D-09 have separate, current evidence. The remaining not-assessed rows need fresh review before they can be called gaps, partial, or verified.
 
 | State | Rows | Meaning |

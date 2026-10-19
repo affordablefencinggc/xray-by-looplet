@@ -23,7 +23,11 @@ test('industry coverage does not publish unreviewed or stale screenshot assets',
 
 test('industry coverage describes all catalogue rows without implying blocked items are testable', () => {
   const requirements = catalogue.categories.flatMap((category) => category.items);
+  assert.match(catalogue.revision, /^[a-f0-9]{16}$/);
   assert.match(report, new RegExp(`<strong>${requirements.length}</strong><span>Requirements in A–Z register</span>`));
+  assert.ok(report.includes(`<meta name="xray-coverage-revision" content="${catalogue.revision}">`));
+  assert.match(report, /supplied catalogue baseline contains 375 requirements\. One additional X-Ray target, F-15.*376 requirements across the same 68 industry profiles/i);
+  assert.doesNotMatch(generator, /Unchecked items remain open/);
   assert.doesNotMatch(report, /Testable requirements/i);
   assert.ok(report.includes(`Showing '+count+' of ${requirements.length} requirements`));
 });
