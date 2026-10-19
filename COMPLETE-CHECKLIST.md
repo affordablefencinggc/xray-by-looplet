@@ -800,4 +800,4 @@ Evidence: [SC-04a proof](proof/growth/2026-10-18-audit-to-az/steps/SC-04a.md), [
 - This does not verify title-block extraction, automatic sheet naming, sheet creation, archiving, or broader drawing-set workflows.
 - Current register reconciliation: 10 verified and checked, 98 partial, 234 gaps, 19 dependency-blocked, 13 not-assessed, and 1 failed, out of 375; 187 are explicitly deferred Post-V1. A gap means the capability is not implemented to acceptance; blocked and not-assessed rows are not failed tests.
 - The generated A–Z report rendered those totals and D-02's verified tick in the live preview; desktop and 390×844 captures were inspected, with no mobile horizontal overflow and no browser errors. [Current A–Z summary](proof/growth/2026-10-19-d02-sheet-rename/a-z-live-desktop.png), [D-02 row](proof/growth/2026-10-19-d02-sheet-rename/d02-row-live-desktop.png), [mobile](proof/growth/2026-10-19-d02-sheet-rename/a-z-live-mobile.png).
-- Checkpoint: `az-d02-sheet-rename-proof`.
+- Checkpoint: `az-d02-sheet-rename-proof`; commit `71d7ecf53829f87bdac3a1c328e42c041f8fbfe6` on branch `codex/automatic-live-plan-trace-20261017`.
