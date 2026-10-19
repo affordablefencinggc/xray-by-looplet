@@ -32,6 +32,8 @@ use xray_engine_host::{
 
 const MAX_PLAN_BYTES: u64 = 100 * 1024 * 1024;
 const MAX_PLAN_BASE64_BYTES: usize = (MAX_PLAN_BYTES as usize).div_ceil(3) * 4;
+const MAX_PLAN_BATCH_FILES: usize = 20;
+const MAX_PLAN_BATCH_BYTES: u64 = 250 * 1024 * 1024;
 const MAX_BOM_REQUEST_BYTES: usize = 1_048_576;
 const MAX_CAD_VIEW_BYTES: usize = 30 * 1024 * 1024;
 const MAX_CAD_VIEW_BASE64_BYTES: usize = MAX_CAD_VIEW_BYTES.div_ceil(3) * 4;
@@ -721,7 +723,7 @@ fn plan_kind(path: &Path) -> Result<(&'static str, &'static str), String> {
     }
 }
 
-fn read_validated_plan(path: &Path) -> Result<(PlanMetadata, Vec<u8>), String> {
+fn plan_metadata(path: &Path) -> Result<PlanMetadata, String> {
     let file_type = std::fs::symlink_metadata(path)
         .map_err(|error| format!("Could not inspect the selected plan: {error}"))?
         .file_type();
@@ -750,28 +752,121 @@ fn read_validated_plan(path: &Path) -> Result<(PlanMetadata, Vec<u8>), String> {
         return Err("The selected plan exceeds the 100 MB limit.".to_string());
     }
 
+    Ok(PlanMetadata {
+        name,
+        kind,
+        mime_type,
+        size_bytes: declared_size,
+    })
+}
+
+fn read_plan_bytes(
+    path: &Path,
+    metadata: PlanMetadata,
+    max_bytes: u64,
+) -> Result<(PlanMetadata, Vec<u8>), String> {
+    if metadata.size_bytes > max_bytes {
+        return Err(if max_bytes >= MAX_PLAN_BYTES {
+            "The selected plan exceeds the 100 MB limit.".to_string()
+        } else {
+            "The selected drawings exceed the 250 MB batch limit.".to_string()
+        });
+    }
+
+    let file =
+        File::open(path).map_err(|error| format!("Could not open the selected plan: {error}"))?;
+    let current_size = file
+        .metadata()
+        .map_err(|error| format!("Could not inspect the selected plan: {error}"))?
+        .len();
+    if current_size != metadata.size_bytes {
+        return Err(
+            "The selected plan changed while the batch was being prepared. Select it again."
+                .to_string(),
+        );
+    }
+    if current_size > max_bytes {
+        return Err(if max_bytes >= MAX_PLAN_BYTES {
+            "The selected plan exceeds the 100 MB limit.".to_string()
+        } else {
+            "The selected drawings exceed the 250 MB batch limit.".to_string()
+        });
+    }
+
     // The file can change after metadata is read. Bound the actual read to one
-    // byte beyond the limit so a growing file can never allocate without cap.
-    let mut bytes = Vec::with_capacity(declared_size as usize);
-    file.take(MAX_PLAN_BYTES + 1)
+    // byte beyond its remaining allowance so a growing file cannot exceed the
+    // per-plan or whole-batch allocation cap.
+    let mut bytes = Vec::with_capacity(metadata.size_bytes as usize);
+    file.take(max_bytes + 1)
         .read_to_end(&mut bytes)
         .map_err(|error| format!("Could not read the selected plan: {error}"))?;
     if bytes.is_empty() {
         return Err("The selected plan is empty.".to_string());
     }
-    if bytes.len() as u64 > MAX_PLAN_BYTES {
-        return Err("The selected plan exceeds the 100 MB limit.".to_string());
+    if bytes.len() as u64 > max_bytes {
+        return Err(if max_bytes >= MAX_PLAN_BYTES {
+            "The selected plan exceeds the 100 MB limit.".to_string()
+        } else {
+            "The selected drawings exceed the 250 MB batch limit.".to_string()
+        });
+    }
+    if bytes.len() as u64 != metadata.size_bytes {
+        return Err(
+            "The selected plan changed while the batch was being prepared. Select it again."
+                .to_string(),
+        );
     }
 
-    Ok((
-        PlanMetadata {
-            name,
-            kind,
-            mime_type,
-            size_bytes: bytes.len() as u64,
-        },
-        bytes,
-    ))
+    Ok((metadata, bytes))
+}
+
+fn read_validated_plan(path: &Path) -> Result<(PlanMetadata, Vec<u8>), String> {
+    let metadata = plan_metadata(path)?;
+    read_plan_bytes(path, metadata, MAX_PLAN_BYTES)
+}
+
+fn preflight_plan_batch(paths: &[std::path::PathBuf]) -> Result<Vec<PlanMetadata>, String> {
+    if paths.len() > MAX_PLAN_BATCH_FILES {
+        return Err(format!(
+            "Choose no more than {MAX_PLAN_BATCH_FILES} drawings in one import."
+        ));
+    }
+
+    let mut total_bytes = 0_u64;
+    let mut metadata = Vec::with_capacity(paths.len());
+    for path in paths {
+        let item = plan_metadata(path)?;
+        total_bytes = total_bytes
+            .checked_add(item.size_bytes)
+            .ok_or_else(|| "The selected drawings exceed the 250 MB batch limit.".to_string())?;
+        if total_bytes > MAX_PLAN_BATCH_BYTES {
+            return Err("The selected drawings exceed the 250 MB batch limit.".to_string());
+        }
+        metadata.push(item);
+    }
+    Ok(metadata)
+}
+
+fn import_plans_at_paths(paths: &[std::path::PathBuf]) -> Result<Vec<DesktopPlanPayload>, String> {
+    let metadata = preflight_plan_batch(paths)?;
+    let mut remaining_bytes = MAX_PLAN_BATCH_BYTES;
+    let mut verified = Vec::with_capacity(paths.len());
+
+    for (path, item_metadata) in paths.iter().zip(metadata) {
+        let allowance = MAX_PLAN_BYTES.min(remaining_bytes);
+        let (metadata, bytes) = read_plan_bytes(path, item_metadata, allowance)?;
+        remaining_bytes = remaining_bytes
+            .checked_sub(bytes.len() as u64)
+            .ok_or_else(|| "The selected drawings exceed the 250 MB batch limit.".to_string())?;
+        verified.push((metadata, bytes));
+    }
+
+    // Do not base64-encode any source until every selected file has been read
+    // and revalidated within the shared batch allowance.
+    Ok(verified
+        .into_iter()
+        .map(|(metadata, bytes)| desktop_plan_payload(metadata, bytes, None))
+        .collect())
 }
 
 fn desktop_plan_payload(
@@ -811,6 +906,32 @@ fn xray_import_plan(app: AppHandle) -> Result<Option<DesktopPlanPayload>, String
         .map_err(|_| "The selected plan is not a readable local file.".to_string())?;
 
     Ok(Some(import_plan_at_path(&path)?))
+}
+
+#[tauri::command]
+fn xray_import_plans(app: AppHandle) -> Result<Option<Vec<DesktopPlanPayload>>, String> {
+    let picked = app
+        .dialog()
+        .file()
+        .add_filter("Plans (PDF / DXF / SVG)", &["pdf", "dxf", "svg"])
+        .blocking_pick_files();
+    let Some(picked) = picked else {
+        return Ok(None);
+    };
+    if picked.len() > MAX_PLAN_BATCH_FILES {
+        return Err(format!(
+            "Choose no more than {MAX_PLAN_BATCH_FILES} drawings in one import."
+        ));
+    }
+    let paths = picked
+        .into_iter()
+        .map(|file| {
+            file.into_path()
+                .map_err(|_| "A selected plan is not a readable local file.".to_string())
+        })
+        .collect::<Result<Vec<_>, _>>()?;
+
+    Ok(Some(import_plans_at_paths(&paths)?))
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -879,7 +1000,8 @@ pub fn run() {
             xray_cancel_bom,
             xray_read_cad_view,
             xray_cancel_cad_view,
-            xray_import_plan
+            xray_import_plan,
+            xray_import_plans
         ])
         .build(tauri::generate_context!())
         .expect("error while building X-Ray")
@@ -1059,6 +1181,83 @@ mod tests {
         assert_eq!(payload.size_bytes, contents.len() as u64);
         assert_eq!(payload.bytes_base64, BASE64_STANDARD.encode(contents));
         assert!(payload.takeoff.is_none());
+        remove_dir_all(root).expect("remove test directory");
+    }
+
+    #[test]
+    fn imports_a_native_plan_batch_with_the_shared_payload_contract() {
+        let root = test_dir("batch-supported");
+        let first = root.join("A-01.SVG");
+        let second = root.join("site.pdf");
+        let first_bytes = b"<svg xmlns=\"http://www.w3.org/2000/svg\"></svg>";
+        let second_bytes = b"%PDF-1.4\n%%EOF";
+        write(&first, first_bytes).expect("write first synthetic plan");
+        write(&second, second_bytes).expect("write second synthetic plan");
+
+        let payloads = import_plans_at_paths(&[first.clone(), second.clone()])
+            .expect("import the selected batch");
+        assert_eq!(payloads.len(), 2);
+        assert_eq!(payloads[0].name, "A-01.SVG");
+        assert_eq!(payloads[0].kind, "svg");
+        assert_eq!(payloads[0].mime_type, "image/svg+xml");
+        assert_eq!(payloads[0].size_bytes, first_bytes.len() as u64);
+        assert_eq!(
+            payloads[0].bytes_base64,
+            BASE64_STANDARD.encode(first_bytes)
+        );
+        assert!(payloads[0].takeoff.is_none());
+        assert_eq!(payloads[1].name, "site.pdf");
+        assert_eq!(payloads[1].kind, "pdf");
+        assert_eq!(payloads[1].mime_type, "application/pdf");
+        assert_eq!(
+            payloads[1].bytes_base64,
+            BASE64_STANDARD.encode(second_bytes)
+        );
+
+        let encoded = serde_json::to_value(&payloads[0]).expect("serialize native payload");
+        assert_eq!(encoded["mimeType"], "image/svg+xml");
+        assert_eq!(encoded["sizeBytes"], first_bytes.len() as u64);
+        assert_eq!(encoded["bytesBase64"], BASE64_STANDARD.encode(first_bytes));
+        assert_eq!(encoded["takeoff"], Value::Null);
+        remove_dir_all(root).expect("remove test directory");
+    }
+
+    #[test]
+    fn native_batch_count_limit_is_checked_before_inspecting_paths() {
+        let paths = (0..=MAX_PLAN_BATCH_FILES)
+            .map(|index| PathBuf::from(format!("missing-{index}.pdf")))
+            .collect::<Vec<_>>();
+        let error =
+            preflight_plan_batch(&paths).expect_err("oversized selection must stop at count cap");
+        assert!(error.contains("no more than 20"));
+    }
+
+    #[test]
+    fn native_batch_byte_limit_is_checked_before_reading_or_encoding() {
+        let root = test_dir("batch-byte-cap");
+        let sizes = [
+            MAX_PLAN_BYTES,
+            MAX_PLAN_BYTES,
+            MAX_PLAN_BATCH_BYTES - MAX_PLAN_BYTES * 2 + 1,
+        ];
+        let paths = sizes
+            .iter()
+            .enumerate()
+            .map(|(index, size)| {
+                let path = root.join(format!("sparse-{index}.svg"));
+                let file = OpenOptions::new()
+                    .create(true)
+                    .truncate(true)
+                    .write(true)
+                    .open(&path)
+                    .expect("create sparse synthetic plan");
+                file.set_len(*size).expect("set sparse fixture length");
+                path
+            })
+            .collect::<Vec<_>>();
+
+        let error = import_plans_at_paths(&paths).expect_err("oversized batch must fail pre-read");
+        assert!(error.contains("250 MB batch limit"));
         remove_dir_all(root).expect("remove test directory");
     }
 

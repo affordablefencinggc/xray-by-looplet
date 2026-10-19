@@ -1,4 +1,10 @@
-import { MAX_PLAN_BYTES, type DesktopPlanPayload, type ImportedPlan } from "./documentContract.ts";
+import {
+  MAX_PLAN_BATCH_BYTES,
+  MAX_PLAN_BATCH_FILES,
+  MAX_PLAN_BYTES,
+  type DesktopPlanPayload,
+  type ImportedPlan,
+} from "./documentContract.ts";
 import { inspectPlanBytes, PlanInspectionError } from "./documents.ts";
 import { requestCadView, type CadView } from "./cadView.ts";
 
@@ -8,6 +14,25 @@ export class PlanImportCancelledError extends Error {
   constructor() {
     super("Plan import cancelled.");
     this.name = "PlanImportCancelledError";
+  }
+}
+
+export type PlanImportBatchIssue = {
+  fileName: string;
+  message: string;
+};
+
+/** Validation errors for a selected batch are reported together before any project mutation. */
+export class PlanImportBatchError extends Error {
+  readonly issues: readonly PlanImportBatchIssue[];
+
+  constructor(issues: readonly PlanImportBatchIssue[]) {
+    super(
+      `No plans were imported. ${issues.length} selected ${issues.length === 1 ? "file needs" : "files need"} attention:\n` +
+        issues.map(({ fileName, message }) => `• ${fileName}: ${message}`).join("\n"),
+    );
+    this.name = "PlanImportBatchError";
+    this.issues = issues;
   }
 }
 
@@ -34,12 +59,101 @@ export async function pickAndImportPlan(): Promise<ImportedPlan> {
   return importWebPlan();
 }
 
+/**
+ * Pick and fully inspect every selected source before returning any candidate
+ * to the project store. The browser picker preserves file selection order.
+ */
+export async function pickAndImportPlans(): Promise<ImportedPlan[]> {
+  if (detectHost() === "tauri") return importDesktopPlans();
+  return importPlanFiles(await pickWebPlans());
+}
+
+async function importDesktopPlans(): Promise<ImportedPlan[]> {
+  const { invoke } = await import("@tauri-apps/api/core");
+  return inspectDesktopPlanBatch(await invoke<unknown>("xray_import_plans"));
+}
+
+/** Validate and inspect a native multi-file payload without mutating project state. */
+export async function inspectDesktopPlanBatch(
+  value: unknown,
+  cadViewRequest: (bytes: Uint8Array, sha256: string) => Promise<CadView> = requestCadView,
+): Promise<ImportedPlan[]> {
+  if (value === null) throw new PlanImportCancelledError();
+  if (!Array.isArray(value)) {
+    throw new PlanInspectionError("malformed", "The desktop host returned an invalid plan batch.");
+  }
+  if (value.length === 0) throw new PlanImportCancelledError();
+  if (value.length > MAX_PLAN_BATCH_FILES) {
+    throw new PlanImportBatchError([{
+      fileName: "Selected batch",
+      message: `Choose no more than ${MAX_PLAN_BATCH_FILES} drawings in one import.`,
+    }]);
+  }
+
+  const payloads: DesktopPlanPayload[] = [];
+  const issues: PlanImportBatchIssue[] = [];
+  value.forEach((item, index) => {
+    try {
+      payloads.push(parseDesktopPayloadMetadata(item));
+    } catch (error) {
+      issues.push({
+        fileName: desktopPayloadName(item, index),
+        message: error instanceof Error ? error.message : String(error),
+      });
+    }
+  });
+  if (issues.length) throw new PlanImportBatchError(issues);
+
+  const totalBytes = payloads.reduce((sum, payload) => sum + payload.sizeBytes, 0);
+  if (!Number.isSafeInteger(totalBytes) || totalBytes > MAX_PLAN_BATCH_BYTES) {
+    throw new PlanImportBatchError([{
+      fileName: "Selected batch",
+      message: `The selected drawings exceed the ${Math.round(MAX_PLAN_BATCH_BYTES / (1024 * 1024))} MB batch limit.`,
+    }]);
+  }
+
+  // Validate every encoded length before decoding any file, so a malformed
+  // later selection cannot leave a partially inspected batch in flight.
+  for (const payload of payloads) {
+    try {
+      validateDesktopPayloadEncoding(payload);
+    } catch (error) {
+      issues.push({
+        fileName: payload.name,
+        message: error instanceof Error ? error.message : String(error),
+      });
+    }
+  }
+  if (issues.length) throw new PlanImportBatchError(issues);
+
+  const inspected: ImportedPlan[] = [];
+  for (const payload of payloads) {
+    try {
+      inspected.push(await inspectDesktopPayload(payload));
+    } catch (error) {
+      issues.push({
+        fileName: payload.name,
+        message: error instanceof Error ? error.message : String(error),
+      });
+    }
+  }
+  if (issues.length) throw new PlanImportBatchError(issues);
+
+  const imported: ImportedPlan[] = [];
+  for (const plan of inspected) imported.push(await attachCadView(plan, cadViewRequest));
+  return imported;
+}
+
 async function importDesktopPlan(): Promise<ImportedPlan> {
   const { invoke } = await import("@tauri-apps/api/core");
   const unknownPayload = await invoke<unknown>("xray_import_plan");
   if (unknownPayload === null) throw new PlanImportCancelledError();
 
   const payload = parseDesktopPayload(unknownPayload);
+  return attachCadView(await inspectDesktopPayload(payload));
+}
+
+async function inspectDesktopPayload(payload: DesktopPlanPayload): Promise<ImportedPlan> {
   const bytes = decodeDesktopBytes(payload);
   const imported = await inspectPlanBytes({
     name: payload.name,
@@ -68,6 +182,50 @@ async function importWebPlan(): Promise<ImportedPlan> {
 }
 
 export async function importPlanFile(file: File): Promise<ImportedPlan> {
+  return attachCadView(await inspectWebPlanFile(file));
+}
+
+/** Inspect a complete selection without writing project records or source bytes. */
+export async function importPlanFiles(files: readonly File[]): Promise<ImportedPlan[]> {
+  if (files.length === 0) throw new PlanImportCancelledError();
+  if (files.length > MAX_PLAN_BATCH_FILES) {
+    throw new PlanImportBatchError([{
+      fileName: "Selected batch",
+      message: `Choose no more than ${MAX_PLAN_BATCH_FILES} drawings in one import.`,
+    }]);
+  }
+  const selectedBytes = files.reduce((sum, file) => sum + file.size, 0);
+  if (!Number.isSafeInteger(selectedBytes) || selectedBytes > MAX_PLAN_BATCH_BYTES) {
+    throw new PlanImportBatchError([{
+      fileName: "Selected batch",
+      message: `The selected drawings exceed the ${Math.round(MAX_PLAN_BATCH_BYTES / (1024 * 1024))} MB batch limit.`,
+    }]);
+  }
+
+  const inspected: ImportedPlan[] = [];
+  const issues: PlanImportBatchIssue[] = [];
+  // Keep file reading and PDF validation sequential to avoid multiplying the
+  // per-file 100 MB allowance into a burst of concurrent reads.
+  for (const file of files) {
+    try {
+      inspected.push(await inspectWebPlanFile(file));
+    } catch (error) {
+      issues.push({
+        fileName: file.name || "Unnamed file",
+        message: error instanceof Error ? error.message : String(error),
+      });
+    }
+  }
+  if (issues.length) throw new PlanImportBatchError(issues);
+
+  // CAD sheet rendering is optional enrichment. Do it only after every file
+  // has passed inspection, and keep its work ordered with the source selection.
+  const imported: ImportedPlan[] = [];
+  for (const plan of inspected) imported.push(await attachCadView(plan));
+  return imported;
+}
+
+async function inspectWebPlanFile(file: File): Promise<ImportedPlan> {
   if (file.size === 0) throw new PlanInspectionError("empty", `${file.name} is empty.`);
   if (file.size > MAX_PLAN_BYTES) {
     throw new PlanInspectionError(
@@ -76,7 +234,7 @@ export async function importPlanFile(file: File): Promise<ImportedPlan> {
     );
   }
   const bytes = new Uint8Array(await file.arrayBuffer());
-  return attachCadView(await inspectPlanBytes({ name: file.name, bytes, source: "web", takeoff: null }));
+  return inspectPlanBytes({ name: file.name, bytes, source: "web", takeoff: null });
 }
 
 /**
@@ -140,7 +298,37 @@ function pickWebPlan(): Promise<File> {
   });
 }
 
+function pickWebPlans(): Promise<File[]> {
+  return new Promise((resolve, reject) => {
+    const input = document.createElement("input");
+    input.type = "file";
+    input.multiple = true;
+    input.accept = "application/pdf,.pdf,.dxf,.svg,.dwg,image/svg+xml,application/acad";
+    input.hidden = true;
+    document.body.append(input);
+
+    let settled = false;
+    const finish = (files: File[] | null) => {
+      if (settled) return;
+      settled = true;
+      input.remove();
+      if (files?.length) resolve(files);
+      else reject(new PlanImportCancelledError());
+    };
+
+    input.addEventListener("change", () => finish(Array.from(input.files ?? [])), { once: true });
+    input.addEventListener("cancel", () => finish(null), { once: true });
+    input.click();
+  });
+}
+
 function parseDesktopPayload(value: unknown): DesktopPlanPayload {
+  const payload = parseDesktopPayloadMetadata(value);
+  validateDesktopPayloadEncoding(payload);
+  return payload;
+}
+
+function parseDesktopPayloadMetadata(value: unknown): DesktopPlanPayload {
   if (!value || typeof value !== "object" || Array.isArray(value)) {
     throw new PlanInspectionError("malformed", "The desktop host returned an invalid plan payload.");
   }
@@ -161,11 +349,21 @@ function parseDesktopPayload(value: unknown): DesktopPlanPayload {
     throw new PlanInspectionError("malformed", "The desktop host returned incomplete plan data.");
   }
 
+  return payload as DesktopPlanPayload;
+}
+
+function validateDesktopPayloadEncoding(payload: DesktopPlanPayload): void {
   const expectedEncodedLength = Math.ceil(Number(payload.sizeBytes) / 3) * 4;
   if (payload.bytesBase64.length !== expectedEncodedLength) {
     throw new PlanInspectionError("malformed", "The desktop plan byte count did not match its payload.");
   }
-  return payload as DesktopPlanPayload;
+}
+function desktopPayloadName(value: unknown, index: number): string {
+  if (value && typeof value === "object" && !Array.isArray(value)) {
+    const name = (value as { name?: unknown }).name;
+    if (typeof name === "string" && name.trim()) return name;
+  }
+  return `Selected file ${index + 1}`;
 }
 
 function decodeDesktopBytes(payload: DesktopPlanPayload): Uint8Array {

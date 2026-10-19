@@ -49,7 +49,11 @@ import type { TakeoffSourceFocusRequest } from "./takeoffSourceLink.ts";
 // [SC-21 designed model] begin
 import type { SourceBuilding } from "./sourceBuilding.ts";
 // [SC-21 designed model] end
-import { createBrowserPlanStore, isPlanMimeType, persistImportedPlanContent } from "./documents.ts";
+import {
+  createBrowserPlanStore,
+  isPlanMimeType,
+  persistImportedPlanContents,
+} from "./documents.ts";
 import { printedScaleMetresPerPoint } from './printedScale.ts';
 import { applySourceDrawingRegisterCommand, type SourceDrawingRegisterCommand } from "./sourceDrawingRegisterModel.ts";
 import { applySupportingDocumentRegisterCommand, type SupportingDocumentRegisterCommand } from "./supportingDocumentRegisterModel.ts";
@@ -373,6 +377,7 @@ type StudioState = {
   setPan2d: (pan: { x: number; y: number }) => void;
   setPlanName: (name: string | null) => void;
   importPlan: (imported: ImportedPlan) => Promise<void>;
+  importPlans: (importedPlans: ImportedPlan[]) => Promise<void>;
   selectDocument: (documentId: string) => Promise<void>;
   updateSourceDrawingRegister: (
     command: SourceDrawingRegisterCommand,
@@ -2018,33 +2023,29 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
       throw error;
     }
   },
-  importPlan: async (imported) => {
+  importPlan: async (imported) => get().importPlans([imported]),
+  importPlans: async (importedPlans) => {
     const before = get();
     let selectionVersion: number | null = null;
     try {
+      if (!Array.isArray(importedPlans) || importedPlans.length === 0)
+        throw Error("Choose at least one drawing to import.");
       if (before.pending.length || before.calibrationCapture)
         throw Error(
           "Finish or cancel the current trace or calibration before opening another plan.",
         );
-      if (before.job.documents.some((item) => item.id === imported.revision.id))
-        throw Error("This source ID already exists. Select the saved plan instead.");
+      const ids = new Set<string>();
+      for (const imported of importedPlans) {
+        if (ids.has(imported.revision.id))
+          throw Error("The selected batch contains the same source more than once. No drawings were saved.");
+        ids.add(imported.revision.id);
+      }
+      if (before.job.documents.some((item) => ids.has(item.id)))
+        throw Error("A selected source ID already exists in this project. Select the saved plan instead.");
       const version = ++documentSelectionVersion;
       selectionVersion = version;
-      set({
-        activePlanBinary: null,
-        activePlanProjectId: null,
-        designedBuilding: null,
-        designedBuildingScope: null,
-        planName: null,
-        takeoff: null,
-        documentError: null,
-        assetReadiness: {
-          ...get().assetReadiness,
-          document: { state: "loading", message: null },
-        },
-      });
-      const validated = await persistImportedPlanContent(
-        imported,
+      const validated = await persistImportedPlanContents(
+        importedPlans,
         before.job.id,
         createBrowserPlanStore(),
         () => {
@@ -2068,13 +2069,18 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
         throw Error(
           "The workbench changed while the source was stored. Current evidence was preserved; open the plan again.",
         );
+      const active = validated[validated.length - 1];
+      const importedJob = validated.reduce(
+        (job, imported) => jobForImportedPlan(job, imported, before.sheet),
+        before.job,
+      );
       set((state) => ({
-        activePlanBinary: validated.binary,
+        activePlanBinary: active.binary,
         activePlanProjectId: before.job.id,
         documentError: null,
-        planName: validated.revision.name,
-        takeoff: validated.takeoff,
-        engineNote: validated.note,
+        planName: active.revision.name,
+        takeoff: active.takeoff,
+        engineNote: active.note,
         sheet: 0,
         scaleM: 1,
         currentCalibration: createUnverifiedCalibration(0),
@@ -2088,33 +2094,18 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
         traceRedoStack: [],
         pending: [],
         markups: [],
-        job: jobForImportedPlan(state.job, validated, state.sheet),
+        job: importedJob,
         assetReadiness: {
+          ...state.assetReadiness,
           document: { state: "ready", message: null },
-          photos: {},
         },
-        photoPreviewUrls: {},
-        photoError: null,
       }));
-      for (const url of Object.values(before.photoPreviewUrls)) URL.revokeObjectURL(url);
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
-      if (selectionVersion !== null && selectionVersion === documentSelectionVersion && get().job.id === before.job.id) {
-        set({
-          activePlanBinary: null,
-          activePlanProjectId: null,
-          designedBuilding: null,
-          designedBuildingScope: null,
-          documentError: message,
-          assetReadiness: {
-            ...get().assetReadiness,
-            document: {
-              state: /missing/i.test(message) ? "missing" : "corrupt",
-              message,
-            },
-          },
-        });
-      } else if (selectionVersion === null && get().job.id === before.job.id) {
+      if (
+        (selectionVersion === null || selectionVersion === documentSelectionVersion) &&
+        get().job === before.job
+      ) {
         set({ documentError: message });
       }
       throw error;

@@ -22,7 +22,7 @@ import { summarizeProfessionalCoverage, type ProfessionalCoverageSummary } from 
 import { AlertTriangle, ArrowUpRight, Check, ChevronDown, ChevronRight, ChevronUp, Download, ExternalLink, FileUp, FolderOpen, RefreshCw, Ruler, ScanLine, Search } from "lucide-react";
 import { HOUSE } from "./geometry";
 import { IsoCanvas, PlanCanvas } from "./IsoCanvas";
-import { detectHost, pickAndImportPlan, PlanImportCancelledError } from "./engine";
+import { detectHost, pickAndImportPlans, PlanImportCancelledError } from "./engine";
 import { inspectPlanBytes } from "./documents";
 import { useStudio, type Pane } from "./store";
 import { handleStudioKeyDown, shouldIgnoreShortcuts } from "./shortcuts";
@@ -219,15 +219,29 @@ function StudioContent() {
   }
 
   async function openPlan() {
-    if (useStudio.getState().persistenceRecoveryBlocked) return;
+    const initial = useStudio.getState();
+    if (initial.persistenceRecoveryBlocked) return;
+    const projectId = initial.job.id;
     try {
-      const imported = await pickAndImportPlan();
-      await s.importPlan(imported);
+      const importedPlans = await pickAndImportPlans();
+      const current = useStudio.getState();
+      if (current.job.id !== projectId) {
+        throw new Error("The active project changed while the files were being checked. No selected plans were imported; open them again in the intended project.");
+      }
+      if (current.persistenceRecoveryBlocked) {
+        throw new Error("Project recovery needs attention before plans can be imported. No selected plans were saved.");
+      }
+
+      // The store owns the transaction so selected source bytes and document
+      // revisions become visible together or not at all.
+      await current.importPlans(importedPlans);
     } catch (err) {
       if (err instanceof PlanImportCancelledError) return;
-      useStudio.setState({
-        documentError: err instanceof Error ? err.message : String(err),
-      });
+      if (useStudio.getState().job.id === projectId) {
+        useStudio.setState({
+          documentError: err instanceof Error ? err.message : String(err),
+        });
+      }
     }
   }
 
@@ -318,7 +332,7 @@ function StudioContent() {
             </h2>
             <div className="mb-2 flex gap-1">
               <button type="button" className="pill" onClick={() => void openPlan()}>
-                Open plan
+                Open plans
               </button>
               <button type="button" className="pill" onClick={() => s.fit()}>
                 Fit sheet
