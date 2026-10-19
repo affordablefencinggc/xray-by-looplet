@@ -757,6 +757,7 @@ Evidence: [SC-04a proof](proof/growth/2026-10-18-audit-to-az/steps/SC-04a.md), [
 
 ## 2026-10-19 — SC-03j assistant source-result scope boundary
 
-- [x] Checkpoint `assistant-source-result-scope`. Added a synchronous handler-dispatch scope check and a post-receipt scope check. A result saved while source scope changes stays in the audit with a stale-scope event and is withheld from the current assistant turn; successful edits may still advance design revision when the source scope is unchanged.
+- [x] Checkpoint `assistant-source-result-scope`, commit `2ab480c947daacc2de4b6b76e90e57e9595b0f90`. Added a synchronous handler-dispatch scope check and a post-receipt scope check. A result saved while source scope changes stays in the audit with a stale-scope event and is withheld from the current assistant turn; successful edits may still advance design revision when the source scope is unchanged.
 - Verification: focused work-packet tests 51/51; full source suite 2,483/2,483 across seven batches; typecheck, changed-file lint, development build, and diff check passed. [SC-03j proof](proof/growth/2026-10-18-audit-to-az/steps/SC-03j-assistant-result-scope-boundary.md) and the evidence directory contain the details.
 - AF-02 and parent SC-03 remain open; the separate `manage_source_sheet` expected-revision binding remains open. No A–Z checkbox was changed and no live provider/browser concurrency is claimed.
+- Jev receipt for the exact staged source and evidence: `C:/Users/danie/.codex/reviews/sc-03j-assistant-source-result-scope-20261019-r2.receipt.json`.

@@ -36,4 +36,4 @@ This closes two asynchronous source-scope windows in governed assistant work; it
 
 ## Review and commit
 
-Jev approved the exact staged source, tests, proof, and records before the local checkpoint commit. Receipt: `C:/Users/danie/.codex/reviews/sc-03j-assistant-source-result-scope-20261019.receipt.json`. The local checkpoint commit is pending. No push or merge is claimed.
+Jev approved the exact staged source, tests, proof, and records before the local checkpoint commit. Receipt: `C:/Users/danie/.codex/reviews/sc-03j-assistant-source-result-scope-20261019-r2.receipt.json`. Commit: `2ab480c947daacc2de4b6b76e90e57e9595b0f90`. No push or merge is claimed.
