@@ -25,4 +25,28 @@
 .industry-workbench caption { text-align: left; font-weight: 600; padding-block: 8px; }
 .industry-workbench ul { list-style: disc; padding-left: 20px; }
 .industry-draft-host > .industry-note { margin-top: 12px; }
+.residential-service-panel { padding: 14px; border: 1px solid var(--color-line); border-radius: 8px; background: var(--color-bg); }
+.residential-service-heading { display: flex; align-items: start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.residential-service-heading h3, .residential-service-panel h4 { margin: 0; color: var(--color-ink); }
+.industry-eyebrow { margin: 0; color: var(--color-muted); font: 600 10px/1.4 ui-monospace, SFMono-Regular, Consolas, monospace; letter-spacing: .12em; text-transform: uppercase; }
+.residential-service-hold { border: 1px solid var(--color-line); border-radius: 999px; padding: 5px 10px; color: var(--color-muted); background: var(--color-header); font-size: 11px; }
+.residential-service-actions { align-items: stretch; }
+.residential-service-actions button { flex: 1 1 220px; justify-self: stretch; }
+.residential-service-scope { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 18px; margin: 0; }
+.residential-service-scope > div { min-width: 0; }
+.residential-service-scope dt { color: var(--color-muted); font-size: 11px; }
+.residential-service-scope dd { margin: 2px 0 0; overflow-wrap: anywhere; }
+.residential-service-source-identity { display: block; margin-top: 3px; color: var(--color-muted); font: 10px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; overflow-wrap: anywhere; }
+.residential-service-records, .residential-service-findings, .residential-service-references ul { margin: 0; padding-inline-start: 20px; }
+.residential-service-records li { display: grid; gap: 4px; padding: 8px 0; border-bottom: 1px solid var(--color-line); }
+.residential-service-records span { color: var(--color-muted); font-size: 12px; overflow-wrap: anywhere; }
+.residential-service-form fieldset { display: grid; gap: 12px; }
+.residential-service-references { display: grid; gap: 6px; padding-top: 10px; border-top: 1px solid var(--color-line); }
+.residential-service-references a { color: var(--color-muted); font-size: 11px; text-underline-offset: 2px; }
+.residential-service-references a:hover { color: var(--color-ink); }
+.residential-service-az { display: grid; gap: 6px; padding-top: 10px; border-top: 1px solid var(--color-line); }
+.residential-service-az ul { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 0; padding: 0; list-style: none; }
+.residential-service-az a { color: var(--color-muted); font: 600 11px/1.6 ui-monospace, SFMono-Regular, Consolas, monospace; text-underline-offset: 2px; }
+.residential-service-az a:hover { color: var(--color-ink); }
+@media (max-width: 700px) { .residential-service-scope { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 900px) { .industry-workbench { margin-inline: 12px; } .industry-fields { grid-template-columns: minmax(0, 1fr); } .industry-workbench > summary span { display: block; margin: 6px 0 0 16px; } }

@@ -60,4 +60,13 @@ describe("Discipline catalog", () => {
     assert.equal(getDiscipline("building").packId, "shed");
     assert.equal(getDiscipline("fencing").packId, "fencing");
   });
+
+  it("should describe the residential building scope without implying code compliance", () => {
+    const building = getDiscipline("building");
+    assert.equal(building.label, "Residential building code");
+    assert.match(building.blurb, /decks through low-rise buildings/i);
+    assert.match(building.blurb, /project- and jurisdiction-specific/i);
+    assert.match(building.blurb, /takeoff pack covers portal-frame sheds/i);
+    assert.doesNotMatch(building.blurb, /code compliant|complies with/i);
+  });
 });

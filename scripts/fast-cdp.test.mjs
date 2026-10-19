@@ -1,7 +1,130 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { runInNewContext } from "node:vm";
-import { matchesExpectedCancellation, waitForFunctionSource, waitAcrossNavigation } from "./fast-cdp.mjs";
+import { assertScenarioOrigin, assertScenarioPopupAtOriginClosable, assertScenarioPopupClosable, clickSelectorSource, controlValueSource, FastCdpCampaign, findScenarioPopupForOrigin, matchesExpectedCancellation, normalizeExpectedPopupOrigin, normalizeLoopbackOrigin, scenarioTargetSnapshot, touchEmulationParameters, waitForFunctionSource, waitAcrossNavigation } from "./fast-cdp.mjs";
+
+test("touch emulation disables without an invalid zero touch-point count", () => {
+  assert.deepEqual(touchEmulationParameters(false), { enabled: false });
+  assert.deepEqual(touchEmulationParameters(true), { enabled: true, maxTouchPoints: 1 });
+});
+
+test("browser scenarios stay bound to the isolated loopback preview origin", () => {
+  const origin = "http://127.0.0.1:8085/";
+  assert.equal(normalizeLoopbackOrigin(origin), "http://127.0.0.1:8085");
+  assert.equal(assertScenarioOrigin([["navigate", "default", "http://127.0.0.1:8085/"], ["open", "http://127.0.0.1:8085/help"]], origin), "http://127.0.0.1:8085");
+  assert.throws(() => assertScenarioOrigin([["navigate", "default", "http://127.0.0.1:8080/"]], origin), /does not match its isolated preview origin/);
+  assert.throws(() => assertScenarioOrigin([["navigate", "default", "http://localhost:8085/"]], origin), /does not match its isolated preview origin/);
+  assert.throws(() => assertScenarioOrigin([["navigate", "default", "http://127.0.0.1:8085/"]]), /origin is required/);
+  assert.throws(() => normalizeLoopbackOrigin("http://127.0.0.1:8085/other"), /plain HTTP loopback origin/);
+  assert.throws(() => normalizeLoopbackOrigin("https://example.com/"), /plain HTTP loopback origin/);
+});
+
+const scenarioBrowserContextId = "isolated-context-1";
+const scenarioOpenerTargetId = "scenario-page-1";
+const scenarioTargets = [
+  { targetId: scenarioOpenerTargetId, type: "page", url: "http://127.0.0.1:8095/", title: "X-Ray", browserContextId: scenarioBrowserContextId },
+  { targetId: "reference-popup-1", type: "page", url: "https://www.worksafe.qld.gov.au/safety-and-prevention/hazards/workplace-hazards/dangerous-goods-and-substances/excavation", title: "Excavation", browserContextId: scenarioBrowserContextId, openerId: scenarioOpenerTargetId },
+  { targetId: "other-context-page", type: "page", url: "https://private.example/", title: "Other context", browserContextId: "unrelated-context", openerId: scenarioOpenerTargetId },
+  { targetId: "other-context-reference", type: "page", url: "https://www.worksafe.qld.gov.au/outside-scenario", title: "Other context reference", browserContextId: "unrelated-context", openerId: scenarioOpenerTargetId },
+  { targetId: "unrelated-page", type: "page", url: "https://elsewhere.example/", title: "Unrelated opener", browserContextId: scenarioBrowserContextId, openerId: "other-opener" },
+  { targetId: "scenario-worker", type: "service_worker", url: "https://www.worksafe.qld.gov.au/worker.js", title: "Worker", browserContextId: scenarioBrowserContextId, openerId: scenarioOpenerTargetId },
+];
+
+test("target inventory is limited to this isolated context and marks only direct page popups", () => {
+  const snapshot = scenarioTargetSnapshot(scenarioTargets, scenarioBrowserContextId, scenarioOpenerTargetId);
+  assert.deepEqual(snapshot.targets.map(target => target.targetId), [scenarioOpenerTargetId, "reference-popup-1", "unrelated-page", "scenario-worker"]);
+  assert.deepEqual(snapshot.popups.map(target => target.targetId), ["reference-popup-1"]);
+  assert.equal(snapshot.targets.find(target => target.targetId === scenarioOpenerTargetId).isScenarioPopup, false);
+  assert.equal(snapshot.targets.find(target => target.targetId === "scenario-worker").isScenarioPopup, false);
+});
+
+test("popup wait matches HTTPS and isolated loopback origins, rejecting arbitrary HTTP hosts", () => {
+  const snapshot = scenarioTargetSnapshot(scenarioTargets, scenarioBrowserContextId, scenarioOpenerTargetId);
+  assert.equal(normalizeExpectedPopupOrigin("https://www.worksafe.qld.gov.au/"), "https://www.worksafe.qld.gov.au");
+  assert.equal(normalizeExpectedPopupOrigin("http://127.0.0.1:8095/"), "http://127.0.0.1:8095");
+  assert.equal(normalizeExpectedPopupOrigin("http://localhost:8095/"), "http://localhost:8095");
+  assert.equal(findScenarioPopupForOrigin(snapshot, "https://www.worksafe.qld.gov.au")?.targetId, "reference-popup-1");
+  assert.equal(findScenarioPopupForOrigin(snapshot, "https://www.byda.com.au"), null);
+  assert.throws(() => normalizeExpectedPopupOrigin("http://www.worksafe.qld.gov.au"), /HTTPS or plain HTTP on 127.0.0.1\/localhost/);
+  assert.throws(() => normalizeExpectedPopupOrigin("https://www.worksafe.qld.gov.au/reference"), /HTTPS or plain HTTP on 127.0.0.1\/localhost/);
+});
+
+test("popup close requires an exact previously observed direct popup still in the scenario context", () => {
+  const snapshot = scenarioTargetSnapshot(scenarioTargets, scenarioBrowserContextId, scenarioOpenerTargetId);
+  const observed = new Set(["reference-popup-1"]);
+  assert.equal(assertScenarioPopupClosable(snapshot, "reference-popup-1", observed).url, scenarioTargets[1].url);
+  assert.throws(() => assertScenarioPopupClosable(snapshot, scenarioOpenerTargetId, observed), /previously observed/);
+  assert.throws(() => assertScenarioPopupClosable(snapshot, "unrelated-page", observed), /previously observed/);
+  assert.throws(() => assertScenarioPopupClosable(snapshot, "other-context-page", observed), /previously observed/);
+  assert.throws(() => assertScenarioPopupClosable(snapshot, "reference-popup-1", new Set()), /previously observed/);
+});
+
+test("origin-based popup close requires one previously observed popup in this context", () => {
+  const snapshot = scenarioTargetSnapshot(scenarioTargets, scenarioBrowserContextId, scenarioOpenerTargetId);
+  const observed = new Set(["reference-popup-1"]);
+  assert.equal(assertScenarioPopupAtOriginClosable(snapshot, "https://www.worksafe.qld.gov.au", observed).targetId, "reference-popup-1");
+  assert.throws(() => assertScenarioPopupAtOriginClosable(snapshot, "https://www.byda.com.au", observed), /No observed scenario-created page/);
+  assert.throws(() => assertScenarioPopupAtOriginClosable(snapshot, "https://www.worksafe.qld.gov.au", new Set()), /No observed scenario-created page/);
+  const onlyOtherContext = scenarioTargetSnapshot([scenarioTargets.find(target => target.targetId === "other-context-reference")], scenarioBrowserContextId, scenarioOpenerTargetId);
+  assert.deepEqual(onlyOtherContext.popups, []);
+  assert.throws(() => assertScenarioPopupAtOriginClosable(onlyOtherContext, "https://www.worksafe.qld.gov.au", observed), /No observed scenario-created page/);
+  const multipleObserved = new Set([...observed, "reference-popup-2"]);
+  assert.throws(() => assertScenarioPopupAtOriginClosable({
+    ...snapshot,
+    targets: [...snapshot.targets, { ...snapshot.popups[0], targetId: "reference-popup-2" }],
+  }, "https://www.worksafe.qld.gov.au", multipleObserved), /Multiple observed/);
+});
+
+test("scenario target operations list popups and close only the exact popup already observed", async () => {
+  const calls = [];
+  let popupOpened = false;
+  const socket = {
+    onEvent: () => () => {},
+    call: async (method, params) => {
+      calls.push({ method, params });
+      if (method === "Target.getTargets") return { targetInfos: popupOpened
+        ? scenarioTargets
+        : scenarioTargets.filter(target => target.targetId !== "reference-popup-1") };
+      if (method === "Target.closeTarget") return { success: true };
+      throw Error(`Unexpected CDP call ${method}`);
+    },
+  };
+  const campaign = new FastCdpCampaign(socket, ".");
+  campaign.contexts.set("qa", {
+    name: "qa",
+    browserContextId: scenarioBrowserContextId,
+    targetId: scenarioOpenerTargetId,
+    sessionId: "scenario-session",
+    observedPopupIds: new Set(),
+    mobile: false,
+    mouse: { x: 0, y: 0, button: "none", buttons: 0 },
+  });
+
+  await assert.rejects(campaign.execute(["target-close-created", "qa", scenarioOpenerTargetId]), /previously observed/);
+  assert.equal(calls.some(call => call.method === "Target.closeTarget"), false);
+  await assert.rejects(campaign.execute(["target-close-origin", "qa", "https://www.worksafe.qld.gov.au"]), /No observed scenario-created page/);
+  await assert.rejects(campaign.execute(["target-close-origin", "qa", "https://www.byda.com.au"]), /No observed scenario-created page/);
+  assert.equal(calls.some(call => call.method === "Target.closeTarget"), false);
+
+  const beforeClick = await campaign.execute(["target-list", "qa"]);
+  assert.deepEqual(beforeClick.popups, []);
+  popupOpened = true;
+  const popup = await campaign.execute(["target-wait", "qa", "https://www.worksafe.qld.gov.au", 1_000]);
+  assert.equal(popup.targetId, "reference-popup-1");
+  const inventory = await campaign.execute(["target-list", "qa"]);
+  assert.deepEqual(inventory.popups.map(popup => popup.targetId), ["reference-popup-1"]);
+  const closed = await campaign.execute(["target-close-origin", "qa", "https://www.worksafe.qld.gov.au"]);
+  assert.deepEqual(closed, {
+    targetId: "reference-popup-1",
+    url: scenarioTargets[1].url,
+    closed: true,
+  });
+  assert.deepEqual(calls.filter(call => call.method === "Target.closeTarget"), [
+    { method: "Target.closeTarget", params: { targetId: "reference-popup-1" } },
+  ]);
+  await assert.rejects(campaign.execute(["target-close-origin", "qa", "https://www.worksafe.qld.gov.au"]), /No observed scenario-created page/);
+  assert.equal(calls.filter(call => call.method === "Target.closeTarget").length, 1);
+});
 
 test("a reload restarts the readiness predicate with the remaining deadline", async () => {
   const deadlines = [];
@@ -63,4 +186,94 @@ test("asynchronous false predicates keep waiting until actual readiness", async 
 test("asynchronous predicate rejection and deadline fail closed", async () => {
   await assert.rejects(runWait("async () => { throw Error('predicate failed'); }"), /predicate failed/);
   await assert.rejects(runWait("async () => false", {}, 25), /deadline/);
+});
+
+function runControlValue(opcode, selector, value, node) {
+  class Input { }
+  class TextArea { }
+  class Select { }
+  const prototype = opcode === "select" ? Select.prototype : Input.prototype;
+  Object.defineProperty(prototype, "value", {
+    get() { return this._value; },
+    set(next) { this._value = next; },
+  });
+  Object.setPrototypeOf(node, prototype);
+  node.tagName = opcode === "select" ? "SELECT" : "INPUT";
+  const observedEvents = [];
+  node.focus = () => { node.focused = true; };
+  node.dispatchEvent = event => { observedEvents.push(event.type); };
+  const actual = runInNewContext(controlValueSource(opcode, selector, value), {
+    document: { querySelector: requested => requested === selector ? node : null },
+    window: { HTMLInputElement: Input, HTMLTextAreaElement: TextArea, HTMLSelectElement: Select },
+    Event: class { constructor(type, options) { this.type = type; this.bubbles = options.bubbles; } },
+    Array,
+  });
+  return { actual, node, observedEvents };
+}
+
+test("fill uses the native setter and bubbles input/change for controlled fields", () => {
+  const { actual, node, observedEvents } = runControlValue("fill", "#asset-owner", "Synthetic utility", { type: "text", _value: "" });
+  assert.equal(actual.selector, "#asset-owner");
+  assert.equal(actual.value, "Synthetic utility");
+  assert.equal(actual.tagName, "input");
+  assert.equal(actual.action, "fill");
+  assert.equal(node.focused, true);
+  assert.deepEqual(observedEvents, ["input", "change"]);
+});
+
+test("select chooses an existing option and dispatches both framework events", () => {
+  const { actual, node, observedEvents } = runControlValue("select", "#service-type", "water", { _value: "", options: [{ value: "water" }, { value: "gas" }] });
+  assert.equal(actual.value, "water");
+  assert.equal(actual.tagName, "select");
+  assert.deepEqual(observedEvents, ["input", "change"]);
+  assert.equal(node.focused, true);
+});
+
+test("control value actions reject missing selectors, unsupported elements and absent options", () => {
+  assert.throws(() => controlValueSource("click", "#button", "x"), /Unsupported/);
+  assert.throws(() => controlValueSource("fill", "", "x"), /selector/);
+  assert.throws(() => runInNewContext(controlValueSource("fill", "#missing", "x"), { document: { querySelector: () => null } }), /No control matches/);
+  assert.throws(() => runControlValue("select", "#service-type", "unknown", { _value: "", options: [{ value: "water" }] }), /No select option has value/);
+});
+
+function runClickSelector(selector, nodes) {
+  const node = nodes[0];
+  if (node) {
+    node.matches = value => value.includes("button") && node.tagName === "BUTTON" || value.includes("summary") && node.tagName === "SUMMARY";
+    node.getAttribute ??= name => name === "aria-label" ? node.ariaLabel ?? null : name === "aria-disabled" ? node.ariaDisabled ?? null : null;
+    node.scrollIntoView = () => { node.scrolled = true; };
+    node.getBoundingClientRect = () => node.rect ?? { left: 10, top: 20, width: 80, height: 30 };
+    node.getClientRects = () => node.hidden ? [] : [{}];
+    node.contains = candidate => candidate === node;
+  }
+  return runInNewContext(clickSelectorSource(selector), {
+    document: { querySelectorAll: value => value === selector ? nodes : [] , elementFromPoint: () => node?.hit ?? node },
+    getComputedStyle: target => target.style ?? { display: "block", visibility: "visible", pointerEvents: "auto" },
+    innerWidth: 1024,
+    innerHeight: 768,
+  });
+}
+
+test("click-selector resolves exactly one real, visible, unoccluded pointer target", () => {
+  const button = { tagName: "BUTTON", innerText: "Save", disabled: false, style: { display: "block", visibility: "visible", pointerEvents: "auto" } };
+  const target = runClickSelector("#save", [button]);
+  assert.equal(target.x, 50);
+  assert.equal(target.y, 35);
+  assert.equal(target.label, "Save");
+  assert.equal(button.scrolled, true);
+});
+
+test("click-selector refuses ambiguous, disabled, hidden, offscreen, occluded or noninteractive targets", () => {
+  const makeButton = () => ({ tagName: "BUTTON", disabled: false, style: { display: "block", visibility: "visible", pointerEvents: "auto" } });
+  assert.throws(() => runClickSelector("#save", [makeButton(), makeButton()]), /exactly one/);
+  const disabled = makeButton(); disabled.disabled = true;
+  assert.throws(() => runClickSelector("#save", [disabled]), /disabled/);
+  const hidden = makeButton(); hidden.hidden = true;
+  assert.throws(() => runClickSelector("#save", [hidden]), /hidden/);
+  const offscreen = makeButton(); offscreen.rect = { left: -40, top: 0, width: 20, height: 20 };
+  assert.throws(() => runClickSelector("#save", [offscreen]), /outside the visible viewport/);
+  const occluded = makeButton(); occluded.hit = {};
+  assert.throws(() => runClickSelector("#save", [occluded]), /occluded/);
+  const noninteractive = { tagName: "DIV" };
+  assert.throws(() => runClickSelector("#target", [noninteractive]), /requires a button/);
 });

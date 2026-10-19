@@ -85,11 +85,180 @@ export function waitForFunctionSource(predicate, timeout) {
   })`;
 }
 
+export function touchEmulationParameters(mobile) {
+  return mobile ? { enabled: true, maxTouchPoints: 1 } : { enabled: false };
+}
+
+/** Create a bounded native-value edit for a single DOM control and dispatch the
+ * input/change events used by controlled UI frameworks such as React. */
+export function controlValueSource(opcode, selector, value) {
+  if (!new Set(["fill", "select"]).has(opcode)) throw new TypeError(`Unsupported control value action: ${opcode}`);
+  if (typeof selector !== "string" || !selector.trim() || selector.length > 500) throw new TypeError("Control selector must be a nonempty CSS selector of at most 500 characters");
+  if (typeof value !== "string" || value.length > 2_000) throw new TypeError("Control value must be text of at most 2,000 characters");
+  return `(()=>{
+    const selector=${JSON.stringify(selector)};
+    const value=${JSON.stringify(value)};
+    const node=document.querySelector(selector);
+    if(!node) throw Error('No control matches selector '+selector);
+    const expected=${JSON.stringify(opcode)};
+    const input=node instanceof window.HTMLInputElement || node instanceof window.HTMLTextAreaElement;
+    const select=node instanceof window.HTMLSelectElement;
+    if(expected==='fill' && (!input || (node instanceof window.HTMLInputElement && ['checkbox','radio','file','button','submit','reset'].includes(node.type)))) throw Error('fill requires a text, date, or number input/textarea');
+    if(expected==='select' && !select) throw Error('select requires a select element');
+    if(select && !Array.from(node.options).some(option=>option.value===value)) throw Error('No select option has value '+value);
+    const descriptor=Object.getOwnPropertyDescriptor(Object.getPrototypeOf(node),'value');
+    if(typeof descriptor?.set!=='function') throw Error('Control has no native value setter');
+    node.focus();
+    descriptor.set.call(node,value);
+    node.dispatchEvent(new Event('input',{bubbles:true}));
+    node.dispatchEvent(new Event('change',{bubbles:true}));
+    return {selector,value:node.value,tagName:node.tagName.toLowerCase(),action:expected};
+  })()`;
+}
+
+/** Resolve one visible, enabled, unoccluded pointer target by exact CSS selector. */
+export function clickSelectorSource(selector) {
+  if (typeof selector !== "string" || !selector.trim() || selector.length > 500) {
+    throw new TypeError("Click selector must be a nonempty CSS selector of at most 500 characters");
+  }
+  return `(()=>{
+    const selector=${JSON.stringify(selector)};
+    const nodes=[...document.querySelectorAll(selector)];
+    if(nodes.length!==1) throw Error('click-selector must match exactly one element; found '+nodes.length);
+    const node=nodes[0];
+    if(!node.matches('button,summary,a[href],[role=button],[role=link]')) throw Error('click-selector requires a button, summary, link, or button/link role');
+    if(node.disabled || node.getAttribute('aria-disabled')==='true') throw Error('click-selector target is disabled');
+    node.scrollIntoView({block:'center',inline:'center'});
+    const rect=node.getBoundingClientRect();
+    const style=getComputedStyle(node);
+    if(rect.width<=0 || rect.height<=0 || style.display==='none' || style.visibility==='hidden' || style.pointerEvents==='none' || !node.getClientRects().length) throw Error('click-selector target is hidden or has no hit area');
+    const x=Math.round(rect.left+rect.width/2), y=Math.round(rect.top+rect.height/2);
+    if(x<0 || y<0 || x>=innerWidth || y>=innerHeight) throw Error('click-selector target is outside the visible viewport');
+    const hit=document.elementFromPoint(x,y);
+    if(hit!==node && !node.contains(hit)) throw Error('click-selector target is occluded by another element');
+    return {x,y,label:(node.getAttribute('aria-label')||node.innerText||node.textContent||'').trim(),tagName:node.tagName.toLowerCase()};
+  })()`;
+}
+
+/** Return only targets owned by a scenario's isolated browser context. A popup
+ * is specifically a page opened directly by that context's scenario page. */
+export function scenarioTargetSnapshot(targetInfos, browserContextId, openerTargetId) {
+  if (!Array.isArray(targetInfos) || typeof browserContextId !== "string" || !browserContextId
+    || typeof openerTargetId !== "string" || !openerTargetId) {
+    throw new TypeError("Scenario target inventory requires target info, a browser context id, and an opener target id");
+  }
+  const targets = targetInfos.filter((target) => target?.browserContextId === browserContextId).map((target) => ({
+    targetId: String(target.targetId ?? ""),
+    type: String(target.type ?? ""),
+    url: String(target.url ?? ""),
+    title: String(target.title ?? ""),
+    openerId: typeof target.openerId === "string" ? target.openerId : null,
+    isScenarioPopup: target.type === "page" && target.targetId !== openerTargetId && target.openerId === openerTargetId,
+  }));
+  return {
+    browserContextId,
+    openerTargetId,
+    targets,
+    popups: targets.filter((target) => target.isScenarioPopup),
+  };
+}
+
+export function normalizeExpectedPopupOrigin(value) {
+  if (typeof value !== "string" || !value.trim()) throw new TypeError("Expected popup origin is required");
+  let url;
+  try { url = new URL(value); }
+  catch { throw new TypeError(`Invalid expected popup origin: ${value}`); }
+  const secureExternal = url.protocol === "https:";
+  const isolatedLoopback = url.protocol === "http:" && ["127.0.0.1", "localhost"].includes(url.hostname);
+  if ((!secureExternal && !isolatedLoopback) || !url.hostname || url.username || url.password
+    || url.pathname !== "/" || url.search || url.hash) {
+    throw new TypeError("Expected popup origin must be HTTPS or plain HTTP on 127.0.0.1/localhost");
+  }
+  return url.origin;
+}
+
+export function findScenarioPopupForOrigin(snapshot, expectedOrigin) {
+  const origin = normalizeExpectedPopupOrigin(expectedOrigin);
+  return snapshot.popups.find((target) => {
+    try { return new URL(target.url).origin === origin; }
+    catch { return false; }
+  }) ?? null;
+}
+
+export function findNewScenarioPageForOrigin(snapshot, expectedOrigin, existingTargetIds) {
+  const origin = normalizeExpectedPopupOrigin(expectedOrigin);
+  if (!(existingTargetIds instanceof Set)) throw new TypeError("Popup navigation must follow a target inventory captured before the click");
+  const matches = snapshot.targets.filter((target) => {
+    if (target.type !== "page" || target.targetId === snapshot.openerTargetId || existingTargetIds.has(target.targetId)) return false;
+    try { return new URL(target.url).origin === origin; }
+    catch { return false; }
+  });
+  if (matches.length > 1) throw new TypeError(`Multiple new scenario pages opened at ${origin}`);
+  return matches[0] ?? null;
+}
+
+/** Resolve a close request only for a popup previously observed in this
+ * scenario and still owned by its isolated context and opener page. */
+export function assertScenarioPopupClosable(snapshot, targetId, observedPopupIds) {
+  if (typeof targetId !== "string" || !targetId || targetId.length > 256) {
+    throw new TypeError("Closing a scenario popup requires an exact target id");
+  }
+  if (!(observedPopupIds instanceof Set) || !observedPopupIds.has(targetId)) {
+    throw new TypeError("Target was not previously observed as a scenario-created popup");
+  }
+  const target = snapshot.targets.find((candidate) => candidate.targetId === targetId
+    && candidate.type === "page" && candidate.targetId !== snapshot.openerTargetId);
+  if (!target) throw new TypeError("Target is no longer an owned scenario-created page");
+  return target;
+}
+
+export function assertScenarioPopupAtOriginClosable(snapshot, expectedOrigin, observedPopupIds) {
+  const origin = normalizeExpectedPopupOrigin(expectedOrigin);
+  const matches = snapshot.targets.filter((target) => target.type === "page" && target.targetId !== snapshot.openerTargetId && observedPopupIds instanceof Set && observedPopupIds.has(target.targetId) && (() => {
+    try { return new URL(target.url).origin === origin; }
+    catch { return false; }
+  })());
+  if (!matches.length) throw new TypeError(`No observed scenario-created page is currently open at ${origin}`);
+  if (matches.length > 1) throw new TypeError(`Multiple observed scenario pages are open at ${origin}; close one by exact target id`);
+  return assertScenarioPopupClosable(snapshot, matches[0].targetId, observedPopupIds);
+}
+
 function compact(value) {
   if (typeof value === "string" && value.length > 2_000) return `${value.slice(0, 2_000)}…`;
   const encoded = JSON.stringify(value);
   if (encoded && encoded.length > 8_000) return { truncated: true, preview: encoded.slice(0, 8_000) };
   return value;
+}
+
+export function normalizeLoopbackOrigin(value) {
+  if (typeof value !== "string" || !value.trim()) throw new InfrastructureFailure("A declared loopback preview origin is required for browser navigation");
+  let url;
+  try { url = new URL(value); }
+  catch { throw new InfrastructureFailure(`Invalid preview origin: ${value}`); }
+  if (url.protocol !== "http:" || !["127.0.0.1", "localhost"].includes(url.hostname)
+    || url.username || url.password || url.pathname !== "/" || url.search || url.hash) {
+    throw new InfrastructureFailure(`Preview origin must be a plain HTTP loopback origin: ${value}`);
+  }
+  return url.origin;
+}
+
+export function assertScenarioOrigin(operations, origin) {
+  const navigations = operations.filter((operation) => Array.isArray(operation) && (
+    operation[0] === "navigate"
+    || (operation[0] === "open" && operation.some((value) => typeof value === "string" && /^https?:\/\//i.test(value)))
+  ));
+  if (navigations.length === 0) return origin ? normalizeLoopbackOrigin(origin) : null;
+  const expected = normalizeLoopbackOrigin(origin);
+  for (const operation of navigations) {
+    const urlValue = operation[0] === "navigate" ? operation[2] : operation.find((value) => typeof value === "string" && /^https?:\/\//i.test(value));
+    let url;
+    try { url = new URL(String(urlValue ?? "")); }
+    catch { throw new InfrastructureFailure(`Scenario navigation has an invalid URL: ${String(urlValue)}`); }
+    if (!["127.0.0.1", "localhost"].includes(url.hostname) || url.origin !== expected) {
+      throw new InfrastructureFailure(`Scenario navigation origin ${url.origin} does not match its isolated preview origin ${expected}`);
+    }
+  }
+  return expected;
 }
 
 function parseArguments(argv) {
@@ -104,6 +273,12 @@ function parseArguments(argv) {
   }
   for (const required of ["endpoint-file", "scenario", "output"]) {
     if (!values[required]) throw new InfrastructureFailure(`Missing --${required}`);
+  }
+  if (values["source-commit-sha"] && !/^[a-f0-9]{40}$/i.test(values["source-commit-sha"])) {
+    throw new InfrastructureFailure("Source commit must be a full 40-character Git SHA");
+  }
+  if (values["source-tree-clean"] !== undefined && !["true", "false"].includes(values["source-tree-clean"])) {
+    throw new InfrastructureFailure("Source tree cleanliness must be true or false");
   }
   return values;
 }
@@ -130,7 +305,9 @@ async function readScenario(path, origin) {
     if (value && typeof value === "object") return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, replace(item)]));
     return value;
   };
-  return { bytes, input: parsed, operations: replace(operations) };
+  const replacedOperations = replace(operations);
+  assertScenarioOrigin(replacedOperations, origin);
+  return { bytes, input: parsed, operations: replacedOperations };
 }
 
 class CdpSocket {
@@ -238,7 +415,7 @@ function safeScreenshotPath(output, requested) {
   return target;
 }
 
-class FastCdpCampaign {
+export class FastCdpCampaign {
   constructor(socket, output) {
     this.socket = socket;
     this.output = resolve(output);
@@ -352,7 +529,7 @@ class FastCdpCampaign {
     await this.socket.call("Browser.setDownloadBehavior", { behavior: "deny", browserContextId });
     const { targetId } = await this.socket.call("Target.createTarget", { url: "about:blank", browserContextId });
     const { sessionId } = await this.socket.call("Target.attachToTarget", { targetId, flatten: true });
-    const context = { name, browserContextId, targetId, sessionId, mouse: { x: 0, y: 0, button: "none", buttons: 0 } };
+    const context = { name, browserContextId, targetId, sessionId, mobile: false, observedPopupIds: new Set(), targetIdsBeforeClick: new Set(), mouse: { x: 0, y: 0, button: "none", buttons: 0 } };
     this.contexts.set(name, context);
     this.sessions.set(sessionId, name);
     await Promise.all([
@@ -384,6 +561,33 @@ class FastCdpCampaign {
     const timeout = Number(deadlineMs);
     if (!Number.isFinite(timeout) || timeout < 100 || timeout > 120_000) throw new InfrastructureFailure(`Invalid wait deadline: ${deadlineMs}`);
     return waitAcrossNavigation((source, remaining) => this.socket.evaluate(source, context.sessionId, { deadlineMs: remaining }), predicate, timeout);
+  }
+
+  async scenarioTargets(context, { recordPopups = true } = {}) {
+    const { targetInfos = [] } = await this.socket.call("Target.getTargets");
+    const snapshot = scenarioTargetSnapshot(targetInfos, context.browserContextId, context.targetId);
+    if (recordPopups) for (const popup of snapshot.popups) context.observedPopupIds.add(popup.targetId);
+    return snapshot;
+  }
+
+  async waitForScenarioPopup(context, expectedOrigin, deadlineMs = 10_000) {
+    const origin = normalizeExpectedPopupOrigin(expectedOrigin);
+    const timeout = Number(deadlineMs);
+    if (!Number.isFinite(timeout) || timeout < 100 || timeout > 30_000) {
+      throw new InfrastructureFailure(`Invalid popup wait deadline: ${deadlineMs}`);
+    }
+    const deadline = performance.now() + timeout;
+    for (;;) {
+      const snapshot = await this.scenarioTargets(context, { recordPopups: false });
+      const popup = findNewScenarioPageForOrigin(snapshot, origin, context.targetIdsBeforeClick);
+      if (popup) {
+        context.observedPopupIds.add(popup.targetId);
+        return { ...popup, scenarioCreated: true };
+      }
+      const remaining = deadline - performance.now();
+      if (remaining <= 0) throw new ProductFailure(`No scenario-created popup opened at ${origin}`);
+      await new Promise((resolvePromise) => setTimeout(resolvePromise, Math.min(100, remaining)));
+    }
   }
 
   async dispatchMouse(context, type, x, y, button = "none", buttons = 0, clickCount = 0) {
@@ -552,14 +756,45 @@ class FastCdpCampaign {
     if (opcode === "viewport") {
       const width = Number(args[1]);
       const height = Number(args[2]);
+      const mobile = args[3] === "mobile";
       if (!Number.isInteger(width) || !Number.isInteger(height) || width < 320 || width > 4_096 || height < 320 || height > 4_096) {
         throw new InfrastructureFailure(`Invalid viewport: ${args[1]}x${args[2]}`);
       }
-      await this.socket.call("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: false }, context.sessionId);
-      return { width, height, deviceScaleFactor: 1 };
+      await this.socket.call("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile }, context.sessionId);
+      await this.socket.call("Emulation.setTouchEmulationEnabled", touchEmulationParameters(mobile), context.sessionId);
+      context.mobile = mobile;
+      return { width, height, deviceScaleFactor: 1, mobile };
     }
     if (opcode === "wait") return this.waitForFunction(context, args[1], args[2]);
+    if (opcode === "target-list") {
+      const snapshot = await this.scenarioTargets(context, { recordPopups: false });
+      context.targetIdsBeforeClick = new Set(snapshot.targets.map((target) => target.targetId));
+      return snapshot;
+    }
+    if (opcode === "target-wait") return this.waitForScenarioPopup(context, args[1], args[2]);
+    if (opcode === "target-close-created") {
+      const targetId = String(args[1] ?? "");
+      const snapshot = await this.scenarioTargets(context, { recordPopups: false });
+      const target = assertScenarioPopupClosable(snapshot, targetId, context.observedPopupIds);
+      const result = await this.socket.call("Target.closeTarget", { targetId: target.targetId });
+      if (result.success !== true) throw new ProductFailure(`Browser did not close scenario popup ${target.targetId}`);
+      context.observedPopupIds.delete(target.targetId);
+      return { targetId: target.targetId, url: target.url, closed: true };
+    }
+    if (opcode === "target-close-origin") {
+      const origin = normalizeExpectedPopupOrigin(String(args[1] ?? ""));
+      const snapshot = await this.scenarioTargets(context, { recordPopups: false });
+      const target = assertScenarioPopupAtOriginClosable(snapshot, origin, context.observedPopupIds);
+      const result = await this.socket.call("Target.closeTarget", { targetId: target.targetId });
+      if (result.success !== true) throw new ProductFailure(`Browser did not close scenario popup ${target.targetId}`);
+      context.observedPopupIds.delete(target.targetId);
+      return { targetId: target.targetId, url: target.url, closed: true };
+    }
     if (opcode === "eval") return compact(await this.socket.evaluate(String(args[1] ?? ""), context.sessionId, { userGesture: true }));
+    if (opcode === "fill" || opcode === "select") {
+      const source = controlValueSource(opcode, args[1], args[2]);
+      return compact(await this.socket.evaluate(source, context.sessionId, { userGesture: true }));
+    }
     if (opcode === "key") {
       const definitions = {
         ArrowLeft: { key: "ArrowLeft", code: "ArrowLeft", virtualKeyCode: 37 },
@@ -621,6 +856,33 @@ class FastCdpCampaign {
       return { x: Number(args[1] ?? context.mouse.x), y: Number(args[2] ?? context.mouse.y), button };
     }
     if (opcode === "find") return this.clickAccessible(context, args.slice(1));
+    if (opcode === "click-selector") {
+      if (context.mobile) throw new InfrastructureFailure("click-selector is reserved for a mouse viewport; use tap in an explicitly emulated touch viewport");
+      const selector = String(args[1] ?? "");
+      const count = Number(args[2] ?? 1);
+      if (!Number.isInteger(count) || count < 1 || count > 3) throw new InfrastructureFailure("click-selector count must be an integer between 1 and 3");
+      const target = await this.socket.evaluate(clickSelectorSource(selector), context.sessionId);
+      for (let clickIndex = 0; clickIndex < count; clickIndex += 1) {
+        await this.dispatchMouse(context, "mouseMoved", target.x, target.y, "none", 0);
+        await this.dispatchMouse(context, "mousePressed", target.x, target.y, "left", 1, 1);
+        await this.dispatchMouse(context, "mouseReleased", target.x, target.y, "left", 0, 1);
+      }
+      return { selector, count, ...target, method: "Input.dispatchMouseEvent" };
+    }
+    if (opcode === "tap") {
+      if (!context.mobile) throw new InfrastructureFailure("tap is reserved for an explicitly emulated mobile/touch viewport");
+      const selector = String(args[1] ?? "");
+      const count = Number(args[2] ?? 1);
+      if (!selector.trim() || selector.length > 500) throw new InfrastructureFailure("tap requires an exact CSS selector of at most 500 characters");
+      if (!Number.isInteger(count) || count < 1 || count > 3) throw new InfrastructureFailure("tap count must be an integer between 1 and 3");
+      const target = await this.socket.evaluate(`(()=>{const selector=${JSON.stringify(selector)};const nodes=[...document.querySelectorAll(selector)];if(nodes.length!==1)throw Error('tap selector must match exactly one element; found '+nodes.length);const node=nodes[0];const style=getComputedStyle(node);if(node.disabled||style.display==='none'||style.visibility==='hidden'||!node.getClientRects().length)throw Error('tap target is hidden or disabled');node.scrollIntoView({block:'center',inline:'center'});const rect=node.getBoundingClientRect();if(rect.width<=0||rect.height<=0)throw Error('tap target has no visible box');return{x:Math.round(rect.left+rect.width/2),y:Math.round(rect.top+rect.height/2),label:(node.getAttribute('aria-label')||node.innerText||node.textContent||'').trim()}})()`, context.sessionId);
+      if (target.x < 0 || target.y < 0) throw new ProductFailure("tap target is outside the visible viewport");
+      for (let tapIndex = 0; tapIndex < count; tapIndex += 1) {
+        await this.socket.call("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ id: 1, x: target.x, y: target.y, radiusX: 2, radiusY: 2, force: 1 }] }, context.sessionId);
+        await this.socket.call("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }, context.sessionId);
+      }
+      return { selector, count, x: target.x, y: target.y, label: target.label, method: "Input.dispatchTouchEvent" };
+    }
     if (opcode === "drag" && args[1] === "--from") {
       const fromIndex = args.indexOf("--from");
       const toIndex = args.indexOf("--to");
@@ -743,6 +1005,7 @@ async function main() {
   let scenarioSha256 = null;
   try {
     const scenario = await readScenario(resolve(options.scenario), options.origin);
+    const previewOrigin = assertScenarioOrigin(scenario.operations, options.origin);
     scenarioSha256 = sha256(scenario.bytes);
     operations = scenario.operations;
     sourceHashes = await hashSourceFiles(options.scenario);
@@ -770,7 +1033,9 @@ async function main() {
       browserVersion,
       browserCommandLine,
       endpoint: { host: "127.0.0.1", port },
-      origin: options.origin ?? null,
+      origin: previewOrigin,
+      sourceCommitSha: options["source-commit-sha"] ?? null,
+      sourceTreeClean: options["source-tree-clean"] === "true",
       sourceHashes,
       scenarioSha256,
     }, null, 2)}\n`);
@@ -803,6 +1068,9 @@ async function main() {
     completedAt: new Date().toISOString(),
     node: process.version,
     browserVersion,
+    sourceCommitSha: options["source-commit-sha"] ?? null,
+    origin: options.origin ? normalizeLoopbackOrigin(options.origin) : null,
+    sourceTreeClean: options["source-tree-clean"] === "true",
     sourceHashes,
     scenarioSha256,
     plannedOperations: operations.length,

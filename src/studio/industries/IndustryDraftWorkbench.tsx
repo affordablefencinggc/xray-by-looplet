@@ -6,6 +6,8 @@ import { HvacDraftPanel } from './hvac/HvacDraftPanel';
 import { ductFormSchema, createEmptyDuctForm } from './hvac/ductForm';
 import { QuantityDraftPanel } from './quantity-surveying/QuantityDraftPanel';
 import { quantityFormSchema, createEmptyQuantityForm } from './quantity-surveying/quantityForm';
+import { ResidentialBuildingDraftPanel } from './residential-building/ResidentialBuildingDraftPanel';
+import { residentialBuildingFormSchema, createEmptyResidentialBuildingForm } from './residential-building/residentialBuildingForm';
 import { industrySourceRecordsFrom } from './sourceBinding.ts';
 import type { IndustryDraftId } from './draftStorage';
 import './industryDrafts.css';
@@ -30,19 +32,21 @@ export function IndustryDraftWorkbench({ projectId, documents, activeDocumentId,
     () => industrySourceRecordsFrom({ projectId, documents, activeDocumentId, activeSheet, calibrations }),
     [projectId, documents, activeDocumentId, activeSheet, calibrations],
   );
-  return <details className="industry-workbench">
-    <summary>Industry worksheets <span>Roofing, duct material and quantity classification</span></summary>
+  return <details className="industry-workbench" data-topic-proof-surface="RBL.LAY.004">
+    <summary aria-label="Industry worksheets" data-topic-control-id="RBL.TOP.004.WORKSHEET.TOGGLE">Industry worksheets <span>Roofing, duct material, quantity classification and residential building stages</span></summary>
     <div className="industry-workbench-body">
       <label className="industry-picker">Worksheet
-        <select value={industry} onChange={event => setIndustry(event.target.value as IndustryDraftId)}>
+        <select value={industry} onChange={event => setIndustry(event.target.value as IndustryDraftId)} aria-label="Industry worksheet" data-topic-control-id="RBL.TOP.004.WORKSHEET.SELECT">
           <option value="roofing">Roofing areas</option>
           <option value="hvac">HVAC duct material</option>
           <option value="quantity-surveying">Quantity classification</option>
+          <option value="residential-building">Residential building — underground services (RBL.TOP.004)</option>
         </select>
       </label>
       {industry === 'roofing' && <IndustryDraftHost key={`${projectId}:roofing`} projectId={projectId} industry="roofing" schema={roofFormSchema} createEmpty={createEmptyRoofForm} Panel={RoofingDraftPanel} {...records} />}
       {industry === 'hvac' && <IndustryDraftHost key={`${projectId}:hvac`} projectId={projectId} industry="hvac" schema={ductFormSchema} createEmpty={createEmptyDuctForm} Panel={HvacDraftPanel} {...records} />}
       {industry === 'quantity-surveying' && <IndustryDraftHost key={`${projectId}:quantity-surveying`} projectId={projectId} industry="quantity-surveying" schema={quantityFormSchema} createEmpty={createEmptyQuantityForm} Panel={QuantityDraftPanel} {...records} />}
+      {industry === 'residential-building' && <IndustryDraftHost key={`${projectId}:residential-building`} projectId={projectId} industry="residential-building" schema={residentialBuildingFormSchema} createEmpty={createEmptyResidentialBuildingForm} Panel={ResidentialBuildingDraftPanel} {...records} />}
     </div>
   </details>;
 }

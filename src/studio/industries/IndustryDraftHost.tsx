@@ -67,9 +67,9 @@ export function IndustryDraftHost<T extends Record<string, unknown>>({ projectId
     link.href = url; link.download = `${industry}-draft-inputs.json`; link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
-  return <div className="industry-draft-host" data-draft-industry={industry} data-draft-save={error ? 'error' : pending ? 'saving' : value ? 'saved' : 'loading'}>
-    {error && <div className="industry-error" role="alert"><p>{error}</p>{value && <button type="button" onClick={downloadInputs}>Download unsaved inputs</button>}</div>}
-    {value ? <><Panel value={value} onChange={change} disabled={!!error} source={source} /><p className="industry-note" role="status">{pending ? 'Saving draft inputs…' : error ? 'Draft inputs are not saved.' : current.current.revision ? 'Draft inputs saved on this device for this project.' : 'Inputs will be saved on this device for this project.'}</p></>
+  return <div className="industry-draft-host" data-topic-proof-surface="RBL.LAY.004.ERROR-RECOVERY" data-draft-industry={industry} data-draft-save={error ? 'error' : pending ? 'saving' : value ? 'saved' : 'loading'}>
+    {error && <div className="industry-error" role="alert"><p>{error}</p>{value && <button type="button" data-topic-control-id="CORE.ACT.003.CTRL" onClick={downloadInputs}>Download unsaved inputs</button>}</div>}
+    {value ? <><Panel value={value} onChange={change} disabled={!!error} source={source} projectSources={sources} /><p className="industry-note" role="status">{pending ? 'Saving draft inputs…' : error ? 'Draft inputs are not saved.' : current.current.revision ? 'Draft inputs saved on this device for this project.' : 'Inputs will be saved on this device for this project.'}</p></>
       : !error && <p role="status">Opening draft inputs…</p>}
   </div>;
 }

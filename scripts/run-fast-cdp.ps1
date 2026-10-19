@@ -168,6 +168,11 @@ if (-not (Test-Path -LiteralPath $scenarioFull -PathType Leaf)) { throw "Scenari
 if (-not (Test-Path -LiteralPath $workspaceFull -PathType Container)) { throw "Workspace not found: $workspaceFull" }
 if (-not (Test-Path -LiteralPath $chromeFull -PathType Leaf)) { throw "Chrome not found: $chromeFull" }
 if (Test-Path -LiteralPath $outputFull) { throw "Output already exists; historical evidence will not be overwritten: $outputFull" }
+$sourceCommitSha = (& git -C $workspaceFull rev-parse HEAD 2>$null | Out-String).Trim()
+if ($LASTEXITCODE -ne 0 -or $sourceCommitSha -notmatch '^[a-fA-F0-9]{40}$') { throw "Could not identify the source commit for $workspaceFull." }
+$sourceStatus = @(& git -C $workspaceFull status --porcelain=v1 --untracked-files=all 2>$null)
+if ($LASTEXITCODE -ne 0) { throw "Could not verify the source worktree state for $workspaceFull." }
+$sourceTreeClean = [string]::IsNullOrWhiteSpace(($sourceStatus -join "`n"))
 New-Item -ItemType Directory -Path $outputFull | Out-Null
 
 $previewUri = [uri]"http://127.0.0.1:$PreviewPort/"
@@ -258,7 +263,7 @@ try {
   @([string]$CdpPort, $websocket.AbsolutePath) | Set-Content -LiteralPath $endpointFile -Encoding ASCII
 
   $executionHost = if ($AllowLocalExecution) { ([Net.Dns]::GetHostName() -split '\.')[0].Trim().ToLowerInvariant() } else { 'dans1' }
-  & $Node (Join-Path $PSScriptRoot 'fast-cdp.mjs') --execution-host $executionHost --endpoint-file $endpointFile --scenario $scenarioFull --output $outputFull --origin $previewUri.AbsoluteUri --run-id $RunId --close-browser true
+  & $Node (Join-Path $PSScriptRoot 'fast-cdp.mjs') --execution-host $executionHost --endpoint-file $endpointFile --scenario $scenarioFull --output $outputFull --origin $previewUri.AbsoluteUri --run-id $RunId --close-browser true --source-commit-sha $sourceCommitSha --source-tree-clean ([string]$sourceTreeClean).ToLowerInvariant()
   $nodeExitCode = $LASTEXITCODE
   if ($nodeExitCode -ne 0) { throw "Fast CDP runner exited with code $nodeExitCode." }
 } catch {
@@ -296,6 +301,8 @@ try {
     startedAt = $startedAt.ToString('o')
     completedAt = [DateTime]::UtcNow.ToString('o')
     workspace = $workspaceFull
+    sourceCommitSha = $sourceCommitSha
+    sourceTreeClean = $sourceTreeClean
     scenario = $scenarioFull
     output = $outputFull
     preview = @{ uri = $previewUri.AbsoluteUri; mode = $PreviewMode; existing = [bool]$UseExistingPreview; rootPid = $previewRootPid }

@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { parseIndustryDraftLibrary, updateIndustryDraft } from './draftStorage.ts';
+import { createEmptyResidentialBuildingForm } from './residential-building/residentialBuildingForm.ts';
 
 test('drafts merge by industry while stale edits to the same form are rejected', () => {
   const roof = updateIndustryDraft(null, 'job-a', 'roofing', 0, { area: '80' });
@@ -11,6 +12,11 @@ test('drafts merge by industry while stale edits to the same form are rejected',
   assert.equal(revised.drafts.roofing?.revision, 2);
   assert.throws(() => updateIndustryDraft(JSON.stringify(revised), 'job-a', 'roofing', 1, { area: 'old' }, revised.generation ?? null), /another window/);
   assert.equal(roof.drafts.roofing?.form.area, '80');
+  const residential = updateIndustryDraft(JSON.stringify(revised), 'job-a', 'residential-building', 0, createEmptyResidentialBuildingForm(), revised.generation ?? null);
+  assert.deepEqual(residential.drafts.roofing, revised.drafts.roofing);
+  assert.deepEqual(residential.drafts.hvac, revised.drafts.hvac);
+  assert.deepEqual(parseIndustryDraftLibrary(JSON.stringify(residential), 'job-a').drafts['residential-building']?.form, createEmptyResidentialBuildingForm());
+  assert.throws(() => parseIndustryDraftLibrary(JSON.stringify(residential), 'job-b'), /another project/);
 });
 
 test('foreign, malformed and overflowing draft revisions cannot be silently replaced', () => {

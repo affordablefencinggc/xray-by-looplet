@@ -65,10 +65,10 @@ export const DISCIPLINES: Discipline[] = [
   },
   {
     id: "building",
-    label: "Building",
+    label: "Residential building code",
     audience: "Builders & Contractors",
     packId: "shed",
-    blurb: "Portal-frame sheds and builder takeoffs — bays, pitch, framing and the bill of materials.",
+    blurb: "Residential building work from decks through low-rise buildings. Code references remain project- and jurisdiction-specific; the linked takeoff pack covers portal-frame sheds.",
     quantityKinds: ["ea", "lm", "m2", "m3", "kg", "t"],
   },
   {

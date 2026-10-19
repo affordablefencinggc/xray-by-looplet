@@ -32,5 +32,7 @@ export type IndustryDraftPanelProps<T> = {
   onChange: (value: T) => void;
   disabled: boolean;
   source: IndustrySourceState;
+  /** Only the active project's hash-addressable sources are passed to a panel. */
+  projectSources?: readonly { id: string; sha256: string; name?: string }[];
   geometryEntities?: readonly IndustryGeometryEntitySource[];
 };
