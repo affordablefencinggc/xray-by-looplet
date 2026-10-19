@@ -748,3 +748,15 @@ Evidence: [SC-04a proof](proof/growth/2026-10-18-audit-to-az/steps/SC-04a.md), [
 - [x] Checkpoint `source-line-overlap-review`, commit `4cdfbf87`. Added source-bound review for positive-length collinear overlap between assigned run/sketch length measurements on the same active project, source revision, sheet, and length item. Unresolved pairs and incomplete scans stay out of relied-upon totals; operators decide whether both are distinct or one should be excluded. Decisions bind to project, source, scope, and geometry identity.
 - Verification: focused tests 60/60; repository and source tests 2,700 passed, 0 failed, 2 skipped; typecheck, development build, and A–Z crosswalk passed. [SC-04h proof](proof/growth/2026-10-18-audit-to-az/steps/SC-04h.md) and its linked evidence contain the details.
 - T-08 remains partial and unchecked: area/count overlap, cross-view reconciliation, broader duplicate patterns, and fresh browser visual proof remain open. No full duplicate-detection or full application completion claim.
+
+## 2026-10-19 — SC-03i assistant active-source scope (completion-index reconciliation)
+
+- [x] Checkpoint `assistant-active-source-tool-scope`, commit `baaf3973`. Governed assistant work now keeps live drawing/model reads and edits tied to the project, selected document, exact bytes, readiness, and selected sheet captured at intake. Source-free illustration and independent references remain available.
+- Verification: focused tests 34/34; full source suite 2,460/2,460; typecheck, changed-file lint, development build, and diff check passed. [SC-03i proof](proof/growth/2026-10-18-audit-to-az/steps/SC-03i-assistant-active-source-tool-scope.md) records the exact boundaries.
+- AF-02 and parent SC-03 remain open. This entry reconciles a previously omitted committed slice; it does not change an A–Z checkbox.
+
+## 2026-10-19 — SC-03j assistant source-result scope boundary
+
+- [x] Checkpoint `assistant-source-result-scope`. Added a synchronous handler-dispatch scope check and a post-receipt scope check. A result saved while source scope changes stays in the audit with a stale-scope event and is withheld from the current assistant turn; successful edits may still advance design revision when the source scope is unchanged.
+- Verification: focused work-packet tests 51/51; full source suite 2,483/2,483 across seven batches; typecheck, changed-file lint, development build, and diff check passed. [SC-03j proof](proof/growth/2026-10-18-audit-to-az/steps/SC-03j-assistant-result-scope-boundary.md) and the evidence directory contain the details.
+- AF-02 and parent SC-03 remain open; the separate `manage_source_sheet` expected-revision binding remains open. No A–Z checkbox was changed and no live provider/browser concurrency is claimed.

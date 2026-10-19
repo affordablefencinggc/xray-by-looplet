@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { createWorkPacket, refreshWorkPacket, packetSourceScopeMatches, assertWorkPacketSourceScope, awaitWorkPacketSourceScope, awaitWorkPacketActionScope, dispatchWorkPacketWithinSourceScope, executeWorkPacketSourceTool, isAssistantActiveSourceTool, checkPacketAction, checkPacketIntegrity, resolveGoverningSource, findingSchema, renderWorkPacket, workPacketSchema, type ProjectSnapshot } from './workPacket.ts';
+import { createWorkPacket, refreshWorkPacket, packetSourceScopeMatches, assertWorkPacketSourceScope, awaitWorkPacketSourceScope, awaitWorkPacketActionScope, dispatchWorkPacketWithinSourceScope, executeWorkPacketSourceTool, persistWorkPacketToolResult, isAssistantActiveSourceTool, checkPacketAction, checkPacketIntegrity, resolveGoverningSource, findingSchema, renderWorkPacket, workPacketSchema, type ProjectSnapshot } from './workPacket.ts';
 import { hashEvent } from './workPacketStore.ts';
 const snapshot: ProjectSnapshot = { projectId: 'p1', projectName: 'Tower A', projectRevision: 1, designRevision: 1, site: null,
   activeDocumentId: 's1', page: 6, activePlanProjectId: 'p1', activePlanSha256: 'a'.repeat(64), documentReadiness: 'ready', activeSourceIdentityReady: true,
@@ -162,15 +162,97 @@ test('a source-bound result is withheld if the active drawing changes while its 
   live = { ...snapshot, activeDocumentId: 's2', activePlanSha256: 'b'.repeat(64),
     sources: [{ ...snapshot.sources[0], id: 's2', sha256: 'b'.repeat(64) }] };
   operation.resolve('synthetic geometry');
-  await assert.rejects(call, /drawing, source identity or sheet changed/);
+  await assert.rejects(call, /active drawing or sheet changed/);
   assert.equal(handlers, 1, 'the call was already in progress, but its result is withheld from the assistant');
+});
+test('source scope is checked at the actual dispatch boundary after the caller resumes', async () => {
+  const packet = createWorkPacket('Read geometry from this drawing', snapshot);
+  const live = { ...snapshot, activeDocumentId: 's2', activePlanSha256: 'b'.repeat(64),
+    sources: [{ ...snapshot.sources[0], id: 's2', sha256: 'b'.repeat(64) }] };
+  let handlers = 0;
+  await assert.rejects(executeWorkPacketSourceTool(packet, 'read_source_geometry', { expectedJobId: 'p1', page: 6 }, async () => {
+    handlers += 1;
+    return 'synthetic geometry';
+  }, () => live), /active drawing or sheet changed/);
+  assert.equal(handlers, 0, 'a source change in the continuation between intent validation and dispatch cannot start the handler');
+});
+test('design edits are also stopped when source scope changes while their handler is running', async () => {
+  const packet = createWorkPacket('Make a draft change for this drawing', snapshot);
+  const operation = deferred<string>();
+  let live = snapshot;
+  let handlers = 0;
+  const call = executeWorkPacketSourceTool(packet, 'draw_architect_elements', { expectedJobId: 'p1' }, () => {
+    handlers += 1;
+    return operation.promise;
+  }, () => live);
+  live = { ...snapshot, page: snapshot.page + 1 };
+  operation.resolve('synthetic draft result');
+  await assert.rejects(call, /active drawing or sheet changed/);
+  assert.equal(handlers, 1, 'the edit had started, but its result is not accepted after source scope changes');
+});
+test('a successful edit may advance design revision without appearing to switch source scope', async () => {
+  const packet = createWorkPacket('Make a draft change for this drawing', snapshot);
+  let live = snapshot;
+  const result = await executeWorkPacketSourceTool(packet, 'draw_architect_elements', { expectedJobId: 'p1' }, async () => {
+    live = { ...snapshot, designRevision: (snapshot.designRevision ?? 0) + 1 };
+    return 'saved draft';
+  }, () => live);
+  assert.equal(result, 'saved draft');
+});
+test('a persisted source-bound result is withheld when scope changes during receipt persistence', async () => {
+  const packet = createWorkPacket('Read geometry from this drawing', snapshot);
+  const receiptWrite = deferred<void>();
+  let live = snapshot;
+  const journal: string[] = [];
+  const call = persistWorkPacketToolResult(packet, 'read_source_geometry', { expectedJobId: 'p1', page: 6 }, async () => {
+    await receiptWrite.promise;
+    journal.push('tool-result');
+    return 'persisted receipt';
+  }, () => live, async (error, current) => {
+    journal.push('tool-result-scope-changed');
+    assert.match(error.message, /active drawing or sheet changed/);
+    assert.equal(current?.activeDocumentId, 's2');
+  });
+  live = { ...snapshot, activeDocumentId: 's2', activePlanSha256: 'b'.repeat(64),
+    sources: [{ ...snapshot.sources[0], id: 's2', sha256: 'b'.repeat(64) }] };
+  receiptWrite.resolve(undefined);
+  await assert.rejects(call, /active drawing or sheet changed/);
+  assert.deepEqual(journal, ['tool-result', 'tool-result-scope-changed'], 'the actual receipt is retained before recording that it is stale for the current selection');
+});
+test('result persistence does not bind independent reference tools to the drawing selection', async () => {
+  const packet = createWorkPacket('Look up an independent reference', snapshot);
+  let snapshotReads = 0;
+  const persisted = await persistWorkPacketToolResult(packet, 'search_reference_catalogue', {}, async () => 'reference receipt', () => {
+    snapshotReads += 1;
+    throw Error('unrelated drawing changed');
+  }, async () => { throw Error('independent reference must not be withheld for drawing scope'); });
+  assert.equal(persisted, 'reference receipt');
+  assert.equal(snapshotReads, 0);
 });
 const scopeChanges: { name: string; apply: (current: ProjectSnapshot) => ProjectSnapshot }[] = [
   { name: 'active project switch', apply: current => ({ ...current, projectId: 'p2' }) },
   { name: 'active document switch', apply: current => ({ ...current, activeDocumentId: 's2' }) },
   { name: 'same-ID source byte replacement', apply: current => ({ ...current, activePlanSha256: 'b'.repeat(64) }) },
   { name: 'sheet switch', apply: current => ({ ...current, page: current.page + 1 }) },
+  { name: 'active plan project binding change', apply: current => ({ ...current, activePlanProjectId: 'p2' }) },
+  { name: 'source readiness loss', apply: current => ({ ...current, activePlanProjectId: null, activePlanSha256: null,
+    documentReadiness: 'loading', activeSourceIdentityReady: false }) },
 ];
+for (const change of scopeChanges) test(`${change.name} during tool-result persistence retains and withholds the source-bound receipt`, async () => {
+  const packet = createWorkPacket('Read geometry from this drawing', snapshot);
+  const receiptWrite = deferred<void>();
+  let live = snapshot;
+  const journal: string[] = [];
+  const call = persistWorkPacketToolResult(packet, 'read_source_geometry', { expectedJobId: 'p1', page: 6 }, async () => {
+    await receiptWrite.promise;
+    journal.push('tool-result');
+    return 'persisted receipt';
+  }, () => live, async () => { journal.push('tool-result-scope-changed'); });
+  live = change.apply(snapshot);
+  receiptWrite.resolve(undefined);
+  await assert.rejects(call, /active drawing or sheet changed/);
+  assert.deepEqual(journal, ['tool-result', 'tool-result-scope-changed']);
+});
 for (const change of scopeChanges) for (const boundary of ['attachment listing', 'checkpoint writing'] as const) {
   test(`${change.name} during ${boundary} blocks model dispatch and records the blocked task`, async () => {
     const packet = createWorkPacket('Inspect this active source', snapshot);
@@ -329,14 +411,21 @@ test('the authority refusal is separable from the packet integrity checks', () =
   const intentScopeGuard = runtime.indexOf('awaitWorkPacketActionScope(');
   const intentWrite = runtime.indexOf("write('tool-intent'", intentScopeGuard);
   const sourceToolDispatch = runtime.indexOf('executeWorkPacketSourceTool(');
-  const toolResultReceipt = runtime.indexOf("await write('tool-result'");
-  assert.ok(intentScopeGuard >= 0 && intentWrite > intentScopeGuard && sourceToolDispatch > intentWrite && toolResultReceipt > sourceToolDispatch,
+  const toolResultReceipt = runtime.indexOf('persistWorkPacketToolResult(packet, tool, args,');
+  const toolResultPersist = runtime.indexOf("write('tool-result'", toolResultReceipt);
+  const staleResultReceipt = runtime.indexOf("write('tool-result-scope-changed'", toolResultReceipt);
+  assert.ok(intentScopeGuard >= 0 && intentWrite > intentScopeGuard && sourceToolDispatch > intentWrite
+    && toolResultReceipt > sourceToolDispatch && toolResultPersist > toolResultReceipt && staleResultReceipt > toolResultPersist,
     'recheck after the durable tool intent, execute under source scope, and only then record a result receipt');
+  assert.match(runtime, /if \(error instanceof WorkPacketSourceScopeChangedError && !error\.toolExecuted\)[\s\S]*?write\('tool-not-executed'/,
+    'a final dispatch-boundary refusal is recorded as not executed, separately from a handler that ran');
   const packetSource = fs.readFileSync(new URL('./workPacket.ts', import.meta.url), 'utf8');
   assert.match(packetSource, /const intent = await pendingIntent;\s*checkPacketAction\(packet, tool, args, readLiveSnapshot\(\)\);/,
     'the helper checks current identity only after the journal intent resolves');
-  assert.match(packetSource, /const result = await execute\(\);\s*if \(isAssistantActiveSourceTool\(packet, tool, args\)\) checkPacketAction\(packet, tool, args, readLiveSnapshot\(\)\);/,
-    'source-bound results are rechecked before they can be returned to the assistant');
+  assert.match(packetSource, /const result = await execute\(\);[\s\S]*?assertWorkPacketSourceScope\(packet, readLiveSnapshot\(\)\);/,
+    'source-bound reads and edits are checked at dispatch and after the handler without rejecting legitimate design revision changes');
+  assert.match(packetSource, /const persisted = await persist\(\);[\s\S]*?assertWorkPacketSourceScope\(packet, currentSnapshot\);[\s\S]*?await onScopeChanged\(scopeError, currentSnapshot\);/,
+    'source-bound results are rechecked after persistence, with stale receipts retained and withheld');
 });
 test('unknown source governance and decision owner allow internal setup and illustrative drafting', () => {
   const p = createWorkPacket('Create an illustrative wireframe in Model', { ...snapshot, sources: [], activeDocumentId: null });

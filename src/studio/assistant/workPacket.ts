@@ -39,7 +39,8 @@ export function packetSourceScopeMatches(packet: WorkPacket, snapshot: ProjectSn
 }
 const packetSourceScopeChangedMessage = 'The active drawing or sheet changed after this assistant task started. Start a fresh task to use the new source.';
 export class WorkPacketSourceScopeChangedError extends Error {
-  constructor() { super(packetSourceScopeChangedMessage); this.name = 'WorkPacketSourceScopeChangedError'; }
+  readonly toolExecuted: boolean;
+  constructor(toolExecuted = false, message = packetSourceScopeChangedMessage) { super(message); this.name = 'WorkPacketSourceScopeChangedError'; this.toolExecuted = toolExecuted; }
 }
 export function assertWorkPacketSourceScope(packet: WorkPacket, snapshot: ProjectSnapshot): void {
   if (!packetSourceScopeMatches(packet, snapshot)) throw new WorkPacketSourceScopeChangedError();
@@ -214,9 +215,46 @@ export async function executeWorkPacketSourceTool<T>(
   execute: () => Promise<T>,
   readLiveSnapshot: () => ProjectSnapshot,
 ): Promise<T> {
+  // The caller resumes from an awaited intent write before reaching this helper. Recheck
+  // synchronously at the actual dispatch boundary so a selection change in that continuation
+  // cannot start work against a source that is no longer active.
+  if (requiresAssistantSourceScope(packet, tool, args)) {
+    try { assertWorkPacketSourceScope(packet, readLiveSnapshot()); }
+    catch (error) { throw new WorkPacketSourceScopeChangedError(false,
+      error instanceof WorkPacketSourceScopeChangedError ? error.message : 'The current project or source scope could not be confirmed before tool execution.'); }
+  }
   const result = await execute();
-  if (isAssistantActiveSourceTool(packet, tool, args)) checkPacketAction(packet, tool, args, readLiveSnapshot());
+  if (requiresAssistantSourceScope(packet, tool, args)) {
+    try { assertWorkPacketSourceScope(packet, readLiveSnapshot()); }
+    catch (error) { throw new WorkPacketSourceScopeChangedError(true,
+      error instanceof WorkPacketSourceScopeChangedError ? error.message : 'The project or source scope could not be confirmed after the tool ran.'); }
+  }
   return result;
+}
+
+/** Keep a persisted tool result from being returned as current-source success after a scope switch. */
+export async function persistWorkPacketToolResult<T>(
+  packet: WorkPacket,
+  tool: string,
+  args: Record<string, unknown>,
+  persist: () => Promise<T>,
+  readLiveSnapshot: () => ProjectSnapshot,
+  onScopeChanged: (error: Error, currentSnapshot: ProjectSnapshot | null) => Promise<void>,
+): Promise<T> {
+  const persisted = await persist();
+  if (!requiresAssistantSourceScope(packet, tool, args)) return persisted;
+
+  let currentSnapshot: ProjectSnapshot | null = null;
+  try {
+    currentSnapshot = readLiveSnapshot();
+    assertWorkPacketSourceScope(packet, currentSnapshot);
+  } catch (error) {
+    const scopeError = error instanceof WorkPacketSourceScopeChangedError ? error
+      : new WorkPacketSourceScopeChangedError(true, 'The project or source scope could not be confirmed while saving the tool result.');
+    await onScopeChanged(scopeError, currentSnapshot);
+    throw scopeError;
+  }
+  return persisted;
 }
 
 /** Compact structured context; full artefacts and receipts remain in the task store. */

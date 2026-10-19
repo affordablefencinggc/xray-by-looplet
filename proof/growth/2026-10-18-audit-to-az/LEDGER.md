@@ -345,3 +345,17 @@ DONE (implementation): positive-length collinear overlap is reviewed only for as
 DONE (machine verification): focused tests pass 60/60; repository and source suite totals 2,700 passed, 0 failed, 2 skipped; typecheck, development build, A–Z crosswalk 12/12 and diff check pass. Exact records: [SC-04h proof](steps/SC-04h.md) and `evidence-sc-04h-overlap-review/`.
 Limits: no fresh browser visual proof; T-08 stays partial and unchecked. Area/count overlap, cross-view reconciliation and broader duplicate patterns remain open. No customer source was used and no engineering/compliance conclusion is claimed.
 Checkpoint: `source-line-overlap-review`, commit `4cdfbf8775db1dee4b071f0f0f5b8af37b83c5b0`; post-commit Jev receipt `C:/Users/danie/.codex/reviews/sc-04h-overlap-review-postcommit-r2-20261019.receipt.json`.
+
+#### SC-03i — Assistant active-source tool scope [verified bounded sub-slice; AF-02 and SC-03 remain open]
+
+DONE (implementation): assistant work packets preserve the intake project's active document, byte hash, readiness, and selected sheet through preparation, permission, and tool execution. Source-free illustrative drafting and independent project attachments remain available.
+DONE (machine evidence): focused work-packet tests 34/34; source suite 2,460/2,460; typecheck, changed-file lint, development build, and diff check passed. Proof: [SC-03i step](steps/SC-03i-assistant-active-source-tool-scope.md) and `proof/growth/2026-10-19-assistant-active-source-tool-gate/evidence/`.
+Limits: synthetic snapshot/deferred-promise proof only; no live provider, customer source, browser journey, or professional sign-off. AF-02 and SC-03 remain open; no A–Z checkbox changed. This ledger entry reconciles an already committed slice omitted from the index.
+Checkpoint: `assistant-active-source-tool-scope`, commit `baaf3973221a7b15a264cf40e0a8cdf2584d125c`.
+
+#### SC-03j — Assistant source-result scope boundary [verified bounded sub-slice; AF-02 and SC-03 remain open]
+
+DONE (implementation): a final synchronous scope check runs at handler dispatch. Source scope is rechecked after the handler and after the result receipt persists. A pre-dispatch refusal is journaled as not executed; if source scope changes while a result receipt is being saved, the true result is preserved with a stale-scope event, the packet is blocked, and the result is withheld from the current assistant turn. These checks compare source scope only, allowing a successful edit to advance design revision without being mislabeled as a source change.
+DONE (machine evidence): focused tests 51/51; full `npm run test:src` totals 2,483 passed, 0 failed, 0 skipped across seven batches; typecheck, changed-file lint, `npm run build:dev`, and diff check exit 0. Proof: [SC-03j step](steps/SC-03j-assistant-result-scope-boundary.md) and `evidence-sc-03j-source-result-race/`.
+Limits: controlled synthetic tests only; no live provider/browser concurrency or customer source. The separate `manage_source_sheet` expected-revision binding remains open. No A–Z checkbox changed.
+Checkpoint: `assistant-source-result-scope`; Jev approved the staged slice. Receipt: `C:/Users/danie/.codex/reviews/sc-03j-assistant-source-result-scope-20261019.receipt.json`. Local commit is pending.

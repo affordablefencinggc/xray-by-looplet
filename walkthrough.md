@@ -1176,3 +1176,17 @@ The attached Project-dialog screenshot still differs from the current source-bou
 - Verification: focused assistant tests 52/52; full source suite 2,440/2,440 across seven batches; typecheck, changed-file lint, non-migrating `npm run build:dev`, and `git diff --check` pass. Evidence logs and exit codes are under `proof/growth/2026-10-19-assistant-source-identity-gate/`.
 - This is synthetic logic proof, not a live provider/browser journey. No customer plan or derived geometry was read. AF-02 and parent SC-03 remain open; no A–Z row changed. No production/native build or deployment is claimed.
 - Step: [SC-03g proof](proof/growth/2026-10-18-audit-to-az/steps/SC-03g-assistant-active-source-identity-gate.md). Checkpoint: `assistant-active-source-identity-gate`.
+
+## 2026-10-19 — SC-03i assistant active-source tool scope
+
+- Governed assistant tasks keep drawing/model reads and edits bound to the project's active document, source bytes, readiness, and selected sheet captured at intake. Source-free illustrative work and independent references remain usable.
+- Verification: focused assistant tests 34/34; full source suite 2,460/2,460; typecheck, changed-file lint, non-migrating development build, and diff check passed.
+- Limits: synthetic logic proof only. No customer plan, live model provider, or browser journey. AF-02 and parent SC-03 remain open; no A–Z checkbox changed.
+- Proof: [SC-03i step](proof/growth/2026-10-18-audit-to-az/steps/SC-03i-assistant-active-source-tool-scope.md) and `proof/growth/2026-10-19-assistant-active-source-tool-gate/evidence/`. Checkpoint `assistant-active-source-tool-scope`, commit `baaf3973221a7b15a264cf40e0a8cdf2584d125c`.
+
+## 2026-10-19 — SC-03j assistant source-result scope boundary
+
+- Added a last synchronous project/source/sheet scope check at handler dispatch and rechecked source scope after handlers and result persistence. Stale scope before execution is recorded as not executed; a persisted result that becomes stale is retained in the audit with a scope-change event and withheld from the assistant as current-source success.
+- Verification: focused work-packet tests 51/51; full source suite 2,483/2,483 across seven batches; typecheck, changed-file lint, development build, and diff check passed.
+- Limits: synthetic deferred-promise proof only. No live provider, customer source, or browser journey. `manage_source_sheet` expected-revision binding remains a separate open issue. AF-02 and parent SC-03 remain open; no A–Z row changed.
+- Proof: [SC-03j step](proof/growth/2026-10-18-audit-to-az/steps/SC-03j-assistant-result-scope-boundary.md) and `proof/growth/2026-10-18-audit-to-az/evidence-sc-03j-source-result-race/`. Checkpoint `assistant-source-result-scope`, pending review/commit.

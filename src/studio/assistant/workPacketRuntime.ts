@@ -3,7 +3,7 @@ import { isConfirmedRejection } from './actionOutcome';
 import { useStudio } from '../store';
 import { loadArchitect } from '../architect/persistence';
 import { isAssistantEditTool } from './skills';
-import { createWorkPacket, refreshWorkPacket, assertWorkPacketSourceScope, awaitWorkPacketSourceScope, awaitWorkPacketActionScope, dispatchWorkPacketWithinSourceScope, executeWorkPacketSourceTool, WorkPacketSourceScopeChangedError, checkPacketAction, checkPacketIntegrity, checkProfessionalAction, renderWorkPacket, type ProjectSnapshot, type WorkPacket } from './workPacket';
+import { createWorkPacket, refreshWorkPacket, assertWorkPacketSourceScope, awaitWorkPacketSourceScope, awaitWorkPacketActionScope, dispatchWorkPacketWithinSourceScope, executeWorkPacketSourceTool, persistWorkPacketToolResult, WorkPacketSourceScopeChangedError, checkPacketAction, checkPacketIntegrity, checkProfessionalAction, renderWorkPacket, type ProjectSnapshot, type WorkPacket } from './workPacket';
 import { listWorkPackets, saveWorkEvent, readWorkEvents, verifyWorkJournal } from './workPacketStore';
 import type { AssistantContent, AssistantRequest, AssistantResponse } from './contract';
 import { ASSISTANT_SYSTEM_INSTRUCTION } from './contract';
@@ -197,6 +197,13 @@ export async function beginGovernedWork(projectId: string, objective: string, in
       let result: ToolResult;
       try { result = await executeWorkPacketSourceTool(packet, tool, args, execute, () => readLiveProjectSnapshot(projectId)); }
       catch (error) {
+        if (error instanceof WorkPacketSourceScopeChangedError && !error.toolExecuted) {
+          packet = { ...packet, state: 'blocked', pendingAction: previousPending,
+            nextAction: 'The active source changed at dispatch. This tool was not executed; start a fresh task for the current drawing or sheet.' };
+          packet.routing = { ...packet.routing!, failure: `${tool} was not executed because its source scope changed.` };
+          await write('tool-not-executed', { tool, reason: error.message, boundary: 'handler-dispatch' });
+          throw error;
+        }
         packet = { ...packet, state: 'blocked', pendingAction: edits ? packet.pendingAction : previousPending,
             nextAction: 'Reconcile current saved state with this attempted action before retrying.' };
         packet.routing = { ...packet.routing!, failure: `${tool} failed; reconcile the actual outcome.` };
@@ -211,7 +218,23 @@ export async function beginGovernedWork(projectId: string, objective: string, in
       if (packet.routing.failure) packet.nextAction = packet.routing.failure;
       else if (routeNext) packet.nextAction = `${routeNext.reason} Next tool: ${routeNext.tool}.`;
       // If this commit fails, durable storage retains the pending intent and the next send refuses.
-      await write('tool-result', { tool, result });
+      // If the result commits but the project/source changes during that write, preserve the true
+      // receipt while withholding it from this turn as current-source success.
+      await persistWorkPacketToolResult(packet, tool, args,
+        () => write('tool-result', { tool, result }),
+        () => readLiveProjectSnapshot(projectId),
+        async (error, currentSnapshot) => {
+          const nextAction = 'The tool result is saved for the source recorded in this task, but the current project/drawing/sheet scope changed or could not be confirmed while it was being saved. The result is not current-source confirmation; inspect the recorded source and reconcile before continuing.';
+          packet = { ...packet, state: 'blocked', nextAction,
+            unresolved: [...new Set([...packet.unresolved, 'Tool result was persisted, but its source scope changed before it could be returned to the assistant.'])] };
+          packet.routing = { ...packet.routing!, failure: `${tool}: source scope changed while saving the tool result.` };
+          await write('tool-result-scope-changed', { tool, reason: error.message, resultPersisted: true,
+            recordedSourceScope: packet.actionSourceScope,
+            currentSourceScope: currentSnapshot ? { projectId: currentSnapshot.projectId,
+              activeDocumentId: currentSnapshot.activeDocumentId, activePlanProjectId: currentSnapshot.activePlanProjectId,
+              activePlanSha256: currentSnapshot.activePlanSha256, page: currentSnapshot.page,
+              documentReadiness: currentSnapshot.documentReadiness } : null });
+        });
       return result;
     },
     async finish(reason: string | null) {
