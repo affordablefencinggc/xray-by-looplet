@@ -1,0 +1,68 @@
+{
+  "utc": "2026-10-19T20:46:54.919086+00:00",
+  "request_sha256": "d57b24aee64a07bcd36be5679700448f4d8a995680695c9613756c533d641f22",
+  "request": {
+    "model": "jev-latest",
+    "questions": {
+      "accuracy": {
+        "type": "choice",
+        "instructions": "Review the exact staged handover and proposed delivery for factual accuracy against the included evidence. Choose exactly one criterion key.",
+        "criteria": {
+          "revise": "At least one factual statement or status count is incorrect.",
+          "insufficient_evidence": "The supplied repository evidence cannot verify the claims.",
+          "approve": "The branch, commits, current A\u2013Z totals, test result, browser limitation, and remaining worktree state are accurately stated."
+        }
+      },
+      "coverage": {
+        "type": "choice",
+        "instructions": "Review whether the exact handover is sufficient for the requested takeover. Choose exactly one criterion key.",
+        "criteria": {
+          "revise": "A material checkout instruction, current-state detail, next action, or limitation is missing.",
+          "insufficient_evidence": "The handover does not provide enough evidence to support a takeover.",
+          "approve": "The exact checkout, completed scope, A\u2013Z position, next residential sequence, and open work are actionable."
+        }
+      },
+      "evidence": {
+        "type": "choice",
+        "instructions": "Check every verification claim against the cited files and command results. Choose exactly one criterion key.",
+        "criteria": {
+          "revise": "A result is overstated, inconsistent, or missing a necessary limitation.",
+          "insufficient_evidence": "The listed evidence is not enough to verify the stated result.",
+          "approve": "The 13/13 focused test, 375/68 counts, HTTP 200 result, and explicit unverified browser UI boundary match the evidence."
+        }
+      },
+      "privacy": {
+        "type": "choice",
+        "instructions": "Review only for unnecessary private or customer material; do not request or disclose customer document contents. Choose exactly one criterion key.",
+        "criteria": {
+          "revise": "The handover contains unnecessary private/customer material.",
+          "insufficient_evidence": "Privacy cannot be assessed from the supplied handover.",
+          "approve": "The handover contains repository/task status only and no customer document contents."
+        }
+      }
+    },
+    "state": {
+      "evidence": {
+        "repository": "C:\\repos\\xray-engine",
+        "branch": "codex/automatic-live-plan-trace-20261017",
+        "startingHead": "1b0b2b14f2cd0589b34e6a30a96224d37dd8d7b5",
+        "applicationCodeCommit": "2f9580f019a5984fa3e0c1bc562be7258aaacf39",
+        "stagedDiffSha256": "562839a063bfb37df415a3a85264850ff43ba586303b6f02a0badc24c93d5499",
+        "handover": "HANDOVER-TAKEOVER-20261020.md",
+        "verification": "proof/growth/2026-10-20-handover-status-refresh/verification.md",
+        "focusedTest": "node --test planning/professional-coverage/audit-crosswalk.test.mjs: 13 passed, 0 failed",
+        "liveRoute": "HTTP 200, X-Ray \u2014 Professional coverage and proof",
+        "counts": "requirements CSV 375; profiles CSV 68; validation JSON 28 categories, 375 requirements, 68 profiles; checklist states 10/98/234/19/1/13/0",
+        "worktree": "Three unrelated tracked modifications and 2665 remaining untracked paths are excluded",
+        "browserLimitation": "Interactive browser count/filter check not completed; shown-count UI remains open",
+        "noPush": true
+      },
+      "exact_handover": "# X-Ray takeover handover \u2014 2026-10-20\n\n## Exact checkout\n\nRepository: C:\\repos\\xray-engine\nBranch: codex/automatic-live-plan-trace-20261017\nApplication-code baseline commit: 2f9580f019a5984fa3e0c1bc562be7258aaacf39\nApplication-code checkpoint: checkpoint: project-inventory-isolation\n\nIn PowerShell, enter this exact working copy and branch:\n\n    Set-Location 'C:\\repos\\xray-engine'\n    git switch codex/automatic-live-plan-trace-20261017\n    git status --short\n\nThe commits are local; this turn did not push them. Do not run a broad reset/clean or stage everything. The checkout is not clean: 3 tracked files are modified (LEDGER.json, LEDGER.md, proof/master-plan.json), and 2,665 untracked entries remain (2,662 under proof/, plus the root path `0`, `eng.traineddata`, and the nested `xray-engine/` directory). Those files were excluded from the checkpoints and need to be reviewed by their owner before they are staged or removed.\n\n## What this checkpoint changed\n\nCommit 2f9580f019a5984fa3e0c1bc562be7258aaacf39 records the project/inventory isolation slice and its proof.\n\n- Removed the fixed example component inventory from app initialization; the replacement inventory factory lives in a test-only fixture.\n- A new project starts with an empty inventory bound to that project's ID and no selected component.\n- Inventory load, save, live store mutation, autosave, and portable backup validation reject a foreign project ID while preserving the previous bytes and blocking unsafe autosave.\n- The former demo reset is now a confirmed action to replace the active project's inventory with an empty, project-bound inventory.\n- The bolt-count source trial saves/switches into its own project before importing the bundled public reference drawing; browser proof checks switching back and forth without cross-project documents or inventory.\n- The Components right rail waits for project hydration and shows a neutral restore state if inventory identity is not valid.\n\nProof note and verification artifacts:\nproof/growth/2026-10-20-project-inventory-isolation/SC-03l/SC-03l-project-inventory-isolation.md\n\nVerification recorded there: typecheck pass; source suite 2,530/2,530 (0 failed, 0 skipped); 73 focused project/inventory/backup tests pass; four review-fix proof cases pass; production build pass; dev UI 22/22, isolated cross-project trial 15/15, built UI 22/22, all with zero browser errors. Desktop and mobile captures were inspected. The user preview on port 8080 remained up.\n\n## A\u2013Z status and what is still open\n\nThe A\u2013Z index is not fully mapped or complete. The last audit found 375 requirements, 28 categories and 68 industry profiles. Crosswalk totals: 53 actionable findings and 5 strengths over 109 positional references (96 direct links, 328 related links), 61 uncovered acceptance gaps, and 29 actionable findings without a direct A\u2013Z link.\n\nThe current checklist's reviewed status register is 10 verified, 98 partial, 234 gap, 19 dependency-blocked, 1 failed, 13 not-assessed, and 0 in-progress. The 10 verified rows are the only checked A\u2013Z items. State coverage is 108/375 (10 verified + 98 partial). XRAY.EXT.001 remains separate. Mapping links describe scope; they are not proof that a capability works. No A\u2013Z checkbox or assessment was changed in the latest checkpoint.\n\nCount verification at handover: the live route returned HTTP 200, and the focused crosswalk test file passed 13/13 checks, including checklist count/state consistency and ID alignment across JSON, CSV and HTML. The source generator derives its shown result denominator from the current requirement list. An interactive browser check of the rendered count and its filters was not completed in this handover, so that UI acceptance remains open; do not claim a displayed-count fix from the source checks alone. Details: `proof/growth/2026-10-20-handover-status-refresh/verification.md`.\n\nStart from these records:\n- proof/growth/2026-10-18-audit-to-az/LEDGER.md\n- proof/growth/2026-10-19-az-parallel-resourcing/foundation-next-wave/AUDIT.md\n- proof/growth/2026-10-19-az-parallel-resourcing/acceptance-reassessment/REPORT.md\n- planning/professional-coverage/audit-crosswalk-relations.mjs\n- public/industry-coverage/catalogue.json and public/industry-coverage/index.html\n\nThe requested industry is Residential Building Code, from decks through low-rise buildings, not a portal-frame shed profile. Work in construction order and keep evidence IDs so a letter/number search locates each stage, setting, tool and issue.\n\nThe next staged construction sequence in the crosswalk is:\n1. AF-41 \u2014 property boundary, survey/elevation review and setout.\n2. AF-42 \u2014 site preparation, excavation and earthworks.\n3. AF-43 \u2014 below-ground services.\n4. AF-44 \u2014 footings, slab preparation/recesses, reinforcement and concrete.\n5. AF-45 \u2014 ground structure and framing.\n6. AF-46 \u2014 roof and weatherproofing.\n7. AF-47 \u2014 external envelope.\n8. AF-48 \u2014 above-ground services.\n9. AF-49 \u2014 internal linings and finishes.\n\nF-15 is verified only for its narrow acceptance: source-traced parts and derived wall-framing parts remain individually identified and cumulative, while the foundation stage correctly has zero generated parts when foundation evidence is absent. It does not implement foundation geometry or the site-to-slab sequence. Current Floor Lab traces PDF walls/openings and derives framing; it has no active foundation/slab or underground-services generator. Survey DXF quantities are not joined to a renderable site/building coordinate model. Do not claim those stages or engineered quantities are implemented.\n\nFor each next topic, set the acceptance and evidence IDs first, use the actual active project's sources, prove the complete user flow in browser at desktop and mobile sizes, visually inspect screenshots, then commit the topic. Update an A\u2013Z row only when its exact acceptance is proven and that change is committed. Keep project, industry, user and settings records isolated.\n\n## Evidence limits\n\nThe checks above prove only the scoped component-inventory and source-trial isolation behavior. They do not complete the broader A\u2013Z, implement AF-41\u2013AF-49, prove every workflow, or certify engineering/code compliance. No customer drawing was used in the isolation browser journey. No remote push or deployment was performed.\n\nJev review receipt for this handover: `proof/growth/2026-10-20-project-inventory-isolation/SC-03l/jev-review-takeover-handover-20261020.json`.\n"
+    },
+    "task": "Review the exact staged handover correction and the exact proposed user-facing delivery before committing the two-file scope plus this review receipt.",
+    "proposed_response": "The application change is committed at `2f9580f019a5984fa3e0c1bc562be7258aaacf39` (`checkpoint: project-inventory-isolation`). I also committed the corrected takeover handover and its verification note as `checkpoint: handover-a-z-status-correction`.\n\nExact checkout in PowerShell:\n```powershell\nSet-Location 'C:\\repos\\xray-engine'\ngit switch codex/automatic-live-plan-trace-20261017\ngit status --short\n```\n\nThe handover is `C:\\repos\\xray-engine\\HANDOVER-TAKEOVER-20261020.md`. It records the current A\u2013Z totals (10 verified, 98 partial, 234 gap, 19 dependency-blocked, 1 failed, 13 not-assessed), the next residential stages AF-41 through AF-49, and the verified inventory-isolation scope.\n\nThe focused crosswalk suite passed 13/13, and the live route returned HTTP 200. The interactive rendered count and filters were not browser-verified, so that acceptance remains open. Three unrelated tracked modifications and 2,665 untracked paths remain outside this checkpoint; no push was made."
+  },
+  "status": "http_error",
+  "approved": false,
+  "http_status": 400
+}

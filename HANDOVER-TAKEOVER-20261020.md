@@ -13,7 +13,7 @@ In PowerShell, enter this exact working copy and branch:
     git switch codex/automatic-live-plan-trace-20261017
     git status --short
 
-The commit is local; this turn did not push it. Do not run a broad reset/clean or stage everything. The checkout is not clean: 3 tracked files are modified (LEDGER.json, LEDGER.md, proof/master-plan.json), and 2,665 untracked entries remain (2,662 under proof/, plus 0, eng.traineddata, and the nested xray-engine/ directory). Those files were excluded from the checkpoint and need to be reviewed by their owner before they are staged or removed.
+The commits are local; this turn did not push them. Do not run a broad reset/clean or stage everything. The checkout is not clean: 3 tracked files are modified (LEDGER.json, LEDGER.md, proof/master-plan.json), and 2,665 untracked entries remain (2,662 under proof/, plus the root path `0`, `eng.traineddata`, and the nested `xray-engine/` directory). Those files were excluded from the checkpoints and need to be reviewed by their owner before they are staged or removed.
 
 ## What this checkpoint changed
 
@@ -35,7 +35,9 @@ Verification recorded there: typecheck pass; source suite 2,530/2,530 (0 failed,
 
 The A–Z index is not fully mapped or complete. The last audit found 375 requirements, 28 categories and 68 industry profiles. Crosswalk totals: 53 actionable findings and 5 strengths over 109 positional references (96 direct links, 328 related links), 61 uncovered acceptance gaps, and 29 actionable findings without a direct A–Z link.
 
-The last reviewed status register recorded 8 verified/checked, 98 partial, 249 gap, 19 dependency-blocked and 1 failed; 187 rows were explicitly deferred to Post-V1. Mapping links describe scope; they are not proof that a capability works. No A–Z checkbox or assessment was changed in the latest checkpoint.
+The current checklist's reviewed status register is 10 verified, 98 partial, 234 gap, 19 dependency-blocked, 1 failed, 13 not-assessed, and 0 in-progress. The 10 verified rows are the only checked A–Z items. State coverage is 108/375 (10 verified + 98 partial). XRAY.EXT.001 remains separate. Mapping links describe scope; they are not proof that a capability works. No A–Z checkbox or assessment was changed in the latest checkpoint.
+
+Count verification at handover: the live route returned HTTP 200, and the focused crosswalk test file passed 13/13 checks, including checklist count/state consistency and ID alignment across JSON, CSV and HTML. The source generator derives its shown result denominator from the current requirement list. An interactive browser check of the rendered count and its filters was not completed in this handover, so that UI acceptance remains open; do not claim a displayed-count fix from the source checks alone. Details: `proof/growth/2026-10-20-handover-status-refresh/verification.md`.
 
 Start from these records:
 - proof/growth/2026-10-18-audit-to-az/LEDGER.md
