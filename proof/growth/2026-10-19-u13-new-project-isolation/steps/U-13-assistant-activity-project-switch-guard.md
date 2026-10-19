@@ -15,7 +15,7 @@ Project switching and project-library mutations now use one lifecycle lock. Assi
 - `src/studio/LiveAssistant.tsx`, `src/studio/ProjectLibrary.tsx`, `src/studio/Studio.tsx`
 - `scripts/src-test-files.json`
 
-The source changes are recorded as a separate checkpoint named `u13-assistant-activity-switch-guard` on branch `codex/automatic-live-plan-trace-20261017`. The resulting commit SHA is added to the completion record after the source checkpoint is created.
+The source changes are recorded in commit `35f52718` under checkpoint `u13-assistant-activity-switch-guard` on branch `codex/automatic-live-plan-trace-20261017`.
 
 ## Executed checks
 
@@ -34,6 +34,7 @@ The source changes are recorded as a separate checkpoint named `u13-assistant-ac
 - [Focused test output](../checks-activity-guard-r2/focused-tests.log)
 - [Full source test output](../checks-activity-guard-r2/full-source-tests.log)
 - [Typecheck output and exit code](../checks-activity-guard-r2/typecheck.exit-code.txt)
+- [Jev review receipt](../jev-review-receipt-u13-assistant-activity-r1.json)
 
 The screenshots were inspected at 1280 × 800. This proof used an empty sample-only project and a synthetic held lease; it contains no customer plan or derived geometry.
 
