@@ -124,6 +124,14 @@ Files and evidence: `planning/professional-coverage/audit-crosswalk-relations.mj
 Limits: mapping correction only; does not implement the export field acceptance or geometric correspondence, change counts, or check an A–Z row. It uses no customer plan or derived geometry and makes no engineering/compliance, production/native build, or deployment claim.
 Checkpoint: `az-af13-crosswalk-scope`; Jev review and commit recorded in `steps/SC-01l.md` and evidence after the exact staged snapshot is approved.
 
+#### SC-01m — Make A–Z delivery states legible [verified display slice; no assessment changes]
+
+DONE (source): the generated register explains that A–Z rows are product targets, not test failures; shows counts and plain-language meanings for all seven states; filters by state; marks only rows whose notes explicitly contain `POST-V1-BACKLOG`; and updates visible/checked/deferred counts. The state data, IDs, checked flags and acceptance statements are unchanged.
+DONE (checks): focused coverage/crosswalk tests pass 15/15. Guarded CDP run passes 13/13 operations with zero browser errors; it checks every state filter, reset to all 375 rows, mobile 390×844 without horizontal overflow, and a 44px filter control. Desktop/mobile screenshots were inspected. The 8080 preview serves this report with HTTP 200.
+Assessment reconciliation: current reviewed repository checklist is 8 verified and checked, 98 partial, 249 gap, 19 dependency-blocked and 1 failed. 187 rows are explicitly deferred to Post-V1. The supplied catalogue copy is stale and differs on 11 row assessments/evidence details; it was not written back. See `proof/growth/2026-10-19-az-status-clarity/SC-01m.md`.
+Limits: display-only; no capability implementation, checklist check, production build, deployment, device touch test, customer source, or engineering/compliance acceptance is claimed. The broader A–Z implementation epic remains open.
+Checkpoint: `az-status-clarity`; source/proof commit and Jev receipt will be linked in `COMPLETE-CHECKLIST.md` after the exact staged review.
+
 ### SC-02 — Persisted top-row layout and assistant seam [done]
 
 DONE (source): rows size to intrinsic content even when the saved height is smaller; the collapse target occupies a 44px row-local column and its chevron is pinned to the collapsed row's right edge. Focused CSS contract tests pass.

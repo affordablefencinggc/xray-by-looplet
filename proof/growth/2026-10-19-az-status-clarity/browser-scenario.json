@@ -1,0 +1,15 @@
+[
+  ["context", "az-report"],
+  ["viewport", "az-report", "1440", "900"],
+  ["navigate", "az-report", "http://127.0.0.1:8082/industry-coverage/index.html"],
+  ["wait", "az-report", "document.querySelectorAll('.requirement').length === 375", "15000"],
+  ["eval", "az-report", "(()=>{const rows=document.querySelectorAll('.requirement');const text=document.getElementById('results').textContent;if(rows.length!==375||!text.includes('8 checked with full acceptance evidence')||!text.includes('187 marked Post-V1 backlog'))throw Error('Initial catalogue summary mismatch: '+text);document.getElementById('status-guide-title').scrollIntoView({block:'start'});return {rows:rows.length,results:text}})()"],
+  ["screenshot", "az-report", "status-guide-desktop.png"],
+  ["eval", "az-report", "(()=>{const expected={verified:8,partial:98,gap:249,'dependency-blocked':19,failed:1,'in-progress':0,'not-assessed':0};const select=document.getElementById('status');const actual={};for(const [state,count] of Object.entries(expected)){select.value=state;select.dispatchEvent(new Event('change',{bubbles:true}));const visible=document.querySelectorAll('.requirement:not(.hidden)').length;if(visible!==count)throw Error(state+' filter showed '+visible+', expected '+count);actual[state]=visible;}select.value='dependency-blocked';select.dispatchEvent(new Event('change',{bubbles:true}));document.getElementById('requirement-A-01').scrollIntoView({block:'center'});return actual})()"],
+  ["screenshot", "az-report", "blocked-filter-desktop.png"],
+  ["eval", "az-report", "(()=>{document.getElementById('reset').click();if(document.querySelectorAll('.requirement:not(.hidden)').length!==375||document.getElementById('status').value)throw Error('Reset did not restore all requirements');return 'Reset restored all 375 rows'})()"],
+  ["viewport", "az-report", "390", "844"],
+  ["eval", "az-report", "(()=>{const select=document.getElementById('status');select.value='partial';select.dispatchEvent(new Event('change',{bubbles:true}));const width=document.documentElement.scrollWidth;const height=select.getBoundingClientRect().height;const visible=document.querySelectorAll('.requirement:not(.hidden)').length;if(width>innerWidth)throw Error('Mobile horizontal overflow: '+width+' > '+innerWidth);if(height<44)throw Error('Assessment state control is below 44px: '+height);if(visible!==98)throw Error('Mobile partial filter showed '+visible);document.getElementById('status-guide-title').scrollIntoView({block:'start'});return {viewport:innerWidth+'x'+innerHeight,documentWidth:width,filterHeight:height,visibleRows:visible}})()"],
+  ["screenshot", "az-report", "status-guide-mobile.png"],
+  ["errors"]
+]

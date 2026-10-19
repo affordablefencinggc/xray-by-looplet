@@ -157,7 +157,47 @@ const htmlWithAnchors=html.replace(/<article class="requirement" data-search="([
   return '<article id="requirement-' + requirementId + '" class="requirement" data-search="' + id + ' ' + search + '"';
 });
 if(anchoredRequirements!==items.length)throw Error('Could not create stable links for every A–Z requirement');
-const htmlWithAlignment=htmlWithAnchors.replace('<section><h2>Find a requirement</h2>',auditAlignmentSection+'<section><h2>Find a requirement</h2>');
+const stateDefinitions=[
+  {id:'verified',label:'Verified',description:'Full acceptance evidence is recorded and the row is checked.'},
+  {id:'partial',label:'Partial',description:'Some behavior exists; the complete acceptance test remains open.'},
+  {id:'gap',label:'Gap',description:'The capability is not implemented yet.'},
+  {id:'dependency-blocked',label:'Dependency-blocked',description:'A prerequisite is missing, so acceptance cannot yet be assessed.'},
+  {id:'failed',label:'Failed',description:'A recorded acceptance attempt did not pass.'},
+  {id:'in-progress',label:'In progress',description:'Implementation is underway; it is not verified yet.'},
+  {id:'not-assessed',label:'Not assessed',description:'No current assessment has been recorded.'}
+];
+const stateCounts=Object.fromEntries(stateDefinitions.map(state=>[state.id,items.filter(item=>item.state===state.id).length]));
+const deferredCount=items.filter(item=>/POST-V1-BACKLOG/.test(item.assessmentText||'')).length;
+const checkedCount=items.filter(item=>item.checked).length;
+let rowsWithState=0;
+const htmlWithState=htmlWithAnchors.replace(/<article id="requirement-([^\"]+)" class="requirement" data-search="([^\"]*)">([\s\S]*?)<\/article>/g,(_match,id,search,body)=>{
+  const item=requirementsById.get(id);
+  if(!item)throw Error('Unknown A–Z requirement row ' + id);
+  rowsWithState++;
+  const deferred=/POST-V1-BACKLOG/.test(item.assessmentText||'');
+  const statusLabel=item.state+(deferred?', deferred to Post-V1 backlog':'');
+  const stateBody=body.replace('<span class="state">','<span class="state" data-state="'+esc(item.state)+'" aria-label="'+esc(statusLabel)+'">');
+  return '<article id="requirement-'+id+'" class="requirement" data-state="'+esc(item.state)+'" data-checked="'+String(item.checked)+'" data-deferred="'+String(deferred)+'" data-search="'+search+'">'+stateBody+'</article>';
+});
+if(rowsWithState!==items.length)throw Error('Could not annotate every A–Z requirement row with its reviewed state');
+const stateGuide=`<section class="status-guide" aria-labelledby="status-guide-title"><h2 id="status-guide-title">How to read this register</h2><p><strong>This is a product capability roadmap, not a test report saying existing screens have failed.</strong> It contains ${items.length} target requirements. A gap means the capability is not implemented; partial means some behavior exists but the full acceptance test is still open.</p><div class="state-counts" aria-label="Requirement counts by assessment state">${stateDefinitions.map(state=>`<div class="state-count" data-state="${state.id}"><div><strong>${stateCounts[state.id]}</strong><span>${state.label}</span></div><small>${state.description}</small></div>`).join('')}</div><p><span class="deferred-flag">Post-V1 backlog</span> ${deferredCount} rows are explicitly deferred in their assessment notes. They stay visible for planning and are not current v1 acceptance targets. Only ${checkedCount} rows currently have their full acceptance check recorded.</p></section>`;
+const stateFilter=`<label>Assessment state<select id="status"><option value="">All states</option>${stateDefinitions.map(state=>`<option value="${state.id}">${state.label} (${stateCounts[state.id]})</option>`).join('')}</select></label>`;
+const clarityCss=`.status-guide{background:#fffefa;border:1px solid #d4dbd2;border-radius:5px;padding:20px 22px}.status-guide>p{max-width:110ch}.state-counts{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:10px;margin:16px 0}.state-count{min-height:86px;padding:12px;border:1px solid #d4dbd2;border-radius:5px;background:#f8f7f1}.state-count>div{display:flex;align-items:baseline;gap:8px}.state-count strong{font-size:22px;font-weight:600}.state-count span{font-weight:650}.state-count small{display:block;margin-top:3px;color:#5e7067;font-size:12px}.requirement[data-state="verified"] .state{background:#e7f1e9;border-color:#91b99c}.requirement[data-state="partial"] .state{background:#fff3d7;border-color:#d8bb75}.requirement[data-state="gap"] .state{background:#f2e9e3;border-color:#c8a996}.requirement[data-state="dependency-blocked"] .state{background:#e8edf3;border-color:#aebccc}.requirement[data-state="failed"] .state{background:#f7e6e4;border-color:#d9a5a0}.requirement[data-state="in-progress"] .state{background:#e8f1f4;border-color:#a1c5d0}.requirement[data-deferred="true"] .state::after{content:"Post-V1 backlog";display:block;margin-top:3px;font-size:10px;font-weight:600;color:#53656e}.deferred-flag{display:inline-block;padding:2px 7px;border:1px solid #aebccc;border-radius:10px;background:#e8edf3;color:#31434b;font-size:11px;font-weight:650;white-space:nowrap}@media(max-width:650px){.status-guide{padding:16px}.state-counts{grid-template-columns:repeat(2,minmax(0,1fr))}.toolbar label{min-width:145px}}`;
+const touchTargetCss='.toolbar input,.toolbar select{min-height:44px}';
+let htmlWithClarity=htmlWithState
+  .replace('</style>',clarityCss+touchTargetCss+'</style>')
+  .replace('<section><h2>What the current audit has found</h2>',stateGuide+'<section><h2>What the current audit has found</h2>')
+  .replace('<button id="reset"',stateFilter+'<button id="reset"');
+const filterScriptStart="const search=document.getElementById('search'),industry=document.getElementById('industry'),category=document.getElementById('category');";
+const filterScriptEnd='filter();';
+const filterStartIndex=htmlWithClarity.indexOf(filterScriptStart);
+const filterEndIndex=htmlWithClarity.lastIndexOf(filterScriptEnd)+filterScriptEnd.length;
+if(filterStartIndex<0||filterEndIndex<filterScriptEnd.length)throw Error('Could not find generated A–Z filter script');
+const filterScript=`const search=document.getElementById('search'),industry=document.getElementById('industry'),category=document.getElementById('category'),status=document.getElementById('status');
+function filter(){const query=search.value.trim().toLowerCase();const selected=profiles.find(p=>p.id===industry.value);let count=0,checked=0,deferred=0;document.querySelectorAll('.category').forEach(section=>{const allowed=(!category.value||section.dataset.category===category.value)&&(!selected||selected.categories.includes(section.dataset.category));let matches=0;section.querySelectorAll('.requirement').forEach(row=>{const show=allowed&&row.dataset.search.includes(query)&&(!status.value||row.dataset.state===status.value);row.classList.toggle('hidden',!show);if(show){matches++;count++;if(row.dataset.checked==='true')checked++;if(row.dataset.deferred==='true')deferred++;}});section.classList.toggle('hidden',!matches);});document.getElementById('results').textContent='Showing '+count+' of ${items.length} requirements · '+checked+' checked with full acceptance evidence · '+deferred+' marked Post-V1 backlog.';document.querySelectorAll('[data-profile]').forEach(row=>row.classList.toggle('hidden',!!industry.value&&row.dataset.profile!==industry.value));}
+search.addEventListener('input',filter);industry.addEventListener('change',filter);category.addEventListener('change',filter);status.addEventListener('change',filter);document.getElementById('reset').addEventListener('click',()=>{search.value='';industry.value='';category.value='';status.value='';filter();});filter();`;
+htmlWithClarity=htmlWithClarity.slice(0,filterStartIndex)+filterScript+htmlWithClarity.slice(filterEndIndex);
+const htmlWithAlignment=htmlWithClarity.replace('<section><h2>Find a requirement</h2>',auditAlignmentSection+'<section><h2>Find a requirement</h2>');
 if(!htmlWithAlignment.includes('<h2>Full app audit → A–Z mapping</h2>'))throw Error('Audit crosswalk was not added to the generated report');
 writeFileSync(resolve(out,'index.html'),htmlWithAlignment);
 writeFileSync(resolve(root,'planning/professional-coverage/validation.json'),JSON.stringify({researchedAt,categories:categories.length,requirements:items.length,profiles:industries.length,sources:sources.length,uniqueIds:ids.size,allAcceptancePresent:true,allCategoryReferencesValid:true,verifiedRequirements:items.filter(i=>i.state==='verified').length,auditAlignment:auditValidation},null,2)+'\n');

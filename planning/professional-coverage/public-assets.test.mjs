@@ -25,5 +25,27 @@ test('industry coverage describes all catalogue rows without implying blocked it
   const requirements = catalogue.categories.flatMap((category) => category.items);
   assert.match(report, new RegExp(`<strong>${requirements.length}</strong><span>Requirements in A–Z register</span>`));
   assert.doesNotMatch(report, /Testable requirements/i);
-  assert.ok(report.includes(`count+' of ${requirements.length} requirements shown.`));
+  assert.ok(report.includes(`Showing '+count+' of ${requirements.length} requirements`));
+});
+
+test('A–Z status summary preserves every assessed row and identifies only explicit Post-V1 deferrals', () => {
+  const requirements = catalogue.categories.flatMap((category) => category.items);
+  const states = ['verified', 'partial', 'gap', 'dependency-blocked', 'failed', 'in-progress', 'not-assessed'];
+  const stateCounts = Object.fromEntries(states.map((state) => [state, requirements.filter((item) => item.state === state).length]));
+  const deferredIds = requirements.filter((item) => /POST-V1-BACKLOG/.test(item.assessmentText ?? '')).map((item) => item.id);
+
+  assert.match(report, /id="status"/);
+  assert.match(report, /This is a product capability roadmap, not a test report saying existing screens have failed\./);
+  assert.doesNotMatch(report, /Unchecked items remain open/);
+  assert.equal((report.match(/class="requirement" data-state=/g) ?? []).length, requirements.length);
+  assert.equal((report.match(/<article id="requirement-[^"]+" class="requirement"[^>]*data-deferred="true"/g) ?? []).length, deferredIds.length);
+  assert.equal((report.match(/<article id="requirement-[^"]+" class="requirement"[^>]*data-checked="true"/g) ?? []).length, requirements.filter((item) => item.checked).length);
+  for (const state of states) {
+    assert.match(report, new RegExp(`<div class="state-count" data-state="${state}"><div><strong>${stateCounts[state]}</strong>`));
+    assert.match(report, new RegExp(`<option value="${state}">`));
+  }
+  assert.match(report, /Post-V1 backlog/);
+  assert.match(report, /status\.addEventListener\('change',filter\)/);
+  assert.match(report, /status\.value=''/);
+  assert.match(report, /\.toolbar input,\.toolbar select\{min-height:44px\}/);
 });

@@ -1190,3 +1190,10 @@ The attached Project-dialog screenshot still differs from the current source-bou
 - Verification: focused work-packet tests 51/51; full source suite 2,483/2,483 across seven batches; typecheck, changed-file lint, development build, and diff check passed.
 - Limits: synthetic deferred-promise proof only. No live provider, customer source, or browser journey. `manage_source_sheet` expected-revision binding remains a separate open issue. AF-02 and parent SC-03 remain open; no A–Z row changed.
 - Proof: [SC-03j step](proof/growth/2026-10-18-audit-to-az/steps/SC-03j-assistant-result-scope-boundary.md) and `proof/growth/2026-10-18-audit-to-az/evidence-sc-03j-source-result-race/`. Checkpoint `assistant-source-result-scope`, commit `2ab480c947daacc2de4b6b76e90e57e9595b0f90`; Jev receipt `C:/Users/danie/.codex/reviews/sc-03j-assistant-source-result-scope-20261019-r2.receipt.json`.
+
+## 2026-10-19 — SC-01m A–Z status clarity
+
+- A–Z now describes assessment states as roadmap status, summarizes all seven states, filters by state, and marks only explicitly deferred Post-V1 rows. The 375 assessments and checkboxes were preserved.
+- Verified 8 checked, 98 partial, 249 gap, 19 dependency-blocked, and 1 failed; 187 explicitly deferred rows. The supplied `catalogue (1).json` is a stale copy with 6 verified and 3 checked; it differs on 11 rows and was not overwritten.
+- Verification: focused tests 15/15; guarded browser run 13/13, zero browser errors; all state filters and Reset checked; desktop and 390×844 screenshots inspected; 8080 route HTTP 200; generated JSON/CSV/validation outputs unchanged.
+- Detailed proof: [SC-01m](proof/growth/2026-10-19-az-status-clarity/SC-01m.md). This is display clarity only; no A–Z row changed state or checked status, and the implementation epic remains open.
