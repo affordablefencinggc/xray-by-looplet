@@ -1,0 +1,109 @@
+{
+  "schemaVersion": 1,
+  "topic": "Project source register visual post-commit recheck",
+  "branch": "codex/automatic-live-plan-trace-20261017",
+  "targetChangeCommit": "3142feb64fa75098c3798b4f5e2f74aba0b127f3",
+  "capture": {
+    "runId": "project-register-20261019-r2",
+    "startedAt": "2026-10-18T19:32:16.8451589Z",
+    "completedAt": "2026-10-18T19:32:46.7291048Z",
+    "checkoutPathRecordedByLauncher": "local checkout path withheld",
+    "bindingHeadRecordedShortlyBeforeCapture": "48ffd27970a208629db99fbbbfe98c1ac6a3722b",
+    "currentCheckoutHeadCheckedAfterCapture": "74505d4aeb31636872f95fc9f2c1d34434d75f2f"
+  },
+  "sourceLinkage": {
+    "preCaptureBinding": "source-binding-cdp-r2.json",
+    "preCaptureBindingSha256": "13e300fd26ac96b9485d9fbbd037b8cbc2c329b2a5a688118a367621b7975615",
+    "method": "The pre-capture source binding and current checkout file hashes match the target change commit's file contents.",
+    "strength": "corroborating; browser and launcher reports do not embed Git HEAD or application source hashes"
+  },
+  "sourceFiles": [
+    {
+      "path": "src/studio/SourceDrawingRegister.tsx",
+      "sha256": "17f5c50405286e1efd310ddf3368f6d83510b4ae92be9f95015c87030f920a08",
+      "matchesTargetChangeCommit": true,
+      "matchesPreCaptureBinding": true,
+      "matchesCurrentHead": true
+    },
+    {
+      "path": "src/studio/sourceDrawingRegister.css",
+      "sha256": "14f55d5398cfcd6f0d06b7babdd7782e7aa2dd037753b210aeae2b1051671ea3",
+      "matchesTargetChangeCommit": true,
+      "matchesPreCaptureBinding": true,
+      "matchesCurrentHead": true
+    },
+    {
+      "path": "src/studio/workspacePanels.css",
+      "sha256": "03c6c2e4da8744842b4ef0ab51467fa9d207d17aeb9499e8c61936e72d7c520c",
+      "matchesTargetChangeCommit": true,
+      "matchesPreCaptureBinding": true,
+      "matchesCurrentHead": true
+    },
+    {
+      "path": "src/studio/surfaceContrast.css",
+      "sha256": "26e2a87a21d83bbf9565157e1d27616c19ece2e442f099f03c177cb75d14613b",
+      "matchesTargetChangeCommit": true,
+      "matchesPreCaptureBinding": true,
+      "matchesCurrentHead": true
+    }
+  ],
+  "fixture": {
+    "name": "Synthetic-A101-P1.svg",
+    "classification": "synthetic-only-inline-SVG",
+    "projectDocuments": [
+      "Synthetic-A101-P1.svg"
+    ]
+  },
+  "browserRun": {
+    "path": "cdp-proof-r2/browser-results.redacted.json",
+    "sha256": "9476389b8e993816ef7b377164395420c1f205b429ebf7fa025625523b94fa13",
+    "sourceArtifact": "cdp-proof-r2/browser-results.json",
+    "sourceArtifactSha256": "47721e3d1d181fff9720da04b4c2e5916296fa0e7155097dffa9930e27e06f7b",
+    "launcherSummary": "cdp-proof-r2/launcher-summary.json",
+    "launcherSummarySha256": "68dc2f57fe6416172feacbeaa592ec59998dc226bf1d576af7af7223bb6982dc",
+    "launcherSourceArtifactSha256": "ebce3ce0b2e7e8765e732e1140ab551cf8a1930eea218c325f5f0174d530aa36",
+    "verdict": "PASS",
+    "plannedOperations": 16,
+    "completedOperations": 16,
+    "browserErrors": 0,
+    "cleanupErrors": 0,
+    "viewports": [
+      "1280x800",
+      "1024x768"
+    ],
+    "scenario": "synthetic-register.scenario.json",
+    "scenarioSha256": "2558cc3c895552ec56cef78a41ec4e61638809e9213265b0ca95515d4abb1188",
+    "scenarioPathRecordedByLauncher": true,
+    "runBindingSummary": "cdp-proof-r2/run-binding-summary.json",
+    "runBindingSummarySha256": "03ead44bfb02443448c7fee3e88fff9f917d0236d89d95392124f6e7bf651865",
+    "runBindingSourceArtifactSha256": "cf4d4af419247622b26823ccb2dbdab5419061c90f1152bb5c46b56abc01f6e3",
+    "duplicateScenarioCopy": {
+      "path": "cdp-proof-r2/scenario.json",
+      "sha256": "6b16a568cf4fa5c28e59da16054fe05d48e6d6272dca1349d7594dbba6bbb1f1",
+      "structurallyEquivalent": true,
+      "usedAsRunInput": false
+    }
+  },
+  "screenshots": [
+    {
+      "path": "cdp-proof-r2/register-light-desktop.png",
+      "sha256": "5df2f4546135a3d5bc17e20d883ce7fdd7f8671fc9945723946cef4041d0089a",
+      "bytes": 77675
+    },
+    {
+      "path": "cdp-proof-r2/register-dark-desktop.png",
+      "sha256": "de28f3331c196fd4d7371a5020862cf482d3317ab31b5e5349c6ba408fc2eae9",
+      "bytes": 70862
+    },
+    {
+      "path": "cdp-proof-r2/register-light-tablet.png",
+      "sha256": "e4f75cc5b79302bab94dbd569156481aaee9a99b218d8db3a7002fe1a3aafefd",
+      "bytes": 68956
+    }
+  ],
+  "limitations": [
+    "The browser receipt does not cryptographically bind the screenshot to a Git source SHA; the separate pre-capture and current source bindings corroborate the source state.",
+    "The run covers a synthetic loopback scenario at desktop and tablet sizes only. It does not establish the source of the user's earlier screenshot or prove a change to their active tab."
+  ],
+  "runnerLogCaveat": "The temporary preview stderr contains three aborted-request HTTP 500 / ECONNRESET traces and one Node EPIPE. The log does not establish when or why they occurred. Browser report records zero browser errors; launcher exited 0 and cleanup completed."
+}

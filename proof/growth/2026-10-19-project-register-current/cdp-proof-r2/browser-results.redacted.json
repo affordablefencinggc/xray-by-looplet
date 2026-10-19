@@ -1,0 +1,255 @@
+{
+  "schemaVersion": 1,
+  "sourceArtifact": "browser-results.json",
+  "sourceArtifactSha256": "47721e3d1d181fff9720da04b4c2e5916296fa0e7155097dffa9930e27e06f7b",
+  "redactions": [
+    "host"
+  ],
+  "report": {
+    "schemaVersion": 1,
+    "method": "raw CDP hot-socket declarative opcode batch; fail-fast; reactive readiness",
+    "startedAt": "2026-10-18T19:32:33.334Z",
+    "completedAt": "2026-10-18T19:32:38.25Z",
+    "node": "v24.19.0",
+    "browserVersion": {
+      "protocolVersion": "1.3",
+      "product": "Chrome/155.0.8059.82",
+      "revision": "@c56fe5daef8be123f68808a4bb705ff378cd2019",
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+      "jsVersion": "15.5.35.23"
+    },
+    "sourceHashes": {
+      "fast-cdp.mjs": "8a56dd9bb68c5c101768a02e92a328edb6b1458b16de70eca64153b13352d426",
+      "run-fast-cdp.ps1": "98a5af121aca4178ad0c3637ed95560354f7692da0892cca0530cf48ee78bcf6",
+      "invoke-dans1-fast-cdp.ps1": "29e174494fb34fa4acde2c8b0b8da1e82fd50945a31542f02e52bd2ca21f38e5",
+      "scenario:synthetic-register.scenario.json": "2558cc3c895552ec56cef78a41ec4e61638809e9213265b0ca95515d4abb1188"
+    },
+    "scenarioSha256": "2558cc3c895552ec56cef78a41ec4e61638809e9213265b0ca95515d4abb1188",
+    "plannedOperations": 16,
+    "completedOperations": 16,
+    "elapsedMs": 4914.48,
+    "verdict": "PASS",
+    "error": null,
+    "browserErrors": [],
+    "expectedCancellations": [],
+    "observedCancellations": [],
+    "screenshots": [
+      {
+        "eventId": "d4cb0707-4c8f-4eee-91ab-df180bd664fb",
+        "context": "default",
+        "targetId": "F56055B67E93E3584C9921546EFD2B64",
+        "file": "register-light-desktop.png",
+        "bytes": 77675,
+        "sha256": "5df2f4546135a3d5bc17e20d883ce7fdd7f8671fc9945723946cef4041d0089a"
+      },
+      {
+        "eventId": "0a8d3038-c0fc-4e8e-a717-8912c96c3a2d",
+        "context": "default",
+        "targetId": "F56055B67E93E3584C9921546EFD2B64",
+        "file": "register-dark-desktop.png",
+        "bytes": 70862,
+        "sha256": "de28f3331c196fd4d7371a5020862cf482d3317ab31b5e5349c6ba408fc2eae9"
+      },
+      {
+        "eventId": "8e8f47d0-2241-4aa4-a406-fc24b8f141bb",
+        "context": "default",
+        "targetId": "F56055B67E93E3584C9921546EFD2B64",
+        "file": "register-light-tablet.png",
+        "bytes": 68956,
+        "sha256": "e4f75cc5b79302bab94dbd569156481aaee9a99b218d8db3a7002fe1a3aafefd"
+      }
+    ],
+    "cleanup": {
+      "attempted": true,
+      "disposed": [
+        "default"
+      ],
+      "errors": []
+    },
+    "receipts": [
+      {
+        "index": 0,
+        "opcode": "set",
+        "context": "viewport",
+        "elapsedMs": 96.9353,
+        "value": {
+          "width": 1280,
+          "height": 800,
+          "deviceScaleFactor": 1
+        }
+      },
+      {
+        "index": 1,
+        "opcode": "open",
+        "context": "[local preview address withheld]",
+        "elapsedMs": 19.19640000000001,
+        "value": {
+          "frameId": "F56055B67E93E3584C9921546EFD2B64",
+          "url": "[local preview address withheld]"
+        }
+      },
+      {
+        "index": 2,
+        "opcode": "wait",
+        "context": "--fn",
+        "elapsedMs": 4146.2537999999995,
+        "value": true
+      },
+      {
+        "index": 3,
+        "opcode": "eval",
+        "context": "(async()=>{const {useStudio}=await import('/src/studio/store.ts');const {inspectPlanBytes}=await import('/src/studio/documents.ts');await useStudio.getState().hydratePersistence();const bytes=new TextEncoder().encode('<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"100\" height=\"100\"><path d=\"M10 10L90 10L90 90L10 90Z\"/></svg>');const plan=await inspectPlanBytes({name:'Synthetic-A101-P1.svg',bytes,source:'web'},'2026-10-18T00:00:00.000Z');await useStudio.getState().importPlan(plan);const names=useStudio.getState().job.documents.filter(document=>document.source==='web').map(document=>document.name);if(names.length!==1||names[0]!=='Synthetic-A101-P1.svg')throw Error('isolated session contains non-synthetic data: '+JSON.stringify(names));return names})()",
+        "elapsedMs": 60.596300000000156,
+        "value": [
+          "Synthetic-A101-P1.svg"
+        ]
+      },
+      {
+        "index": 4,
+        "opcode": "find",
+        "context": "role",
+        "elapsedMs": 129.11200000000008,
+        "value": {
+          "role": "button",
+          "name": "Project",
+          "exact": true,
+          "backendDOMNodeId": 102,
+          "point": {
+            "x": 228.265625,
+            "y": 38.25
+          }
+        }
+      },
+      {
+        "index": 5,
+        "opcode": "wait",
+        "context": "--fn",
+        "elapsedMs": 12.90899999999965,
+        "value": true
+      },
+      {
+        "index": 6,
+        "opcode": "eval",
+        "context": "(()=>{const dialog=document.querySelector('dialog[aria-label=\"Project\"]');const panel=dialog?.querySelector('.source-drawing-register');const mode=panel?.querySelector('.sdr-mode');const label=panel?.querySelector('.sdr-mode label');const radio=panel?.querySelector('.sdr-mode input[type=\"radio\"]');const text=label?.querySelector('span');if(!dialog||!panel||!mode||!label||!radio||!text)throw Error('project source register or mode choice missing');const modeTop=mode.getBoundingClientRect().top-dialog.getBoundingClientRect().top+dialog.scrollTop;dialog.scrollTo({top:Math.max(0,modeTop-150),behavior:'instant'});const style=getComputedStyle(panel);const labelStyle=getComputedStyle(label);const radioStyle=getComputedStyle(radio);const rr=radio.getBoundingClientRect();const tr=text.getBoundingClientRect();const m={background:style.backgroundColor,color:style.color,radioWidth:radioStyle.width,radioHeight:radioStyle.height,labelHeight:label.getBoundingClientRect().height,gap:tr.left-rr.right,panelWidth:panel.clientWidth,panelScrollWidth:panel.scrollWidth,dialogWidth:dialog.clientWidth,dialogScrollWidth:dialog.scrollWidth,names:[...panel.querySelectorAll('.sdr-unassigned-file strong')].map(n=>n.textContent.trim())};if(m.background!=='rgb(242, 237, 227)'||m.radioWidth!=='18px'||m.radioHeight!=='18px'||labelStyle.display!=='grid'||m.gap<6||m.gap>14||m.labelHeight>54||m.panelWidth!==m.panelScrollWidth||m.dialogWidth!==m.dialogScrollWidth||m.names.join()!=='Synthetic-A101-P1.svg')throw Error('light register invariant failed: '+JSON.stringify(m));return m})()",
+        "elapsedMs": 2.260099999999511,
+        "value": {
+          "background": "rgb(242, 237, 227)",
+          "color": "rgb(28, 24, 18)",
+          "radioWidth": "18px",
+          "radioHeight": "18px",
+          "labelHeight": 44,
+          "gap": 10,
+          "panelWidth": 1113,
+          "panelScrollWidth": 1113,
+          "dialogWidth": 1163,
+          "dialogScrollWidth": 1163,
+          "names": [
+            "Synthetic-A101-P1.svg"
+          ]
+        }
+      },
+      {
+        "index": 7,
+        "opcode": "screenshot",
+        "context": "register-light-desktop.png",
+        "elapsedMs": 94.72760000000017,
+        "value": {
+          "eventId": "d4cb0707-4c8f-4eee-91ab-df180bd664fb",
+          "context": "default",
+          "targetId": "F56055B67E93E3584C9921546EFD2B64",
+          "file": "register-light-desktop.png",
+          "bytes": 77675,
+          "sha256": "5df2f4546135a3d5bc17e20d883ce7fdd7f8671fc9945723946cef4041d0089a"
+        }
+      },
+      {
+        "index": 8,
+        "opcode": "eval",
+        "context": "(()=>{const workbench=document.querySelector('.workbench');if(!workbench)throw Error('workbench missing');workbench.dataset.skin='navy';const panel=document.querySelector('dialog[aria-label=\"Project\"] .source-drawing-register');const style=getComputedStyle(panel);const m={background:style.backgroundColor,color:style.color};if(m.background!=='rgb(38, 38, 38)'||m.color!=='rgb(242, 242, 242)')throw Error('alternate palette invariant failed: '+JSON.stringify(m));return m})()",
+        "elapsedMs": 5.755100000000311,
+        "value": {
+          "background": "rgb(38, 38, 38)",
+          "color": "rgb(242, 242, 242)"
+        }
+      },
+      {
+        "index": 9,
+        "opcode": "screenshot",
+        "context": "register-dark-desktop.png",
+        "elapsedMs": 116.77919999999995,
+        "value": {
+          "eventId": "0a8d3038-c0fc-4e8e-a717-8912c96c3a2d",
+          "context": "default",
+          "targetId": "F56055B67E93E3584C9921546EFD2B64",
+          "file": "register-dark-desktop.png",
+          "bytes": 70862,
+          "sha256": "de28f3331c196fd4d7371a5020862cf482d3317ab31b5e5349c6ba408fc2eae9"
+        }
+      },
+      {
+        "index": 10,
+        "opcode": "eval",
+        "context": "document.querySelector('.workbench')?.removeAttribute('data-skin');true",
+        "elapsedMs": 1.0324999999993452,
+        "value": true
+      },
+      {
+        "index": 11,
+        "opcode": "set",
+        "context": "viewport",
+        "elapsedMs": 15.907199999999648,
+        "value": {
+          "width": 1024,
+          "height": 768,
+          "deviceScaleFactor": 1
+        }
+      },
+      {
+        "index": 12,
+        "opcode": "eval",
+        "context": "(()=>{const dialog=document.querySelector('dialog[aria-label=\"Project\"]');const mode=dialog?.querySelector('.source-drawing-register .sdr-mode');if(!dialog||!mode)throw Error('project mode choice missing');const top=mode.getBoundingClientRect().top-dialog.getBoundingClientRect().top+dialog.scrollTop;dialog.scrollTo({top:Math.max(0,top-130),behavior:'instant'});return true})()",
+        "elapsedMs": 7.235999999999876,
+        "value": true
+      },
+      {
+        "index": 13,
+        "opcode": "eval",
+        "context": "(()=>{const dialog=document.querySelector('dialog[aria-label=\"Project\"]');const panel=dialog?.querySelector('.source-drawing-register');if(!dialog||!panel)throw Error('project register missing');const m={dialogWidth:dialog.clientWidth,dialogScrollWidth:dialog.scrollWidth,panelWidth:panel.clientWidth,panelScrollWidth:panel.scrollWidth};if(m.dialogWidth!==m.dialogScrollWidth||m.panelWidth!==m.panelScrollWidth)throw Error('tablet overflow: '+JSON.stringify(m));return m})()",
+        "elapsedMs": 4.315299999999297,
+        "value": {
+          "dialogWidth": 946,
+          "dialogScrollWidth": 946,
+          "panelWidth": 896,
+          "panelScrollWidth": 896
+        }
+      },
+      {
+        "index": 14,
+        "opcode": "screenshot",
+        "context": "register-light-tablet.png",
+        "elapsedMs": 120.10040000000026,
+        "value": {
+          "eventId": "8e8f47d0-2241-4aa4-a406-fc24b8f141bb",
+          "context": "default",
+          "targetId": "F56055B67E93E3584C9921546EFD2B64",
+          "file": "register-light-tablet.png",
+          "bytes": 68956,
+          "sha256": "e4f75cc5b79302bab94dbd569156481aaee9a99b218d8db3a7002fe1a3aafefd"
+        }
+      },
+      {
+        "index": 15,
+        "opcode": "errors",
+        "context": null,
+        "elapsedMs": 0.029799999999340798,
+        "value": {
+          "count": 0
+        }
+      }
+    ],
+    "limitations": [
+      "Browser-level CDP is host authority and is never delegated to untrusted workers.",
+      "This runner proves the supplied loopback scenario only; it does not claim deployment or live-device verification."
+    ]
+  }
+}
