@@ -30,4 +30,4 @@ The current register is **376 targets**: the supplied 375-row baseline plus one 
 
 This fixes the report's current-scope explanation and stale embedded-view race; it implements none of the 365 still-open A–Z acceptance rows. It does not turn gaps into failures or verified work. No production/native build, deployment, or customer document was used for this slice. The larger A–Z implementation remains open.
 
-**Recovery branch:** `codex/automatic-live-plan-trace-20261017`. The exact staged code diff and Jev review receipt are recorded alongside this step after review.
+**Recovery:** commit 0adaaa4d5470df27cc896a4795f4c134d09369e7 (az-report-revision-refresh) on codex/automatic-live-plan-trace-20261017; not pushed. [Exact source diff](../code.diff). Jev approved the delivery report at 2026-10-19T11:39:53.729729+00:00 UTC (request SHA-256: 84b4763bf25256e5bc617a494a39ed687c718cbe72e1e436b2343755dea8867d); see [review receipt](../jev-review-receipt-r1.json).

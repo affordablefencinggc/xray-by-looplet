@@ -1,0 +1,80 @@
+{
+  "utc": "2026-10-19T11:39:53.729729+00:00",
+  "request_sha256": "84b4763bf25256e5bc617a494a39ed687c718cbe72e1e436b2343755dea8867d",
+  "request": {
+    "model": "jev-latest",
+    "state": {
+      "user_request": "Assess the user's concern that nearly every A\u2013Z requirement appears not to work; report verified current acceptance status, list the fully checked rows, and explain completed report-integrity work without implying the app is fully ready.",
+      "branch": "codex/automatic-live-plan-trace-20261017",
+      "base_commit": "514bffbc6b76d9550fcae4c4ec460c1d85855dff",
+      "checkpoint": "az-report-revision-refresh",
+      "commits": [
+        "0adaaa4d5470df27cc896a4795f4c134d09369e7"
+      ],
+      "proposed_user_report": "Yes\u2014on the A\u2013Z\u2019s full-acceptance measure, your impression is right: only 11 of 376 requirements (2.9%) are fully verified and checked, leaving 365 short of full acceptance. The current breakdown is 234 gap, 98 partial, 19 dependency-blocked, 13 not-assessed, 1 failed, and 0 in progress. That means most of the target scope is not ready to its stated acceptance bar. It does not mean every visible feature is crashing: gap means a capability has not met acceptance, partial means some behavior exists but the full pass is open, dependency-blocked means a prerequisite is missing, not-assessed means current evidence does not support a judgment, and failed records one unsuccessful acceptance attempt.\n\nThe 11 checked rows are B-01 Create and name projects; B-07 Archive and restore projects; B-10 Backup integrity preview; D-02 Sheet names and numbers; D-09 Drawing revisions and supersession; F-15 Project-bound construction sequence; Q-03 Screenshot and code-diff proof; T-01 Scale calibration per sheet; T-09 Revision quantity comparison; T-10 Measurement source links; and T-13 Reconciliation and audit exports. No A\u2013Z feature row was newly checked in this report-freshness fix.\n\nI fixed the report-specific issue: the A\u2013Z page now explains that the current 376-row catalogue is the supplied 375-row baseline plus F-15, and the embedded Proof view waits for the fetched catalogue revision before opening the matching report. This prevents the stale unversioned iframe request from being cancelled during the refresh. The live report currently returns HTTP 200 with revision 58e6fc60e83ff1c3, and the obsolete \u201cUnchecked items remain open\u201d wording is gone.\n\nCommitted on codex/automatic-live-plan-trace-20261017 as 0adaaa4d5470df27cc896a4795f4c134d09369e7, checkpoint az-report-revision-refresh; it has not been pushed. Focused tests passed 18/18, typecheck exited 0, and the final Fast CDP run passed 33/33 operations with zero browser or cleanup errors across desktop, tablet, and narrow viewports. The status screenshot and in-app freshness screenshot were inspected. Detailed records are COMPLETE-CHECKLIST.md and proof/growth/2026-10-19-az-report-freshness/steps/SC-01n.md; final browser results are proof/growth/2026-10-19-az-report-freshness/browser-run-5/browser-results.json. This commit verifies report scope and freshness only; the 365 open acceptance targets remain open.",
+      "evidence": {
+        "current_catalogue": "Generated public catalogue revision 58e6fc60e83ff1c3; 376 requirements, 28 categories, 68 profiles; verified/checked 11, partial 98, gap 234, dependency-blocked 19, failed 1, not-assessed 13, in-progress 0. Checked rows enumerated directly from catalogue.json.",
+        "committed_source": [
+          "src/studio/Studio.tsx",
+          "src/studio/professionalCoverageSummary.ts",
+          "src/studio/professionalCoverageSummary.test.ts",
+          "planning/professional-coverage/generate.mjs",
+          "planning/professional-coverage/public-assets.test.mjs",
+          "public/industry-coverage/catalogue.json",
+          "public/industry-coverage/index.html",
+          "COMPLETE-CHECKLIST.md",
+          "PROFESSIONAL-A-Z-CHECKLIST.md",
+          "PROFESSIONAL-COVERAGE-TODO.md"
+        ],
+        "commit": "0adaaa4d5470df27cc896a4795f4c134d09369e7; commit succeeded and the staged diff passed git diff --cached --check.",
+        "tests": "node --test planning/professional-coverage/public-assets.test.mjs planning/professional-coverage/audit-crosswalk.test.mjs src/studio/professionalCoverageSummary.test.ts: 18 passed, 0 failed, 0 skipped; npm run typecheck exit 0.",
+        "browser": "proof/growth/2026-10-19-az-report-freshness/browser-run-5/browser-results.json: verdict PASS, 33 planned and 33 completed operations, browserErrors [], observedCancellations [], cleanup.errors []. Verified filters, exact counts, embedded revision match, and viewport behavior.",
+        "screenshots": [
+          "proof/growth/2026-10-19-az-report-freshness/browser-run-5/screenshots/az-status-breakdown-1280x800.png",
+          "proof/growth/2026-10-19-az-report-freshness/browser-run-5/screenshots/in-app-az-freshness-1280x800.png",
+          "proof/growth/2026-10-19-az-report-freshness/browser-run-5/screenshots/in-app-az-tablet-1024x768.png",
+          "proof/growth/2026-10-19-az-report-freshness/browser-run-5/screenshots/az-report-narrow-390x844.png"
+        ],
+        "preview": "Invoke-WebRequest to http://127.0.0.1:8080/industry-coverage/index.html returned 200; HTML contains catalogue revision 58e6fc60e83ff1c3 and F-15 scope note, and omits obsolete \u201cUnchecked items remain open\u201d wording.",
+        "proof": "proof/growth/2026-10-19-az-report-freshness/steps/SC-01n.md",
+        "limitations": [
+          "This slice fixes report provenance, wording, and stale embedded-report freshness only.",
+          "No feature acceptance row changed in this fix; 365 A\u2013Z targets still lack full acceptance.",
+          "No production/native build, deployment, or customer document was used."
+        ]
+      }
+    },
+    "questions": {
+      "final_answer": {
+        "type": "choice",
+        "criteria": {
+          "approve": "All current counts, checked row IDs and names, status meanings, commit/checkpoint, test and browser claims match primary evidence. The report clearly confirms that nearly all A\u2013Z targets remain short of acceptance while distinguishing that from existing screens crashing, and it does not overstate completion.",
+          "revise": "A specific material statement is inaccurate, incomplete, or unsupported; identify it.",
+          "insufficient_evidence": "A material claim cannot be verified from supplied source, commit, tests, or browser evidence; identify the missing evidence."
+        },
+        "instructions": "Review this exact proposed user report against the committed catalogue and checklist, SC-01n proof, 18-test output, typecheck, final browser-run-5 result and screenshots, current preview response, and commit 0adaaa4d5470df27cc896a4795f4c134d09369e7. Confirm counts and all 11 checked row names. Choose approve, revise, or insufficient_evidence; state any exact issue if not approving."
+      }
+    }
+  },
+  "status": "response_received",
+  "approved": true,
+  "response": {
+    "model": "jev-1.13.0",
+    "answers": {
+      "final_answer": {
+        "type": "choice",
+        "choice": "approve",
+        "confidence": 0.34,
+        "probabilities": {
+          "approve": 0.56,
+          "revise": 0.22,
+          "insufficient_evidence": 0.22
+        }
+      }
+    },
+    "usage": {
+      "input_tokens": 2218,
+      "output_tokens": 46
+    }
+  }
+}
