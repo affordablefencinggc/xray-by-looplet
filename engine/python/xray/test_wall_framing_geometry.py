@@ -128,6 +128,43 @@ def test_protocol_quantities_and_ids_are_derived_from_generated_members():
     assert any("ribbon plate" in text and "stagger the two stud faces" in text for text in result["assumptions"])
 
 
+def test_protocol_counts_corner_junction_and_fixing_parts_from_the_build():
+    walls, height, config = parse_request(request(walls=[{
+        "id": "synthetic-corner-wall", "label": "Synthetic corner wall", "lengthM": 3.6,
+        "frameDepthM": 0.14, "corners": ["start", "end"], "junctions": [1.8],
+    }]))
+    result = work_out(walls, height, config)
+    built = count_by_kind(result["walls"][0]["components"])
+    totals = {row["item"]: row for row in result["totals"]}
+    rows = {row["item"]: row for row in result["walls"][0]["rows"]}
+
+    assert totals["corner studs 90x45"]["qty"] == built["corner"] == 8
+    assert totals["corner studs 90x45"]["ids"] == "c1-c8"
+    assert totals["junction studs 90x45"]["qty"] == built["junction"] == 4
+    assert totals["junction studs 90x45"]["ids"] == "j1-j4"
+    assert totals["stud-to-plate fixings"]["qty"] == built["fixing"] == 108
+    assert totals["stud-to-plate fixings"]["ids"] == "f1-f108"
+    assert rows["stud-to-plate fixings"]["tier"] == "reconciled"
+    assert any("corner studs" in entry["notes"] for entry in result["order"])
+    assert any("junction studs" in entry["notes"] for entry in result["order"])
+
+
+def test_protocol_keeps_opening_carriers_and_corners_in_generated_fixing_totals():
+    walls, height, config = parse_request(request(walls=[{
+        "id": "synthetic-opened-corner-wall", "label": "Synthetic opened corner wall", "lengthM": 4.8,
+        "frameDepthM": 0.14, "corners": ["start", "end"],
+        "openings": [{"label": "Synthetic door", "atM": 1.5, "widthM": 0.9, "headM": 2.0, "sillM": 0.0, "jacksPerSide": 2}],
+    }]))
+    result = work_out(walls, height, config)
+    built = count_by_kind(result["walls"][0]["components"])
+    totals = {row["item"]: row for row in result["totals"]}
+
+    assert totals["corner studs 90x45"]["qty"] == built["corner"]
+    assert totals["full-height studs beside openings 90x45"]["qty"] == built["king"]
+    assert totals["jack studs 90x45"]["qty"] == built["jack"]
+    assert totals["stud-to-plate fixings"]["qty"] == built["fixing"]
+
+
 def test_protocol_refuses_requests_that_disable_either_fixed_user_rule():
     for updates, expected in (
         ({"doubleTopPlate": False}, "doubleTopPlate must be true"),

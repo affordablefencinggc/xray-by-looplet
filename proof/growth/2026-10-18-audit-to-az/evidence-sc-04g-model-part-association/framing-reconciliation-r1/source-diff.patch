@@ -1,0 +1,69 @@
+diff --git a/engine/python/xray/test_wall_framing_geometry.py b/engine/python/xray/test_wall_framing_geometry.py
+index ded614e6..4945a326 100644
+--- a/engine/python/xray/test_wall_framing_geometry.py
++++ b/engine/python/xray/test_wall_framing_geometry.py
+@@ -130,0 +131,37 @@ def test_protocol_quantities_and_ids_are_derived_from_generated_members():
++def test_protocol_counts_corner_junction_and_fixing_parts_from_the_build():
++    walls, height, config = parse_request(request(walls=[{
++        "id": "synthetic-corner-wall", "label": "Synthetic corner wall", "lengthM": 3.6,
++        "frameDepthM": 0.14, "corners": ["start", "end"], "junctions": [1.8],
++    }]))
++    result = work_out(walls, height, config)
++    built = count_by_kind(result["walls"][0]["components"])
++    totals = {row["item"]: row for row in result["totals"]}
++    rows = {row["item"]: row for row in result["walls"][0]["rows"]}
++
++    assert totals["corner studs 90x45"]["qty"] == built["corner"] == 8
++    assert totals["corner studs 90x45"]["ids"] == "c1-c8"
++    assert totals["junction studs 90x45"]["qty"] == built["junction"] == 4
++    assert totals["junction studs 90x45"]["ids"] == "j1-j4"
++    assert totals["stud-to-plate fixings"]["qty"] == built["fixing"] == 108
++    assert totals["stud-to-plate fixings"]["ids"] == "f1-f108"
++    assert rows["stud-to-plate fixings"]["tier"] == "reconciled"
++    assert any("corner studs" in entry["notes"] for entry in result["order"])
++    assert any("junction studs" in entry["notes"] for entry in result["order"])
++
++
++def test_protocol_keeps_opening_carriers_and_corners_in_generated_fixing_totals():
++    walls, height, config = parse_request(request(walls=[{
++        "id": "synthetic-opened-corner-wall", "label": "Synthetic opened corner wall", "lengthM": 4.8,
++        "frameDepthM": 0.14, "corners": ["start", "end"],
++        "openings": [{"label": "Synthetic door", "atM": 1.5, "widthM": 0.9, "headM": 2.0, "sillM": 0.0, "jacksPerSide": 2}],
++    }]))
++    result = work_out(walls, height, config)
++    built = count_by_kind(result["walls"][0]["components"])
++    totals = {row["item"]: row for row in result["totals"]}
++
++    assert totals["corner studs 90x45"]["qty"] == built["corner"]
++    assert totals["full-height studs beside openings 90x45"]["qty"] == built["king"]
++    assert totals["jack studs 90x45"]["qty"] == built["jack"]
++    assert totals["stud-to-plate fixings"]["qty"] == built["fixing"]
++
++
+diff --git a/engine/python/xray/wall_framing_protocol.py b/engine/python/xray/wall_framing_protocol.py
+index d8f445a5..66d82ff7 100644
+--- a/engine/python/xray/wall_framing_protocol.py
++++ b/engine/python/xray/wall_framing_protocol.py
+@@ -277,0 +278,13 @@ def _rows_for_wall(item: WallInput, config: dict, section: str, parts: list[dict
++    fixed_pieces = sum(built[kind] for kind in FIXED_KINDS)
++    by_item[item_name("fixing", section)].update(qty=_up1(built["fixing"]), tier="reconciled", formula=(
++        f"{fixed_pieces} generated stud-like members x {per} per member = {built['fixing']} fixings"))
++    counted_extra_kinds = (
++        ("corner", "corner studs"),
++        ("junction", "junction studs"),
++        ("king", "full-height studs beside openings"),
++        ("jack", "jack studs supporting lintels"),
++    )
++    for kind, description in counted_extra_kinds:
++        if built[kind]:
++            rows.append({"item": item_name(kind, section), "qty": _up1(built[kind]), "unit": "ea",
++                         "formula": f"{built[kind]} individually generated {description}", "tier": "single-source", "kind": kind})
+@@ -281 +293,0 @@ def _rows_for_wall(item: WallInput, config: dict, section: str, parts: list[dict
+-        carriers = sum(built[kind] for kind in FIXED_KINDS)
+@@ -292 +303,0 @@ def _rows_for_wall(item: WallInput, config: dict, section: str, parts: list[dict
+-        by_item[item_name("fixing", section)].update(qty=_up1(built["fixing"]), formula=f"{carriers} studs, jack studs and cripples x {per} per piece = {built['fixing']}")
+@@ -305,0 +317,4 @@ def _rows_for_wall(item: WallInput, config: dict, section: str, parts: list[dict
++        if kind == "fixing":
++            if built[kind] != row["qty"]:
++                raise RuntimeError(f"Wall {index}: {built[kind]} fixings are tagged on generated members but the quantity row says {row['qty']}; nothing is returned.")
++            continue

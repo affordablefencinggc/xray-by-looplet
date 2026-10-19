@@ -275,10 +275,22 @@ def _rows_for_wall(item: WallInput, config: dict, section: str, parts: list[dict
     rows = [{"item": q.item, "qty": q.qty, "unit": q.unit, "formula": q.formula, "tier": q.tier, "kind": kind_of_item(q.item)} for q in expand_wall(item, config)]
     by_item = {row["item"]: row for row in rows}
     length, height, per = float(item.length_m), float(item.height_m), int(config["fixings_per_stud"])
+    fixed_pieces = sum(built[kind] for kind in FIXED_KINDS)
+    by_item[item_name("fixing", section)].update(qty=_up1(built["fixing"]), tier="reconciled", formula=(
+        f"{fixed_pieces} generated stud-like members x {per} per member = {built['fixing']} fixings"))
+    counted_extra_kinds = (
+        ("corner", "corner studs"),
+        ("junction", "junction studs"),
+        ("king", "full-height studs beside openings"),
+        ("jack", "jack studs supporting lintels"),
+    )
+    for kind, description in counted_extra_kinds:
+        if built[kind]:
+            rows.append({"item": item_name(kind, section), "qty": _up1(built[kind]), "unit": "ea",
+                         "formula": f"{built[kind]} individually generated {description}", "tier": "single-source", "kind": kind})
     plate_m = sum(p["lengthM"] for p in parts if p["kind"] == "plate")
     plate_rows = 3 if config["double_top_plate"] else 2
     if item.openings:
-        carriers = sum(built[kind] for kind in FIXED_KINDS)
         doors = sum(1 for o in item.openings if not o.sill_m)
         stud = by_item[item_name("stud", section)]
         stud.update(qty=_up1(built["stud"]), tier="reconciled", formula=(
@@ -289,7 +301,6 @@ def _rows_for_wall(item: WallInput, config: dict, section: str, parts: list[dict
             f"{built['plate']} piece(s)"))
         by_item[item_name("noggin", section)].update(qty=_up1(built["noggin"]), formula=(
             f"{built['noggin']} noggins between the studs that are there at each of {int(config['noggin_rows'])} row height(s), stopped at the jambs and left out of the openings"))
-        by_item[item_name("fixing", section)].update(qty=_up1(built["fixing"]), formula=f"{carriers} studs, jack studs and cripples x {per} per piece = {built['fixing']}")
         for kind, text in (("crip_over", "stud positions inside openings, cut from the top of the lintel to the top plate"),
                            ("crip_under", "stud positions under windows, cut from the floor to the underside of the sill"),
                            ("sill", "window sill trimmer(s), each the clear width of its window")):
@@ -302,6 +313,10 @@ def _rows_for_wall(item: WallInput, config: dict, section: str, parts: list[dict
     for row in rows:
         kind = row["kind"]
         if kind in ("sill", "lintel", "crip_over", "crip_under"):
+            continue
+        if kind == "fixing":
+            if built[kind] != row["qty"]:
+                raise RuntimeError(f"Wall {index}: {built[kind]} fixings are tagged on generated members but the quantity row says {row['qty']}; nothing is returned.")
             continue
         if kind == "plate":
             if plate_m < plate_rows * length - sum(o.width_m for o in item.openings if not o.sill_m) - 1e-6:
