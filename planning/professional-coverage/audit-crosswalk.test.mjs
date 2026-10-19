@@ -29,11 +29,11 @@ test("audit crosswalk covers every generated positional audit reference exactly 
   assert.equal(result.actionableFindings, 53);
   assert.equal(result.strengths, 5);
   assert.equal(result.references, 109);
-  assert.equal(result.directLinks, 96);
-  assert.equal(result.relatedLinks, 328);
+  assert.equal(result.directLinks, 85);
+  assert.equal(result.relatedLinks, 339);
   assert.equal(result.directExtensionLinks, 1);
   assert.equal(result.relatedExtensionLinks, 2);
-  assert.ok(result.uncoveredGaps > 0);
+  assert.equal(result.uncoveredGaps, 62);
   assert.deepEqual(
     [...auditReferenceIndex].map((reference) => reference.id),
     requiredAuditRefs,
@@ -98,6 +98,22 @@ test("audit references are grouped by their actual acceptance scope", () => {
   assert.ok(byId.get("AF-30").relatedRequirements.includes("E-03"));
   assert.ok(byId.get("AF-40").refs.includes("R-P1-02"));
   assert.match(byId.get("AF-40").uncovered.join(" "), /project-scoped checks.*missing/i);
+});
+
+test("compound findings are not marked direct when their complete acceptance remains uncovered", () => {
+  const byId = new Map(auditCrosswalk.map((finding) => [finding.id, finding]));
+
+  assert.deepEqual(byId.get("AF-04").directRequirements, []);
+  assert.deepEqual(byId.get("AF-04").relatedRequirements, ["Q-07", "T-03", "T-04", "T-08", "T-10", "T-13", "T-15"]);
+  assert.match(byId.get("AF-04").uncovered.join(" "), /across plans, elevations, and details/);
+
+  assert.deepEqual(byId.get("AF-11").directRequirements, []);
+  assert.deepEqual(byId.get("AF-11").relatedRequirements, ["K-05", "T-06", "T-15"]);
+  assert.match(byId.get("AF-11").uncovered.join(" "), /accurate identity and a separate trade or work-package classification/);
+
+  assert.deepEqual(byId.get("AF-35").directRequirements, []);
+  assert.deepEqual(byId.get("AF-35").relatedRequirements, ["Q-01", "Q-05", "Q-06", "Q-07", "Q-11", "Q-14"]);
+  assert.match(byId.get("AF-35").uncovered.join(" "), /complete active project/);
 });
 
 test("uncovered audit acceptance keeps its missing evidence and construction-stage details explicit", () => {
@@ -280,11 +296,11 @@ test("report explains direct, related, and uncovered audit scope separately", ()
   assert.ok(reportHtml.includes("scope links only"));
   assert.ok(reportHtml.includes("swipe or scroll the mapping table sideways"));
   assert.ok(reportHtml.includes('aria-label="Full app audit to A–Z crosswalk"'));
-  assert.ok(reportHtml.includes("96 direct A–Z links"));
-  assert.ok(reportHtml.includes("328 related A–Z links"));
+  assert.ok(reportHtml.includes("85 direct A–Z links"));
+  assert.ok(reportHtml.includes("339 related A–Z links"));
   assert.ok(reportHtml.includes("1 direct extension link"));
   assert.ok(reportHtml.includes("2 related extension links"));
-  assert.ok(reportHtml.includes("61 uncovered acceptance gaps"));
+  assert.ok(reportHtml.includes("62 uncovered acceptance gaps"));
 });
 
 test("generated A–Z report keeps all rows and displays only reviewed verified ticks", () => {
