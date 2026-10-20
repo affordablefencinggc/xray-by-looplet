@@ -1323,3 +1323,4 @@ At the T-09 checkpoint, before D-02 was reassessed, the regenerated A–Z record
 - Pre-existing and not fixed here: `planning/industry-specs/validate.mjs` does not know the `not-assessed` state. The register already carried 13 such rows at the parent commit and the tick did not change that state; the tool is outside `npm test`.
 - Proof record: `proof/growth/2026-10-21-x02-unsupported-schema-refusal/steps/X-02.md`.
 - Verified app completion moved from 10 / 375 (2.7%) to 11 / 375 (2.9%). Jev review remains pending and no Jev approval is claimed.
+- Binding pass: after the tick committed as `4e1296e5`, the identical scenario was re-run at that commit in dev and production (origins 8110/8111). Both PASS 12/12 with zero browser errors and byte-identical desktop and tablet captures; the proof directory now carries the commit-bound results. The tick commit changed no bundled source - the only `src/` difference is the test file.
