@@ -49,16 +49,22 @@ describe("SC-19 assistant rail containment", () => {
     assert.match(docked, /data-right-collapsed="true"\]\s+\.arch-inspector\s*\{\s*display:\s*none/);
   });
 
-  it("measures the architectural inspector before it can synthesize a generic seam", () => {
+  it("measures the actual architectural inspector before it can synthesize a generic seam", () => {
     assert.match(
       workspaceRails,
       /const RIGHT_RAIL_SELECTOR = "\.studio-right-rail, \.building-inspector, \.measure-inspector, \.arch-inspector"/,
       "Design's nested inspector must be a right-rail measurement candidate",
     );
+    assert.match(workspaceRails, /function rightRailNode\(root: HTMLElement \| null\): HTMLElement \| null/);
     assert.match(
       workspaceRails,
-      /side === "left"\s*\? "\.studio-left-rail, \.building-left-nav"\s*:\s*RIGHT_RAIL_SELECTOR/,
-      "the right measurement path must use the shared complete selector",
+      /root\.querySelector<HTMLElement>\("\.architect-workspace \.arch-inspector"\)/,
+      "Design's actual inspector must take precedence over a mounted generic rail",
+    );
+    assert.match(
+      workspaceRails,
+      /rightRailNode\(ref\.current\)/,
+      "the right measurement path must choose the visual rightmost native rail",
     );
     const selector = workspaceRails.indexOf("const RIGHT_RAIL_SELECTOR");
     const fallback = workspaceRails.indexOf("if (innerWidth > 940 && needsSyntheticRightControl");

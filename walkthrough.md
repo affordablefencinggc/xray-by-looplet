@@ -1230,3 +1230,10 @@ At the T-09 checkpoint, before D-02 was reassessed, the regenerated A–Z record
 - Verification: source lock 110/110 references; focused crosswalk and lock suite 23/23; generated counts 59 audit notes, 72 direct and 360 related A–Z links, 3 related extension links, and 66 uncovered acceptance gaps; Fast CDP browser proof 18/18 with zero browser errors; mobile page-level overflow check and `git diff --check` pass.
 - Evidence and screenshots: [crosswalk proof packet](proof/growth/2026-10-20-audit-crosswalk-browser/README.md). This is planning/scope evidence only; it does not show implementation or justify changing any A–Z completion mark.
 - Checkpoint: `checkpoint: az-audit-crosswalk-scope-correction`.
+
+## 2026-10-20 — SC-19 Design assistant seam regression guard
+
+- The Design assistant now selects the actual Architectural inspector as its docking seam instead of the first generic right-rail element mounted in DOM order. A stale generic rail therefore cannot put the assistant divider through the Design canvas.
+- Verification: targeted assistant-rail tests 14/14; TypeScript typecheck passed; isolated Fast CDP `scenario-r2` passed 19/19 with zero browser errors. The scenario injects a hidden generic right rail at 794 px before the true inspector and confirms the closed strip, toggle, resizer, and open panel remain attached to the true inspector at 1253 px. The 390 × 844 open assistant panel is bounded inside the viewport and has no desktop rail resizer.
+- Visual proof: [closed desktop](proof/growth/2026-10-20-assistant-seam-containment/browser-r7/design-assistant-generic-rail-closed-desktop.png), [open desktop](proof/growth/2026-10-20-assistant-seam-containment/browser-r7/design-assistant-open-desktop.png), [open mobile](proof/growth/2026-10-20-assistant-seam-containment/browser-r7/design-assistant-open-mobile.png), and [machine result](proof/growth/2026-10-20-assistant-seam-containment/browser-r7/browser-results.json). The run uses an empty isolated project; no customer drawing or project geometry was loaded.
+- No A–Z completion row changed. Checkpoint: `fix: anchor Design assistant to the real inspector`.

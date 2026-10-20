@@ -25,6 +25,14 @@ Prevent the Live assistant from drawing a full-height seam through the Design ca
 
 The measured desktop result records an Architectural inspector seam at 1253 px, a closed assistant from 1253 px to the viewport edge at 45 px high, and an open assistant from 1253 px to the viewport edge. The mobile result records a 390 px-wide panel fully inside a 390 px viewport with no resizer.
 
+`scenario-r2.json` adds the regression that matches the reported failure: it inserts a hidden stale generic `.studio-right-rail` at 794 px before the real Design inspector, dispatches a resize, and then asserts that the resizer, closed strip, and open assistant still use the real 1253 px inspector seam. `browser-r7/browser-results.json` reports **PASS** for all 19 operations with zero browser errors. The r7 capture set is:
+
+- `browser-r7/design-assistant-generic-rail-closed-desktop.png`
+- `browser-r7/design-assistant-open-desktop.png`
+- `browser-r7/design-assistant-open-mobile.png`
+
+The proof uses an empty, isolated project and contains no imported customer drawing or derived project geometry.
+
 ## Local gates
 
 ```text

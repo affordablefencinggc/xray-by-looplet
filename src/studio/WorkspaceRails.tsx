@@ -35,6 +35,28 @@ const ASSISTANT_RAIL_VARS = ["--assistant-rail-left", "--assistant-rail-top", "-
 // actual right-hand rail for assistant docking, so it must be measured before a synthetic rail is
 // considered. Otherwise a saved generic rail width puts the seam through the design canvas.
 const RIGHT_RAIL_SELECTOR = ".studio-right-rail, .building-inspector, .measure-inspector, .arch-inspector";
+
+/**
+ * Choose the actual visual right column, rather than the first matching DOM node. The architectural
+ * inspector is nested beside a design canvas and must win over any mounted generic studio rail;
+ * otherwise a stale generic rail measurement can put the assistant seam through the Design canvas.
+ */
+function rightRailNode(root: HTMLElement | null): HTMLElement | null {
+  if (!root) return null;
+  const designInspector = root.querySelector<HTMLElement>(".architect-workspace .arch-inspector");
+  if (designInspector?.getBoundingClientRect().height) return designInspector;
+  const candidates = Array.from(root.querySelectorAll<HTMLElement>(RIGHT_RAIL_SELECTOR))
+    .filter((node) => {
+      const rect = node.getBoundingClientRect();
+      return rect.width > 0 && rect.height > 0;
+    });
+  return candidates.reduce<HTMLElement | null>((rightmost, candidate) => {
+    if (!rightmost) return candidate;
+    return candidate.getBoundingClientRect().left > rightmost.getBoundingClientRect().left
+      ? candidate
+      : rightmost;
+  }, null);
+}
 /**
  * The right column's inner seam, in viewport pixels, published on <html>.
  *
@@ -193,13 +215,10 @@ export function WorkspaceRails({ children, pane }: { children: ReactNode; pane: 
         const next: typeof rects = [];
         if (innerWidth > 940)
           for (const side of ["left", "right"] as const) {
-            const selector =
-              side === "left"
-                ? ".studio-left-rail, .building-left-nav"
-                : RIGHT_RAIL_SELECTOR;
             // Settings replaces the inspector; measure the visible drawer, not its hidden predecessor.
-            const node = (side === "right" ? ref.current?.querySelector<HTMLElement>(".workspace-settings") : null)
-              ?? ref.current?.querySelector<HTMLElement>(selector);
+            const node = side === "right"
+              ? ref.current?.querySelector<HTMLElement>(".workspace-settings") ?? rightRailNode(ref.current)
+              : ref.current?.querySelector<HTMLElement>(".studio-left-rail, .building-left-nav");
             if (node) {
               // A collapsed rail still needs a handle even though its own box is hidden.
               if (side === "left" && node.matches(".studio-left-rail") && innerWidth < 1180) continue;

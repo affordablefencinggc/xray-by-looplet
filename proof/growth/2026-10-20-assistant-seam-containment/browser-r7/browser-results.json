@@ -1,0 +1,337 @@
+{
+  "schemaVersion": 1,
+  "method": "raw CDP hot-socket declarative opcode batch; fail-fast; reactive readiness",
+  "host": "Daniels",
+  "startedAt": "2026-10-20T12:17:32.500Z",
+  "completedAt": "2026-10-20T12:17:34.893Z",
+  "node": "v24.19.0",
+  "browserVersion": {
+    "protocolVersion": "1.3",
+    "product": "Chrome/155.0.8059.82",
+    "revision": "@c56fe5daef8be123f68808a4bb705ff378cd2019",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+    "jsVersion": "15.5.35.23"
+  },
+  "sourceCommitSha": "bea1d054656d4237dcea63f2d4d8522414d8ebc2",
+  "origin": "http://127.0.0.1:8092",
+  "sourceTreeClean": false,
+  "sourceHashes": {
+    "fast-cdp.mjs": "76c28120e2b3ff8bb0c3c5fa1bb09c6303f63ee9a1878aa5d0d0875c0e6d9319",
+    "run-fast-cdp.ps1": "75532a226e07f1665fcf9e9c884193badf2f778d553086ab34bd6fdbdbde95dc",
+    "invoke-dans1-fast-cdp.ps1": "29e174494fb34fa4acde2c8b0b8da1e82fd50945a31542f02e52bd2ca21f38e5",
+    "scenario:scenario-r2.json": "af5c0a580460ac71250e7bb78053e82406c5f25c9de40f8bd6b625eaaecb1d56"
+  },
+  "scenarioSha256": "af5c0a580460ac71250e7bb78053e82406c5f25c9de40f8bd6b625eaaecb1d56",
+  "plannedOperations": 19,
+  "completedOperations": 19,
+  "elapsedMs": 2392.4029,
+  "verdict": "PASS",
+  "error": null,
+  "browserErrors": [],
+  "expectedCancellations": [],
+  "observedCancellations": [],
+  "screenshots": [
+    {
+      "eventId": "03b7fbbb-1fa3-4c7f-b2c2-7a76be38cfb9",
+      "context": "default",
+      "targetId": "C33CD7821ADADB612FA816F2B3FCC323",
+      "file": "design-assistant-generic-rail-closed-desktop.png",
+      "bytes": 143342,
+      "sha256": "b6197223ac66a379ee5f3ca265bae31a328e90ec2e7fa0ed22f2e0c5c5fca730"
+    },
+    {
+      "eventId": "66a0710e-a40a-46be-99e2-baae2adc9b6d",
+      "context": "default",
+      "targetId": "C33CD7821ADADB612FA816F2B3FCC323",
+      "file": "design-assistant-open-desktop.png",
+      "bytes": 183485,
+      "sha256": "19819faee215df992b75d4e2ff673212a3f257c7f5c76fd294ebf47a9957adff"
+    },
+    {
+      "eventId": "4fdcd3eb-317c-4731-a9f3-140a8242eb68",
+      "context": "default",
+      "targetId": "C33CD7821ADADB612FA816F2B3FCC323",
+      "file": "design-assistant-open-mobile.png",
+      "bytes": 80870,
+      "sha256": "7d87739dcbe141e44103c2a6cece4d8d3cd5aa83db5357d71e9d30a36b5cc83c"
+    }
+  ],
+  "cleanup": {
+    "attempted": true,
+    "disposed": [
+      "default"
+    ],
+    "errors": []
+  },
+  "receipts": [
+    {
+      "index": 0,
+      "opcode": "open",
+      "context": "http://127.0.0.1:8092/",
+      "elapsedMs": 180.4978,
+      "value": {
+        "frameId": "C33CD7821ADADB612FA816F2B3FCC323",
+        "url": "http://127.0.0.1:8092/"
+      }
+    },
+    {
+      "index": 1,
+      "opcode": "set",
+      "context": "viewport",
+      "elapsedMs": 18.871199999999988,
+      "value": {
+        "width": 1536,
+        "height": 1200,
+        "deviceScaleFactor": 1,
+        "mobile": false
+      }
+    },
+    {
+      "index": 2,
+      "opcode": "wait",
+      "context": "--fn",
+      "elapsedMs": 1230.6023,
+      "value": true
+    },
+    {
+      "index": 3,
+      "opcode": "eval",
+      "context": "(async()=>{const root=location.origin;const {useStudio}=await import(root+'/src/studio/store.ts');const {useLiveAssistant}=await import(root+'/src/studio/liveAssistantState.ts');const initial=useStudio.getState();if(initial.activePlanBinary||initial.job.documents.some(doc=>doc.source!=='sample'))throw Error('Assistant seam proof must use an empty isolated project');window.__seamJobId=initial.job.id;useStudio.setState({rightCollapsed:false});useStudio.getState().setPane('sketch');useLiveAssistant.setState({open:false,draft:'',draftProjectId:null,nccReferences:[]});return {projectId:window.__seamJobId,pane:useStudio.getState().pane,assistantOpen:useLiveAssistant.getState().open};})()",
+      "elapsedMs": 61.88850000000002,
+      "value": {
+        "projectId": "job-9f5fc2fc-cabf-4331-bcbc-b4e42ca3c684",
+        "pane": "sketch",
+        "assistantOpen": false
+      }
+    },
+    {
+      "index": 4,
+      "opcode": "find",
+      "context": "role",
+      "elapsedMs": 133.22860000000014,
+      "value": {
+        "role": "button",
+        "name": "Architectural workspace",
+        "exact": true,
+        "backendDOMNodeId": 225,
+        "point": {
+          "x": 349.40625,
+          "y": 193.5
+        }
+      }
+    },
+    {
+      "index": 5,
+      "opcode": "wait",
+      "context": "--fn",
+      "elapsedMs": 79.45000000000005,
+      "value": true
+    },
+    {
+      "index": 6,
+      "opcode": "eval",
+      "context": "(()=>{const root=document.querySelector('.workspace-rails');const inspector=document.querySelector('.arch-inspector');if(!root||!inspector)throw Error('Design workspace is unavailable for generic-rail collision probe');const r=inspector.getBoundingClientRect();const generic=document.createElement('div');generic.id='af02-seam-probe';generic.className='studio-right-rail';Object.assign(generic.style,{position:'fixed',left:'794px',top:r.top+'px',width:'320px',height:'480px',visibility:'hidden',pointerEvents:'none'});root.prepend(generic);window.dispatchEvent(new Event('resize'));return {probeLeft:generic.getBoundingClientRect().left,inspectorLeft:r.left};})()",
+      "elapsedMs": 8.85940000000005,
+      "value": {
+        "probeLeft": 794,
+        "inspectorLeft": 1253
+      }
+    },
+    {
+      "index": 7,
+      "opcode": "wait",
+      "context": "--fn",
+      "elapsedMs": 27.463300000000118,
+      "value": true
+    },
+    {
+      "index": 8,
+      "opcode": "eval",
+      "context": "(()=>{const rect=n=>{const r=n.getBoundingClientRect();return {left:r.left,top:r.top,right:r.right,bottom:r.bottom,width:r.width,height:r.height}};const inspector=document.querySelector('.arch-inspector');const probe=document.querySelector('#af02-seam-probe');const resizer=document.querySelector('.rail-controls-right .rail-resizer');const toggle=document.querySelector('.rail-assistant-toggle');const assistant=document.querySelector('[aria-label=\\\"Live assistant\\\"]');if(!inspector||!probe||!resizer||!toggle||!assistant)throw Error('Design rail controls are missing');const i=rect(inspector),g=rect(probe),r=rect(resizer),t=rect(toggle),a=rect(assistant);if(Math.abs((r.left+2)-i.left)>4)throw Error('Generic rail displaced Design inspector seam: '+JSON.stringify({i,g,r}));if(Math.abs((t.left+17.5)-i.left)>4)throw Error('Assistant toggle missed Design inspector seam: '+JSON.stringify({i,g,t}));if(Math.abs(a.left-i.left)>4||a.height>46||a.bottom>innerHeight+1)throw Error('Closed assistant is not a bounded bottom strip: '+JSON.stringify({i,a}));resizer.focus();const grip=parseFloat(getComputedStyle(resizer,'::after').height)||0;if(grip>44.1)throw Error('Right rail draws a full-height seam while focused: '+grip);toggle.focus();return {inspector:i,generic:g,resizer:r,toggle:t,closedAssistant:a,focusedGripHeight:grip};})()",
+      "elapsedMs": 1.8841999999999643,
+      "value": {
+        "inspector": {
+          "left": 1253,
+          "top": 590.140625,
+          "right": 1508,
+          "bottom": 1388.078125,
+          "width": 255,
+          "height": 797.9375
+        },
+        "generic": {
+          "left": 794,
+          "top": 590.140625,
+          "right": 1114,
+          "bottom": 1070.140625,
+          "width": 320,
+          "height": 480
+        },
+        "resizer": {
+          "left": 1251,
+          "top": 590.140625,
+          "right": 1261,
+          "bottom": 1200,
+          "width": 10,
+          "height": 609.859375
+        },
+        "toggle": {
+          "left": 1235.5,
+          "top": 877.5625,
+          "right": 1270.5,
+          "bottom": 912.5625,
+          "width": 35,
+          "height": 35
+        },
+        "closedAssistant": {
+          "left": 1253,
+          "top": 1155,
+          "right": 1536,
+          "bottom": 1200,
+          "width": 283,
+          "height": 45
+        },
+        "focusedGripHeight": 0
+      }
+    },
+    {
+      "index": 9,
+      "opcode": "screenshot",
+      "context": "design-assistant-generic-rail-closed-desktop.png",
+      "elapsedMs": 212.7702999999999,
+      "value": {
+        "eventId": "03b7fbbb-1fa3-4c7f-b2c2-7a76be38cfb9",
+        "context": "default",
+        "targetId": "C33CD7821ADADB612FA816F2B3FCC323",
+        "file": "design-assistant-generic-rail-closed-desktop.png",
+        "bytes": 143342,
+        "sha256": "b6197223ac66a379ee5f3ca265bae31a328e90ec2e7fa0ed22f2e0c5c5fca730"
+      }
+    },
+    {
+      "index": 10,
+      "opcode": "eval",
+      "context": "(()=>{document.querySelector('#af02-seam-probe')?.remove();const launcher=document.querySelector('.live-assistant-launcher');if(!(launcher instanceof HTMLButtonElement))throw Error('Closed assistant launcher is missing');launcher.click();return {opened:true};})()",
+      "elapsedMs": 24.370099999999866,
+      "value": {
+        "opened": true
+      }
+    },
+    {
+      "index": 11,
+      "opcode": "wait",
+      "context": "--fn",
+      "elapsedMs": 12.431400000000394,
+      "value": true
+    },
+    {
+      "index": 12,
+      "opcode": "eval",
+      "context": "(()=>{const rect=n=>{const r=n.getBoundingClientRect();return {left:r.left,top:r.top,right:r.right,bottom:r.bottom,width:r.width,height:r.height}};const inspector=document.querySelector('.arch-inspector');const panel=document.querySelector('#live-assistant-panel');const assistant=document.querySelector('[aria-label=\\\"Live assistant\\\"]');if(!inspector||!panel||!assistant)throw Error('Open assistant rail is missing');const i=rect(inspector),p=rect(panel),a=rect(assistant);if(Math.abs(p.left-i.left)>4||Math.abs(p.top-i.top)>4||p.right>innerWidth+1||p.bottom>innerHeight+1)throw Error('Open assistant is outside Design right rail: '+JSON.stringify({i,p,a}));const point=document.elementFromPoint(Math.max(2,i.left-20),Math.max(2,i.top+80));if(point&&assistant.contains(point))throw Error('Open assistant overlays the Design canvas before the right rail');return {inspector:i,panel:p,assistant:a,canvasPoint:point?.className||point?.tagName};})()",
+      "elapsedMs": 1.5449000000003252,
+      "value": {
+        "inspector": {
+          "left": 1253,
+          "top": 590.140625,
+          "right": 1508,
+          "bottom": 1388.078125,
+          "width": 255,
+          "height": 797.9375
+        },
+        "panel": {
+          "left": 1253,
+          "top": 590,
+          "right": 1536,
+          "bottom": 1200,
+          "width": 283,
+          "height": 610
+        },
+        "assistant": {
+          "left": 1253,
+          "top": 590,
+          "right": 1536,
+          "bottom": 1200,
+          "width": 283,
+          "height": 610
+        },
+        "canvasPoint": "BUTTON"
+      }
+    },
+    {
+      "index": 13,
+      "opcode": "screenshot",
+      "context": "design-assistant-open-desktop.png",
+      "elapsedMs": 136.32469999999967,
+      "value": {
+        "eventId": "66a0710e-a40a-46be-99e2-baae2adc9b6d",
+        "context": "default",
+        "targetId": "C33CD7821ADADB612FA816F2B3FCC323",
+        "file": "design-assistant-open-desktop.png",
+        "bytes": 183485,
+        "sha256": "19819faee215df992b75d4e2ff673212a3f257c7f5c76fd294ebf47a9957adff"
+      }
+    },
+    {
+      "index": 14,
+      "opcode": "set",
+      "context": "viewport",
+      "elapsedMs": 34.348199999999906,
+      "value": {
+        "width": 390,
+        "height": 844,
+        "deviceScaleFactor": 1,
+        "mobile": false
+      }
+    },
+    {
+      "index": 15,
+      "opcode": "wait",
+      "context": "--fn",
+      "elapsedMs": 10.652199999999993,
+      "value": true
+    },
+    {
+      "index": 16,
+      "opcode": "eval",
+      "context": "(()=>{const panel=document.querySelector('#live-assistant-panel');const resizer=document.querySelector('.rail-resizer');if(!panel)throw Error('Mobile assistant panel is missing');const r=panel.getBoundingClientRect();if(r.left<-1||r.right>innerWidth+1||r.top<0||r.bottom>innerHeight+1)throw Error('Mobile assistant panel is clipped: '+JSON.stringify({left:r.left,top:r.top,right:r.right,bottom:r.bottom}));if(resizer&&getComputedStyle(resizer).display!=='none')throw Error('Mobile rail resizer remained visible');return {panel:{left:r.left,top:r.top,right:r.right,bottom:r.bottom,width:r.width,height:r.height},resizer:resizer?getComputedStyle(resizer).display:'absent'};})()",
+      "elapsedMs": 2.57109999999966,
+      "value": {
+        "panel": {
+          "left": 0,
+          "top": 244.5,
+          "right": 390,
+          "bottom": 844,
+          "width": 390,
+          "height": 599.5
+        },
+        "resizer": "absent"
+      }
+    },
+    {
+      "index": 17,
+      "opcode": "screenshot",
+      "context": "design-assistant-open-mobile.png",
+      "elapsedMs": 125.87089999999989,
+      "value": {
+        "eventId": "4fdcd3eb-317c-4731-a9f3-140a8242eb68",
+        "context": "default",
+        "targetId": "C33CD7821ADADB612FA816F2B3FCC323",
+        "file": "design-assistant-open-mobile.png",
+        "bytes": 80870,
+        "sha256": "7d87739dcbe141e44103c2a6cece4d8d3cd5aa83db5357d71e9d30a36b5cc83c"
+      }
+    },
+    {
+      "index": 18,
+      "opcode": "errors",
+      "context": null,
+      "elapsedMs": 0.02930000000014843,
+      "value": {
+        "count": 0
+      }
+    }
+  ],
+  "limitations": [
+    "Browser-level CDP is host authority and is never delegated to untrusted workers.",
+    "This runner proves the supplied loopback scenario only; it does not claim deployment or live-device verification."
+  ]
+}
