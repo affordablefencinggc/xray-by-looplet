@@ -150,6 +150,7 @@ test('A–Z status summary preserves every assessed row and identifies only expl
   }
   assert.match(report, /Post-V1 backlog/);
   assert.match(report, /status\.addEventListener\('change',\(\)=>\{clearLinkedReference\(\);filter\(\);\}\)/);
+  assert.match(report, /event\.target\.closest\('\.mapping-links a\[href\^="#requirement-"\], \.audit-alignment a\[href\^="#requirement-"\]'\)/);
   assert.match(report, /status\.value=''/);
   assert.match(report, /\.toolbar input,\.toolbar select\{min-height:44px\}/);
 });
