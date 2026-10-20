@@ -76,6 +76,49 @@ describe("SC-19 assistant rail containment", () => {
     );
   });
 
+  it("clears portaled dock geometry until the active pane has measured its own rail", () => {
+    assert.match(
+      workspaceRails,
+      /const currentRects = measuredPane === pane && measuredRailScope === railScope \? rects : EMPTY_RAIL_RECTS;/,
+      "a prior pane or nested workspace rail rectangle must be ignored during a transition",
+    );
+    assert.match(
+      workspaceRails,
+      /const currentDock = dock\?\.pane === pane && dock\.scope === railScope \? dock\.box : null;/,
+      "a nested layout transition must also invalidate local dock controls before it re-measures",
+    );
+    assert.match(
+      workspaceRails,
+      /const docked = assistantRailDockReady\(\{ pane, measuredPane, scope: railScope, measuredScope: measuredRailScope, rail: railMode, rightCollapsed, box \}\);/,
+      "the document-level dock flag must require a current measurement",
+    );
+    assert.match(
+      workspaceRails,
+      /if \(docked\) root\.setAttribute\("data-assistant-rail", "true"\);/,
+      "the root dock flag must track a verified dock rather than the saved preference",
+    );
+    assert.doesNotMatch(
+      workspaceRails,
+      /if \(railMode && !rightCollapsed\) root\.setAttribute\("data-assistant-rail", "true"\);/,
+      "rail mode alone cannot position a portaled panel",
+    );
+    assert.match(
+      workspaceRails,
+      /data-assistant-rail=\{Boolean\(currentDock\)\}/,
+      "the local inspector is hidden only after the current pane has a dock",
+    );
+    assert.match(
+      workspaceRails,
+      /if \(railScopeChanged\(records\)\) invalidateScope\(\);/,
+      "mounting or removing a nested right rail must invalidate its old root geometry before re-measurement",
+    );
+    assert.match(
+      workspaceRails,
+      /root\.style\.setProperty\(ASSISTANT_SEAM_VAR, `max\(0px, calc\(100vw - \$\{widths\.right\}px\)\)`\);/,
+      "a nested-layout transition must replace the prior seam with a safe fallback before it re-measures",
+    );
+  });
+
   it("limits the right resizer's visible focus or hover cue to a local grab handle", () => {
     const grip = fenced(railCss, "right grip", "assistantRail.css");
     assert.match(grip, /\.rail-controls-right\s+\.rail-resizer:hover::after/);

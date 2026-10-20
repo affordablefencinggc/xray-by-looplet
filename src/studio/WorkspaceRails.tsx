@@ -1,4 +1,4 @@
-import { Fragment, memo, useEffect, useRef, useState, type CSSProperties, type ReactNode, type PointerEvent } from "react";
+import { Fragment, memo, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type PointerEvent } from "react";
 import { Bot, ChevronLeft, ChevronRight } from "lucide-react";
 import { LiveAssistant } from "./LiveAssistant";
 const StableLiveAssistant = memo(LiveAssistant);
@@ -18,6 +18,7 @@ import {
   ASSISTANT_RAIL_KEY,
   ASSISTANT_RAIL_TOGGLE_EVENT,
   assistantRailBox,
+  assistantRailDockReady,
   assistantRailVars,
   nextRailState,
   needsSyntheticRightControl,
@@ -31,10 +32,31 @@ import { CANVAS_FOCUS_EVENT } from "./canvasFocus";
 import "./canvasFocus.css";
 
 const ASSISTANT_RAIL_VARS = ["--assistant-rail-left", "--assistant-rail-top", "--assistant-rail-width", "--assistant-rail-height"];
+type RailRect = { side: keyof RailWidths; left: number; top: number; height: number; collapsed: boolean };
+type DockSnapshot = { pane: string; scope: number; box: AssistantRailBox };
+const EMPTY_RAIL_RECTS: RailRect[] = [];
 // The architectural workspace has its own inspector inside the studio main pane. It is still the
 // actual right-hand rail for assistant docking, so it must be measured before a synthetic rail is
 // considered. Otherwise a saved generic rail width puts the seam through the design canvas.
 const RIGHT_RAIL_SELECTOR = ".studio-right-rail, .building-inspector, .measure-inspector, .arch-inspector";
+const RAIL_SCOPE_SELECTOR = `${RIGHT_RAIL_SELECTOR}, .workspace-settings, .architect-workspace, .studio-layout`;
+
+function clearAssistantRailDock(root = document.documentElement) {
+  root.removeAttribute("data-assistant-rail");
+  for (const name of ASSISTANT_RAIL_VARS) root.style.removeProperty(name);
+}
+
+function hasRailScopeNode(node: Node): boolean {
+  if (!(node instanceof Element)) return false;
+  return node.matches(RAIL_SCOPE_SELECTOR) || Boolean(node.querySelector(RAIL_SCOPE_SELECTOR));
+}
+
+function railScopeChanged(records: MutationRecord[]): boolean {
+  return records.some((record) =>
+    record.type === "attributes" ||
+    [...record.addedNodes, ...record.removedNodes].some(hasRailScopeNode),
+  );
+}
 
 /**
  * Choose the actual visual right column, rather than the first matching DOM node. The architectural
@@ -89,7 +111,7 @@ export function WorkspaceRails({ children, pane }: { children: ReactNode; pane: 
   }, [rightCollapsed]);
   // Assistant rail mode: the right menu's box becomes the Live assistant (assistantRailMode.ts).
   const [railMode, setRailMode] = useState(true);
-  const [dock, setDock] = useState<AssistantRailBox | null>(null);
+  const [dock, setDock] = useState<DockSnapshot | null>(null);
   const assistantOpen = useLiveAssistant(s => s.open);
   const assistantWasOpen = useRef(false);
   const applyRail = (action: RailAction) => {
@@ -109,9 +131,19 @@ export function WorkspaceRails({ children, pane }: { children: ReactNode; pane: 
   const resizeFrame = useRef(0);
   const pendingResize = useRef<(() => void) | null>(null);
   useEffect(() => () => cancelAnimationFrame(resizeFrame.current), []);
-  const [rects, setRects] = useState<
-    { side: keyof RailWidths; left: number; top: number; height: number; collapsed: boolean }[]
-  >([]);
+  // `LiveAssistant` is portaled to document.body, so its root-level CSS cannot be
+  // allowed to retain a box from the pane that was just replaced. The pane tag makes
+  // stale measurements render as empty until the newly mounted workspace is measured.
+  const [rects, setRects] = useState<RailRect[]>([]);
+  const [measuredPane, setMeasuredPane] = useState<string | null>(null);
+  const railScopeRef = useRef(0);
+  const [railScope, setRailScope] = useState(0);
+  const [measuredRailScope, setMeasuredRailScope] = useState(-1);
+  const currentRects = measuredPane === pane && measuredRailScope === railScope ? rects : EMPTY_RAIL_RECTS;
+  // A nested design layout can change while its outer workspace pane remains
+  // `sketch`. Treat that transition like a pane change: no local seam, inspector
+  // hiding, or control placement may use the previous nested layout's dock.
+  const currentDock = dock?.pane === pane && dock.scope === railScope ? dock.box : null;
   useEffect(() => {
     try {
       setWidths(readRailWidths(localStorage.getItem(RAIL_LAYOUT_KEY)));
@@ -162,38 +194,41 @@ export function WorkspaceRails({ children, pane }: { children: ReactNode; pane: 
     assistantWasOpen.current = assistantOpen;
   }, [assistantOpen, railMode, rightCollapsed]);
   // Publish the dock box for the portaled panel (assistantRail.css reads these on <html>).
-  useEffect(() => {
+  // This is a layout effect so a route or nested workspace transition removes the old global
+  // geometry before the browser can paint the new pane beneath it.
+  useLayoutEffect(() => {
     const root = document.documentElement;
     // Only a rect measured while the menu was expanded is the dock box; a stale collapsed rect waits for the re-measure.
-    const rail = rects.find((r) => r.side === "right" && !r.collapsed);
+    const rail = currentRects.find((r) => r.side === "right" && !r.collapsed);
     const box = railMode && !rightCollapsed
       ? assistantRailBox(rail ? { left: rail.left + 2, top: rail.top, height: rail.height } : null, innerWidth, innerHeight)
       : null;
+    const docked = assistantRailDockReady({ pane, measuredPane, scope: railScope, measuredScope: measuredRailScope, rail: railMode, rightCollapsed, box });
+    const nextDock = docked && box ? { pane, scope: railScope, box } : null;
     const vars = assistantRailVars(box);
-    setDock((previous) => (JSON.stringify(previous) === JSON.stringify(box) ? previous : box));
-    if (railMode && !rightCollapsed) root.setAttribute("data-assistant-rail", "true");
-    else root.removeAttribute("data-assistant-rail");
+    setDock((previous) => (JSON.stringify(previous) === JSON.stringify(nextDock) ? previous : nextDock));
+    if (docked) root.setAttribute("data-assistant-rail", "true");
+    else clearAssistantRailDock(root);
     for (const name of ASSISTANT_RAIL_VARS) {
       if (vars[name]) root.style.setProperty(name, vars[name]);
       else root.style.removeProperty(name);
     }
     return () => {
-      root.removeAttribute("data-assistant-rail");
-      for (const name of ASSISTANT_RAIL_VARS) root.style.removeProperty(name);
+      clearAssistantRailDock(root);
     };
-  }, [railMode, rightCollapsed, rects]);
+  }, [pane, measuredPane, railScope, measuredRailScope, railMode, rightCollapsed, currentRects]);
   // [SC-19 seam] begin: publish the right column's inner edge for the portaled panel.
   // Deliberately separate from the effect above, which only runs in rail mode: the collapsed rail
   // renders after rail mode has been cleared, so it needs a measurement that does not depend on it.
   // A collapsed column reports its own narrow box, which is the correct seam for that state too.
-  useEffect(() => {
+  useLayoutEffect(() => {
     const root = document.documentElement;
     // `rect.left` for the right side is the RESIZER HANDLE position, not the column edge: the
     // measurement at line 166 subtracts 2px so the drag separator straddles the seam. Using it raw
     // put the rail 2px inside the menu, overlapping it. The rail-mode dock at line 118 already
     // corrects the same way, so the +2 is the established convention rather than a magic number.
     // Keep the stored column width while the column is hidden or awaiting measurement.
-    const right = rects.find((r) => r.side === "right" && !r.collapsed);
+    const right = currentRects.find((r) => r.side === "right" && !r.collapsed);
     if (right && right.left > 0) root.style.setProperty(ASSISTANT_SEAM_VAR, `${Math.round(right.left + 2)}px`);
     else root.style.setProperty(ASSISTANT_SEAM_VAR, `max(0px, calc(100vw - ${widths.right}px))`);
     const layout = ref.current?.querySelector<HTMLElement>(".studio-layout")?.getBoundingClientRect();
@@ -205,14 +240,29 @@ export function WorkspaceRails({ children, pane }: { children: ReactNode; pane: 
       root.style.removeProperty("--assistant-column-top");
       root.style.removeProperty("--assistant-column-bottom");
     };
-  }, [rects, widths.right]);
+  }, [pane, currentRects, widths.right]);
   // [SC-19 seam] end
   useEffect(() => {
     let frame = 0;
+    const invalidateScope = () => {
+      const next = ++railScopeRef.current;
+      clearAssistantRailDock();
+      // The closed launcher and seam toggle intentionally remain available outside
+      // the open-panel dock selector. Replace their old nested-layout seam in the
+      // same microtask with the safe current-width fallback while measurement waits
+      // for the incoming layout. This prevents a stale mid-workspace seam flash.
+      const root = document.documentElement;
+      root.style.setProperty(ASSISTANT_SEAM_VAR, `max(0px, calc(100vw - ${widths.right}px))`);
+      root.style.setProperty("--assistant-column-top", "0px");
+      root.style.setProperty("--assistant-column-bottom", "0px");
+      setRailScope((current) => (current === next ? current : next));
+      return next;
+    };
     const measure = () => {
       cancelAnimationFrame(frame);
+      const scope = railScopeRef.current;
       frame = requestAnimationFrame(() => {
-        const next: typeof rects = [];
+        const next: RailRect[] = [];
         if (innerWidth > 940)
           for (const side of ["left", "right"] as const) {
             // Settings replaces the inspector; measure the visible drawer, not its hidden predecessor.
@@ -242,24 +292,33 @@ export function WorkspaceRails({ children, pane }: { children: ReactNode; pane: 
           next.push({side:'right',left:rightCollapsed?innerWidth-10:innerWidth-widths.right-2,top,height:Math.max(0,bottom-top),collapsed:rightCollapsed});
         }
         setRects((old) => (JSON.stringify(old) === JSON.stringify(next) ? old : next));
+        setMeasuredPane((current) => (current === pane ? current : pane));
+        setMeasuredRailScope((current) => (current === scope ? current : scope));
       });
     };
-    const observer = new ResizeObserver(measure);
+    const remeasureScope = () => {
+      invalidateScope();
+      measure();
+    };
+    const observer = new ResizeObserver(remeasureScope);
     if (ref.current) observer.observe(ref.current);
     for (const n of ref.current?.querySelectorAll(
       ".studio-layout,.building-workspace,.measure-workspace",
     ) ?? [])
       observer.observe(n);
-    const mutation = new MutationObserver(measure);
+    const mutation = new MutationObserver((records) => {
+      if (railScopeChanged(records)) invalidateScope();
+      measure();
+    });
     if (ref.current) mutation.observe(ref.current, { childList: true, subtree: true, attributes: true, attributeFilter: ["data-settings-open", "data-wide"] });
-    window.addEventListener("resize", measure);
-    window.addEventListener("scroll", measure, true);
+    window.addEventListener("resize", remeasureScope);
+    window.addEventListener("scroll", remeasureScope, true);
     measure();
     return () => {
       observer.disconnect();
       mutation.disconnect();
-      window.removeEventListener("resize", measure);
-      window.removeEventListener("scroll", measure, true);
+      window.removeEventListener("resize", remeasureScope);
+      window.removeEventListener("scroll", remeasureScope, true);
       cancelAnimationFrame(frame);
     };
   }, [pane, widths, leftCollapsed, rightCollapsed, assistantOpen, railMode]);
@@ -309,7 +368,7 @@ export function WorkspaceRails({ children, pane }: { children: ReactNode; pane: 
       data-pane={pane}
       data-left-collapsed={leftCollapsed}
       data-right-collapsed={rightCollapsed}
-      data-assistant-rail={railMode}
+      data-assistant-rail={Boolean(currentDock)}
       data-assistant-open={assistantOpen}
       data-canvas-focus={canvasFocus}
       style={
@@ -318,7 +377,7 @@ export function WorkspaceRails({ children, pane }: { children: ReactNode; pane: 
           "--right-menu-width": `${widths.right}px`,
           "--left-menu-track": leftCollapsed ? "0px" : `${widths.left}px`,
           "--right-menu-track": rightCollapsed ? "0px" : `${widths.right}px`,
-          "--canvas-focus-top": `${rects.find(r => r.side === "right")?.top ?? 90}px`,
+          "--canvas-focus-top": `${currentRects.find(r => r.side === "right")?.top ?? 90}px`,
         } as CSSProperties
       }
     >
@@ -326,7 +385,7 @@ export function WorkspaceRails({ children, pane }: { children: ReactNode; pane: 
       {canvasFocus && <button type="button" className="canvas-focus-exit" onClick={() => setCanvasFocus(false)}>Exit canvas</button>}
       <StableLiveAssistant />
       <CanvasContextMenu />
-      {rects.map((r) => (
+      {currentRects.map((r) => (
         <Fragment key={r.side}>
         <div className={`rail-controls rail-controls-${r.side}`}>
         <div
@@ -390,7 +449,7 @@ export function WorkspaceRails({ children, pane }: { children: ReactNode; pane: 
             aria-expanded={!rightCollapsed}
             title={rightCollapsed ? 'Open assistant rail' : 'Collapse rail · drag the vertical divider to resize'}
             style={{
-              left: Math.max(0, Math.min(innerWidth - 48, (railMode && dock ? dock.left - 2 : r.left) - 7)),
+              left: Math.max(0, Math.min(innerWidth - 48, (railMode && currentDock ? currentDock.left - 2 : r.left) - 7)),
               top: Math.max(0, r.top + r.height / 2 - 17.5),
             }}
             onClick={() => {

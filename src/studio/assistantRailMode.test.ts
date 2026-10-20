@@ -4,6 +4,7 @@ import {
   ASSISTANT_RAIL_KEY,
   assistantRailAllowed,
   assistantRailBox,
+  assistantRailDockReady,
   assistantRailVars,
   needsSyntheticRightControl,
   nextRailState,
@@ -46,6 +47,47 @@ describe("assistantRailBox", () => {
       "--assistant-rail-height": "1024px",
     });
     assert.deepEqual(assistantRailVars(null), {});
+  });
+});
+
+describe("assistantRailDockReady", () => {
+  const box = { left: 1120, top: 90, width: 320, height: 810 };
+  const current = { pane: "sketch", measuredPane: "sketch", scope: 4, measuredScope: 4, rail: true, rightCollapsed: false, box };
+
+  it("only enables a dock from the active pane's measured right rail", () => {
+    assert.equal(
+      assistantRailDockReady(current),
+      true,
+    );
+    assert.equal(
+      assistantRailDockReady({ ...current, measuredPane: "measure" }),
+      false,
+      "a previous pane's box must never position the portaled assistant",
+    );
+    assert.equal(
+      assistantRailDockReady({ ...current, measuredPane: null, box: null }),
+      false,
+      "a pane must wait for a real rail measurement",
+    );
+  });
+
+  it("invalidates an earlier nested layout inside the same pane", () => {
+    assert.equal(
+      assistantRailDockReady({ ...current, scope: 5 }),
+      false,
+      "switching Source annotations to Architectural workspace must clear the old dock before it renders",
+    );
+  });
+
+  it("does not dock while the assistant rail is disabled or collapsed", () => {
+    assert.equal(
+      assistantRailDockReady({ ...current, rail: false }),
+      false,
+    );
+    assert.equal(
+      assistantRailDockReady({ ...current, rightCollapsed: true }),
+      false,
+    );
   });
 });
 

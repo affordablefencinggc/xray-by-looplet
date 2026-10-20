@@ -13,6 +13,26 @@ export type RailBox = { left: number; top: number; height: number };
 export type AssistantRailBox = { left: number; top: number; width: number; height: number };
 export type RailState = { rail: boolean; rightCollapsed: boolean };
 export type RailAction = "toggle-rail" | "collapse-right" | "expand-right" | "assistant-closed";
+/**
+ * A portaled assistant may only use the global dock geometry from the pane that
+ * produced it. `WorkspaceRails` invalidates the measurement before a new pane
+ * paints, then re-enables the dock once that pane has measured its own rail.
+ */
+export type AssistantRailDockState = RailState & {
+  pane: string;
+  measuredPane: string | null;
+  scope: number;
+  measuredScope: number;
+  box: AssistantRailBox | null;
+};
+
+export function assistantRailDockReady(state: AssistantRailDockState): boolean {
+  return state.rail &&
+    !state.rightCollapsed &&
+    state.measuredPane === state.pane &&
+    state.measuredScope === state.scope &&
+    state.box !== null;
+}
 
 /**
  * A synthetic divider is only legitimate while the right rail is explicitly collapsed,
