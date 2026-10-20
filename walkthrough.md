@@ -1263,17 +1263,18 @@ At the T-09 checkpoint, before D-02 was reassessed, the regenerated Aâ€“Z r
 - Fast CDP completed 49/49 desktop and tablet operations with zero browser errors and zero cleanup errors, covering the empty-source permanent hold, disabled-then-enabled record control, a declared-reference save, granular hold findings, the `RBL.STG.006` boundary statement, the no-inference statement, entry/review toggles, no horizontal overflow, and the survival of the existing excavation, services and survey panels. The scenario declares one unrelated startup request cancellation. Synthetic screenshots were inspected.
 - Proof record: [`RBL-STG-007`](proof/growth/2026-10-21-rbl-site-establishment/steps/RBL-STG-007-site-establishment-evidence-hold.md).
 - Known environment note: `scripts/run-fast-cdp.ps1` finishes by writing `sha256-manifest.json` via `Get-FileHash`, which is not resolvable in this PowerShell session, so the launcher exits 1 after the browser verdict is already written. The browser verdict, scenario hash, run binding and screenshots are complete; only the launcher's final manifest step is affected.
-- No Aâ€“Z checkbox changed.
+- No A–Z checkbox changed.
 
-### 2026-10-21 correction â€” device scope for the RBL.STG.007 proof
+### 2026-10-21 correction — device scope for the RBL.STG.007 proof
 
-- The `7039dc9e` proof captured its responsive evidence at `390Ã—844`, a phone viewport. `AGENTS.project.md` excludes phone use ("disregard mobile use full stop ! tablet, laptop. pc. mac.linux thats it!!") and `MASTER-HANDOVER-2026-10-21.md` Â§11 forbids using new phone proof to claim current device coverage. The original entry's "desktop and mobile operations", "touch interactions" and "mobile no-overflow" wording is superseded by this correction.
-- The responsive evidence was re-run at the repository's canonical proof pair â€” desktop `1280Ã—800` and tablet `834Ã—1112`, matching `scripts/industry-topic-proof.test.mjs` â€” and passed 49/49 with zero browser errors and zero cleanup errors. Raw runner evidence: `.temp/rbl-site-establishment-evidence/fast-cdp-r4/browser-results.json`.
-- Tablet interactions used real pointer events. `scripts/fast-cdp.mjs` reserves `tap` for an explicitly emulated `mobile` viewport, so touch-event interaction evidence is not claimed at tablet size. Touch-target sizing (â‰¥ 44 px) is still asserted at tablet.
+- The `7039dc9e` proof captured its responsive evidence at `390×844`, a phone viewport. `AGENTS.project.md` excludes phone use ("disregard mobile use full stop ! tablet, laptop. pc. mac.linux thats it!!") and `MASTER-HANDOVER-2026-10-21.md` §11 forbids using new phone proof to claim current device coverage. The original entry's "desktop and mobile operations", "touch interactions" and "mobile no-overflow" wording is superseded by this correction.
+- The responsive evidence was re-run at the repository's canonical proof pair — desktop `1280×800` and tablet `834×1112`, matching `scripts/industry-topic-proof.test.mjs` — and passed 49/49 with zero browser errors and zero cleanup errors. Raw runner evidence: `.temp/rbl-site-establishment-evidence/fast-cdp-r4/browser-results.json`.
+- Tablet interactions used real pointer events. `scripts/fast-cdp.mjs` reserves `tap` for an explicitly emulated `mobile` viewport, so touch-event interaction evidence is not claimed at tablet size. Touch-target sizing (≥ 44 px) is still asserted at tablet.
 - The phone capture was replaced by `screenshots/industry-rbl-site-establishment-evidence-hold-tablet.png`; the superseded phone capture and its run are preserved untracked under `.temp/rbl-site-establishment-evidence/` for diagnosis. Commit `7039dc9e` itself is unchanged.
-- The named `steps/` proof record required by `MASTER-HANDOVER-2026-10-21.md` Â§11 step 9 was also missing and has been added.
-- Jev review for this checkpoint is **pending**. No Jev tooling is available to this session, and `AGENTS.md` contains no Jev process definition despite `MASTER-HANDOVER-2026-10-21.md` Â§12 attributing one to it. No Jev approval is claimed, and no completion claim is made.
-- No Aâ€“Z checkbox changed.
+- The named `steps/` proof record required by `MASTER-HANDOVER-2026-10-21.md` §11 step 9 was also missing and has been added.
+- Jev review for this checkpoint is **pending**. No Jev tooling is available to this session, and `AGENTS.md` contains no Jev process definition despite `MASTER-HANDOVER-2026-10-21.md` §12 attributing one to it. No Jev approval is claimed, and no completion claim is made.
+- No A–Z checkbox changed.
+
 ## 2026-10-21 — AF-02a project-scope collision guard: fresh isolation proof BLOCKED
 
 - The AF-02a focused source suite passes **123/123** at `f6759a08`; the guards were committed in `865f69a2`.
@@ -1284,3 +1285,16 @@ At the T-09 checkpoint, before D-02 was reassessed, the regenerated Aâ€“Z r
 - **Not** claimed as a product defect: the fixture writes store state directly and so reaches this state artificially. One open question is recorded - the screen named no holder (`foreignHolderId === null`) while takeover still returned `still-held`, which may be a liveness gap.
 - Evidence: `proof/growth/2026-10-21-af02a-isolation-proof/` (three inspected screenshots, runner result, and the named step record). All fixtures are synthetic; no customer material was used or shown.
 - **AF-02a stays 0% verified.** No A-Z row changed. Verified app completion is unchanged at 10/375 (2.7%). Jev review is pending.
+
+## 2026-10-21 — AF-02a project-scope collision guard: defect found, fixed and proven
+
+- Supersedes the BLOCKED entry above. The read-only session guard that stopped the A/B journey is a **real product defect**, not a fixture artefact: `createWorkspaceSessionManager.acquire()` released the outgoing workspace lease and immediately re-opened the next project, but Web Locks frees a released lock asynchronously. The immediate `ifAvailable` re-request therefore saw the page's own departing lease as unavailable and opened the new project read-only with `foreignHolderId === null`.
+- Proven independently of the app by a real-engine probe: release a Web Lock, re-request with `ifAvailable` immediately returns `blocked`; after one macrotask it returns `acquired`. Raw result: `proof/growth/2026-10-21-af02a-isolation-proof/browser-results-weblocks-probe.json`.
+- Why earlier tests missed it: `createMemoryLockBackend` frees synchronously. The new regression test uses a deferred-release backend that mirrors Web Locks. It FAILS against the pre-fix manager (`actual: 'read-only'`, see `pre-fix-regression-discrimination.log`) and PASSES against the fix, so it genuinely guards the defect.
+- Fix: `LockGrant.whenReleased()` and `WorkspaceLockSession.whenReleased()`; the browser backend resolves it from the `navigator.locks.request` promise, and the session manager awaits it before opening the next project (and in `release()`). Exclusivity is unchanged: `navigator.locks` remains the authority.
+- Dev A/B isolation proof: **PASS 45/45**, 0 browser errors, 0 cleanup errors, desktop 1280x800 and tablet 834x1112. Both real switches (A to B via New project, B to A via the project drawer) assert that the read-only guard never mounts. Both projects hold the same document ID and SHA-256; no foreign draft, camera, render direction, evidence highlight, component read or source bytes.
+- Production-build proof (`preview.mode=built`, no module imports): **PASS 21/21**, two consecutive real switches across three distinct persisted project identities, no read-only guard, 0 browser errors.
+- Gates: `npm run test:src` 2687 pass / 0 fail across 8 batches; `npx tsc --noEmit` exit 0; scoped ESLint exit 0; `npm run build` exit 0.
+- Proof record: `proof/growth/2026-10-21-af02a-isolation-proof/steps/AF-02A.md`. Screenshots inspected: post-switch workbench, Project B with no foreign draft, Project A restored, tablet return, and the built-app second switch. All fixtures synthetic.
+- The mojibake in the RBL correction block above was repaired in this commit; it was a write-encoding fault, not a content change. The rest of this file still carries pre-existing double-encoded text from earlier sessions, which this commit deliberately does not touch — that needs its own pass.
+- No A-Z row changed. AF-02a is a source/proof topic and does not check a broad A-Z row. Verified app completion is unchanged at 10/375 (2.7%). Jev review remains pending and no Jev approval is claimed.

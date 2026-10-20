@@ -7,8 +7,11 @@ import type { WorkspaceLockSession } from "./workspaceLock.ts";
  * different shelved projects at the same time.
  *
  * Calls are serialized. A project switch therefore releases the outgoing
- * lease before it opens the incoming one, and a React effect from an earlier
- * project cannot overwrite the newer session.
+ * lease, waits for the browser to actually free it, and only then opens the
+ * incoming one. Re-acquiring before the release has completed makes Web Locks
+ * report the page's own departing lease as a foreign holder, which strands the
+ * workspace in read-only mode with no holder to name or take over from. A
+ * React effect from an earlier project cannot overwrite the newer session.
  */
 export function createWorkspaceSessionManager(
   open: (projectId: string) => Promise<WorkspaceLockSession>,
@@ -29,10 +32,12 @@ export function createWorkspaceSessionManager(
         if (previous?.projectId === projectId) return previous;
 
         current = null;
-        previous?.release();
+        if (previous) {
+          previous.release();
+          await previous.whenReleased();
+        }
 
-        let opening!: Promise<WorkspaceLockSession>;
-        opening = open(projectId).catch((error: unknown) => {
+        const opening = open(projectId).catch((error: unknown) => {
           if (current === opening) current = null;
           throw error;
         });
@@ -45,7 +50,11 @@ export function createWorkspaceSessionManager(
       return enqueue(async () => {
         const previous = current;
         current = null;
-        if (previous) (await previous).release();
+        if (previous) {
+          const session = await previous;
+          session.release();
+          await session.whenReleased();
+        }
       });
     },
   };

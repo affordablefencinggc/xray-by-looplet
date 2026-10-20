@@ -1,0 +1,308 @@
+{
+  "schemaVersion": 1,
+  "method": "raw CDP hot-socket declarative opcode batch; fail-fast; reactive readiness",
+  "host": "Daniels",
+  "startedAt": "2026-10-20T15:29:55.450Z",
+  "completedAt": "2026-10-20T15:29:56.806Z",
+  "node": "v24.19.0",
+  "browserVersion": {
+    "protocolVersion": "1.3",
+    "product": "Chrome/155.0.8059.82",
+    "revision": "@c56fe5daef8be123f68808a4bb705ff378cd2019",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+    "jsVersion": "15.5.35.23"
+  },
+  "sourceCommitSha": "a7b348989a18ad04593f1601b6fc9f211dd24b73",
+  "origin": "http://127.0.0.1:8103",
+  "sourceTreeClean": false,
+  "sourceHashes": {
+    "fast-cdp.mjs": "76c28120e2b3ff8bb0c3c5fa1bb09c6303f63ee9a1878aa5d0d0875c0e6d9319",
+    "run-fast-cdp.ps1": "75532a226e07f1665fcf9e9c884193badf2f778d553086ab34bd6fdbdbde95dc",
+    "invoke-dans1-fast-cdp.ps1": "29e174494fb34fa4acde2c8b0b8da1e82fd50945a31542f02e52bd2ca21f38e5",
+    "scenario:scenario-r9-built-switch.json": "0cdfa20ff091ab50816182cd8e5cf56d490b29552e7f0548f13f555673e4a9aa"
+  },
+  "scenarioSha256": "0cdfa20ff091ab50816182cd8e5cf56d490b29552e7f0548f13f555673e4a9aa",
+  "plannedOperations": 21,
+  "completedOperations": 21,
+  "elapsedMs": 1354.5727,
+  "verdict": "PASS",
+  "error": null,
+  "browserErrors": [],
+  "expectedCancellations": [],
+  "observedCancellations": [],
+  "screenshots": [
+    {
+      "eventId": "a15fd744-e1d5-49e6-bb7a-588fc5798cec",
+      "context": "default",
+      "targetId": "9F1A39884ECBCCCA84D87D7FB8D5ADC0",
+      "file": "built-switch-1.png",
+      "bytes": 112593,
+      "sha256": "c1bfbc73db081c11ea8b17927b6d029823221239c591a10ee40c0902eea3dd7a"
+    },
+    {
+      "eventId": "e99529c5-9b72-4b0b-8662-d2a0387220b1",
+      "context": "default",
+      "targetId": "9F1A39884ECBCCCA84D87D7FB8D5ADC0",
+      "file": "built-switch-2.png",
+      "bytes": 112593,
+      "sha256": "c1bfbc73db081c11ea8b17927b6d029823221239c591a10ee40c0902eea3dd7a"
+    }
+  ],
+  "cleanup": {
+    "attempted": true,
+    "disposed": [
+      "default"
+    ],
+    "errors": []
+  },
+  "receipts": [
+    {
+      "index": 0,
+      "opcode": "open",
+      "context": "http://127.0.0.1:8103/",
+      "elapsedMs": 140.788,
+      "value": {
+        "frameId": "9F1A39884ECBCCCA84D87D7FB8D5ADC0",
+        "url": "http://127.0.0.1:8103/"
+      }
+    },
+    {
+      "index": 1,
+      "opcode": "set",
+      "context": "viewport",
+      "elapsedMs": 29.826599999999985,
+      "value": {
+        "width": 1280,
+        "height": 800,
+        "deviceScaleFactor": 1,
+        "mobile": false
+      }
+    },
+    {
+      "index": 2,
+      "opcode": "wait",
+      "context": "--fn",
+      "elapsedMs": 520.6703,
+      "value": true
+    },
+    {
+      "index": 3,
+      "opcode": "eval",
+      "context": "(()=>{const readId=()=>{try{const raw=localStorage.getItem('xray:fencing-job:v2');if(!raw)return null;const job=JSON.parse(raw);return typeof job?.id==='string'?job.id:null;}catch{return null;}};const guard=document.querySelector('[data-workspace-access=\"read-only\"]');if(guard)throw Error('Built app started behind the read-only workspace guard');const id=readId();if(!id)throw Error('The built app published no persisted project identity');window.__builtIds=[id];return {startId:id};})()",
+      "elapsedMs": 14.864399999999932,
+      "value": {
+        "startId": "job-f9423b0b-ece2-4b93-8f9d-bffae9bfe980"
+      }
+    },
+    {
+      "index": 4,
+      "opcode": "click-selector",
+      "context": "default",
+      "elapsedMs": 80.17250000000001,
+      "value": {
+        "selector": ".live-assistant-launcher",
+        "count": 1,
+        "x": 1080,
+        "y": 778,
+        "label": "Live assistant",
+        "tagName": "button",
+        "method": "Input.dispatchMouseEvent"
+      }
+    },
+    {
+      "index": 5,
+      "opcode": "wait",
+      "context": "--fn",
+      "elapsedMs": 17.16700000000003,
+      "value": true
+    },
+    {
+      "index": 6,
+      "opcode": "find",
+      "context": "role",
+      "elapsedMs": 47.305000000000064,
+      "value": {
+        "role": "button",
+        "name": "Add to assistant",
+        "exact": true,
+        "backendDOMNodeId": 305,
+        "point": {
+          "x": 917,
+          "y": 746
+        }
+      }
+    },
+    {
+      "index": 7,
+      "opcode": "find",
+      "context": "role",
+      "elapsedMs": 47.32339999999999,
+      "value": {
+        "role": "menuitem",
+        "name": "Projects",
+        "exact": true,
+        "backendDOMNodeId": 458,
+        "point": {
+          "x": 1009.5,
+          "y": 525
+        }
+      }
+    },
+    {
+      "index": 8,
+      "opcode": "wait",
+      "context": "--fn",
+      "elapsedMs": 1.165399999999977,
+      "value": true
+    },
+    {
+      "index": 9,
+      "opcode": "click-selector",
+      "context": "default",
+      "elapsedMs": 14.223299999999995,
+      "value": {
+        "selector": ".assistant-project-new",
+        "count": 1,
+        "x": 1081,
+        "y": 443,
+        "label": "New project",
+        "tagName": "button",
+        "method": "Input.dispatchMouseEvent"
+      }
+    },
+    {
+      "index": 10,
+      "opcode": "wait",
+      "context": "--fn",
+      "elapsedMs": 29.979400000000055,
+      "value": true
+    },
+    {
+      "index": 11,
+      "opcode": "eval",
+      "context": "(()=>{const readId=()=>{try{const raw=localStorage.getItem('xray:fencing-job:v2');if(!raw)return null;const job=JSON.parse(raw);return typeof job?.id==='string'?job.id:null;}catch{return null;}};const guard=document.querySelector('[data-workspace-access=\"read-only\"]');if(guard)throw Error('Built app fell back to the read-only workspace guard after real switch 1');const id=readId();if(!id||id===window.__builtIds[0])throw Error('Real switch 1 did not change the persisted project identity');window.__builtIds.push(id);return {switch1:id,readOnlyGuardAbsent:true};})()",
+      "elapsedMs": 3.6906999999999925,
+      "value": {
+        "switch1": "job-32eef127-85f0-4c66-8e99-fd43e6e7658e",
+        "readOnlyGuardAbsent": true
+      }
+    },
+    {
+      "index": 12,
+      "opcode": "screenshot",
+      "context": "built-switch-1.png",
+      "elapsedMs": 118.25940000000003,
+      "value": {
+        "eventId": "a15fd744-e1d5-49e6-bb7a-588fc5798cec",
+        "context": "default",
+        "targetId": "9F1A39884ECBCCCA84D87D7FB8D5ADC0",
+        "file": "built-switch-1.png",
+        "bytes": 112593,
+        "sha256": "c1bfbc73db081c11ea8b17927b6d029823221239c591a10ee40c0902eea3dd7a"
+      }
+    },
+    {
+      "index": 13,
+      "opcode": "find",
+      "context": "role",
+      "elapsedMs": 15.345400000000154,
+      "value": {
+        "role": "button",
+        "name": "Add to assistant",
+        "exact": true,
+        "backendDOMNodeId": 788,
+        "point": {
+          "x": 917,
+          "y": 746
+        }
+      }
+    },
+    {
+      "index": 14,
+      "opcode": "find",
+      "context": "role",
+      "elapsedMs": 32.040700000000015,
+      "value": {
+        "role": "menuitem",
+        "name": "Projects",
+        "exact": true,
+        "backendDOMNodeId": 960,
+        "point": {
+          "x": 1009.5,
+          "y": 525
+        }
+      }
+    },
+    {
+      "index": 15,
+      "opcode": "wait",
+      "context": "--fn",
+      "elapsedMs": 0.8446000000001277,
+      "value": true
+    },
+    {
+      "index": 16,
+      "opcode": "click-selector",
+      "context": "default",
+      "elapsedMs": 16.472200000000157,
+      "value": {
+        "selector": ".assistant-project-new",
+        "count": 1,
+        "x": 1081,
+        "y": 443,
+        "label": "New project",
+        "tagName": "button",
+        "method": "Input.dispatchMouseEvent"
+      }
+    },
+    {
+      "index": 17,
+      "opcode": "wait",
+      "context": "--fn",
+      "elapsedMs": 26.739399999999932,
+      "value": true
+    },
+    {
+      "index": 18,
+      "opcode": "eval",
+      "context": "(()=>{const readId=()=>{try{const raw=localStorage.getItem('xray:fencing-job:v2');if(!raw)return null;const job=JSON.parse(raw);return typeof job?.id==='string'?job.id:null;}catch{return null;}};const guard=document.querySelector('[data-workspace-access=\"read-only\"]');if(guard)throw Error('Built app fell back to the read-only workspace guard after real switch 2');const id=readId();if(!id||window.__builtIds.includes(id))throw Error('Real switch 2 did not create a distinct persisted project identity');window.__builtIds.push(id);return {switch2:id,readOnlyGuardAbsent:true,ids:window.__builtIds};})()",
+      "elapsedMs": 8.371399999999994,
+      "value": {
+        "switch2": "job-680061e7-5168-4247-b8de-56ab255bda35",
+        "readOnlyGuardAbsent": true,
+        "ids": [
+          "job-f9423b0b-ece2-4b93-8f9d-bffae9bfe980",
+          "job-32eef127-85f0-4c66-8e99-fd43e6e7658e",
+          "job-680061e7-5168-4247-b8de-56ab255bda35"
+        ]
+      }
+    },
+    {
+      "index": 19,
+      "opcode": "screenshot",
+      "context": "built-switch-2.png",
+      "elapsedMs": 102.02410000000009,
+      "value": {
+        "eventId": "e99529c5-9b72-4b0b-8662-d2a0387220b1",
+        "context": "default",
+        "targetId": "9F1A39884ECBCCCA84D87D7FB8D5ADC0",
+        "file": "built-switch-2.png",
+        "bytes": 112593,
+        "sha256": "c1bfbc73db081c11ea8b17927b6d029823221239c591a10ee40c0902eea3dd7a"
+      }
+    },
+    {
+      "index": 20,
+      "opcode": "errors",
+      "context": null,
+      "elapsedMs": 0.01710000000002765,
+      "value": {
+        "count": 0
+      }
+    }
+  ],
+  "limitations": [
+    "Browser-level CDP is host authority and is never delegated to untrusted workers.",
+    "This runner proves the supplied loopback scenario only; it does not claim deployment or live-device verification."
+  ]
+}

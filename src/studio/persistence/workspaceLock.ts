@@ -93,6 +93,15 @@ export type LockMessage = z.infer<typeof lockMessageSchema>;
 
 export interface LockGrant {
   release(): void;
+  /**
+   * Resolves once the exclusive lock is actually free again.
+   *
+   * Web Locks releases asynchronously: resolving the grant callback's promise
+   * does not make an immediate `ifAvailable` re-request succeed. A caller that
+   * re-acquires straight after releasing must await this, or it observes its
+   * own just-released lock as a foreign holder.
+   */
+  whenReleased(): Promise<void>;
 }
 
 export interface WebLockBackend {
@@ -121,6 +130,8 @@ export interface WorkspaceLockSession {
   lease: WorkspaceLease | null;
   requestTakeover(): Promise<TakeoverResult>;
   release(): void;
+  /** Resolves once the grant this session most recently released is actually free. */
+  whenReleased(): Promise<void>;
   subscribe(listener: () => void): () => void;
   pulse(at?: Date): Promise<void>;
   idle(): Promise<void>;
@@ -143,6 +154,7 @@ export function createMemoryLockBackend(): WebLockBackend & { heldCount(): numbe
         release() {
           if (grant === current) grant = null;
         },
+        whenReleased: () => Promise.resolve(),
       };
       grant = current;
       return Promise.resolve(current);
@@ -170,22 +182,36 @@ export function browserLockBackend(): WebLockBackend | null {
     requestExclusive(name) {
       return new Promise((resolve, reject) => {
         let settled = false;
-        navigator.locks!.request(name, { mode: "exclusive", ifAvailable: true }, async (lock) => {
-          if (!lock) {
+        let settleReleased!: () => void;
+        const released = new Promise<void>((resolveReleased) => { settleReleased = resolveReleased; });
+        const request = navigator.locks!.request(
+          name,
+          { mode: "exclusive", ifAvailable: true },
+          async (lock) => {
+            if (!lock) {
+              settled = true;
+              resolve(null);
+              settleReleased();
+              return;
+            }
+            let release!: () => void;
+            const done = new Promise<void>((resolveDone) => {
+              release = resolveDone;
+            });
             settled = true;
-            resolve(null);
-            return;
-          }
-          let release!: () => void;
-          const done = new Promise<void>((resolveDone) => {
-            release = resolveDone;
-          });
-          settled = true;
-          resolve({ release() { release(); } });
-          await done;
-        }).catch((error: unknown) => {
-          if (!settled) reject(error instanceof Error ? error : Error(String(error)));
-        });
+            resolve({ release() { release(); }, whenReleased: () => released });
+            await done;
+          },
+        );
+        // `request` settles only after the grant callback has unwound, which is
+        // when the browser has actually freed the lock.
+        void request.then(
+          () => { settleReleased(); },
+          (error: unknown) => {
+            settleReleased();
+            if (!settled) reject(error instanceof Error ? error : Error(String(error)));
+          },
+        );
       });
     },
   };
@@ -253,6 +279,7 @@ export async function openWorkspaceLock(options: {
   const watch: { lease: WorkspaceLease | null } = { lease: null };
   let grant: LockGrant | null = null;
   let stopped = false;
+  let released: Promise<void> = Promise.resolve();
   let yieldedToUs = false;
   const claims = new Set<string>([holderId]);
   const listeners = new Set<() => void>();
@@ -330,9 +357,7 @@ export async function openWorkspaceLock(options: {
       mode = "read-only";
       foreignHolderId = message.fromId;
       lease = null;
-      const held = grant;
-      grant = null;
-      held?.release();
+      released = dropGrant();
       post(yielded);
       notify();
       return;
@@ -440,16 +465,24 @@ export async function openWorkspaceLock(options: {
     return "still-held";
   }
 
+  /** Drops the exclusivity grant and reports when the browser has actually freed it. */
+  function dropGrant(): Promise<void> {
+    const held = grant;
+    grant = null;
+    if (!held) return Promise.resolve();
+    const freed = held.whenReleased();
+    held.release();
+    return freed;
+  }
+
   function release() {
     if (stopped) return;
     stopped = true;
     stopTimer();
     const wasExclusive = mode === "exclusive";
-    const held = grant;
-    grant = null;
     mode = "read-only";
     lease = null;
-    held?.release();
+    released = dropGrant();
     if (wasExclusive) post({ type: "released", holderId, projectId });
     unsubscribe();
     bus?.close?.();
@@ -464,6 +497,7 @@ export async function openWorkspaceLock(options: {
     get lease() { return lease; },
     requestTakeover,
     release,
+    whenReleased: () => released,
     subscribe(listener) {
       listeners.add(listener);
       return () => listeners.delete(listener);

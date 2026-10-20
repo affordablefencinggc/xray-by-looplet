@@ -5,6 +5,8 @@ import {
   createMemoryLockBus,
   openWorkspaceLock,
   type LockClock,
+  type LockGrant,
+  type WebLockBackend,
 } from "./workspaceLock.ts";
 import { createWorkspaceSessionManager } from "./workspaceSessionManager.ts";
 
@@ -19,7 +21,68 @@ function clockAt(start = T0): LockClock {
   };
 }
 
+/**
+ * Mirrors the real Web Locks backend: `release()` only asks the browser to free
+ * the lock, and it is not actually free until the grant callback has unwound on
+ * a later microtask. The in-memory backend frees synchronously and therefore
+ * cannot catch a release-then-open race.
+ */
+function createDeferredReleaseBackend(): WebLockBackend & { heldCount(): number } {
+  let grant: (LockGrant & { settled: boolean }) | null = null;
+  return {
+    heldCount: () => (grant ? 1 : 0),
+    requestExclusive() {
+      if (grant) return Promise.resolve(null);
+      let settle!: () => void;
+      const whenReleased = new Promise<void>((resolve) => { settle = resolve; });
+      const current: LockGrant & { settled: boolean } = {
+        settled: false,
+        release() {
+          if (current.settled) return;
+          current.settled = true;
+          queueMicrotask(() => {
+            if (grant === current) grant = null;
+            settle();
+          });
+        },
+        whenReleased: () => whenReleased,
+      };
+      grant = current;
+      return Promise.resolve(current);
+    },
+  };
+}
+
 describe("workspace session project scope", () => {
+  it("waits for the browser to actually free the Web Lock before opening the next project", async () => {
+    const backend = createDeferredReleaseBackend();
+    const bus = createMemoryLockBus();
+    const clock = clockAt();
+    let index = 0;
+    const manager = createWorkspaceSessionManager((projectId) => openWorkspaceLock({
+      projectId,
+      holderId: `tab-${++index}`,
+      backend,
+      bus,
+      clock,
+    }));
+
+    const projectA = await manager.acquire("project-a");
+    assert.equal(projectA.mode, "exclusive");
+
+    // Regression: opening Project B before the asynchronous Web Locks release
+    // completes made the browser report this page's own departing lease as
+    // unavailable, so B opened read-only with no foreign holder to name.
+    const projectB = await manager.acquire("project-b");
+    assert.equal(projectB.projectId, "project-b");
+    assert.equal(projectB.mode, "exclusive");
+    assert.equal(projectB.foreignHolderId, null);
+    assert.equal(backend.heldCount(), 1);
+
+    await manager.release();
+    assert.equal(backend.heldCount(), 0);
+  });
+
   it("releases Project A's global workspace lease before Project B opens", async () => {
     const backend = createMemoryLockBackend();
     const bus = createMemoryLockBus();
