@@ -1333,3 +1333,12 @@ At the T-09 checkpoint, before D-02 was reassessed, the regenerated A–Z record
 - The evidence intentionally stores hashes and code points, not literal corrupted text, so it cannot re-introduce the defect into a future encoding audit.
 - Proof record: `proof/growth/2026-10-21-final-tool-claims-fixture-encoding-repair/steps/FIXTURE-ENCODING-REPAIR.md`.
 - The 48 corrupted lines in historical proof artifacts remain for the annotation pass. No A-Z row changed; verified completion remains 11/375. Jev review pending.
+
+## 2026-10-21 - 48 historical evidence lines annotated, not rewritten
+
+- Added an annotation pass for the 48 remaining double-encoded lines in delivered proof artifacts (10 files under 6 directories). The artifacts were not modified: `git diff` for both historical trees is empty.
+- Each line was decoded with the cp1252 inverse and proved exact by composing `forwardCorrupt` the same number of passes and comparing to the committed bytes. One line (`provider-verified.json:58`) was corrupted twice (U+2026 ellipsis); it is decoded through both layers, and the decoded JSON still parses.
+- Package: `proof/growth/2026-10-21-historical-evidence-encoding-annotation/` with a hash manifest, the full decoded text, a readable view, and `decode.mjs --check`. One `ENCODING-ANNOTATION.md` per affected directory points to the record.
+- Repository audit after: exactly 48 lines in 10 files; no new file flagged; no historical artifact modified. Five affected JSON artifacts parse before and after decoding (BOM-aware).
+- No A-Z row changed; verified completion remains 11/375. Jev review pending.
+- Proof record: `proof/growth/2026-10-21-historical-evidence-encoding-annotation/steps/HISTORICAL-EVIDENCE-ENCODING-ANNOTATION.md`.
