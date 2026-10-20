@@ -3,6 +3,12 @@ import { useStudio, type Pane } from "./store";
 import { BUILDING_CATALOG } from "./sourceBuilding";
 import { ALTITUDE_SHA } from "./construction/altitudeTakeoff";
 import { WorkspaceDialog } from "./WorkspaceDialog";
+import {
+  capabilitiesChecklistForProject,
+  readCapabilitiesChecklist,
+  saveCapabilitiesChecklist,
+  type CapabilityChecklistSnapshot,
+} from "./capabilitiesChecklistStorage";
 type Status = "Available" | "Needs source" | "Limited" | "Planned";
 type Capability = {
   id: string;
@@ -19,26 +25,12 @@ export function CapabilitiesChecklist({ onClose }: { onClose: () => void }) {
     altitude = s.activePlanBinary?.sha256 === ALTITUDE_SHA;
   const [search, setSearch] = useState(""),
     [filter, setFilter] = useState("all"),
-    [checks, setChecks] = useState<Record<string, boolean>>({}),
-    [ready, setReady] = useState(false),
-    [error, setError] = useState("");
-  const key = `xray.capabilities-checklist.v1:${s.job.id}`;
+    [loadedChecklist, setLoadedChecklist] = useState<CapabilityChecklistSnapshot | null>(null);
+  const projectId = s.job.id;
+  const { ready, checks, error } = capabilitiesChecklistForProject(projectId, loadedChecklist);
   useEffect(() => {
-    setReady(false);
-    try {
-      const value = JSON.parse(localStorage.getItem(key) ?? "{}");
-      if (!value || typeof value !== "object" || Array.isArray(value)) throw Error();
-      setChecks(
-        Object.fromEntries(
-          Object.entries(value).filter(([k, v]) => k.length < 100 && typeof v === "boolean"),
-        ) as Record<string, boolean>,
-      );
-    } catch {
-      setChecks({});
-      setError("Saved checklist could not be read. Your drawing data is unaffected.");
-    }
-    setReady(true);
-  }, [key]);
+    setLoadedChecklist(readCapabilitiesChecklist(projectId, typeof localStorage === "undefined" ? null : localStorage));
+  }, [projectId]);
   const rows = useMemo(() => {
     const result: Capability[] = [];
     const add = (
@@ -438,13 +430,16 @@ export function CapabilitiesChecklist({ onClose }: { onClose: () => void }) {
         (filter === "attention" && r.status !== "Available")),
   );
   function toggle(id: string, checked: boolean) {
+    if (!ready || loadedChecklist?.projectId !== projectId) return;
     const next = { ...checks, [id]: checked };
     try {
-      localStorage.setItem(key, JSON.stringify(next));
-      setChecks(next);
-      setError("");
+      if (typeof localStorage === "undefined" ||
+          !saveCapabilitiesChecklist(projectId, loadedChecklist.projectId, next, localStorage)) return;
+      setLoadedChecklist({ projectId, checks: next, error: "" });
     } catch {
-      setError("Checklist could not be saved. The previous saved checks are preserved.");
+      setLoadedChecklist((previous) => previous?.projectId === projectId
+        ? { ...previous, error: "Checklist could not be saved. The previous saved checks are preserved." }
+        : previous);
     }
   }
   return (
