@@ -1,5 +1,35 @@
 # X-Ray branches and checkouts — current map (2026-10-20)
 
+## Live refresh — 2026-10-20 12:21 Australia/Brisbane
+
+This inventory snapshot was captured at 12:21 and supersedes all earlier current-state snapshots below. Older entries are historical records. The handover checkpoint that records this snapshot adds one local commit after the baseline. No A–Z requirement status was changed.
+
+### Canonical repository
+
+- Active checkout baseline: `codex/automatic-live-plan-trace-20261017` at `00227f4b9c7775e686b78cc8a411bc14f4034876`, 92 commits ahead and 0 behind `github/codex/automatic-live-plan-trace-20261017` (`04f96777`). This count is the pre-checkpoint snapshot; the handover commit itself is not included.
+- Two local branches exist here, and both are checked out: the canonical Codex branch above and `claude/scene-render-3js-20261017` at `e9de1bfd`.
+- The branches share merge base `df750711`; 138 commits are reachable only from the canonical branch and 42 only from the Claude branch. Its linked worktree has 32 modified tracked files and 16 untracked files. Preserve it; it contains unique history and active edits.
+- The `github` remote advertises three branches: canonical Codex (`04f96777`), Claude scene-render (`e9de1bfd`), and ledger completion (`0af25991`). The last is checked out in the separate standalone clone below. `github/HEAD` points to Claude. `origin` is a local bare mirror of the older repository, not the active GitHub destination.
+- The canonical checkout has 3 modified tracked files (`LEDGER.json`, `LEDGER.md`, `proof/master-plan.json`) and 2,803 untracked file paths. Keep them; do not bulk-stage or clean them.
+- Registered worktrees in this repository: the canonical checkout and the linked Claude scene-render worktree.
+
+### Separate clones and archives
+
+| Copy | Branch / tip | Current state | Disposition |
+| --- | --- | --- | --- |
+| Standalone ledger clone | `codex/xray-ledger-completion-20261018` / `0af2599191d6` | Matches its GitHub branch; 48 commits not in the canonical branch, 49 modified tracked files, 169 untracked files, and the existing `privacy-cleanup-preserve-standalone-work` stash. | Preserve all local edits, files, commits and stash. |
+| Proof archive clone | `codex/automatic-live-plan-trace-20261017` / `e3bab28dd89c` | 9 commits behind canonical, no unique commits; 21 tracked Markdown files still show end-of-line whitespace changes. An exact-path restore did not clear them. | Keep the archive as found; it is not clean. |
+| Legacy `xray-app` repository | `main` / `3e0d027eafc4` | Main is clean. Three archive branches have unique commits beyond main: integration-trial 64, integration-verified 67, Claude DXF hookup 65. Two linked archive worktrees each retain one untracked `render.html`. | Keep the legacy history and both render files. |
+| Local bare mirror of the older repository | `main` plus six feature heads | Seven refs: `main`, `claude/scene-render-3js-20261017`, `codex/automatic-live-plan-trace-20261017`, `feat/architect-cad-engine`, `feat/closeout-sc09-remainder`, `feat/model-wireframe-navigation`, and `feat/v1-production-ready`. | Keep isolated; this is not the active remote or canonical branch set. |
+| Non-Git recovery copies | saved backup/evidence folders | No Git refs to prune. | Preserve as recovery assets. |
+
+### Cleanup result
+
+- `git worktree prune --dry-run` found no stale registrations. Dry-run pruning of both canonical remotes found no stale remote-tracking refs; a fresh `git ls-remote` confirmed the three GitHub heads listed above and their exact SHAs.
+- No branch or checkout is safe to delete: the active branches have unique commits or dirty work; the legacy archive branches have unique history; the proof archive has local edits; and the remaining folders are recovery assets.
+- No branch/worktree was deleted, renamed, history-rewritten, merged, or pushed. The targeted restore in the proof archive left its 21 changes present. A temporary stash was confirmed to duplicate the still-present diff and removed; the archive has no stash now. No application source or A–Z status changed as part of this inventory.
+- The next safe consolidation is to review and integrate unique commits and dirty work by feature, then retire a branch only when its work is accounted for and its checkout is clean. Bulk deletion now would lose work.
+
 ## Verified refresh — 2026-10-20 12:04 Australia/Brisbane
 
 This is the current, command-verified state. It supersedes the older point-in-time counts and cleanup conclusions below. The A–Z catalogue and requirement statuses were not changed by this branch/tree audit.
