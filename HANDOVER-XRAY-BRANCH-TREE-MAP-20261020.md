@@ -1,5 +1,15 @@
 # X-Ray branches and checkouts — current map (2026-10-20)
 
+## Live state refresh — 2026-10-20
+
+This refresh supersedes the canonical tip and archived-proof-checkout state described below; the other repository details remain a point-in-time inventory from the original scan.
+
+- Canonical checkout: `C:\repos\xray-engine`, branch `codex/automatic-live-plan-trace-20261017`, latest application proof tip before this map refresh `e6a31f22a476f6f73cb8b7da772cd111e7f40b9e`. The branch has not been pushed. The existing local app on port 8080 remains running from this checkout.
+- Current registered worktrees: canonical checkout plus the preserved Claude scene-render worktree at `C:\Users\danie\Documents\Codex\2026-10-03\qu\work\az-web-bundle-r2\xray-scene-render-claude`.
+- The proof clone is a separate, unregistered checkout at `C:\repos\xray-engine-proof-archive-20261020`, branch `codex/automatic-live-plan-trace-20261017`, HEAD `e3bab28d`. A fresh read-only status check found 21 modified tracked Markdown files and no untracked files. Treat those edits as preserved work requiring owner review; the old “archived intact/clean” statement below describes only the earlier archive operation and is no longer current.
+- The canonical checkout has three unrelated tracked edits (`LEDGER.json`, `LEDGER.md`, `proof/master-plan.json`) and a large untracked proof/research backlog. The survey-intake and its proof are committed separately. No `git add -A`, `git clean`, or bulk deletion was run.
+- The branch cleanup did not delete unique or dirty work. Keep the Claude worktree and standalone ledger clone; do not treat the newly modified proof archive as disposable.
+
 ## Scope and canonical working checkout
 
 This map covers the X-Ray roots discovered in a read-only scan of 244 Git-metadata-bearing directories under the checked `C:\repos`, `az-web-bundle-r2`, and mirror roots, plus the separately named `danielsivyer4567/xray-by-looplet` fork. It lists the canonical repo and linked Claude worktree, proof clone, standalone ledger clone, legacy `xray-app` repo and linked worktrees, and local bare mirror. Unrelated project contents were not inspected.

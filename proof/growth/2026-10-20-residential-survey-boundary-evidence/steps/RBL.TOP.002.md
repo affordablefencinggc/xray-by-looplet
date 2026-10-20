@@ -23,7 +23,7 @@ Status: **in progress**. This commit adds source-bound survey metadata intake an
 - Focused source tests: **50 passed, 0 failed, 0 skipped** — `source-tests-r2.log` (exit code `0`).
 - `npm run typecheck`: passed — `typecheck-r2.log` (exit code `0`).
 - `npm run build`: passed — `build-r1.log` (exit code `0`). The build's database migration step was skipped because `DATABASE_URL` is not set; the build itself completed successfully.
-- Scoped ESLint: **0 errors, 4 existing warnings** in `planning/industry-work/workflows.mjs` — `scoped-lint-r3.log` (exit code `0`).
+- Scoped ESLint: **0 errors, 4 warnings** in `planning/industry-work/workflows.mjs` — `scoped-lint-r3.log` (exit code `0`).
 - Fast CDP browser scenario: **50/50 operations passed**, zero browser errors; desktop/tablet, record/hold, project-bound save/reload, and cross-project withholding are covered in `interactive-desktop-r3/browser-results.json`. Two canceled idempotent pricing-provider status GETs were explicitly allowed for the workspace pane unmount; no other cancellation was allowed.
 - The pre-commit browser run used commit `25ea10d61393bdeb4b381ce6fce760693901af83`; post-commit browser proof is still required before closing this slice.
 
