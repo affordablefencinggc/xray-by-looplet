@@ -26,8 +26,8 @@ codex/automatic-live-plan-trace-20261017
 **Last committed baseline at this snapshot**
 
 ~~~
-fe746eda683d45235ac1ba656dbc1e2d0674d45a
-checkpoint: rbl-excavation-evidence-hold-20261021
+7039dc9ea17a5819239c76da432a4a209261680d
+feat(rbl): add RBL.TOP.003 site establishment evidence hold register
 ~~~
 
 Use this exact PowerShell block. Do not type `cd Set-Location ...`: use one
@@ -214,96 +214,94 @@ position as a workaround.
 - A rule-book record, supplier guide or construction default is not legal,
   NCC, engineering or certification approval.
 
-## 6. Latest committed functional slice
+## 6. Latest committed functional slices
 
-`fe746eda` is:
-
-~~~
-RBL.TOP.003 / RBL.STG.009
-checkpoint: rbl-excavation-evidence-hold-20261021
-~~~
-
-It adds a project-scoped excavation evidence register. It:
-
-- binds a record to the current project document SHA-256 or a declared
-  reference;
-- keeps foreign, changed, incomplete, missing and declared-only information on
-  permanent **HOLD**;
-- does not create cut/fill quantities, excavation geometry, clearances,
-  engineering decisions, approvals, inspections, release, sequence or
-  completion.
-
-Key files and committed synthetic proof:
+The current committed head is `7039dc9e`:
 
 ~~~
-src/studio/industries/residential-building/ResidentialExcavationEvidencePanel.tsx
-src/studio/industries/residential-building/excavationEvidence.ts
-src/studio/industries/residential-building/excavationEvidence.test.ts
-screenshots/industry-rbl-excavation-evidence-hold-desktop.png
-screenshots/industry-rbl-excavation-evidence-hold-mobile.png
+RBL.TOP.003 / RBL.STG.007
+feat(rbl): add RBL.TOP.003 site establishment evidence hold register
+~~~
+
+It follows the `fe746eda` excavation-evidence HOLD checkpoint
+(`RBL.TOP.003 / RBL.STG.009`) and adds a separate, project-scoped
+site-establishment and set-out evidence register.
+
+`7039dc9e` records only a current project-document SHA-256 reference or
+declared reference, plus operator-entered pointers for access/egress,
+fencing/signage, erosion and sediment control, clearing/demolition, isolation
+and hazards, temporary works, facilities, survey control/datum dependencies,
+responsible party, verification, approvals, inspections and unresolved
+conditions. Survey-control and datum entries are pointers only. They do not
+bind a footprint, level, coordinate, offset or geometry, and they do not
+discharge `RBL.STG.006` set-out evidence.
+
+The stage is permanently **HOLD** for missing, changed, foreign or incomplete
+evidence. It never sets out a building or derives coordinates, offsets, levels,
+geometry, quantities, clearances, sequencing, engineering, approvals,
+inspections, release or project completion. No A–Z checkbox changed.
+
+Committed implementation and synthetic screenshots include:
+
+~~~
+src/studio/industries/residential-building/ResidentialSiteEstablishmentEvidencePanel.tsx
+src/studio/industries/residential-building/siteEstablishmentEvidence.ts
+src/studio/industries/residential-building/siteEstablishmentEvidence.test.ts
+screenshots/industry-rbl-site-establishment-evidence-hold-desktop.png
+screenshots/industry-rbl-site-establishment-evidence-hold-mobile.png
 HANDOVER-2026-10-21-RBL-EXCAVATION.md
 ~~~
 
-Recorded checks:
+Recorded verification for `7039dc9e`:
 
-- TypeScript passed.
-- Focused source tests passed **21 / 21**.
-- Fast CDP scenario passed **39 / 39**, zero browser errors.
-- Broad source tests recorded **382 passing plus one environment failure**:
-  `src/studio/sourceDrawingRegisterLayout.test.ts` could not launch its
-  configured Playwright Chromium executable.
+- 29 focused Residential evidence checks passed.
+- `npm run test:src` passed **2,686 / 2,686**, including the previously
+  environment-blocked `sourceDrawingRegisterLayout` Playwright test.
+- Industry-topic proof passed **33 / 33**.
+- TypeScript, scoped ESLint, production build and `git diff --check` passed.
+- Fast CDP r2 passed **49 / 49** desktop/mobile operations with zero browser
+  errors and zero cleanup errors.
 
-Do not call the broad suite clean until the browser dependency is restored, the
-individual test passes and the full source suite is rerun. Do not weaken or
-delete a test to make that result disappear.
+These are checkpoint evidence, not a permanent guarantee. The successor must
+re-run the relevant tests and current desktop/tablet proof after any change.
+The current target devices are tablet, laptop and desktop; historical mobile
+proof must not be used to claim current device coverage.
 
 ## 7. Current dirty-tree boundary — preserve it
 
-The primary branch is **106 commits ahead** of its GitHub tracking branch at
-this snapshot. The committed baseline is valid; the tree is not clean. No
-files were staged at audit.
+The primary branch is **108 commits ahead** of its GitHub tracking branch at
+this snapshot. The Site Establishment evidence slice is now committed; no
+uncommitted Residential source is part of this handover. No files were staged
+immediately after that checkpoint.
 
-Observed tracked modifications:
+Current observed tracked modifications are separate recovery/proof work:
 
 ~~~
 LEDGER.json
 LEDGER.md
 proof/master-plan.json
-scripts/src-test-files.json
-src/studio/industries/residential-building/ResidentialBuildingDraftPanel.tsx
-src/studio/industries/residential-building/residentialBuildingForm.ts
-src/studio/industries/residential-building/surveyEvidence.test.ts
 ~~~
 
-walkthrough.md also became modified while this handover was being prepared. Treat it as concurrent documentation: preserve it and establish ownership before staging it.
-
-Observed untracked work outside the historic proof collection:
+Current observed non-proof untracked paths:
 
 ~~~
 0
 eng.traineddata
 XRAY-LIVE-DELIVERY-TODO.md
-src/studio/industries/residential-building/ResidentialSiteEstablishmentEvidencePanel.tsx
-src/studio/industries/residential-building/siteEstablishmentEvidence.test.ts
-src/studio/industries/residential-building/siteEstablishmentEvidence.ts
 ~~~
 
-The audit saw approximately **3,202 untracked files under `proof/growth/`** and
-**3,215 total status lines**. These are a warning, not a stable count. Take a
-fresh status before acting.
-
-The uncommitted Residential files appear to be an incomplete
-site-establishment-evidence slice. They are not part of `fe746eda`, not
-proven, not committed and do not warrant an A–Z tick. Establish ownership,
-inspect diffs, run focused tests and browser proof, then commit them only as
-their own bounded topic.
+There are more than **3,200** additional untracked status entries, overwhelmingly
+under `proof/growth/`. Treat that collection as historic mixed-provenance
+diagnostics, browser captures and build logs. Do not bulk-stage, regenerate,
+publish, delete, archive or clean it without a separate provenance and privacy
+review.
 
 `LEDGER.json`, `LEDGER.md` and `proof/master-plan.json` are separate
 recovery/proof work. Do not stage, restore, regenerate, delete or overwrite
-them during Residential work.
+them during a product feature slice.
 
-`XRAY-LIVE-DELIVERY-TODO.md` is useful but untracked planning context. The root
-`0`, `eng.traineddata` and historic proof collection need separate provenance,
+`XRAY-LIVE-DELIVERY-TODO.md` remains useful untracked planning context. The
+root `0`, `eng.traineddata` and historic proof collection need separate source,
 privacy and ownership review before normal feature commits.
 
 ## 8. Git hygiene and worktrees
@@ -312,7 +310,7 @@ Registered worktrees at snapshot:
 
 | Checkout | Branch | `HEAD` | Handling |
 |---|---|---|---|
-| `C:\repos\xray-engine` | `codex/automatic-live-plan-trace-20261017` | `fe746eda` | Canonical take-over location. |
+| `C:\repos\xray-engine` | `codex/automatic-live-plan-trace-20261017` | `7039dc9e` | Canonical take-over location. |
 | `C:\Users\danie\Documents\Codex\2026-10-03\qu\work\az-web-bundle-r2\xray-scene-render-claude` | `claude/scene-render-3js-20261017` | `e9de1bfd` | Preserve as separate Claude history. |
 
 The branches share merge base `df750711a62ba90efd9e7cda4ef5de5c9fdce9df`,
@@ -529,10 +527,10 @@ npm run test:src
 Use Fast CDP for product browser proof. See
 [scripts/browser-checks/README.md](scripts/browser-checks/README.md).
 
-At snapshot time `127.0.0.1:8080` refused a connection and no usual local
-development listener was found. Any visible browser tab may be stale. Identify
-the owner of a process before stopping or replacing it, and do not claim the
-app is live until an HTTP check and browser scenario pass.
+The Site Establishment checkpoint ran temporary local browser proof and cleaned
+its task-owned process afterwards. Treat any visible browser tab as potentially
+stale. Identify a process owner before stopping or replacing it, and do not
+claim the app is live until a current HTTP check and browser scenario pass.
 
 ## 12. Review gate
 
@@ -557,11 +555,12 @@ HANDOVER-2026-10-21-RBL-EXCAVATION.md first. Run a fresh Git status. Preserve
 all pre-existing dirty work. Do not reset, clean, rebase, pull, bulk-stage,
 force-push, delete proof, or merge the Claude branch.
 
-The last committed baseline is fe746eda: RBL.TOP.003 / RBL.STG.009 excavation
-evidence HOLD. It records only project/source-bound evidence and must never
-invent excavation geometry, quantities, engineering, approvals, releases or
-completion. The uncommitted Residential site-establishment files are a
-separate incomplete slice: establish ownership and prove them before commit.
+The current committed baseline is 7039dc9e: RBL.TOP.003 / RBL.STG.007 site
+establishment evidence HOLD, following fe746eda's RBL.STG.009 excavation
+evidence HOLD. Both record only project/source-bound evidence and must never
+invent geometry, quantities, engineering, approvals, releases or completion.
+The next Residential slice must remain source-bound and establish its own
+evidence, proof and commit before any A–Z promotion.
 
 Honest app completion is 10/375 A–Z requirements verified (2.7%). Do not claim
 broad completion, industry support, compliance, engineering validity or full
