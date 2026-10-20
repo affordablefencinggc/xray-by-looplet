@@ -226,17 +226,22 @@
           "id": "B-04",
           "name": "Reopen recent projects",
           "acceptance": "Latest saved revision and source sheets return after restart",
-          "state": "partial",
+          "state": "verified",
           "delivery": "open",
           "evidence": [
             "proof/growth/2026-09-11-project-library/README.md",
-            "proof/growth/2026-10-18-audit-to-az/evidence-sc-03b-project-scope/browser-acceptance.json"
+            "proof/growth/2026-10-18-audit-to-az/evidence-sc-03b-project-scope/browser-acceptance.json",
+            "proof/growth/2026-10-21-b04-browser-restart/steps/B-04.md"
           ],
           "code": [
-            "src/studio/ProjectLibrary.tsx"
+            "src/studio/ProjectLibrary.tsx",
+            "src/studio/projectRegistry.ts",
+            "src/studio/assistant/projectSwitch.ts",
+            "src/studio/persistence.ts",
+            "src/studio/documents.ts"
           ],
-          "checked": false,
-          "assessmentText": "State: partial (updated 2026-10-18). Project library lists saved projects and reopens the exact project ID, revision 2 and original drawing after page reload, archive and restore. SC-03b additionally proves project switching and reload restore the correct source when two projects deliberately reuse one document ID. Code: src/studio/ProjectLibrary.tsx. Proof: proof/growth/2026-09-11-project-library/README.md; proof/growth/2026-10-18-audit-to-az/evidence-sc-03b-project-scope/browser-acceptance.json. Remaining: full browser-process/installed-app restart with the same source fixture; a page reload is not that test. [section 04]"
+          "checked": true,
+          "assessmentText": "State: verified (reviewed by Codex 2026-10-21, dev browser on DANIELS; Jev review pending). Project library lists saved projects and reopens the exact project ID, revision 2 and original drawing after page reload, archive and restore (2026-09-11 project-library proof); SC-03b additionally proves project switching and reload restore the correct source when two projects deliberately reuse one document ID. New: a full browser-process restart with a persistent Chrome profile and the same synthetic source fixture. The app restored the last active sibling, A was reopened from the library, and both restarts (desktop 1280x800 and tablet 834x1112) returned revision 2, saved revision 2 and the 274-byte source sheet hash c0bfbc2a..., with five inspected screenshots, three distinct browser PIDs and zero browser errors; the focused project-lifecycle suite is 52/52. Code: src/studio/ProjectLibrary.tsx; src/studio/projectRegistry.ts; src/studio/assistant/projectSwitch.ts; src/studio/persistence.ts; src/studio/documents.ts. Proof: proof/growth/2026-09-11-project-library/README.md; proof/growth/2026-10-18-audit-to-az/evidence-sc-03b-project-scope/browser-acceptance.json; proof/growth/2026-10-21-b04-browser-restart/steps/B-04.md. No installed/native app or production restart claim. [section 04]"
         },
         {
           "id": "B-05",
@@ -9502,5 +9507,5 @@
       }
     ]
   },
-  "revision": "99d2711aab161cc3"
+  "revision": "3c32c5adcbedc339"
 }

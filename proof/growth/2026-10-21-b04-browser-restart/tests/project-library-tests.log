@@ -1,0 +1,91 @@
+$ node --experimental-strip-types --test src/studio/projectArchive.test.ts src/studio/projectRegistry.test.ts src/studio/assistant/projectSwitch.test.ts src/studio/persistence/projectArchive.test.ts src/studio/projectActivity.test.ts
+started: 2026-10-20T17:22:24.638Z
+finished: 2026-10-20T17:22:25.276Z
+exit: 0
+
+[stdout]
+▶ switchProject refusals
+  ✔ refuses while the chat is busy without touching the store or storage (7.7205ms)
+  ✔ refuses the header path while assistant preparation is active even if its caller says idle (0.704ms)
+  ✔ refuses while the store is not hydrated, blocked, or not ready (0.7519ms)
+  ✔ refuses when saving the open project fails (stale main key) and writes nothing else (4.986ms)
+  ✔ refuses an unknown or already-open target at the planning stage without writing (5.6633ms)
+  ✔ refuses a target whose bytes do not parse, before any storage write (1.9697ms)
+✔ switchProject refusals (23.0907ms)
+▶ switchProject rollback
+  ✔ rolls the shelf and registry back when the main-key write is stale, and leaves the store alone (1.7274ms)
+  ✔ restores the shelf slot's previous bytes when the main-key write loses a race (two windows shelving the same project) (1.8769ms)
+  ✔ rolls back when shelving itself throws (storage quota) (0.6263ms)
+✔ switchProject rollback (4.5208ms)
+▶ switchProject success
+  ✔ opens a shelved project in order: save → shelve+index → CAS main key → free shelf → tab → index → block → reload (1.5372ms)
+  ✔ creates a new project with the bytes saveFencingJob would write, and switching back restores the first (4.6527ms)
+  ✔ reports a reload failure after the storage swap committed (0.8489ms)
+✔ switchProject success (7.2297ms)
+▶ project rows and tabs
+  ✔ lists the open project first with its live name, then the rest newest first (0.3621ms)
+  ✔ resolves tab names and drops ids that are neither open nor indexed (0.1798ms)
+✔ project rows and tabs (0.6538ms)
+▶ SC-15 portable ZIP container
+  ✔ stores original drawing bytes without base64 and round-trips all captured records (28.5298ms)
+  ✔ keeps an original DWG drawing byte-for-byte through archive export and import (5.3756ms)
+  ✔ preserves a project with no original drawing instead of inventing an asset (3.6337ms)
+  ✔ preserves legal project-name whitespace and normalizes client input before sealing (5.0519ms)
+  ✔ rejects independently tampered manifest and drawing bytes (11.6951ms)
+  ✔ does not accept a resealed manifest that contradicts the workspace identity (4.0936ms)
+  ✔ rejects missing, unlisted and traversing files before returning a restore candidate (5.8352ms)
+  ✔ rejects a resealed asset path/identity substitution (2.9535ms)
+  ✔ accepts deflated entries but refuses overlapping ZIP metadata and oversized declarations (5.835ms)
+  ✔ rejects noncanonical duplicate-key JSON even when its outer seal is recomputed (2.8698ms)
+✔ SC-15 portable ZIP container (77.3995ms)
+✔ project activity gate counts overlapping work and releases idempotently (1.108ms)
+✔ assistant/file activity holds the shared project lifecycle boundary (0.9658ms)
+✔ nested assistant send leases keep the outer activity until both scopes settle (0.8968ms)
+✔ a switch reservation refuses new activity and releases after failure (0.3918ms)
+✔ failed activity releases its reservation (0.2533ms)
+✔ archive and restore duplicate-named project preserves every non-registry byte and identity (10.8732ms)
+✔ archive marker survives registry parsing and summary updates (0.4772ms)
+✔ current, absent and corrupt shelved projects cannot be archived (1.6101ms)
+✔ stale review and malformed registry preserve existing records (0.5174ms)
+✔ quota failure cannot discard the project or its shelf (0.5368ms)
+✔ silent write failure is never reported as saved (0.3679ms)
+✔ a changed shelf during validation refuses before writing (0.2743ms)
+✔ mutating registry reads refuse data the display parser would drop (0.2653ms)
+▶ project registry parsing
+  ✔ returns an empty registry for junk, foreign schemas and non-array entries (1.354ms)
+  ✔ keeps valid entries, drops malformed ones and de-duplicates ids (first wins) (0.307ms)
+  ✔ round-trips through injected storage and survives a throwing getItem (0.2868ms)
+✔ project registry parsing (2.6762ms)
+▶ project registry entries
+  ✔ upserts in place, appends new ids, and returns the same object when nothing changes (0.6047ms)
+  ✔ orders newest first with deterministic tie-breaks and removes by id (0.2653ms)
+✔ project registry entries (1.0258ms)
+▶ project shelf
+  ✔ parks exact bytes under the prefixed key and hands them back once (3.7531ms)
+✔ project shelf (3.8789ms)
+▶ project switch planner
+  ✔ switches to a shelved project: shelves the open bytes, indexes both, frees the target shelf (0.6749ms)
+  ✔ creates a new project: no shelf to free, fresh id indexed alongside the shelved current one (0.3341ms)
+  ✔ refuses to switch to itself, to an unknown target, or with mismatched or missing bytes (0.6488ms)
+  ✔ applies against the real compare-and-swap main key and restores byte-identical projects on the way back (7.224ms)
+  ✔ leaves the main key alone when the compare-and-swap is stale and the rollback undoes its writes (1.8597ms)
+✔ project switch planner (11.1057ms)
+▶ project duplication and source isolation
+  ✔ duplicates a same-document project under a fresh identity and keeps edits, saved records and source bytes independent (16.546ms)
+✔ project duplication and source isolation (16.825ms)
+▶ assistant project tabs
+  ✔ reads junk as no tabs and normalizes stored lists (0.4494ms)
+  ✔ opens without moving existing tabs, closes, and picks the neighbour to focus (0.3515ms)
+  ✔ caps at 12 tabs by evicting the oldest (0.1539ms)
+✔ assistant project tabs (1.1156ms)
+ℹ tests 52
+ℹ suites 11
+ℹ pass 52
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 523.4213
+
+[stderr]
+
