@@ -1,0 +1,193 @@
+[
+  [
+    "context",
+    "az-current"
+  ],
+  [
+    "viewport",
+    "az-current",
+    1440,
+    1000
+  ],
+  [
+    "navigate",
+    "az-current",
+    "{{ORIGIN}}/industry-coverage/index.html"
+  ],
+  [
+    "wait",
+    "az-current",
+    "document.readyState === 'complete' && document.querySelectorAll('.requirement').length === 375 && document.querySelectorAll('.audit-alignment tbody tr').length === 59"
+  ],
+  [
+    "assert",
+    "az-current",
+    "document.querySelectorAll('.requirement').length === 375 && document.querySelectorAll('#industry option').length === 69 && document.getElementById('results').textContent.includes('Showing 375 of 375 A–Z requirements')",
+    "Register loads all 375 requirements and 68 industry profiles at the default view"
+  ],
+  [
+    "assert",
+    "az-current",
+    "document.querySelectorAll('.audit-alignment tbody tr').length === 59 && document.querySelector('.audit-alignment details summary').textContent.includes('54 actionable findings · 5 observed strengths · 110 audit references · 72 direct A–Z links · 360 related A–Z links · 0 direct extension links · 3 related extension links · 66 uncovered acceptance gaps')",
+    "Current generated crosswalk summary and all 59 finding/strength rows match source totals"
+  ],
+  [
+    "click-selector",
+    "az-current",
+    ".audit-alignment details summary",
+    1
+  ],
+  [
+    "assert",
+    "az-current",
+    "document.querySelector('.audit-alignment details').open",
+    "Audit crosswalk details expand interactively"
+  ],
+  [
+    "screenshot",
+    "az-current",
+    "screenshots/desktop-crosswalk-open.png"
+  ],
+  [
+    "select",
+    "az-current",
+    "#industry",
+    "IND-39"
+  ],
+  [
+    "assert",
+    "az-current",
+    "(()=>{const visible=[...document.querySelectorAll('.requirement:not(.hidden)')];const allowed=new Set(['A','B','D','E','I','J','Q','U','V','Z','C','F','G','H','L','M','N','P','PH','R','S','T','W','Y']);return document.getElementById('industry').value==='IND-39'&&visible.length>0&&visible.length<375&&visible.every(r=>allowed.has(r.closest('.category')?.dataset.category))})()",
+    "Residential-building profile limits visible requirements to its source catalogue categories"
+  ],
+  [
+    "eval",
+    "az-current",
+    "window.scrollTo(0,0); 'scrolled'"
+  ],
+  [
+    "screenshot",
+    "az-current",
+    "screenshots/desktop-residential-profile.png"
+  ],
+  [
+    "select",
+    "az-current",
+    "#category",
+    "A"
+  ],
+  [
+    "assert",
+    "az-current",
+    "document.querySelector('#requirement-D-09').classList.contains('hidden') && document.querySelector('#category').value === 'A' && document.querySelector('#industry').value === 'IND-39'",
+    "A category filter hides D-09 while the Residential Building profile remains selected"
+  ],
+  [
+    "click-selector",
+    "az-current",
+    ".audit-alignment tbody tr:nth-child(6) a[href='#requirement-D-09']",
+    1
+  ],
+  [
+    "assert",
+    "az-current",
+    "location.hash === '#requirement-D-09' && history.state?.industryCoverageReference === true && document.querySelector('#category').value === '' && document.querySelector('#industry').value === 'IND-39' && !document.querySelector('#requirement-D-09').classList.contains('hidden')",
+    "Crosswalk reference clears the conflicting category, opens the exact row and retains industry scope plus history state"
+  ],
+  [
+    "screenshot",
+    "az-current",
+    "screenshots/desktop-direct-reference.png"
+  ],
+  [
+    "click-selector",
+    "az-current",
+    "#reset",
+    1
+  ],
+  [
+    "assert",
+    "az-current",
+    "document.querySelectorAll('.requirement:not(.hidden)').length === 375 && document.querySelector('#category').value === '' && document.querySelector('#industry').value === ''",
+    "Reset restores all register rows and clears industry/category filters"
+  ],
+  [
+    "select",
+    "az-current",
+    "#status",
+    "not-assessed"
+  ],
+  [
+    "assert",
+    "az-current",
+    "document.querySelector('#requirement-D-09').classList.contains('hidden') && document.querySelector('#status').value === 'not-assessed'",
+    "Assessment-state filter hides the verified target before its report link is followed"
+  ],
+  [
+    "click-selector",
+    "az-current",
+    ".audit-alignment tbody tr:nth-child(6) a[href='#requirement-D-09']",
+    1
+  ],
+  [
+    "assert",
+    "az-current",
+    "location.hash === '#requirement-D-09' && history.state?.industryCoverageReference === true && document.querySelector('#status').value === '' && !document.querySelector('#requirement-D-09').classList.contains('hidden') && document.getElementById('results').textContent.includes('Showing 375 of 375')",
+    "Crosswalk reference clears the incompatible assessment filter and restores its exact A–Z target"
+  ],
+  [
+    "click-selector",
+    "az-current",
+    "#reset",
+    1
+  ],
+  [
+    "assert",
+    "az-current",
+    "document.querySelectorAll('.requirement:not(.hidden)').length === 375",
+    "Reset restores the full register after the assessment-state reference"
+  ],
+  [
+    "fill",
+    "az-current",
+    "#search",
+    "roof"
+  ],
+  [
+    "assert",
+    "az-current",
+    "(()=>{const n=document.querySelectorAll('.requirement:not(.hidden)').length;return n>0&&n<375&&document.getElementById('results').textContent.includes('Showing '+n+' of 375')})()",
+    "Search narrows the A–Z rows and keeps the displayed count accurate"
+  ],
+  [
+    "click-selector",
+    "az-current",
+    "#reset",
+    1
+  ],
+  [
+    "eval",
+    "az-current",
+    "history.replaceState({}, '', location.pathname); window.scrollTo(0,0); 'mobile view starts at page top'"
+  ],
+  [
+    "viewport",
+    "az-current",
+    390,
+    844
+  ],
+  [
+    "assert",
+    "az-current",
+    "document.documentElement.scrollWidth <= innerWidth + 1 && document.querySelectorAll('.requirement:not(.hidden)').length === 375",
+    "Full A–Z register fits the mobile viewport without page-level horizontal overflow"
+  ],
+  [
+    "screenshot",
+    "az-current",
+    "screenshots/mobile-default.png"
+  ],
+  [
+    "errors"
+  ]
+]
