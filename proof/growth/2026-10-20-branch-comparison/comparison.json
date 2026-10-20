@@ -1,0 +1,117 @@
+{
+  "checkedAt": "2026-10-20",
+  "activeBranch": "codex/automatic-live-plan-trace-20261017",
+  "activeHead": "b286199bb657e0d182708b74ccc8f996dd12aa9b",
+  "comparisonBranch": "claude/scene-render-3js-20261017",
+  "comparisonHead": "e9de1bfd3362ca52e7631a5f86dafe7d7a2fac4f",
+  "mergeBase": "df750711a62ba90efd9e7cda4ef5de5c9fdce9df",
+  "commitsOnlyActiveSinceBase": 145,
+  "commitsOnlyComparisonSinceBase": 42,
+  "comparisonPatchIdsMissingFromActive": 42,
+  "comparisonPatchIdsEquivalentInActive": 0,
+  "comparisonSourceDirtyPaths": [],
+  "oldLedgerSliceCount": 31,
+  "oldLedgerDoneSliceCount": 1,
+  "currentFloorStages": [
+    "foundation",
+    "source-trace",
+    "wall-framing"
+  ],
+  "exactPathPresence": [
+    {
+      "path": "src/studio/ProjectFloorLab.tsx",
+      "active": true,
+      "parked": false
+    },
+    {
+      "path": "src/studio/floorConstructionSequence.ts",
+      "active": true,
+      "parked": false
+    },
+    {
+      "path": "src/studio/SiteImport.tsx",
+      "active": true,
+      "parked": true
+    },
+    {
+      "path": "src/studio/siteLibrary.ts",
+      "active": true,
+      "parked": true
+    },
+    {
+      "path": "src/studio/WorkflowNavigation.tsx",
+      "active": true,
+      "parked": true
+    },
+    {
+      "path": "src/studio/boundary/SiteStudio.tsx",
+      "active": false,
+      "parked": true
+    },
+    {
+      "path": "src/studio/assistant/siteLayoutTools.ts",
+      "active": false,
+      "parked": true
+    },
+    {
+      "path": "docs/encyclopedia/INDEX.md",
+      "active": false,
+      "parked": true
+    },
+    {
+      "path": "src/studio/WhereNextStrip.tsx",
+      "active": false,
+      "parked": true
+    },
+    {
+      "path": "engine/python/xray/tower_frame.py",
+      "active": false,
+      "parked": true
+    },
+    {
+      "path": "engine/python/xray/scene_viewer.py",
+      "active": false,
+      "parked": true
+    }
+  ],
+  "nativeHelperPathPresence": [
+    {
+      "path": "scripts/dans1-build-worker.ps1",
+      "active": true,
+      "parked": true
+    },
+    {
+      "path": "scripts/package-dans1-build.mjs",
+      "active": true,
+      "parked": true
+    },
+    {
+      "path": "scripts/dans1-resource-policy.ps1",
+      "active": true,
+      "parked": true
+    },
+    {
+      "path": "scripts/dans1-resource-probe.mjs",
+      "active": true,
+      "parked": true
+    },
+    {
+      "path": "scripts/prepare-dans1-worker.mjs",
+      "active": true,
+      "parked": true
+    },
+    {
+      "path": "scripts/invoke-dans1-fast-cdp.ps1",
+      "active": true,
+      "parked": true
+    }
+  ],
+  "commands": [
+    "git rev-list --left-right --count current...parked",
+    "git merge-base current parked",
+    "git log --right-only current...parked",
+    "git cherry current parked",
+    "git diff --name-status current..parked",
+    "git diff --name-only parked-worktree HEAD -- src engine scripts docs public"
+  ]
+}
