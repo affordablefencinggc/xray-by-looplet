@@ -415,14 +415,18 @@
           "id": "C-03",
           "name": "Object snaps and tracking",
           "acceptance": "Endpoint, midpoint, perpendicular and intersection picks are correct",
-          "state": "partial",
+          "state": "verified",
           "delivery": "open",
-          "evidence": [],
-          "code": [
-            "src/studio/architect/precision.ts"
+          "evidence": [
+            "proof/growth/2026-10-21-c03-live-object-snaps/steps/C-03.md"
           ],
-          "checked": false,
-          "assessmentText": "State: partial (assessed 2026-09-10). Seven snap kinds are computed geometrically and each is asserted independently, including line-circle and circle-circle intersections and a tangent at an irrational point (`src/studio/architect/precision.ts` snapPoint; `architect.test.ts` \"snap candidates resolve endpoint, midpoint, intersection, perpendicular, extension, centre and tangent\"; 72 tests logged 2026-09-10). Remaining: no inspected screenshot of live cursor snapping at the declared viewports, so the row stays partial under the tick rule. [section 02]"
+          "code": [
+            "src/studio/architect/precision.ts",
+            "src/studio/architect/ArchitectWorkspace.tsx",
+            "src/studio/architect/architect.test.ts"
+          ],
+          "checked": true,
+          "assessmentText": "State: verified (reviewed by Codex 2026-10-21, live dev browser on DANIELS; Jev review pending). Seven snap kinds are computed geometrically and each is asserted independently, including line-circle and circle-circle intersections and a tangent at an irrational point (`src/studio/architect/precision.ts` snapPoint; `architect.test.ts` \"snap candidates resolve endpoint, midpoint, intersection, perpendicular, extension, centre and tangent\"; 72 tests logged 2026-09-10). Live proof: a synthetic `xray.architect/v1` fixture with two reference lines was driven with real CDP pointer events at desktop 1280x800 and tablet 834x1112; offset pointer positions were snapped to the endpoint, midpoint, intersection and perpendicular foot, the status readout showed each kind and exact coordinates, and the persisted lines carry the snapped endpoints (0,0)->(0,1500), (1500,0) from (1000,1000), (-3000,0)->(-3000,1500) and (2500,0) from (2500,1000). Both runs passed 53/53 operations with zero browser errors, and the ten screenshots were inspected. Proof: proof/growth/2026-10-21-c03-live-object-snaps/steps/C-03.md. Source: src/studio/architect/precision.ts; src/studio/architect/ArchitectWorkspace.tsx; src/studio/architect/architect.test.ts. No production or native claim. [section 02]"
         },
         {
           "id": "C-04",
@@ -9498,5 +9502,5 @@
       }
     ]
   },
-  "revision": "42ee33324470e04a"
+  "revision": "99d2711aab161cc3"
 }

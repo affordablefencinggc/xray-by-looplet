@@ -1,0 +1,741 @@
+{
+  "schemaVersion": 1,
+  "method": "raw CDP hot-socket declarative opcode batch; fail-fast; reactive readiness",
+  "host": "Daniels",
+  "startedAt": "2026-10-20T16:54:49.180Z",
+  "completedAt": "2026-10-20T16:54:55.847Z",
+  "node": "v24.19.0",
+  "browserVersion": {
+    "protocolVersion": "1.3",
+    "product": "Chrome/155.0.8059.82",
+    "revision": "@c56fe5daef8be123f68808a4bb705ff378cd2019",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+    "jsVersion": "15.5.35.23"
+  },
+  "sourceCommitSha": "4ae45f141fe62a44af6b1dcc5eb92d3cb4603b4d",
+  "origin": "http://127.0.0.1:8093",
+  "sourceTreeClean": false,
+  "sourceHashes": {
+    "fast-cdp.mjs": "76c28120e2b3ff8bb0c3c5fa1bb09c6303f63ee9a1878aa5d0d0875c0e6d9319",
+    "run-fast-cdp.ps1": "75532a226e07f1665fcf9e9c884193badf2f778d553086ab34bd6fdbdbde95dc",
+    "invoke-dans1-fast-cdp.ps1": "29e174494fb34fa4acde2c8b0b8da1e82fd50945a31542f02e52bd2ca21f38e5",
+    "scenario:interaction-probe3.scenario.json": "55be95070c203a9a75a31df8114ad817fd56f1e60e1480a45bd119756375f7a1"
+  },
+  "scenarioSha256": "55be95070c203a9a75a31df8114ad817fd56f1e60e1480a45bd119756375f7a1",
+  "plannedOperations": 53,
+  "completedOperations": 53,
+  "elapsedMs": 6665.3361,
+  "verdict": "PASS",
+  "error": null,
+  "browserErrors": [],
+  "expectedCancellations": [],
+  "observedCancellations": [],
+  "screenshots": [
+    {
+      "eventId": "29daa40e-230f-467d-9cf0-ca204e99fee4",
+      "context": "default",
+      "targetId": "B86FDCF5F2009C977B0B7F9312920B35",
+      "file": "01-midpoint.png",
+      "bytes": 80796,
+      "sha256": "9b0abdee3c2fad7bba6d8dc1c7ff281d2d89a8a3b9a50c61a0b690741dcdbd05"
+    },
+    {
+      "eventId": "29e5f5f5-a694-4a30-83f3-70c31e888351",
+      "context": "default",
+      "targetId": "B86FDCF5F2009C977B0B7F9312920B35",
+      "file": "02-intersection.png",
+      "bytes": 81919,
+      "sha256": "f5a527e5e2a28be43eae694de0bff902a91d3299c01327105f1ff8c36f137cca"
+    },
+    {
+      "eventId": "37878dbb-7001-4d17-b091-6b0b9f886066",
+      "context": "default",
+      "targetId": "B86FDCF5F2009C977B0B7F9312920B35",
+      "file": "03-endpoint.png",
+      "bytes": 80812,
+      "sha256": "053ecab0d994be908dbad614e94a15df8aab3e0bfdccbaf470dfd849b7f0bcf3"
+    },
+    {
+      "eventId": "17b0c0ad-f9c4-420c-82d6-850c07362272",
+      "context": "default",
+      "targetId": "B86FDCF5F2009C977B0B7F9312920B35",
+      "file": "04-perpendicular.png",
+      "bytes": 83329,
+      "sha256": "eb18ebfc00c25d0e2d28535029be3b211690f7b3c18e958e6e6a96ef04ae0a11"
+    },
+    {
+      "eventId": "8e81a27a-4ea3-4cee-9c7b-f55e344f64ff",
+      "context": "default",
+      "targetId": "B86FDCF5F2009C977B0B7F9312920B35",
+      "file": "05-saved.png",
+      "bytes": 81770,
+      "sha256": "034d375e8ae9bf6943049ccecce480696179ee9bb81d608471e5edf6335a44f1"
+    }
+  ],
+  "cleanup": {
+    "attempted": true,
+    "disposed": [
+      "default"
+    ],
+    "errors": []
+  },
+  "receipts": [
+    {
+      "index": 0,
+      "opcode": "context",
+      "context": "default",
+      "elapsedMs": 107.96560000000001,
+      "value": {
+        "created": "default",
+        "targetId": "B86FDCF5F2009C977B0B7F9312920B35"
+      }
+    },
+    {
+      "index": 1,
+      "opcode": "viewport",
+      "context": "default",
+      "elapsedMs": 5.8682999999999765,
+      "value": {
+        "width": 1280,
+        "height": 800,
+        "deviceScaleFactor": 1,
+        "mobile": false
+      }
+    },
+    {
+      "index": 2,
+      "opcode": "navigate",
+      "context": "default",
+      "elapsedMs": 22.626599999999996,
+      "value": {
+        "frameId": "B86FDCF5F2009C977B0B7F9312920B35",
+        "url": "http://127.0.0.1:8093/"
+      }
+    },
+    {
+      "index": 3,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 4819.560299999999,
+      "value": true
+    },
+    {
+      "index": 4,
+      "opcode": "eval",
+      "context": "default",
+      "elapsedMs": 32.6253999999999,
+      "value": {
+        "jobId": "job-b89f9d9c-8cb5-4981-af84-3f2c385f2e07",
+        "key": "xray:architect:v1:job-b89f9d9c-8cb5-4981-af84-3f2c385f2e07",
+        "seeded": true
+      }
+    },
+    {
+      "index": 5,
+      "opcode": "find",
+      "context": "role",
+      "elapsedMs": 105.14429999999993,
+      "value": {
+        "role": "button",
+        "name": "Design",
+        "exact": true,
+        "backendDOMNodeId": 113,
+        "point": {
+          "x": 613.828125,
+          "y": 99.5
+        }
+      }
+    },
+    {
+      "index": 6,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 20.299699999999575,
+      "value": true
+    },
+    {
+      "index": 7,
+      "opcode": "find",
+      "context": "role",
+      "elapsedMs": 176.38739999999962,
+      "value": {
+        "role": "button",
+        "name": "Architectural workspace",
+        "exact": true,
+        "backendDOMNodeId": 225,
+        "point": {
+          "x": 349.40625,
+          "y": 193.5
+        }
+      }
+    },
+    {
+      "index": 8,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 101.5594000000001,
+      "value": true
+    },
+    {
+      "index": 9,
+      "opcode": "find",
+      "context": "role",
+      "elapsedMs": 85.20220000000063,
+      "value": {
+        "role": "checkbox",
+        "name": "Live 3D",
+        "exact": false,
+        "backendDOMNodeId": 631,
+        "point": {
+          "x": 108.5,
+          "y": 611.640625
+        }
+      }
+    },
+    {
+      "index": 10,
+      "opcode": "find",
+      "context": "role",
+      "elapsedMs": 74.0664999999999,
+      "value": {
+        "role": "button",
+        "name": "Line",
+        "exact": true,
+        "backendDOMNodeId": 552,
+        "point": {
+          "x": 484.46875,
+          "y": 517.140625
+        }
+      }
+    },
+    {
+      "index": 11,
+      "opcode": "find",
+      "context": "role",
+      "elapsedMs": 43.9966000000004,
+      "value": {
+        "role": "button",
+        "name": "Fit",
+        "exact": true,
+        "backendDOMNodeId": 560,
+        "point": {
+          "x": 942.0546875,
+          "y": 517.140625
+        }
+      }
+    },
+    {
+      "index": 12,
+      "opcode": "eval",
+      "context": "default",
+      "elapsedMs": 41.72659999999996,
+      "value": {
+        "scrollY": 0,
+        "svg": {
+          "left": 13,
+          "top": 267.140625,
+          "width": 984,
+          "height": 400
+        },
+        "ctm": {
+          "a": 0.05405405405405406,
+          "b": 0,
+          "c": 0,
+          "d": 0.05405405405405406,
+          "e": 505,
+          "f": 440.11359797297297
+        },
+        "viewBox": "-4200 -3200 8400 7400",
+        "points": {
+          "midpoint": {
+            "x": 505,
+            "y": 440.1136
+          },
+          "freeAboveMidpoint": {
+            "x": 505,
+            "y": 521.1947
+          },
+          "freeAnchor": {
+            "x": 559.0541,
+            "y": 494.1677
+          },
+          "intersection": {
+            "x": 586.0811,
+            "y": 440.1136
+          },
+          "endpoint": {
+            "x": 342.8378,
+            "y": 440.1136
+          },
+          "freeAboveEndpoint": {
+            "x": 342.8378,
+            "y": 521.1947
+          },
+          "perpAnchor": {
+            "x": 640.1351,
+            "y": 494.1677
+          },
+          "perpendicular": {
+            "x": 640.1351,
+            "y": 440.1136
+          }
+        }
+      }
+    },
+    {
+      "index": 13,
+      "opcode": "mouseMove",
+      "context": "default",
+      "elapsedMs": 6.4945000000006985,
+      "value": {
+        "x": 505,
+        "y": 445
+      }
+    },
+    {
+      "index": 14,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 16.83010000000013,
+      "value": true
+    },
+    {
+      "index": 15,
+      "opcode": "assert",
+      "context": "default",
+      "elapsedMs": 2.0626000000002023,
+      "value": true
+    },
+    {
+      "index": 16,
+      "opcode": "screenshot",
+      "context": "default",
+      "elapsedMs": 91.85010000000057,
+      "value": {
+        "eventId": "29daa40e-230f-467d-9cf0-ca204e99fee4",
+        "context": "default",
+        "targetId": "B86FDCF5F2009C977B0B7F9312920B35",
+        "file": "01-midpoint.png",
+        "bytes": 80796,
+        "sha256": "9b0abdee3c2fad7bba6d8dc1c7ff281d2d89a8a3b9a50c61a0b690741dcdbd05"
+      }
+    },
+    {
+      "index": 17,
+      "opcode": "mouseDown",
+      "context": "default",
+      "elapsedMs": 34.65610000000015,
+      "value": {
+        "x": 505,
+        "y": 445,
+        "button": "left"
+      }
+    },
+    {
+      "index": 18,
+      "opcode": "mouseUp",
+      "context": "default",
+      "elapsedMs": 1.2472999999999956,
+      "value": {
+        "x": 505,
+        "y": 445,
+        "button": "left"
+      }
+    },
+    {
+      "index": 19,
+      "opcode": "mouseMove",
+      "context": "default",
+      "elapsedMs": 2.4312999999992826,
+      "value": {
+        "x": 505,
+        "y": 521.194679081081
+      }
+    },
+    {
+      "index": 20,
+      "opcode": "mouseDown",
+      "context": "default",
+      "elapsedMs": 46.07099999999991,
+      "value": {
+        "x": 505,
+        "y": 521.194679081081,
+        "button": "left"
+      }
+    },
+    {
+      "index": 21,
+      "opcode": "mouseUp",
+      "context": "default",
+      "elapsedMs": 1.7962999999999738,
+      "value": {
+        "x": 505,
+        "y": 521.194679081081,
+        "button": "left"
+      }
+    },
+    {
+      "index": 22,
+      "opcode": "mouseMove",
+      "context": "default",
+      "elapsedMs": 3.3537999999998647,
+      "value": {
+        "x": 559.0540540540541,
+        "y": 494.167597972973
+      }
+    },
+    {
+      "index": 23,
+      "opcode": "mouseDown",
+      "context": "default",
+      "elapsedMs": 55.57960000000003,
+      "value": {
+        "x": 559.0540540540541,
+        "y": 494.167597972973,
+        "button": "left"
+      }
+    },
+    {
+      "index": 24,
+      "opcode": "mouseUp",
+      "context": "default",
+      "elapsedMs": 0.9899999999997817,
+      "value": {
+        "x": 559.0540540540541,
+        "y": 494.167597972973,
+        "button": "left"
+      }
+    },
+    {
+      "index": 25,
+      "opcode": "mouseMove",
+      "context": "default",
+      "elapsedMs": 8.768199999999524,
+      "value": {
+        "x": 586.1,
+        "y": 446
+      }
+    },
+    {
+      "index": 26,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 20.74080000000049,
+      "value": true
+    },
+    {
+      "index": 27,
+      "opcode": "assert",
+      "context": "default",
+      "elapsedMs": 2.1480000000001382,
+      "value": true
+    },
+    {
+      "index": 28,
+      "opcode": "screenshot",
+      "context": "default",
+      "elapsedMs": 81.9978000000001,
+      "value": {
+        "eventId": "29e5f5f5-a694-4a30-83f3-70c31e888351",
+        "context": "default",
+        "targetId": "B86FDCF5F2009C977B0B7F9312920B35",
+        "file": "02-intersection.png",
+        "bytes": 81919,
+        "sha256": "f5a527e5e2a28be43eae694de0bff902a91d3299c01327105f1ff8c36f137cca"
+      }
+    },
+    {
+      "index": 29,
+      "opcode": "mouseDown",
+      "context": "default",
+      "elapsedMs": 37.612200000000485,
+      "value": {
+        "x": 586.1,
+        "y": 446,
+        "button": "left"
+      }
+    },
+    {
+      "index": 30,
+      "opcode": "mouseUp",
+      "context": "default",
+      "elapsedMs": 1.4102999999995518,
+      "value": {
+        "x": 586.1,
+        "y": 446,
+        "button": "left"
+      }
+    },
+    {
+      "index": 31,
+      "opcode": "mouseMove",
+      "context": "default",
+      "elapsedMs": 6.0801000000001295,
+      "value": {
+        "x": 342.8,
+        "y": 445
+      }
+    },
+    {
+      "index": 32,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 19.842599999999948,
+      "value": true
+    },
+    {
+      "index": 33,
+      "opcode": "assert",
+      "context": "default",
+      "elapsedMs": 2.0302999999994427,
+      "value": true
+    },
+    {
+      "index": 34,
+      "opcode": "screenshot",
+      "context": "default",
+      "elapsedMs": 94.34999999999945,
+      "value": {
+        "eventId": "37878dbb-7001-4d17-b091-6b0b9f886066",
+        "context": "default",
+        "targetId": "B86FDCF5F2009C977B0B7F9312920B35",
+        "file": "03-endpoint.png",
+        "bytes": 80812,
+        "sha256": "053ecab0d994be908dbad614e94a15df8aab3e0bfdccbaf470dfd849b7f0bcf3"
+      }
+    },
+    {
+      "index": 35,
+      "opcode": "mouseDown",
+      "context": "default",
+      "elapsedMs": 49.898300000000745,
+      "value": {
+        "x": 342.8,
+        "y": 445,
+        "button": "left"
+      }
+    },
+    {
+      "index": 36,
+      "opcode": "mouseUp",
+      "context": "default",
+      "elapsedMs": 1.5097999999998137,
+      "value": {
+        "x": 342.8,
+        "y": 445,
+        "button": "left"
+      }
+    },
+    {
+      "index": 37,
+      "opcode": "mouseMove",
+      "context": "default",
+      "elapsedMs": 15.794800000000578,
+      "value": {
+        "x": 342.83783783783787,
+        "y": 521.194679081081
+      }
+    },
+    {
+      "index": 38,
+      "opcode": "mouseDown",
+      "context": "default",
+      "elapsedMs": 43.65819999999985,
+      "value": {
+        "x": 342.83783783783787,
+        "y": 521.194679081081,
+        "button": "left"
+      }
+    },
+    {
+      "index": 39,
+      "opcode": "mouseUp",
+      "context": "default",
+      "elapsedMs": 1.5430999999998676,
+      "value": {
+        "x": 342.83783783783787,
+        "y": 521.194679081081,
+        "button": "left"
+      }
+    },
+    {
+      "index": 40,
+      "opcode": "mouseMove",
+      "context": "default",
+      "elapsedMs": 7.6854999999995925,
+      "value": {
+        "x": 640.1351351351351,
+        "y": 494.167597972973
+      }
+    },
+    {
+      "index": 41,
+      "opcode": "mouseDown",
+      "context": "default",
+      "elapsedMs": 50.92110000000048,
+      "value": {
+        "x": 640.1351351351351,
+        "y": 494.167597972973,
+        "button": "left"
+      }
+    },
+    {
+      "index": 42,
+      "opcode": "mouseUp",
+      "context": "default",
+      "elapsedMs": 1.112500000000182,
+      "value": {
+        "x": 640.1351351351351,
+        "y": 494.167597972973,
+        "button": "left"
+      }
+    },
+    {
+      "index": 43,
+      "opcode": "mouseMove",
+      "context": "default",
+      "elapsedMs": 11.4996000000001,
+      "value": {
+        "x": 640.1351351351351,
+        "y": 445
+      }
+    },
+    {
+      "index": 44,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 20.820799999999508,
+      "value": true
+    },
+    {
+      "index": 45,
+      "opcode": "assert",
+      "context": "default",
+      "elapsedMs": 2.0634000000000015,
+      "value": true
+    },
+    {
+      "index": 46,
+      "opcode": "screenshot",
+      "context": "default",
+      "elapsedMs": 77.98880000000008,
+      "value": {
+        "eventId": "17b0c0ad-f9c4-420c-82d6-850c07362272",
+        "context": "default",
+        "targetId": "B86FDCF5F2009C977B0B7F9312920B35",
+        "file": "04-perpendicular.png",
+        "bytes": 83329,
+        "sha256": "eb18ebfc00c25d0e2d28535029be3b211690f7b3c18e958e6e6a96ef04ae0a11"
+      }
+    },
+    {
+      "index": 47,
+      "opcode": "mouseDown",
+      "context": "default",
+      "elapsedMs": 38.61359999999968,
+      "value": {
+        "x": 640.1351351351351,
+        "y": 445,
+        "button": "left"
+      }
+    },
+    {
+      "index": 48,
+      "opcode": "mouseUp",
+      "context": "default",
+      "elapsedMs": 1.482199999999466,
+      "value": {
+        "x": 640.1351351351351,
+        "y": 445,
+        "button": "left"
+      }
+    },
+    {
+      "index": 49,
+      "opcode": "eval",
+      "context": "default",
+      "elapsedMs": 5.41610000000037,
+      "value": {
+        "revision": 5,
+        "lineCount": 6,
+        "lines": [
+          {
+            "a": [
+              0,
+              0
+            ],
+            "b": [
+              0,
+              1500
+            ]
+          },
+          {
+            "a": [
+              1000,
+              999.999
+            ],
+            "b": [
+              1500,
+              0
+            ]
+          },
+          {
+            "a": [
+              -3000,
+              0
+            ],
+            "b": [
+              -3000,
+              1500
+            ]
+          },
+          {
+            "a": [
+              2500,
+              999.999
+            ],
+            "b": [
+              2500,
+              0
+            ]
+          }
+        ],
+        "status": "Line\nX 2500.0 · Y 0.0 mm\nperpendicular\n0 closed rooms"
+      }
+    },
+    {
+      "index": 50,
+      "opcode": "assert",
+      "context": "default",
+      "elapsedMs": 0.8258000000005268,
+      "value": true
+    },
+    {
+      "index": 51,
+      "opcode": "screenshot",
+      "context": "default",
+      "elapsedMs": 75.48350000000028,
+      "value": {
+        "eventId": "8e81a27a-4ea3-4cee-9c7b-f55e344f64ff",
+        "context": "default",
+        "targetId": "B86FDCF5F2009C977B0B7F9312920B35",
+        "file": "05-saved.png",
+        "bytes": 81770,
+        "sha256": "034d375e8ae9bf6943049ccecce480696179ee9bb81d608471e5edf6335a44f1"
+      }
+    },
+    {
+      "index": 52,
+      "opcode": "errors",
+      "context": "default",
+      "elapsedMs": 0.02040000000033615,
+      "value": {
+        "count": 0
+      }
+    }
+  ],
+  "limitations": [
+    "Browser-level CDP is host authority and is never delegated to untrusted workers.",
+    "This runner proves the supplied loopback scenario only; it does not claim deployment or live-device verification."
+  ]
+}

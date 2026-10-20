@@ -1,0 +1,41 @@
+$ node --experimental-strip-types --test src/studio/architect/architect.test.ts src/studio/architect/precisionSnap.test.ts
+started: 2026-10-20T17:00:41.885Z
+finished: 2026-10-20T17:00:42.553Z
+exit: 0
+
+[stdout]
+✔ hosted opening removes exact material volume; deletion heals wall; unrelated IDs survive (13.2437ms)
+✔ invalid or overlapping hosted openings and duplicate physical identity rejected (5.3737ms)
+✔ layer and geometry changes increment entity revision; no-op keeps revision (0.6978ms)
+✔ joined rectangular room has exact internal net area and no double-counted corner volume (8.337ms)
+✔ T intersection volume is union, not sum (0.4698ms)
+✔ roof planes cover footprint exactly and bear at the wall elevation (2.334ms)
+✔ quantity and cost use net geometry, explicit density, rate revision and waste (0.6599ms)
+✔ future schema restore cannot be bypassed by ordinary edits; explicit recovery preserves original (1.7895ms)
+✔ failed writes preserve prior design and concurrent updates block stale overwrites (1.263ms)
+✔ precision exact length, mirror, offset, trim, extend and tangential fillet (1.1483ms)
+✔ snap candidates resolve endpoint, midpoint, intersection, perpendicular, extension, centre and tangent (0.8707ms)
+✔ plan, elevations, sections and associative dimensions regenerate after editing (2.2083ms)
+✔ DXF parametric round trip preserves stable IDs and manual properties (10.8936ms)
+✔ edited DXF never restores stale embedded design and undeclared units rejected (4.7053ms)
+✔ IFC exports semantic void/fill and spatial containment; CSV prevents formula execution (5.7038ms)
+✔ design material sync is idempotent, preserves physical rows, invalidates changed review and retires deletions (10.3915ms)
+✔ AI proposal requires review-time revision binding and validates bounds, room closure and hosted doors (3.1127ms)
+✔ fascia and gutter profiles share real mitered geometry with finite volume; disabled gutters disappear (13.6915ms)
+✔ design sync preserves user stock names and supplied unit weights when no design density is specified (1.4062ms)
+✔ overlapping return walls and a short closing segment do not create cyclic clipping rings (7.8217ms)
+✔ near-aligned layered walls remain closed and subtract hosted openings without clipping crashes (110.9113ms)
+✔ clicking just beyond a wall joins its endpoint instead of leaving an extension gap (3.6277ms)
+✔ extension remains available away from endpoints or when endpoint snaps are disabled (0.226ms)
+✔ a return started just beyond the first wall still closes into a measurable room (3.0377ms)
+ℹ tests 24
+ℹ suites 0
+ℹ pass 24
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 591.8632
+
+[stderr]
+
