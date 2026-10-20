@@ -1,5 +1,39 @@
 # X-Ray branches and checkouts — current map (2026-10-20)
 
+## Verified refresh — 2026-10-20 12:04 Australia/Brisbane
+
+This is the current, command-verified state. It supersedes the older point-in-time counts and cleanup conclusions below. The A–Z catalogue and requirement statuses were not changed by this branch/tree audit.
+
+### Canonical checkout and its two branches
+
+| Checkout | Branch / tip | Relation and working state | Disposition |
+| --- | --- | --- | --- |
+| `C:\repos\xray-engine` | `codex/automatic-live-plan-trace-20261017` / `d4393522` | Upstream `github/codex/automatic-live-plan-trace-20261017` is `04f96777`; local is 90 commits ahead. Three tracked files are modified and 2,791 paths are untracked: 2,789 under `proof/`, plus `eng.traineddata` and the 95-byte `0` pointer file. | Canonical active checkout. Keep the existing changes; do not bulk clean or stage them. |
+| `%USERPROFILE%\Documents\Codex\2026-10-03\qu\work\az-web-bundle-r2\xray-scene-render-claude` | `claude/scene-render-3js-20261017` / `e9de1bfd` | Tracks `github/claude/scene-render-3js-20261017`. Merge base with canonical is `df750711`; canonical has 136 commits Claude does not, and Claude has 42 commits canonical does not. It has 32 modified tracked files and 16 untracked files. | Registered active worktree with unique commits and dirty work. Preserve; do not merge, reset, or remove as cleanup. |
+
+Only those two local branches exist in the canonical repository, and both are checked out in its two registered worktrees. The remote `github` currently advertises three heads and all three match the local remote-tracking refs: Claude at `e9de1bfd`, canonical Codex at `04f96777`, and ledger Codex at `0af25991`. `github/HEAD` points to the Claude branch. The separate `origin` remote is a local bare mirror of the older repository; it is not the active GitHub destination. Neither remote has a stale ref in the dry-run prune checks.
+
+### Other X-Ray working copies and saved work
+
+| Location | Branch / tip | Current state | Disposition |
+| --- | --- | --- | --- |
+| `%USERPROFILE%\Documents\Codex\2026-10-03\qu\work\az-web-bundle-r2\xray-claude-standalone` | `codex/xray-ledger-completion-20261018` / `0af25991` | Separate clone; its tip is six commits beyond Claude's `e9de1bfd` (48 commits beyond the common `df750711` base). It has 49 modified tracked files, 169 untracked files, and stash `privacy-cleanup-preserve-standalone-work`. Its branch matches `github/codex/xray-ledger-completion-20261018`. | Preserve the six commits, dirty changes, untracked files and stash. The tip is not present in the canonical clone's object database. |
+| `C:\repos\xray-engine-proof-archive-20261020` | `codex/automatic-live-plan-trace-20261017` / `e3bab28d` | Separate proof clone; seven commits behind canonical, no unique commits, 21 modified tracked Markdown files, and no untracked/ignored files. All 21 tracked diffs disappear with `--ignore-space-at-eol`, so the changes are line-ending-only. | Already an archive, not a live worktree. Preserve its checkout and local formatting state; do not delete it during cleanup. |
+| `%USERPROFILE%\Documents\Codex\2026-10-03\qu\work\az-web-bundle-r2\xray-app` | legacy `main` / `3e0d027e` | Separate legacy repository with a clean main checkout. Its local refs are `main`, archived verified integration, archived DXF hookup, and archived integration trial. Those archived branches are respectively 67, 65, and 64 commits beyond legacy `main`. | Keep separate from the canonical repository; these commits are not a stale branch list in `xray-engine`. |
+| `...\archive\legacy\xray-integration-verified-20261016` and `...\archive\legacy\xray-recovery-claude-port` | archived branches / `87b68543`, `2ddccfc7` | Registered legacy worktrees; tracked files are clean. Each has one untracked `scripts/scene-render/render.html`. | Preserve both render files and trees. |
+| Local bare mirror `%USERPROFILE%\Documents\Codex\2026-09-29\ple\work\mirrors\xray-by-looplet.git` | seven legacy heads | Older local mirror with `main`, two Codex/Claude heads and four feature heads. Its heads differ from the live older GitHub repository in places. | Keep isolated; do not prune or use it as the active push target. |
+| `xray-app-backup-pre-git`, `xray-recovery-evidence`, and `C:\repos\xray-engine-proof-archive-20261019` | non-Git saved folders | No Git history/branch state to prune. | Preserve as recovery/source archives. |
+
+`C:\repos\xray-engine\xray-engine` resolves to the canonical repository root; it is not a second checkout.
+
+### Cleanup result
+
+- `git worktree prune --dry-run --verbose` found no stale registrations in the canonical repository or legacy repository.
+- `git remote prune --dry-run` found no stale remote-tracking refs for the checked remotes.
+- There is no branch or worktree that is both stale and clean to remove. Every branch/tree candidate either has unique commits, tracked or untracked edits, saved stash data, or a distinct legacy/recovery role.
+- No branch, worktree, commit, stash, proof file, or remote ref was deleted, renamed, reset, merged, or pushed. This is intentional: the scan found no safe disposal candidate.
+- The canonical checkout remains dirty (three tracked edits and 2,791 untracked paths). Those existing edits are outside this cleanup record and must be reviewed by owner before any staging or removal.
+
 ## Live state refresh — 2026-10-20
 
 This refresh supersedes the canonical tip and archived-proof-checkout state described below; the other repository details remain a point-in-time inventory from the original scan.
