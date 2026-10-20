@@ -1324,3 +1324,12 @@ At the T-09 checkpoint, before D-02 was reassessed, the regenerated A–Z record
 - Proof record: `proof/growth/2026-10-21-x02-unsupported-schema-refusal/steps/X-02.md`.
 - Verified app completion moved from 10 / 375 (2.7%) to 11 / 375 (2.9%). Jev review remains pending and no Jev approval is claimed.
 - Binding pass: after the tick committed as `4e1296e5`, the identical scenario was re-run at that commit in dev and production (origins 8110/8111). Both PASS 12/12 with zero browser errors and byte-identical desktop and tablet captures; the proof directory now carries the commit-bound results. The tick commit changed no bundled source - the only `src/` difference is the test file.
+
+## 2026-10-21 - finalToolClaims fixture encoding repaired
+
+- Repaired the last corrupted line in a tracked source file: `src/studio/assistant/finalToolClaims.test.ts:51`, the verbatim `observedQsFinal` fixture. The line had been double-encoded (UTF-8 bytes decoded as cp1252). 25 characters were corrected: five em dashes, two right arrows and eleven superscript twos (1777 to 1752 characters).
+- Exactness: the repair is the proven cp1252 inverse; re-applying the fault reproduces the original line byte for byte, and both states are bound by SHA-256. Residual corruption signatures: 0. U+FFFD: 0.
+- Behaviour unchanged: the focused file passes 6/6 before and after the repair, with the same test names; `npx tsc --noEmit` exits 0. No test expectation changed and no application code changed.
+- The evidence intentionally stores hashes and code points, not literal corrupted text, so it cannot re-introduce the defect into a future encoding audit.
+- Proof record: `proof/growth/2026-10-21-final-tool-claims-fixture-encoding-repair/steps/FIXTURE-ENCODING-REPAIR.md`.
+- The 48 corrupted lines in historical proof artifacts remain for the annotation pass. No A-Z row changed; verified completion remains 11/375. Jev review pending.
