@@ -2,7 +2,9 @@
 
 **Topic:** AF-02a project scope collision guard
 **Recorded:** 2026-10-21
-**Base commit for the browser runs:** `a7b34898` plus the uncommitted fix described in §3
+**Base commit for the browser runs:** the fix in §3 was found while working from
+`a7b34898`. It is committed as **`6f373539`**, and the authoritative dev journey was
+re-run against that commit (§5.1).
 **Status:** **PASS — source fix, regression test and browser proof complete.**
 Jev review: **pending** (no Jev tooling is available to this session, and `AGENTS.md`
 defines no such process). No Jev approval is claimed.
@@ -24,7 +26,7 @@ SHA-256.*
 | `npx tsc --noEmit` | exit 0 |
 | `npx eslint` on the three changed files | exit 0 |
 | `npm run build` | exit 0 |
-| Dev A/B isolation browser proof | **PASS 45/45**, 0 browser errors, 0 cleanup errors |
+| Dev A/B isolation browser proof, re-run at `6f373539` | **PASS 45/45**, 0 browser errors, 0 cleanup errors |
 | Production-build switch proof (`preview.mode=built`) | **PASS 21/21**, 0 browser errors, 0 cleanup errors |
 | A–Z row changed | **none** |
 
@@ -113,7 +115,15 @@ Scenario: `.temp/af02a/scenario-r8-post-fix.json` (45 operations), derived from 
 previously proven `scenario-r3-project-switch.json`, retargeted to the supported device
 scope.
 
-Raw evidence: `.temp/af02a/browser-r8/browser-results.json`
+First pass, with the fix still uncommitted: `.temp/af02a/browser-r8/browser-results.json`.
+
+**Authoritative pass, re-run against committed source `6f373539`**:
+`browser-results-r10.json` in this directory. The run binding records
+`sourceCommitSha: 6f373539172a313f34cbf63b9b6a5c8cb420ecc8` and
+`scenarioSha256: 4f7d5d389c7900c10b081af49acf718f0d4f8b6dc55047becd8f3da4e7ebbdee`.
+`sourceTreeClean` is still `false` because the three protected planning files
+(`LEDGER.json`, `LEDGER.md`, `proof/master-plan.json`) carry pre-existing unstaged
+edits; **no app source outside the commit was modified** during the run.
 
 | Property | Value |
 |---|---|
@@ -206,9 +216,11 @@ editing UI, and failed closed.
 
 ## 8. Remaining limits
 
-- The proof ran on a working tree based on `a7b34898`; the runner records
-  `sourceTreeClean: false` because the fix was uncommitted at run time. The committed
-  commit contains exactly this diff.
+- The authoritative dev journey was re-run after committing, at
+  `sourceCommitSha: 6f373539`. The runner still records `sourceTreeClean: false`, because
+  the three protected planning files (`LEDGER.json`, `LEDGER.md`,
+  `proof/master-plan.json`) carry pre-existing unstaged edits that this topic must not
+  touch. No app-source file outside `6f373539` was modified during that run.
 - `scripts/run-fast-cdp.ps1` still exits 1 at its final `sha256-manifest.json` step
   because `Get-FileHash` is unresolvable in this PowerShell session. The browser verdict,
   run binding, screenshots and counts are written before that step; only the launcher's
