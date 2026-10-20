@@ -600,6 +600,20 @@
   ],
   "officialReferences": [
     {
+      "id": "RBL.SRC.ICSM-AGRS-METADATA",
+      "issuer": "Intergovernmental Committee on Surveying and Mapping",
+      "jurisdiction": "Australia",
+      "title": "Preparing metadata for GDA2020 and the Australian Geospatial Reference System",
+      "edition": "Version 2 technical metadata guidance",
+      "effectiveDate": "Public technical guidance; not legislation or a survey certification standard",
+      "effectiveCondition": "Metadata-field reference only. The actual source, project applicability, datum realization and responsible survey professional remain project-specific and must be checked independently.",
+      "reviewedAt": "2026-10-19",
+      "currentAsOf": "2026-10-19",
+      "access": "Public ICSM PDF. Capture source links and operator-reported metadata; do not copy document content into the app.",
+      "researchState": "metadata-field-reference-only; no survey-quality-validation-claim",
+      "url": "https://www.icsm.gov.au/sites/default/files/Preparing%20metadata%20for%20the%20Australian%20Geospatial%20Reference%20System_v2.pdf"
+    },
+    {
       "id": "RBL.SRC.QG-BUILD-LAWS",
       "issuer": "Queensland Department of Housing and Public Works / Business Queensland",
       "jurisdiction": "Queensland, Australia",
@@ -51064,7 +51078,153 @@
           "scope": "selected-project-and-work-package"
         }
       ],
-      "additionalBrowserControlInventory": [],
+      "additionalBrowserControlInventory": [
+        {
+          "stableControlId": "RBL.TOP.002.SURVEY.TOGGLE",
+          "action": "toggle-worksheet",
+          "visibleLabel": "Boundary, survey and levels evidence",
+          "controlKind": "button",
+          "expectedObservableResult": "The survey-evidence section opens and closes without changing its saved data, project identity or other industry drafts.",
+          "selector": "summary[data-topic-control-id=\"RBL.TOP.002.SURVEY.TOGGLE\"]"
+        },
+        {
+          "stableControlId": "RBL.TOP.002.FIELD.SURVEY-TYPE",
+          "action": "select-survey-type",
+          "visibleLabel": "Survey type",
+          "controlKind": "select",
+          "expectedObservableResult": "The selected survey type remains an operator-reported label in the active project's draft; it does not infer survey scope.",
+          "selector": "select[data-topic-control-id=\"RBL.TOP.002.FIELD.SURVEY-TYPE\"]"
+        },
+        {
+          "stableControlId": "RBL.TOP.002.FIELD.SOURCE-DOCUMENT",
+          "action": "select-project-source",
+          "visibleLabel": "Project source document",
+          "controlKind": "select",
+          "expectedObservableResult": "Only hash-addressable source files registered to the active project are selectable for the survey record.",
+          "selector": "select[data-topic-control-id=\"RBL.TOP.002.FIELD.SOURCE-DOCUMENT\"]"
+        },
+        {
+          "stableControlId": "RBL.TOP.002.SURVEY.LOT.REFERENCE",
+          "action": "fill-lot-reference",
+          "visibleLabel": "Lot / parcel reference",
+          "controlKind": "input",
+          "expectedObservableResult": "The entered parcel label remains attached to the active project's survey draft without being resolved against a title or cadastral database.",
+          "selector": "input[data-topic-control-id=\"RBL.TOP.002.SURVEY.LOT.REFERENCE\"]"
+        },
+        {
+          "stableControlId": "RBL.TOP.002.SURVEY.SURVEYOR.COMPANY",
+          "action": "fill-surveyor-company",
+          "visibleLabel": "Surveyor / issuing company",
+          "controlKind": "input",
+          "expectedObservableResult": "The source-reported surveyor or issuing company remains visible as supplied and is not credential-verified.",
+          "selector": "input[data-topic-control-id=\"RBL.TOP.002.SURVEY.SURVEYOR.COMPANY\"]"
+        },
+        {
+          "stableControlId": "RBL.TOP.002.SURVEY.DATE",
+          "action": "fill-survey-date",
+          "visibleLabel": "Survey date",
+          "controlKind": "input",
+          "expectedObservableResult": "The source-reported survey date remains visible; the app does not judge whether it is current for this project.",
+          "selector": "input[data-topic-control-id=\"RBL.TOP.002.SURVEY.DATE\"]"
+        },
+        {
+          "stableControlId": "RBL.TOP.002.SURVEY.REVISION",
+          "action": "fill-survey-revision",
+          "visibleLabel": "Survey issue / revision",
+          "controlKind": "input",
+          "expectedObservableResult": "The stated survey issue or revision remains attached to the selected project source.",
+          "selector": "input[data-topic-control-id=\"RBL.TOP.002.SURVEY.REVISION\"]"
+        },
+        {
+          "stableControlId": "RBL.TOP.002.SURVEY.SOURCE.REFERENCE",
+          "action": "fill-source-page-region",
+          "visibleLabel": "Exact source page, drawing, table or region",
+          "controlKind": "input",
+          "expectedObservableResult": "The exact source locator stays with the evidence record; no boundary or level geometry is extracted from it in this slice.",
+          "selector": "input[data-topic-control-id=\"RBL.TOP.002.SURVEY.SOURCE.REFERENCE\"]"
+        },
+        {
+          "stableControlId": "RBL.TOP.002.SURVEY.HORIZONTAL.CRS",
+          "action": "fill-horizontal-crs",
+          "visibleLabel": "Horizontal CRS / coordinate reference system",
+          "controlKind": "input",
+          "expectedObservableResult": "The coordinate reference label is stored verbatim; the app performs no coordinate transformation or comparison.",
+          "selector": "input[data-topic-control-id=\"RBL.TOP.002.SURVEY.HORIZONTAL.CRS\"]"
+        },
+        {
+          "stableControlId": "RBL.TOP.002.FIELD.HORIZONTAL-UNITS",
+          "action": "select-horizontal-units",
+          "visibleLabel": "Horizontal coordinate units",
+          "controlKind": "select",
+          "expectedObservableResult": "The source-reported horizontal units remain explicit; an unstated unit keeps dependent site work on hold.",
+          "selector": "select[data-topic-control-id=\"RBL.TOP.002.FIELD.HORIZONTAL-UNITS\"]"
+        },
+        {
+          "stableControlId": "RBL.TOP.002.SURVEY.VERTICAL.DATUM",
+          "action": "fill-vertical-datum",
+          "visibleLabel": "Vertical datum / height reference",
+          "controlKind": "input",
+          "expectedObservableResult": "The stated height datum remains verbatim; missing datum is not inferred from the location or source appearance.",
+          "selector": "input[data-topic-control-id=\"RBL.TOP.002.SURVEY.VERTICAL.DATUM\"]"
+        },
+        {
+          "stableControlId": "RBL.TOP.002.SURVEY.BENCHMARK",
+          "action": "fill-benchmark-reference",
+          "visibleLabel": "Benchmark / control reference",
+          "controlKind": "input",
+          "expectedObservableResult": "The source-reported benchmark or control reference is recorded without claiming an independent control check.",
+          "selector": "input[data-topic-control-id=\"RBL.TOP.002.SURVEY.BENCHMARK\"]"
+        },
+        {
+          "stableControlId": "RBL.TOP.002.SURVEY.HORIZONTAL.ACCURACY",
+          "action": "fill-horizontal-accuracy",
+          "visibleLabel": "Horizontal accuracy / uncertainty as stated",
+          "controlKind": "input",
+          "expectedObservableResult": "The source-stated horizontal accuracy or uncertainty is recorded verbatim and is not numerically validated.",
+          "selector": "input[data-topic-control-id=\"RBL.TOP.002.SURVEY.HORIZONTAL.ACCURACY\"]"
+        },
+        {
+          "stableControlId": "RBL.TOP.002.SURVEY.VERTICAL.ACCURACY",
+          "action": "fill-vertical-accuracy",
+          "visibleLabel": "Vertical accuracy / uncertainty as stated",
+          "controlKind": "input",
+          "expectedObservableResult": "The source-stated vertical accuracy or uncertainty is recorded verbatim and is not numerically validated.",
+          "selector": "input[data-topic-control-id=\"RBL.TOP.002.SURVEY.VERTICAL.ACCURACY\"]"
+        },
+        {
+          "stableControlId": "RBL.TOP.002.SURVEY.COVERAGE",
+          "action": "fill-survey-coverage",
+          "visibleLabel": "Surveyed area / coverage",
+          "controlKind": "input",
+          "expectedObservableResult": "The operator's source-reported coverage note stays visible; the app does not treat it as a complete site boundary.",
+          "selector": "input[data-topic-control-id=\"RBL.TOP.002.SURVEY.COVERAGE\"]"
+        },
+        {
+          "stableControlId": "RBL.TOP.002.SURVEY.LIMITATIONS",
+          "action": "fill-survey-limitations",
+          "visibleLabel": "Limitations, exclusions or unreported items",
+          "controlKind": "input",
+          "expectedObservableResult": "Survey limitations and omissions remain explicit; missing or incomplete metadata leaves the stage on hold.",
+          "selector": "input[data-topic-control-id=\"RBL.TOP.002.SURVEY.LIMITATIONS\"]"
+        },
+        {
+          "stableControlId": "RBL.TOP.002.SURVEY.RECORD",
+          "action": "record-survey-evidence",
+          "visibleLabel": "Record survey evidence · stays on hold",
+          "controlKind": "button",
+          "expectedObservableResult": "The source ID and SHA-256 plus the entered survey metadata save under the active project and RBL.STG.003; review remains on hold and no geometry, quantities or A–Z checkoff are created.",
+          "selector": "button[data-topic-control-id=\"RBL.TOP.002.SURVEY.RECORD\"]"
+        },
+        {
+          "stableControlId": "RBL.TOP.002.REF.ICSM-METADATA",
+          "action": "open-reference",
+          "visibleLabel": "ICSM · Preparing metadata for GDA2020 and the Australian Geospatial Reference System · PDF",
+          "controlKind": "link",
+          "expectedObservableResult": "The link opens the official ICSM metadata guidance in a new tab; it is labelled as metadata guidance, not a law or survey approval.",
+          "href": "https://www.icsm.gov.au/sites/default/files/Preparing%20metadata%20for%20the%20Australian%20Geospatial%20Reference%20System_v2.pdf",
+          "selector": "a[data-topic-control-id=\"RBL.TOP.002.REF.ICSM-METADATA\"]"
+        }
+      ],
       "conditionalBrowserControlInventory": [],
       "exactAZLinks": [
         {
@@ -51436,11 +51596,26 @@
       ],
       "deepResearch": {
         "sourceRefs": [
+          "RBL.SRC.ICSM-AGRS-METADATA",
           "RBL.SRC.QDC",
           "RBL.SRC.BUILDING-REG"
         ],
-        "state": "research-needed-for-local-survey-and-planning-rules",
-        "claimCitations": [],
+        "state": "survey-metadata-fields-referenced; local-survey-and-planning-rules-and-survey-validation-still-research-needed",
+        "claimCitations": [
+          {
+            "sourceRef": "RBL.SRC.ICSM-AGRS-METADATA",
+            "claimOrRequirement": "The Australian Geospatial Reference System metadata guidance is a field reference for describing coordinate reference systems, dates, lineage and source/method information, and stated or estimated horizontal and vertical accuracy. The app only captures operator-entered metadata against a source; it does not validate the survey or its fitness for design.",
+            "issuingBody": "Intergovernmental Committee on Surveying and Mapping",
+            "jurisdiction": "Australia",
+            "titleAndEdition": "Preparing metadata for GDA2020 and the Australian Geospatial Reference System, version 2",
+            "effectiveDateOrInForceVersion": "Version 2 public technical guidance; not legislation and not a survey approval",
+            "specificLocator": "Metadata examples and fields for reference systems, lineage, time extent, source/method and estimated/known horizontal and vertical accuracy",
+            "officialUrlOrLocalDocumentId": "https://www.icsm.gov.au/sites/default/files/Preparing%20metadata%20for%20the%20Australian%20Geospatial%20Reference%20System_v2.pdf",
+            "accessAndLicensingNote": "Public ICSM PDF; link to the source and capture only project-reported metadata rather than reproducing document text.",
+            "reviewedDate": "2026-10-20",
+            "applicabilityAndLimitations": "Metadata guidance does not verify a particular survey, boundary, CRS realization, datum conversion, accuracy statement, completeness or suitability for a building project. Project-date law, local planning and a suitably qualified surveyor remain separate checks."
+          }
+        ],
         "jurisdictionAndEffectiveDatesRequired": true,
         "unresolvedRulesMustStayResearchNeeded": true,
         "primarySourcesRequiredForLegalClaims": true,
@@ -68464,5 +68639,5 @@
     "postCommitProofRequired": true,
     "aZStatusesAreNotMutatedByPlanningOrMapping": true
   },
-  "revision": "c218d58c10a23568"
+  "revision": "99950e12748040cf"
 }

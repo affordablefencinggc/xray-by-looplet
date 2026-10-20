@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import type { IndustryDraftPanelProps } from "../draftPanel.ts";
+import { ResidentialSurveyEvidencePanel } from "./ResidentialSurveyEvidencePanel.tsx";
 import {
   createEmptyUndergroundServiceDraft,
   createUndergroundServiceEvidence,
@@ -99,7 +100,9 @@ export function ResidentialBuildingDraftPanel({ value, onChange, disabled, sourc
     </label>
   );
 
-  return <section className="industry-form residential-service-panel" aria-label="Residential building underground services"
+  return <>
+  <ResidentialSurveyEvidencePanel value={value} onChange={onChange} disabled={disabled} source={source} projectSources={projectSources} />
+  <section className="industry-form residential-service-panel" aria-label="Residential building underground services"
     data-topic-proof-surface="RBL.TOP.004.SERVICES" data-topic-proof-id="RBL.TOP.004">
     <header className="residential-service-heading">
       <div><p className="industry-eyebrow">RBL.TOP.004 · RBL.STG.008</p><h3>Underground services before excavation</h3></div>
@@ -240,5 +243,6 @@ export function ResidentialBuildingDraftPanel({ value, onChange, disabled, sourc
       <p className="industry-note">These rows identify related acceptance scope; this service record does not pass or change their A–Z status.</p>
       <ul>{relatedAzRows.map(id => <li key={id}><a data-topic-control-id={`RBL.TOP.004.REF.AZ.${id.replace("-", ".")}`} href={`/industry-coverage/index.html#requirement-${id}`} target="_blank" rel="noreferrer" aria-label={`Open related A–Z requirement ${id}`}>{id}</a></li>)}</ul>
     </section>
-  </section>;
+  </section>
+  </>;
 }

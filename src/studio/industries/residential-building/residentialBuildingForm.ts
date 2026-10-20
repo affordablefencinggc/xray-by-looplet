@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { createEmptyResidentialSurveyEvidenceSection, residentialSurveyEvidenceSectionSchema } from "./surveyEvidence.ts";
 
 const boundedText = z.string().max(1000);
 const serviceKind = z.enum(["water", "wastewater", "stormwater", "electrical", "gas", "telecommunications", "other"]);
@@ -129,6 +130,8 @@ export const undergroundServiceEvidenceSchema = z.object({
 }));
 
 export const residentialBuildingFormSchema = z.object({
+  // Defaulting this section lets previously saved project drafts open without migration loss.
+  surveyEvidence: residentialSurveyEvidenceSectionSchema.default(createEmptyResidentialSurveyEvidenceSection()),
   undergroundServices: z.object({
     draft: undergroundServiceDraftSchema,
     records: z.array(undergroundServiceEvidenceSchema).max(500),
@@ -151,7 +154,10 @@ export function createEmptyUndergroundServiceDraft(): UndergroundServiceDraft {
 }
 
 export function createEmptyResidentialBuildingForm(): ResidentialBuildingForm {
-  return { undergroundServices: { draft: createEmptyUndergroundServiceDraft(), records: [] } };
+  return {
+    surveyEvidence: createEmptyResidentialSurveyEvidenceSection(),
+    undergroundServices: { draft: createEmptyUndergroundServiceDraft(), records: [] },
+  };
 }
 
 export function createUndergroundServiceEvidence(input: {

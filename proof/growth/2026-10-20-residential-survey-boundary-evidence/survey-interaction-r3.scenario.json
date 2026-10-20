@@ -1,0 +1,288 @@
+[
+  [
+    "context",
+    "survey"
+  ],
+  [
+    "expect-cancelled-fetch",
+    "{{ORIGIN}}/api/pricing-research",
+    4,
+    "PricingResearchPanel aborts its idempotent provider-status GET when the workspace pane unmounts; this exception covers no other request or method."
+  ],
+  [
+    "viewport",
+    "survey",
+    "1440",
+    "1000"
+  ],
+  [
+    "navigate",
+    "survey",
+    "{{ORIGIN}}/"
+  ],
+  [
+    "wait",
+    "survey",
+    "document.querySelector('.workbench')?.dataset.hydrationStatus === 'ready'",
+    "30000"
+  ],
+  [
+    "eval",
+    "survey",
+    "(async()=>{const {useStudio}=await import('/src/studio/store.ts');const {inspectPlanBytes}=await import('/src/studio/documents.ts');const state=useStudio.getState();const svg='<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"1000\" height=\"700\"><rect x=\"100\" y=\"100\" width=\"800\" height=\"500\" fill=\"none\" stroke=\"black\"/><text x=\"120\" y=\"140\">SYNTHETIC SURVEY TEST SHEET</text></svg>';const plan=await inspectPlanBytes({name:'Synthetic-Residential-Survey.svg',bytes:new TextEncoder().encode(svg),source:'web'},'2026-10-20T12:00:00.000Z');await state.importPlan(plan);const current=useStudio.getState();const hashed=current.job.documents.filter(item=>item.sha256!==null);if(hashed.length!==1||hashed[0].name!=='Synthetic-Residential-Survey.svg')throw Error('Unexpected non-synthetic project sources: '+JSON.stringify(current.job.documents.map(item=>item.name)));sessionStorage.setItem('survey-project-id',current.job.id);window.__surveySourceId=plan.revision.id;window.__surveySourceHash=plan.revision.sha256;current.setPane('cost');return {projectId:current.job.id,sourceId:plan.revision.id,sourceSha256:plan.revision.sha256,sourceCount:hashed.length}})()"
+  ],
+  [
+    "wait",
+    "survey",
+    "!!document.querySelector('.industry-workbench')",
+    "15000"
+  ],
+  [
+    "click-selector",
+    "survey",
+    ".industry-workbench > summary",
+    "1"
+  ],
+  [
+    "select",
+    "survey",
+    ".industry-picker select",
+    "residential-building"
+  ],
+  [
+    "wait",
+    "survey",
+    "!!document.querySelector('[data-topic-proof-id=\"RBL.TOP.002\"]')",
+    "15000"
+  ],
+  [
+    "assert",
+    "survey",
+    "document.querySelectorAll('[data-topic-control-id^=\"RBL.TOP.002\"]').length === 18",
+    "Survey control inventory did not render all 18 identified controls"
+  ],
+  [
+    "select",
+    "survey",
+    "#survey-evidence-kind",
+    "boundary-and-topographic"
+  ],
+  [
+    "eval",
+    "survey",
+    "(()=>{const node=document.querySelector('#survey-evidence-source');const value=window.__surveySourceId;if(!node||!value||![...node.options].some(option=>option.value===value))throw Error('Synthetic active-project source is unavailable');const setter=Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value').set;setter.call(node,value);node.dispatchEvent(new Event('input',{bubbles:true}));node.dispatchEvent(new Event('change',{bubbles:true}));return {sourceId:node.value,optionCount:node.options.length}})()"
+  ],
+  [
+    "fill",
+    "survey",
+    "[data-topic-control-id=\"RBL.TOP.002.SURVEY.LOT.REFERENCE\"]",
+    "Synthetic Lot 7"
+  ],
+  [
+    "fill",
+    "survey",
+    "[data-topic-control-id=\"RBL.TOP.002.SURVEY.SURVEYOR.COMPANY\"]",
+    "Synthetic Survey Group"
+  ],
+  [
+    "fill",
+    "survey",
+    "[data-topic-control-id=\"RBL.TOP.002.SURVEY.DATE\"]",
+    "2026-10-19"
+  ],
+  [
+    "fill",
+    "survey",
+    "[data-topic-control-id=\"RBL.TOP.002.SURVEY.REVISION\"]",
+    "Synthetic issue B"
+  ],
+  [
+    "fill",
+    "survey",
+    "[data-topic-control-id=\"RBL.TOP.002.SURVEY.SOURCE.REFERENCE\"]",
+    "Synthetic Site Plan S-01, page 1, boundary and benchmark table"
+  ],
+  [
+    "fill",
+    "survey",
+    "[data-topic-control-id=\"RBL.TOP.002.SURVEY.HORIZONTAL.CRS\"]",
+    "Synthetic GDA2020 / MGA zone"
+  ],
+  [
+    "select",
+    "survey",
+    "#survey-horizontal-units",
+    "metres"
+  ],
+  [
+    "fill",
+    "survey",
+    "[data-topic-control-id=\"RBL.TOP.002.SURVEY.VERTICAL.DATUM\"]",
+    "Synthetic AHD"
+  ],
+  [
+    "fill",
+    "survey",
+    "[data-topic-control-id=\"RBL.TOP.002.SURVEY.BENCHMARK\"]",
+    "Synthetic BM-01"
+  ],
+  [
+    "fill",
+    "survey",
+    "[data-topic-control-id=\"RBL.TOP.002.SURVEY.HORIZONTAL.ACCURACY\"]",
+    "Synthetic stated ±0.02 m"
+  ],
+  [
+    "fill",
+    "survey",
+    "[data-topic-control-id=\"RBL.TOP.002.SURVEY.VERTICAL.ACCURACY\"]",
+    "Synthetic stated ±0.03 m"
+  ],
+  [
+    "fill",
+    "survey",
+    "[data-topic-control-id=\"RBL.TOP.002.SURVEY.COVERAGE\"]",
+    "Synthetic parcel and 5 m surrounding strip"
+  ],
+  [
+    "fill",
+    "survey",
+    "[data-topic-control-id=\"RBL.TOP.002.SURVEY.LIMITATIONS\"]",
+    "Synthetic note: services not surveyed"
+  ],
+  [
+    "wait",
+    "survey",
+    "(()=>{const id=sessionStorage.getItem('survey-project-id');const saved=JSON.parse(localStorage.getItem('xray.industry-drafts.v1:'+id)||'null');return saved?.drafts?.['residential-building']?.form?.surveyEvidence?.draft?.limitations==='Synthetic note: services not surveyed'})()",
+    "15000"
+  ],
+  [
+    "click-selector",
+    "survey",
+    ".residential-survey-panel > details > summary",
+    "1"
+  ],
+  [
+    "assert",
+    "survey",
+    "document.querySelector('.residential-survey-panel > details').open === false && JSON.parse(localStorage.getItem('xray.industry-drafts.v1:'+sessionStorage.getItem('survey-project-id'))).drafts['residential-building'].form.surveyEvidence.draft.lotReference === 'Synthetic Lot 7'",
+    "Collapsing the worksheet discarded its draft values"
+  ],
+  [
+    "click-selector",
+    "survey",
+    ".residential-survey-panel > details > summary",
+    "1"
+  ],
+  [
+    "assert",
+    "survey",
+    "document.querySelector('[data-topic-control-id=\"RBL.TOP.002.SURVEY.LOT.REFERENCE\"]').value === 'Synthetic Lot 7' && document.querySelector('[data-topic-control-id=\"RBL.TOP.002.SURVEY.RECORD\"]').disabled === false",
+    "Survey draft values or Record action were not available after expanding"
+  ],
+  [
+    "screenshot",
+    "survey",
+    "survey-filled-hold-desktop.png"
+  ],
+  [
+    "click-selector",
+    "survey",
+    "[data-topic-control-id=\"RBL.TOP.002.SURVEY.RECORD\"]",
+    "1"
+  ],
+  [
+    "wait",
+    "survey",
+    "(()=>{const id=sessionStorage.getItem('survey-project-id');const saved=JSON.parse(localStorage.getItem('xray.industry-drafts.v1:'+id)||'null');return saved?.drafts?.['residential-building']?.form?.surveyEvidence?.records?.length===1})()",
+    "15000"
+  ],
+  [
+    "assert",
+    "survey",
+    "(()=>{const id=sessionStorage.getItem('survey-project-id');const record=JSON.parse(localStorage.getItem('xray.industry-drafts.v1:'+id)).drafts['residential-building'].form.surveyEvidence.records[0];return record.projectId===id&&record.source.documentId===window.__surveySourceId&&record.source.sha256===window.__surveySourceHash&&record.reviewState==='unreviewed'&&!Object.hasOwn(record,'geometry')&&document.querySelector('.residential-survey-review').innerText.includes('HOLD')})()",
+    "Recorded survey evidence lost its project/source binding or escaped the hold"
+  ],
+  [
+    "assert",
+    "survey",
+    "!Object.keys(localStorage).some(key=>key.startsWith('xray.az.')&&/RBL.TOP.002/.test(localStorage.getItem(key)||''))",
+    "Survey intake unexpectedly wrote A–Z completion state"
+  ],
+  [
+    "screenshot",
+    "survey",
+    "survey-recorded-hold-desktop.png"
+  ],
+  [
+    "navigate",
+    "survey",
+    "{{ORIGIN}}/"
+  ],
+  [
+    "wait",
+    "survey",
+    "document.querySelector('.workbench')?.dataset.hydrationStatus === 'ready'",
+    "30000"
+  ],
+  [
+    "eval",
+    "survey",
+    "(async()=>{const {useStudio}=await import('/src/studio/store.ts');const current=useStudio.getState();if(current.job.id!==sessionStorage.getItem('survey-project-id'))throw Error('Project identity changed after reload');const names=current.job.documents.filter(item=>item.sha256!==null).map(item=>item.name);if(names.join()!=='Synthetic-Residential-Survey.svg')throw Error('Unexpected source after reload: '+JSON.stringify(names));current.setPane('cost');return {projectId:current.job.id,sources:names}})()"
+  ],
+  [
+    "wait",
+    "survey",
+    "!!document.querySelector('.industry-workbench')",
+    "15000"
+  ],
+  [
+    "click-selector",
+    "survey",
+    ".industry-workbench > summary",
+    "1"
+  ],
+  [
+    "select",
+    "survey",
+    ".industry-picker select",
+    "residential-building"
+  ],
+  [
+    "wait",
+    "survey",
+    "!!document.querySelector('[data-topic-proof-id=\"RBL.TOP.002\"]')",
+    "15000"
+  ],
+  [
+    "assert",
+    "survey",
+    "(()=>{const id=sessionStorage.getItem('survey-project-id');const record=JSON.parse(localStorage.getItem('xray.industry-drafts.v1:'+id)).drafts['residential-building'].form.surveyEvidence.records[0];return document.querySelector('.residential-survey-records').innerText.includes('Synthetic Lot 7')&&record.projectId===id&&record.reviewState==='unreviewed'})()",
+    "Project-bound survey record did not survive reload"
+  ],
+  [
+    "screenshot",
+    "survey",
+    "survey-restored-desktop.png"
+  ],
+  [
+    "viewport",
+    "survey",
+    "1024",
+    "768"
+  ],
+  [
+    "eval",
+    "survey",
+    "(()=>{const panel=document.querySelector('.residential-survey-panel');const button=document.querySelector('[data-topic-control-id=\"RBL.TOP.002.SURVEY.RECORD\"]');if(!panel||!button)throw Error('Survey panel or Record action missing at tablet width');button.scrollIntoView({block:'center'});const root=document.documentElement;const r=button.getBoundingClientRect();const m={viewport:[innerWidth,innerHeight],document:[root.clientWidth,root.scrollWidth],panel:[panel.clientWidth,panel.scrollWidth],button:[Math.round(r.left),Math.round(r.top),Math.round(r.width),Math.round(r.height)],recordDisabled:button.disabled};if(m.document[1]>m.document[0]+2||m.panel[1]>m.panel[0]+2||r.left<0||r.right>innerWidth||r.top<0||r.bottom>innerHeight)throw Error('Tablet layout overflow or clipped action: '+JSON.stringify(m));return m})()"
+  ],
+  [
+    "screenshot",
+    "survey",
+    "survey-tablet.png"
+  ],
+  [
+    "errors",
+    "survey"
+  ]
+]

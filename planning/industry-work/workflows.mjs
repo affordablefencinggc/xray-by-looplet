@@ -216,6 +216,14 @@ const familyStages = Object.entries(familyTemplates).flatMap(([familyId, family]
 
 const officialSources = [
   {
+    id: "RBL.SRC.ICSM-AGRS-METADATA", issuer: "Intergovernmental Committee on Surveying and Mapping",
+    jurisdiction: "Australia", title: "Preparing metadata for GDA2020 and the Australian Geospatial Reference System", edition: "Version 2 technical metadata guidance",
+    effectiveDate: "Public technical guidance; not legislation or a survey certification standard",
+    effectiveCondition: "Metadata-field reference only. The actual source, project applicability, datum realization and responsible survey professional remain project-specific and must be checked independently.",
+    reviewedAt, currentAsOf: reviewedAt, access: "Public ICSM PDF. Capture source links and operator-reported metadata; do not copy document content into the app.",
+    researchState: "metadata-field-reference-only; no survey-quality-validation-claim", url: "https://www.icsm.gov.au/sites/default/files/Preparing%20metadata%20for%20the%20Australian%20Geospatial%20Reference%20System_v2.pdf",
+  },
+  {
     id: "RBL.SRC.QG-BUILD-LAWS", issuer: "Queensland Department of Housing and Public Works / Business Queensland",
     jurisdiction: "Queensland, Australia", title: "Building laws and codes", edition: "Official current web guidance; NCC transition information",
     effectiveDate: "NCC 2022 commenced 2023-05-01; QLD NCC 2025 commencement is delayed to 2027-05-01",
@@ -726,6 +734,7 @@ function plannedBrowserControlInventory(actionRefs) {
 }
 
 const undergroundServiceReferenceHrefs = Object.freeze({
+  "RBL.TOP.002.REF.ICSM-METADATA": "https://www.icsm.gov.au/sites/default/files/Preparing%20metadata%20for%20the%20Australian%20Geospatial%20Reference%20System_v2.pdf",
   "RBL.TOP.004.REF.WHS": "https://www.legislation.qld.gov.au/view/whole/pdf/inforce/current/sl-2011-0240",
   "RBL.TOP.004.REF.WHS-ACT": "https://www.legislation.qld.gov.au/view/whole/html/inforce/current/act-2011-018",
   "RBL.TOP.004.REF.EXCAVATION": "https://www.worksafe.qld.gov.au/__data/assets/pdf_file/0018/72630/excavation-work-cop-2021.pdf#page=24",
@@ -744,6 +753,26 @@ const undergroundServiceReferenceHrefs = Object.freeze({
 });
 
 const topicControlInventory = {
+  "RBL.TOP.002": [
+    { stableControlId: "RBL.TOP.002.SURVEY.TOGGLE", action: "toggle-worksheet", visibleLabel: "Boundary, survey and levels evidence", controlKind: "button", expectedObservableResult: "The survey-evidence section opens and closes without changing its saved data, project identity or other industry drafts." },
+    { stableControlId: "RBL.TOP.002.FIELD.SURVEY-TYPE", action: "select-survey-type", visibleLabel: "Survey type", controlKind: "select", expectedObservableResult: "The selected survey type remains an operator-reported label in the active project's draft; it does not infer survey scope." },
+    { stableControlId: "RBL.TOP.002.FIELD.SOURCE-DOCUMENT", action: "select-project-source", visibleLabel: "Project source document", controlKind: "select", expectedObservableResult: "Only hash-addressable source files registered to the active project are selectable for the survey record." },
+    { stableControlId: "RBL.TOP.002.SURVEY.LOT.REFERENCE", action: "fill-lot-reference", visibleLabel: "Lot / parcel reference", controlKind: "input", expectedObservableResult: "The entered parcel label remains attached to the active project's survey draft without being resolved against a title or cadastral database." },
+    { stableControlId: "RBL.TOP.002.SURVEY.SURVEYOR.COMPANY", action: "fill-surveyor-company", visibleLabel: "Surveyor / issuing company", controlKind: "input", expectedObservableResult: "The source-reported surveyor or issuing company remains visible as supplied and is not credential-verified." },
+    { stableControlId: "RBL.TOP.002.SURVEY.DATE", action: "fill-survey-date", visibleLabel: "Survey date", controlKind: "input", expectedObservableResult: "The source-reported survey date remains visible; the app does not judge whether it is current for this project." },
+    { stableControlId: "RBL.TOP.002.SURVEY.REVISION", action: "fill-survey-revision", visibleLabel: "Survey issue / revision", controlKind: "input", expectedObservableResult: "The stated survey issue or revision remains attached to the selected project source." },
+    { stableControlId: "RBL.TOP.002.SURVEY.SOURCE.REFERENCE", action: "fill-source-page-region", visibleLabel: "Exact source page, drawing, table or region", controlKind: "input", expectedObservableResult: "The exact source locator stays with the evidence record; no boundary or level geometry is extracted from it in this slice." },
+    { stableControlId: "RBL.TOP.002.SURVEY.HORIZONTAL.CRS", action: "fill-horizontal-crs", visibleLabel: "Horizontal CRS / coordinate reference system", controlKind: "input", expectedObservableResult: "The coordinate reference label is stored verbatim; the app performs no coordinate transformation or comparison." },
+    { stableControlId: "RBL.TOP.002.FIELD.HORIZONTAL-UNITS", action: "select-horizontal-units", visibleLabel: "Horizontal coordinate units", controlKind: "select", expectedObservableResult: "The source-reported horizontal units remain explicit; an unstated unit keeps dependent site work on hold." },
+    { stableControlId: "RBL.TOP.002.SURVEY.VERTICAL.DATUM", action: "fill-vertical-datum", visibleLabel: "Vertical datum / height reference", controlKind: "input", expectedObservableResult: "The stated height datum remains verbatim; missing datum is not inferred from the location or source appearance." },
+    { stableControlId: "RBL.TOP.002.SURVEY.BENCHMARK", action: "fill-benchmark-reference", visibleLabel: "Benchmark / control reference", controlKind: "input", expectedObservableResult: "The source-reported benchmark or control reference is recorded without claiming an independent control check." },
+    { stableControlId: "RBL.TOP.002.SURVEY.HORIZONTAL.ACCURACY", action: "fill-horizontal-accuracy", visibleLabel: "Horizontal accuracy / uncertainty as stated", controlKind: "input", expectedObservableResult: "The source-stated horizontal accuracy or uncertainty is recorded verbatim and is not numerically validated." },
+    { stableControlId: "RBL.TOP.002.SURVEY.VERTICAL.ACCURACY", action: "fill-vertical-accuracy", visibleLabel: "Vertical accuracy / uncertainty as stated", controlKind: "input", expectedObservableResult: "The source-stated vertical accuracy or uncertainty is recorded verbatim and is not numerically validated." },
+    { stableControlId: "RBL.TOP.002.SURVEY.COVERAGE", action: "fill-survey-coverage", visibleLabel: "Surveyed area / coverage", controlKind: "input", expectedObservableResult: "The operator's source-reported coverage note stays visible; the app does not treat it as a complete site boundary." },
+    { stableControlId: "RBL.TOP.002.SURVEY.LIMITATIONS", action: "fill-survey-limitations", visibleLabel: "Limitations, exclusions or unreported items", controlKind: "input", expectedObservableResult: "Survey limitations and omissions remain explicit; missing or incomplete metadata leaves the stage on hold." },
+    { stableControlId: "RBL.TOP.002.SURVEY.RECORD", action: "record-survey-evidence", visibleLabel: "Record survey evidence · stays on hold", controlKind: "button", expectedObservableResult: "The source ID and SHA-256 plus the entered survey metadata save under the active project and RBL.STG.003; review remains on hold and no geometry, quantities or A–Z checkoff are created." },
+    { stableControlId: "RBL.TOP.002.REF.ICSM-METADATA", action: "open-reference", visibleLabel: "ICSM · Preparing metadata for GDA2020 and the Australian Geospatial Reference System · PDF", controlKind: "link", expectedObservableResult: "The link opens the official ICSM metadata guidance in a new tab; it is labelled as metadata guidance, not a law or survey approval." },
+  ],
   "RBL.TOP.004": [
     { stableControlId: "RBL.TOP.004.WORKSHEET.TOGGLE", action: "toggle-worksheet", visibleLabel: "Industry worksheets", controlKind: "button", expectedObservableResult: "The existing worksheet disclosure opens and closes without changing the selected project or another industry draft." },
     { stableControlId: "RBL.TOP.004.WORKSHEET.SELECT", action: "select-industry-topic", visibleLabel: "Industry worksheet", controlKind: "select", expectedObservableResult: "The selected industry worksheet shows only that industry's own project-scoped draft; changing the selector does not copy or expose Residential Building data." },
@@ -826,6 +855,22 @@ const requiredDeepResearchCitationFields = [
   "sourceRef", "claimOrRequirement", "issuingBody", "jurisdiction", "titleAndEdition",
   "effectiveDateOrInForceVersion", "specificLocator", "officialUrlOrLocalDocumentId",
   "accessAndLicensingNote", "reviewedDate", "applicabilityAndLimitations",
+];
+
+const surveyMetadataClaimCitations = [
+  {
+    sourceRef: "RBL.SRC.ICSM-AGRS-METADATA",
+    claimOrRequirement: "The Australian Geospatial Reference System metadata guidance is a field reference for describing coordinate reference systems, dates, lineage and source/method information, and stated or estimated horizontal and vertical accuracy. The app only captures operator-entered metadata against a source; it does not validate the survey or its fitness for design.",
+    issuingBody: "Intergovernmental Committee on Surveying and Mapping",
+    jurisdiction: "Australia",
+    titleAndEdition: "Preparing metadata for GDA2020 and the Australian Geospatial Reference System, version 2",
+    effectiveDateOrInForceVersion: "Version 2 public technical guidance; not legislation and not a survey approval",
+    specificLocator: "Metadata examples and fields for reference systems, lineage, time extent, source/method and estimated/known horizontal and vertical accuracy",
+    officialUrlOrLocalDocumentId: "https://www.icsm.gov.au/sites/default/files/Preparing%20metadata%20for%20the%20Australian%20Geospatial%20Reference%20System_v2.pdf",
+    accessAndLicensingNote: "Public ICSM PDF; link to the source and capture only project-reported metadata rather than reproducing document text.",
+    reviewedDate: "2026-10-20",
+    applicabilityAndLimitations: "Metadata guidance does not verify a particular survey, boundary, CRS realization, datum conversion, accuracy statement, completeness or suitability for a building project. Project-date law, local planning and a suitably qualified surveyor remain separate checks.",
+  },
 ];
 
 const undergroundServicesClaimCitations = [
@@ -941,7 +986,7 @@ function topicProofContract({ id, industryCode, title, stageRefs, actionRefs, cr
     deepResearch: {
       sourceRefs,
       state: researchState,
-      claimCitations: id === "RBL.TOP.004" ? undergroundServicesClaimCitations : [],
+      claimCitations: id === "RBL.TOP.004" ? undergroundServicesClaimCitations : id === "RBL.TOP.002" ? surveyMetadataClaimCitations : [],
       jurisdictionAndEffectiveDatesRequired: true,
       unresolvedRulesMustStayResearchNeeded: true,
       primarySourcesRequiredForLegalClaims: true,
@@ -992,7 +1037,7 @@ function topicProofContract({ id, industryCode, title, stageRefs, actionRefs, cr
 
 const topicDefinitions = [
   { id: "RBL.TOP.001", title: "Project rulebook, source register, and revision", stageRange: [1, 2], actions: ["RBL.ACT.001", "RBL.ACT.002"], af: ["AF-02", "AF-05", "AF-06", "AF-08", "AF-09", "AF-35", "AF-36", "AF-40"], sources: ["RBL.SRC.QG-BUILD-LAWS", "RBL.SRC.NCC-ADOPTION", "RBL.SRC.QDC"], research: "partial-official-source-review" },
-  { id: "RBL.TOP.002", title: "Survey, ground model, and setout", stageRange: [3, 6], actions: ["RBL.ACT.004", "RBL.ACT.005"], af: ["AF-20", "AF-21", "AF-22", "AF-23", "AF-26", "AF-41"], sources: ["RBL.SRC.QDC", "RBL.SRC.BUILDING-REG"], research: "research-needed-for-local-survey-and-planning-rules" },
+  { id: "RBL.TOP.002", title: "Survey, ground model, and setout", stageRange: [3, 6], actions: ["RBL.ACT.004", "RBL.ACT.005"], af: ["AF-20", "AF-21", "AF-22", "AF-23", "AF-26", "AF-41"], sources: ["RBL.SRC.ICSM-AGRS-METADATA", "RBL.SRC.QDC", "RBL.SRC.BUILDING-REG"], research: "survey-metadata-fields-referenced; local-survey-and-planning-rules-and-survey-validation-still-research-needed" },
   { id: "RBL.TOP.003", title: "Site establishment and excavation", stageRange: [7, 9], actions: ["RBL.ACT.007", "RBL.ACT.010"], af: ["AF-22", "AF-42"], sources: ["RBL.SRC.EXCAVATION", "RBL.SRC.EXCAVATION-LEGAL", "RBL.SRC.WHS-REGULATION"], research: "reviewed-for-Queensland-excavation-overview" },
   { id: "RBL.TOP.004", title: "Underground services", stageRange: [8, 10], omitStageRefs: ["RBL.STG.009"], actions: ["RBL.ACT.006", "RBL.ACT.007", "RBL.ACT.010"], af: ["AF-24", "AF-43"], sources: ["RBL.SRC.EXCAVATION", "RBL.SRC.EXCAVATION-LEGAL", "RBL.SRC.WHS-ACT", "RBL.SRC.WHS-REGULATION", "RBL.SRC.ELECTRICAL-SAFETY-REG-2026", "RBL.SRC.ESO-UNDERGROUND-CABLES", "RBL.SRC.BYDA", "RBL.SRC.PLUMBING-ACT", "RBL.SRC.PLUMBING-REGULATION", "RBL.SRC.PLUMBING-CODES"], research: "reviewed-for-Queensland-statute-sharing-consideration-retention-and-regulator-guidance; asset-owner-documents-and-site-applicability-required" },
   { id: "RBL.TOP.005", title: "Footings, subgrade, reinforcement, and slab", stageRange: [11, 16], actions: ["RBL.ACT.007", "RBL.ACT.008", "RBL.ACT.009", "RBL.ACT.010"], af: ["AF-43", "AF-44"], sources: ["RBL.SRC.QG-BUILD-LAWS", "RBL.SRC.QDC", "RBL.SRC.BUILDING-REG", "RBL.SRC.INSPECTIONS", "RBL.SRC.QBCC-INSPECTIONS"], research: "partial-official-source-review" },

@@ -127,6 +127,43 @@ test("RBL.TOP.004 inventory covers every visible control on the underground-serv
   }]);
 });
 
+test("RBL.TOP.002 survey intake inventories every changed control and stays outside A–Z checkoff", () => {
+  const topic = topicById.get("RBL.TOP.002");
+  assert.ok(topic);
+  const controls = [...topic.browserControlInventory, ...topic.additionalBrowserControlInventory];
+  const ids = new Set(controls.map(control => control.stableControlId));
+  for (const id of [
+    "RBL.TOP.002.SURVEY.TOGGLE",
+    "RBL.TOP.002.FIELD.SURVEY-TYPE",
+    "RBL.TOP.002.FIELD.SOURCE-DOCUMENT",
+    "RBL.TOP.002.SURVEY.LOT.REFERENCE",
+    "RBL.TOP.002.SURVEY.SURVEYOR.COMPANY",
+    "RBL.TOP.002.SURVEY.DATE",
+    "RBL.TOP.002.SURVEY.REVISION",
+    "RBL.TOP.002.SURVEY.SOURCE.REFERENCE",
+    "RBL.TOP.002.SURVEY.HORIZONTAL.CRS",
+    "RBL.TOP.002.FIELD.HORIZONTAL-UNITS",
+    "RBL.TOP.002.SURVEY.VERTICAL.DATUM",
+    "RBL.TOP.002.SURVEY.BENCHMARK",
+    "RBL.TOP.002.SURVEY.HORIZONTAL.ACCURACY",
+    "RBL.TOP.002.SURVEY.VERTICAL.ACCURACY",
+    "RBL.TOP.002.SURVEY.COVERAGE",
+    "RBL.TOP.002.SURVEY.LIMITATIONS",
+    "RBL.TOP.002.SURVEY.RECORD",
+    "RBL.TOP.002.REF.ICSM-METADATA",
+  ]) assert.ok(ids.has(id), `missing survey control ${id}`);
+
+  assert.equal(new Set(controls.map(control => control.stableControlId)).size, controls.length);
+  assert.equal(topic.additionalBrowserControlInventory.find(control => control.stableControlId === "RBL.TOP.002.SURVEY.TOGGLE").selector,
+    'summary[data-topic-control-id="RBL.TOP.002.SURVEY.TOGGLE"]');
+  const reference = topic.additionalBrowserControlInventory.find(control => control.stableControlId === "RBL.TOP.002.REF.ICSM-METADATA");
+  assert.equal(reference.href, "https://www.icsm.gov.au/sites/default/files/Preparing%20metadata%20for%20the%20Australian%20Geospatial%20Reference%20System_v2.pdf");
+  assert.equal(topic.deepResearch.claimCitations.length, 1);
+  assert.match(topic.deepResearch.claimCitations[0].applicabilityAndLimitations, /does not verify a particular survey/i);
+  assert.equal(topic.aZCheckAllowed, false);
+  assert.equal(topic.topicEvidenceState, "pending");
+});
+
 test("RBL.TOP.004 has complete claim-level citations that resolve to the linked primary sources", () => {
   const topic = topicById.get("RBL.TOP.004");
   const claims = topic.deepResearch.claimCitations;

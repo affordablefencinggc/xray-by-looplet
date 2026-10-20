@@ -1,0 +1,670 @@
+{
+  "schemaVersion": 1,
+  "method": "raw CDP hot-socket declarative opcode batch; fail-fast; reactive readiness",
+  "host": "Daniels",
+  "startedAt": "2026-10-20T01:33:43.449Z",
+  "completedAt": "2026-10-20T01:33:51.100Z",
+  "node": "v24.19.0",
+  "browserVersion": {
+    "protocolVersion": "1.3",
+    "product": "Chrome/155.0.8059.82",
+    "revision": "@c56fe5daef8be123f68808a4bb705ff378cd2019",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+    "jsVersion": "15.5.35.23"
+  },
+  "sourceCommitSha": "25ea10d61393bdeb4b381ce6fce760693901af83",
+  "origin": "http://127.0.0.1:8083",
+  "sourceTreeClean": false,
+  "sourceHashes": {
+    "fast-cdp.mjs": "76c28120e2b3ff8bb0c3c5fa1bb09c6303f63ee9a1878aa5d0d0875c0e6d9319",
+    "run-fast-cdp.ps1": "75532a226e07f1665fcf9e9c884193badf2f778d553086ab34bd6fdbdbde95dc",
+    "invoke-dans1-fast-cdp.ps1": "29e174494fb34fa4acde2c8b0b8da1e82fd50945a31542f02e52bd2ca21f38e5",
+    "scenario:survey-interaction-r3.scenario.json": "2bc4d5b1ae8f204eca55561fd01fd8b51c1b592e85994590f19d3cb9d18514cd"
+  },
+  "scenarioSha256": "2bc4d5b1ae8f204eca55561fd01fd8b51c1b592e85994590f19d3cb9d18514cd",
+  "plannedOperations": 50,
+  "completedOperations": 50,
+  "elapsedMs": 7648.718,
+  "verdict": "PASS",
+  "error": null,
+  "browserErrors": [],
+  "expectedCancellations": [
+    {
+      "url": "http://127.0.0.1:8083/api/pricing-research",
+      "maximum": 4,
+      "reason": "PricingResearchPanel aborts its idempotent provider-status GET when the workspace pane unmounts; this exception covers no other request or method.",
+      "observed": 2
+    }
+  ],
+  "observedCancellations": [
+    {
+      "context": "survey",
+      "url": "http://127.0.0.1:8083/api/pricing-research",
+      "reason": "PricingResearchPanel aborts its idempotent provider-status GET when the workspace pane unmounts; this exception covers no other request or method.",
+      "event": {
+        "requestId": "26248.725",
+        "timestamp": 294971.748965,
+        "type": "Fetch",
+        "errorText": "net::ERR_ABORTED",
+        "canceled": true
+      },
+      "timestamp": "2026-10-20T01:33:48.937Z"
+    },
+    {
+      "context": "survey",
+      "url": "http://127.0.0.1:8083/api/pricing-research",
+      "reason": "PricingResearchPanel aborts its idempotent provider-status GET when the workspace pane unmounts; this exception covers no other request or method.",
+      "event": {
+        "requestId": "26248.1480",
+        "timestamp": 294973.481123,
+        "type": "Fetch",
+        "errorText": "net::ERR_ABORTED",
+        "canceled": true
+      },
+      "timestamp": "2026-10-20T01:33:50.669Z"
+    }
+  ],
+  "screenshots": [
+    {
+      "eventId": "ac23ba48-27d6-44eb-8013-646dbc548f9f",
+      "context": "survey",
+      "targetId": "63CA9D360FE155677CEA17A1B91E5433",
+      "file": "survey-filled-hold-desktop.png",
+      "bytes": 183125,
+      "sha256": "4df6b7197b83ceb1f3f30202545195289f1a67ab732e4b21a1829e39821c8df5"
+    },
+    {
+      "eventId": "d8112858-2533-40ef-b89a-8a1d867034a5",
+      "context": "survey",
+      "targetId": "63CA9D360FE155677CEA17A1B91E5433",
+      "file": "survey-recorded-hold-desktop.png",
+      "bytes": 192491,
+      "sha256": "b789927a11638f06f8619f1b9e7cd7503a7370641a7fba72ce476ea1a79f3e1a"
+    },
+    {
+      "eventId": "182f4b37-b544-4361-9d46-7f9b7ed95c6f",
+      "context": "survey",
+      "targetId": "63CA9D360FE155677CEA17A1B91E5433",
+      "file": "survey-restored-desktop.png",
+      "bytes": 174526,
+      "sha256": "7fb02419dcd3655c7645e3e043d1c11acad67f1b81bf858a293db98aeeca8421"
+    },
+    {
+      "eventId": "9d659c6b-5f9e-4633-8f1e-9174d87f3c91",
+      "context": "survey",
+      "targetId": "63CA9D360FE155677CEA17A1B91E5433",
+      "file": "survey-tablet.png",
+      "bytes": 115911,
+      "sha256": "dc5a78e88ad6eb89a5ac58a80d8f746f5aef2474d0ff644d464ecd84277a3f78"
+    }
+  ],
+  "cleanup": {
+    "attempted": true,
+    "disposed": [
+      "survey"
+    ],
+    "errors": []
+  },
+  "receipts": [
+    {
+      "index": 0,
+      "opcode": "context",
+      "context": "survey",
+      "elapsedMs": 110.73790000000001,
+      "value": {
+        "created": "survey",
+        "targetId": "63CA9D360FE155677CEA17A1B91E5433"
+      }
+    },
+    {
+      "index": 1,
+      "opcode": "expect-cancelled-fetch",
+      "context": "http://127.0.0.1:8083/api/pricing-research",
+      "elapsedMs": 0.07570000000001187,
+      "value": {
+        "url": "http://127.0.0.1:8083/api/pricing-research",
+        "maximum": 4,
+        "reason": "PricingResearchPanel aborts its idempotent provider-status GET when the workspace pane unmounts; this exception covers no other request or method."
+      }
+    },
+    {
+      "index": 2,
+      "opcode": "viewport",
+      "context": "survey",
+      "elapsedMs": 10.220100000000002,
+      "value": {
+        "width": 1440,
+        "height": 1000,
+        "deviceScaleFactor": 1,
+        "mobile": false
+      }
+    },
+    {
+      "index": 3,
+      "opcode": "navigate",
+      "context": "survey",
+      "elapsedMs": 19.2825,
+      "value": {
+        "frameId": "63CA9D360FE155677CEA17A1B91E5433",
+        "url": "http://127.0.0.1:8083/"
+      }
+    },
+    {
+      "index": 4,
+      "opcode": "wait",
+      "context": "survey",
+      "elapsedMs": 4961.6035,
+      "value": true
+    },
+    {
+      "index": 5,
+      "opcode": "eval",
+      "context": "survey",
+      "elapsedMs": 233.7524999999996,
+      "value": {
+        "projectId": "job-a0489f57-66cc-47f4-ac5c-8e2f37b7b991",
+        "sourceId": "document-da517279-35c8-4548-8905-1c270d06cc26",
+        "sourceSha256": "d7906d2e6929cc10dd8d48c6b0c6f3628de65bcdd3fcd662dfa465d7250ed732",
+        "sourceCount": 1
+      }
+    },
+    {
+      "index": 6,
+      "opcode": "wait",
+      "context": "survey",
+      "elapsedMs": 111.27999999999975,
+      "value": true
+    },
+    {
+      "index": 7,
+      "opcode": "click-selector",
+      "context": "survey",
+      "elapsedMs": 130.71640000000025,
+      "value": {
+        "selector": ".industry-workbench > summary",
+        "count": 1,
+        "x": 643,
+        "y": 215,
+        "label": "Industry worksheets",
+        "tagName": "summary",
+        "method": "Input.dispatchMouseEvent"
+      }
+    },
+    {
+      "index": 8,
+      "opcode": "select",
+      "context": "survey",
+      "elapsedMs": 26.20350000000053,
+      "value": {
+        "selector": ".industry-picker select",
+        "value": "residential-building",
+        "tagName": "select",
+        "action": "select"
+      }
+    },
+    {
+      "index": 9,
+      "opcode": "wait",
+      "context": "survey",
+      "elapsedMs": 58.62289999999939,
+      "value": true
+    },
+    {
+      "index": 10,
+      "opcode": "assert",
+      "context": "survey",
+      "elapsedMs": 0.9551000000001295,
+      "value": true
+    },
+    {
+      "index": 11,
+      "opcode": "select",
+      "context": "survey",
+      "elapsedMs": 12.779900000000453,
+      "value": {
+        "selector": "#survey-evidence-kind",
+        "value": "boundary-and-topographic",
+        "tagName": "select",
+        "action": "select"
+      }
+    },
+    {
+      "index": 12,
+      "opcode": "eval",
+      "context": "survey",
+      "elapsedMs": 17.333799999999428,
+      "value": {
+        "sourceId": "document-da517279-35c8-4548-8905-1c270d06cc26",
+        "optionCount": 2
+      }
+    },
+    {
+      "index": 13,
+      "opcode": "fill",
+      "context": "survey",
+      "elapsedMs": 36.61800000000039,
+      "value": {
+        "selector": "[data-topic-control-id=\"RBL.TOP.002.SURVEY.LOT.REFERENCE\"]",
+        "value": "Synthetic Lot 7",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 14,
+      "opcode": "fill",
+      "context": "survey",
+      "elapsedMs": 21.767900000000736,
+      "value": {
+        "selector": "[data-topic-control-id=\"RBL.TOP.002.SURVEY.SURVEYOR.COMPANY\"]",
+        "value": "Synthetic Survey Group",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 15,
+      "opcode": "fill",
+      "context": "survey",
+      "elapsedMs": 35.20380000000023,
+      "value": {
+        "selector": "[data-topic-control-id=\"RBL.TOP.002.SURVEY.DATE\"]",
+        "value": "2026-10-19",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 16,
+      "opcode": "fill",
+      "context": "survey",
+      "elapsedMs": 18.595400000000154,
+      "value": {
+        "selector": "[data-topic-control-id=\"RBL.TOP.002.SURVEY.REVISION\"]",
+        "value": "Synthetic issue B",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 17,
+      "opcode": "fill",
+      "context": "survey",
+      "elapsedMs": 10.246699999999691,
+      "value": {
+        "selector": "[data-topic-control-id=\"RBL.TOP.002.SURVEY.SOURCE.REFERENCE\"]",
+        "value": "Synthetic Site Plan S-01, page 1, boundary and benchmark table",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 18,
+      "opcode": "fill",
+      "context": "survey",
+      "elapsedMs": 10.496099999999387,
+      "value": {
+        "selector": "[data-topic-control-id=\"RBL.TOP.002.SURVEY.HORIZONTAL.CRS\"]",
+        "value": "Synthetic GDA2020 / MGA zone",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 19,
+      "opcode": "select",
+      "context": "survey",
+      "elapsedMs": 14.143200000000434,
+      "value": {
+        "selector": "#survey-horizontal-units",
+        "value": "metres",
+        "tagName": "select",
+        "action": "select"
+      }
+    },
+    {
+      "index": 20,
+      "opcode": "fill",
+      "context": "survey",
+      "elapsedMs": 11.792999999999665,
+      "value": {
+        "selector": "[data-topic-control-id=\"RBL.TOP.002.SURVEY.VERTICAL.DATUM\"]",
+        "value": "Synthetic AHD",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 21,
+      "opcode": "fill",
+      "context": "survey",
+      "elapsedMs": 9.348899999999958,
+      "value": {
+        "selector": "[data-topic-control-id=\"RBL.TOP.002.SURVEY.BENCHMARK\"]",
+        "value": "Synthetic BM-01",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 22,
+      "opcode": "fill",
+      "context": "survey",
+      "elapsedMs": 11.041699999999764,
+      "value": {
+        "selector": "[data-topic-control-id=\"RBL.TOP.002.SURVEY.HORIZONTAL.ACCURACY\"]",
+        "value": "Synthetic stated ±0.02 m",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 23,
+      "opcode": "fill",
+      "context": "survey",
+      "elapsedMs": 9.433599999999387,
+      "value": {
+        "selector": "[data-topic-control-id=\"RBL.TOP.002.SURVEY.VERTICAL.ACCURACY\"]",
+        "value": "Synthetic stated ±0.03 m",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 24,
+      "opcode": "fill",
+      "context": "survey",
+      "elapsedMs": 9.67529999999988,
+      "value": {
+        "selector": "[data-topic-control-id=\"RBL.TOP.002.SURVEY.COVERAGE\"]",
+        "value": "Synthetic parcel and 5 m surrounding strip",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 25,
+      "opcode": "fill",
+      "context": "survey",
+      "elapsedMs": 12.70679999999993,
+      "value": {
+        "selector": "[data-topic-control-id=\"RBL.TOP.002.SURVEY.LIMITATIONS\"]",
+        "value": "Synthetic note: services not surveyed",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 26,
+      "opcode": "wait",
+      "context": "survey",
+      "elapsedMs": 24.097899999999754,
+      "value": true
+    },
+    {
+      "index": 27,
+      "opcode": "click-selector",
+      "context": "survey",
+      "elapsedMs": 24.378999999999905,
+      "value": {
+        "selector": ".residential-survey-panel > details > summary",
+        "count": 1,
+        "x": 643,
+        "y": 370,
+        "label": "RBL.TOP.002 · RBL.STG.003\nBoundary, survey and levels evidence",
+        "tagName": "summary",
+        "method": "Input.dispatchMouseEvent"
+      }
+    },
+    {
+      "index": 28,
+      "opcode": "assert",
+      "context": "survey",
+      "elapsedMs": 1.0195000000003347,
+      "value": true
+    },
+    {
+      "index": 29,
+      "opcode": "click-selector",
+      "context": "survey",
+      "elapsedMs": 17.350800000000163,
+      "value": {
+        "selector": ".residential-survey-panel > details > summary",
+        "count": 1,
+        "x": 643,
+        "y": 370,
+        "label": "RBL.TOP.002 · RBL.STG.003\nBoundary, survey and levels evidence",
+        "tagName": "summary",
+        "method": "Input.dispatchMouseEvent"
+      }
+    },
+    {
+      "index": 30,
+      "opcode": "assert",
+      "context": "survey",
+      "elapsedMs": 0.7748999999994339,
+      "value": true
+    },
+    {
+      "index": 31,
+      "opcode": "screenshot",
+      "context": "survey",
+      "elapsedMs": 146.10900000000038,
+      "value": {
+        "eventId": "ac23ba48-27d6-44eb-8013-646dbc548f9f",
+        "context": "survey",
+        "targetId": "63CA9D360FE155677CEA17A1B91E5433",
+        "file": "survey-filled-hold-desktop.png",
+        "bytes": 183125,
+        "sha256": "4df6b7197b83ceb1f3f30202545195289f1a67ab732e4b21a1829e39821c8df5"
+      }
+    },
+    {
+      "index": 32,
+      "opcode": "click-selector",
+      "context": "survey",
+      "elapsedMs": 30.11579999999958,
+      "value": {
+        "selector": "[data-topic-control-id=\"RBL.TOP.002.SURVEY.RECORD\"]",
+        "count": 1,
+        "x": 441,
+        "y": 567,
+        "label": "Record survey evidence · stays on hold",
+        "tagName": "button",
+        "method": "Input.dispatchMouseEvent"
+      }
+    },
+    {
+      "index": 33,
+      "opcode": "wait",
+      "context": "survey",
+      "elapsedMs": 14.442900000000009,
+      "value": true
+    },
+    {
+      "index": 34,
+      "opcode": "assert",
+      "context": "survey",
+      "elapsedMs": 6.870100000000093,
+      "value": true
+    },
+    {
+      "index": 35,
+      "opcode": "assert",
+      "context": "survey",
+      "elapsedMs": 0.7872000000006665,
+      "value": true
+    },
+    {
+      "index": 36,
+      "opcode": "screenshot",
+      "context": "survey",
+      "elapsedMs": 102.77640000000065,
+      "value": {
+        "eventId": "d8112858-2533-40ef-b89a-8a1d867034a5",
+        "context": "survey",
+        "targetId": "63CA9D360FE155677CEA17A1B91E5433",
+        "file": "survey-recorded-hold-desktop.png",
+        "bytes": 192491,
+        "sha256": "b789927a11638f06f8619f1b9e7cd7503a7370641a7fba72ce476ea1a79f3e1a"
+      }
+    },
+    {
+      "index": 37,
+      "opcode": "navigate",
+      "context": "survey",
+      "elapsedMs": 18.374899999999798,
+      "value": {
+        "frameId": "63CA9D360FE155677CEA17A1B91E5433",
+        "url": "http://127.0.0.1:8083/"
+      }
+    },
+    {
+      "index": 38,
+      "opcode": "wait",
+      "context": "survey",
+      "elapsedMs": 702.6575999999995,
+      "value": true
+    },
+    {
+      "index": 39,
+      "opcode": "eval",
+      "context": "survey",
+      "elapsedMs": 104.46959999999945,
+      "value": {
+        "projectId": "job-a0489f57-66cc-47f4-ac5c-8e2f37b7b991",
+        "sources": [
+          "Synthetic-Residential-Survey.svg"
+        ]
+      }
+    },
+    {
+      "index": 40,
+      "opcode": "wait",
+      "context": "survey",
+      "elapsedMs": 124.14270000000033,
+      "value": true
+    },
+    {
+      "index": 41,
+      "opcode": "click-selector",
+      "context": "survey",
+      "elapsedMs": 48.383600000000115,
+      "value": {
+        "selector": ".industry-workbench > summary",
+        "count": 1,
+        "x": 643,
+        "y": 215,
+        "label": "Industry worksheets",
+        "tagName": "summary",
+        "method": "Input.dispatchMouseEvent"
+      }
+    },
+    {
+      "index": 42,
+      "opcode": "select",
+      "context": "survey",
+      "elapsedMs": 17.212900000000445,
+      "value": {
+        "selector": ".industry-picker select",
+        "value": "residential-building",
+        "tagName": "select",
+        "action": "select"
+      }
+    },
+    {
+      "index": 43,
+      "opcode": "wait",
+      "context": "survey",
+      "elapsedMs": 18.644400000000132,
+      "value": true
+    },
+    {
+      "index": 44,
+      "opcode": "assert",
+      "context": "survey",
+      "elapsedMs": 25.919800000000578,
+      "value": true
+    },
+    {
+      "index": 45,
+      "opcode": "screenshot",
+      "context": "survey",
+      "elapsedMs": 93.83200000000033,
+      "value": {
+        "eventId": "182f4b37-b544-4361-9d46-7f9b7ed95c6f",
+        "context": "survey",
+        "targetId": "63CA9D360FE155677CEA17A1B91E5433",
+        "file": "survey-restored-desktop.png",
+        "bytes": 174526,
+        "sha256": "7fb02419dcd3655c7645e3e043d1c11acad67f1b81bf858a293db98aeeca8421"
+      }
+    },
+    {
+      "index": 46,
+      "opcode": "viewport",
+      "context": "survey",
+      "elapsedMs": 37.55589999999938,
+      "value": {
+        "width": 1024,
+        "height": 768,
+        "deviceScaleFactor": 1,
+        "mobile": false
+      }
+    },
+    {
+      "index": 47,
+      "opcode": "eval",
+      "context": "survey",
+      "elapsedMs": 7.329600000000028,
+      "value": {
+        "viewport": [
+          1024,
+          768
+        ],
+        "document": [
+          1024,
+          1024
+        ],
+        "panel": [
+          509,
+          509
+        ],
+        "button": [
+          64,
+          430,
+          234,
+          44
+        ],
+        "recordDisabled": true
+      }
+    },
+    {
+      "index": 48,
+      "opcode": "screenshot",
+      "context": "survey",
+      "elapsedMs": 87.3055000000004,
+      "value": {
+        "eventId": "9d659c6b-5f9e-4633-8f1e-9174d87f3c91",
+        "context": "survey",
+        "targetId": "63CA9D360FE155677CEA17A1B91E5433",
+        "file": "survey-tablet.png",
+        "bytes": 115911,
+        "sha256": "dc5a78e88ad6eb89a5ac58a80d8f746f5aef2474d0ff644d464ecd84277a3f78"
+      }
+    },
+    {
+      "index": 49,
+      "opcode": "errors",
+      "context": "survey",
+      "elapsedMs": 0.03090000000065629,
+      "value": {
+        "count": 0
+      }
+    }
+  ],
+  "limitations": [
+    "Browser-level CDP is host authority and is never delegated to untrusted workers.",
+    "This runner proves the supplied loopback scenario only; it does not claim deployment or live-device verification."
+  ]
+}
