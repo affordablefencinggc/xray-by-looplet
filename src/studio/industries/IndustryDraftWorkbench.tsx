@@ -40,7 +40,7 @@ export function IndustryDraftWorkbench({ projectId, documents, activeDocumentId,
           <option value="roofing">Roofing areas</option>
           <option value="hvac">HVAC duct material</option>
           <option value="quantity-surveying">Quantity classification</option>
-          <option value="residential-building">Residential building — site, survey and underground services (RBL.TOP.002 / .004)</option>
+          <option value="residential-building">Residential building — site, survey, excavation and underground services (RBL.TOP.002 / RBL.TOP.003 / RBL.TOP.004 · RBL.STG.009)</option>
         </select>
       </label>
       {industry === 'roofing' && <IndustryDraftHost key={`${projectId}:roofing`} projectId={projectId} industry="roofing" schema={roofFormSchema} createEmpty={createEmptyRoofForm} Panel={RoofingDraftPanel} {...records} />}

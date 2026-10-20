@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import type { IndustryDraftPanelProps } from "../draftPanel.ts";
+import { ResidentialExcavationEvidencePanel } from "./ResidentialExcavationEvidencePanel.tsx";
 import { ResidentialSurveyEvidencePanel } from "./ResidentialSurveyEvidencePanel.tsx";
 import {
   createEmptyUndergroundServiceDraft,
@@ -244,5 +245,6 @@ export function ResidentialBuildingDraftPanel({ value, onChange, disabled, sourc
       <ul>{relatedAzRows.map(id => <li key={id}><a data-topic-control-id={`RBL.TOP.004.REF.AZ.${id.replace("-", ".")}`} href={`/industry-coverage/index.html#requirement-${id}`} target="_blank" rel="noreferrer" aria-label={`Open related A–Z requirement ${id}`}>{id}</a></li>)}</ul>
     </section>
   </section>
+  <ResidentialExcavationEvidencePanel value={value} onChange={onChange} disabled={disabled} source={source} projectSources={projectSources} />
   </>;
 }

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { createEmptyResidentialExcavationEvidenceSection, residentialExcavationEvidenceSectionSchema } from "./excavationEvidence.ts";
 import { createEmptyResidentialSurveyEvidenceSection, residentialSurveyEvidenceSectionSchema } from "./surveyEvidence.ts";
 
 const boundedText = z.string().max(1000);
@@ -132,6 +133,9 @@ export const undergroundServiceEvidenceSchema = z.object({
 export const residentialBuildingFormSchema = z.object({
   // Defaulting this section lets previously saved project drafts open without migration loss.
   surveyEvidence: residentialSurveyEvidenceSectionSchema.default(createEmptyResidentialSurveyEvidenceSection()),
+  // This hold-point register is defaulted so a project saved before excavation evidence existed
+  // reopens with explicit unresolved values rather than an invented site decision.
+  excavationEvidence: residentialExcavationEvidenceSectionSchema.default(createEmptyResidentialExcavationEvidenceSection()),
   undergroundServices: z.object({
     draft: undergroundServiceDraftSchema,
     records: z.array(undergroundServiceEvidenceSchema).max(500),
@@ -156,6 +160,7 @@ export function createEmptyUndergroundServiceDraft(): UndergroundServiceDraft {
 export function createEmptyResidentialBuildingForm(): ResidentialBuildingForm {
   return {
     surveyEvidence: createEmptyResidentialSurveyEvidenceSection(),
+    excavationEvidence: createEmptyResidentialExcavationEvidenceSection(),
     undergroundServices: { draft: createEmptyUndergroundServiceDraft(), records: [] },
   };
 }

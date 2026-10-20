@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { createEmptyResidentialExcavationEvidenceSection } from "./excavationEvidence.ts";
 import { createEmptyResidentialBuildingForm, residentialBuildingFormSchema } from "./residentialBuildingForm.ts";
 import {
   createEmptyResidentialSurveyDraft,
@@ -81,9 +82,10 @@ test("changed source revision and wrong project identity are withheld with a hol
   assert.ok(wrongProjectReview.findings.some(text => /different project and is withheld/.test(text)));
 });
 
-test("legacy residential forms open with an empty survey section and preserve their service records", () => {
+test("legacy residential forms open with empty evidence-hold sections and preserve their service records", () => {
   const legacy = createEmptyResidentialBuildingForm();
   const parsed = residentialBuildingFormSchema.parse({ undergroundServices: legacy.undergroundServices });
   assert.deepEqual(parsed.surveyEvidence, { draft: createEmptyResidentialSurveyDraft(), records: [] });
+  assert.deepEqual(parsed.excavationEvidence, createEmptyResidentialExcavationEvidenceSection());
   assert.deepEqual(parsed.undergroundServices, legacy.undergroundServices);
 });

@@ -1244,3 +1244,11 @@ At the T-09 checkpoint, before D-02 was reassessed, the regenerated A–Z record
 - The follow-on source checkpoint `865f69a2` commits 128 explicit application source/test paths that bind active plans, assistant actions, settings, Design tools, backups, archives, and industry drafts to their owning project and revision. No A–Z row was changed by this checkpoint.
 - Verification: assistant rail tests 18/18; full source suite 383/383; TypeScript check and production build passed; staged diff check passed. The rail received a fresh isolated desktop/tablet/mobile transition exercise. The broader source checkpoint has automated scope coverage; it is not an app-wide visual-completion claim.
 - Generated proof/output collections and historic document-risk material were intentionally excluded from the source commit. See `HANDOVER-2026-10-20.md` for exact checkout, file groups, verification commands, and remaining worktree boundaries.
+
+## 2026-10-21 — RBL.TOP.003 site establishment and excavation evidence hold
+
+- Added the project-scoped RBL.TOP.003 / RBL.STG.009 excavation evidence register to the Residential building worksheet. It records source-bound or declared references only and remains HOLD; it does not create cut/fill quantities, geometry, excavation clearances, engineering, approvals, inspections, release, or completion.
+- Records are filtered to the active project. Missing, changed, foreign, or incomplete source evidence remains an explicit hold finding. Older residential drafts receive an empty hold-only section without invented data.
+- Verification: 21 focused residential evidence checks passed; TypeScript typecheck passed; Fast CDP r4 completed 39/39 desktop/mobile operations with zero browser errors and no mobile horizontal overflow. The scenario declares one unrelated startup request cancellation; it is not an excavation-panel failure. Synthetic screenshots were inspected.
+- Screenshots: `screenshots/industry-rbl-excavation-evidence-hold-desktop.png` and `screenshots/industry-rbl-excavation-evidence-hold-mobile.png`. Raw runner evidence: `.temp/rbl-excavation-evidence/fast-cdp-r4/browser-results.json`.
+- No A–Z checkbox changed. Checkpoint: `rbl-excavation-evidence-hold-20261021`.
