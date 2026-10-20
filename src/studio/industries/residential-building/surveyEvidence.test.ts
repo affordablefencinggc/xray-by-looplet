@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createEmptyResidentialExcavationEvidenceSection } from "./excavationEvidence.ts";
+import { createEmptyResidentialSiteEstablishmentEvidenceSection } from "./siteEstablishmentEvidence.ts";
 import { createEmptyResidentialBuildingForm, residentialBuildingFormSchema } from "./residentialBuildingForm.ts";
 import {
   createEmptyResidentialSurveyDraft,
@@ -87,5 +88,6 @@ test("legacy residential forms open with empty evidence-hold sections and preser
   const parsed = residentialBuildingFormSchema.parse({ undergroundServices: legacy.undergroundServices });
   assert.deepEqual(parsed.surveyEvidence, { draft: createEmptyResidentialSurveyDraft(), records: [] });
   assert.deepEqual(parsed.excavationEvidence, createEmptyResidentialExcavationEvidenceSection());
+  assert.deepEqual(parsed.siteEstablishmentEvidence, createEmptyResidentialSiteEstablishmentEvidenceSection());
   assert.deepEqual(parsed.undergroundServices, legacy.undergroundServices);
 });

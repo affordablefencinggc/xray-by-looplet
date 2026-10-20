@@ -275,6 +275,8 @@ src/studio/industries/residential-building/residentialBuildingForm.ts
 src/studio/industries/residential-building/surveyEvidence.test.ts
 ~~~
 
+walkthrough.md also became modified while this handover was being prepared. Treat it as concurrent documentation: preserve it and establish ownership before staging it.
+
 Observed untracked work outside the historic proof collection:
 
 ~~~

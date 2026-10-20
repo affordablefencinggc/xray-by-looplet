@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { createEmptyResidentialExcavationEvidenceSection, residentialExcavationEvidenceSectionSchema } from "./excavationEvidence.ts";
+import { createEmptyResidentialSiteEstablishmentEvidenceSection, residentialSiteEstablishmentEvidenceSectionSchema } from "./siteEstablishmentEvidence.ts";
 import { createEmptyResidentialSurveyEvidenceSection, residentialSurveyEvidenceSectionSchema } from "./surveyEvidence.ts";
 
 const boundedText = z.string().max(1000);
@@ -136,6 +137,9 @@ export const residentialBuildingFormSchema = z.object({
   // This hold-point register is defaulted so a project saved before excavation evidence existed
   // reopens with explicit unresolved values rather than an invented site decision.
   excavationEvidence: residentialExcavationEvidenceSectionSchema.default(createEmptyResidentialExcavationEvidenceSection()),
+  // Site establishment precedes excavation in this topic. It is likewise defaulted so older
+  // drafts reopen with explicit unresolved references instead of an invented access or temporary works decision.
+  siteEstablishmentEvidence: residentialSiteEstablishmentEvidenceSectionSchema.default(createEmptyResidentialSiteEstablishmentEvidenceSection()),
   undergroundServices: z.object({
     draft: undergroundServiceDraftSchema,
     records: z.array(undergroundServiceEvidenceSchema).max(500),
@@ -161,6 +165,7 @@ export function createEmptyResidentialBuildingForm(): ResidentialBuildingForm {
   return {
     surveyEvidence: createEmptyResidentialSurveyEvidenceSection(),
     excavationEvidence: createEmptyResidentialExcavationEvidenceSection(),
+    siteEstablishmentEvidence: createEmptyResidentialSiteEstablishmentEvidenceSection(),
     undergroundServices: { draft: createEmptyUndergroundServiceDraft(), records: [] },
   };
 }
