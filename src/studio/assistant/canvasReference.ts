@@ -1,7 +1,8 @@
 import { create } from "zustand";
-import { useLiveAssistant } from "../liveAssistantState.ts";
+import { assistantUiForProject, useLiveAssistant } from "../liveAssistantState.ts";
 import type { ArchitectProject } from "../architect/model.ts";
 import type { SourceBuilding } from "../sourceBuilding.ts";
+import { useStudio } from "../store.ts";
 
 /**
  * Canvas references: a precise, human-readable pointer to one design entity, one
@@ -109,10 +110,20 @@ export function mergeDraft(draft: string, reference: string, intent?: string, ma
   return withoutIntent.length <= max ? withoutIntent : draft;
 }
 
-/** Puts the reference into the Live assistant composer, opens the panel and focuses the prompt. Nothing is sent. */
-export function insertReference(ref: CanvasReference, intent?: string): string {
-  const draft = mergeDraft(useLiveAssistant.getState().draft, formatReference(ref), intent);
-  useLiveAssistant.setState({ draft, open: true });
+/** Puts the reference into the active project's composer, opens the panel and focuses the prompt. Nothing is sent. */
+export function insertReference(
+  ref: CanvasReference,
+  intent?: string,
+  projectId = useStudio.getState().job.id,
+): string {
+  const activeProjectId = useStudio.getState().job.id;
+  // Callers that held an entity callback across a project change must not write into either
+  // project's composer. The active UI remains untouched until a new click is made there.
+  if (projectId !== activeProjectId)
+    return assistantUiForProject(useLiveAssistant.getState(), activeProjectId).draft;
+  const current = assistantUiForProject(useLiveAssistant.getState(), projectId).draft;
+  const draft = mergeDraft(current, formatReference(ref), intent);
+  useLiveAssistant.setState({ draft, draftProjectId: projectId, open: true });
   if (typeof document !== "undefined" && typeof requestAnimationFrame === "function")
     requestAnimationFrame(() => {
       const prompt = document.getElementById("live-assistant-prompt") as HTMLTextAreaElement | null;
@@ -124,21 +135,32 @@ export function insertReference(ref: CanvasReference, intent?: string): string {
 }
 
 /** "Select a shape" mode: the next click on a plan entity or a model part becomes a reference. */
-export type CanvasPickRequest = { prompt: string; intent?: string; accept: Array<"architect-entity" | "source-part">; startedAt: number };
+export type CanvasPickRequest = {
+  projectId: string;
+  prompt: string;
+  intent?: string;
+  accept: Array<"architect-entity" | "source-part">;
+  startedAt: number;
+};
 export const useCanvasPick = create<{
   request: CanvasPickRequest | null;
-  start: (request: Omit<CanvasPickRequest, "startedAt">) => void;
+  start: (request: Omit<CanvasPickRequest, "startedAt" | "projectId">) => void;
   cancel: () => void;
   resolve: (ref: CanvasReference) => boolean;
 }>((set, get) => ({
   request: null,
-  start: request => set({ request: { ...request, startedAt: Date.now() } }),
+  start: request => set({ request: { ...request, projectId: useStudio.getState().job.id, startedAt: Date.now() } }),
   cancel: () => set({ request: null }),
   resolve: ref => {
     const request = get().request;
     if (!request || ref.kind === "view" || !request.accept.includes(ref.kind)) return false;
+    // Do not turn a click made after a project switch into a reference from the previous project.
+    if (request.projectId !== useStudio.getState().job.id) {
+      set({ request: null });
+      return false;
+    }
     set({ request: null });
-    insertReference(ref, request.intent);
+    insertReference(ref, request.intent, request.projectId);
     return true;
   },
 }));

@@ -685,6 +685,12 @@ export function createBrowserPlanStore(): PlanContentStore {
       });
       if (!isStoredPlanContent(legacy)) return null;
 
+      // A v1 source row is keyed only by document ID and has no project owner.
+      // Exact bytes are necessary but not sufficient: copied projects intentionally
+      // retain document IDs and hashes. Promote only when browser project records
+      // establish that this exact source belongs to one project, the requester.
+      if (!legacyPlanHasUniqueOwner(projectId, revision)) return null;
+
       let validated: ImportedPlan;
       try {
         validated = await validateImportedPlan({
@@ -706,7 +712,19 @@ export function createBrowserPlanStore(): PlanContentStore {
         sha256: validated.binary.sha256,
         bytes: bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer,
       };
-      await putScoped(projectId, content);
+      // Recheck immediately before the IndexedDB write. A project switch or a
+      // newly shelved copy between the read and the write must fail closed.
+      if (!legacyPlanHasUniqueOwner(projectId, revision)) return null;
+      try {
+        await putScoped(projectId, content, () => {
+          if (!legacyPlanHasUniqueOwner(projectId, revision)) {
+            throw new LegacyPlanOwnershipChangedError();
+          }
+        });
+      } catch (error) {
+        if (error instanceof LegacyPlanOwnershipChangedError) return null;
+        throw error;
+      }
       return { ...content, projectId, bytes: content.bytes.slice(0) };
     },
     put: putScoped,
@@ -768,6 +786,57 @@ function matchesRevision(content: StoredPlanContent, revision: DocumentRevision)
     isPlanMimeType(content.kind, content.mimeType) &&
     content.bytes.byteLength === content.sizeBytes
   );
+}
+
+class LegacyPlanOwnershipChangedError extends Error {
+  constructor() {
+    super("The saved project ownership changed before this legacy source could be migrated.");
+    this.name = "LegacyPlanOwnershipChangedError";
+  }
+}
+
+/**
+ * Legacy plan rows predate project namespaces. They may be promoted only when
+ * one saved project references the same canonical document identity. Scanning
+ * the active record plus every project shelf deliberately fails closed for
+ * copied projects, which retain a source document's ID and SHA-256.
+ */
+function legacyPlanHasUniqueOwner(projectId: string, expected: DocumentRevision): boolean {
+  try {
+    const storage = globalThis.localStorage;
+    if (!storage) return false;
+    const keys = new Set(["xray:fencing-job:v2", "xray:fencing-job:v1"]);
+    for (let index = 0; index < storage.length; index += 1) {
+      const key = storage.key(index);
+      if (key?.startsWith("xray:project-shelf:v1:")) keys.add(key);
+    }
+
+    const owners = new Set<string>();
+    let conflictingMetadata = false;
+    for (const key of keys) {
+      const raw = storage.getItem(key);
+      if (!raw) continue;
+      let job: unknown;
+      try { job = JSON.parse(raw); } catch { continue; }
+      if (!job || typeof job !== "object") continue;
+      const record = job as { id?: unknown; documents?: unknown };
+      if (!isValidProjectId(record.id) || !Array.isArray(record.documents)) continue;
+      for (const candidate of record.documents) {
+        if (!candidate || typeof candidate !== "object" || (candidate as { id?: unknown }).id !== expected.id) continue;
+        const revision = candidate as Partial<DocumentRevision>;
+        if (
+          revision.name !== expected.name ||
+          revision.kind !== expected.kind ||
+          revision.sha256 !== expected.sha256 ||
+          revision.pageCount !== expected.pageCount
+        ) conflictingMetadata = true;
+        else owners.add(record.id);
+      }
+    }
+    return !conflictingMetadata && owners.size === 1 && owners.has(projectId);
+  } catch {
+    return false;
+  }
 }
 
 function isStoredPlanContent(value: unknown): value is StoredPlanContent {

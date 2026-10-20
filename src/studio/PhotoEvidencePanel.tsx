@@ -1,8 +1,9 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState, type MouseEvent as ReactMouseEvent } from "react";
 import { ArrowDown, ArrowUp, FileImage, ImagePlus, Trash2 } from "lucide-react";
 import type { GateRecord, PhotoEvidence } from "./domain";
 import type { EditableFenceRun } from "./tracing";
 import { EvidenceGallery } from "./EvidenceGallery";
+import { ProjectActivityBusyError, useProjectActivity, withProjectActivity } from "./projectActivity";
 import { WorkspaceDialog } from "./WorkspaceDialog";
 
 type EvidenceLink = Pick<EditableFenceRun | GateRecord, "id" | "label">;
@@ -35,22 +36,88 @@ export function PhotoEvidencePanel({
 }: PhotoEvidencePanelProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [pending, setPending] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
   const [selectedPhoto, setSelectedPhoto] = useState<string | null>(null);
+  const projectSwitching = useProjectActivity((state) => state.switching);
+  const interactionDisabled = disabled || pending || projectSwitching;
   const ordered = [...photos].sort(
     (left, right) => left.order - right.order || left.id.localeCompare(right.id),
   );
   const activePhoto = ordered.find((photo) => photo.id === selectedPhoto);
+  const visibleError = projectSwitching ? null : error ?? actionError;
+
+  useEffect(() => {
+    if (!projectSwitching) return;
+    setSelectedPhoto(null);
+    setActionError(null);
+  }, [projectSwitching]);
+
+  const interactionIsCurrent = () =>
+    !disabled && !pending && !useProjectActivity.getState().switching;
+
+  function openFilePicker() {
+    if (!interactionIsCurrent()) return;
+    inputRef.current?.click();
+  }
+
+  function selectPhoto(photoId: string) {
+    if (!interactionIsCurrent()) return;
+    setSelectedPhoto(photoId);
+  }
+
+  function updatePhoto(photoId: string, expectedRevision: number, patch: PhotoPatch) {
+    if (!interactionIsCurrent()) return;
+    onUpdatePhoto(photoId, expectedRevision, patch);
+  }
+
+  function reorderPhoto(photoId: string, toIndex: number, expectedRevision: number) {
+    if (!interactionIsCurrent()) return;
+    onReorderPhoto(photoId, toIndex, expectedRevision);
+  }
+
+  function guardDownload(event: ReactMouseEvent<HTMLAnchorElement>) {
+    if (!useProjectActivity.getState().switching) return;
+    event.preventDefault();
+    setSelectedPhoto(null);
+    setActionError("Wait for the project change to finish before downloading a photo.");
+  }
 
   async function selectFiles(files: FileList | null) {
-    if (!files?.length) return;
+    if (!files?.length || !interactionIsCurrent()) return;
     setPending(true);
+    setActionError(null);
     try {
-      await onAddPhotos(Array.from(files));
-    } catch {
-      // The store supplies the visible, actionable error through the error prop.
+      await withProjectActivity(() => onAddPhotos(Array.from(files)));
+    } catch (failure) {
+      setActionError(
+        failure instanceof ProjectActivityBusyError
+          ? "Wait for the project change to finish before adding photos."
+          : failure instanceof Error
+            ? failure.message
+            : "Photos could not be added.",
+      );
     } finally {
       setPending(false);
       if (inputRef.current) inputRef.current.value = "";
+    }
+  }
+
+  async function removePhoto(photoId: string, expectedRevision: number) {
+    if (!interactionIsCurrent()) return;
+    setPending(true);
+    setActionError(null);
+    try {
+      await withProjectActivity(() => onRemovePhoto(photoId, expectedRevision));
+    } catch (failure) {
+      setActionError(
+        failure instanceof ProjectActivityBusyError
+          ? "Wait for the project change to finish before removing a photo."
+          : failure instanceof Error
+            ? failure.message
+            : "The photo could not be removed.",
+      );
+    } finally {
+      setPending(false);
     }
   }
 
@@ -58,7 +125,7 @@ export function PhotoEvidencePanel({
     <section
       className="photo-evidence-panel"
       aria-labelledby="photo-evidence-heading"
-      aria-busy={pending || undefined}
+      aria-busy={pending || projectSwitching || undefined}
     >
       <header className="photo-evidence-heading-row">
         <div>
@@ -73,14 +140,14 @@ export function PhotoEvidencePanel({
         type="file"
         accept="image/jpeg,image/png,image/webp"
         multiple
-        disabled={disabled || pending}
+        disabled={interactionDisabled}
         aria-label="Choose site evidence photos"
         onChange={(event) => void selectFiles(event.currentTarget.files)}
       />
-      {error ? (
+      {visibleError ? (
         <div className="photo-evidence-error" role="alert">
           <strong>Photo evidence needs attention</strong>
-          <span>{error}</span>
+          <span>{visibleError}</span>
         </div>
       ) : null}
 
@@ -88,8 +155,8 @@ export function PhotoEvidencePanel({
         <button
           className="photo-evidence-drop"
           type="button"
-          disabled={disabled || pending}
-          onClick={() => inputRef.current?.click()}
+          disabled={interactionDisabled}
+          onClick={openFilePicker}
         >
           <ImagePlus className="size-6" aria-hidden="true" />
           <strong>{pending ? "Adding photos" : "Add site photos"}</strong>
@@ -104,7 +171,8 @@ export function PhotoEvidencePanel({
                   type="button"
                   className="photo-thumbnail"
                   aria-label={`View photo ${photo.name}`}
-                  onClick={() => setSelectedPhoto(photo.id)}
+                  disabled={interactionDisabled}
+                  onClick={() => selectPhoto(photo.id)}
                 >
                   {photoPreviewUrls[photo.id] ? (
                     <img src={photoPreviewUrls[photo.id]} alt={photo.caption || photo.name} />
@@ -143,10 +211,10 @@ export function PhotoEvidencePanel({
                     <span>Caption</span>
                     <textarea
                       rows={2}
-                      disabled={disabled}
+                      disabled={interactionDisabled}
                       value={photo.caption}
                       onChange={(event) =>
-                        onUpdatePhoto(photo.id, photo.revision, {
+                        updatePhoto(photo.id, photo.revision, {
                           caption: event.currentTarget.value,
                         })
                       }
@@ -157,22 +225,22 @@ export function PhotoEvidencePanel({
                     label="Link to runs"
                     items={runs}
                     selectedIds={photo.runIds}
-                    disabled={disabled}
-                    onChange={(runIds) => onUpdatePhoto(photo.id, photo.revision, { runIds })}
+                    disabled={interactionDisabled}
+                    onChange={(runIds) => updatePhoto(photo.id, photo.revision, { runIds })}
                   />
                   <EvidenceLinks
                     label="Link to gates"
                     items={gates}
                     selectedIds={photo.gateIds}
-                    disabled={disabled}
-                    onChange={(gateIds) => onUpdatePhoto(photo.id, photo.revision, { gateIds })}
+                    disabled={interactionDisabled}
+                    onChange={(gateIds) => updatePhoto(photo.id, photo.revision, { gateIds })}
                   />
                   <div className="photo-card-actions">
                     <button
                       type="button"
                       aria-label={`Move ${photo.name} earlier`}
-                      disabled={disabled || index === 0}
-                      onClick={() => onReorderPhoto(photo.id, index - 1, photo.revision)}
+                      disabled={interactionDisabled || index === 0}
+                      onClick={() => reorderPhoto(photo.id, index - 1, photo.revision)}
                     >
                       <ArrowUp className="size-4" aria-hidden="true" />
                       Earlier
@@ -180,8 +248,8 @@ export function PhotoEvidencePanel({
                     <button
                       type="button"
                       aria-label={`Move ${photo.name} later`}
-                      disabled={disabled || index === ordered.length - 1}
-                      onClick={() => onReorderPhoto(photo.id, index + 1, photo.revision)}
+                      disabled={interactionDisabled || index === ordered.length - 1}
+                      onClick={() => reorderPhoto(photo.id, index + 1, photo.revision)}
                     >
                       <ArrowDown className="size-4" aria-hidden="true" />
                       Later
@@ -190,8 +258,8 @@ export function PhotoEvidencePanel({
                       type="button"
                       className="remove"
                       aria-label={`Remove ${photo.name}`}
-                      disabled={disabled}
-                      onClick={() => void onRemovePhoto(photo.id, photo.revision)}
+                      disabled={interactionDisabled}
+                      onClick={() => void removePhoto(photo.id, photo.revision)}
                     >
                       <Trash2 className="size-4" aria-hidden="true" />
                       Remove
@@ -204,19 +272,19 @@ export function PhotoEvidencePanel({
           <button
             className="photo-add-more"
             type="button"
-            disabled={disabled || pending}
-            onClick={() => inputRef.current?.click()}
+            disabled={interactionDisabled}
+            onClick={openFilePicker}
           >
             <ImagePlus className="size-4" aria-hidden="true" />{" "}
             {pending ? "Adding photos" : "Add photos"}
           </button>
         </>
       )}
-      {activePhoto && (
+      {activePhoto && !projectSwitching && (
         <WorkspaceDialog title="Inspection photo viewer" onClose={() => setSelectedPhoto(null)}>
           <EvidenceGallery
             activeId={activePhoto.id}
-            onSelect={setSelectedPhoto}
+            onSelect={selectPhoto}
             items={ordered.map((photo) => ({
               id: photo.id,
               title: photo.caption || photo.name,
@@ -229,18 +297,24 @@ export function PhotoEvidencePanel({
             tools={
               <div className="photo-viewer-tools">
                 <h3>Photo tools</h3>
-                <a
-                  className="pill"
-                  href={photoPreviewUrls[activePhoto.id]}
-                  download={activePhoto.name}
-                  aria-disabled={!photoPreviewUrls[activePhoto.id]}
-                >
-                  Download original
-                </a>
+                {photoPreviewUrls[activePhoto.id] && !interactionDisabled ? (
+                  <a
+                    className="pill"
+                    href={photoPreviewUrls[activePhoto.id]}
+                    download={activePhoto.name}
+                    onClick={guardDownload}
+                  >
+                    Download original
+                  </a>
+                ) : (
+                  <span className="pill" aria-disabled="true">
+                    {projectSwitching ? "Download paused while project changes" : "Original unavailable"}
+                  </span>
+                )}
                 <button
                   className="pill"
-                  disabled={disabled || pending}
-                  onClick={() => inputRef.current?.click()}
+                  disabled={interactionDisabled}
+                  onClick={openFilePicker}
                 >
                   Add photos
                 </button>
@@ -249,10 +323,10 @@ export function PhotoEvidencePanel({
                   <textarea
                     aria-label="Photo caption"
                     rows={3}
-                    disabled={disabled}
+                    disabled={interactionDisabled}
                     value={activePhoto.caption}
                     onChange={(e) =>
-                      onUpdatePhoto(activePhoto.id, activePhoto.revision, {
+                      updatePhoto(activePhoto.id, activePhoto.revision, {
                         caption: e.target.value,
                       })
                     }
@@ -262,18 +336,18 @@ export function PhotoEvidencePanel({
                   label="Link to runs"
                   items={runs}
                   selectedIds={activePhoto.runIds}
-                  disabled={disabled}
+                  disabled={interactionDisabled}
                   onChange={(runIds) =>
-                    onUpdatePhoto(activePhoto.id, activePhoto.revision, { runIds })
+                    updatePhoto(activePhoto.id, activePhoto.revision, { runIds })
                   }
                 />
                 <EvidenceLinks
                   label="Link to gates"
                   items={gates}
                   selectedIds={activePhoto.gateIds}
-                  disabled={disabled}
+                  disabled={interactionDisabled}
                   onChange={(gateIds) =>
-                    onUpdatePhoto(activePhoto.id, activePhoto.revision, { gateIds })
+                    updatePhoto(activePhoto.id, activePhoto.revision, { gateIds })
                   }
                 />
                 <details>
@@ -281,9 +355,9 @@ export function PhotoEvidencePanel({
                   <div className="settings-actions">
                     <button
                       className="pill"
-                      disabled={disabled || ordered[0].id === activePhoto.id}
+                      disabled={interactionDisabled || ordered[0].id === activePhoto.id}
                       onClick={() =>
-                        onReorderPhoto(
+                        reorderPhoto(
                           activePhoto.id,
                           ordered.findIndex((p) => p.id === activePhoto.id) - 1,
                           activePhoto.revision,
@@ -294,9 +368,9 @@ export function PhotoEvidencePanel({
                     </button>
                     <button
                       className="pill"
-                      disabled={disabled || ordered.at(-1)?.id === activePhoto.id}
+                      disabled={interactionDisabled || ordered.at(-1)?.id === activePhoto.id}
                       onClick={() =>
-                        onReorderPhoto(
+                        reorderPhoto(
                           activePhoto.id,
                           ordered.findIndex((p) => p.id === activePhoto.id) + 1,
                           activePhoto.revision,
@@ -307,8 +381,8 @@ export function PhotoEvidencePanel({
                     </button>
                     <button
                       className="pill"
-                      disabled={disabled}
-                      onClick={() => void onRemovePhoto(activePhoto.id, activePhoto.revision)}
+                      disabled={interactionDisabled}
+                      onClick={() => void removePhoto(activePhoto.id, activePhoto.revision)}
                     >
                       Remove photo
                     </button>

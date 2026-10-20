@@ -9,7 +9,8 @@ import {
   locationKey,
   planBounds,
   partMapBounds,
-  validateLocation,
+  readLocation,
+  writeLocation,
   type LocationNote,
   type PlanBounds,
 } from "./componentLocation";
@@ -198,9 +199,13 @@ function GeometryMap({
 }
 
 export function ComponentLocationMaps({
+  projectId,
+  documentId,
   model,
   part,
 }: {
+  projectId: string;
+  documentId: string;
   model: SourceBuilding;
   part: BuildingPart;
 }) {
@@ -210,12 +215,11 @@ export function ComponentLocationMaps({
     [activeMap, setActiveMap] = useState<MapKind>("building"),
     [marking, setMarking] = useState(false),
     [error, setError] = useState("");
-  const key = locationKey(model, part);
+  const key = locationKey(projectId, documentId, model, part);
   useEffect(() => {
     let next = emptyLocation();
     try {
-      const raw = localStorage.getItem(key);
-      if (raw) next = validateLocation(JSON.parse(raw), model, part);
+      next = readLocation(localStorage, projectId, documentId, model, part);
     } catch {
       setError("Saved location could not be read. Original drawing evidence remains available.");
     }
@@ -257,8 +261,10 @@ export function ComponentLocationMaps({
   }
   function save() {
     try {
-      const next = validateLocation({ ...draft, updatedAt: new Date().toISOString() }, model, part);
-      localStorage.setItem(key, JSON.stringify(next));
+      const next = writeLocation(localStorage, projectId, documentId, model, part, {
+        ...draft,
+        updatedAt: new Date().toISOString(),
+      });
       setLocation(next);
       setDraft(next);
       setError("");

@@ -8,7 +8,7 @@ import { prepareSourceRoom, sourceRoomOverlay, sourceRoomSchema } from './source
 import type { FencingJob } from "../domain.ts";
 import type { Pane } from "../store.ts";
 import { ARCHITECT_BATCH_LIMIT, architectDrawSchema, architectReadSchema, architectRevisionSchema, hasArchitectController, requestArchitectTool } from "./architectBridge.ts";
-import { draftsmanControlSchema, draftsmanMcpActions, draftsmanMcpSchema, hasDraftsmanController, requestDraftsmanTool, type DraftsmanAction } from "./draftsmanBridge.ts";
+import { draftsmanControlSchema, draftsmanMcpActions, draftsmanMcpSchema, hasDraftsmanController, requestDraftsmanTool, type DraftsmanAction, type DraftsmanScopeExpectation } from "./draftsmanBridge.ts";
 import { DESIGNED_SCENE_ENTRY, WORKBENCH_STRUCTURE, loadCatalogScene, sourceBuildingQuerySchema, summariseSourceBuilding, type SourceBuildingQuery } from "./workbenchStructure.ts";
 import { buildDesignedScene } from "../architect/designedScene.ts";
 import type { SourceBuilding } from "../sourceBuilding.ts";
@@ -49,8 +49,8 @@ export type AppToolPort = {
   architectAvailable(): boolean;
   capture(target: "architect" | "source-building"): Promise<AppToolResult>;
   openArchitectWorkspace?(expectedJobId: string): Promise<void>;
-  draftsman?(action: DraftsmanAction, args?: unknown): Promise<unknown>;
-  draftsmanAvailable?(): boolean;
+  draftsman?(scope: DraftsmanScopeExpectation, action: DraftsmanAction, args?: unknown): Promise<unknown>;
+  draftsmanAvailable?(scope: DraftsmanScopeExpectation): boolean;
   sourceBuilding?(query: SourceBuildingQuery): Promise<unknown>;
   /** Saved sidecar storage shared with the Sheets pane (browser localStorage). */
   storage?: Pick<Storage, "getItem" | "setItem">;
@@ -75,6 +75,14 @@ const designedModelSchema = z.object({ expectedJobId: idSchema, expectedRevision
 const text = (value: unknown): AppToolResult => ({ content: [{ type: "text", text: JSON.stringify(value) }] });
 const objectSchema = (properties: Record<string, unknown>, required = Object.keys(properties)): AppTool["inputSchema"] => ({ type: "object", properties, required, additionalProperties: false });
 const id = { type: "string", minLength: 1, maxLength: 100 }, num = { type: "number", minimum: -1e6, maximum: 1e6 }, positive = { type: "number", exclusiveMinimum: 0, maximum: 1e6 };
+function activeDraftsmanScope(state: AppState): DraftsmanScopeExpectation {
+  const source = state.activePlanProjectId === state.job.id ? state.activePlanBinary : null;
+  return {
+    projectId: state.job.id,
+    documentId: state.job.activeDocumentId,
+    sourceSha256: source?.sha256 ?? null,
+  };
+}
 const point = { type: "array", items: num, minItems: 2, maxItems: 2 };
 const bound = { expectedJobId: id, expectedRevision: { type: "integer", minimum: 1 } };
 const ref = { type: "string", minLength: 1, maxLength: 80 };
@@ -342,15 +350,17 @@ export function createAppTools(port: AppToolPort): AppTool[] {
       const { expectedJobId, ...payload } = draftsmanMcpSchema.parse(input);
       const parsed = draftsmanControlSchema.parse(payload);
       const state = await port.getState(); checkProject(state, expectedJobId);
-      if (state.pane !== "model" || !port.draftsmanAvailable?.() || !port.draftsman) throw Error("Open the Model viewer and wait for it to load before controlling the draftsman. This tool does not navigate.");
-      const result = await port.draftsman(parsed.action, parsed);
+      const scope = activeDraftsmanScope(state);
+      if (state.pane !== "model" || !port.draftsmanAvailable?.(scope) || !port.draftsman) throw Error("Open the Model viewer and wait for it to load before controlling the draftsman. This tool does not navigate.");
+      const result = await port.draftsman(scope, parsed.action, parsed);
       checkProject(await port.getState(), expectedJobId);
       return text(result);
     }),
     tool("read_draftsman_status", "Read the mounted Model viewer's current draftsman telemetry. Does not navigate or start an animation. An inactive viewer may have no drafting status.", objectSchema({ expectedJobId: id }), async input => {
       const args = architectReadSchema.parse(input); const state = await port.getState(); checkProject(state, args.expectedJobId);
-      if (state.pane !== "model" || !port.draftsmanAvailable?.() || !port.draftsman) throw Error("Open the Model viewer and wait for it to load before reading draftsman status. This tool does not navigate.");
-      const result = await port.draftsman("status", {});
+      const scope = activeDraftsmanScope(state);
+      if (state.pane !== "model" || !port.draftsmanAvailable?.(scope) || !port.draftsman) throw Error("Open the Model viewer and wait for it to load before reading draftsman status. This tool does not navigate.");
+      const result = await port.draftsman(scope, "status", {});
       checkProject(await port.getState(), args.expectedJobId);
       return text(result);
     }),
@@ -568,8 +578,8 @@ export const appTools: AppTool[] = createAppTools({
   architectAvailable: hasArchitectController,
   capture: captureCanvasImage,
   openArchitectWorkspace,
-  draftsman: requestDraftsmanTool,
-  draftsmanAvailable: hasDraftsmanController,
+  draftsman: (scope, action, args) => requestDraftsmanTool(action, args, scope),
+  draftsmanAvailable: scope => hasDraftsmanController(scope),
   sourceBuilding: query => readCatalogSourceBuilding(query),
   setModelDisplay: async (expectedJobId, _designRevision, mode, sceneSha256) => {
     studioModule ??= await import("../store.ts");

@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import type { ArchitectProject } from "./architect/model";
 import { hasArchitectController, requestArchitectTool } from "./assistant/architectBridge";
 import { describeArchitectEntity, describeSourcePart, insertReference, useCanvasPick, type CanvasReference } from "./assistant/canvasReference";
-import { hasDraftsmanController, requestDraftsmanTool } from "./assistant/draftsmanBridge";
+import { hasDraftsmanController, requestDraftsmanTool, type DraftsmanScopeExpectation } from "./assistant/draftsmanBridge";
 import { isNativeShell } from "./assistant/renderTool";
 import { loadCatalogScene } from "./assistant/workbenchStructure";
 import { BUILDING_CATALOG } from "./sourceBuilding";
@@ -43,8 +43,50 @@ import "./canvasContextMenu.css";
  */
 
 type Building = { id: string; title: string };
+
+/**
+ * The context menu sits outside the Model viewer, so it must capture the exact
+ * project/source identity before asking the browser-global Magic Pencil bridge
+ * anything. Document IDs and source hashes can be legitimately shared by copied
+ * projects; the project ID remains the ownership boundary.
+ */
+export type CanvasDraftsmanScopeState = Readonly<{
+  job: Readonly<{
+    id: string;
+    activeDocumentId: string | null;
+    documents: ReadonlyArray<Readonly<{ id: string; sha256?: string | null }>>;
+  }>;
+  activePlanProjectId: string | null;
+  activePlanBinary: Readonly<{ documentId: string; sha256: string }> | null;
+}>;
+
+export function activeCanvasDraftsmanScope(state: CanvasDraftsmanScopeState): DraftsmanScopeExpectation {
+  const document = state.job.documents.find((entry) => entry.id === state.job.activeDocumentId);
+  const source = state.activePlanProjectId === state.job.id &&
+    state.activePlanBinary?.documentId === document?.id &&
+    state.activePlanBinary?.sha256 === document?.sha256
+    ? state.activePlanBinary
+    : null;
+  return {
+    projectId: state.job.id,
+    documentId: state.job.activeDocumentId,
+    sourceSha256: source?.sha256 ?? null,
+  };
+}
+
+export function sameCanvasDraftsmanScope(
+  left: DraftsmanScopeExpectation,
+  right: DraftsmanScopeExpectation,
+): boolean {
+  return left.projectId === right.projectId &&
+    left.documentId === right.documentId &&
+    left.sourceSha256 === right.sourceSha256;
+}
+
 type MenuState = {
   key: number;
+  /** The project that was active when this menu began reading canvas data. */
+  projectId: string;
   anchor: Point;
   target: MenuTarget;
   ref: CanvasReference | null;
@@ -64,24 +106,47 @@ async function readArchitectProject(): Promise<ArchitectProject | null> {
   }
 }
 
-/** Same source read_draftsman_status uses (the viewer's model info); falls back to the viewer's active catalog button, then the matched source sha256. */
+/**
+ * Same source read_draftsman_status uses (the viewer's model info). The bridge
+ * can be briefly mounted from the previous project during a React transition,
+ * so every read is bound to a captured project/document/source triple.
+ */
 async function mountedBuilding(): Promise<Building | null> {
+  const expected = activeCanvasDraftsmanScope(useStudio.getState());
+  const scopeStillCurrent = () => sameCanvasDraftsmanScope(
+    expected,
+    activeCanvasDraftsmanScope(useStudio.getState()),
+  );
   const byId = (id: string | undefined | null) => BUILDING_CATALOG.find(entry => entry.id === id) ?? null;
-  if (hasDraftsmanController()) {
+  if (hasDraftsmanController(expected)) {
     try {
-      const status = (await requestDraftsmanTool("status", {})) as { model?: { id?: string } | null } | null;
+      const status = (await requestDraftsmanTool("status", {}, expected)) as { model?: { id?: string } | null } | null;
+      // The request can complete after a project/source switch. Do not turn the
+      // old viewer's model name into a reference for the project now on screen.
+      if (!scopeStillCurrent()) return null;
       const found = byId(status?.model?.id);
       if (found) return { id: found.id, title: found.title };
     } catch {
-      /* unmatched or loading model: the viewer refuses playback status; fall through to the DOM */
+      if (!scopeStillCurrent()) return null;
+      /* unmatched or loading model: the viewer refuses playback status; fall through only while this scope still owns the view */
     }
+  } else if (hasDraftsmanController()) {
+    // A controller exists, but belongs to a different project/source. Its DOM
+    // can also still be visible for one render, so do not inspect it as a
+    // fallback and accidentally attach Project A's model to Project B.
+    return null;
   }
+
+  // Without a matching controller, only name a model that matches the captured
+  // source. A selected DOM label alone has no project identity and is unsafe.
+  if (!expected.sourceSha256 || !scopeStillCurrent()) return null;
+  const bySource = BUILDING_CATALOG.find(entry => entry.sha256 === expected.sourceSha256);
+  if (bySource) return { id: bySource.id, title: bySource.title };
   const activeTitle = document.querySelector(".building-left-nav button.active")?.textContent?.trim();
   const byTitle = BUILDING_CATALOG.find(entry => entry.title === activeTitle);
-  if (byTitle) return { id: byTitle.id, title: byTitle.title };
-  const sha256 = useStudio.getState().activePlanBinary?.sha256;
-  const bySource = BUILDING_CATALOG.find(entry => entry.sha256 === sha256);
-  return bySource ? { id: bySource.id, title: bySource.title } : null;
+  return byTitle?.sha256 === expected.sourceSha256 && scopeStillCurrent()
+    ? { id: byTitle.id, title: byTitle.title }
+    : null;
 }
 
 async function describeSourcePartById(partId: string): Promise<{ ref: CanvasReference | null; building: Building | null }> {
@@ -110,7 +175,9 @@ async function describeTarget(target: MenuTarget): Promise<{ ref: CanvasReferenc
     return { ref: sourceBuildingViewReference(await mountedBuilding()), awaitingSelection: true };
   }
   const state = useStudio.getState();
-  return { ref: sheetViewReference(state.activePlanBinary?.name ?? null, state.sheet), awaitingSelection: false };
+  const scope = activeCanvasDraftsmanScope(state);
+  const sourceName = scope.sourceSha256 ? state.activePlanBinary?.name ?? null : null;
+  return { ref: sheetViewReference(sourceName, state.sheet), awaitingSelection: false };
 }
 
 /** Waits for the viewer's click handler to publish data-selected-part; a stale value must survive the settle window. */
@@ -132,6 +199,7 @@ function waitForSelectedPart(canvas: HTMLElement | null): Promise<string | null>
 const focusableItems = (root: HTMLElement | null) => Array.from(root?.querySelectorAll<HTMLButtonElement>(".canvas-context-item:not(:disabled)") ?? []);
 
 export function CanvasContextMenu({ native = isNativeShell() }: { native?: boolean } = {}) {
+  const activeProjectId = useStudio(state => state.job.id);
   const [menu, setMenu] = useState<MenuState | null>(null);
   const [position, setPosition] = useState<Point | null>(null);
   const [modifyOpen, setModifyOpen] = useState(false);
@@ -152,18 +220,19 @@ export function CanvasContextMenu({ native = isNativeShell() }: { native?: boole
 
   const open = useCallback((anchor: Point, target: MenuTarget) => {
     const key = ++opening.current;
+    const projectId = useStudio.getState().job.id;
     setPosition(null);
     setModifyOpen(false);
     setInstruction("");
-    setMenu({ key, anchor, target, ref: null, items: [], caption: null, loading: true });
+    setMenu({ key, projectId, anchor, target, ref: null, items: [], caption: null, loading: true });
     void describeTarget(target).then(({ ref, awaitingSelection }) => {
-      if (opening.current !== key) return;
+      if (opening.current !== key || useStudio.getState().job.id !== projectId) return;
       setMenu(current => current && current.key === key
         ? { ...current, ref, items: menuItemsFor(ref, { native, awaitingSelection }), caption: menuCaption(ref), loading: false }
         : current);
     }).catch(() => {
       // A design or scene that cannot be described still gets a menu: the view reference only.
-      if (opening.current !== key) return;
+      if (opening.current !== key || useStudio.getState().job.id !== projectId) return;
       const ref: CanvasReference = { kind: "view", target: target.kind === "source-building" ? "source-building" : target.kind === "source-sheet" ? "source-sheet" : target.kind === "architect-3d" ? "architect-3d" : "architect-plan", summary: "current view (details unavailable)" };
       setMenu(current => current && current.key === key
         ? { ...current, ref, items: menuItemsFor(ref, { native, awaitingSelection: false }), caption: menuCaption(ref), loading: false }
@@ -207,6 +276,14 @@ export function CanvasContextMenu({ native = isNativeShell() }: { native?: boole
       document.removeEventListener("contextmenu", context, true);
     };
   }, [open]);
+
+  // A menu can outlive the view that opened it while React is switching
+  // projects. Dismiss it proactively; `activate` and `submitInstruction` also
+  // re-check this identity so an event in that small transition window cannot
+  // put an A-derived reference into B's draft.
+  useEffect(() => {
+    if (menu && menu.projectId !== activeProjectId) close();
+  }, [menu, activeProjectId, close]);
 
   // Clamp inside the viewport once the menu has a size; re-run when the item list or the inline input changes it.
   useLayoutEffect(() => {
@@ -296,9 +373,13 @@ export function CanvasContextMenu({ native = isNativeShell() }: { native?: boole
   }, [request]);
 
   function activate(item: MenuItem) {
-    if (!menu?.ref || item.disabled) return;
+    if (!menu || menu.projectId !== useStudio.getState().job.id) {
+      close();
+      return;
+    }
+    if (!menu.ref || item.disabled) return;
     if (item.action.type === "insert") {
-      insertReference(menu.ref, item.action.intent);
+      insertReference(menu.ref, item.action.intent, menu.projectId);
       close();
     } else if (item.action.type === "modify") {
       setModifyOpen(true);
@@ -311,8 +392,12 @@ export function CanvasContextMenu({ native = isNativeShell() }: { native?: boole
   function submitInstruction(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const text = instruction.trim();
-    if (!menu?.ref || !text) return;
-    insertReference(menu.ref, text);
+    if (!menu || menu.projectId !== useStudio.getState().job.id) {
+      close();
+      return;
+    }
+    if (!menu.ref || !text) return;
+    insertReference(menu.ref, text, menu.projectId);
     close();
   }
 

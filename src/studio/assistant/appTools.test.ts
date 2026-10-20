@@ -15,13 +15,13 @@ function fixture() {
   let writes = 0;
   const state = { job, pane: "sheets" as Pane, sheet: 0, hydrationStatus: "ready", persistenceHydrated: true, persistenceRecoveryBlocked: false, persistenceError: null as string | null, lastSavedJobRevision: job.revision as number | null,
     setPane(pane: Pane) { state.pane = pane; }, saveCurrentProject() { writes++; state.lastSavedJobRevision = job.revision; return { ok: true, error: null as string | null }; } };
-  const calls: Array<{ action: string; args: unknown }> = [];
+  const calls: Array<{ action: string; args: unknown; scope?: { projectId: string; documentId: string | null; sourceSha256: string | null } }> = [];
   const port: AppToolPort = {
     getState: () => state,
     architect: async (action, args) => { calls.push({ action, args }); return { pendingDraft: false, project: emptyProject(job.id) }; },
     architectAvailable: () => false,
     capture: async () => ({ content: [{ type: "image", mimeType: "image/png", data: "fixture" }] }),
-    draftsman: async (action, args) => { calls.push({ action: "draftsman:" + action, args }); return { action, ok: true }; },
+    draftsman: async (scope, action, args) => { calls.push({ action: "draftsman:" + action, args, scope }); return { action, ok: true }; },
     draftsmanAvailable: () => true,
   };
   const tools = createAppTools(port);
@@ -294,6 +294,7 @@ test("draftsman controls require current ready project and mounted Model without
   f.state.pane="model";
   assert.equal((await f.execute("control_draftsman",args)).isError,undefined);
   assert.equal(f.calls.at(-1)?.action,"draftsman:play");
+  assert.deepEqual(f.calls.at(-1)?.scope,{projectId:f.state.job.id,documentId:f.state.job.activeDocumentId,sourceSha256:null});
   for(const input of [{...args,expectedJobId:"changed"},{...args,action:"seek"},{...args,action:"blueprint"},{...args,action:"section_cut"},{...args,action:"dimensions"},{...args,action:"plan_book"},{...args,action:"cancel"},{...args,action:"unknown"},{...args,action:"jump_storey",storey:-1}]) assert.equal((await f.execute("control_draftsman",input)).isError,true);
   assert.equal(f.calls.length,1);
   f.state.persistenceRecoveryBlocked=true;

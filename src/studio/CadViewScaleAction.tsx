@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useStudio } from './store';
+import { activePlanForCurrentProject } from './activePlanScope';
 
 /**
  * Offers the exact scale of a CAD sheet the engine drew at import. The scale is
@@ -9,10 +10,11 @@ import { useStudio } from './store';
 export function CadViewScaleAction() {
   const s = useStudio();
   const [error, setError] = useState('');
-  const source = s.activePlanBinary;
+  const source = activePlanForCurrentProject(s);
   const document = s.job.documents.find(item => item.id === s.job.activeDocumentId);
   const view = document?.cadView;
   if (!source || source.kind !== 'dxf' || !view) return null;
+  const sourceIdentity = { documentId: source.documentId, sha256: source.sha256 };
 
   if (s.currentCalibration.locked && s.currentCalibration.coordinateSpace === 'source-page-v1') {
     const candidate = s.currentCalibration.candidates.find(item => item.id === s.currentCalibration.selectedCandidateId);
@@ -35,8 +37,12 @@ export function CadViewScaleAction() {
   function apply() {
     try {
       const state = useStudio.getState();
+      const current = activePlanForCurrentProject(state);
+      if (!current || current.documentId !== sourceIdentity.documentId || current.sha256 !== sourceIdentity.sha256) {
+        throw Error('The project or original CAD drawing changed. Its scale was not applied.');
+      }
       const key = `xray:scale-recovery:${state.job.id}:${state.job.revision}:${state.sheet}`;
-      localStorage.setItem(key, JSON.stringify({ projectId: state.job.id, revision: state.job.revision, sha256: source!.sha256, calibration: state.currentCalibration }));
+      localStorage.setItem(key, JSON.stringify({ projectId: state.job.id, revision: state.job.revision, sha256: sourceIdentity.sha256, calibration: state.currentCalibration }));
       state.applyCadViewScale(state.job.revision, key);
       setError(useStudio.getState().calibrationError || '');
     } catch (reason) { setError(reason instanceof Error ? reason.message : 'Could not preserve the previous scale.'); }

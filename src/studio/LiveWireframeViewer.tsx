@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { PlanBinary } from "./documentContract.ts";
 import { useStudio } from "./store";
+import { activePlanForCurrentProject, type ActivePlanScopeState } from "./activePlanScope";
 import { AdjustableTopRow } from "./AdjustableTopRow";
 import { DocumentPreview } from "./DocumentPreview";
 import { SourceModelViewer } from "./SourceModelViewer";
@@ -12,6 +13,19 @@ import { frameTrace, type FramingOutcome } from "./traceFraming";
 import "./liveWireframe.css";
 
 type ViewMode = "model" | "outlines";
+
+/**
+ * Live tracing may only consume the byte object owned by the project that
+ * mounted the viewer. A matching document ID and SHA-256 are insufficient:
+ * copied projects deliberately reuse both identities.
+ */
+export function liveWireframeSourceIsCurrent(
+  state: ActivePlanScopeState,
+  source: PlanBinary,
+  jobId: string,
+): boolean {
+  return state.job.id === jobId && activePlanForCurrentProject(state) === source;
+}
 
 export function LiveWireframeViewer({
   source,
@@ -26,6 +40,7 @@ export function LiveWireframeViewer({
   page: number;
   pageCount: number;
 }) {
+  const sourceIsCurrent = useStudio((state) => liveWireframeSourceIsCurrent(state, source, jobId));
   const [trace, setTrace] = useState<LivePlanTrace | null>(null);
   const [traceError, setTraceError] = useState<string | null>(null);
   const [drawing, setDrawing] = useState<LiveWireframe | null>(null);
@@ -48,6 +63,14 @@ export function LiveWireframeViewer({
   const engineAvailable = import.meta.env.DEV;
 
   useEffect(() => {
+    if (!sourceIsCurrent) {
+      setTrace(null);
+      setDrawing(null);
+      setTraceError("The active project does not own these source bytes. No trace was generated.");
+      setOutlineError(null);
+      setRunning(false);
+      return;
+    }
     if (!engineAvailable) {
       setTrace(null);
       setDrawing(null);
@@ -83,12 +106,7 @@ export function LiveWireframeViewer({
           currentTrace =
             cached ?? (await generatePlanTrace(source, discover ? null : page, controller.signal));
           const current = useStudio.getState();
-          if (
-            controller.signal.aborted ||
-            current.job.id !== jobId ||
-            current.job.activeDocumentId !== source.documentId ||
-            current.activePlanBinary !== source
-          )
+          if (controller.signal.aborted || !liveWireframeSourceIsCurrent(current, source, jobId))
             return;
           cachedTrace.current = currentTrace;
           setTrace(currentTrace);
@@ -106,41 +124,32 @@ export function LiveWireframeViewer({
               controller.signal,
             );
             const after = useStudio.getState();
-            if (
-              !controller.signal.aborted &&
-              after.job.id === jobId &&
-              after.job.activeDocumentId === source.documentId &&
-              after.activePlanBinary === source
-            )
+            if (!controller.signal.aborted && liveWireframeSourceIsCurrent(after, source, jobId))
               setDrawing(outlines);
           } catch (cause) {
-            if (!controller.signal.aborted)
+            if (!controller.signal.aborted && liveWireframeSourceIsCurrent(useStudio.getState(), source, jobId))
               setOutlineError(cause instanceof Error ? cause.message : String(cause));
           }
         } catch (cause) {
-          if (!controller.signal.aborted) {
+          if (!controller.signal.aborted && liveWireframeSourceIsCurrent(useStudio.getState(), source, jobId)) {
             setTraceError(cause instanceof Error ? cause.message : String(cause));
             setViewMode("outlines");
             setPhase("outlines");
             try {
               const outlines = await generateLiveWireframe(source, page, controller.signal);
               const after = useStudio.getState();
-              if (
-                !controller.signal.aborted &&
-                after.job.id === jobId &&
-                after.job.activeDocumentId === source.documentId &&
-                after.activePlanBinary === source
-              )
+              if (!controller.signal.aborted && liveWireframeSourceIsCurrent(after, source, jobId))
                 setDrawing(outlines);
             } catch (outlineCause) {
-              if (!controller.signal.aborted)
+              if (!controller.signal.aborted && liveWireframeSourceIsCurrent(useStudio.getState(), source, jobId))
                 setOutlineError(
                   outlineCause instanceof Error ? outlineCause.message : String(outlineCause),
                 );
             }
           }
         } finally {
-          if (!controller.signal.aborted) setRunning(false);
+          if (!controller.signal.aborted && liveWireframeSourceIsCurrent(useStudio.getState(), source, jobId))
+            setRunning(false);
         }
       })();
     }, 250);
@@ -148,13 +157,13 @@ export function LiveWireframeViewer({
       clearTimeout(timer);
       controller.abort();
     };
-  }, [source, jobId, page, attempt, engineAvailable]);
+  }, [source, jobId, page, attempt, engineAvailable, sourceIsCurrent]);
 
   // Framing is a deterministic, presentation-only second pass over the active
   // trace. Rebuild it whenever that trace or its saved rules change so a stale
   // single-plate model can never survive regeneration or settings changes.
   useEffect(() => {
-    if (!trace) {
+    if (!sourceIsCurrent || !trace) {
       setFramingOutcome(null);
       setFramingError(null);
       setFramingRunning(false);
@@ -189,7 +198,7 @@ export function LiveWireframeViewer({
         if (pendingFraming.current.get(key) === pending) pendingFraming.current.delete(key);
       });
     return () => { active = false; };
-  }, [trace, framingDefaults, framingAttempt]);
+  }, [trace, framingDefaults, framingAttempt, sourceIsCurrent]);
 
   const displayedModel = useMemo(() => {
     if (trace && showFraming && framingOutcome) {
@@ -220,6 +229,19 @@ export function LiveWireframeViewer({
   const modelMessage = trace
     ? `Sheet ${trace.selection.page} · ${trace.scene.summary.wallRuns} wall runs · ${trace.scene.summary.openings} openings · ${roofDescription} · ${trace.scene.summary.calibration?.value ?? "verified scale"} verified`
     : undefined;
+
+  if (!sourceIsCurrent) return (
+    <section
+      className="live-wireframe"
+      aria-label="Current project automatic plan model"
+      data-live-status="blocked"
+      data-testid="live-wireframe-source-not-owned"
+    >
+      <div role="status" className="live-wireframe-status">
+        Project source is changing. The outgoing drawing is not shown or traced.
+      </div>
+    </section>
+  );
 
   return (
     <section

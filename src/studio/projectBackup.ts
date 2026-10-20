@@ -13,6 +13,7 @@ import { MAX_PLAN_PAGES, type ProjectStoredPlanContent } from "./documentContrac
 import { validateJobSheetMetadata } from "./sheetLifecycle.ts";
 import { parseIndustryDraftLibrary } from "./industries/draftStorage.ts";
 import { parsePriceBookLibrary } from "./pricing/priceBooks.ts";
+import { parseReferencePriceSheet } from "./pricing/referencePriceSheet.ts";
 
 export const BACKUP_FORMAT = "xray.workspace-backup/v2";
 export const BACKUP_LEGACY_FORMAT = "xray.workspace-backup/v1";
@@ -105,12 +106,7 @@ export async function validateBackupRecords(records: BackupRecords, jobId: strin
     const result = await loadFencingRecipeSet(jobId, { getItem: () => records.recipes, setItem: () => { throw Error("Read only"); } });
     if (!result.ok) throw Error(`Saved recipes failed verification (${result.reason}).`);
   }
-  if (records.referenceRates !== null) z.object({
-    currency: z.enum(["AUD", "NZD", "USD", "GBP", "EUR"]),
-    rows: z.array(z.object({ id: text, description: text, unit: text,
-      rate: z.string().trim().min(1).max(100).refine(s => Number.isFinite(Number(s)) && Number(s) >= 0),
-    }).strict()).max(1000),
-  }).strict().parse(parse(records.referenceRates));
+  if (records.referenceRates !== null) parseReferencePriceSheet(records.referenceRates);
 }
 export async function validateProjectBackup(input: unknown): Promise<ProjectBackup> {
   const value = payloadSchema.parse(input);

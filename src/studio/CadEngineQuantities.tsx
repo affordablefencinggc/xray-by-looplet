@@ -12,8 +12,13 @@ import { useStudio } from "./store";
  * existing quantities workspace.
  */
 export function CadEngineQuantities() {
-  const binary = useStudio(state => state.activePlanBinary);
-  const setPane = useStudio(state => state.setPane);
+  const activePlanBinary = useStudio(state => state.activePlanBinary);
+  const projectId = useStudio(state => state.job.id);
+  const activePlanProjectId = useStudio(state => state.activePlanProjectId);
+  // During a project change, bytes from the departing project can remain in
+  // transient state briefly. Do not read those bytes or stamp their evidence
+  // with the arriving project's ID.
+  const binary = activePlanProjectId === projectId ? activePlanBinary : null;
   const cad = useCadViewFor(binary);
   const show = useEvidenceHighlight(state => state.show);
   const view = useMemo(
@@ -38,10 +43,28 @@ export function CadEngineQuantities() {
     <CadQuantitiesList
       view={view}
       onShowEvidence={(label, ids) => {
+        // This callback can outlive the render that created it. Re-check the
+        // current owner before writing a transient highlight or changing pane.
+        const current = useStudio.getState();
+        const currentBinary = current.activePlanProjectId === current.job.id
+          ? current.activePlanBinary
+          : null;
+        if (
+          current.job.id !== projectId ||
+          !currentBinary ||
+          currentBinary.documentId !== binary.documentId ||
+          currentBinary.sha256 !== binary.sha256
+        ) return;
         const boxes = resolveEvidence(view, ids).map((box) => ({ bbox: box.bbox, raw: box.raw }));
         if (boxes.length === 0) return;
-        show({ documentId: binary.documentId, label, boxes });
-        setPane("measure");
+        show({
+          projectId: current.job.id,
+          documentId: currentBinary.documentId,
+          sourceSha256: currentBinary.sha256,
+          label,
+          boxes,
+        });
+        current.setPane("measure");
       }}
     />
   );

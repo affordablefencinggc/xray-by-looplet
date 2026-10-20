@@ -6,6 +6,7 @@ import { createDefaultJob } from "./domain.ts";
 import { BACKUP_FORMAT, emptyBackupRecords, type ProjectBackup } from "./projectBackup.ts";
 import { FENCING_JOB_STORAGE_KEY } from "./persistence.ts";
 import { shelfKey } from "./projectRegistry.ts";
+import { LEGACY_REFERENCE_PRICE_SHEET_KEY, referencePriceSheetKey } from "./pricing/referencePriceSheet.ts";
 
 function harness() {
   const mutations: RestoreMutation[] = [
@@ -94,7 +95,10 @@ test("planner shelves the previous project, restores absent records and validate
   const mutations = await planRestoreMutations(backup, false, read);
   assert.equal(mutations.at(-1)!.key, FENCING_JOB_STORAGE_KEY);
   assert.equal(mutations.find(v => v.key === shelfKey(current.id))!.after, JSON.stringify(current));
-  assert.ok(!mutations.some(v => v.key === "xray.price-sheet.v1"));
+  assert.ok(!mutations.some(v => v.key === LEGACY_REFERENCE_PRICE_SHEET_KEY));
+  const withRates = await planRestoreMutations(backup, true, read);
+  assert.ok(withRates.some(v => v.key === referencePriceSheetKey(target.id)));
+  assert.ok(!withRates.some(v => v.key === LEGACY_REFERENCE_PRICE_SHEET_KEY));
   const h = harness(), operation: RestoreOperation = { ...h.saved(), phase: "prepared", plan: { mutations, recoveryBackupId: crypto.randomUUID(), targetId: target.id, targetName: target.name } };
   await validateRestorePlan(operation, backup);
   operation.plan!.mutations.push({ storage: "local", key: "credentials", label: "Injected", before: null, after: "bad" });

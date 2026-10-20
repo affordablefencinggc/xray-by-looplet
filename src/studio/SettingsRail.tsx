@@ -6,6 +6,13 @@ import { useCurrentUserState } from "../lib/auth/use-current-user";
 import { authEnabled, signOut } from "../lib/auth/client";
 import { getDiscipline, listDisciplines } from "../lib/disciplines";
 import { FramingSettingsSection } from "./FramingSettings";
+import {
+  emptyReferencePriceSheet,
+  persistReferencePriceSheet,
+  readReferencePriceSheet,
+  type ReferencePriceSheet,
+  type ReferencePriceSheetSession,
+} from "./pricing/referencePriceSheet";
 
 export type SettingsSection =
   "Appearance" | "Layout" | "Measurement" | "Framing" | "Discipline" | "Price sheets" | "Administration" | "Account";
@@ -41,6 +48,12 @@ export function SettingsRail({
     { user } = useCurrentUserState();
   const discipline = getDiscipline(s.discipline);
   const real = user && !user.isDevFallback ? user : null;
+  const settingsProjectId = s.job.id;
+  const projectWorkspaceSettingsReady =
+    s.workspaceSettingsProjectId === settingsProjectId &&
+    s.persistenceHydrated &&
+    !s.persistenceRecoveryBlocked &&
+    s.hydrationStatus === "ready";
   const [error, setError] = useState("");
   const [widths, setWidths] = useState(DEFAULT_RAILS);
   useEffect(() => {
@@ -114,18 +127,21 @@ export function SettingsRail({
               <button
                 className="pill"
                 aria-pressed={s.skin === "paper"}
-                onClick={() => s.setSkin("paper")}
+                disabled={!projectWorkspaceSettingsReady}
+                onClick={() => s.setSkin("paper", settingsProjectId)}
               >
                 Cream
               </button>
               <button
                 className="pill"
                 aria-pressed={s.skin === "navy"}
-                onClick={() => s.setSkin("navy")}
+                disabled={!projectWorkspaceSettingsReady}
+                onClick={() => s.setSkin("navy", settingsProjectId)}
               >
                 Charcoal
               </button>
             </div>
+            {!projectWorkspaceSettingsReady && <p role="status">Loading workspace appearance for this project…</p>}
             <p>
               Solid-model colours, lighting, background effects and wire settings are available in
               the model’s Visual settings.
@@ -180,17 +196,33 @@ export function SettingsRail({
           <>
             <h3>Drawing controls</h3>
             <label>
-              <input type="checkbox" checked={s.snappingEnabled} onChange={s.toggleSnapping} />
+              <input
+                type="checkbox"
+                checked={s.snappingEnabled}
+                disabled={!projectWorkspaceSettingsReady}
+                onChange={() => s.toggleSnapping(settingsProjectId)}
+              />
               Snap to vectors
             </label>
             <label>
-              <input type="checkbox" checked={s.showSrc} onChange={() => s.toggle("showSrc")} />
+              <input
+                type="checkbox"
+                checked={s.showSrc}
+                disabled={!projectWorkspaceSettingsReady}
+                onChange={() => s.toggle("showSrc", settingsProjectId)}
+              />
               Show source vectors
             </label>
             <label>
-              <input type="checkbox" checked={s.showMan} onChange={() => s.toggle("showMan")} />
+              <input
+                type="checkbox"
+                checked={s.showMan}
+                disabled={!projectWorkspaceSettingsReady}
+                onChange={() => s.toggle("showMan", settingsProjectId)}
+              />
               Show manual markups
             </label>
+            {!projectWorkspaceSettingsReady && <p role="status">Loading drawing controls for this project…</p>}
             <button
               className="pill"
               onClick={() => {
@@ -228,7 +260,7 @@ export function SettingsRail({
             <p className="settings-discipline-summary"><strong>{discipline.audience}</strong><br />{discipline.blurb}</p>
           </>
         )}
-        {section === "Price sheets" && <PriceSheets />}
+        {section === "Price sheets" && <PriceSheets projectId={s.job.id} />}
         {section === "Administration" && (
           <>
             <h3>Project & diagnostics</h3>
@@ -298,31 +330,30 @@ export function SettingsRail({
   );
 }
 
-type PriceRow = { id: string; description: string; unit: string; rate: string };
-function PriceSheets() {
-  const [rows, setRows] = useState<PriceRow[]>([]),
-    [currency, setCurrency] = useState("AUD"),
-    [status, setStatus] = useState("");
+type PriceRow = ReferencePriceSheet["rows"][number];
+type PriceSheetUiState = { session: ReferencePriceSheetSession; status: string };
+function PriceSheets({ projectId }: { projectId: string }) {
+  const [state, setState] = useState<PriceSheetUiState | null>(null);
+  // Rendering is synchronous, while the storage read is an effect. Keep the
+  // old state hidden during that handoff rather than momentarily showing A's
+  // rates in B's settings panel.
+  const current = state?.session.projectId === projectId ? state : null;
+  const session = current?.session ?? null;
+  const value = session?.value ?? emptyReferencePriceSheet();
+  const { rows, currency } = value;
+  const status = current?.status ?? (session ? "" : "Loading project reference rates…");
+  const unavailable = session === null || session.blocked;
   useEffect(() => {
-    try {
-      const v = JSON.parse(localStorage.getItem("xray.price-sheet.v1") ?? "null");
-      if (v) {
-        if (
-          !Array.isArray(v.rows) ||
-          v.rows.length > 1000 ||
-          !v.rows.every(
-            (r: PriceRow) =>
-              r && [r.id, r.description, r.unit, r.rate].every((x) => typeof x === "string"),
-          )
-        )
-          throw Error();
-        setRows(v.rows);
-        setCurrency(["AUD", "NZD", "USD", "GBP", "EUR"].includes(v.currency) ? v.currency : "AUD");
-      }
-    } catch {
-      setStatus("Saved price sheet could not be read. It has not been overwritten.");
-    }
-  }, []);
+    let active = true;
+    const loaded = readReferencePriceSheet(localStorage, projectId);
+    if (active) setState({ session: loaded, status: loaded.error ?? "" });
+    return () => { active = false; };
+  }, [projectId]);
+  const update = (change: (value: ReferencePriceSheet) => ReferencePriceSheet) => {
+    setState(previous => !previous || previous.session.projectId !== projectId ? previous : {
+      session: { ...previous.session, value: change(previous.session.value) }, status: "",
+    });
+  };
   const save = () => {
     if (
       rows.some(
@@ -334,30 +365,34 @@ function PriceSheets() {
           Number(r.rate) < 0,
       )
     ) {
-      setStatus("Each line needs a description, unit and non-negative rate.");
+      setState(previous => !previous || previous.session.projectId !== projectId ? previous : { ...previous, status: "Each line needs a description, unit and non-negative rate." });
       return;
     }
+    // The global store check protects a click captured on the outgoing panel
+    // before React removes it during a project switch.
+    if (useStudio.getState().job.id !== projectId || !session || session.blocked) return;
     try {
-      localStorage.setItem("xray.price-sheet.v1", JSON.stringify({ currency, rows }));
-      setStatus("Price sheet saved on this device.");
+      const saved = persistReferencePriceSheet(localStorage, session, { currency, rows });
+      if (useStudio.getState().job.id !== projectId) return;
+      setState(previous => !previous || previous.session.projectId !== projectId ? previous : { session: saved, status: "Project reference rates saved on this device." });
     } catch {
-      setStatus("Could not save. Your previous price sheet is preserved.");
+      setState(previous => !previous || previous.session.projectId !== projectId ? previous : { ...previous, status: "Could not save. Your previous project reference rates are preserved." });
     }
   };
   return (
     <>
       <h3>Reference price sheet</h3>
       <p>
-        Maintain supplier rates here. These reference rates are not automatically applied to takeoff
-        quantities or quotes.
+        Maintain supplier rates for this project. These reference rates are not automatically applied to
+        takeoff quantities or quotes.
       </p>
       <label>
         Currency
         <select
           value={currency}
+          disabled={unavailable}
           onChange={(e) => {
-            setCurrency(e.target.value);
-            setStatus("");
+            update(value => ({ ...value, currency: e.target.value as ReferencePriceSheet["currency"] }));
           }}
         >
           {["AUD", "NZD", "USD", "GBP", "EUR"].map((c) => (
@@ -373,11 +408,9 @@ function PriceSheets() {
               placeholder="Material or service"
               maxLength={200}
               value={r.description}
+              disabled={unavailable}
               onChange={(e) => {
-                setRows(
-                  rows.map((v) => (v.id === r.id ? { ...v, description: e.target.value } : v)),
-                );
-                setStatus("");
+                update(value => ({ ...value, rows: value.rows.map((v) => (v.id === r.id ? { ...v, description: e.target.value } : v)) }));
               }}
             />
             <input
@@ -385,9 +418,9 @@ function PriceSheets() {
               placeholder="m, m², each"
               maxLength={30}
               value={r.unit}
+              disabled={unavailable}
               onChange={(e) => {
-                setRows(rows.map((v) => (v.id === r.id ? { ...v, unit: e.target.value } : v)));
-                setStatus("");
+                update(value => ({ ...value, rows: value.rows.map((v) => (v.id === r.id ? { ...v, unit: e.target.value } : v)) }));
               }}
             />
             <input
@@ -396,17 +429,17 @@ function PriceSheets() {
               min="0"
               step="0.01"
               value={r.rate}
+              disabled={unavailable}
               onChange={(e) => {
-                setRows(rows.map((v) => (v.id === r.id ? { ...v, rate: e.target.value } : v)));
-                setStatus("");
+                update(value => ({ ...value, rows: value.rows.map((v) => (v.id === r.id ? { ...v, rate: e.target.value } : v)) }));
               }}
             />
             <button
               className="pill"
               aria-label={`Remove rate ${i + 1}`}
+              disabled={unavailable}
               onClick={() => {
-                setRows(rows.filter((v) => v.id !== r.id));
-                setStatus("");
+                update(value => ({ ...value, rows: value.rows.filter((v) => v.id !== r.id) }));
               }}
             >
               ×
@@ -417,18 +450,17 @@ function PriceSheets() {
       <div className="settings-actions">
         <button
           className="pill"
-          disabled={rows.length >= 1000}
+          disabled={unavailable || rows.length >= 1000}
           onClick={() => {
-            setRows([
-              ...rows,
+            update(value => ({ ...value, rows: [
+              ...value.rows,
               { id: crypto.randomUUID(), description: "", unit: "each", rate: "" },
-            ]);
-            setStatus("");
+            ] }));
           }}
         >
           Add rate
         </button>
-        <button className="pill-dark" onClick={save}>
+        <button className="pill-dark" disabled={unavailable} onClick={save}>
           Save price sheet
         </button>
       </div>

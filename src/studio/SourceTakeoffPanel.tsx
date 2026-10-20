@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { ArrowUpRight, Download } from "lucide-react";
 import { useStudio } from "./store";
+import { activePlanForCurrentProject } from "./activePlanScope";
 import { MaterialRegisterPanel } from "./MaterialRegisterPanel";
 import { TakeoffTransferPanel } from "./TakeoffTransferPanel";
 import { applyTakeoffTransfer, type TransferPreview } from "./construction/takeoffTransfer";
@@ -28,9 +29,20 @@ export function SourceTakeoffPanel() {
   const row = inventory.rows.find(r => r.id === selected)!;
   const def = TAKEOFF_DEFINITIONS.find(d => d.id === selected)!;
   const activeDoc = s.job.documents.find(d => d.id === s.job.activeDocumentId);
-  const sourceReady = activeDoc?.sha256 === ALTITUDE_SHA && s.activePlanBinary?.sha256 === ALTITUDE_SHA && s.activePlanBinary.documentId === activeDoc.id;
+  const source = activePlanForCurrentProject(s);
+  const sourceReady = activeDoc?.sha256 === ALTITUDE_SHA && source?.sha256 === ALTITUDE_SHA && source.documentId === activeDoc.id;
+  function sourceStillCurrent() {
+    const current = activePlanForCurrentProject(useStudio.getState());
+    return Boolean(
+      source && current && useStudio.getState().job.id === projectId &&
+      current.documentId === source.documentId && current.sha256 === source.sha256,
+    );
+  }
   function save(nextRow?: TakeoffRow) {
-    if (!session || !sourceReady) return;
+    if (!session || !sourceReady || !sourceStillCurrent()) {
+      setMessage("The project or original source changed. This takeoff was not saved.");
+      return;
+    }
     try {
       const next = nextRow ? updateTakeoffRow(session.value, nextRow) : session.value;
       const saved = persistTakeoff(window.localStorage, session, next);
@@ -39,19 +51,23 @@ export function SourceTakeoffPanel() {
     } catch (e) { setMessage(e instanceof Error ? e.message : String(e)); }
   }
   function exportInventory() {
+    if (!sourceStillCurrent()) {
+      setMessage("The project or original source changed. This takeoff was not exported.");
+      return;
+    }
     const data = { ...inventory, status: "Preliminary typical-floor takeoff; incomplete building coverage", sourceDocument: activeDoc?.name,
       groups: inventory.rows.map(r => ({ ...r, definition: TAKEOFF_DEFINITIONS.find(d => d.id === r.id), quantity: rowQuantity(r) })), stock: totals };
     const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
     const a = document.createElement("a"); a.href = url; a.download = "altitude-source-takeoff.json"; a.click(); URL.revokeObjectURL(url);
   }
   function saveMaterials(materials: MaterialLine[]): string | null {
-    if (!session || !sourceReady) return "Open the original drawing before saving materials.";
+    if (!session || !sourceReady || !sourceStillCurrent()) return "Open the matching original drawing before saving materials.";
     const saved = persistTakeoff(window.localStorage, session, { ...session.value, revision: session.value.revision + 1, materials });
     setSession(saved);
     return saved.error;
   }
   function applyTransfer(preview: TransferPreview): string | null {
-    if (!session || !sourceReady) return "Open the original drawing before importing.";
+    if (!session || !sourceReady || !sourceStillCurrent()) return "Open the matching original drawing before importing.";
     const saved = applyTakeoffTransfer(window.localStorage, session, preview, `${Date.now()}-${crypto.randomUUID()}`);
     setSession(saved); setMessage(saved.error ? "" : "Imported inventory saved to this project."); return saved.error;
   }

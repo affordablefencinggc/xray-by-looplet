@@ -1,6 +1,11 @@
-import { useEffect } from "react";
+import { useLayoutEffect, useMemo } from "react";
 import { extractPdfLinework, type PdfPageLike } from "./pdfLinework.ts";
-import { lineworkKey, useLineworkStore } from "./lineworkSource.ts";
+import {
+  lineworkKey,
+  lineworkSourceScope,
+  lineworkSourceScopeMatches,
+  useLineworkStore,
+} from "./lineworkSource.ts";
 import { useCadViewFor } from "./useCadView";
 import { useStudio } from "./store";
 
@@ -11,24 +16,36 @@ import { useStudio } from "./store";
  * instead of guessing.
  */
 export function LineworkProvider() {
-  const binary = useStudio(state => state.activePlanBinary);
+  const job = useStudio(state => state.job);
+  const activePlanProjectId = useStudio(state => state.activePlanProjectId);
+  const activePlanBinary = useStudio(state => state.activePlanBinary);
   const sheet = useStudio(state => state.sheet);
+  const sourceScope = useMemo(
+    () => lineworkSourceScope({ job, activePlanProjectId, activePlanBinary }),
+    [job, activePlanProjectId, activePlanBinary],
+  );
+  // Do not let departing Project A bytes become Project B's snap geometry
+  // during a store transition, even when the copied drawing has the same ID
+  // and SHA-256 in both projects.
+  const binary = sourceScope ? activePlanBinary : null;
   const cad = useCadViewFor(binary);
-  const documentId = binary?.documentId ?? null;
-  const sha = binary?.sha256 ?? null;
   const kind = binary?.kind ?? null;
-  const key = documentId && sha ? lineworkKey(documentId, sha, sheet) : null;
+  const key = sourceScope ? lineworkKey(sourceScope.projectId, sourceScope.documentId, sourceScope.sourceSha256, sheet) : null;
   const cadLinework = cad.status === "ready" ? cad.view?.linework ?? null : null;
 
-  useEffect(() => {
+  // Layout effect clears a departing source before the next project paints,
+  // rather than allowing a one-frame status or snap-geometry flash.
+  useLayoutEffect(() => {
     const store = useLineworkStore.getState();
     if (!key || !binary) { store.setUnavailable(null, "none"); return; }
+    const stillCurrent = () => sourceScope !== null && lineworkSourceScopeMatches(useStudio.getState(), sourceScope);
     if (kind === "dxf") {
       if (cad.status === "loading") store.setLoading(key);
       else if (cad.status === "ready") {
+        if (!stillCurrent()) return;
         if (cadLinework) store.setReady(key, "cad", cadLinework);
         else store.setUnavailable(key, "empty");
-      } else store.setUnavailable(key, "none");
+      } else if (stillCurrent()) store.setUnavailable(key, "none");
       return;
     }
     if (kind !== "pdf") { store.setUnavailable(key, "none"); return; }
@@ -55,12 +72,12 @@ export function LineworkProvider() {
       const page = await document.getPage(sheet + 1);
       const layers = await document.getOptionalContentConfig().catch(() => null);
       const linework = await extractPdfLinework(page as unknown as PdfPageLike, pdfjs as never, layers);
-      if (!cancelled) useLineworkStore.getState().setReady(key, "pdf", linework);
+      if (!cancelled && stillCurrent()) useLineworkStore.getState().setReady(key, "pdf", linework);
     })().catch(() => {
-      if (!cancelled) useLineworkStore.getState().setUnavailable(key, "error");
+      if (!cancelled && stillCurrent()) useLineworkStore.getState().setUnavailable(key, "error");
     });
     return () => { cancelled = true; void destroy?.().catch(() => {}); };
-  }, [key, kind, binary, sheet, cad.status, cadLinework]);
+  }, [key, kind, binary, sheet, cad.status, cadLinework, sourceScope]);
 
   return null;
 }

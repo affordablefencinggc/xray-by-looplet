@@ -212,6 +212,28 @@ async function withFakePlanIndexedDb<T>(run: (fake: FakePlanIndexedDb) => Promis
   }
 }
 
+async function withFakeLocalStorage<T>(
+  entries: Record<string, string>,
+  run: () => Promise<T>,
+): Promise<T> {
+  const values = new Map(Object.entries(entries));
+  const storage = {
+    get length() { return values.size; },
+    key(index: number) { return [...values.keys()][index] ?? null; },
+    getItem(key: string) { return values.get(key) ?? null; },
+    setItem(key: string, value: string) { values.set(key, value); },
+    removeItem(key: string) { values.delete(key); },
+  } as Storage;
+  const previous = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
+  Object.defineProperty(globalThis, "localStorage", { configurable: true, value: storage });
+  try {
+    return await run();
+  } finally {
+    if (previous) Object.defineProperty(globalThis, "localStorage", previous);
+    else Reflect.deleteProperty(globalThis, "localStorage");
+  }
+}
+
 async function withPausedDigest<T>(
   callToPause: number,
   run: (pause: { entered: Promise<void>; release: () => void }) => Promise<T>,
@@ -271,6 +293,10 @@ function planRevision(content: StoredPlanContent, overrides: Partial<DocumentRev
     source: "web",
     ...overrides,
   };
+}
+
+function storedProject(projectId: string, revision: DocumentRevision): string {
+  return JSON.stringify({ id: projectId, documents: [revision] });
 }
 
 describe("inspectPlanBytes", () => {
@@ -825,25 +851,65 @@ describe("project-scoped plan content", () => {
     });
   });
 
-  it("promotes an exact legacy record once and leaves the v1 row available", async () => {
-    await withFakePlanIndexedDb(async (fake) => {
-      const store = createBrowserPlanStore();
-      const legacy = planContent("legacy-document-id", "legacy.svg", '<svg xmlns="http://www.w3.org/2000/svg"><text>legacy</text></svg>');
-      fake.seedLegacy(legacy);
+  it("promotes an exact legacy record only for its one saved project owner", async () => {
+    const legacy = planContent("legacy-document-id", "legacy.svg", '<svg xmlns="http://www.w3.org/2000/svg"><text>legacy</text></svg>');
+    const expected = planRevision(legacy);
+    await withFakeLocalStorage({
+      "xray:fencing-job:v2": storedProject("project-from-v1", expected),
+    }, async () => {
+      await withFakePlanIndexedDb(async (fake) => {
+        const store = createBrowserPlanStore();
+        fake.seedLegacy(legacy);
 
-      const expected = planRevision(legacy);
-      const firstRead = await store.get("project-from-v1", expected);
-      const retryRead = await store.get("project-from-v1", expected);
+        const firstRead = await store.get("project-from-v1", expected);
+        const retryRead = await store.get("project-from-v1", expected);
 
-      assert.equal(firstRead?.sha256, legacy.sha256);
-      assert.equal(firstRead?.projectId, "project-from-v1");
-      assert.deepEqual(new Uint8Array(firstRead!.bytes), new Uint8Array(legacy.bytes));
-      assert.equal(retryRead?.sha256, legacy.sha256);
-      assert.equal(retryRead?.projectId, "project-from-v1");
-      assert.equal(fake.scopedRecordCount(), 1, "repeated reads must not create duplicate scoped copies");
-      assert.deepEqual(fake.scopedRecord("project-from-v1", legacy.documentId)?.bytes, legacy.bytes);
-      assert.deepEqual(fake.legacyRecord(legacy.documentId)?.bytes, legacy.bytes, "the v1 row remains intact after promotion");
-      assert.deepEqual(fake.openedVersions, [2]);
+        assert.equal(firstRead?.sha256, legacy.sha256);
+        assert.equal(firstRead?.projectId, "project-from-v1");
+        assert.deepEqual(new Uint8Array(firstRead!.bytes), new Uint8Array(legacy.bytes));
+        assert.equal(retryRead?.sha256, legacy.sha256);
+        assert.equal(retryRead?.projectId, "project-from-v1");
+        assert.equal(fake.scopedRecordCount(), 1, "repeated reads must not create duplicate scoped copies");
+        assert.deepEqual(fake.scopedRecord("project-from-v1", legacy.documentId)?.bytes, legacy.bytes);
+        assert.deepEqual(fake.legacyRecord(legacy.documentId)?.bytes, legacy.bytes, "the v1 row remains intact after promotion");
+        assert.deepEqual(fake.openedVersions, [2]);
+      });
+    });
+  });
+
+  it("never promotes a legacy source into copied projects that share its document ID and SHA-256", async () => {
+    const legacy = planContent("shared-legacy-document", "shared.svg", '<svg xmlns="http://www.w3.org/2000/svg"><text>shared</text></svg>');
+    const sourceRevision = planRevision(legacy);
+    const copiedRevision = { ...sourceRevision };
+    await withFakeLocalStorage({
+      "xray:fencing-job:v2": storedProject("synthetic-project-b", copiedRevision),
+      "xray:project-shelf:v1:synthetic-project-a": storedProject("synthetic-project-a", sourceRevision),
+    }, async () => {
+      await withFakePlanIndexedDb(async (fake) => {
+        const store = createBrowserPlanStore();
+        fake.seedLegacy(legacy);
+
+        const result = await store.get("synthetic-project-b", copiedRevision);
+
+        assert.equal(result, null, "a copied project cannot claim an ownerless v1 source row");
+        assert.equal(fake.scopedRecordCount(), 0, "no project-scoped copy is written for ambiguous legacy ownership");
+        assert.deepEqual(fake.legacyRecord(legacy.documentId)?.bytes, legacy.bytes, "ambiguous v1 bytes remain untouched");
+      });
+    });
+  });
+
+  it("does not promote an ownerless legacy source without an unambiguous saved project owner", async () => {
+    const legacy = planContent("unowned-legacy-document", "unowned.svg", '<svg xmlns="http://www.w3.org/2000/svg"><text>unowned</text></svg>');
+    const expected = planRevision(legacy);
+    await withFakeLocalStorage({}, async () => {
+      await withFakePlanIndexedDb(async (fake) => {
+        const store = createBrowserPlanStore();
+        fake.seedLegacy(legacy);
+
+        assert.equal(await store.get("project-without-record", expected), null);
+        assert.equal(fake.scopedRecordCount(), 0, "an ownerless v1 row cannot be claimed without saved ownership evidence");
+        assert.deepEqual(fake.legacyRecord(legacy.documentId)?.bytes, legacy.bytes, "the v1 row remains available for safe recovery");
+      });
     });
   });
 
@@ -855,37 +921,46 @@ describe("project-scoped plan content", () => {
     ];
 
     for (const [label, mutateRevision] of mutations) {
-      await withFakePlanIndexedDb(async (fake) => {
-        const store = createBrowserPlanStore();
-        const legacy = planContent("legacy-mismatch-id", "legacy.svg", '<svg xmlns="http://www.w3.org/2000/svg"><text>legacy</text></svg>');
-        fake.seedLegacy(legacy);
+      const legacy = planContent("legacy-mismatch-id", "legacy.svg", '<svg xmlns="http://www.w3.org/2000/svg"><text>legacy</text></svg>');
+      const expected = mutateRevision(planRevision(legacy));
+      await withFakeLocalStorage({
+        "xray:fencing-job:v2": storedProject("project-mismatch", expected),
+      }, async () => {
+        await withFakePlanIndexedDb(async (fake) => {
+          const store = createBrowserPlanStore();
+          fake.seedLegacy(legacy);
 
-        const result = await store.get("project-mismatch", mutateRevision(planRevision(legacy)));
+          const result = await store.get("project-mismatch", expected);
 
-        assert.equal(result, null, `${label} mismatch must not return legacy bytes`);
-        assert.equal(fake.scopedRecordCount(), 0, `${label} mismatch must not create a scoped copy`);
-        assert.equal(fake.legacyRecord(legacy.documentId)?.sha256, legacy.sha256, `${label} mismatch must retain the legacy row`);
+          assert.equal(result, null, `${label} mismatch must not return legacy bytes`);
+          assert.equal(fake.scopedRecordCount(), 0, `${label} mismatch must not create a scoped copy`);
+          assert.equal(fake.legacyRecord(legacy.documentId)?.sha256, legacy.sha256, `${label} mismatch must retain the legacy row`);
+        });
       });
     }
   });
 
   it("does not promote legacy bytes whose actual digest disagrees with stored metadata", async () => {
-    await withFakePlanIndexedDb(async (fake) => {
-      const store = createBrowserPlanStore();
-      const original = planContent("tampered-legacy-id", "legacy.svg", '<svg xmlns="http://www.w3.org/2000/svg"><text>original</text></svg>');
-      const tamperedBytes = bytes('<svg xmlns="http://www.w3.org/2000/svg"><text>tampered</text></svg>');
-      assert.equal(tamperedBytes.byteLength, original.sizeBytes, "fixture changes bytes without changing recorded size");
-      fake.seedLegacy({
-        ...original,
-        bytes: tamperedBytes.buffer.slice(tamperedBytes.byteOffset, tamperedBytes.byteOffset + tamperedBytes.byteLength) as ArrayBuffer,
+    const original = planContent("tampered-legacy-id", "legacy.svg", '<svg xmlns="http://www.w3.org/2000/svg"><text>original</text></svg>');
+    const tamperedBytes = bytes('<svg xmlns="http://www.w3.org/2000/svg"><text>tampered</text></svg>');
+    assert.equal(tamperedBytes.byteLength, original.sizeBytes, "fixture changes bytes without changing recorded size");
+    await withFakeLocalStorage({
+      "xray:fencing-job:v2": storedProject("project-tampered", planRevision(original)),
+    }, async () => {
+      await withFakePlanIndexedDb(async (fake) => {
+        const store = createBrowserPlanStore();
+        fake.seedLegacy({
+          ...original,
+          bytes: tamperedBytes.buffer.slice(tamperedBytes.byteOffset, tamperedBytes.byteOffset + tamperedBytes.byteLength) as ArrayBuffer,
+        });
+
+        const result = await store.get("project-tampered", planRevision(original));
+
+        assert.equal(result, null);
+        assert.equal(fake.scopedRecordCount(), 0);
+        assert.equal(fake.legacyRecord(original.documentId)?.sha256, original.sha256, "a failed promotion does not delete or repair the legacy row");
+        assert.deepEqual(new Uint8Array(fake.legacyRecord(original.documentId)!.bytes), tamperedBytes);
       });
-
-      const result = await store.get("project-tampered", planRevision(original));
-
-      assert.equal(result, null);
-      assert.equal(fake.scopedRecordCount(), 0);
-      assert.equal(fake.legacyRecord(original.documentId)?.sha256, original.sha256, "a failed promotion does not delete or repair the legacy row");
-      assert.deepEqual(new Uint8Array(fake.legacyRecord(original.documentId)!.bytes), tamperedBytes);
     });
   });
 });

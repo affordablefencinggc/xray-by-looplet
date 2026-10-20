@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Download, FileSearch } from "lucide-react";
 import { useStudio } from "./store";
+import { activePlanForCurrentProject } from "./activePlanScope";
 import { inspectPlanBytes } from "./documents";
 import { createDefaultJob, fencingJobSchema } from "./domain.ts";
 import { saveFencingJob } from "./persistence.ts";
@@ -44,7 +45,11 @@ export function OpenConnectionTrial() {
       }
       await isolated.importPlan(imported);
       const completed = useStudio.getState();
-      if (completed.job.id !== switched.target.id || completed.activePlanBinary?.sha256 !== CONNECTION_SOURCE.sha256) {
+      if (
+        completed.job.id !== switched.target.id ||
+        completed.activePlanProjectId !== switched.target.id ||
+        completed.activePlanBinary?.sha256 !== CONNECTION_SOURCE.sha256
+      ) {
         throw Error("The drawing did not finish importing into the separate trial project.");
       }
       completed.setPane("components");
@@ -65,23 +70,51 @@ export function ConnectionTrialPanel() {
   const [selected, setSelected] = useState(TRIAL_CONNECTIONS[0].id);
   const [note, setNote] = useState(""), [reviewed, setReviewed] = useState(false);
   const [view, setView] = useState(0), [message, setMessage] = useState("");
-  useEffect(() => { setSession(restoreTrial(localStorage, projectId)); }, [projectId]);
-  const saved = session?.value.reviews.find(r => r.id === selected);
-  useEffect(() => { setNote(saved?.note ?? ""); setReviewed(saved?.reviewed ?? false); }, [saved]);
-  if (!session || !saved) return <p role="status">Restoring connection review…</p>;
+  useEffect(() => {
+    // A project change must not leave A's review controls usable while B restores.
+    setSession(null);
+    setSelected(TRIAL_CONNECTIONS[0].id);
+    setNote("");
+    setReviewed(false);
+    setView(0);
+    setMessage("");
+    setSession(restoreTrial(localStorage, projectId));
+  }, [projectId]);
+  const sessionIsCurrent = connectionTrialSessionIsCurrent(session, projectId);
+  const saved = sessionIsCurrent && session ? session.value.reviews.find(r => r.id === selected) : undefined;
+  useEffect(() => {
+    if (!sessionIsCurrent) return;
+    setNote(saved?.note ?? "");
+    setReviewed(saved?.reviewed ?? false);
+  }, [projectId, saved, sessionIsCurrent]);
+  if (!sessionIsCurrent || !session || !saved) return <p role="status">Restoring connection review…</p>;
   const active = s.job.documents.find(d => d.id === s.job.activeDocumentId);
-  const sourceReady = active?.sha256 === CONNECTION_SOURCE.sha256 && s.activePlanBinary?.sha256 === CONNECTION_SOURCE.sha256 && s.activePlanBinary.documentId === active.id;
+  const source = activePlanForCurrentProject(s);
+  const sourceReady = active?.sha256 === CONNECTION_SOURCE.sha256 && source?.sha256 === CONNECTION_SOURCE.sha256 && source.documentId === active.id;
+  function sourceStillCurrent() {
+    const current = activePlanForCurrentProject(useStudio.getState());
+    return Boolean(
+      source && current && useStudio.getState().job.id === projectId &&
+      current.documentId === source.documentId && current.sha256 === source.sha256,
+    );
+  }
   const dirty = note !== saved.note || reviewed !== saved.reviewed;
   const connection = TRIAL_CONNECTIONS.find(c => c.id === selected)!;
   const evidence = CONNECTION_EVIDENCE[view];
   function save() {
-    if (!session || !saved || !sourceReady) return;
+    if (!sessionIsCurrent || !session || !saved || !sourceReady || !sourceStillCurrent()) {
+      setMessage("The project or original source changed. This review was not saved.");
+      return;
+    }
     const next = { ...session.value, reviews: session.value.reviews.map(r => r.id === selected ? { ...r, note, reviewed, revision: r.revision + 1 } : r) };
     const result = saveTrial(localStorage, session, next);
     setSession(result); setMessage(result.error ? "" : "Review saved to this project. It will survive reload.");
   }
   function exportCount() {
-    if (!session || session.blocked || dirty || !sourceReady) return;
+    if (!sessionIsCurrent || !session || session.blocked || dirty || !sourceReady || !sourceStillCurrent()) {
+      if (!sourceStillCurrent()) setMessage("The project or original source changed. This count was not exported.");
+      return;
+    }
     const url = URL.createObjectURL(new Blob([JSON.stringify(trialExport(session.value), null, 2)], { type: "application/json" }));
     const link = document.createElement("a"); link.href = url; link.download = "thornton-roof-connection-count.json"; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
@@ -106,4 +139,9 @@ export function ConnectionTrialPanel() {
       <details><summary>Document identity & scope</summary><a href={CONNECTION_SOURCE.url} target="_blank" rel="noreferrer">Official City of Thornton drawing set</a><p>{CONNECTION_SOURCE.pages} pages · issue {CONNECTION_SOURCE.issue}</p><p className="takeoff-hash">SHA-256 {CONNECTION_SOURCE.sha256}</p><p>Source coordinates are evidence markers, not scaled measurements. No high-rise reconstruction is inferred from this test.</p></details>
     </aside></div>
   </section>;
+}
+
+/** A panel instance may briefly hold the outgoing project while its effect restores the incoming one. */
+export function connectionTrialSessionIsCurrent(session: TrialSession | null, projectId: string): boolean {
+  return session?.value.projectId === projectId;
 }

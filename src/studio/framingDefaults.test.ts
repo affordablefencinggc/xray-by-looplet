@@ -1,8 +1,24 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
-  FRAMING_DEFAULTS_STORAGE_KEY, LEGACY_FRAMING_DEFAULTS_STORAGE_KEY, FRAMING_FIELDS, changedFields, fieldAccepts, jacksForWidth, loadFramingDefaults, noggingRowsFor, openingSize,
-  researchedFramingDefaults, sanitizeFramingDefaults, saveFramingDefaults, type StorageLike,
+  FRAMING_DEFAULTS_STORAGE_KEY,
+  LEGACY_FRAMING_DEFAULTS_STORAGE_KEY,
+  FRAMING_FIELDS,
+  PROJECT_FRAMING_DEFAULTS_SCHEMA,
+  changedFields,
+  copyLegacyFramingDefaultsToProject,
+  fieldAccepts,
+  hasLegacyFramingDefaults,
+  hasProjectFramingDefaults,
+  jacksForWidth,
+  loadFramingDefaults,
+  noggingRowsFor,
+  openingSize,
+  projectFramingDefaultsStorageKey,
+  researchedFramingDefaults,
+  sanitizeFramingDefaults,
+  saveFramingDefaults,
+  type StorageLike,
 } from "./framingDefaults.ts";
 
 function memory(initial: Record<string, string> = {}): StorageLike & { values: Map<string, string> } {
@@ -26,27 +42,25 @@ test("every default has a field entry, a source and a value its own field accept
   }
 });
 
-test("the rules the builder stated are marked as his, and nothing unsourced is marked researched", () => {
+test("the fixed framing rules remain true in baseline, validation and sanitization", () => {
   const source = Object.fromEntries(FRAMING_FIELDS.map((f) => [f.key, f.provenance]));
-  assert.equal(source.studSize, "your-rule");        // 90 mm at 600, 70 mm at 450
-  assert.equal(source.cornerStuds, "your-rule");     // 2 at every corner
-  assert.equal(source.windowJacks, "your-rule");     // doubled jack studs
-  assert.equal(source.wideJacks, "your-rule");       // tripled for carport-size openings
-  assert.equal(source.maxNoggingGapM, "researched"); // 1350 mm, Pekaj
+  assert.equal(source.studSize, "your-rule");
+  assert.equal(source.cornerStuds, "your-rule");
+  assert.equal(source.windowJacks, "your-rule");
+  assert.equal(source.wideJacks, "your-rule");
+  assert.equal(source.maxNoggingGapM, "researched");
   for (const key of ["wallHeightM", "doorWidthM", "windowWidthM", "windowSillM", "joinToleranceM", "junctionStuds"]) assert.equal(source[key], "assumed", `${key} has no source and says so`);
   const d = researchedFramingDefaults();
-  assert.equal(d.studSize, "90x45");
   assert.equal(d.doubleTopPlate, true);
   assert.equal(d.staggerStuds, true);
   assert.equal(d.staggerNoggings, true);
-  assert.equal(source.doubleTopPlate, "your-rule");
-  assert.equal(source.staggerStuds, "your-rule");
-  assert.equal(source.staggerNoggings, "your-rule");
   assert.equal(fieldAccepts("doubleTopPlate", false), false, "the ribbon plate cannot be switched off");
   assert.equal(fieldAccepts("staggerStuds", false), false, "the stud rows cannot be switched off");
   assert.equal(fieldAccepts("staggerNoggings", false), false, "staggering cannot be switched off");
-  assert.equal(d.cornerStuds, 2);
-  assert.equal(d.maxNoggingGapM, 1.35);
+  const sanitized = sanitizeFramingDefaults({ doubleTopPlate: false, staggerStuds: false, staggerNoggings: false }).values;
+  assert.equal(sanitized.doubleTopPlate, true);
+  assert.equal(sanitized.staggerStuds, true);
+  assert.equal(sanitized.staggerNoggings, true);
 });
 
 test("noggin rows come from the largest allowed gap, rounding the number of gaps UP", () => {
@@ -81,7 +95,7 @@ test("an unusable saved field falls back on its own and the rest is kept", () =>
   assert.equal(values.windowSillM, 1.0);
   assert.equal(values.studSize, "90x45", "an unknown stud size is refused");
   assert.equal(values.doorJacks, 1, "7 jack studs a side is outside the limit");
-  assert.equal(values.doubleTopPlate, true, "a string is not a yes or no, so the always-ribbon-plate rule remains active");
+  assert.equal(values.doubleTopPlate, true, "a string cannot disable the ribbon plate");
   assert.deepEqual(problems.map((p) => p.key).sort(), ["doorJacks", "studSize"]);
   assert.ok(!("extra" in values));
   for (const bad of [null, undefined, 4, "x", [1, 2]]) assert.deepEqual(sanitizeFramingDefaults(bad).values, researchedFramingDefaults());
@@ -91,77 +105,131 @@ test("an unusable saved field falls back on its own and the rest is kept", () =>
   assert.equal(fieldAccepts("noggingRows", 2.5), false, "rows are whole numbers");
 });
 
-test("fixed framing rules are saved by default, and adjustable values survive a reload", () => {
+test("project profile keys are unique and saved profiles contain only one project's adjustable choices", () => {
   const storage = memory();
-  const d = researchedFramingDefaults();
-  assert.equal(saveFramingDefaults(d, storage), true);
-  assert.deepEqual(JSON.parse(storage.values.get(FRAMING_DEFAULTS_STORAGE_KEY)!), { doubleTopPlate: true, staggerStuds: true, staggerNoggings: true });
-  const edited = { ...d, wallHeightM: 2.7, windowSillM: 1.05, studSize: "70x35" as const, doubleTopPlate: false, staggerNoggings: false };
-  assert.equal(saveFramingDefaults(edited, storage), true);
-  assert.deepEqual(JSON.parse(storage.values.get(FRAMING_DEFAULTS_STORAGE_KEY)!), {
-    wallHeightM: 2.7, studSize: "70x35", windowSillM: 1.05, doubleTopPlate: true, staggerStuds: true, staggerNoggings: true,
+  const projectId = "project/A:alpha";
+  const key = projectFramingDefaultsStorageKey(projectId);
+  assert.equal(key, "xray:framing-defaults:v3:project%2FA%3Aalpha");
+  assert.notEqual(key, projectFramingDefaultsStorageKey("project-A:alpha"));
+  assert.throws(() => projectFramingDefaultsStorageKey(""));
+
+  const edited = { ...researchedFramingDefaults(), wallHeightM: 2.7, windowSillM: 1.05, studSize: "70x35" as const, doubleTopPlate: false, staggerNoggings: false };
+  assert.equal(saveFramingDefaults(projectId, edited, storage), true);
+  assert.deepEqual(JSON.parse(storage.values.get(key)!), {
+    schema: PROJECT_FRAMING_DEFAULTS_SCHEMA,
+    projectId,
+    values: {
+      wallHeightM: 2.7,
+      studSize: "70x35",
+      windowSillM: 1.05,
+      doubleTopPlate: true,
+      staggerStuds: true,
+      staggerNoggings: true,
+    },
   });
-  const loaded = loadFramingDefaults(storage);
+  const loaded = loadFramingDefaults(projectId, storage);
   assert.deepEqual(loaded.values, { ...edited, doubleTopPlate: true, staggerStuds: true, staggerNoggings: true });
   assert.deepEqual(loaded.problems, []);
   assert.deepEqual(changedFields(loaded.values).sort(), ["studSize", "wallHeightM", "windowSillM"]);
-  assert.deepEqual(changedFields(d), []);
+  assert.equal(hasProjectFramingDefaults(projectId, storage), true);
 });
 
-test("loading a fresh settings store persists fixed framing rules before the first preference edit", () => {
+test("a framing change in Project A cannot appear in Project B", () => {
   const storage = memory();
-  const loaded = loadFramingDefaults(storage);
+  const projectA = "project-a";
+  const projectB = "project-b";
+  const aValues = { ...researchedFramingDefaults(), wallHeightM: 2.7, doorJacks: 2 };
+
+  assert.equal(saveFramingDefaults(projectA, aValues, storage), true);
+  assert.equal(loadFramingDefaults(projectA, storage).values.wallHeightM, 2.7);
+  const b = loadFramingDefaults(projectB, storage);
+  assert.equal(b.values.wallHeightM, 2.4, "B receives the researched baseline, never A's profile");
+  assert.equal(b.values.doorJacks, 1);
+  assert.equal(storage.values.has(projectFramingDefaultsStorageKey(projectB)), false, "opening B does not create or copy a profile");
+  assert.equal(hasProjectFramingDefaults(projectB, storage), false);
+});
+
+test("a former device-wide profile is retained but never silently copied into a project", () => {
+  const legacy = JSON.stringify({ wallHeightM: 2.7, studSize: "70x35", doubleTopPlate: false, staggerStuds: false, staggerNoggings: false });
+  const storage = memory({ [FRAMING_DEFAULTS_STORAGE_KEY]: legacy });
+  const projectA = "project-a";
+  const projectB = "project-b";
+
+  assert.equal(hasLegacyFramingDefaults(storage), true);
+  assert.equal(loadFramingDefaults(projectA, storage).values.wallHeightM, 2.4, "legacy settings are not used merely by opening A");
+  assert.equal(loadFramingDefaults(projectB, storage).values.studSize, "90x45", "legacy settings are not used merely by opening B");
+  assert.equal(storage.values.get(FRAMING_DEFAULTS_STORAGE_KEY), legacy, "the old backup is untouched");
+  assert.equal(storage.values.has(projectFramingDefaultsStorageKey(projectA)), false);
+
+  const copied = copyLegacyFramingDefaultsToProject(projectA, storage);
+  assert.equal(copied.copied, true);
+  assert.equal(copied.sourceKey, FRAMING_DEFAULTS_STORAGE_KEY);
+  assert.equal(copied.values.wallHeightM, 2.7);
+  assert.equal(copied.values.studSize, "70x35");
+  assert.equal(copied.values.doubleTopPlate, true);
+  assert.equal(copied.values.staggerStuds, true);
+  assert.equal(copied.values.staggerNoggings, true);
+  assert.equal(storage.values.get(FRAMING_DEFAULTS_STORAGE_KEY), legacy, "an explicit copy still preserves the legacy backup");
+  assert.equal(loadFramingDefaults(projectB, storage).values.wallHeightM, 2.4, "copying into A leaves B at its own baseline");
+});
+
+test("a readable v1 backup may be explicitly copied when v2 is corrupt, without deleting either backup", () => {
+  const corruptV2 = "{not json";
+  const v1 = JSON.stringify({ wallHeightM: 2.7, doubleTopPlate: false, staggerNoggings: false });
+  const storage = memory({ [FRAMING_DEFAULTS_STORAGE_KEY]: corruptV2, [LEGACY_FRAMING_DEFAULTS_STORAGE_KEY]: v1 });
+  const copied = copyLegacyFramingDefaultsToProject("project-a", storage);
+  assert.equal(copied.copied, true);
+  assert.equal(copied.sourceKey, LEGACY_FRAMING_DEFAULTS_STORAGE_KEY);
+  assert.equal(copied.values.wallHeightM, 2.7);
+  assert.equal(copied.values.doubleTopPlate, true);
+  assert.equal(copied.values.staggerNoggings, true);
+  assert.equal(storage.values.get(FRAMING_DEFAULTS_STORAGE_KEY), corruptV2);
+  assert.equal(storage.values.get(LEGACY_FRAMING_DEFAULTS_STORAGE_KEY), v1);
+});
+
+test("a malformed or mismatched project record cannot leak values across the project boundary", () => {
+  const projectA = "project-a";
+  const wrongRecord = JSON.stringify({
+    schema: PROJECT_FRAMING_DEFAULTS_SCHEMA,
+    projectId: "project-b",
+    values: { wallHeightM: 2.7, doubleTopPlate: false, staggerStuds: false, staggerNoggings: false },
+  });
+  const storage = memory({ [projectFramingDefaultsStorageKey(projectA)]: wrongRecord });
+  const loaded = loadFramingDefaults(projectA, storage);
+  assert.equal(loaded.values.wallHeightM, 2.4);
   assert.equal(loaded.values.doubleTopPlate, true);
-  assert.equal(loaded.values.staggerStuds, true);
-  assert.equal(loaded.values.staggerNoggings, true);
-  assert.deepEqual(JSON.parse(storage.values.get(FRAMING_DEFAULTS_STORAGE_KEY)!), {
-    doubleTopPlate: true,
-    staggerStuds: true,
-    staggerNoggings: true,
+  assert.equal(loaded.problems.length, 1);
+  assert.equal(storage.values.get(projectFramingDefaultsStorageKey(projectA)), wrongRecord, "a read never mutates a suspect record");
+  assert.equal(hasProjectFramingDefaults(projectA, storage), true, "legacy copy cannot overwrite a suspect project record");
+
+  const staleFixedRules = memory({
+    [projectFramingDefaultsStorageKey(projectA)]: JSON.stringify({
+      schema: PROJECT_FRAMING_DEFAULTS_SCHEMA,
+      projectId: projectA,
+      values: { wallHeightM: 2.7, doubleTopPlate: false, staggerStuds: false, staggerNoggings: false },
+    }),
   });
+  const normalized = loadFramingDefaults(projectA, staleFixedRules).values;
+  assert.equal(normalized.wallHeightM, 2.7);
+  assert.equal(normalized.doubleTopPlate, true);
+  assert.equal(normalized.staggerStuds, true);
+  assert.equal(normalized.staggerNoggings, true);
 });
 
-test("migrating a v1 save preserves other choices and upgrades old framing flags to the user's rules", () => {
-  const storage = memory({
-    [LEGACY_FRAMING_DEFAULTS_STORAGE_KEY]: JSON.stringify({ wallHeightM: 2.7, studSize: "70x35", doubleTopPlate: false, staggerNoggings: false }),
-  });
-  const loaded = loadFramingDefaults(storage);
-  assert.equal(loaded.values.wallHeightM, 2.7);
-  assert.equal(loaded.values.studSize, "70x35");
-  assert.equal(loaded.values.doubleTopPlate, true);
-  assert.equal(loaded.values.staggerStuds, true);
-  assert.equal(loaded.values.staggerNoggings, true, "the new user rule is added during migration");
-  assert.deepEqual(loaded.problems, []);
-  assert.equal(storage.values.has(LEGACY_FRAMING_DEFAULTS_STORAGE_KEY), false, "the legacy save is removed after migration");
-  assert.deepEqual(JSON.parse(storage.values.get(FRAMING_DEFAULTS_STORAGE_KEY)!), {
-    wallHeightM: 2.7, studSize: "70x35", doubleTopPlate: true, staggerStuds: true, staggerNoggings: true,
-  });
-});
-
-test("a stale or malformed v2 save cannot switch either fixed framing rule off", () => {
-  for (const stored of [
-    { doubleTopPlate: false, staggerStuds: false, staggerNoggings: false, wallHeightM: 2.7 },
-    { doubleTopPlate: "false", staggerStuds: null, staggerNoggings: null, wallHeightM: 2.7 },
-  ]) {
-    const storage = memory({ [FRAMING_DEFAULTS_STORAGE_KEY]: JSON.stringify(stored) });
-    const loaded = loadFramingDefaults(storage);
-    assert.equal(loaded.values.doubleTopPlate, true);
-    assert.equal(loaded.values.staggerStuds, true);
-    assert.equal(loaded.values.staggerNoggings, true);
-    assert.deepEqual(JSON.parse(storage.values.get(FRAMING_DEFAULTS_STORAGE_KEY)!), {
-      wallHeightM: 2.7, doubleTopPlate: true, staggerStuds: true, staggerNoggings: true,
-    });
-  }
-});
-
-test("a damaged save, a missing store or a store that throws never stops the app", () => {
-  assert.deepEqual(loadFramingDefaults(memory({ [FRAMING_DEFAULTS_STORAGE_KEY]: "{not json" })).values, researchedFramingDefaults());
-  assert.equal(loadFramingDefaults(memory({ [FRAMING_DEFAULTS_STORAGE_KEY]: "{not json" })).problems.length, 1);
-  assert.deepEqual(loadFramingDefaults(null).values, researchedFramingDefaults());
+test("a damaged store, missing store or throwing store never stops the app or falls back to legacy values", () => {
+  const project = "project-a";
+  const corrupt = memory({ [projectFramingDefaultsStorageKey(project)]: "{not json", [FRAMING_DEFAULTS_STORAGE_KEY]: JSON.stringify({ wallHeightM: 2.7 }) });
+  assert.deepEqual(loadFramingDefaults(project, corrupt).values, researchedFramingDefaults());
+  assert.equal(loadFramingDefaults(project, corrupt).problems.length, 1);
+  assert.equal(storageValue(corrupt, FRAMING_DEFAULTS_STORAGE_KEY), JSON.stringify({ wallHeightM: 2.7 }), "corrupt v3 must not fall back to global v2");
+  assert.deepEqual(loadFramingDefaults(project, null).values, researchedFramingDefaults());
   const throwing: StorageLike = { getItem: () => { throw new Error("blocked"); }, setItem: () => { throw new Error("full"); }, removeItem: () => { throw new Error("blocked"); } };
-  assert.deepEqual(loadFramingDefaults(throwing).values, researchedFramingDefaults());
-  assert.equal(saveFramingDefaults({ ...researchedFramingDefaults(), wallHeightM: 3 }, throwing), false);
-  assert.equal(saveFramingDefaults(researchedFramingDefaults(), null), false);
-  assert.equal(FRAMING_DEFAULTS_STORAGE_KEY, "xray.framing-defaults.v2");
-  assert.equal(LEGACY_FRAMING_DEFAULTS_STORAGE_KEY, "xray.framing-defaults.v1");
+  assert.deepEqual(loadFramingDefaults(project, throwing).values, researchedFramingDefaults());
+  assert.equal(saveFramingDefaults(project, { ...researchedFramingDefaults(), wallHeightM: 3 }, throwing), false);
+  assert.equal(saveFramingDefaults(project, researchedFramingDefaults(), null), false);
+  assert.equal(copyLegacyFramingDefaultsToProject(project, throwing).copied, false);
 });
+
+function storageValue(storage: StorageLike, key: string): string | null {
+  return storage.getItem(key);
+}

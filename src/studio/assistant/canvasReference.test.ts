@@ -4,12 +4,14 @@ import {
   describeArchitectEntity,
   describeSourcePart,
   formatReference,
+  insertReference,
   mergeDraft,
   useCanvasPick,
   REFERENCE_MAX_CHARS,
   type ArchitectLike,
 } from "./canvasReference.ts";
 import { useLiveAssistant } from "../liveAssistantState.ts";
+import { useStudio } from "../store.ts";
 
 const layer = { id: "l1", name: "Brick", thickness: 110, kind: "solid" as const, hatch: "brick" as const, densityKgM3: null, rateM2: null, supplierReference: "", rateRevision: "", wastePercent: 0 };
 const design: ArchitectLike = {
@@ -86,7 +88,7 @@ describe("formatReference and mergeDraft", () => {
 
 describe("useCanvasPick", () => {
   it("accepts only the requested kinds and inserts the reference into the draft", () => {
-    useLiveAssistant.setState({ draft: "", open: false });
+    useLiveAssistant.setState({ draft: "", draftProjectId: useStudio.getState().job.id, nccReferences: [], open: false });
     useCanvasPick.getState().start({ prompt: "Click a wall", accept: ["architect-entity"], intent: "Move this wall 500 mm north." });
     assert.equal(useCanvasPick.getState().resolve({ kind: "view", target: "architect-plan", summary: "x" }), false);
     assert.equal(useCanvasPick.getState().resolve(describeSourcePart({ objects: [] }, "fixture", "p") ?? { kind: "source-part", building: "fixture", partId: "p", category: "wall", label: "w", storey: null, evidenceState: "traced", summary: "s" }), false);
@@ -98,5 +100,38 @@ describe("useCanvasPick", () => {
     useCanvasPick.getState().start({ prompt: "x", accept: ["source-part"] });
     useCanvasPick.getState().cancel();
     assert.equal(useCanvasPick.getState().request, null);
+  });
+
+  it("drops a pending pick when the active project changes, even when its source identifiers would match", () => {
+    const projectA = useStudio.getState().job;
+    const projectB = { ...projectA, id: "synthetic-project-b" };
+    useLiveAssistant.setState({ draft: "Project A only", draftProjectId: projectA.id, nccReferences: [], open: false });
+    useCanvasPick.getState().start({ prompt: "Click a wall", accept: ["architect-entity"] });
+    try {
+      useStudio.setState({ job: projectB });
+      assert.equal(useCanvasPick.getState().resolve(describeArchitectEntity(design, "w1")!), false);
+      assert.equal(useCanvasPick.getState().request, null);
+      assert.equal(useLiveAssistant.getState().draft, "Project A only");
+      assert.equal(useLiveAssistant.getState().draftProjectId, projectA.id);
+    } finally {
+      useStudio.setState({ job: projectA });
+      useCanvasPick.getState().cancel();
+    }
+  });
+
+  it("does not let a stale canvas menu callback write into a copied project's draft", () => {
+    const projectA = useStudio.getState().job;
+    // Preserve the exact document and source SHA to reproduce the copied-job
+    // case. Only the durable project identity changes.
+    const projectB = { ...projectA, id: "synthetic-project-b-direct" };
+    useLiveAssistant.setState({ draft: "Project A only", draftProjectId: projectA.id, nccReferences: [], open: false });
+    try {
+      useStudio.setState({ job: projectB });
+      assert.equal(insertReference(describeArchitectEntity(design, "w1")!, undefined, projectA.id), "");
+      assert.equal(useLiveAssistant.getState().draft, "Project A only");
+      assert.equal(useLiveAssistant.getState().draftProjectId, projectA.id);
+    } finally {
+      useStudio.setState({ job: projectA });
+    }
   });
 });

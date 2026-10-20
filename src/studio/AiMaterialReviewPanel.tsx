@@ -1,5 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { useLiveAssistant, reviewMatchesSource } from "./liveAssistantState";
+import {
+  assistantReviewForProject,
+  reviewMatchesSource,
+  useLiveAssistant,
+} from "./liveAssistantState";
 import { useStudio } from "./store";
 import { ScanSearch, Settings2, FileCheck2, X } from "lucide-react";
 import { z } from "zod";
@@ -52,7 +56,10 @@ export function AiMaterialReviewPanel({
   onEvidence,
   onBusy,
 }: Props) {
-  const assistantReview = useLiveAssistant(state => state.review);
+  const projectId = useStudio(state => state.job.id);
+  const assistantReview = useLiveAssistant(state =>
+    assistantReviewForProject(state.review, projectId),
+  );
   const [connection, setConnection] = useState<MaterialAiStatus | null>(null),
     [message, setMessage] = useState(""),
     [key, setKey] = useState(""),
@@ -95,15 +102,21 @@ export function AiMaterialReviewPanel({
   useEffect(() => {
     if (!assistantReview) return;
     const document = useStudio.getState().job.documents.find(item => item.id === binary?.documentId && item.sha256 === binary?.sha256);
-    if (reviewMatchesSource(assistantReview, binary, document?.pageCount ?? 0)) {
+    if (reviewMatchesSource(assistantReview, binary, document?.pageCount ?? 0, projectId)) {
       setPage(assistantReview.page);
       setFocus(assistantReview.focus);
       setMessage(source ? "Instructions received from Live assistant. Check the sheet and send when ready." : "Instructions received from Live assistant. Register this drawing under Source documents before sending.");
     } else {
       setMessage("The assistant's drawing changed. Prepare a new review for the current source.");
     }
-    useLiveAssistant.setState({ review: null });
-  }, [assistantReview, binary, source?.pageCount]);
+    // A later project can prepare its own review before this effect flushes. Consume only the
+    // exact request this panel accepted, never whichever request happens to be in shared UI state.
+    useLiveAssistant.setState((state) =>
+      state.review?.id === assistantReview.id && state.review.projectId === projectId
+        ? { review: null }
+        : {},
+    );
+  }, [assistantReview, binary, source?.pageCount, projectId]);
   useEffect(() => {
     setTruth(null);
     setTruthName("");

@@ -1,6 +1,14 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { FRAMING_FIELDS, FRAMING_RESEARCH_DATE, PROVENANCE_LABEL, changedFields, fieldAccepts, researchedFramingDefaults, type FieldSpec, type FramingDefaults, type FramingGroup } from "./framingDefaults.ts";
-import { resetAllFramingDefaults, resetFramingDefault, setFramingDefault, useFramingDefaults } from "./framingDefaultsStore.ts";
+import { useStudio } from "./store.ts";
+import {
+  canCopyLegacyFramingDefaultsForCurrentProject,
+  copyLegacyFramingDefaultsForCurrentProject,
+  resetAllFramingDefaults,
+  resetFramingDefault,
+  setFramingDefault,
+  useFramingDefaults,
+} from "./framingDefaultsStore.ts";
 
 const GROUPS: FramingGroup[] = ["Walls", "Corners and junctions", "Doors", "Windows", "Carport and garage openings", "Finding corners and openings"];
 const touch = { minHeight: 44 } as const;
@@ -77,14 +85,33 @@ function FieldRow({ spec, values }: { spec: FieldSpec; values: FramingDefaults }
 /** Settings > Framing: every number the wall framing list starts from, where it came from, and the way to change it. */
 export function FramingSettingsSection() {
   const values = useFramingDefaults();
+  const projectId = useStudio((state) => state.job.id);
   const changed = changedFields(values);
+  const [legacyAvailable, setLegacyAvailable] = useState(false);
+  const [legacyMessage, setLegacyMessage] = useState("");
+
+  // Read localStorage only after hydration. This also clears the message when
+  // a person switches projects, so no project's status appears in another.
+  useEffect(() => {
+    setLegacyAvailable(canCopyLegacyFramingDefaultsForCurrentProject());
+    setLegacyMessage("");
+  }, [projectId]);
+
+  function copyPreviousDeviceDefaults() {
+    const result = copyLegacyFramingDefaultsForCurrentProject();
+    setLegacyAvailable(canCopyLegacyFramingDefaultsForCurrentProject());
+    setLegacyMessage(result.copied
+      ? "Previous device-wide defaults were copied into this project. They remain unchanged in the old backup."
+      : result.message ?? "The previous device-wide defaults could not be copied into this project.");
+  }
+
   return (
     <div data-testid="framing-settings">
       <h3>Framing defaults</h3>
       <p>
         These are the starting values for the wall framing list. They were set up from a search of Australian framing guides and supplier listings on {FRAMING_RESEARCH_DATE}, plus your own rules.
         Each one says where it came from. <strong>Your rule</strong> is something you stated; <strong>researched</strong> was found in a source but is not yet checked against your supplier or the standard;
-        <strong> assumed</strong> is common practice with no source. Adjustable choices and the fixed framing rules are kept in this browser profile and applied to every new generated live frame. The ribbon plate, two staggered stud faces and alternating noggings stay on as you requested. Existing saved models keep the framing they already contain until you build them again from the active drawing.
+        <strong> assumed</strong> is common practice with no source. Adjustable choices are kept with this project and applied to every new generated live frame for this project. The ribbon plate, two staggered stud faces and alternating noggings stay on as you requested. Existing saved models keep the framing they already contain until you build them again from the active drawing.
       </p>
       <p className="takeoff-muted">Your framing rules are defaults for visual framing and recipe estimates. They do not verify compliance with local building codes, standards, engineering or the project drawings.</p>
       <p className="takeoff-muted">This is a recipe estimate for ordering, not a structural design. Lintel sizes come from your own table and are not checked against AS 1684 or an engineer.</p>
@@ -92,7 +119,14 @@ export function FramingSettingsSection() {
         <button type="button" className="pill" style={touch} disabled={changed.length === 0} onClick={resetAllFramingDefaults} data-testid="framing-reset-all">
           Put every default back{changed.length ? ` (${changed.length} changed)` : ""}
         </button>
+        {legacyAvailable ? (
+          <button type="button" className="pill" style={touch} onClick={copyPreviousDeviceDefaults} data-testid="framing-copy-legacy">
+            Copy previous device defaults into this project
+          </button>
+        ) : null}
       </div>
+      {legacyAvailable ? <p className="takeoff-muted">A previous device-wide framing profile was found. It is not used here unless you explicitly copy it into this project.</p> : null}
+      {legacyMessage ? <p className="takeoff-muted" role="status">{legacyMessage}</p> : null}
       {GROUPS.map((group) => (
         <fieldset key={group} className="min-w-0 rounded-panel border border-line px-3 pb-3 pt-1">
           <legend className="px-2 font-mono text-[11px] uppercase tracking-widest text-muted">{group}</legend>

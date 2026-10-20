@@ -3,7 +3,9 @@ import type { Pane, Tool } from "./store";
 export interface KeyboardShortcutActions {
   setPane: (pane: Pane) => void;
   setTool: (tool: Tool) => void;
-  toggleSnapping: () => void;
+  /** The project that owned the keyboard listener when it was registered. */
+  projectId: string;
+  toggleSnapping: (expectedProjectId: string) => void;
   cycleAngleLock: () => void;
   clearPending: () => void;
   commitPending: () => void;
@@ -108,7 +110,7 @@ export function handleStudioKeyDown(
     actions.setTool("none");
   } else if (key === "s" || key === "S") {
     e.preventDefault();
-    actions.toggleSnapping();
+    actions.toggleSnapping(actions.projectId);
   } else if (key === "o" || key === "O") {
     e.preventDefault();
     actions.cycleAngleLock();

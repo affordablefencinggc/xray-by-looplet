@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import type { PlanBinary } from "./documentContract.ts";
-import { resolveFloorLabSource, sameFloorLabBinding, type FloorLabState } from "./floorLabSource.ts";
+import { floorLabBindingForRender, resolveFloorLabSource, sameFloorLabBinding, type FloorLabState } from "./floorLabSource.ts";
 
 const bytes = new Uint8Array([37, 80, 68, 70]);
 const binary: PlanBinary = {
@@ -86,4 +86,30 @@ test("model scopes cannot leak across projects, drawings, or sheets", () => {
     assert.equal(sameFloorLabBinding(first.binding, nextPage.binding), false);
     assert.equal(sameFloorLabBinding(first.binding, otherProject.binding), false);
   }
+});
+
+test("Floor Lab suppresses the outgoing project study until the incoming source binding is admitted", () => {
+  const projectA = resolveFloorLabSource(readyState());
+  const projectBBinary = { ...binary, documentId: "drawing-b", name: "project-b.pdf" };
+  const projectB = resolveFloorLabSource(readyState({
+    job: {
+      id: "project-b",
+      activeDocumentId: "drawing-b",
+      documents: [{ ...readyState().job.documents[0]!, id: "drawing-b", name: "project-b.pdf" }],
+    },
+    activePlanProjectId: "project-b",
+    activePlanBinary: projectBBinary,
+  }));
+  assert.equal(projectA.status, "ready");
+  assert.equal(projectB.status, "ready");
+  if (projectA.status !== "ready" || projectB.status !== "ready") return;
+
+  assert.equal(floorLabBindingForRender(projectA.binding, projectA.binding), projectA.binding);
+  assert.equal(
+    floorLabBindingForRender(projectB.binding, projectA.binding),
+    null,
+    "Project B must not render Project A's admitted source while its own source is still being checked",
+  );
+  assert.equal(floorLabBindingForRender(null, projectA.binding), null);
+  assert.equal(floorLabBindingForRender(projectB.binding, projectB.binding), projectB.binding);
 });

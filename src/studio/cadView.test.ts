@@ -1,7 +1,7 @@
 import test, { beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { forgetCadViews, requestCadView, CadViewError } from './cadView.ts';
+import { cadViewCacheKey, forgetCadViews, requestCadView, CadViewError } from './cadView.ts';
 import { handleBox, parseViewMap } from './cadViewMap.ts';
 
 const dxf = new TextEncoder().encode('0\nSECTION\n2\nENTITIES\n0\nENDSEC\n0\nEOF\n');
@@ -160,6 +160,23 @@ test('a successful reply is cached by hash', async () => {
   await requestCadView(dxf, sha, { fetcher });
   assert.equal(calls, 1);
 });
+
+test('copied projects with the same drawing get separate runtime CAD-view cache entries', async () => {
+  let calls = 0;
+  const fetcher = (async () => {
+    calls += 1;
+    return new Response(JSON.stringify(good), { status: 200 });
+  }) as unknown as typeof fetch;
+  const projectA = { projectId: 'synthetic-project-a', documentId: 'synthetic-shared-document' };
+  const projectB = { projectId: 'synthetic-project-b', documentId: 'synthetic-shared-document' };
+
+  assert.notEqual(cadViewCacheKey(sha, projectA), cadViewCacheKey(sha, projectB));
+  await requestCadView(dxf, sha, { fetcher, cacheScope: projectA });
+  await requestCadView(dxf, sha, { fetcher, cacheScope: projectB });
+  await requestCadView(dxf, sha, { fetcher, cacheScope: projectA });
+  assert.equal(calls, 2, 'Project B must not receive Project A\'s cached runtime response.');
+});
+
 
 test('an unreachable engine and an invalid hash give clear errors', async () => {
   const down = (async () => { throw new TypeError('fetch failed'); }) as unknown as typeof fetch;

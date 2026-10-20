@@ -8,6 +8,7 @@ import { fencingRecipeStorageKey } from "./fencingRecipePersistence.ts";
 import { takeoffKey } from "./construction/altitudeTakeoff.ts";
 import { trialKey } from "./construction/connectionTrial.ts";
 import { priceBookKey } from "./pricing/priceBooks.ts";
+import { referencePriceSheetKey } from "./pricing/referencePriceSheet.ts";
 import { sheetLifecycleStorageKey, sheetSourceIdentity, validateJobSheetMetadata } from "./sheetLifecycle.ts";
 import { PROJECT_REGISTRY_KEY, readRegistryStrict, serializeRegistry, shelfKey, upsertEntry } from "./projectRegistry.ts";
 import { BACKUP_FORMAT, type ProjectBackup } from "./projectBackup.ts";
@@ -51,7 +52,7 @@ export async function planRestoreMutations(backup: ProjectBackup, includeRates: 
     const identity = sheetSourceIdentity(owner.id, doc); if (identity) sheetKeys.add(sheetLifecycleStorageKey(identity));
   }
   for (const key of [...sheetKeys].sort()) await add("local", key, "Sheet organisation", sheets.get(key) ?? null);
-  if (includeRates) await add("local", "xray.price-sheet.v1", "Shared reference rates", backup.records.referenceRates);
+  if (includeRates) await add("local", referencePriceSheetKey(target.id), "Project reference rates", backup.records.referenceRates);
   const registryRaw = await read("local", PROJECT_REGISTRY_KEY);
   let registry = readRegistryStrict({ getItem: () => registryRaw, setItem() {}, removeItem() {} });
   registry = upsertEntry(upsertEntry(registry, current), target);

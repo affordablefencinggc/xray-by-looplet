@@ -13,6 +13,23 @@ const librarySchema = z.object({
 export type IndustryDraftLibrary = z.infer<typeof librarySchema>;
 export const industryDraftKey = (projectId: string) => `xray.industry-drafts.v1:${id.parse(projectId)}`;
 
+/**
+ * React hosts use this identity to refuse a prior project's form for the render
+ * that precedes an effect-driven reload. Keep the industry in the identity: one
+ * project carries several independent worksheets in the same draft library.
+ */
+export function industryDraftScopeKey(projectId: string, industry: IndustryDraftId): string {
+  return `${id.parse(projectId)}\u0000${z.enum(industryDraftIds).parse(industry)}`;
+}
+
+export function industryDraftScopeMatches(
+  scope: string | null | undefined,
+  projectId: string,
+  industry: IndustryDraftId,
+): boolean {
+  return scope === industryDraftScopeKey(projectId, industry);
+}
+
 export function parseIndustryDraftLibrary(raw: string, projectId: string): IndustryDraftLibrary {
   if (raw.length > 2_000_000) throw Error('Saved industry drafts exceed the supported size. Original data is preserved.');
   const library = librarySchema.parse(JSON.parse(raw));

@@ -56,7 +56,7 @@ import { useCadViewFor } from "./useCadView";
 import { SourceTakeoffPanel } from "./SourceTakeoffPanel";
 import { ConnectionTrialPanel, OpenConnectionTrial } from "./ConnectionTrialPanel";
 import { ProjectMaterialsPanel } from "./ProjectMaterialsPanel";
-import { useLiveAssistant } from "./liveAssistantState";
+import { assistantReviewForProject, useLiveAssistant } from "./liveAssistantState";
 import { isProjectActivityBusy, PROJECT_ACTIVITY_BUSY_MESSAGE, useProjectActivity } from "./projectActivity.ts";
 import { CONNECTION_SOURCE } from "./construction/connectionTrial";
 import { ALTITUDE_SHA } from "./construction/altitudeTakeoff";
@@ -88,6 +88,7 @@ import { LineworkStatus } from "./LineworkStatus";
 import { selectionIds } from "./store";
 import { POLAR_STEPS } from "./linework.ts";
 import { isShapeTool, SHAPE_CLICKS } from "./shapes.ts";
+import { activePlanForCurrentProject } from "./activePlanScope.ts";
 
 const PANES: { id: Pane; label: string }[] = [
   { id: "overview", label: "Overview" },
@@ -139,7 +140,8 @@ function StudioContent() {
     : Array.from({ length: pageCount }, (_, pageIndex) => ({ pageIndex, name: activeDocument ? `Sheet ${pageIndex + 1}` : "No source plan" }));
   const archivedSheetCount = sheetOrganisation?.pages.filter(page => page.archived).length ?? 0;
   const sourceTakeoffActive = s.pane === "components" && (activeDocument?.sha256 === ALTITUDE_SHA || activeDocument?.sha256 === CONNECTION_SOURCE.sha256);
-  useEffect(() => { invalidateModelViews(s.activePlanBinary?.documentId, s.activePlanBinary?.sha256); }, [s.activePlanBinary?.documentId, s.activePlanBinary?.sha256]);
+  const scopedPlan = activePlanForCurrentProject(s);
+  useEffect(() => { invalidateModelViews(s.job.id, scopedPlan?.documentId, scopedPlan?.sha256); }, [s.job.id, scopedPlan?.documentId, scopedPlan?.sha256]);
 
   useEffect(() => {
     void s.hydratePersistence().then(() => {
@@ -159,7 +161,8 @@ function StudioContent() {
         {
           setPane: s.setPane,
           setTool: s.setTool,
-          toggleSnapping: s.toggleSnapping,
+          projectId: s.job.id,
+          toggleSnapping: (projectId) => s.toggleSnapping(projectId),
           cycleAngleLock: s.cycleAngleLock,
           clearPending: s.clearPending,
           commitPending: s.commitPending,
@@ -421,7 +424,7 @@ function Stat({ k, v, n }: { k: string; v: string; n: string }) {
 
 function Overview() {
   const s = useStudio();
-  const source = s.activePlanBinary;
+  const source = activePlanForCurrentProject(s);
   const document = s.job.documents.find((item) => item.id === s.job.activeDocumentId);
   return (
     <>
@@ -450,19 +453,20 @@ function Overview() {
 
 function SheetsPane({ onOpenPlan }: { onOpenPlan: () => void }) {
   const s = useStudio();
+  const source = activePlanForCurrentProject(s);
   const activeDocument = s.job.documents.find((document) => document.id === s.job.activeDocumentId && document.source !== "sample");
   const { value: organisation } = useSheetLifecycle(s.job.id, activeDocument);
   const pageName = organisation?.pages.find(page => page.pageIndex === s.sheet)?.name ?? `Sheet ${s.sheet + 1}`;
   return (
     <>
-      {s.activePlanBinary && <><details className="drawing-sheet-manager"><summary>Manage sheets</summary><SheetManager /></details>
+      {source && <><details className="drawing-sheet-manager"><summary>Manage sheets</summary><SheetManager /></details>
       <div className="pane-heading-row">
-        <div><span className="kicker">Source drawings</span><h1>{s.activePlanBinary ? pageName : "Your drawing starts here"}</h1></div>
-        {s.activePlanBinary ? <span className={`asset-state ${s.assetReadiness.document.state}`}>{s.assetReadiness.document.state}</span> : null}
+        <div><span className="kicker">Source drawings</span><h1>{source ? pageName : "Your drawing starts here"}</h1></div>
+        {source ? <span className={`asset-state ${s.assetReadiness.document.state}`}>{s.assetReadiness.document.state}</span> : null}
       </div></>}
       {s.documentError ? <IntegrityNotice title="Plan source needs attention" message={s.documentError} /> : null}
-      {s.activePlanBinary ? (
-        <DocumentPreview binary={s.activePlanBinary} pageIndex={s.sheet} className="sheets-document-preview" />
+      {source ? (
+        <DocumentPreview binary={source} pageIndex={s.sheet} className="sheets-document-preview" />
       ) : (
         <section className="source-ingest" aria-labelledby="source-ingest-title">
           <div className="source-ingest-content">
@@ -474,7 +478,7 @@ function SheetsPane({ onOpenPlan }: { onOpenPlan: () => void }) {
           </div>
         </section>
       )}
-      {s.activePlanBinary ? <dl className="source-metadata">
+      {source ? <dl className="source-metadata">
         <div><dt>File</dt><dd>{activeDocument?.name ?? "No source imported"}</dd></div>
         <div><dt>Pages</dt><dd>{activeDocument?.pageCount ?? 0}</dd></div>
         <div><dt>SHA-256</dt><dd>{activeDocument?.sha256 ?? "Unavailable"}</dd></div>
@@ -485,6 +489,7 @@ function SheetsPane({ onOpenPlan }: { onOpenPlan: () => void }) {
 
 function MeasurePane() {
   const s = useStudio();
+  const source = activePlanForCurrentProject(s);
   const [editMode, setEditMode] = useState<TraceEditMode>("select");
   const [sourceReady,setSourceReady]=useState(false);
   const calibration=s.currentCalibration;
@@ -493,10 +498,8 @@ function MeasurePane() {
   const selectedRunRecord = s.selectedRunId ? s.job.runs.find((run) => run.id === s.selectedRunId) ?? null : null;
   const selectedRun = selectedRunRecord ? editableRun(selectedRunRecord) : null;
   const activeDocument = s.job.documents.find((document) => document.id === s.job.activeDocumentId) ?? null;
-  const sourceIdentityReady = activeDocument?.source === "sample" || Boolean(
-    activeDocument?.sha256 && s.activePlanProjectId === s.job.id &&
-    s.activePlanBinary?.documentId === activeDocument.id &&
-    s.activePlanBinary.sha256 === activeDocument.sha256 && s.assetReadiness.document.state === "ready",
+  const sourceIdentityReady = Boolean(
+    source && (activeDocument?.source === "sample" || s.assetReadiness.document.state === "ready"),
   );
   const takeoffMeasurements = listTakeoffMeasurements(s.job, { sourceReady: sourceReady && sourceIdentityReady });
   const selectedRunMeasurement = selectedRunRecord
@@ -510,7 +513,7 @@ function MeasurePane() {
         <EvidenceHighlightNotice />
         <LineworkStatus />
         {s.historyNote ? <p className="linework-status text-muted" role="status" data-state="history">{s.historyNote}</p> : null}
-        <fieldset className="measure-tools" aria-label="Measurement tools" disabled={!sourceReady || legacyReadOnly || !calibration.locked || Boolean(calibrationLineage.measurementIssue)}>
+        <fieldset className="measure-tools" aria-label="Measurement tools" disabled={!sourceReady || !sourceIdentityReady || legacyReadOnly || !calibration.locked || Boolean(calibrationLineage.measurementIssue)}>
           <button type="button" className="pill" aria-pressed={s.tool === "length"} onClick={() => s.setTool("length")}>Run <kbd>L</kbd></button>
           <button type="button" className="pill" aria-pressed={s.tool === "area"} onClick={() => s.setTool("area")}>Area <kbd>A</kbd></button>
           <button type="button" className="pill" aria-pressed={s.tool === "count"} onClick={() => s.setTool("count")}>Gate <kbd>C</kbd></button>
@@ -519,7 +522,7 @@ function MeasurePane() {
           <button type="button" className="pill" aria-pressed={s.tool === "circle"} onClick={() => s.setTool("circle")} title="Click the centre, then a point on the edge">Circle <kbd>E</kbd></button>
           <button type="button" className="pill" aria-pressed={s.tool === "arc"} onClick={() => s.setTool("arc")} title="Click the start, a point on the curve, then the end">Arc <kbd>B</kbd></button>
           <button type="button" className="pill" aria-pressed={s.tool === "angle"} onClick={() => s.setTool("angle")} title="Click the end of one arm, the corner, then the end of the other arm">Angle <kbd>N</kbd></button>
-          <button type="button" className="pill" aria-pressed={s.snappingEnabled} onClick={s.toggleSnapping}>Snap <kbd>S</kbd></button>
+          <button type="button" className="pill" aria-pressed={s.snappingEnabled} onClick={() => s.toggleSnapping(s.job.id)}>Snap <kbd>S</kbd></button>
           <button type="button" className="pill" aria-pressed={s.angleLock !== "off"} onClick={s.cycleAngleLock}
             title="Hold a trace on an axis (Ortho) or on set angles (Polar). Press O to change.">
             {s.angleLock === "off" ? "Angle free" : s.angleLock === "ortho" ? "Ortho" : "Polar"} <kbd>O</kbd>
@@ -543,7 +546,7 @@ function MeasurePane() {
         {s.traceError ? <IntegrityNotice title="Trace needs attention" message={s.traceError} /> : null}
         {s.documentError ? <IntegrityNotice title="Plan source needs attention" message={s.documentError} /> : null}
         <SheetBookmarks />
-        <DocumentPreview binary={s.activePlanBinary} pageIndex={s.sheet} className="measure-document-preview" zoom={s.zoom2d} pan={s.pan2d} showSource={s.showSrc} onSourceReady={setSourceReady}>
+        <DocumentPreview binary={source} pageIndex={s.sheet} className="measure-document-preview" zoom={s.zoom2d} pan={s.pan2d} showSource={s.showSrc} onSourceReady={setSourceReady}>
           {(page)=><PlanCanvas
             interactive
             sourceMode="overlay"
@@ -565,10 +568,10 @@ function MeasurePane() {
           />}
         </DocumentPreview>
         <MarkupList />
-        <SourceAreaEditor sourceReady={sourceReady && !legacyReadOnly} editing={editMode === "move"} onEdit={() => { s.setTool("none"); setEditMode("move"); }} />
+        <SourceAreaEditor sourceReady={sourceReady && sourceIdentityReady && !legacyReadOnly} editing={editMode === "move"} onEdit={() => { s.setTool("none"); setEditMode("move"); }} />
         <TakeoffItemsPanel />
       </div>
-      <fieldset className="measure-inspector-boundary" disabled={!sourceReady || legacyReadOnly}><MeasureInspector selectedRun={selectedRun} sourceReady={sourceReady} legacyReadOnly={legacyReadOnly} lineage={calibrationLineage} editMode={editMode} onEditModeChange={(mode) => { s.setTool("none"); setEditMode(mode); }} verifiedRunQuantity={selectedRunMeasurement?.quantity ?? null} runQuantityReason={selectedRunMeasurement?.reason ?? null} /></fieldset>
+      <fieldset className="measure-inspector-boundary" disabled={!sourceReady || !sourceIdentityReady || legacyReadOnly}><MeasureInspector selectedRun={selectedRun} sourceReady={sourceReady && sourceIdentityReady} legacyReadOnly={legacyReadOnly} lineage={calibrationLineage} editMode={editMode} onEditModeChange={(mode) => { s.setTool("none"); setEditMode(mode); }} verifiedRunQuantity={selectedRunMeasurement?.quantity ?? null} runQuantityReason={selectedRunMeasurement?.reason ?? null} /></fieldset>
     </div>
   );
 }
@@ -689,17 +692,19 @@ function SketchPane() {
 
 function SourceSketchPane() {
   const s = useStudio();
+  const source = activePlanForCurrentProject(s);
   const [sourceReady, setSourceReady] = useState(false);
+  const scopedSourceReady = sourceReady && Boolean(source);
   const calibration = s.currentCalibration;
   const calibrationLineage = calibrationLineageForSheet(s.job, s.sheet);
   const legacyReadOnly = calibration.coordinateSpace !== "source-page-v1" && (calibration.candidates.length > 0 || calibration.locked || s.job.runs.some(run => run.sheet === s.sheet));
   return (
     <>
       <div className="flex gap-2">
-        <button type="button" className="pill" disabled={!sourceReady || legacyReadOnly || !calibration.locked || Boolean(calibrationLineage.measurementIssue)} aria-pressed={s.tool === "sketch"} onClick={() => s.setTool("sketch")}>
+        <button type="button" className="pill" disabled={!scopedSourceReady || legacyReadOnly || !calibration.locked || Boolean(calibrationLineage.measurementIssue)} aria-pressed={s.tool === "sketch"} onClick={() => s.setTool("sketch")}>
           Manual layer
         </button>
-        <button type="button" className="pill" disabled={!sourceReady || legacyReadOnly || !calibration.locked || Boolean(calibrationLineage.measurementIssue)} onClick={() => s.commitPending()}>
+        <button type="button" className="pill" disabled={!scopedSourceReady || legacyReadOnly || !calibration.locked || Boolean(calibrationLineage.measurementIssue)} onClick={() => s.commitPending()}>
           Commit trace <kbd className="ml-1 text-[9px] opacity-70 font-mono bg-white/10 px-1 py-0.5 rounded">Enter</kbd>
         </button>
         <button type="button" className="pill" onClick={() => s.clearPending()}>
@@ -714,7 +719,7 @@ function SourceSketchPane() {
       {calibrationLineage.measurementIssue && !legacyReadOnly && <div className="integrity-notice" role="alert"><strong>Sketching paused · drawing lineage needs attention</strong><span>{calibrationLineage.measurementIssue}</span><button type="button" className="pill" onClick={() => s.setPane("overview")}>Review drawing register</button></div>}
       {s.calibrationError && <IntegrityNotice title="Calibration needs attention" message={s.calibrationError} />}
       <SheetBookmarks />
-      <DocumentPreview binary={s.activePlanBinary} pageIndex={s.sheet} className="measure-document-preview" zoom={s.zoom2d} pan={s.pan2d} showSource={s.showSrc} onSourceReady={setSourceReady}>
+      <DocumentPreview binary={source} pageIndex={s.sheet} className="measure-document-preview" zoom={s.zoom2d} pan={s.pan2d} showSource={s.showSrc} onSourceReady={setSourceReady}>
         {(page) => <PlanCanvas interactive sourceMode="overlay" sourceBounds={page?.bounds ?? null} legacyReadOnly={legacyReadOnly} />}
       </DocumentPreview>
       <MarkupList />
@@ -724,8 +729,11 @@ function SourceSketchPane() {
 
 function ComponentsPane() {
   const s = useStudio();
+  const projectId = useStudio((state) => state.job.id);
   const [projectMaterials, setProjectMaterials] = useState(false);
-  const assistantReview = useLiveAssistant(state => state.review);
+  const assistantReview = useLiveAssistant((state) =>
+    assistantReviewForProject(state.review, projectId),
+  );
   useEffect(() => { if (assistantReview) setProjectMaterials(true); }, [assistantReview]);
   const source = useSourceComponents();
   const active = s.job.documents.find(d => d.id === s.job.activeDocumentId);
@@ -1170,7 +1178,7 @@ function ComponentInventoryPane() {
 
 function ModelPane() {
   const s = useStudio();
-  const binary = s.activePlanBinary;
+  const binary = activePlanForCurrentProject(s);
   const cad = useCadViewFor(binary);
   const [mode, setMode] = useState<"source" | "building">("source");
   const document = s.job.documents.find((item) => item.id === s.job.activeDocumentId);
@@ -1238,7 +1246,7 @@ function Stage() {
             value={s.height}
             onChange={(e) => s.setHeight(Number(e.target.value) || 0)}
           />
-          <button type="button" className="stage-btn" aria-pressed={s.showSrc} onClick={() => s.toggle("showSrc")}>
+          <button type="button" className="stage-btn" aria-pressed={s.showSrc} onClick={() => s.toggle("showSrc", s.job.id)}>
             Reference lines
           </button>
           <button type="button" className="stage-btn" aria-pressed={s.showBld} onClick={() => s.toggle("showBld")}>
@@ -1250,7 +1258,7 @@ function Stage() {
           <button type="button" className="stage-btn" aria-pressed={s.showSurfaces} onClick={() => s.toggleSurfaces()}>
             Shaded Surfaces
           </button>
-          <button type="button" className="stage-btn" aria-pressed={s.showMan} onClick={() => s.toggle("showMan")}>
+          <button type="button" className="stage-btn" aria-pressed={s.showMan} onClick={() => s.toggle("showMan", s.job.id)}>
             Manual layer
           </button>
           <span className="text-cbar ml-1">Storeys</span>
@@ -1318,13 +1326,13 @@ function Stage() {
               type="button"
               className={`size-3.5 rounded-full border-2 bg-navy ${s.skin === "navy" ? "border-cyan" : "border-transparent"}`}
               aria-label="Charcoal canvas"
-              onClick={() => s.setSkin("navy")}
+              onClick={() => s.setSkin("navy", s.job.id)}
             />
             <button
               type="button"
               className={`size-3.5 rounded-full border-2 bg-paper ${s.skin === "paper" ? "border-cyan" : "border-transparent"}`}
               aria-label="Paper canvas"
-              onClick={() => s.setSkin("paper")}
+              onClick={() => s.setSkin("paper", s.job.id)}
             />
           </span>
           <button type="button" className="stage-btn grid size-7 place-items-center p-0" title="Lift menu — full canvas" onClick={() => s.lift()}>
@@ -1351,10 +1359,10 @@ function Stage() {
             <div>Local presentation geometry</div>
             <div>{s.pose === "standing" ? "3D wireframe · standing" : "Wireframe · laid flat"}</div>
             <div className="pointer-events-auto mt-2 flex gap-3 text-paper">
-              <Swatch on={s.showSrc} onClick={() => s.toggle("showSrc")} color="bg-cyan" label="reference lines" />
+              <Swatch on={s.showSrc} onClick={() => s.toggle("showSrc", s.job.id)} color="bg-cyan" label="reference lines" />
               <Swatch on={s.showBld} onClick={() => s.toggle("showBld")} color="bg-cyan" label="building" />
               <Swatch on={s.showRoof} onClick={() => s.toggle("showRoof")} color="bg-roof" label="roof" />
-              <Swatch on={s.showMan} onClick={() => s.toggle("showMan")} color="bg-manual" label="manual" />
+              <Swatch on={s.showMan} onClick={() => s.toggle("showMan", s.job.id)} color="bg-manual" label="manual" />
               <span className={s.height > 0 && s.showMan ? "" : "opacity-35"}>
                 <i className="mr-1.5 inline-block size-2 bg-extrude" />
                 extruded
@@ -1379,6 +1387,7 @@ function Swatch({ on, onClick, color, label }: { on: boolean; onClick: () => voi
 
 function RightRail() {
   const s = useStudio();
+  const plan = activePlanForCurrentProject(s);
   const source = useSourceComponents();
   if (s.pane === "proof") return <ProofRightRail />;
   if (s.pane === "cost") return <CostRightRail />;
@@ -1407,8 +1416,8 @@ function RightRail() {
       </div>
       <p className="text-muted">Track what the current pane can prove.</p>
       <div className="mt-2.5 rounded-[14px] bg-card p-3">
-        <Row a="Verified plan bytes" b={s.activePlanBinary ? "Ready" : "Missing"} />
-        <Row a="Source verification" b={s.activePlanBinary ? "SHA-256" : "Pending"} />
+        <Row a="Verified plan bytes" b={plan ? "Ready" : "Missing"} />
+        <Row a="Source verification" b={plan ? "SHA-256" : "Pending"} />
         <Row a="Semantic graph" b="Not evidenced" />
       </div>
       <div className="mt-2.5 rounded-[14px] bg-card p-3">
@@ -1419,7 +1428,7 @@ function RightRail() {
         </p>
         <div className="kicker mt-2.5">On this sheet</div>
         <p className="mt-2">
-          {s.activePlanBinary
+          {plan
             ? `Source page ${s.sheet + 1}. Drawing type and material quantities require review of this source.`
             : "Open a source drawing to inspect its pages and evidence."}
         </p>
@@ -1682,9 +1691,9 @@ function CostRightRail() {
 /** Coordinated source geometry; selecting a shape never grants evidence authority. */
 function MeasuredGeometryEvidence() {
   const s = useStudio();
+  const source = activePlanForCurrentProject(s);
   const [highlighted, setHighlighted] = useState<string | null>(null);
-  const sourceReady = s.assetReadiness.document.state === "ready" && s.activePlanBinary?.documentId === s.job.activeDocumentId &&
-    s.activePlanBinary?.sha256 === s.job.documents.find(document => document.id === s.job.activeDocumentId)?.sha256;
+  const sourceReady = Boolean(source && hasVerifiedActivePlanIdentity(s));
   const entities = useMemo(() => qsMeasuredGeometry(s.job, s.sheet, sourceReady), [s.job, s.sheet, sourceReady]);
   const visibleRuns = useMemo(() => s.job.runs.filter(run => run.sheet === s.sheet), [s.job.runs, s.sheet]);
   const areas = useMemo(() => entities.filter(entity => entity.areaGeometry), [entities]);
@@ -1730,7 +1739,7 @@ function MeasuredGeometryEvidence() {
             data-testid="qs-evidence-plan"
             data-highlighted-entity={present ? highlighted : undefined}
           >
-            <DocumentPreview binary={s.activePlanBinary} pageIndex={s.sheet} zoom={s.zoom2d} pan={s.pan2d}>
+            <DocumentPreview binary={source} pageIndex={s.sheet} zoom={s.zoom2d} pan={s.pan2d}>
               {(page) => <PlanCanvas interactive={false} sourceMode="overlay" sourceBounds={page?.bounds ?? null}
                 selectedRunId={present && !selected?.areaGeometry ? highlighted : null} selectedAreaId={present && selected?.areaGeometry ? highlighted : null} />}
             </DocumentPreview>
@@ -2129,7 +2138,7 @@ function CostPane() {
   }, [s.job, s.assetReadiness, s.persistenceHydrated, recipeSet, pricingBom, bomSnapshot, hasRecipeRuns]);
   return (
     <div className="cost-workspace">
-      {s.persistenceHydrated && !s.persistenceError && <QsMeasuredGeometryScope job={s.job} activeSheet={s.sheet} priceBookSession={priceBookSession} sourceReady={s.assetReadiness.document.state === "ready" && s.activePlanBinary?.documentId === s.job.activeDocumentId && s.activePlanBinary?.sha256 === s.job.documents.find(document => document.id === s.job.activeDocumentId)?.sha256}>
+      {s.persistenceHydrated && !s.persistenceError && <QsMeasuredGeometryScope job={s.job} activeSheet={s.sheet} priceBookSession={priceBookSession} sourceReady={hasVerifiedActivePlanIdentity(s)}>
         <IndustryDraftWorkbench key={s.job.id} projectId={s.job.id} documents={s.job.documents} activeDocumentId={s.job.activeDocumentId ?? null} activeSheet={s.sheet} calibrations={s.job.calibrations} />
       </QsMeasuredGeometryScope>}
       {s.persistenceHydrated && !s.persistenceError ? <PriceBookPanel key={s.job.id} jobId={s.job.id} onSessionChange={setPriceBookSession} bom={pricingBom} stockRequest={stockRequest} />

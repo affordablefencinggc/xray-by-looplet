@@ -3,6 +3,7 @@ import { z } from "zod";
 import type { FencingJob } from "./domain.ts";
 import { readJobSheetMetadata } from "./sheetLifecycle.ts";
 import { priceBookKey } from "./pricing/priceBooks.ts";
+import { referencePriceSheetKey } from "./pricing/referencePriceSheet.ts";
 import { architectKey } from "./architect/persistence.ts";
 import { bomStorageKey } from "./bomPersistence.ts";
 import { inventoryStorageKey } from "./construction/inventoryPersistence.ts";
@@ -23,6 +24,36 @@ const summarySchema = z.object({
   records: z.array(z.string()),
 }).strict();
 export type BackupSummary = z.infer<typeof summarySchema>;
+export type StoredProjectBackup = { summary: BackupSummary; value: ProjectBackup; serialized: string };
+export type ProjectBackupReadPort = {
+  list: () => Promise<BackupSummary[]>;
+  read: (id: string) => Promise<StoredProjectBackup>;
+};
+
+function requireBackupProject(projectId: string, backup: StoredProjectBackup): StoredProjectBackup {
+  if (backup.summary.jobId !== projectId || backup.value.job.id !== projectId)
+    throw Error("This backup belongs to a different project and cannot be opened here.");
+  return backup;
+}
+
+/**
+ * The ordinary project dialog gets a project-bound view of the device library.
+ * The backing store deliberately retains every project's recovery packages;
+ * this adapter prevents its global catalogue from becoming a cross-project UI.
+ */
+export function projectBackupAccessForProject(
+  projectId: string,
+  port: ProjectBackupReadPort = { list: listProjectBackups, read: readProjectBackup },
+) {
+  if (!projectId.trim()) throw Error("A project identity is required to open its backup library.");
+  const readForProject = async (id: string) => requireBackupProject(projectId, await port.read(id));
+  return {
+    list: async () => (await port.list()).filter(summary => summary.jobId === projectId),
+    inspect: readForProject,
+    download: readForProject,
+  };
+}
+
 export async function readBackupRecords(jobId: string, job: FencingJob): Promise<BackupRecords> {
   // Explicit allowlist. Never enumerate storage or include credentials, queues or other projects.
   const materials = await restoreMaterialDatabase(jobId);
@@ -34,7 +65,7 @@ export async function readBackupRecords(jobId: string, job: FencingJob): Promise
     recipes: localStorage.getItem(fencingRecipeStorageKey(jobId)),
     sourceTakeoff: localStorage.getItem(takeoffKey(jobId)),
     connectionReview: localStorage.getItem(trialKey(jobId)),
-    materials: materials.raw, referenceRates: localStorage.getItem("xray.price-sheet.v1"),
+    materials: materials.raw, referenceRates: localStorage.getItem(referencePriceSheetKey(jobId)),
     sheetMetadata: readJobSheetMetadata(job, localStorage),
     priceBooks: localStorage.getItem(priceBookKey(jobId)),
     industryDrafts: localStorage.getItem(industryDraftKey(jobId)),
@@ -89,7 +120,15 @@ export async function storeProjectBackup(candidate: ProjectBackup): Promise<Back
     result(summary);
   });
 }
-export async function readProjectBackup(id: string): Promise<{ summary: BackupSummary; value: ProjectBackup; serialized: string }> {
+export async function storeProjectBackupForProject(projectId: string, candidate: ProjectBackup): Promise<BackupSummary> {
+  if (candidate.job.id !== projectId)
+    throw Error("A backup can only be saved under the project it contains.");
+  const summary = await storeProjectBackup(candidate);
+  if (summary.jobId !== projectId)
+    throw Error("Backup storage returned a different project identity.");
+  return summary;
+}
+export async function readProjectBackup(id: string): Promise<StoredProjectBackup> {
   const { summary, serialized } = await transact<{ summary: BackupSummary; serialized: string }>("readonly", (tx, result, fail) => {
     const metadata = tx.objectStore("summaries").get(id), content = tx.objectStore("packages").get(id);
     let meta: BackupSummary | undefined, data: string | undefined;
@@ -110,15 +149,26 @@ export async function readProjectBackup(id: string): Promise<{ summary: BackupSu
     throw Error("Backup identity does not match its catalogue entry.");
   return { summary, value, serialized };
 }
-export function updateBackupSummary(previous: BackupSummary, change: { name?: string; archived?: boolean }): Promise<BackupSummary> {
+export function updateBackupSummary(previous: BackupSummary, change: { name?: string; archived?: boolean }, expectedProjectId?: string): Promise<BackupSummary> {
   const next = summarySchema.parse({ ...previous, ...change, revision: previous.revision + 1 });
   return transact("readwrite", (tx, result, fail) => {
     const store = tx.objectStore("summaries"), request = store.get(previous.id);
     request.onsuccess = () => {
-      if (JSON.stringify(request.result) !== JSON.stringify(previous)) {
+      let current: BackupSummary;
+      try { current = summarySchema.parse(request.result); }
+      catch { fail(Error("Backup metadata is missing or invalid. Original stored data is preserved.")); return; }
+      if (expectedProjectId && current.jobId !== expectedProjectId) {
+        fail(Error("This backup belongs to a different project and cannot be changed here.")); return;
+      }
+      if (JSON.stringify(current) !== JSON.stringify(previous)) {
         fail(Error("This backup changed in another window. Refresh the library before trying again.")); return;
       }
       store.put(next); result(next);
     };
   });
+}
+export function updateProjectBackupSummaryForProject(projectId: string, previous: BackupSummary, change: { name?: string; archived?: boolean }): Promise<BackupSummary> {
+  if (previous.jobId !== projectId)
+    return Promise.reject(Error("This backup belongs to a different project and cannot be changed here."));
+  return updateBackupSummary(previous, change, projectId);
 }

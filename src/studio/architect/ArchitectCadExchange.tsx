@@ -1,10 +1,73 @@
 import { useEffect, useRef, useState } from "react";
+import { useStudio } from "../store";
 import { exportDxf, importDxf } from "./exchange";
 import { exportIfc } from "./ifc";
 import type { ArchitectProject } from "./model";
 import { CAD_LIMIT, convertCad, getCadStatus, type CadStatus } from "./cadTransport";
 
 type ImportResult = Awaited<ReturnType<typeof importDxf>>;
+type ArchitectCadExchangeScope = { projectId: string; revision: number; generation: number };
+type ProjectScoped<T> = { projectId: string; value: T };
+
+/** Capture the exact project revision which started a CAD operation. */
+export function createArchitectCadExchangeScope(
+  project: Pick<ArchitectProject, "id" | "revision">,
+  generation: number,
+): ArchitectCadExchangeScope {
+  return { projectId: project.id, revision: project.revision, generation };
+}
+
+/** Hide project-local exchange UI as soon as another project becomes active. */
+export function architectCadExchangeScopedStateForProject<T extends { projectId: string }>(
+  value: T | null,
+  projectId: string,
+): T | null {
+  return value?.projectId === projectId ? value : null;
+}
+
+/** An asynchronous CAD result may write only while its project, revision, and operation still match. */
+export function architectCadExchangeScopeIsCurrent(
+  scope: ArchitectCadExchangeScope,
+  currentProject: Pick<ArchitectProject, "id" | "revision">,
+  activeProjectId: string,
+  generation: number,
+  mounted: boolean,
+): boolean {
+  return (
+    mounted &&
+    scope.projectId === activeProjectId &&
+    scope.projectId === currentProject.id &&
+    scope.revision === currentProject.revision &&
+    scope.generation === generation
+  );
+}
+
+/**
+ * Deliver an async CAD export at one guarded boundary. The checks immediately
+ * before the browser download, notice, and error callback prevent a result
+ * from the outgoing project crossing into the incoming project.
+ */
+export async function exportArchitectCadInScope<T>(
+  scope: ArchitectCadExchangeScope,
+  isCurrent: (scope: ArchitectCadExchangeScope) => boolean,
+  createExport: () => Promise<T>,
+  downloadExport: (value: T) => void,
+  writeNotice: (() => void) | undefined,
+  writeError: (error: unknown) => void,
+): Promise<boolean> {
+  try {
+    const value = await createExport();
+    if (!isCurrent(scope)) return false;
+    downloadExport(value);
+    if (!isCurrent(scope)) return false;
+    writeNotice?.();
+    return true;
+  } catch (error) {
+    if (isCurrent(scope)) writeError(error);
+    return false;
+  }
+}
+
 function download(data: BlobPart, name: string, type: string) {
   const url = URL.createObjectURL(new Blob([data], { type }));
   const a = document.createElement("a");
@@ -13,6 +76,7 @@ function download(data: BlobPart, name: string, type: string) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+
 export function ArchitectCadExchange({
   project,
   confirm,
@@ -25,12 +89,66 @@ export function ArchitectCadExchange({
   onError: (message: string) => void;
 }) {
   const [status, setStatus] = useState<CadStatus>({ available: false });
-  const [busy, setBusy] = useState(false);
-  const [notice, setNotice] = useState("");
-  const [importDiagnostics, setImportDiagnostics] = useState<string[]>([]);
-  const pending = useRef<AbortController | null>(null);
-  const current = useRef(project);
-  current.current = project;
+  const [busyOperation, setBusyOperation] = useState<ArchitectCadExchangeScope | null>(null);
+  const [noticeState, setNoticeState] = useState<ProjectScoped<string> | null>(null);
+  const [importDiagnosticsState, setImportDiagnosticsState] = useState<ProjectScoped<string[]> | null>(null);
+  const pending = useRef<{ controller: AbortController; scope: ArchitectCadExchangeScope } | null>(null);
+  const latest = useRef(project);
+  const mounted = useRef(true);
+  const operationGeneration = useRef(0);
+  latest.current = project;
+
+  function operationIsCurrent(scope: ArchitectCadExchangeScope) {
+    return architectCadExchangeScopeIsCurrent(
+      scope,
+      latest.current,
+      useStudio.getState().job.id,
+      operationGeneration.current,
+      mounted.current,
+    );
+  }
+  function writeNotice(scope: ArchitectCadExchangeScope, value: string | null) {
+    if (!operationIsCurrent(scope)) return false;
+    setNoticeState(value === null ? null : { projectId: scope.projectId, value });
+    return true;
+  }
+  function writeImportDiagnostics(scope: ArchitectCadExchangeScope, value: string[] | null) {
+    if (!operationIsCurrent(scope)) return false;
+    setImportDiagnosticsState(value === null ? null : { projectId: scope.projectId, value });
+    return true;
+  }
+  function reportError(scope: ArchitectCadExchangeScope, error: unknown) {
+    if (!operationIsCurrent(scope)) return false;
+    onError(String(error));
+    return true;
+  }
+  function assertOperationCurrent(scope: ArchitectCadExchangeScope, signal: AbortSignal) {
+    if (signal.aborted) throw Error("CAD conversion cancelled.");
+    if (!operationIsCurrent(scope))
+      throw Error(
+        "Your design changed during CAD exchange. Run the exchange again against the current design.",
+      );
+  }
+
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      operationGeneration.current += 1;
+      pending.current?.controller.abort();
+      pending.current = null;
+    };
+  }, []);
+  useEffect(() => {
+    // Project A's state is hidden immediately by the scoped render below; this
+    // effect also clears it and invalidates any async result that arrives later.
+    operationGeneration.current += 1;
+    pending.current?.controller.abort();
+    pending.current = null;
+    setBusyOperation(null);
+    setNoticeState(null);
+    setImportDiagnosticsState(null);
+  }, [project.id]);
   useEffect(() => {
     let live = true;
     void getCadStatus()
@@ -47,42 +165,65 @@ export function ArchitectCadExchange({
       });
     return () => {
       live = false;
-      pending.current?.abort();
     };
   }, []);
-  async function run(task: (signal: AbortSignal) => Promise<void>) {
+
+  async function run(
+    snapshot: ArchitectProject,
+    task: (signal: AbortSignal, scope: ArchitectCadExchangeScope) => Promise<void>,
+  ) {
     if (pending.current) return;
+    const scope = createArchitectCadExchangeScope(snapshot, ++operationGeneration.current);
+    if (!operationIsCurrent(scope)) return;
     const controller = new AbortController();
-    pending.current = controller;
-    setBusy(true);
-    setNotice("");
-    try {
-      await task(controller.signal);
-    } catch (e) {
-      if (controller.signal.aborted)
-        setNotice("CAD conversion cancelled. Your design is unchanged.");
-      else onError(String(e));
-    } finally {
+    pending.current = { controller, scope };
+    if (!operationIsCurrent(scope)) {
       pending.current = null;
-      setBusy(false);
+      return;
+    }
+    setBusyOperation(scope);
+    writeNotice(scope, null);
+    writeImportDiagnostics(scope, null);
+    try {
+      await task(controller.signal, scope);
+    } catch (error) {
+      if (!operationIsCurrent(scope)) return;
+      if (controller.signal.aborted)
+        writeNotice(scope, "CAD conversion cancelled. Your design is unchanged.");
+      else reportError(scope, error);
+    } finally {
+      if (pending.current?.scope === scope) pending.current = null;
+      if (operationIsCurrent(scope)) setBusyOperation(null);
     }
   }
-  function unchanged(snapshot: ArchitectProject, signal: AbortSignal) {
-    if (signal.aborted) throw Error("CAD conversion cancelled.");
-    if (current.current.id !== snapshot.id || current.current.revision !== snapshot.revision)
-      throw Error(
-        "Your design changed during CAD import. Import again to review it against the current design.",
-      );
-  }
+
+  const activeBusyOperation = architectCadExchangeScopedStateForProject(busyOperation, project.id);
+  const activeNotice = architectCadExchangeScopedStateForProject(noticeState, project.id);
+  const activeImportDiagnostics = architectCadExchangeScopedStateForProject(
+    importDiagnosticsState,
+    project.id,
+  );
+  const busy = activeBusyOperation !== null;
+  const notice = activeNotice?.value ?? "";
+  const importDiagnostics = activeImportDiagnostics?.value ?? [];
+
   return (
     <footer className="arch-exchange">
       <span>CAD exchange</span>
       <button
         disabled={busy}
         onClick={() =>
-          void run(async (signal) => {
-            const dxf = await exportDxf(project);
-            if (!signal.aborted) download(dxf, "architect-design.dxf", "application/dxf");
+          void run(project, async (signal, scope) => {
+            const delivered = await exportArchitectCadInScope(
+              scope,
+              (candidate) => !signal.aborted && operationIsCurrent(candidate),
+              () => exportDxf(project),
+              (dxf) => download(dxf, "architect-design.dxf", "application/dxf"),
+              undefined,
+              (error) => reportError(scope, error),
+            );
+            if (!delivered && signal.aborted && operationIsCurrent(scope))
+              writeNotice(scope, "CAD conversion cancelled. Your design is unchanged.");
           })
         }
       >
@@ -92,17 +233,31 @@ export function ArchitectCadExchange({
         disabled={busy || !status.available}
         title={status.reason}
         onClick={() =>
-          void run(async (signal) => {
-            const result = await convertCad(
-              "to-dwg",
-              new TextEncoder().encode(await exportDxf(project)),
-              signal,
+          void run(project, async (signal, scope) => {
+            let entityCount = 0;
+            const delivered = await exportArchitectCadInScope(
+              scope,
+              (candidate) => !signal.aborted && operationIsCurrent(candidate),
+              async () => {
+                const dxf = await exportDxf(project);
+                assertOperationCurrent(scope, signal);
+                const result = await convertCad("to-dwg", new TextEncoder().encode(dxf), signal);
+                assertOperationCurrent(scope, signal);
+                entityCount = result.entityCount;
+                return result;
+              },
+              (result) => download(result.bytes, "architect-design.dwg", "application/acad"),
+              () =>
+                writeNotice(
+                  scope,
+                  "DWG exported locally: " +
+                    entityCount +
+                    " drawing entities. Keep a DXF or backup to retain editable assemblies.",
+                ),
+              (error) => reportError(scope, error),
             );
-            if (signal.aborted) return;
-            download(result.bytes, "architect-design.dwg", "application/acad");
-            setNotice(
-              `DWG exported locally: ${result.entityCount} drawing entities. Keep a DXF or backup to retain editable assemblies.`,
-            );
+            if (!delivered && signal.aborted && operationIsCurrent(scope))
+              writeNotice(scope, "CAD conversion cancelled. Your design is unchanged.");
           })
         }
       >
@@ -115,48 +270,65 @@ export function ArchitectCadExchange({
           accept={status.available ? ".dxf,.dwg" : ".dxf"}
           hidden
           disabled={busy}
-          onChange={(e) => {
-            const file = e.currentTarget.files?.[0];
-            e.currentTarget.value = "";
+          onChange={(event) => {
+            const file = event.currentTarget.files?.[0];
+            event.currentTarget.value = "";
             if (!file) return;
             const snapshot = project;
-            void run(async (signal) => {
+            void run(snapshot, async (signal, scope) => {
               if (!file.size || file.size > CAD_LIMIT)
                 throw Error("CAD file is empty or exceeds 12 MB.");
               const bytes = new Uint8Array(await file.arrayBuffer());
+              assertOperationCurrent(scope, signal);
               const isDwg =
                 /\.dwg$/i.test(file.name) ||
                 /^AC10\d\d/.test(new TextDecoder().decode(bytes.subarray(0, 6)));
               const converted = isDwg ? await convertCad("to-dxf", bytes, signal) : null;
+              assertOperationCurrent(scope, signal);
               const result = await importDxf(
                 new TextDecoder().decode(converted?.bytes ?? bytes),
                 snapshot.id,
               );
+              assertOperationCurrent(scope, signal);
               if (isDwg) {
                 result.project.name = "Imported DWG reference geometry";
-                if (converted) setNotice(`Parsed ${converted.entityCount} drawing entities.`);
+                if (converted)
+                  writeNotice(
+                    scope,
+                    "Parsed " + converted.entityCount + " drawing entities.",
+                  );
                 result.warnings.unshift(
-                  converted ? `Parsed ${converted.entityCount} drawing entities.` : "DWG conversion did not report an entity count.",
+                  converted
+                    ? "Parsed " + converted.entityCount + " drawing entities."
+                    : "DWG conversion did not report an entity count.",
                   "DWG imported as 2D reference geometry; assemblies and original level structure are not restored.",
                 );
-                setImportDiagnostics(converted?.warnings ?? []);
+                writeImportDiagnostics(scope, converted?.warnings ?? []);
                 if (converted?.warnings.length)
                   result.warnings.push(
-                    `${converted.warnings.length} CAD compatibility warning(s) recorded in Import diagnostics.`,
+                    converted.warnings.length +
+                      " CAD compatibility warning(s) recorded in Import diagnostics.",
                   );
               }
-              unchanged(snapshot, signal);
+              assertOperationCurrent(scope, signal);
               const summary = result.parametric
                 ? "This restores the X-Ray parametric design."
-                : `${result.project.lines.length} lines, ${result.project.circles.length} circles and ${result.project.arcs.length} arcs. ${result.warnings.join(" ")}`;
+                : result.project.lines.length +
+                  " lines, " +
+                  result.project.circles.length +
+                  " circles and " +
+                  result.project.arcs.length +
+                  " arcs. " +
+                  result.warnings.join(" ");
               if (
                 !(await confirm(
-                  `${summary}\n\nReplace the current design? Export a backup first if needed. Undo remains available.`,
+                  summary +
+                    "\n\nReplace the current design? Export a backup first if needed. Undo remains available.",
                 ))
               )
                 return;
-              unchanged(snapshot, signal);
-              onImport(result);
+              assertOperationCurrent(scope, signal);
+              if (operationIsCurrent(scope)) onImport(result);
             });
           }}
         />
@@ -164,10 +336,14 @@ export function ArchitectCadExchange({
       <button
         disabled={busy}
         onClick={() => {
+          const scope = createArchitectCadExchangeScope(project, operationGeneration.current);
+          if (!operationIsCurrent(scope)) return;
           try {
-            download(exportIfc(project), "architect-design.ifc", "application/x-step");
-          } catch (e) {
-            onError(String(e));
+            const ifc = exportIfc(project);
+            if (operationIsCurrent(scope))
+              download(ifc, "architect-design.ifc", "application/x-step");
+          } catch (error) {
+            reportError(scope, error);
           }
         }}
       >
@@ -176,7 +352,7 @@ export function ArchitectCadExchange({
       {busy && (
         <>
           <span role="status">Converting CAD…</span>
-          <button onClick={() => pending.current?.abort()}>Cancel CAD</button>
+          <button onClick={() => pending.current?.controller.abort()}>Cancel CAD</button>
         </>
       )}
       {notice && (
@@ -187,7 +363,7 @@ export function ArchitectCadExchange({
       {importDiagnostics.length > 0 && (
         <details>
           <summary>Import diagnostics ({importDiagnostics.length})</summary>
-          <ul>{importDiagnostics.map((message, i) => <li key={i}>{message}</li>)}</ul>
+          <ul>{importDiagnostics.map((message, index) => <li key={index}>{message}</li>)}</ul>
         </details>
       )}
       <details>

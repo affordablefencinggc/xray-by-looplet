@@ -36,6 +36,18 @@ export type CadViewOptions = {
   fetcher?: typeof fetch;
   /** Test seam for the desktop bridge. Production uses Tauri's invoke. */
   tauriInvoker?: (command: string, args?: Record<string, unknown>) => Promise<unknown>;
+  /**
+   * Runtime consumers pass the project and document that own their view. The
+   * engine response is source-linked, but presentation, sheet and linework
+   * state must never be shared through an in-memory promise between copied
+   * projects that happen to have the same document ID and SHA-256.
+   */
+  cacheScope?: CadViewCacheScope | null;
+};
+
+export type CadViewCacheScope = {
+  projectId: string;
+  documentId: string;
 };
 
 function toBase64(bytes: Uint8Array): string {
@@ -59,12 +71,28 @@ async function sha256Hex(bytes: Uint8Array): Promise<string> {
 
 const cache = new Map<string, Promise<CadView>>();
 
-/** Draw (or reuse) the PDF view of a DXF identified by the SHA-256 of `bytes`. */
+function nonEmpty(value: string | null | undefined): value is string {
+  return typeof value === "string" && value.trim().length > 0;
+}
+
+/**
+ * Source-only callers (such as import-time inspection) share only a source
+ * cache. Runtime callers must provide a scope and get a separate promise for
+ * every project/document pair, including copied source files.
+ */
+export function cadViewCacheKey(sha256: string, scope: CadViewCacheScope | null | undefined): string {
+  const sourceSha256 = sha256.toLowerCase();
+  if (!scope) return JSON.stringify(["xray.cad-view/source-v1", sourceSha256]);
+  if (!nonEmpty(scope.projectId) || !nonEmpty(scope.documentId)) throw new CadViewError("The CAD view has no project source identity.");
+  return JSON.stringify(["xray.cad-view/project-v1", scope.projectId, scope.documentId, sourceSha256]);
+}
+
+/** Draw (or reuse) the PDF view of a DXF identified by its source and runtime project scope. */
 export function requestCadView(bytes: Uint8Array, sha256: string, options: CadViewOptions = {}): Promise<CadView> {
-  const key = sha256.toLowerCase();
+  const key = cadViewCacheKey(sha256, options.cacheScope);
   const hit = cache.get(key);
   if (hit) return hit;
-  const pending = fetchCadView(bytes, key, options).catch(error => {
+  const pending = fetchCadView(bytes, sha256.toLowerCase(), options).catch(error => {
     cache.delete(key); // a failure is never cached; the next attempt may succeed
     throw error;
   });

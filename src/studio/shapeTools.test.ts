@@ -272,7 +272,7 @@ describe("a drawing in progress does not outlive its project", () => {
 });
 
 describe("shape keys leave the Draftsman view alone", () => {
-  const base = { setPane: () => {}, setTool: () => {}, toggleSnapping: () => {}, cycleAngleLock: () => {}, clearPending: () => {}, commitPending: () => {}, pendingLength: 0 };
+  const base = { setPane: () => {}, setTool: () => {}, projectId: "shape-tool-test", toggleSnapping: () => {}, cycleAngleLock: () => {}, clearPending: () => {}, commitPending: () => {}, pendingLength: 0 };
   it("R, E, B and N do nothing where they mean something else, and work elsewhere", () => {
     for (const suppress of [true, false]) {
       const log: string[] = [];
@@ -296,6 +296,7 @@ describe("keys", () => {
     const seen: string[] = [];
     const actions: KeyboardShortcutActions = {
       setPane: (p) => seen.push(`pane:${p}`), setTool: (t) => seen.push(`tool:${t}`), toggleSnapping: () => {},
+      projectId: "shape-tool-test",
       cycleAngleLock: () => {}, clearPending: () => {}, commitPending: () => {}, pendingLength: 0,
     };
     for (const key of ["r", "E", "b", "N"]) handleStudioKeyDown({ key, preventDefault: () => {} }, actions, []);

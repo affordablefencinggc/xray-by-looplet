@@ -7,6 +7,43 @@ import { uuid, type ArchitectProject } from "./model";
 import { primitives } from "./drawing";
 import { DrawingPrimitives } from "./DrawingPrimitives";
 import { drawingBounds } from "./sheets";
+
+type ProjectScoped<T> = { projectId: string; value: T };
+type ArchitectAiOperation = { projectId: string; generation: number };
+type ArchitectAiProposal = {
+  projectId: string;
+  request: LayoutRequest;
+  raw: unknown;
+  design: ArchitectProject;
+  assumptions: string[];
+  model: string;
+};
+
+/** Do not render project-local async state until it belongs to the current Design project. */
+export function architectAiScopedStateForProject<T extends { projectId: string }>(
+  value: T | null,
+  projectId: string,
+): T | null {
+  return value?.projectId === projectId ? value : null;
+}
+
+/** A response may change UI state only while both its project and generation still match. */
+export function architectAiOperationIsCurrent(
+  operation: ArchitectAiOperation,
+  projectId: string,
+  generation: number,
+): boolean {
+  return operation.projectId === projectId && operation.generation === generation;
+}
+
+/** Applying is allowed only for a proposal whose request and stored state belong to this project. */
+export function architectAiProposalCanApply<T extends { projectId: string; request: { projectId: string } }>(
+  proposal: T | null,
+  projectId: string,
+): proposal is T {
+  return proposal !== null && proposal.projectId === projectId && proposal.request.projectId === projectId;
+}
+
 export function ArchitectAi({
   project: p,
   levelId,
@@ -23,18 +60,28 @@ export function ArchitectAi({
     [depth, setDepth] = useState(6000),
     [status, setStatus] = useState("Checking AI provider…"),
     [available, setAvailable] = useState(false),
-    [busy, setBusy] = useState(false),
-    [error, setError] = useState(""),
-    [proposal, setProposal] = useState<{
-      request: LayoutRequest;
-      raw: unknown;
-      design: ArchitectProject;
-      assumptions: string[];
-      model: string;
-    } | null>(null),
+    [activeRun, setActiveRun] = useState<ArchitectAiOperation | null>(null),
+    [error, setError] = useState<ProjectScoped<string> | null>(null),
+    [proposal, setProposal] = useState<ArchitectAiProposal | null>(null),
     abort = useRef<AbortController | null>(null),
-    latest = useRef(p);
+    latest = useRef(p),
+    operationGeneration = useRef(0);
   latest.current = p;
+
+  // ArchitectWorkspace keeps the project surface hidden during restoration. This local boundary
+  // also clears and aborts the AI pane itself, so a late Project A response cannot appear in B.
+  useEffect(() => {
+    abort.current?.abort();
+    operationGeneration.current += 1;
+    setProposal(null);
+    setError(null);
+    setActiveRun(null);
+    return () => {
+      abort.current?.abort();
+      operationGeneration.current += 1;
+    };
+  }, [p.id]);
+
   useEffect(() => {
     getMaterialAiStatus()
       .then((s) => {
@@ -46,7 +93,11 @@ export function ArchitectAi({
       );
     return () => abort.current?.abort();
   }, []);
-  const items = proposal ? primitives(proposal.design, levelId) : [],
+  const activeProposal = architectAiScopedStateForProject(proposal, p.id);
+  const activeError = architectAiScopedStateForProject(error, p.id);
+  const activeOperation = architectAiScopedStateForProject(activeRun, p.id);
+  const busy = activeOperation !== null;
+  const items = activeProposal ? primitives(activeProposal.design, levelId) : [],
     b = drawingBounds(items);
   return (
     <div className="arch-ai">
@@ -75,9 +126,17 @@ export function ArchitectAi({
           <button
             disabled={!available || busy}
             onClick={async () => {
-              setError("");
+              // An old rendered button may fire after its parent starts changing projects.
+              // Capture nothing from it unless this component still represents that project.
+              if (latest.current.id !== p.id) return;
+              const operation: ArchitectAiOperation = {
+                projectId: p.id,
+                generation: ++operationGeneration.current,
+              };
+              setError(null);
               setProposal(null);
-              setBusy(true);
+              setActiveRun(operation);
+              abort.current?.abort();
               const controller = new AbortController();
               abort.current = controller;
               try {
@@ -92,9 +151,12 @@ export function ArchitectAi({
                   height: p.levels.find((l) => l.id === levelId)!.height,
                   brief,
                 };
-                const run = await requestLayout(request, controller.signal),
-                  checked = validateLayoutProposal(latest.current, request, run.result);
+                const run = await requestLayout(request, controller.signal);
+                if (!architectAiOperationIsCurrent(operation, latest.current.id, operationGeneration.current)) return;
+                const checked = validateLayoutProposal(latest.current, request, run.result);
+                if (!architectAiOperationIsCurrent(operation, latest.current.id, operationGeneration.current)) return;
                 setProposal({
+                  projectId: operation.projectId,
                   request,
                   raw: run.result,
                   design: checked.project,
@@ -102,19 +164,24 @@ export function ArchitectAi({
                   model: run.model,
                 });
               } catch (e) {
-                setError(e instanceof Error ? e.message : String(e));
+                if (!architectAiOperationIsCurrent(operation, latest.current.id, operationGeneration.current)) return;
+                setError({ projectId: operation.projectId, value: e instanceof Error ? e.message : String(e) });
               } finally {
-                setBusy(false);
+                if (architectAiOperationIsCurrent(operation, latest.current.id, operationGeneration.current))
+                  setActiveRun(null);
               }
             }}
           >
             {busy ? "Generating and validating…" : "Generate AI proposal"}
           </button>
-          {busy && <button onClick={() => abort.current?.abort()}>Cancel</button>}
+          {busy && <button onClick={() => {
+            if (activeOperation && architectAiOperationIsCurrent(activeOperation, latest.current.id, operationGeneration.current))
+              abort.current?.abort();
+          }}>Cancel</button>}
         </div>
-        {error && (
+        {activeError && (
           <div className="arch-error" role="alert">
-            {error}
+            {activeError.value}
           </div>
         )}
         <p className="arch-note">
@@ -124,11 +191,11 @@ export function ArchitectAi({
         </p>
       </div>
       <div className="arch-ai-review">
-        {proposal ? (
+        {activeProposal ? (
           <>
             <h2>Review before applying</h2>
             <p>
-              {proposal.model} · {proposal.design.walls.filter((w) => w.levelId === levelId).length}{" "}
+              {activeProposal.model} · {activeProposal.design.walls.filter((w) => w.levelId === levelId).length}{" "}
               walls
             </p>
             <svg
@@ -139,23 +206,28 @@ export function ArchitectAi({
               <DrawingPrimitives items={items} />
             </svg>
             <ul>
-              {proposal.assumptions.map((a, i) => (
+              {activeProposal.assumptions.map((a, i) => (
                 <li key={i}>{a}</li>
               ))}
             </ul>
             <button
               onClick={() => {
+                if (!architectAiProposalCanApply(activeProposal, latest.current.id)) return;
                 try {
-                  const checked = validateLayoutProposal(p, proposal.request, proposal.raw);
+                  const checked = validateLayoutProposal(latest.current, activeProposal.request, activeProposal.raw);
+                  if (!architectAiProposalCanApply(activeProposal, latest.current.id)) return;
                   if (onChange(checked.project)) setProposal(null);
                 } catch (e) {
-                  setError(String(e));
+                  if (!architectAiProposalCanApply(activeProposal, latest.current.id)) return;
+                  setError({ projectId: latest.current.id, value: String(e) });
                 }
               }}
             >
               Apply reviewed proposal to this level
             </button>
-            <button onClick={() => setProposal(null)}>Discard</button>
+            <button onClick={() => {
+              if (architectAiProposalCanApply(activeProposal, latest.current.id)) setProposal(null);
+            }}>Discard</button>
           </>
         ) : (
           <div className="arch-empty">

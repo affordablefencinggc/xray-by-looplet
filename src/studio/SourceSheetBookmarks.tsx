@@ -71,7 +71,7 @@ export function SheetBookmarks(){
       if(!viewport)throw Error("The drawing viewport is not ready.");
       restoreSheetBookmark(saved,viewport);
       live.setTool("none");live.setSheet(pageIndex);setRestoring({key,pageIndex,bookmark:saved});
-      if(!live.showSrc)live.toggle("showSrc");
+      if(!live.showSrc)live.toggle("showSrc",live.job.id);
       setMessage(`Opened ${saved.name} on original page ${pageIndex+1}${page?.archived?" (archived sheet)":""}.`);
     }catch(failure){problem(failure);}
   }

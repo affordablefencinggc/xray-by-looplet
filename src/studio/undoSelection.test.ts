@@ -258,13 +258,15 @@ describe("keyboard", () => {
   function press(key: string, mods: Partial<{ ctrlKey: boolean; metaKey: boolean; shiftKey: boolean; altKey: boolean }> = {}, over: Partial<KeyboardShortcutActions> = {}) {
     const log: string[] = [];
     let prevented = false;
+    const { projectId: suppliedProjectId, ...actionOverrides } = over;
     const actions: KeyboardShortcutActions = {
       setPane: (p) => log.push(`pane:${p}`), setTool: (t) => log.push(`tool:${t}`),
       toggleSnapping: () => log.push("snap"), cycleAngleLock: () => log.push("angle"),
       clearPending: () => log.push("clearPending"), commitPending: () => log.push("commit"), pendingLength: 0,
       undo: () => log.push("undo"), redo: () => log.push("redo"), undoLastPoint: () => log.push("undoLastPoint"),
       deleteSelection: () => log.push("delete"), clearSelection: () => log.push("clearSelection"), hasSelection: false,
-      ...over,
+      ...actionOverrides,
+      projectId: suppliedProjectId ?? "undo-selection-test",
     };
     handleStudioKeyDown({ key, preventDefault: () => { prevented = true; }, ...mods }, actions, []);
     return { log, prevented };
@@ -486,7 +488,7 @@ describe("what undo says", () => {
 });
 
 describe("keyboard layouts", () => {
-  const base = { setPane: () => {}, setTool: () => {}, toggleSnapping: () => {}, cycleAngleLock: () => {}, clearPending: () => {}, commitPending: () => {}, pendingLength: 0 };
+  const base = { setPane: () => {}, setTool: () => {}, projectId: "undo-selection-test", toggleSnapping: () => {}, cycleAngleLock: () => {}, clearPending: () => {}, commitPending: () => {}, pendingLength: 0 };
   it("Ctrl+Z is the Z key even where the letter is not Latin", () => {
     const log: string[] = [];
     const actions: KeyboardShortcutActions = { ...base, undo: () => log.push("undo"), redo: () => log.push("redo") };

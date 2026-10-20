@@ -1,4 +1,12 @@
-export const APPEARANCE_KEY = "xray.building-appearance.v1";
+/**
+ * v1 was a device-wide record. It is deliberately retained as an inert legacy
+ * backup, but the live viewer never reads from or writes to it. A project must
+ * explicitly own its visual preferences before they can be displayed.
+ */
+export const LEGACY_APPEARANCE_KEY = "xray.building-appearance.v1";
+/** @deprecated Use projectAppearanceKey; this legacy key must never drive live UI. */
+export const APPEARANCE_KEY = LEGACY_APPEARANCE_KEY;
+export const PROJECT_APPEARANCE_SCHEMA = "xray.building-appearance/v2";
 export const MODEL_PALETTES = [
   { id: "source", name: "Source materials", color: "#C7C5BC", metalness: 0 },
   { id: "porcelain", name: "Porcelain", color: "#F4F0E8", metalness: 0 },
@@ -60,6 +68,32 @@ export const DEFAULT_APPEARANCE: BuildingAppearance = {
   animateWeather: true,
   weatherIntensity: 0.6,
 };
+
+/** In-memory viewer state always identifies the project that supplied it. */
+export type ProjectAppearanceSession = {
+  projectId: string;
+  value: BuildingAppearance;
+  loaded: boolean;
+};
+
+/**
+ * Return the neutral baseline while a different project's record is loading.
+ * This is intentionally a render-time guard, rather than waiting for an
+ * effect, so an outgoing palette cannot paint the incoming project.
+ */
+export function appearanceForCurrentProject(
+  session: ProjectAppearanceSession,
+  projectId: string,
+): BuildingAppearance {
+  return session.projectId === projectId ? session.value : DEFAULT_APPEARANCE;
+}
+
+export function appearanceSessionIsCurrent(
+  session: ProjectAppearanceSession,
+  projectId: string,
+): boolean {
+  return session.projectId === projectId && session.loaded;
+}
 export function presetAppearance(id: string): BuildingAppearance {
   const preset = VISUAL_PRESETS.find((p) => p.id === id);
   if (!preset) throw Error("Unknown visual preset.");
@@ -132,14 +166,52 @@ export function nextPreset(current: string): BuildingAppearance {
   const i = VISUAL_PRESETS.findIndex((p) => p.id === current);
   return presetAppearance(VISUAL_PRESETS[(i + 1) % VISUAL_PRESETS.length].id);
 }
-export function loadAppearance(storage: Pick<Storage, "getItem">): BuildingAppearance {
+type AppearanceStorage = Pick<Storage, "setItem">;
+type StoredProjectAppearance = {
+  schema: typeof PROJECT_APPEARANCE_SCHEMA;
+  projectId: string;
+  appearance: BuildingAppearance;
+};
+
+/** A project-owned address. Blank identities are never allowed to share a key. */
+export function projectAppearanceKey(projectId: string): string {
+  if (!projectId.trim()) throw Error("A project identity is required for visual preferences.");
+  return `xray:building-appearance:v2:${encodeURIComponent(projectId)}`;
+}
+
+function parseStoredProjectAppearance(value: unknown, projectId: string): BuildingAppearance {
+  if (!value || typeof value !== "object" || Array.isArray(value))
+    throw Error("Invalid project visual preferences.");
+  const record = value as Partial<StoredProjectAppearance>;
+  if (record.schema !== PROJECT_APPEARANCE_SCHEMA || record.projectId !== projectId)
+    throw Error("Visual preferences belong to a different project.");
+  return parseBuildingAppearance(record.appearance);
+}
+
+/**
+ * Reads only the supplied project's v2 record. The former global v1 record is
+ * intentionally not a fallback: a Project B viewer must start from the
+ * default appearance until Project B explicitly saves a preference.
+ */
+export function loadAppearance(
+  storage: Pick<Storage, "getItem">,
+  projectId: string,
+): BuildingAppearance {
   try {
-    const raw = storage.getItem(APPEARANCE_KEY);
-    return raw ? parseBuildingAppearance(JSON.parse(raw)) : { ...DEFAULT_APPEARANCE };
+    const raw = storage.getItem(projectAppearanceKey(projectId));
+    return raw ? parseStoredProjectAppearance(JSON.parse(raw), projectId) : { ...DEFAULT_APPEARANCE };
   } catch {
     return { ...DEFAULT_APPEARANCE };
   }
 }
-export function saveAppearance(storage: Pick<Storage, "setItem">, value: BuildingAppearance) {
-  storage.setItem(APPEARANCE_KEY, JSON.stringify(parseBuildingAppearance(value)));
+
+/** Saves a validated appearance under the supplied project and leaves v1 untouched. */
+export function saveAppearance(storage: AppearanceStorage, projectId: string, value: BuildingAppearance) {
+  const appearance = parseBuildingAppearance(value);
+  const record: StoredProjectAppearance = {
+    schema: PROJECT_APPEARANCE_SCHEMA,
+    projectId,
+    appearance,
+  };
+  storage.setItem(projectAppearanceKey(projectId), JSON.stringify(record));
 }

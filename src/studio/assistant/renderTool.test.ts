@@ -5,7 +5,7 @@ import { createDefaultJob } from "../domain.ts";
 import type { Pane } from "../store.ts";
 import type { AppToolResult } from "./appTools.ts";
 import {
-  NATIVE_RENDER_MESSAGE, RENDER_AI_PROVENANCE, RENDER_AI_RESULT_SCHEMA, RENDER_TOOL_NAME, RENDER_TOOL_INPUT_SCHEMA, clearLatestRender, getRenderAiStatus, latestRenderMatchesProject,
+  NATIVE_RENDER_MESSAGE, RENDER_AI_PROVENANCE, RENDER_AI_RESULT_SCHEMA, RENDER_TOOL_NAME, RENDER_TOOL_INPUT_SCHEMA, clearLatestRender, currentRenderDisplayScope, getRenderAiStatus, latestRenderMatchesProject, latestRenderMatchesScope,
   renderTool, requestRender, requestRenderAi, useLatestRender, type RenderAiRequest, type RenderAiResult, type RenderPort, type RenderState,
 } from "./renderTool.ts";
 import type { ModelViewSnapshot } from "../modelViewSnapshot.ts";
@@ -22,8 +22,8 @@ const echo = (request: RenderAiRequest, raw = JSON.stringify(request)): RenderAi
   schema: RENDER_AI_RESULT_SCHEMA, id: request.requestId, projectId: request.projectId, view: request.view, provider: "Gemini", model: "gemini-2.5-flash-image", promptUsed: "prompt", text: "done",
   image: { mimeType: "image/png", data: PNG }, sourceImageSha256: request.image.sha256, requestDigest: createHash("sha256").update(raw).digest("hex"), createdAt: "2026-09-09T10:00:00.000Z", provenance: RENDER_AI_PROVENANCE,
 });
-const snapshot = (documentId: string, sourceSha256: string): ModelViewSnapshot => ({
-  schema: "xray.model-view/v1", documentId, sourceSha256, sceneId: "scene", sceneSha256: "d".repeat(64), view: { wireframe: false, roof: true, cutaway: false, explode: false, plan: false, level: "all" }, capturedAt: "2026-09-09T09:00:00.000Z",
+const snapshot = (projectId: string, documentId: string, sourceSha256: string): ModelViewSnapshot => ({
+  schema: "xray.model-view/v2", projectId, documentId, sourceSha256, sceneId: "scene", sceneSha256: "d".repeat(64), view: { wireframe: false, roof: true, cutaway: false, explode: false, plan: false, level: "all" }, capturedAt: "2026-09-09T09:00:00.000Z",
   camera: { projection: "perspective", position: [1, 2, 3], target: [0, 0, 0], up: [0, 1, 0], zoom: 1.5, near: 0.1, far: 100, projectionMatrix: Array(16).fill(0) },
 });
 
@@ -37,12 +37,14 @@ function fixture() {
     activePlanBinary: { documentId: "doc-1", name: "Fixture plan.pdf", sha256: SOURCE_SHA, kind: "pdf", mimeType: "application/pdf", sizeBytes: 1, bytes: new Uint8Array([0]) },
     activePlanProjectId: job.id, assetReadiness: { document: { state: "ready", message: null }, photos: {} },
     renderMaterials: { roof: "terracotta", walls: "", windows: "", landscaping: "", lighting: "", style: "", direction: "plain" },
+    renderMaterialsProjectId: job.id,
   };
   const captures: string[] = [], sent: RenderAiRequest[] = [];
+  let architectDesignRevision = 4;
   const port: RenderPort = { getState: () => state, capture: async target => { captures.push(target); return captureResult(target); } };
-  const deps = { native: () => false, sha256, recordedView: () => snapshot("doc-1", SOURCE_SHA), transport: async (request: RenderAiRequest) => { sent.push(request); return echo(request); } };
+  const deps = { native: () => false, sha256, recordedView: () => snapshot(job.id, "doc-1", SOURCE_SHA), architectDesignRevision: () => architectDesignRevision, transport: async (request: RenderAiRequest) => { sent.push(request); return echo(request); } };
   clearLatestRender();
-  return { state, port, deps, captures, sent, job };
+  return { state, port, deps, captures, sent, job, setArchitectDesignRevision: (revision: number) => { architectDesignRevision = revision; } };
 }
 const text = (result: AppToolResult) => JSON.parse(result.content.find(part => part.type === "text")!.text as string);
 
@@ -72,22 +74,47 @@ test("success captures the requested viewer, binds the view to the project and s
   const latest = useLatestRender.getState().latest!;
   assert.equal(latest.id, request.requestId); assert.equal(latest.projectId, f.job.id);
   assert.equal(latest.imageDataUrl, `data:image/png;base64,${PNG}`);
-  assert.equal(latest.sourceSha256, SOURCE_SHA); assert.equal(latest.designRevision, null);
+  assert.equal(latest.sourceSha256, SOURCE_SHA); assert.equal(latest.scopeSourceSha256, SOURCE_SHA); assert.equal(latest.designRevision, null);
   assert.equal(latest.at, "2026-09-09T10:00:00.000Z"); assert.equal(latest.provenance, RENDER_AI_PROVENANCE);
   assert.equal(latestRenderMatchesProject(latest, f.job.id, SOURCE_SHA), true);
   assert.equal(latestRenderMatchesProject(latest, f.job.id, "e".repeat(64)), false);
   assert.equal(latestRenderMatchesProject(latest, "other", SOURCE_SHA), false);
+  const scope = currentRenderDisplayScope(f.state, 4)!;
+  assert.equal(latestRenderMatchesScope(latest, scope), true);
+  assert.equal(latestRenderMatchesScope(latest, { ...scope, sourceSha256: "e".repeat(64) }), false);
 });
 
 test("architect captures carry the design revision, no source sha and no camera when the recorded view does not match", async () => {
   const f = fixture();
-  f.deps.recordedView = () => snapshot("doc-other", SOURCE_SHA);
+  f.deps.recordedView = () => snapshot(f.job.id, "doc-other", SOURCE_SHA);
   await requestRender(f.port, { expectedJobId: f.job.id, view: "architect" }, f.deps);
   const view = f.sent[0].view;
-  assert.equal(view.target, "architect"); assert.equal(view.sourceSha256, null); assert.equal(view.renderedDesignRevision, 4); assert.equal(view.camera, null);
+  assert.equal(view.target, "architect"); assert.equal(view.documentId, "doc-1"); assert.equal(view.sourceSha256, null); assert.equal(view.renderedDesignRevision, 4); assert.equal(view.camera, null);
   const latest = useLatestRender.getState().latest!;
-  assert.equal(latest.designRevision, 4); assert.equal(latest.sourceSha256, null);
+  assert.equal(latest.designRevision, 4); assert.equal(latest.sourceSha256, null); assert.equal(latest.scopeSourceSha256, SOURCE_SHA);
   assert.equal(latestRenderMatchesProject(latest, f.job.id, "any-source"), true);
+  const scope = currentRenderDisplayScope(f.state, 4)!;
+  assert.equal(latestRenderMatchesScope(latest, scope), true);
+  assert.equal(latestRenderMatchesScope(latest, { ...scope, architectDesignRevision: 5 }), false);
+  assert.equal(latestRenderMatchesScope(latest, { ...scope, sourceSha256: "e".repeat(64) }), false);
+  assert.equal(latestRenderMatchesScope(latest, { ...scope, documentId: "doc-replacement" }), false);
+  assert.equal(latestRenderMatchesScope(latest, { ...scope, sheet: scope.sheet + 1 }), false);
+});
+
+test("a recorded camera from a copied project with the same document and SHA is not sent", async () => {
+  const f = fixture();
+  f.deps.recordedView = () => snapshot("synthetic-project-copy", "doc-1", SOURCE_SHA);
+  await requestRender(f.port, { expectedJobId: f.job.id, view: "source-building" }, f.deps);
+  assert.equal(f.sent[0].view.camera, null);
+});
+
+test("appearance direction from a previous project falls back to local defaults before a render request", async () => {
+  const f = fixture();
+  f.state.renderMaterialsProjectId = "synthetic-project-copy";
+  await requestRender(f.port, { expectedJobId: f.job.id, view: "source-building" }, f.deps);
+  assert.equal(f.sent[0].materials.roof, "Standing-seam metal - warm white");
+  assert.notEqual(f.sent[0].materials.roof, "terracotta");
+  assert.equal(f.sent[0].materials.direction, "");
 });
 
 test("native shell refuses before capture; invalid arguments are reported as tool errors", async () => {
@@ -118,6 +145,32 @@ test("project mismatch before capture, project change after capture and a change
   assert.equal(useLatestRender.getState().latest, null);
   f.state.job = f.job; f.state.hydrationStatus = "loading";
   await assert.rejects(requestRender(f.port, { expectedJobId: f.job.id, view: "architect" }, f.deps), /project recovery/);
+});
+
+test("a delayed architect render is discarded when its design revision or active drawing changes", async () => {
+  const designChanged = fixture();
+  designChanged.deps.transport = async request => {
+    designChanged.setArchitectDesignRevision(5);
+    return echo(request);
+  };
+  await assert.rejects(
+    requestRender(designChanged.port, { expectedJobId: designChanged.job.id, view: "architect" }, designChanged.deps),
+    /architectural design or active drawing changed while rendering/,
+  );
+  assert.equal(useLatestRender.getState().latest, null);
+
+  const sourceChanged = fixture();
+  sourceChanged.deps.transport = async request => {
+    const replacementSha = "e".repeat(64);
+    sourceChanged.state.job = { ...sourceChanged.job, documents: [{ ...sourceChanged.job.documents[0], sha256: replacementSha }] };
+    sourceChanged.state.activePlanBinary = { ...sourceChanged.state.activePlanBinary!, sha256: replacementSha };
+    return echo(request);
+  };
+  await assert.rejects(
+    requestRender(sourceChanged.port, { expectedJobId: sourceChanged.job.id, view: "architect" }, sourceChanged.deps),
+    /active drawing or sheet changed while rendering/,
+  );
+  assert.equal(useLatestRender.getState().latest, null);
 });
 
 test("route failure surfaces its message through the tool wrapper and keeps the previous render", async () => {

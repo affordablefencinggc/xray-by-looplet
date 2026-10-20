@@ -41,7 +41,7 @@ import {
 } from "lucide-react";
 import { useStudio } from "./store";
 import { CANVAS_FOCUS_EVENT } from "./canvasFocus";
-import { useLiveAssistant } from "./liveAssistantState";
+import { assistantProjectScopeMatches, assistantUiForProject, assistantUiForStoredProject, useLiveAssistant } from "./liveAssistantState";
 import { PROJECT_ACTIVITY_BUSY_MESSAGE, useProjectActivity, withProjectActivity } from "./projectActivity.ts";
 import { type MaterialAiStatus } from "./materialAiTransport";
 import { inspectPlanBytes } from "./documents";
@@ -95,17 +95,43 @@ const CORNER_LABEL: Record<Corner, string> = {
   sw: "bottom-left",
   se: "bottom-right",
 };
+
+/**
+ * Files and image references are deliberately memory-only, but their owner still matters.
+ * A project switch re-renders before effects run, so callers must use the scoped view below
+ * instead of reading an outgoing project's selection during that first render.
+ */
+export type AssistantAttachmentSession = {
+  projectId: string;
+  pendingFiles: AssistantFile[];
+  attachments: ReferenceImage[];
+  references: ReferenceImage[];
+};
+
+export function emptyAssistantAttachmentSession(projectId: string): AssistantAttachmentSession {
+  return { projectId, pendingFiles: [], attachments: [], references: [] };
+}
+
+/** Returns an empty, fresh session until the in-memory selection belongs to this project. */
+export function assistantAttachmentSessionForProject(
+  session: AssistantAttachmentSession,
+  projectId: string,
+): AssistantAttachmentSession {
+  return session.projectId === projectId ? session : emptyAssistantAttachmentSession(projectId);
+}
 // [SC-18 projects/corners] end: module helpers
 
 export function LiveAssistant() {
   const selectedProvider = useAssistantProvider(state => state.provider);
   const monkey=useMonkeyRecorder();
   const [dismissedCommands,setDismissedCommands]=useState<string|null>(null);
-  const { open, draft, guide } = useLiveAssistant();
   const binary = useStudio((s) => s.activePlanBinary);
   const sheet = useStudio((s) => s.sheet);
   const hydrated = useStudio((s) => s.persistenceHydrated);
   const jobId = useStudio((s) => s.job.id);
+  const assistantUi = useLiveAssistant();
+  const { open, guide } = assistantUi;
+  const { draft, nccReferences: selectedNcc } = assistantUiForProject(assistantUi, jobId);
   // [SC-18 projects/rail] begin: project identity for the pill/drawer and the dock state
   const jobName = useStudio((s) => s.job.name);
   const jobUpdatedAt = useStudio((s) => s.job.updatedAt);
@@ -131,14 +157,19 @@ export function LiveAssistant() {
   const allowProjectEdits = permissionMode === "auto";
   const sendLock = useRef(false);
   const connection = useAssistantConnection();
-  const [pendingFiles, setPendingFiles] = useState<AssistantFile[]>([]);
+  const [attachmentSession, setAttachmentSession] = useState<AssistantAttachmentSession>(() =>
+    emptyAssistantAttachmentSession(jobId),
+  );
+  // This is intentionally evaluated during render. Project B therefore never paints A's
+  // pending files, images, or references while the project-switch effect is still pending.
+  const { pendingFiles, attachments, references } = assistantAttachmentSessionForProject(
+    attachmentSession,
+    jobId,
+  );
   const [fileRefresh, setFileRefresh] = useState(0);
-  const [attachments, setAttachments] = useState<ReferenceImage[]>([]);
-  const [references, setReferences] = useState<ReferenceImage[]>([]);
   const [menu, setMenu] = useState(false);
-  const selectedNcc = useLiveAssistant(state => state.nccReferences) ?? [];
   const selectNcc = (match: NccMatch) => {
-    const refs = useLiveAssistant.getState().nccReferences ?? [];
+    const refs = assistantUiForProject(useLiveAssistant.getState(), jobId).nccReferences;
     if (refs.some(r => r.id === match.id) || refs.length >= 6) return;
     useLiveAssistant.setState({ nccReferences: [...refs, match], draftProjectId: jobId });
     setNccScope(false);
@@ -171,6 +202,24 @@ export function LiveAssistant() {
     uploadLock = useRef(false),
     projectRef = useRef(jobId);
   projectRef.current = jobId;
+  const attachmentSessionIsCurrent = (ownerProjectId: string) =>
+    projectRef.current === ownerProjectId && useStudio.getState().job.id === ownerProjectId;
+  /**
+   * Re-check both when a callback starts and when React applies its state updater. A delayed
+   * Project A upload can therefore never append its files or references after Project B opens.
+   */
+  const updateAttachmentSession = (
+    ownerProjectId: string,
+    update: (current: AssistantAttachmentSession) => AssistantAttachmentSession,
+  ) => {
+    if (!attachmentSessionIsCurrent(ownerProjectId)) return;
+    setAttachmentSession((previous) => {
+      if (!attachmentSessionIsCurrent(ownerProjectId)) return previous;
+      const current = assistantAttachmentSessionForProject(previous, ownerProjectId);
+      const next = update(current);
+      return next.projectId === ownerProjectId ? next : current;
+    });
+  };
   const body = useRef<HTMLDivElement>(null),
     followMessages = useRef(true),
     menuRoot = useRef<HTMLDivElement>(null),
@@ -231,14 +280,19 @@ export function LiveAssistant() {
   }, [open, refresh, selectedProvider]);
   useEffect(() => {
     if (!hydrated) return;
-    setAttachments([]); setPendingFiles([]);
-    setReferences([]);
+    updateAttachmentSession(jobId, () => emptyAssistantAttachmentSession(jobId));
     setMenu(false);
     setDrawer(null);
     setDragOver(false);
+    setReadingImages(false);
+    setNccScope(false);
+    setNccTopic("");
     setMessage("");
-    const ui = useLiveAssistant.getState();
-    useLiveAssistant.setState({ draft: ui.draftProjectId == null || ui.draftProjectId === jobId ? ui.draft : "", draftProjectId: jobId, nccReferences: ui.draftProjectId == null || ui.draftProjectId === jobId ? (ui.nccReferences ?? []) : [] });
+    // The tab store is a live view only. On an A → B project switch it can still hold A's
+    // composer briefly, so restore B from B's own persisted record rather than blanking A or
+    // presenting it under B. Returning to A restores A's own unfinished work.
+    const ui = assistantUiForStoredProject(useLiveAssistant.getState(), jobId);
+    useLiveAssistant.setState({ draft: ui.draft, draftProjectId: jobId, nccReferences: ui.nccReferences });
   }, [jobId, hydrated]);
   // [SC-18 projects] begin: registry + tab strip state (re-read per project and when the drawer opens)
   const projectsOpen = drawer === "projects";
@@ -326,16 +380,25 @@ export function LiveAssistant() {
    */
   const sendText = async (text: string) => {
     if (sendLock.current || chat.busy || readingImages || projectActivityBusy) return;
+    const sendProjectId = jobId;
     sendLock.current = true;
     try {
       await withProjectActivity(async () => {
-        const sendingJob = jobId;
-        const fromDraft = text === draft;
+        const sendingJob = sendProjectId;
+        // A queued click from the previous project may reach this closure after a switch.
+        // Refuse before reading its draft, NCC excerpts, attachments, or conversation.
+        if (!attachmentSessionIsCurrent(sendingJob)) return;
+        const scopedUi = assistantUiForProject(useLiveAssistant.getState(), sendingJob);
+        const scopedAssets = assistantAttachmentSessionForProject(attachmentSession, sendingJob);
+        const scopedAttachments = scopedAssets.attachments;
+        const scopedPendingFiles = scopedAssets.pendingFiles;
+        const scopedDraft = scopedUi.draft;
+        const fromDraft = text === scopedDraft;
         followMessages.current = true;
         setDrawer(null);
         setMenu(false);
         const command = text.trim().toLowerCase().replace(/\s+/g, " ");
-        if (!command && !attachments.length && !pendingFiles.length) return;
+        if (!command && !scopedAttachments.length && !scopedPendingFiles.length) return;
         const candidates=suggestSlashCommands(text);
         if(candidates.length&&!candidates.some(item=>item.command===command)&&!['/draft','/pencil','/magic-pencil','/mcp'].includes(command)) {
           setDismissedCommands(null);setMessage('Choose a suggested slash command, then send.');return;
@@ -346,12 +409,12 @@ export function LiveAssistant() {
             if(command==='/monkeysee') {
               startMonkey(sendingJob);
               chat.postLocalExchange(text,'Monkey see is recording your actions inside X-Ray to a local background record. Work normally, then send /monkeydo to stop and review. Closing this panel keeps recording; switching projects stops it. Text entry, passwords and other applications are not recorded.');
-              if(fromDraft)useLiveAssistant.setState({draft:''});
+              if(fromDraft)useLiveAssistant.setState({draft:'',draftProjectId:sendingJob});
             } else {
               const recording=finishMonkey();
               if(!recording.events.length){setMessage('Recording stopped with no X-Ray actions. Use /monkeysee, demonstrate the workflow, then /monkeydo.');return;}
               const before=chat.latestReply();
-              const completed=await chat.send(monkeyReviewPrompt(recording),[],false,'',()=>{if(projectRef.current===sendingJob&&fromDraft)useLiveAssistant.setState({draft:''});},true);
+              const completed=await chat.send(monkeyReviewPrompt(recording),[],false,'',()=>{if(projectRef.current===sendingJob&&fromDraft)useLiveAssistant.setState({draft:'',draftProjectId:sendingJob});},true);
               if(projectRef.current===sendingJob&&completed){const review=chat.latestReply();if(review&&review!==before)updateMonkey({...recording,status:'review',review});}
             }
           } catch(e) {setMessage(e instanceof Error?e.message:String(e));}
@@ -364,7 +427,7 @@ export function LiveAssistant() {
           return;
         }
         if (
-          !attachments.length && !pendingFiles.length &&
+          !scopedAttachments.length && !scopedPendingFiles.length &&
           [
             "/mcp",
             "/capabilities",
@@ -378,20 +441,20 @@ export function LiveAssistant() {
         ) {
           await capabilities();
           if (projectRef.current !== sendingJob) return;
-          if (fromDraft) useLiveAssistant.setState({ draft: "" });
+          if (fromDraft) useLiveAssistant.setState({ draft: "", draftProjectId: sendingJob });
         } else {
           const handled = await handleDraftsmanChat(text);
           if (projectRef.current !== sendingJob) return;
           if (handled) {
-            if (fromDraft) useLiveAssistant.setState({ draft: "" });
+            if (fromDraft) useLiveAssistant.setState({ draft: "", draftProjectId: sendingJob });
             return;
           }
           setMessage("");
-          const sentDraft = draft;
+          const sentDraft = scopedDraft;
           // Pills and inline answers travel alone; pending attachments stay with the draft.
-          const sending = fromDraft ? attachments : [];
-          const documents = fromDraft ? pendingFiles : [];
-          const refs = fromDraft ? selectedNcc : [];
+          const sending = fromDraft ? scopedAttachments : [];
+          const documents = fromDraft ? scopedPendingFiles : [];
+          const refs = fromDraft ? scopedUi.nccReferences : [];
           const fileContext = (documents.length ? JSON.stringify({ files: documents, retrievalTool: 'read_assistant_file', evidence: 'unverified' }) : '') + (refs.length ? nccReferencePrompt(refs) : '');
           try {
             await chat.send(
@@ -400,25 +463,29 @@ export function LiveAssistant() {
               allowProjectEdits,
               fileContext,
               () => {
-                if (projectRef.current === sendingJob && fromDraft && useLiveAssistant.getState().draft === sentDraft) {
-                  useLiveAssistant.setState({ draft: "" });
-                  setAttachments([]); setPendingFiles([]);
-                  useLiveAssistant.setState({ nccReferences: [] });
+                if (attachmentSessionIsCurrent(sendingJob) && fromDraft && assistantUiForProject(useLiveAssistant.getState(), sendingJob).draft === sentDraft) {
+                  useLiveAssistant.setState({ draft: "", draftProjectId: sendingJob });
+                  updateAttachmentSession(sendingJob, (current) => ({
+                    ...current,
+                    attachments: [],
+                    pendingFiles: [],
+                  }));
+                  useLiveAssistant.setState({ nccReferences: [], draftProjectId: sendingJob });
                 }
               },
             );
           } catch (error) {
-            setMessage(error instanceof Error ? error.message : "Assistant could not start.");
+            if (attachmentSessionIsCurrent(sendingJob)) setMessage(error instanceof Error ? error.message : "Assistant could not start.");
           }
         }
       });
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "Assistant activity could not start.");
+      if (attachmentSessionIsCurrent(sendProjectId)) setMessage(error instanceof Error ? error.message : "Assistant activity could not start.");
     } finally {
       sendLock.current = false;
     }
   };
-  const sendMessage = () => sendText(draft);
+  const sendMessage = () => sendText(assistantUiForProject(useLiveAssistant.getState(), jobId).draft);
   /** Open the working canvas locally; no model request or project edit is needed. */
   const openCanvas = async () => {
     if (loading || chat.busy || switching) return;
@@ -455,6 +522,8 @@ export function LiveAssistant() {
   /** A chat image (tool or assistant output) becomes a pending "Reference" attachment. */
   const attachChatImage = (image: ChatImage) => {
     if (chat.busy || readingImages) return;
+    const imageProjectId = jobId;
+    if (!attachmentSessionIsCurrent(imageProjectId)) return;
     if (attachments.some((item) => item.data === image.data)) {
       setMessage("That image is already attached to your next message.");
       return;
@@ -464,20 +533,29 @@ export function LiveAssistant() {
       return;
     }
     const extension = image.mimeType === "image/png" ? "png" : image.mimeType === "image/webp" ? "webp" : "jpg";
-    setAttachments((previous) => [
-      ...previous,
-      { id: crypto.randomUUID(), name: `chat-image-${previous.length + 1}.${extension}`, kind: "Reference", mimeType: image.mimeType, data: image.data },
-    ]);
-    setMessage("Image attached as a reference for your next message.");
+    updateAttachmentSession(imageProjectId, (current) => ({
+      ...current,
+      attachments: [
+        ...current.attachments,
+        { id: crypto.randomUUID(), name: `chat-image-${current.attachments.length + 1}.${extension}`, kind: "Reference", mimeType: image.mimeType, data: image.data },
+      ],
+    }));
+    if (attachmentSessionIsCurrent(imageProjectId)) setMessage("Image attached as a reference for your next message.");
     followMessages.current = true;
   };
   /** Carries the work over: handover note first, then a fresh transcript (nothing sent until the next message). */
   const continueChat = async (sourceId?: string) => {
     if (chat.busy || readingImages || projectActivityBusy) return;
+    const continuingProjectId = jobId;
     try {
       await withProjectActivity(async () => {
         if (!await chat.continueInNewChat(sourceId)) return;
-        setAttachments([]); setPendingFiles([]);
+        if (!attachmentSessionIsCurrent(continuingProjectId)) return;
+        updateAttachmentSession(continuingProjectId, (current) => ({
+          ...current,
+          attachments: [],
+          pendingFiles: [],
+        }));
         setMenu(false);
         setDrawer(null);
         setMessage("Continued in a new chat. The handover above is context for the assistant; your draft is kept.");
@@ -503,6 +581,8 @@ export function LiveAssistant() {
     libraryOnly = false,
   ) => {
     if (!files?.length) return;
+    const uploadProjectId = jobId;
+    if (!attachmentSessionIsCurrent(uploadProjectId)) return;
     if (uploadLock.current || chat.busy || projectActivityBusy) {
       setMessage("Wait for the current upload or response, or stop the assistant first.");
       return;
@@ -511,40 +591,45 @@ export function LiveAssistant() {
     setReadingImages(true);
     try {
       await withProjectActivity(async () => {
-        const project = jobId;
-        if (files.length > MAX_ASSISTANT_FILES || (!libraryOnly && files.length + attachments.length + pendingFiles.length > MAX_ASSISTANT_FILES))
+        const scopedAssets = assistantAttachmentSessionForProject(attachmentSession, uploadProjectId);
+        if (files.length > MAX_ASSISTANT_FILES || (!libraryOnly && files.length + scopedAssets.attachments.length + scopedAssets.pendingFiles.length > MAX_ASSISTANT_FILES))
           throw Error("Choose up to 20 files per selection or message.");
         const added: ReferenceImage[] = [];
         const documents: AssistantFile[] = [];
         for (const file of Array.from(files)) {
           validateAssistantFile(file);
-          if (projectRef.current !== project) return;
+          if (!attachmentSessionIsCurrent(uploadProjectId)) return;
           setMessage(`Saving ${file.name}...`);
-          const stored = await storeAssistantFile(project, file, fraction => {
-            if (projectRef.current === project) setMessage(`Saving ${file.name} - ${Math.round(fraction * 100)}%`);
+          const stored = await storeAssistantFile(uploadProjectId, file, fraction => {
+            if (attachmentSessionIsCurrent(uploadProjectId)) setMessage(`Saving ${file.name} - ${Math.round(fraction * 100)}%`);
           });
-          if (projectRef.current !== project) return;
+          if (!attachmentSessionIsCurrent(uploadProjectId)) return;
           setFileRefresh(value => value + 1);
           if (/\.(png|jpe?g|webp)$/i.test(file.name)) {
             try { const preview = await attachmentImagePreview(file); added.push({ ...preview, id: stored.id, name: file.name, kind }); }
             catch { documents.push(stored); }
           } else documents.push(stored);
         }
-        if (projectRef.current !== project) return;
-        setReferences((previous) => [...previous, ...added].slice(-50));
-        if (!libraryOnly) setPendingFiles(previous => [...previous, ...documents]);
-        if (!libraryOnly) setAttachments((previous) => [...previous, ...added]);
-        setMessage(
-          libraryOnly
-            ? "Added to References. Choose Use in message when ready."
-            : "Files saved. Previews and selected pages are sent to the assistant; originals stay in Project files.",
-        );
+        if (!attachmentSessionIsCurrent(uploadProjectId)) return;
+        updateAttachmentSession(uploadProjectId, (current) => ({
+          ...current,
+          references: [...current.references, ...added].slice(-50),
+          pendingFiles: libraryOnly ? current.pendingFiles : [...current.pendingFiles, ...documents],
+          attachments: libraryOnly ? current.attachments : [...current.attachments, ...added],
+        }));
+        if (attachmentSessionIsCurrent(uploadProjectId)) {
+          setMessage(
+            libraryOnly
+              ? "Added to References. Choose Use in message when ready."
+              : "Files saved. Previews and selected pages are sent to the assistant; originals stay in Project files.",
+          );
+        }
       });
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "Image attachment failed.");
+      if (attachmentSessionIsCurrent(uploadProjectId)) setMessage(error instanceof Error ? error.message : "Image attachment failed.");
     } finally {
       uploadLock.current = false;
-      setReadingImages(false);
+      if (attachmentSessionIsCurrent(uploadProjectId)) setReadingImages(false);
     }
   };
   const chooseImages = (kind: ReferenceKind = "Reference", libraryOnly = false) => {
@@ -559,21 +644,27 @@ export function LiveAssistant() {
     followMessages.current = true;
   };
   const choosePrompt = (text: string) => {
-    useLiveAssistant.setState({ draft: text });
+    useLiveAssistant.setState({ draft: text, draftProjectId: jobId });
     setDrawer(null);
     setMenu(false);
     input.current?.focus();
   };
   const newChat = async () => {
     if (chat.busy || readingImages || projectActivityBusy) return;
+    const newChatProjectId = jobId;
     try {
       await withProjectActivity(async () => {
         if (!await chat.clear()) return;
-        setAttachments([]); setPendingFiles([]);
+        if (!attachmentSessionIsCurrent(newChatProjectId)) return;
+        updateAttachmentSession(newChatProjectId, (current) => ({
+          ...current,
+          attachments: [],
+          pendingFiles: [],
+        }));
         setMessage("");
         setMenu(false);
         setDrawer(null);
-        useLiveAssistant.setState({ draft: "", guide: false });
+        useLiveAssistant.setState({ draft: "", draftProjectId: jobId, guide: false });
         input.current?.focus();
       });
     }
@@ -638,6 +729,7 @@ export function LiveAssistant() {
       open: false,
       review: {
         id: crypto.randomUUID(),
+        projectId: jobId,
         documentId: binary.documentId,
         sha256: binary.sha256,
         page: sheet + 1,
@@ -647,6 +739,7 @@ export function LiveAssistant() {
     useStudio.getState().setPane("components");
   };
   const practice = async () => {
+    const practiceProjectId = jobId;
     setLoading(true);
     setMessage("");
     try {
@@ -658,7 +751,14 @@ export function LiveAssistant() {
         source: "web",
         takeoff: null,
       });
+      // Fetching and hashing are asynchronous. Do not turn an A-project request into an import
+      // under B merely because a project switch completed while the practice file was loading.
+      if (!assistantProjectScopeMatches(useStudio.getState(), practiceProjectId)) {
+        setMessage("The project changed while the practice plan was loading. It was not imported.");
+        return;
+      }
       await useStudio.getState().importPlan(imported);
+      if (!assistantProjectScopeMatches(useStudio.getState(), practiceProjectId)) return;
       useStudio.getState().setPane("measure");
       setMessage("Practice plan opened. Enter 6 m, then pick points A and B and lock the scale.");
     } catch (error) {
@@ -835,9 +935,13 @@ export function LiveAssistant() {
             else void sendText('/monkeydo');
           }} onSaved={()=>setFileRefresh(value=>value+1)}/>
           <AssistantFiles projectId={jobId} refresh={fileRefresh} disabled={chat.busy || readingImages || projectActivityBusy} onAttach={file => {
+            if (!attachmentSessionIsCurrent(jobId) || file.projectId !== jobId) return;
             if (pendingFiles.some(f => f.id === file.id)) return;
             if (pendingFiles.length + attachments.length >= MAX_ASSISTANT_FILES) { setMessage("Attach up to 20 files per message."); return; }
-            setPendingFiles(previous => [...previous, file]);
+            updateAttachmentSession(jobId, (current) => ({
+              ...current,
+              pendingFiles: [...current.pendingFiles, file],
+            }));
           }} />
           <div
             className="live-assistant-body"
@@ -871,9 +975,9 @@ export function LiveAssistant() {
               </div>
             )}
             {drawer === "ncc" && <NccLibrary initialTopic={nccTopic} onAttach={text => {
-              const current = useLiveAssistant.getState().draft;
+              const current = assistantUiForProject(useLiveAssistant.getState(), jobId).draft;
               if (current.length + text.length > 100000) { setMessage("The question is too long to add these references. Shorten it first; your draft is preserved."); return; }
-              useLiveAssistant.setState({ draft: current + text });
+              useLiveAssistant.setState({ draft: current + text, draftProjectId: jobId });
               setNccScope(false);
               setDrawer(null); setMessage("NCC references added. Write your question, then send when ready.");
               requestAnimationFrame(() => input.current?.focus());
@@ -995,12 +1099,11 @@ export function LiveAssistant() {
                         value={image.kind}
                         onChange={(e) => {
                           const kind = e.target.value as ReferenceKind;
-                          setReferences((previous) =>
-                            previous.map((v) => (v.id === image.id ? { ...v, kind } : v)),
-                          );
-                          setAttachments((previous) =>
-                            previous.map((v) => (v.id === image.id ? { ...v, kind } : v)),
-                          );
+                          updateAttachmentSession(jobId, (current) => ({
+                            ...current,
+                            references: current.references.map((v) => (v.id === image.id ? { ...v, kind } : v)),
+                            attachments: current.attachments.map((v) => (v.id === image.id ? { ...v, kind } : v)),
+                          }));
                         }}
                       >
                         {REFERENCE_KINDS.map((kind) => (
@@ -1016,8 +1119,11 @@ export function LiveAssistant() {
                             attachments.some((v) => v.id === image.id)
                           }
                           onClick={() => {
-                            setAttachments((previous) => [...previous, image]);
-                            setMessage("Reference attached to your next message.");
+                            updateAttachmentSession(jobId, (current) => ({
+                              ...current,
+                              attachments: [...current.attachments, image],
+                            }));
+                            if (attachmentSessionIsCurrent(jobId)) setMessage("Reference attached to your next message.");
                           }}
                         >
                           {attachments.some((v) => v.id === image.id)
@@ -1030,8 +1136,11 @@ export function LiveAssistant() {
                           aria-label={`Remove reference ${image.name}`}
                           disabled={chat.busy}
                           onClick={() => {
-                            setReferences((previous) => previous.filter((v) => v.id !== image.id));
-                            setAttachments((previous) => previous.filter((v) => v.id !== image.id));
+                            updateAttachmentSession(jobId, (current) => ({
+                              ...current,
+                              references: current.references.filter((v) => v.id !== image.id),
+                              attachments: current.attachments.filter((v) => v.id !== image.id),
+                            }));
                           }}
                         >
                           <X size={13} />
@@ -1230,9 +1339,9 @@ export function LiveAssistant() {
               }
             }}
           >
-            {!!selectedNcc.length && <div className="assistant-ncc-pending" aria-label="Selected NCC references">{selectedNcc.map(ref => <button className="assistant-pill" type="button" key={ref.id} title={ref.text} aria-label={`Remove NCC reference ${nccDocumentLabel(ref.documentName)}, PDF page ${ref.page}`} onClick={() => useLiveAssistant.setState({ nccReferences: selectedNcc.filter(item => item.id !== ref.id) })}><span>{nccDocumentLabel(ref.documentName)}</span> &middot; p. {ref.page} &times;</button>)}</div>}
+            {!!selectedNcc.length && <div className="assistant-ncc-pending" aria-label="Selected NCC references">{selectedNcc.map(ref => <button className="assistant-pill" type="button" key={ref.id} title={ref.text} aria-label={`Remove NCC reference ${nccDocumentLabel(ref.documentName)}, PDF page ${ref.page}`} onClick={() => useLiveAssistant.setState({ nccReferences: selectedNcc.filter(item => item.id !== ref.id), draftProjectId: jobId })}><span>{nccDocumentLabel(ref.documentName)}</span> &middot; p. {ref.page} &times;</button>)}</div>}
             {nccScope && <div className="assistant-file-pending"><button type="button" aria-label="Remove NCC search scope" onClick={() => setNccScope(false)}>NCC · search uploaded references ×</button></div>}
-            {!!pendingFiles.length && <div className="assistant-file-pending">{pendingFiles.map(file => <button type="button" key={file.id} aria-label={`Remove attached file ${file.name}`} onClick={() => setPendingFiles(items => items.filter(item => item.id !== file.id))}>{file.name} &middot; {(file.size / 1024 / 1024).toFixed(1)} MB &times;</button>)}</div>}
+            {!!pendingFiles.length && <div className="assistant-file-pending">{pendingFiles.map(file => <button type="button" key={file.id} aria-label={`Remove attached file ${file.name}`} onClick={() => updateAttachmentSession(jobId, (current) => ({ ...current, pendingFiles: current.pendingFiles.filter(item => item.id !== file.id) }))}>{file.name} &middot; {(file.size / 1024 / 1024).toFixed(1)} MB &times;</button>)}</div>}
             {!!attachments.length && (
               <div className="assistant-attachments">
                 {attachments.map((image, index) => (
@@ -1250,9 +1359,10 @@ export function LiveAssistant() {
                       className="live-assistant-icon"
                       disabled={chat.busy}
                       aria-label={`Remove attachment ${index + 1}`}
-                      onClick={() =>
-                        setAttachments((previous) => previous.filter((v) => v.id !== image.id))
-                      }
+                      onClick={() => updateAttachmentSession(jobId, (current) => ({
+                        ...current,
+                        attachments: current.attachments.filter((v) => v.id !== image.id),
+                      }))}
                     >
                       <X size={12} />
                     </button>
@@ -1288,7 +1398,7 @@ export function LiveAssistant() {
                   void sendMessage();
                 }
               }}
-              onChange={(event) => useLiveAssistant.setState({ draft: event.target.value })}
+              onChange={(event) => useLiveAssistant.setState({ draft: event.target.value, draftProjectId: jobId })}
             />
             <div className="live-assistant-compose-footer">
               <div className="assistant-add-root" ref={menuRoot}>

@@ -46,7 +46,7 @@ export function BackupRestoreReview({ backup }: { backup: ProjectBackup }) {
   return <section className="backup-restore-review" aria-label="Restore impact review" aria-busy={busy}>
     <h3>Review restoration</h3>
     <p>Check what this snapshot would replace and whether original files conflict with this device. This review does not change the editing workspace.</p>
-    <label className="restore-rate-option"><input type="checkbox" checked={includeRates} disabled={busy} onChange={e => { setIncludeRates(e.target.checked); setReview(null); }} />Restore shared reference rates from this snapshot (affects all projects)</label>
+    <label className="restore-rate-option"><input type="checkbox" checked={includeRates} disabled={busy} onChange={e => { setIncludeRates(e.target.checked); setReview(null); }} />Restore this project's reference rates from this snapshot</label>
     <div className="backup-actions">
       <button className="pill" disabled={busy} onClick={() => void inspect()}>{review ? "Recheck current workspace" : "Review restore impact"}</button>
       {review && <button className="pill" disabled={busy} onClick={() => void inspect(true)}>Start a fresh review</button>}

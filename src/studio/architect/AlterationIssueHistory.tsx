@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { type ArchitectProject } from "./model.ts";
 import {
   type AlterationIssueRecord,
@@ -7,39 +7,145 @@ import {
   type AlterationIssueComparison,
 } from "./alterationIssues.ts";
 import { exportAlterationIssueSetPdf } from "./alterationIssueExport.ts";
+import { useStudio } from "../store.ts";
 
 export type AlterationIssueHistoryProps = {
   project: ArchitectProject;
 };
+
+export type AlterationIssueDownloadOperation = {
+  projectId: string;
+  generation: number;
+};
+
+export type AlterationIssueDownloadScope = {
+  sync(projectId: string): void;
+  cancel(): void;
+  capture(): AlterationIssueDownloadOperation;
+  isCurrent(operation: AlterationIssueDownloadOperation): boolean;
+};
+
+/**
+ * An issued PDF is generated asynchronously.  Its result must stay bound to
+ * the project that started the request so a project switch cannot turn an old
+ * issue into a download or message in the newly opened workspace.
+ */
+export function createAlterationIssueDownloadScope(projectId: string): AlterationIssueDownloadScope {
+  let activeProjectId = projectId;
+  let generation = 0;
+  return {
+    sync(nextProjectId) {
+      if (activeProjectId === nextProjectId) return;
+      activeProjectId = nextProjectId;
+      generation += 1;
+    },
+    cancel() { generation += 1; },
+    capture() { return { projectId: activeProjectId, generation }; },
+    isCurrent(operation) {
+      return operation.projectId === activeProjectId && operation.generation === generation;
+    },
+  };
+}
+
+export function alterationIssueDownloadIsCurrent(
+  scope: AlterationIssueDownloadScope,
+  operation: AlterationIssueDownloadOperation,
+  mounted: boolean,
+  currentProjectId: string,
+): boolean {
+  return mounted && currentProjectId === operation.projectId && scope.isCurrent(operation);
+}
+
+type PdfGenerator = (project: ArchitectProject, issueId: string) => Promise<Uint8Array>;
+type ObjectUrlFactory = (blob: Blob) => string;
+type DownloadClick = (url: string, filename: string) => void;
+type ObjectUrlRevoke = (url: string) => void;
+
+/**
+ * The guard is deliberately repeated after the expensive PDF build and after
+ * object URL creation.  A completed request from an outgoing project is
+ * discarded before it can expose bytes through a browser download, or write a
+ * transient error into the successor project.
+ */
+export async function exportAlterationIssuePdfInScope(
+  scope: AlterationIssueDownloadScope,
+  operation: AlterationIssueDownloadOperation,
+  isMounted: () => boolean,
+  currentProjectId: () => string,
+  project: ArchitectProject,
+  issueId: string,
+  revision: string,
+  generatePdf: PdfGenerator,
+  createObjectUrl: ObjectUrlFactory,
+  clickDownload: DownloadClick,
+  revokeObjectUrl: ObjectUrlRevoke,
+  reportError: (error: unknown) => void,
+  scheduleRevoke: (callback: () => void) => void = callback => { setTimeout(callback, 1000); },
+): Promise<boolean> {
+  const current = () => alterationIssueDownloadIsCurrent(scope, operation, isMounted(), currentProjectId());
+  if (!current() || project.id !== operation.projectId) return false;
+  try {
+    const pdfBytes = await generatePdf(project, issueId);
+    if (!current()) return false;
+
+    const blob = new Blob([pdfBytes as Uint8Array<ArrayBuffer>], { type: "application/pdf" });
+    const url = createObjectUrl(blob);
+    if (!current()) {
+      revokeObjectUrl(url);
+      return false;
+    }
+
+    clickDownload(url, `alteration-issue-rev-${revision}-${project.id.replace(/[^a-zA-Z0-9_-]/g, "_")}.pdf`);
+    scheduleRevoke(() => revokeObjectUrl(url));
+    return current();
+  } catch (error) {
+    if (current()) reportError(error);
+    return false;
+  }
+}
 
 export function AlterationIssueHistory({ project }: AlterationIssueHistoryProps) {
   const issues = project.alterationIssues ?? [];
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
   const [downloadError, setDownloadError] = useState("");
   const [comparison, setComparison] = useState<AlterationIssueComparison | null>(null);
+  const mounted = useRef(true);
+  const scopeRef = useRef<AlterationIssueDownloadScope | null>(null);
+  const scope = scopeRef.current ?? (scopeRef.current = createAlterationIssueDownloadScope(project.id));
+  scope.sync(project.id);
+
+  useEffect(() => () => {
+    mounted.current = false;
+    scope.cancel();
+  }, [scope]);
 
   const handleDownloadPdf = async (issueId: string, revision: string) => {
+    const operation = scope.capture();
+    const current = () => alterationIssueDownloadIsCurrent(scope, operation, mounted.current, useStudio.getState().job.id);
+    if (!current()) return;
     setDownloadError("");
     setDownloadingId(issueId);
-    try {
-      const pdfBytes = await exportAlterationIssueSetPdf(project, issueId);
-      const blob = new Blob([pdfBytes as Uint8Array<ArrayBuffer>], { type: "application/pdf" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `alteration-issue-rev-${revision}-${project.id.replace(/[^a-zA-Z0-9_-]/g, "_")}.pdf`;
-      document.body.appendChild(a);
-      try {
-        a.click();
-      } finally {
-        a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
-      }
-    } catch (err) {
-      setDownloadError(err instanceof Error ? err.message : "PDF export failed.");
-    } finally {
-      setDownloadingId(null);
-    }
+    await exportAlterationIssuePdfInScope(
+      scope,
+      operation,
+      () => mounted.current,
+      () => useStudio.getState().job.id,
+      project,
+      issueId,
+      revision,
+      exportAlterationIssueSetPdf,
+      URL.createObjectURL,
+      (url, filename) => {
+        const anchor = document.createElement("a");
+        anchor.href = url;
+        anchor.download = filename;
+        document.body.appendChild(anchor);
+        try { anchor.click(); } finally { anchor.remove(); }
+      },
+      URL.revokeObjectURL,
+      error => setDownloadError(error instanceof Error ? error.message : "PDF export failed."),
+    );
+    if (current()) setDownloadingId(null);
   };
 
   const handleCompare = (baseline: AlterationIssueRecord, target: AlterationIssueRecord) => {

@@ -8,6 +8,7 @@ import { architectKey } from "./architect/persistence.ts";
 import { demonstration } from "./architect/model.ts";
 import { createSheetLifecycle, sheetLifecycleStorageKey, sheetSourceIdentity } from "./sheetLifecycle.ts";
 import { emptyPriceBookLibrary, priceBookKey } from "./pricing/priceBooks.ts";
+import { LEGACY_REFERENCE_PRICE_SHEET_KEY, referencePriceSheetKey } from "./pricing/referencePriceSheet.ts";
 import { BACKUP_FORMAT, backupDigest, encodeBackupBytes, emptyBackupRecords, type ProjectBackup } from "./projectBackup.ts";
 import { assessBackupRestore, type BackupRestoreReadPorts } from "./backupRestorePreflight.ts";
 
@@ -44,13 +45,24 @@ describe("read-only backup restore impact", () => {
     assert.equal(JSON.stringify([...f.raw]), before); assert.equal(await backupDigest(f.plans.get(`${f.target.id}:${f.plan.revision.id}`)!.bytes), planHash);
     assert(!f.reads.includes("unrelated-secret-key")); assert.match(result.fingerprint, /^[a-f0-9]{64}$/);
   });
-  it("preserves global reference rates by default and identifies explicitly requested global removal", async () => {
-    const f = await fixture(); f.raw.set("xray.price-sheet.v1", JSON.stringify({ currency: "AUD", rows: [] }));
+  it("preserves legacy global bytes and scopes explicitly requested reference rates to the snapshot project", async () => {
+    const f = await fixture();
+    const legacy = JSON.stringify({ currency: "AUD", rows: [{ id: "legacy", description: "Legacy global", unit: "each", rate: "1" }] });
+    const targetRates = JSON.stringify({ currency: "AUD", rows: [{ id: "target", description: "Target rate", unit: "m", rate: "2" }] });
+    f.raw.set(LEGACY_REFERENCE_PRICE_SHEET_KEY, legacy);
+    f.raw.set(referencePriceSheetKey(f.target.id), JSON.stringify({ currency: "USD", rows: [] }));
+    f.raw.set(referencePriceSheetKey(f.current.id), JSON.stringify({ currency: "NZD", rows: [] }));
+    f.backup.records.referenceRates = targetRates;
     const keep = await assessBackupRestore(f.backup, f.ports);
-    assert.equal(keep.rows.find(r => r.scope === "global")?.action, "preserve");
-    const remove = await assessBackupRestore(f.backup, f.ports, { restoreReferenceRates: true });
-    assert.equal(remove.rows.find(r => r.scope === "global")?.action, "remove");
-    assert.notEqual(keep.fingerprint, remove.fingerprint); assert(f.raw.has("xray.price-sheet.v1"));
+    const targetKey = referencePriceSheetKey(f.target.id);
+    assert.equal(keep.rows.find(r => r.key === targetKey)?.scope, "target-project");
+    assert.equal(keep.rows.find(r => r.key === targetKey)?.action, "preserve");
+    const replace = await assessBackupRestore(f.backup, f.ports, { restoreReferenceRates: true });
+    assert.equal(replace.rows.find(r => r.key === targetKey)?.action, "replace");
+    assert.notEqual(keep.fingerprint, replace.fingerprint);
+    assert.equal(f.raw.get(LEGACY_REFERENCE_PRICE_SHEET_KEY), legacy);
+    assert.equal(f.reads.includes(LEGACY_REFERENCE_PRICE_SHEET_KEY), false);
+    assert.equal(f.reads.includes(referencePriceSheetKey(f.current.id)), false);
   });
   it("shows target collisions and null-record removal without changing unrelated current-project modules", async () => {
     const f = await fixture();

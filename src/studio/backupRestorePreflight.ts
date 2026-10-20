@@ -9,6 +9,7 @@ import { takeoffKey } from "./construction/altitudeTakeoff.ts";
 import { trialKey } from "./construction/connectionTrial.ts";
 import { MATERIALS_DB } from "./projectMaterialsPersistence.ts";
 import { priceBookKey, parsePriceBookLibrary } from "./pricing/priceBooks.ts";
+import { referencePriceSheetKey } from "./pricing/referencePriceSheet.ts";
 import { sheetLifecycleStorageKey, sheetSourceIdentity, validateJobSheetMetadata } from "./sheetLifecycle.ts";
 import { PLAN_CONTENT_DB, PLAN_CONTENT_STORE, MAX_PLAN_BYTES, type ProjectStoredPlanContent } from "./documentContract.ts";
 import { PHOTO_CONTENT_DB, PHOTO_CONTENT_STORE, MAX_PHOTO_BYTES, type StoredPhotoContent } from "./evidence.ts";
@@ -40,7 +41,6 @@ type Target = Omit<RestoreImpactRow, "action" | "existing" | "incoming" | "messa
 type RawRead = { raw: string | null; digest: string | null; error: boolean };
 type AssetRead = { present: boolean; digest: string | null; metadata: string | null; error: boolean; currentMismatch: boolean };
 type Snapshot = { liveJob: string; raw: Map<string, RawRead>; assets: Map<string, AssetRead> };
-const REFERENCE_KEY = "xray.price-sheet.v1";
 const MAX_RECORD_BYTES = 30 * 1024 * 1024;
 const local = (key: string) => `localStorage:${key}`;
 const assetKey = (kind: "plan" | "photo", id: string, projectId?: string) =>
@@ -94,9 +94,10 @@ export async function assessBackupRestore(
   }
   if (capturedSheets === undefined) warnings.push("This package did not capture sheet organisation. Existing names, order and archive state cannot be reconstructed from it and would need to be explicitly preserved.");
   if (target.records.priceBooks === undefined) warnings.push("This package did not capture supplier price books or its priced worksheet. Those records are unsupported by this package and must not be silently cleared.");
-  put({ id: local(REFERENCE_KEY), label: "Device-wide reference rates", storage: "localStorage", key: REFERENCE_KEY, scope: "global", record: "referenceRates",
+  const referenceRatesKey = referencePriceSheetKey(target.job.id);
+  put({ id: local(referenceRatesKey), label: "Project reference rates", storage: "localStorage", key: referenceRatesKey, scope: "target-project", record: "referenceRates", owner: target.job,
     policy: options.restoreReferenceRates ? "compare" : "preserve", next: target.records.referenceRates });
-  warnings.push(options.restoreReferenceRates ? "Reference-rate replacement is selected for this impact review. These settings are shared by other projects on this device." : "Device-wide reference rates are preserved by default, even when the backup contains different rates.");
+  warnings.push(options.restoreReferenceRates ? "Project reference-rate replacement is selected for this impact review. It writes only the snapshot's project address." : "Project reference rates are preserved by default, even when the backup contains different rates.");
   warnings.push("Only supported per-project stores and source identities listed here are inspected. Separate construction-runtime jobs, model preferences and unknown/orphaned source records are outside this package.");
 
   const originals = new Map<string, { kind: "plan" | "photo"; id: string; name: string; incoming: boolean; expected: string | null;

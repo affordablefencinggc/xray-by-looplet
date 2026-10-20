@@ -1,10 +1,11 @@
 import {SiteImport} from "./SiteImport";
 import { useState, useSyncExternalStore } from "react";
 import { Bot, Camera, Download, Image as ImageIcon, Shield, Sliders } from "lucide-react";
-import { useStudio } from "./store";
+import { renderMaterialsForProject, useStudio } from "./store";
 import { latestModelView, recordedModelView, matchingModelView, recordModelView, subscribeModelViews, type ModelViewSnapshot } from "./modelViewSnapshot";
 import { McpChatDialog } from "./McpChatDialog";
-import { clearLatestRender, latestRenderMatchesProject, useLatestRender } from "./assistant/renderTool";
+import { activePlanForCurrentProject } from "./activePlanScope";
+import { clearLatestRender, currentRenderDisplayScope, latestRenderMatchesScope, storedArchitectDesignRevision, useLatestRender } from "./assistant/renderTool";
 
 const emptyView = () => null;
 const cameraSummary = (snapshot: ModelViewSnapshot) => `${snapshot.camera.projection} · position ${snapshot.camera.position.map(value => value.toFixed(2)).join(", ")} · zoom ${snapshot.camera.zoom.toFixed(2)}`;
@@ -13,18 +14,19 @@ export function RenderStudio() {
   const s = useStudio();
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [mcpOpen, setMcpOpen] = useState(false);
-  const materials = s.renderMaterials;
+  const materials = renderMaterialsForProject(s);
   const latest = useSyncExternalStore(subscribeModelViews, latestModelView, emptyView);
   const saved = useSyncExternalStore(subscribeModelViews, recordedModelView, emptyView);
-  const source = s.activePlanBinary;
-  const available = matchingModelView(latest, source?.documentId, source?.sha256);
-  const captured = matchingModelView(saved, source?.documentId, source?.sha256);
+  const source = activePlanForCurrentProject(s);
+  const available = matchingModelView(latest, s.job.id, source?.documentId, source?.sha256);
+  const captured = matchingModelView(saved, s.job.id, source?.documentId, source?.sha256);
   const latestRender = useLatestRender((state) => state.latest);
-  const renderMatches = latestRenderMatchesProject(latestRender, s.job.id, source?.sha256);
+  const renderScope = currentRenderDisplayScope(s, storedArchitectDesignRevision(s.job.id));
+  const renderMatches = renderScope !== null && latestRenderMatchesScope(latestRender, renderScope);
 
   const handleCaptureCamera = () => {
     if (!source || !available) return;
-    const view = recordModelView(source.documentId, source.sha256);
+    const view = recordModelView(s.job.id, source.documentId, source.sha256);
     setStatusMsg(`Model camera recorded: ${cameraSummary(view)}`);
   };
 
@@ -80,7 +82,7 @@ export function RenderStudio() {
       </div>
 
       <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-        <StatusCard label="Verified plan bytes" value={s.activePlanBinary ? "Ready" : "Missing"} note={s.activePlanBinary?.name ?? "Open a plan first"} />
+        <StatusCard label="Verified plan bytes" value={source ? "Ready" : "Missing"} note={source?.name ?? "Open a plan first"} />
         <StatusCard label="Selected sheet" value={`Sheet ${s.sheet + 1}`} note="Local workbench selection" />
         <StatusCard label="Camera brief" value={captured ? "Recorded" : "Not recorded"} note={captured ? cameraSummary(captured) : "Visit Model with this source, then record its camera"} />
         <StatusCard label="Image renderer" value={renderMatches && latestRender ? "AI visualisation via assistant" : "Unavailable"} note={renderMatches && latestRender ? `${latestRender.model} · ${new Date(latestRender.at).toLocaleTimeString()} · session memory only` : "No image renderer is implemented on this page"} />
@@ -116,7 +118,7 @@ export function RenderStudio() {
         <section className="flex min-h-[260px] flex-col rounded-2xl border border-line bg-card p-3.5" aria-label="Latest AI render">
           <div className="flex items-center justify-between border-b border-line pb-2 font-mono text-[11px]">
             <span className="uppercase tracking-wider text-muted">Latest AI render</span>
-            <span className={renderMatches ? "text-blue" : "text-muted"}>{renderMatches ? "AI VISUALISATION" : latestRender ? "OTHER PROJECT" : "NONE"}</span>
+            <span className={renderMatches ? "text-blue" : "text-muted"}>{renderMatches ? "AI VISUALISATION" : latestRender ? "STALE SCOPE" : "NONE"}</span>
           </div>
           {latestRender && renderMatches ? (
             <div className="mt-2 flex flex-1 flex-col gap-2">
@@ -142,8 +144,8 @@ export function RenderStudio() {
           ) : (
             <div className="mt-2 flex flex-1 flex-col items-center justify-center rounded-xl border border-line bg-paper p-6 text-center">
               <Shield className="mb-2 size-9 text-muted" />
-              <div className="text-sm font-medium text-ink">{latestRender ? "Last render belongs to another project or source" : "No AI render in this session"}</div>
-              <p className="mt-1 max-w-sm text-xs text-muted">{latestRender ? "It is kept in session memory only. Discard it or reopen the project it was generated for." : "This page exports a camera and appearance brief and does not create an image. With a Model or Sketch 3D view open, the assistant can generate an AI visualisation here when the operator has enabled the Gemini image model."}</p>
+              <div className="text-sm font-medium text-ink">{latestRender ? "Last render is from another project, drawing, sheet or design revision" : "No AI render in this session"}</div>
+              <p className="mt-1 max-w-sm text-xs text-muted">{latestRender ? "It is kept in session memory only. Discard it or restore the exact project, drawing, sheet and design revision that produced it." : "This page exports a camera and appearance brief and does not create an image. With a Model or Sketch 3D view open, the assistant can generate an AI visualisation here when the operator has enabled the Gemini image model."}</p>
               {latestRender && <button type="button" className="pill mt-3" onClick={() => { clearLatestRender(); setStatusMsg("AI render discarded from session memory."); }}>Discard</button>}
             </div>
           )}

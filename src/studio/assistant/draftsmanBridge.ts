@@ -92,14 +92,69 @@ export type DraftsmanController = {
   getModelInfo(): { id: string; title: string; meshCount: number } | null;
 };
 
-let activeController: { token: symbol; controller: DraftsmanController } | null = null;
+/**
+ * The controller is a browser-global bridge, so its owner must be explicit. A copied
+ * project can legitimately have the same source document ID and SHA-256; projectId
+ * remains part of every controller identity.
+ */
+export type DraftsmanScope = Readonly<{
+  projectId: string;
+  documentId: string | null;
+  sourceSha256: string | null;
+  sceneId: string;
+  sceneSha256: string;
+}>;
 
-export const hasDraftsmanController = () => activeController !== null;
+/** The assistant can derive the active project/source boundary, while the mounted viewer owns scene identity. */
+export type DraftsmanScopeExpectation = Readonly<Pick<DraftsmanScope, "projectId" | "documentId" | "sourceSha256">>;
+
+type ActiveDraftsmanController = {
+  token: symbol;
+  scope: DraftsmanScope;
+  controller: DraftsmanController;
+  isCurrent(): boolean;
+};
+
+let activeController: ActiveDraftsmanController | null = null;
+
+function scopeMatches(scope: DraftsmanScope, expected: DraftsmanScopeExpectation): boolean {
+  return scope.projectId === expected.projectId &&
+    scope.documentId === expected.documentId &&
+    scope.sourceSha256 === expected.sourceSha256;
+}
+
+function isCurrent(entry: ActiveDraftsmanController): boolean {
+  try {
+    return entry.isCurrent();
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Resolve a controller only while its owning viewer still matches the active project,
+ * source and scene. A stale registration is discarded rather than left for a later call.
+ */
+function currentController(expected?: DraftsmanScopeExpectation): ActiveDraftsmanController | null {
+  const current = activeController;
+  if (!current) return null;
+  if (!isCurrent(current)) {
+    if (activeController?.token === current.token) activeController = null;
+    return null;
+  }
+  return expected && !scopeMatches(current.scope, expected) ? null : current;
+}
+
+export const hasDraftsmanController = (expected?: DraftsmanScopeExpectation) => currentController(expected) !== null;
 
 /** The mounted 3D building viewer owns registration and drives the real draftsman lifecycle. */
-export function registerDraftsmanController(controller: DraftsmanController): () => void {
+export function registerDraftsmanController(
+  scope: DraftsmanScope,
+  controller: DraftsmanController,
+  isCurrentScope: () => boolean,
+): () => void {
   const token = Symbol("draftsman-controller");
-  activeController = { token, controller };
+  activeController = { token, scope, controller, isCurrent: isCurrentScope };
   if (typeof window !== "undefined") {
     window.dispatchEvent(new CustomEvent("xray:draftsman-controller-ready"));
   }
@@ -108,14 +163,27 @@ export function registerDraftsmanController(controller: DraftsmanController): ()
   };
 }
 
-export async function requestDraftsmanTool(action: DraftsmanAction, input?: unknown): Promise<unknown> {
-  const current = activeController;
+export async function requestDraftsmanTool(
+  action: DraftsmanAction,
+  input?: unknown,
+  expected?: DraftsmanScopeExpectation,
+): Promise<unknown> {
+  const current = currentController(expected);
   if (!current) {
-    throw Error("3D model viewer is not currently active. Open the 3D viewer (Model pane) to use the Magic Pencil draftsman.");
+    throw Error(expected
+      ? "The active project, drawing or model changed. Open the current Model viewer and try the Magic Pencil action again."
+      : "3D model viewer is not currently active. Open the 3D viewer (Model pane) to use the Magic Pencil draftsman.");
   }
   const payload = typeof input === "object" && input !== null ? { ...input, action } : { action };
   const parsed = draftsmanControlSchema.parse(payload);
   const status = await current.controller.control(parsed);
+  // A project/source/scene switch can happen while a controller action awaits. Do not
+  // return A's telemetry as B's result, and clear the stale controller if it remains.
+  const stillCurrent = isCurrent(current);
+  if (activeController?.token !== current.token || !stillCurrent || (expected && !scopeMatches(current.scope, expected))) {
+    if (activeController?.token === current.token && !stillCurrent) activeController = null;
+    throw Error("The active project, drawing or model changed while controlling the Magic Pencil. Open the current Model viewer and try again.");
+  }
   const modelInfo = current.controller.getModelInfo();
   return {
     model: modelInfo,

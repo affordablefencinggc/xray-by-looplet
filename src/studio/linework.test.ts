@@ -1,9 +1,11 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import { readFileSync } from "node:fs";
 import {
   buildLineIndex, constrainAngle, emptyLinework, resolveLinePoint, sanitizeLinework,
   segmentIntersection, snapToLinework, MAX_SEGMENTS, type Linework,
 } from "./linework.ts";
+import { lineworkKey, lineworkSourceScope, lineworkSourceScopeMatches } from "./lineworkSource.ts";
 
 const near = (a: number, b: number, eps = 1e-9) => assert.ok(Math.abs(a - b) <= eps, `${a} vs ${b}`);
 
@@ -14,6 +16,66 @@ const box: Linework = {
   truncated: false,
 };
 const index = buildLineIndex(box);
+const lineworkProviderSource = readFileSync(new URL("./LineworkProvider.tsx", import.meta.url), "utf8");
+
+describe("linework project source scope", () => {
+  const sourceSha256 = "a".repeat(64);
+  const documentId = "synthetic-shared-document";
+  const binary = { documentId, sha256: sourceSha256, kind: "pdf" };
+  const projectA = {
+    job: {
+      id: "synthetic-project-a",
+      activeDocumentId: documentId,
+      documents: [{ id: documentId, sha256: sourceSha256, kind: "pdf" }],
+    },
+    activePlanProjectId: "synthetic-project-a",
+    activePlanBinary: binary,
+  };
+
+  it("uses a different in-memory key for copied project sources", () => {
+    assert.notEqual(
+      lineworkKey("synthetic-project-a", documentId, sourceSha256, 0),
+      lineworkKey("synthetic-project-b", documentId, sourceSha256, 0),
+    );
+  });
+
+  it("does not accept Project A bytes after Project B becomes active", () => {
+    const scopeA = lineworkSourceScope(projectA);
+    assert.deepEqual(scopeA, { projectId: "synthetic-project-a", documentId, sourceSha256 });
+    const projectBWithABytes = {
+      ...projectA,
+      job: { ...projectA.job, id: "synthetic-project-b" },
+    };
+    assert.equal(lineworkSourceScope(projectBWithABytes), null);
+    assert.equal(lineworkSourceScopeMatches(projectBWithABytes, scopeA!), false);
+  });
+
+  it("requires the active document and its exact source revision as well as project ownership", () => {
+    const scopeA = lineworkSourceScope(projectA)!;
+    assert.equal(
+      lineworkSourceScope({ ...projectA, job: { ...projectA.job, activeDocumentId: "other-document" } }),
+      null,
+    );
+    assert.equal(
+      lineworkSourceScope({
+        ...projectA,
+        activePlanBinary: { ...binary, sha256: "b".repeat(64) },
+      }),
+      null,
+    );
+    assert.equal(lineworkSourceScopeMatches(projectA, scopeA), true);
+  });
+
+  it("uses the project source gate before loading and before accepting PDF results", () => {
+    assert.match(lineworkProviderSource, /lineworkSourceScope\(\{ job, activePlanProjectId, activePlanBinary \}\)/);
+    assert.match(
+      lineworkProviderSource,
+      /lineworkKey\(sourceScope\.projectId, sourceScope\.documentId, sourceScope\.sourceSha256, sheet\)/,
+    );
+    const rechecks = lineworkProviderSource.match(/lineworkSourceScopeMatches\(useStudio\.getState\(\), sourceScope\)/g) ?? [];
+    assert.equal(rechecks.length, 1, "one shared current-source guard must protect every settled result path");
+  });
+});
 
 describe("snapping to linework", () => {
   it("snaps to an endpoint", () => {

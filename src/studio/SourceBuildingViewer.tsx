@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { Box, Download, Expand, Layers, MousePointer2, Pencil, ScanLine, X, ZoomIn, ZoomOut } from "lucide-react";
 import { useStudio } from "./store";
 import { inspectPlanBytes } from "./documents";
+import { activePlanForCurrentProject } from "./activePlanScope";
 import {
   BUILDING_CATALOG,
   ROOF_CATEGORIES,
@@ -28,17 +29,20 @@ import { createWalkDoors, type WalkDoorState } from "./WalkDoors";
 import { WalkDoorPrompt } from "./WalkDoorPrompt";
 import { prepareSourceWalkDoors } from "./sourceWalkDoors";
 import { createFirstPersonArm } from "./FirstPersonArm";
-import { publishModelView } from "./modelViewSnapshot";
+import { publishModelView, viewerSessionOptionsKey } from "./modelViewSnapshot";
 import {
   DEFAULT_APPEARANCE,
   MODEL_PALETTES,
+  appearanceForCurrentProject,
+  appearanceSessionIsCurrent,
   loadAppearance,
   saveAppearance,
   type BuildingAppearance,
+  type ProjectAppearanceSession,
 } from "./buildingAppearance";
 import { createMagicPencilDraftsman, type DraftsmanStatus } from "./MagicPencilDraftsman";
 import { DraftsmanControlDock } from "./DraftsmanControlDock";
-import { registerDraftsmanController } from "./assistant/draftsmanBridge";
+import { registerDraftsmanController, type DraftsmanScope } from "./assistant/draftsmanBridge";
 import { LiveWireframeViewer } from "./LiveWireframeViewer";
 import { currentModelKind, supportsLiveTraceSource } from "./liveWireframe";
 import { AdjustableTopRow } from "./AdjustableTopRow";
@@ -91,7 +95,7 @@ function createBuildingScene(
   onSelect: (id: string | null) => void,
   onError: (message: string) => void,
   onScopeZoom: (zoom: number) => void,
-  binding: { documentId: string; sceneId: string; sceneSha256: string },
+  binding: { projectId: string; documentId: string; sceneId: string; sceneSha256: string },
   onNavigation: (mode: NavigationMode) => void,
   onCapture: (capture: "locked" | "drag" | null) => void,
   onDoor: (state: WalkDoorState | null) => void,
@@ -734,7 +738,13 @@ function createBuildingScene(
 }
 
 export function SourceBuildingViewer() {
-  const job = useStudio(s => s.job), binary = useStudio(s => s.activePlanBinary);
+  const job = useStudio(s => s.job);
+  const activePlanProjectId = useStudio(s => s.activePlanProjectId);
+  const activePlanBinary = useStudio(s => s.activePlanBinary);
+  // A copied project can intentionally have the same source document and
+  // SHA-256. Do not let the outgoing project's loaded bytes reach either the
+  // live tracer or a prepared-model verification while that handoff settles.
+  const binary = activePlanForCurrentProject({ job, activePlanProjectId, activePlanBinary });
   const sheet = useStudio(s => s.sheet), documentError = useStudio(s => s.documentError);
   const hydrated = useStudio(s => s.persistenceHydrated), blocked = useStudio(s => s.persistenceRecoveryBlocked);
   const designed = useStudio(s => s.designedBuilding), scope = useStudio(s => s.designedBuildingScope);
@@ -790,6 +800,13 @@ export function SourceBuildingViewer() {
 }
 
 function CatalogBuildingViewer({ useDesigned }: { useDesigned: boolean }) {
+  const job = useStudio((s) => s.job);
+  const activePlanProjectId = useStudio((s) => s.activePlanProjectId);
+  const activePlanBinary = useStudio((s) => s.activePlanBinary);
+  const pageIndex = useStudio((s) => s.sheet),
+    activeDocument = useStudio((s) => s.job.documents.find((d) => d.id === s.job.activeDocumentId));
+  const documentError = useStudio((s) => s.documentError);
+  const binary = activePlanForCurrentProject({ job, activePlanProjectId, activePlanBinary });
   const controlDock = useRef<HTMLDivElement>(null);
   const [navigationMode, setNavigationMode] = useState<NavigationMode>("orbit");
   const [navigationCapture, setNavigationCapture] = useState<"locked" | "drag" | null>(null);
@@ -808,31 +825,61 @@ function CatalogBuildingViewer({ useDesigned }: { useDesigned: boolean }) {
     window.addEventListener("keydown", escape, true);
     return () => window.removeEventListener("keydown", escape, true);
   }, []);
-  const [appearance, setAppearance] = useState<BuildingAppearance>({ ...DEFAULT_APPEARANCE }),
-    [appearanceLoaded, setAppearanceLoaded] = useState(false),
-    [preferenceWarning, setPreferenceWarning] = useState<string | null>(null),
+  const [appearanceSession, setAppearanceSession] = useState<ProjectAppearanceSession>(
+      () => ({ projectId: job.id, value: { ...DEFAULT_APPEARANCE }, loaded: false }),
+    ),
+    [appearanceWarning, setAppearanceWarning] = useState<{ projectId: string; value: string | null }>(
+      () => ({ projectId: job.id, value: null }),
+    ),
     [sceneDigest, setSceneDigest] = useState("");
+  // A render for Project B must never briefly reuse Project A's palette while
+  // B's local preference record loads. Deriving by the owning project makes
+  // the transition fail closed to the neutral baseline.
+  const appearance = appearanceForCurrentProject(appearanceSession, job.id);
+  const appearanceLoaded = appearanceSessionIsCurrent(appearanceSession, job.id);
+  const preferenceWarning = appearanceWarning.projectId === job.id ? appearanceWarning.value : null;
+  const setAppearance = (value: BuildingAppearance) => {
+    const projectId = job.id;
+    setAppearanceSession((current) => current.projectId === projectId
+      ? { projectId, value, loaded: true }
+      : current);
+  };
   useEffect(() => {
+    let active = true;
+    const projectId = job.id;
+    setAppearanceSession({ projectId, value: { ...DEFAULT_APPEARANCE }, loaded: false });
+    setAppearanceWarning({ projectId, value: null });
     try {
-      setAppearance(loadAppearance(window.localStorage));
+      const value = loadAppearance(window.localStorage, projectId);
+      if (active) setAppearanceSession({ projectId, value, loaded: true });
     } catch {
-      setPreferenceWarning("Appearance preferences are unavailable in this browser.");
+      if (active)
+        setAppearanceWarning({ projectId, value: "Appearance preferences are unavailable in this browser." });
     }
-    setAppearanceLoaded(true);
-  }, []);
+    return () => { active = false; };
+  }, [job.id]);
   useEffect(() => {
-    if (!appearanceLoaded) return;
+    if (!appearanceLoaded || appearanceSession.projectId !== job.id) return;
+    const projectId = appearanceSession.projectId;
     try {
-      saveAppearance(window.localStorage, appearance);
-      setPreferenceWarning(null);
+      saveAppearance(window.localStorage, projectId, appearanceSession.value);
+      if (useStudio.getState().job.id === projectId)
+        setAppearanceWarning({ projectId, value: null });
     } catch {
-      setPreferenceWarning("Appearance works here, but these settings could not be saved.");
+      if (useStudio.getState().job.id === projectId)
+        setAppearanceWarning({ projectId, value: "Appearance works here, but these settings could not be saved." });
     }
-  }, [appearance, appearanceLoaded]);
-  const pageIndex = useStudio((s) => s.sheet),
-    activeDocument = useStudio((s) => s.job.documents.find((d) => d.id === s.job.activeDocumentId));
-  const documentError = useStudio((s) => s.documentError);
-  const binary = useStudio((s) => s.activePlanBinary),
+  }, [appearanceSession, appearanceLoaded, job.id]);
+  const savedDesignedBuilding = useStudio((s) => s.designedBuilding);
+  const designedBuilding = useDesigned ? savedDesignedBuilding : null;
+  const designed = designedBuilding !== null;
+  const initialConfig = BUILDING_CATALOG.find((entry) => entry.sha256 === binary?.sha256) ?? BUILDING_CATALOG[0];
+  const initialOptionsScope = viewerSessionOptionsKey(
+    job.id,
+    designed ? "designed" : binary?.documentId ?? `catalog:${initialConfig.id}`,
+    designed ? designedBuilding.source.sha256 : binary?.sha256 ?? initialConfig.sha256,
+  );
+  const
     hydrated = useStudio((s) => s.persistenceHydrated),
     [model, setModel] = useState<SourceBuilding | null>(null),
     [error, setError] = useState<string | null>(null),
@@ -844,7 +891,7 @@ function CatalogBuildingViewer({ useDesigned }: { useDesigned: boolean }) {
     [compareSource, setCompareSource] = useState(false),
     [options, setOptions] = useState<ViewOptions>(
       () =>
-        sessionViewOptions.get(binary?.sha256 ?? "") ?? {
+        sessionViewOptions.get(initialOptionsScope) ?? {
           wireframe: false,
           roof: true,
           cutaway: false,
@@ -853,16 +900,20 @@ function CatalogBuildingViewer({ useDesigned }: { useDesigned: boolean }) {
           level: "all",
         },
     );
-  useEffect(() => {
-    if (binary) sessionViewOptions.set(binary.sha256, options);
-  }, [binary, options]);
   const [chosen, setChosen] = useState<string>(() => BUILDING_CATALOG.find(c => c.sha256 === binary?.sha256)?.id ?? BUILDING_CATALOG[0].id);
   const config = BUILDING_CATALOG.find((c) => c.id === chosen)!;
   const sourceUrl = "sourceUrl" in config ? config.sourceUrl : undefined;
   // [SC-21 designed model] begin
-  const savedDesignedBuilding = useStudio((s) => s.designedBuilding), designedBuilding = useDesigned ? savedDesignedBuilding : null, designed = designedBuilding !== null,
-    modelTitle = designed ? "Designed model" : config.title;
+  const modelTitle = designed ? "Designed model" : config.title;
   // [SC-21 designed model] end
+  const optionsScope = viewerSessionOptionsKey(
+    job.id,
+    designed ? "designed" : binary?.documentId ?? `catalog:${config.id}`,
+    designed ? designedBuilding.source.sha256 : binary?.sha256 ?? config.sha256,
+  );
+  useEffect(() => {
+    sessionViewOptions.set(optionsScope, options);
+  }, [optionsScope, options]);
   const [verifiedBytes, setVerifiedBytes] = useState<Uint8Array | null>(null);
   const [draftsmanActive, setDraftsmanActive] = useState(false);
   const [draftsmanStatus, setDraftsmanStatus] = useState<DraftsmanStatus | null>(null);
@@ -902,6 +953,17 @@ function CatalogBuildingViewer({ useDesigned }: { useDesigned: boolean }) {
   }, [binary?.sha256]);
   const host = useRef<HTMLDivElement>(null),
     api = useRef<SceneApi | null>(null);
+  const draftsmanScopeRef = useRef<DraftsmanScope | null>(null);
+  const draftsmanScope = useMemo<DraftsmanScope | null>(() => sceneDigest ? {
+    projectId: job.id,
+    documentId: job.activeDocumentId,
+    sourceSha256: binary?.sha256 ?? null,
+    sceneId: designed ? "designed" : config.id,
+    sceneSha256: sceneDigest,
+  } : null, [job.id, job.activeDocumentId, binary?.sha256, designed, config.id, sceneDigest]);
+  // Update during render so a previous viewer is unavailable through the bridge
+  // before React gets to the cleanup/re-registration effect.
+  draftsmanScopeRef.current = draftsmanScope;
   useEffect(() => {
     const abort = new AbortController();
     setModel(null);
@@ -968,7 +1030,7 @@ function CatalogBuildingViewer({ useDesigned }: { useDesigned: boolean }) {
         setSelected,
         setError,
         (zoom) => setScopeOptions((value) => ({ ...value, zoom })),
-        designed ? { documentId: "designed", sceneId: "designed", sceneSha256: sceneDigest } : { documentId: binary?.documentId ?? config.id, sceneId: config.id, sceneSha256: sceneDigest }, // [SC-21 designed model]
+        designed ? { projectId: job.id, documentId: "designed", sceneId: "designed", sceneSha256: sceneDigest } : { projectId: job.id, documentId: binary?.documentId ?? config.id, sceneId: config.id, sceneSha256: sceneDigest }, // [SC-21 designed model]
         setNavigationMode,
         setNavigationCapture,
         setDoorState,
@@ -981,7 +1043,7 @@ function CatalogBuildingViewer({ useDesigned }: { useDesigned: boolean }) {
       api.current?.dispose();
       api.current = null;
     };
-  }, [model, matched, previewMode, binary?.documentId, sceneDigest, config.id, designed]); // [SC-21 designed model]
+  }, [model, matched, previewMode, job.id, binary?.documentId, sceneDigest, config.id, designed]); // [SC-21 designed model]
   // [SC-21 designed model] begin: a designed scene mounts without a match, so re-apply view state per model.
   useEffect(() => api.current?.options(options), [options, matched, previewMode, model]);
   useEffect(() => api.current?.appearance(appearance), [appearance, matched, previewMode, model]);
@@ -989,7 +1051,9 @@ function CatalogBuildingViewer({ useDesigned }: { useDesigned: boolean }) {
   // [SC-21 designed model] end
 
   useEffect(() => {
-    const unregister = registerDraftsmanController({
+    if (!draftsmanScope) return;
+    const registeredScope = draftsmanScope;
+    const unregister = registerDraftsmanController(registeredScope, {
       control: async (input) => {
         if (!previewMode && !matched && !designed) { // [SC-21 designed model]
           throw Error("Open the model preview or its matching source before using drawing playback.");
@@ -1090,9 +1154,27 @@ function CatalogBuildingViewer({ useDesigned }: { useDesigned: boolean }) {
         title: modelTitle, // [SC-21 designed model]
         meshCount: model?.objects.length ?? 0,
       }),
+    }, () => {
+      const currentScope = draftsmanScopeRef.current;
+      if (!currentScope || currentScope.projectId !== registeredScope.projectId ||
+          currentScope.documentId !== registeredScope.documentId ||
+          currentScope.sourceSha256 !== registeredScope.sourceSha256 ||
+          currentScope.sceneId !== registeredScope.sceneId ||
+          currentScope.sceneSha256 !== registeredScope.sceneSha256) return false;
+      const current = useStudio.getState();
+      if (current.job.id !== registeredScope.projectId || current.job.activeDocumentId !== registeredScope.documentId) return false;
+      if (current.activePlanBinary && current.activePlanProjectId !== registeredScope.projectId) return false;
+      const sourceSha256 = current.activePlanProjectId === registeredScope.projectId
+        ? current.activePlanBinary?.sha256 ?? null
+        : null;
+      if (sourceSha256 !== registeredScope.sourceSha256) return false;
+      return registeredScope.sceneId !== "designed" || Boolean(
+        current.designedBuilding && current.designedBuilding.source.sha256 === registeredScope.sceneSha256 &&
+        isDesignedBuildingCurrent(current.designedBuildingScope, current.job.id, current.job.activeDocumentId, sourceSha256),
+      );
     });
     return unregister;
-  }, [previewMode, matched, draftsmanActive, config.id, modelTitle, designed, model?.objects.length]); // [SC-21 designed model]
+  }, [previewMode, matched, draftsmanActive, config.id, modelTitle, designed, model?.objects.length, draftsmanScope]); // [SC-21 designed model]
 
 
   useEffect(() => {
@@ -1148,7 +1230,8 @@ function CatalogBuildingViewer({ useDesigned }: { useDesigned: boolean }) {
   }, [selected, matched]);
   async function openSource() {
     if (!model) return;
-    const previousBinary = useStudio.getState().activePlanBinary;
+    const previousBinary = binary;
+    const previousProjectId = job.id;
     setLoading(true);
     setError(null);
     try {
@@ -1162,9 +1245,13 @@ function CatalogBuildingViewer({ useDesigned }: { useDesigned: boolean }) {
       });
       if (!(await sourceBytesMatch(model, imported.binary.bytes, imported.binary.sha256)))
         throw Error("The original PDF does not match this reconstruction. Nothing was imported.");
-      if (useStudio.getState().activePlanBinary !== previousBinary)
+      const current = useStudio.getState();
+      if (
+        current.job.id !== previousProjectId ||
+        activePlanForCurrentProject(current) !== previousBinary
+      )
         throw Error(
-          "A different plan was opened while this source was loading. The newer plan was preserved.",
+          "The active project changed while this source was loading. The newer project was preserved.",
         );
       await useStudio.getState().importPlan(imported);
       useStudio.getState().setPane("model");
@@ -1369,7 +1456,7 @@ function CatalogBuildingViewer({ useDesigned }: { useDesigned: boolean }) {
           <div className={`building-comparison${compareSource && binary ? ' is-comparing' : ''}`}>
           {compareSource && binary && <section className="building-source-comparison" aria-label="Source sheet beside model">
             <header><strong>Original sheet</strong><label>Sheet <select aria-label="Comparison source sheet" value={pageIndex} onChange={event => useStudio.getState().setSheet(Number(event.target.value))}>{Array.from({length: activeDocument?.pageCount ?? 1}, (_, index) => <option key={index} value={index}>{index + 1}</option>)}</select></label></header>
-            <button type="button" onClick={() => useLiveAssistant.setState({open:true, draft:`Read the active imported source ${binary.name}, document ID ${binary.documentId}, page ${pageIndex + 1}, using read_assistant_file. Draw an editable draft from that sheet with draw_architect_elements, preserving my existing design. Use a separate named level for the draft. Read the source before drawing; do not substitute a catalog reconstruction. Clearly identify inferred geometry and missing dimensions, then show the result in the wireframe model viewer.`})}>Ask assistant to draw this sheet</button>
+            <button type="button" onClick={() => useLiveAssistant.setState({open:true, draftProjectId: job.id, draft:`Read the active imported source ${binary.name}, document ID ${binary.documentId}, page ${pageIndex + 1}, using read_assistant_file. Draw an editable draft from that sheet with draw_architect_elements, preserving my existing design. Use a separate named level for the draft. Read the source before drawing; do not substitute a catalog reconstruction. Clearly identify inferred geometry and missing dimensions, then show the result in the wireframe model viewer.`})}>Ask assistant to draw this sheet</button>
             <DocumentPreview binary={binary} pageIndex={pageIndex} pageCount={activeDocument?.pageCount} className="building-comparison-document" />
           </section>}
           <div className="building-stage">

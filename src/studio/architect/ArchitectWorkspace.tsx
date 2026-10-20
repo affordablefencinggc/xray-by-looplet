@@ -110,6 +110,19 @@ function loadBrowserArchitect(jobId: string): ArchitectSession {
       error: "Saved design storage is unavailable. Editing and autosave are blocked. " + (error instanceof Error ? error.message : String(error)) };
   }
 }
+
+/**
+ * A workspace render may receive a new Studio job before its project-scoped
+ * browser session has been restored. Never treat the prior session as content
+ * for the new job during that transition.
+ */
+export function architectSessionForJob<T extends { value: { id: string } }>(
+  session: T | null | undefined,
+  jobId: string,
+): T | null {
+  return session && session.value.id === jobId ? session : null;
+}
+
 export function ArchitectWorkspace() {
   const { confirmDesign, confirmation } = useDesignConfirmation();
   const jobId = useStudio((s) => s.job.id),
@@ -149,9 +162,31 @@ export function ArchitectWorkspace() {
     redo = useRef<ArchitectProject[]>([]),
     sessionRef = useRef(session);
   sessionRef.current = session;
-  const p = session.value;
+  const activeSession = architectSessionForJob(session, jobId);
+  // The fallback keeps pre-render hooks safe; the render boundary below keeps
+  // every visible Design surface hidden until the matching session is ready.
+  const p = activeSession?.value ?? emptyProject(jobId);
   useEffect(() => {
+    // A nested Project Library switch preserves this component instance. Clear
+    // every in-progress drawing and visible status before the replacement
+    // project becomes interactive.
+    setSelected(null);
+    setError(null);
+    setNotice("");
+    setAnchor(null);
+    setPoints([]);
+    setCursor([0, 0]);
+    setSnapKind(null);
+    setLength("");
+    setBoundary("");
+    setTool("select");
+    setView("plan");
+    setPanel("draw");
+    setViewBox([-1500, -1500, 12000, 9000]);
     const s = loadBrowserArchitect(jobId);
+    // Delayed callbacks must see the new session identity even before the
+    // following state update has rendered.
+    sessionRef.current = s;
     setSession(s);
     setLevelId(s.value.levels[0].id);
     setReady(true);
@@ -175,9 +210,21 @@ export function ArchitectWorkspace() {
   }, [jobId]);
   function commit(draft: ArchitectProject, history = true, recovery = false) {
     try {
-      if (session.blocked && !recovery) throw Error(session.error ?? "Design is not ready.");
-      const value = revise(p, draft),
-        saved = saveArchitect(session, value, localStorage, recovery);
+      const currentJobId = useStudio.getState().job.id;
+      const currentSession = architectSessionForJob(sessionRef.current, currentJobId);
+      if (
+        currentJobId !== jobId ||
+        !currentSession ||
+        currentSession !== session ||
+        p !== currentSession.value ||
+        draft.id !== currentJobId
+      )
+        throw Error("The active architectural project changed. Wait for the current design to finish restoring before editing.");
+      if (currentSession.blocked && !recovery) throw Error(currentSession.error ?? "Design is not ready.");
+      const value = revise(currentSession.value, draft);
+      if (value.id !== currentJobId)
+        throw Error("The active architectural project changed. This design cannot be saved into another project.");
+      const saved = saveArchitect(currentSession, value, localStorage, recovery);
       if (saved.error) {
         sessionRef.current = saved;
         setSession(saved);
@@ -186,13 +233,13 @@ export function ArchitectWorkspace() {
       try {
         if (window.localStorage.getItem(architectKey(value.id)) !== saved.raw) throw Error("Saved design readback differed.");
       } catch {
-        const rejected = { ...session, blocked: true, error: "Design save could not be verified. Reload the saved design before editing; the open design has been retained." };
+        const rejected = { ...currentSession, blocked: true, error: "Design save could not be verified. Reload the saved design before editing; the open design has been retained." };
         sessionRef.current = rejected;
         setSession(rejected);
         throw Error(rejected.error);
       }
       if (history) {
-        undo.current.push(p);
+        undo.current.push(currentSession.value);
         if (undo.current.length > 60) undo.current.shift();
         redo.current = [];
       }
@@ -594,7 +641,7 @@ export function ArchitectWorkspace() {
       return { projectId: saved.value.id, designRevision: saved.value.revision, undone: true, saved: true, readbackVerified: true };
     },
   }));
-  if (!ready || !levelId)
+  if (!ready || !activeSession || !levelId)
     return <div className="architect-loading">Restoring architectural design…</div>;
   return (
     <section

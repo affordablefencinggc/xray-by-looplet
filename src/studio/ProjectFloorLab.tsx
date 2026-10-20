@@ -6,7 +6,7 @@ import { sourceBuildingToPresentationModel, generatePlanTrace, type LivePlanTrac
 import { frameTrace, type FramingOutcome } from "./traceFraming.ts";
 import { getFramingDefaults, useFramingDefaults } from "./framingDefaultsStore.ts";
 import { useStudio } from "./store";
-import { resolveFloorLabSource, sameFloorLabBinding, type FloorLabBinding, type FloorLabState } from "./floorLabSource.ts";
+import { floorLabBindingForRender, resolveFloorLabSource, sameFloorLabBinding, type FloorLabBinding, type FloorLabState } from "./floorLabSource.ts";
 import { buildFloorConstructionSequence, visibleFloorConstructionPartIds } from "./floorConstructionSequence.ts";
 import "./projectFloorLab.css";
 
@@ -46,6 +46,11 @@ export function ProjectFloorLab() {
     [job, activePlanProjectId, activePlanBinary, sheet, persistenceHydrated, hydrationStatus, persistenceRecoveryBlocked, projectWriteStale, assetReadiness],
   );
   const binding = sourceState.status === "ready" ? sourceState.binding : null;
+  // A binding is admitted after React has observed the exact active project
+  // source. Until then, render an honest checking state instead of retaining a
+  // model, step, or selection from the previous project/drawing/sheet.
+  const [admittedBinding, setAdmittedBinding] = useState<FloorLabBinding | null>(null);
+  const renderBinding = floorLabBindingForRender(binding, admittedBinding);
   const [traceResult, setTraceResult] = useState<TraceResult | null>(null);
   const [framingResult, setFramingResult] = useState<FramingResult | null>(null);
   const [traceBusy, setTraceBusy] = useState(false);
@@ -60,6 +65,10 @@ export function ProjectFloorLab() {
   useEffect(() => {
     if (hydrationStatus === "idle" || hydrationStatus === "loading") void hydratePersistence();
   }, [hydratePersistence, hydrationStatus]);
+
+  useEffect(() => {
+    setAdmittedBinding(binding);
+  }, [binding]);
 
   useEffect(() => {
     if (!binding) {
@@ -99,7 +108,7 @@ export function ProjectFloorLab() {
     return () => controller.abort();
   }, [binding, attempt]);
 
-  const currentTrace = binding && traceResult && sameFloorLabBinding(traceResult.binding, binding) ? traceResult.trace : null;
+  const currentTrace = renderBinding && traceResult && sameFloorLabBinding(traceResult.binding, renderBinding) ? traceResult.trace : null;
 
   useEffect(() => {
     if (!binding || !currentTrace) {
@@ -130,7 +139,7 @@ export function ProjectFloorLab() {
     return () => { active = false; };
   }, [binding, currentTrace, defaultsKey]);
 
-  const currentFraming = binding && framingResult && sameFloorLabBinding(framingResult.binding, binding) ? framingResult.outcome : null;
+  const currentFraming = renderBinding && framingResult && sameFloorLabBinding(framingResult.binding, renderBinding) ? framingResult.outcome : null;
   const framedModel = useMemo(
     () => currentFraming ? sourceBuildingToPresentationModel(currentFraming.framed.scene) : null,
     [currentFraming],
@@ -149,9 +158,18 @@ export function ProjectFloorLab() {
   const stageStepCount = stage.stepPartIds.length;
   const safeRevealedCount = Math.min(revealedCount, stageStepCount);
   const cumulativeVisibleCount = stage.contextPartIds.length + safeRevealedCount;
-  const modelIsCurrent = Boolean(binding && model && model.source.sha256.toLowerCase() === binding.sourceSha256);
-  const sourceTitle = binding?.sourceName ?? "No active drawing";
+  const modelIsCurrent = Boolean(
+    renderBinding &&
+    model &&
+    model.source.sha256.toLowerCase() === renderBinding.sourceSha256 &&
+    model.source.name === renderBinding.sourceName,
+  );
+  const sourceTitle = renderBinding?.sourceName ?? "No active drawing";
   const isRestoring = sourceState.status === "restoring";
+  const isCheckingSource = sourceState.status === "ready" && !renderBinding;
+  const inactiveSourceMessage = sourceState.status === "ready"
+    ? "Checking this project’s exact source before displaying its model…"
+    : sourceState.message;
 
   useEffect(() => {
     setStageIndex(0);
@@ -177,32 +195,32 @@ export function ProjectFloorLab() {
 
   function changePage(value: string) {
     const page = Number(value);
-    if (!binding || !Number.isInteger(page) || page < 1 || page > binding.pageCount || page > 100) return;
+    if (!renderBinding || !Number.isInteger(page) || page < 1 || page > renderBinding.pageCount || page > 100) return;
     useStudio.getState().setSheet(page - 1);
   }
 
   return (
-    <main className="project-floor-lab">
+    <main className="project-floor-lab" data-project-id={renderBinding?.projectId ?? ""} data-source-id={renderBinding?.documentId ?? ""}>
       <header className="project-floor-header">
         <Link to="/" aria-label="Back to X-Ray">← <span>X-RAY</span><small>/ FLOOR LAB</small></Link>
         <div className="project-floor-heading">
           <p className="project-floor-kicker">CURRENT PROJECT · SOURCE-LINKED MODEL</p>
-          <h1>{sourceState.status === "ready" ? job.name : "Floor Lab"}</h1>
-          <p>{sourceState.status === "ready" ? `${sourceTitle} · Sheet ${sourceState.binding.page} of ${sourceState.binding.pageCount}` : sourceState.message}</p>
+          <h1>{renderBinding ? job.name : "Floor Lab"}</h1>
+          <p>{renderBinding ? `${sourceTitle} · Sheet ${renderBinding.page} of ${renderBinding.pageCount}` : inactiveSourceMessage}</p>
         </div>
-        <span className="project-floor-status">{sourceState.status === "ready" ? "SOURCE BOUND" : sourceState.status.toUpperCase()}</span>
+        <span className="project-floor-status">{renderBinding ? "SOURCE BOUND" : isCheckingSource ? "SOURCE CHECK" : sourceState.status.toUpperCase()}</span>
       </header>
 
-      {sourceState.status === "ready" ? (
+      {renderBinding ? (
         <div className="project-floor-workspace">
           <aside className="project-floor-rail" aria-label="Active project and model layers">
             <section>
               <p className="project-floor-kicker">PROJECT</p>
               <h2>{job.name}</h2>
               <dl>
-                <div><dt>Drawing</dt><dd title={sourceState.binding.sourceName}>{sourceState.binding.sourceName}</dd></div>
-                <div><dt>Sheet</dt><dd><select aria-label="Source sheet" value={sourceState.binding.page} onChange={(event) => changePage(event.target.value)}>{Array.from({ length: Math.min(sourceState.binding.pageCount, 100) }, (_, index) => <option key={index + 1} value={index + 1}>Sheet {index + 1}</option>)}</select></dd></div>
-                <div><dt>Source hash</dt><dd>{sourceState.binding.sourceSha256.slice(0, 12)}…</dd></div>
+                <div><dt>Drawing</dt><dd title={renderBinding.sourceName}>{renderBinding.sourceName}</dd></div>
+                <div><dt>Sheet</dt><dd><select aria-label="Source sheet" value={renderBinding.page} onChange={(event) => changePage(event.target.value)}>{Array.from({ length: Math.min(renderBinding.pageCount, 100) }, (_, index) => <option key={index + 1} value={index + 1}>Sheet {index + 1}</option>)}</select></dd></div>
+                <div><dt>Source hash</dt><dd>{renderBinding.sourceSha256.slice(0, 12)}…</dd></div>
               </dl>
             </section>
             <section>
@@ -259,7 +277,7 @@ export function ProjectFloorLab() {
               planName={sourceTitle}
               mode={viewerMode}
               visibleNodeIds={visibleNodeIds}
-              modelRevision={`${sourceState.binding.key}:${viewerMode}:${defaultsKey}`}
+              modelRevision={`${renderBinding.key}:${viewerMode}:${defaultsKey}`}
               message={traceBusy ? "The current drawing is being traced. No existing model is shown while this runs." : traceError ?? stage.description}
             />
 
@@ -267,16 +285,16 @@ export function ProjectFloorLab() {
               <span>Selected source sheet {currentTrace.selection.page}</span>
               <span>{currentTrace.scene.summary.wallRuns} traced wall runs</span>
               <span>{currentTrace.scene.summary.openings} traced openings</span>
-              <span>SHA-256 {sourceState.binding.sourceSha256.slice(0, 16)}…</span>
+              <span>SHA-256 {renderBinding.sourceSha256.slice(0, 16)}…</span>
             </footer>}
           </section>
         </div>
       ) : (
         <section className="project-floor-empty">
-          {isRestoring ? <LoopletMark size={30} spinning /> : <span className="project-floor-empty-icon" aria-hidden="true">⌂</span>}
-          <p className="project-floor-kicker">{isRestoring ? "RESTORING PROJECT" : "NO PROJECT MODEL"}</p>
-          <h2>{isRestoring ? "Checking the active drawing" : sourceState.status === "unsupported" ? "This source cannot be traced here yet" : "Open a drawing to generate its model"}</h2>
-          <p>{sourceState.message}</p>
+          {isRestoring || isCheckingSource ? <LoopletMark size={30} spinning /> : <span className="project-floor-empty-icon" aria-hidden="true">⌂</span>}
+          <p className="project-floor-kicker">{isRestoring ? "RESTORING PROJECT" : isCheckingSource ? "CHECKING PROJECT SOURCE" : "NO PROJECT MODEL"}</p>
+          <h2>{isRestoring || isCheckingSource ? "Checking the active drawing" : sourceState.status === "unsupported" ? "This source cannot be traced here yet" : "Open a drawing to generate its model"}</h2>
+          <p>{isCheckingSource ? "No previous project model or construction step is shown while the active source is being checked." : inactiveSourceMessage}</p>
           <Link to="/">Back to the project workspace</Link>
         </section>
       )}

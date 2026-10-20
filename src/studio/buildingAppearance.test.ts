@@ -45,16 +45,16 @@ test("preferences roundtrip, storage corruption falls back, save failure stays e
     },
   };
   const chosen = { ...presetAppearance("gold"), opacity: 0.5 };
-  saveAppearance(storage, chosen);
-  assert.deepEqual(loadAppearance(storage), chosen);
+  saveAppearance(storage, "synthetic-project-a", chosen);
+  assert.deepEqual(loadAppearance(storage, "synthetic-project-a"), chosen);
   raw = '{"background":"bad"}';
-  assert.equal(loadAppearance(storage).preset, "chrome");
+  assert.equal(loadAppearance(storage, "synthetic-project-a").preset, "chrome");
   assert.equal(
     loadAppearance({
       getItem: () => {
         throw Error("denied");
       },
-    }).preset,
+    }, "synthetic-project-a").preset,
     "chrome",
   );
   assert.throws(
@@ -65,6 +65,7 @@ test("preferences roundtrip, storage corruption falls back, save failure stays e
             throw Error("quota");
           },
         },
+        "synthetic-project-a",
         chosen,
       ),
     /quota/,

@@ -1,28 +1,104 @@
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { listWorkPackets, readWorkEvents } from './workPacketStore';
 import type { WorkPacket } from './workPacket';
+import { useStudio } from '../store';
 import './workPacket.css';
+
+export type WorkPacketOperation = { projectId: string; generation: number };
+export type WorkPacketOperationScope = {
+  sync(projectId: string): void;
+  cancel(): void;
+  capture(): WorkPacketOperation;
+  isCurrent(operation: WorkPacketOperation): boolean;
+};
+
+/** Project-bound export operations cannot settle into a later project session. */
+export function createWorkPacketOperationScope(projectId: string, readCurrentProjectId?: () => string): WorkPacketOperationScope {
+  let activeProjectId = projectId;
+  let generation = 0;
+  const currentProjectId = readCurrentProjectId ?? (() => activeProjectId);
+  const syncCurrentProject = () => {
+    const nextProjectId = currentProjectId();
+    if (activeProjectId === nextProjectId) return;
+    activeProjectId = nextProjectId;
+    generation++;
+  };
+  return {
+    sync(nextProjectId) {
+      if (activeProjectId === nextProjectId) return;
+      activeProjectId = nextProjectId;
+      generation++;
+    },
+    cancel() { generation++; },
+    capture() {
+      syncCurrentProject();
+      return { projectId: activeProjectId, generation };
+    },
+    isCurrent(operation) {
+      syncCurrentProject();
+      return operation.projectId === activeProjectId && operation.generation === generation;
+    },
+  };
+}
+
+/**
+ * Work-event records may be slow IndexedDB reads. Do not create a blob URL,
+ * click a download anchor, or show an error when the request belongs to an
+ * outgoing project.
+ */
+export async function exportWorkPacketInScope(
+  scope: WorkPacketOperationScope,
+  packet: WorkPacket,
+  readEvents: (packetId: string) => Promise<unknown>,
+  createObjectUrl: (blob: Blob) => string,
+  clickDownload: (url: string, filename: string) => void,
+  revokeObjectUrl: (url: string) => void,
+  reportError: (error: unknown) => void,
+): Promise<boolean> {
+  const operation = scope.capture();
+  if (packet.projectId !== operation.projectId) return false;
+  try {
+    const events = await readEvents(packet.id);
+    if (!scope.isCurrent(operation)) return false;
+    const blob = new Blob([JSON.stringify({ packet, events, scope: 'Internal unreviewed task record. Local hash chain; no professional signature or issue authority.' }, null, 2)], { type: 'application/json' });
+    const url = createObjectUrl(blob);
+    if (!scope.isCurrent(operation)) { revokeObjectUrl(url); return false; }
+    clickDownload(url, `work-packet-${packet.id}.json`);
+    revokeObjectUrl(url);
+    return true;
+  } catch (error) {
+    if (scope.isCurrent(operation)) reportError(error);
+    return false;
+  }
+}
 
 export function WorkPacketPanel({ projectId, current }: { projectId: string; current?: WorkPacket }) {
   const [saved, setSaved] = useState<WorkPacket[]>([]);
-  const [error, setError] = useState('');
+  const [error, setError] = useState<{ projectId: string; message: string } | null>(null);
   const [historyOpen, setHistoryOpen] = useState(false);
   const historyId = useId();
+  const scopeRef = useRef<WorkPacketOperationScope | null>(null);
+  const scope = scopeRef.current ?? (scopeRef.current = createWorkPacketOperationScope(projectId, () => useStudio.getState().job.id));
+  scope.sync(projectId);
+  const visibleError = error?.projectId === projectId ? error.message : '';
+  useEffect(() => () => { scope.cancel(); }, [scope]);
   useEffect(() => {
     let live = true;
-    void listWorkPackets(projectId).then(rows => { if (live) { setSaved(rows); setError(''); } }, e => { if (live) setError(e instanceof Error ? e.message : 'Work packets could not be read.'); });
+    const operation = scope.capture();
+    void listWorkPackets(operation.projectId).then(rows => {
+      if (live && scope.isCurrent(operation)) { setSaved(rows.filter(row => row.projectId === operation.projectId)); setError(null); }
+    }, e => {
+      if (live && scope.isCurrent(operation)) setError({ projectId: operation.projectId, message: e instanceof Error ? e.message : 'Work packets could not be read.' });
+    });
     return () => { live = false; };
-  }, [projectId, current?.sequence, current?.id]);
+  }, [projectId, current?.sequence, current?.id, scope]);
   const packet = current?.projectId === projectId ? current : saved.find(p => p.projectId === projectId);
   const history = [ ...(current?.projectId === projectId ? [current] : []), ...saved.filter(p => p.projectId === projectId && p.id !== current?.id) ];
   const exportRecord = async () => {
     if (!packet) return;
-    try {
-      const events = await readWorkEvents(packet.id);
-      const blob = new Blob([JSON.stringify({ packet, events, scope: 'Internal unreviewed task record. Local hash chain; no professional signature or issue authority.' }, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob), a = document.createElement('a');
-      a.href = url; a.download = `work-packet-${packet.id}.json`; a.click(); URL.revokeObjectURL(url);
-    } catch (e) { setError(e instanceof Error ? e.message : 'Task export failed.'); }
+    await exportWorkPacketInScope(scope, packet, readWorkEvents, URL.createObjectURL, (url, filename) => {
+      const anchor = document.createElement('a'); anchor.href = url; anchor.download = filename; anchor.click();
+    }, URL.revokeObjectURL, e => setError({ projectId: packet.projectId, message: e instanceof Error ? e.message : 'Task export failed.' }));
   };
   return <section className="assistant-work-packet-shell" aria-label="Work packet" onKeyDown={e => { if (e.key === 'Escape' && historyOpen) { e.stopPropagation(); setHistoryOpen(false); e.currentTarget.querySelector<HTMLButtonElement>('.assistant-work-history-toggle')?.focus(); } }}>
     <button type="button" className="assistant-work-history-toggle" aria-label="Task history" title="Task history" aria-expanded={historyOpen} aria-controls={historyId} onClick={() => setHistoryOpen(v => !v)}>
@@ -30,7 +106,7 @@ export function WorkPacketPanel({ projectId, current }: { projectId: string; cur
     </button>
     <details className="assistant-work-packet" data-packet-id={packet?.id} data-packet-state={packet?.state}>
     <summary>Work packet <span>{packet ? packet.state.replaceAll('-', ' ') : 'Ready for a task'}</span></summary>
-    {error && <p role="alert">{error}</p>}
+    {visibleError && <p role="alert">{visibleError}</p>}
     {packet ? <div>
       <p><strong>{packet.snapshot.projectName}</strong> · Project revision {packet.snapshot.projectRevision}{packet.snapshot.designRevision ? ` · Design revision ${packet.snapshot.designRevision}` : ''}</p>
       <p>{packet.objective.slice(0, 350)}</p>
@@ -44,7 +120,7 @@ export function WorkPacketPanel({ projectId, current }: { projectId: string; cur
   {historyOpen && <section id={historyId} className="assistant-work-history" aria-label="Task history">
     <header><strong>History</strong><span>{history.length} topics · this project</span></header>
     <p className="assistant-work-history-note">Saved on this device · reported tokens across recorded responses</p>
-    {error && <p role="alert">{error}</p>}
+    {visibleError && <p role="alert">{visibleError}</p>}
     {history.length ? <ol>{history.map(item => <li key={item.id}>
       <details>
         <summary><strong>{item.objective.replace(/^#+\s*/, '').split('\n').find(line => line.trim()) || 'Untitled task'}</strong>

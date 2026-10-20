@@ -72,6 +72,12 @@ export async function inspectQsPackagePanelImport(bytes: Uint8Array): Promise<Qs
 }
 
 export type QsPackageTaskScope = { projectId: string; form: QuantityForm; disabled: boolean; inputs: QsPackagePanelInputs };
+/** A prop switch renders before the effect that clears project-local panel state.
+ * Keep that intermediate render empty rather than exposing the outgoing project's
+ * typed delivery details or selected package. */
+export function qsPackagePanelProjectMatches(capturedProjectId: string, projectId: string): boolean {
+  return capturedProjectId === projectId;
+}
 /** Identity-sensitive cancellation, including A -> B -> A switches. Each new
  * operation supersedes earlier work, even when its promises cannot be aborted. */
 export function createQsPackageTaskGate() {
@@ -132,17 +138,22 @@ export function QSCostPlanPackagePanel({ projectId, value, disabled = false, onR
   const currentRestore = useRef(onRestore); currentRestore.current = onRestore;
   useEffect(() => { gate.activate(); return () => gate.dispose(); }, [gate]);
   useEffect(() => {
-    setInputs(emptyQsPackagePanelInputs()); setInputsProject(projectId); setPrepared(null); setConfirmed(null); setError(""); setNotice("");
-    // Selected original file/bytes are intentionally retained, even across projects.
-    // Its validated project identity still prevents restoring to another project.
+    setInputs(emptyQsPackagePanelInputs()); setInputsProject(projectId); setPrepared(null); setSelected(null); setConfirmed(null); setError(""); setNotice("");
   }, [projectId]);
+  const projectStateIsCurrent = qsPackagePanelProjectMatches(inputsProject, projectId);
+  // `inputsProject` still names the outgoing project during the render before
+  // the effect above. Never paint those values in the incoming project.
+  const visibleInputs = projectStateIsCurrent ? inputs : emptyQsPackagePanelInputs();
+  const visibleSelected = projectStateIsCurrent ? selected : null;
+  const visibleError = projectStateIsCurrent ? error : "";
+  const visibleNotice = projectStateIsCurrent ? notice : "";
   const working = busy?.scope === scope ? busy.label : "";
   const locked = scope.disabled || !!working;
   const ready = prepared?.scope === scope ? prepared : null;
   const latest = value.pricing?.projectId === projectId ? value.pricing.snapshots.at(-1) : undefined;
-  const preview = selected?.preview ?? null;
+  const preview = visibleSelected?.preview ?? null;
   const sameProject = preview?.value.delivery.projectId === projectId;
-  const restoreConfirmed = confirmed?.id === selected?.id && confirmed?.scope === scope;
+  const restoreConfirmed = confirmed?.id === visibleSelected?.id && confirmed?.scope === scope;
 
   async function prepare() {
     let current: (() => boolean) | undefined;
@@ -196,8 +207,8 @@ export function QSCostPlanPackagePanel({ projectId, value, disabled = false, onR
     finally { if (current?.()) setBusy(null); }
   }
   const field = (key: keyof QsPackagePanelInputs, label: string, long = false, timestamp = false) => <label key={key}>{label}
-    {long ? <textarea rows={3} value={inputs[key]} maxLength={400100} onChange={event => setInputs({ ...inputs, [key]: event.target.value })} />
-      : <input value={inputs[key]} maxLength={timestamp ? 40 : 240} placeholder={timestamp ? timestampHint : undefined} onChange={event => setInputs({ ...inputs, [key]: event.target.value })} />}</label>;
+    {long ? <textarea rows={3} value={visibleInputs[key]} maxLength={400100} onChange={event => setInputs({ ...inputs, [key]: event.target.value })} />
+      : <input value={visibleInputs[key]} maxLength={timestamp ? 40 : 240} placeholder={timestamp ? timestampHint : undefined} onChange={event => setInputs({ ...inputs, [key]: event.target.value })} />}</label>;
 
   return <section className="qs-package-panel" aria-label="Cost plan package" aria-busy={!!working}>
     <header><h3>Cost plan package</h3><span>Draft quantities remain draft</span></header>
@@ -210,7 +221,7 @@ export function QSCostPlanPackagePanel({ projectId, value, disabled = false, onR
       <div className="qs-package-fields">{field("basisOfEstimate", "Basis of estimate", true)}{field("assumptions", "Assumptions", true)}{field("exclusions", "Exclusions", true)}</div>
       <details><summary>Delivery identity and review record</summary><div className="qs-package-fields">
         {field("deliveryId", "Delivery identifier")}
-        <label>Delivery state<select value={inputs.deliveryState} onChange={event => setInputs({ ...inputs, deliveryState: event.target.value as DeliveryState | "" })}>
+        <label>Delivery state<select value={visibleInputs.deliveryState} onChange={event => setInputs({ ...inputs, deliveryState: event.target.value as DeliveryState | "" })}>
           <option value="">Choose delivery state</option>{DELIVERY_STATES.map(state => <option key={state} value={state}>{describeDeliveryState(state)}</option>)}</select></label>
         {field("createdAt", "Delivery created at", false, true)}{field("reviewedAt", "Reviewed at (reviewed or issued only)", false, true)}{field("issuedAt", "Issued at (issued only)", false, true)}
       </div><p className="qs-package-note">Review/issue timestamps are explicit declarations. Choosing a state does not verify the source or send this package. Draft delivery states cannot carry review/issue timestamps.</p></details>
@@ -222,17 +233,17 @@ export function QSCostPlanPackagePanel({ projectId, value, disabled = false, onR
     </section>}
     <section className="qs-package-section" aria-label="Reopen cost package"><h4>Reopen and inspect</h4>
       <label>Cost-plan package ZIP (maximum 32 MiB)<input type="file" accept=".zip,application/zip" disabled={locked} onChange={event => { const file = event.target.files?.[0]; if (file) void validateFile(file); }} /></label>
-      {selected && <><p className="qs-package-note">Selected: {selected.file.name} · {selected.file.size.toLocaleString()} bytes. {selected.bytes ? "Original imported bytes retained in this panel." : "Original file selection retained."}</p>
-        {selected.error && <p className="qs-package-error" role="alert">{selected.error}</p>}
-        {!preview && <button type="button" disabled={locked} onClick={() => void validateFile(selected.file, selected)}>Retry validation of retained file</button>}</>}
+      {visibleSelected && <><p className="qs-package-note">Selected: {visibleSelected.file.name} · {visibleSelected.file.size.toLocaleString()} bytes. {visibleSelected.bytes ? "Original imported bytes retained in this panel." : "Original file selection retained."}</p>
+        {visibleSelected.error && <p className="qs-package-error" role="alert">{visibleSelected.error}</p>}
+        {!preview && <button type="button" disabled={locked} onClick={() => void validateFile(visibleSelected.file, visibleSelected)}>Retry validation of retained file</button>}</>}
       {preview && <><QSCostPlanPackageManifest preview={preview} />
         {!sameProject && <p className="qs-package-error" role="alert">This package belongs to another project. Restore is disabled; the current worksheet is unchanged.</p>}
-        <label className="qs-package-confirm"><input type="checkbox" disabled={locked || !sameProject} checked={restoreConfirmed} onChange={event => setConfirmed(event.target.checked && selected ? { id: selected.id, scope } : null)} />I have inspected this package and want to replace this project’s entire quantity worksheet, including its pricing history. Unsaved worksheet edits will be replaced.</label>
+        <label className="qs-package-confirm"><input type="checkbox" disabled={locked || !sameProject} checked={restoreConfirmed} onChange={event => setConfirmed(event.target.checked && visibleSelected ? { id: visibleSelected.id, scope } : null)} />I have inspected this package and want to replace this project’s entire quantity worksheet, including its pricing history. Unsaved worksheet edits will be replaced.</label>
         <button type="button" disabled={locked || !sameProject || !restoreConfirmed} onClick={() => void restore()}>Restore inspected worksheet to this project</button>
       </>}
     </section>
     {working && <p className="qs-package-note" role="status">{working}</p>}
-    {error && <p className="qs-package-error" role="alert">{error}</p>}
-    {notice && <p className="qs-package-note" role="status">{notice}</p>}
+    {visibleError && <p className="qs-package-error" role="alert">{visibleError}</p>}
+    {visibleNotice && <p className="qs-package-note" role="status">{visibleNotice}</p>}
   </section>;
 }

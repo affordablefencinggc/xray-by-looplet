@@ -1,14 +1,16 @@
 import { useState } from 'react';
 import { useStudio } from './store';
+import { activePlanForCurrentProject } from './activePlanScope';
 import { reviewedPrintedScale } from './printedScale';
 
 export function PrintedScaleAction() {
   const s = useStudio();
   const [ratio, setRatio] = useState('');
   const [error, setError] = useState('');
-  const source = s.activePlanBinary;
+  const source = activePlanForCurrentProject(s);
   const reviewed = source ? reviewedPrintedScale(source.sha256, s.sheet) : null;
   if (!source || source.kind !== 'pdf') return null;
+  const sourceIdentity = { documentId: source.documentId, sha256: source.sha256 };
   if (s.currentCalibration.locked && s.currentCalibration.coordinateSpace === 'source-page-v1') {
     const candidate = s.currentCalibration.candidates.find(item => item.id === s.currentCalibration.selectedCandidateId);
     if (candidate?.provenance.method !== 'printed PDF scale') return null;
@@ -22,8 +24,12 @@ export function PrintedScaleAction() {
   function apply() {
     try {
       const state = useStudio.getState();
+      const current = activePlanForCurrentProject(state);
+      if (!current || current.documentId !== sourceIdentity.documentId || current.sha256 !== sourceIdentity.sha256) {
+        throw Error('The project or original PDF drawing changed. Its scale was not applied.');
+      }
       const key = `xray:scale-recovery:${state.job.id}:${state.job.revision}:${state.sheet}`;
-      localStorage.setItem(key, JSON.stringify({ projectId: state.job.id, revision: state.job.revision, sha256: source!.sha256, calibration: state.currentCalibration }));
+      localStorage.setItem(key, JSON.stringify({ projectId: state.job.id, revision: state.job.revision, sha256: sourceIdentity.sha256, calibration: state.currentCalibration }));
       state.applyPrintedSheetScale(reviewed?.denominator ?? Number(ratio), reviewed?.evidence ?? `User selected printed PDF scale 1:${ratio} on sheet ${state.sheet + 1}; original PDF page size assumed.`, state.job.revision, key);
       const failure = useStudio.getState().calibrationError;
       setError(failure || '');

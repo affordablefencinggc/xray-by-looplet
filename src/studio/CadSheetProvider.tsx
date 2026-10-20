@@ -1,11 +1,11 @@
-import { useContext, useEffect, useMemo, type ReactNode } from "react";
+import { useContext, useMemo, type ReactNode } from "react";
 import {
   CadSheetContext,
   EvidenceHighlightContext,
   type CadSheetState,
   type EvidenceHighlightState,
 } from "./DocumentPreview";
-import { useEvidenceHighlight } from "./evidenceHighlight";
+import { evidenceHighlightForSource, useEvidenceHighlight } from "./evidenceHighlight";
 import { useCadViewFor } from "./useCadView";
 import { useStudio } from "./store";
 
@@ -16,16 +16,22 @@ import { useStudio } from "./store";
  * evidence currently being pointed at, scoped to the active document.
  */
 export function CadSheetProvider({ children }: { children: ReactNode }) {
-  const binary = useStudio(state => state.activePlanBinary);
+  const projectId = useStudio(state => state.job.id);
+  const activePlanProjectId = useStudio(state => state.activePlanProjectId);
+  const activePlanBinary = useStudio(state => state.activePlanBinary);
+  // Never let a departing project's still-mounted bytes be rendered under the
+  // project that is replacing it. The store marks the owner explicitly.
+  const binary = activePlanProjectId === projectId ? activePlanBinary : null;
   const cad = useCadViewFor(binary);
   const highlight = useEvidenceHighlight(state => state.highlight);
   const clear = useEvidenceHighlight(state => state.clear);
-  const documentId = binary?.documentId ?? null;
-
-  // Evidence belongs to one document; never carry it onto another.
-  useEffect(() => {
-    if (highlight && highlight.documentId !== documentId) clear();
-  }, [highlight, documentId, clear]);
+  const sourceScope = binary
+    ? { projectId, documentId: binary.documentId, sourceSha256: binary.sha256 }
+    : null;
+  // This selector gates rendering itself. It is deliberately pure: a project
+  // that does not own the transient selection must not clear another project's
+  // selection while it is merely being viewed.
+  const visibleHighlight = evidenceHighlightForSource(highlight, sourceScope);
 
   const sheet = useMemo<CadSheetState | null>(() => {
     if (!binary || cad.status === "none") return null;
@@ -38,8 +44,8 @@ export function CadSheetProvider({ children }: { children: ReactNode }) {
   }, [binary, cad.status, cad.view, cad.error]);
 
   const evidence = useMemo<EvidenceHighlightState | null>(
-    () => (highlight && highlight.documentId === documentId ? { ...highlight, clear } : null),
-    [highlight, documentId, clear],
+    () => (visibleHighlight ? { ...visibleHighlight, clear } : null),
+    [visibleHighlight, clear],
   );
 
   return (

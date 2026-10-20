@@ -18,14 +18,15 @@ const MOCK_PANES: { id: Pane; label: string }[] = [
 function createMockActions(overrides?: Partial<KeyboardShortcutActions>) {
   const log: string[] = [];
   const actions: KeyboardShortcutActions = {
+    projectId: "shortcut-project",
     setPane: (p: Pane) => {
       log.push(`setPane:${p}`);
     },
     setTool: (t: Tool) => {
       log.push(`setTool:${t}`);
     },
-    toggleSnapping: () => {
-      log.push("toggleSnapping");
+    toggleSnapping: (projectId) => {
+      log.push(`toggleSnapping:${projectId}`);
     },
     cycleAngleLock: () => {
       log.push("cycleAngleLock");
@@ -132,6 +133,14 @@ describe("Keyboard Shortcuts Engine", () => {
       const { actions, log } = createMockActions();
       handleStudioKeyDown({ key: "m", preventDefault: () => {} }, actions, MOCK_PANES);
       assert.deepEqual(log, ["setPane:measure", "setTool:none"]);
+    });
+
+    it("binds S to the project that registered the shortcut handler", () => {
+      const { actions, log } = createMockActions({ projectId: "project-a" });
+      let prevented = false;
+      handleStudioKeyDown({ key: "s", preventDefault: () => { prevented = true; } }, actions, MOCK_PANES);
+      assert.equal(prevented, true);
+      assert.deepEqual(log, ["toggleSnapping:project-a"]);
     });
 
     it("handles Escape to cancel / clear pending", () => {

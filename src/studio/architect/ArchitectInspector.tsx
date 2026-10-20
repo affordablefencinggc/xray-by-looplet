@@ -1,4 +1,12 @@
-import { useEffect, useState } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
+import { useStudio } from "../store";
 import {
   type ArchitectProject,
   type Layer,
@@ -14,6 +22,88 @@ import {
 } from "./model";
 import { rooms, designQuantities } from "./geometry";
 import { AlterationPanel } from "./AlterationPanel";
+
+type ArchitectInspectorDraftScope = { projectId: string; entityId: string };
+type ArchitectInspectorDraftContext = {
+  scope: ArchitectInspectorDraftScope;
+  currentScope: { current: ArchitectInspectorDraftScope };
+};
+type ArchitectInspectorDraft = { scope: ArchitectInspectorDraftScope | null; text: string };
+
+const InspectorDraftScopeContext = createContext<ArchitectInspectorDraftContext | null>(null);
+
+/** Every in-progress inspector field is owned by one project and one selected entity. */
+export function createArchitectInspectorDraftScope(
+  projectId: string,
+  entityId: string,
+): ArchitectInspectorDraftScope {
+  return { projectId, entityId };
+}
+
+/** An old input event may act only while its project and entity are still active. */
+export function architectInspectorDraftScopeIsCurrent(
+  draftScope: ArchitectInspectorDraftScope | null,
+  currentScope: ArchitectInspectorDraftScope | null,
+  activeProjectId: string,
+): boolean {
+  if (draftScope === null || currentScope === null) return draftScope === currentScope;
+  return (
+    draftScope.projectId === activeProjectId &&
+    draftScope.projectId === currentScope.projectId &&
+    draftScope.entityId === currentScope.entityId
+  );
+}
+
+/** Hide typed source text immediately when its scoped field no longer owns the inspector. */
+export function architectInspectorDraftTextForScope(
+  draft: ArchitectInspectorDraft,
+  value: string,
+  currentScope: ArchitectInspectorDraftScope | null,
+  activeProjectId: string,
+): string {
+  return architectInspectorDraftScopeIsCurrent(draft.scope, currentScope, activeProjectId)
+    ? draft.text
+    : value;
+}
+
+function InspectorDraftScopeBoundary({
+  scope,
+  children,
+}: {
+  scope: ArchitectInspectorDraftScope;
+  children: ReactNode;
+}) {
+  const currentScope = useRef(scope);
+  currentScope.current = scope;
+  return (
+    <InspectorDraftScopeContext.Provider value={{ scope, currentScope }}>
+      {children}
+    </InspectorDraftScopeContext.Provider>
+  );
+}
+
+function useInspectorDraft(value: string) {
+  const context = useContext(InspectorDraftScopeContext);
+  const scope = context?.scope ?? null;
+  const [draft, setDraft] = useState<ArchitectInspectorDraft>(() => ({ scope, text: value }));
+  const isHandlerCurrent = () =>
+    architectInspectorDraftScopeIsCurrent(
+      scope,
+      context?.currentScope.current ?? null,
+      useStudio.getState().job.id,
+    );
+  const text = architectInspectorDraftTextForScope(
+    draft,
+    value,
+    context?.currentScope.current ?? null,
+    useStudio.getState().job.id,
+  );
+  useEffect(() => {
+    setDraft({ scope, text: value });
+  }, [value, scope?.projectId, scope?.entityId]);
+  return { scope, text, setDraft, isHandlerCurrent };
+}
+
 export function NumberField({
   label,
   value,
@@ -25,8 +115,7 @@ export function NumberField({
   onCommit: (n: number) => void;
   step?: number;
 }) {
-  const [text, setText] = useState(String(value));
-  useEffect(() => setText(String(value)), [value]);
+  const { scope, text, setDraft, isHandlerCurrent } = useInspectorDraft(String(value));
   return (
     <label className="arch-field">
       {label}
@@ -34,11 +123,16 @@ export function NumberField({
         type="number"
         value={text}
         step={step}
-        onChange={(e) => setText(e.target.value)}
-        onBlur={() => {
-          const n = Number(text);
-          if (text.trim() && Number.isFinite(n) && n !== value) onCommit(n);
-          else setText(String(value));
+        onChange={(e) => {
+          if (!isHandlerCurrent()) return;
+          setDraft({ scope, text: e.target.value });
+        }}
+        onBlur={(e) => {
+          if (!isHandlerCurrent()) return;
+          const entered = e.currentTarget.value;
+          const n = Number(entered);
+          if (entered.trim() && Number.isFinite(n) && n !== value) onCommit(n);
+          else setDraft({ scope, text: String(value) });
         }}
         onKeyDown={(e) => {
           if (e.key === "Enter") {
@@ -61,16 +155,19 @@ export function TextField({
   onCommit: (s: string) => void;
   className?: string;
 }) {
-  const [text, setText] = useState(value);
-  useEffect(() => setText(value), [value]);
+  const { scope, text, setDraft, isHandlerCurrent } = useInspectorDraft(value);
   return (
     <label className={`arch-field ${className ?? ""}`.trim()}>
       {label}
       <input
         className={className}
         value={text}
-        onChange={(e) => setText(e.target.value)}
+        onChange={(e) => {
+          if (!isHandlerCurrent()) return;
+          setDraft({ scope, text: e.target.value });
+        }}
         onBlur={(e) => {
+          if (!isHandlerCurrent()) return;
           const committed = e.currentTarget.value.trim();
           if (committed !== value) onCommit(committed);
         }}
@@ -121,6 +218,10 @@ export function ArchitectInspector({
     onChange(next);
   };
   const entity = w ?? o ?? slab ?? roof ?? line ?? circle ?? grid ?? dimension ?? arc;
+  const draftScope = createArchitectInspectorDraftScope(
+    p.id,
+    entity?.id ?? room?.id ?? "design-settings:" + level.id,
+  );
   const layers = (w?.layers ?? []).map((l, i) => (
     <div className="arch-layer" key={l.id}>
       <div className="arch-layer-heading">
@@ -199,7 +300,8 @@ export function ArchitectInspector({
       });
   }
   return (
-    <aside className="arch-inspector">
+    <InspectorDraftScopeBoundary scope={draftScope}>
+      <aside className="arch-inspector">
       <AlterationPanel project={p} selected={selected} onChange={onChange} onSelect={onSelect} />
       <header>
         <span className="kicker">PARAMETRIC INSPECTOR</span>
@@ -691,6 +793,7 @@ export function ArchitectInspector({
           </button>
         ))}
       </details>
-    </aside>
+      </aside>
+    </InspectorDraftScopeBoundary>
   );
 }

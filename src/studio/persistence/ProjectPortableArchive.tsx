@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Download, Upload } from "lucide-react";
 import { useStudio } from "../store";
 import { createBrowserPlanStore } from "../documents";
@@ -6,57 +6,207 @@ import { createBrowserPhotoStore } from "../evidence";
 import { BACKUP_EXCLUSIONS, backupContents, captureProjectBackup, parseProjectBackup, type ProjectBackup } from "../projectBackup";
 import { readBackupRecords } from "../projectBackupStorage";
 import { BackupRestoreReview } from "../BackupRestoreReview";
+import { withProjectActivity } from "../projectActivity.ts";
 import { createProjectArchive, MAX_ARCHIVE_BYTES, parseProjectArchive } from "./projectArchive";
 
 type Props = { busy: boolean; ready: boolean; onBusyChange(value: boolean): void };
+
+export type PortableArchiveOperation = {
+  projectId: string;
+  generation: number;
+};
+
+export type PortableArchiveOperationScope = {
+  sync(projectId: string): void;
+  cancel(): void;
+  capture(): PortableArchiveOperation;
+  isCurrent(operation: PortableArchiveOperation): boolean;
+};
+
+type PortableArchiveProjectState = { job: { id: string } };
+
+/** A portable archive operation belongs to the project open when it began. */
+export function createPortableArchiveOperationScope(projectId: string): PortableArchiveOperationScope {
+  let activeProjectId = projectId;
+  let generation = 0;
+  return {
+    sync(nextProjectId) {
+      if (activeProjectId === nextProjectId) return;
+      activeProjectId = nextProjectId;
+      generation += 1;
+    },
+    cancel() { generation += 1; },
+    capture() { return { projectId: activeProjectId, generation }; },
+    isCurrent(operation) {
+      return operation.projectId === activeProjectId && operation.generation === generation;
+    },
+  };
+}
+
+export function portableArchiveOperationIsCurrent(
+  scope: PortableArchiveOperationScope,
+  operation: PortableArchiveOperation,
+  state: PortableArchiveProjectState,
+): boolean {
+  return state.job.id === operation.projectId && scope.isCurrent(operation);
+}
+
+/** Do not let an outgoing archive request release a successor project's busy state. */
+export function releasePortableArchiveBusyInScope(
+  scope: PortableArchiveOperationScope,
+  operation: PortableArchiveOperation,
+  currentState: () => PortableArchiveProjectState,
+  onBusyChange: (value: boolean) => void,
+): boolean {
+  if (!portableArchiveOperationIsCurrent(scope, operation, currentState())) return false;
+  onBusyChange(false);
+  return true;
+}
+
+type ArchiveBuild = { bytes: Uint8Array };
+
+/**
+ * Archive capture and ZIP creation both await storage and hashing work.  The
+ * project identity is rechecked at every boundary before a browser object URL,
+ * download click or confirmation can expose an outgoing project's contents.
+ */
+export async function exportPortableArchiveInScope(
+  scope: PortableArchiveOperationScope,
+  operation: PortableArchiveOperation,
+  currentState: () => PortableArchiveProjectState,
+  captureBackup: () => Promise<ProjectBackup>,
+  buildArchive: (backup: ProjectBackup) => Promise<ArchiveBuild>,
+  createObjectUrl: (blob: Blob) => string,
+  clickDownload: (url: string, filename: string) => void,
+  revokeObjectUrl: (url: string) => void,
+  reportNotice: (message: string) => void,
+  scheduleRevoke: (callback: () => void) => void = callback => { setTimeout(callback, 30000); },
+): Promise<boolean> {
+  const current = () => portableArchiveOperationIsCurrent(scope, operation, currentState());
+  if (!current()) return false;
+
+  const backup = await captureBackup();
+  if (!current()) return false;
+
+  const archive = await buildArchive(backup);
+  if (!current()) return false;
+
+  const url = createObjectUrl(new Blob([Uint8Array.from(archive.bytes).buffer], { type: "application/zip" }));
+  if (!current()) {
+    revokeObjectUrl(url);
+    return false;
+  }
+
+  const filename = `${backup.job.name.replace(/[^a-zA-Z0-9 _-]/g, "_").slice(0, 100) || "Project"}.xray`;
+  clickDownload(url, filename);
+  scheduleRevoke(() => revokeObjectUrl(url));
+  if (!current()) return false;
+
+  reportNotice(`Archive prepared for ${backup.job.name}, revision ${backup.job.revision}. Download requested; retain the file outside this app.`);
+  return true;
+}
+
 export function ProjectPortableArchive({ busy, ready, onBusyChange }: Props) {
+  const projectId = useStudio(state => state.job.id);
   const [client, setClient] = useState("");
-  const [notice, setNotice] = useState(""), [error, setError] = useState("");
-  const [working, setWorking] = useState(false);
-  const [preview, setPreview] = useState<{ backup: ProjectBackup; client: string | null } | null>(null);
+  const [notice, setNotice] = useState<{ projectId: string; message: string } | null>(null);
+  const [error, setError] = useState<{ projectId: string; message: string } | null>(null);
+  const [working, setWorking] = useState<PortableArchiveOperation | null>(null);
+  const [preview, setPreview] = useState<{ projectId: string; backup: ProjectBackup; client: string | null } | null>(null);
   const input = useRef<HTMLInputElement>(null), flight = useRef(false);
-  async function run(action: () => Promise<void>) {
+  const scopeRef = useRef<PortableArchiveOperationScope | null>(null);
+  const scope = scopeRef.current ?? (scopeRef.current = createPortableArchiveOperationScope(projectId));
+  scope.sync(projectId);
+  const visibleWorking = working?.projectId === projectId;
+  const visibleNotice = notice?.projectId === projectId ? notice.message : "";
+  const visibleError = error?.projectId === projectId ? error.message : "";
+  const visiblePreview = preview?.projectId === projectId ? preview : null;
+
+  useEffect(() => () => { scope.cancel(); }, [scope]);
+  useEffect(() => {
+    setWorking(value => value?.projectId === projectId ? value : null);
+    setNotice(value => value?.projectId === projectId ? value : null);
+    setError(value => value?.projectId === projectId ? value : null);
+    setPreview(value => value?.projectId === projectId ? value : null);
+  }, [projectId]);
+
+  async function run(action: (operation: PortableArchiveOperation) => Promise<void>) {
     if (busy || flight.current) return;
-    flight.current = true; setWorking(true); onBusyChange(true); setError(""); setNotice("");
-    try { await action(); }
-    catch (failure) { setError(failure instanceof Error && failure.name !== "ZodError" ? failure.message : "Archive validation failed. No saved project was changed."); }
-    finally { flight.current = false; setWorking(false); onBusyChange(false); }
+    const operation = scope.capture();
+    const current = () => portableArchiveOperationIsCurrent(scope, operation, useStudio.getState());
+    if (!current()) return;
+    flight.current = true; setWorking(operation); onBusyChange(true); setError(null); setNotice(null);
+    try {
+      await withProjectActivity(async () => {
+        if (!current()) return;
+        await action(operation);
+      });
+    }
+    catch (failure) {
+      if (current()) {
+        setError({ projectId: operation.projectId, message: failure instanceof Error && failure.name !== "ZodError" ? failure.message : "Archive validation failed. No saved project was changed." });
+      }
+    }
+    finally {
+      flight.current = false;
+      setWorking(value => value?.projectId === operation.projectId && value.generation === operation.generation ? null : value);
+      releasePortableArchiveBusyInScope(scope, operation, useStudio.getState, onBusyChange);
+    }
   }
   async function exportCurrent() {
-    await run(async () => {
+    await run(async operation => {
       const state = useStudio.getState();
       if (!state.persistenceHydrated || state.hydrationStatus !== "ready" || state.persistenceRecoveryBlocked)
         throw Error("Wait for the workspace to finish opening before exporting.");
       if (state.persistenceError || state.bomPersistenceError || state.inventoryPersistenceError)
         throw Error("Resolve the workspace save errors before exporting its archive.");
       const plans = createBrowserPlanStore(), photos = createBrowserPhotoStore();
-      const backup = await captureProjectBackup(state.job, state.job.name.slice(0, 120), {
-        records: readBackupRecords, plan: (projectId, revision) => plans.get(projectId, revision), photo: (projectId, id, expected) => photos.get(projectId, id, expected),
-        currentJob: () => useStudio.getState().job,
-      });
-      const archive = await createProjectArchive(backup, client.trim() || null);
-      const url = URL.createObjectURL(new Blob([Uint8Array.from(archive.bytes).buffer], { type: "application/zip" }));
-      const a = document.createElement("a");
-      a.href = url; a.download = `${backup.job.name.replace(/[^a-zA-Z0-9 _-]/g, "_").slice(0, 100) || "Project"}.xray`;
-      document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 30000);
-      setNotice(`Archive prepared for ${backup.job.name}, revision ${backup.job.revision}. Download requested; retain the file outside this app.`);
+      await exportPortableArchiveInScope(
+        scope,
+        operation,
+        useStudio.getState,
+        () => captureProjectBackup(state.job, state.job.name.slice(0, 120), {
+          records: readBackupRecords, plan: (id, revision) => plans.get(id, revision), photo: (id, photoId, expected) => photos.get(id, photoId, expected),
+          currentJob: () => useStudio.getState().job,
+        }),
+        backup => createProjectArchive(backup, client.trim() || null),
+        URL.createObjectURL,
+        (url, filename) => {
+          const anchor = document.createElement("a");
+          anchor.href = url;
+          anchor.download = filename;
+          document.body.append(anchor);
+          try { anchor.click(); } finally { anchor.remove(); }
+        },
+        URL.revokeObjectURL,
+        message => setNotice({ projectId: operation.projectId, message }),
+      );
     });
   }
   async function importFile(file: File) {
-    await run(async () => {
+    await run(async operation => {
+      const current = () => portableArchiveOperationIsCurrent(scope, operation, useStudio.getState());
+      if (!current()) return;
       setPreview(null);
       if (!file.size || file.size > MAX_ARCHIVE_BYTES) throw Error("Select a nonempty archive no larger than 200 MB.");
       const bytes = new Uint8Array(await file.arrayBuffer());
+      if (!current()) return;
+      let parsed: { backup: ProjectBackup; client: string | null };
       if (bytes[0] === 0x50 && bytes[1] === 0x4b) {
         const value = await parseProjectArchive(bytes);
-        setPreview({ backup: value.backup, client: value.manifest.client ?? null });
+        if (!current()) return;
+        parsed = { backup: value.backup, client: value.manifest.client ?? null };
       } else {
-        setPreview({ backup: await parseProjectBackup(new TextDecoder("utf-8", { fatal: true }).decode(bytes)), client: null });
+        const backup = await parseProjectBackup(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
+        if (!current()) return;
+        parsed = { backup, client: null };
       }
-      setNotice("Archive verified. Review the restore impact before replacing saved work.");
+      if (!current()) return;
+      setPreview({ projectId: operation.projectId, ...parsed });
+      setNotice({ projectId: operation.projectId, message: "Archive verified. Review the restore impact before replacing saved work." });
     });
   }
-  return <section className="project-archive-review" aria-label="Portable project archive" aria-busy={working}>
+  return <section className="project-archive-review" aria-label="Portable project archive" aria-busy={visibleWorking}>
     <h3>Portable project archive</h3>
     <p>Keep saved design, measurements, schedules and stored original drawings together in a .xray file.</p>
     <label>Client for archive (optional)<input value={client} maxLength={300} disabled={busy} onChange={e => setClient(e.target.value)} /></label>
@@ -72,13 +222,13 @@ export function ProjectPortableArchive({ busy, ready, onBusyChange }: Props) {
       <ul>{BACKUP_EXCLUSIONS.map(item => <li key={item}>{item}</li>)}</ul>
       <p>Legacy JSON backups remain readable. The current recovery reader has a 200 MB limit, including its encoded drawing data.</p>
     </details>
-    {working && <p role="status">Preparing and verifying project files…</p>}
-    {notice && <p role="status">{notice}</p>}{error && <p role="alert">{error}</p>}
-    {preview && <section aria-label="Portable archive contents">
-      <h4>{preview.backup.job.name} · revision {preview.backup.job.revision}</h4>
-      <p>{backupContents(preview.backup).plans} original drawings · {backupContents(preview.backup).photos} photos · file hashes verified</p>
-      {preview.client && <p>Client: {preview.client}</p>}
-      <BackupRestoreReview backup={preview.backup} />
+    {visibleWorking && <p role="status">Preparing and verifying project files…</p>}
+    {visibleNotice && <p role="status">{visibleNotice}</p>}{visibleError && <p role="alert">{visibleError}</p>}
+    {visiblePreview && <section aria-label="Portable archive contents">
+      <h4>{visiblePreview.backup.job.name} · revision {visiblePreview.backup.job.revision}</h4>
+      <p>{backupContents(visiblePreview.backup).plans} original drawings · {backupContents(visiblePreview.backup).photos} photos · file hashes verified</p>
+      {visiblePreview.client && <p>Client: {visiblePreview.client}</p>}
+      <BackupRestoreReview backup={visiblePreview.backup} />
       <button className="pill" disabled={busy} onClick={() => setPreview(null)}>Close archive review</button>
     </section>}
   </section>;

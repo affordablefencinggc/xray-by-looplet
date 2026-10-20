@@ -186,6 +186,7 @@ describe("keyboard", () => {
       { key: "k", preventDefault: () => {} },
       {
         setPane: (pane) => log.push(`pane:${pane}`), setTool: (tool) => log.push(`tool:${tool}`),
+        projectId: useStudio.getState().job.id,
         toggleSnapping: () => {}, cycleAngleLock: () => {}, clearPending: () => {}, commitPending: () => {}, pendingLength: 0,
       },
       [],

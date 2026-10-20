@@ -7,7 +7,7 @@ import {
   type SourceBuilding,
 } from "./sourceBuilding";
 import { useStudio } from "./store";
-import { floorKey } from "./componentLocation";
+import { floorKey, locationKey } from "./componentLocation";
 import { ComponentLocationMaps } from "./ComponentLocationMaps";
 type Context = {
   model: SourceBuilding | null;
@@ -24,37 +24,135 @@ const SourceContext = createContext<Context>({
   available: false,
 });
 export const useSourceComponents = () => useContext(SourceContext);
+
+/**
+ * The catalog scene is a convenience view, but it is still project-bound runtime state. A
+ * copied drawing can have the same document id and SHA-256 in two projects, so those values by
+ * themselves are not a safe identity for a loaded components list.
+ */
+type SourceComponentsScope = Readonly<{
+  projectId: string;
+  documentId: string;
+  sourceSha256: string;
+  key: string;
+}>;
+
+type SourceComponentsScopeState = {
+  job: { id: string };
+  activePlanProjectId: string | null;
+  activePlanBinary: { documentId: string; sha256: string } | null;
+};
+
+/** Return a source scope only while the loaded bytes belong to the open project. */
+function sourceComponentsScopeForState(
+  state: SourceComponentsScopeState,
+): SourceComponentsScope | null {
+  const projectId = state.job?.id;
+  const binary = state.activePlanBinary;
+  if (
+    typeof projectId !== "string" ||
+    projectId.length === 0 ||
+    state.activePlanProjectId !== projectId ||
+    !binary ||
+    typeof binary.documentId !== "string" ||
+    binary.documentId.length === 0 ||
+    typeof binary.sha256 !== "string" ||
+    binary.sha256.length === 0
+  ) {
+    return null;
+  }
+  return Object.freeze({
+    projectId,
+    documentId: binary.documentId,
+    sourceSha256: binary.sha256,
+    key: `${projectId}\u0000${binary.documentId}\u0000${binary.sha256}`,
+  });
+}
+
+/**
+ * Recheck a captured request scope after an asynchronous catalog fetch. This is intentionally
+ * project-sensitive even when the newly selected project owns an identical document and SHA.
+ */
+function sourceComponentsScopeIsCurrent(
+  expected: SourceComponentsScope | null | undefined,
+  state: SourceComponentsScopeState,
+): boolean {
+  const current = sourceComponentsScopeForState(state);
+  return Boolean(expected && current && expected.key === current.key);
+}
+
+type LoadedSourceComponents = {
+  scope: SourceComponentsScope;
+  model: SourceBuilding;
+};
+
 export function SourceComponentsProvider({ children }: { children: ReactNode }) {
-  const binary = useStudio((s) => s.activePlanBinary),
+  const projectId = useStudio((s) => s.job.id),
+    activePlanProjectId = useStudio((s) => s.activePlanProjectId),
+    activePlanBinary = useStudio((s) => s.activePlanBinary),
     pane = useStudio((s) => s.pane);
-  const [model, setModel] = useState<SourceBuilding | null>(null),
-    [error, setError] = useState(""),
-    [selected, select] = useState("");
-  const config = BUILDING_CATALOG.find((c) => c.sha256 === binary?.sha256);
+  const sourceScope = useMemo(
+    () => sourceComponentsScopeForState({
+      job: { id: projectId },
+      activePlanProjectId,
+      activePlanBinary,
+    }),
+    [projectId, activePlanProjectId, activePlanBinary],
+  );
+  // Do not give a newly-opened project an outgoing project's bytes just because the source id
+  // happens to be shared during the store transition.
+  const binary = sourceScope ? activePlanBinary : null;
+  const [loaded, setLoaded] = useState<LoadedSourceComponents | null>(null),
+    [loadError, setLoadError] = useState<{ scopeKey: string; message: string } | null>(null),
+    [selection, setSelection] = useState<{ scopeKey: string; id: string } | null>(null);
+  const sourceScopeKey = sourceScope?.key ?? "";
+  const model = loaded?.scope.key === sourceScopeKey ? loaded.model : null;
+  const error = loadError?.scopeKey === sourceScopeKey ? loadError.message : "";
+  const selected = selection?.scopeKey === sourceScopeKey ? selection.id : "";
+  const select = (id: string) => {
+    if (!model || !sourceScopeKey) return;
+    setSelection({ scopeKey: sourceScopeKey, id });
+  };
+  const config = sourceScope
+    ? BUILDING_CATALOG.find((candidate) => candidate.sha256 === sourceScope.sourceSha256)
+    : undefined;
   useEffect(() => {
     if (pane !== "components") return;
     const abort = new AbortController();
-    setModel(null);
-    setError("");
-    select("");
-    if (!config || !binary) return;
+    const requestedScope = sourceScope;
+    setLoaded(null);
+    setLoadError(null);
+    setSelection(null);
+    if (!config || !binary || !requestedScope) return;
     void fetchBuildingBytes(config.sceneUrl, 20 * 1024 * 1024, abort.signal)
       .then(async (bytes) => {
         const parsed = parseSourceBuilding(JSON.parse(new TextDecoder().decode(bytes)));
         if (!(await sourceBytesMatch(parsed, binary.bytes, binary.sha256)))
           throw Error("Model does not match this original drawing.");
-        if (!abort.signal.aborted) {
-          setModel(parsed);
-          select(parsed.objects[0].id);
+        if (
+          !abort.signal.aborted &&
+          sourceComponentsScopeIsCurrent(requestedScope, useStudio.getState())
+        ) {
+          setLoaded({ scope: requestedScope, model: parsed });
+          setSelection(
+            parsed.objects[0]
+              ? { scopeKey: requestedScope.key, id: parsed.objects[0].id }
+              : null,
+          );
         }
       })
       .catch((e) => {
-        if (!abort.signal.aborted) setError(String(e.message ?? e));
+        if (
+          !abort.signal.aborted &&
+          sourceComponentsScopeIsCurrent(requestedScope, useStudio.getState())
+        ) {
+          setLoadError({ scopeKey: requestedScope.key, message: String(e.message ?? e) });
+        }
       });
     return () => abort.abort();
-  }, [pane, config, binary]);
+  }, [pane, sourceScope, config, binary]);
   return (
-    <SourceContext.Provider value={{ model, error, selected, select, available: !!config }}>
+    <SourceContext.Provider value={{ model, error, selected, select, available: !!config && !!sourceScope }}>
       {children}
     </SourceContext.Provider>
   );
@@ -170,8 +268,19 @@ export function SourceComponentsList() {
   );
 }
 export function SourceComponentsInspector() {
-  const { model, error, selected } = useSourceComponents();
+  const { model, error, selected } = useSourceComponents(),
+    projectId = useStudio((s) => s.job.id),
+    activePlanProjectId = useStudio((s) => s.activePlanProjectId),
+    activePlanBinary = useStudio((s) => s.activePlanBinary);
   const part = model?.objects.find((p) => p.id === selected);
+  const currentScope = sourceComponentsScopeForState({
+    job: { id: projectId },
+    activePlanProjectId,
+    activePlanBinary,
+  });
+  const sourceScope = currentScope && model?.source.sha256 === currentScope.sourceSha256
+    ? currentScope
+    : null;
   return (
     <aside
       className="studio-right-rail source-component-inspector"
@@ -179,7 +288,17 @@ export function SourceComponentsInspector() {
     >
       {model && part ? (
         <>
-          <ComponentLocationMaps key={part.id} model={model} part={part} />
+          {sourceScope ? (
+            <ComponentLocationMaps
+              key={locationKey(projectId, sourceScope.documentId, model, part)}
+              projectId={projectId}
+              documentId={sourceScope.documentId}
+              model={model}
+              part={part}
+            />
+          ) : (
+            <p role="status">Location annotations wait for the active project source to match this model.</p>
+          )}
           <h2>{part.label}</h2>
           <dl>
             <dt>Part ID</dt>

@@ -130,6 +130,17 @@ test("SC11-UI10 project A-to-B-to-A while hashing cancels the pending restore be
   gate.sync({ ...a, projectId: "other" }); gate.sync(a);
   assert.equal(await pending, "cancelled"); assert.equal(calls, 0);
 });
+test("SC11-UI10a hides Project A package and delivery details during a direct Project B prop render", () => {
+  assert.equal(panel.qsPackagePanelProjectMatches("synthetic-project-a", "synthetic-project-a"), true);
+  assert.equal(panel.qsPackagePanelProjectMatches("synthetic-project-a", "synthetic-project-b"), false);
+  const source = readFileSync(join(here, "QSCostPlanPackagePanel.tsx"), "utf8");
+  assert.match(source, /const visibleInputs = projectStateIsCurrent \? inputs : emptyQsPackagePanelInputs\(\);/,
+    "outgoing delivery fields must be blank before the incoming-project reset effect runs");
+  assert.match(source, /const visibleSelected = projectStateIsCurrent \? selected : null;/,
+    "an imported Project A package must not be shown in Project B");
+  assert.match(source, /setPrepared\(null\); setSelected\(null\); setConfirmed\(null\);/,
+    "the incoming project must discard the outgoing package selection after it mounts");
+});
 test("SC11-UI11 form, metadata, disabled state and unmount invalidate in-flight work", () => {
   for (const mutate of [(a: QsPackageTaskScope) => ({ ...a, form: fixture() }), (a: QsPackageTaskScope) => ({ ...a, inputs: metadata() }), (a: QsPackageTaskScope) => ({ ...a, disabled: true })]) {
     const gate = panel.createQsPackageTaskGate(), a = scope(); gate.sync(a); const current = gate.begin(); gate.sync(mutate(a)); assert.equal(current(), false);

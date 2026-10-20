@@ -8,6 +8,44 @@ import { exportMaterialSnapshotPdf } from "./sheets";
 import type { ArchitectProject } from "./model";
 import type { AlterationBasis } from "./alterationStage";
 
+/**
+ * A material sync creates an authored source PDF before writing its register rows. The generated
+ * document has to stay bound to the same open project and design revision at each write boundary.
+ */
+export type DesignMaterialSyncScope = Readonly<{
+  projectId: string;
+  designRevision: number;
+  documentId?: string;
+  sourceSha256?: string;
+}>;
+
+export type DesignMaterialSyncState = Readonly<{
+  job: { id: string; activeDocumentId: string | null };
+  activePlanProjectId: string | null;
+  activePlanBinary: { documentId: string; sha256: string } | null;
+}>;
+
+export function designMaterialSyncScopeMatches(
+  state: DesignMaterialSyncState,
+  currentDesign: Pick<ArchitectProject, "id" | "revision">,
+  expected: DesignMaterialSyncScope,
+): boolean {
+  if (
+    currentDesign.id !== expected.projectId ||
+    currentDesign.revision !== expected.designRevision ||
+    state.job.id !== expected.projectId
+  )
+    return false;
+  if (expected.documentId === undefined || expected.sourceSha256 === undefined) return true;
+  const binary = state.activePlanBinary;
+  return (
+    state.job.activeDocumentId === expected.documentId &&
+    state.activePlanProjectId === expected.projectId &&
+    binary?.documentId === expected.documentId &&
+    binary.sha256 === expected.sourceSha256
+  );
+}
+
 export function SyncDesignMaterials({
   project: p,
   basis,
@@ -32,6 +70,10 @@ export function SyncDesignMaterials({
           setBusy(true);
           setMessage("");
           try {
+            const syncScope: DesignMaterialSyncScope = {
+              projectId: p.id,
+              designRevision: p.revision,
+            };
             const blocked = designMaterialSyncBlockedReason(p, basis);
             if (blocked) throw Error(blocked);
             const session = await restoreMaterialDatabase(p.id);
@@ -53,9 +95,16 @@ export function SyncDesignMaterials({
                 ? `Reviewed alteration revision ${p.revision} basis ${basis.reference.slice(0, 30)}.pdf`
                 : `Authored design revision ${p.revision}.pdf`,
               imported = await inspectPlanBytes({ name, bytes: snapshot.bytes, source: "web" });
-            if (latest.current.revision !== p.revision || useStudio.getState().job.id !== p.id)
+            if (!designMaterialSyncScopeMatches(useStudio.getState(), latest.current, syncScope))
               throw Error("Design changed during preparation. Retry sync.");
             await useStudio.getState().importPlan(imported);
+            const sourceScope: DesignMaterialSyncScope = {
+              ...syncScope,
+              documentId: imported.binary.documentId,
+              sourceSha256: imported.binary.sha256,
+            };
+            if (!designMaterialSyncScopeMatches(useStudio.getState(), latest.current, sourceScope))
+              throw Error("Design, project or generated source changed before material sync. Retry sync.");
             const next = syncDesignMaterials(
               p,
               session.value,
@@ -66,8 +115,14 @@ export function SyncDesignMaterials({
                 discipline: "Architectural",
               },
               basis,
-            ),
-              saved = await saveMaterialDatabase(session, next);
+            );
+            // This last source-aware recheck is intentionally adjacent to the material
+            // write. A copied document ID and SHA alone must not author rows in a new project.
+            if (!designMaterialSyncScopeMatches(useStudio.getState(), latest.current, sourceScope))
+              throw Error("Design, project or generated source changed before material rows were saved. Retry sync.");
+            const saved = await saveMaterialDatabase(session, next);
+            if (!designMaterialSyncScopeMatches(useStudio.getState(), latest.current, sourceScope))
+              throw Error("Design, project or generated source changed while material rows were saved. Retry sync.");
             if (saved.error) throw Error(saved.error);
             setMessage(
               `${counts.add} added, ${counts.update} updated, ${counts.retire} retired. Source PDF saved; review in Components → Project material takeoff.`,

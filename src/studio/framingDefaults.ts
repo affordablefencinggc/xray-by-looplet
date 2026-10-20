@@ -1,11 +1,9 @@
 // The starting values for framing a wall, and who they came from. Every number the wall framing list needs that a person could reasonably want to
 // change lives here, with where it came from: "your-rule" (Daniel's own rule), "researched" (found in a source, still to be checked against your supplier
 // and the standard) or "assumed" (common practice, no source found). Settings > Framing shows the same table and lets a person change any of it;
-// the choice is kept on this device. Nothing here is a structural design, and nothing here enters a quote.
+// the adjustable choice is kept with that project. Nothing here is a structural design, and nothing here enters a quote.
 import { STUD_SIZES, type StudSizeId } from "./wallFraming.ts";
 
-export const FRAMING_DEFAULTS_STORAGE_KEY = "xray.framing-defaults.v2";
-export const LEGACY_FRAMING_DEFAULTS_STORAGE_KEY = "xray.framing-defaults.v1";
 export const FRAMING_RESEARCH_DATE = "2026-10-17";
 
 export type Provenance = "your-rule" | "researched" | "assumed";
@@ -199,73 +197,184 @@ export function jacksForWidth(kind: OpeningKind, widthM: number, defaults: Frami
   return widthM >= defaults.tripleFromWidthM - 1e-9 ? 3 : defaults.windowJacks;
 }
 
-// ---- keeping the choice on this device --------------------------------------------------------------------------------------------------------------
+// ---- keeping adjustable choices with their project ---------------------------------------------------------------------------------------------------
 export type StorageLike = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 
-export function loadFramingDefaults(storage: StorageLike | null = browserStorage()): { values: FramingDefaults; problems: DefaultsProblem[] } {
-  if (!storage) return sanitizeFramingDefaults(null);
-  let text: string | null = null;
-  let isLegacy = false;
-  try {
-    text = storage.getItem(FRAMING_DEFAULTS_STORAGE_KEY);
-    if (!text) {
-      text = storage.getItem(LEGACY_FRAMING_DEFAULTS_STORAGE_KEY);
-      isLegacy = text !== null;
-    }
-  } catch {
-    return sanitizeFramingDefaults(null);
-  }
-  if (!text) {
-    const defaults = sanitizeFramingDefaults(null);
-    // Keep the fixed framing rules explicitly present in this browser profile's
-    // settings store, even when every adjustable value is still at its baseline.
-    saveFramingDefaults(defaults.values, storage);
-    return defaults;
-  }
-  try {
-    const raw = JSON.parse(text) as unknown;
-    const loaded = sanitizeFramingDefaults(raw);
-    if (!isLegacy) {
-      const stored = raw && typeof raw === "object" && !Array.isArray(raw) ? raw as Record<string, unknown> : {};
-      if (stored.doubleTopPlate !== true || stored.staggerStuds !== true || stored.staggerNoggings !== true) {
-        saveFramingDefaults(loaded.values, storage);
-      }
-      return loaded;
-    }
+/**
+ * v1 and v2 were device-wide records. They are retained only so a person can
+ * explicitly copy their own previous choices into one project. They are never
+ * read while opening or generating another project.
+ */
+export const FRAMING_DEFAULTS_STORAGE_KEY = "xray.framing-defaults.v2";
+export const LEGACY_FRAMING_DEFAULTS_STORAGE_KEY = "xray.framing-defaults.v1";
+export const PROJECT_FRAMING_DEFAULTS_STORAGE_PREFIX = "xray:framing-defaults:v3:";
+export const PROJECT_FRAMING_DEFAULTS_SCHEMA = "xray.framing-defaults/v3";
 
-    // The v1 baseline allowed a single top plate and did not have the stagger rules. Daniel's
-    // explicit always-on rules supersede that old baseline; retain all other valid choices.
-    const migrated = loaded.values;
-    if (saveFramingDefaults(migrated, storage)) {
-      try { storage.removeItem(LEGACY_FRAMING_DEFAULTS_STORAGE_KEY); } catch { /* the v2 save remains authoritative */ }
-    }
-    return { ...loaded, values: migrated };
+type StoredProjectFramingDefaults = {
+  schema: typeof PROJECT_FRAMING_DEFAULTS_SCHEMA;
+  projectId: string;
+  values: Record<string, unknown>;
+};
+
+export type LegacyFramingDefaultsCopyResult = {
+  copied: boolean;
+  values: FramingDefaults;
+  problems: DefaultsProblem[];
+  sourceKey: typeof FRAMING_DEFAULTS_STORAGE_KEY | typeof LEGACY_FRAMING_DEFAULTS_STORAGE_KEY | null;
+  message: string | null;
+};
+
+function validProjectId(projectId: unknown): projectId is string {
+  return typeof projectId === "string" && projectId.trim().length > 0;
+}
+
+/** A profile key cannot collide with a second project ID, including IDs containing punctuation. */
+export function projectFramingDefaultsStorageKey(projectId: string): string {
+  if (!validProjectId(projectId)) throw new Error("A framing defaults profile needs a project ID.");
+  return `${PROJECT_FRAMING_DEFAULTS_STORAGE_PREFIX}${encodeURIComponent(projectId)}`;
+}
+
+function problem(message: string): { values: FramingDefaults; problems: DefaultsProblem[] } {
+  return { values: researchedFramingDefaults(), problems: [{ key: "wallHeightM", message }] };
+}
+
+function storedValues(values: FramingDefaults): Record<string, unknown> {
+  // Enforce the always-on rules even if a stale caller bypasses the field validator.
+  const normalized: FramingDefaults = { ...values, doubleTopPlate: true, staggerStuds: true, staggerNoggings: true };
+  const researched = researchedFramingDefaults();
+  const changed = Object.fromEntries(
+    FRAMING_FIELDS
+      .filter((field) => normalized[field.key] !== researched[field.key])
+      .map((field) => [field.key, normalized[field.key]]),
+  );
+  // The three build rules stay explicit; baseline adjustable values stay
+  // implicit so future researched values can reach a project that has not
+  // deliberately changed them.
+  return {
+    ...changed,
+    doubleTopPlate: true,
+    staggerStuds: true,
+    staggerNoggings: true,
+  };
+}
+
+function parseProjectProfile(raw: unknown, projectId: string): Record<string, unknown> | null {
+  if (raw === null || typeof raw !== "object" || Array.isArray(raw)) return null;
+  const profile = raw as Partial<StoredProjectFramingDefaults>;
+  if (
+    profile.schema !== PROJECT_FRAMING_DEFAULTS_SCHEMA ||
+    profile.projectId !== projectId ||
+    profile.values === null ||
+    typeof profile.values !== "object" ||
+    Array.isArray(profile.values)
+  ) return null;
+  return profile.values as Record<string, unknown>;
+}
+
+/** Whether this project already owns a profile. A malformed record still counts so legacy data cannot overwrite it. */
+export function hasProjectFramingDefaults(projectId: string, storage: StorageLike | null = browserStorage()): boolean {
+  if (!storage || !validProjectId(projectId)) return false;
+  try {
+    return storage.getItem(projectFramingDefaultsStorageKey(projectId)) !== null;
   } catch {
-    return { values: researchedFramingDefaults(), problems: [{ key: "wallHeightM", message: "The saved framing defaults could not be read, so the starting defaults are used." }] };
+    return false;
   }
 }
 
-export function saveFramingDefaults(values: FramingDefaults, storage: StorageLike | null = browserStorage()): boolean {
+/** Older device-wide values may be offered for an explicit one-project copy. They are never applied automatically. */
+export function hasLegacyFramingDefaults(storage: StorageLike | null = browserStorage()): boolean {
   if (!storage) return false;
   try {
-    // Enforce the always-on rules even if a stale caller bypasses the field validator.
-    const normalized = { ...values, doubleTopPlate: true, staggerStuds: true, staggerNoggings: true };
-    const researched = researchedFramingDefaults();
-    const changed = Object.fromEntries(FRAMING_FIELDS.filter((field) => normalized[field.key] !== researched[field.key]).map((field) => [field.key, normalized[field.key]]));
-    // Store the fixed rules explicitly. Other baseline values remain
-    // implicit so future researched defaults can still reach this device.
-    storage.setItem(FRAMING_DEFAULTS_STORAGE_KEY, JSON.stringify({
-      ...changed,
-      doubleTopPlate: true,
-      staggerStuds: true,
-      staggerNoggings: true,
-    }));
-    // A new v2 write is authoritative even if an older tab or backup left the legacy key behind.
-    storage.removeItem(LEGACY_FRAMING_DEFAULTS_STORAGE_KEY);
+    return storage.getItem(FRAMING_DEFAULTS_STORAGE_KEY) !== null || storage.getItem(LEGACY_FRAMING_DEFAULTS_STORAGE_KEY) !== null;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Read one project's settings and nothing else. In particular, missing v3
+ * settings intentionally means the researched baseline, not the old global
+ * v1/v2 profile which might belong to a different project.
+ */
+export function loadFramingDefaults(projectId: string, storage: StorageLike | null = browserStorage()): { values: FramingDefaults; problems: DefaultsProblem[] } {
+  if (!validProjectId(projectId)) return problem("The active project has no usable ID, so the starting framing defaults are used.");
+  if (!storage) return sanitizeFramingDefaults(null);
+  let text: string | null;
+  try {
+    text = storage.getItem(projectFramingDefaultsStorageKey(projectId));
+  } catch {
+    return sanitizeFramingDefaults(null);
+  }
+  if (text === null) return sanitizeFramingDefaults(null);
+  try {
+    const values = parseProjectProfile(JSON.parse(text) as unknown, projectId);
+    if (!values) return problem("This project's saved framing defaults do not match its project record, so the starting defaults are used.");
+    return sanitizeFramingDefaults(values);
+  } catch {
+    return problem("This project's saved framing defaults could not be read, so the starting defaults are used.");
+  }
+}
+
+/** Save adjustable choices under only the supplied project. Legacy device-wide values are retained untouched as a backup. */
+export function saveFramingDefaults(projectId: string, values: FramingDefaults, storage: StorageLike | null = browserStorage()): boolean {
+  if (!storage || !validProjectId(projectId)) return false;
+  try {
+    const profile: StoredProjectFramingDefaults = {
+      schema: PROJECT_FRAMING_DEFAULTS_SCHEMA,
+      projectId,
+      values: storedValues(values),
+    };
+    storage.setItem(projectFramingDefaultsStorageKey(projectId), JSON.stringify(profile));
     return true;
   } catch {
     return false;
   }
+}
+
+/**
+ * The only migration path for the former device-wide profile. This function
+ * is called from an explicit settings action, leaves both legacy records
+ * intact, and writes no value when a legacy record cannot be read safely.
+ */
+export function copyLegacyFramingDefaultsToProject(
+  projectId: string,
+  storage: StorageLike | null = browserStorage(),
+): LegacyFramingDefaultsCopyResult {
+  const baseline = researchedFramingDefaults();
+  if (!validProjectId(projectId)) {
+    return { copied: false, values: baseline, problems: [], sourceKey: null, message: "The active project has no usable ID." };
+  }
+  if (!storage) {
+    return { copied: false, values: baseline, problems: [], sourceKey: null, message: "Framing defaults are unavailable in this browser." };
+  }
+
+  let source: { key: typeof FRAMING_DEFAULTS_STORAGE_KEY | typeof LEGACY_FRAMING_DEFAULTS_STORAGE_KEY; text: string } | null = null;
+  try {
+    for (const key of [FRAMING_DEFAULTS_STORAGE_KEY, LEGACY_FRAMING_DEFAULTS_STORAGE_KEY] as const) {
+      const text = storage.getItem(key);
+      if (text === null) continue;
+      try {
+        const raw = JSON.parse(text) as unknown;
+        if (raw !== null && typeof raw === "object" && !Array.isArray(raw)) {
+          source = { key, text };
+          break;
+        }
+      } catch {
+        // A corrupt v2 record must not prevent an intact v1 backup from being offered.
+      }
+    }
+  } catch {
+    return { copied: false, values: baseline, problems: [], sourceKey: null, message: "The previous framing defaults could not be read." };
+  }
+  if (!source) {
+    return { copied: false, values: baseline, problems: [], sourceKey: null, message: "No readable previous framing defaults were found." };
+  }
+
+  const loaded = sanitizeFramingDefaults(JSON.parse(source.text) as unknown);
+  if (!saveFramingDefaults(projectId, loaded.values, storage)) {
+    return { copied: false, values: baseline, problems: [], sourceKey: source.key, message: "The previous framing defaults could not be copied into this project." };
+  }
+  return { copied: true, values: loaded.values, problems: loaded.problems, sourceKey: source.key, message: null };
 }
 
 function browserStorage(): StorageLike | null {

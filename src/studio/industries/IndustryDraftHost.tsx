@@ -2,7 +2,13 @@ import { useEffect, useMemo, useRef, useState, type ComponentType } from 'react'
 import type { ZodType } from 'zod';
 import type { IndustryDraftPanelProps } from './draftPanel.ts';
 import { industrySourceStateFrom } from './sourceBinding.ts';
-import { readIndustryDraftLibrary, saveIndustryDraft, type IndustryDraftId } from './draftStorage.ts';
+import {
+  industryDraftScopeKey,
+  industryDraftScopeMatches,
+  readIndustryDraftLibrary,
+  saveIndustryDraft,
+  type IndustryDraftId,
+} from './draftStorage.ts';
 
 export type IndustrySourceRecords = {
   sources: { id: string; sha256: string; name?: string }[];
@@ -24,28 +30,45 @@ export function IndustryDraftHost<T extends Record<string, unknown>>({ projectId
   projectId: string; industry: IndustryDraftId; schema: ZodType<T>; createEmpty: () => T; Panel: ComponentType<IndustryDraftPanelProps<T>>;
 } & IndustrySourceRecords) {
   const [value, setValue] = useState<T | null>(null), [error, setError] = useState(''), [pending, setPending] = useState(0);
-  const current = useRef({ revision: 0, generation: null as string | null, failed: false, queue: Promise.resolve() });
-  const alive = useRef(false);
+  const scope = industryDraftScopeKey(projectId, industry);
+  const current = useRef<{
+    scope: string;
+    revision: number;
+    generation: string | null;
+    failed: boolean;
+    queue: Promise<void>;
+  } | null>(null);
   useEffect(() => {
-    alive.current = true;
+    // A prop change renders before this effect can load the next draft. Replace
+    // the session here, and gate that intermediate render below, so Project B
+    // can never paint Project A's fields even if a parent later stops keying us.
+    const session = { scope, revision: 0, generation: null as string | null, failed: false, queue: Promise.resolve() };
+    current.current = session;
+    setValue(null);
+    setError('');
+    setPending(0);
     try {
       const library = readIndustryDraftLibrary(projectId);
       const saved = library?.drafts[industry];
-      current.current.generation = library?.generation ?? null;
-      current.current.revision = saved?.revision ?? 0;
+      session.generation = library?.generation ?? null;
+      session.revision = saved?.revision ?? 0;
       setValue(saved ? schema.parse(saved.form) : createEmpty());
-    } catch (failure) { current.current.failed = true; setError(failure instanceof Error ? failure.message : 'Saved draft could not be opened.'); }
-    return () => { alive.current = false; };
-  }, [projectId, industry, schema, createEmpty]);
+    } catch (failure) { session.failed = true; setError(failure instanceof Error ? failure.message : 'Saved draft could not be opened.'); }
+  }, [projectId, industry, schema, createEmpty, scope]);
+
+  const scoped = industryDraftScopeMatches(current.current?.scope, projectId, industry);
+  const scopedValue = scoped ? value : null;
+  const scopedError = scoped ? error : '';
+  const scopedPending = scoped ? pending : 0;
 
   const source = useMemo(
-    () => industrySourceStateFrom({ projectId, sources, calibrations }, boundRevisionId(value, currentSourceRevisionId)),
-    [projectId, sources, calibrations, currentSourceRevisionId, value],
+    () => industrySourceStateFrom({ projectId, sources, calibrations }, boundRevisionId(scopedValue, currentSourceRevisionId)),
+    [projectId, sources, calibrations, currentSourceRevisionId, scopedValue],
   );
 
   function change(next: T) {
     const session = current.current;
-    if (session.failed) return;
+    if (!session || session.scope !== scope || session.failed) return;
     let parsed: T;
     try { parsed = schema.parse(next); }
     catch (failure) { setError(failure instanceof Error ? failure.message : 'These draft inputs could not be saved.'); session.failed = true; return; }
@@ -57,19 +80,22 @@ export function IndustryDraftHost<T extends Record<string, unknown>>({ projectId
       session.generation = saved.generation;
     }).catch(failure => {
       session.failed = true;
-      if (alive.current) setError(failure instanceof Error ? failure.message : 'Draft could not be saved. Keep this page open.');
-    }).finally(() => { if (alive.current) setPending(n => Math.max(0, n - 1)); });
+      if (current.current === session)
+        setError(failure instanceof Error ? failure.message : 'Draft could not be saved. Keep this page open.');
+    }).finally(() => {
+      if (current.current === session) setPending(n => Math.max(0, n - 1));
+    });
   }
   function downloadInputs() {
-    if (!value) return;
-    const blob = new Blob([JSON.stringify({ projectId, industry, form: value }, null, 2)], { type: 'application/json' });
+    if (!scopedValue) return;
+    const blob = new Blob([JSON.stringify({ projectId, industry, form: scopedValue }, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob), link = document.createElement('a');
     link.href = url; link.download = `${industry}-draft-inputs.json`; link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
-  return <div className="industry-draft-host" data-topic-proof-surface="RBL.LAY.004.ERROR-RECOVERY" data-draft-industry={industry} data-draft-save={error ? 'error' : pending ? 'saving' : value ? 'saved' : 'loading'}>
-    {error && <div className="industry-error" role="alert"><p>{error}</p>{value && <button type="button" data-topic-control-id="CORE.ACT.003.CTRL" onClick={downloadInputs}>Download unsaved inputs</button>}</div>}
-    {value ? <><Panel value={value} onChange={change} disabled={!!error} source={source} projectSources={sources} /><p className="industry-note" role="status">{pending ? 'Saving draft inputs…' : error ? 'Draft inputs are not saved.' : current.current.revision ? 'Draft inputs saved on this device for this project.' : 'Inputs will be saved on this device for this project.'}</p></>
-      : !error && <p role="status">Opening draft inputs…</p>}
+  return <div className="industry-draft-host" data-topic-proof-surface="RBL.LAY.004.ERROR-RECOVERY" data-draft-industry={industry} data-draft-save={scopedError ? 'error' : scopedPending ? 'saving' : scopedValue ? 'saved' : 'loading'}>
+    {scopedError && <div className="industry-error" role="alert"><p>{scopedError}</p>{scopedValue && <button type="button" data-topic-control-id="CORE.ACT.003.CTRL" onClick={downloadInputs}>Download unsaved inputs</button>}</div>}
+    {scopedValue ? <><Panel value={scopedValue} onChange={change} disabled={!!scopedError} source={source} projectSources={sources} /><p className="industry-note" role="status">{scopedPending ? 'Saving draft inputs…' : scopedError ? 'Draft inputs are not saved.' : current.current?.revision ? 'Draft inputs saved on this device for this project.' : 'Inputs will be saved on this device for this project.'}</p></>
+      : !scopedError && <p role="status">Opening draft inputs…</p>}
   </div>;
 }

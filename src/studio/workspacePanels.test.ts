@@ -8,7 +8,9 @@ import {
   locationKey,
   planBounds,
   partMapBounds,
+  readLocation,
   validateLocation,
+  writeLocation,
 } from "./componentLocation.ts";
 import { parseSourceBuilding } from "./sourceBuilding.ts";
 import { DEFAULT_APPEARANCE, parseBuildingAppearance } from "./buildingAppearance.ts";
@@ -63,12 +65,74 @@ test("location annotations are bounded by their actual floor and require a room 
   ])
     assert.throws(() => validateLocation({ ...note, ...patch }, model, part));
 });
-test("saved location identity separates source revisions and components", () => {
-  assert.notEqual(locationKey(model, part), locationKey(model, model.objects[0]));
+test("saved location identity separates projects, documents, source revisions and components", () => {
+  const projectA = "synthetic-project-a",
+    projectB = "synthetic-project-b",
+    documentId = "synthetic-shared-document";
   assert.notEqual(
-    locationKey(model, part),
-    locationKey({ ...model, source: { ...model.source, sha256: "f".repeat(64) } }, part),
+    locationKey(projectA, documentId, model, part),
+    locationKey(projectB, documentId, model, part),
   );
+  assert.notEqual(
+    locationKey(projectA, documentId, model, part),
+    locationKey(projectA, documentId, model, model.objects[0]),
+  );
+  assert.notEqual(
+    locationKey(projectA, documentId, model, part),
+    locationKey(
+      projectA,
+      documentId,
+      { ...model, source: { ...model.source, sha256: "f".repeat(64) } },
+      part,
+    ),
+  );
+  assert.notEqual(
+    locationKey(projectA, documentId, model, part),
+    locationKey(projectA, "synthetic-other-document", model, part),
+  );
+});
+test("location storage fails closed for another project that shares its source and part ID", () => {
+  const records = new Map<string, string>(),
+    storage = {
+      getItem: (key: string) => records.get(key) ?? null,
+      setItem: (key: string, value: string) => records.set(key, value),
+    },
+    sourceDocument = "synthetic-shared-document",
+    floor = planBounds(model.objects.filter((candidate) => candidate.storey === part.storey)),
+    roomBounds: [number, number, number, number] = [
+      floor[0] + 1,
+      floor[1] + 1,
+      floor[0] + 4,
+      floor[1] + 4,
+    ],
+    saved = {
+      ...emptyLocation(),
+      roomName: "Synthetic room",
+      roomBounds,
+      note: "Project A annotation",
+      updatedAt: "2026-10-20T00:00:00.000Z",
+    };
+  records.set(
+    `xray.component-location.v1:${model.source.sha256}:${part.id}`,
+    JSON.stringify({ ...saved, note: "Legacy unscoped annotation" }),
+  );
+  assert.deepEqual(
+    readLocation(storage, "synthetic-project-a", sourceDocument, model, part),
+    emptyLocation(),
+  );
+  assert.deepEqual(
+    writeLocation(storage, "synthetic-project-a", sourceDocument, model, part, saved),
+    saved,
+  );
+  assert.deepEqual(
+    readLocation(storage, "synthetic-project-a", sourceDocument, model, part),
+    saved,
+  );
+  assert.deepEqual(
+    readLocation(storage, "synthetic-project-b", sourceDocument, model, part),
+    emptyLocation(),
+  );
+  assert.equal(records.size, 2);
 });
 test("part map keeps the component visible even when a linked room is elsewhere on its floor", () => {
   const column = model.objects.find((p) => p.id === "L18-column-0")!,

@@ -56,6 +56,13 @@ import {
   persistImportedPlanContents,
 } from "./documents.ts";
 import { printedScaleMetresPerPoint } from './printedScale.ts';
+import {
+  browserProjectWorkspaceSettingsStorage,
+  projectWorkspaceSettingsDefaults,
+  readProjectWorkspaceSettings,
+  saveProjectWorkspaceSettings,
+  type ProjectWorkspaceSettingsValue,
+} from "./projectWorkspaceSettings.ts";
 import { applySourceDrawingRegisterCommand, type SourceDrawingRegisterCommand } from "./sourceDrawingRegisterModel.ts";
 import { applySupportingDocumentRegisterCommand, type SupportingDocumentRegisterCommand } from "./supportingDocumentRegisterModel.ts";
 import {
@@ -219,6 +226,58 @@ export type LegacyPhotoMetadataInput = Pick<
 
 export type HydrationStatus = "idle" | "loading" | "ready" | "error";
 
+export type RenderMaterials = {
+  roof: string;
+  walls: string;
+  windows: string;
+  landscaping: string;
+  lighting: string;
+  style: string;
+  direction: string;
+};
+
+/**
+ * Appearance direction is session data, not a global browser preference. A project marker keeps
+ * it from appearing in a second project while its source revision may be identical.
+ */
+export const DEFAULT_RENDER_MATERIALS: Readonly<RenderMaterials> = {
+  roof: "Standing-seam metal - warm white",
+  walls: "Light cream masonry and restrained natural ac",
+  windows: "Charcoal aluminium frames - clear glazing",
+  landscaping: "Subtropical Australian planting - retained site i",
+  lighting: "Warm late-afternoon daylight - physically plau",
+  style: "Photoreal architectural visualisation",
+  direction: "Optional finish, weather or presentation direction",
+};
+
+export function defaultRenderMaterials(): RenderMaterials {
+  return { ...DEFAULT_RENDER_MATERIALS };
+}
+
+/** A lightweight shape shared by the UI and assistant render request guards. */
+export type RenderMaterialsProjectScope = {
+  job: { id: string };
+  renderMaterials?: Partial<RenderMaterials> | null;
+  renderMaterialsProjectId?: string | null;
+};
+
+/**
+ * Read appearance direction only when the project that owns it is still active. The fallback is
+ * deliberately the neutral local defaults rather than another project's unfinished brief.
+ */
+export function renderMaterialsForProject(
+  state: RenderMaterialsProjectScope,
+  projectId = state.job.id,
+): RenderMaterials {
+  if (
+    typeof projectId !== "string" ||
+    projectId.length === 0 ||
+    state.renderMaterialsProjectId !== projectId
+  )
+    return defaultRenderMaterials();
+  return { ...DEFAULT_RENDER_MATERIALS, ...(state.renderMaterials ?? {}) };
+}
+
 type StudioState = {
   discipline: string;
   setDiscipline: (id: string) => void;
@@ -269,6 +328,8 @@ type StudioState = {
   // [SC-21 designed model] end
   sheet: number;
   skin: "navy" | "paper";
+  /** Project that owns the device-local skin and drawing-display settings currently in memory. */
+  workspaceSettingsProjectId: string | null;
   lifted: boolean;
   chromeHidden: boolean;
   showSrc: boolean;
@@ -313,15 +374,9 @@ type StudioState = {
   showSurfaces: boolean;
   projectPreset: "wtc" | "highrise" | "fencing" | "ruffles";
   wtcLayers: { perimeter: boolean; core: boolean; floors: boolean };
-  renderMaterials: {
-    roof: string;
-    walls: string;
-    windows: string;
-    landscaping: string;
-    lighting: string;
-    style: string;
-    direction: string;
-  };
+  renderMaterials: RenderMaterials;
+  /** Project that owns the transient render direction. Never infer ownership from document bytes. */
+  renderMaterialsProjectId: string | null;
   capturedView: string | null;
   geometryLock: boolean;
   setProjectPreset: (preset: "wtc" | "highrise" | "fencing" | "ruffles") => void;
@@ -342,8 +397,9 @@ type StudioState = {
       | "capsOpen"
       | "snappingEnabled"
       | "showSurfaces",
+    expectedProjectId?: string,
   ) => void;
-  toggleSnapping: () => void;
+  toggleSnapping: (expectedProjectId?: string) => void;
   cycleAngleLock: () => void;
   setAngleLock: (lock: AngleLock) => void;
   setPolarStepDeg: (step: number) => void;
@@ -351,7 +407,7 @@ type StudioState = {
   setFloors: (floors: number) => void;
   setExplodeFloors: (val: number) => void;
   setActiveFloor: (floor: number | null) => void;
-  setSkin: (skin: "navy" | "paper") => void;
+  setSkin: (skin: "navy" | "paper", expectedProjectId?: string) => void;
   lift: () => void;
   hideChrome: () => void;
   stand: () => void;
@@ -1256,6 +1312,40 @@ const initialJob = createDefaultJob();
 let hydrationFlight: Promise<void> | null = null;
 let documentSelectionVersion = 0;
 
+type ProjectWorkspaceSettingKey = "skin" | "snappingEnabled" | "showSrc" | "showMan";
+
+function workspaceSettingsPatch(projectId: string) {
+  const preferences = readProjectWorkspaceSettings(projectId, browserProjectWorkspaceSettingsStorage());
+  return { ...preferences, workspaceSettingsProjectId: projectId };
+}
+
+function workspaceSettingsValue(state: Pick<StudioState, ProjectWorkspaceSettingKey>): ProjectWorkspaceSettingsValue {
+  return {
+    skin: state.skin,
+    snappingEnabled: state.snappingEnabled,
+    showSrc: state.showSrc,
+    showMan: state.showMan,
+  };
+}
+
+/**
+ * A settings action must be tied to the project whose control created it. This blocks a click
+ * captured from a departing settings panel, and it also refuses writes while a project reload is
+ * between identities.
+ */
+function canChangeProjectWorkspaceSettings(
+  state: Pick<StudioState, "job" | "workspaceSettingsProjectId" | "persistenceHydrated" | "persistenceRecoveryBlocked" | "hydrationStatus">,
+  expectedProjectId?: string,
+) {
+  return (
+    state.workspaceSettingsProjectId === state.job.id &&
+    state.persistenceHydrated &&
+    !state.persistenceRecoveryBlocked &&
+    state.hydrationStatus === "ready" &&
+    (expectedProjectId === undefined || expectedProjectId === state.job.id)
+  );
+}
+
 const studioInstance = browserSingleton('xray.studio.store.v1', () => create<StudioState>((set, get) => ({
   discipline: initialJob.disciplineId ?? "auto",
   setDiscipline: (id) => {
@@ -1320,6 +1410,7 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
   // [SC-21 designed model] end
   sheet: 0,
   skin: "paper",
+  workspaceSettingsProjectId: null,
   lifted: false,
   chromeHidden: false,
   showSrc: true,
@@ -1363,15 +1454,8 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
   showSurfaces: true,
   projectPreset: "ruffles",
   wtcLayers: { perimeter: true, core: true, floors: true },
-  renderMaterials: {
-    roof: "Standing-seam metal - warm white",
-    walls: "Light cream masonry and restrained natural ac",
-    windows: "Charcoal aluminium frames - clear glazing",
-    landscaping: "Subtropical Australian planting - retained site i",
-    lighting: "Warm late-afternoon daylight - physically plau",
-    style: "Photoreal architectural visualisation",
-    direction: "Optional finish, weather or presentation direction",
-  },
+  renderMaterials: defaultRenderMaterials(),
+  renderMaterialsProjectId: initialJob.id,
   capturedView: null,
   geometryLock: true,
   setProjectPreset: (preset) => {
@@ -1421,15 +1505,19 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
       },
     }),
   setRenderMaterial: (key, val) =>
-    set({
-      renderMaterials: {
-        ...get().renderMaterials,
-        [key]: val,
-      },
-    }),
+    set((state) => ({
+      renderMaterials: { ...renderMaterialsForProject(state), [key]: val },
+      renderMaterialsProjectId: state.job.id,
+    })),
   setCapturedView: (val) => set({ capturedView: val }),
   toggleGeometryLock: () => set({ geometryLock: !get().geometryLock }),
-  toggleSnapping: () => set({ snappingEnabled: !get().snappingEnabled }),
+  toggleSnapping: (expectedProjectId) => {
+    const state = get();
+    if (!canChangeProjectWorkspaceSettings(state, expectedProjectId)) return;
+    const next = { ...workspaceSettingsValue(state), snappingEnabled: !state.snappingEnabled };
+    set(next);
+    try { saveProjectWorkspaceSettings(state.job.id, next, browserProjectWorkspaceSettingsStorage()); } catch { /* Keep the scoped session choice when browser storage is unavailable. */ }
+  },
   cycleAngleLock: () => set({ angleLock: ({ off: "ortho", ortho: "polar", polar: "off" } as const)[get().angleLock] }),
   setAngleLock: (angleLock) => set({ angleLock }),
   setPolarStepDeg: (step) => { if (POLAR_STEPS.includes(step as (typeof POLAR_STEPS)[number])) set({ polarStepDeg: step }); },
@@ -1532,8 +1620,24 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
       set(calibrationFailure(error instanceof Error ? error.message : String(error)));
     }
   },
-  toggle: (k) => set({ [k]: !get()[k] } as Partial<StudioState>),
-  setSkin: (skin) => set({ skin }),
+  toggle: (k, expectedProjectId) => {
+    const state = get();
+    if (k === "showSrc" || k === "showMan" || k === "snappingEnabled") {
+      if (!canChangeProjectWorkspaceSettings(state, expectedProjectId)) return;
+      const next = { ...workspaceSettingsValue(state), [k]: !state[k] } as ProjectWorkspaceSettingsValue;
+      set(next);
+      try { saveProjectWorkspaceSettings(state.job.id, next, browserProjectWorkspaceSettingsStorage()); } catch { /* Keep the scoped session choice when browser storage is unavailable. */ }
+      return;
+    }
+    set({ [k]: !state[k] } as Partial<StudioState>);
+  },
+  setSkin: (skin, expectedProjectId) => {
+    const state = get();
+    if (!canChangeProjectWorkspaceSettings(state, expectedProjectId)) return;
+    const next = { ...workspaceSettingsValue(state), skin };
+    set(next);
+    try { saveProjectWorkspaceSettings(state.job.id, next, browserProjectWorkspaceSettingsStorage()); } catch { /* Keep the scoped session choice when browser storage is unavailable. */ }
+  },
   lift: () =>
     set((s) => {
       if (!s.lifted) return { lifted: true, chromeHidden: false };
@@ -3489,6 +3593,8 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
       activePlanProjectId: null,
       designedBuilding: null,
       designedBuildingScope: null,
+      ...projectWorkspaceSettingsDefaults(),
+      workspaceSettingsProjectId: null,
       planName: null,
       takeoff: null,
     });
@@ -3521,6 +3627,7 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
       }
 
       const job = loaded.job;
+      const projectWorkspace = workspaceSettingsPatch(job.id);
       const persistedBom = loadBomState(job.id);
       let bomState = persistedBom.ok ? persistedBom.state : createBomState(job.id);
       const bomPersistenceError =
@@ -3601,6 +3708,9 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
         activePlanProjectId: null,
         designedBuilding: null,
         designedBuildingScope: null,
+        renderMaterials: defaultRenderMaterials(),
+        renderMaterialsProjectId: job.id,
+        ...projectWorkspace,
         documentError: null,
         planName:
           job.documents.find((document) => document.id === job.activeDocumentId)?.name ?? null,
@@ -3722,6 +3832,25 @@ useStudio.subscribe((state, previous) => {
   if (state.job === previous.job) return;
   const next = reconcileBomStateForJob(state.bomState, state.job);
   if (next !== state.bomState) useStudio.setState({ bomState: next });
+});
+
+// A direct project record replacement is used by recovery and test harnesses as well as the
+// normal project switch. Replace the project-owned settings in the same synchronous store turn so
+// a stale project never paints its drawing controls over the new project.
+useStudio.subscribe((state, previous) => {
+  if (state.job.id === previous.job.id || state.workspaceSettingsProjectId === state.job.id) return;
+  useStudio.setState(workspaceSettingsPatch(state.job.id));
+});
+
+// Render appearance is transient, but it still contains user direction. Wipe it on every project
+// identity transition. `renderMaterialsForProject` protects the synchronous read before this
+// subscriber runs, so a render request cannot bridge the transition.
+useStudio.subscribe((state, previous) => {
+  if (state.job.id === previous.job.id) return;
+  useStudio.setState({
+    renderMaterials: defaultRenderMaterials(),
+    renderMaterialsProjectId: state.job.id,
+  });
 });
 
 useStudio.subscribe((state, previous) => {

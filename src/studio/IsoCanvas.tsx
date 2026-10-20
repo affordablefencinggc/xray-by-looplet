@@ -14,7 +14,7 @@ import { sourceViewport, sourceToCanvas, canvasToSource, pointOnSource, snapSour
 import { sourceFocusTransform } from "./takeoffSourceLink.ts";
 import { resolveLinePoint } from "./linework.ts";
 import { buildShape, isShapeTool, SHAPE_CLICKS } from "./shapes.ts";
-import { lineworkKey, selectLineIndex, useLineworkStore } from "./lineworkSource.ts";
+import { lineworkKey, lineworkSourceScope, selectLineIndex, useLineworkStore } from "./lineworkSource.ts";
 
 import { SourceScopeContext } from "./DocumentPreview";
 import { PlanScope, type DrawScopeScene } from "./PlanScope";
@@ -510,7 +510,14 @@ export function PlanCanvas({
   const [isDragging, setIsDragging] = useState(false);
   const [hoverSnap, setHoverSnap] = useState<SnapTarget | null>(null);
   const lastPress = useRef<{ x: number; y: number; t: number } | null>(null);
-  const lineKey = activeDocument?.sha256 ? lineworkKey(activeDocument.id, activeDocument.sha256, s.sheet) : null;
+  const lineworkScope = lineworkSourceScope({
+    job: s.job,
+    activePlanProjectId: s.activePlanProjectId,
+    activePlanBinary: s.activePlanBinary,
+  });
+  const lineKey = lineworkScope && activeDocument?.id === lineworkScope.documentId && activeDocument.sha256?.toLowerCase() === lineworkScope.sourceSha256
+    ? lineworkKey(lineworkScope.projectId, lineworkScope.documentId, lineworkScope.sourceSha256, s.sheet)
+    : null;
   const lineIndex = useLineworkStore((state) => selectLineIndex(state, lineKey));
   /** The one place a pointer position becomes the point that is recorded, so what the
    * indicator shows is exactly what a click stores. Your own vertices, the drawing's
@@ -1562,7 +1569,7 @@ export function PlanCanvas({
 
         {/* Vector Snapping toggle */}
         <button
-          onClick={() => s.toggleSnapping()}
+          onClick={() => s.toggleSnapping(s.job.id)}
           aria-pressed={s.snappingEnabled}
           type="button"
           className={`flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold transition-all cursor-pointer ${
@@ -1578,7 +1585,7 @@ export function PlanCanvas({
 
         {/* Layer visibility toggles */}
         <button
-          onClick={() => s.toggle("showSrc")}
+          onClick={() => s.toggle("showSrc", s.job.id)}
           aria-pressed={s.showSrc}
           type="button"
           className={`px-2.5 py-1 rounded-full text-[10px] font-semibold transition-all cursor-pointer ${
@@ -1589,7 +1596,7 @@ export function PlanCanvas({
           Vectors
         </button>
         <button
-          onClick={() => s.toggle("showMan")}
+          onClick={() => s.toggle("showMan", s.job.id)}
           aria-pressed={s.showMan}
           type="button"
           className={`px-2.5 py-1 rounded-full text-[10px] font-semibold transition-all cursor-pointer ${

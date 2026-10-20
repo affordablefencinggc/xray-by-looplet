@@ -1,4 +1,5 @@
-import { useRef, useState, useMemo, useEffect } from "react";
+import { useRef, useState, useMemo, useEffect, type Dispatch, type SetStateAction } from "react";
+import { useStudio } from "../store";
 import { type View } from "./drawing";
 import { authoredSheets, changeAuthoredSheets, editActiveSheet, resizeSheetPaper, reviewAuthoredSheetArchive, type AuthoredSheetAction, type AuthoredSheetArchiveReview } from "./authoredSheetSet";
 import { DrawingPrimitives } from "./DrawingPrimitives";
@@ -19,6 +20,110 @@ import { NumberField, TextField } from "./ArchitectInspector";
 import { compareDrawingRevisions, type RevisionDeltaReport } from "./revisionDelta";
 import { issuedDrawing } from "./issuedDrawing";
 import { exportIssuedDrawingPdf } from "./issuedDrawingPdf";
+
+type ArchitectSheetsScope = { projectId: string; revision: number; generation: number };
+type ProjectScoped<T> = { projectId: string; value: T };
+
+/** Capture the exact design revision that began a sheets export. */
+export function createArchitectSheetsScope(
+  project: Pick<ArchitectProject, "id" | "revision">,
+  generation: number,
+): ArchitectSheetsScope {
+  return { projectId: project.id, revision: project.revision, generation };
+}
+
+/** A Project A local value must not be visible during Project B's first render. */
+export function architectSheetsScopedStateForProject<T extends { projectId: string }>(
+  value: T | null,
+  projectId: string,
+): T | null {
+  return value?.projectId === projectId ? value : null;
+}
+
+/** Delayed sheet work remains valid only for the active project, revision, and operation. */
+export function architectSheetsScopeIsCurrent(
+  scope: ArchitectSheetsScope,
+  currentProject: Pick<ArchitectProject, "id" | "revision">,
+  activeProjectId: string,
+  generation: number,
+  mounted: boolean,
+): boolean {
+  return (
+    mounted &&
+    scope.projectId === activeProjectId &&
+    scope.projectId === currentProject.id &&
+    scope.revision === currentProject.revision &&
+    scope.generation === generation
+  );
+}
+
+/**
+ * Deliver a completed sheet export at guarded boundaries. A PDF, issue record,
+ * success notice, or error can only cross the boundary while its source project
+ * and revision are still current.
+ */
+export async function exportArchitectSheetsInScope<T>(
+  scope: ArchitectSheetsScope,
+  isCurrent: (scope: ArchitectSheetsScope) => boolean,
+  createExport: () => Promise<T>,
+  downloadExport: (value: T) => void,
+  recordIssue: (() => void) | undefined,
+  writeSuccess: (() => void) | undefined,
+  writeError: (error: unknown) => void,
+): Promise<boolean> {
+  try {
+    const value = await createExport();
+    if (!isCurrent(scope)) return false;
+    downloadExport(value);
+    if (!isCurrent(scope)) return false;
+    recordIssue?.();
+    if (!isCurrent(scope)) return false;
+    writeSuccess?.();
+    return true;
+  } catch (error) {
+    if (isCurrent(scope)) writeError(error);
+    return false;
+  }
+}
+
+/**
+ * Keep small UI values in the component while making their owner explicit.
+ * Returning the initial value synchronously prevents a Project A render from
+ * appearing during the Project B prop hand-off before effects can reset state.
+ */
+function useProjectScopedState<T>(
+  projectId: string,
+  initial: () => T,
+): readonly [T, Dispatch<SetStateAction<T>>] {
+  const initialRef = useRef(initial);
+  const currentProjectId = useRef(projectId);
+  initialRef.current = initial;
+  currentProjectId.current = projectId;
+  const [stored, setStored] = useState<ProjectScoped<T>>(() => ({ projectId, value: initial() }));
+  const active = architectSheetsScopedStateForProject(stored, projectId);
+  const value = active?.value ?? initialRef.current();
+
+  useEffect(() => {
+    setStored(current => current.projectId === projectId ? current : { projectId, value: initialRef.current() });
+  }, [projectId]);
+
+  const setValue: Dispatch<SetStateAction<T>> = (next) => {
+    setStored(current => {
+      // An async callback captured for Project A may settle after B has rendered.
+      // It must not overwrite B's stored local state, even though React accepts
+      // state setters from the old render closure.
+      if (currentProjectId.current !== projectId) return current;
+      const previous = current.projectId === projectId ? current.value : initialRef.current();
+      const nextValue = typeof next === "function"
+        ? (next as (previous: T) => T)(previous)
+        : next;
+      return { projectId, value: nextValue };
+    });
+  };
+
+  return [value, setValue] as const;
+}
+
 export function ArchitectSheets({
   project: p,
   onChange,
@@ -30,32 +135,35 @@ export function ArchitectSheets({
   onError: (e: string) => void;
   disabled?: boolean;
 }) {
-  const [selected, setSelected] = useState<string | null>(null),
-    [busy, setBusy] = useState(false),
-    [newView, setNewView] = useState<View>("plan"),
-    [newLevel, setNewLevel] = useState(p.levels[0].id),
-    [review, setReview] = useState<AuthoredSheetArchiveReview | null>(null),
+  const [selected, setSelected] = useProjectScopedState<string | null>(p.id, () => null),
+    [busy, setBusy] = useProjectScopedState(p.id, () => false),
+    [newView, setNewView] = useProjectScopedState<View>(p.id, () => "plan"),
+    [newLevel, setNewLevel] = useProjectScopedState(p.id, () => p.levels[0]?.id ?? ""),
+    [review, setReview] = useProjectScopedState<AuthoredSheetArchiveReview | null>(p.id, () => null),
     // D-13: which sheets are in the issue, its purpose, and the reviewed set.
-    [issueSelection, setIssueSelection] = useState<string[]>([]),
-    [issuePurpose, setIssuePurpose] = useState("For construction"),
-    [issueReview, setIssueReview] = useState<IssueSetReview | null>(null),
+    [issueSelection, setIssueSelection] = useProjectScopedState<string[]>(p.id, () => []),
+    [issuePurpose, setIssuePurpose] = useProjectScopedState(p.id, () => "For construction"),
+    [issueReview, setIssueReview] = useProjectScopedState<IssueSetReview | null>(p.id, () => null),
     // D-09: issue history and supersession inspection
-    [selectedHistoricalIssueId, setSelectedHistoricalIssueId] = useState<string | null>(null),
-    [inspectingIssueId, setInspectingIssueId] = useState<string | null>(null),
-    [historicalSheetId, setHistoricalSheetId] = useState<string | null>(null),
-    [notice, setNotice] = useState(""),
-    [failure, setFailure] = useState(""),
+    [selectedHistoricalIssueId, setSelectedHistoricalIssueId] = useProjectScopedState<string | null>(p.id, () => null),
+    [inspectingIssueId, setInspectingIssueId] = useProjectScopedState<string | null>(p.id, () => null),
+    [historicalSheetId, setHistoricalSheetId] = useProjectScopedState<string | null>(p.id, () => null),
+    [notice, setNotice] = useProjectScopedState(p.id, () => ""),
+    [failure, setFailure] = useProjectScopedState(p.id, () => ""),
     drag = useRef<{ id: string; x: number; y: number; oldX: number; oldY: number } | null>(null),
     svg = useRef<SVGSVGElement>(null),
+    latest = useRef(p),
+    mounted = useRef(true),
+    operationGeneration = useRef(0),
     set = authoredSheets(p),
     active = set.sheets.find(sheet => sheet.id === set.activeId)!,
     live = set.sheets.filter(sheet => !sheet.archived),
     archived = set.sheets.filter(sheet => sheet.archived),
     issues = issueHistory(p),
     // D-15: visual and vector revision delta
-    [deltaBaselineId, setDeltaBaselineId] = useState<string>(""),
-    [deltaTargetId, setDeltaTargetId] = useState<string>("active"),
-    [deltaCategoryFilter, setDeltaCategoryFilter] = useState<"all" | "summary" | "walls" | "slabs" | "roofs">("all"),
+    [deltaBaselineId, setDeltaBaselineId] = useProjectScopedState<string>(p.id, () => ""),
+    [deltaTargetId, setDeltaTargetId] = useProjectScopedState<string>(p.id, () => "active"),
+    [deltaCategoryFilter, setDeltaCategoryFilter] = useProjectScopedState<"all" | "summary" | "walls" | "slabs" | "roofs">(p.id, () => "all"),
     inspectingIssue = inspectingIssueId ? issues.find((i) => i.id === inspectingIssueId) ?? null : null,
     inspectingSheet = inspectingIssue
       ? inspectingIssue.sheets.find((s) => s.sheetId === historicalSheetId) ?? inspectingIssue.sheets.find((s) => s.sheetId === active.id) ?? inspectingIssue.sheets[0]
@@ -75,6 +183,18 @@ export function ArchitectSheets({
     titleBlock = titleBlockFields(drawingModel ?? { name: "", address: "", revision: 1, designRevision: "" }, effectiveLayout, w),
     vs = drawingModel ? sheetViewports(drawingModel) : [],
     v = vs.find((v) => v.id === selected);
+
+  latest.current = p;
+
+  function operationIsCurrent(scope: ArchitectSheetsScope) {
+    return architectSheetsScopeIsCurrent(
+      scope,
+      latest.current,
+      useStudio.getState().job.id,
+      operationGeneration.current,
+      mounted.current,
+    );
+  }
 
   const baselineSource = issues.find((i) => i.id === deltaBaselineId) ?? (issues.length > 0 ? issues[0] : null);
   const targetSource = deltaTargetId === "active" ? p : issues.find((i) => i.id === deltaTargetId) ?? p;
@@ -105,6 +225,19 @@ export function ArchitectSheets({
     return deltaReport.quantityVariance.allRows;
   }, [deltaReport, deltaCategoryFilter]);
 
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      operationGeneration.current += 1;
+    };
+  }, []);
+  useEffect(() => {
+    // Project-scoped values are hidden during this render; clearing them and
+    // advancing the generation also stops any outgoing export from settling.
+    operationGeneration.current += 1;
+    drag.current = null;
+  }, [p.id, p.revision]);
   useEffect(() => { setSelected(null); drag.current = null; }, [set.activeId, inspectingIssueId]);
   function change(action: AuthoredSheetAction, message: string) {
     if (disabled) return;
@@ -253,21 +386,33 @@ export function ArchitectSheets({
                   type="button"
                   disabled={busy || issueReview.projectSnapshot !== JSON.stringify(p)}
                   onClick={async () => {
+                    const scope = createArchitectSheetsScope(p, ++operationGeneration.current);
+                    if (!operationIsCurrent(scope)) return;
+                    const projectSnapshot = structuredClone(p);
+                    const reviewSnapshot = structuredClone(issueReview);
+                    const issuedAt = new Date();
                     setBusy(true); setNotice(""); setFailure("");
                     try {
-                      const issuedAt = new Date();
-                      saveDownload(
-                        await exportIssueSetPdf(p, issueReview, issuedAt),
-                        issueFileName(issueReview, issuedAt),
-                        "application/pdf",
+                      await exportArchitectSheetsInScope(
+                        scope,
+                        operationIsCurrent,
+                        () => exportIssueSetPdf(projectSnapshot, reviewSnapshot, issuedAt),
+                        (pdf) => saveDownload(pdf, issueFileName(reviewSnapshot, issuedAt), "application/pdf"),
+                        () => {
+                          if (!operationIsCurrent(scope)) return;
+                          const updated = recordDrawingIssue(projectSnapshot, reviewSnapshot, issuedAt);
+                          if (!operationIsCurrent(scope)) return;
+                          onChange(updated);
+                        },
+                        () => {
+                          setNotice(`Issued ${reviewSnapshot.sheets.length} sheets with an issue register.`);
+                          setIssueReview(null);
+                        },
+                        (error) => {
+                          const message = error instanceof Error ? error.message : String(error);
+                          setFailure(message); onError(message);
+                        },
                       );
-                      const updated = recordDrawingIssue(p, issueReview, issuedAt);
-                      onChange(updated);
-                      setNotice(`Issued ${issueReview.sheets.length} sheets with an issue register.`);
-                      setIssueReview(null);
-                    } catch (error) {
-                      const message = error instanceof Error ? error.message : String(error);
-                      setFailure(message); onError(message);
                     } finally {
                       setBusy(false);
                     }
@@ -720,14 +865,26 @@ export function ArchitectSheets({
             disabled={busy || Boolean(historical.error)}
             title={inspectingSheet ? "Recreate a PDF from the saved issue, including its current superseded status." : undefined}
             onClick={async () => {
+              const scope = createArchitectSheetsScope(p, ++operationGeneration.current);
+              if (!operationIsCurrent(scope)) return;
+              const projectSnapshot = structuredClone(p);
+              const issueSnapshot = inspectingIssue ? structuredClone(inspectingIssue) : null;
+              const sheetId = inspectingSheet?.sheetId ?? null;
+              const filename = effectiveLayout.number + ".pdf";
               setBusy(true);
               try {
-                if (inspectingIssue && inspectingSheet) {
-                  const result = await exportIssuedDrawingPdf(inspectingIssue, inspectingSheet.sheetId);
-                  saveDownload(result.bytes, result.filename, "application/pdf");
-                } else saveDownload(await exportDrawingPdf(p), effectiveLayout.number + ".pdf", "application/pdf");
-              } catch (e) {
-                onError(String(e));
+                await exportArchitectSheetsInScope(
+                  scope,
+                  operationIsCurrent,
+                  async () => {
+                    if (issueSnapshot && sheetId) return exportIssuedDrawingPdf(issueSnapshot, sheetId);
+                    return { bytes: await exportDrawingPdf(projectSnapshot), filename };
+                  },
+                  result => saveDownload(result.bytes, result.filename, "application/pdf"),
+                  undefined,
+                  undefined,
+                  error => onError(String(error)),
+                );
               } finally {
                 setBusy(false);
               }

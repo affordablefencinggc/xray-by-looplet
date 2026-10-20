@@ -2,6 +2,8 @@ import { z } from "zod";
 import { create } from "zustand";
 import type { AppTool, AppToolPort, AppToolResult } from "./appTools.ts";
 import { matchingModelView, recordedModelView, type ModelViewSnapshot } from "../modelViewSnapshot.ts";
+import { renderMaterialsForProject } from "../store.ts";
+import { loadArchitect, type StorageLike } from "../architect/persistence.ts";
 
 /*
  * Render contract (isomorphic: Zod only). The server route imports the schemas from here; the browser tool,
@@ -110,7 +112,10 @@ export async function requestRenderAi(request: RenderAiRequest, signal: AbortSig
 /* Session-only store: one render, memory only, never localStorage. store.ts stays untouched. */
 export type LatestRender = {
   id: string; projectId: string; imageDataUrl: string; mimeType: RenderAiResult["image"]["mimeType"]; model: string; promptUsed: string; text: string | null;
-  view: RenderView; width: number; height: number; designRevision: number | null; sourceSha256: string | null; sourceImageSha256: string; requestDigest: string; at: string; provenance: typeof RENDER_AI_PROVENANCE;
+  view: RenderView; width: number; height: number; designRevision: number | null; sourceSha256: string | null;
+  /** Active source identity captured as display scope, including for authored architect views. It is not image provenance. */
+  scopeSourceSha256: string | null;
+  sourceImageSha256: string; requestDigest: string; at: string; provenance: typeof RENDER_AI_PROVENANCE;
 };
 export const useLatestRender = create<{ latest: LatestRender | null }>(() => ({ latest: null }));
 export const setLatestRender = (latest: LatestRender) => useLatestRender.setState({ latest });
@@ -118,11 +123,33 @@ export const clearLatestRender = () => useLatestRender.setState({ latest: null }
 /** A render belongs to a project, and to a source revision when it captured the source-building viewer. */
 export const latestRenderMatchesProject = (latest: LatestRender | null, projectId: string, sourceSha256: string | null | undefined) =>
   Boolean(latest && latest.projectId === projectId && (latest.sourceSha256 === null || latest.sourceSha256 === (sourceSha256 ?? null)));
-export function latestRenderFromResult(result: RenderAiResult): LatestRender {
+/**
+ * The Render pane must not show an old image merely because it came from the
+ * same project. A source canvas is bound to the exact active document, SHA and
+ * sheet; an architectural canvas additionally represents one persisted design
+ * revision. This is session-display scope only, never an evidence claim.
+ */
+export type CurrentRenderDisplayScope = Readonly<{
+  projectId: string;
+  documentId: string | null;
+  sourceSha256: string | null;
+  sheet: number;
+  architectDesignRevision: number | null;
+}>;
+export function latestRenderMatchesScope(latest: LatestRender | null, current: CurrentRenderDisplayScope): boolean {
+  if (!latest || latest.projectId !== current.projectId || latest.view.documentId !== current.documentId || latest.view.sheet !== current.sheet || latest.scopeSourceSha256 !== current.sourceSha256)
+    return false;
+  if (latest.view.target === "architect")
+    return current.architectDesignRevision !== null && latest.designRevision === current.architectDesignRevision;
+  if (latest.view.target === "source-building")
+    return latest.sourceSha256 === current.sourceSha256;
+  return false;
+}
+export function latestRenderFromResult(result: RenderAiResult, scopeSourceSha256: string | null = result.view.sourceSha256): LatestRender {
   return {
     id: result.id, projectId: result.projectId, imageDataUrl: `data:${result.image.mimeType};base64,${result.image.data}`, mimeType: result.image.mimeType, model: result.model,
     promptUsed: result.promptUsed, text: result.text, view: result.view, width: result.view.width, height: result.view.height, designRevision: result.view.renderedDesignRevision,
-    sourceSha256: result.view.sourceSha256, sourceImageSha256: result.sourceImageSha256, requestDigest: result.requestDigest, at: result.createdAt, provenance: RENDER_AI_PROVENANCE,
+    sourceSha256: result.view.sourceSha256, scopeSourceSha256, sourceImageSha256: result.sourceImageSha256, requestDigest: result.requestDigest, at: result.createdAt, provenance: RENDER_AI_PROVENANCE,
   };
 }
 
@@ -137,6 +164,7 @@ type AppState = Awaited<ReturnType<AppToolPort["getState"]>>;
 export type RenderState = AppState & {
   activePlanBinary?: { documentId: string; name: string; sha256: string } | null;
   renderMaterials?: Partial<RenderMaterials>;
+  renderMaterialsProjectId?: string | null;
 };
 export type RenderPort = { getState(): RenderState | Promise<RenderState>; capture: AppToolPort["capture"] };
 export type RenderDeps = {
@@ -144,6 +172,8 @@ export type RenderDeps = {
   sha256: (bytes: Uint8Array) => Promise<string>;
   native: () => boolean;
   recordedView: () => ModelViewSnapshot | null;
+  /** Current persisted authored-design revision. Tests inject this to model a delayed provider response. */
+  architectDesignRevision: (projectId: string) => number | null;
   signal?: AbortSignal;
   requestId: () => string;
 };
@@ -171,6 +201,57 @@ function activeRenderSourceScope(state: RenderState): ActiveRenderSourceScope {
 }
 const sameRenderSourceScope = (left: ActiveRenderSourceScope, right: ActiveRenderSourceScope) =>
   left.projectId === right.projectId && left.documentId === right.documentId && left.sourceSha256 === right.sourceSha256 && left.sheet === right.sheet;
+type ArchitectRenderScope = ActiveRenderSourceScope & { designRevision: number };
+
+/** Read only this project's persisted authoring revision. A blocked or unavailable record fails closed. */
+export function storedArchitectDesignRevision(projectId: string, storage: StorageLike | null = typeof localStorage === "undefined" ? null : localStorage): number | null {
+  if (!storage) return null;
+  const session = loadArchitect(projectId, storage);
+  return !session.blocked && Number.isSafeInteger(session.value.revision) && session.value.revision > 0 ? session.value.revision : null;
+}
+
+function activeArchitectRenderScope(
+  state: RenderState,
+  capturedDesignRevision: number | null,
+  readArchitectDesignRevision: (projectId: string) => number | null,
+): ArchitectRenderScope {
+  const source = activeRenderSourceScope(state);
+  const currentDesignRevision = readArchitectDesignRevision(state.job.id);
+  if (capturedDesignRevision === null || currentDesignRevision === null || currentDesignRevision !== capturedDesignRevision)
+    throw Error("The architectural design changed during capture. Reopen the current 3D view and retry.");
+  return { ...source, designRevision: currentDesignRevision };
+}
+
+/**
+ * Build a non-throwing Render-pane scope. A loading or mismatched active source
+ * returns null so a stale session render is withheld until the source is ready.
+ */
+export function currentRenderDisplayScope(state: RenderState, architectDesignRevision: number | null): CurrentRenderDisplayScope | null {
+  try {
+    const source = activeRenderSourceScope(state);
+    return { ...source, architectDesignRevision };
+  } catch {
+    return null;
+  }
+}
+
+function sameRenderView(left: RenderView, right: RenderView): boolean {
+  const sameCamera = left.camera === null || right.camera === null
+    ? left.camera === right.camera
+    : left.camera.projection === right.camera.projection
+      && left.camera.zoom === right.camera.zoom
+      && left.camera.position.every((value, index) => value === right.camera!.position[index])
+      && left.camera.target.every((value, index) => value === right.camera!.target[index]);
+  return left.target === right.target
+    && left.width === right.width
+    && left.height === right.height
+    && left.frame === right.frame
+    && left.documentId === right.documentId
+    && left.sourceSha256 === right.sourceSha256
+    && left.sheet === right.sheet
+    && left.renderedDesignRevision === right.renderedDesignRevision
+    && sameCamera;
+}
 /** Same digest as materialAiImages.sha256Bytes; duplicated because that module is not Node-loadable (extensionless imports). */
 async function sha256Bytes(bytes: Uint8Array): Promise<string> {
   return Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", Uint8Array.from(bytes)))).map(b => b.toString(16).padStart(2, "0")).join("");
@@ -188,9 +269,10 @@ export async function requestRender(port: RenderPort, input: unknown, deps: Part
   const native = deps.native ?? isNativeShell;
   if (native()) throw Error(NATIVE_RENDER_MESSAGE);
   const transport = deps.transport ?? requestRenderAi, digest = deps.sha256 ?? sha256Bytes, recordedView = deps.recordedView ?? recordedModelView;
+  const readArchitectDesignRevision = deps.architectDesignRevision ?? storedArchitectDesignRevision;
   const signal = deps.signal ?? new AbortController().signal;
   const before = await port.getState(); checkProject(before, args.expectedJobId);
-  const beforeSourceScope = args.view === "source-building" ? activeRenderSourceScope(before) : null;
+  const beforeSourceScope = activeRenderSourceScope(before);
   // No navigation here: the assistant must open the viewer with navigate_workspace first, so capture fails visibly when it is not mounted.
   const captured = await port.capture(args.view);
   if (captured.isError) throw Error(captured.content.map(part => part.type === "text" ? part.text : "").join(" ").trim() || "Canvas capture failed.");
@@ -205,22 +287,25 @@ export async function requestRender(port: RenderPort, input: unknown, deps: Part
   const capturedAt = new Date().toISOString(), imageSha256 = await digest(bytes);
   const state = await port.getState(); checkProject(state, args.expectedJobId);
   const binary = state.activePlanBinary ?? null;
-  const sourceScope = args.view === "source-building" ? activeRenderSourceScope(state) : null;
-  if (sourceScope && beforeSourceScope && !sameRenderSourceScope(beforeSourceScope, sourceScope)) throw Error("The active drawing or sheet changed during capture. Reopen the current viewer and retry.");
-  const documentId = sourceScope?.documentId ?? (args.view === "source-building" ? null : binary?.documentId ?? null);
-  const sourceSha256 = args.view === "source-building" ? (sourceScope?.sourceSha256 ?? meta.sourceSha256 ?? null) : null;
-  if (sourceScope?.documentId && meta.sourceSha256 !== sourceScope.sourceSha256) throw Error("The captured 3D view does not match the active drawing. Reopen the current viewer and retry.");
+  const sourceScope = activeRenderSourceScope(state);
+  if (!sameRenderSourceScope(beforeSourceScope, sourceScope)) throw Error("The active drawing or sheet changed during capture. Reopen the current viewer and retry.");
+  const architectScope = args.view === "architect"
+    ? activeArchitectRenderScope(state, meta.renderedDesignRevision, readArchitectDesignRevision)
+    : null;
+  const documentId = sourceScope.documentId;
+  const sourceSha256 = args.view === "source-building" ? sourceScope.sourceSha256 : null;
+  if (args.view === "source-building" && sourceScope.documentId && meta.sourceSha256 !== sourceScope.sourceSha256) throw Error("The captured 3D view does not match the active drawing. Reopen the current viewer and retry.");
   // The recorded camera brief is the user's earlier "Record camera" snapshot, not the live camera of this capture; it is sent only when it matches this source and labelled as such.
   const recorded = recordedView();
-  const camera = recorded && matchingModelView(recorded, documentId, sourceSha256) ? { projection: recorded.camera.projection, position: [...recorded.camera.position] as [number, number, number], target: [...recorded.camera.target] as [number, number, number], zoom: recorded.camera.zoom } : null;
+  const camera = recorded && matchingModelView(recorded, state.job.id, documentId, sourceSha256) ? { projection: recorded.camera.projection, position: [...recorded.camera.position] as [number, number, number], target: [...recorded.camera.target] as [number, number, number], zoom: recorded.camera.zoom } : null;
   const cameraSource = camera ? "recorded camera brief (may differ from the captured frame)" : "not recorded; the captured pixels define the view";
-  const materials = state.renderMaterials ?? {};
+  const materials = renderMaterialsForProject(state);
   const activeSource = state.job.documents.find(document => document.id === state.job.activeDocumentId) ?? null;
   const sample = args.view === "source-building" ? (activeSource?.source ?? "sample") === "sample" : false;
   const storedDirection = (materials.direction ?? "").trim() === RENDER_DIRECTION_PLACEHOLDER ? "" : (materials.direction ?? "");
   const request = renderAiRequestSchema.parse({
     schema: RENDER_AI_SCHEMA, requestId: (deps.requestId ?? (() => crypto.randomUUID()))(), projectId: state.job.id,
-    view: { target: args.view, width: meta.width, height: meta.height, frame: meta.frame, documentId, sourceSha256, sheet: state.sheet + 1, renderedDesignRevision: meta.renderedDesignRevision, camera },
+    view: { target: args.view, width: meta.width, height: meta.height, frame: meta.frame, documentId, sourceSha256, sheet: sourceScope.sheet, renderedDesignRevision: meta.renderedDesignRevision, camera },
     image: { mimeType: "image/png", data: imagePart.data, sha256: imageSha256 },
     brief: { planName: (binary?.name ?? state.job.name).slice(0, 200) },
     materials: {
@@ -229,11 +314,13 @@ export async function requestRender(port: RenderPort, input: unknown, deps: Part
     },
   } satisfies RenderAiRequest);
   const result = await transport(request, signal);
-  if (result.id !== request.requestId || result.projectId !== request.projectId || result.sourceImageSha256 !== imageSha256) throw Error("Render response does not match the request.");
+  if (result.id !== request.requestId || result.projectId !== request.projectId || result.sourceImageSha256 !== imageSha256 || !sameRenderView(result.view, request.view)) throw Error("Render response does not match the request.");
   const after = await port.getState();
   if (after.job.id !== request.projectId) throw Error("The active project changed while rendering. The render was discarded.");
-  if (sourceScope && !sameRenderSourceScope(sourceScope, activeRenderSourceScope(after))) throw Error("The active drawing or sheet changed while rendering. The render was discarded.");
-  setLatestRender(latestRenderFromResult(result));
+  if (!sameRenderSourceScope(sourceScope, activeRenderSourceScope(after))) throw Error("The active drawing or sheet changed while rendering. The render was discarded.");
+  if (architectScope && readArchitectDesignRevision(after.job.id) !== architectScope.designRevision)
+    throw Error("The architectural design or active drawing changed while rendering. The render was discarded.");
+  setLatestRender(latestRenderFromResult(result, sourceScope.sourceSha256));
   const imageInReply = result.image.data.length <= REPLY_IMAGE_MAX_CHARS;
   return { content: [
     { type: "text", text: JSON.stringify({

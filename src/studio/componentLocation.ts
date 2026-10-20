@@ -12,6 +12,15 @@ export const emptyLocation = (): LocationNote => ({
   note: "",
   updatedAt: "",
 });
+
+/** The small subset of Web Storage used for a per-part location annotation. */
+export type LocationStorage = Pick<Storage, "getItem" | "setItem">;
+
+function scopeValue(label: string, value: string): string {
+  if (typeof value !== "string" || !value.trim() || value.length > 300)
+    throw Error(`Component location ${label} is unavailable.`);
+  return value;
+}
 export const floorKey = (p: BuildingPart) => p.storey ?? p.level ?? "unknown";
 export function planBounds(parts: BuildingPart[]): PlanBounds {
   let x0 = Infinity,
@@ -27,8 +36,48 @@ export function planBounds(parts: BuildingPart[]): PlanBounds {
     }
   return Number.isFinite(x0) ? [x0, z0, x1, z1] : [0, 0, 1, 1];
 }
-export function locationKey(model: SourceBuilding, part: BuildingPart) {
-  return `xray.component-location.v1:${model.source.sha256}:${part.id}`;
+/**
+ * Location annotations are user-entered project data. A source SHA alone is not
+ * a project boundary: two projects may intentionally contain the same revision
+ * and part IDs. The v2 namespace deliberately does not read v1 keys, because a
+ * legacy unscoped value cannot be safely attributed to the active project.
+ */
+export function locationKey(
+  projectId: string,
+  documentId: string,
+  model: SourceBuilding,
+  part: BuildingPart,
+) {
+  return `xray.component-location.v2:${JSON.stringify([
+    scopeValue("project", projectId),
+    scopeValue("document", documentId),
+    model.source.sha256,
+    part.id,
+  ])}`;
+}
+
+export function readLocation(
+  storage: Pick<LocationStorage, "getItem">,
+  projectId: string,
+  documentId: string,
+  model: SourceBuilding,
+  part: BuildingPart,
+): LocationNote {
+  const raw = storage.getItem(locationKey(projectId, documentId, model, part));
+  return raw ? validateLocation(JSON.parse(raw), model, part) : emptyLocation();
+}
+
+export function writeLocation(
+  storage: Pick<LocationStorage, "setItem">,
+  projectId: string,
+  documentId: string,
+  model: SourceBuilding,
+  part: BuildingPart,
+  value: LocationNote,
+): LocationNote {
+  const next = validateLocation(value, model, part);
+  storage.setItem(locationKey(projectId, documentId, model, part), JSON.stringify(next));
+  return next;
 }
 export function partMapBounds(part: BuildingPart, room: PlanBounds | null): PlanBounds {
   const p = planBounds([part]);

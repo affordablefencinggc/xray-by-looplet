@@ -6,6 +6,7 @@ import {
   requestDraftsmanTool,
   draftsmanControlSchema,
   type DraftsmanController,
+  type DraftsmanScope,
 } from "./draftsmanBridge.ts";
 import type { DraftsmanStatus } from "../MagicPencilDraftsman.ts";
 
@@ -27,6 +28,14 @@ const mockStatus: DraftsmanStatus = {
   pencilScale: 1.0,
   pencilColor: "#1877F2",
   dockPosition: "bottom-left",
+};
+
+const scope: DraftsmanScope = {
+  projectId: "project-a",
+  documentId: "plan-a",
+  sourceSha256: "a".repeat(64),
+  sceneId: "catalog-a",
+  sceneSha256: "b".repeat(64),
 };
 
 test("draftsmanControlSchema strictly validates actions and required parameters", () => {
@@ -86,11 +95,11 @@ test("registerDraftsmanController safely routes commands and returns status snap
     }),
   };
 
-  const unregister = registerDraftsmanController(controller);
-  assert.equal(hasDraftsmanController(), true);
+  const unregister = registerDraftsmanController(scope, controller, () => true);
+  assert.equal(hasDraftsmanController(scope), true);
 
   // Execute play command
-  const playResult = (await requestDraftsmanTool("play")) as {
+  const playResult = (await requestDraftsmanTool("play", undefined, scope)) as {
     model: { id: string; title: string };
     active: boolean;
     status: DraftsmanStatus;
@@ -103,7 +112,7 @@ test("registerDraftsmanController safely routes commands and returns status snap
 
 
   // Execute seek command
-  await requestDraftsmanTool("seek", { progress: 0.85 });
+  await requestDraftsmanTool("seek", { progress: 0.85 }, scope);
   assert.equal(lastAction, "seek");
   assert.equal(lastProgress, 0.85);
 
@@ -111,4 +120,56 @@ test("registerDraftsmanController safely routes commands and returns status snap
   unregister();
   assert.equal(hasDraftsmanController(), false);
   await assert.rejects(() => requestDraftsmanTool("play"), /3D model viewer is not currently active/);
+});
+
+test("controller scope refuses a copied project and stale registrations are discarded", async () => {
+  let calls = 0, current = true;
+  const controller: DraftsmanController = {
+    control: () => { calls++; return mockStatus; },
+    getStatus: () => mockStatus,
+    isActive: () => true,
+    getModelInfo: () => ({ id: "catalog-a", title: "A", meshCount: 1 }),
+  };
+  const unregister = registerDraftsmanController(scope, controller, () => current);
+  const copiedProjectScope = { ...scope, projectId: "project-b" };
+  const changedSourceScope = { ...scope, documentId: "plan-b", sourceSha256: "c".repeat(64) };
+  assert.equal(hasDraftsmanController(copiedProjectScope), false);
+  assert.equal(hasDraftsmanController(changedSourceScope), false);
+  await assert.rejects(
+    () => requestDraftsmanTool("play", undefined, copiedProjectScope),
+    /active project, drawing or model changed/,
+  );
+  await assert.rejects(
+    () => requestDraftsmanTool("play", undefined, changedSourceScope),
+    /active project, drawing or model changed/,
+  );
+  assert.equal(calls, 0, "a copied project must never operate A's mounted controller");
+  assert.equal(hasDraftsmanController(scope), true, "a rejected B request must not discard A's valid controller");
+  current = false;
+  assert.equal(hasDraftsmanController(scope), false, "a stale registration is removed on inspection");
+  await assert.rejects(
+    () => requestDraftsmanTool("status", {}, scope),
+    /active project, drawing or model changed/,
+  );
+  unregister();
+});
+
+test("an awaited action is not returned after its viewer scope becomes stale", async () => {
+  let current = true;
+  let release!: (value: DraftsmanStatus) => void;
+  const controlled = new Promise<DraftsmanStatus>((resolve) => { release = resolve; });
+  const controller: DraftsmanController = {
+    control: () => controlled,
+    getStatus: () => mockStatus,
+    isActive: () => true,
+    getModelInfo: () => ({ id: "catalog-a", title: "A", meshCount: 1 }),
+  };
+  const unregister = registerDraftsmanController(scope, controller, () => current);
+  const pending = requestDraftsmanTool("play", undefined, scope);
+  await new Promise<void>((resolve) => queueMicrotask(resolve));
+  current = false;
+  release(mockStatus);
+  await assert.rejects(pending, /changed while controlling the Magic Pencil/);
+  assert.equal(hasDraftsmanController(scope), false, "the completed stale action clears its controller");
+  unregister();
 });

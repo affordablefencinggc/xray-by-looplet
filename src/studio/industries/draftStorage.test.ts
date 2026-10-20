@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseIndustryDraftLibrary, updateIndustryDraft } from './draftStorage.ts';
+import { industryDraftScopeKey, industryDraftScopeMatches, parseIndustryDraftLibrary, updateIndustryDraft } from './draftStorage.ts';
 import { createEmptyResidentialBuildingForm } from './residential-building/residentialBuildingForm.ts';
 
 test('drafts merge by industry while stale edits to the same form are rejected', () => {
@@ -36,4 +36,19 @@ test('restoration invalidates delayed writes even when slot revisions coincide o
   assert.throws(() => updateIndustryDraft(JSON.stringify(empty), 'job-a', 'hvac', 0, { length: 'late' }, null), /restored or replaced/);
   const next = updateIndustryDraft(JSON.stringify(empty), 'job-a', 'hvac', 0, { length: '10' }, empty.generation);
   assert.equal(next.drafts.hvac?.revision, 1);
+});
+
+test('a host scope distinguishes copied project names and every industry slot', () => {
+  const projectARoof = industryDraftScopeKey('synthetic-project-a', 'roofing');
+  assert.equal(industryDraftScopeMatches(projectARoof, 'synthetic-project-a', 'roofing'), true);
+  assert.equal(
+    industryDraftScopeMatches(projectARoof, 'synthetic-project-b', 'roofing'),
+    false,
+    'a Project A render may never stand in for Project B, even when both drafts contain the same source label',
+  );
+  assert.equal(
+    industryDraftScopeMatches(projectARoof, 'synthetic-project-a', 'hvac'),
+    false,
+    'a roofing form must not render in the HVAC slot of the same project',
+  );
 });

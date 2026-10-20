@@ -1,5 +1,5 @@
 import { AiMaterialReviewPanel } from "./AiMaterialReviewPanel";
-import { useLiveAssistant } from "./liveAssistantState";
+import { assistantReviewForProject, useLiveAssistant } from "./liveAssistantState";
 import { AiEvidenceRegion } from "./AiEvidenceRegion";
 import { resolveAiProposal } from "./construction/aiMaterialReview";
 import type { AiProposal } from "./construction/aiMaterials";
@@ -43,10 +43,98 @@ function download(data: string, name: string, type: string) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+
+/**
+ * The document and SHA alone are deliberately insufficient here. A copied project can retain
+ * both while its bytes still belong to the project that was active immediately before a switch.
+ * Material scans must only run against bytes whose owner, job, document and source revision all
+ * agree at the same instant.
+ */
+export type ProjectMaterialsSourceScope = Readonly<{
+  projectId: string;
+  documentId: string;
+  sourceSha256: string;
+}>;
+
+export type ProjectMaterialsSourceState = Readonly<{
+  job: {
+    id: string;
+    activeDocumentId: string | null;
+    documents: ReadonlyArray<{ id: string; sha256?: string | null }>;
+  };
+  activePlanProjectId: string | null;
+  activePlanBinary: { documentId: string; sha256: string } | null;
+}>;
+
+export function projectMaterialsSourceScope(
+  state: ProjectMaterialsSourceState,
+  projectId = state.job.id,
+): ProjectMaterialsSourceScope | null {
+  if (state.job.id !== projectId || state.activePlanProjectId !== projectId) return null;
+  const document = state.job.documents.find((entry) => entry.id === state.job.activeDocumentId);
+  const binary = state.activePlanBinary;
+  if (
+    !document?.sha256 ||
+    !binary ||
+    binary.documentId !== document.id ||
+    binary.sha256 !== document.sha256
+  )
+    return null;
+  return { projectId, documentId: document.id, sourceSha256: document.sha256 };
+}
+
+export function projectMaterialsSourceScopeMatches(
+  state: ProjectMaterialsSourceState,
+  expected: ProjectMaterialsSourceScope,
+): boolean {
+  const current = projectMaterialsSourceScope(state, expected.projectId);
+  return !!(
+    current &&
+    current.documentId === expected.documentId &&
+    current.sourceSha256 === expected.sourceSha256
+  );
+}
+
+/**
+ * The scan result is prepared asynchronously, so repeat the full owner, active job, document
+ * and source-revision check at the material-write boundary. Keeping this separate from the
+ * post-scan check makes a Project A → Project B switch fail closed even when both projects
+ * retain an identical copied document ID and SHA-256.
+ */
+export async function persistProjectMaterialsWriteInScope<T>(
+  scope: ProjectMaterialsSourceScope,
+  getCurrentState: () => ProjectMaterialsSourceState,
+  persist: () => Promise<T>,
+): Promise<T | null> {
+  if (!projectMaterialsSourceScopeMatches(getCurrentState(), scope)) return null;
+  const saved = await persist();
+  return projectMaterialsSourceScopeMatches(getCurrentState(), scope) ? saved : null;
+}
+
+/**
+ * Check the captured source scope before scanning, after the scan resolves, at the material
+ * write boundary, and after persistence resolves. This deliberately returns no result after a
+ * project/source switch, so a completed Project A operation can never update Project B's
+ * material panel.
+ */
+export async function persistProjectMaterialsScanInScope<T>(
+  scope: ProjectMaterialsSourceScope,
+  getCurrentState: () => ProjectMaterialsSourceState,
+  scan: () => Promise<ProjectMaterials>,
+  persist: (next: ProjectMaterials) => Promise<T>,
+): Promise<T | null> {
+  if (!projectMaterialsSourceScopeMatches(getCurrentState(), scope)) return null;
+  const next = await scan();
+  if (!projectMaterialsSourceScopeMatches(getCurrentState(), scope)) return null;
+  return persistProjectMaterialsWriteInScope(scope, getCurrentState, () => persist(next));
+}
+
 export function ProjectMaterialsPanel() {
-  const assistantReview = useLiveAssistant(state => state.review);
   const s = useStudio(),
     projectId = s.job.id;
+  const assistantReview = useLiveAssistant(state =>
+    assistantReviewForProject(state.review, projectId),
+  );
   const [session, setSession] = useState<ProjectMaterialsSession | null>(null),
     [tab, setTab] = useState("Materials"),
     [discipline, setDiscipline] = useState<MaterialSource["discipline"]>("Structural");
@@ -73,8 +161,9 @@ export function ProjectMaterialsPanel() {
     [scopeReason, setScopeReason] = useState("");
   useEffect(() => {
     let active = true;
+    setSession(null);
     void restoreMaterialDatabase(projectId).then((v) => {
-      if (active) setSession(v);
+      if (active && useStudio.getState().job.id === projectId) setSession(v);
     });
     return () => {
       active = false;
@@ -83,24 +172,23 @@ export function ProjectMaterialsPanel() {
   }, [projectId]);
   useEffect(() => {
     abort.current?.abort();
+    setScan(null);
     setSheetPage(1);
     setDraft(null);
     setCandidate(null);
     setAiCandidate(null);
     setSheetNote("");
-  }, [s.activePlanBinary?.documentId, s.activePlanBinary?.sha256]);
-  if (!session) return <p role="status">Restoring project material inventory…</p>;
-  const value = session.value,
+  }, [projectId, s.activePlanProjectId, s.activePlanBinary?.documentId, s.activePlanBinary?.sha256]);
+  const projectSession = session?.value.projectId === projectId ? session : null;
+  if (!projectSession) return <p role="status">Restoring project material inventory…</p>;
+  const activeSession = projectSession;
+  const value = activeSession.value,
     active = s.job.documents.find((d) => d.id === s.job.activeDocumentId),
-    binary = s.activePlanBinary;
+    sourceScope = projectMaterialsSourceScope(s, projectId),
+    binary = sourceScope ? s.activePlanBinary : null;
   const source = value.sources.find((d) => d.sha256 === active?.sha256);
-  const sourceReady = !!(
-    active &&
-    binary &&
-    binary.documentId === active.id &&
-    binary.sha256 === active.sha256
-  );
-  const disabled = session.blocked || !!scan || aiBusy,
+  const sourceReady = sourceScope !== null;
+  const disabled = activeSession.blocked || !!scan || aiBusy,
     totals = projectMaterialTotals(value),
     coverage = materialCoverage(value);
   const sheet = source
@@ -109,8 +197,18 @@ export function ProjectMaterialsPanel() {
   const discoveries = source
     ? value.discoveries.filter((d) => d.sha256 === source.sha256 && d.page === sheetPage)
     : [];
-  async function commit(next: ProjectMaterials) {
-    const saved = await saveMaterialDatabase(session!, next);
+  async function commit(next: ProjectMaterials, recovery = false) {
+    const original = activeSession;
+    if (
+      original.value.projectId !== projectId ||
+      useStudio.getState().job.id !== projectId
+    ) {
+      if (useStudio.getState().job.id === projectId)
+        setStatus("Project changed. Its material inventory was not modified.");
+      return false;
+    }
+    const saved = await saveMaterialDatabase(original, next, recovery);
+    if (useStudio.getState().job.id !== projectId) return false;
     setSession(saved);
     setStatus(saved.error ? "" : "Project material inventory saved.");
     return !saved.error;
@@ -135,29 +233,36 @@ export function ProjectMaterialsPanel() {
     );
   }
   async function discover(ocr = false) {
-    if (!binary || !source || disabled) return;
-    const original = session,
-      originalBinary = binary,
+    if (!binary || !source || !sourceScope || disabled) return;
+    const original = activeSession,
       controller = new AbortController();
+    if (original.value.projectId !== sourceScope.projectId) return;
     abort.current = controller;
     setScan("Starting scan…");
     setStatus("");
     try {
-      const next = ocr
-        ? await scanMaterialImagePage(binary, value, sheetPage, setScan, controller.signal)
-        : await scanMaterialDocument(
-            binary,
-            value,
-            (page, total) => setScan(`Reading sheet ${page} of ${total}`),
-            controller.signal,
-          );
-      if (
-        controller.signal.aborted ||
-        useStudio.getState().activePlanBinary !== originalBinary ||
-        useStudio.getState().job.id !== projectId
-      )
-        throw Error("Source changed during scan. Saved inventory was preserved.");
-      const saved = await saveMaterialDatabase(original!, next);
+      const progress = (message: string) => {
+        if (projectMaterialsSourceScopeMatches(useStudio.getState(), sourceScope)) setScan(message);
+      };
+      const saved = await persistProjectMaterialsScanInScope(
+        sourceScope,
+        () => useStudio.getState(),
+        async () => {
+          const next = ocr
+            ? await scanMaterialImagePage(binary, value, sheetPage, progress, controller.signal)
+            : await scanMaterialDocument(
+                binary,
+                value,
+                (page, total) => progress(`Reading sheet ${page} of ${total}`),
+                controller.signal,
+              );
+          if (controller.signal.aborted) throw Error("Scan cancelled. Saved inventory was preserved.");
+          return next;
+        },
+        (next) => saveMaterialDatabase(original, next),
+      );
+      if (!saved)
+        throw Error("Project or drawing changed during scan. No material findings were saved to the newly active project.");
       setSession(saved);
       setTab("Sheet coverage");
       setStatus(
@@ -166,10 +271,13 @@ export function ProjectMaterialsPanel() {
           : "Scan saved. Material mentions need reconciliation; none were counted automatically.",
       );
     } catch (e) {
-      setStatus(materialErrorMessage(e));
+      if (projectMaterialsSourceScopeMatches(useStudio.getState(), sourceScope))
+        setStatus(materialErrorMessage(e));
     } finally {
-      setScan(null);
-      abort.current = null;
+      if (abort.current === controller) {
+        abort.current = null;
+        if (projectMaterialsSourceScopeMatches(useStudio.getState(), sourceScope)) setScan(null);
+      }
     }
   }
   async function saveDraft() {
@@ -218,6 +326,7 @@ export function ProjectMaterialsPanel() {
       current = useStudio.getState();
       if (
         current.job.id !== projectId ||
+        current.activePlanProjectId !== projectId ||
         current.activePlanBinary?.sha256 !== sha ||
         current.activePlanBinary.documentId !== current.job.activeDocumentId
       )
@@ -232,7 +341,9 @@ export function ProjectMaterialsPanel() {
     if (!file) return;
     try {
       if (file.size > 20 * 1024 * 1024) throw Error("Backup exceeds the 20 MB limit.");
-      setBackup(previewMaterialsBackup(await file.text(), projectId));
+      const text = await file.text();
+      if (useStudio.getState().job.id !== projectId) return;
+      setBackup(previewMaterialsBackup(text, projectId));
       setBackupConfirmed(false);
       setStatus("");
     } catch (e) {
@@ -287,13 +398,15 @@ export function ProjectMaterialsPanel() {
           </label>
         </div>
       </header>
-      {session.error && (
+      {activeSession.error && (
         <div role="alert" className="takeoff-notice">
-          {session.error}
+          {activeSession.error}
           <button
             className="pill"
             onClick={async () => {
-              setSession(await restoreMaterialDatabase(projectId));
+              const restored = await restoreMaterialDatabase(projectId);
+              if (useStudio.getState().job.id !== projectId) return;
+              setSession(restored);
               setDraft(null);
               setBackup(null);
             }}
@@ -328,9 +441,7 @@ export function ProjectMaterialsPanel() {
               className="pill"
               disabled={!!scan || !backupConfirmed}
               onClick={async () => {
-                const saved = await saveMaterialDatabase(session, backup, true);
-                setSession(saved);
-                if (!saved.error) {
+                if (await commit(backup, true)) {
                   setBackup(null);
                   setStatus(
                     "Backup restored. Previous raw inventory archived atomically for recovery.",
@@ -432,7 +543,7 @@ export function ProjectMaterialsPanel() {
         <AiMaterialReviewPanel
           value={value}
           binary={sourceReady ? binary : null}
-          disabled={session.blocked || !!scan || !!backup}
+          disabled={activeSession.blocked || !!scan || !!backup}
           commit={commit}
           onBusy={setAiBusy}
           onEvidence={(sha, page, box) => void showEvidence(sha, page, box)}

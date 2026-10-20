@@ -304,8 +304,11 @@ export async function openWorkspaceLock(options: {
   }
 
   function onMessage(message: LockMessage) {
-    if (stopped || ("projectId" in message && message.projectId !== projectId)) return;
-    if (message.type === "heartbeat" && message.lease.projectId !== projectId) return;
+    if (stopped) return;
+    // The Web Lock name is global because the browser has one live workspace
+    // record. The BroadcastChannel fallback must arbitrate that same global
+    // resource: filtering a different project's heartbeat would allow two
+    // tabs to edit the shared main record when Web Locks are unavailable.
     if (message.type === "claim") {
       claims.add(message.holderId);
       return;

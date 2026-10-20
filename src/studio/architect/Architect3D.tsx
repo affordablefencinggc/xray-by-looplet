@@ -2,6 +2,7 @@
 import * as T from "three";
 import { SURFACE_APPEARANCES, surfaceMaterialKey } from './surfaceAppearance';
 import { useState } from "react";
+import { useStudio } from "../store";
 import { createFirstPersonNavigation } from "../FirstPersonNavigation";
 import type { NavigationMode } from "../navigationMovement";
 import type { WalkStart } from "../WalkStartDialog";
@@ -15,6 +16,63 @@ import { wallSolids, roofFaces, roofTrims, type Polygon } from "./geometry";
 import { unit, add, mul, wallThickness, type ArchitectProject, type Point } from "./model";
 import { LIFECYCLE_APPEARANCE, LIFECYCLE_STATUSES, lifecycleElementCounts } from "./lifecycleAppearance.ts";
 import type { LifecycleStatus } from "./lifecycle.ts";
+
+type Architect3DScope = { projectId: string; revision: number; generation: number };
+type ProjectScoped<T> = { projectId: string; value: T };
+
+/** Capture the exact project scene that owns a WebGL interaction or delayed result. */
+export function createArchitect3DScope(
+  project: Pick<ArchitectProject, "id" | "revision">,
+  generation: number,
+): Architect3DScope {
+  return { projectId: project.id, revision: project.revision, generation };
+}
+
+/** Never render a project-local 3D control state in a different project. */
+export function architect3DScopedStateForProject<T extends { projectId: string }>(
+  value: T | null,
+  projectId: string,
+): T | null {
+  return value?.projectId === projectId ? value : null;
+}
+
+/** Reject outgoing-project callbacks before React has necessarily received the new props. */
+export function architect3DScopeIsCurrent(
+  scope: Architect3DScope,
+  currentProject: Pick<ArchitectProject, "id" | "revision">,
+  activeProjectId: string,
+  generation: number,
+  mounted: boolean,
+): boolean {
+  return (
+    mounted &&
+    scope.projectId === activeProjectId &&
+    scope.projectId === currentProject.id &&
+    scope.revision === currentProject.revision &&
+    scope.generation === generation
+  );
+}
+
+/**
+ * A first-person navigation promise can finish after its source project has
+ * changed. Keep its result and error outside the incoming project.
+ */
+export async function navigateArchitect3DInScope(
+  scope: Architect3DScope,
+  isCurrent: (scope: Architect3DScope) => boolean,
+  navigate: () => Promise<void>,
+  writeError: (error: unknown) => void,
+): Promise<boolean> {
+  try {
+    await navigate();
+    return isCurrent(scope);
+  } catch (error) {
+    if (!isCurrent(scope)) return false;
+    writeError(error);
+    return false;
+  }
+}
+
 function extrude(poly: Polygon, bottom: number, top: number) {
   const shape = new T.Shape(poly[0].map(([x, y]) => new T.Vector2(x / 1000, -y / 1000)));
   for (const h of poly.slice(1))
@@ -39,23 +97,44 @@ export function Architect3D({
   roofVisible: boolean;
   fitToken: number;
 }) {
-  const [mode, setMode] = useState<NavigationMode>("orbit");
-  const [capture, setCapture] = useState<"locked" | "drag" | null>(null);
-  const [walkPicker, setWalkPicker] = useState(false);
-  const [navigationError, setNavigationError] = useState<string | null>(null);
-  const [doorState, setDoorState] = useState<WalkDoorState | null>(null);
-  const [lifecycleColorsEnabled, setLifecycleColorsEnabled] = useState(true);
+  const [sceneScope, setSceneScope] = useState<Architect3DScope | null>(null);
+  const [modeState, setModeState] = useState<ProjectScoped<NavigationMode> | null>(null);
+  const [captureState, setCaptureState] = useState<ProjectScoped<"locked" | "drag" | null> | null>(null);
+  const [walkPickerState, setWalkPickerState] = useState<Architect3DScope | null>(null);
+  const [navigationErrorState, setNavigationErrorState] = useState<ProjectScoped<string> | null>(null);
+  const [doorState, setDoorState] = useState<ProjectScoped<WalkDoorState | null> | null>(null);
+  const [lifecycleColorsState, setLifecycleColorsState] = useState<ProjectScoped<boolean> | null>(null);
+  const latest = useRef(project);
+  const mounted = useRef(true);
+  const scopeGeneration = useRef(0);
+  const scopeIsCurrentRef = useRef<(scope: Architect3DScope) => boolean>(() => false);
+  latest.current = project;
+  scopeIsCurrentRef.current = (scope) =>
+    architect3DScopeIsCurrent(
+      scope,
+      latest.current,
+      useStudio.getState().job.id,
+      scopeGeneration.current,
+      mounted.current,
+    );
   const host = useRef<HTMLDivElement>(null),
     api = useRef<{
-      update: (p: ArchitectProject, l: string, s: string | null, r: boolean, lifecycleColors: boolean) => void;
-      fit: () => void;
-      navigate: (mode: "fly" | "walk", start?: WalkStart) => Promise<void>;
-      capture: () => Promise<boolean>;
-      stop: () => void;
-      interactDoor: () => void;
+      update: (scope: Architect3DScope, p: ArchitectProject, l: string, s: string | null, r: boolean, lifecycleColors: boolean) => boolean;
+      fit: (scope: Architect3DScope) => boolean;
+      navigate: (scope: Architect3DScope, mode: "fly" | "walk", start?: WalkStart) => Promise<void>;
+      capture: (scope: Architect3DScope) => Promise<boolean>;
+      stop: (scope: Architect3DScope) => boolean;
+      interactDoor: (scope: Architect3DScope) => boolean;
     } | null>(null),
-    pick = useRef(onSelect);
-  pick.current = onSelect;
+    pick = useRef({ projectId: project.id, onSelect });
+  pick.current = { projectId: project.id, onSelect };
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      scopeGeneration.current += 1;
+    };
+  }, []);
   useEffect(() => {
     const el = host.current!;
     const renderer = new T.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
@@ -100,11 +179,18 @@ export function Architect3D({
     let doors: ReturnType<typeof createWalkDoors> | null = null;
     let arm: ReturnType<typeof createFirstPersonArm> | null = null;
     let currentDoorState: WalkDoorState | null = null;
+    let currentSceneScope: Architect3DScope | null = null;
     const navigationBounds = new T.Box3();
     let floorElevation = 0;
+    const sceneIsCurrent = (scope: Architect3DScope) =>
+      currentSceneScope?.projectId === scope.projectId &&
+      currentSceneScope.revision === scope.revision &&
+      currentSceneScope.generation === scope.generation &&
+      scopeIsCurrentRef.current(scope);
     const render = () => {
         frame = 0;
         if (disposed) return;
+        if (!currentSceneScope || !scopeIsCurrentRef.current(currentSceneScope)) return;
         const moving = navigation && navigation.mode !== "orbit" ? navigation.tick() : controls.update();
         const doorMoving = doors?.tick(navigation?.mode === "walk" && renderer.domElement.dataset.navigationTransition === "idle");
         arm?.tick(navigation?.mode === "walk" ? currentDoorState : null);
@@ -116,27 +202,47 @@ export function Architect3D({
         if (moving || doorMoving) invalidate();
       },
       invalidate = () => {
-        if (!frame && !disposed) frame = requestAnimationFrame(render);
+        if (
+          currentSceneScope &&
+          scopeIsCurrentRef.current(currentSceneScope) &&
+          !frame &&
+          !disposed
+        )
+          frame = requestAnimationFrame(render);
       };
     controls.addEventListener("change", invalidate);
     arm = createFirstPersonArm({ scene, camera, canvas: renderer.domElement, invalidate });
     navigation = createFirstPersonNavigation({
       canvas: renderer.domElement, camera, bounds: navigationBounds,
       floor: () => floorElevation, invalidate,
-      onCaptureChange: setCapture,
+      onCaptureChange(next) {
+        const scope = currentSceneScope;
+        if (!scope || !sceneIsCurrent(scope)) return;
+        setCaptureState({ projectId: scope.projectId, value: next });
+      },
       walkWorld: () => walkWorld,
-      onInteract: () => doors?.interact(),
-      interactionBusy: () => doors?.busy ?? false,
+      onInteract: () => {
+        const scope = currentSceneScope;
+        if (!scope || !sceneIsCurrent(scope)) return;
+        doors?.interact();
+      },
+      interactionBusy: () => {
+        const scope = currentSceneScope;
+        return Boolean(scope && sceneIsCurrent(scope) && doors?.busy);
+      },
       onChange(next) {
+        const scope = currentSceneScope;
+        if (!scope || !sceneIsCurrent(scope)) return;
         controls.enabled = next === "orbit";
         if (next === "orbit") {
           controls.target.copy(camera.position).addScaledVector(camera.getWorldDirection(new T.Vector3()), 3);
           controls.update();
         }
-        setMode(next);
+        setModeState({ projectId: scope.projectId, value: next });
       },
     });
-    const fit = () => {
+    const fit = (scope: Architect3DScope) => {
+      if (!sceneIsCurrent(scope)) return false;
       navigation?.stop();
       const b = new T.Box3().setFromObject(group);
       if (b.isEmpty()) {
@@ -154,6 +260,7 @@ export function Architect3D({
       camera.lookAt(c);
       controls.update();
       invalidate();
+      return true;
     };
     const clear = () => {
       group.traverse((o) => {
@@ -165,9 +272,19 @@ export function Architect3D({
       });
       group.clear();
     };
-    function update(p: ArchitectProject, l: string, s: string | null, roofs: boolean, showLifecycleColors: boolean) {
+    function update(
+      scope: Architect3DScope,
+      p: ArchitectProject,
+      l: string,
+      s: string | null,
+      roofs: boolean,
+      showLifecycleColors: boolean,
+    ) {
+      if (!scopeIsCurrentRef.current(scope)) return false;
+      const priorSceneScope = currentSceneScope;
+      currentSceneScope = scope;
       navigation?.stop();
-      doors?.dispose(); doors = null; walkWorld = null;
+      doors?.dispose(); doors = null; walkWorld = null; currentDoorState = null;
       clear();
       const solids: T.Mesh[] = [], supports: T.Mesh[] = [];
       const doorLeaves: Parameters<typeof createWalkDoors>[0]["doors"][number][] = [];
@@ -295,8 +412,18 @@ export function Architect3D({
         }
       const b = new T.Box3().setFromObject(group);
       walkWorld = createWalkCollisionWorld({ solids: () => solids, supports: () => supports });
-      doors = createWalkDoors({ doors: doorLeaves, camera, canvas: renderer.domElement,
-        solids: () => solids, onChange: (state) => { currentDoorState = state; setDoorState(state); }, invalidate });
+      doors = createWalkDoors({
+        doors: doorLeaves,
+        camera,
+        canvas: renderer.domElement,
+        solids: () => solids,
+        onChange: (state) => {
+          if (!sceneIsCurrent(scope)) return;
+          currentDoorState = state;
+          setDoorState({ projectId: scope.projectId, value: state });
+        },
+        invalidate,
+      });
       ground.position.y = b.isEmpty() ? -0.3 : b.min.y - 0.01;
       navigationBounds.copy(b);
       if (b.isEmpty()) navigationBounds.set(new T.Vector3(0, 0, 0), new T.Vector3(9, 2.7, 6));
@@ -304,14 +431,16 @@ export function Architect3D({
       if (nextFloor !== floorElevation) navigation?.stop();
       floorElevation = nextFloor;
       renderer.domElement.dataset.projectRevision = String(p.revision);
+      renderer.domElement.dataset.projectId = scope.projectId;
       renderer.domElement.dataset.meshCount = String(group.children.length);
       renderer.domElement.dataset.selected = s ?? "";
       renderer.domElement.dataset.lifecycleColors = showLifecycleColors ? "on" : "off";
-      if (initial) {
+      if (initial || priorSceneScope?.projectId !== scope.projectId) {
         initial = false;
-        fit();
+        fit(scope);
       }
       invalidate();
+      return sceneIsCurrent(scope);
     }
     const resize = () => {
       const r = el.getBoundingClientRect();
@@ -327,6 +456,8 @@ export function Architect3D({
         down = [e.clientX, e.clientY];
       },
       pointerUp = (e: PointerEvent) => {
+        const scope = currentSceneScope;
+        if (!scope || !sceneIsCurrent(scope)) return;
         if (navigation?.mode !== "orbit") return;
         if (Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return;
         const r = renderer.domElement.getBoundingClientRect(),
@@ -339,11 +470,37 @@ export function Architect3D({
           camera,
         );
         const hit = ray.intersectObjects(group.children)[0];
-        if (hit) pick.current(hit.object.userData.entityId);
+        if (
+          hit &&
+          pick.current.projectId === scope.projectId &&
+          scopeIsCurrentRef.current(scope)
+        )
+          pick.current.onSelect(hit.object.userData.entityId);
       };
     renderer.domElement.addEventListener("pointerdown", pointerDown);
     renderer.domElement.addEventListener("pointerup", pointerUp);
-    api.current = { update, fit, navigate: (mode, start) => navigation!.start(mode, start), capture: () => navigation!.capture(), stop: () => navigation?.stop(), interactDoor: () => doors?.interact() };
+    api.current = {
+      update,
+      fit,
+      navigate: (scope, mode, start) =>
+        sceneIsCurrent(scope)
+          ? navigation!.start(mode, start)
+          : Promise.reject(Error("The active project changed before navigation could start.")),
+      capture: (scope) =>
+        sceneIsCurrent(scope)
+          ? navigation!.capture()
+          : Promise.resolve(false),
+      stop: (scope) => {
+        if (!sceneIsCurrent(scope)) return false;
+        navigation?.stop();
+        return true;
+      },
+      interactDoor: (scope) => {
+        if (!sceneIsCurrent(scope)) return false;
+        doors?.interact();
+        return true;
+      },
+    };
     resize();
     return () => {
       disposed = true;
@@ -358,41 +515,144 @@ export function Architect3D({
       (ground.material as T.Material).dispose();
       renderer.dispose();
       renderer.domElement.remove();
+      currentSceneScope = null;
       api.current = null;
     };
   }, []);
   useEffect(() => {
-    api.current?.update(project, levelId, selected, roofVisible, lifecycleColorsEnabled);
-  }, [project, levelId, selected, roofVisible, lifecycleColorsEnabled]);
+    // Hide and invalidate Project A before any Project B effect can repaint the
+    // canvas or keep a picker, captured mouse state, or door prompt alive.
+    scopeGeneration.current += 1;
+    setSceneScope(null);
+    setModeState(null);
+    setCaptureState(null);
+    setWalkPickerState(null);
+    setNavigationErrorState(null);
+    setDoorState(null);
+    setLifecycleColorsState(null);
+  }, [project.id]);
   useEffect(() => {
-    api.current?.fit();
-  }, [fitToken]);
+    const scope = createArchitect3DScope(project, scopeGeneration.current);
+    if (!scopeIsCurrentRef.current(scope)) return;
+    const updated = api.current?.update(
+      scope,
+      project,
+      levelId,
+      selected,
+      roofVisible,
+      architect3DScopedStateForProject(lifecycleColorsState, project.id)?.value ?? true,
+    );
+    if (updated && scopeIsCurrentRef.current(scope)) setSceneScope(scope);
+  }, [project, levelId, selected, roofVisible, lifecycleColorsState]);
+  useEffect(() => {
+    const scope = createArchitect3DScope(project, scopeGeneration.current);
+    if (scopeIsCurrentRef.current(scope)) api.current?.fit(scope);
+  }, [fitToken, project]);
+  const activeSceneScope = architect3DScopedStateForProject(sceneScope, project.id);
+  const sceneReady = Boolean(activeSceneScope && scopeIsCurrentRef.current(activeSceneScope));
+  const mode = architect3DScopedStateForProject(modeState, project.id)?.value ?? "orbit";
+  const capture = architect3DScopedStateForProject(captureState, project.id)?.value ?? null;
+  const walkPicker = architect3DScopedStateForProject(walkPickerState, project.id);
+  const navigationError = architect3DScopedStateForProject(navigationErrorState, project.id)?.value ?? null;
+  const activeDoorState = architect3DScopedStateForProject(doorState, project.id)?.value ?? null;
+  const lifecycleColorsEnabled =
+    architect3DScopedStateForProject(lifecycleColorsState, project.id)?.value ?? true;
+  function currentInteractionScope() {
+    return activeSceneScope && scopeIsCurrentRef.current(activeSceneScope)
+      ? activeSceneScope
+      : null;
+  }
   function navigate(next: "fly" | "walk", start?: WalkStart) {
-    setWalkPicker(false);
-    setNavigationError(null);
-    void api.current?.navigate(next, start).catch((e) => setNavigationError(String(e.message)));
+    const scope = currentInteractionScope();
+    if (!scope) return;
+    setWalkPickerState(null);
+    setNavigationErrorState(null);
+    void navigateArchitect3DInScope(
+      scope,
+      (candidate) => scopeIsCurrentRef.current(candidate),
+      () =>
+        api.current?.navigate(scope, next, start) ??
+        Promise.reject(Error("The 3D viewer is not ready for this project.")),
+      (error) => {
+        if (scopeIsCurrentRef.current(scope))
+          setNavigationErrorState({
+            projectId: scope.projectId,
+            value: error instanceof Error ? error.message : String(error),
+          });
+      },
+    );
   }
   const lifecycleCounts = lifecycleElementCounts(project, levelId, roofVisible);
   return <div className="architect-3d">
-    <div className="architect-3d-render" ref={host} />
+    <div
+      className="architect-3d-render"
+      ref={host}
+      aria-busy={!sceneReady}
+      aria-hidden={!sceneReady}
+      style={sceneReady ? undefined : { visibility: "hidden" }}
+    />
     <div className="arch-navigation" aria-label="Architectural 3D navigation">
-      <button aria-pressed={mode === "orbit"} onClick={() => api.current?.stop()}>Orbit</button>
-      <button aria-pressed={mode === "fly"} onClick={() => navigate("fly")}>Fly</button>
-      <button aria-pressed={mode === "walk"} onClick={() => { api.current?.stop(); setWalkPicker(true); }}>Walk-through</button>
-      {mode !== "orbit" && capture === "drag" && <button onClick={() => { void api.current?.capture(); }}>Capture mouse</button>}
+      <button
+        disabled={!sceneReady}
+        aria-pressed={mode === "orbit"}
+        onClick={() => {
+          const scope = currentInteractionScope();
+          if (scope) api.current?.stop(scope);
+        }}
+      >Orbit</button>
+      <button disabled={!sceneReady} aria-pressed={mode === "fly"} onClick={() => navigate("fly")}>Fly</button>
+      <button
+        disabled={!sceneReady}
+        aria-pressed={mode === "walk"}
+        onClick={() => {
+          const scope = currentInteractionScope();
+          if (!scope || !api.current?.stop(scope) || !scopeIsCurrentRef.current(scope)) return;
+          setWalkPickerState(scope);
+        }}
+      >Walk-through</button>
+      {mode !== "orbit" && capture === "drag" && <button onClick={() => {
+        const scope = currentInteractionScope();
+        if (scope) void api.current?.capture(scope);
+      }}>Capture mouse</button>}
     </div>
     <section className="architect-lifecycle-legend" aria-label="Model lifecycle status legend" aria-description="Unassigned remains distinct. Counts are visible authored elements; void openings are excluded. Selected elements use the selection highlight. Colors affect display only." data-testid="architect-lifecycle-legend">
-      <header><strong>Lifecycle by element</strong><button type="button" aria-label="Toggle lifecycle colors" title={lifecycleColorsEnabled ? "Lifecycle colors on" : "Lifecycle colors off"} aria-pressed={lifecycleColorsEnabled} onClick={() => setLifecycleColorsEnabled((value) => !value)}>{lifecycleColorsEnabled ? "Colors on" : "Colors off"}</button></header>
+      <header><strong>Lifecycle by element</strong><button
+        type="button"
+        disabled={!sceneReady}
+        aria-label="Toggle lifecycle colors"
+        title={lifecycleColorsEnabled ? "Lifecycle colors on" : "Lifecycle colors off"}
+        aria-pressed={lifecycleColorsEnabled}
+        onClick={() => {
+          const scope = currentInteractionScope();
+          if (!scope) return;
+          setLifecycleColorsState({
+            projectId: scope.projectId,
+            value: !lifecycleColorsEnabled,
+          });
+        }}
+      >{lifecycleColorsEnabled ? "Colors on" : "Colors off"}</button></header>
       <ul>{LIFECYCLE_STATUSES.map((status) => <li key={status}>
         <span className="architect-lifecycle-swatch" aria-hidden="true" style={{ backgroundColor: LIFECYCLE_APPEARANCE[status].color }} />
         <span>{LIFECYCLE_APPEARANCE[status].label}</span><b>{lifecycleCounts[status]}</b>
       </li>)}</ul>
     </section>
     {mode !== "orbit" && <div className="architect-walk-overlay">
-      {mode === "walk" && <WalkDoorPrompt state={doorState} onInteract={() => api.current?.interactDoor()} />}
+      {mode === "walk" && <WalkDoorPrompt state={activeDoorState} onInteract={() => {
+        const scope = currentInteractionScope();
+        if (scope) api.current?.interactDoor(scope);
+      }} />}
       <p className="architect-3d-caption">WASD move · {capture === "locked" ? "mouse look" : "drag to look · Capture mouse for free look"} · Shift faster · Esc or Orbit to exit{mode === "fly" ? " · Space/Ctrl altitude" : " · solid boundaries · E opens doors"}</p>
     </div>}
     {navigationError && <p role="alert" className="architect-3d-caption">{navigationError}</p>}
-    {walkPicker && <ArchitectWalkStart project={project} initialLevel={levelId} onClose={() => setWalkPicker(false)} onStart={(point) => navigate("walk", point)} />}
+    {walkPicker && <ArchitectWalkStart
+      project={project}
+      initialLevel={levelId}
+      onClose={() => {
+        if (scopeIsCurrentRef.current(walkPicker)) setWalkPickerState(null);
+      }}
+      onStart={(point) => {
+        if (scopeIsCurrentRef.current(walkPicker)) navigate("walk", point);
+      }}
+    />}
   </div>;
 }

@@ -20,7 +20,7 @@ test("saved expanded heights cannot cap content or create a nested scrollbar", (
   const content = rule(".adjustable-top-content");
   assert.match(row, /display:\s*grid/);
   assert.match(row, /min-height:\s*max-content/);
-  assert.match(component, /minHeight:\s*collapsed\s*\?\s*28\s*:\s*"max-content"/);
+  assert.match(component, /minHeight:\s*visibleCollapsed\s*\?\s*28\s*:\s*"max-content"/);
   assert.match(content, /height:\s*auto/);
   assert.match(content, /overflow:\s*visible/);
   assert.doesNotMatch(content, /overflow:\s*auto/);

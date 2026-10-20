@@ -11,10 +11,53 @@ export type EvidenceHighlightBox = {
 };
 
 export type EvidenceHighlight = {
+  /** The project that produced this transient evidence selection. */
+  projectId: string;
   documentId: string;
+  /** The exact immutable source revision whose page coordinates the boxes use. */
+  sourceSha256: string;
   label: string;
   boxes: EvidenceHighlightBox[];
 };
+
+/**
+ * The only source scope in which a transient highlight may be shown.  It is
+ * deliberately separate from the visible box data so callers cannot mistake a
+ * matching document ID for a matching project source.
+ */
+export type EvidenceHighlightSource = {
+  projectId: string | null | undefined;
+  documentId: string | null | undefined;
+  sourceSha256: string | null | undefined;
+};
+
+const hasIdentity = (value: unknown): value is string =>
+  typeof value === "string" && value.trim().length > 0;
+
+/**
+ * Returns a highlight only for its exact project and immutable source bytes.
+ * Legacy highlights without a project or source hash fail closed rather than
+ * appearing while a copied project with the same document ID is open.
+ */
+export function evidenceHighlightForSource(
+  highlight: EvidenceHighlight | null | undefined,
+  source: EvidenceHighlightSource | null | undefined,
+): EvidenceHighlight | null {
+  if (!highlight || !source) return null;
+  if (
+    !hasIdentity(highlight.projectId) ||
+    !hasIdentity(highlight.documentId) ||
+    !hasIdentity(highlight.sourceSha256) ||
+    !hasIdentity(source.projectId) ||
+    !hasIdentity(source.documentId) ||
+    !hasIdentity(source.sourceSha256)
+  ) return null;
+  return highlight.projectId === source.projectId &&
+    highlight.documentId === source.documentId &&
+    highlight.sourceSha256 === source.sourceSha256
+    ? highlight
+    : null;
+}
 
 type EvidenceHighlightStore = {
   highlight: EvidenceHighlight | null;

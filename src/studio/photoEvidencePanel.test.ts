@@ -15,7 +15,14 @@ mkdirSync(cacheRoot, { recursive: true });
 const compiledDir = mkdtempSync(join(cacheRoot, "photo-evidence-panel-test-"));
 const compiledPath = join(compiledDir, "PhotoEvidencePanel.cjs");
 const source = readFileSync(join(here, "PhotoEvidencePanel.tsx"), "utf8");
-const compiled = ts.transpileModule(source, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true }, fileName: "PhotoEvidencePanel.tsx" }).outputText;
+const panelForSsr = source.replace(
+  'import { ProjectActivityBusyError, useProjectActivity, withProjectActivity } from "./projectActivity";',
+  `class ProjectActivityBusyError extends Error {}
+   const useProjectActivity = <T,>(selector: (state: { switching: boolean }) => T): T => selector({ switching: false });
+   const withProjectActivity = async <T,>(action: () => Promise<T> | T): Promise<T> => action();`,
+);
+if (panelForSsr === source) throw Error("PhotoEvidencePanel must keep its project activity guard import.");
+const compiled = ts.transpileModule(panelForSsr, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true }, fileName: "PhotoEvidencePanel.tsx" }).outputText;
 writeFileSync(compiledPath, compiled);
 // Compile the panel's real local UI dependencies for this standalone SSR harness.
 for (const name of ["EvidenceGallery", "WorkspaceDialog"]) {
@@ -74,8 +81,11 @@ describe("photo evidence panel", () => {
   });
 
   it("passes expected revisions through every persisted mutation", () => {
-    assert.match(source, /onUpdatePhoto\(photo\.id, photo\.revision/);
-    assert.match(source, /onReorderPhoto\(photo\.id, index [+-] 1, photo\.revision\)/);
-    assert.match(source, /onRemovePhoto\(photo\.id, photo\.revision\)/);
+    assert.match(source, /updatePhoto\(photo\.id, photo\.revision/);
+    assert.match(source, /onUpdatePhoto\(photoId, expectedRevision, patch\)/);
+    assert.match(source, /reorderPhoto\(photo\.id, index [+-] 1, photo\.revision\)/);
+    assert.match(source, /onReorderPhoto\(photoId, toIndex, expectedRevision\)/);
+    assert.match(source, /removePhoto\(photo\.id, photo\.revision\)/);
+    assert.match(source, /onRemovePhoto\(photoId, expectedRevision\)/);
   });
 });

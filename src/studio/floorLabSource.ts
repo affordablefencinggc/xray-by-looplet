@@ -89,3 +89,16 @@ export function resolveFloorLabSource(state: FloorLabState): FloorLabSourceState
 export function sameFloorLabBinding(left: FloorLabBinding, right: FloorLabBinding): boolean {
   return left.key === right.key && left.binary === right.binary;
 }
+
+/**
+ * A Floor Lab view only becomes renderable after the route has admitted the
+ * exact binding it is currently resolving. During a project, drawing, or sheet
+ * switch the previous admission must not keep its scene on screen.
+ */
+export function floorLabBindingForRender(
+  activeBinding: FloorLabBinding | null,
+  admittedBinding: FloorLabBinding | null,
+): FloorLabBinding | null {
+  if (!activeBinding || !admittedBinding) return null;
+  return sameFloorLabBinding(activeBinding, admittedBinding) ? activeBinding : null;
+}
