@@ -1,43 +1,46 @@
 # X-Ray branch and checkout map — reconciled 2026-10-20
 
-## Current reconciliation — 2026-10-20 09:36 Australia/Brisbane
+## Current reconciliation — 2026-10-20 10:29 Australia/Brisbane
 
-This is the latest verified branch/tree state. Older snapshots below are kept as history and must not be used as current counts.
+### Canonical application checkout
 
-### Active checkout
+- Continue all active X-Ray development from `C:\repos\xray-engine` on `codex/automatic-live-plan-trace-20261017`.
+- Current HEAD: `e3bab28dd89c44fcc465993ecdc521a047c438bd`; configured upstream `github/codex/automatic-live-plan-trace-20261017` is `04f96777`, so this checkout is 83 commits ahead and 0 behind.
+- The user-facing development server remains on port 8080, PID 58748, launched from this checkout.
+- The checkout has 3 modified tracked files (`LEDGER.json`, `LEDGER.md`, `proof/master-plan.json`) and 2,747 untracked paths (2,745 under `proof/`, plus `0` and `eng.traineddata`). Preserve them; none were staged, reset or cleaned during this reconciliation.
+- This repository has two local branches and two registered worktrees. Its remotes differ: `github` is the private `affordablefencinggc/xray-by-looplet-claude-work` repository; `origin` is a local bare mirror of the older `affordablefencinggc/xray-by-looplet` history. Identical branch names on those destinations are not interchangeable.
 
-- Canonical app checkout: `C:\repos\xray-engine`.
-- Active branch: `codex/automatic-live-plan-trace-20261017`, HEAD `2eeffff61f7cd48974b0f387e3e0e026cdd772e6` (`xray-branch-tree-refresh-20261020`).
-- Its configured upstream is `github/codex/automatic-live-plan-trace-20261017`, at `04f967772aedfe67d26f14e66217fd863d07ea61`: **82 local commits ahead, 0 behind**. The app server PID `58748` is still running from this checkout on port 8080.
-- The canonical tree is intentionally left untouched: **3 tracked edits, 2,747 untracked paths, 52,546 ignored files**. This includes working ledgers and extensive proof artifacts; nothing in that dirty set was staged, reset, or cleaned during this reconciliation.
+### Active and alternate X-Ray work lines
 
-### Branches and their destinations
-
-- The canonical checkout has two local branches, both active in registered worktrees: the Codex branch above and `claude/scene-render-3js-20261017` at `e9de1bfd3362ca52e7631a5f86dafe7d7a2fac4f`.
-- `github` points to the private `affordablefencinggc/xray-by-looplet-claude-work` repo. Its three live GitHub heads are Claude scene `e9de1bfd`, Codex live trace `04f96777`, and Codex ledger `0af25991`.
-- `origin` in the canonical checkout is a **local bare mirror** at `C:\Users\danie\Documents\Codex\2026-09-29\ple\work\mirrors\xray-by-looplet.git`, representing the separate older `affordablefencinggc/xray-by-looplet` history. The same-named refs are not interchangeable: in that mirror, `codex/automatic-live-plan-trace-20261017` is `2197407e`, and `claude/scene-render-3js-20261017` is `5ae17507`. The mirror also retains four diverged `feat/*` refs, each one commit ahead and one behind `main`. This was a metadata-only inspection; no code was copied from that repo.
-- `github/codex/xray-ledger-completion-20261018` is `0af25991`. It is a separate line with **48 commits not in the canonical branch**; preserve it.
-- Current canonical-vs-Claude history is **128 canonical-only / 42 Claude-only** commits. Both lines contain unique commits and unfinished work; preserve both.
-- Dry-run prune checks reported no stale remote-tracking refs or stale registered worktrees in the canonical and legacy parent repositories. No remote branch is safe to classify as stale based on the evidence collected.
-
-### Checkout disposition
-
-| Checkout | Branch / HEAD | Working tree | Action |
+| Checkout | Branch / HEAD | Local state | Relationship and disposition |
 | --- | --- | --- | --- |
-| `C:\repos\xray-engine` | Codex live trace / `2eeffff6` | 3 tracked edits, 2,747 untracked, 52,546 ignored | Keep as canonical and preserve the running app. |
-| `az-web-bundle-r2\xray-scene-render-claude` | Claude scene / `e9de1bfd` | 32 tracked edits, 16 untracked, 43,571 ignored | Keep; active registered worktree with unique local edits. |
-| `az-web-bundle-r2\xray-claude-standalone` | Codex ledger / `0af25991` | 49 tracked edits, 169 untracked, 43,382 ignored | Keep; separate checkout with unique branch and dirty work. |
-| `az-web-bundle-r2\xray-app` | legacy `main` / `3e0d027e` | clean tracked/untracked; 35,821 ignored | Keep as parent of legacy integration worktrees. |
-| `az-web-bundle-r2\xray-integration-trial` | `integration/trial-20261016` / `bfffb899` | clean tracked/untracked; 43,408 ignored | Keep; unique integration history not present in canonical objects. |
-| `az-web-bundle-r2\xray-integration-verified-20261016` | `integration/verified-20261016` / `87b68543` | one untracked `render.html`; 43,129 ignored | Keep until the matching unresolved artifact is assigned. |
-| `az-web-bundle-r2\xray-recovery-claude-port` | `claude/dxf-view-hookup` / `2ddccfc7` | one untracked `render.html`; 44,141 ignored | Keep until the matching unresolved artifact is assigned. |
-| `C:\repos\xray-engine\xray-engine` | Codex live trace / `d011b4cf` | clean; no untracked or ignored files | Redundant nested clone, 31 commits behind canonical and no unique commits. Removal was blocked by the command safety policy; it remains intact, and no alternate deletion method was used. |
+| `C:\repos\xray-engine` | `codex/automatic-live-plan-trace-20261017` / `e3bab28d` | 3 tracked edits, 2,747 untracked | Canonical app checkout; preserve and keep the 8080 preview running. |
+| `az-web-bundle-r2\xray-scene-render-claude` | `claude/scene-render-3js-20261017` / `e9de1bfd` | 32 tracked edits, 16 untracked | Registered worktree of the canonical repo. Local branch matches its GitHub ref, but history diverges from canonical: 129 canonical-only and 42 Claude-only commits. Preserve both lines and unfinished proof artifacts. |
+| `az-web-bundle-r2\xray-claude-standalone` | `codex/xray-ledger-completion-20261018` / `0af25991` | 49 tracked edits, 169 untracked; stash `privacy-cleanup-preserve-standalone-work` | Separate clone of the private work remote. Its committed line has 48 commits not in canonical. Preserve dirty files and stash. |
+| `C:\repos\xray-engine-proof` | `codex/automatic-live-plan-trace-20261017` / `e3bab28d` | 21 tracked edits, 0 untracked | Separate clone at canonical HEAD; its `origin` points to `C:\repos\xray-engine`. Keep edits until their handover/proof purpose is reconciled. |
 
-The two unresolved `render.html` files still have the same SHA-256, `7DDC0DCC58B758FFB9963A59EE4A84B00BD04C072B23454CB792F6FBA53DA924`; preserve both until their intended destination is known. `C:\repos\xray-engine-proof-archive-20261019` and the older `C:\repos\recovery` bundle folder are archives, not working checkouts; they were left untouched. The `C:\repos\_recovery-live-functions-20260925` folders are separate Looplet projects and out of X-Ray cleanup scope.
+### Legacy integration repository
+
+The separate legacy repository is `az-web-bundle-r2\xray-app`, remote `origin` = `https://github.com/affordablefencinggc/xray-by-looplet.git`. It has four registered worktrees:
+
+| Worktree | Branch / HEAD | Local state |
+| --- | --- | --- |
+| `xray-app` | `main` / `3e0d027e` | Clean |
+| `xray-integration-trial` | `integration/trial-20261016` / `bfffb899` | Clean; 64 commits ahead of `main` |
+| `xray-integration-verified-20261016` | `integration/verified-20261016` / `87b68543` | One untracked `scripts/scene-render/render.html`; 67 commits ahead of `main` |
+| `xray-recovery-claude-port` | `claude/dxf-view-hookup` / `2ddccfc7` | One untracked `scripts/scene-render/render.html`; 65 commits ahead of `main` |
+
+The two untracked `render.html` files have the same SHA-256 (`7DDC0DCC58B758FFB9963A59EE4A84B00BD04C072B23454CB792F6FBA53DA924`). Keep both until their intended destination is established. Trial and verified are separate history lines.
+
+### Other directories
+
+- `C:\repos\xray-engine\xray-engine` is an ignored nested source snapshot, not a registered worktree or independent Git checkout: its inner `.git` directory is empty and Git resolves the path to the parent repository. Preserve it; do not stage it.
+- `C:\repos\xray-engine-proof-archive-20261019`, `az-web-bundle-r2\xray-app-backup-pre-git`, and `az-web-bundle-r2\xray-recovery-evidence` are non-Git archives. They were not changed.
+- Dry-run pruning found no stale worktree registrations or remote-tracking refs in the checked repositories.
 
 ### Cleanup result
 
-The local branch/worktree picture is now reconciled, but the repository is **not fully clean**: dirty/unique work remains in the active checkouts, and the redundant nested clone could not be removed because the deletion command was blocked. No stale refs were found to prune. No branches, worktrees, user files, archives, remote heads, or A–Z status were deleted, rewritten, merged, pushed, or modified. The active app stayed running.
+There is no branch or worktree identified as stale by current evidence. The active Codex, Claude, and ledger lines each contain unique history and/or dirty work. Older integration worktrees preserve separate histories or unresolved files. No branch, checkout, file, stash, archive, or A–Z state was deleted, reset, merged, pushed, or rewritten. For follow-up code work, use only `C:\repos\xray-engine`; revisit archival of other checkouts only after dirty files, stash, and unique history are accounted for.
 
 ## Historical refresh — 2026-10-20 09:28 Australia/Brisbane
 

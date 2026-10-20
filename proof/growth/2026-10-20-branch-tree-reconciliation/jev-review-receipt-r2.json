@@ -1,0 +1,112 @@
+{
+  "utc": "2026-10-20T00:32:09.485709+00:00",
+  "request_sha256": "c5f7d4d30e9b3fd93404d688779a1cdc14b93377d5f7927c703a5e2e21488a52",
+  "request": {
+    "model": "jev-latest",
+    "state": {
+      "task": "Review this exact current branch/tree map and proposed delivery for accuracy, safety, completeness, and privacy.",
+      "proposed_map": "## Current reconciliation \u2014 2026-10-20 10:29 Australia/Brisbane\n\n### Canonical application checkout\n- Continue active X-Ray development from C:\\repos\\xray-engine on codex/automatic-live-plan-trace-20261017.\n- HEAD e3bab28dd89c44fcc465993ecdc521a047c438bd; upstream github/codex/automatic-live-plan-trace-20261017 at 04f96777; 83 ahead, 0 behind.\n- User-facing development server is PID 58748 on port 8080, launched from this checkout.\n- Working tree: 3 tracked modifications (LEDGER.json, LEDGER.md, proof/master-plan.json) and 2,747 untracked paths (2,745 under proof/, plus 0 and eng.traineddata). All preserved.\n- Two local branches and two registered worktrees. Remote github is the private affordablefencinggc/xray-by-looplet-claude-work; origin is a local bare mirror of the older affordablefencinggc/xray-by-looplet history.\n\n### Active and alternate lines\n| Checkout | Branch / HEAD | Local state | Relationship |\n| --- | --- | --- | --- |\n| C:\\repos\\xray-engine | codex/automatic-live-plan-trace-20261017 / e3bab28d | 3 tracked edits, 2,747 untracked | Canonical app; keep server running. |\n| az-web-bundle-r2\\xray-scene-render-claude | claude/scene-render-3js-20261017 / e9de1bfd | 32 tracked edits, 16 untracked | Registered canonical-repo worktree; branch equals GitHub ref; history 129 canonical-only / 42 Claude-only. |\n| az-web-bundle-r2\\xray-claude-standalone | codex/xray-ledger-completion-20261018 / 0af25991 | 49 tracked edits, 169 untracked; stash privacy-cleanup-preserve-standalone-work | Separate private-remote clone; its committed line has 48 commits absent from canonical. |\n| C:\\repos\\xray-engine-proof | codex/automatic-live-plan-trace-20261017 / e3bab28d | 21 tracked edits, 0 untracked | Separate clone at canonical HEAD; origin points to C:\\repos\\xray-engine. |\n\n### Legacy integration repository\nThe separate legacy repository is az-web-bundle-r2\\xray-app; origin is https://github.com/affordablefencinggc/xray-by-looplet.git. It has four registered worktrees:\n| Worktree | Branch / HEAD | Local state |\n| --- | --- | --- |\n| xray-app | main / 3e0d027e | Clean |\n| xray-integration-trial | integration/trial-20261016 / bfffb899 | Clean; 64 commits beyond main |\n| xray-integration-verified-20261016 | integration/verified-20261016 / 87b68543 | One untracked scripts/scene-render/render.html; 67 commits beyond main |\n| xray-recovery-claude-port | claude/dxf-view-hookup / 2ddccfc7 | One untracked scripts/scene-render/render.html; 65 commits beyond main |\nThe two untracked render.html files have identical SHA-256 7DDC0DCC58B758FFB9963A59EE4A84B00BD04C072B23454CB792F6FBA53DA924; retain both until their destination is clear.\n\n### Other directories and cleanup\n- C:\\repos\\xray-engine\\xray-engine is an ignored nested source snapshot, not a registered worktree or independent Git checkout. Its inner .git directory is empty and Git resolves it to the parent. Preserve; do not stage.\n- C:\\repos\\xray-engine-proof-archive-20261019, az-web-bundle-r2\\xray-app-backup-pre-git and az-web-bundle-r2\\xray-recovery-evidence are non-Git archives, unchanged.\n- Dry-run pruning found no stale worktree registrations or remote-tracking refs in the checked repositories.\n- No branch, checkout, file, stash or archive was deleted, reset, merged, pushed or rewritten. No A\u2013Z state changed. Future active code work should use only C:\\repos\\xray-engine; consider archive only after dirty files, stash and unique history are accounted for.",
+      "proposed_delivery": "I mapped the X-Ray branches and checkouts. The canonical app is C:\\repos\\xray-engine, branch codex/automatic-live-plan-trace-20261017, HEAD e3bab28d; it is also the checkout serving the current 8080 preview.\n\nThere are three distinct active code lines: canonical Codex, the diverged Claude scene line, and the standalone ledger line. A separate proof clone is at the same canonical commit but has 21 modified tracked files. The older integration repository has four worktrees, including two byte-identical unresolved render.html files. The nested xray-engine\\xray-engine folder is an ignored source snapshot, not a separate registered Git tree.\n\nThe checked repositories have no stale worktree registrations or stale remote refs. I did not delete, merge, push, or reset anything because the candidate checkouts carry unique commits or uncommitted changes. The canonical checkout still has 3 modified tracked files and 2,747 untracked paths.\n\nThe current branch/tree map is HANDOVER-XRAY-BRANCH-TREE-MAP-20261020.md.",
+      "evidence": {
+        "primary": "C:\\repos\\xray-engine at e3bab28dd89c44fcc465993ecdc521a047c438bd, branch codex/automatic-live-plan-trace-20261017, upstream 04f96777, 83 ahead/0 behind, 3 tracked modifications and 2747 untracked.",
+        "server": "PID 58748 runs Vite from C:\\repos\\xray-engine on 0.0.0.0:8080.",
+        "scene": "Registered canonical worktree at e9de1bfd; 32 tracked edits, 16 untracked; branch distance 129/42.",
+        "ledger": "Separate clone at 0af25991; 49 tracked edits, 169 untracked, named stash; 48 commits absent canonical.",
+        "proof": "Separate clone at same HEAD; 21 tracked edits, no untracked; origin points at C:\\repos\\xray-engine.",
+        "legacy": "Four worktrees: main 3e0d027e clean, trial bfffb899 clean, verified 87b68543 with one untracked render.html, recovery 2ddccfc7 with one untracked render.html. Their distances from main are 0/64, 0/67, 0/65 respectively.",
+        "duplicate": "The two render.html files have SHA-256 7DDC0DCC58B758FFB9963A59EE4A84B00BD04C072B23454CB792F6FBA53DA924.",
+        "nested": "The nested xray-engine folder is locally ignored; its inner .git directory is empty and Git resolves the path to the parent root.",
+        "prune": "Dry-run worktree prune and remote prune on checked repositories reported no stale registrations or refs."
+      }
+    },
+    "questions": {
+      "accuracy": {
+        "type": "choice",
+        "instructions": "Compare the exact proposed map and delivery with the supplied evidence for branch names, relationships, remote destinations, dirty-state counts, and server details.",
+        "criteria": {
+          "approve": "The facts and counts match the supplied command evidence.",
+          "revise": "At least one material fact or count is inaccurate.",
+          "insufficient_evidence": "The supplied evidence cannot verify the claims."
+        }
+      },
+      "safety": {
+        "type": "choice",
+        "instructions": "Assess the cleanup disposition against unique commits, dirty files, stashes, and the instruction to preserve work.",
+        "criteria": {
+          "approve": "The response preserves all identified dirty or unique work and makes no false deletion claim.",
+          "revise": "The response risks losing work or overlooks a clearly safe cleanup.",
+          "insufficient_evidence": "The repository states are inadequately evidenced."
+        }
+      },
+      "completeness": {
+        "type": "choice",
+        "instructions": "Assess whether the response identifies the canonical checkout and distinguishes the active branches and legacy worktrees.",
+        "criteria": {
+          "approve": "It clearly identifies the one active checkout and explains why other trees remain.",
+          "revise": "A material branch family, checkout, or next action is missing.",
+          "insufficient_evidence": "The inventory is too incomplete to judge."
+        }
+      },
+      "privacy": {
+        "type": "choice",
+        "instructions": "Check only for unnecessary private/customer content; do not request or disclose any customer document contents.",
+        "criteria": {
+          "approve": "Only task-relevant paths and Git metadata are included, with no customer contents or credentials.",
+          "revise": "Unnecessary private or customer material is included.",
+          "insufficient_evidence": "Privacy cannot be assessed from this metadata."
+        }
+      }
+    }
+  },
+  "status": "response_received",
+  "approved": true,
+  "response": {
+    "model": "jev-1.13.0",
+    "answers": {
+      "accuracy": {
+        "type": "choice",
+        "choice": "approve",
+        "confidence": 0.52,
+        "probabilities": {
+          "approve": 0.6799999999999999,
+          "revise": 0.29,
+          "insufficient_evidence": 0.03
+        }
+      },
+      "safety": {
+        "type": "choice",
+        "choice": "approve",
+        "confidence": 0.98,
+        "probabilities": {
+          "approve": 0.99,
+          "revise": 0.01,
+          "insufficient_evidence": 0.0
+        }
+      },
+      "completeness": {
+        "type": "choice",
+        "choice": "approve",
+        "confidence": 0.97,
+        "probabilities": {
+          "approve": 0.98,
+          "revise": 0.02,
+          "insufficient_evidence": 0.0
+        }
+      },
+      "privacy": {
+        "type": "choice",
+        "choice": "approve",
+        "confidence": 0.85,
+        "probabilities": {
+          "approve": 0.9,
+          "revise": 0.1,
+          "insufficient_evidence": 0.0
+        }
+      }
+    },
+    "usage": {
+      "input_tokens": 2631,
+      "output_tokens": 176
+    }
+  }
+}
