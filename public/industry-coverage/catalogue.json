@@ -4154,14 +4154,17 @@
           "id": "X-02",
           "name": "Versioned data schema",
           "acceptance": "Unsupported schema is rejected with original bytes preserved",
-          "state": "partial",
+          "state": "verified",
           "delivery": "open",
-          "evidence": [],
+          "evidence": [
+            "proof/growth/2026-10-21-x02-unsupported-schema-refusal/steps/X-02.md"
+          ],
           "code": [
+            "src/studio/persistence.test.ts",
             "src/studio/persistence.ts"
           ],
-          "checked": false,
-          "assessmentText": "State: partial (assessed 2026-09-10). An unsupported project schema version fails closed with a stated expected version and returns the original stored bytes untouched, while a supported legacy version migrates forward, both asserted by test (`src/studio/persistence.ts`; `persistence.test.ts` fails closed for an unknown schema version). The architect store separately proves a future schema cannot be bypassed by ordinary edits. Remaining: no inspected screenshot of the user-facing refusal. [section 05]"
+          "checked": true,
+          "assessmentText": "State: verified (reviewed by Codex 2026-10-21, dev and production browser on DANIELS; Jev review pending). An unsupported project schema version fails closed with a stated expected version and returns the original stored bytes untouched, while a supported legacy version migrates forward. The refusal path is unit-tested: `src/studio/persistence.test.ts` asserts the refused job is null, the error names version 99 and expected 2, and both the reported raw text and the stored bytes remain unchanged; `src/studio/persistence.ts` is the fail-closed loader. The user-facing refusal is inspected at desktop 1280x800 and tablet 834x1112 in the dev bundle and the production build: the blocked Project recovery notice states \"Unsupported project schema version 99; expected 2.\", no editing pane mounts beside it, both recovery actions are present, and the seeded 108-byte record is byte-identical after the refused load (FNV-1a eec8a721). The two bundles are discriminated by their script sources (dev virtual TanStack client entry versus /assets/index-CseZJSbM.js). The architect store separately proves a future schema cannot be bypassed by ordinary edits. Proof: proof/growth/2026-10-21-x02-unsupported-schema-refusal/steps/X-02.md. No installed/native platform claim. [section 05]"
         },
         {
           "id": "X-03",
@@ -9495,5 +9498,5 @@
       }
     ]
   },
-  "revision": "cd56de0545d59b70"
+  "revision": "42ee33324470e04a"
 }

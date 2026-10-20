@@ -1,0 +1,52 @@
+▶ missing active project recovery
+  ✔ recovers the sole active shelf, verifies the saved identity and retains the original shelf bytes (11.9867ms)
+  ✔ blocks multiple candidates without choosing the most recently updated project (0.7895ms)
+  ✔ allows a genuinely new project when only archived entries remain, preserving their bytes (0.902ms)
+  ✔ recovers one active project even when other projects are archived (1.0722ms)
+  ✔ blocks a malformed registry instead of treating it as empty: {broken (0.2593ms)
+  ✔ blocks a malformed registry instead of treating it as empty:  (0.199ms)
+  ✔ blocks a malformed registry instead of treating it as empty: {"schema":"unknown","entries":[]} (0.1316ms)
+  ✔ blocks a malformed registry instead of treating it as empty: {"schema":"xray.projects/v1","entries":[{}]} (0.4345ms)
+  ✔ blocks a missing shelf failure without writing a fallback (0.2946ms)
+  ✔ blocks a json shelf failure without writing a fallback (0.2263ms)
+  ✔ blocks a schema shelf failure without writing a fallback (0.7126ms)
+  ✔ blocks a id shelf failure without writing a fallback (0.2661ms)
+  ✔ blocks a revision shelf failure without writing a fallback (0.2116ms)
+  ✔ does not skip a broken active entry to recover its valid sibling (1.7673ms)
+  ✔ preserves a valid current record in xray:fencing-job:v2, including an empty project, without consulting shelves (0.2032ms)
+  ✔ blocks corrupt active bytes in xray:fencing-job:v2 even with a valid shelf available (0.147ms)
+  ✔ preserves a competing xray:fencing-job:v2 record written before the recovery CAS (0.2422ms)
+  ✔ preserves a valid current record in xray:fencing-job:v1, including an empty project, without consulting shelves (0.2308ms)
+  ✔ blocks corrupt active bytes in xray:fencing-job:v1 even with a valid shelf available (0.0974ms)
+  ✔ preserves a competing xray:fencing-job:v1 record written before the recovery CAS (0.1821ms)
+  ✔ blocks recovery when the registry read throws (0.135ms)
+  ✔ blocks recovery when the shelf read throws (0.0682ms)
+  ✔ does not report a recovered job after a quota main write (0.3375ms)
+  ✔ does not report a recovered job after a dropped main write (0.3027ms)
+✔ missing active project recovery (22.5139ms)
+▶ project persistence
+  ✔ persists a new project identity before separate libraries are saved and reuses it after reopen (0.4257ms)
+  ✔ never initializes over corrupt work and reports unavailable project storage (0.1367ms)
+  ✔ saves and loads a validated job (0.3028ms)
+  ✔ refuses a stale write when storage holds bytes the writer never saw and leaves them untouched (0.3843ms)
+  ✔ accepts a write whose expectedRaw matches the stored bytes and returns the bytes it wrote (0.7404ms)
+  ✔ treats an empty slot as the expected state for a first write, and a filled slot as stale for it (0.2761ms)
+  ✔ still fails on a readback mismatch when the compare-and-swap check passed (0.5633ms)
+  ✔ reports a read failure during the compare-and-swap check instead of writing blind (0.2323ms)
+  ✔ fails closed when stored JSON is corrupt (0.0786ms)
+  ✔ fails closed for an unknown schema version (0.1414ms)
+  ✔ loads and migrates the legacy storage key without stranding saved work (0.4096ms)
+  ✔ does not overwrite storage with an invalid job (0.4334ms)
+  ✔ clears the saved job (0.2789ms)
+  ✔ does not report success when storage silently drops or replaces a write (0.4345ms)
+  ✔ reports a failed readback and permits an explicit retry without mutating the open job (0.3186ms)
+  ✔ rolls an interrupted project save back to the previous bytes on startup playback (0.6182ms)
+✔ project persistence (6.1754ms)
+ℹ tests 40
+ℹ suites 2
+ℹ pass 40
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 213.5344

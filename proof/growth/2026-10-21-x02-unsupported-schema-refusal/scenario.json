@@ -1,0 +1,58 @@
+[
+  [
+    "context",
+    "default"
+  ],
+  [
+    "init-script",
+    "default",
+    "(() => {\n  try {\n    localStorage.setItem(\"xray:fencing-job:v2\", \"{\\\"schemaVersion\\\":99,\\\"fixture\\\":\\\"x02-unsupported-schema\\\",\\\"note\\\":\\\"synthetic fixture; contains no project data\\\"}\");\n    sessionStorage.setItem(\"x02:expected-raw\", \"{\\\"schemaVersion\\\":99,\\\"fixture\\\":\\\"x02-unsupported-schema\\\",\\\"note\\\":\\\"synthetic fixture; contains no project data\\\"}\");\n    sessionStorage.setItem(\"x02:seeded-at\", new Date().toISOString());\n  } catch (error) {\n    document.documentElement.setAttribute(\"data-x02-seed-error\", String(error));\n  }\n})();"
+  ],
+  [
+    "set",
+    "viewport",
+    "1280",
+    "800"
+  ],
+  [
+    "open",
+    "{{ORIGIN}}/"
+  ],
+  [
+    "wait",
+    "--fn",
+    "document.querySelector('[data-project-recovery=\"blocked\"]') instanceof HTMLElement",
+    60000
+  ],
+  [
+    "eval",
+    "(() => {\n  const section = document.querySelector('[data-project-recovery=\"blocked\"]');\n  if (!(section instanceof HTMLElement)) throw Error(\"The blocked project-recovery notice did not mount.\");\n  const alert = section.querySelector('[role=\"alert\"]');\n  const alertText = alert ? alert.textContent.trim() : \"\";\n  const expectedAlert = \"Unsupported project schema version 99; expected 2.\";\n  if (alertText !== expectedAlert) throw Error(\"Unexpected refusal text: \" + JSON.stringify(alertText));\n  const heading = section.querySelector(\"h2\")?.textContent?.trim() ?? \"\";\n  if (heading !== \"Your saved project has been preserved\") throw Error(\"Unexpected heading: \" + JSON.stringify(heading));\n  const body = section.textContent.replace(/\\s+/g, \" \").trim();\n  if (!body.includes(\"Editing is paused so a blank workspace cannot replace your saved work.\")) throw Error(\"The pause explanation is missing.\");\n  const central = document.querySelector(\".workspace-central-content\");\n  if (!central) throw Error(\"The central workspace container is missing.\");\n  if (central.children.length !== 1 || !central.children[0].matches('[data-project-recovery=\"blocked\"]')) throw Error(\"An editing pane is still mounted beside the refusal.\");\n  const buttonLabels = Array.from(section.querySelectorAll(\"button\")).map(button => button.textContent.trim());\n  for (const needed of [\"Retry loading saved project\", \"Download saved project record\"]) {\n    if (!buttonLabels.includes(needed)) throw Error(\"Missing recovery action: \" + needed);\n  }\n  const raw = localStorage.getItem(\"xray:fencing-job:v2\");\n  const expected = sessionStorage.getItem(\"x02:expected-raw\");\n  if (expected === null) throw Error(\"The seeded bytes were not recorded before boot.\");\n  if (raw !== expected) throw Error(\"The stored bytes changed while the load was refused.\");\n  if (localStorage.getItem(\"xray:fencing-job:v1\") !== null) throw Error(\"A legacy project record was created by the refused load.\");\n  let hash = 2166136261;\n  for (let i = 0; i < raw.length; i += 1) { hash ^= raw.charCodeAt(i); hash = Math.imul(hash, 16777619) >>> 0; }\n  return {\n    heading,\n    alert: alertText,\n    bytesPreserved: true,\n    byteLength: raw.length,\n    fnv1a: hash.toString(16).padStart(8, \"0\"),\n    buttons: buttonLabels,\n    centralChildren: central.children.length,\n    scriptSources: Array.from(document.scripts).map(script => script.src).filter(Boolean).slice(0, 4),\n    devBundle: Boolean(document.querySelector('script[src*=\"/@id/virtual:tanstack-start-dev-client-entry\"], script[src*=\"@vite/client\"]'))\n  };\n})()"
+  ],
+  [
+    "screenshot",
+    "x02-unsupported-schema-desktop.png"
+  ],
+  [
+    "set",
+    "viewport",
+    "834",
+    "1112"
+  ],
+  [
+    "wait",
+    "--fn",
+    "document.querySelector('[data-project-recovery=\"blocked\"]') instanceof HTMLElement",
+    30000
+  ],
+  [
+    "eval",
+    "(() => {\n  const section = document.querySelector('[data-project-recovery=\"blocked\"]');\n  if (!(section instanceof HTMLElement)) throw Error(\"The refusal disappeared at tablet width.\");\n  const rect = section.getBoundingClientRect();\n  if (rect.width < 200 || rect.height < 100) throw Error(\"The refusal is not visibly laid out at tablet width.\");\n  const overflow = document.documentElement.scrollWidth - document.documentElement.clientWidth;\n  if (overflow > 1) throw Error(\"Tablet layout overflows horizontally by \" + overflow + \"px.\");\n  return { width: Math.round(rect.width), height: Math.round(rect.height), overflow };\n})()"
+  ],
+  [
+    "screenshot",
+    "x02-unsupported-schema-tablet.png"
+  ],
+  [
+    "errors"
+  ]
+]

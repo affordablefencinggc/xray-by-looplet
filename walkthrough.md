@@ -1310,3 +1310,16 @@ At the T-09 checkpoint, before D-02 was reassessed, the regenerated A–Z record
 - A local duplicate tree at `xray-engine/` is excluded by `.git/info/exclude` and tracks nothing (`git ls-files` returns 0 entries). It is a local mirror, not a repository defect, and was not touched.
 - Proof record: `proof/growth/2026-10-21-walkthrough-encoding-repair/steps/WALKTHROUGH-ENCODING-REPAIR.md`.
 - No A-Z row changed. Verified app completion is unchanged at 10/375 (2.7%). Jev review remains pending and no Jev approval is claimed.
+
+## 2026-10-21 - X-02 unsupported-schema refusal proven, 10 to 11 verified
+
+- `X-02 Versioned data schema` was partial for one reason only: no inspected screenshot of the user-facing refusal. The loader already failed closed, the legacy path already migrated, and the refusal was unit tested. The refusal now has executed browser proof in the dev bundle and the production build, at desktop 1280x800 and tablet 834x1112.
+- Fixture: a 108-byte synthetic record with `schemaVersion: 99` and no project data, injected before the application's first document via a CDP `Page.addScriptToEvaluateOnNewDocument` init script, so autosave cannot race the fixture.
+- Assertions, all passing in both modes: the blocked Project recovery notice mounts; the alert is exactly `Unsupported project schema version 99; expected 2.`; the heading is `Your saved project has been preserved`; `.workspace-central-content` has exactly one child, the notice, so no editing pane is mounted beside it; both recovery actions exist; the stored record is byte-identical (108 characters, FNV-1a `eec8a721`); no legacy key was created; the tablet notice is 810x198 with 0 px horizontal overflow; zero uncaught browser errors.
+- The two modes are objectively discriminated by the document's own script sources: dev loads `/@id/virtual:tanstack-start-dev-client-entry`, the production build loads `/assets/index-CseZJSbM.js`. A first probe of this kind was wrong (both modes reported false), so it was corrected before the recorded runs rather than shipped.
+- Code change: `src/studio/persistence.test.ts` now asserts the row's second claim, that the reported raw text and the stored bytes are unchanged after a refused load. No application source changed.
+- Register: `PROFESSIONAL-A-Z-CHECKLIST.md` moves to 11 verified / 97 partial, reconciliation dated 2026-10-21 at 108 / 375 state coverage, and the crosswalk test plus `public/industry-coverage/*` were updated together (catalogue revision `42ee33324470e04a`).
+- Gates: focused persistence tests 40/40; crosswalk and assessment tests 26/26; `npx tsc --noEmit` exit 0; `npm run build` exit 0; `npm run test:src` 2687/2687 across 8 batches.
+- Pre-existing and not fixed here: `planning/industry-specs/validate.mjs` does not know the `not-assessed` state. The register already carried 13 such rows at the parent commit and the tick did not change that state; the tool is outside `npm test`.
+- Proof record: `proof/growth/2026-10-21-x02-unsupported-schema-refusal/steps/X-02.md`.
+- Verified app completion moved from 10 / 375 (2.7%) to 11 / 375 (2.9%). Jev review remains pending and no Jev approval is claimed.

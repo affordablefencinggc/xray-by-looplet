@@ -339,6 +339,8 @@ describe("project persistence", () => {
     const loaded = loadFencingJob(storage);
     assert.equal(loaded.job, null);
     assert.match(loaded.error ?? "", /unsupported project schema version 99/i);
+    assert.equal(loaded.raw, JSON.stringify(value), "the refused bytes are reported untouched");
+    assert.equal(storage.getItem(FENCING_JOB_STORAGE_KEY), JSON.stringify(value), "the refused bytes stay in storage");
   });
 
   it("loads and migrates the legacy storage key without stranding saved work", () => {
