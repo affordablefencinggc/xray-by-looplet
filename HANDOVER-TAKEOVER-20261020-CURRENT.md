@@ -1,5 +1,27 @@
 # X-Ray A–Z takeover handover — 2026-10-20
 
+## Live refresh — 2026-10-20 11:53 Australia/Brisbane
+
+This refresh supersedes the older base HEAD, ahead count, and pending-work snapshot below. Use the exact checkout and branch here:
+
+```powershell
+Set-Location -LiteralPath 'C:\repos\xray-engine'
+git switch 'codex/automatic-live-plan-trace-20261017'
+git log -1 --oneline
+git status --short --branch
+```
+
+- Application checkpoint: `790807590bae6678e295460cb0624ec11bf36e9e`, `checkpoint: rbl-survey-evidence-intake-20261020`. It is local and has not been pushed. The current/proof handover update is a separate checkpoint; run `git log -1 --oneline` after switching to read the exact latest tip and `git status --short --branch` for live ahead/behind counts.
+- The prior branch/tree inventory is in `HANDOVER-XRAY-BRANCH-TREE-MAP-20261020.md`. Current registered worktrees are the canonical checkout and the preserved Claude scene-render worktree. The proof clone is preserved in its dated archive. Do not delete the Claude or standalone ledger trees; they contain unique history or dirty work.
+- The user's existing Vite app on port 8080 is served by this checkout (PID 58748) and was left running. The isolated post-commit browser preview on port 8083 was stopped after evidence capture.
+- The survey intake implementation `RBL.TOP.002` is committed and post-commit browser-verified. It only records project/source-bound survey metadata and keeps the result unreviewed/on hold. It does **not** complete survey validation, cadastral boundary interpretation, terrain/ground model, earthworks/cut-fill, setout, or foundation design. Its A–Z status remains open and `aZCheckAllowed` remains false.
+- Post-commit browser evidence: `proof/growth/2026-10-20-residential-survey-boundary-evidence/interactive-postcommit-r1/browser-results.json` (50/50 operations, zero browser errors) plus four synthetic-only desktop/tablet screenshots. Full slice notes: `proof/growth/2026-10-20-residential-survey-boundary-evidence/steps/RBL.TOP.002.md`.
+- The A–Z index contains 375 requirements and 68 industry profiles. “375 of 375 requirements shown” means all rows are displayed; it does not mean those requirements are completed. The broader audit-to-A–Z goal remains open.
+- Three unrelated tracked files remain modified (`LEDGER.json`, `LEDGER.md`, `proof/master-plan.json`) and a large untracked backlog remains, mostly accumulated proof/research artifacts. They were not included in the survey commit; the post-commit run and this handover are scoped exceptions. Recheck exact counts before staging and do not run `git add -A`, `git clean`, or a broad reset.
+- Next work: continue the residential building workflow in construction order. Close the survey/site evidence gaps before deriving boundary/level geometry; then implement ground model and earthworks/cut-fill, excavation/setout, underground services when applicable, foundations/slab, and proceed vertically. Keep each topic source-bound, browser-check every control, commit its proof slice, and only then update its A–Z status.
+
+The older snapshot below is retained as historical context; where it conflicts with this live refresh, follow this section.
+
 ## Exact checkout
 
 - Repository: `C:\repos\xray-engine`
