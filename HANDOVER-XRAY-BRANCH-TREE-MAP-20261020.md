@@ -5,7 +5,7 @@
 This map covers the X-Ray roots discovered in a read-only scan of 244 Git-metadata-bearing directories under the checked `C:\repos`, `az-web-bundle-r2`, and mirror roots, plus the separately named `danielsivyer4567/xray-by-looplet` fork. It lists the canonical repo and linked Claude worktree, proof clone, standalone ledger clone, legacy `xray-app` repo and linked worktrees, and local bare mirror. Unrelated project contents were not inspected.
 
 - Active development: `C:\repos\xray-engine`, branch `codex/automatic-live-plan-trace-20261017`.
-- Git snapshot before this handover file was edited: HEAD `b0c3fab3bf48cbc9b70bd2de5cad255a2c68fd8b`, 84 commits ahead and 0 behind local tracking ref `github/codex/automatic-live-plan-trace-20261017` at `04f96777`. The root then had 3 modified tracked files and 2,747 untracked files. No push was made during the cleanup.
+- Revalidated 2026-10-20: HEAD `9a75fe52a057615b808c61a7bbc17defde64fdb1`, 85 commits ahead and 0 behind local tracking ref `github/codex/automatic-live-plan-trace-20261017` at `04f96777`. Before this map update, the root had 3 modified tracked files and 2,747 untracked files. No push was made during the cleanup.
 - The `github` remote points to `affordablefencinggc/xray-by-looplet-claude-work`. The `origin` remote is a local bare mirror of the older `xray-by-looplet` repository. Do not treat matching branch names as the same history.
 - The preview at `http://127.0.0.1:8080` is served from this checkout by PID 58748; the A–Z page returned HTTP 200.
 - Preserve the pre-existing local work: modified `LEDGER.json`, `LEDGER.md`, `proof/master-plan.json`, and 2,747 untracked files. The handover map itself is the only additional tracked edit made for this inventory. No A–Z status changed.
@@ -26,13 +26,13 @@ The canonical repository has two local branches (`codex/automatic-live-plan-trac
 The legacy repository is `C:\Users\danie\Documents\Codex\2026-10-03\qu\work\az-web-bundle-r2\xray-app`, with `origin` set to `https://github.com/affordablefencinggc/xray-by-looplet.git`. Its current local branches are:
 
 - `main` at `3e0d027e` — legacy base checkout.
-- `integration/verified-20261016` at `87b68543` — linked worktree with an untracked `scripts/scene-render/render.html`.
-- `claude/dxf-view-hookup` at `2ddccfc7` — linked worktree with an untracked `scripts/scene-render/render.html`.
+- `archive/legacy/integration-verified-20261016` at `87b68543` — archived linked worktree at `archive/legacy/xray-integration-verified-20261016`, retaining its untracked `scripts/scene-render/render.html`.
+- `archive/legacy/claude-dxf-view-hookup` at `2ddccfc7` — archived linked worktree at `archive/legacy/xray-recovery-claude-port`, retaining its untracked `scripts/scene-render/render.html`.
 - `archive/legacy/integration-trial-20261016` at `bfffb899` — archived branch; its checkout has been removed.
 
 The trial branch keeps its 64 commits beyond legacy `main`. Before removal, its checkout was clean. Its 43,408 ignored files were `node_modules` (43,092), `.vercel` build output (246), and Python test/bytecode caches under `engine` (70). I renamed the branch under `archive/legacy/` and removed the trial checkout; the complete committed history remains reachable. No remote branch changed.
 
-The two remaining untracked `render.html` files have the same SHA-256: `7DDC0DCC58B758FFB9963A59EE4A84B00BD04C072B23454CB792F6FBA53DA924`. Both remain. The verified and recovery worktrees contain substantial ignored local build/proof data and were preserved.
+The two archived untracked `render.html` files have the same SHA-256: `7DDC0DCC58B758FFB9963A59EE4A84B00BD04C072B23454CB792F6FBA53DA924`. Both remain with their original worktrees. Those trees also retain their ignored local build/proof data.
 
 ## Other X-Ray references and folders
 
@@ -57,18 +57,19 @@ For the older public repository `affordablefencinggc/xray-by-looplet`, live GitH
 
 The other X-Ray repository you previously named, `danielsivyer4567/xray-by-looplet`, is a separate GitHub fork. Its live heads are `bench/electrical-real-plans` (`a5089b6c`), `feat/assemblies` (`40837b6b`), `feat/xray-human-adjusted-tier` (`2f105ace`), and `main` (`6017c8ff`); its live `HEAD` points to `main`. No checkout with that remote URL appeared in the scanned local roots, so these remain remote-only refs in this inventory.
 
-The legacy `xray-app` clone has no remote-tracking refs. Its local `main` (`3e0d027e`) differs from live GitHub `main` (`be29918a`); its `integration/verified-20261016`, `claude/dxf-view-hookup`, and archived trial names are not among the live remote heads. Keep these local lines distinct from GitHub's current branch list.
+The legacy `xray-app` clone has no remote-tracking refs. Its local `main` (`3e0d027e`) differs from live GitHub `main` (`be29918a`); its archived integration, DXF-hookup, and trial branches are not among the live remote heads. Keep these local lines distinct from GitHub's current branch list.
 
 The local bare mirror is stale against that older GitHub repository: its four `feat/*` heads match, its `main` hash differs, and it retains local-only `codex/automatic-live-plan-trace-20261017` and `claude/scene-render-3js-20261017` heads while GitHub has `codex/takeover-wardoo-plan-trace` and `recovery/full-studio-20261011` that the mirror does not. Keep the bare mirror unchanged until those history lines are deliberately reconciled; no remote branch was changed.
 
-The canonical and Claude branches share merge base `df750711`: canonical has 130 commits beyond it and Claude has 42. The standalone ledger line has 48 commits beyond the same base. The proof clone is one commit behind canonical and has no unique commits. The legacy `integration/verified-20261016` and `claude/dxf-view-hookup` tips are reachable from canonical. The trial branch has 64 commits not reachable from the legacy checkout's local `main` at `3e0d027e`; it remains available under the archive ref.
+The canonical and Claude branches share merge base `df750711`: canonical has 131 commits beyond it and Claude has 42. The standalone ledger line has 48 commits beyond the same base. The proof clone is two commits behind canonical and has no unique commits. The archived legacy integration and DXF-hookup tips are reachable from canonical. The trial branch has 64 commits not reachable from the legacy checkout's local `main` at `3e0d027e`; it remains available under the archive ref.
 
 `C:\repos\xray-engine\xray-engine` is a nested source snapshot, not an independent Git checkout: Git resolves it to the parent `C:\repos\xray-engine`. It remains untouched. `C:\repos\xray-engine-proof-archive-20261019`, `C:\Users\danie\Documents\Codex\2026-10-03\qu\work\az-web-bundle-r2\xray-app-backup-pre-git`, and `C:\Users\danie\Documents\Codex\2026-10-03\qu\work\az-web-bundle-r2\xray-recovery-evidence` are non-Git archives and also remain untouched.
 
 ## Cleanup outcome
 
 - Retired the clean trial working copy and renamed its branch under `archive/legacy/`; the 64 unique commits remain available as archived local history.
-- After the trial tree was removed, the legacy worktree list contains only `xray-app`, `xray-integration-verified-20261016`, and `xray-recovery-claude-port`, with no stale registration. The canonical repo still has its root and Claude worktree.
+- Moved the integrated legacy verification and DXF-hookup worktrees intact under `az-web-bundle-r2/archive/legacy/` and renamed their local branch refs into `archive/legacy/`. Their working files, ignored data, and identical untracked render artifacts remain in place inside those archived trees. The legacy worktree list contains `xray-app` plus those two clearly named archived worktrees; the canonical repo still has its root and Claude worktree.
 - The Claude, ledger, proof, verified and recovery lines contain unique history, dirty edits, untracked artifacts, or ignored local proof/build data; they were not removed.
-- The trial checkout and its rebuildable dependency/build/cache files were removed. No other checkout, stash, backup, Git commit, or remote branch was deleted, reset, merged, or pushed. During cleanup, the legacy trial branch was the only branch renamed; no remote branch changed.
+- The trial checkout and its rebuildable dependency/build/cache files were removed. No checkout contents, stash, backup, Git commit, or remote branch were deleted, reset, merged, pushed, or rewritten in this pass. The local trial, verification, and DXF-hookup branch refs are archived; no remote branch changed.
+- `git worktree prune --dry-run --verbose` on the canonical repo found no stale worktree registration. No A–Z status changed.
 - Continue all active X-Ray work from `C:\repos\xray-engine` on `codex/automatic-live-plan-trace-20261017`.
