@@ -1,0 +1,276 @@
+{
+  "schemaVersion": 1,
+  "method": "raw CDP hot-socket declarative opcode batch; fail-fast; reactive readiness",
+  "host": "Daniels",
+  "startedAt": "2026-10-20T15:10:34.533Z",
+  "completedAt": "2026-10-20T15:11:13.186Z",
+  "node": "v24.19.0",
+  "browserVersion": {
+    "protocolVersion": "1.3",
+    "product": "Chrome/155.0.8059.82",
+    "revision": "@c56fe5daef8be123f68808a4bb705ff378cd2019",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+    "jsVersion": "15.5.35.23"
+  },
+  "sourceCommitSha": "f6759a085b36cad8367255b864d3cf2e90e5c2fe",
+  "origin": "http://127.0.0.1:8102",
+  "sourceTreeClean": false,
+  "sourceHashes": {
+    "fast-cdp.mjs": "76c28120e2b3ff8bb0c3c5fa1bb09c6303f63ee9a1878aa5d0d0875c0e6d9319",
+    "run-fast-cdp.ps1": "75532a226e07f1665fcf9e9c884193badf2f778d553086ab34bd6fdbdbde95dc",
+    "invoke-dans1-fast-cdp.ps1": "29e174494fb34fa4acde2c8b0b8da1e82fd50945a31542f02e52bd2ca21f38e5",
+    "scenario:scenario-r7-session-lock-aware.json": "8f78501b4c68428a8c53d523cac1f923039fc46d475cc9c2c1e223699266ac8c"
+  },
+  "scenarioSha256": "8f78501b4c68428a8c53d523cac1f923039fc46d475cc9c2c1e223699266ac8c",
+  "plannedOperations": 46,
+  "completedOperations": 16,
+  "elapsedMs": 38650.8872,
+  "verdict": "FAIL",
+  "error": {
+    "name": "ProductFailure",
+    "message": "Error: wait-for-function deadline: document.querySelector('.assistant-project-drawer')===null&&document.querySelector('.workbench')?.dataset.hydrationStatus==='ready'&&document.querySelector('#live-assistant-prompt') instanceof HTMLTextAreaElement\n    at <anonymous>:19:58"
+  },
+  "browserErrors": [],
+  "expectedCancellations": [],
+  "observedCancellations": [],
+  "screenshots": [
+    {
+      "eventId": "6f35e50f-3f93-49d3-8582-15bd0a24e2df",
+      "context": "default",
+      "targetId": "1E310F25315A1BE059193F27DA611127",
+      "file": "project-a-before-ui-switch.png",
+      "bytes": 119936,
+      "sha256": "f67ddd8a96075ca5d8f00d9cbbb1b87aaac0825e59c8f7477818778391e2756f"
+    },
+    {
+      "eventId": "11d64fc3-922f-4dbe-8b3d-cc5412118b04",
+      "context": "default",
+      "targetId": "1E310F25315A1BE059193F27DA611127",
+      "file": "project-b-readonly-session-guard.png",
+      "bytes": 24813,
+      "sha256": "fa069c70cb371aaf745887f9573959cec8d5edc03757ee24e65ddc4385e6ac9b"
+    },
+    {
+      "eventId": "fbda19e0-279d-4b10-b671-272cb9fc8b6f",
+      "context": "default",
+      "targetId": "1E310F25315A1BE059193F27DA611127",
+      "file": "failure-op-16-default.png",
+      "bytes": 28411,
+      "sha256": "630e75a04bbc030d96d45fcf310e6f7cb447bee3b8670e7854a2a1edf3cb3980"
+    }
+  ],
+  "cleanup": {
+    "attempted": true,
+    "disposed": [
+      "default"
+    ],
+    "errors": []
+  },
+  "receipts": [
+    {
+      "index": 0,
+      "opcode": "open",
+      "context": "http://127.0.0.1:8102/",
+      "elapsedMs": 113.37010000000001,
+      "value": {
+        "frameId": "1E310F25315A1BE059193F27DA611127",
+        "url": "http://127.0.0.1:8102/"
+      }
+    },
+    {
+      "index": 1,
+      "opcode": "set",
+      "context": "viewport",
+      "elapsedMs": 25.05709999999999,
+      "value": {
+        "width": 1280,
+        "height": 800,
+        "deviceScaleFactor": 1,
+        "mobile": false
+      }
+    },
+    {
+      "index": 2,
+      "opcode": "wait",
+      "context": "--fn",
+      "elapsedMs": 7791.5279,
+      "value": true
+    },
+    {
+      "index": 3,
+      "opcode": "eval",
+      "context": "(async()=>{const root=location.origin;const [store,assistant,views,locations,evidence,pencil]=await Promise.all([import(root+'/src/studio/store.ts'),import(root+'/src/studio/liveAssistantState.ts'),import(root+'/src/studio/modelViewSnapshot.ts'),import(root+'/src/studio/componentLocation.ts'),import(root+'/src/studio/evidenceHighlight.ts'),import(root+'/src/studio/assistant/draftsmanBridge.ts')]);let state=store.useStudio.getState();if(state.activePlanBinary||state.job.documents.some(document=>document.source!=='sample'))throw Error('AF-02 requires the empty isolated profile; an imported source was already present');if(!state.persistenceHydrated||state.persistenceRecoveryBlocked||state.hydrationStatus!=='ready')throw Error('Project store is not ready for the synthetic switch fixture');const projectA=state.job.id,documentId='af02-shared-synthetic-document',importedAt='2026-10-20T00:00:00.000Z',bytes=new TextEncoder().encode('<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\"><path d=\"M1 1H15V15H1Z\"/></svg>'),sha=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),value=>value.toString(16).padStart(2,'0')).join(''),sceneSha='b'.repeat(64),syntheticDocument={id:documentId,name:'AF-02 shared synthetic plan.svg',kind:'svg',importedAt,pageCount:1,sha256:sha,source:'web'},syntheticBinary={documentId,name:syntheticDocument.name,kind:'svg',mimeType:'image/svg+xml',sizeBytes:bytes.length,sha256:sha,bytes};const jobA={...state.job,name:'AF-02 Synthetic Project A',updatedAt:importedAt,revision:state.job.revision+1,documents:[syntheticDocument],activeDocumentId:documentId};store.useStudio.setState({job:jobA,documentError:null});const savedA=store.useStudio.getState().saveCurrentProject();if(!savedA.ok)throw Error('Synthetic Project A metadata could not be saved');await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));state=store.useStudio.getState();const persistedA=JSON.parse(localStorage.getItem('xray:fencing-job:v2')||'null'),persistedDocument=persistedA?.documents?.find(document=>document?.id===documentId);if(state.job.id!==projectA||state.job.activeDocumentId!==documentId||state.job.documents.find(document=>document.id===documentId)?.sha256!==sha||persistedA?.id!==projectA||persistedA?.activeDocumentId!==documentId||persistedDocument?.sha256!==sha)throw Error('Synthetic Project A did not persist its copied document identity');const scopeA={projectId:projectA,documentId,sourceSha256:sha};views.invalidateModelViews(null,null,null);views.publishModelView({projectId:projectA,documentId,sourceSha256:sha,sceneId:'af02-scene-a',sceneSha256:sceneSha,view:{wireframe:false,roof:true,cutaway:false,explode:false,plan:false,level:'all'},camera:{projection:'perspective',position:[11,22,33],target:[0,0,0],up:[0,1,0],zoom:1,near:.1,far:100,projectionMatrix:[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]}});views.recordModelView(projectA,documentId,sha);const model={source:{sha256:sha}},part={id:'af02-shared-part'},aLocation={roomName:'AF-02 A room',roomBounds:null,note:'AF-02 component note owned by Project A',updatedAt:'2026-10-20T00:00:00.000Z'},aEvidence={projectId:projectA,documentId,sourceSha256:sha,label:'AF-02 Project A synthetic evidence',boxes:[{bbox:[1,2,3,4],raw:'AF-02 A'}]},aDraft='AF-02 Project A synthetic draft',aMaterial='AF-02 Project A roof brief';locations.writeLocation(localStorage,projectA,documentId,model,part,aLocation);evidence.useEvidenceHighlight.getState().show(aEvidence);assistant.useLiveAssistant.setState({open:true,draft:aDraft,draftProjectId:projectA,nccReferences:[],review:{id:'af02-review-a',projectId:projectA,documentId,sha256:sha,page:1,focus:'AF-02 Project A review'}});store.useStudio.getState().setRenderMaterial('roof',aMaterial);let calls=0;const unregister=pencil.registerDraftsmanController({projectId:projectA,documentId,sourceSha256:sha,sceneId:'af02-scene-a',sceneSha256:sceneSha},{control:()=>{calls++;return null},getStatus:()=>null,isActive:()=>false,getModelInfo:()=>({id:'af02-scene-a',title:'AF-02 synthetic Project A model',meshCount:0})},()=>true);window.__af02={projectA,documentId,sha,sceneSha,syntheticDocument,syntheticBinary,scopeA,model,part,aLocation,aEvidence,aDraft,aMaterial,calls:()=>calls,unregister};return {privacySafe:true,projectA,documentId,sharedSha:sha,syntheticDocumentPersisted:true,modelCameraRecorded:views.matchingModelView(views.recordedModelView(),projectA,documentId,sha)!==null,assistantDraftScoped:assistant.assistantUiForProject(assistant.useLiveAssistant.getState(),projectA).draft===aDraft};})()",
+      "elapsedMs": 99.15130000000045,
+      "value": {
+        "privacySafe": true,
+        "projectA": "job-6b5fb244-d217-47ea-8ca6-19cfae74d199",
+        "documentId": "af02-shared-synthetic-document",
+        "sharedSha": "8587a6191b2a52c57c0bfc443cd1bdb1c6e0193470da671310b3653f6a6a710b",
+        "syntheticDocumentPersisted": true,
+        "modelCameraRecorded": true,
+        "assistantDraftScoped": true
+      }
+    },
+    {
+      "index": 4,
+      "opcode": "wait",
+      "context": "--fn",
+      "elapsedMs": 23.08849999999984,
+      "value": true
+    },
+    {
+      "index": 5,
+      "opcode": "eval",
+      "context": "(()=>{const af=window.__af02,prompt=document.querySelector('#live-assistant-prompt'),panel=document.querySelector('[aria-label=\"Live assistant\"]');if(!(prompt instanceof HTMLTextAreaElement)||prompt.value!==af.aDraft)throw Error('Project A assistant draft did not render before the UI switch');if(!panel)throw Error('Live assistant panel is absent before the UI switch');const r=panel.getBoundingClientRect();if(r.width<=0||r.height<=0||r.right<0||r.left>innerWidth)throw Error('Live assistant panel is not visible before the UI switch');return {projectA:af.projectA,prompt:prompt.value,panel:{left:r.left,top:r.top,width:r.width,height:r.height}};})()",
+      "elapsedMs": 39.98059999999987,
+      "value": {
+        "projectA": "job-6b5fb244-d217-47ea-8ca6-19cfae74d199",
+        "prompt": "AF-02 Project A synthetic draft",
+        "panel": {
+          "left": 880,
+          "top": 168,
+          "width": 400,
+          "height": 632
+        }
+      }
+    },
+    {
+      "index": 6,
+      "opcode": "screenshot",
+      "context": "project-a-before-ui-switch.png",
+      "elapsedMs": 144.70870000000104,
+      "value": {
+        "eventId": "6f35e50f-3f93-49d3-8582-15bd0a24e2df",
+        "context": "default",
+        "targetId": "1E310F25315A1BE059193F27DA611127",
+        "file": "project-a-before-ui-switch.png",
+        "bytes": 119936,
+        "sha256": "f67ddd8a96075ca5d8f00d9cbbb1b87aaac0825e59c8f7477818778391e2756f"
+      }
+    },
+    {
+      "index": 7,
+      "opcode": "find",
+      "context": "role",
+      "elapsedMs": 33.209100000000035,
+      "value": {
+        "role": "button",
+        "name": "Add to assistant",
+        "exact": true,
+        "backendDOMNodeId": 358,
+        "point": {
+          "x": 917,
+          "y": 746
+        }
+      }
+    },
+    {
+      "index": 8,
+      "opcode": "find",
+      "context": "role",
+      "elapsedMs": 36.749800000001414,
+      "value": {
+        "role": "menuitem",
+        "name": "Projects",
+        "exact": true,
+        "backendDOMNodeId": 533,
+        "point": {
+          "x": 1009.5,
+          "y": 525
+        }
+      }
+    },
+    {
+      "index": 9,
+      "opcode": "wait",
+      "context": "--fn",
+      "elapsedMs": 10.50039999999899,
+      "value": true
+    },
+    {
+      "index": 10,
+      "opcode": "eval",
+      "context": "(()=>{const drawer=document.querySelector('.assistant-project-drawer');if(!drawer?.textContent?.includes('New project'))throw Error('Actual assistant project drawer did not expose New project');return {actualProjectDrawer:true};})()",
+      "elapsedMs": 0.8902999999991152,
+      "value": {
+        "actualProjectDrawer": true
+      }
+    },
+    {
+      "index": 11,
+      "opcode": "find",
+      "context": "role",
+      "elapsedMs": 33.900400000000445,
+      "value": {
+        "role": "button",
+        "name": "New project",
+        "exact": true,
+        "backendDOMNodeId": 566,
+        "point": {
+          "x": 1080.5,
+          "y": 443.28125
+        }
+      }
+    },
+    {
+      "index": 12,
+      "opcode": "wait",
+      "context": "--fn",
+      "elapsedMs": 37.55340000000069,
+      "value": true
+    },
+    {
+      "index": 13,
+      "opcode": "eval",
+      "context": "(()=>{const af=window.__af02;const screen=document.querySelector('[data-workspace-access=\"read-only\"]');if(!screen)throw Error('Expected the session guard to quarantine editing after the fixture-held project switch');const text=screen.textContent||'';if(!text.includes('Project is currently open in another window (Read-Only Mode)'))throw Error('Read-only guard did not state its reason');if(text.includes(af.aDraft))throw Error('AF-02 LEAK: Project A assistant draft rendered on the read-only session screen');if(text.includes(af.syntheticDocument.name))throw Error('AF-02 LEAK: Project A document name rendered on the read-only session screen');if(!!document.querySelector('#live-assistant-prompt'))throw Error('Editing UI stayed mounted behind the read-only guard');return {readOnlyGuardObserved:true,aDraftAbsent:true,documentNameAbsent:true,editingClosed:true};})()",
+      "elapsedMs": 1.6212000000014086,
+      "value": {
+        "readOnlyGuardObserved": true,
+        "aDraftAbsent": true,
+        "documentNameAbsent": true,
+        "editingClosed": true
+      }
+    },
+    {
+      "index": 14,
+      "opcode": "screenshot",
+      "context": "project-b-readonly-session-guard.png",
+      "elapsedMs": 70.3202999999994,
+      "value": {
+        "eventId": "11d64fc3-922f-4dbe-8b3d-cc5412118b04",
+        "context": "default",
+        "targetId": "1E310F25315A1BE059193F27DA611127",
+        "file": "project-b-readonly-session-guard.png",
+        "bytes": 24813,
+        "sha256": "fa069c70cb371aaf745887f9573959cec8d5edc03757ee24e65ddc4385e6ac9b"
+      }
+    },
+    {
+      "index": 15,
+      "opcode": "find",
+      "context": "role",
+      "elapsedMs": 27.176499999999578,
+      "value": {
+        "role": "button",
+        "name": "Take Over Session",
+        "exact": true,
+        "backendDOMNodeId": 627,
+        "point": {
+          "x": 394.90625,
+          "y": 491.375
+        }
+      }
+    },
+    {
+      "index": 16,
+      "opcode": "wait",
+      "context": "--fn",
+      "elapsedMs": 30010.389799999997,
+      "error": "Error: wait-for-function deadline: document.querySelector('.assistant-project-drawer')===null&&document.querySelector('.workbench')?.dataset.hydrationStatus==='ready'&&document.querySelector('#live-assistant-prompt') instanceof HTMLTextAreaElement\n    at <anonymous>:19:58"
+    }
+  ],
+  "limitations": [
+    "Browser-level CDP is host authority and is never delegated to untrusted workers.",
+    "This runner proves the supplied loopback scenario only; it does not claim deployment or live-device verification."
+  ]
+}
