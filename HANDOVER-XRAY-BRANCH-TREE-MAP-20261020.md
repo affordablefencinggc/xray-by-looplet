@@ -5,19 +5,19 @@
 This map covers the X-Ray roots discovered in a read-only scan of 244 Git-metadata-bearing directories under the checked `C:\repos`, `az-web-bundle-r2`, and mirror roots, plus the separately named `danielsivyer4567/xray-by-looplet` fork. It lists the canonical repo and linked Claude worktree, proof clone, standalone ledger clone, legacy `xray-app` repo and linked worktrees, and local bare mirror. Unrelated project contents were not inspected.
 
 - Active development: `C:\repos\xray-engine`, branch `codex/automatic-live-plan-trace-20261017`.
-- Revalidated 2026-10-20: HEAD `9a75fe52a057615b808c61a7bbc17defde64fdb1`, 85 commits ahead and 0 behind local tracking ref `github/codex/automatic-live-plan-trace-20261017` at `04f96777`. Before this map update, the root had 3 modified tracked files and 2,747 untracked files. No push was made during the cleanup.
+- Latest revalidation 2026-10-20 before this map edit: HEAD `25ea10d61393bdeb4b381ce6fce760693901af83`, 86 commits ahead and 0 behind local tracking ref `github/codex/automatic-live-plan-trace-20261017` at `04f96777`. At that point the root had 9 modified tracked files and 2,805 untracked entries (2,814 total), counted with `git status --short --untracked-files=all`. This map edit adds one tracked change; after its dedicated commit the pre-existing 9 tracked changes and 2,805 untracked entries remain. This supersedes earlier point-in-time status counts in this map. No push was made during the cleanup.
 - The `github` remote points to `affordablefencinggc/xray-by-looplet-claude-work`. The `origin` remote is a local bare mirror of the older `xray-by-looplet` repository. Do not treat matching branch names as the same history.
 - The preview at `http://127.0.0.1:8080` is served from this checkout by PID 58748; the A–Z page returned HTTP 200.
-- Preserve the pre-existing local work: modified `LEDGER.json`, `LEDGER.md`, `proof/master-plan.json`, and 2,747 untracked files. The handover map itself is the only additional tracked edit made for this inventory. No A–Z status changed.
+- Preserve the current local work: 9 modified tracked files and 2,805 untracked entries, including the existing ledger/proof changes and active survey work. The handover map itself is the only additional tracked edit made for this inventory. No A–Z status changed.
 
 ## Active and separate work lines
 
 | Path | Branch / HEAD at inventory time | State and disposition |
 | --- | --- | --- |
-| `C:\repos\xray-engine` | `codex/automatic-live-plan-trace-20261017` / `b0c3fab3` | Canonical checkout; 3 tracked edits and 2,747 untracked paths. |
+| `C:\repos\xray-engine` | `codex/automatic-live-plan-trace-20261017` / `25ea10d6` | Canonical checkout; 9 tracked edits and 2,805 untracked entries. |
 | `C:\Users\danie\Documents\Codex\2026-10-03\qu\work\az-web-bundle-r2\xray-scene-render-claude` | `claude/scene-render-3js-20261017` / `e9de1bfd` | Linked worktree; 42 commits unique to this branch, 32 tracked edits and 16 untracked files. Preserve. |
 | `C:\Users\danie\Documents\Codex\2026-10-03\qu\work\az-web-bundle-r2\xray-claude-standalone` | `codex/xray-ledger-completion-20261018` / `0af25991` | Separate clone; 48 commits unique to this line, 49 tracked edits, 169 untracked files, and stash `privacy-cleanup-preserve-standalone-work`. Preserve. |
-| `C:\repos\xray-engine-proof` | `codex/automatic-live-plan-trace-20261017` / `e3bab28d` | Separate clone one commit behind the snapshot, with 21 modified tracked files. Preserve. |
+| `C:\repos\xray-engine-proof-archive-20261020` | `codex/automatic-live-plan-trace-20261017` / `e3bab28d` | Redundant proof clone archived intact. It is 3 commits behind canonical with no unique commits; its 21 tracked differences are line-ending-only, and it had no untracked or ignored files. |
 
 The canonical repository has two local branches (`codex/automatic-live-plan-trace-20261017`, `claude/scene-render-3js-20261017`) and two registered worktrees (canonical plus Claude scene). Codex is the active application branch; Claude has 42 unique commits and dirty work. Both remain.
 
@@ -61,7 +61,7 @@ The legacy `xray-app` clone has no remote-tracking refs. Its local `main` (`3e0d
 
 The local bare mirror is stale against that older GitHub repository: its four `feat/*` heads match, its `main` hash differs, and it retains local-only `codex/automatic-live-plan-trace-20261017` and `claude/scene-render-3js-20261017` heads while GitHub has `codex/takeover-wardoo-plan-trace` and `recovery/full-studio-20261011` that the mirror does not. Keep the bare mirror unchanged until those history lines are deliberately reconciled; no remote branch was changed.
 
-The canonical and Claude branches share merge base `df750711`: canonical has 131 commits beyond it and Claude has 42. The standalone ledger line has 48 commits beyond the same base. The proof clone is two commits behind canonical and has no unique commits. The archived legacy integration and DXF-hookup tips are reachable from canonical. The trial branch has 64 commits not reachable from the legacy checkout's local `main` at `3e0d027e`; it remains available under the archive ref.
+The canonical and Claude branches share merge base `df750711`: canonical has 132 commits beyond it and Claude has 42. The standalone ledger line has 48 commits beyond the same base. The proof clone's `e3bab28d` tip is three commits behind canonical and has no unique commits; its complete checkout remains under `C:\repos\xray-engine-proof-archive-20261020`. The archived legacy integration and DXF-hookup tips are reachable from canonical. The trial branch has 64 commits not reachable from the legacy checkout's local `main` at `3e0d027e`; it remains available under the archive ref.
 
 `C:\repos\xray-engine\xray-engine` is a nested source snapshot, not an independent Git checkout: Git resolves it to the parent `C:\repos\xray-engine`. It remains untouched. `C:\repos\xray-engine-proof-archive-20261019`, `C:\Users\danie\Documents\Codex\2026-10-03\qu\work\az-web-bundle-r2\xray-app-backup-pre-git`, and `C:\Users\danie\Documents\Codex\2026-10-03\qu\work\az-web-bundle-r2\xray-recovery-evidence` are non-Git archives and also remain untouched.
 
@@ -69,7 +69,9 @@ The canonical and Claude branches share merge base `df750711`: canonical has 131
 
 - Retired the clean trial working copy and renamed its branch under `archive/legacy/`; the 64 unique commits remain available as archived local history.
 - Moved the integrated legacy verification and DXF-hookup worktrees intact under `az-web-bundle-r2/archive/legacy/` and renamed their local branch refs into `archive/legacy/`. Their working files, ignored data, and identical untracked render artifacts remain in place inside those archived trees. The legacy worktree list contains `xray-app` plus those two clearly named archived worktrees; the canonical repo still has its root and Claude worktree.
-- The Claude, ledger, proof, verified and recovery lines contain unique history, dirty edits, untracked artifacts, or ignored local proof/build data; they were not removed.
+- The Claude, ledger, verified and recovery lines contain unique history, dirty edits, untracked artifacts, or ignored local proof/build data; they remain preserved. The proof clone was moved to its dated archive intact and was not deleted.
+- Later cleanup archived `C:\repos\xray-engine-proof` intact as `C:\repos\xray-engine-proof-archive-20261020`: its tip is already an ancestor of canonical, its tracked changes disappear under `--ignore-space-at-eol`, and no ignored/untracked content or submodules were present. No branch or commit was deleted.
 - The trial checkout and its rebuildable dependency/build/cache files were removed. No checkout contents, stash, backup, Git commit, or remote branch were deleted, reset, merged, pushed, or rewritten in this pass. The local trial, verification, and DXF-hookup branch refs are archived; no remote branch changed.
 - `git worktree prune --dry-run --verbose` on the canonical repo found no stale worktree registration. No A–Z status changed.
+- `git remote prune github --dry-run` found no stale remote-tracking refs; the actual prune removed none.
 - Continue all active X-Ray work from `C:\repos\xray-engine` on `codex/automatic-live-plan-trace-20261017`.
