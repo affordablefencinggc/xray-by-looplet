@@ -5,6 +5,7 @@ import {
   assistantRailAllowed,
   assistantRailBox,
   assistantRailVars,
+  needsSyntheticRightControl,
   nextRailState,
   readAssistantRail,
   serializeAssistantRail,
@@ -27,8 +28,9 @@ describe("assistantRailBox", () => {
     assert.deepEqual(assistantRailBox({ left: 1480, top: 56, height: 1024 }, 1920, 1080), { left: 1480, top: 56, width: 440, height: 1024 });
     assert.deepEqual(assistantRailBox({ left: 704, top: 0, height: 768 }, 1024, 768), { left: 704, top: 0, width: 320, height: 768 });
   });
-  it("keeps a usable minimum width and never overflows the viewport height", () => {
-    assert.deepEqual(assistantRailBox({ left: 1900, top: 40, height: 5000 }, 1920, 1080), { left: 1600, top: 40, width: 320, height: 1040 });
+  it("honours a narrow measured inspector and never overflows the viewport height", () => {
+    assert.deepEqual(assistantRailBox({ left: 1665, top: 40, height: 5000 }, 1920, 1080), { left: 1665, top: 40, width: 255, height: 1040 });
+    assert.deepEqual(assistantRailBox({ left: 1900, top: 40, height: 5000 }, 1920, 1080), { left: 1900, top: 40, width: 20, height: 1040 });
   });
   it("is unavailable on narrow viewports or without a measured rail", () => {
     assert.equal(assistantRailBox({ left: 500, top: 0, height: 700 }, 900, 700), null);
@@ -57,5 +59,17 @@ describe("nextRailState", () => {
     assert.deepEqual(nextRailState({ rail: true, rightCollapsed: false }, "assistant-closed"), { rail: true, rightCollapsed: false });
     assert.deepEqual(nextRailState({ rail: false, rightCollapsed: true }, "expand-right"), { rail: false, rightCollapsed: false });
     assert.deepEqual(nextRailState({ rail: true, rightCollapsed: false }, "expand-right"), { rail: true, rightCollapsed: false });
+  });
+});
+
+describe("needsSyntheticRightControl", () => {
+  it("does not create a full-height divider for a closed docked assistant without a native inspector", () => {
+    assert.equal(needsSyntheticRightControl({ rail: true, rightCollapsed: false, assistantOpen: false }), false);
+    assert.equal(needsSyntheticRightControl({ rail: false, rightCollapsed: false, assistantOpen: false }), false);
+  });
+
+  it("keeps the fallback for an open docked assistant or an explicitly collapsed rail", () => {
+    assert.equal(needsSyntheticRightControl({ rail: true, rightCollapsed: false, assistantOpen: true }), true);
+    assert.equal(needsSyntheticRightControl({ rail: false, rightCollapsed: true, assistantOpen: false }), true);
   });
 });

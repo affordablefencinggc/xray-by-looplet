@@ -20,6 +20,7 @@ import {
   assistantRailBox,
   assistantRailVars,
   nextRailState,
+  needsSyntheticRightControl,
   readAssistantRail,
   serializeAssistantRail,
   type AssistantRailBox,
@@ -30,6 +31,10 @@ import { CANVAS_FOCUS_EVENT } from "./canvasFocus";
 import "./canvasFocus.css";
 
 const ASSISTANT_RAIL_VARS = ["--assistant-rail-left", "--assistant-rail-top", "--assistant-rail-width", "--assistant-rail-height"];
+// The architectural workspace has its own inspector inside the studio main pane. It is still the
+// actual right-hand rail for assistant docking, so it must be measured before a synthetic rail is
+// considered. Otherwise a saved generic rail width puts the seam through the design canvas.
+const RIGHT_RAIL_SELECTOR = ".studio-right-rail, .building-inspector, .measure-inspector, .arch-inspector";
 /**
  * The right column's inner seam, in viewport pixels, published on <html>.
  *
@@ -191,7 +196,7 @@ export function WorkspaceRails({ children, pane }: { children: ReactNode; pane: 
             const selector =
               side === "left"
                 ? ".studio-left-rail, .building-left-nav"
-                : ".studio-right-rail, .building-inspector, .measure-inspector";
+                : RIGHT_RAIL_SELECTOR;
             // Settings replaces the inspector; measure the visible drawer, not its hidden predecessor.
             const node = (side === "right" ? ref.current?.querySelector<HTMLElement>(".workspace-settings") : null)
               ?? ref.current?.querySelector<HTMLElement>(selector);
@@ -212,7 +217,7 @@ export function WorkspaceRails({ children, pane }: { children: ReactNode; pane: 
         // Drawings has no inspector DOM. Only an open assistant or an explicitly
         // collapsed rail needs synthetic seam controls; the closed bottom launcher
         // alone must not leave a floating divider button over the drawing canvas.
-        if(innerWidth>940 && (assistantOpen || railMode || rightCollapsed) && !next.some(r=>r.side==='right')){
+        if (innerWidth > 940 && needsSyntheticRightControl({ rail: railMode, rightCollapsed, assistantOpen }) && !next.some(r => r.side === "right")) {
           const layout=ref.current?.querySelector('.studio-layout')?.getBoundingClientRect();
           const top=Math.max(0,layout?.top??90),bottom=Math.min(innerHeight,layout?.bottom??innerHeight);
           next.push({side:'right',left:rightCollapsed?innerWidth-10:innerWidth-widths.right-2,top,height:Math.max(0,bottom-top),collapsed:rightCollapsed});

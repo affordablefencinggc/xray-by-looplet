@@ -801,8 +801,8 @@
 .live-assistant button { min-width: 44px; }
 
 
-/* SC-19 chrome: collapsed launcher = a thin bottom rail from edge to edge, with a connection light;
-   the context meter sits bottom-left under the composer; the guard banner stays above the footer. */
+/* A closed assistant is only a short launcher strip. The docked, open-panel geometry lives in
+   assistantRail.css so one stylesheet owns the right-rail bounds. */
 .live-assistant:not(.is-open) {
   left: 0 !important;
   right: 0 !important;
@@ -810,22 +810,9 @@
   bottom: 24px !important;
   width: auto !important;
 }
-/* [SC-19 rail bounds] begin: the collapsed rail belongs to the right-hand menu column, not the
-   whole viewport. The edge-to-edge rule above let it span the window and cover the workspace
-   underneath (it sat across the bottom of the canvas and the log tabs).
-
-   It is anchored to BOTH edges — left to the column's inner seam, right to the viewport — rather
-   than being given a width. A width has to be guessed when the variable is missing, and the guess
-   floats the rail off the seam; anchoring both edges means the rail is whatever the column is, and
-   a missing variable degrades to the old full-width behaviour instead of a wrong offset.
-
-   The anchor cannot be --right-menu-width, and cannot key off [data-assistant-rail]. The panel is
-   portaled to document.body (LiveAssistant.tsx:1307), so it is outside .workspace-rails and does
-   not inherit that container's variables; and WorkspaceRails.tsx:96 dispatches "assistant-closed"
-   when the panel closes, which nextRailState turns into rail mode being cleared — so the attribute
-   and the four --assistant-rail-* vars are already gone in exactly this state. The seam variable is
-   published on <html> by its own effect for that reason. Rails are measured from 941px, matching
-   assistantRail.css. */
+/* [SC-19 launcher bounds] begin: the portaled launcher is bounded by the measured right-column
+   seam on desktop. It never becomes a full-height overlay. A missing measurement keeps the safe
+   edge-to-edge fallback until WorkspaceRails publishes a real seam. */
 @media (min-width: 941px) {
   .live-assistant:not(.is-open) {
     left: var(--assistant-seam-left, 0px) !important;
@@ -833,49 +820,19 @@
     width: auto !important;
     top: auto !important;
     bottom: var(--assistant-column-bottom, 0px) !important;
-    height: auto !important;
-    max-height: var(--workspace-bottom-bar-height, 44px);
+    height: var(--workspace-bottom-bar-height, 45px) !important;
+    min-height: var(--workspace-bottom-bar-height, 45px);
+    max-height: var(--workspace-bottom-bar-height, 45px);
+    overflow: hidden;
   }
 }
-/* [SC-19 rail bounds] end */
+/* [SC-19 launcher bounds] end */
 .assistant-screen-context { display: block; padding: 2px 4px; color: var(--assistant-muted); font-size: 10px; }
 .mcp-connection-body { padding: 24px 28px; display: grid; gap: 16px; font-size: 14px; line-height: 1.5; }
 .mcp-connection-body .pill, .studio-header-actions > .pill { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; }
 .mcp-connection-body .pill { justify-self: start; }
 .mcp-connection-body ul { max-height: 240px; overflow: auto; padding-left: 24px; list-style: disc; }
 .mcp-connection-body pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; padding: 12px; background: var(--color-paper); border: 1px solid var(--color-line); border-radius: 6px; }
-@media (min-width: 941px) {
-  :root[data-assistant-rail="true"] .live-assistant.is-open {
-    top: var(--assistant-column-top, 90px) !important;
-    bottom: var(--assistant-column-bottom, 0px) !important;
-    height: auto !important;
-    left: var(--assistant-seam-left, auto) !important;
-    right: 0 !important;
-    width: auto !important;
-    max-height: none;
-    display: flex;
-    flex-direction: column;
-  }
-  :root[data-assistant-rail="true"] .live-assistant.is-open .live-assistant-panel {
-    flex: 1 1 auto;
-    min-height: 0;
-    height: 100% !important;
-    max-height: none;
-    width: 100%;
-    margin: 0;
-    border-radius: 0;
-    border-width: 0 0 0 1px;
-  }
-  :root[data-assistant-rail="true"] .live-assistant.is-open .live-assistant-header,
-  :root[data-assistant-rail="true"] .assistant-footer {
-    border-radius: 0;
-  }
-  :root[data-right-menu-collapsed="true"] .live-assistant { display: none; }
-  :root[data-assistant-rail="true"] .live-assistant.is-open .assistant-drag-grip,
-  :root[data-assistant-rail="true"] .live-assistant.is-open .assistant-corner,
-  :root[data-assistant-rail="true"] .live-assistant.is-open .assistant-resize-handle { display: none; }
-  :root[data-assistant-rail="true"] .live-assistant.is-open .assistant-move-handle { cursor: default; }
-}
 .live-assistant:not(.is-open) .live-assistant-launcher {
   width: 100%;
   height: var(--workspace-bottom-bar-height);

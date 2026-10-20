@@ -14,6 +14,15 @@ export type AssistantRailBox = { left: number; top: number; width: number; heigh
 export type RailState = { rail: boolean; rightCollapsed: boolean };
 export type RailAction = "toggle-rail" | "collapse-right" | "expand-right" | "assistant-closed";
 
+/**
+ * A synthetic divider is only legitimate while the right rail is explicitly collapsed,
+ * or while an open docked assistant needs to stand in for a pane that has no native
+ * inspector. A closed launcher must never create a full-height divider by itself.
+ */
+export function needsSyntheticRightControl(state: RailState & { assistantOpen: boolean }): boolean {
+  return state.rightCollapsed || (state.assistantOpen && state.rail);
+}
+
 export function readAssistantRail(raw: string | null): boolean {
   // The right column is the assistant unless the user has chosen the floating panel.
   if (raw === null || raw === "") return true;
@@ -28,7 +37,9 @@ export function assistantRailAllowed(viewportWidth: number): boolean {
 /** The box the docked assistant fills: from the measured seam of the right menu to the viewport edge. */
 export function assistantRailBox(rail: RailBox | null, viewportWidth: number, viewportHeight: number): AssistantRailBox | null {
   if (!rail || !assistantRailAllowed(viewportWidth)) return null;
-  const left = Math.max(0, Math.min(rail.left, viewportWidth - 320));
+  // The inspected rail is the layout authority. Do not broaden a narrow real inspector
+  // to a generic 320 px assistant column, or the assistant would cover the design canvas.
+  const left = Math.max(0, Math.min(rail.left, viewportWidth));
   const top = Math.max(0, rail.top);
   const height = Math.max(240, Math.min(rail.height, viewportHeight - top));
   return { left, top, width: viewportWidth - left, height };

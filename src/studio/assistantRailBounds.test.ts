@@ -4,176 +4,92 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 
-/**
- * SC-19 rail bounds. The collapsed Live assistant rail must stay inside the right-hand menu
- * column. It previously spanned the whole viewport, covering the workspace and the log tabs
- * underneath it.
- *
- * This is asserted against the stylesheet text because the rule is pure CSS with no reachable
- * TypeScript seam: LiveAssistant.tsx:549 sets only `left`, `top` and `width` inline from the
- * free-floating panel rect, and the collapsed geometry comes entirely from assistantPanel.css.
- * A DOM test would need a browser; this catches the regression in the unit suite instead.
- */
-const css = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "assistantPanel.css"), "utf8");
+const sourceDir = dirname(fileURLToPath(import.meta.url));
+const panelCss = readFileSync(join(sourceDir, "assistantPanel.css"), "utf8");
+const railCss = readFileSync(join(sourceDir, "assistantRail.css"), "utf8");
+const workspaceRails = readFileSync(join(sourceDir, "WorkspaceRails.tsx"), "utf8");
 
-/** Everything inside the SC-19 fence, comments included. */
-function collapsedRailFence(): string {
-  const start = css.indexOf("[SC-19 rail bounds] begin");
-  assert.notEqual(start, -1, "the SC-19 rail bounds fence is missing from assistantPanel.css");
-  const end = css.indexOf("[SC-19 rail bounds] end", start);
-  assert.notEqual(end, -1, "the SC-19 rail bounds fence is not closed");
-  return css.slice(start, end);
+function fenced(source: string, name: string, file: string): string {
+  const start = source.indexOf(`[SC-19 ${name}] begin`);
+  const end = source.indexOf(`[SC-19 ${name}] end`, start);
+  assert.notEqual(start, -1, `${name} start fence is missing from ${file}`);
+  assert.notEqual(end, -1, `${name} end fence is missing from ${file}`);
+  return source.slice(start, end);
 }
 
-/**
- * The fence with `/* ... *\/` comments stripped. Assertions about what the rule *does* must read
- * declarations only: the comments deliberately name `data-assistant-rail` to explain why the rule
- * cannot use it, and a naive text search would read that explanation as the defect itself.
- */
-function collapsedRailDesktopRule(): string {
-  // The fence marker sits INSIDE the opening comment, so the slice starts mid-comment and its
-  // leading `/*` is not present. Drop everything up to the first `*/` before stripping the rest.
-  const fence = collapsedRailFence();
-  const afterLead = fence.slice(fence.indexOf("*/") + 2);
-  return afterLead.replace(/\/\*[\s\S]*?\*\//g, " ");
-}
+describe("SC-19 assistant rail containment", () => {
+  it("keeps a closed launcher as a bounded bottom strip in the measured right column", () => {
+    const launcher = fenced(panelCss, "launcher bounds", "assistantPanel.css");
+    assert.match(launcher, /@media\s*\(min-width:\s*941px\)/);
+    assert.match(launcher, /left:\s*var\(--assistant-seam-left,\s*0px\)\s*!important/);
+    assert.match(launcher, /right:\s*0\s*!important/);
+    assert.match(launcher, /top:\s*auto\s*!important/);
+    assert.match(launcher, /bottom:\s*var\(--assistant-column-bottom,\s*0px\)\s*!important/);
+    assert.match(launcher, /height:\s*var\(--workspace-bottom-bar-height,\s*45px\)\s*!important/);
+    assert.match(launcher, /max-height:\s*var\(--workspace-bottom-bar-height,\s*45px\)/);
+    assert.match(launcher, /overflow:\s*hidden/);
+    assert.equal(launcher.includes(".live-assistant.is-open"), false, "the closed-launcher rule must not style an open chat");
+  });
 
-describe("SC-19 collapsed rail bounds", () => {
-  it("sticks the collapsed rail to the column seam rather than spanning the viewport", () => {
-    const rule = collapsedRailDesktopRule();
-    // Anchored to BOTH edges. Given a width instead, a missing variable forces a guessed fallback
-    // and the rail floats off the seam — which is what happened when it used --right-menu-width.
-    assert.match(
-      rule,
-      /left:\s*var\(--assistant-seam-left,\s*0px\)\s*!important/,
-      "the left edge must stick to the published column seam",
-    );
-    assert.match(rule, /right:\s*0\s*!important/, "the rail must stay pinned to the right edge");
-    assert.match(rule, /width:\s*auto\s*!important/, "width must follow from both anchors, never be guessed");
-    // A guessed width is the specific regression: it cannot know where the seam is.
+  it("has one authoritative desktop docking rule for the open assistant", () => {
     assert.equal(
-      /width:\s*var\(--right-menu-width/.test(rule),
+      panelCss.includes(':root[data-assistant-rail="true"] .live-assistant.is-open'),
       false,
-      "the rail must not take a width from a variable the portaled panel cannot inherit",
+      "assistantPanel.css must not compete with assistantRail.css for dock geometry",
     );
-  });
-
-  it("degrades to the full-width rail when the seam has not been measured", () => {
-    // The fallback in the var() is 0px, so a missing seam gives the old edge-to-edge rail rather
-    // than a rail offset by a wrong guess. Losing the inset is recoverable; a wrong offset is not.
-    assert.match(
-      collapsedRailDesktopRule(),
-      /var\(--assistant-seam-left,\s*0px\)/,
-      "the seam fallback must be 0px so an unmeasured column degrades to full width",
-    );
-  });
-
-  it("keeps a closed launcher at the bottom of the column instead of pinning an open chat to the top", () => {
-    const rule = collapsedRailDesktopRule();
-    assert.match(rule, /top:\s*auto\s*!important/, "a closed launcher must not be pinned to the top of the window");
-    assert.match(rule, /bottom:\s*var\(--assistant-column-bottom,\s*0px\)\s*!important/, "a closed launcher sits on the bottom of the column");
-    assert.equal(rule.includes(".live-assistant.is-open {"), false, "opening the chat must not turn it into a full-width bar at the top");
-  });
-
-  it("docks the open chat into the right rail, with the composer at the bottom of that column", () => {
-    const rail = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "assistantRail.css"), "utf8");
-    assert.match(rail, /data-assistant-rail="true"\] \.live-assistant\.is-open \.live-assistant-launcher/, "the launcher is hidden only while the docked chat is open");
-    const docked = css.slice(css.indexOf(':root[data-assistant-rail="true"] .live-assistant.is-open {'));
-    assert.match(docked, /top:\s*var\(--assistant-column-top,\s*90px\)\s*!important/);
+    const docked = fenced(railCss, "docked panel", "assistantRail.css");
+    assert.match(docked, /:root\[data-assistant-rail="true"\]\s+\.live-assistant\.is-open/);
+    assert.match(docked, /left:\s*var\(--assistant-rail-left,\s*auto\)\s*!important/);
+    assert.match(docked, /width:\s*var\(--assistant-rail-width,\s*var\(--right-menu-width,\s*400px\)\)\s*!important/);
+    assert.match(docked, /top:\s*var\(--assistant-rail-top,\s*0px\)\s*!important/);
     assert.match(docked, /bottom:\s*var\(--assistant-column-bottom,\s*0px\)\s*!important/);
-    assert.match(docked, /left:\s*var\(--assistant-seam-left,\s*auto\)\s*!important/, "the docked chat starts at the right column, not the left edge of the window");
+    assert.match(docked, /\.live-assistant\.is-open\s+\.live-assistant-launcher\s*\{\s*display:\s*none/);
+    assert.match(docked, /data-right-menu-collapsed="true"\]\s+\.live-assistant\s*\{\s*display:\s*none/);
+    assert.match(docked, /data-right-collapsed="true"\]\s+\.architect-body\s*\{\s*grid-template-columns:\s*minmax\(0,\s*1fr\)/);
+    assert.match(docked, /data-right-collapsed="true"\]\s+\.arch-inspector\s*\{\s*display:\s*none/);
   });
 
-  it("is not overridden by the later launcher width rule", () => {
-    // Same cascade trap that already caught the column seam once: a rule for the same selector is
-    // declared later in the file. It must not set `display`, or the hide above silently loses.
-    const laterIndex = css.lastIndexOf(".live-assistant.is-open .live-assistant-launcher");
-    const fenceEnd = css.indexOf("[SC-19 rail bounds] end");
-    assert.ok(laterIndex > fenceEnd, "expected a later rule for this selector outside the fence");
-    const later = css.slice(laterIndex, css.indexOf("}", laterIndex));
-    assert.equal(/display\s*:/.test(later), false, "the later rule must not set display, which would undo the hide");
-  });
-
-  it("scopes the constraint to the widths where rails are actually measured", () => {
-    const rule = collapsedRailDesktopRule();
+  it("measures the architectural inspector before it can synthesize a generic seam", () => {
     assert.match(
-      rule,
-      /@media\s*\(min-width:\s*941px\)/,
-      "the constraint must match assistantRail.css's 941px rail breakpoint",
+      workspaceRails,
+      /const RIGHT_RAIL_SELECTOR = "\.studio-right-rail, \.building-inspector, \.measure-inspector, \.arch-inspector"/,
+      "Design's nested inspector must be a right-rail measurement candidate",
+    );
+    assert.match(
+      workspaceRails,
+      /side === "left"\s*\? "\.studio-left-rail, \.building-left-nav"\s*:\s*RIGHT_RAIL_SELECTOR/,
+      "the right measurement path must use the shared complete selector",
+    );
+    const selector = workspaceRails.indexOf("const RIGHT_RAIL_SELECTOR");
+    const fallback = workspaceRails.indexOf("if (innerWidth > 940 && needsSyntheticRightControl");
+    assert.ok(selector >= 0 && fallback > selector, "the generic fallback must only run after real right-rail candidates are checked");
+    assert.match(
+      workspaceRails,
+      /needsSyntheticRightControl\(\{ rail: railMode, rightCollapsed, assistantOpen \}\)/,
+      "a closed launcher without a native inspector must not create a synthetic full-height divider",
     );
   });
 
-  it("does not depend on [data-assistant-rail] for the closed launcher", () => {
-    // Closing the chat keeps the column, but the closed launcher is also shown when the user has
-    // chosen the floating panel. That bar must sit in the right column without reading rail vars.
-    const rule = collapsedRailDesktopRule();
+  it("limits the right resizer's visible focus or hover cue to a local grab handle", () => {
+    const grip = fenced(railCss, "right grip", "assistantRail.css");
+    assert.match(grip, /\.rail-controls-right\s+\.rail-resizer:hover::after/);
+    assert.match(grip, /\.rail-controls-right\s+\.rail-resizer:focus-visible::after/);
+    assert.match(grip, /top:\s*calc\(50% - 22px\)/);
+    assert.match(grip, /height:\s*44px/);
+    assert.equal(/height:\s*100%/.test(grip), false, "the right divider must not draw a full-height overlay line");
+    assert.match(railCss, /\.rail-controls-left \.rail-resizer:hover::after/);
     assert.equal(
-      /data-assistant-rail/.test(rule),
+      /\.workspace-rails \.rail-resizer:hover::after/.test(railCss),
       false,
-      "the closed launcher must not key off rail mode",
-    );
-    assert.equal(
-      /--assistant-rail-(left|width|top|height)/.test(rule),
-      false,
-      "the collapsed-rail rule must not read rail vars that are removed when the panel closes",
+      "the generic full-height rule must not apply to the right seam",
     );
   });
 
-  it("restores the column seam after the launcher rule that strips both side borders", () => {
-    // The generic launcher rule sets `border-left: 0` for the edge-to-edge phone layout. It is
-    // declared AFTER the bounds block with equal specificity, so a seam declared inside that block
-    // would silently lose the cascade and the docked rail would butt against the workspace with no
-    // edge. The seam therefore has to come later in the file than that rule.
-    const launcherReset = css.indexOf("border-left: 0;");
-    const seam = css.indexOf("[SC-19 rail seam] begin");
-    assert.notEqual(launcherReset, -1, "the launcher border reset is missing");
-    assert.notEqual(seam, -1, "the SC-19 rail seam fence is missing");
-    assert.ok(seam > launcherReset, "the seam must be declared after the rule that strips the borders");
-    assert.match(
-      css.slice(seam),
-      /border-left:\s*1px solid/,
-      "the docked rail must carry a left border against the workspace",
-    );
-  });
-
-  it("publishes the seam on <html>, outside the rail-mode effect that clears it", () => {
-    // The CSS above is inert unless something sets --assistant-seam-left on the document element.
-    // Two properties matter and neither is visible from the stylesheet: the variable must be set on
-    // documentElement (the panel is portaled to body, so a value on .workspace-rails cannot reach
-    // it), and it must be set by an effect that does NOT depend on railMode, because rail mode is
-    // already cleared in the collapsed state this styles.
-    const source = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "WorkspaceRails.tsx"), "utf8");
-    const start = source.indexOf("[SC-19 seam] begin");
-    const end = source.indexOf("[SC-19 seam] end");
-    assert.notEqual(start, -1, "the SC-19 seam publisher is missing from WorkspaceRails.tsx");
-    assert.notEqual(end, -1, "the SC-19 seam fence is not closed");
-    const effect = source.slice(start, end);
-    assert.match(effect, /root\.style\.setProperty\(ASSISTANT_SEAM_VAR/, "the seam must be set on the document element");
-    assert.match(effect, /root\.style\.removeProperty\(ASSISTANT_SEAM_VAR\)/, "the seam must be cleaned up on unmount");
-    // The measured `left` for the right side is the resizer HANDLE, placed 2px inside the column so
-    // the drag separator straddles the seam. Publishing it raw overlaps the menu by those 2px. The
-    // rail-mode dock corrects the same way, so this must match rather than invent its own offset.
-    assert.match(effect, /right\.left \+ 2/, "the seam must undo the 2px resizer-handle offset");
-    assert.match(
-      source,
-      /left: rail\.left \+ 2/,
-      "the rail-mode dock's correction must still exist, since the seam mirrors it",
-    );
-    // A collapsed column reports a different anchor entirely (r.right - 10), which is not a seam.
-    assert.match(effect, /!r\.collapsed/, "a collapsed column must not publish a seam");
-    // The dependency array must not include railMode; if it did, the value would come and go with
-    // a mode the collapsed rail does not have.
-    const deps = effect.slice(effect.lastIndexOf("}, ["));
-    assert.equal(/railMode/.test(deps), false, "the seam effect must not depend on rail mode");
-    assert.match(deps, /rects/, "the seam must be recomputed when the rails are re-measured");
-  });
-
-  it("keeps the edge-to-edge default for the undocked panel below the rail breakpoint", () => {
-    // Under 941px there are no rails, so the original full-width launcher is still correct.
-    assert.match(
-      css,
-      /\.live-assistant:not\(\.is-open\)\s*\{[^}]*left:\s*0\s*!important/,
-      "the base collapsed rule should still span the viewport where no rails exist",
-    );
+  it("keeps mobile assistant geometry independent of desktop rail variables", () => {
+    const mobile = railCss.slice(railCss.indexOf("@media (max-width: 940px)"));
+    assert.match(mobile, /\.live-assistant\.is-open\s*\{[\s\S]*?left:\s*auto\s*!important/);
+    assert.match(mobile, /\.live-assistant\.is-open\s*\{[\s\S]*?right:\s*0\s*!important/);
+    assert.match(mobile, /width:\s*min\(100vw,\s*400px\)\s*!important/);
+    assert.match(mobile, /\.rail-assistant-toggle\s*\{\s*display:\s*none/);
   });
 });

@@ -1,0 +1,312 @@
+{
+  "schemaVersion": 1,
+  "method": "raw CDP hot-socket declarative opcode batch; fail-fast; reactive readiness",
+  "host": "Daniels",
+  "startedAt": "2026-10-20T12:00:00.866Z",
+  "completedAt": "2026-10-20T12:00:02.797Z",
+  "node": "v24.19.0",
+  "browserVersion": {
+    "protocolVersion": "1.3",
+    "product": "Chrome/155.0.8059.82",
+    "revision": "@c56fe5daef8be123f68808a4bb705ff378cd2019",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+    "jsVersion": "15.5.35.23"
+  },
+  "sourceCommitSha": "94ad4759605ef4b38211a0b32d9d625a891da260",
+  "origin": "http://127.0.0.1:8092",
+  "sourceTreeClean": false,
+  "sourceHashes": {
+    "fast-cdp.mjs": "76c28120e2b3ff8bb0c3c5fa1bb09c6303f63ee9a1878aa5d0d0875c0e6d9319",
+    "run-fast-cdp.ps1": "75532a226e07f1665fcf9e9c884193badf2f778d553086ab34bd6fdbdbde95dc",
+    "invoke-dans1-fast-cdp.ps1": "29e174494fb34fa4acde2c8b0b8da1e82fd50945a31542f02e52bd2ca21f38e5",
+    "scenario:scenario-r1.json": "35ec7738003117f8f72a8e4bc80ef86bc2528edf4287c2ba595fb4d2bc44db47"
+  },
+  "scenarioSha256": "35ec7738003117f8f72a8e4bc80ef86bc2528edf4287c2ba595fb4d2bc44db47",
+  "plannedOperations": 17,
+  "completedOperations": 17,
+  "elapsedMs": 1929.8719,
+  "verdict": "PASS",
+  "error": null,
+  "browserErrors": [],
+  "expectedCancellations": [],
+  "observedCancellations": [],
+  "screenshots": [
+    {
+      "eventId": "d2f51e9d-4c5a-4d77-9c2a-a24e15e97100",
+      "context": "default",
+      "targetId": "9548DB30E4BCDA1B523AF73D83E6D232",
+      "file": "design-assistant-closed-desktop.png",
+      "bytes": 143308,
+      "sha256": "81bcaee9ebb4ce09fbe21aabc13acc7c74336c9a87a7aab71b0d635206e5cd5e"
+    },
+    {
+      "eventId": "d7549919-5268-4dea-99e3-1e70a9b84f8f",
+      "context": "default",
+      "targetId": "9548DB30E4BCDA1B523AF73D83E6D232",
+      "file": "design-assistant-open-desktop.png",
+      "bytes": 183386,
+      "sha256": "3324886888ab424f9ca4395f162bc3ec6e19825d19ac093c6812aca7e86e05bb"
+    },
+    {
+      "eventId": "4d3652a9-5879-4074-b814-e19702f9133f",
+      "context": "default",
+      "targetId": "9548DB30E4BCDA1B523AF73D83E6D232",
+      "file": "design-assistant-open-mobile.png",
+      "bytes": 80761,
+      "sha256": "cab088faf30dbc21c5db77478a3cc9b416dd062fa4c07505b729ee69911e1ba0"
+    }
+  ],
+  "cleanup": {
+    "attempted": true,
+    "disposed": [
+      "default"
+    ],
+    "errors": []
+  },
+  "receipts": [
+    {
+      "index": 0,
+      "opcode": "open",
+      "context": "http://127.0.0.1:8092/",
+      "elapsedMs": 124.17640000000002,
+      "value": {
+        "frameId": "9548DB30E4BCDA1B523AF73D83E6D232",
+        "url": "http://127.0.0.1:8092/"
+      }
+    },
+    {
+      "index": 1,
+      "opcode": "set",
+      "context": "viewport",
+      "elapsedMs": 20.111799999999988,
+      "value": {
+        "width": 1536,
+        "height": 1200,
+        "deviceScaleFactor": 1,
+        "mobile": false
+      }
+    },
+    {
+      "index": 2,
+      "opcode": "wait",
+      "context": "--fn",
+      "elapsedMs": 841.2775999999999,
+      "value": true
+    },
+    {
+      "index": 3,
+      "opcode": "eval",
+      "context": "(async()=>{const root=location.origin;const {useStudio}=await import(root+'/src/studio/store.ts');const {useLiveAssistant}=await import(root+'/src/studio/liveAssistantState.ts');const initial=useStudio.getState();if(initial.activePlanBinary||initial.job.documents.some(doc=>doc.source!=='sample'))throw Error('Assistant seam proof must use an empty isolated project');window.__seamJobId=initial.job.id;useStudio.setState({rightCollapsed:false});useStudio.getState().setPane('sketch');useLiveAssistant.setState({open:false,draft:'',draftProjectId:null,nccReferences:[]});return {projectId:window.__seamJobId,pane:useStudio.getState().pane,assistantOpen:useLiveAssistant.getState().open};})()",
+      "elapsedMs": 46.06410000000005,
+      "value": {
+        "projectId": "job-237df1b0-1616-4d29-9a7a-fdecca5ed7e6",
+        "pane": "sketch",
+        "assistantOpen": false
+      }
+    },
+    {
+      "index": 4,
+      "opcode": "find",
+      "context": "role",
+      "elapsedMs": 114.1092000000001,
+      "value": {
+        "role": "button",
+        "name": "Architectural workspace",
+        "exact": true,
+        "backendDOMNodeId": 219,
+        "point": {
+          "x": 347.140625,
+          "y": 193.5
+        }
+      }
+    },
+    {
+      "index": 5,
+      "opcode": "wait",
+      "context": "--fn",
+      "elapsedMs": 86.42629999999986,
+      "value": true
+    },
+    {
+      "index": 6,
+      "opcode": "eval",
+      "context": "(()=>{const rect=n=>{const r=n.getBoundingClientRect();return {left:r.left,top:r.top,right:r.right,bottom:r.bottom,width:r.width,height:r.height}};const inspector=document.querySelector('.arch-inspector');const resizer=document.querySelector('.rail-controls-right .rail-resizer');const toggle=document.querySelector('.rail-assistant-toggle');const assistant=document.querySelector('[aria-label=\"Live assistant\"]');if(!inspector||!resizer||!toggle||!assistant)throw Error('Design rail controls are missing');const i=rect(inspector),r=rect(resizer),t=rect(toggle),a=rect(assistant);if(Math.abs((r.left+2)-i.left)>4)throw Error('Right resizer missed Design inspector seam: '+JSON.stringify({i,r}));if(Math.abs((t.left+17.5)-i.left)>4)throw Error('Assistant toggle missed Design inspector seam: '+JSON.stringify({i,t}));if(Math.abs(a.left-i.left)>4||a.height>46||a.bottom>innerHeight+1)throw Error('Closed assistant is not a bounded bottom strip: '+JSON.stringify({i,a}));resizer.focus();const grip=parseFloat(getComputedStyle(resizer,'::after').height)||0;if(grip>44.1)throw Error('Right rail draws a full-height seam while focused: '+grip);toggle.focus();return {inspector:i,resizer:r,toggle:t,closedAssistant:a,focusedGripHeight:grip};})()",
+      "elapsedMs": 167.73260000000005,
+      "value": {
+        "inspector": {
+          "left": 1253,
+          "top": 590.140625,
+          "right": 1508,
+          "bottom": 1388.078125,
+          "width": 255,
+          "height": 797.9375
+        },
+        "resizer": {
+          "left": 1251,
+          "top": 590.03125,
+          "right": 1261,
+          "bottom": 1200,
+          "width": 10,
+          "height": 609.96875
+        },
+        "toggle": {
+          "left": 1235.5,
+          "top": 877.515625,
+          "right": 1270.5,
+          "bottom": 912.515625,
+          "width": 35,
+          "height": 35
+        },
+        "closedAssistant": {
+          "left": 1253,
+          "top": 1155,
+          "right": 1536,
+          "bottom": 1200,
+          "width": 283,
+          "height": 45
+        },
+        "focusedGripHeight": 0
+      }
+    },
+    {
+      "index": 7,
+      "opcode": "screenshot",
+      "context": "design-assistant-closed-desktop.png",
+      "elapsedMs": 143.17720000000008,
+      "value": {
+        "eventId": "d2f51e9d-4c5a-4d77-9c2a-a24e15e97100",
+        "context": "default",
+        "targetId": "9548DB30E4BCDA1B523AF73D83E6D232",
+        "file": "design-assistant-closed-desktop.png",
+        "bytes": 143308,
+        "sha256": "81bcaee9ebb4ce09fbe21aabc13acc7c74336c9a87a7aab71b0d635206e5cd5e"
+      }
+    },
+    {
+      "index": 8,
+      "opcode": "eval",
+      "context": "(()=>{const launcher=document.querySelector('.live-assistant-launcher');if(!(launcher instanceof HTMLButtonElement))throw Error('Closed assistant launcher is missing');launcher.click();return {opened:true};})()",
+      "elapsedMs": 23.055699999999888,
+      "value": {
+        "opened": true
+      }
+    },
+    {
+      "index": 9,
+      "opcode": "wait",
+      "context": "--fn",
+      "elapsedMs": 17.194999999999936,
+      "value": true
+    },
+    {
+      "index": 10,
+      "opcode": "eval",
+      "context": "(()=>{const rect=n=>{const r=n.getBoundingClientRect();return {left:r.left,top:r.top,right:r.right,bottom:r.bottom,width:r.width,height:r.height}};const inspector=document.querySelector('.arch-inspector');const panel=document.querySelector('#live-assistant-panel');const assistant=document.querySelector('[aria-label=\"Live assistant\"]');if(!inspector||!panel||!assistant)throw Error('Open assistant rail is missing');const i=rect(inspector),p=rect(panel),a=rect(assistant);if(Math.abs(p.left-i.left)>4||Math.abs(p.top-i.top)>4||p.right>innerWidth+1||p.bottom>innerHeight+1)throw Error('Open assistant is outside Design right rail: '+JSON.stringify({i,p,a}));const point=document.elementFromPoint(Math.max(2,i.left-20),Math.max(2,i.top+80));if(point&&assistant.contains(point))throw Error('Open assistant overlays the Design canvas before the right rail');return {inspector:i,panel:p,assistant:a,canvasPoint:point?.className||point?.tagName};})()",
+      "elapsedMs": 11.812799999999925,
+      "value": {
+        "inspector": {
+          "left": 1253,
+          "top": 590.140625,
+          "right": 1508,
+          "bottom": 1388.078125,
+          "width": 255,
+          "height": 797.9375
+        },
+        "panel": {
+          "left": 1253,
+          "top": 590,
+          "right": 1536,
+          "bottom": 1200,
+          "width": 283,
+          "height": 610
+        },
+        "assistant": {
+          "left": 1253,
+          "top": 590,
+          "right": 1536,
+          "bottom": 1200,
+          "width": 283,
+          "height": 610
+        },
+        "canvasPoint": "BUTTON"
+      }
+    },
+    {
+      "index": 11,
+      "opcode": "screenshot",
+      "context": "design-assistant-open-desktop.png",
+      "elapsedMs": 126.65099999999984,
+      "value": {
+        "eventId": "d7549919-5268-4dea-99e3-1e70a9b84f8f",
+        "context": "default",
+        "targetId": "9548DB30E4BCDA1B523AF73D83E6D232",
+        "file": "design-assistant-open-desktop.png",
+        "bytes": 183386,
+        "sha256": "3324886888ab424f9ca4395f162bc3ec6e19825d19ac093c6812aca7e86e05bb"
+      }
+    },
+    {
+      "index": 12,
+      "opcode": "set",
+      "context": "viewport",
+      "elapsedMs": 25.17899999999986,
+      "value": {
+        "width": 390,
+        "height": 844,
+        "deviceScaleFactor": 1,
+        "mobile": false
+      }
+    },
+    {
+      "index": 13,
+      "opcode": "wait",
+      "context": "--fn",
+      "elapsedMs": 11.607699999999795,
+      "value": true
+    },
+    {
+      "index": 14,
+      "opcode": "eval",
+      "context": "(()=>{const panel=document.querySelector('#live-assistant-panel');const resizer=document.querySelector('.rail-resizer');if(!panel)throw Error('Mobile assistant panel is missing');const r=panel.getBoundingClientRect();if(r.left<-1||r.right>innerWidth+1||r.top<0||r.bottom>innerHeight+1)throw Error('Mobile assistant panel is clipped: '+JSON.stringify({left:r.left,top:r.top,right:r.right,bottom:r.bottom}));if(resizer&&getComputedStyle(resizer).display!=='none')throw Error('Mobile rail resizer remained visible');return {panel:{left:r.left,top:r.top,right:r.right,bottom:r.bottom,width:r.width,height:r.height},resizer:resizer?getComputedStyle(resizer).display:'absent'};})()",
+      "elapsedMs": 1.9032999999999447,
+      "value": {
+        "panel": {
+          "left": 0,
+          "top": 244.5,
+          "right": 390,
+          "bottom": 844,
+          "width": 390,
+          "height": 599.5
+        },
+        "resizer": "absent"
+      }
+    },
+    {
+      "index": 15,
+      "opcode": "screenshot",
+      "context": "design-assistant-open-mobile.png",
+      "elapsedMs": 107.68489999999997,
+      "value": {
+        "eventId": "4d3652a9-5879-4074-b814-e19702f9133f",
+        "context": "default",
+        "targetId": "9548DB30E4BCDA1B523AF73D83E6D232",
+        "file": "design-assistant-open-mobile.png",
+        "bytes": 80761,
+        "sha256": "cab088faf30dbc21c5db77478a3cc9b416dd062fa4c07505b729ee69911e1ba0"
+      }
+    },
+    {
+      "index": 16,
+      "opcode": "errors",
+      "context": null,
+      "elapsedMs": 0.019199999999955253,
+      "value": {
+        "count": 0
+      }
+    }
+  ],
+  "limitations": [
+    "Browser-level CDP is host authority and is never delegated to untrusted workers.",
+    "This runner proves the supplied loopback scenario only; it does not claim deployment or live-device verification."
+  ]
+}

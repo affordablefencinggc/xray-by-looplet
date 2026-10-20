@@ -1,4 +1,4 @@
-/* Assistant rail mode: the right-hand menu becomes the Live assistant.
+/* [SC-19 docked panel] begin: the right-hand menu becomes the Live assistant.
    The rails container sets data-assistant-rail on <html> plus the rail box
    custom properties; the panel (portaled to <body>) is docked into that box.
    Rails are only measured from 941 px, so the docking is scoped the same way. */
@@ -46,7 +46,20 @@
   :root[data-assistant-rail="true"] .assistant-move-handle {
     cursor: default;
   }
+  :root[data-right-menu-collapsed="true"] .live-assistant {
+    display: none;
+  }
+  /* Architect's inspector is nested inside the drawing workspace rather than the shared studio
+     rail. Collapse its grid track too, otherwise its invisible 255px column remains beside the
+     canvas while the assistant control has moved to the viewport edge. */
+  .workspace-rails[data-right-collapsed="true"] .architect-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .workspace-rails[data-right-collapsed="true"] .arch-inspector {
+    display: none;
+  }
 }
+/* [SC-19 docked panel] end */
 .rail-assistant-toggle {
   position: fixed;
   /* With the seam controls (35/36); the panel's own header button covers the case where the floating panel overlaps the seam. */
@@ -113,6 +126,18 @@
     left: calc(var(--assistant-seam-left) + 12px) !important;
   }
 }
+/* [SC-19 right grip] begin: a focused or hovered right divider needs a visible grab cue, but it
+   must remain a small control at the real rail seam. A full-height dark line looks like a panel
+   overlay, especially when a stale fallback seam was previously used in the Design workspace. */
+@media (min-width: 941px) {
+  .workspace-rails .rail-controls-right .rail-resizer:hover::after,
+  .workspace-rails .rail-controls-right .rail-resizer:focus-visible::after {
+    top: calc(50% - 22px);
+    height: 44px;
+    width: 1px;
+  }
+}
+/* [SC-19 right grip] end */
 @media (max-width: 940px) {
   :root[data-assistant-rail="true"] .live-assistant.is-open {
     position: fixed !important;
@@ -133,9 +158,9 @@
     display: none;
   }
 }
-.workspace-rails .rail-resizer:hover::after,
-.workspace-rails .rail-resizer:focus-visible::after,
-.workspace-rails .rail-controls:has(.rail-toggle:hover) .rail-resizer::after {
+.workspace-rails .rail-controls-left .rail-resizer:hover::after,
+.workspace-rails .rail-controls-left .rail-resizer:focus-visible::after,
+.workspace-rails .rail-controls-left:has(.rail-toggle:hover) .rail-resizer::after {
   top: 0;
   height: 100%;
   width: 1px;
