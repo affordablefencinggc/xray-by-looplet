@@ -670,12 +670,18 @@
           "id": "D-05",
           "name": "Restore removed sheets",
           "acceptance": "Restored sheet recovers annotations, scale and original ordering",
-          "state": "not-assessed",
+          "state": "verified",
           "delivery": "open",
-          "evidence": [],
-          "code": [],
-          "checked": false,
-          "assessmentText": "State: not-assessed (review reset 2026-10-19)."
+          "evidence": [
+            "proof/growth/2026-10-22-d05-restore-removed-sheets/steps/D-05.md"
+          ],
+          "code": [
+            "src/studio/sheetLifecycle.ts",
+            "src/studio/SheetManager.tsx",
+            "src/studio/sheetLifecycle.test.ts"
+          ],
+          "checked": true,
+          "assessmentText": "State: verified (reviewed 2026-10-22, live dev browser on DANIELS; Jev review pending). The fresh review found no defect and made no code change. At desktop 1280x800 and tablet 834x1112, with a real mouse-made locked scale, measured run, saved view and source annotation on page 1 and the sheets reordered to 1, 3, 2: archiving page 1 and recovering it put it back at the head of the list, not the end, with the calibrations, runs, annotations and saved views byte-identical to before; the recovered page showed its scale locked, its run and its saved view in Measure; archiving the middle sheet, reloading and recovering it returned it to the middle slot; and the order and all work were unchanged after a further reload. Zero browser errors; 12 captures, all inspected. Code: `src/studio/sheetLifecycle.ts`; `src/studio/SheetManager.tsx`; `src/studio/sheetLifecycle.test.ts`. Proof: `proof/growth/2026-10-22-d05-restore-removed-sheets/steps/D-05.md`. Linked photos and located items were not created in the browser. No production, native or customer-data claim."
         },
         {
           "id": "D-06",
@@ -9576,5 +9582,5 @@
       }
     ]
   },
-  "revision": "b3f5ae709484caf9"
+  "revision": "1ce274cd254f27df"
 }

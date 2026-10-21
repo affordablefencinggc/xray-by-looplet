@@ -1483,3 +1483,11 @@ At the T-09 checkpoint, before D-02 was reassessed, the regenerated A–Z record
 - Limits: photos, items and annotations covered by unit test only; development browser only; tablet is an 834x1112 viewport; synthetic fixture; Jev review remains pending and no Jev approval is claimed.
 - Verified app completion moves from 22 / 375 (5.9%) to 23 / 375 (6.1%).
 - Proof commit: `da0eedab6beb123e633946e766923a7f2fe711cd` (the H1 proof/tick commit). The H2 addendum adds `proof/growth/2026-10-22-d04-remove-impact-preview/verify.mjs` and its `verification.log`, which pin both commits.
+
+## 2026-10-22 - D-05 restore removed sheets proven, 23 to 24 verified
+
+- `D-05 Restore removed sheets` was not-assessed after the 2026-10-19 review reset. This is a fresh row-specific acceptance. No defect was found and no code was changed.
+- Browser proof at desktop 1280x800 and tablet 834x1112 with a real mouse-made locked scale, run, saved view and source annotation on page 1 and the order set to 1, 3, 2: archiving and recovering page 1 returns it to the head of the list with all stored work byte-identical; the recovered page shows its locked scale, run and saved view in Measure; the middle sheet, archived, reloaded and recovered, returns to the middle; order and work survive a further reload. Zero browser errors; 12 captures, all inspected.
+- Register: moves `D-05` from not-assessed to checked verified, 24 verified / 90 partial / 7 not-assessed at 114 / 375 state coverage, `validation.json` 24, the crosswalk test expects 24 and 7 not-assessed, `public/industry-coverage/*` regenerated.
+- Limits: linked photos and located items not created in the browser; development browser only; tablet is an 834x1112 viewport; synthetic fixture; Jev review remains pending and no Jev approval is claimed.
+- Verified app completion moves from 23 / 375 (6.1%) to 24 / 375 (6.4%).
