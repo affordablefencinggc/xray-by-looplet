@@ -115,6 +115,15 @@ export const costEventSchema = z.discriminatedUnion("type", [
   z.object({ ...costBase, type: z.literal("variation-decided"), variationId: z.string().uuid(), decision: z.enum(["approved", "rejected"]), decidedBy: z.string().trim().min(1).max(200), source: z.string().trim().min(1).max(1000) }).strict(),
   z.object({ ...costBase, type: z.literal("cost-recorded"), label: z.string().trim().min(1).max(200), amount: costMoney, incurredOn: date, source: z.string().trim().min(1).max(1000) }).strict(),
 ]);
+/** E-15: a preliminary or site allowance, typed by the estimator. Fixed amount, or weekly rate times weeks. Never defaulted. */
+const prelimMoney = z.string().regex(/^(?:0|[1-9]\d{0,11})(?:\.\d{1,2})?$/, "Enter an amount in dollars and cents.");
+const prelimWeeks = z.string().regex(/^(?:0|[1-9]\d{0,2})(?:\.\d{1,2})?$/, "Enter weeks with up to two decimal places.");
+export const preliminarySchema = z.object({ id: z.string().uuid(), label: z.string().trim().min(1).max(200), kind: z.enum(["fixed", "time-related"]),
+  currency: z.string().regex(/^[A-Z]{3}$/), taxBasis: z.enum(["exclusive", "inclusive"]), taxPercent: z.number().finite().min(0).max(100).nullable(),
+  amount: prelimMoney.optional(), weeklyRate: prelimMoney.optional(), weeks: prelimWeeks.optional(),
+  source: z.string().trim().min(1).max(1000), notInMeasuredRates: z.literal(true, { message: "Confirm this cost is not already inside a measured rate." }), addedAt: z.string().datetime() }).strict()
+  .refine(v => v.kind === "fixed" ? v.amount !== undefined : v.weeklyRate !== undefined && v.weeks !== undefined, "A fixed item needs an amount; a time-related item needs a weekly rate and weeks.")
+  .refine(v => v.taxBasis !== "exclusive" || v.taxPercent !== null, "A tax-excluded item needs its tax percentage.");
 export const priceBookLibrarySchema = z.object({
   schema: z.literal("xray.price-books/v1"), jobId: z.string().min(1).max(200), revision: z.number().int().nonnegative(),
   books: z.array(z.object({ id: z.string().uuid(), name: z.string().trim().min(1).max(120), archived: z.boolean(),
@@ -129,6 +138,7 @@ export const priceBookLibrarySchema = z.object({
   escalations: z.array(reviewedEscalationSchema).max(200).optional(),
   comparisons: z.array(supplierComparisonSchema).max(50).optional(),
   costControl: z.array(costEventSchema).max(5000).optional(),
+  preliminaries: z.array(preliminarySchema).max(200).optional(),
   bomNoRates: z.array(bomNoRateSchema).max(500).optional(),
   fencingStockRules: fencingStockRulesSchema.optional(),
   issuedQuotes: z.array(issuedQuoteSchema).max(100).optional(),
@@ -153,6 +163,7 @@ export const priceBookLibrarySchema = z.object({
   const issues = v.issuedQuotes ?? [];
   if (new Set(issues.map(q => q.issue.id)).size !== issues.length || new Set(issues.map(q => q.reference.toLowerCase())).size !== issues.length)
     ctx.addIssue({ code: "custom", message: "Each issued quote needs its own identity and reference. Use a new reference for a revision." });
+  if (new Set((v.preliminaries ?? []).map(p => p.id)).size !== (v.preliminaries ?? []).length) ctx.addIssue({ code: "custom", message: "Duplicate preliminary item identity." });
   const proposed = new Map<string, string>(), decided = new Set<string>();
   for (const event of v.costControl ?? []) {
     const quote = issues.find(q => q.issue.id === event.quoteId);

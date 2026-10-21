@@ -5,6 +5,7 @@ import { AdjustmentsSection } from "./AdjustmentsSection.tsx";
 import { EscalationSection } from "./EscalationSection.tsx";
 import { SupplierComparisonSection } from "./SupplierComparisonSection.tsx";
 import { CostControlSection } from "./CostControlSection.tsx";
+import { PreliminariesSection } from "./PreliminariesSection.tsx";
 import { describeSaveState, nextSaveState, type PriceBookSaveState } from "./priceBookSaveState.ts";
 import { Archive, Download, FileUp, Plus, RefreshCw } from "lucide-react";
 import { addPricedLine, appendPriceBookRevision, editPriceBook, parsePriceCsv, previewPriceRows, priceBookError,
@@ -235,6 +236,7 @@ export function PriceBookPanel({ jobId, onSessionChange, bom: materialBom = null
         {amount && <p className="price-amount">Line amount: {revision.metadata.currency} {amount} · {taxLabel(revision.metadata.taxBasis)}</p>}
         <div className="price-actions"><button className="pill primary" disabled={disabled || !amount} onClick={() => { if (value && selection) { try { void save(addPricedLine(value, selection.bookId, selection.revision, selection.sourceLine, quantity), "Reviewed rate applied to the priced worksheet.").then(ok => { if (ok) setSelection(null); }); } catch (error) { setNotice(priceBookError(error)); } } }}><Plus size={16} />Add reviewed priced line</button><button className="pill" onClick={() => setSelection(null)}>Cancel line</button></div>
       </div>}
+      {value && <PreliminariesSection library={value} disabled={!!disabled || busy} onSave={save} />}
       {value && <CostControlSection library={value} disabled={!!disabled || busy} onSave={save} />}
       {value && <SupplierComparisonSection library={value} disabled={!!disabled || busy} onSave={save} />}
       {value && <EscalationSection library={value} disabled={!!disabled || busy} onSave={save} />}

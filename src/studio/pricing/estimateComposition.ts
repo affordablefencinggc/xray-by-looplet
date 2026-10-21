@@ -2,24 +2,28 @@ import { adjustMinor, type EstimateAdjustments } from "./estimateAdjustments.ts"
 import { conversionFor, convertMinor } from "./currencyConversion.ts";
 import { escalatedWorksheet } from "./estimateEscalation.ts";
 import { priceBookLibrarySchema, type PriceBookLibrary } from "./priceBooks.ts";
+import { preliminaryMinor } from "./preliminaries.ts";
 
 /**
  * E-13: ONE composed estimate total. Fixed order: escalation (per priced line, in the supplier currency, against that
  * line's rate date), conversion (reviewed rate, per currency and tax group), discount, contingency, margin, then tax once.
  * GST is computed a single time on the final adjusted net of a tax-excluded group (half up); a tax-included group is
  * adjusted as gross and gets no added tax. This is the price-book total only. The quantity-surveying cost plan is a separate
- * calculator that taxes per component and is never mixed into it. Currencies without a reviewed conversion stay separate.
+ * calculator that taxes per component and is never mixed into it. E-15 preliminaries (typed by the estimator, never defaulted) enter
+ * after escalation and conversion and before discount: they are typed at today's prices, so they are not escalated, and the
+ * discount, contingency, margin and tax then apply once to measured lines plus preliminaries. Currencies without a reviewed conversion stay separate.
  */
 export const COMPOSITION_ORDER = ["escalation", "conversion", "discount", "contingency", "margin", "tax"] as const;
 const NO_ADJUSTMENTS: EstimateAdjustments = { discountPercent: "0", contingencyPercent: "0", marginPercent: "0", note: "" };
 
-export type ComposedComponent = { currency: string; fromDecimals: number; baseMinor: number; escalatedMinor: number; convertedBaseMinor: number; convertedMinor: number; rate: string | null; toDecimals: number };
+export type ComposedComponent = { currency: string; fromDecimals: number; baseMinor: number; escalatedMinor: number; convertedBaseMinor: number; convertedMinor: number; rate: string | null; toDecimals: number; preliminary?: true };
 export type ComposedConversion = { id: string; from: string; to: string; rate: string; source: string; effectiveDate: string; reviewedBy: string };
 export type ComposedGroup = {
   currency: string; taxBasis: string; taxPercent: number | null; decimals: number; count: number;
   components: ComposedComponent[];
   baseMinor: number; escalatedMinor: number; convertedMinor: number;
   discountMinor: number; afterDiscountMinor: number; contingencyMinor: number; afterContingencyMinor: number; marginMinor: number; netMinor: number; taxMinor: number; totalMinor: number;
+  preliminariesMinor?: number;
   base: string; net: string; tax: string | null; total: string;
   discountPercent: string; contingencyPercent: string; marginPercent: string;
   conversions: ComposedConversion[];
@@ -44,11 +48,16 @@ export function composeEstimate(library: PriceBookLibrary, targetCurrency: strin
   const current = priceBookLibrarySchema.parse(library);
   const adjustments = current.adjustments ?? NO_ADJUSTMENTS;
   const { lines } = escalatedWorksheet(current);
-  const sources = new Map<string, { currency: string; taxBasis: string; taxPercent: number | null; decimals: number; count: number; base: bigint; escalated: bigint }>();
+  const sources = new Map<string, { currency: string; taxBasis: string; taxPercent: number | null; decimals: number; count: number; base: bigint; escalated: bigint; preliminary?: true }>();
   for (const line of lines) {
     const key = JSON.stringify([line.currency, line.taxBasis, line.taxPercent, line.decimals]);
     const entry = sources.get(key) ?? { currency: line.currency, taxBasis: line.taxBasis, taxPercent: line.taxPercent, decimals: line.decimals, count: 0, base: 0n, escalated: 0n };
     entry.count++; entry.base += BigInt(line.baseMinor); entry.escalated += BigInt(line.escalatedMinor); sources.set(key, entry);
+  }
+  for (const item of current.preliminaries ?? []) {
+    const key = JSON.stringify(["preliminary", item.currency, item.taxBasis, item.taxPercent, 2]);
+    const entry = sources.get(key) ?? { currency: item.currency, taxBasis: item.taxBasis, taxPercent: item.taxPercent, decimals: 2, count: 0, base: 0n, escalated: 0n, preliminary: true as const };
+    const minor = preliminaryMinor(item); entry.base += minor; entry.escalated += minor; sources.set(key, entry);
   }
   const merged = new Map<string, Merged>();
   const unconverted: ComposedEstimate["unconverted"] = [];
@@ -66,7 +75,7 @@ export function composeEstimate(library: PriceBookLibrary, targetCurrency: strin
       }
     }
     const component: ComposedComponent = { currency: source.currency, fromDecimals: source.decimals, baseMinor: Number(source.base), escalatedMinor: Number(source.escalated),
-      convertedBaseMinor: Number(convertedBase), convertedMinor: Number(converted), rate, toDecimals: decimals };
+      convertedBaseMinor: Number(convertedBase), convertedMinor: Number(converted), rate, toDecimals: decimals, ...(source.preliminary ? { preliminary: true as const } : {}) };
     const key = JSON.stringify([currency, source.taxBasis, source.taxPercent, decimals]);
     const entry = merged.get(key) ?? { currency, taxBasis: source.taxBasis, taxPercent: source.taxPercent, decimals, count: 0, components: [], conversions: [] };
     entry.count += source.count; entry.components.push(component); entry.conversions.push(...conversions); merged.set(key, entry);
@@ -78,14 +87,15 @@ function buildGroup(entry: Merged, a: EstimateAdjustments): ComposedGroup {
   const base = entry.components.reduce((s, c) => s + BigInt(c.convertedBaseMinor), 0n), escalated = entry.components.reduce((s, c) => s + BigInt(c.escalatedMinor), 0n);
   const converted = entry.components.reduce((s, c) => s + BigInt(c.convertedMinor), 0n);
   const step = adjustMinor(converted, a), tax = taxOn(step.net, entry.taxPercent, entry.taxBasis), total = step.net + (tax ?? 0n), d = entry.decimals;
+  const prelim = entry.components.filter(c => c.preliminary).reduce((s, c) => s + BigInt(c.convertedMinor), 0n);
   const taxText = tax === null ? (entry.taxBasis === "inclusive" ? " (tax included, none added)" : " (tax basis not stated)") : ` + tax ${entry.taxPercent}% (${format(tax, d)})`;
   return { currency: entry.currency, taxBasis: entry.taxBasis, taxPercent: entry.taxPercent, decimals: d, count: entry.count, components: entry.components,
-    baseMinor: Number(base), escalatedMinor: Number(escalated), convertedMinor: Number(converted),
+    baseMinor: Number(base), escalatedMinor: Number(escalated), convertedMinor: Number(converted), ...(prelim > 0n ? { preliminariesMinor: Number(prelim) } : {}),
     discountMinor: Number(step.discount), afterDiscountMinor: Number(step.afterDiscount), contingencyMinor: Number(step.contingency), afterContingencyMinor: Number(step.afterContingency),
     marginMinor: Number(step.margin), netMinor: Number(step.net), taxMinor: Number(tax ?? 0n), totalMinor: Number(total),
     base: format(base, d), net: format(step.net, d), tax: tax === null ? null : format(tax, d), total: format(total, d),
     discountPercent: a.discountPercent, contingencyPercent: a.contingencyPercent, marginPercent: a.marginPercent, conversions: entry.conversions, order: COMPOSITION_ORDER,
-    formula: `${format(base, d)} before escalation -> ${format(converted, d)} after escalation${entry.conversions.length ? " and conversion" : ""} - discount ${a.discountPercent}% (${format(step.discount, d)}) + contingency ${a.contingencyPercent}% (${format(step.contingency, d)}) + margin ${a.marginPercent}% (${format(step.margin, d)}) = ${format(step.net, d)}${taxText} = ${format(total, d)}` };
+    formula: `${format(base, d)} before escalation -> ${format(converted, d)} after escalation${entry.conversions.length ? " and conversion" : ""}${prelim > 0n ? ` (includes preliminaries ${format(prelim, d)}, not escalated)` : ""} - discount ${a.discountPercent}% (${format(step.discount, d)}) + contingency ${a.contingencyPercent}% (${format(step.contingency, d)}) + margin ${a.marginPercent}% (${format(step.margin, d)}) = ${format(step.net, d)}${taxText} = ${format(total, d)}` };
 }
 
 /** Independent check: re-derives conversion, adjustments, tax and total from the recorded components and percentages. */
@@ -98,6 +108,8 @@ export function verifyComposedGroup(group: ComposedGroup): boolean {
   }
   const step = adjustMinor(converted, group);
   const tax = taxOn(step.net, group.taxPercent, group.taxBasis);
+  const prelim = group.components.filter(c => c.preliminary).reduce((s, c) => s + c.convertedMinor, 0);
+  if ((group.preliminariesMinor ?? 0) !== prelim || group.components.some(c => c.preliminary && c.escalatedMinor !== c.baseMinor)) return false;
   return BigInt(group.convertedMinor) === converted && BigInt(group.discountMinor) === step.discount && BigInt(group.contingencyMinor) === step.contingency
     && BigInt(group.marginMinor) === step.margin && BigInt(group.netMinor) === step.net && BigInt(group.taxMinor) === (tax ?? 0n) && BigInt(group.totalMinor) === step.net + (tax ?? 0n)
     && group.escalatedMinor === group.components.reduce((s, c) => s + c.escalatedMinor, 0);
@@ -114,9 +126,10 @@ export function breakdownRows(group: ComposedGroup): { rows: BreakdownRow[]; tot
   for (const c of group.components) {
     const converted = c.rate !== null;
     rows.push({ kind: "subtotal", minor: c.convertedBaseMinor, amount: format(BigInt(c.convertedBaseMinor), d),
-      label: converted ? `Subtotal ${c.currency} ${format(BigInt(c.baseMinor), c.fromDecimals)} converted at ${c.rate}` : `Subtotal ${group.currency}` });
+      label: c.preliminary ? (converted ? `Preliminaries ${c.currency} ${format(BigInt(c.baseMinor), c.fromDecimals)} converted at ${c.rate}` : "Preliminaries and site allowances") : converted ? `Subtotal ${c.currency} ${format(BigInt(c.baseMinor), c.fromDecimals)} converted at ${c.rate}` : `Subtotal ${group.currency}` });
   }
   for (const c of group.components) {
+    if (c.preliminary) continue;
     const minor = c.convertedMinor - c.convertedBaseMinor, converted = c.rate !== null;
     rows.push({ kind: "escalation", minor, amount: signed(minor),
       label: converted ? `Escalation ${c.currency} ${format(BigInt(c.escalatedMinor - c.baseMinor), c.fromDecimals)} converted at ${c.rate}` : "Escalation" });
