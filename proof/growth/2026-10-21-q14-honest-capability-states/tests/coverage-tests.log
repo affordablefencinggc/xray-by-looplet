@@ -1,0 +1,59 @@
+$ git rev-parse HEAD
+267b45af7473d862683cac11a5f73a60892ace79
+$ git log -1 --format=%s
+feat(q14): add planned capability state and distinct state styling
+$ git status --porcelain -- planning/professional-coverage public/industry-coverage PROFESSIONAL-A-Z-CHECKLIST.md
+(clean)
+$ node --test planning/professional-coverage/assessment.test.mjs planning/professional-coverage/audit-crosswalk.test.mjs planning/professional-coverage/audit-reference-lock.test.mjs planning/professional-coverage/public-assets.test.mjs
+started: 2026-10-21T07:10:40.755Z
+finished: 2026-10-21T07:10:40.924Z
+exit: 0
+
+[stdout]
+PASS report keeps exact reviewed state, tick and evidence references (1.0977ms)
+PASS missing, duplicate, unknown and falsely checked requirements fail closed (0.352ms)
+PASS an unchecked recorded assessment is never promoted to checked (0.1032ms)
+PASS planned rows are accepted only while unchecked and planning code is collected (1.22ms)
+PASS audit crosswalk covers every generated audit reference exactly once (1.3015ms)
+PASS every audit note separates direct matches, related scope, and uncovered acceptance (0.4433ms)
+PASS audit references are grouped by their actual acceptance scope (1.6059ms)
+PASS compound findings are not marked direct when their complete acceptance remains uncovered (0.1302ms)
+PASS compound crosswalk links stay related when their whole acceptance remains uncovered (0.2109ms)
+PASS uncovered audit acceptance keeps its missing evidence and construction-stage details explicit (0.1988ms)
+PASS compound audit acceptance remains explicit in each mapped finding (6.0965ms)
+PASS the five positive audit observations are mapped as strengths, not implementation claims (0.1885ms)
+PASS the current catalogue source contains the counts used by the generated A-Z (0.0778ms)
+PASS checklist summary counts match the item-level reviewed states (0.65ms)
+PASS current checklist reconciliation prose matches assessed states and checked rows (0.3594ms)
+PASS generated crosswalk preserves catalogue requirement IDs and assessment states (0.6229ms)
+PASS document rows without current row-specific evidence stay not-assessed (0.4461ms)
+PASS A-Z requirement and profile IDs stay aligned across JSON, CSV, and HTML (3.1415ms)
+PASS report explains direct, related, and uncovered audit scope separately (0.1399ms)
+PASS generated A-Z report keeps all rows and displays only reviewed verified ticks (0.3956ms)
+PASS normalization stabilizes line endings and Unicode composition without stripping wording (0.5356ms)
+PASS the lock records anchor, position, and hashes without copying audit text (1.2189ms)
+PASS an unchanged audit verifies despite CRLF and harmless spacing differences (0.4192ms)
+PASS edited or reordered acceptance text fails at the affected positions (0.2129ms)
+PASS missing anchors and changed reference ordering fail closed (0.1533ms)
+PASS incomplete or duplicated item positions fail closed (0.2803ms)
+PASS a lifecycle acceptance paragraph is locked separately from the numbered stage list (0.4367ms)
+PASS industry coverage does not publish unreviewed or stale screenshot assets (2.7763ms)
+PASS industry coverage describes all catalogue rows without implying blocked items are testable (3.8262ms)
+PASS industry workflow catalogue maps exact IDs to scoped topics, research and proof gates (9.6843ms)
+PASS a mapped cross-industry A-Z link opens its exact row without widening the industry filter (3.9778ms)
+PASS A-Z status summary preserves every assessed row and identifies only explicit Post-V1 deferrals (7.2659ms)
+INFO tests 32
+INFO suites 0
+INFO pass 32
+INFO fail 0
+INFO cancelled 0
+INFO skipped 0
+INFO todo 0
+INFO duration_ms 127.0427
+[stderr]
+
+
+INFO tests 32
+INFO pass 32
+INFO fail 0
+exit: 0

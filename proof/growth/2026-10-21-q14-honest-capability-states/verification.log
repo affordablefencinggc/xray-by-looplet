@@ -1,0 +1,74 @@
+$ git rev-parse HEAD
+267b45af7473d862683cac11a5f73a60892ace79
+$ git log -1 --format=%s
+feat(q14): add planned capability state and distinct state styling
+$ git status --porcelain -- planning/professional-coverage public/industry-coverage PROFESSIONAL-A-Z-CHECKLIST.md
+M PROFESSIONAL-A-Z-CHECKLIST.md
+ M planning/professional-coverage/audit-crosswalk.test.mjs
+ M public/industry-coverage/catalogue.json
+ M public/industry-coverage/index.html
+ M public/industry-coverage/requirements.csv
+$ node proof/growth/2026-10-21-q14-honest-capability-states/verify.mjs
+started: 2026-10-21T07:55:59.653Z
+finished: 2026-10-21T07:56:00.238Z
+exit: 0
+
+[stdout]
+X-Ray Q-14 four-state visibility verifier
+source commit: 267b45af7473d862683cac11a5f73a60892ace79
+evidence: browser/four-states.json + browser/final-state.json
+
+PASS source commit resolves to the Q-14 code commit - 267b45af7473d862683cac11a5f73a60892ace79
+PASS source commit is on the expected branch history - codex/automatic-live-plan-trace-20261017
+PASS source commit subject is the Q-14 code change - feat(q14): add planned capability state and distinct state styling
+PASS source commit contains exactly the nine reviewed files - 9 files
+PASS source commit changes the planned-state parser and generator - planned state + distinct CSS
+PASS source commit binds the planned state to tests - assessment, crosswalk and report tests
+PASS source checklist has 375 A-Z requirement rows - 375 unique rows
+PASS source checklist row states match the committed catalogue - {"verified":14,"partial":94,"planned":1,"gap":233,"dependency-blocked":19,"failed":1,"in-progress":0,"not-assessed":13}
+PASS source catalogue has the expected state totals - 14 verified / 94 partial / 1 planned / 233 gap / 1 failed; 14 checked
+PASS source checklist summary table matches row-level states - {"verified":14,"in-progress":0,"partial":94,"planned":1,"dependency-blocked":19,"failed":1,"gap":233,"not-assessed":13}
+PASS source checklist reconciliation matches row-level states - Current reconciliation, 2026-10-21: **108 / 375 state coverage = 14 verified + 94 partial**; pla...
+PASS Q-05 is a genuine planned row with a named plan - planned, unchecked, no implementation
+PASS Q-14 remains an honest unchecked partial at the source commit - partial, unchecked, proof pending
+PASS source report carries all eight state cards - planned 1, partial 94, failed 1, verified 14
+PASS source report offers the planned state filter option - planned/partial/failed/verified options
+PASS source report gives the four required states distinct CSS - four card and badge color pairs
+PASS source report carries Q-05 planned and Q-14 partial rows - Q-05 planned; Q-14 partial
+PASS source report has no replacement characters or mojibake sequences - no U+FFFD, no C3, no E2 80
+PASS evidence source points at the committed code and a clean source tree - 155.0.8059.82
+PASS evidence expected counts match the source catalogue and checklist - 375 requirements, 14 checked
+PASS evidence report and input hashes match the source commit - f1d6f684589db643
+PASS working report, catalogue and checklist match the final-state evidence - final report 2988093d8eca4d08; final checklist a0b9b2e262c610f3
+PASS evidence contains two viewport runs - desktop 1280x800; tablet 834x1112
+PASS each run records eight state cards with matching counts - 8 cards x 2 viewports
+PASS each run shows the four required labels and filter options - Planned, Partial, Failed, Verified
+PASS the four required state cards are visually distinct - four unique card color pairs
+PASS each state filter shows exactly the matching rows - 1 / 94 / 1 / 14 and reset 375
+PASS representative rows bind each state to real content - Q-05, Q-01, Q-13, Q-03 with four badge colors
+PASS every run carries five named captures - 5 captures x 2 viewports
+PASS all ten screenshots are valid, correctly sized and hashed - 1280x800 x5; 834x1112 x5
+PASS browser console and page errors are zero - zero errors
+PASS browser log records the code commit, clean tree and pass - exit 0; both viewports; PASS
+PASS tests log records 32 of 32 passes at the code commit - 32/32, exit 0
+PASS new proof harness and evidence files are ASCII - harness, logs and evidence
+PASS evidence report, catalogue and checklist paths are the reviewed artifacts - public register only; no customer fixture
+PASS source checklist includes Q-14 code paths and pending proof wording - Q-14 partial at source
+PASS final evidence records the pass, code ancestor and ticked working tree - 155.0.8059.82
+PASS final evidence counts are the post-tick 15 verified / 93 partial - 375 requirements; 108 / 375 state coverage
+PASS final checklist ticks Q-14 and preserves Q-05 and Z-12 - Q-14 verified and checked; Q-05 planned; Z-12 partial
+PASS final catalogue and validation reflect the tick - 15 checked; validation 15; crosswalk binds Q-14 and keeps Z-12 open
+PASS final report renders 15/93 and the Q-14 verified row - post-tick report rendered with the proof path
+PASS final evidence contains two final viewport runs - final desktop 1280x800; final tablet 834x1112
+PASS final guide cards and options match the post-tick counts - 8 cards and 4 options x 2 viewports
+PASS final filters show 1/93/1/15 and bind the representatives - Q-05 planned; Q-01 partial; Q-13 failed; Q-14 verified at both viewports
+PASS final captures are four valid, correctly sized and hashed PNGs - 4 final captures + 10 source captures
+PASS final browser, tests and build logs are clean and ASCII - 0 browser errors; 32/32 tests; typecheck and build exit 0
+PASS final proof record documents both phases and pending Jev review - source and final phases; Jev still pending
+
+PASS 47/47 checks
+[stderr]
+
+
+PASS 47/47 checks
+exit: 0

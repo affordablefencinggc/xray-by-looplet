@@ -1,0 +1,21 @@
+$ git rev-parse HEAD
+267b45af7473d862683cac11a5f73a60892ace79
+$ git log -1 --format=%s
+feat(q14): add planned capability state and distinct state styling
+$ git status --porcelain -- planning/professional-coverage public/industry-coverage PROFESSIONAL-A-Z-CHECKLIST.md
+M PROFESSIONAL-A-Z-CHECKLIST.md
+ M planning/professional-coverage/audit-crosswalk.test.mjs
+ M public/industry-coverage/catalogue.json
+ M public/industry-coverage/index.html
+ M public/industry-coverage/requirements.csv
+$ node proof/growth/2026-10-21-q14-honest-capability-states/browser/final-state.mjs http://127.0.0.1:8080/
+started: 2026-10-21T07:46:16.276Z
+finished: 2026-10-21T07:46:19.040Z
+exit: 0
+
+[stdout]
+[final-desktop-1280x800] final guide 8 cards; verified 15, partial 93, planned 1, failed 1; Q-14 checked; 2 screenshots
+[final-tablet-834x1112] final guide 8 cards; verified 15, partial 93, planned 1, failed 1; Q-14 checked; 2 screenshots
+Q-14 final PASS: 15 verified / 93 partial; Q-14 checked and verified at both viewports
+[stderr]
+
