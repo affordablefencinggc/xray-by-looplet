@@ -3,7 +3,7 @@
 // The generator tools in ./tools read this file; nothing here is a claim beyond those packages.
 const PKG = (name) => "proof/growth/2026-10-22-" + name;
 
-export const ROW_ORDER = ["E-05", "E-06", "E-04", "E-08", "E-09", "E-10", "E-12", "E-13", "E-07", "B-03", "B-08", "B-14", "B-02", "E-14", "E-15", "E-11"];
+export const ROW_ORDER = ["E-05", "E-06", "E-04", "E-08", "E-09", "E-10", "E-12", "E-13", "E-07", "B-03", "B-08", "B-14", "B-02", "E-14", "E-15", "E-11", "E-01", "E-02"];
 
 export const rows = {
   "E-05": {
@@ -368,5 +368,29 @@ export const rows = {
       "A scenario whose omitted base line was later removed shows the problem and no figure.",
       "Verified in the live development browser at desktop 1280x800 and tablet 834x1112 only: no production-built or native acceptance is claimed, and Jev review is pending.",
     ],
+  },
+  "E-01": {
+    title: "Pricing workbook import", state: "verified", pkg: PKG("e01-e02-workbook-import"), harness: "e01-e02-workbook-import",
+    acceptance: "XLSX/CSV sheets preview without executing spreadsheet formulas.",
+    priorState: "partial",
+    summary: "The register's boundary for this row was proof across the real app and the stated limits. In the live development browser at desktop 1280x800 and tablet 834x1112 a generated synthetic workbook is read through the real file chooser: a mapped formula never becomes a rate even with a cached value, an unmapped note formula is counted and never used, the worksheet and heading row are chosen explicitly, the preview shows the physical worksheet rows, and unsafe files (a macro-enabled .xlsm, legacy .xls, a file over 2 MB, a workbook with a macro part, a truncated archive) are each refused with their reason before any price is read. Review precedes saving and the source file hash, worksheet and rows are kept across a reload.",
+    changed: ["No behaviour change for this row: the evidence is a new two-viewport browser harness over the existing workbook reader. `src/studio/pricing/priceBooks.ts` carries one plain-wording fix shared with E-02."],
+    code: ["src/studio/pricing/priceWorkbook.ts","src/studio/pricing/priceWorkbook.test.ts","src/studio/pricing/priceWorkbookTable.ts","src/studio/pricing/priceBooks.ts","src/studio/pricing/PriceBookPanel.tsx"],
+    suites: [{ name: "priceWorkbook and priceBooks", log: "tests/workbook-import-suite.log", note: "priceWorkbook.test.ts and priceBooks.test.ts" }],
+    red: ["Reverting the unit message restores the schema wording in the row error and the new test fails; the existing workbook suite pins the formula, macro, truncation and expansion refusals."],
+    browser: ["Five files are refused with their reason and nothing to review: a .xlsm, a legacy .xls (OLE header), a CSV of 2 MiB plus one byte, a workbook carrying a macro part and a truncated workbook, and no price book is created. A workbook whose mapped rate cell holds a formula with a cached value is blocked with its cell address (Line 4: Cell D4 contains a formula) and Review import is disabled. A sheet with a missing unit, a non-numeric rate and a negative rate lists Line 3, Line 4 and Line 5 in plain words and saves nothing. A two-sheet workbook is read with the second worksheet and header row 3: an unmapped formula in a note column is counted and never used, the preview shows the physical rows 4 and 5, the review names Worksheet: Supplier A and Header row: 3, nothing is stored before Save reviewed price book, then the stored source hash equals the hash of the uploaded file, the raw rates 12.345 and 15.5 are kept and all of it survives a reload."],
+    limits: ["The reader accepts only XLSX up to 2 MB that expands to no more than 20 MiB: larger files, legacy XLS, XLSM and encrypted workbooks are refused with a message, not read.","The rates in the proof are synthetic fixtures, not supplier quotations.","Verified in the live development browser at desktop 1280x800 and tablet 834x1112 only: no production-built or native acceptance is claimed, and Jev review is pending."],
+  },
+  "E-02": {
+    title: "Column and worksheet mapping", state: "verified", pkg: PKG("e01-e02-workbook-import"), harness: "e01-e02-workbook-import",
+    acceptance: "SKU, description, unit and rate map with row-level errors.",
+    priorState: "partial",
+    summary: "The row's boundary was proof across the real app. In the live development browser at both viewports a workbook is mapped through the real controls: the worksheet and heading row are selected, SKU, description, unit and rate columns are suggested and shown, and each bad row is reported once by its physical line in plain words (Line 3: Supplier unit is required; Line 4 and Line 5: Rate needs a non-negative decimal). A blank unit used to show a schema message ahead of the plain one; that is fixed and pinned by a test that also fixes the physical line numbers. Nothing is saved until the explicit review is confirmed, and the stored file hash, worksheet, heading row, mapping and physical source lines survive a reload.",
+    changed: ["`src/studio/pricing/priceBooks.ts`: a blank supplier unit is reported once as 'Supplier unit is required.' instead of a schema message followed by it.","`src/studio/pricing/priceBooks.test.ts`: a row-error test pinning the physical lines and plain wording."],
+    code: ["src/studio/pricing/priceBooks.ts","src/studio/pricing/priceBooks.test.ts","src/studio/pricing/PriceBookPanel.tsx"],
+    suites: [{ name: "priceWorkbook and priceBooks", log: "tests/workbook-import-suite.log", note: "priceWorkbook.test.ts and priceBooks.test.ts" }],
+    red: ["Reverting the unit message restores the schema wording in the row error and the new test fails; the existing workbook suite pins the formula, macro, truncation and expansion refusals."],
+    browser: ["Five files are refused with their reason and nothing to review: a .xlsm, a legacy .xls (OLE header), a CSV of 2 MiB plus one byte, a workbook carrying a macro part and a truncated workbook, and no price book is created. A workbook whose mapped rate cell holds a formula with a cached value is blocked with its cell address (Line 4: Cell D4 contains a formula) and Review import is disabled. A sheet with a missing unit, a non-numeric rate and a negative rate lists Line 3, Line 4 and Line 5 in plain words and saves nothing. A two-sheet workbook is read with the second worksheet and header row 3: an unmapped formula in a note column is counted and never used, the preview shows the physical rows 4 and 5, the review names Worksheet: Supplier A and Header row: 3, nothing is stored before Save reviewed price book, then the stored source hash equals the hash of the uploaded file, the raw rates 12.345 and 15.5 are kept and all of it survives a reload."],
+    limits: ["Currency and unit are not inferred or converted at import: the estimator types the currency and tax basis, and unit normalisation is a separate reviewed step after import (E-05).","The original workbook bytes are not embedded in backups: the file name, SHA-256, worksheet, heading row, mapping and rows are kept, so the file must be kept elsewhere to re-read it.","Verified in the live development browser at desktop 1280x800 and tablet 834x1112 only: no production-built or native acceptance is claimed, and Jev review is pending."],
   },
 };
