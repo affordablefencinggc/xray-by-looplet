@@ -70,7 +70,7 @@ FALLBACK
 LAUNCH SCOPE (Daniel, 2026-10-22: "residential. commercial. architecture. engineering, electrical")
 - Categories in scope: B C D E I P Q R T U X Z, plus F (construction), S (structural), H (HVAC, plumbing, fire), N (electrical). 208 rows left, about 112 days at 1.86 rows/day.
 - Left out for now: A G J K L M O V W Y SO PH (148 rows). Prefer in-scope rows when picking the next one.
-- Live clock: planning/whats-left.html (serve over http to view; file:// is refused by the browser tool). Claude Doc: https://claude.ai/artifact/5RYhvEN6CoiRnPAYDJWGGQ (still shows the whole-register 191-day figure).
+- Live clock: planning/whats-left.html (serve over http to view; file:// is refused by the browser tool). Claude Doc: https://claude.ai/artifact/5RYhvEN6CoiRnPAYDJWGGQ (launch countdown on top, whole register below).
 - Countdown script: node scripts/build-countdown.mjs --write (whole register; lib and tests in scripts/build-countdown-lib.mjs, scripts/build-countdown.test.mjs, 4/4).
 - A Vibe suggestion to put the countdown on the public coverage page waits in Needs attention (worktree agent-a794cd7f). Daniel decides it; do not touch that worktree.
 
