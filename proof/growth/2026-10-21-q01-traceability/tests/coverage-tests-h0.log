@@ -1,0 +1,230 @@
+Q-01 H0 register traceability gates
+captured: 2026-10-21T11:30:31.563Z
+source.commit: 6bac7b47aef6ddd1f277573e71d24101765b801d
+source.subject: build(q01): enforce register traceability and correct stale row pointers
+source.changes: (clean)
+module: planning/professional-coverage/evidence-paths.mjs 729742c1f24ef328a608ff272230d5e8ecf7d06a207ba2844ef44c7a37f6db8c (2725 bytes)
+test: planning/professional-coverage/evidence-paths.test.mjs 348a98c4f5d2ceadd991f07367a9e75197cca6bf56257e4f8e92da7f2bb6039a (2740 bytes)
+
+$ node --test --test-reporter=tap planning/professional-coverage/assessment.test.mjs planning/professional-coverage/audit-crosswalk.test.mjs planning/professional-coverage/audit-reference-lock.test.mjs planning/professional-coverage/evidence-paths.test.mjs planning/industry-work/coordination.test.mjs
+started: 2026-10-21T11:30:31.564Z
+finished: 2026-10-21T11:30:31.776Z
+exit: 0
+
+--- stdout ---
+TAP version 13
+# Subtest: all 68 profiles are queued or assigned with disjoint worker ownership
+ok 1 - all 68 profiles are queued or assigned with disjoint worker ownership
+  ---
+  duration_ms: 0.8573
+  type: 'test'
+  ...
+# Subtest: rejects nested and duplicate ownership instead of allowing competing writers
+ok 2 - rejects nested and duplicate ownership instead of allowing competing writers
+  ---
+  duration_ms: 0.3138
+  type: 'test'
+  ...
+# Subtest: report keeps exact reviewed state, tick and evidence references
+ok 3 - report keeps exact reviewed state, tick and evidence references
+  ---
+  duration_ms: 1.3711
+  type: 'test'
+  ...
+# Subtest: missing, duplicate, unknown and falsely checked requirements fail closed
+ok 4 - missing, duplicate, unknown and falsely checked requirements fail closed
+  ---
+  duration_ms: 0.5067
+  type: 'test'
+  ...
+# Subtest: an unchecked recorded assessment is never promoted to checked
+ok 5 - an unchecked recorded assessment is never promoted to checked
+  ---
+  duration_ms: 0.1661
+  type: 'test'
+  ...
+# Subtest: planned rows are accepted only while unchecked and planning code is collected
+ok 6 - planned rows are accepted only while unchecked and planning code is collected
+  ---
+  duration_ms: 0.6819
+  type: 'test'
+  ...
+# Subtest: audit crosswalk covers every generated audit reference exactly once
+ok 7 - audit crosswalk covers every generated audit reference exactly once
+  ---
+  duration_ms: 1.2793
+  type: 'test'
+  ...
+# Subtest: every audit note separates direct matches, related scope, and uncovered acceptance
+ok 8 - every audit note separates direct matches, related scope, and uncovered acceptance
+  ---
+  duration_ms: 0.4429
+  type: 'test'
+  ...
+# Subtest: audit references are grouped by their actual acceptance scope
+ok 9 - audit references are grouped by their actual acceptance scope
+  ---
+  duration_ms: 1.8068
+  type: 'test'
+  ...
+# Subtest: compound findings are not marked direct when their complete acceptance remains uncovered
+ok 10 - compound findings are not marked direct when their complete acceptance remains uncovered
+  ---
+  duration_ms: 0.1373
+  type: 'test'
+  ...
+# Subtest: compound crosswalk links stay related when their whole acceptance remains uncovered
+ok 11 - compound crosswalk links stay related when their whole acceptance remains uncovered
+  ---
+  duration_ms: 0.2148
+  type: 'test'
+  ...
+# Subtest: uncovered audit acceptance keeps its missing evidence and construction-stage details explicit
+ok 12 - uncovered audit acceptance keeps its missing evidence and construction-stage details explicit
+  ---
+  duration_ms: 0.1978
+  type: 'test'
+  ...
+# Subtest: compound audit acceptance remains explicit in each mapped finding
+ok 13 - compound audit acceptance remains explicit in each mapped finding
+  ---
+  duration_ms: 5.1937
+  type: 'test'
+  ...
+# Subtest: the five positive audit observations are mapped as strengths, not implementation claims
+ok 14 - the five positive audit observations are mapped as strengths, not implementation claims
+  ---
+  duration_ms: 0.1736
+  type: 'test'
+  ...
+# Subtest: the current catalogue source contains the counts used by the generated A-Z
+ok 15 - the current catalogue source contains the counts used by the generated A-Z
+  ---
+  duration_ms: 0.0748
+  type: 'test'
+  ...
+# Subtest: checklist summary counts match the item-level reviewed states
+ok 16 - checklist summary counts match the item-level reviewed states
+  ---
+  duration_ms: 0.475
+  type: 'test'
+  ...
+# Subtest: current checklist reconciliation prose matches assessed states and checked rows
+ok 17 - current checklist reconciliation prose matches assessed states and checked rows
+  ---
+  duration_ms: 0.3634
+  type: 'test'
+  ...
+# Subtest: generated crosswalk preserves catalogue requirement IDs and assessment states
+ok 18 - generated crosswalk preserves catalogue requirement IDs and assessment states
+  ---
+  duration_ms: 0.6196
+  type: 'test'
+  ...
+# Subtest: document rows without current row-specific evidence stay not-assessed
+ok 19 - document rows without current row-specific evidence stay not-assessed
+  ---
+  duration_ms: 0.3586
+  type: 'test'
+  ...
+# Subtest: A-Z requirement and profile IDs stay aligned across JSON, CSV, and HTML
+ok 20 - A-Z requirement and profile IDs stay aligned across JSON, CSV, and HTML
+  ---
+  duration_ms: 3.1149
+  type: 'test'
+  ...
+# Subtest: report explains direct, related, and uncovered audit scope separately
+ok 21 - report explains direct, related, and uncovered audit scope separately
+  ---
+  duration_ms: 0.1539
+  type: 'test'
+  ...
+# Subtest: generated A-Z report keeps all rows and displays only reviewed verified ticks
+ok 22 - generated A-Z report keeps all rows and displays only reviewed verified ticks
+  ---
+  duration_ms: 0.3657
+  type: 'test'
+  ...
+# Subtest: normalization stabilizes line endings and Unicode composition without stripping wording
+ok 23 - normalization stabilizes line endings and Unicode composition without stripping wording
+  ---
+  duration_ms: 0.6405
+  type: 'test'
+  ...
+# Subtest: the lock records anchor, position, and hashes without copying audit text
+ok 24 - the lock records anchor, position, and hashes without copying audit text
+  ---
+  duration_ms: 1.3126
+  type: 'test'
+  ...
+# Subtest: an unchanged audit verifies despite CRLF and harmless spacing differences
+ok 25 - an unchanged audit verifies despite CRLF and harmless spacing differences
+  ---
+  duration_ms: 0.3906
+  type: 'test'
+  ...
+# Subtest: edited or reordered acceptance text fails at the affected positions
+ok 26 - edited or reordered acceptance text fails at the affected positions
+  ---
+  duration_ms: 0.1904
+  type: 'test'
+  ...
+# Subtest: missing anchors and changed reference ordering fail closed
+ok 27 - missing anchors and changed reference ordering fail closed
+  ---
+  duration_ms: 0.1253
+  type: 'test'
+  ...
+# Subtest: incomplete or duplicated item positions fail closed
+ok 28 - incomplete or duplicated item positions fail closed
+  ---
+  duration_ms: 0.2628
+  type: 'test'
+  ...
+# Subtest: a lifecycle acceptance paragraph is locked separately from the numbered stage list
+ok 29 - a lifecycle acceptance paragraph is locked separately from the numbered stage list
+  ---
+  duration_ms: 0.3826
+  type: 'test'
+  ...
+# Subtest: every path a register row names resolves on disk
+ok 30 - every path a register row names resolves on disk
+  ---
+  duration_ms: 12.9413
+  type: 'test'
+  ...
+# Subtest: every checked register row names both code and evidence
+ok 31 - every checked register row names both code and evidence
+  ---
+  duration_ms: 0.3176
+  type: 'test'
+  ...
+# Subtest: the gate passes a complete register and fails closed on a missing path
+ok 32 - the gate passes a complete register and fails closed on a missing path
+  ---
+  duration_ms: 0.702
+  type: 'test'
+  ...
+# Subtest: the gate fails closed when a checked row names no evidence
+ok 33 - the gate fails closed when a checked row names no evidence
+  ---
+  duration_ms: 0.1795
+  type: 'test'
+  ...
+# Subtest: the gate fails closed when a checked row names an untracked path
+ok 34 - the gate fails closed when a checked row names an untracked path
+  ---
+  duration_ms: 0.2793
+  type: 'test'
+  ...
+1..34
+# tests 34
+# suites 0
+# pass 34
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 168.9053
+
+--- stderr ---

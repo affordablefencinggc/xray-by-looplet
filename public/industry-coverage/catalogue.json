@@ -2850,12 +2850,20 @@
           "id": "Q-01",
           "name": "Requirement-to-evidence traceability",
           "acceptance": "Each acceptance item points to exact fixture and output",
-          "state": "partial",
+          "state": "verified",
           "delivery": "open",
-          "evidence": [],
-          "code": [],
-          "checked": false,
-          "assessmentText": "State: partial (assessed 2026-09-10). Every assessed row in this register names its code path and its executed test or inspected evidence, and slice records carry commands, results, screenshot paths and fixture digests (walkthrough.md; proof/growth/). Remaining: traceability is maintained by discipline in Markdown rather than enforced by a tool that fails when a row loses its evidence. [section 06]"
+          "evidence": [
+            "proof/growth/2026-10-21-q01-traceability/steps/Q-01.md"
+          ],
+          "code": [
+            "planning/professional-coverage/evidence-paths.mjs",
+            "planning/professional-coverage/evidence-paths.test.mjs",
+            "src-tauri/src/cad.rs",
+            "planning/professional-coverage/generate.mjs",
+            "planning/professional-coverage/assessment.mjs"
+          ],
+          "checked": true,
+          "assessmentText": "State: verified (reviewed by Codex 2026-10-21, register tooling executed against this working tree; Jev review pending). Every assessed row in this register names its code path and its executed test or inspected evidence, and slice records carry commands, results, screenshot paths and fixture digests (walkthrough.md; proof/growth/). Traceability is now enforced by a tool that fails closed: `planning/professional-coverage/evidence-paths.mjs` checks that every path a register row names resolves on disk and that every checked row names both code and evidence, the report generator calls it before it publishes, and `planning/professional-coverage/evidence-paths.test.mjs` (now part of `npm test`) proves the gate passes a complete register and refuses a missing path, a checked row without evidence, and a checked row naming an untracked path. The gate found and the same change corrected 22 unresolved pointers: 6 pricing source paths that had moved to `src/studio/pricing/`, 13 proof paths that do not exist in this repository, and 3 native paths the old extractor truncated by dropping the native prefix, which now resolve to `src-tauri/src/cad.rs`. Code commit `6bac7b47`. Code: `planning/professional-coverage/evidence-paths.mjs`; `planning/professional-coverage/evidence-paths.test.mjs`; `planning/professional-coverage/generate.mjs`; `planning/professional-coverage/assessment.mjs`; `package.json`. Proof: `proof/growth/2026-10-21-q01-traceability/steps/Q-01.md`. No production, native or customer-data claim. [section 06]"
         },
         {
           "id": "Q-02",
@@ -9534,5 +9542,5 @@
       }
     ]
   },
-  "revision": "0c4929247433d9de"
+  "revision": "4c972ce0bc9d6f86"
 }

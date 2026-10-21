@@ -1,0 +1,90 @@
+Q-01 H0 register traceability gates
+captured: 2026-10-21T11:30:31.563Z
+source.commit: 6bac7b47aef6ddd1f277573e71d24101765b801d
+source.subject: build(q01): enforce register traceability and correct stale row pointers
+source.changes: (clean)
+module: planning/professional-coverage/evidence-paths.mjs 729742c1f24ef328a608ff272230d5e8ecf7d06a207ba2844ef44c7a37f6db8c (2725 bytes)
+test: planning/professional-coverage/evidence-paths.test.mjs 348a98c4f5d2ceadd991f07367a9e75197cca6bf56257e4f8e92da7f2bb6039a (2740 bytes)
+
+$ npm run typecheck
+started: 2026-10-21T11:30:31.776Z
+finished: 2026-10-21T11:30:58.246Z
+exit: 0
+
+
+> typecheck
+> tsc --noEmit
+
+$ npm run build
+started: 2026-10-21T11:30:58.246Z
+finished: 2026-10-21T11:31:04.249Z
+exit: 0
+
+key lines:
+> node scripts/with-app-env.mjs vite build && npm run db:migrate
+[nitro:vercel] ? Using nodejs24.x runtime.
+[nitro:vercel] ? Using web entry format.
+vite v8.2.2 building client environment for production...
+? built in 1.53s
+vite v8.2.2 building ssr environment for production...
+node_modules/.nitro/vite/services/ssr/assets/priceWorkbook.worker-CFGjovdu.js          473.44 kB
+node_modules/.nitro/vite/services/ssr/assets/pdf.worker-DTrjDNvb.mjs                 2,395.53 kB
+node_modules/.nitro/vite/services/ssr/assets/framingDefaultsStore-CWttAZ24.css           0.44 kB ? gzip:   0.28 kB
+node_modules/.nitro/vite/services/ssr/assets/floor-lab-DIw6ZveF.css                      6.75 kB ? gzip:   1.67 kB
+node_modules/.nitro/vite/services/ssr/assets/router-C2d4J0fE.css                        97.67 kB ? gzip:  18.89 kB
+node_modules/.nitro/vite/services/ssr/assets/routes-CdObBz5R.css                       250.31 kB ? gzip:  41.28 kB
+node_modules/.nitro/vite/services/ssr/assets/useSheetLifecycle-CKkxFvKI.js               0.11 kB ? gzip:   0.10 kB
+node_modules/.nitro/vite/services/ssr/assets/start-5Z2QO8AU.js                           0.14 kB ? gzip:   0.13 kB
+node_modules/.nitro/vite/services/ssr/assets/pdf.worker-BjHbYlP1.js                      0.18 kB ? gzip:   0.15 kB
+node_modules/.nitro/vite/services/ssr/assets/empty-plugin-adapters-D9UWiqvJ.js           0.22 kB ? gzip:   0.16 kB
+node_modules/.nitro/vite/services/ssr/assets/rolldown-runtime-D7D4PA-g.js                0.36 kB ? gzip:   0.25 kB
+node_modules/.nitro/vite/services/ssr/assets/projectBackupStorage-H7txFpel.js            0.52 kB ? gzip:   0.21 kB
+node_modules/.nitro/vite/services/ssr/assets/_tanstack-start-manifest_v-Bek8tqRF.js      1.58 kB ? gzip:   0.67 kB
+node_modules/.nitro/vite/services/ssr/assets/voice.server-CfiArmc2.js                    1.85 kB ? gzip:   0.93 kB
+node_modules/.nitro/vite/services/ssr/assets/externalMcp.server-v8CUm6Ou.js              2.68 kB ? gzip:   1.18 kB
+node_modules/.nitro/vite/services/ssr/assets/architectAi.server-B9fgx33u.js              2.80 kB ? gzip:   1.37 kB
+node_modules/.nitro/vite/services/ssr/assets/voiceCore-CK_9q9Lu.js                       3.42 kB ? gzip:   1.48 kB
+node_modules/.nitro/vite/services/ssr/assets/wallFraming.server-BMKHNFzE.js              3.88 kB ? gzip:   1.60 kB
+node_modules/.nitro/vite/services/ssr/assets/materialAi.server-DfTx-d2q.js               4.97 kB ? gzip:   2.22 kB
+node_modules/.nitro/vite/services/ssr/assets/planTrace.server-D9fANoUV.js                5.40 kB ? gzip:   2.15 kB
+node_modules/.nitro/vite/services/ssr/assets/layoutAi-C0s_ARHS.js                        5.72 kB ? gzip:   2.37 kB
+node_modules/.nitro/vite/services/ssr/assets/loopletSiteRender.server-Bir1Qws8.js        6.45 kB ? gzip:   2.46 kB
+node_modules/.nitro/vite/services/ssr/assets/renderAi.server-BgTMs_FE.js                 6.65 kB ? gzip:   2.54 kB
+node_modules/.nitro/vite/services/ssr/assets/pricingResearch-CGV8CE5y.js                 7.18 kB ? gzip:   2.66 kB
+node_modules/.nitro/vite/services/ssr/assets/wallFraming-JvcaFmje.js                     7.47 kB ? gzip:   2.73 kB
+node_modules/.nitro/vite/services/ssr/assets/aiMaterials-z6TS8lt4.js                     8.21 kB ? gzip:   3.24 kB
+node_modules/.nitro/vite/services/ssr/assets/assistantAi.server-BNM7e-FL.js              8.62 kB ? gzip:   3.15 kB
+node_modules/.nitro/vite/services/ssr/assets/sourceGeometry.server-BvCkfIy-.js           9.63 kB ? gzip:   3.29 kB
+node_modules/.nitro/vite/services/ssr/assets/sourceBuilding-D-DjpVUC.js                 10.38 kB ? gzip:   3.35 kB
+node_modules/.nitro/vite/services/ssr/assets/pricingResearch.server-Cr0GEyCY.js         11.06 kB ? gzip:   3.78 kB
+node_modules/.nitro/vite/services/ssr/assets/minimaxAi.server-BLNlEKUc.js               11.23 kB ? gzip:   4.25 kB
+node_modules/.nitro/vite/services/ssr/assets/sheetLifecycle-Dekd4Gbd.js                 15.22 kB ? gzip:   4.87 kB
+node_modules/.nitro/vite/services/ssr/assets/floor-lab-DzIm-ccD.js                      25.40 kB ? gzip:   6.48 kB
+node_modules/.nitro/vite/services/ssr/assets/renderTool-BWEFh1nu.js                     27.42 kB ? gzip:   8.50 kB
+node_modules/.nitro/vite/services/ssr/assets/contract-CqFBnN8J.js                       31.87 kB ? gzip:  11.62 kB
+node_modules/.nitro/vite/services/ssr/assets/router-CTVmeWzK.js                         35.70 kB ? gzip:   9.09 kB
+node_modules/.nitro/vite/services/ssr/assets/priceBooks-DSQ3V8TP.js                     36.07 kB ? gzip:  10.10 kB
+node_modules/.nitro/vite/services/ssr/assets/inventory-BBlsh6ai.js                      48.82 kB ? gzip:  10.68 kB
+node_modules/.nitro/vite/services/ssr/index.js                                          62.53 kB ? gzip:  15.91 kB
+node_modules/.nitro/vite/services/ssr/assets/projectBackup-yT07dZgq.js                  84.50 kB ? gzip:  21.71 kB
+node_modules/.nitro/vite/services/ssr/assets/framingDefaultsStore-DmO53v0G.js           87.89 kB ? gzip:  24.72 kB
+node_modules/.nitro/vite/services/ssr/assets/appTools-DYr0Wzwk.js                      143.35 kB ? gzip:  39.05 kB
+node_modules/.nitro/vite/services/ssr/assets/model-CJay7OPu.js                         191.92 kB ? gzip:  54.75 kB
+node_modules/.nitro/vite/services/ssr/assets/store-DEuHqssI.js                         450.92 kB ? gzip: 100.13 kB
+node_modules/.nitro/vite/services/ssr/assets/routes-wGbE2SVN.js                      3,084.83 kB ? gzip: 734.74 kB
+? built in 1.33s
+[nitro] ? Building [Nitro] (preset: vercel, compatibility: 2026-10-21)
+[nitro] ? Generated public .vercel/output/static
+vite v8.2.2 building nitro environment for production...
+? built in 1.07s
+? Generated .vercel/output/nitro.json
+[nitro] ? You can preview this build using npx vite preview
+[nitro] ? You can deploy this build using npx nitro deploy --prebuilt
+> db:migrate
+[migrate] DATABASE_URL not set ? skipping (the PGLite fallback migrates itself).
+[build-resources] Local Windows build: below-normal priority; Rayon workers=6.
+(node:15088) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+[INEFFECTIVE_DYNAMIC_IMPORT] node_modules/three/examples/jsm/loaders/GLTFLoader.js is dynamically imported by src/studio/SiteImport.tsx but also statically imported by src/studio/FirstPersonArm.ts, dynamic import will not move module into another chunk.
+(!) Some chunks are larger than 500 kB after minification. Consider:
+
+full raw output kept in .temp/c09/q01/build-h0.log (ignored).
