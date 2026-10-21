@@ -251,10 +251,10 @@ await check("narrative-may-advance-after-the-code-commit", () => {
 });
 
 await check("nothing-changed-after-the-code-commit", () => {
-  // No later commit may have changed the plumbing CODE except for the one recorded
-  // whitespace repair in the proof commit. The shared test manifest is excluded:
-  // other lanes are expected to add their own suites to it. The narrative files
-  // are excluded: they are the record, and they legitimately grow.
+  // The COVERED modules must not have changed since the code commit, except for the
+  // one recorded whitespace repair. A later slice may add NEW modules in the same
+  // folder, and may extend the spec, the work file and the ledger, so the check is
+  // a blob comparison of the covered files rather than a list of later commits.
   const codeFiles = gitLines(["show", "--name-only", "--format=", codeCommit])
     .filter((path) => path.startsWith(sourceRel + "/") && coveredModules.some((name) => path.endsWith(name)));
   const repairs = [];
@@ -269,13 +269,9 @@ await check("nothing-changed-after-the-code-commit", () => {
     );
     repairs.push(path);
   }
-  const later = gitLines(["log", "--format=%h", codeCommit + "..HEAD", "--", sourceRel]);
-  for (const sha of later) {
-    assert.ok(proofCommit.startsWith(sha), "an unexpected later commit " + sha + " touched the plumbing sources");
-  }
   return repairs.length
-    ? "only the recorded whitespace repair changed the code: " + repairs.join(", ")
-    : "no later commit changed the plumbing code";
+    ? "only the recorded whitespace repair changed the covered code: " + repairs.join(", ")
+    : "no later commit changed the covered code";
 });
 
 await check("register-untouched", () => {
