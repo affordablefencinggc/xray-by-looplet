@@ -126,6 +126,15 @@ requires:    E-01, E-02, E-08, E-09, E-15, T-11
 origin:      [P]
 notes:       Plumber's labour is typically derived from pipe length, fitting counts and access difficulty, which is the same build-up problem as the quantity surveying and HVAC pricing tasks. Shared, not plumbing-specific.
 
+#### T-10 Check a gas service against its design conditions
+intent:      Confirm that a gas service, its branches and its appliances are compatible and that the design conditions are explicit
+inputs:      The declared gas type of the service, the design conditions (supply pressure, gas density, reference calorific value, reference temperature), the branch pipe sizes and lengths, and each appliance's rating, gas type and minimum inlet pressure
+outputs:     Demand per branch and per appliance, branch velocity, the pressure at each appliance, and every compatibility fault
+requires:    H-10, Q-08
+blocked-by:  No gas property data, no gas sizing method, no benchmark validation and no qualified gas review
+origin:      [P]
+notes:       The gas type declared at an appliance is compared with the gas type declared at the service, and a mismatch is reported. Every design condition is the user's: no density, calorific value, pressure or capacity is encoded here, because those come from the utility or the appliance data sheet. A branch without a supplied fitting equivalent length has an unknown fittings loss, so its pressure is unknown and never read as zero. This task covers the gas half of H-10 only. It does not cover the process services half, and it touches nothing about ventilation, combustion air, appliance installation or tightness testing.
+
 ## 5. Capability assessment
 
 Computed by `validate.mjs`; the buckets below describe that computation, they do not set it.
@@ -135,6 +144,7 @@ Computed by `validate.mjs`; the buckets below describe that computation, they do
 - **T-3, T-4, T-5 and T-6 share a blocker that is not a solver at all.** The value each one needs (loading unit, demand factor, loss per metre, design rainfall intensity) comes from a table in practice, and the register's house rule forbids encoding any of them. No amount of engineering removes that; it changes who the product is for.
 - **T-7 shares blockers** (R-03, R-12) with the HVAC routing task, residential design and BIM coordination.
 - **T-8 and T-9 are shared-infrastructure gaps** - operations records and build-ups - not plumbing engineering.
+- **T-10 is a gas gap with a different shape from the others.** It has no "shared capability" to lean on: every input it needs is a table value or a data-sheet value that the house rule forbids encoding, so the task is reachable in draft exactly as far as the user is willing to cite their own basis. It also carries a hard boundary that the other tasks do not: gas is a safety discipline, so a compatibility mismatch is a fault the tool must report rather than a quantity to reconcile.
 
 **Template verdict.** The template survives the second services profile. It produced a reachable task, two genuinely distinct blocker classes (solver, and forbidden table value), a shared spatial blocker and a finding about the register's asymmetry between H and T. It did not degenerate into identical rows. **No template change is required.**
 
@@ -155,3 +165,5 @@ No external source - no plumbing code, no manufacturer product data, no rainfall
 3. **Gas.** The profile names gas services, but this pass carries no gas arithmetic. Is gas a separate engine, or does the same fixture-demand and routing core serve gas with gas-specific operands?
 4. **Invert datum.** Should drainage levels be entered as heights above a project datum, or as depths below one? The draft engine takes positive heights, which suits a survey AOD but forces a datum conversation on every job.
 5. **Would a validated hydraulic engine be built once** and shared across plumbing, HVAC, stormwater and fire, or is that permanently out of scope? The same question was left open in the HVAC spec, and one engine would answer it for four profiles.
+6. **Process services.** H-10 is named "Gas and process services", and only the gas half is now drafted. The process half - chilled water, heating, compressed air, condensate - is a fluid carried in a pipe with a flow and a loss, which is the same arithmetic as the gas branch check with a different fluid. Is that a separate task, a parameterised version of the same engine, or out of scope? It has not been built.
+7. **Gas safety boundary.** Gas is the one plumbing task where a wrong answer is a safety matter rather than a pricing matter. Should the draft engine refuse to report a gas service as within limits at all, and only ever report compatibility faults and the arithmetic? That is a product decision about how far a draft tool may go on a safety-critical discipline.
