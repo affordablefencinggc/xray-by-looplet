@@ -3521,14 +3521,20 @@
           "id": "T-04",
           "name": "Areas, holes and net deductions",
           "acceptance": "Openings subtract once and self-intersections are rejected",
-          "state": "partial",
+          "state": "verified",
           "delivery": "open",
-          "evidence": [],
-          "code": [
-            "src/studio/architect/geometry.ts"
+          "evidence": [
+            "proof/growth/2026-10-22-t04-area-deductions/steps/T-04.md"
           ],
-          "checked": false,
-          "assessmentText": "State: partial (assessed 2026-09-10). Area measurement subtracts openings through real polygon boolean geometry, and the architect model proves an opening removes exact material volume once, a T intersection is a union rather than a sum, and overlapping or duplicate hosted openings are rejected (`src/studio/architect/geometry.ts`; `architect.test.ts`). Remaining: net deduction is proven in the design model, not for user-drawn takeoff polygons with holes on a source sheet. [section 04]"
+          "code": [
+            "src/studio/sourceAreaChanges.ts",
+            "src/studio/sourceAreaMeasurement.ts",
+            "src/studio/store.ts",
+            "src/studio/SourceAreaEditor.tsx",
+            "src/studio/sourceAreaChanges.test.ts"
+          ],
+          "checked": true,
+          "assessmentText": "State: verified (reviewed 2026-10-22, live dev browser on DANIELS; Jev review pending). The earlier remaining boundary (net deduction proven in the design model, not for user-drawn takeoff polygons with holes on a source sheet) is closed: the review found the source-area engine already refused invalid holes but a user could not draw one, so \"Add deduction (opening)\" was built (`sourceAreaChanges.ts` `hole` and `remove-hole`; `store.ts` `beginAreaDeduction`; `SourceAreaEditor.tsx`), with tests that fail when the refusal is removed. At desktop 1280x800 and tablet 834x1112, with real mouse clicks on a synthetic 10 m x 7.5 m room whose expectations are computed from the fixture geometry alone: a bow-tie outline is refused (\"crosses itself\") and creates no area; the room traces and classifies at 75.00 m2; opening A (1 m2) gives 74.00 m2 and opening B (1.5 m2) gives 72.50 m2, each subtracted once; an opening that overlaps another, straddles the outline or lies outside it is refused with its reason and the net area stays 72.50 m2; the Floor item total and the downloaded summary CSV carry 72.50 m2; removing an opening restores its area; and everything is unchanged after a reload. Zero browser errors; 12 captures, all inspected. Code commit `1d6d4061`. Code: `src/studio/sourceAreaChanges.ts`; `src/studio/sourceAreaMeasurement.ts`; `src/studio/store.ts`; `src/studio/SourceAreaEditor.tsx`; `src/studio/sourceAreaChanges.test.ts`. Proof: `proof/growth/2026-10-22-t04-area-deductions/steps/T-04.md`. Net area only (the outline perimeter is not adjusted for openings); rectangular openings and one room exercised. No production, native or customer-data claim."
         },
         {
           "id": "T-05",
@@ -9629,5 +9635,5 @@
       }
     ]
   },
-  "revision": "c544338a7b0d8142"
+  "revision": "f0b588c1c2d18f87"
 }
