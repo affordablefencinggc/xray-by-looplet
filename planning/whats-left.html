@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>X-Ray: what's left</title>
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; background: #15171a; color: #e8e8e8; margin: 0; padding: 32px; }
+  main { max-width: 820px; margin: auto; }
+  h1 { margin: 0 0 4px; }
+  .muted { color: #9aa0a6; }
+  .clock { font: 700 56px/1.1 ui-monospace, monospace; margin: 16px 0 4px; color: #ffd166; }
+  .bar { height: 14px; background: #2a2e33; border-radius: 7px; overflow: hidden; margin: 12px 0 24px; }
+  .bar > div { height: 100%; width: 5.1%; background: #06d6a0; }
+  table { width: 100%; border-collapse: collapse; margin: 8px 0 24px; }
+  td, th { text-align: left; padding: 8px; border-bottom: 1px solid #2a2e33; }
+  .t { font-family: ui-monospace, monospace; color: #ffd166; white-space: nowrap; }
+  ol li, ul li { margin: 4px 0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>X-Ray: what's left</h1>
+  <div class="muted">Measured 22 Oct 2026 at 1af40032. Pace: 13 rows in 7 days (1.86 a day).</div>
+
+  <div class="clock" id="all"></div>
+  <div class="muted">until all 356 remaining rows are done at the current pace (at least, around 1 May 2027)</div>
+  <div class="bar"><div></div></div>
+  <div><b>19 of 375 done (5.1%). 356 to go.</b></div>
+
+  <table>
+    <tr><th>What</th><th>Rows</th><th>Countdown</th></tr>
+    <tr><td>Check and prove features that already exist</td><td>102</td><td class="t" id="proof"></td></tr>
+    <tr><td>Build features that don't exist yet (probably longer)</td><td>235</td><td class="t" id="build"></td></tr>
+    <tr><td>Waiting on your decision (account service or search key)</td><td>19</td><td class="t">stopped</td></tr>
+  </table>
+
+  <h2>Next up, in order</h2>
+  <ol>
+    <li><b>D-15 Revision comparison.</b> Code fix done. Still to do: desktop and tablet browser proof, then tick it.</li>
+    <li><b>11 document rows to re-check:</b> D-01, D-03 to D-08, D-10 to D-13.</li>
+    <li><b>90 half-done rows:</b> each works but has a named gap, usually desktop and tablet screenshots.</li>
+    <li><b>235 missing features:</b> save/reopen/recover projects, sheet sets, rate books, supplier price search, staff handoff and team storage, trade tools (survey, plumbing, electrical, structural and more), then full working-day and release checks.</li>
+    <li><b>19 blocked rows:</b> waiting on your pick of an account service or a live search key.</li>
+  </ol>
+
+  <h2>Known blockers</h2>
+  <ul>
+    <li>Working offline after a restart</li>
+    <li>Multiple monitors and some tablet gaps</li>
+    <li>Surviving a forced shutdown mid-save</li>
+    <li>Clean-machine install checks and rebuilding a release from its hashes</li>
+    <li>Installed-app check (attempted, failed)</li>
+  </ul>
+</main>
+<script>
+  const start = Date.parse('2026-10-22T01:00:00+10:00'), perDay = 13 / 7, day = 864e5;
+  const targets = { all: 356, proof: 102, build: 235 };
+  const pad = n => String(n).padStart(2, '0');
+  function tick() {
+    for (const [id, rows] of Object.entries(targets)) {
+      const left = Math.max(0, start + rows / perDay * day - Date.now());
+      const d = Math.floor(left / day), h = Math.floor(left / 36e5) % 24, m = Math.floor(left / 6e4) % 60, s = Math.floor(left / 1e3) % 60;
+      document.getElementById(id).textContent = `${d}d ${pad(h)}:${pad(m)}:${pad(s)}`;
+    }
+  }
+  tick(); setInterval(tick, 1000);
+</script>
+</body>
+</html>
