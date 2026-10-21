@@ -1,0 +1,212 @@
+$ git rev-parse HEAD
+93bb33fbcf2721ee9f3e945412c372d563dd4c72
+$ git status --porcelain -- src
+(clean)
+$ node proof/growth/2026-10-21-c14-undo-history/verify.mjs
+started: 2026-10-21T04:03:57.459Z
+finished: 2026-10-21T04:03:57.677Z
+exit: 0
+
+[stdout]
+{
+  "result": "PASS",
+  "checks": 24,
+  "source": {
+    "commit": "93bb33fbcf2721ee9f3e945412c372d563dd4c72",
+    "srcChanges": ""
+  },
+  "fixture": {
+    "bytes": 951,
+    "sha256": "09c2aeddf6b653bef98e4d29925379d94d52a17ced1fa488258aac0e4b104421"
+  },
+  "browser": {
+    "channel": "chrome",
+    "headless": true,
+    "version": "155.0.8059.82"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "jobId": "job-0402b93b-5263-4755-a81c-ed4bfd0d6881",
+      "edit": 2,
+      "reload": 2,
+      "undo": 3,
+      "redo": 4,
+      "keyboard": [
+        "Control+z",
+        "Control+y"
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "jobId": "job-573e81c9-4d78-4ab8-a63b-9bf17700d324",
+      "edit": 2,
+      "reload": 2,
+      "undo": 3,
+      "redo": 4,
+      "keyboard": [
+        "Control+z",
+        "Control+y"
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "file": "runs/desktop-1280x800/01-after-edit.png",
+      "width": 1280,
+      "height": 800,
+      "sha256": "6d0dd81db07921a0dea3c9427590cad0ae5916bfdbfa4e0f54932f379ba3ab83"
+    },
+    {
+      "file": "runs/desktop-1280x800/02-after-reload.png",
+      "width": 1280,
+      "height": 800,
+      "sha256": "e4c8e15c068b3dac3a490ae7fd0945aeaa87373984101250a578e68c19c7577d"
+    },
+    {
+      "file": "runs/desktop-1280x800/03-after-undo.png",
+      "width": 1280,
+      "height": 800,
+      "sha256": "c9f2c18b620cfbdde4ce82efa7d33b776ca067a1886f06c6c461100e93e83127"
+    },
+    {
+      "file": "runs/desktop-1280x800/04-after-redo.png",
+      "width": 1280,
+      "height": 800,
+      "sha256": "b92c33748a85c61e5149f611a454ea4a2577f06f62a66576539e8d1e4d9987a2"
+    },
+    {
+      "file": "runs/tablet-834x1112/01-after-edit.png",
+      "width": 834,
+      "height": 1112,
+      "sha256": "50cd4ab72863f92c3f0f0bebc55f43e3c022a9a14828e4ff8bd9ea308e485876"
+    },
+    {
+      "file": "runs/tablet-834x1112/02-after-reload.png",
+      "width": 834,
+      "height": 1112,
+      "sha256": "164198fc29adf5735f5b7c5fcff0dc4c0e6058400bf60c86266381748db7aa10"
+    },
+    {
+      "file": "runs/tablet-834x1112/03-after-undo.png",
+      "width": 834,
+      "height": 1112,
+      "sha256": "372e4d2fed0103883821571cd357b4f3f22925a9806aea1f21437b5a168ce9c0"
+    },
+    {
+      "file": "runs/tablet-834x1112/04-after-redo.png",
+      "width": 834,
+      "height": 1112,
+      "sha256": "45de648dbe3d8a04fbd6ce1c0a1fbd1971ce9ddd37f8811dbfecf6e6c8263e04"
+    }
+  ],
+  "checksList": [
+    {
+      "id": "evidence-envelope",
+      "pass": true
+    },
+    {
+      "id": "source-commit",
+      "pass": true
+    },
+    {
+      "id": "source-integration",
+      "pass": true
+    },
+    {
+      "id": "fixture-is-synthetic-and-hashed",
+      "pass": true
+    },
+    {
+      "id": "two-viewports",
+      "pass": true
+    },
+    {
+      "id": "desktop-1280x800-seed",
+      "pass": true
+    },
+    {
+      "id": "desktop-1280x800-before-draw",
+      "pass": true
+    },
+    {
+      "id": "desktop-1280x800-pointer-draw",
+      "pass": true
+    },
+    {
+      "id": "desktop-1280x800-edit",
+      "pass": true
+    },
+    {
+      "id": "desktop-1280x800-reload-restores-history",
+      "pass": true
+    },
+    {
+      "id": "desktop-1280x800-keyboard-undo",
+      "pass": true
+    },
+    {
+      "id": "desktop-1280x800-keyboard-redo",
+      "pass": true
+    },
+    {
+      "id": "desktop-1280x800-screenshots",
+      "pass": true
+    },
+    {
+      "id": "tablet-834x1112-seed",
+      "pass": true
+    },
+    {
+      "id": "tablet-834x1112-before-draw",
+      "pass": true
+    },
+    {
+      "id": "tablet-834x1112-pointer-draw",
+      "pass": true
+    },
+    {
+      "id": "tablet-834x1112-edit",
+      "pass": true
+    },
+    {
+      "id": "tablet-834x1112-reload-restores-history",
+      "pass": true
+    },
+    {
+      "id": "tablet-834x1112-keyboard-undo",
+      "pass": true
+    },
+    {
+      "id": "tablet-834x1112-keyboard-redo",
+      "pass": true
+    },
+    {
+      "id": "tablet-834x1112-screenshots",
+      "pass": true
+    },
+    {
+      "id": "all-screenshots",
+      "pass": true
+    },
+    {
+      "id": "browser-log",
+      "pass": true
+    },
+    {
+      "id": "test-log",
+      "pass": true
+    }
+  ]
+}
+
+[stderr]
+

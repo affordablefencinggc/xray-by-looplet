@@ -1,0 +1,16 @@
+$ git rev-parse HEAD
+93bb33fbcf2721ee9f3e945412c372d563dd4c72
+$ git status --porcelain -- src
+(clean)
+$ node proof/growth/2026-10-21-c14-undo-history/browser/undo-history.mjs http://127.0.0.1:8080/
+started: 2026-10-21T03:58:49.063Z
+finished: 2026-10-21T03:59:07.028Z
+exit: 0
+
+[stdout]
+[desktop-1280x800] edit r2, reload r2, undo r3, redo r4
+[tablet-834x1112] edit r2, reload r2, undo r3, redo r4
+C-14 PASS: 2 viewports, 8 screenshots, keyboard undo/redo survived reload
+
+[stderr]
+

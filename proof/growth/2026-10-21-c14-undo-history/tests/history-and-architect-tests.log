@@ -1,0 +1,52 @@
+$ git rev-parse HEAD
+93bb33fbcf2721ee9f3e945412c372d563dd4c72
+$ git status --porcelain -- src
+(clean)
+$ node --experimental-strip-types --test src/studio/architect/history.test.ts src/studio/architect/architect.test.ts src/studio/architect/ArchitectWorkspace.scope.test.ts
+started: 2026-10-21T03:39:44.510Z
+finished: 2026-10-21T03:39:45.134Z
+exit: 0
+
+[stdout]
+PASS a nested Project Library switch hides Project A's architectural session before Project B restores (0.4132ms)
+PASS ArchitectWorkspace gates rendering, resets outgoing gestures, and rejects stale saves (0.2925ms)
+PASS hosted opening removes exact material volume; deletion heals wall; unrelated IDs survive (10.3717ms)
+PASS invalid or overlapping hosted openings and duplicate physical identity rejected (3.9837ms)
+PASS layer and geometry changes increment entity revision; no-op keeps revision (0.2924ms)
+PASS joined rectangular room has exact internal net area and no double-counted corner volume (8.3115ms)
+PASS T intersection volume is union, not sum (0.4768ms)
+PASS roof planes cover footprint exactly and bear at the wall elevation (0.9308ms)
+PASS quantity and cost use net geometry, explicit density, rate revision and waste (0.7027ms)
+PASS future schema restore cannot be bypassed by ordinary edits; explicit recovery preserves original (1.709ms)
+PASS failed writes preserve prior design and concurrent updates block stale overwrites (0.8258ms)
+PASS precision exact length, mirror, offset, trim, extend and tangential fillet (0.8542ms)
+PASS snap candidates resolve endpoint, midpoint, intersection, perpendicular, extension, centre and tangent (0.5341ms)
+PASS plan, elevations, sections and associative dimensions regenerate after editing (1.7833ms)
+PASS DXF parametric round trip preserves stable IDs and manual properties (8.6517ms)
+PASS edited DXF never restores stale embedded design and undeclared units rejected (2.553ms)
+PASS IFC exports semantic void/fill and spatial containment; CSV prevents formula execution (3.3619ms)
+PASS design material sync is idempotent, preserves physical rows, invalidates changed review and retires deletions (5.4465ms)
+PASS AI proposal requires review-time revision binding and validates bounds, room closure and hosted doors (3.7966ms)
+PASS fascia and gutter profiles share real mitered geometry with finite volume; disabled gutters disappear (7.9007ms)
+PASS design sync preserves user stock names and supplied unit weights when no design density is specified (0.9464ms)
+PASS overlapping return walls and a short closing segment do not create cyclic clipping rings (7.2738ms)
+PASS near-aligned layered walls remain closed and subtract hosted openings without clipping crashes (75.8609ms)
+PASS round-trips both stacks against a matching base revision (6.3709ms)
+PASS rejects a stack whose base revision no longer matches the saved project (0.6051ms)
+PASS rejects a different project identity, corrupt JSON and malformed snapshots (0.2627ms)
+PASS caps the number of restored steps and keeps the most recent snapshots (0.7985ms)
+PASS drops a redo snapshot before a same-size undo snapshot at the size cap (0.4269ms)
+PASS a history that cannot fit the size boundary is not written (0.1019ms)
+PASS storage failures are contained: unreadable history is empty, unwritable history is not fatal (0.1441ms)
+PASS the history key is project-scoped and URI-encoded (0.063ms)
+INFO tests 31
+INFO suites 0
+INFO pass 31
+INFO fail 0
+INFO cancelled 0
+INFO skipped 0
+INFO todo 0
+INFO duration_ms 505.7612
+
+[stderr]
+

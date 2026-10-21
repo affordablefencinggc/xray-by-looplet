@@ -555,14 +555,18 @@
           "id": "C-14",
           "name": "Undo, redo and transaction history",
           "acceptance": "One user operation undoes atomically without losing active context",
-          "state": "partial",
+          "state": "verified",
           "delivery": "open",
-          "evidence": [],
-          "code": [
-            "src/studio/architect/ArchitectWorkspace.tsx"
+          "evidence": [
+            "proof/growth/2026-10-21-c14-undo-history/steps/C-14.md"
           ],
-          "checked": false,
-          "assessmentText": "State: partial (assessed 2026-09-10). Undo and redo form a two-stack history capped at 60 steps with redo invalidated on a new edit, bound to Ctrl+Z and Ctrl+Y, and one architect operation is one transaction (`src/studio/architect/ArchitectWorkspace.tsx`). The assistant undo path is separately proven in the SC-08 journeys. Remaining: history is cleared on project load, so undo does not survive a reopen, and no inspected screenshot covers the keyboard path. [section 02]"
+          "code": [
+            "src/studio/architect/ArchitectWorkspace.tsx",
+            "src/studio/architect/history.ts",
+            "src/studio/architect/history.test.ts"
+          ],
+          "checked": true,
+          "assessmentText": "State: verified (reviewed by Codex 2026-10-21, live dev browser on DANIELS; Jev review pending). Undo and redo form a two-stack history capped at 60 steps with redo invalidated on a new edit, bound to Ctrl+Z and Ctrl+Y, and one architect operation is one transaction (`src/studio/architect/ArchitectWorkspace.tsx`). The assistant undo path is separately proven in the SC-08 journeys. New: the stacks persist per project in a bounded localStorage store keyed by the latest saved revision (`src/studio/architect/history.ts`; 60 steps and 1,000,000 serialized characters; stale-base, malformed-payload and invalid-snapshot rejection; storage failures are silent). A synthetic two-line architect project was driven at desktop 1280x800 and tablet 834x1112: a second line was drawn through the real Line tool with real pointer events, the page was reloaded, and real Ctrl+Z / Ctrl+Y produced revision 2 (2 lines, base 2, undo [1]), revision 2 after reload (same stack), revision 3 after undo (1 line, redo [2]) and revision 4 after redo (2 lines, undo [3]). Both runs had zero browser errors, eight inspected captures and the focused suite is 31/31. Proof: proof/growth/2026-10-21-c14-undo-history/steps/C-14.md. Source: src/studio/architect/history.ts; src/studio/architect/ArchitectWorkspace.tsx; src/studio/architect/history.test.ts. No production, native, cross-device or multi-profile claim. [section 02]"
         }
       ]
     },
@@ -9507,5 +9511,5 @@
       }
     ]
   },
-  "revision": "3c32c5adcbedc339"
+  "revision": "9ea96cb8edabc9ed"
 }
