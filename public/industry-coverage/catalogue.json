@@ -811,12 +811,19 @@
           "id": "D-13",
           "name": "Batch printing and issue sets",
           "acceptance": "Selected sheets export in reviewed order with an issue register",
-          "state": "not-assessed",
+          "state": "verified",
           "delivery": "open",
-          "evidence": [],
-          "code": [],
-          "checked": false,
-          "assessmentText": "State: not-assessed (review reset 2026-10-19)."
+          "evidence": [
+            "proof/growth/2026-10-22-d13-batch-issue-sets/steps/D-13.md"
+          ],
+          "code": [
+            "src/studio/architect/issueSet.ts",
+            "src/studio/architect/issuedDrawingPdf.ts",
+            "src/studio/architect/issueHistory.ts",
+            "src/studio/architect/ArchitectSheets.tsx"
+          ],
+          "checked": true,
+          "assessmentText": "State: verified (reviewed 2026-10-22, live dev browser on DANIELS; Jev review pending). The fresh review found no defect and made no code change. At desktop 1280x800 and tablet 834x1112, three sheets were reordered to A-101, S-003, S-002; S-002 was ticked before A-101 with S-003 left out and the purpose \"For tender\" typed; the review listed A-101 then S-002 (managed order, not click order) with the purpose and revisions; an edit after the review made it stale and disabled the export button; the exported PDF, read with pdf.js, had three pages (a portrait Drawing Issue Register naming the purpose and listing A-101 before S-002 and not S-003, then A-101 and S-002 as landscape A3 drawings) and S-003 appeared nowhere in it; and the recorded issue (purpose, two sheets in order) was identical after a reload and listed as Rev A in the revision history. Zero browser errors; 10 captures, all inspected. Code: `src/studio/architect/issueSet.ts`; `src/studio/architect/issuedDrawingPdf.ts`; `src/studio/architect/issueHistory.ts`; `src/studio/architect/ArchitectSheets.tsx`. Proof: `proof/growth/2026-10-22-d13-batch-issue-sets/steps/D-13.md`. One combined PDF per issue (no per-sheet batch); the file name carries the UTC date. No production, native or customer-data claim."
         },
         {
           "id": "D-14",
@@ -9613,5 +9620,5 @@
       }
     ]
   },
-  "revision": "11da355da10fcd5c"
+  "revision": "ec62afb11c1a92d7"
 }

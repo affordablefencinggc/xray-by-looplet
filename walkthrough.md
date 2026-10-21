@@ -1545,3 +1545,12 @@ At the T-09 checkpoint, before D-02 was reassessed, the regenerated A–Z record
 - Register: `D-12` moves from not-assessed to gap, 28 verified / 90 partial / 1 not-assessed with 235 gaps (118 / 375 state coverage unchanged), the crosswalk test expects D-12 as a gap and 1 not-assessed, `public/industry-coverage/*` regenerated.
 - Limits: development browser only; tablet is an 834x1112 viewport; the absence check is a pattern match plus inspected captures; Jev review remains pending and no Jev approval is claimed.
 - Proof commit: `d9db56c2845e798ecc37b856004737053bfc4e26` (the H1 assessment commit). The H2 addendum adds `proof/growth/2026-10-22-d12-cross-sheet-references/verify.mjs` and its `verification.log`, which pin the commit.
+
+## 2026-10-22 - D-13 batch printing and issue sets proven, 28 to 29 verified
+
+- `D-13 Batch printing and issue sets` was not-assessed after the 2026-10-19 review reset. This is a fresh row-specific acceptance. No defect was found and no code was changed. It is the last of the document rows to be reviewed.
+- Browser proof at desktop 1280x800 and tablet 834x1112: three sheets reordered, two ticked in the reverse of the managed order, the review lists them in managed order with the purpose, a post-review edit makes it stale and disables the export, the issued PDF read with pdf.js has an issue register page then the two sheets in order with the unselected sheet absent, and the recorded issue survives a reload. Zero browser errors; 10 captures, all inspected.
+- Observation: the PDF file name uses the UTC date, so an early-morning Brisbane issue is named with the previous day.
+- Register: moves `D-13` from not-assessed to checked verified, 29 verified / 90 partial / 0 not-assessed at 119 / 375 state coverage, `validation.json` 29, the crosswalk test expects 29 and 0 not-assessed, `public/industry-coverage/*` regenerated.
+- Limits: one combined PDF per issue; text and page-size checks rather than a 100% print; development browser only; tablet is an 834x1112 viewport; synthetic fixture; Jev review remains pending and no Jev approval is claimed.
+- Verified app completion moves from 28 / 375 (7.5%) to 29 / 375 (7.7%).

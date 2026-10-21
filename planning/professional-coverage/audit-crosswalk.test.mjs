@@ -330,18 +330,20 @@ test("document rows without current row-specific evidence stay not-assessed", ()
   assert.equal(documentItems.get("D-12")?.state, "gap");
   assert.equal(documentItems.get("D-12")?.checked, false);
   assert.match(documentItems.get("D-12")?.assessmentText ?? "", /assessed 2026-10-22/);
+  assert.equal(documentItems.get("D-13")?.state, "verified");
+  assert.equal(documentItems.get("D-13")?.checked, true);
   assert.equal(documentItems.get("D-14")?.state, "verified");
   assert.equal(documentItems.get("D-14")?.checked, true);
   assert.equal(documentItems.get("D-15")?.state, "verified");
   assert.equal(documentItems.get("D-15")?.checked, true);
-  for (const id of [...Array.from({ length: 8 }, (_, i) => `D-${String(i + 1).padStart(2, "0")}`).filter((id) => id !== "D-01" && id !== "D-02" && id !== "D-03" && id !== "D-04" && id !== "D-05" && id !== "D-06" && id !== "D-07" && id !== "D-08"), ...Array.from({ length: 6 }, (_, i) => `D-${String(i + 10).padStart(2, "0")}`).filter((id) => id !== "D-11" && id !== "D-12" && id !== "D-14" && id !== "D-15" && id !== "D-10")]) {
+  for (const id of [...Array.from({ length: 8 }, (_, i) => `D-${String(i + 1).padStart(2, "0")}`).filter((id) => id !== "D-01" && id !== "D-02" && id !== "D-03" && id !== "D-04" && id !== "D-05" && id !== "D-06" && id !== "D-07" && id !== "D-08"), ...Array.from({ length: 6 }, (_, i) => `D-${String(i + 10).padStart(2, "0")}`).filter((id) => id !== "D-11" && id !== "D-12" && id !== "D-14" && id !== "D-15" && id !== "D-10" && id !== "D-13")]) {
     const item = documentItems.get(id);
     assert.equal(item?.state, "not-assessed", `${id} must not be reported as a gap without current row-specific evidence`);
     assert.equal(item?.checked, false, `${id} stays unchecked pending fresh acceptance evidence`);
     assert.equal(item?.name, categories.find((category) => category.id === "D")?.items.find((candidate) => candidate.id === id)?.name);
     assert.match(documentItems.get(id)?.assessmentText ?? "", /review reset 2026-10-19/i);
   }
-  assert.ok(reportHtml.includes("1</strong><span>Not assessed</span>"));
+  assert.ok(reportHtml.includes("0</strong><span>Not assessed</span>"));
   assert.doesNotMatch(checklistText, /\*\*D-\d{2} Evidence removed\*\*/);
 });
 
@@ -388,11 +390,11 @@ test("generated A–Z report keeps all rows and displays only reviewed verified 
   const provenanceRow = generatedItems.find((item) => item.id === "T-12");
 
   assert.equal(generatedItems.length, 375);
-  assert.equal(verified.length, 28);
-  assert.deepEqual(checked.map((item) => item.id).sort(), ["B-01", "B-04", "B-07", "B-10", "C-03", "C-09", "C-14", "D-01", "D-02", "D-03", "D-04", "D-05", "D-06", "D-07", "D-08", "D-09", "D-10", "D-14", "D-15", "E-03", "Q-01", "Q-03", "Q-14", "T-01", "T-09", "T-10", "T-13", "X-02"]);
+  assert.equal(verified.length, 29);
+  assert.deepEqual(checked.map((item) => item.id).sort(), ["B-01", "B-04", "B-07", "B-10", "C-03", "C-09", "C-14", "D-01", "D-02", "D-03", "D-04", "D-05", "D-06", "D-07", "D-08", "D-09", "D-10", "D-13", "D-14", "D-15", "E-03", "Q-01", "Q-03", "Q-14", "T-01", "T-09", "T-10", "T-13", "X-02"]);
   assert.ok(checked.every((item) => item.state === "verified"));
-  assert.ok(reportHtml.includes("<strong>28</strong><span>Acceptance rows checked</span>"));
-  assert.ok(reportHtml.includes("<strong>28</strong><span>Rows assessed as verified</span>"));
+  assert.ok(reportHtml.includes("<strong>29</strong><span>Acceptance rows checked</span>"));
+  assert.ok(reportHtml.includes("<strong>29</strong><span>Rows assessed as verified</span>"));
   const plannedRow = generatedItems.find((item) => item.id === "Q-05");
   assert.equal(plannedRow?.state, "planned");
   assert.equal(plannedRow?.checked, false);
@@ -411,7 +413,7 @@ test("generated A–Z report keeps all rows and displays only reviewed verified 
   const z12 = generatedItems.find((item) => item.id === "Z-12");
   assert.equal(z12?.checked, false, "Z-12 stays open until its row-specific acceptance passes");
   assert.equal(z12?.state, "partial", "Z-12 has a named remaining acceptance boundary");
-  assert.equal(validation.verifiedRequirements, 28);
+  assert.equal(validation.verifiedRequirements, 29);
   assert.equal(generated.categories.some((category) => category.items.some((item) => item.id === "F-15")), false);
   assert.match(checklistText, /XRAY\.EXT\.001 \(legacy alias F-15\).*outside the A–Z requirement count and status totals/i);
   const reconciliationRow = generatedItems.find((item) => item.id === "T-13");
