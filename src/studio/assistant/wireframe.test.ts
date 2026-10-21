@@ -108,14 +108,14 @@ test("structure tool is a static, permission-free reference that lists wireframe
 test("source building tool validates its query, binds to the project and forwards to the reader", async () => {
   const f = fixture(), id = f.state.job.id;
   assert.equal((await f.execute("read_source_building", { expectedJobId: id, building: "not-in-catalog" })).isError, true);
-  assert.equal((await f.execute("read_source_building", { expectedJobId: "other", building: "fixture" })).isError, true);
+  assert.equal((await f.execute("read_source_building", { expectedJobId: "other", building: "ruffles" })).isError, true);
   assert.equal(f.queries.length, 0);
-  const result = await f.execute("read_source_building", { expectedJobId: id, building: "fixture", floor: "ground", category: "wall", limit: 5 });
-  assert.equal(result.isError, undefined); assert.deepEqual(f.queries[0], { expectedJobId: id, building: "fixture", floor: "ground", category: "wall", limit: 5 });
+  const result = await f.execute("read_source_building", { expectedJobId: id, building: "ruffles", floor: "ground", category: "wall", limit: 5 });
+  assert.equal(result.isError, undefined); assert.deepEqual(f.queries[0], { expectedJobId: id, building: "ruffles", floor: "ground", category: "wall", limit: 5 });
   f.port.sourceBuilding = async () => { f.state.job = createDefaultJob(); return { leaked: true }; };
-  assert.equal((await f.execute("read_source_building", { expectedJobId: id, building: "fixture" })).isError, true);
+  assert.equal((await f.execute("read_source_building", { expectedJobId: id, building: "ruffles" })).isError, true);
   delete f.port.sourceBuilding;
-  assert.match(message(await f.execute("read_source_building", { expectedJobId: f.state.job.id, building: "fixture" })), /unavailable/);
+  assert.match(message(await f.execute("read_source_building", { expectedJobId: f.state.job.id, building: "ruffles" })), /unavailable/);
 });
 
 const scene = {
@@ -148,5 +148,5 @@ test("source building summary filters by storey and category, omits meshes and k
   assert.equal(limited.returned, 1); assert.equal(limited.matched, 3);
   assert.throws(() => summariseSourceBuilding(loaded, { building: "ruffles", floor: "penthouse" }), /Unknown storey/);
   assert.throws(() => sourceBuildingQuerySchema.parse({ expectedJobId: "j", building: "ruffles", limit: 0 }));
-  assert.equal(WORKBENCH_STRUCTURE.sourceBuilding.catalog.length, 4);
+  assert.equal(WORKBENCH_STRUCTURE.sourceBuilding.catalog.length, 3);
 });
