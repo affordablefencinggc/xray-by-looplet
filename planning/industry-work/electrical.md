@@ -1,0 +1,37 @@
+# Electrical work: N-01 to N-03 (launch scope, 2026-10-22)
+
+Authorization: Daniel's launch scope of 2026-10-22 ("residential. commercial. architecture. engineering, electrical") brings category N back from POST-V1-BACKLOG. Lane: Chat 3 (new engines), orchestrated by session xray-engine-b0.
+Branch: `codex/automatic-live-plan-trace-20261017`. Nothing committed yet.
+
+All results are draft arithmetic over supplied records. They are never verified takeoff, cable selection, protection design, or compliance with a wiring standard. The register still requires a validated solver or licensed adapter plus qualified review before any N row can be called verified.
+
+Scope: `src/studio/industries/electrical/**`, `scripts/src-test-files.json` (suites registered) and this file only. No shared schema, UI, persistence or dependency changes.
+
+## SC-01 Circuit identity across registry, drawings and schedules [implemented; integration open]
+- [x] `circuitRegistry.ts`: exact-id matching, reports duplicate ids, duplicate references, unknown circuits, board mismatches, circuits missing from every drawing or schedule. Case differences are different circuits.
+- [x] 7 tests. Break-on-purpose: removing the board-mismatch comparison turned the board-mismatch test red.
+
+## SC-02 Load schedule [implemented; integration open]
+- [x] `loadSchedule.ts`: connected kW per board, demand only where every load has a supplied diversity factor (otherwise null, never zero), reconciliation against declared board totals, duplicate circuits counted once and reported. No rounding; any caller that rounds demand must round up.
+- [x] 8 tests. The first break-on-purpose attempt stayed green, which exposed a test gap (a missing factor followed by a load with a factor). That case is now covered and the break turns it red.
+
+## SC-03 Voltage drop [implemented; integration open]
+- [x] `voltageDrop.ts`: drop = mV/A·m x current x length / 1000 from supplied operands, percent of nominal voltage, comparison with the user's own limit (equal is within). Excludes cable selection, current-carrying capacity, temperature correction, grouping, fault loop impedance and start-up current.
+- [x] 5 tests. Changing `<=` to `<` turned the at-limit test red. A first draft carried an overflow guard that cannot trigger with operands capped at MAX_SAFE_INTEGER; it was removed rather than kept as dead code.
+
+## SC-04 Board schedule, way mapping and spare ways (supports N-07) [implemented; integration open]
+- [x] `boardSchedule.ts`: circuit-to-way mapping per board; reports way out of range, a way used twice, a circuit on several ways or boards, unknown and duplicate boards; lists spare way numbers. Sets no minimum spare capacity.
+- [x] 7 tests. Break-on-purpose: removing the range check turned the out-of-range test red.
+
+## Evidence so far
+Targeted run: 27 tests across the four suites pass. `npx tsc --noEmit` clean. `node scripts/run-src-tests.mjs` passes in every shard (one shard reports 406 of 407 passing with 0 failures, so one test is skipped or todo; not investigated). `npm run build` and browser proof not yet run.
+
+## Open before any row tick
+- No UI, assistant tool or persistence wiring exists; these are pure functions only.
+- No source-binding adapter that revalidates source revision, calibration and evidence identity.
+- No qualified electrical review, and no jurisdiction or standard is encoded.
+- N-01 also needs an actual drawn single-line diagram, which is not started.
+- No electrical industry spec exists yet in `planning/industry-specs/` (template drafted, validator exists).
+
+## Next slices
+N-08 containment route lengths feeding SC-03, then the adapter that joins SC-01 to SC-04 (a circuit on a board way must exist in the registry) and the electrical industry spec.
