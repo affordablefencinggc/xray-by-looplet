@@ -1,0 +1,315 @@
+{
+  "schema": "xray.d04.impact-preview/v1",
+  "baseUrl": "http://127.0.0.1:8080/",
+  "startedAt": "2026-10-21T16:57:47.479Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "dc4657b6a95009dad5b578813b3a3fd184a9d0ca",
+    "srcChanges": ""
+  },
+  "fixture": {
+    "name": "Synthetic-D04-Plan.pdf",
+    "bytes": 4299,
+    "sha256": "775fc67cf55e0e43073aa76237a70145403d30cad1e8e3403536f10a18396045",
+    "pages": 3,
+    "note": "the D-14 synthetic three-page plan, reused unchanged"
+  },
+  "input": "Playwright page.mouse and locator clicks (CDP input, pointerType mouse); no touch tap",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "dependent-work-created",
+          "pass": true,
+          "runs": [
+            {
+              "sheet": 0,
+              "lengthM": 3.951432801093955
+            }
+          ],
+          "calibrationLocked": true
+        },
+        {
+          "id": "preview-lists-dependents",
+          "pass": true,
+          "impact": {
+            "Calibrations retained": 1,
+            "Measured traces retained": 1,
+            "Located items retained": 0,
+            "Annotations retained": 0,
+            "Linked photos retained": 0,
+            "Saved views retained": 1
+          },
+          "unchangedWhileOpen": true
+        },
+        {
+          "id": "cancel-changes-nothing",
+          "pass": true,
+          "lifecycleSha256": "27b76ddcc677807886137b15339201d65bb1539c52f2c65da21979684f0ebc87"
+        },
+        {
+          "id": "preview-is-per-sheet",
+          "pass": true,
+          "impact": {
+            "Calibrations retained": 0,
+            "Measured traces retained": 0,
+            "Located items retained": 0,
+            "Annotations retained": 0,
+            "Linked photos retained": 0,
+            "Saved views retained": 0
+          }
+        },
+        {
+          "id": "confirm-archives-and-keeps-work",
+          "pass": true,
+          "runs": [
+            {
+              "sheet": 0,
+              "lengthM": 3.951432801093955
+            }
+          ],
+          "archivedCount": 1
+        },
+        {
+          "id": "reload",
+          "pass": true,
+          "lifecycleSha256": "236f9e5e123d4a153405f6aa4e7d0f0e435845f10fe088d6833baa8f18162121",
+          "runs": [
+            {
+              "sheet": 0,
+              "lengthM": 3.951432801093955
+            }
+          ]
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/desktop-1280x800/01-sheet-register.png",
+          "label": "Sheet register with three active sheets, page 1 carrying work",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 80686,
+          "sha256": "9a65679b866d626803dbcc653bdf4db1e91f8cf5266fe9527cb9d7049b8695a3",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/02-preview-page-1.png",
+          "label": "Archive review for page 1 listing 1 calibration, 1 measured trace and 1 saved view",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 77085,
+          "sha256": "544adc0611e54a165d308b9699ea23dcf535f398eeb5d563be09860c153a73e3",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/03-after-cancel.png",
+          "label": "After Cancel the register is unchanged",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 80686,
+          "sha256": "9a65679b866d626803dbcc653bdf4db1e91f8cf5266fe9527cb9d7049b8695a3",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/04-preview-page-2-empty.png",
+          "label": "Archive review for page 2 shows no dependents",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 79261,
+          "sha256": "f4c584021f1c447a665053faddecccbe99df7002a01f8bda75906075b76e83f3",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/05-archived-list.png",
+          "label": "Page 1 archived; its saved view and original page number are kept",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 83627,
+          "sha256": "913425e39c5ab2b19ef336d7f37e8bc9fb402d3dbdf85843d2066bdc230ead65",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/06-after-reload.png",
+          "label": "After reload two sheets are active and the run is intact",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 80278,
+          "sha256": "3d327e19f215c8cb17849e76ccad0a9ee696c96709694113c8c6a09249935930",
+          "width": 1280,
+          "height": 800
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "dependent-work-created",
+          "pass": true,
+          "runs": [
+            {
+              "sheet": 0,
+              "lengthM": 4.180965517241379
+            }
+          ],
+          "calibrationLocked": true
+        },
+        {
+          "id": "preview-lists-dependents",
+          "pass": true,
+          "impact": {
+            "Calibrations retained": 1,
+            "Measured traces retained": 1,
+            "Located items retained": 0,
+            "Annotations retained": 0,
+            "Linked photos retained": 0,
+            "Saved views retained": 1
+          },
+          "unchangedWhileOpen": true
+        },
+        {
+          "id": "cancel-changes-nothing",
+          "pass": true,
+          "lifecycleSha256": "9944a204c59206e39733bfb888e8a4b19513f7a410e3096b624c6f3d2d42a91b"
+        },
+        {
+          "id": "preview-is-per-sheet",
+          "pass": true,
+          "impact": {
+            "Calibrations retained": 0,
+            "Measured traces retained": 0,
+            "Located items retained": 0,
+            "Annotations retained": 0,
+            "Linked photos retained": 0,
+            "Saved views retained": 0
+          }
+        },
+        {
+          "id": "confirm-archives-and-keeps-work",
+          "pass": true,
+          "runs": [
+            {
+              "sheet": 0,
+              "lengthM": 4.180965517241379
+            }
+          ],
+          "archivedCount": 1
+        },
+        {
+          "id": "reload",
+          "pass": true,
+          "lifecycleSha256": "e6b3bc98c886087e1499888ae88e8eae5bf8af101f6495c35ac42598f547eaf4",
+          "runs": [
+            {
+              "sheet": 0,
+              "lengthM": 4.180965517241379
+            }
+          ]
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/tablet-834x1112/01-sheet-register.png",
+          "label": "Sheet register with three active sheets, page 1 carrying work",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 88601,
+          "sha256": "a2459461545173cdcf502a537729aaf5ac82627d9eb77134ba8f0555355e958c",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/02-preview-page-1.png",
+          "label": "Archive review for page 1 listing 1 calibration, 1 measured trace and 1 saved view",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 86077,
+          "sha256": "57935309f8bd135745ba724aa62cbb5d8029fbd926660655a572c3e0d3aa977f",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/03-after-cancel.png",
+          "label": "After Cancel the register is unchanged",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 88601,
+          "sha256": "a2459461545173cdcf502a537729aaf5ac82627d9eb77134ba8f0555355e958c",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/04-preview-page-2-empty.png",
+          "label": "Archive review for page 2 shows no dependents",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 91985,
+          "sha256": "0c9d5ed7c85fa5b2935913dde9204f9d75f54db8aeee36911bdf8c8333d4b932",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/05-archived-list.png",
+          "label": "Page 1 archived; its saved view and original page number are kept",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 92287,
+          "sha256": "d0b5807fd3f700659e05e90a17e0d06ed5d458492eeeaf18c37d0ad245f42a42",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/06-after-reload.png",
+          "label": "After reload two sheets are active and the run is intact",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 87220,
+          "sha256": "38ce39035766d51c23afa6b7ab78c805782ce019a374de73afe1ee0b36c30121",
+          "width": 834,
+          "height": 1112
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "finishedAt": "2026-10-21T16:58:22.946Z"
+}

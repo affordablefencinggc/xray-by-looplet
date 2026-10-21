@@ -1473,3 +1473,12 @@ At the T-09 checkpoint, before D-02 was reassessed, the regenerated A–Z record
 - Limits: identity read from stored design; development browser only; tablet is an 834x1112 viewport; synthetic demonstration fixture; Jev review remains pending and no Jev approval is claimed.
 - Verified app completion moves from 21 / 375 (5.6%) to 22 / 375 (5.9%).
 - Proof commit: `1bfed4165bba3854293993ab9f03f215246c96cb` (the H1 proof/tick commit). The H2 addendum adds `proof/growth/2026-10-22-d03-add-duplicate-sheets/verify.mjs` and its `verification.log`, which pin the commit.
+
+## 2026-10-22 - D-04 remove with impact preview proven, 22 to 23 verified
+
+- `D-04 Remove with impact preview` was not-assessed after the 2026-10-19 review reset. This is a fresh row-specific acceptance.
+- Code/test commit `dc4657b6` (`fix(d04): archive review lists only calibration work, not the blank per-page record`): import creates a blank calibration record per page and `sheetArchiveImpact` counted it, so an uncalibrated page showed "Calibrations retained: 1". Now only a locked scale, a candidate or a page rotation counts. The new test in `sheetLifecycle.test.ts` fails (1 for 0) without the filter; sheet suites 21/21; `npx tsc --noEmit` exit 0; full `node scripts/run-src-tests.mjs` exit 0.
+- Browser proof at desktop 1280x800 and tablet 834x1112 with a real mouse-made calibration, run and saved view: the archive review lists 1 calibration, 1 measured trace and 1 saved view and changes nothing while open; Cancel is byte-identical; a page with no work lists zeros; confirming archives the page and retains the run and view; the archive survives a reload. Zero browser errors; 12 captures, all inspected.
+- Register: moves `D-04` from not-assessed to checked verified, 23 verified / 90 partial / 8 not-assessed at 113 / 375 state coverage, `validation.json` 23, the crosswalk test expects 23 and 8 not-assessed, `public/industry-coverage/*` regenerated.
+- Limits: photos, items and annotations covered by unit test only; development browser only; tablet is an 834x1112 viewport; synthetic fixture; Jev review remains pending and no Jev approval is claimed.
+- Verified app completion moves from 22 / 375 (5.9%) to 23 / 375 (6.1%).
