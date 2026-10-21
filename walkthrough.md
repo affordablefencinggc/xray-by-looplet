@@ -1491,3 +1491,4 @@ At the T-09 checkpoint, before D-02 was reassessed, the regenerated A–Z record
 - Register: moves `D-05` from not-assessed to checked verified, 24 verified / 90 partial / 7 not-assessed at 114 / 375 state coverage, `validation.json` 24, the crosswalk test expects 24 and 7 not-assessed, `public/industry-coverage/*` regenerated.
 - Limits: linked photos and located items not created in the browser; development browser only; tablet is an 834x1112 viewport; synthetic fixture; Jev review remains pending and no Jev approval is claimed.
 - Verified app completion moves from 23 / 375 (6.1%) to 24 / 375 (6.4%).
+- Proof commit: `4622e907ebf4597a64c3cdac9669b5f4b9ebba62` (the H1 proof/tick commit). The H2 addendum adds `proof/growth/2026-10-22-d05-restore-removed-sheets/verify.mjs` and its `verification.log`, which pin the commit.
