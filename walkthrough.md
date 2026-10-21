@@ -1464,3 +1464,11 @@ At the T-09 checkpoint, before D-02 was reassessed, the regenerated A–Z record
 - Limits: PDF only; two files and six pages; development browser only, no production, native or hardware claim; the tablet is an 834x1112 viewport; synthetic fixture only; Jev review remains pending and no Jev approval is claimed.
 - Verified app completion moves from 20 / 375 (5.3%) to 21 / 375 (5.6%).
 - Proof commit: `2b6c9949a80e68284e5322186d1c44274a346172` (the H1 proof/tick commit). The H2 addendum adds `proof/growth/2026-10-22-d01-multipage-import/verify.mjs` and its `verification.log`, which pin the commit.
+
+## 2026-10-22 - D-03 add and duplicate sheets proven, 21 to 22 verified
+
+- `D-03 Add and duplicate drawing sheets` was not-assessed after the 2026-10-19 review reset. This is a fresh row-specific acceptance. No defect was found and no code was changed.
+- Browser proof at desktop 1280x800 and tablet 834x1112 with real clicks and keyboard input: Add drawing sheet and Duplicate sheet each create a sheet with a new id, a unique number and new viewport ids (the copy keeps the source's viewport geometry); editing the copy's name, paper and scale leaves the source sheet byte-identical in storage; the stored set is identical after a reload. Zero browser errors; 10 captures, all inspected.
+- Register: moves `D-03` from not-assessed to checked verified, 22 verified / 90 partial / 9 not-assessed at 112 / 375 state coverage, `validation.json` 22, crosswalk test expects 22 and 9 not-assessed, `public/industry-coverage/*` regenerated.
+- Limits: identity read from stored design; development browser only; tablet is an 834x1112 viewport; synthetic demonstration fixture; Jev review remains pending and no Jev approval is claimed.
+- Verified app completion moves from 21 / 375 (5.6%) to 22 / 375 (5.9%).

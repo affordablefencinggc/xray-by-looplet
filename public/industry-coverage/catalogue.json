@@ -636,12 +636,18 @@
           "id": "D-03",
           "name": "Add and duplicate drawing sheets",
           "acceptance": "New sheet receives an independent identity and layout",
-          "state": "not-assessed",
+          "state": "verified",
           "delivery": "open",
-          "evidence": [],
-          "code": [],
-          "checked": false,
-          "assessmentText": "State: not-assessed (review reset 2026-10-19)."
+          "evidence": [
+            "proof/growth/2026-10-22-d03-add-duplicate-sheets/steps/D-03.md"
+          ],
+          "code": [
+            "src/studio/architect/authoredSheetSet.ts",
+            "src/studio/architect/ArchitectSheets.tsx",
+            "src/studio/architect/authoredSheetSet.test.ts"
+          ],
+          "checked": true,
+          "assessmentText": "State: verified (reviewed 2026-10-22, live dev browser on DANIELS; Jev review pending). The fresh review found no defect and made no code change. At desktop 1280x800 and tablet 834x1112 with real clicks and keyboard input, Add drawing sheet turned the implicit legacy sheet into a stored set of two with a new sheet id, number and viewport id; Duplicate sheet produced \"Drawing sheet 2 copy\" with a new sheet id, a new number, every viewport on a new id and the same geometry; renaming the copy and changing its paper size and scale left the source sheet byte-identical in storage; and the whole set was identical after a reload. Zero browser errors; 10 captures, all inspected. Code: `src/studio/architect/authoredSheetSet.ts`; `src/studio/architect/ArchitectSheets.tsx`; `src/studio/architect/authoredSheetSet.test.ts`. Proof: `proof/growth/2026-10-22-d03-add-duplicate-sheets/steps/D-03.md`. Identity is read from the stored design, not the UI. No production, native or customer-data claim."
         },
         {
           "id": "D-04",
@@ -9564,5 +9570,5 @@
       }
     ]
   },
-  "revision": "30910c5c9651d6c1"
+  "revision": "7f32165e3d7aba92"
 }
