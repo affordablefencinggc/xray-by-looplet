@@ -8,7 +8,7 @@ Continue the X-Ray by Looplet A-Z verification on C:\repos\xray-engine.
 
 REPO STATE
 - Branch: codex/automatic-live-plan-trace-20261017
-- HEAD: f0d9a534 "chore(ledger): commit the register and master-plan working state"
+- HEAD: the tip of this branch. The state below was measured at f0d9a534 "chore(ledger): commit the register and master-plan working state"; this handover file is committed on top of it, so the branch tip is one commit ahead of that hash.
 - Pushed and in sync with github/affordablefencinggc/xray-by-looplet-claude-work.git (fast-forward, no force). Remote tip == local HEAD.
 - Working tree clean: 0 modified, 0 staged, 0 untracked. git fsck clean, .git 889 MB, 0 loose objects.
 - Dev preview: http://127.0.0.1:8080/ (npm run dev; restart it if it is not responding).
