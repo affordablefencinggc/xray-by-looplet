@@ -1,0 +1,117 @@
+$ git rev-parse HEAD
+3819ee2785bda428c6d44e45896065a1c934bafa
+$ git status --porcelain -- src
+(clean)
+$ node proof/growth/2026-10-21-c09-connected-geometry/verify.mjs
+started: 2026-10-21T10:19:38.586Z
+finished: 2026-10-21T10:19:41.965Z
+exit: 0
+
+[stdout]
+{
+  "result": "PASS",
+  "checks": 19,
+  "failures": 0,
+  "source": {
+    "codeCommit": "bb796bd1efa4966063a2982d2c31c6f5b6e639a0",
+    "codeSubject": "test(c09): assert connected precision geometry and refusals",
+    "proofCommit": "3819ee2785bda428c6d44e45896065a1c934bafa",
+    "proofSubject": "proof(c09): tick connected precision geometry with browser evidence"
+  },
+  "fixture": {
+    "bytes": 2499,
+    "sha256": "ed8a7c869458725112449851916f94b8395b085d3939979e295f7b47a611cc3b"
+  },
+  "browser": {
+    "runs": 2,
+    "screenshots": 4,
+    "errors": 0,
+    "channel": "chromium",
+    "version": "151.0.7922.34"
+  },
+  "register": {
+    "verified": 16,
+    "partial": 92,
+    "checked": 16,
+    "coverage": "108 / 375",
+    "completion": "16 / 375 (4.3%)"
+  },
+  "checksList": [
+    {
+      "id": "code-commit-test-only",
+      "pass": true
+    },
+    {
+      "id": "proof-commit-scope",
+      "pass": true
+    },
+    {
+      "id": "source-blobs",
+      "pass": true
+    },
+    {
+      "id": "h0-architect-tests-log",
+      "pass": true
+    },
+    {
+      "id": "h0-typecheck-and-build-log",
+      "pass": true
+    },
+    {
+      "id": "h1-coverage-log",
+      "pass": true
+    },
+    {
+      "id": "evidence-envelope",
+      "pass": true
+    },
+    {
+      "id": "browser-runs",
+      "pass": true
+    },
+    {
+      "id": "viewports-and-scroll",
+      "pass": true
+    },
+    {
+      "id": "screenshots",
+      "pass": true
+    },
+    {
+      "id": "browser-log",
+      "pass": true
+    },
+    {
+      "id": "harness-integrity",
+      "pass": true
+    },
+    {
+      "id": "h1-proof-record",
+      "pass": true
+    },
+    {
+      "id": "h1-checklist-row",
+      "pass": true
+    },
+    {
+      "id": "checklist-counts",
+      "pass": true
+    },
+    {
+      "id": "generated-register",
+      "pass": true
+    },
+    {
+      "id": "h1-walkthrough-and-addendum",
+      "pass": true
+    },
+    {
+      "id": "addendum-scope",
+      "pass": true
+    },
+    {
+      "id": "ascii-and-synthetic",
+      "pass": true
+    }
+  ]
+}
