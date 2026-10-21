@@ -8,6 +8,8 @@ import { assertTraceable } from './evidence-paths.mjs';
 import { auditCrosswalk, auditReferenceIndex, validateAuditCrosswalk } from './audit-crosswalk.mjs';
 import { xrayExtensions } from './extensions.mjs';
 import { industryWorkflowRegistry } from '../industry-work/workflows.mjs';
+import { execFileSync } from 'node:child_process';
+import { rows as countdownRows, baselineVerified, countdown, etaDays, etaDate, WINDOW_DAYS } from '../../scripts/build-countdown-lib.mjs';
 
 const root=resolve(import.meta.dirname,'../..');
 const out=resolve(root,'public/industry-coverage');
@@ -296,6 +298,26 @@ const htmlWithState=htmlWithAnchors.replace(/<article id="requirement-([^\"]+)" 
 });
 if(rowsWithState!==items.length)throw Error('Could not annotate every A–Z requirement row with its reviewed state');
 const stateGuide=`<section class="status-guide" aria-labelledby="status-guide-title"><h2 id="status-guide-title">How to read this register</h2><p><strong>This is a product capability roadmap, not a test report saying existing screens have failed.</strong> It contains ${items.length} target requirements. A gap means the capability is not implemented; planned means a named implementation plan and acceptance target exist but no behavior is implemented yet; partial means some behavior exists but the full acceptance test is still open.</p><div class="state-counts" aria-label="Requirement counts by assessment state">${stateDefinitions.map(state=>`<div class="state-count" data-state="${state.id}"><div><strong>${stateCounts[state.id]}</strong><span>${state.label}</span></div><small>${state.description}</small></div>`).join('')}</div><p><span class="deferred-flag">Post-V1 backlog</span> ${deferredCount} rows are explicitly deferred in their assessment notes. They stay visible for planning and are not current v1 acceptance targets. Only ${checkedCount} rows currently have their full acceptance check recorded.</p></section>`;
+// Same register and rate as the CLAUDE.md countdown, so the public page and the handover agree.
+const countdownSection=(()=>{
+  if(!reviewed)return '';
+  const current=countdownRows(readFileSync(checklistPath,'utf8'));
+  if(current.length!==items.length)throw Error(`Countdown parsed ${current.length} register rows, catalogue has ${items.length}`);
+  let base,rateNote;
+  try{base=baselineVerified((...args)=>execFileSync('git',args,{cwd:root,encoding:'utf8',maxBuffer:64<<20}));}
+  catch{base=null;rateNote='The rate could not be measured because git history was unavailable when this page was generated.';}
+  const c=countdown(current,base);
+  rateNote??=c.closedInWindow===null?'The rate could not be measured: no register commit is older than the window.':`${c.closedInWindow} rows verified in the last ${WINDOW_DAYS} days, ${c.perDay.toFixed(2)} rows a day in calendar time.`;
+  const eta=pool=>etaDate(etaDays(pool,c.perDay))??'unknown';
+  const measured=new Date().toLocaleDateString('en-AU',{timeZone:'Australia/Brisbane',dateStyle:'medium'});
+  const pools=[
+    ['Proof work (not assessed or partial)',c.proofPool,'about '+eta(c.proofPool)],
+    ['Build work (gap, planned or failed)',c.buildPool,'about '+eta(c.buildPool)+', a lower bound because these rows need features, not proof'],
+    ['In progress',c.inProgress,'counted in the total'],
+    ['Dependency-blocked',c.blocked,'no estimate until an account service or credential is chosen'],
+  ];
+  return `<section class="countdown" aria-labelledby="countdown-title"><h2 id="countdown-title">Rows left</h2><p><strong>${c.remaining} of ${c.total} rows to go</strong> (${c.verified} verified, ${(c.verified/c.total*100).toFixed(1)}% complete). At the measured rate everything clears about ${esc(eta(c.remaining))}, a lower bound.</p><div class="tablewrap"><table><thead><tr><th>Pool</th><th>Rows</th><th>Estimate at the measured rate</th></tr></thead><tbody>${pools.map(([name,n,note])=>`<tr><td>${esc(name)}</td><td>${n}</td><td>${esc(note)}</td></tr>`).join('')}</tbody></table></div><p class="muted">Measured ${esc(measured)} (Brisbane). ${esc(rateNote)} An estimate, not a delivery date.</p></section>`;
+})();
 const stateFilter=`<label>Assessment state<select id="status"><option value="">All states</option>${stateDefinitions.map(state=>`<option value="${state.id}">${state.label} (${stateCounts[state.id]})</option>`).join('')}</select></label>`;
 const clarityCss=`.status-guide{background:#fffefa;border:1px solid #d4dbd2;border-radius:5px;padding:20px 22px}.status-guide>p{max-width:110ch}.state-counts{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:10px;margin:16px 0}.state-count{min-height:86px;padding:12px;border:1px solid #d4dbd2;border-radius:5px;background:#f8f7f1}.state-count[data-state="verified"]{background:#e7f1e9;border-color:#91b99c}.state-count[data-state="partial"]{background:#fff3d7;border-color:#d8bb75}.state-count[data-state="planned"]{background:#eef1e3;border-color:#aebd77}.state-count[data-state="gap"]{background:#f2e9e3;border-color:#c8a996}.state-count[data-state="failed"]{background:#f7e6e4;border-color:#d9a5a0}.state-count[data-state="dependency-blocked"]{background:#e8edf3;border-color:#aebccc}.state-count[data-state="in-progress"]{background:#e8f1f4;border-color:#a1c5d0}.state-count[data-state="not-assessed"]{background:#f4f2ec;border-color:#cfc9ba}.state-count>div{display:flex;align-items:baseline;gap:8px}.state-count strong{font-size:22px;font-weight:600}.state-count span{font-weight:650}.state-count small{display:block;margin-top:3px;color:#5e7067;font-size:12px}.requirement[data-state="verified"] .state{background:#e7f1e9;border-color:#91b99c}.requirement[data-state="partial"] .state{background:#fff3d7;border-color:#d8bb75}.requirement[data-state="planned"] .state{background:#eef1e3;border-color:#aebd77}.requirement[data-state="gap"] .state{background:#f2e9e3;border-color:#c8a996}.requirement[data-state="dependency-blocked"] .state{background:#e8edf3;border-color:#aebccc}.requirement[data-state="failed"] .state{background:#f7e6e4;border-color:#d9a5a0}.requirement[data-state="in-progress"] .state{background:#e8f1f4;border-color:#a1c5d0}.requirement[data-deferred="true"] .state::after{content:"Post-V1 backlog";display:block;margin-top:3px;font-size:10px;font-weight:600;color:#53656e}.deferred-flag{display:inline-block;padding:2px 7px;border:1px solid #aebccc;border-radius:10px;background:#e8edf3;color:#31434b;font-size:11px;font-weight:650;white-space:nowrap}@media(max-width:650px){.status-guide{padding:16px}.state-counts{grid-template-columns:repeat(2,minmax(0,1fr))}.toolbar label{min-width:145px}}`;
 const touchTargetCss='.toolbar input,.toolbar select{min-height:44px}';
@@ -303,7 +325,7 @@ const workflowCss=`.workflow-map{margin:18px 0 22px;padding:20px;background:#fff
 const workflowSection=`<section id="industry-work-map" class="workflow-map" aria-labelledby="industry-work-map-title"><h2 id="industry-work-map-title">Industry work map</h2><p>Choose an industry or search an exact industry, stage, action, setting, tool, evidence, A–Z requirement or separate X-Ray extension ID. Each result keeps its scope, research basis and proof state together. This map is a planning record: it does not claim the listed product actions are implemented or that mapped A–Z rows have passed.</p><p id="workflow-status" class="workflow-status" role="status" aria-live="polite">Select an industry, or search an exact ID such as RBL.STG.009, RBL.SET.008, XRAY.EXT.001 or its legacy alias F-15.</p><div id="workflow-results"><div class="workflow-empty">No industry selected. Search any registered ID to locate its scoped work topic.</div></div></section>`;
 let htmlWithClarity=htmlWithState
   .replace('</style>',clarityCss+touchTargetCss+workflowCss+'</style>')
-  .replace('<section><h2>What the current audit has found</h2>',stateGuide+'<section><h2>What the current audit has found</h2>')
+  .replace('<section><h2>What the current audit has found</h2>',countdownSection+stateGuide+'<section><h2>What the current audit has found</h2>')
   .replace('<button id="reset"',stateFilter+'<button id="reset"')
   .replace('<p id="results" role="status" aria-live="polite"></p>','<p id="results" role="status" aria-live="polite"></p>'+workflowSection)
   .replace('<h2>Find a requirement</h2>','<h2>Find an A–Z requirement or an industry task</h2>')
