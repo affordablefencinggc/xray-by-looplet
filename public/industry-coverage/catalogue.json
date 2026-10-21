@@ -938,12 +938,19 @@
           "id": "E-05",
           "name": "Unit and pack normalization",
           "acceptance": "Each/metre/square-metre/pack conversion shows its dimensional basis",
-          "state": "gap",
+          "state": "verified",
           "delivery": "open",
-          "evidence": [],
-          "code": [],
-          "checked": false,
-          "assessmentText": "State: gap (assessed 2026-09-10). Unit is free text carried through from the source workbook. There is no unit or pack normalisation and no dimensional basis display, so the row cannot be assessed. [section 03]"
+          "evidence": [
+            "proof/growth/2026-10-22-e05-unit-pack-normalization/steps/E-05.md"
+          ],
+          "code": [
+            "src/studio/pricing/unitNormalization.ts",
+            "src/studio/pricing/unitNormalization.test.ts",
+            "src/studio/pricing/PriceBookPanel.tsx",
+            "src/studio/pricing/priceBooks.css"
+          ],
+          "checked": true,
+          "assessmentText": "State: verified (reviewed by Claude 2026-10-22, live dev browser on DANIELS; Jev review pending). The conversion engine landed earlier (checkpoint dimensional-pack-normalization, b76b3916) but the row was never proven in the running app. A synthetic material register is committed through the store and mapped to a synthetic supplier book in the real Estimate tab. Linear metres against a per-metre rate show their basis (1 lm = 1 m; 1 m = 1 m; 16 lm x 1 m/lm / 1 m/m = 16 m); an each quantity against a per-metre rate fails closed (Cannot convert each materials to length supplier rates, Save disabled); a pack rate demands explicit pack contents and whole-pack rounding up (13 ea at 5 each per pack = 2.6 pack -> 3 pack). The priced worksheet shows 16 m x 8.40 = AUD 134.40 and 3 pack x 120.00 = AUD 360.00 (subtotal AUD 494.40), the same mapping and basis survive a reload, and the exported CSV carries the same basis text. Code commit `49170190`. Code: `src/studio/pricing/unitNormalization.ts`; `src/studio/pricing/unitNormalization.test.ts`; `src/studio/pricing/PriceBookPanel.tsx`; `src/studio/pricing/priceBooks.css`. Proof: `proof/growth/2026-10-22-e05-unit-pack-normalization/steps/E-05.md`. Earlier assessment (gap, 2026-09-10): Unit is free text carried through from the source workbook. There is no unit or pack normalisation and no dimensional basis display, so the row cannot be assessed. No production, native or customer-data claim. [section 03]"
         },
         {
           "id": "E-06",
@@ -9635,5 +9642,5 @@
       }
     ]
   },
-  "revision": "f0b588c1c2d18f87"
+  "revision": "896df75ba5ab3d03"
 }
