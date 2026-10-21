@@ -1,0 +1,108 @@
+{
+  "schema": "xray.e14.cost-control/v1",
+  "baseUrl": "http://127.0.0.1:8080/",
+  "startedAt": "2026-10-21T22:47:22.714Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "aud": {
+      "path": "proof/growth/2026-10-22-e14-cost-control/fixtures/e14-aud.csv",
+      "sha256": "4a3bc663ec0730a70cc028b1e34e5c8ac4d7a28dcc2f8dd1766aeba1169eaecc"
+    }
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "jobId": "job-8ee839c3-96eb-46dd-8950-72f4b095cfe2",
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "jobId": "job-f4dab202-75cd-4df8-9201-33a97f1c357a",
+      "browserErrors": []
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "original 1100.00 + approved 200.00 = 1300.00; cost to date 450.00; cost to complete 850.00",
+      "file": "runs/desktop-1280x800/01-approved-variation-and-cost.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 130310,
+      "sha256": "53443c9b0f7a65f93baaa776e72d20c8b6076a79a6c071b87dc9b5b5e3d5d61e"
+    },
+    {
+      "kind": "approved credit, rejected variation and costs persist after a reload; the quote is unchanged",
+      "file": "runs/desktop-1280x800/02-after-reload.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 127967,
+      "sha256": "774db02a782b1cb63c5ce953f59315f0f994d1dc741272d675282c8010d9a93b"
+    },
+    {
+      "kind": "cost to date 1450.00 above the approved 1250.00 gives cost to complete -200.00 with a warning",
+      "file": "runs/desktop-1280x800/03-overrun-flagged.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 130435,
+      "sha256": "3f596feb3271dcb39ee8a1f0a78a0a801a91d120a32d24d6e4a07f4a7e4173d0"
+    },
+    {
+      "kind": "original 1100.00 + approved 200.00 = 1300.00; cost to date 450.00; cost to complete 850.00",
+      "file": "runs/tablet-834x1112/01-approved-variation-and-cost.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 103272,
+      "sha256": "3be848af1c5fc007c54400f1bb62829491e993d70bf5adb00edf06a107711cc5"
+    },
+    {
+      "kind": "approved credit, rejected variation and costs persist after a reload; the quote is unchanged",
+      "file": "runs/tablet-834x1112/02-after-reload.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 100712,
+      "sha256": "22e2807416c8441130693f61f9394e49cc14f2dbcb731d11ba4071864b8edca8"
+    },
+    {
+      "kind": "cost to date 1450.00 above the approved 1250.00 gives cost to complete -200.00 with a warning",
+      "file": "runs/tablet-834x1112/03-overrun-flagged.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 102385,
+      "sha256": "96b8540299aaa9fa9482a279e942443febd879531a0cb86f7cd0966955e829e4"
+    }
+  ],
+  "browserErrors": [],
+  "result": "PASS",
+  "source": {
+    "commit": "241913c908197c04864b550b995f7d8a781d69fc",
+    "subject": "feat(pricing): variations and cost-to-complete against a sealed quote (E-14)",
+    "changes": ""
+  },
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "finishedAt": "2026-10-21T22:48:03.981Z"
+}
