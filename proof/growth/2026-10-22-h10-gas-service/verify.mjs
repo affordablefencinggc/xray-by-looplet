@@ -7,7 +7,8 @@
 //
 // The code commit is 6808314d3be8c5f7ab803757542e06b6dee808ca ("feat(gas): check a
 // gas service against its supplied design conditions (H-10)"). The proof commit is
-// pinned in the addendum that follows the proof commit itself. Run
+// d585cb1ffcae70104a02d80ce23b5f463f5ff792 ("proof(gas): prove the gas service check
+// against its design conditions"). Run
 // `node proof/growth/2026-10-22-h10-gas-service/verify.mjs` to reproduce.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
@@ -22,6 +23,7 @@ const repoRoot = resolve(packageDir, "..", "..", "..");
 const packageRel = "proof/growth/2026-10-22-h10-gas-service";
 const sourceRel = "src/studio/industries/plumbing";
 const codeCommit = "6808314d3be8c5f7ab803757542e06b6dee808ca";
+const proofCommit = "d585cb1ffcae70104a02d80ce23b5f463f5ff792";
 const isWindows = process.platform === "win32";
 
 const checks = [];
@@ -506,6 +508,40 @@ await check("repo-gates", () => {
   return gateLog.filter((line) => line.startsWith("exit") || line.startsWith("#")).join(", ");
 });
 
+await check("proof-commit-pinned", () => {
+  // The proof commit carries the proof package, the gas files' record, the spec and
+  // the narrative, and nothing else.
+  const expected = [
+    "planning/industry-specs/plumbing.md",
+    "planning/industry-work/plumbing-ledger.md",
+    "planning/industry-work/plumbing.md",
+    "scripts/src-test-files.json",
+    "src/studio/industries/plumbing/gasSupply.test.ts",
+    "src/studio/industries/plumbing/gasSupply.ts",
+    "walkthrough.md",
+  ].sort();
+  const files = gitLines(["show", "--name-only", "--format=", codeCommit]).sort();
+  assert.deepEqual(files, expected, "the gas code commit does not carry exactly the gas files");
+  const subject = gitText(["show", "-s", "--format=%s", proofCommit]);
+  assert.match(subject, /^proof\(gas\):/, "the gas proof commit subject is not the expected one");
+  const body = gitText(["show", "-s", "--format=%B", proofCommit]);
+  assert.match(body, /# checkpoint: plumbing-gas-service/, "the gas proof commit does not carry its checkpoint marker");
+  const packageFiles = gitLines(["show", "--name-only", "--format=", proofCommit])
+    .filter((path) => path.startsWith(packageRel + "/"));
+  assert.equal(packageFiles.length, 5, "the gas proof commit does not carry the five proof files");
+  const record = gitText(["show", proofCommit + ":" + packageRel + "/steps/H-10.md"]);
+  assert.match(record, new RegExp(codeCommit), "the committed gas record does not name the code commit");
+  return subject;
+});
+
+await check("current-record-names-the-proof-commit", () => {
+  const record = stableText(packageRel + "/steps/H-10.md");
+  assert.match(record, new RegExp(proofCommit), "the gas record does not name the proof commit");
+  const walkthrough = stableText("walkthrough.md");
+  assert.match(walkthrough, new RegExp(proofCommit), "the walkthrough does not name the gas proof commit");
+  return "the record and the walkthrough name the gas proof commit";
+});
+
 await check("proof-files-ascii", () => {
   for (const name of ["steps/H-10.md", "tests/plumbing-suite.log", "tests/repo-gates.log"]) {
     const path = resolve(repoRoot, packageRel, name);
@@ -523,8 +559,8 @@ const summary = {
     package: packageRel,
     codeCommit,
     codeSubject: gitText(["show", "-s", "--format=%s", codeCommit]),
-    proofCommit: null,
-    proofCommitNote: "The proof package is untracked. The proof commit needs a checkpoint that Daniel has not named.",
+    proofCommit,
+    proofSubject: gitText(["show", "-s", "--format=%s", proofCommit]),
     moduleSha256: {
       "gasSupply.ts": sha256(rootText(sourceRel + "/gasSupply.ts")),
       "gasSupply.test.ts": sha256(rootText(sourceRel + "/gasSupply.test.ts")),
