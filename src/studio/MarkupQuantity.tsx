@@ -40,7 +40,7 @@ export function MarkupQuantity({
     return !sourceReady || lengthQuantity == null ? "Unverified length" : `${lengthQuantity.toFixed(2)} m`;
   }
   if (markup.kind === "area") {
-    return areaQuantity == null ? "Unverified area" : `${areaQuantity} m²`;
+    return areaQuantity == null ? "Unverified area" : `${areaQuantity.toFixed(2)} m²`;
   }
   if (markup.kind === "count" || markup.kind === "marker") {
     return countQuantity == null ? "Unverified count" : `${countQuantity.toFixed(0)} ea`;

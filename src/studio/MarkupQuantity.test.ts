@@ -69,6 +69,15 @@ describe("MarkupQuantity", () => {
     assert.doesNotMatch(html, /9876\.54/);
   });
 
+  it("T-03: shows a measured area to two decimals, like a length, never as a raw float", () => {
+    const area = { id: "area-test", kind: "area" as const, label: "Area", value: 1, unit: "m²", sheet: 0, points: [{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 1, y: 1 }] };
+    const render = (areaQuantity: number | null) => renderToStaticMarkup(React.createElement(MarkupQuantity, { markup: area, sourceReady: true, lengthQuantity: null, areaQuantity, countQuantity: null }));
+    assert.equal(render(62.56776148629923), "62.57 m²");
+    assert.equal(render(62.5), "62.50 m²");
+    assert.equal(render(0), "0.00 m²");
+    assert.equal(render(null), "Unverified area");
+  });
+
   it("keeps a sketch unverified when no measured-length result exists", () => {
     assert.equal(renderSketch(true, null), "Unverified length");
   });
