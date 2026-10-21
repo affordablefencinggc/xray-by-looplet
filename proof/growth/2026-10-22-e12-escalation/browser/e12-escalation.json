@@ -1,0 +1,138 @@
+{
+  "schema": "xray.e12.escalation/v1",
+  "baseUrl": "http://127.0.0.1:8080/",
+  "startedAt": "2026-10-21T21:26:20.940Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixture": {
+    "path": "proof/growth/2026-10-22-e12-escalation/fixtures/e12-rates.csv",
+    "sha256": "cb10a3dfa23aae0899ebd29da3e4461b96d59f65921ebfb94c4abfee2feacfee"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "jobId": "job-7370558b-7213-4d04-b068-e46c145a9909",
+      "saved": {
+        "blocked": false,
+        "error": null,
+        "revision": 4,
+        "escalations": [
+          {
+            "percent": "4",
+            "effectiveDate": "2027-01-01"
+          },
+          {
+            "percent": "3",
+            "effectiveDate": "2027-07-01"
+          }
+        ],
+        "lines": 1
+      },
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "jobId": "job-972fe02d-0599-4f91-9051-367630768823",
+      "saved": {
+        "blocked": false,
+        "error": null,
+        "revision": 4,
+        "escalations": [
+          {
+            "percent": "4",
+            "effectiveDate": "2027-01-01"
+          },
+          {
+            "percent": "3",
+            "effectiveDate": "2027-07-01"
+          }
+        ],
+        "lines": 1
+      },
+      "browserErrors": []
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "4 percent reviewed escalation takes 1000.00 to 1040.00 with its source, effective date and reviewer",
+      "file": "runs/desktop-1280x800/01-first-escalation.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 130403,
+      "sha256": "53029b0f8a08ac9a220c986763578bcf43cc5072b7a336926288b0bbac2b5bcc"
+    },
+    {
+      "kind": "two escalations compound to 1071.20 in effective-date order",
+      "file": "runs/desktop-1280x800/02-compounded.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 131539,
+      "sha256": "80b57c77593895a5f6a51bcf824dc1d8b856709d1ddec65beac1de659b614a78"
+    },
+    {
+      "kind": "after removing one factor and reloading only the 4 percent factor remains",
+      "file": "runs/desktop-1280x800/03-after-removal-and-reload.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 129616,
+      "sha256": "bf82be0e40772455f2cb37cd6d6d64acc7f2cf1e57a6bee97cbe5a02fd38eff2"
+    },
+    {
+      "kind": "4 percent reviewed escalation takes 1000.00 to 1040.00 with its source, effective date and reviewer",
+      "file": "runs/tablet-834x1112/01-first-escalation.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 102454,
+      "sha256": "fa57f099736f9efc679851a182940def7d8caddf79456a033276236fded47299"
+    },
+    {
+      "kind": "two escalations compound to 1071.20 in effective-date order",
+      "file": "runs/tablet-834x1112/02-compounded.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 113458,
+      "sha256": "ae0ca1797ba9772e8c27f3bb2ad69a9cf6b67efb439824c75299e2b1ac50b1f5"
+    },
+    {
+      "kind": "after removing one factor and reloading only the 4 percent factor remains",
+      "file": "runs/tablet-834x1112/03-after-removal-and-reload.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 101773,
+      "sha256": "d8f8e80464d6478d6fb2458e9b8e32ac56fb96cc7aa615906099af36b1b57014"
+    }
+  ],
+  "browserErrors": [],
+  "result": "PASS",
+  "source": {
+    "commit": "49170190054bd15c94fe60ae4450b71ff028554b",
+    "subject": "feat(pricing): conversion, escalation, adjustments, sealed quotes, comparison, recycle bin and migration audit",
+    "changes": ""
+  },
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "finishedAt": "2026-10-21T21:26:44.639Z"
+}
