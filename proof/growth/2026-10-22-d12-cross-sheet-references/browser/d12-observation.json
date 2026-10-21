@@ -1,0 +1,132 @@
+{
+  "schema": "xray.d12.observation/v1",
+  "baseUrl": "http://127.0.0.1:8080/",
+  "startedAt": "2026-10-21T17:30:45.353Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "fb36a4b0285f7fe0f9a49594554cc4ff33914ae3"
+  },
+  "pattern": "call-?out|hyperlink|cross-?(sheet|reference)|detail (tag|ref|mark|bubble)|sheet (ref|link)|link (to )?(a )?(sheet|detail|view)|go to (sheet|detail)|reference (sheet|detail)",
+  "input": "Playwright locator clicks and double-clicks (CDP input, pointerType mouse); the exported PDF is read with pdfjs-dist",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "no-callout-or-link",
+          "pass": true,
+          "drawingTools": [
+            "Select",
+            "Wall",
+            "Door",
+            "Window",
+            "Slab",
+            "Roof",
+            "Line",
+            "Circle",
+            "Dimension",
+            "Room tag",
+            "Section",
+            "Grid"
+          ],
+          "sheetControlsRead": 35,
+          "toolControlsRead": 129,
+          "activeSheetUnchanged": true,
+          "pdfSha256": "0072cc23e222b3c7060e9b9d41a32f3ad8d8bcb33f152c4df4d58b81289dd8bd",
+          "pdfAnnotations": 0
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/desktop-1280x800/01-drawing-tools.png",
+          "label": "Drawing studio tools: select, wall, door, window, slab, roof, line, circle, dimension, room tag, section, grid - no callout or reference tool",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 108180,
+          "sha256": "53e97eda0df94b79cc7cc9c674a3fd2fba1aa72406acba0866db5e6e49a76ff7",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/02-sheets-three.png",
+          "label": "Three authored sheets; double-clicking the drawing leaves the active sheet unchanged",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 68209,
+          "sha256": "527438cddcfa5d6fd59692de6ac989bd5b4e72e379128478c55e92bc0a04f257",
+          "width": 1280,
+          "height": 800
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "no-callout-or-link",
+          "pass": true,
+          "drawingTools": [
+            "Select",
+            "Wall",
+            "Door",
+            "Window",
+            "Slab",
+            "Roof",
+            "Line",
+            "Circle",
+            "Dimension",
+            "Room tag",
+            "Section",
+            "Grid"
+          ],
+          "sheetControlsRead": 35,
+          "toolControlsRead": 128,
+          "activeSheetUnchanged": true,
+          "pdfSha256": "9a61fc3e7a6f78c6ff924b1fbc329f0fa93fa15d191ea73aab7d492e64c9c016",
+          "pdfAnnotations": 0
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/tablet-834x1112/01-drawing-tools.png",
+          "label": "Drawing studio tools: select, wall, door, window, slab, roof, line, circle, dimension, room tag, section, grid - no callout or reference tool",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 107119,
+          "sha256": "a8357276c689af8da950dd4dbf2f55f994f2de42cfe425396998358fea5dd1e0",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/02-sheets-three.png",
+          "label": "Three authored sheets; double-clicking the drawing leaves the active sheet unchanged",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 82462,
+          "sha256": "677003aaad1f60090e60713cb403fc5c260076830c44dcfdef1433b5b877be7d",
+          "width": 834,
+          "height": 1112
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "finishedAt": "2026-10-21T17:30:56.708Z"
+}

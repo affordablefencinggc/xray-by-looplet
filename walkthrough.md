@@ -1537,3 +1537,10 @@ At the T-09 checkpoint, before D-02 was reassessed, the regenerated A–Z record
 - Register: `D-11` moves from not-assessed to gap, 28 verified / 90 partial / 2 not-assessed with 234 gaps (118 / 375 state coverage unchanged), the crosswalk test expects D-11 as a gap and 2 not-assessed, `public/industry-coverage/*` regenerated.
 - Limits: development browser only; tablet is an 834x1112 viewport; synthetic fixture; Jev review remains pending and no Jev approval is claimed.
 - Proof commit: `39b5ce5a83e939b523ecd0989d7499a105b8e421` (the H1 assessment commit). The H2 addendum adds `proof/growth/2026-10-22-d11-ocr-sheet-indexing/verify.mjs` and its `verification.log`, which pin the commit.
+
+## 2026-10-22 - D-12 cross-sheet references and hyperlinks assessed as a gap
+
+- `D-12 Cross-sheet references and hyperlinks` was not-assessed after the 2026-10-19 review reset. The fresh row-specific review found no implementation of its acceptance ("Detail callout opens the intended sheet revision"), so the row moves to **gap**. It is not ticked and verified stays at 28 / 375 (7.5%).
+- Evidence: a scripted browser observation at desktop 1280x800 and tablet 834x1112 reads every drawing-tool and Drawing sheets control (none is a callout, reference or link), double-clicks the drawing and its caption (the active sheet does not change) and reads the exported PDF with pdf.js (no link annotation, no /Link or /Annots). 4 captures, all inspected; zero browser errors. The Section tool only cuts a section view and stores no target sheet or revision.
+- Register: `D-12` moves from not-assessed to gap, 28 verified / 90 partial / 1 not-assessed with 235 gaps (118 / 375 state coverage unchanged), the crosswalk test expects D-12 as a gap and 1 not-assessed, `public/industry-coverage/*` regenerated.
+- Limits: development browser only; tablet is an 834x1112 viewport; the absence check is a pattern match plus inspected captures; Jev review remains pending and no Jev approval is claimed.
