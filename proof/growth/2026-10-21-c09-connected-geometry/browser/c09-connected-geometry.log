@@ -1,0 +1,34 @@
+C-09 H0 browser proof
+captured: 2026-10-21T09:50:23.517Z
+source.commit: bb796bd1efa4966063a2982d2c31c6f5b6e639a0
+source.subject: test(c09): assert connected precision geometry and refusals
+source.changes: (clean)
+evidence: proof/growth/2026-10-21-c09-connected-geometry/browser/c09-connected-geometry.json
+baseUrl: http://127.0.0.1:8080/
+
+$ C:\Program Files\nodejs\node.exe C:\repos\xray-engine\proof\growth\2026-10-21-c09-connected-geometry\browser\c09-connected-geometry.mjs http://127.0.0.1:8080/ bb796bd1efa4966063a2982d2c31c6f5b6e639a0
+started: 2026-10-21T09:50:13.847Z
+finished: 2026-10-21T09:50:23.517Z
+exit: 0
+
+--- stdout ---
+[desktop-1280x800] architect project job-419d8475-ed5c-4b34-bed6-f1ecbfd3a333; 8 lines + 1 arc; 12 rendered entities; 10 connections; split=split/75; viewBox=-9200 -4200 17400 8400; scroll=into-view; zoomScroll=n/a; zoomViewBox=none; blocked=false; errors=0; 2 screenshots
+[tablet-834x1112] architect project job-f6f2c5e0-5dca-4672-a92c-9cf2f45223ca; 8 lines + 1 arc; 12 rendered entities; 10 connections; split=stacked/n/a; viewBox=-9200 -4200 17400 8400; scroll=none; zoomScroll=none; zoomViewBox=-4786.204877496188 -1894.2647664766405 8647.474462721402 4174.642844072401; blocked=false; errors=0; 2 screenshots
+C-09 PASS: connected geometry restored after reload at both viewports; 4 captures written for inspection
+
+--- stderr ---
+
+--- evidence ---
+result: PASS
+schema: xray.c09.connected-geometry/v1
+fixture: ed8a7c869458725112449851916f94b8395b085d3939979e295f7b47a611cc3b (2499 bytes)
+test: d91055694f7b9ab8cabbd17683baa081c95f8f271dd954e5afb173509a079de5 (21714 bytes)
+desktop-1280x800: job job-419d8475-ed5c-4b34-bed6-f1ecbfd3a333, 8 lines, 1 arc, 12 rendered entities, 10 connections, all=true, blocked=false, errors=0
+tablet-834x1112: job job-f6f2c5e0-5dca-4672-a92c-9cf2f45223ca, 8 lines, 1 arc, 12 rendered entities, 10 connections, all=true, blocked=false, errors=0
+runs/desktop-1280x800/01-workspace.png 1280x800 104546 bytes 93e513228bdc24b82d50db2b776086f76e451c4978b7bd94303a857201186895
+runs/desktop-1280x800/02-connected-plan.png 1280x800 91396 bytes 07b2a87a7b8826052e53e16845fdb782f9520e48ec5336569b71f4346989f8fa
+runs/tablet-834x1112/01-workspace.png 834x1112 104266 bytes 20a726d892341f4c031830973c58107e2c2c6a9ff14632a68335835dd59cce63
+runs/tablet-834x1112/02-fillet-zoom.png 834x1112 103114 bytes f2e753d4e6f7e61c52a97b6fa8d6c57cafcf47822728d6412d8100f6191c6726
+browserErrors: 0
+
+raw browser evidence is JSON above; all four captures were written under runs/.

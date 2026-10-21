@@ -494,14 +494,20 @@
           "id": "C-09",
           "name": "Offset, trim, extend and fillet",
           "acceptance": "Edge cases retain valid connected geometry",
-          "state": "partial",
+          "state": "verified",
           "delivery": "open",
-          "evidence": [],
-          "code": [
-            "src/studio/architect/precision.ts"
+          "evidence": [
+            "proof/growth/2026-10-21-c09-connected-geometry/steps/C-09.md"
           ],
-          "checked": false,
-          "assessmentText": "State: partial (assessed 2026-09-10). Offset, mirror, trim, extend and a tangential fillet are real solvers with asserted results and explicit edge-case refusals: a radius too large for its segments, parallel segments that cannot meet, and an intersection already inside the segment are each rejected with a stated reason (`src/studio/architect/precision.ts`; `architect.test.ts` \"precision exact length, mirror, offset, trim, extend and tangential fillet\"). Remaining: no inspected screenshot, and connected-geometry survival is proven per operation rather than across a drawing session. [section 02]"
+          "code": [
+            "src/studio/architect/precision.ts",
+            "src/studio/architect/precisionSession.fixture.ts",
+            "src/studio/architect/architect.test.ts",
+            "src/studio/architect/persistence.ts",
+            "src/studio/architect/ArchitectWorkspace.tsx"
+          ],
+          "checked": true,
+          "assessmentText": "State: verified (reviewed by Codex 2026-10-21, live dev browser on DANIELS; Jev review pending). Offset, mirror, trim, extend and a tangential fillet are real solvers with asserted results and explicit edge-case refusals: a radius too large for its segments, parallel segments that cannot meet, and an intersection already inside the segment are each rejected with a stated reason (`src/studio/architect/precision.ts`; `architect.test.ts`). A synthetic connected-reference fixture applies offset, extend, trim, mirror and a fillet to one chain, saves it and reloads it; the tests assert every connection distance is below 1e-6, the fillet arc survives, and the three refusals leave the saved design unchanged. The live Design -> Architectural workspace path at desktop 1280x800 and tablet 834x1112 rendered 12 entities with 10 connected endpoints after a page reload, with zero browser errors and four inspected captures; the tablet wheel zoom shows the fillet arc, and the desktop full plan is captured after scrolling the plan into view. Focused suite 25/25; `npx tsc --noEmit` exit 0; `npm run build` exit 0. Code commit `bb796bd1`. Code: `src/studio/architect/precision.ts`; `src/studio/architect/precisionSession.fixture.ts`; `src/studio/architect/architect.test.ts`; `src/studio/architect/persistence.ts`; `src/studio/architect/ArchitectWorkspace.tsx`. Proof: `proof/growth/2026-10-21-c09-connected-geometry/steps/C-09.md`. No production, native or customer-data claim. [section 02]"
         },
         {
           "id": "C-10",
@@ -9522,5 +9528,5 @@
       }
     ]
   },
-  "revision": "941c56afe1f7131b"
+  "revision": "b06f5306cd348fa5"
 }

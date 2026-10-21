@@ -1,0 +1,70 @@
+C-09 H0 typecheck and build
+captured: 2026-10-21T09:21:56.909Z
+source.commit: bb796bd1efa4966063a2982d2c31c6f5b6e639a0
+source.subject: test(c09): assert connected precision geometry and refusals
+source.changes: (clean)
+fixture: src/studio/architect/precisionSession.fixture.ts ed8a7c869458725112449851916f94b8395b085d3939979e295f7b47a611cc3b (2499 bytes)
+test: src/studio/architect/architect.test.ts d91055694f7b9ab8cabbd17683baa081c95f8f271dd954e5afb173509a079de5 (21714 bytes)
+
+$ npm run typecheck
+started: 2026-10-21T09:21:26.279Z
+finished: 2026-10-21T09:21:51.200Z
+exit: 0
+
+
+> typecheck
+> tsc --noEmit
+
+
+
+
+$ npm run build
+started: 2026-10-21T09:21:51.643Z
+finished: 2026-10-21T09:21:56.908Z
+exit: 0
+
+key lines:
+> node scripts/with-app-env.mjs vite build && npm run db:migrate
+vite v8.2.2 building client environment for production...
+[pass] built in 1.31s
+vite v8.2.2 building ssr environment for production...
+[pass] built in 869ms
+vite v8.2.2 building nitro environment for production...
+[pass] built in 1.01s
+? Generated .vercel/output/nitro.json
+> db:migrate
+[migrate] DATABASE_URL not set - skipping (the PGLite fallback migrates itself).
+
+tail:
+.vercel/output/functions/__server.func/_ssr/store-DEuHqssI.mjs                       499.61 kB ? gzip: 111.00 kB
+.vercel/output/functions/__server.func/_libs/@modelcontextprotocol/sdk+[...].mjs     599.89 kB ? gzip: 128.16 kB
+.vercel/output/functions/__server.func/_libs/pdf-lib.mjs                             606.28 kB ? gzip: 114.52 kB
+.vercel/output/functions/__server.func/_libs/@tanstack/react-router+[...].mjs        676.10 kB ? gzip: 142.34 kB
+.vercel/output/functions/__server.func/_libs/pdfjs-dist.mjs                          920.22 kB ? gzip: 201.67 kB
+.vercel/output/functions/__server.func/_libs/three.mjs                             2,038.61 kB ? gzip: 404.15 kB
+.vercel/output/functions/__server.func/_ssr/routes-wGbE2SVN.mjs                    3,277.65 kB ? gzip: 739.57 kB
+
+[pass] built in 1.01s
+? Generated .vercel/output/nitro.json
+
+[nitro] [pass] You can preview this build using npx vite preview
+[nitro] [pass] You can deploy this build using npx nitro deploy --prebuilt
+
+> db:migrate
+> node scripts/migrate.mjs
+
+[migrate] DATABASE_URL not set - skipping (the PGLite fallback migrates itself).
+
+[build-resources] Local Windows build: below-normal priority; Rayon workers=6.
+(node:81376) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+[INEFFECTIVE_DYNAMIC_IMPORT] node_modules/three/examples/jsm/loaders/GLTFLoader.js is dynamically imported by src/studio/SiteImport.tsx but also statically imported by src/studio/FirstPersonArm.ts, dynamic import will not move module into another chunk.
+
+[plugin builtin:vite-reporter]
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+
+
+full raw output kept in .temp/c09/build-h0-post.log (ignored).

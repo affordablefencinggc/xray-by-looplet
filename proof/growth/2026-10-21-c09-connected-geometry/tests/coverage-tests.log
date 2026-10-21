@@ -1,0 +1,193 @@
+C-09 H1 coverage suite
+captured: 2026-10-21T10:05:11.062Z
+code commit: bb796bd1efa4966063a2982d2c31c6f5b6e639a0 (H0)
+proof tree: H1 pre-commit; register, generated report/catalogue and proof record changes present
+command: node --test --test-reporter=tap planning/professional-coverage/assessment.test.mjs planning/professional-coverage/audit-crosswalk.test.mjs planning/professional-coverage/audit-reference-lock.test.mjs planning/industry-work/coordination.test.mjs
+exit: 0
+note: architect suite 25/25 and typecheck/build gates were run at H0; see architect-tests.log and typecheck-and-build.log
+
+
+TAP version 13
+# Subtest: all 68 profiles are queued or assigned with disjoint worker ownership
+ok 1 - all 68 profiles are queued or assigned with disjoint worker ownership
+  ---
+  duration_ms: 0.871
+  type: 'test'
+  ...
+# Subtest: rejects nested and duplicate ownership instead of allowing competing writers
+ok 2 - rejects nested and duplicate ownership instead of allowing competing writers
+  ---
+  duration_ms: 0.3424
+  type: 'test'
+  ...
+# Subtest: report keeps exact reviewed state, tick and evidence references
+ok 3 - report keeps exact reviewed state, tick and evidence references
+  ---
+  duration_ms: 1.7618
+  type: 'test'
+  ...
+# Subtest: missing, duplicate, unknown and falsely checked requirements fail closed
+ok 4 - missing, duplicate, unknown and falsely checked requirements fail closed
+  ---
+  duration_ms: 0.2884
+  type: 'test'
+  ...
+# Subtest: an unchecked recorded assessment is never promoted to checked
+ok 5 - an unchecked recorded assessment is never promoted to checked
+  ---
+  duration_ms: 0.0846
+  type: 'test'
+  ...
+# Subtest: planned rows are accepted only while unchecked and planning code is collected
+ok 6 - planned rows are accepted only while unchecked and planning code is collected
+  ---
+  duration_ms: 0.7444
+  type: 'test'
+  ...
+# Subtest: audit crosswalk covers every generated audit reference exactly once
+ok 7 - audit crosswalk covers every generated audit reference exactly once
+  ---
+  duration_ms: 1.3529
+  type: 'test'
+  ...
+# Subtest: every audit note separates direct matches, related scope, and uncovered acceptance
+ok 8 - every audit note separates direct matches, related scope, and uncovered acceptance
+  ---
+  duration_ms: 0.4902
+  type: 'test'
+  ...
+# Subtest: audit references are grouped by their actual acceptance scope
+ok 9 - audit references are grouped by their actual acceptance scope
+  ---
+  duration_ms: 1.6889
+  type: 'test'
+  ...
+# Subtest: compound findings are not marked direct when their complete acceptance remains uncovered
+ok 10 - compound findings are not marked direct when their complete acceptance remains uncovered
+  ---
+  duration_ms: 0.132
+  type: 'test'
+  ...
+# Subtest: compound crosswalk links stay related when their whole acceptance remains uncovered
+ok 11 - compound crosswalk links stay related when their whole acceptance remains uncovered
+  ---
+  duration_ms: 0.2066
+  type: 'test'
+  ...
+# Subtest: uncovered audit acceptance keeps its missing evidence and construction-stage details explicit
+ok 12 - uncovered audit acceptance keeps its missing evidence and construction-stage details explicit
+  ---
+  duration_ms: 0.1798
+  type: 'test'
+  ...
+# Subtest: compound audit acceptance remains explicit in each mapped finding
+ok 13 - compound audit acceptance remains explicit in each mapped finding
+  ---
+  duration_ms: 5.3973
+  type: 'test'
+  ...
+# Subtest: the five positive audit observations are mapped as strengths, not implementation claims
+ok 14 - the five positive audit observations are mapped as strengths, not implementation claims
+  ---
+  duration_ms: 0.1715
+  type: 'test'
+  ...
+# Subtest: the current catalogue source contains the counts used by the generated A-Z
+ok 15 - the current catalogue source contains the counts used by the generated A-Z
+  ---
+  duration_ms: 0.0749
+  type: 'test'
+  ...
+# Subtest: checklist summary counts match the item-level reviewed states
+ok 16 - checklist summary counts match the item-level reviewed states
+  ---
+  duration_ms: 0.4559
+  type: 'test'
+  ...
+# Subtest: current checklist reconciliation prose matches assessed states and checked rows
+ok 17 - current checklist reconciliation prose matches assessed states and checked rows
+  ---
+  duration_ms: 0.3624
+  type: 'test'
+  ...
+# Subtest: generated crosswalk preserves catalogue requirement IDs and assessment states
+ok 18 - generated crosswalk preserves catalogue requirement IDs and assessment states
+  ---
+  duration_ms: 0.6195
+  type: 'test'
+  ...
+# Subtest: document rows without current row-specific evidence stay not-assessed
+ok 19 - document rows without current row-specific evidence stay not-assessed
+  ---
+  duration_ms: 0.3762
+  type: 'test'
+  ...
+# Subtest: A-Z requirement and profile IDs stay aligned across JSON, CSV, and HTML
+ok 20 - A-Z requirement and profile IDs stay aligned across JSON, CSV, and HTML
+  ---
+  duration_ms: 3.1186
+  type: 'test'
+  ...
+# Subtest: report explains direct, related, and uncovered audit scope separately
+ok 21 - report explains direct, related, and uncovered audit scope separately
+  ---
+  duration_ms: 0.1461
+  type: 'test'
+  ...
+# Subtest: generated A-Z report keeps all rows and displays only reviewed verified ticks
+ok 22 - generated A-Z report keeps all rows and displays only reviewed verified ticks
+  ---
+  duration_ms: 0.3677
+  type: 'test'
+  ...
+# Subtest: normalization stabilizes line endings and Unicode composition without stripping wording
+ok 23 - normalization stabilizes line endings and Unicode composition without stripping wording
+  ---
+  duration_ms: 0.8892
+  type: 'test'
+  ...
+# Subtest: the lock records anchor, position, and hashes without copying audit text
+ok 24 - the lock records anchor, position, and hashes without copying audit text
+  ---
+  duration_ms: 1.4239
+  type: 'test'
+  ...
+# Subtest: an unchanged audit verifies despite CRLF and harmless spacing differences
+ok 25 - an unchanged audit verifies despite CRLF and harmless spacing differences
+  ---
+  duration_ms: 0.4483
+  type: 'test'
+  ...
+# Subtest: edited or reordered acceptance text fails at the affected positions
+ok 26 - edited or reordered acceptance text fails at the affected positions
+  ---
+  duration_ms: 0.2036
+  type: 'test'
+  ...
+# Subtest: missing anchors and changed reference ordering fail closed
+ok 27 - missing anchors and changed reference ordering fail closed
+  ---
+  duration_ms: 0.1573
+  type: 'test'
+  ...
+# Subtest: incomplete or duplicated item positions fail closed
+ok 28 - incomplete or duplicated item positions fail closed
+  ---
+  duration_ms: 0.2814
+  type: 'test'
+  ...
+# Subtest: a lifecycle acceptance paragraph is locked separately from the numbered stage list
+ok 29 - a lifecycle acceptance paragraph is locked separately from the numbered stage list
+  ---
+  duration_ms: 0.3975
+  type: 'test'
+  ...
+1..29
+# tests 29
+# suites 0
+# pass 29
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 158.2631

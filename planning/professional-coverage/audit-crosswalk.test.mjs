@@ -362,11 +362,11 @@ test("generated A–Z report keeps all rows and displays only reviewed verified 
   const provenanceRow = generatedItems.find((item) => item.id === "T-12");
 
   assert.equal(generatedItems.length, 375);
-  assert.equal(verified.length, 15);
-  assert.deepEqual(checked.map((item) => item.id).sort(), ["B-01", "B-04", "B-07", "B-10", "C-03", "C-14", "D-02", "D-09", "Q-03", "Q-14", "T-01", "T-09", "T-10", "T-13", "X-02"]);
+  assert.equal(verified.length, 16);
+  assert.deepEqual(checked.map((item) => item.id).sort(), ["B-01", "B-04", "B-07", "B-10", "C-03", "C-09", "C-14", "D-02", "D-09", "Q-03", "Q-14", "T-01", "T-09", "T-10", "T-13", "X-02"]);
   assert.ok(checked.every((item) => item.state === "verified"));
-  assert.ok(reportHtml.includes("<strong>15</strong><span>Acceptance rows checked</span>"));
-  assert.ok(reportHtml.includes("<strong>15</strong><span>Rows assessed as verified</span>"));
+  assert.ok(reportHtml.includes("<strong>16</strong><span>Acceptance rows checked</span>"));
+  assert.ok(reportHtml.includes("<strong>16</strong><span>Rows assessed as verified</span>"));
   const plannedRow = generatedItems.find((item) => item.id === "Q-05");
   assert.equal(plannedRow?.state, "planned");
   assert.equal(plannedRow?.checked, false);
@@ -385,7 +385,7 @@ test("generated A–Z report keeps all rows and displays only reviewed verified 
   const z12 = generatedItems.find((item) => item.id === "Z-12");
   assert.equal(z12?.checked, false, "Z-12 stays open until its row-specific acceptance passes");
   assert.equal(z12?.state, "partial", "Z-12 has a named remaining acceptance boundary");
-  assert.equal(validation.verifiedRequirements, 15);
+  assert.equal(validation.verifiedRequirements, 16);
   assert.equal(generated.categories.some((category) => category.items.some((item) => item.id === "F-15")), false);
   assert.match(checklistText, /XRAY\.EXT\.001 \(legacy alias F-15\).*outside the A–Z requirement count and status totals/i);
   const reconciliationRow = generatedItems.find((item) => item.id === "T-13");
