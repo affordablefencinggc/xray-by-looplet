@@ -1614,3 +1614,11 @@ At the T-09 checkpoint, before D-02 was reassessed, the regenerated A–Z record
 - Proof: `proof/growth/2026-10-22-e06-apply-price-book/` with the browser harness, passing JSON, inspected captures and logs, and `proof/growth/2026-10-22-e06-apply-price-book/steps/E-06.md`.
 - Limits: Partial: the acceptance text speaks of measured quantities. Lines priced from the material register are skipped by design (change their mapping instead), and there is no path that removes a whole price book from measured quantities. There is no manual-rate concept on a worksheet line; 'manual override' here means a line the estimator chooses to keep at its current rate. Only the last apply can be undone, and undo is refused if a line moved or was removed after the apply. Development browser only; no production or native claim.
 - Register after this commit: 33 verified / 88 partial at 121 / 375 state coverage.
+
+## 2026-10-22 - E-04 Currency, tax and effective dates: partial to verified, 33 to 34 verified
+
+- Acceptance: "Mixed currencies never total without a reviewed conversion." Landed as **verified** and ticked.
+- Code commit `49170190`. The register's remaining boundary was that no reviewed conversion path existed, so mixed currencies were only separated. A reviewed conversion (from, to, rate, source, effective date, reviewer, decimals) can now be added, listed and removed. Without one, AUD and USD totals stay separate with the reason shown; with a reviewed USD to AUD rate of 1.5 the worksheet total becomes AUD 68.50 (AUD 37.00 + USD 21.00 x 1.5 = AUD 31.50), kept after a reload; removing the conversion separates the currencies again, and priced lines are never rewritten.
+- Proof: `proof/growth/2026-10-22-e04-reviewed-conversion/` with the browser harness, passing JSON, inspected captures and logs, and `proof/growth/2026-10-22-e04-reviewed-conversion/steps/E-04.md`.
+- Limits: The conversion's effective date is recorded and shown, and the latest effective date for a pair wins; it is not matched against a price or estimate date. Conversions must be to the target currency's decimals as entered; no automatic rate lookup. Composition with escalation, adjustments and tax, and the sealed quote total, are covered by E-13.
+- Register after this commit: 34 verified / 87 partial at 121 / 375 state coverage.

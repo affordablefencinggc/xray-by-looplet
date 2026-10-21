@@ -925,14 +925,20 @@
           "id": "E-04",
           "name": "Currency, tax and effective dates",
           "acceptance": "Mixed currencies never total without a reviewed conversion",
-          "state": "partial",
+          "state": "verified",
           "delivery": "open",
-          "evidence": [],
-          "code": [
-            "src/studio/pricing/priceBooks.ts"
+          "evidence": [
+            "proof/growth/2026-10-22-e04-reviewed-conversion/steps/E-04.md"
           ],
-          "checked": false,
-          "assessmentText": "State: partial (assessed 2026-09-10). Currency is ISO-4217 validated and totals are grouped by currency, tax basis and decimal places and summed in integer minor units, so mixed currencies never silently total, and an effective date and tax basis are carried per book (`src/studio/pricing/priceBooks.ts`). Remaining: there is no reviewed conversion path, so mixed currencies are separated rather than converted. [section 03]"
+          "code": [
+            "src/studio/pricing/currencyConversion.ts",
+            "src/studio/pricing/currencyConversion.test.ts",
+            "src/studio/pricing/ConversionSection.tsx",
+            "src/studio/pricing/priceBooks.ts",
+            "src/studio/pricing/PriceBookPanel.tsx"
+          ],
+          "checked": true,
+          "assessmentText": "State: verified (reviewed by Claude 2026-10-22, live dev browser on DANIELS; Jev review pending). The register's remaining boundary was that no reviewed conversion path existed, so mixed currencies were only separated. A reviewed conversion (from, to, rate, source, effective date, reviewer, decimals) can now be added, listed and removed. Without one, AUD and USD totals stay separate with the reason shown; with a reviewed USD to AUD rate of 1.5 the worksheet total becomes AUD 68.50 (AUD 37.00 + USD 21.00 x 1.5 = AUD 31.50), kept after a reload; removing the conversion separates the currencies again, and priced lines are never rewritten. Code commit `49170190`. Code: `src/studio/pricing/currencyConversion.ts`; `src/studio/pricing/currencyConversion.test.ts`; `src/studio/pricing/ConversionSection.tsx`; `src/studio/pricing/priceBooks.ts`; `src/studio/pricing/PriceBookPanel.tsx`. Proof: `proof/growth/2026-10-22-e04-reviewed-conversion/steps/E-04.md`. Earlier assessment (partial, 2026-09-10): Currency is ISO-4217 validated and totals are grouped by currency, tax basis and decimal places and summed in integer minor units, so mixed currencies never silently total, and an effective date and tax basis are carried per book (`src/studio/pricing/priceBooks.ts`). No production, native or customer-data claim. [section 03]"
         },
         {
           "id": "E-05",
@@ -9650,5 +9656,5 @@
       }
     ]
   },
-  "revision": "d5239bd39bca9073"
+  "revision": "f4118797aefb915d"
 }

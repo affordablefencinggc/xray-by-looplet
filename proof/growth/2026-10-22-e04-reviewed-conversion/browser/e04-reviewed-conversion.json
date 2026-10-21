@@ -1,0 +1,158 @@
+{
+  "schema": "xray.e04.reviewed-conversion/v1",
+  "baseUrl": "http://127.0.0.1:8080/",
+  "startedAt": "2026-10-21T21:25:23.698Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "aud": {
+      "path": "proof/growth/2026-10-22-e04-reviewed-conversion/fixtures/e04-aud.csv",
+      "sha256": "6845d82001988743d7807c4f69151fb57dda0ad65ce3872573b618ed361e0ea3"
+    },
+    "usd": {
+      "path": "proof/growth/2026-10-22-e04-reviewed-conversion/fixtures/e04-usd.csv",
+      "sha256": "440e9861ed492ad7b6e0f5353fd80a2b13baf4c634c9f0711e64217e2e68ad73"
+    }
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "jobId": "job-db9223e4-328d-453b-8003-7eb59854a1a9",
+      "saved": {
+        "blocked": false,
+        "error": null,
+        "revision": 5,
+        "lines": 2,
+        "conversions": [
+          {
+            "from": "USD",
+            "to": "AUD",
+            "rate": "1.5",
+            "source": "Synthetic treasury sheet 2026-10-22",
+            "effectiveDate": "2026-10-22",
+            "reviewedBy": "QA reviewer"
+          }
+        ]
+      },
+      "removed": {
+        "blocked": false,
+        "error": null,
+        "revision": 6,
+        "lines": 2,
+        "conversions": []
+      },
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "jobId": "job-a2e1d1bc-1819-4374-bf87-f5230975ba74",
+      "saved": {
+        "blocked": false,
+        "error": null,
+        "revision": 5,
+        "lines": 2,
+        "conversions": [
+          {
+            "from": "USD",
+            "to": "AUD",
+            "rate": "1.5",
+            "source": "Synthetic treasury sheet 2026-10-22",
+            "effectiveDate": "2026-10-22",
+            "reviewedBy": "QA reviewer"
+          }
+        ]
+      },
+      "removed": {
+        "blocked": false,
+        "error": null,
+        "revision": 6,
+        "lines": 2,
+        "conversions": []
+      },
+      "browserErrors": []
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "AUD and USD totals separate with no reviewed conversion",
+      "file": "runs/desktop-1280x800/01-separated-no-conversion.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 117480,
+      "sha256": "234308877429634fa0fe0260413d2a9b85a02cd2e98a0d9ff6bc43b2298738ea"
+    },
+    {
+      "kind": "reviewed USD to AUD conversion applied and kept after reload",
+      "file": "runs/desktop-1280x800/02-converted-after-reload.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 124049,
+      "sha256": "a6152cdb96567e87fb941bc81b53aa147cab28ef9268ec3ac0f1006ae429944c"
+    },
+    {
+      "kind": "after removing the conversion the currencies are separate again",
+      "file": "runs/desktop-1280x800/03-after-removal.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 117480,
+      "sha256": "b1e2642665f820ea03847c2294d07f609193a17f56349b427d51655d148fbaf5"
+    },
+    {
+      "kind": "AUD and USD totals separate with no reviewed conversion",
+      "file": "runs/tablet-834x1112/01-separated-no-conversion.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 86535,
+      "sha256": "9a7ac9d9bd0bbe4a3be7d84331a09cb6a26a75377039aa857ffc50ed3dda14d6"
+    },
+    {
+      "kind": "reviewed USD to AUD conversion applied and kept after reload",
+      "file": "runs/tablet-834x1112/02-converted-after-reload.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 90856,
+      "sha256": "4e1cfb1d52ced4810a22cc62d0c3cbb407b58db07efa82c3413450fb2a0f19b7"
+    },
+    {
+      "kind": "after removing the conversion the currencies are separate again",
+      "file": "runs/tablet-834x1112/03-after-removal.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 86536,
+      "sha256": "ecd4ec1da6afea847cb32e983ba277978319544525f14ce493e1eafd1f24b1be"
+    }
+  ],
+  "browserErrors": [],
+  "result": "PASS",
+  "source": {
+    "commit": "49170190054bd15c94fe60ae4450b71ff028554b",
+    "subject": "feat(pricing): conversion, escalation, adjustments, sealed quotes, comparison, recycle bin and migration audit",
+    "changes": ""
+  },
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "finishedAt": "2026-10-21T21:25:55.158Z"
+}
