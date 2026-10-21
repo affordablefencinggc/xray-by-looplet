@@ -8,9 +8,9 @@ Continue the X-Ray by Looplet A-Z verification on C:\repos\xray-engine.
 
 REPO STATE
 - Branch: codex/automatic-live-plan-trace-20261017
-- HEAD: the tip of this branch. The state below was measured on 2026-10-22 at 1af40032.
+- HEAD: the tip of this branch. The state below was measured on 2026-10-22 at f8acedde.
 - Pushed and in sync with github/affordablefencinggc/xray-by-looplet-claude-work.git (fast-forward, no force). Remote tip == local HEAD.
-- Working tree clean: 0 modified, 0 staged, 0 untracked. git fsck clean, .git 889 MB, 0 loose objects.
+- Working tree clean apart from the Vibe launch edit to .gitignore and the gitignored .vibe/ (run git restore -- .gitignore; Vibe's gate refuses it from inside a session).
 - Dev preview: http://127.0.0.1:8080/ (npm run dev; restart it if it is not responding).
 
 TOOLING (Vibe) - READ BEFORE LAUNCHING A SESSION HERE
@@ -66,5 +66,15 @@ NEXT ROW: D-15 "Visual and vector revision delta" (currently not-assessed)
 
 FALLBACK
 - A hash-verified copy of the 3205 files that were untracked before the backup commits sits outside the repo at C:\Users\danie\AppData\Local\Temp\opencode\xray-untracked-backup-2026-10-21T12-45-47 (3206 files, 105.9 MB, backup-manifest.json with per-file sha256).
+
+LAUNCH SCOPE (Daniel, 2026-10-22: "residential. commercial. architecture. engineering, electrical")
+- Categories in scope: B C D E I P Q R T U X Z, plus F (construction), S (structural), H (HVAC, plumbing, fire), N (electrical). 208 rows left, about 112 days at 1.86 rows/day.
+- Left out for now: A G J K L M O V W Y SO PH (148 rows). Prefer in-scope rows when picking the next one.
+- Live clock: planning/whats-left.html (serve over http to view; file:// is refused by the browser tool). Claude Doc: https://claude.ai/artifact/5RYhvEN6CoiRnPAYDJWGGQ (still shows the whole-register 191-day figure).
+- Countdown script: node scripts/build-countdown.mjs --write (whole register; lib and tests in scripts/build-countdown-lib.mjs, scripts/build-countdown.test.mjs, 4/4).
+- A Vibe suggestion to put the countdown on the public coverage page waits in Needs attention (worktree agent-a794cd7f). Daniel decides it; do not touch that worktree.
+
+DANIEL'S PREFERENCES THIS SESSION
+- Short, plain answers and simple deliverables; he was frustrated by extra engineering around the countdown.
 
 Pick the next closable row, and keep the H0 code/test -> H1 proof+tick -> H2 commit-pinned verifier shape.

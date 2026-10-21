@@ -22,10 +22,20 @@
   <h1>X-Ray: what's left</h1>
   <div class="muted">Measured 22 Oct 2026 at 1af40032. Pace: 13 rows in 7 days (1.86 a day).</div>
 
-  <div class="clock" id="all"></div>
-  <div class="muted">until all 356 remaining rows are done at the current pace (at least, around 1 May 2027)</div>
+  <div class="clock" id="launch"></div>
+  <div class="muted">until launch scope is done at the current pace (208 rows: residential, commercial, architecture, engineering, electrical; around 11 Feb 2027)</div>
   <div class="bar"><div></div></div>
-  <div><b>19 of 375 done (5.1%). 356 to go.</b></div>
+  <div><b>Launch scope: 208 rows to go.</b> Whole register: 19 of 375 done (5.1%), 356 to go, <span class="t" id="all"></span>.</div>
+
+  <table>
+    <tr><th>Launch scope</th><th>Categories</th><th>Rows left</th></tr>
+    <tr><td>Drawing, sheets, takeoff, pricing, saving, imports, review, release</td><td>B C D E I P Q R T U X Z</td><td>152</td></tr>
+    <tr><td>Construction and site delivery</td><td>F</td><td>14</td></tr>
+    <tr><td>Engineering: structural</td><td>S</td><td>14</td></tr>
+    <tr><td>Engineering: HVAC, plumbing, fire services</td><td>H</td><td>14</td></tr>
+    <tr><td>Electrical, controls, communications</td><td>N</td><td>14</td></tr>
+    <tr><td>Left out for now</td><td>A G J K L M O V W Y SO PH</td><td>148</td></tr>
+  </table>
 
   <table>
     <tr><th>What</th><th>Rows</th><th>Countdown</th></tr>
@@ -54,7 +64,7 @@
 </main>
 <script>
   const start = Date.parse('2026-10-22T01:00:00+10:00'), perDay = 13 / 7, day = 864e5;
-  const targets = { all: 356, proof: 102, build: 235 };
+  const targets = { launch: 208, all: 356, proof: 102, build: 235 };
   const pad = n => String(n).padStart(2, '0');
   function tick() {
     for (const [id, rows] of Object.entries(targets)) {

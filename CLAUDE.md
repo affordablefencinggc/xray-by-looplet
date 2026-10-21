@@ -26,6 +26,10 @@ Rows left per category: A 14/14, B 10/14, C 11/14, D 12/15, E 14/15, F 14/14, G 
 
 The rate is calendar time measured from verified-row ticks in git over the last 7 days. The proof pool's countdown is realistic because recent rows were proof-only work on existing features. The build pool's countdown is a lower bound: gap rows need real features, and 13 whole categories (G, H, J, K, L, M, N, O, S, W, Y, SO, PH) need engineering engines that do not exist yet.
 
+## Launch scope (Daniel, 2026-10-22)
+
+"residential. commercial. architecture. engineering, electrical". Mapped to categories B C D E I P Q R T U X Z (core drawing, sheets, takeoff, pricing, saving, imports, review, release) plus F (construction), S (structural), H (HVAC, plumbing, fire) and N (electrical): 208 rows left, about 112 days at 1.86 rows/day. Left out for now: A G J K L M O V W Y SO PH (148 rows). Live clock: `planning/whats-left.html`.
+
 ## Order of work
 
 1. **D-15 Visual and vector revision delta (in progress).** H0 done: `8be7b0c2` fixed key-order false changes in `src/studio/architect/revisionDelta.ts` and added `revisionDeltaIssues.test.ts`. Next is H1: a browser harness under `proof/growth/2026-10-22-d15-revision-delta/` at desktop 1280x800 and tablet 834x1112, then `steps/D-15.md`, the row tick, `validation.json` and the crosswalk test to 20, `generate.mjs`, and the proof commit. Then H2: `verify.mjs` pinning both commits.
