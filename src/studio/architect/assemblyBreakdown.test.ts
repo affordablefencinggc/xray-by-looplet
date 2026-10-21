@@ -74,3 +74,11 @@ test("T-07: unspecified contents, density and rate are listed as unresolved rath
   assert.ok(line.assumptions.some((text) => /contents are not decomposed/.test(text)));
   assert.equal(breakdown.unresolvedCount, 3);
 });
+
+test("T-07: two loads of the same plan give identical per-wall areas whatever ids they generate", () => {
+  const figures = () => designQuantities(demonstration("job")).rows.map((row) => `${row.name}: ${row.areaM2.toFixed(9)}`).sort();
+  const first = figures();
+  for (let load = 0; load < 25; load++) assert.deepEqual(figures(), first, `load ${load + 2} differs from the first`);
+  const total = designQuantities(demonstration("job")).rows.reduce((sum, row) => sum + row.areaM2, 0);
+  assert.ok(Math.abs(total - designQuantities(demonstration("other")).rows.reduce((sum, row) => sum + row.areaM2, 0)) < 1e-9);
+});

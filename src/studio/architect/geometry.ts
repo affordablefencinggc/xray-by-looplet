@@ -125,12 +125,28 @@ export type WallSolid = {
   top: number;
   volumeM3: number;
 };
+/**
+ * Junction overlap belongs to the wall that sorts first, so the order must come from the plan itself.
+ * Generated ids are fresh on every load and must never decide which wall owns a corner. Walls order
+ * by their end points (each wall's lower end first), then thickness and height; walls that are
+ * identical on all of these keep their authored order (the sort is stable).
+ */
+function wallPlanKey(w: ArchitectProject["walls"][number]): number[] {
+  const [a, b] = w.a[0] < w.b[0] || (w.a[0] === w.b[0] && w.a[1] <= w.b[1]) ? [w.a, w.b] : [w.b, w.a];
+  return [a[0], a[1], b[0], b[1], wallThickness(w), w.height];
+}
+function compareWallsByPlan(x: ArchitectProject["walls"][number], y: ArchitectProject["walls"][number]): number {
+  const kx = wallPlanKey(x),
+    ky = wallPlanKey(y);
+  for (let i = 0; i < kx.length; i++) if (kx[i] !== ky[i]) return kx[i] - ky[i];
+  return 0;
+}
 export function wallSolids(p: ArchitectProject): WallSolid[] {
   const solids: WallSolid[] = [];
   for (const level of p.levels) {
     const walls = p.walls
         .filter((w) => w.levelId === level.id)
-        .sort((a, b) => a.id.localeCompare(b.id)),
+        .sort(compareWallsByPlan),
       cuts = [
         0,
         ...walls.map((w) => w.height),
