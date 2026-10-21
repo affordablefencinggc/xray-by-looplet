@@ -1,0 +1,37 @@
+[
+  [
+    "context",
+    "default"
+  ],
+  [
+    "viewport",
+    "default",
+    1600,
+    1000
+  ],
+  [
+    "navigate",
+    "default",
+    "http://127.0.0.1:8083/industry-coverage/index.html"
+  ],
+  [
+    "wait",
+    "default",
+    "document.querySelectorAll(\".requirement\").length===376&&!!document.getElementById(\"industry\")",
+    20000
+  ],
+  [
+    "eval",
+    "default",
+    "(()=>{const industry=document.getElementById('industry');industry.value='IND-69';industry.dispatchEvent(new Event('change',{bubbles:true}));const topic=document.querySelector('.workflow-topic[data-topic-id=\"RBL.TOP.008\"]');topic.querySelector(':scope > summary').click();const a=[...topic.querySelectorAll('.mapping-links a')].find(x=>x.hash==='#requirement-O-01');const before={href:a?.href,hash:location.hash,allowed:document.querySelector('.category[data-category=\"O\"]')?.classList.contains('hidden')};a.click();return {before,after:{hash:location.hash,href:location.href,topic:document.querySelector('.workflow-topic[data-topic-id=\"RBL.TOP.008\"]')?.open,rowVisible:!document.getElementById('requirement-O-01')?.classList.contains('hidden'), rowRect:document.getElementById('requirement-O-01')?.getClientRects().length,body:document.body.innerText.includes('Asset register and location hierarchy'),categoryHidden:document.querySelector('.category[data-category=\"O\"]')?.classList.contains('hidden')},scriptHasLocationHash:[...document.scripts].some(x=>x.textContent.includes('location.hash=targetHash'))}})()"
+  ],
+  [
+    "screenshot",
+    "default",
+    "diagnostic.png"
+  ],
+  [
+    "errors",
+    "default"
+  ]
+]

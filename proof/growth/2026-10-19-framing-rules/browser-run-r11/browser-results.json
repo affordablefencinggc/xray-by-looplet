@@ -1,0 +1,154 @@
+{
+  "schemaVersion": 1,
+  "method": "raw CDP hot-socket declarative opcode batch; fail-fast; reactive readiness",
+  "host": "Daniels",
+  "startedAt": "2026-10-18T21:09:18.438Z",
+  "completedAt": "2026-10-18T21:09:20.270Z",
+  "node": "v24.19.0",
+  "browserVersion": {
+    "protocolVersion": "1.3",
+    "product": "Chrome/155.0.8059.82",
+    "revision": "@c56fe5daef8be123f68808a4bb705ff378cd2019",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+    "jsVersion": "15.5.35.23"
+  },
+  "sourceHashes": {
+    "fast-cdp.mjs": "8a56dd9bb68c5c101768a02e92a328edb6b1458b16de70eca64153b13352d426",
+    "run-fast-cdp.ps1": "98a5af121aca4178ad0c3637ed95560354f7692da0892cca0530cf48ee78bcf6",
+    "invoke-dans1-fast-cdp.ps1": "29e174494fb34fa4acde2c8b0b8da1e82fd50945a31542f02e52bd2ca21f38e5",
+    "scenario:scenario-fr04-colors.json": "15bb6350211d3f42fd539be86379c72f8b2e5c29777c34cfbb3f5c772980ab79"
+  },
+  "scenarioSha256": "15bb6350211d3f42fd539be86379c72f8b2e5c29777c34cfbb3f5c772980ab79",
+  "plannedOperations": 15,
+  "completedOperations": 7,
+  "elapsedMs": 1830.8585,
+  "verdict": "FAIL",
+  "error": {
+    "name": "ProductFailure",
+    "message": "Error: The framing role colour key is missing\n    at <anonymous>:4:22\n    at <anonymous>:29:3"
+  },
+  "browserErrors": [],
+  "expectedCancellations": [],
+  "observedCancellations": [],
+  "screenshots": [
+    {
+      "eventId": "b058c3b5-5644-4c1c-84d6-b3c97d09237e",
+      "context": "synthetic",
+      "targetId": "688F7068EEAC306C6760ED21F57DBFCB",
+      "file": "failure-op-7-synthetic.png",
+      "bytes": 38054,
+      "sha256": "30ea7ec18b41520a9edbbd5cdc8583bb734d485b87fdf037df698ca8ec29a6ee"
+    },
+    {
+      "eventId": "20de5450-3ae1-478e-ad8e-3c090e087bfc",
+      "context": "default",
+      "targetId": "65B491C09FB63B14A25E39715ED26D32",
+      "file": "failure-op-7-default.png",
+      "bytes": 1925,
+      "sha256": "64ad55ddf3f0c73061aecad4890ab47f0b6d7e62e278b8d17e9546185c24f119"
+    }
+  ],
+  "cleanup": {
+    "attempted": true,
+    "disposed": [
+      "synthetic",
+      "default"
+    ],
+    "errors": []
+  },
+  "receipts": [
+    {
+      "index": 0,
+      "opcode": "context",
+      "context": "synthetic",
+      "elapsedMs": 85.3305,
+      "value": {
+        "created": "synthetic",
+        "targetId": "688F7068EEAC306C6760ED21F57DBFCB"
+      }
+    },
+    {
+      "index": 1,
+      "opcode": "navigate",
+      "context": "synthetic",
+      "elapsedMs": 434.94460000000004,
+      "value": {
+        "frameId": "688F7068EEAC306C6760ED21F57DBFCB",
+        "url": "http://127.0.0.1:8080/"
+      }
+    },
+    {
+      "index": 2,
+      "opcode": "wait",
+      "context": "synthetic",
+      "elapsedMs": 627.4214000000001,
+      "value": true
+    },
+    {
+      "index": 3,
+      "opcode": "eval",
+      "context": "synthetic",
+      "elapsedMs": 63.0299,
+      "value": {
+        "name": "Synthetic-Framing-A101.pdf",
+        "sha256": "6fe24e0b0a20ef2b6593eee704e3f24199f45c78af9371c90cbd27b7a2bc93e3",
+        "bytes": 1734,
+        "migratedDefaults": {
+          "doubleTopPlate": true,
+          "staggerNoggings": true,
+          "preservedWallHeightM": 2.7,
+          "legacyKeyRemoved": true,
+          "storedOverrides": "{\"wallHeightM\":2.7,\"doubleTopPlate\":true,\"staggerNoggings\":true}"
+        }
+      }
+    },
+    {
+      "index": 4,
+      "opcode": "eval",
+      "context": "synthetic",
+      "elapsedMs": 8.595899999999801,
+      "value": "Existing building visualisation"
+    },
+    {
+      "index": 5,
+      "opcode": "wait",
+      "context": "synthetic",
+      "elapsedMs": 386.89869999999996,
+      "value": true
+    },
+    {
+      "index": 6,
+      "opcode": "eval",
+      "context": "synthetic",
+      "elapsedMs": 10.600299999999834,
+      "value": {
+        "heading": "Generated wall framing · 17 parts",
+        "summary": "16 individually tagged timber parts · a separate ribbon plate above the top plate, with noggings alternating above and below the row centreline, applied from saved framing defaults. Inferred presentation geometry; not an engineered design or takeoff.",
+        "typeSummary": "Bottom plates 1 · Staggered noggings 6 · Ribbon plates 1 · Studs 7 · Top plates 1 · wall 1",
+        "buttons": [
+          "Framing · 16 parts"
+        ],
+        "canvas": {
+          "width": 747,
+          "height": 320
+        },
+        "savedDefaults": {
+          "wallHeightM": 2.7,
+          "doubleTopPlate": true,
+          "staggerNoggings": true
+        }
+      }
+    },
+    {
+      "index": 7,
+      "opcode": "eval",
+      "context": "(() => {\n  const panel = document.querySelector('[aria-label=\"Generated wall framing 3D model\"]');\n  const legend = panel?.querySelector('[data-testid=\"framing-role-legend\"]');\n  if (!legend) throw Error('The framing role colour key is missing');\n  const roles = [...legend.querySelectorAll('li')].map((item) => ({\n    label: item.textContent.trim(),\n    swatch: getComputedStyle(item.querySelector('span[aria-hidden=\"true\"]')).backgroundColor,\n  }));\n  const expected = ['Bottom plate · 1', 'Top plate · 1', 'Ribbon plate · 1', 'Staggered noggings · 6'];\n  if (roles.map((role) => role.label).join('|') !== expected.join('|')) throw Error('The visible role key has incorrect counts or labels');\n  if (new Set(roles.map((role) => role.swatch)).size !== 4) throw Error('Framing roles do not have four distinct colors');\n  if (roles.some((role) => !role.swatch || role.swatch === 'rgba(0, 0, 0, 0)')) throw Error('A framing role swatch is not visible');\n  const canvas = panel.querySelector('canvas');\n  const gl = canvas?.getContext('webgl2') || canvas?.getContext('webgl');\n  if (!gl) throw Error('The WebGL framing model is missing');\n  const pixels = new Uint8Array(canvas.width * canvas.height * 4);\n  gl.readPixels(0, 0, canvas.width, canvas.height, gl.RGBA, gl.UNSIGNED_BYTE, pixels);\n  let amber = 0;\n  let blue = 0;\n  let green = 0;\n  for (let i = 0; i < pixels.length; i += 4) {\n    const r = pixels[i], g = pixels[i + 1], b = pixels[i + 2];\n    if (r > 105 && g > 55 && g < 190 && b < 105 && r > g * 1.25) amber++;\n    if (b > 80 && g > 50 && r < 125 && b > r * 1.15) blue++;\n    if (g > 80 && g > r * 1.1 && g > b * 0.8 && b > 45) green++;\n  }\n  if (amber < 5 || blue < 5 || green < 5) throw Error('Expected role colors were not visible in the rendered frame pixels: ' + JSON.stringify({ amber, blue, green }));\n  return { roles, framebufferRolePixels: { amber, blue, green } };\n})()",
+      "elapsedMs": 61.165500000000065,
+      "error": "Error: The framing role colour key is missing\n    at <anonymous>:4:22\n    at <anonymous>:29:3"
+    }
+  ],
+  "limitations": [
+    "Browser-level CDP is host authority and is never delegated to untrusted workers.",
+    "This runner proves the supplied loopback scenario only; it does not claim deployment or live-device verification."
+  ]
+}

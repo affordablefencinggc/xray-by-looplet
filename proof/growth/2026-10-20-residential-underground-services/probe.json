@@ -1,0 +1,11 @@
+{
+  "operations": [
+    ["context", "default"],
+    ["viewport", "default", 1440, 1000],
+    ["navigate", "default", "http://127.0.0.1:8083/"],
+    ["wait", "default", "document.body.innerText.length > 100", 30000],
+    ["screenshot", "default", "probe-desktop.png"],
+    ["assert", "default", "document.body.innerText.includes('Project')", "Expected project scope UI on the isolated app"],
+    ["errors", "default"]
+  ]
+}

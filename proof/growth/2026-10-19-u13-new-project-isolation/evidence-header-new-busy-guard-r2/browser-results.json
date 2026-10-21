@@ -1,0 +1,255 @@
+{
+  "schemaVersion": 1,
+  "method": "raw CDP hot-socket declarative opcode batch; fail-fast; reactive readiness",
+  "host": "Daniels",
+  "startedAt": "2026-10-19T02:58:20.309Z",
+  "completedAt": "2026-10-19T02:58:25.282Z",
+  "node": "v24.19.0",
+  "browserVersion": {
+    "protocolVersion": "1.3",
+    "product": "Chrome/155.0.8059.82",
+    "revision": "@c56fe5daef8be123f68808a4bb705ff378cd2019",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+    "jsVersion": "15.5.35.23"
+  },
+  "sourceHashes": {
+    "fast-cdp.mjs": "8a56dd9bb68c5c101768a02e92a328edb6b1458b16de70eca64153b13352d426",
+    "run-fast-cdp.ps1": "98a5af121aca4178ad0c3637ed95560354f7692da0892cca0530cf48ee78bcf6",
+    "invoke-dans1-fast-cdp.ps1": "29e174494fb34fa4acde2c8b0b8da1e82fd50945a31542f02e52bd2ca21f38e5",
+    "scenario:scenario-header-new-busy-guard-r2.json": "1061fe559a861d904089beb674a19f4e9d28ff416082fdb9baceb17b60c04c45"
+  },
+  "scenarioSha256": "1061fe559a861d904089beb674a19f4e9d28ff416082fdb9baceb17b60c04c45",
+  "plannedOperations": 22,
+  "completedOperations": 22,
+  "elapsedMs": 4971.5283,
+  "verdict": "PASS",
+  "error": null,
+  "browserErrors": [],
+  "expectedCancellations": [],
+  "observedCancellations": [],
+  "screenshots": [
+    {
+      "eventId": "4d5c44b5-77de-4329-ae12-befd9bfce21c",
+      "context": "u13-new-project-busy-guard",
+      "targetId": "F9C566BC35609C5CE74AADBA70984BC9",
+      "file": "project-switch-blocked-during-activity.png",
+      "bytes": 63567,
+      "sha256": "89da535e3f7f4122191a52b1115936dad1cdc9755243a7d6a8d379a56925d258"
+    },
+    {
+      "eventId": "e7fc2699-11b1-4210-862a-471100c8d5ac",
+      "context": "u13-new-project-busy-guard",
+      "targetId": "F9C566BC35609C5CE74AADBA70984BC9",
+      "file": "project-library-switch-controls-disabled.png",
+      "bytes": 70411,
+      "sha256": "b2c42e84e420439285598ea162733bc72803bc0a111b534d71c45b281fb4350f"
+    }
+  ],
+  "cleanup": {
+    "attempted": true,
+    "disposed": [
+      "u13-new-project-busy-guard"
+    ],
+    "errors": []
+  },
+  "receipts": [
+    {
+      "index": 0,
+      "opcode": "context",
+      "context": "u13-new-project-busy-guard",
+      "elapsedMs": 87.45689999999999,
+      "value": {
+        "created": "u13-new-project-busy-guard",
+        "targetId": "F9C566BC35609C5CE74AADBA70984BC9"
+      }
+    },
+    {
+      "index": 1,
+      "opcode": "viewport",
+      "context": "u13-new-project-busy-guard",
+      "elapsedMs": 6.4979999999999905,
+      "value": {
+        "width": 1280,
+        "height": 800,
+        "deviceScaleFactor": 1
+      }
+    },
+    {
+      "index": 2,
+      "opcode": "navigate",
+      "context": "u13-new-project-busy-guard",
+      "elapsedMs": 18.629199999999997,
+      "value": {
+        "frameId": "F9C566BC35609C5CE74AADBA70984BC9",
+        "url": "http://127.0.0.1:8082/"
+      }
+    },
+    {
+      "index": 3,
+      "opcode": "wait",
+      "context": "u13-new-project-busy-guard",
+      "elapsedMs": 4424.319,
+      "value": true
+    },
+    {
+      "index": 4,
+      "opcode": "eval",
+      "context": "u13-new-project-busy-guard",
+      "elapsedMs": 21.62169999999969,
+      "value": {
+        "projectId": "job-546b7ff3-729c-4cae-8f9d-a3ed1152fa93",
+        "documents": [
+          {
+            "source": "sample",
+            "sha256": null
+          }
+        ],
+        "activePlanAbsent": true
+      }
+    },
+    {
+      "index": 5,
+      "opcode": "eval",
+      "context": "u13-new-project-busy-guard",
+      "elapsedMs": 49.707000000000335,
+      "value": "Opened the header Project dialog"
+    },
+    {
+      "index": 6,
+      "opcode": "wait",
+      "context": "u13-new-project-busy-guard",
+      "elapsedMs": 15.052599999999984,
+      "value": true
+    },
+    {
+      "index": 7,
+      "opcode": "eval",
+      "context": "u13-new-project-busy-guard",
+      "elapsedMs": 11.649500000000444,
+      "value": "Opened the header New-project confirmation"
+    },
+    {
+      "index": 8,
+      "opcode": "wait",
+      "context": "u13-new-project-busy-guard",
+      "elapsedMs": 1.3765000000003056,
+      "value": true
+    },
+    {
+      "index": 9,
+      "opcode": "eval",
+      "context": "u13-new-project-busy-guard",
+      "elapsedMs": 28.939900000000307,
+      "value": "Held a synthetic project activity lease"
+    },
+    {
+      "index": 10,
+      "opcode": "wait",
+      "context": "u13-new-project-busy-guard",
+      "elapsedMs": 1.1278000000002066,
+      "value": true
+    },
+    {
+      "index": 11,
+      "opcode": "screenshot",
+      "context": "u13-new-project-busy-guard",
+      "elapsedMs": 84.71819999999934,
+      "value": {
+        "eventId": "4d5c44b5-77de-4329-ae12-befd9bfce21c",
+        "context": "u13-new-project-busy-guard",
+        "targetId": "F9C566BC35609C5CE74AADBA70984BC9",
+        "file": "project-switch-blocked-during-activity.png",
+        "bytes": 63567,
+        "sha256": "89da535e3f7f4122191a52b1115936dad1cdc9755243a7d6a8d379a56925d258"
+      }
+    },
+    {
+      "index": 12,
+      "opcode": "eval",
+      "context": "u13-new-project-busy-guard",
+      "elapsedMs": 2.270599999999831,
+      "value": {
+        "blocked": true,
+        "stage": "busy",
+        "projectUnchanged": true,
+        "projectStorageUnchanged": true
+      }
+    },
+    {
+      "index": 13,
+      "opcode": "eval",
+      "context": "u13-new-project-busy-guard",
+      "elapsedMs": 16.218399999999747,
+      "value": "Returned to the Project dialog"
+    },
+    {
+      "index": 14,
+      "opcode": "wait",
+      "context": "u13-new-project-busy-guard",
+      "elapsedMs": 3.3823999999995067,
+      "value": true
+    },
+    {
+      "index": 15,
+      "opcode": "eval",
+      "context": "u13-new-project-busy-guard",
+      "elapsedMs": 16.10229999999956,
+      "value": "Opened Project library while activity was held"
+    },
+    {
+      "index": 16,
+      "opcode": "wait",
+      "context": "u13-new-project-busy-guard",
+      "elapsedMs": 2.1607999999996537,
+      "value": true
+    },
+    {
+      "index": 17,
+      "opcode": "screenshot",
+      "context": "u13-new-project-busy-guard",
+      "elapsedMs": 78.20710000000054,
+      "value": {
+        "eventId": "e7fc2699-11b1-4210-862a-471100c8d5ac",
+        "context": "u13-new-project-busy-guard",
+        "targetId": "F9C566BC35609C5CE74AADBA70984BC9",
+        "file": "project-library-switch-controls-disabled.png",
+        "bytes": 70411,
+        "sha256": "b2c42e84e420439285598ea162733bc72803bc0a111b534d71c45b281fb4350f"
+      }
+    },
+    {
+      "index": 18,
+      "opcode": "eval",
+      "context": "u13-new-project-busy-guard",
+      "elapsedMs": 15.188199999999597,
+      "value": "Released the synthetic activity lease"
+    },
+    {
+      "index": 19,
+      "opcode": "wait",
+      "context": "u13-new-project-busy-guard",
+      "elapsedMs": 2.4945999999999913,
+      "value": true
+    },
+    {
+      "index": 20,
+      "opcode": "eval",
+      "context": "u13-new-project-busy-guard",
+      "elapsedMs": 0.7460000000000946,
+      "value": "Activity lease settled and released"
+    },
+    {
+      "index": 21,
+      "opcode": "errors",
+      "context": "u13-new-project-busy-guard",
+      "elapsedMs": 0.021000000000640284,
+      "value": {
+        "count": 0
+      }
+    }
+  ],
+  "limitations": [
+    "Browser-level CDP is host authority and is never delegated to untrusted workers.",
+    "This runner proves the supplied loopback scenario only; it does not claim deployment or live-device verification."
+  ]
+}

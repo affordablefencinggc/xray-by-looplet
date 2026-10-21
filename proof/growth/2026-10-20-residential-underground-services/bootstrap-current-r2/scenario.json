@@ -1,0 +1,82 @@
+{
+  "operations": [
+    [
+      "context",
+      "default"
+    ],
+    [
+      "viewport",
+      "default",
+      1440,
+      1000
+    ],
+    [
+      "navigate",
+      "default",
+      "http://127.0.0.1:8083/"
+    ],
+    [
+      "wait",
+      "default",
+      "document.body.innerText.includes('New project')",
+      30000
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Estimate",
+      "--exact"
+    ],
+    [
+      "wait",
+      "default",
+      "!!document.querySelector('.cost-workspace')",
+      30000
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Industry worksheets",
+      "--exact"
+    ],
+    [
+      "wait",
+      "default",
+      "!!document.querySelector('.industry-workbench[open]')",
+      10000
+    ],
+    [
+      "select",
+      "default",
+      "select[aria-label='Industry worksheet']",
+      "residential-building"
+    ],
+    [
+      "wait",
+      "default",
+      "!!document.querySelector('[data-draft-industry=\"residential-building\"]')",
+      10000
+    ],
+    [
+      "assert",
+      "default",
+      "document.body.innerText.includes('RBL.TOP.004') && document.body.innerText.includes('Underground services before excavation')",
+      "Residential underground-services topic is mounted"
+    ],
+    [
+      "screenshot",
+      "default",
+      "bootstrap-desktop.png"
+    ],
+    [
+      "errors",
+      "default"
+    ]
+  ]
+}

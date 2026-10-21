@@ -1,0 +1,42 @@
+[
+  [
+    "open",
+    "{{ORIGIN}}/"
+  ],
+  [
+    "set",
+    "viewport",
+    "1536",
+    "1200"
+  ],
+  [
+    "wait",
+    "--fn",
+    "document.querySelector('.workbench')?.dataset.hydrationStatus === 'ready'"
+  ],
+  [
+    "eval",
+    "(async()=>{const root=location.origin;const {useStudio}=await import(root+'/src/studio/store.ts');const {useLiveAssistant}=await import(root+'/src/studio/liveAssistantState.ts');useStudio.setState({rightCollapsed:false});useStudio.getState().setPane('sketch');useLiveAssistant.setState({open:false});return {pane:useStudio.getState().pane};})()"
+  ],
+  [
+    "find",
+    "role",
+    "button",
+    "click",
+    "--name",
+    "Architectural workspace",
+    "--exact"
+  ],
+  [
+    "wait",
+    "--fn",
+    "!!document.querySelector('.architect-workspace') && !!document.querySelector('.arch-inspector')"
+  ],
+  [
+    "eval",
+    "(function(){var info=function(e){var r=e.getBoundingClientRect(),s=getComputedStyle(e);return {name:e.className,left:r.left,top:r.top,right:r.right,bottom:r.bottom,width:r.width,height:r.height,display:s.display,visibility:s.visibility};};var root=document.documentElement,rails=Array.from(document.querySelectorAll('.workspace-rails')).map(function(e){return {rail:e.getAttribute('data-assistant-rail'),collapsed:e.getAttribute('data-right-collapsed'),rect:info(e)};});return {rails:rails,candidates:Array.from(document.querySelectorAll('.studio-right-rail,.building-inspector,.measure-inspector,.arch-inspector,.workspace-settings')).map(info),railLeft:root.style.getPropertyValue('--assistant-rail-left'),railWidth:root.style.getPropertyValue('--assistant-rail-width'),seam:root.style.getPropertyValue('--assistant-seam-left'),rail:root.getAttribute('data-assistant-rail'),rightCollapsed:root.getAttribute('data-right-menu-collapsed')};})()"
+  ],
+  [
+    "errors"
+  ]
+]

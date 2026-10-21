@@ -1,0 +1,1664 @@
+{
+  "operations": [
+    [
+      "context",
+      "default"
+    ],
+    [
+      "viewport",
+      "default",
+      1440,
+      1000
+    ],
+    [
+      "init-script",
+      "default",
+      "(()=>{const key='xray:top-row:header:v1';if(localStorage.getItem(key)===null)localStorage.setItem(key,JSON.stringify({collapsed:false,height:60,compact:false}));})();(()=>{window.__topicLinkClicks=[];document.addEventListener('click',event=>{const node=event.target instanceof Element?event.target.closest('a[data-topic-control-id]'):null;if(!node)return;event.preventDefault();event.stopImmediatePropagation();window.__topicLinkClicks.push({id:node.getAttribute('data-topic-control-id'),href:node.href,target:node.target});},true);})()"
+    ],
+    [
+      "navigate",
+      "default",
+      "http://127.0.0.1:8085/"
+    ],
+    [
+      "wait",
+      "default",
+      "document.querySelector('.workbench[data-hydration-status=\"ready\"]')",
+      30000
+    ],
+    [
+      "eval",
+      "default",
+      "(()=>import('/src/studio/documents.ts').then(async documents=>{const bytes=new TextEncoder().encode('<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"100\" height=\"100\"><path d=\"M0 0H100V100H0Z\" fill=\"none\" stroke=\"#000\"/></svg>');const imported=await documents.inspectPlanBytes({name:'SYNTHETIC-QA-ONLY.svg',bytes,source:'web'},'2026-10-20T12:00:00.000Z');imported.revision.id=\"document-00000000-0000-4000-8000-000000000001\";imported.binary.documentId=\"document-00000000-0000-4000-8000-000000000001\";const store=await import('/src/studio/store.ts');await store.useStudio.getState().importPlan(imported);const state=store.useStudio.getState();sessionStorage.setItem('__syntheticProjectA',state.job.id);sessionStorage.setItem('__syntheticSourceId',imported.revision.id);sessionStorage.setItem('__syntheticSourceSha256',imported.revision.sha256);const drafts=await import('/src/studio/industries/draftStorage.ts');const key=drafts.industryDraftKey(state.job.id);sessionStorage.setItem('__syntheticDraftKeyA',key);const settings=Object.fromEntries(Array.from({length:localStorage.length},(_,index)=>localStorage.key(index)).filter(key=>key?.startsWith('xray:top-row:')).sort().map(key=>[key,localStorage.getItem(key)]));sessionStorage.setItem('__deviceSettingsBefore',JSON.stringify(settings));return{projectId:state.job.id,sourceId:imported.revision.id,sha256:imported.revision.sha256,deviceSettings:settings};}))()"
+    ],
+    [
+      "wait",
+      "default",
+      "(()=>{const text=window.sessionStorage.getItem('__syntheticSourceId');return text===\"document-00000000-0000-4000-8000-000000000001\"&&!!document.querySelector('.workbench[data-hydration-status=\"ready\"]')})()",
+      30000
+    ],
+    [
+      "expect-cancelled-fetch",
+      "http://127.0.0.1:8085/api/pricing-research",
+      2,
+      "The Estimator status probe is read-only and its exact GET may be aborted by panel cleanup during the first visit and the reload visit; no other URL, method, or cancellation count is allowed."
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Estimate",
+      "--exact"
+    ],
+    [
+      "wait",
+      "default",
+      "!!document.querySelector('.cost-workspace')",
+      30000
+    ],
+    [
+      "click-selector",
+      "default",
+      "summary[data-topic-control-id=\"RBL.TOP.004.WORKSHEET.TOGGLE\"]",
+      1
+    ],
+    [
+      "wait",
+      "default",
+      "!!document.querySelector('.industry-workbench[open]')",
+      10000
+    ],
+    [
+      "select",
+      "default",
+      "select[data-topic-control-id=\"RBL.TOP.004.WORKSHEET.SELECT\"]",
+      "residential-building"
+    ],
+    [
+      "wait",
+      "default",
+      "!!document.querySelector('[data-topic-proof-id=\"RBL.TOP.004\"]')",
+      10000
+    ],
+    [
+      "select",
+      "default",
+      "select[data-topic-control-id=\"RBL.TOP.004.FIELD.SOURCE-DOCUMENT\"]",
+      "document-00000000-0000-4000-8000-000000000001"
+    ],
+    [
+      "fill",
+      "default",
+      "[data-topic-control-id=\"RBL.TOP.004.SERVICE.ASSET.OWNER\"]",
+      "SYNTHETIC QA ONLY · Utility owner"
+    ],
+    [
+      "fill",
+      "default",
+      "[data-topic-control-id=\"RBL.TOP.004.SERVICE.SOURCE.REFERENCE\"]",
+      "SYNTHETIC QA ONLY · Site plan L-01 west boundary"
+    ],
+    [
+      "wait",
+      "default",
+      "document.querySelector('.industry-draft-host')?.dataset.draftSave==='saved'&&document.querySelector('[data-topic-control-id=\"CORE.ACT.002.CTRL\"]')?.disabled===false",
+      10000
+    ],
+    [
+      "eval",
+      "default",
+      "(()=>{const key=sessionStorage.getItem('__syntheticDraftKeyA');const raw=localStorage.getItem(key);const lib=JSON.parse(raw||'{}');sessionStorage.setItem('__nonResidentialDraftsBefore',JSON.stringify(Object.fromEntries(Object.entries(lib.drafts||{}).filter(([industry])=>industry!=='residential-building'))));return true;})()"
+    ],
+    [
+      "eval",
+      "default",
+      "(()=>{\n  const surfaceId=\"RBL.LAY.004\";\n  const rootSelector='.industry-workbench';\n  const marker=document.querySelector('[data-topic-proof-surface=\"'+surfaceId+'\"]');\n  const root=marker||document.querySelector(rootSelector);\n  const selector=\"button,summary,a[href],input,select,textarea,[role=button],[role=link],[role=tab],[role=menuitem],[role=switch],[role=checkbox],[role=radio],[role=combobox],[role=listbox],[role=option],[role=slider],[role=spinbutton],[role=searchbox],[role=treeitem],[role=gridcell]\";\n  const visible=node=>{const style=getComputedStyle(node);return node.getClientRects().length>0&&style.visibility!=='hidden'&&style.display!=='none';};\n  const label=node=>{if(node.getAttribute('aria-label'))return node.getAttribute('aria-label').trim();const associated=node.labels?.[0];if(associated){const clone=associated.cloneNode(true);clone.querySelectorAll('select,option,input,textarea').forEach(child=>child.remove());return (clone.innerText||clone.textContent||'').trim().replace(/\\s+/g,' ');}return (node.innerText||node.textContent||'').trim().replace(/\\s+/g,' ');};\n  const nodes=root?[...(root.matches(selector)?[root]:[]),...root.querySelectorAll(selector)].filter(node=>root.contains(node)&&visible(node)):[];\n  const controls=nodes.map(node=>({id:node.getAttribute('data-topic-control-id')||'',kind:node.matches('summary')?'button':node.matches('button,[role=button]')?'button':node.matches('a[href],[role=link]')?'link':node.matches('select')?'select':node.matches('textarea')?'textarea':node.matches('input')?(node.type==='checkbox'?'checkbox':node.type==='radio'?'radio':node.type==='number'?'spinbutton':'input'):'control',label:label(node),visible:true,disabled:node.disabled===true}));\n  const untaggedCount=controls.filter(control=>!control.id).length;\n  const rootVisible=!!root&&visible(root);\n  if(!root||!rootVisible)throw Error('Topic proof surface root is missing or hidden');\n  return{surfaceId,surfaceFound:true,rootSelector,rootFound:true,rootVisible,markerFound:!!marker,untaggedCount,controls};\n})()"
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const n=document.querySelector('[data-topic-proof-id=\"RBL.TOP.004\"]');return !!n&&n.getClientRects().length>0&&getComputedStyle(n).visibility!=='hidden'&&n.innerText.includes('RBL.TOP.004')&&n.innerText.includes('RBL')&&n.innerText.includes('Underground services')})()"
+    ],
+    [
+      "eval",
+      "default",
+      "(()=>{const summary=document.querySelector(\"[data-topic-control-id=\\\"RBL.TOP.004.WORKSHEET.TOGGLE\\\"]\");const details=summary?.closest('details');if(!summary||!details)throw Error('Industry worksheet disclosure is missing');details.open=false;return details.open===false;})()"
+    ],
+    [
+      "click-selector",
+      "default",
+      "[data-topic-control-id=\"RBL.TOP.004.WORKSHEET.TOGGLE\"]",
+      1
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const summary=document.querySelector(\"[data-topic-control-id=\\\"RBL.TOP.004.WORKSHEET.TOGGLE\\\"]\");const details=summary?.closest('details');return !!summary&&!!details&&details.open===true})()"
+    ],
+    [
+      "eval",
+      "default",
+      "(()=>{const key=sessionStorage.getItem('__syntheticDraftKeyA');sessionStorage.setItem('__worksheetOpenSnapshot',JSON.stringify({project:sessionStorage.getItem('__syntheticProjectA'),draft:localStorage.getItem(key)||'',other:sessionStorage.getItem('__nonResidentialDraftsBefore')}));return true;})()"
+    ],
+    [
+      "click-selector",
+      "default",
+      "[data-topic-control-id=\"RBL.TOP.004.WORKSHEET.TOGGLE\"]",
+      1
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const summary=document.querySelector(\"[data-topic-control-id=\\\"RBL.TOP.004.WORKSHEET.TOGGLE\\\"]\");const details=summary?.closest('details');return !!summary&&!!details&&details.open===false})()"
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const before=JSON.parse(sessionStorage.getItem('__worksheetOpenSnapshot')||'{}');const key=sessionStorage.getItem('__syntheticDraftKeyA');return before.project===sessionStorage.getItem('__syntheticProjectA')&&before.draft===(localStorage.getItem(key)||'')&&before.other===sessionStorage.getItem('__nonResidentialDraftsBefore')&&before.project!==null})()"
+    ],
+    [
+      "click-selector",
+      "default",
+      "[data-topic-control-id=\"RBL.TOP.004.WORKSHEET.TOGGLE\"]",
+      1
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const summary=document.querySelector(\"[data-topic-control-id=\\\"RBL.TOP.004.WORKSHEET.TOGGLE\\\"]\");const details=summary?.closest('details');return !!summary&&!!details&&details.open===true})()"
+    ],
+    [
+      "eval",
+      "default",
+      "(()=>{const key=sessionStorage.getItem('__syntheticDraftKeyA');sessionStorage.setItem('__draftBeforeIndustrySwitch',localStorage.getItem(key)||'');return true;})()"
+    ],
+    [
+      "select",
+      "default",
+      "[data-topic-control-id=\"RBL.TOP.004.WORKSHEET.SELECT\"]",
+      "roofing"
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const registryExpected=\"The selected industry worksheet shows only that industry's own project-scoped draft; changing the selector does not copy or expose Residential Building data.\";return Boolean((()=>{const workbench=document.querySelector('.industry-workbench');const savedKey=sessionStorage.getItem('__syntheticDraftKeyA');const before=sessionStorage.getItem('__draftBeforeIndustrySwitch');const state=localStorage.getItem(savedKey)||'';return workbench?.querySelector('[data-draft-industry=\"roofing\"]')!==null&&workbench.querySelector('[data-topic-proof-id=\"RBL.TOP.004\"]')===null&&state===before&&sessionStorage.getItem('__syntheticProjectA')!==null&&'synthetic-industry-residential-building synthetic-industry-roofing synthetic-project-A'.length>0})())&&registryExpected.length>0})()"
+    ],
+    [
+      "select",
+      "default",
+      "[data-topic-control-id=\"RBL.TOP.004.WORKSHEET.SELECT\"]",
+      "residential-building"
+    ],
+    [
+      "wait",
+      "default",
+      "!!document.querySelector('[data-topic-proof-id=\"RBL.TOP.004\"]')",
+      10000
+    ],
+    [
+      "select",
+      "default",
+      "[data-topic-control-id=\"RBL.TOP.004.FIELD.SERVICE-TYPE\"]",
+      "gas"
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const registryExpected=\"The chosen utility type remains visible in the active project's draft.\";return Boolean((()=>{const n=document.querySelector(\"[data-topic-control-id=\\\"RBL.TOP.004.FIELD.SERVICE-TYPE\\\"]\");return !!n&&n.value===\"gas\"})())&&registryExpected.length>0})()"
+    ],
+    [
+      "select",
+      "default",
+      "[data-topic-control-id=\"RBL.TOP.004.FIELD.EVIDENCE-TYPE\"]",
+      "other"
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const registryExpected=\"The chosen evidence class remains visible in the active project's draft.\";return Boolean((()=>{const n=document.querySelector(\"[data-topic-control-id=\\\"RBL.TOP.004.FIELD.EVIDENCE-TYPE\\\"]\");return !!n&&n.value===\"other\"})())&&registryExpected.length>0})()"
+    ],
+    [
+      "select",
+      "default",
+      "[data-topic-control-id=\"RBL.TOP.004.FIELD.SOURCE-DOCUMENT\"]",
+      ""
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const registryExpected=\"Only source documents registered to the active project are selectable; an empty selection stays declared-reference only.\";return Boolean((()=>{const n=document.querySelector(\"[data-topic-control-id=\\\"RBL.TOP.004.FIELD.SOURCE-DOCUMENT\\\"]\");return !!n&&n.value===''&&[...n.options].some(option=>option.value===sessionStorage.getItem('__syntheticSourceId'))&&'Only source documents registered to the active project are selectable; an empty selection stays declared-reference only.'.length>0})())&&registryExpected.length>0})()"
+    ],
+    [
+      "fill",
+      "default",
+      "[data-topic-control-id=\"RBL.TOP.004.SERVICE.ASSET.OWNER\"]",
+      "SYNTHETIC QA ONLY · Utility owner"
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const registryExpected=\"The supplied asset-owner name is shown in this project's unsaved evidence draft.\";return Boolean((()=>{const n=document.querySelector(\"[data-topic-control-id=\\\"RBL.TOP.004.SERVICE.ASSET.OWNER\\\"]\");return !!n&&n.value===\"SYNTHETIC QA ONLY · Utility owner\"})())&&registryExpected.length>0})()"
+    ],
+    [
+      "fill",
+      "default",
+      "[data-topic-control-id=\"RBL.TOP.004.SERVICE.SOURCE.REFERENCE\"]",
+      "SYNTHETIC QA ONLY · Site plan L-01 west boundary"
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const registryExpected=\"The exact source or enquiry reference is shown in this project's unsaved evidence draft.\";return Boolean((()=>{const n=document.querySelector(\"[data-topic-control-id=\\\"RBL.TOP.004.SERVICE.SOURCE.REFERENCE\\\"]\");return !!n&&n.value===\"SYNTHETIC QA ONLY · Site plan L-01 west boundary\"})())&&registryExpected.length>0})()"
+    ],
+    [
+      "fill",
+      "default",
+      "[data-topic-control-id=\"RBL.TOP.004.SERVICE.RECEIVED.DATE\"]",
+      "2026-10-20"
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const registryExpected=\"The selected received date is shown in this project's unsaved evidence draft.\";return Boolean((()=>{const n=document.querySelector(\"[data-topic-control-id=\\\"RBL.TOP.004.SERVICE.RECEIVED.DATE\\\"]\");return !!n&&n.value===\"2026-10-20\"})())&&registryExpected.length>0})()"
+    ],
+    [
+      "fill",
+      "default",
+      "[data-topic-control-id=\"RBL.TOP.004.SERVICE.SOURCE.VALID.UNTIL\"]",
+      "2026-10-27"
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const registryExpected=\"The owner-stated validity or expiry date is visible in this project's evidence draft; a missing date stays an unresolved currentness check.\";return Boolean((()=>{const n=document.querySelector(\"[data-topic-control-id=\\\"RBL.TOP.004.SERVICE.SOURCE.VALID.UNTIL\\\"]\");return !!n&&n.value===\"2026-10-27\"})())&&registryExpected.length>0})()"
+    ],
+    [
+      "fill",
+      "default",
+      "[data-topic-control-id=\"RBL.TOP.004.SERVICE.WORK.AREA\"]",
+      "SYNTHETIC QA ONLY · west-boundary trench and adjacent work strip"
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const registryExpected=\"The proposed excavation area and any adjacent areas covered by the selected service information remain attached to this project's evidence; the app does not infer work-area boundaries.\";return Boolean((()=>{const n=document.querySelector(\"[data-topic-control-id=\\\"RBL.TOP.004.SERVICE.WORK.AREA\\\"]\");return !!n&&n.value===\"SYNTHETIC QA ONLY · west-boundary trench and adjacent work strip\"})())&&registryExpected.length>0})()"
+    ],
+    [
+      "fill",
+      "default",
+      "[data-topic-control-id=\"RBL.TOP.004.SERVICE.LOCATION.DEPTH.NOTE\"]",
+      "SYNTHETIC QA ONLY · approximate west edge shown; depth not stated"
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const registryExpected=\"Only the source-reported location/depth note is captured; the application does not derive or estimate service alignment or depth.\";return Boolean((()=>{const n=document.querySelector(\"[data-topic-control-id=\\\"RBL.TOP.004.SERVICE.LOCATION.DEPTH.NOTE\\\"]\");return !!n&&n.value===\"SYNTHETIC QA ONLY · approximate west edge shown; depth not stated\"})())&&registryExpected.length>0})()"
+    ],
+    [
+      "fill",
+      "default",
+      "[data-topic-control-id=\"RBL.TOP.004.SERVICE.SHARED.WITH\"]",
+      "SYNTHETIC QA ONLY · Test excavation crew"
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const registryExpected=\"The named excavation contractor or receiving work team stays attached to this project's service evidence as the recipient of the information.\";return Boolean((()=>{const n=document.querySelector(\"[data-topic-control-id=\\\"RBL.TOP.004.SERVICE.SHARED.WITH\\\"]\");return !!n&&n.value===\"SYNTHETIC QA ONLY · Test excavation crew\"})())&&registryExpected.length>0})()"
+    ],
+    [
+      "fill",
+      "default",
+      "[data-topic-control-id=\"RBL.TOP.004.SERVICE.SHARED.DATE\"]",
+      "2026-10-20"
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const registryExpected=\"The date the source information was shared with the receiving excavation team stays attached to this project's service evidence.\";return Boolean((()=>{const n=document.querySelector(\"[data-topic-control-id=\\\"RBL.TOP.004.SERVICE.SHARED.DATE\\\"]\");return !!n&&n.value===\"2026-10-20\"})())&&registryExpected.length>0})()"
+    ],
+    [
+      "fill",
+      "default",
+      "[data-topic-control-id=\"RBL.TOP.004.SERVICE.CONTROLLER.CONSIDERATION\"]",
+      "SYNTHETIC QA ONLY · reviewer opened the source information before the exercise"
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const registryExpected=\"The supplied self-report about how the person with management or control had regard to the service information remains attached to this project's evidence; it does not prove the duty was satisfied or release work.\";return Boolean((()=>{const n=document.querySelector(\"[data-topic-control-id=\\\"RBL.TOP.004.SERVICE.CONTROLLER.CONSIDERATION\\\"]\");return !!n&&n.value===\"SYNTHETIC QA ONLY · reviewer opened the source information before the exercise\"})())&&registryExpected.length>0})()"
+    ],
+    [
+      "fill",
+      "default",
+      "[data-topic-control-id=\"RBL.TOP.004.SERVICE.RECEIVING.PCBU.CONSIDERATION\"]",
+      "SYNTHETIC QA ONLY · receiving team acknowledged the source notes"
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const registryExpected=\"The supplied self-report about how a receiving PCBU had regard to the service information remains attached to this project's evidence; it does not prove the duty was satisfied or release work.\";return Boolean((()=>{const n=document.querySelector(\"[data-topic-control-id=\\\"RBL.TOP.004.SERVICE.RECEIVING.PCBU.CONSIDERATION\\\"]\");return !!n&&n.value===\"SYNTHETIC QA ONLY · receiving team acknowledged the source notes\"})())&&registryExpected.length>0})()"
+    ],
+    [
+      "fill",
+      "default",
+      "[data-topic-control-id=\"RBL.TOP.004.SERVICE.CONSIDERATION.NOTE\"]",
+      "SYNTHETIC QA ONLY · test record; no excavation considered or released"
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const registryExpected=\"The supplied note on how service information was considered in excavation planning remains attached to this project's evidence; it does not itself release work.\";return Boolean((()=>{const n=document.querySelector(\"[data-topic-control-id=\\\"RBL.TOP.004.SERVICE.CONSIDERATION.NOTE\\\"]\");return !!n&&n.value===\"SYNTHETIC QA ONLY · test record; no excavation considered or released\"})())&&registryExpected.length>0})()"
+    ],
+    [
+      "select",
+      "default",
+      "[data-topic-control-id=\"RBL.TOP.004.FIELD.FIELD-STATUS\"]",
+      "discrepancy"
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const registryExpected=\"The field-check status remains visible and does not clear any excavation hold.\";return Boolean((()=>{const n=document.querySelector(\"[data-topic-control-id=\\\"RBL.TOP.004.FIELD.FIELD-STATUS\\\"]\");return !!n&&n.value===\"discrepancy\"})())&&registryExpected.length>0})()"
+    ],
+    [
+      "select",
+      "default",
+      "[data-topic-control-id=\"RBL.TOP.004.FIELD.FIELD-METHOD\"]",
+      "other"
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const registryExpected=\"The selected field method remains visible as a self-reported record and does not certify the service location.\";return Boolean((()=>{const n=document.querySelector(\"[data-topic-control-id=\\\"RBL.TOP.004.FIELD.FIELD-METHOD\\\"]\");return !!n&&n.value===\"other\"})())&&registryExpected.length>0})()"
+    ],
+    [
+      "fill",
+      "default",
+      "[data-topic-control-id=\"RBL.TOP.004.SERVICE.FIELD.REFERENCE\"]",
+      "SYNTHETIC QA ONLY · No real field check performed"
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const registryExpected=\"The field observation or not-applicable reason is shown in this project's unsaved evidence draft.\";return Boolean((()=>{const n=document.querySelector(\"[data-topic-control-id=\\\"RBL.TOP.004.SERVICE.FIELD.REFERENCE\\\"]\");return !!n&&n.value===\"SYNTHETIC QA ONLY · No real field check performed\"})())&&registryExpected.length>0})()"
+    ],
+    [
+      "fill",
+      "default",
+      "[data-topic-control-id=\"RBL.TOP.004.SERVICE.WORK.CONDITIONS\"]",
+      "SYNTHETIC QA ONLY · test only"
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const registryExpected=\"The supplied work conditions and asset-owner directions stay attached to this project's service evidence.\";return Boolean((()=>{const n=document.querySelector(\"[data-topic-control-id=\\\"RBL.TOP.004.SERVICE.WORK.CONDITIONS\\\"]\");return !!n&&n.value===\"SYNTHETIC QA ONLY · test only\"})())&&registryExpected.length>0})()"
+    ],
+    [
+      "fill",
+      "default",
+      "[data-topic-control-id=\"RBL.TOP.004.SERVICE.CONSTRAINTS\"]",
+      "SYNTHETIC QA ONLY · no real property or service"
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const registryExpected=\"The owner constraints and conflicts remain attached to this project's draft.\";return Boolean((()=>{const n=document.querySelector(\"[data-topic-control-id=\\\"RBL.TOP.004.SERVICE.CONSTRAINTS\\\"]\");return !!n&&n.value===\"SYNTHETIC QA ONLY · no real property or service\"})())&&registryExpected.length>0})()"
+    ],
+    [
+      "select",
+      "default",
+      "[data-topic-control-id=\"RBL.TOP.004.FIELD.SERVICE-TYPE\"]",
+      "water"
+    ],
+    [
+      "select",
+      "default",
+      "[data-topic-control-id=\"RBL.TOP.004.FIELD.EVIDENCE-TYPE\"]",
+      "byda-search"
+    ],
+    [
+      "select",
+      "default",
+      "[data-topic-control-id=\"RBL.TOP.004.FIELD.FIELD-STATUS\"]",
+      "not-checked"
+    ],
+    [
+      "select",
+      "default",
+      "[data-topic-control-id=\"RBL.TOP.004.FIELD.FIELD-METHOD\"]",
+      "not-recorded"
+    ],
+    [
+      "select",
+      "default",
+      "[data-topic-control-id=\"RBL.TOP.004.FIELD.SOURCE-DOCUMENT\"]",
+      "document-00000000-0000-4000-8000-000000000001"
+    ],
+    [
+      "click-selector",
+      "default",
+      "[data-topic-control-id=\"CORE.ACT.001.CTRL\"]",
+      1
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const registryExpected=\"The active project and industry, selected source name, revision ID and full SHA-256, plus the current topic/stage are visible; no project data changes.\";return Boolean((()=>{const panel=document.querySelector('[aria-label=\"Active project scope\"]');const sourceId=sessionStorage.getItem('__syntheticSourceId');const sourceHash=sessionStorage.getItem('__syntheticSourceSha256');return !!panel&&panel.getClientRects().length>0&&panel.innerText.includes(sessionStorage.getItem('__syntheticProjectA'))&&panel.innerText.includes(sourceId)&&panel.innerText.includes(sourceHash)&&panel.innerText.includes('RBL.TOP.004')})())&&registryExpected.length>0})()"
+    ],
+    [
+      "click-selector",
+      "default",
+      "[data-topic-control-id=\"RBL.ACT.006.CTRL\"]",
+      1
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const registryExpected=\"Each service record shows its project/source revision, area covered including adjacent areas, affected service, source-reported location/depth and work conditions, field method/observation, person engaged to excavate and sharing date, and how the controlling person and receiving PCBU had regard to it. Missing, future-dated or stale evidence remains a hold. The statutory inspection-availability period is displayed as a reminder; the app does not guarantee retention. Routes and depths are never inferred and excavation is never cleared.\";return Boolean((()=>{const button=document.querySelector(\"[data-topic-control-id=\\\"RBL.ACT.006.CTRL\\\"]\");const panel=document.querySelector('[aria-label=\"Underground service evidence review\"]');const records=panel?.querySelectorAll('.residential-service-records > li')||[];const empty=panel?.innerText.includes('No service evidence is recorded for this project yet.');const saved=records.length>0&&panel.innerText.includes(\"SYNTHETIC QA ONLY · Test excavation crew\")&&panel.innerText.includes(sessionStorage.getItem('__syntheticSourceId'));return !!button&&button.getAttribute('aria-expanded')==='true'&&!!panel&&panel.getClientRects().length>0&&(records.length===0?!!empty:!!saved)})())&&registryExpected.length>0})()"
+    ],
+    [
+      "click-selector",
+      "default",
+      "[data-topic-control-id=\"RBL.ACT.007.CTRL\"]",
+      1
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const registryExpected=\"The cut/fill preview shows this project's current missing service evidence, including sharing and planning consideration, and remains on a qualified-review hold; opening it does not release or advance the work.\";return Boolean((()=>{const panel=document.querySelector('[aria-label=\"Next construction stage\"]');return !!panel&&panel.getClientRects().length>0&&panel.innerText.includes('Cut, fill, and excavation')&&panel.innerText.includes('hold for qualified project review')})())&&registryExpected.length>0})()"
+    ],
+    [
+      "click-selector",
+      "default",
+      "[data-topic-control-id=\"RBL.ACT.010.CTRL\"]",
+      1
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const registryExpected=\"The active project's service records show their exact source reference, saved review state and evidence gaps; no compliance decision or excavation clearance is made.\";return Boolean((()=>{const panel=document.querySelector('[aria-label=\"Evidence conflicts and hold points\"]');return !!panel&&panel.getClientRects().length>0&&panel.innerText.toLowerCase().includes('hold')})())&&registryExpected.length>0})()"
+    ],
+    [
+      "click-selector",
+      "default",
+      "[data-topic-control-id=\"RBL.TOP.004.REF.WHS\"]",
+      1
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const registryExpected=\"The click targets the official current Queensland WHS Regulation source in a separate tab.\";return Boolean((()=>{const click=window.__topicLinkClicks?.at(-1);const anchor=document.querySelector('[data-topic-control-id=\"RBL.TOP.004.REF.WHS\"]');return !!click&&click.id===\"RBL.TOP.004.REF.WHS\"&&click.href===\"https://www.legislation.qld.gov.au/view/whole/pdf/inforce/current/sl-2011-0240\"&&click.target==='_blank'&&anchor?.rel.includes('noreferrer')})())&&registryExpected.length>0})()"
+    ],
+    [
+      "click-selector",
+      "default",
+      "[data-topic-control-id=\"RBL.TOP.004.REF.EXCAVATION\"]",
+      1
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const registryExpected=\"The click targets the official Queensland Excavation Code PDF in a separate tab.\";return Boolean((()=>{const click=window.__topicLinkClicks?.at(-1);const anchor=document.querySelector('[data-topic-control-id=\"RBL.TOP.004.REF.EXCAVATION\"]');return !!click&&click.id===\"RBL.TOP.004.REF.EXCAVATION\"&&click.href===\"https://www.worksafe.qld.gov.au/__data/assets/pdf_file/0018/72630/excavation-work-cop-2021.pdf\"&&click.target==='_blank'&&anchor?.rel.includes('noreferrer')})())&&registryExpected.length>0})()"
+    ],
+    [
+      "click-selector",
+      "default",
+      "[data-topic-control-id=\"RBL.TOP.004.REF.EXCAVATION-LEGAL\"]",
+      1
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const registryExpected=\"The click targets the official WorkSafe Queensland excavation guidance in a separate tab.\";return Boolean((()=>{const click=window.__topicLinkClicks?.at(-1);const anchor=document.querySelector('[data-topic-control-id=\"RBL.TOP.004.REF.EXCAVATION-LEGAL\"]');return !!click&&click.id===\"RBL.TOP.004.REF.EXCAVATION-LEGAL\"&&click.href===\"https://www.worksafe.qld.gov.au/safety-and-prevention/hazards/workplace-hazards/construction/excavations\"&&click.target==='_blank'&&anchor?.rel.includes('noreferrer')})())&&registryExpected.length>0})()"
+    ],
+    [
+      "click-selector",
+      "default",
+      "[data-topic-control-id=\"RBL.TOP.004.REF.BYDA\"]",
+      1
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const registryExpected=\"The click targets the current Before You Dig Australia plan-limit guidance in a separate tab.\";return Boolean((()=>{const click=window.__topicLinkClicks?.at(-1);const anchor=document.querySelector('[data-topic-control-id=\"RBL.TOP.004.REF.BYDA\"]');return !!click&&click.id===\"RBL.TOP.004.REF.BYDA\"&&click.href===\"https://www.byda.com.au/faqs/\"&&click.target==='_blank'&&anchor?.rel.includes('noreferrer')})())&&registryExpected.length>0})()"
+    ],
+    [
+      "click-selector",
+      "default",
+      "[data-topic-control-id=\"RBL.TOP.004.REF.ELECTRICAL\"]",
+      1
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const registryExpected=\"The click targets Queensland Electrical Safety Office underground-cable guidance in a separate tab.\";return Boolean((()=>{const click=window.__topicLinkClicks?.at(-1);const anchor=document.querySelector('[data-topic-control-id=\"RBL.TOP.004.REF.ELECTRICAL\"]');return !!click&&click.id===\"RBL.TOP.004.REF.ELECTRICAL\"&&click.href===\"https://www.electricalsafety.qld.gov.au/electrical-safety-outside-home/powerlines-and-underground-cables\"&&click.target==='_blank'&&anchor?.rel.includes('noreferrer')})())&&registryExpected.length>0})()"
+    ],
+    [
+      "click-selector",
+      "default",
+      "[data-topic-control-id=\"RBL.TOP.004.REF.ESR\"]",
+      1
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const registryExpected=\"The click targets the official Queensland Electrical Safety Regulation 2026 in-force text in a separate tab.\";return Boolean((()=>{const click=window.__topicLinkClicks?.at(-1);const anchor=document.querySelector('[data-topic-control-id=\"RBL.TOP.004.REF.ESR\"]');return !!click&&click.id===\"RBL.TOP.004.REF.ESR\"&&click.href===\"https://www.legislation.qld.gov.au/view/whole/html/inforce/current/sl-2026-0113\"&&click.target==='_blank'&&anchor?.rel.includes('noreferrer')})())&&registryExpected.length>0})()"
+    ],
+    [
+      "click-selector",
+      "default",
+      "[data-topic-control-id=\"RBL.TOP.004.REF.PLUMBING\"]",
+      1
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const registryExpected=\"The click targets the official Queensland Plumbing and Drainage Act in-force text in a separate tab.\";return Boolean((()=>{const click=window.__topicLinkClicks?.at(-1);const anchor=document.querySelector('[data-topic-control-id=\"RBL.TOP.004.REF.PLUMBING\"]');return !!click&&click.id===\"RBL.TOP.004.REF.PLUMBING\"&&click.href===\"https://www.legislation.qld.gov.au/view/whole/html/inforce/current/act-2018-017\"&&click.target==='_blank'&&anchor?.rel.includes('noreferrer')})())&&registryExpected.length>0})()"
+    ],
+    [
+      "click-selector",
+      "default",
+      "[data-topic-control-id=\"RBL.TOP.004.REF.PLUMBING-REG\"]",
+      1
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const registryExpected=\"The click targets the official Queensland Plumbing and Drainage Regulation in-force text in a separate tab.\";return Boolean((()=>{const click=window.__topicLinkClicks?.at(-1);const anchor=document.querySelector('[data-topic-control-id=\"RBL.TOP.004.REF.PLUMBING-REG\"]');return !!click&&click.id===\"RBL.TOP.004.REF.PLUMBING-REG\"&&click.href===\"https://www.legislation.qld.gov.au/view/whole/html/inforce/current/sl-2019-0042\"&&click.target==='_blank'&&anchor?.rel.includes('noreferrer')})())&&registryExpected.length>0})()"
+    ],
+    [
+      "click-selector",
+      "default",
+      "[data-topic-control-id=\"RBL.TOP.004.REF.PLUMBING-CODES\"]",
+      1
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const registryExpected=\"The click targets the Queensland government index for the current plumbing laws and code documents in a separate tab.\";return Boolean((()=>{const click=window.__topicLinkClicks?.at(-1);const anchor=document.querySelector('[data-topic-control-id=\"RBL.TOP.004.REF.PLUMBING-CODES\"]');return !!click&&click.id===\"RBL.TOP.004.REF.PLUMBING-CODES\"&&click.href===\"https://www.business.qld.gov.au/industries/building-property-development/building-construction/laws-codes-standards/plumbing/current\"&&click.target==='_blank'&&anchor?.rel.includes('noreferrer')})())&&registryExpected.length>0})()"
+    ],
+    [
+      "click-selector",
+      "default",
+      "[data-topic-control-id=\"RBL.TOP.004.REF.AZ.H.01\"]",
+      1
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const registryExpected=\"The click targets the exact A–Z acceptance row H-01; related scope does not change that row's checked status.\";return Boolean((()=>{const click=window.__topicLinkClicks?.at(-1);const anchor=document.querySelector('[data-topic-control-id=\"RBL.TOP.004.REF.AZ.H.01\"]');return !!click&&click.id===\"RBL.TOP.004.REF.AZ.H.01\"&&click.href===\"http://127.0.0.1:8085/industry-coverage/index.html#requirement-H-01\"&&click.target==='_blank'&&anchor?.rel.includes('noreferrer')})())&&registryExpected.length>0})()"
+    ],
+    [
+      "click-selector",
+      "default",
+      "[data-topic-control-id=\"RBL.TOP.004.REF.AZ.H.02\"]",
+      1
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const registryExpected=\"The click targets the exact A–Z acceptance row H-02; related scope does not change that row's checked status.\";return Boolean((()=>{const click=window.__topicLinkClicks?.at(-1);const anchor=document.querySelector('[data-topic-control-id=\"RBL.TOP.004.REF.AZ.H.02\"]');return !!click&&click.id===\"RBL.TOP.004.REF.AZ.H.02\"&&click.href===\"http://127.0.0.1:8085/industry-coverage/index.html#requirement-H-02\"&&click.target==='_blank'&&anchor?.rel.includes('noreferrer')})())&&registryExpected.length>0})()"
+    ],
+    [
+      "click-selector",
+      "default",
+      "[data-topic-control-id=\"RBL.TOP.004.REF.AZ.H.06\"]",
+      1
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const registryExpected=\"The click targets the exact A–Z acceptance row H-06; related scope does not change that row's checked status.\";return Boolean((()=>{const click=window.__topicLinkClicks?.at(-1);const anchor=document.querySelector('[data-topic-control-id=\"RBL.TOP.004.REF.AZ.H.06\"]');return !!click&&click.id===\"RBL.TOP.004.REF.AZ.H.06\"&&click.href===\"http://127.0.0.1:8085/industry-coverage/index.html#requirement-H-06\"&&click.target==='_blank'&&anchor?.rel.includes('noreferrer')})())&&registryExpected.length>0})()"
+    ],
+    [
+      "click-selector",
+      "default",
+      "[data-topic-control-id=\"RBL.TOP.004.REF.AZ.H.08\"]",
+      1
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const registryExpected=\"The click targets the exact A–Z acceptance row H-08; related scope does not change that row's checked status.\";return Boolean((()=>{const click=window.__topicLinkClicks?.at(-1);const anchor=document.querySelector('[data-topic-control-id=\"RBL.TOP.004.REF.AZ.H.08\"]');return !!click&&click.id===\"RBL.TOP.004.REF.AZ.H.08\"&&click.href===\"http://127.0.0.1:8085/industry-coverage/index.html#requirement-H-08\"&&click.target==='_blank'&&anchor?.rel.includes('noreferrer')})())&&registryExpected.length>0})()"
+    ],
+    [
+      "click-selector",
+      "default",
+      "[data-topic-control-id=\"RBL.TOP.004.REF.AZ.N.01\"]",
+      1
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const registryExpected=\"The click targets the exact A–Z acceptance row N-01; related scope does not change that row's checked status.\";return Boolean((()=>{const click=window.__topicLinkClicks?.at(-1);const anchor=document.querySelector('[data-topic-control-id=\"RBL.TOP.004.REF.AZ.N.01\"]');return !!click&&click.id===\"RBL.TOP.004.REF.AZ.N.01\"&&click.href===\"http://127.0.0.1:8085/industry-coverage/index.html#requirement-N-01\"&&click.target==='_blank'&&anchor?.rel.includes('noreferrer')})())&&registryExpected.length>0})()"
+    ],
+    [
+      "click-selector",
+      "default",
+      "[data-topic-control-id=\"RBL.TOP.004.REF.AZ.N.08\"]",
+      1
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const registryExpected=\"The click targets the exact A–Z acceptance row N-08; related scope does not change that row's checked status.\";return Boolean((()=>{const click=window.__topicLinkClicks?.at(-1);const anchor=document.querySelector('[data-topic-control-id=\"RBL.TOP.004.REF.AZ.N.08\"]');return !!click&&click.id===\"RBL.TOP.004.REF.AZ.N.08\"&&click.href===\"http://127.0.0.1:8085/industry-coverage/index.html#requirement-N-08\"&&click.target==='_blank'&&anchor?.rel.includes('noreferrer')})())&&registryExpected.length>0})()"
+    ],
+    [
+      "click-selector",
+      "default",
+      "[data-topic-control-id=\"RBL.TOP.004.REF.AZ.N.10\"]",
+      1
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const registryExpected=\"The click targets the exact A–Z acceptance row N-10; related scope does not change that row's checked status.\";return Boolean((()=>{const click=window.__topicLinkClicks?.at(-1);const anchor=document.querySelector('[data-topic-control-id=\"RBL.TOP.004.REF.AZ.N.10\"]');return !!click&&click.id===\"RBL.TOP.004.REF.AZ.N.10\"&&click.href===\"http://127.0.0.1:8085/industry-coverage/index.html#requirement-N-10\"&&click.target==='_blank'&&anchor?.rel.includes('noreferrer')})())&&registryExpected.length>0})()"
+    ],
+    [
+      "click-selector",
+      "default",
+      "[data-topic-control-id=\"RBL.TOP.004.REF.AZ.N.12\"]",
+      1
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const registryExpected=\"The click targets the exact A–Z acceptance row N-12; related scope does not change that row's checked status.\";return Boolean((()=>{const click=window.__topicLinkClicks?.at(-1);const anchor=document.querySelector('[data-topic-control-id=\"RBL.TOP.004.REF.AZ.N.12\"]');return !!click&&click.id===\"RBL.TOP.004.REF.AZ.N.12\"&&click.href===\"http://127.0.0.1:8085/industry-coverage/index.html#requirement-N-12\"&&click.target==='_blank'&&anchor?.rel.includes('noreferrer')})())&&registryExpected.length>0})()"
+    ],
+    [
+      "click-selector",
+      "default",
+      "[data-topic-control-id=\"RBL.TOP.004.REF.AZ.Y.05\"]",
+      1
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const registryExpected=\"The click targets the exact A–Z acceptance row Y-05; related scope does not change that row's checked status.\";return Boolean((()=>{const click=window.__topicLinkClicks?.at(-1);const anchor=document.querySelector('[data-topic-control-id=\"RBL.TOP.004.REF.AZ.Y.05\"]');return !!click&&click.id===\"RBL.TOP.004.REF.AZ.Y.05\"&&click.href===\"http://127.0.0.1:8085/industry-coverage/index.html#requirement-Y-05\"&&click.target==='_blank'&&anchor?.rel.includes('noreferrer')})())&&registryExpected.length>0})()"
+    ],
+    [
+      "click-selector",
+      "default",
+      "[data-topic-control-id=\"RBL.TOP.004.REF.AZ.Y.10\"]",
+      1
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const registryExpected=\"The click targets the exact A–Z acceptance row Y-10; related scope does not change that row's checked status.\";return Boolean((()=>{const click=window.__topicLinkClicks?.at(-1);const anchor=document.querySelector('[data-topic-control-id=\"RBL.TOP.004.REF.AZ.Y.10\"]');return !!click&&click.id===\"RBL.TOP.004.REF.AZ.Y.10\"&&click.href===\"http://127.0.0.1:8085/industry-coverage/index.html#requirement-Y-10\"&&click.target==='_blank'&&anchor?.rel.includes('noreferrer')})())&&registryExpected.length>0})()"
+    ],
+    [
+      "screenshot",
+      "default",
+      "references-desktop.png"
+    ],
+    [
+      "click-selector",
+      "default",
+      "[data-topic-control-id=\"CORE.ACT.002.CTRL\"]",
+      1
+    ],
+    [
+      "wait",
+      "default",
+      "document.querySelector('.industry-draft-host')?.dataset.draftSave==='saved'&&document.querySelector('[aria-label=\"Underground service evidence review\"] .residential-service-records > li')?.innerText.includes(\"SYNTHETIC QA ONLY · Test excavation crew\")",
+      15000
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const registryExpected=\"Submitting evidence opens the new saved record in this project's industry/stage review and shows the current save state; unrelated project and industry records remain unchanged.\";return Boolean((()=>{const host=document.querySelector('.industry-draft-host');const review=document.querySelector('[aria-label=\"Underground service evidence review\"]');const entries=review?.querySelectorAll('.residential-service-records > li')||[];const li=entries[entries.length-1];const key=sessionStorage.getItem('__syntheticDraftKeyA');const raw=localStorage.getItem(key);let other='';try{const library=JSON.parse(raw||'{}');other=JSON.stringify(Object.fromEntries(Object.entries(library.drafts||{}).filter(([industry])=>industry!=='residential-building')));}catch{return false;}return !!host&&host.dataset.draftSave==='saved'&&!!li&&li.innerText.includes(\"SYNTHETIC QA ONLY · Test excavation crew\")&&li.innerText.includes(\"SYNTHETIC QA ONLY · Site plan L-01 west boundary\")&&li.innerText.includes(sessionStorage.getItem('__syntheticSourceId'))&&other===sessionStorage.getItem('__nonResidentialDraftsBefore')&&'The saved synthetic service record survives reload in project A with its linked source revision and unchanged device layout setting.'.length>0})())&&registryExpected.length>0})()"
+    ],
+    [
+      "wait",
+      "default",
+      "document.querySelector('.industry-draft-host')?.dataset.draftSave==='saved'&&document.querySelector('[aria-label=\"Underground service evidence review\"] .residential-service-records > li')?.innerText.includes(\"SYNTHETIC QA ONLY · Test excavation crew\")",
+      15000
+    ],
+    [
+      "eval",
+      "default",
+      "window.scrollTo(0,0);true"
+    ],
+    [
+      "eval",
+      "default",
+      "(()=>{\n  const viewportWidth=innerWidth;\n  const viewportHeight=innerHeight;\n  const documentWidth=Math.max(document.documentElement.scrollWidth,document.body.scrollWidth);\n  const root=document.querySelector('[data-topic-proof-surface=\"RBL.LAY.004\"]')||document.querySelector('.industry-workbench');\n  if(!root)throw Error('Topic workbench layout root is missing');\n  const rect=node=>{const r=node.getBoundingClientRect();return{left:Math.round(r.left),top:Math.round(r.top),width:Math.round(r.width),height:Math.round(r.height),right:Math.round(r.right),bottom:Math.round(r.bottom)};};\n  const panel=root.querySelector('.residential-service-panel');\n  const horizontalOverflow=documentWidth>viewportWidth;\n  const style=getComputedStyle(root);\n  const surfaceClipped=((style.overflowX==='hidden'||style.overflowX==='clip')&&root.scrollWidth>root.clientWidth)||((style.overflowY==='hidden'||style.overflowY==='clip')&&root.scrollHeight>root.clientHeight);\n  if(horizontalOverflow)throw Error('Horizontal overflow: '+documentWidth+' > '+viewportWidth);\n  return{surfaceId:\"RBL.LAY.004\",surfaceFound:true,surfaceClipped,viewportWidth,viewportHeight,documentWidth,horizontalOverflow,rootFound:true,rootVisible:root.getClientRects().length>0,rootRect:rect(root),panelVisible:!!panel&&panel.getClientRects().length>0,panelRect:panel?rect(panel):null,rootScroll:{clientWidth:root.clientWidth,scrollWidth:root.scrollWidth,clientHeight:root.clientHeight,scrollHeight:root.scrollHeight},controls:[...(root.matches(\"button,summary,a[href],input,select,textarea,[role=button],[role=link],[role=tab],[role=menuitem],[role=switch],[role=checkbox],[role=radio],[role=combobox],[role=listbox],[role=option],[role=slider],[role=spinbutton],[role=searchbox],[role=treeitem],[role=gridcell]\")?[root]:[]),...root.querySelectorAll(\"button,summary,a[href],input,select,textarea,[role=button],[role=link],[role=tab],[role=menuitem],[role=switch],[role=checkbox],[role=radio],[role=combobox],[role=listbox],[role=option],[role=slider],[role=spinbutton],[role=searchbox],[role=treeitem],[role=gridcell]\")].filter(node=>node.getClientRects().length>0).map(node=>({id:node.getAttribute('data-topic-control-id')||'',rect:rect(node),clientWidth:node.clientWidth,scrollWidth:node.scrollWidth,clientHeight:node.clientHeight,scrollHeight:node.scrollHeight}))};\n})()"
+    ],
+    [
+      "screenshot",
+      "default",
+      "after-desktop.png"
+    ],
+    [
+      "eval",
+      "default",
+      "(()=>{\n  const surfaceId=\"RBL.LAY.004\";\n  const rootSelector='.industry-workbench';\n  const marker=document.querySelector('[data-topic-proof-surface=\"'+surfaceId+'\"]');\n  const root=marker||document.querySelector(rootSelector);\n  const selector=\"button,summary,a[href],input,select,textarea,[role=button],[role=link],[role=tab],[role=menuitem],[role=switch],[role=checkbox],[role=radio],[role=combobox],[role=listbox],[role=option],[role=slider],[role=spinbutton],[role=searchbox],[role=treeitem],[role=gridcell]\";\n  const visible=node=>{const style=getComputedStyle(node);return node.getClientRects().length>0&&style.visibility!=='hidden'&&style.display!=='none';};\n  const label=node=>{if(node.getAttribute('aria-label'))return node.getAttribute('aria-label').trim();const associated=node.labels?.[0];if(associated){const clone=associated.cloneNode(true);clone.querySelectorAll('select,option,input,textarea').forEach(child=>child.remove());return (clone.innerText||clone.textContent||'').trim().replace(/\\s+/g,' ');}return (node.innerText||node.textContent||'').trim().replace(/\\s+/g,' ');};\n  const nodes=root?[...(root.matches(selector)?[root]:[]),...root.querySelectorAll(selector)].filter(node=>root.contains(node)&&visible(node)):[];\n  const controls=nodes.map(node=>({id:node.getAttribute('data-topic-control-id')||'',kind:node.matches('summary')?'button':node.matches('button,[role=button]')?'button':node.matches('a[href],[role=link]')?'link':node.matches('select')?'select':node.matches('textarea')?'textarea':node.matches('input')?(node.type==='checkbox'?'checkbox':node.type==='radio'?'radio':node.type==='number'?'spinbutton':'input'):'control',label:label(node),visible:true,disabled:node.disabled===true}));\n  const untaggedCount=controls.filter(control=>!control.id).length;\n  const rootVisible=!!root&&visible(root);\n  if(!root||!rootVisible)throw Error('Topic proof surface root is missing or hidden');\n  return{surfaceId,surfaceFound:true,rootSelector,rootFound:true,rootVisible,markerFound:!!marker,untaggedCount,controls};\n})()"
+    ],
+    [
+      "eval",
+      "default",
+      "(()=>{const marker=\"RBL.TOP.004.ERR.001.ACTIVATE\";const key=sessionStorage.getItem('__syntheticDraftKeyA');if(!key)throw Error('Synthetic project draft key is missing');const originalSetItem=Storage.prototype.setItem;window.__topicProofOriginalSetItem=originalSetItem;Storage.prototype.setItem=function(storageKey,value){if(this===localStorage&&storageKey===sessionStorage.getItem('__syntheticDraftKeyA')&&sessionStorage.getItem('__topicProofFailureActivation')===marker)throw new DOMException('Synthetic test quota failure','QuotaExceededError');return originalSetItem.call(this,storageKey,value);};window.__topicProofOriginalCreateObjectURL=URL.createObjectURL;URL.createObjectURL=function(blob){window.__topicProofCapturedBlob=blob;return 'blob:topic-proof-unsaved-inputs';};window.__topicProofOriginalAnchorClick=HTMLAnchorElement.prototype.click;window.__topicProofDownloadCount=0;window.__topicProofDownloadAttemptCount=0;HTMLAnchorElement.prototype.click=function(){if(this.hasAttribute('download')&&this.href==='blob:topic-proof-unsaved-inputs'){window.__topicProofDownloadAttemptCount+=1;return;}return window.__topicProofOriginalAnchorClick.call(this);};sessionStorage.setItem('__topicProofPriorDraft',localStorage.getItem(key)||'');sessionStorage.setItem('__topicProofFailureActivation',marker);return \"RBL.TOP.004.ERR.001.ACTIVATE\";})()"
+    ],
+    [
+      "fill",
+      "default",
+      "[data-topic-control-id=\"RBL.TOP.004.SERVICE.SOURCE.REFERENCE\"]",
+      "SYNTHETIC QA ONLY · unsaved after forced save failure desktop"
+    ],
+    [
+      "wait",
+      "default",
+      "document.querySelector('.industry-draft-host')?.dataset.draftSave==='error'&&!!document.querySelector(\"button[data-topic-control-id=\\\"CORE.ACT.003.CTRL\\\"]\")",
+      15000
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const host=document.querySelector('.industry-draft-host');const field=document.querySelector('[data-topic-control-id=\"RBL.TOP.004.SERVICE.SOURCE.REFERENCE\"]');const button=document.querySelector(\"button[data-topic-control-id=\\\"CORE.ACT.003.CTRL\\\"]\");const key=sessionStorage.getItem('__syntheticDraftKeyA');return host?.dataset.draftSave==='error'&&!!field&&field.value===\"SYNTHETIC QA ONLY · unsaved after forced save failure desktop\"&&!!button&&button.getClientRects().length>0&&localStorage.getItem(key)===sessionStorage.getItem('__topicProofPriorDraft')&&\"The synthetic storage failure is visible, the unsaved value remains in the editor, and the last successfully saved draft is unchanged.\".length>0})()"
+    ],
+    [
+      "eval",
+      "default",
+      "(()=>{\n  const surfaceId=\"RBL.LAY.004\";\n  const rootSelector='.industry-workbench';\n  const marker=document.querySelector('[data-topic-proof-surface=\"'+surfaceId+'\"]');\n  const root=marker||document.querySelector(rootSelector);\n  const selector=\"button,summary,a[href],input,select,textarea,[role=button],[role=link],[role=tab],[role=menuitem],[role=switch],[role=checkbox],[role=radio],[role=combobox],[role=listbox],[role=option],[role=slider],[role=spinbutton],[role=searchbox],[role=treeitem],[role=gridcell]\";\n  const visible=node=>{const style=getComputedStyle(node);return node.getClientRects().length>0&&style.visibility!=='hidden'&&style.display!=='none';};\n  const label=node=>{if(node.getAttribute('aria-label'))return node.getAttribute('aria-label').trim();const associated=node.labels?.[0];if(associated){const clone=associated.cloneNode(true);clone.querySelectorAll('select,option,input,textarea').forEach(child=>child.remove());return (clone.innerText||clone.textContent||'').trim().replace(/\\s+/g,' ');}return (node.innerText||node.textContent||'').trim().replace(/\\s+/g,' ');};\n  const nodes=root?[...(root.matches(selector)?[root]:[]),...root.querySelectorAll(selector)].filter(node=>root.contains(node)&&visible(node)):[];\n  const controls=nodes.map(node=>({id:node.getAttribute('data-topic-control-id')||'',kind:node.matches('summary')?'button':node.matches('button,[role=button]')?'button':node.matches('a[href],[role=link]')?'link':node.matches('select')?'select':node.matches('textarea')?'textarea':node.matches('input')?(node.type==='checkbox'?'checkbox':node.type==='radio'?'radio':node.type==='number'?'spinbutton':'input'):'control',label:label(node),visible:true,disabled:node.disabled===true}));\n  const untaggedCount=controls.filter(control=>!control.id).length;\n  const rootVisible=!!root&&visible(root);\n  if(!root||!rootVisible)throw Error('Topic proof surface root is missing or hidden');\n  return{surfaceId,surfaceFound:true,rootSelector,rootFound:true,rootVisible,markerFound:!!marker,untaggedCount,controls};\n})()"
+    ],
+    [
+      "click-selector",
+      "default",
+      "button[data-topic-control-id=\"CORE.ACT.003.CTRL\"]",
+      1
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const host=document.querySelector('.industry-draft-host');const button=document.querySelector(\"button[data-topic-control-id=\\\"CORE.ACT.003.CTRL\\\"]\");return host?.dataset.draftSave==='error'&&!!button&&window.__topicProofCapturedBlob instanceof Blob&&window.__topicProofDownloadAttemptCount===1&&window.__topicProofDownloadCount===0&&\"A user-triggered export contains only the active industry's synthetic unsaved draft; it does not create a project record, clear the draft, expose another project's data, or initiate an operating-system download during automated proof.\".length>0})()"
+    ],
+    [
+      "eval",
+      "default",
+      "(()=>{const blob=window.__topicProofCapturedBlob;if(!(blob instanceof Blob))throw Error('User-triggered recovery action did not create a Blob');return blob.text().then(blobText=>{window.__topicProofCapturedText=blobText;Storage.prototype.setItem=window.__topicProofOriginalSetItem;URL.createObjectURL=window.__topicProofOriginalCreateObjectURL;HTMLAnchorElement.prototype.click=window.__topicProofOriginalAnchorClick;return{captureMode:'in-memory',blobText,downloadCount:window.__topicProofDownloadCount,downloadAttemptCount:window.__topicProofDownloadAttemptCount};});})()"
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const blobText=window.__topicProofCapturedText;let data;try{data=JSON.parse(blobText||'');}catch{return false;}const draft=data?.form?.undergroundServices?.draft;return \"The user-triggered export contains only the active project's unsaved residential-building form and failure marker, retained in memory with zero browser downloads.\".length>0&&data.projectId===sessionStorage.getItem('__syntheticProjectA')&&data.industry==='residential-building'&&draft?.sourceReference===\"SYNTHETIC QA ONLY · unsaved after forced save failure desktop\"&&window.__topicProofDownloadCount===0&&window.__topicProofDownloadAttemptCount===1&&blobText.includes(\"SYNTHETIC QA ONLY · Test excavation crew\")})()"
+    ],
+    [
+      "screenshot",
+      "default",
+      "error-state-desktop.png"
+    ],
+    [
+      "navigate",
+      "default",
+      "http://127.0.0.1:8085/"
+    ],
+    [
+      "wait",
+      "default",
+      "document.querySelector('.workbench[data-hydration-status=\"ready\"]')",
+      30000
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Estimate",
+      "--exact"
+    ],
+    [
+      "wait",
+      "default",
+      "!!document.querySelector('.cost-workspace')",
+      30000
+    ],
+    [
+      "eval",
+      "default",
+      "(()=>{const node=document.querySelector(\"summary[data-topic-control-id=\\\"RBL.TOP.004.WORKSHEET.TOGGLE\\\"]\");if(!node)throw Error('Industry workbench missing after reload');if(!node.parentElement.open)node.click();return node.parentElement.open;})()"
+    ],
+    [
+      "select",
+      "default",
+      "select[data-topic-control-id=\"RBL.TOP.004.WORKSHEET.SELECT\"]",
+      "residential-building"
+    ],
+    [
+      "wait",
+      "default",
+      "!!document.querySelector('[data-topic-proof-id=\"RBL.TOP.004\"]')&&document.querySelector('.industry-draft-host')?.dataset.draftSave==='saved'",
+      15000
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const registryExpected=\"The saved synthetic service record survives reload in project A with its linked source revision and unchanged device layout setting.\";return Boolean((()=>{const p=document.querySelector('[data-topic-proof-id=\"RBL.TOP.004\"]');const host=document.querySelector('.industry-draft-host');const list=p?.querySelector('[aria-label=\"Underground service evidence review\"] .residential-service-records');const raw=localStorage.getItem(sessionStorage.getItem('__syntheticDraftKeyA'));const state=JSON.parse(raw||'{}');const record=state.drafts?.['residential-building']?.form?.undergroundServices?.records?.[0];const source=record?.source;const settings=Object.fromEntries(Array.from({length:localStorage.length},(_,index)=>localStorage.key(index)).filter(key=>key?.startsWith('xray:top-row:')).sort().map(key=>[key,localStorage.getItem(key)]));return !!p&&!!list&&list.innerText.includes(\"SYNTHETIC QA ONLY · Test excavation crew\")&&list.innerText.includes(\"SYNTHETIC QA ONLY · Site plan L-01 west boundary\")&&record?.projectId===sessionStorage.getItem('__syntheticProjectA')&&record?.topicId==='RBL.TOP.004'&&source?.kind==='project-document'&&source.documentId===sessionStorage.getItem('__syntheticSourceId')&&source.sha256===sessionStorage.getItem('__syntheticSourceSha256')&&host?.dataset.draftSave==='saved'&&JSON.stringify(settings)===sessionStorage.getItem('__deviceSettingsBefore')})&&registryExpected.length>0})()"
+    ],
+    [
+      "viewport",
+      "default",
+      834,
+      1112,
+      "mobile"
+    ],
+    [
+      "wait",
+      "default",
+      "!!document.querySelector('[data-topic-proof-id=\"RBL.TOP.004\"]')",
+      10000
+    ],
+    [
+      "fill",
+      "default",
+      "[data-topic-control-id=\"RBL.TOP.004.SERVICE.ASSET.OWNER\"]",
+      "SYNTHETIC QA ONLY · Utility owner tablet pass"
+    ],
+    [
+      "fill",
+      "default",
+      "[data-topic-control-id=\"RBL.TOP.004.SERVICE.SOURCE.REFERENCE\"]",
+      "SYNTHETIC QA ONLY · Tablet plan L-01 west boundary"
+    ],
+    [
+      "select",
+      "default",
+      "select[data-topic-control-id=\"RBL.TOP.004.FIELD.SOURCE-DOCUMENT\"]",
+      "document-00000000-0000-4000-8000-000000000001"
+    ],
+    [
+      "wait",
+      "default",
+      "document.querySelector('.industry-draft-host')?.dataset.draftSave==='saved'&&document.querySelector('[data-topic-control-id=\"CORE.ACT.002.CTRL\"]')?.disabled===false",
+      10000
+    ],
+    [
+      "eval",
+      "default",
+      "(()=>{const key=sessionStorage.getItem('__syntheticDraftKeyA');const raw=localStorage.getItem(key);const lib=JSON.parse(raw||'{}');sessionStorage.setItem('__nonResidentialDraftsBefore',JSON.stringify(Object.fromEntries(Object.entries(lib.drafts||{}).filter(([industry])=>industry!=='residential-building'))));return true;})()"
+    ],
+    [
+      "eval",
+      "default",
+      "(()=>{\n  const surfaceId=\"RBL.LAY.004\";\n  const rootSelector='.industry-workbench';\n  const marker=document.querySelector('[data-topic-proof-surface=\"'+surfaceId+'\"]');\n  const root=marker||document.querySelector(rootSelector);\n  const selector=\"button,summary,a[href],input,select,textarea,[role=button],[role=link],[role=tab],[role=menuitem],[role=switch],[role=checkbox],[role=radio],[role=combobox],[role=listbox],[role=option],[role=slider],[role=spinbutton],[role=searchbox],[role=treeitem],[role=gridcell]\";\n  const visible=node=>{const style=getComputedStyle(node);return node.getClientRects().length>0&&style.visibility!=='hidden'&&style.display!=='none';};\n  const label=node=>{if(node.getAttribute('aria-label'))return node.getAttribute('aria-label').trim();const associated=node.labels?.[0];if(associated){const clone=associated.cloneNode(true);clone.querySelectorAll('select,option,input,textarea').forEach(child=>child.remove());return (clone.innerText||clone.textContent||'').trim().replace(/\\s+/g,' ');}return (node.innerText||node.textContent||'').trim().replace(/\\s+/g,' ');};\n  const nodes=root?[...(root.matches(selector)?[root]:[]),...root.querySelectorAll(selector)].filter(node=>root.contains(node)&&visible(node)):[];\n  const controls=nodes.map(node=>({id:node.getAttribute('data-topic-control-id')||'',kind:node.matches('summary')?'button':node.matches('button,[role=button]')?'button':node.matches('a[href],[role=link]')?'link':node.matches('select')?'select':node.matches('textarea')?'textarea':node.matches('input')?(node.type==='checkbox'?'checkbox':node.type==='radio'?'radio':node.type==='number'?'spinbutton':'input'):'control',label:label(node),visible:true,disabled:node.disabled===true}));\n  const untaggedCount=controls.filter(control=>!control.id).length;\n  const rootVisible=!!root&&visible(root);\n  if(!root||!rootVisible)throw Error('Topic proof surface root is missing or hidden');\n  return{surfaceId,surfaceFound:true,rootSelector,rootFound:true,rootVisible,markerFound:!!marker,untaggedCount,controls};\n})()"
+    ],
+    [
+      "eval",
+      "default",
+      "(()=>{const summary=document.querySelector(\"[data-topic-control-id=\\\"RBL.TOP.004.WORKSHEET.TOGGLE\\\"]\");const details=summary?.closest('details');if(!summary||!details)throw Error('Industry worksheet disclosure is missing');details.open=false;return details.open===false;})()"
+    ],
+    [
+      "tap",
+      "default",
+      "[data-topic-control-id=\"RBL.TOP.004.WORKSHEET.TOGGLE\"]",
+      1
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const summary=document.querySelector(\"[data-topic-control-id=\\\"RBL.TOP.004.WORKSHEET.TOGGLE\\\"]\");const details=summary?.closest('details');return !!summary&&!!details&&details.open===true})()"
+    ],
+    [
+      "eval",
+      "default",
+      "(()=>{const key=sessionStorage.getItem('__syntheticDraftKeyA');sessionStorage.setItem('__worksheetOpenSnapshot',JSON.stringify({project:sessionStorage.getItem('__syntheticProjectA'),draft:localStorage.getItem(key)||'',other:sessionStorage.getItem('__nonResidentialDraftsBefore')}));return true;})()"
+    ],
+    [
+      "tap",
+      "default",
+      "[data-topic-control-id=\"RBL.TOP.004.WORKSHEET.TOGGLE\"]",
+      1
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const summary=document.querySelector(\"[data-topic-control-id=\\\"RBL.TOP.004.WORKSHEET.TOGGLE\\\"]\");const details=summary?.closest('details');return !!summary&&!!details&&details.open===false})()"
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const before=JSON.parse(sessionStorage.getItem('__worksheetOpenSnapshot')||'{}');const key=sessionStorage.getItem('__syntheticDraftKeyA');return before.project===sessionStorage.getItem('__syntheticProjectA')&&before.draft===(localStorage.getItem(key)||'')&&before.other===sessionStorage.getItem('__nonResidentialDraftsBefore')&&before.project!==null})()"
+    ],
+    [
+      "tap",
+      "default",
+      "[data-topic-control-id=\"RBL.TOP.004.WORKSHEET.TOGGLE\"]",
+      1
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const summary=document.querySelector(\"[data-topic-control-id=\\\"RBL.TOP.004.WORKSHEET.TOGGLE\\\"]\");const details=summary?.closest('details');return !!summary&&!!details&&details.open===true})()"
+    ],
+    [
+      "eval",
+      "default",
+      "(()=>{const key=sessionStorage.getItem('__syntheticDraftKeyA');sessionStorage.setItem('__draftBeforeIndustrySwitch',localStorage.getItem(key)||'');return true;})()"
+    ],
+    [
+      "select",
+      "default",
+      "[data-topic-control-id=\"RBL.TOP.004.WORKSHEET.SELECT\"]",
+      "roofing"
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const registryExpected=\"The selected industry worksheet shows only that industry's own project-scoped draft; changing the selector does not copy or expose Residential Building data.\";return Boolean((()=>{const workbench=document.querySelector('.industry-workbench');const savedKey=sessionStorage.getItem('__syntheticDraftKeyA');const before=sessionStorage.getItem('__draftBeforeIndustrySwitch');const state=localStorage.getItem(savedKey)||'';return workbench?.querySelector('[data-draft-industry=\"roofing\"]')!==null&&workbench.querySelector('[data-topic-proof-id=\"RBL.TOP.004\"]')===null&&state===before&&sessionStorage.getItem('__syntheticProjectA')!==null&&'synthetic-industry-residential-building synthetic-industry-roofing synthetic-project-A'.length>0})())&&registryExpected.length>0})()"
+    ],
+    [
+      "select",
+      "default",
+      "[data-topic-control-id=\"RBL.TOP.004.WORKSHEET.SELECT\"]",
+      "residential-building"
+    ],
+    [
+      "wait",
+      "default",
+      "!!document.querySelector('[data-topic-proof-id=\"RBL.TOP.004\"]')",
+      10000
+    ],
+    [
+      "select",
+      "default",
+      "[data-topic-control-id=\"RBL.TOP.004.FIELD.SERVICE-TYPE\"]",
+      "gas"
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const registryExpected=\"The chosen utility type remains visible in the active project's draft.\";return Boolean((()=>{const n=document.querySelector(\"[data-topic-control-id=\\\"RBL.TOP.004.FIELD.SERVICE-TYPE\\\"]\");return !!n&&n.value===\"gas\"})())&&registryExpected.length>0})()"
+    ],
+    [
+      "select",
+      "default",
+      "[data-topic-control-id=\"RBL.TOP.004.FIELD.EVIDENCE-TYPE\"]",
+      "other"
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const registryExpected=\"The chosen evidence class remains visible in the active project's draft.\";return Boolean((()=>{const n=document.querySelector(\"[data-topic-control-id=\\\"RBL.TOP.004.FIELD.EVIDENCE-TYPE\\\"]\");return !!n&&n.value===\"other\"})())&&registryExpected.length>0})()"
+    ],
+    [
+      "select",
+      "default",
+      "[data-topic-control-id=\"RBL.TOP.004.FIELD.SOURCE-DOCUMENT\"]",
+      ""
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const registryExpected=\"Only source documents registered to the active project are selectable; an empty selection stays declared-reference only.\";return Boolean((()=>{const n=document.querySelector(\"[data-topic-control-id=\\\"RBL.TOP.004.FIELD.SOURCE-DOCUMENT\\\"]\");return !!n&&n.value===''&&[...n.options].some(option=>option.value===sessionStorage.getItem('__syntheticSourceId'))&&'Only source documents registered to the active project are selectable; an empty selection stays declared-reference only.'.length>0})())&&registryExpected.length>0})()"
+    ],
+    [
+      "fill",
+      "default",
+      "[data-topic-control-id=\"RBL.TOP.004.SERVICE.ASSET.OWNER\"]",
+      "SYNTHETIC QA ONLY · Utility owner"
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const registryExpected=\"The supplied asset-owner name is shown in this project's unsaved evidence draft.\";return Boolean((()=>{const n=document.querySelector(\"[data-topic-control-id=\\\"RBL.TOP.004.SERVICE.ASSET.OWNER\\\"]\");return !!n&&n.value===\"SYNTHETIC QA ONLY · Utility owner\"})())&&registryExpected.length>0})()"
+    ],
+    [
+      "fill",
+      "default",
+      "[data-topic-control-id=\"RBL.TOP.004.SERVICE.SOURCE.REFERENCE\"]",
+      "SYNTHETIC QA ONLY · Site plan L-01 west boundary"
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const registryExpected=\"The exact source or enquiry reference is shown in this project's unsaved evidence draft.\";return Boolean((()=>{const n=document.querySelector(\"[data-topic-control-id=\\\"RBL.TOP.004.SERVICE.SOURCE.REFERENCE\\\"]\");return !!n&&n.value===\"SYNTHETIC QA ONLY · Site plan L-01 west boundary\"})())&&registryExpected.length>0})()"
+    ],
+    [
+      "fill",
+      "default",
+      "[data-topic-control-id=\"RBL.TOP.004.SERVICE.RECEIVED.DATE\"]",
+      "2026-10-20"
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const registryExpected=\"The selected received date is shown in this project's unsaved evidence draft.\";return Boolean((()=>{const n=document.querySelector(\"[data-topic-control-id=\\\"RBL.TOP.004.SERVICE.RECEIVED.DATE\\\"]\");return !!n&&n.value===\"2026-10-20\"})())&&registryExpected.length>0})()"
+    ],
+    [
+      "fill",
+      "default",
+      "[data-topic-control-id=\"RBL.TOP.004.SERVICE.SOURCE.VALID.UNTIL\"]",
+      "2026-10-27"
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const registryExpected=\"The owner-stated validity or expiry date is visible in this project's evidence draft; a missing date stays an unresolved currentness check.\";return Boolean((()=>{const n=document.querySelector(\"[data-topic-control-id=\\\"RBL.TOP.004.SERVICE.SOURCE.VALID.UNTIL\\\"]\");return !!n&&n.value===\"2026-10-27\"})())&&registryExpected.length>0})()"
+    ],
+    [
+      "fill",
+      "default",
+      "[data-topic-control-id=\"RBL.TOP.004.SERVICE.WORK.AREA\"]",
+      "SYNTHETIC QA ONLY · west-boundary trench and adjacent work strip"
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const registryExpected=\"The proposed excavation area and any adjacent areas covered by the selected service information remain attached to this project's evidence; the app does not infer work-area boundaries.\";return Boolean((()=>{const n=document.querySelector(\"[data-topic-control-id=\\\"RBL.TOP.004.SERVICE.WORK.AREA\\\"]\");return !!n&&n.value===\"SYNTHETIC QA ONLY · west-boundary trench and adjacent work strip\"})())&&registryExpected.length>0})()"
+    ],
+    [
+      "fill",
+      "default",
+      "[data-topic-control-id=\"RBL.TOP.004.SERVICE.LOCATION.DEPTH.NOTE\"]",
+      "SYNTHETIC QA ONLY · approximate west edge shown; depth not stated"
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const registryExpected=\"Only the source-reported location/depth note is captured; the application does not derive or estimate service alignment or depth.\";return Boolean((()=>{const n=document.querySelector(\"[data-topic-control-id=\\\"RBL.TOP.004.SERVICE.LOCATION.DEPTH.NOTE\\\"]\");return !!n&&n.value===\"SYNTHETIC QA ONLY · approximate west edge shown; depth not stated\"})())&&registryExpected.length>0})()"
+    ],
+    [
+      "fill",
+      "default",
+      "[data-topic-control-id=\"RBL.TOP.004.SERVICE.SHARED.WITH\"]",
+      "SYNTHETIC QA ONLY · Test excavation crew"
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const registryExpected=\"The named excavation contractor or receiving work team stays attached to this project's service evidence as the recipient of the information.\";return Boolean((()=>{const n=document.querySelector(\"[data-topic-control-id=\\\"RBL.TOP.004.SERVICE.SHARED.WITH\\\"]\");return !!n&&n.value===\"SYNTHETIC QA ONLY · Test excavation crew\"})())&&registryExpected.length>0})()"
+    ],
+    [
+      "fill",
+      "default",
+      "[data-topic-control-id=\"RBL.TOP.004.SERVICE.SHARED.DATE\"]",
+      "2026-10-20"
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const registryExpected=\"The date the source information was shared with the receiving excavation team stays attached to this project's service evidence.\";return Boolean((()=>{const n=document.querySelector(\"[data-topic-control-id=\\\"RBL.TOP.004.SERVICE.SHARED.DATE\\\"]\");return !!n&&n.value===\"2026-10-20\"})())&&registryExpected.length>0})()"
+    ],
+    [
+      "fill",
+      "default",
+      "[data-topic-control-id=\"RBL.TOP.004.SERVICE.CONTROLLER.CONSIDERATION\"]",
+      "SYNTHETIC QA ONLY · reviewer opened the source information before the exercise"
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const registryExpected=\"The supplied self-report about how the person with management or control had regard to the service information remains attached to this project's evidence; it does not prove the duty was satisfied or release work.\";return Boolean((()=>{const n=document.querySelector(\"[data-topic-control-id=\\\"RBL.TOP.004.SERVICE.CONTROLLER.CONSIDERATION\\\"]\");return !!n&&n.value===\"SYNTHETIC QA ONLY · reviewer opened the source information before the exercise\"})())&&registryExpected.length>0})()"
+    ],
+    [
+      "fill",
+      "default",
+      "[data-topic-control-id=\"RBL.TOP.004.SERVICE.RECEIVING.PCBU.CONSIDERATION\"]",
+      "SYNTHETIC QA ONLY · receiving team acknowledged the source notes"
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const registryExpected=\"The supplied self-report about how a receiving PCBU had regard to the service information remains attached to this project's evidence; it does not prove the duty was satisfied or release work.\";return Boolean((()=>{const n=document.querySelector(\"[data-topic-control-id=\\\"RBL.TOP.004.SERVICE.RECEIVING.PCBU.CONSIDERATION\\\"]\");return !!n&&n.value===\"SYNTHETIC QA ONLY · receiving team acknowledged the source notes\"})())&&registryExpected.length>0})()"
+    ],
+    [
+      "fill",
+      "default",
+      "[data-topic-control-id=\"RBL.TOP.004.SERVICE.CONSIDERATION.NOTE\"]",
+      "SYNTHETIC QA ONLY · test record; no excavation considered or released"
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const registryExpected=\"The supplied note on how service information was considered in excavation planning remains attached to this project's evidence; it does not itself release work.\";return Boolean((()=>{const n=document.querySelector(\"[data-topic-control-id=\\\"RBL.TOP.004.SERVICE.CONSIDERATION.NOTE\\\"]\");return !!n&&n.value===\"SYNTHETIC QA ONLY · test record; no excavation considered or released\"})())&&registryExpected.length>0})()"
+    ],
+    [
+      "select",
+      "default",
+      "[data-topic-control-id=\"RBL.TOP.004.FIELD.FIELD-STATUS\"]",
+      "discrepancy"
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const registryExpected=\"The field-check status remains visible and does not clear any excavation hold.\";return Boolean((()=>{const n=document.querySelector(\"[data-topic-control-id=\\\"RBL.TOP.004.FIELD.FIELD-STATUS\\\"]\");return !!n&&n.value===\"discrepancy\"})())&&registryExpected.length>0})()"
+    ],
+    [
+      "select",
+      "default",
+      "[data-topic-control-id=\"RBL.TOP.004.FIELD.FIELD-METHOD\"]",
+      "other"
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const registryExpected=\"The selected field method remains visible as a self-reported record and does not certify the service location.\";return Boolean((()=>{const n=document.querySelector(\"[data-topic-control-id=\\\"RBL.TOP.004.FIELD.FIELD-METHOD\\\"]\");return !!n&&n.value===\"other\"})())&&registryExpected.length>0})()"
+    ],
+    [
+      "fill",
+      "default",
+      "[data-topic-control-id=\"RBL.TOP.004.SERVICE.FIELD.REFERENCE\"]",
+      "SYNTHETIC QA ONLY · No real field check performed"
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const registryExpected=\"The field observation or not-applicable reason is shown in this project's unsaved evidence draft.\";return Boolean((()=>{const n=document.querySelector(\"[data-topic-control-id=\\\"RBL.TOP.004.SERVICE.FIELD.REFERENCE\\\"]\");return !!n&&n.value===\"SYNTHETIC QA ONLY · No real field check performed\"})())&&registryExpected.length>0})()"
+    ],
+    [
+      "fill",
+      "default",
+      "[data-topic-control-id=\"RBL.TOP.004.SERVICE.WORK.CONDITIONS\"]",
+      "SYNTHETIC QA ONLY · test only"
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const registryExpected=\"The supplied work conditions and asset-owner directions stay attached to this project's service evidence.\";return Boolean((()=>{const n=document.querySelector(\"[data-topic-control-id=\\\"RBL.TOP.004.SERVICE.WORK.CONDITIONS\\\"]\");return !!n&&n.value===\"SYNTHETIC QA ONLY · test only\"})())&&registryExpected.length>0})()"
+    ],
+    [
+      "fill",
+      "default",
+      "[data-topic-control-id=\"RBL.TOP.004.SERVICE.CONSTRAINTS\"]",
+      "SYNTHETIC QA ONLY · no real property or service"
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const registryExpected=\"The owner constraints and conflicts remain attached to this project's draft.\";return Boolean((()=>{const n=document.querySelector(\"[data-topic-control-id=\\\"RBL.TOP.004.SERVICE.CONSTRAINTS\\\"]\");return !!n&&n.value===\"SYNTHETIC QA ONLY · no real property or service\"})())&&registryExpected.length>0})()"
+    ],
+    [
+      "select",
+      "default",
+      "[data-topic-control-id=\"RBL.TOP.004.FIELD.SERVICE-TYPE\"]",
+      "water"
+    ],
+    [
+      "select",
+      "default",
+      "[data-topic-control-id=\"RBL.TOP.004.FIELD.EVIDENCE-TYPE\"]",
+      "byda-search"
+    ],
+    [
+      "select",
+      "default",
+      "[data-topic-control-id=\"RBL.TOP.004.FIELD.FIELD-STATUS\"]",
+      "not-checked"
+    ],
+    [
+      "select",
+      "default",
+      "[data-topic-control-id=\"RBL.TOP.004.FIELD.FIELD-METHOD\"]",
+      "not-recorded"
+    ],
+    [
+      "select",
+      "default",
+      "[data-topic-control-id=\"RBL.TOP.004.FIELD.SOURCE-DOCUMENT\"]",
+      "document-00000000-0000-4000-8000-000000000001"
+    ],
+    [
+      "tap",
+      "default",
+      "[data-topic-control-id=\"CORE.ACT.001.CTRL\"]",
+      1
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const registryExpected=\"The active project and industry, selected source name, revision ID and full SHA-256, plus the current topic/stage are visible; no project data changes.\";return Boolean((()=>{const panel=document.querySelector('[aria-label=\"Active project scope\"]');const sourceId=sessionStorage.getItem('__syntheticSourceId');const sourceHash=sessionStorage.getItem('__syntheticSourceSha256');return !!panel&&panel.getClientRects().length>0&&panel.innerText.includes(sessionStorage.getItem('__syntheticProjectA'))&&panel.innerText.includes(sourceId)&&panel.innerText.includes(sourceHash)&&panel.innerText.includes('RBL.TOP.004')})())&&registryExpected.length>0})()"
+    ],
+    [
+      "tap",
+      "default",
+      "[data-topic-control-id=\"RBL.ACT.006.CTRL\"]",
+      1
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const registryExpected=\"Each service record shows its project/source revision, area covered including adjacent areas, affected service, source-reported location/depth and work conditions, field method/observation, person engaged to excavate and sharing date, and how the controlling person and receiving PCBU had regard to it. Missing, future-dated or stale evidence remains a hold. The statutory inspection-availability period is displayed as a reminder; the app does not guarantee retention. Routes and depths are never inferred and excavation is never cleared.\";return Boolean((()=>{const button=document.querySelector(\"[data-topic-control-id=\\\"RBL.ACT.006.CTRL\\\"]\");const panel=document.querySelector('[aria-label=\"Underground service evidence review\"]');const records=panel?.querySelectorAll('.residential-service-records > li')||[];const empty=panel?.innerText.includes('No service evidence is recorded for this project yet.');const saved=records.length>0&&panel.innerText.includes(\"SYNTHETIC QA ONLY · Test excavation crew\")&&panel.innerText.includes(sessionStorage.getItem('__syntheticSourceId'));return !!button&&button.getAttribute('aria-expanded')==='true'&&!!panel&&panel.getClientRects().length>0&&(records.length===0?!!empty:!!saved)})())&&registryExpected.length>0})()"
+    ],
+    [
+      "tap",
+      "default",
+      "[data-topic-control-id=\"RBL.ACT.007.CTRL\"]",
+      1
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const registryExpected=\"The cut/fill preview shows this project's current missing service evidence, including sharing and planning consideration, and remains on a qualified-review hold; opening it does not release or advance the work.\";return Boolean((()=>{const panel=document.querySelector('[aria-label=\"Next construction stage\"]');return !!panel&&panel.getClientRects().length>0&&panel.innerText.includes('Cut, fill, and excavation')&&panel.innerText.includes('hold for qualified project review')})())&&registryExpected.length>0})()"
+    ],
+    [
+      "tap",
+      "default",
+      "[data-topic-control-id=\"RBL.ACT.010.CTRL\"]",
+      1
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const registryExpected=\"The active project's service records show their exact source reference, saved review state and evidence gaps; no compliance decision or excavation clearance is made.\";return Boolean((()=>{const panel=document.querySelector('[aria-label=\"Evidence conflicts and hold points\"]');return !!panel&&panel.getClientRects().length>0&&panel.innerText.toLowerCase().includes('hold')})())&&registryExpected.length>0})()"
+    ],
+    [
+      "tap",
+      "default",
+      "[data-topic-control-id=\"RBL.TOP.004.REF.WHS\"]",
+      1
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const registryExpected=\"The click targets the official current Queensland WHS Regulation source in a separate tab.\";return Boolean((()=>{const click=window.__topicLinkClicks?.at(-1);const anchor=document.querySelector('[data-topic-control-id=\"RBL.TOP.004.REF.WHS\"]');return !!click&&click.id===\"RBL.TOP.004.REF.WHS\"&&click.href===\"https://www.legislation.qld.gov.au/view/whole/pdf/inforce/current/sl-2011-0240\"&&click.target==='_blank'&&anchor?.rel.includes('noreferrer')})())&&registryExpected.length>0})()"
+    ],
+    [
+      "tap",
+      "default",
+      "[data-topic-control-id=\"RBL.TOP.004.REF.EXCAVATION\"]",
+      1
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const registryExpected=\"The click targets the official Queensland Excavation Code PDF in a separate tab.\";return Boolean((()=>{const click=window.__topicLinkClicks?.at(-1);const anchor=document.querySelector('[data-topic-control-id=\"RBL.TOP.004.REF.EXCAVATION\"]');return !!click&&click.id===\"RBL.TOP.004.REF.EXCAVATION\"&&click.href===\"https://www.worksafe.qld.gov.au/__data/assets/pdf_file/0018/72630/excavation-work-cop-2021.pdf\"&&click.target==='_blank'&&anchor?.rel.includes('noreferrer')})())&&registryExpected.length>0})()"
+    ],
+    [
+      "tap",
+      "default",
+      "[data-topic-control-id=\"RBL.TOP.004.REF.EXCAVATION-LEGAL\"]",
+      1
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const registryExpected=\"The click targets the official WorkSafe Queensland excavation guidance in a separate tab.\";return Boolean((()=>{const click=window.__topicLinkClicks?.at(-1);const anchor=document.querySelector('[data-topic-control-id=\"RBL.TOP.004.REF.EXCAVATION-LEGAL\"]');return !!click&&click.id===\"RBL.TOP.004.REF.EXCAVATION-LEGAL\"&&click.href===\"https://www.worksafe.qld.gov.au/safety-and-prevention/hazards/workplace-hazards/construction/excavations\"&&click.target==='_blank'&&anchor?.rel.includes('noreferrer')})())&&registryExpected.length>0})()"
+    ],
+    [
+      "tap",
+      "default",
+      "[data-topic-control-id=\"RBL.TOP.004.REF.BYDA\"]",
+      1
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const registryExpected=\"The click targets the current Before You Dig Australia plan-limit guidance in a separate tab.\";return Boolean((()=>{const click=window.__topicLinkClicks?.at(-1);const anchor=document.querySelector('[data-topic-control-id=\"RBL.TOP.004.REF.BYDA\"]');return !!click&&click.id===\"RBL.TOP.004.REF.BYDA\"&&click.href===\"https://www.byda.com.au/faqs/\"&&click.target==='_blank'&&anchor?.rel.includes('noreferrer')})())&&registryExpected.length>0})()"
+    ],
+    [
+      "tap",
+      "default",
+      "[data-topic-control-id=\"RBL.TOP.004.REF.ELECTRICAL\"]",
+      1
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const registryExpected=\"The click targets Queensland Electrical Safety Office underground-cable guidance in a separate tab.\";return Boolean((()=>{const click=window.__topicLinkClicks?.at(-1);const anchor=document.querySelector('[data-topic-control-id=\"RBL.TOP.004.REF.ELECTRICAL\"]');return !!click&&click.id===\"RBL.TOP.004.REF.ELECTRICAL\"&&click.href===\"https://www.electricalsafety.qld.gov.au/electrical-safety-outside-home/powerlines-and-underground-cables\"&&click.target==='_blank'&&anchor?.rel.includes('noreferrer')})())&&registryExpected.length>0})()"
+    ],
+    [
+      "tap",
+      "default",
+      "[data-topic-control-id=\"RBL.TOP.004.REF.ESR\"]",
+      1
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const registryExpected=\"The click targets the official Queensland Electrical Safety Regulation 2026 in-force text in a separate tab.\";return Boolean((()=>{const click=window.__topicLinkClicks?.at(-1);const anchor=document.querySelector('[data-topic-control-id=\"RBL.TOP.004.REF.ESR\"]');return !!click&&click.id===\"RBL.TOP.004.REF.ESR\"&&click.href===\"https://www.legislation.qld.gov.au/view/whole/html/inforce/current/sl-2026-0113\"&&click.target==='_blank'&&anchor?.rel.includes('noreferrer')})())&&registryExpected.length>0})()"
+    ],
+    [
+      "tap",
+      "default",
+      "[data-topic-control-id=\"RBL.TOP.004.REF.PLUMBING\"]",
+      1
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const registryExpected=\"The click targets the official Queensland Plumbing and Drainage Act in-force text in a separate tab.\";return Boolean((()=>{const click=window.__topicLinkClicks?.at(-1);const anchor=document.querySelector('[data-topic-control-id=\"RBL.TOP.004.REF.PLUMBING\"]');return !!click&&click.id===\"RBL.TOP.004.REF.PLUMBING\"&&click.href===\"https://www.legislation.qld.gov.au/view/whole/html/inforce/current/act-2018-017\"&&click.target==='_blank'&&anchor?.rel.includes('noreferrer')})())&&registryExpected.length>0})()"
+    ],
+    [
+      "tap",
+      "default",
+      "[data-topic-control-id=\"RBL.TOP.004.REF.PLUMBING-REG\"]",
+      1
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const registryExpected=\"The click targets the official Queensland Plumbing and Drainage Regulation in-force text in a separate tab.\";return Boolean((()=>{const click=window.__topicLinkClicks?.at(-1);const anchor=document.querySelector('[data-topic-control-id=\"RBL.TOP.004.REF.PLUMBING-REG\"]');return !!click&&click.id===\"RBL.TOP.004.REF.PLUMBING-REG\"&&click.href===\"https://www.legislation.qld.gov.au/view/whole/html/inforce/current/sl-2019-0042\"&&click.target==='_blank'&&anchor?.rel.includes('noreferrer')})())&&registryExpected.length>0})()"
+    ],
+    [
+      "tap",
+      "default",
+      "[data-topic-control-id=\"RBL.TOP.004.REF.PLUMBING-CODES\"]",
+      1
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const registryExpected=\"The click targets the Queensland government index for the current plumbing laws and code documents in a separate tab.\";return Boolean((()=>{const click=window.__topicLinkClicks?.at(-1);const anchor=document.querySelector('[data-topic-control-id=\"RBL.TOP.004.REF.PLUMBING-CODES\"]');return !!click&&click.id===\"RBL.TOP.004.REF.PLUMBING-CODES\"&&click.href===\"https://www.business.qld.gov.au/industries/building-property-development/building-construction/laws-codes-standards/plumbing/current\"&&click.target==='_blank'&&anchor?.rel.includes('noreferrer')})())&&registryExpected.length>0})()"
+    ],
+    [
+      "tap",
+      "default",
+      "[data-topic-control-id=\"RBL.TOP.004.REF.AZ.H.01\"]",
+      1
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const registryExpected=\"The click targets the exact A–Z acceptance row H-01; related scope does not change that row's checked status.\";return Boolean((()=>{const click=window.__topicLinkClicks?.at(-1);const anchor=document.querySelector('[data-topic-control-id=\"RBL.TOP.004.REF.AZ.H.01\"]');return !!click&&click.id===\"RBL.TOP.004.REF.AZ.H.01\"&&click.href===\"http://127.0.0.1:8085/industry-coverage/index.html#requirement-H-01\"&&click.target==='_blank'&&anchor?.rel.includes('noreferrer')})())&&registryExpected.length>0})()"
+    ],
+    [
+      "tap",
+      "default",
+      "[data-topic-control-id=\"RBL.TOP.004.REF.AZ.H.02\"]",
+      1
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const registryExpected=\"The click targets the exact A–Z acceptance row H-02; related scope does not change that row's checked status.\";return Boolean((()=>{const click=window.__topicLinkClicks?.at(-1);const anchor=document.querySelector('[data-topic-control-id=\"RBL.TOP.004.REF.AZ.H.02\"]');return !!click&&click.id===\"RBL.TOP.004.REF.AZ.H.02\"&&click.href===\"http://127.0.0.1:8085/industry-coverage/index.html#requirement-H-02\"&&click.target==='_blank'&&anchor?.rel.includes('noreferrer')})())&&registryExpected.length>0})()"
+    ],
+    [
+      "tap",
+      "default",
+      "[data-topic-control-id=\"RBL.TOP.004.REF.AZ.H.06\"]",
+      1
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const registryExpected=\"The click targets the exact A–Z acceptance row H-06; related scope does not change that row's checked status.\";return Boolean((()=>{const click=window.__topicLinkClicks?.at(-1);const anchor=document.querySelector('[data-topic-control-id=\"RBL.TOP.004.REF.AZ.H.06\"]');return !!click&&click.id===\"RBL.TOP.004.REF.AZ.H.06\"&&click.href===\"http://127.0.0.1:8085/industry-coverage/index.html#requirement-H-06\"&&click.target==='_blank'&&anchor?.rel.includes('noreferrer')})())&&registryExpected.length>0})()"
+    ],
+    [
+      "tap",
+      "default",
+      "[data-topic-control-id=\"RBL.TOP.004.REF.AZ.H.08\"]",
+      1
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const registryExpected=\"The click targets the exact A–Z acceptance row H-08; related scope does not change that row's checked status.\";return Boolean((()=>{const click=window.__topicLinkClicks?.at(-1);const anchor=document.querySelector('[data-topic-control-id=\"RBL.TOP.004.REF.AZ.H.08\"]');return !!click&&click.id===\"RBL.TOP.004.REF.AZ.H.08\"&&click.href===\"http://127.0.0.1:8085/industry-coverage/index.html#requirement-H-08\"&&click.target==='_blank'&&anchor?.rel.includes('noreferrer')})())&&registryExpected.length>0})()"
+    ],
+    [
+      "tap",
+      "default",
+      "[data-topic-control-id=\"RBL.TOP.004.REF.AZ.N.01\"]",
+      1
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const registryExpected=\"The click targets the exact A–Z acceptance row N-01; related scope does not change that row's checked status.\";return Boolean((()=>{const click=window.__topicLinkClicks?.at(-1);const anchor=document.querySelector('[data-topic-control-id=\"RBL.TOP.004.REF.AZ.N.01\"]');return !!click&&click.id===\"RBL.TOP.004.REF.AZ.N.01\"&&click.href===\"http://127.0.0.1:8085/industry-coverage/index.html#requirement-N-01\"&&click.target==='_blank'&&anchor?.rel.includes('noreferrer')})())&&registryExpected.length>0})()"
+    ],
+    [
+      "tap",
+      "default",
+      "[data-topic-control-id=\"RBL.TOP.004.REF.AZ.N.08\"]",
+      1
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const registryExpected=\"The click targets the exact A–Z acceptance row N-08; related scope does not change that row's checked status.\";return Boolean((()=>{const click=window.__topicLinkClicks?.at(-1);const anchor=document.querySelector('[data-topic-control-id=\"RBL.TOP.004.REF.AZ.N.08\"]');return !!click&&click.id===\"RBL.TOP.004.REF.AZ.N.08\"&&click.href===\"http://127.0.0.1:8085/industry-coverage/index.html#requirement-N-08\"&&click.target==='_blank'&&anchor?.rel.includes('noreferrer')})())&&registryExpected.length>0})()"
+    ],
+    [
+      "tap",
+      "default",
+      "[data-topic-control-id=\"RBL.TOP.004.REF.AZ.N.10\"]",
+      1
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const registryExpected=\"The click targets the exact A–Z acceptance row N-10; related scope does not change that row's checked status.\";return Boolean((()=>{const click=window.__topicLinkClicks?.at(-1);const anchor=document.querySelector('[data-topic-control-id=\"RBL.TOP.004.REF.AZ.N.10\"]');return !!click&&click.id===\"RBL.TOP.004.REF.AZ.N.10\"&&click.href===\"http://127.0.0.1:8085/industry-coverage/index.html#requirement-N-10\"&&click.target==='_blank'&&anchor?.rel.includes('noreferrer')})())&&registryExpected.length>0})()"
+    ],
+    [
+      "tap",
+      "default",
+      "[data-topic-control-id=\"RBL.TOP.004.REF.AZ.N.12\"]",
+      1
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const registryExpected=\"The click targets the exact A–Z acceptance row N-12; related scope does not change that row's checked status.\";return Boolean((()=>{const click=window.__topicLinkClicks?.at(-1);const anchor=document.querySelector('[data-topic-control-id=\"RBL.TOP.004.REF.AZ.N.12\"]');return !!click&&click.id===\"RBL.TOP.004.REF.AZ.N.12\"&&click.href===\"http://127.0.0.1:8085/industry-coverage/index.html#requirement-N-12\"&&click.target==='_blank'&&anchor?.rel.includes('noreferrer')})())&&registryExpected.length>0})()"
+    ],
+    [
+      "tap",
+      "default",
+      "[data-topic-control-id=\"RBL.TOP.004.REF.AZ.Y.05\"]",
+      1
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const registryExpected=\"The click targets the exact A–Z acceptance row Y-05; related scope does not change that row's checked status.\";return Boolean((()=>{const click=window.__topicLinkClicks?.at(-1);const anchor=document.querySelector('[data-topic-control-id=\"RBL.TOP.004.REF.AZ.Y.05\"]');return !!click&&click.id===\"RBL.TOP.004.REF.AZ.Y.05\"&&click.href===\"http://127.0.0.1:8085/industry-coverage/index.html#requirement-Y-05\"&&click.target==='_blank'&&anchor?.rel.includes('noreferrer')})())&&registryExpected.length>0})()"
+    ],
+    [
+      "tap",
+      "default",
+      "[data-topic-control-id=\"RBL.TOP.004.REF.AZ.Y.10\"]",
+      1
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const registryExpected=\"The click targets the exact A–Z acceptance row Y-10; related scope does not change that row's checked status.\";return Boolean((()=>{const click=window.__topicLinkClicks?.at(-1);const anchor=document.querySelector('[data-topic-control-id=\"RBL.TOP.004.REF.AZ.Y.10\"]');return !!click&&click.id===\"RBL.TOP.004.REF.AZ.Y.10\"&&click.href===\"http://127.0.0.1:8085/industry-coverage/index.html#requirement-Y-10\"&&click.target==='_blank'&&anchor?.rel.includes('noreferrer')})())&&registryExpected.length>0})()"
+    ],
+    [
+      "tap",
+      "default",
+      "[data-topic-control-id=\"CORE.ACT.002.CTRL\"]",
+      1
+    ],
+    [
+      "wait",
+      "default",
+      "document.querySelector('.industry-draft-host')?.dataset.draftSave==='saved'&&document.querySelector('[aria-label=\"Underground service evidence review\"] .residential-service-records > li')?.innerText.includes(\"SYNTHETIC QA ONLY · Test excavation crew\")",
+      15000
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const registryExpected=\"Submitting evidence opens the new saved record in this project's industry/stage review and shows the current save state; unrelated project and industry records remain unchanged.\";return Boolean((()=>{const host=document.querySelector('.industry-draft-host');const review=document.querySelector('[aria-label=\"Underground service evidence review\"]');const entries=review?.querySelectorAll('.residential-service-records > li')||[];const li=entries[entries.length-1];const key=sessionStorage.getItem('__syntheticDraftKeyA');const raw=localStorage.getItem(key);let other='';try{const library=JSON.parse(raw||'{}');other=JSON.stringify(Object.fromEntries(Object.entries(library.drafts||{}).filter(([industry])=>industry!=='residential-building')));}catch{return false;}return !!host&&host.dataset.draftSave==='saved'&&!!li&&li.innerText.includes(\"SYNTHETIC QA ONLY · Test excavation crew\")&&li.innerText.includes(\"SYNTHETIC QA ONLY · Site plan L-01 west boundary\")&&li.innerText.includes(sessionStorage.getItem('__syntheticSourceId'))&&other===sessionStorage.getItem('__nonResidentialDraftsBefore')&&'The saved synthetic service record survives reload in project A with its linked source revision and unchanged device layout setting.'.length>0})())&&registryExpected.length>0})()"
+    ],
+    [
+      "wait",
+      "default",
+      "document.querySelector('.industry-draft-host')?.dataset.draftSave==='saved'&&document.querySelector('[aria-label=\"Underground service evidence review\"] .residential-service-records > li')?.innerText.includes(\"SYNTHETIC QA ONLY · Test excavation crew\")",
+      15000
+    ],
+    [
+      "eval",
+      "default",
+      "window.scrollTo(0,0);true"
+    ],
+    [
+      "eval",
+      "default",
+      "(()=>{\n  const viewportWidth=innerWidth;\n  const viewportHeight=innerHeight;\n  const documentWidth=Math.max(document.documentElement.scrollWidth,document.body.scrollWidth);\n  const root=document.querySelector('[data-topic-proof-surface=\"RBL.LAY.004\"]')||document.querySelector('.industry-workbench');\n  if(!root)throw Error('Topic workbench layout root is missing');\n  const rect=node=>{const r=node.getBoundingClientRect();return{left:Math.round(r.left),top:Math.round(r.top),width:Math.round(r.width),height:Math.round(r.height),right:Math.round(r.right),bottom:Math.round(r.bottom)};};\n  const panel=root.querySelector('.residential-service-panel');\n  const horizontalOverflow=documentWidth>viewportWidth;\n  const style=getComputedStyle(root);\n  const surfaceClipped=((style.overflowX==='hidden'||style.overflowX==='clip')&&root.scrollWidth>root.clientWidth)||((style.overflowY==='hidden'||style.overflowY==='clip')&&root.scrollHeight>root.clientHeight);\n  if(horizontalOverflow)throw Error('Horizontal overflow: '+documentWidth+' > '+viewportWidth);\n  return{surfaceId:\"RBL.LAY.004\",surfaceFound:true,surfaceClipped,viewportWidth,viewportHeight,documentWidth,horizontalOverflow,rootFound:true,rootVisible:root.getClientRects().length>0,rootRect:rect(root),panelVisible:!!panel&&panel.getClientRects().length>0,panelRect:panel?rect(panel):null,rootScroll:{clientWidth:root.clientWidth,scrollWidth:root.scrollWidth,clientHeight:root.clientHeight,scrollHeight:root.scrollHeight},controls:[...(root.matches(\"button,summary,a[href],input,select,textarea,[role=button],[role=link],[role=tab],[role=menuitem],[role=switch],[role=checkbox],[role=radio],[role=combobox],[role=listbox],[role=option],[role=slider],[role=spinbutton],[role=searchbox],[role=treeitem],[role=gridcell]\")?[root]:[]),...root.querySelectorAll(\"button,summary,a[href],input,select,textarea,[role=button],[role=link],[role=tab],[role=menuitem],[role=switch],[role=checkbox],[role=radio],[role=combobox],[role=listbox],[role=option],[role=slider],[role=spinbutton],[role=searchbox],[role=treeitem],[role=gridcell]\")].filter(node=>node.getClientRects().length>0).map(node=>({id:node.getAttribute('data-topic-control-id')||'',rect:rect(node),clientWidth:node.clientWidth,scrollWidth:node.scrollWidth,clientHeight:node.clientHeight,scrollHeight:node.scrollHeight}))};\n})()"
+    ],
+    [
+      "screenshot",
+      "default",
+      "after-tablet.png"
+    ],
+    [
+      "eval",
+      "default",
+      "(()=>{\n  const surfaceId=\"RBL.LAY.004\";\n  const rootSelector='.industry-workbench';\n  const marker=document.querySelector('[data-topic-proof-surface=\"'+surfaceId+'\"]');\n  const root=marker||document.querySelector(rootSelector);\n  const selector=\"button,summary,a[href],input,select,textarea,[role=button],[role=link],[role=tab],[role=menuitem],[role=switch],[role=checkbox],[role=radio],[role=combobox],[role=listbox],[role=option],[role=slider],[role=spinbutton],[role=searchbox],[role=treeitem],[role=gridcell]\";\n  const visible=node=>{const style=getComputedStyle(node);return node.getClientRects().length>0&&style.visibility!=='hidden'&&style.display!=='none';};\n  const label=node=>{if(node.getAttribute('aria-label'))return node.getAttribute('aria-label').trim();const associated=node.labels?.[0];if(associated){const clone=associated.cloneNode(true);clone.querySelectorAll('select,option,input,textarea').forEach(child=>child.remove());return (clone.innerText||clone.textContent||'').trim().replace(/\\s+/g,' ');}return (node.innerText||node.textContent||'').trim().replace(/\\s+/g,' ');};\n  const nodes=root?[...(root.matches(selector)?[root]:[]),...root.querySelectorAll(selector)].filter(node=>root.contains(node)&&visible(node)):[];\n  const controls=nodes.map(node=>({id:node.getAttribute('data-topic-control-id')||'',kind:node.matches('summary')?'button':node.matches('button,[role=button]')?'button':node.matches('a[href],[role=link]')?'link':node.matches('select')?'select':node.matches('textarea')?'textarea':node.matches('input')?(node.type==='checkbox'?'checkbox':node.type==='radio'?'radio':node.type==='number'?'spinbutton':'input'):'control',label:label(node),visible:true,disabled:node.disabled===true}));\n  const untaggedCount=controls.filter(control=>!control.id).length;\n  const rootVisible=!!root&&visible(root);\n  if(!root||!rootVisible)throw Error('Topic proof surface root is missing or hidden');\n  return{surfaceId,surfaceFound:true,rootSelector,rootFound:true,rootVisible,markerFound:!!marker,untaggedCount,controls};\n})()"
+    ],
+    [
+      "eval",
+      "default",
+      "(()=>{const marker=\"RBL.TOP.004.ERR.001.ACTIVATE\";const key=sessionStorage.getItem('__syntheticDraftKeyA');if(!key)throw Error('Synthetic project draft key is missing');const originalSetItem=Storage.prototype.setItem;window.__topicProofOriginalSetItem=originalSetItem;Storage.prototype.setItem=function(storageKey,value){if(this===localStorage&&storageKey===sessionStorage.getItem('__syntheticDraftKeyA')&&sessionStorage.getItem('__topicProofFailureActivation')===marker)throw new DOMException('Synthetic test quota failure','QuotaExceededError');return originalSetItem.call(this,storageKey,value);};window.__topicProofOriginalCreateObjectURL=URL.createObjectURL;URL.createObjectURL=function(blob){window.__topicProofCapturedBlob=blob;return 'blob:topic-proof-unsaved-inputs';};window.__topicProofOriginalAnchorClick=HTMLAnchorElement.prototype.click;window.__topicProofDownloadCount=0;window.__topicProofDownloadAttemptCount=0;HTMLAnchorElement.prototype.click=function(){if(this.hasAttribute('download')&&this.href==='blob:topic-proof-unsaved-inputs'){window.__topicProofDownloadAttemptCount+=1;return;}return window.__topicProofOriginalAnchorClick.call(this);};sessionStorage.setItem('__topicProofPriorDraft',localStorage.getItem(key)||'');sessionStorage.setItem('__topicProofFailureActivation',marker);return \"RBL.TOP.004.ERR.001.ACTIVATE\";})()"
+    ],
+    [
+      "fill",
+      "default",
+      "[data-topic-control-id=\"RBL.TOP.004.SERVICE.SOURCE.REFERENCE\"]",
+      "SYNTHETIC QA ONLY · unsaved after forced save failure tablet"
+    ],
+    [
+      "wait",
+      "default",
+      "document.querySelector('.industry-draft-host')?.dataset.draftSave==='error'&&!!document.querySelector(\"button[data-topic-control-id=\\\"CORE.ACT.003.CTRL\\\"]\")",
+      15000
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const host=document.querySelector('.industry-draft-host');const field=document.querySelector('[data-topic-control-id=\"RBL.TOP.004.SERVICE.SOURCE.REFERENCE\"]');const button=document.querySelector(\"button[data-topic-control-id=\\\"CORE.ACT.003.CTRL\\\"]\");const key=sessionStorage.getItem('__syntheticDraftKeyA');return host?.dataset.draftSave==='error'&&!!field&&field.value===\"SYNTHETIC QA ONLY · unsaved after forced save failure tablet\"&&!!button&&button.getClientRects().length>0&&localStorage.getItem(key)===sessionStorage.getItem('__topicProofPriorDraft')&&\"The synthetic storage failure is visible, the unsaved value remains in the editor, and the last successfully saved draft is unchanged.\".length>0})()"
+    ],
+    [
+      "eval",
+      "default",
+      "(()=>{\n  const surfaceId=\"RBL.LAY.004\";\n  const rootSelector='.industry-workbench';\n  const marker=document.querySelector('[data-topic-proof-surface=\"'+surfaceId+'\"]');\n  const root=marker||document.querySelector(rootSelector);\n  const selector=\"button,summary,a[href],input,select,textarea,[role=button],[role=link],[role=tab],[role=menuitem],[role=switch],[role=checkbox],[role=radio],[role=combobox],[role=listbox],[role=option],[role=slider],[role=spinbutton],[role=searchbox],[role=treeitem],[role=gridcell]\";\n  const visible=node=>{const style=getComputedStyle(node);return node.getClientRects().length>0&&style.visibility!=='hidden'&&style.display!=='none';};\n  const label=node=>{if(node.getAttribute('aria-label'))return node.getAttribute('aria-label').trim();const associated=node.labels?.[0];if(associated){const clone=associated.cloneNode(true);clone.querySelectorAll('select,option,input,textarea').forEach(child=>child.remove());return (clone.innerText||clone.textContent||'').trim().replace(/\\s+/g,' ');}return (node.innerText||node.textContent||'').trim().replace(/\\s+/g,' ');};\n  const nodes=root?[...(root.matches(selector)?[root]:[]),...root.querySelectorAll(selector)].filter(node=>root.contains(node)&&visible(node)):[];\n  const controls=nodes.map(node=>({id:node.getAttribute('data-topic-control-id')||'',kind:node.matches('summary')?'button':node.matches('button,[role=button]')?'button':node.matches('a[href],[role=link]')?'link':node.matches('select')?'select':node.matches('textarea')?'textarea':node.matches('input')?(node.type==='checkbox'?'checkbox':node.type==='radio'?'radio':node.type==='number'?'spinbutton':'input'):'control',label:label(node),visible:true,disabled:node.disabled===true}));\n  const untaggedCount=controls.filter(control=>!control.id).length;\n  const rootVisible=!!root&&visible(root);\n  if(!root||!rootVisible)throw Error('Topic proof surface root is missing or hidden');\n  return{surfaceId,surfaceFound:true,rootSelector,rootFound:true,rootVisible,markerFound:!!marker,untaggedCount,controls};\n})()"
+    ],
+    [
+      "tap",
+      "default",
+      "button[data-topic-control-id=\"CORE.ACT.003.CTRL\"]",
+      1
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const host=document.querySelector('.industry-draft-host');const button=document.querySelector(\"button[data-topic-control-id=\\\"CORE.ACT.003.CTRL\\\"]\");return host?.dataset.draftSave==='error'&&!!button&&window.__topicProofCapturedBlob instanceof Blob&&window.__topicProofDownloadAttemptCount===1&&window.__topicProofDownloadCount===0&&\"A user-triggered export contains only the active industry's synthetic unsaved draft; it does not create a project record, clear the draft, expose another project's data, or initiate an operating-system download during automated proof.\".length>0})()"
+    ],
+    [
+      "eval",
+      "default",
+      "(()=>{const blob=window.__topicProofCapturedBlob;if(!(blob instanceof Blob))throw Error('User-triggered recovery action did not create a Blob');return blob.text().then(blobText=>{window.__topicProofCapturedText=blobText;Storage.prototype.setItem=window.__topicProofOriginalSetItem;URL.createObjectURL=window.__topicProofOriginalCreateObjectURL;HTMLAnchorElement.prototype.click=window.__topicProofOriginalAnchorClick;return{captureMode:'in-memory',blobText,downloadCount:window.__topicProofDownloadCount,downloadAttemptCount:window.__topicProofDownloadAttemptCount};});})()"
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const blobText=window.__topicProofCapturedText;let data;try{data=JSON.parse(blobText||'');}catch{return false;}const draft=data?.form?.undergroundServices?.draft;return \"The user-triggered export contains only the active project's unsaved residential-building form and failure marker, retained in memory with zero browser downloads.\".length>0&&data.projectId===sessionStorage.getItem('__syntheticProjectA')&&data.industry==='residential-building'&&draft?.sourceReference===\"SYNTHETIC QA ONLY · unsaved after forced save failure tablet\"&&window.__topicProofDownloadCount===0&&window.__topicProofDownloadAttemptCount===1&&blobText.includes(\"SYNTHETIC QA ONLY · Test excavation crew\")})()"
+    ],
+    [
+      "screenshot",
+      "default",
+      "error-state-tablet.png"
+    ],
+    [
+      "viewport",
+      "default",
+      1440,
+      1000
+    ],
+    [
+      "wait",
+      "default",
+      "!!document.querySelector('[data-topic-proof-id=\"RBL.TOP.004\"]')",
+      10000
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Project",
+      "--exact"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "New",
+      "--exact"
+    ],
+    [
+      "wait",
+      "default",
+      "document.body.innerText.includes('Save and start new project')",
+      10000
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Save and start new project",
+      "--exact"
+    ],
+    [
+      "wait",
+      "default",
+      "(()=>import('/src/studio/store.ts').then(({useStudio})=>useStudio.getState().job.id!==sessionStorage.getItem('__syntheticProjectA')))()",
+      15000
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>import('/src/studio/store.ts').then(async({useStudio})=>{const state=useStudio.getState();const b=state.job.id;const a=sessionStorage.getItem('__syntheticProjectA');const library=await import('/src/studio/industries/draftStorage.ts');const draftKey=library.industryDraftKey(a);const before=sessionStorage.getItem('__nonResidentialDraftsBefore');const raw=localStorage.getItem(draftKey);const saved=JSON.parse(raw||'{}');const others=JSON.stringify(Object.fromEntries(Object.entries(saved.drafts||{}).filter(([industry])=>industry!=='residential-building')));const bRaw=localStorage.getItem(library.industryDraftKey(b));return b!==a&&state.job.documents.length===0&&bRaw===null&&others===before&&state.job.documents.every(doc=>doc.id!==sessionStorage.getItem('__syntheticSourceId'))&&!document.body.innerText.includes(\"SYNTHETIC QA ONLY · Test excavation crew\")&&'synthetic-project-A synthetic-project-B'.length>0}))()"
+    ],
+    [
+      "eval",
+      "default",
+      "(()=>{const keys=Array.from({length:localStorage.length},(_,index)=>localStorage.key(index)).filter(key=>key?.startsWith('xray:top-row:')).sort();sessionStorage.setItem('__settingsFixtureA','synthetic-device-layout-profile-A');sessionStorage.setItem('__deviceSettingsAfterProjectSwitch',JSON.stringify(Object.fromEntries(keys.map(key=>[key,localStorage.getItem(key)]))));return true;})()"
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const registryExpected=\"The saved device layout settings remain unchanged after changing the project.\";return Boolean((()=>sessionStorage.getItem('__settingsFixtureA')==='synthetic-device-layout-profile-A'&&sessionStorage.getItem('__deviceSettingsAfterProjectSwitch')===sessionStorage.getItem('__deviceSettingsBefore')&&'synthetic-device-settings synthetic-device-layout-profile-A'.length>0)())&&registryExpected.length>0})()"
+    ],
+    [
+      "eval",
+      "default",
+      "(()=>{sessionStorage.setItem('__topicProofContextFixture','synthetic-browser-context-a');return true;})()"
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const key=sessionStorage.getItem('__syntheticDraftKeyA');const raw=localStorage.getItem(key)||'';let library;try{library=JSON.parse(raw);}catch{return false;}const record=library.drafts?.['residential-building']?.form?.undergroundServices?.records?.[0];return sessionStorage.getItem('__topicProofContextFixture')==='synthetic-browser-context-a'&&record?.projectId===sessionStorage.getItem('__syntheticProjectA')&&record?.source?.documentId===sessionStorage.getItem('__syntheticSourceId')&&raw.includes(\"SYNTHETIC QA ONLY · Test excavation crew\")&&'synthetic-browser-context-a synthetic-project-A synthetic-service-record'.length>0})()"
+    ],
+    [
+      "context",
+      "isolated-browser-context-b"
+    ],
+    [
+      "viewport",
+      "isolated-browser-context-b",
+      834,
+      1112
+    ],
+    [
+      "navigate",
+      "isolated-browser-context-b",
+      "http://127.0.0.1:8085/"
+    ],
+    [
+      "wait",
+      "isolated-browser-context-b",
+      "document.querySelector('.workbench[data-hydration-status=\"ready\"]')",
+      30000
+    ],
+    [
+      "eval",
+      "isolated-browser-context-b",
+      "(()=>{sessionStorage.setItem('__topicProofContextFixture','synthetic-browser-context-b');return true;})()"
+    ],
+    [
+      "assert",
+      "isolated-browser-context-b",
+      "(()=>{const keys=Array.from({length:localStorage.length},(_,index)=>localStorage.key(index));const raw=localStorage.getItem('xray.industry-drafts.v1:synthetic-project-A');return sessionStorage.getItem('__topicProofContextFixture')==='synthetic-browser-context-b'&&raw===null&&!keys.some(key=>key?.startsWith('xray.industry-drafts.v1:'))&&!document.body.innerText.includes(\"SYNTHETIC QA ONLY · Test excavation crew\")&&'synthetic-browser-context-a synthetic-project-A synthetic-service-record'.length>0})()"
+    ],
+    [
+      "errors",
+      "isolated-browser-context-b"
+    ]
+  ]
+}

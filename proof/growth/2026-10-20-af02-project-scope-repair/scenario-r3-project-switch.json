@@ -1,0 +1,220 @@
+[
+  [
+    "open",
+    "{{ORIGIN}}/"
+  ],
+  [
+    "set",
+    "viewport",
+    "1280",
+    "800"
+  ],
+  [
+    "wait",
+    "--fn",
+    "document.querySelector('.workbench')?.dataset.hydrationStatus === 'ready'"
+  ],
+  [
+    "eval",
+    "(async()=>{const root=location.origin;const [store,assistant,views,locations,evidence,pencil]=await Promise.all([import(root+'/src/studio/store.ts'),import(root+'/src/studio/liveAssistantState.ts'),import(root+'/src/studio/modelViewSnapshot.ts'),import(root+'/src/studio/componentLocation.ts'),import(root+'/src/studio/evidenceHighlight.ts'),import(root+'/src/studio/assistant/draftsmanBridge.ts')]);let state=store.useStudio.getState();if(state.activePlanBinary||state.job.documents.some(document=>document.source!=='sample'))throw Error('AF-02 requires the empty isolated profile; an imported source was already present');if(!state.persistenceHydrated||state.persistenceRecoveryBlocked||state.hydrationStatus!=='ready')throw Error('Project store is not ready for the synthetic switch fixture');const projectA=state.job.id,documentId='af02-shared-synthetic-document',importedAt='2026-10-20T00:00:00.000Z',bytes=new TextEncoder().encode('<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\"><path d=\"M1 1H15V15H1Z\"/></svg>'),sha=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),value=>value.toString(16).padStart(2,'0')).join(''),sceneSha='b'.repeat(64),syntheticDocument={id:documentId,name:'AF-02 shared synthetic plan.svg',kind:'svg',importedAt,pageCount:1,sha256:sha,source:'web'},syntheticBinary={documentId,name:syntheticDocument.name,kind:'svg',mimeType:'image/svg+xml',sizeBytes:bytes.length,sha256:sha,bytes};const jobA={...state.job,name:'AF-02 Synthetic Project A',updatedAt:importedAt,revision:state.job.revision+1,documents:[syntheticDocument],activeDocumentId:documentId};store.useStudio.setState({job:jobA,documentError:null});const savedA=store.useStudio.getState().saveCurrentProject();if(!savedA.ok)throw Error('Synthetic Project A metadata could not be saved');await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));state=store.useStudio.getState();const persistedA=JSON.parse(localStorage.getItem('xray:fencing-job:v2')||'null'),persistedDocument=persistedA?.documents?.find(document=>document?.id===documentId);if(state.job.id!==projectA||state.job.activeDocumentId!==documentId||state.job.documents.find(document=>document.id===documentId)?.sha256!==sha||persistedA?.id!==projectA||persistedA?.activeDocumentId!==documentId||persistedDocument?.sha256!==sha)throw Error('Synthetic Project A did not persist its copied document identity');const scopeA={projectId:projectA,documentId,sourceSha256:sha};views.invalidateModelViews(null,null,null);views.publishModelView({projectId:projectA,documentId,sourceSha256:sha,sceneId:'af02-scene-a',sceneSha256:sceneSha,view:{wireframe:false,roof:true,cutaway:false,explode:false,plan:false,level:'all'},camera:{projection:'perspective',position:[11,22,33],target:[0,0,0],up:[0,1,0],zoom:1,near:.1,far:100,projectionMatrix:[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]}});views.recordModelView(projectA,documentId,sha);const model={source:{sha256:sha}},part={id:'af02-shared-part'},aLocation={roomName:'AF-02 A room',roomBounds:null,note:'AF-02 component note owned by Project A',updatedAt:'2026-10-20T00:00:00.000Z'},aEvidence={projectId:projectA,documentId,sourceSha256:sha,label:'AF-02 Project A synthetic evidence',boxes:[{bbox:[1,2,3,4],raw:'AF-02 A'}]},aDraft='AF-02 Project A synthetic draft',aMaterial='AF-02 Project A roof brief';locations.writeLocation(localStorage,projectA,documentId,model,part,aLocation);evidence.useEvidenceHighlight.getState().show(aEvidence);assistant.useLiveAssistant.setState({open:true,draft:aDraft,draftProjectId:projectA,nccReferences:[],review:{id:'af02-review-a',projectId:projectA,documentId,sha256:sha,page:1,focus:'AF-02 Project A review'}});store.useStudio.getState().setRenderMaterial('roof',aMaterial);let calls=0;const unregister=pencil.registerDraftsmanController({projectId:projectA,documentId,sourceSha256:sha,sceneId:'af02-scene-a',sceneSha256:sceneSha},{control:()=>{calls++;return null},getStatus:()=>null,isActive:()=>false,getModelInfo:()=>({id:'af02-scene-a',title:'AF-02 synthetic Project A model',meshCount:0})},()=>true);window.__af02={projectA,documentId,sha,sceneSha,syntheticDocument,syntheticBinary,scopeA,model,part,aLocation,aEvidence,aDraft,aMaterial,calls:()=>calls,unregister};return {privacySafe:true,projectA,documentId,sharedSha:sha,syntheticDocumentPersisted:true,modelCameraRecorded:views.matchingModelView(views.recordedModelView(),projectA,documentId,sha)!==null,assistantDraftScoped:assistant.assistantUiForProject(assistant.useLiveAssistant.getState(),projectA).draft===aDraft};})()"
+  ],
+  [
+    "wait",
+    "--fn",
+    "document.querySelector('#live-assistant-prompt') instanceof HTMLTextAreaElement&&document.querySelector('#live-assistant-prompt').value===window.__af02?.aDraft"
+  ],
+  [
+    "eval",
+    "(()=>{const af=window.__af02,prompt=document.querySelector('#live-assistant-prompt'),panel=document.querySelector('[aria-label=\"Live assistant\"]');if(!(prompt instanceof HTMLTextAreaElement)||prompt.value!==af.aDraft)throw Error('Project A assistant draft did not render before the UI switch');if(!panel)throw Error('Live assistant panel is absent before the UI switch');const r=panel.getBoundingClientRect();if(r.width<=0||r.height<=0||r.right<0||r.left>innerWidth)throw Error('Live assistant panel is not visible before the UI switch');return {projectA:af.projectA,prompt:prompt.value,panel:{left:r.left,top:r.top,width:r.width,height:r.height}};})()"
+  ],
+  [
+    "screenshot",
+    "project-a-before-ui-switch.png"
+  ],
+  [
+    "find",
+    "role",
+    "button",
+    "click",
+    "--name",
+    "Add to assistant",
+    "--exact"
+  ],
+  [
+    "find",
+    "role",
+    "menuitem",
+    "click",
+    "--name",
+    "Projects",
+    "--exact"
+  ],
+  [
+    "wait",
+    "--fn",
+    "document.querySelector('.assistant-project-drawer') instanceof HTMLElement"
+  ],
+  [
+    "eval",
+    "(()=>{const drawer=document.querySelector('.assistant-project-drawer');if(!drawer?.textContent?.includes('New project'))throw Error('Actual assistant project drawer did not expose New project');return {actualProjectDrawer:true};})()"
+  ],
+  [
+    "find",
+    "role",
+    "button",
+    "click",
+    "--name",
+    "New project",
+    "--exact"
+  ],
+  [
+    "wait",
+    "--fn",
+    "document.querySelector('.assistant-project-drawer')===null&&document.querySelector('.workbench')?.dataset.hydrationStatus==='ready'&&document.querySelector('#live-assistant-prompt') instanceof HTMLTextAreaElement"
+  ],
+  [
+    "eval",
+    "(async()=>{const root=location.origin,af=window.__af02;const [store,assistant,views,locations,evidence,pencil,registry]=await Promise.all([import(root+'/src/studio/store.ts'),import(root+'/src/studio/liveAssistantState.ts'),import(root+'/src/studio/modelViewSnapshot.ts'),import(root+'/src/studio/componentLocation.ts'),import(root+'/src/studio/evidenceHighlight.ts'),import(root+'/src/studio/assistant/draftsmanBridge.ts'),import(root+'/src/studio/projectRegistry.ts')]);let state=store.useStudio.getState(),projectB=state.job.id;if(projectB===af.projectA)throw Error('The actual New project control did not change project identity');if(!state.persistenceHydrated||state.persistenceRecoveryBlocked||state.hydrationStatus!=='ready')throw Error('Project B did not finish its real UI switch');const jobB={...state.job,name:'AF-02 Synthetic Project B',updatedAt:'2026-10-20T00:01:00.000Z',revision:state.job.revision+1,documents:[af.syntheticDocument],activeDocumentId:af.documentId};store.useStudio.setState({job:jobB,documentError:null});const savedB=store.useStudio.getState().saveCurrentProject();if(!savedB.ok)throw Error('Synthetic Project B metadata could not be saved');await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));state=store.useStudio.getState();const persistedB=JSON.parse(localStorage.getItem('xray:fencing-job:v2')||'null'),persistedA=JSON.parse(localStorage.getItem(registry.shelfKey(af.projectA))||'null'),sameIdentity=(job,id)=>job?.id===id&&job?.activeDocumentId===af.documentId&&job?.documents?.find(document=>document?.id===af.documentId)?.sha256===af.sha;if(!sameIdentity(persistedA,af.projectA)||!sameIdentity(persistedB,projectB)||!sameIdentity(state.job,projectB))throw Error('Both real project records did not retain the same synthetic document ID and SHA');const scopeB={projectId:projectB,documentId:af.documentId,sourceSha256:af.sha},bUi=assistant.assistantUiForProject(assistant.useLiveAssistant.getState(),projectB);if(bUi.draft||bUi.nccReferences.length||assistant.assistantReviewForProject(assistant.useLiveAssistant.getState().review,projectB)!==null)throw Error('Project B received Project A assistant state');if(views.matchingModelView(views.recordedModelView(),projectB,af.documentId,af.sha)!==null)throw Error('Project B received Project A recorded model camera');const bMaterials=store.renderMaterialsForProject(state);if(bMaterials.roof===af.aMaterial)throw Error('Project B received Project A render material direction');const bLocation=locations.readLocation(localStorage,projectB,af.documentId,af.model,af.part);if(bLocation.note||bLocation.roomName)throw Error('Project B read Project A component-location data');const currentHighlight=evidence.useEvidenceHighlight.getState().highlight;if(evidence.evidenceHighlightForSource(currentHighlight,scopeB)!==null)throw Error('Project B rendered Project A evidence highlight');if(pencil.hasDraftsmanController(scopeB))throw Error('Project B found Project A Magic Pencil controller');let rejected=false;try{await pencil.requestDraftsmanTool('status',undefined,scopeB)}catch(error){rejected=/active project, drawing or model changed/.test(String(error))}if(!rejected||af.calls()!==0)throw Error('Project B could invoke Project A Magic Pencil controller');const bLocationWrite={roomName:'AF-02 B room',roomBounds:null,note:'AF-02 component note owned by Project B',updatedAt:'2026-10-20T00:01:00.000Z'};locations.writeLocation(localStorage,projectB,af.documentId,af.model,af.part,bLocationWrite);const retainedA=locations.readLocation(localStorage,af.projectA,af.documentId,af.model,af.part);if(retainedA.note!==af.aLocation.note||retainedA.roomName!==af.aLocation.roomName)throw Error('Project B component write mutated Project A location');store.useStudio.getState().setRenderMaterial('roof','AF-02 Project B roof brief');if(store.renderMaterialsForProject(store.useStudio.getState()).roof!=='AF-02 Project B roof brief')throw Error('Project B material write did not stay scoped to Project B');af.projectB=projectB;af.scopeB=scopeB;af.bLocationWrite=bLocationWrite;return {actualUiSwitch:true,projectB,sharedDocumentPersistedInBothProjects:true,assistantHidden:true,cameraHidden:true,renderHidden:true,evidenceHidden:true,componentReadHidden:true,componentWriteIsolated:true,magicPencilRejected:true};})()"
+  ],
+  [
+    "eval",
+    "(()=>{const af=window.__af02;return import(location.origin+'/src/studio/store.ts').then(store=>{const state=store.useStudio.getState(),aOwnedBinary={...af.syntheticBinary,bytes:af.syntheticBinary.bytes.slice()};store.useStudio.setState({activePlanBinary:aOwnedBinary,activePlanProjectId:af.projectA,assetReadiness:{...state.assetReadiness,document:{state:'ready',message:null}},documentError:null});store.useStudio.getState().setPane('model');af.aOwnedBinary=aOwnedBinary;return {staleABytesInjectedUnderProjectB:true,activeOwner:af.projectA,visibleProject:af.projectB};});})()"
+  ],
+  [
+    "wait",
+    "--fn",
+    "document.querySelector('[role=\"tablist\"][aria-label=\"Model views\"]') instanceof HTMLElement"
+  ],
+  [
+    "find",
+    "role",
+    "tab",
+    "click",
+    "--name",
+    "Existing building visualisation",
+    "--exact"
+  ],
+  [
+    "wait",
+    "--fn",
+    "document.querySelector('.source-building[role=\"status\"]') instanceof HTMLElement"
+  ],
+  [
+    "eval",
+    "(()=>{const af=window.__af02;return import(location.origin+'/src/studio/store.ts').then(store=>{const state=store.useStudio.getState(),status=document.querySelector('.source-building[role=\"status\"]'),foreignLive=document.querySelector('[aria-label=\"Current project automatic plan model\"],.live-wireframe,canvas[aria-label=\"Interactive source building model\"]');if(state.job.id!==af.projectB||state.activePlanProjectId!==af.projectA||state.activePlanBinary!==af.aOwnedBinary)throw Error('AF-02 stale-binary setup lost the A-owned byte identity');if(!status||foreignLive)throw Error('Project B rendered a live source model from Project A-owned bytes');return {aOwnedBytesBlockedInProjectB:true,status:status.textContent?.trim()||''};});})()"
+  ],
+  [
+    "screenshot",
+    "project-b-a-owned-binary-blocked.png"
+  ],
+  [
+    "eval",
+    "(()=>{const af=window.__af02;return import(location.origin+'/src/studio/store.ts').then(store=>{const state=store.useStudio.getState(),bOwnedBinary={...af.syntheticBinary,bytes:af.syntheticBinary.bytes.slice()};store.useStudio.setState({activePlanBinary:bOwnedBinary,activePlanProjectId:af.projectB,assetReadiness:{...state.assetReadiness,document:{state:'ready',message:null}},documentError:null});af.bOwnedBinary=bOwnedBinary;return {bOwnedBytesAttached:true,activeOwner:af.projectB};});})()"
+  ],
+  [
+    "wait",
+    "--fn",
+    "document.querySelector('.live-wireframe')?.getAttribute('data-job-id')===window.__af02?.projectB"
+  ],
+  [
+    "eval",
+    "(()=>{const af=window.__af02;return import(location.origin+'/src/studio/store.ts').then(store=>{const state=store.useStudio.getState(),live=document.querySelector('.live-wireframe');if(state.job.id!==af.projectB||state.activePlanProjectId!==af.projectB||state.activePlanBinary!==af.bOwnedBinary||live?.getAttribute('data-document-id')!==af.documentId||live.getAttribute('data-source-sha256')!==af.sha)throw Error('Project B did not show a source model only after its own binary became active');return {bOwnedLiveModelVisible:true,jobId:live.getAttribute('data-job-id')};});})()"
+  ],
+  [
+    "screenshot",
+    "project-b-owned-binary-model.png"
+  ],
+  [
+    "eval",
+    "(()=>{const af=window.__af02,prompt=document.querySelector('#live-assistant-prompt');if(!(prompt instanceof HTMLTextAreaElement)||prompt.value!==''||document.body.innerText.includes(af.aDraft))throw Error('Project A assistant draft is visible in Project B');return {projectB:af.projectB,promptValue:prompt.value,foreignDraftVisible:false};})()"
+  ],
+  [
+    "screenshot",
+    "project-b-foreign-state-hidden.png"
+  ],
+  [
+    "fill",
+    "default",
+    "#live-assistant-prompt",
+    "AF-02 Project B synthetic draft"
+  ],
+  [
+    "eval",
+    "(async()=>{const root=location.origin,af=window.__af02;const [store,assistant]=await Promise.all([import(root+'/src/studio/store.ts'),import(root+'/src/studio/liveAssistantState.ts')]);const state=store.useStudio.getState(),ui=assistant.assistantUiForProject(assistant.useLiveAssistant.getState(),af.projectB);if(state.job.id!==af.projectB||ui.draft!=='AF-02 Project B synthetic draft'||assistant.useLiveAssistant.getState().draftProjectId!==af.projectB)throw Error('Project B draft did not remain scoped before the return switch');return {projectB:af.projectB,projectBDraftScoped:true};})()"
+  ],
+  [
+    "find",
+    "role",
+    "button",
+    "click",
+    "--name",
+    "Add to assistant",
+    "--exact"
+  ],
+  [
+    "find",
+    "role",
+    "menuitem",
+    "click",
+    "--name",
+    "Projects",
+    "--exact"
+  ],
+  [
+    "wait",
+    "--fn",
+    "document.querySelector('.assistant-project-drawer') instanceof HTMLElement&&!!window.__af02?.projectA"
+  ],
+  [
+    "find",
+    "role",
+    "button",
+    "click",
+    "--name",
+    "Open AF-02 Synthetic Project A",
+    "--exact"
+  ],
+  [
+    "wait",
+    "--fn",
+    "document.querySelector('.assistant-project-drawer')===null&&document.querySelector('.workbench')?.dataset.hydrationStatus==='ready'&&document.querySelector('#live-assistant-prompt') instanceof HTMLTextAreaElement&&document.querySelector('#live-assistant-prompt').value===window.__af02?.aDraft"
+  ],
+  [
+    "eval",
+    "(async()=>{const root=location.origin,af=window.__af02;const [store,assistant,views,locations,evidence,pencil,registry]=await Promise.all([import(root+'/src/studio/store.ts'),import(root+'/src/studio/liveAssistantState.ts'),import(root+'/src/studio/modelViewSnapshot.ts'),import(root+'/src/studio/componentLocation.ts'),import(root+'/src/studio/evidenceHighlight.ts'),import(root+'/src/studio/assistant/draftsmanBridge.ts'),import(root+'/src/studio/projectRegistry.ts')]);const state=store.useStudio.getState(),sameIdentity=(job,id)=>job?.id===id&&job?.activeDocumentId===af.documentId&&job?.documents?.find(document=>document?.id===af.documentId)?.sha256===af.sha;if(state.job.id!==af.projectA)throw Error('Actual project drawer return did not restore Project A identity');const persistedA=JSON.parse(localStorage.getItem('xray:fencing-job:v2')||'null'),persistedB=JSON.parse(localStorage.getItem(registry.shelfKey(af.projectB))||'null');if(!sameIdentity(state.job,af.projectA)||!sameIdentity(persistedA,af.projectA)||!sameIdentity(persistedB,af.projectB))throw Error('The A return did not preserve the copied document identity in both real project records');if(state.activePlanBinary&&state.activePlanProjectId!==af.projectA)throw Error('Project A return retained raw source bytes owned by Project B');const aLocation=locations.readLocation(localStorage,af.projectA,af.documentId,af.model,af.part),bLocation=locations.readLocation(localStorage,af.projectB,af.documentId,af.model,af.part);if(aLocation.note!==af.aLocation.note||aLocation.roomName!==af.aLocation.roomName)throw Error('Project A durable component state was not retained after the real switch round trip');if(bLocation.note!==af.bLocationWrite.note||bLocation.roomName!==af.bLocationWrite.roomName)throw Error('Project B component state was lost or aliased to Project A after return');const selected=evidence.useEvidenceHighlight.getState().highlight;if(evidence.evidenceHighlightForSource(selected,af.scopeA)!==selected)throw Error('Project A synthetic evidence was not retained behind its scope after return');if(evidence.evidenceHighlightForSource(selected,af.scopeB)!==null)throw Error('Project B can still resolve Project A evidence after return');const aUi=assistant.assistantUiForProject(assistant.useLiveAssistant.getState(),af.projectA),aReview=assistant.assistantReviewForProject(assistant.useLiveAssistant.getState().review,af.projectA);if(aUi.draft!==af.aDraft)throw Error('Project A assistant draft was not restored after the real A to B to A switch');if(aReview?.focus!=='AF-02 Project A review')throw Error('Project A review was not retained after the real switch round trip');if(assistant.assistantReviewForProject(assistant.useLiveAssistant.getState().review,af.projectB)!==null)throw Error('Project B assistant review leaked back into Project A');const materials=store.renderMaterialsForProject(state);if(materials.roof==='AF-02 Project B roof brief')throw Error('Project B render material direction leaked back into Project A');const recorded=views.recordedModelView();if(recorded&&views.matchingModelView(recorded,af.projectA,af.documentId,af.sha)===null)throw Error('Return exposed a model camera belonging to another project');if(!pencil.hasDraftsmanController(af.scopeA))throw Error('Project A Magic Pencil controller was not retained for its own matching scope');af.returned={projectA:state.job.id,sharedDocumentPersistedInBothProjects:true,aComponentRetained:true,bComponentSeparate:true,aEvidenceRetained:true,bEvidenceHidden:true,aDraftRetained:true,aReviewRetained:true,bMaterialHiddenFromA:true,recordedCameraRetained:views.matchingModelView(recorded,af.projectA,af.documentId,af.sha)!==null};return af.returned;})()"
+  ],
+  [
+    "eval",
+    "(()=>{const af=window.__af02,prompt=document.querySelector('#live-assistant-prompt');if(!(prompt instanceof HTMLTextAreaElement)||prompt.value!==af.aDraft||document.body.innerText.includes('AF-02 Project B synthetic draft'))throw Error('Project A assistant draft was not visibly restored after returning from Project B');return {returnPrompt:prompt.value,projectBHidden:true,returnState:af.returned};})()"
+  ],
+  [
+    "screenshot",
+    "project-a-after-ui-return.png"
+  ],
+  [
+    "set",
+    "viewport",
+    "390",
+    "844"
+  ],
+  [
+    "wait",
+    "--fn",
+    "document.querySelector('#live-assistant-prompt') instanceof HTMLTextAreaElement"
+  ],
+  [
+    "eval",
+    "(()=>{const af=window.__af02,prompt=document.querySelector('#live-assistant-prompt'),panel=document.querySelector('[aria-label=\"Live assistant\"]');if(!(prompt instanceof HTMLTextAreaElement)||prompt.value!==af.aDraft||!panel||document.body.innerText.includes('AF-02 Project B synthetic draft'))throw Error('Project-switch isolation or Project A draft restoration did not hold in the mobile assistant layout');const r=panel.getBoundingClientRect();if(r.width<=0||r.height<=0||r.right<0||r.left>innerWidth||r.bottom<0||r.top>innerHeight)throw Error('Mobile assistant is not visible after the real project return');return {mobileProjectIsolation:true,aDraftVisible:true,panel:{left:r.left,top:r.top,width:r.width,height:r.height}};})()"
+  ],
+  [
+    "screenshot",
+    "project-a-return-mobile.png"
+  ],
+  [
+    "eval",
+    "(()=>{const af=window.__af02;try{af.unregister?.()}finally{delete window.__af02}return {fixtureCleaned:true};})()"
+  ],
+  [
+    "errors"
+  ]
+]

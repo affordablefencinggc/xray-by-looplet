@@ -1,0 +1,186 @@
+{
+  "schemaVersion": 1,
+  "method": "raw CDP hot-socket declarative opcode batch; fail-fast; reactive readiness",
+  "host": "Daniels",
+  "startedAt": "2026-10-19T20:19:16.212Z",
+  "completedAt": "2026-10-19T20:19:21.764Z",
+  "node": "v24.19.0",
+  "browserVersion": {
+    "protocolVersion": "1.3",
+    "product": "Chrome/155.0.8059.82",
+    "revision": "@c56fe5daef8be123f68808a4bb705ff378cd2019",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+    "jsVersion": "15.5.35.23"
+  },
+  "sourceCommitSha": "8b39f7c2e74c26d32f3d2f65da34d36c645f4c89",
+  "origin": "http://127.0.0.1:8084",
+  "sourceTreeClean": false,
+  "sourceHashes": {
+    "fast-cdp.mjs": "76c28120e2b3ff8bb0c3c5fa1bb09c6303f63ee9a1878aa5d0d0875c0e6d9319",
+    "run-fast-cdp.ps1": "75532a226e07f1665fcf9e9c884193badf2f778d553086ab34bd6fdbdbde95dc",
+    "invoke-dans1-fast-cdp.ps1": "29e174494fb34fa4acde2c8b0b8da1e82fd50945a31542f02e52bd2ca21f38e5",
+    "scenario:browser-scenario-isolated-trial.json": "5d15457a0d2720ea9bcafff25304dee014756a5620a06a47d9f2619a646024b9"
+  },
+  "scenarioSha256": "5d15457a0d2720ea9bcafff25304dee014756a5620a06a47d9f2619a646024b9",
+  "plannedOperations": 15,
+  "completedOperations": 11,
+  "elapsedMs": 5551.3399,
+  "verdict": "FAIL",
+  "error": {
+    "name": "ProductFailure",
+    "message": "TypeError: parseFencingJob is not a function\n    at <anonymous>:1:593"
+  },
+  "browserErrors": [],
+  "expectedCancellations": [],
+  "observedCancellations": [],
+  "screenshots": [
+    {
+      "eventId": "884f3777-0e4c-4114-86bf-7e7a849c48f9",
+      "context": "default",
+      "targetId": "BEC0CC860C4622F17B7BAF2CFFFB1C83",
+      "file": "failure-op-11-default.png",
+      "bytes": 164613,
+      "sha256": "dc98e3be8288c8e8b8744627175dafd3ced16ae13c5118647267119e748999f3"
+    }
+  ],
+  "cleanup": {
+    "attempted": true,
+    "disposed": [
+      "default"
+    ],
+    "errors": []
+  },
+  "receipts": [
+    {
+      "index": 0,
+      "opcode": "context",
+      "context": "default",
+      "elapsedMs": 103.78309999999999,
+      "value": {
+        "created": "default",
+        "targetId": "BEC0CC860C4622F17B7BAF2CFFFB1C83"
+      }
+    },
+    {
+      "index": 1,
+      "opcode": "viewport",
+      "context": "default",
+      "elapsedMs": 5.018799999999999,
+      "value": {
+        "width": 1440,
+        "height": 1000,
+        "deviceScaleFactor": 1,
+        "mobile": false
+      }
+    },
+    {
+      "index": 2,
+      "opcode": "navigate",
+      "context": "default",
+      "elapsedMs": 21.5822,
+      "value": {
+        "frameId": "BEC0CC860C4622F17B7BAF2CFFFB1C83",
+        "url": "http://127.0.0.1:8084/"
+      }
+    },
+    {
+      "index": 3,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 4730.4565999999995,
+      "value": true
+    },
+    {
+      "index": 4,
+      "opcode": "find",
+      "context": "role",
+      "elapsedMs": 115.03809999999976,
+      "value": {
+        "role": "button",
+        "name": "Takeoff",
+        "exact": true,
+        "backendDOMNodeId": 112,
+        "point": {
+          "x": 593.1953125,
+          "y": 99.5
+        }
+      }
+    },
+    {
+      "index": 5,
+      "opcode": "find",
+      "context": "role",
+      "elapsedMs": 134.36519999999928,
+      "value": {
+        "role": "button",
+        "name": "Quantities & components",
+        "exact": true,
+        "backendDOMNodeId": 469,
+        "point": {
+          "x": 235.1875,
+          "y": 144.5
+        }
+      }
+    },
+    {
+      "index": 6,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 3.9490999999998166,
+      "value": true
+    },
+    {
+      "index": 7,
+      "opcode": "eval",
+      "context": "default",
+      "elapsedMs": 38.33140000000003,
+      "value": {
+        "originalProjectId": "job-ce5d3867-70a9-4bd8-9189-a25dea17fc47",
+        "syntheticSourceId": "document-00000000-0000-4000-8000-000000000031",
+        "syntheticSourceSha": "9a389c11cac35df429297b7f442b2ffb8dcb8b2db6a7fc75d3bf937014f8d20b",
+        "documentCount": 2
+      }
+    },
+    {
+      "index": 8,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 1.1122999999997774,
+      "value": true
+    },
+    {
+      "index": 9,
+      "opcode": "find",
+      "context": "role",
+      "elapsedMs": 17.159999999999854,
+      "value": {
+        "role": "button",
+        "name": "Open bolt-count trial in a separate project",
+        "exact": true,
+        "backendDOMNodeId": 632,
+        "point": {
+          "x": 415.9140625,
+          "y": 257.5
+        }
+      }
+    },
+    {
+      "index": 10,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 169.20890000000054,
+      "value": true
+    },
+    {
+      "index": 11,
+      "opcode": "eval",
+      "context": "default",
+      "elapsedMs": 1.6710999999995693,
+      "error": "TypeError: parseFencingJob is not a function\n    at <anonymous>:1:593"
+    }
+  ],
+  "limitations": [
+    "Browser-level CDP is host authority and is never delegated to untrusted workers.",
+    "This runner proves the supplied loopback scenario only; it does not claim deployment or live-device verification."
+  ]
+}

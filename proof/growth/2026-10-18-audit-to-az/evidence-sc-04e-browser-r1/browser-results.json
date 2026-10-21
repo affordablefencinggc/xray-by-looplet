@@ -1,0 +1,297 @@
+{
+  "schemaVersion": 1,
+  "method": "raw CDP hot-socket declarative opcode batch; fail-fast; reactive readiness",
+  "host": "Daniels",
+  "startedAt": "2026-10-18T23:18:25.519Z",
+  "completedAt": "2026-10-18T23:19:31.739Z",
+  "node": "v24.19.0",
+  "browserVersion": {
+    "protocolVersion": "1.3",
+    "product": "Chrome/155.0.8059.82",
+    "revision": "@c56fe5daef8be123f68808a4bb705ff378cd2019",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+    "jsVersion": "15.5.35.23"
+  },
+  "sourceHashes": {
+    "fast-cdp.mjs": "8a56dd9bb68c5c101768a02e92a328edb6b1458b16de70eca64153b13352d426",
+    "run-fast-cdp.ps1": "98a5af121aca4178ad0c3637ed95560354f7692da0892cca0530cf48ee78bcf6",
+    "invoke-dans1-fast-cdp.ps1": "29e174494fb34fa4acde2c8b0b8da1e82fd50945a31542f02e52bd2ca21f38e5",
+    "scenario:sc-04e-rotation-live.json": "3fa2f0939cdaf351bc2ab1889160eea0ee8fcd1bb3967610e4fe33ce4cd720e4"
+  },
+  "scenarioSha256": "3fa2f0939cdaf351bc2ab1889160eea0ee8fcd1bb3967610e4fe33ce4cd720e4",
+  "plannedOperations": 46,
+  "completedOperations": 16,
+  "elapsedMs": 66219.1992,
+  "verdict": "FAIL",
+  "error": {
+    "name": "ProductFailure",
+    "message": "Error: wait-for-function deadline: (async()=>{const {useStudio}=await import('/src/studio/store.ts');const s=useStudio.getState();const c=s.currentCalibration;return !s.calibrationCapture&&c.candidates.length===1&&c.candidates[0].knownDistanceM===4&&c.candidates[0].pageRotationDeg===90})()\n    at <anonymous>:19:58"
+  },
+  "browserErrors": [],
+  "expectedCancellations": [],
+  "observedCancellations": [],
+  "screenshots": [
+    {
+      "eventId": "c123591b-93ca-4099-bd28-d477b62888a2",
+      "context": "default",
+      "targetId": "BAAF2FB45288B9A084D16F1C9D47D9AA",
+      "file": "00-synthetic-sheet-before-rotation.png",
+      "bytes": 130247,
+      "sha256": "2d6c960c48666e0a60ce906ba75721d69f1ed6dbbf6bf544d7831b2cf023a14a"
+    },
+    {
+      "eventId": "08adb664-12da-48f5-b960-ebc869ca152c",
+      "context": "default",
+      "targetId": "BAAF2FB45288B9A084D16F1C9D47D9AA",
+      "file": "01-synthetic-sheet-rotated-clockwise.png",
+      "bytes": 132917,
+      "sha256": "8c30c3377d00babd973e1597390cb1dcc098db7732e30c81639101678318fea7"
+    },
+    {
+      "eventId": "617fa264-b7a4-4009-b93a-525a20bc47e5",
+      "context": "default",
+      "targetId": "BAAF2FB45288B9A084D16F1C9D47D9AA",
+      "file": "02-calibration-targets-visible.png",
+      "bytes": 135396,
+      "sha256": "a254c066f79cb5bf0a4113043d0b3a8417ddf39ba8d342c01811a3ba551294f0"
+    },
+    {
+      "eventId": "aa731da2-fd07-4220-a204-81a2d6f7adc0",
+      "context": "default",
+      "targetId": "BAAF2FB45288B9A084D16F1C9D47D9AA",
+      "file": "failure-op-16-default.png",
+      "bytes": 139991,
+      "sha256": "5462b65c8afe2bf99cc2dfa0b93cf57e1e987c2c270f2cde1b2beb39a9745c28"
+    }
+  ],
+  "cleanup": {
+    "attempted": true,
+    "disposed": [
+      "default"
+    ],
+    "errors": []
+  },
+  "receipts": [
+    {
+      "index": 0,
+      "opcode": "open",
+      "context": "http://127.0.0.1:8096",
+      "elapsedMs": 114.2868,
+      "value": {
+        "frameId": "BAAF2FB45288B9A084D16F1C9D47D9AA",
+        "url": "http://127.0.0.1:8096"
+      }
+    },
+    {
+      "index": 1,
+      "opcode": "set",
+      "context": "viewport",
+      "elapsedMs": 14.426299999999998,
+      "value": {
+        "width": 1280,
+        "height": 800,
+        "deviceScaleFactor": 1
+      }
+    },
+    {
+      "index": 2,
+      "opcode": "wait",
+      "context": "--fn",
+      "elapsedMs": 4637.8033000000005,
+      "value": true
+    },
+    {
+      "index": 3,
+      "opcode": "eval",
+      "context": "(async()=>{const bytes=Uint8Array.from(atob(\"JVBERi0xLjcKJYGBgYEKCjEgMCBvYmoKPDwKL1R5cGUgL1BhZ2VzCi9LaWRzIFsgNSAwIFIgNyAwIFIgXQovQ291bnQgMgo+PgplbmRvYmoKCjIgMCBvYmoKPDwKL1R5cGUgL0NhdGFsb2cKL1BhZ2VzIDEgMCBSCj4+CmVuZG9iagoKMyAwIG9iago8PAovUHJvZHVjZXIgPEZFRkYwMDcwMDA2NDAwNjYwMDJEMDA2QzAwNjkwMDYyMDAyMDAwMjgwMDY4MDA3NDAwNzQwMDcwMDA3MzAwM0EwMDJGMDAyRjAwNjcwMDY5MDA3NDAwNjgwMDc1MDA2MjAwMkUwMDYzMDA2RjAwNkQwMDJGMDA0ODAwNkYwMDcwMDA2NDAwNjkwMDZFMDA2NzAwMkYwMDcwMDA2NDAwNjYwMDJEMDA2QzAwNjkwMDYyMDAyOT4KL01vZERhdGUgKEQ6MjAyNjEwMTgyMzE1MDBaKQovQ3JlYXRvciA8RkVGRjAwNTgwMDJEMDA1MjAwNjEwMDc5MDAyMDAwNjEwMDc1MDA2NDAwNjkwMDc0MDAyRDAwNzQwMDZGMDAyRDAwNDEyMDEzMDA1QTAwMjAwMDcyMDA2NTAwNjcwMDcyMDA2NTAwNzMwMDczMDA2OTAwNkYwMDZFMDAyMDAwNjYwMDY5MDA3ODAwNzQwMDc1MDA3MjAwNjU+Ci9DcmVhdGlvbkRhdGUgKEQ6MjAyNjEwMTgyMzE1MDBaKQovVGl0bGUgPEZFRkYwMDUzMDA3OTAwNkUwMDc0MDA2ODAwNjUwMDc0MDA2OTAwNjMwMDIwMDA3NDAwNzcwMDZGMDAyRDAwNzMwMDY4MDA2NTAwNjUwMDc0MDAyMDAwNzMwMDYzMDA2MTAwNkMwMDY1MDAyMDAwNjMwMDYxMDA2QzAwNjkwMDYyMDA3MjAwNjEwMDc0MDA2OTAwNkYwMDZFMDAyMDAwNjYwMDY5MDA3ODAwNzQwMDc1MDA3MjAwNjU+Ci9TdWJqZWN0IDxGRUZGMDA0MTAwNzUwMDc0MDA2RjAwNkQwMDYxMDA3NDAwNjUwMDY0MDAyMDAwNTUwMDQ5MDAyMDAwNzYwMDY1MDA3MjAwNjkwMDY2MDA2OTAwNjMwMDYxMDA3NDAwNjkwMDZGMDA2RTAwMjAwMDZGMDA2RTAwNkMwMDc5MDAzQjAwMjAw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\"),c=>c.charCodeAt(0));const {importPlanFile}=await import('/src/studio/engine.ts');const {useStudio}=await import('/src/studio/store.ts');const imported=await importPlanFile(new File([bytes],'synthetic-two-sheet-rotation.pdf',{type:'application/pdf'}));await useStudio.getState().importPlan(imported);useStudio.getState().setPane('measure');window.__sc04e={documentId:imported.binary.documentId,sha256:imported.binary.sha256,name:imported.binary.name};sessionStorage.setItem('sc04e-document-id',window.__sc04e.documentId);return {...window.__sc04e,pageCount:imported.revision.pageCount,source:imported.revision.source};})()",
+      "elapsedMs": 128.1189999999997,
+      "value": {
+        "documentId": "document-a080c48a-9eee-44a3-8f55-25cc95a49723",
+        "sha256": "f598ba9a34bff3081413c576a092d95349090f31f161634b203a79d0c2b2e6e2",
+        "name": "synthetic-two-sheet-rotation.pdf",
+        "pageCount": 2,
+        "source": "web"
+      }
+    },
+    {
+      "index": 4,
+      "opcode": "wait",
+      "context": "--fn",
+      "elapsedMs": 94.6855000000005,
+      "value": true
+    },
+    {
+      "index": 5,
+      "opcode": "wait",
+      "context": "--fn",
+      "elapsedMs": 352.23439999999937,
+      "value": true
+    },
+    {
+      "index": 6,
+      "opcode": "screenshot",
+      "context": "00-synthetic-sheet-before-rotation.png",
+      "elapsedMs": 106.09699999999975,
+      "value": {
+        "eventId": "c123591b-93ca-4099-bd28-d477b62888a2",
+        "context": "default",
+        "targetId": "BAAF2FB45288B9A084D16F1C9D47D9AA",
+        "file": "00-synthetic-sheet-before-rotation.png",
+        "bytes": 130247,
+        "sha256": "2d6c960c48666e0a60ce906ba75721d69f1ed6dbbf6bf544d7831b2cf023a14a"
+      }
+    },
+    {
+      "index": 7,
+      "opcode": "find",
+      "context": "role",
+      "elapsedMs": 61.47240000000056,
+      "value": {
+        "role": "button",
+        "name": "Rotate source page clockwise",
+        "exact": true,
+        "backendDOMNodeId": 395,
+        "point": {
+          "x": 757.2109375,
+          "y": 503.671875
+        }
+      }
+    },
+    {
+      "index": 8,
+      "opcode": "wait",
+      "context": "--fn",
+      "elapsedMs": 243.2548000000006,
+      "value": true
+    },
+    {
+      "index": 9,
+      "opcode": "screenshot",
+      "context": "01-synthetic-sheet-rotated-clockwise.png",
+      "elapsedMs": 103.6190000000006,
+      "value": {
+        "eventId": "08adb664-12da-48f5-b960-ebc869ca152c",
+        "context": "default",
+        "targetId": "BAAF2FB45288B9A084D16F1C9D47D9AA",
+        "file": "01-synthetic-sheet-rotated-clockwise.png",
+        "bytes": 132917,
+        "sha256": "8c30c3377d00babd973e1597390cb1dcc098db7732e30c81639101678318fea7"
+      }
+    },
+    {
+      "index": 10,
+      "opcode": "eval",
+      "context": "(()=>{const set=(el,value)=>{const d=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');d.set.call(el,value);el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));};const input=document.querySelector('.calibration-distance-field input');if(!input)throw Error('Known-distance input is missing');set(input,'4');const unit=document.querySelector('.calibration-unit-field select');if(!unit)throw Error('Calibration unit selector is missing');Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value').set.call(unit,'m');unit.dispatchEvent(new Event('change',{bubbles:true}));return {distance:input.value,unit:unit.value};})()",
+      "elapsedMs": 5.7038000000002285,
+      "value": {
+        "distance": "4",
+        "unit": "m"
+      }
+    },
+    {
+      "index": 11,
+      "opcode": "find",
+      "context": "role",
+      "elapsedMs": 43.6244999999999,
+      "value": {
+        "role": "button",
+        "name": "Pick two points",
+        "exact": true,
+        "backendDOMNodeId": 533,
+        "point": {
+          "x": 958.96875,
+          "y": 489.765625
+        }
+      }
+    },
+    {
+      "index": 12,
+      "opcode": "eval",
+      "context": "(async()=>{const {useStudio}=await import('/src/studio/store.ts');const {sourceViewport,sourceToCanvas}=await import('/src/studio/documentViewport.ts');const canvas=document.querySelector('canvas[aria-label=\"Select calibration points on plan\"]');if(!canvas)throw Error('Calibration overlay canvas is missing');const state=useStudio.getState();const frame=sourceViewport({x:0,y:0,width:800,height:600},canvas.clientWidth,canvas.clientHeight,state.zoom2d,state.pan2d);if(!frame)throw Error('Rotated source viewport is unavailable');const rect=canvas.getBoundingClientRect();const points=[{x:400,y:100},{x:400,y:500}].map(p=>{const q=sourceToCanvas(p,frame);return {x:rect.left+q.x,y:rect.top+q.y};});window.__sc04ePoints=points;return {points,canvas:{width:canvas.clientWidth,height:canvas.clientHeight},pageBounds:frame.bounds};})()",
+      "elapsedMs": 2.345800000000054,
+      "value": {
+        "points": [
+          {
+            "x": 562.5,
+            "y": 606.6927083333334
+          },
+          {
+            "x": 562.5,
+            "y": 776.0260416666666
+          }
+        ],
+        "canvas": {
+          "width": 581,
+          "height": 286
+        },
+        "pageBounds": {
+          "x": 0,
+          "y": 0,
+          "width": 800,
+          "height": 600
+        }
+      }
+    },
+    {
+      "index": 13,
+      "opcode": "screenshot",
+      "context": "02-calibration-targets-visible.png",
+      "elapsedMs": 78.5007999999998,
+      "value": {
+        "eventId": "617fa264-b7a4-4009-b93a-525a20bc47e5",
+        "context": "default",
+        "targetId": "BAAF2FB45288B9A084D16F1C9D47D9AA",
+        "file": "02-calibration-targets-visible.png",
+        "bytes": 135396,
+        "sha256": "a254c066f79cb5bf0a4113043d0b3a8417ddf39ba8d342c01811a3ba551294f0"
+      }
+    },
+    {
+      "index": 14,
+      "opcode": "drag",
+      "context": "--from",
+      "elapsedMs": 34.736799999999675,
+      "value": {
+        "from": [
+          562.5,
+          606.6927083333334
+        ],
+        "to": [
+          562.5,
+          606.6927083333334
+        ],
+        "steps": 1,
+        "button": "left"
+      }
+    },
+    {
+      "index": 15,
+      "opcode": "drag",
+      "context": "--from",
+      "elapsedMs": 33.28909999999996,
+      "value": {
+        "from": [
+          562.5,
+          776.0260416666666
+        ],
+        "to": [
+          562.5,
+          776.0260416666666
+        ],
+        "steps": 1,
+        "button": "left"
+      }
+    },
+    {
+      "index": 16,
+      "opcode": "wait",
+      "context": "--fn",
+      "elapsedMs": 60005.31770000001,
+      "error": "Error: wait-for-function deadline: (async()=>{const {useStudio}=await import('/src/studio/store.ts');const s=useStudio.getState();const c=s.currentCalibration;return !s.calibrationCapture&&c.candidates.length===1&&c.candidates[0].knownDistanceM===4&&c.candidates[0].pageRotationDeg===90})()\n    at <anonymous>:19:58"
+    }
+  ],
+  "limitations": [
+    "Browser-level CDP is host authority and is never delegated to untrusted workers.",
+    "This runner proves the supplied loopback scenario only; it does not claim deployment or live-device verification."
+  ]
+}

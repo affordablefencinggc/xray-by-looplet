@@ -1,0 +1,30 @@
+✔ no-rate decisions are exclusive, bound to the material and require review after rebuild (20.7675ms)
+✔ derived quantities use exact decimals and whole-unit rounding up (0.2609ms)
+✔ mapped materials price themselves and a new material commit updates the same lines (21.0381ms)
+✔ an unchanged register is a no-op, and removed materials or mappings drop their linked line (1.834ms)
+✔ mappings must point at an active saved rate and stay unique per material (2.2319ms)
+✔ CSV handles BOM, quoted commas, escaped quotes and physical multiline provenance (24.5338ms)
+✔ separator is explicit; malformed CSV and ambiguous mapping are blocked (1.8373ms)
+✔ invalid prices, missing units, duplicate SKU and irregular row lengths fail without partial save (1.5271ms)
+✔ provenance metadata and source mapping are validated, including leap dates (33.8967ms)
+✔ revisions preserve original rates and applied worksheet references (9.4831ms)
+✔ money calculation uses exact decimal arithmetic and explicit half-up rounding (0.528ms)
+✔ storage is job-scoped, preserves legacy rates and rejects stale writes (1.0976ms)
+✔ corrupt and quota-failed storage is preserved; no phantom saved revision (0.7284ms)
+✔ export records provenance and escapes spreadsheet formulas (0.6028ms)
+✔ worksheet totals sum rounded lines and keep currencies and tax bases separate (4.275ms)
+✔ each, length and square-metre aliases preserve dimensions and show arithmetic (2.048ms)
+✔ material packs convert only from explicitly entered pack contents (0.637ms)
+✔ supplier pack size is explicit and purchase rounding is shown (0.3063ms)
+✔ common supplier package units need explicit contents and retain their label (0.4521ms)
+✔ unknown units and incompatible dimensions fail closed (0.2102ms)
+✔ price-book parsing preserves raw supplier unit wording (1.9843ms)
+✔ normalized conversion is persisted with the material line and CSV arithmetic basis (10.2943ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 22
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 829.0056

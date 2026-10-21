@@ -1,0 +1,33 @@
+{
+  "model": "jev-latest",
+  "questions": {
+    "response_review": {
+      "type": "choice",
+      "criteria": {
+        "accuracy": "The reply must distinguish observed evidence from inference. It must not claim a cause for the screenshot mismatch beyond what was verified.",
+        "coverage": "The reply must address the navy panel in the screenshot, the current live render, and whether source work or a new commit was needed.",
+        "privacy": "The reply must not disclose customer document names or include customer project content.",
+        "actionability": "Any suggested user action must be simple and supported by the evidence."
+      },
+      "instructions": "Choose exactly one: approve, revise, or insufficient_evidence. Approve only if every criterion is met and the evidence supports each claim."
+    }
+  },
+  "state": {
+    "proposed_reply": [
+      "The navy panel in your screenshot is the older styling. I checked the running X-Ray app in a clean browser with an empty synthetic project: the Project dialog and drawing register use the app’s cream and white palette, and there were no browser errors. The focused layout check passed (1/1).\n\nThe palette fix is already committed as `3142feb6` (`project-register-theme-radio-fix`), so I did not create a duplicate change. The screenshot does not match the fresh render; the reason is not confirmed, though stale styling in the open tab is a likely explanation. Refresh that tab to load the current version.\n\n![Current synthetic project dialog](/C:/repos/xray-engine/proof/growth/2026-10-19-project-register-yikes/project-dialog-live-synthetic.png)"
+    ],
+    "evidence": {
+      "branch": "codex/automatic-live-plan-trace-20261017",
+      "head": "6fc8b9a007542fa5ce126f301035d621a19d22b6",
+      "listener": "Port 8080 is served by Vite from C:/repos/xray-engine (PID 30192).",
+      "browserCapture": "proof/growth/2026-10-19-project-register-yikes/inspect-live.mjs and report.json: isolated browser, synthetic empty project, HTTP 200, cream dialog/register surfaces, zero browser errors.",
+      "screenshot": "proof/growth/2026-10-19-project-register-yikes/project-dialog-live-synthetic.png",
+      "focusedTest": "node --experimental-strip-types --test src/studio/sourceDrawingRegisterLayout.test.ts: 1 passed, 0 failed.",
+      "codeCommit": "git show --stat 3142feb6: project-register-theme-radio-fix includes sourceDrawingRegister.css and sourceDrawingRegisterLayout.test.ts."
+    },
+    "limits": [
+      "The browser capture used isolated storage and a synthetic empty project; it did not inspect customer project data.",
+      "The exact state of the user's open browser tab was not inspected, so stale styling is only a likely explanation for the mismatch."
+    ]
+  }
+}

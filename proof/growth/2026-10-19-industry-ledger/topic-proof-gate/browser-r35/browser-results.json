@@ -1,0 +1,219 @@
+{
+  "schemaVersion": 1,
+  "method": "raw CDP hot-socket declarative opcode batch; fail-fast; reactive readiness",
+  "host": "Daniels",
+  "startedAt": "2026-10-19T14:31:50.833Z",
+  "completedAt": "2026-10-19T14:31:52.427Z",
+  "node": "v24.19.0",
+  "browserVersion": {
+    "protocolVersion": "1.3",
+    "product": "Chrome/155.0.8059.82",
+    "revision": "@c56fe5daef8be123f68808a4bb705ff378cd2019",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+    "jsVersion": "15.5.35.23"
+  },
+  "sourceHashes": {
+    "fast-cdp.mjs": "8a56dd9bb68c5c101768a02e92a328edb6b1458b16de70eca64153b13352d426",
+    "run-fast-cdp.ps1": "98a5af121aca4178ad0c3637ed95560354f7692da0892cca0530cf48ee78bcf6",
+    "invoke-dans1-fast-cdp.ps1": "29e174494fb34fa4acde2c8b0b8da1e82fd50945a31542f02e52bd2ca21f38e5",
+    "scenario:scenario-industry-report-r17.json": "5ce671c0e462bc17451375abb559f31db0ffae7eaa565806ee697601aadb026c"
+  },
+  "scenarioSha256": "5ce671c0e462bc17451375abb559f31db0ffae7eaa565806ee697601aadb026c",
+  "plannedOperations": 15,
+  "completedOperations": 11,
+  "elapsedMs": 1592.8311,
+  "verdict": "FAIL",
+  "error": {
+    "name": "ProductFailure",
+    "message": "Error: Mobile layout has horizontal overflow\n    at <anonymous>:1:477\n    at <anonymous>:1:1028"
+  },
+  "browserErrors": [],
+  "expectedCancellations": [],
+  "observedCancellations": [],
+  "screenshots": [
+    {
+      "eventId": "a59b9697-8bd2-4e02-a589-b28c705a2bf8",
+      "context": "default",
+      "targetId": "895BEADC175F6A501B4C6182DC8B82E4",
+      "file": "01-report-top-desktop.png",
+      "bytes": 94544,
+      "sha256": "f70ba8126b7b1e4cdcf2446e6ac597d63574fe6431d3b7e09bbe3d1b003bb444"
+    },
+    {
+      "eventId": "5fea3bb3-2915-42a8-9c31-d4496f83bd73",
+      "context": "default",
+      "targetId": "895BEADC175F6A501B4C6182DC8B82E4",
+      "file": "02-rbl-topics-desktop.png",
+      "bytes": 104944,
+      "sha256": "d37520f37dc848a6aa865ef2e1c888fb56a636782f866fc58fa26d8409cae8e3"
+    },
+    {
+      "eventId": "57a02025-8f5f-465b-8eb5-40f5b4306cb3",
+      "context": "default",
+      "targetId": "895BEADC175F6A501B4C6182DC8B82E4",
+      "file": "03-underground-services-desktop.png",
+      "bytes": 103534,
+      "sha256": "b2cbb3f80fe42e541dfb6c93857f1b76382f7e631f9c9ece96fbe5bc0098fbbd"
+    },
+    {
+      "eventId": "dae4d148-0c96-4719-be9f-02d5e9eca76e",
+      "context": "default",
+      "targetId": "895BEADC175F6A501B4C6182DC8B82E4",
+      "file": "failure-op-11-default.png",
+      "bytes": 47679,
+      "sha256": "e88b6c880c817d73f050e6eb3cc6f1c42434bed5954db3b83f110a2c703d675b"
+    }
+  ],
+  "cleanup": {
+    "attempted": true,
+    "disposed": [
+      "default"
+    ],
+    "errors": []
+  },
+  "receipts": [
+    {
+      "index": 0,
+      "opcode": "context",
+      "context": "default",
+      "elapsedMs": 70.85810000000001,
+      "value": {
+        "created": "default",
+        "targetId": "895BEADC175F6A501B4C6182DC8B82E4"
+      }
+    },
+    {
+      "index": 1,
+      "opcode": "init-script",
+      "context": "default",
+      "elapsedMs": 1.2227000000000032,
+      "value": {
+        "identifier": "1"
+      }
+    },
+    {
+      "index": 2,
+      "opcode": "viewport",
+      "context": "default",
+      "elapsedMs": 1.0685000000000002,
+      "value": {
+        "width": 1600,
+        "height": 1000,
+        "deviceScaleFactor": 1
+      }
+    },
+    {
+      "index": 3,
+      "opcode": "navigate",
+      "context": "default",
+      "elapsedMs": 10.539500000000004,
+      "value": {
+        "frameId": "895BEADC175F6A501B4C6182DC8B82E4",
+        "url": "http://127.0.0.1:8083/industry-coverage/index.html"
+      }
+    },
+    {
+      "index": 4,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 24.83710000000002,
+      "value": true
+    },
+    {
+      "index": 5,
+      "opcode": "screenshot",
+      "context": "default",
+      "elapsedMs": 207.5017,
+      "value": {
+        "eventId": "a59b9697-8bd2-4e02-a589-b28c705a2bf8",
+        "context": "default",
+        "targetId": "895BEADC175F6A501B4C6182DC8B82E4",
+        "file": "01-report-top-desktop.png",
+        "bytes": 94544,
+        "sha256": "f70ba8126b7b1e4cdcf2446e6ac597d63574fe6431d3b7e09bbe3d1b003bb444"
+      }
+    },
+    {
+      "index": 6,
+      "opcode": "eval",
+      "context": "default",
+      "elapsedMs": 929.3921999999999,
+      "value": {
+        "checks": 2824,
+        "renderedTopics": 78,
+        "openedAndClosedTopics": 78,
+        "renderedStages": 640,
+        "renderedControls": 601,
+        "categoryLinks": 28,
+        "desktopWidth": 1600,
+        "desktopDocumentWidth": 1585,
+        "selectedProfile": "RBL",
+        "selectedTopic": "RBL.TOP.004"
+      }
+    },
+    {
+      "index": 7,
+      "opcode": "screenshot",
+      "context": "default",
+      "elapsedMs": 89.56989999999996,
+      "value": {
+        "eventId": "5fea3bb3-2915-42a8-9c31-d4496f83bd73",
+        "context": "default",
+        "targetId": "895BEADC175F6A501B4C6182DC8B82E4",
+        "file": "02-rbl-topics-desktop.png",
+        "bytes": 104944,
+        "sha256": "d37520f37dc848a6aa865ef2e1c888fb56a636782f866fc58fa26d8409cae8e3"
+      }
+    },
+    {
+      "index": 8,
+      "opcode": "eval",
+      "context": "default",
+      "elapsedMs": 1.756900000000087,
+      "value": {
+        "topic": "RBL.TOP.004",
+        "orderedStages": [
+          "RBL.STG.008",
+          "RBL.STG.010"
+        ],
+        "cutFillExcluded": true
+      }
+    },
+    {
+      "index": 9,
+      "opcode": "screenshot",
+      "context": "default",
+      "elapsedMs": 100.62030000000004,
+      "value": {
+        "eventId": "57a02025-8f5f-465b-8eb5-40f5b4306cb3",
+        "context": "default",
+        "targetId": "895BEADC175F6A501B4C6182DC8B82E4",
+        "file": "03-underground-services-desktop.png",
+        "bytes": 103534,
+        "sha256": "b2cbb3f80fe42e541dfb6c93857f1b76382f7e631f9c9ece96fbe5bc0098fbbd"
+      }
+    },
+    {
+      "index": 10,
+      "opcode": "viewport",
+      "context": "default",
+      "elapsedMs": 14.254400000000032,
+      "value": {
+        "width": 390,
+        "height": 844,
+        "deviceScaleFactor": 1
+      }
+    },
+    {
+      "index": 11,
+      "opcode": "eval",
+      "context": "default",
+      "elapsedMs": 10.798399999999901,
+      "error": "Error: Mobile layout has horizontal overflow\n    at <anonymous>:1:477\n    at <anonymous>:1:1028"
+    }
+  ],
+  "limitations": [
+    "Browser-level CDP is host authority and is never delegated to untrusted workers.",
+    "This runner proves the supplied loopback scenario only; it does not claim deployment or live-device verification."
+  ]
+}

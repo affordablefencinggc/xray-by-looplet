@@ -1,0 +1,35 @@
+▶ project registry parsing
+  ✔ returns an empty registry for junk, foreign schemas and non-array entries (1.2353ms)
+  ✔ keeps valid entries, drops malformed ones and de-duplicates ids (first wins) (0.2776ms)
+  ✔ round-trips through injected storage and survives a throwing getItem (0.2461ms)
+✔ project registry parsing (2.5721ms)
+▶ project registry entries
+  ✔ upserts in place, appends new ids, and returns the same object when nothing changes (0.5188ms)
+  ✔ orders newest first with deterministic tie-breaks and removes by id (0.2666ms)
+✔ project registry entries (0.9362ms)
+▶ project shelf
+  ✔ parks exact bytes under the prefixed key and hands them back once (4.895ms)
+✔ project shelf (5.0671ms)
+▶ project switch planner
+  ✔ switches to a shelved project: shelves the open bytes, indexes both, frees the target shelf (1.0419ms)
+  ✔ creates a new project: no shelf to free, fresh id indexed alongside the shelved current one (0.4435ms)
+  ✔ refuses to switch to itself, to an unknown target, or with mismatched or missing bytes (1.0675ms)
+  ✔ applies against the real compare-and-swap main key and restores byte-identical projects on the way back (11.6459ms)
+  ✔ leaves the main key alone when the compare-and-swap is stale and the rollback undoes its writes (2.0419ms)
+✔ project switch planner (16.6617ms)
+▶ project duplication and source isolation
+  ✔ duplicates a same-document project under a fresh identity and keeps edits, saved records and source bytes independent (112.8685ms)
+✔ project duplication and source isolation (113.3444ms)
+▶ assistant project tabs
+  ✔ reads junk as no tabs and normalizes stored lists (0.4048ms)
+  ✔ opens without moving existing tabs, closes, and picks the neighbour to focus (0.3741ms)
+  ✔ caps at 12 tabs by evicting the oldest (0.1584ms)
+✔ assistant project tabs (1.0976ms)
+ℹ tests 15
+ℹ suites 6
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 761.4554

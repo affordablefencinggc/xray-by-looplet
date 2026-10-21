@@ -1,0 +1,488 @@
+{
+  "schemaVersion": 1,
+  "method": "raw CDP hot-socket declarative opcode batch; fail-fast; reactive readiness",
+  "host": "Daniels",
+  "startedAt": "2026-10-19T15:19:28.254Z",
+  "completedAt": "2026-10-19T15:19:31.723Z",
+  "node": "v24.19.0",
+  "browserVersion": {
+    "protocolVersion": "1.3",
+    "product": "Chrome/155.0.8059.82",
+    "revision": "@c56fe5daef8be123f68808a4bb705ff378cd2019",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+    "jsVersion": "15.5.35.23"
+  },
+  "sourceHashes": {
+    "fast-cdp.mjs": "c1696c5dab52ef4c768e64728c695edf76016976f7e577d2936b27db9e4ffd05",
+    "run-fast-cdp.ps1": "98a5af121aca4178ad0c3637ed95560354f7692da0892cca0530cf48ee78bcf6",
+    "invoke-dans1-fast-cdp.ps1": "29e174494fb34fa4acde2c8b0b8da1e82fd50945a31542f02e52bd2ca21f38e5",
+    "scenario:inventory-probe.json": "99f2e95bc60d73280de74c97e9d1db872185608b26a2ca9d2182da0ecd68ac75"
+  },
+  "scenarioSha256": "99f2e95bc60d73280de74c97e9d1db872185608b26a2ca9d2182da0ecd68ac75",
+  "plannedOperations": 13,
+  "completedOperations": 13,
+  "elapsedMs": 3467.5099,
+  "verdict": "PASS",
+  "error": null,
+  "browserErrors": [],
+  "expectedCancellations": [
+    {
+      "url": "http://127.0.0.1:8085/api/pricing-research",
+      "maximum": 1,
+      "reason": "The Estimate pane remount aborts one prior supplier availability GET while the visible panel performs its current read; this does not mutate project data.",
+      "observed": 1
+    }
+  ],
+  "observedCancellations": [
+    {
+      "context": "default",
+      "url": "http://127.0.0.1:8085/api/pricing-research",
+      "reason": "The Estimate pane remount aborts one prior supplier availability GET while the visible panel performs its current read; this does not mutate project data.",
+      "event": {
+        "requestId": "34460.723",
+        "timestamp": 258114.352399,
+        "type": "Fetch",
+        "errorText": "net::ERR_ABORTED",
+        "canceled": true
+      },
+      "timestamp": "2026-10-19T15:19:31.541Z"
+    }
+  ],
+  "screenshots": [],
+  "cleanup": {
+    "attempted": true,
+    "disposed": [
+      "default"
+    ],
+    "errors": []
+  },
+  "receipts": [
+    {
+      "index": 0,
+      "opcode": "context",
+      "context": "default",
+      "elapsedMs": 68.8023,
+      "value": {
+        "created": "default",
+        "targetId": "E2CD851509A732E34DEF973A603FCEE8"
+      }
+    },
+    {
+      "index": 1,
+      "opcode": "viewport",
+      "context": "default",
+      "elapsedMs": 3.058400000000006,
+      "value": {
+        "width": 1440,
+        "height": 1000,
+        "deviceScaleFactor": 1
+      }
+    },
+    {
+      "index": 2,
+      "opcode": "navigate",
+      "context": "default",
+      "elapsedMs": 12.35159999999999,
+      "value": {
+        "frameId": "E2CD851509A732E34DEF973A603FCEE8",
+        "url": "http://127.0.0.1:8085/"
+      }
+    },
+    {
+      "index": 3,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 2937.7646000000004,
+      "value": true
+    },
+    {
+      "index": 4,
+      "opcode": "expect-cancelled-fetch",
+      "context": "http://127.0.0.1:8085/api/pricing-research",
+      "elapsedMs": 0.07139999999981228,
+      "value": {
+        "url": "http://127.0.0.1:8085/api/pricing-research",
+        "maximum": 1,
+        "reason": "The Estimate pane remount aborts one prior supplier availability GET while the visible panel performs its current read; this does not mutate project data."
+      }
+    },
+    {
+      "index": 5,
+      "opcode": "find",
+      "context": "role",
+      "elapsedMs": 230.99810000000025,
+      "value": {
+        "role": "button",
+        "name": "Estimate",
+        "exact": true,
+        "backendDOMNodeId": 115,
+        "point": {
+          "x": 914.921875,
+          "y": 99.5
+        }
+      }
+    },
+    {
+      "index": 6,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 61.83380000000034,
+      "value": true
+    },
+    {
+      "index": 7,
+      "opcode": "eval",
+      "context": "default",
+      "elapsedMs": 13.954600000000028,
+      "value": true
+    },
+    {
+      "index": 8,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 11.548199999999724,
+      "value": true
+    },
+    {
+      "index": 9,
+      "opcode": "select",
+      "context": "default",
+      "elapsedMs": 31.021499999999833,
+      "value": {
+        "selector": "select[aria-label='Industry worksheet']",
+        "value": "residential-building",
+        "tagName": "select",
+        "action": "select"
+      }
+    },
+    {
+      "index": 10,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 16.94470000000001,
+      "value": true
+    },
+    {
+      "index": 11,
+      "opcode": "eval",
+      "context": "default",
+      "elapsedMs": 12.65560000000005,
+      "value": {
+        "surfaceId": "RBL.TOP.004.SERVICES",
+        "untaggedCount": 0,
+        "controls": [
+          {
+            "id": "RBL.TOP.004.WORKSHEET.TOGGLE",
+            "kind": "button",
+            "label": "Industry worksheets",
+            "disabled": false,
+            "visible": true
+          },
+          {
+            "id": "RBL.TOP.004.WORKSHEET.SELECT",
+            "kind": "select",
+            "label": "Industry worksheet",
+            "disabled": false,
+            "visible": true,
+            "value": "residential-building"
+          },
+          {
+            "id": "CORE.ACT.001.CTRL",
+            "kind": "button",
+            "label": "Open active project scope",
+            "disabled": false,
+            "visible": true
+          },
+          {
+            "id": "RBL.ACT.006.CTRL",
+            "kind": "button",
+            "label": "Review underground service evidence",
+            "disabled": false,
+            "visible": true
+          },
+          {
+            "id": "RBL.ACT.007.CTRL",
+            "kind": "button",
+            "label": "Open the next construction stage",
+            "disabled": false,
+            "visible": true
+          },
+          {
+            "id": "RBL.ACT.010.CTRL",
+            "kind": "button",
+            "label": "Review evidence and conflicts",
+            "disabled": false,
+            "visible": true
+          },
+          {
+            "id": "RBL.TOP.004.FIELD.SERVICE-TYPE",
+            "kind": "select",
+            "label": "Service type Water Wastewater / sewer Stormwater Electrical Gas Telecommunications Other / not identified",
+            "disabled": false,
+            "visible": true,
+            "value": "water"
+          },
+          {
+            "id": "RBL.TOP.004.FIELD.EVIDENCE-TYPE",
+            "kind": "select",
+            "label": "Evidence type BYDA enquiry response Asset-owner plan / advice Private-property service record Field location / pothole record Other supplied evidence",
+            "disabled": false,
+            "visible": true,
+            "value": "byda-search"
+          },
+          {
+            "id": "RBL.TOP.004.FIELD.SOURCE-DOCUMENT",
+            "kind": "select",
+            "label": "Project source document No source linked · declared reference only",
+            "disabled": false,
+            "visible": true
+          },
+          {
+            "id": "RBL.TOP.004.SERVICE.ASSET.OWNER",
+            "kind": "input",
+            "label": "Asset owner / issuer",
+            "disabled": false,
+            "visible": true
+          },
+          {
+            "id": "RBL.TOP.004.SERVICE.SOURCE.REFERENCE",
+            "kind": "input",
+            "label": "Plan page / enquiry / location reference",
+            "disabled": false,
+            "visible": true
+          },
+          {
+            "id": "RBL.TOP.004.SERVICE.RECEIVED.DATE",
+            "kind": "input",
+            "label": "Information received date",
+            "disabled": false,
+            "visible": true
+          },
+          {
+            "id": "RBL.TOP.004.SERVICE.SOURCE.VALID.UNTIL",
+            "kind": "input",
+            "label": "Asset-owner validity / expiry date (if supplied)",
+            "disabled": false,
+            "visible": true
+          },
+          {
+            "id": "RBL.TOP.004.SERVICE.LOCATION.DEPTH.NOTE",
+            "kind": "input",
+            "label": "Location and depth as shown by the source",
+            "disabled": false,
+            "visible": true
+          },
+          {
+            "id": "RBL.TOP.004.FIELD.FIELD-STATUS",
+            "kind": "select",
+            "label": "Field check status Not field checked Field location recorded Discrepancy recorded Not applicable (explain below)",
+            "disabled": false,
+            "visible": true,
+            "value": "not-checked"
+          },
+          {
+            "id": "RBL.TOP.004.FIELD.FIELD-METHOD",
+            "kind": "select",
+            "label": "Field-location method No field method recorded Qualified locator used Non-mechanical exposure / pothole Asset-owner supervised Other method · explain below Not applicable · explain below",
+            "disabled": false,
+            "visible": true,
+            "value": "not-recorded"
+          },
+          {
+            "id": "RBL.TOP.004.SERVICE.FIELD.REFERENCE",
+            "kind": "input",
+            "label": "Field observation / reason",
+            "disabled": false,
+            "visible": true
+          },
+          {
+            "id": "RBL.TOP.004.SERVICE.WORK.CONDITIONS",
+            "kind": "input",
+            "label": "Work conditions / asset-owner instructions",
+            "disabled": false,
+            "visible": true
+          },
+          {
+            "id": "RBL.TOP.004.SERVICE.CONSTRAINTS",
+            "kind": "input",
+            "label": "Owner restrictions / conflicts / notes",
+            "disabled": false,
+            "visible": true
+          },
+          {
+            "id": "CORE.ACT.002.CTRL",
+            "kind": "button",
+            "label": "Record scoped evidence",
+            "disabled": true,
+            "visible": true
+          },
+          {
+            "id": "RBL.TOP.004.REF.WHS",
+            "kind": "link",
+            "label": "WHS Regulation 2011 · excavation s304",
+            "disabled": false,
+            "visible": true,
+            "href": "https://www.legislation.qld.gov.au/view/whole/pdf/inforce/current/sl-2011-0240"
+          },
+          {
+            "id": "RBL.TOP.004.REF.EXCAVATION",
+            "kind": "link",
+            "label": "Excavation Code of Practice 2021",
+            "disabled": false,
+            "visible": true,
+            "href": "https://www.worksafe.qld.gov.au/__data/assets/pdf_file/0018/72630/excavation-work-cop-2021.pdf"
+          },
+          {
+            "id": "RBL.TOP.004.REF.EXCAVATION-LEGAL",
+            "kind": "link",
+            "label": "WorkSafe Queensland · excavations and duties",
+            "disabled": false,
+            "visible": true,
+            "href": "https://www.worksafe.qld.gov.au/safety-and-prevention/hazards/workplace-hazards/construction/excavations"
+          },
+          {
+            "id": "RBL.TOP.004.REF.BYDA",
+            "kind": "link",
+            "label": "BYDA · plan limits and private services",
+            "disabled": false,
+            "visible": true,
+            "href": "https://www.byda.com.au/faqs/"
+          },
+          {
+            "id": "RBL.TOP.004.REF.ELECTRICAL",
+            "kind": "link",
+            "label": "Electrical Safety Office · underground cables",
+            "disabled": false,
+            "visible": true,
+            "href": "https://www.electricalsafety.qld.gov.au/electrical-safety-outside-home/powerlines-and-underground-cables"
+          },
+          {
+            "id": "RBL.TOP.004.REF.ESR",
+            "kind": "link",
+            "label": "Electrical Safety Regulation 2026 · current from 1 September 2026",
+            "disabled": false,
+            "visible": true,
+            "href": "https://www.legislation.qld.gov.au/view/whole/html/inforce/current/sl-2026-0113"
+          },
+          {
+            "id": "RBL.TOP.004.REF.PLUMBING",
+            "kind": "link",
+            "label": "Plumbing and Drainage Act 2018 · current reprint",
+            "disabled": false,
+            "visible": true,
+            "href": "https://www.legislation.qld.gov.au/view/whole/pdf/inforce/current/act-2018-017"
+          },
+          {
+            "id": "RBL.TOP.004.REF.PLUMBING-REG",
+            "kind": "link",
+            "label": "Plumbing and Drainage Regulation 2019 · current reprint",
+            "disabled": false,
+            "visible": true,
+            "href": "https://www.legislation.qld.gov.au/view/whole/html/inforce/current/sl-2019-0042"
+          },
+          {
+            "id": "RBL.TOP.004.REF.PLUMBING-CODES",
+            "kind": "link",
+            "label": "Queensland plumbing laws and codes index",
+            "disabled": false,
+            "visible": true,
+            "href": "https://www.business.qld.gov.au/industries/building-property-development/building-construction/laws-codes-standards/plumbing/current"
+          },
+          {
+            "id": "RBL.TOP.004.REF.AZ.H.01",
+            "kind": "link",
+            "label": "Open related A–Z requirement H-01",
+            "disabled": false,
+            "visible": true,
+            "href": "http://127.0.0.1:8085/industry-coverage/index.html#requirement-H-01"
+          },
+          {
+            "id": "RBL.TOP.004.REF.AZ.H.02",
+            "kind": "link",
+            "label": "Open related A–Z requirement H-02",
+            "disabled": false,
+            "visible": true,
+            "href": "http://127.0.0.1:8085/industry-coverage/index.html#requirement-H-02"
+          },
+          {
+            "id": "RBL.TOP.004.REF.AZ.H.06",
+            "kind": "link",
+            "label": "Open related A–Z requirement H-06",
+            "disabled": false,
+            "visible": true,
+            "href": "http://127.0.0.1:8085/industry-coverage/index.html#requirement-H-06"
+          },
+          {
+            "id": "RBL.TOP.004.REF.AZ.H.08",
+            "kind": "link",
+            "label": "Open related A–Z requirement H-08",
+            "disabled": false,
+            "visible": true,
+            "href": "http://127.0.0.1:8085/industry-coverage/index.html#requirement-H-08"
+          },
+          {
+            "id": "RBL.TOP.004.REF.AZ.N.01",
+            "kind": "link",
+            "label": "Open related A–Z requirement N-01",
+            "disabled": false,
+            "visible": true,
+            "href": "http://127.0.0.1:8085/industry-coverage/index.html#requirement-N-01"
+          },
+          {
+            "id": "RBL.TOP.004.REF.AZ.N.08",
+            "kind": "link",
+            "label": "Open related A–Z requirement N-08",
+            "disabled": false,
+            "visible": true,
+            "href": "http://127.0.0.1:8085/industry-coverage/index.html#requirement-N-08"
+          },
+          {
+            "id": "RBL.TOP.004.REF.AZ.N.10",
+            "kind": "link",
+            "label": "Open related A–Z requirement N-10",
+            "disabled": false,
+            "visible": true,
+            "href": "http://127.0.0.1:8085/industry-coverage/index.html#requirement-N-10"
+          },
+          {
+            "id": "RBL.TOP.004.REF.AZ.N.12",
+            "kind": "link",
+            "label": "Open related A–Z requirement N-12",
+            "disabled": false,
+            "visible": true,
+            "href": "http://127.0.0.1:8085/industry-coverage/index.html#requirement-N-12"
+          },
+          {
+            "id": "RBL.TOP.004.REF.AZ.Y.05",
+            "kind": "link",
+            "label": "Open related A–Z requirement Y-05",
+            "disabled": false,
+            "visible": true,
+            "href": "http://127.0.0.1:8085/industry-coverage/index.html#requirement-Y-05"
+          },
+          {
+            "id": "RBL.TOP.004.REF.AZ.Y.10",
+            "kind": "link",
+            "label": "Open related A–Z requirement Y-10",
+            "disabled": false,
+            "visible": true,
+            "href": "http://127.0.0.1:8085/industry-coverage/index.html#requirement-Y-10"
+          }
+        ]
+      }
+    },
+    {
+      "index": 12,
+      "opcode": "errors",
+      "context": "default",
+      "elapsedMs": 0.046899999999823194,
+      "value": {
+        "count": 0
+      }
+    }
+  ],
+  "limitations": [
+    "Browser-level CDP is host authority and is never delegated to untrusted workers.",
+    "This runner proves the supplied loopback scenario only; it does not claim deployment or live-device verification."
+  ]
+}

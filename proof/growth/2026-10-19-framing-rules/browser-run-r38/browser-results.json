@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 1,
+  "method": "raw CDP hot-socket declarative opcode batch; fail-fast; reactive readiness",
+  "host": "Daniels",
+  "startedAt": "2026-10-18T22:49:09.394Z",
+  "completedAt": "2026-10-18T22:50:44.226Z",
+  "node": "v24.19.0",
+  "browserVersion": {
+    "protocolVersion": "1.3",
+    "product": "Chrome/155.0.8059.82",
+    "revision": "@c56fe5daef8be123f68808a4bb705ff378cd2019",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+    "jsVersion": "15.5.35.23"
+  },
+  "sourceHashes": {
+    "fast-cdp.mjs": "8a56dd9bb68c5c101768a02e92a328edb6b1458b16de70eca64153b13352d426",
+    "run-fast-cdp.ps1": "98a5af121aca4178ad0c3637ed95560354f7692da0892cca0530cf48ee78bcf6",
+    "invoke-dans1-fast-cdp.ps1": "29e174494fb34fa4acde2c8b0b8da1e82fd50945a31542f02e52bd2ca21f38e5",
+    "scenario:scenario-framing-staggered-studs-r1.json": "e6c491a07f1ab3a113909bba03e2687f63cd38a38d16b8984e1f47b45f41609c"
+  },
+  "scenarioSha256": "e6c491a07f1ab3a113909bba03e2687f63cd38a38d16b8984e1f47b45f41609c",
+  "plannedOperations": 34,
+  "completedOperations": 5,
+  "elapsedMs": 94830.9185,
+  "verdict": "FAIL",
+  "error": {
+    "name": "ProductFailure",
+    "message": "Error: wait-for-function deadline: !!document.querySelector('[data-testid=live-trace-framing-summary]') && !!document.querySelector('[aria-label=\\\"Generated wall framing 3D model\\\"] canvas')\n    at <anonymous>:19:58"
+  },
+  "browserErrors": [],
+  "expectedCancellations": [],
+  "observedCancellations": [],
+  "screenshots": [
+    {
+      "eventId": "56dd7d7f-f30c-4b6e-a977-b22636cb960b",
+      "context": "synthetic",
+      "targetId": "830D5C587B140BE05B8178821413ECF9",
+      "file": "failure-op-5-synthetic.png",
+      "bytes": 38079,
+      "sha256": "85ebd21c0982c14fa2fd472038e9ed21c2481dc8d9c8a886c7aca6a2c2b620d5"
+    }
+  ],
+  "cleanup": {
+    "attempted": true,
+    "disposed": [
+      "synthetic"
+    ],
+    "errors": []
+  },
+  "receipts": [
+    {
+      "index": 0,
+      "opcode": "context",
+      "context": "synthetic",
+      "elapsedMs": 82.9076,
+      "value": {
+        "created": "synthetic",
+        "targetId": "830D5C587B140BE05B8178821413ECF9"
+      }
+    },
+    {
+      "index": 1,
+      "opcode": "navigate",
+      "context": "synthetic",
+      "elapsedMs": 30.45779999999999,
+      "value": {
+        "frameId": "830D5C587B140BE05B8178821413ECF9",
+        "url": "http://127.0.0.1:8091/"
+      }
+    },
+    {
+      "index": 2,
+      "opcode": "wait",
+      "context": "synthetic",
+      "elapsedMs": 4486.3306999999995,
+      "value": true
+    },
+    {
+      "index": 3,
+      "opcode": "eval",
+      "context": "synthetic",
+      "elapsedMs": 79.28769999999986,
+      "value": {
+        "name": "Synthetic-Framing-A101.pdf",
+        "sha256": "6fe24e0b0a20ef2b6593eee704e3f24199f45c78af9371c90cbd27b7a2bc93e3",
+        "bytes": 1734,
+        "migratedDefaults": {
+          "doubleTopPlate": true,
+          "staggerStuds": true,
+          "staggerNoggings": true,
+          "preservedWallHeightM": 2.7,
+          "legacyKeyRemoved": true,
+          "storedOverrides": "{\"wallHeightM\":2.7,\"doubleTopPlate\":true,\"staggerStuds\":true,\"staggerNoggings\":true}"
+        }
+      }
+    },
+    {
+      "index": 4,
+      "opcode": "eval",
+      "context": "synthetic",
+      "elapsedMs": 21.622800000000097,
+      "value": "Existing building visualisation"
+    },
+    {
+      "index": 5,
+      "opcode": "wait",
+      "context": "synthetic",
+      "elapsedMs": 90014.1683,
+      "error": "Error: wait-for-function deadline: !!document.querySelector('[data-testid=live-trace-framing-summary]') && !!document.querySelector('[aria-label=\\\"Generated wall framing 3D model\\\"] canvas')\n    at <anonymous>:19:58"
+    }
+  ],
+  "limitations": [
+    "Browser-level CDP is host authority and is never delegated to untrusted workers.",
+    "This runner proves the supplied loopback scenario only; it does not claim deployment or live-device verification."
+  ]
+}

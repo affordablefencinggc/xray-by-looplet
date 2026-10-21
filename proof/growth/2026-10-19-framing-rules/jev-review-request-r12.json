@@ -1,0 +1,29 @@
+{
+  "model": "jev-latest",
+  "state": {
+    "branch": "codex/automatic-live-plan-trace-20261017",
+    "commit": "a8d166687bdbd7466dd59521a56cf24410533c81",
+    "remote_ref": "origin/codex/automatic-live-plan-trace-20261017",
+    "request": "Fix the missing-looking ribbon/top plate and nogging stagger; ensure the framing defaults are saved; do not ask questions.",
+    "proposed_user_report": "The current generator has not lost the ribbon plate: it already makes a separate top plate and ribbon, and the saved framing defaults enforce both the ribbon and nogging stagger as true. For an already generated frame, click Regenerate from current PDF to refresh it. I tested that control in the synthetic browser run: it issued a second plan-trace request, rebuilt the view, kept the expected piece counts and re-enabled the button.\n\nThe visible 3D defect was the nogging spacing. Alternating pieces were offset by only half their thickness, so neighbouring pieces touched at the centreline and looked like one continuous rail. I changed them to offset by one full member thickness above and below the centreline. For the synthetic 45 mm thick member, the pieces now leave a 45 mm gap. Upright studs remain plumb; the noggings are what alternate.\n\nChecks passed: 7 Python geometry tests, 17 TypeScript framing/defaults tests, typecheck, and Fast CDP 20/20 with no browser errors. The synthetic run confirms a bottom plate, top plate, separate ribbon plate, six noggings and the 0.045 m gap; it also migrates both old false settings to true while preserving the 2.7 m wall-height choice. See the [FR-03 proof record](C:/repos/xray-engine/proof/growth/2026-10-19-framing-rules/steps/FR-03.md), [browser result](C:/repos/xray-engine/proof/growth/2026-10-19-framing-rules/browser-run-r30/browser-results.json) and [regenerated frame screenshot](C:/repos/xray-engine/proof/growth/2026-10-19-framing-rules/browser-run-r30/framing-desktop-regenerated.png).\n\nThe proof uses a synthetic plan, so it does not verify the drawing currently on screen, structural adequacy, code compliance, takeoff quantities or deployment. The frame is inferred presentation geometry and does not change quantities. I did not check off an A–Z row because this slice does not pass the broader timber-engineering/assembly acceptance criterion.\n\nThe code fix is committed locally on codex/automatic-live-plan-trace-20261017 as framing-stagger-gap-visible (173c2b3b6afba8149d73a016dc89f61603b306ca). The approved review record is [jev-review-receipt-r10.json](C:/repos/xray-engine/proof/growth/2026-10-19-framing-rules/jev-review-receipt-r10.json); the updated regeneration proof is commit a8d166687bdbd7466dd59521a56cf24410533c81. Unrelated calibration/document-rotation work remains outside these commits.",
+    "evidence": {
+      "geometry": "engine/python/xray/wall_frame.py changes alternating nogging offsets from +/- half thickness to +/- full thickness. engine/python/xray/test_wall_framing_geometry.py asserts a 0.045 m clear gap for a 0.045 m thick member. Source/test exact hash manifest: proof/growth/2026-10-19-framing-rules/source-hashes.json.",
+      "default_persistence": "src/studio/framingDefaults.ts sets both fixed rules true, sanitizes stale false values to true and saves them explicitly. Fast CDP r30 first seeded legacy false values; result confirms both true, legacy key removed, wallHeightM 2.7 preserved.",
+      "browser_regenerate": "proof/growth/2026-10-19-framing-rules/browser-run-r30/browser-results.json is PASS, 20/20 operations, browserErrors empty. Operation 14 reports plan-trace call count 1 to 2 after clicking Regenerate from current PDF, returned legend [Bottom plate 1, Top plate 1, Ribbon plate 1, Staggered noggings 6], and buttonEnabledAfter true. The regenerated screenshot is captured after that click.",
+      "tests": "proof/growth/2026-10-19-framing-rules/wall-framing-pytest.log: 7 passed, exit 0. framing-unit-tests.log: 17 passed, 0 failed, exit 0. typecheck.log plus exit code 0.",
+      "scope": "The test plan is a synthetic one-page PDF, not customer data. FR-03 and walkthrough.md state inferred presentation-only scope; no takeoff or engineering claim is made. PROFESSIONAL-A-Z-CHECKLIST.md was not changed because no acceptance row was satisfied by the synthetic proof. Existing unrelated working-tree edits remain unstaged.",
+      "commit_state": "Feature commit 173c2b3b6afba8149d73a016dc89f61603b306ca; approved r10 receipt commit 11e0f9f3a1e061a4649e7b0078520130c3c2fe4e; regenerated proof and r11 revise record commit a8d166687bdbd7466dd59521a56cf24410533c81. All are local and not pushed. r11 returned revise without explanatory text; this request is revised with a direct runtime test of the regenerate action. The app preview at 127.0.0.1:8080 returned HTTP 200."
+    }
+  },
+  "questions": {
+    "final_report": {
+      "type": "choice",
+      "instructions": "Review the exact proposed_user_report against the provided source, test logs, browser receipt/captures, review history and commit record. Check that accuracy, actionability and limitations match the proof. Choose approve, revise or insufficient_evidence. If revising, identify the unsupported or inaccurate statement.",
+      "criteria": {
+        "approve": "Every material claim in the report is supported and the limitations are clear.",
+        "revise": "At least one material statement is inaccurate, incomplete or unsupported.",
+        "insufficient_evidence": "The supplied evidence is inadequate to assess the report."
+      }
+    }
+  }
+}

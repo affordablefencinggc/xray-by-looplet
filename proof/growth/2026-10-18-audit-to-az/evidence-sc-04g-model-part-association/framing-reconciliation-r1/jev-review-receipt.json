@@ -1,0 +1,78 @@
+{
+  "utc": "2026-10-19T00:29:15.624114+00:00",
+  "request_sha256": "6a6e9790bbac0864366f71d9b347941bf37f1b762a73145d55b452c2aaa3d5e0",
+  "request": {
+    "model": "jev-latest",
+    "questions": {
+      "framing_piece_reconciliation": {
+        "type": "choice",
+        "criteria": {
+          "approve": "The exact source diff and executed evidence support all claims; generated corner/junction/opening member quantities and tagged fixings reconcile; scope and limitations are accurately stated.",
+          "revise": "A material claim or implementation detail is inaccurate, incomplete, or overstates correctness; identify the correction.",
+          "insufficient_evidence": "The supplied diff or executed evidence is not enough to evaluate the reconciliation."
+        },
+        "instructions": "Review the exact proposed pre-commit report and its two-file source diff. Check the wall-framing reconciliation logic, regression coverage, synthetic-only end-to-end result, and explicit limits. Do not infer structural adequacy or model/takeoff linkage. Choose approve, revise, or insufficient_evidence."
+      }
+    },
+    "state": {
+      "user_request": "ensure after every completed topic you commit changes",
+      "topic": "Generated wall-framing part/count reconciliation, an adjacent defect found during SC-04g synthetic integration proof.",
+      "branch": "codex/automatic-live-plan-trace-20261017",
+      "base_commit": "6f624ca9b90f8ebce2629cb09f6bb232791e19bf",
+      "checkpoint": "framing-piece-count-reconciliation",
+      "pending_commit_and_push": true,
+      "source_diff": {
+        "path": "C:\\repos\\xray-engine\\proof\\growth\\2026-10-18-audit-to-az\\evidence-sc-04g-model-part-association\\framing-reconciliation-r1\\source-diff.patch",
+        "sha256": "576468BD4CE0356C21A00D973887CF089BBDD6FC5BE413B9464852EC5220FA96",
+        "source_paths": [
+          "engine/python/xray/wall_framing_protocol.py",
+          "engine/python/xray/test_wall_framing_geometry.py"
+        ]
+      },
+      "evidence": {
+        "focused_pytest": {
+          "result": "11 passed, 0 failed",
+          "log": "C:\\repos\\xray-engine\\proof\\growth\\2026-10-18-audit-to-az\\evidence-sc-04g-model-part-association\\framing-reconciliation-r1\\focused-pytest.log"
+        },
+        "synthetic_engine_run": {
+          "result": "PASS; 4 wall runs, 214 individually tagged parts, no customer source",
+          "summary": "C:\\repos\\xray-engine\\proof\\growth\\2026-10-18-audit-to-az\\evidence-sc-04g-model-part-association\\framing-reconciliation-r1\\synthetic-framing-summary.json",
+          "run_log": "C:\\repos\\xray-engine\\proof\\growth\\2026-10-18-audit-to-az\\evidence-sc-04g-model-part-association\\framing-reconciliation-r1\\synthetic-framing-run.log"
+        },
+        "diff_check": {
+          "result": "exit 0",
+          "log": "C:\\repos\\xray-engine\\proof\\growth\\2026-10-18-audit-to-az\\evidence-sc-04g-model-part-association\\framing-reconciliation-r1\\diff-check.log"
+        },
+        "report": "C:\\repos\\xray-engine\\proof\\growth\\2026-10-18-audit-to-az\\evidence-sc-04g-model-part-association\\framing-reconciliation-r1\\step-report.md"
+      },
+      "limitations": [
+        "No customer source used.",
+        "No model-part association or model-derived quantity implementation claimed.",
+        "T-12 and A\u2013Z checklist remain unchanged.",
+        "No structural/code certification, production/native build, or deployment claimed."
+      ],
+      "proposed_user_report": "# Wall framing generated-piece reconciliation \u2014 pre-commit report\n\n## Requirement\nKeep generated wall-framing members, their tagged fixings, their quantities, and their stock-order rows in agreement. Do not return a recipe estimate when it disagrees with the generated assembly.\n\n## Change\n\u001bngine/python/xray/wall_framing_protocol.py now reconciles stud-to-plate fixings against the generated fixing tags across all fixed stud-like members, including corners, junctions, kings, jacks, and cripple studs. It adds explicit counted quantity rows for generated corners, junctions, kings, and jacks, and rejects any fixing-row mismatch. The previous formula covered opening members only and omitted generated corner/junction rows, understating totals and orders.\n\n\u001bngine/python/xray/test_wall_framing_geometry.py adds regression coverage for corner and junction quantities/IDs, generated fixing totals, order rows, and openings with corner members.\n\n## Evidence\n- \focused-pytest.log: 11 tests passed, 0 failed.\n- synthetic-framing-run.log and synthetic-framing-summary.json: the automatic tracer output from the synthetic-only rectangular PDF was converted into four wall runs; framing returned 214 individually tagged parts with reconciled totals and PASS.\n- The synthetic run reports 94 studs, 73 linear metres of plates, 86 noggins, 440 fixings, and 16 corner studs. These are recipe/output counts from this synthetic regression, not a claim about a customer project.\n- diff-check.log: git diff --check exit 0.\n- source-diff.patch SHA-256: 576468BD4CE0356C21A00D973887CF089BBDD6FC5BE413B9464852EC5220FA96.\n\n## Scope and limits\nThis is an engine reconciliation checkpoint discovered while preparing the separate SC-04g model-part linking proof. It does not implement or claim model-part linking, does not feed takeoff quantities, and does not complete or check off T-12 or any A\u2013Z requirement. It is not structural engineering, code compliance, or construction certification. No customer drawing was used. No production/native build or deployment is claimed. Commit and push are pending this review."
+    }
+  },
+  "status": "response_received",
+  "approved": false,
+  "response": {
+    "model": "jev-1.13.0",
+    "answers": {
+      "framing_piece_reconciliation": {
+        "type": "choice",
+        "choice": "insufficient_evidence",
+        "confidence": 0.18,
+        "probabilities": {
+          "approve": 0.33,
+          "revise": 0.22,
+          "insufficient_evidence": 0.45
+        }
+      }
+    },
+    "usage": {
+      "input_tokens": 1723,
+      "output_tokens": 57
+    }
+  }
+}

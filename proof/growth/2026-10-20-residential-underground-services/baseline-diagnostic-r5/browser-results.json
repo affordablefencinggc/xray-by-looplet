@@ -1,0 +1,1130 @@
+{
+  "schemaVersion": 1,
+  "method": "raw CDP hot-socket declarative opcode batch; fail-fast; reactive readiness",
+  "host": "Daniels",
+  "startedAt": "2026-10-19T17:58:47.587Z",
+  "completedAt": "2026-10-19T17:58:51.150Z",
+  "node": "v24.19.0",
+  "browserVersion": {
+    "protocolVersion": "1.3",
+    "product": "Chrome/155.0.8059.82",
+    "revision": "@c56fe5daef8be123f68808a4bb705ff378cd2019",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+    "jsVersion": "15.5.35.23"
+  },
+  "sourceCommitSha": "291b3278b328f4b1e92e270e7672f695606704b9",
+  "origin": "http://127.0.0.1:8095",
+  "sourceTreeClean": false,
+  "sourceHashes": {
+    "fast-cdp.mjs": "25ad5fe3078b2c55183b95cf6e7ba911eae9aee190e06f4558eb0feb55890843",
+    "run-fast-cdp.ps1": "75532a226e07f1665fcf9e9c884193badf2f778d553086ab34bd6fdbdbde95dc",
+    "invoke-dans1-fast-cdp.ps1": "29e174494fb34fa4acde2c8b0b8da1e82fd50945a31542f02e52bd2ca21f38e5",
+    "scenario:baseline-before.json": "a7c3b1adec55d8bfc5ca46ad30dd1b0bd0d5395427a5b2ad611189460a9faf74"
+  },
+  "scenarioSha256": "a7c3b1adec55d8bfc5ca46ad30dd1b0bd0d5395427a5b2ad611189460a9faf74",
+  "plannedOperations": 28,
+  "completedOperations": 28,
+  "elapsedMs": 3562.5728999999997,
+  "verdict": "PASS",
+  "error": null,
+  "browserErrors": [],
+  "expectedCancellations": [
+    {
+      "url": "http://127.0.0.1:8095/api/pricing-research",
+      "maximum": 1,
+      "reason": "The estimator's initial pricing research GET is superseded while the pricing workspace settles; only this exact loopback request may abort.",
+      "observed": 1
+    }
+  ],
+  "observedCancellations": [
+    {
+      "context": "default",
+      "url": "http://127.0.0.1:8095/api/pricing-research",
+      "reason": "The estimator's initial pricing research GET is superseded while the pricing workspace settles; only this exact loopback request may abort.",
+      "event": {
+        "requestId": "39792.739",
+        "timestamp": 267673.571806,
+        "type": "Fetch",
+        "errorText": "net::ERR_ABORTED",
+        "canceled": true
+      },
+      "timestamp": "2026-10-19T17:58:50.760Z"
+    }
+  ],
+  "screenshots": [
+    {
+      "eventId": "d39bac70-9f98-44d1-a827-3b0ebb0f1a3c",
+      "context": "default",
+      "targetId": "AFC177F7F62D7DFB14989821E2DE7C7B",
+      "file": "before-desktop.png",
+      "bytes": 189252,
+      "sha256": "473a4af55fe05685ef8819c47c3ae85e25bbb64c89f181fe7ca729407cc02a8b"
+    },
+    {
+      "eventId": "79e1455e-4cdc-4976-960d-4a6a8644e24b",
+      "context": "default",
+      "targetId": "AFC177F7F62D7DFB14989821E2DE7C7B",
+      "file": "before-tablet.png",
+      "bytes": 94375,
+      "sha256": "b6d2a42c8fcc8f899f9b5921e8d189ec8394fe0443d46ea651dfd2c8ff680c9b"
+    }
+  ],
+  "cleanup": {
+    "attempted": true,
+    "disposed": [
+      "default"
+    ],
+    "errors": []
+  },
+  "receipts": [
+    {
+      "index": 0,
+      "opcode": "context",
+      "context": "default",
+      "elapsedMs": 70.2358,
+      "value": {
+        "created": "default",
+        "targetId": "AFC177F7F62D7DFB14989821E2DE7C7B"
+      }
+    },
+    {
+      "index": 1,
+      "opcode": "viewport",
+      "context": "default",
+      "elapsedMs": 2.6169999999999902,
+      "value": {
+        "width": 1440,
+        "height": 1000,
+        "deviceScaleFactor": 1,
+        "mobile": false
+      }
+    },
+    {
+      "index": 2,
+      "opcode": "init-script",
+      "context": "default",
+      "elapsedMs": 0.31409999999999627,
+      "value": {
+        "identifier": "1"
+      }
+    },
+    {
+      "index": 3,
+      "opcode": "navigate",
+      "context": "default",
+      "elapsedMs": 12.261099999999999,
+      "value": {
+        "frameId": "AFC177F7F62D7DFB14989821E2DE7C7B",
+        "url": "http://127.0.0.1:8095/"
+      }
+    },
+    {
+      "index": 4,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 2715.0137,
+      "value": true
+    },
+    {
+      "index": 5,
+      "opcode": "eval",
+      "context": "default",
+      "elapsedMs": 162.64570000000003,
+      "value": {
+        "projectId": "job-c593a5a6-177d-4212-ad9d-e7f5ba2e8ca0",
+        "plan": {
+          "id": "document-00000000-0000-4000-8000-000000000001",
+          "sha256": "9a389c11cac35df429297b7f442b2ffb8dcb8b2db6a7fc75d3bf937014f8d20b"
+        },
+        "swms": {
+          "id": "document-00000000-0000-4000-8000-000000000002",
+          "sha256": "98a15990b9ff89e4f16c64bed2f819148fe0f27a1769aba3c565ca53517ce7ed"
+        },
+        "activeDocumentId": "document-00000000-0000-4000-8000-000000000001",
+        "documentIds": [
+          "doc-sample",
+          "document-00000000-0000-4000-8000-000000000001",
+          "document-00000000-0000-4000-8000-000000000002"
+        ]
+      }
+    },
+    {
+      "index": 6,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 0.7085999999999331,
+      "value": true
+    },
+    {
+      "index": 7,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 0.6516000000001441,
+      "value": true
+    },
+    {
+      "index": 8,
+      "opcode": "expect-cancelled-fetch",
+      "context": "http://127.0.0.1:8095/api/pricing-research",
+      "elapsedMs": 0.055499999999938154,
+      "value": {
+        "url": "http://127.0.0.1:8095/api/pricing-research",
+        "maximum": 1,
+        "reason": "The estimator's initial pricing research GET is superseded while the pricing workspace settles; only this exact loopback request may abort."
+      }
+    },
+    {
+      "index": 9,
+      "opcode": "find",
+      "context": "role",
+      "elapsedMs": 173.14479999999958,
+      "value": {
+        "role": "button",
+        "name": "Estimate",
+        "exact": true,
+        "backendDOMNodeId": 115,
+        "point": {
+          "x": 914.921875,
+          "y": 99.5
+        }
+      }
+    },
+    {
+      "index": 10,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 53.753400000000056,
+      "value": true
+    },
+    {
+      "index": 11,
+      "opcode": "click-selector",
+      "context": "default",
+      "elapsedMs": 53.95119999999997,
+      "value": {
+        "selector": ".industry-workbench > summary",
+        "count": 1,
+        "x": 643,
+        "y": 215,
+        "label": "Industry worksheets",
+        "tagName": "summary",
+        "method": "Input.dispatchMouseEvent"
+      }
+    },
+    {
+      "index": 12,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 5.041400000000067,
+      "value": true
+    },
+    {
+      "index": 13,
+      "opcode": "select",
+      "context": "default",
+      "elapsedMs": 11.235700000000179,
+      "value": {
+        "selector": "select[data-topic-control-id=\"RBL.TOP.004.WORKSHEET.SELECT\"]",
+        "value": "residential-building",
+        "tagName": "select",
+        "action": "select"
+      }
+    },
+    {
+      "index": 14,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 8.586700000000292,
+      "value": true
+    },
+    {
+      "index": 15,
+      "opcode": "viewport",
+      "context": "default",
+      "elapsedMs": 10.324499999999716,
+      "value": {
+        "width": 1440,
+        "height": 1000,
+        "deviceScaleFactor": 1,
+        "mobile": false
+      }
+    },
+    {
+      "index": 16,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 0.5960999999997512,
+      "value": true
+    },
+    {
+      "index": 17,
+      "opcode": "eval",
+      "context": "default",
+      "elapsedMs": 0.6826000000000931,
+      "value": {
+        "reset": true,
+        "scrollableAncestors": [
+          {
+            "className": "cost-workspace",
+            "top": 0,
+            "left": 0
+          },
+          {
+            "className": "workspace-central-content",
+            "top": 0,
+            "left": 0
+          }
+        ]
+      }
+    },
+    {
+      "index": 18,
+      "opcode": "eval",
+      "context": "default",
+      "elapsedMs": 1.97629999999981,
+      "value": {
+        "surfaceId": "RBL.LAY.004",
+        "surfaceFound": true,
+        "rootSelector": ".industry-workbench",
+        "rootFound": true,
+        "rootVisible": true,
+        "markerFound": true,
+        "untaggedCount": 0,
+        "controls": [
+          {
+            "id": "RBL.TOP.004.WORKSHEET.TOGGLE",
+            "kind": "button",
+            "label": "Industry worksheets",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "RBL.TOP.004.WORKSHEET.SELECT",
+            "kind": "select",
+            "label": "Industry worksheet",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "CORE.ACT.001.CTRL",
+            "kind": "button",
+            "label": "Open active project scope",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "RBL.ACT.006.CTRL",
+            "kind": "button",
+            "label": "Review underground service evidence",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "RBL.ACT.007.CTRL",
+            "kind": "button",
+            "label": "Open the next construction stage",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "RBL.ACT.010.CTRL",
+            "kind": "button",
+            "label": "Review evidence and conflicts",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "RBL.TOP.004.FIELD.SERVICE-TYPE",
+            "kind": "select",
+            "label": "Service type",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "RBL.TOP.004.FIELD.EVIDENCE-TYPE",
+            "kind": "select",
+            "label": "Evidence type",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "RBL.TOP.004.FIELD.SOURCE-DOCUMENT",
+            "kind": "select",
+            "label": "Project source document",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "RBL.TOP.004.SERVICE.ASSET.OWNER",
+            "kind": "input",
+            "label": "Asset owner / issuer",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "RBL.TOP.004.SERVICE.SOURCE.REFERENCE",
+            "kind": "input",
+            "label": "Plan page / enquiry / location reference",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "RBL.TOP.004.SERVICE.RECEIVED.DATE",
+            "kind": "input",
+            "label": "Information received date",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "RBL.TOP.004.SERVICE.SOURCE.VALID.UNTIL",
+            "kind": "input",
+            "label": "Asset-owner validity / expiry date (if supplied)",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "RBL.TOP.004.SERVICE.WORK.AREA",
+            "kind": "input",
+            "label": "Proposed excavation area and adjacent areas covered by this information",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "RBL.TOP.004.SERVICE.LOCATION.DEPTH.NOTE",
+            "kind": "input",
+            "label": "Location and depth as shown by the source",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "RBL.TOP.004.SERVICE.SHARED.WITH",
+            "kind": "input",
+            "label": "Excavation contractor / receiving work team",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "RBL.TOP.004.SERVICE.SHARED.DATE",
+            "kind": "input",
+            "label": "Date shared with the excavation team",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "RBL.TOP.004.SERVICE.CONTROLLER.CONSIDERATION",
+            "kind": "input",
+            "label": "How did the person with management or control have regard to this information?",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "RBL.TOP.004.SERVICE.RECEIVING.PCBU.CONSIDERATION",
+            "kind": "input",
+            "label": "How did the receiving PCBU have regard to this information?",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "RBL.TOP.004.SERVICE.CONSIDERATION.NOTE",
+            "kind": "input",
+            "label": "How was this information considered in planning the excavation?",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "RBL.TOP.004.FIELD.FIELD-STATUS",
+            "kind": "select",
+            "label": "Field check status",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "RBL.TOP.004.FIELD.FIELD-METHOD",
+            "kind": "select",
+            "label": "Field-location method",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "RBL.TOP.004.SERVICE.FIELD.REFERENCE",
+            "kind": "input",
+            "label": "Field observation / reason",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "RBL.TOP.004.SERVICE.WORK.CONDITIONS",
+            "kind": "input",
+            "label": "Work conditions / asset-owner instructions",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "RBL.TOP.004.SERVICE.CONSTRAINTS",
+            "kind": "input",
+            "label": "Owner restrictions / conflicts / notes",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "RBL.TOP.004.FIELD.SWMS-STATUS",
+            "kind": "select",
+            "label": "SWMS status · duty holder assessment",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "RBL.TOP.004.FIELD.SWMS-SOURCE-DOCUMENT",
+            "kind": "select",
+            "label": "Project source reported as SWMS",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "RBL.TOP.004.SERVICE.SWMS.REFERENCE",
+            "kind": "input",
+            "label": "SWMS page / section / document reference",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "RBL.TOP.004.SERVICE.SWMS.BASIS",
+            "kind": "input",
+            "label": "Duty-holder applicability basis / project-specific reason",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "CORE.ACT.002.CTRL",
+            "kind": "button",
+            "label": "Record scoped evidence",
+            "visible": true,
+            "disabled": true
+          },
+          {
+            "id": "RBL.TOP.004.REF.WHS",
+            "kind": "link",
+            "label": "WHS Regulation 2011 · excavation s304 and SWMS ss291, 299, 301, 303",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "RBL.TOP.004.REF.WHS-ACT",
+            "kind": "link",
+            "label": "WHS Act 2011 · approved codes ss274–275",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "RBL.TOP.004.REF.EXCAVATION",
+            "kind": "link",
+            "label": "Excavation Code of Practice 2021 · underground services p23",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "RBL.TOP.004.REF.EXCAVATION-LEGAL",
+            "kind": "link",
+            "label": "WorkSafe Queensland · excavations and duties",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "RBL.TOP.004.REF.BYDA",
+            "kind": "link",
+            "label": "BYDA · plan limits and private services",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "RBL.TOP.004.REF.BYDA-COVERAGE",
+            "kind": "link",
+            "label": "BYDA · asset-owner coverage and plan accuracy",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "RBL.TOP.004.REF.ELECTRICAL",
+            "kind": "link",
+            "label": "Electrical Safety Office · underground cables",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "RBL.TOP.004.REF.ESR",
+            "kind": "link",
+            "label": "Electrical Safety Regulation 2026 · current from 1 September 2026",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "RBL.TOP.004.REF.PLUMBING",
+            "kind": "link",
+            "label": "Plumbing and Drainage Act 2018 · current reprint",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "RBL.TOP.004.REF.PLUMBING-REG",
+            "kind": "link",
+            "label": "Plumbing and Drainage Regulation 2019 · current reprint",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "RBL.TOP.004.REF.PLUMBING-CODES",
+            "kind": "link",
+            "label": "Queensland plumbing laws and codes index",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "RBL.TOP.004.REF.AZ.H.01",
+            "kind": "link",
+            "label": "Open related A–Z requirement H-01",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "RBL.TOP.004.REF.AZ.H.02",
+            "kind": "link",
+            "label": "Open related A–Z requirement H-02",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "RBL.TOP.004.REF.AZ.H.06",
+            "kind": "link",
+            "label": "Open related A–Z requirement H-06",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "RBL.TOP.004.REF.AZ.H.08",
+            "kind": "link",
+            "label": "Open related A–Z requirement H-08",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "RBL.TOP.004.REF.AZ.N.01",
+            "kind": "link",
+            "label": "Open related A–Z requirement N-01",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "RBL.TOP.004.REF.AZ.N.08",
+            "kind": "link",
+            "label": "Open related A–Z requirement N-08",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "RBL.TOP.004.REF.AZ.N.10",
+            "kind": "link",
+            "label": "Open related A–Z requirement N-10",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "RBL.TOP.004.REF.AZ.N.12",
+            "kind": "link",
+            "label": "Open related A–Z requirement N-12",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "RBL.TOP.004.REF.AZ.Y.05",
+            "kind": "link",
+            "label": "Open related A–Z requirement Y-05",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "RBL.TOP.004.REF.AZ.Y.10",
+            "kind": "link",
+            "label": "Open related A–Z requirement Y-10",
+            "visible": true,
+            "disabled": false
+          }
+        ]
+      }
+    },
+    {
+      "index": 19,
+      "opcode": "eval",
+      "context": "default",
+      "elapsedMs": 1.4557999999997264,
+      "value": {
+        "truncated": true,
+        "preview": "{\"truncated\":true,\"preview\":\"{\\\"surfaceId\\\":\\\"RBL.LAY.004\\\",\\\"surfaceFound\\\":true,\\\"surfaceClipped\\\":false,\\\"viewportWidth\\\":1440,\\\"viewportHeight\\\":1000,\\\"documentWidth\\\":1440,\\\"horizontalOverflow\\\":false,\\\"rootFound\\\":true,\\\"rootVisible\\\":true,\\\"rootRect\\\":{\\\"left\\\":272,\\\"top\\\":180,\\\"width\\\":741,\\\"height\\\":776,\\\"right\\\":1013,\\\"bottom\\\":955},\\\"topicVisible\\\":true,\\\"topicRect\\\":{\\\"left\\\":309,\\\"top\\\":336,\\\"width\\\":667,\\\"height\\\":2504,\\\"right\\\":976,\\\"bottom\\\":2840},\\\"panelVisible\\\":false,\\\"panelRect\\\":null,\\\"rootScroll\\\":{\\\"clientWidth\\\":741,\\\"scrollWidth\\\":741,\\\"clientHeight\\\":776,\\\"scrollHeight\\\":3730},\\\"controls\\\":[{\\\"id\\\":\\\"CORE.ACT.001.CTRL\\\",\\\"rect\\\":{\\\"left\\\":324,\\\"top\\\":497,\\\"width\\\":315,\\\"height\\\":44,\\\"right\\\":639,\\\"bottom\\\":541},\\\"clientWidth\\\":313,\\\"scrollWidth\\\":313,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"RBL.ACT.006.CTRL\\\",\\\"rect\\\":{\\\"left\\\":647,\\\"top\\\":497,\\\"width\\\":315,\\\"height\\\":44,\\\"right\\\":961,\\\"bottom\\\":541},\\\"clientWidth\\\":313,\\\"scrollWidth\\\":313,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"RBL.ACT.007.CTRL\\\",\\\"rect\\\":{\\\"left\\\":324,\\\"top\\\":549,\\\"width\\\":315,\\\"height\\\":44,\\\"right\\\":639,\\\"bottom\\\":593},\\\"clientWidth\\\":313,\\\"scrollWidth\\\":313,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"RBL.ACT.010.CTRL\\\",\\\"rect\\\":{\\\"left\\\":647,\\\"top\\\":549,\\\"width\\\":315,\\\"height\\\":44,\\\"right\\\":961,\\\"bottom\\\":593},\\\"clientWidth\\\":313,\\\"scrollWidth\\\":313,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"RBL.TOP.004.FIELD.SERVICE-TYPE\\\",\\\"rect\\\":{\\\"left\\\":337,\\\"top\\\":658,\\\"width\\\":300,\\\"height\\\":44,\\\"right\\\":637,\\\"bottom\\\":702},\\\"clientWidth\\\":298,\\\"scrollWidth\\\":298,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"RBL.TOP.004.FIELD.EVIDENCE-TYPE\\\",\\\"rect\\\":{\\\"left\\\":649,\\\"top\\\":658,\\\"width\\\":300,\\\"height\\\":44,\\\"right\\\":948,\\\"bottom\\\":702},\\\"clientWidth\\\":298,\\\"scrollWidth\\\":298,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"RBL.TOP.004.FIELD.SOURCE-DOCUMENT\\\",\\\"rect\\\":{\\\"left\\\":337,\\\"top\\\":737,\\\"width\\\":300,\\\"height\\\":44,\\\"right\\\":637,\\\"bottom\\\":781},\\\"clientWidth\\\":298,\\\"scrollWidth\\\":298,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"RBL.TOP.004.SERVICE.ASSET.OWNER\\\",\\\"rect\\\":{\\\"left\\\":649,\\\"top\\\":737,\\\"width\\\":300,\\\"height\\\":44,\\\"right\\\":948,\\\"bottom\\\":781},\\\"clientWidth\\\":298,\\\"scrollWidth\\\":298,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"RBL.TOP.004.SERVICE.SOURCE.REFERENCE\\\",\\\"rect\\\":{\\\"left\\\":337,\\\"top\\\":817,\\\"width\\\":300,\\\"height\\\":44,\\\"right\\\":637,\\\"bottom\\\":861},\\\"clientWidth\\\":298,\\\"scrollWidth\\\":298,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"RBL.TOP.004.SERVICE.RECEIVED.DATE\\\",\\\"rect\\\":{\\\"left\\\":649,\\\"top\\\":817,\\\"width\\\":300,\\\"height\\\":44,\\\"right\\\":948,\\\"bottom\\\":861},\\\"clientWidth\\\":298,\\\"scrollWidth\\\":298,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"RBL.TOP.004.SERVICE.SOURCE.VALID.UNTIL\\\",\\\"rect\\\":{\\\"left\\\":337,\\\"top\\\":914,\\\"width\\\":300,\\\"height\\\":44,\\\"right\\\":637,\\\"bottom\\\":958},\\\"clientWidth\\\":298,\\\"scrollWidth\\\":298,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"RBL.TOP.004.SERVICE.WORK.AREA\\\",\\\"rect\\\":{\\\"left\\\":649,\\\"top\\\":914,\\\"width\\\":300,\\\"height\\\":44,\\\"right\\\":948,\\\"bottom\\\":958},\\\"clientWidth\\\":298,\\\"scrollWidth\\\":298,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"RBL.TOP.004.SERVICE.LOCATION.DEPTH.NOTE\\\",\\\"rect\\\":{\\\"left\\\":337,\\\"top\\\":993,\\\"width\\\":300,\\\"height\\\":44,\\\"right\\\":637,\\\"bottom\\\":1037},\\\"clientWidth\\\":298,\\\"scrollWidth\\\":298,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"RBL.TOP.004.SERVICE.SHARED.WITH\\\",\\\"rect\\\":{\\\"left\\\":649,\\\"top\\\":993,\\\"width\\\":300,\\\"height\\\":44,\\\"right\\\":948,\\\"bottom\\\":1037},\\\"clientWidth\\\":298,\\\"scrollWidth\\\":298,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"RBL.TOP.004.SERVICE.SHARED.DATE\\\",\\\"rect\\\":{\\\"left\\\":337,\\\"top\\\":1090,\\\"width\\\":300,\\\"height\\\":44,\\\"right\\\":637,\\\"bottom\\\":1134},\\\"clientWidth\\\":298,\\\"scrollWidth\\\":298,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"RBL.TOP.004.SERVICE.CONTROLLER.CONSIDERATION\\\",\\\"rect\\\":{\\\"left\\\":649,\\\"top\\\":1090,\\\"width\\\":300,\\\"height\\\":44,\\\"right\\\":948,\\\"bottom\\\":1134},\\\"clientWidth\\\":298,\\\"scrollWidth\\\":298,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"RBL.TOP.004.SERVICE.RECEIVING.PCBU.CONSIDERATION\\\",\\\"rect\\\":{\\\"left\\\":337,\\\"top\\\":1187,\\\"width\\\":300,\\\"height\\\":44,\\\"right\\\":637,\\\"bottom\\\":1231},\\\"clientWidth\\\":298,\\\"scrollWidth\\\":298,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"RBL.TOP.004.SERVICE.CONSIDERATION.NOTE\\\",\\\"rect\\\":{\\\"left\\\":649,\\\"top\\\":1187,\\\"width\\\":300,\\\"height\\\":44,\\\"right\\\":948,\\\"bottom\\\":1231},\\\"clientWidth\\\":298,\\\"scrollWidth\\\":298,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"RBL.TOP.004.FIELD.FIELD-STATUS\\\",\\\"rect\\\":{\\\"left\\\":337,\\\"top\\\":1266,\\\"width\\\":300,\\\"height\\\":44,\\\"right\\\":637,\\\"bottom\\\":1310},\\\"clientWidth\\\":298,\\\"scrollWidth\\\":298,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"RBL.TOP.004.FIELD.FIELD-METHOD\\\",\\\"rect\\\":{\\\"left\\\":649,\\\"top\\\":1266,\\\"width\\\":300,\\\"height\\\":44,\\\"right\\\":948,\\\"bottom\\\":1310},\\\"clientWidth\\\":298,\\\"scrollWidth\\\":298,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"RBL.TOP.004.SERVICE.FIELD.REFERENCE\\\",\\\"rect\\\":{\\\"left\\\":337,\\\"top\\\":1345,\\\"width\\\":300,\\\"height\\\":44,\\\"right\\\":637,\\\"bottom\\\":1389},\\\"clientWidth\\\":298,\\\"scrollWidth\\\":298,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"RBL.TOP.004.SERVICE.WORK.CONDITIONS\\\",\\\"rect\\\":{\\\"left\\\":649,\\\"top\\\":1345,\\\"width\\\":300,\\\"height\\\":44,\\\"right\\\":948,\\\"bottom\\\":1389},\\\"clientWidth\\\":298,\\\"scrollWidth\\\":298,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"RBL.TOP.004.SERVICE.CONSTRAINTS\\\",\\\"rect\\\":{\\\"left\\\":337,\\\"top\\\":1425,\\\"width\\\":300,\\\"height\\\":44,\\\"right\\\":637,\\\"bottom\\\":1469},\\\"clientWidth\\\":298,\\\"scrollWidth\\\":298,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"RBL.TOP.004.FIELD.SWMS-STATUS\\\",\\\"rect\\\":{\\\"left\\\":649,\\\"top\\\":1425,\\\"width\\\":300,\\\"height\\\":44,\\\"right\\\":948,\\\"bottom\\\":1469},\\\"clientWidth\\\":298,\\\"scrollWidth\\\":298,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"RBL.TOP.004.FIELD.SWMS-SOURCE-DOCUMENT\\\",\\\"rect\\\":{\\\"left\\\":337,\\\"top\\\":1504,\\\"width\\\":300,\\\"height\\\":44,\\\"right\\\":637,\\\"bottom\\\":1548},\\\"clientWidth\\\":298,\\\"scrollWidth\\\":298,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"RBL.TOP.004.SERVICE.SWMS.REFERENCE\\\",\\\"rect\\\":{\\\"left\\\":649,\\\"top\\\":1504,\\\"width\\\":300,\\\"height\\\":44,\\\"right\\\":948,\\\"bottom\\\":1548},\\\"clientWidth\\\":298,\\\"scrollWidth\\\":298,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"RBL.TOP.004.SERVICE.SWMS.BASIS\\\",\\\"rect\\\":{\\\"left\\\":337,\\\"top\\\":1678,\\\"width\\\":300,\\\"height\\\":44,\\\"right\\\":637,\\\"bottom\\\":1722},\\\"clientWidth\\\":298,\\\"scrollWidth\\\":298,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"CORE.ACT.002.CTRL\\\",\\\"rect\\\":{\\\"left\\\":337,\\\"top\\\":1734,\\\"width\\\":157,\\\"height\\\":44,\\\"right\\\":494,\\\"bottom\\\":1778},\\\"clientWidth\\\":155,\\\"scrollWidth\\\":155,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"RBL.TOP.004.REF.WHS\\\",\\\"rect\\\":{\\\"left\\\":344,\\\"top\\\":2544,\\\"width\\\":362,\\\"height\\\":14,\\\"right\\\":706,\\\"bottom\\\":2558},\\\"clientWidth\\\":0,\\\"scrollWidth\\\":0,\\\"clientHeight\\\":0,\\\"scrollHeight\\\":0},{\\\"id\\\":\\\"RBL.TOP.004.REF.WHS-ACT\\\",\\\"rect\\\":{\\\"left\\\":344,\\\"top\\\":2562,\\\"width\\\":219,\\\"height\\\":14,\\\"right\\\":563,\\\"bottom\\\":2576},\\\"clientWidth\\\":0,\\\"scrollWidth\\\":0,\\\"clientHeight\\\":0,\\\"scrollHeight\\\":0},{\\\"id\\\":\\\"RBL.TOP.004.REF.EXCAVATION\\\",\\\"rect\\\":{\\\"left\\\":344,\\\"top\\\":2580,\\\"width\\\":303,\\\"height\\\":14,\\\"right\\\":647,\\\"bottom\\\":2594},\\\"clientWidth\\\":0,\\\"scrollWidth\\\":0,\\\"clientHeight\\\":0,\\\"scrollHeight\\\":0},{\\\"id\\\":\\\"RBL.TOP.004.REF.EXCAVATION-LEGAL\\\",\\\"rect\\\":{\\\"left\\\":344,\\\"top\\\":2598,\\\"width\\\":231,\\\"height\\\":14,\\\"right\\\":575,\\\"bottom\\\":2612},\\\"clientWidth\\\":0,\\\"scrollWidth\\\":0,\\\"clientHeight\\\":0,\\\"scrollHeight\\\":0},{\\\"id\\\":\\\"RBL.TOP.004.REF.BYDA\\\",\\\"rect\\\":{\\\"left\\\":344,\\\"top\\\":2616,\\\"width\\\":189,\\\"height\\\":14,\\\"right\\\":533,\\\"bottom\\\":2630},\\\"clientWidth\\\":0,\\\"scrollWidth\\\":0,\\\"clientHeight\\\":0,\\\"scrollHeight\\\":0},{\\\"id\\\":\\\"RBL.TOP.004.REF.BYDA-COVERAGE\\\",\\\"rect\\\":{\\\"left\\\":344,\\\"top\\\":2634,\\\"width\\\":237,\\\"height\\\":14,\\\"right\\\":581,\\\"bottom\\\":2648},\\\"clientWidth\\\":0,\\\"scrollWidth\\\":0,\\\"clientHeight\\\":0,\\\"scrollHeight\\\":"
+      }
+    },
+    {
+      "index": 20,
+      "opcode": "screenshot",
+      "context": "default",
+      "elapsedMs": 107.94380000000001,
+      "value": {
+        "eventId": "d39bac70-9f98-44d1-a827-3b0ebb0f1a3c",
+        "context": "default",
+        "targetId": "AFC177F7F62D7DFB14989821E2DE7C7B",
+        "file": "before-desktop.png",
+        "bytes": 189252,
+        "sha256": "473a4af55fe05685ef8819c47c3ae85e25bbb64c89f181fe7ca729407cc02a8b"
+      }
+    },
+    {
+      "index": 21,
+      "opcode": "viewport",
+      "context": "default",
+      "elapsedMs": 24.66339999999991,
+      "value": {
+        "width": 834,
+        "height": 1112,
+        "deviceScaleFactor": 1,
+        "mobile": true
+      }
+    },
+    {
+      "index": 22,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 1.9558000000001812,
+      "value": true
+    },
+    {
+      "index": 23,
+      "opcode": "eval",
+      "context": "default",
+      "elapsedMs": 14.058700000000044,
+      "value": {
+        "reset": true,
+        "scrollableAncestors": [
+          {
+            "className": "cost-workspace",
+            "top": 0,
+            "left": 0
+          },
+          {
+            "className": "workspace-central-content",
+            "top": 0,
+            "left": 0
+          }
+        ]
+      }
+    },
+    {
+      "index": 24,
+      "opcode": "eval",
+      "context": "default",
+      "elapsedMs": 5.074800000000323,
+      "value": {
+        "surfaceId": "RBL.LAY.004",
+        "surfaceFound": true,
+        "rootSelector": ".industry-workbench",
+        "rootFound": true,
+        "rootVisible": true,
+        "markerFound": true,
+        "untaggedCount": 0,
+        "controls": [
+          {
+            "id": "RBL.TOP.004.WORKSHEET.TOGGLE",
+            "kind": "button",
+            "label": "Industry worksheets",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "RBL.TOP.004.WORKSHEET.SELECT",
+            "kind": "select",
+            "label": "Industry worksheet",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "CORE.ACT.001.CTRL",
+            "kind": "button",
+            "label": "Open active project scope",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "RBL.ACT.006.CTRL",
+            "kind": "button",
+            "label": "Review underground service evidence",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "RBL.ACT.007.CTRL",
+            "kind": "button",
+            "label": "Open the next construction stage",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "RBL.ACT.010.CTRL",
+            "kind": "button",
+            "label": "Review evidence and conflicts",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "RBL.TOP.004.FIELD.SERVICE-TYPE",
+            "kind": "select",
+            "label": "Service type",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "RBL.TOP.004.FIELD.EVIDENCE-TYPE",
+            "kind": "select",
+            "label": "Evidence type",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "RBL.TOP.004.FIELD.SOURCE-DOCUMENT",
+            "kind": "select",
+            "label": "Project source document",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "RBL.TOP.004.SERVICE.ASSET.OWNER",
+            "kind": "input",
+            "label": "Asset owner / issuer",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "RBL.TOP.004.SERVICE.SOURCE.REFERENCE",
+            "kind": "input",
+            "label": "Plan page / enquiry / location reference",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "RBL.TOP.004.SERVICE.RECEIVED.DATE",
+            "kind": "input",
+            "label": "Information received date",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "RBL.TOP.004.SERVICE.SOURCE.VALID.UNTIL",
+            "kind": "input",
+            "label": "Asset-owner validity / expiry date (if supplied)",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "RBL.TOP.004.SERVICE.WORK.AREA",
+            "kind": "input",
+            "label": "Proposed excavation area and adjacent areas covered by this information",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "RBL.TOP.004.SERVICE.LOCATION.DEPTH.NOTE",
+            "kind": "input",
+            "label": "Location and depth as shown by the source",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "RBL.TOP.004.SERVICE.SHARED.WITH",
+            "kind": "input",
+            "label": "Excavation contractor / receiving work team",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "RBL.TOP.004.SERVICE.SHARED.DATE",
+            "kind": "input",
+            "label": "Date shared with the excavation team",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "RBL.TOP.004.SERVICE.CONTROLLER.CONSIDERATION",
+            "kind": "input",
+            "label": "How did the person with management or control have regard to this information?",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "RBL.TOP.004.SERVICE.RECEIVING.PCBU.CONSIDERATION",
+            "kind": "input",
+            "label": "How did the receiving PCBU have regard to this information?",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "RBL.TOP.004.SERVICE.CONSIDERATION.NOTE",
+            "kind": "input",
+            "label": "How was this information considered in planning the excavation?",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "RBL.TOP.004.FIELD.FIELD-STATUS",
+            "kind": "select",
+            "label": "Field check status",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "RBL.TOP.004.FIELD.FIELD-METHOD",
+            "kind": "select",
+            "label": "Field-location method",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "RBL.TOP.004.SERVICE.FIELD.REFERENCE",
+            "kind": "input",
+            "label": "Field observation / reason",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "RBL.TOP.004.SERVICE.WORK.CONDITIONS",
+            "kind": "input",
+            "label": "Work conditions / asset-owner instructions",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "RBL.TOP.004.SERVICE.CONSTRAINTS",
+            "kind": "input",
+            "label": "Owner restrictions / conflicts / notes",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "RBL.TOP.004.FIELD.SWMS-STATUS",
+            "kind": "select",
+            "label": "SWMS status · duty holder assessment",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "RBL.TOP.004.FIELD.SWMS-SOURCE-DOCUMENT",
+            "kind": "select",
+            "label": "Project source reported as SWMS",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "RBL.TOP.004.SERVICE.SWMS.REFERENCE",
+            "kind": "input",
+            "label": "SWMS page / section / document reference",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "RBL.TOP.004.SERVICE.SWMS.BASIS",
+            "kind": "input",
+            "label": "Duty-holder applicability basis / project-specific reason",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "CORE.ACT.002.CTRL",
+            "kind": "button",
+            "label": "Record scoped evidence",
+            "visible": true,
+            "disabled": true
+          },
+          {
+            "id": "RBL.TOP.004.REF.WHS",
+            "kind": "link",
+            "label": "WHS Regulation 2011 · excavation s304 and SWMS ss291, 299, 301, 303",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "RBL.TOP.004.REF.WHS-ACT",
+            "kind": "link",
+            "label": "WHS Act 2011 · approved codes ss274–275",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "RBL.TOP.004.REF.EXCAVATION",
+            "kind": "link",
+            "label": "Excavation Code of Practice 2021 · underground services p23",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "RBL.TOP.004.REF.EXCAVATION-LEGAL",
+            "kind": "link",
+            "label": "WorkSafe Queensland · excavations and duties",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "RBL.TOP.004.REF.BYDA",
+            "kind": "link",
+            "label": "BYDA · plan limits and private services",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "RBL.TOP.004.REF.BYDA-COVERAGE",
+            "kind": "link",
+            "label": "BYDA · asset-owner coverage and plan accuracy",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "RBL.TOP.004.REF.ELECTRICAL",
+            "kind": "link",
+            "label": "Electrical Safety Office · underground cables",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "RBL.TOP.004.REF.ESR",
+            "kind": "link",
+            "label": "Electrical Safety Regulation 2026 · current from 1 September 2026",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "RBL.TOP.004.REF.PLUMBING",
+            "kind": "link",
+            "label": "Plumbing and Drainage Act 2018 · current reprint",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "RBL.TOP.004.REF.PLUMBING-REG",
+            "kind": "link",
+            "label": "Plumbing and Drainage Regulation 2019 · current reprint",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "RBL.TOP.004.REF.PLUMBING-CODES",
+            "kind": "link",
+            "label": "Queensland plumbing laws and codes index",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "RBL.TOP.004.REF.AZ.H.01",
+            "kind": "link",
+            "label": "Open related A–Z requirement H-01",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "RBL.TOP.004.REF.AZ.H.02",
+            "kind": "link",
+            "label": "Open related A–Z requirement H-02",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "RBL.TOP.004.REF.AZ.H.06",
+            "kind": "link",
+            "label": "Open related A–Z requirement H-06",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "RBL.TOP.004.REF.AZ.H.08",
+            "kind": "link",
+            "label": "Open related A–Z requirement H-08",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "RBL.TOP.004.REF.AZ.N.01",
+            "kind": "link",
+            "label": "Open related A–Z requirement N-01",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "RBL.TOP.004.REF.AZ.N.08",
+            "kind": "link",
+            "label": "Open related A–Z requirement N-08",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "RBL.TOP.004.REF.AZ.N.10",
+            "kind": "link",
+            "label": "Open related A–Z requirement N-10",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "RBL.TOP.004.REF.AZ.N.12",
+            "kind": "link",
+            "label": "Open related A–Z requirement N-12",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "RBL.TOP.004.REF.AZ.Y.05",
+            "kind": "link",
+            "label": "Open related A–Z requirement Y-05",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "RBL.TOP.004.REF.AZ.Y.10",
+            "kind": "link",
+            "label": "Open related A–Z requirement Y-10",
+            "visible": true,
+            "disabled": false
+          }
+        ]
+      }
+    },
+    {
+      "index": 25,
+      "opcode": "eval",
+      "context": "default",
+      "elapsedMs": 1.5072999999997592,
+      "value": {
+        "truncated": true,
+        "preview": "{\"truncated\":true,\"preview\":\"{\\\"surfaceId\\\":\\\"RBL.LAY.004\\\",\\\"surfaceFound\\\":true,\\\"surfaceClipped\\\":false,\\\"viewportWidth\\\":834,\\\"viewportHeight\\\":1112,\\\"documentWidth\\\":834,\\\"horizontalOverflow\\\":false,\\\"rootFound\\\":true,\\\"rootVisible\\\":true,\\\"rootRect\\\":{\\\"left\\\":12,\\\"top\\\":180,\\\"width\\\":810,\\\"height\\\":888,\\\"right\\\":822,\\\"bottom\\\":1067},\\\"topicVisible\\\":true,\\\"topicRect\\\":{\\\"left\\\":41,\\\"top\\\":357,\\\"width\\\":752,\\\"height\\\":3225,\\\"right\\\":793,\\\"bottom\\\":3581},\\\"panelVisible\\\":false,\\\"panelRect\\\":null,\\\"rootScroll\\\":{\\\"clientWidth\\\":810,\\\"scrollWidth\\\":810,\\\"clientHeight\\\":888,\\\"scrollHeight\\\":4453},\\\"controls\\\":[{\\\"id\\\":\\\"CORE.ACT.001.CTRL\\\",\\\"rect\\\":{\\\"left\\\":56,\\\"top\\\":500,\\\"width\\\":235,\\\"height\\\":44,\\\"right\\\":291,\\\"bottom\\\":544},\\\"clientWidth\\\":233,\\\"scrollWidth\\\":233,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"RBL.ACT.006.CTRL\\\",\\\"rect\\\":{\\\"left\\\":299,\\\"top\\\":500,\\\"width\\\":235,\\\"height\\\":44,\\\"right\\\":535,\\\"bottom\\\":544},\\\"clientWidth\\\":233,\\\"scrollWidth\\\":233,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"RBL.ACT.007.CTRL\\\",\\\"rect\\\":{\\\"left\\\":543,\\\"top\\\":500,\\\"width\\\":235,\\\"height\\\":44,\\\"right\\\":778,\\\"bottom\\\":544},\\\"clientWidth\\\":233,\\\"scrollWidth\\\":233,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"RBL.ACT.010.CTRL\\\",\\\"rect\\\":{\\\"left\\\":56,\\\"top\\\":552,\\\"width\\\":722,\\\"height\\\":44,\\\"right\\\":778,\\\"bottom\\\":596},\\\"clientWidth\\\":720,\\\"scrollWidth\\\":720,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"RBL.TOP.004.FIELD.SERVICE-TYPE\\\",\\\"rect\\\":{\\\"left\\\":69,\\\"top\\\":661,\\\"width\\\":696,\\\"height\\\":44,\\\"right\\\":765,\\\"bottom\\\":705},\\\"clientWidth\\\":694,\\\"scrollWidth\\\":694,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"RBL.TOP.004.FIELD.EVIDENCE-TYPE\\\",\\\"rect\\\":{\\\"left\\\":69,\\\"top\\\":740,\\\"width\\\":696,\\\"height\\\":44,\\\"right\\\":765,\\\"bottom\\\":784},\\\"clientWidth\\\":694,\\\"scrollWidth\\\":694,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"RBL.TOP.004.FIELD.SOURCE-DOCUMENT\\\",\\\"rect\\\":{\\\"left\\\":69,\\\"top\\\":820,\\\"width\\\":696,\\\"height\\\":44,\\\"right\\\":765,\\\"bottom\\\":864},\\\"clientWidth\\\":694,\\\"scrollWidth\\\":694,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"RBL.TOP.004.SERVICE.ASSET.OWNER\\\",\\\"rect\\\":{\\\"left\\\":69,\\\"top\\\":899,\\\"width\\\":696,\\\"height\\\":44,\\\"right\\\":765,\\\"bottom\\\":943},\\\"clientWidth\\\":694,\\\"scrollWidth\\\":694,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"RBL.TOP.004.SERVICE.SOURCE.REFERENCE\\\",\\\"rect\\\":{\\\"left\\\":69,\\\"top\\\":978,\\\"width\\\":696,\\\"height\\\":44,\\\"right\\\":765,\\\"bottom\\\":1022},\\\"clientWidth\\\":694,\\\"scrollWidth\\\":694,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"RBL.TOP.004.SERVICE.RECEIVED.DATE\\\",\\\"rect\\\":{\\\"left\\\":69,\\\"top\\\":1058,\\\"width\\\":696,\\\"height\\\":44,\\\"right\\\":765,\\\"bottom\\\":1102},\\\"clientWidth\\\":694,\\\"scrollWidth\\\":694,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"RBL.TOP.004.SERVICE.SOURCE.VALID.UNTIL\\\",\\\"rect\\\":{\\\"left\\\":69,\\\"top\\\":1137,\\\"width\\\":696,\\\"height\\\":44,\\\"right\\\":765,\\\"bottom\\\":1181},\\\"clientWidth\\\":694,\\\"scrollWidth\\\":694,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"RBL.TOP.004.SERVICE.WORK.AREA\\\",\\\"rect\\\":{\\\"left\\\":69,\\\"top\\\":1217,\\\"width\\\":696,\\\"height\\\":44,\\\"right\\\":765,\\\"bottom\\\":1261},\\\"clientWidth\\\":694,\\\"scrollWidth\\\":694,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"RBL.TOP.004.SERVICE.LOCATION.DEPTH.NOTE\\\",\\\"rect\\\":{\\\"left\\\":69,\\\"top\\\":1296,\\\"width\\\":696,\\\"height\\\":44,\\\"right\\\":765,\\\"bottom\\\":1340},\\\"clientWidth\\\":694,\\\"scrollWidth\\\":694,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"RBL.TOP.004.SERVICE.SHARED.WITH\\\",\\\"rect\\\":{\\\"left\\\":69,\\\"top\\\":1375,\\\"width\\\":696,\\\"height\\\":44,\\\"right\\\":765,\\\"bottom\\\":1419},\\\"clientWidth\\\":694,\\\"scrollWidth\\\":694,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"RBL.TOP.004.SERVICE.SHARED.DATE\\\",\\\"rect\\\":{\\\"left\\\":69,\\\"top\\\":1455,\\\"width\\\":696,\\\"height\\\":44,\\\"right\\\":765,\\\"bottom\\\":1499},\\\"clientWidth\\\":694,\\\"scrollWidth\\\":694,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"RBL.TOP.004.SERVICE.CONTROLLER.CONSIDERATION\\\",\\\"rect\\\":{\\\"left\\\":69,\\\"top\\\":1534,\\\"width\\\":696,\\\"height\\\":44,\\\"right\\\":765,\\\"bottom\\\":1578},\\\"clientWidth\\\":694,\\\"scrollWidth\\\":694,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"RBL.TOP.004.SERVICE.RECEIVING.PCBU.CONSIDERATION\\\",\\\"rect\\\":{\\\"left\\\":69,\\\"top\\\":1614,\\\"width\\\":696,\\\"height\\\":44,\\\"right\\\":765,\\\"bottom\\\":1658},\\\"clientWidth\\\":694,\\\"scrollWidth\\\":694,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"RBL.TOP.004.SERVICE.CONSIDERATION.NOTE\\\",\\\"rect\\\":{\\\"left\\\":69,\\\"top\\\":1693,\\\"width\\\":696,\\\"height\\\":44,\\\"right\\\":765,\\\"bottom\\\":1737},\\\"clientWidth\\\":694,\\\"scrollWidth\\\":694,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"RBL.TOP.004.FIELD.FIELD-STATUS\\\",\\\"rect\\\":{\\\"left\\\":69,\\\"top\\\":1772,\\\"width\\\":696,\\\"height\\\":44,\\\"right\\\":765,\\\"bottom\\\":1816},\\\"clientWidth\\\":694,\\\"scrollWidth\\\":694,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"RBL.TOP.004.FIELD.FIELD-METHOD\\\",\\\"rect\\\":{\\\"left\\\":69,\\\"top\\\":1852,\\\"width\\\":696,\\\"height\\\":44,\\\"right\\\":765,\\\"bottom\\\":1896},\\\"clientWidth\\\":694,\\\"scrollWidth\\\":694,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"RBL.TOP.004.SERVICE.FIELD.REFERENCE\\\",\\\"rect\\\":{\\\"left\\\":69,\\\"top\\\":1931,\\\"width\\\":696,\\\"height\\\":44,\\\"right\\\":765,\\\"bottom\\\":1975},\\\"clientWidth\\\":694,\\\"scrollWidth\\\":694,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"RBL.TOP.004.SERVICE.WORK.CONDITIONS\\\",\\\"rect\\\":{\\\"left\\\":69,\\\"top\\\":2010,\\\"width\\\":696,\\\"height\\\":44,\\\"right\\\":765,\\\"bottom\\\":2054},\\\"clientWidth\\\":694,\\\"scrollWidth\\\":694,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"RBL.TOP.004.SERVICE.CONSTRAINTS\\\",\\\"rect\\\":{\\\"left\\\":69,\\\"top\\\":2090,\\\"width\\\":696,\\\"height\\\":44,\\\"right\\\":765,\\\"bottom\\\":2134},\\\"clientWidth\\\":694,\\\"scrollWidth\\\":694,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"RBL.TOP.004.FIELD.SWMS-STATUS\\\",\\\"rect\\\":{\\\"left\\\":69,\\\"top\\\":2169,\\\"width\\\":696,\\\"height\\\":44,\\\"right\\\":765,\\\"bottom\\\":2213},\\\"clientWidth\\\":694,\\\"scrollWidth\\\":694,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"RBL.TOP.004.FIELD.SWMS-SOURCE-DOCUMENT\\\",\\\"rect\\\":{\\\"left\\\":69,\\\"top\\\":2249,\\\"width\\\":696,\\\"height\\\":44,\\\"right\\\":765,\\\"bottom\\\":2293},\\\"clientWidth\\\":694,\\\"scrollWidth\\\":694,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"RBL.TOP.004.SERVICE.SWMS.REFERENCE\\\",\\\"rect\\\":{\\\"left\\\":69,\\\"top\\\":2328,\\\"width\\\":696,\\\"height\\\":44,\\\"right\\\":765,\\\"bottom\\\":2372},\\\"clientWidth\\\":694,\\\"scrollWidth\\\":694,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"RBL.TOP.004.SERVICE.SWMS.BASIS\\\",\\\"rect\\\":{\\\"left\\\":69,\\\"top\\\":2407,\\\"width\\\":696,\\\"height\\\":44,\\\"right\\\":765,\\\"bottom\\\":2451},\\\"clientWidth\\\":694,\\\"scrollWidth\\\":694,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"CORE.ACT.002.CTRL\\\",\\\"rect\\\":{\\\"left\\\":69,\\\"top\\\":2547,\\\"width\\\":157,\\\"height\\\":44,\\\"right\\\":226,\\\"bottom\\\":2591},\\\"clientWidth\\\":155,\\\"scrollWidth\\\":155,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"RBL.TOP.004.REF.WHS\\\",\\\"rect\\\":{\\\"left\\\":76,\\\"top\\\":3285,\\\"width\\\":362,\\\"height\\\":14,\\\"right\\\":438,\\\"bottom\\\":3299},\\\"clientWidth\\\":0,\\\"scrollWidth\\\":0,\\\"clientHeight\\\":0,\\\"scrollHeight\\\":0},{\\\"id\\\":\\\"RBL.TOP.004.REF.WHS-ACT\\\",\\\"rect\\\":{\\\"left\\\":76,\\\"top\\\":3303,\\\"width\\\":219,\\\"height\\\":14,\\\"right\\\":295,\\\"bottom\\\":3317},\\\"clientWidth\\\":0,\\\"scrollWidth\\\":0,\\\"clientHeight\\\":0,\\\"scrollHeight\\\":0},{\\\"id\\\":\\\"RBL.TOP.004.REF.EXCAVATION\\\",\\\"rect\\\":{\\\"left\\\":76,\\\"top\\\":3321,\\\"width\\\":303,\\\"height\\\":14,\\\"right\\\":379,\\\"bottom\\\":3335},\\\"clientWidth\\\":0,\\\"scrollWidth\\\":0,\\\"clientHeight\\\":0,\\\"scrollHeight\\\":0},{\\\"id\\\":\\\"RBL.TOP.004.REF.EXCAVATION-LEGAL\\\",\\\"rect\\\":{\\\"left\\\":76,\\\"top\\\":3339,\\\"width\\\":231,\\\"height\\\":14,\\\"right\\\":307,\\\"bottom\\\":3353},\\\"clientWidth\\\":0,\\\"scrollWidth\\\":0,\\\"clientHeight\\\":0,\\\"scrollHeight\\\":0},{\\\"id\\\":\\\"RBL.TOP.004.REF.BYDA\\\",\\\"rect\\\":{\\\"left\\\":76,\\\"top\\\":3357,\\\"width\\\":189,\\\"height\\\":14,\\\"right\\\":265,\\\"bottom\\\":3371},\\\"clientWidth\\\":0,\\\"scrollWidth\\\":0,\\\"clientHeight\\\":0,\\\"scrollHeight\\\":0},{\\\"id\\\":\\\"RBL.TOP.004.REF.BYDA-COVERAGE\\\",\\\"rect\\\":{\\\"left\\\":76,\\\"top\\\":3375,\\\"width\\\":237,\\\"height\\\":14,\\\"right\\\":313,\\\"bottom\\\":3389},\\\"clientWidth\\\":0,\\\"scrollWidth\\\":0,\\\"clientHeight\\\":0,\\\"scrollHeight\\\":0},{\\\"id\\\":\\\"RBL.TOP.004.RE"
+      }
+    },
+    {
+      "index": 26,
+      "opcode": "screenshot",
+      "context": "default",
+      "elapsedMs": 68.7809000000002,
+      "value": {
+        "eventId": "79e1455e-4cdc-4976-960d-4a6a8644e24b",
+        "context": "default",
+        "targetId": "AFC177F7F62D7DFB14989821E2DE7C7B",
+        "file": "before-tablet.png",
+        "bytes": 94375,
+        "sha256": "b6d2a42c8fcc8f899f9b5921e8d189ec8394fe0443d46ea651dfd2c8ff680c9b"
+      }
+    },
+    {
+      "index": 27,
+      "opcode": "errors",
+      "context": "default",
+      "elapsedMs": 0.015199999999822467,
+      "value": {
+        "count": 0
+      }
+    }
+  ],
+  "limitations": [
+    "Browser-level CDP is host authority and is never delegated to untrusted workers.",
+    "This runner proves the supplied loopback scenario only; it does not claim deployment or live-device verification."
+  ]
+}

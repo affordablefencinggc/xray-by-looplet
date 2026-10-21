@@ -1,0 +1,38 @@
+[
+  [
+    "context",
+    "default"
+  ],
+  [
+    "init-script",
+    "default",
+    "window.__diagnoseNav = async () => { const link=document.querySelector(\"nav a[href^=\\\"#category-\\\"]\"); const target=document.querySelector(link.getAttribute(\"href\")); const before={hash:location.hash,href:location.href,link:link.outerHTML,targetId:target?.id,targetClass:target?.className,targetRect:target?.getBoundingClientRect().toJSON()}; let captured=null; const capture=e=>{if(e.target===link) captured={defaultPrevented:e.defaultPrevented,cancelable:e.cancelable,bubbles:e.bubbles};};document.addEventListener(\"click\",capture,{capture:true,once:true});link.click();await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));return {before,afterHash:location.hash,afterUrl:location.href,captured,navParent:link.parentElement?.outerHTML.slice(0,500)};};"
+  ],
+  [
+    "viewport",
+    "default",
+    1600,
+    1000
+  ],
+  [
+    "navigate",
+    "default",
+    "http://127.0.0.1:8083/industry-coverage/index.html"
+  ],
+  [
+    "wait",
+    "default",
+    "document.querySelectorAll(\".requirement\").length===376&&!!document.getElementById(\"industry\")",
+    20000
+  ],
+  [
+    "screenshot",
+    "default",
+    "01-report-top-desktop.png"
+  ],
+  [
+    "eval",
+    "default",
+    "window.__diagnoseNav()"
+  ]
+]

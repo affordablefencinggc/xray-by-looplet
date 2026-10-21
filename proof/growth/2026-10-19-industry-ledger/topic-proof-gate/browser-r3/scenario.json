@@ -1,0 +1,143 @@
+{
+  "operations": [
+    [
+      "context",
+      "default"
+    ],
+    [
+      "viewport",
+      "default",
+      1600,
+      1000
+    ],
+    [
+      "navigate",
+      "default",
+      "http://127.0.0.1:8080/industry-coverage/index.html"
+    ],
+    [
+      "wait",
+      "default",
+      "document.querySelectorAll('.requirement').length === 376 && !!document.getElementById('industry')",
+      20000
+    ],
+    [
+      "assert",
+      "default",
+      "document.querySelectorAll('button').length === 1 && document.querySelector('button#reset')",
+      "Expected exactly the report's reset button"
+    ],
+    [
+      "assert",
+      "default",
+      "document.querySelectorAll('nav a[href^=\"#category-\"]').length === 28",
+      "Expected one in-page navigation link for each A–Z category"
+    ],
+    [
+      "screenshot",
+      "default",
+      "01-report-desktop.png"
+    ],
+    [
+      "eval",
+      "default",
+      "(()=>{const b=document.querySelector('button#reset');b.click();if(document.querySelectorAll('.requirement:not(.hidden)').length!==376)throw Error('Reset did not restore all requirements');return {button:b.id,visible:document.querySelectorAll('.requirement:not(.hidden)').length}})()"
+    ],
+    [
+      "eval",
+      "default",
+      "(()=>{const e=document.getElementById('industry');e.value='IND-69';e.dispatchEvent(new Event('change',{bubbles:true}));return e.selectedOptions[0].textContent.trim()})()"
+    ],
+    [
+      "assert",
+      "default",
+      "document.getElementById('industry').selectedOptions[0].textContent.trim()==='Residential building — decks to low-rise buildings' && document.querySelectorAll('.requirement:not(.hidden)').length<376",
+      "Residential profile filter did not apply"
+    ],
+    [
+      "eval",
+      "default",
+      "document.getElementById('industry').scrollIntoView({block:'start'})"
+    ],
+    [
+      "screenshot",
+      "default",
+      "02-residential-profile-desktop.png"
+    ],
+    [
+      "eval",
+      "default",
+      "(()=>{const e=document.getElementById('category');e.value='F';e.dispatchEvent(new Event('change',{bubbles:true}));const rows=[...document.querySelectorAll('.requirement:not(.hidden)')];if(!rows.length||rows.some(r=>r.closest('.category')?.dataset.category!=='F'))throw Error('Category filter mismatch');return {category:e.value,visible:rows.length}})()"
+    ],
+    [
+      "eval",
+      "default",
+      "(()=>{const e=document.getElementById('status');e.value='partial';e.dispatchEvent(new Event('change',{bubbles:true}));const rows=[...document.querySelectorAll('.requirement:not(.hidden)')];if(!rows.length||rows.some(r=>r.dataset.state!=='partial'))throw Error('Status filter mismatch');return {status:e.value,visible:rows.length}})()"
+    ],
+    [
+      "eval",
+      "default",
+      "(()=>{const e=document.getElementById('search');e.value='frame';e.dispatchEvent(new Event('input',{bubbles:true}));return {query:e.value,visible:document.querySelectorAll('.requirement:not(.hidden)').length}})()"
+    ],
+    [
+      "eval",
+      "default",
+      "(()=>{const e=document.getElementById('search');e.value='';e.dispatchEvent(new Event('input',{bubbles:true}));document.getElementById('industry').value='';document.getElementById('industry').dispatchEvent(new Event('change',{bubbles:true}));document.getElementById('category').value='';document.getElementById('category').dispatchEvent(new Event('change',{bubbles:true}));document.getElementById('status').value='';document.getElementById('status').dispatchEvent(new Event('change',{bubbles:true}));const out=[];for(const a of document.querySelectorAll('nav a[href^=\"#category-\"]')){a.click();const target=document.querySelector(a.getAttribute('href'));if(!target||target.classList.contains('hidden'))throw Error('A–Z navigation failed: '+a.textContent);out.push(a.textContent.trim())}return out})()"
+    ],
+    [
+      "assert",
+      "default",
+      "document.querySelectorAll('.requirement:not(.hidden)').length===376",
+      "A–Z navigation/filter cleanup changed visible requirement state"
+    ],
+    [
+      "eval",
+      "default",
+      "(()=>{let opened=0;for(const summary of document.querySelectorAll('details > summary')){const details=summary.parentElement;const initial=details.open;summary.click();if(details.open===initial)throw Error('Disclosure did not open: '+summary.textContent.trim());summary.click();if(details.open!==initial)throw Error('Disclosure did not close: '+summary.textContent.trim());opened++}return {disclosuresTested:opened}})()"
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const doc=document.documentElement;const controls=[...document.querySelectorAll('button,input,select,summary,nav a[href^=\"#category-\"]')];return doc.scrollWidth<=innerWidth&&controls.every(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&r.left>=0&&r.right<=innerWidth})})()",
+      "Desktop report controls clip or page has horizontal overflow"
+    ],
+    [
+      "viewport",
+      "default",
+      390,
+      844
+    ],
+    [
+      "eval",
+      "default",
+      "(()=>{const e=document.getElementById('industry');e.value='IND-69';e.dispatchEvent(new Event('change',{bubbles:true}));e.scrollIntoView({block:'start'});return e.selectedOptions[0].textContent.trim()})()"
+    ],
+    [
+      "assert",
+      "default",
+      "document.getElementById('industry').selectedOptions[0].textContent.trim()==='Residential building — decks to low-rise buildings'",
+      "Mobile profile scope is not visible"
+    ],
+    [
+      "assert",
+      "default",
+      "document.documentElement.scrollWidth<=innerWidth",
+      "Mobile report has horizontal page overflow"
+    ],
+    [
+      "assert",
+      "default",
+      "[...document.querySelectorAll('button,input,select,summary,nav a[href^=\"#category-\"]')].every(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&r.left>=0&&r.right<=innerWidth})",
+      "A mobile interactive control is outside the viewport"
+    ],
+    [
+      "screenshot",
+      "default",
+      "03-report-mobile.png"
+    ],
+    [
+      "errors",
+      "default"
+    ]
+  ]
+}

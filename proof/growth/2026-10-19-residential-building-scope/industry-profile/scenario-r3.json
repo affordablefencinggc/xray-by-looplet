@@ -1,0 +1,20 @@
+{
+  "operations": [
+    ["context", "default"],
+    ["viewport", "default", 1440, 900],
+    ["navigate", "default", "http://127.0.0.1:8092/industry-coverage/index.html"],
+    ["wait", "default", "document.querySelectorAll('.requirement').length === 376 && !!document.getElementById('industry')", 20000],
+    ["assert", "default", "document.getElementById('industry').options.length === 70", "Expected 69 industry profiles plus All profiles"],
+    ["eval", "default", "(()=>{const e=document.getElementById('industry');e.value='IND-69';e.dispatchEvent(new Event('change',{bubbles:true}));return {id:e.value,label:e.selectedOptions[0].textContent.trim()}})()"],
+    ["wait", "default", "document.getElementById('industry').value==='IND-69' && document.querySelectorAll('.requirement:not(.hidden)').length>0 && document.querySelectorAll('.requirement:not(.hidden)').length<376", 10000],
+    ["assert", "default", "document.getElementById('industry').selectedOptions[0].textContent.trim()==='Residential building — decks to low-rise buildings'", "Residential Building profile label is missing"],
+    ["eval", "default", "(()=>{const rows=[...document.querySelectorAll('.requirement:not(.hidden)')];const categories=[...document.querySelectorAll('.category:not(.hidden)')].map(x=>x.dataset.category);const checked=[...document.querySelectorAll('.requirement .check')].filter(x=>x.textContent.trim()==='✓').map(x=>x.parentElement.textContent.trim());document.getElementById('industry').scrollIntoView({block:'center'});return {profile:document.getElementById('industry').selectedOptions[0].textContent.trim(),visibleRequirements:rows.length,categories,checkedCount:checked.length,checkedIds:checked,documentWidth:document.documentElement.scrollWidth,viewport:innerWidth}})()"],
+    ["assert", "default", "(()=>{const actual=new Set([...document.querySelectorAll('.category:not(.hidden)')].map(x=>x.dataset.category));const expected=['A','B','D','E','I','J','Q','U','V','Z','C','F','G','H','L','M','N','P','PH','R','S','T','W','Y'];return expected.every(c=>actual.has(c)) && actual.size===expected.length})()", "The residential profile category filter is incomplete"],
+    ["assert", "default", "[...document.querySelectorAll('.requirement .check')].filter(x=>x.textContent.trim()==='✓').length===11", "A–Z checked count changed"],
+    ["screenshot", "default", "01-residential-profile-filter.png"],
+    ["eval", "default", "(()=>{const row=document.querySelector('tr[data-profile=\"IND-69\"]');if(!row)throw Error('Profile row missing');row.scrollIntoView({block:'center'});return {text:row.innerText}})()"],
+    ["assert", "default", "document.querySelector('tr[data-profile=\"IND-69\"]')?.innerText.includes('Not tested')", "Profile readiness state is not visibly marked Not tested"],
+    ["screenshot", "default", "02-residential-profile-record.png"],
+    ["errors", "default"]
+  ]
+}

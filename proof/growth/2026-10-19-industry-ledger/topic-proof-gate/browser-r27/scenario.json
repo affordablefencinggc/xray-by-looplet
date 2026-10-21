@@ -1,0 +1,37 @@
+[
+  [
+    "context",
+    "default"
+  ],
+  [
+    "viewport",
+    "default",
+    1600,
+    1000
+  ],
+  [
+    "navigate",
+    "default",
+    "http://127.0.0.1:8083/industry-coverage/index.html"
+  ],
+  [
+    "wait",
+    "default",
+    "document.querySelectorAll('.requirement').length===376&&!!document.getElementById('industry')",
+    20000
+  ],
+  [
+    "eval",
+    "default",
+    "(async()=>{const industry=document.getElementById('industry');const workflows=await fetch('/industry-coverage/workflows.json').then(r=>r.json());const profile=workflows.industries.find(p=>p.code==='RBL');industry.value=profile.legacyAlias;industry.dispatchEvent(new Event('change',{bubbles:true}));const topic=[...document.querySelectorAll('.workflow-topic')].find(node=>node.dataset.topicId==='RBL.TOP.009');if(!topic)throw Error('RBL.TOP.009 missing');topic.querySelector(':scope > summary').click();const trace=[];for(const id of ['F-05','F-06','J-14']){const link=[...topic.querySelectorAll('.mapping-links a')].find(a=>a.hash==='#requirement-'+id);link.click();await new Promise(resolve=>requestAnimationFrame(resolve));const target=document.getElementById('requirement-'+id);const rect=target.getBoundingClientRect();trace.push({id,href:link.getAttribute('href'),hash:location.hash,targetId:target.id,hidden:target.classList.contains('hidden'),top:rect.top,bottom:rect.bottom})}return {selectedIndustry:industry.value,profileAlias:profile.legacyAlias,topicOpen:topic.open,trace,clicks:history.length}})()"
+  ],
+  [
+    "screenshot",
+    "default",
+    "diagnose-rbl-j14.png"
+  ],
+  [
+    "errors",
+    "default"
+  ]
+]

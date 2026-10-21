@@ -1,0 +1,424 @@
+{
+  "schemaVersion": 1,
+  "method": "raw CDP hot-socket declarative opcode batch; fail-fast; reactive readiness",
+  "host": "Daniels",
+  "startedAt": "2026-10-20T03:39:20.343Z",
+  "completedAt": "2026-10-20T03:39:35.768Z",
+  "node": "v24.19.0",
+  "browserVersion": {
+    "protocolVersion": "1.3",
+    "product": "Chrome/155.0.8059.82",
+    "revision": "@c56fe5daef8be123f68808a4bb705ff378cd2019",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+    "jsVersion": "15.5.35.23"
+  },
+  "sourceCommitSha": "fad24d5091119dbb7e6f0b18cfe6ec1a3b742935",
+  "origin": "http://127.0.0.1:8083",
+  "sourceTreeClean": false,
+  "sourceHashes": {
+    "fast-cdp.mjs": "76c28120e2b3ff8bb0c3c5fa1bb09c6303f63ee9a1878aa5d0d0875c0e6d9319",
+    "run-fast-cdp.ps1": "75532a226e07f1665fcf9e9c884193badf2f778d553086ab34bd6fdbdbde95dc",
+    "invoke-dans1-fast-cdp.ps1": "29e174494fb34fa4acde2c8b0b8da1e82fd50945a31542f02e52bd2ca21f38e5",
+    "scenario:capabilities-project-switch.json": "083943d4caeb56be1b72133493ecda5ce857fff7681c83900693c94442c59650"
+  },
+  "scenarioSha256": "083943d4caeb56be1b72133493ecda5ce857fff7681c83900693c94442c59650",
+  "plannedOperations": 38,
+  "completedOperations": 33,
+  "elapsedMs": 15423.7594,
+  "verdict": "FAIL",
+  "error": {
+    "name": "ProductFailure",
+    "message": "Error: wait-for-function deadline: document.querySelector('input[aria-label=\"I checked Layered walls, openings and levels\"]')?.checked === true && document.querySelector('input[aria-label=\"I checked Precision drawing and schedules\"]')?.checked === false\n    at <anonymous>:19:58"
+  },
+  "browserErrors": [],
+  "expectedCancellations": [],
+  "observedCancellations": [],
+  "screenshots": [
+    {
+      "eventId": "059bec56-db6d-4564-9236-955996764b81",
+      "context": "default",
+      "targetId": "ADF0F56600C6CFAAE8E12F73DB45F344",
+      "file": "project-a-checklist-desktop.png",
+      "bytes": 112163,
+      "sha256": "c73e61c0b7172d1b436b5d9b4a080f829d5663e1761b2fd5a1bd9c0aa3be5484"
+    },
+    {
+      "eventId": "c293ce03-eee0-4ca3-8aad-9ddec5ce3764",
+      "context": "default",
+      "targetId": "ADF0F56600C6CFAAE8E12F73DB45F344",
+      "file": "project-b-checklist-desktop.png",
+      "bytes": 112125,
+      "sha256": "ae70d8a12e90f77289ade9a399cccf107a6bd3475c2d9685a88ecfe3090c20f5"
+    },
+    {
+      "eventId": "52fb9e70-474c-4f9c-a7b3-84b7905dc16f",
+      "context": "default",
+      "targetId": "ADF0F56600C6CFAAE8E12F73DB45F344",
+      "file": "project-b-checklist-tablet.png",
+      "bytes": 81436,
+      "sha256": "b47985f81cb7d8e06c4c4ec8cf3c73213f69d37883ebd035006f02a4282d5479"
+    },
+    {
+      "eventId": "d66874a0-c346-4085-b952-eb38e7f05b94",
+      "context": "default",
+      "targetId": "ADF0F56600C6CFAAE8E12F73DB45F344",
+      "file": "failure-op-33-default.png",
+      "bytes": 84583,
+      "sha256": "7715c4131a03e5c0cbe81532c935db56d69ae4f06835ddd880f08aafb4d32268"
+    }
+  ],
+  "cleanup": {
+    "attempted": true,
+    "disposed": [
+      "default"
+    ],
+    "errors": []
+  },
+  "receipts": [
+    {
+      "index": 0,
+      "opcode": "context",
+      "context": "default",
+      "elapsedMs": 149.0632,
+      "value": {
+        "created": "default",
+        "targetId": "ADF0F56600C6CFAAE8E12F73DB45F344"
+      }
+    },
+    {
+      "index": 1,
+      "opcode": "navigate",
+      "context": "default",
+      "elapsedMs": 19.333699999999993,
+      "value": {
+        "frameId": "ADF0F56600C6CFAAE8E12F73DB45F344",
+        "url": "http://127.0.0.1:8083/"
+      }
+    },
+    {
+      "index": 2,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 4393.3273,
+      "value": true
+    },
+    {
+      "index": 3,
+      "opcode": "viewport",
+      "context": "default",
+      "elapsedMs": 26.83180000000084,
+      "value": {
+        "width": 1440,
+        "height": 900,
+        "deviceScaleFactor": 1,
+        "mobile": false
+      }
+    },
+    {
+      "index": 4,
+      "opcode": "eval",
+      "context": "default",
+      "elapsedMs": 21.1924999999992,
+      "value": {
+        "seededProjects": [
+          "synthetic-project-a",
+          "synthetic-project-b"
+        ],
+        "activeProject": "synthetic-project-a"
+      }
+    },
+    {
+      "index": 5,
+      "opcode": "find",
+      "context": "role",
+      "elapsedMs": 82.4435999999996,
+      "value": {
+        "role": "button",
+        "name": "Settings",
+        "exact": true,
+        "backendDOMNodeId": 98,
+        "point": {
+          "x": 1272.453125,
+          "y": 38.25
+        }
+      }
+    },
+    {
+      "index": 6,
+      "opcode": "find",
+      "context": "role",
+      "elapsedMs": 16.61740000000009,
+      "value": {
+        "role": "button",
+        "name": "Administration",
+        "exact": true,
+        "backendDOMNodeId": 248,
+        "point": {
+          "x": 1183.765625,
+          "y": 310.90625
+        }
+      }
+    },
+    {
+      "index": 7,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 0.9338000000007014,
+      "value": true
+    },
+    {
+      "index": 8,
+      "opcode": "find",
+      "context": "role",
+      "elapsedMs": 46.06779999999981,
+      "value": {
+        "role": "button",
+        "name": "Capabilities & live checklist",
+        "exact": true,
+        "backendDOMNodeId": 278,
+        "point": {
+          "x": 1244.171875,
+          "y": 459.359375
+        }
+      }
+    },
+    {
+      "index": 9,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 18.60279999999966,
+      "value": true
+    },
+    {
+      "index": 10,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 0.6934999999994034,
+      "value": true
+    },
+    {
+      "index": 11,
+      "opcode": "assert",
+      "context": "default",
+      "elapsedMs": 0.699800000000323,
+      "value": true
+    },
+    {
+      "index": 12,
+      "opcode": "screenshot",
+      "context": "default",
+      "elapsedMs": 92.82979999999952,
+      "value": {
+        "eventId": "059bec56-db6d-4564-9236-955996764b81",
+        "context": "default",
+        "targetId": "ADF0F56600C6CFAAE8E12F73DB45F344",
+        "file": "project-a-checklist-desktop.png",
+        "bytes": 112163,
+        "sha256": "c73e61c0b7172d1b436b5d9b4a080f829d5663e1761b2fd5a1bd9c0aa3be5484"
+      }
+    },
+    {
+      "index": 13,
+      "opcode": "eval",
+      "context": "default",
+      "elapsedMs": 30.858900000000176,
+      "value": {
+        "activeProject": "synthetic-project-b"
+      }
+    },
+    {
+      "index": 14,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 2.108400000000074,
+      "value": true
+    },
+    {
+      "index": 15,
+      "opcode": "assert",
+      "context": "default",
+      "elapsedMs": 1.4800999999997657,
+      "value": true
+    },
+    {
+      "index": 16,
+      "opcode": "screenshot",
+      "context": "default",
+      "elapsedMs": 92.32200000000012,
+      "value": {
+        "eventId": "c293ce03-eee0-4ca3-8aad-9ddec5ce3764",
+        "context": "default",
+        "targetId": "ADF0F56600C6CFAAE8E12F73DB45F344",
+        "file": "project-b-checklist-desktop.png",
+        "bytes": 112125,
+        "sha256": "ae70d8a12e90f77289ade9a399cccf107a6bd3475c2d9685a88ecfe3090c20f5"
+      }
+    },
+    {
+      "index": 17,
+      "opcode": "find",
+      "context": "role",
+      "elapsedMs": 42.70079999999962,
+      "value": {
+        "role": "checkbox",
+        "name": "I checked Layered walls, openings and levels",
+        "exact": true,
+        "backendDOMNodeId": 337,
+        "point": {
+          "x": 149,
+          "y": 497.578125
+        }
+      }
+    },
+    {
+      "index": 18,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 1.028599999999642,
+      "value": true
+    },
+    {
+      "index": 19,
+      "opcode": "assert",
+      "context": "default",
+      "elapsedMs": 0.7091000000000349,
+      "value": true
+    },
+    {
+      "index": 20,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 7.2411999999994805,
+      "value": {
+        "selector": "input[placeholder=\"Search tools, workflow or limitation…\"]",
+        "value": "Precision",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 21,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 1.4551000000001295,
+      "value": true
+    },
+    {
+      "index": 22,
+      "opcode": "assert",
+      "context": "default",
+      "elapsedMs": 0.7178999999996449,
+      "value": true
+    },
+    {
+      "index": 23,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 18.457300000000032,
+      "value": {
+        "selector": "input[placeholder=\"Search tools, workflow or limitation…\"]",
+        "value": "",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 24,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 8.925599999999577,
+      "value": true
+    },
+    {
+      "index": 25,
+      "opcode": "select",
+      "context": "default",
+      "elapsedMs": 6.061300000000301,
+      "value": {
+        "selector": ".capability-toolbar select",
+        "value": "checked",
+        "tagName": "select",
+        "action": "select"
+      }
+    },
+    {
+      "index": 26,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 2.6770000000005894,
+      "value": true
+    },
+    {
+      "index": 27,
+      "opcode": "assert",
+      "context": "default",
+      "elapsedMs": 0.7188999999998487,
+      "value": true
+    },
+    {
+      "index": 28,
+      "opcode": "viewport",
+      "context": "default",
+      "elapsedMs": 22.73070000000007,
+      "value": {
+        "width": 1024,
+        "height": 768,
+        "deviceScaleFactor": 1,
+        "mobile": true
+      }
+    },
+    {
+      "index": 29,
+      "opcode": "assert",
+      "context": "default",
+      "elapsedMs": 16.28820000000087,
+      "value": true
+    },
+    {
+      "index": 30,
+      "opcode": "screenshot",
+      "context": "default",
+      "elapsedMs": 80.8131000000003,
+      "value": {
+        "eventId": "52fb9e70-474c-4f9c-a7b3-84b7905dc16f",
+        "context": "default",
+        "targetId": "ADF0F56600C6CFAAE8E12F73DB45F344",
+        "file": "project-b-checklist-tablet.png",
+        "bytes": 81436,
+        "sha256": "b47985f81cb7d8e06c4c4ec8cf3c73213f69d37883ebd035006f02a4282d5479"
+      }
+    },
+    {
+      "index": 31,
+      "opcode": "viewport",
+      "context": "default",
+      "elapsedMs": 18.24449999999979,
+      "value": {
+        "width": 1440,
+        "height": 900,
+        "deviceScaleFactor": 1,
+        "mobile": false
+      }
+    },
+    {
+      "index": 32,
+      "opcode": "eval",
+      "context": "default",
+      "elapsedMs": 33.094999999999345,
+      "value": {
+        "activeProject": "synthetic-project-a"
+      }
+    },
+    {
+      "index": 33,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 10007.856200000002,
+      "error": "Error: wait-for-function deadline: document.querySelector('input[aria-label=\"I checked Layered walls, openings and levels\"]')?.checked === true && document.querySelector('input[aria-label=\"I checked Precision drawing and schedules\"]')?.checked === false\n    at <anonymous>:19:58"
+    }
+  ],
+  "limitations": [
+    "Browser-level CDP is host authority and is never delegated to untrusted workers.",
+    "This runner proves the supplied loopback scenario only; it does not claim deployment or live-device verification."
+  ]
+}

@@ -1,0 +1,35 @@
+[
+  [
+    "context",
+    "main"
+  ],
+  [
+    "navigate",
+    "main",
+    "http://127.0.0.1:8083/"
+  ],
+  [
+    "wait",
+    "main",
+    "document.body.innerText.length > 30",
+    "15000"
+  ],
+  [
+    "viewport",
+    "main",
+    "1440",
+    "900"
+  ],
+  [
+    "eval",
+    "main",
+    "JSON.stringify([...document.querySelectorAll('button')].map((button) => ({ text: (button.innerText || button.textContent || '').trim(), aria: button.getAttribute('aria-label'), title: button.title })).filter((item) => item.text || item.aria || item.title).slice(0, 60))"
+  ],
+  [
+    "screenshot",
+    "initial-desktop.png"
+  ],
+  [
+    "errors"
+  ]
+]

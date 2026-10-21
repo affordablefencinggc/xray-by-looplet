@@ -1,0 +1,116 @@
+[
+  [
+    "context",
+    "u13-new-project"
+  ],
+  [
+    "viewport",
+    "u13-new-project",
+    "1280",
+    "800"
+  ],
+  [
+    "navigate",
+    "u13-new-project",
+    "{{ORIGIN}}/"
+  ],
+  [
+    "wait",
+    "u13-new-project",
+    "document.readyState === 'complete' && document.querySelector('[data-hydration-status=ready]') !== null"
+  ],
+  [
+    "eval",
+    "u13-new-project",
+    "(async()=>{const origin=location.origin;const {useStudio}=await import(origin+'/src/studio/store.ts');const {inspectPlanBytes}=await import(origin+'/src/studio/documents.ts');const svg='<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"240\" height=\"120\" viewBox=\"0 0 240 120\"><title>Synthetic U13 Source</title><rect x=\"12\" y=\"12\" width=\"216\" height=\"96\" fill=\"none\" stroke=\"#173b38\" stroke-width=\"2\"/><text x=\"20\" y=\"40\">SYNTHETIC-ONLY-SOURCE</text></svg>';const imported=await inspectPlanBytes({name:'Synthetic-U13-Source.svg',bytes:new TextEncoder().encode(svg),source:'web'});await useStudio.getState().importPlan(imported);const s=useStudio.getState();const doc=s.job.documents.find(d=>d.id===s.job.activeDocumentId);if(!doc||doc.source==='sample'||!s.activePlanBinary||s.activePlanProjectId!==s.job.id)throw Error('Synthetic starting project did not have an active project-bound drawing');sessionStorage.setItem('__u13_previous_project',s.job.id);return {projectId:s.job.id,documentId:doc.id,sourceSha256:doc.sha256,activePlanProjectId:s.activePlanProjectId};})()"
+  ],
+  [
+    "wait",
+    "u13-new-project",
+    "(async()=>{const {useStudio}=await import('/src/studio/store.ts');const s=useStudio.getState();return s.activePlanBinary!==null&&s.activePlanProjectId===s.job.id&&s.lastSavedJobRevision===s.job.revision&&s.persistenceError===null;})()"
+  ],
+  [
+    "eval",
+    "u13-new-project",
+    "(()=>{const button=[...document.querySelectorAll('button')].find(b=>b.textContent.trim()==='Project');if(!button)throw Error('Project menu button missing');button.click();return 'Opened project menu';})()"
+  ],
+  [
+    "eval",
+    "u13-new-project",
+    "(()=>{const button=[...document.querySelectorAll('button')].find(b=>b.textContent.trim()==='Project library');if(!button)throw Error('Project library control missing');button.click();return 'Opened project library';})()"
+  ],
+  [
+    "wait",
+    "u13-new-project",
+    "!!document.querySelector('input[aria-label=\"New project name\"]')"
+  ],
+  [
+    "eval",
+    "u13-new-project",
+    "(()=>{const input=document.querySelector('input[aria-label=\"New project name\"]');if(!input)throw Error('New project name input missing');const setter=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set;setter.call(input,'Synthetic U13 Empty Project');input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}));return 'Named the synthetic new project';})()"
+  ],
+  [
+    "eval",
+    "u13-new-project",
+    "(()=>{const button=[...document.querySelectorAll('button')].find(b=>b.textContent.trim()==='Create project');if(!button||button.disabled)throw Error('Create project control missing or disabled');button.click();return 'Created new project';})()"
+  ],
+  [
+    "wait",
+    "u13-new-project",
+    "(async()=>{const {useStudio}=await import(new URL('/src/studio/store.ts',document.baseURI).href);const s=useStudio.getState();const doc=s.job.documents.find(d=>d.id===s.job.activeDocumentId);return s.job.name==='Synthetic U13 Empty Project'&&s.job.id!==sessionStorage.getItem('__u13_previous_project')&&s.hydrationStatus==='ready'&&s.persistenceHydrated&&s.activePlanBinary===null&&s.activePlanProjectId===null&&s.job.documents.length===1&&doc?.id==='doc-sample'&&doc.source==='sample'&&doc.sha256===null&&s.job.runs.length===0&&s.job.gates.length===0&&(s.job.annotations??[]).length===0;})()"
+  ],
+  [
+    "eval",
+    "u13-new-project",
+    "(async()=>{const {useStudio}=await import(location.origin+'/src/studio/store.ts');const s=useStudio.getState();const doc=s.job.documents.find(d=>d.id===s.job.activeDocumentId);if(s.job.id===sessionStorage.getItem('__u13_previous_project'))throw Error('Project identity was reused');if(s.activePlanBinary!==null||s.activePlanProjectId!==null)throw Error('Previous project source bytes or binding leaked into new project');if(s.job.documents.length!==1||doc?.source!=='sample'||doc.sha256!==null)throw Error('New project contains a non-sample or source-hash-bound drawing');if(s.job.runs.length||s.job.gates.length||(s.job.annotations??[]).length)throw Error('Previous project quantity evidence leaked into new project');return {newProjectId:s.job.id,previousProjectId:s.job.id!==sessionStorage.getItem('__u13_previous_project'),documents:s.job.documents.map(d=>({id:d.id,name:d.name,source:d.source,sha256:d.sha256})),activePlanBinary:s.activePlanBinary,activePlanProjectId:s.activePlanProjectId,runCount:s.job.runs.length,gateCount:s.job.gates.length,annotationCount:(s.job.annotations??[]).length};})()"
+  ],
+  [
+    "eval",
+    "u13-new-project",
+    "(()=>{const button=document.querySelector('button[aria-label=\"Close Project library\"]');if(!button)throw Error('Project library close control missing');button.click();return 'Closed project library';})()"
+  ],
+  [
+    "eval",
+    "u13-new-project",
+    "(()=>{const button=[...document.querySelectorAll('button')].find(b=>b.textContent.trim()==='Visualise');if(!button)throw Error('Visualise control missing');button.click();return 'Opened Visualise';})()"
+  ],
+  [
+    "wait",
+    "u13-new-project",
+    "document.querySelector('.source-building')?.textContent.includes('No example building is shown as your job.')"
+  ],
+  [
+    "eval",
+    "u13-new-project",
+    "(()=>{const message=document.querySelector('.source-building')?.textContent??'';if(!message.includes('No example building is shown as your job.'))throw Error('Model did not state that no example building is shown as the current job');return {modelEmptyState:true,message:message.trim()};})()"
+  ],
+  [
+    "screenshot",
+    "u13-new-project",
+    "new-project-empty-model.png"
+  ],
+  [
+    "navigate",
+    "u13-new-project",
+    "{{ORIGIN}}/?pane=model"
+  ],
+  [
+    "wait",
+    "u13-new-project",
+    "document.querySelector('[data-hydration-status=ready]') !== null && document.querySelector('.source-building')?.textContent.includes('No example building is shown as your job.')"
+  ],
+  [
+    "eval",
+    "u13-new-project",
+    "(async()=>{const {useStudio}=await import(location.origin+'/src/studio/store.ts');const s=useStudio.getState();const doc=s.job.documents.find(d=>d.id===s.job.activeDocumentId);if(s.job.id===sessionStorage.getItem('__u13_previous_project')||s.activePlanBinary!==null||s.activePlanProjectId!==null||s.job.documents.length!==1||doc?.source!=='sample'||doc.sha256!==null)throw Error('Reload restored prior source state into the new project');if(!document.querySelector('.source-building')?.textContent.includes('No example building is shown as your job.'))throw Error('Reloaded model did not show the empty-source state');return {reloaded:true,projectId:s.job.id,sourceCleared:true,noExampleBuildingMessage:true};})()"
+  ],
+  [
+    "screenshot",
+    "u13-new-project",
+    "new-project-empty-model-after-reload.png"
+  ],
+  [
+    "errors",
+    "u13-new-project"
+  ]
+]

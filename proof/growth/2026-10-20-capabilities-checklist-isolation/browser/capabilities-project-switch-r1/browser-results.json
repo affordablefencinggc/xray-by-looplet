@@ -1,0 +1,127 @@
+{
+  "schemaVersion": 1,
+  "method": "raw CDP hot-socket declarative opcode batch; fail-fast; reactive readiness",
+  "host": "Daniels",
+  "startedAt": "2026-10-20T03:33:24.422Z",
+  "completedAt": "2026-10-20T03:33:29.421Z",
+  "node": "v24.19.0",
+  "browserVersion": {
+    "protocolVersion": "1.3",
+    "product": "Chrome/155.0.8059.82",
+    "revision": "@c56fe5daef8be123f68808a4bb705ff378cd2019",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+    "jsVersion": "15.5.35.23"
+  },
+  "sourceCommitSha": "fad24d5091119dbb7e6f0b18cfe6ec1a3b742935",
+  "origin": "http://127.0.0.1:8083",
+  "sourceTreeClean": false,
+  "sourceHashes": {
+    "fast-cdp.mjs": "76c28120e2b3ff8bb0c3c5fa1bb09c6303f63ee9a1878aa5d0d0875c0e6d9319",
+    "run-fast-cdp.ps1": "75532a226e07f1665fcf9e9c884193badf2f778d553086ab34bd6fdbdbde95dc",
+    "invoke-dans1-fast-cdp.ps1": "29e174494fb34fa4acde2c8b0b8da1e82fd50945a31542f02e52bd2ca21f38e5",
+    "scenario:capabilities-project-switch.json": "207e90ac9ed6ce9d7347c61d104da248b3ace65655007e0566ddecf9d6230492"
+  },
+  "scenarioSha256": "207e90ac9ed6ce9d7347c61d104da248b3ace65655007e0566ddecf9d6230492",
+  "plannedOperations": 34,
+  "completedOperations": 5,
+  "elapsedMs": 4998.561500000001,
+  "verdict": "INFRA_FAILURE",
+  "error": {
+    "name": "InfrastructureFailure",
+    "message": "find syntax is: ['find','role','<role>','click','--name','<accessible name>','--exact?']"
+  },
+  "browserErrors": [],
+  "expectedCancellations": [],
+  "observedCancellations": [],
+  "screenshots": [
+    {
+      "eventId": "50c349b3-144c-441c-863a-2d37771aa273",
+      "context": "main",
+      "targetId": "9AAEF105A7156A22FEF9E6FD1FA6CD40",
+      "file": "failure-op-5-main.png",
+      "bytes": 48395,
+      "sha256": "669e3a6f841fa1afe8b2feec2e3d156cfb6fb508f687a12fe241258514bdae31"
+    },
+    {
+      "eventId": "ec19fdbc-2526-4e7a-a7e8-85ad6776a4eb",
+      "context": "default",
+      "targetId": "46A746483B229B57A9D46250B294435D",
+      "file": "failure-op-5-default.png",
+      "bytes": 1925,
+      "sha256": "64ad55ddf3f0c73061aecad4890ab47f0b6d7e62e278b8d17e9546185c24f119"
+    }
+  ],
+  "cleanup": {
+    "attempted": true,
+    "disposed": [
+      "main",
+      "default"
+    ],
+    "errors": []
+  },
+  "receipts": [
+    {
+      "index": 0,
+      "opcode": "context",
+      "context": "main",
+      "elapsedMs": 116.17889999999998,
+      "value": {
+        "created": "main",
+        "targetId": "9AAEF105A7156A22FEF9E6FD1FA6CD40"
+      }
+    },
+    {
+      "index": 1,
+      "opcode": "navigate",
+      "context": "main",
+      "elapsedMs": 26.436099999999982,
+      "value": {
+        "frameId": "9AAEF105A7156A22FEF9E6FD1FA6CD40",
+        "url": "http://127.0.0.1:8083/"
+      }
+    },
+    {
+      "index": 2,
+      "opcode": "wait",
+      "context": "main",
+      "elapsedMs": 4448.1916,
+      "value": true
+    },
+    {
+      "index": 3,
+      "opcode": "viewport",
+      "context": "main",
+      "elapsedMs": 27.827100000000428,
+      "value": {
+        "width": 1440,
+        "height": 900,
+        "deviceScaleFactor": 1,
+        "mobile": false
+      }
+    },
+    {
+      "index": 4,
+      "opcode": "eval",
+      "context": "main",
+      "elapsedMs": 24.1191000000008,
+      "value": {
+        "seededProjects": [
+          "synthetic-project-a",
+          "synthetic-project-b"
+        ],
+        "activeProject": "synthetic-project-a"
+      }
+    },
+    {
+      "index": 5,
+      "opcode": "find",
+      "context": "main",
+      "elapsedMs": 128.1285000000007,
+      "error": "find syntax is: ['find','role','<role>','click','--name','<accessible name>','--exact?']"
+    }
+  ],
+  "limitations": [
+    "Browser-level CDP is host authority and is never delegated to untrusted workers.",
+    "This runner proves the supplied loopback scenario only; it does not claim deployment or live-device verification."
+  ]
+}

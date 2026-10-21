@@ -1,0 +1,40 @@
+{
+  "model": "jev-latest",
+  "state": {
+    "branch": "codex/automatic-live-plan-trace-20261017",
+    "commit": "c87e825452fa709fee32e5d665b2657407fcd2a9",
+    "remote_ref": "origin/codex/automatic-live-plan-trace-20261017",
+    "request": "Repair generated wall framing so every wall has a ribbon plate (second top member), noggings alternate above and below the centreline, and older saved defaults cannot silently restore the old behavior.",
+    "proposed_user_report": "Fixed and committed as c87e8254 (framing-ribbon-stagger-defaults) on codex/automatic-live-plan-trace-20261017; pushed to the configured origin mirror, whose branch ref was verified at the same commit. The live drawing viewer generates framing from the active trace by default, with two top plate members (the second labelled Ribbon plate) and noggings alternating above/below the centreline. Here, staggered refers to noggings; vertical studs remain plumb. Older saved values that disabled either rule are upgraded while other valid preferences are preserved. Focused checks passed: 16 TypeScript tests, 7 Python geometry tests, and typecheck. A 14-operation desktop/tablet browser run on a synthetic plan reported zero browser errors; the real Python framing endpoint generated 16 tagged timber members (3 plates, 7 studs, 6 noggings). The local preview returned HTTP 200. No customer drawing was used. This is inferred presentation geometry, not an engineered design, code-compliance result, or certified takeoff.",
+    "evidence": {
+      "initial_jev_review": "proof/growth/2026-10-19-framing-rules/jev-review-receipt-r1.json",
+      "step_proof": "proof/growth/2026-10-19-framing-rules/steps/FR-01.md",
+      "browser_summary": "proof/growth/2026-10-19-framing-rules/browser-evidence-summary.md",
+      "browser_screenshots": [
+        "proof/growth/2026-10-19-framing-rules/browser-run-r6/framing-desktop.png",
+        "proof/growth/2026-10-19-framing-rules/browser-run-r6/framing-tablet.png"
+      ],
+      "typescript_output": "proof/growth/2026-10-19-framing-rules/typescript-focused-tests.log",
+      "python_output": "proof/growth/2026-10-19-framing-rules/python-framing-tests.log",
+      "typecheck_output": "proof/growth/2026-10-19-framing-rules/typecheck.log",
+      "git_push_result": "0a7fc1cf..c87e8254 HEAD -> codex/automatic-live-plan-trace-20261017",
+      "preview_result": "GET http://127.0.0.1:8080/ returned status 200, title X-Ray by Looplet"
+    },
+    "limits": [
+      "The browser proof used a synthetic PDF and synthetic plan-trace/source-geometry responses; the wall-framing API itself was live.",
+      "No production build or real customer plan trace was run.",
+      "Framing is inferred presentation geometry and is not structural engineering, a code-compliance determination, or a certified takeoff."
+    ]
+  },
+  "questions": {
+    "final_report": {
+      "type": "choice",
+      "instructions": "Review the proposed final user report against the supplied commit, push, preview, test, and screenshot evidence. Check that it clearly distinguishes synthetic plan-trace evidence from the live framing endpoint, does not confuse nogging alternation with diagonal studs, and does not imply engineering or code approval.",
+      "criteria": {
+        "approve": "Every completion, commit, push, test, preview, visual and limitation claim is supported by the supplied evidence and appropriately scoped.",
+        "revise": "A claim is inaccurate, the branch push is misrepresented, or user-relevant scope/limitations are missing.",
+        "insufficient_evidence": "The supplied evidence cannot establish the reported state."
+      }
+    }
+  }
+}

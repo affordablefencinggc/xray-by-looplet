@@ -1,0 +1,130 @@
+{
+  "model": "jev-latest",
+  "state": {
+    "proposed_reply": "The header Project → New route now has a separate synthetic-only isolation proof. The dialog saves the current project before switching. The new project has a fresh ID, only the empty sample placeholder, and no source bytes, source binding, or takeoff evidence. The previous project remains in the library and shelf; its original SVG bytes still match their SHA-256 after the switch and reload. Visualise remains empty after reload. The browser run passed 26/26 operations with zero browser errors and clean process cleanup; the 1024 × 768 tablet viewport has no horizontal overflow. Four screenshots show the save confirmation, empty model on desktop and tablet, and the same state after reload. No customer document, address, or derived customer geometry was used. U-13 remains partial and unchecked because other project-switch routes and dedicated onboarding remain unverified. I will commit this proof-only slice separately as u13-header-new-isolation on codex/automatic-live-plan-trace-20261017 after this review.",
+    "evidence": {
+      "productSourceChanged": false,
+      "sourceScope": [
+        "src/studio/Studio.tsx header Project menu and startNewProject()",
+        "src/studio/ProjectPlanSwitcher.tsx New control",
+        "src/studio/assistant/projectSwitch.ts save/shelve/re-hydrate path",
+        "src/studio/projectRegistry.ts library/shelf records",
+        "src/studio/documents.ts project-scoped SVG source bytes"
+      ],
+      "browser": {
+        "scenario": "proof/growth/2026-10-19-u13-new-project-isolation/scenario-header-new-r2.json",
+        "scenarioSha256": "c8876697a5d8a167e622e31c622db5c87677f3264d8994c9f7ec13f36bcd7ed2",
+        "runId": "u13-header-new-r2",
+        "verdict": "PASS",
+        "plannedOperations": 26,
+        "completedOperations": 26,
+        "browserErrors": 0,
+        "cleanupErrors": 0,
+        "temporaryPreviewBrowserCleaned": true,
+        "userPreview8080Retained": true,
+        "tabletViewport": "1024x768",
+        "tabletHorizontalOverflow": false
+      },
+      "syntheticSource": {
+        "kind": "inline SVG",
+        "sha256": "e3dd82b7e645a139741fab77954f8b65ce7a373c50f3236f45de6f84c632f798",
+        "originalBytesStillReadableByPreviousProjectAfterSwitchAndReload": true,
+        "sha256ReverifiedAfterSwitchAndReload": true
+      },
+      "newProject": {
+        "freshId": true,
+        "documents": [
+          {
+            "sha256": null,
+            "source": "sample",
+            "id": "doc-sample"
+          }
+        ],
+        "activePlanBytesAbsent": true,
+        "activePlanBindingAbsent": true,
+        "runs": 0,
+        "gates": 0,
+        "annotations": 0,
+        "visualiseEmpty": true,
+        "correctNoSourceCopy": true,
+        "emptyAfterReload": true
+      },
+      "visualEvidence": [
+        {
+          "sha256": "6dedb2c24f175393df7a38fc0e92056bb731092a12cf4dba139f417140f4c74d",
+          "path": "proof/growth/2026-10-19-u13-new-project-isolation/evidence-header-new-r2/header-new-save-confirmation.png",
+          "observed": "Save-before-switch confirmation with synthetic drawing behind it."
+        },
+        {
+          "sha256": "547ddc623043f19d1a674fc1ec5fc3d2b7bd9e2e0bc48a671050a5357542ce12",
+          "path": "proof/growth/2026-10-19-u13-new-project-isolation/evidence-header-new-r2/header-new-empty-model.png",
+          "observed": "Fresh project shows no placed components and says no source drawing is open."
+        },
+        {
+          "sha256": "549d5b818f091f587096fac83c4584d6a58c12e058f965cd884ef1c810cb328d",
+          "path": "proof/growth/2026-10-19-u13-new-project-isolation/evidence-header-new-r2/header-new-empty-model-tablet.png",
+          "observed": "Same empty state at 1024 × 768; no horizontal overflow."
+        },
+        {
+          "sha256": "547ddc623043f19d1a674fc1ec5fc3d2b7bd9e2e0bc48a671050a5357542ce12",
+          "path": "proof/growth/2026-10-19-u13-new-project-isolation/evidence-header-new-r2/header-new-empty-model-after-reload.png",
+          "observed": "Same empty Visualise state after reload; prior synthetic source also re-hashed."
+        }
+      ],
+      "checklist": "PROFESSIONAL-A-Z-CHECKLIST.md keeps U-13 partial and unchecked; it links the Project Library proof and this separate header New proof. COMPLETE-CHECKLIST.md, PROFESSIONAL-COVERAGE-TODO.md and walkthrough.md record the verified slice and open limits.",
+      "artifacts": [
+        "proof/growth/2026-10-19-u13-new-project-isolation/steps/U-13-header-new-isolation.md",
+        "proof/growth/2026-10-19-u13-new-project-isolation/scenario-header-new-r2.json",
+        "proof/growth/2026-10-19-u13-new-project-isolation/evidence-header-new-r2/verification-summary.json",
+        "four inspected synthetic-only screenshots"
+      ],
+      "verification": "git diff --check passes for the changed markdown. No product source changed; no typecheck or source test suite is claimed.",
+      "limits": [
+        "Only the header Project → New route is covered.",
+        "Other project-switch paths and dedicated onboarding remain unverified, so U-13 stays partial and unchecked.",
+        "No product source, production build, native build or deployment changed or was claimed.",
+        "The run uses an inline synthetic SVG, not customer material."
+      ],
+      "plannedCheckpoint": "u13-header-new-isolation",
+      "plannedBranch": "codex/automatic-live-plan-trace-20261017"
+    },
+    "questions": {
+      "claims": {
+        "type": "choice",
+        "instructions": "Does the proposed reply accurately match the supplied source surface, 26-operation browser report, fresh-project assertions, previous-project source-byte/hash readback, inspected screenshots, cleanup and viewport evidence?",
+        "criteria": {
+          "approve": "Every statement is directly supported and does not imply that the overall U-13 requirement is complete.",
+          "revise": "A claim is unsupported, inaccurate or broader than the evidence.",
+          "insufficient_evidence": "The supplied evidence cannot establish one or more core claims."
+        }
+      },
+      "checklist_scope": {
+        "type": "choice",
+        "instructions": "Is keeping U-13 partial and unchecked correct after this header Project → New route proof?",
+        "criteria": {
+          "approve": "This route is now proven, while alternate project-switch routes and dedicated onboarding prevent checking U-13.",
+          "revise": "The checklist should be checked or the remaining scope described differently.",
+          "insufficient_evidence": "The checklist state or remaining scope cannot be judged from the evidence."
+        }
+      },
+      "privacy": {
+        "type": "choice",
+        "instructions": "Is the proposed synthetic-only proof appropriate to retain in the private repository and review packet?",
+        "criteria": {
+          "approve": "The fixture, summary and screenshots contain no customer document, address or customer-derived geometry.",
+          "revise": "The supplied proof or review packet reveals customer/personal data or includes unnecessary private information.",
+          "insufficient_evidence": "The material supplied does not establish whether customer data was excluded."
+        }
+      },
+      "delivery": {
+        "type": "choice",
+        "instructions": "Is the planned user delivery clear about the verified route, source preservation, empty new-project state, proof, checkpoint and remaining open routes?",
+        "criteria": {
+          "approve": "The user can distinguish this completed proof slice from the still-open broader U-13 requirement.",
+          "revise": "A material outcome, limitation or next step needs correction.",
+          "insufficient_evidence": "The supplied details are not sufficient to assess delivery."
+        }
+      }
+    }
+  }
+}

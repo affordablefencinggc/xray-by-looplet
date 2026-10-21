@@ -1,0 +1,191 @@
+{
+  "schemaVersion": 1,
+  "method": "raw CDP hot-socket declarative opcode batch; fail-fast; reactive readiness",
+  "host": "Daniels",
+  "startedAt": "2026-10-18T22:06:43.803Z",
+  "completedAt": "2026-10-18T22:06:47.002Z",
+  "node": "v24.19.0",
+  "browserVersion": {
+    "protocolVersion": "1.3",
+    "product": "Chrome/155.0.8059.82",
+    "revision": "@c56fe5daef8be123f68808a4bb705ff378cd2019",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+    "jsVersion": "15.5.35.23"
+  },
+  "sourceHashes": {
+    "fast-cdp.mjs": "8a56dd9bb68c5c101768a02e92a328edb6b1458b16de70eca64153b13352d426",
+    "run-fast-cdp.ps1": "98a5af121aca4178ad0c3637ed95560354f7692da0892cca0530cf48ee78bcf6",
+    "invoke-dans1-fast-cdp.ps1": "29e174494fb34fa4acde2c8b0b8da1e82fd50945a31542f02e52bd2ca21f38e5",
+    "scenario:scenario-framing-source-handoff-r1.json": "5cd8245f7e1197fc100c3abd02fe5b95abb444fd6fb1456f1267310d93dff29c"
+  },
+  "scenarioSha256": "5cd8245f7e1197fc100c3abd02fe5b95abb444fd6fb1456f1267310d93dff29c",
+  "plannedOperations": 31,
+  "completedOperations": 9,
+  "elapsedMs": 3197.9479,
+  "verdict": "INFRA_FAILURE",
+  "error": {
+    "name": "InfrastructureFailure",
+    "message": "find syntax is: ['find','role','<role>','click','--name','<accessible name>','--exact?']"
+  },
+  "browserErrors": [],
+  "expectedCancellations": [],
+  "observedCancellations": [],
+  "screenshots": [
+    {
+      "eventId": "21bf6010-e038-4b3e-80d8-89866fc56239",
+      "context": "synthetic",
+      "targetId": "1651156CB06D3397B2558FF494CAE65B",
+      "file": "failure-op-9-synthetic.png",
+      "bytes": 40351,
+      "sha256": "6d6a054d6d8b0a65c33852241504c9f3db0ce803a1084a769d019709db39a647"
+    },
+    {
+      "eventId": "cee8bc18-26a8-4d10-9dc1-b6b5d4db6f15",
+      "context": "default",
+      "targetId": "357297FEEE8DAFDAB83BCD6D28AE0D39",
+      "file": "failure-op-9-default.png",
+      "bytes": 1925,
+      "sha256": "64ad55ddf3f0c73061aecad4890ab47f0b6d7e62e278b8d17e9546185c24f119"
+    }
+  ],
+  "cleanup": {
+    "attempted": true,
+    "disposed": [
+      "synthetic",
+      "default"
+    ],
+    "errors": []
+  },
+  "receipts": [
+    {
+      "index": 0,
+      "opcode": "context",
+      "context": "synthetic",
+      "elapsedMs": 61.385299999999994,
+      "value": {
+        "created": "synthetic",
+        "targetId": "1651156CB06D3397B2558FF494CAE65B"
+      }
+    },
+    {
+      "index": 1,
+      "opcode": "navigate",
+      "context": "synthetic",
+      "elapsedMs": 13.2106,
+      "value": {
+        "frameId": "1651156CB06D3397B2558FF494CAE65B",
+        "url": "http://127.0.0.1:8091/"
+      }
+    },
+    {
+      "index": 2,
+      "opcode": "wait",
+      "context": "synthetic",
+      "elapsedMs": 2385.1405999999997,
+      "value": true
+    },
+    {
+      "index": 3,
+      "opcode": "eval",
+      "context": "synthetic",
+      "elapsedMs": 44.87930000000006,
+      "value": {
+        "name": "Synthetic-Framing-A101.pdf",
+        "sha256": "6fe24e0b0a20ef2b6593eee704e3f24199f45c78af9371c90cbd27b7a2bc93e3",
+        "bytes": 1734,
+        "migratedDefaults": {
+          "doubleTopPlate": true,
+          "staggerNoggings": true,
+          "preservedWallHeightM": 2.7,
+          "legacyKeyRemoved": true,
+          "storedOverrides": "{\"wallHeightM\":2.7,\"doubleTopPlate\":true,\"staggerNoggings\":true}"
+        }
+      }
+    },
+    {
+      "index": 4,
+      "opcode": "eval",
+      "context": "synthetic",
+      "elapsedMs": 8.553399999999783,
+      "value": "Existing building visualisation"
+    },
+    {
+      "index": 5,
+      "opcode": "wait",
+      "context": "synthetic",
+      "elapsedMs": 398.52800000000025,
+      "value": true
+    },
+    {
+      "index": 6,
+      "opcode": "eval",
+      "context": "synthetic",
+      "elapsedMs": 9.6895999999997,
+      "value": {
+        "heading": "Generated wall framing · 17 parts",
+        "summary": "16 individually tagged timber parts · a separate ribbon plate above the top plate, with noggings alternating above and below the row centreline, applied from saved framing defaults. Inferred presentation geometry; not an engineered design or takeoff.",
+        "typeSummary": "Bottom plates 1 · Staggered noggings 6 · Ribbon plates 1 · Studs 7 · Top plates 1 · wall 1",
+        "buttons": [
+          "Framing · 16 parts"
+        ],
+        "canvas": {
+          "width": 747,
+          "height": 320
+        },
+        "savedDefaults": {
+          "wallHeightM": 2.7,
+          "doubleTopPlate": true,
+          "staggerNoggings": true
+        },
+        "frameGeometry": {
+          "plateCount": 3,
+          "topMemberBaseHeights": [
+            2.265,
+            2.31
+          ],
+          "noggingCount": 6,
+          "firstUpperBounds": [
+            1.155,
+            1.2
+          ],
+          "nextLowerBounds": [
+            1.065,
+            1.11
+          ],
+          "staggerGapM": 0.04499999999999993,
+          "fixedRules": {
+            "ribbonPlate": true,
+            "staggerNoggings": true
+          }
+        }
+      }
+    },
+    {
+      "index": 7,
+      "opcode": "eval",
+      "context": "synthetic",
+      "elapsedMs": 43.36909999999989,
+      "value": {
+        "syntheticAuthoredModelBound": true
+      }
+    },
+    {
+      "index": 8,
+      "opcode": "wait",
+      "context": "synthetic",
+      "elapsedMs": 0.762000000000171,
+      "value": true
+    },
+    {
+      "index": 9,
+      "opcode": "find",
+      "context": "synthetic",
+      "elapsedMs": 61.55459999999994,
+      "error": "find syntax is: ['find','role','<role>','click','--name','<accessible name>','--exact?']"
+    }
+  ],
+  "limitations": [
+    "Browser-level CDP is host authority and is never delegated to untrusted workers.",
+    "This runner proves the supplied loopback scenario only; it does not claim deployment or live-device verification."
+  ]
+}

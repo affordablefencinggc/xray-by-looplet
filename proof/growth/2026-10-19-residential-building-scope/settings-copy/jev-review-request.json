@@ -1,0 +1,27 @@
+{
+  "model": "jev-latest",
+  "state": {
+    "proposed_reply": [
+      "The Settings industry choice now reads ‘Residential building code’ and scopes the work from decks through low-rise buildings. It also says code references depend on the project and jurisdiction, and that the currently linked takeoff pack is still portal-frame sheds; this wording does not claim the app performs broad residential code checks or complete residential takeoffs.",
+      "Focused regression test: node --experimental-strip-types --test src/lib/disciplines.test.ts — 7 passed, 0 failed. No A–Z requirement status or checkbox was changed."
+    ],
+    "evidence": {
+      "source_diff": "src/lib/disciplines.ts: Building label changed from ‘Building’ to ‘Residential building code’; blurb changed from shed-specific copy to the requested deck-to-low-rise scope plus explicit jurisdiction and current pack limits. src/lib/disciplines.test.ts adds assertions for the scope, jurisdiction qualifier, retained shed limitation, and absence of a compliance claim.",
+      "test_command": "node --experimental-strip-types --test src/lib/disciplines.test.ts",
+      "test_result": "7 passed; 0 failed; 0 skipped.",
+      "test_log": "C:/repos/xray-engine/proof/growth/2026-10-19-residential-building-scope/settings-copy/focused-tests.log",
+      "checklist_boundary": "No A–Z checklist, status, catalogue, or ledger file was changed in this slice."
+    }
+  },
+  "questions": {
+    "setting_scope": {
+      "type": "choice",
+      "instructions": "Review only the proposed Settings-copy claim using the explicit source diff and focused test output. Do the new label and deck-to-low-rise scope appear in the code, and does the blurb clearly avoid promising code compliance or takeoffs beyond the existing shed pack?",
+      "criteria": {
+        "approve": "The source diff supports the requested label/scope, preserves an accurate statement of current pack coverage, and the test output supports the regression assertions.",
+        "revise": "The label, scope, or capability limitation in the proposed reply is inaccurate or unsupported by the diff.",
+        "insufficient_evidence": "The supplied diff and test summary are not enough to evaluate the proposed reply."
+      }
+    }
+  }
+}

@@ -1,0 +1,35 @@
+[
+  [
+    "context",
+    "diagnostic"
+  ],
+  [
+    "navigate",
+    "diagnostic",
+    "{{ORIGIN}}/industry-coverage/index.html"
+  ],
+  [
+    "wait",
+    "diagnostic",
+    "document.readyState==='complete'&&document.querySelectorAll('.audit-alignment tbody tr').length===59"
+  ],
+  [
+    "click-selector",
+    "diagnostic",
+    ".audit-alignment details summary",
+    1
+  ],
+  [
+    "eval",
+    "diagnostic",
+    "(()=>{const s=[...document.scripts].map(x=>x.textContent).find(x=>x.includes('document.addEventListener(\\'click\\''))||'';const row=[...document.querySelectorAll('.audit-alignment tbody tr')].find(r=>r.querySelector('th')?.textContent.includes('AF-06'));const a=[...row.querySelectorAll('a')].find(x=>x.getAttribute('href')==='#requirement-D-09');const before={selectorPresent:s.includes('.audit-alignment a[href^=\\\"#requirement-\\\"]'),visible:document.querySelectorAll('.requirement:not(.hidden)').length,hash:location.hash};a.click();return {before,afterHash:location.hash,afterVisible:document.querySelectorAll('.requirement:not(.hidden)').length,results:document.getElementById('results').textContent,targetHidden:document.getElementById('requirement-D-09').classList.contains('hidden'),href:a.href,html:document.getElementById('requirement-D-09').outerHTML.slice(0,220)}})()"
+  ],
+  [
+    "screenshot",
+    "diagnostic",
+    "screenshots/after-link-diagnostic.png"
+  ],
+  [
+    "errors"
+  ]
+]

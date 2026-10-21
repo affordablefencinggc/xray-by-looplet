@@ -1,0 +1,158 @@
+[
+  [
+    "context",
+    "az-current"
+  ],
+  [
+    "viewport",
+    "az-current",
+    1440,
+    1000
+  ],
+  [
+    "navigate",
+    "az-current",
+    "{{ORIGIN}}/industry-coverage/index.html"
+  ],
+  [
+    "wait",
+    "az-current",
+    "document.readyState === 'complete' && document.querySelectorAll('.requirement').length === 375 && document.querySelectorAll('.audit-alignment tbody tr').length === 59"
+  ],
+  [
+    "assert",
+    "az-current",
+    "document.querySelectorAll('.requirement').length === 375 && document.querySelectorAll('#industry option').length === 69 && document.getElementById('results').textContent.includes('Showing 375 of 375 A–Z requirements')",
+    "Register loads all 375 requirements and 68 industry profiles at the default view"
+  ],
+  [
+    "assert",
+    "az-current",
+    "document.querySelectorAll('.audit-alignment tbody tr').length === 59 && document.querySelector('.audit-alignment details summary').textContent.includes('54 actionable findings · 5 observed strengths · 110 audit references · 72 direct A–Z links · 360 related A–Z links · 0 direct extension links · 3 related extension links · 66 uncovered acceptance gaps')",
+    "Current generated crosswalk summary and all 59 finding/strength rows match source totals"
+  ],
+  [
+    "click-selector",
+    "az-current",
+    ".audit-alignment details summary",
+    1
+  ],
+  [
+    "assert",
+    "az-current",
+    "document.querySelector('.audit-alignment details').open",
+    "Audit crosswalk details expand interactively"
+  ],
+  [
+    "screenshot",
+    "az-current",
+    "screenshots/desktop-crosswalk-open.png"
+  ],
+  [
+    "select",
+    "az-current",
+    "#category",
+    "A"
+  ],
+  [
+    "assert",
+    "az-current",
+    "document.querySelector('#requirement-D-09').classList.contains('hidden') && document.querySelector('#category').value === 'A'",
+    "A category filter hides a D-series requirement before following the report reference"
+  ],
+  [
+    "click-selector",
+    "az-current",
+    ".audit-alignment tbody tr:nth-child(6) a[href='#requirement-D-09']",
+    1
+  ],
+  [
+    "assert",
+    "az-current",
+    "location.hash === '#requirement-D-09' && history.state?.industryCoverageReference === true && document.querySelector('#category').value === '' && !document.querySelector('#requirement-D-09').classList.contains('hidden') && document.getElementById('results').textContent.includes('Showing 375 of 375')",
+    "Report reference clears incompatible category filtering, opens exact row and records navigable reference state"
+  ],
+  [
+    "screenshot",
+    "az-current",
+    "screenshots/desktop-direct-reference.png"
+  ],
+  [
+    "click-selector",
+    "az-current",
+    "#reset",
+    1
+  ],
+  [
+    "assert",
+    "az-current",
+    "document.querySelectorAll('.requirement:not(.hidden)').length === 375 && document.querySelector('#category').value === ''",
+    "Reset restores all register rows after following a crosswalk reference"
+  ],
+  [
+    "fill",
+    "az-current",
+    "#search",
+    "roof"
+  ],
+  [
+    "assert",
+    "az-current",
+    "(()=>{const n=document.querySelectorAll('.requirement:not(.hidden)').length;return n>0&&n<375&&document.getElementById('results').textContent.includes('Showing '+n+' of 375')})()",
+    "Search narrows the A–Z rows and keeps the displayed count accurate"
+  ],
+  [
+    "click-selector",
+    "az-current",
+    "#reset",
+    1
+  ],
+  [
+    "select",
+    "az-current",
+    "#industry",
+    "IND-39"
+  ],
+  [
+    "assert",
+    "az-current",
+    "(()=>{const visible=[...document.querySelectorAll('.requirement:not(.hidden)')];const allowed=new Set(['A','B','D','E','I','J','Q','U','V','Z','C','F','G','H','L','M','N','P','PH','R','S','T','W','Y']);return document.getElementById('industry').value==='IND-39'&&visible.length>0&&visible.length<375&&visible.every(r=>allowed.has(r.closest('.category')?.dataset.category))})()",
+    "Residential-building profile limits visible requirements to its source catalogue categories"
+  ],
+  [
+    "eval",
+    "az-current",
+    "window.scrollTo(0,0); 'scrolled'"
+  ],
+  [
+    "screenshot",
+    "az-current",
+    "screenshots/desktop-residential-profile.png"
+  ],
+  [
+    "click-selector",
+    "az-current",
+    "#reset",
+    1
+  ],
+  [
+    "viewport",
+    "az-current",
+    390,
+    844
+  ],
+  [
+    "assert",
+    "az-current",
+    "document.documentElement.scrollWidth <= innerWidth + 1 && document.querySelectorAll('.requirement:not(.hidden)').length === 375",
+    "Full A–Z register fits the mobile viewport without page-level horizontal overflow"
+  ],
+  [
+    "screenshot",
+    "az-current",
+    "screenshots/mobile-default.png"
+  ],
+  [
+    "errors"
+  ]
+]

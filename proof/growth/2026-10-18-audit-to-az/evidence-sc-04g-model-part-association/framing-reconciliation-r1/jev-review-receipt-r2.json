@@ -1,0 +1,74 @@
+{
+  "utc": "2026-10-19T00:30:18.675002+00:00",
+  "request_sha256": "99f54983cb49d0d6a87b618e9f4eecddeb0a6bc844dd7137db7c3923d47d55ef",
+  "request": {
+    "model": "jev-latest",
+    "questions": {
+      "framing_piece_reconciliation": {
+        "type": "choice",
+        "criteria": {
+          "approve": "The embedded exact source diff and executed outputs support the report; generated corner/junction/opening-member quantities and fixing tags reconcile; limitations are accurate.",
+          "revise": "A material claim or implementation detail is inaccurate, incomplete, or overstates correctness; identify the correction.",
+          "insufficient_evidence": "The embedded diff or executed outputs are not enough to evaluate the reconciliation."
+        },
+        "instructions": "Review the exact embedded diff, test output, synthetic engine summary, and proposed report. Check whether counted fixing quantities follow generated fixing tags and whether extra piece quantity/order outputs reconcile. Distinguish this small correctness fix from the separate model-linking feature. Do not infer structural adequacy, code compliance, or customer-project correctness. Choose approve, revise, or insufficient_evidence."
+      }
+    },
+    "state": {
+      "user_request": "ensure after every completed topic you commit changes",
+      "topic": "Wall-framing generated-piece and fixing reconciliation, an adjacent defect found while preparing SC-04g integration proof.",
+      "branch": "codex/automatic-live-plan-trace-20261017",
+      "base_commit": "6f624ca9b90f8ebce2629cb09f6bb232791e19bf",
+      "checkpoint": "framing-piece-count-reconciliation",
+      "pending_commit_and_push": true,
+      "source_diff_sha256": "576468BD4CE0356C21A00D973887CF089BBDD6FC5BE413B9464852EC5220FA96",
+      "exact_source_diff": "diff --git a/engine/python/xray/test_wall_framing_geometry.py b/engine/python/xray/test_wall_framing_geometry.py\r\nindex ded614e6..4945a326 100644\r\n--- a/engine/python/xray/test_wall_framing_geometry.py\r\n+++ b/engine/python/xray/test_wall_framing_geometry.py\r\n@@ -128,6 +128,43 @@ def test_protocol_quantities_and_ids_are_derived_from_generated_members():\r\n     assert any(\"ribbon plate\" in text and \"stagger the two stud faces\" in text for text in result[\"assumptions\"])\r\n \r\n \r\n+def test_protocol_counts_corner_junction_and_fixing_parts_from_the_build():\r\n+    walls, height, config = parse_request(request(walls=[{\r\n+        \"id\": \"synthetic-corner-wall\", \"label\": \"Synthetic corner wall\", \"lengthM\": 3.6,\r\n+        \"frameDepthM\": 0.14, \"corners\": [\"start\", \"end\"], \"junctions\": [1.8],\r\n+    }]))\r\n+    result = work_out(walls, height, config)\r\n+    built = count_by_kind(result[\"walls\"][0][\"components\"])\r\n+    totals = {row[\"item\"]: row for row in result[\"totals\"]}\r\n+    rows = {row[\"item\"]: row for row in result[\"walls\"][0][\"rows\"]}\r\n+\r\n+    assert totals[\"corner studs 90x45\"][\"qty\"] == built[\"corner\"] == 8\r\n+    assert totals[\"corner studs 90x45\"][\"ids\"] == \"c1-c8\"\r\n+    assert totals[\"junction studs 90x45\"][\"qty\"] == built[\"junction\"] == 4\r\n+    assert totals[\"junction studs 90x45\"][\"ids\"] == \"j1-j4\"\r\n+    assert totals[\"stud-to-plate fixings\"][\"qty\"] == built[\"fixing\"] == 108\r\n+    assert totals[\"stud-to-plate fixings\"][\"ids\"] == \"f1-f108\"\r\n+    assert rows[\"stud-to-plate fixings\"][\"tier\"] == \"reconciled\"\r\n+    assert any(\"corner studs\" in entry[\"notes\"] for entry in result[\"order\"])\r\n+    assert any(\"junction studs\" in entry[\"notes\"] for entry in result[\"order\"])\r\n+\r\n+\r\n+def test_protocol_keeps_opening_carriers_and_corners_in_generated_fixing_totals():\r\n+    walls, height, config = parse_request(request(walls=[{\r\n+        \"id\": \"synthetic-opened-corner-wall\", \"label\": \"Synthetic opened corner wall\", \"lengthM\": 4.8,\r\n+        \"frameDepthM\": 0.14, \"corners\": [\"start\", \"end\"],\r\n+        \"openings\": [{\"label\": \"Synthetic door\", \"atM\": 1.5, \"widthM\": 0.9, \"headM\": 2.0, \"sillM\": 0.0, \"jacksPerSide\": 2}],\r\n+    }]))\r\n+    result = work_out(walls, height, config)\r\n+    built = count_by_kind(result[\"walls\"][0][\"components\"])\r\n+    totals = {row[\"item\"]: row for row in result[\"totals\"]}\r\n+\r\n+    assert totals[\"corner studs 90x45\"][\"qty\"] == built[\"corner\"]\r\n+    assert totals[\"full-height studs beside openings 90x45\"][\"qty\"] == built[\"king\"]\r\n+    assert totals[\"jack studs 90x45\"][\"qty\"] == built[\"jack\"]\r\n+    assert totals[\"stud-to-plate fixings\"][\"qty\"] == built[\"fixing\"]\r\n+\r\n+\r\n def test_protocol_refuses_requests_that_disable_either_fixed_user_rule():\r\n     for updates, expected in (\r\n         ({\"doubleTopPlate\": False}, \"doubleTopPlate must be true\"),\r\ndiff --git a/engine/python/xray/wall_framing_protocol.py b/engine/python/xray/wall_framing_protocol.py\r\nindex d8f445a5..66d82ff7 100644\r\n--- a/engine/python/xray/wall_framing_protocol.py\r\n+++ b/engine/python/xray/wall_framing_protocol.py\r\n@@ -275,10 +275,22 @@ def _rows_for_wall(item: WallInput, config: dict, section: str, parts: list[dict\r\n     rows = [{\"item\": q.item, \"qty\": q.qty, \"unit\": q.unit, \"formula\": q.formula, \"tier\": q.tier, \"kind\": kind_of_item(q.item)} for q in expand_wall(item, config)]\r\n     by_item = {row[\"item\"]: row for row in rows}\r\n     length, height, per = float(item.length_m), float(item.height_m), int(config[\"fixings_per_stud\"])\r\n+    fixed_pieces = sum(built[kind] for kind in FIXED_KINDS)\r\n+    by_item[item_name(\"fixing\", section)].update(qty=_up1(built[\"fixing\"]), tier=\"reconciled\", formula=(\r\n+        f\"{fixed_pieces} generated stud-like members x {per} per member = {built['fixing']} fixings\"))\r\n+    counted_extra_kinds = (\r\n+        (\"corner\", \"corner studs\"),\r\n+        (\"junction\", \"junction studs\"),\r\n+        (\"king\", \"full-height studs beside openings\"),\r\n+        (\"jack\", \"jack studs supporting lintels\"),\r\n+    )\r\n+    for kind, description in counted_extra_kinds:\r\n+        if built[kind]:\r\n+            rows.append({\"item\": item_name(kind, section), \"qty\": _up1(built[kind]), \"unit\": \"ea\",\r\n+                         \"formula\": f\"{built[kind]} individually generated {description}\", \"tier\": \"single-source\", \"kind\": kind})\r\n     plate_m = sum(p[\"lengthM\"] for p in parts if p[\"kind\"] == \"plate\")\r\n     plate_rows = 3 if config[\"double_top_plate\"] else 2\r\n     if item.openings:\r\n-        carriers = sum(built[kind] for kind in FIXED_KINDS)\r\n         doors = sum(1 for o in item.openings if not o.sill_m)\r\n         stud = by_item[item_name(\"stud\", section)]\r\n         stud.update(qty=_up1(built[\"stud\"]), tier=\"reconciled\", formula=(\r\n@@ -289,7 +301,6 @@ def _rows_for_wall(item: WallInput, config: dict, section: str, parts: list[dict\r\n             f\"{built['plate']} piece(s)\"))\r\n         by_item[item_name(\"noggin\", section)].update(qty=_up1(built[\"noggin\"]), formula=(\r\n             f\"{built['noggin']} noggins between the studs that are there at each of {int(config['noggin_rows'])} row height(s), stopped at the jambs and left out of the openings\"))\r\n-        by_item[item_name(\"fixing\", section)].update(qty=_up1(built[\"fixing\"]), formula=f\"{carriers} studs, jack studs and cripples x {per} per piece = {built['fixing']}\")\r\n         for kind, text in ((\"crip_over\", \"stud positions inside openings, cut from the top of the lintel to the top plate\"),\r\n                            (\"crip_under\", \"stud positions under windows, cut from the floor to the underside of the sill\"),\r\n                            (\"sill\", \"window sill trimmer(s), each the clear width of its window\")):\r\n@@ -303,6 +314,10 @@ def _rows_for_wall(item: WallInput, config: dict, section: str, parts: list[dict\r\n         kind = row[\"kind\"]\r\n         if kind in (\"sill\", \"lintel\", \"crip_over\", \"crip_under\"):\r\n             continue\r\n+        if kind == \"fixing\":\r\n+            if built[kind] != row[\"qty\"]:\r\n+                raise RuntimeError(f\"Wall {index}: {built[kind]} fixings are tagged on generated members but the quantity row says {row['qty']}; nothing is returned.\")\r\n+            continue\r\n         if kind == \"plate\":\r\n             if plate_m < plate_rows * length - sum(o.width_m for o in item.openings if not o.sill_m) - 1e-6:\r\n                 raise RuntimeError(f\"Wall {index}: the plates built are shorter than the wall needs.\")\r\n",
+      "executed_evidence": {
+        "focused_pytest": {
+          "command": "python -m pytest -q xray/test_wall_framing_geometry.py (cwd engine/python)",
+          "output": "...........                                                              [100%]\r\n11 passed in 0.03s\r\n",
+          "exit_code": 0
+        },
+        "synthetic_engine_run": {
+          "command": "python -m xray.wall_framing_protocol with the saved synthetic framing request on stdin (cwd engine/python)",
+          "output": "{\r\n  \"verdict\": \"PASS\",\r\n  \"source\": \"synthetic-rectangular-plan.pdf\",\r\n  \"wallCount\": 4,\r\n  \"wallRuns\": 4,\r\n  \"individuallyTaggedParts\": 214,\r\n  \"pieceTotals\": [\r\n    {\r\n      \"item\": \"wall studs 90x45\",\r\n      \"qty\": 94.0,\r\n      \"unit\": \"ea\",\r\n      \"walls\": 4,\r\n      \"ids\": \"s1-s94\"\r\n    },\r\n    {\r\n      \"item\": \"wall plates 140x45\",\r\n      \"qty\": 73.0,\r\n      \"unit\": \"lm\",\r\n      \"walls\": 4,\r\n      \"ids\": \"p1-p18\"\r\n    },\r\n    {\r\n      \"item\": \"wall noggins 90x45\",\r\n      \"qty\": 86.0,\r\n      \"unit\": \"ea\",\r\n      \"walls\": 4,\r\n      \"ids\": \"n1-n86\"\r\n    },\r\n    {\r\n      \"item\": \"stud-to-plate fixings\",\r\n      \"qty\": 440.0,\r\n      \"unit\": \"ea\",\r\n      \"walls\": 4,\r\n      \"ids\": \"f1-f440\"\r\n    },\r\n    {\r\n      \"item\": \"corner studs 90x45\",\r\n      \"qty\": 16.0,\r\n      \"unit\": \"ea\",\r\n      \"walls\": 2,\r\n      \"ids\": \"c1-c16\"\r\n    }\r\n  ],\r\n  \"noCustomerSource\": true\r\n}\r\n",
+          "exit_code": 0,
+          "fixture": "Synthetic-Rectangular-Plan.pdf, no customer source"
+        },
+        "diff_check": {
+          "command": "git diff --check on the exact two source paths",
+          "output": "warning: in the working copy of 'engine/python/xray/wall_framing_protocol.py', CRLF will be replaced by LF the next time Git touches it\r\n",
+          "exit_code": 0
+        }
+      },
+      "proposed_report": "# Wall framing generated-piece reconciliation \u2014 pre-commit report\n\n## Requirement\nKeep generated wall-framing members, their tagged fixings, their quantities, and their stock-order rows in agreement. Do not return a recipe estimate when it disagrees with the generated assembly.\n\n## Change\n`engine/python/xray/wall_framing_protocol.py` now reconciles stud-to-plate fixings against the generated fixing tags across all fixed stud-like members, including corners, junctions, kings, jacks, and cripple studs. It adds explicit counted quantity rows for generated corners, junctions, kings, and jacks, and rejects any fixing-row mismatch. The previous formula covered opening members only and omitted generated corner/junction rows, understating totals and orders.\n\n`engine/python/xray/test_wall_framing_geometry.py` adds regression coverage for corner and junction quantities/IDs, generated fixing totals, order rows, and openings with corner members.\n\n## Evidence\n- `focused-pytest.log`: 11 tests passed, 0 failed.\n- `synthetic-framing-run.log` and `synthetic-framing-summary.json`: the automatic tracer output from the synthetic-only rectangular PDF was converted into four wall runs; framing returned 214 individually tagged parts with reconciled totals and `PASS`.\n- The synthetic run reports 94 studs, 73 linear metres of plates, 86 noggins, 440 fixings, and 16 corner studs. These are recipe/output counts from this synthetic regression, not a claim about a customer project.\n- `diff-check.log`: `git diff --check` exit 0.\n- `source-diff.patch` SHA-256: 576468BD4CE0356C21A00D973887CF089BBDD6FC5BE413B9464852EC5220FA96.\n\n## Scope and limits\nThis is an engine reconciliation checkpoint discovered while preparing the separate SC-04g model-part linking proof. It does not implement or claim model-part linking, does not feed takeoff quantities, and does not complete or check off T-12 or any A\u2013Z requirement. It is not structural engineering, code compliance, or construction certification. No customer drawing was used. No production/native build or deployment is claimed. Commit and push are pending this review.",
+      "limits": [
+        "No customer source used.",
+        "No model-part association or model-derived quantities are claimed.",
+        "T-12 and all A\u2013Z checklist statuses remain unchanged.",
+        "No structural/code certification, full production/native build, or deployment claimed."
+      ]
+    }
+  },
+  "status": "response_received",
+  "approved": true,
+  "response": {
+    "model": "jev-1.13.0",
+    "answers": {
+      "framing_piece_reconciliation": {
+        "type": "choice",
+        "choice": "approve",
+        "confidence": 0.69,
+        "probabilities": {
+          "approve": 0.79,
+          "revise": 0.2,
+          "insufficient_evidence": 0.01
+        }
+      }
+    },
+    "usage": {
+      "input_tokens": 3826,
+      "output_tokens": 51
+    }
+  }
+}

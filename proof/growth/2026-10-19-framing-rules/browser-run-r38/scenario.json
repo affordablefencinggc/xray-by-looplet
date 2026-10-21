@@ -1,0 +1,182 @@
+[
+  [
+    "context",
+    "synthetic"
+  ],
+  [
+    "navigate",
+    "synthetic",
+    "{{ORIGIN}}/"
+  ],
+  [
+    "wait",
+    "synthetic",
+    "document.querySelector('.workbench')?.dataset.hydrationStatus === 'ready'",
+    60000
+  ],
+  [
+    "eval",
+    "synthetic",
+    "(async () => {\nconst { useStudio } = await import(\"/src/studio/store.ts\");\nconst { inspectPlanBytes } = await import(\"/src/studio/documents.ts\");\nconst { boxMesh } = await import(\"/src/studio/traceFraming.ts\");\nawait useStudio.getState().hydratePersistence();\nlocalStorage.setItem(\"xray.framing-defaults.v1\", JSON.stringify({ wallHeightM: 2.7, doubleTopPlate: false, staggerStuds: false, staggerNoggings: false }));\nconst { getFramingDefaults } = await import(\"/src/studio/framingDefaultsStore.ts\");\nconst migrated = getFramingDefaults();\nconst saved = JSON.parse(localStorage.getItem(\"xray.framing-defaults.v2\") || \"{}\");\r\nif (migrated.doubleTopPlate !== true || migrated.staggerStuds !== true || migrated.staggerNoggings !== true || saved.doubleTopPlate !== true || saved.staggerStuds !== true || saved.staggerNoggings !== true || migrated.wallHeightM !== 2.7 || localStorage.getItem(\"xray.framing-defaults.v1\") !== null) {\n  throw Error(\"Legacy framing preferences were not upgraded to the fixed ribbon and both stagger rules\");\n}\nconst bytes = Uint8Array.from(atob(\"JVBERi0xLjcKJYGBgYEKCjEgMCBvYmoKPDwKL1R5cGUgL1BhZ2VzCi9LaWRzIFsgNCAwIFIgXQovQ291bnQgMQo+PgplbmRvYmoKCjIgMCBvYmoKPDwKL1R5cGUgL0NhdGFsb2cKL1BhZ2VzIDEgMCBSCj4+CmVuZG9iagoKMyAwIG9iago8PAovUHJvZHVjZXIgPEZFRkYwMDcwMDA2NDAwNjYwMDJEMDA2QzAwNjkwMDYyMDAyMDAwMjgwMDY4MDA3NDAwNzQwMDcwMDA3MzAwM0EwMDJGMDAyRjAwNjcwMDY5MDA3NDAwNjgwMDc1MDA2MjAwMkUwMDYzMDA2RjAwNkQwMDJGMDA0ODAwNkYwMDcwMDA2NDAwNjkwMDZFMDA2NzAwMkYwMDcwMDA2NDAwNjYwMDJEMDA2QzAwNjkwMDYyMDAyOT4KL01vZERhdGUgKEQ6MjAyNjEwMTgyMDM5MTRaKQovQ3JlYXRvciA8RkVGRjAwNzAwMDY0MDA2NjAwMkQwMDZDMDA2OTAwNjIwMDIwMDAyODAwNjgwMDc0MDA3NDAwNzAwMDczMDAzQTAwMkYwMDJGMDA2NzAwNjkwMDc0MDA2ODAwNzUwMDYyMDAyRTAwNjMwMDZGMDA2RDAwMkYwMDQ4MDA2RjAwNzAwMDY0MDA2OTAwNkUwMDY3MDAyRjAwNzAwMDY0MDA2NjAwMkQwMDZDMDA2OTAwNjIwMDI5PgovQ3JlYXRpb25EYXRlIChEOjIwMjYxMDE4MjAzOTE0WikKPj4KZW5kb2JqCgo0IDAgb2JqCjw8Ci9UeXBlIC9QYWdlCi9QYXJlbnQgMSAwIFIKL1Jlc291cmNlcyA8PAovRm9udCA8PAovSGVsdmV0aWNhLUJvbGQtNzA5ODQ4MDc4OSA1IDAgUgovSGVsdmV0aWNhLUJvbGQtOTc0MjY4MjU2OCA1IDAgUgovSGVsdmV0aWNhLTIwMDA4MDU5ODYgNyAwIFIKPj4KL1hPYmplY3QgPDwKPj4KL0V4dEdTdGF0ZSA8PAo+Pgo+PgovTWVkaWFCb3ggWyAwIDAgNjEyIDc5MiBdCi9Bbm5vdHMgWyBdCi9Db250ZW50cyBbIDYgMCBSIF0KPj4KZW5kb2JqCgo1IDAgb2JqCjw8Ci9UeXBlIC9Gb250Ci9TdWJ0eXBlIC9UeXBlMQovQmFzZUZvbnQgL0hlbHZldGljYS1Cb2xkCi9FbmNvZGluZyAvV2luQW5zaUVuY29kaW5nCj4+CmVuZG9iagoKNiAwIG9iago8PAovRmlsdGVyIC9GbGF0ZURlY29kZQovTGVuZ3RoIDM2Ngo+PgpzdHJlYW0KeJxtUstOwzAQvPsrfEYC1ut92BJComkKBy5AbogDanmqCIEQ/D7jpmp5VJHG3hnvejLJW5gMgQ6SRkABcHx/CIdnd8vPu4+n+e3+5HW52HeqRQp5qTFJHO4DA89DioQnRSnRheLwEo40a5VeRYoosEpm0iSJSUyqFgWtLMrEU3C9zFSwNj1DyeiZyRSHGH0knSTpj+PwHIa90A/hIryNhrkZ5mY47zJcXdgKq5WYaLfhxGvDVq03t85gysXZkmVTgy137Dvr8glTztkyZWKyqcE6+Fnrw6kClbP8UgumupU/1pFxXHvP8fIUfr7C9Q0sLX5aU6I4f9kwDf+XbWmI11gGTbbdENbHcLXNKq/ua1nJn6yYiAppLRbrzpQEAY4pOVJylKbAaviseD9FBtPGOHsFUx08EmyMYu3HHG2ljt3jKfR1lsCMOW9Sh2rQy7q/1eOurrNuM1a3YCbbzB2zoKPObTpwwr9/mG8cO5yMCmVuZHN0cmVhbQplbmRvYmoKCjcgMCBvYmoKPDwKL1R5cGUgL0ZvbnQKL1N1YnR5cGUgL1R5cGUxCi9CYXNlRm9udCAvSGVsdmV0aWNhCi9FbmNvZGluZyAvV2luQW5zaUVuY29kaW5nCj4+CmVuZG9iagoKeHJlZgowIDgKMDAwMDAwMDAwMCA2NTUzNSBmIAowMDAwMDAwMDE2IDAwMDAwIG4gCjAwMDAwMDAwNzYgMDAwMDAgbiAKMDAwMDAwMDEyNiAwMDAwMCBuIAowMDAwMDAwNTk2IDAwMDAwIG4gCjAwMDAwMDA4NTcgMDAwMDAgbiAKMDAwMDAwMDk2MCAwMDAwMCBuIAowMDAwMDAxMzk5IDAwMDAwIG4gCgp0cmFpbGVyCjw8Ci9TaXplIDgKL1Jvb3QgMiAwIFIKL0luZm8gMyAwIFIKPj4KCnN0YXJ0eHJlZgoxNDk3CiUlRU9G\"), c => c.charCodeAt(0));\nconst imported = await inspectPlanBytes({ name: \"Synthetic-Framing-A101.pdf\", bytes, source: \"web\" }, \"2026-10-19T00:00:00.000Z\");\nconst realFetch = window.fetch.bind(window);\nwindow.fetch = async (input, init) => {\n  const url = typeof input === \"string\" ? input : input.url;\n  if (url.endsWith(\"/api/plan-trace\")) {\n    window.__planTraceCalls = (window.__planTraceCalls || 0) + 1;\n    const request = JSON.parse(init.body);\n    const mesh = boxMesh(0, 0, 0, 3.6, 2.4, 0.09);\n    const scene = {\n      schema: \"xray.source-building/v1\",\n      source: { name: request.name, sha256: request.sha256, pageCount: 1 },\n      units: \"m\",\n      coordinateSystem: \"Synthetic plan coordinates in metres; Y up.\",\n      bounds: { min: [0, 0, 0], max: [3.6, 2.4, 0.09] },\n      materials: { wall: { color: \"#d5d0c5\", roughness: 0.8 } },\n      objects: [{\n        id: \"synthetic-wall-01\", category: \"wall\", label: \"Synthetic wall · 3.6 m\",\n        positions: mesh.positions, indices: mesh.indices, material: \"wall\",\n        sourceRefs: [{ page: 1, region: [48, 280, 564, 292], evidenceState: \"traced\", note: \"Synthetic QA wall outline.\" }],\n        evidenceState: \"traced\",\n      }],\n      assumptions: [\"Synthetic QA fixture; no customer drawing or project data.\"],\n      sourceSheets: [{ page: 1, title: \"Synthetic plan page 1\", width: 612, height: 792, role: \"plan\" }],\n      summary: { wallRuns: 1, openings: 0, roofFaces: 0, objects: 1, visibleNamedRooms: 0, method: \"isolated synthetic trace fixture\", status: \"synthetic\" },\n    };\n    return new Response(JSON.stringify({ schema: \"xray.plan-trace-result/v1\", selection: { mode: \"selected\", page: 1, checkedPages: 1, traceablePages: 1, failedPages: 0 }, scene }), { status: 200, headers: { \"Content-Type\": \"application/json\" } });\n  }\n  if (url.endsWith(\"/api/source-geometry\")) {\n    const request = JSON.parse(init.body);\n    return new Response(JSON.stringify({\n      schema: \"xray.source-wireframe/v1\", kind: \"pdf-path-outlines\",\n      authority: \"presentation-only-not-quantities-or-building-reconstruction\",\n      source: { sha256: request.sha256, bytes: bytes.length, pageCount: 1 }, status: \"unsupported\",\n      pages: [{ page: 1, widthPt: 612, heightPt: 792, coordinateSystem: \"display-page-top-left-points\", status: \"unsupported\", pathCount: 0, counts: { objects: 0, paths: 0, segments: 0 }, omissions: {}, paths: [] }],\n    }), { status: 200, headers: { \"Content-Type\": \"application/json\" } });\n  }\n  if (url.endsWith(\"/api/wall-framing\")) {\n    const response = await realFetch(input, init);\n    const result = await response.clone().json();\n    if (!response.ok) throw Error(\"Synthetic wall framing endpoint failed: \" + JSON.stringify(result));\n    const parts = result.walls.flatMap(wall => wall.components);\n    const plates = parts.filter(part => part.kind === \"plate\");\n    const topHeights = [...new Set(plates.filter(part => part.z0M > 1.8).map(part => part.z0M))].sort((a, b) => a - b);\n    const studs = parts.filter(part => part.kind === \"stud\");\n    const nearStudCentres = studs.filter(part => part.face === \"near\").map(part => (part.x0M + part.x1M) / 2);\n    const farStudCentres = studs.filter(part => part.face === \"far\").map(part => (part.x0M + part.x1M) / 2);\n    if (studs.length !== 15 || nearStudCentres.length !== 7 || farStudCentres.length !== 8 || nearStudCentres[1] !== 0.6 || farStudCentres[1] !== 0.3) throw Error(\"Expected two individually tagged stud rows staggered by half a centre: \" + JSON.stringify({ studCount: studs.length, nearStudCentres, farStudCentres }));\n    const noggings = parts.filter(part => part.kind === \"noggin\").sort((a, b) => Number(a.id.slice(1)) - Number(b.id.slice(1)));\n    if (!result.recipe.doubleTopPlate || !result.recipe.staggerStuds || !result.recipe.staggerNoggings) throw Error(\"Python recipe omitted a fixed framing rule\");\n    if (plates.length !== 3 || topHeights.length !== 2) throw Error(\"Expected bottom plate, top plate, and separate ribbon plate geometry: \" + JSON.stringify({ plateCount: plates.length, topHeights }));\n    if (noggings.length !== 13) throw Error(\"Expected thirteen individually counted noggings, got \" + noggings.length);\n    const gap = noggings[0].z0M - noggings[1].z1M;\n    if (Math.abs(gap - result.recipe.studThicknessM) > 1e-9) throw Error(\"Adjacent noggings do not leave the intended visible stagger gap: \" + gap);\n    window.__framingGeometryEvidence = { plateCount: plates.length, topMemberBaseHeights: topHeights, frameDepthM: result.walls[0].frameDepthM, studCount: studs.length, nearStudCentres, farStudCentres, noggingCount: noggings.length, firstUpperBounds: [noggings[0].z0M, noggings[0].z1M], nextLowerBounds: [noggings[1].z0M, noggings[1].z1M], staggerGapM: gap, fixedRules: { ribbonPlate: result.recipe.doubleTopPlate, staggerStuds: result.recipe.staggerStuds, staggerNoggings: result.recipe.staggerNoggings } };\n    return response;\n  }\n  return realFetch(input, init);\n};\nawait useStudio.getState().importPlan(imported);\nuseStudio.getState().setPane(\"model\");\nreturn { name: imported.revision.name, sha256: imported.revision.sha256, bytes: imported.binary.sizeBytes, migratedDefaults: { doubleTopPlate: migrated.doubleTopPlate, staggerStuds: migrated.staggerStuds, staggerNoggings: migrated.staggerNoggings, preservedWallHeightM: migrated.wallHeightM, legacyKeyRemoved: localStorage.getItem(\"xray.framing-defaults.v1\") === null, storedOverrides: localStorage.getItem(\"xray.framing-defaults.v2\") } };\n})()"
+  ],
+  [
+    "eval",
+    "synthetic",
+    "(() => {\n    const button = [...document.querySelectorAll(\"button\")].find(node => node.textContent?.trim() === \"Existing building visualisation\");\n    if (!button) throw Error(\"Model tab for the generated building view is missing\");\n    button.click();\n    return button.textContent.trim();\n  })()"
+  ],
+  [
+    "wait",
+    "synthetic",
+    "!!document.querySelector('[data-testid=live-trace-framing-summary]') && !!document.querySelector('[aria-label=\\\"Generated wall framing 3D model\\\"] canvas')",
+    90000
+  ],
+  [
+    "eval",
+    "synthetic",
+    "(() => {\n    const summary = document.querySelector('[data-testid=\"live-trace-framing-summary\"]')?.textContent ?? \"\";\n    const heading = document.querySelector('[aria-label=\"Generated wall framing 3D model\"] h2')?.textContent ?? \"\";\n    const typeSummary = document.querySelector('[aria-label=\"Generated wall framing 3D model\"] header p')?.textContent ?? \"\";\n    const buttons = [...document.querySelectorAll('[data-testid=\"live-trace-framing\"]')].map(node => node.textContent?.trim());\n    const saved = JSON.parse(localStorage.getItem(\"xray.framing-defaults.v2\") || \"{}\");\n    const canvas = document.querySelector('[aria-label=\"Generated wall framing 3D model\"] canvas');\n    for (const role of [\"Bottom plates\", \"Top plates\", \"Ribbon plates\", \"Studs\", \"Staggered noggings\"]) {\n      if (!typeSummary.includes(role)) throw Error(\"Generated framing model is missing the visible \" + role + \" group\");\n    }\n    if (saved.doubleTopPlate !== true || saved.staggerStuds !== true || saved.staggerNoggings !== true) throw Error(\"Fixed ribbon/stagger rules were not persisted in v2 settings\");\n    if (!summary.includes(\"ribbon plate above the top plate\") || !summary.includes(\"two stud faces staggered by half a centre across an inferred 140 mm plate\") || !summary.includes(\"noggings alternating above and below the row centreline\")) throw Error(\"Framing summary does not confirm the ribbon and stagger rules\");\n    if (!heading.includes(\"Generated wall framing\")) throw Error(\"Generated framing model heading is missing\");\n    if (!canvas) throw Error(\"Generated framing canvas is missing\");\n    const frameGeometry = window.__framingGeometryEvidence;\n    if (!frameGeometry || frameGeometry.plateCount !== 3 || frameGeometry.studCount !== 15 || frameGeometry.nearStudCentres[1] !== 0.6 || frameGeometry.farStudCentres[1] !== 0.3 || frameGeometry.frameDepthM !== 0.14 || frameGeometry.noggingCount !== 13 || frameGeometry.staggerGapM < 0.044) throw Error(\"The live UI did not use the verified ribbon/stagger geometry\");\n    return { heading, summary, typeSummary, buttons, canvas: { width: canvas.width, height: canvas.height }, savedDefaults: saved, frameGeometry };\n  })()"
+  ],
+  [
+    "eval",
+    "synthetic",
+    "(async () => {\n    const { useStudio } = await import(\"/src/studio/store.ts\");\n    const { createSyntheticWalkBuilding } = await import(\"/src/studio/testFixtures/syntheticWalkBuilding.ts\");\n    useStudio.getState().setDesignedBuilding(createSyntheticWalkBuilding());\n    return { syntheticAuthoredModelBound: true };\n  })()"
+  ],
+  [
+    "wait",
+    "synthetic",
+    "!![...document.querySelectorAll(\"button\")].find(button => button.textContent?.trim() === \"Authored design · not measured from PDF\")",
+    15000
+  ],
+  [
+    "eval",
+    "synthetic",
+    "(() => {\n    const button = [...document.querySelectorAll(\"button\")].find(item => item.textContent?.trim() === \"Authored design · not measured from PDF\");\n    if (!button) throw Error(\"Authored-design selector is missing after binding the synthetic design\");\n    button.click();\n    return { selected: button.textContent.trim() };\n  })()"
+  ],
+  [
+    "wait",
+    "synthetic",
+    "document.querySelector(\"[data-testid=saved-model-framing-settings-notice]\")?.textContent?.includes(\"Authored design selected.\") === true",
+    15000
+  ],
+  [
+    "viewport",
+    "synthetic",
+    1280,
+    800
+  ],
+  [
+    "eval",
+    "synthetic",
+    "(() => {\n    const notice = document.querySelector('[data-testid=\"saved-model-framing-settings-notice\"]');\n    const button = [...(notice?.querySelectorAll(\"button\") ?? [])].find(item => item.textContent?.trim() === \"Build from active drawing\");\n    if (!notice || !button) throw Error(\"Saved-model notice or build action is missing on desktop\");\n    const rect = notice.getBoundingClientRect();\n    const control = button.getBoundingClientRect();\n    if (rect.left < 0 || rect.right > innerWidth || document.documentElement.scrollWidth > innerWidth) throw Error(\"Saved-model notice introduces desktop horizontal overflow\");\n    if (control.height < 44) throw Error(\"Build from active drawing is smaller than the 44px interaction target\");\n    notice.scrollIntoView({ block: \"center\", behavior: \"instant\" });\n    return { viewport: { width: innerWidth, height: innerHeight }, notice: notice.textContent.trim(), button: control.toJSON(), horizontalOverflow: false };\n  })()"
+  ],
+  [
+    "screenshot",
+    "synthetic",
+    "saved-model-framing-notice-desktop.png"
+  ],
+  [
+    "viewport",
+    "synthetic",
+    390,
+    844
+  ],
+  [
+    "eval",
+    "synthetic",
+    "(() => {\n    const notice = document.querySelector('[data-testid=\"saved-model-framing-settings-notice\"]');\n    const button = [...(notice?.querySelectorAll(\"button\") ?? [])].find(item => item.textContent?.trim() === \"Build from active drawing\");\n    if (!notice || !button) throw Error(\"Saved-model framing notice or regeneration action is missing\");\n    const noticeRect = notice.getBoundingClientRect();\n    const buttonRect = button.getBoundingClientRect();\n    if (noticeRect.left < 0 || noticeRect.right > innerWidth) throw Error(\"Saved-model notice escapes the mobile viewport\");\n    if (buttonRect.height < 44) throw Error(\"Build from active drawing is smaller than the 44px touch target\");\n    if (document.documentElement.scrollWidth > document.documentElement.clientWidth) throw Error(\"Saved-model notice introduces horizontal page overflow\");\n    notice.scrollIntoView({ block: \"center\", behavior: \"instant\" });\n    return { notice: notice.textContent.trim(), button: buttonRect.toJSON(), viewport: { width: innerWidth, height: innerHeight }, horizontalOverflow: false };\n  })()"
+  ],
+  [
+    "screenshot",
+    "synthetic",
+    "saved-model-framing-notice-mobile.png"
+  ],
+  [
+    "eval",
+    "synthetic",
+    "(() => {\n    const button = [...document.querySelectorAll(\"button\")].find(item => item.textContent?.trim() === \"Build from active drawing\");\n    if (!button) throw Error(\"Build from active drawing action is missing\");\n    button.click();\n    return { action: button.textContent.trim() };\n  })()"
+  ],
+  [
+    "wait",
+    "synthetic",
+    "!!document.querySelector('[data-testid=\"live-trace-framing-summary\"]') && !!document.querySelector('[aria-label=\"Generated wall framing 3D model\"] canvas')",
+    90000
+  ],
+  [
+    "eval",
+    "synthetic",
+    "(() => {\n    const notice = document.querySelector('[data-testid=\"saved-model-framing-settings-notice\"]');\n    const liveButton = [...document.querySelectorAll(\"button\")].find(button => button.textContent?.trim() === \"Current drawing · automatic 3D trace\");\n    const canvas = document.querySelector('[aria-label=\"Generated wall framing 3D model\"] canvas');\n    if (notice) throw Error(\"Saved-model notice did not clear after switching to live drawing generation\");\n    if (liveButton?.getAttribute(\"aria-pressed\") !== \"true\") throw Error(\"Live drawing did not become the selected model source\");\n    if (!canvas) throw Error(\"Live generated framing canvas did not mount after the handoff\");\n    return { selectedSource: liveButton.textContent.trim(), generatedModelReady: true, canvas: { width: canvas.width, height: canvas.height } };\n  })()"
+  ],
+  [
+    "viewport",
+    "synthetic",
+    1440,
+    1000
+  ],
+  [
+    "wait",
+    "synthetic",
+    "!!document.querySelector(\"[data-testid=framing-role-legend]\")",
+    45000
+  ],
+  [
+    "wait",
+    "synthetic",
+    "(() => {\n  const panel = document.querySelector('[aria-label=\"Generated wall framing 3D model\"]');\n  const canvas = panel?.querySelector('canvas');\n  const gl = canvas?.getContext('webgl2') || canvas?.getContext('webgl');\n  if (!gl) return false;\n  const pixels = new Uint8Array(canvas.width * canvas.height * 4);\n  gl.readPixels(0, 0, canvas.width, canvas.height, gl.RGBA, gl.UNSIGNED_BYTE, pixels);\n  let amber = 0;\n  for (let i = 0; i < pixels.length; i += 4) {\n    const r = pixels[i], g = pixels[i + 1], b = pixels[i + 2];\n    if (r > 105 && g > 55 && g < 190 && b < 105 && r > g * 1.25) amber++;\n  }\n  return amber >= 5;\n})()",
+    45000
+  ],
+  [
+    "eval",
+    "synthetic",
+    "(() => {\n  const panel = document.querySelector('[aria-label=\"Generated wall framing 3D model\"]');\n  const legend = document.querySelector('[data-testid=\"framing-role-legend\"]');\n  if (!panel || !legend) throw Error('The settled framing model or its role key is missing');\n  const roles = [...legend.querySelectorAll('li')].map((item) => ({\n    label: item.textContent.trim(),\n    swatch: getComputedStyle(item.querySelector('span[aria-hidden=\"true\"]')).backgroundColor,\n  }));\n  const expected = ['Bottom plate · 1', 'Top plate · 1', 'Ribbon plate · 1', 'Staggered field studs · 15', 'Staggered noggings · 13'];\n  if (roles.map((role) => role.label).join('|') !== expected.join('|')) throw Error('The visible role key has incorrect counts or labels');\n  if (new Set(roles.map((role) => role.swatch)).size !== 5) throw Error('Framing roles do not have five distinct colors');\n  const canvas = panel.querySelector('canvas');\n  const gl = canvas?.getContext('webgl2') || canvas?.getContext('webgl');\n  if (!gl) throw Error('The WebGL framing model is missing');\n  const pixels = new Uint8Array(canvas.width * canvas.height * 4);\n  gl.readPixels(0, 0, canvas.width, canvas.height, gl.RGBA, gl.UNSIGNED_BYTE, pixels);\n  let amber = 0, blue = 0, teal = 0;\n  for (let i = 0; i < pixels.length; i += 4) {\n    const r = pixels[i], g = pixels[i + 1], b = pixels[i + 2];\n    if (r > 105 && g > 55 && g < 190 && b < 105 && r > g * 1.25) amber++;\n    if (b > 80 && g > 50 && r < 125 && b > r * 1.15) blue++;\n    if (g > 80 && g > r * 1.1 && g > b * 0.8 && b > 45) teal++;\n  }\n  if (amber < 5 || blue < 5 || teal < 5) throw Error('Expected framing roles are not visibly colored in the rendered model: ' + JSON.stringify({ amber, blue, teal }));\n  return { roles, framebufferRolePixels: { amber, blue, teal } };\n})()"
+  ],
+  [
+    "viewport",
+    "synthetic",
+    1440,
+    1000
+  ],
+  [
+    "eval",
+    "synthetic",
+    "(() => {\n    const canvas = document.querySelector('[aria-label=\"Generated wall framing 3D model\"] canvas');\n    if (!canvas) throw Error(\"Generated framing canvas is missing\");\n    canvas.scrollIntoView({ block: \"center\", behavior: \"instant\" });\n    return { canvas: canvas.getBoundingClientRect().toJSON(), viewport: { width: innerWidth, height: innerHeight } };\n  })()"
+  ],
+  [
+    "eval",
+    "synthetic",
+    "(async () => {\n  const canvas = document.querySelector('[aria-label=\"Generated wall framing 3D model\"] canvas');\n  if (!canvas) throw Error('Generated wall framing canvas is missing before zoom capture');\n  const rect = canvas.getBoundingClientRect();\n  for (let i = 0; i < 6; i++) {\n    canvas.dispatchEvent(new WheelEvent('wheel', { deltaY: -140, clientX: rect.left + rect.width / 2, clientY: rect.top + rect.height / 2, bubbles: true, cancelable: true }));\n  }\n  await new Promise(resolve => setTimeout(resolve, 700));\n  return { zoomedCanvas: canvas.getBoundingClientRect().toJSON(), wheelSteps: 6 };\n})()"
+  ],
+  [
+    "screenshot",
+    "synthetic",
+    "framing-desktop-zoomed.png"
+  ],
+  [
+    "eval",
+    "synthetic",
+    "(async () => { const before = window.__planTraceCalls || 0; const firstButton = [...document.querySelectorAll(\"button\")].find(node => node.textContent?.trim() === \"Regenerate from current PDF\"); if (!firstButton || firstButton.disabled) throw Error(\"Regenerate control is missing or disabled\"); firstButton.click(); const deadline = Date.now() + 90000; let state = {}; while (Date.now() < deadline) { const button = [...document.querySelectorAll(\"button\")].find(node => node.textContent?.trim() === \"Regenerate from current PDF\"); const summary = document.querySelector(\"[data-testid=live-trace-framing-summary]\"); const canvas = document.querySelector(\"[aria-label=\\\"Generated wall framing 3D model\\\"] canvas\"); const legend = [...document.querySelectorAll(\"[data-testid=framing-role-legend] li\")].map(item => item.textContent.replace(/\\\\s+/g, \" \").trim()); state = { calls: window.__planTraceCalls || 0, hasSummary: !!summary, hasCanvas: !!canvas, legend, buttonDisabled: button?.disabled ?? null }; if (state.calls > before && summary && canvas && legend.join(\"|\") === \"Bottom plate · 1|Top plate · 1|Ribbon plate · 1|Staggered field studs · 15|Staggered noggings · 13\" && button && !button.disabled) return { before, after: state.calls, summary: summary.textContent, legend, buttonEnabledAfter: !button.disabled }; await new Promise(resolve => setTimeout(resolve, 100)); } throw Error(\"Regeneration did not settle with the expected model: \" + JSON.stringify(state)); })()"
+  ],
+  [
+    "screenshot",
+    "synthetic",
+    "framing-desktop-regenerated.png"
+  ],
+  [
+    "viewport",
+    "synthetic",
+    390,
+    844
+  ],
+  [
+    "eval",
+    "synthetic",
+    "(() => {\n  const panel = document.querySelector('[aria-label=\"Generated wall framing 3D model\"]');\n  const legend = document.querySelector('[data-testid=\"framing-role-legend\"]');\n  if (!panel || !legend) throw Error('Mobile framing canvas or role key is missing');\n  const panelBounds = panel.getBoundingClientRect();\n  const legendBounds = legend.getBoundingClientRect();\n  if (legendBounds.width < 160) throw Error('The role key is compressed below a usable width on mobile');\n  if (legendBounds.left < panelBounds.left - 1 || legendBounds.right > panelBounds.right + 1) throw Error('The role key overflows the model panel on mobile');\n  const canvas = panel.querySelector('canvas');\n  canvas?.scrollIntoView({ block: 'center', behavior: 'instant' });\n  return { panel: panelBounds.toJSON(), legend: legendBounds.toJSON(), viewport: { width: innerWidth, height: innerHeight } };\n})()"
+  ],
+  [
+    "screenshot",
+    "synthetic",
+    "framing-mobile.png"
+  ],
+  [
+    "errors",
+    "synthetic"
+  ]
+]

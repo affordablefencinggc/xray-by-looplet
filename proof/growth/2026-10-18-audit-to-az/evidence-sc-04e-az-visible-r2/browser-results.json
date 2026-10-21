@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "method": "raw CDP hot-socket declarative opcode batch; fail-fast; reactive readiness",
+  "host": "Daniels",
+  "startedAt": "2026-10-18T23:26:57.933Z",
+  "completedAt": "2026-10-18T23:26:58.151Z",
+  "node": "v24.19.0",
+  "browserVersion": {
+    "protocolVersion": "1.3",
+    "product": "Chrome/155.0.8059.82",
+    "revision": "@c56fe5daef8be123f68808a4bb705ff378cd2019",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+    "jsVersion": "15.5.35.23"
+  },
+  "sourceHashes": {
+    "fast-cdp.mjs": "8a56dd9bb68c5c101768a02e92a328edb6b1458b16de70eca64153b13352d426",
+    "run-fast-cdp.ps1": "98a5af121aca4178ad0c3637ed95560354f7692da0892cca0530cf48ee78bcf6",
+    "invoke-dans1-fast-cdp.ps1": "29e174494fb34fa4acde2c8b0b8da1e82fd50945a31542f02e52bd2ca21f38e5",
+    "scenario:sc-04e-t01-public-report.json": "88c78f653e2e06978eb6b738062752fd29b3f8fcd12c4579afceabd775601bf3"
+  },
+  "scenarioSha256": "88c78f653e2e06978eb6b738062752fd29b3f8fcd12c4579afceabd775601bf3",
+  "plannedOperations": 6,
+  "completedOperations": 0,
+  "elapsedMs": 217.57090000000002,
+  "verdict": "INFRA_FAILURE",
+  "error": {
+    "name": "InfrastructureFailure",
+    "message": "Navigation must stay on loopback: http://127.0.0.1:8096industry-coverage/index.html"
+  },
+  "browserErrors": [],
+  "expectedCancellations": [],
+  "observedCancellations": [],
+  "screenshots": [
+    {
+      "eventId": "0ccef0f0-8da7-461f-9d34-b311c9cd9332",
+      "context": "default",
+      "targetId": "275081D9E8FC30ABF32EF22B1AC6E037",
+      "file": "failure-op-0-default.png",
+      "bytes": 1925,
+      "sha256": "64ad55ddf3f0c73061aecad4890ab47f0b6d7e62e278b8d17e9546185c24f119"
+    }
+  ],
+  "cleanup": {
+    "attempted": true,
+    "disposed": [
+      "default"
+    ],
+    "errors": []
+  },
+  "receipts": [
+    {
+      "index": 0,
+      "opcode": "open",
+      "context": "http://127.0.0.1:8096industry-coverage/index.html",
+      "elapsedMs": 86.87889999999999,
+      "error": "Navigation must stay on loopback: http://127.0.0.1:8096industry-coverage/index.html"
+    }
+  ],
+  "limitations": [
+    "Browser-level CDP is host authority and is never delegated to untrusted workers.",
+    "This runner proves the supplied loopback scenario only; it does not claim deployment or live-device verification."
+  ]
+}

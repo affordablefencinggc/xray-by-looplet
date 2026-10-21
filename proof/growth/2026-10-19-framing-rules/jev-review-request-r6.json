@@ -1,0 +1,36 @@
+{
+  "model": "jev-latest",
+  "state": {
+    "branch": "codex/automatic-live-plan-trace-20261017",
+    "commit": "f284e06212c9b3bf74e020f4cc3942c54e36397f",
+    "remote_ref": "origin/codex/automatic-live-plan-trace-20261017",
+    "request": "Fix the generated wall frame so the ribbon plate stays visibly separate, the noggings are staggered, and both framing rules persist as defaults without asking the user questions.",
+    "proposed_user_report": "Fixed. The defaults repair from b6c93a1 now saves the ribbon-plate and staggered-nogging rules on first use, and upgrades older saved settings while keeping adjustable values. This latest commit, f284e062 (framing-renderer-solid-role-visibility), fixes the viewer transition that left already-mounted Three.js materials in transparent wireframe mode after switching from plan trace to generated framing. The rendered model now shows the bottom plate, top plate and separate ribbon plate as distinct roles, with staggered noggings and a counted colour key. On the synthetic proof wall it generated 1 bottom plate, 1 top plate, 1 ribbon plate, 7 upright studs and 6 staggered noggings. Staggering applies to noggings; studs stay plumb. Verified with 16 focused tests, typecheck, and a 17-operation browser run with zero browser errors. The WebGL capture contained visible amber, blue and teal role pixels (416, 2,895 and 3,654). The desktop and 390×844 captures are saved under proof/growth/2026-10-19-framing-rules/browser-run-r23/. The user preview remained running and returned HTTP 200. The browser run used a synthetic one-page drawing, so this proves the rule and renderer path but does not validate another project's plan. No production build or deployment was run. This is inferred presentation framing, not engineering, code compliance or a certified takeoff.",
+    "evidence": {
+      "renderer_root_cause_and_fix": "src/studio/SourceModelViewer.tsx updates existing renderer controls when wireframe changes; generated framing members use a stable role palette; the traced wall is a faint ghost behind the frame.",
+      "role_palette_and_test": "src/studio/framingPalette.ts and src/studio/framingPalette.test.ts define and test distinct bottom plate, top plate, ribbon plate and nogging colors.",
+      "persistent_defaults": "src/studio/framingDefaults.ts and its focused tests cover first-use persistence, migration, preservation of adjustable settings, and fixed ribbon/stagger rules.",
+      "focused_tests": "proof/growth/2026-10-19-framing-rules/browser-run-r23/focused-tests.log reports 16 passed and zero failed; exit code file is 0.",
+      "typecheck": "proof/growth/2026-10-19-framing-rules/browser-run-r23/typecheck.log records npm run typecheck with exit code 0.",
+      "browser_results": "proof/growth/2026-10-19-framing-rules/browser-run-r23/browser-results.json reports PASS, 17/17 operations, zero browser errors, saved rule values true, generated counts, mobile key width 333px within a 359px panel, and framebuffer role pixel counts amber 416, blue 2895, teal 3654.",
+      "screenshots": [
+        "proof/growth/2026-10-19-framing-rules/browser-run-r23/framing-desktop.png",
+        "proof/growth/2026-10-19-framing-rules/browser-run-r23/framing-tablet.png"
+      ],
+      "preview": "A request to http://127.0.0.1:8080/ returned HTTP 200; the user's listener was left running.",
+      "history": "f284e06212c9b3bf74e020f4cc3942c54e36397f is HEAD and was pushed to the configured local origin mirror. Previous framing-default commits b6c93a153f96df8353625d783321b0b67cd4bc31 and ccc3b5ef11ee388472a1a81d4086666f13454b04 are ancestors.",
+      "limits": "The browser fixture is synthetic and one-page; no customer plan was used. No production build/deployment was run. The framing is inferred display geometry, not engineering or a certified takeoff."
+    }
+  },
+  "questions": {
+    "final_report": {
+      "type": "choice",
+      "instructions": "Check each statement in the proposed report against the current commit and the supplied evidence. Evaluate whether it accurately explains the lost ribbon plate, the defaults behavior, the renderer correction, the synthetic-only scope and the limits. Choose approve, revise, or insufficient_evidence.",
+      "criteria": {
+        "approve": "Every substantive claim is accurate, relevant, and supported by the current source and evidence.",
+        "revise": "At least one claim is inaccurate, incomplete, or needs more evidence.",
+        "insufficient_evidence": "The supplied evidence cannot establish the proposed report."
+      }
+    }
+  }
+}

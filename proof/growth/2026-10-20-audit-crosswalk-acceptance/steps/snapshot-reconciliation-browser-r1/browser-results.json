@@ -1,0 +1,291 @@
+{
+  "schemaVersion": 1,
+  "method": "raw CDP hot-socket declarative opcode batch; fail-fast; reactive readiness",
+  "host": "Daniels",
+  "startedAt": "2026-10-19T21:16:50.948Z",
+  "completedAt": "2026-10-19T21:16:51.946Z",
+  "node": "v24.19.0",
+  "browserVersion": {
+    "protocolVersion": "1.3",
+    "product": "Chrome/155.0.8059.82",
+    "revision": "@c56fe5daef8be123f68808a4bb705ff378cd2019",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+    "jsVersion": "15.5.35.23"
+  },
+  "sourceCommitSha": "683f24505c940c18110b86d7f3edd73105ce35f4",
+  "origin": "http://127.0.0.1:8093",
+  "sourceTreeClean": false,
+  "sourceHashes": {
+    "fast-cdp.mjs": "76c28120e2b3ff8bb0c3c5fa1bb09c6303f63ee9a1878aa5d0d0875c0e6d9319",
+    "run-fast-cdp.ps1": "75532a226e07f1665fcf9e9c884193badf2f778d553086ab34bd6fdbdbde95dc",
+    "invoke-dans1-fast-cdp.ps1": "29e174494fb34fa4acde2c8b0b8da1e82fd50945a31542f02e52bd2ca21f38e5",
+    "scenario:snapshot-reconciliation-scenario.json": "44f93be39d907b3e9c5ab1f74417c0b43521ecbf20421e1ad8fcfb7a8e7382ea"
+  },
+  "scenarioSha256": "44f93be39d907b3e9c5ab1f74417c0b43521ecbf20421e1ad8fcfb7a8e7382ea",
+  "plannedOperations": 21,
+  "completedOperations": 21,
+  "elapsedMs": 997.0711000000001,
+  "verdict": "PASS",
+  "error": null,
+  "browserErrors": [],
+  "expectedCancellations": [],
+  "observedCancellations": [],
+  "screenshots": [
+    {
+      "eventId": "0160136f-e3fc-4237-b49b-55044e52ff58",
+      "context": "az-reconciliation",
+      "targetId": "461B74ED1DD7A6A65F25444910F79F2D",
+      "file": "screenshots/desktop-default-1280x800.png",
+      "bytes": 73445,
+      "sha256": "29fc194ce0d8aad31676aeff4e1fdafa13b1bdc1b87fb879b2c426cbb817f4d2"
+    },
+    {
+      "eventId": "9b31afcc-10ab-4548-b258-7441cef4f565",
+      "context": "az-reconciliation",
+      "targetId": "461B74ED1DD7A6A65F25444910F79F2D",
+      "file": "screenshots/desktop-verified-filter-1280x800.png",
+      "bytes": 80748,
+      "sha256": "4f0bb677858e4e53c42ab7b79dee616d05229159ddab073c804bffcc524380ce"
+    },
+    {
+      "eventId": "9682365d-ca2e-4fb1-8a72-486fac1f4d29",
+      "context": "az-reconciliation",
+      "targetId": "461B74ED1DD7A6A65F25444910F79F2D",
+      "file": "screenshots/tablet-default-1024x768.png",
+      "bytes": 76522,
+      "sha256": "cd42d3866060ea41ca48ad95a012867fda6fef263a4dbf43cba91f63e68788cc"
+    }
+  ],
+  "cleanup": {
+    "attempted": true,
+    "disposed": [
+      "az-reconciliation"
+    ],
+    "errors": []
+  },
+  "receipts": [
+    {
+      "index": 0,
+      "opcode": "context",
+      "context": "az-reconciliation",
+      "elapsedMs": 124.66959999999999,
+      "value": {
+        "created": "az-reconciliation",
+        "targetId": "461B74ED1DD7A6A65F25444910F79F2D"
+      }
+    },
+    {
+      "index": 1,
+      "opcode": "viewport",
+      "context": "az-reconciliation",
+      "elapsedMs": 2.671500000000009,
+      "value": {
+        "width": 1280,
+        "height": 800,
+        "deviceScaleFactor": 1,
+        "mobile": false
+      }
+    },
+    {
+      "index": 2,
+      "opcode": "navigate",
+      "context": "az-reconciliation",
+      "elapsedMs": 17.6747,
+      "value": {
+        "frameId": "461B74ED1DD7A6A65F25444910F79F2D",
+        "url": "http://127.0.0.1:8093/industry-coverage/index.html"
+      }
+    },
+    {
+      "index": 3,
+      "opcode": "wait",
+      "context": "az-reconciliation",
+      "elapsedMs": 223.2279,
+      "value": true
+    },
+    {
+      "index": 4,
+      "opcode": "assert",
+      "context": "az-reconciliation",
+      "elapsedMs": 22.21569999999997,
+      "value": true
+    },
+    {
+      "index": 5,
+      "opcode": "screenshot",
+      "context": "az-reconciliation",
+      "elapsedMs": 98.72389999999996,
+      "value": {
+        "eventId": "0160136f-e3fc-4237-b49b-55044e52ff58",
+        "context": "az-reconciliation",
+        "targetId": "461B74ED1DD7A6A65F25444910F79F2D",
+        "file": "screenshots/desktop-default-1280x800.png",
+        "bytes": 73445,
+        "sha256": "29fc194ce0d8aad31676aeff4e1fdafa13b1bdc1b87fb879b2c426cbb817f4d2"
+      }
+    },
+    {
+      "index": 6,
+      "opcode": "fill",
+      "context": "az-reconciliation",
+      "elapsedMs": 8.28430000000003,
+      "value": {
+        "selector": "#search",
+        "value": "A-01",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 7,
+      "opcode": "assert",
+      "context": "az-reconciliation",
+      "elapsedMs": 12.399799999999914,
+      "value": true
+    },
+    {
+      "index": 8,
+      "opcode": "fill",
+      "context": "az-reconciliation",
+      "elapsedMs": 2.269600000000082,
+      "value": {
+        "selector": "#search",
+        "value": "",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 9,
+      "opcode": "select",
+      "context": "az-reconciliation",
+      "elapsedMs": 55.245000000000005,
+      "value": {
+        "selector": "#industry",
+        "value": "IND-39",
+        "tagName": "select",
+        "action": "select"
+      }
+    },
+    {
+      "index": 10,
+      "opcode": "assert",
+      "context": "az-reconciliation",
+      "elapsedMs": 28.15109999999993,
+      "value": true
+    },
+    {
+      "index": 11,
+      "opcode": "select",
+      "context": "az-reconciliation",
+      "elapsedMs": 4.498399999999947,
+      "value": {
+        "selector": "#industry",
+        "value": "",
+        "tagName": "select",
+        "action": "select"
+      }
+    },
+    {
+      "index": 12,
+      "opcode": "select",
+      "context": "az-reconciliation",
+      "elapsedMs": 23.220000000000027,
+      "value": {
+        "selector": "#status",
+        "value": "verified",
+        "tagName": "select",
+        "action": "select"
+      }
+    },
+    {
+      "index": 13,
+      "opcode": "assert",
+      "context": "az-reconciliation",
+      "elapsedMs": 27.06829999999991,
+      "value": true
+    },
+    {
+      "index": 14,
+      "opcode": "screenshot",
+      "context": "az-reconciliation",
+      "elapsedMs": 71.1499,
+      "value": {
+        "eventId": "9b31afcc-10ab-4548-b258-7441cef4f565",
+        "context": "az-reconciliation",
+        "targetId": "461B74ED1DD7A6A65F25444910F79F2D",
+        "file": "screenshots/desktop-verified-filter-1280x800.png",
+        "bytes": 80748,
+        "sha256": "4f0bb677858e4e53c42ab7b79dee616d05229159ddab073c804bffcc524380ce"
+      }
+    },
+    {
+      "index": 15,
+      "opcode": "click-selector",
+      "context": "az-reconciliation",
+      "elapsedMs": 40.73879999999997,
+      "value": {
+        "selector": "#reset",
+        "count": 1,
+        "x": 1208,
+        "y": 400,
+        "label": "Reset",
+        "tagName": "button",
+        "method": "Input.dispatchMouseEvent"
+      }
+    },
+    {
+      "index": 16,
+      "opcode": "assert",
+      "context": "az-reconciliation",
+      "elapsedMs": 22.346599999999967,
+      "value": true
+    },
+    {
+      "index": 17,
+      "opcode": "viewport",
+      "context": "az-reconciliation",
+      "elapsedMs": 41.224000000000046,
+      "value": {
+        "width": 1024,
+        "height": 768,
+        "deviceScaleFactor": 1,
+        "mobile": false
+      }
+    },
+    {
+      "index": 18,
+      "opcode": "assert",
+      "context": "az-reconciliation",
+      "elapsedMs": 0.7540000000000191,
+      "value": true
+    },
+    {
+      "index": 19,
+      "opcode": "screenshot",
+      "context": "az-reconciliation",
+      "elapsedMs": 100.57579999999996,
+      "value": {
+        "eventId": "9682365d-ca2e-4fb1-8a72-486fac1f4d29",
+        "context": "az-reconciliation",
+        "targetId": "461B74ED1DD7A6A65F25444910F79F2D",
+        "file": "screenshots/tablet-default-1024x768.png",
+        "bytes": 76522,
+        "sha256": "cd42d3866060ea41ca48ad95a012867fda6fef263a4dbf43cba91f63e68788cc"
+      }
+    },
+    {
+      "index": 20,
+      "opcode": "errors",
+      "context": "az-reconciliation",
+      "elapsedMs": 0.024900000000002365,
+      "value": {
+        "count": 0
+      }
+    }
+  ],
+  "limitations": [
+    "Browser-level CDP is host authority and is never delegated to untrusted workers.",
+    "This runner proves the supplied loopback scenario only; it does not claim deployment or live-device verification."
+  ]
+}

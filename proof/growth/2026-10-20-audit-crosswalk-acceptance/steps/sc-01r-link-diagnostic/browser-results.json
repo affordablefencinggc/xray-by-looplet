@@ -1,0 +1,140 @@
+{
+  "schemaVersion": 1,
+  "method": "raw CDP hot-socket declarative opcode batch; fail-fast; reactive readiness",
+  "host": "Daniels",
+  "startedAt": "2026-10-20T03:08:36.709Z",
+  "completedAt": "2026-10-20T03:08:37.480Z",
+  "node": "v24.19.0",
+  "browserVersion": {
+    "protocolVersion": "1.3",
+    "product": "Chrome/155.0.8059.82",
+    "revision": "@c56fe5daef8be123f68808a4bb705ff378cd2019",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+    "jsVersion": "15.5.35.23"
+  },
+  "sourceCommitSha": "4794ec7266cad12cfb38dfc0b34c1f5483291f3d",
+  "origin": "http://127.0.0.1:8091",
+  "sourceTreeClean": false,
+  "sourceHashes": {
+    "fast-cdp.mjs": "76c28120e2b3ff8bb0c3c5fa1bb09c6303f63ee9a1878aa5d0d0875c0e6d9319",
+    "run-fast-cdp.ps1": "75532a226e07f1665fcf9e9c884193badf2f778d553086ab34bd6fdbdbde95dc",
+    "invoke-dans1-fast-cdp.ps1": "29e174494fb34fa4acde2c8b0b8da1e82fd50945a31542f02e52bd2ca21f38e5",
+    "scenario:sc-01r-link-diagnostic.json": "d14f054c4d854154a970b77e6f61e82695c32f9ede50c1725ee7c1b21ae3d787"
+  },
+  "scenarioSha256": "d14f054c4d854154a970b77e6f61e82695c32f9ede50c1725ee7c1b21ae3d787",
+  "plannedOperations": 7,
+  "completedOperations": 7,
+  "elapsedMs": 768.7592999999999,
+  "verdict": "PASS",
+  "error": null,
+  "browserErrors": [],
+  "expectedCancellations": [],
+  "observedCancellations": [],
+  "screenshots": [
+    {
+      "eventId": "808f7ff4-016c-4b7c-964a-4d9b89d4f7a0",
+      "context": "diagnostic",
+      "targetId": "E41265A75F70D7685A79D82B483165C1",
+      "file": "screenshots/after-link-diagnostic.png",
+      "bytes": 52886,
+      "sha256": "ea1062a98b4bbce794c74b97de802705b3722186840ef680b9e1a74e5282da4b"
+    }
+  ],
+  "cleanup": {
+    "attempted": true,
+    "disposed": [
+      "diagnostic"
+    ],
+    "errors": []
+  },
+  "receipts": [
+    {
+      "index": 0,
+      "opcode": "context",
+      "context": "diagnostic",
+      "elapsedMs": 169.0598,
+      "value": {
+        "created": "diagnostic",
+        "targetId": "E41265A75F70D7685A79D82B483165C1"
+      }
+    },
+    {
+      "index": 1,
+      "opcode": "navigate",
+      "context": "diagnostic",
+      "elapsedMs": 19.608299999999986,
+      "value": {
+        "frameId": "E41265A75F70D7685A79D82B483165C1",
+        "url": "http://127.0.0.1:8091/industry-coverage/index.html"
+      }
+    },
+    {
+      "index": 2,
+      "opcode": "wait",
+      "context": "diagnostic",
+      "elapsedMs": 236.62219999999996,
+      "value": true
+    },
+    {
+      "index": 3,
+      "opcode": "click-selector",
+      "context": "diagnostic",
+      "elapsedMs": 87.67820000000006,
+      "value": {
+        "selector": ".audit-alignment details summary",
+        "count": 1,
+        "x": 375,
+        "y": 214,
+        "label": "54 actionable findings · 5 observed strengths · 110 audit references · 72 direct A–Z links · 360 related A–Z links · 0 direct extension links · 3 related extension links · 66 uncovered acceptance gaps",
+        "tagName": "summary",
+        "method": "Input.dispatchMouseEvent"
+      }
+    },
+    {
+      "index": 4,
+      "opcode": "eval",
+      "context": "diagnostic",
+      "elapsedMs": 42.705400000000054,
+      "value": {
+        "before": {
+          "selectorPresent": true,
+          "visible": 375,
+          "hash": ""
+        },
+        "afterHash": "#requirement-D-09",
+        "afterVisible": 375,
+        "results": "Showing 375 of 375 A–Z requirements · 10 checked with full acceptance evidence · 187 marked Post-V1 backlog.",
+        "targetHidden": false,
+        "href": "http://127.0.0.1:8091/industry-coverage/index.html#requirement-D-09",
+        "html": "<article id=\"requirement-D-09\" class=\"requirement\" data-state=\"verified\" data-checked=\"true\" data-deferred=\"false\" data-search=\"d-09 drawing revisions and supersession old revision remains retrievable and visibly superse"
+      }
+    },
+    {
+      "index": 5,
+      "opcode": "screenshot",
+      "context": "diagnostic",
+      "elapsedMs": 115.73039999999992,
+      "value": {
+        "eventId": "808f7ff4-016c-4b7c-964a-4d9b89d4f7a0",
+        "context": "diagnostic",
+        "targetId": "E41265A75F70D7685A79D82B483165C1",
+        "file": "screenshots/after-link-diagnostic.png",
+        "bytes": 52886,
+        "sha256": "ea1062a98b4bbce794c74b97de802705b3722186840ef680b9e1a74e5282da4b"
+      }
+    },
+    {
+      "index": 6,
+      "opcode": "errors",
+      "context": null,
+      "elapsedMs": 0.012300000000095679,
+      "value": {
+        "count": 0
+      }
+    }
+  ],
+  "limitations": [
+    "Browser-level CDP is host authority and is never delegated to untrusted workers.",
+    "This runner proves the supplied loopback scenario only; it does not claim deployment or live-device verification."
+  ]
+}

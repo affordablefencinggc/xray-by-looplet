@@ -1,0 +1,117 @@
+{
+  "utc": "2026-10-18T23:31:22.934440+00:00",
+  "request_sha256": "17d5466e05d132c6bb1b5214939bb2c88804b01e35996ebbc748e7f7038fa8f3",
+  "request": {
+    "model": "jev-latest",
+    "questions": {
+      "accuracy": {
+        "type": "choice",
+        "criteria": {
+          "approve": "The proposed response makes only claims supported by the cited commit and evidence.",
+          "revise": "The proposed response contains an inaccurate or materially unsupported claim.",
+          "insufficient_evidence": "The supplied evidence is not enough to assess accuracy."
+        },
+        "instructions": "Review the exact proposed response and evidence for accuracy. Choose exactly one criterion key."
+      },
+      "coverage": {
+        "type": "choice",
+        "criteria": {
+          "approve": "The response addresses the request to commit each completed topic and clearly identifies this topic's commit.",
+          "revise": "The response omits or misstates an important part of the request or completed topic.",
+          "insufficient_evidence": "The supplied evidence is not enough to assess coverage."
+        },
+        "instructions": "Review whether the exact response is complete and actionable for the user's request. Choose exactly one criterion key."
+      },
+      "evidence": {
+        "type": "choice",
+        "criteria": {
+          "approve": "The test, build, browser, checklist and limit statements match the supplied evidence, and synthetic web proof is not overstated as native or production deployment proof.",
+          "revise": "Any verification claim, limitation or outcome is misleading or mismatched to the evidence.",
+          "insufficient_evidence": "The supplied evidence is not enough to verify the claims."
+        },
+        "instructions": "Check the exact verification claims against the reported results and evidence references. Choose exactly one criterion key."
+      },
+      "privacy": {
+        "type": "choice",
+        "criteria": {
+          "approve": "The response and supplied evidence contain no customer drawing or unnecessary private information.",
+          "revise": "The response or evidence exposes private customer material or unnecessary personal data.",
+          "insufficient_evidence": "The supplied evidence is not enough to assess privacy."
+        },
+        "instructions": "Review the content for privacy and scope. The fixture and browser journey are synthetic. Choose exactly one criterion key."
+      }
+    },
+    "state": {
+      "proposed_response": "Understood. I\u2019ll commit each completed topic as its own checkpoint. This topic is committed locally:\n\n- Commit: `a70954ea9e966a82f7389d0e96a1e051cbe4b08e` (`per-sheet-rotation-calibration`) on `codex/automatic-live-plan-trace-20261017`.\n- Imported PDF pages can be rotated in quarter turns before calibration. Each page retains its own orientation; the source PDF bytes and hash stay unchanged. Rotation locks once calibration or geometry evidence exists. T-01 is checked in the A\u2013Z list.\n- Verification: 37/37 calibration tests, 22/22 A\u2013Z tests, typecheck and production build passed; the synthetic two-page browser journey passed 46/46 operations with zero browser errors; the public A\u2013Z report check passed 6/6 operations and visibly shows T-01 checked/verified. The known 4.00 m source line measured 3.999999279 m. The existing preview returned HTTP 200.\n- Evidence: [SC-04e proof](/C:/repos/xray-engine/proof/growth/2026-10-18-audit-to-az/steps/SC-04e.md), [calibration screenshot](/C:/repos/xray-engine/proof/growth/2026-10-18-audit-to-az/evidence-sc-04e-browser-r2/06-known-dimension-measured-after-reload.png), and [A\u2013Z screenshot](/C:/repos/xray-engine/proof/growth/2026-10-18-audit-to-az/evidence-sc-04e-az-visible-r3/t01-verified-in-public-a-z.png).\n\nThis is synthetic Windows/Chrome web proof. Real scanned drawing coverage, packaged Tauri behavior and production deployment remain unverified. Other worktree changes were left out of this commit.\n\n[Jev review receipt](/C:/repos/xray-engine/proof/growth/2026-10-18-audit-to-az/evidence-sc-04e-rotation-final-r2/jev-review-receipt.json)",
+      "evidence": {
+        "branch": "codex/automatic-live-plan-trace-20261017",
+        "commit": "a70954ea9e966a82f7389d0e96a1e051cbe4b08e",
+        "commit_subject": "per-sheet-rotation-calibration",
+        "committed_paths": 60,
+        "feature_summary": "Per-sheet persisted quarter-turn PDF view, candidate and measurement orientation binding, source identity preservation, and rotation lockout after calibration or drawing evidence. T-01 checklist row checked and A\u2013Z generated output updated.",
+        "focused_tests": "37 passed, 0 failed, 0 skipped; proof/growth/2026-10-18-audit-to-az/evidence-sc-04e-rotation-final-r2/focused-tests.log",
+        "az_tests": "22 passed, 0 failed, 0 skipped; proof/growth/2026-10-18-audit-to-az/evidence-sc-04e-rotation-final-r2/az-tests.log",
+        "typecheck_and_build": "npm run typecheck exit 0 and npm run build exit 0; logs in proof/growth/2026-10-18-audit-to-az/evidence-sc-04e-rotation-final-r2/",
+        "rotation_browser": "PASS 46/46 operations, 0 browser errors; synthetic two-page PDF; page 1 at 90 degrees with locked calibration, page 2 remains at 0 degrees; reload retained source ID/hash; a known 4.00 m source line measured 3.999999279 m. proof/growth/2026-10-18-audit-to-az/evidence-sc-04e-browser-r2/browser-results.json",
+        "public_checklist_browser": "PASS 6/6 operations, 0 browser errors; T-01 row queried as checked=true and state=true; screenshot visually inspected at proof/growth/2026-10-18-audit-to-az/evidence-sc-04e-az-visible-r3/t01-verified-in-public-a-z.png",
+        "preview": "The existing development preview remained running; industry-coverage/index.html returned HTTP 200.",
+        "limits": [
+          "Only a generated synthetic PDF was used; no customer drawing or customer geometry was involved.",
+          "The browser acceptance is Windows/Chrome web-only; it does not verify real scanned/cropped plans, packaged Tauri behavior or production deployment."
+        ],
+        "remaining_scope": "Other pre-existing working-tree changes, including ledger changes and an unrelated U-13 checklist hunk, were not included in the commit."
+      }
+    }
+  },
+  "status": "response_received",
+  "approved": true,
+  "response": {
+    "model": "jev-1.13.0",
+    "answers": {
+      "accuracy": {
+        "type": "choice",
+        "choice": "approve",
+        "confidence": 0.76,
+        "probabilities": {
+          "approve": 0.84,
+          "revise": 0.15,
+          "insufficient_evidence": 0.01
+        }
+      },
+      "coverage": {
+        "type": "choice",
+        "choice": "approve",
+        "confidence": 0.98,
+        "probabilities": {
+          "approve": 0.99,
+          "revise": 0.01,
+          "insufficient_evidence": 0.0
+        }
+      },
+      "evidence": {
+        "type": "choice",
+        "choice": "approve",
+        "confidence": 0.85,
+        "probabilities": {
+          "approve": 0.9,
+          "revise": 0.09,
+          "insufficient_evidence": 0.01
+        }
+      },
+      "privacy": {
+        "type": "choice",
+        "choice": "approve",
+        "confidence": 0.82,
+        "probabilities": {
+          "approve": 0.88,
+          "revise": 0.12,
+          "insufficient_evidence": 0.0
+        }
+      }
+    },
+    "usage": {
+      "input_tokens": 1926,
+      "output_tokens": 173
+    }
+  }
+}

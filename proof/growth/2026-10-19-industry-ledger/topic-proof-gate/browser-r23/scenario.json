@@ -1,0 +1,37 @@
+[
+  [
+    "context",
+    "default"
+  ],
+  [
+    "viewport",
+    "default",
+    1600,
+    1000
+  ],
+  [
+    "navigate",
+    "default",
+    "http://127.0.0.1:8083/industry-coverage/index.html"
+  ],
+  [
+    "wait",
+    "default",
+    "document.querySelectorAll('.requirement').length===376&&!!document.getElementById('industry')",
+    20000
+  ],
+  [
+    "eval",
+    "default",
+    "(async()=>{const industry=document.getElementById('industry');industry.value='IND-69';industry.dispatchEvent(new Event('change',{bubbles:true}));const topic=document.querySelector('.workflow-topic[data-topic-id=\\\"RBL.TOP.009\\\"]');topic.querySelector(':scope > summary').click();const link=[...topic.querySelectorAll('.mapping-links a')].find(a=>a.hash==='#requirement-J-14');link.click();await new Promise(resolve=>requestAnimationFrame(resolve));const target=document.getElementById('requirement-J-14');const rect=target.getBoundingClientRect();return {selectedIndustry:industry.value,topicOpen:topic.open,linkHref:link.getAttribute('href'),hash:location.hash,targetId:target.id,targetHidden:target.classList.contains('hidden'),targetRect:{top:rect.top,bottom:rect.bottom,width:rect.width,height:rect.height},innerHeight,scrollY,documentScrollWidth:document.documentElement.scrollWidth,classes:target.className,text:target.textContent.slice(0,80)}})()"
+  ],
+  [
+    "screenshot",
+    "default",
+    "diagnose-rbl-j14.png"
+  ],
+  [
+    "errors",
+    "default"
+  ]
+]

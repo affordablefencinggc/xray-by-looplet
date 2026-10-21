@@ -1,0 +1,259 @@
+{
+  "schemaVersion": 1,
+  "method": "raw CDP hot-socket declarative opcode batch; fail-fast; reactive readiness",
+  "host": "Daniels",
+  "startedAt": "2026-10-18T21:10:24.852Z",
+  "completedAt": "2026-10-18T21:10:26.360Z",
+  "node": "v24.19.0",
+  "browserVersion": {
+    "protocolVersion": "1.3",
+    "product": "Chrome/155.0.8059.82",
+    "revision": "@c56fe5daef8be123f68808a4bb705ff378cd2019",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+    "jsVersion": "15.5.35.23"
+  },
+  "sourceHashes": {
+    "fast-cdp.mjs": "8a56dd9bb68c5c101768a02e92a328edb6b1458b16de70eca64153b13352d426",
+    "run-fast-cdp.ps1": "98a5af121aca4178ad0c3637ed95560354f7692da0892cca0530cf48ee78bcf6",
+    "invoke-dans1-fast-cdp.ps1": "29e174494fb34fa4acde2c8b0b8da1e82fd50945a31542f02e52bd2ca21f38e5",
+    "scenario:scenario-fr04-diagnostic.json": "f7558366376c586a81323e40e3272d726ea6a5888cbc9d06bcdd01a671125920"
+  },
+  "scenarioSha256": "f7558366376c586a81323e40e3272d726ea6a5888cbc9d06bcdd01a671125920",
+  "plannedOperations": 15,
+  "completedOperations": 15,
+  "elapsedMs": 1506.7675,
+  "verdict": "PASS",
+  "error": null,
+  "browserErrors": [],
+  "expectedCancellations": [],
+  "observedCancellations": [],
+  "screenshots": [
+    {
+      "eventId": "889d305b-8157-4f2c-b07f-3ec84c4af4eb",
+      "context": "synthetic",
+      "targetId": "456A4F5BAD9818F74DD0C6E064C483BF",
+      "file": "framing-desktop.png",
+      "bytes": 129542,
+      "sha256": "51c3be4237ba970cebdd82fb960b8d967c2d164c24aa6317153cc0de67d5fc5d"
+    },
+    {
+      "eventId": "c4a077c5-0b08-4620-af60-1de6cde97c82",
+      "context": "synthetic",
+      "targetId": "456A4F5BAD9818F74DD0C6E064C483BF",
+      "file": "framing-tablet.png",
+      "bytes": 66355,
+      "sha256": "b475781fa3c6b144126540939e9096075474099ac5a1079ccb3cad0615c930c1"
+    }
+  ],
+  "cleanup": {
+    "attempted": true,
+    "disposed": [
+      "synthetic",
+      "default"
+    ],
+    "errors": []
+  },
+  "receipts": [
+    {
+      "index": 0,
+      "opcode": "context",
+      "context": "synthetic",
+      "elapsedMs": 59.896100000000004,
+      "value": {
+        "created": "synthetic",
+        "targetId": "456A4F5BAD9818F74DD0C6E064C483BF"
+      }
+    },
+    {
+      "index": 1,
+      "opcode": "navigate",
+      "context": "synthetic",
+      "elapsedMs": 9.322100000000006,
+      "value": {
+        "frameId": "456A4F5BAD9818F74DD0C6E064C483BF",
+        "url": "http://127.0.0.1:8080/"
+      }
+    },
+    {
+      "index": 2,
+      "opcode": "wait",
+      "context": "synthetic",
+      "elapsedMs": 637.4483,
+      "value": true
+    },
+    {
+      "index": 3,
+      "opcode": "eval",
+      "context": "synthetic",
+      "elapsedMs": 61.45519999999999,
+      "value": {
+        "name": "Synthetic-Framing-A101.pdf",
+        "sha256": "6fe24e0b0a20ef2b6593eee704e3f24199f45c78af9371c90cbd27b7a2bc93e3",
+        "bytes": 1734,
+        "migratedDefaults": {
+          "doubleTopPlate": true,
+          "staggerNoggings": true,
+          "preservedWallHeightM": 2.7,
+          "legacyKeyRemoved": true,
+          "storedOverrides": "{\"wallHeightM\":2.7,\"doubleTopPlate\":true,\"staggerNoggings\":true}"
+        }
+      }
+    },
+    {
+      "index": 4,
+      "opcode": "eval",
+      "context": "synthetic",
+      "elapsedMs": 7.685100000000034,
+      "value": "Existing building visualisation"
+    },
+    {
+      "index": 5,
+      "opcode": "wait",
+      "context": "synthetic",
+      "elapsedMs": 372.0245000000001,
+      "value": true
+    },
+    {
+      "index": 6,
+      "opcode": "eval",
+      "context": "synthetic",
+      "elapsedMs": 9.794300000000021,
+      "value": {
+        "heading": "Generated wall framing · 17 parts",
+        "summary": "16 individually tagged timber parts · a separate ribbon plate above the top plate, with noggings alternating above and below the row centreline, applied from saved framing defaults. Inferred presentation geometry; not an engineered design or takeoff.",
+        "typeSummary": "Bottom plates 1 · Staggered noggings 6 · Ribbon plates 1 · Studs 7 · Top plates 1 · wall 1",
+        "buttons": [
+          "Framing · 16 parts"
+        ],
+        "canvas": {
+          "width": 747,
+          "height": 320
+        },
+        "savedDefaults": {
+          "wallHeightM": 2.7,
+          "doubleTopPlate": true,
+          "staggerNoggings": true
+        }
+      }
+    },
+    {
+      "index": 7,
+      "opcode": "eval",
+      "context": "(() => {\n  const panel = document.querySelector('[aria-label=\"Generated wall framing 3D model\"]');\n  return {\n    panel: Boolean(panel),\n    headings: [...document.querySelectorAll('h2')].map(node => node.textContent.trim()).filter(Boolean),\n    legends: [...document.querySelectorAll('[data-testid=\"framing-role-legend\"]')].map(node => node.outerHTML),\n    sectionLabels: [...document.querySelectorAll('section[aria-label]')].map(node => node.getAttribute('aria-label')),\n    modelText: panel?.textContent.slice(0, 600),\n  };\n})()",
+      "elapsedMs": 65.06680000000006,
+      "value": {
+        "panel": false,
+        "headings": [],
+        "legends": [],
+        "sectionLabels": []
+      }
+    },
+    {
+      "index": 8,
+      "opcode": "viewport",
+      "context": "synthetic",
+      "elapsedMs": 8.05009999999993,
+      "value": {
+        "width": 1440,
+        "height": 1000,
+        "deviceScaleFactor": 1
+      }
+    },
+    {
+      "index": 9,
+      "opcode": "eval",
+      "context": "synthetic",
+      "elapsedMs": 4.675599999999804,
+      "value": {
+        "canvas": {
+          "x": 1,
+          "y": 522.796875,
+          "width": 1438,
+          "height": 320,
+          "top": 522.796875,
+          "right": 1439,
+          "bottom": 842.796875,
+          "left": 1
+        },
+        "viewport": {
+          "width": 1440,
+          "height": 1000
+        }
+      }
+    },
+    {
+      "index": 10,
+      "opcode": "screenshot",
+      "context": "synthetic",
+      "elapsedMs": 98.11510000000021,
+      "value": {
+        "eventId": "889d305b-8157-4f2c-b07f-3ec84c4af4eb",
+        "context": "synthetic",
+        "targetId": "456A4F5BAD9818F74DD0C6E064C483BF",
+        "file": "framing-desktop.png",
+        "bytes": 129542,
+        "sha256": "51c3be4237ba970cebdd82fb960b8d967c2d164c24aa6317153cc0de67d5fc5d"
+      }
+    },
+    {
+      "index": 11,
+      "opcode": "viewport",
+      "context": "synthetic",
+      "elapsedMs": 5.994300000000067,
+      "value": {
+        "width": 390,
+        "height": 844,
+        "deviceScaleFactor": 1
+      }
+    },
+    {
+      "index": 12,
+      "opcode": "eval",
+      "context": "synthetic",
+      "elapsedMs": 0.5016000000000531,
+      "value": {
+        "canvas": {
+          "x": 9,
+          "y": 429.78125,
+          "width": 1438,
+          "height": 320,
+          "top": 429.78125,
+          "right": 1447,
+          "bottom": 749.78125,
+          "left": 9
+        },
+        "viewport": {
+          "width": 390,
+          "height": 844
+        }
+      }
+    },
+    {
+      "index": 13,
+      "opcode": "screenshot",
+      "context": "synthetic",
+      "elapsedMs": 55.634199999999964,
+      "value": {
+        "eventId": "c4a077c5-0b08-4620-af60-1de6cde97c82",
+        "context": "synthetic",
+        "targetId": "456A4F5BAD9818F74DD0C6E064C483BF",
+        "file": "framing-tablet.png",
+        "bytes": 66355,
+        "sha256": "b475781fa3c6b144126540939e9096075474099ac5a1079ccb3cad0615c930c1"
+      }
+    },
+    {
+      "index": 14,
+      "opcode": "errors",
+      "context": "synthetic",
+      "elapsedMs": 0.016299999999773718,
+      "value": {
+        "count": 0
+      }
+    }
+  ],
+  "limitations": [
+    "Browser-level CDP is host authority and is never delegated to untrusted workers.",
+    "This runner proves the supplied loopback scenario only; it does not claim deployment or live-device verification."
+  ]
+}

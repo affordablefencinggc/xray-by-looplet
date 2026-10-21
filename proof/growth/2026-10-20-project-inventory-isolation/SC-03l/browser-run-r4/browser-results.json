@@ -1,0 +1,213 @@
+{
+  "schemaVersion": 1,
+  "method": "raw CDP hot-socket declarative opcode batch; fail-fast; reactive readiness",
+  "host": "Daniels",
+  "startedAt": "2026-10-19T20:13:19.460Z",
+  "completedAt": "2026-10-19T20:13:24.870Z",
+  "node": "v24.19.0",
+  "browserVersion": {
+    "protocolVersion": "1.3",
+    "product": "Chrome/155.0.8059.82",
+    "revision": "@c56fe5daef8be123f68808a4bb705ff378cd2019",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+    "jsVersion": "15.5.35.23"
+  },
+  "sourceCommitSha": "8b39f7c2e74c26d32f3d2f65da34d36c645f4c89",
+  "origin": "http://127.0.0.1:8084",
+  "sourceTreeClean": false,
+  "sourceHashes": {
+    "fast-cdp.mjs": "76c28120e2b3ff8bb0c3c5fa1bb09c6303f63ee9a1878aa5d0d0875c0e6d9319",
+    "run-fast-cdp.ps1": "75532a226e07f1665fcf9e9c884193badf2f778d553086ab34bd6fdbdbde95dc",
+    "invoke-dans1-fast-cdp.ps1": "29e174494fb34fa4acde2c8b0b8da1e82fd50945a31542f02e52bd2ca21f38e5",
+    "scenario:browser-scenario-r4.json": "3c70a9db3faad4e62ca79fea412fff9a763832cc802c16926959d59ee69c1d9e"
+  },
+  "scenarioSha256": "3c70a9db3faad4e62ca79fea412fff9a763832cc802c16926959d59ee69c1d9e",
+  "plannedOperations": 22,
+  "completedOperations": 12,
+  "elapsedMs": 5408.1324,
+  "verdict": "FAIL",
+  "error": {
+    "name": "ProductFailure",
+    "message": "Error: Expected clean not-found recovery for isolated browser profile\n    at <anonymous>:1:786"
+  },
+  "browserErrors": [],
+  "expectedCancellations": [],
+  "observedCancellations": [],
+  "screenshots": [
+    {
+      "eventId": "a39c6384-71f3-465d-8934-a39f3156e359",
+      "context": "default",
+      "targetId": "B3D3434BE1E125D68B0D5B662A0305D1",
+      "file": "failure-op-12-default.png",
+      "bytes": 111165,
+      "sha256": "8e8295372aaa92985ca9458f280cc0f696fc8e04ff6d8a57453dca0da9084f0a"
+    }
+  ],
+  "cleanup": {
+    "attempted": true,
+    "disposed": [
+      "default"
+    ],
+    "errors": []
+  },
+  "receipts": [
+    {
+      "index": 0,
+      "opcode": "context",
+      "context": "default",
+      "elapsedMs": 98.7918,
+      "value": {
+        "created": "default",
+        "targetId": "B3D3434BE1E125D68B0D5B662A0305D1"
+      }
+    },
+    {
+      "index": 1,
+      "opcode": "viewport",
+      "context": "default",
+      "elapsedMs": 5.195399999999978,
+      "value": {
+        "width": 1440,
+        "height": 1000,
+        "deviceScaleFactor": 1,
+        "mobile": false
+      }
+    },
+    {
+      "index": 2,
+      "opcode": "navigate",
+      "context": "default",
+      "elapsedMs": 20.86870000000002,
+      "value": {
+        "frameId": "B3D3434BE1E125D68B0D5B662A0305D1",
+        "url": "http://127.0.0.1:8084/"
+      }
+    },
+    {
+      "index": 3,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 4851.006399999999,
+      "value": true
+    },
+    {
+      "index": 4,
+      "opcode": "find",
+      "context": "role",
+      "elapsedMs": 106.24499999999989,
+      "value": {
+        "role": "button",
+        "name": "Takeoff",
+        "exact": true,
+        "backendDOMNodeId": 112,
+        "point": {
+          "x": 593.1953125,
+          "y": 99.5
+        }
+      }
+    },
+    {
+      "index": 5,
+      "opcode": "find",
+      "context": "role",
+      "elapsedMs": 106.27450000000044,
+      "value": {
+        "role": "button",
+        "name": "Quantities & components",
+        "exact": true,
+        "backendDOMNodeId": 469,
+        "point": {
+          "x": 235.1875,
+          "y": 144.5
+        }
+      }
+    },
+    {
+      "index": 6,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 3.8969999999999345,
+      "value": true
+    },
+    {
+      "index": 7,
+      "opcode": "eval",
+      "context": "default",
+      "elapsedMs": 9.38000000000011,
+      "value": {
+        "projectId": "job-3812be87-ee08-46c0-b1fd-2e4db7665edd",
+        "inventoryProjectId": "job-3812be87-ee08-46c0-b1fd-2e4db7665edd",
+        "instances": 0,
+        "types": 0,
+        "evidence": 0,
+        "selectedComponentId": null,
+        "leakedFixtureLabels": [],
+        "emptyStateVisible": true
+      }
+    },
+    {
+      "index": 8,
+      "opcode": "eval",
+      "context": "default",
+      "elapsedMs": 9.988199999999779,
+      "value": {
+        "filterButtonsClicked": [
+          "all",
+          "structural",
+          "architectural",
+          "mechanical",
+          "all",
+          "connection",
+          "fastener"
+        ],
+        "discipline": "mechanical",
+        "category": "fastener",
+        "searchVisible": true
+      }
+    },
+    {
+      "index": 9,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 12.119400000000496,
+      "value": {
+        "selector": "input[placeholder=\"Search marks, types, grids...\"]",
+        "value": "synthetic search probe",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 10,
+      "opcode": "eval",
+      "context": "default",
+      "elapsedMs": 1.1036000000003696,
+      "value": {
+        "searchQuery": "synthetic search probe"
+      }
+    },
+    {
+      "index": 11,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 10.33509999999933,
+      "value": {
+        "selector": "input[placeholder=\"Search marks, types, grids...\"]",
+        "value": "",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 12,
+      "opcode": "eval",
+      "context": "default",
+      "elapsedMs": 10.011700000000019,
+      "error": "Error: Expected clean not-found recovery for isolated browser profile\n    at <anonymous>:1:786"
+    }
+  ],
+  "limitations": [
+    "Browser-level CDP is host authority and is never delegated to untrusted workers.",
+    "This runner proves the supplied loopback scenario only; it does not claim deployment or live-device verification."
+  ]
+}

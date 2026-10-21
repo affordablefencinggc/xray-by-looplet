@@ -1,0 +1,72 @@
+[
+  [
+    "set",
+    "viewport",
+    "1280",
+    "800"
+  ],
+  [
+    "open",
+    "http://127.0.0.1:8188/"
+  ],
+  [
+    "wait",
+    "--fn",
+    "document.querySelector('.workbench')?.dataset.hydrationStatus === 'ready'"
+  ],
+  [
+    "eval",
+    "(async()=>{const {useStudio}=await import('/src/studio/store.ts');const {inspectPlanBytes}=await import('/src/studio/documents.ts');await useStudio.getState().hydratePersistence();const bytes=new TextEncoder().encode('<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"100\" height=\"100\"><path d=\"M10 10L90 10L90 90L10 90Z\"/></svg>');const plan=await inspectPlanBytes({name:'Synthetic-A101-P1.svg',bytes,source:'web'},'2026-10-18T00:00:00.000Z');await useStudio.getState().importPlan(plan);const names=useStudio.getState().job.documents.filter(document=>document.source==='web').map(document=>document.name);if(names.length!==1||names[0]!=='Synthetic-A101-P1.svg')throw Error('isolated session contains non-synthetic data: '+JSON.stringify(names));return names})()"
+  ],
+  [
+    "find",
+    "role",
+    "button",
+    "click",
+    "--name",
+    "Project",
+    "--exact"
+  ],
+  [
+    "wait",
+    "--fn",
+    "!!document.querySelector('dialog[aria-label=\"Project\"] .source-drawing-register')"
+  ],
+  [
+    "eval",
+    "(()=>{const dialog=document.querySelector('dialog[aria-label=\"Project\"]');const panel=dialog?.querySelector('.source-drawing-register');const label=panel?.querySelector('.sdr-mode label');const radio=panel?.querySelector('.sdr-mode input[type=\"radio\"]');const text=label?.querySelector('span');if(!dialog||!panel||!label||!radio||!text)throw Error('project source register or mode choice missing');const style=getComputedStyle(panel);const labelStyle=getComputedStyle(label);const radioStyle=getComputedStyle(radio);const rr=radio.getBoundingClientRect();const tr=text.getBoundingClientRect();const m={background:style.backgroundColor,color:style.color,radioWidth:radioStyle.width,radioHeight:radioStyle.height,labelHeight:label.getBoundingClientRect().height,gap:tr.left-rr.right,panelWidth:panel.clientWidth,panelScrollWidth:panel.scrollWidth,dialogWidth:dialog.clientWidth,dialogScrollWidth:dialog.scrollWidth,names:[...panel.querySelectorAll('.sdr-unassigned-file strong')].map(n=>n.textContent.trim())};if(m.background!=='rgb(242, 237, 227)'||m.radioWidth!=='18px'||m.radioHeight!=='18px'||labelStyle.display!=='grid'||m.gap<6||m.gap>14||m.labelHeight>54||m.panelWidth!==m.panelScrollWidth||m.dialogWidth!==m.dialogScrollWidth||m.names.join()!=='Synthetic-A101-P1.svg')throw Error('light register invariant failed: '+JSON.stringify(m));return m})()"
+  ],
+  [
+    "screenshot",
+    "register-light-desktop.png"
+  ],
+  [
+    "eval",
+    "(()=>{const workbench=document.querySelector('.workbench');if(!workbench)throw Error('workbench missing');workbench.dataset.skin='navy';const panel=document.querySelector('dialog[aria-label=\"Project\"] .source-drawing-register');const style=getComputedStyle(panel);const m={background:style.backgroundColor,color:style.color};if(m.background!=='rgb(38, 38, 38)'||m.color!=='rgb(242, 242, 242)')throw Error('alternate palette invariant failed: '+JSON.stringify(m));return m})()"
+  ],
+  [
+    "screenshot",
+    "register-dark-desktop.png"
+  ],
+  [
+    "eval",
+    "document.querySelector('.workbench')?.removeAttribute('data-skin');true"
+  ],
+  [
+    "set",
+    "viewport",
+    "1024",
+    "768"
+  ],
+  [
+    "eval",
+    "(()=>{const dialog=document.querySelector('dialog[aria-label=\"Project\"]');const panel=dialog?.querySelector('.source-drawing-register');if(!dialog||!panel)throw Error('project register missing');const m={dialogWidth:dialog.clientWidth,dialogScrollWidth:dialog.scrollWidth,panelWidth:panel.clientWidth,panelScrollWidth:panel.scrollWidth};if(m.dialogWidth!==m.dialogScrollWidth||m.panelWidth!==m.panelScrollWidth)throw Error('tablet overflow: '+JSON.stringify(m));return m})()"
+  ],
+  [
+    "screenshot",
+    "register-light-tablet.png"
+  ],
+  [
+    "errors"
+  ]
+]

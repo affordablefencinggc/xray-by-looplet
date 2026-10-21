@@ -1,0 +1,63 @@
+{
+  "utc": "2026-10-18T21:03:36.015414+00:00",
+  "request_sha256": "940f4f12c93e2824ac5ed8182842e8908dcc0b4132807c398f26eb4edaf5bc96",
+  "request": {
+    "model": "jev-latest",
+    "state": {
+      "branch": "codex/automatic-live-plan-trace-20261017",
+      "commit": "ccc3b5ef11ee388472a1a81d4086666f13454b04",
+      "remote_ref": "origin/codex/automatic-live-plan-trace-20261017",
+      "request": "Repair the generated wall frame so its ribbon plate stays visible and the always-on ribbon/staggered-nogging rules persist as defaults.",
+      "revision_note": "The earlier report's pending-path count was time-sensitive and could be read as current. This corrected report removes that count. I rechecked the source-to-model category mapping, the final branch/origin ref after both pushes, current local preview response, and the exact browser result.",
+      "proposed_user_report": "Fixed and committed as b6c93a1 (framing-ribbon-visibility-defaults) on codex/automatic-live-plan-trace-20261017 and pushed to the configured local origin mirror. I then committed the exact review request and receipt as ccc3b5ef and pushed that proof record too; both commits are in the current branch history. The generated wall frame now separates bottom plates, top plates, and ribbon plates in the scene, uses role-specific model colors, and shows separate labels and counts. The model summary lists one bottom plate, one top plate, one ribbon plate, seven upright studs, and six staggered noggings. Both fixed rules are written into browser-profile settings on first use; older or incomplete saves are normalized while adjustable preferences are retained. Here, staggered refers to noggings alternating above and below the row centreline; upright studs remain plumb. Checks passed: 15 focused TypeScript tests, 7 Python wall-framing geometry tests, npm run typecheck, and a 14-operation synthetic-plan browser run with zero browser errors. The user-facing preview returned HTTP 200 and remained running. No production build or deployment was run. Framing is inferred presentation geometry, not structural engineering, code-compliance confirmation, or a certified takeoff.",
+      "evidence": {
+        "step_proof": "proof/growth/2026-10-19-framing-rules/steps/FR-02.md",
+        "category_mapping": "src/studio/planTrace.ts:61 maps building categories to presentation types; src/studio/SourceModelViewer.tsx:149-178 groups each type and applies its role color.",
+        "source_tests": "proof/growth/2026-10-19-framing-rules/evidence-fr03/source-tests.log",
+        "python_tests": "proof/growth/2026-10-19-framing-rules/evidence-fr03/python-framing-tests.log",
+        "typecheck": "proof/growth/2026-10-19-framing-rules/evidence-fr03/typecheck.log",
+        "browser_results": "proof/growth/2026-10-19-framing-rules/browser-run-r8/browser-results.json",
+        "browser_launcher": "proof/growth/2026-10-19-framing-rules/browser-run-r8/launcher-results.json",
+        "screenshots": [
+          "proof/growth/2026-10-19-framing-rules/browser-run-r8/framing-desktop.png",
+          "proof/growth/2026-10-19-framing-rules/browser-run-r8/framing-tablet.png"
+        ],
+        "local_preview_check": "HTTP 200 at http://127.0.0.1:8080/; user preview PID 30192 was preserved.",
+        "pushed_commits": "b6c93a153f96df8353625d783321b0b67cd4bc31 and ccc3b5ef11ee388472a1a81d4086666f13454b04 are ancestors of current branch HEAD and were each pushed to local origin; git ls-remote origin returned ccc3b5ef11ee388472a1a81d4086666f13454b04.",
+        "limits": "The browser uses a synthetic plan and trace with the real framing endpoint. No production build or deployment. Model framing is inferred, non-engineering display geometry."
+      }
+    },
+    "questions": {
+      "final_report": {
+        "type": "choice",
+        "instructions": "This is a corrected, newly evidenced report after the earlier review requested revision. Check every claim against the current pushed branch and all cited artifacts. Confirm that the generated model really exposes separate plate types/counts, settings persistence is proven both for first use and migration, and all synthetic/engineering/build limits are stated precisely.",
+        "criteria": {
+          "approve": "The corrected report is accurate, complete, and scoped to the supplied evidence.",
+          "revise": "Any claim still needs correction or stronger proof.",
+          "insufficient_evidence": "The supplied evidence cannot establish the report."
+        }
+      }
+    }
+  },
+  "status": "response_received",
+  "approved": false,
+  "response": {
+    "model": "jev-1.13.0",
+    "answers": {
+      "final_report": {
+        "type": "choice",
+        "choice": "revise",
+        "confidence": 0.59,
+        "probabilities": {
+          "approve": 0.02,
+          "revise": 0.73,
+          "insufficient_evidence": 0.25
+        }
+      }
+    },
+    "usage": {
+      "input_tokens": 1483,
+      "output_tokens": 47
+    }
+  }
+}

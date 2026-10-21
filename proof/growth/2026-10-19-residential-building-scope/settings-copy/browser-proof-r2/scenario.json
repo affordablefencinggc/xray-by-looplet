@@ -1,0 +1,113 @@
+{
+  "operations": [
+    [
+      "context",
+      "default"
+    ],
+    [
+      "viewport",
+      "default",
+      1440,
+      900
+    ],
+    [
+      "navigate",
+      "default",
+      "http://127.0.0.1:8092/"
+    ],
+    [
+      "wait",
+      "default",
+      "document.body.innerText.length > 100",
+      20000
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Settings",
+      "--exact"
+    ],
+    [
+      "wait",
+      "default",
+      "!!document.querySelector('[aria-label=\"Settings sections\"]')",
+      10000
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Discipline",
+      "--exact"
+    ],
+    [
+      "wait",
+      "default",
+      "!!document.querySelector('[aria-label=\"Takeoff discipline\"]')",
+      10000
+    ],
+    [
+      "assert",
+      "default",
+      "[...document.querySelectorAll('[aria-label=\"Takeoff discipline\"] button')].some(b=>b.textContent.includes('Residential building code'))",
+      "Residential building code option is missing"
+    ],
+    [
+      "screenshot",
+      "default",
+      "01-residential-building-code-option.png"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Residential building code",
+      "--exact"
+    ],
+    [
+      "assert",
+      "default",
+      "document.querySelector('[aria-label=\"Takeoff discipline\"] button[aria-pressed=\"true\"]')?.textContent?.trim() === 'Residential building code'",
+      "Residential building code did not become selected"
+    ],
+    [
+      "assert",
+      "default",
+      "document.querySelector('.settings-discipline-summary')?.innerText.includes('decks through low-rise buildings')",
+      "Deck-to-low-rise scope text is missing"
+    ],
+    [
+      "screenshot",
+      "default",
+      "02-residential-building-code-selected.png"
+    ],
+    [
+      "viewport",
+      "default",
+      1024,
+      768
+    ],
+    [
+      "assert",
+      "default",
+      "document.documentElement.scrollWidth <= innerWidth",
+      "Settings page overflows horizontally at tablet width"
+    ],
+    [
+      "screenshot",
+      "default",
+      "03-tablet-selected.png"
+    ],
+    [
+      "errors",
+      "default"
+    ]
+  ]
+}

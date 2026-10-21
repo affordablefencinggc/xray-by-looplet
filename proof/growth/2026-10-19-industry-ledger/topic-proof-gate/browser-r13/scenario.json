@@ -1,0 +1,28 @@
+[
+  [
+    "context",
+    "default"
+  ],
+  [
+    "viewport",
+    "default",
+    1600,
+    1000
+  ],
+  [
+    "navigate",
+    "default",
+    "http://127.0.0.1:8083/industry-coverage/index.html"
+  ],
+  [
+    "wait",
+    "default",
+    "document.querySelectorAll(\".requirement\").length===376&&!!document.getElementById(\"industry\")",
+    20000
+  ],
+  [
+    "eval",
+    "default",
+    "(()=>{const industry=document.getElementById('industry');const before={value:industry?.value,options:[...industry.options].slice(-3).map(o=>({value:o.value,text:o.textContent}))};industry.value='IND-69';industry.dispatchEvent(new Event('change',{bubbles:true}));return {before,selected:industry.value,status:document.getElementById('workflow-status')?.textContent,topicCount:document.querySelectorAll('.workflow-topic').length,topicIds:[...document.querySelectorAll('.workflow-topic')].slice(0,3).map(x=>x.dataset.topicId),scriptScripts:[...document.scripts].map(x=>x.textContent.includes('location.hash=targetHash'))}})()"
+  ]
+]

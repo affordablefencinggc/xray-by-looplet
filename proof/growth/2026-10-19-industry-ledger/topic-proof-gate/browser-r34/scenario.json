@@ -1,0 +1,37 @@
+[
+  [
+    "context",
+    "default"
+  ],
+  [
+    "viewport",
+    "default",
+    390,
+    844
+  ],
+  [
+    "navigate",
+    "default",
+    "http://127.0.0.1:8083/industry-coverage/index.html"
+  ],
+  [
+    "wait",
+    "default",
+    "document.querySelectorAll(\".requirement\").length===376",
+    20000
+  ],
+  [
+    "eval",
+    "default",
+    "(()=>{const industry=document.getElementById('industry');industry.value='IND-69';industry.dispatchEvent(new Event('change',{bubbles:true}));const topic=document.querySelector('.workflow-topic[data-topic-id=\"RBL.TOP.004\"]');topic.querySelector(':scope > summary').click();topic.scrollIntoView({block:'start'});const candidates=[...document.querySelectorAll('body *')].map(element=>{const rect=element.getBoundingClientRect();const style=getComputedStyle(element);return {tag:element.tagName,id:element.id,className:typeof element.className==='string'?element.className:'',text:(element.innerText||'').slice(0,160),left:Math.round(rect.left),right:Math.round(rect.right),top:Math.round(rect.top),width:Math.round(rect.width),scrollWidth:element.scrollWidth,clientWidth:element.clientWidth,overflowX:style.overflowX,whiteSpace:style.whiteSpace,wordBreak:style.wordBreak,display:style.display}}).filter(entry=>entry.left< -1||entry.right>innerWidth+1||entry.scrollWidth>entry.clientWidth+5).sort((a,b)=>Math.max(b.right-innerWidth,b.scrollWidth-b.clientWidth)-Math.max(a.right-innerWidth,a.scrollWidth-a.clientWidth)).slice(0,50);return {viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,bodyWidth:document.body.scrollWidth,topicWidth:topic.getBoundingClientRect().width,offenders:candidates}})()"
+  ],
+  [
+    "screenshot",
+    "default",
+    "mobile-topic-layout-diagnostic.png"
+  ],
+  [
+    "errors",
+    "default"
+  ]
+]

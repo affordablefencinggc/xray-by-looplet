@@ -1,0 +1,136 @@
+{
+  "operations": [
+    [
+      "context",
+      "default"
+    ],
+    [
+      "viewport",
+      "default",
+      1440,
+      1000
+    ],
+    [
+      "navigate",
+      "default",
+      "http://127.0.0.1:8084/"
+    ],
+    [
+      "wait",
+      "default",
+      "!!document.querySelector('.workbench[data-hydration-status=\"ready\"]')",
+      30000
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Takeoff",
+      "--exact"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Quantities & components",
+      "--exact"
+    ],
+    [
+      "wait",
+      "default",
+      "!!document.querySelector('.components-workspace')",
+      30000
+    ],
+    [
+      "eval",
+      "default",
+      "(()=>import('/src/studio/store.ts').then(({useStudio})=>{const s=useStudio.getState();const root=document.querySelector('.components-workspace');const text=root?.innerText??'';const oldFixture=['Atascadero','Main Hospital Building','Level 03','C1.01','M20 x 100mm Grade 8.8 Hex Structural Bolt','Detail 4/S-501'];const leaked=oldFixture.filter(value=>text.includes(value));if(s.componentInventory.projectId!==s.job.id)throw Error('Inventory projectId does not match active project');if(s.componentInventory.instances.length||s.componentInventory.types.length||s.componentInventory.evidence.length)throw Error('Fresh project inventory is not empty');if(s.selectedComponentId!==null)throw Error('An old component remains selected');if(leaked.length)throw Error('Fixed sample data remains visible: '+leaked.join(', '));if(!text.includes('No components recorded for this project.'))throw Error('Empty project state is not displayed');return{projectId:s.job.id,inventoryProjectId:s.componentInventory.projectId,instances:s.componentInventory.instances.length,types:s.componentInventory.types.length,evidence:s.componentInventory.evidence.length,selectedComponentId:s.selectedComponentId,leakedFixtureLabels:leaked,emptyStateVisible:true};}))()"
+    ],
+    [
+      "eval",
+      "default",
+      "(()=>import('/src/studio/store.ts').then(({useStudio})=>{const root=document.querySelector('.components-workspace');const filterBar=root.children[2];const buttons=[...filterBar.querySelectorAll('button')];if(buttons.length!==7)throw Error('Expected seven inventory filter buttons; found '+buttons.length);for(const button of buttons)button.click();const search=root.querySelector('input[placeholder=\"Search marks, types, grids...\"]');if(!search)throw Error('Component search control is missing');const s=useStudio.getState();if(s.componentFilterDiscipline!=='mechanical'||s.componentFilterCategory!=='fastener')throw Error('Discipline/category filters did not retain their final selections');return{filterButtonsClicked:buttons.map(b=>b.textContent.trim()),discipline:s.componentFilterDiscipline,category:s.componentFilterCategory,searchVisible:search.getClientRects().length>0};}))()"
+    ],
+    [
+      "fill",
+      "default",
+      "input[placeholder=\"Search marks, types, grids...\"]",
+      "synthetic search probe"
+    ],
+    [
+      "eval",
+      "default",
+      "(()=>import('/src/studio/store.ts').then(({useStudio})=>{const s=useStudio.getState();if(s.componentSearchQuery!=='synthetic search probe')throw Error('Component search did not update');return{searchQuery:s.componentSearchQuery};}))()"
+    ],
+    [
+      "fill",
+      "default",
+      "input[placeholder=\"Search marks, types, grids...\"]",
+      ""
+    ],
+    [
+      "eval",
+      "default",
+      "(()=>import('/src/studio/store.ts').then(async ({useStudio})=>{const s=useStudio.getState();const before=s.componentInventory;if(before.projectId!==s.job.id||before.instances.length)throw Error('Expected empty active-project inventory before mismatch injection');const {createEmptyInventory}=await import('/src/studio/construction/inventory.ts');s.setComponentInventory(createEmptyInventory('synthetic-foreign-project'));const after=useStudio.getState();if(after.componentInventory!==before)throw Error('Foreign inventory replaced active project inventory');if(!after.inventoryRecoveryBlocked)throw Error('Foreign inventory did not block persistence');const restored=after.loadCurrentInventory();const recovered=useStudio.getState();if(!restored.ok&&restored.reason!=='not-found')throw Error('Active project inventory could not be restored cleanly: '+restored.reason);if(recovered.inventoryRecoveryBlocked||recovered.componentInventory.projectId!==recovered.job.id)throw Error('Recovery did not restore active project-bound empty inventory');return{foreignInventoryRejected:true,activeInventoryPreserved:true,persistenceBlocked:true,cleanRecovery:true,projectId:recovered.job.id};}))()"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Project material takeoff",
+      "--exact"
+    ],
+    [
+      "wait",
+      "default",
+      "!!document.querySelector('.project-materials')",
+      30000
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Components & source trials",
+      "--exact"
+    ],
+    [
+      "wait",
+      "default",
+      "!!document.querySelector('.components-workspace')",
+      30000
+    ],
+    [
+      "screenshot",
+      "default",
+      "SC-03l/components-empty-desktop.png"
+    ],
+    [
+      "viewport",
+      "default",
+      390,
+      844,
+      "mobile"
+    ],
+    [
+      "eval",
+      "default",
+      "(()=>{const width=Math.max(document.documentElement.scrollWidth,document.body.scrollWidth);if(width>innerWidth)throw Error('Horizontal overflow: '+width+' > '+innerWidth);const root=document.querySelector('.components-workspace');if(!root||root.getBoundingClientRect().width<=0)throw Error('Component workspace is not visible on mobile');return{viewportWidth:innerWidth,documentWidth:width,workspaceWidth:Math.round(root.getBoundingClientRect().width)};})()"
+    ],
+    [
+      "screenshot",
+      "default",
+      "SC-03l/components-empty-mobile.png"
+    ],
+    [
+      "errors"
+    ]
+  ]
+}

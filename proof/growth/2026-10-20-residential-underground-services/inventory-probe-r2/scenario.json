@@ -1,0 +1,78 @@
+{
+  "operations": [
+    [
+      "context",
+      "default"
+    ],
+    [
+      "viewport",
+      "default",
+      1440,
+      1000
+    ],
+    [
+      "navigate",
+      "default",
+      "http://127.0.0.1:8083/"
+    ],
+    [
+      "wait",
+      "default",
+      "document.body.innerText.includes('New project')",
+      30000
+    ],
+    [
+      "expect-cancelled-fetch",
+      "http://127.0.0.1:8083/api/pricing-research",
+      1,
+      "The Estimate pane remount aborts one prior supplier availability GET while the visible panel performs its current read; this does not mutate project data."
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Estimate",
+      "--exact"
+    ],
+    [
+      "wait",
+      "default",
+      "!!document.querySelector('.cost-workspace')",
+      30000
+    ],
+    [
+      "eval",
+      "default",
+      "(()=>{const summary=document.querySelector('.industry-workbench > summary');if(!summary)throw Error('Industry worksheet disclosure is missing');summary.click();return summary.parentElement.open;})()"
+    ],
+    [
+      "wait",
+      "default",
+      "!!document.querySelector('.industry-workbench[open]')",
+      10000
+    ],
+    [
+      "select",
+      "default",
+      "select[aria-label='Industry worksheet']",
+      "residential-building"
+    ],
+    [
+      "wait",
+      "default",
+      "!!document.querySelector('[data-draft-industry=\"residential-building\"]')",
+      10000
+    ],
+    [
+      "eval",
+      "default",
+      "(()=>{const root=document.querySelector('.industry-workbench');const selector='button,summary,a[href],input,select,textarea,[role=button],[role=link],[role=tab],[role=menuitem],[role=switch],[role=checkbox],[role=radio],[role=combobox],[role=listbox],[role=option],[role=slider],[role=spinbutton],[role=searchbox],[role=treeitem],[role=gridcell]';const visible=node=>{const style=getComputedStyle(node);return node.getClientRects().length>0&&style.visibility!=='hidden'&&style.display!=='none'};const controls=root?[...root.querySelectorAll(selector)].filter(visible).map(node=>({id:node.dataset.topicControlId??'',kind:node.matches('button,[role=button]')?'button':node.matches('summary')?'button':node.matches('a[href],[role=link]')?'link':node.matches('select')?'select':node.matches('textarea')?'textarea':node.matches('input')?(node.type==='checkbox'?'checkbox':node.type==='radio'?'radio':node.type==='date'?'input':node.type==='number'?'spinbutton':'input'):'control',label:(node.getAttribute('aria-label')||node.labels?.[0]?.innerText||node.innerText||node.textContent||'').trim().replace(/\\s+/g,' '),disabled:node.disabled===true,visible:true,href:node.href||undefined,value:node.value||undefined})):[];return{surfaceId:'RBL.TOP.004.SERVICES',untaggedCount:controls.filter(control=>!control.id).length,controls};})()"
+    ],
+    [
+      "errors",
+      "default"
+    ]
+  ]
+}

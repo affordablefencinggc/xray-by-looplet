@@ -1,0 +1,21 @@
+{
+  "operations": [
+    ["set", "viewport", "1440", "900"],
+    ["open", "{{ORIGIN}}/industry-coverage/index.html"],
+    ["wait", "--fn", "document.querySelectorAll('.requirement').length === 376 && !!document.getElementById('results')"],
+    ["eval", "(()=>{const rows=[...document.querySelectorAll('.requirement')];const ids=rows.filter(r=>r.dataset.checked==='true').map(r=>r.id.replace('requirement-','')).sort();const expected=['B-01','B-07','B-10','D-02','D-09','F-15','Q-03','T-01','T-09','T-10','T-13'];const result=document.getElementById('results').textContent;if(rows.length!==376||ids.join('|')!==expected.join('|')||!result.includes('11 checked with full acceptance evidence'))throw Error('A–Z summary or checked rows do not reconcile: '+JSON.stringify({rows:rows.length,ids,result}));return {requirements:rows.length,checked:ids.length,checkedIds:ids,result}})()"],
+    ["screenshot", "01-az-current-summary.png"],
+    ["eval", "(()=>{const filter=document.getElementById('status');if(!filter)throw Error('status filter missing');filter.value='verified';filter.dispatchEvent(new Event('change',{bubbles:true}));return 'show verified requirements'})()"],
+    ["wait", "--fn", "document.querySelectorAll('.requirement:not(.hidden)').length === 11"],
+    ["set", "viewport", "1440", "2600"],
+    ["eval", "(()=>{window.scrollTo(0,0);const rows=[...document.querySelectorAll('.requirement:not(.hidden)')];const ids=rows.map(r=>r.id.replace('requirement-','')).sort();const expected=['B-01','B-07','B-10','D-02','D-09','F-15','Q-03','T-01','T-09','T-10','T-13'];if(ids.join('|')!==expected.join('|')||rows.some(r=>r.dataset.state!=='verified'||r.dataset.checked!=='true'))throw Error('verified filter must show exactly the checked rows: '+JSON.stringify({ids}));const f15=document.getElementById('requirement-F-15');if(!f15||f15.classList.contains('hidden'))throw Error('F-15 is absent from verified list');return {visibleVerifiedRows:rows.length,checkedRows:ids,documentWidth:document.documentElement.scrollWidth,documentHeight:document.documentElement.scrollHeight}})()"],
+    ["screenshot", "02-az-verified-rows.png"],
+    ["set", "viewport", "390", "844"],
+    ["eval", "(()=>{const result={viewport:[innerWidth,innerHeight],documentWidth:document.documentElement.scrollWidth,verifiedRows:document.querySelectorAll('.requirement:not(.hidden)').length};if(result.documentWidth>innerWidth||result.verifiedRows!==11)throw Error('mobile A–Z view does not preserve the verified filter without overflow: '+JSON.stringify(result));return result})()"],
+    ["screenshot", "03-az-verified-mobile.png"],
+    ["set", "viewport", "1440", "900"],
+    ["eval", "(()=>{const row=document.getElementById('requirement-F-15');if(!row||row.classList.contains('hidden')||row.dataset.checked!=='true'||row.dataset.state!=='verified')throw Error('F-15 must appear as a checked verified row in the A–Z filter');row.scrollIntoView({block:'center'});const box=row.getBoundingClientRect();if(box.top<0||box.bottom>innerHeight)throw Error('F-15 row did not scroll fully into view: '+JSON.stringify({top:box.top,bottom:box.bottom,height:innerHeight}));return {id:'F-15',checked:row.dataset.checked,state:row.dataset.state,visibleTop:box.top,visibleBottom:box.bottom}})()"],
+    ["screenshot", "04-f15-verified-row.png"],
+    ["errors"]
+  ]
+}

@@ -1,0 +1,75 @@
+{
+  "operations": [
+    [
+      "context",
+      "default"
+    ],
+    [
+      "viewport",
+      "default",
+      1440,
+      1000
+    ],
+    [
+      "navigate",
+      "default",
+      "http://127.0.0.1:8084/"
+    ],
+    [
+      "wait",
+      "default",
+      "!!document.querySelector('.workbench[data-hydration-status=\"ready\"]')",
+      30000
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Components",
+      "--exact"
+    ],
+    [
+      "wait",
+      "default",
+      "!!document.querySelector('.components-workspace')",
+      30000
+    ],
+    [
+      "eval",
+      "default",
+      "(()=>import('/src/studio/store.ts').then(({useStudio})=>{const s=useStudio.getState();const root=document.querySelector('.components-workspace');const text=root?.innerText??'';const oldFixture=['Atascadero','Main Hospital Building','Level 03','C1.01','M20 x 100mm Grade 8.8 Hex Structural Bolt','Detail 4/S-501'];const leaked=oldFixture.filter(value=>text.includes(value));if(s.componentInventory.projectId!==s.job.id)throw Error('Inventory projectId does not match active project');if(s.componentInventory.instances.length||s.componentInventory.types.length||s.componentInventory.evidence.length)throw Error('Fresh project inventory is not empty');if(leaked.length)throw Error('Fixed sample data remains visible: '+leaked.join(', '));return{projectId:s.job.id,inventoryProjectId:s.componentInventory.projectId,instances:s.componentInventory.instances.length,types:s.componentInventory.types.length,evidence:s.componentInventory.evidence.length,leakedFixtureLabels:leaked,emptyStateVisible:text.includes('No components recorded for this project.')};}))()"
+    ],
+    [
+      "eval",
+      "default",
+      "(()=>import('/src/studio/store.ts').then(({useStudio})=>{const root=document.querySelector('.components-workspace');const disciplineButtons=[...root.querySelectorAll('button')].filter(b=>['all','structural','architectural','mechanical'].includes(b.textContent.trim()));const categoryButtons=[...root.querySelectorAll('button')].filter(b=>['all','connection','fastener'].includes(b.textContent.trim()));if(disciplineButtons.length!==4||categoryButtons.length!==3)throw Error('Expected four discipline and three category filters');for(const button of disciplineButtons)button.click();for(const button of categoryButtons)button.click();const search=root.querySelector('input[placeholder=\"Search marks, types, grids...\"]');if(!search)throw Error('Component search control is missing');search.value='synthetic search probe';search.dispatchEvent(new Event('input',{bubbles:true}));search.dispatchEvent(new Event('change',{bubbles:true}));const s=useStudio.getState();if(s.componentFilterDiscipline!=='mechanical'||s.componentFilterCategory!=='fastener')throw Error('Discipline/category filters did not retain their last selection');return{disciplineFiltersClicked:disciplineButtons.length,categoryFiltersClicked:categoryButtons.length,searchControlVisible:search.getClientRects().length>0,searchValue:search.value};}))()"
+    ],
+    [
+      "screenshot",
+      "default",
+      "SC-03l/components-empty-desktop.png"
+    ],
+    [
+      "viewport",
+      "default",
+      390,
+      844,
+      "mobile"
+    ],
+    [
+      "eval",
+      "default",
+      "(()=>{const width=Math.max(document.documentElement.scrollWidth,document.body.scrollWidth);if(width>innerWidth)throw Error('Horizontal overflow: '+width+' > '+innerWidth);const root=document.querySelector('.components-workspace');if(!root||root.getBoundingClientRect().width<=0)throw Error('Component workspace is not visible on mobile');return{viewportWidth:innerWidth,documentWidth:width,workspaceWidth:Math.round(root.getBoundingClientRect().width)};})()"
+    ],
+    [
+      "screenshot",
+      "default",
+      "SC-03l/components-empty-mobile.png"
+    ],
+    [
+      "errors"
+    ]
+  ]
+}

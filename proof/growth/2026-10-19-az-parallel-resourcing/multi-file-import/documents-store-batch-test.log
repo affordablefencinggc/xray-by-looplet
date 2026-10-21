@@ -1,0 +1,50 @@
+▶ inspectPlanBytes
+  ✔ inspects a PDF, hashes the real bytes, and counts page-tree leaves (12.9751ms)
+  ✔ accepts minimal ASCII DXF and assigns one logical page (15.2726ms)
+  ✔ accepts minimal SVG and preserves a supplied takeoff (8.7876ms)
+Warning: Indexing all PDF objects
+  ✔ gives every import a unique document id (10.5651ms)
+  ✔ rejects empty and unsupported files (1.0874ms)
+  ✔ rejects extension/content mismatches and bad magic (8.578ms)
+  ✔ rejects bytes beyond the 100 MB boundary before hashing (0.8011ms)
+  ✔ fails conservatively when a PDF page tree cannot be counted (242.5491ms)
+  ✔ rejects a PDF whose declared count contradicts its page tree (13.0225ms)
+  ✔ counts the repository's compressed and uncompressed PDF fixtures (122.5054ms)
+✔ inspectPlanBytes (455.5047ms)
+▶ plan source identity protection
+  ✔ verifies exact project bytes through a read-only lookup and never migrates legacy content (15.6934ms)
+  ✔ accepts an identical saved source but rejects conflicting content without replacing it (2.4731ms)
+  ✔ rejects mismatched revision identity and tampered imported bytes before persistence (2.4658ms)
+  ✔ rejects invalid revision metadata before any plan bytes are written (3.715ms)
+  ✔ accepts an actual PDF at the maximum supported page-count boundary (16.327ms)
+  ✔ rejects a PDF over the page limit before any plan bytes are written (6.3774ms)
+  ✔ rejects a PDF revision whose page count differs from its page tree before writing (1.1692ms)
+  ✔ snapshots revision metadata before asynchronous source verification (0.56ms)
+  ✔ registers the verified revision snapshot when the caller mutates metadata during import (9.1587ms)
+  ✔ preserves valid DXF CAD-view metadata without confusing its generated sheet hash with the source hash (0.9116ms)
+  ✔ stores the original byte snapshot if the caller mutates its buffer during asynchronous hashing (0.6872ms)
+  ✔ rejects a kind and MIME mismatch at the plan-content write boundary (0.3747ms)
+  ✔ rejects bytes whose signature disagrees with the declared plan kind before writing (1.0246ms)
+  ✔ rejects stale imports after the final content hash and before adding bytes (1.3842ms)
+✔ plan source identity protection (63.8534ms)
+▶ project-scoped plan content
+  ✔ stores a validated multi-source import batch in one project-scoped write (2.7031ms)
+  ✔ registers all batch documents together and opens the last selected source (4.0846ms)
+  ✔ leaves the whole batch unchanged when a selected ID conflicts (34.0848ms)
+  ✔ rejects duplicate, over-count and stale batches before persisting any source (5.0319ms)
+  ✔ isolates different bytes that reuse a document ID across projects (6.5399ms)
+  ✔ rejects conflicting content within one project and preserves the first source (1.6554ms)
+  ✔ removes one project's document without deleting another project's matching ID (10.6658ms)
+  ✔ promotes an exact legacy record once and leaves the v1 row available (4.7238ms)
+  ✔ does not promote a legacy row when revision hash or metadata disagrees (1.1194ms)
+  ✔ does not promote legacy bytes whose actual digest disagrees with stored metadata (0.8561ms)
+✔ project-scoped plan content (72.5717ms)
+ℹ tests 34
+ℹ suites 3
+ℹ pass 34
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1298.631
+exit_code=0

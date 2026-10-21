@@ -1,0 +1,50 @@
+✔ audit crosswalk covers every generated positional audit reference exactly once (2.2402ms)
+✔ every audit note separates direct matches, related scope, and uncovered acceptance (27.2049ms)
+✔ audit references are grouped by their actual acceptance scope (3.9364ms)
+✔ uncovered audit acceptance keeps its missing evidence and construction-stage details explicit (0.6056ms)
+✖ compound audit acceptance remains explicit in each mapped finding (1.6609ms)
+✔ the five positive audit observations are mapped as strengths, not implementation claims (0.21ms)
+✔ the current catalogue source contains the counts used by the generated A–Z (0.114ms)
+✔ checklist summary counts match the item-level reviewed states (0.7152ms)
+✔ current checklist reconciliation prose matches assessed states and checked rows (0.73ms)
+✔ generated crosswalk preserves catalogue requirement IDs and assessment states (1.1476ms)
+✔ document rows without current row-specific evidence stay not-assessed (0.6254ms)
+✔ A–Z requirement and profile IDs stay aligned across JSON, CSV, and HTML (4.9639ms)
+✔ report explains direct, related, and uncovered audit scope separately (0.2129ms)
+✔ generated A–Z report keeps all rows and displays only reviewed verified ticks (0.6447ms)
+✔ industry coverage does not publish unreviewed or stale screenshot assets (3.6489ms)
+✔ industry coverage describes all catalogue rows without implying blocked items are testable (11.2421ms)
+✔ industry workflow catalogue maps exact IDs to scoped topics, research and proof gates (19.069ms)
+✔ a mapped cross-industry A–Z link opens its exact row without widening the industry filter (7.6436ms)
+✔ A–Z status summary preserves every assessed row and identifies only explicit Post-V1 deferrals (29.526ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 18
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 793.8534
+
+✖ failing tests:
+
+test at planning\professional-coverage\audit-crosswalk.test.mjs:129:1
+✖ compound audit acceptance remains explicit in each mapped finding (1.6609ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /reversible, animated, cumulative foundation-up sequence/i. Input:
+  
+  'The full foundation-up sequence remains uncovered: follow the selected plans and applicable rules; include applicable site preparation, underground services, foundations and slab before vertical construction; make each declared stage animated, reversible, and cumulative; retain and count completed pieces while adding only the next evidence-backed, individually counted parts; expose assumptions and hold points, and never satisfy a stage with decorative or sample geometry.'
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine/planning/professional-coverage/audit-crosswalk.test.mjs:146:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'The full foundation-up sequence remains uncovered: follow the selected plans and applicable rules; include applicable site preparation, underground services, foundations and slab before vertical construction; make each declared stage animated, reversible, and cumulative; retain and count completed pieces while adding only the next evidence-backed, individually counted parts; expose assumptions and hold points, and never satisfy a stage with decorative or sample geometry.',
+    expected: /reversible, animated, cumulative foundation-up sequence/i,
+    operator: 'match',
+    diff: 'simple'
+  }

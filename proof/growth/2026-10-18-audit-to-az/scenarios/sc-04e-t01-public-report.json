@@ -1,0 +1,8 @@
+[
+  ["open", "{{ORIGIN}}industry-coverage/index.html"],
+  ["set", "viewport", "1440", "1000"],
+  ["wait", "--fn", "document.querySelector('#requirement-T-01 .check[aria-label=\"Checked\"]') !== null"],
+  ["eval", "(()=>{const row=document.querySelector('#requirement-T-01');if(!row)throw Error('T-01 row is missing');row.scrollIntoView({block:'center'});return {url:location.href,rowId:'T-01',checked:row.querySelector('.check')?.getAttribute('aria-label')==='Checked',state:row.querySelector('.muted')?.textContent.includes('State: verified')===true,acceptance:row.querySelector('.acceptance')?.textContent};})()"],
+  ["screenshot", "t01-verified-in-public-a-z.png"],
+  ["errors"]
+]

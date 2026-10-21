@@ -1,0 +1,139 @@
+{
+  "model": "jev-latest",
+  "state": {
+    "proposed_reply": [
+      "Committed the assistant/file activity project-switch guard as 35f52718 (u13-assistant-activity-switch-guard), with its source-SHA record in 9c0337b7, on codex/automatic-live-plan-trace-20261017. Both commits are verified at the local origin mirror branch tip; the separate GitHub remote was not pushed.",
+      "The change holds a project activity lease during assistant messages, attachment intake/storage, and chat-history mutations. Project-changing actions are disabled during the lease, and the project-switch boundary refuses a switch before project storage changes.",
+      "Verification: typecheck exit 0; focused tests 19/19; full source tests 2,425 passed in seven batches with zero failures or skips; Fast CDP r4 23/23 with zero browser or cleanup errors. Inspected screenshots show the disabled project-changing actions.",
+      "U-13 remains partial and unchecked. The browser proof used a synthetic lease and did not exercise a live provider request, selected file, second-tab race, dedicated onboarding, or every project-switch route. No customer plan or derived customer geometry was used.",
+      "The two commits contain only this topic and its source-SHA record. The other 886 pending paths in the shared checkout were left untouched. The existing user-facing preview on port 8080 remains running. I will checkpoint each completed topic separately."
+    ],
+    "evidence": {
+      "diffCheck": "git diff --check and cached diff check passed before commits; git show --check is clean for both commits.",
+      "recordCommit": {
+        "subject": "u13-assistant-activity-commit-reference",
+        "sha": "9c0337b724222be54f238cc373f582948c8b0af5",
+        "changedFiles": 3
+      },
+      "mirror": {
+        "url": "C:\\Users\\danie\\Documents\\Codex\\2026-09-29\\ple\\work\\mirrors\\xray-by-looplet.git",
+        "remoteName": "origin",
+        "isLocalPath": true,
+        "verifiedTip": "9c0337b724222be54f238cc373f582948c8b0af5"
+      },
+      "githubRemote": {
+        "name": "github",
+        "pushed": false
+      },
+      "scopeLimits": [
+        "No live provider call or selected file was used in browser proof.",
+        "No second-tab race was tested.",
+        "U-13 remains partial and unchecked; dedicated onboarding and other project-switch routes remain open."
+      ],
+      "branch": "codex/automatic-live-plan-trace-20261017",
+      "preview": {
+        "processId": 30192,
+        "port": 8080,
+        "status": "still listening"
+      },
+      "sourceDiffSha256": "4e87f873bf4b9dd4f70cc7cba4ced5c533776e9bf2d67f201dee79ca2fc446d1",
+      "typecheck": "npm run typecheck; exit code 0.",
+      "browser": {
+        "screenshots": [
+          {
+            "sha256": "89da535e3f7f4122191a52b1115936dad1cdc9755243a7d6a8d379a56925d258",
+            "path": "evidence-header-new-busy-guard-r4/project-switch-blocked-during-activity.png"
+          },
+          {
+            "sha256": "a97e1b1b2f5a937a8297c0b4965366e249581e4535c7ecc7c66ca1a6a1d56c94",
+            "path": "evidence-header-new-busy-guard-r4/project-library-switch-controls-disabled.png"
+          }
+        ],
+        "browserErrors": 0,
+        "verdict": "PASS",
+        "runId": null,
+        "cleanupErrors": 0,
+        "operations": "23/23",
+        "reportSha256": "8d098c8f5cb4bf98104ff774e4396db64a28bc111a98d0393eb4b1697339bf3e",
+        "screenshotInspected": "1280x800; header New and project-library switching actions appear disabled while synthetic lease held."
+      },
+      "postCommitReview": {
+        "sha256": "0fdd591483aca73c5e04f6abd6335b1276ed1dcba50a1d49f699c2311b877da2",
+        "priorReceipt": "proof/growth/2026-10-19-u13-new-project-isolation/jev-review-receipt-u13-assistant-activity-r1.json"
+      },
+      "focusedTests": "19 passed, 0 failed, 0 skipped.",
+      "fullSourceTests": {
+        "batches": [
+          440,
+          300,
+          352,
+          370,
+          488,
+          376,
+          99
+        ],
+        "passed": 2425.0,
+        "failed": 0,
+        "exitCode": 0,
+        "skipped": 0
+      },
+      "workingTree": {
+        "staged": false,
+        "unrelatedToCheckpoint": true,
+        "pendingPaths": 887
+      },
+      "sourceCommit": {
+        "subject": "u13-assistant-activity-switch-guard",
+        "sha": "35f52718c4140f1bae486859c847c842f8aaf01e",
+        "changedFiles": 37
+      }
+    }
+  },
+  "questions": {
+    "privacy": {
+      "type": "choice",
+      "criteria": {
+        "insufficient_evidence": "The supplied commit and evidence records do not establish the claim.",
+        "revise": "Sensitive or unrelated work entered these commits.",
+        "approve": "The scope and test material exclude customer plans and the staged commits are scoped."
+      },
+      "instructions": "Is the reported proof synthetic-only and does the checkpoint avoid unrelated pending files?"
+    },
+    "status_and_limits": {
+      "type": "choice",
+      "criteria": {
+        "insufficient_evidence": "The evidence does not establish the stated status.",
+        "revise": "The checklist status or remaining scope is inaccurate.",
+        "approve": "The reported partial status and limits match the proof."
+      },
+      "instructions": "Is U-13 correctly described as partial and unchecked with remaining work stated?"
+    },
+    "publication": {
+      "type": "choice",
+      "criteria": {
+        "insufficient_evidence": "The remote evidence is insufficient to verify destination or tip.",
+        "revise": "The push destination or outcome is misrepresented.",
+        "approve": "The verified origin URL and ref tip support the local mirror claim."
+      },
+      "instructions": "Is the push claim accurately limited to the local origin mirror, with GitHub explicitly not pushed?"
+    },
+    "delivery": {
+      "type": "choice",
+      "criteria": {
+        "insufficient_evidence": "The supplied evidence is insufficient to judge the delivery.",
+        "revise": "A material outcome or action is unclear or unsupported.",
+        "approve": "It gives the result, commit IDs, push destination, evidence, limits, and preserves unrelated work."
+      },
+      "instructions": "Is this proposed final response clear, accurate, and actionable for Daniel?"
+    },
+    "completion_claims": {
+      "type": "choice",
+      "criteria": {
+        "insufficient_evidence": "The committed diff or execution evidence is insufficient.",
+        "revise": "A commit, test result, or feature claim conflicts with the evidence.",
+        "approve": "Commits and evidence support the described implementation and results."
+      },
+      "instructions": "Do the two recorded commits and supplied checks support the stated activity-guard behavior and bounded test claims?"
+    }
+  }
+}

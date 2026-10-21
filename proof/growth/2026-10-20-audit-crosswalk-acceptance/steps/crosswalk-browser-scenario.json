@@ -1,0 +1,12 @@
+[
+  ["context", "audit"],
+  ["navigate", "audit", "{{ORIGIN}}/industry-coverage/index.html"],
+  ["wait", "audit", "document.readyState === 'complete' && document.querySelectorAll('.audit-alignment tbody tr').length === 58"],
+  ["click-selector", "audit", ".audit-alignment details summary", 1],
+  ["assert", "audit", "document.querySelector('.audit-alignment details').open && document.querySelector('.audit-alignment').innerText.includes('Keep source-traced, dimensioned, inferred, and user-entered quantities as distinct reviewable origins') && document.querySelector('.audit-alignment').innerText.includes('The full reversible, animated, cumulative foundation-up sequence remains uncovered') && document.querySelector('.audit-alignment').innerText.includes('supported desktop and tablet viewports')", "Expanded audit crosswalk renders the newly detailed provenance, construction sequence, and fixture coverage criteria"],
+  ["screenshot", "audit", "screenshots/desktop-crosswalk-open.png"],
+  ["eval", "audit", "(()=>{const rows=[...document.querySelectorAll('.audit-alignment tbody tr')];const row=rows.find(item=>item.textContent.includes('AF-28'));if(!row)throw Error('AF-28 row missing');row.scrollIntoView({block:'center'});const wrap=document.querySelector('.audit-alignment .tablewrap');wrap.scrollLeft=wrap.scrollWidth;return {row:'AF-28',uncovered:row.textContent.includes('individually counted parts'),scrollLeft:wrap.scrollLeft,scrollWidth:wrap.scrollWidth}})()"],
+  ["assert", "audit", "[...document.querySelectorAll('.audit-alignment tbody tr')].find(row=>row.textContent.includes('AF-28'))?.textContent.includes('individually counted parts')", "AF-28 table row exposes cumulative piece-count acceptance"],
+  ["screenshot", "audit", "screenshots/desktop-af28-gap.png"],
+  ["errors"]
+]

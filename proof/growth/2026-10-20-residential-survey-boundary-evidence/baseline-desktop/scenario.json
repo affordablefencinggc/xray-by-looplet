@@ -1,0 +1,37 @@
+[
+  [
+    "context",
+    "survey"
+  ],
+  [
+    "viewport",
+    "survey",
+    "1440",
+    "1000"
+  ],
+  [
+    "navigate",
+    "survey",
+    "http://127.0.0.1:8083/"
+  ],
+  [
+    "wait",
+    "survey",
+    "document.readyState === 'complete' && document.body.innerText.length > 100",
+    "30000"
+  ],
+  [
+    "eval",
+    "survey",
+    "document.body.innerText.slice(0, 2500)"
+  ],
+  [
+    "screenshot",
+    "survey",
+    "baseline-desktop.png"
+  ],
+  [
+    "errors",
+    "survey"
+  ]
+]

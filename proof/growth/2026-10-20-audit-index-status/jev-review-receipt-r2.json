@@ -1,0 +1,105 @@
+{
+  "utc": "2026-10-19T18:53:14.246899+00:00",
+  "request_sha256": "ff6a5b687fac86a428df8eb5095850057bc1934048a273944ea57097c70fba0e",
+  "request": {
+    "model": "jev-latest",
+    "questions": {
+      "accuracy": {
+        "type": "choice",
+        "criteria": {
+          "approve": "All counts and completion statements match the supplied machine evidence.",
+          "revise": "A count or completion statement is inaccurate or overstates the mapping.",
+          "insufficient_evidence": "The supplied evidence is not enough to assess the status."
+        },
+        "instructions": "Review the exact proposed response and evidence for accuracy. Choose exactly one criterion key."
+      },
+      "coverage": {
+        "type": "choice",
+        "criteria": {
+          "approve": "The response directly answers whether the full index is mapped and identifies the remaining gap.",
+          "revise": "The response misses or misstates the status of the full index.",
+          "insufficient_evidence": "The supplied evidence is not enough to assess coverage."
+        },
+        "instructions": "Review whether the exact response addresses the user request. Choose exactly one criterion key."
+      },
+      "evidence": {
+        "type": "choice",
+        "criteria": {
+          "approve": "The response accurately distinguishes source counts, working-tree counts, and workflow coverage.",
+          "revise": "The response conflates count sources or overstates proof.",
+          "insufficient_evidence": "The supplied evidence is not enough to verify the claims."
+        },
+        "instructions": "Check all stated figures against the evidence. Choose exactly one criterion key."
+      },
+      "privacy": {
+        "type": "choice",
+        "criteria": {
+          "approve": "The response and evidence contain only generalized product information, no customer drawing or unnecessary private data.",
+          "revise": "The response or evidence includes unnecessary private data.",
+          "insufficient_evidence": "The supplied evidence is not enough to assess privacy."
+        },
+        "instructions": "Review privacy and scope. Choose exactly one criterion key."
+      }
+    },
+    "state": {
+      "proposed_response": "Not yet. The A\u2013Z catalogue exists, and the app audit has a partial crosswalk: 53 actionable findings and 5 observed strengths across 109 audit references. The industry workflow registry marks 68 of 69 profiles starter-only; the Residential Building workflow is also explicitly incomplete. Only 123 of the current working-tree 376 requirement rows link to a construction stage, leaving 253 without a stage link. Counts are inconsistent: the supplied catalogue.json has 373 rows / 68 profiles; the alternate catalogue (1).json has 375 / 68; the current working-tree catalogue has 376 / 69. No A\u2013Z checkboxes were changed in this mapping pass. I am continuing to map each requirement to live features and industry stages.",
+      "evidence": {
+        "audit_crosswalk": "planning/professional-coverage/audit-crosswalk.mjs and audit-crosswalk-relations.mjs; runtime validator reports 58 entries (53 actionable, 5 strengths), 109 reference positions, 96 direct links, 330 related links, 61 uncovered gaps.",
+        "workflow_registry": "planning/industry-work/workflows.mjs; current runtime reports 69 profiles, 68 starter-only, 1 structured-starter-not-complete; 68 category-only row mappings and 1 partial exact-row mapping; 123 distinct A\u2013Z requirement IDs linked from stages.",
+        "catalogue_counts": "Parsed supplied catalogue.json: 28 categories, 373 requirement rows, 68 profiles. Alternate catalogue (1).json: 28 categories, 375 rows, 68 profiles. Current working-tree public/industry-coverage/catalogue.json: 28 categories, 376 rows, 69 profiles.",
+        "status_changes": "Read-only mapping agents report no files changed or A\u2013Z states checked. PROFESSIONAL-A-Z-CHECKLIST.md has no working-tree diff."
+      }
+    }
+  },
+  "status": "response_received",
+  "approved": true,
+  "response": {
+    "model": "jev-1.13.0",
+    "answers": {
+      "accuracy": {
+        "type": "choice",
+        "choice": "approve",
+        "confidence": 0.61,
+        "probabilities": {
+          "approve": 0.74,
+          "revise": 0.26,
+          "insufficient_evidence": 0.0
+        }
+      },
+      "coverage": {
+        "type": "choice",
+        "choice": "approve",
+        "confidence": 0.98,
+        "probabilities": {
+          "approve": 0.99,
+          "revise": 0.01,
+          "insufficient_evidence": 0.0
+        }
+      },
+      "evidence": {
+        "type": "choice",
+        "choice": "approve",
+        "confidence": 0.73,
+        "probabilities": {
+          "approve": 0.82,
+          "revise": 0.17,
+          "insufficient_evidence": 0.01
+        }
+      },
+      "privacy": {
+        "type": "choice",
+        "choice": "approve",
+        "confidence": 0.98,
+        "probabilities": {
+          "approve": 0.99,
+          "revise": 0.0,
+          "insufficient_evidence": 0.01
+        }
+      }
+    },
+    "usage": {
+      "input_tokens": 1169,
+      "output_tokens": 173
+    }
+  }
+}

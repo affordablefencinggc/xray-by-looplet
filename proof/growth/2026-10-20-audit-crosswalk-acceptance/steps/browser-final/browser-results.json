@@ -1,0 +1,490 @@
+{
+  "schemaVersion": 1,
+  "method": "raw CDP hot-socket declarative opcode batch; fail-fast; reactive readiness",
+  "host": "Daniels",
+  "startedAt": "2026-10-19T21:00:31.315Z",
+  "completedAt": "2026-10-19T21:00:32.722Z",
+  "node": "v24.19.0",
+  "browserVersion": {
+    "protocolVersion": "1.3",
+    "product": "Chrome/155.0.8059.82",
+    "revision": "@c56fe5daef8be123f68808a4bb705ff378cd2019",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+    "jsVersion": "15.5.35.23"
+  },
+  "sourceCommitSha": "d814fcfae5e4f4fcca6fe3d7b43d0e06c094ad23",
+  "origin": "http://127.0.0.1:8093",
+  "sourceTreeClean": false,
+  "sourceHashes": {
+    "fast-cdp.mjs": "76c28120e2b3ff8bb0c3c5fa1bb09c6303f63ee9a1878aa5d0d0875c0e6d9319",
+    "run-fast-cdp.ps1": "75532a226e07f1665fcf9e9c884193badf2f778d553086ab34bd6fdbdbde95dc",
+    "invoke-dans1-fast-cdp.ps1": "29e174494fb34fa4acde2c8b0b8da1e82fd50945a31542f02e52bd2ca21f38e5",
+    "scenario:final-browser-scenario.json": "e64df0f59a9fed1d35ca37f5f4213505a34e936795cc31154b784aded9c630cd"
+  },
+  "scenarioSha256": "e64df0f59a9fed1d35ca37f5f4213505a34e936795cc31154b784aded9c630cd",
+  "plannedOperations": 36,
+  "completedOperations": 36,
+  "elapsedMs": 1405.6758000000002,
+  "verdict": "PASS",
+  "error": null,
+  "browserErrors": [],
+  "expectedCancellations": [],
+  "observedCancellations": [],
+  "screenshots": [
+    {
+      "eventId": "4db93551-09f3-482c-80f9-f686e267f6df",
+      "context": "az",
+      "targetId": "094982C2EFEF7369964EE312780CFE0E",
+      "file": "screenshots/desktop-default-1280x800.png",
+      "bytes": 73445,
+      "sha256": "29fc194ce0d8aad31676aeff4e1fdafa13b1bdc1b87fb879b2c426cbb817f4d2"
+    },
+    {
+      "eventId": "14f5fd88-15dc-450d-8bba-34b417cf4d59",
+      "context": "az",
+      "targetId": "094982C2EFEF7369964EE312780CFE0E",
+      "file": "screenshots/desktop-search-a01.png",
+      "bytes": 72950,
+      "sha256": "025aceb412aadfa0e4acb80dda8c4e75859c715de2defae428989ad124b21592"
+    },
+    {
+      "eventId": "e388c784-b52a-46cb-8256-b61e63c6b884",
+      "context": "az",
+      "targetId": "094982C2EFEF7369964EE312780CFE0E",
+      "file": "screenshots/desktop-residential-profile.png",
+      "bytes": 89194,
+      "sha256": "4ecca5ec260a55ce873a3452b33a1e61fd474a0f22f60efff8d93b1d2c771e3a"
+    },
+    {
+      "eventId": "e2d23000-559f-45d2-9fc5-561d72fb9674",
+      "context": "az",
+      "targetId": "094982C2EFEF7369964EE312780CFE0E",
+      "file": "screenshots/desktop-verified-filter.png",
+      "bytes": 107293,
+      "sha256": "5bbf210154d729933088997c94a0d3f7b8110ac2d3067461f08a882a2c83962d"
+    },
+    {
+      "eventId": "e6989f45-8982-4d5e-bd1f-6f5de600dcf7",
+      "context": "az",
+      "targetId": "094982C2EFEF7369964EE312780CFE0E",
+      "file": "screenshots/tablet-default-768x1024.png",
+      "bytes": 86116,
+      "sha256": "751275a26cbc67ba47d062611cfb058fecec30c39ca8afc6a361c284e8f0b31f"
+    },
+    {
+      "eventId": "9fcc0938-5af2-492d-addb-c1107738bc70",
+      "context": "az",
+      "targetId": "094982C2EFEF7369964EE312780CFE0E",
+      "file": "screenshots/desktop-crosswalk-open-1280x800.png",
+      "bytes": 88775,
+      "sha256": "97153278d85cfc64527f7094b98c3b4eef01e4f3d2ca029da91617bd33c40349"
+    },
+    {
+      "eventId": "1b76c330-6262-4f02-9b0a-2fad916f727d",
+      "context": "az",
+      "targetId": "094982C2EFEF7369964EE312780CFE0E",
+      "file": "screenshots/desktop-af28-gap-1280x800.png",
+      "bytes": 85534,
+      "sha256": "9b22d4af5482a1b3b79de69c06a60c1d48ae7b3e42f22171bc76bc084d5e130d"
+    }
+  ],
+  "cleanup": {
+    "attempted": true,
+    "disposed": [
+      "az"
+    ],
+    "errors": []
+  },
+  "receipts": [
+    {
+      "index": 0,
+      "opcode": "context",
+      "context": "az",
+      "elapsedMs": 103.6779,
+      "value": {
+        "created": "az",
+        "targetId": "094982C2EFEF7369964EE312780CFE0E"
+      }
+    },
+    {
+      "index": 1,
+      "opcode": "viewport",
+      "context": "az",
+      "elapsedMs": 2.2084000000000117,
+      "value": {
+        "width": 1280,
+        "height": 800,
+        "deviceScaleFactor": 1,
+        "mobile": false
+      }
+    },
+    {
+      "index": 2,
+      "opcode": "navigate",
+      "context": "az",
+      "elapsedMs": 14.8459,
+      "value": {
+        "frameId": "094982C2EFEF7369964EE312780CFE0E",
+        "url": "http://127.0.0.1:8093/industry-coverage/index.html"
+      }
+    },
+    {
+      "index": 3,
+      "opcode": "wait",
+      "context": "az",
+      "elapsedMs": 195.05659999999997,
+      "value": true
+    },
+    {
+      "index": 4,
+      "opcode": "assert",
+      "context": "az",
+      "elapsedMs": 21.749300000000005,
+      "value": true
+    },
+    {
+      "index": 5,
+      "opcode": "screenshot",
+      "context": "az",
+      "elapsedMs": 99.5813,
+      "value": {
+        "eventId": "4db93551-09f3-482c-80f9-f686e267f6df",
+        "context": "az",
+        "targetId": "094982C2EFEF7369964EE312780CFE0E",
+        "file": "screenshots/desktop-default-1280x800.png",
+        "bytes": 73445,
+        "sha256": "29fc194ce0d8aad31676aeff4e1fdafa13b1bdc1b87fb879b2c426cbb817f4d2"
+      }
+    },
+    {
+      "index": 6,
+      "opcode": "click-selector",
+      "context": "az",
+      "elapsedMs": 19.09359999999998,
+      "value": {
+        "selector": "nav[aria-label='A to Z category index'] a[href='#category-A']",
+        "count": 1,
+        "x": 38,
+        "y": 400,
+        "label": "A",
+        "tagName": "a",
+        "method": "Input.dispatchMouseEvent"
+      }
+    },
+    {
+      "index": 7,
+      "opcode": "assert",
+      "context": "az",
+      "elapsedMs": 1.0996000000000095,
+      "value": true
+    },
+    {
+      "index": 8,
+      "opcode": "fill",
+      "context": "az",
+      "elapsedMs": 6.650199999999927,
+      "value": {
+        "selector": "#search",
+        "value": "A-01",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 9,
+      "opcode": "assert",
+      "context": "az",
+      "elapsedMs": 0.7621000000000322,
+      "value": true
+    },
+    {
+      "index": 10,
+      "opcode": "screenshot",
+      "context": "az",
+      "elapsedMs": 94.04229999999995,
+      "value": {
+        "eventId": "14f5fd88-15dc-450d-8bba-34b417cf4d59",
+        "context": "az",
+        "targetId": "094982C2EFEF7369964EE312780CFE0E",
+        "file": "screenshots/desktop-search-a01.png",
+        "bytes": 72950,
+        "sha256": "025aceb412aadfa0e4acb80dda8c4e75859c715de2defae428989ad124b21592"
+      }
+    },
+    {
+      "index": 11,
+      "opcode": "fill",
+      "context": "az",
+      "elapsedMs": 2.115299999999934,
+      "value": {
+        "selector": "#search",
+        "value": "",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 12,
+      "opcode": "select",
+      "context": "az",
+      "elapsedMs": 52.22919999999999,
+      "value": {
+        "selector": "#industry",
+        "value": "IND-39",
+        "tagName": "select",
+        "action": "select"
+      }
+    },
+    {
+      "index": 13,
+      "opcode": "assert",
+      "context": "az",
+      "elapsedMs": 23.601599999999962,
+      "value": true
+    },
+    {
+      "index": 14,
+      "opcode": "screenshot",
+      "context": "az",
+      "elapsedMs": 78.49490000000003,
+      "value": {
+        "eventId": "e388c784-b52a-46cb-8256-b61e63c6b884",
+        "context": "az",
+        "targetId": "094982C2EFEF7369964EE312780CFE0E",
+        "file": "screenshots/desktop-residential-profile.png",
+        "bytes": 89194,
+        "sha256": "4ecca5ec260a55ce873a3452b33a1e61fd474a0f22f60efff8d93b1d2c771e3a"
+      }
+    },
+    {
+      "index": 15,
+      "opcode": "select",
+      "context": "az",
+      "elapsedMs": 3.147299999999973,
+      "value": {
+        "selector": "#industry",
+        "value": "",
+        "tagName": "select",
+        "action": "select"
+      }
+    },
+    {
+      "index": 16,
+      "opcode": "select",
+      "context": "az",
+      "elapsedMs": 41.52480000000003,
+      "value": {
+        "selector": "#category",
+        "value": "A",
+        "tagName": "select",
+        "action": "select"
+      }
+    },
+    {
+      "index": 17,
+      "opcode": "assert",
+      "context": "az",
+      "elapsedMs": 10.865800000000036,
+      "value": true
+    },
+    {
+      "index": 18,
+      "opcode": "select",
+      "context": "az",
+      "elapsedMs": 1.3058999999999514,
+      "value": {
+        "selector": "#category",
+        "value": "",
+        "tagName": "select",
+        "action": "select"
+      }
+    },
+    {
+      "index": 19,
+      "opcode": "select",
+      "context": "az",
+      "elapsedMs": 27.52710000000002,
+      "value": {
+        "selector": "#status",
+        "value": "verified",
+        "tagName": "select",
+        "action": "select"
+      }
+    },
+    {
+      "index": 20,
+      "opcode": "assert",
+      "context": "az",
+      "elapsedMs": 10.722000000000094,
+      "value": true
+    },
+    {
+      "index": 21,
+      "opcode": "screenshot",
+      "context": "az",
+      "elapsedMs": 95.2491,
+      "value": {
+        "eventId": "e2d23000-559f-45d2-9fc5-561d72fb9674",
+        "context": "az",
+        "targetId": "094982C2EFEF7369964EE312780CFE0E",
+        "file": "screenshots/desktop-verified-filter.png",
+        "bytes": 107293,
+        "sha256": "5bbf210154d729933088997c94a0d3f7b8110ac2d3067461f08a882a2c83962d"
+      }
+    },
+    {
+      "index": 22,
+      "opcode": "click-selector",
+      "context": "az",
+      "elapsedMs": 56.48750000000007,
+      "value": {
+        "selector": "#reset",
+        "count": 1,
+        "x": 1208,
+        "y": 48,
+        "label": "Reset",
+        "tagName": "button",
+        "method": "Input.dispatchMouseEvent"
+      }
+    },
+    {
+      "index": 23,
+      "opcode": "assert",
+      "context": "az",
+      "elapsedMs": 17.35590000000002,
+      "value": true
+    },
+    {
+      "index": 24,
+      "opcode": "viewport",
+      "context": "az",
+      "elapsedMs": 34.14779999999996,
+      "value": {
+        "width": 768,
+        "height": 1024,
+        "deviceScaleFactor": 1,
+        "mobile": false
+      }
+    },
+    {
+      "index": 25,
+      "opcode": "assert",
+      "context": "az",
+      "elapsedMs": 1.750099999999975,
+      "value": true
+    },
+    {
+      "index": 26,
+      "opcode": "assert",
+      "context": "az",
+      "elapsedMs": 1.1324999999999363,
+      "value": true
+    },
+    {
+      "index": 27,
+      "opcode": "screenshot",
+      "context": "az",
+      "elapsedMs": 97.31619999999998,
+      "value": {
+        "eventId": "e6989f45-8982-4d5e-bd1f-6f5de600dcf7",
+        "context": "az",
+        "targetId": "094982C2EFEF7369964EE312780CFE0E",
+        "file": "screenshots/tablet-default-768x1024.png",
+        "bytes": 86116,
+        "sha256": "751275a26cbc67ba47d062611cfb058fecec30c39ca8afc6a361c284e8f0b31f"
+      }
+    },
+    {
+      "index": 28,
+      "opcode": "viewport",
+      "context": "az",
+      "elapsedMs": 24.382300000000214,
+      "value": {
+        "width": 1280,
+        "height": 800,
+        "deviceScaleFactor": 1,
+        "mobile": false
+      }
+    },
+    {
+      "index": 29,
+      "opcode": "click-selector",
+      "context": "az",
+      "elapsedMs": 29.63539999999989,
+      "value": {
+        "selector": ".audit-alignment details summary",
+        "count": 1,
+        "x": 633,
+        "y": 400,
+        "label": "53 actionable findings · 5 observed strengths · 109 positional audit references · 96 direct A–Z links · 328 related A–Z links · 1 direct extension link · 2 related extension links · 61 uncovered acceptance gaps",
+        "tagName": "summary",
+        "method": "Input.dispatchMouseEvent"
+      }
+    },
+    {
+      "index": 30,
+      "opcode": "assert",
+      "context": "az",
+      "elapsedMs": 18.531400000000076,
+      "value": true
+    },
+    {
+      "index": 31,
+      "opcode": "screenshot",
+      "context": "az",
+      "elapsedMs": 56.475099999999884,
+      "value": {
+        "eventId": "9fcc0938-5af2-492d-addb-c1107738bc70",
+        "context": "az",
+        "targetId": "094982C2EFEF7369964EE312780CFE0E",
+        "file": "screenshots/desktop-crosswalk-open-1280x800.png",
+        "bytes": 88775,
+        "sha256": "97153278d85cfc64527f7094b98c3b4eef01e4f3d2ca029da91617bd33c40349"
+      }
+    },
+    {
+      "index": 32,
+      "opcode": "eval",
+      "context": "az",
+      "elapsedMs": 1.3811000000000604,
+      "value": {
+        "row": "AF-28",
+        "visibleGap": true
+      }
+    },
+    {
+      "index": 33,
+      "opcode": "assert",
+      "context": "az",
+      "elapsedMs": 4.287499999999909,
+      "value": true
+    },
+    {
+      "index": 34,
+      "opcode": "screenshot",
+      "context": "az",
+      "elapsedMs": 87.09809999999993,
+      "value": {
+        "eventId": "1b76c330-6262-4f02-9b0a-2fad916f727d",
+        "context": "az",
+        "targetId": "094982C2EFEF7369964EE312780CFE0E",
+        "file": "screenshots/desktop-af28-gap-1280x800.png",
+        "bytes": 85534,
+        "sha256": "9b22d4af5482a1b3b79de69c06a60c1d48ae7b3e42f22171bc76bc084d5e130d"
+      }
+    },
+    {
+      "index": 35,
+      "opcode": "errors",
+      "context": null,
+      "elapsedMs": 0.012400000000070577,
+      "value": {
+        "count": 0
+      }
+    }
+  ],
+  "limitations": [
+    "Browser-level CDP is host authority and is never delegated to untrusted workers.",
+    "This runner proves the supplied loopback scenario only; it does not claim deployment or live-device verification."
+  ]
+}

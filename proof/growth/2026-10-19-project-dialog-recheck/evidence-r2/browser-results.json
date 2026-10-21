@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 1,
+  "method": "raw CDP hot-socket declarative opcode batch; fail-fast; reactive readiness",
+  "host": "Daniels",
+  "startedAt": "2026-10-18T14:55:54.401Z",
+  "completedAt": "2026-10-18T14:55:59.228Z",
+  "node": "v24.19.0",
+  "browserVersion": {
+    "protocolVersion": "1.3",
+    "product": "Chrome/155.0.8059.82",
+    "revision": "@c56fe5daef8be123f68808a4bb705ff378cd2019",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+    "jsVersion": "15.5.35.23"
+  },
+  "sourceHashes": {
+    "fast-cdp.mjs": "8a56dd9bb68c5c101768a02e92a328edb6b1458b16de70eca64153b13352d426",
+    "run-fast-cdp.ps1": "98a5af121aca4178ad0c3637ed95560354f7692da0892cca0530cf48ee78bcf6",
+    "invoke-dans1-fast-cdp.ps1": "29e174494fb34fa4acde2c8b0b8da1e82fd50945a31542f02e52bd2ca21f38e5",
+    "scenario:scenario.json": "6b6e3dbe738b4373705c562009e534bea389b4ba4e0bc30a3f42e83f743f401a"
+  },
+  "scenarioSha256": "6b6e3dbe738b4373705c562009e534bea389b4ba4e0bc30a3f42e83f743f401a",
+  "plannedOperations": 13,
+  "completedOperations": 4,
+  "elapsedMs": 4825.9423,
+  "verdict": "FAIL",
+  "error": {
+    "name": "ProductFailure",
+    "message": "TypeError: Failed to resolve module specifier '/src/studio/store.ts'\n    at <anonymous>:1:30\n    at <anonymous>:1:726"
+  },
+  "browserErrors": [],
+  "expectedCancellations": [],
+  "observedCancellations": [],
+  "screenshots": [
+    {
+      "eventId": "33825e59-eec5-4cc1-8496-ab33e482e9bd",
+      "context": "desktop",
+      "targetId": "BE30E8408D997488D3A6D02DE1630BD0",
+      "file": "failure-op-4-desktop.png",
+      "bytes": 46689,
+      "sha256": "131f0af13641015d1ca371fd7ed37d88da72cd62e8aea42631e71baa218a0b9a"
+    },
+    {
+      "eventId": "ec591f7b-7b64-408f-9ccf-bc839034851c",
+      "context": "default",
+      "targetId": "5EFFE50094810FDE82267B5E93DF3EBC",
+      "file": "failure-op-4-default.png",
+      "bytes": 1925,
+      "sha256": "64ad55ddf3f0c73061aecad4890ab47f0b6d7e62e278b8d17e9546185c24f119"
+    }
+  ],
+  "cleanup": {
+    "attempted": true,
+    "disposed": [
+      "desktop",
+      "default"
+    ],
+    "errors": []
+  },
+  "receipts": [
+    {
+      "index": 0,
+      "opcode": "context",
+      "context": "desktop",
+      "elapsedMs": 101.3466,
+      "value": {
+        "created": "desktop",
+        "targetId": "BE30E8408D997488D3A6D02DE1630BD0"
+      }
+    },
+    {
+      "index": 1,
+      "opcode": "viewport",
+      "context": "desktop",
+      "elapsedMs": 3.769900000000007,
+      "value": {
+        "width": 1280,
+        "height": 800,
+        "deviceScaleFactor": 1
+      }
+    },
+    {
+      "index": 2,
+      "opcode": "navigate",
+      "context": "desktop",
+      "elapsedMs": 18.95060000000001,
+      "value": {
+        "frameId": "BE30E8408D997488D3A6D02DE1630BD0",
+        "url": "http://127.0.0.1:8082/"
+      }
+    },
+    {
+      "index": 3,
+      "opcode": "wait",
+      "context": "desktop",
+      "elapsedMs": 4398.4763,
+      "value": true
+    },
+    {
+      "index": 4,
+      "opcode": "eval",
+      "context": "(async()=>{const {useStudio}=await import('/src/studio/store.ts');const {inspectPlanBytes}=await import('/src/studio/documents.ts');const bytes=new TextEncoder().encode('<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"100\" height=\"100\"><path d=\"M10 10L90 10L90 90L10 90Z\"/></svg>');const plan=await inspectPlanBytes({name:'Synthetic-A101-P1.svg',bytes,source:'web'},'2026-10-19T00:00:00.000Z');await useStudio.getState().importPlan(plan);const names=useStudio.getState().job.documents.filter(document=>document.source==='web').map(document=>document.name);if(names.length!==1||names[0]!=='Synthetic-A101-P1.svg')throw Error('Isolated browser contains an unexpected source');return {fixture:names[0],status:'synthetic-only'};})()",
+      "elapsedMs": 98.98850000000039,
+      "error": "TypeError: Failed to resolve module specifier '/src/studio/store.ts'\n    at <anonymous>:1:30\n    at <anonymous>:1:726"
+    }
+  ],
+  "limitations": [
+    "Browser-level CDP is host authority and is never delegated to untrusted workers.",
+    "This runner proves the supplied loopback scenario only; it does not claim deployment or live-device verification."
+  ]
+}

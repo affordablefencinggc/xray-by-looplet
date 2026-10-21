@@ -1,0 +1,43 @@
+[
+  [
+    "context",
+    "default"
+  ],
+  [
+    "viewport",
+    "default",
+    390,
+    844
+  ],
+  [
+    "navigate",
+    "default",
+    "http://127.0.0.1:8083/industry-coverage/index.html"
+  ],
+  [
+    "wait",
+    "default",
+    "document.querySelectorAll(\".requirement\").length===376",
+    20000
+  ],
+  [
+    "eval",
+    "default",
+    "(()=>{const industry=document.getElementById('industry');industry.value='IND-69';industry.dispatchEvent(new Event('change',{bubbles:true}));return true})()"
+  ],
+  [
+    "wait",
+    "default",
+    "!!document.querySelector(\".workflow-topic[data-topic-id=\\\"RBL.TOP.004\\\"]\")",
+    20000
+  ],
+  [
+    "eval",
+    "default",
+    "(()=>{const topic=document.querySelector('.workflow-topic[data-topic-id=\"RBL.TOP.004\"]');const nodes=[...document.querySelectorAll('body *')].filter(element=>!element.closest('.tablewrap')).map(element=>{const rect=element.getBoundingClientRect();return {element,tag:element.tagName,id:element.id,cls:typeof element.className==='string'?element.className:'',text:(element.innerText||'').slice(0,70),left:Math.round(rect.left),right:Math.round(rect.right),width:Math.round(rect.width),scrollWidth:element.scrollWidth,clientWidth:element.clientWidth,overflowX:getComputedStyle(element).overflowX,grid:getComputedStyle(element).gridTemplateColumns}}).filter(item=>item.right>innerWidth+1||item.left< -1).map(item=>({...item,path:(()=>{const parts=[];let el=item.element;for(let i=0;el&&i<5;i++,el=el.parentElement)parts.push({tag:el.tagName,id:el.id,cls:typeof el.className==='string'?el.className:'',right:Math.round(el.getBoundingClientRect().right),width:Math.round(el.getBoundingClientRect().width),scrollWidth:el.scrollWidth,overflowX:getComputedStyle(el).overflowX});return parts})()}));return {viewport:innerWidth,clientWidth:document.documentElement.clientWidth,documentWidth:document.documentElement.scrollWidth,bodyWidth:document.body.scrollWidth,main:{width:document.querySelector('main').getBoundingClientRect().width,scrollWidth:document.querySelector('main').scrollWidth},topicWidth:topic.getBoundingClientRect().width,first: nodes.slice(0,8).map(({element,...item})=>item),last: nodes.slice(-8).map(({element,...item})=>item)}})()"
+  ],
+  [
+    "errors",
+    "default"
+  ]
+]

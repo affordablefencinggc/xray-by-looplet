@@ -1,0 +1,602 @@
+{
+  "schemaVersion": 1,
+  "method": "raw CDP hot-socket declarative opcode batch; fail-fast; reactive readiness",
+  "host": "Daniels",
+  "startedAt": "2026-10-20T12:25:37.881Z",
+  "completedAt": "2026-10-20T12:25:40.766Z",
+  "node": "v24.19.0",
+  "browserVersion": {
+    "protocolVersion": "1.3",
+    "product": "Chrome/155.0.8059.82",
+    "revision": "@c56fe5daef8be123f68808a4bb705ff378cd2019",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+    "jsVersion": "15.5.35.23"
+  },
+  "sourceCommitSha": "c0a825702bd49f2b0f242635e03ed9b03db98c0a",
+  "origin": "http://127.0.0.1:8092",
+  "sourceTreeClean": false,
+  "sourceHashes": {
+    "fast-cdp.mjs": "76c28120e2b3ff8bb0c3c5fa1bb09c6303f63ee9a1878aa5d0d0875c0e6d9319",
+    "run-fast-cdp.ps1": "75532a226e07f1665fcf9e9c884193badf2f778d553086ab34bd6fdbdbde95dc",
+    "invoke-dans1-fast-cdp.ps1": "29e174494fb34fa4acde2c8b0b8da1e82fd50945a31542f02e52bd2ca21f38e5",
+    "scenario:scenario-r3-project-switch.json": "a2fb5b7e21e233d1b35815ff23597722a379b0bb3004af82f2af40cebcd14afa"
+  },
+  "scenarioSha256": "a2fb5b7e21e233d1b35815ff23597722a379b0bb3004af82f2af40cebcd14afa",
+  "plannedOperations": 42,
+  "completedOperations": 42,
+  "elapsedMs": 2883.9306,
+  "verdict": "PASS",
+  "error": null,
+  "browserErrors": [],
+  "expectedCancellations": [],
+  "observedCancellations": [],
+  "screenshots": [
+    {
+      "eventId": "cac9027c-5ef3-4b35-8bef-ad75ad069a2e",
+      "context": "default",
+      "targetId": "11589CE9374C3C121033C7A720BB8D5D",
+      "file": "project-a-before-ui-switch.png",
+      "bytes": 120214,
+      "sha256": "a23fced14bc2add6232d2345755a1c314a26fc5d7f04be930686fb4d65e5f5f0"
+    },
+    {
+      "eventId": "385e891f-a6bc-410f-89dd-59f594069b7c",
+      "context": "default",
+      "targetId": "11589CE9374C3C121033C7A720BB8D5D",
+      "file": "project-b-a-owned-binary-blocked.png",
+      "bytes": 111584,
+      "sha256": "f8c1e181f1ca492c4a4c9aaa723c4a60b1b1cd2b2ea1222ac90e7c558b6f1c12"
+    },
+    {
+      "eventId": "a719bc3c-97e2-45b8-ab83-9bacda44e3d9",
+      "context": "default",
+      "targetId": "11589CE9374C3C121033C7A720BB8D5D",
+      "file": "project-b-owned-binary-model.png",
+      "bytes": 145455,
+      "sha256": "986253a967870fd173a5cf428877d6a16b94d9225212b10b1bd623ce42347ee7"
+    },
+    {
+      "eventId": "3a52f0c0-8f05-4380-8dc9-dce8e7a45c16",
+      "context": "default",
+      "targetId": "11589CE9374C3C121033C7A720BB8D5D",
+      "file": "project-b-foreign-state-hidden.png",
+      "bytes": 145455,
+      "sha256": "986253a967870fd173a5cf428877d6a16b94d9225212b10b1bd623ce42347ee7"
+    },
+    {
+      "eventId": "56b38af5-d9ea-430f-a4b2-ad1a1ec4a9c6",
+      "context": "default",
+      "targetId": "11589CE9374C3C121033C7A720BB8D5D",
+      "file": "project-a-after-ui-return.png",
+      "bytes": 118574,
+      "sha256": "c96c763ca3e5a123f4290972f11a360113e04b91b3cd72a40554adc04ab458e7"
+    },
+    {
+      "eventId": "0053eba7-9196-4589-90e2-1f0706c13287",
+      "context": "default",
+      "targetId": "11589CE9374C3C121033C7A720BB8D5D",
+      "file": "project-a-return-mobile.png",
+      "bytes": 82981,
+      "sha256": "e78b3ede48619440f7c3c75e5d4d450134c6e15d2b910e0bf79a27a609fe8df2"
+    }
+  ],
+  "cleanup": {
+    "attempted": true,
+    "disposed": [
+      "default"
+    ],
+    "errors": []
+  },
+  "receipts": [
+    {
+      "index": 0,
+      "opcode": "open",
+      "context": "http://127.0.0.1:8092/",
+      "elapsedMs": 134.3492,
+      "value": {
+        "frameId": "11589CE9374C3C121033C7A720BB8D5D",
+        "url": "http://127.0.0.1:8092/"
+      }
+    },
+    {
+      "index": 1,
+      "opcode": "set",
+      "context": "viewport",
+      "elapsedMs": 20.851100000000002,
+      "value": {
+        "width": 1280,
+        "height": 800,
+        "deviceScaleFactor": 1,
+        "mobile": false
+      }
+    },
+    {
+      "index": 2,
+      "opcode": "wait",
+      "context": "--fn",
+      "elapsedMs": 1445.1583999999998,
+      "value": true
+    },
+    {
+      "index": 3,
+      "opcode": "eval",
+      "context": "(async()=>{const root=location.origin;const [store,assistant,views,locations,evidence,pencil]=await Promise.all([import(root+'/src/studio/store.ts'),import(root+'/src/studio/liveAssistantState.ts'),import(root+'/src/studio/modelViewSnapshot.ts'),import(root+'/src/studio/componentLocation.ts'),import(root+'/src/studio/evidenceHighlight.ts'),import(root+'/src/studio/assistant/draftsmanBridge.ts')]);let state=store.useStudio.getState();if(state.activePlanBinary||state.job.documents.some(document=>document.source!=='sample'))throw Error('AF-02 requires the empty isolated profile; an imported source was already present');if(!state.persistenceHydrated||state.persistenceRecoveryBlocked||state.hydrationStatus!=='ready')throw Error('Project store is not ready for the synthetic switch fixture');const projectA=state.job.id,documentId='af02-shared-synthetic-document',importedAt='2026-10-20T00:00:00.000Z',bytes=new TextEncoder().encode('<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\"><path d=\"M1 1H15V15H1Z\"/></svg>'),sha=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),value=>value.toString(16).padStart(2,'0')).join(''),sceneSha='b'.repeat(64),syntheticDocument={id:documentId,name:'AF-02 shared synthetic plan.svg',kind:'svg',importedAt,pageCount:1,sha256:sha,source:'web'},syntheticBinary={documentId,name:syntheticDocument.name,kind:'svg',mimeType:'image/svg+xml',sizeBytes:bytes.length,sha256:sha,bytes};const jobA={...state.job,name:'AF-02 Synthetic Project A',updatedAt:importedAt,revision:state.job.revision+1,documents:[syntheticDocument],activeDocumentId:documentId};store.useStudio.setState({job:jobA,documentError:null});const savedA=store.useStudio.getState().saveCurrentProject();if(!savedA.ok)throw Error('Synthetic Project A metadata could not be saved');await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));state=store.useStudio.getState();const persistedA=JSON.parse(localStorage.getItem('xray:fencing-job:v2')||'null'),persistedDocument=persistedA?.documents?.find(document=>document?.id===documentId);if(state.job.id!==projectA||state.job.activeDocumentId!==documentId||state.job.documents.find(document=>document.id===documentId)?.sha256!==sha||persistedA?.id!==projectA||persistedA?.activeDocumentId!==documentId||persistedDocument?.sha256!==sha)throw Error('Synthetic Project A did not persist its copied document identity');const scopeA={projectId:projectA,documentId,sourceSha256:sha};views.invalidateModelViews(null,null,null);views.publishModelView({projectId:projectA,documentId,sourceSha256:sha,sceneId:'af02-scene-a',sceneSha256:sceneSha,view:{wireframe:false,roof:true,cutaway:false,explode:false,plan:false,level:'all'},camera:{projection:'perspective',position:[11,22,33],target:[0,0,0],up:[0,1,0],zoom:1,near:.1,far:100,projectionMatrix:[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]}});views.recordModelView(projectA,documentId,sha);const model={source:{sha256:sha}},part={id:'af02-shared-part'},aLocation={roomName:'AF-02 A room',roomBounds:null,note:'AF-02 component note owned by Project A',updatedAt:'2026-10-20T00:00:00.000Z'},aEvidence={projectId:projectA,documentId,sourceSha256:sha,label:'AF-02 Project A synthetic evidence',boxes:[{bbox:[1,2,3,4],raw:'AF-02 A'}]},aDraft='AF-02 Project A synthetic draft',aMaterial='AF-02 Project A roof brief';locations.writeLocation(localStorage,projectA,documentId,model,part,aLocation);evidence.useEvidenceHighlight.getState().show(aEvidence);assistant.useLiveAssistant.setState({open:true,draft:aDraft,draftProjectId:projectA,nccReferences:[],review:{id:'af02-review-a',projectId:projectA,documentId,sha256:sha,page:1,focus:'AF-02 Project A review'}});store.useStudio.getState().setRenderMaterial('roof',aMaterial);let calls=0;const unregister=pencil.registerDraftsmanController({projectId:projectA,documentId,sourceSha256:sha,sceneId:'af02-scene-a',sceneSha256:sceneSha},{control:()=>{calls++;return null},getStatus:()=>null,isActive:()=>false,getModelInfo:()=>({id:'af02-scene-a',title:'AF-02 synthetic Project A model',meshCount:0})},()=>true);window.__af02={projectA,documentId,sha,sceneSha,syntheticDocument,syntheticBinary,scopeA,model,part,aLocation,aEvidence,aDraft,aMaterial,calls:()=>calls,unregister};return {privacySafe:true,projectA,documentId,sharedSha:sha,syntheticDocumentPersisted:true,modelCameraRecorded:views.matchingModelView(views.recordedModelView(),projectA,documentId,sha)!==null,assistantDraftScoped:assistant.assistantUiForProject(assistant.useLiveAssistant.getState(),projectA).draft===aDraft};})()",
+      "elapsedMs": 92.14319999999998,
+      "value": {
+        "privacySafe": true,
+        "projectA": "job-4df6ff90-89e7-4c10-b256-ec2e91fd450e",
+        "documentId": "af02-shared-synthetic-document",
+        "sharedSha": "8587a6191b2a52c57c0bfc443cd1bdb1c6e0193470da671310b3653f6a6a710b",
+        "syntheticDocumentPersisted": true,
+        "modelCameraRecorded": true,
+        "assistantDraftScoped": true
+      }
+    },
+    {
+      "index": 4,
+      "opcode": "wait",
+      "context": "--fn",
+      "elapsedMs": 8.582400000000007,
+      "value": true
+    },
+    {
+      "index": 5,
+      "opcode": "eval",
+      "context": "(()=>{const af=window.__af02,prompt=document.querySelector('#live-assistant-prompt'),panel=document.querySelector('[aria-label=\"Live assistant\"]');if(!(prompt instanceof HTMLTextAreaElement)||prompt.value!==af.aDraft)throw Error('Project A assistant draft did not render before the UI switch');if(!panel)throw Error('Live assistant panel is absent before the UI switch');const r=panel.getBoundingClientRect();if(r.width<=0||r.height<=0||r.right<0||r.left>innerWidth)throw Error('Live assistant panel is not visible before the UI switch');return {projectA:af.projectA,prompt:prompt.value,panel:{left:r.left,top:r.top,width:r.width,height:r.height}};})()",
+      "elapsedMs": 2.689300000000003,
+      "value": {
+        "projectA": "job-4df6ff90-89e7-4c10-b256-ec2e91fd450e",
+        "prompt": "AF-02 Project A synthetic draft",
+        "panel": {
+          "left": 880,
+          "top": 0,
+          "width": 400,
+          "height": 800
+        }
+      }
+    },
+    {
+      "index": 6,
+      "opcode": "screenshot",
+      "context": "project-a-before-ui-switch.png",
+      "elapsedMs": 124.45949999999993,
+      "value": {
+        "eventId": "cac9027c-5ef3-4b35-8bef-ad75ad069a2e",
+        "context": "default",
+        "targetId": "11589CE9374C3C121033C7A720BB8D5D",
+        "file": "project-a-before-ui-switch.png",
+        "bytes": 120214,
+        "sha256": "a23fced14bc2add6232d2345755a1c314a26fc5d7f04be930686fb4d65e5f5f0"
+      }
+    },
+    {
+      "index": 7,
+      "opcode": "find",
+      "context": "role",
+      "elapsedMs": 22.531299999999874,
+      "value": {
+        "role": "button",
+        "name": "Add to assistant",
+        "exact": true,
+        "backendDOMNodeId": 361,
+        "point": {
+          "x": 917,
+          "y": 746
+        }
+      }
+    },
+    {
+      "index": 8,
+      "opcode": "find",
+      "context": "role",
+      "elapsedMs": 23.21309999999994,
+      "value": {
+        "role": "menuitem",
+        "name": "Projects",
+        "exact": true,
+        "backendDOMNodeId": 469,
+        "point": {
+          "x": 1009.5,
+          "y": 525
+        }
+      }
+    },
+    {
+      "index": 9,
+      "opcode": "wait",
+      "context": "--fn",
+      "elapsedMs": 0.7116000000000895,
+      "value": true
+    },
+    {
+      "index": 10,
+      "opcode": "eval",
+      "context": "(()=>{const drawer=document.querySelector('.assistant-project-drawer');if(!drawer?.textContent?.includes('New project'))throw Error('Actual assistant project drawer did not expose New project');return {actualProjectDrawer:true};})()",
+      "elapsedMs": 0.4408000000000811,
+      "value": {
+        "actualProjectDrawer": true
+      }
+    },
+    {
+      "index": 11,
+      "opcode": "find",
+      "context": "role",
+      "elapsedMs": 32.455400000000054,
+      "value": {
+        "role": "button",
+        "name": "New project",
+        "exact": true,
+        "backendDOMNodeId": 502,
+        "point": {
+          "x": 1080.5,
+          "y": 443.28125
+        }
+      }
+    },
+    {
+      "index": 12,
+      "opcode": "wait",
+      "context": "--fn",
+      "elapsedMs": 35.682199999999966,
+      "value": true
+    },
+    {
+      "index": 13,
+      "opcode": "eval",
+      "context": "(async()=>{const root=location.origin,af=window.__af02;const [store,assistant,views,locations,evidence,pencil,registry]=await Promise.all([import(root+'/src/studio/store.ts'),import(root+'/src/studio/liveAssistantState.ts'),import(root+'/src/studio/modelViewSnapshot.ts'),import(root+'/src/studio/componentLocation.ts'),import(root+'/src/studio/evidenceHighlight.ts'),import(root+'/src/studio/assistant/draftsmanBridge.ts'),import(root+'/src/studio/projectRegistry.ts')]);let state=store.useStudio.getState(),projectB=state.job.id;if(projectB===af.projectA)throw Error('The actual New project control did not change project identity');if(!state.persistenceHydrated||state.persistenceRecoveryBlocked||state.hydrationStatus!=='ready')throw Error('Project B did not finish its real UI switch');const jobB={...state.job,name:'AF-02 Synthetic Project B',updatedAt:'2026-10-20T00:01:00.000Z',revision:state.job.revision+1,documents:[af.syntheticDocument],activeDocumentId:af.documentId};store.useStudio.setState({job:jobB,documentError:null});const savedB=store.useStudio.getState().saveCurrentProject();if(!savedB.ok)throw Error('Synthetic Project B metadata could not be saved');await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));state=store.useStudio.getState();const persistedB=JSON.parse(localStorage.getItem('xray:fencing-job:v2')||'null'),persistedA=JSON.parse(localStorage.getItem(registry.shelfKey(af.projectA))||'null'),sameIdentity=(job,id)=>job?.id===id&&job?.activeDocumentId===af.documentId&&job?.documents?.find(document=>document?.id===af.documentId)?.sha256===af.sha;if(!sameIdentity(persistedA,af.projectA)||!sameIdentity(persistedB,projectB)||!sameIdentity(state.job,projectB))throw Error('Both real project records did not retain the same synthetic document ID and SHA');const scopeB={projectId:projectB,documentId:af.documentId,sourceSha256:af.sha},bUi=assistant.assistantUiForProject(assistant.useLiveAssistant.getState(),projectB);if(bUi.draft||bUi.nccReferences.length||assistant.assistantReviewForProject(assistant.useLiveAssistant.getState().review,projectB)!==null)throw Error('Project B received Project A assistant state');if(views.matchingModelView(views.recordedModelView(),projectB,af.documentId,af.sha)!==null)throw Error('Project B received Project A recorded model camera');const bMaterials=store.renderMaterialsForProject(state);if(bMaterials.roof===af.aMaterial)throw Error('Project B received Project A render material direction');const bLocation=locations.readLocation(localStorage,projectB,af.documentId,af.model,af.part);if(bLocation.note||bLocation.roomName)throw Error('Project B read Project A component-location data');const currentHighlight=evidence.useEvidenceHighlight.getState().highlight;if(evidence.evidenceHighlightForSource(currentHighlight,scopeB)!==null)throw Error('Project B rendered Project A evidence highlight');if(pencil.hasDraftsmanController(scopeB))throw Error('Project B found Project A Magic Pencil controller');let rejected=false;try{await pencil.requestDraftsmanTool('status',undefined,scopeB)}catch(error){rejected=/active project, drawing or model changed/.test(String(error))}if(!rejected||af.calls()!==0)throw Error('Project B could invoke Project A Magic Pencil controller');const bLocationWrite={roomName:'AF-02 B room',roomBounds:null,note:'AF-02 component note owned by Project B',updatedAt:'2026-10-20T00:01:00.000Z'};locations.writeLocation(localStorage,projectB,af.documentId,af.model,af.part,bLocationWrite);const retainedA=locations.readLocation(localStorage,af.projectA,af.documentId,af.model,af.part);if(retainedA.note!==af.aLocation.note||retainedA.roomName!==af.aLocation.roomName)throw Error('Project B component write mutated Project A location');store.useStudio.getState().setRenderMaterial('roof','AF-02 Project B roof brief');if(store.renderMaterialsForProject(store.useStudio.getState()).roof!=='AF-02 Project B roof brief')throw Error('Project B material write did not stay scoped to Project B');af.projectB=projectB;af.scopeB=scopeB;af.bLocationWrite=bLocationWrite;return {actualUiSwitch:true,projectB,sharedDocumentPersistedInBothProjects:true,assistantHidden:true,cameraHidden:true,renderHidden:true,evidenceHidden:true,componentReadHidden:true,componentWriteIsolated:true,magicPencilRejected:true};})()",
+      "elapsedMs": 58.856899999999996,
+      "value": {
+        "actualUiSwitch": true,
+        "projectB": "job-063c8f9a-4945-4783-9914-e5ccf9552e1f",
+        "sharedDocumentPersistedInBothProjects": true,
+        "assistantHidden": true,
+        "cameraHidden": true,
+        "renderHidden": true,
+        "evidenceHidden": true,
+        "componentReadHidden": true,
+        "componentWriteIsolated": true,
+        "magicPencilRejected": true
+      }
+    },
+    {
+      "index": 14,
+      "opcode": "eval",
+      "context": "(()=>{const af=window.__af02;return import(location.origin+'/src/studio/store.ts').then(store=>{const state=store.useStudio.getState(),aOwnedBinary={...af.syntheticBinary,bytes:af.syntheticBinary.bytes.slice()};store.useStudio.setState({activePlanBinary:aOwnedBinary,activePlanProjectId:af.projectA,assetReadiness:{...state.assetReadiness,document:{state:'ready',message:null}},documentError:null});store.useStudio.getState().setPane('model');af.aOwnedBinary=aOwnedBinary;return {staleABytesInjectedUnderProjectB:true,activeOwner:af.projectA,visibleProject:af.projectB};});})()",
+      "elapsedMs": 7.606600000000071,
+      "value": {
+        "staleABytesInjectedUnderProjectB": true,
+        "activeOwner": "job-4df6ff90-89e7-4c10-b256-ec2e91fd450e",
+        "visibleProject": "job-063c8f9a-4945-4783-9914-e5ccf9552e1f"
+      }
+    },
+    {
+      "index": 15,
+      "opcode": "wait",
+      "context": "--fn",
+      "elapsedMs": 0.7885999999998603,
+      "value": true
+    },
+    {
+      "index": 16,
+      "opcode": "find",
+      "context": "role",
+      "elapsedMs": 21.45380000000023,
+      "value": {
+        "role": "tab",
+        "name": "Existing building visualisation",
+        "exact": true,
+        "backendDOMNodeId": 639,
+        "point": {
+          "x": 268.1484375,
+          "y": 181.5
+        }
+      }
+    },
+    {
+      "index": 17,
+      "opcode": "wait",
+      "context": "--fn",
+      "elapsedMs": 0.753400000000056,
+      "value": true
+    },
+    {
+      "index": 18,
+      "opcode": "eval",
+      "context": "(()=>{const af=window.__af02;return import(location.origin+'/src/studio/store.ts').then(store=>{const state=store.useStudio.getState(),status=document.querySelector('.source-building[role=\"status\"]'),foreignLive=document.querySelector('[aria-label=\"Current project automatic plan model\"],.live-wireframe,canvas[aria-label=\"Interactive source building model\"]');if(state.job.id!==af.projectB||state.activePlanProjectId!==af.projectA||state.activePlanBinary!==af.aOwnedBinary)throw Error('AF-02 stale-binary setup lost the A-owned byte identity');if(!status||foreignLive)throw Error('Project B rendered a live source model from Project A-owned bytes');return {aOwnedBytesBlockedInProjectB:true,status:status.textContent?.trim()||''};});})()",
+      "elapsedMs": 13.359800000000178,
+      "value": {
+        "aOwnedBytesBlockedInProjectB": true,
+        "status": "AF-02 Synthetic Project BSelect a saved plan or import your drawing into this project. No example building is shown as your job."
+      }
+    },
+    {
+      "index": 19,
+      "opcode": "screenshot",
+      "context": "project-b-a-owned-binary-blocked.png",
+      "elapsedMs": 131.41079999999965,
+      "value": {
+        "eventId": "385e891f-a6bc-410f-89dd-59f594069b7c",
+        "context": "default",
+        "targetId": "11589CE9374C3C121033C7A720BB8D5D",
+        "file": "project-b-a-owned-binary-blocked.png",
+        "bytes": 111584,
+        "sha256": "f8c1e181f1ca492c4a4c9aaa723c4a60b1b1cd2b2ea1222ac90e7c558b6f1c12"
+      }
+    },
+    {
+      "index": 20,
+      "opcode": "eval",
+      "context": "(()=>{const af=window.__af02;return import(location.origin+'/src/studio/store.ts').then(store=>{const state=store.useStudio.getState(),bOwnedBinary={...af.syntheticBinary,bytes:af.syntheticBinary.bytes.slice()};store.useStudio.setState({activePlanBinary:bOwnedBinary,activePlanProjectId:af.projectB,assetReadiness:{...state.assetReadiness,document:{state:'ready',message:null}},documentError:null});af.bOwnedBinary=bOwnedBinary;return {bOwnedBytesAttached:true,activeOwner:af.projectB};});})()",
+      "elapsedMs": 7.606999999999971,
+      "value": {
+        "bOwnedBytesAttached": true,
+        "activeOwner": "job-063c8f9a-4945-4783-9914-e5ccf9552e1f"
+      }
+    },
+    {
+      "index": 21,
+      "opcode": "wait",
+      "context": "--fn",
+      "elapsedMs": 5.273200000000088,
+      "value": true
+    },
+    {
+      "index": 22,
+      "opcode": "eval",
+      "context": "(()=>{const af=window.__af02;return import(location.origin+'/src/studio/store.ts').then(store=>{const state=store.useStudio.getState(),live=document.querySelector('.live-wireframe');if(state.job.id!==af.projectB||state.activePlanProjectId!==af.projectB||state.activePlanBinary!==af.bOwnedBinary||live?.getAttribute('data-document-id')!==af.documentId||live.getAttribute('data-source-sha256')!==af.sha)throw Error('Project B did not show a source model only after its own binary became active');return {bOwnedLiveModelVisible:true,jobId:live.getAttribute('data-job-id')};});})()",
+      "elapsedMs": 0.8279999999999745,
+      "value": {
+        "bOwnedLiveModelVisible": true,
+        "jobId": "job-063c8f9a-4945-4783-9914-e5ccf9552e1f"
+      }
+    },
+    {
+      "index": 23,
+      "opcode": "screenshot",
+      "context": "project-b-owned-binary-model.png",
+      "elapsedMs": 111.14600000000019,
+      "value": {
+        "eventId": "a719bc3c-97e2-45b8-ab83-9bacda44e3d9",
+        "context": "default",
+        "targetId": "11589CE9374C3C121033C7A720BB8D5D",
+        "file": "project-b-owned-binary-model.png",
+        "bytes": 145455,
+        "sha256": "986253a967870fd173a5cf428877d6a16b94d9225212b10b1bd623ce42347ee7"
+      }
+    },
+    {
+      "index": 24,
+      "opcode": "eval",
+      "context": "(()=>{const af=window.__af02,prompt=document.querySelector('#live-assistant-prompt');if(!(prompt instanceof HTMLTextAreaElement)||prompt.value!==''||document.body.innerText.includes(af.aDraft))throw Error('Project A assistant draft is visible in Project B');return {projectB:af.projectB,promptValue:prompt.value,foreignDraftVisible:false};})()",
+      "elapsedMs": 0.9257000000002336,
+      "value": {
+        "projectB": "job-063c8f9a-4945-4783-9914-e5ccf9552e1f",
+        "promptValue": "",
+        "foreignDraftVisible": false
+      }
+    },
+    {
+      "index": 25,
+      "opcode": "screenshot",
+      "context": "project-b-foreign-state-hidden.png",
+      "elapsedMs": 112.7802999999999,
+      "value": {
+        "eventId": "3a52f0c0-8f05-4380-8dc9-dce8e7a45c16",
+        "context": "default",
+        "targetId": "11589CE9374C3C121033C7A720BB8D5D",
+        "file": "project-b-foreign-state-hidden.png",
+        "bytes": 145455,
+        "sha256": "986253a967870fd173a5cf428877d6a16b94d9225212b10b1bd623ce42347ee7"
+      }
+    },
+    {
+      "index": 26,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 3.4067000000000007,
+      "value": {
+        "selector": "#live-assistant-prompt",
+        "value": "AF-02 Project B synthetic draft",
+        "tagName": "textarea",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 27,
+      "opcode": "eval",
+      "context": "(async()=>{const root=location.origin,af=window.__af02;const [store,assistant]=await Promise.all([import(root+'/src/studio/store.ts'),import(root+'/src/studio/liveAssistantState.ts')]);const state=store.useStudio.getState(),ui=assistant.assistantUiForProject(assistant.useLiveAssistant.getState(),af.projectB);if(state.job.id!==af.projectB||ui.draft!=='AF-02 Project B synthetic draft'||assistant.useLiveAssistant.getState().draftProjectId!==af.projectB)throw Error('Project B draft did not remain scoped before the return switch');return {projectB:af.projectB,projectBDraftScoped:true};})()",
+      "elapsedMs": 0.8868999999999687,
+      "value": {
+        "projectB": "job-063c8f9a-4945-4783-9914-e5ccf9552e1f",
+        "projectBDraftScoped": true
+      }
+    },
+    {
+      "index": 28,
+      "opcode": "find",
+      "context": "role",
+      "elapsedMs": 31.35430000000042,
+      "value": {
+        "role": "button",
+        "name": "Add to assistant",
+        "exact": true,
+        "backendDOMNodeId": 361,
+        "point": {
+          "x": 917,
+          "y": 746
+        }
+      }
+    },
+    {
+      "index": 29,
+      "opcode": "find",
+      "context": "role",
+      "elapsedMs": 33.03620000000001,
+      "value": {
+        "role": "menuitem",
+        "name": "Projects",
+        "exact": true,
+        "backendDOMNodeId": 805,
+        "point": {
+          "x": 1009.5,
+          "y": 525
+        }
+      }
+    },
+    {
+      "index": 30,
+      "opcode": "wait",
+      "context": "--fn",
+      "elapsedMs": 0.9600999999997839,
+      "value": true
+    },
+    {
+      "index": 31,
+      "opcode": "find",
+      "context": "role",
+      "elapsedMs": 39.11989999999969,
+      "value": {
+        "role": "button",
+        "name": "Open AF-02 Synthetic Project A",
+        "exact": true,
+        "backendDOMNodeId": 838,
+        "point": {
+          "x": 1159.78125,
+          "y": 560.28125
+        }
+      }
+    },
+    {
+      "index": 32,
+      "opcode": "wait",
+      "context": "--fn",
+      "elapsedMs": 58.30619999999999,
+      "value": true
+    },
+    {
+      "index": 33,
+      "opcode": "eval",
+      "context": "(async()=>{const root=location.origin,af=window.__af02;const [store,assistant,views,locations,evidence,pencil,registry]=await Promise.all([import(root+'/src/studio/store.ts'),import(root+'/src/studio/liveAssistantState.ts'),import(root+'/src/studio/modelViewSnapshot.ts'),import(root+'/src/studio/componentLocation.ts'),import(root+'/src/studio/evidenceHighlight.ts'),import(root+'/src/studio/assistant/draftsmanBridge.ts'),import(root+'/src/studio/projectRegistry.ts')]);const state=store.useStudio.getState(),sameIdentity=(job,id)=>job?.id===id&&job?.activeDocumentId===af.documentId&&job?.documents?.find(document=>document?.id===af.documentId)?.sha256===af.sha;if(state.job.id!==af.projectA)throw Error('Actual project drawer return did not restore Project A identity');const persistedA=JSON.parse(localStorage.getItem('xray:fencing-job:v2')||'null'),persistedB=JSON.parse(localStorage.getItem(registry.shelfKey(af.projectB))||'null');if(!sameIdentity(state.job,af.projectA)||!sameIdentity(persistedA,af.projectA)||!sameIdentity(persistedB,af.projectB))throw Error('The A return did not preserve the copied document identity in both real project records');if(state.activePlanBinary&&state.activePlanProjectId!==af.projectA)throw Error('Project A return retained raw source bytes owned by Project B');const aLocation=locations.readLocation(localStorage,af.projectA,af.documentId,af.model,af.part),bLocation=locations.readLocation(localStorage,af.projectB,af.documentId,af.model,af.part);if(aLocation.note!==af.aLocation.note||aLocation.roomName!==af.aLocation.roomName)throw Error('Project A durable component state was not retained after the real switch round trip');if(bLocation.note!==af.bLocationWrite.note||bLocation.roomName!==af.bLocationWrite.roomName)throw Error('Project B component state was lost or aliased to Project A after return');const selected=evidence.useEvidenceHighlight.getState().highlight;if(evidence.evidenceHighlightForSource(selected,af.scopeA)!==selected)throw Error('Project A synthetic evidence was not retained behind its scope after return');if(evidence.evidenceHighlightForSource(selected,af.scopeB)!==null)throw Error('Project B can still resolve Project A evidence after return');const aUi=assistant.assistantUiForProject(assistant.useLiveAssistant.getState(),af.projectA),aReview=assistant.assistantReviewForProject(assistant.useLiveAssistant.getState().review,af.projectA);if(aUi.draft!==af.aDraft)throw Error('Project A assistant draft was not restored after the real A to B to A switch');if(aReview?.focus!=='AF-02 Project A review')throw Error('Project A review was not retained after the real switch round trip');if(assistant.assistantReviewForProject(assistant.useLiveAssistant.getState().review,af.projectB)!==null)throw Error('Project B assistant review leaked back into Project A');const materials=store.renderMaterialsForProject(state);if(materials.roof==='AF-02 Project B roof brief')throw Error('Project B render material direction leaked back into Project A');const recorded=views.recordedModelView();if(recorded&&views.matchingModelView(recorded,af.projectA,af.documentId,af.sha)===null)throw Error('Return exposed a model camera belonging to another project');if(!pencil.hasDraftsmanController(af.scopeA))throw Error('Project A Magic Pencil controller was not retained for its own matching scope');af.returned={projectA:state.job.id,sharedDocumentPersistedInBothProjects:true,aComponentRetained:true,bComponentSeparate:true,aEvidenceRetained:true,bEvidenceHidden:true,aDraftRetained:true,aReviewRetained:true,bMaterialHiddenFromA:true,recordedCameraRetained:views.matchingModelView(recorded,af.projectA,af.documentId,af.sha)!==null};return af.returned;})()",
+      "elapsedMs": 17.047499999999673,
+      "value": {
+        "projectA": "job-4df6ff90-89e7-4c10-b256-ec2e91fd450e",
+        "sharedDocumentPersistedInBothProjects": true,
+        "aComponentRetained": true,
+        "bComponentSeparate": true,
+        "aEvidenceRetained": true,
+        "bEvidenceHidden": true,
+        "aDraftRetained": true,
+        "aReviewRetained": true,
+        "bMaterialHiddenFromA": true,
+        "recordedCameraRetained": false
+      }
+    },
+    {
+      "index": 34,
+      "opcode": "eval",
+      "context": "(()=>{const af=window.__af02,prompt=document.querySelector('#live-assistant-prompt');if(!(prompt instanceof HTMLTextAreaElement)||prompt.value!==af.aDraft||document.body.innerText.includes('AF-02 Project B synthetic draft'))throw Error('Project A assistant draft was not visibly restored after returning from Project B');return {returnPrompt:prompt.value,projectBHidden:true,returnState:af.returned};})()",
+      "elapsedMs": 0.7476000000001477,
+      "value": {
+        "returnPrompt": "AF-02 Project A synthetic draft",
+        "projectBHidden": true,
+        "returnState": {
+          "projectA": "job-4df6ff90-89e7-4c10-b256-ec2e91fd450e",
+          "sharedDocumentPersistedInBothProjects": true,
+          "aComponentRetained": true,
+          "bComponentSeparate": true,
+          "aEvidenceRetained": true,
+          "bEvidenceHidden": true,
+          "aDraftRetained": true,
+          "aReviewRetained": true,
+          "bMaterialHiddenFromA": true,
+          "recordedCameraRetained": false
+        }
+      }
+    },
+    {
+      "index": 35,
+      "opcode": "screenshot",
+      "context": "project-a-after-ui-return.png",
+      "elapsedMs": 88.79839999999967,
+      "value": {
+        "eventId": "56b38af5-d9ea-430f-a4b2-ad1a1ec4a9c6",
+        "context": "default",
+        "targetId": "11589CE9374C3C121033C7A720BB8D5D",
+        "file": "project-a-after-ui-return.png",
+        "bytes": 118574,
+        "sha256": "c96c763ca3e5a123f4290972f11a360113e04b91b3cd72a40554adc04ab458e7"
+      }
+    },
+    {
+      "index": 36,
+      "opcode": "set",
+      "context": "viewport",
+      "elapsedMs": 15.762699999999768,
+      "value": {
+        "width": 390,
+        "height": 844,
+        "deviceScaleFactor": 1,
+        "mobile": false
+      }
+    },
+    {
+      "index": 37,
+      "opcode": "wait",
+      "context": "--fn",
+      "elapsedMs": 2.962800000000243,
+      "value": true
+    },
+    {
+      "index": 38,
+      "opcode": "eval",
+      "context": "(()=>{const af=window.__af02,prompt=document.querySelector('#live-assistant-prompt'),panel=document.querySelector('[aria-label=\"Live assistant\"]');if(!(prompt instanceof HTMLTextAreaElement)||prompt.value!==af.aDraft||!panel||document.body.innerText.includes('AF-02 Project B synthetic draft'))throw Error('Project-switch isolation or Project A draft restoration did not hold in the mobile assistant layout');const r=panel.getBoundingClientRect();if(r.width<=0||r.height<=0||r.right<0||r.left>innerWidth||r.bottom<0||r.top>innerHeight)throw Error('Mobile assistant is not visible after the real project return');return {mobileProjectIsolation:true,aDraftVisible:true,panel:{left:r.left,top:r.top,width:r.width,height:r.height}};})()",
+      "elapsedMs": 2.2141999999998916,
+      "value": {
+        "mobileProjectIsolation": true,
+        "aDraftVisible": true,
+        "panel": {
+          "left": 0,
+          "top": 244.5,
+          "width": 390,
+          "height": 599.5
+        }
+      }
+    },
+    {
+      "index": 39,
+      "opcode": "screenshot",
+      "context": "project-a-return-mobile.png",
+      "elapsedMs": 87.41229999999996,
+      "value": {
+        "eventId": "0053eba7-9196-4589-90e2-1f0706c13287",
+        "context": "default",
+        "targetId": "11589CE9374C3C121033C7A720BB8D5D",
+        "file": "project-a-return-mobile.png",
+        "bytes": 82981,
+        "sha256": "e78b3ede48619440f7c3c75e5d4d450134c6e15d2b910e0bf79a27a609fe8df2"
+      }
+    },
+    {
+      "index": 40,
+      "opcode": "eval",
+      "context": "(()=>{const af=window.__af02;try{af.unregister?.()}finally{delete window.__af02}return {fixtureCleaned:true};})()",
+      "elapsedMs": 0.731499999999869,
+      "value": {
+        "fixtureCleaned": true
+      }
+    },
+    {
+      "index": 41,
+      "opcode": "errors",
+      "context": null,
+      "elapsedMs": 0.008100000000013097,
+      "value": {
+        "count": 0
+      }
+    }
+  ],
+  "limitations": [
+    "Browser-level CDP is host authority and is never delegated to untrusted workers.",
+    "This runner proves the supplied loopback scenario only; it does not claim deployment or live-device verification."
+  ]
+}

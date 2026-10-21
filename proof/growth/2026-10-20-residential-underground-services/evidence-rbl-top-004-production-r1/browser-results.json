@@ -1,0 +1,145 @@
+{
+  "schemaVersion": 1,
+  "method": "raw CDP hot-socket declarative opcode batch; fail-fast; reactive readiness",
+  "host": "Daniels",
+  "startedAt": "2026-10-19T18:13:21.570Z",
+  "completedAt": "2026-10-19T18:13:22.352Z",
+  "node": "v24.19.0",
+  "browserVersion": {
+    "protocolVersion": "1.3",
+    "product": "Chrome/155.0.8059.82",
+    "revision": "@c56fe5daef8be123f68808a4bb705ff378cd2019",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+    "jsVersion": "15.5.35.23"
+  },
+  "sourceCommitSha": "cc06d0df312ab1956a9052f486967ecc86a2da4b",
+  "origin": "http://127.0.0.1:8096",
+  "sourceTreeClean": true,
+  "sourceHashes": {
+    "fast-cdp.mjs": "25ad5fe3078b2c55183b95cf6e7ba911eae9aee190e06f4558eb0feb55890843",
+    "run-fast-cdp.ps1": "75532a226e07f1665fcf9e9c884193badf2f778d553086ab34bd6fdbdbde95dc",
+    "invoke-dans1-fast-cdp.ps1": "29e174494fb34fa4acde2c8b0b8da1e82fd50945a31542f02e52bd2ca21f38e5",
+    "scenario:production-verification-r1.json": "a93c068eb95954b624f308f96d9c64ea5447673c9477b266b59f55f1eca53071"
+  },
+  "scenarioSha256": "a93c068eb95954b624f308f96d9c64ea5447673c9477b266b59f55f1eca53071",
+  "plannedOperations": 483,
+  "completedOperations": 5,
+  "elapsedMs": 781.0013,
+  "verdict": "FAIL",
+  "error": {
+    "name": "ProductFailure",
+    "message": "TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:8096/src/studio/documents.ts"
+  },
+  "browserErrors": [
+    {
+      "context": "default",
+      "kind": "resource-http-error",
+      "message": "Script: HTTP 404",
+      "url": "http://127.0.0.1:8096/src/studio/documents.ts",
+      "timestamp": "2026-10-19T18:13:22.201Z"
+    },
+    {
+      "context": "default",
+      "kind": "log-error",
+      "message": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "http://127.0.0.1:8096/src/studio/documents.ts",
+      "timestamp": "2026-10-19T18:13:22.201Z"
+    },
+    {
+      "context": "default",
+      "kind": "resource-load-failed",
+      "message": "Script: net::ERR_ABORTED (cancelled)",
+      "url": "http://127.0.0.1:8096/src/studio/documents.ts",
+      "timestamp": "2026-10-19T18:13:22.201Z",
+      "diagnostic": {
+        "type": "Script",
+        "errorText": "net::ERR_ABORTED",
+        "canceled": true,
+        "requestId": "64772.66",
+        "requestMethod": "GET",
+        "requestUrl": "http://127.0.0.1:8096/src/studio/documents.ts",
+        "initiator": "script"
+      }
+    }
+  ],
+  "expectedCancellations": [],
+  "observedCancellations": [],
+  "screenshots": [
+    {
+      "eventId": "91ea0c9e-461e-4e2b-bf6e-04a3e305b887",
+      "context": "default",
+      "targetId": "10C9F71F1E5F9C7DF29BE080CEA83E23",
+      "file": "failure-op-5-default.png",
+      "bytes": 47102,
+      "sha256": "338b1b20538ced10450b252a9ba8d1e24c19bd6a028cf15e27249f729c536a57"
+    }
+  ],
+  "cleanup": {
+    "attempted": true,
+    "disposed": [
+      "default"
+    ],
+    "errors": []
+  },
+  "receipts": [
+    {
+      "index": 0,
+      "opcode": "context",
+      "context": "default",
+      "elapsedMs": 71.89110000000002,
+      "value": {
+        "created": "default",
+        "targetId": "10C9F71F1E5F9C7DF29BE080CEA83E23"
+      }
+    },
+    {
+      "index": 1,
+      "opcode": "viewport",
+      "context": "default",
+      "elapsedMs": 3.6965000000000146,
+      "value": {
+        "width": 1366,
+        "height": 768,
+        "deviceScaleFactor": 1,
+        "mobile": false
+      }
+    },
+    {
+      "index": 2,
+      "opcode": "init-script",
+      "context": "default",
+      "elapsedMs": 0.4087000000000103,
+      "value": {
+        "identifier": "1"
+      }
+    },
+    {
+      "index": 3,
+      "opcode": "navigate",
+      "context": "default",
+      "elapsedMs": 10.393100000000004,
+      "value": {
+        "frameId": "10C9F71F1E5F9C7DF29BE080CEA83E23",
+        "url": "http://127.0.0.1:8096/"
+      }
+    },
+    {
+      "index": 4,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 493.44070000000005,
+      "value": true
+    },
+    {
+      "index": 5,
+      "opcode": "eval",
+      "context": "default",
+      "elapsedMs": 30.016399999999976,
+      "error": "TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:8096/src/studio/documents.ts"
+    }
+  ],
+  "limitations": [
+    "Browser-level CDP is host authority and is never delegated to untrusted workers.",
+    "This runner proves the supplied loopback scenario only; it does not claim deployment or live-device verification."
+  ]
+}

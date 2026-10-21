@@ -1,0 +1,62 @@
+[
+  [
+    "context",
+    "desktop"
+  ],
+  [
+    "viewport",
+    "desktop",
+    1280,
+    800
+  ],
+  [
+    "navigate",
+    "desktop",
+    "{{ORIGIN}}/"
+  ],
+  [
+    "wait",
+    "desktop",
+    "document.querySelector('.workbench')?.dataset.hydrationStatus === 'ready'",
+    30000
+  ],
+  [
+    "eval",
+    "desktop",
+    "(()=>{const button=document.querySelector('.project-menu-trigger');if(!button)throw Error('Project button is missing');button.click();return true;})()"
+  ],
+  [
+    "wait",
+    "desktop",
+    "!!document.querySelector('dialog[aria-label=Project] .source-drawing-register')",
+    10000
+  ],
+  [
+    "eval",
+    "(()=>{const d=document.querySelector('dialog[aria-label=Project]');const p=d?.querySelector('.source-drawing-register');const sticky=d?.querySelector('.workspace-dialog-heading');const label=p?.querySelector('.sdr-mode label');const radio=p?.querySelector('.sdr-mode input[type=radio]');const text=label?.querySelector('span');if(!d||!p||!sticky||!label||!radio||!text)throw Error('Project drawing register controls did not render');const top=p.getBoundingClientRect().top-d.getBoundingClientRect().top+d.scrollTop;d.scrollTo({top:Math.max(0,top-sticky.getBoundingClientRect().height-8),behavior:'instant'});const ps=getComputedStyle(p),ls=getComputedStyle(label),rs=getComputedStyle(radio);const rr=radio.getBoundingClientRect(),tr=text.getBoundingClientRect();const out={viewport:[innerWidth,innerHeight],dialog:[d.clientWidth,d.scrollWidth],panel:[p.clientWidth,p.scrollWidth],background:ps.backgroundColor,text:ps.color,label:{display:ls.display,justify:ls.justifyContent,height:label.getBoundingClientRect().height,gap:tr.left-rr.right},radio:{width:rs.width,height:rs.height,minHeight:rs.minHeight,padding:rs.padding},sourceNames:[...p.querySelectorAll('.sdr-unassigned-file strong')].map(n=>n.textContent.trim())};if(out.panel[1]>out.panel[0]+2||out.dialog[1]>out.dialog[0]+2)throw Error('Project dialog has horizontal overflow');if(out.background!=='rgb(242, 237, 227)'||out.text!=='rgb(28, 24, 18)')throw Error('Register does not match the active light theme');if(ls.display!=='flex'||ls.justifyContent!=='flex-start'||out.label.gap<6||out.label.gap>12||out.label.height>54)throw Error('Radio and label are misaligned');if(rs.width!=='18px'||rs.height!=='18px'||rs.minHeight!=='18px'||rs.padding!=='0px')throw Error('Radio control was stretched');if(out.sourceNames.length)throw Error('Isolated proof unexpectedly contains an imported source');return out;})()"
+  ],
+  [
+    "screenshot",
+    "desktop",
+    "project-register-desktop.png"
+  ],
+  [
+    "viewport",
+    "desktop",
+    1024,
+    768
+  ],
+  [
+    "eval",
+    "(()=>{const d=document.querySelector('dialog[aria-label=Project]');const p=d?.querySelector('.source-drawing-register');const sticky=d?.querySelector('.workspace-dialog-heading');const label=p?.querySelector('.sdr-mode label');const radio=p?.querySelector('.sdr-mode input[type=radio]');const text=label?.querySelector('span');if(!d||!p||!sticky||!label||!radio||!text)throw Error('Project drawing register disappeared at tablet viewport');const top=p.getBoundingClientRect().top-d.getBoundingClientRect().top+d.scrollTop;d.scrollTo({top:Math.max(0,top-sticky.getBoundingClientRect().height-8),behavior:'instant'});const ps=getComputedStyle(p),ls=getComputedStyle(label),rs=getComputedStyle(radio);const rr=radio.getBoundingClientRect(),tr=text.getBoundingClientRect();const out={viewport:[innerWidth,innerHeight],dialog:[d.clientWidth,d.scrollWidth],panel:[p.clientWidth,p.scrollWidth],background:ps.backgroundColor,text:ps.color,label:{display:ls.display,justify:ls.justifyContent,height:label.getBoundingClientRect().height,gap:tr.left-rr.right},radio:{width:rs.width,height:rs.height,minHeight:rs.minHeight,padding:rs.padding},columns:getComputedStyle(p.querySelector('.sdr-columns')).gridTemplateColumns};if(out.panel[1]>out.panel[0]+2||out.dialog[1]>out.dialog[0]+2)throw Error('Project dialog has horizontal overflow at tablet width');if(out.background!=='rgb(242, 237, 227)'||out.text!=='rgb(28, 24, 18)')throw Error('Register does not match the active light theme at tablet width');if(ls.display!=='flex'||ls.justifyContent!=='flex-start'||out.label.gap<6||out.label.gap>12||out.label.height>54)throw Error('Radio and label are misaligned at tablet width');if(rs.width!=='18px'||rs.height!=='18px'||rs.minHeight!=='18px'||rs.padding!=='0px')throw Error('Radio control was stretched at tablet width');return out;})()"
+  ],
+  [
+    "screenshot",
+    "desktop",
+    "project-register-tablet.png"
+  ],
+  [
+    "errors",
+    "desktop"
+  ]
+]

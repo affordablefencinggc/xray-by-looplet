@@ -1,0 +1,34 @@
+▶ switchProject refusals
+  ✔ refuses while the chat is busy without touching the store or storage (10.0046ms)
+  ✔ refuses the header path while assistant preparation is active even if its caller says idle (1.0293ms)
+  ✔ refuses while the store is not hydrated, blocked, or not ready (0.8936ms)
+  ✔ refuses when saving the open project fails (stale main key) and writes nothing else (6.9032ms)
+  ✔ refuses an unknown or already-open target at the planning stage without writing (7.9898ms)
+  ✔ refuses a target whose bytes do not parse, before any storage write (3.6891ms)
+✔ switchProject refusals (32.3382ms)
+▶ switchProject rollback
+  ✔ rolls the shelf and registry back when the main-key write is stale, and leaves the store alone (3.3917ms)
+  ✔ restores the shelf slot's previous bytes when the main-key write loses a race (two windows shelving the same project) (2.8115ms)
+  ✔ rolls back when shelving itself throws (storage quota) (1.0816ms)
+✔ switchProject rollback (7.7378ms)
+▶ switchProject success
+  ✔ opens a shelved project in order: save → shelve+index → CAS main key → free shelf → tab → index → block → reload (2.3828ms)
+  ✔ creates a new project with the bytes saveFencingJob would write, and switching back restores the first (7.591ms)
+  ✔ reports a reload failure after the storage swap committed (1.3747ms)
+✔ switchProject success (11.7301ms)
+▶ project rows and tabs
+  ✔ lists the open project first with its live name, then the rest newest first (0.5655ms)
+  ✔ resolves tab names and drops ids that are neither open nor indexed (0.27ms)
+✔ project rows and tabs (1.0126ms)
+✔ project activity gate counts overlapping work and releases idempotently (1.2859ms)
+✔ assistant/file activity holds the shared project lifecycle boundary (1.144ms)
+✔ a switch reservation refuses new activity and releases after failure (0.4338ms)
+✔ failed activity releases its reservation (0.4344ms)
+ℹ tests 18
+ℹ suites 4
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 601.9689

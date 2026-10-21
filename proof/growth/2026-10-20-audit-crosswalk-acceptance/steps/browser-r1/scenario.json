@@ -1,0 +1,128 @@
+[
+  [
+    "navigate",
+    "default",
+    "{{ORIGIN}}/industry-coverage/index.html"
+  ],
+  [
+    "wait",
+    "default",
+    "document.readyState === 'complete' && document.querySelectorAll('.requirement').length === 375"
+  ],
+  [
+    "assert",
+    "default",
+    "document.getElementById('results').textContent.includes('Showing 375 of 375 A–Z requirements')",
+    "Default A–Z result count is 375 of 375"
+  ],
+  [
+    "screenshot",
+    "default",
+    "screenshots/desktop-default.png"
+  ],
+  [
+    "fill",
+    "default",
+    "#search",
+    "A-01"
+  ],
+  [
+    "assert",
+    "default",
+    "document.getElementById('results').textContent.includes('Showing 1 of 375') && document.querySelectorAll('.requirement:not(.hidden)').length === 1",
+    "A-01 search returns one matching row"
+  ],
+  [
+    "screenshot",
+    "default",
+    "screenshots/desktop-search-a01.png"
+  ],
+  [
+    "fill",
+    "default",
+    "#search",
+    ""
+  ],
+  [
+    "select",
+    "default",
+    "#industry",
+    "IND-39"
+  ],
+  [
+    "assert",
+    "default",
+    "document.getElementById('results').textContent.includes('Showing 115 of 375') && document.querySelectorAll('.requirement:not(.hidden)').length === 115",
+    "Residential Building profile returns 115 mapped rows"
+  ],
+  [
+    "screenshot",
+    "default",
+    "screenshots/desktop-residential-profile.png"
+  ],
+  [
+    "select",
+    "default",
+    "#industry",
+    ""
+  ],
+  [
+    "select",
+    "default",
+    "#status",
+    "verified"
+  ],
+  [
+    "assert",
+    "default",
+    "document.getElementById('results').textContent.includes('Showing 10 of 375') && document.querySelectorAll('.requirement:not(.hidden)').length === 10",
+    "Verified filter returns ten reviewed rows"
+  ],
+  [
+    "screenshot",
+    "default",
+    "screenshots/desktop-verified-filter.png"
+  ],
+  [
+    "find",
+    "default",
+    "role",
+    "button",
+    "click",
+    "--name",
+    "Reset",
+    "--exact"
+  ],
+  [
+    "assert",
+    "default",
+    "document.getElementById('results').textContent.includes('Showing 375 of 375 A–Z requirements') && document.querySelectorAll('.requirement:not(.hidden)').length === 375",
+    "Reset restores the complete A–Z list"
+  ],
+  [
+    "viewport",
+    "default",
+    768,
+    1024
+  ],
+  [
+    "assert",
+    "default",
+    "document.documentElement.scrollWidth <= innerWidth + 1",
+    "No horizontal page overflow at tablet viewport"
+  ],
+  [
+    "assert",
+    "default",
+    "[...document.querySelectorAll('#search,#industry,#category,#status,#reset')].every(el => el.getBoundingClientRect().height >= 44)",
+    "All five filter controls remain at least 44px high on tablet"
+  ],
+  [
+    "screenshot",
+    "default",
+    "screenshots/tablet-default.png"
+  ],
+  [
+    "errors"
+  ]
+]

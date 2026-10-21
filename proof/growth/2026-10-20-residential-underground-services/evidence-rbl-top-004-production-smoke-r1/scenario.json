@@ -1,0 +1,72 @@
+{
+  "operations": [
+    [
+      "context",
+      "default"
+    ],
+    [
+      "viewport",
+      "default",
+      1440,
+      900
+    ],
+    [
+      "navigate",
+      "default",
+      "{{ORIGIN}}"
+    ],
+    [
+      "wait",
+      "default",
+      "!!document.querySelector('.workbench[data-hydration-status=ready]')",
+      30000
+    ],
+    [
+      "eval",
+      "default",
+      "(()=>{const root=document.querySelector('.workbench');if(!root||root.getClientRects().length===0||!document.body.innerText.includes('Drawings'))throw Error('Production app did not render visible workspace content');return {workspaceVisible:true,viewport:[innerWidth,innerHeight]}})()"
+    ],
+    [
+      "screenshot",
+      "default",
+      "production-desktop.png"
+    ],
+    [
+      "viewport",
+      "default",
+      1366,
+      768
+    ],
+    [
+      "eval",
+      "default",
+      "(()=>{if(document.documentElement.scrollWidth>innerWidth)throw Error('Production laptop layout has horizontal overflow');return {laptopLayout:true,viewport:[innerWidth,innerHeight]}})()"
+    ],
+    [
+      "screenshot",
+      "default",
+      "production-laptop.png"
+    ],
+    [
+      "viewport",
+      "default",
+      834,
+      1112,
+      "mobile"
+    ],
+    [
+      "eval",
+      "default",
+      "(()=>{if(document.documentElement.scrollWidth>innerWidth)throw Error('Production tablet layout has horizontal overflow');if(!document.querySelector('.workbench[data-hydration-status=ready]'))throw Error('Production tablet workspace disappeared');return {tabletLayout:true,viewport:[innerWidth,innerHeight]}})()"
+    ],
+    [
+      "screenshot",
+      "default",
+      "production-tablet.png"
+    ],
+    [
+      "errors",
+      "default"
+    ]
+  ]
+}

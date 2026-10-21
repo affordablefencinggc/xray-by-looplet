@@ -1,0 +1,93 @@
+{
+  "operations": [
+    [
+      "context",
+      "default"
+    ],
+    [
+      "viewport",
+      "default",
+      1440,
+      1000
+    ],
+    [
+      "navigate",
+      "default",
+      "http://127.0.0.1:8084/"
+    ],
+    [
+      "wait",
+      "default",
+      "!!document.querySelector('.workbench[data-hydration-status=\"ready\"]')",
+      30000
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Takeoff",
+      "--exact"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Quantities & components",
+      "--exact"
+    ],
+    [
+      "wait",
+      "default",
+      "!!document.querySelector('.components-workspace')",
+      30000
+    ],
+    [
+      "eval",
+      "default",
+      "(()=>import('/src/studio/store.ts').then(async ({useStudio})=>{const documents=await import('/src/studio/documents.ts');const bytes=new TextEncoder().encode('<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"100\" height=\"100\"><path d=\"M0 0H100V100H0Z\" fill=\"none\" stroke=\"#000\"/></svg>');const plan=await documents.inspectPlanBytes({name:'SYNTHETIC-QA-ONLY-Project-A-Site-Plan.svg',bytes,source:'web'},'2026-10-20T12:00:00.000Z');plan.revision.id='document-00000000-0000-4000-8000-000000000031';plan.binary.documentId=plan.revision.id;const originalId=useStudio.getState().job.id;sessionStorage.setItem('inventoryIsolationOriginalId',originalId);sessionStorage.setItem('inventoryIsolationSourceId',plan.revision.id);sessionStorage.setItem('inventoryIsolationSourceSha',plan.revision.sha256);await useStudio.getState().importPlan(plan);useStudio.getState().setPane('components');const after=useStudio.getState();if(after.job.id!==originalId||!after.job.documents.some(d=>d.id===plan.revision.id))throw Error('Synthetic source setup did not stay inside original project');return{originalProjectId:originalId,syntheticSourceId:plan.revision.id,syntheticSourceSha:plan.revision.sha256,documentCount:after.job.documents.length};}))()"
+    ],
+    [
+      "wait",
+      "default",
+      "document.body.innerText.includes('Open bolt-count trial in a separate project')",
+      15000
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Open bolt-count trial in a separate project",
+      "--exact"
+    ],
+    [
+      "wait",
+      "default",
+      "(()=>import('/src/studio/store.ts').then(async ({useStudio})=>{const {CONNECTION_SOURCE}=await import('/src/studio/construction/connectionTrial.ts');const s=useStudio.getState();return s.job.name==='Structural connection trial — Thornton Fire Station 8'&&s.activePlanBinary?.sha256===CONNECTION_SOURCE.sha256&&!!document.querySelector('.connection-trial');}))()",
+      60000
+    ],
+    [
+      "eval",
+      "default",
+      "(()=>import('/src/studio/store.ts').then(async ({useStudio})=>{const s=useStudio.getState();const {CONNECTION_SOURCE}=await import('/src/studio/construction/connectionTrial.ts');const {shelfKey,parseFencingJob}=await import('/src/studio/projectRegistry.ts');const originalId=sessionStorage.getItem('inventoryIsolationOriginalId');const sourceId=sessionStorage.getItem('inventoryIsolationSourceId');const sourceSha=sessionStorage.getItem('inventoryIsolationSourceSha');const raw=localStorage.getItem(shelfKey(originalId));if(!raw)throw Error('Original project was not shelved');const original=parseFencingJob(JSON.parse(raw));if(!original.documents.some(d=>d.id===sourceId&&d.sha256===sourceSha))throw Error('Original synthetic drawing did not stay with original project');if(original.documents.some(d=>d.sha256===CONNECTION_SOURCE.sha256))throw Error('Trial drawing leaked into original project');if(s.job.id===originalId||!s.job.documents.some(d=>d.sha256===CONNECTION_SOURCE.sha256))throw Error('Trial drawing is not isolated in the new project');if(s.componentInventory.projectId!==s.job.id||s.componentInventory.instances.length)throw Error('Trial inventory is not empty and project-bound');const trialId=s.job.id;sessionStorage.setItem('inventoryIsolationTrialId',trialId);return{originalProjectId:originalId,trialProjectId:trialId,originalKeptSyntheticDrawing:true,originalHasNoTrialDrawing:true,trialHasReferenceDrawing:true,trialInventoryProjectId:s.componentInventory.projectId,trialInstances:s.componentInventory.instances.length};}))()"
+    ],
+    [
+      "eval",
+      "default",
+      "(()=>import('/src/studio/store.ts').then(async ({useStudio})=>{const {switchProject}=await import('/src/studio/assistant/projectSwitch.ts');const {saveFencingJob}=await import('/src/studio/persistence.ts');const targetId=sessionStorage.getItem('inventoryIsolationOriginalId');const result=await switchProject(targetId,{store:{getState:()=>useStudio.getState(),setState:patch=>useStudio.setState(patch)},storage:localStorage,saveJob:(job,options)=>saveFencingJob(job,undefined,options),busy:false});if(!result.ok)throw Error('Could not switch back to original project: '+result.error);const s=useStudio.getState();const sourceId=sessionStorage.getItem('inventoryIsolationSourceId');const {CONNECTION_SOURCE}=await import('/src/studio/construction/connectionTrial.ts');if(s.job.id!==targetId||!s.job.documents.some(d=>d.id===sourceId)||s.job.documents.some(d=>d.sha256===CONNECTION_SOURCE.sha256))throw Error('Restored original project contains the wrong source');if(s.componentInventory.projectId!==targetId||s.componentInventory.instances.length)throw Error('Restored original inventory is cross-bound');return{restoredOriginalProject:true,projectId:s.job.id,sourceCount:s.job.documents.filter(d=>d.source!=='sample').length,inventoryProjectId:s.componentInventory.projectId};}))()"
+    ],
+    [
+      "eval",
+      "default",
+      "(()=>import('/src/studio/store.ts').then(async ({useStudio})=>{const {switchProject}=await import('/src/studio/assistant/projectSwitch.ts');const {saveFencingJob}=await import('/src/studio/persistence.ts');const targetId=sessionStorage.getItem('inventoryIsolationTrialId');const result=await switchProject(targetId,{store:{getState:()=>useStudio.getState(),setState:patch=>useStudio.setState(patch)},storage:localStorage,saveJob:(job,options)=>saveFencingJob(job,undefined,options),busy:false});if(!result.ok)throw Error('Could not switch back to trial project: '+result.error);const s=useStudio.getState();const sourceId=sessionStorage.getItem('inventoryIsolationSourceId');if(s.job.id!==targetId||!s.job.documents.some(d=>d.sha256===s.activePlanBinary?.sha256)||s.job.documents.some(d=>d.id===sourceId))throw Error('Restored trial project contains the wrong source');if(s.componentInventory.projectId!==targetId||s.componentInventory.instances.length)throw Error('Restored trial inventory is cross-bound');return{restoredTrialProject:true,projectId:s.job.id,sourceCount:s.job.documents.filter(d=>d.source!=='sample').length,inventoryProjectId:s.componentInventory.projectId};}))()"
+    ],
+    [
+      "errors"
+    ]
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "questions": {
+    "final_report": {
+      "criteria": {
+        "revise": "At least one material statement is inaccurate, incomplete, or unsupported; identify it.",
+        "insufficient_evidence": "The supplied evidence is insufficient to assess a material claim.",
+        "approve": "Every material claim matches the source and recorded evidence, is actionable, and states its limits."
+      },
+      "instructions": "Review exact proposed_user_report against the included source findings and recorded evidence. Check accuracy, request coverage, actionability, construction-safety wording and whether limits match the proof. Choose approve, revise, or insufficient_evidence. If revising, identify the specific unsupported or inaccurate statement.",
+      "type": "choice"
+    }
+  },
+  "model": "jev-latest",
+  "state": {
+    "user_request": "why did we lose the top plate ? frame should ever a ribbons plate on top. and studs should be staggard. why didnt this save as default.. dont ask questions just fix",
+    "branch": "codex/automatic-live-plan-trace-20261017",
+    "base_commit": "04f967772aedfe67d26f14e66217fd863d07ea61",
+    "checkpoint": "saved-model-pdf-handoff-guard",
+    "pending_commit_and_push": true,
+    "source_findings": {
+      "geometry": "engine/python/xray/wall_frame.py and src/studio/traceFraming.ts: a bottom plate plus two top rows are generated; noggings alternate above/below the row centreline; vertical studs follow regular spacing and are not staggered.",
+      "defaults": "src/studio/framingDefaults.ts and framingDefaults.test.ts: doubleTopPlate and staggerNoggings are fixed true, persisted on this browser/device, and legacy false flags are normalized.",
+      "snapshot": "SourceBuildingViewer.tsx selects catalog/authored saved geometry separately from the live trace. It now explains the boundary and gates rebuild controls through supportsLiveTraceSource.",
+      "standards": "https://www.yourhome.gov.au/live-adapt/noise-control describes staggered/double-stud wall systems and says they must be designed and built as tested."
+    },
+    "evidence": {
+      "focused_tests": "proof/growth/2026-10-19-framing-rules/evidence-fr05-pdf-source-gate/focused-tests.log: 22 passed, 0 failed; exit code 0.",
+      "limitation": "No active customer plan was inspected. The proof does not establish structural adequacy, code compliance, quantities, production deployment, or a staggered-stud assembly.",
+      "typecheck": "proof/growth/2026-10-19-framing-rules/evidence-fr05-pdf-source-gate/typecheck.log: npm run typecheck exit code 0.",
+      "diff_check": "proof/growth/2026-10-19-framing-rules/evidence-fr05-pdf-source-gate/diff-check.log: git diff --check exit code 0.",
+      "preview": "127.0.0.1:8080 returned HTTP 200; listener PID 30192.",
+      "browser": "proof/growth/2026-10-19-framing-rules/evidence-fr05-pdf-source-gate/browser-run/browser-results.json: PASS, 34/34 operations, zero browser errors, synthetic-only.",
+      "screenshots": [
+        "proof/growth/2026-10-19-framing-rules/evidence-fr05-pdf-source-gate/browser-run/saved-model-framing-notice-desktop.png",
+        "proof/growth/2026-10-19-framing-rules/evidence-fr05-pdf-source-gate/browser-run/saved-model-framing-notice-mobile.png",
+        "proof/growth/2026-10-19-framing-rules/evidence-fr05-pdf-source-gate/browser-run/framing-desktop-regenerated.png"
+      ]
+    },
+    "proposed_user_report": "The top plate did not disappear from your saved defaults. The prepared/saved model in the screenshot keeps its existing geometry, so changing defaults does not rebuild that snapshot. The app now explains this and offers **Build from active drawing** for an intact PDF up to 30 MB when the local tracing engine is available. If you are already viewing a live generated model, use **Regenerate from current PDF**.\n\nThe live framing defaults already enforce a bottom plate, top plate, and a separate ribbon plate, with noggings alternating around their row centreline. Fresh synthetic generation showed all three plate members and six alternating noggings. These defaults are stored on this device and apply to new live builds.\n\nThe vertical studs are not staggered by the current rule; they remain on regular centres. A staggered-stud wall is a distinct double-row assembly. Australian Government YourHome says staggered/double-stud systems are effective only when designed and built as tested ([Noise control](https://www.yourhome.gov.au/live-adapt/noise-control)). I did not silently apply that different wall assembly to every traced wall. This remains a separate, unimplemented framing rule.\n\nThe saved-model handoff now appears only when the active source is a byte-consistent PDF within the 30 MB limit and the local engine is available. Unsupported source formats and production builds show why live generation is unavailable.\n\nVerification used synthetic plans only: 22/22 focused tests passed; `npm run typecheck` and `git diff --check` passed; the fresh desktop/mobile browser run passed 34/34 operations with zero browser errors. I inspected the saved-model notices at desktop and phone sizes and the generated frame. The local preview at `http://127.0.0.1:8080/` still returns 200. No customer drawing was inspected; these checks do not verify the active plan, structural adequacy, code compliance, takeoff quantities, or deployment.\n\nI recorded U-13 as still partial and unchecked because a complete onboarding and new-job isolation journey is not proven. The code/evidence checkpoint is **`saved-model-pdf-handoff-guard`** on `codex/automatic-live-plan-trace-20261017`; I will commit and push that scoped slice. Evidence is in [FR-04](C:/repos/xray-engine/proof/growth/2026-10-19-framing-rules/steps/FR-04.md), [browser results](C:/repos/xray-engine/proof/growth/2026-10-19-framing-rules/evidence-fr05-pdf-source-gate/browser-run/browser-results.json), [desktop notice](C:/repos/xray-engine/proof/growth/2026-10-19-framing-rules/evidence-fr05-pdf-source-gate/browser-run/saved-model-framing-notice-desktop.png), [mobile notice](C:/repos/xray-engine/proof/growth/2026-10-19-framing-rules/evidence-fr05-pdf-source-gate/browser-run/saved-model-framing-notice-mobile.png), and [generated frame](C:/repos/xray-engine/proof/growth/2026-10-19-framing-rules/evidence-fr05-pdf-source-gate/browser-run/framing-desktop-regenerated.png)."
+  }
+}

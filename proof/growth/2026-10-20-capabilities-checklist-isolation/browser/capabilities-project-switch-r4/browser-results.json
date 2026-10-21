@@ -1,0 +1,303 @@
+{
+  "schemaVersion": 1,
+  "method": "raw CDP hot-socket declarative opcode batch; fail-fast; reactive readiness",
+  "host": "Daniels",
+  "startedAt": "2026-10-20T03:36:14.573Z",
+  "completedAt": "2026-10-20T03:36:19.721Z",
+  "node": "v24.19.0",
+  "browserVersion": {
+    "protocolVersion": "1.3",
+    "product": "Chrome/155.0.8059.82",
+    "revision": "@c56fe5daef8be123f68808a4bb705ff378cd2019",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+    "jsVersion": "15.5.35.23"
+  },
+  "sourceCommitSha": "fad24d5091119dbb7e6f0b18cfe6ec1a3b742935",
+  "origin": "http://127.0.0.1:8083",
+  "sourceTreeClean": false,
+  "sourceHashes": {
+    "fast-cdp.mjs": "76c28120e2b3ff8bb0c3c5fa1bb09c6303f63ee9a1878aa5d0d0875c0e6d9319",
+    "run-fast-cdp.ps1": "75532a226e07f1665fcf9e9c884193badf2f778d553086ab34bd6fdbdbde95dc",
+    "invoke-dans1-fast-cdp.ps1": "29e174494fb34fa4acde2c8b0b8da1e82fd50945a31542f02e52bd2ca21f38e5",
+    "scenario:capabilities-project-switch.json": "f998d2d7aa732eec28a77623e9dbf2781f8351adeed2612dce11446b29914e0a"
+  },
+  "scenarioSha256": "f998d2d7aa732eec28a77623e9dbf2781f8351adeed2612dce11446b29914e0a",
+  "plannedOperations": 35,
+  "completedOperations": 21,
+  "elapsedMs": 5146.9098,
+  "verdict": "FAIL",
+  "error": {
+    "name": "ProductFailure",
+    "message": "Error: Capability search narrows the list\n    at <anonymous>:1:298"
+  },
+  "browserErrors": [],
+  "expectedCancellations": [],
+  "observedCancellations": [],
+  "screenshots": [
+    {
+      "eventId": "26c75afb-a374-4848-a2d6-8a8374b8b109",
+      "context": "default",
+      "targetId": "A5064696DDBE494A538E567D47A984EF",
+      "file": "project-a-checklist-desktop.png",
+      "bytes": 112163,
+      "sha256": "c73e61c0b7172d1b436b5d9b4a080f829d5663e1761b2fd5a1bd9c0aa3be5484"
+    },
+    {
+      "eventId": "1cb25104-4661-45a8-88b4-96b59e315bd0",
+      "context": "default",
+      "targetId": "A5064696DDBE494A538E567D47A984EF",
+      "file": "project-b-checklist-desktop.png",
+      "bytes": 112125,
+      "sha256": "ae70d8a12e90f77289ade9a399cccf107a6bd3475c2d9685a88ecfe3090c20f5"
+    },
+    {
+      "eventId": "f17f39da-f2f0-48f7-b8c8-74f9123ffa0a",
+      "context": "default",
+      "targetId": "A5064696DDBE494A538E567D47A984EF",
+      "file": "failure-op-21-default.png",
+      "bytes": 93742,
+      "sha256": "cc17a8bbe902ce81309822de324c52b30ad66a8e4287130cdb86fa25982a024c"
+    }
+  ],
+  "cleanup": {
+    "attempted": true,
+    "disposed": [
+      "default"
+    ],
+    "errors": []
+  },
+  "receipts": [
+    {
+      "index": 0,
+      "opcode": "context",
+      "context": "default",
+      "elapsedMs": 108.7258,
+      "value": {
+        "created": "default",
+        "targetId": "A5064696DDBE494A538E567D47A984EF"
+      }
+    },
+    {
+      "index": 1,
+      "opcode": "navigate",
+      "context": "default",
+      "elapsedMs": 21.70859999999999,
+      "value": {
+        "frameId": "A5064696DDBE494A538E567D47A984EF",
+        "url": "http://127.0.0.1:8083/"
+      }
+    },
+    {
+      "index": 2,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 4394.706300000001,
+      "value": true
+    },
+    {
+      "index": 3,
+      "opcode": "viewport",
+      "context": "default",
+      "elapsedMs": 21.214700000000448,
+      "value": {
+        "width": 1440,
+        "height": 900,
+        "deviceScaleFactor": 1,
+        "mobile": false
+      }
+    },
+    {
+      "index": 4,
+      "opcode": "eval",
+      "context": "default",
+      "elapsedMs": 33.6271999999999,
+      "value": {
+        "seededProjects": [
+          "synthetic-project-a",
+          "synthetic-project-b"
+        ],
+        "activeProject": "synthetic-project-a"
+      }
+    },
+    {
+      "index": 5,
+      "opcode": "find",
+      "context": "role",
+      "elapsedMs": 54.987200000000485,
+      "value": {
+        "role": "button",
+        "name": "Settings",
+        "exact": true,
+        "backendDOMNodeId": 98,
+        "point": {
+          "x": 1272.453125,
+          "y": 38.25
+        }
+      }
+    },
+    {
+      "index": 6,
+      "opcode": "find",
+      "context": "role",
+      "elapsedMs": 19.60779999999977,
+      "value": {
+        "role": "button",
+        "name": "Administration",
+        "exact": true,
+        "backendDOMNodeId": 248,
+        "point": {
+          "x": 1183.765625,
+          "y": 310.90625
+        }
+      }
+    },
+    {
+      "index": 7,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 1.3936000000003332,
+      "value": true
+    },
+    {
+      "index": 8,
+      "opcode": "find",
+      "context": "role",
+      "elapsedMs": 62.53600000000006,
+      "value": {
+        "role": "button",
+        "name": "Capabilities & live checklist",
+        "exact": true,
+        "backendDOMNodeId": 278,
+        "point": {
+          "x": 1244.171875,
+          "y": 459.359375
+        }
+      }
+    },
+    {
+      "index": 9,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 16.433100000000195,
+      "value": true
+    },
+    {
+      "index": 10,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 1.4701999999997497,
+      "value": true
+    },
+    {
+      "index": 11,
+      "opcode": "assert",
+      "context": "default",
+      "elapsedMs": 0.8153999999994994,
+      "value": true
+    },
+    {
+      "index": 12,
+      "opcode": "screenshot",
+      "context": "default",
+      "elapsedMs": 100.9348,
+      "value": {
+        "eventId": "26c75afb-a374-4848-a2d6-8a8374b8b109",
+        "context": "default",
+        "targetId": "A5064696DDBE494A538E567D47A984EF",
+        "file": "project-a-checklist-desktop.png",
+        "bytes": 112163,
+        "sha256": "c73e61c0b7172d1b436b5d9b4a080f829d5663e1761b2fd5a1bd9c0aa3be5484"
+      }
+    },
+    {
+      "index": 13,
+      "opcode": "eval",
+      "context": "default",
+      "elapsedMs": 28.480199999999968,
+      "value": {
+        "activeProject": "synthetic-project-b"
+      }
+    },
+    {
+      "index": 14,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 1.6561000000001513,
+      "value": true
+    },
+    {
+      "index": 15,
+      "opcode": "assert",
+      "context": "default",
+      "elapsedMs": 2.45470000000023,
+      "value": true
+    },
+    {
+      "index": 16,
+      "opcode": "screenshot",
+      "context": "default",
+      "elapsedMs": 82.35990000000038,
+      "value": {
+        "eventId": "1cb25104-4661-45a8-88b4-96b59e315bd0",
+        "context": "default",
+        "targetId": "A5064696DDBE494A538E567D47A984EF",
+        "file": "project-b-checklist-desktop.png",
+        "bytes": 112125,
+        "sha256": "ae70d8a12e90f77289ade9a399cccf107a6bd3475c2d9685a88ecfe3090c20f5"
+      }
+    },
+    {
+      "index": 17,
+      "opcode": "find",
+      "context": "role",
+      "elapsedMs": 39.9966000000004,
+      "value": {
+        "role": "checkbox",
+        "name": "I checked Layered walls, openings and levels",
+        "exact": true,
+        "backendDOMNodeId": 337,
+        "point": {
+          "x": 149,
+          "y": 497.578125
+        }
+      }
+    },
+    {
+      "index": 18,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 1.2277000000003682,
+      "value": true
+    },
+    {
+      "index": 19,
+      "opcode": "assert",
+      "context": "default",
+      "elapsedMs": 0.6496999999999389,
+      "value": true
+    },
+    {
+      "index": 20,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 5.919700000000375,
+      "value": {
+        "selector": "input[placeholder=\"Search tools, workflow or limitation…\"]",
+        "value": "Precision",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 21,
+      "opcode": "assert",
+      "context": "default",
+      "elapsedMs": 1.288300000000163,
+      "error": "Error: Capability search narrows the list\n    at <anonymous>:1:298"
+    }
+  ],
+  "limitations": [
+    "Browser-level CDP is host authority and is never delegated to untrusted workers.",
+    "This runner proves the supplied loopback scenario only; it does not claim deployment or live-device verification."
+  ]
+}

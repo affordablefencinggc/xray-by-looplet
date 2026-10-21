@@ -1,0 +1,159 @@
+[
+  [
+    "context",
+    "synthetic"
+  ],
+  [
+    "init-script",
+    "synthetic",
+    "(() => {\n  const realFetch = window.fetch.bind(window);\n  window.__floorLabTraceRequests = [];\n  window.__floorLabStaleAReleased = false;\n  window.__floorLabStaleAConsumed = false;\n  const responseFor = (request) => {\n    const page = Number(request.page);\n    const length = request.name.includes(\"-B-\") ? (page === 2 ? 5.2 : 4.2) : 3.6;\n    const points = [\n      0, 0, 0, length, 0, 0, length, 0, 0.09, 0, 0, 0.09,\n      0, 2.4, 0, length, 2.4, 0, length, 2.4, 0.09, 0, 2.4, 0.09,\n    ];\n    const scene = {\n      schema: \"xray.source-building/v1\",\n      source: { name: request.name, sha256: request.sha256, pageCount: 2 },\n      units: \"m\",\n      coordinateSystem: \"Synthetic plan coordinates in metres; Y up.\",\n      bounds: { min: [0, 0, 0], max: [length, 2.4, 0.09] },\n      materials: { wall: { color: \"#d5d0c5\", roughness: 0.8 } },\n      objects: [{\n        id: `synthetic-${request.name}-sheet-${page}`,\n        category: \"wall\",\n        label: `${request.name} · sheet ${page} · ${length} m synthetic wall`,\n        positions: points,\n        indices: [0,1,2,0,2,3,4,6,5,4,7,6,0,4,5,0,5,1,3,2,6,3,6,7,0,3,7,0,7,4,1,5,6,1,6,2],\n        material: \"wall\",\n        sourceRefs: [{ page, region: [48, 500, 564, 512], evidenceState: \"traced\", note: \"Synthetic browser fixture only.\" }],\n        evidenceState: \"traced\",\n      }],\n      assumptions: [\"Synthetic browser fixture only; no customer or verified construction geometry.\"],\n      sourceSheets: [\n        { page: 1, title: \"Synthetic plan page 1\", width: 612, height: 792, role: \"plan\" },\n        { page: 2, title: \"Synthetic plan page 2\", width: 612, height: 792, role: \"plan\" },\n      ],\n      summary: { wallRuns: 1, openings: 0, roofFaces: 0, objects: 1, visibleNamedRooms: 0, method: \"isolated synthetic browser fixture\", status: \"synthetic\" },\n    };\n    return new Response(JSON.stringify({\n      schema: \"xray.plan-trace-result/v1\",\n      selection: { mode: \"selected\", page, checkedPages: 1, traceablePages: 1, failedPages: 0 },\n      scene,\n    }), { status: 200, headers: { \"Content-Type\": \"application/json\" } });\n  };\n  const hold = (globalName, request) => new Promise((resolve) => {\n    window[globalName] = () => {\n      if (globalName === \"__releaseFloorLabTraceA\") window.__floorLabStaleAReleased = true;\n      resolve(responseFor(request));\n    };\n  });\n  window.fetch = async (input, init = {}) => {\n    const url = typeof input === \"string\" ? input : input.url;\n    if (url.endsWith(\"/api/plan-trace\")) {\n      const request = JSON.parse(init.body);\n      window.__floorLabTraceRequests.push({ name: request.name, sha256: request.sha256, page: request.page });\n      if (request.name === \"Synthetic-A-A101.pdf\") {\n        const response = await hold(\"__releaseFloorLabTraceA\", request);\n        const readText = response.text.bind(response);\n        response.text = async () => {\n          window.__floorLabStaleAConsumed = true;\n          return readText();\n        };\n        return response;\n      }\n      if (request.name === \"Synthetic-B-A101.pdf\" && Number(request.page) === 1 && !window.__releasedFloorLabTraceB1)\n        return hold(\"__releaseFloorLabTraceB1\", request);\n      return responseFor(request);\n    }\n    if (url.endsWith(\"/api/wall-framing\"))\n      return new Response(JSON.stringify({ error: \"Synthetic source-isolation proof does not run framing.\" }), { status: 503, headers: { \"Content-Type\": \"application/json\" } });\n    return realFetch(input, init);\n  };\n})();"
+  ],
+  [
+    "navigate",
+    "synthetic",
+    "{{ORIGIN}}/floor-lab"
+  ],
+  [
+    "wait",
+    "synthetic",
+    "document.querySelector('.project-floor-status')?.textContent === 'UNAVAILABLE'",
+    60000
+  ],
+  [
+    "eval",
+    "synthetic",
+    "(() => {\n    const text = document.body.innerText;\n    if (!text.includes(\"Open a drawing to generate its model\")) throw Error(\"Empty Floor Lab did not ask for an active drawing\");\n    if (/The Apartment|Ruffles sample|Caroline/.test(text)) throw Error(\"A prepared or sample building leaked into the empty project route\");\n    if (document.querySelector(\"canvas\")) throw Error(\"The empty project route rendered a model canvas\");\n    return { emptyState: true, noSampleModel: true, modelCanvases: 0 };\n  })()"
+  ],
+  [
+    "screenshot",
+    "synthetic",
+    "floor-lab-empty-no-sample.png"
+  ],
+  [
+    "navigate",
+    "synthetic",
+    "{{ORIGIN}}/"
+  ],
+  [
+    "wait",
+    "synthetic",
+    "document.querySelector('.workbench')?.dataset.hydrationStatus === 'ready'",
+    60000
+  ],
+  [
+    "eval",
+    "synthetic",
+    "(async () => {\n  const { useStudio } = await import(\"/src/studio/store.ts\");\n  const { inspectPlanBytes } = await import(\"/src/studio/documents.ts\");\n  await useStudio.getState().hydratePersistence();\n  const bytes = Uint8Array.from(atob(\"JVBERi0xLjcKJYGBgYEKCjEgMCBvYmoKPDwKL1R5cGUgL1BhZ2VzCi9LaWRzIFsgNSAwIFIgNyAwIFIgXQovQ291bnQgMgo+PgplbmRvYmoKCjIgMCBvYmoKPDwKL1R5cGUgL0NhdGFsb2cKL1BhZ2VzIDEgMCBSCj4+CmVuZG9iagoKMyAwIG9iago8PAovUHJvZHVjZXIgPEZFRkYwMDcwMDA2NDAwNjYwMDJEMDA2QzAwNjkwMDYyMDAyMDAwMjgwMDY4MDA3NDAwNzQwMDcwMDA3MzAwM0EwMDJGMDAyRjAwNjcwMDY5MDA3NDAwNjgwMDc1MDA2MjAwMkUwMDYzMDA2RjAwNkQwMDJGMDA0ODAwNkYwMDcwMDA2NDAwNjkwMDZFMDA2NzAwMkYwMDcwMDA2NDAwNjYwMDJEMDA2QzAwNjkwMDYyMDAyOT4KL01vZERhdGUgKEQ6MjAyNjEwMTkwNDQwNDFaKQovQ3JlYXRvciA8RkVGRjAwNzAwMDY0MDA2NjAwMkQwMDZDMDA2OTAwNjIwMDIwMDAyODAwNjgwMDc0MDA3NDAwNzAwMDczMDAzQTAwMkYwMDJGMDA2NzAwNjkwMDc0MDA2ODAwNzUwMDYyMDAyRTAwNjMwMDZGMDA2RDAwMkYwMDQ4MDA2RjAwNzAwMDY0MDA2OTAwNkUwMDY3MDAyRjAwNzAwMDY0MDA2NjAwMkQwMDZDMDA2OTAwNjIwMDI5PgovQ3JlYXRpb25EYXRlIChEOjIwMjYxMDE5MDQ0MDQxWikKPj4KZW5kb2JqCgo0IDAgb2JqCjw8Ci9UeXBlIC9Gb250Ci9TdWJ0eXBlIC9UeXBlMQovQmFzZUZvbnQgL0hlbHZldGljYS1Cb2xkCi9FbmNvZGluZyAvV2luQW5zaUVuY29kaW5nCj4+CmVuZG9iagoKNSAwIG9iago8PAovVHlwZSAvUGFnZQovUGFyZW50IDEgMCBSCi9SZXNvdXJjZXMgPDwKL0ZvbnQgPDwKL0hlbHZldGljYS1Cb2xkLTcwOTg0ODA3ODkgNCAwIFIKL0hlbHZldGljYS1Cb2xkLTk3NDI2ODI1NjggNCAwIFIKPj4KL1hPYmplY3QgPDwKPj4KL0V4dEdTdGF0ZSA8PAo+Pgo+PgovTWVkaWFCb3ggWyAwIDAgNjEyIDc5MiBdCi9Bbm5vdHMgWyBdCi9Db250ZW50cyBbIDYgMCBSIF0KPj4KZW5kb2JqCgo2IDAgb2JqCjw8Ci9GaWx0ZXIgL0ZsYXRlRGVjb2RlCi9MZW5ndGggMjgxCj4+CnN0cmVhbQp4nG1QTUtDMRC851fkLFQ3m/1IQAT7fE8PXtR3Kx6krV+0SEX07ztpRUVLYGay2WxmsgnTMdBh0ggoAI6vD+HoYrl6X749ze8m05fVYuJUixTyUmOSON4HBl6GFAkrRSnRheK4DseatUqvIkUUWCUziUkngwzK0J0kAWuSxDR1KELFRZlyOonjcxgPQj+Gq7DZWeNmjZu1vM9adWErrFZiov3WEm+tSW8Dk2VXzy422Jmpw4qJsyV3q9abc8fkhMpgp6boFm47KBvA0s6bAuI+7rV57Rx95uDdXMz0ikr13BCTs3WOrm1n/yco/j5+Jc3x+hzuP8LsFgEWv4OIU5yvvysN/28bNUToVdBkP4LAj+EGD34CoxdqKgplbmRzdHJlYW0KZW5kb2JqCgo3IDAgb2JqCjw8Ci9UeXBlIC9QYWdlCi9QYXJlbnQgMSAwIFIKL1Jlc291cmNlcyA8PAovRm9udCA8PAovSGVsdmV0aWNhLUJvbGQtMjAwMDgwNTk4NiA0IDAgUgovSGVsdmV0aWNhLUJvbGQtOTc1MDQ2OTIwNyA0IDAgUgo+PgovWE9iamVjdCA8PAo+PgovRXh0R1N0YXRlIDw8Cj4+Cj4+Ci9NZWRpYUJveCBbIDAgMCA2MTIgNzkyIF0KL0Fubm90cyBbIF0KL0NvbnRlbnRzIFsgOCAwIFIgXQo+PgplbmRvYmoKCjggMCBvYmoKPDwKL0ZpbHRlciAvRmxhdGVEZWNvZGUKL0xlbmd0aCAyODEKPj4Kc3RyZWFtCnicbVDLSgQxELznK3IWVjudfkxABGec0YMXdW6LB9ldX8wiK6K/b2VXVHQJVFU6nUp1NqEdAx0mjYAGwPH1IRxdrKb31dvT4m7WvkzLGRNRQ1oai0nieB8YeBlSJKwUpYkuFMd1ONasRXoVaUSBRTKTmHQyyKAM3UkSsCZJTK1DESouypT5JI7PYTwI/RiuwmYXjWs0rtHyvmjFYWCFyWOi/dESb6NJbwOTZVfPLjbYmakjiomzJXcr1ptzBytCZbBTU3QL1x2UDWCp51UBcR/3ql89R585eOcLT0coK54rwjlb5+jadvZ/BsXfx69Jc7w+R/qPML/FAMvfgwj+eLH+rlT8v61UEUNPQZP9CAI/hhs8+AlyqGoKCmVuZHN0cmVhbQplbmRvYmoKCnhyZWYKMCA5CjAwMDAwMDAwMDAgNjU1MzUgZiAKMDAwMDAwMDAxNiAwMDAwMCBuIAowMDAwMDAwMDgyIDAwMDAwIG4gCjAwMDAwMDAxMzIgMDAwMDAgbiAKMDAwMDAwMDYwMiAwMDAwMCBuIAowMDAwMDAwNzA1IDAwMDAwIG4gCjAwMDAwMDA5MzggMDAwMDAgbiAKMDAwMDAwMTI5MiAwMDAwMCBuIAowMDAwMDAxNTI1IDAwMDAwIG4gCgp0cmFpbGVyCjw8Ci9TaXplIDkKL1Jvb3QgMiAwIFIKL0luZm8gMyAwIFIKPj4KCnN0YXJ0eHJlZgoxODc5CiUlRU9G\"), (character) => character.charCodeAt(0));\n  const imported = await inspectPlanBytes({ name: \"Synthetic-A-A101.pdf\", bytes, source: \"web\" }, \"2026-10-19T00:00:00.000Z\");\n  await useStudio.getState().importPlan(imported);\n  const state = useStudio.getState();\n  const document = state.job.documents.find((entry) => entry.id === state.job.activeDocumentId);\n  if (!document || document.sha256 !== state.activePlanBinary?.sha256 || state.activePlanProjectId !== state.job.id)\n    throw Error(\"The synthetic source did not land in the expected active project binding\");\n  return { project: state.job.name, projectId: state.job.id, document: document.name, documentId: document.id, sha256: document.sha256, pageCount: document.pageCount };\n})()"
+  ],
+  [
+    "navigate",
+    "synthetic",
+    "{{ORIGIN}}/floor-lab"
+  ],
+  [
+    "wait",
+    "synthetic",
+    "window.__floorLabTraceRequests?.length === 1",
+    60000
+  ],
+  [
+    "eval",
+    "synthetic",
+    "(async () => {\n  const { useStudio } = await import(\"/src/studio/store.ts\");\n  const current = useStudio.getState();\n  const binary = current.activePlanBinary;\n  if (!binary) throw Error(\"Synthetic source A is missing before the project switch\");\n  const document = { ...current.job.documents.find((entry) => entry.id === current.job.activeDocumentId), id: \"synthetic-document-b\", name: \"Synthetic-B-A101.pdf\", sha256: binary.sha256, pageCount: 2 };\n  const job = { ...current.job, id: \"synthetic-project-b\", name: \"Synthetic Project B\", documents: [document], activeDocumentId: document.id, revision: 1 };\n  useStudio.setState({\n    job,\n    activePlanBinary: { ...binary, documentId: document.id, name: document.name },\n    activePlanProjectId: job.id,\n    sheet: 0,\n    persistenceHydrated: true,\n    hydrationStatus: \"ready\",\n    persistenceRecoveryBlocked: false,\n    projectWriteStale: false,\n    assetReadiness: { document: { state: \"ready\", message: null }, photos: {} },\n  });\n  return { projectId: job.id, documentId: document.id, document: document.name, page: 1 };\n})()"
+  ],
+  [
+    "wait",
+    "synthetic",
+    "window.__floorLabTraceRequests?.length === 2",
+    60000
+  ],
+  [
+    "eval",
+    "synthetic",
+    "(() => {\n    const body = document.body.innerText;\n    const canvas = document.querySelector(\"canvas\");\n    const requests = window.__floorLabTraceRequests;\n    if (!body.includes(\"Synthetic Project B\") || !body.includes(\"Synthetic-B-A101.pdf\")) throw Error(\"The route did not switch its visible project and source identity\");\n    if (canvas) throw Error(\"The previous project model stayed visible while project B is still tracing\");\n    if (requests[0].name !== \"Synthetic-A-A101.pdf\" || requests[1].name !== \"Synthetic-B-A101.pdf\") throw Error(\"Trace requests lost their respective drawing identity\");\n    if (!document.querySelector(\".project-floor-loading\")) throw Error(\"Project B did not show the active trace progress state\");\n    return { projectSwitch: \"A → B\", visibleProject: \"Synthetic Project B\", visibleDrawing: \"Synthetic-B-A101.pdf\", staleModelVisibleDuringTrace: false, requests };\n  })()"
+  ],
+  [
+    "screenshot",
+    "synthetic",
+    "floor-lab-project-switch-loading.png"
+  ],
+  [
+    "eval",
+    "synthetic",
+    "(() => {\n    if (typeof window.__releaseFloorLabTraceB1 !== \"function\") throw Error(\"Synthetic project B trace gate was not installed\");\n    window.__releasedFloorLabTraceB1 = true;\n    window.__releaseFloorLabTraceB1();\n    return { released: \"project B page 1\" };\n  })()"
+  ],
+  [
+    "wait",
+    "synthetic",
+    "document.querySelector('.project-floor-evidence')?.innerText.includes('Selected source sheet 1') && document.querySelector('canvas') !== null",
+    60000
+  ],
+  [
+    "eval",
+    "synthetic",
+    "(async () => {\n    const { useStudio } = await import(\"/src/studio/store.ts\");\n    useStudio.getState().setSheet(1);\n    return { selectedPage: useStudio.getState().sheet + 1 };\n  })()"
+  ],
+  [
+    "wait",
+    "synthetic",
+    "window.__floorLabTraceRequests?.length === 3 && document.querySelector('.project-floor-evidence')?.innerText.includes('Selected source sheet 2')",
+    60000
+  ],
+  [
+    "eval",
+    "synthetic",
+    "(() => {\n    const binding = document.querySelector(\".project-floor-header\").innerText;\n    const evidence = document.querySelector(\".project-floor-evidence\").innerText;\n    const viewer = document.querySelector('[aria-label=\"Automatic plan trace 3D model\"]');\n    const requests = window.__floorLabTraceRequests;\n    if (!binding.includes(\"Synthetic Project B\") || !binding.includes(\"Synthetic-B-A101.pdf\")) throw Error(\"The active source identity was not retained in the header\");\n    if (!evidence.includes(\"Selected source sheet 2\")) throw Error(\"The model did not follow the selected second sheet\");\n    if (!viewer?.querySelector(\"canvas\")) throw Error(\"The interactive source-derived model did not mount\");\n    if (requests[2].name !== \"Synthetic-B-A101.pdf\" || requests[2].page !== 2) throw Error(\"Page 2 was not traced from project B's active drawing\");\n    if (document.body.innerText.includes(\"Synthetic-A-A101.pdf\")) throw Error(\"Project A's drawing name leaked into project B's UI\");\n    if (!document.body.innerText.includes(\"This model is bound to the active project, drawing hash, and selected page\")) throw Error(\"Source-bound model disclosure is missing\");\n    const canvas = viewer.querySelector(\"canvas\");\n    return { project: \"Synthetic Project B\", drawing: \"Synthetic-B-A101.pdf\", page: 2, sourceHash: requests[2].sha256, traceRequestCount: requests.length, interactiveCanvas: { width: canvas.width, height: canvas.height, clientWidth: canvas.clientWidth, clientHeight: canvas.clientHeight }, rendererNotice: document.querySelector(\"[role=status]\")?.innerText ?? null };\n  })()"
+  ],
+  [
+    "eval",
+    "synthetic",
+    "(() => {\n    if (typeof window.__releaseFloorLabTraceA !== \"function\") throw Error(\"The stale project A response was not held for the race check\");\n    window.__releaseFloorLabTraceA();\n    return { released: \"stale project A response after project B page 2 rendered\" };\n  })()"
+  ],
+  [
+    "wait",
+    "synthetic",
+    "window.__floorLabStaleAConsumed === true",
+    60000
+  ],
+  [
+    "eval",
+    "synthetic",
+    "(() => {\n    const body = document.body.innerText;\n    if (!body.includes(\"Synthetic Project B\") || !body.includes(\"Selected source sheet 2\")) throw Error(\"A late project A result replaced the active project B page 2 model\");\n    if (body.includes(\"Synthetic-A-A101.pdf\")) throw Error(\"A late project A result contaminated project B's visible route\");\n    return { lateOldResultDiscarded: true, currentProject: \"Synthetic Project B\", currentSheet: 2 };\n  })()"
+  ],
+  [
+    "viewport",
+    "synthetic",
+    1280,
+    800
+  ],
+  [
+    "eval",
+    "synthetic",
+    "(() => {\n    window.scrollTo({ top: 0, behavior: \"instant\" });\n    const overflow = document.documentElement.scrollWidth > document.documentElement.clientWidth;\n    if (overflow) throw Error(\"Desktop Floor Lab layout overflows horizontally\");\n    return { viewport: [innerWidth, innerHeight], horizontalOverflow: false };\n  })()"
+  ],
+  [
+    "screenshot",
+    "synthetic",
+    "floor-lab-project-b-page-2-desktop.png"
+  ],
+  [
+    "viewport",
+    "synthetic",
+    390,
+    844
+  ],
+  [
+    "eval",
+    "synthetic",
+    "(() => {\n    window.scrollTo({ top: 0, behavior: \"instant\" });\n    const root = document.documentElement;\n    if (root.scrollWidth > root.clientWidth) throw Error(\"Mobile Floor Lab layout overflows horizontally\");\n    for (const element of document.querySelectorAll(\".project-floor-lab button, .project-floor-lab a, .project-floor-lab select\")) {\n      const rect = element.getBoundingClientRect();\n      if (rect.width < 44 || rect.height < 44) throw Error(\"Mobile interaction target is smaller than 44px: \" + element.textContent.trim());\n    }\n    return { viewport: [innerWidth, innerHeight], horizontalOverflow: false, touchTargetsAtLeast44px: true };\n  })()"
+  ],
+  [
+    "screenshot",
+    "synthetic",
+    "floor-lab-project-b-page-2-mobile.png"
+  ],
+  [
+    "errors",
+    "synthetic"
+  ]
+]

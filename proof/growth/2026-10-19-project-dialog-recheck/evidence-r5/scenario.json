@@ -1,0 +1,69 @@
+[
+  [
+    "context",
+    "desktop"
+  ],
+  [
+    "viewport",
+    "desktop",
+    1280,
+    800
+  ],
+  [
+    "navigate",
+    "desktop",
+    "{{ORIGIN}}/"
+  ],
+  [
+    "wait",
+    "desktop",
+    "document.querySelector('.workbench')?.dataset.hydrationStatus === 'ready'",
+    30000
+  ],
+  [
+    "eval",
+    "desktop",
+    "(async()=>{const eventName='xray-synthetic-plan-ready';await new Promise((resolve,reject)=>{window.addEventListener(eventName,resolve,{once:true});const script=document.createElement('script');script.type='module';script.textContent=\"import {useStudio} from '/src/studio/store.ts';import {inspectPlanBytes} from '/src/studio/documents.ts';(async()=>{const bytes=new TextEncoder().encode('<svg xmlns=\\\"http://www.w3.org/2000/svg\\\" width=\\\"100\\\" height=\\\"100\\\"><path d=\\\"M10 10L90 10L90 90L10 90Z\\\"/></svg>');const plan=await inspectPlanBytes({name:'Synthetic-A101-P1.svg',bytes,source:'web'},'2026-10-19T00:00:00.000Z');await useStudio.getState().importPlan(plan);window.__xrayFixture=useStudio.getState().job.documents.filter(d=>d.source==='web').map(d=>d.name)})().then(()=>window.dispatchEvent(new Event('xray-synthetic-plan-ready'))).catch(error=>{window.__xrayFixtureError=String(error.stack||error);window.dispatchEvent(new Event('xray-synthetic-plan-ready'))})\";script.onerror=()=>reject(Error('Vite module fixture failed to load'));document.head.appendChild(script)});if(window.__xrayFixtureError)throw Error(window.__xrayFixtureError);if(JSON.stringify(window.__xrayFixture)!==JSON.stringify(['Synthetic-A101-P1.svg']))throw Error('Isolated browser contains an unexpected source');return {sourceNames:window.__xrayFixture};})()"
+  ],
+  [
+    "eval",
+    "desktop",
+    "(()=>{const button=document.querySelector('.project-menu-trigger');if(!button)throw Error('Project button is missing');button.click();return true;})()"
+  ],
+  [
+    "wait",
+    "desktop",
+    "!!document.querySelector('dialog[aria-label=Project] .source-drawing-register')",
+    10000
+  ],
+  [
+    "eval",
+    "desktop",
+    "(()=>{const d=document.querySelector('dialog[aria-label=Project]');const p=d?.querySelector('.source-drawing-register');const sticky=d?.querySelector('.workspace-dialog-heading');const label=p?.querySelector('.sdr-mode label');const radio=p?.querySelector('.sdr-mode input[type=radio]');const text=label?.querySelector('span');if(!d||!p||!sticky||!label||!radio||!text)throw Error('Project drawing register controls did not render');const top=p.getBoundingClientRect().top-d.getBoundingClientRect().top+d.scrollTop;d.scrollTo({top:Math.max(0,top-sticky.getBoundingClientRect().height-8),behavior:'instant'});const ps=getComputedStyle(p),ls=getComputedStyle(label),rs=getComputedStyle(radio);const rr=radio.getBoundingClientRect(),tr=text.getBoundingClientRect();const out={viewport:[innerWidth,innerHeight],dialog:[d.clientWidth,d.scrollWidth],panel:[p.clientWidth,p.scrollWidth],background:ps.backgroundColor,text:ps.color,label:{display:ls.display,justify:ls.justifyContent,height:label.getBoundingClientRect().height,gap:tr.left-rr.right},radio:{width:rs.width,height:rs.height,minHeight:rs.minHeight,padding:rs.padding},sourceNames:[...p.querySelectorAll('.sdr-unassigned-file strong')].map(n=>n.textContent.trim())};if(out.panel[1]>out.panel[0]+2||out.dialog[1]>out.dialog[0]+2)throw Error('Project dialog has horizontal overflow');if(out.background!=='rgb(242, 237, 227)'||out.text!=='rgb(28, 24, 18)')throw Error('Register does not match the active light theme');if(ls.display!=='flex'||ls.justifyContent!=='flex-start'||out.label.gap<6||out.label.gap>12||out.label.height>54)throw Error('Radio and label are misaligned');if(rs.width!=='18px'||rs.height!=='18px'||rs.minHeight!=='18px'||rs.padding!=='0px')throw Error('Radio control was stretched');if(JSON.stringify(out.sourceNames)!==JSON.stringify(['Synthetic-A101-P1.svg']))throw Error('Unexpected source in proof');return out;})()"
+  ],
+  [
+    "screenshot",
+    "desktop",
+    "project-register-desktop.png"
+  ],
+  [
+    "viewport",
+    "desktop",
+    1024,
+    768
+  ],
+  [
+    "eval",
+    "desktop",
+    "(()=>{const d=document.querySelector('dialog[aria-label=Project]');const p=d?.querySelector('.source-drawing-register');const sticky=d?.querySelector('.workspace-dialog-heading');const label=p?.querySelector('.sdr-mode label');const radio=p?.querySelector('.sdr-mode input[type=radio]');const text=label?.querySelector('span');if(!d||!p||!sticky||!label||!radio||!text)throw Error('Project drawing register disappeared at tablet viewport');const top=p.getBoundingClientRect().top-d.getBoundingClientRect().top+d.scrollTop;d.scrollTo({top:Math.max(0,top-sticky.getBoundingClientRect().height-8),behavior:'instant'});const ps=getComputedStyle(p),ls=getComputedStyle(label),rs=getComputedStyle(radio);const rr=radio.getBoundingClientRect(),tr=text.getBoundingClientRect();const out={viewport:[innerWidth,innerHeight],dialog:[d.clientWidth,d.scrollWidth],panel:[p.clientWidth,p.scrollWidth],background:ps.backgroundColor,text:ps.color,label:{display:ls.display,justify:ls.justifyContent,height:label.getBoundingClientRect().height,gap:tr.left-rr.right},radio:{width:rs.width,height:rs.height,minHeight:rs.minHeight,padding:rs.padding},columns:getComputedStyle(p.querySelector('.sdr-columns')).gridTemplateColumns,sourceNames:[...p.querySelectorAll('.sdr-unassigned-file strong')].map(n=>n.textContent.trim())};if(out.panel[1]>out.panel[0]+2||out.dialog[1]>out.dialog[0]+2)throw Error('Project dialog has horizontal overflow at tablet width');if(out.background!=='rgb(242, 237, 227)'||out.text!=='rgb(28, 24, 18)')throw Error('Register does not match the active light theme at tablet width');if(ls.display!=='flex'||ls.justifyContent!=='flex-start'||out.label.gap<6||out.label.gap>12||out.label.height>54)throw Error('Radio and label are misaligned at tablet width');if(rs.width!=='18px'||rs.height!=='18px'||rs.minHeight!=='18px'||rs.padding!=='0px')throw Error('Radio control was stretched at tablet width');if(JSON.stringify(out.sourceNames)!==JSON.stringify(['Synthetic-A101-P1.svg']))throw Error('Unexpected source in tablet proof');return out;})()"
+  ],
+  [
+    "screenshot",
+    "desktop",
+    "project-register-tablet.png"
+  ],
+  [
+    "errors",
+    "desktop"
+  ]
+]

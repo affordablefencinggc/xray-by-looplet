@@ -1,0 +1,59 @@
+{
+  "model": "jev-latest",
+  "questions": {
+    "accuracy": {
+      "type": "choice",
+      "criteria": {
+        "approve": "Every factual claim in the proposed response matches the supplied browser report, screenshots, test log, registry record, or source URLs.",
+        "revise": "A factual claim is inaccurate or overstates the result.",
+        "insufficient_evidence": "The evidence supplied is not enough to assess the factual claims."
+      },
+      "instructions": "Review the exact proposed response for accuracy. Choose exactly one criterion key."
+    },
+    "request_coverage": {
+      "type": "choice",
+      "criteria": {
+        "approve": "The response correctly translates the user's rule into per-topic live browser checks, actual-control tests, research, project isolation, layout comparison, and commit-before-A–Z completion.",
+        "revise": "A material part of the user's rule is omitted or weakened.",
+        "insufficient_evidence": "The supplied content is not enough to assess coverage."
+      },
+      "instructions": "Review the exact response against the user request. Choose exactly one criterion key."
+    },
+    "evidence_limits": {
+      "type": "choice",
+      "criteria": {
+        "approve": "The response distinguishes a browser-checked registry/report from implemented application controls, states the topic remains open, and does not claim a commit or A–Z completion.",
+        "revise": "The response implies the underground-services app actions are implemented or the topic is complete.",
+        "insufficient_evidence": "The supplied evidence does not establish the stated boundaries."
+      },
+      "instructions": "Check that browser proof, test results, and remaining gaps are represented precisely. Choose exactly one criterion key."
+    },
+    "privacy": {
+      "type": "choice",
+      "criteria": {
+        "approve": "The response and submitted evidence omit customer documents and unnecessary personal data.",
+        "revise": "The response or evidence includes private customer material or unnecessary personal information.",
+        "insufficient_evidence": "The supplied information is not enough to assess privacy."
+      },
+      "instructions": "Review privacy and scope. Choose exactly one criterion key."
+    }
+  },
+  "state": {
+    "proposed_response": "I’ve made your rule the working evidence gate for industry topics: exact topic and A–Z IDs, current deep research, a live inventory of all visible controls, a click and state check for each enabled button/action at desktop and mobile, save/reopen and project/industry isolation checks where relevant, before/after layout snapshots, zero console errors, and a re-run on the exact committed revision. The A–Z row stays open until that evidence passes and the topic is committed.\n\nThe browser run on the industry coverage ledger passed 15/15 operations with 2,824 in-page assertions: all 69 profiles, 78 topic panels, 125 stage records, 376 A–Z rows and 28 category links were checked; the Reset button, filters, and mapped underground-services references were exercised; desktop/mobile layout passed; browser errors were zero. It exposed a mobile overflow from long research and proof text, which now wraps. Screenshots: [desktop](/C:/repos/xray-engine/proof/growth/2026-10-19-industry-ledger/topic-proof-gate/browser-r40/03-underground-services-desktop.png), [mobile](/C:/repos/xray-engine/proof/growth/2026-10-19-industry-ledger/topic-proof-gate/browser-r40/04-underground-services-mobile.png). Focused proof/registry tests passed 36/36.\n\nRBL.TOP.004 remains pending. Its five planned service actions currently render as reference cards; the coverage page has one actual button (Reset), so there are no underground-service app actions to click through yet. I have not called the topic complete, marked any A–Z item, or committed it. The Queensland research set links the current WHS excavation duties and the limits of BYDA searches; utility-owner plans and site-specific verification remain necessary ([Queensland WHS Regulation](https://www.legislation.qld.gov.au/view/whole/pdf/inforce/current/sl-2011-0240), [BYDA FAQs](https://www.byda.com.au/faqs/)).\n\nThe full browser receipt, control/action counts and screenshots are in [browser-r40](/C:/repos/xray-engine/proof/growth/2026-10-19-industry-ledger/topic-proof-gate/browser-r40/). The running preview on port 8080 was left alone.",
+    "evidence": {
+      "browser_run": "proof/growth/2026-10-19-industry-ledger/topic-proof-gate/browser-r40/browser-results.json: PASS, 15/15 operations, 2,824 in-page checks, 0 browserErrors. Four screenshots; desktop 1600x1000/documentWidth 1585, mobile 390x844/documentWidth 375.",
+      "browser_scenario": "proof/growth/2026-10-19-industry-ledger/topic-proof-gate/browser-r40/scenario.json; exact source scenario proof/growth/2026-10-19-industry-ledger/topic-proof-gate/scenario-industry-report-r17.json",
+      "coverage_checks": "Receipt from eval: 69 profiles, 78 topic panels opened and closed, 640 stage renderings, 601 informational control descriptions, 28 A–Z category links, selected RBL.TOP.004; Reset restored all 376 requirements.",
+      "control_boundary": "Source public/industry-coverage/index.html renders browserControlInventory as .workflow-card divs, not buttons. Browser receipt asserts document.querySelectorAll('button').length===1, with Reset as the only native button on this report page.",
+      "focused_tests": "36 passed, 0 failed, 0 skipped; proof/growth/2026-10-19-industry-ledger/topic-proof-gate/browser-r40/focused-tests.log and focused-tests.exit-code.txt.",
+      "topic_status": "planning/industry-work/workflows.mjs: RBL.TOP.004 topicEvidenceState=pending, aZCheckAllowed=false; no A–Z row was changed by this run.",
+      "mobile_issue": "Before screenshot: proof/growth/2026-10-19-industry-ledger/topic-proof-gate/browser-r38/04-underground-services-mobile.png. After screenshot: browser-r40/04-underground-services-mobile.png. The after browser run measured documentWidth 375 against viewport 390 with no overflow.",
+      "source_references": [
+        "https://www.legislation.qld.gov.au/view/whole/pdf/inforce/current/sl-2011-0240",
+        "https://www.byda.com.au/faqs/"
+      ],
+      "privacy": "Only synthetic report/registry data was used. No customer drawing or private customer proof image was opened or submitted.",
+      "commit_state": "No commit was created. The current worktree contains many unrelated existing changes; RBL.TOP.004 is also not implementation-complete because its actual application actions are not built."
+    }
+  }
+}

@@ -1,0 +1,57 @@
+▶ calibration units and geometry
+  ✔ converts every supported input unit to metres (0.6378ms)
+  ✔ round-trips points through an explicit rotated, scaled and translated transform (0.5252ms)
+  ✔ derives a two-point scale from canvas points and explicit input units (4.7841ms)
+  ✔ rejects zero-length points, singular transforms and inconsistent converted distances (0.7161ms)
+✔ calibration units and geometry (7.3371ms)
+▶ calibration candidate trust and locking
+  ✔ keeps page orientation on candidates and rejects a lock reused in another rotation (0.8056ms)
+  ✔ rotates only in quarter turns and defaults migrated records to their original orientation (0.1101ms)
+  ✔ creates declared and inferred scale candidates with auditable provenance (0.3114ms)
+  ✔ selects deterministically when candidates agree within tolerance (0.3019ms)
+  ✔ detects conflicts independent of input order and requires explicit resolution (0.5383ms)
+  ✔ treats the exact relative tolerance boundary as agreement (6.0972ms)
+  ✔ enforces candidate, selection, conflict and lock invariants (0.3768ms)
+✔ calibration candidate trust and locking (8.8624ms)
+▶ page-specific job calibration contract
+  ✔ retrieves calibration only for its page and rejects duplicate page records (7.5288ms)
+  ✔ migrates unlocked and valid locked version-1 calibration records (0.7152ms)
+✔ page-specific job calibration contract (8.3351ms)
+▶ calibration panel trust states
+  ✔ derives only locked calibrations as trusted (0.6531ms)
+  ✔ renders candidate comparison and explicit conflict guidance without implying trust (15.8368ms)
+  ✔ exposes capture progress and replaces lock controls after a trusted lock (1.4739ms)
+✔ calibration panel trust states (19.0041ms)
+▶ studio calibration store
+  ✔ persists a deliberate source-page rotation and binds the later calibration to that frame (7.5417ms)
+  ✔ applies a printed PDF scale only after preserving the prior calibration and refuses stale or measured sheets (4.7545ms)
+  ✔ preserves imported legacy evidence and rejects lock, retrace and recalibration authority (2.5219ms)
+  ✔ refuses calibration candidates from another active source document (0.8748ms)
+  ✔ does not assign the active drawing hash to a candidate whose provenance omitted it (0.729ms)
+  ✔ requires verified loaded bytes before calibration capture or candidate ingestion (0.7658ms)
+  ✔ refuses selecting a persisted candidate from another active source document (0.7357ms)
+  ✔ blocks drawing when a persisted locked calibration belongs to another source (0.7758ms)
+  ✔ isolates locked scales per page and loads only the current page scale (2.0166ms)
+  ✔ refuses to lock a calibration when the same document ID has changed source hash (0.856ms)
+  ✔ requires explicit resolution before conflicting candidates can be locked (1.3401ms)
+  ✔ captures exactly two points and creates or updates a manual candidate (1.7412ms)
+  ✔ fails closed for metric markups until the current page calibration is locked (1.0687ms)
+  ✔ uses the locked calibration itself for length and area measurements (2.4296ms)
+  ✔ round-trips the page calibration through the durable job schema (1.8539ms)
+✔ studio calibration store (31.1812ms)
+▶ actual source viewport
+  ✔ normalizes intrinsic PDF rotation with the user's quarter-turn page view (0.6118ms)
+  ✔ round trips landscape, portrait, nonzero crop origins, zoom/pan and mobile resize (0.3888ms)
+  ✔ keeps calibrated real landmark length invariant across the camera (0.1302ms)
+  ✔ rejects invalid, absent and percentage-only source dimensions (0.8272ms)
+  ✔ source mode cannot snap to hidden procedural geometry (0.1614ms)
+  ✔ retains SVG root viewport margins when its aspect differs from viewBox (0.1553ms)
+✔ actual source viewport (3.5014ms)
+ℹ tests 37
+ℹ suites 6
+ℹ pass 37
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 371.6641

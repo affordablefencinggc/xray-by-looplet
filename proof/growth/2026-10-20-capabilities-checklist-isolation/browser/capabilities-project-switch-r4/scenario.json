@@ -1,0 +1,216 @@
+[
+  [
+    "context",
+    "default"
+  ],
+  [
+    "navigate",
+    "default",
+    "http://127.0.0.1:8083/"
+  ],
+  [
+    "wait",
+    "default",
+    "!!document.querySelector('[data-hydration-status=\"ready\"]')",
+    "30000"
+  ],
+  [
+    "viewport",
+    "default",
+    "1440",
+    "900"
+  ],
+  [
+    "eval",
+    "default",
+    "(async()=>{const {useStudio}=await import('/src/studio/store.ts');const a='synthetic-project-a';const b='synthetic-project-b';localStorage.setItem('xray.capabilities-checklist.v1:'+a,JSON.stringify({'architect-model':true}));localStorage.setItem('xray.capabilities-checklist.v1:'+b,JSON.stringify({'architect-cad':true}));const current=useStudio.getState();if(!current.job?.id)throw Error('No active synthetic workspace is ready');useStudio.setState({job:{...current.job,id:a}});return{seededProjects:[a,b],activeProject:useStudio.getState().job.id}})()"
+  ],
+  [
+    "find",
+    "role",
+    "button",
+    "click",
+    "--name",
+    "Settings",
+    "--exact"
+  ],
+  [
+    "find",
+    "role",
+    "button",
+    "click",
+    "--name",
+    "Administration",
+    "--exact"
+  ],
+  [
+    "wait",
+    "default",
+    "document.body.innerText.includes('Capabilities & live checklist')",
+    "10000"
+  ],
+  [
+    "find",
+    "role",
+    "button",
+    "click",
+    "--name",
+    "Capabilities & live checklist",
+    "--exact"
+  ],
+  [
+    "wait",
+    "default",
+    "!!document.querySelector('dialog[open] input[aria-label=\"I checked Layered walls, openings and levels\"]')",
+    "10000"
+  ],
+  [
+    "wait",
+    "default",
+    "document.querySelector('input[aria-label=\"I checked Layered walls, openings and levels\"]')?.checked === true",
+    "10000"
+  ],
+  [
+    "assert",
+    "default",
+    "(()=>{const a=document.querySelector('input[aria-label=\"I checked Layered walls, openings and levels\"]');const b=document.querySelector('input[aria-label=\"I checked Precision drawing and schedules\"]');return !!a?.checked&&!b?.checked})()",
+    "Project A shows only its stored check"
+  ],
+  [
+    "screenshot",
+    "default",
+    "project-a-checklist-desktop.png"
+  ],
+  [
+    "eval",
+    "default",
+    "(async()=>{const {useStudio}=await import('/src/studio/store.ts');const current=useStudio.getState();useStudio.setState({job:{...current.job,id:'synthetic-project-b'}});return{activeProject:useStudio.getState().job.id}})()"
+  ],
+  [
+    "wait",
+    "default",
+    "document.querySelector('input[aria-label=\"I checked Precision drawing and schedules\"]')?.checked === true && document.querySelector('input[aria-label=\"I checked Layered walls, openings and levels\"]')?.checked === false",
+    "10000"
+  ],
+  [
+    "assert",
+    "default",
+    "(()=>{const a=JSON.parse(localStorage.getItem('xray.capabilities-checklist.v1:synthetic-project-a'));const b=JSON.parse(localStorage.getItem('xray.capabilities-checklist.v1:synthetic-project-b'));return a['architect-model']===true&&Object.keys(a).length===1&&b['architect-cad']===true&&Object.keys(b).length===1})()",
+    "Project B switch does not copy or overwrite Project A data"
+  ],
+  [
+    "screenshot",
+    "default",
+    "project-b-checklist-desktop.png"
+  ],
+  [
+    "find",
+    "role",
+    "checkbox",
+    "click",
+    "--name",
+    "I checked Layered walls, openings and levels",
+    "--exact"
+  ],
+  [
+    "wait",
+    "default",
+    "document.querySelector('input[aria-label=\"I checked Layered walls, openings and levels\"]')?.checked === true",
+    "10000"
+  ],
+  [
+    "assert",
+    "default",
+    "(()=>{const a=JSON.parse(localStorage.getItem('xray.capabilities-checklist.v1:synthetic-project-a'));const b=JSON.parse(localStorage.getItem('xray.capabilities-checklist.v1:synthetic-project-b'));return a['architect-model']===true&&Object.keys(a).length===1&&b['architect-model']===true&&b['architect-cad']===true&&Object.keys(b).length===2})()",
+    "A checkbox change in Project B writes only to Project B"
+  ],
+  [
+    "fill",
+    "default",
+    "input[placeholder=\"Search tools, workflow or limitation…\"]",
+    "Precision"
+  ],
+  [
+    "assert",
+    "default",
+    "document.querySelectorAll('.capability-row').length===1&&document.querySelector('.capability-row h4')?.textContent==='Precision drawing and schedules'",
+    "Capability search narrows the list"
+  ],
+  [
+    "fill",
+    "default",
+    "input[placeholder=\"Search tools, workflow or limitation…\"]",
+    ""
+  ],
+  [
+    "select",
+    "default",
+    ".capability-toolbar select",
+    "checked"
+  ],
+  [
+    "assert",
+    "default",
+    "document.querySelectorAll('.capability-row').length===2",
+    "Checked filter shows only Project B checks"
+  ],
+  [
+    "viewport",
+    "default",
+    "1024",
+    "768",
+    "mobile"
+  ],
+  [
+    "assert",
+    "default",
+    "document.documentElement.scrollWidth<=innerWidth&&(()=>{const r=document.querySelector('dialog[open]').getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight})()",
+    "Tablet dialog fits without horizontal page overflow"
+  ],
+  [
+    "screenshot",
+    "default",
+    "project-b-checklist-tablet.png"
+  ],
+  [
+    "viewport",
+    "default",
+    "1440",
+    "900"
+  ],
+  [
+    "eval",
+    "default",
+    "(async()=>{const {useStudio}=await import('/src/studio/store.ts');const current=useStudio.getState();useStudio.setState({job:{...current.job,id:'synthetic-project-a'}});return{activeProject:useStudio.getState().job.id}})()"
+  ],
+  [
+    "wait",
+    "default",
+    "document.querySelector('input[aria-label=\"I checked Layered walls, openings and levels\"]')?.checked === true && document.querySelector('input[aria-label=\"I checked Precision drawing and schedules\"]')?.checked === false",
+    "10000"
+  ],
+  [
+    "assert",
+    "default",
+    "(()=>{const a=JSON.parse(localStorage.getItem('xray.capabilities-checklist.v1:synthetic-project-a'));const b=JSON.parse(localStorage.getItem('xray.capabilities-checklist.v1:synthetic-project-b'));return a['architect-model']===true&&Object.keys(a).length===1&&b['architect-model']===true&&b['architect-cad']===true&&Object.keys(b).length===2})()",
+    "Returning to Project A restores only its own stored check"
+  ],
+  [
+    "find",
+    "role",
+    "button",
+    "click",
+    "--name",
+    "Close Capabilities & live checklist",
+    "--exact"
+  ],
+  [
+    "assert",
+    "default",
+    "!document.querySelector('dialog[open]')",
+    "Checklist closes cleanly"
+  ],
+  [
+    "errors"
+  ]
+]

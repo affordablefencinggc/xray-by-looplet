@@ -1,0 +1,37 @@
+[
+  [
+    "context",
+    "default"
+  ],
+  [
+    "viewport",
+    "default",
+    1600,
+    1000
+  ],
+  [
+    "navigate",
+    "default",
+    "http://127.0.0.1:8083/industry-coverage/index.html"
+  ],
+  [
+    "wait",
+    "default",
+    "document.readyState===\"complete\"&&document.querySelectorAll(\".requirement\").length===376",
+    20000
+  ],
+  [
+    "eval",
+    "default",
+    "(()=>{const industry=document.getElementById('industry');industry.value='IND-69';industry.dispatchEvent(new Event('change',{bubbles:true}));const topic=document.querySelector('.workflow-topic[data-topic-id=\"RBL.TOP.008\"]');const status=document.getElementById('workflow-status')?.textContent;if(!topic)return {error:'topic-missing',status,selected:industry.value,script:[...document.scripts].map(x=>x.textContent.includes('location.hash=targetHash'))};topic.querySelector(':scope > summary').click();const a=[...topic.querySelectorAll('.mapping-links a')].find(x=>x.hash==='#requirement-O-01');if(!a)return {error:'link-missing',status};a.click();return {href:a.href,hash:location.hash,topicOpen:document.querySelector('.workflow-topic[data-topic-id=\"RBL.TOP.008\"]')?.open,rowVisible:!document.getElementById('requirement-O-01')?.classList.contains('hidden'),rowRect:document.getElementById('requirement-O-01')?.getClientRects().length,categoryHidden:document.querySelector('.category[data-category=\"O\"]')?.classList.contains('hidden'),results:document.getElementById('results')?.textContent}})()"
+  ],
+  [
+    "screenshot",
+    "default",
+    "diagnostic.png"
+  ],
+  [
+    "errors",
+    "default"
+  ]
+]

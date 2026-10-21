@@ -1,0 +1,132 @@
+{
+  "schemaVersion": 1,
+  "method": "raw CDP hot-socket declarative opcode batch; fail-fast; reactive readiness",
+  "host": "Daniels",
+  "startedAt": "2026-10-19T14:25:37.872Z",
+  "completedAt": "2026-10-19T14:25:41.766Z",
+  "node": "v24.19.0",
+  "browserVersion": {
+    "protocolVersion": "1.3",
+    "product": "Chrome/155.0.8059.82",
+    "revision": "@c56fe5daef8be123f68808a4bb705ff378cd2019",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+    "jsVersion": "15.5.35.23"
+  },
+  "sourceHashes": {
+    "fast-cdp.mjs": "8a56dd9bb68c5c101768a02e92a328edb6b1458b16de70eca64153b13352d426",
+    "run-fast-cdp.ps1": "98a5af121aca4178ad0c3637ed95560354f7692da0892cca0530cf48ee78bcf6",
+    "invoke-dans1-fast-cdp.ps1": "29e174494fb34fa4acde2c8b0b8da1e82fd50945a31542f02e52bd2ca21f38e5",
+    "scenario:scenario-industry-report-r16.json": "a20e16666ac3bf6968b043149fd8c9ecb546dde80ec8cf540a3598dd789e2c5b"
+  },
+  "scenarioSha256": "a20e16666ac3bf6968b043149fd8c9ecb546dde80ec8cf540a3598dd789e2c5b",
+  "plannedOperations": 15,
+  "completedOperations": 6,
+  "elapsedMs": 3892.9582,
+  "verdict": "FAIL",
+  "error": {
+    "name": "ProductFailure",
+    "message": "Error: RBL.TOP.009 A–Z reference J-14 opens its exact row visibly within the viewport ({\"href\":\"#requirement-J-14\",\"hash\":\"#requirement-F-06\",\"targetId\":\"requirement-J-14\",\"visible\":true,\"hidden\":false,\"rect\":{\"top\":484.59375,\"bottom\":660.984375,\"width\":1278,\"height\":176.390625},\"trace\":[{\"href\":\"#requirement-F-05\",\"defaultPrevented\":true,\"hash\":\"#requirement-F-05\",\"state\":{\"industryCoverageReference\":true}},{\"href\":\"#requirement-F-06\",\"defaultPrevented\":true,\"hash\":\"#requirement-F-06\",\"state\":{\"industryCoverageReference\":true}},{\"href\":\"#requirement-J-14\",\"defaultPrevented\":true,\"hash\":\"#requirement-F-06\",\"state\":{\"industryCoverageReference\":true}}]})\n    at check (<anonymous>:4:27)\n    at window.__runIndustryReportProof (<anonymous>:104:9)"
+  },
+  "browserErrors": [],
+  "expectedCancellations": [],
+  "observedCancellations": [],
+  "screenshots": [
+    {
+      "eventId": "2dc321e5-2d12-46b2-8f33-380857020491",
+      "context": "default",
+      "targetId": "5290BCAC41DB445F1FB56CC7C1F0E6C1",
+      "file": "01-report-top-desktop.png",
+      "bytes": 94544,
+      "sha256": "f70ba8126b7b1e4cdcf2446e6ac597d63574fe6431d3b7e09bbe3d1b003bb444"
+    },
+    {
+      "eventId": "50e345bb-7219-4362-b083-7fdb9eceb84e",
+      "context": "default",
+      "targetId": "5290BCAC41DB445F1FB56CC7C1F0E6C1",
+      "file": "failure-op-6-default.png",
+      "bytes": 129126,
+      "sha256": "90d5576818b1111bbf4719af2f4883d38ca25191a5fd0b07fc045e2a7034965f"
+    }
+  ],
+  "cleanup": {
+    "attempted": true,
+    "disposed": [
+      "default"
+    ],
+    "errors": []
+  },
+  "receipts": [
+    {
+      "index": 0,
+      "opcode": "context",
+      "context": "default",
+      "elapsedMs": 65.72309999999999,
+      "value": {
+        "created": "default",
+        "targetId": "5290BCAC41DB445F1FB56CC7C1F0E6C1"
+      }
+    },
+    {
+      "index": 1,
+      "opcode": "init-script",
+      "context": "default",
+      "elapsedMs": 2.186399999999992,
+      "value": {
+        "identifier": "1"
+      }
+    },
+    {
+      "index": 2,
+      "opcode": "viewport",
+      "context": "default",
+      "elapsedMs": 1.070999999999998,
+      "value": {
+        "width": 1600,
+        "height": 1000,
+        "deviceScaleFactor": 1
+      }
+    },
+    {
+      "index": 3,
+      "opcode": "navigate",
+      "context": "default",
+      "elapsedMs": 7.625799999999998,
+      "value": {
+        "frameId": "5290BCAC41DB445F1FB56CC7C1F0E6C1",
+        "url": "http://127.0.0.1:8083/industry-coverage/index.html"
+      }
+    },
+    {
+      "index": 4,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 24.851500000000016,
+      "value": true
+    },
+    {
+      "index": 5,
+      "opcode": "screenshot",
+      "context": "default",
+      "elapsedMs": 209.61300000000003,
+      "value": {
+        "eventId": "2dc321e5-2d12-46b2-8f33-380857020491",
+        "context": "default",
+        "targetId": "5290BCAC41DB445F1FB56CC7C1F0E6C1",
+        "file": "01-report-top-desktop.png",
+        "bytes": 94544,
+        "sha256": "f70ba8126b7b1e4cdcf2446e6ac597d63574fe6431d3b7e09bbe3d1b003bb444"
+      }
+    },
+    {
+      "index": 6,
+      "opcode": "eval",
+      "context": "default",
+      "elapsedMs": 3444.6933000000004,
+      "error": "Error: RBL.TOP.009 A–Z reference J-14 opens its exact row visibly within the viewport ({\"href\":\"#requirement-J-14\",\"hash\":\"#requirement-F-06\",\"targetId\":\"requirement-J-14\",\"visible\":true,\"hidden\":false,\"rect\":{\"top\":484.59375,\"bottom\":660.984375,\"width\":1278,\"height\":176.390625},\"trace\":[{\"href\":\"#requirement-F-05\",\"defaultPrevented\":true,\"hash\":\"#requirement-F-05\",\"state\":{\"industryCoverageReference\":true}},{\"href\":\"#requirement-F-06\",\"defaultPrevented\":true,\"hash\":\"#requirement-F-06\",\"state\":{\"industryCoverageReference\":true}},{\"href\":\"#requirement-J-14\",\"defaultPrevented\":true,\"hash\":\"#requirement-F-06\",\"state\":{\"industryCoverageReference\":true}}]})\n    at check (<anonymous>:4:27)\n    at window.__runIndustryReportProof (<anonymous>:104:9)"
+    }
+  ],
+  "limitations": [
+    "Browser-level CDP is host authority and is never delegated to untrusted workers.",
+    "This runner proves the supplied loopback scenario only; it does not claim deployment or live-device verification."
+  ]
+}

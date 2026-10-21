@@ -1,0 +1,76 @@
+{
+  "operations": [
+    [
+      "context",
+      "default"
+    ],
+    [
+      "viewport",
+      "default",
+      1440,
+      1000
+    ],
+    [
+      "navigate",
+      "default",
+      "http://127.0.0.1:8084/"
+    ],
+    [
+      "wait",
+      "default",
+      "document.body.innerText.length > 100",
+      30000
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Estimate",
+      "--exact"
+    ],
+    [
+      "wait",
+      "default",
+      "!!document.querySelector('.cost-workspace')",
+      30000
+    ],
+    [
+      "eval",
+      "default",
+      "(()=>{const w=document.documentElement.clientWidth;const d=Math.max(document.documentElement.scrollWidth,document.body.scrollWidth);const r={viewportWidth:w,documentWidth:d,horizontalOverflow:d>w};if(r.horizontalOverflow)throw Error('Desktop baseline has horizontal overflow: '+JSON.stringify(r));return r;})()"
+    ],
+    [
+      "screenshot",
+      "default",
+      "before-desktop.png"
+    ],
+    [
+      "viewport",
+      "default",
+      834,
+      1112
+    ],
+    [
+      "wait",
+      "default",
+      "!!document.querySelector('.cost-workspace')",
+      10000
+    ],
+    [
+      "eval",
+      "default",
+      "(()=>{const w=document.documentElement.clientWidth;const d=Math.max(document.documentElement.scrollWidth,document.body.scrollWidth);const r={viewportWidth:w,documentWidth:d,horizontalOverflow:d>w};if(r.horizontalOverflow)throw Error('Tablet baseline has horizontal overflow: '+JSON.stringify(r));return r;})()"
+    ],
+    [
+      "screenshot",
+      "default",
+      "before-tablet.png"
+    ],
+    [
+      "errors",
+      "default"
+    ]
+  ]
+}

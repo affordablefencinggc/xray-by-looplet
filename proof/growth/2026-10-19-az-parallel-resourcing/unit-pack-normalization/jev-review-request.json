@@ -1,0 +1,52 @@
+{
+  "model": "jev-latest",
+  "questions": [
+    {
+      "accuracy": {
+        "type": "choice",
+        "criteria": {
+          "approve": "The proposed claims accurately describe the implemented unit normalization behavior and its migration limits.",
+          "revise": "At least one claim is incorrect or needs correction.",
+          "insufficient_evidence": "The supplied code or verification evidence cannot support the claims."
+        },
+        "instructions": "Review the exact proposed response and evidence for accuracy. Choose exactly one criterion key."
+      },
+      "coverage": {
+        "type": "choice",
+        "criteria": {
+          "approve": "The response covers the bounded E-05 scope, paths, verification, and integration limits.",
+          "revise": "The response omits or misstates an important part of the requested scope.",
+          "insufficient_evidence": "Evidence is missing to assess coverage."
+        },
+        "instructions": "Review whether the exact response is complete and actionable for the user's request. Choose exactly one criterion key."
+      },
+      "evidence": {
+        "type": "choice",
+        "criteria": {
+          "approve": "The focused test and typecheck claims are supported by the referenced outputs, and the browser limitation is stated plainly.",
+          "revise": "A verification claim is overstated or inconsistent with the referenced outputs.",
+          "insufficient_evidence": "The referenced outputs do not permit verification."
+        },
+        "instructions": "Check the exact verification claims against the reported results and evidence references. Choose exactly one criterion key."
+      },
+      "privacy": {
+        "type": "choice",
+        "criteria": {
+          "approve": "The reviewed content is limited to synthetic code and test details and contains no customer material.",
+          "revise": "The response includes content outside the authorized E-05 scope.",
+          "insufficient_evidence": "The privacy and scope cannot be assessed from the supplied content."
+        },
+        "instructions": "Review the content for privacy and scope. The fixtures are synthetic. Choose exactly one criterion key."
+      }
+    }
+  ],
+  "state": {
+    "proposed_response": "E-05 now has a dimension-aware normalization path for each, length, area, and explicitly sized packs. New mappings show the exact source-to-supplier arithmetic before saving, require whole-pack round-up, retain supplier unit text, and reject unknown or incompatible units. Saved mappings carry the normalization basis into the priced worksheet and CSV. Legacy factor-only mappings remain labeled for review and keep their previous compatibility behavior until re-saved.\n\nChanged: `src/studio/pricing/unitNormalization.ts`, `unitNormalization.test.ts`, `PriceBookPanel.tsx`, `priceBooks.ts`, `priceBooks.css`, `bomPricing.ts`, and the scoped `bomPricing.test.ts` assertion.\n\nVerification: focused price-book/BOM tests passed 21/21; full `npm run typecheck` exited 0; `git diff --check` was clean. Evidence is saved under `proof/growth/2026-10-19-az-parallel-resourcing/unit-pack-normalization/`.\n\nLimits: no integrated browser run was done while other lanes were changing the shared app, so A–Z acceptance remains open pending that visual check. The source-test manifest entry is left to the integrator. No catalogue, LEDGER, store, customer file, or commit was changed.",
+    "evidence": {
+      "focused_tests": "C:\\repos\\xray-engine\\proof\\growth\\2026-10-19-az-parallel-resourcing\\unit-pack-normalization\\focused-tests.log and focused-tests.exit-code.txt: 21 tests passed, 0 failed.",
+      "typecheck": "C:\\repos\\xray-engine\\proof\\growth\\2026-10-19-az-parallel-resourcing\\unit-pack-normalization\\typecheck.log and typecheck.exit-code.txt: exit code 0.",
+      "diff_check": "C:\\repos\\xray-engine\\proof\\growth\\2026-10-19-az-parallel-resourcing\\unit-pack-normalization\\diff-check.log and diff-check.exit-code.txt: exit code 0, no whitespace issues.",
+      "scope": "All examples use synthetic price-book rows and material quantities. No customer document or project data was used."
+    }
+  }
+}

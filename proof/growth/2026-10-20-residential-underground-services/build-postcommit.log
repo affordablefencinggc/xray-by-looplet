@@ -1,0 +1,188 @@
+
+> build
+> node scripts/with-app-env.mjs vite build && npm run db:migrate
+
+[build-resources] Local Windows build: below-normal priority; Rayon workers=6.
+(node:40992) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+[nitro:vercel] i Using nodejs24.x runtime.
+[nitro:vercel] i Using web entry format.
+vite v8.2.2 building client environment for production...
+transforming...
+✓ 2762 modules transformed.
+rendering chunks...
+computing gzip size...
+.vercel/output/static/assets/priceWorkbook.worker-CFGjovdu.js     473.44 kB
+.vercel/output/static/assets/pdf.worker-DTrjDNvb.mjs            2,395.53 kB
+.vercel/output/static/assets/framingDefaultsStore-CWttAZ24.css      0.44 kB │ gzip:   0.28 kB
+.vercel/output/static/assets/floor-lab-DIw6ZveF.css                 6.75 kB │ gzip:   1.67 kB
+.vercel/output/static/assets/index-Bvm_xVHR.css                    97.58 kB │ gzip:  18.87 kB
+.vercel/output/static/assets/routes-C8Q5JIwO.css                  249.43 kB │ gzip:  41.21 kB
+.vercel/output/static/assets/pdf.worker-C_P5zptD.js                 0.06 kB │ gzip:   0.08 kB
+.vercel/output/static/assets/GLTFLoader-B8NDwGnO.js                 0.06 kB │ gzip:   0.08 kB
+.vercel/output/static/assets/useSheetLifecycle-CCYMoGcy.js          0.08 kB │ gzip:   0.09 kB
+.vercel/output/static/assets/dist-js-DdfeTt1T.js                    0.17 kB │ gzip:   0.16 kB
+.vercel/output/static/assets/projectBackupStorage-DG77UH0-.js       0.22 kB │ gzip:   0.16 kB
+.vercel/output/static/assets/rolldown-runtime-C0FnF6B9.js           1.29 kB │ gzip:   0.71 kB
+.vercel/output/static/assets/core-SwWLTXZB.js                       2.70 kB │ gzip:   1.05 kB
+.vercel/output/static/assets/sheetLifecycle-C0f_4yZW.js             8.29 kB │ gzip:   3.35 kB
+.vercel/output/static/assets/floor-lab-CMrcd873.js                 13.75 kB │ gzip:   4.75 kB
+.vercel/output/static/assets/src-SuYvKHvm.js                       17.24 kB │ gzip:   7.31 kB
+.vercel/output/static/assets/priceBooks-DPG9iYc3.js                23.20 kB │ gzip:   7.99 kB
+.vercel/output/static/assets/inventory-nnm0M98H.js                 34.06 kB │ gzip:   9.71 kB
+.vercel/output/static/assets/domain-B0a8tXHu.js                    43.73 kB │ gzip:  11.49 kB
+.vercel/output/static/assets/projectBackup-lmCHHW9e.js             57.73 kB │ gzip:  17.66 kB
+.vercel/output/static/assets/appTools-DJFjma4q.js                  96.49 kB │ gzip:  30.80 kB
+.vercel/output/static/assets/framingDefaultsStore-CE80D5mp.js     282.71 kB │ gzip:  82.64 kB
+.vercel/output/static/assets/index-DKB9nGOY.js                    416.57 kB │ gzip: 129.61 kB
+.vercel/output/static/assets/pdf-B8eq449j.js                      487.95 kB │ gzip: 148.26 kB
+.vercel/output/static/assets/geometry-Bhw0nS_P.js                 564.95 kB │ gzip: 223.09 kB
+.vercel/output/static/assets/three.module-BL5jkeGh.js             725.19 kB │ gzip: 184.99 kB
+.vercel/output/static/assets/routes-BFtdXRBU.js                 2,068.05 kB │ gzip: 609.56 kB
+
+[INEFFECTIVE_DYNAMIC_IMPORT] ../../../../../../repos/xray-engine/node_modules/three/examples/jsm/loaders/GLTFLoader.js is dynamically imported by src/studio/SiteImport.tsx but also statically imported by src/studio/FirstPersonArm.ts, dynamic import will not move module into another chunk.
+
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 1.44s
+vite v8.2.2 building ssr environment for production...
+transforming...
+✓ 612 modules transformed.
+rendering chunks...
+computing gzip size...
+node_modules/.nitro/vite/services/ssr/assets/priceWorkbook.worker-CFGjovdu.js          473.44 kB
+node_modules/.nitro/vite/services/ssr/assets/pdf.worker-DTrjDNvb.mjs                 2,395.53 kB
+node_modules/.nitro/vite/services/ssr/assets/framingDefaultsStore-CWttAZ24.css           0.44 kB │ gzip:   0.28 kB
+node_modules/.nitro/vite/services/ssr/assets/floor-lab-DIw6ZveF.css                      6.75 kB │ gzip:   1.67 kB
+node_modules/.nitro/vite/services/ssr/assets/router-Bvm_xVHR.css                        97.58 kB │ gzip:  18.87 kB
+node_modules/.nitro/vite/services/ssr/assets/routes-C8Q5JIwO.css                       249.43 kB │ gzip:  41.21 kB
+node_modules/.nitro/vite/services/ssr/assets/useSheetLifecycle-Bvqr8WxC.js               0.11 kB │ gzip:   0.10 kB
+node_modules/.nitro/vite/services/ssr/assets/start-DB7bja2p.js                           0.18 kB │ gzip:   0.14 kB
+node_modules/.nitro/vite/services/ssr/assets/pdf.worker-FRXW6UxX.js                      0.21 kB │ gzip:   0.16 kB
+node_modules/.nitro/vite/services/ssr/assets/empty-plugin-adapters-BA2JW9J8.js           0.26 kB │ gzip:   0.17 kB
+node_modules/.nitro/vite/services/ssr/assets/projectBackupStorage-Bh4sXNnw.js            0.31 kB │ gzip:   0.17 kB
+node_modules/.nitro/vite/services/ssr/assets/rolldown-runtime-D7D4PA-g.js                0.36 kB │ gzip:   0.25 kB
+node_modules/.nitro/vite/services/ssr/assets/_tanstack-start-manifest_v-BN2vbyfa.js      1.83 kB │ gzip:   0.75 kB
+node_modules/.nitro/vite/services/ssr/assets/voice.server-CfiArmc2.js                    1.85 kB │ gzip:   0.93 kB
+node_modules/.nitro/vite/services/ssr/assets/externalMcp.server-v8CUm6Ou.js              2.68 kB │ gzip:   1.18 kB
+node_modules/.nitro/vite/services/ssr/assets/architectAi.server-ZwGnGGco.js              2.80 kB │ gzip:   1.38 kB
+node_modules/.nitro/vite/services/ssr/assets/voiceCore-CK_9q9Lu.js                       3.42 kB │ gzip:   1.48 kB
+node_modules/.nitro/vite/services/ssr/assets/wallFraming.server-BMKHNFzE.js              3.88 kB │ gzip:   1.60 kB
+node_modules/.nitro/vite/services/ssr/assets/materialAi.server-DfTx-d2q.js               4.97 kB │ gzip:   2.22 kB
+node_modules/.nitro/vite/services/ssr/assets/planTrace.server-D9fANoUV.js                5.40 kB │ gzip:   2.15 kB
+node_modules/.nitro/vite/services/ssr/assets/loopletSiteRender.server-BrmBi1p3.js        6.45 kB │ gzip:   2.46 kB
+node_modules/.nitro/vite/services/ssr/assets/renderAi.server-Bf6LG2hk.js                 6.65 kB │ gzip:   2.54 kB
+node_modules/.nitro/vite/services/ssr/assets/pricingResearch-CGV8CE5y.js                 7.18 kB │ gzip:   2.66 kB
+node_modules/.nitro/vite/services/ssr/assets/wallFraming-JvcaFmje.js                     7.47 kB │ gzip:   2.73 kB
+node_modules/.nitro/vite/services/ssr/assets/aiMaterials-z6TS8lt4.js                     8.21 kB │ gzip:   3.24 kB
+node_modules/.nitro/vite/services/ssr/assets/assistantAi.server-BNM7e-FL.js              8.62 kB │ gzip:   3.15 kB
+node_modules/.nitro/vite/services/ssr/assets/sourceGeometry.server-BvCkfIy-.js           9.63 kB │ gzip:   3.29 kB
+node_modules/.nitro/vite/services/ssr/assets/sourceBuilding-D-DjpVUC.js                 10.38 kB │ gzip:   3.35 kB
+node_modules/.nitro/vite/services/ssr/assets/pricingResearch.server-Cr0GEyCY.js         11.06 kB │ gzip:   3.78 kB
+node_modules/.nitro/vite/services/ssr/assets/minimaxAi.server-BLNlEKUc.js               11.23 kB │ gzip:   4.25 kB
+node_modules/.nitro/vite/services/ssr/assets/sheetLifecycle-Dekd4Gbd.js                 15.22 kB │ gzip:   4.87 kB
+node_modules/.nitro/vite/services/ssr/assets/renderTool-CaFWAenJ.js                     21.95 kB │ gzip:   7.08 kB
+node_modules/.nitro/vite/services/ssr/assets/floor-lab-BN7UNtF6.js                      24.15 kB │ gzip:   6.15 kB
+node_modules/.nitro/vite/services/ssr/assets/contract-CqFBnN8J.js                       31.87 kB │ gzip:  11.62 kB
+node_modules/.nitro/vite/services/ssr/assets/router-BRJ1TdWn.js                         35.70 kB │ gzip:   9.09 kB
+node_modules/.nitro/vite/services/ssr/assets/priceBooks-DSQ3V8TP.js                     36.07 kB │ gzip:  10.10 kB
+node_modules/.nitro/vite/services/ssr/assets/inventory-D4YQYn76.js                      57.10 kB │ gzip:  12.94 kB
+node_modules/.nitro/vite/services/ssr/index.js                                          63.32 kB │ gzip:  15.95 kB
+node_modules/.nitro/vite/services/ssr/assets/domain-D3UoSdzh.js                         77.23 kB │ gzip:  16.91 kB
+node_modules/.nitro/vite/services/ssr/assets/projectBackup-BBLP_I23.js                  81.17 kB │ gzip:  20.92 kB
+node_modules/.nitro/vite/services/ssr/assets/appTools-ZyPH-4wV.js                      143.02 kB │ gzip:  38.99 kB
+node_modules/.nitro/vite/services/ssr/assets/layoutAi-CCzq1Zfi.js                      197.51 kB │ gzip:  56.46 kB
+node_modules/.nitro/vite/services/ssr/assets/framingDefaultsStore-BRjnNFeY.js          432.68 kB │ gzip: 102.21 kB
+node_modules/.nitro/vite/services/ssr/assets/routes-5jlFSXL5.js                      2,895.07 kB │ gzip: 699.59 kB
+
+✓ built in 968ms
+
+[nitro] o Building [Nitro] (preset: vercel, compatibility: 2026-10-20)
+[nitro] √ Generated public .vercel/output/static
+vite v8.2.2 building nitro environment for production...
+transforming...
+✓ 2341 modules transformed.
+i Tracing dependencies:
+- tslib (1.14.1)
+√ Traced 1 dependencies (4 files) in 41ms.
+i Ensure your production environment matches the builder OS and architecture (win32-x64) to avoid native module issues.
+rendering chunks...
+computing gzip size...
+.vercel/output/functions/__server.func/_ssr/useSheetLifecycle-Bvqr8WxC.mjs             0.11 kB │ gzip:   0.10 kB
+.vercel/output/functions/__server.func/_ssr/start-DB7bja2p.mjs                         0.17 kB │ gzip:   0.14 kB
+.vercel/output/functions/__server.func/_ssr/pdf.worker-FRXW6UxX.mjs                    0.22 kB │ gzip:   0.17 kB
+.vercel/output/functions/__server.func/_ssr/empty-plugin-adapters-BA2JW9J8.mjs         0.26 kB │ gzip:   0.18 kB
+.vercel/output/functions/__server.func/_ssr/projectBackupStorage-Bh4sXNnw.mjs          0.31 kB │ gzip:   0.17 kB
+.vercel/output/functions/__server.func/_ssr/rolldown-runtime-D7D4PA-g.mjs              0.44 kB │ gzip:   0.30 kB
+.vercel/output/functions/__server.func/_chunks/ssr-renderer.mjs                        1.03 kB │ gzip:   0.51 kB
+.vercel/output/functions/__server.func/_libs/is-url.mjs                                1.06 kB │ gzip:   0.56 kB
+.vercel/output/functions/__server.func/_libs/defu.mjs                                  1.43 kB │ gzip:   0.60 kB
+.vercel/output/functions/__server.func/_tanstack-start-manifest_v-BN2vbyfa.mjs         1.92 kB │ gzip:   0.80 kB
+.vercel/output/functions/__server.func/_runtime.mjs                                    1.92 kB │ gzip:   0.87 kB
+.vercel/output/functions/__server.func/_ssr/voice.server-CfiArmc2.mjs                  1.93 kB │ gzip:   0.98 kB
+.vercel/output/functions/__server.func/_libs/zustand.mjs                               1.98 kB │ gzip:   0.74 kB
+.vercel/output/functions/__server.func/_libs/tauri-apps__plugin-dialog.mjs             1.98 kB │ gzip:   0.85 kB
+.vercel/output/functions/__server.func/_libs/tauri-apps__api.mjs                       2.46 kB │ gzip:   1.12 kB
+.vercel/output/functions/__server.func/_ssr/externalMcp.server-v8CUm6Ou.mjs            2.72 kB │ gzip:   1.24 kB
+.vercel/output/functions/__server.func/_ssr/architectAi.server-ZwGnGGco.mjs            2.89 kB │ gzip:   1.43 kB
+.vercel/output/functions/__server.func/_ssr/voiceCore-CK_9q9Lu.mjs                     3.50 kB │ gzip:   1.54 kB
+.vercel/output/functions/__server.func/_ssr/wallFraming.server-BMKHNFzE.mjs            3.96 kB │ gzip:   1.65 kB
+.vercel/output/functions/__server.func/_ssr/materialAi.server-DfTx-d2q.mjs             5.26 kB │ gzip:   2.31 kB
+.vercel/output/functions/__server.func/_ssr/planTrace.server-D9fANoUV.mjs              5.57 kB │ gzip:   2.25 kB
+.vercel/output/functions/__server.func/_libs/nanostores.mjs                            5.65 kB │ gzip:   1.83 kB
+.vercel/output/functions/__server.func/_ssr/loopletSiteRender.server-BrmBi1p3.mjs      6.61 kB │ gzip:   2.56 kB
+.vercel/output/functions/__server.func/_ssr/renderAi.server-Bf6LG2hk.mjs               6.77 kB │ gzip:   2.61 kB
+.vercel/output/functions/__server.func/_libs/better-auth__core+better-call.mjs         7.19 kB │ gzip:   2.95 kB
+.vercel/output/functions/__server.func/_ssr/pricingResearch-CGV8CE5y.mjs               7.31 kB │ gzip:   2.77 kB
+.vercel/output/functions/__server.func/_ssr/wallFraming-JvcaFmje.mjs                   7.47 kB │ gzip:   2.85 kB
+.vercel/output/functions/__server.func/_ssr/aiMaterials-z6TS8lt4.mjs                   8.32 kB │ gzip:   3.36 kB
+.vercel/output/functions/__server.func/_ssr/assistantAi.server-BNM7e-FL.mjs            8.65 kB │ gzip:   3.20 kB
+.vercel/output/functions/__server.func/_ssr/sourceGeometry.server-BvCkfIy-.mjs         9.74 kB │ gzip:   3.38 kB
+.vercel/output/functions/__server.func/_libs/h3-v2+rou3.mjs                            9.90 kB │ gzip:   3.07 kB
+.vercel/output/functions/__server.func/_ssr/sourceBuilding-D-DjpVUC.mjs               10.57 kB │ gzip:   3.50 kB
+.vercel/output/functions/__server.func/_ssr/pricingResearch.server-Cr0GEyCY.mjs       11.22 kB │ gzip:   3.88 kB
+.vercel/output/functions/__server.func/_ssr/minimaxAi.server-BLNlEKUc.mjs             11.31 kB │ gzip:   4.30 kB
+.vercel/output/functions/__server.func/_libs/tanstack__history.mjs                    12.08 kB │ gzip:   3.48 kB
+.vercel/output/functions/__server.func/_libs/regenerator-runtime.mjs                  14.62 kB │ gzip:   3.78 kB
+.vercel/output/functions/__server.func/_libs/noble__hashes.mjs                        17.03 kB │ gzip:   6.20 kB
+.vercel/output/functions/__server.func/_libs/better-fetch__fetch.mjs                  18.96 kB │ gzip:   5.13 kB
+.vercel/output/functions/__server.func/_libs/tesseract.js.mjs                         21.61 kB │ gzip:   5.95 kB
+.vercel/output/functions/__server.func/_ssr/renderTool-CaFWAenJ.mjs                   22.02 kB │ gzip:   7.19 kB
+.vercel/output/functions/__server.func/_libs/h3+rou3+srvx.mjs                         22.71 kB │ gzip:   6.14 kB
+.vercel/output/functions/__server.func/_ssr/floor-lab-BN7UNtF6.mjs                    26.26 kB │ gzip:   6.27 kB
+.vercel/output/functions/__server.func/_libs/fflate.mjs                               29.97 kB │ gzip:  10.28 kB
+.vercel/output/functions/__server.func/_ssr/contract-CqFBnN8J.mjs                     31.85 kB │ gzip:  11.70 kB
+.vercel/output/functions/__server.func/index.mjs                                      32.06 kB │ gzip:  10.00 kB
+.vercel/output/functions/__server.func/_ssr/router-BRJ1TdWn.mjs                       35.42 kB │ gzip:   9.16 kB
+.vercel/output/functions/__server.func/_libs/pdf-lib__upng.mjs                        45.36 kB │ gzip:  12.04 kB
+.vercel/output/functions/__server.func/_libs/polygon-clipping+[...].mjs               52.00 kB │ gzip:  12.77 kB
+.vercel/output/functions/__server.func/_libs/lucide-react.mjs                         52.94 kB │ gzip:   9.37 kB
+.vercel/output/functions/__server.func/_libs/dxf-parser+loglevel.mjs                  54.38 kB │ gzip:  11.12 kB
+.vercel/output/functions/__server.func/_ssr/ssr.mjs                                   60.86 kB │ gzip:  15.85 kB
+.vercel/output/functions/__server.func/_libs/@tanstack/router-core+[...].mjs         123.34 kB │ gzip:  25.94 kB
+.vercel/output/functions/__server.func/_ssr/projectBackup-BBLP_I23.mjs               133.41 kB │ gzip:  35.04 kB
+.vercel/output/functions/__server.func/_ssr/appTools-ZyPH-4wV.mjs                    142.36 kB │ gzip:  39.00 kB
+.vercel/output/functions/__server.func/_ssr/layoutAi-CCzq1Zfi.mjs                    199.26 kB │ gzip:  57.46 kB
+.vercel/output/functions/__server.func/_libs/pako+pdf-lib__standard-fonts.mjs        242.54 kB │ gzip: 122.25 kB
+.vercel/output/functions/__server.func/_libs/node-fetch.mjs                          366.45 kB │ gzip:  85.23 kB
+.vercel/output/functions/__server.func/_ssr/framingDefaultsStore-BRjnNFeY.mjs        566.94 kB │ gzip: 131.81 kB
+.vercel/output/functions/__server.func/_libs/@modelcontextprotocol/sdk+[...].mjs     604.03 kB │ gzip: 128.34 kB
+.vercel/output/functions/__server.func/_libs/pdf-lib.mjs                             610.78 kB │ gzip: 114.65 kB
+.vercel/output/functions/__server.func/_libs/@tanstack/react-router+[...].mjs        678.62 kB │ gzip: 142.46 kB
+.vercel/output/functions/__server.func/_libs/pdfjs-dist.mjs                          920.26 kB │ gzip: 201.68 kB
+.vercel/output/functions/__server.func/_libs/three.mjs                             2,039.00 kB │ gzip: 404.25 kB
+.vercel/output/functions/__server.func/_ssr/routes-5jlFSXL5.mjs                    3,082.03 kB │ gzip: 704.09 kB
+
+✓ built in 596ms
+i Generated .vercel/output/nitro.json
+
+[nitro] √ You can preview this build using npx vite preview
+[nitro] √ You can deploy this build using npx nitro deploy --prebuilt
+
+> db:migrate
+> node scripts/migrate.mjs
+
+[migrate] DATABASE_URL not set — skipping (the PGLite fallback migrates itself).

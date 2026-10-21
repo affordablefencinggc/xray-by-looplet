@@ -1,0 +1,45 @@
+{
+  "questions": {
+    "final_report": {
+      "type": "choice",
+      "criteria": {
+        "approve": "Every material claim in proposed_user_report is accurate, supported by the cited evidence, scoped to this commit, actionable, and states relevant limits.",
+        "revise": "At least one material claim is inaccurate, incomplete, overclaimed, or omits a relevant limit; identify the exact issue.",
+        "insufficient_evidence": "The included source findings or evidence are insufficient to judge a material claim; identify what is missing."
+      },
+      "instructions": "Review the exact proposed_user_report against source_findings and evidence. Check source-project isolation, the no-fallback behavior, claims about browser/test/build verification, safety wording around inferred framing, and whether limitations are clear. Select approve, revise, or insufficient_evidence. Do not infer production deployment, a customer plan test, engineering validity, A-Z completion, or successful wall-framing service output."
+    }
+  },
+  "model": "jev-latest",
+  "state": {
+    "user_request": "The current Floor Lab issue was that it displayed a different, hardcoded house instead of the user's active plan. Make it project-specific and ensure each completed topic is committed.",
+    "branch": "codex/automatic-live-plan-trace-20261017",
+    "commit": "dafabc80",
+    "checkpoint": "floor-lab-active-source-binding",
+    "source_findings": {
+      "implementation": "src/studio/floorLabSource.ts gates the route on hydrated/recovered state, active project and drawing IDs, verified source hash and bytes, readiness, PDF type and size, and selected page. src/studio/ProjectFloorLab.tsx automatically traces the active source sheet and uses that trace for optional inferred framing. It checks results against the current binding and drops delayed results after binding changes. Web and desktop /floor-lab routes use this component. The old illustrative apartment component is no longer mounted by the route.",
+      "scope": "This is the Floor Lab active-source binding topic only. No A-Z checklist row was changed. This topic does not implement the complete slab, services, land, foundation, or staged construction walkthrough.",
+      "safety": "Wall framing is inferred display geometry based on traced walls and device defaults. It is not an engineered structural design and does not feed takeoff quantities."
+    },
+    "evidence": {
+      "focused_tests": "proof/growth/2026-10-19-floor-lab-source-binding/source-tests.log: floorLabSource unit tests 4/4 pass.",
+      "full_source_suite": "proof/growth/2026-10-19-floor-lab-source-binding/source-tests.log: seven batches with counts 442, 298, 356, 362, 493, 360, and 122; 2,433 total tests; command exit file is 0.",
+      "typecheck": "proof/growth/2026-10-19-floor-lab-source-binding/typecheck.exit-code.txt is 0.",
+      "production_build": "proof/growth/2026-10-19-floor-lab-source-binding/build.exit-code.txt is 0. The build output says database migration was skipped because DATABASE_URL was not set.",
+      "browser": "proof/growth/2026-10-19-floor-lab-source-binding/browser-r3/browser-results.json: PASS, 30/30 operations, browserErrors empty. It proves empty project has no sample canvas, synthetic project switch A to B clears the previous model, current project B sheet 2 is traced and shown, a late A response is discarded, desktop 1280x800 and mobile 390x844 have no horizontal overflow, tested controls are >=44px. The scenario returns 503 for wall-framing to prove there is no cross-source fallback; successful framing-service output is not tested.",
+      "captures": [
+        "proof/growth/2026-10-19-floor-lab-source-binding/browser-r3/floor-lab-empty-no-sample.png",
+        "proof/growth/2026-10-19-floor-lab-source-binding/browser-r3/floor-lab-project-b-page-2-desktop.png",
+        "proof/growth/2026-10-19-floor-lab-source-binding/browser-r3/floor-lab-project-b-page-2-mobile.png"
+      ],
+      "commit": "git show dafabc80 --stat reports 26 files changed. The commit stages only Floor Lab source, test registration, walkthrough, the step record, and successful synthetic verification evidence; unrelated audit and framing changes remain outside this commit."
+    },
+    "limits": [
+      "The proof uses a synthetic fixture only and did not inspect a customer drawing.",
+      "Floor Lab source tracing supports PDFs up to 30 MB and 100 pages; other formats are reported unsupported.",
+      "The proof intentionally does not validate successful framing service output.",
+      "No A-Z checklist item was checked, and no production deployment or remote migration was tested."
+    ],
+    "proposed_user_report": "Floor Lab now binds to the hydrated active project, its exact PDF drawing, and the selected sheet. It traces that source for the interactive model and can derive inferred wall framing from the same trace. If the project/source is empty, unsupported, stale, or still restoring, the page shows that state without substituting a prepared apartment. A delayed result is discarded after the active project, drawing, or sheet changes. The web and desktop routes share this behavior.\n\nCommitted as `dafabc80` (`floor-lab-active-source-binding`) on `codex/automatic-live-plan-trace-20261017`.\n\nVerification: the focused source gate tests passed 4/4; the full source suite passed 2,433 tests across seven batches; typecheck and production build returned exit 0; isolated synthetic browser proof passed 30/30 operations with zero browser errors. The desktop and phone captures were inspected; neither layout overflows, and tested phone controls meet the 44 px target. Evidence: [step record](C:/repos/xray-engine/proof/growth/2026-10-19-floor-lab-source-binding/steps/floor-lab-active-source-binding.md), [browser results](C:/repos/xray-engine/proof/growth/2026-10-19-floor-lab-source-binding/browser-r3/browser-results.json), [desktop capture](C:/repos/xray-engine/proof/growth/2026-10-19-floor-lab-source-binding/browser-r3/floor-lab-project-b-page-2-desktop.png), [mobile capture](C:/repos/xray-engine/proof/growth/2026-10-19-floor-lab-source-binding/browser-r3/floor-lab-project-b-page-2-mobile.png), and [empty-state capture](C:/repos/xray-engine/proof/growth/2026-10-19-floor-lab-source-binding/browser-r3/floor-lab-empty-no-sample.png).\n\nLimits: the proof is synthetic and did not use a customer plan. Tracing supports PDF files up to 30 MB and 100 pages. The browser fixture intentionally made wall-framing unavailable, so successful framing-service output is not verified; inferred framing is presentation geometry, not engineering or takeoff. This does not complete the full foundation-to-roof sequence, and no A-Z row was checked. The build skipped database migration because `DATABASE_URL` was not set. Unrelated dirty audit and framing changes were left uncommitted."
+  }
+}

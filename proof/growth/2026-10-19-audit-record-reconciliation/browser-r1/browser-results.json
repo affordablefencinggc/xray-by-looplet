@@ -1,0 +1,230 @@
+{
+  "schemaVersion": 1,
+  "method": "raw CDP hot-socket declarative opcode batch; fail-fast; reactive readiness",
+  "host": "Daniels",
+  "startedAt": "2026-10-19T03:49:02.098Z",
+  "completedAt": "2026-10-19T03:49:02.988Z",
+  "node": "v24.19.0",
+  "browserVersion": {
+    "protocolVersion": "1.3",
+    "product": "Chrome/155.0.8059.82",
+    "revision": "@c56fe5daef8be123f68808a4bb705ff378cd2019",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+    "jsVersion": "15.5.35.23"
+  },
+  "sourceHashes": {
+    "fast-cdp.mjs": "8a56dd9bb68c5c101768a02e92a328edb6b1458b16de70eca64153b13352d426",
+    "run-fast-cdp.ps1": "98a5af121aca4178ad0c3637ed95560354f7692da0892cca0530cf48ee78bcf6",
+    "invoke-dans1-fast-cdp.ps1": "29e174494fb34fa4acde2c8b0b8da1e82fd50945a31542f02e52bd2ca21f38e5",
+    "scenario:scenario.json": "b2eb4525d33a47a73c1057625a96be7f8fb6a4cd1b99b3605da198a6ec97bb11"
+  },
+  "scenarioSha256": "b2eb4525d33a47a73c1057625a96be7f8fb6a4cd1b99b3605da198a6ec97bb11",
+  "plannedOperations": 13,
+  "completedOperations": 13,
+  "elapsedMs": 889.7162999999999,
+  "verdict": "PASS",
+  "error": null,
+  "browserErrors": [],
+  "expectedCancellations": [],
+  "observedCancellations": [],
+  "screenshots": [
+    {
+      "eventId": "bfc03a66-cdf4-4d1e-bc52-66ca4813e8d4",
+      "context": "default",
+      "targetId": "62097CED5AF5546C10C17E3678AF0E1E",
+      "file": "t12-provenance-desktop.png",
+      "bytes": 164781,
+      "sha256": "1392086a55e1814e788eb854f38ae0f655304baa754d3a772b36e9c871ea9552"
+    },
+    {
+      "eventId": "083e567c-ec96-4331-b47c-604b3f874737",
+      "context": "default",
+      "targetId": "62097CED5AF5546C10C17E3678AF0E1E",
+      "file": "t13-reconciliation-desktop.png",
+      "bytes": 149454,
+      "sha256": "2817d2f78112de1a2cdb0eb47b18cfd254277b3316c55af6c2a9fcc6a238b250"
+    },
+    {
+      "eventId": "072c137d-2681-4949-86ca-3e1e3b370ac7",
+      "context": "default",
+      "targetId": "62097CED5AF5546C10C17E3678AF0E1E",
+      "file": "af13-crosswalk-desktop.png",
+      "bytes": 155282,
+      "sha256": "acd531a602f83eeef27171884fae7583c11e67af1d08ba317519360b8767f481"
+    },
+    {
+      "eventId": "de5cce8b-79a4-44af-81bd-b63bac654bef",
+      "context": "default",
+      "targetId": "62097CED5AF5546C10C17E3678AF0E1E",
+      "file": "t13-reconciliation-mobile.png",
+      "bytes": 44845,
+      "sha256": "45b802505ae6dc02472350acb46f22d1ef15d78b8947d3a12989d621d1b65d66"
+    }
+  ],
+  "cleanup": {
+    "attempted": true,
+    "disposed": [
+      "default"
+    ],
+    "errors": []
+  },
+  "receipts": [
+    {
+      "index": 0,
+      "opcode": "open",
+      "context": "http://127.0.0.1:8188/industry-coverage/index.html",
+      "elapsedMs": 105.634,
+      "value": {
+        "frameId": "62097CED5AF5546C10C17E3678AF0E1E",
+        "url": "http://127.0.0.1:8188/industry-coverage/index.html"
+      }
+    },
+    {
+      "index": 1,
+      "opcode": "set",
+      "context": "viewport",
+      "elapsedMs": 151.40019999999998,
+      "value": {
+        "width": 1440,
+        "height": 1000,
+        "deviceScaleFactor": 1
+      }
+    },
+    {
+      "index": 2,
+      "opcode": "wait",
+      "context": "--fn",
+      "elapsedMs": 1.2925000000000182,
+      "value": true
+    },
+    {
+      "index": 3,
+      "opcode": "eval",
+      "context": "(()=>{const get=id=>document.querySelector('#requirement-'+id);const t12=get('T-12'),t13=get('T-13');if(!t12||!t13)throw Error('T-12/T-13 rows are missing');const t12Text=t12.querySelector('.muted')?.textContent??'';const t13Text=t13.querySelector('.muted')?.textContent??'';if(t12.querySelector('.check')?.getAttribute('aria-label')!=='Unchecked'||t12.querySelector('.state')?.textContent.trim()!=='partial')throw Error('T-12 must stay unchecked and partial');if(!t12Text.includes('SC-04f exposes Manual, Assistant, Mixed, and Unrecorded creation origins.')||!t12Text.includes('SC-04g adds an operator-confirmed run-to-part reference only'))throw Error('T-12 explanation is stale or incomplete');if(t13.querySelector('.check')?.getAttribute('aria-label')!=='Checked'||t13.querySelector('.state')?.textContent.trim()!=='verified')throw Error('T-13 checked/verified status changed');if(!t13Text.includes('includes a related part ID only while the operator-confirmed run-to-part reference still matches')||!t13Text.includes('does not independently validate geometric correspondence'))throw Error('T-13 explanation is stale or incomplete');t12.scrollIntoView({block:'center'});return {t12:{checked:false,state:'partial'},t13:{checked:true,state:'verified'},stateChanges:0}})()",
+      "elapsedMs": 1.1441000000000372,
+      "value": {
+        "t12": {
+          "checked": false,
+          "state": "partial"
+        },
+        "t13": {
+          "checked": true,
+          "state": "verified"
+        },
+        "stateChanges": 0
+      }
+    },
+    {
+      "index": 4,
+      "opcode": "screenshot",
+      "context": "t12-provenance-desktop.png",
+      "elapsedMs": 149.63739999999996,
+      "value": {
+        "eventId": "bfc03a66-cdf4-4d1e-bc52-66ca4813e8d4",
+        "context": "default",
+        "targetId": "62097CED5AF5546C10C17E3678AF0E1E",
+        "file": "t12-provenance-desktop.png",
+        "bytes": 164781,
+        "sha256": "1392086a55e1814e788eb854f38ae0f655304baa754d3a772b36e9c871ea9552"
+      }
+    },
+    {
+      "index": 5,
+      "opcode": "eval",
+      "context": "document.querySelector('#requirement-T-13').scrollIntoView({block:'center'});true",
+      "elapsedMs": 1.7042000000000144,
+      "value": true
+    },
+    {
+      "index": 6,
+      "opcode": "screenshot",
+      "context": "t13-reconciliation-desktop.png",
+      "elapsedMs": 150.36520000000007,
+      "value": {
+        "eventId": "083e567c-ec96-4331-b47c-604b3f874737",
+        "context": "default",
+        "targetId": "62097CED5AF5546C10C17E3678AF0E1E",
+        "file": "t13-reconciliation-desktop.png",
+        "bytes": 149454,
+        "sha256": "2817d2f78112de1a2cdb0eb47b18cfd254277b3316c55af6c2a9fcc6a238b250"
+      }
+    },
+    {
+      "index": 7,
+      "opcode": "eval",
+      "context": "(()=>{const section=document.querySelector('.audit-alignment');const details=section?.querySelector('details');if(!section||!details)throw Error('Audit crosswalk is missing');details.open=true;const row=[...details.querySelectorAll('tbody tr')].find(item=>item.textContent.includes('AF-13'));if(!row)throw Error('AF-13 row is missing');const text=row.textContent.replace(/\\s+/g,' ');if(!text.includes('The operator chooses the run-to-part reference')||!text.includes('does not independently verify'))throw Error('AF-13 remaining gap is stale');section.scrollIntoView({block:'start'});return {summary:details.querySelector('summary')?.textContent.trim(),af13Gap:'operator-selected association; geometric correspondence remains unverified'}})()",
+      "elapsedMs": 16.85710000000006,
+      "value": {
+        "summary": "53 actionable findings · 5 observed strengths · 109 positional audit references · 96 direct links · 328 related links · 61 uncovered acceptance gaps",
+        "af13Gap": "operator-selected association; geometric correspondence remains unverified"
+      }
+    },
+    {
+      "index": 8,
+      "opcode": "screenshot",
+      "context": "af13-crosswalk-desktop.png",
+      "elapsedMs": 111.18760000000009,
+      "value": {
+        "eventId": "072c137d-2681-4949-86ca-3e1e3b370ac7",
+        "context": "default",
+        "targetId": "62097CED5AF5546C10C17E3678AF0E1E",
+        "file": "af13-crosswalk-desktop.png",
+        "bytes": 155282,
+        "sha256": "acd531a602f83eeef27171884fae7583c11e67af1d08ba317519360b8767f481"
+      }
+    },
+    {
+      "index": 9,
+      "opcode": "set",
+      "context": "viewport",
+      "elapsedMs": 40.960699999999974,
+      "value": {
+        "width": 390,
+        "height": 844,
+        "deviceScaleFactor": 1
+      }
+    },
+    {
+      "index": 10,
+      "opcode": "eval",
+      "context": "(()=>{if(document.documentElement.scrollWidth>innerWidth)throw Error('A–Z report has mobile horizontal overflow');const t12=document.querySelector('#requirement-T-12'),t13=document.querySelector('#requirement-T-13');if(t12?.querySelector('.check')?.getAttribute('aria-label')!=='Unchecked'||t13?.querySelector('.check')?.getAttribute('aria-label')!=='Checked')throw Error('T-12/T-13 status changed at mobile width');t13.scrollIntoView({block:'center'});return {viewport:[innerWidth,innerHeight],documentWidth:document.documentElement.scrollWidth,t12Checked:false,t13Checked:true}})()",
+      "elapsedMs": 25.78460000000007,
+      "value": {
+        "viewport": [
+          390,
+          844
+        ],
+        "documentWidth": 375,
+        "t12Checked": false,
+        "t13Checked": true
+      }
+    },
+    {
+      "index": 11,
+      "opcode": "screenshot",
+      "context": "t13-reconciliation-mobile.png",
+      "elapsedMs": 68.69389999999999,
+      "value": {
+        "eventId": "de5cce8b-79a4-44af-81bd-b63bac654bef",
+        "context": "default",
+        "targetId": "62097CED5AF5546C10C17E3678AF0E1E",
+        "file": "t13-reconciliation-mobile.png",
+        "bytes": 44845,
+        "sha256": "45b802505ae6dc02472350acb46f22d1ef15d78b8947d3a12989d621d1b65d66"
+      }
+    },
+    {
+      "index": 12,
+      "opcode": "errors",
+      "context": null,
+      "elapsedMs": 0.011399999999980537,
+      "value": {
+        "count": 0
+      }
+    }
+  ],
+  "limitations": [
+    "Browser-level CDP is host authority and is never delegated to untrusted workers.",
+    "This runner proves the supplied loopback scenario only; it does not claim deployment or live-device verification."
+  ]
+}

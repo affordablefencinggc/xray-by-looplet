@@ -1,0 +1,116 @@
+{
+  "operations": [
+    [
+      "set",
+      "viewport",
+      "1280",
+      "900"
+    ],
+    [
+      "open",
+      "{{ORIGIN}}/"
+    ],
+    [
+      "wait",
+      "--fn",
+      "document.querySelector('.workbench')?.dataset.hydrationStatus === 'ready'"
+    ],
+    [
+      "eval",
+      "(async()=>{\n  const [{useStudio},{createDefaultJob},{createUnverifiedCalibration},{listTakeoffMeasurements}] = await Promise.all([\n    import('/src/studio/store.ts'), import('/src/studio/domain.ts'), import('/src/studio/calibration.ts'), import('/src/studio/takeoffItems.ts')\n  ]);\n  await useStudio.getState().hydratePersistence();\n  const existing = useStudio.getState().job.documents.filter(d=>d.source==='web');\n  if(existing.length) throw Error('isolated browser profile unexpectedly contains imported project data');\n  const pdfBase64=\"JVBERi0xLjcKJcK1wrYKJSBXcml0dGVuIGJ5IE11UERGIDEuMjguMgoKMSAwIG9iago8PC9UeXBlL0NhdGFsb2cvUGFnZXMgMiAwIFIvSW5mbzw8L1Byb2R1Y2VyKE11UERGIDEuMjguMik+Pj4+CmVuZG9iagoKMiAwIG9iago8PC9UeXBlL1BhZ2VzL0NvdW50IDEvS2lkc1s0IDAgUl0+PgplbmRvYmoKCjMgMCBvYmoKPDwvRm9udDw8L2hlbHYgNSAwIFI+Pj4+CmVuZG9iagoKNCAwIG9iago8PC9UeXBlL1BhZ2UvTWVkaWFCb3hbMCAwIDExOTEgODQyXS9Sb3RhdGUgMC9SZXNvdXJjZXMgMyAwIFIvUGFyZW50IDIgMCBSL0NvbnRlbnRzWzYgMCBSIDcgMCBSIDggMCBSIDkgMCBSIDEwIDAgUiAxMSAwIFIgMTIgMCBSXT4+CmVuZG9iagoKNSAwIG9iago8PC9UeXBlL0ZvbnQvU3VidHlwZS9UeXBlMS9CYXNlRm9udC9IZWx2ZXRpY2EvRW5jb2RpbmcvV2luQW5zaUVuY29kaW5nPj4KZW5kb2JqCgo2IDAgb2JqCjw8L0xlbmd0aCA4Mj4+CnN0cmVhbQoKcQpCVAoxIDAgMCAxIDYwIDc4MiBUbQovaGVsdiAxNiBUZiBbPDQ3NTI0ZjU1NGU0NDIwNDY0YzRmNGY1MjIwNTA0YzQxNGU+XVRKCkVUClEKCmVuZHN0cmVhbQplbmRvYmoKCjcgMCBvYmoKPDwvTGVuZ3RoIDY4Pj4Kc3RyZWFtCgpxCkJUCjEgMCAwIDEgNjAgNzYwIFRtCi9oZWx2IDEyIFRmIFs8NTM0MzQxNGM0NTIwMzEzYTM1MzA+XVRKCkVUClEKCmVuZHN0cmVhbQplbmRvYmoKCjggMCBvYmoKPDwvTGVuZ3RoIDEzNC9GaWx0ZXIvRmxhdGVEZWNvZGU+PgpzdHJlYW0KeNodjLEOAjEMQ/d8Rf6AtmntOwkxnMTChtQNMd21YoCBhe8nrSwlcmI/+cpWJWpwRUVQ2qL1I6dXe/80Bq1dH+diXNGYsaD4XGEpMKHA3EU0kAU7IlMKAFYuzCwjMX2f9wMd2Tt7OhhGljmNbTT/mFPjZHc0pw9+d+HyrDe5VrnLH9yKJrsKZW5kc3RyZWFtCmVuZG9iagoKOSAwIG9iago8PC9MZW5ndGggNDc+PgpzdHJlYW0KCnEKMzMwIDU5Ni44OTc2NyA0MjAgNS4xMDIzNiByZQpoCjAgMCAwIHJnIGYKUQoKZW5kc3RyZWFtCmVuZG9iagoKMTAgMCBvYmoKPDwvTGVuZ3RoIDQxPj4Kc3RyZWFtCgpxCjMzMCAzMzIgNDIwIDUuMTAyMzYgcmUKaAowIDAgMCByZyBmClEKCmVuZHN0cmVhbQplbmRvYmoKCjExIDAgb2JqCjw8L0xlbmd0aCA0MT4+CnN0cmVhbQoKcQozMzAgMzMyIDUuMTAyMzYgMjcwIHJlCmgKMCAwIDAgcmcgZgpRCgplbmRzdHJlYW0KZW5kb2JqCgoxMiAwIG9iago8PC9MZW5ndGggNDc+PgpzdHJlYW0KCnEKNzQ0Ljg5NzY3IDMzMiA1LjEwMjM2IDI3MCByZQpoCjAgMCAwIHJnIGYKUQoKZW5kc3RyZWFtCmVuZG9iagoKeHJlZgowIDEzCjAwMDAwMDAwMDAgNjU1MzUgZiAKMDAwMDAwMDA0MiAwMDAwMCBuIAowMDAwMDAwMTIwIDAwMDAwIG4gCjAwMDAwMDAxNzIgMDAwMDAgbiAKMDAwMDAwMDIxMyAwMDAwMCBuIAowMDAwMDAwMzYwIDAwMDAwIG4gCjAwMDAwMDA0NDkgMDAwMDAgbiAKMDAwMDAwMDU4MCAwMDAwMCBuIAowMDAwMDAwNjk3IDAwMDAwIG4gCjAwMDAwMDA5MDAgMDAwMDAgbiAKMDAwMDAwMDk5NiAwMDAwMCBuIAowMDAwMDAxMDg3IDAwMDAwIG4gCjAwMDAwMDExNzggMDAwMDAgbiAKCnRyYWlsZXIKPDwvU2l6ZSAxMy9Sb290IDEgMCBSL0lEWzwxQ0MzOTY2OEMyOTc1RTY4QzJBNzE0MjhDMjhBNjYwMT48QjExN0E2OUI2MEFGRTc2MzI4RDNGODFBMzFERjA5QzQ+XT4+CnN0YXJ0eHJlZgoxMjc1CiUlRU9GCg==\";\n  const raw=Uint8Array.from(atob(pdfBase64),c=>c.charCodeAt(0));\n  const digest=await crypto.subtle.digest('SHA-256',raw);\n  const sha256=[...new Uint8Array(digest)].map(v=>v.toString(16).padStart(2,'0')).join('');\n  const timestamp='2026-10-19T00:00:00.000Z';\n  const base=createDefaultJob(timestamp);\n  const projectId='project-synthetic-model-part-link';\n  const documentId='document-synthetic-model-part-link';\n  const name='Synthetic-Rectangular-Plan.pdf';\n  const calibration={...createUnverifiedCalibration(0),coordinateSpace:'source-page-v1'};\n  const job={...base,id:projectId,name:'Synthetic model part association fixture',revision:1,updatedAt:timestamp,\n    documents:[{id:documentId,name,kind:'pdf',importedAt:timestamp,pageCount:1,sha256,source:'web'}],\n    activeDocumentId:documentId,calibrations:[calibration],runs:[],gates:[],photos:[],annotations:[],takeoffItems:[],takeoffAssignments:[],takeoffModelPartAssociations:[]};\n  useStudio.setState({job,pane:'model',sheet:0,currentCalibration:calibration,scaleM:1,pending:[],markups:[],tool:'none',selectedRunId:null,\n    persistenceHydrated:true,hydrationStatus:'ready',persistenceRecoveryBlocked:false,projectWriteStale:false,activePlanProjectId:projectId,\n    activePlanBinary:{documentId,name,kind:'pdf',mimeType:'application/pdf',sizeBytes:raw.length,sha256,bytes:raw},\n    assetReadiness:{document:{state:'ready',message:null},photos:{}}});\n  useStudio.getState().ingestCalibrationCandidate({id:'synthetic-known-scale',source:'declared',metresPerUnit:0.1,confidence:1,\n    provenance:{method:'Synthetic fixture calibration',evidence:'Synthetic scale used only to exercise the UI; no customer drawing or geometry.',documentId,sourceSha256:sha256}});\n  useStudio.getState().resolveCalibrationCandidate('synthetic-known-scale');\n  useStudio.getState().lockCurrentCalibration('synthetic-known-scale');\n  if(!useStudio.getState().job.calibrations[0]?.locked) throw Error('synthetic calibration did not lock: '+JSON.stringify(useStudio.getState().calibrationError));\n  useStudio.getState().setTool('length');\n  useStudio.setState({pending:[{x:10,y:10},{x:30,y:10}]});\n  useStudio.getState().commitPending('manual');\n  const state=useStudio.getState();\n  const run=state.job.runs[0];\n  const measurement=listTakeoffMeasurements(state.job,{sourceReady:true})[0];\n  if(!run||!measurement||measurement.quantity===null||measurement.quantity<=0||run.quantityOrigin!=='manual')\n    throw Error('synthetic manual measurement did not become a verified positive quantity: '+JSON.stringify({measurement,traceError:state.traceError}));\n  window.__modelPartFixture={projectId,documentId,sourceSha256:sha256,name,runId:run.id,quantity:measurement.quantity,quantityOrigin:run.quantityOrigin,pdfBase64};\n  return {projectId,documentId,sourceSha256:sha256,runId:run.id,quantity:measurement.quantity,quantityOrigin:run.quantityOrigin,syntheticPdfBytes:raw.length};\n})()"
+    ],
+    [
+      "eval",
+      "(()=>{const button=[...document.querySelectorAll('button')].find(x=>x.innerText.trim()==='Existing building visualisation');if(!button)throw Error('live reconstruction tab is not available');button.click();return 'selected live drawing reconstruction'})()"
+    ],
+    [
+      "wait",
+      "--fn",
+      "document.querySelector('[data-testid=\"live-trace-framing-summary\"]') && document.querySelector('[aria-label=\"Generated wall framing 3D model\"] canvas')"
+    ],
+    [
+      "eval",
+      "(()=>{const summary=document.querySelector('[data-testid=\"live-trace-framing-summary\"]')?.innerText||'';const model=document.querySelector('[aria-label=\"Generated wall framing 3D model\"]');if(!summary||!model||!document.body.innerText.includes('Synthetic-Rectangular-Plan.pdf'))throw Error('generated framing does not display the synthetic source model');return {summary,modelTitle:model.querySelector('h2')?.innerText,canvas:!!model.querySelector('canvas')}})()"
+    ],
+    [
+      "screenshot",
+      "01-generated-source-model.png"
+    ],
+    [
+      "eval",
+      "(async()=>{const {useStudio}=await import('/src/studio/store.ts');useStudio.getState().setPane('measure');return 'opened Measure';})()"
+    ],
+    [
+      "wait",
+      "--fn",
+      "(()=>{const s=document.querySelector('select[aria-label^=\"Model part for Run 01\"]');return s&&s.options.length>1})()"
+    ],
+    [
+      "eval",
+      "(()=>{const s=document.querySelector('select[aria-label^=\"Model part for Run 01\"]');const d=s?.closest('details');if(d)d.open=true;const opts=[...(s?.options||[])].filter(o=>o.value);if(!s||!opts.length)throw Error('no verified current model parts were published into Takeoff');const model=document.querySelector('.takeoff-model-part-links');if(!model)throw Error('the synthetic measurement row is missing');return {optionCount:opts.length,firstPart:opts[0].textContent,runId:window.__modelPartFixture?.runId,quantity:window.__modelPartFixture?.quantity}})()"
+    ],
+    [
+      "screenshot",
+      "02-measurement-model-link-picker.png"
+    ],
+    [
+      "eval",
+      "(()=>{const s=document.querySelector('select[aria-label^=\"Model part for Run 01\"]');const option=[...(s?.options||[])].find(o=>o.value);if(!s||!option)throw Error('no current model part choice');const setter=Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value').set;setter.call(s,option.value);s.dispatchEvent(new Event('change',{bubbles:true}));return {partId:option.value,label:option.textContent}})()"
+    ],
+    [
+      "eval",
+      "(()=>{const b=[...document.querySelectorAll('button')].find(x=>x.innerText.trim()==='Link selected part');if(!b||b.disabled)throw Error('link action is not enabled');b.click();return 'link clicked'})()"
+    ],
+    [
+      "wait",
+      "--fn",
+      "document.querySelector('.takeoff-model-part-links')?.innerText.includes('operator-linked · current model')"
+    ],
+    [
+      "eval",
+      "(async()=>{const [{useStudio},{listTakeoffMeasurements}]=await Promise.all([import('/src/studio/store.ts'),import('/src/studio/takeoffItems.ts')]);const state=useStudio.getState();const run=state.job.runs.find(x=>x.id===window.__modelPartFixture.runId);const links=state.job.takeoffModelPartAssociations||[];const row=listTakeoffMeasurements(state.job,{sourceReady:true}).find(x=>x.entityType==='run'&&x.entityId===window.__modelPartFixture.runId);if(links.length!==1||links[0].projectId!==window.__modelPartFixture.projectId||links[0].sourceSha256!==window.__modelPartFixture.sourceSha256)throw Error('association did not persist with exact project/source binding: '+JSON.stringify(links));if(!row||row.quantity!==window.__modelPartFixture.quantity||run.quantityOrigin!==window.__modelPartFixture.quantityOrigin)throw Error('link changed the measured quantity or its origin');window.__modelPartFixture.partId=links[0].modelPartId;window.__modelPartFixture.linkedQuantity=row.quantity;return {associationCount:links.length,partId:links[0].modelPartId,quantity:row.quantity,quantityOrigin:run.quantityOrigin,revisionEvents:state.job.revisionHistory?.length||0}})()"
+    ],
+    [
+      "screenshot",
+      "03-current-model-part-link.png"
+    ],
+    [
+      "eval",
+      "(async()=>{const original=URL.createObjectURL.bind(URL);window.__captureCsv=async()=>{let captured='';URL.createObjectURL=function(blob){if(blob?.type?.includes('text/csv'))window.__capturedBlobText=blob.text();return original(blob)};const button=[...document.querySelectorAll('button')].find(x=>x.innerText.trim()==='Download evidence CSV');if(!button)throw Error('evidence CSV button missing');button.click();await new Promise(r=>setTimeout(r,20));captured=await window.__capturedBlobText;URL.createObjectURL=original;return captured};const csv=await window.__captureCsv();if(!csv.includes(window.__modelPartFixture.partId))throw Error('current model part ID was not included in the evidence CSV');if(!csv.includes('operator-linked to the exact current source model'))throw Error('CSV current-source association status missing');return {hasRelatedPartId:csv.includes(window.__modelPartFixture.partId),hasCurrentStatus:csv.includes('operator-linked to the exact current source model'),csvLines:csv.trim().split(/\\r?\\n/).length}})()"
+    ],
+    [
+      "eval",
+      "(async()=>{const {useStudio}=await import('/src/studio/store.ts');const state=useStudio.getState();const original=Uint8Array.from(atob(window.__modelPartFixture.pdfBase64),c=>c.charCodeAt(0));const suffix=new TextEncoder().encode('\\n% synthetic source revision B\\n');const nextBytes=new Uint8Array(original.length+suffix.length);nextBytes.set(original);nextBytes.set(suffix,original.length);const digest=await crypto.subtle.digest('SHA-256',nextBytes);const nextSha=[...new Uint8Array(digest)].map(v=>v.toString(16).padStart(2,'0')).join('');const doc=state.job.documents.find(d=>d.id===window.__modelPartFixture.documentId);const name='Synthetic-Model-Part-Plan-Revision-B.pdf';const job={...state.job,documents:state.job.documents.map(d=>d.id===doc.id?{...d,name,sha256:nextSha}:d)};useStudio.setState({job,activePlanBinary:{documentId:doc.id,name,kind:'pdf',mimeType:'application/pdf',sizeBytes:nextBytes.length,sha256:nextSha,bytes:nextBytes}});window.__modelPartFixture.revisionB=nextSha;return {revisionA:window.__modelPartFixture.sourceSha256,revisionB:nextSha,changed:nextSha!==window.__modelPartFixture.sourceSha256}})()"
+    ],
+    [
+      "wait",
+      "--fn",
+      "document.querySelector('.takeoff-model-part-links')?.innerText.includes('saved link · different drawing revision')"
+    ],
+    [
+      "eval",
+      "(async()=>{const [{useStudio},{listTakeoffMeasurements}]=await Promise.all([import('/src/studio/store.ts'),import('/src/studio/takeoffItems.ts')]);const state=useStudio.getState();const run=state.job.runs.find(x=>x.id===window.__modelPartFixture.runId);const row=listTakeoffMeasurements(state.job,{sourceReady:true}).find(x=>x.entityType==='run'&&x.entityId===window.__modelPartFixture.runId);const csv=await window.__captureCsv();if(csv.includes(window.__modelPartFixture.partId))throw Error('stale model part ID leaked into the new revision evidence CSV');if(!csv.includes('saved link belongs to a different drawing revision'))throw Error('stale revision status is missing from the evidence CSV');if(!row||row.quantity!==null||run.quantityOrigin!=='manual')throw Error('revision change should keep old quantity visibly unverified and preserve its recorded origin');return {staleLabel:document.querySelector('.takeoff-model-part-links')?.innerText,stalePartIdSuppressed:!csv.includes(window.__modelPartFixture.partId),quantity:row.quantity,quantityOrigin:run.quantityOrigin}})()"
+    ],
+    [
+      "screenshot",
+      "04-stale-source-link.png"
+    ],
+    [
+      "set",
+      "viewport",
+      "1024",
+      "768"
+    ],
+    [
+      "eval",
+      "(()=>{const row=document.querySelector('.takeoff-model-part-links');const select=document.querySelector('select[aria-label^=\"Model part for Run 01\"]');if(!row||!row.innerText.includes('different drawing revision')||!select)throw Error('stale reference is not visible at tablet size');return {viewport:[innerWidth,innerHeight],docWidth:document.documentElement.scrollWidth,staleReferenceVisible:true}})()"
+    ],
+    [
+      "screenshot",
+      "05-stale-link-tablet.png"
+    ],
+    [
+      "errors"
+    ]
+  ]
+}

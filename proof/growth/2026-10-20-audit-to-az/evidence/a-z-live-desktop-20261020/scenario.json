@@ -1,0 +1,138 @@
+[
+  [
+    "open",
+    "http://127.0.0.1:8091/industry-coverage/index.html"
+  ],
+  [
+    "set",
+    "viewport",
+    "1440",
+    "1000"
+  ],
+  [
+    "wait",
+    "--fn",
+    "document.querySelector('#results')?.textContent.includes('Showing')"
+  ],
+  [
+    "eval",
+    "(()=>{const rows=[...document.querySelectorAll('.requirement')];const profileRows=[...document.querySelectorAll('tr[data-profile]')];const options=[...document.querySelectorAll('#industry option')].slice(1);const countText=[...document.querySelectorAll('.counts strong')].map(node=>node.textContent.trim());const summary=document.querySelector('#results')?.textContent.trim()||'';const visibleRows=rows.filter(row=>!row.classList.contains('hidden')).length;const visibleProfiles=profileRows.filter(row=>!row.classList.contains('hidden')).length;if(rows.length!==375)throw Error('Expected 375 DOM requirement rows; got '+rows.length);if(profileRows.length!==68||options.length!==68)throw Error('Expected 68 profile table rows and options; got '+profileRows.length+' and '+options.length);if(visibleRows!==375||visibleProfiles!==68)throw Error('Initial view should expose all rows and profiles; got '+visibleRows+' and '+visibleProfiles);if(!countText.includes('375')||!countText.includes('68'))throw Error('Header counters do not include 375 and 68: '+countText.join(', '));if(!/Showing 375 of 375/.test(summary))throw Error('Initial live summary does not say 375 of 375: '+summary);return {requirementRows:rows.length,visibleRequirements:visibleRows,profileOptions:options.length,profileRows:profileRows.length,visibleProfiles,headerCounts:countText,liveSummary:summary}})()"
+  ],
+  [
+    "eval",
+    "document.querySelector('#search').scrollIntoView({block:'center'}); 'scrolled to A–Z controls'"
+  ],
+  [
+    "screenshot",
+    "desktop-a-z-controls-initial.png"
+  ],
+  [
+    "fill",
+    "default",
+    "#search",
+    "roof"
+  ],
+  [
+    "eval",
+    "(()=>{const visible=[...document.querySelectorAll('.requirement')].filter(row=>!row.classList.contains('hidden'));const summary=document.querySelector('#results').textContent;const advertised=Number(summary.match(/Showing (\\d+) of (\\d+)/)?.[1]);const total=Number(summary.match(/Showing (\\d+) of (\\d+)/)?.[2]);if(!visible.length||visible.length>=375)throw Error('Search did not narrow requirements: '+visible.length);if(advertised!==visible.length||total!==375)throw Error('Search summary disagrees with rendered rows: '+summary+' / '+visible.length);if(!visible.every(row=>row.dataset.search.includes('roof')))throw Error('Search left a non-matching row visible');return {query:document.querySelector('#search').value,visibleRequirements:visible.length,summary}})()"
+  ],
+  [
+    "screenshot",
+    "desktop-search-roof-filter.png"
+  ],
+  [
+    "fill",
+    "default",
+    "#search",
+    ""
+  ],
+  [
+    "select",
+    "default",
+    "#industry",
+    "IND-01"
+  ],
+  [
+    "eval",
+    "(()=>{const profiles=[...document.querySelectorAll('tr[data-profile]')].filter(row=>!row.classList.contains('hidden'));const rows=[...document.querySelectorAll('.requirement')].filter(row=>!row.classList.contains('hidden'));const summary=document.querySelector('#results').textContent;if(profiles.length!==1||profiles[0].dataset.profile!=='IND-01')throw Error('Industry filter did not isolate IND-01: '+profiles.length);if(!rows.length||rows.length>=375)throw Error('Profile filter did not narrow requirement rows: '+rows.length);const advertised=Number(summary.match(/Showing (\\d+) of (\\d+)/)?.[1]);if(advertised!==rows.length||!summary.includes('of 375'))throw Error('Profile summary mismatch: '+summary);return {profileId:profiles[0].dataset.profile,profileName:profiles[0].innerText.split('\\n')[0],visibleRequirements:rows.length,summary}})()"
+  ],
+  [
+    "fill",
+    "default",
+    "#search",
+    ""
+  ],
+  [
+    "select",
+    "default",
+    "#industry",
+    ""
+  ],
+  [
+    "select",
+    "default",
+    "#category",
+    "A"
+  ],
+  [
+    "eval",
+    "(()=>{const visible=[...document.querySelectorAll('.requirement')].filter(row=>!row.classList.contains('hidden'));const expected=document.querySelector('#category-A').querySelectorAll('.requirement').length;if(visible.length!==expected||visible.length!==14)throw Error('A category filter mismatch: '+visible.length+' vs '+expected);if(!visible.every(row=>row.closest('.category').dataset.category==='A'))throw Error('A filter left a different category visible');const summary=document.querySelector('#results').textContent;return {category:'A',visibleRequirements:visible.length,summary}})()"
+  ],
+  [
+    "select",
+    "default",
+    "#status",
+    "gap"
+  ],
+  [
+    "eval",
+    "(()=>{const visible=[...document.querySelectorAll('.requirement')].filter(row=>!row.classList.contains('hidden'));const summary=document.querySelector('#results').textContent;if(!visible.length||!visible.every(row=>row.dataset.state==='gap'))throw Error('Assessment-state filter left non-gap rows or none: '+visible.length);if(!/Showing \\d+ of 375/.test(summary))throw Error('Filtered live total missing: '+summary);return {status:'gap',visibleRequirements:visible.length,summary}})()"
+  ],
+  [
+    "screenshot",
+    "desktop-category-and-state-filter.png"
+  ],
+  [
+    "click-selector",
+    "default",
+    "#reset"
+  ],
+  [
+    "eval",
+    "(()=>{const visible=[...document.querySelectorAll('.requirement')].filter(row=>!row.classList.contains('hidden'));const controls=['#search','#industry','#category','#status'].map(id=>document.querySelector(id).value);const summary=document.querySelector('#results').textContent;if(visible.length!==375||controls.some(Boolean)||!summary.includes('Showing 375 of 375'))throw Error('Reset did not restore defaults: '+JSON.stringify({visible:visible.length,controls,summary}));return {reset:true,visibleRequirements:visible.length,controls,summary}})()"
+  ],
+  [
+    "click-selector",
+    "default",
+    "nav[aria-label='A to Z category index'] a[href='#category-A']"
+  ],
+  [
+    "eval",
+    "(()=>{const section=document.querySelector('#category-A');if(location.hash!=='#category-A'||section.classList.contains('hidden'))throw Error('A navigation failed: '+location.hash);return {letter:'A',hash:location.hash,requirementCount:section.querySelectorAll('.requirement').length}})()"
+  ],
+  [
+    "click-selector",
+    "default",
+    "nav[aria-label='A to Z category index'] a[href='#category-R']"
+  ],
+  [
+    "eval",
+    "(()=>{const section=document.querySelector('#category-R');if(location.hash!=='#category-R'||section.classList.contains('hidden'))throw Error('R navigation failed: '+location.hash);return {letter:'R',hash:location.hash,requirementCount:section.querySelectorAll('.requirement').length}})()"
+  ],
+  [
+    "click-selector",
+    "default",
+    "nav[aria-label='A to Z category index'] a[href='#category-Z']"
+  ],
+  [
+    "eval",
+    "(()=>{const section=document.querySelector('#category-Z');if(location.hash!=='#category-Z'||section.classList.contains('hidden'))throw Error('Z navigation failed: '+location.hash);return {letter:'Z',hash:location.hash,requirementCount:section.querySelectorAll('.requirement').length}})()"
+  ],
+  [
+    "screenshot",
+    "desktop-z-category-navigation.png"
+  ],
+  [
+    "errors"
+  ]
+]

@@ -1,0 +1,23 @@
+{
+  "operations": [
+    ["context", "default"],
+    ["viewport", "default", 1440, 1000],
+    ["navigate", "default", "http://127.0.0.1:8085/"],
+    ["wait", "default", "!!document.querySelector('.workbench[data-hydration-status=\"ready\"]')", 30000],
+    ["find", "role", "button", "click", "--name", "Takeoff", "--exact"],
+    ["find", "role", "button", "click", "--name", "Quantities & components", "--exact"],
+    ["wait", "default", "!!document.querySelector('.components-workspace')", 30000],
+    ["eval", "default", "(()=>{const root=document.querySelector('.components-workspace');if(!root)throw Error('Components workspace missing');const text=root.innerText;const oldFixture=['Atascadero','Main Hospital Building','Level 03','C1.01','M20 x 100mm Grade 8.8 Hex Structural Bolt','Detail 4/S-501'];const leaked=oldFixture.filter(value=>text.includes(value));if(leaked.length)throw Error('Fixed sample data remains visible: '+leaked.join(', '));if(!text.includes('No components recorded for this project.'))throw Error('Fresh project empty-state copy missing');const zeros=[...root.querySelectorAll('.grid b')].map(node=>node.textContent.trim());if(zeros.length<5||zeros.some(value=>value!=='0'))throw Error('Fresh project inventory counters are not zero: '+zeros.join(','));return{emptyStateVisible:true,inventoryCounters:zeros,leakedFixtureLabels:leaked};})()"],
+    ["fill", "default", "input[placeholder=\"Search marks, types, grids...\"]", "synthetic production probe"],
+    ["eval", "default", "(()=>{const search=document.querySelector('.components-workspace input[placeholder=\"Search marks, types, grids...\"]');if(search?.value!=='synthetic production probe')throw Error('Search field did not update in the production bundle');return{searchValue:search.value};})()"],
+    ["find", "role", "button", "click", "--name", "Project material takeoff", "--exact"],
+    ["wait", "default", "!!document.querySelector('.project-materials')", 30000],
+    ["find", "role", "button", "click", "--name", "Components & source trials", "--exact"],
+    ["wait", "default", "!!document.querySelector('.components-workspace')", 30000],
+    ["screenshot", "default", "SC-03l/built-components-empty-desktop.png"],
+    ["viewport", "default", 390, 844, "mobile"],
+    ["eval", "default", "(()=>{const width=Math.max(document.documentElement.scrollWidth,document.body.scrollWidth);if(width>innerWidth)throw Error('Horizontal overflow: '+width+' > '+innerWidth);if(!document.querySelector('.components-workspace')?.innerText.includes('No components recorded for this project.'))throw Error('Empty inventory disappeared at mobile viewport');return{viewportWidth:innerWidth,documentWidth:width};})()"],
+    ["screenshot", "default", "SC-03l/built-components-empty-mobile.png"],
+    ["errors"]
+  ]
+}

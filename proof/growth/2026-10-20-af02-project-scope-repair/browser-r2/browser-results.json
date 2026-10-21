@@ -1,0 +1,271 @@
+{
+  "schemaVersion": 1,
+  "method": "raw CDP hot-socket declarative opcode batch; fail-fast; reactive readiness",
+  "host": "Daniels",
+  "startedAt": "2026-10-20T12:03:10.185Z",
+  "completedAt": "2026-10-20T12:03:11.525Z",
+  "node": "v24.19.0",
+  "browserVersion": {
+    "protocolVersion": "1.3",
+    "product": "Chrome/155.0.8059.82",
+    "revision": "@c56fe5daef8be123f68808a4bb705ff378cd2019",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+    "jsVersion": "15.5.35.23"
+  },
+  "sourceCommitSha": "bea1d054656d4237dcea63f2d4d8522414d8ebc2",
+  "origin": "http://127.0.0.1:8092",
+  "sourceTreeClean": false,
+  "sourceHashes": {
+    "fast-cdp.mjs": "76c28120e2b3ff8bb0c3c5fa1bb09c6303f63ee9a1878aa5d0d0875c0e6d9319",
+    "run-fast-cdp.ps1": "75532a226e07f1665fcf9e9c884193badf2f778d553086ab34bd6fdbdbde95dc",
+    "invoke-dans1-fast-cdp.ps1": "29e174494fb34fa4acde2c8b0b8da1e82fd50945a31542f02e52bd2ca21f38e5",
+    "scenario:scenario-r1.json": "8e60662c5a0b48678d41dbc5695b7fcb8d7f0d21db7dc86a17a078ff0758003b"
+  },
+  "scenarioSha256": "8e60662c5a0b48678d41dbc5695b7fcb8d7f0d21db7dc86a17a078ff0758003b",
+  "plannedOperations": 17,
+  "completedOperations": 17,
+  "elapsedMs": 1338.7725,
+  "verdict": "PASS",
+  "error": null,
+  "browserErrors": [],
+  "expectedCancellations": [],
+  "observedCancellations": [],
+  "screenshots": [
+    {
+      "eventId": "a1842c19-2ccc-4718-a6a0-a95ae0018ca8",
+      "context": "default",
+      "targetId": "5DF01C59B3DC3D5C7DEF62E21B299275",
+      "file": "assistant-foreign-state-hidden-desktop.png",
+      "bytes": 99356,
+      "sha256": "9f82c15594722a3646fe91fb84757aaeadda92999cca56fd76ac08ba89921ff6"
+    },
+    {
+      "eventId": "2fc906d1-a287-4996-98a5-42a279ba4331",
+      "context": "default",
+      "targetId": "5DF01C59B3DC3D5C7DEF62E21B299275",
+      "file": "assistant-current-project-desktop.png",
+      "bytes": 112380,
+      "sha256": "384dbc219f47371cbec52e5d6b437f7bbf5c2611e2d3046925dc1e42a4b1edf5"
+    },
+    {
+      "eventId": "5954226d-e5f5-442f-bbf7-a53f8ad60ef4",
+      "context": "default",
+      "targetId": "5DF01C59B3DC3D5C7DEF62E21B299275",
+      "file": "assistant-current-project-mobile.png",
+      "bytes": 80367,
+      "sha256": "25f35bb791f7210a6dfe334216ebbb31907a972dd33f5f684b8cca97aaf8f410"
+    }
+  ],
+  "cleanup": {
+    "attempted": true,
+    "disposed": [
+      "default"
+    ],
+    "errors": []
+  },
+  "receipts": [
+    {
+      "index": 0,
+      "opcode": "open",
+      "context": "http://127.0.0.1:8092/",
+      "elapsedMs": 108.5941,
+      "value": {
+        "frameId": "5DF01C59B3DC3D5C7DEF62E21B299275",
+        "url": "http://127.0.0.1:8092/"
+      }
+    },
+    {
+      "index": 1,
+      "opcode": "set",
+      "context": "viewport",
+      "elapsedMs": 20.072599999999994,
+      "value": {
+        "width": 1280,
+        "height": 800,
+        "deviceScaleFactor": 1,
+        "mobile": false
+      }
+    },
+    {
+      "index": 2,
+      "opcode": "wait",
+      "context": "--fn",
+      "elapsedMs": 777.4209,
+      "value": true
+    },
+    {
+      "index": 3,
+      "opcode": "eval",
+      "context": "(async()=>{const root=location.origin;const views=await import(root+'/src/studio/modelViewSnapshot.ts');const locations=await import(root+'/src/studio/componentLocation.ts');const assistant=await import(root+'/src/studio/liveAssistantState.ts');const store=await import(root+'/src/studio/store.ts');const projectA='synthetic-project-a';const projectB='synthetic-project-b';const documentId='synthetic-shared-document';const sha='a'.repeat(64);const sceneSha='b'.repeat(64);views.invalidateModelViews(null,null,null);const snapshot=views.publishModelView({projectId:projectA,documentId,sourceSha256:sha,sceneId:'scene-a',sceneSha256:sceneSha,view:{wireframe:false,roof:true,cutaway:false,explode:false,plan:false,level:'all'},camera:{projection:'perspective',position:[1,2,3],target:[0,0,0],up:[0,1,0],zoom:1,near:.1,far:100,projectionMatrix:[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]}});views.recordModelView(projectA,documentId,sha);if(views.matchingModelView(snapshot,projectB,documentId,sha)!==null||views.matchingModelView(views.recordedModelView(),projectB,documentId,sha)!==null)throw Error('Copied project matched Project A camera');if(views.viewerSessionOptionsKey(projectA,documentId,sha)===views.viewerSessionOptionsKey(projectB,documentId,sha))throw Error('Copied projects share viewer preferences');const records=new Map();const locationStorage={getItem:key=>records.get(key)??null,setItem:(key,value)=>records.set(key,value)};const model={source:{sha256:sha}};const part={id:'shared-part'};locations.writeLocation(locationStorage,projectA,documentId,model,part,{roomName:'Synthetic A room',roomBounds:null,note:'Synthetic Project A component note',updatedAt:'2026-10-20T00:00:00.000Z'});const fromB=locations.readLocation(locationStorage,projectB,documentId,model,part);if(fromB.note||fromB.roomName)throw Error('Copied project read Project A component annotation');const activeProjectId=store.useStudio.getState().job.id;const foreignDraft='Synthetic Project A private draft';assistant.useLiveAssistant.setState({open:true,draft:foreignDraft,draftProjectId:projectA,nccReferences:[]});const scopedUi=assistant.assistantUiForProject(assistant.useLiveAssistant.getState(),activeProjectId);if(scopedUi.draft||scopedUi.nccReferences.length)throw Error('Foreign assistant draft leaked into active project');const foreignReview={id:'synthetic-review-a',projectId:projectA,documentId,sha256:sha,page:1,focus:'Synthetic Project A review'};if(assistant.assistantReviewForProject(foreignReview,activeProjectId)!==null)throw Error('Foreign assistant review leaked into active project');store.useStudio.setState({renderMaterials:{roof:'Synthetic Project A roof direction',walls:'Synthetic Project A walls',windows:'Synthetic Project A windows',landscaping:'Synthetic Project A landscape',lighting:'Synthetic Project A lighting',style:'Synthetic Project A style',direction:'Synthetic Project A private direction'},renderMaterialsProjectId:projectA});const materials=store.renderMaterialsForProject(store.useStudio.getState());if(materials.roof.includes('Synthetic Project A')||materials.direction.includes('Synthetic Project A'))throw Error('Foreign render materials leaked into active project');return {activeProjectId,cameraScopeSeparated:true,componentAnnotationIsolated:true,assistantDraftHidden:true,reviewHidden:true,renderMaterialsReset:true};})()",
+      "elapsedMs": 37.67330000000004,
+      "value": {
+        "activeProjectId": "job-c8d47db6-d5f0-458f-9b94-9c6da210ace2",
+        "cameraScopeSeparated": true,
+        "componentAnnotationIsolated": true,
+        "assistantDraftHidden": true,
+        "reviewHidden": true,
+        "renderMaterialsReset": true
+      }
+    },
+    {
+      "index": 4,
+      "opcode": "eval",
+      "context": "(async()=>{const root=location.origin;const highlights=await import(root+'/src/studio/evidenceHighlight.ts');const pencil=await import(root+'/src/studio/assistant/draftsmanBridge.ts');const projectA='synthetic-project-a';const projectB='synthetic-project-b';const documentId='synthetic-shared-document';const sha='a'.repeat(64);const sceneSha='b'.repeat(64);const foreignHighlight={projectId:projectA,documentId,sourceSha256:sha,label:'Synthetic Project A evidence',boxes:[{bbox:[0,0,1,1],raw:'A'}]};if(highlights.evidenceHighlightForSource(foreignHighlight,{projectId:projectB,documentId,sourceSha256:sha})!==null)throw Error('Copied project rendered Project A CAD evidence');if(highlights.evidenceHighlightForSource(foreignHighlight,{projectId:projectA,documentId,sourceSha256:sha})!==foreignHighlight)throw Error('Matching source did not retain its own CAD evidence');let pencilCalls=0;const unregister=pencil.registerDraftsmanController({projectId:projectA,documentId,sourceSha256:sha,sceneId:'synthetic-scene-a',sceneSha256:sceneSha},{control:()=>{pencilCalls++;return null},getStatus:()=>null,isActive:()=>false,getModelInfo:()=>({id:'synthetic-model-a',title:'Synthetic model A',meshCount:0})},()=>true);try{let rejected=false;try{await pencil.requestDraftsmanTool('status',undefined,{projectId:projectB,documentId,sourceSha256:sha})}catch{rejected=true}if(!rejected||pencilCalls!==0)throw Error('Copied project controlled Project A Magic Pencil')}finally{unregister()}return {cadEvidenceIsolated:true,magicPencilIsolated:true};})()",
+      "elapsedMs": 34.130199999999945,
+      "value": {
+        "cadEvidenceIsolated": true,
+        "magicPencilIsolated": true
+      }
+    },
+    {
+      "index": 5,
+      "opcode": "eval",
+      "context": "(async()=>{const root=location.origin;const highlights=await import(root+'/src/studio/evidenceHighlight.ts');const pencil=await import(root+'/src/studio/assistant/draftsmanBridge.ts');const projectA='synthetic-project-a';const projectB='synthetic-project-b';const documentId='synthetic-shared-document';const sha='a'.repeat(64);const prior=highlights.useEvidenceHighlight.getState().highlight;const selected={projectId:projectA,documentId,sourceSha256:sha,label:'Synthetic Project A evidence',boxes:[{bbox:[1,2,3,4],raw:'synthetic'}]};highlights.useEvidenceHighlight.getState().show(selected);let unregister=()=>{};try{const stored=highlights.useEvidenceHighlight.getState().highlight;if(highlights.evidenceHighlightForSource(stored,{projectId:projectB,documentId,sourceSha256:sha})!==null)throw Error('Project B showed Project A evidence');if(highlights.useEvidenceHighlight.getState().highlight!==selected)throw Error('Project B mutated Project A evidence');let calls=0;let current=true;unregister=pencil.registerDraftsmanController({projectId:projectA,documentId,sourceSha256:sha,sceneId:'synthetic-scene-a',sceneSha256:'b'.repeat(64)},{control:()=>{calls++;return null},getStatus:()=>null,isActive:()=>false,getModelInfo:()=>({id:'synthetic-scene-a',title:'Synthetic only',meshCount:0})},()=>current);const scopeA={projectId:projectA,documentId,sourceSha256:sha};const scopeB={projectId:projectB,documentId,sourceSha256:sha};if(pencil.hasDraftsmanController(scopeB))throw Error('Project B found Project A Magic Pencil');let rejected=false;try{await pencil.requestDraftsmanTool('status',{},scopeB)}catch(error){rejected=/active project, drawing or model changed/.test(String(error))}if(!rejected||calls!==0)throw Error('Project B controlled Project A Magic Pencil');if(!pencil.hasDraftsmanController(scopeA))throw Error('Project A Magic Pencil was lost after Project B rejection');current=false;if(pencil.hasDraftsmanController(scopeA))throw Error('Stale Magic Pencil registration was retained');return {evidenceHighlightIsolated:true,evidenceHighlightPreserved:true,magicPencilIsolated:true,magicPencilStaleCleared:true}}finally{unregister();highlights.useEvidenceHighlight.setState({highlight:prior})}})()",
+      "elapsedMs": 14.591400000000021,
+      "value": {
+        "evidenceHighlightIsolated": true,
+        "evidenceHighlightPreserved": true,
+        "magicPencilIsolated": true,
+        "magicPencilStaleCleared": true
+      }
+    },
+    {
+      "index": 6,
+      "opcode": "wait",
+      "context": "--fn",
+      "elapsedMs": 0.847400000000107,
+      "value": true
+    },
+    {
+      "index": 7,
+      "opcode": "eval",
+      "context": "(()=>{const prompt=document.querySelector('#live-assistant-prompt');const panel=document.querySelector('[aria-label=\"Live assistant\"]');if(!(prompt instanceof HTMLTextAreaElement)||prompt.value!==''||document.body.innerText.includes('Synthetic Project A private draft'))throw Error('Foreign assistant draft is visible');if(!panel)throw Error('Live assistant did not open');const r=panel.getBoundingClientRect();if(r.width<=0||r.height<=0||r.right<0||r.left>innerWidth||r.bottom<0||r.top>innerHeight)throw Error('Live assistant is not visibly positioned');return {promptValue:prompt.value,panel:{left:r.left,top:r.top,width:r.width,height:r.height}};})()",
+      "elapsedMs": 0.7766999999998916,
+      "value": {
+        "promptValue": "",
+        "panel": {
+          "left": 880,
+          "top": 168,
+          "width": 400,
+          "height": 632
+        }
+      }
+    },
+    {
+      "index": 8,
+      "opcode": "screenshot",
+      "context": "assistant-foreign-state-hidden-desktop.png",
+      "elapsedMs": 111.04960000000005,
+      "value": {
+        "eventId": "a1842c19-2ccc-4718-a6a0-a95ae0018ca8",
+        "context": "default",
+        "targetId": "5DF01C59B3DC3D5C7DEF62E21B299275",
+        "file": "assistant-foreign-state-hidden-desktop.png",
+        "bytes": 99356,
+        "sha256": "9f82c15594722a3646fe91fb84757aaeadda92999cca56fd76ac08ba89921ff6"
+      }
+    },
+    {
+      "index": 9,
+      "opcode": "fill",
+      "context": "default",
+      "elapsedMs": 9.754300000000057,
+      "value": {
+        "selector": "#live-assistant-prompt",
+        "value": "Synthetic current-project draft",
+        "tagName": "textarea",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 10,
+      "opcode": "eval",
+      "context": "(async()=>{const {useStudio}=await import('/src/studio/store.ts');const {useLiveAssistant,assistantUiForProject}=await import('/src/studio/liveAssistantState.ts');const jobId=useStudio.getState().job.id;const ui=assistantUiForProject(useLiveAssistant.getState(),jobId);if(ui.draft!=='Synthetic current-project draft'||useLiveAssistant.getState().draftProjectId!==jobId)throw Error('Current project draft was not retained with its project identity');return {projectId:jobId,draft:ui.draft,scoped:true};})()",
+      "elapsedMs": 3.8391999999998916,
+      "value": {
+        "projectId": "job-c8d47db6-d5f0-458f-9b94-9c6da210ace2",
+        "draft": "Synthetic current-project draft",
+        "scoped": true
+      }
+    },
+    {
+      "index": 11,
+      "opcode": "screenshot",
+      "context": "assistant-current-project-desktop.png",
+      "elapsedMs": 79.19219999999996,
+      "value": {
+        "eventId": "2fc906d1-a287-4996-98a5-42a279ba4331",
+        "context": "default",
+        "targetId": "5DF01C59B3DC3D5C7DEF62E21B299275",
+        "file": "assistant-current-project-desktop.png",
+        "bytes": 112380,
+        "sha256": "384dbc219f47371cbec52e5d6b437f7bbf5c2611e2d3046925dc1e42a4b1edf5"
+      }
+    },
+    {
+      "index": 12,
+      "opcode": "set",
+      "context": "viewport",
+      "elapsedMs": 8.113200000000006,
+      "value": {
+        "width": 390,
+        "height": 844,
+        "deviceScaleFactor": 1,
+        "mobile": false
+      }
+    },
+    {
+      "index": 13,
+      "opcode": "wait",
+      "context": "--fn",
+      "elapsedMs": 0.4678000000001248,
+      "value": true
+    },
+    {
+      "index": 14,
+      "opcode": "eval",
+      "context": "(()=>{const prompt=document.querySelector('#live-assistant-prompt');const panel=document.querySelector('[aria-label=\"Live assistant\"]');if(!(prompt instanceof HTMLTextAreaElement)||prompt.value!=='Synthetic current-project draft'||!panel)throw Error('Current project assistant draft was not visible on mobile');const r=panel.getBoundingClientRect();if(r.width<=0||r.height<=0||r.right<0||r.left>innerWidth||r.bottom<0||r.top>innerHeight)throw Error('Live assistant is not visible on mobile');return {viewport:[innerWidth,innerHeight],panel:{left:r.left,top:r.top,width:r.width,height:r.height},promptHeight:prompt.getBoundingClientRect().height};})()",
+      "elapsedMs": 0.5432000000000698,
+      "value": {
+        "viewport": [
+          390,
+          844
+        ],
+        "panel": {
+          "left": 0,
+          "top": 167.5,
+          "width": 390,
+          "height": 676.5
+        },
+        "promptHeight": 38
+      }
+    },
+    {
+      "index": 15,
+      "opcode": "screenshot",
+      "context": "assistant-current-project-mobile.png",
+      "elapsedMs": 71.1839,
+      "value": {
+        "eventId": "5954226d-e5f5-442f-bbf7-a53f8ad60ef4",
+        "context": "default",
+        "targetId": "5DF01C59B3DC3D5C7DEF62E21B299275",
+        "file": "assistant-current-project-mobile.png",
+        "bytes": 80367,
+        "sha256": "25f35bb791f7210a6dfe334216ebbb31907a972dd33f5f684b8cca97aaf8f410"
+      }
+    },
+    {
+      "index": 16,
+      "opcode": "errors",
+      "context": null,
+      "elapsedMs": 0.012199999999893407,
+      "value": {
+        "count": 0
+      }
+    }
+  ],
+  "limitations": [
+    "Browser-level CDP is host authority and is never delegated to untrusted workers.",
+    "This runner proves the supplied loopback scenario only; it does not claim deployment or live-device verification."
+  ]
+}

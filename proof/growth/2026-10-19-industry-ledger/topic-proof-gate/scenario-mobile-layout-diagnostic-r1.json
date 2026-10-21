@@ -1,0 +1,37 @@
+[
+  [
+    "context",
+    "default"
+  ],
+  [
+    "viewport",
+    "default",
+    390,
+    844
+  ],
+  [
+    "navigate",
+    "default",
+    "http://127.0.0.1:8083/industry-coverage/index.html"
+  ],
+  [
+    "wait",
+    "default",
+    "document.querySelectorAll(\".requirement\").length===376",
+    20000
+  ],
+  [
+    "eval",
+    "default",
+    "(()=>[...document.querySelectorAll('body *')].map((element)=>{const rect=element.getBoundingClientRect();const style=getComputedStyle(element);return {tag:element.tagName,id:element.id,className:typeof element.className==='string'?element.className:'',text:(element.innerText||'').slice(0,100),left:Math.round(rect.left),right:Math.round(rect.right),width:Math.round(rect.width),scrollWidth:element.scrollWidth,clientWidth:element.clientWidth,overflowX:style.overflowX}}).filter((entry)=>entry.right>innerWidth+1||entry.left< -1||entry.scrollWidth>entry.clientWidth+1).sort((a,b)=>Math.max(b.right-innerWidth,b.scrollWidth-b.clientWidth)-Math.max(a.right-innerWidth,a.scrollWidth-a.clientWidth)).slice(0,30))()"
+  ],
+  [
+    "screenshot",
+    "default",
+    "mobile-layout-diagnostic.png"
+  ],
+  [
+    "errors",
+    "default"
+  ]
+]

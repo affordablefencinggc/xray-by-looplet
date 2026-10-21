@@ -1,0 +1,58 @@
+✔ input schemas are strict and reject unknown keys, bad geometry, non-positive distances and blank actors (4.5656ms)
+✔ calibrateSheet runs the two-point sequence, locks with source-page coordinates and reads the scale back (6.0508ms)
+✔ calibrateSheet fails closed before touching the store: sample source, wrong project or revision, missing page, busy pane, foreign provenance (0.7329ms)
+✔ calibrateSheet surfaces the store's own errors verbatim and leaves the Measure pane tidy (3.1858ms)
+✔ calibrateSheet records a conflicting manual candidate but refuses to lock over the conflict (0.662ms)
+✔ traceRun draws through the Measure tool, identifies the run by id diff and reads its lengths back from the record (7.6294ms)
+✔ traceRun does not verify readback when the stored run source revision differs from the captured source (0.6527ms)
+✔ traceRun refuses samples, unlocked and legacy sheets, zero-length segments and invalid specifications without inventing a run (1.2916ms)
+✔ reviewTakeoffItem approves or rejects runs and gates with the item revision and reports blockers alongside (2.2161ms)
+✔ removeTrace removes the run and its located items only with the current item revision (1.003ms)
+✔ the real studio store accepts the port and runs calibrate, trace, review and remove end to end (4.875ms)
+✔ source-area store selection does not edit evidence and polygon release is revisioned (6.7026ms)
+✔ source-area store refuses persistenceRecoveryBlocked (0.6226ms)
+✔ source-area store refuses projectWriteStale (0.4406ms)
+✔ source-area store refuses unavailable bytes and stale gestures without altering records (0.563ms)
+✔ source-area store refuses bytes loaded for a different project (0.4971ms)
+▶ item definitions
+  ✔ adds trimmed, typed items with an allowance (0.5492ms)
+  ✔ refuses empty names, duplicates in any case, bad kinds and bad waste (0.4361ms)
+  ✔ renames within the uniqueness rule and blocks changing kind while measurements are assigned (0.2052ms)
+  ✔ removing an item drops its assignments and only its assignments (0.4897ms)
+✔ item definitions (2.285ms)
+▶ assignment rules
+  ✔ only lets a measurement go to an item of the same kind (0.2552ms)
+  ✔ reassigning replaces, and null unassigns (0.1138ms)
+  ✔ refuses an item that no longer exists (0.0634ms)
+✔ assignment rules (0.5764ms)
+▶ totals from real measurements
+  ✔ lists runs, sketches and gates with the authority the studio uses (8.1358ms)
+  ✔ recomputes a sketch from its points rather than trusting the stored value (1.1642ms)
+  ✔ does not calculate a sketch or run with calibration from another active drawing (1.6537ms)
+  ✔ withholds a run quantity and gate count when the linked gate belongs to another source revision (3.0034ms)
+  ✔ withholds a run quantity when a linked gate belongs to a different source sheet (1.4115ms)
+  ✔ withholds both run and gate after the same document ID is reused for changed bytes (1.9849ms)
+  ✔ an unclassified area is listed with its reason and counts for nothing (1.5127ms)
+  ✔ totals an item across sheets with each sheet's own scale, applies the allowance, and keeps unassigned work visible (4.5041ms)
+  ✔ rounds a count up to whole units after the allowance (0.7026ms)
+  ✔ an assigned measurement that cannot be counted is reported and never added (0.5867ms)
+  ✔ an assignment to a deleted item is treated as unassigned, not lost (0.6168ms)
+✔ totals from real measurements (25.62ms)
+▶ store actions
+  ✔ records items and assignments in the job with a revision event, and the job still validates (1.4849ms)
+  ✔ a refused edit changes nothing and says why (0.7642ms)
+  ✔ removing a measurement leaves no stale assignment after the next assignment (2.5411ms)
+  ✔ pruneAssignments keeps what another drawing's workspace still owns (0.5823ms)
+✔ store actions (5.4923ms)
+▶ csv export
+  ✔ writes sheet rows, an item total and the unassigned remainder (0.2378ms)
+  ✔ defuses names that a spreadsheet would run as a formula (0.1011ms)
+✔ csv export (0.3906ms)
+ℹ tests 40
+ℹ suites 5
+ℹ pass 40
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 263.4336

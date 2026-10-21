@@ -1,0 +1,132 @@
+{
+  "schemaVersion": 1,
+  "method": "raw CDP hot-socket declarative opcode batch; fail-fast; reactive readiness",
+  "host": "Daniels",
+  "startedAt": "2026-10-19T13:59:18.687Z",
+  "completedAt": "2026-10-19T13:59:21.218Z",
+  "node": "v24.19.0",
+  "browserVersion": {
+    "protocolVersion": "1.3",
+    "product": "Chrome/155.0.8059.82",
+    "revision": "@c56fe5daef8be123f68808a4bb705ff378cd2019",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+    "jsVersion": "15.5.35.23"
+  },
+  "sourceHashes": {
+    "fast-cdp.mjs": "8a56dd9bb68c5c101768a02e92a328edb6b1458b16de70eca64153b13352d426",
+    "run-fast-cdp.ps1": "98a5af121aca4178ad0c3637ed95560354f7692da0892cca0530cf48ee78bcf6",
+    "invoke-dans1-fast-cdp.ps1": "29e174494fb34fa4acde2c8b0b8da1e82fd50945a31542f02e52bd2ca21f38e5",
+    "scenario:scenario-industry-report-r7.json": "99841fa67043f618ffae82d0bf10813c6d534379d29bf72e222f62570f0e3c45"
+  },
+  "scenarioSha256": "99841fa67043f618ffae82d0bf10813c6d534379d29bf72e222f62570f0e3c45",
+  "plannedOperations": 15,
+  "completedOperations": 6,
+  "elapsedMs": 2529.6704,
+  "verdict": "FAIL",
+  "error": {
+    "name": "ProductFailure",
+    "message": "Error: RBL.TOP.008 A–Z reference O-01 activates its visible exact row\n    at check (<anonymous>:4:27)\n    at window.__runIndustryReportProof (<anonymous>:83:9)"
+  },
+  "browserErrors": [],
+  "expectedCancellations": [],
+  "observedCancellations": [],
+  "screenshots": [
+    {
+      "eventId": "e929f489-1425-4747-bb10-f87e94d8a1db",
+      "context": "default",
+      "targetId": "55D45D9C6B8BCAF6F3F86368F5FA6768",
+      "file": "01-report-top-desktop.png",
+      "bytes": 94544,
+      "sha256": "f70ba8126b7b1e4cdcf2446e6ac597d63574fe6431d3b7e09bbe3d1b003bb444"
+    },
+    {
+      "eventId": "901ea7f7-dbd0-4abc-ab41-3ffb0541e68c",
+      "context": "default",
+      "targetId": "55D45D9C6B8BCAF6F3F86368F5FA6768",
+      "file": "failure-op-6-default.png",
+      "bytes": 127195,
+      "sha256": "6f3e07eef747eef6d421e02f839b7e6bd2f456929647a6587f868ad44b9730e0"
+    }
+  ],
+  "cleanup": {
+    "attempted": true,
+    "disposed": [
+      "default"
+    ],
+    "errors": []
+  },
+  "receipts": [
+    {
+      "index": 0,
+      "opcode": "context",
+      "context": "default",
+      "elapsedMs": 64.3727,
+      "value": {
+        "created": "default",
+        "targetId": "55D45D9C6B8BCAF6F3F86368F5FA6768"
+      }
+    },
+    {
+      "index": 1,
+      "opcode": "init-script",
+      "context": "default",
+      "elapsedMs": 2.146000000000001,
+      "value": {
+        "identifier": "1"
+      }
+    },
+    {
+      "index": 2,
+      "opcode": "viewport",
+      "context": "default",
+      "elapsedMs": 1.165300000000002,
+      "value": {
+        "width": 1600,
+        "height": 1000,
+        "deviceScaleFactor": 1
+      }
+    },
+    {
+      "index": 3,
+      "opcode": "navigate",
+      "context": "default",
+      "elapsedMs": 9.731700000000004,
+      "value": {
+        "frameId": "55D45D9C6B8BCAF6F3F86368F5FA6768",
+        "url": "http://127.0.0.1:8083/industry-coverage/index.html"
+      }
+    },
+    {
+      "index": 4,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 23.33330000000001,
+      "value": true
+    },
+    {
+      "index": 5,
+      "opcode": "screenshot",
+      "context": "default",
+      "elapsedMs": 210.5946,
+      "value": {
+        "eventId": "e929f489-1425-4747-bb10-f87e94d8a1db",
+        "context": "default",
+        "targetId": "55D45D9C6B8BCAF6F3F86368F5FA6768",
+        "file": "01-report-top-desktop.png",
+        "bytes": 94544,
+        "sha256": "f70ba8126b7b1e4cdcf2446e6ac597d63574fe6431d3b7e09bbe3d1b003bb444"
+      }
+    },
+    {
+      "index": 6,
+      "opcode": "eval",
+      "context": "default",
+      "elapsedMs": 2069.359,
+      "error": "Error: RBL.TOP.008 A–Z reference O-01 activates its visible exact row\n    at check (<anonymous>:4:27)\n    at window.__runIndustryReportProof (<anonymous>:83:9)"
+    }
+  ],
+  "limitations": [
+    "Browser-level CDP is host authority and is never delegated to untrusted workers.",
+    "This runner proves the supplied loopback scenario only; it does not claim deployment or live-device verification."
+  ]
+}

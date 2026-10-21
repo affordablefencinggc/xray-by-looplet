@@ -1,0 +1,160 @@
+{
+  "schemaVersion": 1,
+  "method": "raw CDP hot-socket declarative opcode batch; fail-fast; reactive readiness",
+  "host": "Daniels",
+  "startedAt": "2026-10-19T20:10:55.487Z",
+  "completedAt": "2026-10-19T20:11:04.807Z",
+  "node": "v24.19.0",
+  "browserVersion": {
+    "protocolVersion": "1.3",
+    "product": "Chrome/155.0.8059.82",
+    "revision": "@c56fe5daef8be123f68808a4bb705ff378cd2019",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+    "jsVersion": "15.5.35.23"
+  },
+  "sourceCommitSha": "8b39f7c2e74c26d32f3d2f65da34d36c645f4c89",
+  "origin": "http://127.0.0.1:8084",
+  "sourceTreeClean": false,
+  "sourceHashes": {
+    "fast-cdp.mjs": "76c28120e2b3ff8bb0c3c5fa1bb09c6303f63ee9a1878aa5d0d0875c0e6d9319",
+    "run-fast-cdp.ps1": "75532a226e07f1665fcf9e9c884193badf2f778d553086ab34bd6fdbdbde95dc",
+    "invoke-dans1-fast-cdp.ps1": "29e174494fb34fa4acde2c8b0b8da1e82fd50945a31542f02e52bd2ca21f38e5",
+    "scenario:browser-scenario-r2.json": "06f30d4948cf739f46a152606d353eca3f1350b2333937d852106a2f3d92f24d"
+  },
+  "scenarioSha256": "06f30d4948cf739f46a152606d353eca3f1350b2333937d852106a2f3d92f24d",
+  "plannedOperations": 22,
+  "completedOperations": 8,
+  "elapsedMs": 9317.1972,
+  "verdict": "FAIL",
+  "error": {
+    "name": "ProductFailure",
+    "message": "Error: Expected seven inventory filter buttons; found 8\n    at <anonymous>:1:196"
+  },
+  "browserErrors": [],
+  "expectedCancellations": [],
+  "observedCancellations": [],
+  "screenshots": [
+    {
+      "eventId": "7308663a-c8b9-49a0-aa7a-e8d65858e9ed",
+      "context": "default",
+      "targetId": "75334204B7F68D233F2DC08333590819",
+      "file": "failure-op-8-default.png",
+      "bytes": 109385,
+      "sha256": "616f814dfd5956d585c092aec7b6a0f6128350dccd6e550af98b109560b5a7ad"
+    }
+  ],
+  "cleanup": {
+    "attempted": true,
+    "disposed": [
+      "default"
+    ],
+    "errors": []
+  },
+  "receipts": [
+    {
+      "index": 0,
+      "opcode": "context",
+      "context": "default",
+      "elapsedMs": 225.73680000000002,
+      "value": {
+        "created": "default",
+        "targetId": "75334204B7F68D233F2DC08333590819"
+      }
+    },
+    {
+      "index": 1,
+      "opcode": "viewport",
+      "context": "default",
+      "elapsedMs": 14.46429999999998,
+      "value": {
+        "width": 1440,
+        "height": 1000,
+        "deviceScaleFactor": 1,
+        "mobile": false
+      }
+    },
+    {
+      "index": 2,
+      "opcode": "navigate",
+      "context": "default",
+      "elapsedMs": 32.52449999999999,
+      "value": {
+        "frameId": "75334204B7F68D233F2DC08333590819",
+        "url": "http://127.0.0.1:8084/"
+      }
+    },
+    {
+      "index": 3,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 8008.8563,
+      "value": true
+    },
+    {
+      "index": 4,
+      "opcode": "find",
+      "context": "role",
+      "elapsedMs": 130.58180000000175,
+      "value": {
+        "role": "button",
+        "name": "Takeoff",
+        "exact": true,
+        "backendDOMNodeId": 112,
+        "point": {
+          "x": 593.1953125,
+          "y": 99.5
+        }
+      }
+    },
+    {
+      "index": 5,
+      "opcode": "find",
+      "context": "role",
+      "elapsedMs": 144.58849999999984,
+      "value": {
+        "role": "button",
+        "name": "Quantities & components",
+        "exact": true,
+        "backendDOMNodeId": 469,
+        "point": {
+          "x": 235.1875,
+          "y": 144.5
+        }
+      }
+    },
+    {
+      "index": 6,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 6.500999999998385,
+      "value": true
+    },
+    {
+      "index": 7,
+      "opcode": "eval",
+      "context": "default",
+      "elapsedMs": 12.36700000000019,
+      "value": {
+        "projectId": "job-3ae196ac-e425-4e62-8c88-0e42b70812a7",
+        "inventoryProjectId": "job-3ae196ac-e425-4e62-8c88-0e42b70812a7",
+        "instances": 0,
+        "types": 0,
+        "evidence": 0,
+        "selectedComponentId": null,
+        "leakedFixtureLabels": [],
+        "emptyStateVisible": true
+      }
+    },
+    {
+      "index": 8,
+      "opcode": "eval",
+      "context": "default",
+      "elapsedMs": 3.308099999998376,
+      "error": "Error: Expected seven inventory filter buttons; found 8\n    at <anonymous>:1:196"
+    }
+  ],
+  "limitations": [
+    "Browser-level CDP is host authority and is never delegated to untrusted workers.",
+    "This runner proves the supplied loopback scenario only; it does not claim deployment or live-device verification."
+  ]
+}

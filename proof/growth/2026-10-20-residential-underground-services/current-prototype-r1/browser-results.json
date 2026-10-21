@@ -1,0 +1,168 @@
+{
+  "schemaVersion": 1,
+  "method": "raw CDP hot-socket declarative opcode batch; fail-fast; reactive readiness",
+  "host": "Daniels",
+  "startedAt": "2026-10-19T15:56:31.312Z",
+  "completedAt": "2026-10-19T15:56:32.588Z",
+  "node": "v24.19.0",
+  "browserVersion": {
+    "protocolVersion": "1.3",
+    "product": "Chrome/155.0.8059.82",
+    "revision": "@c56fe5daef8be123f68808a4bb705ff378cd2019",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+    "jsVersion": "15.5.35.23"
+  },
+  "sourceCommitSha": "291b3278b328f4b1e92e270e7672f695606704b9",
+  "sourceTreeClean": false,
+  "sourceHashes": {
+    "fast-cdp.mjs": "f73f57c0ad5b52b62f5d42b2a48e3a75f3dabaca490ac541338f23fb9a67b8fa",
+    "run-fast-cdp.ps1": "75532a226e07f1665fcf9e9c884193badf2f778d553086ab34bd6fdbdbde95dc",
+    "invoke-dans1-fast-cdp.ps1": "29e174494fb34fa4acde2c8b0b8da1e82fd50945a31542f02e52bd2ca21f38e5",
+    "scenario:current-after.json": "3ace1231c818e99cd395e6dcc979910a700a8bafa3c06c541980eadd373bbae9"
+  },
+  "scenarioSha256": "3ace1231c818e99cd395e6dcc979910a700a8bafa3c06c541980eadd373bbae9",
+  "plannedOperations": 244,
+  "completedOperations": 8,
+  "elapsedMs": 1275.1792,
+  "verdict": "FAIL",
+  "error": {
+    "name": "ProductFailure",
+    "message": "resource-load-failed in default: Fetch: net::ERR_ABORTED (cancelled) (http://127.0.0.1:8080/api/pricing-research)"
+  },
+  "browserErrors": [
+    {
+      "context": "default",
+      "kind": "resource-load-failed",
+      "message": "Fetch: net::ERR_ABORTED (cancelled)",
+      "url": "http://127.0.0.1:8080/api/pricing-research",
+      "timestamp": "2026-10-19T15:56:32.394Z",
+      "diagnostic": {
+        "type": "Fetch",
+        "errorText": "net::ERR_ABORTED",
+        "canceled": true,
+        "requestId": "51204.739",
+        "requestMethod": "GET",
+        "requestUrl": "http://127.0.0.1:8080/api/pricing-research",
+        "initiator": "script"
+      }
+    }
+  ],
+  "expectedCancellations": [],
+  "observedCancellations": [],
+  "screenshots": [
+    {
+      "eventId": "634c83b3-0494-4b69-9a55-c2e31bdeced4",
+      "context": "default",
+      "targetId": "E1636A9C49DEFA7DE36E6CF5B4F25B0E",
+      "file": "failure-op-8-default.png",
+      "bytes": 179093,
+      "sha256": "8038b109333c21b5759cf06545bd3e05871ef5a33b0673d0598ac25fb917d94a"
+    }
+  ],
+  "cleanup": {
+    "attempted": true,
+    "disposed": [
+      "default"
+    ],
+    "errors": []
+  },
+  "receipts": [
+    {
+      "index": 0,
+      "opcode": "context",
+      "context": "default",
+      "elapsedMs": 68.103,
+      "value": {
+        "created": "default",
+        "targetId": "E1636A9C49DEFA7DE36E6CF5B4F25B0E"
+      }
+    },
+    {
+      "index": 1,
+      "opcode": "viewport",
+      "context": "default",
+      "elapsedMs": 1.3432999999999993,
+      "value": {
+        "width": 1440,
+        "height": 1000,
+        "deviceScaleFactor": 1
+      }
+    },
+    {
+      "index": 2,
+      "opcode": "init-script",
+      "context": "default",
+      "elapsedMs": 0.34309999999999263,
+      "value": {
+        "identifier": "1"
+      }
+    },
+    {
+      "index": 3,
+      "opcode": "navigate",
+      "context": "default",
+      "elapsedMs": 14.406800000000004,
+      "value": {
+        "frameId": "E1636A9C49DEFA7DE36E6CF5B4F25B0E",
+        "url": "http://127.0.0.1:8080/"
+      }
+    },
+    {
+      "index": 4,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 683.4565,
+      "value": true
+    },
+    {
+      "index": 5,
+      "opcode": "eval",
+      "context": "default",
+      "elapsedMs": 88.94870000000003,
+      "value": {
+        "projectId": "job-a51e0705-0840-4043-b65c-5b6ca9445942",
+        "sourceId": "document-00000000-0000-4000-8000-000000000001",
+        "sha256": "9a389c11cac35df429297b7f442b2ffb8dcb8b2db6a7fc75d3bf937014f8d20b",
+        "deviceSettings": {
+          "xray:top-row:header:v1": "{\"collapsed\":false,\"height\":60,\"compact\":false}",
+          "xray:top-row:mode:v1": "{\"collapsed\":false,\"height\":null,\"compact\":true}",
+          "xray:top-row:navigation:v1": "{\"collapsed\":false,\"height\":null,\"compact\":false}"
+        }
+      }
+    },
+    {
+      "index": 6,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 0.7870000000000346,
+      "value": true
+    },
+    {
+      "index": 7,
+      "opcode": "find",
+      "context": "role",
+      "elapsedMs": 188.79830000000004,
+      "value": {
+        "role": "button",
+        "name": "Estimate",
+        "exact": true,
+        "backendDOMNodeId": 114,
+        "point": {
+          "x": 914.921875,
+          "y": 99.5
+        }
+      }
+    },
+    {
+      "index": 8,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 71.10979999999995,
+      "error": "resource-load-failed in default: Fetch: net::ERR_ABORTED (cancelled) (http://127.0.0.1:8080/api/pricing-research)"
+    }
+  ],
+  "limitations": [
+    "Browser-level CDP is host authority and is never delegated to untrusted workers.",
+    "This runner proves the supplied loopback scenario only; it does not claim deployment or live-device verification."
+  ]
+}

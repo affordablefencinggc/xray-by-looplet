@@ -1,0 +1,16 @@
+{
+  "model": "jev-latest",
+  "questions": {
+    "accuracy": {"type":"choice","criteria":{"approve":"All stated counts match the current generated catalogue and workflow registry evidence.","revise":"A count or mapping claim is inaccurate or overstated.","insufficient_evidence":"The supplied evidence is insufficient to verify the counts."},"instructions":"Review the exact response and evidence for accuracy. Choose exactly one key."},
+    "scope": {"type":"choice","criteria":{"approve":"The response distinguishes the mapped audit crosswalk from the incomplete full index and industry stage map.","revise":"The response overstates full mapping or fails to answer the user.","insufficient_evidence":"The evidence does not establish mapping status."},"instructions":"Assess whether the exact response answers the question and states the remaining work. Choose exactly one key."},
+    "privacy": {"type":"choice","criteria":{"approve":"Only generalized product and registry data are included.","revise":"Unnecessary private or customer data is included.","insufficient_evidence":"The supplied material is insufficient to assess privacy."},"instructions":"Review privacy. Choose exactly one key."}
+  },
+  "state": {
+    "proposed_response": "No. The full index is not mapped yet. The app-audit crosswalk is in place: 58 entries (53 actionable findings and 5 strengths) across 109 source references, with 96 direct links, 330 related links, and 61 gap statements still uncovered. That crosswalk records scope; it does not prove those features are implemented. The industry registry has 125 stages, 78 topics, 311 actions, 216 settings, 24 tools, and 94 evidence requirements, but these are not yet a complete set of verified industry workflows. The generated catalogue currently has 376 requirements and 69 profiles, while the requested baseline is 375 and 68. Of the 69 workflow profiles, 68 are starter-only and category-scope-only; the Residential Building profile is also explicitly incomplete. Only 123 of 376 requirement rows have an explicit industry-stage link, leaving 253 without one. So the audit findings are cross-referenced, but the whole index and each industry's full stage-by-stage map are not done.",
+    "evidence": {
+      "audit": "public/industry-coverage/catalogue.json auditAlignment summary; planning/professional-coverage/audit-crosswalk.mjs and audit-crosswalk-relations.mjs",
+      "registry": "public/industry-coverage/workflows.json: 69 profiles, 125 stages, 78 topics, 311 actions, 216 settings, 24 tools, 94 evidence requirements; 68 starter-only and category-only; 123 explicit stage-linked requirement rows.",
+      "counts": "Parsed current public/industry-coverage/catalogue.json: 376 requirement rows and 69 profiles. User-supplied catalogue (1).json baseline was previously parsed as 375 requirement rows and 68 profiles."
+    }
+  }
+}

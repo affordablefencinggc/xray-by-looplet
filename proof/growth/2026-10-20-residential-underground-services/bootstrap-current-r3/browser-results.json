@@ -1,0 +1,156 @@
+{
+  "schemaVersion": 1,
+  "method": "raw CDP hot-socket declarative opcode batch; fail-fast; reactive readiness",
+  "host": "Daniels",
+  "startedAt": "2026-10-19T15:12:09.958Z",
+  "completedAt": "2026-10-19T15:12:13.293Z",
+  "node": "v24.19.0",
+  "browserVersion": {
+    "protocolVersion": "1.3",
+    "product": "Chrome/155.0.8059.82",
+    "revision": "@c56fe5daef8be123f68808a4bb705ff378cd2019",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+    "jsVersion": "15.5.35.23"
+  },
+  "sourceHashes": {
+    "fast-cdp.mjs": "c1696c5dab52ef4c768e64728c695edf76016976f7e577d2936b27db9e4ffd05",
+    "run-fast-cdp.ps1": "98a5af121aca4178ad0c3637ed95560354f7692da0892cca0530cf48ee78bcf6",
+    "invoke-dans1-fast-cdp.ps1": "29e174494fb34fa4acde2c8b0b8da1e82fd50945a31542f02e52bd2ca21f38e5",
+    "scenario:bootstrap-current.json": "38dc99edcc5cf381426df25a08ebaac7c5ab23b6aec5db3b68de8ee298796c8e"
+  },
+  "scenarioSha256": "38dc99edcc5cf381426df25a08ebaac7c5ab23b6aec5db3b68de8ee298796c8e",
+  "plannedOperations": 14,
+  "completedOperations": 7,
+  "elapsedMs": 3334.1823999999997,
+  "verdict": "FAIL",
+  "error": {
+    "name": "ProductFailure",
+    "message": "No accessible button named \"Industry worksheets\""
+  },
+  "browserErrors": [],
+  "expectedCancellations": [
+    {
+      "url": "http://127.0.0.1:8083/api/pricing-research",
+      "maximum": 1,
+      "reason": "The prior supplier availability GET may be aborted while Estimate remounts; the visible current panel performs its own availability read and renders the provider state.",
+      "observed": 1
+    }
+  ],
+  "observedCancellations": [
+    {
+      "context": "default",
+      "url": "http://127.0.0.1:8083/api/pricing-research",
+      "reason": "The prior supplier availability GET may be aborted while Estimate remounts; the visible current panel performs its own availability read and renders the provider state.",
+      "event": {
+        "requestId": "48868.735",
+        "timestamp": 257675.910033,
+        "type": "Fetch",
+        "errorText": "net::ERR_ABORTED",
+        "canceled": true
+      },
+      "timestamp": "2026-10-19T15:12:13.098Z"
+    }
+  ],
+  "screenshots": [
+    {
+      "eventId": "f2790c31-99f9-4558-85b9-7ccb6e72e0ce",
+      "context": "default",
+      "targetId": "13130191F224ACF991A8205F42C10276",
+      "file": "failure-op-7-default.png",
+      "bytes": 178954,
+      "sha256": "c6caf0190b0cd1e96cc9e193aadb00d4fafab058e09af60dac2b4078d9155f8b"
+    }
+  ],
+  "cleanup": {
+    "attempted": true,
+    "disposed": [
+      "default"
+    ],
+    "errors": []
+  },
+  "receipts": [
+    {
+      "index": 0,
+      "opcode": "context",
+      "context": "default",
+      "elapsedMs": 68.7536,
+      "value": {
+        "created": "default",
+        "targetId": "13130191F224ACF991A8205F42C10276"
+      }
+    },
+    {
+      "index": 1,
+      "opcode": "viewport",
+      "context": "default",
+      "elapsedMs": 2.5274,
+      "value": {
+        "width": 1440,
+        "height": 1000,
+        "deviceScaleFactor": 1
+      }
+    },
+    {
+      "index": 2,
+      "opcode": "navigate",
+      "context": "default",
+      "elapsedMs": 13.375,
+      "value": {
+        "frameId": "13130191F224ACF991A8205F42C10276",
+        "url": "http://127.0.0.1:8083/"
+      }
+    },
+    {
+      "index": 3,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 2789.7891,
+      "value": true
+    },
+    {
+      "index": 4,
+      "opcode": "expect-cancelled-fetch",
+      "context": "http://127.0.0.1:8083/api/pricing-research",
+      "elapsedMs": 0.08000000000038199,
+      "value": {
+        "url": "http://127.0.0.1:8083/api/pricing-research",
+        "maximum": 1,
+        "reason": "The prior supplier availability GET may be aborted while Estimate remounts; the visible current panel performs its own availability read and renders the provider state."
+      }
+    },
+    {
+      "index": 5,
+      "opcode": "find",
+      "context": "role",
+      "elapsedMs": 230.2520999999997,
+      "value": {
+        "role": "button",
+        "name": "Estimate",
+        "exact": true,
+        "backendDOMNodeId": 115,
+        "point": {
+          "x": 914.921875,
+          "y": 99.5
+        }
+      }
+    },
+    {
+      "index": 6,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 54.449299999999766,
+      "value": true
+    },
+    {
+      "index": 7,
+      "opcode": "find",
+      "context": "role",
+      "elapsedMs": 18.80899999999974,
+      "error": "No accessible button named \"Industry worksheets\""
+    }
+  ],
+  "limitations": [
+    "Browser-level CDP is host authority and is never delegated to untrusted workers.",
+    "This runner proves the supplied loopback scenario only; it does not claim deployment or live-device verification."
+  ]
+}

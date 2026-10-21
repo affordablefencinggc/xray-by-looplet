@@ -1,0 +1,58 @@
+{
+  "utc": "2026-10-18T22:19:17.958729+00:00",
+  "request_sha256": "3a354b344625889426fd585b5be9797ce90f255dfe7fab1550d213a2b5bc1385",
+  "request": {
+    "questions": {
+      "final_report": {
+        "criteria": {
+          "revise": "At least one material statement is inaccurate, incomplete, or unsupported; identify it.",
+          "insufficient_evidence": "The evidence is insufficient to assess the report.",
+          "approve": "Every material claim matches evidence and the limits are clear."
+        },
+        "instructions": "Review exact proposed_user_report against supplied source and recorded evidence. Check accuracy, actionability, request coverage and whether limits are clear. Choose approve, revise, or insufficient_evidence. If revising, identify the specific unsupported or inaccurate statement.",
+        "type": "choice"
+      }
+    },
+    "model": "jev-latest",
+    "state": {
+      "feature_commit": "3fd1d5d4f2453d40ca5a85206cf0ed94920c4925",
+      "request": "why did we lose the top plate ? frame should ever a ribbons plate on top. and studs should be staggard. why didnt this save as default.. dont ask questions just fix",
+      "evidence": {
+        "remote": "git push github codex/automatic-live-plan-trace-20261017 succeeded; git ls-remote confirmed GitHub branch at 04f967772aedfe67d26f14e66217fd863d07ea61. The local mirror still contains unrelated changes, which were not staged.",
+        "tests": "proof/growth/2026-10-19-framing-rules/evidence-fr04-source-handoff-r1/typecheck.log exit 0; viewer-tests.log shows 6 pass, 0 fail; diff-check.log exit 0.",
+        "finding": "The screenshot shows the saved/catalog model controls. CatalogBuildingViewer displays stored geometry and does not run the live framing generator. SourceBuildingViewer has an explicit handoff button to the live selection.",
+        "defaults": "framingDefaults.ts and framingDefaults.test.ts: a fresh browser persists fixed ribbon/stagger-nogging rules; invalid or legacy false values are normalized to true while adjustable wall height is preserved.",
+        "limitations": "No active project plan was inspected. Synthetic proof does not establish structural adequacy, code compliance or takeoff quantities. The current user rule staggers noggings; this feature did not introduce a double-row staggered-stud wall.",
+        "geometry": "traceFraming.test.ts and wall-framing browser proof: a bottom plate, top plate, separate ribbon plate and alternating noggings are generated. The model is an inferred visual frame, not a double-row staggered-stud system.",
+        "screenshots": "The three r37 screenshots listed in proposed_user_report were visually inspected; all are synthetic.",
+        "preview": "Invoke-WebRequest to http://127.0.0.1:8080/ returned 200; process PID 30192 remains running.",
+        "browser": "proof/growth/2026-10-19-framing-rules/browser-run-r37/browser-results.json: PASS, 34/34 operations, zero browserErrors. It verifies default migration/preservation, synthetic live frame counts and heights, saved-model handoff, 44 px action, desktop/mobile no-overflow, and live regeneration."
+      },
+      "branch": "codex/automatic-live-plan-trace-20261017",
+      "pushed_github_head": "04f967772aedfe67d26f14e66217fd863d07ea61",
+      "local_head": "04f967772aedfe67d26f14e66217fd863d07ea61",
+      "proposed_user_report": "The ribbon plate did not disappear from the live framing rules. Your screenshot shows a prepared/saved model, and its stored geometry does not rebuild when framing defaults change. I added a notice and a **Build from active drawing** action. Click it to switch to the active drawing's live model and apply the saved framing defaults; the prepared model remains available.\n\nThe live generator creates a bottom plate, top plate and separate ribbon plate. The saved rule staggers noggings above and below the row centreline. The full-height studs remain plumb at their regular centres; this change does not create a double-row staggered-stud wall.\n\nI verified the handoff on a synthetic plan: old false flags migrated to true while preserving the saved wall height; the generated frame had three plate members and six staggered noggings with a 45 mm centreline gap. TypeScript passed, all six focused viewer tests passed, and the browser run passed 34/34 operations with zero browser errors. The notice and 44 px action were checked at desktop and mobile sizes with no horizontal overflow. The local preview is still running.\n\nThe feature checkpoint `saved-model-framing-route` (`3fd1d5d4`) and its review record are on the pushed branch `codex/automatic-live-plan-trace-20261017`. Evidence: [FR-04](C:/repos/xray-engine/proof/growth/2026-10-19-framing-rules/steps/FR-04.md), [desktop notice](C:/repos/xray-engine/proof/growth/2026-10-19-framing-rules/browser-run-r37/saved-model-framing-notice-desktop.png), [mobile notice](C:/repos/xray-engine/proof/growth/2026-10-19-framing-rules/browser-run-r37/saved-model-framing-notice-mobile.png), [live generated frame](C:/repos/xray-engine/proof/growth/2026-10-19-framing-rules/browser-run-r37/framing-desktop-regenerated.png), and [Jev review receipt](C:/repos/xray-engine/proof/growth/2026-10-19-framing-rules/jev-review-receipt-r14.json).\n\nThe test used synthetic geometry, not the current project plan. It does not validate structural adequacy, code compliance, takeoff quantities, or the exact geometry currently open in the browser. No A\u2013Z acceptance row was checked."
+    }
+  },
+  "status": "response_received",
+  "approved": false,
+  "response": {
+    "model": "jev-1.13.0",
+    "answers": {
+      "final_report": {
+        "type": "choice",
+        "choice": "revise",
+        "confidence": 0.46,
+        "probabilities": {
+          "revise": 0.64,
+          "insufficient_evidence": 0.01,
+          "approve": 0.35
+        }
+      }
+    },
+    "usage": {
+      "input_tokens": 1722,
+      "output_tokens": 47
+    }
+  }
+}

@@ -1,0 +1,173 @@
+{
+  "schemaVersion": 1,
+  "method": "raw CDP hot-socket declarative opcode batch; fail-fast; reactive readiness",
+  "host": "Daniels",
+  "startedAt": "2026-10-20T03:06:16.524Z",
+  "completedAt": "2026-10-20T03:06:17.246Z",
+  "node": "v24.19.0",
+  "browserVersion": {
+    "protocolVersion": "1.3",
+    "product": "Chrome/155.0.8059.82",
+    "revision": "@c56fe5daef8be123f68808a4bb705ff378cd2019",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+    "jsVersion": "15.5.35.23"
+  },
+  "sourceCommitSha": "4794ec7266cad12cfb38dfc0b34c1f5483291f3d",
+  "origin": "http://127.0.0.1:8091",
+  "sourceTreeClean": false,
+  "sourceHashes": {
+    "fast-cdp.mjs": "76c28120e2b3ff8bb0c3c5fa1bb09c6303f63ee9a1878aa5d0d0875c0e6d9319",
+    "run-fast-cdp.ps1": "75532a226e07f1665fcf9e9c884193badf2f778d553086ab34bd6fdbdbde95dc",
+    "invoke-dans1-fast-cdp.ps1": "29e174494fb34fa4acde2c8b0b8da1e82fd50945a31542f02e52bd2ca21f38e5",
+    "scenario:sc-01r-current-head-scenario.json": "a7ebd92bbd76be611d8e62fd6ee08533cf32830181c152867aa31fa177c3a81f"
+  },
+  "scenarioSha256": "a7ebd92bbd76be611d8e62fd6ee08533cf32830181c152867aa31fa177c3a81f",
+  "plannedOperations": 26,
+  "completedOperations": 10,
+  "elapsedMs": 720.6504,
+  "verdict": "FAIL",
+  "error": {
+    "name": "ProductFailure",
+    "message": "Error: A direct crosswalk reference opens its exact A–Z requirement row\n    at <anonymous>:1:388"
+  },
+  "browserErrors": [],
+  "expectedCancellations": [],
+  "observedCancellations": [],
+  "screenshots": [
+    {
+      "eventId": "0c7f17a7-0532-473a-a3ec-7ca18fc10ae3",
+      "context": "az-current",
+      "targetId": "031E463EA53AA76089F42D55BFC53D3A",
+      "file": "screenshots/desktop-crosswalk-open.png",
+      "bytes": 124744,
+      "sha256": "0a6a1f04b116fda696ef4cfa20471aa25d05d4791aa143e4d385c4da05414fc4"
+    },
+    {
+      "eventId": "60315ecb-99b1-44c1-9550-1108b7cae738",
+      "context": "az-current",
+      "targetId": "031E463EA53AA76089F42D55BFC53D3A",
+      "file": "failure-op-10-az-current.png",
+      "bytes": 104848,
+      "sha256": "03f6c6b6dbd4531b2f267789353aa20f85d0000700bcde323554712b4863894a"
+    }
+  ],
+  "cleanup": {
+    "attempted": true,
+    "disposed": [
+      "az-current"
+    ],
+    "errors": []
+  },
+  "receipts": [
+    {
+      "index": 0,
+      "opcode": "context",
+      "context": "az-current",
+      "elapsedMs": 113.1199,
+      "value": {
+        "created": "az-current",
+        "targetId": "031E463EA53AA76089F42D55BFC53D3A"
+      }
+    },
+    {
+      "index": 1,
+      "opcode": "viewport",
+      "context": "az-current",
+      "elapsedMs": 4.049700000000001,
+      "value": {
+        "width": 1440,
+        "height": 1000,
+        "deviceScaleFactor": 1,
+        "mobile": false
+      }
+    },
+    {
+      "index": 2,
+      "opcode": "navigate",
+      "context": "az-current",
+      "elapsedMs": 14.735199999999992,
+      "value": {
+        "frameId": "031E463EA53AA76089F42D55BFC53D3A",
+        "url": "http://127.0.0.1:8091/industry-coverage/index.html"
+      }
+    },
+    {
+      "index": 3,
+      "opcode": "wait",
+      "context": "az-current",
+      "elapsedMs": 208.83950000000002,
+      "value": true
+    },
+    {
+      "index": 4,
+      "opcode": "assert",
+      "context": "az-current",
+      "elapsedMs": 4.828700000000026,
+      "value": true
+    },
+    {
+      "index": 5,
+      "opcode": "assert",
+      "context": "az-current",
+      "elapsedMs": 0.9478000000000293,
+      "value": true
+    },
+    {
+      "index": 6,
+      "opcode": "click-selector",
+      "context": "az-current",
+      "elapsedMs": 40.73419999999999,
+      "value": {
+        "selector": ".audit-alignment details summary",
+        "count": 1,
+        "x": 713,
+        "y": 500,
+        "label": "54 actionable findings · 5 observed strengths · 110 audit references · 72 direct A–Z links · 360 related A–Z links · 0 direct extension links · 3 related extension links · 66 uncovered acceptance gaps",
+        "tagName": "summary",
+        "method": "Input.dispatchMouseEvent"
+      }
+    },
+    {
+      "index": 7,
+      "opcode": "assert",
+      "context": "az-current",
+      "elapsedMs": 31.060599999999965,
+      "value": true
+    },
+    {
+      "index": 8,
+      "opcode": "screenshot",
+      "context": "az-current",
+      "elapsedMs": 118.7663,
+      "value": {
+        "eventId": "0c7f17a7-0532-473a-a3ec-7ca18fc10ae3",
+        "context": "az-current",
+        "targetId": "031E463EA53AA76089F42D55BFC53D3A",
+        "file": "screenshots/desktop-crosswalk-open.png",
+        "bytes": 124744,
+        "sha256": "0a6a1f04b116fda696ef4cfa20471aa25d05d4791aa143e4d385c4da05414fc4"
+      }
+    },
+    {
+      "index": 9,
+      "opcode": "eval",
+      "context": "az-current",
+      "elapsedMs": 5.7146000000000186,
+      "value": {
+        "finding": "AF-06 [Finding]Drawing revisions",
+        "target": "#requirement-D-09"
+      }
+    },
+    {
+      "index": 10,
+      "opcode": "assert",
+      "context": "az-current",
+      "elapsedMs": 2.9396999999999025,
+      "error": "Error: A direct crosswalk reference opens its exact A–Z requirement row\n    at <anonymous>:1:388"
+    }
+  ],
+  "limitations": [
+    "Browser-level CDP is host authority and is never delegated to untrusted workers.",
+    "This runner proves the supplied loopback scenario only; it does not claim deployment or live-device verification."
+  ]
+}

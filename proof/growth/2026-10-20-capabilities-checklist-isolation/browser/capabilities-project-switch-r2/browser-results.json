@@ -1,0 +1,134 @@
+{
+  "schemaVersion": 1,
+  "method": "raw CDP hot-socket declarative opcode batch; fail-fast; reactive readiness",
+  "host": "Daniels",
+  "startedAt": "2026-10-20T03:34:13.127Z",
+  "completedAt": "2026-10-20T03:34:27.926Z",
+  "node": "v24.19.0",
+  "browserVersion": {
+    "protocolVersion": "1.3",
+    "product": "Chrome/155.0.8059.82",
+    "revision": "@c56fe5daef8be123f68808a4bb705ff378cd2019",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+    "jsVersion": "15.5.35.23"
+  },
+  "sourceCommitSha": "fad24d5091119dbb7e6f0b18cfe6ec1a3b742935",
+  "origin": "http://127.0.0.1:8083",
+  "sourceTreeClean": false,
+  "sourceHashes": {
+    "fast-cdp.mjs": "76c28120e2b3ff8bb0c3c5fa1bb09c6303f63ee9a1878aa5d0d0875c0e6d9319",
+    "run-fast-cdp.ps1": "75532a226e07f1665fcf9e9c884193badf2f778d553086ab34bd6fdbdbde95dc",
+    "invoke-dans1-fast-cdp.ps1": "29e174494fb34fa4acde2c8b0b8da1e82fd50945a31542f02e52bd2ca21f38e5",
+    "scenario:capabilities-project-switch.json": "e2e9a2c48e89d72144f1f644727beb9d8a6e4e719c78e5913368324e9f3966f9"
+  },
+  "scenarioSha256": "e2e9a2c48e89d72144f1f644727beb9d8a6e4e719c78e5913368324e9f3966f9",
+  "plannedOperations": 34,
+  "completedOperations": 6,
+  "elapsedMs": 14797.2795,
+  "verdict": "FAIL",
+  "error": {
+    "name": "ProductFailure",
+    "message": "Error: wait-for-function deadline: document.body.innerText.includes('Capabilities & live checklist')\n    at <anonymous>:19:58"
+  },
+  "browserErrors": [],
+  "expectedCancellations": [],
+  "observedCancellations": [],
+  "screenshots": [
+    {
+      "eventId": "8e68fbfa-3c4e-41ad-9b88-8d283d4c7d99",
+      "context": "default",
+      "targetId": "C43A64B43BBA196A61E638EBCACF26D2",
+      "file": "failure-op-6-default.png",
+      "bytes": 74385,
+      "sha256": "443c9174b4a3465a31b004728ae55a3902ae98bebdc97490edee167befbd5632"
+    }
+  ],
+  "cleanup": {
+    "attempted": true,
+    "disposed": [
+      "default"
+    ],
+    "errors": []
+  },
+  "receipts": [
+    {
+      "index": 0,
+      "opcode": "context",
+      "context": "default",
+      "elapsedMs": 107.9328,
+      "value": {
+        "created": "default",
+        "targetId": "C43A64B43BBA196A61E638EBCACF26D2"
+      }
+    },
+    {
+      "index": 1,
+      "opcode": "navigate",
+      "context": "default",
+      "elapsedMs": 26.298599999999993,
+      "value": {
+        "frameId": "C43A64B43BBA196A61E638EBCACF26D2",
+        "url": "http://127.0.0.1:8083/"
+      }
+    },
+    {
+      "index": 2,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 4423.1557999999995,
+      "value": true
+    },
+    {
+      "index": 3,
+      "opcode": "viewport",
+      "context": "default",
+      "elapsedMs": 18.70810000000074,
+      "value": {
+        "width": 1440,
+        "height": 900,
+        "deviceScaleFactor": 1,
+        "mobile": false
+      }
+    },
+    {
+      "index": 4,
+      "opcode": "eval",
+      "context": "default",
+      "elapsedMs": 10.212400000000343,
+      "value": {
+        "seededProjects": [
+          "synthetic-project-a",
+          "synthetic-project-b"
+        ],
+        "activeProject": "synthetic-project-a"
+      }
+    },
+    {
+      "index": 5,
+      "opcode": "find",
+      "context": "role",
+      "elapsedMs": 41.46759999999995,
+      "value": {
+        "role": "button",
+        "name": "Settings",
+        "exact": true,
+        "backendDOMNodeId": 98,
+        "point": {
+          "x": 1272.453125,
+          "y": 38.25
+        }
+      }
+    },
+    {
+      "index": 6,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 10012.0376,
+      "error": "Error: wait-for-function deadline: document.body.innerText.includes('Capabilities & live checklist')\n    at <anonymous>:19:58"
+    }
+  ],
+  "limitations": [
+    "Browser-level CDP is host authority and is never delegated to untrusted workers.",
+    "This runner proves the supplied loopback scenario only; it does not claim deployment or live-device verification."
+  ]
+}

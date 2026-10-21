@@ -1,0 +1,137 @@
+{
+  "operations": [
+    [
+      "context",
+      "default"
+    ],
+    [
+      "viewport",
+      "default",
+      1440,
+      900
+    ],
+    [
+      "navigate",
+      "default",
+      "http://127.0.0.1:8092/"
+    ],
+    [
+      "wait",
+      "default",
+      "document.body.innerText.length > 100",
+      20000
+    ],
+    [
+      "screenshot",
+      "default",
+      "01-workspace-baseline.png"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Settings",
+      "--exact"
+    ],
+    [
+      "wait",
+      "default",
+      "!!document.querySelector('[aria-label=\"Settings sections\"]')",
+      10000
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Discipline",
+      "--exact"
+    ],
+    [
+      "wait",
+      "default",
+      "!!document.querySelector('[aria-label=\"Takeoff discipline\"]')",
+      10000
+    ],
+    [
+      "screenshot",
+      "default",
+      "02-discipline-options.png"
+    ],
+    [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Architecture",
+      "--exact"
+    ],
+    [
+      "assert",
+      "default",
+      "document.querySelector('[aria-label=\"Takeoff discipline\"] button[aria-pressed=\"true\"]')?.textContent?.trim() === 'Architecture'",
+      "Architecture discipline is not selected"
+    ],
+    [
+      "screenshot",
+      "default",
+      "03-architecture-selected.png"
+    ],
+    [
+      "navigate",
+      "default",
+      "http://127.0.0.1:8092/industry-coverage/index.html"
+    ],
+    [
+      "wait",
+      "default",
+      "document.querySelectorAll('.requirement').length === 376 && !!document.getElementById('industry')",
+      20000
+    ],
+    [
+      "eval",
+      "default",
+      "(()=>{const industry=document.getElementById('industry');industry.value='IND-01';industry.dispatchEvent(new Event('change',{bubbles:true}));return {selectedProfile:industry.options[industry.selectedIndex].textContent.trim(),value:industry.value}})()"
+    ],
+    [
+      "wait",
+      "default",
+      "document.getElementById('industry').value==='IND-01' && document.querySelectorAll('.requirement:not(.hidden)').length>0 && document.querySelectorAll('.requirement:not(.hidden)').length<376",
+      10000
+    ],
+    [
+      "assert",
+      "default",
+      "(()=>{const i=document.getElementById('industry');const rows=[...document.querySelectorAll('.requirement:not(.hidden)')];return i.value==='IND-01' && i.selectedOptions[0].textContent.trim()==='Residential architecture' && rows.length>0 && rows.length<376})()",
+      "Residential architecture filter did not apply"
+    ],
+    [
+      "eval",
+      "default",
+      "(()=>{const rows=[...document.querySelectorAll('.requirement:not(.hidden)')];const states={},categories={};for(const row of rows){const state=row.dataset.state;states[state]=(states[state]||0)+1;const cat=row.closest('.category').dataset.category;categories[cat]=(categories[cat]||0)+1}return {profile:document.getElementById('industry').selectedOptions[0].textContent.trim(),profileId:document.getElementById('industry').value,visibleRequirementCount:rows.length,states,categories,visibleIds:rows.map(r=>r.id.replace('requirement-','')),documentWidth:document.documentElement.scrollWidth,documentHeight:document.documentElement.scrollHeight}})()"
+    ],
+    [
+      "screenshot",
+      "default",
+      "04-residential-architecture-profile.png"
+    ],
+    [
+      "eval",
+      "default",
+      "(()=>{const e=document.getElementById('industry');window.scrollTo(0,e.getBoundingClientRect().top+scrollY-100);return {scrollY:window.scrollY,industry:e.value}})()"
+    ],
+    [
+      "screenshot",
+      "default",
+      "05-selected-profile-controls.png"
+    ],
+    [
+      "errors",
+      "default"
+    ]
+  ]
+}

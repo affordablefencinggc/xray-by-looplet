@@ -1,0 +1,1220 @@
+{
+  "schemaVersion": 1,
+  "method": "raw CDP hot-socket declarative opcode batch; fail-fast; reactive readiness",
+  "host": "Daniels",
+  "startedAt": "2026-10-19T16:53:42.260Z",
+  "completedAt": "2026-10-19T16:53:45.947Z",
+  "node": "v24.19.0",
+  "browserVersion": {
+    "protocolVersion": "1.3",
+    "product": "Chrome/155.0.8059.82",
+    "revision": "@c56fe5daef8be123f68808a4bb705ff378cd2019",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+    "jsVersion": "15.5.35.23"
+  },
+  "sourceCommitSha": "291b3278b328f4b1e92e270e7672f695606704b9",
+  "origin": "http://127.0.0.1:8095",
+  "sourceTreeClean": true,
+  "sourceHashes": {
+    "fast-cdp.mjs": "7cebe29ba24f9c0e11c3757953cf853a1f5d488fc8a425155a3a84ee4b96ebc4",
+    "run-fast-cdp.ps1": "75532a226e07f1665fcf9e9c884193badf2f778d553086ab34bd6fdbdbde95dc",
+    "invoke-dans1-fast-cdp.ps1": "29e174494fb34fa4acde2c8b0b8da1e82fd50945a31542f02e52bd2ca21f38e5",
+    "scenario:baseline-before.json": "4356a3aa256859ee960cfad78aeaf6e14fd649a8355253ad4dd9a7fbeb22d516"
+  },
+  "scenarioSha256": "4356a3aa256859ee960cfad78aeaf6e14fd649a8355253ad4dd9a7fbeb22d516",
+  "plannedOperations": 23,
+  "completedOperations": 23,
+  "elapsedMs": 3686.1494,
+  "verdict": "PASS",
+  "error": null,
+  "browserErrors": [],
+  "expectedCancellations": [
+    {
+      "url": "http://127.0.0.1:8095/api/pricing-research",
+      "maximum": 1,
+      "reason": "The estimator's initial pricing research GET is superseded while the pricing workspace settles; only this exact loopback request may abort.",
+      "observed": 1
+    }
+  ],
+  "observedCancellations": [
+    {
+      "context": "default",
+      "url": "http://127.0.0.1:8095/api/pricing-research",
+      "reason": "The estimator's initial pricing research GET is superseded while the pricing workspace settles; only this exact loopback request may abort.",
+      "event": {
+        "requestId": "47604.721",
+        "timestamp": 263768.310279,
+        "type": "Fetch",
+        "errorText": "net::ERR_ABORTED",
+        "canceled": true
+      },
+      "timestamp": "2026-10-19T16:53:45.498Z"
+    }
+  ],
+  "screenshots": [
+    {
+      "eventId": "658d94fb-87af-4aca-aeda-5cb845425f77",
+      "context": "default",
+      "targetId": "D8BE5554C959535A915C961E8C28121B",
+      "file": "before-desktop.png",
+      "bytes": 149099,
+      "sha256": "5273e70006d4a574ad3bc16df9dca20367fc424608ac63a75cd6412b7479b6da"
+    },
+    {
+      "eventId": "3038fd2b-73c0-4a31-b43d-4b7d96944e30",
+      "context": "default",
+      "targetId": "D8BE5554C959535A915C961E8C28121B",
+      "file": "before-tablet.png",
+      "bytes": 60924,
+      "sha256": "a082bc490da9b15596700bd7819c6de3471fcf7c9667ce61e5a767b3b74aba1c"
+    }
+  ],
+  "cleanup": {
+    "attempted": true,
+    "disposed": [
+      "default"
+    ],
+    "errors": []
+  },
+  "receipts": [
+    {
+      "index": 0,
+      "opcode": "context",
+      "context": "default",
+      "elapsedMs": 69.2317,
+      "value": {
+        "created": "default",
+        "targetId": "D8BE5554C959535A915C961E8C28121B"
+      }
+    },
+    {
+      "index": 1,
+      "opcode": "viewport",
+      "context": "default",
+      "elapsedMs": 1.5549000000000035,
+      "value": {
+        "width": 1440,
+        "height": 1000,
+        "deviceScaleFactor": 1,
+        "mobile": false
+      }
+    },
+    {
+      "index": 2,
+      "opcode": "init-script",
+      "context": "default",
+      "elapsedMs": 0.3083000000000027,
+      "value": {
+        "identifier": "1"
+      }
+    },
+    {
+      "index": 3,
+      "opcode": "navigate",
+      "context": "default",
+      "elapsedMs": 14.793400000000005,
+      "value": {
+        "frameId": "D8BE5554C959535A915C961E8C28121B",
+        "url": "http://127.0.0.1:8095/"
+      }
+    },
+    {
+      "index": 4,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 2897.9156,
+      "value": true
+    },
+    {
+      "index": 5,
+      "opcode": "expect-cancelled-fetch",
+      "context": "http://127.0.0.1:8095/api/pricing-research",
+      "elapsedMs": 0.07430000000022119,
+      "value": {
+        "url": "http://127.0.0.1:8095/api/pricing-research",
+        "maximum": 1,
+        "reason": "The estimator's initial pricing research GET is superseded while the pricing workspace settles; only this exact loopback request may abort."
+      }
+    },
+    {
+      "index": 6,
+      "opcode": "find",
+      "context": "role",
+      "elapsedMs": 220.038,
+      "value": {
+        "role": "button",
+        "name": "Estimate",
+        "exact": true,
+        "backendDOMNodeId": 115,
+        "point": {
+          "x": 914.921875,
+          "y": 99.5
+        }
+      }
+    },
+    {
+      "index": 7,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 66.01929999999993,
+      "value": true
+    },
+    {
+      "index": 8,
+      "opcode": "click-selector",
+      "context": "default",
+      "elapsedMs": 37.61630000000014,
+      "value": {
+        "selector": ".industry-workbench > summary",
+        "count": 1,
+        "x": 643,
+        "y": 215,
+        "label": "Industry worksheets Roofing, duct material and quantity classification",
+        "tagName": "summary",
+        "method": "Input.dispatchMouseEvent"
+      }
+    },
+    {
+      "index": 9,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 7.43080000000009,
+      "value": true
+    },
+    {
+      "index": 10,
+      "opcode": "viewport",
+      "context": "default",
+      "elapsedMs": 3.9072000000001026,
+      "value": {
+        "width": 1440,
+        "height": 1000,
+        "deviceScaleFactor": 1,
+        "mobile": false
+      }
+    },
+    {
+      "index": 11,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 14.540800000000218,
+      "value": true
+    },
+    {
+      "index": 12,
+      "opcode": "eval",
+      "context": "default",
+      "elapsedMs": 0.6406000000001768,
+      "value": {
+        "reset": true,
+        "scrollableAncestors": []
+      }
+    },
+    {
+      "index": 13,
+      "opcode": "eval",
+      "context": "default",
+      "elapsedMs": 15.765999999999622,
+      "value": {
+        "surfaceId": "RBL.LAY.004",
+        "surfaceFound": true,
+        "rootSelector": ".industry-workbench",
+        "rootFound": true,
+        "rootVisible": true,
+        "markerFound": false,
+        "untaggedCount": 63,
+        "controls": [
+          {
+            "id": "",
+            "kind": "button",
+            "label": "Industry worksheets Roofing, duct material and quantity classification",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "select",
+            "label": "Worksheet",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "input",
+            "label": "Plane name",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "input",
+            "label": "Horizontal plan area (m²)",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "input",
+            "label": "Pitch from horizontal (degrees)",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "input",
+            "label": "Area reference",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "input",
+            "label": "Pitch reference",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "button",
+            "label": "Add opening to plane 1",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "button",
+            "label": "Remove plane 1",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "button",
+            "label": "Add roof plane",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "button",
+            "label": "Calculate draft roof areas",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "input",
+            "label": "Source page index (0-based)",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "select",
+            "label": "Evidence class",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "input",
+            "label": "Reference for this evidence",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "button",
+            "label": "Bind to current project source",
+            "visible": true,
+            "disabled": true
+          },
+          {
+            "id": "",
+            "kind": "button",
+            "label": "Roof sheet coverage",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "input",
+            "label": "Developed roof width across sheets (m)",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "input",
+            "label": "Developed roof run along sheets (m)",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "input",
+            "label": "Effective sheet cover after side lap (m)",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "input",
+            "label": "Ordered length of each sheet (m)",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "input",
+            "label": "End lap between courses (m; enter 0 if none)",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "input",
+            "label": "Roof dimension reference",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "input",
+            "label": "Sheet and lap supplier / specification reference",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "button",
+            "label": "Calculate draft sheet coverage",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "button",
+            "label": "3D Axonometric Wireframe",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "button",
+            "label": "2D Unfolded Flat Patterns",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "button",
+            "label": "Stock Nesting & Cut List (ROOF-04)",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "button",
+            "label": "Flashings & Fixings (ROOF-05/06)",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "select",
+            "label": "Roof Model Preset:",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "spinbutton",
+            "label": "Pitch:°",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "button",
+            "label": "Roof preset",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "button",
+            "label": "Sample cuts",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "button",
+            "label": "Manual list",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "button",
+            "label": "Cutting & cost settings 3.6 / 4.2 / 4.8 / 6.0 m stock · 5 mm kerf",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "button",
+            "label": "3.6 m",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "button",
+            "label": "4.2 m",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "button",
+            "label": "4.8 m",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "button",
+            "label": "6.0 m",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "spinbutton",
+            "label": "Blade kerf (mm)",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "spinbutton",
+            "label": "Reusable minimum (m)",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "spinbutton",
+            "label": "Stock cost ($/m)",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "spinbutton",
+            "label": "Salvage credit ($/m)",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "button",
+            "label": "Grouped",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "button",
+            "label": "Every sheet",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "input",
+            "label": "Search sheets and cuts",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "select",
+            "label": "Filter offcuts",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "button",
+            "label": "Show cuts for 40 matching sheets",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "button",
+            "label": "Show cuts for 2 matching sheets",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "button",
+            "label": "Show cuts for 2 matching sheets",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "button",
+            "label": "Show cuts for 2 matching sheets",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "button",
+            "label": "Show cuts for 2 matching sheets",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "button",
+            "label": "Show cuts for sheet #49",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "button",
+            "label": "Show cuts for sheet #50",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "button",
+            "label": "Show cuts for sheet #51",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "button",
+            "label": "Previous schedule page",
+            "visible": true,
+            "disabled": true
+          },
+          {
+            "id": "",
+            "kind": "button",
+            "label": "Next schedule page",
+            "visible": true,
+            "disabled": true
+          },
+          {
+            "id": "",
+            "kind": "button",
+            "label": "Download Sealed Deliverable (.json)",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "button",
+            "label": "Export CSV Transmittal",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "button",
+            "label": "Copy JSON Package",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "select",
+            "label": "AS 4055 Wind Classification",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "select",
+            "label": "Batten Substrate & Screw Profile",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "spinbutton",
+            "label": "Standard Flashing Unit Length (m)",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "button",
+            "label": "Simulate tamper",
+            "visible": true,
+            "disabled": false
+          }
+        ]
+      }
+    },
+    {
+      "index": 14,
+      "opcode": "eval",
+      "context": "default",
+      "elapsedMs": 15.599999999999909,
+      "value": {
+        "truncated": true,
+        "preview": "{\"truncated\":true,\"preview\":\"{\\\"surfaceId\\\":\\\"RBL.LAY.004\\\",\\\"surfaceFound\\\":true,\\\"surfaceClipped\\\":false,\\\"viewportWidth\\\":1440,\\\"viewportHeight\\\":1000,\\\"documentWidth\\\":1440,\\\"horizontalOverflow\\\":false,\\\"rootFound\\\":true,\\\"rootVisible\\\":true,\\\"rootRect\\\":{\\\"left\\\":292,\\\"top\\\":192,\\\"width\\\":701,\\\"height\\\":5749,\\\"right\\\":993,\\\"bottom\\\":5940},\\\"panelVisible\\\":false,\\\"panelRect\\\":null,\\\"rootScroll\\\":{\\\"clientWidth\\\":699,\\\"scrollWidth\\\":699,\\\"clientHeight\\\":5747,\\\"scrollHeight\\\":5747},\\\"controls\\\":[{\\\"id\\\":\\\"\\\",\\\"rect\\\":{\\\"left\\\":293,\\\"top\\\":193,\\\"width\\\":699,\\\"height\\\":44,\\\"right\\\":992,\\\"bottom\\\":237},\\\"clientWidth\\\":699,\\\"scrollWidth\\\":699,\\\"clientHeight\\\":44,\\\"scrollHeight\\\":44},{\\\"id\\\":\\\"\\\",\\\"rect\\\":{\\\"left\\\":309,\\\"top\\\":276,\\\"width\\\":360,\\\"height\\\":44,\\\"right\\\":669,\\\"bottom\\\":320},\\\"clientWidth\\\":358,\\\"scrollWidth\\\":358,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"\\\",\\\"rect\\\":{\\\"left\\\":335,\\\"top\\\":466,\\\"width\\\":302,\\\"height\\\":44,\\\"right\\\":637,\\\"bottom\\\":510},\\\"clientWidth\\\":300,\\\"scrollWidth\\\":300,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"\\\",\\\"rect\\\":{\\\"left\\\":649,\\\"top\\\":466,\\\"width\\\":302,\\\"height\\\":44,\\\"right\\\":950,\\\"bottom\\\":510},\\\"clientWidth\\\":300,\\\"scrollWidth\\\":300,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"\\\",\\\"rect\\\":{\\\"left\\\":335,\\\"top\\\":545,\\\"width\\\":302,\\\"height\\\":44,\\\"right\\\":637,\\\"bottom\\\":589},\\\"clientWidth\\\":300,\\\"scrollWidth\\\":300,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"\\\",\\\"rect\\\":{\\\"left\\\":649,\\\"top\\\":545,\\\"width\\\":302,\\\"height\\\":44,\\\"right\\\":950,\\\"bottom\\\":589},\\\"clientWidth\\\":300,\\\"scrollWidth\\\":300,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"\\\",\\\"rect\\\":{\\\"left\\\":335,\\\"top\\\":625,\\\"width\\\":302,\\\"height\\\":44,\\\"right\\\":637,\\\"bottom\\\":669},\\\"clientWidth\\\":300,\\\"scrollWidth\\\":300,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"\\\",\\\"rect\\\":{\\\"left\\\":348,\\\"top\\\":740,\\\"width\\\":150,\\\"height\\\":44,\\\"right\\\":498,\\\"bottom\\\":784},\\\"clientWidth\\\":148,\\\"scrollWidth\\\":148,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"\\\",\\\"rect\\\":{\\\"left\\\":335,\\\"top\\\":809,\\\"width\\\":113,\\\"height\\\":44,\\\"right\\\":448,\\\"bottom\\\":853},\\\"clientWidth\\\":111,\\\"scrollWidth\\\":111,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"\\\",\\\"rect\\\":{\\\"left\\\":322,\\\"top\\\":878,\\\"width\\\":105,\\\"height\\\":44,\\\"right\\\":427,\\\"bottom\\\":922},\\\"clientWidth\\\":103,\\\"scrollWidth\\\":103,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"\\\",\\\"rect\\\":{\\\"left\\\":435,\\\"top\\\":878,\\\"width\\\":162,\\\"height\\\":44,\\\"right\\\":597,\\\"bottom\\\":922},\\\"clientWidth\\\":160,\\\"scrollWidth\\\":160,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"\\\",\\\"rect\\\":{\\\"left\\\":322,\\\"top\\\":1030,\\\"width\\\":315,\\\"height\\\":44,\\\"right\\\":637,\\\"bottom\\\":1074},\\\"clientWidth\\\":313,\\\"scrollWidth\\\":313,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"\\\",\\\"rect\\\":{\\\"left\\\":649,\\\"top\\\":1030,\\\"width\\\":315,\\\"height\\\":44,\\\"right\\\":963,\\\"bottom\\\":1074},\\\"clientWidth\\\":313,\\\"scrollWidth\\\":313,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"\\\",\\\"rect\\\":{\\\"left\\\":322,\\\"top\\\":1109,\\\"width\\\":315,\\\"height\\\":44,\\\"right\\\":637,\\\"bottom\\\":1153},\\\"clientWidth\\\":313,\\\"scrollWidth\\\":313,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"\\\",\\\"rect\\\":{\\\"left\\\":322,\\\"top\\\":1165,\\\"width\\\":186,\\\"height\\\":44,\\\"right\\\":508,\\\"bottom\\\":1209},\\\"clientWidth\\\":184,\\\"scrollWidth\\\":184,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"\\\",\\\"rect\\\":{\\\"left\\\":309,\\\"top\\\":1282,\\\"width\\\":667,\\\"height\\\":17,\\\"right\\\":976,\\\"bottom\\\":1300},\\\"clientWidth\\\":667,\\\"scrollWidth\\\":667,\\\"clientHeight\\\":17,\\\"scrollHeight\\\":17},{\\\"id\\\":\\\"\\\",\\\"rect\\\":{\\\"left\\\":322,\\\"top\\\":1389,\\\"width\\\":315,\\\"height\\\":44,\\\"right\\\":637,\\\"bottom\\\":1433},\\\"clientWidth\\\":313,\\\"scrollWidth\\\":313,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"\\\",\\\"rect\\\":{\\\"left\\\":649,\\\"top\\\":1389,\\\"width\\\":315,\\\"height\\\":44,\\\"right\\\":963,\\\"bottom\\\":1433},\\\"clientWidth\\\":313,\\\"scrollWidth\\\":313,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"\\\",\\\"rect\\\":{\\\"left\\\":322,\\\"top\\\":1468,\\\"width\\\":315,\\\"height\\\":44,\\\"right\\\":637,\\\"bottom\\\":1512},\\\"clientWidth\\\":313,\\\"scrollWidth\\\":313,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"\\\",\\\"rect\\\":{\\\"left\\\":649,\\\"top\\\":1468,\\\"width\\\":315,\\\"height\\\":44,\\\"right\\\":963,\\\"bottom\\\":1512},\\\"clientWidth\\\":313,\\\"scrollWidth\\\":313,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"\\\",\\\"rect\\\":{\\\"left\\\":322,\\\"top\\\":1547,\\\"width\\\":315,\\\"height\\\":44,\\\"right\\\":637,\\\"bottom\\\":1591},\\\"clientWidth\\\":313,\\\"scrollWidth\\\":313,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"\\\",\\\"rect\\\":{\\\"left\\\":649,\\\"top\\\":1547,\\\"width\\\":315,\\\"height\\\":44,\\\"right\\\":963,\\\"bottom\\\":1591},\\\"clientWidth\\\":313,\\\"scrollWidth\\\":313,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"\\\",\\\"rect\\\":{\\\"left\\\":322,\\\"top\\\":1627,\\\"width\\\":315,\\\"height\\\":44,\\\"right\\\":637,\\\"bottom\\\":1671},\\\"clientWidth\\\":313,\\\"scrollWidth\\\":313,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"\\\",\\\"rect\\\":{\\\"left\\\":322,\\\"top\\\":1683,\\\"width\\\":189,\\\"height\\\":44,\\\"right\\\":511,\\\"bottom\\\":1727},\\\"clientWidth\\\":187,\\\"scrollWidth\\\":187,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"\\\",\\\"rect\\\":{\\\"left\\\":309,\\\"top\\\":1436,\\\"width\\\":187,\\\"height\\\":44,\\\"right\\\":496,\\\"bottom\\\":1480},\\\"clientWidth\\\":185,\\\"scrollWidth\\\":185,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"\\\",\\\"rect\\\":{\\\"left\\\":504,\\\"top\\\":1436,\\\"width\\\":174,\\\"height\\\":44,\\\"right\\\":678,\\\"bottom\\\":1480},\\\"clientWidth\\\":172,\\\"scrollWidth\\\":172,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"\\\",\\\"rect\\\":{\\\"left\\\":686,\\\"top\\\":1436,\\\"width\\\":229,\\\"height\\\":44,\\\"right\\\":915,\\\"bottom\\\":1480},\\\"clientWidth\\\":227,\\\"scrollWidth\\\":227,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"\\\",\\\"rect\\\":{\\\"left\\\":309,\\\"top\\\":1488,\\\"width\\\":221,\\\"height\\\":44,\\\"right\\\":530,\\\"bottom\\\":1532},\\\"clientWidth\\\":219,\\\"scrollWidth\\\":219,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"\\\",\\\"rect\\\":{\\\"left\\\":309,\\\"top\\\":1580,\\\"width\\\":667,\\\"height\\\":44,\\\"right\\\":976,\\\"bottom\\\":1624},\\\"clientWidth\\\":665,\\\"scrollWidth\\\":665,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"\\\",\\\"rect\\\":{\\\"left\\\":313,\\\"top\\\":1664,\\\"width\\\":55,\\\"height\\\":44,\\\"right\\\":368,\\\"bottom\\\":1708},\\\"clientWidth\\\":53,\\\"scrollWidth\\\":53,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"\\\",\\\"rect\\\":{\\\"left\\\":330,\\\"top\\\":3091,\\\"width\\\":90,\\\"height\\\":36,\\\"right\\\":420,\\\"bottom\\\":3127},\\\"clientWidth\\\":88,\\\"scrollWidth\\\":88,\\\"clientHeight\\\":34,\\\"scrollHeight\\\":34},{\\\"id\\\":\\\"\\\",\\\"rect\\\":{\\\"left\\\":422,\\\"top\\\":3091,\\\"width\\\":92,\\\"height\\\":36,\\\"right\\\":514,\\\"bottom\\\":3127},\\\"clientWidth\\\":90,\\\"scrollWidth\\\":90,\\\"clientHeight\\\":34,\\\"scrollHeight\\\":34},{\\\"id\\\":\\\"\\\",\\\"rect\\\":{\\\"left\\\":516,\\\"top\\\":3091,\\\"width\\\":85,\\\"height\\\":36,\\\"right\\\":601,\\\"bottom\\\":3127},\\\"clientWidth\\\":83,\\\"scrollWidth\\\":83,\\\"clientHeight\\\":34,\\\"scrollHeight\\\":34},{\\\"id\\\":\\\"\\\",\\\"rect\\\":{\\\"left\\\":326,\\\"top\\\":3405,\\\"width\\\":633,\\\"height\\\":44,\\\"right\\\":959,\\\"bottom\\\":3449},\\\"clientWidth\\\":633,\\\"scrollWidth\\\":633,\\\"clientHeight\\\":44,\\\"scrollHeight\\\":44},{\\\"id\\\":\\\"\\\",\\\"rect\\\":{\\\"left\\\":327,\\\"top\\\":3478,\\\"width\\\":49,\\\"height\\\":44,\\\"right\\\":376,\\\"bottom\\\":3522},\\\"clientWidth\\\":47,\\\"scrollWidth\\\":47,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"\\\",\\\"rect\\\":{\\\"left\\\":380,\\\"top\\\":3478,\\\"width\\\":49,\\\"height\\\":44,\\\"right\\\":429,\\\"bottom\\\":3522},\\\"clientWidth\\\":47,\\\"scrollWidth\\\":47,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"\\\",\\\"rect\\\":{\\\"left\\\":433,\\\"top\\\":3478,\\\"width\\\":49,\\\"height\\\":44,\\\"right\\\":482,\\\"bottom\\\":3522},\\\"clientWidth\\\":47,\\\"scrollWidth\\\":47,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"\\\",\\\"rect\\\":{\\\"left\\\":486,\\\"top\\\":3478,\\\"width\\\":49,\\\"height\\\":44,\\\"right\\\":535,\\\"bottom\\\":3522},\\\"clientWidth\\\":47,\\\"scrollWidth\\\":47,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"\\\",\\\"rect\\\":{\\\"left\\\":327,\\\"top\\\":3562,\\\"width\\\":308,\\\"height\\\":44,\\\"right\\\":635,\\\"bottom\\\":3606},\\\"clientWidth\\\":306,\\\"scrollWidth\\\":306,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"\\\",\\\"rect\\\":{\\\"left\\\":651,\\\"top\\\":3562,\\\"width\\\":308,\\\"height\\\":44,\\\"right\\\":958,\\\"bottom\\\":3606},\\\"clientWidth\\\":306,\\\"scrollWidth\\\":306,\\\"clientHeight\\\":42,\\\"sc"
+      }
+    },
+    {
+      "index": 15,
+      "opcode": "screenshot",
+      "context": "default",
+      "elapsedMs": 114.57020000000011,
+      "value": {
+        "eventId": "658d94fb-87af-4aca-aeda-5cb845425f77",
+        "context": "default",
+        "targetId": "D8BE5554C959535A915C961E8C28121B",
+        "file": "before-desktop.png",
+        "bytes": 149099,
+        "sha256": "5273e70006d4a574ad3bc16df9dca20367fc424608ac63a75cd6412b7479b6da"
+      }
+    },
+    {
+      "index": 16,
+      "opcode": "viewport",
+      "context": "default",
+      "elapsedMs": 44.67520000000013,
+      "value": {
+        "width": 834,
+        "height": 1112,
+        "deviceScaleFactor": 1,
+        "mobile": true
+      }
+    },
+    {
+      "index": 17,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 19.167399999999816,
+      "value": true
+    },
+    {
+      "index": 18,
+      "opcode": "eval",
+      "context": "default",
+      "elapsedMs": 17.551500000000033,
+      "value": {
+        "reset": true,
+        "scrollableAncestors": []
+      }
+    },
+    {
+      "index": 19,
+      "opcode": "eval",
+      "context": "default",
+      "elapsedMs": 3.293999999999869,
+      "value": {
+        "surfaceId": "RBL.LAY.004",
+        "surfaceFound": true,
+        "rootSelector": ".industry-workbench",
+        "rootFound": true,
+        "rootVisible": true,
+        "markerFound": false,
+        "untaggedCount": 63,
+        "controls": [
+          {
+            "id": "",
+            "kind": "button",
+            "label": "Industry worksheets Roofing, duct material and quantity classification",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "select",
+            "label": "Worksheet",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "input",
+            "label": "Plane name",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "input",
+            "label": "Horizontal plan area (m²)",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "input",
+            "label": "Pitch from horizontal (degrees)",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "input",
+            "label": "Area reference",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "input",
+            "label": "Pitch reference",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "button",
+            "label": "Add opening to plane 1",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "button",
+            "label": "Remove plane 1",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "button",
+            "label": "Add roof plane",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "button",
+            "label": "Calculate draft roof areas",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "input",
+            "label": "Source page index (0-based)",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "select",
+            "label": "Evidence class",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "input",
+            "label": "Reference for this evidence",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "button",
+            "label": "Bind to current project source",
+            "visible": true,
+            "disabled": true
+          },
+          {
+            "id": "",
+            "kind": "button",
+            "label": "Roof sheet coverage",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "input",
+            "label": "Developed roof width across sheets (m)",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "input",
+            "label": "Developed roof run along sheets (m)",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "input",
+            "label": "Effective sheet cover after side lap (m)",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "input",
+            "label": "Ordered length of each sheet (m)",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "input",
+            "label": "End lap between courses (m; enter 0 if none)",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "input",
+            "label": "Roof dimension reference",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "input",
+            "label": "Sheet and lap supplier / specification reference",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "button",
+            "label": "Calculate draft sheet coverage",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "button",
+            "label": "3D Axonometric Wireframe",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "button",
+            "label": "2D Unfolded Flat Patterns",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "button",
+            "label": "Stock Nesting & Cut List (ROOF-04)",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "button",
+            "label": "Flashings & Fixings (ROOF-05/06)",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "select",
+            "label": "Roof Model Preset:",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "spinbutton",
+            "label": "Pitch:°",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "button",
+            "label": "Roof preset",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "button",
+            "label": "Sample cuts",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "button",
+            "label": "Manual list",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "button",
+            "label": "Cutting & cost settings 3.6 / 4.2 / 4.8 / 6.0 m stock · 5 mm kerf",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "button",
+            "label": "3.6 m",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "button",
+            "label": "4.2 m",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "button",
+            "label": "4.8 m",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "button",
+            "label": "6.0 m",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "spinbutton",
+            "label": "Blade kerf (mm)",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "spinbutton",
+            "label": "Reusable minimum (m)",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "spinbutton",
+            "label": "Stock cost ($/m)",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "spinbutton",
+            "label": "Salvage credit ($/m)",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "button",
+            "label": "Grouped",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "button",
+            "label": "Every sheet",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "input",
+            "label": "Search sheets and cuts",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "select",
+            "label": "Filter offcuts",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "button",
+            "label": "Show cuts for 40 matching sheets",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "button",
+            "label": "Show cuts for 2 matching sheets",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "button",
+            "label": "Show cuts for 2 matching sheets",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "button",
+            "label": "Show cuts for 2 matching sheets",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "button",
+            "label": "Show cuts for 2 matching sheets",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "button",
+            "label": "Show cuts for sheet #49",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "button",
+            "label": "Show cuts for sheet #50",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "button",
+            "label": "Show cuts for sheet #51",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "button",
+            "label": "Previous schedule page",
+            "visible": true,
+            "disabled": true
+          },
+          {
+            "id": "",
+            "kind": "button",
+            "label": "Next schedule page",
+            "visible": true,
+            "disabled": true
+          },
+          {
+            "id": "",
+            "kind": "button",
+            "label": "Download Sealed Deliverable (.json)",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "button",
+            "label": "Export CSV Transmittal",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "button",
+            "label": "Copy JSON Package",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "select",
+            "label": "AS 4055 Wind Classification",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "select",
+            "label": "Batten Substrate & Screw Profile",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "spinbutton",
+            "label": "Standard Flashing Unit Length (m)",
+            "visible": true,
+            "disabled": false
+          },
+          {
+            "id": "",
+            "kind": "button",
+            "label": "Simulate tamper",
+            "visible": true,
+            "disabled": false
+          }
+        ]
+      }
+    },
+    {
+      "index": 20,
+      "opcode": "eval",
+      "context": "default",
+      "elapsedMs": 1.3463999999999032,
+      "value": {
+        "truncated": true,
+        "preview": "{\"truncated\":true,\"preview\":\"{\\\"surfaceId\\\":\\\"RBL.LAY.004\\\",\\\"surfaceFound\\\":true,\\\"surfaceClipped\\\":false,\\\"viewportWidth\\\":834,\\\"viewportHeight\\\":1112,\\\"documentWidth\\\":834,\\\"horizontalOverflow\\\":false,\\\"rootFound\\\":true,\\\"rootVisible\\\":true,\\\"rootRect\\\":{\\\"left\\\":24,\\\"top\\\":192,\\\"width\\\":786,\\\"height\\\":5632,\\\"right\\\":810,\\\"bottom\\\":5823},\\\"panelVisible\\\":false,\\\"panelRect\\\":null,\\\"rootScroll\\\":{\\\"clientWidth\\\":784,\\\"scrollWidth\\\":784,\\\"clientHeight\\\":5630,\\\"scrollHeight\\\":5630},\\\"controls\\\":[{\\\"id\\\":\\\"\\\",\\\"rect\\\":{\\\"left\\\":25,\\\"top\\\":193,\\\"width\\\":784,\\\"height\\\":65,\\\"right\\\":809,\\\"bottom\\\":257},\\\"clientWidth\\\":784,\\\"scrollWidth\\\":784,\\\"clientHeight\\\":65,\\\"scrollHeight\\\":65},{\\\"id\\\":\\\"\\\",\\\"rect\\\":{\\\"left\\\":41,\\\"top\\\":297,\\\"width\\\":360,\\\"height\\\":44,\\\"right\\\":401,\\\"bottom\\\":341},\\\"clientWidth\\\":358,\\\"scrollWidth\\\":358,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"\\\",\\\"rect\\\":{\\\"left\\\":67,\\\"top\\\":487,\\\"width\\\":700,\\\"height\\\":44,\\\"right\\\":767,\\\"bottom\\\":531},\\\"clientWidth\\\":698,\\\"scrollWidth\\\":698,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"\\\",\\\"rect\\\":{\\\"left\\\":67,\\\"top\\\":566,\\\"width\\\":700,\\\"height\\\":44,\\\"right\\\":767,\\\"bottom\\\":610},\\\"clientWidth\\\":698,\\\"scrollWidth\\\":698,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"\\\",\\\"rect\\\":{\\\"left\\\":67,\\\"top\\\":646,\\\"width\\\":700,\\\"height\\\":44,\\\"right\\\":767,\\\"bottom\\\":690},\\\"clientWidth\\\":698,\\\"scrollWidth\\\":698,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"\\\",\\\"rect\\\":{\\\"left\\\":67,\\\"top\\\":725,\\\"width\\\":700,\\\"height\\\":44,\\\"right\\\":767,\\\"bottom\\\":769},\\\"clientWidth\\\":698,\\\"scrollWidth\\\":698,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"\\\",\\\"rect\\\":{\\\"left\\\":67,\\\"top\\\":804,\\\"width\\\":700,\\\"height\\\":44,\\\"right\\\":767,\\\"bottom\\\":848},\\\"clientWidth\\\":698,\\\"scrollWidth\\\":698,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"\\\",\\\"rect\\\":{\\\"left\\\":80,\\\"top\\\":920,\\\"width\\\":150,\\\"height\\\":44,\\\"right\\\":230,\\\"bottom\\\":964},\\\"clientWidth\\\":148,\\\"scrollWidth\\\":148,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"\\\",\\\"rect\\\":{\\\"left\\\":67,\\\"top\\\":989,\\\"width\\\":113,\\\"height\\\":44,\\\"right\\\":180,\\\"bottom\\\":1033},\\\"clientWidth\\\":111,\\\"scrollWidth\\\":111,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"\\\",\\\"rect\\\":{\\\"left\\\":54,\\\"top\\\":1058,\\\"width\\\":105,\\\"height\\\":44,\\\"right\\\":159,\\\"bottom\\\":1102},\\\"clientWidth\\\":103,\\\"scrollWidth\\\":103,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"\\\",\\\"rect\\\":{\\\"left\\\":167,\\\"top\\\":1058,\\\"width\\\":162,\\\"height\\\":44,\\\"right\\\":329,\\\"bottom\\\":1102},\\\"clientWidth\\\":160,\\\"scrollWidth\\\":160,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"\\\",\\\"rect\\\":{\\\"left\\\":54,\\\"top\\\":1210,\\\"width\\\":726,\\\"height\\\":44,\\\"right\\\":780,\\\"bottom\\\":1254},\\\"clientWidth\\\":724,\\\"scrollWidth\\\":724,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"\\\",\\\"rect\\\":{\\\"left\\\":54,\\\"top\\\":1289,\\\"width\\\":726,\\\"height\\\":44,\\\"right\\\":780,\\\"bottom\\\":1333},\\\"clientWidth\\\":724,\\\"scrollWidth\\\":724,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"\\\",\\\"rect\\\":{\\\"left\\\":54,\\\"top\\\":1368,\\\"width\\\":726,\\\"height\\\":44,\\\"right\\\":780,\\\"bottom\\\":1412},\\\"clientWidth\\\":724,\\\"scrollWidth\\\":724,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"\\\",\\\"rect\\\":{\\\"left\\\":54,\\\"top\\\":1424,\\\"width\\\":186,\\\"height\\\":44,\\\"right\\\":240,\\\"bottom\\\":1468},\\\"clientWidth\\\":184,\\\"scrollWidth\\\":184,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"\\\",\\\"rect\\\":{\\\"left\\\":41,\\\"top\\\":1523,\\\"width\\\":752,\\\"height\\\":17,\\\"right\\\":793,\\\"bottom\\\":1541},\\\"clientWidth\\\":752,\\\"scrollWidth\\\":752,\\\"clientHeight\\\":17,\\\"scrollHeight\\\":17},{\\\"id\\\":\\\"\\\",\\\"rect\\\":{\\\"left\\\":54,\\\"top\\\":1630,\\\"width\\\":726,\\\"height\\\":44,\\\"right\\\":780,\\\"bottom\\\":1674},\\\"clientWidth\\\":724,\\\"scrollWidth\\\":724,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"\\\",\\\"rect\\\":{\\\"left\\\":54,\\\"top\\\":1709,\\\"width\\\":726,\\\"height\\\":44,\\\"right\\\":780,\\\"bottom\\\":1753},\\\"clientWidth\\\":724,\\\"scrollWidth\\\":724,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"\\\",\\\"rect\\\":{\\\"left\\\":54,\\\"top\\\":1788,\\\"width\\\":726,\\\"height\\\":44,\\\"right\\\":780,\\\"bottom\\\":1832},\\\"clientWidth\\\":724,\\\"scrollWidth\\\":724,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"\\\",\\\"rect\\\":{\\\"left\\\":54,\\\"top\\\":1868,\\\"width\\\":726,\\\"height\\\":44,\\\"right\\\":780,\\\"bottom\\\":1912},\\\"clientWidth\\\":724,\\\"scrollWidth\\\":724,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"\\\",\\\"rect\\\":{\\\"left\\\":54,\\\"top\\\":1947,\\\"width\\\":726,\\\"height\\\":44,\\\"right\\\":780,\\\"bottom\\\":1991},\\\"clientWidth\\\":724,\\\"scrollWidth\\\":724,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"\\\",\\\"rect\\\":{\\\"left\\\":54,\\\"top\\\":2026,\\\"width\\\":726,\\\"height\\\":44,\\\"right\\\":780,\\\"bottom\\\":2070},\\\"clientWidth\\\":724,\\\"scrollWidth\\\":724,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"\\\",\\\"rect\\\":{\\\"left\\\":54,\\\"top\\\":2106,\\\"width\\\":726,\\\"height\\\":44,\\\"right\\\":780,\\\"bottom\\\":2150},\\\"clientWidth\\\":724,\\\"scrollWidth\\\":724,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"\\\",\\\"rect\\\":{\\\"left\\\":54,\\\"top\\\":2162,\\\"width\\\":189,\\\"height\\\":44,\\\"right\\\":243,\\\"bottom\\\":2206},\\\"clientWidth\\\":187,\\\"scrollWidth\\\":187,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"\\\",\\\"rect\\\":{\\\"left\\\":41,\\\"top\\\":1657,\\\"width\\\":187,\\\"height\\\":44,\\\"right\\\":228,\\\"bottom\\\":1701},\\\"clientWidth\\\":185,\\\"scrollWidth\\\":185,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"\\\",\\\"rect\\\":{\\\"left\\\":236,\\\"top\\\":1657,\\\"width\\\":174,\\\"height\\\":44,\\\"right\\\":410,\\\"bottom\\\":1701},\\\"clientWidth\\\":172,\\\"scrollWidth\\\":172,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"\\\",\\\"rect\\\":{\\\"left\\\":418,\\\"top\\\":1657,\\\"width\\\":229,\\\"height\\\":44,\\\"right\\\":647,\\\"bottom\\\":1701},\\\"clientWidth\\\":227,\\\"scrollWidth\\\":227,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"\\\",\\\"rect\\\":{\\\"left\\\":41,\\\"top\\\":1709,\\\"width\\\":221,\\\"height\\\":44,\\\"right\\\":262,\\\"bottom\\\":1753},\\\"clientWidth\\\":219,\\\"scrollWidth\\\":219,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"\\\",\\\"rect\\\":{\\\"left\\\":41,\\\"top\\\":1801,\\\"width\\\":752,\\\"height\\\":44,\\\"right\\\":793,\\\"bottom\\\":1845},\\\"clientWidth\\\":750,\\\"scrollWidth\\\":750,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"\\\",\\\"rect\\\":{\\\"left\\\":45,\\\"top\\\":1885,\\\"width\\\":55,\\\"height\\\":44,\\\"right\\\":100,\\\"bottom\\\":1929},\\\"clientWidth\\\":53,\\\"scrollWidth\\\":53,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"\\\",\\\"rect\\\":{\\\"left\\\":70,\\\"top\\\":3131,\\\"width\\\":90,\\\"height\\\":36,\\\"right\\\":160,\\\"bottom\\\":3167},\\\"clientWidth\\\":88,\\\"scrollWidth\\\":88,\\\"clientHeight\\\":34,\\\"scrollHeight\\\":34},{\\\"id\\\":\\\"\\\",\\\"rect\\\":{\\\"left\\\":162,\\\"top\\\":3131,\\\"width\\\":92,\\\"height\\\":36,\\\"right\\\":254,\\\"bottom\\\":3167},\\\"clientWidth\\\":90,\\\"scrollWidth\\\":90,\\\"clientHeight\\\":34,\\\"scrollHeight\\\":34},{\\\"id\\\":\\\"\\\",\\\"rect\\\":{\\\"left\\\":256,\\\"top\\\":3131,\\\"width\\\":85,\\\"height\\\":36,\\\"right\\\":341,\\\"bottom\\\":3167},\\\"clientWidth\\\":83,\\\"scrollWidth\\\":83,\\\"clientHeight\\\":34,\\\"scrollHeight\\\":34},{\\\"id\\\":\\\"\\\",\\\"rect\\\":{\\\"left\\\":66,\\\"top\\\":3436,\\\"width\\\":702,\\\"height\\\":44,\\\"right\\\":768,\\\"bottom\\\":3480},\\\"clientWidth\\\":702,\\\"scrollWidth\\\":702,\\\"clientHeight\\\":44,\\\"scrollHeight\\\":44},{\\\"id\\\":\\\"\\\",\\\"rect\\\":{\\\"left\\\":67,\\\"top\\\":3509,\\\"width\\\":49,\\\"height\\\":44,\\\"right\\\":116,\\\"bottom\\\":3553},\\\"clientWidth\\\":47,\\\"scrollWidth\\\":47,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"\\\",\\\"rect\\\":{\\\"left\\\":120,\\\"top\\\":3509,\\\"width\\\":49,\\\"height\\\":44,\\\"right\\\":169,\\\"bottom\\\":3553},\\\"clientWidth\\\":47,\\\"scrollWidth\\\":47,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"\\\",\\\"rect\\\":{\\\"left\\\":173,\\\"top\\\":3509,\\\"width\\\":49,\\\"height\\\":44,\\\"right\\\":222,\\\"bottom\\\":3553},\\\"clientWidth\\\":47,\\\"scrollWidth\\\":47,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"\\\",\\\"rect\\\":{\\\"left\\\":226,\\\"top\\\":3509,\\\"width\\\":49,\\\"height\\\":44,\\\"right\\\":275,\\\"bottom\\\":3553},\\\"clientWidth\\\":47,\\\"scrollWidth\\\":47,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"\\\",\\\"rect\\\":{\\\"left\\\":67,\\\"top\\\":3593,\\\"width\\\":342,\\\"height\\\":44,\\\"right\\\":409,\\\"bottom\\\":3637},\\\"clientWidth\\\":340,\\\"scrollWidth\\\":340,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"\\\",\\\"rect\\\":{\\\"left\\\":425,\\\"top\\\":3593,\\\"width\\\":342,\\\"height\\\":44,\\\"right\\\":767,\\\"bottom\\\":3637},\\\"clientWidth\\\":340,\\\"scrollWidth\\\":340,\\\"clientHeight\\\":42,\\\"scrollHeight\\\":42},{\\\"id\\\":\\\"\\\""
+      }
+    },
+    {
+      "index": 21,
+      "opcode": "screenshot",
+      "context": "default",
+      "elapsedMs": 70.49479999999994,
+      "value": {
+        "eventId": "3038fd2b-73c0-4a31-b43d-4b7d96944e30",
+        "context": "default",
+        "targetId": "D8BE5554C959535A915C961E8C28121B",
+        "file": "before-tablet.png",
+        "bytes": 60924,
+        "sha256": "a082bc490da9b15596700bd7819c6de3471fcf7c9667ce61e5a767b3b74aba1c"
+      }
+    },
+    {
+      "index": 22,
+      "opcode": "errors",
+      "context": "default",
+      "elapsedMs": 0.012999999999919964,
+      "value": {
+        "count": 0
+      }
+    }
+  ],
+  "limitations": [
+    "Browser-level CDP is host authority and is never delegated to untrusted workers.",
+    "This runner proves the supplied loopback scenario only; it does not claim deployment or live-device verification."
+  ]
+}

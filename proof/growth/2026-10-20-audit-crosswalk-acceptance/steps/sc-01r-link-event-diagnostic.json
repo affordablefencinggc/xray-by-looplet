@@ -1,0 +1,8 @@
+[
+ ["context","diag"],
+ ["navigate","diag","{{ORIGIN}}/industry-coverage/index.html"],
+ ["wait","diag","document.readyState==='complete'&&document.querySelectorAll('.audit-alignment tbody tr').length===59"],
+ ["click-selector","diag",".audit-alignment details summary",1],
+ ["eval","diag","(()=>{const scripts=[...document.scripts].map(x=>x.textContent);const s=scripts.find(x=>x.includes('document.addEventListener(\\'click\\''))||'';const i=s.indexOf('document.addEventListener(\\'click\\'');const row=[...document.querySelectorAll('.audit-alignment tbody tr')].find(r=>r.querySelector('th')?.textContent.includes('AF-06'));const a=[...row.querySelectorAll('a')].find(x=>x.getAttribute('href')==='#requirement-D-09');const probe={matches:a.matches('.audit-alignment a[href^=\\\"#requirement-\\\"]'),closest:!!a.closest('.audit-alignment a[href^=\\\"#requirement-\\\"]'),selector:s.slice(i,i+240),before:document.querySelectorAll('.requirement:not(.hidden)').length};document.addEventListener('click',e=>window.__clickdiag={target:e.target?.tagName, href:e.target?.getAttribute?.('href'), prevented:e.defaultPrevented, closest:!!e.target?.closest?.('.audit-alignment a[href^=\\\"#requirement-\\\"]')},{once:true});a.click();return {probe,after:window.__clickdiag,hash:location.hash,visible:document.querySelectorAll('.requirement:not(.hidden)').length,results:document.getElementById('results').textContent}})()"],
+ ["errors"]
+]

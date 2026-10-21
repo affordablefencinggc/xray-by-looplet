@@ -1,0 +1,56 @@
+(node:35912) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+Error: aborted
+    at abortIncoming (node:_http_server:911:17)
+    ... 2 lines matching cause stack trace ...
+    at TCP.<anonymous> (node:net:355:12) {
+  cause: Error: aborted
+      at abortIncoming (node:_http_server:911:17)
+      at socketOnClose (node:_http_server:904:3)
+      at Socket.emit (node:events:521:24)
+      at TCP.<anonymous> (node:net:355:12) {
+    code: 'ECONNRESET'
+  },
+  status: 500,
+  statusText: undefined,
+  headers: undefined,
+  data: undefined,
+  body: undefined,
+  unhandled: true
+}
+Error: aborted
+    at abortIncoming (node:_http_server:911:17)
+    ... 2 lines matching cause stack trace ...
+    at TCP.<anonymous> (node:net:355:12) {
+  cause: Error: aborted
+      at abortIncoming (node:_http_server:911:17)
+      at socketOnClose (node:_http_server:904:3)
+      at Socket.emit (node:events:521:24)
+      at TCP.<anonymous> (node:net:355:12) {
+    code: 'ECONNRESET'
+  },
+  status: 500,
+  statusText: undefined,
+  headers: undefined,
+  data: undefined,
+  body: undefined,
+  unhandled: true
+}
+node:events:487
+      throw er; // Unhandled 'error' event
+      ^
+
+Error: read EPIPE
+    at TTY.onStreamRead (node:internal/stream_base_commons:216:20)
+Emitted 'error' event on Interface instance at:
+    at ReadStream.onerror (node:internal/readline/interface:259:10)
+    at ReadStream.emit (node:events:509:28)
+    at emitErrorNT (node:internal/streams/destroy:170:8)
+    at emitErrorCloseNT (node:internal/streams/destroy:129:3)
+    at process.processTicksAndRejections (node:internal/process/task_queues:90:21) {
+  errno: -4047,
+  code: 'EPIPE',
+  syscall: 'read'
+}
+
+Node.js v24.19.0

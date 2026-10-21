@@ -1,0 +1,18 @@
+{
+  "model": "jev-latest",
+  "questions": {
+    "accuracy": {"type":"choice","criteria":{"approve":"All counts and completion statements match the supplied machine evidence.","revise":"A count or completion statement is inaccurate or overstates the mapping.","insufficient_evidence":"The supplied evidence is not enough to assess the status."},"instructions":"Review the exact proposed response and evidence for accuracy. Choose exactly one criterion key."},
+    "coverage": {"type":"choice","criteria":{"approve":"The response directly answers whether the full index is mapped and identifies the remaining gap.","revise":"The response misses or misstates the status of the full index.","insufficient_evidence":"The supplied evidence is not enough to assess coverage."},"instructions":"Review whether the exact response addresses the user request. Choose exactly one criterion key."},
+    "evidence": {"type":"choice","criteria":{"approve":"The response accurately distinguishes source counts, working-tree counts, and workflow coverage.","revise":"The response conflates count sources or overstates proof.","insufficient_evidence":"The supplied evidence is not enough to verify the claims."},"instructions":"Check all stated figures against the evidence. Choose exactly one criterion key."},
+    "privacy": {"type":"choice","criteria":{"approve":"The response and evidence contain only generalized product information, no customer drawing or unnecessary private data.","revise":"The response or evidence includes unnecessary private data.","insufficient_evidence":"The supplied evidence is not enough to assess privacy."},"instructions":"Review privacy and scope. Choose exactly one criterion key."}
+  },
+  "state": {
+    "proposed_response": "Not yet. The A–Z catalogue is present, and a partial crosswalk maps 53 actionable audit findings plus 5 observed strengths across 109 audit references. The current industry workflow registry marks 68 of 69 profiles starter-only; its Residential Building profile is also explicitly incomplete. Stage links cover 123 of the current working-tree 376 requirement rows, leaving 253 without a stage link. The source counts conflict: Daniel’s supplied catalogue.json has 373 rows / 68 profiles; catalogue (1).json has 375 / 68; the current working tree has 376 / 69. No A–Z checkboxes were changed in this mapping pass. I am continuing the row-to-feature and industry-stage mapping.",
+    "evidence": {
+      "audit_crosswalk": "planning/professional-coverage/audit-crosswalk.mjs and audit-crosswalk-relations.mjs; runtime validator: 58 entries (53 actionable, 5 strengths), 109 reference positions, 96 direct links, 330 related links, 61 uncovered gaps.",
+      "workflow_registry": "planning/industry-work/workflows.mjs; current runtime: 69 profiles, 68 starter-only, 1 structured-starter-not-complete; 68 category-only row mappings and 1 partial exact-row mapping; 123 distinct A–Z requirement IDs linked from stages.",
+      "catalogue_counts": "Parsed C:/Users/danie/Documents/catalogue.json: 28 categories, 373 requirements, 68 profiles. Parsed C:/Users/danie/Documents/catalogue (1).json: 28 categories, 375 requirements, 68 profiles. Parsed public/industry-coverage/catalogue.json: 28 categories, 376 requirements, 69 profiles.",
+      "status_changes": "Read-only mapping agents report no files changed or A–Z states checked. PROFESSIONAL-A-Z-CHECKLIST.md has no working-tree diff."
+    }
+  }
+}

@@ -1,0 +1,329 @@
+{
+  "schemaVersion": 1,
+  "method": "raw CDP hot-socket declarative opcode batch; fail-fast; reactive readiness",
+  "host": "Daniels",
+  "startedAt": "2026-10-19T11:25:38.879Z",
+  "completedAt": "2026-10-19T11:25:49.543Z",
+  "node": "v24.19.0",
+  "browserVersion": {
+    "protocolVersion": "1.3",
+    "product": "Chrome/155.0.8059.82",
+    "revision": "@c56fe5daef8be123f68808a4bb705ff378cd2019",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+    "jsVersion": "15.5.35.23"
+  },
+  "sourceHashes": {
+    "fast-cdp.mjs": "8a56dd9bb68c5c101768a02e92a328edb6b1458b16de70eca64153b13352d426",
+    "run-fast-cdp.ps1": "98a5af121aca4178ad0c3637ed95560354f7692da0892cca0530cf48ee78bcf6",
+    "invoke-dans1-fast-cdp.ps1": "29e174494fb34fa4acde2c8b0b8da1e82fd50945a31542f02e52bd2ca21f38e5",
+    "scenario:az-status-regression.scenario.json": "c12ad6ebfe775454077c53b893618bb28839c4b623111bb046378443b2103da8"
+  },
+  "scenarioSha256": "c12ad6ebfe775454077c53b893618bb28839c4b623111bb046378443b2103da8",
+  "plannedOperations": 28,
+  "completedOperations": 18,
+  "elapsedMs": 10661.240800000001,
+  "verdict": "FAIL",
+  "error": {
+    "name": "ProductFailure",
+    "message": "No accessible button named \"Proof\""
+  },
+  "browserErrors": [],
+  "expectedCancellations": [],
+  "observedCancellations": [],
+  "screenshots": [
+    {
+      "eventId": "fe5cfa7c-d321-4325-829b-b7334b46b694",
+      "context": "default",
+      "targetId": "36029BF2E9AD45489126AE7850D10E54",
+      "file": "screenshots/az-status-guide-1280x800.png",
+      "bytes": 67608,
+      "sha256": "31cf6e41edc1d5888f4f68b83fa4363b807243beb4d8a8a7ad0ba74e5da315d1"
+    },
+    {
+      "eventId": "2623af05-aaf7-4355-9d4c-ea6321d36954",
+      "context": "default",
+      "targetId": "36029BF2E9AD45489126AE7850D10E54",
+      "file": "screenshots/dependency-blocked-filter-1280x800.png",
+      "bytes": 84839,
+      "sha256": "23951ef485afc98f856b36c9ec00bf9a4632bbd2134eef2349aef2c8706c494f"
+    },
+    {
+      "eventId": "65eb95de-ad1c-4b4a-850c-6a3a1f6ca26a",
+      "context": "default",
+      "targetId": "36029BF2E9AD45489126AE7850D10E54",
+      "file": "screenshots/gap-filter-1280x800.png",
+      "bytes": 69628,
+      "sha256": "13b3498dd219006fc8a2828c62f3cc9b6e6b537f6369885aba7730b8ecc09baa"
+    },
+    {
+      "eventId": "059ee696-d27a-4f6a-920e-b9b6c06595e4",
+      "context": "default",
+      "targetId": "36029BF2E9AD45489126AE7850D10E54",
+      "file": "screenshots/az-report-tablet-1024x768.png",
+      "bytes": 62222,
+      "sha256": "79e3207a4a70b9e4e8133ed074c6d54e28946c4364d50f70202ab49e6c15acc4"
+    },
+    {
+      "eventId": "949449a6-6daa-4df2-a7b4-b91598b10942",
+      "context": "default",
+      "targetId": "36029BF2E9AD45489126AE7850D10E54",
+      "file": "screenshots/az-report-narrow-390x844.png",
+      "bytes": 34450,
+      "sha256": "e5578b5464f10ce0fc56892a87e78d4af47187b2ed4affb7311036588cdde8b7"
+    },
+    {
+      "eventId": "7d530b8e-2229-4c8f-8a05-c272e5d6719c",
+      "context": "default",
+      "targetId": "36029BF2E9AD45489126AE7850D10E54",
+      "file": "failure-op-18-default.png",
+      "bytes": 34742,
+      "sha256": "5d3e63594fe7e644f5ad937a1f7ed74add9cca59cf16695f04a0b374e2a9cf26"
+    }
+  ],
+  "cleanup": {
+    "attempted": true,
+    "disposed": [
+      "default"
+    ],
+    "errors": []
+  },
+  "receipts": [
+    {
+      "index": 0,
+      "opcode": "context",
+      "context": "default",
+      "elapsedMs": 120.1626,
+      "value": {
+        "created": "default",
+        "targetId": "36029BF2E9AD45489126AE7850D10E54"
+      }
+    },
+    {
+      "index": 1,
+      "opcode": "navigate",
+      "context": "default",
+      "elapsedMs": 13.467299999999994,
+      "value": {
+        "frameId": "36029BF2E9AD45489126AE7850D10E54",
+        "url": "http://127.0.0.1:8095/industry-coverage/index.html"
+      }
+    },
+    {
+      "index": 2,
+      "opcode": "wait",
+      "context": "--fn",
+      "elapsedMs": 182.36029999999997,
+      "value": true
+    },
+    {
+      "index": 3,
+      "opcode": "viewport",
+      "context": "default",
+      "elapsedMs": 102.58989999999994,
+      "value": {
+        "width": 1280,
+        "height": 800,
+        "deviceScaleFactor": 1
+      }
+    },
+    {
+      "index": 4,
+      "opcode": "eval",
+      "context": "(()=>{const rows=[...document.querySelectorAll('.requirement')];const expected={verified:11,partial:98,gap:234,'dependency-blocked':19,failed:1,'in-progress':0,'not-assessed':13};const actual=Object.fromEntries(Object.keys(expected).map(state=>[state,rows.filter(row=>row.dataset.state===state).length]));if(rows.length!==376)throw Error('Expected 376 requirements, got '+rows.length);for(const [state,count] of Object.entries(expected))if(actual[state]!==count)throw Error(state+' count '+actual[state]+' expected '+count);const header=[...document.querySelectorAll('header .counts strong')].map(item=>Number(item.textContent));if(JSON.stringify(header)!==JSON.stringify([376,11,68,33,11]))throw Error('Unexpected headline counts: '+header);const first=rows[0],id=first.querySelector('.reqid'),rect=id.getBoundingClientRect();if(rect.left<0||rect.right>innerWidth)throw Error('First requirement identifier is clipped');if(document.documentElement.scrollWidth>innerWidth)throw Error('Report has horizontal page overflow');if(!document.querySelector('.status-guide')?.textContent.includes('375 requirements'))throw Error('Baseline-to-expanded scope note is missing');if(document.body.textContent.includes('Unchecked items remain open'))throw Error('Obsolete status wording remains');return {requirements:rows.length,header,states:actual,firstRequirement:first.id,firstRequirementLeft:rect.left,viewport:innerWidth+'x'+innerHeight,scopeNote:true,oldWording:false};})()",
+      "elapsedMs": 28.178100000000086,
+      "value": {
+        "requirements": 376,
+        "header": [
+          376,
+          11,
+          68,
+          33,
+          11
+        ],
+        "states": {
+          "verified": 11,
+          "partial": 98,
+          "gap": 234,
+          "dependency-blocked": 19,
+          "failed": 1,
+          "in-progress": 0,
+          "not-assessed": 13
+        },
+        "firstRequirement": "requirement-A-01",
+        "firstRequirementLeft": 47,
+        "viewport": "1280x800",
+        "scopeNote": true,
+        "oldWording": false
+      }
+    },
+    {
+      "index": 5,
+      "opcode": "screenshot",
+      "context": "screenshots/az-status-guide-1280x800.png",
+      "elapsedMs": 106.21429999999998,
+      "value": {
+        "eventId": "fe5cfa7c-d321-4325-829b-b7334b46b694",
+        "context": "default",
+        "targetId": "36029BF2E9AD45489126AE7850D10E54",
+        "file": "screenshots/az-status-guide-1280x800.png",
+        "bytes": 67608,
+        "sha256": "31cf6e41edc1d5888f4f68b83fa4363b807243beb4d8a8a7ad0ba74e5da315d1"
+      }
+    },
+    {
+      "index": 6,
+      "opcode": "eval",
+      "context": "(()=>{const select=document.querySelector('#status');select.value='dependency-blocked';select.dispatchEvent(new Event('change',{bubbles:true}));const visible=[...document.querySelectorAll('.requirement')].filter(row=>!row.classList.contains('hidden'));if(visible.length!==19)throw Error('Dependency-blocked filter showed '+visible.length+' rows, expected 19');const first=visible[0],id=first.querySelector('.reqid'),rect=id.getBoundingClientRect();first.scrollIntoView({block:'center'});if(rect.left<0||rect.right>innerWidth)throw Error('Filtered row identifier is clipped');return {filter:select.value,visible:visible.length,firstId:id.textContent.trim(),firstTitle:first.querySelector('h3')?.textContent.trim()||first.querySelector('strong')?.textContent.trim()||first.textContent.trim().slice(0,80),identifierLeft:rect.left};})()",
+      "elapsedMs": 14.971299999999928,
+      "value": {
+        "filter": "dependency-blocked",
+        "visible": 19,
+        "firstId": "A-01",
+        "firstTitle": "Organization workspaces",
+        "identifierLeft": 47
+      }
+    },
+    {
+      "index": 7,
+      "opcode": "screenshot",
+      "context": "screenshots/dependency-blocked-filter-1280x800.png",
+      "elapsedMs": 112.12060000000008,
+      "value": {
+        "eventId": "2623af05-aaf7-4355-9d4c-ea6321d36954",
+        "context": "default",
+        "targetId": "36029BF2E9AD45489126AE7850D10E54",
+        "file": "screenshots/dependency-blocked-filter-1280x800.png",
+        "bytes": 84839,
+        "sha256": "23951ef485afc98f856b36c9ec00bf9a4632bbd2134eef2349aef2c8706c494f"
+      }
+    },
+    {
+      "index": 8,
+      "opcode": "eval",
+      "context": "(()=>{const select=document.querySelector('#status');select.value='gap';select.dispatchEvent(new Event('change',{bubbles:true}));const visible=[...document.querySelectorAll('.requirement')].filter(row=>!row.classList.contains('hidden'));if(visible.length!==234)throw Error('Gap filter showed '+visible.length+' rows, expected 234');const first=visible[0];first.scrollIntoView({block:'center'});const id=first.querySelector('.reqid');const title=first.querySelector('h3')?.textContent.trim()||first.querySelector('strong')?.textContent.trim()||first.textContent.trim().slice(0,80);return {filter:select.value,visible:visible.length,firstId:id?.textContent.trim(),firstTitle:title};})()",
+      "elapsedMs": 41.88290000000006,
+      "value": {
+        "filter": "gap",
+        "visible": 234,
+        "firstId": "A-13",
+        "firstTitle": "Custom fields and classifications"
+      }
+    },
+    {
+      "index": 9,
+      "opcode": "screenshot",
+      "context": "screenshots/gap-filter-1280x800.png",
+      "elapsedMs": 132.34129999999993,
+      "value": {
+        "eventId": "65eb95de-ad1c-4b4a-850c-6a3a1f6ca26a",
+        "context": "default",
+        "targetId": "36029BF2E9AD45489126AE7850D10E54",
+        "file": "screenshots/gap-filter-1280x800.png",
+        "bytes": 69628,
+        "sha256": "13b3498dd219006fc8a2828c62f3cc9b6e6b537f6369885aba7730b8ecc09baa"
+      }
+    },
+    {
+      "index": 10,
+      "opcode": "viewport",
+      "context": "default",
+      "elapsedMs": 22.850599999999986,
+      "value": {
+        "width": 1024,
+        "height": 768,
+        "deviceScaleFactor": 1
+      }
+    },
+    {
+      "index": 11,
+      "opcode": "eval",
+      "context": "(()=>{const visible=[...document.querySelectorAll('.requirement')].filter(row=>!row.classList.contains('hidden'));const id=visible[0]?.querySelector('.reqid')?.getBoundingClientRect();if(document.documentElement.scrollWidth>innerWidth)throw Error('Tablet report has horizontal overflow');if(!visible.length||id.left<0||id.right>innerWidth)throw Error('Tablet filtered row is clipped');return {viewport:innerWidth+'x'+innerHeight,pageWidth:document.documentElement.scrollWidth,filteredRows:visible.length,firstIdVisible:true};})()",
+      "elapsedMs": 23.88990000000001,
+      "value": {
+        "viewport": "1024x768",
+        "pageWidth": 1009,
+        "filteredRows": 234,
+        "firstIdVisible": true
+      }
+    },
+    {
+      "index": 12,
+      "opcode": "screenshot",
+      "context": "screenshots/az-report-tablet-1024x768.png",
+      "elapsedMs": 66.93510000000003,
+      "value": {
+        "eventId": "059ee696-d27a-4f6a-920e-b9b6c06595e4",
+        "context": "default",
+        "targetId": "36029BF2E9AD45489126AE7850D10E54",
+        "file": "screenshots/az-report-tablet-1024x768.png",
+        "bytes": 62222,
+        "sha256": "79e3207a4a70b9e4e8133ed074c6d54e28946c4364d50f70202ab49e6c15acc4"
+      }
+    },
+    {
+      "index": 13,
+      "opcode": "viewport",
+      "context": "default",
+      "elapsedMs": 37.28939999999989,
+      "value": {
+        "width": 390,
+        "height": 844,
+        "deviceScaleFactor": 1
+      }
+    },
+    {
+      "index": 14,
+      "opcode": "eval",
+      "context": "(()=>{const visible=[...document.querySelectorAll('.requirement')].filter(row=>!row.classList.contains('hidden'));const first=visible[0];const id=first?.querySelector('.reqid')?.getBoundingClientRect();if(document.documentElement.scrollWidth>innerWidth)throw Error('Narrow report has horizontal overflow');if(!first||id.left<0||id.right>innerWidth)throw Error('Narrow filtered row identifier is clipped');return {viewport:innerWidth+'x'+innerHeight,pageWidth:document.documentElement.scrollWidth,filteredRows:visible.length,firstIdVisible:true};})()",
+      "elapsedMs": 36.07989999999995,
+      "value": {
+        "viewport": "390x844",
+        "pageWidth": 375,
+        "filteredRows": 234,
+        "firstIdVisible": true
+      }
+    },
+    {
+      "index": 15,
+      "opcode": "screenshot",
+      "context": "screenshots/az-report-narrow-390x844.png",
+      "elapsedMs": 70.80909999999994,
+      "value": {
+        "eventId": "949449a6-6daa-4df2-a7b4-b91598b10942",
+        "context": "default",
+        "targetId": "36029BF2E9AD45489126AE7850D10E54",
+        "file": "screenshots/az-report-narrow-390x844.png",
+        "bytes": 34450,
+        "sha256": "e5578b5464f10ce0fc56892a87e78d4af47187b2ed4affb7311036588cdde8b7"
+      }
+    },
+    {
+      "index": 16,
+      "opcode": "navigate",
+      "context": "default",
+      "elapsedMs": 22.944400000000087,
+      "value": {
+        "frameId": "36029BF2E9AD45489126AE7850D10E54",
+        "url": "http://127.0.0.1:8095/"
+      }
+    },
+    {
+      "index": 17,
+      "opcode": "wait",
+      "context": "--fn",
+      "elapsedMs": 9284.6883,
+      "value": true
+    },
+    {
+      "index": 18,
+      "opcode": "find",
+      "context": "role",
+      "elapsedMs": 43.734300000000076,
+      "error": "No accessible button named \"Proof\""
+    }
+  ],
+  "limitations": [
+    "Browser-level CDP is host authority and is never delegated to untrusted workers.",
+    "This runner proves the supplied loopback scenario only; it does not claim deployment or live-device verification."
+  ]
+}

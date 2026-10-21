@@ -1,0 +1,82 @@
+▶ TakeoffItemsView
+  ✔ tells a new user what to do first (5.7137ms)
+  ✔ shows each item with its sheet breakdown, total and quantity with waste (2.8673ms)
+  ✔ shows the creation origin of each quantity and keeps missing legacy origins explicit (2.7295ms)
+  ✔ offers only exact-source model parts and labels the operator link separately from quantity origin (2.1064ms)
+  ✔ asks the user to open Model before linking when the matching model is unavailable (1.6349ms)
+  ✔ keeps a saved model link visibly stale when its exact source is no longer active (1.6298ms)
+  ✔ does not call a saved model link current when source identity cannot be verified (3.1664ms)
+  ✔ offers a measurement only the items that can take it (2.1413ms)
+  ✔ marks the selected item and says what is still unassigned (2.2458ms)
+  ✔ shows an uncountable measurement with its reason rather than a number (2.1638ms)
+  ✔ shows a refused edit as an alert with its reason (1.668ms)
+  ✔ offers a page-and-region source link only for verified measurement sources (2.1587ms)
+  ✔ marks a source as unavailable instead of offering a stale navigation action (3.0859ms)
+  ✔ counts are whole numbers and the add button needs a name (2.0298ms)
+  ✔ keeps the summary download and adds a separate evidence export (1.929ms)
+  ✔ escapes item names rather than injecting them (1.2843ms)
+✔ TakeoffItemsView (39.5423ms)
+▶ item definitions
+  ✔ adds trimmed, typed items with an allowance (0.5474ms)
+  ✔ refuses empty names, duplicates in any case, bad kinds and bad waste (0.3877ms)
+  ✔ renames within the uniqueness rule and blocks changing kind while measurements are assigned (0.2459ms)
+  ✔ removing an item drops its assignments and only its assignments (0.5478ms)
+✔ item definitions (2.3394ms)
+▶ assignment rules
+  ✔ only lets a measurement go to an item of the same kind (0.2595ms)
+  ✔ reassigning replaces, and null unassigns (0.1245ms)
+  ✔ refuses an item that no longer exists (0.1009ms)
+✔ assignment rules (0.617ms)
+▶ totals from real measurements
+  ✔ lists runs, sketches and gates with the authority the studio uses (10.8859ms)
+  ✔ keeps old measurement origin absent instead of relabeling it as manual (1.6044ms)
+  ✔ recomputes runs from current points and linked gate widths, withholding stale persisted lengths (4.7545ms)
+  ✔ excludes stored and recalculated sample measurements from takeoff totals and CSV (3.7939ms)
+  ✔ recomputes a sketch from its points rather than trusting the stored value (1.0271ms)
+  ✔ does not calculate a sketch or run with calibration from another active drawing (1.4594ms)
+  ✔ withholds run and sketch quantities from an inferred locked calibration (1.3043ms)
+  ✔ withholds run and sketch quantities when a scale-only calibration transform changes (1.2538ms)
+  ✔ withholds quantities when selected calibration scale metadata or transformed evidence drifts (3.6827ms)
+  ✔ withholds a run quantity and gate count when the linked gate belongs to another source revision (1.4535ms)
+  ✔ withholds a run quantity when a linked gate belongs to a different source sheet (1.446ms)
+  ✔ withholds both run and gate after the same document ID is reused for changed bytes (1.4894ms)
+  ✔ withholds imported drawing quantities while the matching source bytes are not open (1.2193ms)
+  ✔ an unclassified area is listed with its reason and counts for nothing (1.3585ms)
+  ✔ totals an item across sheets with each sheet's own scale, applies the allowance, and keeps unassigned work visible (5.8985ms)
+  ✔ rounds a count up to whole units after the allowance (0.6108ms)
+  ✔ an assigned measurement that cannot be counted is reported and never added (1.0477ms)
+  ✔ an assignment to a deleted item is treated as unassigned, not lost (0.4906ms)
+✔ totals from real measurements (45.4323ms)
+▶ source-bound model-part associations
+  ✔ stores an operator link on the exact active project and source without changing the measured quantity (1.7ms)
+  ✔ rejects a part from another project, source revision, or missing measurement (0.9828ms)
+  ✔ refreshes the same part link in place and permits its removal (1.395ms)
+  ✔ fails closed while the source write is stale (0.9098ms)
+✔ source-bound model-part associations (5.0972ms)
+▶ store actions
+  ✔ records items and assignments in the job with a revision event, and the job still validates (1.4837ms)
+  ✔ a refused edit changes nothing and says why (0.871ms)
+  ✔ removing a measurement leaves no stale assignment after the next assignment (3.4409ms)
+  ✔ pruneAssignments keeps what another drawing's workspace still owns (0.9877ms)
+✔ store actions (6.9357ms)
+▶ csv export
+  ✔ writes sheet rows, an item total and the unassigned remainder (0.1173ms)
+  ✔ defuses names that a spreadsheet would run as a formula (0.1078ms)
+  ✔ adds measurement evidence without changing the summary export (0.7228ms)
+✔ csv export (1.0177ms)
+▶ takeoff model-part association status
+  ✔ accepts only an exact, currently verified model and part (0.5173ms)
+  ✔ never reports a link current when the active source is unverified (0.0921ms)
+  ✔ marks an association from another project or drawing revision stale (0.0805ms)
+  ✔ requires the matching model snapshot to be loaded and the linked part to exist (0.0782ms)
+  ✔ exports a part ID only while the exact active source and model are verified (0.6874ms)
+  ✔ omits stale links when a measurement has both current and obsolete model references (0.1141ms)
+✔ takeoff model-part association status (2.3192ms)
+ℹ tests 58
+ℹ suites 8
+ℹ pass 58
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 381.5734

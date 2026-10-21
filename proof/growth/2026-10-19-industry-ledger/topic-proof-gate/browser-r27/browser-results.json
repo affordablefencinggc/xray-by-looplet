@@ -1,0 +1,155 @@
+{
+  "schemaVersion": 1,
+  "method": "raw CDP hot-socket declarative opcode batch; fail-fast; reactive readiness",
+  "host": "Daniels",
+  "startedAt": "2026-10-19T14:23:46.552Z",
+  "completedAt": "2026-10-19T14:23:47.077Z",
+  "node": "v24.19.0",
+  "browserVersion": {
+    "protocolVersion": "1.3",
+    "product": "Chrome/155.0.8059.82",
+    "revision": "@c56fe5daef8be123f68808a4bb705ff378cd2019",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+    "jsVersion": "15.5.35.23"
+  },
+  "sourceHashes": {
+    "fast-cdp.mjs": "8a56dd9bb68c5c101768a02e92a328edb6b1458b16de70eca64153b13352d426",
+    "run-fast-cdp.ps1": "98a5af121aca4178ad0c3637ed95560354f7692da0892cca0530cf48ee78bcf6",
+    "invoke-dans1-fast-cdp.ps1": "29e174494fb34fa4acde2c8b0b8da1e82fd50945a31542f02e52bd2ca21f38e5",
+    "scenario:diagnose-rbl-j14-r1.json": "29fb06877a3f7a9cf3d48999b84d3732667531498960dfc9d5eb87b6cd8c55cf"
+  },
+  "scenarioSha256": "29fb06877a3f7a9cf3d48999b84d3732667531498960dfc9d5eb87b6cd8c55cf",
+  "plannedOperations": 7,
+  "completedOperations": 7,
+  "elapsedMs": 524.7265,
+  "verdict": "PASS",
+  "error": null,
+  "browserErrors": [],
+  "expectedCancellations": [],
+  "observedCancellations": [],
+  "screenshots": [
+    {
+      "eventId": "36c79f3c-5bdc-4be1-8a44-3a900827e3ff",
+      "context": "default",
+      "targetId": "F6EDFC38F8401E3FE8ADB77AA9B29A9E",
+      "file": "diagnose-rbl-j14.png",
+      "bytes": 130544,
+      "sha256": "9b547e8878f5194fcae2dbefe37d3eca2c12a643532f1d91f02169243aa33995"
+    }
+  ],
+  "cleanup": {
+    "attempted": true,
+    "disposed": [
+      "default"
+    ],
+    "errors": []
+  },
+  "receipts": [
+    {
+      "index": 0,
+      "opcode": "context",
+      "context": "default",
+      "elapsedMs": 69.83810000000001,
+      "value": {
+        "created": "default",
+        "targetId": "F6EDFC38F8401E3FE8ADB77AA9B29A9E"
+      }
+    },
+    {
+      "index": 1,
+      "opcode": "viewport",
+      "context": "default",
+      "elapsedMs": 2.3584000000000174,
+      "value": {
+        "width": 1600,
+        "height": 1000,
+        "deviceScaleFactor": 1
+      }
+    },
+    {
+      "index": 2,
+      "opcode": "navigate",
+      "context": "default",
+      "elapsedMs": 8.322699999999998,
+      "value": {
+        "frameId": "F6EDFC38F8401E3FE8ADB77AA9B29A9E",
+        "url": "http://127.0.0.1:8083/industry-coverage/index.html"
+      }
+    },
+    {
+      "index": 3,
+      "opcode": "wait",
+      "context": "default",
+      "elapsedMs": 23.75710000000001,
+      "value": true
+    },
+    {
+      "index": 4,
+      "opcode": "eval",
+      "context": "default",
+      "elapsedMs": 220.61280000000002,
+      "value": {
+        "selectedIndustry": "IND-69",
+        "profileAlias": "IND-69",
+        "topicOpen": true,
+        "trace": [
+          {
+            "id": "F-05",
+            "href": "#requirement-F-05",
+            "hash": "#requirement-F-05",
+            "targetId": "requirement-F-05",
+            "hidden": false,
+            "top": 518.9375,
+            "bottom": 626.578125
+          },
+          {
+            "id": "F-06",
+            "href": "#requirement-F-06",
+            "hash": "#requirement-F-06",
+            "targetId": "requirement-F-06",
+            "hidden": false,
+            "top": 144.578125,
+            "bottom": 252.21875
+          },
+          {
+            "id": "J-14",
+            "href": "#requirement-J-14",
+            "hash": "#requirement-J-14",
+            "targetId": "requirement-J-14",
+            "hidden": false,
+            "top": 144.59375,
+            "bottom": 320.984375
+          }
+        ],
+        "clicks": 5
+      }
+    },
+    {
+      "index": 5,
+      "opcode": "screenshot",
+      "context": "default",
+      "elapsedMs": 121.53340000000003,
+      "value": {
+        "eventId": "36c79f3c-5bdc-4be1-8a44-3a900827e3ff",
+        "context": "default",
+        "targetId": "F6EDFC38F8401E3FE8ADB77AA9B29A9E",
+        "file": "diagnose-rbl-j14.png",
+        "bytes": 130544,
+        "sha256": "9b547e8878f5194fcae2dbefe37d3eca2c12a643532f1d91f02169243aa33995"
+      }
+    },
+    {
+      "index": 6,
+      "opcode": "errors",
+      "context": "default",
+      "elapsedMs": 0.021299999999996544,
+      "value": {
+        "count": 0
+      }
+    }
+  ],
+  "limitations": [
+    "Browser-level CDP is host authority and is never delegated to untrusted workers.",
+    "This runner proves the supplied loopback scenario only; it does not claim deployment or live-device verification."
+  ]
+}

@@ -1,0 +1,36 @@
+[
+  [
+    "context",
+    "main"
+  ],
+  [
+    "navigate",
+    "main",
+    "http://127.0.0.1:8083/"
+  ],
+  [
+    "wait",
+    "main",
+    "!!document.querySelector('[data-hydration-status=\"ready\"]')",
+    "30000"
+  ],
+  [
+    "viewport",
+    "main",
+    "1440",
+    "900"
+  ],
+  [
+    "eval",
+    "main",
+    "JSON.stringify({ title: document.title, text: document.body.innerText.slice(0, 1600), buttons: [...document.querySelectorAll('button')].map((button) => ({ text: (button.innerText || button.textContent || '').trim(), aria: button.getAttribute('aria-label'), title: button.title })).filter((item) => item.text || item.aria || item.title).slice(0, 60) })"
+  ],
+  [
+    "screenshot",
+    "main",
+    "initial-desktop.png"
+  ],
+  [
+    "errors"
+  ]
+]
