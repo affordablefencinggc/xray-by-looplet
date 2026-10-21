@@ -9,46 +9,43 @@ import { readRegister, weakest } from './validate.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 
-test('register parses all 375 rows with the states the register itself reports', () => {
+// Independent count straight from the register text, so the parser is checked against the
+// register itself and no tally is pinned that must be edited on every tick.
+function countFromRegisterText() {
+  const md = readFileSync(join(here, "..", "..", "PROFESSIONAL-A-Z-CHECKLIST.md"), "utf8");
+  const tally = {};
+  let rows = 0;
+  for (const line of md.split('\n')) {
+    const head = line.match(/^- \[([ x])\] \*\*([A-Z]{1,2}-\d{2}) /);
+    if (!head) continue;
+    const state = line.match(/State: ([a-z-]+)/)?.[1];
+    assert.ok(state, head[2] + " has no State:");
+    rows += 1;
+    tally[state] = (tally[state] || 0) + 1;
+  }
+  return { rows, tally };
+}
+
+test("register parses every row with the states the register itself reports", () => {
   const rows = readRegister();
   // 364 original + 11 merged 2026-09-11 (SO x5, PH x3, D-15, E-15, T-15).
   assert.equal(rows.size, 375);
+  const independent = countFromRegisterText();
+  assert.equal(independent.rows, 375);
   const tally = {};
   for (const r of rows.values()) tally[r.state] = (tally[r.state] || 0) + 1;
-  assert.deepEqual(tally, {
-    verified: 5,
-    partial: 100,
-    gap: 250,
-    'dependency-blocked': 19,
-    failed: 1,
-  });
-  assert.equal(rows.get('D-02').title, 'Evidence removed', 'privacy-redacted rows still count without restoring their text');
-  assert.equal(rows.get('D-02').checked, false);
-  assert.equal(rows.get('D-09').checked, true);
+  assert.deepEqual(tally, independent.tally);
 });
 
-test('the current reviewed checklist state is read without dropping redacted rows', () => {
+test("a row is checked exactly when its state is verified", () => {
   const rows = readRegister();
-  const tally = {};
-  for (const r of rows.values()) tally[r.state] = (tally[r.state] || 0) + 1;
-  assert.equal(tally.verified, 5);
-  assert.equal(tally.partial, 100);
-  assert.equal(tally.gap, 250);
-  assert.equal(tally['dependency-blocked'], 19);
-  assert.equal(tally.failed, 1);
-  // Spot-check rows whose reviewed states were expensive to earn.
-  assert.equal(rows.get('B-10').state, 'verified');
-  assert.equal(rows.get('Q-14').state, 'partial');
-  assert.equal(rows.get('Z-12').state, 'partial');
-  assert.equal(rows.get('D-14').state, 'gap');
-  // Redacted drawing-management rows remain open until their proof is rebuilt.
-  assert.equal(rows.get('D-07').state, 'gap');
-  assert.equal(rows.get('D-13').state, 'gap');
-  // Verified 2026-10-18: the exact A–Z criterion is proven with synthetic issues.
-  assert.equal(rows.get('D-09').state, 'verified');
-  assert.equal(rows.get('D-09').checked, true);
-  assert.equal(rows.get('D-15').state, 'gap');
-  assert.equal(rows.get('SO-01').state, 'partial');
+  for (const r of rows.values()) {
+    assert.equal(r.checked, r.state === "verified", r.id + " is " + r.state + " but checked=" + r.checked);
+  }
+  // Rows that were expensive to earn must not regress.
+  assert.equal(rows.get("B-10").state, "verified");
+  assert.equal(rows.get("D-09").state, "verified");
+  assert.equal(rows.get("D-09").checked, true);
 });
 
 test('weakest takes the least-ready state, not the most-ready', () => {
@@ -62,6 +59,10 @@ test('weakest takes the least-ready state, not the most-ready', () => {
   assert.equal(weakest(['A-01', 'A-02'], rows), 'partial');
   assert.equal(weakest(['A-01', 'A-02', 'A-04'], rows), 'dependency-blocked');
   assert.equal(weakest(['A-01', 'A-03'], rows), 'gap');
+  // A planned row (slice proposed, nothing built) is never stronger than a partial one.
+  rows.set('A-05', { state: 'planned' });
+  assert.equal(weakest(['A-02', 'A-05'], rows), 'planned');
+  assert.equal(weakest(['A-03', 'A-05'], rows), 'gap');
   assert.equal(weakest(['A-99'], rows), 'unknown');
 });
 
@@ -163,11 +164,18 @@ test('every spec requirement resolves to a real register row', () => {
   }
 });
 
-test('no spec claims a verified task', () => {
+test("a task is verified only when computed from verified rows and no blocker", () => {
+  // A spec may never author availability (the validator rejects that). A task can still
+  // compute as verified, but only when every required row is verified and nothing blocks it.
   const { report } = run();
+  const rows = readRegister();
   for (const spec of report) {
     for (const t of spec.tasks) {
-      assert.notEqual(t.state, 'verified', `${spec.file} ${t.id} claims verified`);
+      if (t.state !== "verified") continue;
+      assert.equal(t.blockedBy, null, spec.file + " " + t.id + " is verified but has a blocker");
+      for (const id of t.requires) {
+        assert.equal(rows.get(id).state, "verified", spec.file + " " + t.id + " is verified but " + id + " is " + rows.get(id).state);
+      }
     }
   }
 });

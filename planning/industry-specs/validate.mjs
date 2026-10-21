@@ -10,7 +10,7 @@ const repo = join(here, '..', '..');
 const REGISTER = join(repo, 'PROFESSIONAL-A-Z-CHECKLIST.md');
 
 // Weakest wins. A task is only as available as its least-ready requirement.
-const ORDER = ['gap', 'failed', 'dependency-blocked', 'in-progress', 'partial', 'verified'];
+const ORDER = ['gap', 'planned', 'failed', 'dependency-blocked', 'in-progress', 'partial', 'verified'];
 const rank = (s) => {
   const i = ORDER.indexOf(s);
   if (i < 0) throw new Error(`unknown state: ${s}`);
@@ -24,7 +24,7 @@ export function readRegister(path = REGISTER) {
   // Keep privacy-redacted rows in the register count too. Older checklist
   // rows may retain only `** State: gap`; reviewed rows include acceptance text
   // after an em dash. Both forms still carry the row ID and reviewed state.
-  const re = /^- \[([ x])\] \*\*([A-Z]{1,2}-\d{2}) ([^*]+)\*\*(?: — [^\n]*?)?\s*State: (verified|partial|gap|dependency-blocked|failed|in-progress|not-assessed)/gm;
+  const re = /^- \[([ x])\] \*\*([A-Z]{1,2}-\d{2}) ([^*]+)\*\*(?: [—-] [^\n]*?)?\s*State: (verified|partial|gap|planned|dependency-blocked|failed|in-progress|not-assessed)/gm;
   const rows = new Map();
   let m;
   while ((m = re.exec(md))) {
