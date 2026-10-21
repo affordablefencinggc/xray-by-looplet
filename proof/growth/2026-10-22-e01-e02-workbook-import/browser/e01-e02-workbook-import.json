@@ -1,0 +1,203 @@
+{
+  "schema": "xray.e01-e02.workbook-import/v1",
+  "baseUrl": "http://127.0.0.1:8080/",
+  "startedAt": "2026-10-21T23:42:55.747Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "valid.xlsx": {
+      "sha256": "72574803ec96c49e59ae4229af435cf099db6b4fc9886b5b4717d6be71af96ce",
+      "bytes": 9502,
+      "synthetic": true
+    },
+    "formula.xlsx": {
+      "sha256": "1a85400d50dc46db25417d0a8d6c808d2f2fb1f3747838929602619704f39885",
+      "bytes": 8840,
+      "synthetic": true
+    },
+    "row-errors.xlsx": {
+      "sha256": "482aa7ce302fe746749ea69c8742ccb4f3102a766bc6fc37e2ed294b71ee219c",
+      "bytes": 8866,
+      "synthetic": true
+    },
+    "rates.xlsm": {
+      "sha256": "e8b35476d2bd55232509d060f0e3b56737376d1848289eea711e974396ef2311",
+      "bytes": 7,
+      "synthetic": true
+    },
+    "rates.xls": {
+      "sha256": "c0d2a8c0e4c4874399a7a787f8a40eb7416f9935c8f14f58f947f4e2291cb477",
+      "bytes": 12,
+      "synthetic": true
+    },
+    "oversize.csv": {
+      "sha256": "16a429a1e5162fcf59e3079724763e9afafcef1e2c7f862571e9267b3d959113",
+      "bytes": 2097153,
+      "synthetic": true
+    },
+    "macro.xlsx": {
+      "sha256": "f0f027f7c06ee2975595178db4a25c420adb9e998f411dabc540eae5553555d2",
+      "bytes": 5935,
+      "synthetic": true
+    },
+    "truncated.xlsx": {
+      "sha256": "27e226d9206c80db6001163193dd84865b328d9495db57640efa25943829b90d",
+      "bytes": 8803,
+      "synthetic": true
+    }
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "jobId": "job-69471021-de65-45ef-a891-24e7d87ddc54",
+      "refusals": [
+        "xlsm",
+        "xls",
+        "oversize",
+        "macro",
+        "truncated"
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "jobId": "job-bb5986b2-88b8-45b0-bcc0-b83825c42ff5",
+      "refusals": [
+        "xlsm",
+        "xls",
+        "oversize",
+        "macro",
+        "truncated"
+      ],
+      "browserErrors": []
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "a macro-enabled .xlsm file is refused with the supported-format message; nothing to review",
+      "file": "runs/desktop-1280x800/01-xlsm-refused.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 134004,
+      "sha256": "6bd93980f984bcc9a60dd082ee470a6fa204d3162f6bc7a87c1497d61cb48a08"
+    },
+    {
+      "kind": "a mapped formula cell is blocked with its cell address even though it has a cached value; Review import is disabled",
+      "file": "runs/desktop-1280x800/02-mapped-formula-blocked.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 119098,
+      "sha256": "fa627c7e7e8e9409453d6cd5ac4c58f5741cbee4d2c01b2b9d49965539c0bbfe"
+    },
+    {
+      "kind": "row-level errors name the physical rows with a missing unit, a non-numeric rate and a negative rate; nothing is saved",
+      "file": "runs/desktop-1280x800/03-row-errors-named.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 117584,
+      "sha256": "f749b5cd7184f6c6153e87bc32af446350feb73bc48e8a24ffb66d277ac0902c"
+    },
+    {
+      "kind": "the review names the worksheet and heading row, 2 rates; nothing is saved until Save reviewed price book",
+      "file": "runs/desktop-1280x800/04-review-before-saving.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 130049,
+      "sha256": "298dd61f9e8c3b23af0e1000109b2fa48e429c274e77a604ec37745ce76b5c52"
+    },
+    {
+      "kind": "the saved workbook price book is in the library after a reload with its source hash, worksheet and rows intact",
+      "file": "runs/desktop-1280x800/05-saved-after-reload.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 120328,
+      "sha256": "9f7ec3156d3bd740274a4c481059112e911dc6b0e29834bdbd909dacb2604d88"
+    },
+    {
+      "kind": "a macro-enabled .xlsm file is refused with the supported-format message; nothing to review",
+      "file": "runs/tablet-834x1112/01-xlsm-refused.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 105282,
+      "sha256": "f2a3851e14082f7ff0d10fe7237d43cc5d24e85adaa21b408accbeb3f8821177"
+    },
+    {
+      "kind": "a mapped formula cell is blocked with its cell address even though it has a cached value; Review import is disabled",
+      "file": "runs/tablet-834x1112/02-mapped-formula-blocked.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 80591,
+      "sha256": "5eb77915f5ccd9b3ab577dce22348e5a8755c096c0ce724e9faa59098395cdb5"
+    },
+    {
+      "kind": "row-level errors name the physical rows with a missing unit, a non-numeric rate and a negative rate; nothing is saved",
+      "file": "runs/tablet-834x1112/03-row-errors-named.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 83404,
+      "sha256": "a76b346adcae3f2ab34dc29a7164da0a293f6558aed95eb0b943d0672b4b4fb5"
+    },
+    {
+      "kind": "the review names the worksheet and heading row, 2 rates; nothing is saved until Save reviewed price book",
+      "file": "runs/tablet-834x1112/04-review-before-saving.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 105012,
+      "sha256": "929e37cf451a2ab9c58b61eaf86c4d578e134f1e3b63848e452f13665a3bcdd1"
+    },
+    {
+      "kind": "the saved workbook price book is in the library after a reload with its source hash, worksheet and rows intact",
+      "file": "runs/tablet-834x1112/05-saved-after-reload.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 92355,
+      "sha256": "6afcb2e0bea0501376246417a9c0aa6a006c978b54d1a7f695570a5e142cd259"
+    }
+  ],
+  "browserErrors": [],
+  "result": "PASS",
+  "source": {
+    "commit": "d1727422de643cebeba216e156c8fe8545c34743",
+    "subject": "fix(t11): show the kept pack size again when an invalid one is refused",
+    "changes": ""
+  },
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "rowErrors": [
+    "Line 3: Supplier unit is required.",
+    "Line 4: Rate needs a non-negative decimal (up to 6 decimal places), with no currency symbol or thousands separators.",
+    "Line 5: Rate needs a non-negative decimal (up to 6 decimal places), with no currency symbol or thousands separators."
+  ],
+  "finishedAt": "2026-10-21T23:43:40.794Z"
+}

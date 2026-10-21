@@ -905,14 +905,20 @@
           "id": "E-01",
           "name": "Pricing workbook import",
           "acceptance": "XLSX/CSV sheets preview without executing spreadsheet formulas",
-          "state": "partial",
+          "state": "verified",
           "delivery": "open",
-          "evidence": [],
-          "code": [
-            "src/studio/pricing/priceWorkbook.ts"
+          "evidence": [
+            "proof/growth/2026-10-22-e01-e02-workbook-import/steps/E-01.md"
           ],
-          "checked": false,
-          "assessmentText": "State: partial (assessed 2026-09-10). Verified in the 2026-09-07 acceptance addendum in this file for bounded XLSX and CSV preview with no spreadsheet formula execution: a mapped formula is refused despite a cached value, malformed input is preserved, and reload passes in the declared browser and Windows scenarios (`src/studio/pricing/priceWorkbook.ts`). Remaining: a 2 MiB source and 20 MiB expanded archive limit, no XLS, XLSM or encrypted files, and the rates used were QA fixtures rather than supplier quotations. [section 03]"
+          "code": [
+            "src/studio/pricing/priceWorkbook.ts",
+            "src/studio/pricing/priceWorkbook.test.ts",
+            "src/studio/pricing/priceWorkbookTable.ts",
+            "src/studio/pricing/priceBooks.ts",
+            "src/studio/pricing/PriceBookPanel.tsx"
+          ],
+          "checked": true,
+          "assessmentText": "State: verified (reviewed by Claude 2026-10-22, live dev browser on DANIELS; Jev review pending). The register's boundary for this row was proof across the real app and the stated limits. In the live development browser at desktop 1280x800 and tablet 834x1112 a generated synthetic workbook is read through the real file chooser: a mapped formula never becomes a rate even with a cached value, an unmapped note formula is counted and never used, the worksheet and heading row are chosen explicitly, the preview shows the physical worksheet rows, and unsafe files (a macro-enabled .xlsm, legacy .xls, a file over 2 MB, a workbook with a macro part, a truncated archive) are each refused with their reason before any price is read. Review precedes saving and the source file hash, worksheet and rows are kept across a reload. Code commit `021f3582`. Code: `src/studio/pricing/priceWorkbook.ts`; `src/studio/pricing/priceWorkbook.test.ts`; `src/studio/pricing/priceWorkbookTable.ts`; `src/studio/pricing/priceBooks.ts`; `src/studio/pricing/PriceBookPanel.tsx`. Proof: `proof/growth/2026-10-22-e01-e02-workbook-import/steps/E-01.md`. Earlier assessment (partial, 2026-09-10): Verified in the 2026-09-07 acceptance addendum in this file for bounded XLSX and CSV preview with no spreadsheet formula execution: a mapped formula is refused despite a cached value, malformed input is preserved, and reload passes in the declared browser and Windows scenarios (`src/studio/pricing/priceWorkbook.ts`). No production, native or customer-data claim. [section 03]"
         },
         {
           "id": "E-02",
@@ -9766,5 +9772,5 @@
       }
     ]
   },
-  "revision": "24b6855c9caefc6b"
+  "revision": "344c25df63bd6b08"
 }
