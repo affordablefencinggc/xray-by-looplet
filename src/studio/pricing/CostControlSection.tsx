@@ -1,0 +1,76 @@
+import { useMemo, useState } from "react";
+import { decideVariation, proposeVariation, reconcileCosts, recordCost, verifyReconciliation } from "./costControl.ts";
+import { priceBookError, type PriceBookLibrary } from "./priceBooks.ts";
+
+/** E-14: variations and cost-to-complete against a sealed issued quote. The quote itself is never edited. */
+export function CostControlSection({ library, disabled, onSave }: { library: PriceBookLibrary; disabled: boolean; onSave: (next: PriceBookLibrary, message: string) => Promise<boolean> }) {
+  const sealed = (library.issuedQuotes ?? []).filter(q => q.seal);
+  const [quoteId, setQuoteId] = useState(""), [currency, setCurrency] = useState(""), [error, setError] = useState("");
+  const [label, setLabel] = useState(""), [amount, setAmount] = useState(""), [reason, setReason] = useState(""), [source, setSource] = useState("");
+  const [costLabel, setCostLabel] = useState(""), [costAmount, setCostAmount] = useState(""), [costDate, setCostDate] = useState(""), [costSource, setCostSource] = useState("");
+  const [decidedBy, setDecidedBy] = useState(""), [decisionSource, setDecisionSource] = useState("");
+  const selected = sealed.find(q => q.issue.id === quoteId) ?? sealed.at(-1);
+  const currencies = selected?.seal?.composed.groups.map(g => g.currency) ?? [];
+  const activeCurrency = currency && currencies.includes(currency) ? currency : currencies.length === 1 ? currencies[0] : "";
+  const result = useMemo(() => {
+    if (!selected) return { r: null, message: "" };
+    try { return { r: reconcileCosts(library, selected.issue.id, activeCurrency || undefined), message: "" }; } catch (e) { return { r: null, message: priceBookError(e) }; }
+  }, [library, selected, activeCurrency]);
+  if (!sealed.length) return null;
+  const run = (next: () => PriceBookLibrary, message: string, after?: () => void) => {
+    try { void onSave(next(), message).then(ok => { if (ok) { setError(""); after?.(); } }); } catch (e) { setError(priceBookError(e)); }
+  };
+  const r = result.r;
+  return <div className="price-review" aria-label="Variations and cost to complete">
+    <h3>Variations and cost to complete</h3>
+    <p className="price-help">Measured against a sealed issued quote. Its frozen total is the original budget and the quote is never edited: a variation, its decision and each cost are new records that cite the quote's hash. Cost to complete = original budget + approved variations - cost to date. Proposed and rejected variations are shown and not counted. Every entry needs its source.</p>
+    <div className="price-actions">
+      <label>Quote to track<select aria-label="Quote to track" value={selected?.issue.id ?? ""} onChange={e => { setQuoteId(e.target.value); setCurrency(""); }}>{sealed.map(q => <option key={q.issue.id} value={q.issue.id}>{q.reference} | {q.seal!.revisionLabel}</option>)}</select></label>
+      {currencies.length > 1 && <label>Currency<select aria-label="Cost control currency" value={activeCurrency} onChange={e => setCurrency(e.target.value)}><option value="">Choose</option>{currencies.map(c => <option key={c} value={c}>{c}</option>)}</select></label>}
+    </div>
+    {result.message && <p role="status">{result.message}</p>}
+    {r && <>
+      <dl className="price-facts" data-reconciliation={r.quoteId}>
+        <div><dt>Original budget (sealed)</dt><dd>{r.currency} {r.original}</dd></div>
+        <div><dt>Approved variations</dt><dd>{r.approvedVariationsTotal}</dd></div>
+        <div><dt>Approved total</dt><dd><strong>{r.approvedTotal}</strong></dd></div>
+        <div><dt>Cost to date</dt><dd>{r.costToDate}</dd></div>
+        <div><dt>Cost to complete</dt><dd><strong>{r.costToComplete}</strong></dd></div>
+        <div><dt>Proposed (not counted)</dt><dd>{r.proposedTotal}</dd></div>
+        <div><dt>Rejected (not counted)</dt><dd>{r.rejectedTotal}</dd></div>
+      </dl>
+      <p className="price-help">Quote hash <code>{r.quoteSha256}</code>{verifyReconciliation(r) ? "" : " | DOES NOT RECONCILE"}</p>
+      {r.overrun && <p role="alert">Cost to date is above the approved total: the cost to complete is negative.</p>}
+      {r.variations.map(v => <article key={v.id} className="price-book-card" data-variation-status={v.status}>
+        <h3>{v.label}: {v.amount} ({v.status})</h3>
+        <p className="price-help">{v.reason} | source: {v.source}{v.decidedBy ? ` | decided by ${v.decidedBy} (${v.decisionSource})` : ""}</p>
+        {v.status === "proposed" && <div className="price-actions">
+          <label>Decided by<input aria-label={`Decided by for ${v.label}`} value={decidedBy} onChange={e => setDecidedBy(e.target.value)} /></label>
+          <label>Decision source<input aria-label={`Decision source for ${v.label}`} value={decisionSource} onChange={e => setDecisionSource(e.target.value)} /></label>
+          {(["approved", "rejected"] as const).map(decision => <button key={decision} className="pill" disabled={disabled || !decidedBy || !decisionSource}
+            onClick={() => run(() => decideVariation(library, r.quoteId, v.id, { decision, decidedBy, source: decisionSource }), `${v.label} ${decision}.`, () => { setDecisionSource(""); })}>{decision === "approved" ? "Approve" : "Reject"} {v.label}</button>)}
+        </div>}
+      </article>)}
+      {r.costs.map(c => <p key={c.id} data-cost={c.label}>{c.incurredOn} | {c.label}: {c.amount} | source: {c.source}</p>)}
+    </>}
+    <h3>Propose a variation</h3>
+    <div className="price-actions">
+      <label>Variation<input aria-label="Variation label" value={label} maxLength={200} onChange={e => setLabel(e.target.value)} /></label>
+      <label>Amount (negative for a credit)<input aria-label="Variation amount" inputMode="decimal" value={amount} onChange={e => setAmount(e.target.value)} /></label>
+      <label>Reason<input aria-label="Variation reason" value={reason} onChange={e => setReason(e.target.value)} /></label>
+      <label>Source<input aria-label="Variation source" value={source} onChange={e => setSource(e.target.value)} /></label>
+      <button className="pill primary" disabled={disabled || !selected || !label || !amount || !reason || !source || (currencies.length > 1 && !activeCurrency)}
+        onClick={() => run(() => proposeVariation(library, selected!.issue.id, { label, amount: amount.trim(), reason, source, currency: activeCurrency || undefined }), `Variation ${label} proposed.`, () => { setLabel(""); setAmount(""); setReason(""); setSource(""); })}>Propose variation</button>
+    </div>
+    <h3>Record a cost to date</h3>
+    <div className="price-actions">
+      <label>Cost<input aria-label="Cost label" value={costLabel} maxLength={200} onChange={e => setCostLabel(e.target.value)} /></label>
+      <label>Amount<input aria-label="Cost amount" inputMode="decimal" value={costAmount} onChange={e => setCostAmount(e.target.value)} /></label>
+      <label>Incurred on<input aria-label="Cost date" type="date" value={costDate} onChange={e => setCostDate(e.target.value)} /></label>
+      <label>Source (invoice, timesheet)<input aria-label="Cost source" value={costSource} onChange={e => setCostSource(e.target.value)} /></label>
+      <button className="pill primary" disabled={disabled || !selected || !costLabel || !costAmount || !costDate || !costSource || (currencies.length > 1 && !activeCurrency)}
+        onClick={() => run(() => recordCost(library, selected!.issue.id, { label: costLabel, amount: costAmount.trim(), incurredOn: costDate, source: costSource, currency: activeCurrency || undefined }), `Cost ${costLabel} recorded.`, () => { setCostLabel(""); setCostAmount(""); setCostSource(""); })}>Record cost</button>
+    </div>
+    {error && <p role="alert">{error}</p>}
+  </div>;
+}

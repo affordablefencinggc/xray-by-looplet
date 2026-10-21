@@ -106,6 +106,15 @@ export const comparisonQuoteSchema = z.object({ id: z.string().uuid(), supplier:
 export const supplierComparisonSchema = z.object({ id: z.string().uuid(), name: z.string().trim().min(1).max(120),
   specification: z.object({ description: z.string().trim().min(1).max(300), quantity: comparisonQuantity, unit: z.string().trim().min(1).max(40) }).strict(),
   createdAt: z.string().datetime(), quotes: z.array(comparisonQuoteSchema).max(20) }).strict();
+/** E-14: append-only cost-control events against a sealed issued quote. A variation never edits the quote; each event cites its hash. */
+const costMoney = z.string().regex(/^(?:0|[1-9]\d{0,11})(?:\.\d{1,2})?$/, "Enter an amount in dollars and cents.");
+const variationMoney = z.string().regex(/^-?(?:0|[1-9]\d{0,11})(?:\.\d{1,2})?$/, "Enter a signed amount in dollars and cents.").refine(v => /[1-9]/.test(v), "A variation cannot be zero.");
+const costBase = { id: z.string().uuid(), quoteId: z.string().uuid(), quoteSha256: z.string().regex(/^[a-f0-9]{64}$/), currency: z.string().regex(/^[A-Z]{3}$/), at: z.string().datetime() };
+export const costEventSchema = z.discriminatedUnion("type", [
+  z.object({ ...costBase, type: z.literal("variation-proposed"), label: z.string().trim().min(1).max(200), amount: variationMoney, reason: z.string().trim().min(1).max(1000), source: z.string().trim().min(1).max(1000) }).strict(),
+  z.object({ ...costBase, type: z.literal("variation-decided"), variationId: z.string().uuid(), decision: z.enum(["approved", "rejected"]), decidedBy: z.string().trim().min(1).max(200), source: z.string().trim().min(1).max(1000) }).strict(),
+  z.object({ ...costBase, type: z.literal("cost-recorded"), label: z.string().trim().min(1).max(200), amount: costMoney, incurredOn: date, source: z.string().trim().min(1).max(1000) }).strict(),
+]);
 export const priceBookLibrarySchema = z.object({
   schema: z.literal("xray.price-books/v1"), jobId: z.string().min(1).max(200), revision: z.number().int().nonnegative(),
   books: z.array(z.object({ id: z.string().uuid(), name: z.string().trim().min(1).max(120), archived: z.boolean(),
@@ -119,6 +128,7 @@ export const priceBookLibrarySchema = z.object({
   adjustments: estimateAdjustmentsSchema.optional(),
   escalations: z.array(reviewedEscalationSchema).max(200).optional(),
   comparisons: z.array(supplierComparisonSchema).max(50).optional(),
+  costControl: z.array(costEventSchema).max(5000).optional(),
   bomNoRates: z.array(bomNoRateSchema).max(500).optional(),
   fencingStockRules: fencingStockRulesSchema.optional(),
   issuedQuotes: z.array(issuedQuoteSchema).max(100).optional(),
@@ -143,6 +153,19 @@ export const priceBookLibrarySchema = z.object({
   const issues = v.issuedQuotes ?? [];
   if (new Set(issues.map(q => q.issue.id)).size !== issues.length || new Set(issues.map(q => q.reference.toLowerCase())).size !== issues.length)
     ctx.addIssue({ code: "custom", message: "Each issued quote needs its own identity and reference. Use a new reference for a revision." });
+  const proposed = new Map<string, string>(), decided = new Set<string>();
+  for (const event of v.costControl ?? []) {
+    const quote = issues.find(q => q.issue.id === event.quoteId);
+    if (!quote?.seal || quote.seal.delivery.contentSha256 !== event.quoteSha256) { ctx.addIssue({ code: "custom", message: "A cost-control event must cite a sealed issued quote and its exact hash." }); continue; }
+    if (!quote.seal.composed.groups.some(g => g.currency === event.currency)) ctx.addIssue({ code: "custom", message: "A cost-control event must be in a currency of the quote's sealed total." });
+    if (event.type === "variation-proposed") proposed.set(event.id, event.quoteId);
+    if (event.type === "variation-decided") {
+      if (proposed.get(event.variationId) !== event.quoteId) ctx.addIssue({ code: "custom", message: "A variation decision must follow its proposal on the same quote." });
+      if (decided.has(event.variationId)) ctx.addIssue({ code: "custom", message: "A variation is decided once." });
+      decided.add(event.variationId);
+    }
+  }
+  if (new Set((v.costControl ?? []).map(e => e.id)).size !== (v.costControl ?? []).length) ctx.addIssue({ code: "custom", message: "Duplicate cost-control event identity." });
 });
 export type PriceBookLibrary = z.infer<typeof priceBookLibrarySchema>;
 export type PriceBook = PriceBookLibrary["books"][number];
@@ -193,6 +216,9 @@ export function persistPriceBooks(storage: StoragePort, session: PriceBookSessio
   const originalQuotes = session.value.issuedQuotes ?? [];
   if (JSON.stringify((parsed.issuedQuotes ?? []).slice(0, originalQuotes.length)) !== JSON.stringify(originalQuotes))
     throw Error("Issued quotes cannot be removed or overwritten. Prepare a new quote reference for a revision.");
+  const originalEvents = session.value.costControl ?? [];
+  if (JSON.stringify((parsed.costControl ?? []).slice(0, originalEvents.length)) !== JSON.stringify(originalEvents))
+    throw Error("Cost-control history cannot be removed or overwritten. Add a new event instead.");
   if (storage.getItem(priceBookKey(parsed.jobId)) !== session.raw) throw Error("Price books changed in another window. Reload before saving; this import has not been applied.");
   const key = priceBookKey(parsed.jobId);
   storage.setItem(key, raw);
