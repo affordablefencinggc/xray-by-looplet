@@ -1492,3 +1492,11 @@ At the T-09 checkpoint, before D-02 was reassessed, the regenerated A–Z record
 - Limits: linked photos and located items not created in the browser; development browser only; tablet is an 834x1112 viewport; synthetic fixture; Jev review remains pending and no Jev approval is claimed.
 - Verified app completion moves from 23 / 375 (6.1%) to 24 / 375 (6.4%).
 - Proof commit: `4622e907ebf4597a64c3cdac9669b5f4b9ebba62` (the H1 proof/tick commit). The H2 addendum adds `proof/growth/2026-10-22-d05-restore-removed-sheets/verify.mjs` and its `verification.log`, which pin the commit.
+
+## 2026-10-22 - D-06 reorder and group sheets proven, 24 to 25 verified
+
+- `D-06 Reorder and group sheets` was not-assessed after the 2026-10-19 review reset. This is a fresh row-specific acceptance. No defect was found and no code was changed.
+- Browser proof at desktop 1280x800 and tablet 834x1112: disciplines typed in the Edit sheet form, Group by discipline (pages 2, 3, 1), Move up (2, 1, 3), the downloaded sheet-register JSON matching the screen, and a full browser process close and relaunch on the same profile leaving the rows, headings, stored organisation and a second export identical. Zero browser errors; 10 captures, all inspected.
+- Register: moves `D-06` from not-assessed to checked verified, 25 verified / 90 partial / 6 not-assessed at 115 / 375 state coverage, `validation.json` 25, the crosswalk test expects 25 and 6 not-assessed, `public/industry-coverage/*` regenerated.
+- Limits: export covered is the sheet register JSON, not PDF or DXF sheet exports; development browser only; tablet is an 834x1112 viewport; synthetic fixture; Jev review remains pending and no Jev approval is claimed.
+- Verified app completion moves from 24 / 375 (6.4%) to 25 / 375 (6.7%).

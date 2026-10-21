@@ -1,0 +1,379 @@
+{
+  "schema": "xray.d06.reorder-group/v1",
+  "baseUrl": "http://127.0.0.1:8080/",
+  "startedAt": "2026-10-21T17:05:42.210Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "6c5f05d7b6dab5aaadc4a54449de742ecef1c27e",
+    "srcChanges": ""
+  },
+  "fixture": {
+    "name": "Synthetic-D06-Plan.pdf",
+    "bytes": 4299,
+    "sha256": "775fc67cf55e0e43073aa76237a70145403d30cad1e8e3403536f10a18396045",
+    "pages": 3,
+    "note": "the D-14 synthetic three-page plan, reused unchanged"
+  },
+  "input": "Playwright locator clicks and typing (CDP input, pointerType mouse); no touch tap",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "grouped",
+          "pass": true,
+          "order": [
+            2,
+            3,
+            1
+          ],
+          "headings": [
+            "Architecture",
+            "Civil",
+            "Electrical"
+          ]
+        },
+        {
+          "id": "reordered",
+          "pass": true,
+          "rows": [
+            {
+              "page": 2,
+              "discipline": "Architecture",
+              "name": "Ground floor plan"
+            },
+            {
+              "page": 1,
+              "discipline": "Electrical",
+              "name": "Power plan"
+            },
+            {
+              "page": 3,
+              "discipline": "Civil",
+              "name": "Drainage plan"
+            }
+          ],
+          "stored": [
+            {
+              "page": 2,
+              "name": "Ground floor plan",
+              "discipline": "Architecture"
+            },
+            {
+              "page": 1,
+              "name": "Power plan",
+              "discipline": "Electrical"
+            },
+            {
+              "page": 3,
+              "name": "Drainage plan",
+              "discipline": "Civil"
+            }
+          ]
+        },
+        {
+          "id": "export-matches-screen",
+          "pass": true,
+          "file": "Synthetic-D06-Plan_pdf.sheet-register.json",
+          "exportSha256": "575f14a1aa14c62c9e238d196d68c21059808808f2158215aa5e90409746891f",
+          "sheets": [
+            {
+              "order": 1,
+              "originalPage": 2,
+              "name": "Ground floor plan",
+              "discipline": "Architecture"
+            },
+            {
+              "order": 2,
+              "originalPage": 1,
+              "name": "Power plan",
+              "discipline": "Electrical"
+            },
+            {
+              "order": 3,
+              "originalPage": 3,
+              "name": "Drainage plan",
+              "discipline": "Civil"
+            }
+          ]
+        },
+        {
+          "id": "restart",
+          "pass": true,
+          "rows": [
+            {
+              "page": 2,
+              "discipline": "Architecture",
+              "name": "Ground floor plan"
+            },
+            {
+              "page": 1,
+              "discipline": "Electrical",
+              "name": "Power plan"
+            },
+            {
+              "page": 3,
+              "discipline": "Civil",
+              "name": "Drainage plan"
+            }
+          ],
+          "exportSha256": "575f14a1aa14c62c9e238d196d68c21059808808f2158215aa5e90409746891f"
+        },
+        {
+          "id": "filter",
+          "pass": true,
+          "shown": [
+            3
+          ]
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/desktop-1280x800/01-disciplines-assigned.png",
+          "label": "Three sheets named and assigned Electrical, Architecture, Civil",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 70088,
+          "sha256": "7f81a0a52bcd314b6db4c87b7123375160fe7db331efd1651973edb31cc0ac47",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/02-grouped.png",
+          "label": "After Group by discipline: Architecture, Civil, Electrical (pages 2, 3, 1)",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 69336,
+          "sha256": "fc787490b597c7dd63b4caffbf84635e5a9d7118339c743ff2ccbe26922590a9",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/03-reordered.png",
+          "label": "Page 1 moved up: order 2, 1, 3 with headings Architecture, Electrical, Civil",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 69762,
+          "sha256": "9651c951d47887220f388662a68f27b09e5baa81e80537e568f26e8cfe83716d",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/04-after-browser-restart.png",
+          "label": "After closing and relaunching the browser the groups and order are unchanged",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 73174,
+          "sha256": "971bf8562ead7dbea34459689494272b16042911d39fe4d3ff539389d0652f54",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/05-civil-filter.png",
+          "label": "Filtering to Civil shows only the drainage plan",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 79609,
+          "sha256": "f0dec7e1ba1cb92876bc1a7fbe97714bc9412276c5ed411bf73f3fc5b0b91932",
+          "width": 1280,
+          "height": 800
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "grouped",
+          "pass": true,
+          "order": [
+            2,
+            3,
+            1
+          ],
+          "headings": [
+            "Architecture",
+            "Civil",
+            "Electrical"
+          ]
+        },
+        {
+          "id": "reordered",
+          "pass": true,
+          "rows": [
+            {
+              "page": 2,
+              "discipline": "Architecture",
+              "name": "Ground floor plan"
+            },
+            {
+              "page": 1,
+              "discipline": "Electrical",
+              "name": "Power plan"
+            },
+            {
+              "page": 3,
+              "discipline": "Civil",
+              "name": "Drainage plan"
+            }
+          ],
+          "stored": [
+            {
+              "page": 2,
+              "name": "Ground floor plan",
+              "discipline": "Architecture"
+            },
+            {
+              "page": 1,
+              "name": "Power plan",
+              "discipline": "Electrical"
+            },
+            {
+              "page": 3,
+              "name": "Drainage plan",
+              "discipline": "Civil"
+            }
+          ]
+        },
+        {
+          "id": "export-matches-screen",
+          "pass": true,
+          "file": "Synthetic-D06-Plan_pdf.sheet-register.json",
+          "exportSha256": "4718f4059c089c32d4b87a3956fc0dc9c593d6faae729d1ba1f26375e5794c7e",
+          "sheets": [
+            {
+              "order": 1,
+              "originalPage": 2,
+              "name": "Ground floor plan",
+              "discipline": "Architecture"
+            },
+            {
+              "order": 2,
+              "originalPage": 1,
+              "name": "Power plan",
+              "discipline": "Electrical"
+            },
+            {
+              "order": 3,
+              "originalPage": 3,
+              "name": "Drainage plan",
+              "discipline": "Civil"
+            }
+          ]
+        },
+        {
+          "id": "restart",
+          "pass": true,
+          "rows": [
+            {
+              "page": 2,
+              "discipline": "Architecture",
+              "name": "Ground floor plan"
+            },
+            {
+              "page": 1,
+              "discipline": "Electrical",
+              "name": "Power plan"
+            },
+            {
+              "page": 3,
+              "discipline": "Civil",
+              "name": "Drainage plan"
+            }
+          ],
+          "exportSha256": "4718f4059c089c32d4b87a3956fc0dc9c593d6faae729d1ba1f26375e5794c7e"
+        },
+        {
+          "id": "filter",
+          "pass": true,
+          "shown": [
+            3
+          ]
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/tablet-834x1112/01-disciplines-assigned.png",
+          "label": "Three sheets named and assigned Electrical, Architecture, Civil",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 83818,
+          "sha256": "303ff0a0987772249059c251287c2470c63387afbc4430322476551178bcfaea",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/02-grouped.png",
+          "label": "After Group by discipline: Architecture, Civil, Electrical (pages 2, 3, 1)",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 83805,
+          "sha256": "accd7b7587aad999d41fce84b4a878ed9ebcb30b9431e5fa480ce193214833b9",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/03-reordered.png",
+          "label": "Page 1 moved up: order 2, 1, 3 with headings Architecture, Electrical, Civil",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 83837,
+          "sha256": "c1304081d14d75e363e031343d9d1a0be6e0565f49f233a7b3c32adb66477506",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/04-after-browser-restart.png",
+          "label": "After closing and relaunching the browser the groups and order are unchanged",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 87572,
+          "sha256": "6a559b3221f2c11fd1ceeea1b11900b62a6f4c26ed25339972a02dd180d806be",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/05-civil-filter.png",
+          "label": "Filtering to Civil shows only the drainage plan",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 89063,
+          "sha256": "dec4a15c5d54989a84ba6a3a8a4cc7a31598db6c77d29ec08311a4a77d29b288",
+          "width": 834,
+          "height": 1112
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "finishedAt": "2026-10-21T17:05:57.086Z"
+}
