@@ -3,7 +3,7 @@
 // The generator tools in ./tools read this file; nothing here is a claim beyond those packages.
 const PKG = (name) => "proof/growth/2026-10-22-" + name;
 
-export const ROW_ORDER = ["E-05", "E-06", "E-04", "E-08", "E-09", "E-10", "E-12", "E-13", "E-07", "B-03", "B-08", "B-14", "B-02"];
+export const ROW_ORDER = ["E-05", "E-06", "E-04", "E-08", "E-09", "E-10", "E-12", "E-13", "E-07", "B-03", "B-08", "B-14", "B-02", "E-14"];
 
 export const rows = {
   "E-05": {
@@ -300,6 +300,29 @@ export const rows = {
     limits: [
       "Partial: only the price-book library has this status. Other module records (BOM, recipes, industry drafts, architect) keep their existing feedback; no production or native build was exercised.",
       "The saved time is UTC from the page clock.",
+    ],
+  },
+
+  "E-14": {
+    title: "Cost-to-complete and variations", state: "partial", pkg: PKG("e14-cost-control"), harness: "e14-cost-control",
+    acceptance: "Approved changes reconcile original budget to current forecast.",
+    priorState: "gap",
+    summary: "Against a sealed issued quote (E-13) whose frozen composed total is the original budget, the estimator can propose a variation (signed amount, reason, source), decide it (approved or rejected, by a named person with a source) and record each cost to date (amount, date, source). Each is an append-only event that cites the quote's content hash; the issued quote is never edited and is byte-identical afterwards. Approved total = original budget + approved variations; cost to complete = approved total - cost to date; proposed and rejected variations are shown and not counted; an overrun gives a negative cost to complete with a warning. In the browser a sealed quote of AUD 1100.00 plus an approved 200.00 variation is 1300.00 with 450.00 spent and 850.00 to complete; an approved -50.00 credit and a rejected 900.00 variation give 1250.00 approved and 800.00 to complete, kept after a reload; a further 1000.00 cost gives -200.00 and the warning.",
+    changed: [
+      "`src/studio/pricing/costControl.ts` (new): propose, decide and record events, the reconciliation and its independent re-derivation; only an intact sealed quote can be a baseline.",
+      "`src/studio/pricing/CostControlSection.tsx` (new) and a mount in `src/studio/pricing/PriceBookPanel.tsx`.",
+      "`src/studio/pricing/priceBooks.ts`: optional append-only `costControl` events with cross-reference rules (a sealed quote and its exact hash, a decision follows its proposal and happens once) and a persistence guard against removing or editing earlier events.",
+    ],
+    code: ["src/studio/pricing/costControl.ts", "src/studio/pricing/costControl.test.ts", "src/studio/pricing/CostControlSection.tsx", "src/studio/pricing/priceBooks.ts", "src/studio/pricing/PriceBookPanel.tsx"],
+    suites: [{ name: "costControl", log: "tests/cost-control-suite.log", note: "costControl.test.ts" }],
+    red: ["Counting proposed variations as approved, computing cost to complete from the original instead of the approved total, skipping the seal check, allowing a second decision and removing the append-only guard each failed their test."],
+    browser: ["Sealed quote Q-E14-1 of AUD 1100.00 through the real quote flow; Extra gate proposed (200.00, not counted) then approved by a named person with a source; cost 450.00 recorded; approved total 1300.00, cost to complete 850.00; credit -50.00 approved and Rock excavation 900.00 rejected (shown, not counted): approved total 1250.00, cost to complete 800.00; the stored issued quote is byte-identical before and after; reload keeps everything; a further 1000.00 cost gives -200.00 and 'Cost to date is above the approved total'."],
+    limits: [
+      "Partial: the acceptance speaks of the current forecast. This reconciles the original budget to the approved budget and cost to date (cost to complete = approved total - cost to date); there is no typed forecast of the final cost (cost to date plus an estimate to complete), so no forecast variance is shown.",
+      "Only a sealed quote can be a baseline; quotes issued before sealing have no frozen total and are refused.",
+      "Amounts are typed, not taken from an accounting system; there is no invoice import.",
+      "Variations and costs are in one currency of the sealed total at a time; there is no cross-currency roll-up.",
+      "Events are append-only: a wrong entry is corrected by a new event, not edited.",
     ],
   },
 };
