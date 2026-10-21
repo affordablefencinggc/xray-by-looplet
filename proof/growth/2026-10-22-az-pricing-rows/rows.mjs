@@ -3,7 +3,7 @@
 // The generator tools in ./tools read this file; nothing here is a claim beyond those packages.
 const PKG = (name) => "proof/growth/2026-10-22-" + name;
 
-export const ROW_ORDER = ["E-05", "E-06", "E-04", "E-08", "E-09", "E-10", "E-12", "E-13", "E-07", "B-03", "B-08", "B-14", "B-02", "E-14", "E-15"];
+export const ROW_ORDER = ["E-05", "E-06", "E-04", "E-08", "E-09", "E-10", "E-12", "E-13", "E-07", "B-03", "B-08", "B-14", "B-02", "E-14", "E-15", "E-11"];
 
 export const rows = {
   "E-05": {
@@ -346,6 +346,27 @@ export const rows = {
       "Preliminaries are not escalated: they are typed at the prices of the day. An escalation factor never raises them.",
       "Only two-decimal amounts. A preliminary in another currency converts only through a reviewed conversion, like any other component.",
       "The quantity surveying cost plan is a separate calculator and does not include these items.",
+    ],
+  },
+  "E-11": {
+    title: "Tender alternates and scenarios", state: "verified", pkg: PKG("e11-scenarios"), harness: "e11-scenarios",
+    acceptance: "Base and options compare without altering the accepted baseline.",
+    priorState: "partial",
+    summary: "A tender option or alternate is a named scenario of extra priced lines and omitted base lines, with a reason and a source. It is never written into the worksheet: it is evaluated in memory through the same composeEstimate (escalation, conversion, discount, contingency, margin, tax once), so its total equals the estimate with those lines really in the worksheet; the unit test with the E-13 example gives 1574.06 for the base and 2179.46 with five more items, equal to the real worksheet's composed groups step for step. Each scenario is shown against the base per currency and tax group. Only an accepted scenario moves the accepted total, and all accepted scenarios are applied together through one estimate, not as a sum of separate deltas. A decision is made once and a decided scenario cannot be removed or changed. In the browser a base of AUD 1100.00 with an option (+550.00 to 1650.00) and an alternate (-770.00 to 330.00): accepting the option and rejecting the alternate gives an accepted total of 1650.00 while the base stays 1100.00, the saved worksheet is byte-identical before and after, and a reload keeps the decisions.",
+    changed: [
+      "`src/studio/pricing/scenarios.ts` (new): add, decide and remove scenarios, derive a library in memory and compare every scenario and the accepted set through composeEstimate.",
+      "`src/studio/pricing/ScenariosSection.tsx` (new) and a mount in `src/studio/pricing/PriceBookPanel.tsx`.",
+      "`src/studio/pricing/priceBooks.ts`: optional `scenarios` in the library schema with a missing-rate check, and a persistence guard that a decided scenario cannot be removed or edited.",
+    ],
+    code: ["src/studio/pricing/scenarios.ts", "src/studio/pricing/scenarios.test.ts", "src/studio/pricing/ScenariosSection.tsx", "src/studio/pricing/priceBooks.ts", "src/studio/pricing/PriceBookPanel.tsx"],
+    suites: [{ name: "scenarios", log: "tests/scenarios-suite.log", note: "scenarios.test.ts" }],
+    red: ["Counting proposed scenarios in the accepted total, ignoring omitted lines, allowing a second decision and removing the decided-scenario persistence guard each failed their test."],
+    browser: ["Base AUD 1100.00; option Extra run adds 5 items (1650.00, change +550.00) and alternate Smaller run omits the base line and adds 3 (330.00, change -770.00), each with reason and source; the accepted total is still 1100.00 and the worksheet bytes are unchanged; Accept Extra run and Reject Smaller run by a named person with a source give an accepted total of 1650.00 (550.00) with the base at 1100.00; a decided scenario has no decision buttons; a reload keeps both decisions and the unchanged worksheet."],
+    limits: [
+      "A scenario changes lines only (added rates with quantities, omitted base lines). It does not change quantities of base lines, rates, adjustments, escalation or preliminaries.",
+      "Scenarios are not part of a sealed quote or its PDF; an accepted scenario does not itself raise a quote or create a variation.",
+      "A scenario whose omitted base line was later removed shows the problem and no figure.",
+      "Verified in the live development browser at desktop 1280x800 and tablet 834x1112 only: no production-built or native acceptance is claimed, and Jev review is pending.",
     ],
   },
 };
