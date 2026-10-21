@@ -1,0 +1,124 @@
+{
+  "result": "PASS",
+  "checks": 19,
+  "failures": 0,
+  "source": {
+    "package": "proof/growth/2026-10-22-h10-gas-service",
+    "codeCommit": "6808314d3be8c5f7ab803757542e06b6dee808ca",
+    "codeSubject": "feat(gas): check a gas service against its supplied design conditions (H-10)",
+    "proofCommit": null,
+    "proofCommitNote": "The proof package is untracked. The proof commit needs a checkpoint that Daniel has not named.",
+    "moduleSha256": {
+      "gasSupply.ts": "749e08f2e6109c07431778c17e5b7a02b37ae5abde9185fe0d5391dcbe81316d",
+      "gasSupply.test.ts": "b5c0c1f0c33c27085a5f12cc3583877ac2eb256dafba7919bcd7294a84afb082"
+    }
+  },
+  "scope": {
+    "registerRowsTouched": 0,
+    "rowsTicked": 0,
+    "ui": false,
+    "adapter": false,
+    "qualifiedReview": false,
+    "browserEvidence": false,
+    "browserEvidenceReason": "The change is pure logic with no user interface surface, so a screenshot would not show the change in action. Executed proof is the applicable proof type for this work.",
+    "gasOnly": true,
+    "processServicesBuilt": false
+  },
+  "checksList": [
+    {
+      "id": "gas-code-commit-scope",
+      "pass": true,
+      "detail": "feat(gas): check a gas service against its supplied design conditions (H-10)"
+    },
+    {
+      "id": "gas-code-commit-manifest-scope",
+      "pass": true,
+      "detail": "one manifest line added, none removed"
+    },
+    {
+      "id": "gas-code-commit-pins-code",
+      "pass": true,
+      "detail": "2 gas files byte-identical to the gas code commit"
+    },
+    {
+      "id": "nothing-changed-after-the-gas-code-commit",
+      "pass": true,
+      "detail": "no later commit changed the gas code"
+    },
+    {
+      "id": "register-untouched",
+      "pass": true,
+      "detail": "H-06, H-07, H-08, H-10 and H-11 are all still unchecked gaps"
+    },
+    {
+      "id": "claude-md-untouched",
+      "pass": true,
+      "detail": "CLAUDE.md is byte-identical to HEAD"
+    },
+    {
+      "id": "no-cross-contamination",
+      "pass": true,
+      "detail": "architect, electrical, hvac, pricing and construction carry no gas change"
+    },
+    {
+      "id": "gas-module-present",
+      "pass": true,
+      "detail": "gasSupply.ts and gasSupply.test.ts are present"
+    },
+    {
+      "id": "gas-sources-ascii",
+      "pass": true,
+      "detail": "the gas module and suite are ASCII"
+    },
+    {
+      "id": "fail-closed-envelope",
+      "pass": true,
+      "detail": "the gas module carries the envelope and reads nothing ambient"
+    },
+    {
+      "id": "gas-unknown-stays-null",
+      "pass": true,
+      "detail": "the fitting loss, the service capacity, the density, the calorific value and the rating are unknown or rejected, never zero"
+    },
+    {
+      "id": "gas-compatibility-behaviour",
+      "pass": true,
+      "detail": "a gas-type mismatch, an unknown branch, a demand over the declared capacity and a duplicate id are each reported"
+    },
+    {
+      "id": "gas-break-on-purpose",
+      "pass": true,
+      "detail": "gas-velocity-at-limit -> 1 red; gas-type-comparison -> 1 red; gas-fitting-pressure-null -> 1 red"
+    },
+    {
+      "id": "plumbing-suite-green",
+      "pass": true,
+      "detail": "83 tests, 83 pass, 0 fail"
+    },
+    {
+      "id": "manifest-registration",
+      "pass": true,
+      "detail": "7 plumbing suites registered"
+    },
+    {
+      "id": "gas-spec-has-the-gas-task",
+      "pass": true,
+      "detail": "T-10 is present, requires H-10, names its missing engines, and no state is authored"
+    },
+    {
+      "id": "gas-spec-validates",
+      "pass": true,
+      "detail": "10 tasks, T-1 partial, T-10 gap, 0 errors"
+    },
+    {
+      "id": "repo-gates",
+      "pass": true,
+      "detail": "exit: 0, exit: 0, exit: 0, # tests 3274, # pass 3273, # fail 0, # skipped 1, exit: 0, # tests 34, # pass 34, # fail 0, exit: 0"
+    },
+    {
+      "id": "proof-files-ascii",
+      "pass": true,
+      "detail": "proof text is ASCII"
+    }
+  ]
+}
