@@ -390,12 +390,18 @@
           "acceptance": "Older supported backups upgrade with a reversible audit record",
           "state": "partial",
           "delivery": "open",
-          "evidence": [],
+          "evidence": [
+            "proof/growth/2026-10-22-b14-migration-audit/steps/B-14.md"
+          ],
           "code": [
-            "src/studio/persistence.ts"
+            "src/studio/persistence/migrationAudit.ts",
+            "src/studio/persistence/migrationAudit.test.ts",
+            "src/studio/persistence/MigrationAuditPanel.tsx",
+            "src/studio/persistence.ts",
+            "src/studio/ProjectLibrary.tsx"
           ],
           "checked": false,
-          "assessmentText": "State: partial (assessed 2026-09-10). A supported legacy schema migrates forward and an unsupported one fails closed with the original bytes preserved, asserted by test (`src/studio/persistence.ts`). Remaining: migration is not reversible and produces no audit record, which is the substance of this row. [section 04]"
+          "assessmentText": "State: partial (assessed 2026-10-22; Jev review pending). The register's remaining boundary was that migration is not reversible and produces no audit record. When a project loaded from the legacy (schema 1) record is first saved as the current record, an audit entry is written BEFORE the write (and the save is refused if it cannot be stored): kind, schema 1 to 2, time, the original key, the original bytes' SHA-256 and size, and the result's SHA-256 and revision, marked applied once the verified write completes. The original bytes are never rewritten. Reversal removes the new record only if the original still matches its SHA-256 and the project was not edited since; later edits are archived byte for byte and only discarded on an explicit confirmation; discarding the original needs the typed phrase 'discard original' and ends reversibility. Entries survive clearing the project. In the browser a legacy record was loaded through the migration, the first save wrote the entry with a SHA-256 equal to an independently computed hash of the exact original bytes, and Reverse latest upgrade marked it reversed with the original bytes unchanged. Code commit `49170190`. Code: `src/studio/persistence/migrationAudit.ts`; `src/studio/persistence/migrationAudit.test.ts`; `src/studio/persistence/MigrationAuditPanel.tsx`; `src/studio/persistence.ts`; `src/studio/ProjectLibrary.tsx`. Proof: `proof/growth/2026-10-22-b14-migration-audit/steps/B-14.md`. Remaining: Partial: the acceptance speaks of backups. Only the main project record's schema 1 to 2 upgrade is audited; backup-archive restore and per-module records are not. Reversal applies to the open project's main record; there is no retention period for the kept original (it is discarded only on explicit confirmation). Earlier assessment (partial, 2026-09-10): A supported legacy schema migrates forward and an unsupported one fails closed with the original bytes preserved, asserted by test (`src/studio/persistence.ts`). No production, native or customer-data claim. [section 03]"
         }
       ]
     },
@@ -9720,5 +9726,5 @@
       }
     ]
   },
-  "revision": "e07bd0a61d37d6d1"
+  "revision": "a4f74e2ee523b046"
 }
