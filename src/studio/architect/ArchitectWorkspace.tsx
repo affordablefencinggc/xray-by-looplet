@@ -51,6 +51,11 @@ import {
 } from "./model";
 import { architectKey, loadArchitect, saveArchitect, type ArchitectSession } from "./persistence";
 import {
+  loadArchitectHistory,
+  saveArchitectHistory,
+  MAX_ARCHITECT_HISTORY_STEPS,
+} from "./history.ts";
+import {
   snapPoint,
   constrainPoint,
   SNAP_KINDS,
@@ -190,8 +195,9 @@ export function ArchitectWorkspace() {
     setSession(s);
     setLevelId(s.value.levels[0].id);
     setReady(true);
-    undo.current = [];
-    redo.current = [];
+    const restoredHistory = loadArchitectHistory(s.value, window.localStorage);
+    undo.current = restoredHistory.undo;
+    redo.current = restoredHistory.redo;
   }, [jobId]);
   useEffect(() => {
     const listener = (e: StorageEvent) => {
@@ -240,8 +246,9 @@ export function ArchitectWorkspace() {
       }
       if (history) {
         undo.current.push(currentSession.value);
-        if (undo.current.length > 60) undo.current.shift();
+        if (undo.current.length > MAX_ARCHITECT_HISTORY_STEPS) undo.current.shift();
         redo.current = [];
+        saveArchitectHistory(saved.value, undo.current, redo.current, window.localStorage);
       }
       sessionRef.current = saved;
       setSession(saved);
@@ -274,6 +281,7 @@ export function ArchitectWorkspace() {
     if (next && commit(next, false)) {
       source.pop();
       destination.push(p);
+      saveArchitectHistory(sessionRef.current.value, undo.current, redo.current, window.localStorage);
       setSelected(null);
       resetDrawing();
     }
