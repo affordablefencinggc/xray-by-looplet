@@ -1,0 +1,36 @@
+✔ the fixed order is escalation, conversion, discount, contingency, margin, then tax once (1.5802ms)
+✔ 1000.00 AUD and 200.00 USD compose to 1574.06 AUD across escalation, conversion, adjustments and GST (11.9656ms)
+✔ an independent cent-level derivation agrees with the composer (1.7387ms)
+✔ without a target currency each currency is composed on its own and never merged (1.7552ms)
+✔ a currency with no reviewed conversion stays separate and is reported, never guessed (2.6355ms)
+✔ tax-included groups are adjusted as gross and no tax is added on top (1.9204ms)
+✔ a tampered group fails the independent check (1.5618ms)
+✔ with nothing configured the composed totals equal the plain worksheet totals (0.3959ms)
+✔ CSV handles BOM, quoted commas, escaped quotes and physical multiline provenance (2.9452ms)
+✔ separator is explicit; malformed CSV and ambiguous mapping are blocked (0.7928ms)
+✔ invalid prices, missing units, duplicate SKU and irregular row lengths fail without partial save (0.6507ms)
+✔ provenance metadata and source mapping are validated, including leap dates (2.6427ms)
+✔ revisions preserve original rates and applied worksheet references (6.5493ms)
+✔ money calculation uses exact decimal arithmetic and explicit half-up rounding (0.2672ms)
+✔ storage is job-scoped, preserves legacy rates and rejects stale writes (0.7604ms)
+✔ corrupt and quota-failed storage is preserved; no phantom saved revision (0.4901ms)
+✔ export records provenance and escapes spreadsheet formulas (0.4003ms)
+✔ worksheet totals sum rounded lines and keep currencies and tax bases separate (1.9591ms)
+✔ the base is the E-13 example: 1574.06, and with no scenarios the comparison equals it (16.541ms)
+✔ a scenario total is exactly what the estimate would be with its lines really in the worksheet: the totals never fork (9.7923ms)
+✔ an omitted base line deducts through the same engine (3.6949ms)
+✔ adding, comparing and accepting scenarios never alters the base worksheet or its total (2.4361ms)
+✔ only accepted scenarios move the accepted total; proposed and rejected are shown but not counted (5.7234ms)
+✔ accepted scenarios compose together through one engine call, not as a sum of separate deltas (3.527ms)
+✔ a decision is made once and a decided scenario is kept as a record (3.3996ms)
+✔ an undecided scenario can be removed, and persistence refuses to drop or edit a decided one (3.1323ms)
+✔ a scenario must change something, cite real lines and carry a unique name, reason and source (3.0293ms)
+✔ a scenario whose base line was later removed reports the problem instead of a wrong number (2.657ms)
+ℹ tests 28
+ℹ suites 0
+ℹ pass 28
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 255.7818
