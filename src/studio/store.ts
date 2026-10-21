@@ -286,6 +286,8 @@ type StudioState = {
   bomPersistenceError: string | null;
   selectedRunId: string | null;
   selectedAreaId: string | null;
+  /** While set, the Area tool draws an opening (deduction) inside this source area instead of a new area. */
+  deductionAreaId: string | null;
   selectedVertexIndex: number | null;
   selectedGateId: string | null;
   traceError: string | null;
@@ -452,6 +454,8 @@ type StudioState = {
   removeMarkup: (id: string) => void;
   selectSourceArea: (id: string | null) => void;
   updateSourceArea: (id: string, expectedRevision: number, change: SourceAreaChange) => boolean;
+  beginAreaDeduction: (areaId: string) => void;
+  cancelAreaDeduction: () => void;
   selectVertex: (runId: string, vertexIndex: number) => void;
   selectGate: (gateId: string) => void;
   executeTraceCommand: (command: TraceCommand) => void;
@@ -1380,6 +1384,7 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
   takeoffItemError: null,
   selectedRunId: null,
   selectedAreaId: null,
+  deductionAreaId: null,
   selectedVertexIndex: null,
   selectedGateId: null,
   traceError: null,
@@ -1980,7 +1985,7 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
       set(calibrationFailure(error instanceof Error ? error.message : String(error)));
     }
   },
-  setTool: (t) => set({ tool: t, pending: [] }),
+  setTool: (t) => set((state) => ({ tool: t, pending: [], deductionAreaId: t === "area" ? state.deductionAreaId : null })),
   setZoom2d: (zoom2d) => set({ zoom2d }),
   setPan2d: (pan2d) => set({ pan2d }),
   requestSourceFocus: (request) => set({ sourceFocusRequest: request, sourceFocusOutcome: null }),
@@ -2410,7 +2415,17 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
       // A self-crossing outline has a plausible shoelace sum that is not an area.
       const problem = polygonProblem(pending);
       if (problem) {
-        set({ traceError: `The area outline ${problem}. Cancel and redraw it so it does not cross itself.` });
+        set({ traceError: state.deductionAreaId
+          ? `The deduction outline ${problem}. Cancel and redraw it so it does not cross itself.`
+          : `The area outline ${problem}. Cancel and redraw it so it does not cross itself.` });
+        return;
+      }
+      if (state.deductionAreaId) {
+        const target = job.annotations?.find((item) => item.id === state.deductionAreaId);
+        if (!target?.measurement) { set({ traceError: "Classify the area before adding a deduction." }); return; }
+        const added = get().updateSourceArea(target.id, target.measurement.revision, { kind: "hole", points: pending.map((point) => ({ x: point.x, y: point.y })) });
+        // A refused deduction keeps the drawing mode on so the opening can be redrawn; the reason is in traceError.
+        set(added ? { pending: [], deductionAreaId: null, tool: "none" } : { pending: [] });
         return;
       }
       // Same document-space step runs use, so a non-identity transform cannot make
@@ -2454,11 +2469,20 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
     }
   },
   clearPending: () => set({ pending: [] }),
+  beginAreaDeduction: (areaId) => {
+    const state = get();
+    const area = state.job.annotations?.find((item) => item.id === areaId && item.kind === "area" && item.sheet === state.sheet && item.documentId === state.job.activeDocumentId);
+    if (!area) { set({ traceError: "Open the sheet that holds this area before adding a deduction." }); return; }
+    if (!area.measurement) { set({ traceError: "Classify the area as a room area or roof plane before adding a deduction." }); return; }
+    if (!state.currentCalibration.locked) { set({ traceError: "Lock the scale for this sheet before drawing a deduction." }); return; }
+    set({ selectedAreaId: areaId, selectedRunId: null, selectedGateId: null, tool: "area", pending: [], deductionAreaId: areaId, traceError: null });
+  },
+  cancelAreaDeduction: () => set({ deductionAreaId: null, tool: "none", pending: [] }),
   selectSourceArea: (id) => {
     const state = get();
     if (state.multiSelectedIds.length) set({ multiSelectedIds: [] });
     if (id !== null && !state.job.annotations?.some(item => item.id === id && item.kind === "area" && item.sheet === state.sheet && item.documentId === state.job.activeDocumentId)) return;
-    set({ selectedAreaId: id, selectedRunId: null, selectedVertexIndex: null, selectedGateId: null, tool: "none", pending: [], traceError: null });
+    set({ selectedAreaId: id, selectedRunId: null, selectedVertexIndex: null, selectedGateId: null, tool: "none", pending: [], traceError: null, deductionAreaId: null });
   },
   updateSourceArea: (id, expectedRevision, change) => {
     const state = get();

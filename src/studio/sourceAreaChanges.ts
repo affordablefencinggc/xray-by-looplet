@@ -4,7 +4,10 @@ import { measureSourceArea } from "./sourceAreaMeasurement.ts";
 
 export type SourceAreaChange =
   | { kind: "basis"; label: string; measurement: SourceAreaMeasurement }
-  | { kind: "vertex"; ringIndex: number; vertexIndex: number; point: { x: number; y: number } };
+  | { kind: "vertex"; ringIndex: number; vertexIndex: number; point: { x: number; y: number } }
+  /** A user-drawn opening: a ring wholly inside the outline that is subtracted once. Refused, not retained, when it is not valid. */
+  | { kind: "hole"; points: { x: number; y: number }[] }
+  | { kind: "remove-hole"; holeIndex: number };
 
 /** One revision-safe mutation path for source areas. A changed polygon can be
  * invalid: retain it visibly, but measurement then fails closed. Never rebind QS. */
@@ -26,6 +29,16 @@ export function changeSourceArea(job: FencingJob, id: string, expectedRevision: 
     next.label = change.label.trim();
     if (!next.label) throw Error("Name the source area before applying its measurement basis.");
     next.measurement = sourceAreaMeasurementSchema.parse({ ...change.measurement, revision: expectedRevision + 1 });
+  } else if (change.kind === "hole") {
+    if (!next.measurement) throw Error("Classify the source area before adding a deduction.");
+    if (!Array.isArray(change.points) || change.points.length < 3 || change.points.some(point => !Number.isFinite(point.x) || !Number.isFinite(point.y)))
+      throw Error("A deduction needs at least three valid corners.");
+    next.measurement.holes.push(change.points.map(point => ({ x: point.x, y: point.y })));
+    next.measurement.revision = expectedRevision + 1;
+  } else if (change.kind === "remove-hole") {
+    if (!next.measurement?.holes[change.holeIndex]) throw Error("That deduction no longer exists.");
+    next.measurement.holes.splice(change.holeIndex, 1);
+    next.measurement.revision = expectedRevision + 1;
   } else {
     if (!next.measurement) throw Error("Classify the source area before editing its vertices.");
     if (!Number.isInteger(change.ringIndex) || !Number.isInteger(change.vertexIndex) || change.ringIndex < 0 || change.vertexIndex < 0 ||
@@ -37,10 +50,12 @@ export function changeSourceArea(job: FencingJob, id: string, expectedRevision: 
   }
   next = sourceAnnotationSchema.parse(next);
   const measured = measureSourceArea(job, next, true);
+  // A drawn deduction that is not strictly inside the outline, or that overlaps another, is refused here rather than kept as an unverified area.
+  if (change.kind === "hole" && measured.value === null) throw Error(measured.reason ?? "The deduction could not be measured.");
   // This cache is only a legacy display value. All QS quantities use live geometry.
   next.value = measured.value ?? measured.projectedAreaM2 ?? 0;
   return appendJobRevision({ ...job, annotations: job.annotations!.map(item => item.id === id ? next : item) }, {
     entityType: "job", entityId: job.id, action: "update",
-    summary: `${change.kind === "basis" ? "Updated measurement basis for" : "Moved source vertex of"} ${next.label}; quantity bindings require explicit review.`,
+    summary: `${change.kind === "basis" ? "Updated measurement basis for" : change.kind === "hole" ? "Added a deduction to" : change.kind === "remove-hole" ? "Removed a deduction from" : "Moved source vertex of"} ${next.label}; quantity bindings require explicit review.`,
   });
 }

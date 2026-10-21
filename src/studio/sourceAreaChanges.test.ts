@@ -76,3 +76,45 @@ test("roof basis remains unknown without explicit slope and source; later pitch 
   assert.equal(job.annotations![0].measurement?.revision, 2);
   assert.equal(roof.areaGeometry?.basis.roofSlope?.source.reference, slope.source.reference);
 });
+
+const square = (x: number, y: number, size: number) => [{ x, y }, { x: x + size, y }, { x: x + size, y: y + size }, { x, y: y + size }];
+const area = (job: ReturnType<typeof fixture>) => Number(qsMeasuredGeometry(job, 0, true)[0].measuredQuantity);
+
+test("T-04: a drawn opening is subtracted once, a second opening again, and removing one restores its area", () => {
+  let job = changeSourceArea(fixture(), "room", 0, { kind: "basis", label: "Measured room", measurement: room });
+  assert.ok(Math.abs(area(job) - 16) < 1e-12);
+  job = changeSourceArea(job, "room", 1, { kind: "hole", points: square(20, 20, 10) });
+  assert.ok(Math.abs(area(job) - 15) < 1e-12, "10 x 10 canvas units is 1 m2 at 0.1 m per unit");
+  assert.equal(job.annotations![0].measurement?.revision, 2);
+  assert.equal(job.annotations![0].measurement?.holes.length, 1);
+  assert.ok(Math.abs(job.annotations![0].value - 15) < 1e-12);
+  job = changeSourceArea(job, "room", 2, { kind: "hole", points: square(35, 20, 5) });
+  assert.ok(Math.abs(area(job) - 14.75) < 1e-12, "each opening is deducted once");
+  assert.match(job.revisionHistory.at(-1)?.summary ?? "", /Added a deduction/);
+  job = changeSourceArea(job, "room", 3, { kind: "remove-hole", holeIndex: 0 });
+  assert.ok(Math.abs(area(job) - 15.75) < 1e-12);
+  assert.equal(job.annotations![0].measurement?.holes.length, 1);
+});
+
+test("T-04: an opening that touches or crosses the outline, overlaps another, repeats one or crosses itself is refused and changes nothing", () => {
+  const job = changeSourceArea(changeSourceArea(fixture(), "room", 0, { kind: "basis", label: "Room", measurement: room }), "room", 1, { kind: "hole", points: square(20, 20, 10) });
+  const before = JSON.stringify(job);
+  const refused: [string, { x: number; y: number }[], RegExp][] = [
+    ["touching the outline", square(10, 20, 10), /strictly inside/],
+    ["crossing the outline", square(45, 20, 10), /strictly inside/],
+    ["outside the outline", square(60, 60, 5), /strictly inside/],
+    ["overlapping another opening", square(25, 25, 10), /overlap, touch, or contain/],
+    ["repeating another opening", square(20, 20, 10), /overlap, touch, or contain/],
+    ["containing another opening", square(15, 15, 25), /overlap, touch, or contain/],
+    ["crossing itself", [{ x: 12, y: 12 }, { x: 18, y: 18 }, { x: 18, y: 12 }, { x: 12, y: 18 }], /simple ring/],
+  ];
+  for (const [name, points, reason] of refused) {
+    assert.throws(() => changeSourceArea(job, "room", 2, { kind: "hole", points }), reason, name);
+    assert.equal(JSON.stringify(job), before, name + " must not change the job");
+  }
+  assert.throws(() => changeSourceArea(job, "room", 2, { kind: "hole", points: square(12, 12, 4).slice(0, 2) }), /three valid corners/);
+  assert.throws(() => changeSourceArea(job, "room", 2, { kind: "hole", points: [{ x: NaN, y: 1 }, { x: 2, y: 3 }, { x: 4, y: 5 }] }), /three valid corners/);
+  assert.throws(() => changeSourceArea(job, "room", 1, { kind: "hole", points: square(12, 12, 4) }), /changed/, "a stale gesture is refused");
+  assert.throws(() => changeSourceArea(job, "room", 2, { kind: "remove-hole", holeIndex: 5 }), /no longer exists/);
+  assert.throws(() => changeSourceArea(fixture(), "room", 0, { kind: "hole", points: square(20, 20, 10) }), /Classify/, "an unclassified area takes no deduction");
+});

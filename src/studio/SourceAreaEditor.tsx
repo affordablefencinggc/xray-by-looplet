@@ -67,8 +67,14 @@ function AreaBasisEditor({ annotation, sourceReady, editing, onEdit }: { annotat
       </>}
       <button type="button" className="pill" onClick={apply}>Apply area basis</button>
       <button type="button" className="pill" disabled={!measurement} aria-pressed={editing} onClick={onEdit}>Move area vertices</button>
+      <button type="button" className="pill" disabled={!measurement || s.deductionAreaId === annotation.id} aria-pressed={s.deductionAreaId === annotation.id} onClick={() => s.beginAreaDeduction(annotation.id)}>Add deduction (opening)</button>
+      {s.deductionAreaId === annotation.id && <button type="button" className="pill" onClick={() => s.cancelAreaDeduction()}>Cancel deduction</button>}
     </fieldset>
     {error && <p role="alert">{error}</p>}
+    {s.deductionAreaId === annotation.id && <p role="status">Click the corners of the opening inside this area, then Finish trace. The opening is subtracted once; one that touches the outline or overlaps another is refused.</p>}
+    {(measurement?.holes.length ?? 0) > 0 && <ul className="source-area-deductions" aria-label="Deductions">
+      {measurement!.holes.map((hole, index) => <li key={index}>Deduction {index + 1} · {hole.length} corners <button type="button" className="pill" disabled={disabled} aria-label={`Remove deduction ${index + 1}`} onClick={() => { if (!s.updateSourceArea(annotation.id, measurement!.revision, { kind: "remove-hole", holeIndex: index })) setError(useStudio.getState().traceError ?? "The deduction could not be removed."); }}>Remove</button></li>)}
+    </ul>}
     <dl className="source-area-results" data-testid="source-area-result" data-entity-id={annotation.id} data-family={measurement?.entityType ?? "unclassified"} data-measured-quantity={measured?.value ?? ""}>
       <div><dt>Projected net area</dt><dd>{measured?.projectedAreaM2 === null || measured?.projectedAreaM2 === undefined ? "Unavailable" : `${measured.projectedAreaM2.toFixed(2)} m²`}</dd></div>
       <div><dt>{measurement?.entityType === "roof-plane" ? "True roof surface" : "Measured room area"}</dt><dd>{measured?.value === null || measured?.value === undefined ? "Unverified" : `${measured.value.toFixed(2)} m²`}</dd></div>
