@@ -104,3 +104,12 @@ test("worksheet totals sum rounded lines and keep currencies and tax bases separ
   assert.equal(totals[1].currency, "USD"); assert.equal(totals[2].taxBasis, "inclusive");
   const csv = pricedWorksheetCsv(library); assert.ok(csv.includes('"1","kg","12.345","12.35","AUD","exclusive"')); assert.ok(csv.includes(source.source.sha256));
 });
+
+test("E-02: each bad row is reported once by its physical line in plain words, with no schema jargon", () => {
+  const table = parsePriceCsv("SKU,Description,Unit,Rate\nQA-1,Synthetic ok,ea,5\nQA-2,Synthetic no unit,,7\nQA-3,Synthetic bad rate,ea,abc\nQA-4,Synthetic negative,ea,-3\n");
+  const result = previewPriceRows(table, { stockCode: 0, description: 1, unit: 2, rate: 3 });
+  assert.equal(result.rows.length, 1, "only the valid row is kept");
+  assert.deepEqual(result.errors.map(e => e.split(":")[0]), ["Line 3", "Line 4", "Line 5"]);
+  assert.equal(result.errors[0], "Line 3: Supplier unit is required.");
+  assert.ok(result.errors.every(e => !/Too small|expected string/.test(e)));
+});

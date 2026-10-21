@@ -23,7 +23,7 @@ export type PriceMetadata = z.infer<typeof priceMetadataSchema>;
 export const priceRowSchema = z.object({
   sourceLine: z.number().int().positive(),
   stockCode: z.string().trim().max(100), description: z.string().trim().min(1).max(300),
-  unit: z.string().min(1).max(40).refine(value => value.trim().length > 0, "Supplier unit is required."), rate: z.number().finite().nonnegative().max(1e9).refine(v => Number(v.toFixed(6)) === v, "Rate supports up to six decimal places."),
+  unit: z.string().max(40).refine(value => value.trim().length > 0, "Supplier unit is required."), rate: z.number().finite().nonnegative().max(1e9).refine(v => Number(v.toFixed(6)) === v, "Rate supports up to six decimal places."),
 }).strict();
 export type PriceRow = z.infer<typeof priceRowSchema>;
 const column = z.number().int().min(0).max(39);
