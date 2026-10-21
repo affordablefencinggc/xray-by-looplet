@@ -1,0 +1,44 @@
+# node --test planning/professional-coverage/{assessment,audit-crosswalk,audit-reference-lock,evidence-paths,public-assets,industries}.test.mjs planning/industry-work/coordination.test.mjs
+✔ all 68 profiles are queued or assigned with disjoint worker ownership (1.4177ms)
+✔ rejects nested and duplicate ownership instead of allowing competing writers (0.5128ms)
+✔ report keeps exact reviewed state, tick and evidence references (1.1558ms)
+✔ missing, duplicate, unknown and falsely checked requirements fail closed (0.2903ms)
+✔ an unchecked recorded assessment is never promoted to checked (0.0902ms)
+✔ planned rows are accepted only while unchecked and planning code is collected (0.6355ms)
+✔ audit crosswalk covers every generated audit reference exactly once (1.6122ms)
+✔ every audit note separates direct matches, related scope, and uncovered acceptance (0.5878ms)
+✔ audit references are grouped by their actual acceptance scope (1.9689ms)
+✔ compound findings are not marked direct when their complete acceptance remains uncovered (0.1557ms)
+✔ compound crosswalk links stay related when their whole acceptance remains uncovered (0.2424ms)
+✔ uncovered audit acceptance keeps its missing evidence and construction-stage details explicit (0.1991ms)
+✔ compound audit acceptance remains explicit in each mapped finding (6.8278ms)
+✔ the five positive audit observations are mapped as strengths, not implementation claims (0.3019ms)
+✔ the current catalogue source contains the counts used by the generated A–Z (0.1665ms)
+✔ checklist summary counts match the item-level reviewed states (0.8927ms)
+✔ current checklist reconciliation prose matches assessed states and checked rows (0.6478ms)
+✔ generated crosswalk preserves catalogue requirement IDs and assessment states (0.7566ms)
+✔ document rows without current row-specific evidence stay not-assessed (0.386ms)
+✔ A–Z requirement and profile IDs stay aligned across JSON, CSV, and HTML (3.8187ms)
+✔ report explains direct, related, and uncovered audit scope separately (0.1541ms)
+✔ generated A–Z report keeps all rows and displays only reviewed verified ticks (0.4031ms)
+✔ normalization stabilizes line endings and Unicode composition without stripping wording (0.5951ms)
+✔ the lock records anchor, position, and hashes without copying audit text (1.3527ms)
+✔ an unchanged audit verifies despite CRLF and harmless spacing differences (0.4362ms)
+✔ edited or reordered acceptance text fails at the affected positions (0.1898ms)
+✔ missing anchors and changed reference ordering fail closed (0.1413ms)
+✔ incomplete or duplicated item positions fail closed (0.262ms)
+✔ a lifecycle acceptance paragraph is locked separately from the numbered stage list (0.391ms)
+✔ every path a register row names resolves on disk (11.2393ms)
+✔ every checked register row names both code and evidence (0.3278ms)
+✔ the gate passes a complete register and fails closed on a missing path (0.635ms)
+✔ the gate fails closed when a checked row names no evidence (0.1929ms)
+✔ the gate fails closed when a checked row names an untracked path (0.3004ms)
+ℹ tests 34
+ℹ suites 0
+ℹ pass 34
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 128.464
+EXIT=0

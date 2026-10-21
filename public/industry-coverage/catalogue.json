@@ -766,12 +766,19 @@
           "id": "D-14",
           "name": "Bookmarks and saved views",
           "acceptance": "Personal navigation restores the correct page and viewport",
-          "state": "not-assessed",
+          "state": "verified",
           "delivery": "open",
-          "evidence": [],
-          "code": [],
-          "checked": false,
-          "assessmentText": "State: not-assessed (review reset 2026-10-19)."
+          "evidence": [
+            "proof/growth/2026-10-21-d14-saved-views/steps/D-14.md"
+          ],
+          "code": [
+            "src/studio/sheetBookmarks.ts",
+            "src/studio/sheetLifecycle.ts",
+            "src/studio/SourceSheetBookmarks.tsx",
+            "src/studio/sheetBookmarkNavigation.test.ts"
+          ],
+          "checked": true,
+          "assessmentText": "State: verified (reviewed 2026-10-21, live dev browser on DANIELS; Jev review pending). Saved views store original page, zoom, aspect and source-relative centre per source revision (`src/studio/sheetBookmarks.ts`; `src/studio/sheetLifecycle.ts`; `src/studio/SourceSheetBookmarks.tsx`). The fresh review found and fixed a defect: after a discipline edit or grouping on a page holding saved views, the next edit was refused as \"changed in another window\" because results were serialised in a different key order. `sheetBookmarkNavigation.test.ts` proves views on two pages restore after reload, reorder and grouping at two viewport sizes, removal, refusal of other source revisions, and refusal of ten tampered or duplicated records with storage untouched. The live Takeoff -> Measure path with a synthetic 3-page PDF, at desktop 1280x800 and tablet 834x1112 with real mouse wheel zoom and drag pan, saved two views on pages 2 and 3, reopened each from page 1 after Reset View (worst centre error 0.0005 of the page), kept the view through a resize and back, kept byte-identical storage across a reload, and kept the remaining view after a removal and reload; zero browser errors and 28 captures (14 per run), with the restored-view drawing captures inspected. Saved-view suites 20/20; `npx tsc --noEmit` exit 0; `npm run build` exit 0. Code commit `bde087ba`. Code: `src/studio/sheetLifecycle.ts`; `src/studio/sheetBookmarks.ts`; `src/studio/SourceSheetBookmarks.tsx`; `src/studio/sheetBookmarkNavigation.test.ts`. Proof: `proof/growth/2026-10-21-d14-saved-views/steps/D-14.md`. Views are local source metadata; account sync and sharing are not delivered. No production, native or customer-data claim."
         },
         {
           "id": "D-15",
@@ -9542,5 +9549,5 @@
       }
     ]
   },
-  "revision": "4c972ce0bc9d6f86"
+  "revision": "e44afcfadf861307"
 }

@@ -1,0 +1,36 @@
+# node --experimental-strip-types --test src/studio/sheetBookmarkNavigation.test.ts src/studio/sheetBookmarks.test.ts src/studio/sheetLifecycle.test.ts
+▶ D-14 saved views restore the correct page and viewport
+  ✔ restores views on two different pages after a reload, a reorder and a grouping, at a different window size (17.0812ms)
+  ✔ removing one view leaves the other page's view restorable and survives a reload (1.4884ms)
+  ✔ refuses saved views that belong to a different source revision (1.0033ms)
+  ✔ refuses tampered or duplicated saved views and does not overwrite the stored text (3.3798ms)
+✔ D-14 saved views restore the correct page and viewport (23.8483ms)
+▶ source page saved views
+  ✔ round trips source centre and zoom when viewport changes aspect and size (4.7218ms)
+  ✔ refuses unloaded/nonfinite source geometry, unsupported zoom and invalid saved data (0.9131ms)
+✔ source page saved views (6.2611ms)
+▶ source sheet organisation
+  ✔ persists custom disciplines and stable grouped order in backup and ordered export without source renumbering (16.2807ms)
+  ✔ keeps old metadata byte-shape compatible and persists/removes source-page bookmarks without discarding grouping (2.4055ms)
+  ✔ archive review counts only the selected page's evidence, deduplicates linked photos and refuses changed sources (0.81ms)
+  ✔ D-04: archive review counts the saved views stored on the reviewed page only and refuses a lifecycle from another source (0.8224ms)
+  ✔ D-02: rename changes only the page label and discipline; page-keyed evidence and saved views are untouched (0.6829ms)
+  ✔ D-05: a recovered middle page keeps its managed slot, metadata, saved views and page-keyed evidence (scale, annotations, traces, items) after neighbours moved, and the export reflects the same order (0.9614ms)
+  ✔ accepts valid source timestamps with a timezone offset (0.2175ms)
+  ✔ renames and reorders without renumbering source pages or changing their source (0.364ms)
+  ✔ archives and recovers every page without deleting a page; ordering skips archived slots (0.5292ms)
+  ✔ refuses stale edits and preserves the latest saved names (0.4938ms)
+  ✔ keeps organisation separate when source bytes, revision, page count or project change (0.4512ms)
+  ✔ refuses malformed stored metadata and does not overwrite it (0.6692ms)
+  ✔ surfaces storage failures without presenting an unsaved edit as successful (0.63ms)
+  ✔ captures inactive documents and validates portable metadata against every exact source identity (2.2469ms)
+✔ source sheet organisation (29.2097ms)
+ℹ tests 20
+ℹ suites 3
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 229.8499
+EXIT=0
