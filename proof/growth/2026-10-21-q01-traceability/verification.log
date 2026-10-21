@@ -1,0 +1,102 @@
+Q-01 commit-pinned verification
+verified code commit: 6bac7b47aef6ddd1f277573e71d24101765b801d
+verified proof commit: 1d206c9285917b38339d36617c80df6c2beddbd9
+$ git status --porcelain -- planning public
+(clean)
+$ node proof/growth/2026-10-21-q01-traceability/verify.mjs
+started: 2026-10-21T11:34:34.738Z
+finished: 2026-10-21T11:34:35.919Z
+exit: 0
+
+[stdout]
+{
+  "result": "PASS",
+  "checks": 16,
+  "failures": 0,
+  "source": {
+    "codeCommit": "6bac7b47aef6ddd1f277573e71d24101765b801d",
+    "codeSubject": "build(q01): enforce register traceability and correct stale row pointers",
+    "proofCommit": "1d206c9285917b38339d36617c80df6c2beddbd9",
+    "proofSubject": "proof(q01): tick register traceability with enforced gate"
+  },
+  "gate": {
+    "module": "planning/professional-coverage/evidence-paths.mjs",
+    "moduleSha256": "c77e3e575b6c1476960d8c4614689cf675955ac00103566c2c315851261b2156",
+    "rows": 375,
+    "unresolved": 0,
+    "checkedWithoutEvidence": 0
+  },
+  "register": {
+    "verified": 18,
+    "partial": 90,
+    "checked": 18,
+    "coverage": "108 / 375",
+    "completion": "18 / 375 (4.8%)"
+  },
+  "checksList": [
+    {
+      "id": "code-commit-scope",
+      "pass": true
+    },
+    {
+      "id": "proof-commit-scope",
+      "pass": true
+    },
+    {
+      "id": "gate-module",
+      "pass": true
+    },
+    {
+      "id": "generator-and-extractor-wiring",
+      "pass": true
+    },
+    {
+      "id": "gate-test",
+      "pass": true
+    },
+    {
+      "id": "h0-coverage-log",
+      "pass": true
+    },
+    {
+      "id": "h0-typecheck-and-build-log",
+      "pass": true
+    },
+    {
+      "id": "h1-coverage-log",
+      "pass": true
+    },
+    {
+      "id": "gate-runs-against-the-register",
+      "pass": true
+    },
+    {
+      "id": "gate-refuses-a-missing-path",
+      "pass": true
+    },
+    {
+      "id": "h1-checklist-row",
+      "pass": true
+    },
+    {
+      "id": "register-counts",
+      "pass": true
+    },
+    {
+      "id": "h1-proof-record",
+      "pass": true
+    },
+    {
+      "id": "h1-walkthrough-and-addendum",
+      "pass": true
+    },
+    {
+      "id": "addendum-scope",
+      "pass": true
+    },
+    {
+      "id": "ascii-proof-files",
+      "pass": true
+    }
+  ]
+}
