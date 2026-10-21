@@ -437,14 +437,18 @@
           "id": "C-04",
           "name": "Numeric and relative entry",
           "acceptance": "Typed distance/angle yields the expected measured geometry",
-          "state": "partial",
+          "state": "verified",
           "delivery": "open",
-          "evidence": [],
-          "code": [
-            "src/studio/architect/precision.ts"
+          "evidence": [
+            "proof/growth/2026-10-22-c04-typed-entry/steps/C-04.md"
           ],
-          "checked": false,
-          "assessmentText": "State: partial (assessed 2026-09-10). Typed length with ortho and polar angle stepping resolves to the exact constrained distance (`src/studio/architect/precision.ts` constrainPoint, asserted at 4500 mm on a 30 degree polar step). Remaining: typed angle and absolute or relative coordinate entry are not implemented, and there is no visual proof. [section 02]"
+          "code": [
+            "src/studio/architect/precision.ts",
+            "src/studio/architect/ArchitectWorkspace.tsx",
+            "src/studio/architect/typedEntry.test.ts"
+          ],
+          "checked": true,
+          "assessmentText": "State: verified (reviewed 2026-10-22, live dev browser on DANIELS; Jev review pending). The earlier remaining boundary (typed angle and absolute or relative coordinate entry not implemented, no visual proof) is closed: the exact-entry field now accepts `4500` (length along the aim), `4500<30` (length and angle from the last point, degrees from the X axis toward +Y), `1200,3400` (absolute point) and `@4000,0` (offset from the last point), keeps negative signs, places a typed point exactly with no snap, and refuses empty, unreadable, zero-length, zero-offset, out-of-range and no-previous-point entries with a message (`parseTypedEntry`, `src/studio/architect/precision.ts`; `typedEntry.test.ts`, which fails when the polar y term is broken). At desktop 1280x800 and tablet 834x1112, with real mouse aiming and keyboard typing on an empty design, a wall typed `0,0` then `4500<30` is stored from (0, 0) to (3897.114, 2250), 4500.000 mm at 30.0000 degrees; `@-800,600` gives exactly (-800, 600) joined to the last wall; `3000<-90` and `1200,3400` are exact; `abc`, `@0,0` and `0` show what to type and add no wall; a bare `2500` along a polar-tracked aim 40.00 degrees off the axis is 2500.000 mm at exactly the 30 degree step; and all five walls are identical after a reload. Zero browser errors; 10 captures, all inspected. Code commit `bad345ca`. Code: `src/studio/architect/precision.ts`; `src/studio/architect/ArchitectWorkspace.tsx`; `src/studio/architect/typedEntry.test.ts`. Proof: `proof/growth/2026-10-22-c04-typed-entry/steps/C-04.md`. Stored endpoints round to 0.001 mm; degrees only; +Y is down the screen in plan view. No production, native or customer-data claim."
         },
         {
           "id": "C-05",
@@ -9620,5 +9624,5 @@
       }
     ]
   },
-  "revision": "ec62afb11c1a92d7"
+  "revision": "1fc6ba69bc2962ce"
 }

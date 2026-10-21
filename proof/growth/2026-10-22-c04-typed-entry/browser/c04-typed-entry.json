@@ -1,0 +1,330 @@
+{
+  "schema": "xray.c04.typed-entry/v1",
+  "baseUrl": "http://127.0.0.1:8080/",
+  "startedAt": "2026-10-21T17:46:40.875Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "bad345ca488171f17bc197b0859a1baad4009e90",
+    "srcChanges": ""
+  },
+  "input": "Playwright page.mouse (CDP Input.dispatchMouseEvent) for clicks and aiming; page.keyboard typing for the entry field",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "length-and-angle",
+          "pass": true,
+          "wall": {
+            "a": [
+              0,
+              0
+            ],
+            "b": [
+              3897.114,
+              2250
+            ]
+          },
+          "length": 4499.999725443991,
+          "angle": 30.000002018275623
+        },
+        {
+          "id": "relative-offset",
+          "pass": true,
+          "wall": {
+            "a": [
+              3897.114,
+              2250
+            ],
+            "b": [
+              3097.114,
+              2850
+            ]
+          },
+          "length": 1000
+        },
+        {
+          "id": "negative-angle-and-absolute",
+          "pass": true,
+          "walls": [
+            {
+              "a": [
+                3097.114,
+                2850
+              ],
+              "b": [
+                3097.114,
+                -150
+              ]
+            },
+            {
+              "a": [
+                3097.114,
+                -150
+              ],
+              "b": [
+                1200,
+                3400
+              ]
+            }
+          ]
+        },
+        {
+          "id": "refusals",
+          "pass": true,
+          "message": "Type a length (4500), a length and angle (4500<30), coordinates (1200,3400) or an offset from the last point (@4000,0).\n×",
+          "walls": 4
+        },
+        {
+          "id": "length-along-polar-aim",
+          "pass": true,
+          "wall": {
+            "a": [
+              1200,
+              3400
+            ],
+            "b": [
+              3365.064,
+              4650
+            ]
+          },
+          "length": 2500.000424819164,
+          "angle": 29.99999437883919,
+          "aimAngle": 39.999999999999986,
+          "snappedTo": 30
+        },
+        {
+          "id": "reload",
+          "pass": true,
+          "walls": 5
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/desktop-1280x800/01-length-and-angle.png",
+          "label": "Wall typed as 0,0 then 4500<30: 4500 mm at 30 degrees",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 144058,
+          "sha256": "2842992cc52276d22ffdc10eb55f380555449112cc560ed3fe9ea50f0a559bcb",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/02-relative-offset.png",
+          "label": "Wall typed as @-800,600: 800 left and 600 down, 1000 mm long, joined to the last wall",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 147662,
+          "sha256": "763528885db156691a5360e94e992d22e6a662ddbc5c676730b9cb7af54b8448",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/03-refused-entry.png",
+          "label": "A refused entry shows what to type and adds no wall",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 98765,
+          "sha256": "3b335194bbbd556017b4a4520e2d025622f20d9d0961302fa3e35208cbdd5dca",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/04-aimed-length.png",
+          "label": "Bare length 2500 along the mouse aim snapped to the 30 degree polar step",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 149289,
+          "sha256": "f9e1b8a0683f522edde493db432146729aa8c3dba94b41e00cb0bad03c2aebd1",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/05-after-reload.png",
+          "label": "After reload the typed walls are unchanged",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 144063,
+          "sha256": "8d852c6bbce3145b4cf0566d37dc6166d0b15e30c1115b8cc3c081e0e4aaaff2",
+          "width": 1280,
+          "height": 800
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "length-and-angle",
+          "pass": true,
+          "wall": {
+            "a": [
+              0,
+              0
+            ],
+            "b": [
+              3897.114,
+              2250
+            ]
+          },
+          "length": 4499.999725443991,
+          "angle": 30.000002018275623
+        },
+        {
+          "id": "relative-offset",
+          "pass": true,
+          "wall": {
+            "a": [
+              3897.114,
+              2250
+            ],
+            "b": [
+              3097.114,
+              2850
+            ]
+          },
+          "length": 1000
+        },
+        {
+          "id": "negative-angle-and-absolute",
+          "pass": true,
+          "walls": [
+            {
+              "a": [
+                3097.114,
+                2850
+              ],
+              "b": [
+                3097.114,
+                -150
+              ]
+            },
+            {
+              "a": [
+                3097.114,
+                -150
+              ],
+              "b": [
+                1200,
+                3400
+              ]
+            }
+          ]
+        },
+        {
+          "id": "refusals",
+          "pass": true,
+          "message": "Type a length (4500), a length and angle (4500<30), coordinates (1200,3400) or an offset from the last point (@4000,0).\n×",
+          "walls": 4
+        },
+        {
+          "id": "length-along-polar-aim",
+          "pass": true,
+          "wall": {
+            "a": [
+              1200,
+              3400
+            ],
+            "b": [
+              3365.064,
+              4650
+            ]
+          },
+          "length": 2500.000424819164,
+          "angle": 29.99999437883919,
+          "aimAngle": 40.00000000000003,
+          "snappedTo": 30
+        },
+        {
+          "id": "reload",
+          "pass": true,
+          "walls": 5
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/tablet-834x1112/01-length-and-angle.png",
+          "label": "Wall typed as 0,0 then 4500<30: 4500 mm at 30 degrees",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 120205,
+          "sha256": "3ed6f309f30014ad314fd4f5c6247e108c24bce31837ec3a1b8e72ee127954c2",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/02-relative-offset.png",
+          "label": "Wall typed as @-800,600: 800 left and 600 down, 1000 mm long, joined to the last wall",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 124171,
+          "sha256": "cdbded9d9d774252e7cd798f2111db1a1d2a829e3f77105f0713d0651fff138c",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/03-refused-entry.png",
+          "label": "A refused entry shows what to type and adds no wall",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 116694,
+          "sha256": "737d8d2776e6c5bfe14460449f25afacc4ebc2aa7a155fbdbf45d0b9406a1dac",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/04-aimed-length.png",
+          "label": "Bare length 2500 along the mouse aim snapped to the 30 degree polar step",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 127813,
+          "sha256": "f30c66760e28afae3fbb4eed4aea2b3683e8b950e7c9c1e83df048639c4852b0",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/05-after-reload.png",
+          "label": "After reload the typed walls are unchanged",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 120697,
+          "sha256": "43b363c5520dc61f72e88c67fb0b966f643e57c4d42011902e3fe6008b2d47f7",
+          "width": 834,
+          "height": 1112
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "finishedAt": "2026-10-21T17:47:01.960Z"
+}

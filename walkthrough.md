@@ -1555,3 +1555,12 @@ At the T-09 checkpoint, before D-02 was reassessed, the regenerated A–Z record
 - Limits: one combined PDF per issue; text and page-size checks rather than a 100% print; development browser only; tablet is an 834x1112 viewport; synthetic fixture; Jev review remains pending and no Jev approval is claimed.
 - Verified app completion moves from 28 / 375 (7.5%) to 29 / 375 (7.7%).
 - Proof commit: `81f27591cb9efb53ea820e323a19e9a8b829737a` (the H1 proof/tick commit). The H2 addendum adds `proof/growth/2026-10-22-d13-batch-issue-sets/verify.mjs` and its `verification.log`, which pin the commit.
+
+## 2026-10-22 - C-04 numeric and relative entry proven, 29 to 30 verified
+
+- `C-04 Numeric and relative entry` was partial: typed length with ortho and polar stepping worked, but typed angle and absolute or relative coordinate entry were missing and there was no visual proof. The missing forms were built and proven.
+- Code/test commit `bad345ca` (`feat(c04): typed length<angle, absolute and relative coordinate entry in the drawing entry field`): `parseTypedEntry` accepts `4500`, `4500<30`, `1200,3400` and `@4000,0`, keeps signs and refuses bad input with a message; the entry field places typed points exactly, is wider and has a shorter placeholder. New suite `typedEntry.test.ts` (registered); breaking the polar y term fails it; `npx tsc --noEmit` exit 0; full `node scripts/run-src-tests.mjs` exit 0.
+- Browser proof at desktop 1280x800 and tablet 834x1112 with real mouse aiming and keyboard typing: `0,0` then `4500<30` stored exactly (4500.000 mm at 30.0000 degrees); `@-800,600` exact; `3000<-90` and `1200,3400` exact; refused entries add no wall and say what to type; a bare length along a polar aim lands on the 30 degree step; all walls identical after reload. Zero browser errors; 10 captures, all inspected.
+- Register: moves `C-04` from partial to checked verified, 30 verified / 89 partial / 235 gap / 0 not-assessed at 119 / 375 state coverage (a partial row became verified, so coverage is unchanged), `validation.json` 30, the crosswalk test expects 30, `public/industry-coverage/*` regenerated.
+- Limits: walls only exercised in the browser; degrees only; +Y is down the screen in plan view; development browser only; tablet is an 834x1112 viewport; Jev review remains pending and no Jev approval is claimed.
+- Verified app completion moves from 29 / 375 (7.7%) to 30 / 375 (8.0%).
