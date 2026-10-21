@@ -704,12 +704,19 @@
           "id": "D-07",
           "name": "Title blocks and templates",
           "acceptance": "Project metadata updates linked fields without clipping",
-          "state": "not-assessed",
+          "state": "verified",
           "delivery": "open",
-          "evidence": [],
-          "code": [],
-          "checked": false,
-          "assessmentText": "State: not-assessed (review reset 2026-10-19)."
+          "evidence": [
+            "proof/growth/2026-10-22-d07-title-blocks/steps/D-07.md"
+          ],
+          "code": [
+            "src/studio/architect/titleBlock.ts",
+            "src/studio/architect/ArchitectSheets.tsx",
+            "src/studio/architect/ArchitectInspector.tsx",
+            "src/studio/architect/titleBlock.test.ts"
+          ],
+          "checked": true,
+          "assessmentText": "State: verified (reviewed 2026-10-22, live dev browser on DANIELS; Jev review pending). The fresh review found no defect and made no code change. At desktop 1280x800 and tablet 834x1112, typing a design name, project address and drawing revision with the real keyboard updated the linked title block fields on the authored sheet (\"A-101 / REV B / A3\"); a 145 character name and 270 character address were shortened with an ellipsis on A3 with the full text kept as a tooltip, ended before the sheet number and stayed inside the paper by measured screen boxes; the exported vector PDF (read back with pdf.js) carried the same shortened text inside its A3 page and clear of the sheet number; switching to A1 refitted the fields with at least as much text and no overlap, and the A1 PDF passed the same checks; restoring short values returned the full text; and the values persisted after a reload. Zero browser errors; 10 captures, all inspected. Code: `src/studio/architect/titleBlock.ts`; `src/studio/architect/ArchitectSheets.tsx`; `src/studio/architect/ArchitectInspector.tsx`; `src/studio/architect/titleBlock.test.ts`. Proof: `proof/growth/2026-10-22-d07-title-blocks/steps/D-07.md`. The built-in title block only (A3 and A1); there is no editable template library. No production, native or customer-data claim."
         },
         {
           "id": "D-08",
@@ -9588,5 +9595,5 @@
       }
     ]
   },
-  "revision": "d7775e615f265807"
+  "revision": "7e6f8f5e07015bf8"
 }

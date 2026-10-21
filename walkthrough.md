@@ -1501,3 +1501,11 @@ At the T-09 checkpoint, before D-02 was reassessed, the regenerated A–Z record
 - Limits: export covered is the sheet register JSON, not PDF or DXF sheet exports; development browser only; tablet is an 834x1112 viewport; synthetic fixture; Jev review remains pending and no Jev approval is claimed.
 - Verified app completion moves from 24 / 375 (6.4%) to 25 / 375 (6.7%).
 - Proof commit: `3c5d3e132d9c18d7cfb31d324e56a3a9fb067a2e` (the H1 proof/tick commit). The H2 addendum adds `proof/growth/2026-10-22-d06-reorder-group-sheets/verify.mjs` and its `verification.log`, which pin the commit.
+
+## 2026-10-22 - D-07 title blocks proven, 25 to 26 verified
+
+- `D-07 Title blocks and templates` was not-assessed after the 2026-10-19 review reset. This is a fresh row-specific acceptance. No defect was found and no code was changed.
+- Browser proof at desktop 1280x800 and tablet 834x1112 with real keyboard typing: design name, address and drawing revision update the linked title block fields; long values are shortened with an ellipsis (full text kept as a tooltip), end before the sheet number and stay inside the paper on A3 and A1; the exported vector PDF, read back with pdf.js, carries the same fitted text inside its page; short values restore the full text; values persist after a reload. Zero browser errors; 10 captures, all inspected.
+- Register: moves `D-07` from not-assessed to checked verified, 26 verified / 90 partial / 5 not-assessed at 116 / 375 state coverage, `validation.json` 26, the crosswalk test expects 26 and 5 not-assessed, `public/industry-coverage/*` regenerated.
+- Limits: built-in title block only (no editable template library); measured positions rather than pixel reading; development browser only; tablet is an 834x1112 viewport; synthetic demonstration fixture; Jev review remains pending and no Jev approval is claimed.
+- Verified app completion moves from 25 / 375 (6.7%) to 26 / 375 (6.9%).
