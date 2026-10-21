@@ -1,0 +1,62 @@
+# Plumbing work: H-06, H-07, H-08, H-10, H-11 (draft engine, 2026-10-22)
+
+Authorization: Daniel's launch scope of 2026-10-22 ("residential. commercial. architecture. engineering, electrical") brings category H back from POST-V1-BACKLOG. Lane: plumbing engine pass, orchestrated by session xray-engine-b0, handed to OpenCode on Daniel's instruction "give me another big one for open code to do".
+Branch: `codex/automatic-live-plan-trace-20261017`. Nothing committed yet.
+
+All results are draft arithmetic over supplied records. They are never verified takeoff, sizing, or compliance with a plumbing, drainage or stormwater standard. The register still requires a validated solver or licensed adapter plus qualified review before any H row can be called verified.
+
+Scope: `src/studio/industries/plumbing/**`, `planning/industry-specs/plumbing.md`, this file, and six added lines in `scripts/src-test-files.json`. No shared schema, UI, persistence or dependency changes.
+
+## SC-00 Policy and shared helpers
+- [x] `plumbingPolicy.ts`: estimate label and scope rule ("Draft, not plumbing engineering sign-off; no standard or compliance encoded."). Every module imports both, so no module can state a scope of its own.
+
+## SC-01 Pipe schedule and material takeoff (H-06, H-11)
+- [x] `pipeSchedule.ts`: total length per material and nominal diameter, fitting counts as entered, insulation length only where supplied. `orderLengthM` rounds UP to a whole metre per group, never down. A missing optional quantity stays null, so a group whose runs do not all carry an insulation length reports no insulation length rather than a partial total.
+- [x] 9 tests. Break-on-purpose: `ceil` to `floor` turned the round-up test red; treating a missing insulation as 0 turned the two insulation-null tests red.
+
+## SC-02 Fixture units and demand (H-06)
+- [x] `fixtureDemand.ts`: loading units per branch and per riser, demand only where every fixture on the branch carries a supplied simultaneous-demand factor, otherwise null and never zero. A later fixture that does carry a factor does not restore the number. Reconciles against declared branch totals.
+- [x] 12 tests. Break-on-purpose: removing the null guard turned the three demand-unknown tests red. This is the electrical load schedule's test gap, closed.
+- [x] See "Judgement calls" below: the ledger's "unknown-branch" criterion and the factor's level of attachment.
+
+## SC-03 Velocity and pressure-loss check against supplied limits (H-06, H-07)
+- [x] `pipeFlowCheck.ts`: velocity is the flow over the run's own internal area, with the units stated in a formula string. Total loss is the supplied loss per metre over length plus the supplied fitting equivalent length. Compared with the user's own limits, and equal counts as within. No friction-factor solver, no table, no default limit.
+- [x] 13 tests. Break-on-purpose: `<=` to `<` turned the at-limit test red.
+
+## SC-04 Drainage fall and level check (H-08)
+- [x] `drainageFalls.ts`: fall is the upstream invert less the downstream invert, the gradient is reported as 1 in N and compared with the supplied minimum gradient, an uphill run and a run with no fall are both issues, and a connected run's start invert must not be above the upstream run's end invert with the drop at each junction reported.
+- [x] 13 tests. Break-on-purpose: removing the uphill check turned the uphill test red; flipping the junction comparison turned the junction test red.
+
+## SC-05 Stormwater roof catchment flow (H-08)
+- [x] `roofCatchment.ts`: flow is area x the supplied intensity / 3600, summed per outlet. A catchment with no outlet is reported and keeps its flow in the total, so flow is never quietly lost. No intensity is defaulted anywhere.
+- [x] 7 tests. Break-on-purpose: dropping the /3600 turned the worked example red.
+
+## SC-06 Network connectivity (H-06, H-07)
+- [x] `networkConnectivity.ts`: duplicate node ids, duplicate pipe ids, pipes with unknown end nodes, pipes whose two ends are the same node, and disconnected components with each component's node ids. Pure graph check, no hydraulics.
+- [x] 12 tests. Break-on-purpose: removing the self-loop check turned the self-loop test red.
+
+## SC-07 Plumbing industry spec
+- [x] `planning/industry-specs/plumbing.md` drafted from `TEMPLATE.md`: all 7 sections, 9 tasks, availability computed and never authored, every task carrying `requires:` register ids, and the two `[S]` tasks resolving to a source key in the Sources table.
+- [x] `node planning/industry-specs/validate.mjs` cannot complete on this repository: it throws `unknown state: not-assessed` at `rank()` before it reaches any spec at all. This is pre-existing and was proven by running the same validator over a clean HEAD extract that contains no plumbing spec. The repository's validator was not modified.
+- [x] Under a patched COPY of the validator in a temp sandbox (only the copy changed), the plumbing spec computes 9 tasks: T-1 `partial`, T-2 to T-9 `gap`, with zero errors attributed to `plumbing.md`. The 9 remaining errors (E-03 in six specs, Q-01 and Q-14 in drafting-services) are identical on clean HEAD, so they are pre-existing and not mine. `electrical.md` and `roofing.md` also exist in the current tree; `plumbing.md` was written against the register as it stands today.
+
+## Evidence so far
+Targeted run: 66 tests across the six plumbing suites pass (9 + 12 + 13 + 13 + 7 + 12). `npx tsc --noEmit` clean. `node scripts/run-src-tests.mjs` passes in every shard: 9 batches, 3149 tests, 3148 pass, 0 fail, 1 skipped, and that one skip is pre-existing. The baseline before this pass was 9 batches, 3061 tests, 3060 pass, 0 fail, 1 skipped; the increase is this lane's 66 tests plus suites other lanes registered in the same window. `npm run build` and browser proof not run: this epic is pure logic and no visual proof is claimed.
+
+## Judgement calls to confirm
+- **SC-02 "unknown-branch".** The ledger lists an unknown-branch test but the brief describes no branch declaration. Read as the electrical module's `declared-total-unknown-board`, so `declaredBranchTotals` was added and a declared branch with no fixtures is reported. If a declared branch LIST was meant instead, that is a small change to one module.
+- **SC-02 factor level.** The brief says the simultaneous-demand factor is supplied per fixture; the ledger's SC-02 line says "per branch". It is modelled per fixture, because the "missing factor first, factor later" case the brief requires is only observable at that level. The branch-level null rule holds either way.
+- **SC-04 `below-minimum-gradient`.** Fires when a gradient is SHALLOWER than the supplied minimum, which is the only reading consistent with the issue name and with the ledger's clean-case requirement.
+- **SC-04 invert datum.** Both invert levels are positive heights above a project datum, as the fail-closed rule requires operands to be positive. A fall is the difference of two levels and may come out negative, which is how an uphill run is detected.
+- **SC-05 test scale.** Only the worked-example test asserts absolute flow numbers; the rest assert relationships, so that the /3600 break stays surgical. This is deliberate, not an oversight.
+
+## Open before any row tick
+- No UI, assistant tool or persistence wiring exists; these are pure functions only.
+- No source-binding adapter that revalidates source revision, calibration and evidence identity.
+- No qualified plumbing review, and no jurisdiction or standard is encoded.
+- H-06, H-07, H-08, H-10 and H-11 each need a UI, an adapter, qualified review and browser proof. The solver-dependent ones also need a validated hydraulic engine, which does not exist and is not in scope here.
+- `planning/industry-specs/validate.mjs` is broken repository-wide and cannot certify any spec until the `not-assessed` state and the unknown E-03 requirement are fixed. That fix is outside this lane's boundary and was not attempted.
+- No register row may be ticked from this work.
+
+## Next slices
+The plumbing draft panel and the source-binding adapter, then the two decisions that block the design tasks: whether a validated hydraulic engine is ever built (shared with HVAC, stormwater and fire) and whether the product may ship licensed tables for loading units, demand factors, loss per metre and rainfall intensity. Both are product questions for Daniel, not engineering tasks.

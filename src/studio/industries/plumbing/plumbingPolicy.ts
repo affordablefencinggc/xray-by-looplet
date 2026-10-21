@@ -1,0 +1,2 @@
+export const PLUMBING_ESTIMATE_LABEL = "Draft — not plumbing engineering sign-off";
+export const PLUMBING_SCOPE_RULE = "Draft, not plumbing engineering sign-off; no standard or compliance encoded. Every result is arithmetic over operands the user supplied and cited. Nothing here sizes a pipe, selects a material, certifies a fall or establishes compliance with any plumbing, drainage or stormwater standard.";
