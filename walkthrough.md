@@ -1519,3 +1519,12 @@ At the T-09 checkpoint, before D-02 was reassessed, the regenerated A–Z record
 - Limits: plan projection of one building; measured from the PDF drawing operators, not a 100% print; development browser only; tablet is an 834x1112 viewport; synthetic fixture; Jev review remains pending and no Jev approval is claimed.
 - Verified app completion moves from 26 / 375 (6.9%) to 27 / 375 (7.2%).
 - Proof commit: `85fa6b60d96995e14b27819d41ece80a91e945bb` (the H1 proof/tick commit). The H2 addendum adds `proof/growth/2026-10-22-d08-viewport-scales/verify.mjs` and its `verification.log`, which pin the commit.
+
+## 2026-10-22 - D-10 revision overlay and slip-sheeting proven, 27 to 28 verified
+
+- `D-10 Revision overlay and slip-sheeting` was not-assessed after the 2026-10-19 review reset. This is a fresh row-specific acceptance.
+- Code/test commit `3c44a6db` (`fix(d10): revision overlay alignment fields accept negative values typed by keyboard`): the alignment number fields dropped a lone "-", so "-800" typed became +800. They now keep draft text until blur; the clamp is `clampAlignmentValue` with a unit test. The harness failed on the old code (`translate(1500 800)`) and passes now; overlay suite 5/5; `npx tsc --noEmit` exit 0; full `node scripts/run-src-tests.mjs` exit 0.
+- Browser proof at desktop 1280x800 and tablet 834x1112: removed geometry only in the earlier (rose) layer, added only in the later (blue) layer, changed in both with heavy outlines; changed-only filter; typed alignment moves only the earlier layer by exactly the typed amount, rotation and clamping work, stored issues and quantities are unchanged, reset restores register, reload reopens in register. Zero browser errors; 10 captures, all inspected.
+- Register: moves `D-10` from not-assessed to checked verified, 28 verified / 90 partial / 3 not-assessed at 118 / 375 state coverage, `validation.json` 28, the crosswalk test expects 28 and 3 not-assessed, `public/industry-coverage/*` regenerated.
+- Limits: vector plan overlay of one level; no raster or scanned-sheet slip-sheeting; alignment is preview only; development browser only; tablet is an 834x1112 viewport; synthetic fixture; Jev review remains pending and no Jev approval is claimed.
+- Verified app completion moves from 27 / 375 (7.2%) to 28 / 375 (7.5%).

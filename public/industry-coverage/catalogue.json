@@ -766,12 +766,18 @@
           "id": "D-10",
           "name": "Revision overlay and slip-sheeting",
           "acceptance": "Added/deleted geometry is inspectable with alignment controls",
-          "state": "not-assessed",
+          "state": "verified",
           "delivery": "open",
-          "evidence": [],
-          "code": [],
-          "checked": false,
-          "assessmentText": "State: not-assessed (review reset 2026-10-19)."
+          "evidence": [
+            "proof/growth/2026-10-22-d10-revision-overlay/steps/D-10.md"
+          ],
+          "code": [
+            "src/studio/architect/RevisionOverlay.tsx",
+            "src/studio/architect/revisionOverlayGeometry.ts",
+            "src/studio/architect/revisionOverlay.test.ts"
+          ],
+          "checked": true,
+          "assessmentText": "State: verified (reviewed 2026-10-22, live dev browser on DANIELS; Jev review pending). The fresh review found and fixed a defect: the overlay's alignment fields dropped a typed \"-\", so \"-800\" became +800 and an earlier revision could not be slipped left or down by typing; `RevisionOverlay.tsx` now keeps the draft text, the clamp has a unit test, and the harness failed before the fix and passes after. At desktop 1280x800 and tablet 834x1112, comparing Rev A with Rev B of a synthetic design, the removed wall is drawn only in the earlier (rose) layer, the added wall only in the later (blue) layer and the lengthened wall in both, with heavy outlines, while an unchanged wall has the ordinary outline in both; the detail cards name the same three elements; Changed elements only hides everything unchanged; each layer hides on its own; typing X 1500, Y -800 and rotation 15 moves only the earlier layer by exactly (1500, -800) mm and rotates it, out-of-range input is clamped to 1,000,000 mm and 180 degrees, the stored issue records and quantities stay byte-identical, Reset alignment returns the layers to register, and the overlay reopens in register after a reload. Zero browser errors; 10 captures, all inspected. Code commit `3c44a6db`. Code: `src/studio/architect/RevisionOverlay.tsx`; `src/studio/architect/revisionOverlayGeometry.ts`; `src/studio/architect/revisionOverlay.test.ts`. Proof: `proof/growth/2026-10-22-d10-revision-overlay/steps/D-10.md`. Vector plan overlay of one level only; no raster or scanned-sheet slip-sheeting; alignment is preview only. No production, native or customer-data claim."
         },
         {
           "id": "D-11",
@@ -9601,5 +9607,5 @@
       }
     ]
   },
-  "revision": "14cab5baceaffa00"
+  "revision": "f8e88092ecae8bae"
 }

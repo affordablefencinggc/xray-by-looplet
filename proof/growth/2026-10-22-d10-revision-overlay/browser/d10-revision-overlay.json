@@ -1,0 +1,390 @@
+{
+  "schema": "xray.d10.revision-overlay/v1",
+  "baseUrl": "http://127.0.0.1:8080/",
+  "startedAt": "2026-10-21T17:24:30.685Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "3c44a6db1b601d123f30dcb7eefb0ceb131fb73b",
+    "srcChanges": ""
+  },
+  "input": "Playwright locator clicks and real keyboard typing (CDP input, pointerType mouse); no touch tap",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "added-deleted-changed-by-layer",
+          "pass": true,
+          "removed": {
+            "earlier": {
+              "parts": 18,
+              "stroke": "rgb(179, 60, 104)",
+              "width": 28
+            },
+            "later": {
+              "parts": 0,
+              "stroke": null,
+              "width": null
+            }
+          },
+          "added": {
+            "earlier": {
+              "parts": 0,
+              "stroke": null,
+              "width": null
+            },
+            "later": {
+              "parts": 35,
+              "stroke": "rgb(23, 106, 175)",
+              "width": 28
+            }
+          },
+          "changed": {
+            "earlier": {
+              "parts": 6,
+              "stroke": "rgb(179, 60, 104)",
+              "width": 28
+            },
+            "later": {
+              "parts": 6,
+              "stroke": "rgb(23, 106, 175)",
+              "width": 28
+            }
+          },
+          "unchanged": {
+            "earlier": {
+              "parts": 6,
+              "stroke": "rgb(179, 60, 104)",
+              "width": 12
+            },
+            "later": {
+              "parts": 6,
+              "stroke": "rgb(23, 106, 175)",
+              "width": 12
+            }
+          },
+          "ids": {
+            "REMOVED": "wall-d15-screen",
+            "ADDED": "wall-d15-partition",
+            "CHANGED": "00000000-0000-4000-8000-000000000002",
+            "UNCHANGED": "00000000-0000-4000-8000-000000000008"
+          }
+        },
+        {
+          "id": "list-names-same-elements",
+          "pass": true,
+          "cards": [
+            {
+              "badge": "ADDED",
+              "text": "ADDEDInternal Partition4.00m run · 2700mm high · 1 layers"
+            },
+            {
+              "badge": "REMOVED",
+              "text": "REMOVEDTemporary Screen2.00m run"
+            },
+            {
+              "badge": "MODIFIED",
+              "text": "MODIFIEDWall 1Length changed 9.00m → 11.00mHeight changed 2700mm → 3200mmWall alignment / coordinates repositioned"
+            }
+          ]
+        },
+        {
+          "id": "changed-only",
+          "pass": true,
+          "unchangedHidden": true
+        },
+        {
+          "id": "layer-toggles",
+          "pass": true,
+          "ok": true
+        },
+        {
+          "id": "align-x-y",
+          "pass": true,
+          "transform": "translate(1500 -800) rotate(0)",
+          "shift": {
+            "x": 1500.0000000000018,
+            "y": -800.0000000000018
+          }
+        },
+        {
+          "id": "align-rotation",
+          "pass": true,
+          "transform": "translate(1500 -800) rotate(15)"
+        },
+        {
+          "id": "alignment-is-clamped",
+          "pass": true,
+          "transform": "translate(1000000 -800) rotate(180)"
+        },
+        {
+          "id": "reset-and-records",
+          "pass": true,
+          "quantities": "Total Wall Linear RunKEY TAKEAWAYSummarym38.0042.00+4.00+10.5%",
+          "issuesSha256": "8aadce632e50e431193ddb5c730d6abaacde04b9c3978fad8d3ff99920dcbbf2"
+        },
+        {
+          "id": "reload",
+          "pass": true,
+          "transform": "translate(0 0) rotate(0)"
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/desktop-1280x800/01-added-removed-changed.png",
+          "label": "Overlay of Rev A (rose) and Rev B (blue): the removed wall is rose only, the added wall blue only, the changed wall in both with heavy outlines",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 72123,
+          "sha256": "f988f50fb602441a79a6278181e6ebdbc7d0de52b9b7921187c931b45a017c49",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/02-changed-only.png",
+          "label": "Changed elements only: just the removed, added and changed walls and what they carry",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 53243,
+          "sha256": "f06075b3c4a3f79650c1dc0ce3361cac75868862a11a62ffe7fca7598a1fd06f",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/03-aligned-x-y.png",
+          "label": "Earlier layer shifted 1500 mm right and 800 mm up: its copy of the unchanged wall no longer coincides",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 87547,
+          "sha256": "ab5d4b34512de1810fb22778b4331f26ade00a39aa1b0bb95f8284227086eede",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/04-aligned-rotated.png",
+          "label": "Earlier layer also rotated 15 degrees",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 100767,
+          "sha256": "751f68526d4c2b85b241a3b07d88c72c60fa6776c29852137c503935e6d3bf6f",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/05-after-reload.png",
+          "label": "After reload the overlay is back in register and still tells added from removed",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 72123,
+          "sha256": "f988f50fb602441a79a6278181e6ebdbc7d0de52b9b7921187c931b45a017c49",
+          "width": 1280,
+          "height": 800
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "added-deleted-changed-by-layer",
+          "pass": true,
+          "removed": {
+            "earlier": {
+              "parts": 18,
+              "stroke": "rgb(179, 60, 104)",
+              "width": 28
+            },
+            "later": {
+              "parts": 0,
+              "stroke": null,
+              "width": null
+            }
+          },
+          "added": {
+            "earlier": {
+              "parts": 0,
+              "stroke": null,
+              "width": null
+            },
+            "later": {
+              "parts": 35,
+              "stroke": "rgb(23, 106, 175)",
+              "width": 28
+            }
+          },
+          "changed": {
+            "earlier": {
+              "parts": 6,
+              "stroke": "rgb(179, 60, 104)",
+              "width": 28
+            },
+            "later": {
+              "parts": 6,
+              "stroke": "rgb(23, 106, 175)",
+              "width": 28
+            }
+          },
+          "unchanged": {
+            "earlier": {
+              "parts": 6,
+              "stroke": "rgb(179, 60, 104)",
+              "width": 12
+            },
+            "later": {
+              "parts": 6,
+              "stroke": "rgb(23, 106, 175)",
+              "width": 12
+            }
+          },
+          "ids": {
+            "REMOVED": "wall-d15-screen",
+            "ADDED": "wall-d15-partition",
+            "CHANGED": "00000000-0000-4000-8000-000000000002",
+            "UNCHANGED": "00000000-0000-4000-8000-000000000008"
+          }
+        },
+        {
+          "id": "list-names-same-elements",
+          "pass": true,
+          "cards": [
+            {
+              "badge": "ADDED",
+              "text": "ADDEDInternal Partition4.00m run · 2700mm high · 1 layers"
+            },
+            {
+              "badge": "REMOVED",
+              "text": "REMOVEDTemporary Screen2.00m run"
+            },
+            {
+              "badge": "MODIFIED",
+              "text": "MODIFIEDWall 1Length changed 9.00m → 11.00mHeight changed 2700mm → 3200mmWall alignment / coordinates repositioned"
+            }
+          ]
+        },
+        {
+          "id": "changed-only",
+          "pass": true,
+          "unchangedHidden": true
+        },
+        {
+          "id": "layer-toggles",
+          "pass": true,
+          "ok": true
+        },
+        {
+          "id": "align-x-y",
+          "pass": true,
+          "transform": "translate(1500 -800) rotate(0)",
+          "shift": {
+            "x": 1500,
+            "y": -800
+          }
+        },
+        {
+          "id": "align-rotation",
+          "pass": true,
+          "transform": "translate(1500 -800) rotate(15)"
+        },
+        {
+          "id": "alignment-is-clamped",
+          "pass": true,
+          "transform": "translate(1000000 -800) rotate(180)"
+        },
+        {
+          "id": "reset-and-records",
+          "pass": true,
+          "quantities": "Total Wall Linear RunKEY TAKEAWAYSummarym38.0042.00+4.00+10.5%",
+          "issuesSha256": "a9e9fa11bf5492277d7db19c680022bb619783bdb4f346c9174c88a78e02e028"
+        },
+        {
+          "id": "reload",
+          "pass": true,
+          "transform": "translate(0 0) rotate(0)"
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/tablet-834x1112/01-added-removed-changed.png",
+          "label": "Overlay of Rev A (rose) and Rev B (blue): the removed wall is rose only, the added wall blue only, the changed wall in both with heavy outlines",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 76182,
+          "sha256": "54ebc7f59f0a8ed0383e205b11f41f6cfe0065a3370c5966c66e8750547ccfc6",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/02-changed-only.png",
+          "label": "Changed elements only: just the removed, added and changed walls and what they carry",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 54008,
+          "sha256": "432f31a9df35e02d106b77eacc3f52330af2353ed32b3f20844a60f8e89e6436",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/03-aligned-x-y.png",
+          "label": "Earlier layer shifted 1500 mm right and 800 mm up: its copy of the unchanged wall no longer coincides",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 97254,
+          "sha256": "7a15914370d54c22785368b17abd103082e0cb4e178372ea7bd8e8d9f449c823",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/04-aligned-rotated.png",
+          "label": "Earlier layer also rotated 15 degrees",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 127206,
+          "sha256": "d67ae133b7cf4e0088e360216ebfea568610364371ab4d351e2cc0c94d9089b6",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/05-after-reload.png",
+          "label": "After reload the overlay is back in register and still tells added from removed",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 76182,
+          "sha256": "54ebc7f59f0a8ed0383e205b11f41f6cfe0065a3370c5966c66e8750547ccfc6",
+          "width": 834,
+          "height": 1112
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "finishedAt": "2026-10-21T17:24:50.272Z"
+}
