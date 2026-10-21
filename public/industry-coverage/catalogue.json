@@ -3784,14 +3784,20 @@
           "id": "T-11",
           "name": "Stock lengths, packs and wastage",
           "acceptance": "Purchased quantities remain distinct from net measured demand",
-          "state": "partial",
+          "state": "verified",
           "delivery": "open",
-          "evidence": [],
-          "code": [
-            "src/studio/architect/geometry.ts"
+          "evidence": [
+            "proof/growth/2026-10-22-t11-stock-lengths-packs/steps/T-11.md"
           ],
-          "checked": false,
-          "assessmentText": "State: partial (assessed 2026-09-10). Waste is applied as a percentage that produces an order quantity distinct from net measured demand on architect wall layers (`src/studio/architect/geometry.ts`; `architect.test.ts` quantity and cost use net geometry, explicit density, rate revision and waste). Remaining: stock lengths and pack sizes are not modelled, and waste is unavailable on source-sheet takeoff markups. [section 04]"
+          "code": [
+            "src/studio/takeoffItems.ts",
+            "src/studio/domain.ts",
+            "src/studio/TakeoffItemsView.tsx",
+            "src/studio/store.ts",
+            "src/studio/takeoffPurchase.test.ts"
+          ],
+          "checked": true,
+          "assessmentText": "State: verified (reviewed 2026-10-22, live dev browser on DANIELS; Jev review pending). The earlier remaining boundary (stock lengths and pack sizes not modelled; waste said to be unavailable on source-sheet takeoffs) is closed: every source takeoff item already carried a waste percentage and an order quantity, and an item can now also carry a stock length or pack size so that net quantity, order quantity (net plus waste) and purchased quantity (whole packs, rounded up) are three separate figures, with packs to buy and surplus shown on the item and in both CSV exports (`src/studio/takeoffItems.ts` `purchaseQuantity`; `domain.ts`; `TakeoffItemsView.tsx`; `takeoffPurchase.test.ts`, which fails when packs are rounded to nearest). At desktop 1280x800 and tablet 834x1112, with real clicks on a synthetic 10 m x 7.5 m room whose expectations are computed from the fixture geometry and the pack rules alone: Floor 75 m2 in 10 m2 packs buys 8 (80 m2), Skirting 35 m with 10% waste (38.5 m) in 6 m lengths buys 7 (42 m, 3.5 m left over), Brackets 3 in packs of 2 buy 2; both CSVs carry pack size, packs, purchased and surplus beside the unchanged net and order columns; re-packing Skirting to 5 m buys 8, clearing a pack removes its Buy line, 0 is refused with the stored value kept and shown, and everything survives a reload. Zero browser errors; 6 captures, all inspected. Code commits `0c02a8a0` and `d1727422`. Code: `src/studio/takeoffItems.ts`; `src/studio/domain.ts`; `src/studio/TakeoffItemsView.tsx`; `src/studio/store.ts`; `src/studio/takeoffPurchase.test.ts`. Proof: `proof/growth/2026-10-22-t11-stock-lengths-packs/steps/T-11.md`. One stock length per item, no offcut reuse or cut optimisation, waste per item not per measurement; the waste field still shows a refused value. No production, native or customer-data claim."
         },
         {
           "id": "T-12",
@@ -9760,5 +9766,5 @@
       }
     ]
   },
-  "revision": "c5f1954a59104645"
+  "revision": "24b6855c9caefc6b"
 }
