@@ -75,6 +75,37 @@ export const bomNoRateSchema = z.object({ key: bomKey, commitRevision: z.number(
 /** A worksheet line whose quantity is derived from a committed material-register line. */
 const bomLinkSchema = z.object({ key: bomKey, commitRevision: z.number().int().positive(), bomQuantity: z.string().regex(/^(?:0|[1-9]\d*)(?:\.\d+)?$/), unit: z.string().min(1).max(20),
   factor: decimalFactor.optional(), normalization: unitNormalizationSchema.optional(), rounding: z.enum(["exact", "up"]) }).strict().superRefine(requireOneConversionBasis);
+/** E-06: the most recent price-book apply, kept so it can be undone exactly. */
+export const priceBookApplyUndoSchema = z.object({ bookId: z.string().uuid(), appliedRevision: z.number().int().positive(), appliedAt: z.string().datetime(),
+  lines: z.array(z.object({ lineId: z.string().uuid(), previousRevision: z.number().int().positive(), previousSourceLine: z.number().int().positive(),
+    appliedSourceLine: z.number().int().positive() }).strict()).min(1).max(5000) }).strict();
+/** E-04: a reviewed currency conversion. Totals convert only through one of these; nothing is inferred. */
+export const reviewedConversionSchema = z.object({ id: z.string().uuid(), from: z.string().regex(/^[A-Z]{3}$/), to: z.string().regex(/^[A-Z]{3}$/),
+  rate: z.string().regex(/^(?:0|[1-9]\d{0,8})(?:\.\d{1,6})?$/, "Use a decimal rate with up to six decimal places.").refine(v => /[1-9]/.test(v), "Rate must be greater than zero."),
+  toDecimals: z.number().int().min(0).max(4), source: z.string().trim().min(1).max(500), effectiveDate: date, reviewedBy: z.string().trim().min(1).max(200),
+  reviewedAt: z.string().datetime() }).strict().refine(v => v.from !== v.to, "Choose two different currencies.");
+/** E-10: user-supplied estimate adjustments applied to worksheet totals in a fixed order: discount, then contingency, then margin. */
+const adjustmentPercent = (max: number) => z.string().regex(/^(?:0|[1-9]\d{0,3})(?:\.\d{1,6})?$/, "Enter a percentage with up to six decimal places.").refine(v => Number(v) <= max, "Percentage is above the allowed maximum.");
+export const estimateAdjustmentsSchema = z.object({ discountPercent: adjustmentPercent(100), contingencyPercent: adjustmentPercent(1000), marginPercent: adjustmentPercent(1000),
+  note: z.string().trim().max(500) }).strict();
+/** E-12: a reviewed escalation factor. It binds its source, effective date and reviewer; it only ever raises a rate. */
+export const reviewedEscalationSchema = z.object({ id: z.string().uuid(), label: z.string().trim().min(1).max(120), percent: adjustmentPercent(1000),
+  bookId: z.string().uuid().nullable(), ratesDatedOnOrBefore: date, effectiveDate: date, source: z.string().trim().min(1).max(500),
+  reviewedBy: z.string().trim().min(1).max(200), reviewedAt: z.string().datetime() }).strict();
+/** E-07: supplier quotes for ONE specification, compared on landed cost and stated exclusions. */
+const comparisonRate = z.string().regex(/^(?:0|[1-9]\d{0,9})(?:\.\d{1,6})?$/, "Enter a rate with up to six decimal places.");
+const comparisonMoney = z.string().regex(/^(?:0|[1-9]\d{0,11})(?:\.\d{1,2})?$/, "Enter an amount in dollars and cents, zero or more.");
+const comparisonQuantity = z.string().regex(/^(?:0|[1-9]\d{0,9})(?:\.\d{1,6})?$/, "Enter a quantity with up to six decimal places.").refine(v => /[1-9]/.test(v), "Quantity must be greater than zero.");
+export const comparisonQuoteSchema = z.object({ id: z.string().uuid(), supplier: z.string().trim().min(1).max(200), currency: z.string().regex(/^[A-Z]{3}$/),
+  rate: comparisonRate, quotedQuantity: comparisonQuantity, quotedUnit: z.string().trim().min(1).max(40),
+  charges: z.array(z.object({ label: z.string().trim().min(1).max(120), amount: comparisonMoney }).strict()).max(20),
+  taxBasis: z.enum(["exclusive", "inclusive", "unspecified"]), taxPercent: z.number().finite().min(0).max(100).nullable(),
+  exclusions: z.array(z.object({ text: z.string().trim().min(1).max(300), allowance: comparisonMoney.nullable() }).strict()).max(20),
+  validUntil: date.nullable(), sourceReference: z.string().trim().min(1).max(2000) }).strict()
+  .refine(v => v.taxBasis !== "unspecified" || v.taxPercent === null, "An unstated tax basis cannot have a tax percentage.");
+export const supplierComparisonSchema = z.object({ id: z.string().uuid(), name: z.string().trim().min(1).max(120),
+  specification: z.object({ description: z.string().trim().min(1).max(300), quantity: comparisonQuantity, unit: z.string().trim().min(1).max(40) }).strict(),
+  createdAt: z.string().datetime(), quotes: z.array(comparisonQuoteSchema).max(20) }).strict();
 export const priceBookLibrarySchema = z.object({
   schema: z.literal("xray.price-books/v1"), jobId: z.string().min(1).max(200), revision: z.number().int().nonnegative(),
   books: z.array(z.object({ id: z.string().uuid(), name: z.string().trim().min(1).max(120), archived: z.boolean(),
@@ -83,6 +114,11 @@ export const priceBookLibrarySchema = z.object({
     sourceLine: z.number().int().positive(), quantity: z.string().regex(/^\d{1,10}(?:\.\d{1,6})?$/).refine(v => Number(v) <= 1e9),
     addedAt: z.string().datetime(), bom: bomLinkSchema.optional() }).strict()).max(5000),
   bomMappings: z.array(bomMappingSchema).max(500).optional(),
+  lastApply: priceBookApplyUndoSchema.optional(),
+  conversions: z.array(reviewedConversionSchema).max(200).optional(),
+  adjustments: estimateAdjustmentsSchema.optional(),
+  escalations: z.array(reviewedEscalationSchema).max(200).optional(),
+  comparisons: z.array(supplierComparisonSchema).max(50).optional(),
   bomNoRates: z.array(bomNoRateSchema).max(500).optional(),
   fencingStockRules: fencingStockRulesSchema.optional(),
   issuedQuotes: z.array(issuedQuoteSchema).max(100).optional(),
@@ -158,7 +194,13 @@ export function persistPriceBooks(storage: StoragePort, session: PriceBookSessio
   if (JSON.stringify((parsed.issuedQuotes ?? []).slice(0, originalQuotes.length)) !== JSON.stringify(originalQuotes))
     throw Error("Issued quotes cannot be removed or overwritten. Prepare a new quote reference for a revision.");
   if (storage.getItem(priceBookKey(parsed.jobId)) !== session.raw) throw Error("Price books changed in another window. Reload before saving; this import has not been applied.");
-  storage.setItem(priceBookKey(parsed.jobId), raw);
+  const key = priceBookKey(parsed.jobId);
+  storage.setItem(key, raw);
+  // B-02: "saved" is only reported after the bytes are read back. A dropped or altered write restores the previous copy.
+  if (storage.getItem(key) !== raw) {
+    try { if (session.raw === null) (storage as Partial<Pick<Storage, "removeItem">>).removeItem?.(key); else storage.setItem(key, session.raw); } catch { /* the previous copy may already be intact */ }
+    throw Error("Price books were not confirmed saved. Nothing was reported as saved and the previous saved copy was kept.");
+  }
   return { value: parsed, raw, blocked: false, error: null };
 }
 export async function savePriceBooks(session: PriceBookSession, value: PriceBookLibrary): Promise<PriceBookSession> {

@@ -33,16 +33,26 @@
 .price-books { padding-bottom: calc(var(--price-gap) * 5); }
 
 .bom-pricing-table { width: 100%; table-layout: fixed; }
-.bom-pricing-table th:nth-child(1) { width: 22%; } .bom-pricing-table th:nth-child(2) { width: 12%; }
-.bom-pricing-table th:nth-child(3) { width: 24%; } .bom-pricing-table th:nth-child(4) { width: 34%; } .bom-pricing-table th:nth-child(5) { width: 8%; }
+.bom-pricing-table th:nth-child(1) { width: 21%; } .bom-pricing-table th:nth-child(2) { width: 11%; }
+.bom-pricing-table th:nth-child(3) { width: 24%; } .bom-pricing-table th:nth-child(4) { width: 32%; } .bom-pricing-table th:nth-child(5) { width: 5.5rem; }
 .bom-pricing-table th, .bom-pricing-table .pill { white-space: nowrap; }
 .bom-pricing-table td { vertical-align: top; overflow-wrap: anywhere; }
 .bom-pricing-table select, .bom-pricing-table input[inputmode="decimal"] { width: 100%; min-width: 0; }
 .bom-pricing-table .pill { padding-inline: 0.6rem; }
-.price-books .bom-round-up { display: flex; align-items: center; gap: 0.35rem; margin-top: 0.35rem; font-size: 0.8rem; white-space: nowrap; }
+.price-books .bom-round-up { display: flex; align-items: center; gap: 0.35rem; margin-top: 0.35rem; font-size: 0.8rem; white-space: normal; }
 .bom-round-up input[type="checkbox"] { width: 1rem; height: 1rem; min-height: 0; margin: 0; flex: none; }
 .bom-conversion-basis { font-size: 0.78rem; line-height: 1.45; }
 .bom-conversion-basis > small { display: block; margin-top: 0.35rem; white-space: normal; }
 .bom-pack-contents { display: block; margin-bottom: 0.45rem; }
 .bom-pack-contents > span { display: grid; grid-template-columns: minmax(4.5rem, 1fr) minmax(5rem, 1fr); gap: 0.35rem; margin-top: 0.2rem; }
 .bom-pack-contents input, .bom-pack-contents select { min-height: 2.25rem; }
+
+/* E-06 apply-revision keep-rate choice */
+.price-book-card label.price-keep, .price-review label.price-keep { display: flex; flex-direction: row; align-items: center; gap: 10px; min-height: 44px; }
+.price-book-card label.price-keep input[type="checkbox"] { width: 22px; height: 22px; min-height: 0; flex: 0 0 auto; padding: 0; }
+
+/* E-07 supplier comparison facts */
+.price-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr)); gap: 0.5rem 1rem; margin: 0.4rem 0; }
+.price-facts > div { display: grid; gap: 2px; }
+.price-facts dt { font-size: 0.75rem; color: var(--color-muted, #5c5648); }
+.price-facts dd { margin: 0; font-variant-numeric: tabular-nums; }

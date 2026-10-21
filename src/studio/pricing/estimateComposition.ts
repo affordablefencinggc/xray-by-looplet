@@ -1,0 +1,130 @@
+import { adjustMinor, type EstimateAdjustments } from "./estimateAdjustments.ts";
+import { conversionFor, convertMinor } from "./currencyConversion.ts";
+import { escalatedWorksheet } from "./estimateEscalation.ts";
+import { priceBookLibrarySchema, type PriceBookLibrary } from "./priceBooks.ts";
+
+/**
+ * E-13: ONE composed estimate total. Fixed order: escalation (per priced line, in the supplier currency, against that
+ * line's rate date), conversion (reviewed rate, per currency and tax group), discount, contingency, margin, then tax once.
+ * GST is computed a single time on the final adjusted net of a tax-excluded group (half up); a tax-included group is
+ * adjusted as gross and gets no added tax. This is the price-book total only. The quantity-surveying cost plan is a separate
+ * calculator that taxes per component and is never mixed into it. Currencies without a reviewed conversion stay separate.
+ */
+export const COMPOSITION_ORDER = ["escalation", "conversion", "discount", "contingency", "margin", "tax"] as const;
+const NO_ADJUSTMENTS: EstimateAdjustments = { discountPercent: "0", contingencyPercent: "0", marginPercent: "0", note: "" };
+
+export type ComposedComponent = { currency: string; fromDecimals: number; baseMinor: number; escalatedMinor: number; convertedBaseMinor: number; convertedMinor: number; rate: string | null; toDecimals: number };
+export type ComposedConversion = { id: string; from: string; to: string; rate: string; source: string; effectiveDate: string; reviewedBy: string };
+export type ComposedGroup = {
+  currency: string; taxBasis: string; taxPercent: number | null; decimals: number; count: number;
+  components: ComposedComponent[];
+  baseMinor: number; escalatedMinor: number; convertedMinor: number;
+  discountMinor: number; afterDiscountMinor: number; contingencyMinor: number; afterContingencyMinor: number; marginMinor: number; netMinor: number; taxMinor: number; totalMinor: number;
+  base: string; net: string; tax: string | null; total: string;
+  discountPercent: string; contingencyPercent: string; marginPercent: string;
+  conversions: ComposedConversion[];
+  order: readonly string[]; formula: string;
+};
+export type ComposedEstimate = { targetCurrency: string | null; groups: ComposedGroup[]; unconverted: { currency: string; amount: string; reason: string }[] };
+
+const format = (minor: bigint, decimals: number) => {
+  const digits = minor.toString().padStart(decimals + 1, "0");
+  return decimals ? `${digits.slice(0, -decimals)}.${digits.slice(-decimals)}` : digits;
+};
+/** Tax once on the final net: half up, the same rule the quote already used for GST. */
+const taxOn = (net: bigint, taxPercent: number | null, taxBasis: string) => {
+  if (taxBasis !== "exclusive" || taxPercent === null) return null;
+  const scaled = BigInt(Math.round(taxPercent * 1_000_000)), divisor = 100_000_000n;
+  return (net * scaled + divisor / 2n) / divisor;
+};
+
+type Merged = { currency: string; taxBasis: string; taxPercent: number | null; decimals: number; count: number; components: ComposedComponent[]; conversions: ComposedConversion[] };
+
+export function composeEstimate(library: PriceBookLibrary, targetCurrency: string | null = null): ComposedEstimate {
+  const current = priceBookLibrarySchema.parse(library);
+  const adjustments = current.adjustments ?? NO_ADJUSTMENTS;
+  const { lines } = escalatedWorksheet(current);
+  const sources = new Map<string, { currency: string; taxBasis: string; taxPercent: number | null; decimals: number; count: number; base: bigint; escalated: bigint }>();
+  for (const line of lines) {
+    const key = JSON.stringify([line.currency, line.taxBasis, line.taxPercent, line.decimals]);
+    const entry = sources.get(key) ?? { currency: line.currency, taxBasis: line.taxBasis, taxPercent: line.taxPercent, decimals: line.decimals, count: 0, base: 0n, escalated: 0n };
+    entry.count++; entry.base += BigInt(line.baseMinor); entry.escalated += BigInt(line.escalatedMinor); sources.set(key, entry);
+  }
+  const merged = new Map<string, Merged>();
+  const unconverted: ComposedEstimate["unconverted"] = [];
+  for (const source of sources.values()) {
+    let currency = source.currency, decimals = source.decimals, convertedBase = source.base, converted = source.escalated, rate: string | null = null;
+    const conversions: ComposedConversion[] = [];
+    if (targetCurrency !== null && source.currency !== targetCurrency) {
+      const conversion = conversionFor(current, source.currency, targetCurrency);
+      if (!conversion) unconverted.push({ currency: source.currency, amount: format(source.escalated, source.decimals), reason: `No reviewed conversion from ${source.currency} to ${targetCurrency}; shown separately.` });
+      else {
+        currency = targetCurrency; decimals = conversion.toDecimals; rate = conversion.rate;
+        convertedBase = convertMinor(source.base, source.decimals, conversion.rate, conversion.toDecimals);
+        converted = convertMinor(source.escalated, source.decimals, conversion.rate, conversion.toDecimals);
+        conversions.push({ id: conversion.id, from: conversion.from, to: conversion.to, rate: conversion.rate, source: conversion.source, effectiveDate: conversion.effectiveDate, reviewedBy: conversion.reviewedBy });
+      }
+    }
+    const component: ComposedComponent = { currency: source.currency, fromDecimals: source.decimals, baseMinor: Number(source.base), escalatedMinor: Number(source.escalated),
+      convertedBaseMinor: Number(convertedBase), convertedMinor: Number(converted), rate, toDecimals: decimals };
+    const key = JSON.stringify([currency, source.taxBasis, source.taxPercent, decimals]);
+    const entry = merged.get(key) ?? { currency, taxBasis: source.taxBasis, taxPercent: source.taxPercent, decimals, count: 0, components: [], conversions: [] };
+    entry.count += source.count; entry.components.push(component); entry.conversions.push(...conversions); merged.set(key, entry);
+  }
+  return { targetCurrency, groups: [...merged.values()].map(entry => buildGroup(entry, adjustments)), unconverted };
+}
+
+function buildGroup(entry: Merged, a: EstimateAdjustments): ComposedGroup {
+  const base = entry.components.reduce((s, c) => s + BigInt(c.convertedBaseMinor), 0n), escalated = entry.components.reduce((s, c) => s + BigInt(c.escalatedMinor), 0n);
+  const converted = entry.components.reduce((s, c) => s + BigInt(c.convertedMinor), 0n);
+  const step = adjustMinor(converted, a), tax = taxOn(step.net, entry.taxPercent, entry.taxBasis), total = step.net + (tax ?? 0n), d = entry.decimals;
+  const taxText = tax === null ? (entry.taxBasis === "inclusive" ? " (tax included, none added)" : " (tax basis not stated)") : ` + tax ${entry.taxPercent}% (${format(tax, d)})`;
+  return { currency: entry.currency, taxBasis: entry.taxBasis, taxPercent: entry.taxPercent, decimals: d, count: entry.count, components: entry.components,
+    baseMinor: Number(base), escalatedMinor: Number(escalated), convertedMinor: Number(converted),
+    discountMinor: Number(step.discount), afterDiscountMinor: Number(step.afterDiscount), contingencyMinor: Number(step.contingency), afterContingencyMinor: Number(step.afterContingency),
+    marginMinor: Number(step.margin), netMinor: Number(step.net), taxMinor: Number(tax ?? 0n), totalMinor: Number(total),
+    base: format(base, d), net: format(step.net, d), tax: tax === null ? null : format(tax, d), total: format(total, d),
+    discountPercent: a.discountPercent, contingencyPercent: a.contingencyPercent, marginPercent: a.marginPercent, conversions: entry.conversions, order: COMPOSITION_ORDER,
+    formula: `${format(base, d)} before escalation -> ${format(converted, d)} after escalation${entry.conversions.length ? " and conversion" : ""} - discount ${a.discountPercent}% (${format(step.discount, d)}) + contingency ${a.contingencyPercent}% (${format(step.contingency, d)}) + margin ${a.marginPercent}% (${format(step.margin, d)}) = ${format(step.net, d)}${taxText} = ${format(total, d)}` };
+}
+
+/** Independent check: re-derives conversion, adjustments, tax and total from the recorded components and percentages. */
+export function verifyComposedGroup(group: ComposedGroup): boolean {
+  let converted = 0n;
+  for (const c of group.components) {
+    const expected = c.rate === null ? BigInt(c.escalatedMinor) : convertMinor(BigInt(c.escalatedMinor), c.fromDecimals, c.rate, c.toDecimals);
+    if (BigInt(c.convertedMinor) !== expected) return false;
+    converted += expected;
+  }
+  const step = adjustMinor(converted, group);
+  const tax = taxOn(step.net, group.taxPercent, group.taxBasis);
+  return BigInt(group.convertedMinor) === converted && BigInt(group.discountMinor) === step.discount && BigInt(group.contingencyMinor) === step.contingency
+    && BigInt(group.marginMinor) === step.margin && BigInt(group.netMinor) === step.net && BigInt(group.taxMinor) === (tax ?? 0n) && BigInt(group.totalMinor) === step.net + (tax ?? 0n)
+    && group.escalatedMinor === group.components.reduce((s, c) => s + c.escalatedMinor, 0);
+}
+
+export type BreakdownRow = { label: string; minor: number; amount: string; kind: "subtotal" | "escalation" | "discount" | "contingency" | "margin" | "tax" };
+/**
+ * The lines printed for a sealed quote. Every row adds to the sealed total: the subtotal and escalation of each source
+ * currency (a converted currency shows its conversion rate on its own lines), then discount, contingency, margin and tax.
+ */
+export function breakdownRows(group: ComposedGroup): { rows: BreakdownRow[]; total: string; totalMinor: number; reconciles: boolean } {
+  const d = group.decimals, signed = (minor: number) => (minor < 0 ? "-" : "+") + format(BigInt(Math.abs(minor)), d);
+  const rows: BreakdownRow[] = [];
+  for (const c of group.components) {
+    const converted = c.rate !== null;
+    rows.push({ kind: "subtotal", minor: c.convertedBaseMinor, amount: format(BigInt(c.convertedBaseMinor), d),
+      label: converted ? `Subtotal ${c.currency} ${format(BigInt(c.baseMinor), c.fromDecimals)} converted at ${c.rate}` : `Subtotal ${group.currency}` });
+  }
+  for (const c of group.components) {
+    const minor = c.convertedMinor - c.convertedBaseMinor, converted = c.rate !== null;
+    rows.push({ kind: "escalation", minor, amount: signed(minor),
+      label: converted ? `Escalation ${c.currency} ${format(BigInt(c.escalatedMinor - c.baseMinor), c.fromDecimals)} converted at ${c.rate}` : "Escalation" });
+  }
+  rows.push({ kind: "discount", minor: -group.discountMinor, amount: signed(-group.discountMinor), label: `Discount ${group.discountPercent}%` });
+  rows.push({ kind: "contingency", minor: group.contingencyMinor, amount: signed(group.contingencyMinor), label: `Contingency ${group.contingencyPercent}%` });
+  rows.push({ kind: "margin", minor: group.marginMinor, amount: signed(group.marginMinor), label: `Margin ${group.marginPercent}%` });
+  if (group.tax !== null) rows.push({ kind: "tax", minor: group.taxMinor, amount: signed(group.taxMinor), label: `Tax ${group.taxPercent}% (once, on the final net)` });
+  const sum = rows.reduce((s, r) => s + r.minor, 0);
+  return { rows, total: group.total, totalMinor: group.totalMinor, reconciles: sum === group.totalMinor };
+}

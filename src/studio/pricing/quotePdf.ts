@@ -1,3 +1,5 @@
+import { breakdownRows } from "./estimateComposition.ts";
+import { sealIssuedQuote, type SealInput } from "./quoteSeal.ts";
 import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from "pdf-lib";
 import { priceBookLibrarySchema, pricedWorksheetTotals, resolvePricedLine, type PriceBookLibrary } from "./priceBooks.ts";
 import { quoteRecordSchema, quoteRate, quoteTaxLabel, type QuoteDraft } from "./quoteRecord.ts";
@@ -65,14 +67,15 @@ export function buildQuoteDraft(library: PriceBookLibrary, details: QuoteDraftDe
 
 /** Snapshot the current worksheet; subsequent rate, quantity and detail changes affect new drafts only. */
 export function issueQuote(library: PriceBookLibrary, details: QuoteDraftDetails, register: QuoteRegister | null,
-  now = new Date(), makeId = () => crypto.randomUUID()): PriceBookLibrary {
+  now = new Date(), makeId = () => crypto.randomUUID(), seal?: SealInput): PriceBookLibrary {
   const draft = buildQuoteDraft(library, details, register, now);
   if (draft.materialCoverage?.lines.some(line => line.status === "unreviewed"))
     throw Error("Review every material: choose a rate or record a current no-rate reason before issuing.");
   if (library.issuedQuotes?.some(q => q.reference.toLowerCase() === draft.reference.toLowerCase()))
     throw Error("That reference is already issued. Enter a new quote reference for a revision.");
+  const issued = { ...draft, issue: { id: makeId(), issuedAt: now.toISOString() } };
   return priceBookLibrarySchema.parse({ ...library, revision: library.revision + 1,
-    issuedQuotes: [...(library.issuedQuotes ?? []), { ...draft, issue: { id: makeId(), issuedAt: now.toISOString() } }] });
+    issuedQuotes: [...(library.issuedQuotes ?? []), seal ? sealIssuedQuote(library, issued, seal) : issued] });
 }
 
 const PAGE = { width: 595.28, height: 841.89, margin: 48 };
@@ -122,11 +125,28 @@ export async function quoteDraftPdf(draft: QuoteDraft): Promise<Uint8Array> {
     y -= 12; text(line.source, cols[0].x, 7, regular, grey); y -= 13;
   }
   y -= 4; ensure(20); page.drawLine({ start: { x: PAGE.margin, y: y + 8 }, end: { x: PAGE.margin + width, y: y + 8 }, thickness: 0.7, color: grey });
-  for (const total of draft.totals) {
+  if (!draft.seal) for (const total of draft.totals) {
     ensure(48); text(`Subtotal (${total.taxLabel})`, cols[3].x - 130, 10, bold); text(`${total.currency} ${total.amount}`, cols[4].x, 10, bold); y -= 14;
     if (total.taxAmount && total.totalWithTax) { text("Tax", cols[3].x - 130, 10); text(`${total.currency} ${total.taxAmount}`, cols[4].x, 10); y -= 14; text("Total", cols[3].x - 130, 11, bold); text(`${total.currency} ${total.totalWithTax}`, cols[4].x, 11, bold); y -= 16; }
   }
   y -= 8;
+  if (draft.seal) {
+    para(`Approved estimate - ${draft.seal.revisionLabel}`, 11, bold);
+    for (const group of draft.seal.composed.groups) {
+      const { rows } = breakdownRows(group);
+      for (const row of rows) { ensure(14); text(row.label, PAGE.margin, 9); text(`${group.currency} ${row.amount}`, cols[4].x, 9); y -= 13; }
+      ensure(18); page.drawLine({ start: { x: PAGE.margin, y: y + 8 }, end: { x: PAGE.margin + width, y: y + 8 }, thickness: 0.7, color: grey });
+      text(`Total ${group.currency}`, PAGE.margin, 11, bold); text(`${group.currency} ${group.total}`, cols[4].x, 11, bold); y -= 18;
+    }
+    for (const line of draft.seal.composed.unconverted) para(`${line.currency} ${line.amount} is shown separately. ${line.reason}`, 9);
+    para("Order applied: " + draft.seal.composed.order.join(", then ") + ".", 8, regular, grey);
+    para("Exclusions", 10, bold);
+    for (const line of draft.seal.exclusions) para(`- ${line}`, 9);
+    para(`Approved by ${draft.seal.approval.approvedBy} on ${draft.seal.approval.approvedAt}.${draft.seal.approval.basis ? " Basis: " + draft.seal.approval.basis : ""}`, 9);
+    para(`Content hash (SHA-256): ${draft.seal.delivery.contentSha256}`, 7, regular, grey);
+    para("This seal shows the content has not changed since it was approved. It does not prove who approved it: integrity, not identity.", 7, regular, grey);
+    y -= 6;
+  }
   const excluded = draft.materialCoverage?.lines.filter(line => line.status !== "priced") ?? [];
   if (excluded.length) {
     para("Materials without a separate price", 11, bold);

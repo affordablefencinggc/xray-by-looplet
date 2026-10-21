@@ -42,14 +42,24 @@ export const qsFxRateSchema = z.object({
   if (value.validUntil !== null && value.validUntil <= value.effectiveAt) ctx.addIssue({ code: "custom", message: "Exchange validity must end after it starts." });
 });
 export type QsFxRate = z.infer<typeof qsFxRateSchema>;
+const positiveDecimal = qsDecimalSchema.refine(value => decimal(value).n > 0n, "Value must be greater than zero.");
+/** E-08: plant is priced like labour, from an hourly supplier rate. Absent means no plant. */
+export const qsPlantSchema = z.object({ pin: qsRatePinSchema, hoursPerUnit: positiveDecimal, assumption: z.string().trim().min(1).max(1000) }).strict();
 export const qsRateRevisionSchema = z.object({
   id: text, revision, description: text, unit,
   material: qsRatePinSchema, labour: qsRatePinSchema.nullable(),
   /** Explicit per-measured-unit labour basis, or a reason for excluding labour. */
   labourAssumption: z.string().trim().min(1).max(1000),
   wastagePercent: percent, markupPercent: percent,
+  /** E-09: supplier material units consumed per measured unit. Consumption, not coverage. Absent means 1. */
+  yieldFactor: positiveDecimal.optional(),
+  /** E-09: labour hours per measured unit. Needs a labour pin on an hourly ("h") supplier rate. Absent means the labour rate is per measured unit. */
+  labourHoursPerUnit: positiveDecimal.optional(),
+  plant: qsPlantSchema.optional(),
   createdAt: timestamp, createdBy: text,
-}).strict();
+}).strict().superRefine((rate, ctx) => {
+  if (rate.labourHoursPerUnit !== undefined && rate.labour === null) ctx.addIssue({ code: "custom", message: "Labour hours per unit need a labour supplier rate." });
+});
 export type QsRateRevision = z.infer<typeof qsRateRevisionSchema>;
 export const qsRateBookSchema = z.object({
   format: z.literal(QS_RATE_BOOK_FORMAT), projectId: text,
@@ -115,11 +125,14 @@ export type QsRateSource = QsRatePin & {
   exchangeRate: QsFxRate | null; unit: QsCostItem["unit"];
   rate: string; taxBasis: "exclusive" | "inclusive"; taxPercent: string;
 };
-export type QsCostTotals = { materialMinor: number; labourMinor: number; markupMinor: number; netMinor: number; taxMinor: number; totalMinor: number };
+/** `plantMinor` is present only when plant was priced, so snapshots without plant keep their exact bytes. */
+export type QsCostTotals = { materialMinor: number; labourMinor: number; plantMinor?: number; markupMinor: number; netMinor: number; taxMinor: number; totalMinor: number };
 export type QsPricedItem = QsCostTotals & {
   itemId: string; description: string; quantity: string; unit: QsCostItem["unit"];
   optionId: string | null; included: boolean; rate: QsRateRevision;
   materialSource: QsRateSource; labourSource: QsRateSource | null;
+  /** Present only when the rate carries plant. */
+  plantSource?: QsRateSource;
   adjustedMaterialQuantity: string;
   binding: NonNullable<QsCostItem["binding"]>;
 };
@@ -153,11 +166,12 @@ export function calculateQsCostPlan(raw: unknown): QsCostResult {
       if (rate.unit !== normalizeQsRateUnit(item.unit)) throw new CostFailure("unit", "Contractor rate and measured quantity units differ; no implicit conversion is permitted.");
       if (rate.createdAt > input.createdAt) throw new CostFailure("future-rate", "The contractor rate revision postdates this cost plan.");
       const materialSource = resolveSource(input.priceBooks, rate.material, item.unit, input.currency, input.createdAt, input.fxRates);
-      const labourSource = rate.labour ? resolveSource(input.priceBooks, rate.labour, item.unit, input.currency, input.createdAt, input.fxRates) : null;
-      const computed = priceQsComponents(item.quantity, rate, materialSource, labourSource);
+      const labourSource = rate.labour ? resolveSource(input.priceBooks, rate.labour, rate.labourHoursPerUnit === undefined ? item.unit : "h", input.currency, input.createdAt, input.fxRates) : null;
+      const plantSource = rate.plant ? resolveSource(input.priceBooks, rate.plant.pin, "h", input.currency, input.createdAt, input.fxRates) : null;
+      const computed = priceQsComponents(item.quantity, rate, materialSource, labourSource, plantSource);
       items.push({ itemId: item.itemId, description: item.description, quantity: item.quantity, unit: item.unit,
         optionId: item.optionId, included: item.optionId === null || input.activeOptionIds.includes(item.optionId),
-        rate, materialSource, labourSource, binding: item.binding, ...computed });
+        rate, materialSource, labourSource, ...(plantSource ? { plantSource } : {}), binding: item.binding, ...computed });
     } catch (error) {
       blockers.push({ itemId: item.itemId, code: error instanceof CostFailure ? error.code : "overflow", message: error instanceof Error ? error.message : "Calculation failed." });
     }
@@ -255,19 +269,25 @@ function priceComponent(quantity: Rational, source: QsRateSource, markup: string
 }
 /** Exported for exact counterfactual revision attribution; accepts the already
  * resolved immutable supplier sources from a validated snapshot. */
-export function priceQsComponents(quantity: string, rate: QsRateRevision, material: QsRateSource, labour: QsRateSource | null): QsCostTotals & { adjustedMaterialQuantity: string } {
+export function priceQsComponents(quantity: string, rate: QsRateRevision, material: QsRateSource, labour: QsRateSource | null, plant: QsRateSource | null = null): QsCostTotals & { adjustedMaterialQuantity: string } {
   const measured = decimal(qsQuantityDecimalSchema.parse(quantity));
-  const adjusted = multiply(measured, allowance(rate.wastagePercent));
+  const consumed = rate.yieldFactor === undefined ? measured : multiply(measured, decimal(rate.yieldFactor));
+  const adjusted = multiply(consumed, allowance(rate.wastagePercent));
+  const labourQuantity = rate.labourHoursPerUnit === undefined ? measured : multiply(measured, decimal(rate.labourHoursPerUnit));
   const m = priceComponent(adjusted, material, rate.markupPercent);
-  const l = labour ? priceComponent(measured, labour, rate.markupPercent) : { net: 0n, markup: 0n, tax: 0n };
-  const net = m.net + l.net + m.markup + l.markup, tax = m.tax + l.tax;
-  return { materialMinor: minor(m.net), labourMinor: minor(l.net), markupMinor: minor(m.markup + l.markup),
+  const l = labour ? priceComponent(labourQuantity, labour, rate.markupPercent) : { net: 0n, markup: 0n, tax: 0n };
+  const p = plant && rate.plant ? priceComponent(multiply(measured, decimal(rate.plant.hoursPerUnit)), plant, rate.markupPercent) : null;
+  const net = m.net + l.net + (p?.net ?? 0n) + m.markup + l.markup + (p?.markup ?? 0n), tax = m.tax + l.tax + (p?.tax ?? 0n);
+  return { materialMinor: minor(m.net), labourMinor: minor(l.net), ...(p ? { plantMinor: minor(p.net) } : {}), markupMinor: minor(m.markup + l.markup + (p?.markup ?? 0n)),
     netMinor: minor(net), taxMinor: minor(tax), totalMinor: minor(net + tax), adjustedMaterialQuantity: rationalDecimal(adjusted) };
 }
 export function sumQsTotals(values: QsCostTotals[]): QsCostTotals {
   const fields = ["materialMinor", "labourMinor", "markupMinor", "netMinor", "taxMinor", "totalMinor"] as const;
-  const result = Object.fromEntries(fields.map(field => [field, minor(values.reduce((sum, value) => sum + BigInt(value[field]), 0n))])) as QsCostTotals;
-  if (result.materialMinor + result.labourMinor + result.markupMinor !== result.netMinor || result.netMinor + result.taxMinor !== result.totalMinor) throw Error("Cost totals do not reconcile.");
+  const sum = (field: keyof QsCostTotals) => minor(values.reduce((total, value) => total + BigInt(value[field] ?? 0), 0n));
+  const base = Object.fromEntries(fields.map(field => [field, sum(field)])) as Omit<QsCostTotals, "plantMinor">;
+  const usesPlant = values.some(value => value.plantMinor !== undefined);
+  const result = (usesPlant ? { materialMinor: base.materialMinor, labourMinor: base.labourMinor, plantMinor: sum("plantMinor"), markupMinor: base.markupMinor, netMinor: base.netMinor, taxMinor: base.taxMinor, totalMinor: base.totalMinor } : base) as QsCostTotals;
+  if (result.materialMinor + result.labourMinor + (result.plantMinor ?? 0) + result.markupMinor !== result.netMinor || result.netMinor + result.taxMinor !== result.totalMinor) throw Error("Cost totals do not reconcile.");
   return result;
 }
 function normalizeInput(input: QsCostInput): QsCostInput {

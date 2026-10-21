@@ -14,6 +14,9 @@ import { PROJECT_ACTIVITY_BUSY_MESSAGE, useProjectActivity } from "./projectActi
 import { assessStorageQuota } from "./persistence/storageQuotaManager";
 import { WorkspaceDialog } from "./WorkspaceDialog";
 import { ProjectPortableArchive } from "./persistence/ProjectPortableArchive";
+import { MigrationAuditPanel } from "./persistence/MigrationAuditPanel";
+import { copyPriceBooksToDuplicate, removeDuplicatedPriceBooks } from "./pricing/projectDuplicatePriceBooks";
+import { libraryEntries, moveProjectToBin, permanentlyDeleteProject, restoreProjectFromBin, type LibraryView } from "./projectRecycleBin";
 import "./projectLibrary.css";
 
 export function ProjectLibrary() {
@@ -26,7 +29,9 @@ function LibraryContents() {
   const job = useStudio(s => s.job), ready = useStudio(s => s.hydrationStatus === "ready" && !s.persistenceRecoveryBlocked);
   const projectActivityBusy = useProjectActivity(state => state.activeActivities > 0 || state.switching);
   const [raw, setRaw] = useState<string | null>(null), [filter, setFilter] = useState("");
-  const [archived, setArchived] = useState(false), [busy, setBusy] = useState(false);
+  const [view, setView] = useState<LibraryView>("active"), [busy, setBusy] = useState(false);
+  const archived = view === "archived", inBin = view === "bin", setArchived = (value: boolean) => setView(value ? "archived" : "active");
+  const [binReview, setBinReview] = useState<ProjectSummary | null>(null), [typedName, setTypedName] = useState("");
   const [error, setError] = useState(""), [notice, setNotice] = useState(""), [name, setName] = useState("");
   const [review, setReview] = useState<ProjectSummary | null>(null);
   const [reviewRaw, setReviewRaw] = useState<string | null>(null);
@@ -52,7 +57,7 @@ function LibraryContents() {
     return () => { cancelled = true; };
   }, []);
   const registry = upsertEntry(parseRegistry(raw), job);
-  const rows = entriesNewestFirst(registry).filter(e => Boolean(e.archived) === archived && `${e.name} ${e.id}`.toLowerCase().includes(filter.toLowerCase()));
+  const rows = libraryEntries(registry, view).filter(e => `${e.name} ${e.id}`.toLowerCase().includes(filter.toLowerCase()));
   const clearRenderCache = () => {
     try { localStorage.removeItem("transient-render-cache"); setNotice("Temporary render cache cleared. Saved projects were kept."); }
     catch { setError("The temporary render cache could not be cleared."); }
@@ -91,6 +96,9 @@ function LibraryContents() {
         createPhotoId: () => `photo-${crypto.randomUUID()}`,
       }, readRegistryStrict(localStorage));
       cleanup = await copyProjectDuplicateAssets(source, duplicate, createBrowserPlanStore(), createBrowserPhotoStore());
+      const assetCleanup = cleanup;
+      const copiedPriceBooks = copyPriceBooksToDuplicate(localStorage, source.id, id).copied;
+      if (copiedPriceBooks) cleanup = async () => { removeDuplicatedPriceBooks(localStorage, id); await assetCleanup(); };
       const result = await switchProject(null, {
         store: { getState: useStudio.getState, setState: patch => useStudio.setState(patch) },
         storage: localStorage, saveJob: (value, options) => saveFencingJob(value, undefined, options), busy: false,
@@ -101,17 +109,40 @@ function LibraryContents() {
         },
       });
       if (!result.ok) {
-        if (result.stage === "reload") cleanup = null; // The main project write succeeded; keep its source assets for recovery.
+        if (result.stage === "reload") cleanup = null; // The main project write succeeded; keep its source assets and price books for recovery.
         throw Error(result.error);
       }
       cleanup = null;
-      setNotice(`Created ${result.target.name} with a new project identity and independent copies of its source drawings and evidence photos.`);
+      setNotice(`Created ${result.target.name} with a new project identity and independent copies of its source drawings, evidence photos${copiedPriceBooks ? " and supplier price books" : ""}.`);
       setArchived(false); setFilter("");
       window.dispatchEvent(new Event(PROJECT_LIBRARY_CHANGED)); refresh();
     } catch (failure) {
       if (cleanup) await cleanup().catch(() => undefined);
       setError(failure instanceof Error ? failure.message : "The project could not be duplicated.");
     } finally { setBusy(false); }
+  }
+  async function changeBin(entry: ProjectSummary, action: "move" | "restore") {
+    if (busy) return;
+    if (projectActivityBusy) { setError(PROJECT_ACTIVITY_BUSY_MESSAGE); return; }
+    setBusy(true); setError(""); setNotice("");
+    try {
+      await withProjectLifecycle(async () => action === "move" ? moveProjectToBin(localStorage, entry.id, raw, new Date().toISOString()) : restoreProjectFromBin(localStorage, entry.id, raw));
+      setNotice(action === "move" ? `${entry.name} moved to the recycle bin. Its records and files are kept until you delete it permanently.` : `${entry.name} restored to ${entry.archived ? "Archived" : "Active"} projects.`);
+      window.dispatchEvent(new Event(PROJECT_LIBRARY_CHANGED)); refresh();
+    } catch (failure) { setError(failure instanceof Error ? failure.message : "The recycle bin change failed."); }
+    finally { setBusy(false); }
+  }
+  async function deleteForever(entry: ProjectSummary) {
+    if (busy) return;
+    if (projectActivityBusy) { setError(PROJECT_ACTIVITY_BUSY_MESSAGE); return; }
+    setBusy(true); setError(""); setNotice("");
+    try {
+      const result = await withProjectLifecycle(() => permanentlyDeleteProject(localStorage, entry.id, raw, typedName, { plans: createBrowserPlanStore(), photos: createBrowserPhotoStore() }));
+      setBinReview(null); setTypedName("");
+      setNotice(`${entry.name} was deleted permanently: ${result.removedKeys.length} saved records, ${result.removedPlans} source drawing${result.removedPlans === 1 ? "" : "s"} and ${result.removedPhotos} evidence photo${result.removedPhotos === 1 ? "" : "s"} removed.`);
+      window.dispatchEvent(new Event(PROJECT_LIBRARY_CHANGED)); refresh();
+    } catch (failure) { setError(failure instanceof Error ? failure.message : "The project could not be deleted."); }
+    finally { setBusy(false); }
   }
   async function changeArchive(entry: ProjectSummary, value: boolean) {
     if (busy) return;
@@ -128,17 +159,22 @@ function LibraryContents() {
     <p>Open saved projects or put finished work away. Archiving keeps drawings, design, rates and conversation history on this device.</p>
     {quotaNotice && <p role="status">{quotaNotice} <button className="pill" type="button" onClick={clearRenderCache}>Clear render cache</button></p>}
     <ProjectPortableArchive busy={busy || projectActivityBusy} ready={ready} onBusyChange={setBusy} />
+    <MigrationAuditPanel projectId={job.id} busy={busy || projectActivityBusy} />
     <div className="project-library-new"><label>New project name<input aria-label="New project name" maxLength={120} value={name} onChange={e => setName(e.target.value)} disabled={busy || projectActivityBusy} placeholder="Project name" /></label>
       <button className="pill" disabled={busy || projectActivityBusy || !ready} onClick={() => void openProject(null)}>Create project</button></div>
-    <div className="project-library-toolbar"><div role="group" aria-label="Project list"><button className="pill" aria-pressed={!archived} onClick={() => { setArchived(false); setReview(null); }}>Active</button><button className="pill" aria-pressed={archived} onClick={() => { setArchived(true); setReview(null); }}>Archived</button></div>
+    <div className="project-library-toolbar"><div role="group" aria-label="Project list"><button className="pill" aria-pressed={view === "active"} onClick={() => { setArchived(false); setReview(null); setBinReview(null); }}>Active</button><button className="pill" aria-pressed={archived} onClick={() => { setArchived(true); setReview(null); setBinReview(null); }}>Archived</button><button className="pill" aria-pressed={inBin} onClick={() => { setView("bin"); setReview(null); setBinReview(null); }}>Recycle bin</button></div>
       <label>Find a project<input aria-label="Find a project" value={filter} onChange={e => setFilter(e.target.value)} placeholder="Name or project ID" /></label><button className="pill" disabled={busy} onClick={() => { refresh(); setReview(null); }}>Refresh</button></div>
     {error && <p role="alert">{error}</p>}{notice && <p role="status">{notice}</p>}
     {review && <section className="project-archive-review" aria-label="Archive project review"><h3>Archive {review.name}?</h3><p>This removes it from Active projects and the assistant's project tabs. Its saved records and original files stay intact. Restore it from Archived whenever you need it.</p><p>Project ID: <code>{review.id}</code></p><div><button className="pill" disabled={busy || projectActivityBusy} onClick={() => void changeArchive(review, true)}>Confirm archive</button><button className="pill" disabled={busy} onClick={() => setReview(null)}>Cancel</button></div></section>}
-    <ul className="project-library-list" aria-label={archived ? "Archived projects" : "Active projects"}>{rows.map(entry => <li key={entry.id} data-project-id={entry.id}>
-      <div><strong>{entry.name}</strong><small>{entry.id === job.id ? "Open now · " : ""}Revision {entry.revision} · {new Date(entry.updatedAt).toLocaleDateString()}</small><code>{entry.id}</code></div>
-      <div className="project-library-actions">{archived ? <button className="pill" disabled={busy || projectActivityBusy || !ready} onClick={() => void changeArchive(entry, false)}>Restore</button> : <><button className="pill" disabled={busy || projectActivityBusy || !ready || entry.id === job.id} onClick={() => void openProject(entry.id)}>Open</button>{entry.id === job.id && <button className="pill" disabled={busy || projectActivityBusy || !ready} onClick={() => void duplicateCurrentProject()}>Duplicate</button>}<button className="pill" disabled={busy || projectActivityBusy || !ready || entry.id === job.id} title={entry.id === job.id ? "Open another project before archiving this one" : "Archive project"} onClick={() => { setError(""); setReviewRaw(raw); setReview(entry); }}>Archive</button></>}</div>
+    {binReview && <section className="project-archive-review" aria-label="Delete project permanently"><h3>Delete {binReview.name} permanently?</h3><p>This cannot be undone. It removes the project's saved record, price books, other module records, original drawings and evidence photos from this device. Export a portable archive first if you might need it.</p><p>Project ID: <code>{binReview.id}</code></p>
+      <label>Type the project name to confirm<input aria-label="Type the project name to confirm" value={typedName} onChange={e => setTypedName(e.target.value)} autoComplete="off" /></label>
+      <div><button className="pill" disabled={busy || projectActivityBusy || typedName !== binReview.name} onClick={() => void deleteForever(binReview)}>Delete permanently</button><button className="pill" disabled={busy} onClick={() => { setBinReview(null); setTypedName(""); }}>Cancel</button></div></section>}
+    <ul className="project-library-list" aria-label={inBin ? "Recycle bin" : archived ? "Archived projects" : "Active projects"}>{rows.map(entry => <li key={entry.id} data-project-id={entry.id}>
+      <div><strong>{entry.name}</strong><small>{entry.id === job.id ? "Open now · " : ""}Revision {entry.revision} · {new Date(entry.updatedAt).toLocaleDateString()}{entry.deletedAt ? ` · In bin since ${new Date(entry.deletedAt).toLocaleDateString()}` : ""}</small><code>{entry.id}</code></div>
+      <div className="project-library-actions">{inBin ? <><button className="pill" disabled={busy || projectActivityBusy || !ready} onClick={() => void changeBin(entry, "restore")}>Restore</button><button className="pill" disabled={busy || projectActivityBusy || !ready} onClick={() => { setError(""); setTypedName(""); setBinReview(entry); }}>Delete permanently</button></> : archived ? <><button className="pill" disabled={busy || projectActivityBusy || !ready} onClick={() => void changeArchive(entry, false)}>Restore</button><button className="pill" disabled={busy || projectActivityBusy || !ready} onClick={() => void changeBin(entry, "move")}>Move to bin</button></> : <><button className="pill" disabled={busy || projectActivityBusy || !ready || entry.id === job.id} onClick={() => void openProject(entry.id)}>Open</button>{entry.id === job.id && <button className="pill" disabled={busy || projectActivityBusy || !ready} onClick={() => void duplicateCurrentProject()}>Duplicate</button>}<button className="pill" disabled={busy || projectActivityBusy || !ready || entry.id === job.id} title={entry.id === job.id ? "Open another project before archiving this one" : "Archive project"} onClick={() => { setError(""); setReviewRaw(raw); setReview(entry); }}>Archive</button><button className="pill" disabled={busy || projectActivityBusy || !ready || entry.id === job.id} title={entry.id === job.id ? "Open another project before removing this one" : "Move project to the recycle bin"} onClick={() => void changeBin(entry, "move")}>Move to bin</button></>}</div>
     </li>)}</ul>
-    {!rows.length && <p>{filter ? "No projects match your search." : archived ? "No archived projects." : "No active projects."}</p>}
-    {!archived && <p className="project-library-note">Duplicate copies the open project's saved record, exact original drawings and evidence photos under a new identity. Separate module workspaces and assistant conversations are not copied. To archive the open project, first open or create another project. Active and Archived lists stay on this device; export a portable archive to keep a separate copy.</p>}
+    {!rows.length && <p>{filter ? "No projects match your search." : inBin ? "The recycle bin is empty." : archived ? "No archived projects." : "No active projects."}</p>}
+    {inBin && <p className="project-library-note">A project in the bin is hidden from Active and Archived and from the assistant, but nothing is deleted until you choose Delete permanently. Restore brings it back exactly as it was.</p>}
+    {!archived && <p className="project-library-note">Duplicate copies the open project's saved record, exact original drawings, evidence photos and supplier price books (without issued quotes) under a new identity. Other module workspaces and assistant conversations are not copied. To archive the open project, first open or create another project. Active and Archived lists stay on this device; export a portable archive to keep a separate copy.</p>}
   </section>;
 }

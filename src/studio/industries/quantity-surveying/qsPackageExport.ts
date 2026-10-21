@@ -141,6 +141,9 @@ async function validatePackage<T extends Record<string, unknown>>(raw: QsVerifie
   return freeze({ ...value, delivery });
 }
 
+/** Appended only when an item uses plant, yield or productivity, so earlier exports keep their exact columns. */
+export const QS_COST_BUILD_UP_CSV_COLUMNS = ["Yield (supplier units used per measured unit)", "Labour hours per measured unit", "Plant", "Plant source", "Plant hours per measured unit", "Plant basis",
+  "Plant rate", "Plant currency", "Plant tax basis", "Plant tax percent", "Plant book revision", "Plant source line", "Plant FX"] as const;
 export const QS_COST_CSV_COLUMNS = ["Item", "Description", "Classification path", "Quantity", "Unit", "Evidence", "Currency", "Option", "Included in accepted total", "Material", "Labour", "Markup", "Net", "Tax", "Gross", "Contractor rate", "Rate revision", "Material supplier", "Material source reference", "Material source SHA-256", "Material book revision", "Material source line", "Labour source reference", "Wastage percent", "Markup percent", "Entity", "Geometry SHA-256", "Drawing SHA-256", "Calibration", "Material unit rate", "Material currency", "Material tax basis", "Material tax percent", "Material FX record", "Labour unit rate", "Labour currency", "Labour tax basis", "Labour tax percent", "Labour FX record", "Delivery state", "Content SHA-256"] as const;
 const money = (minor: number) => `${minor < 0 ? "-" : ""}${Math.floor(Math.abs(minor) / 100)}.${String(Math.abs(minor) % 100).padStart(2, "0")}`;
 function paths(form: WorksheetProjection): Map<string, string[]> {
@@ -153,6 +156,7 @@ function paths(form: WorksheetProjection): Map<string, string[]> {
 }
 function csv<T extends Record<string, unknown>>(value: QsVerifiedPackage<T>): string {
   const form = worksheetProjection.parse(value.worksheet), hierarchy = paths(form);
+  const usesBuildUp = value.current.items.some(item => item.plantSource || item.rate.yieldFactor !== undefined || item.rate.labourHoursPerUnit !== undefined);
   const rows = value.current.items.map(item => [item.itemId, item.description, JSON.stringify(hierarchy.get(item.itemId)), item.quantity, item.unit,
     form.items.find(row => row.reference === item.itemId)!.evidence, value.current.input.currency, item.optionId ?? "BASE", String(item.included),
     money(item.materialMinor), money(item.labourMinor), money(item.markupMinor), money(item.netMinor), money(item.taxMinor), money(item.totalMinor),
@@ -161,8 +165,12 @@ function csv<T extends Record<string, unknown>>(value: QsVerifiedPackage<T>): st
     item.rate.wastagePercent, item.rate.markupPercent, item.binding.entityId, item.binding.entityGeometrySha256, item.binding.sourceSha256 ?? "", item.binding.calibrationId ?? "",
     item.materialSource.rate, item.materialSource.currency, item.materialSource.taxBasis, item.materialSource.taxPercent, canonicalQsJson(item.materialSource.exchangeRate),
     item.labourSource?.rate ?? "", item.labourSource?.currency ?? "", item.labourSource?.taxBasis ?? "", item.labourSource?.taxPercent ?? "", canonicalQsJson(item.labourSource?.exchangeRate ?? null),
-    value.delivery.state, value.delivery.contentSha256]);
-  return [QS_COST_CSV_COLUMNS, ...rows].map(row => row.map(csvCell).join(",")).join("\r\n") + "\r\n";
+    value.delivery.state, value.delivery.contentSha256,
+    ...(usesBuildUp ? [item.rate.yieldFactor ?? "", item.rate.labourHoursPerUnit ?? "", money(item.plantMinor ?? 0), item.plantSource?.sourceReference ?? (item.rate.plant ? "" : "No plant"),
+      item.rate.plant?.hoursPerUnit ?? "", item.rate.plant?.assumption ?? "", item.plantSource?.rate ?? "", item.plantSource?.currency ?? "", item.plantSource?.taxBasis ?? "",
+      item.plantSource?.taxPercent ?? "", item.plantSource ? String(item.plantSource.bookRevision) : "", item.plantSource ? String(item.plantSource.sourceLine) : "", canonicalQsJson(item.plantSource?.exchangeRate ?? null)] : [])]);
+  const columns = usesBuildUp ? [...QS_COST_CSV_COLUMNS, ...QS_COST_BUILD_UP_CSV_COLUMNS] : QS_COST_CSV_COLUMNS;
+  return [columns, ...rows].map(row => row.map(csvCell).join(",")).join("\r\n") + "\r\n";
 }
 
 /** Standard-font PDFs encode unsupported glyphs explicitly, never silently drop
@@ -288,11 +296,12 @@ async function pdf<T extends Record<string, unknown>>(value: QsVerifiedPackage<T
       { text: `${item.itemId} / ${item.description}`, size: 11, strong: true },
       { text: `Entity ${item.binding.entityId}; calibration ${item.binding.calibrationId}; drawing SHA-256 ${item.binding.sourceSha256}; geometry SHA-256 ${item.binding.entityGeometrySha256}`, size: 8, strong: false },
     ];
-    for (const [kind, source] of [["Material", item.materialSource], ["Labour", item.labourSource]] as const) {
+    const sources: (readonly ["Material" | "Labour" | "Plant", typeof item.materialSource | null])[] = [["Material", item.materialSource], ["Labour", item.labourSource], ...(item.rate.plant ? [["Plant", item.plantSource ?? null] as const] : [])];
+    for (const [kind, source] of sources) {
       paragraphs.push({ text: source ? `${kind}: ${source.supplier}; ${source.sourceReference}; book ${source.bookId} revision ${source.bookRevision} line ${source.sourceLine}; source SHA-256 ${source.sourceSha256}; rate ${source.rate} ${source.currency}/${source.unit}; tax ${source.taxBasis} ${source.taxPercent}%.` : `Labour excluded: ${item.rate.labourAssumption}`, size: 8, strong: false });
       if (source?.exchangeRate) paragraphs.push({ text: `Reviewed FX: ${canonicalQsJson(source.exchangeRate)}`, size: 8, strong: false });
     }
-    paragraphs.push({ text: `Contractor rate ${item.rate.id} revision ${item.rate.revision}; wastage ${item.rate.wastagePercent}%; markup ${item.rate.markupPercent}%; labour basis: ${item.rate.labourAssumption}`, size: 8, strong: false });
+    paragraphs.push({ text: `Contractor rate ${item.rate.id} revision ${item.rate.revision}; wastage ${item.rate.wastagePercent}%; markup ${item.rate.markupPercent}%; labour basis: ${item.rate.labourAssumption}${item.rate.yieldFactor !== undefined ? `; supplier units used per measured unit ${item.rate.yieldFactor}` : ""}${item.rate.labourHoursPerUnit !== undefined ? `; labour hours per measured unit ${item.rate.labourHoursPerUnit}` : ""}${item.rate.plant ? `; plant ${item.rate.plant.hoursPerUnit} h per measured unit, basis: ${item.rate.plant.assumption}` : ""}`, size: 8, strong: false });
     const blockHeight = paragraphs.reduce((sum, entry) => sum + wrap(entry.text, entry.strong ? bold : regular, entry.size, usable).length * (entry.size + 5) + 5, 0);
     const headingHeight = wrap(paragraphs[0].text, bold, 11, usable).length * 16 + 5;
     // Keep a bounded item together when it fits a fresh page. An oversized

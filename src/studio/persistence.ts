@@ -6,6 +6,7 @@ import {
   type FencingJob,
 } from "./domain.ts";
 import { commitStagedWrite, stageJournalledWrite } from "./persistence/recoveryJournal.ts";
+import { beginMigrationAudit, markMigrationApplied } from "./persistence/migrationAudit.ts";
 import { readRegistryStrict, shelfKey } from "./projectRegistry.ts";
 
 export const FENCING_JOB_STORAGE_KEY = "xray:fencing-job:v2";
@@ -125,6 +126,19 @@ export function saveFencingJob(
 
   try {
     const serialized = JSON.stringify(parsed.data);
+    // B-14: the first v2 write of a project that was loaded from the legacy record is audited before anything changes.
+    let migrationAuditId: string | null = null;
+    try {
+      const legacyRaw = storage.getItem(LEGACY_FENCING_JOB_STORAGE_KEY);
+      if (storage.getItem(FENCING_JOB_STORAGE_KEY) === null && legacyRaw !== null) {
+        const legacy = JSON.parse(legacyRaw) as { id?: unknown; schemaVersion?: unknown };
+        if (legacy.schemaVersion === LEGACY_JOB_SCHEMA_VERSION && legacy.id === parsed.data.id)
+          migrationAuditId = beginMigrationAudit(storage, { projectId: parsed.data.id, legacyKey: LEGACY_FENCING_JOB_STORAGE_KEY, legacyRaw,
+            fromVersion: LEGACY_JOB_SCHEMA_VERSION, toVersion: JOB_SCHEMA_VERSION, serialized, resultRevision: parsed.data.revision, now: new Date().toISOString() });
+      }
+    } catch (error) {
+      return { ok: false, error: `The migration audit could not be recorded, so the legacy project was not upgraded. ${messageOf(error)}` };
+    }
     const staged = stageJournalledWrite({
       storage,
       projectId: parsed.data.id,
@@ -142,6 +156,7 @@ export function saveFencingJob(
       return { ok: false, error: `Project save was interrupted before its recovery journal committed. ${messageOf(error)}` };
     }
     commitStagedWrite(storage, new Date());
+    if (migrationAuditId) { try { markMigrationApplied(storage, parsed.data.id, migrationAuditId); } catch { /* the pending entry already names the original and result hashes */ } }
     return { ok: true, error: null, raw: serialized };
   } catch (error) {
     return { ok: false, error: `Could not save the project: ${messageOf(error)}` };

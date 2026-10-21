@@ -22,6 +22,7 @@ export function quoteHandoverJson(draft: QuoteDraft): string {
       unitRate: line.rate, amount: line.amount, currency: line.currency, quantitySource: line.source, taxBasis: line.taxLabel ?? null })),
     totals: draft.totals.map(total => ({ currency: total.currency, subtotal: total.amount, taxBasis: total.taxLabel, tax: total.taxAmount, total: total.totalWithTax })),
     provenance: draft.provenance,
+    ...(draft.seal ? { seal: draft.seal } : {}),
   }, null, 2) + "\n";
 }
 

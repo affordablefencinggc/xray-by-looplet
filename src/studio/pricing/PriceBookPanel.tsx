@@ -1,4 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { ApplyRevisionSection } from "./ApplyRevisionSection.tsx";
+import { ConversionSection } from "./ConversionSection.tsx";
+import { AdjustmentsSection } from "./AdjustmentsSection.tsx";
+import { EscalationSection } from "./EscalationSection.tsx";
+import { SupplierComparisonSection } from "./SupplierComparisonSection.tsx";
+import { describeSaveState, nextSaveState, type PriceBookSaveState } from "./priceBookSaveState.ts";
 import { Archive, Download, FileUp, Plus, RefreshCw } from "lucide-react";
 import { addPricedLine, appendPriceBookRevision, editPriceBook, parsePriceCsv, previewPriceRows, priceBookError,
   priceCsvTemplate, priceImportSchema, priceLineAmount, priceRevisionCsv, pricedWorksheetCsv, pricedWorksheetTotals, readBrowserPriceBooks, removePricedLine,
@@ -12,6 +18,9 @@ import { clearBomMapping, setBomMapping, setBomNoRate, materialPriceCoverage, sy
 import { priceBookLibrarySchema } from "./priceBooks.ts";
 import { buildQuoteDraft, issueQuote, quoteDraftPdf, type QuoteDraft, type QuoteRegister } from "./quotePdf.ts";
 import { quoteRate } from "./quoteRecord.ts";
+import { breakdownRows, composeEstimate, type ComposedGroup } from "./estimateComposition.ts";
+import { verifyIssuedQuote } from "./quoteSeal.ts";
+import type { IssuedQuote } from "./quoteRecord.ts";
 import { quoteEmailLink, quoteGmailLink, quoteHandoverFiles, quoteHandoverZip, type HandoverFile } from "./quoteHandover.ts";
 import type { BomBuildRequest } from "../bomContract.ts";
 import { buildFencingStockPlan, type FencingStockPlan } from "../fencingStock.ts";
@@ -35,6 +44,7 @@ const taxLabel = (basis: string) => basis === "inclusive" ? "tax included" : bas
 /** Project-local supplier imports and explicitly priced worksheet. Existing takeoff and quote rates are untouched. */
 export function PriceBookPanel({ jobId, onSessionChange, bom: materialBom = null, stockRequest = null }: { jobId: string; onSessionChange?: (session: PriceBookSession | null) => void; bom?: PriceBookBomSource | null; stockRequest?: BomBuildRequest | null }) {
   const [session, setSession] = useState<PriceBookSession | null>(null), [busy, setBusy] = useState(false), [notice, setNotice] = useState("");
+  const [saveState, setSaveState] = useState<PriceBookSaveState | null>(null), lastAttempt = useRef<{ next: PriceBookLibrary; message: string } | null>(null);
   const [tab, setTab] = useState<"library" | "import" | "worksheet">("library"), [archived, setArchived] = useState(false), [search, setSearch] = useState("");
   const [file, setFile] = useState<SourceFile | null>(null), [delimiter, setDelimiter] = useState<"," | ";" | "\t">(","), [mapping, setMapping] = useState<PriceMapping | null>(null);
   const [worksheet, setWorksheet] = useState(""), [headerRow, setHeaderRow] = useState(1), [readingWorkbook, setReadingWorkbook] = useState(false);
@@ -44,7 +54,7 @@ export function PriceBookPanel({ jobId, onSessionChange, bom: materialBom = null
   const input = useRef<HTMLInputElement>(null), generation = useRef(0), currentJob = useRef(jobId); currentJob.current = jobId;
   const workbookRead = useRef<AbortController | null>(null);
   useEffect(() => {
-    generation.current++; workbookRead.current?.abort(); setBusy(false); setReadingWorkbook(false); setSession(readBrowserPriceBooks(jobId)); setFile(null); setMapping(null); setReview(null); setSelection(null); setNotice(""); setTargetId(""); setTab("library");
+    generation.current++; workbookRead.current?.abort(); setSaveState(null); lastAttempt.current = null; setBusy(false); setReadingWorkbook(false); setSession(readBrowserPriceBooks(jobId)); setFile(null); setMapping(null); setReview(null); setSelection(null); setNotice(""); setTargetId(""); setTab("library");
     return () => { generation.current++; workbookRead.current?.abort(); };
   }, [jobId]);
   useEffect(() => {
@@ -90,9 +100,9 @@ export function PriceBookPanel({ jobId, onSessionChange, bom: materialBom = null
   async function save(next: PriceBookLibrary, message: string) {
     if (!session || busy) return false;
     const savingJob = jobId;
-    setBusy(true); setNotice("");
-    try { const saved = await savePriceBooks(session, next); if (currentJob.current === savingJob) { setSession(saved); setNotice(message); } return true; }
-    catch (error) { if (currentJob.current === savingJob) setNotice(priceBookError(error)); return false; }
+    setBusy(true); setNotice(""); setSaveState({ kind: "saving" }); lastAttempt.current = { next, message };
+    try { const saved = await savePriceBooks(session, next); if (currentJob.current === savingJob) { setSession(saved); setNotice(message); lastAttempt.current = null; setSaveState(nextSaveState(null, { ok: true, revision: saved.value.revision, at: new Date().toISOString() })); } return true; }
+    catch (error) { if (currentJob.current === savingJob) { setNotice(""); setSaveState(nextSaveState(null, { ok: false, message: priceBookError(error), at: new Date().toISOString() })); } return false; }
     finally { setBusy(false); }
   }
   async function saveStockRules(rules: FencingStockRule[]) {
@@ -171,6 +181,7 @@ export function PriceBookPanel({ jobId, onSessionChange, bom: materialBom = null
     </div>
     {session?.error && <p className="price-notice" role="alert">{session.error}</p>}
     {notice && <p className="price-notice" role="status">{notice}</p>}
+    {saveState && <p role="status" data-save-state={saveState.kind} className={saveState.kind === "failed" ? "price-warning" : "price-help"}>{describeSaveState(saveState)}{saveState.kind === "failed" && lastAttempt.current && <> <button className="pill" disabled={busy} onClick={() => { const a = lastAttempt.current; if (a) void save(a.next, a.message).then(ok => { if (ok) setSelection(null); }); }}>Retry save</button></>}</p>}
     <p className="price-help">Saved with this project on this device. Your existing reference sheet remains available in Settings. Map material-register items to rates once and their priced lines follow each new material build; other worksheet quantities are entered by you.</p>
     {tab === "import" && <>
       <div className="price-actions"><button className="pill" disabled={disabled} onClick={() => input.current?.click()}><FileUp size={16} />Choose CSV or Excel workbook</button>
@@ -213,7 +224,7 @@ export function PriceBookPanel({ jobId, onSessionChange, bom: materialBom = null
     {tab === "worksheet" && <>
       {materialBom && value && <FencingStockPanel request={stockRequest} source={materialBom} rules={value.fencingStockRules ?? []} plan={stock.plan} error={stock.error} disabled={!!disabled} onSave={saveStockRules} />}
       {bom && value && <BomPricingSection bom={bom} library={value} disabled={!!disabled} onSave={saveMapping} />}
-      <p className="price-help">Apply a saved rate by entering its quantity in the stated unit. Amounts use your selected decimal precision and half-up rounding. No tax, freight, waste, markup or currency conversion is added.</p>
+      <p className="price-help">Apply a saved rate by entering its quantity in the stated unit. Each line is its quantity times the supplier rate, rounded half-up to the book's decimal precision; a line itself adds no tax, freight, waste or markup. Currency conversion, escalation, discount, contingency, margin and tax are added in the sections below, and the approved quote combines them in one stated order.</p>
       {value && <QuoteDraftForm key={jobId} library={value} register={bom} disabled={!!disabled} onSave={save} onNotice={setNotice} />}
       {!!value?.worksheet.length && <><button className="pill" onClick={() => download(pricedWorksheetCsv(value), "project-priced-worksheet.csv")}><Download size={16} />Export priced worksheet CSV</button>
         <div className="price-review"><h3>Worksheet subtotals</h3>{pricedWorksheetTotals(value).map((total, i) => <p key={i}><strong>{total.currency} {total.amount}</strong> · {taxLabel(total.taxBasis)}{total.taxPercent !== null ? ` (${total.taxPercent}%)` : ""} · {total.count} lines</p>)}<p className="price-help">Subtotals sum rounded line amounts. Different currencies, tax bases and amount precisions stay separate.</p></div></>}
@@ -223,6 +234,11 @@ export function PriceBookPanel({ jobId, onSessionChange, bom: materialBom = null
         {amount && <p className="price-amount">Line amount: {revision.metadata.currency} {amount} · {taxLabel(revision.metadata.taxBasis)}</p>}
         <div className="price-actions"><button className="pill primary" disabled={disabled || !amount} onClick={() => { if (value && selection) { try { void save(addPricedLine(value, selection.bookId, selection.revision, selection.sourceLine, quantity), "Reviewed rate applied to the priced worksheet.").then(ok => { if (ok) setSelection(null); }); } catch (error) { setNotice(priceBookError(error)); } } }}><Plus size={16} />Add reviewed priced line</button><button className="pill" onClick={() => setSelection(null)}>Cancel line</button></div>
       </div>}
+      {value && <SupplierComparisonSection library={value} disabled={!!disabled || busy} onSave={save} />}
+      {value && <EscalationSection library={value} disabled={!!disabled || busy} onSave={save} />}
+      {value && <AdjustmentsSection library={value} disabled={!!disabled || busy} onSave={save} />}
+      {value && <ConversionSection library={value} disabled={!!disabled || busy} onSave={save} />}
+      {value && <ApplyRevisionSection library={value} disabled={!!disabled || busy} onSave={save} />}
       {!value?.worksheet.length && <div className="price-empty"><h3>No priced lines yet</h3><p>Open a price book in the library and choose Use rate. You will review the quantity and amount before adding it.</p><button className="pill" onClick={() => setTab("library")}>Browse price books</button></div>}
       {value?.worksheet.map(line => { const resolved = resolvePricedLine(value, line); let basis = "";
         if (line.bom?.normalization) try { basis = normalizeMaterialQuantity({ quantity: line.bom.bomQuantity, materialUnit: line.bom.unit, supplierUnit: resolved.row.unit,
@@ -313,6 +329,10 @@ function QuoteDraftForm({ library, register, disabled, onSave, onNotice }: { lib
   const [reference, setReference] = useState(() => `Q-${new Date().toISOString().slice(0, 10).replaceAll("-", "")}`), [working, setWorking] = useState(false);
   const [savedTo, setSavedTo] = useState<string | null>(null), [lastDraft, setLastDraft] = useState<QuoteDraft | null>(null);
   const [review, setReview] = useState<{ signature: string; quote: QuoteDraft } | null>(null), [selectedIssue, setSelectedIssue] = useState("");
+  const [approvedBy, setApprovedBy] = useState(""), [approvalBasis, setApprovalBasis] = useState(""), [revisionLabel, setRevisionLabel] = useState("Rev A"), [exclusionsText, setExclusionsText] = useState(""), [sealCurrency, setSealCurrency] = useState("");
+  const sealCurrencies = useMemo(() => [...new Set(library.worksheet.map(line => { try { return resolvePricedLine(library, line).revision.metadata.currency; } catch { return ""; } }).filter(Boolean))], [library]);
+  const exclusions = exclusionsText.split(String.fromCharCode(10)).map(line => line.trim()).filter(Boolean);
+  const composedPreview = useMemo(() => { try { return composeEstimate(library, sealCurrency || null); } catch { return null; } }, [library, sealCurrency]);
   const details = { from, customer, siteAddress, reference, validDays: Number(validDays), notes };
   const signature = JSON.stringify([library, register, details]), currentSignature = useRef(signature); currentSignature.current = signature;
   const currentReview = review?.signature === signature ? review.quote : null;
@@ -364,7 +384,7 @@ function QuoteDraftForm({ library, register, disabled, onSave, onNotice }: { lib
     if (!currentReview || disabled || working) return;
     setWorking(true);
     try {
-      const next = issueQuote(library, details, register);
+      const next = issueQuote(library, details, register, new Date(), undefined, { approvedBy, basis: approvalBasis, exclusions, revisionLabel, targetCurrency: sealCurrency || null });
       if (await onSave(next, `Quote ${reference.trim()} marked as issued. Its saved quantities, rates and details are frozen. Nothing was sent.`)) {
         setSelectedIssue(next.issuedQuotes!.at(-1)!.issue.id); setReview(null);
       }
@@ -397,9 +417,20 @@ function QuoteDraftForm({ library, register, disabled, onSave, onNotice }: { lib
       <label className="price-wide">Notes for the customer<textarea aria-label="Quote notes" maxLength={2000} value={notes} onChange={e => setNotes(e.target.value)} /></label>
     </div>
     <div className="price-actions"><button className="pill" disabled={disabled || working || !library.worksheet.length} onClick={reviewForIssue}>Review quote for issue</button></div>
-    {currentReview && <div className="price-review" aria-label="Quote issue review"><QuoteSummary quote={currentReview} />
+    {currentReview && <div className="price-review" aria-label="Quote issue review"><QuoteSummary quote={currentReview} hideTotals={!!(library.escalations?.length || library.adjustments || sealCurrency)} />
+      <h3>Approve and seal</h3>
+      <p className="price-help">Issuing freezes one estimate total: escalation, then currency conversion, then discount, contingency and margin, then tax once. The approval, exclusions, revision and every factor used are sealed under a content hash.</p>
+      {composedPreview && composedPreview.groups.map((g, i) => <BreakdownTable key={i} group={g} />)}
+      {composedPreview?.unconverted.map((u, i) => <p key={i} role="status">{u.currency} {u.amount}: {u.reason}</p>)}
+      {sealCurrencies.length > 1 && <label>Show the sealed total in<select aria-label="Sealed total currency" value={sealCurrency} onChange={e => setSealCurrency(e.target.value)}><option value="">Keep each currency separate</option>{sealCurrencies.map(c => <option key={c} value={c}>{c}</option>)}</select></label>}
+      <div className="price-actions">
+        <label>Approved by<input aria-label="Approved by" maxLength={200} value={approvedBy} onChange={e => setApprovedBy(e.target.value)} /></label>
+        <label>Revision label<input aria-label="Revision label" maxLength={40} value={revisionLabel} onChange={e => setRevisionLabel(e.target.value)} /></label>
+      </div>
+      <label>Approval basis (optional)<input aria-label="Approval basis" maxLength={500} value={approvalBasis} onChange={e => setApprovalBasis(e.target.value)} /></label>
+      <label>Exclusions, one per line (write None if there are none)<textarea aria-label="Quote exclusions" rows={3} maxLength={4000} value={exclusionsText} onChange={e => setExclusionsText(e.target.value)} /></label>
       <p className="price-help">Marking as issued saves this quote in the project's issue history. It does not send the quote.</p>
-      <button className="pill primary" disabled={disabled || working} onClick={() => void markIssued()}>Mark quote as issued</button></div>}
+      <button className="pill primary" disabled={disabled || working || !approvedBy.trim() || !revisionLabel.trim() || !exclusions.length} onClick={() => void markIssued()}>Mark quote as issued</button></div>}
     <div className="price-actions" role="group" aria-label="Hand over the draft quote">
       <button className="pill primary" disabled={working} onClick={() => void run("pdf")}><Download size={16} />Download draft quote PDF</button>
       <button className="pill" disabled={working} onClick={() => void run("package")}><Download size={16} />Download handover package (ZIP)</button>
@@ -420,15 +451,37 @@ function QuoteDraftForm({ library, register, disabled, onSave, onNotice }: { lib
   </details>}</>;
 }
 
-function QuoteSummary({ quote }: { quote: QuoteDraft }) {
+function BreakdownTable({ group }: { group: ComposedGroup }) {
+  const { rows, reconciles } = breakdownRows(group);
+  return <div className="price-table-wrap" aria-label={`Estimate breakdown ${group.currency}`}><table><thead><tr><th>Estimate breakdown ({group.currency})</th><th>Amount</th></tr></thead><tbody>
+    {rows.map((r, i) => <tr key={i} data-row-kind={r.kind}><td>{r.label}</td><td>{r.amount}</td></tr>)}
+    <tr data-row-kind="total"><td><strong>Total {group.currency}</strong></td><td><strong>{group.total}</strong>{reconciles ? "" : " DOES NOT RECONCILE"}</td></tr>
+  </tbody></table></div>;
+}
+
+function SealSummary({ quote }: { quote: IssuedQuote }) {
+  const seal = quote.seal!, check = verifyIssuedQuote(quote);
+  return <div className="price-review" aria-label="Sealed approval"><h3>Approved estimate | {seal.revisionLabel}</h3>
+    {seal.composed.groups.map((g, i) => <BreakdownTable key={i} group={g} />)}
+    {seal.composed.unconverted.map((u, i) => <p key={i}>{u.currency} {u.amount}: {u.reason}</p>)}
+    <p className="price-help">Order applied: {seal.composed.order.join(", then ")}.</p>
+    <p>Exclusions: {seal.exclusions.join("; ")}</p>
+    <p>Approved by {seal.approval.approvedBy} at {seal.approval.approvedAt}{seal.approval.basis ? `. Basis: ${seal.approval.basis}` : ""}</p>
+    <p className="price-help">Frozen: {seal.frozenSets.escalations.length} escalation(s), {seal.frozenSets.conversions.length} conversion(s), adjustments {seal.frozenSets.adjustments ? `${seal.frozenSets.adjustments.discountPercent}% / ${seal.frozenSets.adjustments.contingencyPercent}% / ${seal.frozenSets.adjustments.marginPercent}%` : "none"}. Revision {seal.delivery.revision}, {seal.delivery.state.replace(/-/g, " ")}.</p>
+    <p className="price-help">Content hash (SHA-256): <code>{seal.delivery.contentSha256}</code></p>
+    <p role="status">{check.ok ? "Seal verified: the content still matches its hash and the total reconciles." : `Seal check failed: ${check.problems.join(" ")}`}</p></div>;
+}
+
+function QuoteSummary({ quote, hideTotals = false }: { quote: QuoteDraft; hideTotals?: boolean }) {
   return <div aria-label={quote.issue ? "Frozen issued quote" : "Quote to issue"}>
     <h3>{quote.issue ? "Issued" : "Review"} {quote.reference}</h3><p>{quote.customer} · {quote.siteAddress}</p>
     {quote.issue && <p>Issued <time dateTime={quote.issue.issuedAt}>{quote.issue.issuedAt}</time></p>}
+    {quote.issue && quote.seal && <SealSummary quote={quote as IssuedQuote} />}
     <p className="price-help">Price library revision {quote.pricingBasis.libraryRevision}. {quote.pricingBasis.books.map(b => `${b.name} revision ${b.revision}`).join("; ")}</p>
     <div className="price-table-wrap"><table><thead><tr><th>Description</th><th>Quantity</th><th>Rate</th><th>Amount</th></tr></thead><tbody>
       {quote.lines.map((line, i) => <tr key={i}><td>{line.description}</td><td>{line.quantity} {line.unit}</td><td>{line.rate}</td><td>{line.currency} {line.amount}</td></tr>)}
     </tbody></table></div>
-    {quote.totals.map((total, i) => <p key={i}><strong>{total.currency} {total.totalWithTax ?? total.amount}</strong> · {total.totalWithTax !== null ? `including ${total.currency} ${total.taxAmount} tax (subtotal ${total.amount})` : total.taxLabel}</p>)}
+    {!hideTotals && !quote.seal && quote.totals.map((total, i) => <p key={i}><strong>{total.currency} {total.totalWithTax ?? total.amount}</strong> · {total.totalWithTax !== null ? `including ${total.currency} ${total.taxAmount} tax (subtotal ${total.amount})` : total.taxLabel}</p>)}
     {!!quote.materialCoverage?.lines.some(line => line.status !== "priced") && <details open><summary>Materials without a separate price</summary>
       {quote.materialCoverage.lines.filter(line => line.status !== "priced").map(line => <p key={line.key}><strong>{line.key}</strong> · {line.quantity} {line.unit} · {line.status === "unreviewed" ? "Review required" : "No rate"}: {line.reason}</p>)}
     </details>}

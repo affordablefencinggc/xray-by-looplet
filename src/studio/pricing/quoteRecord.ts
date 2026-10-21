@@ -1,6 +1,25 @@
 import { z } from "zod";
+import { deliveryRecordSchema } from "../industries/deliveryRecord.ts";
+import type { ComposedGroup } from "./estimateComposition.ts";
+
+/** Structural copies of the frozen sets. Importing the library-derived types here would make the library type circular. */
+export type FrozenAdjustments = { discountPercent: string; contingencyPercent: string; marginPercent: string; note: string };
+export type FrozenEscalation = { id: string; label: string; percent: string; bookId: string | null; ratesDatedOnOrBefore: string; effectiveDate: string; source: string; reviewedBy: string; reviewedAt: string };
+export type FrozenConversion = { id: string; from: string; to: string; rate: string; toDecimals: number; source: string; effectiveDate: string; reviewedBy: string; reviewedAt: string };
 
 const decimal = z.string().regex(/^\d+(?:\.\d+)?$/);
+const frozen = <T>() => z.custom<T>(value => typeof value === "object" && value !== null);
+/** E-13: approval, exclusions, revision, the ONE composed total and the frozen sets, pinned by a content hash. The hash is verified by quoteSeal.ts. */
+export const quoteSealSchema = z.object({
+  revisionLabel: z.string().trim().min(1).max(40),
+  exclusions: z.array(z.string().trim().min(1).max(300)).min(1).max(50),
+  approval: z.object({ approvedBy: z.string().trim().min(1).max(200), approvedAt: z.string().datetime(), basis: z.string().trim().max(500) }).strict(),
+  composed: z.object({ targetCurrency: z.string().nullable(), order: z.array(z.string()), groups: z.array(frozen<ComposedGroup>()).min(1),
+    unconverted: z.array(z.object({ currency: z.string(), amount: z.string(), reason: z.string() }).strict()) }).strict(),
+  frozenSets: z.object({ adjustments: frozen<FrozenAdjustments>().nullable(), escalations: z.array(frozen<FrozenEscalation>()), conversions: z.array(frozen<FrozenConversion>()) }).strict(),
+  delivery: deliveryRecordSchema,
+}).strict();
+export type QuoteSeal = z.infer<typeof quoteSealSchema>;
 export const quoteRecordSchema = z.object({
   from: z.string().trim().min(1).max(200), customer: z.string().trim().min(1).max(200),
   siteAddress: z.string().max(300), reference: z.string().trim().min(1).max(60),
@@ -17,6 +36,7 @@ export const quoteRecordSchema = z.object({
       effectiveDate: z.string(), sourceReference: z.string(), fileName: z.string(), sha256: z.string().regex(/^[a-f0-9]{64}$/) }).strict()).min(1),
   }).strict(),
   issue: z.object({ id: z.string().uuid(), issuedAt: z.string().datetime() }).strict().optional(),
+  seal: quoteSealSchema.optional(),
 }).strict();
 export type QuoteDraft = z.infer<typeof quoteRecordSchema>;
 export const issuedQuoteSchema = quoteRecordSchema.required({ issue: true }).refine(

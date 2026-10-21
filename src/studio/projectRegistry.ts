@@ -20,7 +20,7 @@ export const PROJECT_REGISTRY_SCHEMA = "xray.projects/v1";
 export const MAX_PROJECT_TABS = 12;
 
 export type StorageLike = Pick<Storage, "getItem" | "setItem" | "removeItem">;
-export type ProjectSummary = { id: string; name: string; updatedAt: string; revision: number; archived?: boolean };
+export type ProjectSummary = { id: string; name: string; updatedAt: string; revision: number; archived?: boolean; /** Set when the project is in the recycle bin; the records are untouched until a permanent delete. */ deletedAt?: string };
 export type ProjectRegistry = { schema: typeof PROJECT_REGISTRY_SCHEMA; entries: ProjectSummary[] };
 export type JobSummarySource = Pick<FencingJob, "id" | "name" | "revision" | "updatedAt">;
 
@@ -50,7 +50,8 @@ function isSummary(value: unknown): value is ProjectSummary {
     Number.isFinite(Date.parse(v.updatedAt)) &&
     typeof v.revision === "number" &&
     Number.isInteger(v.revision) &&
-    v.revision > 0 && (v.archived === undefined || typeof v.archived === "boolean")
+    v.revision > 0 && (v.archived === undefined || typeof v.archived === "boolean") &&
+    (v.deletedAt === undefined || (typeof v.deletedAt === "string" && Number.isFinite(Date.parse(v.deletedAt))))
   );
 }
 
@@ -113,7 +114,7 @@ export function parseRegistry(text: string | null | undefined): ProjectRegistry 
   for (const entry of entries) {
     if (!isSummary(entry) || seen.has(entry.id)) continue;
     seen.add(entry.id);
-    kept.push({ id: entry.id, name: entry.name, updatedAt: entry.updatedAt, revision: entry.revision, ...(entry.archived === undefined ? {} : { archived: entry.archived }) });
+    kept.push({ id: entry.id, name: entry.name, updatedAt: entry.updatedAt, revision: entry.revision, ...(entry.archived === undefined ? {} : { archived: entry.archived }), ...(entry.deletedAt === undefined ? {} : { deletedAt: entry.deletedAt }) });
   }
   return { schema: PROJECT_REGISTRY_SCHEMA, entries: kept };
 }
@@ -165,7 +166,7 @@ export function upsertEntry(registry: ProjectRegistry, job: JobSummarySource): P
   )
     return registry;
   const entries = registry.entries.slice();
-  entries[index] = { ...summary, ...(existing.archived === undefined ? {} : { archived: existing.archived }) };
+  entries[index] = { ...summary, ...(existing.archived === undefined ? {} : { archived: existing.archived }), ...(existing.deletedAt === undefined ? {} : { deletedAt: existing.deletedAt }) };
   return { schema: PROJECT_REGISTRY_SCHEMA, entries };
 }
 

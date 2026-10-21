@@ -1,0 +1,171 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { addPricedLine, appendPriceBookRevision, emptyPriceBookLibrary, parsePriceBookLibrary, persistPriceBooks, priceBookKey, readPriceBooks, type PriceImport, type PriceBookLibrary } from "./priceBooks.ts";
+import { addReviewedConversion } from "./currencyConversion.ts";
+import { addReviewedEscalation } from "./estimateEscalation.ts";
+import { setEstimateAdjustments } from "./estimateAdjustments.ts";
+import { issueQuote } from "./quotePdf.ts";
+import { canonicalJson, sealContentJson, verifyIssuedQuote } from "./quoteSeal.ts";
+import { assertDeliveryContentIntact } from "../industries/deliveryRecord.ts";
+import { sha256Hex } from "../architect/designedScene.ts";
+
+/** Synthetic E-13 seal fixture: invented rates, names and ids, no customer data. */
+let counter = 1300;
+const makeId = () => `00000000-0000-4000-8000-${String(counter++).padStart(12, "0")}` as `${string}-${string}-${string}-${string}-${string}`;
+const now = new Date("2027-01-05T10:00:00.000Z");
+const source = { fileName: "rates.csv", sha256: "a".repeat(64), sizeBytes: 100, delimiter: "," as const, kind: "csv" as const,
+  headers: ["code", "description", "unit", "rate"], mapping: { stockCode: 0, description: 1, unit: 2, rate: 3 } };
+const book = (currency: string, rate: number, taxBasis: "exclusive" | "inclusive" = "exclusive"): PriceImport => ({
+  metadata: { supplier: "QA synthetic supplier", currency, amountDecimals: 2, taxBasis, taxPercent: 10, effectiveDate: "2026-10-22", sourceReference: "Synthetic seal fixture" },
+  source, rows: [{ sourceLine: 2, stockCode: "QA-1", description: "Synthetic item", unit: "each", rate }] });
+function library(specs: [string, number, string, ("exclusive" | "inclusive")?][]): PriceBookLibrary {
+  let lib = emptyPriceBookLibrary("job-e13");
+  specs.forEach(([currency, rate, qty, basis], i) => {
+    lib = appendPriceBookRevision(lib, book(currency, rate, basis), `Book ${i}`, null, makeId, "2026-10-22T00:00:00.000Z");
+    lib = addPricedLine(lib, lib.books[i].id, 1, 2, qty, makeId, "2026-10-22T00:00:00.000Z");
+  });
+  return lib;
+}
+const details = (reference: string) => ({ from: "QA Fencing Co", customer: "QA customer", siteAddress: "Synthetic site, QA", reference, validDays: 30, notes: "Synthetic quote." });
+const seal = (over: Partial<{ approvedBy: string; basis: string; exclusions: string[]; revisionLabel: string; targetCurrency: string | null }> = {}) =>
+  ({ approvedBy: "QA approver", basis: "Reviewed against the supplier notice", exclusions: ["Site clearing", "Council fees"], revisionLabel: "Rev A", targetCurrency: "AUD", ...over });
+function full(): PriceBookLibrary {
+  let lib = library([["AUD", 100, "10"], ["USD", 20, "10"]]);
+  lib = addReviewedEscalation(lib, { label: "Supplier increase", percent: "4", bookId: null, ratesDatedOnOrBefore: "2026-12-31", effectiveDate: "2027-01-01", source: "Synthetic notice", reviewedBy: "QA reviewer" }, makeId, "2026-12-01T00:00:00.000Z");
+  lib = addReviewedConversion(lib, { from: "USD", to: "AUD", rate: "1.5", toDecimals: 2, source: "Synthetic treasury sheet", effectiveDate: "2026-12-01", reviewedBy: "QA reviewer" }, makeId, "2026-12-01T00:00:00.000Z");
+  return setEstimateAdjustments(lib, { discountPercent: "10", contingencyPercent: "5", marginPercent: "12", note: "Synthetic" });
+}
+
+test("a sealed issue freezes approval, exclusions, revision, ONE composed total and the frozen sets under a content hash", () => {
+  const lib = issueQuote(full(), details("Q-SEAL-1"), null, now, makeId, seal());
+  const quote = lib.issuedQuotes![0];
+  assert.equal(quote.seal!.approval.approvedBy, "QA approver");
+  assert.deepEqual(quote.seal!.exclusions, ["Site clearing", "Council fees"]);
+  assert.equal(quote.seal!.revisionLabel, "Rev A");
+  assert.equal(quote.seal!.composed.groups.length, 1);
+  assert.equal(quote.seal!.composed.groups[0].total, "1574.06");
+  assert.equal(quote.seal!.frozenSets.adjustments?.marginPercent, "12");
+  assert.equal(quote.seal!.frozenSets.escalations.length, 1);
+  assert.equal(quote.seal!.frozenSets.conversions.length, 1);
+  assert.equal(quote.seal!.delivery.state, "issued-deliverable");
+  assert.equal(quote.seal!.delivery.kind, "quote");
+  assert.equal(quote.seal!.delivery.revision, 1);
+  assert.match(quote.seal!.delivery.contentSha256, /^[a-f0-9]{64}$/);
+  assert.deepEqual(verifyIssuedQuote(quote), { ok: true, problems: [] });
+  const second = issueQuote(lib, details("Q-SEAL-2"), null, now, makeId, seal({ revisionLabel: "Rev B" }));
+  assert.equal(second.issuedQuotes![1].seal!.delivery.revision, 2);
+});
+
+test("one changed byte in the frozen sets fails assertDeliveryContentIntact and the seal verification", () => {
+  const quote = issueQuote(full(), details("Q-SEAL-3"), null, now, makeId, seal()).issuedQuotes![0];
+  const content = sealContentJson(quote);
+  assert.doesNotThrow(() => assertDeliveryContentIntact(quote.seal!.delivery, content, sha256Hex));
+  const tampered = JSON.parse(JSON.stringify(quote));
+  tampered.seal.frozenSets.escalations[0].source = "Synthetic notioe";
+  assert.throws(() => assertDeliveryContentIntact(tampered.seal.delivery, sealContentJson(tampered), sha256Hex), /no longer matches/i);
+  assert.equal(verifyIssuedQuote(tampered).ok, false);
+  for (const edit of [(q: any) => { q.seal.exclusions[0] = "Site clearing."; }, (q: any) => { q.seal.approval.approvedBy = "Someone else"; }, (q: any) => { q.lines[0].rate = "99.00"; },
+    (q: any) => { q.seal.composed.groups[0].totalMinor += 1; }, (q: any) => { q.seal.revisionLabel = "Rev Z"; }]) {
+    const copy = JSON.parse(JSON.stringify(quote)); edit(copy);
+    assert.equal(verifyIssuedQuote(copy).ok, false);
+  }
+});
+
+test("later changes to adjustments, escalations or conversions never alter an issued quote, and persistence refuses edits to it", () => {
+  const lib = issueQuote(full(), details("Q-SEAL-4"), null, now, makeId, seal());
+  const frozen = JSON.stringify(lib.issuedQuotes![0]);
+  let later = setEstimateAdjustments(lib, { discountPercent: "50", contingencyPercent: "0", marginPercent: "0", note: "Changed later" });
+  later = addReviewedEscalation(later, { label: "Later", percent: "20", bookId: null, ratesDatedOnOrBefore: "2027-12-31", effectiveDate: "2027-06-01", source: "Later notice", reviewedBy: "QA" }, makeId);
+  assert.equal(JSON.stringify(later.issuedQuotes![0]), frozen);
+  const store = new Map<string, string>([[priceBookKey("job-e13"), JSON.stringify(lib)]]);
+  const storage = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v) };
+  const session = readPriceBooks(storage, "job-e13");
+  const edited = JSON.parse(JSON.stringify({ ...session.value, revision: session.value.revision + 1 }));
+  edited.issuedQuotes[0].seal.approval.approvedBy = "Changed";
+  assert.throws(() => persistPriceBooks(storage, session, parsePriceBookLibrary(JSON.stringify(edited), "job-e13")), /Issued quotes cannot be removed or overwritten/);
+});
+
+test("a tax-included group gets no added tax and an unconverted currency stays a separate group in the sealed total", () => {
+  let inclusive = library([["AUD", 11, "10", "inclusive"]]);
+  inclusive = setEstimateAdjustments(inclusive, { discountPercent: "0", contingencyPercent: "0", marginPercent: "10", note: "Synthetic" });
+  const q1 = issueQuote(inclusive, details("Q-INC"), null, now, makeId, seal({ targetCurrency: null })).issuedQuotes![0];
+  assert.equal(q1.seal!.composed.groups[0].tax, null);
+  assert.equal(q1.seal!.composed.groups[0].total, "121.00");
+  let mixed = library([["AUD", 100, "10"], ["USD", 20, "10"]]);
+  mixed = setEstimateAdjustments(mixed, { discountPercent: "0", contingencyPercent: "0", marginPercent: "0", note: "Synthetic" });
+  const q2 = issueQuote(mixed, details("Q-MIX"), null, now, makeId, seal()).issuedQuotes![0];
+  assert.deepEqual(q2.seal!.composed.groups.map((g: { currency: string }) => g.currency).sort(), ["AUD", "USD"]);
+  assert.match(q2.seal!.composed.unconverted.map((u: { reason: string }) => u.reason).join(" "), /No reviewed conversion from USD to AUD/);
+  assert.equal(verifyIssuedQuote(q2).ok, true);
+});
+
+test("approval, at least one exclusion and a revision label are required to seal", () => {
+  for (const bad of [seal({ approvedBy: " " }), seal({ exclusions: [] }), seal({ exclusions: ["  "] }), seal({ revisionLabel: "" })])
+    assert.throws(() => issueQuote(full(), details("Q-BAD"), null, now, makeId, bad), Error, JSON.stringify(bad));
+});
+
+test("an unsealed issue behaves exactly as before and carries no seal", () => {
+  const quote = issueQuote(full(), details("Q-PLAIN"), null, now, makeId).issuedQuotes![0];
+  assert.equal("seal" in quote, false);
+  assert.deepEqual(verifyIssuedQuote(quote), { ok: false, problems: ["This quote was issued without approval and a content seal."] });
+});
+
+test("the canonical form is stable under key order", () => {
+  assert.equal(canonicalJson({ b: 1, a: { d: [2, { z: 1, y: 2 }], c: null } }), canonicalJson({ a: { c: null, d: [2, { y: 2, z: 1 }] }, b: 1 }));
+});
+
+test("a sealed quote renders to a PDF and its handover JSON carries the seal", async () => {
+  const { quoteDraftPdf } = await import("./quotePdf.ts");
+  const { quoteHandoverJson } = await import("./quoteHandover.ts");
+  const quote = issueQuote(full(), details("Q-PDF"), null, now, makeId, seal()).issuedQuotes![0];
+  const bytes = await quoteDraftPdf(quote);
+  assert.ok(bytes.length > 1500);
+  assert.equal(new TextDecoder().decode(bytes.slice(0, 5)), "%PDF-");
+  assert.match(quoteHandoverJson(quote), new RegExp(quote.seal!.delivery.contentSha256));
+});
+
+async function pdfText(bytes: Uint8Array) {
+  const { getDocument } = await import("pdfjs-dist/legacy/build/pdf.mjs"), task = getDocument({ data: bytes }), doc = await task.promise;
+  const parts: string[] = [];
+  for (let p = 1; p <= doc.numPages; p++) parts.push((await (await doc.getPage(p)).getTextContent()).items.map(i => "str" in i ? i.str : "").join(" "));
+  await task.destroy();
+  return parts;
+}
+const toCents = (text: string) => { const m = /^([+-]?)(\d+)\.(\d{2})$/.exec(text.trim()); assert.ok(m, text); return (m![1] === "-" ? -1 : 1) * (Number(m![2]) * 100 + Number(m![3])); };
+
+test("the printed breakdown, including the conversion lines, sums exactly to the sealed 1574.06", async () => {
+  const { breakdownRows } = await import("./estimateComposition.ts");
+  const { quoteDraftPdf } = await import("./quotePdf.ts");
+  const quote = issueQuote(full(), details("Q-BREAK"), null, now, makeId, seal()).issuedQuotes![0];
+  const group = quote.seal!.composed.groups[0], { rows, reconciles } = breakdownRows(group);
+  assert.equal(reconciles, true);
+  assert.deepEqual(rows.map(r => r.amount), ["1000.00", "300.00", "+40.00", "+12.00", "-135.20", "+60.84", "+153.32", "+143.10"]);
+  assert.ok(rows.some(r => /Subtotal USD 200\.00 converted at 1\.5/.test(r.label)), "the USD subtotal shows its conversion");
+  assert.ok(rows.some(r => /Escalation USD 8\.00 converted at 1\.5/.test(r.label)), "the USD escalation shows its conversion");
+  assert.equal(rows.reduce((sum, r) => sum + toCents(r.amount), 0), 157406, "the printed lines add to the sealed total");
+  assert.equal(group.total, "1574.06");
+  // The PDF prints the same lines and not the legacy unescalated subtotals.
+  const text = (await pdfText(await quoteDraftPdf(quote))).join(" ");
+  for (const row of rows) { assert.ok(text.includes(row.label), "missing " + row.label); assert.ok(text.includes("AUD " + row.amount), "missing AUD " + row.amount); }
+  assert.ok(text.includes("Total AUD") && text.includes("AUD 1574.06"));
+  assert.ok(!/Subtotal \(plus tax/.test(text), "legacy per-currency subtotal lines are not printed on a sealed quote");
+  assert.ok(text.includes("integrity, not identity"));
+});
+
+test("an unsealed quote keeps today's PDF text exactly (golden generated from the HEAD quotePdf.ts)", async () => {
+  const { readFileSync } = await import("node:fs");
+  const { buildQuoteDraft, quoteDraftPdf } = await import("./quotePdf.ts");
+  const golden = JSON.parse(readFileSync(new URL("./fixtures/unsealed-quote-pdf-text.golden.json", import.meta.url), "utf8")) as { draft: string[]; issued: string[] };
+  const ids = ["00000000-0000-4000-8000-000000001401", "00000000-0000-4000-8000-000000001402", "00000000-0000-4000-8000-000000001403"];
+  let n = 0;
+  const gid = () => ids[n++ % ids.length] as `${string}-${string}-${string}-${string}-${string}`;
+  const src = { ...source, sha256: "9".repeat(64) };
+  let lib = appendPriceBookRevision(emptyPriceBookLibrary("job-golden"), { metadata: { supplier: "QA synthetic supplier", currency: "AUD", amountDecimals: 2, taxBasis: "exclusive", taxPercent: 10, effectiveDate: "2026-10-22", sourceReference: "Golden fixture" },
+    source: src, rows: [{ sourceLine: 2, stockCode: "QA-1", description: "Synthetic item", unit: "ea", rate: 18.5 }] }, "Golden rates", null, gid, "2026-10-22T00:00:00.000Z");
+  lib = addPricedLine(lib, lib.books[0].id, 1, 2, "3", gid, "2026-10-22T00:00:00.000Z");
+  const gd = { from: "QA Fencing Co", customer: "QA customer", siteAddress: "Synthetic site", reference: "Q-GOLD-1", validDays: 30, notes: "Synthetic golden." };
+  const when = new Date("2027-01-05T10:00:00.000Z");
+  const draft = buildQuoteDraft(lib, gd, null, when), issued = issueQuote(lib, gd, null, when, gid).issuedQuotes![0];
+  assert.deepEqual(await pdfText(await quoteDraftPdf(draft)), golden.draft);
+  assert.deepEqual(await pdfText(await quoteDraftPdf(issued)), golden.issued);
+});

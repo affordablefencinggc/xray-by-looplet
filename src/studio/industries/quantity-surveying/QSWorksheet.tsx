@@ -28,6 +28,7 @@ type PinDraft = { bookId: string; bookRevision: string; sourceLine: string };
 type RateDraft = {
   material: PinDraft; labour: PinDraft; labourMode: "" | "excluded" | "pinned";
   labourAssumption: string; wastagePercent: string; markupPercent: string;
+  yieldFactor: string; labourHours: string; plantMode: "none" | "pinned"; plant: PinDraft; plantHours: string; plantAssumption: string;
 };
 const emptyPin = (): PinDraft => ({ bookId: "", bookRevision: "", sourceLine: "" });
 const pinDraft = (pin: QsRatePin | null | undefined): PinDraft => pin
@@ -35,6 +36,8 @@ const pinDraft = (pin: QsRatePin | null | undefined): PinDraft => pin
 const rateDraft = (rate?: QsRateRevision): RateDraft => ({
   material: pinDraft(rate?.material), labour: pinDraft(rate?.labour), labourMode: rate ? rate.labour ? "pinned" : "excluded" : "",
   labourAssumption: rate?.labourAssumption ?? "", wastagePercent: rate?.wastagePercent ?? "0", markupPercent: rate?.markupPercent ?? "0",
+  yieldFactor: rate?.yieldFactor ?? "", labourHours: rate?.labourHoursPerUnit ?? "", plantMode: rate?.plant ? "pinned" : "none",
+  plant: pinDraft(rate?.plant?.pin), plantHours: rate?.plant?.hoursPerUnit ?? "", plantAssumption: rate?.plant?.assumption ?? "",
 });
 function parsePin(draft: PinDraft, component: string): QsRatePin {
   if (!draft.bookId || !draft.bookRevision || !draft.sourceLine) throw Error(`Choose the ${component} supplier book, revision and source line.`);
@@ -88,6 +91,7 @@ function CostTotals({ title, value, currency, testId }: { title: string; value: 
     <strong data-total-minor={value.totalMinor}>{formatQsMoney(value.totalMinor, currency)}</strong>
     <dl><div><dt>Material</dt><dd>{formatQsMoney(value.materialMinor, currency)}</dd></div>
       <div><dt>Labour</dt><dd>{formatQsMoney(value.labourMinor, currency)}</dd></div>
+      {value.plantMinor !== undefined && <div><dt>Plant</dt><dd>{formatQsMoney(value.plantMinor, currency)}</dd></div>}
       <div><dt>Markup</dt><dd>{formatQsMoney(value.markupMinor, currency)}</dd></div>
       <div><dt>Net</dt><dd>{formatQsMoney(value.netMinor, currency)}</dd></div>
       <div><dt>Tax / GST</dt><dd>{formatQsMoney(value.taxMinor, currency)}</dd></div></dl>
@@ -196,6 +200,9 @@ export function QSWorksheet({ projectId, rows, entities, priceBooks, value, onCh
         description: activeRow.reference, unit,
         material: parsePin(draft.material, "material"), labour: draft.labourMode === "pinned" ? parsePin(draft.labour, "labour") : null,
         labourAssumption: draft.labourAssumption, wastagePercent: draft.wastagePercent, markupPercent: draft.markupPercent,
+        ...(draft.yieldFactor.trim() ? { yieldFactor: draft.yieldFactor.trim() } : {}),
+        ...(draft.labourHours.trim() ? { labourHoursPerUnit: draft.labourHours.trim() } : {}),
+        ...(draft.plantMode === "pinned" ? { plant: { pin: parsePin(draft.plant, "plant"), hoursPerUnit: draft.plantHours.trim(), assumption: draft.plantAssumption } } : {}),
         createdAt: new Date().toISOString(), createdBy: value.preparedBy.trim(),
       };
       const rateBook = appendQsRateRevision(value.rateBook, rate, value.rateBook.revision);
@@ -286,13 +293,25 @@ export function QSWorksheet({ projectId, rows, entities, priceBooks, value, onCh
         {draft.labourMode === "pinned" && <SupplierPinPicker label="Labour" priceBooks={priceBooks} value={draft.labour} onChange={labour => setDraft({ ...draft, labour })} />}
         <label>Labour basis or exclusion reason<textarea value={draft.labourAssumption} maxLength={1000} rows={2} onChange={event => setDraft({ ...draft, labourAssumption: event.target.value })} /></label>
         <div className="qs-cost-fields">
+          <label>Supplier units used per measured unit (optional)<input aria-label="Supplier units used per measured unit" value={draft.yieldFactor} inputMode="decimal" maxLength={19} placeholder="1" onChange={event => setDraft({ ...draft, yieldFactor: event.target.value })} /></label>
+          {draft.labourMode === "pinned" && <label>Labour hours per measured unit (optional; labour rate must then be hourly)<input aria-label="Labour hours per measured unit" value={draft.labourHours} inputMode="decimal" maxLength={19} onChange={event => setDraft({ ...draft, labourHours: event.target.value })} /></label>}
+        </div>
+        <label>Plant treatment<select aria-label="Plant treatment" value={draft.plantMode} onChange={event => setDraft({ ...draft, plantMode: event.target.value as RateDraft["plantMode"] })}>
+          <option value="none">No plant</option><option value="pinned">Pin an hourly plant rate</option>
+        </select></label>
+        {draft.plantMode === "pinned" && <>
+          <SupplierPinPicker label="Plant" priceBooks={priceBooks} value={draft.plant} onChange={plant => setDraft({ ...draft, plant })} />
+          <label>Plant hours per measured unit<input aria-label="Plant hours per measured unit" value={draft.plantHours} inputMode="decimal" maxLength={19} onChange={event => setDraft({ ...draft, plantHours: event.target.value })} /></label>
+          <label>Plant basis<textarea aria-label="Plant basis" value={draft.plantAssumption} maxLength={1000} rows={2} onChange={event => setDraft({ ...draft, plantAssumption: event.target.value })} /></label>
+        </>}
+        <div className="qs-cost-fields">
           <label>Material wastage %<input value={draft.wastagePercent} inputMode="decimal" maxLength={19} onChange={event => setDraft({ ...draft, wastagePercent: event.target.value })} /></label>
           <label>Net cost markup %<input value={draft.markupPercent} inputMode="decimal" maxLength={19} onChange={event => setDraft({ ...draft, markupPercent: event.target.value })} /></label>
           <label>Cost scope<select value={assignment?.optionId ?? ""} onChange={event => edit({ ...value, assignments: replaceAssignment({ itemKey: activeRow.key, rateId: assignment?.rateId ?? null, rateRevision: assignment?.rateRevision ?? null, optionId: event.target.value || null }) })}>
             <option value="">Base tender</option>{value.options.map(option => <option key={option.id} value={option.id}>{option.label || "Unnamed option"}</option>)}
           </select></label>
         </div>
-        <p className="qs-cost-note">Wastage applies to material quantities only. Markup applies to net material and labour; tax on markup follows each source's declared percentage.</p>
+        <p className="qs-cost-note">Wastage applies to material quantities only. Supplier units used per measured unit is consumption, not coverage. Markup applies to net material, labour and plant; tax on markup follows each source's declared percentage.</p>
         {hasUnappliedRateEdits && <p className="qs-cost-warning" role="status">Unapplied rate edits. {pinnedRate ? `Totals still use contractor revision ${pinnedRate.revision} until you save the next revision.` : "Save the rate definition before this row can contribute to totals."}</p>}
         <button type="button" onClick={saveRate}>Save rate revision for {activeRow.reference || "item"}</button>
       </>}
@@ -327,6 +346,7 @@ export function QSWorksheet({ projectId, rows, entities, priceBooks, value, onCh
         <tbody>{result.snapshot.items.map(item => <tr key={item.itemId} data-testid={`qs-priced-item-${item.itemId}`}>
           <th scope="row">{item.description}<small>Material: {item.materialSource.supplier} · r{item.materialSource.bookRevision} · line {item.materialSource.sourceLine}</small>
             <small>Labour: {item.labourSource ? `${item.labourSource.supplier} · r${item.labourSource.bookRevision} · line ${item.labourSource.sourceLine}` : item.rate.labourAssumption}</small>
+            {item.plantSource && <small>Plant: {item.plantSource.supplier} · r{item.plantSource.bookRevision} · line {item.plantSource.sourceLine} · {item.rate.plant!.hoursPerUnit} h per measured unit · {formatQsMoney(item.plantMinor ?? 0, result.snapshot.input.currency)}</small>}
             {item.materialSource.exchangeRate && <small>Material FX: {item.materialSource.exchangeRate.fromCurrency} → {item.materialSource.exchangeRate.toCurrency} at {item.materialSource.exchangeRate.rate} · reviewed by {item.materialSource.exchangeRate.reviewedBy}</small>}
             {item.labourSource?.exchangeRate && <small>Labour FX: {item.labourSource.exchangeRate.fromCurrency} → {item.labourSource.exchangeRate.toCurrency} at {item.labourSource.exchangeRate.rate} · reviewed by {item.labourSource.exchangeRate.reviewedBy}</small>}</th>
           <td>{item.quantity} {item.unit}<small>Material incl. wastage: {item.adjustedMaterialQuantity} {item.unit}</small></td>

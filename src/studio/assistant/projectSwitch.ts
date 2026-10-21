@@ -175,7 +175,7 @@ export type CurrentProject = { id: string; name: string; updatedAt: string };
 export function listProjects(registry: ProjectRegistry, current: CurrentProject): ProjectRow[] {
   const rows: ProjectRow[] = [{ id: current.id, name: current.name, updatedAt: current.updatedAt, current: true }];
   for (const entry of entriesNewestFirst(registry))
-    if (entry.id !== current.id && !entry.archived) rows.push({ id: entry.id, name: entry.name, updatedAt: entry.updatedAt, current: false });
+    if (entry.id !== current.id && !entry.archived && !entry.deletedAt) rows.push({ id: entry.id, name: entry.name, updatedAt: entry.updatedAt, current: false });
   return rows;
 }
 
@@ -188,7 +188,7 @@ export function resolveTabs(tabs: readonly string[], registry: ProjectRegistry, 
       continue;
     }
     const entry = findEntry(registry, id);
-    if (entry && !entry.archived) resolved.push({ id, name: entry.name });
+    if (entry && !entry.archived && !entry.deletedAt) resolved.push({ id, name: entry.name });
   }
   return resolved;
 }
