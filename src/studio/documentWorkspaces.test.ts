@@ -22,6 +22,7 @@ import {
 } from "./documentWorkspaces.ts";
 import { loadFencingJob, saveFencingJob } from "./persistence.ts";
 import { useStudio, verifyStoredPlanContent } from "./store.ts";
+import { verifiedPlanRuntime } from "./testPlanRuntime.ts";
 import type { StoredPlanContent } from "./documentContract.ts";
 
 const date = "2026-09-05T00:00:00.000Z";
@@ -321,6 +322,7 @@ describe("source-bound document workspaces", () => {
     }));
     useStudio.setState({
       job,
+      ...verifiedPlanRuntime(job),
       sheet: 2,
       currentCalibration: job.calibrations[2],
       pending: [],
@@ -337,7 +339,7 @@ describe("source-bound document workspaces", () => {
         source: "declared",
         metresPerUnit: 0.01,
         confidence: 0.95,
-        provenance: { method: "test", evidence: "Explicit scale", documentId: a.document.id },
+        provenance: { method: "test", evidence: "Explicit scale", documentId: a.document.id, sourceSha256: a.document.sha256 },
       });
     useStudio.getState().lockCurrentCalibration();
     const points = [
