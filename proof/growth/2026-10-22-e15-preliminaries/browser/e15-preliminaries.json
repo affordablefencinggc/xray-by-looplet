@@ -1,0 +1,106 @@
+{
+  "schema": "xray.e15.preliminaries/v1",
+  "baseUrl": "http://127.0.0.1:8080/",
+  "startedAt": "2026-10-21T23:24:33.690Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "aud": {
+      "path": "proof/growth/2026-10-22-e15-preliminaries/fixtures/e15-aud.csv",
+      "sha256": "4a3bc663ec0730a70cc028b1e34e5c8ac4d7a28dcc2f8dd1766aeba1169eaecc"
+    }
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "browserErrors": []
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "fixed 500.00 and supervision 1200.00 x 2.5 weeks = 3000.00, each with source and tax",
+      "file": "runs/desktop-1280x800/01-preliminaries-added.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 125664,
+      "sha256": "5053dc3a1623ed5887b0de315f7f3d380c3ffe7bd58db1aa2c71aeb0b8d6a170"
+    },
+    {
+      "kind": "an item named like a measured line is refused with its reason shown; still two preliminaries",
+      "file": "runs/desktop-1280x800/02-double-count-refused.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 120412,
+      "sha256": "9d0a79e9909fbaf6cb3f7472a832cdb7fdce00a9af17113d274a061a1ed46066"
+    },
+    {
+      "kind": "measured 1000.00 + preliminaries 3500.00, tax 450.00 once, total 4950.00 and it reconciles",
+      "file": "runs/desktop-1280x800/03-breakdown-in-estimate.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 107344,
+      "sha256": "782e0b3a22809cfd760a40e6bcaf5dd737be9f3b27248045dc330b696f022d51"
+    },
+    {
+      "kind": "fixed 500.00 and supervision 1200.00 x 2.5 weeks = 3000.00, each with source and tax",
+      "file": "runs/tablet-834x1112/01-preliminaries-added.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 91949,
+      "sha256": "a6db70c8d5590a4297e0fe2380af65eee43980f10abedfee01644206d72be1fe"
+    },
+    {
+      "kind": "an item named like a measured line is refused with its reason shown; still two preliminaries",
+      "file": "runs/tablet-834x1112/02-double-count-refused.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 84966,
+      "sha256": "af990c6411881a53e27c8af6be8e19fb1a22585e6cc7da6aaba2918d56c78367"
+    },
+    {
+      "kind": "measured 1000.00 + preliminaries 3500.00, tax 450.00 once, total 4950.00 and it reconciles",
+      "file": "runs/tablet-834x1112/03-breakdown-in-estimate.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 84907,
+      "sha256": "9761fc4c728a9a4928c33521da02687c7fd658df840376f8ba91a28dd8061d59"
+    }
+  ],
+  "browserErrors": [],
+  "result": "PASS",
+  "source": {
+    "commit": "c24c9253038d8dc39e699a87177f7513950246fb",
+    "subject": "feat(pricing): preliminaries and site allowances entered before discount and tax, never double counted (E-15)",
+    "changes": ""
+  },
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "finishedAt": "2026-10-21T23:25:10.931Z"
+}

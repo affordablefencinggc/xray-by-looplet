@@ -1,0 +1,36 @@
+✔ the fixed order is escalation, conversion, discount, contingency, margin, then tax once (0.8264ms)
+✔ 1000.00 AUD and 200.00 USD compose to 1574.06 AUD across escalation, conversion, adjustments and GST (13.8846ms)
+✔ an independent cent-level derivation agrees with the composer (3.6505ms)
+✔ without a target currency each currency is composed on its own and never merged (2.0417ms)
+✔ a currency with no reviewed conversion stays separate and is reported, never guessed (1.0404ms)
+✔ tax-included groups are adjusted as gross and no tax is added on top (0.4812ms)
+✔ a tampered group fails the independent check (4.7183ms)
+✔ with nothing configured the composed totals equal the plain worksheet totals (0.4209ms)
+✔ without preliminaries the composed estimate is unchanged: 1574.06 and no preliminary fields (19.0798ms)
+✔ a time-related item is weekly rate times weeks, rounded up to the cent (0.3906ms)
+✔ preliminaries enter after escalation and conversion and before discount, contingency, margin and tax (7.1354ms)
+✔ the percentages apply once to measured plus preliminaries, not separately (7.7659ms)
+✔ the breakdown lists preliminaries on their own line and still reconciles to the total (6.5847ms)
+✔ a preliminary in another currency converts only through a reviewed conversion (2.5653ms)
+✔ nothing is defaulted: unstated tax, a missing amount, a missing source and an unconfirmed declaration are refused (5.4222ms)
+✔ double counting is refused: the same item twice, or an item named like a measured line (7.1709ms)
+✔ removing an item restores the measured total exactly, and a tampered preliminaries figure fails the check (4.7066ms)
+✔ preliminaries survive a round trip through the library schema (1.9782ms)
+✔ CSV handles BOM, quoted commas, escaped quotes and physical multiline provenance (5.3055ms)
+✔ separator is explicit; malformed CSV and ambiguous mapping are blocked (0.8874ms)
+✔ invalid prices, missing units, duplicate SKU and irregular row lengths fail without partial save (0.6384ms)
+✔ provenance metadata and source mapping are validated, including leap dates (6.418ms)
+✔ revisions preserve original rates and applied worksheet references (5.8992ms)
+✔ money calculation uses exact decimal arithmetic and explicit half-up rounding (0.3164ms)
+✔ storage is job-scoped, preserves legacy rates and rejects stale writes (0.7836ms)
+✔ corrupt and quota-failed storage is preserved; no phantom saved revision (0.486ms)
+✔ export records provenance and escapes spreadsheet formulas (0.4011ms)
+✔ worksheet totals sum rounded lines and keep currencies and tax bases separate (2.8872ms)
+ℹ tests 28
+ℹ suites 0
+ℹ pass 28
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 386.0078
