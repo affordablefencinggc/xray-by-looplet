@@ -722,12 +722,18 @@
           "id": "D-08",
           "name": "Viewports and per-view scale",
           "acceptance": "Independent scales measure correctly in exported PDF",
-          "state": "not-assessed",
+          "state": "verified",
           "delivery": "open",
-          "evidence": [],
-          "code": [],
-          "checked": false,
-          "assessmentText": "State: not-assessed (review reset 2026-10-19)."
+          "evidence": [
+            "proof/growth/2026-10-22-d08-viewport-scales/steps/D-08.md"
+          ],
+          "code": [
+            "src/studio/architect/sheets.ts",
+            "src/studio/architect/ArchitectSheets.tsx",
+            "src/studio/architect/sheetExport.test.ts"
+          ],
+          "checked": true,
+          "assessmentText": "State: verified (reviewed 2026-10-22, live dev browser on DANIELS; Jev review pending). The fresh review found no defect and made no code change. At desktop 1280x800 and tablet 834x1112, three viewports of the 9000 mm by 6000 mm demonstration building were given scales 1:50, 1:100 and 1:200 on an A1 sheet; the exported vector PDF, measured with pdf.js operator lists, drew 3 horizontal lines of exactly 9000/scale paper mm and 2 vertical lines of exactly 6000/scale paper mm inside each viewport frame for that viewport's own scale (for example 510.24 pt at 1:50, 255.12 pt at 1:100) and none at the other scales; changing viewport 1 to 1:100 moved only that viewport; and the layout and a third export measured the same after a reload. Zero browser errors; 6 captures, all inspected. Code: `src/studio/architect/sheets.ts`; `src/studio/architect/ArchitectSheets.tsx`; `src/studio/architect/sheetExport.test.ts`. Proof: `proof/growth/2026-10-22-d08-viewport-scales/steps/D-08.md`. Plan projection of one building only; measured from the PDF drawing operators, not a 100% print. On A3 a second viewport at the default 1:50 overflows its smaller frame and is clipped when drawn. No production, native or customer-data claim."
         },
         {
           "id": "D-09",
@@ -9595,5 +9601,5 @@
       }
     ]
   },
-  "revision": "7e6f8f5e07015bf8"
+  "revision": "d67a3b1f81d64369"
 }

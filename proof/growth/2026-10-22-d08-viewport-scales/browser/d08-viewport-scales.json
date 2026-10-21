@@ -1,0 +1,599 @@
+{
+  "schema": "xray.d08.viewport-scales/v1",
+  "baseUrl": "http://127.0.0.1:8080/",
+  "startedAt": "2026-10-21T17:16:36.853Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "8538cf6990112b1736cf84cf94922c8cbcbb2bc4",
+    "srcChanges": ""
+  },
+  "model": {
+    "widthMm": 9000,
+    "depthMm": 6000,
+    "note": "the built-in demonstration building outer walls"
+  },
+  "input": "Playwright locator clicks and selects (CDP input, pointerType mouse); the exported PDF is measured with pdfjs-dist operator lists",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "scales-set",
+          "pass": true,
+          "layout": {
+            "size": "A1",
+            "viewports": [
+              {
+                "x": 12,
+                "y": 12,
+                "width": 396,
+                "height": 235,
+                "scale": "50",
+                "view": "plan"
+              },
+              {
+                "x": 420.5,
+                "y": 12,
+                "width": 404.5,
+                "height": 262,
+                "scale": "100",
+                "view": "plan"
+              },
+              {
+                "x": 12,
+                "y": 282.00000000000006,
+                "width": 404.5,
+                "height": 262,
+                "scale": "200",
+                "view": "plan"
+              }
+            ]
+          },
+          "onScreenLabels": [
+            "PLAN / Ground / 1:50",
+            "PLAN / Ground / 1:100",
+            "PLAN / Ground / 1:200"
+          ]
+        },
+        {
+          "id": "pdf-measures-each-scale",
+          "pass": true,
+          "pageSize": [
+            2384,
+            1684
+          ],
+          "analysis": [
+            {
+              "index": 0,
+              "scale": 50,
+              "segmentsInside": 208,
+              "found": {
+                "50": {
+                  "horizontal": 3,
+                  "vertical": 2
+                },
+                "100": {
+                  "horizontal": 0,
+                  "vertical": 0
+                },
+                "200": {
+                  "horizontal": 0,
+                  "vertical": 0
+                }
+              }
+            },
+            {
+              "index": 1,
+              "scale": 100,
+              "segmentsInside": 208,
+              "found": {
+                "50": {
+                  "horizontal": 0,
+                  "vertical": 0
+                },
+                "100": {
+                  "horizontal": 3,
+                  "vertical": 2
+                },
+                "200": {
+                  "horizontal": 0,
+                  "vertical": 0
+                }
+              }
+            },
+            {
+              "index": 2,
+              "scale": 200,
+              "segmentsInside": 208,
+              "found": {
+                "50": {
+                  "horizontal": 0,
+                  "vertical": 0
+                },
+                "100": {
+                  "horizontal": 0,
+                  "vertical": 0
+                },
+                "200": {
+                  "horizontal": 3,
+                  "vertical": 2
+                }
+              }
+            }
+          ],
+          "pdfSha256": "3141d8e1545659a1d0234d283226e8af4994a214c44d77d77ffb84ea07f85ff5"
+        },
+        {
+          "id": "changing-one-scale-moves-only-that-viewport",
+          "pass": true,
+          "scales": [
+            "100",
+            "100",
+            "200"
+          ],
+          "analysis": [
+            {
+              "index": 0,
+              "scale": 100,
+              "segmentsInside": 208,
+              "found": {
+                "50": {
+                  "horizontal": 0,
+                  "vertical": 0
+                },
+                "100": {
+                  "horizontal": 3,
+                  "vertical": 2
+                },
+                "200": {
+                  "horizontal": 0,
+                  "vertical": 0
+                }
+              }
+            },
+            {
+              "index": 1,
+              "scale": 100,
+              "segmentsInside": 208,
+              "found": {
+                "50": {
+                  "horizontal": 0,
+                  "vertical": 0
+                },
+                "100": {
+                  "horizontal": 3,
+                  "vertical": 2
+                },
+                "200": {
+                  "horizontal": 0,
+                  "vertical": 0
+                }
+              }
+            },
+            {
+              "index": 2,
+              "scale": 200,
+              "segmentsInside": 208,
+              "found": {
+                "50": {
+                  "horizontal": 0,
+                  "vertical": 0
+                },
+                "100": {
+                  "horizontal": 0,
+                  "vertical": 0
+                },
+                "200": {
+                  "horizontal": 3,
+                  "vertical": 2
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "reload",
+          "pass": true,
+          "scales": [
+            "100",
+            "100",
+            "200"
+          ],
+          "analysis": [
+            {
+              "index": 0,
+              "scale": 100,
+              "segmentsInside": 208,
+              "found": {
+                "50": {
+                  "horizontal": 0,
+                  "vertical": 0
+                },
+                "100": {
+                  "horizontal": 3,
+                  "vertical": 2
+                },
+                "200": {
+                  "horizontal": 0,
+                  "vertical": 0
+                }
+              }
+            },
+            {
+              "index": 1,
+              "scale": 100,
+              "segmentsInside": 208,
+              "found": {
+                "50": {
+                  "horizontal": 0,
+                  "vertical": 0
+                },
+                "100": {
+                  "horizontal": 3,
+                  "vertical": 2
+                },
+                "200": {
+                  "horizontal": 0,
+                  "vertical": 0
+                }
+              }
+            },
+            {
+              "index": 2,
+              "scale": 200,
+              "segmentsInside": 208,
+              "found": {
+                "50": {
+                  "horizontal": 0,
+                  "vertical": 0
+                },
+                "100": {
+                  "horizontal": 0,
+                  "vertical": 0
+                },
+                "200": {
+                  "horizontal": 3,
+                  "vertical": 2
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/desktop-1280x800/01-three-viewports.png",
+          "label": "Three viewports of the same plan labelled 1:50, 1:100 and 1:200",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 61223,
+          "sha256": "0e93880c2bd13f7af59f2ac03c5db8b0a07114fdb33ab7836790f7ceed93bc3a",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/02-viewport-1-changed.png",
+          "label": "Viewport 1 changed to 1:100: two viewports at 1:100 and one at 1:200",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 56403,
+          "sha256": "722495376db201d21a91b5a68244716b743acf059b961e914c4bdaffa3bd0fa6",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/03-after-reload.png",
+          "label": "After reload the three scales are unchanged",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 54433,
+          "sha256": "773d126b9d652288f3e9c05f396855b812903edf178e3c8e9d18c18b54f190d7",
+          "width": 1280,
+          "height": 800
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "scales-set",
+          "pass": true,
+          "layout": {
+            "size": "A1",
+            "viewports": [
+              {
+                "x": 12,
+                "y": 12,
+                "width": 396,
+                "height": 235,
+                "scale": "50",
+                "view": "plan"
+              },
+              {
+                "x": 420.5,
+                "y": 12,
+                "width": 404.5,
+                "height": 262,
+                "scale": "100",
+                "view": "plan"
+              },
+              {
+                "x": 12,
+                "y": 282,
+                "width": 404.5,
+                "height": 262,
+                "scale": "200",
+                "view": "plan"
+              }
+            ]
+          },
+          "onScreenLabels": [
+            "PLAN / Ground / 1:50",
+            "PLAN / Ground / 1:100",
+            "PLAN / Ground / 1:200"
+          ]
+        },
+        {
+          "id": "pdf-measures-each-scale",
+          "pass": true,
+          "pageSize": [
+            2384,
+            1684
+          ],
+          "analysis": [
+            {
+              "index": 0,
+              "scale": 50,
+              "segmentsInside": 208,
+              "found": {
+                "50": {
+                  "horizontal": 3,
+                  "vertical": 2
+                },
+                "100": {
+                  "horizontal": 0,
+                  "vertical": 0
+                },
+                "200": {
+                  "horizontal": 0,
+                  "vertical": 0
+                }
+              }
+            },
+            {
+              "index": 1,
+              "scale": 100,
+              "segmentsInside": 208,
+              "found": {
+                "50": {
+                  "horizontal": 0,
+                  "vertical": 0
+                },
+                "100": {
+                  "horizontal": 3,
+                  "vertical": 2
+                },
+                "200": {
+                  "horizontal": 0,
+                  "vertical": 0
+                }
+              }
+            },
+            {
+              "index": 2,
+              "scale": 200,
+              "segmentsInside": 208,
+              "found": {
+                "50": {
+                  "horizontal": 0,
+                  "vertical": 0
+                },
+                "100": {
+                  "horizontal": 0,
+                  "vertical": 0
+                },
+                "200": {
+                  "horizontal": 3,
+                  "vertical": 2
+                }
+              }
+            }
+          ],
+          "pdfSha256": "5be01a2806faf2be5a7a7a0a0c333004f61287c72e73f0e72216fca03a135393"
+        },
+        {
+          "id": "changing-one-scale-moves-only-that-viewport",
+          "pass": true,
+          "scales": [
+            "100",
+            "100",
+            "200"
+          ],
+          "analysis": [
+            {
+              "index": 0,
+              "scale": 100,
+              "segmentsInside": 208,
+              "found": {
+                "50": {
+                  "horizontal": 0,
+                  "vertical": 0
+                },
+                "100": {
+                  "horizontal": 3,
+                  "vertical": 2
+                },
+                "200": {
+                  "horizontal": 0,
+                  "vertical": 0
+                }
+              }
+            },
+            {
+              "index": 1,
+              "scale": 100,
+              "segmentsInside": 208,
+              "found": {
+                "50": {
+                  "horizontal": 0,
+                  "vertical": 0
+                },
+                "100": {
+                  "horizontal": 3,
+                  "vertical": 2
+                },
+                "200": {
+                  "horizontal": 0,
+                  "vertical": 0
+                }
+              }
+            },
+            {
+              "index": 2,
+              "scale": 200,
+              "segmentsInside": 208,
+              "found": {
+                "50": {
+                  "horizontal": 0,
+                  "vertical": 0
+                },
+                "100": {
+                  "horizontal": 0,
+                  "vertical": 0
+                },
+                "200": {
+                  "horizontal": 3,
+                  "vertical": 2
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "reload",
+          "pass": true,
+          "scales": [
+            "100",
+            "100",
+            "200"
+          ],
+          "analysis": [
+            {
+              "index": 0,
+              "scale": 100,
+              "segmentsInside": 208,
+              "found": {
+                "50": {
+                  "horizontal": 0,
+                  "vertical": 0
+                },
+                "100": {
+                  "horizontal": 3,
+                  "vertical": 2
+                },
+                "200": {
+                  "horizontal": 0,
+                  "vertical": 0
+                }
+              }
+            },
+            {
+              "index": 1,
+              "scale": 100,
+              "segmentsInside": 208,
+              "found": {
+                "50": {
+                  "horizontal": 0,
+                  "vertical": 0
+                },
+                "100": {
+                  "horizontal": 3,
+                  "vertical": 2
+                },
+                "200": {
+                  "horizontal": 0,
+                  "vertical": 0
+                }
+              }
+            },
+            {
+              "index": 2,
+              "scale": 200,
+              "segmentsInside": 208,
+              "found": {
+                "50": {
+                  "horizontal": 0,
+                  "vertical": 0
+                },
+                "100": {
+                  "horizontal": 0,
+                  "vertical": 0
+                },
+                "200": {
+                  "horizontal": 3,
+                  "vertical": 2
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/tablet-834x1112/01-three-viewports.png",
+          "label": "Three viewports of the same plan labelled 1:50, 1:100 and 1:200",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 79570,
+          "sha256": "3539358db36c9fc7840813aaa7e357db610e98d23e039ac947dab47b970f273c",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/02-viewport-1-changed.png",
+          "label": "Viewport 1 changed to 1:100: two viewports at 1:100 and one at 1:200",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 76304,
+          "sha256": "1f90eadc8b33c62efd5c982874deb6eacbd608f9f1ca6eb2733eae64db3be321",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/03-after-reload.png",
+          "label": "After reload the three scales are unchanged",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 86497,
+          "sha256": "95f9a72f49b5b21d82db43bf5de621359c71a3a965150749a80e1f0ac1e9c9b4",
+          "width": 834,
+          "height": 1112
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "finishedAt": "2026-10-21T17:16:59.937Z"
+}

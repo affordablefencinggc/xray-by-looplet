@@ -1510,3 +1510,11 @@ At the T-09 checkpoint, before D-02 was reassessed, the regenerated A–Z record
 - Limits: built-in title block only (no editable template library); measured positions rather than pixel reading; development browser only; tablet is an 834x1112 viewport; synthetic demonstration fixture; Jev review remains pending and no Jev approval is claimed.
 - Verified app completion moves from 25 / 375 (6.7%) to 26 / 375 (6.9%).
 - Proof commit: `36a108a57e992f2eaeba11db90b93b326b6aa373` (the H1 proof/tick commit). The H2 addendum adds `proof/growth/2026-10-22-d07-title-blocks/verify.mjs` and its `verification.log`, which pin the commit.
+
+## 2026-10-22 - D-08 viewports and per-view scale proven, 26 to 27 verified
+
+- `D-08 Viewports and per-view scale` was not-assessed after the 2026-10-19 review reset. This is a fresh row-specific acceptance. No defect was found and no code was changed.
+- Browser proof at desktop 1280x800 and tablet 834x1112: three viewports of the 9000 mm by 6000 mm demonstration building at 1:50, 1:100 and 1:200; the exported vector PDF measured with pdf.js shows 3 horizontal lines of exactly 9000/scale paper mm and 2 vertical lines of exactly 6000/scale paper mm in each viewport for its own scale and none for the others; changing one viewport's scale moves only that viewport; layout and export are identical after a reload. Zero browser errors; 6 captures, all inspected.
+- Register: moves `D-08` from not-assessed to checked verified, 27 verified / 90 partial / 4 not-assessed at 117 / 375 state coverage, `validation.json` 27, the crosswalk test expects 27 and 4 not-assessed, `public/industry-coverage/*` regenerated.
+- Limits: plan projection of one building; measured from the PDF drawing operators, not a 100% print; development browser only; tablet is an 834x1112 viewport; synthetic fixture; Jev review remains pending and no Jev approval is claimed.
+- Verified app completion moves from 26 / 375 (6.9%) to 27 / 375 (7.2%).
