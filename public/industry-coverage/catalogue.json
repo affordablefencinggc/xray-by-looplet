@@ -1017,14 +1017,20 @@
           "id": "E-09",
           "name": "Waste, yield and productivity",
           "acceptance": "Assumptions remain separate from measured net quantities",
-          "state": "partial",
+          "state": "verified",
           "delivery": "open",
-          "evidence": [],
+          "evidence": [
+            "proof/growth/2026-10-22-e08-e09-build-up/steps/E-09.md"
+          ],
           "code": [
+            "src/studio/industries/quantity-surveying/qsRateBook.ts",
+            "src/studio/industries/quantity-surveying/QSWorksheet.tsx",
+            "src/studio/industries/quantity-surveying/qsBuildUp.test.ts",
+            "src/studio/industries/quantity-surveying/qsFrozenSnapshot.test.ts",
             "src/studio/architect/geometry.ts"
           ],
-          "checked": false,
-          "assessmentText": "State: partial (assessed 2026-09-10). Waste is a declared percentage held separately from net measured geometry, so an order quantity never overwrites the measured demand (`src/studio/architect/geometry.ts`). Remaining: yield and productivity assumptions do not exist. [section 03]"
+          "checked": true,
+          "assessmentText": "State: verified (reviewed by Claude 2026-10-22, live dev browser on DANIELS; Jev review pending). The register's remaining boundary was that yield and productivity assumptions did not exist. A rate revision can now carry a yield factor (supplier material units consumed per measured unit, labelled so it cannot be read as coverage) and labour hours per measured unit (the labour rate must then be hourly), both exact decimals beside the existing wastage percentage. The measured quantity (5 m) is never overwritten: the priced item keeps quantity 5 and shows the material quantity including yield and wastage separately (5 x 1.05 x 1.10 = 5.775 m). Code commit `49170190`. Code: `src/studio/industries/quantity-surveying/qsRateBook.ts`; `src/studio/industries/quantity-surveying/QSWorksheet.tsx`; `src/studio/industries/quantity-surveying/qsBuildUp.test.ts`; `src/studio/industries/quantity-surveying/qsFrozenSnapshot.test.ts`. Proof: `proof/growth/2026-10-22-e08-e09-build-up/steps/E-09.md`. Earlier assessment (partial, 2026-09-10): Waste is a declared percentage held separately from net measured geometry, so an order quantity never overwrites the measured demand (`src/studio/architect/geometry.ts`). No production, native or customer-data claim. [section 03]"
         },
         {
           "id": "E-10",
@@ -9665,5 +9671,5 @@
       }
     ]
   },
-  "revision": "075cc7fbee95f506"
+  "revision": "097e2f6ddd7a835b"
 }

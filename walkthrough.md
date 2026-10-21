@@ -1630,3 +1630,11 @@ At the T-09 checkpoint, before D-02 was reassessed, the regenerated A–Z record
 - Proof: `proof/growth/2026-10-22-e08-e09-build-up/` with the browser harness, passing JSON, inspected captures and logs, and `proof/growth/2026-10-22-e08-e09-build-up/steps/E-08.md`.
 - Limits: Partial, as the register already stated: broader assemblies (the acceptance asks for an assembly rate) and production-built or native qualification remain; no tick. The seeded job lives in memory, so the reload check reads the durable draft record rather than re-opening the worksheet. Plant is a single hourly-rate component per rate revision, not a plant schedule.
 - Register after this commit: 34 verified / 87 partial at 121 / 375 state coverage.
+
+## 2026-10-22 - E-09 Waste, yield and productivity: partial to verified, 34 to 35 verified
+
+- Acceptance: "Assumptions remain separate from measured net quantities." Landed as **verified** and ticked.
+- Code commit `49170190`. The register's remaining boundary was that yield and productivity assumptions did not exist. A rate revision can now carry a yield factor (supplier material units consumed per measured unit, labelled so it cannot be read as coverage) and labour hours per measured unit (the labour rate must then be hourly), both exact decimals beside the existing wastage percentage. The measured quantity (5 m) is never overwritten: the priced item keeps quantity 5 and shows the material quantity including yield and wastage separately (5 x 1.05 x 1.10 = 5.775 m).
+- Proof: `proof/growth/2026-10-22-e08-e09-build-up/` with the browser harness, passing JSON, inspected captures and logs, and `proof/growth/2026-10-22-e08-e09-build-up/steps/E-09.md`.
+- Limits: Yield is a consumption factor (supplier units per measured unit). Coverage-style yield (area per sheet) is not modelled because it divides to non-terminating decimals, which the exact-decimal engine avoids. The QS engine has no ordered-quantity rounding, so no round-up applies to the yield-derived quantity; money rounds half up per component as the engine already states. Productivity is labour hours per measured unit only; no crew, output-rate or learning-curve model. Development browser only; the seeded job is in memory.
+- Register after this commit: 35 verified / 86 partial at 121 / 375 state coverage.
