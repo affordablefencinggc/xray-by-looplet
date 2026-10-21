@@ -201,10 +201,10 @@ check("proof-record-and-walkthrough", () => {
 });
 
 check("addendum-scope", () => {
-  const scoped = gitText(["diff", "--name-only", proofCommit, "--", packageRel, "walkthrough.md"]).split("\n").filter(Boolean);
+  const scoped = gitText(["diff", "--name-only", proofCommit, "--", packageRel, "walkthrough.md", "PROFESSIONAL-A-Z-CHECKLIST.md", "public/industry-coverage"]).split("\n").filter(Boolean);
   const untracked = gitText(["ls-files", "--others", "--exclude-standard", "--", packageRel]).split("\n").filter(Boolean);
   const addendumPaths = [...new Set([...scoped, ...untracked])].sort();
-  const allowed = [stepsPath, packageRel + "/verification.log", packageRel + "/verify.mjs", "walkthrough.md"];
+  const allowed = [stepsPath, packageRel + "/verification.log", packageRel + "/verify.mjs", "walkthrough.md", "PROFESSIONAL-A-Z-CHECKLIST.md", "public/industry-coverage/catalogue.json", "public/industry-coverage/index.html", "public/industry-coverage/requirements.csv"]; // the last four carry the open-defect wording added to the D-08 row after the proof commit
   for (const path of addendumPaths) assert.ok(allowed.includes(path), "unexpected addendum path " + path);
   for (const path of [stepsPath, packageRel + "/verify.mjs", "walkthrough.md"]) assert.ok(addendumPaths.includes(path), "addendum is missing " + path);
   assert.equal(existsSync(resolve(packageDir, "verify.mjs")), true);
