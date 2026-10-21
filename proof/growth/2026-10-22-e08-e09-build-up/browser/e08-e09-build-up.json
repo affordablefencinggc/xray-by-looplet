@@ -1,0 +1,160 @@
+{
+  "schema": "xray.e08-e09.build-up/v1",
+  "baseUrl": "http://127.0.0.1:8080/",
+  "startedAt": "2026-10-21T21:25:55.457Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "expected": {
+        "material": 5775,
+        "labour": 10000,
+        "plant": 12500,
+        "markup": 5655,
+        "net": 33930,
+        "tax": 3394,
+        "total": 37324
+      },
+      "saved": {
+        "total": {
+          "materialMinor": 5775,
+          "labourMinor": 10000,
+          "plantMinor": 12500,
+          "markupMinor": 5655,
+          "netMinor": 33930,
+          "taxMinor": 3394,
+          "totalMinor": 37324
+        },
+        "rate": {
+          "yieldFactor": "1.05",
+          "labourHoursPerUnit": "0.5",
+          "plantHours": "0.25"
+        },
+        "hasPlantSource": true
+      },
+      "afterReload": {
+        "plantMinor": 12500,
+        "totalMinor": 37324
+      },
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "expected": {
+        "material": 5775,
+        "labour": 10000,
+        "plant": 12500,
+        "markup": 5655,
+        "net": 33930,
+        "tax": 3394,
+        "total": 37324
+      },
+      "saved": {
+        "total": {
+          "materialMinor": 5775,
+          "labourMinor": 10000,
+          "plantMinor": 12500,
+          "markupMinor": 5655,
+          "netMinor": 33930,
+          "taxMinor": 3394,
+          "totalMinor": 37324
+        },
+        "rate": {
+          "yieldFactor": "1.05",
+          "labourHoursPerUnit": "0.5",
+          "plantHours": "0.25"
+        },
+        "hasPlantSource": true
+      },
+      "afterReload": {
+        "plantMinor": 12500,
+        "totalMinor": 37324
+      },
+      "browserErrors": []
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "rate form with yield, labour hours and plant filled in",
+      "file": "runs/desktop-1280x800/01-rate-form.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 110056,
+      "sha256": "c3678b61bab8e0871531577a71e3732a577874680c90830680bfbb64f9148f77"
+    },
+    {
+      "kind": "priced wall showing plant, material quantity with yield and wastage, and the 373.24 total",
+      "file": "runs/desktop-1280x800/02-priced-with-plant.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 96624,
+      "sha256": "d07e4a2f22e08fa7d90cc977f7f470027c86d19f47a12f3b30460006ffb71faf"
+    },
+    {
+      "kind": "recorded immutable cost revision including plant",
+      "file": "runs/desktop-1280x800/03-recorded-revision.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 96755,
+      "sha256": "8a66895572ac54d897fdb0f45ec66c43744139defa20fa6a243b698bc3655862"
+    },
+    {
+      "kind": "rate form with yield, labour hours and plant filled in",
+      "file": "runs/tablet-834x1112/01-rate-form.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 91210,
+      "sha256": "368796baec134f32c5c36fd59afa475888b0a94fa205edce990d48d91c0e003e"
+    },
+    {
+      "kind": "priced wall showing plant, material quantity with yield and wastage, and the 373.24 total",
+      "file": "runs/tablet-834x1112/02-priced-with-plant.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 82418,
+      "sha256": "a6e722eb87555555e80679e33a694a4101efa06265a84c35c04a08620cded463"
+    },
+    {
+      "kind": "recorded immutable cost revision including plant",
+      "file": "runs/tablet-834x1112/03-recorded-revision.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 64519,
+      "sha256": "e7d29482b6a7c00fd2d84e3f59601c3153d26ba95d24739e3648fd0ad7ad8e85"
+    }
+  ],
+  "browserErrors": [],
+  "result": "PASS",
+  "source": {
+    "commit": "49170190054bd15c94fe60ae4450b71ff028554b",
+    "subject": "feat(pricing): conversion, escalation, adjustments, sealed quotes, comparison, recycle bin and migration audit",
+    "changes": ""
+  },
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "finishedAt": "2026-10-21T21:26:01.067Z"
+}

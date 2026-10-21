@@ -1622,3 +1622,11 @@ At the T-09 checkpoint, before D-02 was reassessed, the regenerated A–Z record
 - Proof: `proof/growth/2026-10-22-e04-reviewed-conversion/` with the browser harness, passing JSON, inspected captures and logs, and `proof/growth/2026-10-22-e04-reviewed-conversion/steps/E-04.md`.
 - Limits: The conversion's effective date is recorded and shown, and the latest effective date for a pair wins; it is not matched against a price or estimate date. Conversions must be to the target currency's decimals as entered; no automatic rate lookup. Composition with escalation, adjustments and tax, and the sealed quote total, are covered by E-13.
 - Register after this commit: 34 verified / 87 partial at 121 / 375 state coverage.
+
+## 2026-10-22 - E-08 Material, labour and plant build-ups: partial to partial
+
+- Acceptance: "Assembly rate reconciles to separately editable components." Landed as **partial** (not ticked).
+- Code commit `49170190`. Plant is now a separately pinned component of a contractor rate revision, beside material and labour: an hourly plant supplier rate, plant hours per measured unit and a stated basis. For a 5 m wall with an independently worked build-up the UI shows material 57.75, labour 100.00, plant 125.00, markup 56.55, net 339.30, GST 33.94 and a total of 373.24; the totals reconcile in integer cents (material + labour + plant + markup = net, net + tax = total), the immutable revision stores the plant total, and it is read back after a reload. Existing snapshots without plant keep their exact bytes (a frozen golden proves it).
+- Proof: `proof/growth/2026-10-22-e08-e09-build-up/` with the browser harness, passing JSON, inspected captures and logs, and `proof/growth/2026-10-22-e08-e09-build-up/steps/E-08.md`.
+- Limits: Partial, as the register already stated: broader assemblies (the acceptance asks for an assembly rate) and production-built or native qualification remain; no tick. The seeded job lives in memory, so the reload check reads the durable draft record rather than re-opening the worksheet. Plant is a single hourly-rate component per rate revision, not a plant schedule.
+- Register after this commit: 34 verified / 87 partial at 121 / 375 state coverage.
