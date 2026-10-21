@@ -1,0 +1,102 @@
+{
+  "schema": "xray.e07.supplier-comparison/v1",
+  "baseUrl": "http://127.0.0.1:8080/",
+  "startedAt": "2026-10-21T21:27:28.786Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "jobId": "job-bfea9302-5752-4186-a8ae-0e2e2c0f244f",
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "jobId": "job-1b4d23a6-b64b-4777-b750-4b1af33199c5",
+      "browserErrors": []
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "B is cheapest as quoted (352.00) but A is cheapest once B's exclusions are allowed for (473.00 vs 489.50)",
+      "file": "runs/desktop-1280x800/01-landed-cost-and-exclusions.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 115339,
+      "sha256": "4b567139f8c34c5507fc83f1855500019a16c21469b6ead38e55072f374dff96"
+    },
+    {
+      "kind": "a different quantity and an unconverted currency are listed as not comparable, never scaled or guessed",
+      "file": "runs/desktop-1280x800/02-not-comparable.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 109244,
+      "sha256": "fcd5f73ea9f0ccbca40ad00e66650ea951287b58ddad8dcdb54b7ef10bf4f764"
+    },
+    {
+      "kind": "comparison survives reload; removing Supplier B leaves A alone",
+      "file": "runs/desktop-1280x800/03-after-reload-and-removal.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 125002,
+      "sha256": "08221e461ee30c71e732f01efc75aa7beac9db771b966a4715d3801fdf9de8d7"
+    },
+    {
+      "kind": "B is cheapest as quoted (352.00) but A is cheapest once B's exclusions are allowed for (473.00 vs 489.50)",
+      "file": "runs/tablet-834x1112/01-landed-cost-and-exclusions.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 79265,
+      "sha256": "f4c11a0019fa404a78b8412d8ad879a79fba29d9e54b45abfa6f235398f0ee8e"
+    },
+    {
+      "kind": "a different quantity and an unconverted currency are listed as not comparable, never scaled or guessed",
+      "file": "runs/tablet-834x1112/02-not-comparable.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 85107,
+      "sha256": "545e3d68a77c087a3253a8d7d2e704db6d166117fbf0afc0d4924f7d849ad93c"
+    },
+    {
+      "kind": "comparison survives reload; removing Supplier B leaves A alone",
+      "file": "runs/tablet-834x1112/03-after-reload-and-removal.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 91966,
+      "sha256": "605143333ee316f561ad137e54ab2fba8d8cc3142fb9be303a4338dda57d038f"
+    }
+  ],
+  "browserErrors": [],
+  "result": "PASS",
+  "source": {
+    "commit": "49170190054bd15c94fe60ae4450b71ff028554b",
+    "subject": "feat(pricing): conversion, escalation, adjustments, sealed quotes, comparison, recycle bin and migration audit",
+    "changes": ""
+  },
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "finishedAt": "2026-10-21T21:27:57.594Z"
+}
