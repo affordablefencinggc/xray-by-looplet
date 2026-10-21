@@ -93,7 +93,8 @@ export function calculatePipeScheduleDraft(input: unknown) {
     if (run.fittings === null) group.fittingsComplete = false;
     else if (group.fittingsComplete) group.fittings += run.fittings;
     if (run.insulationLengthM === null) group.insulationComplete = false;
-    else if (group.insulationComplete) group.insulationLengthM += run.insulationLengthM;    groups.set(key, group);
+    else if (group.insulationComplete) group.insulationLengthM += run.insulationLengthM;
+    groups.set(key, group);
   }
 
   const groupList = [...groups.values()].map((group) => ({
