@@ -481,6 +481,11 @@ export const takeoffItemSchema = z.object({
   kind: z.enum(["length", "area", "count"]),
   /** Allowance added when the quantity is ordered; 0 means none. */
   wastePercent: z.number().finite().min(0).max(100),
+  /**
+   * How the item is bought: a stock length in metres, a pack in square metres or a pack of whole
+   * units. Absent means the order quantity is bought exactly as measured.
+   */
+  packSize: z.number().finite().positive().max(1_000_000).optional(),
   note: z.string().max(500),
 }).strict();
 

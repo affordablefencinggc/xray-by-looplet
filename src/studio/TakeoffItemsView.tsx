@@ -61,7 +61,7 @@ export type TakeoffItemsViewProps = {
   sourceNavigationStatus: string;
   error: string | null;
   onAdd: (draft: TakeoffItemDraft) => void;
-  onUpdate: (id: string, patch: Partial<Pick<TakeoffItem, "name" | "wastePercent">>) => void;
+  onUpdate: (id: string, patch: Partial<Pick<TakeoffItem, "name" | "wastePercent">> & { packSize?: number | null }) => void;
   onRemove: (id: string) => void;
   onAssign: (entityType: MeasurementEntityType, entityId: string, itemId: string | null) => void;
   onReviewOverlap: (pairId: string, decision: TakeoffOverlapDecision | null) => void;
@@ -90,11 +90,13 @@ export function TakeoffItemsView(props: TakeoffItemsViewProps) {
   const [name, setName] = useState("");
   const [kind, setKind] = useState<MeasurementKind>("length");
   const [waste, setWaste] = useState("0");
+  const [pack, setPack] = useState("");
 
   function submit(event: FormEvent) {
     event.preventDefault();
-    props.onAdd({ name, kind, wastePercent: Number(waste) });
+    props.onAdd({ name, kind, wastePercent: Number(waste), ...(pack.trim() === "" ? {} : { packSize: Number(pack) }) });
     setName("");
+    setPack("");
   }
 
   const originCounts = (Object.keys(ORIGIN_LABEL) as QuantityOrigin[]).map((origin) => ({
@@ -141,6 +143,10 @@ export function TakeoffItemsView(props: TakeoffItemsViewProps) {
         <label>
           <span>Waste %</span>
           <input type="number" min={0} max={100} step={0.5} value={waste} onChange={(event) => setWaste(event.target.value)} />
+        </label>
+        <label>
+          <span>Stock length / pack (optional)</span>
+          <input type="number" min={0} step="any" value={pack} onChange={(event) => setPack(event.target.value)} placeholder="e.g. 6 m length, 10 m2 pack" />
         </label>
         <button type="submit" className="pill-dark" disabled={!name.trim()}>Add item</button>
       </form>
@@ -240,6 +246,23 @@ export function TakeoffItemsView(props: TakeoffItemsViewProps) {
                       }}
                     />%
                   </label>
+                  <label className="takeoff-waste">
+                    <span className="sr-only">Stock length or pack size for {total.item.name}</span>
+                    <input
+                      type="number" min={0} step="any" placeholder="pack" defaultValue={total.item.packSize ?? ""}
+                      key={`${total.item.id}:pack:${total.item.packSize ?? ""}`}
+                      onBlur={(event) => {
+                        const text = event.target.value.trim();
+                        const value = text === "" ? null : Number(text);
+                        if (value !== (total.item.packSize ?? null)) props.onUpdate(total.item.id, { packSize: value });
+                      }}
+                    /> {total.unit}
+                  </label>
+                  {total.overlapHeld === 0 && total.purchase && (
+                    <small className="takeoff-purchase">
+                      Buy {total.purchase.packs} x {format(total.purchase.packSize, total.unit)} {total.unit} = {format(total.purchase.purchasedQuantity, total.unit)} {total.unit} ({format(total.purchase.surplusQuantity, total.unit)} {total.unit} left over)
+                    </small>
+                  )}
                 </td>
                 <td>
                   <button type="button" className="pill" onClick={() => props.onRemove(total.item.id)} aria-label={`Remove ${total.item.name}`}>Remove</button>

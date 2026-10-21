@@ -485,7 +485,7 @@ type StudioState = {
   addTakeoffItem: (draft: TakeoffItemDraft) => string | null;
   updateTakeoffItem: (
     id: string,
-    patch: Partial<Pick<TakeoffItem, "name" | "kind" | "wastePercent" | "note">>,
+    patch: Partial<Pick<TakeoffItem, "name" | "kind" | "wastePercent" | "note">> & { packSize?: number | null },
   ) => boolean;
   removeTakeoffItem: (id: string) => boolean;
   /** itemId null removes the assignment. Returns false with takeoffItemError set when refused. */

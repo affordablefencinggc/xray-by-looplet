@@ -631,7 +631,24 @@ export type ItemTotal = {
   overlapExcludedQuantity: number;
   /** Countable measurements included in the displayed total. */
   countedMeasurements: number;
+  /** What is bought when the item has a stock length or pack size; absent or null otherwise. */
+  purchase?: PurchaseQuantity | null;
 };
+
+/** Purchased quantity is whole packs (rounded up), so it stays distinct from the net and the order quantity. */
+export type PurchaseQuantity = {
+  packSize: number;
+  packs: number;
+  purchasedQuantity: number;
+  surplusQuantity: number;
+};
+
+export function purchaseQuantity(orderQuantity: number, packSize: number | undefined): PurchaseQuantity | null {
+  if (packSize === undefined || !(packSize > 0) || !Number.isFinite(orderQuantity)) return null;
+  const packs = Math.max(0, Math.ceil(orderQuantity / packSize - 1e-9));
+  const purchasedQuantity = packs * packSize;
+  return { packSize, packs, purchasedQuantity, surplusQuantity: Math.max(0, purchasedQuantity - orderQuantity) };
+}
 
 export type TakeoffTotals = {
   items: ItemTotal[];
@@ -710,11 +727,13 @@ export function computeTakeoffTotals(job: FencingJob, measurements: readonly Tak
       sheets.set(member.sheet, row);
     }
     const withAllowance = quantity * (1 + item.wastePercent / 100);
+    const orderQuantity = item.kind === "count" ? Math.ceil(withAllowance - 1e-9) : withAllowance;
     return {
       item,
       unit: unitOf(item.kind),
       quantity,
-      orderQuantity: item.kind === "count" ? Math.ceil(withAllowance - 1e-9) : withAllowance,
+      orderQuantity,
+      purchase: purchaseQuantity(orderQuantity, item.packSize),
       bySheet: [...sheets.values()].sort((a, b) => a.sheet - b.sheet),
       measurements: members.length,
       uncounted: uncountedCount,
@@ -732,7 +751,18 @@ export type { TakeoffOverlapDisposition } from "./takeoffOverlapReview.ts";
 
 // ---- pure edits (each returns new arrays; the store applies them) ---------------
 
-export type TakeoffItemDraft = { name: string; kind: MeasurementKind; wastePercent?: number; note?: string };
+export type TakeoffItemDraft = { name: string; kind: MeasurementKind; wastePercent?: number; packSize?: number; note?: string };
+
+function checkPackSize(value: number | null | undefined, kind: MeasurementKind): number | undefined {
+  if (value === undefined || value === null) return undefined;
+  if (!Number.isFinite(value) || value <= 0 || value > 1_000_000) {
+    throw new TakeoffItemError("A stock length or pack size must be greater than 0.");
+  }
+  if (kind === "count" && !Number.isInteger(value)) {
+    throw new TakeoffItemError("A pack of counted items holds a whole number of units.");
+  }
+  return Math.round(value * 1000) / 1000;
+}
 
 function checkName(items: readonly TakeoffItem[], name: string, ignoreId: string | null): string {
   const trimmed = name.trim();
@@ -759,6 +789,7 @@ export function addTakeoffItem(items: readonly TakeoffItem[], draft: TakeoffItem
     name: checkName(items, draft.name, null),
     kind: draft.kind,
     wastePercent: checkWaste(draft.wastePercent),
+    ...(draft.packSize === undefined ? {} : { packSize: checkPackSize(draft.packSize, draft.kind) }),
     note: (draft.note ?? "").slice(0, 500),
   };
   return { items: [...items, item], item };
@@ -768,7 +799,7 @@ export function updateTakeoffItem(
   items: readonly TakeoffItem[],
   assignments: readonly TakeoffAssignment[],
   id: string,
-  patch: Partial<Pick<TakeoffItem, "name" | "kind" | "wastePercent" | "note">>,
+  patch: Partial<Pick<TakeoffItem, "name" | "kind" | "wastePercent" | "note">> & { packSize?: number | null },
 ): TakeoffItem[] {
   const current = items.find((item) => item.id === id);
   if (!current) throw new TakeoffItemError("That takeoff item no longer exists.");
@@ -784,6 +815,9 @@ export function updateTakeoffItem(
     wastePercent: patch.wastePercent === undefined ? current.wastePercent : checkWaste(patch.wastePercent),
     note: patch.note === undefined ? current.note : patch.note.slice(0, 500),
   };
+  const packSize = patch.packSize === undefined ? current.packSize : checkPackSize(patch.packSize, next.kind);
+  if (packSize === undefined) delete next.packSize;
+  else next.packSize = packSize;
   return items.map((item) => (item.id === id ? next : item));
 }
 
@@ -852,10 +886,16 @@ function csvCell(value: unknown): string {
   return `"${text.replaceAll('"', '""')}"`;
 }
 
+/** Pack size, packs to buy, purchased and surplus quantity; blank when the item has no stock length or pack size. */
+function purchaseCells(total: ItemTotal, round: (n: number) => number): unknown[] {
+  const purchase = total.purchase;
+  return purchase ? [purchase.packSize, purchase.packs, round(purchase.purchasedQuantity), round(purchase.surplusQuantity)] : ["", "", "", ""];
+}
+
 /** One row per item per sheet, plus an item total and the unassigned remainder. */
 export function takeoffItemsCsv(totals: TakeoffTotals, drawingName: string): string {
   const rows: unknown[][] = [
-    ["Drawing", "Item", "Measures", "Unit", "Sheet", "Measurements", "Quantity", "WastePercent", "OrderQuantity", "Uncounted", "OverlapHeldMeasurements", "OverlapHeldQuantity", "OverlapExcludedMeasurements", "OverlapExcludedQuantity"],
+    ["Drawing", "Item", "Measures", "Unit", "Sheet", "Measurements", "Quantity", "WastePercent", "OrderQuantity", "Uncounted", "OverlapHeldMeasurements", "OverlapHeldQuantity", "OverlapExcludedMeasurements", "OverlapExcludedQuantity", "PackSize", "PacksToBuy", "PurchasedQuantity", "SurplusQuantity"],
   ];
   const round = (n: number) => Math.round(n * 1000) / 1000;
   for (const total of totals.items) {
@@ -866,6 +906,7 @@ export function takeoffItemsCsv(totals: TakeoffTotals, drawingName: string): str
       drawingName, total.item.name, total.item.kind, total.unit, "all", total.countedMeasurements,
       round(total.quantity), total.item.wastePercent, round(total.orderQuantity), total.uncounted,
       total.overlapHeld, round(total.overlapHeldQuantity), total.overlapExcluded, round(total.overlapExcludedQuantity),
+      ...purchaseCells(total, round),
     ]);
   }
   for (const measurement of totals.unassigned) {
@@ -874,6 +915,8 @@ export function takeoffItemsCsv(totals: TakeoffTotals, drawingName: string): str
       measurement.quantity === null ? "" : round(measurement.quantity), "", "", measurement.quantity === null ? 1 : 0, "", "", "", "",
     ]);
   }
+  const width = rows[0].length;
+  for (const row of rows) while (row.length < width) row.push("");
   return "﻿" + rows.map((row) => row.map(csvCell).join(",")).join("\r\n") + "\r\n";
 }
 
@@ -911,6 +954,7 @@ export function takeoffEvidenceCsv(
     "Source page", "Source region", "Related part ID", "Related part status", "Review reason", "Rounding rule", "Quantity origin",
     "Overlap review", "Overlap partners", "Included in total", "Overlap held measurement count", "Overlap held quantity",
     "Overlap excluded measurement count", "Overlap excluded quantity",
+    "Pack size", "Packs to buy", "Purchased quantity", "Surplus quantity",
   ]];
   const round = (n: number) => Math.round(n * 1000) / 1000;
   const aggregateRounding = "Totals round to 0.001 after aggregation; count order quantities round up after waste.";
@@ -928,6 +972,7 @@ export function takeoffEvidenceCsv(
       round(total.quantity), total.item.wastePercent, round(total.orderQuantity), total.uncounted,
       "summary only", "", "", "", "not applicable", "", aggregateRounding,
       "", "summary only", "", "", total.overlapHeld, round(total.overlapHeldQuantity), total.overlapExcluded, round(total.overlapExcludedQuantity),
+      ...purchaseCells(total, round),
     ]);
   }
 
@@ -996,5 +1041,7 @@ export function takeoffEvidenceCsv(
     ]);
   }
 
+  const width = rows[0].length;
+  for (const row of rows) while (row.length < width) row.push("");
   return "﻿" + rows.map((row) => row.map(csvCell).join(",")).join("\r\n") + "\r\n";
 }

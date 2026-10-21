@@ -463,7 +463,7 @@ describe("totals from real measurements", () => {
     assert.match(evidence, /Held pending operator review/);
     assert.match(evidence, /no · overlap review pending/);
     const evidenceRows = parseCsv(evidence);
-    assert.equal(evidenceRows[0]!.length, 28);
+    assert.equal(evidenceRows[0]!.length, 32, "the 28 evidence columns plus the four pack columns");
     const evidenceTotal = evidenceRows.find((row) => row[0] === "item-total")!;
     assert.equal(evidenceTotal[24], "2");
     assert.equal(evidenceTotal[25], "10");
@@ -798,10 +798,10 @@ describe("csv export", () => {
       "house.dxf",
     );
     const lines = csv.replace("﻿", "").trim().split("\r\n");
-    assert.equal(lines[0], '"Drawing","Item","Measures","Unit","Sheet","Measurements","Quantity","WastePercent","OrderQuantity","Uncounted","OverlapHeldMeasurements","OverlapHeldQuantity","OverlapExcludedMeasurements","OverlapExcludedQuantity"');
-    assert.equal(lines[1], '"house.dxf","Boundary fence","length","m","1","2","15","","","","","","",""');
-    assert.equal(lines[2], '"house.dxf","Boundary fence","length","m","all","2","15","10","16.5","0","2","6","1","3"');
-    assert.equal(lines[3], '"house.dxf","(unassigned)","length","m","2","1","20","","","0","","","",""');
+    assert.equal(lines[0], '"Drawing","Item","Measures","Unit","Sheet","Measurements","Quantity","WastePercent","OrderQuantity","Uncounted","OverlapHeldMeasurements","OverlapHeldQuantity","OverlapExcludedMeasurements","OverlapExcludedQuantity","PackSize","PacksToBuy","PurchasedQuantity","SurplusQuantity"');
+    assert.equal(lines[1], '"house.dxf","Boundary fence","length","m","1","2","15","","","","","","","","","","",""');
+    assert.equal(lines[2], '"house.dxf","Boundary fence","length","m","all","2","15","10","16.5","0","2","6","1","3","","","",""');
+    assert.equal(lines[3], '"house.dxf","(unassigned)","length","m","2","1","20","","","0","","","","","","","",""');
     assert.ok(csv.startsWith("﻿"), "UTF-8 BOM so spreadsheets open it correctly");
   });
 
