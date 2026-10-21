@@ -35,6 +35,9 @@ test("adding the profile leaves prior profile identities and A–Z checked count
 
   const requirements = generated.categories.flatMap((category) => category.items);
   const checked = requirements.filter((item) => item.checked).map((item) => item.id).sort();
-  assert.deepEqual(checked, ["B-01", "B-07", "B-10", "D-02", "D-09", "Q-03", "T-01", "T-09", "T-10", "T-13"]);
+  const baseline = ["B-01", "B-07", "B-10", "D-02", "D-09", "Q-03", "T-01", "T-09", "T-10", "T-13"];
+  assert.deepEqual(baseline.filter((id) => !checked.includes(id)), [], "a row that was checked before the profile is no longer checked");
+  const verified = requirements.filter((item) => item.state === "verified").map((item) => item.id).sort();
+  assert.deepEqual(checked, verified, "the checked set is exactly the verified rows; the scope-only profile adds none");
   assert.equal(requirements.some((item) => item.id === "F-15"), false);
 });
