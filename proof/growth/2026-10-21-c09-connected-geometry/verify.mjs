@@ -459,9 +459,25 @@ check("h1-walkthrough-and-addendum", () => {
 });
 
 check("addendum-scope", () => {
-  for (const path of registerPaths) {
-    assert.equal(rootText(path), showText(proofCommit, path), "addendum changed " + path);
-  }
+  // The scope of the addendum is checked against the commit that introduced
+  // this verifier, not against the current working tree: later A-Z rows move
+  // the register on, and the C-09 evidence stays bound to its own commits.
+  const addendumCommit = gitText([
+    "log",
+    "--format=%H",
+    "--diff-filter=A",
+    "--",
+    proofDir + "/verify.mjs",
+  ])
+    .split("\n")
+    .filter(Boolean)[0];
+  assert.ok(addendumCommit, "the addendum commit must exist");
+  assert.deepEqual(names(addendumCommit), [
+    proofDir + "/steps/C-09.md",
+    proofDir + "/verification.log",
+    proofDir + "/verify.mjs",
+    "walkthrough.md",
+  ].sort());
   const changed = gitText(["diff", "--name-only", proofCommit, "--", stepsPath, "walkthrough.md"])
     .split("\n")
     .filter(Boolean)
