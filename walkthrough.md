@@ -1528,3 +1528,4 @@ At the T-09 checkpoint, before D-02 was reassessed, the regenerated A–Z record
 - Register: moves `D-10` from not-assessed to checked verified, 28 verified / 90 partial / 3 not-assessed at 118 / 375 state coverage, `validation.json` 28, the crosswalk test expects 28 and 3 not-assessed, `public/industry-coverage/*` regenerated.
 - Limits: vector plan overlay of one level; no raster or scanned-sheet slip-sheeting; alignment is preview only; development browser only; tablet is an 834x1112 viewport; synthetic fixture; Jev review remains pending and no Jev approval is claimed.
 - Verified app completion moves from 27 / 375 (7.2%) to 28 / 375 (7.5%).
+- Proof commit: `74f741fc117002f73e74f168d9c754a7b7ef8970` (the H1 proof/tick commit). The H2 addendum adds `proof/growth/2026-10-22-d10-revision-overlay/verify.mjs` and its `verification.log`, which pin both commits.
