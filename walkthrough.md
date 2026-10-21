@@ -1729,3 +1729,10 @@ At the T-09 checkpoint, before D-02 was reassessed, the regenerated A–Z record
 - Register: moves `T-07` from partial to checked verified, 40 verified / 88 partial at 128 / 375 state coverage (coverage unchanged), `validation.json` 40, the crosswalk test expects 40, `public/industry-coverage/*` regenerated.
 - Limits: presentation of existing quantities only; plain-text styling; trims covered by unit tests; the demonstration's per-wall areas vary slightly between loads because junction overlap goes to the wall that sorts first by a fresh id (totals are conserved); development browser only; Jev review remains pending and no Jev approval is claimed.
 - Proof commit: `17222c70ff4d0ff81d6f22e3126161e13823b514` (the H1 proof/tick commit). The H2 addendum adds `proof/growth/2026-10-22-t07-assembly-breakdown/verify.mjs` and its `verification.log`, which pin the code and proof commits.
+
+## 2026-10-22 - T-07 follow-up: wall junction overlap no longer depends on generated ids
+
+- Fixed the open defect on T-07: per-wall areas of one design differed between loads because wall junction overlap went to the wall that sorted first by its generated id. Commit `7a5907f5` orders walls by plan position (end points, thickness, height) in `wallSolids`.
+- New test builds the demonstration 26 times with fresh ids and requires identical per-wall areas; it fails when the id ordering is restored (3 pass, 1 fail). Full `node scripts/run-src-tests.mjs` and `npx tsc --noEmit` exit 0.
+- Browser re-take at desktop 1280x800 and tablet 834x1112 pins exact per-wall figures (Wall 1 21.075, Wall 3 20.115 m2) and both viewports agree. The T-03 and T-04 harnesses were re-run on the fix and pass (assertion-only, captures not individually inspected).
+- Register: no count change (T-07 stays verified, 40 / 88); the row's open-defect line becomes a closed-defect line. Proof: `proof/growth/2026-10-22-t07-deterministic-walls/steps/T-07-ordering.md`.
