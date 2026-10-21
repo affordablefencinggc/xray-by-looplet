@@ -5,6 +5,14 @@ import { drawingBounds } from './sheets.ts';
 export type OverlayAlignment = { x: number; y: number; rotation: number };
 export const originalAlignment: OverlayAlignment = { x: 0, y: 0, rotation: 0 };
 
+/** Allowed preview alignment range: millimetres for x and y, degrees for rotation. */
+export const alignmentLimits = { x: [-1000000, 1000000], y: [-1000000, 1000000], rotation: [-180, 180] } as const;
+export function clampAlignmentValue(axis: keyof OverlayAlignment, value: number): number {
+  if (!Number.isFinite(value)) throw Error('Alignment must be finite.');
+  const [min, max] = alignmentLimits[axis];
+  return Math.max(min, Math.min(max, value));
+}
+
 export function alignOverlayPoint([x, y]: Point, alignment: OverlayAlignment): Point {
   if (![alignment.x, alignment.y, alignment.rotation].every(Number.isFinite)) throw Error('Alignment must be finite.');
   const angle = alignment.rotation * Math.PI / 180;

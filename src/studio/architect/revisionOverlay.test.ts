@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { demonstration } from './model.ts';
-import { alignOverlayPoint, overlayPlan, overlayViewBox, overlayInk, originalAlignment } from './revisionOverlayGeometry.ts';
+import { alignOverlayPoint, alignmentLimits, clampAlignmentValue, overlayPlan, overlayViewBox, overlayInk, originalAlignment } from './revisionOverlayGeometry.ts';
 
 test('alignment rotates about model origin then translates in millimetres', () => {
  const p = alignOverlayPoint([1000, 0], {x:250,y:-100,rotation:90});
@@ -30,4 +30,15 @@ test('plan projection and visual emphasis never mutate saved geometry', () => {
 test('empty and extreme valid alignment still yields a finite positive preview box', () => {
  const box=overlayViewBox([],[],{x:1e6,y:-1e6,rotation:180}).split(' ').map(Number);
  assert.ok(box.every(Number.isFinite));assert.ok(box[2]>0&&box[3]>0);
+});
+
+test('D-10: alignment values keep their sign and are clamped to the stated range, never stored raw', () => {
+  assert.equal(clampAlignmentValue('y', -800), -800);
+  assert.equal(clampAlignmentValue('x', 1500), 1500);
+  assert.equal(clampAlignmentValue('x', 5000000), alignmentLimits.x[1]);
+  assert.equal(clampAlignmentValue('x', -5000000), alignmentLimits.x[0]);
+  assert.equal(clampAlignmentValue('rotation', 400), 180);
+  assert.equal(clampAlignmentValue('rotation', -400), -180);
+  assert.throws(() => clampAlignmentValue('x', Number.NaN), /finite/);
+  assert.throws(() => clampAlignmentValue('rotation', Number.POSITIVE_INFINITY), /finite/);
 });

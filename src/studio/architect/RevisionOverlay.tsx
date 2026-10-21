@@ -3,7 +3,7 @@ import type { ArchitectProject } from './model';
 import type { IssueRecord } from './issueHistory';
 import { extractProjectModel, type RevisionDeltaReport } from './revisionDelta';
 import { DrawingPrimitives } from './DrawingPrimitives';
-import { originalAlignment, overlayInk, overlayPlan, overlayViewBox } from './revisionOverlayGeometry';
+import { clampAlignmentValue, originalAlignment, overlayInk, overlayPlan, overlayViewBox, type OverlayAlignment } from './revisionOverlayGeometry';
 import { cloudedRevision, revisionDeltaRegister } from './revisionClouding';
 import './revisionOverlay.css';
 
@@ -58,7 +58,7 @@ export function RevisionOverlay({ baseline, target, report }: {
       <label><input type="checkbox" checked={showClouds} onChange={e => setShowClouds(e.target.checked)} />Revision clouds</label>
     </div>
     <div className="revision-overlay-controls">
-      {(['x', 'y', 'rotation'] as const).map(axis => <label key={axis}>{axis === 'rotation' ? 'Earlier rotation (°)' : `Earlier ${axis.toUpperCase()} (mm)`}<input type="number" aria-label={`Earlier ${axis}`} min={axis === 'rotation' ? -180 : -1000000} max={axis === 'rotation' ? 180 : 1000000} step={axis === 'rotation' ? 1 : 100} value={alignment[axis]} onChange={e => { const value = e.target.valueAsNumber; if (Number.isFinite(value)) setAlignment(current => ({ ...current, [axis]: Math.max(axis === 'rotation' ? -180 : -1000000, Math.min(axis === 'rotation' ? 180 : 1000000, value)) })); }} /></label>)}
+      {(['x', 'y', 'rotation'] as const).map(axis => <AlignmentInput key={axis} axis={axis} value={alignment[axis]} onValue={value => setAlignment(current => ({ ...current, [axis]: value }))} />)}
       <label>Earlier opacity<input aria-label="Earlier opacity" type="range" min="0.1" max="1" step="0.05" value={opacity} onChange={e => setOpacity(Number(e.target.value))} /></label>
       <button type="button" onClick={() => setAlignment(originalAlignment)}>Reset alignment</button>
     </div>
@@ -94,4 +94,17 @@ export function RevisionOverlay({ baseline, target, report }: {
       {showClouds && clouded && clouded.entries > 0 && <p className="revision-cloud-note" data-cloud-count={clouded.entries}>{clouded.entries} revision cloud{clouded.entries === 1 ? '' : 's'} mark the changed work on this level. Each encloses the union of an element's earlier and later position, so a relocated wall is clouded where it was as well as where it is.</p>}
     </>}
   </details>;
+}
+
+/**
+ * A number field that keeps what the user is typing. A controlled number input drops a lone "-" (the browser reports no
+ * value while it is incomplete), so a negative offset could never be typed; the draft text is kept until the field is left.
+ */
+function AlignmentInput({ axis, value, onValue }: { axis: keyof OverlayAlignment; value: number; onValue: (value: number) => void }) {
+  const [draft, setDraft] = useState<string | null>(null);
+  const rotation = axis === 'rotation';
+  return <label>{rotation ? 'Earlier rotation (°)' : `Earlier ${axis.toUpperCase()} (mm)`}<input type="number" aria-label={`Earlier ${axis}`} min={rotation ? -180 : -1000000} max={rotation ? 180 : 1000000} step={rotation ? 1 : 100}
+    value={draft ?? String(value)}
+    onChange={e => { setDraft(e.target.value); const next = e.target.valueAsNumber; if (Number.isFinite(next)) onValue(clampAlignmentValue(axis, next)); }}
+    onBlur={() => setDraft(null)} /></label>;
 }
