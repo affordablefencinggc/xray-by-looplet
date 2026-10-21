@@ -70,8 +70,8 @@ function AreaBasisEditor({ annotation, sourceReady, editing, onEdit }: { annotat
     </fieldset>
     {error && <p role="alert">{error}</p>}
     <dl className="source-area-results" data-testid="source-area-result" data-entity-id={annotation.id} data-family={measurement?.entityType ?? "unclassified"} data-measured-quantity={measured?.value ?? ""}>
-      <div><dt>Projected net area</dt><dd>{measured?.projectedAreaM2 === null || measured?.projectedAreaM2 === undefined ? "Unavailable" : `${measured.projectedAreaM2} m²`}</dd></div>
-      <div><dt>{measurement?.entityType === "roof-plane" ? "True roof surface" : "Measured room area"}</dt><dd>{measured?.value === null || measured?.value === undefined ? "Unverified" : `${measured.value} m²`}</dd></div>
+      <div><dt>Projected net area</dt><dd>{measured?.projectedAreaM2 === null || measured?.projectedAreaM2 === undefined ? "Unavailable" : `${measured.projectedAreaM2.toFixed(2)} m²`}</dd></div>
+      <div><dt>{measurement?.entityType === "roof-plane" ? "True roof surface" : "Measured room area"}</dt><dd>{measured?.value === null || measured?.value === undefined ? "Unverified" : `${measured.value.toFixed(2)} m²`}</dd></div>
       <div><dt>Source</dt><dd>{document?.name ?? "Missing"} · sheet {annotation.sheet + 1}</dd></div>
       <div><dt>Geometry revision</dt><dd>{measurement?.revision ?? "Unclassified"} · {measurement?.holes.length ?? 0} deductions</dd></div>
     </dl>
