@@ -23,8 +23,13 @@ Scope: `src/studio/industries/electrical/**`, `scripts/src-test-files.json` (sui
 - [x] `boardSchedule.ts`: circuit-to-way mapping per board; reports way out of range, a way used twice, a circuit on several ways or boards, unknown and duplicate boards; lists spare way numbers. Sets no minimum spare capacity.
 - [x] 7 tests. Break-on-purpose: removing the range check turned the out-of-range test red.
 
+## SC-05 Containment route lengths (supports N-08) [implemented; integration open]
+- [x] `containmentRoute.ts`: route length = supplied segments + the designer's allowance (none added by default); a circuit on several routes sums them in series; `orderLengthM` rounds up to a whole metre, never down. `routeLengthM` feeds `voltageDrop.ts` unchanged (covered by a test).
+- [x] 6 tests. Break-on-purpose: `ceil` to `floor` turned the round-up test red; replacing the series sum with an overwrite turned the series test red.
+- Excludes tray or conduit fill, support spacing and bend radius. Lengths are as entered, not authenticated against a drawing.
+
 ## Evidence so far
-Targeted run: 27 tests across the four suites pass. `npx tsc --noEmit` clean. `node scripts/run-src-tests.mjs` passes in every shard (one shard reports 406 of 407 passing with 0 failures, so one test is skipped or todo; not investigated). `npm run build` and browser proof not yet run.
+Targeted run: 33 tests across the five suites pass. `npx tsc --noEmit` clean. `node scripts/run-src-tests.mjs` passes in every shard (one shard reports 406 of 407 passing with 0 failures, so one test is skipped or todo; not investigated). `npm run build` and browser proof not yet run.
 
 ## Open before any row tick
 - No UI, assistant tool or persistence wiring exists; these are pure functions only.
