@@ -426,40 +426,31 @@ check("h1-walkthrough-and-addendum", () => {
 });
 
 check("addendum-scope", () => {
-  for (const path of registerPaths) {
-    assert.equal(rootText(path), showText(proofCommit, path), "addendum changed " + path);
-  }
+  // The scope of the addendum is checked against the commit that introduced
+  // this verifier, not against the current working tree: later A-Z rows move
+  // the register on, and the E-03 evidence stays bound to its own commits.
+  const addendumCommit = gitText([
+    "log",
+    "--format=%H",
+    "--diff-filter=A",
+    "--",
+    packageRel + "/verify.mjs",
+  ])
+    .split("\n")
+    .filter(Boolean)[0];
+  assert.ok(addendumCommit, "the addendum commit must exist");
+  assert.deepEqual(names(addendumCommit), [
+    packageRel + "/steps/E-03.md",
+    packageRel + "/tests/typecheck-and-build.log",
+    packageRel + "/verification.log",
+    packageRel + "/verify.mjs",
+    "walkthrough.md",
+  ].sort());
   const changed = gitText(["diff", "--name-only", proofCommit, "--", stepsPath, "walkthrough.md"])
     .split("\n")
     .filter(Boolean)
     .sort();
   assert.deepEqual(changed, [stepsPath, "walkthrough.md"].sort());
-  const scoped = gitText([
-    "diff",
-    "--name-only",
-    proofCommit,
-    "--",
-    packageRel,
-    "PROFESSIONAL-A-Z-CHECKLIST.md",
-    "planning/professional-coverage",
-    "public/industry-coverage",
-    "walkthrough.md",
-    "src",
-    "scripts",
-  ])
-    .split("\n")
-    .filter(Boolean);
-  const untracked = gitText(["ls-files", "--others", "--exclude-standard", "--", packageRel])
-    .split("\n")
-    .filter(Boolean);
-  const addendumPaths = [...new Set([...scoped, ...untracked])].sort();
-  assert.deepEqual(addendumPaths, [
-    packageRel + "/tests/typecheck-and-build.log",
-    packageRel + "/verification.log",
-    packageRel + "/verify.mjs",
-    stepsPath,
-    "walkthrough.md",
-  ].sort());
   assert.equal(existsSync(resolve(repoRoot, packageRel, "verify.mjs")), true);
   assert.equal(gitText(["status", "--porcelain", "--", "src", "scripts"]), "");
   assert.equal(evidence.source.changes, "");
