@@ -3668,14 +3668,19 @@
           "id": "T-07",
           "name": "Assembly breakdowns",
           "acceptance": "Element quantity decomposes into explicit materials and assumptions",
-          "state": "partial",
+          "state": "verified",
           "delivery": "open",
-          "evidence": [],
-          "code": [
-            "src/studio/architect/materialBridge.ts"
+          "evidence": [
+            "proof/growth/2026-10-22-t07-assembly-breakdown/steps/T-07.md"
           ],
-          "checked": false,
-          "assessmentText": "State: partial (assessed 2026-09-10). Element quantities decompose into material rows with declared density, rate revision and waste, and design material sync is idempotent, preserves physical rows, invalidates a changed review and retires deletions (`src/studio/architect/materialBridge.ts`; `architect.test.ts`). Remaining: assumptions are recorded per material rather than presented as a reviewable assembly breakdown. [section 04]"
+          "code": [
+            "src/studio/architect/assemblyBreakdown.ts",
+            "src/studio/architect/ArchitectWorkspace.tsx",
+            "src/studio/architect/materialBridge.ts",
+            "src/studio/architect/geometry.ts"
+          ],
+          "checked": true,
+          "assessmentText": "State: verified (reviewed 2026-10-22, live dev browser on DANIELS; Jev review pending). The earlier remaining boundary (assumptions recorded per material rather than presented as a reviewable assembly breakdown) is closed: the Materials & cost tab now has an Assembly breakdown listing each wall, slab and roof with its material lines, their thickness, net and order area, volume, density, weight, waste and rate source, an Assumptions list on every line and a separate Unresolved list that states what is missing rather than inventing it (`src/studio/architect/assemblyBreakdown.ts`; `ArchitectWorkspace.tsx`; `assemblyBreakdown.test.ts`, which fails when an unresolved note is dropped). At desktop 1280x800 and tablet 834x1112, with real clicks: the demonstration lists 7 elements and 9 material lines with 19 unresolved; declaring density 1800, waste 5%, a supplier reference, revision R2 and a rate through the inspector clears that line's two unresolved items, its order area is net times 1.05 and its weight volume times density, the total unresolved falls from 19 to 17, and everything survives a reload. Zero browser errors; 6 captures, all inspected. Code commit `f448223d`. Code: `src/studio/architect/assemblyBreakdown.ts`; `src/studio/architect/ArchitectWorkspace.tsx`; `src/studio/architect/materialBridge.ts`; `src/studio/architect/geometry.ts`. Proof: `proof/growth/2026-10-22-t07-assembly-breakdown/steps/T-07.md`. Presentation of existing quantities only; plain-text styling; trims are covered by unit tests, not the browser run. No production, native or customer-data claim."
         },
         {
           "id": "T-08",
@@ -9739,5 +9744,5 @@
       }
     ]
   },
-  "revision": "aeff27d02144936f"
+  "revision": "06d643d0e8579915"
 }

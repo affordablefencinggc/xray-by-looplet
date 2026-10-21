@@ -1,0 +1,244 @@
+TAP version 13
+# Subtest: report keeps exact reviewed state, tick and evidence references
+ok 1 - report keeps exact reviewed state, tick and evidence references
+  ---
+  duration_ms: 2.0359
+  type: 'test'
+  ...
+# Subtest: missing, duplicate, unknown and falsely checked requirements fail closed
+ok 2 - missing, duplicate, unknown and falsely checked requirements fail closed
+  ---
+  duration_ms: 0.5766
+  type: 'test'
+  ...
+# Subtest: an unchecked recorded assessment is never promoted to checked
+ok 3 - an unchecked recorded assessment is never promoted to checked
+  ---
+  duration_ms: 0.3355
+  type: 'test'
+  ...
+# Subtest: planned rows are accepted only while unchecked and planning code is collected
+ok 4 - planned rows are accepted only while unchecked and planning code is collected
+  ---
+  duration_ms: 1.2093
+  type: 'test'
+  ...
+# Subtest: audit crosswalk covers every generated audit reference exactly once
+ok 5 - audit crosswalk covers every generated audit reference exactly once
+  ---
+  duration_ms: 1.82
+  type: 'test'
+  ...
+# Subtest: every audit note separates direct matches, related scope, and uncovered acceptance
+ok 6 - every audit note separates direct matches, related scope, and uncovered acceptance
+  ---
+  duration_ms: 0.7533
+  type: 'test'
+  ...
+# Subtest: audit references are grouped by their actual acceptance scope
+ok 7 - audit references are grouped by their actual acceptance scope
+  ---
+  duration_ms: 2.1999
+  type: 'test'
+  ...
+# Subtest: compound findings are not marked direct when their complete acceptance remains uncovered
+ok 8 - compound findings are not marked direct when their complete acceptance remains uncovered
+  ---
+  duration_ms: 0.1884
+  type: 'test'
+  ...
+# Subtest: compound crosswalk links stay related when their whole acceptance remains uncovered
+ok 9 - compound crosswalk links stay related when their whole acceptance remains uncovered
+  ---
+  duration_ms: 1.1476
+  type: 'test'
+  ...
+# Subtest: uncovered audit acceptance keeps its missing evidence and construction-stage details explicit
+ok 10 - uncovered audit acceptance keeps its missing evidence and construction-stage details explicit
+  ---
+  duration_ms: 0.4814
+  type: 'test'
+  ...
+# Subtest: compound audit acceptance remains explicit in each mapped finding
+ok 11 - compound audit acceptance remains explicit in each mapped finding
+  ---
+  duration_ms: 7.8399
+  type: 'test'
+  ...
+# Subtest: the five positive audit observations are mapped as strengths, not implementation claims
+ok 12 - the five positive audit observations are mapped as strengths, not implementation claims
+  ---
+  duration_ms: 0.2155
+  type: 'test'
+  ...
+# Subtest: the current catalogue source contains the counts used by the generated A–Z
+ok 13 - the current catalogue source contains the counts used by the generated A–Z
+  ---
+  duration_ms: 0.2657
+  type: 'test'
+  ...
+# Subtest: checklist summary counts match the item-level reviewed states
+ok 14 - checklist summary counts match the item-level reviewed states
+  ---
+  duration_ms: 0.6663
+  type: 'test'
+  ...
+# Subtest: current checklist reconciliation prose matches assessed states and checked rows
+ok 15 - current checklist reconciliation prose matches assessed states and checked rows
+  ---
+  duration_ms: 0.4322
+  type: 'test'
+  ...
+# Subtest: generated crosswalk preserves catalogue requirement IDs and assessment states
+ok 16 - generated crosswalk preserves catalogue requirement IDs and assessment states
+  ---
+  duration_ms: 0.7296
+  type: 'test'
+  ...
+# Subtest: document rows without current row-specific evidence stay not-assessed
+ok 17 - document rows without current row-specific evidence stay not-assessed
+  ---
+  duration_ms: 0.6597
+  type: 'test'
+  ...
+# Subtest: A–Z requirement and profile IDs stay aligned across JSON, CSV, and HTML
+ok 18 - A–Z requirement and profile IDs stay aligned across JSON, CSV, and HTML
+  ---
+  duration_ms: 4.4185
+  type: 'test'
+  ...
+# Subtest: report explains direct, related, and uncovered audit scope separately
+ok 19 - report explains direct, related, and uncovered audit scope separately
+  ---
+  duration_ms: 0.3217
+  type: 'test'
+  ...
+# Subtest: generated A–Z report keeps all rows and displays only reviewed verified ticks
+ok 20 - generated A–Z report keeps all rows and displays only reviewed verified ticks
+  ---
+  duration_ms: 1.0344
+  type: 'test'
+  ...
+# Subtest: normalization stabilizes line endings and Unicode composition without stripping wording
+ok 21 - normalization stabilizes line endings and Unicode composition without stripping wording
+  ---
+  duration_ms: 1.1094
+  type: 'test'
+  ...
+# Subtest: the lock records anchor, position, and hashes without copying audit text
+ok 22 - the lock records anchor, position, and hashes without copying audit text
+  ---
+  duration_ms: 1.928
+  type: 'test'
+  ...
+# Subtest: an unchanged audit verifies despite CRLF and harmless spacing differences
+ok 23 - an unchanged audit verifies despite CRLF and harmless spacing differences
+  ---
+  duration_ms: 0.6367
+  type: 'test'
+  ...
+# Subtest: edited or reordered acceptance text fails at the affected positions
+ok 24 - edited or reordered acceptance text fails at the affected positions
+  ---
+  duration_ms: 0.3288
+  type: 'test'
+  ...
+# Subtest: missing anchors and changed reference ordering fail closed
+ok 25 - missing anchors and changed reference ordering fail closed
+  ---
+  duration_ms: 0.2185
+  type: 'test'
+  ...
+# Subtest: incomplete or duplicated item positions fail closed
+ok 26 - incomplete or duplicated item positions fail closed
+  ---
+  duration_ms: 0.3931
+  type: 'test'
+  ...
+# Subtest: a lifecycle acceptance paragraph is locked separately from the numbered stage list
+ok 27 - a lifecycle acceptance paragraph is locked separately from the numbered stage list
+  ---
+  duration_ms: 0.6515
+  type: 'test'
+  ...
+# Subtest: every path a register row names resolves on disk
+ok 28 - every path a register row names resolves on disk
+  ---
+  duration_ms: 24.4298
+  type: 'test'
+  ...
+# Subtest: every checked register row names both code and evidence
+ok 29 - every checked register row names both code and evidence
+  ---
+  duration_ms: 0.8811
+  type: 'test'
+  ...
+# Subtest: the gate passes a complete register and fails closed on a missing path
+ok 30 - the gate passes a complete register and fails closed on a missing path
+  ---
+  duration_ms: 1.1144
+  type: 'test'
+  ...
+# Subtest: the gate fails closed when a checked row names no evidence
+ok 31 - the gate fails closed when a checked row names no evidence
+  ---
+  duration_ms: 0.4163
+  type: 'test'
+  ...
+# Subtest: the gate fails closed when a checked row names an untracked path
+ok 32 - the gate fails closed when a checked row names an untracked path
+  ---
+  duration_ms: 0.7198
+  type: 'test'
+  ...
+# Subtest: Residential Building profile scopes decks through low-rise work without claiming readiness
+ok 33 - Residential Building profile scopes decks through low-rise work without claiming readiness
+  ---
+  duration_ms: 1.4333
+  type: 'test'
+  ...
+# Subtest: adding the profile leaves prior profile identities and A–Z checked count unchanged
+ok 34 - adding the profile leaves prior profile identities and A–Z checked count unchanged
+  ---
+  duration_ms: 1.1132
+  type: 'test'
+  ...
+# Subtest: industry coverage does not publish unreviewed or stale screenshot assets
+ok 35 - industry coverage does not publish unreviewed or stale screenshot assets
+  ---
+  duration_ms: 3.175
+  type: 'test'
+  ...
+# Subtest: industry coverage describes all catalogue rows without implying blocked items are testable
+ok 36 - industry coverage describes all catalogue rows without implying blocked items are testable
+  ---
+  duration_ms: 5.0081
+  type: 'test'
+  ...
+# Subtest: industry workflow catalogue maps exact IDs to scoped topics, research and proof gates
+ok 37 - industry workflow catalogue maps exact IDs to scoped topics, research and proof gates
+  ---
+  duration_ms: 15.7724
+  type: 'test'
+  ...
+# Subtest: a mapped cross-industry A–Z link opens its exact row without widening the industry filter
+ok 38 - a mapped cross-industry A–Z link opens its exact row without widening the industry filter
+  ---
+  duration_ms: 5.8089
+  type: 'test'
+  ...
+# Subtest: A–Z status summary preserves every assessed row and identifies only explicit Post-V1 deferrals
+ok 39 - A–Z status summary preserves every assessed row and identifies only explicit Post-V1 deferrals
+  ---
+  duration_ms: 11.2209
+  type: 'test'
+  ...
+1..39
+# tests 39
+# suites 0
+# pass 39
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 215.6078
