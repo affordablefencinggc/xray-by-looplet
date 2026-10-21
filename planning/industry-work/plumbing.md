@@ -45,6 +45,13 @@ Scope: `src/studio/industries/plumbing/**`, `planning/industry-specs/plumbing.md
 - [x] `node planning/industry-specs/validate.mjs` cannot complete on this repository: it throws `unknown state: not-assessed` at `rank()` before it reaches any spec at all. This is pre-existing and was proven by running the same validator over a clean HEAD extract that contains no plumbing spec. The repository's validator was not modified.
 - [x] Under a patched COPY of the validator in a temp sandbox (only the copy changed), the plumbing spec computes 9 tasks: T-1 `partial`, T-2 to T-9 `gap`, with zero errors attributed to `plumbing.md`. The 9 remaining errors (E-03 in six specs, Q-01 and Q-14 in drafting-services) are identical on clean HEAD, so they are pre-existing and not mine. `electrical.md` and `roofing.md` also exist in the current tree; `plumbing.md` was written against the register as it stands today.
 
+## SC-10 Plumbing draft worksheet, source binding and browser proof
+- [x] `plumbingForm.ts` maps the worksheet's typed inputs onto the six engines and the gas engine. A value with no source reference, a value that is not a positive decimal, and a reference with no value are all refused. A blank row is "not entered" rather than a mistake, and a section with no rows is not calculated at all, so an empty worksheet reports nothing rather than a zero.
+- [x] `PlumbingDraftPanel.tsx` and `PlumbingDraftResult.tsx` render the worksheet and its draft result. `IndustryDraftWorkbench.tsx` offers the worksheet and `draftStorage.ts` registers it as a draft industry, so the inputs persist on the device for the project exactly as the other industries' worksheets do.
+- [x] The source binding is the shared one: the worksheet binds to a project source revision and a calibration, and a stale binding withholds the result entirely. A bound worksheet is never promoted to verified evidence, and an unbound one still calculates.
+- [x] 13 form tests and 7 panel tests. The panel tests render the real component markup, so the result tables are checked as the user sees them.
+- [x] Browser proof at desktop 1280x800 and tablet 834x1112 with real pointer events and zero browser errors: the pipe schedule, the fixture demand, the drainage falls, the roof catchment and the gas service are entered and calculated, and the captures were inspected. The result tables broke words mid-word in the narrow middle column, which a local stylesheet now fixes, and the journey caught that the worksheet had no submit button.
+
 ## Evidence so far
 Targeted run: 83 tests across the seven plumbing suites pass (9 + 12 + 13 + 13 + 7 + 12 + 17). `npx tsc --noEmit` clean. `npm run build` exit 0. `node scripts/run-src-tests.mjs` passes in every shard with 0 failures. The planning coverage suite passes 34/34 and `node planning/professional-coverage/generate.mjs` exits 0 with the tracked output byte-identical. The baseline before this pass was 9 batches, 3061 tests, 3060 pass, 0 fail, 1 skipped; the later counts are higher because other lanes registered their own suites in the same window. Browser proof: none, and none is meaningful here. This epic is pure logic with no user interface surface, so a capture of the unchanged application would not evidence the change. Executed proof is the applicable proof type, and it is in the packages below.
 
@@ -59,10 +66,10 @@ Targeted run: 83 tests across the seven plumbing suites pass (9 + 12 + 13 + 13 +
 - **SC-05 test scale.** Only the worked-example test asserts absolute flow numbers; the rest assert relationships, so that the /3600 break stays surgical. This is deliberate, not an oversight.
 
 ## Open before any row tick
-- No UI, assistant tool or persistence wiring exists; these are pure functions only.
-- No source-binding adapter that revalidates source revision, calibration and evidence identity.
-- No qualified plumbing review, and no jurisdiction or standard is encoded.
-- H-06, H-07, H-08, H-10 and H-11 each need a UI, an adapter, qualified review and browser proof. The solver-dependent ones also need a validated hydraulic engine, which does not exist and is not in scope here.
+- The **worksheet, its source binding and its browser proof now exist** (SC-10). What is still missing before any H row could move is a **qualified plumbing review** and an **adjudicated row tick**. This lane may not tick a register row, and Jev review remains pending by the repository's standing rule, so the rows stay gaps.
+- No assistant tool, and no persistence beyond the shared per-project draft library the other industry worksheets use.
+- The worksheet is draft arithmetic over entered operands with the fail-closed behaviour preserved end to end: an unsupplied quantity reads "Unknown" in the browser, not zero.
+- H-06, H-07, H-08, H-10 and H-11 each still need a qualified review and an adjudicated tick. The solver-dependent ones also need a validated hydraulic engine, which does not exist and is not in scope here.
 - `planning/industry-specs/validate.mjs` was broken repository-wide when this lane started, which is why the plumbing spec was validated under a patched copy in a temp sandbox. Another lane has since fixed it: the unmodified validator now completes with exit 0 and no errors, and it certifies this spec directly. This lane never touched that file.
 - H-10 is covered for gas only. The process services half of the row is not built, and whether it should be a separate task or a parameterised version of the same engine is an open question in the spec.
 - No register row may be ticked from this work.

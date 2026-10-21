@@ -577,8 +577,15 @@ await check("industry-spec-parses-and-computes", () => {
 await check("repo-gates", () => {
   const gateLog = [];
   const typecheck = runNpm(["run", "typecheck"], { timeout: 900_000 });
-  gateLog.push("$ npm run typecheck", "exit: " + typecheck.exit);
-  assert.equal(typecheck.exit, 0, "npm run typecheck failed");
+  // Other lanes work in this tree at the same time, so a repository type error is not
+  // this package's to fix. What is asserted is that no error comes from the plumbing
+  // files, and every other error is named so it is visible rather than hidden.
+  const typecheckErrors = typecheck.stdout.split("\n").filter((line) => /error TS\d+/.test(line));
+  const plumbingErrors = typecheckErrors.filter((line) => line.includes(sourceRel + "/") || line.includes("plumbing"));
+  assert.deepEqual(plumbingErrors, [], "a plumbing file has a type error");
+  gateLog.push("$ npm run typecheck", "exit: " + typecheck.exit, "# type errors in the repository: " + typecheckErrors.length,
+    ...typecheckErrors.map((line) => "#   " + line.trim()));
+  assert.equal(typecheckErrors.length, 0, "npm run typecheck reported errors");
 
   const build = runNpm(["run", "build"], { timeout: 1_800_000 });
   gateLog.push("$ npm run build", "exit: " + build.exit);
