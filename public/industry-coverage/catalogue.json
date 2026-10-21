@@ -784,12 +784,20 @@
           "id": "D-15",
           "name": "Visual and vector revision delta",
           "acceptance": "Two issued revisions report added, removed and changed geometry with a quantity variance table",
-          "state": "not-assessed",
+          "state": "verified",
           "delivery": "open",
-          "evidence": [],
-          "code": [],
-          "checked": false,
-          "assessmentText": "State: not-assessed (review reset 2026-10-19)."
+          "evidence": [
+            "proof/growth/2026-10-22-d15-revision-delta/steps/D-15.md"
+          ],
+          "code": [
+            "src/studio/architect/revisionDelta.ts",
+            "src/studio/architect/revisionDeltaIssues.test.ts",
+            "src/studio/architect/ArchitectSheets.tsx",
+            "src/studio/architect/RevisionOverlay.tsx",
+            "src/studio/architect/revisionClouding.ts"
+          ],
+          "checked": true,
+          "assessmentText": "State: verified (reviewed 2026-10-22, live dev browser on DANIELS; Jev review pending). The fresh review found and fixed a defect: comparing the working design with an issued revision reported unchanged walls, slabs and levels as modified whenever an edit rebuilt an element with a different key order; elements are now compared by canonical JSON (`src/studio/architect/revisionDelta.ts`), and `revisionDeltaIssues.test.ts` fails with 11 false changes on the pre-fix code. The browser harness seeds a synthetic design with Rev A (For Review) and Rev B (For Construction) plus a later working edit, then at desktop 1280x800 and tablet 834x1112 compares Rev A with Rev B in the Drawing sheets panel using real keyboard and mouse input: one sheet added; one wall added (Internal Partition), one removed (Temporary Screen), one modified (Wall 1 length 9.00 m to 11.00 m, height 2700 mm to 3200 mm); Total Wall Linear Run 38.00 m to 42.00 m, +4.00, matching a hand calculation; the plan overlay draws both revisions, clouds each changed wall, hides unchanged elements on request, and a typed 1500 mm alignment moves only the earlier layer without changing the stored issues or any quantity; Rev B against the working design isolates the single later edit; the stored issue records stay byte-identical and the same answer returns after a reload. Zero browser errors; 14 captures, all inspected. Code commit `8be7b0c2`. Code: `src/studio/architect/revisionDelta.ts`; `src/studio/architect/revisionDeltaIssues.test.ts`; `src/studio/architect/ArchitectSheets.tsx`; `src/studio/architect/RevisionOverlay.tsx`; `src/studio/architect/revisionClouding.ts`. Proof: `proof/growth/2026-10-22-d15-revision-delta/steps/D-15.md`. The visual part is a vector plan overlay; there is no raster or scanned-sheet pixel difference. Quantities are design values. No production, native or customer-data claim."
         }
       ]
     },
@@ -9549,5 +9557,5 @@
       }
     ]
   },
-  "revision": "e44afcfadf861307"
+  "revision": "14f13460fd7b477e"
 }
