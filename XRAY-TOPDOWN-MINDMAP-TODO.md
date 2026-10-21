@@ -78,4 +78,9 @@ Parallel execution is frozen in `XRAY-CATERPILLAR-EXECUTION-MAP.md`: three sched
 - Still open: 62 uncovered acceptance gaps and 32 actionable audit findings without direct A–Z links. Next residential-building construction sequence: AF-41 survey/boundary/elevation/setout; AF-42 site preparation and excavation; AF-43 underground services; AF-44 foundations and slab; then AF-45 framing and later vertical/envelope/service/finish stages.
 - Historical audit paragraphs that describe 376 A–Z rows including F-15 need wording reconciliation. Preserve the separate extension identity; do not add an A–Z checkbox for it.
 
+## Plumbing draft engine - 2026-10-22
+
+- [x] H-06, H-07, H-08 and H-11 draft plumbing and drainage calculation core implemented and proven: pipe schedule and material takeoff, fixture demand, velocity and pressure-loss check against supplied limits, drainage falls and junction levels, roof catchment flow, and network connectivity, under `src/studio/industries/plumbing/`. Every result is draft arithmetic over operands the user supplied and cited. No A-Z requirement was checked or reassessed. Proof: `proof/growth/2026-10-22-h06-plumbing-draft-engine/steps/H-06-H-11.md`; code commit `d8c6823699b0679f3c39ee679039499da6429eaa`; proof commit `5fadb699876b3c30b0bb957da291e3b241cea2fc`.
+- Still open for the plumbing trade, and not closable by proof: the draft panel, the source-binding adapter, qualified plumbing review, browser evidence, a validated hydraulic engine, and a decision on shipping licensed tables for loading units, demand factors, loss per metre and rainfall intensity. H-10 gas services was not built. The H rows stay gaps.
+
 Document status: open (5)

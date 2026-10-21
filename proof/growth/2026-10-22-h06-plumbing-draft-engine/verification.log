@@ -1,13 +1,13 @@
 {
   "result": "PASS",
-  "checks": 20,
+  "checks": 22,
   "failures": 0,
   "source": {
     "package": "proof/growth/2026-10-22-h06-plumbing-draft-engine",
     "codeCommit": "d8c6823699b0679f3c39ee679039499da6429eaa",
     "codeSubject": "feat: add draft plumbing and drainage checks (H-06, H-07, H-08, H-11)",
-    "proofCommit": null,
-    "proofCommitNote": "The proof package is untracked. The proof commit needs a checkpoint that Daniel has not named.",
+    "proofCommit": "5fadb699876b3c30b0bb957da291e3b241cea2fc",
+    "proofSubject": "proof(plumbing): prove the draft plumbing and drainage calculation core",
     "modules": [
       "drainageFalls.ts",
       "fixtureDemand.ts",
@@ -68,7 +68,7 @@
     {
       "id": "nothing-changed-after-the-code-commit",
       "pass": true,
-      "detail": "no later commit changed the plumbing work"
+      "detail": "only the recorded whitespace repair changed the code: src/studio/industries/plumbing/pipeSchedule.ts"
     },
     {
       "id": "register-untouched",
@@ -86,9 +86,19 @@
       "detail": "architect, electrical, hvac and pricing carry no plumbing change"
     },
     {
-      "id": "proof-commit-pending",
+      "id": "proof-commit-pinned",
       "pass": true,
-      "detail": "proof package is untracked and unpinned; the proof commit is pending a checkpoint"
+      "detail": "proof(plumbing): prove the draft plumbing and drainage calculation core"
+    },
+    {
+      "id": "proof-record-names-the-code-commit",
+      "pass": true,
+      "detail": "the committed record and walkthrough entry name the code commit"
+    },
+    {
+      "id": "current-record-names-the-proof-commit",
+      "pass": true,
+      "detail": "the record and the walkthrough name the proof commit"
     },
     {
       "id": "plumbing-sources-present",
@@ -138,7 +148,7 @@
     {
       "id": "repo-gates",
       "pass": true,
-      "detail": "exit: 0, exit: 0, exit: 0, # tests 3239, # pass 3238, # fail 0, # skipped 1, exit: 0, # tests 34, # pass 34, # fail 0, exit: 0"
+      "detail": "exit: 0, exit: 0, exit: 0, # tests 3247, # pass 3246, # fail 0, # skipped 1, exit: 0, # tests 34, # pass 34, # fail 0, exit: 0"
     },
     {
       "id": "proof-files-ascii",

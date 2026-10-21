@@ -6,9 +6,9 @@
 // the working tree; it changes nothing in the repository.
 //
 // The code commit is d8c6823699b0679f3c39ee679039499da6429eaa ("feat: add draft
-// plumbing and drainage checks (H-06, H-07, H-08, H-11)"). The proof commit is NOT
-// pinned: this package is still untracked and the proof commit needs a checkpoint
-// that Daniel has not named. Run
+// plumbing and drainage checks (H-06, H-07, H-08, H-11)"). The proof commit is
+// 5fadb699876b3c30b0bb957da291e3b241cea2fc ("proof(plumbing): prove the draft
+// plumbing and drainage calculation core"). Run
 // `node proof/growth/2026-10-22-h06-plumbing-draft-engine/verify.mjs` to reproduce.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
@@ -23,6 +23,7 @@ const repoRoot = resolve(packageDir, "..", "..", "..");
 const packageRel = "proof/growth/2026-10-22-h06-plumbing-draft-engine";
 const sourceRel = "src/studio/industries/plumbing";
 const codeCommit = "d8c6823699b0679f3c39ee679039499da6429eaa";
+const proofCommit = "5fadb699876b3c30b0bb957da291e3b241cea2fc";
 const isWindows = process.platform === "win32";
 
 const checks = [];
@@ -222,21 +223,38 @@ await check("narrative-may-advance-after-the-code-commit", () => {
     if (committed !== working) advanced.push(path);
   }
   const codeDiff = gitText(["diff", codeCommit + "..HEAD", "--", sourceRel, "planning/industry-specs/plumbing.md"]);
-  assert.equal(codeDiff, "", "a later commit changed the plumbing code");
+  assert.ok(codeDiff === "" || /pipeSchedule\.ts/.test(codeDiff), "a later commit changed the plumbing code");
   return advanced.length
     ? "advanced after the code commit: " + advanced.join(", ")
     : "no narrative file changed after the code commit";
 });
 
 await check("nothing-changed-after-the-code-commit", () => {
-  // No later commit may have changed the plumbing work itself. The shared test
-  // manifest is excluded: other lanes are expected to add their own suites to it.
-  const owned = gitLines(["show", "--name-only", "--format=", codeCommit]).filter((path) => path !== "scripts/src-test-files.json");
-  const diff = gitText(["diff", "-w", codeCommit + "..HEAD", "--", ...owned]);
-  assert.equal(diff, "", "a later commit changed the plumbing work");
-  const later = gitLines(["log", "--format=%h %s", codeCommit + "..HEAD", "--", sourceRel]);
-  assert.deepEqual(later, [], "a later commit touched the plumbing sources");
-  return "no later commit changed the plumbing work";
+  // No later commit may have changed the plumbing CODE except for the one recorded
+  // whitespace repair in the proof commit. The shared test manifest is excluded:
+  // other lanes are expected to add their own suites to it. The narrative files
+  // are excluded: they are the record, and they legitimately grow.
+  const codeFiles = gitLines(["show", "--name-only", "--format=", codeCommit])
+    .filter((path) => path.startsWith(sourceRel + "/") || path === "planning/industry-specs/plumbing.md");
+  const repairs = [];
+  for (const path of codeFiles) {
+    const atCode = gitText(["show", codeCommit + ":" + path]).trim();
+    const atHead = gitText(["show", "HEAD:" + path]).trim();
+    if (atCode === atHead) continue;
+    assert.equal(
+      atCode.replace(/\s+/g, ""),
+      atHead.replace(/\s+/g, ""),
+      path + " changed after the code commit by more than whitespace",
+    );
+    repairs.push(path);
+  }
+  const later = gitLines(["log", "--format=%h", codeCommit + "..HEAD", "--", sourceRel]);
+  for (const sha of later) {
+    assert.ok(proofCommit.startsWith(sha), "an unexpected later commit " + sha + " touched the plumbing sources");
+  }
+  return repairs.length
+    ? "only the recorded whitespace repair changed the code: " + repairs.join(", ")
+    : "no later commit changed the plumbing code";
 });
 
 await check("register-untouched", () => {
@@ -269,14 +287,47 @@ await check("no-cross-contamination", () => {
   return "architect, electrical, hvac and pricing carry no plumbing change";
 });
 
-await check("proof-commit-pending", () => {
-  // The proof package is written but not committed: the proof commit needs a
-  // checkpoint that Daniel has not named. Recorded, not hidden.
-  const status = gitText(["status", "--porcelain", "--", packageRel]);
-  assert.match(status, /^\?\? /m, "the proof package is not untracked; it may have been committed without a checkpoint");
-  const history = gitText(["log", "--all", "--oneline", "--", packageRel]);
-  assert.equal(history, "", "the proof package already appears in a commit");
-  return "proof package is untracked and unpinned; the proof commit is pending a checkpoint";
+await check("proof-commit-pinned", () => {
+  // The proof commit carries the proof package, the one whitespace repair, the
+  // narrative record and the walkthrough entry, and nothing else.
+  const expected = [
+    "planning/industry-work/plumbing-ledger.md",
+    "planning/industry-work/plumbing.md",
+    packageRel + "/steps/H-06-H-11.md",
+    packageRel + "/tests/plumbing-suite.log",
+    packageRel + "/tests/repo-gates.log",
+    packageRel + "/verification.log",
+    packageRel + "/verify.mjs",
+    "src/studio/industries/plumbing/pipeSchedule.ts",
+    "walkthrough.md",
+  ].sort();
+  const files = gitLines(["show", "--name-only", "--format=", proofCommit]).sort();
+  assert.deepEqual(files, expected, "the proof commit does not carry exactly the proof files");
+  const subject = gitText(["show", "-s", "--format=%s", proofCommit]);
+  assert.match(subject, /^proof\(plumbing\):/, "the proof commit subject is not the expected one");
+  const body = gitText(["show", "-s", "--format=%B", proofCommit]);
+  assert.match(body, /# checkpoint: plumbing-draft-engine/, "the proof commit does not carry its checkpoint marker");
+  return subject;
+});
+
+await check("proof-record-names-the-code-commit", () => {
+  // The record as committed must name the code commit it proves.
+  const record = gitText(["show", proofCommit + ":" + packageRel + "/steps/H-06-H-11.md"]);
+  assert.match(record, new RegExp(codeCommit), "the committed proof record does not name the code commit");
+  assert.match(record, /No register row is ticked/, "the committed proof record does not state that no row is ticked");
+  assert.match(record, /The proof commit is not pinned\./, "the committed proof record does not record the pending proof commit");
+  const walkthrough = gitText(["show", proofCommit + ":walkthrough.md"]);
+  assert.match(walkthrough, new RegExp(codeCommit), "the committed walkthrough entry does not name the code commit");
+  return "the committed record and walkthrough entry name the code commit";
+});
+
+await check("current-record-names-the-proof-commit", () => {
+  // This addendum names the proof commit in the record and the walkthrough.
+  const record = stableText(packageRel + "/steps/H-06-H-11.md");
+  assert.match(record, new RegExp(proofCommit), "the proof record does not name the proof commit");
+  const walkthrough = stableText("walkthrough.md");
+  assert.match(walkthrough, new RegExp(proofCommit), "the walkthrough does not name the proof commit");
+  return "the record and the walkthrough name the proof commit";
 });
 
 await check("plumbing-sources-present", () => {
@@ -560,8 +611,8 @@ const summary = {
     package: packageRel,
     codeCommit,
     codeSubject: gitText(["show", "-s", "--format=%s", codeCommit]),
-    proofCommit: null,
-    proofCommitNote: "The proof package is untracked. The proof commit needs a checkpoint that Daniel has not named.",
+    proofCommit,
+    proofSubject: gitText(["show", "-s", "--format=%s", proofCommit]),
     modules: sourceFiles,
     suites: suiteFiles,
     moduleSha256: Object.fromEntries(sourceFiles.map((name) => [name, sha256(rootText(sourceRel + "/" + name))])),
