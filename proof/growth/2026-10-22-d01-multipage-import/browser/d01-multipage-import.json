@@ -1,0 +1,1383 @@
+{
+  "schema": "xray.d01.multipage-import/v1",
+  "baseUrl": "http://127.0.0.1:8080/",
+  "startedAt": "2026-10-21T16:30:49.771Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "85dfacc67e1c27e95976d8896226aa8d8fcd6962",
+    "srcChanges": "",
+    "srcScope": "import, preview, store and plan switcher sources (other lanes work in parallel elsewhere under src/studio)"
+  },
+  "fixtures": [
+    {
+      "name": "Synthetic-D01-Mixed-Sizes.pdf",
+      "bytes": 3307,
+      "sha256": "ff0932586c28ab65bd406457df6e1feb7708f276b891f53ec4532b9f9cd62867",
+      "pages": [
+        {
+          "label": "A3 LANDSCAPE",
+          "w": 1191,
+          "h": 842,
+          "rotate": 0
+        },
+        {
+          "label": "A4 PORTRAIT",
+          "w": 595,
+          "h": 842,
+          "rotate": 0
+        },
+        {
+          "label": "A1 LANDSCAPE",
+          "w": 2384,
+          "h": 1684,
+          "rotate": 0
+        },
+        {
+          "label": "A4 ROTATED 90",
+          "w": 595,
+          "h": 842,
+          "rotate": 90
+        }
+      ]
+    },
+    {
+      "name": "Synthetic-D01-Second-File.pdf",
+      "bytes": 2072,
+      "sha256": "b240099337bef54a321f5227c6e0fc7a5fa9048ee194ef6c1a0167a48c4a7222",
+      "pages": [
+        {
+          "label": "FILE TWO A3 LANDSCAPE",
+          "w": 1191,
+          "h": 842,
+          "rotate": 0
+        },
+        {
+          "label": "FILE TWO LETTER PORTRAIT",
+          "w": 612,
+          "h": 792,
+          "rotate": 0
+        }
+      ]
+    }
+  ],
+  "input": "Playwright locator clicks (CDP Input events, pointerType mouse) and the real file chooser; no touch tap",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "imported-four-pages",
+          "pass": true,
+          "documentId": "document-db70b599-75e4-45df-bc09-200adc30ca5d",
+          "pageCount": 4,
+          "sheetsListed": 4,
+          "sheetRailVisible": true,
+          "sha256": "ff0932586c28ab65bd406457df6e1feb7708f276b891f53ec4532b9f9cd62867"
+        },
+        {
+          "id": "each-page-matches-original",
+          "pass": true,
+          "pages": [
+            {
+              "page": 1,
+              "spec": "A3 LANDSCAPE",
+              "expectedAspect": 1.4144893111638954,
+              "sheet": 0,
+              "natural": {
+                "width": 2382,
+                "height": 1684
+              },
+              "naturalAspect": 1.4144893111638954,
+              "shownAspect": 1.414431594488189,
+              "markerRgb": [
+                217,
+                51,
+                51
+              ],
+              "markerIsRed": true
+            },
+            {
+              "page": 2,
+              "spec": "A4 PORTRAIT",
+              "expectedAspect": 0.7066508313539193,
+              "sheet": 1,
+              "natural": {
+                "width": 1190,
+                "height": 1684
+              },
+              "naturalAspect": 0.7066508313539193,
+              "shownAspect": 0.7066313976377953,
+              "markerRgb": [
+                217,
+                51,
+                51
+              ],
+              "markerIsRed": true
+            },
+            {
+              "page": 3,
+              "spec": "A1 LANDSCAPE",
+              "expectedAspect": 1.4156769596199525,
+              "sheet": 2,
+              "natural": {
+                "width": 4096,
+                "height": 2894
+              },
+              "naturalAspect": 1.4153420870767104,
+              "shownAspect": 1.415661909448819,
+              "markerRgb": [
+                217,
+                51,
+                51
+              ],
+              "markerIsRed": true
+            },
+            {
+              "page": 4,
+              "spec": "A4 ROTATED 90",
+              "expectedAspect": 1.4151260504201681,
+              "sheet": 3,
+              "natural": {
+                "width": 1684,
+                "height": 1190
+              },
+              "naturalAspect": 1.4151260504201681,
+              "shownAspect": 1.4151082677165354,
+              "markerRgb": [
+                217,
+                51,
+                51
+              ],
+              "markerIsRed": true
+            }
+          ]
+        },
+        {
+          "id": "after-reload",
+          "pass": true,
+          "pages": [
+            {
+              "page": 1,
+              "spec": "A3 LANDSCAPE",
+              "expectedAspect": 1.4144893111638954,
+              "sheet": 0,
+              "natural": {
+                "width": 2382,
+                "height": 1684
+              },
+              "naturalAspect": 1.4144893111638954,
+              "shownAspect": 1.414431594488189,
+              "markerRgb": [
+                217,
+                51,
+                51
+              ],
+              "markerIsRed": true
+            },
+            {
+              "page": 2,
+              "spec": "A4 PORTRAIT",
+              "expectedAspect": 0.7066508313539193,
+              "sheet": 1,
+              "natural": {
+                "width": 1190,
+                "height": 1684
+              },
+              "naturalAspect": 0.7066508313539193,
+              "shownAspect": 0.7066313976377953,
+              "markerRgb": [
+                217,
+                51,
+                51
+              ],
+              "markerIsRed": true
+            },
+            {
+              "page": 3,
+              "spec": "A1 LANDSCAPE",
+              "expectedAspect": 1.4156769596199525,
+              "sheet": 2,
+              "natural": {
+                "width": 4096,
+                "height": 2894
+              },
+              "naturalAspect": 1.4153420870767104,
+              "shownAspect": 1.415661909448819,
+              "markerRgb": [
+                217,
+                51,
+                51
+              ],
+              "markerIsRed": true
+            },
+            {
+              "page": 4,
+              "spec": "A4 ROTATED 90",
+              "expectedAspect": 1.4151260504201681,
+              "sheet": 3,
+              "natural": {
+                "width": 1684,
+                "height": 1190
+              },
+              "naturalAspect": 1.4151260504201681,
+              "shownAspect": 1.4151082677165354,
+              "markerRgb": [
+                217,
+                51,
+                51
+              ],
+              "markerIsRed": true
+            }
+          ]
+        },
+        {
+          "id": "second-file",
+          "pass": true,
+          "pages": [
+            {
+              "page": 1,
+              "spec": "FILE TWO A3 LANDSCAPE",
+              "expectedAspect": 1.4144893111638954,
+              "sheet": 0,
+              "natural": {
+                "width": 2382,
+                "height": 1684
+              },
+              "naturalAspect": 1.4144893111638954,
+              "shownAspect": 1.414431594488189,
+              "markerRgb": [
+                217,
+                51,
+                51
+              ],
+              "markerIsRed": true
+            },
+            {
+              "page": 2,
+              "spec": "FILE TWO LETTER PORTRAIT",
+              "expectedAspect": 0.7727272727272727,
+              "sheet": 1,
+              "natural": {
+                "width": 1224,
+                "height": 1584
+              },
+              "naturalAspect": 0.7727272727272727,
+              "shownAspect": 0.772699311023622,
+              "markerRgb": [
+                217,
+                51,
+                51
+              ],
+              "markerIsRed": true
+            }
+          ],
+          "documents": [
+            {
+              "id": "doc-sample",
+              "name": "No source plan",
+              "pageCount": 1,
+              "sha256": null
+            },
+            {
+              "id": "document-db70b599-75e4-45df-bc09-200adc30ca5d",
+              "name": "Synthetic-D01-Mixed-Sizes.pdf",
+              "pageCount": 4,
+              "sha256": "ff0932586c28ab65bd406457df6e1feb7708f276b891f53ec4532b9f9cd62867"
+            },
+            {
+              "id": "document-05583aad-9f92-4083-bf39-bb7b8368d272",
+              "name": "Synthetic-D01-Second-File.pdf",
+              "pageCount": 2,
+              "sha256": "b240099337bef54a321f5227c6e0fc7a5fa9048ee194ef6c1a0167a48c4a7222"
+            }
+          ]
+        },
+        {
+          "id": "switch-back",
+          "pass": true,
+          "pages": [
+            {
+              "page": 1,
+              "spec": "A3 LANDSCAPE",
+              "expectedAspect": 1.4144893111638954,
+              "sheet": 0,
+              "natural": {
+                "width": 2382,
+                "height": 1684
+              },
+              "naturalAspect": 1.4144893111638954,
+              "shownAspect": 1.414431594488189,
+              "markerRgb": [
+                217,
+                51,
+                51
+              ],
+              "markerIsRed": true
+            },
+            {
+              "page": 2,
+              "spec": "A4 PORTRAIT",
+              "expectedAspect": 0.7066508313539193,
+              "sheet": 1,
+              "natural": {
+                "width": 1190,
+                "height": 1684
+              },
+              "naturalAspect": 0.7066508313539193,
+              "shownAspect": 0.7066313976377953,
+              "markerRgb": [
+                217,
+                51,
+                51
+              ],
+              "markerIsRed": true
+            },
+            {
+              "page": 3,
+              "spec": "A1 LANDSCAPE",
+              "expectedAspect": 1.4156769596199525,
+              "sheet": 2,
+              "natural": {
+                "width": 4096,
+                "height": 2894
+              },
+              "naturalAspect": 1.4153420870767104,
+              "shownAspect": 1.415661909448819,
+              "markerRgb": [
+                217,
+                51,
+                51
+              ],
+              "markerIsRed": true
+            },
+            {
+              "page": 4,
+              "spec": "A4 ROTATED 90",
+              "expectedAspect": 1.4151260504201681,
+              "sheet": 3,
+              "natural": {
+                "width": 1684,
+                "height": 1190
+              },
+              "naturalAspect": 1.4151260504201681,
+              "shownAspect": 1.4151082677165354,
+              "markerRgb": [
+                217,
+                51,
+                51
+              ],
+              "markerIsRed": true
+            }
+          ]
+        },
+        {
+          "id": "browser-errors",
+          "pass": true,
+          "count": 0
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/desktop-1280x800/01-mixed-p1.png",
+          "label": "Imported mixed-size PDF, page 1 (A3 LANDSCAPE)",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 144480,
+          "sha256": "19cdf5334252799030f635ebef7b22e433d24bb78125bf86feffd8dffeb1dfc8",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/01-mixed-p1-drawing.png",
+          "label": "Imported mixed-size PDF, page 1 (A3 LANDSCAPE) (drawing viewport)",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 15325,
+          "sha256": "4b6ffc1104dc55998814bd9ae8589329b563402465f94f42f6c77fba6ef15d71",
+          "width": 596,
+          "height": 287
+        },
+        {
+          "file": "runs/desktop-1280x800/01-mixed-p2.png",
+          "label": "Imported mixed-size PDF, page 2 (A4 PORTRAIT)",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 133850,
+          "sha256": "abddb14ab97211d155cc6fc8dc89b0640988a0eab860f3368f203d17f4d632b3",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/01-mixed-p2-drawing.png",
+          "label": "Imported mixed-size PDF, page 2 (A4 PORTRAIT) (drawing viewport)",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 13425,
+          "sha256": "8b8e853552f0af98dac6e826a1f0f1f2edc4ebb1f414da7a07c2f98dbb6a2024",
+          "width": 596,
+          "height": 287
+        },
+        {
+          "file": "runs/desktop-1280x800/01-mixed-p3.png",
+          "label": "Imported mixed-size PDF, page 3 (A1 LANDSCAPE)",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 135398,
+          "sha256": "c6e6a421ceac7dd85dafc38ad9ceefdc0e7b5f756356415a42c1f817dcb3aca0",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/01-mixed-p3-drawing.png",
+          "label": "Imported mixed-size PDF, page 3 (A1 LANDSCAPE) (drawing viewport)",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 14803,
+          "sha256": "9ebccbd7e47ce28449ca9589c991fbbd9678607398c887649331f13a2fecae10",
+          "width": 596,
+          "height": 287
+        },
+        {
+          "file": "runs/desktop-1280x800/01-mixed-p4.png",
+          "label": "Imported mixed-size PDF, page 4 (A4 ROTATED 90)",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 135590,
+          "sha256": "01fa771ca521346e85161bac50f870cff6083a306f70fa03fc34f481bbae58ec",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/01-mixed-p4-drawing.png",
+          "label": "Imported mixed-size PDF, page 4 (A4 ROTATED 90) (drawing viewport)",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 15072,
+          "sha256": "1bb57be8cffb37eaa37a99bf3d98028871c7f714d11ae8224dcdc71a7dde56d5",
+          "width": 596,
+          "height": 287
+        },
+        {
+          "file": "runs/desktop-1280x800/02-reload-p1.png",
+          "label": "After reload, page 1 (A3 LANDSCAPE)",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 144480,
+          "sha256": "19cdf5334252799030f635ebef7b22e433d24bb78125bf86feffd8dffeb1dfc8",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/02-reload-p1-drawing.png",
+          "label": "After reload, page 1 (A3 LANDSCAPE) (drawing viewport)",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 15325,
+          "sha256": "4b6ffc1104dc55998814bd9ae8589329b563402465f94f42f6c77fba6ef15d71",
+          "width": 596,
+          "height": 287
+        },
+        {
+          "file": "runs/desktop-1280x800/02-reload-p2.png",
+          "label": "After reload, page 2 (A4 PORTRAIT)",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 133850,
+          "sha256": "abddb14ab97211d155cc6fc8dc89b0640988a0eab860f3368f203d17f4d632b3",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/02-reload-p2-drawing.png",
+          "label": "After reload, page 2 (A4 PORTRAIT) (drawing viewport)",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 13425,
+          "sha256": "8b8e853552f0af98dac6e826a1f0f1f2edc4ebb1f414da7a07c2f98dbb6a2024",
+          "width": 596,
+          "height": 287
+        },
+        {
+          "file": "runs/desktop-1280x800/02-reload-p3.png",
+          "label": "After reload, page 3 (A1 LANDSCAPE)",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 135398,
+          "sha256": "c6e6a421ceac7dd85dafc38ad9ceefdc0e7b5f756356415a42c1f817dcb3aca0",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/02-reload-p3-drawing.png",
+          "label": "After reload, page 3 (A1 LANDSCAPE) (drawing viewport)",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 14803,
+          "sha256": "9ebccbd7e47ce28449ca9589c991fbbd9678607398c887649331f13a2fecae10",
+          "width": 596,
+          "height": 287
+        },
+        {
+          "file": "runs/desktop-1280x800/02-reload-p4.png",
+          "label": "After reload, page 4 (A4 ROTATED 90)",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 135590,
+          "sha256": "01fa771ca521346e85161bac50f870cff6083a306f70fa03fc34f481bbae58ec",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/02-reload-p4-drawing.png",
+          "label": "After reload, page 4 (A4 ROTATED 90) (drawing viewport)",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 15072,
+          "sha256": "1bb57be8cffb37eaa37a99bf3d98028871c7f714d11ae8224dcdc71a7dde56d5",
+          "width": 596,
+          "height": 287
+        },
+        {
+          "file": "runs/desktop-1280x800/03-second-p1.png",
+          "label": "Second file, page 1 (FILE TWO A3 LANDSCAPE)",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 134965,
+          "sha256": "09cd64bbb54d07d367045a2e4f51a162ba92b6f38691ffcfeb52e6d4ed4e00f8",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/03-second-p1-drawing.png",
+          "label": "Second file, page 1 (FILE TWO A3 LANDSCAPE) (drawing viewport)",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 16774,
+          "sha256": "afe39a795dfb30ae406899143ea59870ba4fad375de4ed6aed9a5faa614de6da",
+          "width": 596,
+          "height": 287
+        },
+        {
+          "file": "runs/desktop-1280x800/03-second-p2.png",
+          "label": "Second file, page 2 (FILE TWO LETTER PORTRAIT)",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 131632,
+          "sha256": "dd54c36611248b0d8fa21bc924170461881dccf9cb4ff5351edb9a26d477c13e",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/03-second-p2-drawing.png",
+          "label": "Second file, page 2 (FILE TWO LETTER PORTRAIT) (drawing viewport)",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 13645,
+          "sha256": "33be9f0367c5cea688cb5a7cd38f488d901b90a278facb0481b54ad771fa4eb4",
+          "width": 596,
+          "height": 287
+        },
+        {
+          "file": "runs/desktop-1280x800/04-switched-back-p1.png",
+          "label": "Switched back to the first file, page 1 (A3 LANDSCAPE)",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 135871,
+          "sha256": "6bc71ed675c4d76aa8eea195512d097b3c70ee9c940ad744877b774b152cbc47",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/04-switched-back-p1-drawing.png",
+          "label": "Switched back to the first file, page 1 (A3 LANDSCAPE) (drawing viewport)",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 15325,
+          "sha256": "4b6ffc1104dc55998814bd9ae8589329b563402465f94f42f6c77fba6ef15d71",
+          "width": 596,
+          "height": 287
+        },
+        {
+          "file": "runs/desktop-1280x800/04-switched-back-p2.png",
+          "label": "Switched back to the first file, page 2 (A4 PORTRAIT)",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 133850,
+          "sha256": "abddb14ab97211d155cc6fc8dc89b0640988a0eab860f3368f203d17f4d632b3",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/04-switched-back-p2-drawing.png",
+          "label": "Switched back to the first file, page 2 (A4 PORTRAIT) (drawing viewport)",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 13425,
+          "sha256": "8b8e853552f0af98dac6e826a1f0f1f2edc4ebb1f414da7a07c2f98dbb6a2024",
+          "width": 596,
+          "height": 287
+        },
+        {
+          "file": "runs/desktop-1280x800/04-switched-back-p3.png",
+          "label": "Switched back to the first file, page 3 (A1 LANDSCAPE)",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 135398,
+          "sha256": "c6e6a421ceac7dd85dafc38ad9ceefdc0e7b5f756356415a42c1f817dcb3aca0",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/04-switched-back-p3-drawing.png",
+          "label": "Switched back to the first file, page 3 (A1 LANDSCAPE) (drawing viewport)",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 14803,
+          "sha256": "9ebccbd7e47ce28449ca9589c991fbbd9678607398c887649331f13a2fecae10",
+          "width": 596,
+          "height": 287
+        },
+        {
+          "file": "runs/desktop-1280x800/04-switched-back-p4.png",
+          "label": "Switched back to the first file, page 4 (A4 ROTATED 90)",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 135590,
+          "sha256": "01fa771ca521346e85161bac50f870cff6083a306f70fa03fc34f481bbae58ec",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/04-switched-back-p4-drawing.png",
+          "label": "Switched back to the first file, page 4 (A4 ROTATED 90) (drawing viewport)",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 15072,
+          "sha256": "1bb57be8cffb37eaa37a99bf3d98028871c7f714d11ae8224dcdc71a7dde56d5",
+          "width": 596,
+          "height": 287
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "imported-four-pages",
+          "pass": true,
+          "documentId": "document-cba46d7d-ce3d-45ef-8359-013c8379e58b",
+          "pageCount": 4,
+          "sheetsListed": 4,
+          "sheetRailVisible": false,
+          "sha256": "ff0932586c28ab65bd406457df6e1feb7708f276b891f53ec4532b9f9cd62867"
+        },
+        {
+          "id": "each-page-matches-original",
+          "pass": true,
+          "pages": [
+            {
+              "page": 1,
+              "spec": "A3 LANDSCAPE",
+              "expectedAspect": 1.4144893111638954,
+              "sheet": 0,
+              "natural": {
+                "width": 2382,
+                "height": 1684
+              },
+              "naturalAspect": 1.4144893111638954,
+              "shownAspect": 1.4144516283524904,
+              "markerRgb": [
+                217,
+                51,
+                51
+              ],
+              "markerIsRed": true
+            },
+            {
+              "page": 2,
+              "spec": "A4 PORTRAIT",
+              "expectedAspect": 0.7066508313539193,
+              "sheet": 1,
+              "natural": {
+                "width": 1190,
+                "height": 1684
+              },
+              "naturalAspect": 0.7066508313539193,
+              "shownAspect": 0.7065972222222222,
+              "markerRgb": [
+                217,
+                51,
+                51
+              ],
+              "markerIsRed": true
+            },
+            {
+              "page": 3,
+              "spec": "A1 LANDSCAPE",
+              "expectedAspect": 1.4156769596199525,
+              "sheet": 2,
+              "natural": {
+                "width": 4096,
+                "height": 2894
+              },
+              "naturalAspect": 1.4153420870767104,
+              "shownAspect": 1.4156489463601531,
+              "markerRgb": [
+                217,
+                51,
+                51
+              ],
+              "markerIsRed": true
+            },
+            {
+              "page": 4,
+              "spec": "A4 ROTATED 90",
+              "expectedAspect": 1.4151260504201681,
+              "sheet": 3,
+              "natural": {
+                "width": 1684,
+                "height": 1190
+              },
+              "naturalAspect": 1.4151260504201681,
+              "shownAspect": 1.415110153256705,
+              "markerRgb": [
+                217,
+                51,
+                51
+              ],
+              "markerIsRed": true
+            }
+          ]
+        },
+        {
+          "id": "after-reload",
+          "pass": true,
+          "pages": [
+            {
+              "page": 1,
+              "spec": "A3 LANDSCAPE",
+              "expectedAspect": 1.4144893111638954,
+              "sheet": 0,
+              "natural": {
+                "width": 2382,
+                "height": 1684
+              },
+              "naturalAspect": 1.4144893111638954,
+              "shownAspect": 1.4144516283524904,
+              "markerRgb": [
+                217,
+                51,
+                51
+              ],
+              "markerIsRed": true
+            },
+            {
+              "page": 2,
+              "spec": "A4 PORTRAIT",
+              "expectedAspect": 0.7066508313539193,
+              "sheet": 1,
+              "natural": {
+                "width": 1190,
+                "height": 1684
+              },
+              "naturalAspect": 0.7066508313539193,
+              "shownAspect": 0.7065972222222222,
+              "markerRgb": [
+                217,
+                51,
+                51
+              ],
+              "markerIsRed": true
+            },
+            {
+              "page": 3,
+              "spec": "A1 LANDSCAPE",
+              "expectedAspect": 1.4156769596199525,
+              "sheet": 2,
+              "natural": {
+                "width": 4096,
+                "height": 2894
+              },
+              "naturalAspect": 1.4153420870767104,
+              "shownAspect": 1.4156489463601531,
+              "markerRgb": [
+                217,
+                51,
+                51
+              ],
+              "markerIsRed": true
+            },
+            {
+              "page": 4,
+              "spec": "A4 ROTATED 90",
+              "expectedAspect": 1.4151260504201681,
+              "sheet": 3,
+              "natural": {
+                "width": 1684,
+                "height": 1190
+              },
+              "naturalAspect": 1.4151260504201681,
+              "shownAspect": 1.415110153256705,
+              "markerRgb": [
+                217,
+                51,
+                51
+              ],
+              "markerIsRed": true
+            }
+          ]
+        },
+        {
+          "id": "second-file",
+          "pass": true,
+          "pages": [
+            {
+              "page": 1,
+              "spec": "FILE TWO A3 LANDSCAPE",
+              "expectedAspect": 1.4144893111638954,
+              "sheet": 0,
+              "natural": {
+                "width": 2382,
+                "height": 1684
+              },
+              "naturalAspect": 1.4144893111638954,
+              "shownAspect": 1.4144516283524904,
+              "markerRgb": [
+                217,
+                51,
+                51
+              ],
+              "markerIsRed": true
+            },
+            {
+              "page": 2,
+              "spec": "FILE TWO LETTER PORTRAIT",
+              "expectedAspect": 0.7727272727272727,
+              "sheet": 1,
+              "natural": {
+                "width": 1224,
+                "height": 1584
+              },
+              "naturalAspect": 0.7727272727272727,
+              "shownAspect": 0.7726891762452107,
+              "markerRgb": [
+                217,
+                51,
+                51
+              ],
+              "markerIsRed": true
+            }
+          ],
+          "documents": [
+            {
+              "id": "doc-sample",
+              "name": "No source plan",
+              "pageCount": 1,
+              "sha256": null
+            },
+            {
+              "id": "document-cba46d7d-ce3d-45ef-8359-013c8379e58b",
+              "name": "Synthetic-D01-Mixed-Sizes.pdf",
+              "pageCount": 4,
+              "sha256": "ff0932586c28ab65bd406457df6e1feb7708f276b891f53ec4532b9f9cd62867"
+            },
+            {
+              "id": "document-9732b4ed-7211-4344-99f0-6415d16e5e90",
+              "name": "Synthetic-D01-Second-File.pdf",
+              "pageCount": 2,
+              "sha256": "b240099337bef54a321f5227c6e0fc7a5fa9048ee194ef6c1a0167a48c4a7222"
+            }
+          ]
+        },
+        {
+          "id": "switch-back",
+          "pass": true,
+          "pages": [
+            {
+              "page": 1,
+              "spec": "A3 LANDSCAPE",
+              "expectedAspect": 1.4144893111638954,
+              "sheet": 0,
+              "natural": {
+                "width": 2382,
+                "height": 1684
+              },
+              "naturalAspect": 1.4144893111638954,
+              "shownAspect": 1.4144516283524904,
+              "markerRgb": [
+                217,
+                51,
+                51
+              ],
+              "markerIsRed": true
+            },
+            {
+              "page": 2,
+              "spec": "A4 PORTRAIT",
+              "expectedAspect": 0.7066508313539193,
+              "sheet": 1,
+              "natural": {
+                "width": 1190,
+                "height": 1684
+              },
+              "naturalAspect": 0.7066508313539193,
+              "shownAspect": 0.7065972222222222,
+              "markerRgb": [
+                217,
+                51,
+                51
+              ],
+              "markerIsRed": true
+            },
+            {
+              "page": 3,
+              "spec": "A1 LANDSCAPE",
+              "expectedAspect": 1.4156769596199525,
+              "sheet": 2,
+              "natural": {
+                "width": 4096,
+                "height": 2894
+              },
+              "naturalAspect": 1.4153420870767104,
+              "shownAspect": 1.4156489463601531,
+              "markerRgb": [
+                217,
+                51,
+                51
+              ],
+              "markerIsRed": true
+            },
+            {
+              "page": 4,
+              "spec": "A4 ROTATED 90",
+              "expectedAspect": 1.4151260504201681,
+              "sheet": 3,
+              "natural": {
+                "width": 1684,
+                "height": 1190
+              },
+              "naturalAspect": 1.4151260504201681,
+              "shownAspect": 1.415110153256705,
+              "markerRgb": [
+                217,
+                51,
+                51
+              ],
+              "markerIsRed": true
+            }
+          ]
+        },
+        {
+          "id": "browser-errors",
+          "pass": true,
+          "count": 0
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/tablet-834x1112/01-mixed-p1.png",
+          "label": "Imported mixed-size PDF, page 1 (A3 LANDSCAPE)",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 106823,
+          "sha256": "277431e383b7e8cb01f380a82cd4145847ac9fe5be53b53be51e6e12b70de139",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/01-mixed-p1-drawing.png",
+          "label": "Imported mixed-size PDF, page 1 (A3 LANDSCAPE) (drawing viewport)",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 15683,
+          "sha256": "9e3074323442c029d666c2e38594d8567088f765aeb9eb5d38ec2a998e63d0f9",
+          "width": 810,
+          "height": 294
+        },
+        {
+          "file": "runs/tablet-834x1112/01-mixed-p2.png",
+          "label": "Imported mixed-size PDF, page 2 (A4 PORTRAIT)",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 105081,
+          "sha256": "4f621109964ade1e3579432a8f18b87aa39906b0d77ddb493ffd79d16eba656f",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/01-mixed-p2-drawing.png",
+          "label": "Imported mixed-size PDF, page 2 (A4 PORTRAIT) (drawing viewport)",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 13895,
+          "sha256": "f18f30dbb7702d321dd19bae2b35bca0c02f54f0ad785c96405a4a74b4cde12b",
+          "width": 810,
+          "height": 294
+        },
+        {
+          "file": "runs/tablet-834x1112/01-mixed-p3.png",
+          "label": "Imported mixed-size PDF, page 3 (A1 LANDSCAPE)",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 106214,
+          "sha256": "84c4e1ca8fc1f88afb5e50f034557416bbf90039139b5df9f5fb91da72a7e517",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/01-mixed-p3-drawing.png",
+          "label": "Imported mixed-size PDF, page 3 (A1 LANDSCAPE) (drawing viewport)",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 14969,
+          "sha256": "3d76465170456a9a493e44936949b4161c962321b1548032d813aba8c6ad7451",
+          "width": 810,
+          "height": 294
+        },
+        {
+          "file": "runs/tablet-834x1112/01-mixed-p4.png",
+          "label": "Imported mixed-size PDF, page 4 (A4 ROTATED 90)",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 106384,
+          "sha256": "8fbe7d7001b9c0e81da424afeefad97916ad8fe97cf4775be554031c5e7eee08",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/01-mixed-p4-drawing.png",
+          "label": "Imported mixed-size PDF, page 4 (A4 ROTATED 90) (drawing viewport)",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 15201,
+          "sha256": "8379eec94f237030f097009673e2d3589ed5e78b918f544b9368c40780b6bc10",
+          "width": 810,
+          "height": 294
+        },
+        {
+          "file": "runs/tablet-834x1112/02-reload-p1.png",
+          "label": "After reload, page 1 (A3 LANDSCAPE)",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 106975,
+          "sha256": "f9304513f6525b32a37ad85ce0ebe6432fe6a5b90856bb2ba51a801a85f1c579",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/02-reload-p1-drawing.png",
+          "label": "After reload, page 1 (A3 LANDSCAPE) (drawing viewport)",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 15819,
+          "sha256": "6a89382d126682d50e428e0bb595172dbc918d8e239e0e56cab674905a263eb7",
+          "width": 810,
+          "height": 294
+        },
+        {
+          "file": "runs/tablet-834x1112/02-reload-p2.png",
+          "label": "After reload, page 2 (A4 PORTRAIT)",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 105081,
+          "sha256": "4f621109964ade1e3579432a8f18b87aa39906b0d77ddb493ffd79d16eba656f",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/02-reload-p2-drawing.png",
+          "label": "After reload, page 2 (A4 PORTRAIT) (drawing viewport)",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 13895,
+          "sha256": "f18f30dbb7702d321dd19bae2b35bca0c02f54f0ad785c96405a4a74b4cde12b",
+          "width": 810,
+          "height": 294
+        },
+        {
+          "file": "runs/tablet-834x1112/02-reload-p3.png",
+          "label": "After reload, page 3 (A1 LANDSCAPE)",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 106214,
+          "sha256": "84c4e1ca8fc1f88afb5e50f034557416bbf90039139b5df9f5fb91da72a7e517",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/02-reload-p3-drawing.png",
+          "label": "After reload, page 3 (A1 LANDSCAPE) (drawing viewport)",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 14969,
+          "sha256": "3d76465170456a9a493e44936949b4161c962321b1548032d813aba8c6ad7451",
+          "width": 810,
+          "height": 294
+        },
+        {
+          "file": "runs/tablet-834x1112/02-reload-p4.png",
+          "label": "After reload, page 4 (A4 ROTATED 90)",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 106384,
+          "sha256": "8fbe7d7001b9c0e81da424afeefad97916ad8fe97cf4775be554031c5e7eee08",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/02-reload-p4-drawing.png",
+          "label": "After reload, page 4 (A4 ROTATED 90) (drawing viewport)",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 15201,
+          "sha256": "8379eec94f237030f097009673e2d3589ed5e78b918f544b9368c40780b6bc10",
+          "width": 810,
+          "height": 294
+        },
+        {
+          "file": "runs/tablet-834x1112/03-second-p1.png",
+          "label": "Second file, page 1 (FILE TWO A3 LANDSCAPE)",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 107839,
+          "sha256": "ef77e3ce496777159d451faaeae3f221ecb10c10b40c9e9f54ca65d47c9bf4ec",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/03-second-p1-drawing.png",
+          "label": "Second file, page 1 (FILE TWO A3 LANDSCAPE) (drawing viewport)",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 17182,
+          "sha256": "0c4e1dd323f4330ad52c727fc2ef11c1c7f14d0f460b722e922e7eee6b615761",
+          "width": 810,
+          "height": 294
+        },
+        {
+          "file": "runs/tablet-834x1112/03-second-p2.png",
+          "label": "Second file, page 2 (FILE TWO LETTER PORTRAIT)",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 104569,
+          "sha256": "a198054777d728a48e18e34bcda6bdab23a80c5f1eaceed51427971cc0e674c6",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/03-second-p2-drawing.png",
+          "label": "Second file, page 2 (FILE TWO LETTER PORTRAIT) (drawing viewport)",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 13903,
+          "sha256": "eeb2688fc3e4a24c0acd62d75c13f9451ecf9708bb10910c2b3efd59b9307d5b",
+          "width": 810,
+          "height": 294
+        },
+        {
+          "file": "runs/tablet-834x1112/04-switched-back-p1.png",
+          "label": "Switched back to the first file, page 1 (A3 LANDSCAPE)",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 106978,
+          "sha256": "f74b675c5367a2b7210a2670d4180952bd0855288932ae5b32c97fd737c45afb",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/04-switched-back-p1-drawing.png",
+          "label": "Switched back to the first file, page 1 (A3 LANDSCAPE) (drawing viewport)",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 15822,
+          "sha256": "d784fca72d158d68f87b8952000e6d228d477b9880a3e349bad3264be8ae885a",
+          "width": 810,
+          "height": 294
+        },
+        {
+          "file": "runs/tablet-834x1112/04-switched-back-p2.png",
+          "label": "Switched back to the first file, page 2 (A4 PORTRAIT)",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 105081,
+          "sha256": "cfa49b5d6693cb7dd87c1b094d47f0991e7812feb98ab10428b0509a9de0ced5",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/04-switched-back-p2-drawing.png",
+          "label": "Switched back to the first file, page 2 (A4 PORTRAIT) (drawing viewport)",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 13898,
+          "sha256": "d00c4b469874cfb8ff62769e47a6c1aeb2788075d4cc66aaf03ab706e2f0dc74",
+          "width": 810,
+          "height": 294
+        },
+        {
+          "file": "runs/tablet-834x1112/04-switched-back-p3.png",
+          "label": "Switched back to the first file, page 3 (A1 LANDSCAPE)",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 106214,
+          "sha256": "84c4e1ca8fc1f88afb5e50f034557416bbf90039139b5df9f5fb91da72a7e517",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/04-switched-back-p3-drawing.png",
+          "label": "Switched back to the first file, page 3 (A1 LANDSCAPE) (drawing viewport)",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 14969,
+          "sha256": "3d76465170456a9a493e44936949b4161c962321b1548032d813aba8c6ad7451",
+          "width": 810,
+          "height": 294
+        },
+        {
+          "file": "runs/tablet-834x1112/04-switched-back-p4.png",
+          "label": "Switched back to the first file, page 4 (A4 ROTATED 90)",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 106384,
+          "sha256": "8fbe7d7001b9c0e81da424afeefad97916ad8fe97cf4775be554031c5e7eee08",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/04-switched-back-p4-drawing.png",
+          "label": "Switched back to the first file, page 4 (A4 ROTATED 90) (drawing viewport)",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 15201,
+          "sha256": "8379eec94f237030f097009673e2d3589ed5e78b918f544b9368c40780b6bc10",
+          "width": 810,
+          "height": 294
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "finishedAt": "2026-10-21T16:31:27.146Z"
+}

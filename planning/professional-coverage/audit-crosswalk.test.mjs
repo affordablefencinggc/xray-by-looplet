@@ -308,18 +308,20 @@ test("document rows without current row-specific evidence stay not-assessed", ()
   const documentItems = new Map(generatedItems.filter((item) => item.id.startsWith("D-")).map((item) => [item.id, item]));
   assert.equal(documentItems.get("D-02")?.state, "verified");
   assert.equal(documentItems.get("D-02")?.checked, true);
+  assert.equal(documentItems.get("D-01")?.state, "verified");
+  assert.equal(documentItems.get("D-01")?.checked, true);
   assert.equal(documentItems.get("D-14")?.state, "verified");
   assert.equal(documentItems.get("D-14")?.checked, true);
   assert.equal(documentItems.get("D-15")?.state, "verified");
   assert.equal(documentItems.get("D-15")?.checked, true);
-  for (const id of [...Array.from({ length: 8 }, (_, i) => `D-${String(i + 1).padStart(2, "0")}`).filter((id) => id !== "D-02"), ...Array.from({ length: 6 }, (_, i) => `D-${String(i + 10).padStart(2, "0")}`).filter((id) => id !== "D-14" && id !== "D-15")]) {
+  for (const id of [...Array.from({ length: 8 }, (_, i) => `D-${String(i + 1).padStart(2, "0")}`).filter((id) => id !== "D-01" && id !== "D-02"), ...Array.from({ length: 6 }, (_, i) => `D-${String(i + 10).padStart(2, "0")}`).filter((id) => id !== "D-14" && id !== "D-15")]) {
     const item = documentItems.get(id);
     assert.equal(item?.state, "not-assessed", `${id} must not be reported as a gap without current row-specific evidence`);
     assert.equal(item?.checked, false, `${id} stays unchecked pending fresh acceptance evidence`);
     assert.equal(item?.name, categories.find((category) => category.id === "D")?.items.find((candidate) => candidate.id === id)?.name);
     assert.match(documentItems.get(id)?.assessmentText ?? "", /review reset 2026-10-19/i);
   }
-  assert.ok(reportHtml.includes("11</strong><span>Not assessed</span>"));
+  assert.ok(reportHtml.includes("10</strong><span>Not assessed</span>"));
   assert.doesNotMatch(checklistText, /\*\*D-\d{2} Evidence removed\*\*/);
 });
 
@@ -366,11 +368,11 @@ test("generated A–Z report keeps all rows and displays only reviewed verified 
   const provenanceRow = generatedItems.find((item) => item.id === "T-12");
 
   assert.equal(generatedItems.length, 375);
-  assert.equal(verified.length, 20);
-  assert.deepEqual(checked.map((item) => item.id).sort(), ["B-01", "B-04", "B-07", "B-10", "C-03", "C-09", "C-14", "D-02", "D-09", "D-14", "D-15", "E-03", "Q-01", "Q-03", "Q-14", "T-01", "T-09", "T-10", "T-13", "X-02"]);
+  assert.equal(verified.length, 21);
+  assert.deepEqual(checked.map((item) => item.id).sort(), ["B-01", "B-04", "B-07", "B-10", "C-03", "C-09", "C-14", "D-01", "D-02", "D-09", "D-14", "D-15", "E-03", "Q-01", "Q-03", "Q-14", "T-01", "T-09", "T-10", "T-13", "X-02"]);
   assert.ok(checked.every((item) => item.state === "verified"));
-  assert.ok(reportHtml.includes("<strong>20</strong><span>Acceptance rows checked</span>"));
-  assert.ok(reportHtml.includes("<strong>20</strong><span>Rows assessed as verified</span>"));
+  assert.ok(reportHtml.includes("<strong>21</strong><span>Acceptance rows checked</span>"));
+  assert.ok(reportHtml.includes("<strong>21</strong><span>Rows assessed as verified</span>"));
   const plannedRow = generatedItems.find((item) => item.id === "Q-05");
   assert.equal(plannedRow?.state, "planned");
   assert.equal(plannedRow?.checked, false);
@@ -389,7 +391,7 @@ test("generated A–Z report keeps all rows and displays only reviewed verified 
   const z12 = generatedItems.find((item) => item.id === "Z-12");
   assert.equal(z12?.checked, false, "Z-12 stays open until its row-specific acceptance passes");
   assert.equal(z12?.state, "partial", "Z-12 has a named remaining acceptance boundary");
-  assert.equal(validation.verifiedRequirements, 20);
+  assert.equal(validation.verifiedRequirements, 21);
   assert.equal(generated.categories.some((category) => category.items.some((item) => item.id === "F-15")), false);
   assert.match(checklistText, /XRAY\.EXT\.001 \(legacy alias F-15\).*outside the A–Z requirement count and status totals/i);
   const reconciliationRow = generatedItems.find((item) => item.id === "T-13");

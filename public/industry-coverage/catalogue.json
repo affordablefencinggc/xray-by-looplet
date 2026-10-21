@@ -589,12 +589,19 @@
           "id": "D-01",
           "name": "Multi-file and multi-page import",
           "acceptance": "PDFs with different page sizes preserve every original page",
-          "state": "not-assessed",
+          "state": "verified",
           "delivery": "open",
-          "evidence": [],
-          "code": [],
-          "checked": false,
-          "assessmentText": "State: not-assessed (review reset 2026-10-19)."
+          "evidence": [
+            "proof/growth/2026-10-22-d01-multipage-import/steps/D-01.md"
+          ],
+          "code": [
+            "src/studio/documents.ts",
+            "src/studio/store.ts",
+            "src/studio/DocumentPreview.tsx",
+            "src/studio/ProjectPlanSwitcher.tsx"
+          ],
+          "checked": true,
+          "assessmentText": "State: verified (reviewed 2026-10-22, live dev browser on DANIELS; Jev review pending). The fresh review found no defect and made no code change. A synthetic four-page PDF (A3 landscape, A4 portrait, A1 landscape and an A4 page stored with a 90 degree rotation) and a two-page second file (A3 landscape, US Letter) were imported through the real file chooser at desktop 1280x800 and tablet 834x1112; every page was checked from the rendered image for its rendered aspect (within 1%), displayed aspect (within 2%) and the pixel position of its original top-left marker, including the rotated page, after import, after a full reload, after the second file was imported and after switching back to the first file with the Current plan selector. Zero browser errors; 56 captures, all inspected. Code: `src/studio/documents.ts`; `src/studio/store.ts`; `src/studio/DocumentPreview.tsx`; `src/studio/ProjectPlanSwitcher.tsx`. Proof: `proof/growth/2026-10-22-d01-multipage-import/steps/D-01.md`. PDF only; two files and six pages; at tablet width the project sheet rail is hidden and pages are reached with the viewer's own page controls. No production, native or customer-data claim."
         },
         {
           "id": "D-02",
@@ -9557,5 +9564,5 @@
       }
     ]
   },
-  "revision": "14f13460fd7b477e"
+  "revision": "30910c5c9651d6c1"
 }

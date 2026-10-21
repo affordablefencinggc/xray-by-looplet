@@ -1454,3 +1454,12 @@ At the T-09 checkpoint, before D-02 was reassessed, the regenerated A–Z record
 - Limits: the visual part is a vector plan overlay with no raster or scanned-sheet pixel difference; quantities are design values; development browser only, no production, native or hardware claim; the tablet is an 834x1112 viewport; synthetic fixture only; Jev review remains pending and no Jev approval is claimed.
 - Verified app completion moves from 19 / 375 (5.1%) to 20 / 375 (5.3%).
 - Proof commit: `1b01fba8ba77be2047ca1dc9030df3e1eb57f4fc` (the H1 proof/tick commit). The H2 addendum adds `proof/growth/2026-10-22-d15-revision-delta/verify.mjs` and its `verification.log`, which pin both commits.
+
+## 2026-10-22 - D-01 multi-page import proven, 20 to 21 verified
+
+- `D-01 Multi-file and multi-page import` was not-assessed after the 2026-10-19 review reset. This is a fresh row-specific acceptance. No defect was found and no code was changed.
+- Browser proof: a synthetic four-page PDF (A3 landscape, A4 portrait, A1 landscape, A4 stored with a 90 degree rotation, sha256 `ff093258...`) and a two-page second file (A3 landscape, US Letter) imported through the real file chooser at desktop 1280x800 and tablet 834x1112. Each page was checked from the rendered image: rendered aspect within 1% of the original, displayed aspect within 2%, and the original top-left marker at the expected pixel (top-right for the rotated page), after import, after a reload, after the second file and after switching back. Zero browser errors; 56 captures, all inspected as contact sheets.
+- Observation: at tablet width the Project sheets rail and its Open plans button are hidden, so pages are reached with the viewer's own page controls and the second file is opened from the Project dialog.
+- Register: moves `D-01` from not-assessed to checked verified, the state table and reconciliation to 21 verified / 90 partial / 10 not-assessed at 111 / 375 state coverage, `validation.json` is 21, the crosswalk test expects 21 and 10 not-assessed, `public/industry-coverage/*` regenerated. Coverage tests 34/34.
+- Limits: PDF only; two files and six pages; development browser only, no production, native or hardware claim; the tablet is an 834x1112 viewport; synthetic fixture only; Jev review remains pending and no Jev approval is claimed.
+- Verified app completion moves from 20 / 375 (5.3%) to 21 / 375 (5.6%).
