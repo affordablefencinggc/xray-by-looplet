@@ -124,6 +124,13 @@ export const preliminarySchema = z.object({ id: z.string().uuid(), label: z.stri
   source: z.string().trim().min(1).max(1000), notInMeasuredRates: z.literal(true, { message: "Confirm this cost is not already inside a measured rate." }), addedAt: z.string().datetime() }).strict()
   .refine(v => v.kind === "fixed" ? v.amount !== undefined : v.weeklyRate !== undefined && v.weeks !== undefined, "A fixed item needs an amount; a time-related item needs a weekly rate and weeks.")
   .refine(v => v.taxBasis !== "exclusive" || v.taxPercent !== null, "A tax-excluded item needs its tax percentage.");
+/** E-11: a tender alternate or option: extra priced lines and omitted base lines, evaluated in memory, never written into the worksheet. */
+const scenarioDecisionSchema = z.object({ decision: z.enum(["accepted", "rejected"]), decidedBy: z.string().trim().min(1).max(200), source: z.string().trim().min(1).max(1000), at: z.string().datetime() }).strict();
+export const scenarioSchema = z.object({ id: z.string().uuid(), name: z.string().trim().min(1).max(120), kind: z.enum(["alternate", "option"]),
+  reason: z.string().trim().min(1).max(1000), source: z.string().trim().min(1).max(1000),
+  adds: z.array(z.object({ bookId: z.string().uuid(), bookRevision: z.number().int().positive(), sourceLine: z.number().int().positive(),
+    quantity: z.string().regex(/^\d{1,10}(?:\.\d{1,6})?$/).refine(v => Number(v) <= 1e9 && Number(v) > 0) }).strict()).max(200),
+  omits: z.array(z.string().uuid()).max(200), createdAt: z.string().datetime(), decision: scenarioDecisionSchema.optional() }).strict();
 export const priceBookLibrarySchema = z.object({
   schema: z.literal("xray.price-books/v1"), jobId: z.string().min(1).max(200), revision: z.number().int().nonnegative(),
   books: z.array(z.object({ id: z.string().uuid(), name: z.string().trim().min(1).max(120), archived: z.boolean(),
@@ -139,6 +146,7 @@ export const priceBookLibrarySchema = z.object({
   comparisons: z.array(supplierComparisonSchema).max(50).optional(),
   costControl: z.array(costEventSchema).max(5000).optional(),
   preliminaries: z.array(preliminarySchema).max(200).optional(),
+  scenarios: z.array(scenarioSchema).max(100).optional(),
   bomNoRates: z.array(bomNoRateSchema).max(500).optional(),
   fencingStockRules: fencingStockRulesSchema.optional(),
   issuedQuotes: z.array(issuedQuoteSchema).max(100).optional(),
@@ -164,6 +172,9 @@ export const priceBookLibrarySchema = z.object({
   if (new Set(issues.map(q => q.issue.id)).size !== issues.length || new Set(issues.map(q => q.reference.toLowerCase())).size !== issues.length)
     ctx.addIssue({ code: "custom", message: "Each issued quote needs its own identity and reference. Use a new reference for a revision." });
   if (new Set((v.preliminaries ?? []).map(p => p.id)).size !== (v.preliminaries ?? []).length) ctx.addIssue({ code: "custom", message: "Duplicate preliminary item identity." });
+  for (const scenario of v.scenarios ?? []) for (const add of scenario.adds) if (!rateExists(add.bookId, add.bookRevision, add.sourceLine))
+    ctx.addIssue({ code: "custom", message: `Scenario ${scenario.name} references a missing source rate.` });
+  if (new Set((v.scenarios ?? []).map(sc => sc.id)).size !== (v.scenarios ?? []).length) ctx.addIssue({ code: "custom", message: "Duplicate scenario identity." });
   const proposed = new Map<string, string>(), decided = new Set<string>();
   for (const event of v.costControl ?? []) {
     const quote = issues.find(q => q.issue.id === event.quoteId);
@@ -230,6 +241,12 @@ export function persistPriceBooks(storage: StoragePort, session: PriceBookSessio
   const originalEvents = session.value.costControl ?? [];
   if (JSON.stringify((parsed.costControl ?? []).slice(0, originalEvents.length)) !== JSON.stringify(originalEvents))
     throw Error("Cost-control history cannot be removed or overwritten. Add a new event instead.");
+  const withoutDecision = (sc: unknown) => JSON.stringify({ ...(sc as object), decision: undefined });
+  for (const original of session.value.scenarios ?? []) {
+    const next = (parsed.scenarios ?? []).find(sc => sc.id === original.id);
+    if (original.decision ? JSON.stringify(next) !== JSON.stringify(original) : next && JSON.stringify(next) !== JSON.stringify(original) && withoutDecision(next) !== withoutDecision(original))
+      throw Error("A decided scenario cannot be removed or changed. Add a new scenario instead.");
+  }
   if (storage.getItem(priceBookKey(parsed.jobId)) !== session.raw) throw Error("Price books changed in another window. Reload before saving; this import has not been applied.");
   const key = priceBookKey(parsed.jobId);
   storage.setItem(key, raw);
