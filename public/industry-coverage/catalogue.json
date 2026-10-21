@@ -802,10 +802,10 @@
           "delivery": "open",
           "evidence": [],
           "code": [
-            "src/studio/priceWorkbook.ts"
+            "src/studio/pricing/priceWorkbook.ts"
           ],
           "checked": false,
-          "assessmentText": "State: partial (assessed 2026-09-10). Verified in the 2026-09-07 acceptance addendum in this file for bounded XLSX and CSV preview with no spreadsheet formula execution: a mapped formula is refused despite a cached value, malformed input is preserved, and reload passes in the declared browser and Windows scenarios (`src/studio/priceWorkbook.ts`). Remaining: a 2 MiB source and 20 MiB expanded archive limit, no XLS, XLSM or encrypted files, and the rates used were QA fixtures rather than supplier quotations. [section 03]"
+          "assessmentText": "State: partial (assessed 2026-09-10). Verified in the 2026-09-07 acceptance addendum in this file for bounded XLSX and CSV preview with no spreadsheet formula execution: a mapped formula is refused despite a cached value, malformed input is preserved, and reload passes in the declared browser and Windows scenarios (`src/studio/pricing/priceWorkbook.ts`). Remaining: a 2 MiB source and 20 MiB expanded archive limit, no XLS, XLSM or encrypted files, and the rates used were QA fixtures rather than supplier quotations. [section 03]"
         },
         {
           "id": "E-02",
@@ -815,10 +815,10 @@
           "delivery": "open",
           "evidence": [],
           "code": [
-            "src/studio/priceBooks.ts"
+            "src/studio/pricing/priceBooks.ts"
           ],
           "checked": false,
-          "assessmentText": "State: partial (assessed 2026-09-10). Verified in the 2026-09-07 acceptance addendum in this file for worksheet and heading selection and SKU, description, unit and rate mapping with row and cell errors, where explicit review precedes saving and the source hash, selected worksheet and physical rows survive reload (`src/studio/priceBooks.ts`). Remaining: no inferred currency or unit conversion, and the original workbook bytes are not embedded in backups. [section 03]"
+          "assessmentText": "State: partial (assessed 2026-09-10). Verified in the 2026-09-07 acceptance addendum in this file for worksheet and heading selection and SKU, description, unit and rate mapping with row and cell errors, where explicit review precedes saving and the source hash, selected worksheet and physical rows survive reload (`src/studio/pricing/priceBooks.ts`). Remaining: no inferred currency or unit conversion, and the original workbook bytes are not embedded in backups. [section 03]"
         },
         {
           "id": "E-03",
@@ -847,10 +847,10 @@
           "delivery": "open",
           "evidence": [],
           "code": [
-            "src/studio/priceBooks.ts"
+            "src/studio/pricing/priceBooks.ts"
           ],
           "checked": false,
-          "assessmentText": "State: partial (assessed 2026-09-10). Currency is ISO-4217 validated and totals are grouped by currency, tax basis and decimal places and summed in integer minor units, so mixed currencies never silently total, and an effective date and tax basis are carried per book (`src/studio/priceBooks.ts`). Remaining: there is no reviewed conversion path, so mixed currencies are separated rather than converted. [section 03]"
+          "assessmentText": "State: partial (assessed 2026-09-10). Currency is ISO-4217 validated and totals are grouped by currency, tax basis and decimal places and summed in integer minor units, so mixed currencies never silently total, and an effective date and tax basis are carried per book (`src/studio/pricing/priceBooks.ts`). Remaining: there is no reviewed conversion path, so mixed currencies are separated rather than converted. [section 03]"
         },
         {
           "id": "E-05",
@@ -1513,7 +1513,7 @@
           "delivery": "open",
           "evidence": [],
           "code": [
-            "src/cad.rs"
+            "src-tauri/src/cad.rs"
           ],
           "checked": false,
           "assessmentText": "State: partial (assessed 2026-09-10). DWG import and export run through a bundled ACadSharp engine with magic-byte validation, a 16 MB cap, cancellation and round-trip verification, and an independent readback verified a 431-entity two-level fixture (`src-tauri/src/cad.rs`). Remaining: Windows desktop only, other platforms return an explicit unavailable result, and the installed-app path is unverified. — moved to POST-V1-BACKLOG (v1 scope freeze 2026-09-24)."
@@ -1598,10 +1598,10 @@
           "delivery": "open",
           "evidence": [],
           "code": [
-            "src/studio/priceBooks.ts"
+            "src/studio/pricing/priceBooks.ts"
           ],
           "checked": false,
-          "assessmentText": "State: partial (assessed 2026-09-10). CSV export escapes cells that begin with a formula character so a spreadsheet cannot execute them, and import refuses mapped formulas even when a cached value is present (`src/studio/priceBooks.ts`, `priceWorkbook.ts`; asserted by test). Remaining: column typing on export is not declared, and XLSX is read-only. — moved to POST-V1-BACKLOG (v1 scope freeze 2026-09-24)."
+          "assessmentText": "State: partial (assessed 2026-09-10). CSV export escapes cells that begin with a formula character so a spreadsheet cannot execute them, and import refuses mapped formulas even when a cached value is present (`src/studio/pricing/priceBooks.ts`, `priceWorkbook.ts`; asserted by test). Remaining: column typing on export is not declared, and XLSX is read-only. — moved to POST-V1-BACKLOG (v1 scope freeze 2026-09-24)."
         },
         {
           "id": "I-10",
@@ -1612,7 +1612,7 @@
           "evidence": [],
           "code": [
             "src/studio/backupRestorePreflight.ts",
-            "src/cad.rs"
+            "src-tauri/src/cad.rs"
           ],
           "checked": false,
           "assessmentText": "State: partial (assessed 2026-09-10). Missing dependencies are reported rather than silently ignored: backup restore preflight validates originals and reports missing or corrupt assets before any destination read, and the native CAD bridge reports an absent engine as unavailable (`src/studio/backupRestorePreflight.ts`, `src-tauri/src/cad.rs`). Remaining: there is no general external-reference manager for linked drawings. — moved to POST-V1-BACKLOG (v1 scope freeze 2026-09-24)."
@@ -1647,7 +1647,7 @@
           "delivery": "open",
           "evidence": [],
           "code": [
-            "src/cad.rs"
+            "src-tauri/src/cad.rs"
           ],
           "checked": false,
           "assessmentText": "State: partial (assessed 2026-09-10). A cancelled or invalid import leaves the project unchanged: the CAD bridge supports cancellation tokens, a malformed workbook preserves prior state, and an edited DXF refuses to restore a stale embedded design rather than partially applying it (`src-tauri/src/cad.rs`, `priceWorkbook.ts`, `exchange.ts`). Remaining: there is no import preview step before commit for every format. — moved to POST-V1-BACKLOG (v1 scope freeze 2026-09-24)."
@@ -2720,10 +2720,10 @@
           "delivery": "open",
           "evidence": [],
           "code": [
-            "src/studio/priceBooks.ts"
+            "src/studio/pricing/priceBooks.ts"
           ],
           "checked": false,
-          "assessmentText": "State: partial (assessed 2026-09-10). Price basis is explicit where rates exist: tax basis, tax percentage, currency, decimals, effective date and supplier are recorded per price book and never inferred (`src/studio/priceBooks.ts`). Remaining: pack size, stock and delivery conditions are not modelled, and no researched price carries a basis because research cannot run. [section 05]"
+          "assessmentText": "State: partial (assessed 2026-09-10). Price basis is explicit where rates exist: tax basis, tax percentage, currency, decimals, effective date and supplier are recorded per price book and never inferred (`src/studio/pricing/priceBooks.ts`). Remaining: pack size, stock and delivery conditions are not modelled, and no researched price carries a basis because research cannot run. [section 05]"
         },
         {
           "id": "P-06",
@@ -2988,10 +2988,10 @@
           "evidence": [],
           "code": [
             "src/studio/persistence.test.ts",
-            "src/studio/priceBooks.ts"
+            "src/studio/pricing/priceBooks.ts"
           ],
           "checked": false,
-          "assessmentText": "State: partial (assessed 2026-09-10). Adversarial regressions are executed rather than described: an unsupported schema preserves the original bytes, stale writers are refused, cancelled requests discard late responses, a tampered DXF refuses stale restore, and spreadsheet formulas are never executed on import (`src/studio/persistence.test.ts`, `architect.test.ts`, `src/studio/priceBooks.ts`). Remaining: coverage is per slice rather than a standing adversarial suite over every store. [section 06]"
+          "assessmentText": "State: partial (assessed 2026-09-10). Adversarial regressions are executed rather than described: an unsupported schema preserves the original bytes, stale writers are refused, cancelled requests discard late responses, a tampered DXF refuses stale restore, and spreadsheet formulas are never executed on import (`src/studio/persistence.test.ts`, `architect.test.ts`, `src/studio/pricing/priceBooks.ts`). Remaining: coverage is per slice rather than a standing adversarial suite over every store. [section 06]"
         },
         {
           "id": "Q-13",
@@ -3038,12 +3038,12 @@
           "state": "partial",
           "delivery": "open",
           "evidence": [
-            "proof/growth/2026-09-08-07-walkthrough-release/index.html",
-            "proof/growth/2026-09-08-09-walkthrough-polish/index.html"
+            "proof/growth/2026-09-08-06-navigation-check/index.html",
+            "proof/growth/2026-09-08-walk-boundaries/architect-acceptance.md"
           ],
           "code": [],
           "checked": false,
-          "assessmentText": "State: partial. Navigation milestone verified 2026-09-08; full row remains open. Code/proof: [Stage07 scoped results, source diff and executed evidence](proof/growth/2026-09-08-07-walkthrough-release/index.html). Latest bounded milestone: [Stage09 clean plans, boundaries, body reach and release evidence](proof/growth/2026-09-08-09-walkthrough-polish/index.html); full row stays open. [section 02]"
+          "assessmentText": "State: partial. Navigation milestone verified 2026-09-08; full row remains open. Code/proof: [navigation milestone check](proof/growth/2026-09-08-06-navigation-check/index.html). Latest bounded milestone: [walk boundaries acceptance](proof/growth/2026-09-08-walk-boundaries/architect-acceptance.md); full row stays open. [section 02]"
         },
         {
           "id": "R-02",
@@ -3052,12 +3052,12 @@
           "state": "partial",
           "delivery": "open",
           "evidence": [
-            "proof/growth/2026-09-08-07-walkthrough-release/index.html",
-            "proof/growth/2026-09-08-09-walkthrough-polish/index.html"
+            "proof/growth/2026-09-08-06-navigation-check/index.html",
+            "proof/growth/2026-09-08-walk-boundaries/architect-acceptance.md"
           ],
           "code": [],
           "checked": false,
-          "assessmentText": "State: partial. Navigation milestone verified 2026-09-08; full row remains open. Code/proof: [Stage07 scoped results, source diff and executed evidence](proof/growth/2026-09-08-07-walkthrough-release/index.html). Latest bounded milestone: [Stage09 clean plans, boundaries, body reach and release evidence](proof/growth/2026-09-08-09-walkthrough-polish/index.html); full row stays open. [section 02]"
+          "assessmentText": "State: partial. Navigation milestone verified 2026-09-08; full row remains open. Code/proof: [navigation milestone check](proof/growth/2026-09-08-06-navigation-check/index.html). Latest bounded milestone: [walk boundaries acceptance](proof/growth/2026-09-08-walk-boundaries/architect-acceptance.md); full row stays open. [section 02]"
         },
         {
           "id": "R-03",
@@ -3654,12 +3654,12 @@
           "state": "partial",
           "delivery": "open",
           "evidence": [
-            "proof/growth/2026-09-08-07-walkthrough-release/index.html",
-            "proof/growth/2026-09-08-09-walkthrough-polish/index.html"
+            "proof/growth/2026-09-08-06-navigation-check/index.html",
+            "proof/growth/2026-09-08-walk-boundaries/architect-acceptance.md"
           ],
           "code": [],
           "checked": false,
-          "assessmentText": "State: partial. Navigation milestone verified 2026-09-08; full row remains open. Code/proof: [Stage07 scoped results, source diff and executed evidence](proof/growth/2026-09-08-07-walkthrough-release/index.html). Latest bounded milestone: [Stage09 clean plans, boundaries, body reach and release evidence](proof/growth/2026-09-08-09-walkthrough-polish/index.html); full row stays open. [section 03]"
+          "assessmentText": "State: partial. Navigation milestone verified 2026-09-08; full row remains open. Code/proof: [navigation milestone check](proof/growth/2026-09-08-06-navigation-check/index.html). Latest bounded milestone: [walk boundaries acceptance](proof/growth/2026-09-08-walk-boundaries/architect-acceptance.md); full row stays open. [section 03]"
         },
         {
           "id": "U-03",
@@ -3696,12 +3696,12 @@
           "state": "partial",
           "delivery": "open",
           "evidence": [
-            "proof/growth/2026-09-08-07-walkthrough-release/index.html",
-            "proof/growth/2026-09-08-09-walkthrough-polish/index.html"
+            "proof/growth/2026-09-08-06-navigation-check/index.html",
+            "proof/growth/2026-09-08-walk-boundaries/architect-acceptance.md"
           ],
           "code": [],
           "checked": false,
-          "assessmentText": "State: partial. Navigation milestone verified 2026-09-08; full row remains open. Code/proof: [Stage07 scoped results, source diff and executed evidence](proof/growth/2026-09-08-07-walkthrough-release/index.html). Latest bounded milestone: [Stage09 clean plans, boundaries, body reach and release evidence](proof/growth/2026-09-08-09-walkthrough-polish/index.html); full row stays open. [section 03]"
+          "assessmentText": "State: partial. Navigation milestone verified 2026-09-08; full row remains open. Code/proof: [navigation milestone check](proof/growth/2026-09-08-06-navigation-check/index.html). Latest bounded milestone: [walk boundaries acceptance](proof/growth/2026-09-08-walk-boundaries/architect-acceptance.md); full row stays open. [section 03]"
         },
         {
           "id": "U-06",
@@ -3710,12 +3710,12 @@
           "state": "partial",
           "delivery": "open",
           "evidence": [
-            "proof/growth/2026-09-08-07-walkthrough-release/index.html",
-            "proof/growth/2026-09-08-09-walkthrough-polish/index.html"
+            "proof/growth/2026-09-08-06-navigation-check/index.html",
+            "proof/growth/2026-09-08-walk-boundaries/architect-acceptance.md"
           ],
           "code": [],
           "checked": false,
-          "assessmentText": "State: partial. Navigation milestone verified 2026-09-08; full row remains open. Code/proof: [Stage07 scoped results, source diff and executed evidence](proof/growth/2026-09-08-07-walkthrough-release/index.html). Latest bounded milestone: [Stage09 clean plans, boundaries, body reach and release evidence](proof/growth/2026-09-08-09-walkthrough-polish/index.html); full row stays open. [section 03]"
+          "assessmentText": "State: partial. Navigation milestone verified 2026-09-08; full row remains open. Code/proof: [navigation milestone check](proof/growth/2026-09-08-06-navigation-check/index.html). Latest bounded milestone: [walk boundaries acceptance](proof/growth/2026-09-08-walk-boundaries/architect-acceptance.md); full row stays open. [section 03]"
         },
         {
           "id": "U-07",
@@ -3749,12 +3749,12 @@
           "state": "partial",
           "delivery": "open",
           "evidence": [
-            "proof/growth/2026-09-08-07-walkthrough-release/index.html",
-            "proof/growth/2026-09-08-09-walkthrough-polish/index.html"
+            "proof/growth/2026-09-08-06-navigation-check/index.html",
+            "proof/growth/2026-09-08-walk-boundaries/architect-acceptance.md"
           ],
           "code": [],
           "checked": false,
-          "assessmentText": "State: partial. Navigation milestone verified 2026-09-08; full row remains open. Code/proof: [Stage07 scoped results, source diff and executed evidence](proof/growth/2026-09-08-07-walkthrough-release/index.html). Latest bounded milestone: [Stage09 clean plans, boundaries, body reach and release evidence](proof/growth/2026-09-08-09-walkthrough-polish/index.html); full row stays open. [section 03]"
+          "assessmentText": "State: partial. Navigation milestone verified 2026-09-08; full row remains open. Code/proof: [navigation milestone check](proof/growth/2026-09-08-06-navigation-check/index.html). Latest bounded milestone: [walk boundaries acceptance](proof/growth/2026-09-08-walk-boundaries/architect-acceptance.md); full row stays open. [section 03]"
         },
         {
           "id": "U-10",
@@ -4528,11 +4528,11 @@
           "state": "partial",
           "delivery": "open",
           "evidence": [
-            "proof/growth/2026-09-09-az5-release/verification.md"
+            "proof/growth/2026-09-09-az5-release/pipeline.log"
           ],
           "code": [],
           "checked": false,
-          "assessmentText": "State: partial (assessed 2026-09-10). Release stages freeze the source, count the collected files, record executable and installer digests, inject and verify a build identity and check for source drift after quality assurance (proof/growth/2026-09-09-az5-release/verification.md; LATEST-VERIFIED-BUILD.md). Remaining: builds run from an uncommitted working tree, so a commit and dirty-diff record is not part of the identity. [section 06]"
+          "assessmentText": "State: partial (assessed 2026-09-10). Release stages freeze the source, count the collected files, record executable and installer digests, inject and verify a build identity and check for source drift after quality assurance (proof/growth/2026-09-09-az5-release/pipeline.log; LATEST-VERIFIED-BUILD.md). Remaining: builds run from an uncommitted working tree, so a commit and dirty-diff record is not part of the identity. [section 06]"
         },
         {
           "id": "Z-02",
@@ -9534,5 +9534,5 @@
       }
     ]
   },
-  "revision": "ef72b5ef1094ad19"
+  "revision": "0c4929247433d9de"
 }

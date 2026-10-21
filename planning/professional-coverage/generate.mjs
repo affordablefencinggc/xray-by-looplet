@@ -4,6 +4,7 @@ import { resolve } from 'node:path';
 import { categories, sources, researchedAt } from './catalogue.mjs';
 import { industries, initialFindings as originalFindings, workingDay } from './industries.mjs';
 import { readAssessment } from './assessment.mjs';
+import { assertTraceable } from './evidence-paths.mjs';
 import { auditCrosswalk, auditReferenceIndex, validateAuditCrosswalk } from './audit-crosswalk.mjs';
 import { xrayExtensions } from './extensions.mjs';
 import { industryWorkflowRegistry } from '../industry-work/workflows.mjs';
@@ -26,9 +27,9 @@ const sourceIds=new Set(sources.map(s=>s[0]));
 if(categories.some(c=>c.benchmarks.some(s=>!sourceIds.has(s))))throw Error('Unknown benchmark');
 // No manual ticking in the generated report. Acceptance is an evidence-bearing source change.
 // Preserve older recorded states without inventing checkmarks. Every actual tick requires paths.
+if(reviewed)assertTraceable(root, reviewed.rows);
 for(const i of items) if(i.checked) {
   if(!i.code.length||!i.evidence.length)throw Error(`${i.id}: missing code or proof`);
-  for(const p of [...i.code,...i.evidence])if(!existsSync(resolve(root,p)))throw Error(`${i.id}: missing ${p}`);
 }
 const data={schema:'xray-professional-coverage/v1',researchedAt,scope:'Living requirements catalogue, not a parity or readiness claim',categories,industries,extensions:xrayExtensions,workingDay,initialFindings,sources,auditAlignment:{schema:'xray-audit-az-alignment/v1',meaning:'Scope mapping only; a mapped requirement is not evidence that an audit finding is implemented.',referenceIdMeaning:'List entries use their section and item position; L13 identifies a separately locked lifecycle paragraph because the source audit has no stable IDs.',summary:auditValidation,findings:auditCrosswalk,references:auditReferenceIndex}};
 const catalogueRevision=createHash('sha256').update(JSON.stringify(data)).digest('hex').slice(0,16);
