@@ -1,0 +1,632 @@
+# Plumbing draft engine suites, including the worksheet
+$ node --experimental-strip-types --test --test-reporter=tap src/studio/industries/plumbing/*.test.ts
+
+TAP version 13
+# Subtest: the panel renders every plumbing section and names itself as a draft
+ok 1 - the panel renders every plumbing section and names itself as a draft
+  ---
+  duration_ms: 17.0966
+  type: 'test'
+  ...
+# Subtest: a disabled panel cannot be edited
+ok 2 - a disabled panel cannot be edited
+  ---
+  duration_ms: 3.4562
+  type: 'test'
+  ...
+# Subtest: the panel reports no result until the user calculates, and the result is gone again after an edit
+ok 3 - the panel reports no result until the user calculates, and the result is gone again after an edit
+  ---
+  duration_ms: 40.079
+  type: 'test'
+  ...
+# Subtest: a panel with no source revision cannot bind
+ok 4 - a panel with no source revision cannot bind
+  ---
+  duration_ms: 30.436
+  type: 'test'
+  ...
+# Subtest: the result shows the arithmetic and shows unknown rather than zero
+ok 5 - the result shows the arithmetic and shows unknown rather than zero
+  ---
+  duration_ms: 18.7656
+  type: 'test'
+  ...
+# Subtest: the result names every issue the engines report
+ok 6 - the result names every issue the engines report
+  ---
+  duration_ms: 7.3935
+  type: 'test'
+  ...
+# Subtest: the panel reads no project store of its own
+ok 7 - the panel reads no project store of its own
+  ---
+  duration_ms: 0.6587
+  type: 'test'
+  ...
+# Subtest: a run reports its fall, its gradient as 1 in N and its standing against the minimum gradient
+ok 8 - a run reports its fall, its gradient as 1 in N and its standing against the minimum gradient
+  ---
+  duration_ms: 9.3349
+  type: 'test'
+  ...
+# Subtest: a schedule with no issues reports every run within the limits
+ok 9 - a schedule with no issues reports every run within the limits
+  ---
+  duration_ms: 0.5318
+  type: 'test'
+  ...
+# Subtest: a fall exactly at the minimum gradient is within it
+ok 10 - a fall exactly at the minimum gradient is within it
+  ---
+  duration_ms: 0.2331
+  type: 'test'
+  ...
+# Subtest: a run with a shallower gradient than the minimum is reported
+ok 11 - a run with a shallower gradient than the minimum is reported
+  ---
+  duration_ms: 0.4005
+  type: 'test'
+  ...
+# Subtest: an uphill run is reported
+ok 12 - an uphill run is reported
+  ---
+  duration_ms: 0.2653
+  type: 'test'
+  ...
+# Subtest: a run with no fall is reported
+ok 13 - a run with no fall is reported
+  ---
+  duration_ms: 0.2525
+  type: 'test'
+  ...
+# Subtest: a junction where the downstream start invert is above the upstream end invert is reported
+ok 14 - a junction where the downstream start invert is above the upstream end invert is reported
+  ---
+  duration_ms: 0.3116
+  type: 'test'
+  ...
+# Subtest: the junction drop is reported for a correct connection
+ok 15 - the junction drop is reported for a correct connection
+  ---
+  duration_ms: 0.3185
+  type: 'test'
+  ...
+# Subtest: an unknown upstream run is reported
+ok 16 - an unknown upstream run is reported
+  ---
+  duration_ms: 0.6484
+  type: 'test'
+  ...
+# Subtest: a duplicated run id is reported and counted once
+ok 17 - a duplicated run id is reported and counted once
+  ---
+  duration_ms: 0.4512
+  type: 'test'
+  ...
+# Subtest: zero, negative, over-cap and non-finite operands are rejected
+ok 18 - zero, negative, over-cap and non-finite operands are rejected
+  ---
+  duration_ms: 1.7582
+  type: 'test'
+  ...
+# Subtest: an operand without a source reference is rejected, as are extra keys and empty schedules
+ok 19 - an operand without a source reference is rejected, as are extra keys and empty schedules
+  ---
+  duration_ms: 0.7296
+  type: 'test'
+  ...
+# Subtest: the input is not mutated
+ok 20 - the input is not mutated
+  ---
+  duration_ms: 0.252
+  type: 'test'
+  ...
+# Subtest: a fixture schedule sums loading units and demand per branch and per riser
+ok 21 - a fixture schedule sums loading units and demand per branch and per riser
+  ---
+  duration_ms: 7.3644
+  type: 'test'
+  ...
+# Subtest: demand applies each supplied simultaneous-demand factor
+ok 22 - demand applies each supplied simultaneous-demand factor
+  ---
+  duration_ms: 0.4989
+  type: 'test'
+  ...
+# Subtest: a missing demand factor leaves demand unknown, never zero
+ok 23 - a missing demand factor leaves demand unknown, never zero
+  ---
+  duration_ms: 0.2944
+  type: 'test'
+  ...
+# Subtest: a missing factor stays unknown even when a later fixture has a factor
+ok 24 - a missing factor stays unknown even when a later fixture has a factor
+  ---
+  duration_ms: 0.2331
+  type: 'test'
+  ...
+# Subtest: an unknown factor on one branch does not hide another branch's demand
+ok 25 - an unknown factor on one branch does not hide another branch's demand
+  ---
+  duration_ms: 0.2805
+  type: 'test'
+  ...
+# Subtest: a branch and a riser that span each other report both sides
+ok 26 - a branch and a riser that span each other report both sides
+  ---
+  duration_ms: 0.2757
+  type: 'test'
+  ...
+# Subtest: declared branch totals reconcile or are reported
+ok 27 - declared branch totals reconcile or are reported
+  ---
+  duration_ms: 2.0256
+  type: 'test'
+  ...
+# Subtest: a repeated declared branch total is reported once
+ok 28 - a repeated declared branch total is reported once
+  ---
+  duration_ms: 0.3846
+  type: 'test'
+  ...
+# Subtest: a duplicated fixture id is counted once and reported
+ok 29 - a duplicated fixture id is counted once and reported
+  ---
+  duration_ms: 0.3655
+  type: 'test'
+  ...
+# Subtest: zero, negative, over-cap and non-finite operands are rejected
+ok 30 - zero, negative, over-cap and non-finite operands are rejected
+  ---
+  duration_ms: 1.7299
+  type: 'test'
+  ...
+# Subtest: an operand without a source reference is rejected, as are extra keys and empty fixture lists
+ok 31 - an operand without a source reference is rejected, as are extra keys and empty fixture lists
+  ---
+  duration_ms: 0.7412
+  type: 'test'
+  ...
+# Subtest: the input is not mutated
+ok 32 - the input is not mutated
+  ---
+  duration_ms: 0.2368
+  type: 'test'
+  ...
+# Subtest: a gas service reports demand, velocity and the pressure at each appliance
+ok 33 - a gas service reports demand, velocity and the pressure at each appliance
+  ---
+  duration_ms: 44.4593
+  type: 'test'
+  ...
+# Subtest: the demand and velocity formulas state the units they use
+ok 34 - the demand and velocity formulas state the units they use
+  ---
+  duration_ms: 1.438
+  type: 'test'
+  ...
+# Subtest: an appliance rated for a different gas type is reported
+ok 35 - an appliance rated for a different gas type is reported
+  ---
+  duration_ms: 6.7982
+  type: 'test'
+  ...
+# Subtest: an appliance on a branch that is not declared is reported and joins no branch
+ok 36 - an appliance on a branch that is not declared is reported and joins no branch
+  ---
+  duration_ms: 0.7284
+  type: 'test'
+  ...
+# Subtest: a demand above the declared service capacity is reported
+ok 37 - a demand above the declared service capacity is reported
+  ---
+  duration_ms: 0.4919
+  type: 'test'
+  ...
+# Subtest: no declared service capacity leaves the capacity verdict unknown, never true
+ok 38 - no declared service capacity leaves the capacity verdict unknown, never true
+  ---
+  duration_ms: 0.4223
+  type: 'test'
+  ...
+# Subtest: a missing fitting equivalent length leaves the branch pressure unknown, never zero
+ok 39 - a missing fitting equivalent length leaves the branch pressure unknown, never zero
+  ---
+  duration_ms: 41.4505
+  type: 'test'
+  ...
+# Subtest: a branch velocity over the supplied limit is reported
+ok 40 - a branch velocity over the supplied limit is reported
+  ---
+  duration_ms: 1.8877
+  type: 'test'
+  ...
+# Subtest: a velocity exactly at the supplied limit is within it
+ok 41 - a velocity exactly at the supplied limit is within it
+  ---
+  duration_ms: 0.7102
+  type: 'test'
+  ...
+# Subtest: a pressure exactly at the appliance minimum is within it
+ok 42 - a pressure exactly at the appliance minimum is within it
+  ---
+  duration_ms: 0.5584
+  type: 'test'
+  ...
+# Subtest: an appliance below its minimum inlet pressure is reported
+ok 43 - an appliance below its minimum inlet pressure is reported
+  ---
+  duration_ms: 0.3541
+  type: 'test'
+  ...
+# Subtest: a duplicated appliance id is counted once and reported
+ok 44 - a duplicated appliance id is counted once and reported
+  ---
+  duration_ms: 0.3564
+  type: 'test'
+  ...
+# Subtest: a duplicated branch id is reported and the first branch is used
+ok 45 - a duplicated branch id is reported and the first branch is used
+  ---
+  duration_ms: 0.3348
+  type: 'test'
+  ...
+# Subtest: a declared branch with no appliances carries no demand
+ok 46 - a declared branch with no appliances carries no demand
+  ---
+  duration_ms: 0.1877
+  type: 'test'
+  ...
+# Subtest: zero, negative, over-cap and non-finite operands are rejected
+ok 47 - zero, negative, over-cap and non-finite operands are rejected
+  ---
+  duration_ms: 2.4094
+  type: 'test'
+  ...
+# Subtest: an operand without a source reference is rejected, as are extra keys and empty lists
+ok 48 - an operand without a source reference is rejected, as are extra keys and empty lists
+  ---
+  duration_ms: 1.1235
+  type: 'test'
+  ...
+# Subtest: the input is not mutated
+ok 49 - the input is not mutated
+  ---
+  duration_ms: 0.2275
+  type: 'test'
+  ...
+# Subtest: a connected network is one component with no issues and stays draft
+ok 50 - a connected network is one component with no issues and stays draft
+  ---
+  duration_ms: 5.1885
+  type: 'test'
+  ...
+# Subtest: a repeated node id is reported and the first occurrence defines the node
+ok 51 - a repeated node id is reported and the first occurrence defines the node
+  ---
+  duration_ms: 0.5493
+  type: 'test'
+  ...
+# Subtest: a repeated pipe id is reported and the first occurrence defines the pipe
+ok 52 - a repeated pipe id is reported and the first occurrence defines the pipe
+  ---
+  duration_ms: 0.2801
+  type: 'test'
+  ...
+# Subtest: a pipe naming a node that is not declared is reported and creates no node
+ok 53 - a pipe naming a node that is not declared is reported and creates no node
+  ---
+  duration_ms: 0.3324
+  type: 'test'
+  ...
+# Subtest: a pipe whose two ends are the same node is reported as a self loop
+ok 54 - a pipe whose two ends are the same node is reported as a self loop
+  ---
+  duration_ms: 0.2712
+  type: 'test'
+  ...
+# Subtest: a network in two components is reported with each component's node ids
+ok 55 - a network in two components is reported with each component's node ids
+  ---
+  duration_ms: 0.309
+  type: 'test'
+  ...
+# Subtest: a node no pipe touches is a component of its own
+ok 56 - a node no pipe touches is a component of its own
+  ---
+  duration_ms: 0.2676
+  type: 'test'
+  ...
+# Subtest: a self loop and a pipe with an unknown end join no two nodes
+ok 57 - a self loop and a pipe with an unknown end join no two nodes
+  ---
+  duration_ms: 0.23
+  type: 'test'
+  ...
+# Subtest: components are ordered by their first node id and their node ids are sorted
+ok 58 - components are ordered by their first node id and their node ids are sorted
+  ---
+  duration_ms: 0.2383
+  type: 'test'
+  ...
+# Subtest: a padded identifier is the same identifier once trimmed
+ok 59 - a padded identifier is the same identifier once trimmed
+  ---
+  duration_ms: 0.3298
+  type: 'test'
+  ...
+# Subtest: empty node and pipe arrays, extra keys and blank identifiers are rejected
+ok 60 - empty node and pipe arrays, extra keys and blank identifiers are rejected
+  ---
+  duration_ms: 2.083
+  type: 'test'
+  ...
+# Subtest: the input is not mutated
+ok 61 - the input is not mutated
+  ---
+  duration_ms: 0.2229
+  type: 'test'
+  ...
+# Subtest: the worked example reports velocity, straight loss and total loss for one run
+ok 62 - the worked example reports velocity, straight loss and total loss for one run
+  ---
+  duration_ms: 5.2048
+  type: 'test'
+  ...
+# Subtest: a velocity exactly at the supplied limit is within it
+ok 63 - a velocity exactly at the supplied limit is within it
+  ---
+  duration_ms: 2.3766
+  type: 'test'
+  ...
+# Subtest: a velocity just over the supplied limit is not within it
+ok 64 - a velocity just over the supplied limit is not within it
+  ---
+  duration_ms: 0.302
+  type: 'test'
+  ...
+# Subtest: a pressure loss exactly at the supplied limit is within it
+ok 65 - a pressure loss exactly at the supplied limit is within it
+  ---
+  duration_ms: 0.2335
+  type: 'test'
+  ...
+# Subtest: a pressure loss over the supplied limit fails the overall result
+ok 66 - a pressure loss over the supplied limit fails the overall result
+  ---
+  duration_ms: 0.2183
+  type: 'test'
+  ...
+# Subtest: one failing run makes the overall result not within limits
+ok 67 - one failing run makes the overall result not within limits
+  ---
+  duration_ms: 0.3065
+  type: 'test'
+  ...
+# Subtest: a missing fitting equivalent length leaves the total loss null and never zero
+ok 68 - a missing fitting equivalent length leaves the total loss null and never zero
+  ---
+  duration_ms: 0.3271
+  type: 'test'
+  ...
+# Subtest: a run with no loss limit reports a null loss verdict
+ok 69 - a run with no loss limit reports a null loss verdict
+  ---
+  duration_ms: 0.3641
+  type: 'test'
+  ...
+# Subtest: a duplicated run id is reported and counted once
+ok 70 - a duplicated run id is reported and counted once
+  ---
+  duration_ms: 2.8683
+  type: 'test'
+  ...
+# Subtest: the formula strings state the units used
+ok 71 - the formula strings state the units used
+  ---
+  duration_ms: 0.4151
+  type: 'test'
+  ...
+# Subtest: zero, negative, over-cap and non-finite operands are rejected
+ok 72 - zero, negative, over-cap and non-finite operands are rejected
+  ---
+  duration_ms: 6.5529
+  type: 'test'
+  ...
+# Subtest: an operand without a source reference is rejected, as are extra keys and empty run lists
+ok 73 - an operand without a source reference is rejected, as are extra keys and empty run lists
+  ---
+  duration_ms: 0.8732
+  type: 'test'
+  ...
+# Subtest: the input is not mutated
+ok 74 - the input is not mutated
+  ---
+  duration_ms: 0.2013
+  type: 'test'
+  ...
+# Subtest: a schedule totals length by material and nominal diameter
+ok 75 - a schedule totals length by material and nominal diameter
+  ---
+  duration_ms: 7.227
+  type: 'test'
+  ...
+# Subtest: fitting counts are taken as entered and summed per group
+ok 76 - fitting counts are taken as entered and summed per group
+  ---
+  duration_ms: 0.7235
+  type: 'test'
+  ...
+# Subtest: order length rounds up to a whole metre, never down
+ok 77 - order length rounds up to a whole metre, never down
+  ---
+  duration_ms: 0.3147
+  type: 'test'
+  ...
+# Subtest: a missing insulation length stays null and is never counted as zero
+ok 78 - a missing insulation length stays null and is never counted as zero
+  ---
+  duration_ms: 0.5462
+  type: 'test'
+  ...
+# Subtest: a group with no insulation supplied anywhere reports null, not zero
+ok 79 - a group with no insulation supplied anywhere reports null, not zero
+  ---
+  duration_ms: 0.6123
+  type: 'test'
+  ...
+# Subtest: a duplicated run id is reported and counted once
+ok 80 - a duplicated run id is reported and counted once
+  ---
+  duration_ms: 0.4505
+  type: 'test'
+  ...
+# Subtest: zero, negative, non-finite and over-cap operands are rejected
+ok 81 - zero, negative, non-finite and over-cap operands are rejected
+  ---
+  duration_ms: 2.3739
+  type: 'test'
+  ...
+# Subtest: an operand without a source reference is rejected, as are extra keys and empty schedules
+ok 82 - an operand without a source reference is rejected, as are extra keys and empty schedules
+  ---
+  duration_ms: 0.9739
+  type: 'test'
+  ...
+# Subtest: the input is not mutated
+ok 83 - the input is not mutated
+  ---
+  duration_ms: 0.5483
+  type: 'test'
+  ...
+# Subtest: every section the user has filled in is calculated
+ok 84 - every section the user has filled in is calculated
+  ---
+  duration_ms: 20.2197
+  type: 'test'
+  ...
+# Subtest: a section with no entries is not calculated at all, so nothing reads as zero
+ok 85 - a section with no entries is not calculated at all, so nothing reads as zero
+  ---
+  duration_ms: 0.4105
+  type: 'test'
+  ...
+# Subtest: a value with no source reference is refused rather than calculated
+ok 86 - a value with no source reference is refused rather than calculated
+  ---
+  duration_ms: 0.8425
+  type: 'test'
+  ...
+# Subtest: a value that is not a positive decimal is refused
+ok 87 - a value that is not a positive decimal is refused
+  ---
+  duration_ms: 1.1246
+  type: 'test'
+  ...
+# Subtest: a reference with no value is refused rather than quietly dropped
+ok 88 - a reference with no value is refused rather than quietly dropped
+  ---
+  duration_ms: 1.9375
+  type: 'test'
+  ...
+# Subtest: an empty optional operand stays not supplied, so the engine reports unknown rather than zero
+ok 89 - an empty optional operand stays not supplied, so the engine reports unknown rather than zero
+  ---
+  duration_ms: 1.3019
+  type: 'test'
+  ...
+# Subtest: an uncalculated worksheet reports nothing
+ok 90 - an uncalculated worksheet reports nothing
+  ---
+  duration_ms: 0.3329
+  type: 'test'
+  ...
+# Subtest: an unbound worksheet still calculates and says so
+ok 91 - an unbound worksheet still calculates and says so
+  ---
+  duration_ms: 1.1173
+  type: 'test'
+  ...
+# Subtest: a current binding is source-derived but still not verified for a quote
+ok 92 - a current binding is source-derived but still not verified for a quote
+  ---
+  duration_ms: 4.2368
+  type: 'test'
+  ...
+# Subtest: a stale binding withholds the result entirely
+ok 93 - a stale binding withholds the result entirely
+  ---
+  duration_ms: 0.5227
+  type: 'test'
+  ...
+# Subtest: a binding is refused when the page, the evidence class or the reference is missing
+ok 94 - a binding is refused when the page, the evidence class or the reference is missing
+  ---
+  duration_ms: 0.3387
+  type: 'test'
+  ...
+# Subtest: the binding draft starts empty and the form rejects unknown keys
+ok 95 - the binding draft starts empty and the form rejects unknown keys
+  ---
+  duration_ms: 1.8587
+  type: 'test'
+  ...
+# Subtest: the form is not mutated and a form error reads as a sentence
+ok 96 - the form is not mutated and a form error reads as a sentence
+  ---
+  duration_ms: 1.1813
+  type: 'test'
+  ...
+# Subtest: a catchment area times the supplied intensity gives the design flow
+ok 97 - a catchment area times the supplied intensity gives the design flow
+  ---
+  duration_ms: 4.3293
+  type: 'test'
+  ...
+# Subtest: catchments discharging to the same outlet are summed
+ok 98 - catchments discharging to the same outlet are summed
+  ---
+  duration_ms: 0.6817
+  type: 'test'
+  ...
+# Subtest: a catchment with no outlet is reported and keeps its flow in the total
+ok 99 - a catchment with no outlet is reported and keeps its flow in the total
+  ---
+  duration_ms: 0.6816
+  type: 'test'
+  ...
+# Subtest: a duplicated catchment id is counted once and reported
+ok 100 - a duplicated catchment id is counted once and reported
+  ---
+  duration_ms: 2.1889
+  type: 'test'
+  ...
+# Subtest: zero, negative, over-cap and non-finite operands are rejected
+ok 101 - zero, negative, over-cap and non-finite operands are rejected
+  ---
+  duration_ms: 1.6126
+  type: 'test'
+  ...
+# Subtest: an operand without a source reference is rejected, as are extra keys and empty catchments
+ok 102 - an operand without a source reference is rejected, as are extra keys and empty catchments
+  ---
+  duration_ms: 2.5486
+  type: 'test'
+  ...
+# Subtest: the input is not mutated
+ok 103 - the input is not mutated
+  ---
+  duration_ms: 0.9755
+  type: 'test'
+  ...
+1..103
+# tests 103
+# suites 0
+# pass 103
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2055.0337
+exit: 0
