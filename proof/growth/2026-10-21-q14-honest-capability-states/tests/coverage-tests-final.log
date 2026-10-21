@@ -1,51 +1,47 @@
 $ git rev-parse HEAD
-267b45af7473d862683cac11a5f73a60892ace79
+e8213238b61cede84b9130d3b5566539dc4f8ee3
 $ git log -1 --format=%s
-feat(q14): add planned capability state and distinct state styling
+proof(q14): verify four distinct capability states
 $ git status --porcelain -- planning/professional-coverage public/industry-coverage PROFESSIONAL-A-Z-CHECKLIST.md
-M PROFESSIONAL-A-Z-CHECKLIST.md
- M planning/professional-coverage/audit-crosswalk.test.mjs
- M public/industry-coverage/catalogue.json
- M public/industry-coverage/index.html
- M public/industry-coverage/requirements.csv
+(clean)
 $ node --test planning/professional-coverage/assessment.test.mjs planning/professional-coverage/audit-crosswalk.test.mjs planning/professional-coverage/audit-reference-lock.test.mjs planning/professional-coverage/public-assets.test.mjs
-started: 2026-10-21T07:42:39.169Z
-finished: 2026-10-21T07:42:39.336Z
+started: 2026-10-21T08:01:08.282Z
+finished: 2026-10-21T08:01:08.442Z
 exit: 0
 
 [stdout]
-PASS report keeps exact reviewed state, tick and evidence references (1.2586ms)
-PASS missing, duplicate, unknown and falsely checked requirements fail closed (0.4637ms)
-PASS an unchecked recorded assessment is never promoted to checked (0.1534ms)
-PASS planned rows are accepted only while unchecked and planning code is collected (0.8448ms)
-PASS audit crosswalk covers every generated audit reference exactly once (1.2714ms)
-PASS every audit note separates direct matches, related scope, and uncovered acceptance (0.4382ms)
-PASS audit references are grouped by their actual acceptance scope (1.6274ms)
-PASS compound findings are not marked direct when their complete acceptance remains uncovered (0.1261ms)
-PASS compound crosswalk links stay related when their whole acceptance remains uncovered (0.1961ms)
-PASS uncovered audit acceptance keeps its missing evidence and construction-stage details explicit (0.1854ms)
-PASS compound audit acceptance remains explicit in each mapped finding (5.2751ms)
-PASS the five positive audit observations are mapped as strengths, not implementation claims (0.1635ms)
-PASS the current catalogue source contains the counts used by the generated A-Z (0.0769ms)
-PASS checklist summary counts match the item-level reviewed states (0.4625ms)
-PASS current checklist reconciliation prose matches assessed states and checked rows (0.3345ms)
-PASS generated crosswalk preserves catalogue requirement IDs and assessment states (0.6314ms)
-PASS document rows without current row-specific evidence stay not-assessed (0.4604ms)
-PASS A-Z requirement and profile IDs stay aligned across JSON, CSV, and HTML (3.0014ms)
-PASS report explains direct, related, and uncovered audit scope separately (0.1255ms)
-PASS generated A-Z report keeps all rows and displays only reviewed verified ticks (0.3485ms)
-PASS normalization stabilizes line endings and Unicode composition without stripping wording (0.4994ms)
-PASS the lock records anchor, position, and hashes without copying audit text (1.1344ms)
-PASS an unchanged audit verifies despite CRLF and harmless spacing differences (0.3759ms)
-PASS edited or reordered acceptance text fails at the affected positions (0.1965ms)
-PASS missing anchors and changed reference ordering fail closed (0.1264ms)
-PASS incomplete or duplicated item positions fail closed (0.2509ms)
-PASS a lifecycle acceptance paragraph is locked separately from the numbered stage list (0.3676ms)
-PASS industry coverage does not publish unreviewed or stale screenshot assets (2.294ms)
-PASS industry coverage describes all catalogue rows without implying blocked items are testable (3.8411ms)
-PASS industry workflow catalogue maps exact IDs to scoped topics, research and proof gates (10.5724ms)
-PASS a mapped cross-industry A-Z link opens its exact row without widening the industry filter (3.7682ms)
-PASS A-Z status summary preserves every assessed row and identifies only explicit Post-V1 deferrals (7.7888ms)
+PASS report keeps exact reviewed state, tick and evidence references (1.0825ms)
+PASS missing, duplicate, unknown and falsely checked requirements fail closed (0.2713ms)
+PASS an unchecked recorded assessment is never promoted to checked (0.0874ms)
+PASS planned rows are accepted only while unchecked and planning code is collected (0.5993ms)
+PASS audit crosswalk covers every generated audit reference exactly once (1.3937ms)
+PASS every audit note separates direct matches, related scope, and uncovered acceptance (0.5006ms)
+PASS audit references are grouped by their actual acceptance scope (1.9276ms)
+PASS compound findings are not marked direct when their complete acceptance remains uncovered (0.1496ms)
+PASS compound crosswalk links stay related when their whole acceptance remains uncovered (0.2327ms)
+PASS uncovered audit acceptance keeps its missing evidence and construction-stage details explicit (0.1935ms)
+PASS compound audit acceptance remains explicit in each mapped finding (5.2725ms)
+PASS the five positive audit observations are mapped as strengths, not implementation claims (0.2308ms)
+PASS the current catalogue source contains the counts used by the generated A-Z (0.0748ms)
+PASS checklist summary counts match the item-level reviewed states (0.4576ms)
+PASS current checklist reconciliation prose matches assessed states and checked rows (0.3484ms)
+PASS generated crosswalk preserves catalogue requirement IDs and assessment states (0.6136ms)
+PASS document rows without current row-specific evidence stay not-assessed (0.4331ms)
+PASS A-Z requirement and profile IDs stay aligned across JSON, CSV, and HTML (3.4158ms)
+PASS report explains direct, related, and uncovered audit scope separately (0.1431ms)
+PASS generated A-Z report keeps all rows and displays only reviewed verified ticks (0.3568ms)
+PASS normalization stabilizes line endings and Unicode composition without stripping wording (0.5678ms)
+PASS the lock records anchor, position, and hashes without copying audit text (1.1825ms)
+PASS an unchanged audit verifies despite CRLF and harmless spacing differences (0.3838ms)
+PASS edited or reordered acceptance text fails at the affected positions (0.1935ms)
+PASS missing anchors and changed reference ordering fail closed (0.1369ms)
+PASS incomplete or duplicated item positions fail closed (0.2507ms)
+PASS a lifecycle acceptance paragraph is locked separately from the numbered stage list (0.3827ms)
+PASS industry coverage does not publish unreviewed or stale screenshot assets (2.3323ms)
+PASS industry coverage describes all catalogue rows without implying blocked items are testable (3.6343ms)
+PASS industry workflow catalogue maps exact IDs to scoped topics, research and proof gates (9.6547ms)
+PASS a mapped cross-industry A-Z link opens its exact row without widening the industry filter (3.4347ms)
+PASS A-Z status summary preserves every assessed row and identifies only explicit Post-V1 deferrals (7.8595ms)
 INFO tests 32
 INFO suites 0
 INFO pass 32
@@ -53,7 +49,7 @@ INFO fail 0
 INFO cancelled 0
 INFO skipped 0
 INFO todo 0
-INFO duration_ms 124.5572
+INFO duration_ms 120.6102
 [stderr]
 
 

@@ -7,6 +7,7 @@ import { resolve } from "node:path";
 const packageDir = import.meta.dirname;
 const repoRoot = resolve(packageDir, "..", "..", "..");
 const sourceCommit = "267b45af7473d862683cac11a5f73a60892ace79";
+const finalCommit = "e8213238b61cede84b9130d3b5566539dc4f8ee3";
 const evidence = JSON.parse(readFileSync(resolve(packageDir, "browser/four-states.json"), "utf8"));
 const browserLog = readFileSync(resolve(packageDir, "browser/four-states.log"), "utf8");
 const testsLog = readFileSync(resolve(packageDir, "tests/coverage-tests.log"), "utf8");
@@ -63,6 +64,15 @@ function gitText(args) {
 
 function gitShow(path) {
   return execFileSync("git", ["show", sourceCommit + ":" + path], {
+    cwd: repoRoot,
+    encoding: "utf8",
+    maxBuffer: 64 * 1024 * 1024,
+    timeout: 120_000,
+  });
+}
+
+function gitShowAt(commit, path) {
+  return execFileSync("git", ["show", commit + ":" + path], {
     cwd: repoRoot,
     encoding: "utf8",
     maxBuffer: 64 * 1024 * 1024,
@@ -318,14 +328,17 @@ check("evidence report and input hashes match the source commit", () => {
   assert.equal(evidence.report.catalogueRevision, sourceCatalogue.revision);
   return evidence.report.sha256.slice(0, 16);
 });
-check("working report, catalogue and checklist match the final-state evidence", () => {
+check("working report, catalogue and checklist match the clean final-state evidence", () => {
   assert.equal(sha256(readFileSync(resolve(repoRoot, "public/industry-coverage/index.html"))), finalEvidence.report.sha256);
   assert.equal(sha256(readFileSync(resolve(repoRoot, "public/industry-coverage/catalogue.json"))), finalEvidence.report.catalogueSha256);
   assert.equal(sha256(Buffer.from(finalChecklist)), finalEvidence.report.checklistSha256);
   assert.equal(finalEvidence.report.catalogueRevision, finalCatalogue.revision);
+  assert.equal(sha256(Buffer.from(gitShowAt(finalCommit, "public/industry-coverage/index.html"))), finalEvidence.report.sha256);
+  assert.equal(sha256(Buffer.from(gitShowAt(finalCommit, "public/industry-coverage/catalogue.json"))), finalEvidence.report.catalogueSha256);
+  assert.equal(sha256(Buffer.from(gitShowAt(finalCommit, "PROFESSIONAL-A-Z-CHECKLIST.md"))), finalEvidence.report.checklistSha256);
   assert.notEqual(finalEvidence.report.sha256, sha256(Buffer.from(sourceReport)), "the final report is not the source report");
   assert.notEqual(sha256(Buffer.from(finalChecklist)), sha256(Buffer.from(sourceChecklist)), "the final checklist is not the source checklist");
-  return "final report " + finalEvidence.report.sha256.slice(0, 16) + "; final checklist " + finalEvidence.report.checklistSha256.slice(0, 16);
+  return "final report and checklist are the blobs committed at " + finalCommit.slice(0, 8);
 });
 check("evidence contains two viewport runs", () => {
   assert.equal(evidence.runs.length, 2);
@@ -499,27 +512,19 @@ check("source checklist includes Q-14 code paths and pending proof wording", () 
   return "Q-14 partial at source";
 });
 
-check("final evidence records the pass, code ancestor and ticked working tree", () => {
+check("final evidence records the pass at the clean proof commit", () => {
   assert.equal(finalEvidence.schema, "xray.q14.four-state-visibility/v1");
   assert.equal(finalEvidence.phase, "final");
   assert.equal(finalEvidence.result, "PASS");
-  assert.equal(finalEvidence.source.commit, sourceCommit);
+  assert.equal(finalEvidence.source.commit, finalCommit);
   assert.equal(finalEvidence.source.codeCommit, sourceCommit);
-  assert.equal(finalEvidence.source.subject, "feat(q14): add planned capability state and distinct state styling");
-  for (const path of [
-    "PROFESSIONAL-A-Z-CHECKLIST.md",
-    "planning/professional-coverage/audit-crosswalk.test.mjs",
-    "public/industry-coverage/catalogue.json",
-    "public/industry-coverage/index.html",
-    "public/industry-coverage/requirements.csv",
-  ]) {
-    assert.ok(finalEvidence.source.changes.includes(path), "final evidence must record the tick change to " + path);
-  }
+  assert.equal(finalEvidence.source.subject, "proof(q14): verify four distinct capability states");
+  assert.equal(finalEvidence.source.changes, "");
   assert.ok(finalEvidence.startedAt && finalEvidence.completedAt && finalEvidence.completedAt >= finalEvidence.startedAt);
   assert.equal(finalEvidence.browser.channel, "chrome");
   assert.equal(finalEvidence.browser.headless, true);
   assert.equal(finalEvidence.browser.version, evidence.browser.version);
-  return evidence.browser.version;
+  return "clean proof commit " + finalCommit.slice(0, 8);
 });
 
 check("final evidence counts are the post-tick 15 verified / 93 partial", () => {
@@ -691,17 +696,16 @@ check("final captures are four valid, correctly sized and hashed PNGs", () => {
 check("final browser, tests and build logs are clean and ASCII", () => {
   assert.deepEqual(finalEvidence.browserErrors, []);
   for (const run of finalEvidence.runs) assert.deepEqual(run.browserErrors, []);
-  assert.ok(finalLog.includes(sourceCommit));
-  assert.ok(finalLog.includes("feat(q14): add planned capability state and distinct state styling"));
-  assert.ok(finalLog.includes("M PROFESSIONAL-A-Z-CHECKLIST.md"));
-  assert.ok(finalLog.includes("M planning/professional-coverage/audit-crosswalk.test.mjs"));
-  assert.ok(finalLog.includes("M public/industry-coverage/index.html"));
+  assert.ok(finalLog.includes(finalCommit));
+  assert.ok(finalLog.includes("proof(q14): verify four distinct capability states"));
+  assert.ok(finalLog.includes("(clean)"));
   assert.ok(finalLog.includes("exit: 0"));
   assert.ok(finalLog.includes("[final-desktop-1280x800] final guide 8 cards; verified 15, partial 93"));
   assert.ok(finalLog.includes("[final-tablet-834x1112] final guide 8 cards; verified 15, partial 93"));
   assert.ok(finalLog.includes("Q-14 final PASS: 15 verified / 93 partial; Q-14 checked and verified at both viewports"));
-  assert.ok(finalTestsLog.includes(sourceCommit));
-  assert.ok(finalTestsLog.includes("M PROFESSIONAL-A-Z-CHECKLIST.md"));
+  assert.ok(finalTestsLog.includes(finalCommit));
+  assert.ok(finalTestsLog.includes("proof(q14): verify four distinct capability states"));
+  assert.ok(finalTestsLog.includes("(clean)"));
   assert.ok(finalTestsLog.includes("INFO tests 32"));
   assert.ok(finalTestsLog.includes("INFO pass 32"));
   assert.ok(finalTestsLog.includes("INFO fail 0"));
@@ -717,12 +721,14 @@ check("final browser, tests and build logs are clean and ASCII", () => {
   ]) {
     assert.ok(asciiOnly(text), name + " contains non-ASCII");
   }
-  return "0 browser errors; 32/32 tests; typecheck and build exit 0";
+  return "clean proof commit; 0 browser errors; 32/32 tests; typecheck and build exit 0";
 });
 
 check("final proof record documents both phases and pending Jev review", () => {
   for (const text of [
     sourceCommit,
+    finalCommit,
+    "clean proof commit",
     "36/36",
     "15 verified",
     "93 partial",

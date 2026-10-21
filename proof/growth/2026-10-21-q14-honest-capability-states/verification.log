@@ -1,16 +1,12 @@
 $ git rev-parse HEAD
-267b45af7473d862683cac11a5f73a60892ace79
+e8213238b61cede84b9130d3b5566539dc4f8ee3
 $ git log -1 --format=%s
-feat(q14): add planned capability state and distinct state styling
+proof(q14): verify four distinct capability states
 $ git status --porcelain -- planning/professional-coverage public/industry-coverage PROFESSIONAL-A-Z-CHECKLIST.md
-M PROFESSIONAL-A-Z-CHECKLIST.md
- M planning/professional-coverage/audit-crosswalk.test.mjs
- M public/industry-coverage/catalogue.json
- M public/industry-coverage/index.html
- M public/industry-coverage/requirements.csv
+(clean)
 $ node proof/growth/2026-10-21-q14-honest-capability-states/verify.mjs
-started: 2026-10-21T07:55:59.653Z
-finished: 2026-10-21T07:56:00.238Z
+started: 2026-10-21T08:08:03.606Z
+finished: 2026-10-21T08:08:04.239Z
 exit: 0
 
 [stdout]
@@ -39,7 +35,7 @@ PASS source report has no replacement characters or mojibake sequences - no U+FF
 PASS evidence source points at the committed code and a clean source tree - 155.0.8059.82
 PASS evidence expected counts match the source catalogue and checklist - 375 requirements, 14 checked
 PASS evidence report and input hashes match the source commit - f1d6f684589db643
-PASS working report, catalogue and checklist match the final-state evidence - final report 2988093d8eca4d08; final checklist a0b9b2e262c610f3
+PASS working report, catalogue and checklist match the clean final-state evidence - final report and checklist are the blobs committed at e8213238
 PASS evidence contains two viewport runs - desktop 1280x800; tablet 834x1112
 PASS each run records eight state cards with matching counts - 8 cards x 2 viewports
 PASS each run shows the four required labels and filter options - Planned, Partial, Failed, Verified
@@ -54,7 +50,7 @@ PASS tests log records 32 of 32 passes at the code commit - 32/32, exit 0
 PASS new proof harness and evidence files are ASCII - harness, logs and evidence
 PASS evidence report, catalogue and checklist paths are the reviewed artifacts - public register only; no customer fixture
 PASS source checklist includes Q-14 code paths and pending proof wording - Q-14 partial at source
-PASS final evidence records the pass, code ancestor and ticked working tree - 155.0.8059.82
+PASS final evidence records the pass at the clean proof commit - clean proof commit e8213238
 PASS final evidence counts are the post-tick 15 verified / 93 partial - 375 requirements; 108 / 375 state coverage
 PASS final checklist ticks Q-14 and preserves Q-05 and Z-12 - Q-14 verified and checked; Q-05 planned; Z-12 partial
 PASS final catalogue and validation reflect the tick - 15 checked; validation 15; crosswalk binds Q-14 and keeps Z-12 open
@@ -63,7 +59,7 @@ PASS final evidence contains two final viewport runs - final desktop 1280x800; f
 PASS final guide cards and options match the post-tick counts - 8 cards and 4 options x 2 viewports
 PASS final filters show 1/93/1/15 and bind the representatives - Q-05 planned; Q-01 partial; Q-13 failed; Q-14 verified at both viewports
 PASS final captures are four valid, correctly sized and hashed PNGs - 4 final captures + 10 source captures
-PASS final browser, tests and build logs are clean and ASCII - 0 browser errors; 32/32 tests; typecheck and build exit 0
+PASS final browser, tests and build logs are clean and ASCII - clean proof commit; 0 browser errors; 32/32 tests; typecheck and build exit 0
 PASS final proof record documents both phases and pending Jev review - source and final phases; Jev still pending
 
 PASS 47/47 checks
