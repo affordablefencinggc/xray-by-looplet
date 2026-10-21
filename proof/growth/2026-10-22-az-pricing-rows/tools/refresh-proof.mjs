@@ -38,6 +38,7 @@ const SUITES = {
   "tests/migration-audit-suite.log": ["src/studio/persistence/migrationAudit.test.ts", "src/studio/persistence.test.ts"],
   "tests/save-feedback-suite.log": ["src/studio/pricing/priceBookSaveFeedback.test.ts", "src/studio/pricing/priceBooks.test.ts", "src/studio/pricing/priceBookRevision.test.ts"],
   "tests/cost-control-suite.log": ["src/studio/pricing/costControl.test.ts", "src/studio/pricing/priceBooks.test.ts"],
+  "tests/preliminaries-suite.log": ["src/studio/pricing/preliminaries.test.ts", "src/studio/pricing/estimateComposition.test.ts", "src/studio/pricing/priceBooks.test.ts"],
 };
 const packages = [...new Map(only.map(id => [rows[id].pkg, rows[id]])).values()];
 const codePaths = [...new Set(only.flatMap(id => rows[id].code))];

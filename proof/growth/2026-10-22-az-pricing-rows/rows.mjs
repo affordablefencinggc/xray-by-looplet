@@ -3,7 +3,7 @@
 // The generator tools in ./tools read this file; nothing here is a claim beyond those packages.
 const PKG = (name) => "proof/growth/2026-10-22-" + name;
 
-export const ROW_ORDER = ["E-05", "E-06", "E-04", "E-08", "E-09", "E-10", "E-12", "E-13", "E-07", "B-03", "B-08", "B-14", "B-02", "E-14"];
+export const ROW_ORDER = ["E-05", "E-06", "E-04", "E-08", "E-09", "E-10", "E-12", "E-13", "E-07", "B-03", "B-08", "B-14", "B-02", "E-14", "E-15"];
 
 export const rows = {
   "E-05": {
@@ -323,6 +323,29 @@ export const rows = {
       "Amounts are typed, not taken from an accounting system; there is no invoice import.",
       "Variations and costs are in one currency of the sealed total at a time; there is no cross-currency roll-up.",
       "Events are append-only: a wrong entry is corrected by a new event, not edited.",
+    ],
+  },
+  "E-15": {
+    title: "Preliminaries and site allowances", state: "partial", pkg: PKG("e15-preliminaries"), harness: "e15-preliminaries",
+    acceptance: "Time-related and site-wide costs are built up separately from measured rates and carry into the estimate without double counting.",
+    priorState: "gap",
+    summary: "The estimator types preliminaries and site allowances (site establishment, scaffolding, craneage, supervision, waste) apart from the measured rates. A fixed item is one amount; a time-related item is a weekly rate times weeks, rounded up to the cent. Every figure, tax basis and source is typed; nothing is defaulted. Each item must declare it is not already inside a measured rate, a repeated item is refused, and an item named like a measured worksheet line is refused. In the composed estimate they enter after escalation and conversion (typed at today's prices, so not escalated) and before discount, contingency, margin and tax, which then apply once to measured lines plus preliminaries. The unit test with the E-13 measured example still gives 1574.06 without them and 2156.18 with a 500.00 fixed item. In the browser a 1000.00 measured line plus 500.00 fixed and 1200.00 x 2.5 weeks supervision gives 3500.00 preliminaries, tax 450.00 once and a total of 4950.00; both refusals show their reason; a reload keeps the items; removing the supervision gives 1650.00.",
+    changed: [
+      "`src/studio/pricing/preliminaries.ts` (new): add and remove typed items, the weekly-rate-times-weeks amount rounded up, and the duplicate and measured-line refusals.",
+      "`src/studio/pricing/PreliminariesSection.tsx` (new) and a mount in `src/studio/pricing/PriceBookPanel.tsx`.",
+      "`src/studio/pricing/estimateComposition.ts`: preliminaries enter as their own components after escalation and conversion and before discount; the breakdown and the independent re-check include them; groups without them are byte-identical.",
+      "`src/studio/pricing/priceBooks.ts`: optional typed `preliminaries` in the library schema.",
+    ],
+    code: ["src/studio/pricing/preliminaries.ts", "src/studio/pricing/preliminaries.test.ts", "src/studio/pricing/PreliminariesSection.tsx", "src/studio/pricing/estimateComposition.ts", "src/studio/pricing/priceBooks.ts", "src/studio/pricing/PriceBookPanel.tsx"],
+    suites: [{ name: "preliminaries", log: "tests/preliminaries-suite.log", note: "preliminaries.test.ts" }],
+    red: ["Rounding the weekly-rate amount down, dropping the measured-line double-count check, double counting the preliminaries in the composition and accepting an unconfirmed not-in-measured-rates declaration each failed their test."],
+    browser: ["Measured 1000.00; Site establishment fixed 500.00 and Site supervision 1200.00 x 2.5 weeks = 3000.00 added with sources and tax; a repeated name and the measured line name are refused with their reasons and nothing is added; the breakdown shows Subtotal 1000.00, Preliminaries and site allowances 3500.00, tax 450.00 once, total 4950.00 and reconciles; reload keeps both items; removing the supervision gives 1650.00."],
+    limits: [
+      "Partial: items are typed amounts or a weekly rate times weeks. There is no build-up of a preliminary from measured quantities or as a percentage of measured cost, and E-08 build-ups are not linked.",
+      "A sealed quote and its PDF show preliminaries as one merged line per currency and tax group, not each item.",
+      "Preliminaries are not escalated: they are typed at the prices of the day. An escalation factor never raises them.",
+      "Only two-decimal amounts. A preliminary in another currency converts only through a reviewed conversion, like any other component.",
+      "The quantity surveying cost plan is a separate calculator and does not include these items.",
     ],
   },
 };
