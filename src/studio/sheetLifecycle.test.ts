@@ -51,6 +51,16 @@ describe("source sheet organisation", () => {
     assert.deepEqual(input, before);
     assert.throws(() => sheetArchiveImpact({...input,activeDocumentId:"other"}, identity, 0), /source drawing changed/);
   });
+  it("D-04: archive review does not count the blank calibration record import creates for every page", () => {
+    const { job, identity } = fixture();
+    const blank = (sheet: number) => ({ sheet, locked: false, candidates: [], pageRotationDeg: 0 as const });
+    const input = { ...job, activeDocumentId: identity.documentId, runs: [], gates: [], photos: [], annotations: [],
+      calibrations: [blank(0), { ...blank(1), locked: true }, { ...blank(2), pageRotationDeg: 90 as const }, { ...blank(3), candidates: [{}] as never }] };
+    assert.equal(sheetArchiveImpact(input, identity, 0).calibrations, 0);
+    assert.equal(sheetArchiveImpact(input, identity, 1).calibrations, 1);
+    assert.equal(sheetArchiveImpact(input, identity, 2).calibrations, 1);
+    assert.equal(sheetArchiveImpact(input, identity, 3).calibrations, 1);
+  });
   it("D-04: archive review counts the saved views stored on the reviewed page only and refuses a lifecycle from another source", () => {
     const { job, identity } = fixture();
     const input = { ...job, activeDocumentId: identity.documentId, calibrations: [], runs: [], gates: [], photos: [], annotations: [] };

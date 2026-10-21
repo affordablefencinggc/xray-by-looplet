@@ -102,8 +102,13 @@ export function saveSheetLifecycle(previous: SheetLifecycle, action: SheetAction
 }
 type JobSources = Pick<FencingJob, "id" | "documents">;
 /** Counts only records linked to this active source page; no estimate/BOM is invalidated by archive. Saved views come from the page's lifecycle value when supplied. */
+/** Import creates a blank record per page; only a locked scale, a candidate or a chosen page rotation is work the review should list. */
+function hasCalibrationWork(c: { locked?: boolean; candidates?: unknown[]; pageRotationDeg?: number }) {
+  return c.locked === undefined && c.candidates === undefined && c.pageRotationDeg === undefined ? true
+    : Boolean(c.locked) || (c.candidates?.length ?? 0) > 0 || (c.pageRotationDeg ?? 0) !== 0;
+}
 export function sheetArchiveImpact(job: Pick<FencingJob, "id" | "documents" | "activeDocumentId"> & {
-  calibrations: Pick<FencingJob["calibrations"][number], "sheet">[];
+  calibrations: (Pick<FencingJob["calibrations"][number], "sheet"> & Partial<Pick<FencingJob["calibrations"][number], "locked" | "candidates" | "pageRotationDeg">>)[];
   runs: Pick<FencingJob["runs"][number], "id" | "sheet" | "photoIds">[];
   gates: Pick<FencingJob["gates"][number], "id" | "sheet" | "photoIds">[];
   photos: Pick<FencingJob["photos"][number], "id" | "runIds" | "gateIds">[];
@@ -118,7 +123,7 @@ export function sheetArchiveImpact(job: Pick<FencingJob, "id" | "documents" | "a
   const runIds = new Set(runs.map(r => r.id)), itemIds = new Set(items.map(g => g.id));
   const photoIds = new Set([...runs, ...items].flatMap(row => row.photoIds));
   const photos = job.photos.filter(photo => photoIds.has(photo.id) || photo.runIds.some(id => runIds.has(id)) || photo.gateIds.some(id => itemIds.has(id)));
-  return { calibrations: job.calibrations.filter(c => c.sheet === pageIndex).length, traces: runs.length, items: items.length,
+  return { calibrations: job.calibrations.filter(c => c.sheet === pageIndex && hasCalibrationWork(c)).length, traces: runs.length, items: items.length,
     annotations: (job.annotations ?? []).filter(a => a.sheet === pageIndex && a.documentId === identity.documentId).length, linkedPhotos: photos.length, savedViews };
 }
 /** Capture every saved source sidecar, including inactive documents, for a portable backup. */
