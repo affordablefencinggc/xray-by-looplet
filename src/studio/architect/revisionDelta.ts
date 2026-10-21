@@ -5,6 +5,7 @@ import { authoredSheets } from "./authoredSheetSet.ts";
 import { sha256Hex } from "./designedScene.ts";
 import { designQuantities } from "./geometry.ts";
 import { compareAnnotations, type AnnotationDelta } from "./annotationDelta.ts";
+import { canonicalJson } from "../persistence/portableArchive.ts";
 
 /**
  * D-15: Visual and vector revision delta engine.
@@ -339,7 +340,8 @@ function remainingChanges<T extends { revision: number }>(baseline: T, target: T
   if (from !== to && from !== undefined && to !== undefined) {
     changes.push(`Lifecycle ${from} → ${to}`);
   }
-  if (!changes.length && JSON.stringify(before) !== JSON.stringify(after)) {
+  // Key order is not semantic: an edit that rebuilds an object must not read as a change.
+  if (!changes.length && canonicalJson(before) !== canonicalJson(after)) {
     changes.push("Element geometry, placement, or specification modified");
   }
 }
@@ -396,7 +398,7 @@ export function compareGeometry(
     remainingChanges(bw, tw, changes);
     const baselineLevel = baselineProj.levels.find(l => l.id === bw.levelId);
     const targetLevel = targetProj.levels.find(l => l.id === tw.levelId);
-    if (JSON.stringify(baselineLevel) !== JSON.stringify(targetLevel)) changes.push("Associated level changed");
+    if (canonicalJson(baselineLevel ?? null) !== canonicalJson(targetLevel ?? null)) changes.push("Associated level changed");
     if (changes.length > 0) {
       changedWalls.push({
         id: tw.id,
@@ -449,7 +451,7 @@ export function compareGeometry(
     remainingChanges(bo, to, changes);
     const baselineLevel = baselineProj.levels.find(l => l.id === baselineProj.walls.find(w => w.id === bo.wallId)?.levelId);
     const targetLevel = targetProj.levels.find(l => l.id === targetProj.walls.find(w => w.id === to.wallId)?.levelId);
-    if (JSON.stringify(baselineLevel) !== JSON.stringify(targetLevel)) changes.push("Associated level changed");
+    if (canonicalJson(baselineLevel ?? null) !== canonicalJson(targetLevel ?? null)) changes.push("Associated level changed");
     if (changes.length > 0) {
       changedOpenings.push({
         id: to.id,
@@ -495,7 +497,7 @@ export function compareGeometry(
     remainingChanges(bs, ts, changes);
     const baselineLevel = baselineProj.levels.find(l => l.id === bs.levelId);
     const targetLevel = targetProj.levels.find(l => l.id === ts.levelId);
-    if (JSON.stringify(baselineLevel) !== JSON.stringify(targetLevel)) changes.push("Associated level changed");
+    if (canonicalJson(baselineLevel ?? null) !== canonicalJson(targetLevel ?? null)) changes.push("Associated level changed");
     if (changes.length > 0) {
       changedSlabs.push({
         id: ts.id,
@@ -541,7 +543,7 @@ export function compareGeometry(
     remainingChanges(br, tr, changes);
     const baselineLevel = baselineProj.levels.find(l => l.id === br.levelId);
     const targetLevel = targetProj.levels.find(l => l.id === tr.levelId);
-    if (JSON.stringify(baselineLevel) !== JSON.stringify(targetLevel)) changes.push("Associated level changed");
+    if (canonicalJson(baselineLevel ?? null) !== canonicalJson(targetLevel ?? null)) changes.push("Associated level changed");
     if (changes.length > 0) {
       changedRoofs.push({
         id: tr.id,
