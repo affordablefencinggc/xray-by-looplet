@@ -1500,3 +1500,4 @@ At the T-09 checkpoint, before D-02 was reassessed, the regenerated A–Z record
 - Register: moves `D-06` from not-assessed to checked verified, 25 verified / 90 partial / 6 not-assessed at 115 / 375 state coverage, `validation.json` 25, the crosswalk test expects 25 and 6 not-assessed, `public/industry-coverage/*` regenerated.
 - Limits: export covered is the sheet register JSON, not PDF or DXF sheet exports; development browser only; tablet is an 834x1112 viewport; synthetic fixture; Jev review remains pending and no Jev approval is claimed.
 - Verified app completion moves from 24 / 375 (6.4%) to 25 / 375 (6.7%).
+- Proof commit: `3c5d3e132d9c18d7cfb31d324e56a3a9fb067a2e` (the H1 proof/tick commit). The H2 addendum adds `proof/growth/2026-10-22-d06-reorder-group-sheets/verify.mjs` and its `verification.log`, which pin the commit.
