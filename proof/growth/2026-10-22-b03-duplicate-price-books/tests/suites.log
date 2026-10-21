@@ -1,0 +1,45 @@
+✔ stock planning preserves actual full-bay rail cuts, posts, saw kerf and offcuts without combining profiles (28.332ms)
+✔ reviewed cuts fail closed on changed recipes, missing post length, sloping schedules, overrides and overlength (5.7819ms)
+✔ stock purchases update mapped quantities after rebuild and suppress the underlying rail charge (10.7329ms)
+✔ the duplicate gets its own library under the new project id with the same rates and priced lines (9.5704ms)
+✔ the copy shares no mutable records with the source (1.0546ms)
+✔ issued quotes and the undo record stay with the source project (1.0015ms)
+✔ no source library means nothing is written; an existing target is never overwritten (0.601ms)
+✔ an unreadable source library blocks the copy and leaves everything unchanged (0.4436ms)
+✔ cleanup removes only the duplicate's library (0.77ms)
+✔ the target must differ from the source (0.3988ms)
+▶ project registry parsing
+  ✔ returns an empty registry for junk, foreign schemas and non-array entries (0.7973ms)
+  ✔ keeps valid entries, drops malformed ones and de-duplicates ids (first wins) (0.2049ms)
+  ✔ round-trips through injected storage and survives a throwing getItem (0.2728ms)
+✔ project registry parsing (1.916ms)
+▶ project registry entries
+  ✔ upserts in place, appends new ids, and returns the same object when nothing changes (0.5512ms)
+  ✔ orders newest first with deterministic tie-breaks and removes by id (0.2156ms)
+✔ project registry entries (0.8853ms)
+▶ project shelf
+  ✔ parks exact bytes under the prefixed key and hands them back once (3.6804ms)
+✔ project shelf (3.7748ms)
+▶ project switch planner
+  ✔ switches to a shelved project: shelves the open bytes, indexes both, frees the target shelf (0.472ms)
+  ✔ creates a new project: no shelf to free, fresh id indexed alongside the shelved current one (0.2301ms)
+  ✔ refuses to switch to itself, to an unknown target, or with mismatched or missing bytes (0.467ms)
+  ✔ applies against the real compare-and-swap main key and restores byte-identical projects on the way back (5.9779ms)
+  ✔ leaves the main key alone when the compare-and-swap is stale and the rollback undoes its writes (0.7927ms)
+✔ project switch planner (8.1389ms)
+▶ project duplication and source isolation
+  ✔ duplicates a same-document project under a fresh identity and keeps edits, saved records and source bytes independent (15.6268ms)
+✔ project duplication and source isolation (15.7907ms)
+▶ assistant project tabs
+  ✔ reads junk as no tabs and normalizes stored lists (0.1852ms)
+  ✔ opens without moving existing tabs, closes, and picks the neighbour to focus (0.1673ms)
+  ✔ caps at 12 tabs by evicting the oldest (0.1103ms)
+✔ assistant project tabs (0.5526ms)
+ℹ tests 25
+ℹ suites 6
+ℹ pass 25
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 324.2439
