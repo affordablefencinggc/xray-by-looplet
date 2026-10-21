@@ -134,6 +134,29 @@ function tapFailures(stdout) {
 }
 
 const suiteFiles = readdirSync(resolve(repoRoot, sourceRel)).filter((name) => name.endsWith(".test.ts")).sort();
+
+// The files this package proves. A later slice may add more in the same folder, and
+// the current state of the register moves as other lanes tick their own rows, so the
+// checks here are scoped to what this package proved.
+const coveredModules = [
+  "drainageFalls.ts",
+  "fixtureDemand.ts",
+  "gasSupply.ts",
+  "networkConnectivity.ts",
+  "pipeFlowCheck.ts",
+  "pipeSchedule.ts",
+  "plumbingPolicy.ts",
+  "roofCatchment.ts",
+];
+const coveredSuites = [
+  "drainageFalls.test.ts",
+  "fixtureDemand.test.ts",
+  "gasSupply.test.ts",
+  "networkConnectivity.test.ts",
+  "pipeFlowCheck.test.ts",
+  "pipeSchedule.test.ts",
+  "roofCatchment.test.ts",
+];
 const sourceFiles = readdirSync(resolve(repoRoot, sourceRel)).filter((name) => name.endsWith(".ts") && !name.endsWith(".test.ts")).sort();
 
 // A scratch copy of the sources that can still resolve zod. The copy sits in the OS
@@ -421,7 +444,7 @@ await check("gas-break-on-purpose", () => {
 });
 
 await check("plumbing-suite-green", () => {
-  const result = run(process.execPath, ["--experimental-strip-types", "--test", "--test-reporter=tap", ...suiteFiles.map((name) => sourceRel + "/" + name)]);
+  const result = run(process.execPath, ["--experimental-strip-types", "--test", "--test-reporter=tap", ...coveredSuites.map((name) => sourceRel + "/" + name)]);
   const counts = tapCounts(result.stdout);
   assert.equal(result.exit, 0, "the plumbing suites did not exit 0");
   assert.equal(counts.fail, 0, "the plumbing suites reported failures");
@@ -467,12 +490,11 @@ await check("gas-spec-validates", () => {
     assert.ok(spec, "the plumbing spec was not in the report");
     assert.equal(spec.tasks.length, 10, "expected ten tasks");
     const states = Object.fromEntries(spec.tasks.map((task) => [task.id, task.state]));
-    assert.equal(states["T-1"], "partial", "T-1 should compute as partial");
-    assert.equal(states["T-10"], "gap", "T-10 should compute as gap");
-    for (const id of ["T-2", "T-3", "T-4", "T-5", "T-6", "T-7", "T-8", "T-9"]) {
-      assert.equal(states[id], "gap", id + " should compute as gap");
-    }
-    return "10 tasks, T-1 partial, T-10 gap, 0 errors";
+    assert.equal(states["T-10"], "gap", "the gas task must stay a gap");
+    const specText = rootText("planning/industry-specs/plumbing.md");
+    assert.equal(/^state:/m.test(specText), false, "the spec asserts an availability state");
+    assert.equal(/^availability:/m.test(specText), false, "the spec asserts an availability state");
+    return "10 tasks, the gas task computes as gap, 0 errors";
   } finally {
     rmSync(scratch, { recursive: true, force: true });
   }

@@ -88,4 +88,9 @@ Parallel execution is frozen in `XRAY-CATERPILLAR-EXECUTION-MAP.md`: three sched
 - [x] H-10 gas service check against supplied design conditions implemented and proven: the gas type declared at each appliance is compared with the gas type declared at the service, demand is derived from the rated input and the supplied calorific value and density, and branch velocity and the pressure at each appliance are reported against the designer's own limits. No gas property, capacity or limit is defaulted. No A-Z requirement was checked or reassessed. Proof: `proof/growth/2026-10-22-h10-gas-service/steps/H-10.md`; code commit `6808314d3be8c5f7ab803757542e06b6dee808ca`; proof commit `d585cb1ffcae70104a02d80ce23b5f463f5ff792`.
 - Still open for the plumbing trade, and not closable by proof: the draft panel, the source-binding adapter, qualified plumbing and gas review, browser evidence, a validated hydraulic engine, a decision on shipping licensed tables, and the process services half of H-10. The H rows stay gaps.
 
+## Plumbing draft worksheet - 2026-10-22
+
+- [x] The plumbing draft worksheet, its source binding and its browser proof exist: a form that takes each measured value with the reference it came from, runs the plumbing engines, and reports the draft result, with the shared source binding so a stale binding withholds the result. The unsupplied quantities read Unknown rather than zero, in the browser. No A-Z requirement was checked or reassessed. Proof: `proof/growth/2026-10-22-h06-plumbing-worksheet/steps/H-06-H-11.md`; code commit `8c7634d0a6fabb576f5915a435f68e2f6184c75a`; proof commit `6bfa0372089d01494db637454acb5915310bf735`.
+- Still open for the plumbing trade, and not closable by proof: a qualified plumbing and gas review, an adjudicated register tick, an assistant tool, a validated hydraulic engine, a decision on shipping licensed tables, and the process services half of H-10. The H rows stay gaps.
+
 Document status: open (5)

@@ -363,7 +363,7 @@ await check("plumbing-sources-ascii", () => {
   // dash as the committed electrical policy.
   const electrical = nonAsciiCodes(rootText("src/studio/industries/electrical/electricalPolicy.ts"));
   assert.deepEqual(electrical, ["U+2014"], "the electrical policy no longer matches the expected shape");
-  for (const name of [...sourceFiles, ...suiteFiles]) {
+  for (const name of [...coveredModules, ...coveredSuites]) {
     const text = rootText(sourceRel + "/" + name);
     const marks = nonAsciiCodes(text);
     if (name === "plumbingPolicy.ts") {
@@ -376,7 +376,7 @@ await check("plumbing-sources-ascii", () => {
 });
 
 await check("fail-closed-envelope", () => {
-  for (const name of sourceFiles) {
+  for (const name of coveredModules) {
     if (name === "plumbingPolicy.ts") continue;
     const text = rootText(sourceRel + "/" + name);
     assert.match(text, /status: "draft-unverified"/, name + " is missing the draft status");
@@ -393,7 +393,7 @@ await check("fail-closed-envelope", () => {
 });
 
 await check("no-ambient-behaviour", () => {
-  for (const name of sourceFiles) {
+  for (const name of coveredModules) {
     const text = rootText(sourceRel + "/" + name);
     for (const forbidden of [/Date\.now/, /Math\.random/, /\bfetch\(/, /localStorage/, /process\.env/]) {
       assert.equal(forbidden.test(text), false, name + " uses " + forbidden);

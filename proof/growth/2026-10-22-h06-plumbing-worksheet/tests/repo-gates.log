@@ -1,0 +1,18 @@
+$ npm run typecheck
+exit: 0
+# type errors in the repository: 0
+$ npm run build
+exit: 0
+$ node scripts/run-src-tests.mjs
+exit: 0
+# tests 3343
+# pass 3342
+# fail 0
+# skipped 1
+$ node --test planning/professional-coverage/*.test.mjs planning/industry-work/coordination.test.mjs
+exit: 0
+# tests 34
+# pass 34
+# fail 0
+$ node planning/professional-coverage/generate.mjs
+exit: 0
