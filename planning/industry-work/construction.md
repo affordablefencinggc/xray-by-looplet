@@ -15,5 +15,15 @@ All results are draft records and arithmetic over supplied data. Nothing here ve
 - [x] 8 tests. Break-on-purpose: `>` to `>=` on overdue, removing the closed-needs-closure rule, and skipping the closed-task early exit each turned the matching tests red.
 - Open: no UI, no persistence, evidence is retained as supplied and not checked against the defect, author is a supplied name (no account service), no register tick. F-05 stays gap.
 
+## SC-03 Offline field package check (F-01) [implemented; integration open]
+- [x] `offlinePackage.ts`: required drawings and checklists against what was bundled, matched by exact id. Reports missing items, a superseded revision, a bundled copy whose hash no longer matches the one recorded at assembly, an item with no recorded assembly hash (not trusted), duplicate ids, and extra bundled items. Totals the bundled bytes.
+- [x] 7 tests. Break-on-purpose: removing the revision comparison and removing the hash comparison each turned the matching test red.
+- Open: it compares supplied lists; it does not open or hash any file, and there is no offline storage, service worker or sync (B-05 offline restart is a known blocker). F-01 stays gap.
+
+## SC-04 RFI register (F-02) [implemented; integration open]
+- [x] `rfiRegister.ts`: each question names an exact drawing and revision (a question with none is refused); status fields must agree (an open RFI carries no response, an answered one needs a response, a closed one needs a response and a closing date). Flags a question on a superseded revision, an unknown drawing, a response before the question was raised, a closure before the response, and an overdue open RFI against a caller-supplied date (due today is not overdue).
+- [x] 8 tests. Break-on-purpose: removing the superseded-revision comparison turned two tests red; removing the closed-before-answered comparison turned one red; `>` to `>=` on overdue turned one red.
+- Open: no UI, no persistence, no author identity (names are supplied), no link to an actual drawing store. F-02 stays gap.
+
 ## Next slices
-F-01 offline package manifest, F-08 as-built markup records, then F-02 RFIs and F-06 inspection and test plans with hold points.
+F-08 as-built markup records, F-06 inspection and test plans with hold points, F-03 submittals.
