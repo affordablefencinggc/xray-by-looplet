@@ -9,6 +9,7 @@ import {
   removeEntity,
   distance,
   area,
+  type ArchitectProject,
 } from "./model.ts";
 import {
   wallSolids,
@@ -30,6 +31,7 @@ import {
   offsetSegment,
 } from "./precision.ts";
 import { loadArchitect, saveArchitect, architectKey } from "./persistence.ts";
+import { connectedPrecisionFixture } from "./precisionSession.fixture.ts";
 import { exportDxf, importDxf, csv } from "./exchange.ts";
 import { exportIfc } from "./ifc.ts";
 import { primitives } from "./drawing.ts";
@@ -215,6 +217,122 @@ test("precision exact length, mirror, offset, trim, extend and tangential fillet
   close(distance(f.center, f.c), 100);
   close(f.center[0], 100);
   close(f.center[1], 100);
+});
+test("precision refusals state their reason and leave the saved design unchanged", () => {
+  const p = emptyProject("c09-refusal");
+  const level = p.levels[0].id;
+  const line = (id: string, a: [number, number], b: [number, number]) => ({
+    id,
+    revision: 1,
+    levelId: level,
+    a,
+    b,
+  });
+  p.lines.push(
+    line("horizontal", [-4000, 0], [0, 0]),
+    line("vertical", [0, 0], [0, 3000]),
+    line("parallel", [0, 300], [1000, 300]),
+  );
+  const store = storage();
+  const saved = saveArchitect(loadArchitect(p.id, store), p, store);
+  assert.equal(saved.error, null);
+  const raw = store.getItem(architectKey(p.id));
+  const attempt = (operation: (draft: ArchitectProject) => void) => {
+    const draft = structuredClone(p);
+    try {
+      operation(draft);
+      return null;
+    } catch (error) {
+      return error instanceof Error ? error.message : String(error);
+    }
+  };
+  const radius = attempt((draft) => {
+    const f = fillet(
+      draft.lines[0].a,
+      draft.lines[0].b,
+      draft.lines[1].a,
+      draft.lines[1].b,
+      5000,
+    );
+    Object.assign(draft.lines[0], { a: f.a, b: f.b });
+  });
+  assert.match(radius ?? "", /Radius is too large for these segments\./);
+  const parallel = attempt((draft) => {
+    Object.assign(
+      draft.lines[2],
+      extendSegment(draft.lines[2].a, draft.lines[2].b, draft.lines[0].a, draft.lines[0].b),
+    );
+  });
+  assert.match(parallel ?? "", /Parallel segments cannot meet\./);
+  const inside = attempt((draft) => {
+    Object.assign(
+      draft.lines[0],
+      extendSegment(draft.lines[0].a, draft.lines[0].b, [-2000, -500], [-2000, 500]),
+    );
+  });
+  assert.match(inside ?? "", /The intersection is already inside the selected segment\./);
+  assert.deepEqual(p, loadArchitect(p.id, store).value);
+  assert.equal(store.getItem(architectKey(p.id)), raw);
+});
+
+function arcPoint(arc: ArchitectProject["arcs"][number], angle: number): [number, number] {
+  return [
+    arc.center[0] + arc.radius * Math.cos(angle),
+    arc.center[1] + arc.radius * Math.sin(angle),
+  ];
+}
+
+test("connected precision geometry survives a multi-operation drawing session and reload", () => {
+  const p = connectedPrecisionFixture("c09-session");
+  const byId = (id: string) => {
+    const entry = p.lines.find((candidate) => candidate.id === id);
+    if (!entry) throw Error("Missing fixture line " + id);
+    return entry;
+  };
+  const arc = p.arcs.find((entry) => entry.id === "corner-arc");
+  assert.ok(arc, "fixture has the fillet arc");
+  const connected = (a: [number, number], b: [number, number]) => distance(a, b) < 1e-6;
+  assert.ok(connected(byId("stem").b, byId("base-left").a), "stem meets base-left");
+  assert.ok(connected(byId("base-left").b, byId("corner-h").a), "base-left meets corner-h");
+  assert.ok(connected(byId("corner-h").b, arcPoint(arc, arc.startAngle)), "corner-h meets the arc");
+  assert.ok(connected(arcPoint(arc, arc.endAngle), byId("corner-v").a), "the arc meets corner-v");
+  assert.ok(connected(byId("corner-v").b, byId("top").a), "corner-v meets top");
+  assert.ok(connected(byId("top").b, byId("return").a), "top meets return");
+  assert.ok(connected(byId("return").b, byId("mirror-return").b), "return meets the mirror");
+  assert.ok(connected(byId("offset-base").a, [-8000, 500]), "offset keeps its parallel start");
+  assert.ok(connected(byId("offset-base").b, [-4000, 500]), "offset keeps its parallel end");
+  assert.ok(connected(byId("mirror-return").a, [7000, 3000]), "mirror keeps its far end");
+  assert.equal(arc.radius, 800);
+  assert.ok(
+    p.lines.every((entry) =>
+      [entry.a[0], entry.a[1], entry.b[0], entry.b[1]].every(Number.isFinite),
+    ),
+  );
+
+  const store = storage();
+  const saved = saveArchitect(loadArchitect(p.id, store), p, store);
+  assert.equal(saved.error, null);
+  assert.equal(saved.blocked, false);
+  const loaded = loadArchitect(p.id, store);
+  assert.equal(loaded.error, null);
+  assert.equal(loaded.blocked, false);
+  assert.deepEqual(loaded.value, saved.value);
+  assert.equal(loaded.raw, saved.raw);
+
+  const reloadedById = (id: string) => {
+    const entry = loaded.value.lines.find((candidate) => candidate.id === id);
+    if (!entry) throw Error("Missing reloaded line " + id);
+    return entry;
+  };
+  const reloadedArc = loaded.value.arcs.find((entry) => entry.id === "corner-arc");
+  assert.ok(reloadedArc, "the fillet arc survives the reload");
+  assert.ok(connected(reloadedById("stem").b, reloadedById("base-left").a));
+  assert.ok(connected(reloadedById("base-left").b, reloadedById("corner-h").a));
+  assert.ok(connected(reloadedById("corner-h").b, arcPoint(reloadedArc, reloadedArc.startAngle)));
+  assert.ok(connected(arcPoint(reloadedArc, reloadedArc.endAngle), reloadedById("corner-v").a));
+  assert.ok(connected(reloadedById("corner-v").b, reloadedById("top").a));
+  assert.ok(connected(reloadedById("top").b, reloadedById("return").a));
+  assert.ok(connected(reloadedById("return").b, reloadedById("mirror-return").b));
 });
 test("snap candidates resolve endpoint, midpoint, intersection, perpendicular, extension, centre and tangent", () => {
   const p = single(),
