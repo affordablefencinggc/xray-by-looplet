@@ -1463,3 +1463,4 @@ At the T-09 checkpoint, before D-02 was reassessed, the regenerated A–Z record
 - Register: moves `D-01` from not-assessed to checked verified, the state table and reconciliation to 21 verified / 90 partial / 10 not-assessed at 111 / 375 state coverage, `validation.json` is 21, the crosswalk test expects 21 and 10 not-assessed, `public/industry-coverage/*` regenerated. Coverage tests 34/34.
 - Limits: PDF only; two files and six pages; development browser only, no production, native or hardware claim; the tablet is an 834x1112 viewport; synthetic fixture only; Jev review remains pending and no Jev approval is claimed.
 - Verified app completion moves from 20 / 375 (5.3%) to 21 / 375 (5.6%).
+- Proof commit: `2b6c9949a80e68284e5322186d1c44274a346172` (the H1 proof/tick commit). The H2 addendum adds `proof/growth/2026-10-22-d01-multipage-import/verify.mjs` and its `verification.log`, which pin the commit.
