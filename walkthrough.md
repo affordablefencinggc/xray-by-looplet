@@ -1574,3 +1574,4 @@ At the T-09 checkpoint, before D-02 was reassessed, the regenerated A–Z record
 - Register: moves `T-03` from partial to checked verified, 31 verified / 88 partial / 235 gap / 0 not-assessed at 119 / 375 state coverage (a partial row became verified, so coverage is unchanged), `validation.json` 31, the crosswalk test expects 31, `public/industry-coverage/*` regenerated.
 - Limits: straight-edged shapes, three sheets, two scales; mouse placement tolerance 0.1%; holes (T-04) and duplicate review (T-08) not part of this record; development browser only; tablet is an 834x1112 viewport; Jev review remains pending and no Jev approval is claimed.
 - Verified app completion moves from 30 / 375 (8.0%) to 31 / 375 (8.3%).
+- Proof commit: `af6331a5ed10173ee6af4b335b305633bd8bcecc` (the H1 proof/tick commit). The H2 addendum adds `proof/growth/2026-10-22-t03-sheet-set-totals/verify.mjs` and its `verification.log`, which pin the code and proof commits.
