@@ -1,0 +1,28 @@
+✔ supplier revisions coexist and the earlier revision keeps its original rates (12.3849ms)
+Warning: UnknownErrorException: Ensure that the `standardFontDataUrl` API parameter is provided.
+Warning: UnknownErrorException: Ensure that the `standardFontDataUrl` API parameter is provided.
+✔ an old estimate reproduces against its original price book revision after a newer revision and a reload (139.8974ms)
+✔ a new estimate priced from the newer revision differs while the old estimate is untouched (2.0114ms)
+✔ a write that storage silently drops is reported as not confirmed saved and the previous copy is kept (9.4559ms)
+✔ a write that reads back different bytes is reported as not confirmed saved and the previous copy is restored (0.7946ms)
+✔ a quota failure surfaces and leaves the saved copy unchanged (0.4477ms)
+✔ a confirmed write returns the new session and a verified revision (0.2222ms)
+✔ the visible state says Saved only after a confirmed write, and failures keep a retry (0.5652ms)
+✔ CSV handles BOM, quoted commas, escaped quotes and physical multiline provenance (3.4765ms)
+✔ separator is explicit; malformed CSV and ambiguous mapping are blocked (0.7291ms)
+✔ invalid prices, missing units, duplicate SKU and irregular row lengths fail without partial save (0.9133ms)
+✔ provenance metadata and source mapping are validated, including leap dates (3.8065ms)
+✔ revisions preserve original rates and applied worksheet references (3.8667ms)
+✔ money calculation uses exact decimal arithmetic and explicit half-up rounding (0.2333ms)
+✔ storage is job-scoped, preserves legacy rates and rejects stale writes (0.6462ms)
+✔ corrupt and quota-failed storage is preserved; no phantom saved revision (0.4346ms)
+✔ export records provenance and escapes spreadsheet formulas (0.3885ms)
+✔ worksheet totals sum rounded lines and keep currencies and tax bases separate (1.6968ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 420.1601

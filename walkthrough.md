@@ -1694,3 +1694,11 @@ At the T-09 checkpoint, before D-02 was reassessed, the regenerated A–Z record
 - Proof: `proof/growth/2026-10-22-b14-migration-audit/` with the browser harness, passing JSON, inspected captures and logs, and `proof/growth/2026-10-22-b14-migration-audit/steps/B-14.md`.
 - Limits: Partial: the acceptance speaks of backups. Only the main project record's schema 1 to 2 upgrade is audited; backup-archive restore and per-module records are not. Reversal applies to the open project's main record; there is no retention period for the kept original (it is discarded only on explicit confirmation). The panel's padding is tighter than its neighbours (cosmetic).
 - Register after this commit: 39 verified / 88 partial at 127 / 375 state coverage.
+
+## 2026-10-22 - B-02 Automatic save feedback: partial to partial
+
+- Acceptance: "Saved appears only after durable storage succeeds." Landed as **partial** (not ticked).
+- Code commit `49170190`. The register's remaining boundary was per-module records. The price-book library now reads its write back and restores the previous copy if the stored bytes differ, and the panel shows one visible state: Saving, 'Saved to this device | library revision N | time UTC' only after a confirmed write, or 'Not confirmed saved ... your previous saved copy is unchanged' with a Retry save that re-attempts the same change. In the browser a quota failure and then a silently dropped write both show Not confirmed saved with nothing stored (the readback catches the dropped write), and after storage recovers Retry saves the line, says Saved and keeps it after a reload. The failure text appears once, and the panel's stale 'no tax, freight, waste, markup or currency conversion is added' sentence was replaced by one that points to the sections that add them.
+- Proof: `proof/growth/2026-10-22-b02-price-book-save-feedback/` with the browser harness, passing JSON, inspected captures and logs, and `proof/growth/2026-10-22-b02-price-book-save-feedback/steps/B-02.md`.
+- Limits: Partial: only the price-book library has this status. Other module records (BOM, recipes, industry drafts, architect) keep their existing feedback; no production or native build was exercised. The saved time is UTC from the page clock.
+- Register after this commit: 39 verified / 88 partial at 127 / 375 state coverage.
