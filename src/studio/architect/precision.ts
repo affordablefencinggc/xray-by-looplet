@@ -200,3 +200,57 @@ export function fillet(a: Point, b: Point, c: Point, d: Point, radius: number) {
     clockwise: cross(sub(tangent1, center), sub(tangent2, center)) < 0,
   };
 }
+
+/** What the drawing entry field understood: a length along the aim, or a complete point. */
+export type TypedEntry =
+  | { kind: "length"; length: number }
+  | { kind: "point"; point: Point; form: "polar" | "absolute" | "relative" };
+const TYPED_ENTRY_HELP =
+  "Type a length (4500), a length and angle (4500<30), coordinates (1200,3400) or an offset from the last point (@4000,0).";
+const MAX_TYPED_MM = 1_000_000;
+const POLAR = /^@?(-?\d+(?:\.\d+)?)\s*<\s*(-?\d+(?:\.\d+)?)$/;
+const RELATIVE = /^@(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)$/;
+const ABSOLUTE = /^(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)$/;
+const LENGTH = /^(\d+(?:\.\d+)?)$/;
+/**
+ * Typed numeric entry. Angles are in degrees from the model X axis toward +Y, the same sense polar tracking steps use.
+ * Relative and polar forms need a previous point; a bare length uses the aim direction and is resolved by the caller.
+ */
+export function parseTypedEntry(text: string, anchor: Point | null): TypedEntry {
+  const t = text.trim();
+  const check = (...values: number[]) => {
+    if (!values.every((v) => Number.isFinite(v) && Math.abs(v) <= MAX_TYPED_MM))
+      throw Error("Typed values must be within 1,000,000 mm. " + TYPED_ENTRY_HELP);
+  };
+  let m = t.match(POLAR);
+  if (m) {
+    const length = Number(m[1]), degrees = Number(m[2]);
+    check(length, degrees);
+    if (length <= 0) throw Error("A typed length must be greater than 0. " + TYPED_ENTRY_HELP);
+    if (!anchor) throw Error("Place the first point before typing a length and angle.");
+    const a = (degrees * Math.PI) / 180;
+    return { kind: "point", form: "polar", point: [anchor[0] + Math.cos(a) * length, anchor[1] + Math.sin(a) * length] };
+  }
+  m = t.match(RELATIVE);
+  if (m) {
+    const dx = Number(m[1]), dy = Number(m[2]);
+    check(dx, dy);
+    if (!anchor) throw Error("Place the first point before typing an offset.");
+    if (dx === 0 && dy === 0) throw Error("An offset of 0,0 places nothing. " + TYPED_ENTRY_HELP);
+    return { kind: "point", form: "relative", point: [anchor[0] + dx, anchor[1] + dy] };
+  }
+  m = t.match(ABSOLUTE);
+  if (m) {
+    const x = Number(m[1]), y = Number(m[2]);
+    check(x, y);
+    return { kind: "point", form: "absolute", point: [x, y] };
+  }
+  m = t.match(LENGTH);
+  if (m) {
+    const length = Number(m[1]);
+    check(length);
+    if (length <= 0) throw Error("A typed length must be greater than 0. " + TYPED_ENTRY_HELP);
+    return { kind: "length", length };
+  }
+  throw Error(TYPED_ENTRY_HELP);
+}

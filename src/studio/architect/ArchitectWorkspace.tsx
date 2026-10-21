@@ -58,6 +58,7 @@ import {
 import {
   snapPoint,
   constrainPoint,
+  parseTypedEntry,
   SNAP_KINDS,
   offsetSegment,
   mirrorPoint,
@@ -351,9 +352,11 @@ export function ArchitectWorkspace() {
       setTool("select");
     }
   }
-  function place(raw: Point, target: string | null) {
+  function place(raw: Point, target: string | null, exact = false) {
     if (session.blocked || view !== "plan") return;
-    const result = resolved(raw),
+    const result = exact
+        ? { point: raw.map((n) => Math.round(n * 1000) / 1000) as Point, kind: null }
+        : resolved(raw),
       pt = result.point;
     if (tool === "select") {
       setSelected(target);
@@ -901,20 +904,33 @@ export function ArchitectWorkspace() {
               />
             )}
             <label>
-              Exact length mm
+              Exact entry mm / °
               <input
                 aria-label="Exact drawing length mm"
-                type="number"
-                min="1"
+                type="text"
+                inputMode="text"
+                autoComplete="off"
+                spellCheck={false}
+                style={{ width: "24ch" }}
+                title="4500 follows the aim; 4500<30 is a length and angle from the last point (degrees from the X axis toward +Y); 1200,3400 is a point; @4000,0 is an offset from the last point."
                 value={length}
                 onChange={(e) => setLength(e.target.value)}
                 onKeyDown={(e) => {
-                  if (e.key === "Enter" && anchor) {
-                    e.preventDefault();
-                    place(cursor, null);
+                  if (e.key !== "Enter") return;
+                  e.preventDefault();
+                  if (!length.trim()) return;
+                  try {
+                    const entry = parseTypedEntry(length, anchor);
+                    if (entry.kind === "point") {
+                      setError(null);
+                      place(entry.point, null, true);
+                    } else if (anchor) place(cursor, null);
+                    else setError("Place the first point before typing a length.");
+                  } catch (failure) {
+                    setError(failure instanceof Error ? failure.message : String(failure));
                   }
                 }}
-                placeholder="Aim, type 4500, Enter"
+                placeholder="4500 · 4500<30 · @4000,0"
               />
             </label>
             <details>
@@ -949,7 +965,7 @@ export function ArchitectWorkspace() {
             )}
             <span>
               {anchor
-                ? "Pick the next point · Enter accepts exact length · Esc finishes"
+                ? "Pick the next point or type an entry, then Enter · Esc finishes"
                 : tool === "door" || tool === "window"
                   ? "Click a host wall"
                   : tool === "select"
