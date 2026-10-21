@@ -1,4 +1,4 @@
-const states = new Set(['not-assessed','gap','partial','in-progress','failed','dependency-blocked','verified']);
+const states = new Set(['not-assessed','gap','planned','partial','in-progress','failed','dependency-blocked','verified']);
 
 /** The reviewed Markdown is authoritative; generating a report must never reset it. */
 export function readAssessment(markdown, expectedIds) {
@@ -10,9 +10,9 @@ export function readAssessment(markdown, expectedIds) {
     if (!states.has(state)) throw Error(`${id}: unknown assessment state ${state}`);
     if (rows.has(id)) throw Error(`${id}: duplicate assessment`);
     if (tick === 'x' && state !== 'verified') throw Error(`${id}: checked without verified state`);
-    const paths = [...new Set(line.match(/(?:src|scripts|proof|screenshots)\/[\w./-]+\.[\w]+/g) ?? [])];
+    const paths = [...new Set(line.match(/(?:src|scripts|planning|proof|screenshots)\/[\w./-]+\.[\w]+/g) ?? [])];
     rows.set(id, { state, checked: tick === 'x', assessmentText: line.slice(line.indexOf('State: ')),
-      code: paths.filter(p => /^(src|scripts)\//.test(p)), evidence: paths.filter(p => /^(proof|screenshots)\//.test(p)) });
+      code: paths.filter(p => /^(src|scripts|planning)\//.test(p)), evidence: paths.filter(p => /^(proof|screenshots)\//.test(p)) });
   }
   for (const id of expectedIds) if (!rows.has(id)) throw Error(`${id}: missing assessment`);
   for (const id of rows.keys()) if (!expectedIds.includes(id)) throw Error(`${id}: unknown requirement`);

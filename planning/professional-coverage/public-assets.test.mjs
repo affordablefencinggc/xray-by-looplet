@@ -134,7 +134,7 @@ test('a mapped cross-industry A–Z link opens its exact row without widening th
 
 test('A–Z status summary preserves every assessed row and identifies only explicit Post-V1 deferrals', () => {
   const requirements = catalogue.categories.flatMap((category) => category.items);
-  const states = ['verified', 'partial', 'gap', 'dependency-blocked', 'failed', 'in-progress', 'not-assessed'];
+  const states = ['verified', 'partial', 'planned', 'gap', 'dependency-blocked', 'failed', 'in-progress', 'not-assessed'];
   const stateCounts = Object.fromEntries(states.map((state) => [state, requirements.filter((item) => item.state === state).length]));
   const deferredIds = requirements.filter((item) => /POST-V1-BACKLOG/.test(item.assessmentText ?? '')).map((item) => item.id);
 

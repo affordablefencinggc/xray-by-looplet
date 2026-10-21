@@ -240,7 +240,7 @@ test("the current catalogue source contains the counts used by the generated A�
 
 test("checklist summary counts match the item-level reviewed states", () => {
   const summary = new Map(
-    [...checklistText.matchAll(/^\| (verified|in-progress|partial|dependency-blocked|failed|gap|not-assessed) \| (\d+) \|/gm)]
+    [...checklistText.matchAll(/^\| (verified|in-progress|partial|planned|dependency-blocked|failed|gap|not-assessed) \| (\d+) \|/gm)]
       .map(([, state, count]) => [state, Number(count)]),
   );
   const actual = new Map();
@@ -256,7 +256,7 @@ test("current checklist reconciliation prose matches assessed states and checked
   const requirementCount = reviewed.rows.size;
   const stateCoverage = (stateCounts.get("verified") ?? 0) + (stateCounts.get("partial") ?? 0);
   const checkedIds = [...reviewed.rows.entries()].filter(([, row]) => row.checked).map(([id]) => id).sort();
-  const currentSummary = checklistText.match(/Current reconciliation, 2026-10-21: \*\*(\d+) \/ (\d+) state coverage = (\d+) verified \+ (\d+) partial\*\*; gaps (\d+), in-progress (\d+), dependency-blocked (\d+), failed (\d+), not-assessed (\d+)\./);
+  const currentSummary = checklistText.match(/Current reconciliation, 2026-10-21: \*\*(\d+) \/ (\d+) state coverage = (\d+) verified \+ (\d+) partial\*\*; planned (\d+), gaps (\d+), in-progress (\d+), dependency-blocked (\d+), failed (\d+), not-assessed (\d+)\./);
   const checkedSummary = checklistText.match(/^\*\*(\d+) A–Z rows carry a verified state, and (\d+) rows are ticked:\*\* (.+)$/m);
 
   assert.ok(currentSummary, "checklist must include its current dated reconciliation");
@@ -265,6 +265,7 @@ test("current checklist reconciliation prose matches assessed states and checked
     requirementCount,
     stateCounts.get("verified") ?? 0,
     stateCounts.get("partial") ?? 0,
+    stateCounts.get("planned") ?? 0,
     stateCounts.get("gap") ?? 0,
     stateCounts.get("in-progress") ?? 0,
     stateCounts.get("dependency-blocked") ?? 0,
@@ -366,6 +367,12 @@ test("generated A–Z report keeps all rows and displays only reviewed verified 
   assert.ok(checked.every((item) => item.state === "verified"));
   assert.ok(reportHtml.includes("<strong>14</strong><span>Acceptance rows checked</span>"));
   assert.ok(reportHtml.includes("<strong>14</strong><span>Rows assessed as verified</span>"));
+  const plannedRow = generatedItems.find((item) => item.id === "Q-05");
+  assert.equal(plannedRow?.state, "planned");
+  assert.equal(plannedRow?.checked, false);
+  assert.ok(plannedRow?.assessmentText.includes("Planned slice:"));
+  assert.ok(reportHtml.includes('<div class="state-count" data-state="planned"><div><strong>1</strong><span>Planned</span>'));
+  assert.ok(reportHtml.includes('<option value="planned">Planned (1)</option>'));
   assert.ok(reportHtml.includes("A checked row has current evidence for its full acceptance criteria"));
   assert.equal(revisionRow?.checked, true);
   assert.equal(revisionRow?.state, "verified");

@@ -967,7 +967,9 @@
           "state": "gap",
           "delivery": "open",
           "evidence": [],
-          "code": [],
+          "code": [
+            "planning/PROPOSED-REGISTER-EXPANSIONS.md"
+          ],
           "checked": false,
           "assessmentText": "State: gap (assessed 2026-09-11). Added to the register on 2026-09-11 from the quantity surveying specification, which found no row for preliminaries anywhere in category E. Site establishment, scaffolding, craneage, supervision and waste are a standard separately-built estimate component; E-08 build-ups is itself a gap. Source: planning/PROPOSED-REGISTER-EXPANSIONS.md. [section 03]"
         }
@@ -2887,12 +2889,12 @@
           "id": "Q-05",
           "name": "Information requirement checking",
           "acceptance": "Missing required properties fail the selected rule set",
-          "state": "gap",
+          "state": "planned",
           "delivery": "open",
           "evidence": [],
           "code": [],
           "checked": false,
-          "assessmentText": "State: gap (assessed 2026-09-10). There is no information-requirement rule set, so missing properties cannot fail a selected standard. [section 06]"
+          "assessmentText": "State: planned (planned 2026-10-21). Planned slice: introduce a versioned information-requirement contract that names required properties by element category with a source/edition, evaluate the selected rule set against the project's element properties, and report each missing property with the element, property and rule. Acceptance target: a synthetic project missing one required property fails the selected rule set with that exact finding, a complete project passes, and desktop/tablet browser proof shows the finding and reload preservation. No rule-set contract, evaluator or review UI exists yet. [section 06]"
         },
         {
           "id": "Q-06",
@@ -2997,9 +2999,12 @@
           "state": "partial",
           "delivery": "open",
           "evidence": [],
-          "code": [],
+          "code": [
+            "planning/professional-coverage/assessment.mjs",
+            "planning/professional-coverage/generate.mjs"
+          ],
           "checked": false,
-          "assessmentText": "State: partial (rechecked 2026-10-18). The A–Z register displays gap, partial, in-progress, failed, dependency-blocked and verified states and keeps the checkbox separate from the assessment. The row-specific acceptance is still incomplete: `planned` is not a distinct A–Z state, and no current executed acceptance proof demonstrates all four required states remain visibly distinct. The separate capability checklist contains a planned option but does not prove this A–Z acceptance. [section 06]"
+          "assessmentText": "State: partial (rechecked 2026-10-21). The A–Z register displays verified, partial, planned, gap, in-progress, failed, dependency-blocked and not-assessed states and keeps the checkbox separate from the assessment (`planning/professional-coverage/assessment.mjs`; `planning/professional-coverage/generate.mjs`). Q-05 now carries a named plan in the new planned state, and the state cards and row badges use distinct labels and colors. Remaining: no executed browser proof yet demonstrates all four required states (planned, partial, failed, verified) remain visibly distinct at the declared viewports, and the Q-14 checkbox remains unticked until that proof is inspected. The separate capability checklist's planned option is not this A–Z acceptance. [section 06]"
         }
       ]
     },
@@ -3599,7 +3604,9 @@
           "state": "gap",
           "delivery": "open",
           "evidence": [],
-          "code": [],
+          "code": [
+            "planning/PROPOSED-REGISTER-EXPANSIONS.md"
+          ],
           "checked": false,
           "assessmentText": "State: gap (assessed 2026-09-11). Added to the register on 2026-09-11 from the quantity surveying specification. T-06 trade and work-package classification is a gap and covers trade grouping; this row covers binding to an extensible cost-code hierarchy so an estimate can be reported, benchmarked and compared between revisions. Without it the whole quantity surveying profile is blocked at its second task. Source: planning/PROPOSED-REGISTER-EXPANSIONS.md. [section 04]"
         }
@@ -4750,7 +4757,9 @@
           "state": "partial",
           "delivery": "open",
           "evidence": [],
-          "code": [],
+          "code": [
+            "planning/industry-work/residential-architecture.md"
+          ],
           "checked": false,
           "assessmentText": "State: partial (2026-09-14). Authored walls/openings/slabs/roofs now retain explicit lifecycle plus supplied references; legacy remains unassigned. Classification UI/CSV, assistant edits, revision/persistence, frozen issue metadata and DXF round trips have bounded proof in planning/industry-work/residential-architecture.md. Material sync refuses classified designs until phase-aware quantities exist. Remaining: phase visuals, lifecycle-aware procurement and full residential workflow acceptance. No source-verification promotion. [section 02]"
         },
@@ -9511,5 +9520,5 @@
       }
     ]
   },
-  "revision": "9ea96cb8edabc9ed"
+  "revision": "d8c1705c328161d0"
 }
