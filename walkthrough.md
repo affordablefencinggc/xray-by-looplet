@@ -1509,3 +1509,4 @@ At the T-09 checkpoint, before D-02 was reassessed, the regenerated A–Z record
 - Register: moves `D-07` from not-assessed to checked verified, 26 verified / 90 partial / 5 not-assessed at 116 / 375 state coverage, `validation.json` 26, the crosswalk test expects 26 and 5 not-assessed, `public/industry-coverage/*` regenerated.
 - Limits: built-in title block only (no editable template library); measured positions rather than pixel reading; development browser only; tablet is an 834x1112 viewport; synthetic demonstration fixture; Jev review remains pending and no Jev approval is claimed.
 - Verified app completion moves from 25 / 375 (6.7%) to 26 / 375 (6.9%).
+- Proof commit: `36a108a57e992f2eaeba11db90b93b326b6aa373` (the H1 proof/tick commit). The H2 addendum adds `proof/growth/2026-10-22-d07-title-blocks/verify.mjs` and its `verification.log`, which pin the commit.
