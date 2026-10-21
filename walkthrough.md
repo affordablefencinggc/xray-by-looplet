@@ -1529,3 +1529,10 @@ At the T-09 checkpoint, before D-02 was reassessed, the regenerated A–Z record
 - Limits: vector plan overlay of one level; no raster or scanned-sheet slip-sheeting; alignment is preview only; development browser only; tablet is an 834x1112 viewport; synthetic fixture; Jev review remains pending and no Jev approval is claimed.
 - Verified app completion moves from 27 / 375 (7.2%) to 28 / 375 (7.5%).
 - Proof commit: `74f741fc117002f73e74f168d9c754a7b7ef8970` (the H1 proof/tick commit). The H2 addendum adds `proof/growth/2026-10-22-d10-revision-overlay/verify.mjs` and its `verification.log`, which pin both commits.
+
+## 2026-10-22 - D-11 OCR and sheet indexing assessed as a gap
+
+- `D-11 OCR and sheet indexing` was not-assessed after the 2026-10-19 review reset. The fresh row-specific review found no implementation of its acceptance ("Suggested names are reviewable and uncertainty is visible"), so the row moves to **gap**. It is not ticked and verified stays at 28 / 375 (7.5%).
+- Evidence: a scripted browser observation at desktop 1280x800 and tablet 834x1112 imports a synthetic three-page plan whose pages print "SYNTHETIC D-14 PLAN - PAGE n OF 3", then reads the sheet register, its rename form and the Takeoff sheet rail: the names are Sheet 1 to Sheet 3 and no control or text mentions a suggestion, OCR, detection or confidence. 6 captures, all inspected; zero browser errors. The only OCR in the app (`src/studio/materialOcr.ts`) reads material inventories.
+- Register: `D-11` moves from not-assessed to gap, 28 verified / 90 partial / 2 not-assessed with 234 gaps (118 / 375 state coverage unchanged), the crosswalk test expects D-11 as a gap and 2 not-assessed, `public/industry-coverage/*` regenerated.
+- Limits: development browser only; tablet is an 834x1112 viewport; synthetic fixture; Jev review remains pending and no Jev approval is claimed.

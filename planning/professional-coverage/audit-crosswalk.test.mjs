@@ -324,18 +324,21 @@ test("document rows without current row-specific evidence stay not-assessed", ()
   assert.equal(documentItems.get("D-08")?.checked, true);
   assert.equal(documentItems.get("D-10")?.state, "verified");
   assert.equal(documentItems.get("D-10")?.checked, true);
+  assert.equal(documentItems.get("D-11")?.state, "gap");
+  assert.equal(documentItems.get("D-11")?.checked, false);
+  assert.match(documentItems.get("D-11")?.assessmentText ?? "", /assessed 2026-10-22/);
   assert.equal(documentItems.get("D-14")?.state, "verified");
   assert.equal(documentItems.get("D-14")?.checked, true);
   assert.equal(documentItems.get("D-15")?.state, "verified");
   assert.equal(documentItems.get("D-15")?.checked, true);
-  for (const id of [...Array.from({ length: 8 }, (_, i) => `D-${String(i + 1).padStart(2, "0")}`).filter((id) => id !== "D-01" && id !== "D-02" && id !== "D-03" && id !== "D-04" && id !== "D-05" && id !== "D-06" && id !== "D-07" && id !== "D-08"), ...Array.from({ length: 6 }, (_, i) => `D-${String(i + 10).padStart(2, "0")}`).filter((id) => id !== "D-14" && id !== "D-15" && id !== "D-10")]) {
+  for (const id of [...Array.from({ length: 8 }, (_, i) => `D-${String(i + 1).padStart(2, "0")}`).filter((id) => id !== "D-01" && id !== "D-02" && id !== "D-03" && id !== "D-04" && id !== "D-05" && id !== "D-06" && id !== "D-07" && id !== "D-08"), ...Array.from({ length: 6 }, (_, i) => `D-${String(i + 10).padStart(2, "0")}`).filter((id) => id !== "D-11" && id !== "D-14" && id !== "D-15" && id !== "D-10")]) {
     const item = documentItems.get(id);
     assert.equal(item?.state, "not-assessed", `${id} must not be reported as a gap without current row-specific evidence`);
     assert.equal(item?.checked, false, `${id} stays unchecked pending fresh acceptance evidence`);
     assert.equal(item?.name, categories.find((category) => category.id === "D")?.items.find((candidate) => candidate.id === id)?.name);
     assert.match(documentItems.get(id)?.assessmentText ?? "", /review reset 2026-10-19/i);
   }
-  assert.ok(reportHtml.includes("3</strong><span>Not assessed</span>"));
+  assert.ok(reportHtml.includes("2</strong><span>Not assessed</span>"));
   assert.doesNotMatch(checklistText, /\*\*D-\d{2} Evidence removed\*\*/);
 });
 

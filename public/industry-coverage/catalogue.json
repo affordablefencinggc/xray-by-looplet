@@ -783,12 +783,16 @@
           "id": "D-11",
           "name": "OCR and sheet indexing",
           "acceptance": "Suggested names are reviewable and uncertainty is visible",
-          "state": "not-assessed",
+          "state": "gap",
           "delivery": "open",
-          "evidence": [],
-          "code": [],
+          "evidence": [
+            "proof/growth/2026-10-22-d11-ocr-sheet-indexing/steps/D-11.md"
+          ],
+          "code": [
+            "src/studio/materialOcr.ts"
+          ],
           "checked": false,
-          "assessmentText": "State: not-assessed (review reset 2026-10-19)."
+          "assessmentText": "State: gap (assessed 2026-10-22). There is no sheet-name suggestion, OCR or confidence feature for source sheets. After importing a synthetic three-page plan whose pages print \"SYNTHETIC D-14 PLAN - PAGE n OF 3\", at desktop 1280x800 and tablet 834x1112, the sheet register, its rename form and the Takeoff sheet rail show only the generic names Sheet 1 to Sheet 3 and no suggestion, OCR, detect or confidence control; a scripted check of every control and the register text found none. The only OCR in the app reads material inventories (`src/studio/materialOcr.ts`) and does not touch sheet names. Review record and inspected captures: `proof/growth/2026-10-22-d11-ocr-sheet-indexing/steps/D-11.md`."
         },
         {
           "id": "D-12",
@@ -9607,5 +9611,5 @@
       }
     ]
   },
-  "revision": "f8e88092ecae8bae"
+  "revision": "9348136f6431009e"
 }
