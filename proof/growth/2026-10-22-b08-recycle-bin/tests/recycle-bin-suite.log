@@ -1,0 +1,65 @@
+▶ switchProject refusals
+  ✔ refuses while the chat is busy without touching the store or storage (4.5595ms)
+  ✔ refuses the header path while assistant preparation is active even if its caller says idle (0.3781ms)
+  ✔ refuses while the store is not hydrated, blocked, or not ready (0.4014ms)
+  ✔ refuses when saving the open project fails (stale main key) and writes nothing else (3.1483ms)
+  ✔ refuses an unknown or already-open target at the planning stage without writing (4.0842ms)
+  ✔ refuses a target whose bytes do not parse, before any storage write (1.2362ms)
+✔ switchProject refusals (14.5467ms)
+▶ switchProject rollback
+  ✔ rolls the shelf and registry back when the main-key write is stale, and leaves the store alone (0.8671ms)
+  ✔ restores the shelf slot's previous bytes when the main-key write loses a race (two windows shelving the same project) (0.6772ms)
+  ✔ rolls back when shelving itself throws (storage quota) (0.476ms)
+✔ switchProject rollback (2.1803ms)
+▶ switchProject success
+  ✔ opens a shelved project in order: save → shelve+index → CAS main key → free shelf → tab → index → block → reload (0.8707ms)
+  ✔ creates a new project with the bytes saveFencingJob would write, and switching back restores the first (1.2195ms)
+  ✔ reports a reload failure after the storage swap committed (0.5092ms)
+✔ switchProject success (2.711ms)
+▶ project rows and tabs
+  ✔ lists the open project first with its live name, then the rest newest first (0.2181ms)
+  ✔ resolves tab names and drops ids that are neither open nor indexed (0.0989ms)
+✔ project rows and tabs (0.375ms)
+✔ moving to the bin only flags the registry entry; every record, shelf and asset stays (7.6979ms)
+✔ restoring returns the registry to exactly what it was (1.0729ms)
+✔ the open project, a stale registry, a missing shelf and a repeat move are all refused (1.4932ms)
+✔ the library views keep binned projects out of Active and Archived (0.4557ms)
+✔ the deleted flag survives registry parse, serialize and a later save of the same project (0.3228ms)
+✔ permanent delete needs the project in the bin and its exact name typed (0.7353ms)
+✔ permanent delete removes only that project's records, assets and tab (0.708ms)
+✔ a failed asset removal leaves the project in the bin with its records intact for a retry (0.515ms)
+▶ project registry parsing
+  ✔ returns an empty registry for junk, foreign schemas and non-array entries (0.9646ms)
+  ✔ keeps valid entries, drops malformed ones and de-duplicates ids (first wins) (0.1871ms)
+  ✔ round-trips through injected storage and survives a throwing getItem (0.1703ms)
+✔ project registry parsing (1.9177ms)
+▶ project registry entries
+  ✔ upserts in place, appends new ids, and returns the same object when nothing changes (0.3564ms)
+  ✔ orders newest first with deterministic tie-breaks and removes by id (0.1834ms)
+✔ project registry entries (1.4613ms)
+▶ project shelf
+  ✔ parks exact bytes under the prefixed key and hands them back once (2.8565ms)
+✔ project shelf (2.9606ms)
+▶ project switch planner
+  ✔ switches to a shelved project: shelves the open bytes, indexes both, frees the target shelf (0.5341ms)
+  ✔ creates a new project: no shelf to free, fresh id indexed alongside the shelved current one (0.2354ms)
+  ✔ refuses to switch to itself, to an unknown target, or with mismatched or missing bytes (0.5123ms)
+  ✔ applies against the real compare-and-swap main key and restores byte-identical projects on the way back (6.3015ms)
+  ✔ leaves the main key alone when the compare-and-swap is stale and the rollback undoes its writes (1.4172ms)
+✔ project switch planner (9.3058ms)
+▶ project duplication and source isolation
+  ✔ duplicates a same-document project under a fresh identity and keeps edits, saved records and source bytes independent (12.7139ms)
+✔ project duplication and source isolation (12.9109ms)
+▶ assistant project tabs
+  ✔ reads junk as no tabs and normalizes stored lists (0.1758ms)
+  ✔ opens without moving existing tabs, closes, and picks the neighbour to focus (0.1335ms)
+  ✔ caps at 12 tabs by evicting the oldest (0.0795ms)
+✔ assistant project tabs (0.4556ms)
+ℹ tests 37
+ℹ suites 10
+ℹ pass 37
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 323.9994

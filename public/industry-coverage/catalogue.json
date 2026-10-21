@@ -292,12 +292,20 @@
           "id": "B-08",
           "name": "Recycle bin",
           "acceptance": "Accidental removal is recoverable with links and history intact",
-          "state": "gap",
+          "state": "partial",
           "delivery": "open",
-          "evidence": [],
-          "code": [],
+          "evidence": [
+            "proof/growth/2026-10-22-b08-recycle-bin/steps/B-08.md"
+          ],
+          "code": [
+            "src/studio/projectRecycleBin.ts",
+            "src/studio/projectRecycleBin.test.ts",
+            "src/studio/projectRegistry.ts",
+            "src/studio/assistant/projectSwitch.ts",
+            "src/studio/ProjectLibrary.tsx"
+          ],
           "checked": false,
-          "assessmentText": "State: gap (assessed 2026-09-10). There is no recycle bin. Source-page archive and recover is the nearest behaviour and is assessed under D-04 and D-05. [section 04]"
+          "assessmentText": "State: partial (assessed 2026-10-22; Jev review pending). Whole projects can be moved to a recycle bin from the project library. Binning only flags the registry entry: the saved record, price books, other module records and source files are untouched, and the project disappears from Active, Archived and the assistant's project list. Restore returns the registry to its exact previous bytes. Permanent delete is a separate step that needs the project to be in the bin and its exact name typed; it removes the source drawings and evidence photos first, then the module records by exact project id, the shelf copy and the registry entry last (a failed asset removal leaves the project in the bin for a retry). In the browser a project with a priced worksheet was binned, restored with the registry byte-identical and the worksheet intact, binned again, refused while the typed name was wrong, and then deleted; 7 stored records were removed and the other project was untouched. Code commit `49170190`. Code: `src/studio/projectRecycleBin.ts`; `src/studio/projectRecycleBin.test.ts`; `src/studio/projectRegistry.ts`; `src/studio/assistant/projectSwitch.ts`; `src/studio/ProjectLibrary.tsx`. Proof: `proof/growth/2026-10-22-b08-recycle-bin/steps/B-08.md`. Remaining: Partial: projects only. There is no bin for individual priced lines, sheets or drawings. No automatic retention period or purge. Earlier assessment (gap, 2026-09-10): There is no recycle bin. Source-page archive and recover is the nearest behaviour and is assessed under D-04 and D-05. No production, native or customer-data claim. [section 03]"
         },
         {
           "id": "B-09",
@@ -9712,5 +9720,5 @@
       }
     ]
   },
-  "revision": "48b2b5a6f27262f1"
+  "revision": "e07bd0a61d37d6d1"
 }
