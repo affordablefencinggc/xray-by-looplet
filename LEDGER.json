@@ -452,7 +452,7 @@
       "title": "Actual Windows local test-owner pipe deadline and descendant cleanup",
       "area": "general",
       "priority": 20,
-      "status": "verified",
+      "status": "in_progress",
       "accept": [
         "powershell.exe -NoProfile -File scripts/run-recovery-ledger-check.ps1 -Gate containment"
       ],
@@ -522,26 +522,18 @@
           "head": "0946285b08713fb155d6ae08b8d60c3ba1d2f8b3",
           "actor": "finish-ledger-review",
           "by": "finish-ledger-review"
+        },
+        {
+          "at": "2026-10-18T21:54:54.481Z",
+          "event": "stale",
+          "head": "a8d166687bdbd7466dd59521a56cf24410533c81",
+          "actor": "codex-worker",
+          "files": [
+            "<evidence commit not in history>"
+          ]
         }
-      ],
-      "done": {
-        "at": "2026-10-12T04:10:13.402Z",
-        "head": "0946285b08713fb155d6ae08b8d60c3ba1d2f8b3",
-        "by": "cline-recovery-worker",
-        "runs": [
-          1
-        ]
-      },
-      "verified": {
-        "at": "2026-10-12T04:14:00.223Z",
-        "head": "0946285b08713fb155d6ae08b8d60c3ba1d2f8b3",
-        "by": "finish-ledger-review",
-        "note": "Reviewed queried 20 percent inherited CPU job, noninheritable kill-on-close handle, bounded output and descendant drain before log reads, actual pipe-holding 180-second descendant, retained process-handle identity/termination assertions, strict intended failure reason, fallback cleanup and diagnostic retention; not hostile-code or engine isolation certification.",
-        "runs": [
-          2
-        ]
-      }
+      ]
     }
   ],
-  "updated_at": "2026-10-13T00:50:14.017Z"
+  "updated_at": "2026-10-18T21:54:54.518Z"
 }
