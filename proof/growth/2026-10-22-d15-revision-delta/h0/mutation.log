@@ -1,0 +1,46 @@
+mutation: src/studio/architect/revisionDelta.ts replaced by HEAD~2 (pre-fix) version
+763b074c6613daf080fde1b592790205dcb9d15cef10e944ef8ae318ae0e9fa8 *src/studio/architect/revisionDelta.ts
+✔ two issued revisions report added, removed and changed geometry by element (45.2633ms)
+✔ the quantity variance table carries exact baseline, target, variance and status per row (12.4832ms)
+✖ comparing the working design ignores key order in otherwise identical elements (12.7074ms)
+✔ comparing issues leaves both stored issue records unchanged (15.6192ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 3
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 349.2127
+
+✖ failing tests:
+
+test at src\studio\architect\revisionDeltaIssues.test.ts:96:1
+✖ comparing the working design ignores key order in otherwise identical elements (12.7074ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      0,
+      0,
+  +   11
+  -   0
+    ]
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine/src/studio/architect/revisionDeltaIssues.test.ts:105:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 0, 0, 11 ],
+    expected: [ 0, 0, 0 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+EXIT=1
+restored
+763b074c6613daf080fde1b592790205dcb9d15cef10e944ef8ae318ae0e9fa8 *src/studio/architect/revisionDelta.ts
