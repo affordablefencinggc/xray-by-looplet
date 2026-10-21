@@ -1,0 +1,130 @@
+{
+  "schema": "xray.e10.adjustments/v1",
+  "baseUrl": "http://127.0.0.1:8080/",
+  "startedAt": "2026-10-21T21:26:01.379Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixture": {
+    "path": "proof/growth/2026-10-22-e10-adjustments/fixtures/e10-rates.csv",
+    "sha256": "cb10a3dfa23aae0899ebd29da3e4461b96d59f65921ebfb94c4abfee2feacfee"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "jobId": "job-e8026736-a376-46fa-b251-a546a69d31cd",
+      "saved": {
+        "blocked": false,
+        "error": null,
+        "revision": 3,
+        "adjustments": {
+          "discountPercent": "7.5",
+          "contingencyPercent": "5",
+          "marginPercent": "12",
+          "note": "Synthetic: agreed trade discount, site risk, target margin"
+        },
+        "lines": 1
+      },
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "jobId": "job-a1eb41f4-0a9d-476e-8c3b-720f1794d477",
+      "saved": {
+        "blocked": false,
+        "error": null,
+        "revision": 3,
+        "adjustments": {
+          "discountPercent": "7.5",
+          "contingencyPercent": "5",
+          "marginPercent": "12",
+          "note": "Synthetic: agreed trade discount, site risk, target margin"
+        },
+        "lines": 1
+      },
+      "browserErrors": []
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "a discount above 100 percent is refused and nothing is saved",
+      "file": "runs/desktop-1280x800/01-refused-percentage.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 118437,
+      "sha256": "58aac9b4fe5497c1969d2cac7835451d979322a1f47876c9d61c1dc6c172fd17"
+    },
+    {
+      "kind": "adjusted total 1087.80 with its full formula in the fixed order",
+      "file": "runs/desktop-1280x800/02-adjusted-total.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 124868,
+      "sha256": "071cad51ca7bd294d3590fb7c62b40d0296c5a52ecb8fb1b89f5496317befe78"
+    },
+    {
+      "kind": "saved adjustments and total still present after reload",
+      "file": "runs/desktop-1280x800/03-after-reload.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 124867,
+      "sha256": "b67be15ed05f97d1d4ca6fb404e3b34d6a3383c57479cfcd783387600d02cf5c"
+    },
+    {
+      "kind": "a discount above 100 percent is refused and nothing is saved",
+      "file": "runs/tablet-834x1112/01-refused-percentage.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 93215,
+      "sha256": "b5a3e7db702f6dd4fb61848ccab34c29119b6f635d0488096f5191856f8545b3"
+    },
+    {
+      "kind": "adjusted total 1087.80 with its full formula in the fixed order",
+      "file": "runs/tablet-834x1112/02-adjusted-total.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 98874,
+      "sha256": "f6004881c2e21e8770b963a35222416c52aeb3b77a04b3c39ae81997e3a4f100"
+    },
+    {
+      "kind": "saved adjustments and total still present after reload",
+      "file": "runs/tablet-834x1112/03-after-reload.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 98874,
+      "sha256": "d012952aa3e6b84483ca17c80775146b5336fada4c96b167b93c50060401007d"
+    }
+  ],
+  "browserErrors": [],
+  "result": "PASS",
+  "source": {
+    "commit": "49170190054bd15c94fe60ae4450b71ff028554b",
+    "subject": "feat(pricing): conversion, escalation, adjustments, sealed quotes, comparison, recycle bin and migration audit",
+    "changes": ""
+  },
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "finishedAt": "2026-10-21T21:26:20.626Z"
+}

@@ -1036,12 +1036,20 @@
           "id": "E-10",
           "name": "Discount, margin and contingency",
           "acceptance": "Formula order is explicit and totals independently reconcile",
-          "state": "gap",
+          "state": "verified",
           "delivery": "open",
-          "evidence": [],
-          "code": [],
-          "checked": false,
-          "assessmentText": "State: gap (assessed 2026-09-10). Discount, margin and contingency are not implemented, so there is no formula order to make explicit. [section 03]"
+          "evidence": [
+            "proof/growth/2026-10-22-e10-adjustments/steps/E-10.md"
+          ],
+          "code": [
+            "src/studio/pricing/estimateAdjustments.ts",
+            "src/studio/pricing/estimateAdjustments.test.ts",
+            "src/studio/pricing/AdjustmentsSection.tsx",
+            "src/studio/pricing/priceBooks.ts",
+            "src/studio/pricing/PriceBookPanel.tsx"
+          ],
+          "checked": true,
+          "assessmentText": "State: verified (reviewed by Claude 2026-10-22, live dev browser on DANIELS; Jev review pending). Discount, contingency and margin are now applied to the priced worksheet in one fixed, shown order per currency and tax group: discount on the subtotal, contingency on the discounted amount, then margin (a markup on cost, as Daniel decided) on the amount after contingency. The estimator types all three percentages; none is defaulted. Money errs upward: the discount rounds down to the cent, contingency and margin round up. An independent exact re-derivation is shown as DOES NOT RECONCILE if it ever disagrees. In the browser a 1000.00 subtotal with 7.5 / 5 / 12 percent becomes 925.00, +46.25, +116.55 = 1087.80 with the full formula on screen, and an out-of-range discount (101) is refused with nothing saved. Code commit `49170190`. Code: `src/studio/pricing/estimateAdjustments.ts`; `src/studio/pricing/estimateAdjustments.test.ts`; `src/studio/pricing/AdjustmentsSection.tsx`; `src/studio/pricing/priceBooks.ts`; `src/studio/pricing/PriceBookPanel.tsx`. Proof: `proof/growth/2026-10-22-e10-adjustments/steps/E-10.md`. Earlier assessment (gap, 2026-09-10): Discount, margin and contingency are not implemented, so there is no formula order to make explicit. No production, native or customer-data claim. [section 03]"
         },
         {
           "id": "E-11",
@@ -9671,5 +9679,5 @@
       }
     ]
   },
-  "revision": "097e2f6ddd7a835b"
+  "revision": "0e24a37827e2049d"
 }
