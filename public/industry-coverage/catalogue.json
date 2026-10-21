@@ -3502,15 +3502,20 @@
           "id": "T-03",
           "name": "Lengths, perimeters and counts",
           "acceptance": "Totals match independently measured fixture values",
-          "state": "partial",
+          "state": "verified",
           "delivery": "open",
-          "evidence": [],
-          "code": [
-            "src/studio/tracing.ts",
-            "src/studio/store.ts"
+          "evidence": [
+            "proof/growth/2026-10-22-t03-sheet-set-totals/steps/T-03.md"
           ],
-          "checked": false,
-          "assessmentText": "State: partial (assessed 2026-09-10). Length, area, count and sketch measurements exist with tracing runs, gates and topology validation (`src/studio/tracing.ts`, `src/studio/store.ts`; tracing suites pass 2026-09-10). The SC-12 journey traced a run at 5.000 m against a locked 5 m calibration. Remaining: totals are not reconciled against an independently measured fixture across a whole sheet set. [section 04]"
+          "code": [
+            "src/studio/MarkupQuantity.tsx",
+            "src/studio/SourceAreaEditor.tsx",
+            "src/studio/takeoffItems.ts",
+            "src/studio/TakeoffItemsView.tsx",
+            "src/studio/MarkupQuantity.test.ts"
+          ],
+          "checked": true,
+          "assessmentText": "State: verified (reviewed 2026-10-22, live dev browser on DANIELS; Jev review pending). The earlier remaining boundary (totals not reconciled against an independently measured fixture across a whole sheet set) is closed. A deterministic three-sheet synthetic PDF with its own printed scale bar on each sheet (10 m, 10 m and 20 m for 400 pt) was calibrated sheet by sheet with real mouse clicks at desktop 1280x800 and tablet 834x1112; each calibration equalled the fixture's own metres per point exactly. Runs, areas and posts measured with the mouse were assigned to four takeoff items; the per-sheet quantities, the on-screen item totals and the downloaded summary CSV all matched expectations computed from the fixture's geometry alone (never read from the app): fence runs 105.0 m, area perimeters 57.5 m, floor area 100.0 m2 and 9 posts, with lengths within 0.1% and areas within 0.2% of the expected values (observed 104.96 to 105.01 m) and counts exact, and everything was unchanged after a reload. The review also found and fixed two display defects, a raw float \"62.56776148629923 m2\" in the measurements list and a raw float in the Room and roof measurement panel, both now two decimals (`MarkupQuantity.tsx`; `SourceAreaEditor.tsx`; the list fix has a failing-then-passing unit test and the panel fix a harness assertion that failed before). Zero browser errors; 10 captures, all inspected. Code commits `7ccde799` and `6837d02e`. Code: `src/studio/MarkupQuantity.tsx`; `src/studio/SourceAreaEditor.tsx`; `src/studio/takeoffItems.ts`; `src/studio/TakeoffItemsView.tsx`; `src/studio/MarkupQuantity.test.ts`. Proof: `proof/growth/2026-10-22-t03-sheet-set-totals/steps/T-03.md`. Straight-edged shapes on three sheets and two scales; mouse placement tolerance 0.1%; holes (T-04) and duplicates (T-08) not part of this record. No production, native or customer-data claim."
         },
         {
           "id": "T-04",
@@ -9624,5 +9629,5 @@
       }
     ]
   },
-  "revision": "1fc6ba69bc2962ce"
+  "revision": "c544338a7b0d8142"
 }

@@ -1565,3 +1565,12 @@ At the T-09 checkpoint, before D-02 was reassessed, the regenerated A–Z record
 - Limits: walls only exercised in the browser; degrees only; +Y is down the screen in plan view; development browser only; tablet is an 834x1112 viewport; Jev review remains pending and no Jev approval is claimed.
 - Verified app completion moves from 29 / 375 (7.7%) to 30 / 375 (8.0%).
 - Proof commit: `2a004b0d717d5d02a2f989535b19c6ad069ae3e6` (the H1 proof/tick commit). The H2 addendum adds `proof/growth/2026-10-22-c04-typed-entry/verify.mjs` and its `verification.log`, which pin both commits.
+
+## 2026-10-22 - T-03 lengths, perimeters and counts proven, 30 to 31 verified
+
+- `T-03 Lengths, perimeters and counts` was partial: single-run measurement worked but totals had not been reconciled against an independently measured fixture across a whole sheet set.
+- Code commits `7ccde799` (`fix(t03): show a measured area to two decimals in the measurements list`) and `6837d02e` (`fix(t03): report classified source areas to two decimals in the area panel`): two raw-float displays fixed; the list fix has a failing-then-passing test in `MarkupQuantity.test.ts`, the panel fix a harness assertion that failed before; `npx tsc --noEmit` exit 0; full `node scripts/run-src-tests.mjs` exit 0.
+- Browser proof at desktop 1280x800 and tablet 834x1112 with real mouse clicks: a three-sheet synthetic PDF with its own printed scale bar on each sheet (two scales) calibrated exactly, runs, areas and posts measured and assigned to four items; per-sheet quantities, the on-screen item totals and the downloaded summary CSV all match expectations computed from the fixture's geometry alone (fence 105.0 m, perimeters 57.5 m, area 100.0 m2, posts 9; lengths within 0.1%, areas within 0.2%, counts exact), and are unchanged after a reload. Zero browser errors; 10 captures, all inspected.
+- Register: moves `T-03` from partial to checked verified, 31 verified / 88 partial / 235 gap / 0 not-assessed at 119 / 375 state coverage (a partial row became verified, so coverage is unchanged), `validation.json` 31, the crosswalk test expects 31, `public/industry-coverage/*` regenerated.
+- Limits: straight-edged shapes, three sheets, two scales; mouse placement tolerance 0.1%; holes (T-04) and duplicate review (T-08) not part of this record; development browser only; tablet is an 834x1112 viewport; Jev review remains pending and no Jev approval is claimed.
+- Verified app completion moves from 30 / 375 (8.0%) to 31 / 375 (8.3%).
