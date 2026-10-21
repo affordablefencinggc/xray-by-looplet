@@ -250,7 +250,7 @@ export function TakeoffItemsView(props: TakeoffItemsViewProps) {
                     <span className="sr-only">Stock length or pack size for {total.item.name}</span>
                     <input
                       type="number" min={0} step="any" placeholder="pack" defaultValue={total.item.packSize ?? ""}
-                      key={`${total.item.id}:pack:${total.item.packSize ?? ""}`}
+                      key={`${total.item.id}:pack:${total.item.packSize ?? ""}:${error ?? ""}`}
                       onBlur={(event) => {
                         const text = event.target.value.trim();
                         const value = text === "" ? null : Number(text);
