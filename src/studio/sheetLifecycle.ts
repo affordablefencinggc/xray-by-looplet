@@ -51,7 +51,7 @@ export function changeSheetLifecycle(value: SheetLifecycle, action: SheetAction)
   parseSheetLifecycle(JSON.stringify(value), value.identity);
   if(action.type==="group") {
     const pages=[...value.pages].sort((a,b)=>(a.discipline??"\uffff").localeCompare(b.discipline??"\uffff", "en", {sensitivity:"base"}));
-    return {...value,revision:value.revision+1,pages};
+    return lifecycleSchema.parse({...value,revision:value.revision+1,pages});
   }
   const index = value.pages.findIndex(p => p.pageIndex === action.pageIndex);
   if (index < 0) throw Error("That page is no longer part of this source.");
@@ -83,7 +83,8 @@ export function changeSheetLifecycle(value: SheetLifecycle, action: SheetAction)
     [next.pages[index], next.pages[other]] = [next.pages[other], next.pages[index]];
   } else page.archived = action.type === "archive";
   next.revision += 1;
-  return next;
+  // Re-parse so key order matches what readSheetLifecycle returns; saveSheetLifecycle compares serialised text.
+  return lifecycleSchema.parse(next);
 }
 /** Export every original page in managed order, including archive status and saved view metadata. */
 export function exportSheetRegister(value:SheetLifecycle, sourceName:string):string {
