@@ -69,6 +69,7 @@ import {
 } from "./precision";
 import { primitives, projectBounds, type View } from "./drawing";
 import { rooms, designQuantities } from "./geometry";
+import { designAssemblyBreakdown } from "./assemblyBreakdown";
 import { DrawingPrimitives } from "./DrawingPrimitives";
 import { Architect3D } from "./Architect3D";
 import { PlanModelSplit } from './PlanModelSplit';
@@ -296,7 +297,8 @@ export function ArchitectWorkspace() {
   }
   const drawing = useMemo(() => (levelId ? primitives(p, levelId, view) : []), [p, levelId, view]),
     roomList = useMemo(() => (levelId ? rooms(p, levelId) : []), [p, levelId]),
-    quantities = useMemo(() => designQuantities(p), [p]);
+    quantities = useMemo(() => designQuantities(p), [p]),
+    assemblies = useMemo(() => designAssemblyBreakdown(p), [p]);
   const toPoint = (e: { clientX: number; clientY: number }): Point => {
     const m = svg.current?.getScreenCTM();
     if (!m) return [0, 0];
@@ -1416,6 +1418,57 @@ export function ArchitectWorkspace() {
               </tbody>
             </table>
           </div>
+          <section className="arch-assembly" aria-label="Assembly breakdown">
+            <h3>Assembly breakdown</h3>
+            <p className="arch-note">
+              Each element lists its materials with the assumptions behind every quantity. Items
+              marked unresolved are not invented: add the missing density, rate or contents to clear
+              them.
+            </p>
+            <p role="status">
+              {assemblies.elements.length} elements · {assemblies.lineCount} material lines ·{" "}
+              {assemblies.unresolvedCount} unresolved
+            </p>
+            {assemblies.elements.map((element) => (
+              <details key={element.elementId} className="arch-assembly-element">
+                <summary>
+                  {element.elementName} ({element.kind}) · {element.netAreaM2.toFixed(3)} m² net ·{" "}
+                  {element.orderAreaM2.toFixed(3)} m² to order · {element.unresolvedCount} unresolved
+                </summary>
+                <ul>
+                  {element.lines.map((line) => (
+                    <li key={line.id}>
+                      <strong>{line.material}</strong>
+                      <div>
+                        {line.thicknessMm === null ? "Thickness unspecified" : `${line.thicknessMm} mm`} ·{" "}
+                        {line.netAreaM2.toFixed(3)} m² net · waste {line.wastePercent}% ·{" "}
+                        {line.orderAreaM2.toFixed(3)} m² to order
+                      </div>
+                      <div>
+                        Volume {line.materialVolumeM3?.toFixed(3) ?? "unspecified"} m³ · density{" "}
+                        {line.densityKgM3 ?? "unspecified"} kg/m³ · weight{" "}
+                        {line.weightKg?.toFixed(1) ?? "unspecified"} kg · rate {line.rate}
+                      </div>
+                      <ul aria-label="Assumptions">
+                        {line.assumptions.map((text) => (
+                          <li key={text}>{text}</li>
+                        ))}
+                      </ul>
+                      {line.unresolved.length > 0 && (
+                        <ul aria-label="Unresolved">
+                          {line.unresolved.map((text) => (
+                            <li key={text} className="arch-unresolved">
+                              Unresolved: {text}
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            ))}
+          </section>
         </div>
       )}
       {panel === "ai" && <ArchitectAi project={p} levelId={levelId} onChange={commit} />}
