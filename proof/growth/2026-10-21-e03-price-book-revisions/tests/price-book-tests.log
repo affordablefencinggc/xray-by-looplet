@@ -1,0 +1,160 @@
+E-03 H0 price book tests
+captured: 2026-10-21T11:12:01.130Z
+source.commit: 3f7a8a1252635bd5945f10bf5833ab0c63b5e9f0
+source.subject: test(e03): assert an old estimate reproduces against its original price book revision
+source.changes: (clean)
+fixture: proof/growth/2026-10-21-e03-price-book-revisions/fixtures/e03-r1.csv ec7e6a50031093d7a69efed645ad8007f375b28732fd11eb4b0adb578631d807 (136 bytes)
+fixture: proof/growth/2026-10-21-e03-price-book-revisions/fixtures/e03-r2.csv 231f4ced34c12af93ca6317943c0620dd24ee1627a7b32e61e3284a61462c02d (136 bytes)
+test: src/studio/pricing/priceBookRevision.test.ts ab124b2481a5656eb93a1ee51df668542feaf49d7cbedbc0368f6946b72a0029 (7570 bytes)
+ node --experimental-strip-types --test --test-reporter=tap src/studio/pricing/priceBookRevision.test.ts src/studio/pricing/priceBooks.test.ts src/studio/pricing/quotePdf.test.ts
+started: 2026-10-21T11:12:00.573Z
+finished: 2026-10-21T11:12:01.129Z
+exit: 0
+
+--- stdout ---
+TAP version 13
+# Subtest: supplier revisions coexist and the earlier revision keeps its original rates
+ok 1 - supplier revisions coexist and the earlier revision keeps its original rates
+  ---
+  duration_ms: 11.9627
+  type: 'test'
+  ...
+# Warning: UnknownErrorException: Ensure that the `standardFontDataUrl` API parameter is provided.
+# Warning: UnknownErrorException: Ensure that the `standardFontDataUrl` API parameter is provided.
+# Subtest: an old estimate reproduces against its original price book revision after a newer revision and a reload
+ok 2 - an old estimate reproduces against its original price book revision after a newer revision and a reload
+  ---
+  duration_ms: 135.2659
+  type: 'test'
+  ...
+# Subtest: a new estimate priced from the newer revision differs while the old estimate is untouched
+ok 3 - a new estimate priced from the newer revision differs while the old estimate is untouched
+  ---
+  duration_ms: 2.0987
+  type: 'test'
+  ...
+# Subtest: CSV handles BOM, quoted commas, escaped quotes and physical multiline provenance
+ok 4 - CSV handles BOM, quoted commas, escaped quotes and physical multiline provenance
+  ---
+  duration_ms: 2.5956
+  type: 'test'
+  ...
+# Subtest: separator is explicit; malformed CSV and ambiguous mapping are blocked
+ok 5 - separator is explicit; malformed CSV and ambiguous mapping are blocked
+  ---
+  duration_ms: 0.6984
+  type: 'test'
+  ...
+# Subtest: invalid prices, missing units, duplicate SKU and irregular row lengths fail without partial save
+ok 6 - invalid prices, missing units, duplicate SKU and irregular row lengths fail without partial save
+  ---
+  duration_ms: 0.5975
+  type: 'test'
+  ...
+# Subtest: provenance metadata and source mapping are validated, including leap dates
+ok 7 - provenance metadata and source mapping are validated, including leap dates
+  ---
+  duration_ms: 2.4494
+  type: 'test'
+  ...
+# Subtest: revisions preserve original rates and applied worksheet references
+ok 8 - revisions preserve original rates and applied worksheet references
+  ---
+  duration_ms: 4.6071
+  type: 'test'
+  ...
+# Subtest: money calculation uses exact decimal arithmetic and explicit half-up rounding
+ok 9 - money calculation uses exact decimal arithmetic and explicit half-up rounding
+  ---
+  duration_ms: 0.2375
+  type: 'test'
+  ...
+# Subtest: storage is job-scoped, preserves legacy rates and rejects stale writes
+ok 10 - storage is job-scoped, preserves legacy rates and rejects stale writes
+  ---
+  duration_ms: 0.6809
+  type: 'test'
+  ...
+# Subtest: corrupt and quota-failed storage is preserved; no phantom saved revision
+ok 11 - corrupt and quota-failed storage is preserved; no phantom saved revision
+  ---
+  duration_ms: 0.4134
+  type: 'test'
+  ...
+# Subtest: export records provenance and escapes spreadsheet formulas
+ok 12 - export records provenance and escapes spreadsheet formulas
+  ---
+  duration_ms: 0.3569
+  type: 'test'
+  ...
+# Subtest: worksheet totals sum rounded lines and keep currencies and tax bases separate
+ok 13 - worksheet totals sum rounded lines and keep currencies and tax bases separate
+  ---
+  duration_ms: 1.5558
+  type: 'test'
+  ...
+# Warning: UnknownErrorException: Ensure that the `standardFontDataUrl` API parameter is provided.
+# Warning: UnknownErrorException: Ensure that the `standardFontDataUrl` API parameter is provided.
+# Subtest: unpriced materials remain visible, block an unreviewed issue and freeze explicit exclusions in every handover
+ok 14 - unpriced materials remain visible, block an unreviewed issue and freeze explicit exclusions in every handover
+  ---
+  duration_ms: 145.4696
+  type: 'test'
+  ...
+# Subtest: draft totals add tax only when the price book states an exclusive percentage
+ok 15 - draft totals add tax only when the price book states an exclusive percentage
+  ---
+  duration_ms: 1.4707
+  type: 'test'
+  ...
+# Subtest: rate display pads cents without rounding away supplier precision
+ok 16 - rate display pads cents without rounding away supplier precision
+  ---
+  duration_ms: 0.0934
+  type: 'test'
+  ...
+# Subtest: an issued snapshot survives new rates, changed quantities and save/reload with its original cents and source
+ok 17 - an issued snapshot survives new rates, changed quantities and save/reload with its original cents and source
+  ---
+  duration_ms: 2.1823
+  type: 'test'
+  ...
+# Subtest: storage refuses issue mutation/removal and concurrent updates without replacing saved data
+ok 18 - storage refuses issue mutation/removal and concurrent updates without replacing saved data
+  ---
+  duration_ms: 1.6166
+  type: 'test'
+  ...
+# Subtest: a stale or missing material register and missing details refuse the draft
+ok 19 - a stale or missing material register and missing details refuse the draft
+  ---
+  duration_ms: 1.5701
+  type: 'test'
+  ...
+# Warning: UnknownErrorException: Ensure that the `standardFontDataUrl` API parameter is provided.
+# Warning: UnknownErrorException: Ensure that the `standardFontDataUrl` API parameter is provided.
+# Subtest: issued PDF carries the issue time, rate precision and pinned price library revision
+ok 20 - issued PDF carries the issue time, rate precision and pinned price library revision
+  ---
+  duration_ms: 9.7976
+  type: 'test'
+  ...
+# Warning: UnknownErrorException: Ensure that the `standardFontDataUrl` API parameter is provided.
+# Warning: UnknownErrorException: Ensure that the `standardFontDataUrl` API parameter is provided.
+# Subtest: the PDF is a readable draft carrying the lines, totals and not-sent marking
+ok 21 - the PDF is a readable draft carrying the lines, totals and not-sent marking
+  ---
+  duration_ms: 9.3429
+  type: 'test'
+  ...
+1..21
+# tests 21
+# suites 0
+# pass 21
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 455.3392
+
+--- stderr ---

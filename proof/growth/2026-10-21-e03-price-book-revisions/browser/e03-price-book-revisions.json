@@ -1,0 +1,346 @@
+{
+  "schema": "xray.e03.price-book-revisions/v1",
+  "baseUrl": "http://127.0.0.1:8080/",
+  "startedAt": "2026-10-21T11:15:09.179Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "3f7a8a1252635bd5945f10bf5833ab0c63b5e9f0",
+    "codeCommit": "3f7a8a1252635bd5945f10bf5833ab0c63b5e9f0",
+    "subject": "test(e03): assert an old estimate reproduces against its original price book revision",
+    "changes": ""
+  },
+  "fixtures": {
+    "revisionOne": {
+      "path": "proof/growth/2026-10-21-e03-price-book-revisions/fixtures/e03-r1.csv",
+      "bytes": 136,
+      "sha256": "ec7e6a50031093d7a69efed645ad8007f375b28732fd11eb4b0adb578631d807"
+    },
+    "revisionTwo": {
+      "path": "proof/growth/2026-10-21-e03-price-book-revisions/fixtures/e03-r2.csv",
+      "bytes": 136,
+      "sha256": "231f4ced34c12af93ca6317943c0620dd24ee1627a7b32e61e3284a61462c02d"
+    }
+  },
+  "test": {
+    "path": "src/studio/pricing/priceBookRevision.test.ts",
+    "bytes": 7570,
+    "sha256": "ab124b2481a5656eb93a1ee51df668542feaf49d7cbedbc0368f6946b72a0029"
+  },
+  "viewports": [
+    {
+      "name": "desktop-1280x800",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "name": "tablet-834x1112",
+      "width": 834,
+      "height": 1112
+    }
+  ],
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "jobId": "job-6d3137f7-6060-4d67-9c0b-1f807de16902",
+      "reviewOne": "Review before saving\n\nCreate QA supplier rates | 2 rates\n\nQA synthetic supplier | AUD | tax excluded (10%) | effective 2026-10-21\n\nSynthetic E-03 fixture revision 1\n\nHeader row: 1. Existing revisions and priced lines remain unchanged. Saving the book does not apply any rate.\n\nSave reviewed price book\nBack to mapping",
+      "reviewTwo": "Review before saving\n\nAppend revision to QA supplier rates | 2 rates\n\nQA synthetic supplier | AUD | tax excluded (10%) | effective 2026-10-22\n\nSynthetic E-03 fixture revision 2\n\nHeader row: 1. Existing revisions and priced lines remain unchanged. Saving the book does not apply any rate.\n\nSave reviewed price book\nBack to mapping",
+      "revisionOptions": [
+        "Revision 2 | 2026-10-22",
+        "Revision 1 | 2026-10-21"
+      ],
+      "stored": {
+        "blocked": false,
+        "error": null,
+        "revision": 4,
+        "books": [
+          {
+            "name": "QA supplier rates",
+            "revisions": [
+              {
+                "revision": 1,
+                "effectiveDate": "2026-10-21",
+                "sourceReference": "Synthetic E-03 fixture revision 1",
+                "fileName": "e03-r1.csv",
+                "sha256": "ec7e6a50031093d7a69efed645ad8007f375b28732fd11eb4b0adb578631d807",
+                "rates": [
+                  {
+                    "sourceLine": 2,
+                    "rate": 18.5
+                  },
+                  {
+                    "sourceLine": 3,
+                    "rate": 3
+                  }
+                ]
+              },
+              {
+                "revision": 2,
+                "effectiveDate": "2026-10-22",
+                "sourceReference": "Synthetic E-03 fixture revision 2",
+                "fileName": "e03-r2.csv",
+                "sha256": "231f4ced34c12af93ca6317943c0620dd24ee1627a7b32e61e3284a61462c02d",
+                "rates": [
+                  {
+                    "sourceLine": 2,
+                    "rate": 24
+                  },
+                  {
+                    "sourceLine": 3,
+                    "rate": 4
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "worksheet": [
+          {
+            "bookRevision": 1,
+            "sourceLine": 2,
+            "quantity": "3"
+          }
+        ],
+        "issuedQuote": {
+          "reference": "Q-E03-R1",
+          "issueId": "e2a9f99a-ff54-448e-895b-205abd512ec8",
+          "issuedAt": "2026-10-21T11:15:16.405Z",
+          "lines": [
+            {
+              "description": "Synthetic treated pine post 100x100x2400mm",
+              "rate": "18.50",
+              "amount": "55.50"
+            }
+          ],
+          "totals": [
+            {
+              "currency": "AUD",
+              "taxLabel": "plus tax 10%",
+              "amount": "55.50",
+              "taxAmount": "5.55",
+              "totalWithTax": "61.05"
+            }
+          ],
+          "pricingBasis": {
+            "libraryRevision": 2,
+            "materialRegisterRevision": null,
+            "books": [
+              {
+                "id": "00bc1120-106e-41ca-a654-bcecbc4f5c31",
+                "name": "QA supplier rates",
+                "revision": 1,
+                "supplier": "QA synthetic supplier",
+                "effectiveDate": "2026-10-21",
+                "sourceReference": "Synthetic E-03 fixture revision 1",
+                "fileName": "e03-r1.csv",
+                "sha256": "ec7e6a50031093d7a69efed645ad8007f375b28732fd11eb4b0adb578631d807"
+              }
+            ]
+          }
+        }
+      },
+      "screenshots": [
+        "runs/desktop-1280x800/01-library-revisions.png",
+        "runs/desktop-1280x800/02-worksheet-line.png",
+        "runs/desktop-1280x800/03-issued-quote.png"
+      ],
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "jobId": "job-d9f569f6-00ee-4ba6-a826-296fe33ef065",
+      "reviewOne": "Review before saving\n\nCreate QA supplier rates | 2 rates\n\nQA synthetic supplier | AUD | tax excluded (10%) | effective 2026-10-21\n\nSynthetic E-03 fixture revision 1\n\nHeader row: 1. Existing revisions and priced lines remain unchanged. Saving the book does not apply any rate.\n\nSave reviewed price book\nBack to mapping",
+      "reviewTwo": "Review before saving\n\nAppend revision to QA supplier rates | 2 rates\n\nQA synthetic supplier | AUD | tax excluded (10%) | effective 2026-10-22\n\nSynthetic E-03 fixture revision 2\n\nHeader row: 1. Existing revisions and priced lines remain unchanged. Saving the book does not apply any rate.\n\nSave reviewed price book\nBack to mapping",
+      "revisionOptions": [
+        "Revision 2 | 2026-10-22",
+        "Revision 1 | 2026-10-21"
+      ],
+      "stored": {
+        "blocked": false,
+        "error": null,
+        "revision": 4,
+        "books": [
+          {
+            "name": "QA supplier rates",
+            "revisions": [
+              {
+                "revision": 1,
+                "effectiveDate": "2026-10-21",
+                "sourceReference": "Synthetic E-03 fixture revision 1",
+                "fileName": "e03-r1.csv",
+                "sha256": "ec7e6a50031093d7a69efed645ad8007f375b28732fd11eb4b0adb578631d807",
+                "rates": [
+                  {
+                    "sourceLine": 2,
+                    "rate": 18.5
+                  },
+                  {
+                    "sourceLine": 3,
+                    "rate": 3
+                  }
+                ]
+              },
+              {
+                "revision": 2,
+                "effectiveDate": "2026-10-22",
+                "sourceReference": "Synthetic E-03 fixture revision 2",
+                "fileName": "e03-r2.csv",
+                "sha256": "231f4ced34c12af93ca6317943c0620dd24ee1627a7b32e61e3284a61462c02d",
+                "rates": [
+                  {
+                    "sourceLine": 2,
+                    "rate": 24
+                  },
+                  {
+                    "sourceLine": 3,
+                    "rate": 4
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "worksheet": [
+          {
+            "bookRevision": 1,
+            "sourceLine": 2,
+            "quantity": "3"
+          }
+        ],
+        "issuedQuote": {
+          "reference": "Q-E03-R1",
+          "issueId": "f6963182-fd05-4531-8d99-ec1a67b9b353",
+          "issuedAt": "2026-10-21T11:15:32.205Z",
+          "lines": [
+            {
+              "description": "Synthetic treated pine post 100x100x2400mm",
+              "rate": "18.50",
+              "amount": "55.50"
+            }
+          ],
+          "totals": [
+            {
+              "currency": "AUD",
+              "taxLabel": "plus tax 10%",
+              "amount": "55.50",
+              "taxAmount": "5.55",
+              "totalWithTax": "61.05"
+            }
+          ],
+          "pricingBasis": {
+            "libraryRevision": 2,
+            "materialRegisterRevision": null,
+            "books": [
+              {
+                "id": "0dce0b30-6c50-4ace-879d-4523cec099db",
+                "name": "QA supplier rates",
+                "revision": 1,
+                "supplier": "QA synthetic supplier",
+                "effectiveDate": "2026-10-21",
+                "sourceReference": "Synthetic E-03 fixture revision 1",
+                "fileName": "e03-r1.csv",
+                "sha256": "ec7e6a50031093d7a69efed645ad8007f375b28732fd11eb4b0adb578631d807"
+              }
+            ]
+          }
+        }
+      },
+      "screenshots": [
+        "runs/tablet-834x1112/01-library-revisions.png",
+        "runs/tablet-834x1112/02-worksheet-line.png",
+        "runs/tablet-834x1112/03-issued-quote.png"
+      ],
+      "browserErrors": []
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "named price book with two supplier revisions",
+      "file": "runs/desktop-1280x800/01-library-revisions.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 116962,
+      "sha256": "458164e45f9352c11616f019b0db34052603cb98a3dfd05516e0101693c8f128",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "kind": "priced line still on revision 1 with the newer revision reported",
+      "file": "runs/desktop-1280x800/02-worksheet-line.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 126992,
+      "sha256": "c1220e6c8ef44956e4a41cd969916ee8549ea6850b9845315e2dc3c7d815c52c",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "kind": "issued estimate frozen against price book revision 1",
+      "file": "runs/desktop-1280x800/03-issued-quote.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 115807,
+      "sha256": "6d718036824a47f2bc7c439b291ad482185b2f2aebd9d80df00bd0c390f9331d",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "kind": "named price book with two supplier revisions",
+      "file": "runs/tablet-834x1112/01-library-revisions.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 94755,
+      "sha256": "b9d9c7183acd21f5cdbf0a02a5777244331c85605077a5c0e0e5945635bb84da",
+      "width": 834,
+      "height": 1112
+    },
+    {
+      "kind": "priced line still on revision 1 with the newer revision reported",
+      "file": "runs/tablet-834x1112/02-worksheet-line.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 90282,
+      "sha256": "f284f57ade77573a9b703bad8c7548e65de6dacce0a7b68cf0e9d81a74664a34",
+      "width": 834,
+      "height": 1112
+    },
+    {
+      "kind": "issued estimate frozen against price book revision 1",
+      "file": "runs/tablet-834x1112/03-issued-quote.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 88523,
+      "sha256": "b2af159afa0fb920be27f71819b35a685130b26e69d28aef5d7c240a3c2c866b",
+      "width": 834,
+      "height": 1112
+    }
+  ],
+  "browserErrors": [],
+  "result": "PASS",
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "finishedAt": "2026-10-21T11:15:40.540Z"
+}

@@ -824,14 +824,20 @@
           "id": "E-03",
           "name": "Named price books and revisions",
           "acceptance": "Supplier revisions coexist and old estimates remain reproducible",
-          "state": "partial",
+          "state": "verified",
           "delivery": "open",
-          "evidence": [],
-          "code": [
-            "src/studio/priceBooks.ts"
+          "evidence": [
+            "proof/growth/2026-10-21-e03-price-book-revisions/steps/E-03.md"
           ],
-          "checked": false,
-          "assessmentText": "State: partial (assessed 2026-09-10). Price books are append-only and revisioned so supplier revisions coexist and an earlier revision remains readable, with archive supported and a live CSV import creating a named book at library revision 1 (`src/studio/priceBooks.ts`; SC-12 journey). Remaining: reproducing an old estimate against its original revision has not been executed. [section 03]"
+          "code": [
+            "src/studio/pricing/priceBooks.ts",
+            "src/studio/pricing/quotePdf.ts",
+            "src/studio/pricing/priceBookRevision.test.ts",
+            "src/studio/pricing/PriceBookPanel.tsx",
+            "scripts/src-test-files.json"
+          ],
+          "checked": true,
+          "assessmentText": "State: verified (reviewed by Codex 2026-10-21, live dev browser on DANIELS; Jev review pending). Price books are append-only and revisioned so supplier revisions coexist and an earlier revision remains readable, with archive supported and a live CSV import creating a named book at library revision 1 (`src/studio/pricing/priceBooks.ts`; SC-12 journey). A synthetic two-revision supplier book is now imported through the real file chooser, one revision-1 rate is applied to a priced worksheet line, the estimate Q-E03-R1 is reviewed and marked as issued, and a second supplier revision is appended to the same book. The applied line keeps revision 1 (3 ea x 18.50 = AUD 55.50) and reports that newer pricing is available; the issued estimate stays frozen on price book revision 1 with rate 18.50, amount AUD 55.50 and total AUD 61.05, and the same values are read back from storage after a page reload. The focused suite passes 21/21 including the three new E-03 tests; `npx tsc --noEmit` exit 0; `npm run build` exit 0. Code commit `3f7a8a12`. Code: `src/studio/pricing/priceBooks.ts`; `src/studio/pricing/quotePdf.ts`; `src/studio/pricing/priceBookRevision.test.ts`; `src/studio/pricing/PriceBookPanel.tsx`; `scripts/src-test-files.json`. Proof: `proof/growth/2026-10-21-e03-price-book-revisions/steps/E-03.md`. No production, native or customer-data claim. [section 03]"
         },
         {
           "id": "E-04",
@@ -9528,5 +9534,5 @@
       }
     ]
   },
-  "revision": "b06f5306cd348fa5"
+  "revision": "ef72b5ef1094ad19"
 }

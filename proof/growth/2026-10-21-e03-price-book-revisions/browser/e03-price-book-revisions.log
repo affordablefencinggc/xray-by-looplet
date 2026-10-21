@@ -1,0 +1,38 @@
+E-03 H0 browser proof
+captured: 2026-10-21T11:15:40.596Z
+source.commit: 3f7a8a1252635bd5945f10bf5833ab0c63b5e9f0
+source.subject: test(e03): assert an old estimate reproduces against its original price book revision
+source.changes: (clean)
+evidence: proof/growth/2026-10-21-e03-price-book-revisions/browser/e03-price-book-revisions.json
+baseUrl: http://127.0.0.1:8080/
+browser: chromium 151.0.7922.34 headless
+ node proof/growth/2026-10-21-e03-price-book-revisions/browser/e03-price-book-revisions.mjs http://127.0.0.1:8080/ 3f7a8a1252635bd5945f10bf5833ab0c63b5e9f0
+started: 2026-10-21T11:15:08.925Z
+finished: 2026-10-21T11:15:40.596Z
+exit: 0
+
+--- stdout ---
+[desktop-1280x800] project job-6d3137f7-6060-4d67-9c0b-1f807de16902; revisions=2; issued=Q-E03-R1 basis revision 1; line revision 1; rate 18.50; total 61.05; errors=0; 3 screenshots
+[tablet-834x1112] project job-d9f569f6-00ee-4ba6-a826-296fe33ef065; revisions=2; issued=Q-E03-R1 basis revision 1; line revision 1; rate 18.50; total 61.05; errors=0; 3 screenshots
+E-03 PASS: an old estimate reproduced against its original price book revision after a newer revision and a reload; 6 captures written for inspection
+
+--- stderr ---
+
+
+--- evidence ---
+result: PASS
+schema: xray.e03.price-book-revisions/v1
+fixture revision 1: ec7e6a50031093d7a69efed645ad8007f375b28732fd11eb4b0adb578631d807 (136 bytes)
+fixture revision 2: 231f4ced34c12af93ca6317943c0620dd24ee1627a7b32e61e3284a61462c02d (136 bytes)
+test: ab124b2481a5656eb93a1ee51df668542feaf49d7cbedbc0368f6946b72a0029 (7570 bytes)
+desktop-1280x800: project job-6d3137f7-6060-4d67-9c0b-1f807de16902, books=1, revisions=2, issued=Q-E03-R1 basis revision 1, line revision 1, rate 18.50, amount 55.50, total 61.05, blocked=false, errors=0
+tablet-834x1112: project job-d9f569f6-00ee-4ba6-a826-296fe33ef065, books=1, revisions=2, issued=Q-E03-R1 basis revision 1, line revision 1, rate 18.50, amount 55.50, total 61.05, blocked=false, errors=0
+runs/desktop-1280x800/01-library-revisions.png 1280x800 116962 bytes 458164e45f9352c11616f019b0db34052603cb98a3dfd05516e0101693c8f128
+runs/desktop-1280x800/02-worksheet-line.png 1280x800 126992 bytes c1220e6c8ef44956e4a41cd969916ee8549ea6850b9845315e2dc3c7d815c52c
+runs/desktop-1280x800/03-issued-quote.png 1280x800 115807 bytes 6d718036824a47f2bc7c439b291ad482185b2f2aebd9d80df00bd0c390f9331d
+runs/tablet-834x1112/01-library-revisions.png 834x1112 94755 bytes b9d9c7183acd21f5cdbf0a02a5777244331c85605077a5c0e0e5945635bb84da
+runs/tablet-834x1112/02-worksheet-line.png 834x1112 90282 bytes f284f57ade77573a9b703bad8c7548e65de6dacce0a7b68cf0e9d81a74664a34
+runs/tablet-834x1112/03-issued-quote.png 834x1112 88523 bytes b2af159afa0fb920be27f71819b35a685130b26e69d28aef5d7c240a3c2c866b
+browserErrors: 0
+
+raw browser evidence is JSON above; all six captures were written under runs/.
