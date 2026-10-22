@@ -53,6 +53,7 @@ const SUITES = {
   "tests/document-preview-suite.log": ["src/studio/documentPreview.test.ts"],
   "tests/rail-layout-suite.log": ["src/studio/railLayout.test.ts", "src/studio/assistantRailBounds.test.ts"],
   "tests/touch-targets-suite.log": ["src/studio/touchTargets.test.ts"],
+  "tests/role-presets-suite.log": ["src/studio/rolePreset.test.ts"],
   "tests/smoke-screens-suite.log": ["scripts/smoke-screens-lib.test.mjs"],
   "tests/provenance-suite.log": ["src/studio/assistant/provenance.test.ts", "src/studio/assistant/workPacket.test.ts"],
   "tests/secret-boundary-suite.log": ["src/lib/secretBoundary.test.ts", "src/lib/minimaxAi.server.test.ts", "src/lib/assistantAi.server.test.ts", "src/lib/pricingResearch.server.test.ts", "src/lib/architectAi.server.test.ts", "src/lib/materialAi.server.test.ts"],
