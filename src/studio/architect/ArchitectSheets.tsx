@@ -265,6 +265,31 @@ export function ArchitectSheets({
       svg.current!.getScreenCTM()!.inverse(),
     );
   }
+  async function exportPdf() {
+      const scope = createArchitectSheetsScope(p, ++operationGeneration.current);
+      if (!operationIsCurrent(scope)) return;
+      const projectSnapshot = structuredClone(p);
+      const issueSnapshot = inspectingIssue ? structuredClone(inspectingIssue) : null;
+      const sheetId = inspectingSheet?.sheetId ?? null;
+      const filename = effectiveLayout.number + ".pdf";
+      setBusy(true);
+      try {
+        await exportArchitectSheetsInScope(
+          scope,
+          operationIsCurrent,
+          async () => {
+            if (issueSnapshot && sheetId) return exportIssuedDrawingPdf(issueSnapshot, sheetId);
+            return { bytes: await exportDrawingPdf(projectSnapshot), filename };
+          },
+          result => saveDownload(result.bytes, result.filename, "application/pdf"),
+          undefined,
+          undefined,
+          error => onError(String(error)),
+        );
+      } finally {
+        setBusy(false);
+      }
+  }
   return (
     <fieldset className="arch-sheet-layout" disabled={disabled}>
       <section className="arch-sheet-register" aria-label="Authored drawing sheets">
@@ -278,6 +303,7 @@ export function ArchitectSheets({
         <div className="arch-sheet-actions">
           <button disabled={live[0].id === active.id} onClick={() => change({ type: "move", sheetId: active.id, direction: -1 }, "Sheet order saved.")}>Move sheet earlier</button>
           <button disabled={live.at(-1)!.id === active.id} onClick={() => change({ type: "move", sheetId: active.id, direction: 1 }, "Sheet order saved.")}>Move sheet later</button>
+          <button disabled={busy || Boolean(historical.error)} title="The same vector PDF as the Export vector PDF button above the paper preview" onClick={exportPdf}>{busy ? "Preparing vectors…" : "Export sheet as PDF"}</button>
           <span>{live.length} active · {archived.length} archived · {set.sheets.length}/200 sheets</span>
         </div>
         {notice && <p role="status">{notice}</p>}
@@ -864,31 +890,7 @@ export function ArchitectSheets({
           <button
             disabled={busy || Boolean(historical.error)}
             title={inspectingSheet ? "Recreate a PDF from the saved issue, including its current superseded status." : undefined}
-            onClick={async () => {
-              const scope = createArchitectSheetsScope(p, ++operationGeneration.current);
-              if (!operationIsCurrent(scope)) return;
-              const projectSnapshot = structuredClone(p);
-              const issueSnapshot = inspectingIssue ? structuredClone(inspectingIssue) : null;
-              const sheetId = inspectingSheet?.sheetId ?? null;
-              const filename = effectiveLayout.number + ".pdf";
-              setBusy(true);
-              try {
-                await exportArchitectSheetsInScope(
-                  scope,
-                  operationIsCurrent,
-                  async () => {
-                    if (issueSnapshot && sheetId) return exportIssuedDrawingPdf(issueSnapshot, sheetId);
-                    return { bytes: await exportDrawingPdf(projectSnapshot), filename };
-                  },
-                  result => saveDownload(result.bytes, result.filename, "application/pdf"),
-                  undefined,
-                  undefined,
-                  error => onError(String(error)),
-                );
-              } finally {
-                setBusy(false);
-              }
-            }}
+            onClick={exportPdf}
           >
             {busy ? "Preparing vectors…" : inspectingSheet ? "Export issued PDF" : "Export vector PDF"}
           </button>
