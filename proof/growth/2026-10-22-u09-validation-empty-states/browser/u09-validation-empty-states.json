@@ -1,0 +1,171 @@
+{
+  "schema": "xray.u09.validation-empty-states/v1",
+  "baseUrl": "http://127.0.0.1:8080/",
+  "startedAt": "2026-10-22T09:05:01.966Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "aud": {
+      "path": "proof/growth/2026-10-22-e14-cost-control/fixtures/e14-aud.csv",
+      "sha256": "4a3bc663ec0730a70cc028b1e34e5c8ac4d7a28dcc2f8dd1766aeba1169eaecc"
+    }
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "browserErrors": []
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "Takeoff empty state",
+      "file": "runs/desktop-1280x800/empty-takeoff.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 113285,
+      "sha256": "83fff37789dedce8331cfbf1604ad2049a864ef0d67f4c4f860c6b55ac0ca8a6"
+    },
+    {
+      "kind": "Estimate empty state",
+      "file": "runs/desktop-1280x800/empty-estimate.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 121218,
+      "sha256": "273ca5fd1932f3744186c077345f8a8b4dac42cce255a7846e11af9a62ebc33d"
+    },
+    {
+      "kind": "invalid tax percent: message shown, every typed value kept",
+      "file": "runs/desktop-1280x800/price-book-invalid-tax.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 125050,
+      "sha256": "300f3fe07f42faa11c1455e64028f995d814177e2e52c8298ff12da7447a0419"
+    },
+    {
+      "kind": "invalid quantity: message shown, value kept, add disabled",
+      "file": "runs/desktop-1280x800/priced-line-invalid-quantity.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 133612,
+      "sha256": "c449b70e52f9007f08b5d3acc54e1c71c7cbfce685e30d0fba403744d852a29d"
+    },
+    {
+      "kind": "refused add: message shown, name and pack size kept",
+      "file": "runs/desktop-1280x800/takeoff-item-refused-add.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 137317,
+      "sha256": "8a294daa67dd36cbea668a9005a5ec778b68710bd36b4fe1db6cda3f94d4fc2b"
+    },
+    {
+      "kind": "Takeoff empty state",
+      "file": "runs/tablet-834x1112/empty-takeoff.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 91966,
+      "sha256": "979f4049875d0205edc9e688f66e79b6e7d2b719cdcd0725943808dfec41d320"
+    },
+    {
+      "kind": "Estimate empty state",
+      "file": "runs/tablet-834x1112/empty-estimate.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 93876,
+      "sha256": "c9f7d91b56fb0914d00514f7f9d0091af3d9121c1048276a8319ae44588ec953"
+    },
+    {
+      "kind": "invalid tax percent: message shown, every typed value kept",
+      "file": "runs/tablet-834x1112/price-book-invalid-tax.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 87624,
+      "sha256": "f50c8ecf1badac27761513c28f85467ebbd80f9e11a69e9f376f16ae775e6203"
+    },
+    {
+      "kind": "invalid quantity: message shown, value kept, add disabled",
+      "file": "runs/tablet-834x1112/priced-line-invalid-quantity.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 98294,
+      "sha256": "c672f82c0277164f3d039a4d2d602ae8d5ecd960ea536d6c069d84927bbfb57b"
+    },
+    {
+      "kind": "refused add: message shown, name and pack size kept",
+      "file": "runs/tablet-834x1112/takeoff-item-refused-add.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 98566,
+      "sha256": "eafa0290d7e5430096f241e2bbfa11037af613a6ab506f1d20e6f089c08848de"
+    }
+  ],
+  "browserErrors": [],
+  "result": "PASS",
+  "source": {
+    "commit": "053f275e7f9b2c15494b7989ea49b7cad75750c6",
+    "subject": "fix(takeoff): a refused add keeps the typed item name and pack size so they can be corrected",
+    "changes": ""
+  },
+  "checks": [
+    {
+      "viewport": "desktop-1280x800",
+      "found": {
+        "empty Drawings": "Choose a plan to view its sheets, set the scale and start measuring.",
+        "empty Takeoff": "Import a PDF, DXF or SVG plan to view its source here.",
+        "empty Design": "Import a PDF, DXF or SVG plan to view its source here.",
+        "empty Visualise": "Select a saved plan or import your drawing into this project.",
+        "empty Estimate": "Import a supplier sheet, check its columns and source, then save a named revision.",
+        "empty Checks": "Import or select a source document.",
+        "price book import": "tax -5 named; name, supplier and tax kept; corrected to 10 and the import reached its review step",
+        "priced line": "abc and -3 named, value kept, add disabled; 2 added the line",
+        "takeoff item": "pack size 0 named; name and pack kept; corrected to 6 and the item was added"
+      }
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "found": {
+        "empty Drawings": "Choose a plan to view its sheets, set the scale and start measuring.",
+        "empty Takeoff": "Import a PDF, DXF or SVG plan to view its source here.",
+        "empty Design": "Import a PDF, DXF or SVG plan to view its source here.",
+        "empty Visualise": "Select a saved plan or import your drawing into this project.",
+        "empty Estimate": "Import a supplier sheet, check its columns and source, then save a named revision.",
+        "empty Checks": "Import or select a source document.",
+        "price book import": "tax -5 named; name, supplier and tax kept; corrected to 10 and the import reached its review step",
+        "priced line": "abc and -3 named, value kept, add disabled; 2 added the line",
+        "takeoff item": "pack size 0 named; name and pack kept; corrected to 6 and the item was added"
+      }
+    }
+  ],
+  "finishedAt": "2026-10-22T09:05:44.480Z"
+}

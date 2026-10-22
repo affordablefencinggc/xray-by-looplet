@@ -1,0 +1,66 @@
+{
+  "schema": "xray.u09.validation-empty-states/v1",
+  "baseUrl": "http://127.0.0.1:8080/",
+  "startedAt": "2026-10-22T09:00:05.065Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "aud": {
+      "path": "proof/growth/2026-10-22-e14-cost-control/fixtures/e14-aud.csv",
+      "sha256": "4a3bc663ec0730a70cc028b1e34e5c8ac4d7a28dcc2f8dd1766aeba1169eaecc"
+    }
+  },
+  "runs": [],
+  "screenshots": [
+    {
+      "kind": "Takeoff empty state",
+      "file": "runs/desktop-1280x800/empty-takeoff.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 113295,
+      "sha256": "eb3dc7115c2965ce41b4def7b6ace0ea502fcdcc369e107fe6eca1effb924f14"
+    },
+    {
+      "kind": "Estimate empty state",
+      "file": "runs/desktop-1280x800/empty-estimate.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 121218,
+      "sha256": "273ca5fd1932f3744186c077345f8a8b4dac42cce255a7846e11af9a62ebc33d"
+    },
+    {
+      "kind": "invalid tax percent: message shown, every typed value kept",
+      "file": "runs/desktop-1280x800/price-book-invalid-tax.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 125050,
+      "sha256": "300f3fe07f42faa11c1455e64028f995d814177e2e52c8298ff12da7447a0419"
+    },
+    {
+      "kind": "invalid quantity: message shown, value kept, add disabled",
+      "file": "runs/desktop-1280x800/priced-line-invalid-quantity.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 133460,
+      "sha256": "894beb1cafe0dbd9c168bd16bd180bb650acb92799f358c8b3fac71f5718f773"
+    }
+  ],
+  "browserErrors": [],
+  "result": "FAIL",
+  "source": {
+    "commit": "836bdede52bd1faf69e7bc8d2ed898b491f18940",
+    "subject": "feat(z13): show the delivered limits and verified platform support inside the app (Settings, About this build)",
+    "changes": "M src/studio/TakeoffItemsPanel.tsx\n M src/studio/TakeoffItemsView.test.ts"
+  },
+  "checks": [],
+  "failure": "the typed item name is kept after a refused add\n+ actual - expected\n\n+ ''\n- 'Keep this item name'\n",
+  "finishedAt": "2026-10-22T09:00:26.434Z"
+}
