@@ -3,7 +3,7 @@
 // The generator tools in ./tools read this file; nothing here is a claim beyond those packages.
 const PKG = (name) => "proof/growth/2026-10-22-" + name;
 
-export const ROW_ORDER = ["E-05", "E-06", "E-04", "E-08", "E-09", "E-10", "E-12", "E-13", "E-07", "B-03", "B-08", "B-14", "B-02", "E-14", "E-15", "E-11", "E-01", "E-02", "X-12", "X-10", "X-13", "X-11", "X-14", "X-06", "X-07", "X-08", "Q-02", "Q-12", "U-09", "U-13", "U-05"];
+export const ROW_ORDER = ["E-05", "E-06", "E-04", "E-08", "E-09", "E-10", "E-12", "E-13", "E-07", "B-03", "B-08", "B-14", "B-02", "E-14", "E-15", "E-11", "E-01", "E-02", "X-12", "X-10", "X-13", "X-11", "X-14", "X-06", "X-07", "X-08", "Q-02", "Q-12", "U-09", "U-13", "U-05", "U-08"];
 
 export const rows = {
   "E-05": {
@@ -675,6 +675,27 @@ export const rows = {
       "The contrast scan is mine, not an audited tool: it reads computed text colours against the nearest opaque background and does not see text over images or gradients, disabled controls (exempt), or non-text contrast such as icon or border colours.",
       "'Color alone' is checked only for the current main tab (aria-current) and for the form errors proven under U-09; status chips and chart colours elsewhere were not audited.",
       "No screen reader was run: names come from aria-label, label, text or title as the DOM reports them.",
+      "Verified in the live development browser at desktop 1280x800 and tablet 834x1112 only: no production-built or native acceptance is claimed, and Jev review is pending.",
+    ],
+  },
+  "U-08": {
+    title: "Progress, cancellation and background jobs", state: "partial", pkg: PKG("u08-cancel-and-progress"), harness: "u08-cancel-and-progress",
+    acceptance: "Long operation shows honest status and can be stopped.",
+    priorState: "partial",
+    reading: "I read it as: while a long operation runs the screen says it is running, the person can stop it, stopping says in plain words what happened and what was left alone, and an answer that arrives after the stop changes nothing. The register's open boundary was that import, export and build operations are not uniform about this, so I surveyed which operations have a Cancel and tested the ones that do.",
+    summary: "Survey: operations with an abort path in the app are the Live assistant (Stop), AI layout (Cancel), AI material review (Cancel), CAD conversion (Cancel CAD) and the server-side research and tracing calls. In a code search I found no progress text or Cancel for drawing import, price sheet import or PDF export, and I did not test those by running them. I tested AI layout and the Live assistant at both viewports with a provider that answers after 5 seconds: the AI layout button reads 'Generating and validating...' with a Cancel button beside it; after Cancel the person previously saw the raw browser message 'signal is aborted without reason', which I changed to 'AI layout cancelled. Your design is unchanged.'; the authored design is byte-identical, Generate is available again, and when the late reply arrives five seconds on no proposal appears. In the Live assistant the Send button becomes Stop while a reply is pending; pressing it shows 'Assistant stopped. Completed tool actions remain in the project; review the activity below before retrying.', Send comes back, and the late provider reply never appears. The Q-02 smoke gate was run after the change: 90 screens, 0 problems.",
+    changed: [
+      "`src/studio/architect/ArchitectAi.tsx`: a cancelled request shows 'AI layout cancelled. Your design is unchanged.' instead of the raw abort message.",
+      "`src/studio/architect/architectAiCompare.test.ts`: pins that wording and that it is chosen by the abort signal.",
+    ],
+    code: ["src/studio/architect/ArchitectAi.tsx", "src/studio/architect/architectAiCompare.test.ts"],
+    suites: [{ name: "architect AI compare", log: "tests/architect-ai-compare-suite.log", note: "architectAiCompare.test.ts" }],
+    red: ["With the previous ArchitectAi.tsx the harness fails at the cancel message, which read 'signal is aborted without reason' (tests/red-on-old-code.json); the file was then restored."],
+    browser: ["At 1280x800 and 834x1112 with real clicks. Click paths: Design > Architectural workspace > Load demonstration > AI layout > Generate AI proposal > Cancel; and Live assistant > type a message > Send > Stop assistant response. A provider stub answers after 5 seconds, so the late reply can be shown to be discarded. Captures of the working and cancelled states of both were inspected."],
+    limits: [
+      "Partial: the register's boundary stands. A code search found no progress indicator or Cancel for drawing import, price sheet import, PDF and CSV export or the production build (not exercised here), and I did not add one; this row proves the operations that already can be stopped.",
+      "AI material review and CAD conversion have the same Cancel pattern and their own cancelled wording in code, but were not run in this harness.",
+      "Progress here is a busy label and a Cancel button, not a percentage: no operation reports how far along it is.",
       "Verified in the live development browser at desktop 1280x800 and tablet 834x1112 only: no production-built or native acceptance is claimed, and Jev review is pending.",
     ],
   },
