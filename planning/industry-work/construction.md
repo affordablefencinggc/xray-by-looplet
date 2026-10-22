@@ -25,5 +25,15 @@ All results are draft records and arithmetic over supplied data. Nothing here ve
 - [x] 8 tests. Break-on-purpose: removing the superseded-revision comparison turned two tests red; removing the closed-before-answered comparison turned one red; `>` to `>=` on overdue turned one red.
 - Open: no UI, no persistence, no author identity (names are supplied), no link to an actual drawing store. F-02 stays gap.
 
+## SC-05 Inspection and test plan with hold points (F-06) [implemented; integration open]
+- [x] `inspectionTestPlan.ts`: steps are hold, witness or surveillance. A hold blocks every later step until it is completed and released by a person on the supplied authorised list (names match as exact text). Reports work done past an unreleased hold, a release by someone not on the list, a release before completion, a release on a hold never completed, a step completed before the previous hold's release, and duplicate step ids. An unauthorised or premature release does not lift the hold. `blockedAtHold` names the first hold still in force.
+- [x] 10 tests. Break-on-purpose: dropping the authorised-person check turned the unauthorised-release test red; disabling the work-past-a-hold check turned three tests red. A third break (removing a `!!completedAt` guard) stayed green because JavaScript compares a string with `undefined` as false, so that guard only restates the next comparison; it was kept for readability.
+- Open: no UI, no persistence, no identity check (releaser is a supplied name, no account service), release time comes from the record, not a clock. F-06 stays gap.
+
+## SC-06 As-built markup records (F-08) [implemented; integration open]
+- [x] `asBuiltMarkup.ts`: a redline links to an exact drawing id and revision and, unless it adds a new object, to an existing object in that drawing. An add needs a position and names no object; a move needs the object and from and to positions; a remove needs the object and no positions. Reports a duplicate redline id, an unknown drawing, a superseded revision, a target not in the drawing, and two redlines changing the same object (reported as conflicting, never merged). The same object id in a different drawing is not a conflict. Redlines never edit a source.
+- [x] 8 tests. Break-on-purpose: ignoring the revision comparison, a never-true conflict threshold, and a key that drops the drawing id each turned the matching tests red (the first attempt at the key break did not apply; it was redone by hand and went red).
+- Open: no UI, no capture of real redlines from a plan or photo, positions are in the source's own units and are not validated against its extents, no register tick. F-08 stays gap.
+
 ## Next slices
-F-08 as-built markup records, F-06 inspection and test plans with hold points, F-03 submittals.
+F-03 submittals and shop drawing review, F-09 delivery docket and receiving, F-10 crew timesheets.
