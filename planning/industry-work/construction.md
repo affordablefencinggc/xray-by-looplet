@@ -35,5 +35,15 @@ All results are draft records and arithmetic over supplied data. Nothing here ve
 - [x] 8 tests. Break-on-purpose: ignoring the revision comparison, a never-true conflict threshold, and a key that drops the drawing id each turned the matching tests red (the first attempt at the key break did not apply; it was redone by hand and went red).
 - Open: no UI, no capture of real redlines from a plan or photo, positions are in the source's own units and are not validated against its extents, no register tick. F-08 stays gap.
 
+## SC-07 Submittal register (F-03) [implemented; integration open]
+- [x] `submittalRegister.ts`: each submittal has an ordered review route and a numbered submission history (consecutive from 0). A resubmission must follow a revise-and-resubmit or rejected outcome, never a final approval, and never send the same file hash again. Status is read from the latest submission: approved only when every reviewer on the route has reviewed and every outcome is final (a half-reviewed route stays in review); needs-resubmission after a failed review. Flags a reviewer off the route, a review out of route order, a review dated before its submission, and an overdue review against a caller-supplied date (due today is not overdue). Names match as exact text.
+- [x] 9 tests. Break-on-purpose: removing the route-order check, the same-file check, the route-completeness check, and `>` to `>=` on overdue each turned the matching test red.
+- Open: no UI, no persistence, no file store (the hash is supplied), reviewers are supplied names (no account service), no register tick. F-03 stays gap.
+
+## SC-08 Delivery docket and receiving (F-09) [implemented; integration open]
+- [x] `deliveryReceiving.ts`: orders against dockets, summed in exact thousandths (at most three decimals accepted). Accepted = delivered minus rejected; each item is complete, short (with outstanding quantity) or over. A docket line in a different unit from the order is reported and not counted, never converted. Flags a docket for an unknown order, an item not on the order, an item listed twice, delivery before the order date, and duplicate docket numbers or order ids. Rejecting more than was delivered is refused.
+- [x] 8 tests. Break-on-purpose: ignoring rejections, skipping the unit check and skipping the date check each turned the matching tests red. A first test set missed the `Math.round` to `Math.trunc` break because its values convert exactly in floating point; a test with 1.005 (stored as 1004.9999999999999) was added and now catches it.
+- Open: no UI, no persistence, no photo or signature capture of the docket, no price or cost link, no register tick. F-09 stays gap.
+
 ## Next slices
-F-03 submittals and shop drawing review, F-09 delivery docket and receiving, F-10 crew timesheets.
+F-10 crew timesheets and productivity, F-11 permits and safety observations, F-13 progress quantities and claims.
