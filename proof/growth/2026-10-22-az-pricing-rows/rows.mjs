@@ -3,7 +3,7 @@
 // The generator tools in ./tools read this file; nothing here is a claim beyond those packages.
 const PKG = (name) => "proof/growth/2026-10-22-" + name;
 
-export const ROW_ORDER = ["E-05", "E-06", "E-04", "E-08", "E-09", "E-10", "E-12", "E-13", "E-07", "B-03", "B-08", "B-14", "B-02", "E-14", "E-15", "E-11", "E-01", "E-02", "X-12", "X-10", "X-13"];
+export const ROW_ORDER = ["E-05", "E-06", "E-04", "E-08", "E-09", "E-10", "E-12", "E-13", "E-07", "B-03", "B-08", "B-14", "B-02", "E-14", "E-15", "E-11", "E-01", "E-02", "X-12", "X-10", "X-13", "X-11"];
 
 export const rows = {
   "E-05": {
@@ -457,6 +457,29 @@ export const rows = {
       "The tool declarations offered on each request are not hashed into the record; the tools used are named on each intent.",
       "The model is a deterministic provider fixture, not a live model, so the model identity shown is the fixture's; the app records whatever model name the provider reply carries.",
       "Task records saved before this change carry no instruction record and say so.",
+      "Verified in the live development browser at desktop 1280x800 and tablet 834x1112 only: no production-built or native acceptance is claimed, and Jev review is pending.",
+    ],
+  },
+  "X-11": {
+    title: "Usage limits and cost reporting", state: "partial", pkg: PKG("x11-usage-cost"), harness: "x11-usage-cost",
+    acceptance: "Provider usage is capped and reported per operation.",
+    priorState: "partial",
+    summary: "The register's two boundaries were that per-operation monetary cost was not reported and that the figures were a client estimate. Each assistant task already kept the tokens the provider reported for its responses; they are now shown on the task record and in the task history as 'N tokens reported by the provider'. The app has no built-in price, so cost appears only after the operator types a currency, a price per million tokens and where that price comes from (a rate without its source is refused) in the assistant settings; the cost of each operation is then its reported tokens times that rate, rounded up to four decimals, with the rate and its source printed beside it, and a response that reported no tokens makes the figure a minimum. With no rate entered only the tokens are shown. A task stopped before any provider request shows 'Usage not reported by the provider'. A fresh review of the open task record also found the floating panel's composer pushed below the viewport at 834x1112 when the record was expanded; the record now shrinks and scrolls inside the panel. In the browser at 1280x800 and 834x1112 a deterministic provider fixture reports different tokens for two operations (5,370 and 7,562): with no rate the line reads tokens reported with no cost; after the rate AUD 3.60 per million tokens is entered through the settings the two operations show AUD 0.0194 and AUD 0.0273, each equal to an independent calculation from the tokens in the exported record, and the history shows each operation's own cost. With the working-context budget set to 16,000 an oversized task is stopped before any provider request (the fixture counted none) and the stop is recorded in the task record.",
+    changed: [
+      "`src/studio/assistant/usageCost.ts` (new): the typed rate, the rounded-up cost and its wording.",
+      "`src/studio/assistant/ExecutionSettings.tsx`: the cost-rate fields (currency, price per million tokens, source) in the assistant settings.",
+      "`src/studio/assistant/WorkPacketPanel.tsx`: usage and cost on the open task record and in each history entry.",
+      "`src/studio/assistant/workPacket.css`: the open task record shrinks and scrolls inside the panel so the composer stays reachable.",
+    ],
+    code: ["src/studio/assistant/usageCost.ts", "src/studio/assistant/usageCost.test.ts", "src/studio/assistant/ExecutionSettings.tsx", "src/studio/assistant/WorkPacketPanel.tsx", "src/studio/assistant/workPacket.css", "proof/growth/2026-10-22-x-assistant-fixture/fixture.mjs"],
+    suites: [{ name: "usage cost", log: "tests/usage-cost-suite.log", note: "usageCost.test.ts and contextBudget.test.ts" }],
+    red: ["The unit tests fail without the module and the browser harness failed on the previous UI: the task record had no usage and cost line (tests/red-on-old-code.json)."],
+    browser: ["At 1280x800 and 834x1112 two operations report 5,370 and 7,562 tokens; with no rate the record shows the tokens and 'cost not shown: no rate entered'; a rate typed without a source is refused; after AUD 3.60 per million tokens with a source is saved the record and the history show AUD 0.0194 and AUD 0.0273 matching an independent calculation from the exported record's tokens; an oversized task with the 16,000-token context budget makes no provider request and records a budget-blocked event."],
+    limits: [
+      "Partial: the cap and the context meter are still a client-side estimate of tokens, not provider-reported usage; only the per-response totals the provider reports are exact.",
+      "The provider reports one total per response, so cost uses a single blended rate per million tokens; it does not separate input and output prices.",
+      "Cost needs a rate the operator types; the app never assumes a price, so nothing is shown without one. There is no monetary spending cap, only token and context limits.",
+      "The model is a deterministic provider fixture, so the token numbers are the fixture's.",
       "Verified in the live development browser at desktop 1280x800 and tablet 834x1112 only: no production-built or native acceptance is claimed, and Jev review is pending.",
     ],
   },
