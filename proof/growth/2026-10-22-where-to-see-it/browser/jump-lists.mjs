@@ -26,7 +26,7 @@ try {
     await page.waitForTimeout(2500);
 
     // Estimate: import a rate, price a line, open the priced worksheet.
-    await page.getByRole("button", { name: "Estimate", exact: true }).click();
+    await page.getByRole("button", { name: "Estimate", exact: true }).first().click();
     const section = page.locator('section[aria-label="Project price books"]');
     await section.waitFor({ timeout: 60_000 });
     await section.getByRole("button", { name: "Import price sheet" }).click();

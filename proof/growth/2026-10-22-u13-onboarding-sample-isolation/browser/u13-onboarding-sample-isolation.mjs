@@ -115,7 +115,7 @@ try {
     assert.equal(await current(page), "Costs & pricing", "Price it goes to Estimate > Costs & pricing");
     await page.getByRole("button", { name: "Drawings", exact: true }).first().click();
     await page.waitForTimeout(800);
-    await card.getByRole("button", { name: "Estimate", exact: true }).click();
+    await card.getByRole("button", { name: "Estimate", exact: true }).first().click();
     await page.waitForTimeout(800);
     assert.equal(await current(page), "Costs & pricing", "the Estimate link goes to Costs & pricing");
     await shot(page, vp.name, "03-go-there-lands-on-estimate.png", "the Estimate link on the card lands on Costs & pricing");

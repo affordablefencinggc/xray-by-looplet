@@ -84,7 +84,7 @@ try {
     found["X-06"] = (await ai.innerText()).trim();
 
     // E-08 / E-09: the switched-off cost pricing says what is missing.
-    await page.getByRole("button", { name: "Estimate", exact: true }).click();
+    await page.getByRole("button", { name: "Estimate", exact: true }).first().click();
     await page.waitForTimeout(1200);
     await page.locator("summary", { hasText: "Industry worksheets" }).click();
     await page.waitForTimeout(600);

@@ -64,7 +64,7 @@ const healStorage = (page) => page.evaluate(() => { if (window.__origSetItem) St
 
 async function openEstimate(page) {
   await page.waitForSelector('[data-hydration-status="ready"]', { timeout: 120_000 });
-  await page.getByRole("button", { name: "Estimate", exact: true }).click();
+  await page.getByRole("button", { name: "Estimate", exact: true }).first().click();
   await page.waitForSelector('section[aria-label="Project price books"]', { timeout: 60_000 });
   return page.locator('section[aria-label="Project price books"]');
 }
