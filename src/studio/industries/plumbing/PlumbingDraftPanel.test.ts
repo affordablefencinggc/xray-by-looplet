@@ -21,7 +21,8 @@ mkdirSync(resolve("node_modules/.cache"), { recursive: true });
 const cache = mkdtempSync(resolve("node_modules/.cache/plumbing-panel-"));
 for (const file of ["PlumbingDraftPanel.tsx", "PlumbingDraftResult.tsx", "plumbingForm.ts", "plumbingPolicy.ts",
   "pipeSchedule.ts", "fixtureDemand.ts", "pipeFlowCheck.ts", "drainageFalls.ts", "roofCatchment.ts", "gasSupply.ts",
-  "processService.ts", "referenceCase.ts", "outletCapacity.ts", "supportSpacing.ts", "../sourceBinding.ts"]) {
+  "processService.ts", "referenceCase.ts", "outletCapacity.ts", "supportSpacing.ts", "scheduleConsistency.ts",
+  "../sourceBinding.ts"]) {
   const code = ts.transpileModule(readFileSync(join(here, file), "utf8"), {
     fileName: file, compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX },
   }).outputText.replace(/require\("[^"\n]+\.css"\);?/g, "")
@@ -67,6 +68,26 @@ const full = (): PlumbingForm => ({
   supportRuns: [{ runId: "SR-1", material: "Copper", nominalDiameterMm: operand("22"), lengthM: operand("25"),
     maxSupportSpacingM: operand("3.5"), selectedSupportSpacingM: operand("3"), barePipeLengthM: operand("25"),
     insulationLengthM: operand("20") }],
+  // The four representations the consistency check compares, entered so that they agree.
+  scheduleRisers: [
+    { riserId: "SCH-R1", service: "cold water", branchId: "SCH-BR-1", nodeId: "N-SCH-R1",
+      nominalDiameterMm: operand("22"), insulationLengthM: operand("12") },
+    { riserId: "SCH-R2", service: "hot water", branchId: "SCH-BR-2", nodeId: "N-SCH-R2",
+      nominalDiameterMm: operand("15") },
+  ],
+  scheduleFixtures: [
+    { fixtureId: "SCH-F1", riserId: "SCH-R1", branchId: "SCH-BR-1", loadingUnits: operand("2") },
+    { fixtureId: "SCH-F2", riserId: "SCH-R1", branchId: "SCH-BR-1", loadingUnits: operand("3") },
+    { fixtureId: "SCH-F3", riserId: "SCH-R2", branchId: "SCH-BR-2", loadingUnits: operand("1") },
+  ],
+  scheduleRuns: [
+    { runId: "SCH-PR-1", riserId: "SCH-R1", material: "Copper", nominalDiameterMm: operand("22"), lengthM: operand("12") },
+    { runId: "SCH-PR-2", riserId: "SCH-R2", material: "Copper", nominalDiameterMm: operand("15"), lengthM: operand("8") },
+  ],
+  scheduleSchematic: {
+    nodes: [{ nodeId: "N-SCH-R1" }, { nodeId: "N-SCH-R2" }],
+    pipes: [{ pipeId: "SCH-P1", fromNodeId: "N-SCH-R1", toNodeId: "N-SCH-R2" }],
+  },
   calculated: true,
   binding: null,
 });
@@ -86,7 +107,7 @@ test("the panel renders every plumbing section and names itself as a draft", () 
   assert.match(html, /not plumbing engineering sign-off/);
   for (const legend of ["Pipe schedule and material takeoff", "Fixture demand", "Velocity and pressure-loss check",
     "Drainage falls and levels", "Roof catchment and stormwater", "Gas service", "Process service",
-    "Reference case", "Outlet capacity", "Support spacing", "Source binding"]) {
+    "Reference case", "Outlet capacity", "Support spacing", "Schedule consistency", "Source binding"]) {
     assert.ok(html.includes(legend), "the panel is missing the " + legend + " section");
   }
 });
@@ -95,7 +116,10 @@ test("the panel offers an add and a remove control for every new section", () =>
   const html = render(full());
   for (const control of ["Add process branch", "Remove process branch 1", "Add process consumer",
     "Remove process consumer 1", "Add reference case", "Remove reference case 1", "Add outlet",
-    "Remove outlet 1", "Add catchment", "Remove catchment 1", "Add support run", "Remove support run 1"]) {
+    "Remove outlet 1", "Add catchment", "Remove catchment 1", "Add support run", "Remove support run 1",
+    "Add schedule riser", "Remove schedule riser 1", "Add schedule fixture", "Remove schedule fixture 1",
+    "Add schedule run", "Remove schedule run 1", "Add schematic node", "Remove schematic node 1",
+    "Add schematic pipe", "Remove schematic pipe 1"]) {
     assert.ok(html.includes(control), "the panel is missing the " + control + " control");
   }
 });
@@ -108,7 +132,8 @@ test("the panel asks for every operand of the new sections with its source refer
     "Reference head loss (m)", "Flow tolerance (%)", "Head loss tolerance (%)",
     "Design rainfall intensity (mm/h)", "Outlet capacity (m3/s)", "Catchment area (m2)",
     "Maximum support spacing (m)", "Selected support spacing (m)", "Bare pipe length (m)",
-    "Designed support count"]) {
+    "Designed support count", "Service", "Schematic node id", "Riser id", "Branch id",
+    "From node id", "To node id", "Pipe id", "Node id"]) {
     assert.ok(html.includes(label), "the panel is missing the " + label + " field");
   }
 });
@@ -205,6 +230,38 @@ test("a result with no rows in the new sections shows none of their blocks", () 
   assert.doesNotMatch(html, /Reference case/);
   assert.doesNotMatch(html, /Outlet capacity/);
   assert.doesNotMatch(html, /Support spacing/);
+  assert.doesNotMatch(html, /Schedule consistency/);
+});
+
+test("the result shows the schedule consistency between the four representations", () => {
+  const html = renderToStaticMarkup(React.createElement(result.PlumbingDraftResult, { result: calculatePlumbingForm(full()) }));
+  assert.match(html, /Schedule consistency/);
+  assert.match(html, /Each riser against the fixtures, runs and schematic/);
+  // The first riser carries its service, its branch, its node, its diameter, its insulation
+  // length, its fixtures, its runs, its loading units and its pipe length.
+  assert.match(html, /SCH-R1<\/td>.*?<td>cold water<\/td>.*?<td>SCH-BR-1<\/td>.*?<td>N-SCH-R1<\/td>.*?<td>22<\/td>.*?<td>12<\/td>.*?<td>SCH-F1, SCH-F2<\/td>.*?<td>SCH-PR-1<\/td>.*?<td>5<\/td>.*?<td>12<\/td>/s);
+  assert.match(html, /The representations agree/);
+  assert.match(html, /Schematic nodes: N-SCH-R1, N-SCH-R2/);
+  assert.match(html, /Schematic pipes: 1/);
+});
+
+test("the schedule consistency result reads unknown rather than zero for an unsupplied insulation length", () => {
+  const html = renderToStaticMarkup(React.createElement(result.PlumbingDraftResult, { result: calculatePlumbingForm(full()) }));
+  const start = html.indexOf("<td>SCH-R2</td>");
+  assert.notEqual(start, -1, "the result is missing the SCH-R2 row");
+  const row = html.slice(start, html.indexOf("</tr>", start));
+  assert.match(row, /Unknown/);
+  assert.doesNotMatch(row, /<td>0<\/td>/);
+});
+
+test("the result names every schedule consistency issue the engine reports", () => {
+  const form = full();
+  form.scheduleFixtures[0].branchId = "SCH-BR-9";
+  form.scheduleRuns[0].nominalDiameterMm = operand("15");
+  const html = renderToStaticMarkup(React.createElement(result.PlumbingDraftResult, { result: calculatePlumbingForm(form) }));
+  assert.match(html, /fixture-branch-disagrees/);
+  assert.match(html, /run-diameter-disagrees/);
+  assert.match(html, /The representations disagree/);
 });
 
 test("the panel reads no project store of its own", () => {

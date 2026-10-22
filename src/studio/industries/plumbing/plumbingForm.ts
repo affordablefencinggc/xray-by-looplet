@@ -9,6 +9,7 @@ import { calculateProcessServiceDraft } from "./processService.ts";
 import { checkReferenceCaseDraft } from "./referenceCase.ts";
 import { checkOutletCapacityDraft } from "./outletCapacity.ts";
 import { calculateSupportSpacingDraft } from "./supportSpacing.ts";
+import { checkScheduleConsistencyDraft } from "./scheduleConsistency.ts";
 import {
   INDUSTRY_SOURCE_BINDING_SCHEMA,
   createIndustrySourceBinding,
@@ -186,6 +187,51 @@ const supportRunForm = z.object({
   supportCount: operandForm.optional(),
 }).strict();
 
+/** One riser as the riser schedule states it: the service it serves, the branch it belongs
+ * to and the node it appears as in the schematic are all the user's to state. The insulation
+ * length is optional: an absent field means "not supplied", which the engine reports as
+ * unknown and never as zero. */
+const scheduleRiserForm = z.object({
+  riserId: text,
+  service: text,
+  branchId: text,
+  nodeId: text,
+  nominalDiameterMm: operandForm,
+  insulationLengthM: operandForm.optional(),
+}).strict();
+
+/** One fixture as the fixture schedule states it: the riser it sits on and the branch it
+ * belongs to, with its loading units. */
+const scheduleFixtureForm = z.object({
+  fixtureId: text,
+  riserId: text,
+  branchId: text,
+  loadingUnits: operandForm,
+}).strict();
+
+/** One takeoff run as the pipe takeoff states it: the riser it serves, its material, its
+ * nominal diameter and its length. */
+const scheduleRunForm = z.object({
+  runId: text,
+  riserId: text,
+  material: text,
+  nominalDiameterMm: operandForm,
+  lengthM: operandForm,
+}).strict();
+
+/** One node of the schematic the riser schedule is checked against. */
+const scheduleNodeForm = z.object({ nodeId: text }).strict();
+
+/** One pipe of that schematic, between two of its nodes. */
+const schedulePipeForm = z.object({ pipeId: text, fromNodeId: text, toNodeId: text }).strict();
+
+/** The schematic itself: the nodes it has and the pipes between them. Nothing here draws a
+ * schematic or works out a connectivity: both lists are the user's to enter. */
+const scheduleSchematicForm = z.object({
+  nodes: z.array(scheduleNodeForm),
+  pipes: z.array(schedulePipeForm),
+}).strict();
+
 export const plumbingFormSchema = z.object({
   pipeRuns: z.array(pipeRunForm),
   fixtures: z.array(fixtureForm),
@@ -205,6 +251,13 @@ export const plumbingFormSchema = z.object({
   outletRainfallIntensityMmPerHour: operandForm.default(() => ({ value: "", sourceReference: "" })),
   outlets: z.array(outletForm).default([]),
   supportRuns: z.array(supportRunForm).default([]),
+  // The four representations the schedule-consistency check compares are defaulted too, so a
+  // draft saved before they existed still opens with the section empty rather than failing
+  // to load.
+  scheduleRisers: z.array(scheduleRiserForm).default([]),
+  scheduleFixtures: z.array(scheduleFixtureForm).default([]),
+  scheduleRuns: z.array(scheduleRunForm).default([]),
+  scheduleSchematic: scheduleSchematicForm.default(() => createEmptyPlumbingScheduleSchematic()),
   /** Any input edit hides the previous result until the user recalculates. */
   calculated: z.boolean(),
   // Optional so drafts saved before source binding existed still open; `null` is an explicit unbound worksheet.
@@ -230,6 +283,13 @@ export type PlumbingReferenceCaseForm = z.infer<typeof referenceCaseForm>;
 export type PlumbingOutletCatchmentForm = z.infer<typeof outletCatchmentForm>;
 export type PlumbingOutletForm = z.infer<typeof outletForm>;
 export type PlumbingSupportRunForm = z.infer<typeof supportRunForm>;
+// The schedule-consistency rows are typed from their own row schemas for the same reason.
+export type PlumbingScheduleRiserForm = z.infer<typeof scheduleRiserForm>;
+export type PlumbingScheduleFixtureForm = z.infer<typeof scheduleFixtureForm>;
+export type PlumbingScheduleRunForm = z.infer<typeof scheduleRunForm>;
+export type PlumbingScheduleNodeForm = z.infer<typeof scheduleNodeForm>;
+export type PlumbingSchedulePipeForm = z.infer<typeof schedulePipeForm>;
+export type PlumbingScheduleSchematicForm = z.infer<typeof scheduleSchematicForm>;
 
 export const createEmptyPlumbingPipeRun = (): PlumbingPipeRunForm => ({
   id: "", material: "", nominalDiameterMm: { value: "", sourceReference: "" }, lengthM: { value: "", sourceReference: "" },
@@ -295,6 +355,24 @@ export const createEmptyPlumbingSupportRun = (): PlumbingSupportRunForm => ({
   runId: "", material: "", nominalDiameterMm: { value: "", sourceReference: "" }, lengthM: { value: "", sourceReference: "" },
   barePipeLengthM: { value: "", sourceReference: "" },
 });
+export const createEmptyPlumbingScheduleRiser = (): PlumbingScheduleRiserForm => ({
+  riserId: "", service: "", branchId: "", nodeId: "",
+  nominalDiameterMm: { value: "", sourceReference: "" },
+});
+export const createEmptyPlumbingScheduleFixture = (): PlumbingScheduleFixtureForm => ({
+  fixtureId: "", riserId: "", branchId: "", loadingUnits: { value: "", sourceReference: "" },
+});
+export const createEmptyPlumbingScheduleRun = (): PlumbingScheduleRunForm => ({
+  runId: "", riserId: "", material: "",
+  nominalDiameterMm: { value: "", sourceReference: "" }, lengthM: { value: "", sourceReference: "" },
+});
+export const createEmptyPlumbingScheduleNode = (): PlumbingScheduleNodeForm => ({ nodeId: "" });
+export const createEmptyPlumbingSchedulePipe = (): PlumbingSchedulePipeForm => ({
+  pipeId: "", fromNodeId: "", toNodeId: "",
+});
+export const createEmptyPlumbingScheduleSchematic = (): PlumbingScheduleSchematicForm => ({
+  nodes: [], pipes: [],
+});
 export const createEmptyPlumbingForm = (): PlumbingForm => ({
   pipeRuns: [createEmptyPlumbingPipeRun()],
   fixtures: [],
@@ -312,6 +390,10 @@ export const createEmptyPlumbingForm = (): PlumbingForm => ({
   outletRainfallIntensityMmPerHour: { value: "", sourceReference: "" },
   outlets: [],
   supportRuns: [],
+  scheduleRisers: [],
+  scheduleFixtures: [],
+  scheduleRuns: [],
+  scheduleSchematic: createEmptyPlumbingScheduleSchematic(),
   calculated: false,
   binding: null,
 });
@@ -380,6 +462,9 @@ export type PlumbingFormResult = {
   referenceCase: ReturnType<typeof checkReferenceCaseDraft>[] | null;
   outletCapacity: ReturnType<typeof checkOutletCapacityDraft> | null;
   supportSpacing: ReturnType<typeof calculateSupportSpacingDraft> | null;
+  /** One consistency check over the riser schedule, the fixture schedule, the takeoff and
+   * the schematic together. */
+  scheduleConsistency: ReturnType<typeof checkScheduleConsistencyDraft> | null;
 };
 
 /** Run every calculation the user has entered inputs for. A section with no entries is not
@@ -408,6 +493,51 @@ export function calculatePlumbingForm(form: unknown): PlumbingFormResult {
     ...outlet.catchments.map((catchment) => catchment.areaM2),
   ]));
   const supportRuns = parsed.supportRuns.filter((run) => !rowIsBlank([run.runId, run.material, run.nominalDiameterMm, run.lengthM, run.maxSupportSpacingM, run.selectedSupportSpacingM, run.barePipeLengthM, run.insulationLengthM, run.supportCount]));
+  const scheduleRisers = parsed.scheduleRisers.filter((riser) => !rowIsBlank([riser.riserId, riser.service, riser.branchId, riser.nodeId, riser.nominalDiameterMm, riser.insulationLengthM]));
+  const scheduleFixtures = parsed.scheduleFixtures.filter((fixture) => !rowIsBlank([fixture.fixtureId, fixture.riserId, fixture.branchId, fixture.loadingUnits]));
+  const scheduleRuns = parsed.scheduleRuns.filter((run) => !rowIsBlank([run.runId, run.riserId, run.material, run.nominalDiameterMm, run.lengthM]));
+  const scheduleNodes = parsed.scheduleSchematic.nodes.filter((node) => !rowIsBlank([node.nodeId]));
+  const schedulePipes = parsed.scheduleSchematic.pipes.filter((pipe) => !rowIsBlank([pipe.pipeId, pipe.fromNodeId, pipe.toNodeId]));
+  // The consistency check compares all four representations against each other, so a section
+  // with only some of them entered is refused rather than quietly reported as consistent.
+  const scheduleConsistency = (): ReturnType<typeof checkScheduleConsistencyDraft> | null => {
+    if (scheduleRisers.length === 0) return null;
+    if (scheduleFixtures.length === 0) throw Error("Schedule consistency: enter at least one fixture row.");
+    if (scheduleRuns.length === 0) throw Error("Schedule consistency: enter at least one takeoff run row.");
+    if (scheduleNodes.length === 0) throw Error("Schedule consistency: enter at least one schematic node row.");
+    if (schedulePipes.length === 0) throw Error("Schedule consistency: enter at least one schematic pipe row.");
+    return checkScheduleConsistencyDraft({
+      risers: scheduleRisers.map((riser, index) => ({
+        riserId: requiredText(riser.riserId, `Schedule riser ${index + 1} id`),
+        service: requiredText(riser.service, `Schedule riser ${index + 1} service`),
+        branchId: requiredText(riser.branchId, `Schedule riser ${index + 1} branch`),
+        nodeId: requiredText(riser.nodeId, `Schedule riser ${index + 1} node`),
+        nominalDiameterMm: operandFrom(riser.nominalDiameterMm, `Schedule riser ${index + 1} nominal diameter`),
+        ...optionalField(riser.insulationLengthM, "insulationLengthM", `Schedule riser ${index + 1} insulation length`),
+      })),
+      fixtures: scheduleFixtures.map((fixture, index) => ({
+        fixtureId: requiredText(fixture.fixtureId, `Schedule fixture ${index + 1} id`),
+        riserId: requiredText(fixture.riserId, `Schedule fixture ${index + 1} riser`),
+        branchId: requiredText(fixture.branchId, `Schedule fixture ${index + 1} branch`),
+        loadingUnits: operandFrom(fixture.loadingUnits, `Schedule fixture ${index + 1} loading units`),
+      })),
+      runs: scheduleRuns.map((run, index) => ({
+        runId: requiredText(run.runId, `Schedule run ${index + 1} id`),
+        riserId: requiredText(run.riserId, `Schedule run ${index + 1} riser`),
+        material: requiredText(run.material, `Schedule run ${index + 1} material`),
+        nominalDiameterMm: operandFrom(run.nominalDiameterMm, `Schedule run ${index + 1} nominal diameter`),
+        lengthM: operandFrom(run.lengthM, `Schedule run ${index + 1} length`),
+      })),
+      schematic: {
+        nodes: scheduleNodes.map((node, index) => ({ nodeId: requiredText(node.nodeId, `Schematic node ${index + 1} id`) })),
+        pipes: schedulePipes.map((pipe, index) => ({
+          pipeId: requiredText(pipe.pipeId, `Schematic pipe ${index + 1} id`),
+          fromNodeId: requiredText(pipe.fromNodeId, `Schematic pipe ${index + 1} from node`),
+          toNodeId: requiredText(pipe.toNodeId, `Schematic pipe ${index + 1} to node`),
+        })),
+      },
+    });
+  };
   return {
     pipeSchedule: pipeRuns.length === 0 ? null : calculatePipeScheduleDraft({
       runs: pipeRuns.map((run, index) => ({
@@ -563,6 +693,7 @@ export function calculatePlumbingForm(form: unknown): PlumbingFormResult {
         ...optionalField(run.supportCount, "supportCount", `Support run ${index + 1} support count`),
       })),
     }),
+    scheduleConsistency: scheduleConsistency(),
   };
 }
 

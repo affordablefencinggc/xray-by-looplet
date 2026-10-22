@@ -241,5 +241,25 @@ export function PlumbingDraftResult({ result }: { result: PlumbingFormResult }) 
       </table></div>
       {issueList(result.supportSpacing.issues)}
     </div>}
+
+    {result.scheduleConsistency && <div>
+      <h3>Schedule consistency</h3>
+      <div className="industry-table-wrap"><table>
+        <caption>Each riser against the fixtures, runs and schematic</caption>
+        <thead><tr><th>Riser</th><th>Service</th><th>Branch</th><th>Node</th><th>Diameter (mm)</th><th>Insulation (m)</th><th>Fixtures</th><th>Runs</th><th>Loading units</th><th>Pipe length (m)</th></tr></thead>
+        <tbody>{result.scheduleConsistency.risers.map((riser, index) => <tr key={index}>
+          <td>{riser.riserId}</td><td>{riser.service}</td><td>{riser.branchId}</td><td>{riser.nodeId}</td>
+          <td>{riser.nominalDiameterMm}</td>
+          <td>{riser.insulationLengthM === null ? "Unknown" : riser.insulationLengthM}</td>
+          <td>{riser.fixtureIds.join(", ") || "None"}</td>
+          <td>{riser.runIds.join(", ") || "None"}</td>
+          <td>{riser.totalLoadingUnits}</td>
+          <td>{riser.totalPipeLengthM}</td>
+        </tr>)}</tbody>
+      </table></div>
+      <p className="industry-note">Schematic nodes: {result.scheduleConsistency.schematic.nodeIds.join(", ") || "None"}. Schematic pipes: {result.scheduleConsistency.schematic.pipeCount}.</p>
+      <p className="industry-note">Overall: {result.scheduleConsistency.consistent ? "The representations agree" : "The representations disagree"}.</p>
+      {issueList(result.scheduleConsistency.issues)}
+    </div>}
   </section>;
 }

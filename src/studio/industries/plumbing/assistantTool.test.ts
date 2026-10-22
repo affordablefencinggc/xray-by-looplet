@@ -21,7 +21,8 @@ test("the JSON schema offers every calculation with its own input shape", () => 
   const names = (schema.oneOf ?? []).map((entry) => entry.properties?.calculation?.const).filter(Boolean);
   assert.deepEqual(names, [
     "pipe-schedule", "fixture-demand", "pipe-flow-check", "drainage-falls", "roof-catchment",
-    "network-connectivity", "gas-supply", "process-service", "reference-case", "outlet-capacity", "support-spacing",
+    "network-connectivity", "gas-supply", "process-service", "reference-case", "outlet-capacity",
+    "support-spacing", "schedule-consistency",
   ]);
 });
 
@@ -120,6 +121,19 @@ test("a network connectivity check and a drainage falls check both run", () => {
   });
   assert.equal(falls.withinLimits, true);
   assert.equal(falls.runs[0].gradientText, "1 in 60");
+});
+
+test("a schedule consistency check runs and reports where the representations disagree", () => {
+  const result = run<{ issues: Array<{ kind: string }> }>({
+    calculation: "schedule-consistency",
+    input: {
+      risers: [{ riserId: "R1", service: "cold water", branchId: "BR-1", nodeId: "N-R1", nominalDiameterMm: operand(22) }],
+      fixtures: [{ fixtureId: "F1", riserId: "R1", branchId: "BR-1", loadingUnits: operand(2) }],
+      runs: [{ runId: "PR-1", riserId: "R1", material: "Copper", nominalDiameterMm: operand(15), lengthM: operand(12) }],
+      schematic: { nodes: [{ nodeId: "N-R1" }], pipes: [{ pipeId: "P1", fromNodeId: "N-R1", toNodeId: "N-R1" }] },
+    },
+  });
+  assert.equal(result.issues.some((issue) => issue.kind === "run-diameter-disagrees"), true);
 });
 
 test("an unknown calculation is refused rather than guessed", () => {

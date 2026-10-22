@@ -17,6 +17,11 @@ import {
   createEmptyPlumbingProcessBranch,
   createEmptyPlumbingProcessConsumer,
   createEmptyPlumbingReferenceCase,
+  createEmptyPlumbingScheduleFixture,
+  createEmptyPlumbingScheduleNode,
+  createEmptyPlumbingSchedulePipe,
+  createEmptyPlumbingScheduleRiser,
+  createEmptyPlumbingScheduleRun,
   createEmptyPlumbingSupportRun,
   createPlumbingSourceBinding,
   describePlumbingBindingEvidence,
@@ -335,6 +340,76 @@ export function PlumbingDraftPanel({ value, onChange, disabled, source }: Indust
         </fieldset>;
       })}
       <div className="industry-actions"><button type="button" disabled={value.supportRuns.length >= 100} onClick={() => change({ ...value, supportRuns: [...value.supportRuns, createEmptyPlumbingSupportRun()] })}>Add support run</button></div>
+    </fieldset>
+
+    <fieldset disabled={disabled}>
+      <legend>Schedule consistency</legend>
+      <p className="industry-note">The riser schedule, the fixture schedule, the takeoff and the schematic have to agree with each other. Every one of them is yours to enter: nothing here draws a schematic, reads a riser table or works out a connectivity. An insulation length you do not supply stays unknown, never zero.</p>
+      {value.scheduleRisers.map((riser, index) => {
+        const insulation = riser.insulationLengthM ?? { value: "", sourceReference: "" };
+        return <fieldset key={index}>
+          <legend>Schedule riser {index + 1}</legend>
+          <div className="industry-fields">
+            <label htmlFor={`${prefix}-schedule-riser-${index}-id`}>Riser id<input id={`${prefix}-schedule-riser-${index}-id`} value={riser.riserId} onChange={event => change({ ...value, scheduleRisers: value.scheduleRisers.map((entry, i) => i === index ? { ...entry, riserId: event.target.value } : entry) })} /></label>
+            <label htmlFor={`${prefix}-schedule-riser-${index}-service`}>Service<input id={`${prefix}-schedule-riser-${index}-service`} value={riser.service} onChange={event => change({ ...value, scheduleRisers: value.scheduleRisers.map((entry, i) => i === index ? { ...entry, service: event.target.value } : entry) })} /></label>
+            <label htmlFor={`${prefix}-schedule-riser-${index}-branch`}>Branch id<input id={`${prefix}-schedule-riser-${index}-branch`} value={riser.branchId} onChange={event => change({ ...value, scheduleRisers: value.scheduleRisers.map((entry, i) => i === index ? { ...entry, branchId: event.target.value } : entry) })} /></label>
+            <label htmlFor={`${prefix}-schedule-riser-${index}-node`}>Schematic node id<input id={`${prefix}-schedule-riser-${index}-node`} value={riser.nodeId} onChange={event => change({ ...value, scheduleRisers: value.scheduleRisers.map((entry, i) => i === index ? { ...entry, nodeId: event.target.value } : entry) })} /></label>
+          </div>
+          {operandFields(`schedule-riser-${index}-diameter`, "Nominal diameter (mm)", riser.nominalDiameterMm, next => change({ ...value, scheduleRisers: value.scheduleRisers.map((entry, i) => i === index ? { ...entry, nominalDiameterMm: next } : entry) }))}
+          {operandFields(`schedule-riser-${index}-insulation`, "Insulation length (m)", insulation, next => change({ ...value, scheduleRisers: value.scheduleRisers.map((entry, i) => i === index ? { ...entry, insulationLengthM: next } : entry) }))}
+          <button type="button" onClick={() => change({ ...value, scheduleRisers: value.scheduleRisers.filter((_, i) => i !== index) })}>Remove schedule riser {index + 1}</button>
+        </fieldset>;
+      })}
+      <div className="industry-actions"><button type="button" disabled={value.scheduleRisers.length >= 100} onClick={() => change({ ...value, scheduleRisers: [...value.scheduleRisers, createEmptyPlumbingScheduleRiser()] })}>Add schedule riser</button></div>
+      {value.scheduleFixtures.map((fixture, index) => (
+        <fieldset key={index}>
+          <legend>Schedule fixture {index + 1}</legend>
+          <div className="industry-fields">
+            <label htmlFor={`${prefix}-schedule-fixture-${index}-id`}>Fixture id<input id={`${prefix}-schedule-fixture-${index}-id`} value={fixture.fixtureId} onChange={event => change({ ...value, scheduleFixtures: value.scheduleFixtures.map((entry, i) => i === index ? { ...entry, fixtureId: event.target.value } : entry) })} /></label>
+            <label htmlFor={`${prefix}-schedule-fixture-${index}-riser`}>Riser id<input id={`${prefix}-schedule-fixture-${index}-riser`} value={fixture.riserId} onChange={event => change({ ...value, scheduleFixtures: value.scheduleFixtures.map((entry, i) => i === index ? { ...entry, riserId: event.target.value } : entry) })} /></label>
+            <label htmlFor={`${prefix}-schedule-fixture-${index}-branch`}>Branch id<input id={`${prefix}-schedule-fixture-${index}-branch`} value={fixture.branchId} onChange={event => change({ ...value, scheduleFixtures: value.scheduleFixtures.map((entry, i) => i === index ? { ...entry, branchId: event.target.value } : entry) })} /></label>
+          </div>
+          {operandFields(`schedule-fixture-${index}-units`, "Loading units", fixture.loadingUnits, next => change({ ...value, scheduleFixtures: value.scheduleFixtures.map((entry, i) => i === index ? { ...entry, loadingUnits: next } : entry) }))}
+          <button type="button" onClick={() => change({ ...value, scheduleFixtures: value.scheduleFixtures.filter((_, i) => i !== index) })}>Remove schedule fixture {index + 1}</button>
+        </fieldset>
+      ))}
+      <div className="industry-actions"><button type="button" disabled={value.scheduleFixtures.length >= 200} onClick={() => change({ ...value, scheduleFixtures: [...value.scheduleFixtures, createEmptyPlumbingScheduleFixture()] })}>Add schedule fixture</button></div>
+      {value.scheduleRuns.map((run, index) => (
+        <fieldset key={index}>
+          <legend>Schedule run {index + 1}</legend>
+          <div className="industry-fields">
+            <label htmlFor={`${prefix}-schedule-run-${index}-id`}>Run id<input id={`${prefix}-schedule-run-${index}-id`} value={run.runId} onChange={event => change({ ...value, scheduleRuns: value.scheduleRuns.map((entry, i) => i === index ? { ...entry, runId: event.target.value } : entry) })} /></label>
+            <label htmlFor={`${prefix}-schedule-run-${index}-riser`}>Riser id<input id={`${prefix}-schedule-run-${index}-riser`} value={run.riserId} onChange={event => change({ ...value, scheduleRuns: value.scheduleRuns.map((entry, i) => i === index ? { ...entry, riserId: event.target.value } : entry) })} /></label>
+            <label htmlFor={`${prefix}-schedule-run-${index}-material`}>Material<input id={`${prefix}-schedule-run-${index}-material`} value={run.material} onChange={event => change({ ...value, scheduleRuns: value.scheduleRuns.map((entry, i) => i === index ? { ...entry, material: event.target.value } : entry) })} /></label>
+          </div>
+          {operandFields(`schedule-run-${index}-diameter`, "Nominal diameter (mm)", run.nominalDiameterMm, next => change({ ...value, scheduleRuns: value.scheduleRuns.map((entry, i) => i === index ? { ...entry, nominalDiameterMm: next } : entry) }))}
+          {operandFields(`schedule-run-${index}-length`, "Length (m)", run.lengthM, next => change({ ...value, scheduleRuns: value.scheduleRuns.map((entry, i) => i === index ? { ...entry, lengthM: next } : entry) }))}
+          <button type="button" onClick={() => change({ ...value, scheduleRuns: value.scheduleRuns.filter((_, i) => i !== index) })}>Remove schedule run {index + 1}</button>
+        </fieldset>
+      ))}
+      <div className="industry-actions"><button type="button" disabled={value.scheduleRuns.length >= 100} onClick={() => change({ ...value, scheduleRuns: [...value.scheduleRuns, createEmptyPlumbingScheduleRun()] })}>Add schedule run</button></div>
+      {value.scheduleSchematic.nodes.map((node, index) => (
+        <fieldset key={index}>
+          <legend>Schematic node {index + 1}</legend>
+          <div className="industry-fields">
+            <label htmlFor={`${prefix}-schedule-node-${index}-id`}>Node id<input id={`${prefix}-schedule-node-${index}-id`} value={node.nodeId} onChange={event => change({ ...value, scheduleSchematic: { ...value.scheduleSchematic, nodes: value.scheduleSchematic.nodes.map((entry, i) => i === index ? { ...entry, nodeId: event.target.value } : entry) } })} /></label>
+          </div>
+          <button type="button" onClick={() => change({ ...value, scheduleSchematic: { ...value.scheduleSchematic, nodes: value.scheduleSchematic.nodes.filter((_, i) => i !== index) } })}>Remove schematic node {index + 1}</button>
+        </fieldset>
+      ))}
+      <div className="industry-actions"><button type="button" disabled={value.scheduleSchematic.nodes.length >= 100} onClick={() => change({ ...value, scheduleSchematic: { ...value.scheduleSchematic, nodes: [...value.scheduleSchematic.nodes, createEmptyPlumbingScheduleNode()] } })}>Add schematic node</button></div>
+      {value.scheduleSchematic.pipes.map((pipe, index) => (
+        <fieldset key={index}>
+          <legend>Schematic pipe {index + 1}</legend>
+          <div className="industry-fields">
+            <label htmlFor={`${prefix}-schedule-pipe-${index}-id`}>Pipe id<input id={`${prefix}-schedule-pipe-${index}-id`} value={pipe.pipeId} onChange={event => change({ ...value, scheduleSchematic: { ...value.scheduleSchematic, pipes: value.scheduleSchematic.pipes.map((entry, i) => i === index ? { ...entry, pipeId: event.target.value } : entry) } })} /></label>
+            <label htmlFor={`${prefix}-schedule-pipe-${index}-from`}>From node id<input id={`${prefix}-schedule-pipe-${index}-from`} value={pipe.fromNodeId} onChange={event => change({ ...value, scheduleSchematic: { ...value.scheduleSchematic, pipes: value.scheduleSchematic.pipes.map((entry, i) => i === index ? { ...entry, fromNodeId: event.target.value } : entry) } })} /></label>
+            <label htmlFor={`${prefix}-schedule-pipe-${index}-to`}>To node id<input id={`${prefix}-schedule-pipe-${index}-to`} value={pipe.toNodeId} onChange={event => change({ ...value, scheduleSchematic: { ...value.scheduleSchematic, pipes: value.scheduleSchematic.pipes.map((entry, i) => i === index ? { ...entry, toNodeId: event.target.value } : entry) } })} /></label>
+          </div>
+          <button type="button" onClick={() => change({ ...value, scheduleSchematic: { ...value.scheduleSchematic, pipes: value.scheduleSchematic.pipes.filter((_, i) => i !== index) } })}>Remove schematic pipe {index + 1}</button>
+        </fieldset>
+      ))}
+      <div className="industry-actions"><button type="button" disabled={value.scheduleSchematic.pipes.length >= 100} onClick={() => change({ ...value, scheduleSchematic: { ...value.scheduleSchematic, pipes: [...value.scheduleSchematic.pipes, createEmptyPlumbingSchedulePipe()] } })}>Add schematic pipe</button></div>
     </fieldset>
 
     <div className="industry-actions">

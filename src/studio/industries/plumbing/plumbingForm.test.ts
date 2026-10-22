@@ -5,6 +5,9 @@ import {
   calculatePlumbingForm,
   createEmptyPlumbingBindingDraft,
   createEmptyPlumbingForm,
+  createEmptyPlumbingScheduleFixture,
+  createEmptyPlumbingScheduleRiser,
+  createEmptyPlumbingScheduleRun,
   createEmptyPlumbingSupportRun,
   createPlumbingSourceBinding,
   describePlumbingBindingEvidence,
@@ -51,6 +54,26 @@ const full = (): PlumbingForm => ({
   supportRuns: [{ runId: "SR-1", material: "Copper", nominalDiameterMm: operand("22"), lengthM: operand("25"),
     maxSupportSpacingM: operand("3.5"), selectedSupportSpacingM: operand("3"), barePipeLengthM: operand("25"),
     insulationLengthM: operand("20") }],
+  // The four representations the consistency check compares, entered so that they agree.
+  scheduleRisers: [
+    { riserId: "SCH-R1", service: "cold water", branchId: "SCH-BR-1", nodeId: "N-SCH-R1",
+      nominalDiameterMm: operand("22"), insulationLengthM: operand("12") },
+    { riserId: "SCH-R2", service: "hot water", branchId: "SCH-BR-2", nodeId: "N-SCH-R2",
+      nominalDiameterMm: operand("15") },
+  ],
+  scheduleFixtures: [
+    { fixtureId: "SCH-F1", riserId: "SCH-R1", branchId: "SCH-BR-1", loadingUnits: operand("2") },
+    { fixtureId: "SCH-F2", riserId: "SCH-R1", branchId: "SCH-BR-1", loadingUnits: operand("3") },
+    { fixtureId: "SCH-F3", riserId: "SCH-R2", branchId: "SCH-BR-2", loadingUnits: operand("1") },
+  ],
+  scheduleRuns: [
+    { runId: "SCH-PR-1", riserId: "SCH-R1", material: "Copper", nominalDiameterMm: operand("22"), lengthM: operand("12") },
+    { runId: "SCH-PR-2", riserId: "SCH-R2", material: "Copper", nominalDiameterMm: operand("15"), lengthM: operand("8") },
+  ],
+  scheduleSchematic: {
+    nodes: [{ nodeId: "N-SCH-R1" }, { nodeId: "N-SCH-R2" }],
+    pipes: [{ pipeId: "SCH-P1", fromNodeId: "N-SCH-R1", toNodeId: "N-SCH-R2" }],
+  },
   calculated: true,
   binding: null,
 });
@@ -92,6 +115,7 @@ test("a section with no entries is not calculated at all, so nothing reads as ze
   assert.equal(result.referenceCase, null);
   assert.equal(result.outletCapacity, null);
   assert.equal(result.supportSpacing, null);
+  assert.equal(result.scheduleConsistency, null);
 });
 
 test("the process service section is calculated from the values the user supplied", () => {
@@ -146,6 +170,118 @@ test("the support spacing section is calculated from the values the user supplie
   assert.equal(result.supportSpacing?.totals.totalSupportCount, 9);
 });
 
+test("the schedule consistency section is calculated from the values the user supplied", () => {
+  const result = calculatePlumbingForm(full());
+  assert.equal(result.scheduleConsistency?.consistent, true);
+  assert.deepEqual(result.scheduleConsistency?.issues, []);
+  assert.equal(result.scheduleConsistency?.status, "draft-unverified");
+  assert.equal(result.scheduleConsistency?.verifiedQuoteEligible, false);
+  assert.equal(result.scheduleConsistency?.risers.length, 2);
+  assert.equal(result.scheduleConsistency?.risers[0].riserId, "SCH-R1");
+  assert.equal(result.scheduleConsistency?.risers[0].service, "cold water");
+  assert.equal(result.scheduleConsistency?.risers[0].branchId, "SCH-BR-1");
+  assert.equal(result.scheduleConsistency?.risers[0].nodeId, "N-SCH-R1");
+  assert.equal(result.scheduleConsistency?.risers[0].nominalDiameterMm, 22);
+  assert.equal(result.scheduleConsistency?.risers[0].insulationLengthM, 12);
+  assert.deepEqual(result.scheduleConsistency?.risers[0].fixtureIds, ["SCH-F1", "SCH-F2"]);
+  assert.deepEqual(result.scheduleConsistency?.risers[0].runIds, ["SCH-PR-1"]);
+  assert.equal(result.scheduleConsistency?.risers[0].totalLoadingUnits, 5);
+  assert.equal(result.scheduleConsistency?.risers[0].totalPipeLengthM, 12);
+  assert.deepEqual(result.scheduleConsistency?.schematic.nodeIds, ["N-SCH-R1", "N-SCH-R2"]);
+  assert.equal(result.scheduleConsistency?.schematic.pipeCount, 1);
+  assert.equal(result.scheduleConsistency?.totals.riserCount, 2);
+  assert.equal(result.scheduleConsistency?.totals.fixtureCount, 3);
+  assert.equal(result.scheduleConsistency?.totals.runCount, 2);
+  assert.equal(result.scheduleConsistency?.totals.totalLoadingUnits, 6);
+  assert.equal(result.scheduleConsistency?.totals.totalPipeLengthM, 20);
+});
+
+test("an unsupplied insulation length on a schedule riser stays unknown, never zero", () => {
+  const result = calculatePlumbingForm(full());
+  assert.equal(result.scheduleConsistency?.risers[1].riserId, "SCH-R2");
+  assert.equal(result.scheduleConsistency?.risers[1].insulationLengthM, null);
+  assert.notEqual(result.scheduleConsistency?.risers[1].insulationLengthM, 0);
+  assert.equal(result.scheduleConsistency?.risers[1].totalLoadingUnits, 1);
+});
+
+test("a disagreement between the representations is reported, never resolved", () => {
+  const form = full();
+  form.scheduleRuns[0].nominalDiameterMm = operand("15");
+  const result = calculatePlumbingForm(form);
+  assert.equal(result.scheduleConsistency?.consistent, false);
+  assert.deepEqual(result.scheduleConsistency?.issues, [{
+    kind: "run-diameter-disagrees", runId: "SCH-PR-1", riserDiameterMm: 22, runDiameterMm: 15,
+  }]);
+});
+
+test("a schedule section value with no source reference is refused rather than calculated", () => {
+  const riser = full();
+  riser.scheduleRisers[0].nominalDiameterMm = { value: "22", sourceReference: "" };
+  assert.throws(() => calculatePlumbingForm(riser), /source reference/);
+  const fixture = full();
+  fixture.scheduleFixtures[0].loadingUnits = { value: "2", sourceReference: "" };
+  assert.throws(() => calculatePlumbingForm(fixture), /source reference/);
+  const run = full();
+  run.scheduleRuns[0].lengthM = { value: "12", sourceReference: "" };
+  assert.throws(() => calculatePlumbingForm(run), /source reference/);
+});
+
+test("a schedule section value that is not a positive decimal is refused", () => {
+  const zero = full();
+  zero.scheduleRisers[0].nominalDiameterMm = operand("0");
+  assert.throws(() => calculatePlumbingForm(zero), /greater than zero/);
+  const negative = full();
+  negative.scheduleFixtures[0].loadingUnits = operand("-2");
+  assert.throws(() => calculatePlumbingForm(negative), /explicit decimal value/);
+  const text = full();
+  text.scheduleRuns[0].lengthM = operand("twelve");
+  assert.throws(() => calculatePlumbingForm(text), /explicit decimal value/);
+});
+
+test("a schedule section reference with no value is refused rather than quietly dropped", () => {
+  const optional = full();
+  optional.scheduleRisers[0].insulationLengthM = { value: "", sourceReference: "QA synthetic insulation note" };
+  assert.throws(() => calculatePlumbingForm(optional), /enter the value for this reference/);
+  const required = full();
+  required.scheduleRisers[1].nominalDiameterMm = { value: "", sourceReference: "QA synthetic diameter note" };
+  assert.throws(() => calculatePlumbingForm(required), /enter the value/);
+});
+
+test("a schedule identifier with no entry is refused rather than guessed", () => {
+  const form = full();
+  form.scheduleRisers[0].riserId = "  ";
+  assert.throws(() => calculatePlumbingForm(form), /enter the identifier/);
+  const node = full();
+  node.scheduleSchematic.pipes[0].toNodeId = "";
+  assert.throws(() => calculatePlumbingForm(node), /enter the identifier/);
+});
+
+test("a blank row in the schedule section is not entered", () => {
+  const form = full();
+  form.scheduleRisers.push(createEmptyPlumbingScheduleRiser());
+  form.scheduleFixtures.push(createEmptyPlumbingScheduleFixture());
+  form.scheduleRuns.push(createEmptyPlumbingScheduleRun());
+  const result = calculatePlumbingForm(form);
+  assert.equal(result.scheduleConsistency?.risers.length, 2);
+  assert.equal(result.scheduleConsistency?.fixtures.length, 3);
+  assert.equal(result.scheduleConsistency?.runs.length, 2);
+});
+
+test("a schedule section with only some of its representations entered is refused", () => {
+  const noFixtures = full();
+  noFixtures.scheduleFixtures = [];
+  assert.throws(() => calculatePlumbingForm(noFixtures), /at least one fixture row/);
+  const noRuns = full();
+  noRuns.scheduleRuns = [];
+  assert.throws(() => calculatePlumbingForm(noRuns), /at least one takeoff run row/);
+  const noNodes = full();
+  noNodes.scheduleSchematic.nodes = [];
+  assert.throws(() => calculatePlumbingForm(noNodes), /at least one schematic node row/);
+  const noPipes = full();
+  noPipes.scheduleSchematic.pipes = [];
+  assert.throws(() => calculatePlumbingForm(noPipes), /at least one schematic pipe row/);
+});
+
 test("a new section with no entries is not calculated at all, so nothing reads as zero", () => {
   const form = full();
   form.processBranches = [];
@@ -153,11 +289,16 @@ test("a new section with no entries is not calculated at all, so nothing reads a
   form.referenceCases = [];
   form.outlets = [];
   form.supportRuns = [];
+  form.scheduleRisers = [];
+  form.scheduleFixtures = [];
+  form.scheduleRuns = [];
+  form.scheduleSchematic = { nodes: [], pipes: [] };
   const result = calculatePlumbingForm(form);
   assert.equal(result.processService, null);
   assert.equal(result.referenceCase, null);
   assert.equal(result.outletCapacity, null);
   assert.equal(result.supportSpacing, null);
+  assert.equal(result.scheduleConsistency, null);
 });
 
 test("a new section value with no source reference is refused rather than calculated", () => {
@@ -252,18 +393,27 @@ test("the new sections start empty and a draft saved before they existed still o
   assert.deepEqual(empty.referenceCases, []);
   assert.deepEqual(empty.outlets, []);
   assert.deepEqual(empty.supportRuns, []);
+  assert.deepEqual(empty.scheduleRisers, []);
+  assert.deepEqual(empty.scheduleFixtures, []);
+  assert.deepEqual(empty.scheduleRuns, []);
+  assert.deepEqual(empty.scheduleSchematic, { nodes: [], pipes: [] });
   assert.equal(empty.processService.fluid, "");
   assert.equal(empty.outletRainfallIntensityMmPerHour.value, "");
 
   const legacy: Record<string, unknown> = { ...full() };
   for (const key of ["processService", "processBranches", "processConsumers", "referenceCases",
-    "outletRainfallIntensityMmPerHour", "outlets", "supportRuns"]) delete legacy[key];
+    "outletRainfallIntensityMmPerHour", "outlets", "supportRuns", "scheduleRisers", "scheduleFixtures",
+    "scheduleRuns", "scheduleSchematic"]) delete legacy[key];
   const parsed = plumbingFormSchema.parse(legacy);
   assert.deepEqual(parsed.processBranches, []);
   assert.deepEqual(parsed.processConsumers, []);
   assert.deepEqual(parsed.referenceCases, []);
   assert.deepEqual(parsed.outlets, []);
   assert.deepEqual(parsed.supportRuns, []);
+  assert.deepEqual(parsed.scheduleRisers, []);
+  assert.deepEqual(parsed.scheduleFixtures, []);
+  assert.deepEqual(parsed.scheduleRuns, []);
+  assert.deepEqual(parsed.scheduleSchematic, { nodes: [], pipes: [] });
   assert.equal(parsed.processService.fluid, "");
   assert.equal(parsed.outletRainfallIntensityMmPerHour.value, "");
   const result = calculatePlumbingForm(parsed);
@@ -271,6 +421,7 @@ test("the new sections start empty and a draft saved before they existed still o
   assert.equal(result.referenceCase, null);
   assert.equal(result.outletCapacity, null);
   assert.equal(result.supportSpacing, null);
+  assert.equal(result.scheduleConsistency, null);
 });
 
 test("a value with no source reference is refused rather than calculated", () => {

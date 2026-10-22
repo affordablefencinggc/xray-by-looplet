@@ -10,6 +10,7 @@ import { processServiceInputSchema, calculateProcessServiceDraft } from "./proce
 import { referenceCaseInputSchema, checkReferenceCaseDraft } from "./referenceCase.ts";
 import { outletCapacityInputSchema, checkOutletCapacityDraft } from "./outletCapacity.ts";
 import { supportSpacingInputSchema, calculateSupportSpacingDraft } from "./supportSpacing.ts";
+import { scheduleConsistencyInputSchema, checkScheduleConsistencyDraft } from "./scheduleConsistency.ts";
 
 export const name = "calculate_draft_plumbing";
 
@@ -40,6 +41,7 @@ const plumbingCalculationInputSchema = z.discriminatedUnion("calculation", [
   z.object({ calculation: z.literal("reference-case"), input: referenceCaseInputSchema }).strict(),
   z.object({ calculation: z.literal("outlet-capacity"), input: outletCapacityInputSchema }).strict(),
   z.object({ calculation: z.literal("support-spacing"), input: supportSpacingInputSchema }).strict(),
+  z.object({ calculation: z.literal("schedule-consistency"), input: scheduleConsistencyInputSchema }).strict(),
 ]);
 
 // Generated from the same strict boundary used at execution, so the schema the model
@@ -61,6 +63,7 @@ export function execute(input: unknown) {
     "reference-case": () => checkReferenceCaseDraft(parsed.input),
     "outlet-capacity": () => checkOutletCapacityDraft(parsed.input),
     "support-spacing": () => calculateSupportSpacingDraft(parsed.input),
+    "schedule-consistency": () => checkScheduleConsistencyDraft(parsed.input),
   }[calculation]();
   return { calculation, ...result, plumbingContract };
 }
