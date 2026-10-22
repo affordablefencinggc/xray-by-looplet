@@ -98,7 +98,10 @@ export function ArchitectAi({
   const activeOperation = architectAiScopedStateForProject(activeRun, p.id);
   const busy = activeOperation !== null;
   const items = activeProposal ? primitives(activeProposal.design, levelId) : [],
-    b = drawingBounds(items);
+    // The authored design for this level, drawn beside the proposal on the same extents so the two compare directly (X-07).
+    currentItems = activeProposal ? primitives(p, levelId) : [],
+    b = drawingBounds([...items, ...currentItems]),
+    viewBox = `${b.min[0] - 500} ${b.min[1] - 500} ${b.max[0] - b.min[0] + 1000} ${b.max[1] - b.min[1] + 1000}`;
   return (
     <div className="arch-ai">
       <div>
@@ -198,13 +201,22 @@ export function ArchitectAi({
               {activeProposal.model} · {activeProposal.design.walls.filter((w) => w.levelId === levelId).length}{" "}
               walls
             </p>
-            <svg
-              role="img"
-              aria-label="AI layout proposal preview"
-              viewBox={`${b.min[0] - 500} ${b.min[1] - 500} ${b.max[0] - b.min[0] + 1000} ${b.max[1] - b.min[1] + 1000}`}
-            >
-              <DrawingPrimitives items={items} />
-            </svg>
+            <div className="arch-ai-compare">
+              <figure>
+                <figcaption>
+                  Current design, unchanged · {p.walls.filter((w) => w.levelId === levelId).length} walls
+                </figcaption>
+                <svg role="img" aria-label="Current design for this level, unchanged" viewBox={viewBox}>
+                  <DrawingPrimitives items={currentItems} />
+                </svg>
+              </figure>
+              <figure>
+                <figcaption>Proposed replacement for this level</figcaption>
+                <svg role="img" aria-label="AI layout proposal preview" viewBox={viewBox}>
+                  <DrawingPrimitives items={items} />
+                </svg>
+              </figure>
+            </div>
             <ul>
               {activeProposal.assumptions.map((a, i) => (
                 <li key={i}>{a}</li>
