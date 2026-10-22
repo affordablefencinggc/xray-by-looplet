@@ -1,0 +1,116 @@
+{
+  "schema": "xray.b12.concurrent-edit-protection/v1",
+  "baseUrl": "http://127.0.0.1:8080/",
+  "startedAt": "2026-10-22T13:47:32.040Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "browserErrors": []
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "the second window says the project is open in another window and offers no editing tools",
+      "file": "runs/desktop-1280x800/01-second-window-read-only.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 23759,
+      "sha256": "f3f5f70ad4cf37237b411c1f517f5431909ee18ef70df1c8620c08fad0c7e713"
+    },
+    {
+      "kind": "after the takeover the first window is read-only",
+      "file": "runs/desktop-1280x800/02-first-window-now-read-only.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 26627,
+      "sha256": "f32a3936b5b4e7ebb78085daa9226908120de08e890b65f357a1c1c52f34fa36"
+    },
+    {
+      "kind": "a newer revision in storage: this window's edit is refused, the newer revision is preserved, reload and download are offered",
+      "file": "runs/desktop-1280x800/03-newer-revision-refused.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 66300,
+      "sha256": "6369c2562289e64f8e7da69b06821bbf0f551917f6545ac785e0f29553b444bd"
+    },
+    {
+      "kind": "the second window says the project is open in another window and offers no editing tools",
+      "file": "runs/tablet-834x1112/01-second-window-read-only.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 24176,
+      "sha256": "c404aab1047b2b6179fa4dc2b34a46ae7de076ead81c136f6c845a383188ba07"
+    },
+    {
+      "kind": "after the takeover the first window is read-only",
+      "file": "runs/tablet-834x1112/02-first-window-now-read-only.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 27413,
+      "sha256": "65281c7b008108900ff7d39454fba7654476295f82392a1dd2a216dc7aca9c6d"
+    },
+    {
+      "kind": "a newer revision in storage: this window's edit is refused, the newer revision is preserved, reload and download are offered",
+      "file": "runs/tablet-834x1112/03-newer-revision-refused.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 54126,
+      "sha256": "a2f264e536e739ec19a4c401b6c579856727fc9ace80c5385713731f7a9ff83e"
+    }
+  ],
+  "browserErrors": [],
+  "result": "PASS",
+  "source": {
+    "commit": "9ec65290d71fb5774f18f754384b2b2c6cbba3e0",
+    "subject": "chore(proof): add B-13 to the pricing row tools",
+    "changes": ""
+  },
+  "checks": [
+    {
+      "viewport": "desktop-1280x800",
+      "found": {
+        "second window": "read-only with a plain message, no editing tools, Take Over Session offered",
+        "takeover": "B edits the latest record; A becomes read-only and a programmatic edit attempt changes nothing in storage",
+        "newer revision": "edit refused; newer bytes byte-identical; unsaved revision downloadable",
+        "reload": "adopts the newer revision"
+      }
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "found": {
+        "second window": "read-only with a plain message, no editing tools, Take Over Session offered",
+        "takeover": "B edits the latest record; A becomes read-only and a programmatic edit attempt changes nothing in storage",
+        "newer revision": "edit refused; newer bytes byte-identical; unsaved revision downloadable",
+        "reload": "adopts the newer revision"
+      }
+    }
+  ],
+  "finishedAt": "2026-10-22T13:48:23.566Z"
+}

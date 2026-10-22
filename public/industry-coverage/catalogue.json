@@ -370,11 +370,17 @@
           "state": "partial",
           "delivery": "open",
           "evidence": [
-            "proof/growth/2026-09-08-az3-protected-saves/README.md"
+            "proof/growth/2026-10-22-b12-concurrent-edit-protection/steps/B-12.md"
           ],
-          "code": [],
+          "code": [
+            "src/studio/persistence/workspaceSessionManager.ts",
+            "src/studio/persistence/workspaceLock.ts",
+            "src/studio/persistence.ts",
+            "src/studio/persistence/workspaceLock.test.ts",
+            "src/studio/persistence/workspaceSessionManager.scope.test.ts"
+          ],
           "checked": false,
-          "assessmentText": "State: partial. Main project record protected in development 2026-09-08: compare-and-swap against the last loaded/written bytes refuses a stale write and leaves the newer stored revision byte-identical; a cross-window storage event pauses saving with a \"newer revision exists\" notice offering reload and a download of the unsaved revision; reload adopts the newer revision. 49 focused tests, same-window, two-tab and reload-failure Fast CDP proof, three independent verifiers not refuted. Code/proof: [SC-02 protected saves](proof/growth/2026-09-08-az3-protected-saves/README.md). Remaining: per-module records (BOM, inventory, architecture, price books, sheet metadata), Web Lock lease, production/native build. [section 04]"
+          "assessmentText": "State: partial (assessed 2026-10-22; Jev review pending). This is a proof-only row: no application code changed. In one browser profile with two windows (they share storage) at both viewports, with real clicks, I found two layers and tested both. First, the workspace session lease, which the register listed as missing, exists and works: the second window opens read-only with 'Project is currently open in another window (Read-Only Mode)' and 'Editing tools stay closed in this window', offering no editing tools and a Take Over Session button; taking over lets the second window edit the latest record (its takeoff item is stored alongside the first window's), the first window becomes read-only, and an edit attempted programmatically in the old window leaves the stored record byte-for-byte as the new editor wrote it. Second, for a writer that does not hold the lease (for example another tab running an older build) the compare-and-swap still protects: a newer revision written straight into storage is left byte-for-byte untouched when this window's next edit is refused with 'A newer revision of this project was saved by another window. This window's change was not written so the newer revision is preserved.'; Download unsaved revision from this window delivers a file containing the refused edit; and Reload latest revision adopts the newer revision. Together with the Q-12 suite (a stale writer is refused and the newer bytes survive, for every store that has a revision) this is the protection for the per-module records, which sit behind the same lease. Code commit `2cdd71a3`. Code: `src/studio/persistence/workspaceSessionManager.ts`; `src/studio/persistence/workspaceLock.ts`; `src/studio/persistence.ts`; `src/studio/persistence/workspaceLock.test.ts`; `src/studio/persistence/workspaceSessionManager.scope.test.ts`. Proof: `proof/growth/2026-10-22-b12-concurrent-edit-protection/steps/B-12.md`. Remaining: Partial: the per-module records (price books, design, inventory, BOM state and the rest) were not each exercised with two windows in the browser; they are protected by the same lease and, at unit level, by their own compare-and-write checks (Q-12), not by a per-module two-window journey. The old window has no editing controls after a takeover, so its attempted edit was made by calling the store directly; that shows nothing reaches storage, but it is not a click. No production, native or customer-data claim. [section 03]"
         },
         {
           "id": "B-13",
@@ -10013,5 +10019,5 @@
       }
     ]
   },
-  "revision": "acb4aef5246def7e"
+  "revision": "8c5282b7d3f43f35"
 }
