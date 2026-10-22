@@ -1,29 +1,29 @@
 2026-10-22-e01-e02-workbook-import H0 typecheck and build
-captured: 2026-10-21T23:42:54.955Z
-source.commit: d1727422de643cebeba216e156c8fe8545c34743
-source.subject: fix(t11): show the kept pack size again when an invalid one is refused
+captured: 2026-10-22T12:36:42.913Z
+source.commit: cd2f03b2122aa07197343a52ef39696eaf7617c9
+source.subject: feat(proof): npm run proof:expiry lists verified rows whose code changed since their proof was pinned
 source.changes: (clean)
 $ npm run typecheck
-started: 2026-10-21T23:41:09.692Z
-finished: 2026-10-21T23:42:01.928Z
+started: 2026-10-22T12:36:03.236Z
+finished: 2026-10-22T12:36:21.251Z
 exit: 0
 
 
 
 $ vite build (no db:migrate)
-started: 2026-10-21T23:42:01.928Z
-finished: 2026-10-21T23:42:32.118Z
+started: 2026-10-22T12:36:21.251Z
+finished: 2026-10-22T12:36:25.461Z
 exit: 0
 
-  - tanstack-start-core:import-protection resolveId (8450 calls)
-  - @tailwindcss/vite:generate:build transform (49 calls)
-See https://rolldown.rs/reference/InputOptions.checks#plugintimings for more details.
+[90m[[90mnitro[90m][39m [32m✔[39m You can deploy this build using [36mnpx nitro deploy --prebuilt[39m
+[build-resources] Local Windows build: below-normal priority; Rayon workers=6.
+(node:37832) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+[33m[33m[INEFFECTIVE_DYNAMIC_IMPORT] [0mnode_modules/three/examples/jsm/loaders/GLTFLoader.js is dynamically imported by src/studio/SiteImport.tsx but also statically imported by src/studio/FirstPersonArm.ts, dynamic import will not move module into another chunk.
 [39m
-[33m[33m[PLUGIN_TIMINGS] [0mPlugin hooks ran for 3.9s of this 4.5s build (88%).
-3 hooks are listed without a time. Their calls overlapped, so the time inside one call includes work from other calls. To find their cost, profile the build with `node --cpu-prof`:
-  - tanstack-start-core:import-protection resolveId (2116 calls)
-  - @tailwindcss/vite:generate:build transform (49 calls)
-  - tanstack-start-core::server-fn:ssr transform (10 calls)
-See https://rolldown.rs/reference/InputOptions.checks#plugintimings for more details.
-[39m
+[33m[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.[39m
 
