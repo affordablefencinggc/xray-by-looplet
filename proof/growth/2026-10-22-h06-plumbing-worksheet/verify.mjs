@@ -304,10 +304,13 @@ await check("register-rows-ticked", () => {
 
 await check("claude-md-countdown-refreshed", () => {
   // CLAUDE.md carries the countdown, which is regenerated from the register and git
-  // history after every tick.
+  // history after every tick. The number is derived from the register rather than
+  // written down here, so a later tick does not break this package.
+  const checklist = rootText("PROFESSIONAL-A-Z-CHECKLIST.md");
+  const verified = [...checklist.matchAll(/^- \[x\] \*\*[A-Z]{1,2}-\d{2}\b/gm)].length;
   const claude = rootText("CLAUDE.md");
-  assert.match(claude, /50 verified/, "the countdown has not been refreshed for the five ticked rows");
-  return "the countdown records the ticked rows";
+  assert.match(claude, new RegExp(verified + " verified"), "the countdown has not been refreshed for the ticked rows");
+  return "the countdown records " + verified + " verified rows";
 });
 
 await check("repo-gates", () => {
