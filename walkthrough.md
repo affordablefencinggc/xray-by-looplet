@@ -2030,3 +2030,11 @@ At the T-09 checkpoint, before D-02 was reassessed, the regenerated A–Z record
 - Proof: `proof/growth/2026-10-22-e04-reviewed-conversion/` with the browser harness, passing JSON, inspected captures and logs, and `proof/growth/2026-10-22-e04-reviewed-conversion/steps/E-04.md`.
 - Limits: The conversion's effective date is recorded and shown, and the latest effective date for a pair wins; it is not matched against a price or estimate date. Conversions must be to the target currency's decimals as entered; no automatic rate lookup. Composition with escalation, adjustments and tax, and the sealed quote total, are covered by E-13.
 - Register after this commit: 55 verified / 80 partial at 135 / 375 state coverage.
+
+## 2026-10-22 - E-10 Discount, margin and contingency: verified to verified, 54 to 55 verified
+
+- Acceptance: "Formula order is explicit and totals independently reconcile." Landed as **verified** and ticked.
+- Code commit `cd2f03b2`. Discount, contingency and margin are now applied to the priced worksheet in one fixed, shown order per currency and tax group: discount on the subtotal, contingency on the discounted amount, then margin (a markup on cost, as Daniel decided) on the amount after contingency. The estimator types all three percentages; none is defaulted. Money errs upward: the discount rounds down to the cent, contingency and margin round up. An independent exact re-derivation is shown as DOES NOT RECONCILE if it ever disagrees. In the browser a 1000.00 subtotal with 7.5 / 5 / 12 percent becomes 925.00, +46.25, +116.55 = 1087.80 with the full formula on screen, and an out-of-range discount (101) is refused with nothing saved.
+- Proof: `proof/growth/2026-10-22-e10-adjustments/` with the browser harness, passing JSON, inspected captures and logs, and `proof/growth/2026-10-22-e10-adjustments/steps/E-10.md`.
+- Limits: Margin is a markup on cost (cost x 1.12 for 12 percent), not margin on selling price; this is stated in the UI. Tax is not recalculated here. The composition with escalation, conversion and tax, and the sealed quote total, are E-13. One adjustment set per project; no per-line or per-scenario sets; no stored history of earlier percentages. The refusal message does not name which field is out of range.
+- Register after this commit: 55 verified / 80 partial at 135 / 375 state coverage.
