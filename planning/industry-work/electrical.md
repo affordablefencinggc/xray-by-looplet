@@ -42,9 +42,19 @@ Targeted run: 39 tests across the six suites pass. `npx tsc --noEmit` clean. `no
 - N-01 also needs an actual drawn single-line diagram, which is not started.
 - No electrical industry spec exists yet in `planning/industry-specs/` (template drafted, validator exists).
 
-## SC-07 Electrical industry spec [drafted; validator blocked]
-- [x] `planning/industry-specs/electrical.md` drafted from `TEMPLATE.md` (six tasks, all `[P]`, no authored availability, no external source). The IND id (IND-33) is inferred from the HVAC offset and must be confirmed.
-- [ ] `node planning/industry-specs/validate.mjs` cannot run: it throws `unknown state: not-assessed` with or without this spec, because `hvac.md` requires D-07 and the register now has `not-assessed` rows the validator's ORDER list does not know. Pre-existing; fixing it needs a decision on where `not-assessed` ranks, so it was left alone.
+## SC-07 Electrical industry spec [drafted; validated]
+- [x] `planning/industry-specs/electrical.md` drafted from `TEMPLATE.md` (six tasks, all `[P]`, no authored availability, no external source). IND-33 is confirmed from `industries.mjs`.
+- [x] `node planning/industry-specs/validate.mjs` now runs with no errors. It was blocked first by an unknown-state error and then by register rows written with a hyphen and a `planned` state; both were fixed in commit 8d097f5e.
+
+## SC-08 Protection comparison (N-04) [implemented; integration open]
+- [x] `protectionCheck.ts`: compares supplied figures only. Design current <= device rating <= cable capacity (equal is fine at both ends); device breaking capacity >= the stated prospective fault level (equal is adequate); each downstream device rated strictly below its upstream device. Also flags an unknown upstream device, a device that is its own upstream, an upstream loop, a device for an unknown circuit, a circuit with no device, and duplicate ids. The result lists its exclusions: time-current curves, discrimination and back-up proof, earth fault loop impedance, device selection, let-through energy.
+- [x] 8 tests. Break-on-purpose: `<` to `<=` on design current, `>` to `>=` on cable capacity, `<` to `<=` on breaking capacity, `>=` to `>` on the upstream comparison, and removing the loop check each turned the matching test red. A first fixture error (a 40 A device on a 25 A cable, which correctly raised a second issue) made one test red before any break, so the first round of break results meant nothing; the fixture was fixed and all five breaks were redone.
+- Open: it is a comparison, not a coordination study. No curves, no discrimination, no standard, no UI, no persistence, no review. N-04 stays gap.
+
+## SC-09 Earthing and bonding comparison (N-06) [implemented; integration open]
+- [x] `earthingCheck.ts`: protective conductor cross-section against the designer's stated minimum (equal is adequate; none recorded is reported, never taken as zero or as adequate); electrode resistance against the stated limit (equal is within it); bonded items against the list the designer says must be bonded, matched as exact text, with a required-but-not-recorded and a recorded-but-not-required report. Duplicates are reported and counted once. Empty lists are valid so a design with nothing yet entered is not called wrong. Exclusions listed: conductor selection, fault current and touch voltage, soil resistivity, lightning protection design, earth fault loop impedance.
+- [x] 8 tests. Break-on-purpose: `<` to `<=` on conductor size, dropping the no-conductor-recorded check, `>` to `>=` on electrode resistance, and dropping each of the two bond checks turned the matching test red.
+- Open: comparison only; no lightning protection design despite the row title, no UI, no persistence, no review. N-06 stays gap.
 
 ## Next slices
-N-08 containment route lengths feeding SC-03, then the adapter that joins SC-01 to SC-04 (a circuit on a board way must exist in the registry) and the electrical industry spec.
+N-12 solar, batteries and EV charging (supplied-figure comparisons: array and inverter limits, battery capacity and depth of discharge as stated, charger load against the supply), then N-05 lighting (fixture counts against supplied lux targets only), then N-14 testing and handover records (the F-06 hold-point pattern applied to test results).

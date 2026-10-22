@@ -12,7 +12,7 @@ Verbatim from `planning/professional-coverage/industries.mjs`:
 Electrical building services|Electrical engineer / contractor|Coordinate lighting, power and distribution|Load brief, building model and device data|Circuit schedule, routes and checked calculations|H,N,O,T
 ```
 
-Register id: **IND-33** (HVAC is on line 33 of that file and is IND-30, so this profile on line 36 follows that offset; confirm against the register before relying on the number). Inherited: H, N, O, T plus the universal set.
+Register id: **IND-33** (read from `planning/professional-coverage/industries.mjs`, which holds 68 profiles; HVAC is IND-30). Inherited: H, N, O, T plus the universal set.
 
 ## 2. People and jobs
 
