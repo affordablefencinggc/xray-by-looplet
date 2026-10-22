@@ -1847,12 +1847,14 @@
           "acceptance": "Clipping, scale, fonts and transparency render correctly",
           "state": "partial",
           "delivery": "open",
-          "evidence": [],
+          "evidence": [
+            "proof/growth/2026-10-22-i08-pdf-reference-renderer/steps/I-08.md"
+          ],
           "code": [
             "src/studio/architect/sheets.ts"
           ],
           "checked": false,
-          "assessmentText": "State: partial (assessed 2026-09-10). Sheet export produces real vector PDF through a document library rather than a raster capture, and source PDFs render for takeoff with per-page identity (`src/studio/architect/sheets.ts`, `documents.ts`). A five-page PDF was downloaded and inspected in an earlier slice. Remaining: clipping, font embedding and transparency have not been asserted against a reference renderer. — moved to POST-V1-BACKLOG (v1 scope freeze 2026-09-24)."
+          "assessmentText": "State: partial (assessed 2026-09-10). Sheet export produces real vector PDF through a document library rather than a raster capture, and source PDFs render for takeoff with per-page identity (`src/studio/architect/sheets.ts`, `documents.ts`). A five-page PDF was downloaded and inspected in an earlier slice. Reference renderer added 2026-10-22: the PDF downloaded with a real click on Export vector PDF is read and rendered by MuPDF (PyMuPDF 1.28.2), which is not the library that wrote it, at desktop 1280x800 and tablet 834x1112: one A3 landscape page (1190.55 x 841.89 pt), the 9000 mm wall and the 5 m scale bar have their exact 1:50 lengths (510.24 pt and 283.46 pt), no drawn point lies outside the page, all text including the m2 superscript and the room names is extractable, no transparency or soft mask is used, and the render is neither blank nor flooded (`proof/growth/2026-10-22-i08-pdf-reference-renderer/steps/I-08.md`). Remaining: the fonts are the standard-14 Helvetica face and are not embedded, clipping and transparency are asserted only because the sheet uses neither, and image export is not covered. — moved to POST-V1-BACKLOG (v1 scope freeze 2026-09-24)."
         },
         {
           "id": "I-09",
@@ -9912,5 +9914,5 @@
       }
     ]
   },
-  "revision": "584083860092987c"
+  "revision": "f4c9a35655480fa0"
 }

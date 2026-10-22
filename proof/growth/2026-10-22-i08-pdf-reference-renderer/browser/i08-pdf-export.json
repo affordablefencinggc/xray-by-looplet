@@ -1,0 +1,168 @@
+{
+  "schema": "xray.i08.pdf-export/v1",
+  "baseUrl": "http://127.0.0.1:8080/",
+  "startedAt": "2026-10-22T06:52:31.270Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "9fd2c50a2d4fd43bd3fbe09ecaf380a600a3fa36",
+    "srcChanges": ""
+  },
+  "input": "Playwright real mouse clicks on the Drawing sheets tab and Export vector PDF; the downloaded PDF is read and rendered by PyMuPDF",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "pdf-read-by-mupdf",
+          "pass": true,
+          "reader": "PyMuPDF 1.28.2 (MuPDF 1.28.2)",
+          "pages": 1,
+          "width": 1190.55,
+          "height": 841.89,
+          "wallMm": 9000,
+          "wantWallPt": 510.236220472441,
+          "wantBarPt": 283.46456692913387,
+          "drawingCount": 225,
+          "pointsOutsidePage": 0,
+          "fonts": [
+            "Helvetica"
+          ],
+          "fontCount": 28,
+          "fontEmbedded": false,
+          "alphas": [],
+          "softMasks": 0,
+          "renderedInkFraction": 0.1946
+        },
+        {
+          "id": "no-error-shown",
+          "pass": true
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/desktop-1280x800/01-drawing-sheets-export-button.png",
+          "label": "Drawing sheets with the Export vector PDF button",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 66914,
+          "sha256": "babec952d457ef2a07afd5b90c1304adcbe2ed97d29f5bdc258631d16b6b9d65",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/reference-render.png",
+          "label": "The exported PDF rendered by MuPDF at 110 dpi",
+          "viewport": null,
+          "bytes": 65565,
+          "sha256": "7b951b5a9063c96b7932ff29e19cda39641fc3869f4b140feb3c76ea3a149961",
+          "width": 1819,
+          "height": 1287
+        },
+        {
+          "file": "runs/desktop-1280x800/02-after-export.png",
+          "label": "Drawing sheets after the export finished with no error",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 66421,
+          "sha256": "c0d12753f5ca6e9ce630a4675ca6c1a434be9e87e74de2f249edf47e57672864",
+          "width": 1280,
+          "height": 800
+        }
+      ],
+      "files": [
+        {
+          "file": "runs/desktop-1280x800/A-101.pdf",
+          "bytes": 6259,
+          "sha256": "7daef5fe13dc8b1459c433f0f6b05f4914491beff87117ed156ec5b5db794cf0"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "pdf-read-by-mupdf",
+          "pass": true,
+          "reader": "PyMuPDF 1.28.2 (MuPDF 1.28.2)",
+          "pages": 1,
+          "width": 1190.55,
+          "height": 841.89,
+          "wallMm": 9000,
+          "wantWallPt": 510.236220472441,
+          "wantBarPt": 283.46456692913387,
+          "drawingCount": 225,
+          "pointsOutsidePage": 0,
+          "fonts": [
+            "Helvetica"
+          ],
+          "fontCount": 28,
+          "fontEmbedded": false,
+          "alphas": [],
+          "softMasks": 0,
+          "renderedInkFraction": 0.1946
+        },
+        {
+          "id": "no-error-shown",
+          "pass": true
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/tablet-834x1112/01-drawing-sheets-export-button.png",
+          "label": "Drawing sheets with the Export vector PDF button",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 87977,
+          "sha256": "41ec62805d4308865ba57197b1ad32551f7bafe261c29d839f03c1ca7649c34d",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/reference-render.png",
+          "label": "The exported PDF rendered by MuPDF at 110 dpi",
+          "viewport": null,
+          "bytes": 65565,
+          "sha256": "7b951b5a9063c96b7932ff29e19cda39641fc3869f4b140feb3c76ea3a149961",
+          "width": 1819,
+          "height": 1287
+        },
+        {
+          "file": "runs/tablet-834x1112/02-after-export.png",
+          "label": "Drawing sheets after the export finished with no error",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 87547,
+          "sha256": "2542ca936794c1f1aeaff70838b8d8fc0e996af51e7520504af8ae02f846b8e9",
+          "width": 834,
+          "height": 1112
+        }
+      ],
+      "files": [
+        {
+          "file": "runs/tablet-834x1112/A-101.pdf",
+          "bytes": 6259,
+          "sha256": "224123be2c51911c0aa67f07e0730618fce305ebc7ae40bc2bc4f76117d7e779"
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "finishedAt": "2026-10-22T06:52:40.288Z"
+}
