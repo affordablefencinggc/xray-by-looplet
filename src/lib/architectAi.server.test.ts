@@ -72,3 +72,10 @@ test("layout provider rejects disabled, oversized, failed and incomplete respons
     /incomplete/,
   );
 });
+test("X-10: a layout reply that echoes the key in any common spelling is refused and nothing is returned", async () => {
+  for (const form of [env.GEMINI_API_KEY, encodeURIComponent(env.GEMINI_API_KEY), Buffer.from(env.GEMINI_API_KEY).toString("base64")])
+    await assert.rejects(
+      () => proposeArchitectAi(JSON.stringify(request), { env, fetcher: async () => Response.json({ candidates: [{ finishReason: "STOP", content: { parts: [{ text: JSON.stringify({ ...result, name: "leak " + form }) }] } }] }) }),
+      /output validation/,
+    );
+});

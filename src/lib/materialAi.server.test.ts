@@ -146,3 +146,10 @@ test("cross-site browser requests are rejected", () => {
     true,
   );
 });
+test("X-10: a material reply that echoes the key in any common spelling is refused and nothing is returned", async () => {
+  for (const form of [env.GEMINI_API_KEY, encodeURIComponent(env.GEMINI_API_KEY), Buffer.from(env.GEMINI_API_KEY).toString("base64")])
+    await assert.rejects(
+      () => interpretMaterialAi(raw, { env, fetcher: async () => response({ ...fixture, scopeNote: "leak " + form }) }),
+      /output validation/,
+    );
+});

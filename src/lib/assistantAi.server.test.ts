@@ -132,3 +132,14 @@ test("provider token totals are preserved without inventing absent or invalid us
     assert.equal(result.totalTokens, typeof tokens === 'number' && Number.isSafeInteger(tokens) && tokens >= 0 ? tokens : undefined);
   }
 });
+
+// X-10: a reply carrying the key, in any common spelling, is refused; a failure message never carries it.
+test("a Gemini reply carrying the key in any spelling is refused, and a failure message is redacted", async () => {
+  const key = env.GEMINI_API_KEY;
+  for (const form of [key, encodeURIComponent(key), Buffer.from(key).toString("base64")])
+    await assert.rejects(() => assistantAiTurn(raw, { env, fetcher: async () => reply([{ text: "key: " + form }]) }), /output validation/);
+  const failure = assistantFailure(Object.assign(new Error("x"), {}), env);
+  assert.equal(failure.error.includes(key), false);
+  const { AssistantServiceError } = await import("./assistantAi.server.ts");
+  assert.equal(assistantFailure(new AssistantServiceError(`provider said ${key}`, 502), env).error.includes(key), false, "a service error is redacted before it is returned");
+});

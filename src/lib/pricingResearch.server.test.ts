@@ -252,3 +252,12 @@ test("cross-site browser requests are rejected and same-origin requests allowed"
   assert.equal(allowPricingResearchRequest(new Request(url, { headers: { "sec-fetch-site": "none" } })), true);
   assert.equal(allowPricingResearchRequest(new Request(url)), true);
 });
+
+test("X-10: a provider warning or result text carrying the key in any spelling is refused", async () => {
+  for (const form of [KEY, encodeURIComponent(KEY), Buffer.from(KEY).toString("base64")]) {
+    const warning = await failure(searchSupplierProducts(raw, { env, fetcher: async () => documented({ warning: "debug " + form }) }));
+    assert.equal(warning.code, "invalid-response");
+    const description = await failure(searchSupplierProducts(raw, { env, fetcher: async () => documented({ data: { web: [{ url: "https://www.bunnings.com.au/1", title: "t", description: "x " + form }] } }) }));
+    assert.equal(description.code, "invalid-response");
+  }
+});

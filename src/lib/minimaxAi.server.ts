@@ -22,6 +22,7 @@ import { ASSISTANT_LIMITS, ASSISTANT_SYSTEM_INSTRUCTION, assistantRequestSchema,
 import { DEFAULT_EXECUTION_BUDGET } from "../studio/assistant/executionBudget.ts";
 import { AssistantServiceError, readAssistantBody } from "./assistantAi.server.ts";
 import { assistantTurnGate } from './assistantTurnGate.ts';
+import { containsSecret, redactSecrets } from "./secretBoundary.ts";
 
 type Environment = Record<string, string | undefined>;
 
@@ -200,7 +201,7 @@ export async function minimaxAiTurn(raw: string, options: { env?: Environment; f
     // not proof of success. Checked before the choice is read.
     const baseStatus = body?.base_resp?.status_code;
     if (Number.isFinite(baseStatus) && baseStatus !== 0) {
-      const detail = typeof body?.base_resp?.status_msg === "string" ? body.base_resp.status_msg : "unspecified provider error";
+      const detail = typeof body?.base_resp?.status_msg === "string" ? redactSecrets(body.base_resp.status_msg, env).slice(0, 300) : "unspecified provider error";
       throw new AssistantServiceError(`MiniMax reported an error (${baseStatus}: ${detail}). This response was not executed; previously completed actions remain.`, 502);
     }
     const choice = body?.choices?.[0];
@@ -214,9 +215,9 @@ export async function minimaxAiTurn(raw: string, options: { env?: Environment; f
     if (!checked.success) throw new AssistantServiceError("Assistant returned unsupported or malformed content.", 502);
     const known = new Set(request.declarations.map(d => d.name));
     if (checked.data.content.parts.some(p => p.functionResponse || (p.functionCall && !known.has(p.functionCall.name)))) throw new AssistantServiceError("Assistant requested an undeclared tool or returned an invalid tool result.", 502);
-    const encoded = JSON.stringify(checked.data), key = env.MINIMAX_API_KEY;
-    // The key must never round-trip to the browser, even inside a reflected error string.
-    if (new TextEncoder().encode(encoded).length > ASSISTANT_LIMITS.responseBytes || (key && encoded.includes(key))) throw new AssistantServiceError("Assistant response failed output validation.", 502);
+    const encoded = JSON.stringify(checked.data);
+    // No provider key, in any common spelling, may round-trip to the browser (X-10), even one echoed by the upstream.
+    if (new TextEncoder().encode(encoded).length > ASSISTANT_LIMITS.responseBytes || containsSecret(encoded, env)) throw new AssistantServiceError("Assistant response failed output validation.", 502);
     return checked.data;
   } catch (error) {
     if (signal.aborted) throw new AssistantServiceError("Assistant request cancelled or timed out.");

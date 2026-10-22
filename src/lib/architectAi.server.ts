@@ -6,6 +6,7 @@
 } from "../studio/architect/layoutAi.ts";
 import { materialAiStatus } from "./materialAi.server.ts";
 import { createHash } from "node:crypto";
+import { containsSecret } from "./secretBoundary.ts";
 let running = false,
   day = "",
   calls = 0;
@@ -80,6 +81,8 @@ export async function proposeArchitectAi(
           .join(""),
       ),
     );
+    // No provider key, in any common spelling, may be returned to the browser (X-10).
+    if (containsSecret(JSON.stringify(result), env)) throw Error("AI response failed output validation. No design saved.");
     return {
       schema: "xray.architect-ai/v1",
       id: r.requestId,

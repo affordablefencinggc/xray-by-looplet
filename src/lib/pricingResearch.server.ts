@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { containsSecret } from "./secretBoundary.ts";
 import {
   estimateSearchCredits,
   publicHttpsUrlIssue,
@@ -227,6 +228,8 @@ export async function searchSupplierProducts(
       ...(warnings ? { warning: warnings } : {}),
     });
     if (!result.success) throw fail(requestId, "invalid-response", startedAt);
+    // A reply that echoes any provider key is never returned (X-10).
+    if (containsSecret(JSON.stringify(result.data), env)) throw fail(requestId, "invalid-response", startedAt);
     return result.data;
   } finally {
     running = false;

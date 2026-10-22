@@ -237,3 +237,28 @@ test("two unopened reasoning segments leave neither a stray tag nor the reasonin
     stripReasoning("Let me re-check.</think>Selecting inspect so the save has the right context.</think>Now saving."),
     "Now saving.");
 });
+
+// X-10: the upstream is the only party that sees the key, so a hostile or compromised reply can echo it. Nothing the
+// browser receives may carry the key, in any common spelling, through any field of the reply.
+const keyForms = [env.MINIMAX_API_KEY, encodeURIComponent(env.MINIMAX_API_KEY), Buffer.from(env.MINIMAX_API_KEY).toString("base64")];
+const decl = [{ name: "xray_read_design", description: "Read it", parametersJsonSchema: { type: "object" } }];
+async function outcome(fetcher: () => Promise<Response>) {
+  try { return { ok: true as const, text: JSON.stringify(await minimaxAiTurn(raw({ declarations: decl }), { env, fetcher })) }; }
+  catch (error) { return { ok: false as const, text: String((error as Error).message) }; }
+}
+test("a key echoed in the reply text, a tool argument or an error status message never reaches the browser", async () => {
+  for (const form of keyForms) {
+    const inText = await outcome(async () => reply({ content: `your key is ${form}` }));
+    const inTool = await outcome(async () => reply({ content: "", tool_calls: [{ id: "c1", type: "function", function: { name: "xray_read_design", arguments: JSON.stringify({ levelId: form }) } }] }));
+    const inStatus = await outcome(async () => Response.json({ base_resp: { status_code: 1004, status_msg: `login fail: bad key ${form}` }, choices: [] }));
+    for (const [label, result] of [["text", inText], ["tool argument", inTool], ["error status message", inStatus]] as const) {
+      for (const spelling of keyForms) assert.equal(result.text.includes(spelling), false, `${label} must not carry ${spelling.slice(0, 12)}...`);
+    }
+    assert.equal(inText.ok, false, "a reply carrying the key is refused");
+    assert.equal(inTool.ok, false);
+  }
+});
+test("another provider's key in a MiniMax reply is refused too", async () => {
+  const both = { ...env, GEMINI_API_KEY: "SYNTH-other-provider-key-9999-not-real" };
+  await assert.rejects(() => minimaxAiTurn(raw(), { env: both, fetcher: async () => reply({ content: both.GEMINI_API_KEY }) }), /output validation/);
+});

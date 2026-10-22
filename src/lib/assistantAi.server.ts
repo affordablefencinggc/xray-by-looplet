@@ -1,4 +1,5 @@
 import { ASSISTANT_LIMITS, ASSISTANT_SYSTEM_INSTRUCTION, assistantRequestSchema, assistantResponseSchema, assistantSourceSchema, type AssistantResponse } from "../studio/assistant/contract.ts";
+import { containsSecret, redactSecrets } from "./secretBoundary.ts";
 import { DEFAULT_EXECUTION_BUDGET } from "../studio/assistant/executionBudget.ts";
 import { materialAiStatus } from "./materialAi.server.ts";
 import { assistantTurnGate } from './assistantTurnGate.ts';
@@ -32,8 +33,8 @@ export async function readAssistantBody(body: ReadableStream<Uint8Array> | null,
     return raw + decoder.decode();
   } finally { reader.releaseLock(); }
 }
-export function assistantFailure(error: unknown): { error: string; status: number } {
-  return error instanceof AssistantServiceError ? { error: error.message, status: error.status }
+export function assistantFailure(error: unknown, env: Environment = process.env): { error: string; status: number } {
+  return error instanceof AssistantServiceError ? { error: redactSecrets(error.message, env), status: error.status }
     : { error: "Assistant request failed. No action has been confirmed.", status: 400 };
 }
 
@@ -86,8 +87,8 @@ export async function assistantAiTurn(raw: string, options: { env?: Environment;
     if (!checked.success) throw new AssistantServiceError("Assistant returned unsupported or malformed content.", 502);
     const known = new Set(request.declarations.map(d => d.name));
     if (checked.data.content.parts.some(p => p.functionResponse || (p.functionCall && !known.has(p.functionCall.name)))) throw new AssistantServiceError("Assistant requested an undeclared tool or returned an invalid tool result.", 502);
-    const encoded = JSON.stringify(checked.data), key = env.GEMINI_API_KEY || env.GOOGLE_API_KEY;
-    if (new TextEncoder().encode(encoded).length > ASSISTANT_LIMITS.responseBytes || (key && encoded.includes(key))) throw new AssistantServiceError("Assistant response failed output validation.", 502);
+    const encoded = JSON.stringify(checked.data);
+    if (new TextEncoder().encode(encoded).length > ASSISTANT_LIMITS.responseBytes || containsSecret(encoded, env)) throw new AssistantServiceError("Assistant response failed output validation.", 502);
     return checked.data;
   } catch (error) {
     if (signal.aborted) throw new AssistantServiceError("Assistant request cancelled or timed out.");
