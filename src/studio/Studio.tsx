@@ -26,6 +26,7 @@ import { IsoCanvas, PlanCanvas } from "./IsoCanvas";
 import { detectHost, pickAndImportPlans, PlanImportCancelledError } from "./engine";
 import { inspectPlanBytes } from "./documents";
 import { useStudio, type Pane } from "./store";
+import { GettingStarted } from "./GettingStarted";
 import { handleStudioKeyDown, shouldIgnoreShortcuts } from "./shortcuts";
 import { WorkspaceDiagnostics } from "./WorkspaceDiagnostics.tsx";
 import { ProjectPlanSwitcher } from "./ProjectPlanSwitcher";
@@ -471,6 +472,7 @@ function SheetsPane({ onOpenPlan }: { onOpenPlan: () => void }) {
       {source ? (
         <DocumentPreview binary={source} pageIndex={s.sheet} className="sheets-document-preview" />
       ) : (
+        <>
         <section className="source-ingest" aria-labelledby="source-ingest-title">
           <div className="source-ingest-content">
             <span className="source-ingest-icon"><FileUp aria-hidden="true" /></span>
@@ -480,6 +482,8 @@ function SheetsPane({ onOpenPlan }: { onOpenPlan: () => void }) {
             <span className="source-ingest-formats">PDF, DXF or SVG <span aria-hidden="true">·</span> Up to 100 MB</span>
           </div>
         </section>
+        <GettingStarted onGo={s.setPane} />
+        </>
       )}
       {source ? <dl className="source-metadata">
         <div><dt>File</dt><dd>{activeDocument?.name ?? "No source imported"}</dd></div>

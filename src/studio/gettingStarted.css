@@ -1,0 +1,16 @@
+.getting-started { width: min(100%, 680px); margin: 0 auto 24px; padding: 16px 20px; border: 1px solid var(--color-border, #d8cfbf); border-radius: 12px; background: var(--color-surface, #fbf8f2); text-align: left; }
+.getting-started h3 { margin: 0 0 6px; font-size: 15px; }
+.getting-started p { margin: 0 0 10px; font-size: 13px; color: var(--color-muted, #5a5448); }
+.getting-started ol { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 8px; counter-reset: gs; }
+.getting-started li { counter-increment: gs; display: grid; grid-template-columns: 24px 1fr auto; column-gap: 10px; align-items: center; font-size: 13px; }
+.getting-started li::before { content: counter(gs); grid-row: span 2; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; background: var(--color-border, #d8cfbf); color: var(--color-text, #1d1b16); }
+.getting-started li[data-current="true"]::before { background: var(--color-accent, #0b6b8a); color: #fff; }
+.getting-started-title { font-weight: 600; grid-column: 2; }
+.getting-started-detail { grid-column: 2; color: var(--color-muted, #5a5448); }
+.getting-started li .pill { grid-column: 3; grid-row: 1 / span 2; }
+.getting-started-link { background: none; border: 0; padding: 0; color: var(--color-accent, #0b6b8a); text-decoration: underline; cursor: pointer; font: inherit; }
+.getting-started-note { margin: 0; }
+/* With the card below it the ingest block can be taller than the pane: start at the top so nothing is cut off, and scroll. */
+.workspace-rails[data-pane="sheets"] .workspace-central-content:has(.getting-started) { justify-content: flex-start; overflow-y: auto; }
+.workspace-rails[data-pane="sheets"] .workspace-central-content:has(.getting-started) .source-ingest { margin: 12px auto; }
+.workspace-rails[data-pane="sheets"] .workspace-central-content:has(.getting-started) .source-ingest-icon { display: none; }
