@@ -3,7 +3,7 @@
 // The generator tools in ./tools read this file; nothing here is a claim beyond those packages.
 const PKG = (name) => "proof/growth/2026-10-22-" + name;
 
-export const ROW_ORDER = ["E-05", "E-06", "E-04", "E-08", "E-09", "E-10", "E-12", "E-13", "E-07", "B-03", "B-08", "B-14", "B-02", "E-14", "E-15", "E-11", "E-01", "E-02", "X-12", "X-10", "X-13", "X-11", "X-14", "X-06", "X-07", "X-08", "Q-02", "Q-12", "U-09", "U-13", "U-05", "U-08", "U-02", "U-11"];
+export const ROW_ORDER = ["E-05", "E-06", "E-04", "E-08", "E-09", "E-10", "E-12", "E-13", "E-07", "B-03", "B-08", "B-14", "B-02", "E-14", "E-15", "E-11", "E-01", "E-02", "X-12", "X-10", "X-13", "X-11", "X-14", "X-06", "X-07", "X-08", "Q-02", "Q-12", "U-09", "U-13", "U-05", "U-08", "U-02", "U-11", "U-04"];
 
 export const rows = {
   "E-05": {
@@ -737,6 +737,27 @@ export const rows = {
       "Partial, as the register said: there is no per-user unit choice to test against. Units are fixed (metres for takeoff, millimetres in the architectural workspace), so this proves display and layout preferences leave geometry alone, not that a future unit preference would.",
       "Preferences are stored on the device for the browser profile; there is no per-account storage, so 'per-user' here means per browser profile.",
       "The framing and discipline settings were not changed: they are deliberately inputs to new builds, not display preferences, and existing models keep the framing they were built with, as Settings states.",
+      "Verified in the live development browser at desktop 1280x800 and tablet 834x1112 only: no production-built or native acceptance is claimed, and Jev review is pending.",
+    ],
+  },
+  "U-04": {
+    title: "Large plan/model navigation", state: "partial", pkg: PKG("u04-heavy-plan-budget"), harness: "u04-heavy-plan-budget",
+    acceptance: "Representative heavy fixture meets recorded load and interaction budget.",
+    priorState: "partial",
+    reading: "I read it as three things: a heavy fixture is named and kept in the repository, a budget (a number per step) is written down before the run and not after it, and a run on that fixture is compared with the budget and can fail. The register said heavy fixtures already loaded and saved but no budget existed, so nothing could pass or fail.",
+    summary: "This is a proof-only row: no application code changed. I made a deterministic synthetic 13-page vector drawing set (about 1 MB: 3,200 line segments, two rectangles and a 1,000-point scale bar on every page; fixtures/make-heavy-pdf.mjs writes it and its SHA-256 is recorded). The harness opens it through the real Open drawing control, moves through all 13 pages with Next Page, zooms in three steps and out three steps, then on page 13 enters a known distance, picks the two ends of the printed scale bar with real pointer events, locks the scale and traces a run (10.08 m against 10 m, within snap tolerance). The budget is written into the harness and recorded in the evidence: open to registered 3,000 ms, first page ready 3,000 ms, slowest next page 2,500 ms with a median of 1,500 ms, slowest zoom step 500 ms, longest long task 200 ms, slowest calibrate or measure action 1,500 ms. Measured on the machine recorded in the evidence (a 32-core i9-13900KF, 128 GiB, headless Chromium), both viewports passed with wide margins: open to registered 38 to 148 ms, first page 447 to 486 ms, slowest next page 500 to 534 ms, slowest zoom step 40 to 44 ms, no long task, slowest measure action 546 to 597 ms. To show the budget can fail, I ran the same harness once with every threshold scaled to 5 percent and it stopped at 'first page ready 456 ms is over the budget 150 ms' (tests/red-with-tight-budget.json).",
+    changed: [
+      "No application code changed: a heavy synthetic fixture (`fixtures/make-heavy-pdf.mjs` and the PDF it writes) and a two-viewport browser harness with a recorded budget.",
+    ],
+    code: ["src/studio/DocumentPreview.tsx", "src/studio/documentPreview.test.ts"],
+    suites: [{ name: "document preview", log: "tests/document-preview-suite.log", note: "documentPreview.test.ts" }],
+    red: ["Proof-only row, so no code was broken. Instead the budget was tightened to 5 percent of its recorded values and the harness failed on the first threshold (tests/red-with-tight-budget.json), then it was run again at the recorded budget and passed."],
+    browser: ["At 1280x800 and 834x1112 with real clicks and pointer events. Click paths: Drawings > Open drawing (the 13-page fixture); Takeoff > Measure; Next Page twelve times; Zoom In three times and Zoom Out three times; Reset View; Known distance 10 > Pick two points > two taps on the scale bar > Lock scale; Run > two taps > Finish trace. Captures of page 1, page 13 and the calibrated, measured page 13 were inspected."],
+    limits: [
+      "Partial: the budget is mine and is recorded, not agreed with anyone, and the machine is a fast one; the numbers are for this fixture on this machine in headless Chromium and say nothing about a laptop or a tablet. They are several times looser than the measured values on purpose, so a slower machine does not fail the run by noise.",
+      "The fixture is a synthetic vector set, not a representative customer plan: no raster scans, no embedded images and no very large page. Whether it is representative of the heaviest real plans is not shown here.",
+      "Model navigation is not covered: the 3D viewer, a 1,180-part model and orbit or walk interaction were not measured, and the long-task observer saw no long task because zooming a rendered page image is cheap.",
+      "Pan and wheel zoom were not measured, only the zoom buttons; frame rate was not measured, only step times and long tasks.",
       "Verified in the live development browser at desktop 1280x800 and tablet 834x1112 only: no production-built or native acceptance is claimed, and Jev review is pending.",
     ],
   },
