@@ -72,6 +72,8 @@
   background: transparent;
   outline: none;
 }
+/* A keyboard user must be able to see which edge is selected: a 3px accent bar, not the 1px hover hairline. */
+.top-row-resizer:focus-visible::after { top: 1px; height: 3px; background: var(--color-focus-ring, #0b5f86); }
 .top-row-resizer:hover::after, .top-row-resizer:focus-visible::after {
   content: "";
   position: absolute;
@@ -102,3 +104,4 @@
 .top-row-expand:hover, .top-row-expand:focus-visible { background: var(--color-selected); color: var(--color-ink); }
 .top-row-expand .top-row-caption { line-height: 27px; }
 .top-row-chevron { position: absolute; left: auto; right: 14px; top: 8px; transform: none; }
+.diagnostics-resize-grip:focus-visible::after { top: 1px; height: 3px; background: var(--color-focus-ring, #0b5f86); }
