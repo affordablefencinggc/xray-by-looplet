@@ -183,6 +183,31 @@ async function runOne(spec) {
   await fill(form.getByLabel("Recorded bond 1", { exact: true }), "water");
   await press(form.getByRole("button", { name: "Add recorded bond", exact: true }));
   await fill(form.getByLabel("Recorded bond 2", { exact: true }), "Gas");
+  // 8. Test records: insulation on C1 must be at least 1 MOhm and the one result is 0.5 (fails); the loop test is
+  //    required but has no result; the instrument's calibration fell due the day before the test.
+  const req1 = await addRow("Add required test", "Required test 1");
+  await fill(req1.getByLabel("Circuit", { exact: true }), "C1");
+  await fill(req1.getByLabel("Test", { exact: true }), "insulation");
+  await fill(req1.getByLabel("Unit", { exact: true }), "MOhm");
+  await operand(req1, "Limit", "1", "QA synthetic project test schedule");
+  const req2 = await addRow("Add required test", "Required test 2");
+  await fill(req2.getByLabel("Circuit", { exact: true }), "C1");
+  await fill(req2.getByLabel("Test", { exact: true }), "loop");
+  await req2.getByLabel("Result must be", { exact: true }).selectOption("at-most");
+  await fill(req2.getByLabel("Unit", { exact: true }), "Ohm");
+  await operand(req2, "Limit", "1.5", "QA synthetic project test schedule");
+  const res1 = await addRow("Add test result", "Test result 1");
+  await fill(res1.getByLabel("Result", { exact: true }), "R1");
+  await fill(res1.getByLabel("Result circuit", { exact: true }), "C1");
+  await fill(res1.getByLabel("Result test", { exact: true }), "insulation");
+  await fill(res1.getByLabel("Measured value", { exact: true }), "0.5");
+  await fill(res1.getByLabel("Measured unit", { exact: true }), "MOhm");
+  await fill(res1.getByLabel("Test date (YYYY-MM-DD)", { exact: true }), "2026-10-20");
+  await fill(res1.getByLabel("Tested by", { exact: true }), "QA Tester");
+  await fill(res1.getByLabel("Instrument used", { exact: true }), "I1");
+  const inst1 = await addRow("Add instrument", "Instrument 1");
+  await fill(inst1.getByLabel("Instrument", { exact: true }), "I1");
+  await fill(inst1.getByLabel("Calibration due (YYYY-MM-DD)", { exact: true }), "2026-10-19");
   await shot("02-filled-worksheet.png", "the first voltage drop run with its values and source references entered, not yet calculated", run1);
 
   await calculate();
@@ -223,7 +248,16 @@ async function runOne(spec) {
   assert.match(et, /selects no conductor and designs no earthing/, `earthing says what it is not in: ${et}`);
   assert.ok(!/protective-conductor-below|electrode-resistance|required-bond-not|\{/.test(et), "no raw issue kind or JSON in the earthing result");
   check("earthing-disagreements-in-words", { conductor: "1.5 mm2 below 2.5", electrode: "12 ohm above 10", bonds: "gas required but only Gas recorded, matched as exact text" });
-  await shot("03e-earthing.png", "earthing: a conductor below the minimum, an electrode above its limit, and bond names that do not match, in sentences", form.locator("[data-electrical-section=\"earthing\"]"));
+  const th = await sectionText("test-handover");
+  assert.match(th, /Handover not complete: 0 of 2 required tests are recorded, inside your limit, in your unit and with an in-date instrument\./, `handover summary in: ${th}`);
+  assert.match(th, /Test result R1: 0\.5 is not at least your limit of 1\./, `handover limit in: ${th}`);
+  assert.match(th, /Test result R1: instrument I1 was due for calibration on 2026-10-19, before the test on 2026-10-20\./, `handover calibration in: ${th}`);
+  assert.match(th, /The loop test on circuit C1 is required but has no result\./, `handover missing result in: ${th}`);
+  assert.match(th, /is not a certificate/, `handover says what it is not in: ${th}`);
+  assert.ok(!/result-fails-limit|instrument-calibration|required-test-has|\{/.test(th), "no raw issue kind or JSON in the handover result");
+  check("handover-incomplete-in-words", { summary: "0 of 2 required tests", reasons: "0.5 not at least 1; instrument due 2026-10-19 before the 2026-10-20 test; loop test has no result" });
+  await shot("03f-handover.png", "test records: the handover is not complete, with each reason in a sentence", form.locator("[data-electrical-section=\"test-handover\"]"));
+  await shot("03e-earthing.png","earthing: a conductor below the minimum, an electrode above its limit, and bond names that do not match, in sentences", form.locator("[data-electrical-section=\"earthing\"]"));
   await shot("03d-protection.png","protection: three disagreements between the figures entered, in plain sentences, and what the check is not", form.locator("[data-electrical-section=\"protection\"]"));
   await shot("03c-lighting.png","lighting: one room meets its target, one is Unknown for a missing factor, one falls short", form.locator("[data-electrical-section=\"lighting\"]"));
   await shot("03-result.png", "voltage drop inside and outside the limit, and demand Unknown", form.locator("[data-electrical-result]"));
@@ -265,6 +299,8 @@ async function runOne(spec) {
   assert.equal(await section("Protected circuit 1").getByLabel("Cable capacity (A)", { exact: true }).inputValue(), "25");
   assert.equal(await form.getByLabel("Recorded bond 2", { exact: true }).inputValue(), "Gas");
   assert.equal(await section("Electrode 1").getByLabel("Limit (ohm)", { exact: true }).inputValue(), "10");
+  assert.equal(await section("Required test 2").getByLabel("Result must be", { exact: true }).inputValue(), "at-most");
+  assert.equal(await section("Instrument 1").getByLabel("Calibration due (YYYY-MM-DD)", { exact: true }).inputValue(), "2026-10-19");
   check("draft-survives-reload", { restored: "circuits, route lengths, the blank diversity factor, ways, the fixture type, the room with a blank utilisation factor" });
   await shot("05-after-reload.png", "the same worksheet after a reload", form);
   await context.close();

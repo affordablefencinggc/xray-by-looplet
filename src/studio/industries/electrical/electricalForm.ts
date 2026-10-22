@@ -5,6 +5,7 @@ import { checkBoardSchedule } from "./boardSchedule.ts";
 import { checkLightingDraft } from "./lightingCheck.ts";
 import { checkProtectionDraft } from "./protectionCheck.ts";
 import { checkEarthingDraft } from "./earthingCheck.ts";
+import { checkTestHandover } from "./testHandover.ts";
 
 const text = z.string().max(1000);
 const numericText = z.string().max(80);
@@ -69,7 +70,26 @@ const earthingCircuitForm = z.object({
 const electrodeForm = z.object({ electrodeId: text, resistanceOhm: operandForm, limitOhm: operandForm }).strict();
 const bondForm = z.object({ name: text }).strict();
 
-// The lighting, protection and earthing arrays default to empty so a draft saved before they existed still opens.
+const testRequirementForm = z.object({
+  circuitId: text,
+  testType: text,
+  direction: z.enum(["at-least", "at-most"]),
+  limit: operandForm,
+  unit: text,
+}).strict();
+const testResultForm = z.object({
+  resultId: text,
+  circuitId: text,
+  testType: text,
+  measured: numericText,
+  unit: text,
+  testedOn: numericText,
+  testedBy: text,
+  instrumentId: text,
+}).strict();
+const testInstrumentForm = z.object({ instrumentId: text, calibrationDueOn: numericText }).strict();
+
+// The lighting, protection, earthing and test arrays default to empty so a draft saved before they existed still opens.
 export const electricalFormSchema = z.object({
   voltageRuns: z.array(voltageRunForm).max(200),
   loads: z.array(loadForm).max(500),
@@ -83,6 +103,9 @@ export const electricalFormSchema = z.object({
   electrodes: z.array(electrodeForm).max(100).default([]),
   requiredBonds: z.array(bondForm).max(200).default([]),
   recordedBonds: z.array(bondForm).max(200).default([]),
+  testRequirements: z.array(testRequirementForm).max(1000).default([]),
+  testResults: z.array(testResultForm).max(2000).default([]),
+  testInstruments: z.array(testInstrumentForm).max(100).default([]),
   calculated: z.boolean(),
 }).strict();
 
@@ -98,6 +121,9 @@ export type ElectricalProtectionDeviceForm = ElectricalForm["protectionDevices"]
 export type ElectricalEarthingCircuitForm = ElectricalForm["earthingCircuits"][number];
 export type ElectricalElectrodeForm = ElectricalForm["electrodes"][number];
 export type ElectricalBondForm = ElectricalForm["requiredBonds"][number];
+export type ElectricalTestRequirementForm = ElectricalForm["testRequirements"][number];
+export type ElectricalTestResultForm = ElectricalForm["testResults"][number];
+export type ElectricalTestInstrumentForm = ElectricalForm["testInstruments"][number];
 type OperandForm = z.infer<typeof operandForm>;
 
 const emptyOperand = (): OperandForm => ({ value: "", sourceReference: "" });
@@ -118,6 +144,9 @@ export const createEmptyElectricalProtectionDevice = (): ElectricalProtectionDev
 export const createEmptyElectricalEarthingCircuit = (): ElectricalEarthingCircuitForm => ({ circuitId: "", protectiveConductorMm2: emptyOperand(), requiredMinimumMm2: emptyOperand() });
 export const createEmptyElectricalElectrode = (): ElectricalElectrodeForm => ({ electrodeId: "", resistanceOhm: emptyOperand(), limitOhm: emptyOperand() });
 export const createEmptyElectricalBond = (): ElectricalBondForm => ({ name: "" });
+export const createEmptyElectricalTestRequirement = (): ElectricalTestRequirementForm => ({ circuitId: "", testType: "", direction: "at-least", limit: emptyOperand(), unit: "" });
+export const createEmptyElectricalTestResult = (): ElectricalTestResultForm => ({ resultId: "", circuitId: "", testType: "", measured: "", unit: "", testedOn: "", testedBy: "", instrumentId: "" });
+export const createEmptyElectricalTestInstrument = (): ElectricalTestInstrumentForm => ({ instrumentId: "", calibrationDueOn: "" });
 export const createEmptyElectricalForm = (): ElectricalForm => ({
   voltageRuns: [createEmptyElectricalVoltageRun()],
   loads: [],
@@ -131,6 +160,9 @@ export const createEmptyElectricalForm = (): ElectricalForm => ({
   electrodes: [],
   requiredBonds: [],
   recordedBonds: [],
+  testRequirements: [],
+  testResults: [],
+  testInstruments: [],
   calculated: false,
 });
 
@@ -184,6 +216,26 @@ function optionalLimitedOperandFrom(form: OperandForm | undefined, label: string
   return operand;
 }
 
+/** A measured value: zero or more, because a measured 0 is a real reading. A blank is refused, never read as 0. */
+function measuredFrom(value: string, label: string): number {
+  const raw = value.trim();
+  if (raw === "") throw Error(`${label}: enter the measured value.`);
+  if (!/^(?:[0-9]+(?:[.][0-9]*)?|[.][0-9]+)$/.test(raw)) throw Error(`${label}: enter an explicit decimal value, 0 or more.`);
+  const number = Number(raw);
+  if (!Number.isFinite(number)) throw Error(`${label}: value is outside the supported numeric range.`);
+  return number;
+}
+
+/** A calendar date as YYYY-MM-DD that exists. */
+function dateFrom(value: string, label: string): string {
+  const raw = value.trim();
+  if (raw === "") throw Error(`${label}: enter the date as YYYY-MM-DD.`);
+  if (!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(raw)) throw Error(`${label}: enter the date as YYYY-MM-DD.`);
+  const parsed = new Date(`${raw}T00:00:00Z`);
+  if (Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== raw) throw Error(`${label}: that is not a real calendar date.`);
+  return raw;
+}
+
 /** A count that may be zero (a room with no fixtures yet is a real answer). */
 function countFrom(value: string, label: string): number {
   const raw = value.trim();
@@ -226,6 +278,7 @@ export type ElectricalFormResult = {
   lighting: ReturnType<typeof checkLightingDraft> | null;
   protection: ReturnType<typeof checkProtectionDraft> | null;
   earthing: ReturnType<typeof checkEarthingDraft> | null;
+  testHandover: ReturnType<typeof checkTestHandover> | null;
 };
 
 /** Run every calculation the user has entered inputs for. A section with no entries is not calculated
@@ -241,6 +294,37 @@ export function calculateElectricalForm(form: unknown): ElectricalFormResult {
   const rooms = parsed.rooms.filter((room) => !rowIsBlank([room.roomId, room.areaM2, room.targetLux, room.fixtureTypeId, room.fixtureCount, room.utilisationFactor, room.maintenanceFactor]));
   const protectionCircuits = parsed.protectionCircuits.filter((entry) => !rowIsBlank([entry.circuitId, entry.designCurrentA, entry.cableCapacityA, entry.prospectiveFaultKa]));
   const protectionDevices = parsed.protectionDevices.filter((entry) => !rowIsBlank([entry.deviceId, entry.circuitId, entry.upstreamDeviceId, entry.ratingA, entry.breakingCapacityKa]));
+  const testRequirements = parsed.testRequirements.filter((entry) => !rowIsBlank([entry.circuitId, entry.testType, entry.limit, entry.unit]));
+  const testResults = parsed.testResults.filter((entry) => !rowIsBlank([entry.resultId, entry.circuitId, entry.testType, entry.measured, entry.unit, entry.testedOn, entry.testedBy, entry.instrumentId]));
+  const testInstruments = parsed.testInstruments.filter((entry) => !rowIsBlank([entry.instrumentId, entry.calibrationDueOn]));
+  const testHandover = (): ReturnType<typeof checkTestHandover> | null => {
+    if (testRequirements.length === 0 && testResults.length === 0 && testInstruments.length === 0) return null;
+    if (testRequirements.length === 0) throw Error("Test records: enter at least one required test before listing results or instruments.");
+    return checkTestHandover({
+      requirements: testRequirements.map((entry, index) => {
+        const limit = operandFrom(entry.limit, `Required test ${index + 1} limit`);
+        return {
+          circuitId: requiredText(entry.circuitId, `Required test ${index + 1} circuit`),
+          testType: requiredText(entry.testType, `Required test ${index + 1} type`),
+          direction: entry.direction,
+          limit: { value: limit.value, unit: requiredText(entry.unit, `Required test ${index + 1} unit`), sourceReference: limit.sourceReference },
+        };
+      }),
+      results: testResults.map((entry, index) => ({
+        resultId: requiredText(entry.resultId, `Test result ${index + 1} id`),
+        circuitId: requiredText(entry.circuitId, `Test result ${index + 1} circuit`),
+        testType: requiredText(entry.testType, `Test result ${index + 1} type`),
+        measured: { value: measuredFrom(entry.measured, `Test result ${index + 1} measured value`), unit: requiredText(entry.unit, `Test result ${index + 1} unit`) },
+        testedOn: dateFrom(entry.testedOn, `Test result ${index + 1} test date`),
+        testedBy: requiredText(entry.testedBy, `Test result ${index + 1} tester`),
+        instrumentId: requiredText(entry.instrumentId, `Test result ${index + 1} instrument`),
+      })),
+      instruments: testInstruments.map((entry, index) => ({
+        instrumentId: requiredText(entry.instrumentId, `Instrument ${index + 1} id`),
+        calibrationDueOn: dateFrom(entry.calibrationDueOn, `Instrument ${index + 1} calibration due date`),
+      })),
+    });
+  };
   const earthingCircuits = parsed.earthingCircuits.filter((entry) => !rowIsBlank([entry.circuitId, entry.protectiveConductorMm2, entry.requiredMinimumMm2]));
   const electrodes = parsed.electrodes.filter((entry) => !rowIsBlank([entry.electrodeId, entry.resistanceOhm, entry.limitOhm]));
   const requiredBonds = parsed.requiredBonds.filter((entry) => !rowIsBlank([entry.name]));
@@ -353,6 +437,7 @@ export function calculateElectricalForm(form: unknown): ElectricalFormResult {
     lighting: lighting(),
     protection: protection(),
     earthing: earthing(),
+    testHandover: testHandover(),
   };
 }
 

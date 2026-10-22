@@ -86,6 +86,13 @@ export function ElectricalDraftResult({ result }: { result: ElectricalFormResult
       <p className="industry-note">This compares your figures with the limits you entered. It selects no conductor and designs no earthing or lightning protection. Not included: {result.earthing.exclusions.join(", ")}.</p>
     </div>}
 
-    {!result.voltageDrop && !result.loadSchedule && !result.boardSchedule && !result.lighting && !result.protection && !result.earthing && <p className="industry-note">Nothing entered yet. Fill in a row above and press Calculate electrical draft.</p>}
+    {result.testHandover && <div data-electrical-section="test-handover">
+      <h3>Test records and handover</h3>
+      <p><strong>{result.testHandover.handoverComplete ? "Handover complete" : "Handover not complete"}</strong>: {result.testHandover.passedCount} of {result.testHandover.requiredCount} required tests are recorded, inside your limit, in your unit and with an in-date instrument.</p>
+      {issueList(result.testHandover.issues)}
+      <p className="industry-note">Where a test has several results the latest test date is the one judged. This holds no limits and no test methods of its own and is not a certificate. Not included: {result.testHandover.exclusions.join(", ")}.</p>
+    </div>}
+
+    {!result.voltageDrop && !result.loadSchedule && !result.boardSchedule && !result.lighting && !result.protection && !result.earthing && !result.testHandover && <p className="industry-note">Nothing entered yet. Fill in a row above and press Calculate electrical draft.</p>}
   </section>;
 }

@@ -46,7 +46,7 @@ export function IndustryDraftWorkbench({ projectId, documents, activeDocumentId,
           <option value="quantity-surveying">Quantity classification</option>
           <option value="residential-building">Residential building — site, survey, excavation and underground services (RBL.TOP.002 / RBL.TOP.003 / RBL.TOP.004 · RBL.STG.009)</option>
           <option value="plumbing">Plumbing and drainage — schedule, demand, velocity, falls, stormwater and gas</option>
-          <option value="electrical">Electrical — voltage drop, load schedule, board ways and spares, lighting, protection, earthing</option>
+          <option value="electrical">Electrical — voltage drop, load schedule, board ways and spares, lighting, protection, earthing, test records</option>
         </select>
       </label>
       {industry === 'roofing' && <IndustryDraftHost key={`${projectId}:roofing`} projectId={projectId} industry="roofing" schema={roofFormSchema} createEmpty={createEmptyRoofForm} Panel={RoofingDraftPanel} {...records} />}

@@ -28,7 +28,7 @@ const form = (over: Partial<ElectricalForm> = {}): ElectricalForm => ({ ...creat
 
 test("an empty worksheet reports nothing at all, not a zero", () => {
   const result = calculateElectricalForm(createEmptyElectricalForm());
-  assert.deepEqual(result, { voltageDrop: null, loadSchedule: null, boardSchedule: null, lighting: null, protection: null, earthing: null });
+  assert.deepEqual(result, { voltageDrop: null, loadSchedule: null, boardSchedule: null, lighting: null, protection: null, earthing: null, testHandover: null });
 });
 
 test("a blank row is skipped, a half-filled row is an error naming the row and the field", () => {
@@ -38,7 +38,7 @@ test("a blank row is skipped, a half-filled row is an error naming the row and t
 
 test("blank load, board and way rows are skipped in every section, not reported", () => {
   const blank = form({ loads: [createEmptyElectricalLoad()], boards: [createEmptyElectricalBoard()], assignments: [createEmptyElectricalAssignment()] });
-  assert.deepEqual(calculateElectricalForm(blank), { voltageDrop: null, loadSchedule: null, boardSchedule: null, lighting: null, protection: null, earthing: null });
+  assert.deepEqual(calculateElectricalForm(blank), { voltageDrop: null, loadSchedule: null, boardSchedule: null, lighting: null, protection: null, earthing: null, testHandover: null });
   // A row with anything in it is no longer blank, so it is validated.
   assert.throws(() => calculateElectricalForm(form({ loads: [{ ...createEmptyElectricalLoad(), circuitId: "C1" }] })), /Load 1 board: enter the identifier./);
   assert.throws(() => calculateElectricalForm(form({ boards: [{ ...createEmptyElectricalBoard(), boardId: "DB-1" }] })), /Board 1 total ways:/);
@@ -180,7 +180,7 @@ test("a draft saved before the lighting sections existed still opens, with those
   const parsed = electricalFormSchema.parse(old);
   assert.deepEqual(parsed.fixtureTypes, []);
   assert.deepEqual(parsed.rooms, []);
-  assert.deepEqual(calculateElectricalForm(old), { voltageDrop: null, loadSchedule: null, boardSchedule: null, lighting: null, protection: null, earthing: null });
+  assert.deepEqual(calculateElectricalForm(old), { voltageDrop: null, loadSchedule: null, boardSchedule: null, lighting: null, protection: null, earthing: null, testHandover: null });
 });
 
 const protCircuit = (over = {}) => ({

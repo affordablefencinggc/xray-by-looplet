@@ -47,6 +47,19 @@ test("the earthing issues read as plain sentences too", () => {
   assert.equal(electricalIssueSentence({ kind: "duplicate-recorded-bond", item: "water" }), "water is listed more than once among the recorded bonds.");
 });
 
+test("the test record issues read as plain sentences too", () => {
+  assert.equal(electricalIssueSentence({ kind: "duplicate-requirement", circuitId: "C1", testType: "insulation" }), "The insulation test on circuit C1 is listed as required more than once. Only the first entry is used.");
+  assert.equal(electricalIssueSentence({ kind: "duplicate-result-id", resultId: "R1" }), "Test result R1 is listed more than once. Only the first entry is used.");
+  assert.equal(electricalIssueSentence({ kind: "duplicate-instrument-id", instrumentId: "I1" }), "Instrument I1 is listed more than once. Only the first entry is used.");
+  assert.equal(electricalIssueSentence({ kind: "result-for-unrequired-test", resultId: "R9", circuitId: "C2", testType: "loop" }), "Test result R9 is for the loop test on circuit C2, which is not on your list of required tests.");
+  assert.equal(electricalIssueSentence({ kind: "required-test-has-no-result", circuitId: "C1", testType: "loop" }), "The loop test on circuit C1 is required but has no result.");
+  assert.equal(electricalIssueSentence({ kind: "unit-differs-from-limit", resultId: "R1", resultUnit: "kOhm", limitUnit: "MOhm" }), "Test result R1 is in kOhm but your limit is in MOhm. It is not converted.");
+  assert.equal(electricalIssueSentence({ kind: "result-fails-limit", resultId: "R1", measured: 0.5, direction: "at-least", limit: 1 }), "Test result R1: 0.5 is not at least your limit of 1.");
+  assert.equal(electricalIssueSentence({ kind: "result-fails-limit", resultId: "R2", measured: 1.6, direction: "at-most", limit: 1.5 }), "Test result R2: 1.6 is not at most your limit of 1.5.");
+  assert.equal(electricalIssueSentence({ kind: "unknown-instrument", resultId: "R1", instrumentId: "I9" }), "Test result R1 used instrument I9, which is not in the list of instruments.");
+  assert.equal(electricalIssueSentence({ kind: "instrument-calibration-expired-at-test", resultId: "R1", instrumentId: "I1", calibrationDueOn: "2026-10-19", testedOn: "2026-10-20" }), "Test result R1: instrument I1 was due for calibration on 2026-10-19, before the test on 2026-10-20.");
+});
+
 test("a way used twice still reads sensibly when the circuit list is missing", () => {
   assert.equal(electricalIssueSentence({ kind: "way-used-twice", boardId: "DB-1", wayNumber: 2 }), "Board DB-1 way 2 is used by two circuits.");
 });

@@ -77,6 +77,24 @@ export function electricalIssueSentence(issue: Issue): string {
       return `${num(issue.item)} is listed more than once among the required bonds.`;
     case "duplicate-recorded-bond":
       return `${num(issue.item)} is listed more than once among the recorded bonds.`;
+    case "duplicate-requirement":
+      return `The ${num(issue.testType)} test on circuit ${num(issue.circuitId)} is listed as required more than once. Only the first entry is used.`;
+    case "duplicate-result-id":
+      return `Test result ${num(issue.resultId)} is listed more than once. Only the first entry is used.`;
+    case "duplicate-instrument-id":
+      return `Instrument ${num(issue.instrumentId)} is listed more than once. Only the first entry is used.`;
+    case "result-for-unrequired-test":
+      return `Test result ${num(issue.resultId)} is for the ${num(issue.testType)} test on circuit ${num(issue.circuitId)}, which is not on your list of required tests.`;
+    case "required-test-has-no-result":
+      return `The ${num(issue.testType)} test on circuit ${num(issue.circuitId)} is required but has no result.`;
+    case "unit-differs-from-limit":
+      return `Test result ${num(issue.resultId)} is in ${num(issue.resultUnit)} but your limit is in ${num(issue.limitUnit)}. It is not converted.`;
+    case "result-fails-limit":
+      return `Test result ${num(issue.resultId)}: ${num(issue.measured)} is not ${issue.direction === "at-least" ? "at least" : "at most"} your limit of ${num(issue.limit)}.`;
+    case "unknown-instrument":
+      return `Test result ${num(issue.resultId)} used instrument ${num(issue.instrumentId)}, which is not in the list of instruments.`;
+    case "instrument-calibration-expired-at-test":
+      return `Test result ${num(issue.resultId)}: instrument ${num(issue.instrumentId)} was due for calibration on ${num(issue.calibrationDueOn)}, before the test on ${num(issue.testedOn)}.`;
     default: {
       const { kind, ...rest } = issue;
       const details = Object.entries(rest).map(([key, value]) => `${key}: ${String(value)}`).join(", ");

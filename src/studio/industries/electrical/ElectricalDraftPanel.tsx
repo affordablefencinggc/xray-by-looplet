@@ -10,6 +10,9 @@ import {
   createEmptyElectricalEarthingCircuit,
   createEmptyElectricalElectrode,
   createEmptyElectricalProtectionCircuit,
+  createEmptyElectricalTestInstrument,
+  createEmptyElectricalTestRequirement,
+  createEmptyElectricalTestResult,
   createEmptyElectricalProtectionDevice,
   createEmptyElectricalRoom,
   createEmptyElectricalLoad,
@@ -195,6 +198,46 @@ export function ElectricalDraftPanel({ value, onChange, disabled }: IndustryDraf
       <div className="industry-actions"><button type="button" disabled={value.recordedBonds.length >= 200} onClick={() => change({ ...value, recordedBonds: [...value.recordedBonds, createEmptyElectricalBond()] })}>Add recorded bond</button></div>
     </fieldset>
 
+    <fieldset disabled={disabled}>
+      <legend>Test records and handover</legend>
+      <p className="industry-note">List each test that is required on each circuit with the pass limit you set, then record the results with the instrument used. A result counts only if it is inside your limit, in the same unit (units are never converted) and measured with an instrument whose calibration was in date on the test day. Where a test has several results, the latest test date is judged. Dates are written YYYY-MM-DD.</p>
+      {value.testRequirements.map((entry, index) => <fieldset key={index}>
+        <legend>Required test {index + 1}</legend>
+        <div className="industry-fields">
+          {textField(`tr-${index}-circuit`, "Circuit", entry.circuitId, next => change({ ...value, testRequirements: value.testRequirements.map((row, i) => i === index ? { ...row, circuitId: next } : row) }))}
+          {textField(`tr-${index}-type`, "Test", entry.testType, next => change({ ...value, testRequirements: value.testRequirements.map((row, i) => i === index ? { ...row, testType: next } : row) }))}
+          <label htmlFor={`${prefix}-tr-${index}-direction`}>Result must be<select aria-label="Result must be" id={`${prefix}-tr-${index}-direction`} value={entry.direction} onChange={event => change({ ...value, testRequirements: value.testRequirements.map((row, i) => i === index ? { ...row, direction: event.target.value === "at-most" ? "at-most" : "at-least" } : row) })}><option value="at-least">At least the limit</option><option value="at-most">At most the limit</option></select></label>
+          {textField(`tr-${index}-unit`, "Unit", entry.unit, next => change({ ...value, testRequirements: value.testRequirements.map((row, i) => i === index ? { ...row, unit: next } : row) }))}
+        </div>
+        {operandFields(`tr-${index}-limit`, "Limit", entry.limit, next => change({ ...value, testRequirements: value.testRequirements.map((row, i) => i === index ? { ...row, limit: next } : row) }))}
+        <button type="button" onClick={() => change({ ...value, testRequirements: value.testRequirements.filter((_, i) => i !== index) })}>Remove required test {index + 1}</button>
+      </fieldset>)}
+      <div className="industry-actions"><button type="button" disabled={value.testRequirements.length >= 1000} onClick={() => change({ ...value, testRequirements: [...value.testRequirements, createEmptyElectricalTestRequirement()] })}>Add required test</button></div>
+      {value.testResults.map((entry, index) => <fieldset key={index}>
+        <legend>Test result {index + 1}</legend>
+        <div className="industry-fields">
+          {textField(`rs-${index}-id`, "Result", entry.resultId, next => change({ ...value, testResults: value.testResults.map((row, i) => i === index ? { ...row, resultId: next } : row) }))}
+          {textField(`rs-${index}-circuit`, "Result circuit", entry.circuitId, next => change({ ...value, testResults: value.testResults.map((row, i) => i === index ? { ...row, circuitId: next } : row) }))}
+          {textField(`rs-${index}-type`, "Result test", entry.testType, next => change({ ...value, testResults: value.testResults.map((row, i) => i === index ? { ...row, testType: next } : row) }))}
+          {textField(`rs-${index}-measured`, "Measured value", entry.measured, next => change({ ...value, testResults: value.testResults.map((row, i) => i === index ? { ...row, measured: next } : row) }), "numeric")}
+          {textField(`rs-${index}-unit`, "Measured unit", entry.unit, next => change({ ...value, testResults: value.testResults.map((row, i) => i === index ? { ...row, unit: next } : row) }))}
+          {textField(`rs-${index}-date`, "Test date (YYYY-MM-DD)", entry.testedOn, next => change({ ...value, testResults: value.testResults.map((row, i) => i === index ? { ...row, testedOn: next } : row) }))}
+          {textField(`rs-${index}-by`, "Tested by", entry.testedBy, next => change({ ...value, testResults: value.testResults.map((row, i) => i === index ? { ...row, testedBy: next } : row) }))}
+          {textField(`rs-${index}-instrument`, "Instrument used", entry.instrumentId, next => change({ ...value, testResults: value.testResults.map((row, i) => i === index ? { ...row, instrumentId: next } : row) }))}
+        </div>
+        <button type="button" onClick={() => change({ ...value, testResults: value.testResults.filter((_, i) => i !== index) })}>Remove test result {index + 1}</button>
+      </fieldset>)}
+      <div className="industry-actions"><button type="button" disabled={value.testResults.length >= 2000} onClick={() => change({ ...value, testResults: [...value.testResults, createEmptyElectricalTestResult()] })}>Add test result</button></div>
+      {value.testInstruments.map((entry, index) => <fieldset key={index}>
+        <legend>Instrument {index + 1}</legend>
+        <div className="industry-fields">
+          {textField(`in-${index}-id`, "Instrument", entry.instrumentId, next => change({ ...value, testInstruments: value.testInstruments.map((row, i) => i === index ? { ...row, instrumentId: next } : row) }))}
+          {textField(`in-${index}-due`, "Calibration due (YYYY-MM-DD)", entry.calibrationDueOn, next => change({ ...value, testInstruments: value.testInstruments.map((row, i) => i === index ? { ...row, calibrationDueOn: next } : row) }))}
+        </div>
+        <button type="button" onClick={() => change({ ...value, testInstruments: value.testInstruments.filter((_, i) => i !== index) })}>Remove instrument {index + 1}</button>
+      </fieldset>)}
+      <div className="industry-actions"><button type="button" disabled={value.testInstruments.length >= 100} onClick={() => change({ ...value, testInstruments: [...value.testInstruments, createEmptyElectricalTestInstrument()] })}>Add instrument</button></div>
+    </fieldset>
     <div className="industry-actions"><button type="submit" disabled={disabled}>Calculate electrical draft</button></div>
     {evaluation && evaluation.error && <p className="industry-error" role="alert" data-electrical-error="true">{evaluation.error}</p>}
     {evaluation && evaluation.result && <ElectricalDraftResult result={evaluation.result} />}
