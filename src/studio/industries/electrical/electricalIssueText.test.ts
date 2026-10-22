@@ -36,6 +36,17 @@ test("the protection issues read as plain sentences too", () => {
   assert.equal(electricalIssueSentence({ kind: "downstream-rating-not-below-upstream", deviceId: "D", ratingA: 20, upstreamDeviceId: "U", upstreamRatingA: 20 }), "Device D (20 A) is not rated below its upstream device U (20 A).");
 });
 
+test("the earthing issues read as plain sentences too", () => {
+  assert.equal(electricalIssueSentence({ kind: "duplicate-electrode-id", electrodeId: "E1" }), "Electrode E1 is listed more than once. Only the first entry is used.");
+  assert.equal(electricalIssueSentence({ kind: "no-protective-conductor-recorded", circuitId: "C1" }), "Circuit C1 has no protective conductor recorded. It is not taken as adequate.");
+  assert.equal(electricalIssueSentence({ kind: "protective-conductor-below-minimum", circuitId: "C1", mm2: 1.5, requiredMinimumMm2: 2.5 }), "Circuit C1: the protective conductor is 1.5 mm2, below your required minimum of 2.5 mm2.");
+  assert.equal(electricalIssueSentence({ kind: "electrode-resistance-above-limit", electrodeId: "E1", resistanceOhm: 12, limitOhm: 10 }), "Electrode E1: 12 ohm is above your limit of 10 ohm.");
+  assert.equal(electricalIssueSentence({ kind: "required-bond-not-recorded", item: "gas" }), "gas is on your list of required bonds but is not recorded as bonded.");
+  assert.equal(electricalIssueSentence({ kind: "recorded-bond-not-required", item: "Gas" }), "Gas is recorded as bonded but is not on your list of required bonds.");
+  assert.equal(electricalIssueSentence({ kind: "duplicate-required-bond", item: "water" }), "water is listed more than once among the required bonds.");
+  assert.equal(electricalIssueSentence({ kind: "duplicate-recorded-bond", item: "water" }), "water is listed more than once among the recorded bonds.");
+});
+
 test("a way used twice still reads sensibly when the circuit list is missing", () => {
   assert.equal(electricalIssueSentence({ kind: "way-used-twice", boardId: "DB-1", wayNumber: 2 }), "Board DB-1 way 2 is used by two circuits.");
 });

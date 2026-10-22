@@ -61,6 +61,22 @@ export function electricalIssueSentence(issue: Issue): string {
       return `Device ${num(issue.deviceId)} has a breaking capacity of ${num(issue.breakingCapacityKa)} kA, below the stated fault level of ${num(issue.prospectiveFaultKa)} kA.`;
     case "downstream-rating-not-below-upstream":
       return `Device ${num(issue.deviceId)} (${num(issue.ratingA)} A) is not rated below its upstream device ${num(issue.upstreamDeviceId)} (${num(issue.upstreamRatingA)} A).`;
+    case "duplicate-electrode-id":
+      return `Electrode ${num(issue.electrodeId)} is listed more than once. Only the first entry is used.`;
+    case "no-protective-conductor-recorded":
+      return `Circuit ${num(issue.circuitId)} has no protective conductor recorded. It is not taken as adequate.`;
+    case "protective-conductor-below-minimum":
+      return `Circuit ${num(issue.circuitId)}: the protective conductor is ${num(issue.mm2)} mm2, below your required minimum of ${num(issue.requiredMinimumMm2)} mm2.`;
+    case "electrode-resistance-above-limit":
+      return `Electrode ${num(issue.electrodeId)}: ${num(issue.resistanceOhm)} ohm is above your limit of ${num(issue.limitOhm)} ohm.`;
+    case "required-bond-not-recorded":
+      return `${num(issue.item)} is on your list of required bonds but is not recorded as bonded.`;
+    case "recorded-bond-not-required":
+      return `${num(issue.item)} is recorded as bonded but is not on your list of required bonds.`;
+    case "duplicate-required-bond":
+      return `${num(issue.item)} is listed more than once among the required bonds.`;
+    case "duplicate-recorded-bond":
+      return `${num(issue.item)} is listed more than once among the recorded bonds.`;
     default: {
       const { kind, ...rest } = issue;
       const details = Object.entries(rest).map(([key, value]) => `${key}: ${String(value)}`).join(", ");

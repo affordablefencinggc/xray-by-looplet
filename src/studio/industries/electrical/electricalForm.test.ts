@@ -6,6 +6,9 @@ import {
   createEmptyElectricalBoard,
   createEmptyElectricalFixtureType,
   createEmptyElectricalRoom,
+  createEmptyElectricalBond,
+  createEmptyElectricalEarthingCircuit,
+  createEmptyElectricalElectrode,
   createEmptyElectricalProtectionCircuit,
   createEmptyElectricalProtectionDevice,
   createEmptyElectricalForm,
@@ -25,7 +28,7 @@ const form = (over: Partial<ElectricalForm> = {}): ElectricalForm => ({ ...creat
 
 test("an empty worksheet reports nothing at all, not a zero", () => {
   const result = calculateElectricalForm(createEmptyElectricalForm());
-  assert.deepEqual(result, { voltageDrop: null, loadSchedule: null, boardSchedule: null, lighting: null, protection: null });
+  assert.deepEqual(result, { voltageDrop: null, loadSchedule: null, boardSchedule: null, lighting: null, protection: null, earthing: null });
 });
 
 test("a blank row is skipped, a half-filled row is an error naming the row and the field", () => {
@@ -35,7 +38,7 @@ test("a blank row is skipped, a half-filled row is an error naming the row and t
 
 test("blank load, board and way rows are skipped in every section, not reported", () => {
   const blank = form({ loads: [createEmptyElectricalLoad()], boards: [createEmptyElectricalBoard()], assignments: [createEmptyElectricalAssignment()] });
-  assert.deepEqual(calculateElectricalForm(blank), { voltageDrop: null, loadSchedule: null, boardSchedule: null, lighting: null, protection: null });
+  assert.deepEqual(calculateElectricalForm(blank), { voltageDrop: null, loadSchedule: null, boardSchedule: null, lighting: null, protection: null, earthing: null });
   // A row with anything in it is no longer blank, so it is validated.
   assert.throws(() => calculateElectricalForm(form({ loads: [{ ...createEmptyElectricalLoad(), circuitId: "C1" }] })), /Load 1 board: enter the identifier./);
   assert.throws(() => calculateElectricalForm(form({ boards: [{ ...createEmptyElectricalBoard(), boardId: "DB-1" }] })), /Board 1 total ways:/);
@@ -177,7 +180,7 @@ test("a draft saved before the lighting sections existed still opens, with those
   const parsed = electricalFormSchema.parse(old);
   assert.deepEqual(parsed.fixtureTypes, []);
   assert.deepEqual(parsed.rooms, []);
-  assert.deepEqual(calculateElectricalForm(old), { voltageDrop: null, loadSchedule: null, boardSchedule: null, lighting: null, protection: null });
+  assert.deepEqual(calculateElectricalForm(old), { voltageDrop: null, loadSchedule: null, boardSchedule: null, lighting: null, protection: null, earthing: null });
 });
 
 const protCircuit = (over = {}) => ({
@@ -223,4 +226,46 @@ test("blank protection rows are skipped, and a draft saved before the protection
   const parsed = electricalFormSchema.parse(old);
   assert.deepEqual(parsed.protectionCircuits, []);
   assert.deepEqual(parsed.protectionDevices, []);
+});
+
+const earthCircuit = (over = {}) => ({
+  ...createEmptyElectricalEarthingCircuit(), circuitId: "C1", requiredMinimumMm2: op("2.5", "Synthetic design basis"),
+  protectiveConductorMm2: op("2.5", "Synthetic cable schedule"), ...over,
+});
+const electrode = (over = {}) => ({ ...createEmptyElectricalElectrode(), electrodeId: "E1", resistanceOhm: op("8", "Synthetic test"), limitOhm: op("10", "Synthetic design basis"), ...over });
+const bond = (name: string) => ({ ...createEmptyElectricalBond(), name });
+
+test("the earthing section compares conductor size, electrode resistance and the bond lists with what was entered", () => {
+  const ok = calculateElectricalForm(form({ earthingCircuits: [earthCircuit()], electrodes: [electrode()], requiredBonds: [bond("water")], recordedBonds: [bond("water")] }));
+  assert.equal(ok.earthing!.consistent, true);
+  assert.equal(ok.earthing!.status, "draft-unverified");
+  const bad = calculateElectricalForm(form({
+    earthingCircuits: [earthCircuit({ protectiveConductorMm2: op("1.5", "Synthetic") })],
+    electrodes: [electrode({ resistanceOhm: op("12", "Synthetic") })],
+    requiredBonds: [bond("water"), bond("gas")], recordedBonds: [bond("water"), bond("Gas")],
+  }));
+  assert.deepEqual(bad.earthing!.issues.map((issue) => issue.kind), ["protective-conductor-below-minimum", "electrode-resistance-above-limit", "required-bond-not-recorded", "recorded-bond-not-required"]);
+});
+
+test("a blank conductor size means none recorded, reported and never taken as adequate", () => {
+  const result = calculateElectricalForm(form({ earthingCircuits: [earthCircuit({ protectiveConductorMm2: op("", "") })] }));
+  assert.deepEqual(result.earthing!.issues, [{ kind: "no-protective-conductor-recorded", circuitId: "C1" }]);
+  assert.throws(() => calculateElectricalForm(form({ earthingCircuits: [earthCircuit({ protectiveConductorMm2: op("", "Cable schedule") })] })), /Earthing circuit 1 protective conductor: enter the value for this reference/);
+});
+
+test("half-filled earthing rows are refused in plain words, and blank rows and bond names are skipped", () => {
+  assert.throws(() => calculateElectricalForm(form({ earthingCircuits: [earthCircuit({ requiredMinimumMm2: op("", "") })] })), /Earthing circuit 1 required minimum: enter the value/);
+  assert.throws(() => calculateElectricalForm(form({ electrodes: [electrode({ limitOhm: op("10", "") })] })), /Electrode 1 limit: enter the source reference/);
+  assert.throws(() => calculateElectricalForm(form({ electrodes: [electrode({ electrodeId: "" })] })), /Electrode 1 id: enter the identifier/);
+  const blank = calculateElectricalForm(form({ earthingCircuits: [createEmptyElectricalEarthingCircuit()], electrodes: [createEmptyElectricalElectrode()], requiredBonds: [bond("  ")], recordedBonds: [bond("")] }));
+  assert.equal(blank.earthing, null);
+});
+
+test("bond lists alone are enough to run the earthing section, and a draft from before the earthing arrays still opens", () => {
+  const listsOnly = calculateElectricalForm(form({ requiredBonds: [bond("steel frame")] }));
+  assert.deepEqual(listsOnly.earthing!.issues, [{ kind: "required-bond-not-recorded", item: "steel frame" }]);
+  const { earthingCircuits, electrodes, requiredBonds, recordedBonds, ...old } = createEmptyElectricalForm();
+  void earthingCircuits; void electrodes; void requiredBonds; void recordedBonds;
+  const parsed = electricalFormSchema.parse(old);
+  assert.deepEqual([parsed.earthingCircuits, parsed.electrodes, parsed.requiredBonds, parsed.recordedBonds], [[], [], [], []]);
 });

@@ -4,6 +4,7 @@ import { calculateLoadScheduleDraft } from "./loadSchedule.ts";
 import { checkBoardSchedule } from "./boardSchedule.ts";
 import { checkLightingDraft } from "./lightingCheck.ts";
 import { checkProtectionDraft } from "./protectionCheck.ts";
+import { checkEarthingDraft } from "./earthingCheck.ts";
 
 const text = z.string().max(1000);
 const numericText = z.string().max(80);
@@ -59,7 +60,16 @@ const protectionDeviceForm = z.object({
   breakingCapacityKa: operandForm,
 }).strict();
 
-// The lighting and protection arrays default to empty so a draft saved before they existed still opens.
+const earthingCircuitForm = z.object({
+  circuitId: text,
+  /** Optional: blank means no protective conductor recorded, which is reported, never taken as adequate. */
+  protectiveConductorMm2: operandForm.optional(),
+  requiredMinimumMm2: operandForm,
+}).strict();
+const electrodeForm = z.object({ electrodeId: text, resistanceOhm: operandForm, limitOhm: operandForm }).strict();
+const bondForm = z.object({ name: text }).strict();
+
+// The lighting, protection and earthing arrays default to empty so a draft saved before they existed still opens.
 export const electricalFormSchema = z.object({
   voltageRuns: z.array(voltageRunForm).max(200),
   loads: z.array(loadForm).max(500),
@@ -69,6 +79,10 @@ export const electricalFormSchema = z.object({
   rooms: z.array(roomForm).max(500).default([]),
   protectionCircuits: z.array(protectionCircuitForm).max(500).default([]),
   protectionDevices: z.array(protectionDeviceForm).max(500).default([]),
+  earthingCircuits: z.array(earthingCircuitForm).max(500).default([]),
+  electrodes: z.array(electrodeForm).max(100).default([]),
+  requiredBonds: z.array(bondForm).max(200).default([]),
+  recordedBonds: z.array(bondForm).max(200).default([]),
   calculated: z.boolean(),
 }).strict();
 
@@ -81,6 +95,9 @@ export type ElectricalFixtureTypeForm = ElectricalForm["fixtureTypes"][number];
 export type ElectricalRoomForm = ElectricalForm["rooms"][number];
 export type ElectricalProtectionCircuitForm = ElectricalForm["protectionCircuits"][number];
 export type ElectricalProtectionDeviceForm = ElectricalForm["protectionDevices"][number];
+export type ElectricalEarthingCircuitForm = ElectricalForm["earthingCircuits"][number];
+export type ElectricalElectrodeForm = ElectricalForm["electrodes"][number];
+export type ElectricalBondForm = ElectricalForm["requiredBonds"][number];
 type OperandForm = z.infer<typeof operandForm>;
 
 const emptyOperand = (): OperandForm => ({ value: "", sourceReference: "" });
@@ -98,6 +115,9 @@ export const createEmptyElectricalRoom = (): ElectricalRoomForm => ({
 });
 export const createEmptyElectricalProtectionCircuit = (): ElectricalProtectionCircuitForm => ({ circuitId: "", designCurrentA: emptyOperand(), cableCapacityA: emptyOperand(), prospectiveFaultKa: emptyOperand() });
 export const createEmptyElectricalProtectionDevice = (): ElectricalProtectionDeviceForm => ({ deviceId: "", circuitId: "", upstreamDeviceId: "", ratingA: emptyOperand(), breakingCapacityKa: emptyOperand() });
+export const createEmptyElectricalEarthingCircuit = (): ElectricalEarthingCircuitForm => ({ circuitId: "", protectiveConductorMm2: emptyOperand(), requiredMinimumMm2: emptyOperand() });
+export const createEmptyElectricalElectrode = (): ElectricalElectrodeForm => ({ electrodeId: "", resistanceOhm: emptyOperand(), limitOhm: emptyOperand() });
+export const createEmptyElectricalBond = (): ElectricalBondForm => ({ name: "" });
 export const createEmptyElectricalForm = (): ElectricalForm => ({
   voltageRuns: [createEmptyElectricalVoltageRun()],
   loads: [],
@@ -107,6 +127,10 @@ export const createEmptyElectricalForm = (): ElectricalForm => ({
   rooms: [],
   protectionCircuits: [],
   protectionDevices: [],
+  earthingCircuits: [],
+  electrodes: [],
+  requiredBonds: [],
+  recordedBonds: [],
   calculated: false,
 });
 
@@ -201,6 +225,7 @@ export type ElectricalFormResult = {
   boardSchedule: ReturnType<typeof checkBoardSchedule> | null;
   lighting: ReturnType<typeof checkLightingDraft> | null;
   protection: ReturnType<typeof checkProtectionDraft> | null;
+  earthing: ReturnType<typeof checkEarthingDraft> | null;
 };
 
 /** Run every calculation the user has entered inputs for. A section with no entries is not calculated
@@ -216,6 +241,30 @@ export function calculateElectricalForm(form: unknown): ElectricalFormResult {
   const rooms = parsed.rooms.filter((room) => !rowIsBlank([room.roomId, room.areaM2, room.targetLux, room.fixtureTypeId, room.fixtureCount, room.utilisationFactor, room.maintenanceFactor]));
   const protectionCircuits = parsed.protectionCircuits.filter((entry) => !rowIsBlank([entry.circuitId, entry.designCurrentA, entry.cableCapacityA, entry.prospectiveFaultKa]));
   const protectionDevices = parsed.protectionDevices.filter((entry) => !rowIsBlank([entry.deviceId, entry.circuitId, entry.upstreamDeviceId, entry.ratingA, entry.breakingCapacityKa]));
+  const earthingCircuits = parsed.earthingCircuits.filter((entry) => !rowIsBlank([entry.circuitId, entry.protectiveConductorMm2, entry.requiredMinimumMm2]));
+  const electrodes = parsed.electrodes.filter((entry) => !rowIsBlank([entry.electrodeId, entry.resistanceOhm, entry.limitOhm]));
+  const requiredBonds = parsed.requiredBonds.filter((entry) => !rowIsBlank([entry.name]));
+  const recordedBonds = parsed.recordedBonds.filter((entry) => !rowIsBlank([entry.name]));
+  const earthing = (): ReturnType<typeof checkEarthingDraft> | null => {
+    if (earthingCircuits.length === 0 && electrodes.length === 0 && requiredBonds.length === 0 && recordedBonds.length === 0) return null;
+    return checkEarthingDraft({
+      circuits: earthingCircuits.map((entry, index) => {
+        const conductor = optionalOperandFrom(entry.protectiveConductorMm2, `Earthing circuit ${index + 1} protective conductor`);
+        return {
+          circuitId: requiredText(entry.circuitId, `Earthing circuit ${index + 1} id`),
+          requiredMinimumMm2: operandFrom(entry.requiredMinimumMm2, `Earthing circuit ${index + 1} required minimum`),
+          ...(conductor === undefined ? {} : { protectiveConductorMm2: conductor }),
+        };
+      }),
+      electrodes: electrodes.map((entry, index) => ({
+        electrodeId: requiredText(entry.electrodeId, `Electrode ${index + 1} id`),
+        resistanceOhm: operandFrom(entry.resistanceOhm, `Electrode ${index + 1} resistance`),
+        limitOhm: operandFrom(entry.limitOhm, `Electrode ${index + 1} limit`),
+      })),
+      requiredBonds: requiredBonds.map((entry, index) => requiredText(entry.name, `Required bond ${index + 1}`)),
+      recordedBonds: recordedBonds.map((entry, index) => requiredText(entry.name, `Recorded bond ${index + 1}`)),
+    });
+  };
   const protection = (): ReturnType<typeof checkProtectionDraft> | null => {
     if (protectionCircuits.length === 0 && protectionDevices.length === 0) return null;
     if (protectionCircuits.length === 0) throw Error("Protection: enter at least one circuit before listing devices.");
@@ -303,6 +352,7 @@ export function calculateElectricalForm(form: unknown): ElectricalFormResult {
     }),
     lighting: lighting(),
     protection: protection(),
+    earthing: earthing(),
   };
 }
 

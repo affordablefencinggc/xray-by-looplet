@@ -165,6 +165,24 @@ async function runOne(spec) {
   };
   await addDevice(1, "D1", "", "10", "10");
   await addDevice(2, "D2", "D1", "20", "4.5");
+  // 7. Earthing: a 1.5 mm2 conductor against a 2.5 mm2 minimum, an electrode at 12 ohm against a limit of 10,
+  //    and a bond named "gas" that is required but only recorded as "Gas" (names match as exact text).
+  const earthed = await addRow("Add earthed circuit", "Earthed circuit 1");
+  await fill(earthed.getByLabel("Circuit", { exact: true }), "C1");
+  await operand(earthed, "Required minimum (mm2)", "2.5", "QA synthetic design basis");
+  await operand(earthed, "Protective conductor installed (mm2, optional)", "1.5", "QA synthetic cable schedule");
+  const electrode = await addRow("Add electrode", "Electrode 1");
+  await fill(electrode.getByLabel("Electrode", { exact: true }), "E1");
+  await operand(electrode, "Resistance (ohm)", "12", "QA synthetic earth test");
+  await operand(electrode, "Limit (ohm)", "10", "QA synthetic design basis");
+  await press(form.getByRole("button", { name: "Add required bond", exact: true }));
+  await fill(form.getByLabel("Required bond 1", { exact: true }), "water");
+  await press(form.getByRole("button", { name: "Add required bond", exact: true }));
+  await fill(form.getByLabel("Required bond 2", { exact: true }), "gas");
+  await press(form.getByRole("button", { name: "Add recorded bond", exact: true }));
+  await fill(form.getByLabel("Recorded bond 1", { exact: true }), "water");
+  await press(form.getByRole("button", { name: "Add recorded bond", exact: true }));
+  await fill(form.getByLabel("Recorded bond 2", { exact: true }), "Gas");
   await shot("02-filled-worksheet.png", "the first voltage drop run with its values and source references entered, not yet calculated", run1);
 
   await calculate();
@@ -197,7 +215,16 @@ async function runOne(spec) {
   assert.match(pt, /not a coordination study/i, `protection says what it is not in: ${pt}`);
   assert.ok(!/rating-below-design-current|breaking-capacity-below|downstream-rating|\{/.test(pt), "no raw issue kind or JSON in the protection result");
   check("protection-disagreements-in-words", { d1: "10 A below 16 A design current", d2: "4.5 kA below 6 kA fault level; 20 A not below upstream 10 A" });
-  await shot("03d-protection.png", "protection: three disagreements between the figures entered, in plain sentences, and what the check is not", form.locator("[data-electrical-section=\"protection\"]"));
+  const et = await sectionText("earthing");
+  assert.match(et, /Circuit C1: the protective conductor is 1\.5 mm2, below your required minimum of 2\.5 mm2\./, `earthing conductor in: ${et}`);
+  assert.match(et, /Electrode E1: 12 ohm is above your limit of 10 ohm\./, `earthing electrode in: ${et}`);
+  assert.match(et, /gas is on your list of required bonds but is not recorded as bonded\./, `earthing required bond in: ${et}`);
+  assert.match(et, /Gas is recorded as bonded but is not on your list of required bonds\./, `earthing recorded bond in: ${et}`);
+  assert.match(et, /selects no conductor and designs no earthing/, `earthing says what it is not in: ${et}`);
+  assert.ok(!/protective-conductor-below|electrode-resistance|required-bond-not|\{/.test(et), "no raw issue kind or JSON in the earthing result");
+  check("earthing-disagreements-in-words", { conductor: "1.5 mm2 below 2.5", electrode: "12 ohm above 10", bonds: "gas required but only Gas recorded, matched as exact text" });
+  await shot("03e-earthing.png", "earthing: a conductor below the minimum, an electrode above its limit, and bond names that do not match, in sentences", form.locator("[data-electrical-section=\"earthing\"]"));
+  await shot("03d-protection.png","protection: three disagreements between the figures entered, in plain sentences, and what the check is not", form.locator("[data-electrical-section=\"protection\"]"));
   await shot("03c-lighting.png","lighting: one room meets its target, one is Unknown for a missing factor, one falls short", form.locator("[data-electrical-section=\"lighting\"]"));
   await shot("03-result.png", "voltage drop inside and outside the limit, and demand Unknown", form.locator("[data-electrical-result]"));
   await shot("03b-board-ways.png", "board spares and the way used twice, in words", form.locator("[data-electrical-section=\"board-schedule\"]"));
@@ -236,6 +263,8 @@ async function runOne(spec) {
   assert.equal(await section("Room 3").getByLabel("Target (lux)", { exact: true }).inputValue(), "400");
   assert.equal(await section("Device 2").getByLabel("Upstream device (blank if none)", { exact: true }).inputValue(), "D1");
   assert.equal(await section("Protected circuit 1").getByLabel("Cable capacity (A)", { exact: true }).inputValue(), "25");
+  assert.equal(await form.getByLabel("Recorded bond 2", { exact: true }).inputValue(), "Gas");
+  assert.equal(await section("Electrode 1").getByLabel("Limit (ohm)", { exact: true }).inputValue(), "10");
   check("draft-survives-reload", { restored: "circuits, route lengths, the blank diversity factor, ways, the fixture type, the room with a blank utilisation factor" });
   await shot("05-after-reload.png", "the same worksheet after a reload", form);
   await context.close();

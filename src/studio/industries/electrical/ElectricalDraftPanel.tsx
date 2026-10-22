@@ -6,6 +6,9 @@ import {
   createEmptyElectricalAssignment,
   createEmptyElectricalBoard,
   createEmptyElectricalFixtureType,
+  createEmptyElectricalBond,
+  createEmptyElectricalEarthingCircuit,
+  createEmptyElectricalElectrode,
   createEmptyElectricalProtectionCircuit,
   createEmptyElectricalProtectionDevice,
   createEmptyElectricalRoom,
@@ -156,6 +159,40 @@ export function ElectricalDraftPanel({ value, onChange, disabled }: IndustryDraf
         <button type="button" onClick={() => change({ ...value, protectionDevices: value.protectionDevices.filter((_, i) => i !== index) })}>Remove device {index + 1}</button>
       </fieldset>)}
       <div className="industry-actions"><button type="button" disabled={value.protectionDevices.length >= 500} onClick={() => change({ ...value, protectionDevices: [...value.protectionDevices, createEmptyElectricalProtectionDevice()] })}>Add device</button></div>
+    </fieldset>
+
+    <fieldset disabled={disabled}>
+      <legend>Earthing and bonding</legend>
+      <p className="industry-note">Compares each protective conductor with the minimum you require, each electrode resistance with the limit you set, and the items you say must be bonded with the items recorded as bonded. A blank conductor size means none recorded, which is reported and never taken as adequate. It selects no conductor and designs no earthing.</p>
+      {value.earthingCircuits.map((entry, index) => {
+        const conductor = entry.protectiveConductorMm2 ?? { value: "", sourceReference: "" };
+        return <fieldset key={index}>
+          <legend>Earthed circuit {index + 1}</legend>
+          {textField(`ec-${index}-id`, "Circuit", entry.circuitId, next => change({ ...value, earthingCircuits: value.earthingCircuits.map((row, i) => i === index ? { ...row, circuitId: next } : row) }))}
+          {operandFields(`ec-${index}-min`, "Required minimum (mm2)", entry.requiredMinimumMm2, next => change({ ...value, earthingCircuits: value.earthingCircuits.map((row, i) => i === index ? { ...row, requiredMinimumMm2: next } : row) }))}
+          {operandFields(`ec-${index}-size`, "Protective conductor installed (mm2, optional)", conductor, next => change({ ...value, earthingCircuits: value.earthingCircuits.map((row, i) => i === index ? { ...row, protectiveConductorMm2: next } : row) }))}
+          <button type="button" onClick={() => change({ ...value, earthingCircuits: value.earthingCircuits.filter((_, i) => i !== index) })}>Remove earthed circuit {index + 1}</button>
+        </fieldset>;
+      })}
+      <div className="industry-actions"><button type="button" disabled={value.earthingCircuits.length >= 500} onClick={() => change({ ...value, earthingCircuits: [...value.earthingCircuits, createEmptyElectricalEarthingCircuit()] })}>Add earthed circuit</button></div>
+      {value.electrodes.map((entry, index) => <fieldset key={index}>
+        <legend>Electrode {index + 1}</legend>
+        {textField(`el-${index}-id`, "Electrode", entry.electrodeId, next => change({ ...value, electrodes: value.electrodes.map((row, i) => i === index ? { ...row, electrodeId: next } : row) }))}
+        {operandFields(`el-${index}-res`, "Resistance (ohm)", entry.resistanceOhm, next => change({ ...value, electrodes: value.electrodes.map((row, i) => i === index ? { ...row, resistanceOhm: next } : row) }))}
+        {operandFields(`el-${index}-lim`, "Limit (ohm)", entry.limitOhm, next => change({ ...value, electrodes: value.electrodes.map((row, i) => i === index ? { ...row, limitOhm: next } : row) }))}
+        <button type="button" onClick={() => change({ ...value, electrodes: value.electrodes.filter((_, i) => i !== index) })}>Remove electrode {index + 1}</button>
+      </fieldset>)}
+      <div className="industry-actions"><button type="button" disabled={value.electrodes.length >= 100} onClick={() => change({ ...value, electrodes: [...value.electrodes, createEmptyElectricalElectrode()] })}>Add electrode</button></div>
+      {value.requiredBonds.map((entry, index) => <div className="industry-fields" key={`rb-${index}`}>
+        {textField(`rb-${index}`, `Required bond ${index + 1}`, entry.name, next => change({ ...value, requiredBonds: value.requiredBonds.map((row, i) => i === index ? { ...row, name: next } : row) }))}
+        <button type="button" onClick={() => change({ ...value, requiredBonds: value.requiredBonds.filter((_, i) => i !== index) })}>Remove required bond {index + 1}</button>
+      </div>)}
+      <div className="industry-actions"><button type="button" disabled={value.requiredBonds.length >= 200} onClick={() => change({ ...value, requiredBonds: [...value.requiredBonds, createEmptyElectricalBond()] })}>Add required bond</button></div>
+      {value.recordedBonds.map((entry, index) => <div className="industry-fields" key={`cb-${index}`}>
+        {textField(`cb-${index}`, `Recorded bond ${index + 1}`, entry.name, next => change({ ...value, recordedBonds: value.recordedBonds.map((row, i) => i === index ? { ...row, name: next } : row) }))}
+        <button type="button" onClick={() => change({ ...value, recordedBonds: value.recordedBonds.filter((_, i) => i !== index) })}>Remove recorded bond {index + 1}</button>
+      </div>)}
+      <div className="industry-actions"><button type="button" disabled={value.recordedBonds.length >= 200} onClick={() => change({ ...value, recordedBonds: [...value.recordedBonds, createEmptyElectricalBond()] })}>Add recorded bond</button></div>
     </fieldset>
 
     <div className="industry-actions"><button type="submit" disabled={disabled}>Calculate electrical draft</button></div>
