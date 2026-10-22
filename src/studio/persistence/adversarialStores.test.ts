@@ -137,7 +137,8 @@ for (const adapter of adapters) {
     }
   });
 
-  test(`${adapter.name}: another project's record under this key is blocked, not adopted`, { skip: adapter.perProjectKey === false ? "a single-slot record that carries its own identity" : false }, () => {
+  // The project record is a single slot that is not keyed by project, so this case does not apply to it.
+  if (adapter.perProjectKey !== false) test(`${adapter.name}: another project's record under this key is blocked, not adopted`, () => {
     const storage = memoryStorage({ [adapter.key]: adapter.otherProject() });
     const before = storage.dump();
     const session = adapter.load(storage);
