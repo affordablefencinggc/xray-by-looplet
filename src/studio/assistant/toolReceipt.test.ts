@@ -196,3 +196,16 @@ test("unknown structured failures do not leak raw objects or arrays into the cha
     assert.equal(describeToolReceipt({ toolName: 'save_project', text, failed: true }).summary, 'This step failed.');
   }
 });
+
+test("the plumbing receipt shows the calculation and its headline, and refuses an incomplete one", () => {
+  const schedule = { calculation: "pipe-schedule", status: "draft-unverified", verifiedQuoteEligible: false,
+    totals: { totalLengthM: 10.01, orderLengthM: 11 }, issues: [] };
+  const summary = summariseReceipt('calculate_draft_plumbing', JSON.stringify(schedule));
+  assert.match(summary, /pipe-schedule/);
+  assert.match(summary, /11 m ordered/);
+  assert.match(summary, /0 issues reported/);
+  assert.match(summariseReceipt('calculate_draft_plumbing', JSON.stringify({ ...schedule, issues: [{ kind: 'duplicate-run-id' }] })), /1 issue reported/);
+  assert.match(summariseReceipt('calculate_draft_plumbing', JSON.stringify({ ...schedule, calculation: 'gas-supply' })), /gas-supply/);
+  assert.match(summariseReceipt('calculate_draft_plumbing', JSON.stringify({ ...schedule, verifiedQuoteEligible: true })), /incomplete/);
+  assert.match(summariseReceipt('calculate_draft_plumbing', JSON.stringify({ ...schedule, status: 'verified' })), /incomplete/);
+});

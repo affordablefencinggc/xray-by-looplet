@@ -191,6 +191,30 @@ async function runOne(spec) {
   await shot("worksheet-02-result.png", "Plumbing draft result", result);
   await shot("worksheet-03-form.png", "Plumbing worksheet after calculating", form);
 
+  // 7. The draft survives a reload. A screenshot cannot prove persistence, so the
+  //    inputs and the calculated result are read back from the project's saved
+  //    draft after the page is reloaded.
+  await page.reload();
+  await settle();
+  await press(page.getByRole("button", { name: "Estimate", exact: true }));
+  const reloaded = page.locator(".industry-workbench");
+  await press(reloaded.locator("> summary"));
+  await reloaded.getByLabel("Industry worksheet", { exact: true }).selectOption("plumbing");
+  const reloadedForm = reloaded.locator("form.industry-form");
+  await reloadedForm.waitFor({ timeout: 20_000 });
+  const restoredRunId = await reloadedForm.locator('fieldset:has(> legend:text-is("Pipe run 1"))').getByLabel("Run id", { exact: true }).inputValue();
+  assert.equal(restoredRunId, "PR-1", "the pipe run id did not survive the reload");
+  const restoredResult = reloadedForm.locator('section[aria-label="Plumbing draft result"]');
+  await restoredResult.waitFor({ timeout: 20_000 });
+  assert.match(await restoredResult.innerText(), /Copper/, "the calculated result did not survive the reload");
+  const stored = await page.evaluate(() => {
+    const key = Object.keys(window.localStorage).find((name) => name.startsWith("xray.industry-drafts.v1:"));
+    return key ? { key, bytes: (window.localStorage.getItem(key) ?? "").length } : null;
+  });
+  assert.ok(stored, "no industry draft was stored for the project");
+  check("draft-survives-reload", { restoredRunId, storedKey: stored.key });
+  await shot("worksheet-04-reload.png", "Plumbing worksheet after a reload", reloadedForm);
+
   // 7. The worksheet persists its inputs on this device for this project.
   const saved = await page.evaluate(() => {
     const raw = window.localStorage.getItem("xray.industry-drafts.v1:" + JSON.parse(window.localStorage.getItem("xray.jobs.v1") ?? "{}").projectId ?? "");

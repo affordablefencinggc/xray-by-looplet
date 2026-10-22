@@ -52,3 +52,19 @@ test('a host scope distinguishes copied project names and every industry slot', 
     'a roofing form must not render in the HVAC slot of the same project',
   );
 });
+
+test("the plumbing draft slot saves per project and does not disturb another industry's slot", () => {
+  const plumbing = updateIndustryDraft(null, 'job-a', 'plumbing', 0, { pipeRuns: [] });
+  assert.deepEqual(plumbing.drafts.plumbing?.form, { pipeRuns: [] });
+  const withRoof = updateIndustryDraft(JSON.stringify(plumbing), 'job-a', 'roofing', 0, { area: '80' });
+  assert.deepEqual(withRoof.drafts.plumbing?.form, { pipeRuns: [] });
+  assert.deepEqual(withRoof.drafts.roofing?.form, { area: '80' });
+  assert.equal(withRoof.drafts.plumbing?.revision, 1);
+  assert.equal(withRoof.drafts.roofing?.revision, 1);
+  // Another project must not be able to read this project's plumbing draft.
+  assert.throws(() => parseIndustryDraftLibrary(JSON.stringify(plumbing), 'job-b'), /another project/);
+  // The plumbing slot is scoped to its own industry inside a project.
+  const scope = industryDraftScopeKey('synthetic-project-a', 'plumbing');
+  assert.equal(industryDraftScopeMatches(scope, 'synthetic-project-a', 'plumbing'), true);
+  assert.equal(industryDraftScopeMatches(scope, 'synthetic-project-a', 'roofing'), false);
+});
