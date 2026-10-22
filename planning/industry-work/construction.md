@@ -45,5 +45,15 @@ All results are draft records and arithmetic over supplied data. Nothing here ve
 - [x] 8 tests. Break-on-purpose: ignoring rejections, skipping the unit check and skipping the date check each turned the matching tests red. A first test set missed the `Math.round` to `Math.trunc` break because its values convert exactly in floating point; a test with 1.005 (stored as 1004.9999999999999) was added and now catches it.
 - Open: no UI, no persistence, no photo or signature capture of the docket, no price or cost link, no register tick. F-09 stays gap.
 
+## SC-09 Crew timesheets and productivity (F-10) [implemented; integration open]
+- [x] `crewTimesheets.ts`: hours total per cost code and overall in exact hundredths (at most two decimals, 24 maximum per entry); installed quantity in exact thousandths. Productivity (quantity per hour) is reported only where an installed quantity was recorded and is null otherwise, never zero. Flags a worker over 24 hours in a day (still counted, exactly 24 is not over), the same worker, day and code entered twice (once), duplicate entry ids, an output for an unknown cost code, and duplicate output codes. Names match as exact text.
+- [x] 8 tests. Break-on-purpose: `>` to `>=` on the 24-hour limit, null productivity changed to zero, `Math.round` changed to `Math.trunc` on hours, and the once-only repeat report each turned the matching test red.
+- Open: no UI, no persistence, no attendance or identity check (worker names are supplied), no rates or payroll, no link to the progress record (installed quantity is supplied). F-10 stays gap.
+
+## SC-10 Permits and safety observations (F-11) [implemented; integration open]
+- [x] `permitsAndObservations.ts`: work that needs a permit type must have a permit of exactly that type whose dates cover the work date (first and last day included) and whose conditions have all been acknowledged by name. Flags work with no covering permit (one issue per missing type), an unacknowledged condition, an acknowledgement of a condition the permit does not have, an observation closed before it was raised, an open observation past its corrective-action date (due today is not overdue), and every open high-severity observation whether overdue or not. An observation closes only with a closer and a 64-hex evidence hash. A permit ending before it starts is refused.
+- [x] 9 tests. Break-on-purpose: `<=` to `<` on the permit end date, dropping the permit-type match, dropping the acknowledgement check, requiring a due date before reporting a high-severity observation, and `>` to `>=` on overdue each turned the matching test red.
+- Open: no UI, no persistence, no judgement of any condition or severity (all supplied), issuer and holder are supplied names (no account service), no register tick. F-11 stays gap.
+
 ## Next slices
-F-10 crew timesheets and productivity, F-11 permits and safety observations, F-13 progress quantities and claims.
+F-13 progress quantities and claims, F-12 temporary works and lift planning, F-14 offline synchronization conflicts.
