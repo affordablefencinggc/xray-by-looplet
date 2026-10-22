@@ -29,7 +29,11 @@ mkdirSync(outDir, { recursive: true });
 
 /** Labelled navigation groups and button groups made of toggles, as the person sees them on this screen. */
 const readGroups = (page) => page.evaluate(() => {
-  const visible = (el) => !!(el.offsetParent || el.getClientRects().length) && getComputedStyle(el).visibility !== "hidden";
+  // Not inside a closed <details>: its content is not on screen however the layout reports it.
+  const visible = (el) => !!(el.offsetParent || el.getClientRects().length) && getComputedStyle(el).visibility !== "hidden" && !el.closest("details:not([open])");
+  // Settings toggles (a cut-list source, a schedule layout, a stock length) share aria-pressed with tabs but change data. Only groups
+  // that say they are views, tabs or workspaces are walked.
+  const TAB_GROUP = /\b(views?|tabs?|workspaces?)\b/i;
   const text = (b) => (b.getAttribute("aria-label") || b.textContent || "").trim().replace(/\s+/g, " ");
   const groups = [], seen = new Set();
   const add = (container, label) => {
@@ -41,11 +45,11 @@ const readGroups = (page) => page.evaluate(() => {
     const buttons = [...container.querySelectorAll("button")].filter((b) => visible(b) && !b.disabled && text(b) && tabLike(b)).map(text);
     if (buttons.length >= 1) { seen.add(container); groups.push({ label, buttons }); }
   };
-  for (const nav of document.querySelectorAll("nav[aria-label], [role=tablist]")) if (visible(nav)) add(nav, nav.getAttribute("aria-label") || "tabs");
-  for (const parent of document.querySelectorAll("div, section, ul")) {
-    if (!visible(parent) || seen.has(parent)) continue;
-    const kids = [...parent.children].filter((c) => c.tagName === "BUTTON" && c.hasAttribute("aria-pressed") && visible(c) && !c.disabled);
-    if (kids.length >= 2 && kids.length === [...parent.children].filter((c) => c.tagName === "BUTTON").length) add(parent, parent.getAttribute("aria-label") || "toggle group");
+  for (const nav of document.querySelectorAll("nav[aria-label], [role=tablist], [role=group][aria-label]")) {
+    if (!visible(nav)) continue;
+    const label = nav.getAttribute("aria-label") || "tabs";
+    if (nav.matches("[role=group]") && !TAB_GROUP.test(label)) continue;
+    add(nav, label);
   }
   return groups.map((g) => ({ ...g, key: g.label + "|" + g.buttons.join("|") }));
 });
@@ -101,7 +105,7 @@ for (const vp of viewports) {
   async function press(label, within) {
     const scope = within ? page.locator(`[aria-label="${within}"]`).first() : page;
     // Tabs are buttons or role=tab buttons; match the visible text or the aria-label exactly.
-    await scope.locator(`button:text-is(${JSON.stringify(label)}), button[aria-label=${JSON.stringify(label)}]`).first().click({ timeout: 15_000 });
+    await scope.locator(`button:text-is(${JSON.stringify(label)}):visible, button[aria-label=${JSON.stringify(label)}]:visible`).first().click({ timeout: 15_000 });
   }
 
   async function walkGroups(path, before, depth) {
