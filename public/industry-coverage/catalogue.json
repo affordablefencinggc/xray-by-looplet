@@ -1758,12 +1758,14 @@
           "acceptance": "Independent reader verifies supported geometry, layers and units",
           "state": "partial",
           "delivery": "open",
-          "evidence": [],
+          "evidence": [
+            "proof/growth/2026-10-22-i01-i03-independent-readers/steps/I-01.md"
+          ],
           "code": [
             "src/studio/architect/exchange.ts"
           ],
           "checked": false,
-          "assessmentText": "State: partial (assessed 2026-09-10). DXF export and import round-trip a parametric project byte-for-byte when the embedded hash matches, fall back to a warned geometry parse when the file has been edited, reject a file that does not declare units, and warn explicitly that imported vectors are references rather than inferred walls (`src/studio/architect/exchange.ts`; `architect.test.ts`). Remaining: verification is by the application’s own reader, not an independent one, and layer support is limited by the absence of CAD layers (C-06). — moved to POST-V1-BACKLOG (v1 scope freeze 2026-09-24)."
+          "assessmentText": "State: partial (assessed 2026-09-10). DXF export and import round-trip a parametric project byte-for-byte when the embedded hash matches, fall back to a warned geometry parse when the file has been edited, reject a file that does not declare units, and warn explicitly that imported vectors are references rather than inferred walls (`src/studio/architect/exchange.ts`; `architect.test.ts`). Independent reader added 2026-10-22: the exported DXF, downloaded with a real click on Export DXF, is read by ezdxf 1.4.4 (the engine's reader, not the app's dxf-parser) at desktop 1280x800 and tablet 834x1112 with units declared as millimetres, an audit of zero errors, one declared level layer, only supported entity types and every design room name present as text; the reader first rejected the file for missing AcDbEntity and subclass markers, which is fixed (`5efd0b7d`, `proof/growth/2026-10-22-i01-i03-independent-readers/steps/I-01.md`). Remaining: layer support is limited by the absence of CAD layers (C-06). — moved to POST-V1-BACKLOG (v1 scope freeze 2026-09-24)."
         },
         {
           "id": "I-02",
@@ -1784,12 +1786,14 @@
           "acceptance": "Declared schema validates with correct object identity",
           "state": "partial",
           "delivery": "open",
-          "evidence": [],
+          "evidence": [
+            "proof/growth/2026-10-22-i01-i03-independent-readers/steps/I-01.md"
+          ],
           "code": [
             "src/studio/architect/exchange.ts"
           ],
           "checked": false,
-          "assessmentText": "State: partial (assessed 2026-09-10). DXF export writes a real ASCII drawing with header units, layer and linetype tables and LINE, LWPOLYLINE, CIRCLE, ARC and TEXT entities, and embeds the parametric project as SHA-256-bound chunks so an unmodified file round-trips to an identical project. A tampered file refuses to restore the stale embedded design and falls back to geometry, and a file that does not declare units is rejected (`src/studio/architect/exchange.ts`; `architect.test.ts`). Remaining: no third-party CAD application has opened the exported file as proof. — moved to POST-V1-BACKLOG (v1 scope freeze 2026-09-24)."
+          "assessmentText": "State: partial (assessed 2026-09-10). DXF export writes a real ASCII drawing with header units, layer and linetype tables and LINE, LWPOLYLINE, CIRCLE, ARC and TEXT entities, and embeds the parametric project as SHA-256-bound chunks so an unmodified file round-trips to an identical project. A tampered file refuses to restore the stale embedded design and falls back to geometry, and a file that does not declare units is rejected (`src/studio/architect/exchange.ts`; `architect.test.ts`). Independent reader added 2026-10-22: the IFC the app exports with a real click on Export IFC is opened by web-ifc (a third-party IFC engine) at both viewports: schema IFC4, one project, site and building, the right numbers of storeys, walls, doors, windows, slabs and roofs, every wall carrying its design wall id and every global id a unique 22-character GUID (`proof/growth/2026-10-22-i01-i03-independent-readers/steps/I-01.md`). Remaining: no desktop CAD application has opened either exported file. — moved to POST-V1-BACKLOG (v1 scope freeze 2026-09-24)."
         },
         {
           "id": "I-04",
@@ -9908,5 +9912,5 @@
       }
     ]
   },
-  "revision": "25b745f5333d51e2"
+  "revision": "584083860092987c"
 }
