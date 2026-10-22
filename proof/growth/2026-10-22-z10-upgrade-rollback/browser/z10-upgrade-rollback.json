@@ -1,0 +1,118 @@
+{
+  "schema": "xray.z10.upgrade-rollback/v1",
+  "baseUrl": "http://127.0.0.1:8080/",
+  "startedAt": "2026-10-22T13:13:47.713Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "browserErrors": []
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "the upgrade fails with storage full: plain message, header says Save needs attention",
+      "file": "runs/desktop-1280x800/01-upgrade-failed-storage-full.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 77842,
+      "sha256": "19ec1be0c65e872d5fe2bbb7c159fcc6ec7ce9ef145dd9ee9098531eb227c168"
+    },
+    {
+      "kind": "after the retry the upgrade is listed and can be reversed",
+      "file": "runs/desktop-1280x800/02-upgrade-recorded-reversible.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 77451,
+      "sha256": "af0e45fb4dd847383be3b919931177d4d7b3705e06cd173ef6919bb6101d7cf1"
+    },
+    {
+      "kind": "a record from a newer version is refused, preserved, and recoverable",
+      "file": "runs/desktop-1280x800/03-newer-record-preserved.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 52401,
+      "sha256": "2d5813d1b6570f928e8ecaef821d8a160438f236fbb534ea51b51934db5c7599"
+    },
+    {
+      "kind": "the upgrade fails with storage full: plain message, header says Save needs attention",
+      "file": "runs/tablet-834x1112/01-upgrade-failed-storage-full.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 112205,
+      "sha256": "a9fd6283013def2cf54f5918c68391755e7a5d0d18defa147cbdaa2a888c1e3b"
+    },
+    {
+      "kind": "after the retry the upgrade is listed and can be reversed",
+      "file": "runs/tablet-834x1112/02-upgrade-recorded-reversible.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 114211,
+      "sha256": "b3a7d855e2864d8450930265849a14ec475788d789b82f0d469a770d8c22be4f"
+    },
+    {
+      "kind": "a record from a newer version is refused, preserved, and recoverable",
+      "file": "runs/tablet-834x1112/03-newer-record-preserved.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 53517,
+      "sha256": "94eadcb37ee2132e76dca7565b72831f22a1c2bf380066f862925327b9ecf0a4"
+    }
+  ],
+  "browserErrors": [],
+  "result": "PASS",
+  "source": {
+    "commit": "2cdd71a3264ba141e75911de62e5717bb787703a",
+    "subject": "fix(persistence): a failed save says the browser's storage is full in words; a newer-version record says so",
+    "changes": ""
+  },
+  "checks": [
+    {
+      "viewport": "desktop-1280x800",
+      "found": {
+        "failed upgrade": "refused in words; original v1 record byte-identical; no v2 record",
+        "retry after space freed": "upgrade completed and audited (original sha bda60f235119)",
+        "reversal": "back to the original record (name 'Legacy garden wall'), bytes identical",
+        "newer record": "refused in words, preserved byte-for-byte, downloadable",
+        "retry": "Retry loads the supported record"
+      }
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "found": {
+        "failed upgrade": "refused in words; original v1 record byte-identical; no v2 record",
+        "retry after space freed": "upgrade completed and audited (original sha 940f782b86f9)",
+        "reversal": "back to the original record (name 'Legacy garden wall'), bytes identical",
+        "newer record": "refused in words, preserved byte-for-byte, downloadable",
+        "retry": "Retry loads the supported record"
+      }
+    }
+  ],
+  "finishedAt": "2026-10-22T13:14:19.195Z"
+}

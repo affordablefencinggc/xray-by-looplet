@@ -5078,12 +5078,18 @@
           "acceptance": "Failed upgrade can recover last confirmed data revision",
           "state": "partial",
           "delivery": "open",
-          "evidence": [],
+          "evidence": [
+            "proof/growth/2026-10-22-z10-upgrade-rollback/steps/Z-10.md"
+          ],
           "code": [
-            "src/studio/persistence.ts"
+            "src/lib/storageErrors.ts",
+            "src/lib/storageErrors.test.ts",
+            "src/studio/persistence.ts",
+            "src/studio/architect/persistence.ts",
+            "src/studio/persistence/migrationAudit.ts"
           ],
           "checked": false,
-          "assessmentText": "State: partial (assessed 2026-09-10). A newer stored revision is never silently overwritten and an unsupported schema fails closed with the original bytes intact, so the last confirmed data revision survives a refused change (`src/studio/persistence.ts`, `store.ts`). Remaining: there is no application upgrade path, so upgrade rollback is untested. [section 06]"
+          "assessmentText": "State: partial (assessed 2026-10-22; Jev review pending). Two journeys at both viewports with real clicks. A: an older schema 1 project record is stored and the browser's storage is filled to its quota, so the upgrade cannot be written. The app reads the old record, the first save fails and the banner says 'The migration audit could not be recorded, so the legacy project was not upgraded. This browser's storage is full, so nothing was saved. Free some space (for example delete old projects or backups) and try again.' with the technical detail in brackets; the header says 'Save needs attention'; the original record in storage is byte-for-byte untouched and no half-written upgraded record exists. After the space is freed, the same save completes the upgrade and writes its audit entry holding the SHA-256 of the exact original bytes; then Project > Project library > Reverse latest upgrade returns to the original record and the original bytes are still identical. B: a stored project from a newer version (schema 99) is refused with 'This project was saved by a newer version of X-Ray. Unsupported project schema version 99; expected 2. Editing is paused so a blank workspace cannot replace your saved work.'; the stored bytes are unchanged, Download saved project record downloads exactly the stored text, and once the supported record is stored again, Retry loading saved project loads it. The run showed one wording problem, now fixed: the quota failure was shown as the raw browser exception with a storage key, and the newer-version message did not say 'newer version'. A shared helper (src/lib/storageErrors.ts) now puts a plain sentence first for a quota failure in project saves and the architectural design, and the stored bytes were already untouched in both cases. The Q-02 smoke gate was run after the change: 90 screens, 0 problems. Code commit `2cdd71a3`. Code: `src/lib/storageErrors.ts`; `src/lib/storageErrors.test.ts`; `src/studio/persistence.ts`; `src/studio/architect/persistence.ts`; `src/studio/persistence/migrationAudit.ts`. Proof: `proof/growth/2026-10-22-z10-upgrade-rollback/steps/Z-10.md`. Remaining: Partial, as the register said: there is no application version upgrade path (no installer or updater step) to test. This proves the data upgrade the app has, schema 1 to 2 of the project record, not an upgrade of the application. The last confirmed revision here is the original older record kept beside the new one; a partial write after the record was replaced, or a crash in the middle of a save, was not simulated here (B-11 forced termination is a known blocker). Earlier assessment (partial, 2026-09-10): A newer stored revision is never silently overwritten and an unsupported schema fails closed with the original bytes intact, so the last confirmed data revision survives a refused change (`src/studio/persistence.ts`, `store.ts`). No production, native or customer-data claim. [section 03]"
         },
         {
           "id": "Z-11",
@@ -9993,5 +9999,5 @@
       }
     ]
   },
-  "revision": "dcfd667f0859a95d"
+  "revision": "83686bc46fcb1858"
 }
