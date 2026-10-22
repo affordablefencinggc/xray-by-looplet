@@ -1,0 +1,29 @@
+2026-10-22-u05-focus-contrast-labels H0 typecheck and build
+captured: 2026-10-22T11:06:22.892Z
+source.commit: e1056933e7cc2a9d4010ec9d275f6efe494fdb5f
+source.subject: fix(a11y): AA contrast for the Design workspace's small text and the measured-plan labels; a 3px focus bar on resize handles
+source.changes: (clean)
+$ npm run typecheck
+started: 2026-10-22T11:05:44.437Z
+finished: 2026-10-22T11:06:01.994Z
+exit: 0
+
+
+
+$ vite build (no db:migrate)
+started: 2026-10-22T11:06:01.994Z
+finished: 2026-10-22T11:06:06.042Z
+exit: 0
+
+[90m[[90mnitro[90m][39m [32m✔[39m You can deploy this build using [36mnpx nitro deploy --prebuilt[39m
+[build-resources] Local Windows build: below-normal priority; Rayon workers=6.
+(node:19604) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+[33m[33m[INEFFECTIVE_DYNAMIC_IMPORT] [0mnode_modules/three/examples/jsm/loaders/GLTFLoader.js is dynamically imported by src/studio/SiteImport.tsx but also statically imported by src/studio/FirstPersonArm.ts, dynamic import will not move module into another chunk.
+[39m
+[33m[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.[39m
+

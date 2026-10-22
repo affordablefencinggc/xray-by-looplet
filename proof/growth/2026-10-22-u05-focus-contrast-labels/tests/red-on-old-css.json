@@ -1,0 +1,41 @@
+{
+  "schema": "xray.u05.focus-contrast-labels/v1",
+  "baseUrl": "http://127.0.0.1:8080/",
+  "startedAt": "2026-10-22T11:00:42.573Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "runs": [],
+  "screenshots": [
+    {
+      "kind": "Takeoff opened with the Enter key; the focused control shows its ring",
+      "file": "runs/desktop-1280x800/01-keyboard-focus-takeoff.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 114167,
+      "sha256": "a00173207b4972599713d5f418416bd1e8e07eda0b166d5671dcf2c6f7f67c4b"
+    },
+    {
+      "kind": "Design > Architectural workspace: field labels, notes and the status line at AA contrast",
+      "file": "runs/desktop-1280x800/02-design-workspace-contrast.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 79932,
+      "sha256": "2946cce4fe94db4b4166c28a16a22bf4858f996f198152a88bb0678ed6c68f21"
+    }
+  ],
+  "browserErrors": [],
+  "result": "FAIL",
+  "source": {
+    "commit": "51656178e8aaecef4af8b3a50af61a8bb95f4ef0",
+    "subject": "feat: lighting on the electrical worksheet screen",
+    "changes": ""
+  },
+  "checks": [],
+  "failure": "Estimate: all visible text meets WCAG AA contrast (4.5:1, 3:1 for large text)\n+ actual - expected\n\n+ [\n+   {\n+     need: 4.5,\n+     ratio: 1.9,\n+     size: 11,\n+     tag: 'span.evidence-surface-label',\n+     text: '2D measured plan'\n+   },\n+   {\n+     need: 4.5,\n+     ratio: 1.9,\n+     size: 11,\n+     tag: 'span.evidence-surface-label',\n+     text: '3D measured model'\n+   }\n+ ]\n- []\n",
+  "finishedAt": "2026-10-22T11:01:08.108Z"
+}
