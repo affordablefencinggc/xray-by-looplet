@@ -1,0 +1,27 @@
+✔ token estimate counts text at four characters per token and rounds up (1.1788ms)
+✔ token estimate counts tool calls and results by their JSON length (0.1814ms)
+✔ every inline image counts a fixed 1,000 tokens regardless of its size (0.0963ms)
+✔ thresholds: ok below 240,000, warn from 240,000, full from 300,000, percent capped at 100 (0.5272ms)
+✔ meter text reads as a percentage with a token tooltip (10.1787ms)
+✔ handover carries the project, every request in order, state-changing receipts and the last reply (0.6679ms)
+✔ handover flags outstanding work after the eight-step pause or the context limit stop (0.1572ms)
+✔ handover trims each request to 300 characters, receipts to 200 and the last reply to 1,200 (0.1378ms)
+✔ handover never exceeds 6,000 characters and keeps the newest requests when it must drop some (2.4818ms)
+✔ a previous handover entry is context, not the last reply, and empty chats still produce a note (0.1865ms)
+✔ QA context floor only raises the estimate, ignores junk and tolerates a throwing storage (0.2294ms)
+✔ cost is tokens times the typed rate per million, with the arithmetic shown (10.1756ms)
+✔ cost rounds UP to four decimals, never down (0.1189ms)
+✔ with no rate entered nothing is priced, and with no reported usage nothing is claimed (0.4818ms)
+✔ a response that reported no tokens makes the figure a minimum (0.1259ms)
+✔ a rate needs a currency, a positive amount and a source, and nothing is defaulted (1.7544ms)
+✔ the typed rate is saved, read back and removed (0.3159ms)
+✔ the settings and the task record are wired to the same rate and wording (0.7341ms)
+✔ an open task record shrinks and scrolls inside the panel so the composer stays reachable (0.3426ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 145.1567
