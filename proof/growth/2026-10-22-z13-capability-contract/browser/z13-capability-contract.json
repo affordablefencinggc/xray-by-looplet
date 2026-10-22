@@ -1,0 +1,126 @@
+{
+  "schema": "xray.z13.capability-contract/v1",
+  "baseUrl": "http://127.0.0.1:8080/",
+  "startedAt": "2026-10-22T09:00:41.673Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "836bdede52bd1faf69e7bc8d2ed898b491f18940",
+    "srcChanges": ""
+  },
+  "record": {
+    "build": "8e14ac427997",
+    "limits": [
+      "eight-tool assistant request pauses once at the eight-step cap",
+      "AI rendering is web-only (the native build refuses with a clear message)",
+      "the native two-window stale notice is not drivable through CDP"
+    ]
+  },
+  "input": "Playwright real mouse clicks on Settings and About this build",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "about-this-build",
+          "pass": true,
+          "buildOnScreen": "8e14ac427997",
+          "platformRows": 4,
+          "limitsShown": 4,
+          "recordLimits": [
+            "eight-tool assistant request pauses once at the eight-step cap",
+            "AI rendering is web-only (the native build refuses with a clear message)",
+            "the native two-window stale notice is not drivable through CDP"
+          ]
+        },
+        {
+          "id": "reachable-after-reload",
+          "pass": true
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/desktop-1280x800/01-about-this-build.png",
+          "label": "Settings, About this build: build id, deliveries, platform table and known limits",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 96807,
+          "sha256": "ef278fbb445f71b6f49cabbfdd90fc2f427a83cd7fc06988ff04008bfd652813",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/02-known-limits.png",
+          "label": "The same page scrolled to the platform table and the known limits",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 95660,
+          "sha256": "a96ad847faf05b3c8c42c08f172ddc024aecdd3db2e85770f16f0c071cdb1e6d",
+          "width": 1280,
+          "height": 800
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "about-this-build",
+          "pass": true,
+          "buildOnScreen": "8e14ac427997",
+          "platformRows": 4,
+          "limitsShown": 4,
+          "recordLimits": [
+            "eight-tool assistant request pauses once at the eight-step cap",
+            "AI rendering is web-only (the native build refuses with a clear message)",
+            "the native two-window stale notice is not drivable through CDP"
+          ]
+        },
+        {
+          "id": "reachable-after-reload",
+          "pass": true
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/tablet-834x1112/01-about-this-build.png",
+          "label": "Settings, About this build: build id, deliveries, platform table and known limits",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 126724,
+          "sha256": "78119c0bed3ca42897a92ca9966a978a8272ab94bac49b756417947c7447e4cc",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/02-known-limits.png",
+          "label": "The same page scrolled to the platform table and the known limits",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 125151,
+          "sha256": "429e774c306f2706b453b2759423cc68e174bffc5563f8fddbc1cca02cb44b31",
+          "width": 834,
+          "height": 1112
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "finishedAt": "2026-10-22T09:00:49.302Z"
+}

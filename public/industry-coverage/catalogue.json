@@ -5055,12 +5055,20 @@
           "id": "Z-13",
           "name": "Release notes and capability contract",
           "acceptance": "Users see delivered limits and verified platform support",
-          "state": "partial",
+          "state": "verified",
           "delivery": "open",
-          "evidence": [],
-          "code": [],
-          "checked": false,
-          "assessmentText": "State: partial (assessed 2026-09-10). The verified build record states what the build delivers, its digests, and its known limits including the eight-step assistant pause, web-only rendering and the untested two-window native case (LATEST-VERIFIED-BUILD.md). Remaining: this is a repository record rather than release notes visible to a user inside the application. [section 06]"
+          "evidence": [
+            "proof/growth/2026-10-22-z13-capability-contract/steps/Z-13.md"
+          ],
+          "code": [
+            "src/studio/capabilityContract.ts",
+            "src/studio/AboutBuildSection.tsx",
+            "src/studio/SettingsRail.tsx",
+            "src/studio/workspacePanels.css",
+            "src/studio/capabilityContract.test.ts"
+          ],
+          "checked": true,
+          "assessmentText": "State: verified (reviewed 2026-10-22, live dev browser on DANIELS; Jev review pending). The verified build record already stated what the build delivers, its digests and its known limits (LATEST-VERIFIED-BUILD.md). The earlier remaining boundary (a repository record rather than notes visible to a user inside the application) is closed: Settings has an \"About this build\" section that shows the verified build id, what it delivers, a platform table (Windows desktop packaged executable Verified; web app Verified for the declared journeys only; the installed application Not verified; macOS and Linux Not tested) and the known limits (the eight-step assistant pause, web-only AI rendering, the untestable native two-window notice, DWG exchange Windows desktop only) (`src/studio/capabilityContract.ts`; `AboutBuildSection.tsx`; `SettingsRail.tsx`; `capabilityContract.test.ts`, which fails when the page stops matching the build record or register row I-02). At desktop 1280x800 and tablet 834x1112, with real clicks: the page shows the record's build id and every limit the record lists, states the untested platforms as not verified or not tested, keeps its last line clear of the assistant bar and is reachable again after a reload; zero browser errors; 4 captures, all inspected. Click path: Settings, About this build. Code: `src/studio/capabilityContract.ts`; `src/studio/AboutBuildSection.tsx`; `src/studio/SettingsRail.tsx`; `src/studio/workspacePanels.css`; `src/studio/capabilityContract.test.ts`. Proof: `proof/growth/2026-10-22-z13-capability-contract/steps/Z-13.md`. The text is static and kept honest by tests, the page is unstyled, and a version-by-version changelog is not part of it. No production, native or customer-data claim."
         },
         {
           "id": "Z-14",
@@ -9922,5 +9930,5 @@
       }
     ]
   },
-  "revision": "56e4f489443a5083"
+  "revision": "69d30debd936e542"
 }
