@@ -67,15 +67,16 @@ The assistant opens from the "Live assistant" bar at the bottom right (1 click).
 
 Written 2026-10-22. Click paths come from the proof harnesses that drove the running app with real clicks at 1280x800 and 834x1112; the
 entry points were re-walked in the live app on the same day. Sheets that are not architect sheets (D-01 and D-04 to D-06) live under
-Drawings > Sheets & files, and their controls are inside a collapsed "Manage sheets" heading: click it first.
+Drawings > Sheets & files; their "Manage sheets" controls open by themselves when the drawing has more than one page, and
+for a one-page drawing the heading says what is inside and opens with one click.
 
 | Row | Click path from the first screen | What you should see | Capture |
 |---|---|---|---|
 | D-01 Multi-file and multi-page import | Drawings > Open drawing, choose a multi-page PDF (or several PDFs). Then Takeoff > Measure | The project sheets list on the left has one entry per page ("01 Sheet 1", "02 Sheet 2" ...), each page keeping its own size and orientation; switch pages with the sheet list or Next Page | proof/growth/2026-10-22-d01-multipage-import/runs/desktop-1280x800/01-mixed-p1.png |
 | D-03 Add and duplicate drawing sheets | Design > Architectural workspace > Load demonstration > Drawing sheets (tab), then Add drawing sheet or Duplicate sheet | A second sheet appears in "Active drawing sheet" with a new number; name, paper size and scale are editable and survive a reload | proof/growth/2026-10-22-d03-add-duplicate-sheets/runs/desktop-1280x800/03-duplicated.png |
-| D-04 Remove with impact preview | Drawings > Sheets & files > open "Manage sheets" (collapsed, click it) > Archive on a sheet | A preview lists what the sheet holds (measured runs, saved views) before anything happens; Cancel changes nothing, Confirm archive moves it to the Archived list | proof/growth/2026-10-22-d04-remove-impact-preview/runs/desktop-1280x800/02-preview-page-1.png |
-| D-05 Restore removed sheets | Drawings > Sheets & files > Manage sheets > Archived (n) > Recover | The sheet returns to Active with its measurements and saved view, in the position it had | proof/growth/2026-10-22-d05-restore-removed-sheets/runs/desktop-1280x800/03-page-1-recovered.png |
-| D-06 Reorder and group sheets | Drawings > Sheets & files > Manage sheets: Rename, the Discipline picker, Group by discipline, Move up and Move down, and the discipline filter | Sheets grouped under their discipline in your order; the order and groups survive closing and reopening the browser | proof/growth/2026-10-22-d06-reorder-group-sheets/runs/desktop-1280x800/02-grouped.png |
+| D-04 Remove with impact preview | Drawings > Sheets & files, with a drawing that has more than one page open: "Manage sheets: rename, archive, recover, group" is already open; click Archive on a sheet | A preview lists what the sheet holds (measured runs, saved views) before anything happens; Cancel changes nothing, Confirm archive moves it to the Archived list | proof/growth/2026-10-22-d04-remove-impact-preview/runs/desktop-1280x800/02-preview-page-1.png |
+| D-05 Restore removed sheets | Drawings > Sheets & files > Manage sheets (open by itself for a multi-page drawing) > the Archived (n) tab > Recover | The sheet returns to Active with its measurements and saved view, in the position it had | proof/growth/2026-10-22-d05-restore-removed-sheets/runs/desktop-1280x800/03-page-1-recovered.png |
+| D-06 Reorder and group sheets | Drawings > Sheets & files > Manage sheets (open by itself for a multi-page drawing): Edit sheet to rename and set the discipline, the Discipline picker, Group by discipline, Move up and Move down, and the discipline filter | Sheets grouped under their discipline in your order; the order and groups survive closing and reopening the browser | proof/growth/2026-10-22-d06-reorder-group-sheets/runs/desktop-1280x800/02-grouped.png |
 | D-07 Title blocks and templates | Design > Architectural workspace > Load demonstration > Drawing sheets; change the project name and the Paper size (A3, A1) | The title block text fits its box at A3 and A1 with a very long project name; Export vector PDF carries the same title block | proof/growth/2026-10-22-d07-title-blocks/runs/desktop-1280x800/02-long-values-a3.png |
 | D-08 Viewports and per-view scale | Drawing sheets > Add viewport (three times), then each viewport's "Viewport scale" | Each viewport on the paper has its own scale and label; changing one leaves the others alone | proof/growth/2026-10-22-d08-viewport-scales/runs/desktop-1280x800/01-three-viewports.png |
 | D-10 Revision overlay and slip-sheeting | Drawing sheets > "Compare revisions (Revision Delta)", pick two revisions | The earlier revision laid over the later one with added, removed and changed elements coloured; "Changed elements only"; Earlier x/y and rotation to align an earlier sheet | proof/growth/2026-10-22-d10-revision-overlay/runs/desktop-1280x800/01-added-removed-changed.png |
@@ -89,7 +90,7 @@ Drawings > Sheets & files, and their controls are inside a collapsed "Manage she
 | T-11 Stock lengths, packs and wastage | Takeoff > Measure: the Add item row has "Stock length / pack (optional)"; each item row has its own pack field next to the waste % | A line such as "Buy 7 x 6.00 m = 42.00 m (3.50 m left over)" under the order quantity, and four more columns in both CSVs | proof/growth/2026-10-22-t11-stock-lengths-packs/runs/desktop-1280x800/01-purchase-lines.png |
 | T-12 Quantity origin and review status | Design > Architectural workspace > Materials & cost > Assembly breakdown; "Sync to project material register" at the top of that tab | "Origin: Model-derived from authored geometry, design revision N" and a register status on every line (not synced, out of date, review pending, reviewed); Refresh register status | proof/growth/2026-10-22-t12-model-origin/runs/desktop-1280x800/03-out-of-date.png |
 | I-01 DXF and I-03 IFC export (rows partial) | Design > Architectural workspace > Load demonstration; the "CAD exchange" bar at the very bottom: Export DXF, Export IFC | Two files download and open in other software; the independent readers' checks are in the steps file. On a narrow screen the buttons are now clear of the assistant bar | proof/growth/2026-10-22-i01-i03-independent-readers/runs/desktop-1280x800/01-cad-exchange-buttons.png |
-| I-08 Vector PDF export (row partial) | Design > Architectural workspace > Load demonstration > Drawing sheets; scroll past the sheet list to the paper preview, the "Export vector PDF" button is just above it | A real vector PDF at A3 1:50 with the title block; the capture is that PDF rendered by a separate PDF engine | proof/growth/2026-10-22-i08-pdf-reference-renderer/runs/desktop-1280x800/reference-render.png |
+| I-08 Vector PDF export (row partial) | Design > Architectural workspace > Load demonstration > Drawing sheets: "Export sheet as PDF" is in the first block beside Add drawing sheet (no scrolling); "Export vector PDF" is still above the paper preview | A real vector PDF at A3 1:50 with the title block; the capture is that PDF rendered by a separate PDF engine | proof/growth/2026-10-22-i08-pdf-reference-renderer/runs/desktop-1280x800/reference-render.png |
 | Visualise on a PDF (fix) | Drawings > Open drawing (a PDF), then Visualise | It opens on "Existing building visualisation", the building traced from the plan, instead of the CAD-only empty page. If it says no model, lock the sheet's scale under Takeoff and press Regenerate from current PDF | proof/growth/2026-10-22-ui-visualise-and-logo/after-visualise-pdf-opens-building.png |
 | Spinning logo (fix) | Nothing to click: reload the app, or Visualise a PDF | The Looplet mark at the top left is sharp and turns while the project restores, a drawing is read, or the plan trace is running, and stops when idle | proof/growth/2026-10-22-ui-visualise-and-logo/logo-busy-2x.png |
 
@@ -99,16 +100,26 @@ Drawings > Sheets & files, and their controls are inside a collapsed "Manage she
 - Every Estimate row below the import needs about ten clicks to get a priced line first. The new Go to row makes the sections
   one click each once you are there; a shortcut that loads a clearly labelled sample price book would remove the ten clicks
   but puts sample rates in a project, so it has not been added.
-- E-05 cannot be reached in the web build without a material register, which needs the desktop engine.
-- E-04 and E-06 appear only when the project has two currencies or a newer price book revision.
-- E-08 and E-09 are inside "Industry worksheets" at the very top of Estimate, collapsed, and stay disabled until a drawing is
-  open, calibrated and measured. Suggested: name the section in the Estimate sub-tab row.
-- B-14 shows only after an upgrade, by design.
-- X-06 needs a registered PDF before AI review does anything; the screen says so only when you open it.
+- E-05, E-04, E-06, E-08, E-09, B-14 and X-06 are conditional. Each now says so in one plain line where it would be (see
+  "When a feature is not visible yet" below).
 - X-10 has nothing to open by design.
 - On a tablet-sized window the floating assistant now opens 520px tall; before it was 400px, which left about 50px for the
   conversation.
-- D-04, D-05 and D-06 are behind a collapsed "Manage sheets" heading on Drawings > Sheets & files. Suggested: open it by default when a project has more than one sheet.
-- I-08's Export vector PDF is far down the Drawing sheets page, below the sheet list and the revision panels. Suggested: a second Export button at the top of that tab.
+- D-04, D-05 and D-06: "Manage sheets" now opens by itself for a multi-page drawing (2026-10-22); a one-page drawing keeps it collapsed so the drawing stays in view, and the heading names what is inside.
+- I-08: a second "Export sheet as PDF" button now sits at the top of the Drawing sheets tab (2026-10-22); the original Export vector PDF button above the paper preview is unchanged.
 - T-08 appears only when two markers on one count item are within about 2 mm of each other on the drawing.
 - T-12 shows the register status only after a sync; before it every line reads "Not in the material register yet".
+
+## When a feature is not visible yet
+
+Added 2026-10-22 (commit 858d97f6). Each line is checked at 1280x800 and 834x1112 with a capture in
+proof/growth/2026-10-22-where-to-see-it/runs/. None of these adds sample data.
+
+| Row | Where the line is | What it says | Capture |
+|---|---|---|---|
+| E-05 | Estimate > Priced worksheet, at the top | "Material register pricing appears when this project has a material register, made from a design in Design > Architectural workspace > Materials & cost (desktop app)." | proof/growth/2026-10-22-where-to-see-it/runs/desktop-1280x800/05-e05-material-register-line.png |
+| E-04 | Estimate > Priced worksheet, above the line items | "Currency conversion appears when your price books use two currencies." Once a second currency is priced the line is replaced by the Currency conversion section | proof/growth/2026-10-22-where-to-see-it/runs/desktop-1280x800/04-e04-e06-lines-on-the-priced-worksheet.png |
+| E-06 | Estimate > Priced worksheet, under the E-04 line | "Applying a newer revision appears when a price book you have priced from has a newer revision. Import the sheet again and choose "New revision of" that book." | proof/growth/2026-10-22-where-to-see-it/runs/desktop-1280x800/04-e04-e06-lines-on-the-priced-worksheet.png |
+| E-08 and E-09 | Estimate > Industry worksheets > Quantity classification, above "Measured cost plan" | "Cost changes are off until a drawing is open, calibrated and measured: open one in Drawings, set the scale and measure in Takeoff > Measure." (It used to say "Checking source geometry", which sounded like loading.) | proof/growth/2026-10-22-where-to-see-it/runs/desktop-1280x800/03-e08-cost-pricing-says-what-is-missing.png |
+| B-14 | Project > Project library, under the archive box | "Project record upgrades: none yet. If an older project record is upgraded it is listed here, with a way to reverse it." | proof/growth/2026-10-22-where-to-see-it/runs/desktop-1280x800/01-b14-project-record-upgrades-line.png |
+| X-06 | Takeoff > Quantities & components > Project material takeoff, above the Materials / AI review tabs, until a PDF is registered | "AI review needs a PDF registered under Source documents: open a drawing, then Register active drawing." | proof/growth/2026-10-22-where-to-see-it/runs/desktop-1280x800/02-x06-ai-review-needs-a-pdf.png |
