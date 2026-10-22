@@ -14,3 +14,9 @@ test("Apply and Discard stay in the review pane and apply is checked against the
   assert.match(source, /Apply reviewed proposal to this level/);
   assert.match(source, /validateLayoutProposal\(latest\.current, activeProposal\.request, activeProposal\.raw\)/);
 });
+
+test("U-08: pressing Cancel on an AI layout request says so in words instead of showing the raw abort message", () => {
+  const source = readFileSync(new URL("./ArchitectAi.tsx", import.meta.url), "utf8");
+  assert.match(source, /export const AI_LAYOUT_CANCELLED = "AI layout cancelled\. Your design is unchanged\.";/);
+  assert.match(source, /value: controller\.signal\.aborted \? AI_LAYOUT_CANCELLED : e instanceof Error \? e\.message : String\(e\)/);
+});

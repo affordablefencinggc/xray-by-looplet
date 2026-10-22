@@ -44,6 +44,9 @@ export function architectAiProposalCanApply<T extends { projectId: string; reque
   return proposal !== null && proposal.projectId === projectId && proposal.request.projectId === projectId;
 }
 
+/** What the person sees after pressing Cancel: the request was stopped and nothing was changed. */
+export const AI_LAYOUT_CANCELLED = "AI layout cancelled. Your design is unchanged.";
+
 export function ArchitectAi({
   project: p,
   levelId,
@@ -168,7 +171,7 @@ export function ArchitectAi({
                 });
               } catch (e) {
                 if (!architectAiOperationIsCurrent(operation, latest.current.id, operationGeneration.current)) return;
-                setError({ projectId: operation.projectId, value: e instanceof Error ? e.message : String(e) });
+                setError({ projectId: operation.projectId, value: controller.signal.aborted ? AI_LAYOUT_CANCELLED : e instanceof Error ? e.message : String(e) });
               } finally {
                 if (architectAiOperationIsCurrent(operation, latest.current.id, operationGeneration.current))
                   setActiveRun(null);
