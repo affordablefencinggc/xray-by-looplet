@@ -3,7 +3,7 @@
 // The generator tools in ./tools read this file; nothing here is a claim beyond those packages.
 const PKG = (name) => "proof/growth/2026-10-22-" + name;
 
-export const ROW_ORDER = ["E-05", "E-06", "E-04", "E-08", "E-09", "E-10", "E-12", "E-13", "E-07", "B-03", "B-08", "B-14", "B-02", "E-14", "E-15", "E-11", "E-01", "E-02", "X-12", "X-10", "X-13", "X-11", "X-14", "X-06", "X-07", "X-08", "Q-02", "Q-12"];
+export const ROW_ORDER = ["E-05", "E-06", "E-04", "E-08", "E-09", "E-10", "E-12", "E-13", "E-07", "B-03", "B-08", "B-14", "B-02", "E-14", "E-15", "E-11", "E-01", "E-02", "X-12", "X-10", "X-13", "X-11", "X-14", "X-06", "X-07", "X-08", "Q-02", "Q-12", "U-09"];
 
 export const rows = {
   "E-05": {
@@ -607,6 +607,28 @@ export const rows = {
       "The project record store has no session: the application, not the store, stops saving after an unreadable load, so that rule is asserted at the load and not at the save; its single-slot key means the other-project case does not apply.",
       "The source takeoff store was not seeded in the browser run because its key carries a content hash; it is covered by the unit suite only.",
       "Cancelled requests, tampered files and spreadsheet formulas stay covered by the per-slice suites named in the register; this suite adds the stores' stored-byte contract, not those.",
+      "Verified in the live development browser at desktop 1280x800 and tablet 834x1112 only: no production-built or native acceptance is claimed, and Jev review is pending.",
+    ],
+  },
+  "U-09": {
+    title: "Useful validation and empty states", state: "partial", pkg: PKG("u09-validation-empty-states"), harness: "u09-validation-empty-states",
+    acceptance: "User can recover from invalid input without losing edits.",
+    priorState: "partial",
+    reading: "I read it as three things a person can check by hand: when a value is invalid the screen says so in plain words next to the form, everything else the person typed is still there, and correcting the one bad value lets the work continue without starting again. Empty screens belong to the same promise: with nothing loaded each screen says what to do next instead of showing a blank. I tested it in the forms where typed work is most easily lost, not in every form in the app.",
+    summary: "I walked the forms where a person types several values and one of them can be wrong, and found one real defect: on Takeoff > Measure, the Add item form cleared the typed item name and pack size even when the add was refused, so a pack size of 0 lost the name (the store refused it with 'A stock length or pack size must be greater than 0.' and the form emptied anyway). The panel now reports whether the store accepted the item and the form clears only when it did. The other forms already behaved correctly and are now proven to: in Estimate > Costs & pricing > Import price sheet, a tax percent of -5 shows 'Tax percent must be a decimal from 0 to 100.', the price book name, supplier, currency, date and source reference stay, and correcting the tax to 10 lets the import reach its review step; on the priced worksheet, a quantity of abc or -3 shows 'Enter a quantity from 0 to 1,000,000,000 with up to 6 decimal places.', keeps what was typed and disables Add reviewed priced line until a valid quantity (2) adds the line. With nothing loaded, Drawings, Takeoff, Design, Visualise, Estimate and Checks each say what to do next (for example 'Import a PDF, DXF or SVG plan to view its source here.' and 'Import or select a source document.'). The harness ran at both viewports with real clicks and typing; it fails on the previous code at the refused add (the name came back empty) and passes now. The Q-02 smoke gate was run after the UI change: 90 screens visited, 0 problems.",
+    changed: [
+      "`src/studio/TakeoffItemsView.tsx`: the Add item form clears only when the add was accepted.",
+      "`src/studio/TakeoffItemsPanel.tsx`: reports whether the store accepted the item.",
+      "`src/studio/TakeoffItemsView.test.ts`: pins that contract.",
+    ],
+    code: ["src/studio/TakeoffItemsView.tsx", "src/studio/TakeoffItemsPanel.tsx", "src/studio/TakeoffItemsView.test.ts"],
+    suites: [{ name: "takeoff items view", log: "tests/takeoff-items-view-suite.log", note: "TakeoffItemsView.test.ts" }],
+    red: ["With the previous TakeoffItemsView.tsx the harness fails at the refused add: the item name came back empty instead of 'Keep this item name' (tests/red-on-old-code.json); the file was then restored."],
+    browser: ["At 1280x800 and 834x1112 with real clicks and typing. Click paths: Takeoff > Measure > Takeoff items (item name, Stock length / pack 0, Add item); Estimate > Costs & pricing > Price books > Import price sheet (Choose CSV, Tax basis Tax excluded, Tax percent -5, Review import); Estimate > Price books > Library > Browse rates > Use rate > Quantity (abc, -3, 2) > Add reviewed priced line; and each of the six main tabs with nothing loaded. Captures of the empty Takeoff and Estimate screens, the invalid tax, the invalid quantity and the refused add were inspected."],
+    limits: [
+      "Partial: three forms and six empty screens were proven, not every input in the app. Other forms (Settings fields, the calibration known distance, cost control, preliminaries, scenarios) were not walked here.",
+      "On Takeoff > Measure, typing a non-number or a negative in the Known distance box only disables Lock scale and shows the general 'set the scale' guidance; it does not name the bad value. I left it as it is and list it as a gap.",
+      "A negative pack size is stopped by the browser's own number-field check, which shows nothing in a headless capture, so only the store's refusal (0) was proven.",
       "Verified in the live development browser at desktop 1280x800 and tablet 834x1112 only: no production-built or native acceptance is claimed, and Jev review is pending.",
     ],
   },
