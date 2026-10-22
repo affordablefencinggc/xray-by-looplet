@@ -1,0 +1,101 @@
+{
+  "schema": "xray.b13.storage-failure-recovery/v1",
+  "baseUrl": "http://127.0.0.1:8080/",
+  "startedAt": "2026-10-22T13:40:14.446Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "aud": {
+      "path": "proof/growth/2026-10-22-e14-cost-control/fixtures/e14-aud.csv",
+      "sha256": "4a3bc663ec0730a70cc028b1e34e5c8ac4d7a28dcc2f8dd1766aeba1169eaecc"
+    }
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "browserErrors": []
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "storage full: the price book save is refused in words, nothing is stored, Retry save is offered",
+      "file": "runs/desktop-1280x800/01-price-book-save-refused.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 135127,
+      "sha256": "0aee46d310465316b9b3930bf5f0a31ab93355aeadc6647e0428487c20e73f5c"
+    },
+    {
+      "kind": "storage full: the project save is refused in words, the item stays in the open project, Retry saving project is offered",
+      "file": "runs/desktop-1280x800/02-project-save-refused.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 133225,
+      "sha256": "2ebb3395800a65a3d83d7ae5614bfe8a2decd221738924e575591531777062f8"
+    },
+    {
+      "kind": "storage full: the price book save is refused in words, nothing is stored, Retry save is offered",
+      "file": "runs/tablet-834x1112/01-price-book-save-refused.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 110354,
+      "sha256": "726fba285f72c1411f5786ab913f5f06c8b10d1ce7b538691b8c6e69ecfd62ba"
+    },
+    {
+      "kind": "storage full: the project save is refused in words, the item stays in the open project, Retry saving project is offered",
+      "file": "runs/tablet-834x1112/02-project-save-refused.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 102646,
+      "sha256": "ae652c325c1159e04775e4441abb722555c9412dc87d792ca3b8d0b79b9d1e5e"
+    }
+  ],
+  "browserErrors": [],
+  "result": "PASS",
+  "source": {
+    "commit": "9d163856cafa8d9187e96594768ebbe3a984effb",
+    "subject": "fix(pricing): the price book save line says the browser's storage is full in words",
+    "changes": ""
+  },
+  "checks": [
+    {
+      "viewport": "desktop-1280x800",
+      "found": {
+        "price book save": "refused in words; no record written; Retry save offered",
+        "price book retry": "Retry stored the book; Library (1)",
+        "project record save": "refused in words; stored record byte-identical; the item is kept in the open project",
+        "project record retry": "Retry stored the item and it survives a reload"
+      }
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "found": {
+        "price book save": "refused in words; no record written; Retry save offered",
+        "price book retry": "Retry stored the book; Library (1)",
+        "project record save": "refused in words; stored record byte-identical; the item is kept in the open project",
+        "project record retry": "Retry stored the item and it survives a reload"
+      }
+    }
+  ],
+  "finishedAt": "2026-10-22T13:40:43.126Z"
+}

@@ -1,0 +1,29 @@
+2026-10-22-b13-storage-failure-recovery H0 typecheck and build
+captured: 2026-10-22T13:40:13.735Z
+source.commit: 9d163856cafa8d9187e96594768ebbe3a984effb
+source.subject: fix(pricing): the price book save line says the browser's storage is full in words
+source.changes: (clean)
+$ npm run typecheck
+started: 2026-10-22T13:39:32.027Z
+finished: 2026-10-22T13:39:50.509Z
+exit: 0
+
+
+
+$ vite build (no db:migrate)
+started: 2026-10-22T13:39:50.509Z
+finished: 2026-10-22T13:39:54.838Z
+exit: 0
+
+[90m[[90mnitro[90m][39m [32m✔[39m You can deploy this build using [36mnpx nitro deploy --prebuilt[39m
+[build-resources] Local Windows build: below-normal priority; Rayon workers=6.
+(node:36280) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+[33m[33m[INEFFECTIVE_DYNAMIC_IMPORT] [0mnode_modules/three/examples/jsm/loaders/GLTFLoader.js is dynamically imported by src/studio/SiteImport.tsx but also statically imported by src/studio/FirstPersonArm.ts, dynamic import will not move module into another chunk.
+[39m
+[33m[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.[39m
+
