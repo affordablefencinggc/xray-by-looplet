@@ -12,7 +12,10 @@ import { measureContext } from './contextBudget';
 import { DEFAULT_EXECUTION_BUDGET } from './executionBudget';
 import type { ToolResult } from './conversation';
 import { hasArchitectController } from './architectBridge';
-import { emptyWorkflow, nextToolStep, recordWorkflowResult, completionStep, routingBrief, type RoutingContext } from './workflowRouting';
+import { instructionProvenance } from './provenance';
+import { useAssistantProvider } from './provider';
+import { WORK_PACKET_POLICY } from './workPacket';
+import { WORKFLOW_VERSION, emptyWorkflow, nextToolStep, recordWorkflowResult, completionStep, routingBrief, type RoutingContext } from './workflowRouting';
 import { parseCompletionPreflight, completionStepForObjective, type CompletionRequirement } from './completionPreflight';
 export { shortInteraction } from './shortInteraction.ts';
 
@@ -63,6 +66,8 @@ export async function beginGovernedWork(projectId: string, objective: string, in
   const noToolStep = observationOnly || toolsProhibited;
   let packet = createWorkPacket(objective, intakeSnapshot);
   packet.routing = { ...emptyWorkflow(), selected: discussionOnly ? 'discussion' : null };
+  packet.provenance = await instructionProvenance({ provider: useAssistantProvider.getState().provider, policyVersion: WORK_PACKET_POLICY, workflowVersion: WORKFLOW_VERSION });
+  const instructions = packet.provenance.manualSha256;
   if (uncertain.length) packet.unresolved.push('An earlier work packet has an unconfirmed action. Inspection is allowed; further edits require reconciliation.');
   let journalFailed = false;
   const write = async (kind: string, payload: unknown) => {
@@ -70,7 +75,7 @@ export async function beginGovernedWork(projectId: string, objective: string, in
     try { packet = await saveWorkEvent(packet, kind, payload); notify(packet); }
     catch (error) { journalFailed = true; throw error; }
   };
-  await write('intake', { input, priorInteraction, snapshot: packet.snapshot });
+  await write('intake', { input, priorInteraction, snapshot: packet.snapshot, instructions: packet.provenance });
   const readPreparationSnapshot = () => {
     try { return readLiveProjectSnapshot(projectId); }
     catch (error) {
@@ -186,7 +191,7 @@ export async function beginGovernedWork(projectId: string, objective: string, in
       // Persistence is asynchronous; recheck source/project identity after it and before execution.
       try {
         await awaitWorkPacketActionScope({ ...packet, pendingAction: null }, tool, args,
-          write('tool-intent', { tool, args, snapshot }), () => readLiveProjectSnapshot(projectId));
+          write('tool-intent', { tool, args, snapshot, instructions }), () => readLiveProjectSnapshot(projectId));
       }
       catch (error) {
         if (journalFailed) throw error;
@@ -221,7 +226,7 @@ export async function beginGovernedWork(projectId: string, objective: string, in
       // If the result commits but the project/source changes during that write, preserve the true
       // receipt while withholding it from this turn as current-source success.
       await persistWorkPacketToolResult(packet, tool, args,
-        () => write('tool-result', { tool, result }),
+        () => write('tool-result', { tool, result, instructions }),
         () => readLiveProjectSnapshot(projectId),
         async (error, currentSnapshot) => {
           const nextAction = 'The tool result is saved for the source recorded in this task, but the current project/drawing/sheet scope changed or could not be confirmed while it was being saved. The result is not current-source confirmation; inspect the recorded source and reconcile before continuing.';

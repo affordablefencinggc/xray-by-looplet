@@ -1,6 +1,7 @@
 import { isAssistantEditTool } from './skills.ts';
 import { z } from 'zod';
 import { workflowStateSchema } from './workflowRouting.ts';
+import { instructionProvenanceSchema } from './provenance.ts';
 
 export const WORK_PACKET_POLICY = 'xray.internal-draft/1';
 const id = z.string().min(1).max(200);
@@ -101,6 +102,8 @@ export const workPacketSchema = z.object({
   /** Captured at intake and intentionally preserved when the working snapshot is refreshed. */
   actionSourceScope: actionSourceScopeSchema.optional(),
   routing: workflowStateSchema.optional(),
+  /** The instructions in force for this task (X-13). Optional so task records saved before it was recorded still parse. */
+  provenance: instructionProvenanceSchema.optional(),
   tokenUsage: z.object({ total: z.number().int().nonnegative().safe(), recordedResponses: z.number().int().nonnegative(), missingResponses: z.number().int().nonnegative() }).strict().optional(),
   sequence: z.number().int().nonnegative(), auditHead: z.string().regex(/^[a-f0-9]{64}$/).nullable(),
 }).strict().refine(p => p.projectId === p.snapshot.projectId, 'Packet project identity mismatch.');

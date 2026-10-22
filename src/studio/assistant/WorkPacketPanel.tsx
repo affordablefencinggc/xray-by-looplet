@@ -113,6 +113,7 @@ export function WorkPacketPanel({ projectId, current }: { projectId: string; cur
       <dl><dt>Governing revisions</dt><dd>Not established</dd><dt>Decision owner</dt><dd>{packet.decisionOwner || 'Unassigned'}</dd><dt>Authority</dt><dd>Internal draft only · professional authority unverified</dd></dl>
       {packet.snapshot.sources.length > 0 && <ul>{packet.snapshot.sources.slice(0, 6).map(s => <li key={s.id}>{s.name} · {s.revision || 'Revision unknown'} · {s.informationStatus}</li>)}</ul>}
       <p>{packet.nextAction}</p>
+      {packet.provenance ? <p data-instructions-sha256={packet.provenance.manualSha256}>Instructions in force: operating manual {packet.provenance.manualSha256.slice(0, 12)} · {packet.provenance.policyVersion} · {packet.provenance.workflowVersion} · {packet.provenance.provider}</p> : <p>Instructions in force: not recorded for this older task.</p>}
       <p>{packet.sequence} saved audit events · {saved.length} task records on this device</p>
       <button type="button" onClick={() => void exportRecord()}>Export task record</button>
     </div> : <p>Each assistant request creates a saved task record. Sources, revisions and unknowns stay separate from the conversation.</p>}
