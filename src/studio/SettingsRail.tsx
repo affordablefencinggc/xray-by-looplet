@@ -6,6 +6,7 @@ import { useCurrentUserState } from "../lib/auth/use-current-user";
 import { authEnabled, signOut } from "../lib/auth/client";
 import { getDiscipline, listDisciplines } from "../lib/disciplines";
 import { FramingSettingsSection } from "./FramingSettings";
+import { AboutBuildSection } from "./AboutBuildSection";
 import {
   emptyReferencePriceSheet,
   persistReferencePriceSheet,
@@ -15,7 +16,7 @@ import {
 } from "./pricing/referencePriceSheet";
 
 export type SettingsSection =
-  "Appearance" | "Layout" | "Measurement" | "Framing" | "Discipline" | "Price sheets" | "Administration" | "Account";
+  "Appearance" | "Layout" | "Measurement" | "Framing" | "Discipline" | "Price sheets" | "Administration" | "Account" | "About this build";
 export function AccountButton({ onClick }: { onClick: () => void }) {
   const { user, isPending } = useCurrentUserState();
   const real = user && !user.isDevFallback ? user : null;
@@ -104,6 +105,7 @@ export function SettingsRail({
             "Price sheets",
             "Administration",
             "Account",
+            "About this build",
           ] as SettingsSection[]
         ).map((name) => (
           <button
@@ -157,6 +159,7 @@ export function SettingsRail({
             </button>
           </>
         )}
+        {section === "About this build" && <AboutBuildSection />}
         {section === "Layout" && (
           <>
             <h3>Menu widths</h3>
