@@ -1,0 +1,119 @@
+{
+  "schema": "xray.visualise-gate/v1",
+  "baseUrl": "http://127.0.0.1:8080/",
+  "mode": "green",
+  "startedAt": "2026-10-22T09:18:51.990Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "b736289251ef186e6f8c9470c632e5fbec3fdd49",
+    "srcChanges": ""
+  },
+  "input": "Playwright real mouse clicks; console messages and network requests recorded",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "plain-visualise-no-error",
+          "pass": true,
+          "consoleErrors": [],
+          "traceRequests": 0,
+          "traceStatuses": [],
+          "lineVisible": true,
+          "line": "Set and verify the scale in Takeoff (Measure, Pick two points, Lock scale) to see the traced building. Nothing is guessed. The original drawing and quantity takeoff are unchanged."
+        },
+        {
+          "id": "scale-locked-asks-tracer",
+          "pass": true,
+          "traceRequests": 1,
+          "traceStatuses": [
+            422
+          ]
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/desktop-1280x800/01-plain-visualise.png",
+          "label": "The plain Visualise screen for a PDF with no verified scale",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 80720,
+          "sha256": "22664e9c476b74ecbe6d2cf84488d12e47d3b6648ee322ccc6ec156a27bec7b6",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/02-after-scale-locked.png",
+          "label": "After the scale is locked Visualise asks the tracer (and says so honestly if it still cannot verify)",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 76775,
+          "sha256": "3a699def6a817ae368edf92cec8d362b9c58be21d0d787d89a8aea5e58290425",
+          "width": 1280,
+          "height": 800
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "plain-visualise-no-error",
+          "pass": true,
+          "consoleErrors": [],
+          "traceRequests": 0,
+          "traceStatuses": [],
+          "lineVisible": true,
+          "line": "Set and verify the scale in Takeoff (Measure, Pick two points, Lock scale) to see the traced building. Nothing is guessed. The original drawing and quantity takeoff are unchanged."
+        },
+        {
+          "id": "scale-locked-asks-tracer",
+          "pass": true,
+          "traceRequests": 1,
+          "traceStatuses": []
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/tablet-834x1112/01-plain-visualise.png",
+          "label": "The plain Visualise screen for a PDF with no verified scale",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 81975,
+          "sha256": "2f6023a1fa47613784b99a0157976df4e11ba57774d08685002c6c03159153b6",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/02-after-scale-locked.png",
+          "label": "After the scale is locked Visualise asks the tracer (and says so honestly if it still cannot verify)",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 74521,
+          "sha256": "89eae3ab5880891d9120fb3f56e8d86b642959d380df0e3ec6e721c67ef90df7",
+          "width": 834,
+          "height": 1112
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "finishedAt": "2026-10-22T09:20:12.860Z"
+}

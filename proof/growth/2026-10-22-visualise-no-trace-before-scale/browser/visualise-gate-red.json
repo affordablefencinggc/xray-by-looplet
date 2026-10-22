@@ -1,0 +1,53 @@
+{
+  "schema": "xray.visualise-gate/v1",
+  "baseUrl": "http://127.0.0.1:8080/",
+  "mode": "red",
+  "startedAt": "2026-10-22T09:07:02.112Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "a221a374ef0c5cdb6e552b93f36e44c93f34a165",
+    "srcChanges": "M src/studio/LiveWireframeViewer.tsx\n?? src/studio/planTraceGate.ts"
+  },
+  "input": "Playwright real mouse clicks; console messages and network requests recorded",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "plain-visualise-no-error",
+          "pass": false,
+          "consoleErrors": [
+            "Failed to load resource: the server responded with a status of 422 ()"
+          ],
+          "traceRequests": 1,
+          "traceStatuses": [
+            422
+          ],
+          "lineVisible": false,
+          "line": null
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-red/desktop-1280x800/01-plain-visualise.png",
+          "label": "The plain Visualise screen for a PDF with no verified scale",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 82251,
+          "sha256": "0e7112ac14a1a164081bec6a2c01a05872cd0bffc71425f7f40eb64b4e5eae19",
+          "width": 1280,
+          "height": 800
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "finishedAt": "2026-10-22T09:07:13.144Z"
+}
