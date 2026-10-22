@@ -1,0 +1,208 @@
+{
+  "schema": "xray.x06.source-region-uncertainty/v1",
+  "baseUrl": "http://127.0.0.1:8080/",
+  "startedAt": "2026-10-22T05:39:26.157Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "aiRequests": 1,
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "aiRequests": 1,
+      "browserErrors": []
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "two proposals: the first shows its source quote, 82 percent model confidence labelled uncalibrated and its unresolved item; the second shows no confidence estimate",
+      "file": "runs/desktop-1280x800/01-proposals-keep-quote-and-uncertainty.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 88465,
+      "sha256": "8b2837e115012161de16fe2e16c669a8d1bd7e2453ccdc9914c60bdf13040219"
+    },
+    {
+      "kind": "proposal 1: the overlay sits on its quoted text on the original page at the proposal's own region",
+      "file": "runs/desktop-1280x800/02-region-1-on-the-source-page.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 60158,
+      "sha256": "3304bf060f65819ef61d5777535066be10e229bcf6e102d148eaf74d9434b367"
+    },
+    {
+      "kind": "proposal 2: the overlay sits on its quoted text on the original page at the proposal's own region",
+      "file": "runs/desktop-1280x800/03-region-2-on-the-source-page.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 59520,
+      "sha256": "c8591dd4bfef4d271bf6403630e48232bd7f2a2dba1226ab08cac1a615b0bd12"
+    },
+    {
+      "kind": "after a reload the saved proposal still shows its region on the original page",
+      "file": "runs/desktop-1280x800/04-after-reload-region-still-shown.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 61239,
+      "sha256": "da080abc274290598b769bb6fc86ad8bac421a005d67a0ef1cf44d2390cddccc"
+    },
+    {
+      "kind": "two proposals: the first shows its source quote, 82 percent model confidence labelled uncalibrated and its unresolved item; the second shows no confidence estimate",
+      "file": "runs/tablet-834x1112/01-proposals-keep-quote-and-uncertainty.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 85753,
+      "sha256": "64b0413a198c4c9c1c25641f06119eebe0fb21719b6b5c2ab71876b668142fa8"
+    },
+    {
+      "kind": "proposal 1: the overlay sits on its quoted text on the original page at the proposal's own region",
+      "file": "runs/tablet-834x1112/02-region-1-on-the-source-page.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 85680,
+      "sha256": "4b2c1a417a9d5ed9238aa03c5eec26e2598f0d33a67ab1c6cd3f4ecb5a1a12b2"
+    },
+    {
+      "kind": "proposal 2: the overlay sits on its quoted text on the original page at the proposal's own region",
+      "file": "runs/tablet-834x1112/03-region-2-on-the-source-page.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 85412,
+      "sha256": "eb1a8c4e5969d3e293fd4ef54429dfe388ae3f06fc8cc50b6f43e76dc382cf96"
+    },
+    {
+      "kind": "after a reload the saved proposal still shows its region on the original page",
+      "file": "runs/tablet-834x1112/04-after-reload-region-still-shown.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 85680,
+      "sha256": "4b2c1a417a9d5ed9238aa03c5eec26e2598f0d33a67ab1c6cd3f4ecb5a1a12b2"
+    }
+  ],
+  "browserErrors": [],
+  "result": "PASS",
+  "source": {
+    "commit": "db7710f9251a9291e53c116d15822cf314bf24b3",
+    "subject": "chore(proof): add X-14 to the pricing row tools",
+    "changes": ""
+  },
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "fixture": {
+    "path": "generated at run time",
+    "sha256": "f753e8d865c419c4c150b251994a19518187f1360374d5ea76dd0148284fe816",
+    "synthetic": true,
+    "boxes": [
+      {
+        "x": 0.1,
+        "y": 0.15,
+        "width": 0.3,
+        "height": 0.08
+      },
+      {
+        "x": 0.5,
+        "y": 0.4,
+        "width": 0.2,
+        "height": 0.1
+      }
+    ]
+  },
+  "regions": [
+    {
+      "viewport": "desktop-1280x800",
+      "proposal": 1,
+      "expected": {
+        "x": 0.1,
+        "y": 0.15,
+        "width": 0.3,
+        "height": 0.08
+      },
+      "measuredFractions": {
+        "x": 0.1003,
+        "y": 0.15,
+        "width": 0.3,
+        "height": 0.08
+      }
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "proposal": 2,
+      "expected": {
+        "x": 0.5,
+        "y": 0.4,
+        "width": 0.2,
+        "height": 0.1
+      },
+      "measuredFractions": {
+        "x": 0.5004,
+        "y": 0.4,
+        "width": 0.2,
+        "height": 0.1
+      }
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "proposal": 1,
+      "expected": {
+        "x": 0.1,
+        "y": 0.15,
+        "width": 0.3,
+        "height": 0.08
+      },
+      "measuredFractions": {
+        "x": 0.0984,
+        "y": 0.1502,
+        "width": 0.3003,
+        "height": 0.08
+      }
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "proposal": 2,
+      "expected": {
+        "x": 0.5,
+        "y": 0.4,
+        "width": 0.2,
+        "height": 0.1
+      },
+      "measuredFractions": {
+        "x": 0.499,
+        "y": 0.4005,
+        "width": 0.2002,
+        "height": 0.1001
+      }
+    }
+  ],
+  "finishedAt": "2026-10-22T05:40:34.933Z"
+}
