@@ -31,7 +31,7 @@ for (const id of only) {
     row.state === "verified"
       ? "The executed evidence below covers that acceptance text as stated, with the limits listed at the end; the row is ticked."
       : "The executed evidence below covers only part of what the acceptance text implies; the row stays partial and is NOT ticked. The remaining boundary is stated under Limits.", "",
-    "Acceptance and limits side by side:", "", `- Acceptance: "${row.acceptance}"`, ...row.limits.map(limit => "- Limit: " + limit), "");
+    "Acceptance and limits side by side:", "", `- Acceptance: "${row.acceptance}"`, ...(row.reading ? ["- My reading of it: " + row.reading] : []), ...row.limits.map(limit => "- Limit: " + limit), "");
   lines.push("## What changed", "", row.summary, "", "Files:", "", bullets(row.changed), "");
   lines.push("## Unit and build gates", "");
   for (const suite of row.suites) {
