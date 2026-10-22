@@ -3,7 +3,7 @@
 // The generator tools in ./tools read this file; nothing here is a claim beyond those packages.
 const PKG = (name) => "proof/growth/2026-10-22-" + name;
 
-export const ROW_ORDER = ["E-05", "E-06", "E-04", "E-08", "E-09", "E-10", "E-12", "E-13", "E-07", "B-03", "B-08", "B-14", "B-02", "E-14", "E-15", "E-11", "E-01", "E-02", "X-12", "X-10"];
+export const ROW_ORDER = ["E-05", "E-06", "E-04", "E-08", "E-09", "E-10", "E-12", "E-13", "E-07", "B-03", "B-08", "B-14", "B-02", "E-14", "E-15", "E-11", "E-01", "E-02", "X-12", "X-10", "X-13"];
 
 export const rows = {
   "E-05": {
@@ -434,6 +434,29 @@ export const rows = {
       "Only the common spellings are detected (plain, URL-encoded, hex, base64, JSON-escaped, reversed, case-changed). A hostile upstream that splits, hashes or otherwise transforms the key is not detected.",
       "The provider itself is handed the key in the Authorization header, as any API client does; this boundary protects the browser and logs, not the provider relationship.",
       "Unapproved external mutation is covered by the permission gate and the X-12 review proof, not re-proved here.",
+      "Verified in the live development browser at desktop 1280x800 and tablet 834x1112 only: no production-built or native acceptance is claimed, and Jev review is pending.",
+    ],
+  },
+  "X-13": {
+    title: "Automation provenance", state: "verified", pkg: PKG("x13-automation-provenance"), harness: "x13-automation-provenance",
+    acceptance: "Prompt/input version, tool and accepted changes are traceable.",
+    priorState: "partial",
+    summary: "The register's boundary was that the prompt or manual version in force was not recorded alongside the accepted changes. The task record now carries the SHA-256 and size of the exact operating manual text the model was given, the work-packet policy, the workflow contract version and the provider, captured when the task starts, and the same manual hash is written into the intake event and into every tool intent and tool result of the hash-chained journal. The Work packet panel shows it (Instructions in force: operating manual, policy, workflow, provider). Records saved before this change still open and say the instructions were not recorded. Through the real chat box at 1280x800 and 834x1112, a deterministic provider fixture has the assistant read the design and draw one wall after the person allows it. The exported task record (a real click on Export task record) shows the recorded hash equals an independently computed SHA-256 of the manual text the app serves, the intake and all five tool intents and five tool results name it, the draw intent holds exactly the proposed wall and the saved design holds exactly that wall, the draw result carries the design revision it produced, the answering model is recorded, intent precedes result, and the journal's hash chain verifies with a chain check written independently in the harness. Changing a recorded instruction hash in the exported copy breaks the chain.",
+    changed: [
+      "`src/studio/assistant/provenance.ts` (new): the instruction-provenance record and its SHA-256 of the manual text.",
+      "`src/studio/assistant/workPacket.ts`: an optional strict `provenance` on the task record so earlier records still parse.",
+      "`src/studio/assistant/workPacketRuntime.ts`: captures the provenance at intake and writes the manual hash into the intake, every tool intent and every tool result.",
+      "`src/studio/assistant/WorkPacketPanel.tsx`: shows the instructions in force on the task record.",
+    ],
+    code: ["src/studio/assistant/provenance.ts", "src/studio/assistant/provenance.test.ts", "src/studio/assistant/workPacket.ts", "src/studio/assistant/workPacketRuntime.ts", "src/studio/assistant/WorkPacketPanel.tsx", "proof/growth/2026-10-22-x-assistant-fixture/fixture.mjs"],
+    suites: [{ name: "provenance and work packet", log: "tests/provenance-suite.log", note: "provenance.test.ts and workPacket.test.ts" }],
+    red: ["The provenance unit tests fail without the change and the browser harness failed on the code before it: the task record had no instructions line (tests/red-on-old-code.json)."],
+    browser: ["At 1280x800 and 834x1112 an accepted wall is drawn through the real permission prompt; the Work packet panel names the manual hash fc69a8b3f4a5... with policy xray.internal-draft/1, workflow xray.workflow/1 and provider minimax; the exported task record's provenance equals the independent SHA-256 of the served manual, the intake, five tool intents and five tool results name it, the draw intent and the saved wall match exactly, the design revision is in the receipt, the answering model is recorded and the hash chain verifies; a tampered copy fails the chain check."],
+    limits: [
+      "The record names the manual by SHA-256 and size, not by storing its text: the text for an older hash is recovered from source control, not from the task record.",
+      "The tool declarations offered on each request are not hashed into the record; the tools used are named on each intent.",
+      "The model is a deterministic provider fixture, not a live model, so the model identity shown is the fixture's; the app records whatever model name the provider reply carries.",
+      "Task records saved before this change carry no instruction record and say so.",
       "Verified in the live development browser at desktop 1280x800 and tablet 834x1112 only: no production-built or native acceptance is claimed, and Jev review is pending.",
     ],
   },

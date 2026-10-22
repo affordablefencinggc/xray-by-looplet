@@ -38,6 +38,7 @@ const SUITES = {
   "tests/migration-audit-suite.log": ["src/studio/persistence/migrationAudit.test.ts", "src/studio/persistence.test.ts"],
   "tests/save-feedback-suite.log": ["src/studio/pricing/priceBookSaveFeedback.test.ts", "src/studio/pricing/priceBooks.test.ts", "src/studio/pricing/priceBookRevision.test.ts"],
   "tests/cost-control-suite.log": ["src/studio/pricing/costControl.test.ts", "src/studio/pricing/priceBooks.test.ts"],
+  "tests/provenance-suite.log": ["src/studio/assistant/provenance.test.ts", "src/studio/assistant/workPacket.test.ts"],
   "tests/secret-boundary-suite.log": ["src/lib/secretBoundary.test.ts", "src/lib/minimaxAi.server.test.ts", "src/lib/assistantAi.server.test.ts", "src/lib/pricingResearch.server.test.ts", "src/lib/architectAi.server.test.ts", "src/lib/materialAi.server.test.ts"],
   "tests/permission-suite.log": ["src/studio/assistant/permissions.test.ts", "src/studio/assistantRailBounds.test.ts"],
   "tests/workbook-import-suite.log": ["src/studio/pricing/priceWorkbook.test.ts", "src/studio/pricing/priceBooks.test.ts"],
