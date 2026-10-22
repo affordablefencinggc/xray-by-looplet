@@ -3,7 +3,7 @@
 // The generator tools in ./tools read this file; nothing here is a claim beyond those packages.
 const PKG = (name) => "proof/growth/2026-10-22-" + name;
 
-export const ROW_ORDER = ["E-05", "E-06", "E-04", "E-08", "E-09", "E-10", "E-12", "E-13", "E-07", "B-03", "B-08", "B-14", "B-02", "E-14", "E-15", "E-11", "E-01", "E-02", "X-12", "X-10", "X-13", "X-11"];
+export const ROW_ORDER = ["E-05", "E-06", "E-04", "E-08", "E-09", "E-10", "E-12", "E-13", "E-07", "B-03", "B-08", "B-14", "B-02", "E-14", "E-15", "E-11", "E-01", "E-02", "X-12", "X-10", "X-13", "X-11", "X-14"];
 
 export const rows = {
   "E-05": {
@@ -480,6 +480,28 @@ export const rows = {
       "The provider reports one total per response, so cost uses a single blended rate per million tokens; it does not separate input and output prices.",
       "Cost needs a rate the operator types; the app never assumes a price, so nothing is shown without one. There is no monetary spending cap, only token and context limits.",
       "The model is a deterministic provider fixture, so the token numbers are the fixture's.",
+      "Verified in the live development browser at desktop 1280x800 and tablet 834x1112 only: no production-built or native acceptance is claimed, and Jev review is pending.",
+    ],
+  },
+  "X-14": {
+    title: "Integration health and retries", state: "partial", pkg: PKG("x14-integration-health"), harness: "x14-integration-health",
+    acceptance: "Unavailable service is visible and retry does not duplicate work.",
+    priorState: "partial",
+    summary: "A fresh review through the browser found a real way for a retry to duplicate work. The duplicate-call guard only knew the call IDs inside the request it was about to send, but the provider request carries just a short summary of earlier messages, so the call IDs of an earlier exchange were never in it. When the provider failed right after a wall was drawn and the person retried, a provider that replayed the same tool call drew a second wall. The chat now passes the call IDs of its full saved history to the conversation, and a replay is refused with a visible 'Duplicate tool call ID; not executed' receipt. In the browser at 1280x800 and 834x1112 a deterministic provider fixture shows: an unavailable provider is reported in the connection details ('Connection needed', 'Provider status is unavailable. Refresh connection details to try again.') and Refresh connection recovers it without a reload; a failed request is shown in the chat after exactly one provider request, with no hidden retry; a wall drawn after the person allowed it, then a provider failure (HTTP 502), then a retry in which the provider replays the same call, leaves exactly one wall with no second permission prompt and the replay refused. The same harness failed on the previous code with two walls (tests/red-on-old-code.json). The floating panel default is now 520px tall: at 400px about 50px was left for the conversation, so a reply or a failure could not be read.",
+    changed: [
+      "`src/studio/assistant/conversation.ts`: `callIdsIn` and a `knownCallIds` option so IDs executed in earlier messages are never replayed.",
+      "`src/studio/assistant/useAssistantChat.ts`: passes the call IDs of the full saved history.",
+      "`src/studio/assistant/panelGeometry.ts`: the floating panel default height is 520px.",
+    ],
+    code: ["src/studio/assistant/conversation.ts", "src/studio/assistant/conversation.test.ts", "src/studio/assistant/useAssistantChat.ts", "src/studio/assistant/panelGeometry.ts", "src/studio/assistant/panelGeometry.test.ts", "proof/growth/2026-10-22-x-assistant-fixture/fixture.mjs"],
+    suites: [{ name: "conversation and panel geometry", log: "tests/conversation-suite.log", note: "conversation.test.ts and panelGeometry.test.ts" }],
+    red: ["The replay unit test and the browser harness both failed on the previous code (the retried exchange drew a second wall: tests/red-on-old-code.json)."],
+    browser: ["At 1280x800 and 834x1112: the provider down shows 'Connection needed' and the unavailable message, Refresh connection recovers it; a failed request is shown after exactly one provider request; a drawn wall, a provider failure and a retry whose provider replays the same call leave one wall, no second prompt, and the model receives the 'Duplicate tool call ID' receipt."],
+    limits: [
+      "Partial: there is still no automatic retry policy. Recovery is a person re-sending or refreshing the connection; the proof is that a failure is visible, makes one request and a manual retry cannot replay an executed call.",
+      "The guard is by call identity. A provider that repeats the same action under a new call ID is not detected by it; such an edit still needs a current design revision and the permission prompt.",
+      "The pricing-research route's single-flight refusal is unchanged and not re-proved here.",
+      "The model is a deterministic provider fixture, not a live model.",
       "Verified in the live development browser at desktop 1280x800 and tablet 834x1112 only: no production-built or native acceptance is claimed, and Jev review is pending.",
     ],
   },
