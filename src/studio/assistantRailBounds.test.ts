@@ -118,7 +118,7 @@ describe("SC-19 assistant rail containment", () => {
     );
     assert.match(
       workspaceRails,
-      /root\.style\.setProperty\(ASSISTANT_SEAM_VAR, `max\(0px, calc\(100vw - \$\{widths\.right\}px\)\)`\);/,
+      /root\.style\.setProperty\(ASSISTANT_SEAM_VAR, `max\(0px, calc\(100vw - \$\{fitted\.right\}px\)\)`\);/,
       "a nested-layout transition must replace the prior seam with a safe fallback before it re-measures",
     );
   });

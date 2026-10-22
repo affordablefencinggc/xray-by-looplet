@@ -34,3 +34,16 @@ export function readRailWidths(raw: string | null): RailWidths {
     return { ...DEFAULT_RAILS };
   }
 }
+/**
+ * The widths to draw at this viewport. Saved widths come from whatever monitor they were set on: a layout saved at 1920 px (left 440,
+ * right 600) would leave a 240 px centre at 1280 px, too narrow to draw or read in. The saved values are kept as they are; this only
+ * narrows what is drawn so the centre keeps its 560 px (the width the plan toolbar needs), the right rail giving way first and then the left, never below their minimums.
+ */
+export const MIN_CENTRE = 560;
+export function fitRails(widths: RailWidths, viewport: number): RailWidths {
+  const available = viewport - MIN_CENTRE;
+  if (!Number.isFinite(available) || widths.left + widths.right <= available) return widths;
+  const right = Math.max(320, Math.min(widths.right, available - widths.left));
+  const left = Math.max(200, Math.min(widths.left, available - right));
+  return { left: Math.round(left), right: Math.round(right) };
+}

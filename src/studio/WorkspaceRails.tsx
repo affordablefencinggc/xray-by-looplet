@@ -9,6 +9,7 @@ import {
   RAIL_WIDTHS_CHANGED_EVENT,
   CLOSE_SETTINGS_EVENT,
   DEFAULT_RAILS,
+  fitRails,
   RAIL_LAYOUT_KEY,
   railWidth,
   readRailWidths,
@@ -92,6 +93,14 @@ const ASSISTANT_SEAM_VAR = "--assistant-seam-left";
 export function WorkspaceRails({ children, pane }: { children: ReactNode; pane: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const [widths, setWidths] = useState<RailWidths>(DEFAULT_RAILS);
+  const [viewportWidth, setViewportWidth] = useState(() => (typeof innerWidth === "number" ? innerWidth : 1280));
+  useEffect(() => {
+    const onResize = () => setViewportWidth(innerWidth);
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
+  // What is drawn: the saved widths narrowed to leave the centre usable at this viewport. The saved values themselves are not changed.
+  const fitted = fitRails(widths, viewportWidth);
   const [ready, setReady] = useState(false);
   const [canvasFocus, setCanvasFocus] = useState(false);
   useEffect(() => {
@@ -230,7 +239,7 @@ export function WorkspaceRails({ children, pane }: { children: ReactNode; pane: 
     // Keep the stored column width while the column is hidden or awaiting measurement.
     const right = currentRects.find((r) => r.side === "right" && !r.collapsed);
     if (right && right.left > 0) root.style.setProperty(ASSISTANT_SEAM_VAR, `${Math.round(right.left + 2)}px`);
-    else root.style.setProperty(ASSISTANT_SEAM_VAR, `max(0px, calc(100vw - ${widths.right}px))`);
+    else root.style.setProperty(ASSISTANT_SEAM_VAR, `max(0px, calc(100vw - ${fitted.right}px))`);
     const layout = ref.current?.querySelector<HTMLElement>(".studio-layout")?.getBoundingClientRect();
     root.style.setProperty("--assistant-column-top", `${Math.max(0, layout?.top ?? right?.top ?? 90)}px`);
     root.style.setProperty("--assistant-column-bottom", `${Math.max(0, innerHeight - (layout?.bottom ?? innerHeight))}px`);
@@ -240,7 +249,7 @@ export function WorkspaceRails({ children, pane }: { children: ReactNode; pane: 
       root.style.removeProperty("--assistant-column-top");
       root.style.removeProperty("--assistant-column-bottom");
     };
-  }, [pane, currentRects, widths.right]);
+  }, [pane, currentRects, fitted.right]);
   // [SC-19 seam] end
   useEffect(() => {
     let frame = 0;
@@ -252,7 +261,7 @@ export function WorkspaceRails({ children, pane }: { children: ReactNode; pane: 
       // same microtask with the safe current-width fallback while measurement waits
       // for the incoming layout. This prevents a stale mid-workspace seam flash.
       const root = document.documentElement;
-      root.style.setProperty(ASSISTANT_SEAM_VAR, `max(0px, calc(100vw - ${widths.right}px))`);
+      root.style.setProperty(ASSISTANT_SEAM_VAR, `max(0px, calc(100vw - ${fitted.right}px))`);
       root.style.setProperty("--assistant-column-top", "0px");
       root.style.setProperty("--assistant-column-bottom", "0px");
       setRailScope((current) => (current === next ? current : next));
@@ -289,7 +298,7 @@ export function WorkspaceRails({ children, pane }: { children: ReactNode; pane: 
         if (innerWidth > 940 && needsSyntheticRightControl({ rail: railMode, rightCollapsed, assistantOpen }) && !next.some(r => r.side === "right")) {
           const layout=ref.current?.querySelector('.studio-layout')?.getBoundingClientRect();
           const top=Math.max(0,layout?.top??90),bottom=Math.min(innerHeight,layout?.bottom??innerHeight);
-          next.push({side:'right',left:rightCollapsed?innerWidth-10:innerWidth-widths.right-2,top,height:Math.max(0,bottom-top),collapsed:rightCollapsed});
+          next.push({side:'right',left:rightCollapsed?innerWidth-10:innerWidth-fitted.right-2,top,height:Math.max(0,bottom-top),collapsed:rightCollapsed});
         }
         setRects((old) => (JSON.stringify(old) === JSON.stringify(next) ? old : next));
         setMeasuredPane((current) => (current === pane ? current : pane));
@@ -321,7 +330,7 @@ export function WorkspaceRails({ children, pane }: { children: ReactNode; pane: 
       window.removeEventListener("scroll", remeasureScope, true);
       cancelAnimationFrame(frame);
     };
-  }, [pane, widths, leftCollapsed, rightCollapsed, assistantOpen, railMode]);
+  }, [pane, fitted, leftCollapsed, rightCollapsed, assistantOpen, railMode]);
   const change = (side: keyof RailWidths, value: number) =>
     setWidths((v) => ({
       ...v,
@@ -332,7 +341,7 @@ export function WorkspaceRails({ children, pane }: { children: ReactNode; pane: 
     e.preventDefault();
     e.currentTarget.setPointerCapture(e.pointerId);
     suppressClick.current = false;
-    drag.current = { side, x: e.clientX, width: widths[side], collapsed: collapsed[side], moved: false };
+    drag.current = { side, x: e.clientX, width: fitted[side], collapsed: collapsed[side], moved: false };
   };
   const pointerMove = (e: PointerEvent<HTMLElement>) => {
     const start = drag.current;
@@ -373,10 +382,10 @@ export function WorkspaceRails({ children, pane }: { children: ReactNode; pane: 
       data-canvas-focus={canvasFocus}
       style={
         {
-          "--left-menu-width": `${widths.left}px`,
-          "--right-menu-width": `${widths.right}px`,
-          "--left-menu-track": leftCollapsed ? "0px" : `${widths.left}px`,
-          "--right-menu-track": rightCollapsed ? "0px" : `${widths.right}px`,
+          "--left-menu-width": `${fitted.left}px`,
+          "--right-menu-width": `${fitted.right}px`,
+          "--left-menu-track": leftCollapsed ? "0px" : `${fitted.left}px`,
+          "--right-menu-track": rightCollapsed ? "0px" : `${fitted.right}px`,
           "--canvas-focus-top": `${currentRects.find(r => r.side === "right")?.top ?? 90}px`,
         } as CSSProperties
       }
@@ -395,7 +404,7 @@ export function WorkspaceRails({ children, pane }: { children: ReactNode; pane: 
           aria-orientation="vertical"
           aria-valuemin={r.side === "left" ? 200 : 320}
           aria-valuemax={r.side === "left" ? 440 : 1000}
-          aria-valuenow={widths[r.side]}
+          aria-valuenow={fitted[r.side]}
           className="rail-resizer"
           title="Drag to resize · arrow keys adjust · double-click resets"
           style={{ left: r.left, top: r.top, height: r.height }}
@@ -409,7 +418,7 @@ export function WorkspaceRails({ children, pane }: { children: ReactNode; pane: 
                 r.side,
                 e.key === "Home"
                   ? DEFAULT_RAILS[r.side]
-                  : widths[r.side] +
+                  : fitted[r.side] +
                       (e.key === "ArrowRight" ? 20 : -20) * (r.side === "left" ? 1 : -1),
               );
             }
