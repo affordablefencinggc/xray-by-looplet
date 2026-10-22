@@ -1,0 +1,132 @@
+{
+  "schema": "xray.u08.cancel-and-progress/v1",
+  "baseUrl": "http://127.0.0.1:8080/",
+  "startedAt": "2026-10-22T11:15:23.712Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "browserErrors": []
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "AI layout: the button says Generating and validating and a Cancel button is shown",
+      "file": "runs/desktop-1280x800/01-ai-layout-working.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 71929,
+      "sha256": "d15eb8c6a18b44bed804b9f4b1c1d4ffad2f962cca546b8268c91a3172196ea9"
+    },
+    {
+      "kind": "AI layout cancelled: plain message, Generate is available again, design unchanged",
+      "file": "runs/desktop-1280x800/02-ai-layout-cancelled.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 67532,
+      "sha256": "a03e6abd752f9e974c2d34026de1a7138f6420a5123a907adf8348e533cada2a"
+    },
+    {
+      "kind": "Live assistant: the Send button becomes Stop while a reply is pending",
+      "file": "runs/desktop-1280x800/03-assistant-working.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 130860,
+      "sha256": "b471c574707bddd7280f0e7f9e17cbe5a05804855b2f514fe0d26a250ddaf784"
+    },
+    {
+      "kind": "Live assistant stopped: the message says completed actions remain; no late reply",
+      "file": "runs/desktop-1280x800/04-assistant-stopped.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 135321,
+      "sha256": "e58fcd2ebdfc63b2a7a9451260d5d6af739c80c004e74a8a851ce0e874cfd269"
+    },
+    {
+      "kind": "AI layout: the button says Generating and validating and a Cancel button is shown",
+      "file": "runs/tablet-834x1112/01-ai-layout-working.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 93580,
+      "sha256": "85a53dc9492026df28fe6906ce596d7071e5ebfab0d653a2f833797a0d481ae3"
+    },
+    {
+      "kind": "AI layout cancelled: plain message, Generate is available again, design unchanged",
+      "file": "runs/tablet-834x1112/02-ai-layout-cancelled.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 95525,
+      "sha256": "2806190336300958d654d54ea8e7c598ff1daab73c7db406ba41402edd104897"
+    },
+    {
+      "kind": "Live assistant: the Send button becomes Stop while a reply is pending",
+      "file": "runs/tablet-834x1112/03-assistant-working.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 160251,
+      "sha256": "6d8cee1c582e9bb5f61655574f70d0399620380a3a39eb5ebabb42c6dbbfb3d6"
+    },
+    {
+      "kind": "Live assistant stopped: the message says completed actions remain; no late reply",
+      "file": "runs/tablet-834x1112/04-assistant-stopped.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 160306,
+      "sha256": "b6136d4064d44b31aa0672764397c0cd1c5061a55f5ad94ea93d927824f48b9a"
+    }
+  ],
+  "browserErrors": [],
+  "result": "PASS",
+  "source": {
+    "commit": "b6506ca71d876076238f6ae4b1e0dc34ff7ee4c0",
+    "subject": "fix(ai-layout): Cancel says the layout request was cancelled and the design is unchanged, not 'signal is aborted without reason'",
+    "changes": ""
+  },
+  "checks": [
+    {
+      "viewport": "desktop-1280x800",
+      "found": {
+        "AI layout": "busy status + Cancel; cancel message in words; design byte-identical; late reply discarded",
+        "Live assistant": "Stop button while pending; stopped message; late reply discarded; Send back"
+      }
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "found": {
+        "AI layout": "busy status + Cancel; cancel message in words; design byte-identical; late reply discarded",
+        "Live assistant": "Stop button while pending; stopped message; late reply discarded; Send back"
+      }
+    }
+  ],
+  "finishedAt": "2026-10-22T11:16:18.135Z"
+}
