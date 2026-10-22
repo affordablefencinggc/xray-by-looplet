@@ -208,6 +208,30 @@ async function runOne(spec) {
   const inst1 = await addRow("Add instrument", "Instrument 1");
   await fill(inst1.getByLabel("Instrument", { exact: true }), "I1");
   await fill(inst1.getByLabel("Calibration due (YYYY-MM-DD)", { exact: true }), "2026-10-19");
+  // 9. Solar, battery and charging: 14 modules at 45 V is 630 V against a 600 V inverter limit; a 13.5 kWh battery
+  //    at 0.9 usable; two 7.4 kW chargers at 0.5 simultaneity (7.4 kW) against a 6 kW supply.
+  const inverter1 = await addRow("Add inverter", "Inverter 1");
+  await fill(inverter1.getByLabel("Inverter", { exact: true }), "INV1");
+  await operand(inverter1, "Maximum DC voltage (V)", "600", "QA synthetic inverter data sheet");
+  await operand(inverter1, "Maximum DC power (kW)", "6.6", "QA synthetic inverter data sheet");
+  await operand(inverter1, "AC rating (kW)", "5", "QA synthetic inverter data sheet");
+  const string1 = await addRow("Add string", "String 1");
+  await fill(string1.getByLabel("String", { exact: true }), "S1");
+  await fill(string1.getByLabel("Connected to inverter", { exact: true }), "INV1");
+  await fill(string1.getByLabel("Modules in series", { exact: true }), "14");
+  await operand(string1, "Module power (W)", "400", "QA synthetic module data sheet");
+  await operand(string1, "Module voltage at the coldest temperature (V)", "45", "QA synthetic design basis");
+  const battery1 = await addRow("Add battery", "Battery 1");
+  await fill(battery1.getByLabel("Battery", { exact: true }), "B1");
+  await operand(battery1, "Nominal capacity (kWh)", "13.5", "QA synthetic battery data sheet");
+  await operand(battery1, "Usable fraction (0 to 1)", "0.9", "QA synthetic battery data sheet");
+  for (const [index, id] of [[1, "EV1"], [2, "EV2"]]) {
+    const charger = await addRow("Add EV charger", `EV charger ${index}`);
+    await fill(charger.getByLabel("Charger", { exact: true }), id);
+    await operand(charger, "Charger rating (kW)", "7.4", "QA synthetic charger data sheet");
+  }
+  await operand(form, "Supply available to the chargers (kW, optional)", "6", "QA synthetic supply study");
+  await operand(form, "Share of charger rating running at once (0 to 1, optional)", "0.5", "QA synthetic design basis");
   await shot("02-filled-worksheet.png", "the first voltage drop run with its values and source references entered, not yet calculated", run1);
 
   await calculate();
@@ -256,7 +280,17 @@ async function runOne(spec) {
   assert.match(th, /is not a certificate/, `handover says what it is not in: ${th}`);
   assert.ok(!/result-fails-limit|instrument-calibration|required-test-has|\{/.test(th), "no raw issue kind or JSON in the handover result");
   check("handover-incomplete-in-words", { summary: "0 of 2 required tests", reasons: "0.5 not at least 1; instrument due 2026-10-19 before the 2026-10-20 test; loop test has no result" });
-  await shot("03f-handover.png", "test records: the handover is not complete, with each reason in a sentence", form.locator("[data-electrical-section=\"test-handover\"]"));
+  const en = await sectionText("energy-system");
+  assert.match(en, /INV1 5\.6 1\.12/, `energy inverter table in: ${en}`);
+  assert.match(en, /String S1: 630 V at the coldest temperature is above the inverter maximum of 600 V\./, `energy string voltage in: ${en}`);
+  assert.match(en, /Usable battery energy: B1 12\.15 kWh\./, `energy battery in: ${en}`);
+  assert.match(en, /Chargers: 14\.8 kW rated in total\. Load at your simultaneity: 7\.4 kW\./, `energy charger load in: ${en}`);
+  assert.match(en, /The chargers need 7\.4 kW at your simultaneity, above the supply of 6 kW\./, `energy charger supply in: ${en}`);
+  assert.match(en, /shown, not judged/, `energy says the ratio is not judged in: ${en}`);
+  assert.ok(!/string-voltage-above|charger-load-above|\{/.test(en), "no raw issue kind or JSON in the energy result");
+  check("energy-system-disagreements-in-words", { string: "630 V above the 600 V limit", ratio: "1.12 shown not judged", battery: "12.15 kWh usable", chargers: "7.4 kW load above the 6 kW supply" });
+  await shot("03g-energy.png", "solar, battery and charging: a string over the inverter voltage limit, usable battery energy, and charger load above the supply", form.locator("[data-electrical-section=\"energy-system\"]"));
+  await shot("03f-handover.png","test records: the handover is not complete, with each reason in a sentence", form.locator("[data-electrical-section=\"test-handover\"]"));
   await shot("03e-earthing.png","earthing: a conductor below the minimum, an electrode above its limit, and bond names that do not match, in sentences", form.locator("[data-electrical-section=\"earthing\"]"));
   await shot("03d-protection.png","protection: three disagreements between the figures entered, in plain sentences, and what the check is not", form.locator("[data-electrical-section=\"protection\"]"));
   await shot("03c-lighting.png","lighting: one room meets its target, one is Unknown for a missing factor, one falls short", form.locator("[data-electrical-section=\"lighting\"]"));
@@ -301,6 +335,8 @@ async function runOne(spec) {
   assert.equal(await section("Electrode 1").getByLabel("Limit (ohm)", { exact: true }).inputValue(), "10");
   assert.equal(await section("Required test 2").getByLabel("Result must be", { exact: true }).inputValue(), "at-most");
   assert.equal(await section("Instrument 1").getByLabel("Calibration due (YYYY-MM-DD)", { exact: true }).inputValue(), "2026-10-19");
+  assert.equal(await section("String 1").getByLabel("Modules in series", { exact: true }).inputValue(), "14");
+  assert.equal(await form.getByLabel("Share of charger rating running at once (0 to 1, optional)", { exact: true }).inputValue(), "0.5");
   check("draft-survives-reload", { restored: "circuits, route lengths, the blank diversity factor, ways, the fixture type, the room with a blank utilisation factor" });
   await shot("05-after-reload.png", "the same worksheet after a reload", form);
   await context.close();

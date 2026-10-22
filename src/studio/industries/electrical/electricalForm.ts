@@ -6,6 +6,7 @@ import { checkLightingDraft } from "./lightingCheck.ts";
 import { checkProtectionDraft } from "./protectionCheck.ts";
 import { checkEarthingDraft } from "./earthingCheck.ts";
 import { checkTestHandover } from "./testHandover.ts";
+import { checkEnergySystemDraft } from "./energySystemCheck.ts";
 
 const text = z.string().max(1000);
 const numericText = z.string().max(80);
@@ -89,7 +90,20 @@ const testResultForm = z.object({
 }).strict();
 const testInstrumentForm = z.object({ instrumentId: text, calibrationDueOn: numericText }).strict();
 
-// The lighting, protection, earthing and test arrays default to empty so a draft saved before they existed still opens.
+const inverterForm = z.object({ inverterId: text, maxDcInputV: operandForm, maxDcInputKw: operandForm, acRatedKw: operandForm }).strict();
+const stringForm = z.object({
+  stringId: text,
+  inverterId: text,
+  modulesInSeries: numericText,
+  modulePowerW: operandForm,
+  /** Open-circuit voltage of one module at the coldest temperature you take the site to reach. Supplied, never derived. */
+  moduleVocAtColdestV: operandForm,
+}).strict();
+const batteryForm = z.object({ batteryId: text, nominalCapacityKwh: operandForm, usableFraction: operandForm }).strict();
+const chargerForm = z.object({ chargerId: text, ratedKw: operandForm }).strict();
+const blankOperand = () => ({ value: "", sourceReference: "" });
+
+// The lighting, protection, earthing, test and energy arrays default to empty so a draft saved before they existed still opens.
 export const electricalFormSchema = z.object({
   voltageRuns: z.array(voltageRunForm).max(200),
   loads: z.array(loadForm).max(500),
@@ -106,6 +120,12 @@ export const electricalFormSchema = z.object({
   testRequirements: z.array(testRequirementForm).max(1000).default([]),
   testResults: z.array(testResultForm).max(2000).default([]),
   testInstruments: z.array(testInstrumentForm).max(100).default([]),
+  energyInverters: z.array(inverterForm).max(100).default([]),
+  energyStrings: z.array(stringForm).max(500).default([]),
+  energyBatteries: z.array(batteryForm).max(100).default([]),
+  energyChargers: z.array(chargerForm).max(200).default([]),
+  chargerSupplyKw: operandForm.default(blankOperand),
+  chargerSimultaneity: operandForm.default(blankOperand),
   calculated: z.boolean(),
 }).strict();
 
@@ -124,6 +144,10 @@ export type ElectricalBondForm = ElectricalForm["requiredBonds"][number];
 export type ElectricalTestRequirementForm = ElectricalForm["testRequirements"][number];
 export type ElectricalTestResultForm = ElectricalForm["testResults"][number];
 export type ElectricalTestInstrumentForm = ElectricalForm["testInstruments"][number];
+export type ElectricalInverterForm = ElectricalForm["energyInverters"][number];
+export type ElectricalStringForm = ElectricalForm["energyStrings"][number];
+export type ElectricalBatteryForm = ElectricalForm["energyBatteries"][number];
+export type ElectricalChargerForm = ElectricalForm["energyChargers"][number];
 type OperandForm = z.infer<typeof operandForm>;
 
 const emptyOperand = (): OperandForm => ({ value: "", sourceReference: "" });
@@ -147,6 +171,10 @@ export const createEmptyElectricalBond = (): ElectricalBondForm => ({ name: "" }
 export const createEmptyElectricalTestRequirement = (): ElectricalTestRequirementForm => ({ circuitId: "", testType: "", direction: "at-least", limit: emptyOperand(), unit: "" });
 export const createEmptyElectricalTestResult = (): ElectricalTestResultForm => ({ resultId: "", circuitId: "", testType: "", measured: "", unit: "", testedOn: "", testedBy: "", instrumentId: "" });
 export const createEmptyElectricalTestInstrument = (): ElectricalTestInstrumentForm => ({ instrumentId: "", calibrationDueOn: "" });
+export const createEmptyElectricalInverter = (): ElectricalInverterForm => ({ inverterId: "", maxDcInputV: emptyOperand(), maxDcInputKw: emptyOperand(), acRatedKw: emptyOperand() });
+export const createEmptyElectricalString = (): ElectricalStringForm => ({ stringId: "", inverterId: "", modulesInSeries: "", modulePowerW: emptyOperand(), moduleVocAtColdestV: emptyOperand() });
+export const createEmptyElectricalBattery = (): ElectricalBatteryForm => ({ batteryId: "", nominalCapacityKwh: emptyOperand(), usableFraction: emptyOperand() });
+export const createEmptyElectricalCharger = (): ElectricalChargerForm => ({ chargerId: "", ratedKw: emptyOperand() });
 export const createEmptyElectricalForm = (): ElectricalForm => ({
   voltageRuns: [createEmptyElectricalVoltageRun()],
   loads: [],
@@ -163,6 +191,12 @@ export const createEmptyElectricalForm = (): ElectricalForm => ({
   testRequirements: [],
   testResults: [],
   testInstruments: [],
+  energyInverters: [],
+  energyStrings: [],
+  energyBatteries: [],
+  energyChargers: [],
+  chargerSupplyKw: emptyOperand(),
+  chargerSimultaneity: emptyOperand(),
   calculated: false,
 });
 
@@ -236,6 +270,23 @@ function dateFrom(value: string, label: string): string {
   return raw;
 }
 
+/** A whole number of 1 or more, used for modules in series. */
+function seriesCountFrom(value: string, label: string): number {
+  const raw = value.trim();
+  if (raw === "") throw Error(`${label}: enter a whole number of 1 or more.`);
+  if (!/^[0-9]+$/.test(raw)) throw Error(`${label}: enter a whole number, no decimals or signs.`);
+  const number = Number(raw);
+  if (!Number.isSafeInteger(number) || number < 1) throw Error(`${label}: enter a whole number of 1 or more.`);
+  return number;
+}
+
+/** A fraction between 0 and 1 (a usable share of battery capacity, a simultaneity). Zero is not accepted. */
+function fractionFrom(form: OperandForm, label: string): { value: number; sourceReference: string } {
+  const operand = operandFrom(form, label);
+  if (operand.value > 1) throw Error(`${label}: enter a value between 0 and 1.`);
+  return operand;
+}
+
 /** A count that may be zero (a room with no fixtures yet is a real answer). */
 function countFrom(value: string, label: string): number {
   const raw = value.trim();
@@ -279,6 +330,7 @@ export type ElectricalFormResult = {
   protection: ReturnType<typeof checkProtectionDraft> | null;
   earthing: ReturnType<typeof checkEarthingDraft> | null;
   testHandover: ReturnType<typeof checkTestHandover> | null;
+  energySystem: ReturnType<typeof checkEnergySystemDraft> | null;
 };
 
 /** Run every calculation the user has entered inputs for. A section with no entries is not calculated
@@ -323,6 +375,42 @@ export function calculateElectricalForm(form: unknown): ElectricalFormResult {
         instrumentId: requiredText(entry.instrumentId, `Instrument ${index + 1} id`),
         calibrationDueOn: dateFrom(entry.calibrationDueOn, `Instrument ${index + 1} calibration due date`),
       })),
+    });
+  };
+  const energyInverters = parsed.energyInverters.filter((entry) => !rowIsBlank([entry.inverterId, entry.maxDcInputV, entry.maxDcInputKw, entry.acRatedKw]));
+  const energyStrings = parsed.energyStrings.filter((entry) => !rowIsBlank([entry.stringId, entry.inverterId, entry.modulesInSeries, entry.modulePowerW, entry.moduleVocAtColdestV]));
+  const energyBatteries = parsed.energyBatteries.filter((entry) => !rowIsBlank([entry.batteryId, entry.nominalCapacityKwh, entry.usableFraction]));
+  const energyChargers = parsed.energyChargers.filter((entry) => !rowIsBlank([entry.chargerId, entry.ratedKw]));
+  const energySystem = (): ReturnType<typeof checkEnergySystemDraft> | null => {
+    const supply = optionalOperandFrom(parsed.chargerSupplyKw, "Charger supply");
+    const simultaneity = parsed.chargerSimultaneity.value.trim() === "" && parsed.chargerSimultaneity.sourceReference.trim() === "" ? undefined : fractionFrom(parsed.chargerSimultaneity, "Charger simultaneity");
+    if (energyInverters.length === 0 && energyStrings.length === 0 && energyBatteries.length === 0 && energyChargers.length === 0 && supply === undefined && simultaneity === undefined) return null;
+    if (energyInverters.length === 0 && (energyStrings.length > 0)) throw Error("Energy system: enter at least one inverter before listing strings.");
+    return checkEnergySystemDraft({
+      inverters: energyInverters.map((entry, index) => ({
+        inverterId: requiredText(entry.inverterId, `Inverter ${index + 1} id`),
+        maxDcInputV: operandFrom(entry.maxDcInputV, `Inverter ${index + 1} maximum DC voltage`),
+        maxDcInputKw: operandFrom(entry.maxDcInputKw, `Inverter ${index + 1} maximum DC power`),
+        acRatedKw: operandFrom(entry.acRatedKw, `Inverter ${index + 1} AC rating`),
+      })),
+      strings: energyStrings.map((entry, index) => ({
+        stringId: requiredText(entry.stringId, `String ${index + 1} id`),
+        inverterId: requiredText(entry.inverterId, `String ${index + 1} inverter`),
+        modulesInSeries: seriesCountFrom(entry.modulesInSeries, `String ${index + 1} modules in series`),
+        modulePowerW: operandFrom(entry.modulePowerW, `String ${index + 1} module power`),
+        moduleVocAtColdestV: operandFrom(entry.moduleVocAtColdestV, `String ${index + 1} module voltage at the coldest temperature`),
+      })),
+      batteries: energyBatteries.map((entry, index) => ({
+        batteryId: requiredText(entry.batteryId, `Battery ${index + 1} id`),
+        nominalCapacityKwh: operandFrom(entry.nominalCapacityKwh, `Battery ${index + 1} nominal capacity`),
+        usableFraction: fractionFrom(entry.usableFraction, `Battery ${index + 1} usable fraction`),
+      })),
+      chargers: energyChargers.map((entry, index) => ({
+        chargerId: requiredText(entry.chargerId, `Charger ${index + 1} id`),
+        ratedKw: operandFrom(entry.ratedKw, `Charger ${index + 1} rating`),
+      })),
+      ...(supply === undefined ? {} : { chargerSupplyKw: supply }),
+      ...(simultaneity === undefined ? {} : { chargerSimultaneity: simultaneity }),
     });
   };
   const earthingCircuits = parsed.earthingCircuits.filter((entry) => !rowIsBlank([entry.circuitId, entry.protectiveConductorMm2, entry.requiredMinimumMm2]));
@@ -438,6 +526,7 @@ export function calculateElectricalForm(form: unknown): ElectricalFormResult {
     protection: protection(),
     earthing: earthing(),
     testHandover: testHandover(),
+    energySystem: energySystem(),
   };
 }
 

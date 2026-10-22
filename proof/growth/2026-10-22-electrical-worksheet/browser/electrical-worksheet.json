@@ -1,12 +1,12 @@
 {
   "schema": "xray.electrical.worksheet/v1",
   "baseUrl": "http://127.0.0.1:8080/",
-  "startedAt": "2026-10-22T11:35:59.586Z",
+  "startedAt": "2026-10-22T11:57:41.479Z",
   "host": "Daniels",
   "node": "v24.19.0",
   "source": {
-    "commit": "52a0b71926435ce541fe3cbb302d81d64b191531",
-    "srcChanges": "M src/studio/industries/IndustryDraftWorkbench.tsx\n M src/studio/industries/electrical/ElectricalDraftPanel.tsx\n M src/studio/industries/electrical/ElectricalDraftResult.tsx\n M src/studio/industries/electrical/electricalForm.test.ts\n M src/studio/industries/electrical/electricalForm.ts\n M src/studio/industries/electrical/electricalIssueText.test.ts\n M src/studio/industries/electrical/electricalIssueText.ts\n?? src/studio/industries/electrical/electricalTestRecordsForm.test.ts"
+    "commit": "cfe2b57e1b717c737285790ad4f467e0a6b7cb4d",
+    "srcChanges": "M src/studio/industries/IndustryDraftWorkbench.tsx\n M src/studio/industries/electrical/ElectricalDraftPanel.tsx\n M src/studio/industries/electrical/ElectricalDraftResult.tsx\n M src/studio/industries/electrical/electricalForm.test.ts\n M src/studio/industries/electrical/electricalForm.ts\n M src/studio/industries/electrical/electricalIssueText.test.ts\n M src/studio/industries/electrical/electricalIssueText.ts\n?? src/studio/industries/electrical/electricalEnergyForm.test.ts"
   },
   "input": "Playwright locator clicks, which dispatch trusted mouse events at the control's position; no touch or tap events; an isolated on-disk persistent profile in installed Chrome.",
   "runs": [
@@ -71,6 +71,14 @@
           "reasons": "0.5 not at least 1; instrument due 2026-10-19 before the 2026-10-20 test; loop test has no result"
         },
         {
+          "id": "energy-system-disagreements-in-words",
+          "pass": true,
+          "string": "630 V above the 600 V limit",
+          "ratio": "1.12 shown not judged",
+          "battery": "12.15 kWh usable",
+          "chargers": "7.4 kW load above the 6 kW supply"
+        },
+        {
           "id": "result-disappears-on-edit",
           "pass": true
         },
@@ -93,8 +101,8 @@
             "width": 1280,
             "height": 800
           },
-          "bytes": 117577,
-          "sha256": "2c0602aae40c4e24762b010ff91f24b7c39add0a303a7e0dc6ab635dded5be24",
+          "bytes": 118586,
+          "sha256": "94712430c05d8691e1362e5d8193cfc7acbdf457a50f1ca8496008bf3d50fe52",
           "width": 1280,
           "height": 800
         },
@@ -105,8 +113,20 @@
             "width": 1280,
             "height": 800
           },
-          "bytes": 111874,
-          "sha256": "2aac6510916e635a636ae1c08328aaa442f2ad546afaedf5efafc53d06723726",
+          "bytes": 113119,
+          "sha256": "0a4d6375de833df6edd1a6822c4b3eb6992c5f35f53e703203f5247996962421",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/03g-energy.png",
+          "label": "solar, battery and charging: a string over the inverter voltage limit, usable battery energy, and charger load above the supply",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 135459,
+          "sha256": "6f3fe0071387f39eacbfbf0c5b48294d66529ccdc0234cd00e7f437ceb64ae20",
           "width": 1280,
           "height": 800
         },
@@ -117,8 +137,8 @@
             "width": 1280,
             "height": 800
           },
-          "bytes": 135435,
-          "sha256": "adaab334f3f43d5677e5a0c7a5f954596ebd978fcf24e64233436386f303c7fd",
+          "bytes": 147415,
+          "sha256": "afe68b17e50ab0100c2d5be9038f36486699765de501f85c11a548f307dd8de9",
           "width": 1280,
           "height": 800
         },
@@ -129,8 +149,8 @@
             "width": 1280,
             "height": 800
           },
-          "bytes": 147612,
-          "sha256": "7c94e7c8a10c5058fa899bf56df61898e64d82820315770fb51749358b879a3e",
+          "bytes": 156911,
+          "sha256": "88c53f5c37261b6eab9e752dd3eba19e09411145b6985ef08b10332fa2b94189",
           "width": 1280,
           "height": 800
         },
@@ -141,8 +161,8 @@
             "width": 1280,
             "height": 800
           },
-          "bytes": 164115,
-          "sha256": "cc3b69417e381304d2fe307df3c67c237b699dbaee563e896614bfc3abc3a8bf",
+          "bytes": 164849,
+          "sha256": "9e034b645809551c5799faea215ca371303900f2f73e65a7a2fe05b4a99cae7e",
           "width": 1280,
           "height": 800
         },
@@ -153,8 +173,8 @@
             "width": 1280,
             "height": 800
           },
-          "bytes": 150718,
-          "sha256": "3cb1922b216ea82b71f1872e8019599276e8c0619705aca801ea2d7fd09e64d6",
+          "bytes": 152096,
+          "sha256": "0c034272ade81d852191d1db8b2bd0a5dc278166b1d312cd4f90778dbf2340ce",
           "width": 1280,
           "height": 800
         },
@@ -165,8 +185,8 @@
             "width": 1280,
             "height": 800
           },
-          "bytes": 131941,
-          "sha256": "bb2926580cd56508f3d11a38f9ce4c041c757bd73f232de28b855fd9bf0828c9",
+          "bytes": 133188,
+          "sha256": "dc24b1f65fca7947d53895652bf9731f5117d19e6d682f23c608c9f0a903dde6",
           "width": 1280,
           "height": 800
         },
@@ -177,8 +197,8 @@
             "width": 1280,
             "height": 800
           },
-          "bytes": 138400,
-          "sha256": "5e6dc06f3666dd4107e30c5a34452cc1d6e5c3fcfc34c8911dc0a12e6ece5f94",
+          "bytes": 139681,
+          "sha256": "b3a8c0e33e8eda1cc01bbb7eaffaa00461c436756eb3b69f406ab030de436bb8",
           "width": 1280,
           "height": 800
         },
@@ -189,8 +209,8 @@
             "width": 1280,
             "height": 800
           },
-          "bytes": 106415,
-          "sha256": "d93ad7e7d3ae776995ba7cae4e0603fd676a06277fa11bd3da0793f27dd24daf",
+          "bytes": 115072,
+          "sha256": "da23586d8e315d394fc75a630dbbec8d0c3c9bb02efa131ba159dc366d0363bd",
           "width": 1280,
           "height": 800
         },
@@ -201,8 +221,8 @@
             "width": 1280,
             "height": 800
           },
-          "bytes": 123588,
-          "sha256": "fc36ab82b06f008f8e80349cce447b3cb1988d74f5a83fa3d5bd152b21a50c58",
+          "bytes": 124725,
+          "sha256": "1b061bafbb9f5ab1ded74b06b24cfa4027495ad59004d329c6533cfaf18760ed",
           "width": 1280,
           "height": 800
         }
@@ -269,6 +289,14 @@
           "reasons": "0.5 not at least 1; instrument due 2026-10-19 before the 2026-10-20 test; loop test has no result"
         },
         {
+          "id": "energy-system-disagreements-in-words",
+          "pass": true,
+          "string": "630 V above the 600 V limit",
+          "ratio": "1.12 shown not judged",
+          "battery": "12.15 kWh usable",
+          "chargers": "7.4 kW load above the 6 kW supply"
+        },
+        {
           "id": "result-disappears-on-edit",
           "pass": true
         },
@@ -309,14 +337,26 @@
           "height": 1112
         },
         {
+          "file": "runs/tablet-834x1112/03g-energy.png",
+          "label": "solar, battery and charging: a string over the inverter voltage limit, usable battery energy, and charger load above the supply",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 114601,
+          "sha256": "cf4d91ed3999fca11274fa4ac6e54eb63cf5a7c6a0afc9fa724fca7bf1731448",
+          "width": 834,
+          "height": 1112
+        },
+        {
           "file": "runs/tablet-834x1112/03f-handover.png",
           "label": "test records: the handover is not complete, with each reason in a sentence",
           "viewport": {
             "width": 834,
             "height": 1112
           },
-          "bytes": 110630,
-          "sha256": "4dc32f7fc34d8633cd28fb06a15582a27035d7d330a46715e3c1f06b8c895294",
+          "bytes": 119080,
+          "sha256": "710cb17bc789544b909ccfc256b974838185f09932647037805e0a7ccbcae3e0",
           "width": 834,
           "height": 1112
         },
@@ -327,8 +367,8 @@
             "width": 834,
             "height": 1112
           },
-          "bytes": 122773,
-          "sha256": "4b9ca49574b96adc03130f411632db13d35fae480dbc20bd1a42033314820f5f",
+          "bytes": 135345,
+          "sha256": "800e7cfd0cc8dcc268600bfa9eccea85fe0ba32f527cab17053e47087f44e9dd",
           "width": 834,
           "height": 1112
         },
@@ -339,8 +379,8 @@
             "width": 834,
             "height": 1112
           },
-          "bytes": 133303,
-          "sha256": "bf0fe6d9049a2ed2149ca76319adc589756d57dad7865153a2f1ac5a014e1259",
+          "bytes": 143155,
+          "sha256": "ece4a6483fdb338d82dde94f7e4ce4c9d166a4c54876920b541db5efdfc682ee",
           "width": 834,
           "height": 1112
         },
@@ -351,8 +391,8 @@
             "width": 834,
             "height": 1112
           },
-          "bytes": 136916,
-          "sha256": "2ec630af73607f2ef3e5d33487ff656f25791712af355ecd7242cb87a4cb7e54",
+          "bytes": 140017,
+          "sha256": "9f29917e7a8f9e5027882721043fd70a34b5cb1caae8c619ddf11de8180cb296",
           "width": 834,
           "height": 1112
         },
@@ -363,8 +403,8 @@
             "width": 834,
             "height": 1112
           },
-          "bytes": 99042,
-          "sha256": "acff522393a384dbf991f0f9d7e64f9e3182b268bf16b98bfe4656ba74151e40",
+          "bytes": 99044,
+          "sha256": "45e2440fb6e6272315d5edc64ec93c4308f80524680fb5ca8cfa9d1bdf27b125",
           "width": 834,
           "height": 1112
         },
@@ -375,8 +415,8 @@
             "width": 834,
             "height": 1112
           },
-          "bytes": 134122,
-          "sha256": "eb9adf4744270e022483ebf48b3beb1f0705fadc900d1ba2ae412508fc732a52",
+          "bytes": 134194,
+          "sha256": "f1941748476900acfebf0d931c7212ff69cc5663fe73a4ec4ea60e5ab25eeeda",
           "width": 834,
           "height": 1112
         },
@@ -387,8 +427,8 @@
             "width": 834,
             "height": 1112
           },
-          "bytes": 74189,
-          "sha256": "fce8e6d66128c5da8df3d54cd2abb3b556d3896e3e9de2f51d48b5b8cc31e0b7",
+          "bytes": 83472,
+          "sha256": "a66e18b62ebf9715a7fc272241a17a84a5eaac9f2a81adc430723952297f7f28",
           "width": 834,
           "height": 1112
         },
@@ -408,6 +448,6 @@
     }
   ],
   "browserErrors": [],
-  "finishedAt": "2026-10-22T11:37:08.540Z",
+  "finishedAt": "2026-10-22T11:59:02.917Z",
   "result": "PASS"
 }

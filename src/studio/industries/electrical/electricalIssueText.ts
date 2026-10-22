@@ -95,6 +95,24 @@ export function electricalIssueSentence(issue: Issue): string {
       return `Test result ${num(issue.resultId)} used instrument ${num(issue.instrumentId)}, which is not in the list of instruments.`;
     case "instrument-calibration-expired-at-test":
       return `Test result ${num(issue.resultId)}: instrument ${num(issue.instrumentId)} was due for calibration on ${num(issue.calibrationDueOn)}, before the test on ${num(issue.testedOn)}.`;
+    case "duplicate-inverter-id":
+      return `Inverter ${num(issue.inverterId)} is listed more than once. Only the first entry is used.`;
+    case "duplicate-string-id":
+      return `String ${num(issue.stringId)} is listed more than once. Only the first entry is used.`;
+    case "duplicate-battery-id":
+      return `Battery ${num(issue.batteryId)} is listed more than once. Only the first entry is used.`;
+    case "duplicate-charger-id":
+      return `Charger ${num(issue.chargerId)} is listed more than once. Only the first entry is used.`;
+    case "string-for-unknown-inverter":
+      return `String ${num(issue.stringId)} is connected to inverter ${num(issue.inverterId)}, which is not in the list of inverters.`;
+    case "string-voltage-above-inverter-limit":
+      return `String ${num(issue.stringId)}: ${num(Number(Number(issue.stringVocV).toFixed(2)))} V at the coldest temperature is above the inverter maximum of ${num(issue.maxDcInputV)} V.`;
+    case "array-power-above-inverter-dc-limit":
+      return `Inverter ${num(issue.inverterId)}: the array is ${num(issue.arrayKw)} kW, above its maximum DC input of ${num(issue.maxDcInputKw)} kW.`;
+    case "inverter-has-no-strings":
+      return `Inverter ${num(issue.inverterId)} has no strings listed, so its array power is unknown.`;
+    case "charger-load-above-supply":
+      return `The chargers need ${num(Number(Number(issue.chargerLoadKw).toFixed(3)))} kW at your simultaneity, above the supply of ${num(issue.chargerSupplyKw)} kW.`;
     default: {
       const { kind, ...rest } = issue;
       const details = Object.entries(rest).map(([key, value]) => `${key}: ${String(value)}`).join(", ");

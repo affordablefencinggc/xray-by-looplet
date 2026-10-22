@@ -9,7 +9,11 @@ import {
   createEmptyElectricalBond,
   createEmptyElectricalEarthingCircuit,
   createEmptyElectricalElectrode,
+  createEmptyElectricalBattery,
+  createEmptyElectricalCharger,
+  createEmptyElectricalInverter,
   createEmptyElectricalProtectionCircuit,
+  createEmptyElectricalString,
   createEmptyElectricalTestInstrument,
   createEmptyElectricalTestRequirement,
   createEmptyElectricalTestResult,
@@ -238,6 +242,49 @@ export function ElectricalDraftPanel({ value, onChange, disabled }: IndustryDraf
       </fieldset>)}
       <div className="industry-actions"><button type="button" disabled={value.testInstruments.length >= 100} onClick={() => change({ ...value, testInstruments: [...value.testInstruments, createEmptyElectricalTestInstrument()] })}>Add instrument</button></div>
     </fieldset>
+    <fieldset disabled={disabled}>
+      <legend>Solar, battery and EV charging</legend>
+      <p className="industry-note">Compares the figures you enter with each other. A string voltage is the number of modules in series times the module voltage you give for the coldest temperature you expect. Charger load needs a simultaneity: without one it shows as Unknown, not the full rating. It is not a design and not a yield estimate.</p>
+      {value.energyInverters.map((entry, index) => <fieldset key={index}>
+        <legend>Inverter {index + 1}</legend>
+        {textField(`inv-${index}-id`, "Inverter", entry.inverterId, next => change({ ...value, energyInverters: value.energyInverters.map((row, i) => i === index ? { ...row, inverterId: next } : row) }))}
+        {operandFields(`inv-${index}-v`, "Maximum DC voltage (V)", entry.maxDcInputV, next => change({ ...value, energyInverters: value.energyInverters.map((row, i) => i === index ? { ...row, maxDcInputV: next } : row) }))}
+        {operandFields(`inv-${index}-dc`, "Maximum DC power (kW)", entry.maxDcInputKw, next => change({ ...value, energyInverters: value.energyInverters.map((row, i) => i === index ? { ...row, maxDcInputKw: next } : row) }))}
+        {operandFields(`inv-${index}-ac`, "AC rating (kW)", entry.acRatedKw, next => change({ ...value, energyInverters: value.energyInverters.map((row, i) => i === index ? { ...row, acRatedKw: next } : row) }))}
+        <button type="button" onClick={() => change({ ...value, energyInverters: value.energyInverters.filter((_, i) => i !== index) })}>Remove inverter {index + 1}</button>
+      </fieldset>)}
+      <div className="industry-actions"><button type="button" disabled={value.energyInverters.length >= 100} onClick={() => change({ ...value, energyInverters: [...value.energyInverters, createEmptyElectricalInverter()] })}>Add inverter</button></div>
+      {value.energyStrings.map((entry, index) => <fieldset key={index}>
+        <legend>String {index + 1}</legend>
+        <div className="industry-fields">
+          {textField(`str-${index}-id`, "String", entry.stringId, next => change({ ...value, energyStrings: value.energyStrings.map((row, i) => i === index ? { ...row, stringId: next } : row) }))}
+          {textField(`str-${index}-inv`, "Connected to inverter", entry.inverterId, next => change({ ...value, energyStrings: value.energyStrings.map((row, i) => i === index ? { ...row, inverterId: next } : row) }))}
+          {textField(`str-${index}-n`, "Modules in series", entry.modulesInSeries, next => change({ ...value, energyStrings: value.energyStrings.map((row, i) => i === index ? { ...row, modulesInSeries: next } : row) }), "numeric")}
+        </div>
+        {operandFields(`str-${index}-w`, "Module power (W)", entry.modulePowerW, next => change({ ...value, energyStrings: value.energyStrings.map((row, i) => i === index ? { ...row, modulePowerW: next } : row) }))}
+        {operandFields(`str-${index}-voc`, "Module voltage at the coldest temperature (V)", entry.moduleVocAtColdestV, next => change({ ...value, energyStrings: value.energyStrings.map((row, i) => i === index ? { ...row, moduleVocAtColdestV: next } : row) }))}
+        <button type="button" onClick={() => change({ ...value, energyStrings: value.energyStrings.filter((_, i) => i !== index) })}>Remove string {index + 1}</button>
+      </fieldset>)}
+      <div className="industry-actions"><button type="button" disabled={value.energyStrings.length >= 500} onClick={() => change({ ...value, energyStrings: [...value.energyStrings, createEmptyElectricalString()] })}>Add string</button></div>
+      {value.energyBatteries.map((entry, index) => <fieldset key={index}>
+        <legend>Battery {index + 1}</legend>
+        {textField(`bat-${index}-id`, "Battery", entry.batteryId, next => change({ ...value, energyBatteries: value.energyBatteries.map((row, i) => i === index ? { ...row, batteryId: next } : row) }))}
+        {operandFields(`bat-${index}-cap`, "Nominal capacity (kWh)", entry.nominalCapacityKwh, next => change({ ...value, energyBatteries: value.energyBatteries.map((row, i) => i === index ? { ...row, nominalCapacityKwh: next } : row) }))}
+        {operandFields(`bat-${index}-use`, "Usable fraction (0 to 1)", entry.usableFraction, next => change({ ...value, energyBatteries: value.energyBatteries.map((row, i) => i === index ? { ...row, usableFraction: next } : row) }))}
+        <button type="button" onClick={() => change({ ...value, energyBatteries: value.energyBatteries.filter((_, i) => i !== index) })}>Remove battery {index + 1}</button>
+      </fieldset>)}
+      <div className="industry-actions"><button type="button" disabled={value.energyBatteries.length >= 100} onClick={() => change({ ...value, energyBatteries: [...value.energyBatteries, createEmptyElectricalBattery()] })}>Add battery</button></div>
+      {value.energyChargers.map((entry, index) => <fieldset key={index}>
+        <legend>EV charger {index + 1}</legend>
+        {textField(`chg-${index}-id`, "Charger", entry.chargerId, next => change({ ...value, energyChargers: value.energyChargers.map((row, i) => i === index ? { ...row, chargerId: next } : row) }))}
+        {operandFields(`chg-${index}-kw`, "Charger rating (kW)", entry.ratedKw, next => change({ ...value, energyChargers: value.energyChargers.map((row, i) => i === index ? { ...row, ratedKw: next } : row) }))}
+        <button type="button" onClick={() => change({ ...value, energyChargers: value.energyChargers.filter((_, i) => i !== index) })}>Remove EV charger {index + 1}</button>
+      </fieldset>)}
+      <div className="industry-actions"><button type="button" disabled={value.energyChargers.length >= 200} onClick={() => change({ ...value, energyChargers: [...value.energyChargers, createEmptyElectricalCharger()] })}>Add EV charger</button></div>
+      {operandFields("chg-supply", "Supply available to the chargers (kW, optional)", value.chargerSupplyKw, next => change({ ...value, chargerSupplyKw: next }))}
+      {operandFields("chg-simul", "Share of charger rating running at once (0 to 1, optional)", value.chargerSimultaneity, next => change({ ...value, chargerSimultaneity: next }))}
+    </fieldset>
+
     <div className="industry-actions"><button type="submit" disabled={disabled}>Calculate electrical draft</button></div>
     {evaluation && evaluation.error && <p className="industry-error" role="alert" data-electrical-error="true">{evaluation.error}</p>}
     {evaluation && evaluation.result && <ElectricalDraftResult result={evaluation.result} />}

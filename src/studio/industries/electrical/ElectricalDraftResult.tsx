@@ -93,6 +93,21 @@ export function ElectricalDraftResult({ result }: { result: ElectricalFormResult
       <p className="industry-note">Where a test has several results the latest test date is the one judged. This holds no limits and no test methods of its own and is not a certificate. Not included: {result.testHandover.exclusions.join(", ")}.</p>
     </div>}
 
-    {!result.voltageDrop && !result.loadSchedule && !result.boardSchedule && !result.lighting && !result.protection && !result.earthing && !result.testHandover && <p className="industry-note">Nothing entered yet. Fill in a row above and press Calculate electrical draft.</p>}
+    {result.energySystem && <div data-electrical-section="energy-system">
+      <h3>Solar, battery and EV charging</h3>
+      {result.energySystem.inverters.length > 0 && <div className="industry-table-wrap"><table>
+        <caption>Array power for each inverter</caption>
+        <thead><tr><th>Inverter</th><th>Array (kW)</th><th>DC to AC ratio</th></tr></thead>
+        <tbody>{result.energySystem.inverters.map((inverter) => <tr key={inverter.inverterId}>
+          <td>{inverter.inverterId}</td><td>{inverter.arrayKw === null ? "Unknown" : inverter.arrayKw}</td><td>{inverter.dcToAcRatio === null ? "Unknown" : Number(inverter.dcToAcRatio.toFixed(3))}</td>
+        </tr>)}</tbody>
+      </table></div>}
+      {result.energySystem.batteries.length > 0 && <p className="industry-note">Usable battery energy: {result.energySystem.batteries.map((battery) => `${battery.batteryId} ${Number(battery.usableKwh.toFixed(3))} kWh`).join(", ")}.</p>}
+      {result.energySystem.chargerRatedKw !== null && <p className="industry-note">Chargers: {result.energySystem.chargerRatedKw} kW rated in total. Load at your simultaneity: {result.energySystem.chargerLoadKw === null ? "Unknown, because no simultaneity was entered" : `${Number(result.energySystem.chargerLoadKw.toFixed(3))} kW`}.</p>}
+      {issueList(result.energySystem.issues)}
+      <p className="industry-note">The DC to AC ratio is shown, not judged. This compares your figures with each other. It is not a design or a yield estimate. Not included: {result.energySystem.exclusions.join(", ")}.</p>
+    </div>}
+
+    {!result.voltageDrop && !result.loadSchedule && !result.boardSchedule && !result.lighting && !result.protection && !result.earthing && !result.testHandover && !result.energySystem && <p className="industry-note">Nothing entered yet. Fill in a row above and press Calculate electrical draft.</p>}
   </section>;
 }
