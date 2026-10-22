@@ -24,6 +24,9 @@ export function secretForms(env: Environment): string[] {
     forms.add(base64);
     forms.add(base64.replace(/=+$/, ""));
     forms.add(value.split("").reverse().join(""));
+    const hex = typeof Buffer !== "undefined" ? Buffer.from(value, "utf8").toString("hex") : [...new TextEncoder().encode(value)].map(b => b.toString(16).padStart(2, "0")).join("");
+    forms.add(hex);
+    forms.add(hex.toUpperCase());
     forms.add(value.toLowerCase());
     forms.add(value.toUpperCase());
   }

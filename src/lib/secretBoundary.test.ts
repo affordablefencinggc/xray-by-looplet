@@ -7,7 +7,7 @@ const env = { GEMINI_API_KEY: "SYNTH-gemini-key-0001-not-real", MINIMAX_API_KEY:
 
 test("the plain key and its common re-encodings are all recognised", () => {
   const key = env.MINIMAX_API_KEY;
-  for (const spelling of [key, encodeURIComponent(key), Buffer.from(key).toString("base64"), Buffer.from(key).toString("base64").replace(/=+$/, ""), key.toUpperCase(), key.toLowerCase(), key.split("").reverse().join("")])
+  for (const spelling of [key, encodeURIComponent(key), Buffer.from(key).toString("base64"), Buffer.from(key).toString("base64").replace(/=+$/, ""), Buffer.from(key).toString("hex"), Buffer.from(key).toString("hex").toUpperCase(), key.toUpperCase(), key.toLowerCase(), key.split("").reverse().join("")])
     assert.equal(containsSecret("prefix " + spelling + " suffix", env), true, spelling);
 });
 
