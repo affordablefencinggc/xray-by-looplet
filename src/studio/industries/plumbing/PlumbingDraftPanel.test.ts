@@ -20,7 +20,8 @@ const here = dirname(fileURLToPath(import.meta.url));
 mkdirSync(resolve("node_modules/.cache"), { recursive: true });
 const cache = mkdtempSync(resolve("node_modules/.cache/plumbing-panel-"));
 for (const file of ["PlumbingDraftPanel.tsx", "PlumbingDraftResult.tsx", "plumbingForm.ts", "plumbingPolicy.ts",
-  "pipeSchedule.ts", "fixtureDemand.ts", "pipeFlowCheck.ts", "drainageFalls.ts", "roofCatchment.ts", "gasSupply.ts", "../sourceBinding.ts"]) {
+  "pipeSchedule.ts", "fixtureDemand.ts", "pipeFlowCheck.ts", "drainageFalls.ts", "roofCatchment.ts", "gasSupply.ts",
+  "processService.ts", "referenceCase.ts", "outletCapacity.ts", "supportSpacing.ts", "../sourceBinding.ts"]) {
   const code = ts.transpileModule(readFileSync(join(here, file), "utf8"), {
     fileName: file, compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX },
   }).outputText.replace(/require\("[^"\n]+\.css"\);?/g, "")
@@ -48,6 +49,24 @@ const full = (): PlumbingForm => ({
     pressureDropPerMetreKpa: operand("0.25"), maxVelocityMs: operand("8") }],
   gasAppliances: [{ applianceId: "AP-1", branchId: "BR-1", gasType: "natural gas", ratedInputKw: operand("30"),
     minimumSupplyPressureKpa: operand("1.8") }],
+  processService: { fluid: "cooling water", supplyPressureKpa: operand("600"), supplyTemperatureC: operand("12"),
+    densityKgM3: operand("998"), declaredCapacityM3PerHour: operand("120") },
+  processBranches: [{ branchId: "PB-1", material: "carbon steel", nominalDiameterMm: operand("100"),
+    lengthM: operand("30"), pressureDropPerMetreKpa: operand("2"), fittingEquivalentLengthM: operand("6"),
+    maxVelocityMs: operand("5"), maxPressureKpa: operand("1000"), maxTemperatureC: operand("80") }],
+  processConsumers: [{ consumerId: "PC-1", branchId: "PB-1", fluid: "cooling water", demandM3PerHour: operand("60"),
+    minSupplyPressureKpa: operand("500"), maxPressureKpa: operand("800"), maxTemperatureC: operand("60") }],
+  referenceCases: [{ caseId: "REF-1", description: "QA synthetic published case, revision A",
+    conditions: { fluidDensityKgM3: operand("1000"), gravityMPerS2: operand("9.81") },
+    computed: { flowLps: operand("5"), pressureDropKpa: operand("49.05") },
+    reference: { flowLps: operand("5.4"), headLossM: operand("0.005"), operatingPointLps: operand("5") },
+    tolerance: { flowLpsPercent: operand("5"), headLossMPercent: operand("5") } }],
+  outletRainfallIntensityMmPerHour: operand("45"),
+  outlets: [{ outletId: "OUT-2", capacityM3PerSecond: operand("2"),
+    catchments: [{ catchmentId: "OC-1", areaM2: operand("120") }] }],
+  supportRuns: [{ runId: "SR-1", material: "Copper", nominalDiameterMm: operand("22"), lengthM: operand("25"),
+    maxSupportSpacingM: operand("3.5"), selectedSupportSpacingM: operand("3"), barePipeLengthM: operand("25"),
+    insulationLengthM: operand("20") }],
   calculated: true,
   binding: null,
 });
@@ -66,8 +85,31 @@ test("the panel renders every plumbing section and names itself as a draft", () 
   assert.match(html, /Plumbing and drainage draft/);
   assert.match(html, /not plumbing engineering sign-off/);
   for (const legend of ["Pipe schedule and material takeoff", "Fixture demand", "Velocity and pressure-loss check",
-    "Drainage falls and levels", "Roof catchment and stormwater", "Gas service", "Source binding"]) {
+    "Drainage falls and levels", "Roof catchment and stormwater", "Gas service", "Process service",
+    "Reference case", "Outlet capacity", "Support spacing", "Source binding"]) {
     assert.ok(html.includes(legend), "the panel is missing the " + legend + " section");
+  }
+});
+
+test("the panel offers an add and a remove control for every new section", () => {
+  const html = render(full());
+  for (const control of ["Add process branch", "Remove process branch 1", "Add process consumer",
+    "Remove process consumer 1", "Add reference case", "Remove reference case 1", "Add outlet",
+    "Remove outlet 1", "Add catchment", "Remove catchment 1", "Add support run", "Remove support run 1"]) {
+    assert.ok(html.includes(control), "the panel is missing the " + control + " control");
+  }
+});
+
+test("the panel asks for every operand of the new sections with its source reference", () => {
+  const html = render(full());
+  for (const label of ["Service fluid", "Supply pressure (kPa)", "Supply temperature (C)", "Fluid density (kg/m3)",
+    "Declared service capacity (m3/h)", "Pressure drop per metre (kPa/m)", "Allowable pressure (kPa)",
+    "Demand (m3/h)", "Minimum supply pressure (kPa)", "Gravity (m/s2)", "Computed flow (L/s)",
+    "Reference head loss (m)", "Flow tolerance (%)", "Head loss tolerance (%)",
+    "Design rainfall intensity (mm/h)", "Outlet capacity (m3/s)", "Catchment area (m2)",
+    "Maximum support spacing (m)", "Selected support spacing (m)", "Bare pipe length (m)",
+    "Designed support count"]) {
+    assert.ok(html.includes(label), "the panel is missing the " + label + " field");
   }
 });
 
@@ -113,6 +155,56 @@ test("the result names every issue the engines report", () => {
   const html = renderToStaticMarkup(React.createElement(result.PlumbingDraftResult, { result: calculatePlumbingForm(form) }));
   assert.match(html, /gas-type-mismatch/);
   assert.match(html, /Matches service/);
+});
+
+test("the result shows the process service, the reference case, the outlet capacity and the support spacing", () => {
+  const html = renderToStaticMarkup(React.createElement(result.PlumbingDraftResult, { result: calculatePlumbingForm(full()) }));
+  assert.match(html, /Process service/);
+  assert.match(html, /Reference case/);
+  assert.match(html, /Outlet capacity/);
+  assert.match(html, /Support spacing/);
+  // The process branch drops 72 kPa and the consumer sees 528 kPa.
+  assert.match(html, /PB-1<\/td>.*?<td>72<\/td>/s);
+  assert.match(html, /PC-1<\/td>.*?<td>528<\/td>/s);
+  // The published case is matched inside the stated tolerance.
+  assert.match(html, /REF-1<\/td>.*?<td>0\.005<\/td>/s);
+  assert.match(html, /REF-1<\/td>.*?<td>Yes<\/td>/s);
+  // The outlet carries 1.5 m3/s into a 2 m3/s outlet and the run needs 9 supports.
+  assert.match(html, /OUT-2<\/td>.*?<td>1\.5<\/td>/s);
+  assert.match(html, /SR-1<\/td>.*?<td>9<\/td>/s);
+});
+
+test("the new sections show unknown rather than zero when a value is not supplied", () => {
+  const form = full();
+  form.processBranches[0].fittingEquivalentLengthM = { value: "", sourceReference: "" };
+  form.processService.declaredCapacityM3PerHour = { value: "", sourceReference: "" };
+  form.supportRuns[0].maxSupportSpacingM = { value: "", sourceReference: "" };
+  form.supportRuns[0].selectedSupportSpacingM = { value: "", sourceReference: "" };
+  form.supportRuns[0].insulationLengthM = { value: "", sourceReference: "" };
+  const html = renderToStaticMarkup(React.createElement(result.PlumbingDraftResult, { result: calculatePlumbingForm(form) }));
+  // The row of a named entry, so the check is about that row and not the whole result.
+  const rowOf = (id: string): string => {
+    const start = html.indexOf(`<td>${id}</td>`);
+    assert.notEqual(start, -1, "the result is missing the " + id + " row");
+    return html.slice(start, html.indexOf("</tr>", start));
+  };
+  const processRow = rowOf("PB-1");
+  assert.match(processRow, /Unknown/);
+  assert.doesNotMatch(processRow, /<td>0<\/td>/);
+  const consumerRow = rowOf("PC-1");
+  assert.match(consumerRow, /Unknown/);
+  assert.doesNotMatch(consumerRow, /<td>0<\/td>/);
+  const supportRow = rowOf("SR-1");
+  assert.match(supportRow, /Unknown/);
+  assert.doesNotMatch(supportRow, /<td>0<\/td>/);
+});
+
+test("a result with no rows in the new sections shows none of their blocks", () => {
+  const html = renderToStaticMarkup(React.createElement(result.PlumbingDraftResult, { result: calculatePlumbingForm(createEmptyPlumbingForm()) }));
+  assert.doesNotMatch(html, /Process service/);
+  assert.doesNotMatch(html, /Reference case/);
+  assert.doesNotMatch(html, /Outlet capacity/);
+  assert.doesNotMatch(html, /Support spacing/);
 });
 
 test("the panel reads no project store of its own", () => {

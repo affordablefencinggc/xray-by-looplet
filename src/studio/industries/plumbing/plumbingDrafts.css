@@ -1,16 +1,16 @@
 /* The plumbing draft result. The shared industry result rules break words anywhere, which
-   squeezes a six column schedule into "Materi al" and "Unknow n" in the narrow middle column
-   of the studio layout. The result tables lay out fixed inside their own width, so a header
-   wraps at a space and the table never grows past the column it sits in. A word too long for
-   its cell is broken rather than allowed to overflow. */
+   squeezes a schedule into "Materi al" and "Unknow n" in the narrow middle column of the
+   studio layout. The result tables take their natural width instead, so a header wraps at a
+   space and a column is never broken mid-word; a table wider than the column scrolls inside
+   its own wrap, which is what the shared rule already provides for. */
 .plumbing-result table {
-  table-layout: fixed;
-  width: 100%;
-  min-width: 0;
+  table-layout: auto;
+  width: max-content;
+  min-width: 100%;
 }
 
 .plumbing-result th,
 .plumbing-result td {
-  overflow-wrap: break-word;
+  overflow-wrap: normal;
   word-break: normal;
 }

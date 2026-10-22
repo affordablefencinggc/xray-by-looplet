@@ -133,7 +133,16 @@ outputs:     Demand per branch and per appliance, branch velocity, the pressure 
 requires:    H-10, Q-08
 blocked-by:  No gas property data, no gas sizing method, no benchmark validation and no qualified gas review
 origin:      [P]
-notes:       The gas type declared at an appliance is compared with the gas type declared at the service, and a mismatch is reported. Every design condition is the user's: no density, calorific value, pressure or capacity is encoded here, because those come from the utility or the appliance data sheet. A branch without a supplied fitting equivalent length has an unknown fittings loss, so its pressure is unknown and never read as zero. This task covers the gas half of H-10 only. It does not cover the process services half, and it touches nothing about ventilation, combustion air, appliance installation or tightness testing.
+notes:       H-10 is covered for gas only. It does not cover the process services half, and it touches nothing about ventilation, combustion air, appliance installation or tightness testing.
+
+#### T-11 Check a process service against its design conditions
+intent:      Confirm that a fluid's design conditions are compatible with every branch material and every consumer on the service
+inputs:      The fluid the service carries, its design conditions (supply pressure, supply temperature, density), each branch with its material and allowable pressure and temperature, and each consumer with the fluid it requires, its demand and its own limits
+outputs:     Demand, mass flow, velocity and pressure per branch and per consumer, and every compatibility fault
+requires:    H-07, H-10, Q-08
+blocked-by:  No fluid property data, no fluid compatibility table, no benchmark validation and no qualified review
+origin:      [P]
+notes:       A consumer that requires a different fluid is a fault the tool reports, not a quantity to reconcile. Every design condition, every material limit and every consumer limit is the practitioner's and is cited: no fluid property, no compatibility list and no pressure drop table is encoded here. This is the process services half of H-10 that T-10 does not cover, and it is draft arithmetic over the supplied operands.
 
 ## 5. Capability assessment
 
@@ -145,7 +154,7 @@ Computed by `validate.mjs`; the buckets below describe that computation, they do
 - **T-7 shares blockers** (R-03, R-12) with the HVAC routing task, residential design and BIM coordination.
 - **T-8 and T-9 are shared-infrastructure gaps** - operations records and build-ups - not plumbing engineering.
 - **T-10 is a gas gap with a different shape from the others.** It has no "shared capability" to lean on: every input it needs is a table value or a data-sheet value that the house rule forbids encoding, so the task is reachable in draft exactly as far as the user is willing to cite their own basis. It also carries a hard boundary that the other tasks do not: gas is a safety discipline, so a compatibility mismatch is a fault the tool must report rather than a quantity to reconcile.
-- **A draft worksheet now delivers the arithmetic behind T-2 to T-6 and T-10.** It takes the operands and their references, runs the same engines, and reports the result as a draft. What it does not do is make any task available: every one of them still needs a qualified review and an adjudicated tick before its computed state can be anything but a gap. The worksheet is a way to see the arithmetic, not a claim that the arithmetic is right.
+- **A draft worksheet now delivers the arithmetic behind T-2 to T-6, T-10 and T-11.** It takes the operands and their references, runs the same engines, and reports the result as a draft. What it does not do is make any task available: every one of them still needs a qualified review and an adjudicated tick before its computed state can be anything but a gap. The worksheet is a way to see the arithmetic, not a claim that the arithmetic is right. The remaining acceptance clauses are now covered too: T-6 reaches outlet capacity as well as the catchment, T-2 keeps bare pipe, insulation and the support count as three separate quantities, and T-4 can be checked against a published reference case.
 
 **Template verdict.** The template survives the second services profile. It produced a reachable task, two genuinely distinct blocker classes (solver, and forbidden table value), a shared spatial blocker and a finding about the register's asymmetry between H and T. It did not degenerate into identical rows. **No template change is required.**
 

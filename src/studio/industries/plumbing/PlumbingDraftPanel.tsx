@@ -11,7 +11,13 @@ import {
   createEmptyPlumbingFlowRun,
   createEmptyPlumbingGasAppliance,
   createEmptyPlumbingGasBranch,
+  createEmptyPlumbingOutlet,
+  createEmptyPlumbingOutletCatchment,
   createEmptyPlumbingPipeRun,
+  createEmptyPlumbingProcessBranch,
+  createEmptyPlumbingProcessConsumer,
+  createEmptyPlumbingReferenceCase,
+  createEmptyPlumbingSupportRun,
   createPlumbingSourceBinding,
   describePlumbingBindingEvidence,
   evaluatePlumbingFormBinding,
@@ -202,6 +208,133 @@ export function PlumbingDraftPanel({ value, onChange, disabled, source }: Indust
         </fieldset>
       ))}
       <div className="industry-actions"><button type="button" disabled={value.gasAppliances.length >= 200} onClick={() => change({ ...value, gasAppliances: [...value.gasAppliances, createEmptyPlumbingGasAppliance()] })}>Add gas appliance</button></div>
+    </fieldset>
+
+    <fieldset disabled={disabled}>
+      <legend>Process service</legend>
+      <p className="industry-note">The fluid, the supply pressure and temperature and the fluid density are yours to supply and cite. A branch with no fitting equivalent length has an unknown fittings loss, so its pressure is unknown rather than zero.</p>
+      <div className="industry-fields">
+        <label htmlFor={`${prefix}-process-fluid`}>Service fluid<input id={`${prefix}-process-fluid`} value={value.processService.fluid} onChange={event => change({ ...value, processService: { ...value.processService, fluid: event.target.value } })} /></label>
+      </div>
+      {operandFields("process-pressure", "Supply pressure (kPa)", value.processService.supplyPressureKpa, next => change({ ...value, processService: { ...value.processService, supplyPressureKpa: next } }))}
+      {operandFields("process-temperature", "Supply temperature (C)", value.processService.supplyTemperatureC, next => change({ ...value, processService: { ...value.processService, supplyTemperatureC: next } }))}
+      {operandFields("process-density", "Fluid density (kg/m3)", value.processService.densityKgM3, next => change({ ...value, processService: { ...value.processService, densityKgM3: next } }))}
+      {operandFields("process-capacity", "Declared service capacity (m3/h)", value.processService.declaredCapacityM3PerHour ?? { value: "", sourceReference: "" }, next => change({ ...value, processService: { ...value.processService, declaredCapacityM3PerHour: next } }))}
+      {value.processBranches.map((branch, index) => {
+        const fittings = branch.fittingEquivalentLengthM ?? { value: "", sourceReference: "" };
+        return <fieldset key={index}>
+          <legend>Process branch {index + 1}</legend>
+          <div className="industry-fields">
+            <label htmlFor={`${prefix}-process-branch-${index}-id`}>Branch id<input id={`${prefix}-process-branch-${index}-id`} value={branch.branchId} onChange={event => change({ ...value, processBranches: value.processBranches.map((entry, i) => i === index ? { ...entry, branchId: event.target.value } : entry) })} /></label>
+            <label htmlFor={`${prefix}-process-branch-${index}-material`}>Material<input id={`${prefix}-process-branch-${index}-material`} value={branch.material} onChange={event => change({ ...value, processBranches: value.processBranches.map((entry, i) => i === index ? { ...entry, material: event.target.value } : entry) })} /></label>
+          </div>
+          {operandFields(`process-branch-${index}-diameter`, "Nominal diameter (mm)", branch.nominalDiameterMm, next => change({ ...value, processBranches: value.processBranches.map((entry, i) => i === index ? { ...entry, nominalDiameterMm: next } : entry) }))}
+          {operandFields(`process-branch-${index}-length`, "Length (m)", branch.lengthM, next => change({ ...value, processBranches: value.processBranches.map((entry, i) => i === index ? { ...entry, lengthM: next } : entry) }))}
+          {operandFields(`process-branch-${index}-loss`, "Pressure drop per metre (kPa/m)", branch.pressureDropPerMetreKpa, next => change({ ...value, processBranches: value.processBranches.map((entry, i) => i === index ? { ...entry, pressureDropPerMetreKpa: next } : entry) }))}
+          {operandFields(`process-branch-${index}-fittings`, "Fitting equivalent length (m)", fittings, next => change({ ...value, processBranches: value.processBranches.map((entry, i) => i === index ? { ...entry, fittingEquivalentLengthM: next } : entry) }))}
+          {operandFields(`process-branch-${index}-velocity`, "Maximum velocity (m/s)", branch.maxVelocityMs, next => change({ ...value, processBranches: value.processBranches.map((entry, i) => i === index ? { ...entry, maxVelocityMs: next } : entry) }))}
+          {operandFields(`process-branch-${index}-pressure`, "Allowable pressure (kPa)", branch.maxPressureKpa, next => change({ ...value, processBranches: value.processBranches.map((entry, i) => i === index ? { ...entry, maxPressureKpa: next } : entry) }))}
+          {operandFields(`process-branch-${index}-temperature`, "Allowable temperature (C)", branch.maxTemperatureC, next => change({ ...value, processBranches: value.processBranches.map((entry, i) => i === index ? { ...entry, maxTemperatureC: next } : entry) }))}
+          <button type="button" onClick={() => change({ ...value, processBranches: value.processBranches.filter((_, i) => i !== index) })}>Remove process branch {index + 1}</button>
+        </fieldset>;
+      })}
+      <div className="industry-actions"><button type="button" disabled={value.processBranches.length >= 100} onClick={() => change({ ...value, processBranches: [...value.processBranches, createEmptyPlumbingProcessBranch()] })}>Add process branch</button></div>
+      {value.processConsumers.map((consumer, index) => (
+        <fieldset key={index}>
+          <legend>Process consumer {index + 1}</legend>
+          <div className="industry-fields">
+            <label htmlFor={`${prefix}-process-consumer-${index}-id`}>Consumer id<input id={`${prefix}-process-consumer-${index}-id`} value={consumer.consumerId} onChange={event => change({ ...value, processConsumers: value.processConsumers.map((entry, i) => i === index ? { ...entry, consumerId: event.target.value } : entry) })} /></label>
+            <label htmlFor={`${prefix}-process-consumer-${index}-branch`}>Branch id<input id={`${prefix}-process-consumer-${index}-branch`} value={consumer.branchId} onChange={event => change({ ...value, processConsumers: value.processConsumers.map((entry, i) => i === index ? { ...entry, branchId: event.target.value } : entry) })} /></label>
+            <label htmlFor={`${prefix}-process-consumer-${index}-fluid`}>Fluid<input id={`${prefix}-process-consumer-${index}-fluid`} value={consumer.fluid} onChange={event => change({ ...value, processConsumers: value.processConsumers.map((entry, i) => i === index ? { ...entry, fluid: event.target.value } : entry) })} /></label>
+          </div>
+          {operandFields(`process-consumer-${index}-demand`, "Demand (m3/h)", consumer.demandM3PerHour, next => change({ ...value, processConsumers: value.processConsumers.map((entry, i) => i === index ? { ...entry, demandM3PerHour: next } : entry) }))}
+          {operandFields(`process-consumer-${index}-pressure`, "Minimum supply pressure (kPa)", consumer.minSupplyPressureKpa, next => change({ ...value, processConsumers: value.processConsumers.map((entry, i) => i === index ? { ...entry, minSupplyPressureKpa: next } : entry) }))}
+          {operandFields(`process-consumer-${index}-maxpressure`, "Allowable pressure (kPa)", consumer.maxPressureKpa, next => change({ ...value, processConsumers: value.processConsumers.map((entry, i) => i === index ? { ...entry, maxPressureKpa: next } : entry) }))}
+          {operandFields(`process-consumer-${index}-temperature`, "Allowable temperature (C)", consumer.maxTemperatureC, next => change({ ...value, processConsumers: value.processConsumers.map((entry, i) => i === index ? { ...entry, maxTemperatureC: next } : entry) }))}
+          <button type="button" onClick={() => change({ ...value, processConsumers: value.processConsumers.filter((_, i) => i !== index) })}>Remove process consumer {index + 1}</button>
+        </fieldset>
+      ))}
+      <div className="industry-actions"><button type="button" disabled={value.processConsumers.length >= 200} onClick={() => change({ ...value, processConsumers: [...value.processConsumers, createEmptyPlumbingProcessConsumer()] })}>Add process consumer</button></div>
+    </fieldset>
+
+    <fieldset disabled={disabled}>
+      <legend>Reference case</legend>
+      <p className="industry-note">The case, its published figures, the fluid density, the gravity and both tolerances are yours: no case is fetched and no tolerance is assumed. The engine's own computed figures are compared with the published ones.</p>
+      {value.referenceCases.map((entry, index) => (
+        <fieldset key={index}>
+          <legend>Reference case {index + 1}</legend>
+          <div className="industry-fields">
+            <label htmlFor={`${prefix}-reference-${index}-id`}>Case id<input id={`${prefix}-reference-${index}-id`} value={entry.caseId} onChange={event => change({ ...value, referenceCases: value.referenceCases.map((row, i) => i === index ? { ...row, caseId: event.target.value } : row) })} /></label>
+            <label htmlFor={`${prefix}-reference-${index}-description`}>Description<input id={`${prefix}-reference-${index}-description`} value={entry.description} onChange={event => change({ ...value, referenceCases: value.referenceCases.map((row, i) => i === index ? { ...row, description: event.target.value } : row) })} /></label>
+          </div>
+          {operandFields(`reference-${index}-density`, "Fluid density (kg/m3)", entry.conditions.fluidDensityKgM3, next => change({ ...value, referenceCases: value.referenceCases.map((row, i) => i === index ? { ...row, conditions: { ...row.conditions, fluidDensityKgM3: next } } : row) }))}
+          {operandFields(`reference-${index}-gravity`, "Gravity (m/s2)", entry.conditions.gravityMPerS2, next => change({ ...value, referenceCases: value.referenceCases.map((row, i) => i === index ? { ...row, conditions: { ...row.conditions, gravityMPerS2: next } } : row) }))}
+          {operandFields(`reference-${index}-computedflow`, "Computed flow (L/s)", entry.computed.flowLps, next => change({ ...value, referenceCases: value.referenceCases.map((row, i) => i === index ? { ...row, computed: { ...row.computed, flowLps: next } } : row) }))}
+          {operandFields(`reference-${index}-computeddrop`, "Computed pressure drop (kPa)", entry.computed.pressureDropKpa, next => change({ ...value, referenceCases: value.referenceCases.map((row, i) => i === index ? { ...row, computed: { ...row.computed, pressureDropKpa: next } } : row) }))}
+          {operandFields(`reference-${index}-caseflow`, "Reference flow (L/s)", entry.reference.flowLps, next => change({ ...value, referenceCases: value.referenceCases.map((row, i) => i === index ? { ...row, reference: { ...row.reference, flowLps: next } } : row) }))}
+          {operandFields(`reference-${index}-headloss`, "Reference head loss (m)", entry.reference.headLossM, next => change({ ...value, referenceCases: value.referenceCases.map((row, i) => i === index ? { ...row, reference: { ...row.reference, headLossM: next } } : row) }))}
+          {operandFields(`reference-${index}-operating`, "Reference operating point (L/s)", entry.reference.operatingPointLps, next => change({ ...value, referenceCases: value.referenceCases.map((row, i) => i === index ? { ...row, reference: { ...row.reference, operatingPointLps: next } } : row) }))}
+          {operandFields(`reference-${index}-flowtolerance`, "Flow tolerance (%)", entry.tolerance.flowLpsPercent, next => change({ ...value, referenceCases: value.referenceCases.map((row, i) => i === index ? { ...row, tolerance: { ...row.tolerance, flowLpsPercent: next } } : row) }))}
+          {operandFields(`reference-${index}-headtolerance`, "Head loss tolerance (%)", entry.tolerance.headLossMPercent, next => change({ ...value, referenceCases: value.referenceCases.map((row, i) => i === index ? { ...row, tolerance: { ...row.tolerance, headLossMPercent: next } } : row) }))}
+          <button type="button" onClick={() => change({ ...value, referenceCases: value.referenceCases.filter((_, i) => i !== index) })}>Remove reference case {index + 1}</button>
+        </fieldset>
+      ))}
+      <div className="industry-actions"><button type="button" disabled={value.referenceCases.length >= 100} onClick={() => change({ ...value, referenceCases: [...value.referenceCases, createEmptyPlumbingReferenceCase()] })}>Add reference case</button></div>
+    </fieldset>
+
+    <fieldset disabled={disabled}>
+      <legend>Outlet capacity</legend>
+      <p className="industry-note">The design rainfall intensity and every outlet capacity are yours. No design storm, return period or ARI is chosen here, and no outlet capacity is looked up.</p>
+      {operandFields("outlet-rainfall", "Design rainfall intensity (mm/h)", value.outletRainfallIntensityMmPerHour, next => change({ ...value, outletRainfallIntensityMmPerHour: next }))}
+      {value.outlets.map((outlet, index) => (
+        <fieldset key={index}>
+          <legend>Outlet {index + 1}</legend>
+          <div className="industry-fields">
+            <label htmlFor={`${prefix}-outlet-${index}-id`}>Outlet id<input id={`${prefix}-outlet-${index}-id`} value={outlet.outletId} onChange={event => change({ ...value, outlets: value.outlets.map((entry, i) => i === index ? { ...entry, outletId: event.target.value } : entry) })} /></label>
+          </div>
+          {operandFields(`outlet-${index}-capacity`, "Outlet capacity (m3/s)", outlet.capacityM3PerSecond, next => change({ ...value, outlets: value.outlets.map((entry, i) => i === index ? { ...entry, capacityM3PerSecond: next } : entry) }))}
+          {outlet.catchments.map((catchment, catchmentIndex) => (
+            <fieldset key={catchmentIndex}>
+              <legend>Outlet {index + 1} catchment {catchmentIndex + 1}</legend>
+              <div className="industry-fields">
+                <label htmlFor={`${prefix}-outlet-${index}-catchment-${catchmentIndex}-id`}>Catchment id<input id={`${prefix}-outlet-${index}-catchment-${catchmentIndex}-id`} value={catchment.catchmentId} onChange={event => change({ ...value, outlets: value.outlets.map((entry, i) => i === index ? { ...entry, catchments: entry.catchments.map((row, j) => j === catchmentIndex ? { ...row, catchmentId: event.target.value } : row) } : entry) })} /></label>
+              </div>
+              {operandFields(`outlet-${index}-catchment-${catchmentIndex}-area`, "Catchment area (m2)", catchment.areaM2, next => change({ ...value, outlets: value.outlets.map((entry, i) => i === index ? { ...entry, catchments: entry.catchments.map((row, j) => j === catchmentIndex ? { ...row, areaM2: next } : row) } : entry) }))}
+              <button type="button" onClick={() => change({ ...value, outlets: value.outlets.map((entry, i) => i === index ? { ...entry, catchments: entry.catchments.filter((_, j) => j !== catchmentIndex) } : entry) })}>Remove catchment {catchmentIndex + 1}</button>
+            </fieldset>
+          ))}
+          <div className="industry-actions"><button type="button" disabled={outlet.catchments.length >= 100} onClick={() => change({ ...value, outlets: value.outlets.map((entry, i) => i === index ? { ...entry, catchments: [...entry.catchments, createEmptyPlumbingOutletCatchment()] } : entry) })}>Add catchment</button></div>
+          <button type="button" onClick={() => change({ ...value, outlets: value.outlets.filter((_, i) => i !== index) })}>Remove outlet {index + 1}</button>
+        </fieldset>
+      ))}
+      <div className="industry-actions"><button type="button" disabled={value.outlets.length >= 100} onClick={() => change({ ...value, outlets: [...value.outlets, createEmptyPlumbingOutlet()] })}>Add outlet</button></div>
+    </fieldset>
+
+    <fieldset disabled={disabled}>
+      <legend>Support spacing</legend>
+      <p className="industry-note">No support spacing table is read here. The maximum spacing the material allows, the spacing you select, the insulation length and the designed support count are all yours, and a run with neither spacing stays unknown.</p>
+      {value.supportRuns.map((run, index) => {
+        const maximum = run.maxSupportSpacingM ?? { value: "", sourceReference: "" };
+        const selected = run.selectedSupportSpacingM ?? { value: "", sourceReference: "" };
+        const insulation = run.insulationLengthM ?? { value: "", sourceReference: "" };
+        const count = run.supportCount ?? { value: "", sourceReference: "" };
+        return <fieldset key={index}>
+          <legend>Support run {index + 1}</legend>
+          <div className="industry-fields">
+            <label htmlFor={`${prefix}-support-${index}-id`}>Run id<input id={`${prefix}-support-${index}-id`} value={run.runId} onChange={event => change({ ...value, supportRuns: value.supportRuns.map((entry, i) => i === index ? { ...entry, runId: event.target.value } : entry) })} /></label>
+            <label htmlFor={`${prefix}-support-${index}-material`}>Material<input id={`${prefix}-support-${index}-material`} value={run.material} onChange={event => change({ ...value, supportRuns: value.supportRuns.map((entry, i) => i === index ? { ...entry, material: event.target.value } : entry) })} /></label>
+          </div>
+          {operandFields(`support-${index}-diameter`, "Nominal diameter (mm)", run.nominalDiameterMm, next => change({ ...value, supportRuns: value.supportRuns.map((entry, i) => i === index ? { ...entry, nominalDiameterMm: next } : entry) }))}
+          {operandFields(`support-${index}-length`, "Run length (m)", run.lengthM, next => change({ ...value, supportRuns: value.supportRuns.map((entry, i) => i === index ? { ...entry, lengthM: next } : entry) }))}
+          {operandFields(`support-${index}-maximum`, "Maximum support spacing (m)", maximum, next => change({ ...value, supportRuns: value.supportRuns.map((entry, i) => i === index ? { ...entry, maxSupportSpacingM: next } : entry) }))}
+          {operandFields(`support-${index}-selected`, "Selected support spacing (m)", selected, next => change({ ...value, supportRuns: value.supportRuns.map((entry, i) => i === index ? { ...entry, selectedSupportSpacingM: next } : entry) }))}
+          {operandFields(`support-${index}-bare`, "Bare pipe length (m)", run.barePipeLengthM, next => change({ ...value, supportRuns: value.supportRuns.map((entry, i) => i === index ? { ...entry, barePipeLengthM: next } : entry) }))}
+          {operandFields(`support-${index}-insulation`, "Insulation length (m)", insulation, next => change({ ...value, supportRuns: value.supportRuns.map((entry, i) => i === index ? { ...entry, insulationLengthM: next } : entry) }))}
+          {operandFields(`support-${index}-count`, "Designed support count", count, next => change({ ...value, supportRuns: value.supportRuns.map((entry, i) => i === index ? { ...entry, supportCount: next } : entry) }))}
+          <button type="button" onClick={() => change({ ...value, supportRuns: value.supportRuns.filter((_, i) => i !== index) })}>Remove support run {index + 1}</button>
+        </fieldset>;
+      })}
+      <div className="industry-actions"><button type="button" disabled={value.supportRuns.length >= 100} onClick={() => change({ ...value, supportRuns: [...value.supportRuns, createEmptyPlumbingSupportRun()] })}>Add support run</button></div>
     </fieldset>
 
     <div className="industry-actions">

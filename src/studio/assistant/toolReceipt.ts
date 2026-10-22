@@ -9,6 +9,7 @@ const TITLES: Record<string, string> = {
   calculate_draft_duct_wrap: "Calculated draft duct wrap",
   calculate_draft_duct_material: "Calculated draft duct material",
   classify_draft_quantities: "Classified draft quantities",
+  calculate_draft_plumbing: "Calculated draft plumbing",
   read_project_context: "Read the project context",
   read_source_geometry: "Read PDF coordinates with Python",
   prepare_source_room: "Prepared a source-aligned room overlay",
@@ -82,6 +83,7 @@ const DRAFT_RECEIPTS: Record<string, string> = {
   calculate_draft_duct_wrap: "draft-unverified",
   calculate_draft_duct_material: "draft-unverified",
   classify_draft_quantities: "draft-classification",
+  calculate_draft_plumbing: "draft-unverified",
 };
 const finiteQuantity = (value: unknown): value is number => typeof value === "number" && Number.isFinite(value) && value >= 0;
 const object = (value: unknown): value is Record<string, unknown> => !!value && typeof value === "object" && !Array.isArray(value);
@@ -137,7 +139,27 @@ function draftSummary(name: string, r: Record<string, unknown>): string | null {
     if (!finiteQuantity(r.wrapAreaM2) || !Array.isArray(r.sections) || !r.sections.length) return incomplete;
     return `${prefix}${Number(r.wrapAreaM2.toPrecision(12))} m² external wrap · ${r.sections.length} selected sections`;
   }
-  if (!Array.isArray(r.totals) || !Array.isArray(r.unclassifiedItemIds)) return incomplete;
+  if (name === "calculate_draft_plumbing") {
+const calculation = typeof r.calculation === "string" ? r.calculation : null;
+if (!calculation || !Array.isArray(r.issues)) return incomplete;
+const issues = r.issues.length;
+const headline = (() => {
+const totals = object(r.totals) ? r.totals : null;
+if (calculation === "pipe-schedule") return totals && finiteQuantity(totals.totalLengthM) && finiteQuantity(totals.orderLengthM) ? `${totals.totalLengthM} m of pipe, ${totals.orderLengthM} m ordered` : null;
+if (calculation === "roof-catchment") return finiteQuantity(r.totalFlowM3PerS) ? `${r.totalFlowM3PerS} m3/s design flow` : null;
+if (calculation === "fixture-demand") return totals && finiteQuantity(totals.totalLoadingUnits) ? `${totals.totalLoadingUnits} loading units, demand ${totals.totalDemandUnits === null ? "unknown" : totals.totalDemandUnits}` : null;
+if (calculation === "gas-supply") return totals && finiteQuantity(totals.totalRatedInputKw) ? `${totals.totalRatedInputKw} kW rated input` : null;
+if (calculation === "process-service") return totals && finiteQuantity(totals.totalDemandM3PerHour) ? `${totals.totalDemandM3PerHour} m3/h demand` : null;
+if (calculation === "reference-case") return typeof r.matches === "boolean" ? `reference case ${r.matches ? "matched" : "did not match"}` : null;
+if (calculation === "outlet-capacity" && Array.isArray(r.outlets)) return `${r.outlets.length} outlet${r.outlets.length === 1 ? "" : "s"} checked`;
+if (calculation === "support-spacing" && Array.isArray(r.runs)) return `${r.runs.length} run${r.runs.length === 1 ? "" : "s"} checked`;
+if (calculation === "network-connectivity" && Array.isArray(r.components)) return `${r.components.length} network component${r.components.length === 1 ? "" : "s"}`;
+if (calculation === "pipe-flow-check" || calculation === "drainage-falls") return typeof r.withinLimits === "boolean" ? (r.withinLimits ? "within the supplied limits" : "outside the supplied limits") : null;
+return null;
+})();
+return `${prefix}${calculation}${headline ? " - " + headline : ""} - ${issues} issue${issues === 1 ? "" : "s"} reported`;
+}
+if (!Array.isArray(r.totals) || !Array.isArray(r.unclassifiedItemIds)) return incomplete;
   const groups: string[] = [];
   for (const total of r.totals) {
     if (!object(total) || typeof total.quantity !== "string" || !/^(?:0|[1-9]\d*)(?:\.\d+)?$/.test(total.quantity)

@@ -5,6 +5,7 @@ import {
   calculatePlumbingForm,
   createEmptyPlumbingBindingDraft,
   createEmptyPlumbingForm,
+  createEmptyPlumbingSupportRun,
   createPlumbingSourceBinding,
   describePlumbingBindingEvidence,
   evaluatePlumbingFormBinding,
@@ -32,6 +33,24 @@ const full = (): PlumbingForm => ({
     pressureDropPerMetreKpa: operand("0.25"), maxVelocityMs: operand("8") }],
   gasAppliances: [{ applianceId: "AP-1", branchId: "BR-1", gasType: "natural gas", ratedInputKw: operand("30"),
     minimumSupplyPressureKpa: operand("1.8") }],
+  processService: { fluid: "cooling water", supplyPressureKpa: operand("600"), supplyTemperatureC: operand("12"),
+    densityKgM3: operand("998"), declaredCapacityM3PerHour: operand("120") },
+  processBranches: [{ branchId: "PB-1", material: "carbon steel", nominalDiameterMm: operand("100"),
+    lengthM: operand("30"), pressureDropPerMetreKpa: operand("2"), fittingEquivalentLengthM: operand("6"),
+    maxVelocityMs: operand("5"), maxPressureKpa: operand("1000"), maxTemperatureC: operand("80") }],
+  processConsumers: [{ consumerId: "PC-1", branchId: "PB-1", fluid: "cooling water", demandM3PerHour: operand("60"),
+    minSupplyPressureKpa: operand("500"), maxPressureKpa: operand("800"), maxTemperatureC: operand("60") }],
+  referenceCases: [{ caseId: "REF-1", description: "QA synthetic published case, revision A",
+    conditions: { fluidDensityKgM3: operand("1000"), gravityMPerS2: operand("9.81") },
+    computed: { flowLps: operand("5"), pressureDropKpa: operand("49.05") },
+    reference: { flowLps: operand("5.4"), headLossM: operand("0.005"), operatingPointLps: operand("5") },
+    tolerance: { flowLpsPercent: operand("5"), headLossMPercent: operand("5") } }],
+  outletRainfallIntensityMmPerHour: operand("45"),
+  outlets: [{ outletId: "OUT-2", capacityM3PerSecond: operand("2"),
+    catchments: [{ catchmentId: "OC-1", areaM2: operand("120") }] }],
+  supportRuns: [{ runId: "SR-1", material: "Copper", nominalDiameterMm: operand("22"), lengthM: operand("25"),
+    maxSupportSpacingM: operand("3.5"), selectedSupportSpacingM: operand("3"), barePipeLengthM: operand("25"),
+    insulationLengthM: operand("20") }],
   calculated: true,
   binding: null,
 });
@@ -69,6 +88,189 @@ test("a section with no entries is not calculated at all, so nothing reads as ze
   assert.equal(result.drainageFalls, null);
   assert.equal(result.roofCatchment, null);
   assert.equal(result.gasSupply, null);
+  assert.equal(result.processService, null);
+  assert.equal(result.referenceCase, null);
+  assert.equal(result.outletCapacity, null);
+  assert.equal(result.supportSpacing, null);
+});
+
+test("the process service section is calculated from the values the user supplied", () => {
+  const result = calculatePlumbingForm(full());
+  assert.equal(result.processService?.service.fluid, "cooling water");
+  assert.equal(result.processService?.service.densityKgM3, 998);
+  assert.equal(result.processService?.service.declaredCapacityM3PerHour, 120);
+  assert.equal(result.processService?.branches[0].demandM3PerHour, 60);
+  assert.equal(result.processService?.branches[0].massFlowKgPerHour, 59880);
+  assert.equal(result.processService?.branches[0].pressureDropKpa, 72);
+  assert.equal(result.processService?.branches[0].pressureAtBranchEndKpa, 528);
+  assert.equal(result.processService?.consumers[0].pressureAtConsumerKpa, 528);
+  assert.equal(result.processService?.consumers[0].withinConsumerPressureLimit, true);
+  assert.equal(result.processService?.totals.totalDemandM3PerHour, 60);
+  assert.equal(result.processService?.totals.withinServiceCapacity, true);
+});
+
+test("the reference case section is calculated from the values the user supplied", () => {
+  const result = calculatePlumbingForm(full());
+  assert.equal(result.referenceCase?.length, 1);
+  assert.equal(result.referenceCase?.[0].caseId, "REF-1");
+  assert.equal(result.referenceCase?.[0].computed.flowLps, 5);
+  assert.equal(result.referenceCase?.[0].computed.headLossM, 49.05 / (1000 * 9.81));
+  assert.equal(result.referenceCase?.[0].reference.operatingPointLps, 5);
+  assert.equal(result.referenceCase?.[0].differences.flowDifferencePercent, 0);
+  assert.equal(result.referenceCase?.[0].withinFlowTolerance, true);
+  assert.equal(result.referenceCase?.[0].matches, true);
+  assert.deepEqual(result.referenceCase?.[0].issues, []);
+});
+
+test("the outlet capacity section is calculated from the values the user supplied", () => {
+  const result = calculatePlumbingForm(full());
+  assert.equal(result.outletCapacity?.designRainfallIntensityMmPerHour, 45);
+  assert.equal(result.outletCapacity?.outlets[0].flowM3PerSecond, 1.5);
+  assert.equal(result.outletCapacity?.outlets[0].capacityM3PerSecond, 2);
+  assert.equal(result.outletCapacity?.outlets[0].utilisationPercent, 75);
+  assert.equal(result.outletCapacity?.outlets[0].withinCapacity, true);
+  assert.deepEqual(result.outletCapacity?.outlets[0].catchmentIds, ["OC-1"]);
+  assert.equal(result.outletCapacity?.totals.totalCatchmentAreaM2, 120);
+  assert.equal(result.outletCapacity?.totals.outletsOverCapacity, 0);
+});
+
+test("the support spacing section is calculated from the values the user supplied", () => {
+  const result = calculatePlumbingForm(full());
+  assert.equal(result.supportSpacing?.runs[0].maxSupportSpacingM, 3.5);
+  assert.equal(result.supportSpacing?.runs[0].selectedSupportSpacingM, 3);
+  assert.equal(result.supportSpacing?.runs[0].supportSpacingUsedM, 3);
+  assert.equal(result.supportSpacing?.runs[0].supportCount, 9);
+  assert.equal(result.supportSpacing?.runs[0].withinMaxSpacing, true);
+  assert.equal(result.supportSpacing?.runs[0].barePipeLengthM, 25);
+  assert.equal(result.supportSpacing?.runs[0].insulationLengthM, 20);
+  assert.equal(result.supportSpacing?.totals.totalSupportCount, 9);
+});
+
+test("a new section with no entries is not calculated at all, so nothing reads as zero", () => {
+  const form = full();
+  form.processBranches = [];
+  form.processConsumers = [];
+  form.referenceCases = [];
+  form.outlets = [];
+  form.supportRuns = [];
+  const result = calculatePlumbingForm(form);
+  assert.equal(result.processService, null);
+  assert.equal(result.referenceCase, null);
+  assert.equal(result.outletCapacity, null);
+  assert.equal(result.supportSpacing, null);
+});
+
+test("a new section value with no source reference is refused rather than calculated", () => {
+  const process = full();
+  process.processBranches[0].lengthM = { value: "30", sourceReference: "" };
+  assert.throws(() => calculatePlumbingForm(process), /source reference/);
+  const reference = full();
+  reference.referenceCases[0].computed.flowLps = { value: "5", sourceReference: "" };
+  assert.throws(() => calculatePlumbingForm(reference), /source reference/);
+  const outlet = full();
+  outlet.outlets[0].catchments[0].areaM2 = { value: "120", sourceReference: "" };
+  assert.throws(() => calculatePlumbingForm(outlet), /source reference/);
+  const support = full();
+  support.supportRuns[0].barePipeLengthM = { value: "25", sourceReference: "" };
+  assert.throws(() => calculatePlumbingForm(support), /source reference/);
+});
+
+test("a new section value that is not a positive decimal is refused", () => {
+  const process = full();
+  process.processConsumers[0].demandM3PerHour = operand("0");
+  assert.throws(() => calculatePlumbingForm(process), /greater than zero/);
+  const reference = full();
+  reference.referenceCases[0].tolerance.flowLpsPercent = operand("-5");
+  assert.throws(() => calculatePlumbingForm(reference), /explicit decimal value/);
+  const outlet = full();
+  outlet.outletRainfallIntensityMmPerHour = operand("forty five");
+  assert.throws(() => calculatePlumbingForm(outlet), /explicit decimal value/);
+  const support = full();
+  support.supportRuns[0].selectedSupportSpacingM = operand("0");
+  assert.throws(() => calculatePlumbingForm(support), /greater than zero/);
+});
+
+test("a new section reference with no value is refused rather than quietly dropped", () => {
+  const process = full();
+  process.processService.declaredCapacityM3PerHour = { value: "", sourceReference: "QA synthetic capacity note" };
+  assert.throws(() => calculatePlumbingForm(process), /enter the value for this reference/);
+  const branch = full();
+  branch.processBranches[0].fittingEquivalentLengthM = { value: "", sourceReference: "QA synthetic fitting note" };
+  assert.throws(() => calculatePlumbingForm(branch), /enter the value for this reference/);
+  const support = full();
+  support.supportRuns[0].maxSupportSpacingM = { value: "", sourceReference: "QA synthetic spacing note" };
+  assert.throws(() => calculatePlumbingForm(support), /enter the value for this reference/);
+  // A required value with a reference but no number is refused too, never read as zero.
+  const reference = full();
+  reference.referenceCases[0].conditions.gravityMPerS2 = { value: "", sourceReference: "QA synthetic gravity note" };
+  assert.throws(() => calculatePlumbingForm(reference), /enter the value/);
+  const outlet = full();
+  outlet.outlets[0].capacityM3PerSecond = { value: "", sourceReference: "QA synthetic outlet note" };
+  assert.throws(() => calculatePlumbingForm(outlet), /enter the value/);
+});
+
+test("a blank row in a new section is not entered", () => {
+  const form = full();
+  form.supportRuns.push(createEmptyPlumbingSupportRun());
+  form.processBranches.push({ branchId: "", material: "", nominalDiameterMm: { value: "", sourceReference: "" },
+    lengthM: { value: "", sourceReference: "" }, pressureDropPerMetreKpa: { value: "", sourceReference: "" },
+    maxVelocityMs: { value: "", sourceReference: "" }, maxPressureKpa: { value: "", sourceReference: "" },
+    maxTemperatureC: { value: "", sourceReference: "" } });
+  const result = calculatePlumbingForm(form);
+  assert.equal(result.supportSpacing?.runs.length, 1);
+  assert.equal(result.processService?.branches.length, 1);
+});
+
+test("a missing optional operand in a new section stays not supplied, so the engine reports unknown rather than zero", () => {
+  const form = full();
+  form.processBranches[0].fittingEquivalentLengthM = { value: "", sourceReference: "" };
+  form.processService.declaredCapacityM3PerHour = { value: "", sourceReference: "" };
+  form.supportRuns[0].maxSupportSpacingM = { value: "", sourceReference: "" };
+  form.supportRuns[0].selectedSupportSpacingM = { value: "", sourceReference: "" };
+  const result = calculatePlumbingForm(form);
+  assert.equal(result.processService?.branches[0].pressureDropKpa, null);
+  assert.equal(result.processService?.branches[0].pressureAtBranchEndKpa, null);
+  assert.equal(result.processService?.consumers[0].pressureAtConsumerKpa, null);
+  assert.notEqual(result.processService?.branches[0].pressureDropKpa, 0);
+  assert.equal(result.processService?.totals.withinServiceCapacity, null);
+  assert.equal(result.supportSpacing?.runs[0].supportSpacingUsedM, null);
+  assert.equal(result.supportSpacing?.runs[0].supportCount, null);
+  assert.equal(result.supportSpacing?.runs[0].withinMaxSpacing, null);
+  assert.notEqual(result.supportSpacing?.runs[0].supportCount, 0);
+});
+
+test("an outlet with no catchment is refused rather than counted as a dry outlet", () => {
+  const form = full();
+  form.outlets[0].catchments = [];
+  assert.throws(() => calculatePlumbingForm(form), /enter at least one catchment/);
+});
+
+test("the new sections start empty and a draft saved before they existed still opens", () => {
+  const empty = createEmptyPlumbingForm();
+  assert.deepEqual(empty.processBranches, []);
+  assert.deepEqual(empty.processConsumers, []);
+  assert.deepEqual(empty.referenceCases, []);
+  assert.deepEqual(empty.outlets, []);
+  assert.deepEqual(empty.supportRuns, []);
+  assert.equal(empty.processService.fluid, "");
+  assert.equal(empty.outletRainfallIntensityMmPerHour.value, "");
+
+  const legacy: Record<string, unknown> = { ...full() };
+  for (const key of ["processService", "processBranches", "processConsumers", "referenceCases",
+    "outletRainfallIntensityMmPerHour", "outlets", "supportRuns"]) delete legacy[key];
+  const parsed = plumbingFormSchema.parse(legacy);
+  assert.deepEqual(parsed.processBranches, []);
+  assert.deepEqual(parsed.processConsumers, []);
+  assert.deepEqual(parsed.referenceCases, []);
+  assert.deepEqual(parsed.outlets, []);
+  assert.deepEqual(parsed.supportRuns, []);
+  assert.equal(parsed.processService.fluid, "");
+  assert.equal(parsed.outletRainfallIntensityMmPerHour.value, "");
+  const result = calculatePlumbingForm(parsed);
+  assert.equal(result.processService, null);
+  assert.equal(result.referenceCase, null);
+  assert.equal(result.outletCapacity, null);
+  assert.equal(result.supportSpacing, null);
 });
 
 test("a value with no source reference is refused rather than calculated", () => {

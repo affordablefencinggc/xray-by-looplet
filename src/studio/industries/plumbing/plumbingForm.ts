@@ -5,6 +5,10 @@ import { calculatePipeFlowCheckDraft } from "./pipeFlowCheck.ts";
 import { checkDrainageFallsDraft } from "./drainageFalls.ts";
 import { calculateRoofCatchmentDraft } from "./roofCatchment.ts";
 import { calculateGasSupplyDraft } from "./gasSupply.ts";
+import { calculateProcessServiceDraft } from "./processService.ts";
+import { checkReferenceCaseDraft } from "./referenceCase.ts";
+import { checkOutletCapacityDraft } from "./outletCapacity.ts";
+import { calculateSupportSpacingDraft } from "./supportSpacing.ts";
 import {
   INDUSTRY_SOURCE_BINDING_SCHEMA,
   createIndustrySourceBinding,
@@ -94,6 +98,94 @@ const gasApplianceForm = z.object({
   minimumSupplyPressureKpa: operandForm,
 }).strict();
 
+/** The design conditions the service carries. Nothing about the fluid is assumed: the fluid,
+ * the density, the supply pressure and the supply temperature are all the user's to supply
+ * and to cite. */
+const processServiceForm = z.object({
+  fluid: text,
+  supplyPressureKpa: operandForm,
+  supplyTemperatureC: operandForm,
+  densityKgM3: operandForm,
+  /** Optional: an absent field means "not supplied", which the engine reports as unknown. */
+  declaredCapacityM3PerHour: operandForm.optional(),
+}).strict();
+
+const processBranchForm = z.object({
+  branchId: text,
+  material: text,
+  nominalDiameterMm: operandForm,
+  lengthM: operandForm,
+  pressureDropPerMetreKpa: operandForm,
+  /** Optional: an absent field means the fittings loss is unknown, so the branch pressure
+   * stays unknown rather than being read as the straight run's pressure. */
+  fittingEquivalentLengthM: operandForm.optional(),
+  maxVelocityMs: operandForm,
+  maxPressureKpa: operandForm,
+  maxTemperatureC: operandForm,
+}).strict();
+
+const processConsumerForm = z.object({
+  consumerId: text,
+  branchId: text,
+  fluid: text,
+  demandM3PerHour: operandForm,
+  minSupplyPressureKpa: operandForm,
+  maxPressureKpa: operandForm,
+  maxTemperatureC: operandForm,
+}).strict();
+
+/** One published case compared with the engine's own figures. The density, the gravity and
+ * both tolerances are supplied and cited, so no case is ever fetched or held here. */
+const referenceCaseForm = z.object({
+  caseId: text,
+  description: text,
+  conditions: z.object({
+    fluidDensityKgM3: operandForm,
+    gravityMPerS2: operandForm,
+  }).strict(),
+  computed: z.object({
+    flowLps: operandForm,
+    pressureDropKpa: operandForm,
+  }).strict(),
+  reference: z.object({
+    flowLps: operandForm,
+    headLossM: operandForm,
+    operatingPointLps: operandForm,
+  }).strict(),
+  tolerance: z.object({
+    flowLpsPercent: operandForm,
+    headLossMPercent: operandForm,
+  }).strict(),
+}).strict();
+
+/** The catchment that discharges to an outlet, with the area the user gives. */
+const outletCatchmentForm = z.object({
+  catchmentId: text,
+  areaM2: operandForm,
+}).strict();
+
+/** The outlet and the capacity the user states for it. No outlet capacity is looked up. */
+const outletForm = z.object({
+  outletId: text,
+  capacityM3PerSecond: operandForm,
+  catchments: z.array(outletCatchmentForm),
+}).strict();
+
+/** The run the supports are spaced along. The maximum spacing, the selected spacing, the
+ * insulation length and the designed support count are all optional, and an absent field
+ * means "not supplied" rather than a zero. */
+const supportRunForm = z.object({
+  runId: text,
+  material: text,
+  nominalDiameterMm: operandForm,
+  lengthM: operandForm,
+  maxSupportSpacingM: operandForm.optional(),
+  selectedSupportSpacingM: operandForm.optional(),
+  barePipeLengthM: operandForm,
+  insulationLengthM: operandForm.optional(),
+  supportCount: operandForm.optional(),
+}).strict();
+
 export const plumbingFormSchema = z.object({
   pipeRuns: z.array(pipeRunForm),
   fixtures: z.array(fixtureForm),
@@ -104,6 +196,15 @@ export const plumbingFormSchema = z.object({
   gasService: gasServiceForm,
   gasBranches: z.array(gasBranchForm),
   gasAppliances: z.array(gasApplianceForm),
+  // The four sections below are defaulted so a draft saved before they existed still opens
+  // with the section empty, rather than failing to load.
+  processService: processServiceForm.default(() => createEmptyPlumbingProcessService()),
+  processBranches: z.array(processBranchForm).default([]),
+  processConsumers: z.array(processConsumerForm).default([]),
+  referenceCases: z.array(referenceCaseForm).default([]),
+  outletRainfallIntensityMmPerHour: operandForm.default(() => ({ value: "", sourceReference: "" })),
+  outlets: z.array(outletForm).default([]),
+  supportRuns: z.array(supportRunForm).default([]),
   /** Any input edit hides the previous result until the user recalculates. */
   calculated: z.boolean(),
   // Optional so drafts saved before source binding existed still open; `null` is an explicit unbound worksheet.
@@ -119,6 +220,16 @@ export type PlumbingCatchmentForm = PlumbingForm["catchments"][number];
 export type PlumbingGasServiceForm = PlumbingForm["gasService"];
 export type PlumbingGasBranchForm = PlumbingForm["gasBranches"][number];
 export type PlumbingGasApplianceForm = PlumbingForm["gasAppliances"][number];
+// The four new sections are typed from their own row schemas rather than from the form
+// type, because the schema defaults and the empty creators below are built from them and
+// must not depend on the form type that is inferred from the schema.
+export type PlumbingProcessServiceForm = z.infer<typeof processServiceForm>;
+export type PlumbingProcessBranchForm = z.infer<typeof processBranchForm>;
+export type PlumbingProcessConsumerForm = z.infer<typeof processConsumerForm>;
+export type PlumbingReferenceCaseForm = z.infer<typeof referenceCaseForm>;
+export type PlumbingOutletCatchmentForm = z.infer<typeof outletCatchmentForm>;
+export type PlumbingOutletForm = z.infer<typeof outletForm>;
+export type PlumbingSupportRunForm = z.infer<typeof supportRunForm>;
 
 export const createEmptyPlumbingPipeRun = (): PlumbingPipeRunForm => ({
   id: "", material: "", nominalDiameterMm: { value: "", sourceReference: "" }, lengthM: { value: "", sourceReference: "" },
@@ -150,6 +261,40 @@ export const createEmptyPlumbingGasService = (): PlumbingGasServiceForm => ({
   gasType: "", supplyPressureKpa: { value: "", sourceReference: "" }, gasDensityKgM3: { value: "", sourceReference: "" },
   referenceCalorificValueMjKg: { value: "", sourceReference: "" }, referenceTemperatureC: { value: "", sourceReference: "" },
 });
+export const createEmptyPlumbingProcessService = (): PlumbingProcessServiceForm => ({
+  fluid: "", supplyPressureKpa: { value: "", sourceReference: "" }, supplyTemperatureC: { value: "", sourceReference: "" },
+  densityKgM3: { value: "", sourceReference: "" },
+});
+export const createEmptyPlumbingProcessBranch = (): PlumbingProcessBranchForm => ({
+  branchId: "", material: "", nominalDiameterMm: { value: "", sourceReference: "" }, lengthM: { value: "", sourceReference: "" },
+  pressureDropPerMetreKpa: { value: "", sourceReference: "" }, maxVelocityMs: { value: "", sourceReference: "" },
+  maxPressureKpa: { value: "", sourceReference: "" }, maxTemperatureC: { value: "", sourceReference: "" },
+});
+export const createEmptyPlumbingProcessConsumer = (): PlumbingProcessConsumerForm => ({
+  consumerId: "", branchId: "", fluid: "", demandM3PerHour: { value: "", sourceReference: "" },
+  minSupplyPressureKpa: { value: "", sourceReference: "" }, maxPressureKpa: { value: "", sourceReference: "" },
+  maxTemperatureC: { value: "", sourceReference: "" },
+});
+export const createEmptyPlumbingReferenceCase = (): PlumbingReferenceCaseForm => ({
+  caseId: "", description: "",
+  conditions: { fluidDensityKgM3: { value: "", sourceReference: "" }, gravityMPerS2: { value: "", sourceReference: "" } },
+  computed: { flowLps: { value: "", sourceReference: "" }, pressureDropKpa: { value: "", sourceReference: "" } },
+  reference: {
+    flowLps: { value: "", sourceReference: "" }, headLossM: { value: "", sourceReference: "" },
+    operatingPointLps: { value: "", sourceReference: "" },
+  },
+  tolerance: { flowLpsPercent: { value: "", sourceReference: "" }, headLossMPercent: { value: "", sourceReference: "" } },
+});
+export const createEmptyPlumbingOutletCatchment = (): PlumbingOutletCatchmentForm => ({
+  catchmentId: "", areaM2: { value: "", sourceReference: "" },
+});
+export const createEmptyPlumbingOutlet = (): PlumbingOutletForm => ({
+  outletId: "", capacityM3PerSecond: { value: "", sourceReference: "" }, catchments: [createEmptyPlumbingOutletCatchment()],
+});
+export const createEmptyPlumbingSupportRun = (): PlumbingSupportRunForm => ({
+  runId: "", material: "", nominalDiameterMm: { value: "", sourceReference: "" }, lengthM: { value: "", sourceReference: "" },
+  barePipeLengthM: { value: "", sourceReference: "" },
+});
 export const createEmptyPlumbingForm = (): PlumbingForm => ({
   pipeRuns: [createEmptyPlumbingPipeRun()],
   fixtures: [],
@@ -160,6 +305,13 @@ export const createEmptyPlumbingForm = (): PlumbingForm => ({
   gasService: createEmptyPlumbingGasService(),
   gasBranches: [],
   gasAppliances: [],
+  processService: createEmptyPlumbingProcessService(),
+  processBranches: [],
+  processConsumers: [],
+  referenceCases: [],
+  outletRainfallIntensityMmPerHour: { value: "", sourceReference: "" },
+  outlets: [],
+  supportRuns: [],
   calculated: false,
   binding: null,
 });
@@ -223,6 +375,11 @@ export type PlumbingFormResult = {
   drainageFalls: ReturnType<typeof checkDrainageFallsDraft> | null;
   roofCatchment: ReturnType<typeof calculateRoofCatchmentDraft> | null;
   gasSupply: ReturnType<typeof calculateGasSupplyDraft> | null;
+  processService: ReturnType<typeof calculateProcessServiceDraft> | null;
+  /** One checked case per reference case row, so a worksheet can check more than one. */
+  referenceCase: ReturnType<typeof checkReferenceCaseDraft>[] | null;
+  outletCapacity: ReturnType<typeof checkOutletCapacityDraft> | null;
+  supportSpacing: ReturnType<typeof calculateSupportSpacingDraft> | null;
 };
 
 /** Run every calculation the user has entered inputs for. A section with no entries is not
@@ -236,6 +393,21 @@ export function calculatePlumbingForm(form: unknown): PlumbingFormResult {
   const catchments = parsed.catchments.filter((catchment) => !rowIsBlank([catchment.id, catchment.areaM2, catchment.outletId]));
   const gasBranches = parsed.gasBranches.filter((branch) => !rowIsBlank([branch.branchId, branch.nominalDiameterMm, branch.lengthM, branch.pressureDropPerMetreKpa, branch.fittingEquivalentLengthM, branch.maxVelocityMs]));
   const gasAppliances = parsed.gasAppliances.filter((appliance) => !rowIsBlank([appliance.applianceId, appliance.branchId, appliance.gasType, appliance.ratedInputKw, appliance.minimumSupplyPressureKpa]));
+  const processBranches = parsed.processBranches.filter((branch) => !rowIsBlank([branch.branchId, branch.material, branch.nominalDiameterMm, branch.lengthM, branch.pressureDropPerMetreKpa, branch.fittingEquivalentLengthM, branch.maxVelocityMs, branch.maxPressureKpa, branch.maxTemperatureC]));
+  const processConsumers = parsed.processConsumers.filter((consumer) => !rowIsBlank([consumer.consumerId, consumer.branchId, consumer.fluid, consumer.demandM3PerHour, consumer.minSupplyPressureKpa, consumer.maxPressureKpa, consumer.maxTemperatureC]));
+  const referenceCases = parsed.referenceCases.filter((entry) => !rowIsBlank([
+    entry.caseId, entry.description,
+    entry.conditions.fluidDensityKgM3, entry.conditions.gravityMPerS2,
+    entry.computed.flowLps, entry.computed.pressureDropKpa,
+    entry.reference.flowLps, entry.reference.headLossM, entry.reference.operatingPointLps,
+    entry.tolerance.flowLpsPercent, entry.tolerance.headLossMPercent,
+  ]));
+  const outlets = parsed.outlets.filter((outlet) => !rowIsBlank([
+    outlet.outletId, outlet.capacityM3PerSecond,
+    ...outlet.catchments.map((catchment) => catchment.catchmentId),
+    ...outlet.catchments.map((catchment) => catchment.areaM2),
+  ]));
+  const supportRuns = parsed.supportRuns.filter((run) => !rowIsBlank([run.runId, run.material, run.nominalDiameterMm, run.lengthM, run.maxSupportSpacingM, run.selectedSupportSpacingM, run.barePipeLengthM, run.insulationLengthM, run.supportCount]));
   return {
     pipeSchedule: pipeRuns.length === 0 ? null : calculatePipeScheduleDraft({
       runs: pipeRuns.map((run, index) => ({
@@ -309,6 +481,86 @@ export function calculatePlumbingForm(form: unknown): PlumbingFormResult {
         gasType: requiredText(appliance.gasType, `Gas appliance ${index + 1} gas type`),
         ratedInputKw: operandFrom(appliance.ratedInputKw, `Gas appliance ${index + 1} rated input`),
         minimumSupplyPressureKpa: operandFrom(appliance.minimumSupplyPressureKpa, `Gas appliance ${index + 1} minimum supply pressure`),
+      })),
+    }),
+    processService: processBranches.length === 0 || processConsumers.length === 0 ? null : calculateProcessServiceDraft({
+      service: {
+        fluid: requiredText(parsed.processService.fluid, "Process service fluid"),
+        supplyPressureKpa: operandFrom(parsed.processService.supplyPressureKpa, "Process service supply pressure"),
+        supplyTemperatureC: operandFrom(parsed.processService.supplyTemperatureC, "Process service supply temperature"),
+        densityKgM3: operandFrom(parsed.processService.densityKgM3, "Process service fluid density"),
+        ...optionalField(parsed.processService.declaredCapacityM3PerHour, "declaredCapacityM3PerHour", "Declared process service capacity"),
+      },
+      branches: processBranches.map((branch, index) => ({
+        branchId: requiredText(branch.branchId, `Process branch ${index + 1} id`),
+        material: requiredText(branch.material, `Process branch ${index + 1} material`),
+        nominalDiameterMm: operandFrom(branch.nominalDiameterMm, `Process branch ${index + 1} nominal diameter`),
+        lengthM: operandFrom(branch.lengthM, `Process branch ${index + 1} length`),
+        pressureDropPerMetreKpa: operandFrom(branch.pressureDropPerMetreKpa, `Process branch ${index + 1} pressure drop per metre`),
+        ...optionalField(branch.fittingEquivalentLengthM, "fittingEquivalentLengthM", `Process branch ${index + 1} fitting equivalent length`),
+        maxVelocityMs: operandFrom(branch.maxVelocityMs, `Process branch ${index + 1} velocity limit`),
+        maxPressureKpa: operandFrom(branch.maxPressureKpa, `Process branch ${index + 1} allowable pressure`),
+        maxTemperatureC: operandFrom(branch.maxTemperatureC, `Process branch ${index + 1} allowable temperature`),
+      })),
+      consumers: processConsumers.map((consumer, index) => ({
+        consumerId: requiredText(consumer.consumerId, `Process consumer ${index + 1} id`),
+        branchId: requiredText(consumer.branchId, `Process consumer ${index + 1} branch`),
+        fluid: requiredText(consumer.fluid, `Process consumer ${index + 1} fluid`),
+        demandM3PerHour: operandFrom(consumer.demandM3PerHour, `Process consumer ${index + 1} demand`),
+        minSupplyPressureKpa: operandFrom(consumer.minSupplyPressureKpa, `Process consumer ${index + 1} minimum supply pressure`),
+        maxPressureKpa: operandFrom(consumer.maxPressureKpa, `Process consumer ${index + 1} allowable pressure`),
+        maxTemperatureC: operandFrom(consumer.maxTemperatureC, `Process consumer ${index + 1} allowable temperature`),
+      })),
+    }),
+    referenceCase: referenceCases.length === 0 ? null : referenceCases.map((entry, index) => checkReferenceCaseDraft({
+      caseId: requiredText(entry.caseId, `Reference case ${index + 1} id`),
+      description: requiredText(entry.description, `Reference case ${index + 1} description`),
+      conditions: {
+        fluidDensityKgM3: operandFrom(entry.conditions.fluidDensityKgM3, `Reference case ${index + 1} fluid density`),
+        gravityMPerS2: operandFrom(entry.conditions.gravityMPerS2, `Reference case ${index + 1} gravity`),
+      },
+      computed: {
+        flowLps: operandFrom(entry.computed.flowLps, `Reference case ${index + 1} computed flow`),
+        pressureDropKpa: operandFrom(entry.computed.pressureDropKpa, `Reference case ${index + 1} computed pressure drop`),
+      },
+      reference: {
+        flowLps: operandFrom(entry.reference.flowLps, `Reference case ${index + 1} reference flow`),
+        headLossM: operandFrom(entry.reference.headLossM, `Reference case ${index + 1} reference head loss`),
+        operatingPointLps: operandFrom(entry.reference.operatingPointLps, `Reference case ${index + 1} reference operating point`),
+      },
+      tolerance: {
+        flowLpsPercent: operandFrom(entry.tolerance.flowLpsPercent, `Reference case ${index + 1} flow tolerance`),
+        headLossMPercent: operandFrom(entry.tolerance.headLossMPercent, `Reference case ${index + 1} head loss tolerance`),
+      },
+    })),
+    outletCapacity: outlets.length === 0 ? null : checkOutletCapacityDraft({
+      designRainfallIntensityMmPerHour: operandFrom(parsed.outletRainfallIntensityMmPerHour, "Outlet capacity design rainfall intensity"),
+      outlets: outlets.map((outlet, index) => {
+        // A catchment row the user has not started is not entered, but an outlet with no
+        // catchment at all has no flow to check and is refused.
+        const catchments = outlet.catchments.filter((catchment) => !rowIsBlank([catchment.catchmentId, catchment.areaM2]));
+        if (catchments.length === 0) throw Error(`Outlet ${index + 1}: enter at least one catchment.`);
+        return {
+          outletId: requiredText(outlet.outletId, `Outlet ${index + 1} id`),
+          capacityM3PerSecond: operandFrom(outlet.capacityM3PerSecond, `Outlet ${index + 1} capacity`),
+          catchments: catchments.map((catchment, catchmentIndex) => ({
+            catchmentId: requiredText(catchment.catchmentId, `Outlet ${index + 1} catchment ${catchmentIndex + 1} id`),
+            areaM2: operandFrom(catchment.areaM2, `Outlet ${index + 1} catchment ${catchmentIndex + 1} area`),
+          })),
+        };
+      }),
+    }),
+    supportSpacing: supportRuns.length === 0 ? null : calculateSupportSpacingDraft({
+      runs: supportRuns.map((run, index) => ({
+        runId: requiredText(run.runId, `Support run ${index + 1} id`),
+        material: requiredText(run.material, `Support run ${index + 1} material`),
+        nominalDiameterMm: operandFrom(run.nominalDiameterMm, `Support run ${index + 1} nominal diameter`),
+        lengthM: operandFrom(run.lengthM, `Support run ${index + 1} length`),
+        ...optionalField(run.maxSupportSpacingM, "maxSupportSpacingM", `Support run ${index + 1} maximum support spacing`),
+        ...optionalField(run.selectedSupportSpacingM, "selectedSupportSpacingM", `Support run ${index + 1} selected support spacing`),
+        barePipeLengthM: operandFrom(run.barePipeLengthM, `Support run ${index + 1} bare pipe length`),
+        ...optionalField(run.insulationLengthM, "insulationLengthM", `Support run ${index + 1} insulation length`),
+        ...optionalField(run.supportCount, "supportCount", `Support run ${index + 1} support count`),
       })),
     }),
   };
