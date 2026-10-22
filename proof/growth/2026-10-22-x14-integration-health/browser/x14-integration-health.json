@@ -1,0 +1,175 @@
+{
+  "schema": "xray.x14.integration-health/v1",
+  "baseUrl": "http://127.0.0.1:8080/",
+  "startedAt": "2026-10-22T05:30:37.905Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "providerTurns": 17,
+      "browserErrors": [
+        "console: Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+        "console: Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+        "console: Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+        "console: Failed to load resource: the server responded with a status of 502 (Bad Gateway)",
+        "console: Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "providerTurns": 17,
+      "browserErrors": [
+        "console: Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+        "console: Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+        "console: Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+        "console: Failed to load resource: the server responded with a status of 502 (Bad Gateway)",
+        "console: Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "the provider is unavailable and the connection details say so, with a Refresh connection action",
+      "file": "runs/desktop-1280x800/01-provider-down-is-visible.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 123083,
+      "sha256": "de7e039fbe014834d0ef0f763a66e8f62c4d7f8d6440e5970192b25eedc00ecf"
+    },
+    {
+      "kind": "Refresh connection reports the recovered provider and model without reloading",
+      "file": "runs/desktop-1280x800/02-refresh-recovers.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 120436,
+      "sha256": "1d00a3253f0a986bc5879dacb40d9b5a50f22044dee48d1f93049a81276b2a00"
+    },
+    {
+      "kind": "a provider failure shows in the chat; exactly one request was made",
+      "file": "runs/desktop-1280x800/03-failed-request-is-shown.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 112966,
+      "sha256": "e9acb0eaa1c5d0f5e5070d98d55916b1ee6801d34681d8f14e2739f0cb8cb6ef"
+    },
+    {
+      "kind": "the wall was drawn once and the provider then failed; the failure is visible",
+      "file": "runs/desktop-1280x800/04-failure-after-a-mutation.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 162843,
+      "sha256": "568a829a92421dec613b455bc8bb3f621690aa36f9f76a757bddd01d71b99ec2"
+    },
+    {
+      "kind": "after a retry the design still has exactly one wall",
+      "file": "runs/desktop-1280x800/05-retry-does-not-duplicate.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 162241,
+      "sha256": "e4c5ebb773ad2c8dba0aa581eb63cbf212d8b53bfe27e8da58e0167a43c0a3d3"
+    },
+    {
+      "kind": "the provider is unavailable and the connection details say so, with a Refresh connection action",
+      "file": "runs/tablet-834x1112/01-provider-down-is-visible.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 117628,
+      "sha256": "fc50337cfbb99480f8a2536a52d2bb576a59254ede182c6d1417e1bc71d79365"
+    },
+    {
+      "kind": "Refresh connection reports the recovered provider and model without reloading",
+      "file": "runs/tablet-834x1112/02-refresh-recovers.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 115116,
+      "sha256": "aa8f68de41ba484869b5286760ea48e6f3498be6033fa4e0b6230376248b87ae"
+    },
+    {
+      "kind": "a provider failure shows in the chat; exactly one request was made",
+      "file": "runs/tablet-834x1112/03-failed-request-is-shown.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 111624,
+      "sha256": "fb641a1f0622aa468016b4a4ebfcab2d16f18915e530d382cc4819e60ba9715c"
+    },
+    {
+      "kind": "the wall was drawn once and the provider then failed; the failure is visible",
+      "file": "runs/tablet-834x1112/04-failure-after-a-mutation.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 153407,
+      "sha256": "011f6ecd2cc08bcc650cdcf92732e94b93a342b8b32f9a39f733bc17577c732a"
+    },
+    {
+      "kind": "after a retry the design still has exactly one wall",
+      "file": "runs/tablet-834x1112/05-retry-does-not-duplicate.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 153929,
+      "sha256": "66b8b841e603737c2c36f9fdf3e405d5816aa4dd87661bd0b7568648604e94ec"
+    }
+  ],
+  "browserErrors": [],
+  "result": "PASS",
+  "source": {
+    "commit": "04af0a58832d25c1a127f29ffaeda7c64961b5ac",
+    "subject": "fix(assistant): a retried message cannot replay a tool call from an earlier message (X-14)",
+    "changes": ""
+  },
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "scenarios": [
+    {
+      "viewport": "desktop-1280x800",
+      "wallsAfterRetry": 1,
+      "promptsOnRetry": [],
+      "drawResultsSeenByModel": [
+        "{\"isError\":false,\"text\":\"{\\\"projectId\\\":\\\"job-711afabf-bcab-4da8-81cb-8fc7c2cc87e1\\\",\\\"designRevision\\\":2,\\\"saved\\\":true,\\\"readbackVerified\\\":true,\\\"created\\\":[{\\\"ref\\\":\\\"retry-wall\\\",\\\"kind\\\":\\\"wall\\\",\\\"id\\\":\\\"05670744-",
+        "{\"isError\":true,\"text\":\"Duplicate tool call ID; not executed. Read current state before retrying.\",\"images\":0,\"executionOrigin\":\"model\"}"
+      ]
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "wallsAfterRetry": 1,
+      "promptsOnRetry": [],
+      "drawResultsSeenByModel": [
+        "{\"isError\":false,\"text\":\"{\\\"projectId\\\":\\\"job-66cb3d64-e556-4d6e-b960-6447cd0905db\\\",\\\"designRevision\\\":2,\\\"saved\\\":true,\\\"readbackVerified\\\":true,\\\"created\\\":[{\\\"ref\\\":\\\"retry-wall\\\",\\\"kind\\\":\\\"wall\\\",\\\"id\\\":\\\"de58d00f-",
+        "{\"isError\":true,\"text\":\"Duplicate tool call ID; not executed. Read current state before retrying.\",\"images\":0,\"executionOrigin\":\"model\"}"
+      ]
+    }
+  ],
+  "finishedAt": "2026-10-22T05:31:27.437Z"
+}

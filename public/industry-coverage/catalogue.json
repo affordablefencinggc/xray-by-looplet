@@ -4678,12 +4678,20 @@
           "acceptance": "Unavailable service is visible and retry does not duplicate work",
           "state": "partial",
           "delivery": "open",
-          "evidence": [],
+          "evidence": [
+            "proof/growth/2026-10-22-x-assistant-fixture/fixture.mjs",
+            "proof/growth/2026-10-22-x14-integration-health/steps/X-14.md"
+          ],
           "code": [
+            "src/studio/assistant/conversation.ts",
+            "src/studio/assistant/conversation.test.ts",
+            "src/studio/assistant/useAssistantChat.ts",
+            "src/studio/assistant/panelGeometry.ts",
+            "src/studio/assistant/panelGeometry.test.ts",
             "src/lib/pricingResearch.server.ts"
           ],
           "checked": false,
-          "assessmentText": "State: partial (assessed 2026-09-10). An unconfigured or failing provider is reported truthfully rather than hidden: the pricing route distinguishes not-configured, 401, 402, 429, timeout, abort, oversized and malformed responses, and single-flight refusal prevents a duplicate in-flight request (`src/lib/pricingResearch.server.ts`). Remaining: there is no automatic retry policy, so retry without duplication is proven only for the refusal path. [section 05]"
+          "assessmentText": "State: partial (assessed 2026-10-22; Jev review pending). A fresh review through the browser found a real way for a retry to duplicate work. The duplicate-call guard only knew the call IDs inside the request it was about to send, but the provider request carries just a short summary of earlier messages, so the call IDs of an earlier exchange were never in it. When the provider failed right after a wall was drawn and the person retried, a provider that replayed the same tool call drew a second wall. The chat now passes the call IDs of its full saved history to the conversation, and a replay is refused with a visible 'Duplicate tool call ID; not executed' receipt. In the browser at 1280x800 and 834x1112 a deterministic provider fixture shows: an unavailable provider is reported in the connection details ('Connection needed', 'Provider status is unavailable. Refresh connection details to try again.') and Refresh connection recovers it without a reload; a failed request is shown in the chat after exactly one provider request, with no hidden retry; a wall drawn after the person allowed it, then a provider failure (HTTP 502), then a retry in which the provider replays the same call, leaves exactly one wall with no second permission prompt and the replay refused. The same harness failed on the previous code with two walls (tests/red-on-old-code.json). The floating panel default is now 520px tall: at 400px about 50px was left for the conversation, so a reply or a failure could not be read. Code commit `04af0a58`. Code: `src/studio/assistant/conversation.ts`; `src/studio/assistant/conversation.test.ts`; `src/studio/assistant/useAssistantChat.ts`; `src/studio/assistant/panelGeometry.ts`; `src/studio/assistant/panelGeometry.test.ts`; `proof/growth/2026-10-22-x-assistant-fixture/fixture.mjs`. Proof: `proof/growth/2026-10-22-x14-integration-health/steps/X-14.md`. Remaining: Partial: there is still no automatic retry policy. Recovery is a person re-sending or refreshing the connection; the proof is that a failure is visible, makes one request and a manual retry cannot replay an executed call. The guard is by call identity. A provider that repeats the same action under a new call ID is not detected by it; such an edit still needs a current design revision and the permission prompt. Earlier assessment (partial, 2026-09-10): An unconfigured or failing provider is reported truthfully rather than hidden: the pricing route distinguishes not-configured, 401, 402, 429, timeout, abort, oversized and malformed responses, and single-flight refusal prevents a duplicate in-flight request (`src/lib/pricingResearch.server.ts`). No production, native or customer-data claim. [section 03]"
         }
       ]
     },
@@ -9873,5 +9881,5 @@
       }
     ]
   },
-  "revision": "c70250fb7452a7ea"
+  "revision": "044a752f2e39a6f9"
 }
