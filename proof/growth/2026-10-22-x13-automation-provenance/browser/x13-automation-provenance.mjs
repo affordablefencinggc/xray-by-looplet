@@ -98,7 +98,7 @@ async function stored(page, jobId) {
 
 async function openEstimate(page) {
   await page.waitForSelector('[data-hydration-status="ready"]', { timeout: 120_000 });
-  await page.getByRole("button", { name: "Estimate", exact: true }).click();
+  await page.getByRole("button", { name: "Estimate", exact: true }).first().click();
   await page.waitForSelector('section[aria-label="Project price books"]', { timeout: 60_000 });
   return page.locator('section[aria-label="Project price books"]');
 }
@@ -168,7 +168,8 @@ try {
     const shown = await line.getAttribute("data-instructions-sha256");
     const lineText = clean(await line.innerText());
     assert.match(lineText, /Instructions in force: operating manual [0-9a-f]{12} \| xray\.internal-draft\/1 \| xray\.workflow\/1 \| minimax/);
-    for (let attempt = 0; attempt < 4; attempt++) { await page.waitForTimeout(500); await line.evaluate((el) => { const box = el.closest(".assistant-work-packet").querySelector(":scope > div"); box.scrollTo({ top: box.scrollTop + el.getBoundingClientRect().top - box.getBoundingClientRect().top - 8, behavior: "instant" }); }); }
+    // Bring the line into view the way a person would: scrolling every scrolling parent (the task-record box and, now that it can shrink, the shell around it).
+    for (let attempt = 0; attempt < 3; attempt++) { await page.waitForTimeout(400); await line.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" })); }
     await page.waitForTimeout(400);
     assert.equal(await line.evaluate((el) => { const r = el.getBoundingClientRect(); let p = el.parentElement; while (p && p !== document.body) { const b = p.getBoundingClientRect(); if (getComputedStyle(p).overflowY !== "visible" && (r.top < b.top - 1 || r.bottom > b.bottom + 1)) return false; p = p.parentElement; } return r.top >= 0 && r.bottom <= innerHeight; }), true, "the instructions line is fully visible inside its scrolling parents");
     await shot(page, vp.name, "01-instructions-in-force-on-the-task-record.png", "the task record names the operating manual hash, policy, workflow contract and provider in force", null);
