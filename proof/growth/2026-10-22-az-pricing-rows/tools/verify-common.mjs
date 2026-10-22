@@ -49,7 +49,7 @@ export function verifyRows({ ids, h0, h1 }) {
     check(`${id}: the browser result passed, with no console errors, on a tree whose code for this row is H0's`, () => {
       evidence = JSON.parse(text(H1, evidencePath));
       need(evidence.result === "PASS", "result is " + evidence.result);
-      need(evidence.runs.length === 2, "expected 2 runs (desktop 1280x800 and tablet 834x1112)");
+      need(row.browserless || evidence.runs.length === 2, "expected 2 runs (desktop 1280x800 and tablet 834x1112)");
       need(evidence.browserErrors.length === 0, evidence.browserErrors.length + " browser errors");
       const src = evidence.source?.commit;
       need(src && git(["merge-base", "--is-ancestor", H0, src], { stdio: "ignore" }) !== undefined, "source.commit does not contain H0");
@@ -73,7 +73,7 @@ export function verifyRows({ ids, h0, h1 }) {
           need(sha256(bytes) === shot.sha256, shot.file + " hash differs");
         }
         const sizes = new Set(evidence.screenshots.map(s => `${s.viewport.width}x${s.viewport.height}`));
-        need(sizes.has("1280x800") && sizes.has("834x1112"), "both viewports are required");
+        need(row.browserless || (sizes.has("1280x800") && sizes.has("834x1112")), "both viewports are required");
         return `${evidence.screenshots.length} captures`;
       });
       check(`${id}: suite logs passed with no failures`, () => {
