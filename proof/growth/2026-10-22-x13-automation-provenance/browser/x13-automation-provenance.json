@@ -1,0 +1,107 @@
+{
+  "schema": "xray.x13.automation-provenance/v1",
+  "baseUrl": "http://127.0.0.1:8080/",
+  "startedAt": "2026-10-22T05:04:45.056Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "jobId": "job-0f32179a-1e7a-43af-97b3-8ec9b2396540",
+      "providerTurns": 7,
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "jobId": "job-e32d7d5a-fdb6-4099-afcb-5b610c32dafa",
+      "providerTurns": 7,
+      "browserErrors": []
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "the task record names the operating manual hash, policy, workflow contract and provider in force",
+      "file": "runs/desktop-1280x800/01-instructions-in-force-on-the-task-record.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 145363,
+      "sha256": "eb2dfb6585e071882b49fb6550ccf41415b2b0f3addb967f5ff8faa9db2a6b86"
+    },
+    {
+      "kind": "the task record after export: the accepted wall, the instructions in force and the saved event count",
+      "file": "runs/desktop-1280x800/02-after-export.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 153839,
+      "sha256": "748d0543039b44cd9dc60c1c341808d05bc0089495dba84addd2a349b1cefe74"
+    },
+    {
+      "kind": "the task record names the operating manual hash, policy, workflow contract and provider in force",
+      "file": "runs/tablet-834x1112/01-instructions-in-force-on-the-task-record.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 141398,
+      "sha256": "607f4c78527101760c5d61ab8d7d88b975674f59e0c6cc5d56d69d2518ec2a95"
+    },
+    {
+      "kind": "the task record after export: the accepted wall, the instructions in force and the saved event count",
+      "file": "runs/tablet-834x1112/02-after-export.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 141398,
+      "sha256": "607f4c78527101760c5d61ab8d7d88b975674f59e0c6cc5d56d69d2518ec2a95"
+    }
+  ],
+  "browserErrors": [],
+  "result": "PASS",
+  "source": {
+    "commit": "c3891d98db456610813257c950583d1fa9d59d6a",
+    "subject": "feat(assistant): record the instructions in force with every task and accepted tool call (X-13)",
+    "changes": ""
+  },
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "records": [
+    {
+      "viewport": "desktop-1280x800",
+      "manualSha256": "fc69a8b3f4a55fcfa4226a40343f6ecc916610124975451e87db945568df4df9",
+      "manualBytes": 14640,
+      "events": 30,
+      "toolIntents": 5,
+      "toolResults": 5,
+      "file": "tests/task-record-desktop-1280x800.json",
+      "exportSha256": "f46e2184b16c3daa4d941a8ec144fcf9abe1e7af9bb01da82926f82cad189890"
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "manualSha256": "fc69a8b3f4a55fcfa4226a40343f6ecc916610124975451e87db945568df4df9",
+      "manualBytes": 14640,
+      "events": 30,
+      "toolIntents": 5,
+      "toolResults": 5,
+      "file": "tests/task-record-tablet-834x1112.json",
+      "exportSha256": "1815c5bfe7657a3862f43e1336c0cacaa76abe2c7beb69dbbacbd1a1e10846aa"
+    }
+  ],
+  "finishedAt": "2026-10-22T05:05:18.634Z"
+}

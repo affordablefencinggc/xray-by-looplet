@@ -4648,14 +4648,21 @@
           "id": "X-13",
           "name": "Automation provenance",
           "acceptance": "Prompt/input version, tool and accepted changes are traceable",
-          "state": "partial",
+          "state": "verified",
           "delivery": "open",
-          "evidence": [],
-          "code": [
-            "src/studio/assistant/workPacket.ts"
+          "evidence": [
+            "proof/growth/2026-10-22-x-assistant-fixture/fixture.mjs",
+            "proof/growth/2026-10-22-x13-automation-provenance/steps/X-13.md"
           ],
-          "checked": false,
-          "assessmentText": "State: partial (assessed 2026-09-10). Work packets persist the objective, the actions taken and the raw task events, and tool receipts are bound to the design revision they changed (`src/studio/assistant/workPacket.ts`, `workPacketStore.ts`). Remaining: the prompt or manual version in force is not recorded alongside the accepted changes. [section 05]"
+          "code": [
+            "src/studio/assistant/provenance.ts",
+            "src/studio/assistant/provenance.test.ts",
+            "src/studio/assistant/workPacket.ts",
+            "src/studio/assistant/workPacketRuntime.ts",
+            "src/studio/assistant/WorkPacketPanel.tsx"
+          ],
+          "checked": true,
+          "assessmentText": "State: verified (reviewed by Claude 2026-10-22, live dev browser on DANIELS; Jev review pending). The register's boundary was that the prompt or manual version in force was not recorded alongside the accepted changes. The task record now carries the SHA-256 and size of the exact operating manual text the model was given, the work-packet policy, the workflow contract version and the provider, captured when the task starts, and the same manual hash is written into the intake event and into every tool intent and tool result of the hash-chained journal. The Work packet panel shows it (Instructions in force: operating manual, policy, workflow, provider). Records saved before this change still open and say the instructions were not recorded. Through the real chat box at 1280x800 and 834x1112, a deterministic provider fixture has the assistant read the design and draw one wall after the person allows it. The exported task record (a real click on Export task record) shows the recorded hash equals an independently computed SHA-256 of the manual text the app serves, the intake and all five tool intents and five tool results name it, the draw intent holds exactly the proposed wall and the saved design holds exactly that wall, the draw result carries the design revision it produced, the answering model is recorded, intent precedes result, and the journal's hash chain verifies with a chain check written independently in the harness. Changing a recorded instruction hash in the exported copy breaks the chain. Code commit `c3891d98`. Code: `src/studio/assistant/provenance.ts`; `src/studio/assistant/provenance.test.ts`; `src/studio/assistant/workPacket.ts`; `src/studio/assistant/workPacketRuntime.ts`; `src/studio/assistant/WorkPacketPanel.tsx`; `proof/growth/2026-10-22-x-assistant-fixture/fixture.mjs`. Proof: `proof/growth/2026-10-22-x13-automation-provenance/steps/X-13.md`. Earlier assessment (partial, 2026-09-10): Work packets persist the objective, the actions taken and the raw task events, and tool receipts are bound to the design revision they changed (`src/studio/assistant/workPacket.ts`, `workPacketStore.ts`). No production, native or customer-data claim. [section 03]"
         },
         {
           "id": "X-14",
@@ -9858,5 +9865,5 @@
       }
     ]
   },
-  "revision": "b905dba5e1b553af"
+  "revision": "546c6bc351a215c8"
 }
