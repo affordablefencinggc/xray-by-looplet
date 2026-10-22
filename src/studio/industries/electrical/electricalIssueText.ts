@@ -29,6 +29,16 @@ export function electricalIssueSentence(issue: Issue): string {
     }
     case "circuit-on-several-ways":
       return `Circuit ${num(issue.circuitId)} is placed on more than one way. A device that takes several ways needs one entry per way, which shows here by design.`;
+    case "duplicate-fixture-type-id":
+      return `Fixture type ${num(issue.fixtureTypeId)} is listed more than once. Only the first entry is used.`;
+    case "duplicate-room-id":
+      return `Room ${num(issue.roomId)} is listed more than once. Only the first entry is counted.`;
+    case "room-uses-unknown-fixture-type":
+      return `Room ${num(issue.roomId)} uses fixture type ${num(issue.fixtureTypeId)}, which is not in the list of fixture types.`;
+    case "average-lux-below-target":
+      return `Room ${num(issue.roomId)}: the average is ${num(Number(Number(issue.averageLux).toFixed(1)))} lux, below your target of ${num(issue.targetLux)} lux.`;
+    case "factors-missing-result-unknown":
+      return `Room ${num(issue.roomId)}: no result, because the utilisation or maintenance factor was not entered. It is not assumed to be 1.`;
     default: {
       const { kind, ...rest } = issue;
       const details = Object.entries(rest).map(([key, value]) => `${key}: ${String(value)}`).join(", ");

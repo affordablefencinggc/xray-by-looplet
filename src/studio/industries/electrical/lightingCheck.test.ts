@@ -19,6 +19,12 @@ test("4 x 4000 lm x 0.6 x 0.8 over 20 m2 is 384 lux and meets a 300 lux target",
   assert.ok(result.exclusions.includes("uniformity"));
 });
 
+test("every room result carries the target it was judged against, including when the result is unknown", () => {
+  assert.equal(checkLightingDraft(input()).rooms[0].targetLux, 300);
+  assert.equal(checkLightingDraft(input([room({ utilisationFactor: undefined, targetLux: w(500) })])).rooms[0].targetLux, 500);
+  assert.equal(checkLightingDraft(input([room({ fixtureTypeId: "LED-Z", targetLux: w(150) })])).rooms[0].targetLux, 150);
+});
+
 test("exactly on target meets it; one fixture fewer than needed does not", () => {
   // 4 x 4000 x 0.6 x 0.8 / 20 = 384 exactly.
   assert.equal(checkLightingDraft(input([room({ targetLux: w(384) })])).rooms[0].meetsTarget, true);

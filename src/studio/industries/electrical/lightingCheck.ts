@@ -33,7 +33,7 @@ export const lightingInputSchema = z.object({
   rooms: z.array(roomSchema).min(1),
 }).strict();
 
-export type RoomResult = { roomId: string; averageLux: number | null; meetsTarget: boolean | null };
+export type RoomResult = { roomId: string; targetLux: number; averageLux: number | null; meetsTarget: boolean | null };
 
 export type LightingIssue =
   | { kind: "duplicate-fixture-type-id"; fixtureTypeId: string }
@@ -69,11 +69,11 @@ export function checkLightingDraft(input: unknown) {
     const lumens = fixtures.get(room.fixtureTypeId);
     if (lumens === undefined) {
       issues.push({ kind: "room-uses-unknown-fixture-type", roomId: room.roomId, fixtureTypeId: room.fixtureTypeId });
-      return [{ roomId: room.roomId, averageLux: null, meetsTarget: null }];
+      return [{ roomId: room.roomId, targetLux: room.targetLux.value, averageLux: null, meetsTarget: null }];
     }
     if (!room.utilisationFactor || !room.maintenanceFactor) {
       issues.push({ kind: "factors-missing-result-unknown", roomId: room.roomId });
-      return [{ roomId: room.roomId, averageLux: null, meetsTarget: null }];
+      return [{ roomId: room.roomId, targetLux: room.targetLux.value, averageLux: null, meetsTarget: null }];
     }
     const uf = BigInt(Math.round(room.utilisationFactor.value * 1000));
     const mf = BigInt(Math.round(room.maintenanceFactor.value * 1000));
@@ -83,7 +83,7 @@ export function checkLightingDraft(input: unknown) {
     const meets = numerator >= BigInt(room.targetLux.value) * 1_000_000n * area100;
     const averageLux = Number(numerator) / (1_000_000 * Number(area100));
     if (!meets) issues.push({ kind: "average-lux-below-target", roomId: room.roomId, averageLux, targetLux: room.targetLux.value });
-    return [{ roomId: room.roomId, averageLux, meetsTarget: meets }];
+    return [{ roomId: room.roomId, targetLux: room.targetLux.value, averageLux, meetsTarget: meets }];
   });
 
   return {

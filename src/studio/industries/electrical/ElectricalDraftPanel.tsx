@@ -5,6 +5,8 @@ import { ElectricalDraftResult } from "./ElectricalDraftResult.tsx";
 import {
   createEmptyElectricalAssignment,
   createEmptyElectricalBoard,
+  createEmptyElectricalFixtureType,
+  createEmptyElectricalRoom,
   createEmptyElectricalLoad,
   createEmptyElectricalVoltageRun,
   evaluateElectricalForm,
@@ -96,6 +98,36 @@ export function ElectricalDraftPanel({ value, onChange, disabled }: IndustryDraf
         <button type="button" onClick={() => change({ ...value, assignments: value.assignments.filter((_, i) => i !== index) })}>Remove circuit way {index + 1}</button>
       </fieldset>)}
       <div className="industry-actions"><button type="button" disabled={value.assignments.length >= 2000} onClick={() => change({ ...value, assignments: [...value.assignments, createEmptyElectricalAssignment()] })}>Add circuit way</button></div>
+    </fieldset>
+
+    <fieldset disabled={disabled}>
+      <legend>Lighting</legend>
+      <p className="industry-note">Average light level by the lumen method: fixtures x light output x utilisation factor x maintenance factor, divided by the room area. Enter the light output from the fixture data sheet and the factors from your own calculation. Leave a factor blank if you do not have it: the result then shows Unknown, not a guess. This is an average over the room, not a layout.</p>
+      {value.fixtureTypes.map((type, index) => <fieldset key={index}>
+        <legend>Fixture type {index + 1}</legend>
+        {textField(`ft-${index}-id`, "Fixture type", type.fixtureTypeId, next => change({ ...value, fixtureTypes: value.fixtureTypes.map((entry, i) => i === index ? { ...entry, fixtureTypeId: next } : entry) }))}
+        {operandFields(`ft-${index}-lm`, "Light output (lumens)", type.luminousFluxLm, next => change({ ...value, fixtureTypes: value.fixtureTypes.map((entry, i) => i === index ? { ...entry, luminousFluxLm: next } : entry) }))}
+        <button type="button" onClick={() => change({ ...value, fixtureTypes: value.fixtureTypes.filter((_, i) => i !== index) })}>Remove fixture type {index + 1}</button>
+      </fieldset>)}
+      <div className="industry-actions"><button type="button" disabled={value.fixtureTypes.length >= 100} onClick={() => change({ ...value, fixtureTypes: [...value.fixtureTypes, createEmptyElectricalFixtureType()] })}>Add fixture type</button></div>
+      {value.rooms.map((room, index) => {
+        const uf = room.utilisationFactor ?? { value: "", sourceReference: "" };
+        const mf = room.maintenanceFactor ?? { value: "", sourceReference: "" };
+        return <fieldset key={index}>
+          <legend>Room {index + 1}</legend>
+          <div className="industry-fields">
+            {textField(`room-${index}-id`, "Room", room.roomId, next => change({ ...value, rooms: value.rooms.map((entry, i) => i === index ? { ...entry, roomId: next } : entry) }))}
+            {textField(`room-${index}-type`, "Fixture type used", room.fixtureTypeId, next => change({ ...value, rooms: value.rooms.map((entry, i) => i === index ? { ...entry, fixtureTypeId: next } : entry) }))}
+            {textField(`room-${index}-count`, "Number of fixtures", room.fixtureCount, next => change({ ...value, rooms: value.rooms.map((entry, i) => i === index ? { ...entry, fixtureCount: next } : entry) }), "numeric")}
+          </div>
+          {operandFields(`room-${index}-area`, "Room area (m2)", room.areaM2, next => change({ ...value, rooms: value.rooms.map((entry, i) => i === index ? { ...entry, areaM2: next } : entry) }))}
+          {operandFields(`room-${index}-target`, "Target (lux)", room.targetLux, next => change({ ...value, rooms: value.rooms.map((entry, i) => i === index ? { ...entry, targetLux: next } : entry) }))}
+          {operandFields(`room-${index}-uf`, "Utilisation factor (0 to 1, optional)", uf, next => change({ ...value, rooms: value.rooms.map((entry, i) => i === index ? { ...entry, utilisationFactor: next } : entry) }))}
+          {operandFields(`room-${index}-mf`, "Maintenance factor (0 to 1, optional)", mf, next => change({ ...value, rooms: value.rooms.map((entry, i) => i === index ? { ...entry, maintenanceFactor: next } : entry) }))}
+          <button type="button" onClick={() => change({ ...value, rooms: value.rooms.filter((_, i) => i !== index) })}>Remove room {index + 1}</button>
+        </fieldset>;
+      })}
+      <div className="industry-actions"><button type="button" disabled={value.rooms.length >= 500} onClick={() => change({ ...value, rooms: [...value.rooms, createEmptyElectricalRoom()] })}>Add room</button></div>
     </fieldset>
 
     <div className="industry-actions"><button type="submit" disabled={disabled}>Calculate electrical draft</button></div>

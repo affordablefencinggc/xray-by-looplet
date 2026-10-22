@@ -9,8 +9,6 @@ function issueList(issues: readonly Issue[]) {
   return <ul>{issues.map((issue, index) => <li key={index}>{electricalIssueSentence(issue)}</li>)}</ul>;
 }
 
-const unknownOr = (value: number | null) => (value === null ? "Unknown" : value);
-
 /** The draft result. Every figure is arithmetic over the user's own inputs, and a value that could not be
  * worked out is shown as "Unknown", never as zero. */
 export function ElectricalDraftResult({ result }: { result: ElectricalFormResult }) {
@@ -60,6 +58,20 @@ export function ElectricalDraftResult({ result }: { result: ElectricalFormResult
       {issueList(result.boardSchedule.issues)}
     </div>}
 
-    {!result.voltageDrop && !result.loadSchedule && !result.boardSchedule && <p className="industry-note">Nothing entered yet. Fill in a row above and press Calculate electrical draft.</p>}
+    {result.lighting && <div data-electrical-section="lighting">
+      <h3>Lighting</h3>
+      <div className="industry-table-wrap"><table>
+        <caption>Average lux for each room against the target you entered</caption>
+        <thead><tr><th>Room</th><th>Average (lux)</th><th>Your target (lux)</th><th>Meets your target</th></tr></thead>
+        <tbody>{result.lighting.rooms.map((room) => <tr key={room.roomId}>
+          <td>{room.roomId}</td><td>{room.averageLux === null ? "Unknown" : Number(room.averageLux.toFixed(1))}</td>
+          <td>{room.targetLux}</td><td>{room.meetsTarget === null ? "Unknown" : room.meetsTarget ? "Yes" : "No"}</td>
+        </tr>)}</tbody>
+      </table></div>
+      <p className="industry-note">{result.lighting.formula.charAt(0).toUpperCase() + result.lighting.formula.slice(1)}. An average over the room, not a layout: it says nothing about evenness or glare. Not included: {result.lighting.exclusions.join(", ")}.</p>
+      {issueList(result.lighting.issues)}
+    </div>}
+
+    {!result.voltageDrop && !result.loadSchedule && !result.boardSchedule && !result.lighting && <p className="industry-note">Nothing entered yet. Fill in a row above and press Calculate electrical draft.</p>}
   </section>;
 }

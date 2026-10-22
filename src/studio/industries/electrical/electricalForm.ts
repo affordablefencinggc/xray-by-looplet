@@ -2,6 +2,7 @@ import { z, ZodError } from "zod";
 import { calculateVoltageDropDraft } from "./voltageDrop.ts";
 import { calculateLoadScheduleDraft } from "./loadSchedule.ts";
 import { checkBoardSchedule } from "./boardSchedule.ts";
+import { checkLightingDraft } from "./lightingCheck.ts";
 
 const text = z.string().max(1000);
 const numericText = z.string().max(80);
@@ -30,11 +31,26 @@ const loadForm = z.object({
 const boardForm = z.object({ boardId: text, totalWays: numericText, sourceReference: text }).strict();
 const assignmentForm = z.object({ boardId: text, circuitId: text, wayNumber: numericText }).strict();
 
+const fixtureTypeForm = z.object({ fixtureTypeId: text, luminousFluxLm: operandForm }).strict();
+const roomForm = z.object({
+  roomId: text,
+  areaM2: operandForm,
+  targetLux: operandForm,
+  fixtureTypeId: text,
+  fixtureCount: numericText,
+  /** Optional: an empty value means "not supplied", which leaves the average unknown, never assumed to be 1. */
+  utilisationFactor: operandForm.optional(),
+  maintenanceFactor: operandForm.optional(),
+}).strict();
+
+// The lighting arrays default to empty so a draft saved before they existed still opens.
 export const electricalFormSchema = z.object({
   voltageRuns: z.array(voltageRunForm).max(200),
   loads: z.array(loadForm).max(500),
   boards: z.array(boardForm).max(100),
   assignments: z.array(assignmentForm).max(2000),
+  fixtureTypes: z.array(fixtureTypeForm).max(100).default([]),
+  rooms: z.array(roomForm).max(500).default([]),
   calculated: z.boolean(),
 }).strict();
 
@@ -43,6 +59,8 @@ export type ElectricalVoltageRunForm = ElectricalForm["voltageRuns"][number];
 export type ElectricalLoadForm = ElectricalForm["loads"][number];
 export type ElectricalBoardForm = ElectricalForm["boards"][number];
 export type ElectricalAssignmentForm = ElectricalForm["assignments"][number];
+export type ElectricalFixtureTypeForm = ElectricalForm["fixtureTypes"][number];
+export type ElectricalRoomForm = ElectricalForm["rooms"][number];
 type OperandForm = z.infer<typeof operandForm>;
 
 const emptyOperand = (): OperandForm => ({ value: "", sourceReference: "" });
@@ -53,11 +71,18 @@ export const createEmptyElectricalVoltageRun = (): ElectricalVoltageRunForm => (
 export const createEmptyElectricalLoad = (): ElectricalLoadForm => ({ circuitId: "", boardId: "", connectedKw: emptyOperand(), diversityFactor: emptyOperand() });
 export const createEmptyElectricalBoard = (): ElectricalBoardForm => ({ boardId: "", totalWays: "", sourceReference: "" });
 export const createEmptyElectricalAssignment = (): ElectricalAssignmentForm => ({ boardId: "", circuitId: "", wayNumber: "" });
+export const createEmptyElectricalFixtureType = (): ElectricalFixtureTypeForm => ({ fixtureTypeId: "", luminousFluxLm: emptyOperand() });
+export const createEmptyElectricalRoom = (): ElectricalRoomForm => ({
+  roomId: "", areaM2: emptyOperand(), targetLux: emptyOperand(), fixtureTypeId: "", fixtureCount: "",
+  utilisationFactor: emptyOperand(), maintenanceFactor: emptyOperand(),
+});
 export const createEmptyElectricalForm = (): ElectricalForm => ({
   voltageRuns: [createEmptyElectricalVoltageRun()],
   loads: [],
   boards: [],
   assignments: [],
+  fixtureTypes: [],
+  rooms: [],
   calculated: false,
 });
 
@@ -84,6 +109,41 @@ function optionalOperandFrom(form: OperandForm | undefined, label: string): { va
     return undefined;
   }
   return operandFrom(form, label);
+}
+
+/** A supplied operand that must be a whole number (a lumen output, a target in lux). */
+function wholeOperandFrom(form: OperandForm, label: string): { value: number; sourceReference: string } {
+  const operand = operandFrom(form, label);
+  if (!Number.isInteger(operand.value)) throw Error(`${label}: enter a whole number, no decimals.`);
+  return operand;
+}
+
+/** A supplied operand limited to a number of decimals, so a longer value is refused in words rather than rounded. */
+function limitedOperandFrom(form: OperandForm, label: string, decimals: number): { value: number; sourceReference: string } {
+  const operand = operandFrom(form, label);
+  const factor = 10 ** decimals;
+  if (Math.abs(operand.value * factor - Math.round(operand.value * factor)) > 1e-6) throw Error(`${label}: enter at most ${decimals} decimal place${decimals === 1 ? "" : "s"}.`);
+  return operand;
+}
+
+/** The same, for an optional operand (a factor between 0 and 1). */
+function optionalLimitedOperandFrom(form: OperandForm | undefined, label: string, decimals: number): { value: number; sourceReference: string } | undefined {
+  const operand = optionalOperandFrom(form, label);
+  if (operand === undefined) return undefined;
+  const factor = 10 ** decimals;
+  if (Math.abs(operand.value * factor - Math.round(operand.value * factor)) > 1e-6) throw Error(`${label}: enter at most ${decimals} decimal places.`);
+  if (operand.value > 1) throw Error(`${label}: enter a value between 0 and 1.`);
+  return operand;
+}
+
+/** A count that may be zero (a room with no fixtures yet is a real answer). */
+function countFrom(value: string, label: string): number {
+  const raw = value.trim();
+  if (raw === "") throw Error(`${label}: enter a whole number, 0 or more.`);
+  if (!/^\d+$/.test(raw)) throw Error(`${label}: enter a whole number, no decimals or signs.`);
+  const number = Number(raw);
+  if (!Number.isSafeInteger(number)) throw Error(`${label}: value is outside the supported numeric range.`);
+  return number;
 }
 
 function requiredText(value: string, label: string): string {
@@ -115,6 +175,7 @@ export type ElectricalFormResult = {
   voltageDrop: ReturnType<typeof calculateVoltageDropDraft> | null;
   loadSchedule: ReturnType<typeof calculateLoadScheduleDraft> | null;
   boardSchedule: ReturnType<typeof checkBoardSchedule> | null;
+  lighting: ReturnType<typeof checkLightingDraft> | null;
 };
 
 /** Run every calculation the user has entered inputs for. A section with no entries is not calculated
@@ -126,6 +187,32 @@ export function calculateElectricalForm(form: unknown): ElectricalFormResult {
   const loads = parsed.loads.filter((load) => !rowIsBlank([load.circuitId, load.boardId, load.connectedKw, load.diversityFactor]));
   const boards = parsed.boards.filter((board) => !rowIsBlank([board.boardId, board.totalWays, board.sourceReference]));
   const assignments = parsed.assignments.filter((entry) => !rowIsBlank([entry.boardId, entry.circuitId, entry.wayNumber]));
+  const fixtureTypes = parsed.fixtureTypes.filter((type) => !rowIsBlank([type.fixtureTypeId, type.luminousFluxLm]));
+  const rooms = parsed.rooms.filter((room) => !rowIsBlank([room.roomId, room.areaM2, room.targetLux, room.fixtureTypeId, room.fixtureCount, room.utilisationFactor, room.maintenanceFactor]));
+  const lighting = (): ReturnType<typeof checkLightingDraft> | null => {
+    if (rooms.length === 0 && fixtureTypes.length === 0) return null;
+    if (fixtureTypes.length === 0) throw Error("Lighting: enter at least one fixture type before listing rooms.");
+    if (rooms.length === 0) throw Error("Lighting: enter at least one room.");
+    return checkLightingDraft({
+      fixtureTypes: fixtureTypes.map((type, index) => ({
+        fixtureTypeId: requiredText(type.fixtureTypeId, `Fixture type ${index + 1} id`),
+        luminousFluxLm: wholeOperandFrom(type.luminousFluxLm, `Fixture type ${index + 1} light output (lumens)`),
+      })),
+      rooms: rooms.map((room, index) => {
+        const uf = optionalLimitedOperandFrom(room.utilisationFactor, `Room ${index + 1} utilisation factor`, 3);
+        const mf = optionalLimitedOperandFrom(room.maintenanceFactor, `Room ${index + 1} maintenance factor`, 3);
+        return {
+          roomId: requiredText(room.roomId, `Room ${index + 1} id`),
+          areaM2: limitedOperandFrom(room.areaM2, `Room ${index + 1} area (m2)`, 2),
+          targetLux: wholeOperandFrom(room.targetLux, `Room ${index + 1} target (lux)`),
+          fixtureTypeId: requiredText(room.fixtureTypeId, `Room ${index + 1} fixture type`),
+          fixtureCount: countFrom(room.fixtureCount, `Room ${index + 1} number of fixtures`),
+          ...(uf === undefined ? {} : { utilisationFactor: uf }),
+          ...(mf === undefined ? {} : { maintenanceFactor: mf }),
+        };
+      }),
+    });
+  };
   return {
     voltageDrop: voltageRuns.length === 0 ? null : calculateVoltageDropDraft({
       runs: voltageRuns.map((run, index) => ({
@@ -164,6 +251,7 @@ export function calculateElectricalForm(form: unknown): ElectricalFormResult {
         wayNumber: wholeNumber(entry.wayNumber, `Way ${index + 1} number`),
       })),
     }),
+    lighting: lighting(),
   };
 }
 

@@ -128,6 +128,25 @@ async function runOne(spec) {
   await fill(way2.getByLabel("Board", { exact: true }), "DB-1");
   await fill(way2.getByLabel("Circuit", { exact: true }), "C2");
   await fill(way2.getByLabel("Way number", { exact: true }), "1");
+  // 5. Lighting: 4 x 4000 lm x 0.6 x 0.8 / 20 m2 = 384 lux. R1 meets 300, R2 has no utilisation factor so
+  //    its average must read Unknown, R3 asks for 400 and falls short with a sentence.
+  const fixtureType = await addRow("Add fixture type", "Fixture type 1");
+  await fill(fixtureType.getByLabel("Fixture type", { exact: true }), "LED-A");
+  await operand(fixtureType, "Light output (lumens)", "4000", "QA synthetic fixture data sheet");
+  const addRoom = async (index, id, target, utilisation) => {
+    const room = await addRow("Add room", `Room ${index}`);
+    await fill(room.getByLabel("Room", { exact: true }), id);
+    await fill(room.getByLabel("Fixture type used", { exact: true }), "LED-A");
+    await fill(room.getByLabel("Number of fixtures", { exact: true }), "4");
+    await operand(room, "Room area (m2)", "20", "QA synthetic room schedule");
+    await operand(room, "Target (lux)", target, "QA synthetic design brief");
+    if (utilisation) await operand(room, "Utilisation factor (0 to 1, optional)", utilisation, "QA synthetic design basis");
+    await operand(room, "Maintenance factor (0 to 1, optional)", "0.8", "QA synthetic design basis");
+    return room;
+  };
+  await addRoom(1, "R1", "300", "0.6");
+  await addRoom(2, "R2", "300", "");
+  await addRoom(3, "R3", "400", "0.6");
   await shot("02-filled-worksheet.png", "the first voltage drop run with its values and source references entered, not yet calculated", run1);
 
   await calculate();
@@ -145,6 +164,15 @@ async function runOne(spec) {
   assert.match(bs, /Board DB-1 way 1 is used by C1 and C2\./, `way clash in: ${bs}`);
   check("board-spares-and-way-clash-in-words", { spares: "5 spare ways, numbers 2 to 6", clash: "Board DB-1 way 1 is used by C1 and C2." });
   assert.ok(!/way-used-twice|\{/.test(bs), "no raw issue kind or JSON in the result");
+  const lt = await sectionText("lighting");
+  assert.match(lt, /R1 384 300 Yes/, `lighting R1 in: ${lt}`);
+  assert.match(lt, /R2 Unknown 300 Unknown/, `lighting R2 in: ${lt}`);
+  assert.match(lt, /R3 384 400 No/, `lighting R3 in: ${lt}`);
+  assert.match(lt, /Room R3: the average is 384 lux, below your target of 400 lux\./, `lighting sentence in: ${lt}`);
+  assert.match(lt, /Room R2: no result, because the utilisation or maintenance factor was not entered\. It is not assumed to be 1\./, `unknown sentence in: ${lt}`);
+  assert.ok(!/average-lux-below-target|factors-missing|\{/.test(lt), "no raw issue kind or JSON in the lighting result");
+  check("lighting-meets-unknown-and-short-in-words", { r1: "384 lux, target 300: Yes", r2: "Unknown, because no utilisation factor was entered", r3: "384 lux against 400: No, with a sentence" });
+  await shot("03c-lighting.png", "lighting: one room meets its target, one is Unknown for a missing factor, one falls short", form.locator("[data-electrical-section=\"lighting\"]"));
   await shot("03-result.png", "voltage drop inside and outside the limit, and demand Unknown", form.locator("[data-electrical-result]"));
   await shot("03b-board-ways.png", "board spares and the way used twice, in words", form.locator("[data-electrical-section=\"board-schedule\"]"));
 
@@ -177,7 +205,10 @@ async function runOne(spec) {
   assert.equal(await section("Circuit load 2").getByLabel("Diversity factor (0 to 1, optional)", { exact: true }).inputValue(), "");
   assert.equal(await section("Board 1").getByLabel("Total ways", { exact: true }).inputValue(), "6");
   assert.equal(await section("Circuit way 2").getByLabel("Way number", { exact: true }).inputValue(), "1");
-  check("draft-survives-reload", { restored: "circuits, route lengths, the blank diversity factor, ways" });
+  assert.equal(await section("Fixture type 1").getByLabel("Fixture type", { exact: true }).inputValue(), "LED-A");
+  assert.equal(await section("Room 2").getByLabel("Utilisation factor (0 to 1, optional)", { exact: true }).inputValue(), "");
+  assert.equal(await section("Room 3").getByLabel("Target (lux)", { exact: true }).inputValue(), "400");
+  check("draft-survives-reload", { restored: "circuits, route lengths, the blank diversity factor, ways, the fixture type, the room with a blank utilisation factor" });
   await shot("05-after-reload.png", "the same worksheet after a reload", form);
   await context.close();
 }
