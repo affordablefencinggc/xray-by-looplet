@@ -1,5 +1,6 @@
 import { aiRunSchema, type AiMaterialRequest } from "./construction/aiMaterials";
 import { sha256Bytes } from "./materialAiImages";
+import { safeErrorText } from "../lib/credentialShapes";
 const desktop = () => typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 export type MaterialAiStatus = {
   provider: string;
@@ -44,7 +45,7 @@ export async function runMaterialAi(request: AiMaterialRequest, signal: AbortSig
       signal,
     });
     const data = await r.json();
-    if (!r.ok) throw Error(data.error || "AI interpretation failed.");
+    if (!r.ok) throw Error(safeErrorText(data.error, "AI interpretation failed."));
     result = data.run;
   }
   if (signal.aborted) throw Error("AI interpretation cancelled; no proposals saved.");

@@ -1,4 +1,5 @@
 import { assistantRequestSchema, assistantResponseSchema, type AssistantRequest, type AssistantResponse } from './contract.ts';
+import { safeErrorText } from '../../lib/credentialShapes.ts';
 import { providerEndpoint, providerToolError, useAssistantProvider, type AssistantProvider } from './provider.ts';
 const native = () => typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window;
 /** Tauri rejects with the command's message string; keep that message instead of a generic failure. */
@@ -26,7 +27,7 @@ export async function assistantTurn(request: AssistantRequest, signal: AbortSign
   } else {
     const response = await fetch(providerEndpoint(provider), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, signal });
     const data = await response.json();
-    if (!response.ok) throw Error(data.error || `Assistant request failed (${response.status}).`);
+    if (!response.ok) throw Error(safeErrorText(data.error, `Assistant request failed (${response.status}).`));
     result = data;
   }
   signal.throwIfAborted();

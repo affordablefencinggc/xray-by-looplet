@@ -1,4 +1,5 @@
 ﻿import { layoutRequestSchema, layoutResultSchema, type LayoutRequest } from "./layoutAi";
+import { safeErrorText } from "../../lib/credentialShapes";
 export async function requestLayout(r: LayoutRequest, signal: AbortSignal) {
   layoutRequestSchema.parse(r);
   const raw = JSON.stringify(r);
@@ -23,7 +24,7 @@ export async function requestLayout(r: LayoutRequest, signal: AbortSignal) {
       signal,
     });
     const body = await response.json();
-    if (!response.ok) throw Error(body.error ?? "Layout proposal failed.");
+    if (!response.ok) throw Error(safeErrorText(body.error, "Layout proposal failed."));
     run = body.run;
   }
   const digest = Array.from(
