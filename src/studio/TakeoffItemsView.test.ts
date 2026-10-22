@@ -305,3 +305,12 @@ describe("TakeoffItemsView", () => {
     assert.match(html, /&lt;img src=x onerror=alert\(1\)&gt;/);
   });
 });
+
+describe("U-09: a refused add keeps what was typed", () => {
+  it("clears the form only when the add was accepted, and the panel reports acceptance", () => {
+    const view = readFileSync(join(here, "TakeoffItemsView.tsx"), "utf8");
+    const panel = readFileSync(join(here, "TakeoffItemsPanel.tsx"), "utf8");
+    assert.match(view, /const accepted = props\.onAdd\([^\n]*\);\n\s+if \(accepted === false\) return;\n\s+setName\(""\);/);
+    assert.match(panel, /onAdd=\{\(draft\) => addTakeoffItem\(draft\) !== null\}/);
+  });
+});

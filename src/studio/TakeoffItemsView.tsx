@@ -60,7 +60,8 @@ export type TakeoffItemsViewProps = {
   drawingName: string;
   sourceNavigationStatus: string;
   error: string | null;
-  onAdd: (draft: TakeoffItemDraft) => void;
+  /** Returns false when the add was refused: the form then keeps what was typed so it can be corrected. */
+  onAdd: (draft: TakeoffItemDraft) => boolean | void;
   onUpdate: (id: string, patch: Partial<Pick<TakeoffItem, "name" | "wastePercent">> & { packSize?: number | null }) => void;
   onRemove: (id: string) => void;
   onAssign: (entityType: MeasurementEntityType, entityId: string, itemId: string | null) => void;
@@ -94,7 +95,8 @@ export function TakeoffItemsView(props: TakeoffItemsViewProps) {
 
   function submit(event: FormEvent) {
     event.preventDefault();
-    props.onAdd({ name, kind, wastePercent: Number(waste), ...(pack.trim() === "" ? {} : { packSize: Number(pack) }) });
+    const accepted = props.onAdd({ name, kind, wastePercent: Number(waste), ...(pack.trim() === "" ? {} : { packSize: Number(pack) }) });
+    if (accepted === false) return;
     setName("");
     setPack("");
   }

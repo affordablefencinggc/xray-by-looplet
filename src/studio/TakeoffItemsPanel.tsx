@@ -232,7 +232,7 @@ export function TakeoffItemsPanel() {
       drawingName={drawingName}
       sourceNavigationStatus={sourceNavigationStatus}
       error={error}
-      onAdd={(draft) => { addTakeoffItem(draft); }}
+      onAdd={(draft) => addTakeoffItem(draft) !== null}
       onUpdate={(id, patch) => { updateTakeoffItem(id, patch); }}
       onRemove={(id) => { removeTakeoffItem(id); }}
       onAssign={(entityType, entityId, itemId) => { assignTakeoffItem(entityType, entityId, itemId); }}
