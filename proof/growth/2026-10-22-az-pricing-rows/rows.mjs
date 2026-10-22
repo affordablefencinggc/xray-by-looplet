@@ -3,7 +3,7 @@
 // The generator tools in ./tools read this file; nothing here is a claim beyond those packages.
 const PKG = (name) => "proof/growth/2026-10-22-" + name;
 
-export const ROW_ORDER = ["E-05", "E-06", "E-04", "E-08", "E-09", "E-10", "E-12", "E-13", "E-07", "B-03", "B-08", "B-14", "B-02", "E-14", "E-15", "E-11", "E-01", "E-02", "X-12", "X-10", "X-13", "X-11", "X-14", "X-06", "X-07", "X-08"];
+export const ROW_ORDER = ["E-05", "E-06", "E-04", "E-08", "E-09", "E-10", "E-12", "E-13", "E-07", "B-03", "B-08", "B-14", "B-02", "E-14", "E-15", "E-11", "E-01", "E-02", "X-12", "X-10", "X-13", "X-11", "X-14", "X-06", "X-07", "X-08", "Q-02"];
 
 export const rows = {
   "E-05": {
@@ -565,6 +565,27 @@ export const rows = {
       "The microphone is Chromium's synthetic tone and the transcript comes from a fixture, so nothing here measures real speech recognition or the Deepgram service.",
       "The assistant is a deterministic provider fixture, not a live model.",
       "Reading a reply aloud (text to speech) is not exercised.",
+      "Verified in the live development browser at desktop 1280x800 and tablet 834x1112 only: no production-built or native acceptance is claimed, and Jev review is pending.",
+    ],
+  },
+  "Q-02": {
+    title: "Smoke tests per delivered change", state: "partial", pkg: PKG("q02-smoke-all-screens"), harness: "q02-smoke-all-screens",
+    acceptance: "Actual screen renders with no uncaught runtime failures.",
+    priorState: "partial",
+    summary: "The register's boundary was that smoke coverage was per slice rather than a standing gate over every screen. scripts/smoke-all-screens.mjs is now that gate, and npm run smoke:screens runs it. It opens the app, then walks every screen it offers with real clicks: each main workflow tab, each workspace tool under it and every sub-tab set that appears, to any depth, at both viewports and in two states, an empty project and a project with a drawing loaded. On each screen it fails on an uncaught page error, a console error that is not a known harmless line, a response of 500 or above, a screen with almost no text or an application error message, horizontal overflow, or a screen it cannot open. It only opens screens: it walks labelled navigation, tab lists and groups named views, tabs or workspaces, and never presses a button that changes or discards something or a settings toggle. Its pure helpers are unit tested and run with npm test. Against the real app it visits 45 screens per viewport per state (180 screens over the four runs), every one with content and none with a problem, and it writes a PNG of every screen plus contact sheets that were inspected. Against a deliberately broken screen (a render error injected into the Preliminaries section, then removed) it exits 1: the render error, the blank Estimate screen and the screens it could no longer open are all reported (tests/red-on-injected-fault.json).",
+    changed: [
+      "`scripts/smoke-all-screens.mjs` (new): the standing gate.",
+      "`scripts/smoke-screens-lib.mjs` and `scripts/smoke-screens-lib.test.mjs` (new): its pure helpers and their six tests, added to the npm test list.",
+      "`package.json`: the smoke:screens script and the test entry.",
+    ],
+    code: ["scripts/smoke-all-screens.mjs", "scripts/smoke-screens-lib.mjs", "scripts/smoke-screens-lib.test.mjs"],
+    suites: [{ name: "smoke gate helpers", log: "tests/smoke-screens-suite.log", note: "smoke-screens-lib.test.mjs" }],
+    red: ["Run against the app with a render error deliberately injected into one screen, the gate exits 1 and reports the render error, the blank screen and the screens it could not open (tests/red-on-injected-fault.json); the file was then restored."],
+    browser: ["At 1280x800 and 834x1112, with an empty project and with a synthetic drawing loaded, the gate walked 45 screens each time (Drawings, Takeoff with Measure and Quantities and components down to AI review, Design with the architectural workspace tabs, Visualise, Estimate with the price book tabs, Checks) with no problem; every screen shows content (more than 120 characters) and none overflows sideways."],
+    limits: [
+      "Partial: it walks the screens reachable through tab sets with an empty project and with one drawing. It does not walk dialogs, wizards or states that need data (a priced worksheet, an issued quote, a measured run), and it presses nothing that changes data, so those screens are covered by their own row proofs rather than by this gate.",
+      "Whether it runs on every change depends on someone running npm run smoke:screens: it is a standing command, not yet a required step in a build pipeline.",
+      "A screen that renders but renders the wrong thing is not caught; it fails only on runtime errors, blank or error screens, server errors, sideways overflow and screens it cannot open.",
       "Verified in the live development browser at desktop 1280x800 and tablet 834x1112 only: no production-built or native acceptance is claimed, and Jev review is pending.",
     ],
   },
