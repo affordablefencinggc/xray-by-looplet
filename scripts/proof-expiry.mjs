@@ -20,16 +20,17 @@ for (const row of Object.values(rows)) {
 }
 const changedFiles = (h0, paths) => (git(["diff", "--name-only", h0, "HEAD", "--", ...paths]) || "").split(/\r?\n/).filter(Boolean);
 const results = evaluateExpiry(rows, pins, changedFiles);
-for (const r of results.filter(x => x.status === "expired")) r.commits = git(["log", "--format=%h %s", `${r.h0}..HEAD`, "--", ...r.changed]).split(/\r?\n/).filter(Boolean).slice(0, 6);
+for (const r of results.filter(x => x.status === "expired" || x.status === "stale")) r.commits = git(["log", "--format=%h %s", `${r.h0}..HEAD`, "--", ...r.changed]).split(/\r?\n/).filter(Boolean).slice(0, 6);
 const summary = summarise(results);
 
 if (process.argv.includes("--json")) console.log(JSON.stringify({ summary, results }, null, 2));
 else {
   for (const r of results) {
-    console.log(`${r.id.padEnd(5)} ${r.status.padEnd(9)} ${r.status === "expired" ? "changed since " + r.h0.slice(0, 8) + ": " + r.changed.join(", ") : r.status === "current" ? "code unchanged since " + r.h0.slice(0, 8) : "no pinned verify.mjs for " + r.pkg}`);
+    console.log(`${r.id.padEnd(5)} ${r.status.padEnd(9)} ${r.status === "expired" || r.status === "stale" ? "changed since " + r.h0.slice(0, 8) + ": " + r.changed.join(", ") : r.status === "current" || r.status === "fresh" ? "code unchanged since " + r.h0.slice(0, 8) : "no pinned verify.mjs for " + r.pkg}`);
     for (const c of r.commits ?? []) console.log("        " + c);
   }
-  console.log(`\n${summary.verified} verified rows: ${summary.current} current, ${summary.expired} expired, ${summary.unpinned} unpinned.`);
+  console.log(`
+${summary.verified} verified rows: ${summary.current} current, ${summary.expired} expired, ${summary.unpinned} unpinned. ${summary.partialFresh + summary.partialStale} partial rows with a pinned proof: ${summary.partialFresh} fresh, ${summary.partialStale} stale (they still say partial; what they were proved against has moved).`);
   if (summary.expired || summary.unpinned) console.log("An expired row's proof no longer describes the code it depends on: re-run its harness and verify.mjs, or put the row back to partial.");
 }
 process.exitCode = summary.expired || summary.unpinned ? 1 : 0;

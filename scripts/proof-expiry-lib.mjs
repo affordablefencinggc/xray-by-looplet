@@ -12,21 +12,22 @@ export function parseVerifyPin(text) {
 
 /**
  * rows: { [id]: { state, code: string[], pkg } }. pins: { [pkg]: { ids, h0 } }. changedFiles(h0, paths) returns the paths among `paths` that differ
- * between h0 and the working tree's HEAD. Only rows that claim "verified" can expire; a partial row claims less than the evidence it has.
+ * between h0 and the working tree's HEAD. A row that claims "verified" can expire (the claim is no longer backed). A partial row claims less, so
+ * when its code changes its evidence is only reported as stale: it still says partial, but what it was proved against has moved.
  */
 export function evaluateExpiry(rows, pins, changedFiles) {
   const results = [];
   for (const [id, row] of Object.entries(rows)) {
-    if (row.state !== "verified") continue;
+    const verified = row.state === "verified";
     const pin = pins[row.pkg];
-    if (!pin || !pin.ids.includes(id)) { results.push({ id, status: "unpinned", pkg: row.pkg, changed: [] }); continue; }
+    if (!pin || !pin.ids.includes(id)) { if (verified) results.push({ id, status: "unpinned", pkg: row.pkg, changed: [] }); continue; }
     const changed = changedFiles(pin.h0, row.code);
-    results.push({ id, status: changed.length ? "expired" : "current", pkg: row.pkg, h0: pin.h0, changed });
+    results.push({ id, status: verified ? (changed.length ? "expired" : "current") : (changed.length ? "stale" : "fresh"), pkg: row.pkg, h0: pin.h0, changed });
   }
   return results;
 }
 
 export function summarise(results) {
   const count = status => results.filter(r => r.status === status).length;
-  return { verified: results.length, current: count("current"), expired: count("expired"), unpinned: count("unpinned") };
+  return { verified: count("current") + count("expired") + count("unpinned"), current: count("current"), expired: count("expired"), unpinned: count("unpinned"), partialFresh: count("fresh"), partialStale: count("stale") };
 }

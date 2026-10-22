@@ -18,14 +18,16 @@ test("only verified rows can expire; a changed dependency expires them, an unrel
     "A-01": { state: "verified", pkg: "p/a", code: ["src/a.ts", "src/a.test.ts"] },
     "A-02": { state: "verified", pkg: "p/a", code: ["src/b.ts"] },
     "A-03": { state: "partial", pkg: "p/a", code: ["src/a.ts"] },
+    "A-04": { state: "partial", pkg: "p/c", code: ["src/a.ts"] },
+    "A-05": { state: "partial", pkg: "p/d", code: ["src/z.ts"] },
     "B-01": { state: "verified", pkg: "p/none", code: ["src/c.ts"] },
   };
-  const pins = { "p/a": { ids: ["A-01", "A-02"], h0: "abc1234" } };
+  const pins = { "p/a": { ids: ["A-01", "A-02"], h0: "abc1234" }, "p/c": { ids: ["A-04"], h0: "abc1234" }, "p/d": { ids: ["A-05"], h0: "abc1234" } };
   const changed = (h0, paths) => paths.filter(p => p === "src/a.ts");
   const results = evaluateExpiry(rows, pins, changed);
-  assert.deepEqual(results.map(r => [r.id, r.status]), [["A-01", "expired"], ["A-02", "current"], ["B-01", "unpinned"]]);
+  assert.deepEqual(results.map(r => [r.id, r.status]), [["A-01", "expired"], ["A-02", "current"], ["A-04", "stale"], ["A-05", "fresh"], ["B-01", "unpinned"]], "a partial row with a pin is stale or fresh, never expired, and an unpinned partial row is not listed");
   assert.deepEqual(results[0].changed, ["src/a.ts"]);
-  assert.deepEqual(summarise(results), { verified: 3, current: 1, expired: 1, unpinned: 1 });
+  assert.deepEqual(summarise(results), { verified: 3, current: 1, expired: 1, unpinned: 1, partialFresh: 1, partialStale: 1 });
 });
 
 test("against a real git history: a later change to a dependency expires the row, and re-pinning at the new commit makes it current", () => {
