@@ -56,6 +56,7 @@ const SUITES = {
   "tests/role-presets-suite.log": ["src/studio/rolePreset.test.ts"],
   "tests/z09-storage-suites.log": ["src/studio/persistence/adversarialStores.test.ts", "src/studio/architect/authoredSheetSet.test.ts"],
   "tests/proof-expiry-suite.log": ["scripts/proof-expiry.test.mjs"],
+  "tests/credential-shapes-suite.log": ["src/lib/credentialShapes.test.ts"],
   "tests/smoke-screens-suite.log": ["scripts/smoke-screens-lib.test.mjs"],
   "tests/provenance-suite.log": ["src/studio/assistant/provenance.test.ts", "src/studio/assistant/workPacket.test.ts"],
   "tests/secret-boundary-suite.log": ["src/lib/secretBoundary.test.ts", "src/lib/minimaxAi.server.test.ts", "src/lib/assistantAi.server.test.ts", "src/lib/pricingResearch.server.test.ts", "src/lib/architectAi.server.test.ts", "src/lib/materialAi.server.test.ts"],

@@ -3,7 +3,7 @@
 // The generator tools in ./tools read this file; nothing here is a claim beyond those packages.
 const PKG = (name) => "proof/growth/2026-10-22-" + name;
 
-export const ROW_ORDER = ["E-05", "E-06", "E-04", "E-08", "E-09", "E-10", "E-12", "E-13", "E-07", "B-03", "B-08", "B-14", "B-02", "E-14", "E-15", "E-11", "E-01", "E-02", "X-12", "X-10", "X-13", "X-11", "X-14", "X-06", "X-07", "X-08", "Q-02", "Q-12", "U-09", "U-13", "U-05", "U-08", "U-02", "U-11", "U-04", "U-03", "U-06", "U-01", "Z-09", "Z-12"];
+export const ROW_ORDER = ["E-05", "E-06", "E-04", "E-08", "E-09", "E-10", "E-12", "E-13", "E-07", "B-03", "B-08", "B-14", "B-02", "E-14", "E-15", "E-11", "E-01", "E-02", "X-12", "X-10", "X-13", "X-11", "X-14", "X-06", "X-07", "X-08", "Q-02", "Q-12", "U-09", "U-13", "U-05", "U-08", "U-02", "U-11", "U-04", "U-03", "U-06", "U-01", "Z-09", "Z-12", "Z-08"];
 
 export const rows = {
   "E-05": {
@@ -879,6 +879,30 @@ export const rows = {
       "It does not edit the register: 'reopen' here means the row is reported as expired and must be re-proved or put back to partial by a person.",
       "Partial rows whose evidence is stale were not re-proved by this work; their state still says partial.",
       "The proof is a command run in the repository, not a screen: no browser, production, native or hardware claim is made, and Jev review is pending.",
+    ],
+  },
+  "Z-08": {
+    title: "Observability without secrets", state: "partial", pkg: PKG("z08-errors-without-secrets"), harness: "z08-errors-without-secrets",
+    acceptance: "Error reports omit keys, private prompts and unauthorized documents.",
+    priorState: "partial",
+    reading: "I read it as: when something goes wrong, whatever the app shows, saves, logs or sends about the failure must not contain a credential, and must not carry a person's prompt or document anywhere it was not already meant to go. The register's boundary was that there is no error-reporting pipeline to audit. So the test is the failure outputs that do exist: the error text on screen, saved records, the console, an exported task record, and what the page sends over the network.",
+    summary: "I made a hostile provider: every failure is a 500 or 502 whose body echoes a prompt sentinel, an Authorization: Bearer token, an sk- style key and an api_key=value pair, as a misbehaving upstream or proxy could. In the browser at both viewports the journey was: send an assistant message and let it fail; open Design > Architectural workspace > AI layout > Generate AI proposal and let that fail; then audit every place the page keeps or sends anything. Before the fix the assistant panel displayed the whole echo including the bearer token and the key, and the AI layout and AI material review transports passed server text through the same way (read in the code, not run before the fix); the server already removes the secrets it holds (X-10), but the browser holds none and showed whatever text came back. A new client-side step (src/lib/credentialShapes.ts) now recognises credential shapes (Bearer and Basic tokens, sk-, AIza and fc- keys, and key, token, secret, password or authorization given as name=value) and replaces them with [redacted] in the assistant, AI layout and AI material review transports, leaving the rest of the message readable: 'upstream failure for prompt ... using Authorization: Bearer [redacted] and key [redacted] api_key=[redacted]'. After the fix the harness finds no credential on screen, in localStorage or sessionStorage, in the document title, the address or window.name, in any console line, or in any request; the exported task record (14 KB) carries none; the prompt text is sent only to the provider route; and nothing is sent to another origin by anything but GET (five off-origin GETs: web fonts and a script injected by the development host). Unit tests cover the redaction cases (including ordinary text such as 'key plan is on sheet 3' left alone) and that all three transports use it.",
+    changed: [
+      "`src/lib/credentialShapes.ts` (new): recognises credential shapes and replaces them with [redacted].",
+      "`src/studio/assistant/transport.ts`, `src/studio/architect/layoutTransport.ts`, `src/studio/materialAiTransport.ts`: server error text goes through it before it becomes a message.",
+      "`src/lib/credentialShapes.test.ts` (new): the redaction cases, the fallback, and that the three transports use it.",
+    ],
+    code: ["src/lib/credentialShapes.ts", "src/lib/credentialShapes.test.ts", "src/studio/assistant/transport.ts", "src/studio/architect/layoutTransport.ts", "src/studio/materialAiTransport.ts"],
+    suites: [{ name: "credential shapes", log: "tests/credential-shapes-suite.log", note: "credentialShapes.test.ts" }],
+    red: ["With the three transports as they were before the change the harness fails at the first check: the assistant panel showed the sk- key, the bearer token and the api_key value (tests/red-without-redaction.json); the files were then restored."],
+    browser: ["At 1280x800 and 834x1112 with real clicks, a provider stub that fails every request with the hostile body, and a download of the task record. Click paths: Live assistant > type a message > Send; Design > Architectural workspace > AI layout > Generate AI proposal; Live assistant > Work packet > Export task record. The capture of the redacted assistant error was inspected."],
+    limits: [
+      "Partial: there is still no error-reporting pipeline (no telemetry, no crash reporter); this audits the error outputs that exist. Nothing here proves a future pipeline would be safe.",
+      "Redaction is by shape. A credential with an unusual shape, or one that is not labelled, passes through; the server-side exact-value removal (X-10) remains the main protection and this is defence in depth.",
+      "The prompt is not removed from an error that echoes it: a provider that repeats the person's own prompt in its error text will show that text to the same person. What is checked is that the prompt is sent only to the provider route and is not in the console, the address, the title or any other request.",
+      "'Unauthorized documents' was not tested: no multi-user or permissioned document case exists to test against, and the plan file bytes were not part of this journey.",
+      "The AI material review and pricing research error paths were not run in the browser; the material review transport has the same redaction by unit test only, and pricing research shows fixed messages, never server text.",
+      "Verified in the live development browser at desktop 1280x800 and tablet 834x1112 only: no production-built or native acceptance is claimed, and Jev review is pending.",
     ],
   },
 };
