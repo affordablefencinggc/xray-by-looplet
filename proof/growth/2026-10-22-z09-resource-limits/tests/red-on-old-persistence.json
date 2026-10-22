@@ -1,0 +1,31 @@
+{
+  "schema": "xray.z09.resource-limits/v1",
+  "baseUrl": "http://127.0.0.1:8080/",
+  "startedAt": "2026-10-22T12:18:22.554Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "runs": [],
+  "screenshots": [
+    {
+      "kind": "A 101 MiB drawing is refused with the 100 MB reason and the project is unchanged",
+      "file": "runs/desktop-1280x800/01-oversized-refused.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 76401,
+      "sha256": "61b7a3826fdefa92d6eb21fbdbc108d236f446d37ea02f7f20705e1c302dc46e"
+    }
+  ],
+  "browserErrors": [],
+  "result": "FAIL",
+  "source": {
+    "commit": "a09e553a369feea45cb1b3c03db5b2e779b025a2",
+    "subject": "chore(proof): add U-01 to the pricing row tools; U-01 and U-06 in WHERE-TO-SEE-IT",
+    "changes": "M src/studio/persistence/adversarialStores.test.ts"
+  },
+  "checks": [],
+  "failure": "the refusal says in plain words that storage is full: Design was not saved: Failed to execute 'setItem' on 'Storage': Setting the value of 'xray:architect:v1:job-761021dd-e94c-442e-93bb-324505af141c' exceeded the quota. x",
+  "finishedAt": "2026-10-22T12:18:35.345Z"
+}
