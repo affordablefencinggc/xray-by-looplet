@@ -1,0 +1,77 @@
+{
+  "schema": "xray.u03.saved-layout-on-smaller-screen/v1",
+  "baseUrl": "http://127.0.0.1:8080/",
+  "startedAt": "2026-10-22T11:54:17.948Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "browserErrors": []
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "the 440/600 layout saved on a 1920 monitor, restored here: the centre keeps its width and the tools are reachable",
+      "file": "runs/desktop-1280x800/01-wide-layout-restored-on-this-screen.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 112977,
+      "sha256": "d5d6050257d60a5c9d1cfa51367451cc491d7ca6420234730f7326551864868e"
+    },
+    {
+      "kind": "the 440/600 layout saved on a 1920 monitor, restored here: the centre keeps its width and the tools are reachable",
+      "file": "runs/tablet-834x1112/01-wide-layout-restored-on-this-screen.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 92980,
+      "sha256": "6fd2fb9c431991929abcda9d75973178d555d17997a1091e032c895dd2eba23c"
+    }
+  ],
+  "browserErrors": [],
+  "result": "PASS",
+  "source": {
+    "commit": "d0f8f417012453f9627005d698427b481b2a6e03",
+    "subject": "feat: test records and handover on the electrical worksheet screen",
+    "changes": ""
+  },
+  "checks": [
+    {
+      "viewport": "desktop-1280x800",
+      "found": {
+        "smaller screen": "drawing column 560 px of 1280; no overflow; tools inside the screen; saved layout untouched",
+        "large screen again": "left rail 440 px at 1920"
+      }
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "found": {
+        "smaller screen": "drawing column 834 px of 834; no overflow; tools inside the screen; saved layout untouched",
+        "large screen again": "left rail 440 px at 1920"
+      }
+    }
+  ],
+  "savedLayout": {
+    "monitor": "1920x1080",
+    "left": 440,
+    "right": 600
+  },
+  "finishedAt": "2026-10-22T11:54:37.773Z"
+}

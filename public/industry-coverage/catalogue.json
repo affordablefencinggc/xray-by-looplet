@@ -3987,15 +3987,17 @@
           "state": "partial",
           "delivery": "open",
           "evidence": [
-            "proof/growth/2026-09-12-u03-workspace-width/README.md",
-            "proof/growth/2026-09-12-visualise-review/README.md"
+            "proof/growth/2026-10-22-u03-saved-layout-on-smaller-screen/steps/U-03.md"
           ],
           "code": [
-            "src/studio/assistant/panelCorners.ts",
-            "src/studio/architect/architect.css"
+            "src/studio/railLayout.ts",
+            "src/studio/WorkspaceRails.tsx",
+            "src/studio/railLayout.test.ts",
+            "src/studio/assistantRailBounds.test.ts",
+            "src/studio/assistant/panelCorners.ts"
           ],
           "checked": false,
-          "assessmentText": "State: partial (assessed 2026-09-10). Panels resize and persist: the assistant panel resizes from four corners and can dock into the right rail, the Magic Pencil dock is draggable and clamped back into view on resize, and top menu rows resize with saved layout (`src/studio/assistant/panelCorners.ts`, `draftsmanDockPosition.ts`, `assistantRailMode.ts`; SC-07, SC-14, SC-18). Remaining: layouts are per browser profile and no multi-monitor case is covered. **Defect found 2026-09-11 and fixed 2026-09-12**: opening the architectural workspace collapsed its own container to 236 px, so the authored drawing sheet had a zero-width bounding box and could not be seen or used at any viewport, hiding the sheet, its export control and its properties panel. Cause: the workspace hides the left rail with `display: none` but leaves it in the DOM, so the shared grid in `workspacePanels.css` still matched `:has(> .studio-left-rail)` and reserved a 260 px track for it, placing both children in that track; `architect.css` is imported lazily and lost the `!important` tie on stylesheet order. Fixed by raising selector specificity in `src/studio/architect/architect.css`. Verified in the browser: grid `260px 1420px` with main at 236 px becomes `1280px 400px` with main at 1280 px, the sheet renders at 973x688 (was 0x0), and the four main panes plus the sketch pane's other mode keep their existing widths. Inspected screenshots at 1680x1050 show the working workspace and, for the first time in situ, the D-07 title block. Evidence: proof/growth/2026-09-12-u03-workspace-width/README.md. Remaining beyond this row's existing items: the shared grid still sizes itself from a hidden element's presence in the DOM, so another workspace hiding a rail would hit the same trap; and no tablet capture. Review follow-up 2026-09-12: Settings seam/resize controls, assistant handover and saved Visual settings width are implemented; full browser interaction verification is pending a test-host blocker. See proof/growth/2026-09-12-visualise-review/README.md. This row remains partial. Review follow-up 2026-09-12: Settings seam/resize controls, assistant handover and saved Visual settings width are implemented; full browser interaction verification is pending a test-host blocker. See proof/growth/2026-09-12-visualise-review/README.md. This row remains partial. [section 03]"
+          "assessmentText": "State: partial (assessed 2026-10-22; Jev review pending). I found and fixed a real defect with that case. A layout saved at 1920 px wide with the widest rails the Settings drawer allows (left 440, right 600) was restored unchanged at 1280 px, which left a 240 px drawing column: the measure tool buttons wrapped into a tower and the plan preview and its toolbar were clipped. The rail widths are now fitted to the current viewport when drawn: the right rail gives way first, then the left, never below their minimums, so the centre keeps 560 px (the width the plan toolbar needs), and the saved values in storage are not changed, so the wide layout comes back on the wide screen. railLayout.ts has the pure fit function with its tests and WorkspaceRails.tsx draws with the fitted widths. The harness saves the wide layout through the real Settings drawer at 1920x1080, then restores it in a fresh browser at 1280x800 and at 834x1112: no horizontal overflow, the drawing column is 560 px at desktop (full width at tablet, where the left rail is a drawer), the Run and Area tools are inside the screen and the plan toolbar is not clipped by its column, the stored layout is byte-identical after restoring, and back at 1920 the left rail is 440 px again. On the previous code the same run fails with the drawing column at 240 px. The Q-02 smoke gate was run after the change: 90 screens, 0 problems. Code commit `d597dec3`. Code: `src/studio/railLayout.ts`; `src/studio/WorkspaceRails.tsx`; `src/studio/railLayout.test.ts`; `src/studio/assistantRailBounds.test.ts`. Proof: `proof/growth/2026-10-22-u03-saved-layout-on-smaller-screen/steps/U-03.md`. Remaining: Partial: a second physical monitor, moving a window between monitors and a device with a different pixel ratio were not tested; the smaller-viewport restore is the stand-in and is not the same as a real multi-monitor run. Layouts are stored per browser profile on the device; there is no per-account or cross-device saved layout. Earlier assessment (partial, 2026-09-10): Panels resize and persist: the assistant panel resizes from four corners and can dock into the right rail, the Magic Pencil dock is draggable and clamped back into view on resize, and top menu rows resize with saved layout (`src/studio/assistant/panelCorners.ts`, `draftsmanDockPosition.ts`, `assistantRailMode.ts`; SC-07, SC-14, SC-18). No production, native or customer-data claim. [section 03]"
         },
         {
           "id": "U-04",
@@ -9960,5 +9962,5 @@
       }
     ]
   },
-  "revision": "f1495a807113ef84"
+  "revision": "835a576981be6b06"
 }
