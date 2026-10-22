@@ -50,10 +50,12 @@ export function SyncDesignMaterials({
   project: p,
   basis,
   onError,
+  onSynced,
 }: {
   project: ArchitectProject;
   basis?: AlterationBasis | null;
   onError: (s: string) => void;
+  onSynced?: () => void;
 }) {
   const { confirmDesign, confirmation } = useDesignConfirmation();
   const [busy, setBusy] = useState(false),
@@ -124,6 +126,7 @@ export function SyncDesignMaterials({
             if (!designMaterialSyncScopeMatches(useStudio.getState(), latest.current, sourceScope))
               throw Error("Design, project or generated source changed while material rows were saved. Retry sync.");
             if (saved.error) throw Error(saved.error);
+            onSynced?.();
             setMessage(
               `${counts.add} added, ${counts.update} updated, ${counts.retire} retired. Source PDF saved; review in Components → Project material takeoff.`,
             );

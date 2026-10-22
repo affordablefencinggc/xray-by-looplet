@@ -70,6 +70,9 @@ import {
 import { primitives, projectBounds, type View } from "./drawing";
 import { rooms, designQuantities } from "./geometry";
 import { designAssemblyBreakdown } from "./assemblyBreakdown";
+import { modelLineProvenance, modelProvenanceSummary, registerStatusLabel } from "./quantityProvenance";
+import { restoreMaterialDatabase } from "../projectMaterialsPersistence";
+import type { ProjectMaterials } from "../construction/projectMaterials";
 import { DrawingPrimitives } from "./DrawingPrimitives";
 import { Architect3D } from "./Architect3D";
 import { PlanModelSplit } from './PlanModelSplit';
@@ -298,7 +301,19 @@ export function ArchitectWorkspace() {
   const drawing = useMemo(() => (levelId ? primitives(p, levelId, view) : []), [p, levelId, view]),
     roomList = useMemo(() => (levelId ? rooms(p, levelId) : []), [p, levelId]),
     quantities = useMemo(() => designQuantities(p), [p]),
-    assemblies = useMemo(() => designAssemblyBreakdown(p), [p]);
+    assemblies = useMemo(() => designAssemblyBreakdown(p), [p]),
+    [register, setRegister] = useState<ProjectMaterials | null>(null),
+    [registerNonce, setRegisterNonce] = useState(0);
+  useEffect(() => {
+    if (panel !== "materials") return;
+    let live = true;
+    restoreMaterialDatabase(p.id).then((session) => {
+      if (live) setRegister(session.blocked ? null : session.value);
+    });
+    return () => {
+      live = false;
+    };
+  }, [panel, p.id, p.revision, registerNonce]);
   const toPoint = (e: { clientX: number; clientY: number }): Point => {
     const m = svg.current?.getScreenCTM();
     if (!m) return [0, 0];
@@ -1316,7 +1331,7 @@ export function ArchitectWorkspace() {
         <div className="arch-table-panel">
           <header>
             <h2>Design quantities & cost</h2>
-            <SyncDesignMaterials project={p} onError={setError} />
+            <SyncDesignMaterials project={p} onError={setError} onSynced={() => setRegisterNonce((n) => n + 1)} />
             <p>
               Net geometry with openings deducted and wall junction overlaps removed. Authored
               design quantities require review.
@@ -1425,6 +1440,25 @@ export function ArchitectWorkspace() {
               marked unresolved are not invented: add the missing density, rate or contents to clear
               them.
             </p>
+            <p className="arch-note" data-testid="quantity-origin-note">
+              Quantity origin: every line here is model-derived from the authored design geometry. It
+              was not measured on a source plan or entered by the assistant; those quantities are
+              listed with their own origins under Takeoff. Origin is not approval: review happens in
+              the material register (Components, Project material takeoff).
+            </p>
+            <p role="status" data-testid="register-status-summary">
+              {(() => {
+                const counts = modelProvenanceSummary(
+                  p,
+                  register,
+                  assemblies.elements.flatMap((element) => element.lines.map((line) => line.id)),
+                );
+                return `Register: ${counts["not-synced"]} not synced · ${counts["out-of-date"]} out of date · ${counts["review-pending"]} review pending · ${counts.reviewed} reviewed${counts["register-unavailable"] ? ` · ${counts["register-unavailable"]} status unavailable` : ""}`;
+              })()}{" "}
+              <button type="button" onClick={() => setRegisterNonce((n) => n + 1)}>
+                Refresh register status
+              </button>
+            </p>
             <p role="status">
               {assemblies.elements.length} elements · {assemblies.lineCount} material lines ·{" "}
               {assemblies.unresolvedCount} unresolved
@@ -1448,6 +1482,9 @@ export function ArchitectWorkspace() {
                         Volume {line.materialVolumeM3?.toFixed(3) ?? "unspecified"} m³ · density{" "}
                         {line.densityKgM3 ?? "unspecified"} kg/m³ · weight{" "}
                         {line.weightKg?.toFixed(1) ?? "unspecified"} kg · rate {line.rate}
+                      </div>
+                      <div data-testid="line-origin">
+                        Origin: {modelLineProvenance(p, register, line.id).originLabel} · {registerStatusLabel(modelLineProvenance(p, register, line.id).status)}
                       </div>
                       <ul aria-label="Assumptions">
                         {line.assumptions.map((text) => (
