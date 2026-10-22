@@ -1,0 +1,118 @@
+{
+  "schema": "xray.q12.adversarial-stores/v1",
+  "baseUrl": "http://127.0.0.1:8080/",
+  "startedAt": "2026-10-22T07:37:15.839Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "browserErrors": []
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "app before reload, hostile bytes now in four real stores",
+      "file": "runs/desktop-1280x800/01-hostile-bytes-seeded.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 44923,
+      "sha256": "81e6507cf78f4a66756e3ea3e99b246758a914fb84d578741bbd4f315617f547"
+    },
+    {
+      "kind": "Estimate screen still renders after loading hostile stored data",
+      "file": "runs/desktop-1280x800/02-estimate-after-hostile-bytes.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 120721,
+      "sha256": "30a95a78e1dc6d5beae850cf6558ae90bd3992472d3ac81aab0ebfab42bdc834"
+    },
+    {
+      "kind": "Design screen still renders after loading hostile stored data",
+      "file": "runs/desktop-1280x800/03-design-after-hostile-bytes.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 73994,
+      "sha256": "001e2d93425a252bd5f6569594af55cd966e7bd1d1a614f5ce0dd92cdfa01cb2"
+    },
+    {
+      "kind": "app before reload, hostile bytes now in four real stores",
+      "file": "runs/tablet-834x1112/01-hostile-bytes-seeded.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 43463,
+      "sha256": "0ebf9c6bd06aaae20f76dcf923eaa7fa644500aa2fcba51c65686ed13b2d6c30"
+    },
+    {
+      "kind": "Estimate screen still renders after loading hostile stored data",
+      "file": "runs/tablet-834x1112/02-estimate-after-hostile-bytes.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 95220,
+      "sha256": "ed134e18d4a4bb91bf8790d2d720ffe4c903738c4e2a48ddae998615b03f08c8"
+    },
+    {
+      "kind": "Design screen still renders after loading hostile stored data",
+      "file": "runs/tablet-834x1112/03-design-after-hostile-bytes.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 62339,
+      "sha256": "9eb855e7ea8051831598fb80a7c57602e0de3bff7e46ff2e80e74fd38213bb41"
+    }
+  ],
+  "browserErrors": [],
+  "result": "PASS",
+  "source": {
+    "commit": "a67970b671d6c9cdc0e7fbc09f8df430eb23b759",
+    "subject": "test(persistence): standing adversarial suite over every persisted store; inventory store refuses a stale writer and keeps unreadable bytes aside",
+    "changes": ""
+  },
+  "stores": [
+    {
+      "viewport": "desktop-1280x800",
+      "projectIdLength": 40,
+      "outcome": {
+        "architect": "unchanged",
+        "materials": "unchanged",
+        "priceBooks": "unchanged",
+        "inventory": "unchanged"
+      }
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "projectIdLength": 40,
+      "outcome": {
+        "architect": "unchanged",
+        "materials": "unchanged",
+        "priceBooks": "unchanged",
+        "inventory": "unchanged"
+      }
+    }
+  ],
+  "finishedAt": "2026-10-22T07:37:49.171Z"
+}
