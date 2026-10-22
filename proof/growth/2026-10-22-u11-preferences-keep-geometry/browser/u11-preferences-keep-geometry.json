@@ -1,0 +1,110 @@
+{
+  "schema": "xray.u11.preferences-keep-geometry/v1",
+  "baseUrl": "http://127.0.0.1:8080/",
+  "startedAt": "2026-10-22T11:33:56.804Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "browserErrors": []
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "a calibrated drawing with one measured run of about 20 m, before any preference is changed",
+      "file": "runs/desktop-1280x800/01-measured-before-preferences.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 110334,
+      "sha256": "ebf50f871ceb2905c0ccba5304f52b9d211cba115bb53f197e6878dfcb2d227f"
+    },
+    {
+      "kind": "Settings after the theme, menu widths and measurement display preferences were changed",
+      "file": "runs/desktop-1280x800/02-preferences-changed.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 89978,
+      "sha256": "9173e92da16c27259582042b72a62dec14c53d8a1a55d28655ec91e069efd39a"
+    },
+    {
+      "kind": "after changing preferences and reloading, the measured drawing is the same",
+      "file": "runs/desktop-1280x800/03-after-reload.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 102929,
+      "sha256": "f1238896096b3a2f091264f79ba6c6256f93090d3e5b9466b3559eb20ae1cec1"
+    },
+    {
+      "kind": "a calibrated drawing with one measured run of about 20 m, before any preference is changed",
+      "file": "runs/tablet-834x1112/01-measured-before-preferences.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 85550,
+      "sha256": "61fb05b3814a0173adb11c28dafc285617b1f4a87485565f4938e533c3b50597"
+    },
+    {
+      "kind": "Settings after the theme, menu widths and measurement display preferences were changed",
+      "file": "runs/tablet-834x1112/02-preferences-changed.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 89054,
+      "sha256": "85719a9b1f29c185e0b56857fdc6c4b429897e1620ae58ef4f81da70e0831637"
+    },
+    {
+      "kind": "after changing preferences and reloading, the measured drawing is the same",
+      "file": "runs/tablet-834x1112/03-after-reload.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 83986,
+      "sha256": "ecfea9381496becfd9f908103e1b25b2d80b5b33ea5da47f13277a90020eb4f0"
+    }
+  ],
+  "browserErrors": [],
+  "result": "PASS",
+  "source": {
+    "commit": "ef2b9bc094ee43c07c9846e7bd25d493c506e620",
+    "subject": "chore(proof): add U-02 to the pricing row tools; U-08 and U-02 in WHERE-TO-SEE-IT",
+    "changes": ""
+  },
+  "checks": [
+    {
+      "viewport": "desktop-1280x800",
+      "found": {
+        "preferences": "theme, menu widths and 3 measurement toggles changed: run 20 m, scale and the saved record unchanged, also after reload"
+      }
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "found": {
+        "preferences": "theme, menu widths and 3 measurement toggles changed: run 20 m, scale and the saved record unchanged, also after reload"
+      }
+    }
+  ],
+  "finishedAt": "2026-10-22T11:34:38.805Z"
+}
