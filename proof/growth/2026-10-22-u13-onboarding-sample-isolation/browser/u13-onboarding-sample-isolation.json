@@ -1,0 +1,160 @@
+{
+  "schema": "xray.u13.onboarding-sample-isolation/v1",
+  "baseUrl": "http://127.0.0.1:8080/",
+  "startedAt": "2026-10-22T09:34:28.300Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "browserErrors": []
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "a new project: Open a drawing, then the five steps and the statement that the project starts empty",
+      "file": "runs/desktop-1280x800/01-new-project-getting-started.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 73799,
+      "sha256": "5fda82283ddeefb078f91676b84c3fef6f5cf50fd2570ca5e5434fe8861343a0"
+    },
+    {
+      "kind": "the five steps with a Go there button for each later step",
+      "file": "runs/desktop-1280x800/02-getting-started-steps.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 82737,
+      "sha256": "8eb97c55cbed1237c58fc22d0a0109df17bf6fd9e7aaddac6c8c1354726f5528"
+    },
+    {
+      "kind": "the Estimate link on the card lands on Costs & pricing",
+      "file": "runs/desktop-1280x800/03-go-there-lands-on-estimate.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 121687,
+      "sha256": "4a58f886267bdf11d54d15a39ddcd10b1da961224be8e597d58007874a0a311f"
+    },
+    {
+      "kind": "with a drawing open the card is gone",
+      "file": "runs/desktop-1280x800/04-drawing-open-card-gone.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 49309,
+      "sha256": "95fd8c1d7509aa301e643ff13b6c42d6e15853f8f1695229fa7fb941fb62fc26"
+    },
+    {
+      "kind": "after Project > New the card is back and the previous drawing is not shown",
+      "file": "runs/desktop-1280x800/05-new-project-card-back.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 73799,
+      "sha256": "5fda82283ddeefb078f91676b84c3fef6f5cf50fd2570ca5e5434fe8861343a0"
+    },
+    {
+      "kind": "a new project: Open a drawing, then the five steps and the statement that the project starts empty",
+      "file": "runs/tablet-834x1112/01-new-project-getting-started.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 89450,
+      "sha256": "146f2b3aba6ecb6b83512a800b5aeb99816f91e70b2b0f75e29cd3dd81a86a2c"
+    },
+    {
+      "kind": "the five steps with a Go there button for each later step",
+      "file": "runs/tablet-834x1112/02-getting-started-steps.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 89450,
+      "sha256": "146f2b3aba6ecb6b83512a800b5aeb99816f91e70b2b0f75e29cd3dd81a86a2c"
+    },
+    {
+      "kind": "the Estimate link on the card lands on Costs & pricing",
+      "file": "runs/tablet-834x1112/03-go-there-lands-on-estimate.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 94114,
+      "sha256": "feb8090a20db503fbb115e395d404c8c32ce1bdd5eeea1f91481a5a35ced305e"
+    },
+    {
+      "kind": "with a drawing open the card is gone",
+      "file": "runs/tablet-834x1112/04-drawing-open-card-gone.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 46503,
+      "sha256": "06f37c5b7ad35479440ce556239311eac4bb094877fd9ec4c9ec522fd61a16e8"
+    },
+    {
+      "kind": "after Project > New the card is back and the previous drawing is not shown",
+      "file": "runs/tablet-834x1112/05-new-project-card-back.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 89450,
+      "sha256": "146f2b3aba6ecb6b83512a800b5aeb99816f91e70b2b0f75e29cd3dd81a86a2c"
+    }
+  ],
+  "browserErrors": [],
+  "result": "PASS",
+  "source": {
+    "commit": "827434d73cc28896ad05b18f12f38ae102b6c20e",
+    "subject": "feat(ui): a new project says it is empty and lists the order of work, with Go there buttons",
+    "changes": ""
+  },
+  "checks": [
+    {
+      "viewport": "desktop-1280x800",
+      "found": {
+        "new project": "card with 5 steps and the empty-project statement",
+        "no sample on any screen": "six main screens name no catalogue building",
+        "empty takeoff and checks": "exports disabled; Checks says there is no source document",
+        "go there": "Set the scale -> Measure, Price it -> Costs & pricing, Estimate link -> Costs & pricing",
+        "drawing open": "card gone",
+        "new project after a drawing": "card back; previous drawing not shown"
+      }
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "found": {
+        "new project": "card with 5 steps and the empty-project statement",
+        "no sample on any screen": "six main screens name no catalogue building",
+        "empty takeoff and checks": "exports disabled; Checks says there is no source document",
+        "go there": "Set the scale -> Measure, Price it -> Costs & pricing, Estimate link -> Costs & pricing",
+        "drawing open": "card gone",
+        "new project after a drawing": "card back; previous drawing not shown"
+      }
+    }
+  ],
+  "finishedAt": "2026-10-22T09:35:18.589Z"
+}
