@@ -1,0 +1,113 @@
+{
+  "schema": "xray.x07.layout-proposal-review/v1",
+  "baseUrl": "http://127.0.0.1:8080/",
+  "startedAt": "2026-10-22T05:48:08.880Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "aiRequests": 2,
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "aiRequests": 2,
+      "browserErrors": []
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "the AI layout proposal is previewed with its assumptions and Apply/Discard; the authored design is byte-identical",
+      "file": "runs/desktop-1280x800/01-proposal-previewed-design-unchanged.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 99369,
+      "sha256": "7b8fb9fcc80bf4f0140ebd99dc698697718247d86220dbe78b781babc441bc09"
+    },
+    {
+      "kind": "after Apply the level holds exactly the proposed walls; before Apply nothing had changed",
+      "file": "runs/desktop-1280x800/02-after-apply-the-level-holds-the-proposal.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 111288,
+      "sha256": "3643de8301a16f0048fde6f0a2400e6fecb0c66a2c128c736a9a947c0f7a258b"
+    },
+    {
+      "kind": "the AI layout proposal is previewed with its assumptions and Apply/Discard; the authored design is byte-identical",
+      "file": "runs/tablet-834x1112/01-proposal-previewed-design-unchanged.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 119763,
+      "sha256": "e7f63d6ca197b6bf1c313fa8d4ef4231ca6ee44a5d0f0b7c77b03c698c76fbb2"
+    },
+    {
+      "kind": "after Apply the level holds exactly the proposed walls; before Apply nothing had changed",
+      "file": "runs/tablet-834x1112/02-after-apply-the-level-holds-the-proposal.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 108040,
+      "sha256": "2abee4087db2b70d8abd6d26c2bbfc175396d47047985a935c565556dacb5af9"
+    }
+  ],
+  "browserErrors": [],
+  "result": "PASS",
+  "source": {
+    "commit": "d7832a3e04b8dceb20d445f831f336d3ed7c4b4c",
+    "subject": "feat(architect): show the authored level beside an AI layout proposal before it can be applied (X-07)",
+    "changes": ""
+  },
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "reviews": [
+    {
+      "viewport": "desktop-1280x800",
+      "authored": {
+        "revision": 2,
+        "walls": 5,
+        "rooms": 2
+      },
+      "afterApply": {
+        "revision": 3,
+        "walls": 4,
+        "rooms": 1
+      },
+      "requests": 2
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "authored": {
+        "revision": 2,
+        "walls": 5,
+        "rooms": 2
+      },
+      "afterApply": {
+        "revision": 3,
+        "walls": 4,
+        "rooms": 1
+      },
+      "requests": 2
+    }
+  ],
+  "finishedAt": "2026-10-22T05:48:51.163Z"
+}
