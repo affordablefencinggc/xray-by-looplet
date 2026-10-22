@@ -9,6 +9,7 @@ import { nccReferencePrompt, type NccMatch } from './assistant/nccReferences';
 import { nccDocumentLabel } from './assistant/nccResultReferences';
 import { NccLibrary } from "./assistant/NccLibraryPanel";
 import { ExecutionSettings } from './assistant/ExecutionSettings';
+import { ASSISTANT_SETTINGS_SECTIONS, SectionJump } from "./SectionJump";
 import { AssistantFiles } from './assistant/AssistantFiles';
 import { ASSISTANT_FILE_ACCEPT, MAX_ASSISTANT_FILES, attachmentImagePreview, storeAssistantFile, validateAssistantFile, type AssistantFile } from './assistant/attachmentFiles';
 import { useEffect, useRef, useState } from "react";
@@ -1207,6 +1208,7 @@ export function LiveAssistant() {
             )}
             {drawer === "settings" && (
               <div className="assistant-connection-settings">
+                <SectionJump scope=".assistant-connection-settings" targets={ASSISTANT_SETTINGS_SECTIONS} />
                 <fieldset className="assistant-diagram-settings"><legend>Developer mode</legend>
                   <label><input type="checkbox" checked={developerMode.enabled} onChange={event=>setDeveloperMode(event.target.checked)}/>Review assistant performance after each task</label>
                   <small>On by default. Adds a brief self-review of the result, mistakes and improvements for you. Changes apply to the next task; project permissions stay the same.</small>
@@ -1236,7 +1238,7 @@ export function LiveAssistant() {
                     Stops on stale project state; limits tool steps and blocks repeated call IDs.
                   </li>
                 </ul>
-                <p>
+                <p id="assistant-provider-status">
                   <strong>AI provider</strong>
                   <br />
                   {status

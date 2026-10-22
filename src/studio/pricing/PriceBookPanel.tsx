@@ -7,6 +7,7 @@ import { SupplierComparisonSection } from "./SupplierComparisonSection.tsx";
 import { CostControlSection } from "./CostControlSection.tsx";
 import { PreliminariesSection } from "./PreliminariesSection.tsx";
 import { ScenariosSection } from "./ScenariosSection.tsx";
+import { ESTIMATE_SECTIONS, SectionJump } from "../SectionJump.tsx";
 import { describeSaveState, nextSaveState, type PriceBookSaveState } from "./priceBookSaveState.ts";
 import { Archive, Download, FileUp, Plus, RefreshCw } from "lucide-react";
 import { addPricedLine, appendPriceBookRevision, editPriceBook, parsePriceCsv, previewPriceRows, priceBookError,
@@ -225,6 +226,7 @@ export function PriceBookPanel({ jobId, onSessionChange, bom: materialBom = null
       {value?.books.filter(b => b.archived === archived && `${b.name} ${b.revisions.at(-1)?.metadata.supplier}`.toLowerCase().includes(search.toLowerCase())).map(b => <BookCard key={b.id} book={b} disabled={!!disabled} onUse={(rev, line) => chooseRate(b, rev, line)} onSaveName={nextName => { try { void save(editPriceBook(value, b.id, { name: nextName }), "Price book renamed."); } catch (error) { setNotice(priceBookError(error)); } }} onArchive={() => { try { void save(editPriceBook(value, b.id, { archived: !b.archived }), b.archived ? "Price book restored." : "Price book archived. Applied lines are preserved."); } catch (error) { setNotice(priceBookError(error)); } }} />)}
     </>}
     {tab === "worksheet" && <>
+      <SectionJump scope="section" targets={ESTIMATE_SECTIONS} />
       {materialBom && value && <FencingStockPanel request={stockRequest} source={materialBom} rules={value.fencingStockRules ?? []} plan={stock.plan} error={stock.error} disabled={!!disabled} onSave={saveStockRules} />}
       {bom && value && <BomPricingSection bom={bom} library={value} disabled={!!disabled} onSave={saveMapping} />}
       <p className="price-help">Apply a saved rate by entering its quantity in the stated unit. Each line is its quantity times the supplier rate, rounded half-up to the book's decimal precision; a line itself adds no tax, freight, waste or markup. Currency conversion, escalation, discount, contingency, margin and tax are added in the sections below, and the approved quote combines them in one stated order.</p>
