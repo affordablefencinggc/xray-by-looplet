@@ -42,6 +42,7 @@ const SUITES = {
   "tests/conversation-suite.log": ["src/studio/assistant/conversation.test.ts", "src/studio/assistant/panelGeometry.test.ts"],
   "tests/ai-material-suite.log": ["src/studio/construction/aiMaterials.test.ts", "src/lib/materialAi.server.test.ts"],
   "tests/layout-ai-suite.log": ["src/studio/architect/architect.test.ts", "src/studio/architect/architectAiCompare.test.ts"],
+  "tests/plain-words-suite.log": ["src/studio/assistant/permissions.test.ts", "src/studio/assistant/toolReceipt.test.ts", "src/studio/LiveAssistantVoice.scope.test.ts"],
   "tests/provenance-suite.log": ["src/studio/assistant/provenance.test.ts", "src/studio/assistant/workPacket.test.ts"],
   "tests/secret-boundary-suite.log": ["src/lib/secretBoundary.test.ts", "src/lib/minimaxAi.server.test.ts", "src/lib/assistantAi.server.test.ts", "src/lib/pricingResearch.server.test.ts", "src/lib/architectAi.server.test.ts", "src/lib/materialAi.server.test.ts"],
   "tests/permission-suite.log": ["src/studio/assistant/permissions.test.ts", "src/studio/assistantRailBounds.test.ts"],

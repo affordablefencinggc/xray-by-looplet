@@ -3,7 +3,7 @@
 // The generator tools in ./tools read this file; nothing here is a claim beyond those packages.
 const PKG = (name) => "proof/growth/2026-10-22-" + name;
 
-export const ROW_ORDER = ["E-05", "E-06", "E-04", "E-08", "E-09", "E-10", "E-12", "E-13", "E-07", "B-03", "B-08", "B-14", "B-02", "E-14", "E-15", "E-11", "E-01", "E-02", "X-12", "X-10", "X-13", "X-11", "X-14", "X-06", "X-07"];
+export const ROW_ORDER = ["E-05", "E-06", "E-04", "E-08", "E-09", "E-10", "E-12", "E-13", "E-07", "B-03", "B-08", "B-14", "B-02", "E-14", "E-15", "E-11", "E-01", "E-02", "X-12", "X-10", "X-13", "X-11", "X-14", "X-06", "X-07", "X-08"];
 
 export const rows = {
   "E-05": {
@@ -543,6 +543,26 @@ export const rows = {
       "The comparison is two drawings side by side, not an overlay or a diff of changed elements.",
       "Validation checks identities, footprint bounds, closed rooms and hosted openings; it does not certify code compliance, structural safety, accessibility or egress.",
       "The model is a deterministic provider fixture, not a live model.",
+      "Verified in the live development browser at desktop 1280x800 and tablet 834x1112 only: no production-built or native acceptance is claimed, and Jev review is pending.",
+    ],
+  },
+  "X-08": {
+    title: "Voice and natural-language actions", state: "verified", pkg: PKG("x08-understandable-reversible"), harness: "x08-understandable-reversible",
+    acceptance: "Intended edit is understandable and reversible.",
+    priorState: "partial",
+    summary: "The register's only boundary was that voice input does not conduct an autonomous conversation. That is the design, not a gap: speech is turned into words in the composer for the person to review, and nothing is sent or changed until they send it. A fresh review exercised the whole path in the live development browser at 1280x800 and 834x1112, with a fake microphone (Chromium feeds a synthetic tone to the real record, stop and upload code) and a deterministic voice and provider fixture. Speak instructions then Stop recording uploads the real recorded audio (more than 500 bytes), the transcript 'Draw one wall at 3000 mm' appears in the composer with 'Speech added to your instructions. Review them before preparing the drawing review.', no request has gone to the assistant and the saved design is byte-identical. Sending it, the edit is stated in plain words before anything changes ('The assistant wants to: Draw design elements', '1 wall | on design revision N') with no raw arguments (no braces, quotes, operations or revision fields), and after Allow once the chat receipt reads 'Drew design elements - created 1 element | design revision 2 | saved', not JSON. The change is reversible two ways through the same history as a manual edit: the ordinary Undo button removes the wall and Redo restores it, and asking the assistant to undo shows its own plain prompt ('Undo the last design change', 'on design revision N') and then removes it, with the receipt 'Undid the last design change | design revision N | saved'.",
+    changed: [
+      "No application code changed: the proof is a new two-viewport browser harness over the existing voice, permission prompt, receipts and undo.",
+    ],
+    code: ["src/studio/LiveAssistantVoice.tsx", "src/studio/voiceTransport.ts", "src/studio/assistant/permissions.ts", "src/studio/assistant/PermissionControls.tsx", "src/studio/assistant/toolReceipt.ts", "src/studio/assistant/architectBridge.ts", "src/studio/assistant/permissions.test.ts", "src/studio/assistant/toolReceipt.test.ts", "proof/growth/2026-10-22-x-assistant-fixture/fixture.mjs"],
+    suites: [{ name: "permissions and receipts", log: "tests/plain-words-suite.log", note: "permissions.test.ts, toolReceipt.test.ts and LiveAssistantVoice.scope.test.ts" }],
+    red: ["Proof-only row: no code changed, so there is no red run."],
+    browser: ["At 1280x800 and 834x1112 a fake microphone records real audio that is uploaded; the transcript lands in the composer for review with nothing sent and the design byte-identical; the sent message produces a plain-words prompt and a plain-words receipt with no raw arguments; the ordinary Undo and Redo and the assistant's own undo each reverse the edit."],
+    limits: [
+      "Voice supplies words for review; it does not conduct an autonomous conversation, and the assistant never acts on speech alone.",
+      "The microphone is Chromium's synthetic tone and the transcript comes from a fixture, so nothing here measures real speech recognition or the Deepgram service.",
+      "The assistant is a deterministic provider fixture, not a live model.",
+      "Reading a reply aloud (text to speech) is not exercised.",
       "Verified in the live development browser at desktop 1280x800 and tablet 834x1112 only: no production-built or native acceptance is claimed, and Jev review is pending.",
     ],
   },
