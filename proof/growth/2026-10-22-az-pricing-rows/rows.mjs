@@ -3,7 +3,7 @@
 // The generator tools in ./tools read this file; nothing here is a claim beyond those packages.
 const PKG = (name) => "proof/growth/2026-10-22-" + name;
 
-export const ROW_ORDER = ["E-05", "E-06", "E-04", "E-08", "E-09", "E-10", "E-12", "E-13", "E-07", "B-03", "B-08", "B-14", "B-02", "E-14", "E-15", "E-11", "E-01", "E-02", "X-12", "X-10", "X-13", "X-11", "X-14"];
+export const ROW_ORDER = ["E-05", "E-06", "E-04", "E-08", "E-09", "E-10", "E-12", "E-13", "E-07", "B-03", "B-08", "B-14", "B-02", "E-14", "E-15", "E-11", "E-01", "E-02", "X-12", "X-10", "X-13", "X-11", "X-14", "X-06"];
 
 export const rows = {
   "E-05": {
@@ -502,6 +502,25 @@ export const rows = {
       "The guard is by call identity. A provider that repeats the same action under a new call ID is not detected by it; such an edit still needs a current design revision and the permission prompt.",
       "The pricing-research route's single-flight refusal is unchanged and not re-proved here.",
       "The model is a deterministic provider fixture, not a live model.",
+      "Verified in the live development browser at desktop 1280x800 and tablet 834x1112 only: no production-built or native acceptance is claimed, and Jev review is pending.",
+    ],
+  },
+  "X-06": {
+    title: "AI extraction from source plans", state: "verified", pkg: PKG("x06-source-region-uncertainty"), harness: "x06-source-region-uncertainty",
+    acceptance: "Suggested object retains exact source region and uncertainty.",
+    priorState: "partial",
+    summary: "A fresh row review found the register's stated boundary was out of date. It said extraction from a source plan retained neither an exact source region nor an uncertainty value; it was written against the architect layout proposals. The AI material takeoff (the extraction from a source drawing) already keeps, for every suggested object, the exact region on the original page (a rectangle in fractions of the page), the quoted text, the source reference, the unresolved items and the model's confidence (or none), and refuses a proposal whose region lies outside the page. This row now proves it in the live development browser. A synthetic PDF with two labelled regions is opened as the project's architectural source through the real file chooser and sent through the real AI review tab with a deterministic provider fixture (a rendered page image is sent; the reply is a fully valid run bound to the request digest and image hashes). Both suggested objects show their quote and unresolved item; the first shows 'Model confidence 82% - uncalibrated, not accuracy' and the second, which has no confidence, says 'No confidence estimate' instead of inventing one. View drawing region opens the original page and places an overlay on the region: at both viewports the overlay measured on the page equals the proposal's own box to within 1.2% of the page for both proposals (the capture shows it framing its quoted text), and after a reload the saved proposals still show their confidence and still open the same region.",
+    changed: [
+      "No application code changed: the proof is a new two-viewport browser harness over the existing AI material review, evidence region overlay and run schema.",
+    ],
+    code: ["src/studio/construction/aiMaterials.ts", "src/studio/construction/aiMaterials.test.ts", "src/studio/AiMaterialReviewPanel.tsx", "src/studio/AiEvidenceRegion.tsx", "src/studio/ProjectMaterialsPanel.tsx", "src/lib/materialAi.server.ts"],
+    suites: [{ name: "AI material schema and route", log: "tests/ai-material-suite.log", note: "aiMaterials.test.ts and materialAi.server.test.ts" }],
+    red: ["Proof-only row: no code changed, so there is no red run. The schema tests already refuse a proposal whose region lies outside the page (aiMaterials.test.ts), which is why a proposal with a bad region cannot be retained."],
+    browser: ["At 1280x800 and 834x1112 a synthetic PDF is opened and registered as the architectural source; the AI review tab sends the rendered sheet to the fixture provider; two proposals are shown with their quote, unresolved item and confidence (82 percent labelled uncalibrated, and 'No confidence estimate'); View drawing region places an overlay on the original page whose position, measured on the page, equals each proposal's own region; after a reload the saved proposals keep their confidence and open the same region."],
+    limits: [
+      "The region is a rectangle the model returns in fractions of the page; the app retains it exactly and shows it, it does not prove the model's region is right. The panel labels it 'AI evidence - verify against drawing' and the confidence 'uncalibrated, not accuracy'.",
+      "The provider is a deterministic fixture, not a live model, so nothing here measures a model's accuracy.",
+      "This covers the AI material takeoff. The architect AI layout proposals are a separate surface with their own review (X-07) and do not carry a source region.",
       "Verified in the live development browser at desktop 1280x800 and tablet 834x1112 only: no production-built or native acceptance is claimed, and Jev review is pending.",
     ],
   },
