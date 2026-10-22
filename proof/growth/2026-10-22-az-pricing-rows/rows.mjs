@@ -3,7 +3,7 @@
 // The generator tools in ./tools read this file; nothing here is a claim beyond those packages.
 const PKG = (name) => "proof/growth/2026-10-22-" + name;
 
-export const ROW_ORDER = ["E-05", "E-06", "E-04", "E-08", "E-09", "E-10", "E-12", "E-13", "E-07", "B-03", "B-08", "B-14", "B-02", "E-14", "E-15", "E-11", "E-01", "E-02", "X-12", "X-10", "X-13", "X-11", "X-14", "X-06", "X-07", "X-08", "Q-02", "Q-12", "U-09", "U-13", "U-05", "U-08", "U-02", "U-11", "U-04", "U-03", "U-06", "U-01"];
+export const ROW_ORDER = ["E-05", "E-06", "E-04", "E-08", "E-09", "E-10", "E-12", "E-13", "E-07", "B-03", "B-08", "B-14", "B-02", "E-14", "E-15", "E-11", "E-01", "E-02", "X-12", "X-10", "X-13", "X-11", "X-14", "X-06", "X-07", "X-08", "Q-02", "Q-12", "U-09", "U-13", "U-05", "U-08", "U-02", "U-11", "U-04", "U-03", "U-06", "U-01", "Z-09"];
 
 export const rows = {
   "E-05": {
@@ -828,6 +828,30 @@ export const rows = {
       "Partial, as the register said: there are no accounts, so a role cannot belong to a person; this preset belongs to the browser profile and is shared by anyone using it.",
       "A preset only chooses the opening screen. It does not change which tools, panels or commands are shown, so an architect and an estimator see the same app; I chose not to hide anything because the main complaint is not being able to find things.",
       "The role names are three fixed choices; there is no engineer, surveyor or builder preset and no way to define one.",
+      "Verified in the live development browser at desktop 1280x800 and tablet 834x1112 only: no production-built or native acceptance is claimed, and Jev review is pending.",
+    ],
+  },
+  "Z-09": {
+    title: "Performance and resource limits", state: "partial", pkg: PKG("z09-resource-limits"), harness: "z09-resource-limits",
+    acceptance: "Oversized files fail safely without freezing or partial writes.",
+    priorState: "partial",
+    reading: "I read it as two things to try on purpose: give the app a file that is too big and a file that is not what it says it is, and fill the browser's storage and try to save. Safe means: a plain reason is shown, nothing is added or half-written, the page keeps responding, and once the problem is removed the same action works. The register's boundary was that this had never been measured under a deliberate resource-exhaustion test.",
+    summary: "An earlier session wrote the harness (commit c9b74896) but never ran it. I read it, ran it, and it failed at once: it passed a 101 MiB file to the file chooser as an in-memory buffer, which Playwright refuses above 50 MB, so it never reached the app. I rewrote it in this package's format and pass the file by path. Its second test also had a design flaw I found by running it: the edit it tried with storage full was a wall height from 2700 to 3300, which is the same length as the stored text and so needs no extra space; the app correctly stored it and the 'unchanged' check failed. I changed the edit to a rename to a much longer design name, which cannot fit. Results at both viewports with real clicks: a 101 MiB drawing is refused in 23 to 73 ms with 'No plans were imported ... Oversized-101MiB.pdf is larger than the 100 MB plan limit. Export a smaller plan set and try again.', the project is unchanged, a tab click right afterwards takes 113 to 198 ms and the longest main-thread task is 73 to 204 ms; a text file named .pdf adds nothing; with the browser's storage filled to the quota (the filler size is recorded in the evidence file) the rename is refused and the stored design is byte-for-byte unchanged; and once the filler is removed the same rename is stored and survives a reload. The run also found a real defect in what the person is told: the refusal read 'Design was not saved: Failed to execute 'setItem' on 'Storage': Setting the value of 'xray:architect:v1:job-...' exceeded the quota.', raw exception text with a storage key. It now reads 'Design was not saved: this browser's storage is full. Your stored design is unchanged. Free some space (for example delete old projects or backups) and try again.' A unit test pins the wording and that the stored bytes are untouched. The Q-02 smoke gate was run after the change: 90 screens, 0 problems.",
+    changed: [
+      "`src/studio/architect/persistence.ts`: a quota failure is reported as 'this browser's storage is full' in plain words.",
+      "`src/studio/persistence/adversarialStores.test.ts`: pins that wording and that the stored bytes survive.",
+      "`src/studio/architect/authoredSheetSet.test.ts`: the test that matched the raw 'Quota exceeded' text now matches the new wording, deliberately.",
+      "`proof/growth/2026-10-22-z09-resource-limits/browser/z09-resource-limits.mjs`: the earlier harness, fixed and ported to this package's format.",
+    ],
+    code: ["src/studio/documents.ts", "src/studio/architect/ArchitectWorkspace.tsx", "src/studio/architect/persistence.ts", "src/studio/persistence/adversarialStores.test.ts", "src/studio/architect/authoredSheetSet.test.ts"],
+    suites: [{ name: "adversarial stores", log: "tests/z09-storage-suites.log", note: "adversarialStores.test.ts and authoredSheetSet.test.ts" }],
+    red: ["With the previous persistence.ts the harness fails at the storage-full refusal, which read the raw setItem exception text (tests/red-on-old-persistence.json); the file was then restored."],
+    browser: ["At 1280x800 and 834x1112 with real clicks. Click paths: Drawings > Open drawing (a 101 MiB file, then a text file named .pdf); Design > Architectural workspace > Load demonstration; fill the browser storage to its quota; Design name > type a much longer name > Tab; remove the filler; the same rename; reload. Captures of the oversized refusal, the storage-full refusal and the state after reload were inspected."],
+    limits: [
+      "Partial: one oversized input (a 101 MiB PDF, 1 MiB over the limit), one malformed input (text named .pdf), and one store filled (the architectural design in localStorage). Oversized price sheets, backups, attachments, SVG or DXF files and photos were not run through the browser here.",
+      "Only localStorage was exhausted. The plan binary and attachment stores (IndexedDB) were not filled, and no disk-full or out-of-memory condition was simulated.",
+      "'Without freezing' is measured as the longest main-thread task seen by the browser's long-task observer (under 210 ms here) and a timed tab click, in headless Chromium on a fast machine; a file only just under the limit, which the app does accept, was not timed here (U-04 times a 1 MB set).",
+      "Other stores' failed writes are covered at unit level by the Q-12 adversarial suite (stored bytes preserved on a quota failure), not in the browser.",
       "Verified in the live development browser at desktop 1280x800 and tablet 834x1112 only: no production-built or native acceptance is claimed, and Jev review is pending.",
     ],
   },
