@@ -95,7 +95,7 @@ test("failed archive and recovery saves leave last saved layout and archive stat
   const archive = revise(first.value, changeAuthoredSheets(first.value, { type: "archive", review: reviewAuthoredSheetArchive(first.value, id) }));
   const denied = { getItem: s.getItem, setItem: () => { throw Error("Quota exceeded"); } };
   const failed = saveArchitect(first, archive, denied);
-  assert.match(failed.error!, /Quota exceeded/); assert.equal(failed.raw, first.raw); assert.deepEqual(failed.value, first.value);
+  assert.match(failed.error!, /storage is full. Your stored design is unchanged/); assert.equal(failed.raw, first.raw); assert.deepEqual(failed.value, first.value);
   const saved = saveArchitect(failed, archive, s); assert.equal(saved.error, null);
   const recovery = revise(saved.value, changeAuthoredSheets(saved.value, { type: "recover", sheetId: id }));
   const failedRecovery = saveArchitect(saved, recovery, denied);

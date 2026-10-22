@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createDefaultJob } from "../domain.ts";
 import { loadFencingJob, saveFencingJob, FENCING_JOB_STORAGE_KEY } from "../persistence.ts";
-import { architectKey, loadArchitect, saveArchitect } from "../architect/persistence.ts";
+import { STORAGE_FULL_MESSAGE, architectKey, loadArchitect, saveArchitect } from "../architect/persistence.ts";
 import { emptyProject } from "../architect/model.ts";
 import { createProjectMaterials, projectMaterialsKey, restoreProjectMaterials, saveProjectMaterials } from "../construction/projectMaterials.ts";
 import { createAltitudeTakeoff, persistTakeoff, restoreTakeoff, takeoffKey } from "../construction/altitudeTakeoff.ts";
@@ -204,4 +204,18 @@ test("every persisted data store has an adversarial adapter: a new key family fa
   for (const listed of notYetCovered) assert.ok(families.has(listed), `${listed} is listed as not yet covered but no longer exists: remove it from the list`);
   const uncovered = [...families].filter(f => !covered.has(f) && !notDataStores.has(f) && !notYetCovered.has(f));
   assert.deepEqual(uncovered, [], "a persisted key family has no adversarial adapter and is not listed as a non-data store: " + uncovered.join(", "));
+});
+
+// Z-09: a full browser is reported to the person in plain words, not as the raw exception, and the stored design is untouched.
+test("architect design: a write that hits the browser's quota says storage is full and keeps the stored bytes", () => {
+  let failing = false;
+  const storage = memoryStorage({ [architectKey(ID)]: JSON.stringify({ ...emptyProject(ID), name: "Authored" }) }, { failWrites: () => failing });
+  const session = loadArchitect(ID, storage);
+  const before = storage.getItem(architectKey(ID));
+  failing = true;
+  const result = saveArchitect(session, { ...session.value, name: "Authored and then a much longer name that needs more room" }, storage);
+  assert.equal(result.error, STORAGE_FULL_MESSAGE);
+  assert.ok(!/setItem|quota has been exceeded/i.test(result.error ?? ""), "no raw exception text");
+  assert.equal(storage.getItem(architectKey(ID)), before, "the stored design is unchanged");
+  assert.equal(result.blocked, false, "the person can try again once space is freed");
 });
