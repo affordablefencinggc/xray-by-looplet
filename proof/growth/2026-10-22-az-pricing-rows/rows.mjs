@@ -3,7 +3,7 @@
 // The generator tools in ./tools read this file; nothing here is a claim beyond those packages.
 const PKG = (name) => "proof/growth/2026-10-22-" + name;
 
-export const ROW_ORDER = ["E-05", "E-06", "E-04", "E-08", "E-09", "E-10", "E-12", "E-13", "E-07", "B-03", "B-08", "B-14", "B-02", "E-14", "E-15", "E-11", "E-01", "E-02", "X-12", "X-10", "X-13", "X-11", "X-14", "X-06", "X-07", "X-08", "Q-02", "Q-12", "U-09"];
+export const ROW_ORDER = ["E-05", "E-06", "E-04", "E-08", "E-09", "E-10", "E-12", "E-13", "E-07", "B-03", "B-08", "B-14", "B-02", "E-14", "E-15", "E-11", "E-01", "E-02", "X-12", "X-10", "X-13", "X-11", "X-14", "X-06", "X-07", "X-08", "Q-02", "Q-12", "U-09", "U-13"];
 
 export const rows = {
   "E-05": {
@@ -629,6 +629,28 @@ export const rows = {
       "Partial: three forms and six empty screens were proven, not every input in the app. Other forms (Settings fields, the calibration known distance, cost control, preliminaries, scenarios) were not walked here.",
       "On Takeoff > Measure, typing a non-number or a negative in the Known distance box only disables Lock scale and shows the general 'set the scale' guidance; it does not name the bad value. I left it as it is and list it as a gap.",
       "A negative pack size is stopped by the browser's own number-field check, which shows nothing in a headless capture, so only the store's refusal (0) was proven.",
+      "Verified in the live development browser at desktop 1280x800 and tablet 834x1112 only: no production-built or native acceptance is claimed, and Jev review is pending.",
+    ],
+  },
+  "U-13": {
+    title: "Onboarding and sample isolation", state: "partial", pkg: PKG("u13-onboarding-sample-isolation"), harness: "u13-onboarding-sample-isolation",
+    acceptance: "Sample work cannot be mistaken for the user's source project.",
+    priorState: "partial",
+    reading: "I read it as two things a person can check by looking: a new project says plainly that it is empty and that nothing on screen is an example of their job, and no screen of an empty project shows a bundled sample building or measurement as if it were theirs. The register already held the source-binding and project-switch proofs; what it said was missing was onboarding itself, so this adds the first-run guidance and re-proves the isolation across every main screen rather than one.",
+    summary: "The register said onboarding had no dedicated flow. A project with no drawing now opens on Drawings with a Getting started card under the Open a drawing block: 'This project starts empty. Nothing you see is an example: every quantity and price comes from your drawing and your supplier sheets.', then the five steps in order (Open a drawing, Set the scale, Measure, Price it, Check and export) with a Go there button for each later step and a line that supplier price sheets can be imported in Estimate without a drawing. The card is only there while no drawing is open. In the browser at both viewports I proved: the card and its five steps are shown on a new project; none of the six main screens of an empty project names a bundled catalogue building (Crown Wharf, Caroline, Ruffles) or shows an example building; Takeoff summary and evidence exports are disabled and Checks says 'Import or select a source document.'; Set the scale goes to Takeoff > Measure, Price it and the Estimate link go to Estimate > Costs & pricing; with a synthetic drawing open the card is gone; and Project > New > Save and start new project brings the card back with the previous drawing not shown. I also made the Drawings screen start at the top and scroll so the heading is never cut off when the card is present. The Q-02 smoke gate was run after the UI change: 90 screens, 0 problems.",
+    changed: [
+      "`src/studio/GettingStarted.tsx`, `gettingStartedSteps.ts`, `gettingStarted.css` (new): the card, its step list and its layout.",
+      "`src/studio/Studio.tsx`: shows the card in the no-drawing branch of the Drawings pane.",
+      "`src/studio/gettingStarted.test.ts` (new): the step order, that each later step points at a real pane, the empty-project statement, and that the card sits only in the no-drawing branch.",
+    ],
+    code: ["src/studio/GettingStarted.tsx", "src/studio/gettingStartedSteps.ts", "src/studio/gettingStarted.css", "src/studio/gettingStarted.test.ts", "src/studio/Studio.tsx"],
+    suites: [{ name: "getting started", log: "tests/getting-started-suite.log", note: "gettingStarted.test.ts" }],
+    red: ["With the card removed from Studio.tsx the harness fails at its first check, waiting for the Getting started card (tests/red-without-the-card.json); the line was then restored."],
+    browser: ["At 1280x800 and 834x1112 with real clicks. Click paths: Drawings > Getting started (Go there on Set the scale, then Price it, then the Estimate link); Drawings > Open drawing (a synthetic SVG) > card gone; Project > New > Save and start new project > Drawings > card back. Captures of the new-project card, the steps, the Estimate landing, the drawing-open state and the new-project state were inspected."],
+    limits: [
+      "Partial: onboarding is a static card, not a guided tour, and it shows whenever a project has no drawing rather than only on a person's first visit; there is no dismiss or remember-me.",
+      "The isolation proof covers the six main screens of an empty project and the Project > New route. Other ways to switch project (open from the library, restore a backup) and a second-tab race keep their own earlier proofs and were not re-walked here.",
+      "The check that no screen shows a sample building looks for the three bundled catalogue titles by name; a new sample added under another name would need its title added to the harness.",
       "Verified in the live development browser at desktop 1280x800 and tablet 834x1112 only: no production-built or native acceptance is claimed, and Jev review is pending.",
     ],
   },

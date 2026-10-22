@@ -96,6 +96,13 @@ for a one-page drawing the heading says what is inside and opens with one click.
 | Spinning logo (fix) | Nothing to click: reload the app, or Visualise a PDF | The Looplet mark at the top left is sharp and turns while the project restores, a drawing is read, or the plan trace is running, and stops when idle | proof/growth/2026-10-22-ui-visualise-and-logo/logo-busy-2x.png |
 
 
+## F. Everyday use (category U, usability)
+
+| Row | Click path | What you should see | Capture |
+|---|---|---|---|
+| U-09 Validation and empty states | Takeoff > Measure > Takeoff items: type a name, put 0 in Stock length / pack, Add item (3 clicks). Also Estimate > Costs & pricing > Import price sheet with a tax of -5, and the priced-line quantity box | A plain message next to the form, and everything you typed still in place so you can fix just the bad value | proof/growth/2026-10-22-u09-validation-empty-states/runs/desktop-1280x800/takeoff-item-refused-add.png |
+| U-13 Onboarding and sample isolation | Open the app on a new project (0 clicks: Drawings is first). Or Project > New > Save and start new project | The "How a job goes in X-Ray" card under Open a drawing: the project starts empty, nothing is an example, five steps with Go there buttons. It disappears once a drawing is open | proof/growth/2026-10-22-u13-onboarding-sample-isolation/runs/desktop-1280x800/02-getting-started-steps.png |
+
 ## Rows that are hard to reach, and what could make them easier
 
 - Every Estimate row below the import needs about ten clicks to get a priced line first. The new Go to row makes the sections
