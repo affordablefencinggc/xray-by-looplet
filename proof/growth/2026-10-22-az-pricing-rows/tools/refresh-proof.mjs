@@ -46,6 +46,7 @@ const SUITES = {
   "tests/adversarial-stores-suite.log": ["src/studio/persistence/adversarialStores.test.ts"],
   "tests/takeoff-items-view-suite.log": ["src/studio/TakeoffItemsView.test.ts"],
   "tests/getting-started-suite.log": ["src/studio/gettingStarted.test.ts"],
+  "tests/focus-contrast-suite.log": ["src/studio/focusContrast.test.ts"],
   "tests/smoke-screens-suite.log": ["scripts/smoke-screens-lib.test.mjs"],
   "tests/provenance-suite.log": ["src/studio/assistant/provenance.test.ts", "src/studio/assistant/workPacket.test.ts"],
   "tests/secret-boundary-suite.log": ["src/lib/secretBoundary.test.ts", "src/lib/minimaxAi.server.test.ts", "src/lib/assistantAi.server.test.ts", "src/lib/pricingResearch.server.test.ts", "src/lib/architectAi.server.test.ts", "src/lib/materialAi.server.test.ts"],

@@ -3,7 +3,7 @@
 // The generator tools in ./tools read this file; nothing here is a claim beyond those packages.
 const PKG = (name) => "proof/growth/2026-10-22-" + name;
 
-export const ROW_ORDER = ["E-05", "E-06", "E-04", "E-08", "E-09", "E-10", "E-12", "E-13", "E-07", "B-03", "B-08", "B-14", "B-02", "E-14", "E-15", "E-11", "E-01", "E-02", "X-12", "X-10", "X-13", "X-11", "X-14", "X-06", "X-07", "X-08", "Q-02", "Q-12", "U-09", "U-13"];
+export const ROW_ORDER = ["E-05", "E-06", "E-04", "E-08", "E-09", "E-10", "E-12", "E-13", "E-07", "B-03", "B-08", "B-14", "B-02", "E-14", "E-15", "E-11", "E-01", "E-02", "X-12", "X-10", "X-13", "X-11", "X-14", "X-06", "X-07", "X-08", "Q-02", "Q-12", "U-09", "U-13", "U-05"];
 
 export const rows = {
   "E-05": {
@@ -651,6 +651,30 @@ export const rows = {
       "Partial: onboarding is a static card, not a guided tour, and it shows whenever a project has no drawing rather than only on a person's first visit; there is no dismiss or remember-me.",
       "The isolation proof covers the six main screens of an empty project and the Project > New route. Other ways to switch project (open from the library, restore a backup) and a second-tab race keep their own earlier proofs and were not re-walked here.",
       "The check that no screen shows a sample building looks for the three bundled catalogue titles by name; a new sample added under another name would need its title added to the harness.",
+      "Verified in the live development browser at desktop 1280x800 and tablet 834x1112 only: no production-built or native acceptance is claimed, and Jev review is pending.",
+    ],
+  },
+  "U-05": {
+    title: "Accessible focus, contrast and labels", state: "partial", pkg: PKG("u05-focus-contrast-labels"), harness: "u05-focus-contrast-labels",
+    acceptance: "Core workflow is usable without pointer or color alone.",
+    priorState: "partial",
+    reading: "I read it as three checks a person can make: the whole core workflow can be reached and operated from the keyboard with a visible focus mark and no trap; every control has a name a screen reader can say; and text is readable against its background at the WCAG AA ratio (4.5:1, 3:1 for large text). 'Color alone' I read as: the current tab and any error are also said in words or state, not only shown by a color.",
+    summary: "I scanned every screen of the core workflow (13 screens and sub-screens with a drawing open) and the first screens by keyboard. Findings: no visible control lacked an accessible name; the small text in the Design workspace (field labels, notes, the status line, the page subtitle) was between 4.26:1 and 4.42:1, just under AA, and the '2D measured plan' and '3D measured model' labels on Estimate were at 1.9:1 because they used a pale blue meant for a dark panel; and the resize handles for the header rows and the diagnostics bar showed only a 1px hairline when focused from the keyboard. I darkened those colours until each meets 4.5:1 on its own background, pointed the evidence labels at the muted ink, and made a focused resize handle show a 3px accent bar. The harness, with real Tab and Enter key presses at both viewports, now proves: on Drawings, Takeoff and Estimate every Tab stop (60 per screen) shows a focus indicator and is on screen and focus moves through at least 15 different controls, so there is no trap; a focused resize handle shows a bar of at least 2px; the Takeoff tab opens with the Enter key and exactly one main tab is marked aria-current; and on 13 screens with a drawing open there are 0 unnamed controls and 0 text elements below AA. The Q-02 smoke gate was run after the CSS change: 90 screens, 0 problems.",
+    changed: [
+      "`src/studio/architect/architect.css`: five small-text colours darkened to AA.",
+      "`src/styles.css`: the measured-plan evidence label uses the muted ink.",
+      "`src/studio/adjustableTopRow.css`: a focused resize handle shows a 3px accent bar.",
+      "`src/studio/focusContrast.test.ts` (new): computes the contrast of those colours against their surfaces and pins the focus bar.",
+    ],
+    code: ["src/studio/architect/architect.css", "src/styles.css", "src/studio/adjustableTopRow.css", "src/studio/focusContrast.test.ts"],
+    suites: [{ name: "focus and contrast", log: "tests/focus-contrast-suite.log", note: "focusContrast.test.ts" }],
+    red: ["With the three stylesheets as they were before the change the harness fails at the Estimate contrast check, listing the two evidence labels at 1.9:1 (tests/red-on-old-css.json); the files were then restored."],
+    browser: ["At 1280x800 and 834x1112 with real Tab and Enter presses. Click paths: Drawings, Takeoff and Estimate (Tab from the top of the page, 60 stops each); Takeoff tab with Enter; then with a synthetic SVG open: Drawings, Takeoff, Takeoff > Quantities & components > Project material takeoff, Design, Design > Architectural workspace, Design > Source annotations, Visualise, Visualise > Renders, Estimate, Checks, Checks > Evidence & exports and Settings, scanning each for unnamed controls and text contrast. Captures of the keyboard focus, the Design workspace and the Estimate labels were inspected."],
+    limits: [
+      "Partial: keyboard focus was walked on three screens and the first 60 stops of each, not every screen to its end, and not inside the 3D viewer, the plan canvas or the Live assistant, which need pointer input to draw or orbit.",
+      "The contrast scan is mine, not an audited tool: it reads computed text colours against the nearest opaque background and does not see text over images or gradients, disabled controls (exempt), or non-text contrast such as icon or border colours.",
+      "'Color alone' is checked only for the current main tab (aria-current) and for the form errors proven under U-09; status chips and chart colours elsewhere were not audited.",
+      "No screen reader was run: names come from aria-label, label, text or title as the DOM reports them.",
       "Verified in the live development browser at desktop 1280x800 and tablet 834x1112 only: no production-built or native acceptance is claimed, and Jev review is pending.",
     ],
   },
