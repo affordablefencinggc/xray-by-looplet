@@ -1,4 +1,5 @@
-﻿import { validateProject, emptyProject, type ArchitectProject } from "./model.ts";
+﻿import { isQuotaError } from "../../lib/storageErrors.ts";
+import { validateProject, emptyProject, type ArchitectProject } from "./model.ts";
 export type StorageLike = Pick<Storage, "getItem" | "setItem">;
 export type ArchitectSession = {
   value: ArchitectProject;
@@ -8,7 +9,6 @@ export type ArchitectSession = {
 };
 /** What the person reads when the browser has no room left: plain words, and the stored design is untouched. */
 export const STORAGE_FULL_MESSAGE = "Design was not saved: this browser's storage is full. Your stored design is unchanged. Free some space (for example delete old projects or backups) and try again.";
-const isQuotaError = (e: unknown) => e instanceof Error && (e.name === "QuotaExceededError" || /quota/i.test(e.message));
 
 export const architectKey = (id: string) => "xray:architect:v1:" + encodeURIComponent(id);
 export function loadArchitect(id: string, storage: StorageLike): ArchitectSession {

@@ -1,3 +1,4 @@
+import { STORAGE_FULL_SENTENCE, isQuotaError } from "../lib/storageErrors.ts";
 import {
   JOB_SCHEMA_VERSION,
   LEGACY_JOB_SCHEMA_VERSION,
@@ -87,7 +88,7 @@ export function loadFencingJob(storage: StorageLike | null = browserStorage()): 
   if (version !== JOB_SCHEMA_VERSION && version !== LEGACY_JOB_SCHEMA_VERSION) {
     return {
       job: null,
-      error: `Unsupported project schema version ${String(version)}; expected ${JOB_SCHEMA_VERSION}.`,
+      error: `${typeof version === "number" && version > JOB_SCHEMA_VERSION ? "This project was saved by a newer version of X-Ray." : "This project was saved in a format this version of X-Ray does not read."} Unsupported project schema version ${String(version)}; expected ${JOB_SCHEMA_VERSION}.`,
       raw,
     };
   }
@@ -223,5 +224,7 @@ export function clearFencingJob(
 }
 
 function messageOf(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
+  const detail = error instanceof Error ? error.message : String(error);
+  // A full browser is said in words first; the technical detail follows so a support person can still see it.
+  return isQuotaError(error) ? `${STORAGE_FULL_SENTENCE} (${detail})` : detail;
 }
