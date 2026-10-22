@@ -1,0 +1,29 @@
+2026-10-22-z08-errors-without-secrets H0 typecheck and build
+captured: 2026-10-22T13:02:06.580Z
+source.commit: e66bb6270fdfbb71532bbff9d3c9fb57f8ee851a
+source.subject: fix(errors): credential-shaped text in a server or provider error is replaced before it is shown or saved
+source.changes: (clean)
+$ npm run typecheck
+started: 2026-10-22T13:01:29.414Z
+finished: 2026-10-22T13:01:46.358Z
+exit: 0
+
+
+
+$ vite build (no db:migrate)
+started: 2026-10-22T13:01:46.358Z
+finished: 2026-10-22T13:01:50.486Z
+exit: 0
+
+[90m[[90mnitro[90m][39m [32m✔[39m You can deploy this build using [36mnpx nitro deploy --prebuilt[39m
+[build-resources] Local Windows build: below-normal priority; Rayon workers=6.
+(node:84632) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+[33m[33m[INEFFECTIVE_DYNAMIC_IMPORT] [0mnode_modules/three/examples/jsm/loaders/GLTFLoader.js is dynamically imported by src/studio/SiteImport.tsx but also statically imported by src/studio/FirstPersonArm.ts, dynamic import will not move module into another chunk.
+[39m
+[33m[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.[39m
+

@@ -5039,12 +5039,19 @@
           "acceptance": "Error reports omit keys, private prompts and unauthorized documents",
           "state": "partial",
           "delivery": "open",
-          "evidence": [],
+          "evidence": [
+            "proof/growth/2026-10-22-z08-errors-without-secrets/steps/Z-08.md"
+          ],
           "code": [
+            "src/lib/credentialShapes.ts",
+            "src/lib/credentialShapes.test.ts",
+            "src/studio/assistant/transport.ts",
+            "src/studio/architect/layoutTransport.ts",
+            "src/studio/materialAiTransport.ts",
             "src/lib/pricingResearch.server.ts"
           ],
           "checked": false,
-          "assessmentText": "State: partial (assessed 2026-09-10). Keys are read only in server modules and never appear in responses, failures or browser code, and evidence bundles are reviewed before archiving (`src/lib/pricingResearch.server.ts`). Remaining: there is no error reporting pipeline to audit for private prompts or unauthorised documents. [section 06]"
+          "assessmentText": "State: partial (assessed 2026-10-22; Jev review pending). I made a hostile provider: every failure is a 500 or 502 whose body echoes a prompt sentinel, an Authorization: Bearer token, an sk- style key and an api_key=value pair, as a misbehaving upstream or proxy could. In the browser at both viewports the journey was: send an assistant message and let it fail; open Design > Architectural workspace > AI layout > Generate AI proposal and let that fail; then audit every place the page keeps or sends anything. Before the fix the assistant panel displayed the whole echo including the bearer token and the key, and the AI layout and AI material review transports passed server text through the same way (read in the code, not run before the fix); the server already removes the secrets it holds (X-10), but the browser holds none and showed whatever text came back. A new client-side step (src/lib/credentialShapes.ts) now recognises credential shapes (Bearer and Basic tokens, sk-, AIza and fc- keys, and key, token, secret, password or authorization given as name=value) and replaces them with [redacted] in the assistant, AI layout and AI material review transports, leaving the rest of the message readable: 'upstream failure for prompt ... using Authorization: Bearer [redacted] and key [redacted] api_key=[redacted]'. After the fix the harness finds no credential on screen, in localStorage or sessionStorage, in the document title, the address or window.name, in any console line, or in any request; the exported task record (14 KB) carries none; the prompt text is sent only to the provider route; and nothing is sent to another origin by anything but GET (five off-origin GETs: web fonts and a script injected by the development host). Unit tests cover the redaction cases (including ordinary text such as 'key plan is on sheet 3' left alone) and that all three transports use it. Code commit `e66bb627`. Code: `src/lib/credentialShapes.ts`; `src/lib/credentialShapes.test.ts`; `src/studio/assistant/transport.ts`; `src/studio/architect/layoutTransport.ts`; `src/studio/materialAiTransport.ts`. Proof: `proof/growth/2026-10-22-z08-errors-without-secrets/steps/Z-08.md`. Remaining: Partial: there is still no error-reporting pipeline (no telemetry, no crash reporter); this audits the error outputs that exist. Nothing here proves a future pipeline would be safe. Redaction is by shape. A credential with an unusual shape, or one that is not labelled, passes through; the server-side exact-value removal (X-10) remains the main protection and this is defence in depth. Earlier assessment (partial, 2026-09-10): Keys are read only in server modules and never appear in responses, failures or browser code, and evidence bundles are reviewed before archiving (`src/lib/pricingResearch.server.ts`). No production, native or customer-data claim. [section 03]"
         },
         {
           "id": "Z-09",
@@ -9986,5 +9993,5 @@
       }
     ]
   },
-  "revision": "b52eb8bba478bbf3"
+  "revision": "dcfd667f0859a95d"
 }
