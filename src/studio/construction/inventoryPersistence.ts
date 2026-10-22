@@ -28,7 +28,7 @@ export type InventoryPersistenceWriteResult =
   | { ok: true; key: string }
   | {
       ok: false;
-      reason: "storage-unavailable" | "invalid-schema" | "project-mismatch" | "read-failed" | "write-failed" | "recovery-required";
+      reason: "storage-unavailable" | "invalid-schema" | "project-mismatch" | "read-failed" | "write-failed" | "recovery-required" | "stale";
       preservedPrevious: boolean;
     };
 
@@ -38,6 +38,10 @@ export function inventoryStorageKey(jobId: string): string {
   const trimmed = jobId.trim();
   if (!trimmed) throw new Error("Job ID cannot be empty.");
   return `${STORAGE_PREFIX}${encodeURIComponent(trimmed)}`;
+}
+
+function safeJson(text: string): unknown {
+  try { return JSON.parse(text); } catch { return undefined; }
 }
 
 export function saveComponentInventory(
@@ -68,6 +72,18 @@ export function saveComponentInventory(
     previous = storage.getItem(key);
   } catch {
     return { ok: false, reason: "read-failed", preservedPrevious: true };
+  }
+
+  // A newer saved record is never replaced by an older one (a window that was left open), and bytes that cannot be read are copied aside
+  // before they are replaced, so an explicit recovery never destroys the only copy of what was there.
+  if (previous !== null) {
+    const stored = componentInventorySchema.safeParse(safeJson(previous));
+    if (stored.success && stored.data.projectId === inventory.projectId && stored.data.revision > inventory.revision)
+      return { ok: false, reason: "stale", preservedPrevious: true };
+    if (!stored.success) {
+      try { storage.setItem(`${key}:recovery:${Date.now()}`, previous); }
+      catch { return { ok: false, reason: "write-failed", preservedPrevious: true }; }
+    }
   }
 
   try {
