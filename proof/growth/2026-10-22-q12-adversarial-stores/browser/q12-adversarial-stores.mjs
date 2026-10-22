@@ -56,6 +56,10 @@ const HOSTILE = {
   inventory: "\u0000\u0001 SYNTHETIC-HOSTILE-INVENTORY",
   bom: JSON.stringify({ schema: "xray.bom-state/v99", note: "SYNTHETIC-HOSTILE-BOM" }),
   referenceRates: "not json at all SYNTHETIC-HOSTILE-RATES",
+  workspaceSettings: "{\"projectId\":\"someone-else\",\"skin\":\"navy\"} SYNTHETIC-HOSTILE-SETTINGS",
+  appearance: "[1,2,3] SYNTHETIC-HOSTILE-APPEARANCE",
+  framing: JSON.stringify({ schema: "xray.framing-defaults/v99", note: "SYNTHETIC-HOSTILE-FRAMING" }),
+  recipes: "{\"schema\":\"xray.fencing-recipe-state/v1\",\"jobId\":\"x\"} SYNTHETIC-HOSTILE-RECIPES",
 };
 const TABS = ["Drawings", "Takeoff", "Design", "Estimate", "Checks"];
 
@@ -76,7 +80,8 @@ try {
     const id = await page.evaluate(() => { const k = Object.keys(localStorage).find((x) => x.startsWith("xray:component-inventory:v1:")); return k ? decodeURIComponent(k.slice("xray:component-inventory:v1:".length)) : null; });
     assert.ok(id, "the app created a project to seed against");
     const e = encodeURIComponent(id);
-    const keys = { architect: "xray:architect:v1:" + e, materials: "xray:project-materials:v1:" + e, priceBooks: "xray:price-books:v1:" + e, inventory: "xray:component-inventory:v1:" + e, bom: "xray:bom-state:v1:" + e, referenceRates: "xray:reference-price-sheet:v2:" + e };
+    const keys = { architect: "xray:architect:v1:" + e, materials: "xray:project-materials:v1:" + e, priceBooks: "xray:price-books:v1:" + e, inventory: "xray:component-inventory:v1:" + e, bom: "xray:bom-state:v1:" + e, referenceRates: "xray:reference-price-sheet:v2:" + e,
+      workspaceSettings: "xray:project-workspace-settings:v1:" + e, appearance: "xray:building-appearance:v2:" + e, framing: "xray:framing-defaults:v3:" + e, recipes: "xray:fencing-recipe-state:v1:" + e };
     await page.evaluate(([k, h]) => { for (const name of Object.keys(k)) localStorage.setItem(k[name], h[name]); }, [keys, HOSTILE]);
     await shot(page, vp.name, "01-hostile-bytes-seeded.png", "app before reload, hostile bytes now in four real stores");
     await boot();
