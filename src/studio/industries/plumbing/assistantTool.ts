@@ -14,7 +14,7 @@ import { scheduleConsistencyInputSchema, checkScheduleConsistencyDraft } from ".
 
 export const name = "calculate_draft_plumbing";
 
-export const description = "Run one draft plumbing or drainage calculation over explicitly supplied values and the reference each value came from. Choose the calculation, then supply only that calculation's own inputs. The calculations are: pipe-schedule (pipe runs by material and nominal diameter, with a purchased order length that rounds UP to a whole metre), fixture-demand (loading units and a simultaneous-demand factor per branch and riser), pipe-flow-check (velocity and pressure loss against the designer's own limits), drainage-falls (fall, gradient and junction levels against a supplied minimum gradient), roof-catchment (design flow per catchment and outlet from a supplied design rainfall intensity), network-connectivity (duplicate ids, unknown nodes, self loops and disconnected components), gas-supply (a gas service's design conditions, branches and appliances, and the gas type declared at each appliance), process-service (a fluid's design conditions against each branch material and consumer), reference-case (a computed flow and head loss against a supplied published reference case), outlet-capacity (the flow into each outlet against its stated capacity) and support-spacing (the support count a run needs at the spacing used, with bare pipe, insulation and supports kept as separate quantities). Use only values and references actually supplied by the user or read from project evidence; never invent a value, a reference, a demand factor, a rainfall intensity, a density, a capacity, a limit or a reference case. An unsupplied value is reported as unknown and is never a zero, and a value with no source reference is refused. The result is always draft arithmetic over the supplied operands and is never a verified takeoff, a sizing, a compliance statement or an eligible quote, even when every input is present and a bound source is current. No project changes, saved drafts, prices, orders, schedules, specifications or approvals. A missing required input must be requested, not defaulted.";
+export const description = "Run one draft plumbing or drainage calculation over explicitly supplied values and the reference each value came from. Choose the calculation, then supply only that calculation's own inputs as fields next to the calculation name, not inside another object. The calculations are: pipe-schedule (pipe runs by material and nominal diameter, with a purchased order length that rounds UP to a whole metre), fixture-demand (loading units and a simultaneous-demand factor per branch and riser), pipe-flow-check (velocity and pressure loss against the designer's own limits), drainage-falls (fall, gradient and junction levels against a supplied minimum gradient), roof-catchment (design flow per catchment and outlet from a supplied design rainfall intensity), network-connectivity (duplicate ids, unknown nodes, self loops and disconnected components), gas-supply (a gas service's design conditions, branches and appliances, and the gas type declared at each appliance), process-service (a fluid's design conditions against each branch material and consumer), reference-case (a computed flow and head loss against a supplied published reference case), outlet-capacity (the flow into each outlet against its stated capacity) and support-spacing (the support count a run needs at the spacing used, with bare pipe, insulation and supports kept as separate quantities). Use only values and references actually supplied by the user or read from project evidence; never invent a value, a reference, a demand factor, a rainfall intensity, a density, a capacity, a limit or a reference case. An unsupplied value is reported as unknown and is never a zero, and a value with no source reference is refused. The result is always draft arithmetic over the supplied operands and is never a verified takeoff, a sizing, a compliance statement or an eligible quote, even when every input is present and a bound source is current. No project changes, saved drafts, prices, orders, schedules, specifications or approvals. A missing required input must be requested, not defaulted.";
 
 /** Facts about the plumbing engines that an explanation must not have to infer.
  * Each calculation reports an unknown value as null, never as zero, and none of them
@@ -44,12 +44,39 @@ const plumbingCalculationInputSchema = z.discriminatedUnion("calculation", [
   z.object({ calculation: z.literal("schedule-consistency"), input: scheduleConsistencyInputSchema }).strict(),
 ]);
 
+type JsonObject = Record<string, unknown>;
+
+/**
+ * The strict boundary nests each calculation's fields under `input`. The assistant's request
+ * validator bounds every tool declaration to 16 levels, and the registration wrapper adds two
+ * more, so the published schema lifts those fields up beside `calculation`. Only the published
+ * shape is flattened; `execute` puts the fields back under `input` before the strict parse, so
+ * every engine still validates exactly what it did.
+ */
+function flattenForPublishing(schema: JsonObject): JsonObject {
+  const branches = schema.oneOf as JsonObject[];
+  return {
+    ...schema,
+    oneOf: branches.map((branch) => {
+      const properties = branch.properties as { calculation: unknown; input: JsonObject };
+      const inner = properties.input;
+      return {
+        ...branch,
+        properties: { calculation: properties.calculation, ...(inner.properties as JsonObject) },
+        required: ["calculation", ...((inner.required as string[] | undefined) ?? [])],
+      };
+    }),
+  };
+}
+
 // Generated from the same strict boundary used at execution, so the schema the model
-// sees is the schema the engine parses with.
-export const inputSchema = z.toJSONSchema(plumbingCalculationInputSchema, { io: "input" });
+// sees is the schema the engine parses with, with only the wrapper level removed.
+export const inputSchema = flattenForPublishing(z.toJSONSchema(plumbingCalculationInputSchema, { io: "input" }) as JsonObject);
 
 export function execute(input: unknown) {
-  const parsed = plumbingCalculationInputSchema.parse(input);
+  // A nested `input` object is not accepted: the engines are strict, so it is refused as an unknown key.
+  const { calculation: requested, ...fields } = z.object({ calculation: z.string() }).passthrough().parse(input);
+  const parsed = plumbingCalculationInputSchema.parse({ calculation: requested, input: fields });
   const calculation = parsed.calculation;
   const result = {
     "pipe-schedule": () => calculatePipeScheduleDraft(parsed.input),

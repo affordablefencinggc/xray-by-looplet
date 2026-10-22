@@ -6,7 +6,10 @@ const operand = (value: number) => ({ value, sourceReference: "Synthetic plumbin
 
 /** The tool returns the engine's own result for the calculation that was chosen, so
  * each assertion names the shape it expects rather than the union. */
-const run = <T>(input: unknown) => execute(input) as unknown as T;
+// The published shape puts a calculation's fields beside `calculation`. The test bodies keep
+// writing {calculation, input} for readability and this lifts the fields up the same way a model must.
+const flat = (call: { calculation: string; input: Record<string, unknown> }) => ({ calculation: call.calculation, ...call.input });
+const run = <T>(call: unknown) => execute(flat(call as { calculation: string; input: Record<string, unknown> })) as unknown as T;
 
 test("the tool declares one name, a description and a JSON schema", () => {
   assert.equal(name, "calculate_draft_plumbing");
@@ -136,22 +139,52 @@ test("a schedule consistency check runs and reports where the representations di
   assert.equal(result.issues.some((issue) => issue.kind === "run-diameter-disagrees"), true);
 });
 
+test("a nested input object is refused, only fields beside the calculation are accepted", () => {
+  const nested = { calculation: "pipe-schedule", input: { runs: [{ runId: "R1", material: "Copper", nominalDiameterMm: operand(22), lengthM: operand(10) }] } };
+  assert.throws(() => execute(nested));
+  assert.doesNotThrow(() => execute(flat(nested)));
+});
+
+test("every published branch carries its fields beside the calculation and keeps its required list", () => {
+  const schema = inputSchema as { oneOf: Array<{ properties: Record<string, unknown>; required: string[] }> };
+  for (const branch of schema.oneOf) {
+    assert.equal("input" in branch.properties, false, "a branch still nests its fields under input");
+    assert.ok(branch.required.includes("calculation"));
+    assert.ok(branch.required.length > 1, "a branch lost its required fields");
+  }
+});
+
+// The assistant request validator rejects a tool declaration deeper than 16 levels (boundedJson in
+// src/studio/assistant/contract.ts) and the registration in appTools.ts wraps every adapter schema in
+// objectSchema({ expectedJobId, input }), which adds two levels. This keeps the tool inside the bound as
+// registered; before the flatten it measured 17 and every assistant turn failed with
+// "Tool JSON exceeds supported bounds".
+test("the schema stays inside the assistant request bound once the registration wrapper is added", () => {
+  const depth = (value: unknown, level = 0): number => {
+    let deepest = level;
+    if (value && typeof value === "object") for (const child of Array.isArray(value) ? value : Object.values(value)) deepest = Math.max(deepest, depth(child, level + 1));
+    return deepest;
+  };
+  const registered = { type: "object", properties: { expectedJobId: { type: "string" }, input: inputSchema }, required: ["expectedJobId", "input"] };
+  assert.ok(depth(registered) <= 16, "registered depth " + depth(registered) + " exceeds the 16 level bound");
+});
+
 test("an unknown calculation is refused rather than guessed", () => {
   assert.throws(() => execute({ calculation: "sewerage", input: {} }));
 });
 
 test("a missing source reference is refused rather than calculated", () => {
-  assert.throws(() => execute({
+  assert.throws(() => execute(flat({
     calculation: "pipe-schedule",
     input: { runs: [{ runId: "R1", material: "Copper", nominalDiameterMm: { value: 22 }, lengthM: operand(10) }] },
-  }));
+  })), /sourceReference/);
 });
 
 test("a value with no reference for one calculation never leaks into another", () => {
-  assert.throws(() => execute({
+  assert.throws(() => execute(flat({
     calculation: "roof-catchment",
     input: { designRainfallIntensityMmPerHour: operand(45), catchments: [{ catchmentId: "RC-1", areaM2: { value: 120 } }] },
-  }));
+  })), /sourceReference/);
 });
 
 test("the contract states the rules an explanation must not infer", () => {
