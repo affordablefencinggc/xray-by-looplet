@@ -3,7 +3,7 @@
 // The generator tools in ./tools read this file; nothing here is a claim beyond those packages.
 const PKG = (name) => "proof/growth/2026-10-22-" + name;
 
-export const ROW_ORDER = ["E-05", "E-06", "E-04", "E-08", "E-09", "E-10", "E-12", "E-13", "E-07", "B-03", "B-08", "B-14", "B-02", "E-14", "E-15", "E-11", "E-01", "E-02", "X-12", "X-10", "X-13", "X-11", "X-14", "X-06", "X-07", "X-08", "Q-02", "Q-12", "U-09", "U-13", "U-05", "U-08", "U-02", "U-11", "U-04", "U-03", "U-06", "U-01", "Z-09", "Z-12", "Z-08", "Z-10", "R-14"];
+export const ROW_ORDER = ["E-05", "E-06", "E-04", "E-08", "E-09", "E-10", "E-12", "E-13", "E-07", "B-03", "B-08", "B-14", "B-02", "E-14", "E-15", "E-11", "E-01", "E-02", "X-12", "X-10", "X-13", "X-11", "X-14", "X-06", "X-07", "X-08", "Q-02", "Q-12", "U-09", "U-13", "U-05", "U-08", "U-02", "U-11", "U-04", "U-03", "U-06", "U-01", "Z-09", "Z-12", "Z-08", "Z-10", "R-14", "B-13"];
 
 export const rows = {
   "E-05": {
@@ -947,6 +947,27 @@ export const rows = {
       "Image and video export were not exercised: no image was exported and no recorded video was produced. The register's note that video export is limited to recorded QA capture stands.",
       "The contrast scan is mine, not an audited tool: it reads computed text colours against the nearest opaque background and cannot see text drawn on a canvas or over an image, or non-text contrast.",
       "No screen reader was run, and 'legible' is checked as contrast and accessible names, not as typographic quality of an exported image.",
+      "Verified in the live development browser at desktop 1280x800 and tablet 834x1112 only: no production-built or native acceptance is claimed, and Jev review is pending.",
+    ],
+  },
+  "B-13": {
+    title: "Storage failure recovery", state: "partial", pkg: PKG("b13-storage-failure-recovery"), harness: "b13-storage-failure-recovery",
+    acceptance: "Full disk/quota error preserves previous data and supports retry.",
+    priorState: "partial",
+    reading: "I read it as: when the browser has no room left, an edit is refused in words, what was stored before is exactly as it was, the edit is not lost from the screen, and once space is free an explicit Retry stores it. The register had proved this for the main project record only, and listed per-module records and IndexedDB as remaining.",
+    summary: "I tried it on two more places than the register had, at both viewports with real clicks, with the browser's storage filled to its quota. A: a reviewed price book (a per-module record) is saved. The screen says 'Not confirmed saved. This browser's storage is full, so nothing was saved. Free some space (for example delete old projects or backups) and try again. Your previous saved copy is unchanged. Retry, or keep this window open.' and offers Retry save; no price book record exists in storage afterwards, so nothing is half-written; after the filler is removed, Retry save stores the book and the library shows 1. The line used to carry the raw browser exception with the storage key; it now leads with the plain sentence. B: a takeoff item is added (the main project record). The banner says 'Project changes are not confirmed saved' with the same plain sentence, the header says 'Save needs attention', the stored project record is byte-for-byte unchanged, the item is kept in the open project so it is not lost, and after the space is freed Retry saving project stores it and it survives a reload. Evidence for the other stores comes from the sibling rows rather than being repeated here: the architectural design (Z-09, browser, storage full, same edit stored after space is freed) and every other per-module record at unit level (Q-12, a failing write leaves the stored bytes as they were for fourteen stores). The Q-02 smoke gate was run after the change: 90 screens, 0 problems.",
+    changed: [
+      "`src/studio/pricing/priceBookSaveState.ts`: a quota failure on the save line says storage is full in words.",
+      "`src/studio/pricing/priceBookSaveFeedback.test.ts`: pins the wording and that other failures keep their own message.",
+    ],
+    code: ["src/studio/pricing/priceBookSaveState.ts", "src/studio/persistence.ts", "src/lib/storageErrors.ts", "src/studio/pricing/priceBooks.ts"],
+    suites: [{ name: "save feedback and storage errors", log: "tests/storage-failure-suites.log", note: "priceBookSaveFeedback.test.ts, storageErrors.test.ts and adversarialStores.test.ts" }],
+    red: ["With the previous priceBookSaveState.ts the harness fails at the price book save, which showed the raw 'Failed to execute setItem ... exceeded the quota' text (tests/red-on-old-save-state.json); the file was then restored."],
+    browser: ["At 1280x800 and 834x1112 with real clicks. Click paths: Estimate > Import price sheet > Choose a CSV > fill the book > Review import > (fill the browser storage) > Save reviewed price book > (free the space) > Retry save; Drawings > Open drawing > Takeoff > (fill the browser storage) > type an item name > Add item > (free the space) > Retry saving project > reload. Captures of both refusals were inspected."],
+    limits: [
+      "Partial: IndexedDB (the plan originals and attachments) was not filled, so a full IndexedDB store is untested; storage was exhausted by filling localStorage only. A real full disk, an OS-level write failure and the native build were not tested.",
+      "Two places were exercised in the browser here (price books and the main project record) plus the architectural design in Z-09; the other per-module records (project materials, source takeoff, inventory, BOM state, recipes, preferences) are covered at unit level in Q-12 but have no browser journey of their own.",
+      "Where a module's failure is shown to the person varies: this proves the two messages above, not a uniform failure display across every module.",
       "Verified in the live development browser at desktop 1280x800 and tablet 834x1112 only: no production-built or native acceptance is claimed, and Jev review is pending.",
     ],
   },
