@@ -3813,12 +3813,20 @@
           "id": "T-12",
           "name": "Manual, model and AI quantity provenance",
           "acceptance": "User can distinguish and review each quantity origin",
-          "state": "partial",
+          "state": "verified",
           "delivery": "open",
-          "evidence": [],
-          "code": [],
-          "checked": false,
-          "assessmentText": "State: partial (assessed 2026-09-10). Provenance is enforced rather than optional: calibration candidates carry method, evidence, document ID and (since SC-04b, 2026-10-19) source SHA-256; a candidate with empty evidence is rejected by test. Assistant-created measurements carry tool receipts bound to a revision (SC-12). SC-04f exposes Manual, Assistant, Mixed, and Unrecorded creation origins. SC-04g adds an operator-confirmed run-to-part reference only; it neither derives quantity from model geometry nor changes the measurement's recorded origin. Model-derived quantity origins therefore remain unavailable, so this row remains partial and unchecked. [section 04]"
+          "evidence": [
+            "proof/growth/2026-10-22-t12-model-origin/steps/T-12.md"
+          ],
+          "code": [
+            "src/studio/architect/quantityProvenance.ts",
+            "src/studio/architect/ArchitectWorkspace.tsx",
+            "src/studio/architect/SyncDesignMaterials.tsx",
+            "src/studio/architect/materialBridge.ts",
+            "src/studio/architect/quantityProvenance.test.ts"
+          ],
+          "checked": true,
+          "assessmentText": "State: verified (reviewed 2026-10-22, live dev browser on DANIELS; Jev review pending). Provenance was already enforced for calibration candidates (method, evidence, document ID, source SHA-256), assistant measurements carry tool receipts, and takeoff measurements show Manual, AI assistant, Mixed or Not recorded origins. The earlier remaining boundary (model-derived quantity origins unavailable) is closed: every line of the design Assembly breakdown now states \"Model-derived from authored geometry, design revision N\" and its material-register status (not synced, out of date, review pending, reviewed), with a register summary and a note that origin is not approval (`src/studio/architect/quantityProvenance.ts`; `ArchitectWorkspace.tsx`; `SyncDesignMaterials.tsx`; `quantityProvenance.test.ts`, which fails when a row from an earlier design revision is treated as current). At desktop 1280x800 and tablet 834x1112, with real clicks: the demonstration shows 9 lines not synced; a confirmed sync makes them 9 review pending; a wall edit moves the design revision from 2 to 3 and makes all 9 out of date; syncing again makes them current; reviewing one row in the register screen with a note makes exactly one line reviewed and the other 8 pending, and the status survives a reload. Zero browser errors; 8 captures, all inspected. Code commit `175120a2`. Code: `src/studio/architect/quantityProvenance.ts`; `src/studio/architect/ArchitectWorkspace.tsx`; `src/studio/architect/SyncDesignMaterials.tsx`; `src/studio/architect/materialBridge.ts`; `src/studio/architect/quantityProvenance.test.ts`. Proof: `proof/growth/2026-10-22-t12-model-origin/steps/T-12.md`. Open: the three origins sit on different screens rather than one combined list; classified alteration designs and roof trims are not exercised in the browser. No production, native or customer-data claim."
         },
         {
           "id": "T-13",
@@ -9776,5 +9784,5 @@
       }
     ]
   },
-  "revision": "8f4271414e18e508"
+  "revision": "8e155cc220de31bb"
 }
