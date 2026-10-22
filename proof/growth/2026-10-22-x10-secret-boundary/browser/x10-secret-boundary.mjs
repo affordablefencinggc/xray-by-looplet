@@ -114,7 +114,7 @@ const quotesJson = (page, id) => page.evaluate(async (jobId) => {
 // Synthetic secrets only. None of these is, or resembles, a real credential.
 const SECRETS = { MINIMAX_API_KEY: "SYNTH-x10/minimax+key=4f2a91-not-real", GEMINI_API_KEY: "SYNTH-x10/gemini+key=7c3d02-not-real", FIRECRAWL_API_KEY: "SYNTH-x10/firecrawl+key=9b81e5-not-real" };
 const KEY = SECRETS.MINIMAX_API_KEY;
-const spellings = (value) => [value, encodeURIComponent(value), Buffer.from(value).toString("base64"), Buffer.from(value).toString("base64").replace(/=+$/, ""), JSON.stringify(value).slice(1, -1), [...value].reverse().join(""), value.toLowerCase(), value.toUpperCase()];
+const spellings = (value) => [value, Buffer.from(value).toString("hex"), Buffer.from(value).toString("hex").toUpperCase(), encodeURIComponent(value), Buffer.from(value).toString("base64"), Buffer.from(value).toString("base64").replace(/=+$/, ""), JSON.stringify(value).slice(1, -1), [...value].reverse().join(""), value.toLowerCase(), value.toUpperCase()];
 const allSpellings = Object.values(SECRETS).flatMap(spellings);
 const findSecret = (text) => allSpellings.find((form) => text.includes(form)) ?? null;
 
@@ -145,6 +145,7 @@ const upstream = createServer((req, res) => {
     const reply = (message, extra = {}) => { res.setHeader("content-type", "application/json"); res.end(JSON.stringify({ choices: [{ finish_reason: "stop", message }], usage: { total_tokens: 12 }, ...extra })); };
     if (mode === "echo-text") return reply({ content: "Your key is " + bearer });
     if (mode === "echo-uri") return reply({ content: "Encoded: " + encodeURIComponent(bearer) });
+    if (mode === "echo-hex") return reply({ content: "Hex: " + Buffer.from(bearer).toString("hex") });
     if (mode === "echo-b64") return reply({ content: "Encoded: " + Buffer.from(bearer).toString("base64") });
     if (mode === "echo-tool") return reply({ content: "", tool_calls: [{ id: "c1", type: "function", function: { name: "read_project_context", arguments: JSON.stringify({ note: bearer }) } }] });
     if (mode === "echo-status") { res.setHeader("content-type", "application/json"); return res.end(JSON.stringify({ base_resp: { status_code: 1004, status_msg: "login fail, bad key " + bearer }, choices: [] })); }
@@ -209,7 +210,7 @@ try {
   evidence.secretKinds = Object.keys(SECRETS);
   evidence.attacks = [];
 
-  const modes = ["normal", "echo-text", "echo-uri", "echo-b64", "echo-tool", "echo-status", "echo-http"];
+  const modes = ["normal", "echo-text", "echo-uri", "echo-hex", "echo-b64", "echo-tool", "echo-status", "echo-http"];
   const artifacts = [];
   for (const vp of viewports) {
     const context = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, deviceScaleFactor: 1 });
@@ -242,7 +243,7 @@ try {
       if (mode === "echo-text") await shot(page, vp.name, "01-echo-text-refused.png", "a reply that echoes the key is refused and the person is told the response failed validation; no key on screen", null);
       if (mode === "echo-status") await shot(page, vp.name, "02-echo-status-redacted.png", "a provider error message carrying the key is shown redacted", null);
     }
-    await shot(page, vp.name, "03-after-all-attacks.png", "the chat after seven replies: one normal, six hostile; no key anywhere on screen", null);
+    await shot(page, vp.name, "03-after-all-attacks.png", "the chat after seven replies: one normal, seven hostile; no key anywhere on screen", null);
 
     const storage = await dumpStorage(page);
     const html = await page.content();
@@ -259,7 +260,7 @@ try {
     }
     evidence.runs.push({ name: vp.name, viewport: { width: vp.width, height: vp.height }, responses: bodies.length, requestsSent: requestBodies.length, browserErrors: errors.map(clean) });
     evidence.browserErrors.push(...errors.map((e) => vp.name + ": " + clean(e)));
-    console.log("[" + vp.name + "] 7 replies (6 hostile) shown; " + bodies.length + " responses, " + requestBodies.length + " requests, storage, DOM and console all free of every key spelling; errors=" + errors.length);
+    console.log("[" + vp.name + "] 8 replies (7 hostile) shown; " + bodies.length + " responses, " + requestBodies.length + " requests, storage, DOM and console all free of every key spelling; errors=" + errors.length);
     await context.close();
   }
   // The server-side surfaces: its own log, and proof that the upstream really was handed the key to echo.
@@ -276,7 +277,7 @@ try {
   evidence.result = "PASS";
   evidence.finishedAt = new Date().toISOString();
   writeFileSync(resultPath, JSON.stringify(evidence, null, 2) + String.fromCharCode(10));
-  console.log("X-10 PASS: a hostile upstream echoing the key six ways never reaches the browser, its storage, console, DOM, requests or the server log; 6 captures written for inspection");
+  console.log("X-10 PASS: a hostile upstream echoing the key seven ways never reaches the browser, its storage, console, DOM, requests or the server log; 6 captures written for inspection");
 } catch (error) {
   evidence.result = "FAIL";
   evidence.failure = clean(error instanceof Error ? error.message + " " + (error.stack || "").split(String.fromCharCode(10)).filter((l) => /x10-secret-boundary\.mjs/.test(l)).slice(0, 2).join(" | ") : error);
