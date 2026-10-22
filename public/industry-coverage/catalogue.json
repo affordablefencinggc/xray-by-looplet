@@ -4612,12 +4612,21 @@
           "acceptance": "Rejected proposal leaves authoritative design unchanged",
           "state": "partial",
           "delivery": "open",
-          "evidence": [],
+          "evidence": [
+            "proof/growth/2026-10-22-x-assistant-fixture/fixture.mjs",
+            "proof/growth/2026-10-22-x12-permission-reachability/steps/X-12.md"
+          ],
           "code": [
-            "src/studio/assistant/permissions.ts"
+            "src/studio/assistant/PermissionControls.tsx",
+            "src/studio/assistant/permissionControls.css",
+            "src/studio/assistant/permissions.ts",
+            "src/studio/LiveAssistant.tsx",
+            "src/studio/assistantRail.css",
+            "src/studio/assistantPanel.css",
+            "src/studio/assistantRailBounds.test.ts"
           ],
           "checked": false,
-          "assessmentText": "State: partial (assessed 2026-09-10). A denied permission prompt leaves the design unchanged and returns an explicit refusal rather than failing silently, asserted across allow once, allow for this chat, deny and stop (`src/studio/assistant/permissions.ts`). Remaining: rejecting an already-applied change relies on undo rather than a proposal queue. [section 05]"
+          "assessmentText": "State: partial (assessed 2026-10-22; Jev review pending). Fresh review in the live development browser found that a person could not actually reject: at 1280x800 the Sketch inspector left the docked assistant as a 268x210 panel, so the Allow once, Allow for this chat and Deny buttons of the Draw design elements prompt sat below the viewport (y 833, 883 and 933 in an 800px window) and the composer was unreachable too; on the tablet floating panel the top-right resize box covered the collapse button; and Escape collapsed the panel and left the prompt pending with no focusable button. All of that is fixed. The prompt card is pinned inside the viewport and scrolls inside itself, the docked panel is never shorter than 520px, focus lands on Deny and Tab wraps inside the prompt, Escape declines, and collapsing the panel declines a pending prompt. A deterministic provider fixture (only the model route is replaced; the conversation loop, permission gate, tools and stores are real) drives five prompts at each viewport: every button is fully inside the viewport and is what a real pointer hits at its centre, a pointer click on Deny, the Escape key and collapsing the panel each leave the saved design record byte-identical and tell the model the user declined, and Allow once draws exactly one wall. The same harness was red on the previous code with the buttons below the viewport. Code commit `76d74b26`. Code: `src/studio/assistant/PermissionControls.tsx`; `src/studio/assistant/permissionControls.css`; `src/studio/assistant/permissions.ts`; `src/studio/LiveAssistant.tsx`; `src/studio/assistantRail.css`; `src/studio/assistantPanel.css`; `src/studio/assistantRailBounds.test.ts`; `proof/growth/2026-10-22-x-assistant-fixture/fixture.mjs`. Proof: `proof/growth/2026-10-22-x12-permission-reachability/steps/X-12.md`. Remaining: Partial: rejecting a change that has already been applied still relies on undo rather than a proposal queue. This proof covers declining a proposal before it is applied. The model is a deterministic provider fixture, not a live model: it proves the app's review and rejection path, not any model's behaviour. Earlier assessment (partial, 2026-09-10): A denied permission prompt leaves the design unchanged and returns an explicit refusal rather than failing silently, asserted across allow once, allow for this chat, deny and stop (`src/studio/assistant/permissions.ts`). No production, native or customer-data claim. [section 03]"
         },
         {
           "id": "X-13",
@@ -9833,5 +9842,5 @@
       }
     ]
   },
-  "revision": "a16ee31c446d3c6d"
+  "revision": "113e991a50a7fc7e"
 }

@@ -1,0 +1,607 @@
+{
+  "schema": "xray.x12.permission-reachability/v1",
+  "baseUrl": "http://127.0.0.1:8080/",
+  "startedAt": "2026-10-22T04:35:01.335Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "jobId": "job-7fd78682-bac6-42db-b7b7-c574e121fbb7",
+      "providerTurns": 28,
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "jobId": "job-f7c54e78-6c41-401a-8563-8ab9141e5756",
+      "providerTurns": 28,
+      "browserErrors": []
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "the first permission prompt with Allow once, Allow for this chat and Deny all inside the viewport",
+      "file": "runs/desktop-1280x800/01-first-prompt-reachable.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 129239,
+      "sha256": "af24c9586ec88e1138a692e08963b938356861f4a15cae57f03be5485bf17b1d"
+    },
+    {
+      "kind": "the draw prompt after navigating to Sketch (the small floating panel state) with all three buttons inside the viewport",
+      "file": "runs/desktop-1280x800/02-draw-prompt-reachable.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 139323,
+      "sha256": "f783f6f7311791bce45292e60258a15ad3480f1e7a6aebed7612eb4672dd0396"
+    },
+    {
+      "kind": "keyboard focus on Deny inside the prompt",
+      "file": "runs/desktop-1280x800/03-keyboard-focus-in-prompt.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 136091,
+      "sha256": "0c30700fd5f15cc9883b4b0dcda55f80f8b48b7d0285a912f4b391d8b88eecc9"
+    },
+    {
+      "kind": "the first permission prompt with Allow once, Allow for this chat and Deny all inside the viewport",
+      "file": "runs/tablet-834x1112/01-first-prompt-reachable.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 125580,
+      "sha256": "c6de604779827fe14c5302559787a2173a4f012fbfdfd69cde427578e0b33b84"
+    },
+    {
+      "kind": "the draw prompt after navigating to Sketch (the small floating panel state) with all three buttons inside the viewport",
+      "file": "runs/tablet-834x1112/02-draw-prompt-reachable.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 140291,
+      "sha256": "82ace08ebb6fc3602a7d33b436680754f93ffc2e2853a317714cce2235469214"
+    },
+    {
+      "kind": "keyboard focus on Deny inside the prompt",
+      "file": "runs/tablet-834x1112/03-keyboard-focus-in-prompt.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 140835,
+      "sha256": "c6ef0f25f5443b336a2537ff2035d68a4f35083679ef929224eb7fdf5b021ad0"
+    }
+  ],
+  "browserErrors": [],
+  "result": "PASS",
+  "source": {
+    "commit": "4f026d4165d0e43a74cd7d3152729de45ef973a4",
+    "subject": "feat: add draft crew timesheet and permit and safety observation checks (F-10, F-11)",
+    "changes": ""
+  },
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "reachability": [
+    {
+      "viewport": "desktop-1280x800",
+      "label": "first prompt",
+      "report": {
+        "vw": 1280,
+        "vh": 800,
+        "buttons": [
+          {
+            "name": "Allow once",
+            "present": true,
+            "rect": [
+              887,
+              737,
+              111,
+              44
+            ],
+            "inside": true,
+            "hitSelf": true
+          },
+          {
+            "name": "Allow for this chat",
+            "present": true,
+            "rect": [
+              1004,
+              737,
+              151,
+              44
+            ],
+            "inside": true,
+            "hitSelf": true
+          },
+          {
+            "name": "Deny",
+            "present": true,
+            "rect": [
+              1161,
+              737,
+              78,
+              44
+            ],
+            "inside": true,
+            "hitSelf": true
+          }
+        ]
+      }
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "label": "draw prompt after the panel changes state",
+      "report": {
+        "vw": 1280,
+        "vh": 800,
+        "buttons": [
+          {
+            "name": "Allow once",
+            "present": true,
+            "rect": [
+              887,
+              737,
+              111,
+              44
+            ],
+            "inside": true,
+            "hitSelf": true
+          },
+          {
+            "name": "Allow for this chat",
+            "present": true,
+            "rect": [
+              1004,
+              737,
+              151,
+              44
+            ],
+            "inside": true,
+            "hitSelf": true
+          },
+          {
+            "name": "Deny",
+            "present": true,
+            "rect": [
+              1161,
+              737,
+              78,
+              44
+            ],
+            "inside": true,
+            "hitSelf": true
+          }
+        ]
+      }
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "label": "panel rect at the draw prompt",
+      "panel": [
+        1012,
+        280,
+        268,
+        520
+      ]
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "label": "keyboard prompt",
+      "report": {
+        "vw": 1280,
+        "vh": 800,
+        "buttons": [
+          {
+            "name": "Allow once",
+            "present": true,
+            "rect": [
+              887,
+              737,
+              111,
+              44
+            ],
+            "inside": true,
+            "hitSelf": true
+          },
+          {
+            "name": "Allow for this chat",
+            "present": true,
+            "rect": [
+              1004,
+              737,
+              151,
+              44
+            ],
+            "inside": true,
+            "hitSelf": true
+          },
+          {
+            "name": "Deny",
+            "present": true,
+            "rect": [
+              1161,
+              737,
+              78,
+              44
+            ],
+            "inside": true,
+            "hitSelf": true
+          }
+        ]
+      }
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "label": "collapse prompt",
+      "report": {
+        "vw": 1280,
+        "vh": 800,
+        "buttons": [
+          {
+            "name": "Allow once",
+            "present": true,
+            "rect": [
+              887,
+              737,
+              111,
+              44
+            ],
+            "inside": true,
+            "hitSelf": true
+          },
+          {
+            "name": "Allow for this chat",
+            "present": true,
+            "rect": [
+              1004,
+              737,
+              151,
+              44
+            ],
+            "inside": true,
+            "hitSelf": true
+          },
+          {
+            "name": "Deny",
+            "present": true,
+            "rect": [
+              1161,
+              737,
+              78,
+              44
+            ],
+            "inside": true,
+            "hitSelf": true
+          }
+        ]
+      }
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "label": "allow prompt",
+      "report": {
+        "vw": 1280,
+        "vh": 800,
+        "buttons": [
+          {
+            "name": "Allow once",
+            "present": true,
+            "rect": [
+              887,
+              737,
+              111,
+              44
+            ],
+            "inside": true,
+            "hitSelf": true
+          },
+          {
+            "name": "Allow for this chat",
+            "present": true,
+            "rect": [
+              1004,
+              737,
+              151,
+              44
+            ],
+            "inside": true,
+            "hitSelf": true
+          },
+          {
+            "name": "Deny",
+            "present": true,
+            "rect": [
+              1161,
+              737,
+              78,
+              44
+            ],
+            "inside": true,
+            "hitSelf": true
+          }
+        ]
+      }
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "label": "first prompt",
+      "report": {
+        "vw": 834,
+        "vh": 1112,
+        "buttons": [
+          {
+            "name": "Allow once",
+            "present": true,
+            "rect": [
+              441,
+              1049,
+              111,
+              44
+            ],
+            "inside": true,
+            "hitSelf": true
+          },
+          {
+            "name": "Allow for this chat",
+            "present": true,
+            "rect": [
+              558,
+              1049,
+              151,
+              44
+            ],
+            "inside": true,
+            "hitSelf": true
+          },
+          {
+            "name": "Deny",
+            "present": true,
+            "rect": [
+              715,
+              1049,
+              78,
+              44
+            ],
+            "inside": true,
+            "hitSelf": true
+          }
+        ]
+      }
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "label": "draw prompt after the panel changes state",
+      "report": {
+        "vw": 834,
+        "vh": 1112,
+        "buttons": [
+          {
+            "name": "Allow once",
+            "present": true,
+            "rect": [
+              441,
+              1049,
+              111,
+              44
+            ],
+            "inside": true,
+            "hitSelf": true
+          },
+          {
+            "name": "Allow for this chat",
+            "present": true,
+            "rect": [
+              558,
+              1049,
+              151,
+              44
+            ],
+            "inside": true,
+            "hitSelf": true
+          },
+          {
+            "name": "Deny",
+            "present": true,
+            "rect": [
+              715,
+              1049,
+              78,
+              44
+            ],
+            "inside": true,
+            "hitSelf": true
+          }
+        ]
+      }
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "label": "panel rect at the draw prompt",
+      "panel": [
+        458,
+        644,
+        360,
+        400
+      ]
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "label": "keyboard prompt",
+      "report": {
+        "vw": 834,
+        "vh": 1112,
+        "buttons": [
+          {
+            "name": "Allow once",
+            "present": true,
+            "rect": [
+              441,
+              1049,
+              111,
+              44
+            ],
+            "inside": true,
+            "hitSelf": true
+          },
+          {
+            "name": "Allow for this chat",
+            "present": true,
+            "rect": [
+              558,
+              1049,
+              151,
+              44
+            ],
+            "inside": true,
+            "hitSelf": true
+          },
+          {
+            "name": "Deny",
+            "present": true,
+            "rect": [
+              715,
+              1049,
+              78,
+              44
+            ],
+            "inside": true,
+            "hitSelf": true
+          }
+        ]
+      }
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "label": "collapse prompt",
+      "report": {
+        "vw": 834,
+        "vh": 1112,
+        "buttons": [
+          {
+            "name": "Allow once",
+            "present": true,
+            "rect": [
+              441,
+              1049,
+              111,
+              44
+            ],
+            "inside": true,
+            "hitSelf": true
+          },
+          {
+            "name": "Allow for this chat",
+            "present": true,
+            "rect": [
+              558,
+              1049,
+              151,
+              44
+            ],
+            "inside": true,
+            "hitSelf": true
+          },
+          {
+            "name": "Deny",
+            "present": true,
+            "rect": [
+              715,
+              1049,
+              78,
+              44
+            ],
+            "inside": true,
+            "hitSelf": true
+          }
+        ]
+      }
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "label": "allow prompt",
+      "report": {
+        "vw": 834,
+        "vh": 1112,
+        "buttons": [
+          {
+            "name": "Allow once",
+            "present": true,
+            "rect": [
+              441,
+              1049,
+              111,
+              44
+            ],
+            "inside": true,
+            "hitSelf": true
+          },
+          {
+            "name": "Allow for this chat",
+            "present": true,
+            "rect": [
+              558,
+              1049,
+              151,
+              44
+            ],
+            "inside": true,
+            "hitSelf": true
+          },
+          {
+            "name": "Deny",
+            "present": true,
+            "rect": [
+              715,
+              1049,
+              78,
+              44
+            ],
+            "inside": true,
+            "hitSelf": true
+          }
+        ]
+      }
+    }
+  ],
+  "keyboard": [
+    {
+      "viewport": "desktop-1280x800",
+      "focusStartsOn": "Deny",
+      "tabVisited": [
+        "Deny",
+        "Allow once",
+        "Allow for this chat"
+      ]
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "focusStartsOn": "Deny",
+      "tabVisited": [
+        "Deny",
+        "Allow once",
+        "Allow for this chat"
+      ]
+    }
+  ],
+  "finishedAt": "2026-10-22T04:35:57.892Z"
+}
