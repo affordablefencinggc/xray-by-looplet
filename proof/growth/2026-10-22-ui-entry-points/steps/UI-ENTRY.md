@@ -53,3 +53,13 @@ the change; its result is recorded in `smoke/` and in the report.
 - Development browser only; no production, native, mobile or hardware claim. The tablet run is an
   834x1112 viewport, not a device.
 - Jev review pending; no Jev approval is claimed.
+
+## Commit-pinned verification
+
+Code commit: `4e0cad75e791a8f5158c502d5720df9888f0f5d0`. Proof commit:
+`6da1e7cdd3eb39b8af1c1e46365bfc7c555e0b66`. `verify.mjs` checks: the code commit's scope and that its parent had
+only the lower export button; the full-suite and typecheck logs; the smoke-gate record (90 screens, 0
+problems); the browser evidence for both runs - each control's recorded position inside the viewport, the
+summary text, the A-101.pdf download and every capture's sha256; that WHERE-TO-SEE-IT.md carries the new
+click paths and every capture it lists is tracked; and that this addendum touches only this record,
+`verify.mjs`, `verification.log` and `walkthrough.md`. Output: `verification.log`.
