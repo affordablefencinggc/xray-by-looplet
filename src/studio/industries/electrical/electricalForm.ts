@@ -3,6 +3,7 @@ import { calculateVoltageDropDraft } from "./voltageDrop.ts";
 import { calculateLoadScheduleDraft } from "./loadSchedule.ts";
 import { checkBoardSchedule } from "./boardSchedule.ts";
 import { checkLightingDraft } from "./lightingCheck.ts";
+import { checkProtectionDraft } from "./protectionCheck.ts";
 
 const text = z.string().max(1000);
 const numericText = z.string().max(80);
@@ -43,7 +44,22 @@ const roomForm = z.object({
   maintenanceFactor: operandForm.optional(),
 }).strict();
 
-// The lighting arrays default to empty so a draft saved before they existed still opens.
+const protectionCircuitForm = z.object({
+  circuitId: text,
+  designCurrentA: operandForm,
+  cableCapacityA: operandForm,
+  prospectiveFaultKa: operandForm,
+}).strict();
+const protectionDeviceForm = z.object({
+  deviceId: text,
+  circuitId: text,
+  /** Optional: blank for the first device in a chain. */
+  upstreamDeviceId: text,
+  ratingA: operandForm,
+  breakingCapacityKa: operandForm,
+}).strict();
+
+// The lighting and protection arrays default to empty so a draft saved before they existed still opens.
 export const electricalFormSchema = z.object({
   voltageRuns: z.array(voltageRunForm).max(200),
   loads: z.array(loadForm).max(500),
@@ -51,6 +67,8 @@ export const electricalFormSchema = z.object({
   assignments: z.array(assignmentForm).max(2000),
   fixtureTypes: z.array(fixtureTypeForm).max(100).default([]),
   rooms: z.array(roomForm).max(500).default([]),
+  protectionCircuits: z.array(protectionCircuitForm).max(500).default([]),
+  protectionDevices: z.array(protectionDeviceForm).max(500).default([]),
   calculated: z.boolean(),
 }).strict();
 
@@ -61,6 +79,8 @@ export type ElectricalBoardForm = ElectricalForm["boards"][number];
 export type ElectricalAssignmentForm = ElectricalForm["assignments"][number];
 export type ElectricalFixtureTypeForm = ElectricalForm["fixtureTypes"][number];
 export type ElectricalRoomForm = ElectricalForm["rooms"][number];
+export type ElectricalProtectionCircuitForm = ElectricalForm["protectionCircuits"][number];
+export type ElectricalProtectionDeviceForm = ElectricalForm["protectionDevices"][number];
 type OperandForm = z.infer<typeof operandForm>;
 
 const emptyOperand = (): OperandForm => ({ value: "", sourceReference: "" });
@@ -76,6 +96,8 @@ export const createEmptyElectricalRoom = (): ElectricalRoomForm => ({
   roomId: "", areaM2: emptyOperand(), targetLux: emptyOperand(), fixtureTypeId: "", fixtureCount: "",
   utilisationFactor: emptyOperand(), maintenanceFactor: emptyOperand(),
 });
+export const createEmptyElectricalProtectionCircuit = (): ElectricalProtectionCircuitForm => ({ circuitId: "", designCurrentA: emptyOperand(), cableCapacityA: emptyOperand(), prospectiveFaultKa: emptyOperand() });
+export const createEmptyElectricalProtectionDevice = (): ElectricalProtectionDeviceForm => ({ deviceId: "", circuitId: "", upstreamDeviceId: "", ratingA: emptyOperand(), breakingCapacityKa: emptyOperand() });
 export const createEmptyElectricalForm = (): ElectricalForm => ({
   voltageRuns: [createEmptyElectricalVoltageRun()],
   loads: [],
@@ -83,6 +105,8 @@ export const createEmptyElectricalForm = (): ElectricalForm => ({
   assignments: [],
   fixtureTypes: [],
   rooms: [],
+  protectionCircuits: [],
+  protectionDevices: [],
   calculated: false,
 });
 
@@ -176,6 +200,7 @@ export type ElectricalFormResult = {
   loadSchedule: ReturnType<typeof calculateLoadScheduleDraft> | null;
   boardSchedule: ReturnType<typeof checkBoardSchedule> | null;
   lighting: ReturnType<typeof checkLightingDraft> | null;
+  protection: ReturnType<typeof checkProtectionDraft> | null;
 };
 
 /** Run every calculation the user has entered inputs for. A section with no entries is not calculated
@@ -189,6 +214,31 @@ export function calculateElectricalForm(form: unknown): ElectricalFormResult {
   const assignments = parsed.assignments.filter((entry) => !rowIsBlank([entry.boardId, entry.circuitId, entry.wayNumber]));
   const fixtureTypes = parsed.fixtureTypes.filter((type) => !rowIsBlank([type.fixtureTypeId, type.luminousFluxLm]));
   const rooms = parsed.rooms.filter((room) => !rowIsBlank([room.roomId, room.areaM2, room.targetLux, room.fixtureTypeId, room.fixtureCount, room.utilisationFactor, room.maintenanceFactor]));
+  const protectionCircuits = parsed.protectionCircuits.filter((entry) => !rowIsBlank([entry.circuitId, entry.designCurrentA, entry.cableCapacityA, entry.prospectiveFaultKa]));
+  const protectionDevices = parsed.protectionDevices.filter((entry) => !rowIsBlank([entry.deviceId, entry.circuitId, entry.upstreamDeviceId, entry.ratingA, entry.breakingCapacityKa]));
+  const protection = (): ReturnType<typeof checkProtectionDraft> | null => {
+    if (protectionCircuits.length === 0 && protectionDevices.length === 0) return null;
+    if (protectionCircuits.length === 0) throw Error("Protection: enter at least one circuit before listing devices.");
+    if (protectionDevices.length === 0) throw Error("Protection: enter at least one device.");
+    return checkProtectionDraft({
+      circuits: protectionCircuits.map((entry, index) => ({
+        circuitId: requiredText(entry.circuitId, `Protection circuit ${index + 1} id`),
+        designCurrentA: operandFrom(entry.designCurrentA, `Protection circuit ${index + 1} design current`),
+        cableCapacityA: operandFrom(entry.cableCapacityA, `Protection circuit ${index + 1} cable capacity`),
+        prospectiveFaultKa: operandFrom(entry.prospectiveFaultKa, `Protection circuit ${index + 1} fault level`),
+      })),
+      devices: protectionDevices.map((entry, index) => {
+        const upstream = entry.upstreamDeviceId.trim();
+        return {
+          deviceId: requiredText(entry.deviceId, `Protection device ${index + 1} id`),
+          circuitId: requiredText(entry.circuitId, `Protection device ${index + 1} circuit`),
+          ...(upstream === "" ? {} : { upstreamDeviceId: upstream }),
+          ratingA: operandFrom(entry.ratingA, `Protection device ${index + 1} rating`),
+          breakingCapacityKa: operandFrom(entry.breakingCapacityKa, `Protection device ${index + 1} breaking capacity`),
+        };
+      }),
+    });
+  };
   const lighting = (): ReturnType<typeof checkLightingDraft> | null => {
     if (rooms.length === 0 && fixtureTypes.length === 0) return null;
     if (fixtureTypes.length === 0) throw Error("Lighting: enter at least one fixture type before listing rooms.");
@@ -252,6 +302,7 @@ export function calculateElectricalForm(form: unknown): ElectricalFormResult {
       })),
     }),
     lighting: lighting(),
+    protection: protection(),
   };
 }
 

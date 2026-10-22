@@ -1,12 +1,12 @@
 {
   "schema": "xray.electrical.worksheet/v1",
   "baseUrl": "http://127.0.0.1:8080/",
-  "startedAt": "2026-10-22T09:57:56.304Z",
+  "startedAt": "2026-10-22T10:51:29.492Z",
   "host": "Daniels",
   "node": "v24.19.0",
   "source": {
-    "commit": "96a12fcebe7178bf493867443ff5ee188d636bb5",
-    "srcChanges": "M src/studio/industries/IndustryDraftWorkbench.tsx\n M src/studio/industries/electrical/ElectricalDraftPanel.tsx\n M src/studio/industries/electrical/ElectricalDraftResult.tsx\n M src/studio/industries/electrical/electricalForm.test.ts\n M src/studio/industries/electrical/electricalForm.ts\n M src/studio/industries/electrical/electricalIssueText.test.ts\n M src/studio/industries/electrical/electricalIssueText.ts\n M src/studio/industries/electrical/lightingCheck.test.ts\n M src/studio/industries/electrical/lightingCheck.ts"
+    "commit": "51656178e8aaecef4af8b3a50af61a8bb95f4ef0",
+    "srcChanges": "M src/studio/industries/IndustryDraftWorkbench.tsx\n M src/studio/industries/electrical/ElectricalDraftPanel.tsx\n M src/studio/industries/electrical/ElectricalDraftResult.tsx\n M src/studio/industries/electrical/electricalForm.test.ts\n M src/studio/industries/electrical/electricalForm.ts\n M src/studio/industries/electrical/electricalIssueText.test.ts\n M src/studio/industries/electrical/electricalIssueText.ts"
   },
   "input": "Playwright locator clicks, which dispatch trusted mouse events at the control's position; no touch or tap events; an isolated on-disk persistent profile in installed Chrome.",
   "runs": [
@@ -52,6 +52,12 @@
           "r3": "384 lux against 400: No, with a sentence"
         },
         {
+          "id": "protection-disagreements-in-words",
+          "pass": true,
+          "d1": "10 A below 16 A design current",
+          "d2": "4.5 kA below 6 kA fault level; 20 A not below upstream 10 A"
+        },
+        {
           "id": "result-disappears-on-edit",
           "pass": true
         },
@@ -92,14 +98,26 @@
           "height": 800
         },
         {
+          "file": "runs/desktop-1280x800/03d-protection.png",
+          "label": "protection: three disagreements between the figures entered, in plain sentences, and what the check is not",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 137015,
+          "sha256": "674284203b486a6435a86f27dc7bc2a08759a9acd4f038bb6e96944e156bd21b",
+          "width": 1280,
+          "height": 800
+        },
+        {
           "file": "runs/desktop-1280x800/03c-lighting.png",
           "label": "lighting: one room meets its target, one is Unknown for a missing factor, one falls short",
           "viewport": {
             "width": 1280,
             "height": 800
           },
-          "bytes": 129423,
-          "sha256": "e5c5eaa15e50ec4bc374cd759432856912b4c6c8de1b0592d8fedf679338026c",
+          "bytes": 144214,
+          "sha256": "1038c5e90a91a6087fcf7cf71f64ba5424984d659feb8c32a7e58bc68ba6fbb7",
           "width": 1280,
           "height": 800
         },
@@ -110,8 +128,8 @@
             "width": 1280,
             "height": 800
           },
-          "bytes": 130972,
-          "sha256": "f7fde616647bbc080525bb45d3a4736eb6c845ffd039cabe4ef717ea5d85baf0",
+          "bytes": 130893,
+          "sha256": "0f03b4ec1c4324257183d086a1045d44ce63d6ee460180438a2c02173ca7869b",
           "width": 1280,
           "height": 800
         },
@@ -122,8 +140,8 @@
             "width": 1280,
             "height": 800
           },
-          "bytes": 129369,
-          "sha256": "6836846aadf0976e4a59207f87eac86a515a2f7098bb41c230097223b5b457a4",
+          "bytes": 137372,
+          "sha256": "4f36ee2a636779da6670aef96ba00a2d1801dcdafc71e6cfabef4cce9c7babf0",
           "width": 1280,
           "height": 800
         },
@@ -134,8 +152,8 @@
             "width": 1280,
             "height": 800
           },
-          "bytes": 106951,
-          "sha256": "d7e42c7ca58e5c54c2ebb66bce1d7b55cb309f14bfe503d73c174301f7afa660",
+          "bytes": 106576,
+          "sha256": "439f79c69fc087966ca27b1effa4755c1b97c85e665e832ae302ef4e8a233e3c",
           "width": 1280,
           "height": 800
         },
@@ -195,6 +213,12 @@
           "r3": "384 lux against 400: No, with a sentence"
         },
         {
+          "id": "protection-disagreements-in-words",
+          "pass": true,
+          "d1": "10 A below 16 A design current",
+          "d2": "4.5 kA below 6 kA fault level; 20 A not below upstream 10 A"
+        },
+        {
           "id": "result-disappears-on-edit",
           "pass": true
         },
@@ -235,14 +259,26 @@
           "height": 1112
         },
         {
+          "file": "runs/tablet-834x1112/03d-protection.png",
+          "label": "protection: three disagreements between the figures entered, in plain sentences, and what the check is not",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 110747,
+          "sha256": "0c84dd3570d91c8fc9e2a0cbc87f00494a3323134ecfe639e976541ecc722bf2",
+          "width": 834,
+          "height": 1112
+        },
+        {
           "file": "runs/tablet-834x1112/03c-lighting.png",
           "label": "lighting: one room meets its target, one is Unknown for a missing factor, one falls short",
           "viewport": {
             "width": 834,
             "height": 1112
           },
-          "bytes": 103932,
-          "sha256": "89a2eacd4c4193694768d0776f4e5e3f6f6ae76d0c35479144daf687ce5c7886",
+          "bytes": 114839,
+          "sha256": "ff734c7a1d87199e39f837568e19e618015005c486edbc007019d8230919b4ed",
           "width": 834,
           "height": 1112
         },
@@ -253,8 +289,8 @@
             "width": 834,
             "height": 1112
           },
-          "bytes": 98139,
-          "sha256": "198bd028c02f35d9a736316fc4d15a6c9e097c2246614377b554e680ce39833a",
+          "bytes": 98143,
+          "sha256": "cf6743e796e02ec9eb33b8bf26f535e59c57849bc97afea9351c2f3d5f4d6594",
           "width": 834,
           "height": 1112
         },
@@ -265,8 +301,8 @@
             "width": 834,
             "height": 1112
           },
-          "bytes": 101189,
-          "sha256": "b21b72713f4fda45de8c5085902e8013f004d73788415acea1053dbb2c2cd19b",
+          "bytes": 118551,
+          "sha256": "e79a54331f7cf9e66c3de36cd243c066a373e61664a6805621cd1ee8bf02f86d",
           "width": 834,
           "height": 1112
         },
@@ -277,8 +313,8 @@
             "width": 834,
             "height": 1112
           },
-          "bytes": 77126,
-          "sha256": "dda68d2cb1fcec4b3642eda01aba609bbd98df42d2f71a22725e62353666fc1b",
+          "bytes": 76546,
+          "sha256": "569e9db4013cce10673a300fee0710ec4c1e8602384a3083495d0ba2ff2f6331",
           "width": 834,
           "height": 1112
         },
@@ -298,6 +334,6 @@
     }
   ],
   "browserErrors": [],
-  "finishedAt": "2026-10-22T09:58:38.755Z",
+  "finishedAt": "2026-10-22T10:52:15.682Z",
   "result": "PASS"
 }

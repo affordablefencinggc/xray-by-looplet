@@ -147,6 +147,24 @@ async function runOne(spec) {
   await addRoom(1, "R1", "300", "0.6");
   await addRoom(2, "R2", "300", "");
   await addRoom(3, "R3", "400", "0.6");
+  // 6. Protection: circuit C1 has a 16 A design current, a 25 A cable and a 6 kA fault level. Device D1 is
+  //    rated 10 A (below the design current); D2 is rated 20 A with only 4.5 kA breaking capacity and sits
+  //    downstream of D1, so it is not rated below its upstream device either.
+  const protectedCircuit = await addRow("Add protected circuit", "Protected circuit 1");
+  await fill(protectedCircuit.getByLabel("Circuit", { exact: true }), "C1");
+  await operand(protectedCircuit, "Design current (A)", "16", "QA synthetic load schedule");
+  await operand(protectedCircuit, "Cable capacity (A)", "25", "QA synthetic cable table");
+  await operand(protectedCircuit, "Fault level (kA)", "6", "QA synthetic fault study");
+  const addDevice = async (index, id, upstream, rating, breaking) => {
+    const device = await addRow("Add device", `Device ${index}`);
+    await fill(device.getByLabel("Device", { exact: true }), id);
+    await fill(device.getByLabel("Protects circuit", { exact: true }), "C1");
+    if (upstream) await fill(device.getByLabel("Upstream device (blank if none)", { exact: true }), upstream);
+    await operand(device, "Rating (A)", rating, "QA synthetic data sheet");
+    await operand(device, "Breaking capacity (kA)", breaking, "QA synthetic data sheet");
+  };
+  await addDevice(1, "D1", "", "10", "10");
+  await addDevice(2, "D2", "D1", "20", "4.5");
   await shot("02-filled-worksheet.png", "the first voltage drop run with its values and source references entered, not yet calculated", run1);
 
   await calculate();
@@ -172,7 +190,15 @@ async function runOne(spec) {
   assert.match(lt, /Room R2: no result, because the utilisation or maintenance factor was not entered\. It is not assumed to be 1\./, `unknown sentence in: ${lt}`);
   assert.ok(!/average-lux-below-target|factors-missing|\{/.test(lt), "no raw issue kind or JSON in the lighting result");
   check("lighting-meets-unknown-and-short-in-words", { r1: "384 lux, target 300: Yes", r2: "Unknown, because no utilisation factor was entered", r3: "384 lux against 400: No, with a sentence" });
-  await shot("03c-lighting.png", "lighting: one room meets its target, one is Unknown for a missing factor, one falls short", form.locator("[data-electrical-section=\"lighting\"]"));
+  const pt = await sectionText("protection");
+  assert.match(pt, /Device D1 is rated 10 A, below the circuit design current of 16 A\./, `protection design current in: ${pt}`);
+  assert.match(pt, /Device D2 has a breaking capacity of 4\.5 kA, below the stated fault level of 6 kA\./, `protection breaking capacity in: ${pt}`);
+  assert.match(pt, /Device D2 \(20 A\) is not rated below its upstream device D1 \(10 A\)\./, `protection upstream in: ${pt}`);
+  assert.match(pt, /not a coordination study/i, `protection says what it is not in: ${pt}`);
+  assert.ok(!/rating-below-design-current|breaking-capacity-below|downstream-rating|\{/.test(pt), "no raw issue kind or JSON in the protection result");
+  check("protection-disagreements-in-words", { d1: "10 A below 16 A design current", d2: "4.5 kA below 6 kA fault level; 20 A not below upstream 10 A" });
+  await shot("03d-protection.png", "protection: three disagreements between the figures entered, in plain sentences, and what the check is not", form.locator("[data-electrical-section=\"protection\"]"));
+  await shot("03c-lighting.png","lighting: one room meets its target, one is Unknown for a missing factor, one falls short", form.locator("[data-electrical-section=\"lighting\"]"));
   await shot("03-result.png", "voltage drop inside and outside the limit, and demand Unknown", form.locator("[data-electrical-result]"));
   await shot("03b-board-ways.png", "board spares and the way used twice, in words", form.locator("[data-electrical-section=\"board-schedule\"]"));
 
@@ -208,6 +234,8 @@ async function runOne(spec) {
   assert.equal(await section("Fixture type 1").getByLabel("Fixture type", { exact: true }).inputValue(), "LED-A");
   assert.equal(await section("Room 2").getByLabel("Utilisation factor (0 to 1, optional)", { exact: true }).inputValue(), "");
   assert.equal(await section("Room 3").getByLabel("Target (lux)", { exact: true }).inputValue(), "400");
+  assert.equal(await section("Device 2").getByLabel("Upstream device (blank if none)", { exact: true }).inputValue(), "D1");
+  assert.equal(await section("Protected circuit 1").getByLabel("Cable capacity (A)", { exact: true }).inputValue(), "25");
   check("draft-survives-reload", { restored: "circuits, route lengths, the blank diversity factor, ways, the fixture type, the room with a blank utilisation factor" });
   await shot("05-after-reload.png", "the same worksheet after a reload", form);
   await context.close();

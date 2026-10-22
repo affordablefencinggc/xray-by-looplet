@@ -22,6 +22,20 @@ test("the lighting issues read as plain sentences too", () => {
   assert.equal(electricalIssueSentence({ kind: "factors-missing-result-unknown", roomId: "R1" }), "Room R1: no result, because the utilisation or maintenance factor was not entered. It is not assumed to be 1.");
 });
 
+test("the protection issues read as plain sentences too", () => {
+  assert.equal(electricalIssueSentence({ kind: "duplicate-circuit-id", circuitId: "C1" }), "Circuit C1 is listed more than once. Only the first entry is used.");
+  assert.equal(electricalIssueSentence({ kind: "duplicate-device-id", deviceId: "D1" }), "Device D1 is listed more than once. Only the first entry is used.");
+  assert.equal(electricalIssueSentence({ kind: "device-for-unknown-circuit", deviceId: "D1", circuitId: "C9" }), "Device D1 protects circuit C9, which is not in the list of circuits.");
+  assert.equal(electricalIssueSentence({ kind: "circuit-has-no-device", circuitId: "C2" }), "Circuit C2 has no protective device listed.");
+  assert.equal(electricalIssueSentence({ kind: "unknown-upstream-device", deviceId: "D1", upstreamDeviceId: "X" }), "Device D1 names X as its upstream device, which is not in the list of devices.");
+  assert.equal(electricalIssueSentence({ kind: "device-is-its-own-upstream", deviceId: "D1" }), "Device D1 is listed as its own upstream device.");
+  assert.equal(electricalIssueSentence({ kind: "upstream-chain-loops", deviceId: "D1" }), "Device D1 is part of a loop: following its upstream devices leads back to itself.");
+  assert.equal(electricalIssueSentence({ kind: "rating-below-design-current", deviceId: "D1", ratingA: 10, designCurrentA: 16 }), "Device D1 is rated 10 A, below the circuit design current of 16 A.");
+  assert.equal(electricalIssueSentence({ kind: "rating-above-cable-capacity", deviceId: "D1", ratingA: 32, cableCapacityA: 25 }), "Device D1 is rated 32 A, above the cable capacity of 25 A.");
+  assert.equal(electricalIssueSentence({ kind: "breaking-capacity-below-fault-level", deviceId: "D1", breakingCapacityKa: 4.5, prospectiveFaultKa: 6 }), "Device D1 has a breaking capacity of 4.5 kA, below the stated fault level of 6 kA.");
+  assert.equal(electricalIssueSentence({ kind: "downstream-rating-not-below-upstream", deviceId: "D", ratingA: 20, upstreamDeviceId: "U", upstreamRatingA: 20 }), "Device D (20 A) is not rated below its upstream device U (20 A).");
+});
+
 test("a way used twice still reads sensibly when the circuit list is missing", () => {
   assert.equal(electricalIssueSentence({ kind: "way-used-twice", boardId: "DB-1", wayNumber: 2 }), "Board DB-1 way 2 is used by two circuits.");
 });

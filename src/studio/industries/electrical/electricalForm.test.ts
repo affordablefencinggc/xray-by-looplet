@@ -6,6 +6,8 @@ import {
   createEmptyElectricalBoard,
   createEmptyElectricalFixtureType,
   createEmptyElectricalRoom,
+  createEmptyElectricalProtectionCircuit,
+  createEmptyElectricalProtectionDevice,
   createEmptyElectricalForm,
   createEmptyElectricalLoad,
   createEmptyElectricalVoltageRun,
@@ -23,7 +25,7 @@ const form = (over: Partial<ElectricalForm> = {}): ElectricalForm => ({ ...creat
 
 test("an empty worksheet reports nothing at all, not a zero", () => {
   const result = calculateElectricalForm(createEmptyElectricalForm());
-  assert.deepEqual(result, { voltageDrop: null, loadSchedule: null, boardSchedule: null, lighting: null });
+  assert.deepEqual(result, { voltageDrop: null, loadSchedule: null, boardSchedule: null, lighting: null, protection: null });
 });
 
 test("a blank row is skipped, a half-filled row is an error naming the row and the field", () => {
@@ -33,7 +35,7 @@ test("a blank row is skipped, a half-filled row is an error naming the row and t
 
 test("blank load, board and way rows are skipped in every section, not reported", () => {
   const blank = form({ loads: [createEmptyElectricalLoad()], boards: [createEmptyElectricalBoard()], assignments: [createEmptyElectricalAssignment()] });
-  assert.deepEqual(calculateElectricalForm(blank), { voltageDrop: null, loadSchedule: null, boardSchedule: null, lighting: null });
+  assert.deepEqual(calculateElectricalForm(blank), { voltageDrop: null, loadSchedule: null, boardSchedule: null, lighting: null, protection: null });
   // A row with anything in it is no longer blank, so it is validated.
   assert.throws(() => calculateElectricalForm(form({ loads: [{ ...createEmptyElectricalLoad(), circuitId: "C1" }] })), /Load 1 board: enter the identifier./);
   assert.throws(() => calculateElectricalForm(form({ boards: [{ ...createEmptyElectricalBoard(), boardId: "DB-1" }] })), /Board 1 total ways:/);
@@ -175,5 +177,50 @@ test("a draft saved before the lighting sections existed still opens, with those
   const parsed = electricalFormSchema.parse(old);
   assert.deepEqual(parsed.fixtureTypes, []);
   assert.deepEqual(parsed.rooms, []);
-  assert.deepEqual(calculateElectricalForm(old), { voltageDrop: null, loadSchedule: null, boardSchedule: null, lighting: null });
+  assert.deepEqual(calculateElectricalForm(old), { voltageDrop: null, loadSchedule: null, boardSchedule: null, lighting: null, protection: null });
+});
+
+const protCircuit = (over = {}) => ({
+  ...createEmptyElectricalProtectionCircuit(), circuitId: "C1", designCurrentA: op("16", "Synthetic load schedule"),
+  cableCapacityA: op("25", "Synthetic cable table"), prospectiveFaultKa: op("6", "Synthetic fault study"), ...over,
+});
+const protDevice = (over = {}) => ({
+  ...createEmptyElectricalProtectionDevice(), deviceId: "D1", circuitId: "C1", upstreamDeviceId: "",
+  ratingA: op("20", "Synthetic data sheet"), breakingCapacityKa: op("10", "Synthetic data sheet"), ...over,
+});
+
+test("the protection section is consistent when the figures sit inside the limits entered, and says what it is not", () => {
+  const result = calculateElectricalForm(form({ protectionCircuits: [protCircuit()], protectionDevices: [protDevice()] }));
+  assert.equal(result.protection!.consistent, true);
+  assert.equal(result.protection!.status, "draft-unverified");
+  assert.ok(result.protection!.exclusions.includes("time-current curves"));
+});
+
+test("protection figures that disagree are reported by the engine, and a blank upstream means no upstream device", () => {
+  const low = calculateElectricalForm(form({ protectionCircuits: [protCircuit()], protectionDevices: [protDevice({ ratingA: op("10", "Synthetic") })] }));
+  assert.deepEqual(low.protection!.issues.map((issue) => issue.kind), ["rating-below-design-current"]);
+  const weak = calculateElectricalForm(form({ protectionCircuits: [protCircuit()], protectionDevices: [protDevice({ breakingCapacityKa: op("4.5", "Synthetic") })] }));
+  assert.deepEqual(weak.protection!.issues.map((issue) => issue.kind), ["breaking-capacity-below-fault-level"]);
+  const unknownUpstream = calculateElectricalForm(form({ protectionCircuits: [protCircuit()], protectionDevices: [protDevice({ upstreamDeviceId: "X9" })] }));
+  assert.deepEqual(unknownUpstream.protection!.issues.map((issue) => issue.kind), ["unknown-upstream-device"]);
+  const noUpstream = calculateElectricalForm(form({ protectionCircuits: [protCircuit()], protectionDevices: [protDevice({ upstreamDeviceId: "   " })] }));
+  assert.deepEqual(noUpstream.protection!.issues, []);
+});
+
+test("a half-filled protection row is refused in plain words; circuits need devices and devices need circuits", () => {
+  assert.throws(() => calculateElectricalForm(form({ protectionCircuits: [protCircuit()], protectionDevices: [{ ...createEmptyElectricalProtectionDevice(), deviceId: "D1" }] })), /Protection device 1 circuit: enter the identifier/);
+  assert.throws(() => calculateElectricalForm(form({ protectionCircuits: [protCircuit({ cableCapacityA: op("", "") })], protectionDevices: [protDevice()] })), /Protection circuit 1 cable capacity: enter the value/);
+  assert.throws(() => calculateElectricalForm(form({ protectionDevices: [protDevice()] })), /Protection: enter at least one circuit before listing devices/);
+  assert.throws(() => calculateElectricalForm(form({ protectionCircuits: [protCircuit()] })), /Protection: enter at least one device/);
+  assert.throws(() => calculateElectricalForm(form({ protectionCircuits: [protCircuit()], protectionDevices: [protDevice({ ratingA: op("20", "") })] })), /Protection device 1 rating: enter the source reference/);
+});
+
+test("blank protection rows are skipped, and a draft saved before the protection arrays existed still opens", () => {
+  const blank = calculateElectricalForm(form({ protectionCircuits: [createEmptyElectricalProtectionCircuit()], protectionDevices: [createEmptyElectricalProtectionDevice()] }));
+  assert.equal(blank.protection, null);
+  const { protectionCircuits, protectionDevices, ...old } = createEmptyElectricalForm();
+  void protectionCircuits; void protectionDevices;
+  const parsed = electricalFormSchema.parse(old);
+  assert.deepEqual(parsed.protectionCircuits, []);
+  assert.deepEqual(parsed.protectionDevices, []);
 });

@@ -6,6 +6,8 @@ import {
   createEmptyElectricalAssignment,
   createEmptyElectricalBoard,
   createEmptyElectricalFixtureType,
+  createEmptyElectricalProtectionCircuit,
+  createEmptyElectricalProtectionDevice,
   createEmptyElectricalRoom,
   createEmptyElectricalLoad,
   createEmptyElectricalVoltageRun,
@@ -128,6 +130,32 @@ export function ElectricalDraftPanel({ value, onChange, disabled }: IndustryDraf
         </fieldset>;
       })}
       <div className="industry-actions"><button type="button" disabled={value.rooms.length >= 500} onClick={() => change({ ...value, rooms: [...value.rooms, createEmptyElectricalRoom()] })}>Add room</button></div>
+    </fieldset>
+
+    <fieldset disabled={disabled}>
+      <legend>Protection</legend>
+      <p className="industry-note">Compares the figures you enter with each other: each device rated at or above the circuit design current and at or below the cable capacity, a breaking capacity at least equal to the fault level you state, and a downstream device rated below the one upstream of it. It does not read time-current curves or prove discrimination.</p>
+      {value.protectionCircuits.map((entry, index) => <fieldset key={index}>
+        <legend>Protected circuit {index + 1}</legend>
+        {textField(`pc-${index}-id`, "Circuit", entry.circuitId, next => change({ ...value, protectionCircuits: value.protectionCircuits.map((row, i) => i === index ? { ...row, circuitId: next } : row) }))}
+        {operandFields(`pc-${index}-design`, "Design current (A)", entry.designCurrentA, next => change({ ...value, protectionCircuits: value.protectionCircuits.map((row, i) => i === index ? { ...row, designCurrentA: next } : row) }))}
+        {operandFields(`pc-${index}-cable`, "Cable capacity (A)", entry.cableCapacityA, next => change({ ...value, protectionCircuits: value.protectionCircuits.map((row, i) => i === index ? { ...row, cableCapacityA: next } : row) }))}
+        {operandFields(`pc-${index}-fault`, "Fault level (kA)", entry.prospectiveFaultKa, next => change({ ...value, protectionCircuits: value.protectionCircuits.map((row, i) => i === index ? { ...row, prospectiveFaultKa: next } : row) }))}
+        <button type="button" onClick={() => change({ ...value, protectionCircuits: value.protectionCircuits.filter((_, i) => i !== index) })}>Remove protected circuit {index + 1}</button>
+      </fieldset>)}
+      <div className="industry-actions"><button type="button" disabled={value.protectionCircuits.length >= 500} onClick={() => change({ ...value, protectionCircuits: [...value.protectionCircuits, createEmptyElectricalProtectionCircuit()] })}>Add protected circuit</button></div>
+      {value.protectionDevices.map((entry, index) => <fieldset key={index}>
+        <legend>Device {index + 1}</legend>
+        <div className="industry-fields">
+          {textField(`pd-${index}-id`, "Device", entry.deviceId, next => change({ ...value, protectionDevices: value.protectionDevices.map((row, i) => i === index ? { ...row, deviceId: next } : row) }))}
+          {textField(`pd-${index}-circuit`, "Protects circuit", entry.circuitId, next => change({ ...value, protectionDevices: value.protectionDevices.map((row, i) => i === index ? { ...row, circuitId: next } : row) }))}
+          {textField(`pd-${index}-up`, "Upstream device (blank if none)", entry.upstreamDeviceId, next => change({ ...value, protectionDevices: value.protectionDevices.map((row, i) => i === index ? { ...row, upstreamDeviceId: next } : row) }))}
+        </div>
+        {operandFields(`pd-${index}-rating`, "Rating (A)", entry.ratingA, next => change({ ...value, protectionDevices: value.protectionDevices.map((row, i) => i === index ? { ...row, ratingA: next } : row) }))}
+        {operandFields(`pd-${index}-break`, "Breaking capacity (kA)", entry.breakingCapacityKa, next => change({ ...value, protectionDevices: value.protectionDevices.map((row, i) => i === index ? { ...row, breakingCapacityKa: next } : row) }))}
+        <button type="button" onClick={() => change({ ...value, protectionDevices: value.protectionDevices.filter((_, i) => i !== index) })}>Remove device {index + 1}</button>
+      </fieldset>)}
+      <div className="industry-actions"><button type="button" disabled={value.protectionDevices.length >= 500} onClick={() => change({ ...value, protectionDevices: [...value.protectionDevices, createEmptyElectricalProtectionDevice()] })}>Add device</button></div>
     </fieldset>
 
     <div className="industry-actions"><button type="submit" disabled={disabled}>Calculate electrical draft</button></div>

@@ -72,6 +72,13 @@ export function ElectricalDraftResult({ result }: { result: ElectricalFormResult
       {issueList(result.lighting.issues)}
     </div>}
 
-    {!result.voltageDrop && !result.loadSchedule && !result.boardSchedule && !result.lighting && <p className="industry-note">Nothing entered yet. Fill in a row above and press Calculate electrical draft.</p>}
+    {result.protection && <div data-electrical-section="protection">
+      <h3>Protection</h3>
+      <p className="industry-note">{result.protection.consistent ? "Every device you listed sits between its circuit design current and cable capacity, has a breaking capacity at least equal to the fault level you entered, and is rated below its upstream device." : "These figures do not agree with the limits you entered:"}</p>
+      {issueList(result.protection.issues)}
+      <p className="industry-note">This compares your figures with each other. It is not a coordination study and does not show that the devices discriminate or protect the cable. Not included: {result.protection.exclusions.join(", ")}.</p>
+    </div>}
+
+    {!result.voltageDrop && !result.loadSchedule && !result.boardSchedule && !result.lighting && !result.protection && <p className="industry-note">Nothing entered yet. Fill in a row above and press Calculate electrical draft.</p>}
   </section>;
 }

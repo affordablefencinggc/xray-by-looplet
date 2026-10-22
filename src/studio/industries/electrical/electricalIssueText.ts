@@ -39,6 +39,28 @@ export function electricalIssueSentence(issue: Issue): string {
       return `Room ${num(issue.roomId)}: the average is ${num(Number(Number(issue.averageLux).toFixed(1)))} lux, below your target of ${num(issue.targetLux)} lux.`;
     case "factors-missing-result-unknown":
       return `Room ${num(issue.roomId)}: no result, because the utilisation or maintenance factor was not entered. It is not assumed to be 1.`;
+    case "duplicate-circuit-id":
+      return `Circuit ${num(issue.circuitId)} is listed more than once. Only the first entry is used.`;
+    case "duplicate-device-id":
+      return `Device ${num(issue.deviceId)} is listed more than once. Only the first entry is used.`;
+    case "device-for-unknown-circuit":
+      return `Device ${num(issue.deviceId)} protects circuit ${num(issue.circuitId)}, which is not in the list of circuits.`;
+    case "circuit-has-no-device":
+      return `Circuit ${num(issue.circuitId)} has no protective device listed.`;
+    case "unknown-upstream-device":
+      return `Device ${num(issue.deviceId)} names ${num(issue.upstreamDeviceId)} as its upstream device, which is not in the list of devices.`;
+    case "device-is-its-own-upstream":
+      return `Device ${num(issue.deviceId)} is listed as its own upstream device.`;
+    case "upstream-chain-loops":
+      return `Device ${num(issue.deviceId)} is part of a loop: following its upstream devices leads back to itself.`;
+    case "rating-below-design-current":
+      return `Device ${num(issue.deviceId)} is rated ${num(issue.ratingA)} A, below the circuit design current of ${num(issue.designCurrentA)} A.`;
+    case "rating-above-cable-capacity":
+      return `Device ${num(issue.deviceId)} is rated ${num(issue.ratingA)} A, above the cable capacity of ${num(issue.cableCapacityA)} A.`;
+    case "breaking-capacity-below-fault-level":
+      return `Device ${num(issue.deviceId)} has a breaking capacity of ${num(issue.breakingCapacityKa)} kA, below the stated fault level of ${num(issue.prospectiveFaultKa)} kA.`;
+    case "downstream-rating-not-below-upstream":
+      return `Device ${num(issue.deviceId)} (${num(issue.ratingA)} A) is not rated below its upstream device ${num(issue.upstreamDeviceId)} (${num(issue.upstreamRatingA)} A).`;
     default: {
       const { kind, ...rest } = issue;
       const details = Object.entries(rest).map(([key, value]) => `${key}: ${String(value)}`).join(", ");
