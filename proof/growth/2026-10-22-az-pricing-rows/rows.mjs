@@ -3,7 +3,7 @@
 // The generator tools in ./tools read this file; nothing here is a claim beyond those packages.
 const PKG = (name) => "proof/growth/2026-10-22-" + name;
 
-export const ROW_ORDER = ["E-05", "E-06", "E-04", "E-08", "E-09", "E-10", "E-12", "E-13", "E-07", "B-03", "B-08", "B-14", "B-02", "E-14", "E-15", "E-11", "E-01", "E-02", "X-12", "X-10", "X-13", "X-11", "X-14", "X-06", "X-07", "X-08", "Q-02", "Q-12", "U-09", "U-13", "U-05", "U-08", "U-02", "U-11", "U-04", "U-03", "U-06", "U-01", "Z-09", "Z-12", "Z-08", "Z-10", "R-14", "B-13"];
+export const ROW_ORDER = ["E-05", "E-06", "E-04", "E-08", "E-09", "E-10", "E-12", "E-13", "E-07", "B-03", "B-08", "B-14", "B-02", "E-14", "E-15", "E-11", "E-01", "E-02", "X-12", "X-10", "X-13", "X-11", "X-14", "X-06", "X-07", "X-08", "Q-02", "Q-12", "U-09", "U-13", "U-05", "U-08", "U-02", "U-11", "U-04", "U-03", "U-06", "U-01", "Z-09", "Z-12", "Z-08", "Z-10", "R-14", "B-13", "B-12"];
 
 export const rows = {
   "E-05": {
@@ -968,6 +968,27 @@ export const rows = {
       "Partial: IndexedDB (the plan originals and attachments) was not filled, so a full IndexedDB store is untested; storage was exhausted by filling localStorage only. A real full disk, an OS-level write failure and the native build were not tested.",
       "Two places were exercised in the browser here (price books and the main project record) plus the architectural design in Z-09; the other per-module records (project materials, source takeoff, inventory, BOM state, recipes, preferences) are covered at unit level in Q-12 but have no browser journey of their own.",
       "Where a module's failure is shown to the person varies: this proves the two messages above, not a uniform failure display across every module.",
+      "Verified in the live development browser at desktop 1280x800 and tablet 834x1112 only: no production-built or native acceptance is claimed, and Jev review is pending.",
+    ],
+  },
+  "B-12": {
+    title: "Concurrent edit protection", state: "partial", pkg: PKG("b12-concurrent-edit-protection"), harness: "b12-concurrent-edit-protection",
+    acceptance: "Stale writer cannot silently overwrite a newer revision.",
+    priorState: "partial",
+    reading: "I read it as: if two windows have the same project open, the one that is behind cannot quietly replace what the other saved, and the person is told what happened and given a way forward. The register had proved this for the main project record by a compare-and-swap on the saved bytes and a cross-window notice, and listed per-module records and a Web Lock lease as remaining.",
+    summary: "This is a proof-only row: no application code changed. In one browser profile with two windows (they share storage) at both viewports, with real clicks, I found two layers and tested both. First, the workspace session lease, which the register listed as missing, exists and works: the second window opens read-only with 'Project is currently open in another window (Read-Only Mode)' and 'Editing tools stay closed in this window', offering no editing tools and a Take Over Session button; taking over lets the second window edit the latest record (its takeoff item is stored alongside the first window's), the first window becomes read-only, and an edit attempted programmatically in the old window leaves the stored record byte-for-byte as the new editor wrote it. Second, for a writer that does not hold the lease (for example another tab running an older build) the compare-and-swap still protects: a newer revision written straight into storage is left byte-for-byte untouched when this window's next edit is refused with 'A newer revision of this project was saved by another window. This window's change was not written so the newer revision is preserved.'; Download unsaved revision from this window delivers a file containing the refused edit; and Reload latest revision adopts the newer revision. Together with the Q-12 suite (a stale writer is refused and the newer bytes survive, for every store that has a revision) this is the protection for the per-module records, which sit behind the same lease.",
+    changed: [
+      "No application code changed: the proof is a new two-viewport, two-window browser harness over the existing session lease and saved-record protection.",
+    ],
+    code: ["src/studio/persistence/workspaceSessionManager.ts", "src/studio/persistence/workspaceLock.ts", "src/studio/persistence.ts", "src/studio/persistence/workspaceLock.test.ts", "src/studio/persistence/workspaceSessionManager.scope.test.ts"],
+    suites: [{ name: "session lease and saved records", log: "tests/session-lease-suite.log", note: "workspaceLock.test.ts, workspaceSessionManager.scope.test.ts and persistence.test.ts" }],
+    red: ["Proof-only row, so no code was broken. The checks are exact: byte equality of the stored record after the stale attempts, and the presence of the refusal notice, so a stale write that got through would fail the run."],
+    browser: ["At 1280x800 and 834x1112 with real clicks in two windows of one profile. Click paths: window A: Drawings > Open drawing, Takeoff > item name > Add item; window B opens (read-only), Take Over Session, Takeoff > item name > Add item; then a newer revision is written into storage and Takeoff > item name > Add item in B is refused; Download unsaved revision from this window; Reload latest revision. Captures of the read-only window, the old window after the takeover and the refusal were inspected."],
+    limits: [
+      "Partial: the per-module records (price books, design, inventory, BOM state and the rest) were not each exercised with two windows in the browser; they are protected by the same lease and, at unit level, by their own compare-and-write checks (Q-12), not by a per-module two-window journey.",
+      "The old window has no editing controls after a takeover, so its attempted edit was made by calling the store directly; that shows nothing reaches storage, but it is not a click.",
+      "The newer revision from a writer with no lease was written into storage by the harness, standing in for another tab on an older build; a real second build was not run.",
+      "Only Chromium was tested, using the Web Locks path; the BroadcastChannel fallback for browsers without Web Locks was not exercised, and a production-built or native application was not tested.",
       "Verified in the live development browser at desktop 1280x800 and tablet 834x1112 only: no production-built or native acceptance is claimed, and Jev review is pending.",
     ],
   },

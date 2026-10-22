@@ -60,6 +60,7 @@ const SUITES = {
   "tests/storage-errors-suite.log": ["src/lib/storageErrors.test.ts", "src/studio/persistence.test.ts", "src/studio/persistence/migrationAudit.test.ts"],
   "tests/accessibility-rules-suite.log": ["src/studio/focusContrast.test.ts", "src/studio/touchTargets.test.ts"],
   "tests/storage-failure-suites.log": ["src/studio/pricing/priceBookSaveFeedback.test.ts", "src/lib/storageErrors.test.ts", "src/studio/persistence/adversarialStores.test.ts"],
+  "tests/session-lease-suite.log": ["src/studio/persistence/workspaceLock.test.ts", "src/studio/persistence/workspaceSessionManager.scope.test.ts", "src/studio/persistence.test.ts"],
   "tests/smoke-screens-suite.log": ["scripts/smoke-screens-lib.test.mjs"],
   "tests/provenance-suite.log": ["src/studio/assistant/provenance.test.ts", "src/studio/assistant/workPacket.test.ts"],
   "tests/secret-boundary-suite.log": ["src/lib/secretBoundary.test.ts", "src/lib/minimaxAi.server.test.ts", "src/lib/assistantAi.server.test.ts", "src/lib/pricingResearch.server.test.ts", "src/lib/architectAi.server.test.ts", "src/lib/materialAi.server.test.ts"],
