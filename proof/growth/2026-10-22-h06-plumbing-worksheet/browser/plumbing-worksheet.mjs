@@ -119,7 +119,7 @@ async function runOne(spec) {
   await fill(drain.getByLabel("Length (m) source reference", { exact: true }), "QA synthetic drainage levels");
   await fill(drain.getByLabel("Minimum gradient (1 in N)", { exact: true }), "60");
   await fill(drain.getByLabel("Minimum gradient (1 in N) source reference", { exact: true }), "QA synthetic drainage levels");
-  await shot("01-inputs.png", "Plumbing worksheet inputs", form);
+  await shot("worksheet-01-inputs.png", "Plumbing worksheet inputs", form);
 
   // 4. A roof catchment with the supplied design rainfall.
   const catchment = await addRow("Add catchment", "Catchment 1");
@@ -127,13 +127,13 @@ async function runOne(spec) {
   await fill(catchment.getByLabel("Outlet id (optional)", { exact: true }), "OUT-1");
   await fill(catchment.getByLabel("Roof area (m2)", { exact: true }), "120");
   await fill(catchment.getByLabel("Roof area (m2) source reference", { exact: true }), "QA synthetic roof plan");
-  await fill(form.getByLabel("Design rainfall intensity (mm/h)", { exact: true }), "45");
-  await fill(form.getByLabel("Design rainfall intensity (mm/h) source reference", { exact: true }), "QA synthetic rainfall basis");
+  await fill(section("Roof catchment and stormwater").getByLabel("Design rainfall intensity (mm/h)", { exact: true }), "45");
+  await fill(section("Roof catchment and stormwater").getByLabel("Design rainfall intensity (mm/h) source reference", { exact: true }), "QA synthetic rainfall basis");
 
   // 5. A gas service whose appliance is rated for a different gas: the mismatch must be reported.
   await fill(form.getByLabel("Service gas type", { exact: true }), "natural gas");
-  await fill(form.getByLabel("Supply pressure (kPa)", { exact: true }), "5");
-  await fill(form.getByLabel("Supply pressure (kPa) source reference", { exact: true }), "QA synthetic gas basis");
+  await fill(section("Gas service").getByLabel("Supply pressure (kPa)", { exact: true }), "5");
+  await fill(section("Gas service").getByLabel("Supply pressure (kPa) source reference", { exact: true }), "QA synthetic gas basis");
   await fill(form.getByLabel("Gas density (kg/m3)", { exact: true }), "0.72");
   await fill(form.getByLabel("Gas density (kg/m3) source reference", { exact: true }), "QA synthetic gas basis");
   await fill(form.getByLabel("Reference calorific value (MJ/kg)", { exact: true }), "36");
@@ -188,8 +188,8 @@ async function runOne(spec) {
   assert.match(pipeRow, /Unknown/, "an unsupplied insulation length must read Unknown");
   check("unknown-insulation-not-zero", { row: pipeRow });
 
-  await shot("02-result.png", "Plumbing draft result", result);
-  await shot("03-form.png", "Plumbing worksheet after calculating", form);
+  await shot("worksheet-02-result.png", "Plumbing draft result", result);
+  await shot("worksheet-03-form.png", "Plumbing worksheet after calculating", form);
 
   // 7. The worksheet persists its inputs on this device for this project.
   const saved = await page.evaluate(() => {

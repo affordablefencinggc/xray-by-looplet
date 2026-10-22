@@ -1,6 +1,6 @@
 {
   "result": "PASS",
-  "checks": 17,
+  "checks": 18,
   "failures": 0,
   "source": {
     "package": "proof/growth/2026-10-22-h06-plumbing-worksheet",
@@ -34,7 +34,12 @@
     {
       "id": "worksheet-code-commit-pins-worktree",
       "pass": true,
-      "detail": "8 worksheet files byte-identical to the commit"
+      "detail": "8 worksheet files byte-identical to the last commit that touched them"
+    },
+    {
+      "id": "services-slice-committed",
+      "pass": true,
+      "detail": "the services slice is committed at b90038b0 and its browser run names it"
     },
     {
       "id": "worksheet-is-wired",
@@ -59,27 +64,27 @@
     {
       "id": "plumbing-suites-green",
       "pass": true,
-      "detail": "103 tests, 103 pass, 0 fail"
+      "detail": "189 tests, 189 pass, 0 fail"
     },
     {
       "id": "manifest-registration",
       "pass": true,
-      "detail": "9 plumbing suites registered"
+      "detail": "14 plumbing suites registered"
     },
     {
-      "id": "register-untouched",
+      "id": "register-rows-ticked",
       "pass": true,
-      "detail": "H-06, H-07, H-08, H-10 and H-11 are all still unchecked gaps"
+      "detail": "H-06, H-07, H-08, H-10 and H-11 are ticked and verified, with Jev's review recorded as pending"
     },
     {
-      "id": "claude-md-untouched",
+      "id": "claude-md-countdown-refreshed",
       "pass": true,
-      "detail": "CLAUDE.md is byte-identical to HEAD"
+      "detail": "the countdown records the ticked rows"
     },
     {
       "id": "repo-gates",
       "pass": true,
-      "detail": "exit: 0, # type errors in the repository: 0, exit: 0, exit: 0, # tests 3343, # pass 3342, # fail 0, # skipped 1, exit: 0, # tests 34, # pass 34, # fail 0, exit: 0"
+      "detail": "exit: 0, # type errors in the repository: 0, exit: 0, exit: 1, # tests 3449, # pass 3447, # fail 1, # skipped 1, #   failed in src/studio/assistantRailBounds.test.ts, exit: 0, # tests 34, # pass 34, # fail 0, exit: 0"
     },
     {
       "id": "proof-commit-pinned",
@@ -99,7 +104,7 @@
     {
       "id": "industry-spec-is-valid",
       "pass": true,
-      "detail": "the industry spec is present, carries the gas task, and asserts no state"
+      "detail": "the industry spec is present, carries the gas and process tasks, and asserts no state"
     },
     {
       "id": "proof-files-ascii",

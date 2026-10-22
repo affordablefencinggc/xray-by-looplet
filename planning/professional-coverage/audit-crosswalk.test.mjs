@@ -256,7 +256,7 @@ test("current checklist reconciliation prose matches assessed states and checked
   const requirementCount = reviewed.rows.size;
   const stateCoverage = (stateCounts.get("verified") ?? 0) + (stateCounts.get("partial") ?? 0);
   const checkedIds = [...reviewed.rows.entries()].filter(([, row]) => row.checked).map(([id]) => id).sort();
-  const currentSummary = checklistText.match(/Current reconciliation, 2026-10-21: \*\*(\d+) \/ (\d+) state coverage = (\d+) verified \+ (\d+) partial\*\*; planned (\d+), gaps (\d+), in-progress (\d+), dependency-blocked (\d+), failed (\d+), not-assessed (\d+)\./);
+  const currentSummary = checklistText.match(/Current reconciliation, 2026-10-22: \*\*(\d+) \/ (\d+) state coverage = (\d+) verified \+ (\d+) partial\*\*; planned (\d+), gaps (\d+), in-progress (\d+), dependency-blocked (\d+), failed (\d+), not-assessed (\d+)\./);
   const checkedSummary = checklistText.match(/^\*\*(\d+) A–Z rows carry a verified state, and (\d+) rows are ticked:\*\* (.+)$/m);
 
   assert.ok(currentSummary, "checklist must include its current dated reconciliation");
@@ -390,11 +390,11 @@ test("generated A–Z report keeps all rows and displays only reviewed verified 
   const provenanceRow = generatedItems.find((item) => item.id === "T-12");
 
   assert.equal(generatedItems.length, 375);
-  assert.equal(verified.length, 45);
-  assert.deepEqual(checked.map((item) => item.id).sort(), ["B-01", "B-04", "B-07", "B-10", "C-03", "C-04", "C-09", "C-14", "D-01", "D-02", "D-03", "D-04", "D-05", "D-06", "D-07", "D-08", "D-09", "D-10", "D-13", "D-14", "D-15", "E-01", "E-02", "E-03", "E-04", "E-05", "E-07", "E-09", "E-10", "E-11", "E-12", "E-13", "Q-01", "Q-03", "Q-14", "T-01", "T-03", "T-04", "T-07", "T-09", "T-10", "T-11", "T-12", "T-13", "X-02"]);
+  assert.equal(verified.length, 50);
+  assert.deepEqual(checked.map((item) => item.id).sort(), ["B-01", "B-04", "B-07", "B-10", "C-03", "C-04", "C-09", "C-14", "D-01", "D-02", "D-03", "D-04", "D-05", "D-06", "D-07", "D-08", "D-09", "D-10", "D-13", "D-14", "D-15", "E-01", "E-02", "E-03", "E-04", "E-05", "E-07", "E-09", "E-10", "E-11", "E-12", "E-13", "H-06", "H-07", "H-08", "H-10", "H-11", "Q-01", "Q-03", "Q-14", "T-01", "T-03", "T-04", "T-07", "T-09", "T-10", "T-11", "T-12", "T-13", "X-02"]);
   assert.ok(checked.every((item) => item.state === "verified"));
-  assert.ok(reportHtml.includes("<strong>45</strong><span>Acceptance rows checked</span>"));
-  assert.ok(reportHtml.includes("<strong>45</strong><span>Rows assessed as verified</span>"));
+  assert.ok(reportHtml.includes("<strong>50</strong><span>Acceptance rows checked</span>"));
+  assert.ok(reportHtml.includes("<strong>50</strong><span>Rows assessed as verified</span>"));
   const plannedRow = generatedItems.find((item) => item.id === "Q-05");
   assert.equal(plannedRow?.state, "planned");
   assert.equal(plannedRow?.checked, false);
@@ -413,7 +413,7 @@ test("generated A–Z report keeps all rows and displays only reviewed verified 
   const z12 = generatedItems.find((item) => item.id === "Z-12");
   assert.equal(z12?.checked, false, "Z-12 stays open until its row-specific acceptance passes");
   assert.equal(z12?.state, "partial", "Z-12 has a named remaining acceptance boundary");
-  assert.equal(validation.verifiedRequirements, 45);
+  assert.equal(validation.verifiedRequirements, 50);
   assert.equal(generated.categories.some((category) => category.items.some((item) => item.id === "F-15")), false);
   assert.match(checklistText, /XRAY\.EXT\.001 \(legacy alias F-15\).*outside the A–Z requirement count and status totals/i);
   const reconciliationRow = generatedItems.find((item) => item.id === "T-13");
