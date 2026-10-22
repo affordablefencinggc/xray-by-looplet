@@ -3,7 +3,7 @@
 // The generator tools in ./tools read this file; nothing here is a claim beyond those packages.
 const PKG = (name) => "proof/growth/2026-10-22-" + name;
 
-export const ROW_ORDER = ["E-05", "E-06", "E-04", "E-08", "E-09", "E-10", "E-12", "E-13", "E-07", "B-03", "B-08", "B-14", "B-02", "E-14", "E-15", "E-11", "E-01", "E-02", "X-12", "X-10", "X-13", "X-11", "X-14", "X-06", "X-07", "X-08", "Q-02", "Q-12", "U-09", "U-13", "U-05", "U-08", "U-02", "U-11", "U-04", "U-03", "U-06", "U-01", "Z-09", "Z-12", "Z-08", "Z-10"];
+export const ROW_ORDER = ["E-05", "E-06", "E-04", "E-08", "E-09", "E-10", "E-12", "E-13", "E-07", "B-03", "B-08", "B-14", "B-02", "E-14", "E-15", "E-11", "E-01", "E-02", "X-12", "X-10", "X-13", "X-11", "X-14", "X-06", "X-07", "X-08", "Q-02", "Q-12", "U-09", "U-13", "U-05", "U-08", "U-02", "U-11", "U-04", "U-03", "U-06", "U-01", "Z-09", "Z-12", "Z-08", "Z-10", "R-14"];
 
 export const rows = {
   "E-05": {
@@ -926,6 +926,27 @@ export const rows = {
       "The last confirmed revision here is the original older record kept beside the new one; a partial write after the record was replaced, or a crash in the middle of a save, was not simulated here (B-11 forced termination is a known blocker).",
       "Only the project record's upgrade was exercised. The architectural design, price books, inventory and other stores refuse a newer or unreadable record and keep their bytes (Q-12 adversarial suite, unit level and one browser run) but have no upgrade of their own to fail.",
       "Storage exhaustion was simulated by filling localStorage; a disk-full, a killed tab or a second tab racing the upgrade were not.",
+      "Verified in the live development browser at desktop 1280x800 and tablet 834x1112 only: no production-built or native acceptance is claimed, and Jev review is pending.",
+    ],
+  },
+  "R-14": {
+    title: "Image/video export and accessibility", state: "partial", pkg: PKG("r14-render-review-accessibility"), harness: "r14-render-review-accessibility",
+    acceptance: "Output is legible and controls support keyboard operation.",
+    priorState: "partial",
+    reading: "I read it as two checks on the render and review surfaces: what they show is legible (readable contrast and named controls) and everything on them can be reached and operated from the keyboard with a visible focus mark. The register's boundary was that no accessibility audit covered the render and review surfaces; image and video export themselves were not the part left open, so I did not re-test them.",
+    summary: "This is a proof-only row: no application code changed. I ran the same audit used for U-05 on the surfaces the register named, with a synthetic drawing open so the review surface has content: Visualise, Visualise > 3D viewer, Visualise > Renders, Checks, Checks > Review issues and Checks > Evidence & exports. At both viewports with real key presses: 232 Tab stops across the 3D viewer, Renders, Review issues and Evidence & exports all show a visible focus indicator and are on screen, with no keyboard trap (at least 8 distinct controls on each surface); the Visualise tab opens with the Enter key and exactly one main tab is marked current; on all six surfaces there are 0 controls without an accessible name and 0 text elements below WCAG AA contrast (4.5:1, 3:1 for large text); and with prefers-reduced-motion set, no long or endless CSS animation is running on the viewer, Renders or Review issues. No defect was found. Captures of the Renders and Review issues surfaces were inspected: the Renders page lists its camera and appearance brief and says plainly that it does not generate images, and Review issues shows its two blockers in words.",
+    changed: [
+      "No application code changed: the proof is a new two-viewport browser harness over the existing Visualise, Renders and Checks surfaces, reusing the audit built for U-05.",
+    ],
+    code: ["src/studio/RenderStudio.tsx", "src/studio/Studio.tsx", "src/studio/SourceBuildingViewer.tsx"],
+    suites: [{ name: "accessibility rules", log: "tests/accessibility-rules-suite.log", note: "focusContrast.test.ts and touchTargets.test.ts" }],
+    red: ["Proof-only row, so no code was broken. The audit is the one that failed on the Design workspace and the Estimate labels before the U-05 fixes (tests/red-on-old-css.json in that package), so it is known to detect missing names, low contrast and missing focus indicators."],
+    browser: ["At 1280x800 and 834x1112 with real key presses. Click paths: Visualise, Visualise > 3D viewer, Visualise > Renders, Checks, Checks > Review issues, Checks > Evidence & exports, each walked with Tab from the top of the page; the Visualise tab focused and opened with Enter; the same surfaces with reduced motion requested. Captures of the Renders and Review issues surfaces were inspected."],
+    limits: [
+      "Partial: no 3D model was loaded, so the 3D canvas itself (orbit, fly, walk, picking) and its on-canvas controls were not walked; with no model the viewer shows its empty state. The render surface was audited without an AI render present.",
+      "Image and video export were not exercised: no image was exported and no recorded video was produced. The register's note that video export is limited to recorded QA capture stands.",
+      "The contrast scan is mine, not an audited tool: it reads computed text colours against the nearest opaque background and cannot see text drawn on a canvas or over an image, or non-text contrast.",
+      "No screen reader was run, and 'legible' is checked as contrast and accessible names, not as typographic quality of an exported image.",
       "Verified in the live development browser at desktop 1280x800 and tablet 834x1112 only: no production-built or native acceptance is claimed, and Jev review is pending.",
     ],
   },
