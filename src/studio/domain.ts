@@ -499,7 +499,7 @@ export const takeoffOverlapDecisionSchema = z.enum(["include-both", "exclude-lef
 export type TakeoffOverlapDecision = z.infer<typeof takeoffOverlapDecisionSchema>;
 
 const takeoffOverlapEntityReferenceSchema = z.object({
-  entityType: z.enum(["run", "sketch"]),
+  entityType: z.enum(["run", "sketch", "marker"]),
   entityId: z.string().min(1).max(200),
   geometryFingerprint: z.string().regex(/^[a-f0-9]{64}$/),
 }).strict();

@@ -1,6 +1,12 @@
+/**
+ * Two count markers closer than this (source-page units, well under a millimetre on paper) are possible
+ * duplicates: a double click or two placements on the same snap point. Markers a clear unit apart are distinct.
+ */
+export const MARKER_DUPLICATE_DISTANCE = 0.75;
+
 export type TakeoffOverlapDisposition = "clear" | "needs-review" | "scan-incomplete" | "reviewed-included" | "excluded-duplicate";
 
-type OverlapEntity = { entityType: "run" | "sketch"; entityId: string; label: string };
+type OverlapEntity = { entityType: "run" | "sketch" | "marker"; entityId: string; label: string };
 type OverlapPair = {
   left: OverlapEntity;
   right: OverlapEntity;
@@ -15,7 +21,7 @@ export function takeoffOverlapDisposition(
   },
   measurement: { entityType: string; entityId: string },
 ): { status: TakeoffOverlapDisposition; partners: string[] } {
-  if (measurement.entityType !== "run" && measurement.entityType !== "sketch") return { status: "clear", partners: [] };
+  if (measurement.entityType !== "run" && measurement.entityType !== "sketch" && measurement.entityType !== "marker") return { status: "clear", partners: [] };
   const key = `${measurement.entityType}:${measurement.entityId}`;
   if (totals.overlapIssues.some((issue) => issue.entityKeys.includes(key))) {
     return { status: "scan-incomplete", partners: [] };

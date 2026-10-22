@@ -114,7 +114,7 @@ describe("TakeoffItemsView", () => {
       measurement({ entityType: "run", entityId: "r1", label: "North wall", itemId: fence.id }),
       measurement({ entityType: "sketch", entityId: "s1", label: "Wall trace", itemId: fence.id, quantity: 4 }),
     ]);
-    assert.match(html, /Line overlap review/);
+    assert.match(html, /Overlap and duplicate review/);
     assert.match(html, /Open North wall source region/);
     assert.match(html, /Open Wall trace source region/);
     assert.match(html, /Both are distinct · include both/);

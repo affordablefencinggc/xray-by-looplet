@@ -8,7 +8,7 @@ import type {
   TakeoffMeasurement,
   TakeoffTotals,
 } from "./takeoffItems.ts";
-import { takeoffOverlapDisposition, type TakeoffOverlapDisposition } from "./takeoffOverlapReview.ts";
+import { MARKER_DUPLICATE_DISTANCE, takeoffOverlapDisposition, type TakeoffOverlapDisposition } from "./takeoffOverlapReview.ts";
 import type { TakeoffOverlapDecision } from "./domain.ts";
 import type { TakeoffSourceTarget } from "./takeoffSourceLink.ts";
 import type { ModelPartAssociationState } from "./takeoffModelPartAssociation.ts";
@@ -152,16 +152,16 @@ export function TakeoffItemsView(props: TakeoffItemsViewProps) {
       </form>
 
       {(totals.overlapPairs.length > 0 || totals.overlapIssues.length > 0) && (
-        <section className="takeoff-overlap-review" aria-label="Overlapping line measurements">
+        <section className="takeoff-overlap-review" aria-label="Overlapping line and duplicate marker measurements">
           <header>
-            <h3>Line overlap review</h3>
-            <p>Potentially shared run or trace lines on the same sheet and takeoff item. X-Ray does not guess which mark is a duplicate; unresolved lines stay out of the total.</p>
+            <h3>Overlap and duplicate review</h3>
+            <p>Potentially shared run or trace lines, and count markers placed on top of each other, on the same sheet and takeoff item. X-Ray does not guess which mark is a duplicate; unresolved measurements stay out of the total.</p>
           </header>
           {totals.overlapIssues.map((issue) => {
             const item = items.find((candidate) => candidate.id === issue.itemId);
             return <div className="takeoff-overlap-issue" role="alert" key={`${issue.itemId}:${issue.sheet}`}>
               <strong>Totals held · complete scan needed</strong>
-              <span>{item?.name ?? "Takeoff item"} · Sheet {issue.sheet + 1} · {issue.measurementCount} measured lines. {issue.reason}</span>
+              <span>{item?.name ?? "Takeoff item"} · Sheet {issue.sheet + 1} · {issue.measurementCount} {issue.entityKind === "marker" ? "count markers" : "measured lines"}. {issue.reason}</span>
             </div>;
           })}
           {totals.overlapPairs.map((pair) => {
@@ -178,7 +178,9 @@ export function TakeoffItemsView(props: TakeoffItemsViewProps) {
                   {pair.decision === null ? "Review required" : pair.decision === "include-both" ? "Reviewed · both included" : "Reviewed · duplicate excluded"}
                 </span>
               </div>
-              <p><strong>{pair.left.label}</strong> ({format(pair.left.quantity, "m")} m) shares a collinear line segment with <strong>{pair.right.label}</strong> ({format(pair.right.quantity, "m")} m).</p>
+              {pair.left.entityType === "marker"
+                ? <p><strong>{pair.left.label}</strong> and <strong>{pair.right.label}</strong> are count markers on almost exactly the same spot, so they may count the same item twice. Each is worth 1 ea.</p>
+                : <p><strong>{pair.left.label}</strong> ({format(pair.left.quantity, "m")} m) shares a collinear line segment with <strong>{pair.right.label}</strong> ({format(pair.right.quantity, "m")} m).</p>}
               <div className="takeoff-overlap-source-links">
                 {leftTarget ? <button type="button" className="takeoff-source-link" onClick={() => props.onOpenSource(leftTarget)}>Open {pair.left.label} source region</button> : <span className="takeoff-muted">{pair.left.label}: source region unavailable</span>}
                 {rightTarget ? <button type="button" className="takeoff-source-link" onClick={() => props.onOpenSource(rightTarget)}>Open {pair.right.label} source region</button> : <span className="takeoff-muted">{pair.right.label}: source region unavailable</span>}
@@ -188,7 +190,7 @@ export function TakeoffItemsView(props: TakeoffItemsViewProps) {
                 <button type="button" className="pill" onClick={() => props.onReviewOverlap(pair.id, "exclude-left")}>Exclude {pair.left.label} as duplicate</button>
                 <button type="button" className="pill" onClick={() => props.onReviewOverlap(pair.id, "exclude-right")}>Exclude {pair.right.label} as duplicate</button>
               </div> : <div className="takeoff-overlap-resolution">
-                <span>{pair.decision === "include-both" ? "Operator confirmed both lines are distinct." : `Excluded ${excludedKey === leftKey ? pair.left.label : pair.right.label} from the total as a duplicate.`}</span>
+                <span>{pair.decision === "include-both" ? "Operator confirmed both are distinct." : `Excluded ${excludedKey === leftKey ? pair.left.label : pair.right.label} from the total as a duplicate.`}</span>
                 <button type="button" className="pill" onClick={() => props.onReviewOverlap(pair.id, null)}>Reopen review</button>
               </div>}
             </article>;

@@ -1,7 +1,9 @@
 import { sha256 } from "@noble/hashes/sha2.js";
 import { getCalibrationForSheet, sourceBoundCalibrationIssue } from "./calibration.ts";
 import { sourceDrawingRevisionContext } from "./calibrationRevision.ts";
-import { takeoffOverlapDisposition } from "./takeoffOverlapReview.ts";
+import { MARKER_DUPLICATE_DISTANCE, takeoffOverlapDisposition } from "./takeoffOverlapReview.ts";
+
+export { MARKER_DUPLICATE_DISTANCE };
 import {
   createId,
   type FenceRun,
@@ -46,8 +48,10 @@ export type TakeoffMeasurement = {
   itemId: string | null;
 };
 
+export type TakeoffOverlapEntityType = "run" | "sketch" | "marker";
+
 export type TakeoffOverlapEntity = {
-  entityType: "run" | "sketch";
+  entityType: TakeoffOverlapEntityType;
   entityId: string;
   label: string;
   quantity: number;
@@ -67,6 +71,8 @@ export type TakeoffOverlapPair = {
 };
 
 export type TakeoffOverlapAnalysisIssue = {
+  /** Whether the held set is measured lines or count markers; absent means lines. */
+  entityKind?: "line" | "marker";
   itemId: string;
   sheet: number;
   measurementCount: number;
@@ -384,7 +390,7 @@ function sha256Hex(value: unknown): string {
   return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
-function overlapEntityKey(entityType: "run" | "sketch", entityId: string): string {
+function overlapEntityKey(entityType: TakeoffOverlapEntityType, entityId: string): string {
   return `${entityType}:${entityId}`;
 }
 
@@ -482,6 +488,74 @@ function sameReviewScope(review: TakeoffOverlapReview, pair: TakeoffOverlapPair)
     review.left.geometryFingerprint === pair.left.geometryFingerprint &&
     review.right.entityType === pair.right.entityType && review.right.entityId === pair.right.entityId &&
     review.right.geometryFingerprint === pair.right.geometryFingerprint;
+}
+
+/**
+ * Finds count markers that sit on top of each other on the same sheet and takeoff item. Like line
+ * overlap it never decides which one is the duplicate: a close pair is held until an operator keeps
+ * both or excludes one, and a decision binds to the source hash and to both marker positions.
+ */
+function detectMarkerDuplicatePairs(
+  job: FencingJob,
+  measurements: readonly TakeoffMeasurement[],
+  document: { id: string; sha256: string },
+): { pairs: TakeoffOverlapPair[]; issues: TakeoffOverlapAnalysisIssue[] } {
+  const items = new Map((job.takeoffItems ?? []).map((item) => [item.id, item]));
+  const groups = new Map<string, { measurement: TakeoffMeasurement; point: { x: number; y: number }; fingerprint: string }[]>();
+  for (const measurement of measurements) {
+    if (
+      measurement.entityType !== "marker" || measurement.kind !== "count" || measurement.quantity === null ||
+      !(measurement.quantity > 0) || !measurement.itemId || items.get(measurement.itemId)?.kind !== "count"
+    ) continue;
+    const annotation = (job.annotations ?? []).find((entry) => entry.id === measurement.entityId && entry.kind === "marker");
+    if (
+      !annotation || annotation.sheet !== measurement.sheet || annotation.coordinateSpace !== "source-page-v1" ||
+      annotation.documentId !== document.id || annotation.sourceSha256 !== document.sha256 ||
+      annotation.points.length !== 1 || !Number.isFinite(annotation.points[0].x) || !Number.isFinite(annotation.points[0].y)
+    ) continue;
+    const point = annotation.points[0];
+    const key = `${measurement.sheet} ${measurement.itemId}`;
+    const group = groups.get(key) ?? [];
+    group.push({ measurement, point, fingerprint: sha256Hex([point.x, point.y]) });
+    groups.set(key, group);
+  }
+  const pairs: TakeoffOverlapPair[] = [];
+  const issues: TakeoffOverlapAnalysisIssue[] = [];
+  for (const group of groups.values()) {
+    if (group.length < 2) continue;
+    const itemId = group[0].measurement.itemId!, sheet = group[0].measurement.sheet;
+    if (group.length > MAX_OVERLAP_ENTITIES_PER_GROUP) {
+      issues.push({
+        entityKind: "marker", itemId, sheet, measurementCount: group.length,
+        reason: "The duplicate-marker scan limit was reached. Markers in this item and sheet are held until the set is reduced.",
+        entityKeys: group.map(({ measurement }) => overlapEntityKey("marker", measurement.entityId)),
+      });
+      continue;
+    }
+    const ordered = [...group].sort((a, b) => {
+      const left = overlapEntityKey("marker", a.measurement.entityId), right = overlapEntityKey("marker", b.measurement.entityId);
+      return left < right ? -1 : left > right ? 1 : 0;
+    });
+    for (let leftIndex = 0; leftIndex < ordered.length - 1; leftIndex += 1) {
+      for (let rightIndex = leftIndex + 1; rightIndex < ordered.length; rightIndex += 1) {
+        const a = ordered[leftIndex], b = ordered[rightIndex];
+        if (Math.hypot(a.point.x - b.point.x, a.point.y - b.point.y) > MARKER_DUPLICATE_DISTANCE) continue;
+        const leftRef = { entityType: "marker" as const, entityId: a.measurement.entityId, geometryFingerprint: a.fingerprint };
+        const rightRef = { entityType: "marker" as const, entityId: b.measurement.entityId, geometryFingerprint: b.fingerprint };
+        const scope = { projectId: job.id, documentId: document.id, sourceSha256: document.sha256, sheet, itemId, left: leftRef, right: rightRef };
+        const pair: TakeoffOverlapPair = {
+          ...scope,
+          id: sha256Hex(scope),
+          left: { ...leftRef, label: a.measurement.label, quantity: a.measurement.quantity! },
+          right: { ...rightRef, label: b.measurement.label, quantity: b.measurement.quantity! },
+          decision: null,
+        };
+        const review = (job.takeoffOverlapReviews ?? []).find((candidate) => sameReviewScope(candidate, pair));
+        pairs.push({ ...pair, decision: review?.decision ?? null });
+      }
+    }
+  }
+  return { pairs, issues };
 }
 
 /**
@@ -605,7 +679,8 @@ export function detectTakeoffOverlapPairs(
       pairs.push({ ...pair, decision: review?.decision ?? null });
     }
   }
-  return { pairs, issues };
+  const markers = detectMarkerDuplicatePairs(job, measurements, { id: document.id, sha256: document.sha256 });
+  return { pairs: [...pairs, ...markers.pairs], issues: [...issues, ...markers.issues] };
 }
 
 export type SheetQuantity = { sheet: number; quantity: number; measurements: number };
@@ -706,7 +781,7 @@ export function computeTakeoffTotals(job: FencingJob, measurements: readonly Tak
         uncountedCount += 1;
         continue;
       }
-      const entityKey = member.entityType === "run" || member.entityType === "sketch"
+      const entityKey = member.entityType === "run" || member.entityType === "sketch" || member.entityType === "marker"
         ? overlapEntityKey(member.entityType, member.entityId)
         : null;
       if (entityKey && overlapHeld.has(entityKey)) {
@@ -996,8 +1071,8 @@ export function takeoffEvidenceCsv(
   const itemNames = new Map(totals.items.map((total) => [total.item.id, total.item.name]));
   for (const issue of totals.overlapIssues) {
     rows.push([
-      "overlap-scan-issue", drawingLabel, itemNames.get(issue.itemId) ?? "(unknown item)", "Line overlap scan incomplete",
-      "run/sketch", issue.entityKeys.join("; "), "m", issue.sheet + 1, issue.measurementCount, "", "", "", "",
+      "overlap-scan-issue", drawingLabel, itemNames.get(issue.itemId) ?? "(unknown item)", issue.entityKind === "marker" ? "Duplicate marker scan incomplete" : "Line overlap scan incomplete",
+      issue.entityKind === "marker" ? "marker" : "run/sketch", issue.entityKeys.join("; "), issue.entityKind === "marker" ? "ea" : "m", issue.sheet + 1, issue.measurementCount, "", "", "", "",
       "source-linked lines held", "", "", "", "not applicable", issue.reason,
       "No total is relied upon while the overlap scan is incomplete.", "", "Review required", "", "no · scan incomplete",
       issue.measurementCount, "", "", "",
