@@ -115,7 +115,8 @@ function marker(document: DocumentRevision, id: string, x: number): NonNullable<
     value: 1,
     unit: "ea",
     sheet: 0,
-    points: [{ x, y: 1 }],
+    // Fixture markers are spaced 50 source units apart so none is a possible duplicate of another.
+    points: [{ x: x * 50, y: 1 }],
     documentId: document.id,
     sourceSha256: document.sha256!,
     coordinateSpace: "source-page-v1",

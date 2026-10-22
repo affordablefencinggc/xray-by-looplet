@@ -1,8 +1,9 @@
 /**
- * Two count markers closer than this (source-page units, well under a millimetre on paper) are possible
- * duplicates: a double click or two placements on the same snap point. Markers a clear unit apart are distinct.
+ * Two count markers closer than this (source-page units, under 2 mm on paper and about a screen pixel off
+ * on a fitted sheet) are possible duplicates. The Marker tool already refuses a second click under 0.5 units
+ * from an existing marker, so this catches the click that lands a pixel off, and markers added another way.
  */
-export const MARKER_DUPLICATE_DISTANCE = 0.75;
+export const MARKER_DUPLICATE_DISTANCE = 5;
 
 export type TakeoffOverlapDisposition = "clear" | "needs-review" | "scan-incomplete" | "reviewed-included" | "excluded-duplicate";
 

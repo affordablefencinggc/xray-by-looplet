@@ -179,7 +179,7 @@ export function TakeoffItemsView(props: TakeoffItemsViewProps) {
                 </span>
               </div>
               {pair.left.entityType === "marker"
-                ? <p><strong>{pair.left.label}</strong> and <strong>{pair.right.label}</strong> are count markers on almost exactly the same spot, so they may count the same item twice. Each is worth 1 ea.</p>
+                ? <p><strong>{pair.left.label}</strong> and <strong>{pair.right.label}</strong> are count markers on almost exactly the same spot (within about 2 mm on the drawing), so they may count the same item twice. Each is worth 1 ea.</p>
                 : <p><strong>{pair.left.label}</strong> ({format(pair.left.quantity, "m")} m) shares a collinear line segment with <strong>{pair.right.label}</strong> ({format(pair.right.quantity, "m")} m).</p>}
               <div className="takeoff-overlap-source-links">
                 {leftTarget ? <button type="button" className="takeoff-source-link" onClick={() => props.onOpenSource(leftTarget)}>Open {pair.left.label} source region</button> : <span className="takeoff-muted">{pair.left.label}: source region unavailable</span>}
