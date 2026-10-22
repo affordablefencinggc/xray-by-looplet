@@ -41,7 +41,11 @@ describe("SC-19 assistant rail containment", () => {
     assert.match(docked, /:root\[data-assistant-rail="true"\]\s+\.live-assistant\.is-open/);
     assert.match(docked, /left:\s*var\(--assistant-rail-left,\s*auto\)\s*!important/);
     assert.match(docked, /width:\s*var\(--assistant-rail-width,\s*var\(--right-menu-width,\s*400px\)\)\s*!important/);
-    assert.match(docked, /top:\s*var\(--assistant-rail-top,\s*0px\)\s*!important/);
+    // The measured rail top (the nested Sketch inspector can sit at 590px of an 800px viewport) may never leave the docked panel
+    // shorter than 520px: at 210px its composer and permission prompt were below the viewport.
+    assert.match(docked, /top:\s*min\(var\(--assistant-rail-top,\s*0px\),\s*max\(8px,\s*calc\(100vh\s*-\s*520px\)\)\)\s*!important/);
+    // The 44px corner resize boxes are hidden while docked: the top-right one covered the collapse button.
+    assert.match(docked, /:root\[data-assistant-rail="true"\]\s+\.assistant-corner,/);
     assert.match(docked, /bottom:\s*var\(--assistant-column-bottom,\s*0px\)\s*!important/);
     assert.match(docked, /\.live-assistant\.is-open\s+\.live-assistant-launcher\s*\{\s*display:\s*none/);
     assert.match(docked, /data-right-menu-collapsed="true"\]\s+\.live-assistant\s*\{\s*display:\s*none/);
