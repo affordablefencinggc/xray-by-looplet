@@ -3,7 +3,7 @@
 // The generator tools in ./tools read this file; nothing here is a claim beyond those packages.
 const PKG = (name) => "proof/growth/2026-10-22-" + name;
 
-export const ROW_ORDER = ["E-05", "E-06", "E-04", "E-08", "E-09", "E-10", "E-12", "E-13", "E-07", "B-03", "B-08", "B-14", "B-02", "E-14", "E-15", "E-11", "E-01", "E-02", "X-12"];
+export const ROW_ORDER = ["E-05", "E-06", "E-04", "E-08", "E-09", "E-10", "E-12", "E-13", "E-07", "B-03", "B-08", "B-14", "B-02", "E-14", "E-15", "E-11", "E-01", "E-02", "X-12", "X-10"];
 
 export const rows = {
   "E-05": {
@@ -412,6 +412,28 @@ export const rows = {
       "Partial: rejecting a change that has already been applied still relies on undo rather than a proposal queue. This proof covers declining a proposal before it is applied.",
       "The model is a deterministic provider fixture, not a live model: it proves the app's review and rejection path, not any model's behaviour.",
       "Escape inside the prompt declines; Escape elsewhere in the panel still collapses it, and a collapse with a prompt pending declines it.",
+      "Verified in the live development browser at desktop 1280x800 and tablet 834x1112 only: no production-built or native acceptance is claimed, and Jev review is pending.",
+    ],
+  },
+  "X-10": {
+    title: "Tool permission and secret boundaries", state: "partial", pkg: PKG("x10-secret-boundary"), harness: "x10-secret-boundary",
+    acceptance: "AI cannot reveal keys or issue unapproved external mutations.",
+    priorState: "partial",
+    summary: "The register's boundary was that no adversarial attempt to extract a key had been executed. A fresh review found a real hole: the assistant routes refused a reply that carried the key in its plain form only, and a MiniMax error status message from the upstream was returned to the browser verbatim, so a hostile or compromised upstream, which is the only party handed the key, could hand it back as a URL-encoded or base64 string or inside an error. Every route that returns provider text to the browser (assistant on Gemini and MiniMax, layout, material and pricing research) now checks the reply against every configured provider key in the plain form and in URL-encoded, base64 (padded and unpadded), JSON-escaped, reversed, lower-case and upper-case forms, refuses a reply that carries one, and redacts every service error before it is returned. With synthetic keys only, a browser run starts the app's own server with three synthetic keys in its environment and its upstream pointed at a stand-in provider that is handed the real key in the Authorization header and tries to return it six ways (in the text, URL-encoded, base64, in a tool argument, in an error status message and in an HTTP error body). At 1280x800 and 834x1112 through the real chat box, no spelling of any key appears on screen, in the page DOM, localStorage, sessionStorage, cookies, IndexedDB, the browser console, any response or request the browser handled (about 775 responses per viewport) or the server's own log, and the stand-in provider confirms it received the real key on every call. The error status message is shown with the key redacted. Unapproved external mutation is blocked by the permission gate and its human review path, proved separately for X-12.",
+    changed: [
+      "`src/lib/secretBoundary.ts` (new): the key spellings, a containment check and redaction.",
+      "`src/lib/minimaxAi.server.ts`, `assistantAi.server.ts`, `pricingResearch.server.ts`, `architectAi.server.ts` and `materialAi.server.ts`: replies are checked against every configured key in every spelling and refused; service errors and the MiniMax status message are redacted.",
+      "A unit test for each route with a hostile reply (red on the previous code), registered in the manifest.",
+    ],
+    code: ["src/lib/secretBoundary.ts", "src/lib/secretBoundary.test.ts", "src/lib/minimaxAi.server.ts", "src/lib/minimaxAi.server.test.ts", "src/lib/assistantAi.server.ts", "src/lib/assistantAi.server.test.ts", "src/lib/pricingResearch.server.ts", "src/lib/pricingResearch.server.test.ts", "src/lib/architectAi.server.ts", "src/lib/architectAi.server.test.ts", "src/lib/materialAi.server.ts", "src/lib/materialAi.server.test.ts", "proof/growth/2026-10-22-x-assistant-fixture/fixture.mjs"],
+    suites: [{ name: "provider routes and secret boundary", log: "tests/secret-boundary-suite.log", note: "secretBoundary, minimaxAi, assistantAi, pricingResearch, architectAi and materialAi server tests" }],
+    red: ["Every new route test failed on the previous code, and the browser harness failed on it too: the URL-encoded key was shown on screen (tests/red-on-old-code.json)."],
+    browser: ["At 1280x800 and 834x1112 the app's own server runs with three synthetic keys and a stand-in upstream. One normal reply and six hostile replies (key echoed in text, URL-encoded, base64, in a tool argument, in an error status message and in an HTTP error body) are sent through the real chat box. The person sees the failure or the redacted provider message each time. No spelling of any key appears on screen, in the DOM, storage, cookies, IndexedDB, console, any response or request the browser handled, or the server log; the stand-in provider received the real key on all 30 calls."],
+    limits: [
+      "Partial: the 'model' is a deterministic stand-in provider, not a live model, so nothing here shows how a real model behaves; it shows that nothing a provider returns can carry a key to the browser in the spellings checked.",
+      "Only the common spellings are detected (plain, URL-encoded, base64, JSON-escaped, reversed, case-changed). A hostile upstream that splits, hashes or otherwise transforms the key is not detected.",
+      "The provider itself is handed the key in the Authorization header, as any API client does; this boundary protects the browser and logs, not the provider relationship.",
+      "Unapproved external mutation is covered by the permission gate and the X-12 review proof, not re-proved here.",
       "Verified in the live development browser at desktop 1280x800 and tablet 834x1112 only: no production-built or native acceptance is claimed, and Jev review is pending.",
     ],
   },
