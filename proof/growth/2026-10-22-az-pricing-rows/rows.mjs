@@ -3,7 +3,7 @@
 // The generator tools in ./tools read this file; nothing here is a claim beyond those packages.
 const PKG = (name) => "proof/growth/2026-10-22-" + name;
 
-export const ROW_ORDER = ["E-05", "E-06", "E-04", "E-08", "E-09", "E-10", "E-12", "E-13", "E-07", "B-03", "B-08", "B-14", "B-02", "E-14", "E-15", "E-11", "E-01", "E-02", "X-12", "X-10", "X-13", "X-11", "X-14", "X-06", "X-07", "X-08", "Q-02"];
+export const ROW_ORDER = ["E-05", "E-06", "E-04", "E-08", "E-09", "E-10", "E-12", "E-13", "E-07", "B-03", "B-08", "B-14", "B-02", "E-14", "E-15", "E-11", "E-01", "E-02", "X-12", "X-10", "X-13", "X-11", "X-14", "X-06", "X-07", "X-08", "Q-02", "Q-12"];
 
 export const rows = {
   "E-05": {
@@ -586,6 +586,27 @@ export const rows = {
       "Partial: it walks the screens reachable through tab sets with an empty project and with one drawing. It does not walk dialogs, wizards or states that need data (a priced worksheet, an issued quote, a measured run), and it presses nothing that changes data, so those screens are covered by their own row proofs rather than by this gate.",
       "Whether it runs on every change depends on someone running npm run smoke:screens: it is a standing command, not yet a required step in a build pipeline.",
       "A screen that renders but renders the wrong thing is not caught; it fails only on runtime errors, blank or error screens, server errors, sideways overflow and screens it cannot open.",
+      "Verified in the live development browser at desktop 1280x800 and tablet 834x1112 only: no production-built or native acceptance is claimed, and Jev review is pending.",
+    ],
+  },
+  "Q-12": {
+    title: "Regression and adversarial tests", state: "partial", pkg: PKG("q12-adversarial-stores"), harness: "q12-adversarial-stores",
+    acceptance: "Malformed files, cancellations and stale edits preserve data.",
+    priorState: "partial",
+    summary: "The register's boundary was that adversarial coverage was per slice rather than a standing suite over every store. src/studio/persistence/adversarialStores.test.ts is now that suite for the stores that hold a person's work. Each store is described once by an adapter (architect design, project materials, source takeoff, price books, component inventory, project record) and the same battery runs against all of them: nine malformed and hostile stored payloads (non-JSON, truncated JSON, an array, null, a future schema version, prototype-pollution keys, wrong field types, an empty string and an 8 MB string), a stale writer, a write that fails with a quota error, and a record that belongs to another project. The contract is the same everywhere: loading never throws and never changes what is stored, an unreadable store is not overwritten, a stale writer is refused and the newer bytes survive, and a failed write leaves the stored bytes as they were. A key-family test scans the source for every xray: storage key and fails when a store exists that has neither an adapter nor a classification, so a new store cannot be added without being covered. The suite found two real defects in the component inventory store, which overwrote unreadable bytes and had no stale-writer guard; both are fixed (the old bytes are now copied to a recovery key before any overwrite, and a record with a newer revision is refused). In the real app at both viewports, hostile bytes were written into four real stores and the app was reloaded and walked through five tabs: it rendered every screen, said so on the price books screen (saved price books could not be read, they are preserved, saving is blocked), and every hostile value was still byte-identical afterwards.",
+    changed: [
+      "`src/studio/persistence/adversarialStores.test.ts` (new): the standing suite, 31 tests, registered in the manifest.",
+      "`src/studio/construction/inventoryPersistence.ts`: a save refuses a record older than the stored one (reason stale), and unreadable stored bytes are copied to a recovery key before any overwrite.",
+    ],
+    code: ["src/studio/persistence/adversarialStores.test.ts", "src/studio/construction/inventoryPersistence.ts"],
+    suites: [{ name: "adversarial stores", log: "tests/adversarial-stores-suite.log", note: "adversarialStores.test.ts" }],
+    red: ["Run against the previous inventoryPersistence.ts the suite fails two tests: the hostile-bytes test (unreadable bytes were overwritten with no copy) and the stale-writer test (a newer record was overwritten); with the fix, all 31 pass."],
+    browser: ["At 1280x800 and 834x1112, hostile bytes were seeded into the architect, project materials, price books and component inventory stores of the real project, the app was reloaded and the Drawings, Takeoff, Design, Estimate and Checks tabs were opened with real clicks. Every tab rendered, the price books screen reports the unreadable data and blocked saving, there were no browser errors, and every seeded value was unchanged afterwards."],
+    limits: [
+      "Partial: eleven data stores are not yet under the suite (bom-state, fencing-recipe-state, connection-trial, reference-price-sheet, scale-recovery, project-lifecycle, project-shelf, migration-audit, project-workspace-settings, building-appearance, framing-defaults). They are listed by name in the key-family test, which fails if one of them disappears, and each leaves the list by getting an adapter.",
+      "The project record store has no session: the application, not the store, stops saving after an unreadable load, so that rule is asserted at the load and not at the save; its single-slot key means the other-project case does not apply.",
+      "The source takeoff store was not seeded in the browser run because its key carries a content hash; it is covered by the unit suite only.",
+      "Cancelled requests, tampered files and spreadsheet formulas stay covered by the per-slice suites named in the register; this suite adds the stores' stored-byte contract, not those.",
       "Verified in the live development browser at desktop 1280x800 and tablet 834x1112 only: no production-built or native acceptance is claimed, and Jev review is pending.",
     ],
   },
