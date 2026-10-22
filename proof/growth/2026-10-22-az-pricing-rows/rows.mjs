@@ -3,7 +3,7 @@
 // The generator tools in ./tools read this file; nothing here is a claim beyond those packages.
 const PKG = (name) => "proof/growth/2026-10-22-" + name;
 
-export const ROW_ORDER = ["E-05", "E-06", "E-04", "E-08", "E-09", "E-10", "E-12", "E-13", "E-07", "B-03", "B-08", "B-14", "B-02", "E-14", "E-15", "E-11", "E-01", "E-02", "X-12", "X-10", "X-13", "X-11", "X-14", "X-06", "X-07", "X-08", "Q-02", "Q-12", "U-09", "U-13", "U-05", "U-08", "U-02", "U-11", "U-04", "U-03", "U-06", "U-01", "Z-09", "Z-12", "Z-08"];
+export const ROW_ORDER = ["E-05", "E-06", "E-04", "E-08", "E-09", "E-10", "E-12", "E-13", "E-07", "B-03", "B-08", "B-14", "B-02", "E-14", "E-15", "E-11", "E-01", "E-02", "X-12", "X-10", "X-13", "X-11", "X-14", "X-06", "X-07", "X-08", "Q-02", "Q-12", "U-09", "U-13", "U-05", "U-08", "U-02", "U-11", "U-04", "U-03", "U-06", "U-01", "Z-09", "Z-12", "Z-08", "Z-10"];
 
 export const rows = {
   "E-05": {
@@ -902,6 +902,30 @@ export const rows = {
       "The prompt is not removed from an error that echoes it: a provider that repeats the person's own prompt in its error text will show that text to the same person. What is checked is that the prompt is sent only to the provider route and is not in the console, the address, the title or any other request.",
       "'Unauthorized documents' was not tested: no multi-user or permissioned document case exists to test against, and the plan file bytes were not part of this journey.",
       "The AI material review and pricing research error paths were not run in the browser; the material review transport has the same redaction by unit test only, and pricing research shows fixed messages, never server text.",
+      "Verified in the live development browser at desktop 1280x800 and tablet 834x1112 only: no production-built or native acceptance is claimed, and Jev review is pending.",
+    ],
+  },
+  "Z-10": {
+    title: "Rollback and forward compatibility", state: "partial", pkg: PKG("z10-upgrade-rollback"), harness: "z10-upgrade-rollback",
+    acceptance: "Failed upgrade can recover last confirmed data revision.",
+    priorState: "partial",
+    reading: "I read it as: if an upgrade of a person's data fails part way, or the data comes from a version this app does not understand, what they last saved is still there, the screen says what happened in words, and they can get back to it. The register said no application upgrade path exists so upgrade rollback was untested. The one upgrade the app does perform is converting an older project record (schema 1) to the current one (schema 2), with an audit entry and a reversal (B-14), so that is the upgrade I tested.",
+    summary: "Two journeys at both viewports with real clicks. A: an older schema 1 project record is stored and the browser's storage is filled to its quota, so the upgrade cannot be written. The app reads the old record, the first save fails and the banner says 'The migration audit could not be recorded, so the legacy project was not upgraded. This browser's storage is full, so nothing was saved. Free some space (for example delete old projects or backups) and try again.' with the technical detail in brackets; the header says 'Save needs attention'; the original record in storage is byte-for-byte untouched and no half-written upgraded record exists. After the space is freed, the same save completes the upgrade and writes its audit entry holding the SHA-256 of the exact original bytes; then Project > Project library > Reverse latest upgrade returns to the original record and the original bytes are still identical. B: a stored project from a newer version (schema 99) is refused with 'This project was saved by a newer version of X-Ray. Unsupported project schema version 99; expected 2. Editing is paused so a blank workspace cannot replace your saved work.'; the stored bytes are unchanged, Download saved project record downloads exactly the stored text, and once the supported record is stored again, Retry loading saved project loads it. The run showed one wording problem, now fixed: the quota failure was shown as the raw browser exception with a storage key, and the newer-version message did not say 'newer version'. A shared helper (src/lib/storageErrors.ts) now puts a plain sentence first for a quota failure in project saves and the architectural design, and the stored bytes were already untouched in both cases. The Q-02 smoke gate was run after the change: 90 screens, 0 problems.",
+    changed: [
+      "`src/lib/storageErrors.ts` (new): the quota check and the plain sentence.",
+      "`src/studio/persistence.ts`: a quota failure leads with the plain sentence; an unsupported schema newer than this version says so.",
+      "`src/studio/architect/persistence.ts`: uses the shared quota check.",
+      "`src/lib/storageErrors.test.ts` (new): the quota check, the project save message and untouched bytes, and the newer-version message.",
+    ],
+    code: ["src/lib/storageErrors.ts", "src/lib/storageErrors.test.ts", "src/studio/persistence.ts", "src/studio/architect/persistence.ts", "src/studio/persistence/migrationAudit.ts"],
+    suites: [{ name: "storage errors and persistence", log: "tests/storage-errors-suite.log", note: "storageErrors.test.ts, persistence.test.ts and migrationAudit.test.ts" }],
+    red: ["With the previous persistence.ts the harness fails at the failed-upgrade banner, which showed the raw setItem exception and no plain sentence (tests/red-on-old-persistence.json); the file was then restored."],
+    browser: ["At 1280x800 and 834x1112 with real clicks and a download. Click paths: (older record stored, storage filled) reload, rename the project so it saves; free the space, rename again; Project > Project library > Reverse latest upgrade; (a schema 99 record stored) reload > Download saved project record; store the supported record > Retry loading saved project. Captures of the failed upgrade, the recorded upgrade and the preserved newer record were inspected."],
+    limits: [
+      "Partial, as the register said: there is no application version upgrade path (no installer or updater step) to test. This proves the data upgrade the app has, schema 1 to 2 of the project record, not an upgrade of the application.",
+      "The last confirmed revision here is the original older record kept beside the new one; a partial write after the record was replaced, or a crash in the middle of a save, was not simulated here (B-11 forced termination is a known blocker).",
+      "Only the project record's upgrade was exercised. The architectural design, price books, inventory and other stores refuse a newer or unreadable record and keep their bytes (Q-12 adversarial suite, unit level and one browser run) but have no upgrade of their own to fail.",
+      "Storage exhaustion was simulated by filling localStorage; a disk-full, a killed tab or a second tab racing the upgrade were not.",
       "Verified in the live development browser at desktop 1280x800 and tablet 834x1112 only: no production-built or native acceptance is claimed, and Jev review is pending.",
     ],
   },
