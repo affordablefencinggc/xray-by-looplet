@@ -1,0 +1,212 @@
+{
+  "schema": "xray.r14.render-review-accessibility/v1",
+  "baseUrl": "http://127.0.0.1:8080/",
+  "startedAt": "2026-10-22T13:31:30.135Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "browserErrors": []
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "Visualise opened with the Enter key; the focused control shows its ring",
+      "file": "runs/desktop-1280x800/01-keyboard-focus-visualise.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 40954,
+      "sha256": "2584a730896fe9d1703ac7fa15f13fadd1059222a783590daad8d0539c3cf058"
+    },
+    {
+      "kind": "Visualise > Renders: labels and contrast checked",
+      "file": "runs/desktop-1280x800/02-renders-surface.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 86561,
+      "sha256": "d2a26f00c9e6321b311ec69eab8052d736e926420d5479870bd8496e91927b85"
+    },
+    {
+      "kind": "Checks > Review issues: labels and contrast checked",
+      "file": "runs/desktop-1280x800/03-review-issues-surface.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 98443,
+      "sha256": "85b0b5e98c55fc52a1e31fc575c5ea37698e667db6d161272d0dd9b63d097f1d"
+    },
+    {
+      "kind": "Visualise opened with the Enter key; the focused control shows its ring",
+      "file": "runs/tablet-834x1112/01-keyboard-focus-visualise.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 39764,
+      "sha256": "22daed8594940199dcb4f9b09654028a3f9af0c71e384767d323a3e90b11e478"
+    },
+    {
+      "kind": "Visualise > Renders: labels and contrast checked",
+      "file": "runs/tablet-834x1112/02-renders-surface.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 108705,
+      "sha256": "c00333cb4a1512254445b2b2ab63807d5731066e5948b3c57d64290b43c211b0"
+    },
+    {
+      "kind": "Checks > Review issues: labels and contrast checked",
+      "file": "runs/tablet-834x1112/03-review-issues-surface.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 56544,
+      "sha256": "cf6a15b974609093f430c5d2431171908e029bf064916b80623a5a5ab5152e3c"
+    }
+  ],
+  "browserErrors": [],
+  "result": "PASS",
+  "source": {
+    "commit": "a76c8e7517f63006acd76244427160f3100fb1b4",
+    "subject": "chore(proof): Q-12 extended to fourteen stores in the pricing row tools",
+    "changes": ""
+  },
+  "checks": [
+    {
+      "viewport": "desktop-1280x800",
+      "found": {
+        "keyboard focus": "232 Tab stops on the 3D viewer, Renders, Review issues and Evidence & exports: all show an indicator and are on screen",
+        "keyboard activation": "Enter opens Visualise; one tab is aria-current",
+        "labels and contrast": "6 screens: 0 unnamed controls, 0 text below AA",
+        "reduced motion": "no running long or endless animation on three surfaces"
+      }
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "found": {
+        "keyboard focus": "232 Tab stops on the 3D viewer, Renders, Review issues and Evidence & exports: all show an indicator and are on screen",
+        "keyboard activation": "Enter opens Visualise; one tab is aria-current",
+        "labels and contrast": "6 screens: 0 unnamed controls, 0 text below AA",
+        "reduced motion": "no running long or endless animation on three surfaces"
+      }
+    }
+  ],
+  "contrastReport": [
+    {
+      "viewport": "desktop-1280x800",
+      "screens": [
+        {
+          "path": "Visualise",
+          "unnamed": 0,
+          "lowContrast": 0,
+          "low": []
+        },
+        {
+          "path": "Visualise > 3D viewer",
+          "unnamed": 0,
+          "lowContrast": 0,
+          "low": []
+        },
+        {
+          "path": "Visualise > Renders",
+          "unnamed": 0,
+          "lowContrast": 0,
+          "low": []
+        },
+        {
+          "path": "Checks",
+          "unnamed": 0,
+          "lowContrast": 0,
+          "low": []
+        },
+        {
+          "path": "Checks > Review issues",
+          "unnamed": 0,
+          "lowContrast": 0,
+          "low": []
+        },
+        {
+          "path": "Checks > Evidence & exports",
+          "unnamed": 0,
+          "lowContrast": 0,
+          "low": []
+        }
+      ]
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "screens": [
+        {
+          "path": "Visualise",
+          "unnamed": 0,
+          "lowContrast": 0,
+          "low": []
+        },
+        {
+          "path": "Visualise > 3D viewer",
+          "unnamed": 0,
+          "lowContrast": 0,
+          "low": []
+        },
+        {
+          "path": "Visualise > Renders",
+          "unnamed": 0,
+          "lowContrast": 0,
+          "low": []
+        },
+        {
+          "path": "Checks",
+          "unnamed": 0,
+          "lowContrast": 0,
+          "low": []
+        },
+        {
+          "path": "Checks > Review issues",
+          "unnamed": 0,
+          "lowContrast": 0,
+          "low": []
+        },
+        {
+          "path": "Checks > Evidence & exports",
+          "unnamed": 0,
+          "lowContrast": 0,
+          "low": []
+        }
+      ]
+    }
+  ],
+  "reducedMotion": {
+    "desktop-1280x800": {
+      "Visualise": [],
+      "Visualise > Renders": [],
+      "Checks > Review issues": []
+    },
+    "tablet-834x1112": {
+      "Visualise": [],
+      "Visualise > Renders": [],
+      "Checks > Review issues": []
+    }
+  },
+  "finishedAt": "2026-10-22T13:32:22.307Z"
+}
