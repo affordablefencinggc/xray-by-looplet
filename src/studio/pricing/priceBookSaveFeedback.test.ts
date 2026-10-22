@@ -75,3 +75,13 @@ test("the visible state says Saved only after a confirmed write, and failures ke
   // A later failure never leaves the old Saved text on screen.
   assert.equal(nextSaveState(saved, { ok: false, message: "x", at }).kind, "failed");
 });
+
+// Z-09 / B-13: a full browser is said in words on the save line, and the previous copy is still stated unchanged.
+test("a quota failure on the save line says storage is full in words, not the raw exception", async () => {
+  const { describeSaveState } = await import("./priceBookSaveState.ts");
+  const text = describeSaveState({ kind: "failed", message: "Failed to execute 'setItem' on 'Storage': Setting the value of 'k' exceeded the quota.", at: "2026-10-22T00:00:00.000Z" });
+  assert.match(text, /^Not confirmed saved\. This browser's storage is full, so nothing was saved\./);
+  assert.ok(!/setItem|Failed to execute/.test(text));
+  assert.match(text, /Your previous saved copy is unchanged\. Retry, or keep this window open\.$/);
+  assert.match(describeSaveState({ kind: "failed", message: "Another message", at: "2026-10-22T00:00:00.000Z" }), /^Not confirmed saved\. Another message Your previous/);
+});
