@@ -8,7 +8,7 @@ import { useStudio } from '../store';
 import { assistantTurn } from './transport';
 import { providerSupportsTool, useAssistantProvider } from './provider';
 import { callAssistantTool, getAssistantMcp } from './session';
-import { appendChatEvent, runConversation, type ChatEvent, type ChatImage } from './conversation';
+import { appendChatEvent, runConversation, callIdsIn, type ChatEvent, type ChatImage } from './conversation';
 import type { AssistantContent } from './contract';
 import { assistantToolAllowed } from './skills';
 import { gateToolCall, usePermissions } from './permissions';
@@ -195,7 +195,7 @@ export function useAssistantChat(jobId: string) {
       governed = await beginGovernedWork(jobId, text, today, workPacket => update(jobId, value => ({ ...value, workPacket })), initial.contents, reviewOnly, noTools);
       const session = await getAssistantMcp();
       await runConversation({
-        contents, signal: controller.signal, execution: readExecutionBudget(localStorage),
+        contents, knownCallIds: callIdsIn(initial.contents), signal: controller.signal, execution: readExecutionBudget(localStorage),
         declarations: noTools ? [] : session.tools.filter(tool => assistantToolAllowed(tool.name, editsDeclared) && providerSupportsTool(provider, tool.name)).map(tool => ({ name: tool.name, description: tool.description || tool.name, parametersJsonSchema: tool.inputSchema })),
         turn: async (request, signal) => {
           const prepared = await governed!.prepare(request);

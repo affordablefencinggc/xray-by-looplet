@@ -16,7 +16,12 @@ export function appendChatEvent<T extends { id: string; kind: string; toolCallId
   return entries.map((previous, i) => i === index ? { ...entry, id: previous.id } : previous);
 }
 
+/** Every tool call and response identity in a transcript. */
+export const callIdsIn = (contents: readonly AssistantContent[]): string[] => contents.flatMap(entry => entry.parts.flatMap(part => [part.functionCall?.id, part.functionResponse?.id].filter((id): id is string => !!id)));
+
 export async function runConversation(options: {
+  /** Call IDs already executed in earlier messages (from the full saved history); the provider request only carries a short summary of those. */
+  knownCallIds?: readonly string[];
   execution?: ExecutionBudget;
   contents: AssistantContent[]; declarations: AssistantDeclaration[]; signal: AbortSignal;
   turn: (request: AssistantRequest, signal: AbortSignal) => Promise<AssistantResponse>;
@@ -28,7 +33,7 @@ export async function runConversation(options: {
   const budget = executionBudgetSchema.parse(options.execution ?? DEFAULT_EXECUTION_BUDGET);
   const contents = structuredClone(options.contents);
   const names = new Set(options.declarations.map(tool => tool.name));
-  const callIds = new Set<string>();
+  const callIds = new Set<string>(options.knownCallIds ?? []);
   // Repeated call IDs from previous turns must not replay an already attempted mutation.
   for (const entry of contents) for (const part of entry.parts) {
     if (part.functionResponse?.id) callIds.add(part.functionResponse.id);

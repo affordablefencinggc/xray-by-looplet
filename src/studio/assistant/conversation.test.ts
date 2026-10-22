@@ -542,3 +542,22 @@ test('wrong response identity and malformed actions cannot reach execution or ch
     assert.equal(executions, 0); assert.equal(events, 0);
   }
 });
+
+// X-14: the provider request carries only a short conversational summary of earlier messages, so the call IDs of earlier
+// exchanges are not in `contents`. The caller supplies the IDs from the full saved history, and a replay is refused.
+test('a call ID executed in an earlier message cannot be replayed after a failed request, even though the summary dropped it', async () => {
+  let executions = 0, round = 0;
+  const events: ChatEvent[] = [];
+  await runConversation({ contents: initial, knownCallIds: ['replay-call-1'], declarations: [declaration], signal: new AbortController().signal, assertContext: () => {}, checkpoint: () => {}, emit: e => events.push(e),
+    turn: async request => ++round === 1 ? response(request, [{ functionCall: { name: 'draw', args: {}, id: 'replay-call-1' } }, { functionCall: { name: 'draw', args: {}, id: 'new-call-2' } }]) : response(request, [{ text: 'Reviewed receipts.' }]),
+    call: async () => { executions++; return { content: [{ type: 'text', text: 'Actual action' }] }; },
+  });
+  assert.equal(executions, 1, 'only the new call ran');
+  assert.equal(events.filter(e => e.failed && /Duplicate/.test(e.text)).length, 1);
+});
+
+test('the chat passes the call IDs of its full saved history, not of the shortened request', async () => {
+  const { readFileSync } = await import('node:fs');
+  const chat = readFileSync(new URL('./useAssistantChat.ts', import.meta.url), 'utf8');
+  assert.match(chat, /knownCallIds: callIdsIn\(initial\.contents\)/);
+});

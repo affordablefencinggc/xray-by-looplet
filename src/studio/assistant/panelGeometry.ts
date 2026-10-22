@@ -19,7 +19,9 @@ export function fitAssistantRect(rect: AssistantRect, viewport: AssistantViewpor
   };
 }
 export function defaultAssistantRect(viewport: AssistantViewport): AssistantRect {
-  return fitAssistantRect({ x: viewport.width - 376, y: viewport.height - 468, width: 360, height: 400 }, viewport);
+  // 520px tall: at 400px the header, canvas action, task record and composer left about 50px for the conversation, so a person
+  // could not read a reply or a failure. The bottom edge stays where it was.
+  return fitAssistantRect({ x: viewport.width - 376, y: viewport.height - 588, width: 360, height: 520 }, viewport);
 }
 export function changeAssistantRect(
   rect: AssistantRect,

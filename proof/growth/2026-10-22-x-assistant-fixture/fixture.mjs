@@ -23,14 +23,16 @@ export function lastToolResult(body) {
  * prerequisite, otherwise finish with a short text. Every request body is kept in `turns` so a harness can inspect
  * exactly what the app sent to the provider.
  */
-export async function installProvider(page, { decide, status = { configured: true, available: true }, onRequest, tokens } = {}) {
+export async function installProvider(page, { decide, status = { configured: true, available: true }, onRequest, tokens, statusFn, delayMs } = {}) {
   const turns = [];
   await page.route(PROVIDER_ROUTE, async (route) => {
     const request = route.request();
+    if (request.method() === "GET" && statusFn) { const r = await statusFn(); return route.fulfill({ status: r.status ?? 200, json: r.json }); }
     if (request.method() === "GET") return route.fulfill({ json: { provider: "minimax", model: "MiniMax-M2", ...status, message: "Deterministic test fixture" } });
     const body = JSON.parse(request.postData());
     turns.push(body);
     if (onRequest) { const handled = await onRequest({ body, turns, route }); if (handled) return; }
+    if (delayMs) await new Promise((resolve) => setTimeout(resolve, typeof delayMs === "function" ? delayMs(turns.length) : delayMs));
     const jobId = await page.evaluate(async () => (await import("/src/studio/store.ts")).useStudio.getState().job.id);
     const last = lastToolResult(body);
     const ctx = { n: turns.length, body, last, jobId, turns };
@@ -46,14 +48,14 @@ export async function installProvider(page, { decide, status = { configured: tru
 export const call = (name, args, id) => [{ functionCall: { name, args, id: id ?? "fx-" + name + "-" + Math.random().toString(16).slice(2, 8) } }];
 
 export async function openAssistant(page) {
-  const composer = page.locator("textarea").first();
+  const composer = page.locator("#live-assistant-prompt");
   if (!(await composer.count())) { await page.getByRole("button", { name: /Live assistant/ }).first().click(); await page.waitForTimeout(1000); }
   await composer.waitFor({ timeout: 20000 });
 }
 
 /** Type into the composer and send with real pointer events. */
 export async function send(page, text) {
-  const composer = page.locator("textarea").first();
+  const composer = page.locator("#live-assistant-prompt");
   await composer.click();
   await composer.fill(text);
   await page.locator('button[aria-label="Send assistant message"]').click();
