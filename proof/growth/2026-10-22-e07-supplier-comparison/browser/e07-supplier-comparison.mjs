@@ -51,7 +51,7 @@ const stored = (page, id) => page.evaluate(async (jobId) => {
 }, id);
 async function openWorksheet(page) {
   await page.waitForSelector('[data-hydration-status="ready"]', { timeout: 120_000 });
-  await page.getByRole("button", { name: "Estimate", exact: true }).click();
+  await page.getByRole("button", { name: "Estimate", exact: true }).first().click();
   await page.waitForSelector('section[aria-label="Project price books"]', { timeout: 60_000 });
   const section = page.locator('section[aria-label="Project price books"]');
   await section.getByRole("button", { name: /Priced worksheet/ }).click();
