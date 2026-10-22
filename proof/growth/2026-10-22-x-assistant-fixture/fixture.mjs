@@ -23,7 +23,7 @@ export function lastToolResult(body) {
  * prerequisite, otherwise finish with a short text. Every request body is kept in `turns` so a harness can inspect
  * exactly what the app sent to the provider.
  */
-export async function installProvider(page, { decide, status = { configured: true, available: true }, onRequest } = {}) {
+export async function installProvider(page, { decide, status = { configured: true, available: true }, onRequest, tokens } = {}) {
   const turns = [];
   await page.route(PROVIDER_ROUTE, async (route) => {
     const request = route.request();
@@ -38,7 +38,7 @@ export async function installProvider(page, { decide, status = { configured: tru
     if (!parts && last?.json?.next?.tool) parts = [{ functionCall: { name: last.json.next.tool, args: last.json.next.args ?? {}, id: "fx-next-" + turns.length } }];
     if (!parts) parts = [{ text: "Fixture reply " + turns.length + "." }];
     if (turns.length > 120) parts = [{ text: "Fixture stop: too many turns." }];
-    return route.fulfill({ json: { requestId: body.requestId, content: { role: "model", parts }, sources: [], model: "MiniMax-M2", totalTokens: 10 } });
+    return route.fulfill({ json: { requestId: body.requestId, content: { role: "model", parts }, sources: [], model: "MiniMax-M2", totalTokens: tokens ? tokens(turns.length) : 10 } });
   });
   return { turns };
 }

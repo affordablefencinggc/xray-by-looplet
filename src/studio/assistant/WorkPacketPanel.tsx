@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { listWorkPackets, readWorkEvents } from './workPacketStore';
+import { COST_RATE_EVENT, describeCost, operationCost, readCostRate } from './usageCost';
 import type { WorkPacket } from './workPacket';
 import { useStudio } from '../store';
 import './workPacket.css';
@@ -77,6 +78,8 @@ export function WorkPacketPanel({ projectId, current }: { projectId: string; cur
   const [error, setError] = useState<{ projectId: string; message: string } | null>(null);
   const [historyOpen, setHistoryOpen] = useState(false);
   const historyId = useId();
+  const [rate, setRate] = useState(() => readCostRate(typeof localStorage === 'undefined' ? null : localStorage));
+  useEffect(() => { const sync = () => setRate(readCostRate(localStorage)); window.addEventListener(COST_RATE_EVENT, sync); return () => window.removeEventListener(COST_RATE_EVENT, sync); }, []);
   const scopeRef = useRef<WorkPacketOperationScope | null>(null);
   const scope = scopeRef.current ?? (scopeRef.current = createWorkPacketOperationScope(projectId, () => useStudio.getState().job.id));
   scope.sync(projectId);
@@ -114,6 +117,7 @@ export function WorkPacketPanel({ projectId, current }: { projectId: string; cur
       {packet.snapshot.sources.length > 0 && <ul>{packet.snapshot.sources.slice(0, 6).map(s => <li key={s.id}>{s.name} · {s.revision || 'Revision unknown'} · {s.informationStatus}</li>)}</ul>}
       <p>{packet.nextAction}</p>
       {packet.provenance ? <p data-instructions-sha256={packet.provenance.manualSha256}>Instructions in force: operating manual {packet.provenance.manualSha256.slice(0, 12)} · {packet.provenance.policyVersion} · {packet.provenance.workflowVersion} · {packet.provenance.provider}</p> : <p>Instructions in force: not recorded for this older task.</p>}
+      <p data-usage-cost={operationCost(packet.tokenUsage, rate).status}>{describeCost(operationCost(packet.tokenUsage, rate))}</p>
       <p>{packet.sequence} saved audit events · {saved.length} task records on this device</p>
       <button type="button" onClick={() => void exportRecord()}>Export task record</button>
     </div> : <p>Each assistant request creates a saved task record. Sources, revisions and unknowns stay separate from the conversation.</p>}
@@ -128,7 +132,7 @@ export function WorkPacketPanel({ projectId, current }: { projectId: string; cur
           <span className="assistant-work-history-meta"><time dateTime={item.createdAt}>{new Date(item.createdAt).toLocaleString(undefined, { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</time>
           <span>{item.tokenUsage?.recordedResponses ? `${item.tokenUsage.total.toLocaleString()} tokens${item.tokenUsage.missingResponses ? ' · partial' : ''}` : 'Tokens · Not recorded'}</span></span>
         </summary>
-        <div className="assistant-work-history-detail"><span>{item.state.replaceAll('-', ' ')}</span><p>{item.objective}</p><p>{item.nextAction}</p></div>
+        <div className="assistant-work-history-detail"><span>{item.state.replaceAll('-', ' ')}</span><p>{item.objective}</p><p>{item.nextAction}</p><p data-usage-cost={operationCost(item.tokenUsage, rate).status}>{describeCost(operationCost(item.tokenUsage, rate))}</p></div>
       </details>
     </li>)}</ol> : <p>No saved topics yet. Your first task will appear here.</p>}
   </section>}

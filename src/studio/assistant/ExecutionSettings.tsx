@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { COST_RATE_EVENT, costRateSchema, readCostRate, saveCostRate } from './usageCost';
 import { DEFAULT_EXECUTION_BUDGET, EXECUTION_BUDGET_KEY, executionBudgetSchema, readExecutionBudget, type ExecutionBudget } from './executionBudget';
 
 export function ExecutionSettings({ busy }: { busy: boolean }) {
@@ -27,9 +28,35 @@ export function ExecutionSettings({ busy }: { busy: boolean }) {
         onBlur={event => save({ ...budget, [field.key]: Number(event.currentTarget.value) * (field.divisor || 1) })} />
     </label>)}
     <button type="button" className="assistant-text-action" onClick={() => save({ ...DEFAULT_EXECUTION_BUDGET })}>Restore default limits</button>
+    <CostRateSettings />
     <p>500 MB per file, 20 files per message. Originals stay in project storage; the assistant reads pages or text sections as needed. Drawing batches support 200 operations.</p>
     {error && <p role="alert">{error}</p>}
   </fieldset></>;
+}
+
+/** X-11: the one price the operator types. The app has no built-in price, so with no rate entered no cost is shown. */
+function CostRateSettings() {
+  const saved = readCostRate(typeof localStorage === 'undefined' ? null : localStorage);
+  const [currency, setCurrency] = useState(saved?.currency ?? ''), [amount, setAmount] = useState(saved?.perMillionTokens ?? ''), [source, setSource] = useState(saved?.source ?? '');
+  const [message, setMessage] = useState('');
+  const save = () => {
+    const parsed = costRateSchema.safeParse({ currency: currency.trim().toUpperCase(), perMillionTokens: amount.trim(), source });
+    if (!parsed.success) { setMessage(parsed.error.issues[0]?.message ?? 'Enter a currency, a rate and its source.'); return; }
+    try { saveCostRate(localStorage, parsed.data); window.dispatchEvent(new Event(COST_RATE_EVENT)); setMessage('Rate saved on this device.'); }
+    catch { setMessage('The rate could not be saved.'); }
+  };
+  const clear = () => { try { saveCostRate(localStorage, null); window.dispatchEvent(new Event(COST_RATE_EVENT)); setCurrency(''); setAmount(''); setSource(''); setMessage('Rate removed. Costs are no longer shown.'); } catch { setMessage('The rate could not be removed.'); } };
+  const field = { minHeight: 36, border: '1px solid #b8c3d1', borderRadius: 6, background: '#fff', color: '#26303c', padding: '4px 8px', width: '100%', minWidth: 0 } as const;
+  return <div className="assistant-cost-rate" aria-label="Cost reporting">
+    <h4>Cost reporting</h4>
+    <p>The provider reports tokens for each response. Type your own price and the app shows each task's cost from those reported tokens, rounded up to four decimals. The app has no built-in price, so with none entered it shows tokens only.</p>
+    <label style={{ display: 'grid', gap: 4, marginBottom: 8 }}><span>Currency</span><input aria-label="Cost currency" value={currency} maxLength={3} onChange={event => setCurrency(event.currentTarget.value)} style={field} /></label>
+    <label style={{ display: 'grid', gap: 4, marginBottom: 8 }}><span>Price per million tokens</span><input aria-label="Cost per million tokens" inputMode="decimal" value={amount} onChange={event => setAmount(event.currentTarget.value)} style={field} /></label>
+    <label style={{ display: 'grid', gap: 4, marginBottom: 8 }}><span>Where this price comes from</span><input aria-label="Cost rate source" value={source} maxLength={300} onChange={event => setSource(event.currentTarget.value)} style={field} /></label>
+    <button type="button" className="assistant-text-action" onClick={save}>Save cost rate</button>
+    {saved && <button type="button" className="assistant-text-action" onClick={clear}>Remove cost rate</button>}
+    {message && <p role="status">{message}</p>}
+  </div>;
 }
 
 const desktop = () => typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window;
