@@ -314,6 +314,13 @@ export function LiveAssistant() {
     setTabs(kept.length === storedTabs.length ? storedTabs : writeTabs(storage, kept));
   }, [jobId, jobName, projectsOpen, libraryVersion]);
   // [SC-18 projects] end
+  // A prompt that can no longer be seen is declined, never left pending where nobody can answer it or applied unasked.
+  const panelOpen = useLiveAssistant((state) => state.open);
+  useEffect(() => {
+    if (panelOpen) return;
+    const { pending, decide } = usePermissions.getState();
+    if (pending) decide(pending.id, "deny");
+  }, [panelOpen]);
   const collapse = () => {
     setMenu(false);
     useLiveAssistant.setState({ open: false });

@@ -12,7 +12,9 @@
   :root[data-assistant-rail="true"] .live-assistant.is-open {
     position: fixed !important;
     left: var(--assistant-rail-left, auto) !important;
-    top: var(--assistant-rail-top, 0px) !important;
+    /* The nested Sketch inspector can sit low in the page (top 590px at 800px high), which left a 210px panel whose composer was
+       below the viewport. The docked panel is never shorter than 520px, or the viewport height less its margin. */
+    top: min(var(--assistant-rail-top, 0px), max(8px, calc(100vh - 520px))) !important;
     right: 0 !important;
     bottom: var(--assistant-column-bottom, 0px) !important;
     width: var(--assistant-rail-width, var(--right-menu-width, 400px)) !important;
@@ -40,6 +42,7 @@
     display: none;
   }
   :root[data-assistant-rail="true"] .assistant-drag-grip,
+  :root[data-assistant-rail="true"] .assistant-corner,
   :root[data-assistant-rail="true"] .assistant-resize-handle {
     display: none;
   }

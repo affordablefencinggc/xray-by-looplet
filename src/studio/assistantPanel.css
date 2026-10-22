@@ -191,6 +191,9 @@
   background: transparent;
   touch-action: none;
 }
+/* The header buttons (settings, dock, collapse) sit above the 44px corner hit boxes: the top-right corner used to cover the
+   collapse button's centre in the floating panel, so a pointer could not reach it. */
+.live-assistant-panel > header .live-assistant-icon { position: relative; z-index: 5; }
 .assistant-corner::after {
   content: "";
   position: absolute;

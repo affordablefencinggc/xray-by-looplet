@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { Check, ShieldCheck, ShieldQuestion, Eye, X } from "lucide-react";
 import { PERMISSION_MODES, usePermissions, type PermissionMode } from "./permissions";
 import "./permissionControls.css";
@@ -15,9 +16,20 @@ export function PermissionControls({ disabled = false, compact = false, projectC
   const pending = usePermissions((state) => state.pending);
   const setMode = usePermissions((state) => state.setMode);
   const decide = usePermissions((state) => state.decide);
+  const deny = useRef<HTMLButtonElement>(null);
+  // A pending prompt takes focus on its safest button, so a keyboard user always lands inside it and Enter declines.
+  useEffect(() => { if (pending) deny.current?.focus(); }, [pending?.id]);
   return <div className="assistant-permissions">
     {pending && (
-      <div className="assistant-permission-card" role="alertdialog" aria-labelledby={`perm-${pending.id}`} aria-describedby={`perm-${pending.id}-summary`}>
+      <div className="assistant-permission-card" role="alertdialog" aria-labelledby={`perm-${pending.id}`} aria-describedby={`perm-${pending.id}-summary`}
+        onKeyDown={(event) => {
+          if (event.key === "Escape") { event.preventDefault(); event.stopPropagation(); decide(pending.id, "deny"); return; }
+          // Focus stays inside the prompt: Tab wraps from the last button to the first and Shift+Tab the other way.
+          if (event.key !== "Tab") return;
+          const buttons = [...event.currentTarget.querySelectorAll("button")] as HTMLButtonElement[];
+          const edge = event.shiftKey ? buttons[0] : buttons[buttons.length - 1];
+          if (buttons.length && document.activeElement === edge) { event.preventDefault(); (event.shiftKey ? buttons[buttons.length - 1] : buttons[0]).focus(); }
+        }}>
         <div className="assistant-permission-card-text">
           <strong id={`perm-${pending.id}`}>The assistant wants to: {pending.title}</strong>
           <span id={`perm-${pending.id}-summary`}>{pending.summary}</span>
@@ -25,7 +37,7 @@ export function PermissionControls({ disabled = false, compact = false, projectC
         <div className="assistant-permission-card-actions">
           <button type="button" className="assistant-permission-allow" aria-label="Allow once" onClick={() => decide(pending.id, "once")}><Check size={14} />Allow once</button>
           <button type="button" className="assistant-permission-allow-chat" aria-label="Allow for this chat" onClick={() => decide(pending.id, "chat")}><ShieldCheck size={14} />Allow for this chat</button>
-          <button type="button" className="assistant-permission-deny" aria-label="Deny" onClick={() => decide(pending.id, "deny")}><X size={14} />Deny</button>
+          <button type="button" ref={deny} className="assistant-permission-deny" aria-label="Deny" onClick={() => decide(pending.id, "deny")}><X size={14} />Deny</button>
         </div>
       </div>
     )}
