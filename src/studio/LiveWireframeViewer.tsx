@@ -7,6 +7,7 @@ import { DocumentPreview } from "./DocumentPreview";
 import { SourceModelViewer } from "./SourceModelViewer";
 import { LoopletMark } from "./LoopletMark";
 import { useReportBusy } from "./busyIndicator";
+import { SCALE_NEEDED_MESSAGE, planTraceScaleBasis } from "./planTraceGate";
 import { generatePlanTrace, sourceBuildingToPresentationModel, type LivePlanTrace } from "./planTrace";
 import { generateLiveWireframe, pathData, type LiveWireframe } from "./liveWireframe";
 import { useFramingDefaults } from "./framingDefaultsStore";
@@ -42,6 +43,7 @@ export function LiveWireframeViewer({
   pageCount: number;
 }) {
   const sourceIsCurrent = useStudio((state) => liveWireframeSourceIsCurrent(state, source, jobId));
+  const scaleReady = useStudio((state) => planTraceScaleBasis(state.job.calibrations).ready);
   const [trace, setTrace] = useState<LivePlanTrace | null>(null);
   const [traceError, setTraceError] = useState<string | null>(null);
   const [drawing, setDrawing] = useState<LiveWireframe | null>(null);
@@ -106,6 +108,8 @@ export function LiveWireframeViewer({
       void (async () => {
         let currentTrace: LivePlanTrace;
         try {
+          const basis = planTraceScaleBasis(useStudio.getState().job.calibrations);
+          if (!cached && !basis.ready) throw Error(basis.message ?? "Set and verify the scale first.");
           currentTrace =
             cached ?? (await generatePlanTrace(source, discover ? null : page, controller.signal));
           const current = useStudio.getState();
@@ -160,7 +164,7 @@ export function LiveWireframeViewer({
       clearTimeout(timer);
       controller.abort();
     };
-  }, [source, jobId, page, attempt, engineAvailable, sourceIsCurrent]);
+  }, [source, jobId, page, attempt, engineAvailable, sourceIsCurrent, scaleReady]);
 
   // Framing is a deterministic, presentation-only second pass over the active
   // trace. Rebuild it whenever that trace or its saved rules change so a stale
@@ -380,7 +384,9 @@ export function LiveWireframeViewer({
             : "Building the 2D source outline for the selected plan sheet…"
           : trace
             ? `Plan sheet ${trace.selection.page} · ${trace.scene.summary.wallRuns} wall runs · ${trace.scene.summary.openings} openings · ${trace.scene.summary.objects} source-linked objects · ${trace.scene.summary.calibration?.value ?? "verified scale"} verified calibration${trace.selection.mode === "automatic" ? ` · automatically selected from ${trace.selection.checkedPages} calibrated sheets` : ""}`
-            : "No automatic 3D plan model is available yet. To build one, lock this sheet's scale under Takeoff, then press Regenerate from current PDF."}
+            : traceError === SCALE_NEEDED_MESSAGE
+              ? "No automatic 3D plan model is available yet."
+              : "No automatic 3D plan model is available yet. To build one, lock this sheet's scale under Takeoff, then press Regenerate from current PDF."}
       </div>
       {framingRunning && trace && (
         <p role="status" className="live-wireframe-notice" data-testid="live-trace-framing-progress">
