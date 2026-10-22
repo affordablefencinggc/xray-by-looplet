@@ -7,6 +7,7 @@ import { authEnabled, signOut } from "../lib/auth/client";
 import { getDiscipline, listDisciplines } from "../lib/disciplines";
 import { FramingSettingsSection } from "./FramingSettings";
 import { AboutBuildSection } from "./AboutBuildSection";
+import { ROLE_PRESETS, loadRolePreset, saveRolePreset, type RolePreset } from "./rolePreset";
 import {
   emptyReferencePriceSheet,
   persistReferencePriceSheet,
@@ -57,6 +58,7 @@ export function SettingsRail({
     s.hydrationStatus === "ready";
   const [error, setError] = useState("");
   const [widths, setWidths] = useState(DEFAULT_RAILS);
+  const [rolePreset, setRolePreset] = useState<RolePreset>(() => loadRolePreset());
   useEffect(() => {
     try { setWidths(readRailWidths(localStorage.getItem(RAIL_LAYOUT_KEY))); } catch { /* defaults */ }
     const update = (event: Event) => setWidths(readRailWidths(JSON.stringify((event as CustomEvent).detail)));
@@ -162,6 +164,15 @@ export function SettingsRail({
         {section === "About this build" && <AboutBuildSection />}
         {section === "Layout" && (
           <>
+            <h3>Where the app opens</h3>
+            <p>Pick the screen you work in most. This only chooses where the app opens: every screen stays available and your project is the same one.</p>
+            <div className="settings-actions" role="group" aria-label="Role preset">
+              {ROLE_PRESETS.map((preset) => (
+                <button key={preset.id} className="pill" aria-pressed={rolePreset === preset.id} title={preset.detail}
+                  onClick={() => { setRolePreset(preset.id); saveRolePreset(preset.id); }}>{preset.label}</button>
+              ))}
+            </div>
+            <p role="status">{ROLE_PRESETS.find((preset) => preset.id === rolePreset)?.detail} Kept on this device for this browser profile; there are no accounts yet.</p>
             <h3>Menu widths</h3>
             <p>Drag either inner menu edge, or set its default width here.</p>
             {(["left", "right"] as const).map((side) => (

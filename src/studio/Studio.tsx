@@ -28,6 +28,7 @@ import { inspectPlanBytes } from "./documents";
 import { useStudio, type Pane } from "./store";
 import { GettingStarted } from "./GettingStarted";
 import { CommandPalette } from "./CommandPalette";
+import { landingPane, loadRolePreset } from "./rolePreset";
 import { isPaletteShortcut } from "./paletteCommands";
 import { handleStudioKeyDown, shouldIgnoreShortcuts } from "./shortcuts";
 import { WorkspaceDiagnostics } from "./WorkspaceDiagnostics.tsx";
@@ -153,7 +154,10 @@ function StudioContent() {
 
   useEffect(() => {
     void s.hydratePersistence().then(() => {
-      if (new URLSearchParams(window.location.search).get("pane") === "model") s.setPane("model");
+      const pane = new URLSearchParams(window.location.search).get("pane");
+      if (pane === "model") s.setPane("model");
+      // A role preset only chooses where the app opens, and an explicit link always wins.
+      else if (!pane) { const preset = loadRolePreset(); if (preset !== "everyone") s.setPane(landingPane(preset)); }
     });
   }, [s.hydratePersistence, s.setPane]);
 
