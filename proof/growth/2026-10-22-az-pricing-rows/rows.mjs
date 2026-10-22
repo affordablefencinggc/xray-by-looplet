@@ -3,7 +3,7 @@
 // The generator tools in ./tools read this file; nothing here is a claim beyond those packages.
 const PKG = (name) => "proof/growth/2026-10-22-" + name;
 
-export const ROW_ORDER = ["E-05", "E-06", "E-04", "E-08", "E-09", "E-10", "E-12", "E-13", "E-07", "B-03", "B-08", "B-14", "B-02", "E-14", "E-15", "E-11", "E-01", "E-02", "X-12", "X-10", "X-13", "X-11", "X-14", "X-06"];
+export const ROW_ORDER = ["E-05", "E-06", "E-04", "E-08", "E-09", "E-10", "E-12", "E-13", "E-07", "B-03", "B-08", "B-14", "B-02", "E-14", "E-15", "E-11", "E-01", "E-02", "X-12", "X-10", "X-13", "X-11", "X-14", "X-06", "X-07"];
 
 export const rows = {
   "E-05": {
@@ -521,6 +521,28 @@ export const rows = {
       "The region is a rectangle the model returns in fractions of the page; the app retains it exactly and shows it, it does not prove the model's region is right. The panel labels it 'AI evidence - verify against drawing' and the confidence 'uncalibrated, not accuracy'.",
       "The provider is a deterministic fixture, not a live model, so nothing here measures a model's accuracy.",
       "This covers the AI material takeoff. The architect AI layout proposals are a separate surface with their own review (X-07) and do not carry a source region.",
+      "Verified in the live development browser at desktop 1280x800 and tablet 834x1112 only: no production-built or native acceptance is claimed, and Jev review is pending.",
+    ],
+  },
+  "X-07": {
+    title: "AI layout/design proposals", state: "partial", pkg: PKG("x07-layout-proposal-review"), harness: "x07-layout-proposal-review",
+    acceptance: "Proposal is separately reviewable before modifying authored design.",
+    priorState: "partial",
+    summary: "The register's boundary was that there was no side-by-side proposal preview before acceptance. The AI layout review pane previewed only the proposal; it now draws the current design for the selected level beside the proposal, on the same extents and captioned 'Current design, unchanged', so the two compare directly before Apply. In the browser at 1280x800 and 834x1112 a demonstration design of five walls is loaded and a deterministic provider fixture returns a four-wall layout with two assumptions. Generate shows the review pane: the current five-wall level on the left, the proposed replacement on the right (same height, same extents, current to the left), the model's assumptions and Apply and Discard, while the authored design record is byte-identical. Discard leaves it byte-identical. Generate then Apply replaces the level with exactly the four proposed walls as a new design revision, and Undo returns the five authored walls. The same harness failed on the previous code because no current design was drawn beside the proposal (tests/red-on-old-code.json).",
+    changed: [
+      "`src/studio/architect/ArchitectAi.tsx`: the review pane draws the current level beside the proposal on shared extents.",
+      "`src/studio/architect/architect.css`: the two-up comparison layout.",
+      "`src/studio/architect/architectAiCompare.test.ts` (new): pins the shared extents and the apply check against the live design.",
+    ],
+    code: ["src/studio/architect/ArchitectAi.tsx", "src/studio/architect/architect.css", "src/studio/architect/architectAiCompare.test.ts", "src/studio/architect/layoutAi.ts", "src/studio/architect/layoutTransport.ts"],
+    suites: [{ name: "architect AI layout", log: "tests/layout-ai-suite.log", note: "architect.test.ts and architectAiCompare.test.ts" }],
+    red: ["The browser harness failed on the previous code: no current design was drawn beside the proposal (tests/red-on-old-code.json)."],
+    browser: ["At 1280x800 and 834x1112 the review pane shows the current five-wall level beside the proposed four-wall layout with the model's assumptions; the authored design is byte-identical while reviewing and after Discard; Apply replaces the level with the four proposed walls as a new revision; Undo returns the five authored walls."],
+    limits: [
+      "Partial: this covers the AI layout proposals. An edit the Live assistant proposes is reviewed through the permission prompt, which names it in plain words (X-12), but it has no geometry preview.",
+      "The comparison is two drawings side by side, not an overlay or a diff of changed elements.",
+      "Validation checks identities, footprint bounds, closed rooms and hosted openings; it does not certify code compliance, structural safety, accessibility or egress.",
+      "The model is a deterministic provider fixture, not a live model.",
       "Verified in the live development browser at desktop 1280x800 and tablet 834x1112 only: no production-built or native acceptance is claimed, and Jev review is pending.",
     ],
   },
