@@ -27,6 +27,8 @@ import { detectHost, pickAndImportPlans, PlanImportCancelledError } from "./engi
 import { inspectPlanBytes } from "./documents";
 import { useStudio, type Pane } from "./store";
 import { GettingStarted } from "./GettingStarted";
+import { CommandPalette } from "./CommandPalette";
+import { isPaletteShortcut } from "./paletteCommands";
 import { handleStudioKeyDown, shouldIgnoreShortcuts } from "./shortcuts";
 import { WorkspaceDiagnostics } from "./WorkspaceDiagnostics.tsx";
 import { ProjectPlanSwitcher } from "./ProjectPlanSwitcher";
@@ -121,6 +123,7 @@ function StudioContent() {
   const [creatingProject, setCreatingProject] = useState(false);
   const [newProjectError, setNewProjectError] = useState("");
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [paletteOpen, setPaletteOpen] = useState(false);
   useEffect(() => {
     const close = () => setSettingsOpen(false);
     window.addEventListener(CLOSE_SETTINGS_EVENT, close);
@@ -158,6 +161,8 @@ function StudioContent() {
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (s.persistenceRecoveryBlocked) return;
+      // Ctrl+K (Cmd+K) opens the command list from anywhere, including while typing; it is not a drawing shortcut.
+      if (isPaletteShortcut(e) && !document.pointerLockElement && !document.querySelector("dialog[open]")) { e.preventDefault(); setPaletteOpen(true); return; }
       if (document.pointerLockElement || document.querySelector("dialog[open]") || shouldIgnoreShortcuts(document.activeElement)) {
         return;
       }
@@ -283,11 +288,13 @@ function StudioContent() {
         </div>
         <div className="studio-header-actions ml-auto flex items-center gap-2">
           <McpConnectionButton />
+          <button type="button" className="pill" aria-haspopup="dialog" title="Find a screen or action (Ctrl+K)" onClick={() => setPaletteOpen(true)}>Commands <kbd>Ctrl+K</kbd></button>
           <button type="button" className="pill" aria-pressed={settingsOpen} onClick={() => setSettingsOpen(v=>!v)}>Settings</button>
           <AccountButton onClick={()=>{setSettingsSection("Account");setSettingsOpen(true);}} />
         </div>
       </header>
       </AdjustableTopRow>
+      {paletteOpen && <CommandPalette onClose={() => setPaletteOpen(false)} onRun={(action) => { if (action.type === "pane") s.setPane(action.pane); else if (action.type === "openPlan") void openPlan(); else if (action.type === "settings") setSettingsOpen(true); }} />}
       {projectMenuOpen && <WorkspaceDialog title="Project" onClose={() => setProjectMenuOpen(false)}>
         <div className="project-menu-content">
           <ProjectDetails />
