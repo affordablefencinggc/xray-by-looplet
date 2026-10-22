@@ -3,7 +3,7 @@
 // The generator tools in ./tools read this file; nothing here is a claim beyond those packages.
 const PKG = (name) => "proof/growth/2026-10-22-" + name;
 
-export const ROW_ORDER = ["E-05", "E-06", "E-04", "E-08", "E-09", "E-10", "E-12", "E-13", "E-07", "B-03", "B-08", "B-14", "B-02", "E-14", "E-15", "E-11", "E-01", "E-02", "X-12", "X-10", "X-13", "X-11", "X-14", "X-06", "X-07", "X-08", "Q-02", "Q-12", "U-09", "U-13", "U-05", "U-08", "U-02", "U-11", "U-04", "U-03", "U-06", "U-01", "Z-09"];
+export const ROW_ORDER = ["E-05", "E-06", "E-04", "E-08", "E-09", "E-10", "E-12", "E-13", "E-07", "B-03", "B-08", "B-14", "B-02", "E-14", "E-15", "E-11", "E-01", "E-02", "X-12", "X-10", "X-13", "X-11", "X-14", "X-06", "X-07", "X-08", "Q-02", "Q-12", "U-09", "U-13", "U-05", "U-08", "U-02", "U-11", "U-04", "U-03", "U-06", "U-01", "Z-09", "Z-12"];
 
 export const rows = {
   "E-05": {
@@ -853,6 +853,32 @@ export const rows = {
       "'Without freezing' is measured as the longest main-thread task seen by the browser's long-task observer (under 210 ms here) and a timed tab click, in headless Chromium on a fast machine; a file only just under the limit, which the app does accept, was not timed here (U-04 times a 1 MB set).",
       "Other stores' failed writes are covered at unit level by the Q-12 adversarial suite (stored bytes preserved on a quota failure), not in the browser.",
       "Verified in the live development browser at desktop 1280x800 and tablet 834x1112 only: no production-built or native acceptance is claimed, and Jev review is pending.",
+    ],
+  },
+  "Z-12": {
+    title: "Proof expiry after changes", state: "partial", pkg: PKG("z12-proof-expiry"), harness: "z12-proof-expiry", browserless: true,
+    acceptance: "Dependency changes reopen affected completed acceptance rows.",
+    priorState: "partial",
+    reading: "I read it as: a row that says verified must stop saying so quietly when the code it was verified against changes. The register stated the policy but nothing in the A-Z path recorded which code a row depends on or noticed when it moved. So the test of this row is a mechanism that does the noticing, shown on real history, not a document that promises it.",
+    summary: "I added `npm run proof:expiry` (scripts/proof-expiry.mjs). Every pricing-rows package already pins the code commit its verify.mjs checked, and every row lists the source files it depends on; the tool puts the two together. For each row the register calls verified it asks git whether any dependency differs from the pinned commit, prints the files and the commits that changed them, and exits 1 if any row has expired or has no pin. For a partial row with a pinned proof it reports the evidence as stale (the row still says partial, but what it was proved against has moved). It reports; it never edits the register, so a person decides whether to re-prove or to put the row back to partial. The first real run found that 11 of the 13 verified rows had expired: later commits to PriceBookPanel.tsx, priceBooks.ts and others had changed their dependencies, almost all of them mine (the Go to lists, the when-it-appears lines). Re-proving them was the test of the mechanism and it found two real problems. First, every proof harness for this register clicked the Estimate button without picking the first match, which became ambiguous when the getting-started card added a second Estimate link on the first screen (U-13): all of them were broken. Second, the X-13 harness's check that the instructions line is fully visible failed because a later layout change (the work packet shell can now shrink and scroll, X-11) put the line outside the area the harness scrolled; the harness now scrolls every scrolling parent into view, and the product itself was fine. All 11 expired rows were re-run on the current code, re-pinned and verify 11/11 (E-01 and E-02 17/17), and the tool now reports 13 verified rows, 13 current. This row's own harness runs the tool on the real repository and checks that its verdict for every pinned row matches a git diff recomputed independently, that every verified row is covered, and that on real history E-02 against its old pin (021f3582) is expired, naming PriceBookPanel.tsx and the commits that changed it, while against its current pin it is current. Unit tests cover the pin parser, the rules (only verified rows expire; a partial row goes stale, not expired; a missing pin is reported) and a throwaway git repository where changing a dependency expires a row and re-pinning makes it current again.",
+    changed: [
+      "`scripts/proof-expiry.mjs` and `scripts/proof-expiry-lib.mjs` (new): the check and its pure rules; `npm run proof:expiry`.",
+      "`scripts/proof-expiry.test.mjs` (new): the pin parser, the rules, and a real temporary git history; added to the npm test list.",
+      "`proof/growth/2026-10-22-az-pricing-rows/tools/verify-common.mjs`: a row may be marked browserless when its proof is a command.",
+      "Every pricing-rows proof harness: the Estimate button is picked with first() (24 files).",
+      "`proof/growth/2026-10-22-x13-automation-provenance/browser/x13-automation-provenance.mjs`: scrolls every scrolling parent when bringing the instructions line into view.",
+    ],
+    code: ["scripts/proof-expiry.mjs", "scripts/proof-expiry-lib.mjs", "scripts/proof-expiry.test.mjs"],
+    suites: [{ name: "proof expiry", log: "tests/proof-expiry-suite.log", note: "proof-expiry.test.mjs" }],
+    red: ["The unit test builds a temporary git repository, pins a row at its code commit, changes a dependency and asserts the row turns expired, then asserts an unrelated change does not expire it;. The first real run on this repository reported 11 expired rows before they were re-proved; that output was seen in the working session and was not saved as a file, so the saved evidence of expiry on real history is the E-02 check in this harness."],
+    browser: ["No browser run: this proof is a command, not a screen. The row is marked browserless, so there are no captures and no 1280x800 or 834x1112 claim. The re-proofs of the 11 expired rows that it triggered each re-ran their own two-viewport browser harness."],
+    limits: [
+      "Partial: the mechanism covers the pricing-rows package only (the rows in proof/growth/2026-10-22-az-pricing-rows/rows.mjs). Other rows verified elsewhere in the register (for example Z-13 and the older audit packages) have no machine-readable list of the files they depend on, so they cannot expire automatically.",
+      "The dependency list of a row is the list of source files someone wrote into rows.mjs; a dependency that is not listed (a shared stylesheet, a library, the browser) cannot expire the row. The check compares file contents to a pinned commit, not behaviour: a change to a listed file that does not affect the proof still expires it, and a change elsewhere that does is missed.",
+      "It reports and exits 1; it is not wired into the build or the planning suites, so a person has to run npm run proof:expiry. I did not make it a required gate because a single change to a widely shared file such as PriceBookPanel.tsx expires many rows at once.",
+      "It does not edit the register: 'reopen' here means the row is reported as expired and must be re-proved or put back to partial by a person.",
+      "Partial rows whose evidence is stale were not re-proved by this work; their state still says partial.",
+      "The proof is a command run in the repository, not a screen: no browser, production, native or hardware claim is made, and Jev review is pending.",
     ],
   },
 };
