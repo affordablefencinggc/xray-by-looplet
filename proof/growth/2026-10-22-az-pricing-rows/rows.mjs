@@ -3,7 +3,7 @@
 // The generator tools in ./tools read this file; nothing here is a claim beyond those packages.
 const PKG = (name) => "proof/growth/2026-10-22-" + name;
 
-export const ROW_ORDER = ["E-05", "E-06", "E-04", "E-08", "E-09", "E-10", "E-12", "E-13", "E-07", "B-03", "B-08", "B-14", "B-02", "E-14", "E-15", "E-11", "E-01", "E-02", "X-12", "X-10", "X-13", "X-11", "X-14", "X-06", "X-07", "X-08", "Q-02", "Q-12", "U-09", "U-13", "U-05", "U-08", "U-02", "U-11", "U-04"];
+export const ROW_ORDER = ["E-05", "E-06", "E-04", "E-08", "E-09", "E-10", "E-12", "E-13", "E-07", "B-03", "B-08", "B-14", "B-02", "E-14", "E-15", "E-11", "E-01", "E-02", "X-12", "X-10", "X-13", "X-11", "X-14", "X-06", "X-07", "X-08", "Q-02", "Q-12", "U-09", "U-13", "U-05", "U-08", "U-02", "U-11", "U-04", "U-03"];
 
 export const rows = {
   "E-05": {
@@ -758,6 +758,31 @@ export const rows = {
       "The fixture is a synthetic vector set, not a representative customer plan: no raster scans, no embedded images and no very large page. Whether it is representative of the heaviest real plans is not shown here.",
       "Model navigation is not covered: the 3D viewer, a 1,180-part model and orbit or walk interaction were not measured, and the long-task observer saw no long task because zooming a rendered page image is cheap.",
       "Pan and wheel zoom were not measured, only the zoom buttons; frame rate was not measured, only step times and long tasks.",
+      "Verified in the live development browser at desktop 1280x800 and tablet 834x1112 only: no production-built or native acceptance is claimed, and Jev review is pending.",
+    ],
+  },
+  "U-03": {
+    title: "Resizable panels and saved layouts", state: "partial", pkg: PKG("u03-saved-layout-on-smaller-screen"), harness: "u03-saved-layout-on-smaller-screen",
+    acceptance: "Layout restores on the user's monitor without hiding actions.",
+    priorState: "partial",
+    reading: "I read it as: a layout a person saved comes back when they reopen the app, and it still leaves the working area usable and the tools reachable on the screen they are on now. The register's open boundaries were that no multi-monitor case is covered and that tablet was never captured. I cannot run a second physical monitor, so I took the case that matters most from it: a layout saved on a large screen and restored on a smaller one.",
+    summary: "I found and fixed a real defect with that case. A layout saved at 1920 px wide with the widest rails the Settings drawer allows (left 440, right 600) was restored unchanged at 1280 px, which left a 240 px drawing column: the measure tool buttons wrapped into a tower and the plan preview and its toolbar were clipped. The rail widths are now fitted to the current viewport when drawn: the right rail gives way first, then the left, never below their minimums, so the centre keeps 560 px (the width the plan toolbar needs), and the saved values in storage are not changed, so the wide layout comes back on the wide screen. railLayout.ts has the pure fit function with its tests and WorkspaceRails.tsx draws with the fitted widths. The harness saves the wide layout through the real Settings drawer at 1920x1080, then restores it in a fresh browser at 1280x800 and at 834x1112: no horizontal overflow, the drawing column is 560 px at desktop (full width at tablet, where the left rail is a drawer), the Run and Area tools are inside the screen and the plan toolbar is not clipped by its column, the stored layout is byte-identical after restoring, and back at 1920 the left rail is 440 px again. On the previous code the same run fails with the drawing column at 240 px. The Q-02 smoke gate was run after the change: 90 screens, 0 problems.",
+    changed: [
+      "`src/studio/railLayout.ts`: `fitRails` and the 560 px minimum centre.",
+      "`src/studio/WorkspaceRails.tsx`: draws with the fitted widths, keeps the saved ones, and follows the window size.",
+      "`src/studio/railLayout.test.ts` (new): the fit rules, that fitting leaves saved values alone, and that the workspace draws fitted and persists saved.",
+      "`src/studio/assistantRailBounds.test.ts`: the seam-fallback source pin now names the fitted width, deliberately.",
+    ],
+    code: ["src/studio/railLayout.ts", "src/studio/WorkspaceRails.tsx", "src/studio/railLayout.test.ts", "src/studio/assistantRailBounds.test.ts"],
+    suites: [{ name: "rail layout", log: "tests/rail-layout-suite.log", note: "railLayout.test.ts and assistantRailBounds.test.ts" }],
+    red: ["With the previous WorkspaceRails.tsx the harness fails at the 1280 restore: the drawing column is 240 px, under the 540 px check (tests/red-on-old-workspace-rails.json); the file was then restored."],
+    browser: ["At 1280x800 and 834x1112 with real clicks. Click paths: at 1920x1080, Takeoff > Settings > Layout > set Left menu width 440 and Right menu width 600; then in a fresh browser with that storage, at each test viewport, Takeoff > Measure; then back to 1920x1080. Captures of the restored layout at both viewports were inspected."],
+    limits: [
+      "Partial: a second physical monitor, moving a window between monitors and a device with a different pixel ratio were not tested; the smaller-viewport restore is the stand-in and is not the same as a real multi-monitor run.",
+      "Layouts are stored per browser profile on the device; there is no per-account or cross-device saved layout.",
+      "Only the left and right rail widths were fitted. The assistant panel's floating position and the Magic Pencil dock have their own earlier clamps and were not re-walked at the restore.",
+      "The register's note that the shared grid sizes itself from a hidden element in the DOM is not addressed here.",
+      "Below about 880 px the centre cannot keep 560 px even at the rails' minimums; there the existing narrow-screen behaviour (the left rail as a drawer) applies and the harness shows the tablet case passing.",
       "Verified in the live development browser at desktop 1280x800 and tablet 834x1112 only: no production-built or native acceptance is claimed, and Jev review is pending.",
     ],
   },
