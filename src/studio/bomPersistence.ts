@@ -55,6 +55,15 @@ export function saveBomState(
     return { ok: false, reason: "read-failed", preservedPrevious: true };
   }
 
+  // Bytes that cannot be read as this job's state are copied aside before they are replaced, so nothing unreadable is silently destroyed.
+  if (previous !== null && previous !== serialized) {
+    let readable = false;
+    try { const existing = deserializeBomState(previous); readable = existing.ok && existing.state.jobId === state.jobId; } catch { readable = false; }
+    if (!readable) {
+      try { storage.setItem(`${key}:recovery:${Date.now()}`, previous); } catch { return { ok: false, reason: "write-failed", preservedPrevious: true }; }
+    }
+  }
+
   try {
     storage.setItem(key, serialized);
     if (storage.getItem(key) !== serialized) throw new Error("BOM state storage did not retain the exact validated bytes.");

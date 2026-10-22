@@ -147,7 +147,9 @@ describe("SC-07F BOM persistence adapter", () => {
     const state = await committedState();
     const key = bomStorageKey(state.jobId);
     const storage = new MemoryStorage();
-    storage.values.set(key, "previous");
+    // A readable earlier state, so the unreadable-bytes copy is not involved: this test is about a rollback that fails after a partial write.
+    const previousState = serializeBomState(createBomState(state.jobId));
+    storage.values.set(key, previousState);
     let writes = 0;
     storage.setItem = (writeKey, value) => {
       writes += 1;
@@ -155,7 +157,7 @@ describe("SC-07F BOM persistence adapter", () => {
       throw new Error("all writes denied");
     };
     assert.deepEqual(saveBomState(state, storage), { ok: false, reason: "write-failed", preservedPrevious: false });
-    assert.notEqual(storage.values.get(key), "previous");
+    assert.notEqual(storage.values.get(key), previousState);
   });
 
   it("fails closed when storage is unavailable or throws on read", async () => {

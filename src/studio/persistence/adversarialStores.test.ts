@@ -9,6 +9,11 @@ import { createAltitudeTakeoff, persistTakeoff, restoreTakeoff, takeoffKey } fro
 import { createEmptyInventory } from "../construction/inventory.ts";
 import { inventoryStorageKey, loadComponentInventory, saveComponentInventory } from "../construction/inventoryPersistence.ts";
 import { emptyPriceBookLibrary, persistPriceBooks, priceBookKey, readPriceBooks } from "../pricing/priceBooks.ts";
+import { createTrial, restoreTrial, saveTrial, trialKey } from "../construction/connectionTrial.ts";
+import { persistReferencePriceSheet, readReferencePriceSheet, referencePriceSheetKey } from "../pricing/referencePriceSheet.ts";
+import { bomStorageKey, loadBomState, saveBomState } from "../bomPersistence.ts";
+import { createBomState, serializeBomState } from "../bomState.ts";
+import { beginMigrationAudit, migrationAuditKey } from "./migrationAudit.ts";
 import { PROJECT_REGISTRY_KEY, readRegistryStrict, serializeRegistry, emptyRegistry } from "../projectRegistry.ts";
 
 /**
@@ -37,6 +42,8 @@ type Adapter = {
   refusesWhenBlocked: boolean;
   /** False for a store with a single slot that is not keyed by project (the record carries its own identity). */
   perProjectKey?: boolean;
+  /** False for a store with no revision or compare-and-write: derived or append-only data that is read fresh on every write. */
+  staleApplies?: boolean;
 };
 
 const ID = "job-adversarial";
@@ -95,6 +102,37 @@ const adapters: Adapter[] = [
       // refuses stale writers (expectedRaw). The "blocked" rows below are therefore asserted at the load, not the save.
       refusesWhenBlocked: false, perProjectKey: false } satisfies Adapter;
   })(),
+  (() => {
+    const make = (currency: "AUD" | "NZD") => JSON.stringify({ currency, rows: [] });
+    let held: ReturnType<typeof readReferencePriceSheet>;
+    return { name: "reference price sheet", key: referencePriceSheetKey(ID), valid: () => make("AUD"), otherWriter: () => make("NZD"), otherProject: () => make("AUD"),
+      load: storage => { held = readReferencePriceSheet(storage, ID); return { blocked: held.blocked, raw: held.raw }; },
+      save: (storage, _s) => { const key = referencePriceSheetKey(ID), before = storage.getItem(key); try { persistReferencePriceSheet(storage, held, { ...held.value, currency: held.value.currency === "USD" ? "GBP" : "USD" }); } catch { return false; } return storage.getItem(key) !== before; },
+      refusesWhenBlocked: true, perProjectKey: false } satisfies Adapter;
+  })(),
+  (() => {
+    const edit = (id: string, note: string, revision: number) => { const t = createTrial(id); return JSON.stringify({ ...t, reviews: t.reviews.map((r, i) => (i === 0 ? { ...r, note, revision } : r)) }); };
+    let held: ReturnType<typeof restoreTrial>;
+    return { name: "connection trial", key: trialKey(ID), valid: () => JSON.stringify(createTrial(ID)), otherWriter: () => edit(ID, "changed in another window", 2), otherProject: () => JSON.stringify(createTrial(OTHER)),
+      load: storage => { held = restoreTrial(storage, ID); return { blocked: held.blocked, raw: held.raw }; },
+      save: (storage, _s) => { const key = trialKey(ID), before = storage.getItem(key); const value = JSON.parse(edit(ID, "changed by this window", 2)); const next = saveTrial(storage, held, value); return !next.blocked && next.error === null && storage.getItem(key) !== before; },
+      refusesWhenBlocked: true } satisfies Adapter;
+  })(),
+  (() => {
+    return { name: "bill of materials state", key: bomStorageKey(ID), valid: () => serializeBomState(createBomState(ID)), otherWriter: () => serializeBomState({ ...createBomState(ID), stateRevision: 3 }), otherProject: () => serializeBomState(createBomState(OTHER)),
+      load: storage => { const r = loadBomState(ID, storage); return { blocked: !r.ok && r.reason !== "not-found", raw: storage.getItem(bomStorageKey(ID)) }; },
+      save: (storage, _s) => { const key = bomStorageKey(ID), before = storage.getItem(key); const r = saveBomState({ ...createBomState(ID), stateRevision: 1 }, storage); return r.ok && storage.getItem(key) !== before; },
+      refusesWhenBlocked: false, staleApplies: false } satisfies Adapter;
+  })(),
+  (() => {
+    const input = (projectId: string, tag: string) => ({ projectId, legacyKey: "xray:fencing-job:v1", legacyRaw: "legacy-" + tag, fromVersion: 1, toVersion: 2, serialized: "result-" + tag, resultRevision: 1, now: "2026-10-22T00:00:00.000Z", makeId: () => "audit-" + tag });
+    const produce = (projectId: string, tag: string) => { const m = memoryStorage(); beginMigrationAudit(m, input(projectId, tag)); return m.getItem(migrationAuditKey(projectId)) as string; };
+    const readable = (raw: string | null) => { if (raw === null) return true; try { beginMigrationAudit(memoryStorage({ [migrationAuditKey(ID)]: raw }), input(ID, "probe")); return true; } catch { return false; } };
+    return { name: "migration audit", key: migrationAuditKey(ID), valid: () => produce(ID, "a"), otherWriter: () => produce(ID, "b"), otherProject: () => produce(OTHER, "c").replace(new RegExp(encodeURIComponent(OTHER), "g"), OTHER),
+      load: storage => { const raw = storage.getItem(migrationAuditKey(ID)); return { blocked: !readable(raw), raw }; },
+      save: (storage, _s) => { const key = migrationAuditKey(ID), before = storage.getItem(key); try { beginMigrationAudit(storage, input(ID, "next")); } catch { return false; } return storage.getItem(key) !== before; },
+      refusesWhenBlocked: true, staleApplies: false } satisfies Adapter;
+  })(),
 ];
 
 const hostile: Array<[string, string]> = [
@@ -146,7 +184,8 @@ for (const adapter of adapters) {
     assert.deepEqual(storage.dump(), before);
   });
 
-  test(`${adapter.name}: a stale writer is refused and the newer bytes survive`, () => {
+  // Derived or append-only stores (the bill of materials state, the migration audit) have no revision to compare and read fresh on every write.
+  if (adapter.staleApplies !== false) test(`${adapter.name}: a stale writer is refused and the newer bytes survive`, () => {
     const storage = memoryStorage({ [adapter.key]: adapter.valid() });
     const session = adapter.load(storage);
     storage.setItem(adapter.key, adapter.otherWriter());
@@ -188,7 +227,8 @@ test("every persisted data store has an adversarial adapter: a new key family fa
   walk(root);
   const families = new Set<string>();
   for (const path of sources) for (const m of readFileSync(path, "utf8").matchAll(/["'`](xray:[a-z0-9-]+)/g)) families.add(m[1]);
-  const covered = new Set(["xray:architect", "xray:project-materials", "xray:source-takeoff", "xray:price-books", "xray:component-inventory", "xray:fencing-job", "xray:projects"]);
+  const covered = new Set(["xray:architect", "xray:project-materials", "xray:source-takeoff", "xray:price-books", "xray:component-inventory", "xray:fencing-job", "xray:projects",
+    "xray:reference-price-sheet", "xray:connection-trial", "xray:bom-state", "xray:migration-audit"]);
   // Layout, preference, event and marker keys: losing or corrupting one costs a panel position, not work.
   const notDataStores = new Set([
     "xray:rail-layout", "xray:expand-top-row", "xray:monkey-tab", "xray:monkey", "xray:visual-settings-width", "xray:editing-workspace", "xray:draftsman-dock", "xray:assistant-rail",
@@ -197,13 +237,15 @@ test("every persisted data store has an adversarial adapter: a new key family fa
     "xray:assistant-context-floor", "xray:workspace-lock", "xray:site-ack", "xray:quote-from", "xray:ncc-reference-library",
     "xray:architect-controller-ready", "xray:draftsman-controller-ready", "xray:inspect-component", "xray:sheet-lifecycle-changed", "xray:rail-widths-changed",
     "xray:project-library-changed", "xray:price-books-changed", "xray:open-canvas", "xray:close-settings", "xray:qs-highlight-entity", "xray:project-initialization",
+    // A Web Locks name that serialises project switches, not stored data.
+    "xray:project-lifecycle",
   ]);
   // Data stores NOT yet under this suite: the honest gap. Each leaves this list by getting an adapter.
-  const notYetCovered = new Set(["xray:bom-state", "xray:fencing-recipe-state", "xray:connection-trial", "xray:reference-price-sheet", "xray:scale-recovery", "xray:project-lifecycle",
-    "xray:project-shelf", "xray:migration-audit", "xray:project-workspace-settings", "xray:building-appearance", "xray:framing-defaults"]);
+  const notYetCovered = new Set(["xray:fencing-recipe-state", "xray:scale-recovery", "xray:project-shelf", "xray:project-workspace-settings", "xray:building-appearance", "xray:framing-defaults"]);
   for (const listed of notYetCovered) assert.ok(families.has(listed), `${listed} is listed as not yet covered but no longer exists: remove it from the list`);
   const uncovered = [...families].filter(f => !covered.has(f) && !notDataStores.has(f) && !notYetCovered.has(f));
   assert.deepEqual(uncovered, [], "a persisted key family has no adversarial adapter and is not listed as a non-data store: " + uncovered.join(", "));
+  assert.equal(notYetCovered.size, 6, "the stores not yet covered are exactly the listed six");
 });
 
 // Z-09: a full browser is reported to the person in plain words, not as the raw exception, and the stored design is untouched.
@@ -218,4 +260,14 @@ test("architect design: a write that hits the browser's quota says storage is fu
   assert.ok(!/setItem|quota has been exceeded/i.test(result.error ?? ""), "no raw exception text");
   assert.equal(storage.getItem(architectKey(ID)), before, "the stored design is unchanged");
   assert.equal(result.blocked, false, "the person can try again once space is freed");
+});
+
+// Q-12: the bill of materials state copies unreadable bytes aside before replacing them (it used to overwrite them silently).
+test("bill of materials state: unreadable stored bytes are copied to a recovery key before a save replaces them", () => {
+  const storage = memoryStorage({ [bomStorageKey(ID)]: "{not json: SYNTHETIC-HOSTILE-BOM" });
+  const result = saveBomState({ ...createBomState(ID), stateRevision: 1 }, storage);
+  assert.equal(result.ok, true);
+  const copies = Object.entries(storage.dump()).filter(([k]) => k.startsWith(bomStorageKey(ID) + ":recovery:"));
+  assert.equal(copies.length, 1);
+  assert.equal(copies[0][1], "{not json: SYNTHETIC-HOSTILE-BOM");
 });
