@@ -54,6 +54,8 @@ const HOSTILE = {
   materials: JSON.stringify({ schema: "something-else", sentinel: "SYNTHETIC-HOSTILE-MATERIALS" }),
   priceBooks: "[[[[ SYNTHETIC-HOSTILE-PRICEBOOKS",
   inventory: "\u0000\u0001 SYNTHETIC-HOSTILE-INVENTORY",
+  bom: JSON.stringify({ schema: "xray.bom-state/v99", note: "SYNTHETIC-HOSTILE-BOM" }),
+  referenceRates: "not json at all SYNTHETIC-HOSTILE-RATES",
 };
 const TABS = ["Drawings", "Takeoff", "Design", "Estimate", "Checks"];
 
@@ -74,7 +76,7 @@ try {
     const id = await page.evaluate(() => { const k = Object.keys(localStorage).find((x) => x.startsWith("xray:component-inventory:v1:")); return k ? decodeURIComponent(k.slice("xray:component-inventory:v1:".length)) : null; });
     assert.ok(id, "the app created a project to seed against");
     const e = encodeURIComponent(id);
-    const keys = { architect: "xray:architect:v1:" + e, materials: "xray:project-materials:v1:" + e, priceBooks: "xray:price-books:v1:" + e, inventory: "xray:component-inventory:v1:" + e };
+    const keys = { architect: "xray:architect:v1:" + e, materials: "xray:project-materials:v1:" + e, priceBooks: "xray:price-books:v1:" + e, inventory: "xray:component-inventory:v1:" + e, bom: "xray:bom-state:v1:" + e, referenceRates: "xray:reference-price-sheet:v2:" + e };
     await page.evaluate(([k, h]) => { for (const name of Object.keys(k)) localStorage.setItem(k[name], h[name]); }, [keys, HOSTILE]);
     await shot(page, vp.name, "01-hostile-bytes-seeded.png", "app before reload, hostile bytes now in four real stores");
     await boot();
@@ -92,10 +94,10 @@ try {
     await page.waitForTimeout(1000);
     await shot(page, vp.name, "03-design-after-hostile-bytes.png", "Design screen still renders after loading hostile stored data");
     const after = await page.evaluate((k) => Object.fromEntries(Object.entries(k).map(([n, key]) => [n, localStorage.getItem(key)])), keys);
-    const recovery = await page.evaluate((key) => Object.keys(localStorage).filter((x) => x.startsWith(key + ":recovery:")).map((x) => localStorage.getItem(x)), keys.inventory);
+    const recoveryCopies = (key) => page.evaluate((k) => Object.keys(localStorage).filter((x) => x.startsWith(k + ":recovery:")).map((x) => localStorage.getItem(x)), key);
     const outcome = {};
     for (const name of Object.keys(HOSTILE)) {
-      const kept = after[name] === HOSTILE[name], copied = name === "inventory" && recovery.includes(HOSTILE[name]);
+      const kept = after[name] === HOSTILE[name], copied = !kept && (await recoveryCopies(keys[name])).includes(HOSTILE[name]);
       outcome[name] = kept ? "unchanged" : copied ? "replaced after a recovery copy of the old bytes was kept" : "OVERWRITTEN";
       assert.ok(kept || copied, name + ": hostile bytes were lost");
     }

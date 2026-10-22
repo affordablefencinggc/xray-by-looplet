@@ -1,0 +1,51 @@
+{
+  "schema": "xray.q12.adversarial-stores/v1",
+  "baseUrl": "http://127.0.0.1:8080/",
+  "startedAt": "2026-10-22T13:20:06.809Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "runs": [],
+  "screenshots": [
+    {
+      "kind": "app before reload, hostile bytes now in four real stores",
+      "file": "runs/desktop-1280x800/01-hostile-bytes-seeded.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 74761,
+      "sha256": "a48a248b846fa4e3654d15d69d719df3ba559fa00ee9fdf1568f74dfd65d0830"
+    },
+    {
+      "kind": "Estimate screen still renders after loading hostile stored data",
+      "file": "runs/desktop-1280x800/02-estimate-after-hostile-bytes.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 123773,
+      "sha256": "d5b481e1db1140aadc62d166d5f34d0beb19c4089722debe382e92eef65611d2"
+    },
+    {
+      "kind": "Design screen still renders after loading hostile stored data",
+      "file": "runs/desktop-1280x800/03-design-after-hostile-bytes.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 74984,
+      "sha256": "30732cb237cb349d6c6a407b777a8b65ed3f7f4ddcb6e740441185783c71347b"
+    }
+  ],
+  "browserErrors": [],
+  "result": "FAIL",
+  "source": {
+    "commit": "c3c2ede98cd660d565aada65f9c2862690da1998",
+    "subject": "test(persistence): adversarial suite covers reference price sheet, connection trial, BOM state and migration audit; BOM state keeps unreadable bytes aside",
+    "changes": ""
+  },
+  "stores": [],
+  "failure": "bom: hostile bytes were lost",
+  "finishedAt": "2026-10-22T13:20:30.159Z"
+}

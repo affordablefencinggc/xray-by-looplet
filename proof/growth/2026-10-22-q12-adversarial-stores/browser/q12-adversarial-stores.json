@@ -1,7 +1,7 @@
 {
   "schema": "xray.q12.adversarial-stores/v1",
   "baseUrl": "http://127.0.0.1:8080/",
-  "startedAt": "2026-10-22T07:39:22.405Z",
+  "startedAt": "2026-10-22T13:22:19.237Z",
   "host": "Daniels",
   "node": "v24.19.0",
   "fixtures": {},
@@ -31,8 +31,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 44923,
-      "sha256": "81e6507cf78f4a66756e3ea3e99b246758a914fb84d578741bbd4f315617f547"
+      "bytes": 74761,
+      "sha256": "a48a248b846fa4e3654d15d69d719df3ba559fa00ee9fdf1568f74dfd65d0830"
     },
     {
       "kind": "Estimate screen still renders after loading hostile stored data",
@@ -41,8 +41,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 120721,
-      "sha256": "30a95a78e1dc6d5beae850cf6558ae90bd3992472d3ac81aab0ebfab42bdc834"
+      "bytes": 123773,
+      "sha256": "d5b481e1db1140aadc62d166d5f34d0beb19c4089722debe382e92eef65611d2"
     },
     {
       "kind": "Design screen still renders after loading hostile stored data",
@@ -51,8 +51,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 73994,
-      "sha256": "001e2d93425a252bd5f6569594af55cd966e7bd1d1a614f5ce0dd92cdfa01cb2"
+      "bytes": 74984,
+      "sha256": "30732cb237cb349d6c6a407b777a8b65ed3f7f4ddcb6e740441185783c71347b"
     },
     {
       "kind": "app before reload, hostile bytes now in four real stores",
@@ -61,8 +61,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 43463,
-      "sha256": "0ebf9c6bd06aaae20f76dcf923eaa7fa644500aa2fcba51c65686ed13b2d6c30"
+      "bytes": 90430,
+      "sha256": "bca2f72c5d9a98561660d932a6e4618dbd39dfa9af2b8adf4586a51c284310a4"
     },
     {
       "kind": "Estimate screen still renders after loading hostile stored data",
@@ -71,8 +71,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 95215,
-      "sha256": "cd35685d50ffd1753f7895a39741b994fd0ad724eea54965a749ecf028de2e06"
+      "bytes": 96707,
+      "sha256": "a116b90520e8125189a7441430d39385a7120c31e9cce1a3aeb71f8bcf781492"
     },
     {
       "kind": "Design screen still renders after loading hostile stored data",
@@ -81,15 +81,15 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 62339,
-      "sha256": "9eb855e7ea8051831598fb80a7c57602e0de3bff7e46ff2e80e74fd38213bb41"
+      "bytes": 63258,
+      "sha256": "eb52caa76c2f57e8107f1e506a97185f89eb631d295882a4f9260b1e5bf1bc79"
     }
   ],
   "browserErrors": [],
   "result": "PASS",
   "source": {
-    "commit": "2e9f51b38aa312a47e1622ed09b13abebf8f95bf",
-    "subject": "test(persistence): the other-project case is not generated for the single-slot project record, instead of being skipped",
+    "commit": "c3c2ede98cd660d565aada65f9c2862690da1998",
+    "subject": "test(persistence): adversarial suite covers reference price sheet, connection trial, BOM state and migration audit; BOM state keeps unreadable bytes aside",
     "changes": ""
   },
   "stores": [
@@ -100,7 +100,9 @@
         "architect": "unchanged",
         "materials": "unchanged",
         "priceBooks": "unchanged",
-        "inventory": "unchanged"
+        "inventory": "unchanged",
+        "bom": "replaced after a recovery copy of the old bytes was kept",
+        "referenceRates": "unchanged"
       }
     },
     {
@@ -110,9 +112,11 @@
         "architect": "unchanged",
         "materials": "unchanged",
         "priceBooks": "unchanged",
-        "inventory": "unchanged"
+        "inventory": "unchanged",
+        "bom": "replaced after a recovery copy of the old bytes was kept",
+        "referenceRates": "unchanged"
       }
     }
   ],
-  "finishedAt": "2026-10-22T07:39:56.725Z"
+  "finishedAt": "2026-10-22T13:22:51.920Z"
 }
