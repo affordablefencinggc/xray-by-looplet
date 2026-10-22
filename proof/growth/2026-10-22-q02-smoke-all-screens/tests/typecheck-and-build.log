@@ -1,0 +1,29 @@
+2026-10-22-q02-smoke-all-screens H0 typecheck and build
+captured: 2026-10-22T07:21:25.231Z
+source.commit: 75db24926603a5806ebde769ca14796509069d47
+source.subject: fix(gate): the smoke gate walks only tab sets, never settings toggles, and matches visible buttons (Q-02)
+source.changes: (clean)
+$ npm run typecheck
+started: 2026-10-22T07:20:44.624Z
+finished: 2026-10-22T07:21:03.368Z
+exit: 0
+
+
+
+$ vite build (no db:migrate)
+started: 2026-10-22T07:21:03.368Z
+finished: 2026-10-22T07:21:08.287Z
+exit: 0
+
+[90m[[90mnitro[90m][39m [32m✔[39m You can deploy this build using [36mnpx nitro deploy --prebuilt[39m
+[build-resources] Local Windows build: below-normal priority; Rayon workers=6.
+(node:74516) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+[33m[33m[INEFFECTIVE_DYNAMIC_IMPORT] [0mnode_modules/three/examples/jsm/loaders/GLTFLoader.js is dynamically imported by src/studio/SiteImport.tsx but also statically imported by src/studio/FirstPersonArm.ts, dynamic import will not move module into another chunk.
+[39m
+[33m[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.[39m
+

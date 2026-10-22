@@ -3137,10 +3137,16 @@
           "acceptance": "Actual screen renders with no uncaught runtime failures",
           "state": "partial",
           "delivery": "open",
-          "evidence": [],
-          "code": [],
+          "evidence": [
+            "proof/growth/2026-10-22-q02-smoke-all-screens/steps/Q-02.md"
+          ],
+          "code": [
+            "scripts/smoke-all-screens.mjs",
+            "scripts/smoke-screens-lib.mjs",
+            "scripts/smoke-screens-lib.test.mjs"
+          ],
           "checked": false,
-          "assessmentText": "State: partial (assessed 2026-09-10). Every delivered slice runs browser journeys that fail on any uncaught page error, and 1,111 tests across 88 suites with a clean typecheck passed on 2026-09-10. Remaining: smoke coverage is per slice rather than a standing gate over every screen. [section 06]"
+          "assessmentText": "State: partial (assessed 2026-10-22; Jev review pending). The register's boundary was that smoke coverage was per slice rather than a standing gate over every screen. scripts/smoke-all-screens.mjs is now that gate, and npm run smoke:screens runs it. It opens the app, then walks every screen it offers with real clicks: each main workflow tab, each workspace tool under it and every sub-tab set that appears, to any depth, at both viewports and in two states, an empty project and a project with a drawing loaded. On each screen it fails on an uncaught page error, a console error that is not a known harmless line, a response of 500 or above, a screen with almost no text or an application error message, horizontal overflow, or a screen it cannot open. It only opens screens: it walks labelled navigation, tab lists and groups named views, tabs or workspaces, and never presses a button that changes or discards something or a settings toggle. Its pure helpers are unit tested and run with npm test. Against the real app it visits 45 screens per viewport per state (180 screens over the four runs), every one with content and none with a problem, and it writes a PNG of every screen plus contact sheets that were inspected. Against a deliberately broken screen (a render error injected into the Preliminaries section, then removed) it exits 1: the render error, the blank Estimate screen and the screens it could no longer open are all reported (tests/red-on-injected-fault.json). Code commit `75db2492`. Code: `scripts/smoke-all-screens.mjs`; `scripts/smoke-screens-lib.mjs`; `scripts/smoke-screens-lib.test.mjs`. Proof: `proof/growth/2026-10-22-q02-smoke-all-screens/steps/Q-02.md`. Remaining: Partial: it walks the screens reachable through tab sets with an empty project and with one drawing. It does not walk dialogs, wizards or states that need data (a priced worksheet, an issued quote, a measured run), and it presses nothing that changes data, so those screens are covered by their own row proofs rather than by this gate. Whether it runs on every change depends on someone running npm run smoke:screens: it is a standing command, not yet a required step in a build pipeline. Earlier assessment (partial, 2026-09-10): Every delivered slice runs browser journeys that fail on any uncaught page error, and 1,111 tests across 88 suites with a clean typecheck passed on 2026-09-10. No production, native or customer-data claim. [section 03]"
         },
         {
           "id": "Q-03",
@@ -9914,5 +9920,5 @@
       }
     ]
   },
-  "revision": "f4c9a35655480fa0"
+  "revision": "db3f3caf3de85f4e"
 }

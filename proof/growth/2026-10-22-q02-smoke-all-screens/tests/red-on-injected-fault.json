@@ -1,0 +1,20 @@
+{
+  "result": "RED as intended",
+  "note": "The gate run against the app with a deliberate render error injected into src/studio/pricing/PreliminariesSection.tsx (a throw at the top of the component), then the file restored. The Estimate screen crashed: the render error is reported as a console error, the screen shows almost no text, and the navigation is gone so the screens after it could not be opened. The gate exited 1.",
+  "viewports": [
+    "1280x800"
+  ],
+  "screensVisited": 40,
+  "screensWithProblems": 3,
+  "problems": 4,
+  "injectedErrorReported": true,
+  "blankScreenReported": true,
+  "unopenableScreensReported": 2,
+  "examples": [
+    "Estimate > Priced worksheet (0): console error: %o %s %s Error: injected smoke fault at PreliminariesSection (http://127.0.0.1:8080/src/studio/pricing/PreliminariesSection.tsx?t=1792653265774:14:43) a",
+    "Estimate > Priced worksheet (0): the screen shows almost no text (41 characters)",
+    "Estimate > Costs & pricing: could not be opened: locator.click: Timeout 15000ms exceeded.",
+    "Checks: could not be opened: locator.click: Timeout 15000ms exceeded."
+  ],
+  "exitCode": 1
+}
