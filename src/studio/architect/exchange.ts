@@ -17,8 +17,12 @@ export async function exportDxf(project: ArchitectProject) {
         put(
           0,
           "LINE",
+          100,
+          "AcDbEntity",
           8,
           layer,
+          100,
+          "AcDbLine",
           ...at(item.points![0]),
           11,
           item.points![1][0],
@@ -33,11 +37,11 @@ export async function exportDxf(project: ArchitectProject) {
             ring.length > 1 && ring[0][0] === ring.at(-1)![0] && ring[0][1] === ring.at(-1)![1]
               ? ring.slice(0, -1)
               : ring;
-          put(0, "LWPOLYLINE", 8, layer, 90, pts.length, 70, 1, 38, l.elevation);
+          put(0, "LWPOLYLINE", 100, "AcDbEntity", 8, layer, 100, "AcDbPolyline", 90, pts.length, 70, 1, 38, l.elevation);
           for (const pt of pts) put(10, pt[0], 20, -pt[1]);
         }
       } else if (item.kind === "circle")
-        put(0, "CIRCLE", 8, layer, ...at(item.center!), 40, item.radius!);
+        put(0, "CIRCLE", 100, "AcDbEntity", 8, layer, 100, "AcDbCircle", ...at(item.center!), 40, item.radius!);
       else if (item.kind === "arc") {
         let start = (-item.endAngle! * 180) / Math.PI,
           end = (-item.startAngle! * 180) / Math.PI;
@@ -45,11 +49,17 @@ export async function exportDxf(project: ArchitectProject) {
         put(
           0,
           "ARC",
+          100,
+          "AcDbEntity",
           8,
           layer,
+          100,
+          "AcDbCircle",
           ...at(item.center!),
           40,
           item.radius!,
+          100,
+          "AcDbArc",
           50,
           ((start % 360) + 360) % 360,
           51,
@@ -59,8 +69,12 @@ export async function exportDxf(project: ArchitectProject) {
         put(
           0,
           "TEXT",
+          100,
+          "AcDbEntity",
           8,
           layer,
+          100,
+          "AcDbText",
           ...at(item.center!),
           40,
           item.size ?? 150,
