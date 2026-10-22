@@ -1,0 +1,265 @@
+{
+  "schema": "xray.electrical.worksheet/v1",
+  "baseUrl": "http://127.0.0.1:8080/",
+  "startedAt": "2026-10-22T09:30:47.323Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "c9b748962a09f91190d9a2883077b89e7bbccfe6",
+    "srcChanges": "M src/studio/industries/IndustryDraftWorkbench.tsx\n M src/studio/industries/draftStorage.ts\n?? src/studio/industries/electrical/ElectricalDraftPanel.tsx\n?? src/studio/industries/electrical/ElectricalDraftResult.tsx\n?? src/studio/industries/electrical/electricalForm.test.ts\n?? src/studio/industries/electrical/electricalForm.ts\n?? src/studio/industries/electrical/electricalIssueText.ts"
+  },
+  "input": "Playwright locator clicks, which dispatch trusted mouse events at the control's position; no touch or tap events; an isolated on-disk persistent profile in installed Chrome.",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "worksheet-opens",
+          "pass": true,
+          "worksheet": "electrical",
+          "summary": "Industry worksheets Roofing, duct material, quantity classification, residential building stages, plumbing and electrical"
+        },
+        {
+          "id": "no-result-before-calculating",
+          "pass": true
+        },
+        {
+          "id": "voltage-drop-inside-and-outside-limit",
+          "pass": true,
+          "c1": "4 V, 1.739 percent, within 5 percent: Yes",
+          "c2": "40 V, 17.391 percent, over 5 percent: No"
+        },
+        {
+          "id": "demand-unknown-not-zero",
+          "pass": true,
+          "board": "connected 14 kW, demand Unknown because C2 has no diversity factor"
+        },
+        {
+          "id": "board-spares-and-way-clash-in-words",
+          "pass": true,
+          "spares": "5 spare ways, numbers 2 to 6",
+          "clash": "Board DB-1 way 1 is used by C1 and C2."
+        },
+        {
+          "id": "result-disappears-on-edit",
+          "pass": true
+        },
+        {
+          "id": "half-filled-row-refused-in-plain-words",
+          "pass": true,
+          "message": "Voltage drop run 3 nominal voltage: enter the value."
+        },
+        {
+          "id": "draft-survives-reload",
+          "pass": true,
+          "restored": "circuits, route lengths, the blank diversity factor, ways"
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/desktop-1280x800/01-empty-worksheet.png",
+          "label": "the electrical worksheet as it opens: nothing entered, no result",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 116457,
+          "sha256": "bca58328fcb604c6c2ba0ed8f4c9549bcbcd31443c645391e2c346b1ed05d8b5",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/02-filled-worksheet.png",
+          "label": "the first voltage drop run with its values and source references entered, not yet calculated",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 111477,
+          "sha256": "c15d7702dd1b20bc19634f75cd3149d6d3cb06c5046133b643b56c671ec3e7b0",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/03-result.png",
+          "label": "voltage drop inside and outside the limit, and demand Unknown",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 130850,
+          "sha256": "a8576929c707cbddc1497e9b4ca693efbb9921c7ecf65ce96285360d084e0471",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/03b-board-ways.png",
+          "label": "board spares and the way used twice, in words",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 120386,
+          "sha256": "ff2b06e8d8722942d15faa526ce1c26167ae1ebfc17ae81824423bd62c7313aa",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/04-plain-error.png",
+          "label": "a half-filled row refused with a plain sentence, no result beside it",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 104189,
+          "sha256": "c563a31acbbb8b4eff2212c601381dc70a387235789480dc743542c940245f50",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/05-after-reload.png",
+          "label": "the same worksheet after a reload",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 122523,
+          "sha256": "aedf3be9aea219760f7c41c23ebe578e3971dc255be7185de20ca4103094a5e9",
+          "width": 1280,
+          "height": 800
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "worksheet-opens",
+          "pass": true,
+          "worksheet": "electrical",
+          "summary": "Industry worksheets Roofing, duct material, quantity classification, residential building stages, plumbing and electrical"
+        },
+        {
+          "id": "no-result-before-calculating",
+          "pass": true
+        },
+        {
+          "id": "voltage-drop-inside-and-outside-limit",
+          "pass": true,
+          "c1": "4 V, 1.739 percent, within 5 percent: Yes",
+          "c2": "40 V, 17.391 percent, over 5 percent: No"
+        },
+        {
+          "id": "demand-unknown-not-zero",
+          "pass": true,
+          "board": "connected 14 kW, demand Unknown because C2 has no diversity factor"
+        },
+        {
+          "id": "board-spares-and-way-clash-in-words",
+          "pass": true,
+          "spares": "5 spare ways, numbers 2 to 6",
+          "clash": "Board DB-1 way 1 is used by C1 and C2."
+        },
+        {
+          "id": "result-disappears-on-edit",
+          "pass": true
+        },
+        {
+          "id": "half-filled-row-refused-in-plain-words",
+          "pass": true,
+          "message": "Voltage drop run 3 nominal voltage: enter the value."
+        },
+        {
+          "id": "draft-survives-reload",
+          "pass": true,
+          "restored": "circuits, route lengths, the blank diversity factor, ways"
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/tablet-834x1112/01-empty-worksheet.png",
+          "label": "the electrical worksheet as it opens: nothing entered, no result",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 71303,
+          "sha256": "5935597c06a75590f9e594b462ace694caa5332e4758978898925f8f3f2a47c7",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/02-filled-worksheet.png",
+          "label": "the first voltage drop run with its values and source references entered, not yet calculated",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 59962,
+          "sha256": "d6a9c33d7c9540c6b6ba7b215c03ccaab1f86eb6a36aba24b9d1a4bee91e54e7",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/03-result.png",
+          "label": "voltage drop inside and outside the limit, and demand Unknown",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 98640,
+          "sha256": "99fffa77738e45d1b9e22e26b62bcfc203bf0fc6674208c1e16c374731c337e3",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/03b-board-ways.png",
+          "label": "board spares and the way used twice, in words",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 97072,
+          "sha256": "8903a8ba7399ec63ac43eece6a06ed9aae8535cfa5d83df7be88bcae17a365b7",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/04-plain-error.png",
+          "label": "a half-filled row refused with a plain sentence, no result beside it",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 70873,
+          "sha256": "8f041a690a428faddcc814df1b36bf20ac6ff22490ab0882ea1a425ada7814e6",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/05-after-reload.png",
+          "label": "the same worksheet after a reload",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 77478,
+          "sha256": "c0d66c61647f98faaa8a32ef4f161a54d90e3d29f00fcba7c3e2424cfaf330c7",
+          "width": 834,
+          "height": 1112
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "finishedAt": "2026-10-22T09:31:20.338Z",
+  "result": "PASS"
+}

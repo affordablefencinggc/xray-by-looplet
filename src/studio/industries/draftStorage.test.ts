@@ -68,3 +68,25 @@ test("the plumbing draft slot saves per project and does not disturb another ind
   assert.equal(industryDraftScopeMatches(scope, 'synthetic-project-a', 'plumbing'), true);
   assert.equal(industryDraftScopeMatches(scope, 'synthetic-project-a', 'roofing'), false);
 });
+
+test("the electrical draft slot saves per project and does not disturb another industry's slot", () => {
+  const electrical = updateIndustryDraft(null, 'job-a', 'electrical', 0, { voltageRuns: [] });
+  assert.deepEqual(electrical.drafts.electrical?.form, { voltageRuns: [] });
+  const withPlumbing = updateIndustryDraft(JSON.stringify(electrical), 'job-a', 'plumbing', 0, { pipeRuns: [] });
+  assert.deepEqual(withPlumbing.drafts.electrical?.form, { voltageRuns: [] });
+  assert.deepEqual(withPlumbing.drafts.plumbing?.form, { pipeRuns: [] });
+  assert.equal(withPlumbing.drafts.electrical?.revision, 1);
+  assert.equal(withPlumbing.drafts.plumbing?.revision, 1);
+  // Another project must not be able to read this project's electrical draft.
+  assert.throws(() => parseIndustryDraftLibrary(JSON.stringify(electrical), 'job-b'), /another project/);
+  const scope = industryDraftScopeKey('synthetic-project-a', 'electrical');
+  assert.equal(industryDraftScopeMatches(scope, 'synthetic-project-a', 'electrical'), true);
+  assert.equal(industryDraftScopeMatches(scope, 'synthetic-project-a', 'plumbing'), false);
+});
+
+test("a draft library saved before the electrical slot existed still opens", () => {
+  const library = { format: 'xray.industry-drafts/1', projectId: 'job-a', revision: 1, drafts: { roofing: { revision: 1, form: { area: '80' } } } };
+  const parsed = parseIndustryDraftLibrary(JSON.stringify(library), 'job-a');
+  assert.equal(parsed.drafts.electrical, undefined);
+  assert.deepEqual(parsed.drafts.roofing?.form, { area: '80' });
+});

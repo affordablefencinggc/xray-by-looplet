@@ -1,0 +1,38 @@
+type Issue = { kind: string } & Record<string, unknown>;
+
+const num = (value: unknown) => String(value);
+
+/**
+ * One plain sentence for each issue an electrical check can raise. The engines report an issue by its
+ * kind and the fields it carries; this puts that in words a person can act on. An issue kind this does
+ * not know is still shown, by its kind and fields, so a new engine issue is never hidden.
+ */
+export function electricalIssueSentence(issue: Issue): string {
+  switch (issue.kind) {
+    case "duplicate-circuit":
+      return `Circuit ${num(issue.circuitId)} is listed more than once. Only the first entry is counted.`;
+    case "declared-total-mismatch":
+      return `Board ${num(issue.boardId)}: the declared total is ${num(issue.declaredKw)} kW but the circuits add up to ${num(issue.computedKw)} kW.`;
+    case "declared-total-unknown-board":
+      return `A declared total names board ${num(issue.boardId)}, which has no circuits.`;
+    case "duplicate-declared-total":
+      return `Board ${num(issue.boardId)} has more than one declared total.`;
+    case "duplicate-board":
+      return `Board ${num(issue.boardId)} is listed more than once. Only the first entry is used.`;
+    case "unknown-board":
+      return `Circuit ${num(issue.circuitId)} is placed on board ${num(issue.boardId)}, which is not in the list of boards.`;
+    case "way-out-of-range":
+      return `Circuit ${num(issue.circuitId)} is on way ${num(issue.wayNumber)}, but board ${num(issue.boardId)} only has ${num(issue.totalWays)} ways.`;
+    case "way-used-twice": {
+      const circuits = Array.isArray(issue.circuitIds) ? issue.circuitIds.join(" and ") : "two circuits";
+      return `Board ${num(issue.boardId)} way ${num(issue.wayNumber)} is used by ${circuits}.`;
+    }
+    case "circuit-on-several-ways":
+      return `Circuit ${num(issue.circuitId)} is placed on more than one way. A device that takes several ways needs one entry per way, which shows here by design.`;
+    default: {
+      const { kind, ...rest } = issue;
+      const details = Object.entries(rest).map(([key, value]) => `${key}: ${String(value)}`).join(", ");
+      return details ? `${kind} (${details})` : kind;
+    }
+  }
+}

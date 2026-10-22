@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const industryDraftIds = ['roofing', 'hvac', 'quantity-surveying', 'residential-building', 'plumbing'] as const;
+export const industryDraftIds = ['roofing', 'hvac', 'quantity-surveying', 'residential-building', 'plumbing', 'electrical'] as const;
 export type IndustryDraftId = typeof industryDraftIds[number];
 const id = z.string().min(1).max(200);
 const revision = z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
@@ -8,7 +8,7 @@ const slot = z.object({ revision: revision.refine(v => v > 0), form: z.record(z.
 const librarySchema = z.object({
   format: z.literal('xray.industry-drafts/1'), projectId: id, revision, generation: z.string().uuid().optional(),
   // The new slot is optional so projects created before this workflow was added still open.
-  drafts: z.object({ roofing: slot.optional(), hvac: slot.optional(), 'quantity-surveying': slot.optional(), 'residential-building': slot.optional(), plumbing: slot.optional() }).strict(),
+  drafts: z.object({ roofing: slot.optional(), hvac: slot.optional(), 'quantity-surveying': slot.optional(), 'residential-building': slot.optional(), plumbing: slot.optional(), electrical: slot.optional() }).strict(),
 }).strict();
 export type IndustryDraftLibrary = z.infer<typeof librarySchema>;
 export const industryDraftKey = (projectId: string) => `xray.industry-drafts.v1:${id.parse(projectId)}`;

@@ -1,0 +1,65 @@
+import { ELECTRICAL_ESTIMATE_LABEL, ELECTRICAL_SCOPE_RULE } from "./electricalPolicy.ts";
+import { electricalIssueSentence } from "./electricalIssueText.ts";
+import type { ElectricalFormResult } from "./electricalForm.ts";
+
+type Issue = { kind: string } & Record<string, unknown>;
+
+function issueList(issues: readonly Issue[]) {
+  if (issues.length === 0) return <p className="industry-note">No issues reported by this check.</p>;
+  return <ul>{issues.map((issue, index) => <li key={index}>{electricalIssueSentence(issue)}</li>)}</ul>;
+}
+
+const unknownOr = (value: number | null) => (value === null ? "Unknown" : value);
+
+/** The draft result. Every figure is arithmetic over the user's own inputs, and a value that could not be
+ * worked out is shown as "Unknown", never as zero. */
+export function ElectricalDraftResult({ result }: { result: ElectricalFormResult }) {
+  return <section className="industry-result electrical-result" aria-live="polite" aria-label="Electrical draft result" data-electrical-result="true">
+    <p><strong>{ELECTRICAL_ESTIMATE_LABEL}</strong></p>
+    <p className="industry-note">Draft arithmetic over the values you supplied. Not a cable selection, a protection design, or a compliance statement.</p>
+    <p className="industry-note">{ELECTRICAL_SCOPE_RULE}</p>
+
+    {result.voltageDrop && <div data-electrical-section="voltage-drop">
+      <h3>Voltage drop</h3>
+      <div className="industry-table-wrap"><table>
+        <caption>Drop for each circuit against the limit you entered</caption>
+        <thead><tr><th>Circuit</th><th>Drop (V)</th><th>Drop (%)</th><th>Your limit (%)</th><th>Within your limit</th></tr></thead>
+        <tbody>{result.voltageDrop.runs.map((run) => <tr key={run.circuitId}>
+          <td>{run.circuitId}</td><td>{Number(run.dropV.toFixed(3))}</td><td>{Number(run.dropPercent.toFixed(3))}</td>
+          <td>{run.inputs.maxDropPercent.value}</td><td>{run.withinSuppliedLimit ? "Yes" : "No"}</td>
+        </tr>)}</tbody>
+      </table></div>
+      <p className="industry-note">Within your limit is not compliance with a wiring standard. Not included: {result.voltageDrop.exclusions.join(", ")}.</p>
+    </div>}
+
+    {result.loadSchedule && <div data-electrical-section="load-schedule">
+      <h3>Load schedule</h3>
+      <div className="industry-table-wrap"><table>
+        <caption>Connected load and demand for each board</caption>
+        <thead><tr><th>Board</th><th>Circuits</th><th>Connected (kW)</th><th>Demand (kW)</th></tr></thead>
+        <tbody>{result.loadSchedule.boards.map((board) => <tr key={board.boardId}>
+          <td>{board.boardId}</td><td>{board.circuitIds.join(", ")}</td><td>{Number(board.connectedKw.toFixed(3))}</td>
+          <td>{board.demandKw === null ? "Unknown" : Number(board.demandKw.toFixed(3))}</td>
+        </tr>)}</tbody>
+        <tfoot><tr><th>Total</th><th></th><th>{Number(result.loadSchedule.connectedKw.toFixed(3))}</th><th>{result.loadSchedule.demandKw === null ? "Unknown" : Number(result.loadSchedule.demandKw.toFixed(3))}</th></tr></tfoot>
+      </table></div>
+      <p className="industry-note">Demand is shown only where every circuit on the board has a diversity factor you entered. Otherwise it is Unknown, not zero.</p>
+      {issueList(result.loadSchedule.issues)}
+    </div>}
+
+    {result.boardSchedule && <div data-electrical-section="board-schedule">
+      <h3>Board ways and spares</h3>
+      <div className="industry-table-wrap"><table>
+        <caption>Ways used and spare for each board</caption>
+        <thead><tr><th>Board</th><th>Total ways</th><th>Used</th><th>Spare</th><th>Spare way numbers</th></tr></thead>
+        <tbody>{result.boardSchedule.boards.map((board) => <tr key={board.boardId}>
+          <td>{board.boardId}</td><td>{board.totalWays}</td><td>{board.usedWays}</td><td>{board.spareWays}</td>
+          <td>{board.spareWayNumbers.length === 0 ? "None" : board.spareWayNumbers.join(", ")}</td>
+        </tr>)}</tbody>
+      </table></div>
+      {issueList(result.boardSchedule.issues)}
+    </div>}
+
+    {!result.voltageDrop && !result.loadSchedule && !result.boardSchedule && <p className="industry-note">Nothing entered yet. Fill in a row above and press Calculate electrical draft.</p>}
+  </section>;
+}
