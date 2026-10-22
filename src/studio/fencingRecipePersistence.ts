@@ -57,6 +57,13 @@ export async function saveFencingRecipeSet(
   if (!(await verifyRecipeSetDigest(parsed.data))) return { ok: false, reason: "digest-mismatch" };
   const key = fencingRecipeStorageKey(jobId);
   const bytes = JSON.stringify({ schema: FENCING_RECIPE_STATE_SCHEMA, jobId, recipeSet: parsed.data });
+  // Bytes that cannot be read as this job's recipe state are copied aside before they are replaced, so nothing unreadable is silently destroyed.
+  try {
+    const previous = storage.getItem(key);
+    if (previous !== null && previous !== bytes && !(await loadFencingRecipeSet(jobId, storage)).ok) storage.setItem(`${key}:recovery:${Date.now()}`, previous);
+  } catch {
+    return { ok: false, reason: "write-failed" };
+  }
   try {
     storage.setItem(key, bytes);
     if (storage.getItem(key) !== bytes) return { ok: false, reason: "write-failed" };

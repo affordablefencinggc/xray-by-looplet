@@ -9,6 +9,11 @@ import { createAltitudeTakeoff, persistTakeoff, restoreTakeoff, takeoffKey } fro
 import { createEmptyInventory } from "../construction/inventory.ts";
 import { inventoryStorageKey, loadComponentInventory, saveComponentInventory } from "../construction/inventoryPersistence.ts";
 import { emptyPriceBookLibrary, persistPriceBooks, priceBookKey, readPriceBooks } from "../pricing/priceBooks.ts";
+import { DEFAULT_PROJECT_WORKSPACE_SETTINGS, projectWorkspaceSettingsDefaults, projectWorkspaceSettingsKey, readProjectWorkspaceSettings, saveProjectWorkspaceSettings } from "../projectWorkspaceSettings.ts";
+import { DEFAULT_APPEARANCE, PROJECT_APPEARANCE_SCHEMA, VISUAL_PRESETS, loadAppearance, presetAppearance, projectAppearanceKey, saveAppearance } from "../buildingAppearance.ts";
+import { loadFramingDefaults, projectFramingDefaultsStorageKey, researchedFramingDefaults, saveFramingDefaults } from "../framingDefaults.ts";
+import { createCandidateFencingRecipeSet } from "../fencingRecipes.ts";
+import { fencingRecipeStorageKey, loadFencingRecipeSet, saveFencingRecipeSet } from "../fencingRecipePersistence.ts";
 import { createTrial, restoreTrial, saveTrial, trialKey } from "../construction/connectionTrial.ts";
 import { persistReferencePriceSheet, readReferencePriceSheet, referencePriceSheetKey } from "../pricing/referencePriceSheet.ts";
 import { bomStorageKey, loadBomState, saveBomState } from "../bomPersistence.ts";
@@ -228,7 +233,7 @@ test("every persisted data store has an adversarial adapter: a new key family fa
   const families = new Set<string>();
   for (const path of sources) for (const m of readFileSync(path, "utf8").matchAll(/["'`](xray:[a-z0-9-]+)/g)) families.add(m[1]);
   const covered = new Set(["xray:architect", "xray:project-materials", "xray:source-takeoff", "xray:price-books", "xray:component-inventory", "xray:fencing-job", "xray:projects",
-    "xray:reference-price-sheet", "xray:connection-trial", "xray:bom-state", "xray:migration-audit"]);
+    "xray:reference-price-sheet", "xray:connection-trial", "xray:bom-state", "xray:migration-audit", "xray:project-workspace-settings", "xray:building-appearance", "xray:framing-defaults", "xray:fencing-recipe-state"]);
   // Layout, preference, event and marker keys: losing or corrupting one costs a panel position, not work.
   const notDataStores = new Set([
     "xray:rail-layout", "xray:expand-top-row", "xray:monkey-tab", "xray:monkey", "xray:visual-settings-width", "xray:editing-workspace", "xray:draftsman-dock", "xray:assistant-rail",
@@ -241,11 +246,116 @@ test("every persisted data store has an adversarial adapter: a new key family fa
     "xray:project-lifecycle",
   ]);
   // Data stores NOT yet under this suite: the honest gap. Each leaves this list by getting an adapter.
-  const notYetCovered = new Set(["xray:fencing-recipe-state", "xray:scale-recovery", "xray:project-shelf", "xray:project-workspace-settings", "xray:building-appearance", "xray:framing-defaults"]);
+  const notYetCovered = new Set(["xray:scale-recovery", "xray:project-shelf"]);
   for (const listed of notYetCovered) assert.ok(families.has(listed), `${listed} is listed as not yet covered but no longer exists: remove it from the list`);
   const uncovered = [...families].filter(f => !covered.has(f) && !notDataStores.has(f) && !notYetCovered.has(f));
   assert.deepEqual(uncovered, [], "a persisted key family has no adversarial adapter and is not listed as a non-data store: " + uncovered.join(", "));
-  assert.equal(notYetCovered.size, 6, "the stores not yet covered are exactly the listed six");
+  assert.equal(notYetCovered.size, 2, "the stores not yet covered are exactly the listed two");
+});
+
+// Preference-class stores: per-project settings that fail closed to their defaults. The contract is lighter than for the stores above, on purpose: an unreadable
+// or foreign record is never adopted and never throws, and loading never writes, but it is read as the defaults and a later save replaces it (losing a corrupted
+// preference costs a setting, not work). A failed write must leave the stored bytes as they were.
+type PrefAdapter = {
+  name: string; key: string;
+  valid(): string; otherProject(): string;
+  /** A JSON-comparable view of what a load returned, and the same view for the defaults. */
+  view(storage: Storage): unknown; defaults(): unknown;
+  /** Saves a non-default value; may throw or return false when the write fails. */
+  save(storage: Storage): void | boolean;
+};
+const prefAdapters: PrefAdapter[] = [
+  (() => {
+    const nondefault = { ...DEFAULT_PROJECT_WORKSPACE_SETTINGS, skin: DEFAULT_PROJECT_WORKSPACE_SETTINGS.skin === "navy" ? "paper" : "navy" } as typeof DEFAULT_PROJECT_WORKSPACE_SETTINGS;
+    const record = (id: string) => JSON.stringify({ projectId: id, ...nondefault });
+    return { name: "project workspace settings", key: projectWorkspaceSettingsKey(ID), valid: () => record(ID), otherProject: () => record(OTHER),
+      view: storage => readProjectWorkspaceSettings(ID, storage), defaults: () => projectWorkspaceSettingsDefaults(),
+      save: storage => saveProjectWorkspaceSettings(ID, nondefault, storage) } satisfies PrefAdapter;
+  })(),
+  (() => {
+    const appearance = presetAppearance(VISUAL_PRESETS[1].id);
+    const record = (id: string) => JSON.stringify({ schema: PROJECT_APPEARANCE_SCHEMA, projectId: id, appearance });
+    return { name: "building appearance", key: projectAppearanceKey(ID), valid: () => record(ID), otherProject: () => record(OTHER),
+      view: storage => loadAppearance(storage, ID), defaults: () => ({ ...DEFAULT_APPEARANCE }),
+      save: storage => saveAppearance(storage, ID, appearance) } satisfies PrefAdapter;
+  })(),
+  (() => {
+    const changed = { ...researchedFramingDefaults(), noggingRowsAuto: false, noggingRows: 3 };
+    const produce = (id: string) => { const m = memoryStorage(); saveFramingDefaults(id, changed, m); return m.getItem(projectFramingDefaultsStorageKey(id)) as string; };
+    return { name: "framing defaults", key: projectFramingDefaultsStorageKey(ID), valid: () => produce(ID), otherProject: () => produce(OTHER).replace(new RegExp(encodeURIComponent(OTHER), "g"), OTHER),
+      view: storage => loadFramingDefaults(ID, storage).values, defaults: () => researchedFramingDefaults(),
+      save: storage => saveFramingDefaults(ID, changed, storage) } satisfies PrefAdapter;
+  })(),
+];
+
+for (const adapter of prefAdapters) {
+  test(`${adapter.name}: an empty store reads as the defaults without writing, and a saved value reads back`, () => {
+    const empty = memoryStorage();
+    assert.deepEqual(adapter.view(empty), adapter.defaults());
+    assert.deepEqual(empty.dump(), {}, "reading writes nothing");
+    const storage = memoryStorage({ [adapter.key]: adapter.valid() });
+    assert.notDeepEqual(adapter.view(storage), adapter.defaults(), "a valid saved record is read, not ignored");
+    const saved = memoryStorage();
+    assert.doesNotThrow(() => adapter.save(saved));
+    assert.notDeepEqual(adapter.view(saved), adapter.defaults(), "a value saved through the store reads back");
+  });
+
+  test(`${adapter.name}: hostile stored bytes never throw, never change the store, and are read as the defaults`, () => {
+    for (const [label, bytes] of hostile) {
+      const storage = memoryStorage({ [adapter.key]: bytes });
+      const before = storage.dump();
+      let view: unknown;
+      assert.doesNotThrow(() => { view = adapter.view(storage); }, `${label}: reading must not throw`);
+      assert.deepEqual(storage.dump(), before, `${label}: reading changed the store`);
+      assert.deepEqual(view, adapter.defaults(), `${label}: unreadable bytes are read as the defaults, not adopted`);
+      assert.equal(({} as Record<string, unknown>).polluted, undefined, `${label}: Object.prototype is not polluted`);
+    }
+  });
+
+  test(`${adapter.name}: another project's record under this key is not adopted`, () => {
+    const storage = memoryStorage({ [adapter.key]: adapter.otherProject() });
+    const before = storage.dump();
+    assert.deepEqual(adapter.view(storage), adapter.defaults());
+    assert.deepEqual(storage.dump(), before);
+  });
+
+  test(`${adapter.name}: a failing write (quota) leaves the stored bytes as they were`, () => {
+    let failing = false;
+    const storage = memoryStorage({ [adapter.key]: adapter.valid() }, { failWrites: () => failing });
+    const before = storage.dump();
+    failing = true;
+    try { adapter.save(storage); } catch { /* a thrown refusal is as good as a false one */ }
+    assert.deepEqual(storage.dump(), before);
+  });
+}
+
+// Fencing recipe decisions: derived from the rules and the job, async because each record is digest-checked, so they have their own battery.
+test("fencing recipe state: hostile stored bytes are reported, never change the store, and are copied aside before a save replaces them", async () => {
+  const recipeSet = await createCandidateFencingRecipeSet();
+  const key = fencingRecipeStorageKey(ID);
+  const valid = JSON.stringify({ schema: "xray.fencing-recipe-state/v1", jobId: ID, recipeSet });
+  const empty = memoryStorage();
+  assert.deepEqual(await loadFencingRecipeSet(ID, empty), { ok: false, reason: "not-found" });
+  assert.deepEqual(empty.dump(), {}, "loading an empty store writes nothing");
+  assert.equal(await saveFencingRecipeSet(ID, recipeSet, memoryStorage({ [key]: valid })).then(r => r.ok), true);
+  for (const [label, bytes] of hostile) {
+    const storage = memoryStorage({ [key]: bytes });
+    const before = storage.dump();
+    const loaded = await loadFencingRecipeSet(ID, storage);
+    assert.equal(loaded.ok, false, label + ": unreadable bytes are reported, not treated as empty");
+    assert.deepEqual(storage.dump(), before, label + ": loading changed the store");
+    const saved = await saveFencingRecipeSet(ID, recipeSet, storage);
+    assert.equal(saved.ok, true, label + ": a valid save is accepted");
+    assert.ok(Object.entries(storage.dump()).some(([k, v]) => k.startsWith(key + ":recovery:") && v === bytes), label + ": the unreadable bytes were replaced without a copy being kept");
+  }
+  const other = memoryStorage({ [key]: JSON.stringify({ schema: "xray.fencing-recipe-state/v1", jobId: OTHER, recipeSet }) });
+  assert.deepEqual(await loadFencingRecipeSet(ID, other), { ok: false, reason: "job-mismatch" }, "another job's record is not adopted");
+  let failing = false;
+  const quota = memoryStorage({ [key]: valid }, { failWrites: () => failing });
+  const stored = quota.dump();
+  failing = true;
+  assert.deepEqual(await saveFencingRecipeSet(ID, recipeSet, quota), { ok: false, reason: "write-failed" }, "the write is attempted and refused");
+  assert.deepEqual(quota.dump(), stored, "a failing write leaves the stored bytes as they were");
 });
 
 // Z-09: a full browser is reported to the person in plain words, not as the raw exception, and the stored design is untouched.
