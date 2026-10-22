@@ -3,7 +3,7 @@
 // The generator tools in ./tools read this file; nothing here is a claim beyond those packages.
 const PKG = (name) => "proof/growth/2026-10-22-" + name;
 
-export const ROW_ORDER = ["E-05", "E-06", "E-04", "E-08", "E-09", "E-10", "E-12", "E-13", "E-07", "B-03", "B-08", "B-14", "B-02", "E-14", "E-15", "E-11", "E-01", "E-02"];
+export const ROW_ORDER = ["E-05", "E-06", "E-04", "E-08", "E-09", "E-10", "E-12", "E-13", "E-07", "B-03", "B-08", "B-14", "B-02", "E-14", "E-15", "E-11", "E-01", "E-02", "X-12"];
 
 export const rows = {
   "E-05": {
@@ -392,5 +392,27 @@ export const rows = {
     red: ["Reverting the unit message restores the schema wording in the row error and the new test fails; the existing workbook suite pins the formula, macro, truncation and expansion refusals."],
     browser: ["Five files are refused with their reason and nothing to review: a .xlsm, a legacy .xls (OLE header), a CSV of 2 MiB plus one byte, a workbook carrying a macro part and a truncated workbook, and no price book is created. A workbook whose mapped rate cell holds a formula with a cached value is blocked with its cell address (Line 4: Cell D4 contains a formula) and Review import is disabled. A sheet with a missing unit, a non-numeric rate and a negative rate lists Line 3, Line 4 and Line 5 in plain words and saves nothing. A two-sheet workbook is read with the second worksheet and header row 3: an unmapped formula in a note column is counted and never used, the preview shows the physical rows 4 and 5, the review names Worksheet: Supplier A and Header row: 3, nothing is stored before Save reviewed price book, then the stored source hash equals the hash of the uploaded file, the raw rates 12.345 and 15.5 are kept and all of it survives a reload."],
     limits: ["Currency and unit are not inferred or converted at import: the estimator types the currency and tax basis, and unit normalisation is a separate reviewed step after import (E-05).","The original workbook bytes are not embedded in backups: the file name, SHA-256, worksheet, heading row, mapping and rows are kept, so the file must be kept elsewhere to re-read it.","Verified in the live development browser at desktop 1280x800 and tablet 834x1112 only: no production-built or native acceptance is claimed, and Jev review is pending."],
+  },
+  "X-12": {
+    title: "Human review and rejection", state: "partial", pkg: PKG("x12-permission-reachability"), harness: "x12-permission-reachability",
+    acceptance: "Rejected proposal leaves authoritative design unchanged.",
+    priorState: "partial",
+    summary: "Fresh review in the live development browser found that a person could not actually reject: at 1280x800 the Sketch inspector left the docked assistant as a 268x210 panel, so the Allow once, Allow for this chat and Deny buttons of the Draw design elements prompt sat below the viewport (y 833, 883 and 933 in an 800px window) and the composer was unreachable too; on the tablet floating panel the top-right resize box covered the collapse button; and Escape collapsed the panel and left the prompt pending with no focusable button. All of that is fixed. The prompt card is pinned inside the viewport and scrolls inside itself, the docked panel is never shorter than 520px, focus lands on Deny and Tab wraps inside the prompt, Escape declines, and collapsing the panel declines a pending prompt. A deterministic provider fixture (only the model route is replaced; the conversation loop, permission gate, tools and stores are real) drives five prompts at each viewport: every button is fully inside the viewport and is what a real pointer hits at its centre, a pointer click on Deny, the Escape key and collapsing the panel each leave the saved design record byte-identical and tell the model the user declined, and Allow once draws exactly one wall. The same harness was red on the previous code with the buttons below the viewport.",
+    changed: [
+      "`src/studio/assistant/PermissionControls.tsx` and `permissionControls.css`: the decision card is pinned inside the viewport, focus lands on Deny, Tab wraps inside the prompt and Escape declines.",
+      "`src/studio/LiveAssistant.tsx`: collapsing the panel declines a pending prompt instead of leaving it unanswerable.",
+      "`src/studio/assistantRail.css` and `assistantPanel.css`: the docked panel keeps at least 520px of height, the docked panel hides its corner resize boxes and the header buttons sit above the corner boxes on the floating panel.",
+      "`src/studio/assistantRailBounds.test.ts`: the docking pin asserts the new top rule and the hidden corner boxes.",
+    ],
+    code: ["src/studio/assistant/PermissionControls.tsx", "src/studio/assistant/permissionControls.css", "src/studio/assistant/permissions.ts", "src/studio/LiveAssistant.tsx", "src/studio/assistantRail.css", "src/studio/assistantPanel.css", "src/studio/assistantRailBounds.test.ts", "proof/growth/2026-10-22-x-assistant-fixture/fixture.mjs"],
+    suites: [{ name: "permissions and rail bounds", log: "tests/permission-suite.log", note: "permissions.test.ts and assistantRailBounds.test.ts" }],
+    red: ["The harness failed on the code before the fix (tests/red-on-old-code.json: the three prompt buttons at y 833, 883 and 933 in an 800px viewport), and the updated docking pin fails on the old CSS."],
+    browser: ["At 1280x800 and 834x1112 a synthetic drawing is opened and the Design pane shown. The first permission prompt (move the workspace) and the Draw design elements prompt after the panel changes state each have all three buttons inside the viewport and hit by a pointer at their centre; a pointer click on Deny leaves the stored design byte-identical; the keyboard starts on Deny, Tab visits Allow once, Allow for this chat and Deny, and Escape declines with the design unchanged and the panel still open; collapsing the panel while a prompt is pending declines it with the design unchanged; Allow once then draws exactly one wall."],
+    limits: [
+      "Partial: rejecting a change that has already been applied still relies on undo rather than a proposal queue. This proof covers declining a proposal before it is applied.",
+      "The model is a deterministic provider fixture, not a live model: it proves the app's review and rejection path, not any model's behaviour.",
+      "Escape inside the prompt declines; Escape elsewhere in the panel still collapses it, and a collapse with a prompt pending declines it.",
+      "Verified in the live development browser at desktop 1280x800 and tablet 834x1112 only: no production-built or native acceptance is claimed, and Jev review is pending.",
+    ],
   },
 };
