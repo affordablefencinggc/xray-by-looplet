@@ -144,6 +144,15 @@ blocked-by:  No fluid property data, no fluid compatibility table, no benchmark 
 origin:      [P]
 notes:       A consumer that requires a different fluid is a fault the tool reports, not a quantity to reconcile. Every design condition, every material limit and every consumer limit is the practitioner's and is cited: no fluid property, no compatibility list and no pressure drop table is encoded here. This is the process services half of H-10 that T-10 does not cover, and it is draft arithmetic over the supplied operands.
 
+#### T-12 Check the plumbing representations agree with each other
+intent:      Confirm that a change to the riser schedule has reached the fixture schedule, the pipe takeoff and the schematic
+inputs:      The riser schedule with each riser's service, branch, schematic node, diameter and insulation, the fixture schedule, the pipe takeoff, and the schematic's nodes and pipes
+outputs:     Each riser with its fixtures, runs, loading units and pipe length, and every disagreement between the representations
+requires:    H-01, H-13, Q-08
+blocked-by:  No validated plumbing network model, no riser design method and no qualified review
+origin:      [P]
+notes:       A fixture on a riser the schedule does not declare, a takeoff run whose diameter has drifted from its riser's, a fixture whose branch disagrees with its riser's, a riser that never reaches the schematic and a schematic node no riser claims are all reported. This is a consistency check over what the practitioner supplied: it does not design a riser, select a pipe or establish that any representation is right.
+
 ## 5. Capability assessment
 
 Computed by `validate.mjs`; the buckets below describe that computation, they do not set it.
@@ -154,7 +163,7 @@ Computed by `validate.mjs`; the buckets below describe that computation, they do
 - **T-7 shares blockers** (R-03, R-12) with the HVAC routing task, residential design and BIM coordination.
 - **T-8 and T-9 are shared-infrastructure gaps** - operations records and build-ups - not plumbing engineering.
 - **T-10 is a gas gap with a different shape from the others.** It has no "shared capability" to lean on: every input it needs is a table value or a data-sheet value that the house rule forbids encoding, so the task is reachable in draft exactly as far as the user is willing to cite their own basis. It also carries a hard boundary that the other tasks do not: gas is a safety discipline, so a compatibility mismatch is a fault the tool must report rather than a quantity to reconcile.
-- **A draft worksheet now delivers the arithmetic behind T-2 to T-6, T-10 and T-11.** It takes the operands and their references, runs the same engines, and reports the result as a draft. What it does not do is make any task safe to rely on: each row is ticked with the agent review recorded and Jev's human review still pending, so a qualified plumbing and gas review is what is outstanding. The worksheet is a way to see the arithmetic, not a claim that the arithmetic is right. The remaining acceptance clauses are now covered too: T-6 reaches outlet capacity as well as the catchment, T-2 keeps bare pipe, insulation and the support count as three separate quantities, and T-4 can be checked against a published reference case.
+- **A draft worksheet now delivers the arithmetic behind T-2 to T-6 and T-10 to T-12.** It takes the operands and their references, runs the same engines, and reports the result as a draft. What it does not do is make any task safe to rely on: each row is ticked with the agent review recorded and Jev's human review still pending, so a qualified plumbing and gas review is what is outstanding. The worksheet is a way to see the arithmetic, not a claim that the arithmetic is right. The remaining acceptance clauses are now covered too: T-6 reaches outlet capacity as well as the catchment, T-2 keeps bare pipe, insulation and the support count as three separate quantities, and T-4 can be checked against a published reference case.
 
 **Template verdict.** The template survives the second services profile. It produced a reachable task, two genuinely distinct blocker classes (solver, and forbidden table value), a shared spatial blocker and a finding about the register's asymmetry between H and T. It did not degenerate into identical rows. **No template change is required.**
 

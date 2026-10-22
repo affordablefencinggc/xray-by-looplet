@@ -189,6 +189,21 @@ await check("services-slice-committed", () => {
   return "the services slice is committed at " + servicesCommit.slice(0, 8) + " and its browser run names it";
 });
 
+await check("consistency-journey", () => {
+  // The third journey proves the schedule consistency section in the browser.
+  const evidence = JSON.parse(rootText(packageRel + "/browser/plumbing-consistency.json"));
+  assert.equal(evidence.schema, "xray.plumbing.schedule-consistency/v1");
+  assert.deepEqual(evidence.browserErrors, [], "the consistency browser run reported errors");
+  assert.equal(evidence.runs.length, 2, "expected two viewport runs");
+  for (const run of evidence.runs) {
+    const ids = run.checks.map((entry) => entry.id);
+    assert.ok(ids.includes("disagreement-reported"), run.name + " is missing the disagreement check");
+    for (const entry of run.checks) assert.equal(entry.pass, true, run.name + " check " + entry.id + " did not pass");
+    assert.ok(run.screenshots.length >= 2, run.name + " has fewer than two captures");
+  }
+  return "the consistency journey is green at both viewports with zero browser errors";
+});
+
 await check("worksheet-is-wired", () => {
   const storage = rootText("src/studio/industries/draftStorage.ts");
   assert.match(storage, /'plumbing'/, "the plumbing draft industry is not registered");
@@ -257,9 +272,9 @@ await check("plumbing-suites-green", () => {
   const counts = tapCounts(result.stdout);
   assert.equal(result.exit, 0, "the plumbing suites did not exit 0");
   assert.equal(counts.fail, 0, "the plumbing suites reported failures");
-  assert.equal(counts.tests, 189, "expected 189 plumbing tests, saw " + counts.tests);
-  assert.equal(counts.pass, 189);
-  return "189 tests, 189 pass, 0 fail";
+  assert.equal(counts.tests, 214, "expected 214 plumbing tests, saw " + counts.tests);
+  assert.equal(counts.pass, 214);
+  return "214 tests, 214 pass, 0 fail";
 });
 
 await check("manifest-registration", () => {
@@ -275,14 +290,16 @@ await check("register-rows-ticked", () => {
   // The five rows are ticked against the register's own tick rule. Each records the
   // agent review, the live dev browser run and the outstanding human review.
   const checklist = rootText("PROFESSIONAL-A-Z-CHECKLIST.md");
-  for (const id of ["H-06", "H-07", "H-08", "H-10", "H-11"]) {
+  for (const id of ["H-06", "H-07", "H-08", "H-10", "H-11", "H-13"]) {
     const row = checklist.match(new RegExp("^- \\[[x]\\] \\*\\*" + id + "\\b[^\\n]*$", "m"));
     assert.ok(row, "row " + id + " is not ticked");
     assert.match(row[0], /State: verified/, id + " is not verified");
     assert.match(row[0], /Jev review pending/, id + " does not record the outstanding human review");
-    assert.match(row[0], /Code commit \`b90038b0\`/, id + " does not name the code commit");
+    // Each row names the commit that carries the current state of every path it names.
+    const commit = id === "H-13" ? "95d30e0c" : "b90038b0";
+    assert.match(row[0], new RegExp("Code commit `" + commit + "`"), id + " does not name " + commit);
   }
-  return "H-06, H-07, H-08, H-10 and H-11 are ticked and verified, with Jev's review recorded as pending";
+  return "H-06, H-07, H-08, H-10, H-11 and H-13 are ticked and verified, with Jev's review recorded as pending";
 });
 
 await check("claude-md-countdown-refreshed", () => {
