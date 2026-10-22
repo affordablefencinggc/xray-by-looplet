@@ -3,7 +3,7 @@
 // The generator tools in ./tools read this file; nothing here is a claim beyond those packages.
 const PKG = (name) => "proof/growth/2026-10-22-" + name;
 
-export const ROW_ORDER = ["E-05", "E-06", "E-04", "E-08", "E-09", "E-10", "E-12", "E-13", "E-07", "B-03", "B-08", "B-14", "B-02", "E-14", "E-15", "E-11", "E-01", "E-02", "X-12", "X-10", "X-13", "X-11", "X-14", "X-06", "X-07", "X-08", "Q-02", "Q-12", "U-09", "U-13", "U-05", "U-08", "U-02", "U-11", "U-04", "U-03"];
+export const ROW_ORDER = ["E-05", "E-06", "E-04", "E-08", "E-09", "E-10", "E-12", "E-13", "E-07", "B-03", "B-08", "B-14", "B-02", "E-14", "E-15", "E-11", "E-01", "E-02", "X-12", "X-10", "X-13", "X-11", "X-14", "X-06", "X-07", "X-08", "Q-02", "Q-12", "U-09", "U-13", "U-05", "U-08", "U-02", "U-11", "U-04", "U-03", "U-06"];
 
 export const rows = {
   "E-05": {
@@ -783,6 +783,28 @@ export const rows = {
       "Only the left and right rail widths were fitted. The assistant panel's floating position and the Magic Pencil dock have their own earlier clamps and were not re-walked at the restore.",
       "The register's note that the shared grid sizes itself from a hidden element in the DOM is not addressed here.",
       "Below about 880 px the centre cannot keep 560 px even at the rails' minimums; there the existing narrow-screen behaviour (the left rail as a drawer) applies and the harness shows the tablet case passing.",
+      "Verified in the live development browser at desktop 1280x800 and tablet 834x1112 only: no production-built or native acceptance is claimed, and Jev review is pending.",
+    ],
+  },
+  "U-06": {
+    title: "Touch and small-screen field use", state: "partial", pkg: PKG("u06-touch-no-clipping"), harness: "u06-touch-no-clipping",
+    acceptance: "Critical actions remain reachable without horizontal clipping.",
+    priorState: "partial",
+    reading: "I read it as: on a touch screen the core job can be done with taps alone, and on every screen no control is cut off by the edge of the screen or of its panel, so it can be reached by scrolling at most. I added the 24 x 24 px minimum target size from WCAG 2.2 as the measurable test for 'touch'. The allowed capture sizes are 1280x800 and 834x1112, so the small screen is the 834x1112 tablet; no phone size was tested.",
+    summary: "Both viewports were run with touch enabled and every action made by tap, using Playwright's touchscreen: Open drawing (the synthetic file picker), Takeoff, a known distance, Pick two points, two touch taps on the printed scale bar, Lock scale, the Run tool, two touch taps and Finish trace (a 20.00 m run), then Estimate > Import price sheet, Review import and Save reviewed price book, ending at Library (1). On nine screens (Drawings, Takeoff, Takeoff > Quantities & components, Design, Design > Architectural workspace, Visualise, Estimate, Checks and Settings) a scan checks every visible enabled control for horizontal page overflow, for being cut off by the screen or by an ancestor that clips overflow, and for a target smaller than 24 x 24 px (a checkbox is measured by its label). It found two real defects and both are fixed. First, on Estimate the floating plan toolbar in the side panel ran off the right edge at 1280 px: Snap ON, Vectors and Manual were at 1219 to 1447 px on a 1280 px screen. The toolbar now wraps onto a second row inside its pane. Second, the Live 3D, Roof and All levels in 3D checkboxes in the architectural workspace had labels 15 px tall; they are now 24 px. After the fixes both viewports pass with no overflow, nothing clipped and no target under 24 px on all nine screens. The Q-02 smoke gate was run after the change: 90 screens, 0 problems.",
+    changed: [
+      "`src/studio/workspacePanels.css`: the plan toolbar wraps and centres inside its pane.",
+      "`src/studio/architect/architect.css`: the architectural view toggles have a 24 px minimum height.",
+      "`src/studio/touchTargets.test.ts` (new): pins both rules.",
+    ],
+    code: ["src/studio/workspacePanels.css", "src/studio/architect/architect.css", "src/studio/touchTargets.test.ts"],
+    suites: [{ name: "touch targets", log: "tests/touch-targets-suite.log", note: "touchTargets.test.ts" }],
+    red: ["With the two stylesheets as they were before the change the harness fails on Design > Architectural workspace, listing three inputs with 15 px tall labels (tests/red-on-old-css.json); the toolbar overflow was found by the same scan at 1280 px before the fix; the files were then restored."],
+    browser: ["At 1280x800 and 834x1112 with touch emulation and tap or touchscreen.tap for every action. Click paths: Drawings > Open drawing; Takeoff > Measure > Known distance 10 > Pick two points > tap tap > Lock scale > Run > tap tap > Finish trace; Estimate > Import price sheet > Choose a CSV > Review import > Save reviewed price book; then the nine screens listed. Captures of the touch-measured drawing and the Estimate screen with the wrapped toolbar were inspected."],
+    limits: [
+      "Partial: no phone-sized screen (the rules allow only 1280x800 and 834x1112), no real touch device, no pinch zoom, long press, rotation or on-screen keyboard behaviour; Playwright's touch emulation sends touch events but is not a finger on glass.",
+      "Only nine screens were scanned and only after the touch journey; dialogs other than Settings, the 3D viewer controls and the assistant panel were not scanned. The scan sees controls clipped by overflow containers and the screen edge, not controls hidden behind another element.",
+      "The 24 px target test is the WCAG 2.2 AA minimum, not the larger 44 px often recommended for touch.",
       "Verified in the live development browser at desktop 1280x800 and tablet 834x1112 only: no production-built or native acceptance is claimed, and Jev review is pending.",
     ],
   },
