@@ -3,7 +3,7 @@
 // The generator tools in ./tools read this file; nothing here is a claim beyond those packages.
 const PKG = (name) => "proof/growth/2026-10-22-" + name;
 
-export const ROW_ORDER = ["E-05", "E-06", "E-04", "E-08", "E-09", "E-10", "E-12", "E-13", "E-07", "B-03", "B-08", "B-14", "B-02", "E-14", "E-15", "E-11", "E-01", "E-02", "X-12", "X-10", "X-13", "X-11", "X-14", "X-06", "X-07", "X-08", "Q-02", "Q-12", "U-09", "U-13", "U-05", "U-08", "U-02"];
+export const ROW_ORDER = ["E-05", "E-06", "E-04", "E-08", "E-09", "E-10", "E-12", "E-13", "E-07", "B-03", "B-08", "B-14", "B-02", "E-14", "E-15", "E-11", "E-01", "E-02", "X-12", "X-10", "X-13", "X-11", "X-14", "X-06", "X-07", "X-08", "Q-02", "Q-12", "U-09", "U-13", "U-05", "U-08", "U-02", "U-11"];
 
 export const rows = {
   "E-05": {
@@ -719,6 +719,24 @@ export const rows = {
       "The single-letter drawing keys and 1 to 9 still do nothing while focus is in a text field, as before; only Ctrl+K works there.",
       "Ctrl+K is the browser's own shortcut in some browsers (it focuses the address or search bar); the page takes it when it has focus, but I did not test other browsers.",
       "The 3D viewer, plan canvas and assistant have their own pointer and key handling that I did not walk for shortcuts.",
+      "Verified in the live development browser at desktop 1280x800 and tablet 834x1112 only: no production-built or native acceptance is claimed, and Jev review is pending.",
+    ],
+  },
+  "U-11": {
+    title: "Per-user preferences and units", state: "partial", pkg: PKG("u11-preferences-keep-geometry"), harness: "u11-preferences-keep-geometry",
+    acceptance: "Preference changes do not reinterpret existing geometry.",
+    priorState: "partial",
+    reading: "I read it as: if a person has measured something and then changes how the app looks or behaves, the measurement is the same afterwards, on screen and in the saved project, including after a reload. The register's earlier proof was unit tests of how preferences are validated and migrated; it also says units are fixed so there is nothing to reinterpret. This proves it in the running app across the preferences Settings actually offers.",
+    summary: "This is a proof-only row: no code changed. In the browser at both viewports I opened a synthetic drawing, calibrated it with real clicks (a 100-unit bar entered as 10 m, so 0.1 m per unit) and traced a run with real pointer events (20.00 m). I then changed every preference in Settings that could plausibly touch a measurement: the workspace theme (Cream to Charcoal and back), the left and right menu widths (260 and 400 to 300 and 360), and the three drawing-display toggles (Snap to vectors, Show source vectors, Show manual markups). The measured run (sheet, length and point count), the locked scale and the project revision were identical afterwards, the saved project record in storage was byte-identical, and all of it was still identical after a reload. Settings itself says 'Changing display settings never changes its measured dimensions.', and the harness shows that is true. The previous unit suites for validated and migrated preferences (building appearance) still pass.",
+    changed: ["No application code changed: the proof is a new two-viewport browser harness over the existing Settings drawer, drawing calibration and run tracing."],
+    code: ["src/studio/SettingsRail.tsx"],
+    suites: [{ name: "appearance preferences", log: "tests/appearance-preferences-suite.log", note: "buildingAppearance.test.ts and buildingAppearance.scope.test.ts" }],
+    red: ["Proof-only row, so no code was broken on purpose. The checks are exact comparisons (deepEqual on the run, the scale and the revision; strict equality of the stored record's text), so any preference that rewrote a measurement or the saved record would fail the run."],
+    browser: ["At 1280x800 and 834x1112 with real clicks and pointer events. Click paths: Drawings > Open drawing (synthetic SVG); Takeoff > Measure > Known distance 10 > Pick two points (two taps on the scale bar) > Lock scale; Run > two taps > Finish trace; Settings > Appearance > Charcoal; Settings > Layout (set the two menu width sliders); Settings > Measurement (three toggles); Settings > Appearance > Cream; reload. Captures of the measured drawing, the changed preferences and the state after reload were inspected."],
+    limits: [
+      "Partial, as the register said: there is no per-user unit choice to test against. Units are fixed (metres for takeoff, millimetres in the architectural workspace), so this proves display and layout preferences leave geometry alone, not that a future unit preference would.",
+      "Preferences are stored on the device for the browser profile; there is no per-account storage, so 'per-user' here means per browser profile.",
+      "The framing and discipline settings were not changed: they are deliberately inputs to new builds, not display preferences, and existing models keep the framing they were built with, as Settings states.",
       "Verified in the live development browser at desktop 1280x800 and tablet 834x1112 only: no production-built or native acceptance is claimed, and Jev review is pending.",
     ],
   },
