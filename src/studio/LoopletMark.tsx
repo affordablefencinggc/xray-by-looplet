@@ -16,7 +16,8 @@ export function LoopletMark({
   return (
     <img
       className={classes}
-      src="/looplet-mark.png"
+      src="/looplet-mark-128.png"
+      srcSet="/looplet-mark-64.png 1x, /looplet-mark-128.png 2x, /looplet-mark-192.png 3x"
       width={size}
       height={size}
       alt=""

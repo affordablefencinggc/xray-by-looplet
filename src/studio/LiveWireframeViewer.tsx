@@ -6,6 +6,7 @@ import { AdjustableTopRow } from "./AdjustableTopRow";
 import { DocumentPreview } from "./DocumentPreview";
 import { SourceModelViewer } from "./SourceModelViewer";
 import { LoopletMark } from "./LoopletMark";
+import { useReportBusy } from "./busyIndicator";
 import { generatePlanTrace, sourceBuildingToPresentationModel, type LivePlanTrace } from "./planTrace";
 import { generateLiveWireframe, pathData, type LiveWireframe } from "./liveWireframe";
 import { useFramingDefaults } from "./framingDefaultsStore";
@@ -54,6 +55,8 @@ export function LiveWireframeViewer({
   const framingDefaults = useFramingDefaults();
   const [framingOutcome, setFramingOutcome] = useState<FramingOutcome | null>(null);
   const [framingRunning, setFramingRunning] = useState(false);
+  useReportBusy("plan-trace", running);
+  useReportBusy("plan-framing", framingRunning);
   const [framingError, setFramingError] = useState<string | null>(null);
   const [showFraming, setShowFraming] = useState(true);
   const [framingAttempt, setFramingAttempt] = useState(0);
@@ -377,7 +380,7 @@ export function LiveWireframeViewer({
             : "Building the 2D source outline for the selected plan sheet…"
           : trace
             ? `Plan sheet ${trace.selection.page} · ${trace.scene.summary.wallRuns} wall runs · ${trace.scene.summary.openings} openings · ${trace.scene.summary.objects} source-linked objects · ${trace.scene.summary.calibration?.value ?? "verified scale"} verified calibration${trace.selection.mode === "automatic" ? ` · automatically selected from ${trace.selection.checkedPages} calibrated sheets` : ""}`
-            : "No automatic 3D plan model is available."}
+            : "No automatic 3D plan model is available yet. To build one, lock this sheet's scale under Takeoff, then press Regenerate from current PDF."}
       </div>
       {framingRunning && trace && (
         <p role="status" className="live-wireframe-notice" data-testid="live-trace-framing-progress">

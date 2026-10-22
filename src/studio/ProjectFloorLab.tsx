@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { LoopletMark } from "./LoopletMark";
+import { useReportBusy } from "./busyIndicator";
 import { SourceModelViewer } from "./SourceModelViewer";
 import { sourceBuildingToPresentationModel, generatePlanTrace, type LivePlanTrace } from "./planTrace.ts";
 import { frameTrace, type FramingOutcome } from "./traceFraming.ts";
@@ -167,6 +168,7 @@ export function ProjectFloorLab() {
   const sourceTitle = renderBinding?.sourceName ?? "No active drawing";
   const isRestoring = sourceState.status === "restoring";
   const isCheckingSource = sourceState.status === "ready" && !renderBinding;
+  useReportBusy("floor-trace", traceBusy || framingBusy || isRestoring || isCheckingSource);
   const inactiveSourceMessage = sourceState.status === "ready"
     ? "Checking this project’s exact source before displaying its model…"
     : sourceState.message;
