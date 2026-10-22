@@ -4003,10 +4003,15 @@
           "acceptance": "Representative heavy fixture meets recorded load and interaction budget",
           "state": "partial",
           "delivery": "open",
-          "evidence": [],
-          "code": [],
+          "evidence": [
+            "proof/growth/2026-10-22-u04-heavy-plan-budget/steps/U-04.md"
+          ],
+          "code": [
+            "src/studio/DocumentPreview.tsx",
+            "src/studio/documentPreview.test.ts"
+          ],
           "checked": false,
-          "assessmentText": "State: partial (assessed 2026-09-10). Heavy fixtures are exercised in practice: a 13-page source set, a 1,180-part model, a 500 MB attachment path and a 66-wall generated design with 60 windows all load and save (SC-10, SC-17, large-files verification). Remaining: no recorded load and interaction budget exists, so there is no threshold to pass or fail against. [section 03]"
+          "assessmentText": "State: partial (assessed 2026-10-22; Jev review pending). This is a proof-only row: no application code changed. I made a deterministic synthetic 13-page vector drawing set (about 1 MB: 3,200 line segments, two rectangles and a 1,000-point scale bar on every page; fixtures/make-heavy-pdf.mjs writes it and its SHA-256 is recorded). The harness opens it through the real Open drawing control, moves through all 13 pages with Next Page, zooms in three steps and out three steps, then on page 13 enters a known distance, picks the two ends of the printed scale bar with real pointer events, locks the scale and traces a run (10.08 m against 10 m, within snap tolerance). The budget is written into the harness and recorded in the evidence: open to registered 3,000 ms, first page ready 3,000 ms, slowest next page 2,500 ms with a median of 1,500 ms, slowest zoom step 500 ms, longest long task 200 ms, slowest calibrate or measure action 1,500 ms. Measured on the machine recorded in the evidence (a 32-core i9-13900KF, 128 GiB, headless Chromium), both viewports passed with wide margins: open to registered 38 to 148 ms, first page 447 to 486 ms, slowest next page 500 to 534 ms, slowest zoom step 40 to 44 ms, no long task, slowest measure action 546 to 597 ms. To show the budget can fail, I ran the same harness once with every threshold scaled to 5 percent and it stopped at 'first page ready 456 ms is over the budget 150 ms' (tests/red-with-tight-budget.json). Code commit `a70954ea`. Code: `src/studio/DocumentPreview.tsx`; `src/studio/documentPreview.test.ts`. Proof: `proof/growth/2026-10-22-u04-heavy-plan-budget/steps/U-04.md`. Remaining: Partial: the budget is mine and is recorded, not agreed with anyone, and the machine is a fast one; the numbers are for this fixture on this machine in headless Chromium and say nothing about a laptop or a tablet. They are several times looser than the measured values on purpose, so a slower machine does not fail the run by noise. The fixture is a synthetic vector set, not a representative customer plan: no raster scans, no embedded images and no very large page. Whether it is representative of the heaviest real plans is not shown here. Earlier assessment (partial, 2026-09-10): Heavy fixtures are exercised in practice: a 13-page source set, a 1,180-part model, a 500 MB attachment path and a 66-wall generated design with 60 windows all load and save (SC-10, SC-17, large-files verification). No production, native or customer-data claim. [section 03]"
         },
         {
           "id": "U-05",
@@ -9955,5 +9960,5 @@
       }
     ]
   },
-  "revision": "fde985a870a47b7f"
+  "revision": "f1495a807113ef84"
 }

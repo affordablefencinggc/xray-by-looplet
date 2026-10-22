@@ -1,0 +1,73 @@
+{
+  "schema": "xray.u04.heavy-plan-budget/v1",
+  "baseUrl": "http://127.0.0.1:8080/",
+  "startedAt": "2026-10-22T11:39:45.433Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "heavyPdf": {
+      "path": "proof/growth/2026-10-22-u04-heavy-plan-budget/fixtures/synthetic-heavy-13-page.pdf",
+      "sha256": "5f727dc0a296d8c277248803e466cfd1ad01c7ae6ee53d82dba3d6d436788eb3"
+    }
+  },
+  "runs": [],
+  "screenshots": [
+    {
+      "kind": "page 1 of the 13-page heavy set open in Takeoff > Measure",
+      "file": "runs/desktop-1280x800/01-page-1-of-13.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 168539,
+      "sha256": "8e5db93150db9ccb845d9147f07480256dd51afac5db671cd10f992e491582f8"
+    },
+    {
+      "kind": "page 13 of 13 reached by Next Page",
+      "file": "runs/desktop-1280x800/02-page-13-of-13.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 170149,
+      "sha256": "b87b0c625f1504606a725962cc5329aed61be077b62e61f759fb611a6e230f04"
+    },
+    {
+      "kind": "page 13: scale locked from the printed bar and a run measured of about 10 m",
+      "file": "runs/desktop-1280x800/03-calibrated-and-measured-on-page-13.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 165514,
+      "sha256": "ce39a681619833016f4bc770977b3ad2defb7e955770a6d1da47488130d4fed7"
+    }
+  ],
+  "browserErrors": [],
+  "result": "FAIL",
+  "source": {
+    "commit": "52a0b71926435ce541fe3cbb302d81d64b191531",
+    "subject": "proof(u11): pin the proof to its code and proof commits",
+    "changes": ""
+  },
+  "budget": {
+    "fixture": "synthetic 13-page vector drawing set, 3,200 line segments and two rectangles per page, about 1 MB",
+    "openToRegisteredMs": 150,
+    "firstPageReadyMs": 150,
+    "nextPageReadyMaxMs": 125,
+    "nextPageReadyMedianMs": 75,
+    "zoomStepMaxMs": 25,
+    "longTaskMaxMs": 10,
+    "calibrateAndMeasureActionMaxMs": 75
+  },
+  "machine": {
+    "cpu": "13th Gen Intel(R) Core(TM) i9-13900KF",
+    "cores": 32,
+    "memoryGiB": 128,
+    "node": "v24.19.0",
+    "chromium": "151.0.7922.34"
+  },
+  "measurements": [],
+  "failure": "first page ready 456 ms is over the budget 150 ms",
+  "finishedAt": "2026-10-22T11:40:05.820Z"
+}
