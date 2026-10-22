@@ -11,7 +11,7 @@ export function MigrationAuditPanel({ projectId, busy }: { projectId: string; bu
   void version;
   let entries: ReturnType<typeof readMigrationAudit> = [];
   try { entries = readMigrationAudit(localStorage, projectId); } catch { entries = []; }
-  if (!entries.length) return null;
+  if (!entries.length) return <p className="price-help" data-conditional-hint="upgrades">Project record upgrades: none yet. If an older project record is upgraded it is listed here, with a way to reverse it.</p>;
   const latest = entries[entries.length - 1];
   const refresh = () => setVersion(v => v + 1);
   const reverse = (discardLaterEdits: boolean) => {

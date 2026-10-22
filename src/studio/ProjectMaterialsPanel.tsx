@@ -523,6 +523,7 @@ export function ProjectMaterialsPanel() {
           setTab("Sheet coverage");
         }}
       />
+      {!value.sources.length && <p className="price-help" data-conditional-hint="ai-review">AI review needs a PDF registered under Source documents: open a drawing, then Register active drawing.</p>}
       <nav className="takeoff-filters" aria-label="Project takeoff views">
         {["Materials", "AI review", "Sheet coverage", "Source documents"].map((t) => (
           <button

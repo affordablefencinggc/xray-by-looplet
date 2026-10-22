@@ -228,6 +228,7 @@ export function PriceBookPanel({ jobId, onSessionChange, bom: materialBom = null
     {tab === "worksheet" && <>
       <SectionJump scope="section" targets={ESTIMATE_SECTIONS} />
       {materialBom && value && <FencingStockPanel request={stockRequest} source={materialBom} rules={value.fencingStockRules ?? []} plan={stock.plan} error={stock.error} disabled={!!disabled} onSave={saveStockRules} />}
+      {!bom && value && <p className="price-help" data-conditional-hint="material-register">Material register pricing appears when this project has a material register, made from a design in Design &gt; Architectural workspace &gt; Materials &amp; cost (desktop app).</p>}
       {bom && value && <BomPricingSection bom={bom} library={value} disabled={!!disabled} onSave={saveMapping} />}
       <p className="price-help">Apply a saved rate by entering its quantity in the stated unit. Each line is its quantity times the supplier rate, rounded half-up to the book's decimal precision; a line itself adds no tax, freight, waste or markup. Currency conversion, escalation, discount, contingency, margin and tax are added in the sections below, and the approved quote combines them in one stated order.</p>
       {value && <QuoteDraftForm key={jobId} library={value} register={bom} disabled={!!disabled} onSave={save} onNotice={setNotice} />}

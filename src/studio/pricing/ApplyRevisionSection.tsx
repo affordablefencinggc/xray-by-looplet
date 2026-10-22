@@ -18,7 +18,7 @@ export function ApplyRevisionSection({ library, disabled, onSave }: { library: P
   const plan = result?.plan ?? null;
   const last = library.lastApply;
   const lastBook = last && library.books.find(b => b.id === last.bookId);
-  if (!books.length && !last) return null;
+  if (!books.length && !last) return <p className="price-help" data-conditional-hint="apply-revision">Applying a newer revision appears when a price book you have priced from has a newer revision. Import the sheet again and choose "New revision of" that book.</p>;
   const run = (action: () => PriceBookLibrary, message: string) => {
     try { void onSave(action(), message).then(ok => { if (ok) { setPreviewing(false); setKept([]); setError(""); } }); } catch (e) { setError(priceBookError(e)); }
   };

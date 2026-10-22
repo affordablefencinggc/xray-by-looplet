@@ -358,7 +358,7 @@ export function QuantityDraftPanel({ value, onChange, disabled, source: reported
         : pricingUnavailable
           ? <p className={pricingSource?.error ? "industry-error" : "industry-note"} role={pricingSource?.error ? "alert" : "status"}>{pricingUnavailable}</p>
           : pricing && pricingSource?.library && <>
-            {(!pricingSource.sourceReady || geometryPending) && <p className="industry-note" role="status">Checking source geometry. Cost changes remain disabled until current measurements are available.</p>}
+            {(!pricingSource.sourceReady || geometryPending) && <p className="industry-note" role="status" data-conditional-hint="measured-cost">{geometryPending ? "Checking source geometry. Cost changes remain disabled until current measurements are available." : "Cost changes are off until a drawing is open, calibrated and measured: open one in Drawings, set the scale and measure in Takeoff > Measure."}</p>}
             <QSWorksheet key={source.projectId} projectId={source.projectId} rows={value.items} entities={entities}
               priceBooks={pricingSource.library} value={pricing} onChange={changePricing} worksheet={value} onRestoreWorksheet={restoreWorksheet}
               disabled={disabled || !pricingSource.sourceReady || geometryPending} />

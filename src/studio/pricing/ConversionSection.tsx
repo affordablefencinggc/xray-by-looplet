@@ -9,7 +9,7 @@ export function ConversionSection({ library, disabled, onSave }: { library: Pric
   const currencies = useMemo(() => [...new Set(library.worksheet.length ? pricedWorksheetTotals(library).map(t => t.currency) : [])], [library]);
   const [target, setTarget] = useState(""), [from, setFrom] = useState(""), [rate, setRate] = useState(""), [decimals, setDecimals] = useState("2");
   const [source, setSource] = useState(""), [date, setDate] = useState(""), [by, setBy] = useState(""), [error, setError] = useState("");
-  if (currencies.length < 2 && !library.conversions?.length) return null;
+  if (currencies.length < 2 && !library.conversions?.length) return <p className="price-help" data-conditional-hint="conversion">Currency conversion appears when your price books use two currencies.</p>;
   const to = target || currencies[0] || "";
   const totals = to ? convertedWorksheetTotals(library, to) : null;
   const run = (next: () => PriceBookLibrary, message: string, reset = false) => {
