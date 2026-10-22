@@ -48,6 +48,7 @@ const SUITES = {
   "tests/getting-started-suite.log": ["src/studio/gettingStarted.test.ts"],
   "tests/focus-contrast-suite.log": ["src/studio/focusContrast.test.ts"],
   "tests/architect-ai-compare-suite.log": ["src/studio/architect/architectAiCompare.test.ts"],
+  "tests/palette-commands-suite.log": ["src/studio/paletteCommands.test.ts"],
   "tests/smoke-screens-suite.log": ["scripts/smoke-screens-lib.test.mjs"],
   "tests/provenance-suite.log": ["src/studio/assistant/provenance.test.ts", "src/studio/assistant/workPacket.test.ts"],
   "tests/secret-boundary-suite.log": ["src/lib/secretBoundary.test.ts", "src/lib/minimaxAi.server.test.ts", "src/lib/assistantAi.server.test.ts", "src/lib/pricingResearch.server.test.ts", "src/lib/architectAi.server.test.ts", "src/lib/materialAi.server.test.ts"],

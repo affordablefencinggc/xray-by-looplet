@@ -3,7 +3,7 @@
 // The generator tools in ./tools read this file; nothing here is a claim beyond those packages.
 const PKG = (name) => "proof/growth/2026-10-22-" + name;
 
-export const ROW_ORDER = ["E-05", "E-06", "E-04", "E-08", "E-09", "E-10", "E-12", "E-13", "E-07", "B-03", "B-08", "B-14", "B-02", "E-14", "E-15", "E-11", "E-01", "E-02", "X-12", "X-10", "X-13", "X-11", "X-14", "X-06", "X-07", "X-08", "Q-02", "Q-12", "U-09", "U-13", "U-05", "U-08"];
+export const ROW_ORDER = ["E-05", "E-06", "E-04", "E-08", "E-09", "E-10", "E-12", "E-13", "E-07", "B-03", "B-08", "B-14", "B-02", "E-14", "E-15", "E-11", "E-01", "E-02", "X-12", "X-10", "X-13", "X-11", "X-14", "X-06", "X-07", "X-08", "Q-02", "Q-12", "U-09", "U-13", "U-05", "U-08", "U-02"];
 
 export const rows = {
   "E-05": {
@@ -696,6 +696,29 @@ export const rows = {
       "Partial: the register's boundary stands. A code search found no progress indicator or Cancel for drawing import, price sheet import, PDF and CSV export or the production build (not exercised here), and I did not add one; this row proves the operations that already can be stopped.",
       "AI material review and CAD conversion have the same Cancel pattern and their own cancelled wording in code, but were not run in this harness.",
       "Progress here is a busy label and a Cancel button, not a percentage: no operation reports how far along it is.",
+      "Verified in the live development browser at desktop 1280x800 and tablet 834x1112 only: no production-built or native acceptance is claimed, and Jev review is pending.",
+    ],
+  },
+  "U-02": {
+    title: "Search, command palette and shortcuts", state: "partial", pkg: PKG("u02-command-palette"), harness: "u02-command-palette",
+    acceptance: "Common commands work from keyboard and show discoverable labels.",
+    priorState: "partial",
+    reading: "I read it as: the common commands (going to a screen, opening a drawing, the drawing-tool keys) can be reached from the keyboard, and a person can find out what the keys are without reading code. Before this the studio already answered to single keys (1 to 9 for panes, L A C K R E B N M S O, Enter, Esc, Delete, Ctrl+Z and Ctrl+Y) but nothing on screen said so and there was no search at all.",
+    summary: "I added a command list. A Commands button with its shortcut (Ctrl+K) sits in the header, and Ctrl+K or Cmd+K opens the list from anywhere, including while typing in a field. Typing narrows it by what the screen does (price finds Estimate: Costs & pricing, scale finds Takeoff: Measure, export finds Checks: Evidence & exports), Arrow keys move the highlight, Enter goes, Esc closes, and a search with no match says so and suggests tab names. 'Show keyboard shortcuts' opens a list of the keys the studio already handles, checked by a test against the handler so the list cannot drift from the keys. The list is navigation only (nine screens, Open a drawing, Open Settings, the shortcut list): nothing in it changes or discards project data. In the browser at both viewports with real key presses: Ctrl+K opens it with focus in the search box and 12 commands listed; typing price and Enter lands on Estimate > Costs & pricing; it opens from inside a text field, two ArrowDown presses move the highlight to the third command and Esc closes it; zzzz shows the no-match message; the shortcut list names Ctrl+K, 1 to 9, Measure a run, snapping and Finish the trace; and pressing 3 goes to Measure as the list says. The Q-02 smoke gate was run after the change: 90 screens, 0 problems; the U-05 label and contrast scan still passes.",
+    changed: [
+      "`src/studio/paletteCommands.ts`, `CommandPalette.tsx`, `commandPalette.css` (new): the command list, its filter, the shortcut list and the Ctrl+K test.",
+      "`src/studio/Studio.tsx`: the Commands button, the Ctrl+K handler and running a chosen command.",
+      "`src/studio/paletteCommands.test.ts` (new): the filter, the Ctrl+K rule, that every pane command names a real pane and a tab, and that the shortcut list matches the handler.",
+    ],
+    code: ["src/studio/CommandPalette.tsx", "src/studio/paletteCommands.ts", "src/studio/commandPalette.css", "src/studio/paletteCommands.test.ts", "src/studio/Studio.tsx"],
+    suites: [{ name: "command palette", log: "tests/palette-commands-suite.log", note: "paletteCommands.test.ts" }],
+    red: ["With Studio.tsx as it was before the change (no Commands button or handler) the harness fails at its first check, looking for the Commands button (tests/red-without-the-palette.json); the file was then restored."],
+    browser: ["At 1280x800 and 834x1112 with real key presses and clicks. Click paths: press Ctrl+K on Drawings (or click Commands in the header), type price, Enter; Takeoff > Quantities & components, focus a text field, Ctrl+K, ArrowDown twice, Esc; Commands, type zzzz; Commands, type keyboard, Enter (Keyboard shortcuts), Esc, press 3. Captures of the open list, the typed search, the no-match message and the shortcut list were inspected."],
+    limits: [
+      "Partial: the list finds screens and three actions, not project content (a price book, a takeoff item, a rate) and not individual sections of a long screen; the section jump lists remain where they were.",
+      "The single-letter drawing keys and 1 to 9 still do nothing while focus is in a text field, as before; only Ctrl+K works there.",
+      "Ctrl+K is the browser's own shortcut in some browsers (it focuses the address or search bar); the page takes it when it has focus, but I did not test other browsers.",
+      "The 3D viewer, plan canvas and assistant have their own pointer and key handling that I did not walk for shortcuts.",
       "Verified in the live development browser at desktop 1280x800 and tablet 834x1112 only: no production-built or native acceptance is claimed, and Jev review is pending.",
     ],
   },
