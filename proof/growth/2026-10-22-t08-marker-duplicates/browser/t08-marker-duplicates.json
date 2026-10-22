@@ -1,0 +1,289 @@
+{
+  "schema": "xray.t08.marker-duplicates/v1",
+  "baseUrl": "http://127.0.0.1:8080/",
+  "startedAt": "2026-10-22T04:42:17.681Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "4c1847fca4a13c2e9871dc495073e0c910b12eba",
+    "srcChanges": ""
+  },
+  "fixture": {
+    "name": "Synthetic-T08-Room.pdf",
+    "bytes": 1715,
+    "sha256": "5754c1ec73db6ce0b820183192717c1c5e5aeefa38e8ddc774427c52026b11e8",
+    "mPerPt": 0.025,
+    "placed": [
+      {
+        "at": [
+          250,
+          200
+        ]
+      },
+      {
+        "at": [
+          250,
+          200
+        ],
+        "dx": 1
+      },
+      {
+        "at": [
+          450,
+          200
+        ]
+      },
+      {
+        "at": [
+          350,
+          300
+        ]
+      }
+    ]
+  },
+  "input": "Playwright page.mouse (CDP Input.dispatchMouseEvent, pointerType mouse) for the scale bar and every marker; locator clicks for the review buttons",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "held-until-reviewed",
+          "pass": true,
+          "gapSourceUnits": 3.314960629921245,
+          "rowText": "Count (ea) · 4 measurements Sheet 1: 2 ea 2 held pending overlap review; sheet quantities below are partial 2 ea Partial · overlap review required Withheld Waste percent for Doors % Stock length or pack size for Doors ea Remove",
+          "summary": {
+            "Quantity": 2,
+            "Measurements": 2,
+            "Held": 2,
+            "Excluded": 0,
+            "ExcludedQuantity": 0
+          },
+          "heldInEvidence": 2,
+          "clearInEvidence": 2
+        },
+        {
+          "id": "excluded-once",
+          "pass": true,
+          "excludeLabel": "Mark 01",
+          "summary": {
+            "Quantity": 3,
+            "Measurements": 3,
+            "Held": 0,
+            "Excluded": 1,
+            "ExcludedQuantity": 1
+          },
+          "includedInEvidence": 3
+        },
+        {
+          "id": "reopen-and-include-both",
+          "pass": true,
+          "summary": {
+            "Quantity": 4,
+            "Measurements": 4,
+            "Held": 0,
+            "Excluded": 0,
+            "ExcludedQuantity": 0
+          },
+          "saved": {
+            "decision": "include-both",
+            "kinds": [
+              "marker",
+              "marker"
+            ],
+            "fp": 64
+          }
+        },
+        {
+          "id": "reload",
+          "pass": true,
+          "reviews": [
+            {
+              "decision": "include-both",
+              "kinds": [
+                "marker",
+                "marker"
+              ],
+              "fp": 64
+            }
+          ]
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/desktop-1280x800/01-held-pair.png",
+          "label": "Four markers, two on the same spot: the pair is held for review and only the two distinct markers are counted",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 111279,
+          "sha256": "1dfff2dec001ffcb89c4e4c8b0603dc38de1915190dc0ebc18dccf769e790c66",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/02-one-excluded.png",
+          "label": "One duplicate excluded: the other marker still counts once and the total is 3",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 90878,
+          "sha256": "7d6d4b91766a32e5efc3d9ffa16d33e459688d0ba02f90654355d4f8fc770d9a",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/03-both-kept.png",
+          "label": "Both kept as distinct: the total is 4 and the decision is recorded",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 86501,
+          "sha256": "923d1698bd70919f96e2a8104635c359965a408377c868b6c7fa6b1a1329ead8",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/04-after-reload.png",
+          "label": "After a reload the pair is still reviewed and both markers count",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 109126,
+          "sha256": "90a0dd013a3817e5f8b3d8854de40aa822173659ca6af967fa749c6fb0cee419",
+          "width": 1280,
+          "height": 800
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "held-until-reviewed",
+          "pass": true,
+          "gapSourceUnits": 3.2260536398467536,
+          "rowText": "Count (ea) · 4 measurements Sheet 1: 2 ea 2 held pending overlap review; sheet quantities below are partial 2 ea Partial · overlap review required Withheld Waste percent for Doors % Stock length or pack size for Doors ea Remove",
+          "summary": {
+            "Quantity": 2,
+            "Measurements": 2,
+            "Held": 2,
+            "Excluded": 0,
+            "ExcludedQuantity": 0
+          },
+          "heldInEvidence": 2,
+          "clearInEvidence": 2
+        },
+        {
+          "id": "excluded-once",
+          "pass": true,
+          "excludeLabel": "Mark 01",
+          "summary": {
+            "Quantity": 3,
+            "Measurements": 3,
+            "Held": 0,
+            "Excluded": 1,
+            "ExcludedQuantity": 1
+          },
+          "includedInEvidence": 3
+        },
+        {
+          "id": "reopen-and-include-both",
+          "pass": true,
+          "summary": {
+            "Quantity": 4,
+            "Measurements": 4,
+            "Held": 0,
+            "Excluded": 0,
+            "ExcludedQuantity": 0
+          },
+          "saved": {
+            "decision": "include-both",
+            "kinds": [
+              "marker",
+              "marker"
+            ],
+            "fp": 64
+          }
+        },
+        {
+          "id": "reload",
+          "pass": true,
+          "reviews": [
+            {
+              "decision": "include-both",
+              "kinds": [
+                "marker",
+                "marker"
+              ],
+              "fp": 64
+            }
+          ]
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/tablet-834x1112/01-held-pair.png",
+          "label": "Four markers, two on the same spot: the pair is held for review and only the two distinct markers are counted",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 78591,
+          "sha256": "f8a199f8dc6d785cf3dfe9592eeb43e760b0367f82e77a2ab69eb54d5d91e2cc",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/02-one-excluded.png",
+          "label": "One duplicate excluded: the other marker still counts once and the total is 3",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 59190,
+          "sha256": "598822a39a73baf4ebd33e2edb28906ada36b249cfda44a6257eb49cb800b35a",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/03-both-kept.png",
+          "label": "Both kept as distinct: the total is 4 and the decision is recorded",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 55390,
+          "sha256": "ff281387635b67dcc8b0c35c78252646d7ccb06d6d9bbe53167785033587f611",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/04-after-reload.png",
+          "label": "After a reload the pair is still reviewed and both markers count",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 71337,
+          "sha256": "aa19c97434932b3be5f9401a37cbbb401865f8ca72cd71f987478129d183ef58",
+          "width": 834,
+          "height": 1112
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "finishedAt": "2026-10-22T04:42:44.045Z"
+}
