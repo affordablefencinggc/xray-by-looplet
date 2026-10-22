@@ -1,0 +1,151 @@
+{
+  "schema": "xray.x08.understandable-reversible/v1",
+  "baseUrl": "http://127.0.0.1:8080/",
+  "startedAt": "2026-10-22T05:54:38.005Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "jobId": "job-af911893-2d89-4810-a850-062a32eba4e6",
+      "providerTurns": 12,
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "jobId": "job-3cc8dc89-3f1f-4164-b873-ecb6aca1f066",
+      "providerTurns": 12,
+      "browserErrors": []
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "spoken words arrive in the composer for review: nothing has been sent and the design is unchanged",
+      "file": "runs/desktop-1280x800/00-speech-is-words-to-review.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 148741,
+      "sha256": "eb21ae08e27d179a8932ecee0d24069a5861b30fa59ed25134e1e546c2ba7ea0"
+    },
+    {
+      "kind": "the assistant's receipt for the drawn wall in plain words: Drew design elements, created 1 element, design revision, saved",
+      "file": "runs/desktop-1280x800/01-plain-receipt-after-the-edit.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 142251,
+      "sha256": "d7e2a0292c763fc4f2fc3ba4bc61208eb669c6bb2d93f3ab0a68a33eb64e2122"
+    },
+    {
+      "kind": "after the assistant's own undo: the wall is gone and the chat says so in words",
+      "file": "runs/desktop-1280x800/02-assistant-undo-in-words.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 133598,
+      "sha256": "b3ef04edb3dd52899445a2ea78e2bffb9770eb08e84d587fd5b7f53d672e5c68"
+    },
+    {
+      "kind": "spoken words arrive in the composer for review: nothing has been sent and the design is unchanged",
+      "file": "runs/tablet-834x1112/00-speech-is-words-to-review.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 137669,
+      "sha256": "b96650889d1bd656ec137badf52505ab742be55358d785af1eea7701bad4430a"
+    },
+    {
+      "kind": "the assistant's receipt for the drawn wall in plain words: Drew design elements, created 1 element, design revision, saved",
+      "file": "runs/tablet-834x1112/01-plain-receipt-after-the-edit.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 154203,
+      "sha256": "fe7196b9c6d6f8681c7bac584f531f8d14a3e2636653b02e4dadd76aa1f1b2b1"
+    },
+    {
+      "kind": "after the assistant's own undo: the wall is gone and the chat says so in words",
+      "file": "runs/tablet-834x1112/02-assistant-undo-in-words.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 147166,
+      "sha256": "8c779c7f905aef33c44d8b7cb439abea30217aa3f4a4c8d984f62d957f1c38c6"
+    }
+  ],
+  "browserErrors": [],
+  "result": "PASS",
+  "source": {
+    "commit": "4e9d1d844c3eaa1d318dfaefa71ea540b7764a4f",
+    "subject": "chore(proof): add X-07 to the pricing row tools",
+    "changes": ""
+  },
+  "browser": {
+    "channel": "chromium",
+    "headless": true,
+    "version": "151.0.7922.34"
+  },
+  "prompts": [
+    {
+      "viewport": "desktop-1280x800",
+      "prompts": [
+        {
+          "title": "The assistant wants to: Move the workspace",
+          "summary": "sketch"
+        },
+        {
+          "title": "The assistant wants to: Draw design elements",
+          "summary": "1 wall · on design revision 1"
+        }
+      ]
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "undoPrompts": [
+        {
+          "title": "The assistant wants to: Undo the last design change",
+          "summary": "on design revision 4"
+        }
+      ]
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "prompts": [
+        {
+          "title": "The assistant wants to: Move the workspace",
+          "summary": "sketch"
+        },
+        {
+          "title": "The assistant wants to: Draw design elements",
+          "summary": "1 wall · on design revision 1"
+        }
+      ]
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "undoPrompts": [
+        {
+          "title": "The assistant wants to: Undo the last design change",
+          "summary": "on design revision 4"
+        }
+      ]
+    }
+  ],
+  "finishedAt": "2026-10-22T05:55:29.148Z"
+}

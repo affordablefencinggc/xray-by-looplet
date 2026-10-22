@@ -4578,12 +4578,24 @@
           "id": "X-08",
           "name": "Voice and natural-language actions",
           "acceptance": "Intended edit is understandable and reversible",
-          "state": "partial",
+          "state": "verified",
           "delivery": "open",
-          "evidence": [],
-          "code": [],
-          "checked": false,
-          "assessmentText": "State: partial (assessed 2026-09-10). Natural-language actions map to real tools with plain-word intents that never expose raw JSON, and every design edit is undoable through the same history as a manual edit; live journeys drew, edited and undid geometry by entity identifier (SC-08, SC-12, SC-15). Remaining: voice input does not conduct an autonomous conversation. [section 05]"
+          "evidence": [
+            "proof/growth/2026-10-22-x-assistant-fixture/fixture.mjs",
+            "proof/growth/2026-10-22-x08-understandable-reversible/steps/X-08.md"
+          ],
+          "code": [
+            "src/studio/LiveAssistantVoice.tsx",
+            "src/studio/voiceTransport.ts",
+            "src/studio/assistant/permissions.ts",
+            "src/studio/assistant/PermissionControls.tsx",
+            "src/studio/assistant/toolReceipt.ts",
+            "src/studio/assistant/architectBridge.ts",
+            "src/studio/assistant/permissions.test.ts",
+            "src/studio/assistant/toolReceipt.test.ts"
+          ],
+          "checked": true,
+          "assessmentText": "State: verified (reviewed by Claude 2026-10-22, live dev browser on DANIELS; Jev review pending). The register's only boundary was that voice input does not conduct an autonomous conversation. That is the design, not a gap: speech is turned into words in the composer for the person to review, and nothing is sent or changed until they send it. A fresh review exercised the whole path in the live development browser at 1280x800 and 834x1112, with a fake microphone (Chromium feeds a synthetic tone to the real record, stop and upload code) and a deterministic voice and provider fixture. Speak instructions then Stop recording uploads the real recorded audio (more than 500 bytes), the transcript 'Draw one wall at 3000 mm' appears in the composer with 'Speech added to your instructions. Review them before preparing the drawing review.', no request has gone to the assistant and the saved design is byte-identical. Sending it, the edit is stated in plain words before anything changes ('The assistant wants to: Draw design elements', '1 wall | on design revision N') with no raw arguments (no braces, quotes, operations or revision fields), and after Allow once the chat receipt reads 'Drew design elements - created 1 element | design revision 2 | saved', not JSON. The change is reversible two ways through the same history as a manual edit: the ordinary Undo button removes the wall and Redo restores it, and asking the assistant to undo shows its own plain prompt ('Undo the last design change', 'on design revision N') and then removes it, with the receipt 'Undid the last design change | design revision N | saved'. Code commit `4e9d1d84`. Code: `src/studio/LiveAssistantVoice.tsx`; `src/studio/voiceTransport.ts`; `src/studio/assistant/permissions.ts`; `src/studio/assistant/PermissionControls.tsx`; `src/studio/assistant/toolReceipt.ts`; `src/studio/assistant/architectBridge.ts`; `src/studio/assistant/permissions.test.ts`; `src/studio/assistant/toolReceipt.test.ts`; `proof/growth/2026-10-22-x-assistant-fixture/fixture.mjs`. Proof: `proof/growth/2026-10-22-x08-understandable-reversible/steps/X-08.md`. Earlier assessment (partial, 2026-09-10): Natural-language actions map to real tools with plain-word intents that never expose raw JSON, and every design edit is undoable through the same history as a manual edit; live journeys drew, edited and undid geometry by entity identifier (SC-08, SC-12, SC-15). No production, native or customer-data claim. [section 03]"
         },
         {
           "id": "X-09",
@@ -9896,5 +9908,5 @@
       }
     ]
   },
-  "revision": "8458e67bdc1fbe7a"
+  "revision": "25b745f5333d51e2"
 }
