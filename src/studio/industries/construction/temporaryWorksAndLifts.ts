@@ -8,6 +8,11 @@ const calendarDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine((value) => {
   return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
 }, "Not a real calendar date.");
 const positive = z.number().finite().positive().max(Number.MAX_SAFE_INTEGER);
+// Masses carry at most three decimals of a kilogram so a hook load is added in exact grams, never with floating-point drift.
+const grams = (value: number) => Math.abs(value * 1000 - Math.round(value * 1000)) < 1e-6;
+const massKg = z.number().finite().positive().max(1_000_000_000).refine(grams, "At most three decimals.");
+const massKgOrZero = z.number().finite().nonnegative().max(1_000_000_000).refine(grams, "At most three decimals.");
+const milli = (value: number) => BigInt(Math.round(value * 1000));
 
 const temporaryWorkSchema = z.object({
   itemId: text,
@@ -24,15 +29,15 @@ const liftSchema = z.object({
   liftId: text,
   craneId: text,
   radiusM: positive,
-  loadKg: positive,
-  riggingKg: z.number().finite().nonnegative().max(Number.MAX_SAFE_INTEGER),
-  hookBlockKg: z.number().finite().nonnegative().max(Number.MAX_SAFE_INTEGER),
+  loadKg: massKg,
+  riggingKg: massKgOrZero,
+  hookBlockKg: massKgOrZero,
 }).strict();
 
 const craneSchema = z.object({
   craneId: text,
   // Capacity at each tabulated radius, from the manufacturer's chart as supplied. Never interpolated.
-  chart: z.array(z.object({ radiusM: positive, capacityKg: positive }).strict()).min(1),
+  chart: z.array(z.object({ radiusM: positive, capacityKg: massKg }).strict()).min(1),
 }).strict();
 
 export const temporaryWorksInputSchema = z.object({
@@ -107,7 +112,8 @@ export function checkTemporaryWorksAndLifts(input: unknown) {
     }
     liftIds.add(lift.liftId);
     const chart = cranes.get(lift.craneId);
-    const hookLoadKg = lift.loadKg + lift.riggingKg + lift.hookBlockKg;
+    const hookMilli = milli(lift.loadKg) + milli(lift.riggingKg) + milli(lift.hookBlockKg);
+    const hookLoadKg = Number(hookMilli) / 1000;
     if (!chart) {
       issues.push({ kind: "lift-for-unknown-crane", liftId: lift.liftId, craneId: lift.craneId });
       return [{ liftId: lift.liftId, hookLoadKg, capacityKg: null, utilisationPercent: null, withinCapacity: null }];
@@ -117,8 +123,9 @@ export function checkTemporaryWorksAndLifts(input: unknown) {
       issues.push({ kind: "radius-beyond-chart", liftId: lift.liftId, radiusM: lift.radiusM });
       return [{ liftId: lift.liftId, hookLoadKg, capacityKg: null, utilisationPercent: null, withinCapacity: null }];
     }
-    if (hookLoadKg > point.capacityKg) issues.push({ kind: "lift-over-capacity", liftId: lift.liftId, hookLoadKg, capacityKg: point.capacityKg });
-    return [{ liftId: lift.liftId, hookLoadKg, capacityKg: point.capacityKg, utilisationPercent: (hookLoadKg / point.capacityKg) * 100, withinCapacity: hookLoadKg <= point.capacityKg }];
+    const capacityMilli = milli(point.capacityKg);
+    if (hookMilli > capacityMilli) issues.push({ kind: "lift-over-capacity", liftId: lift.liftId, hookLoadKg, capacityKg: point.capacityKg });
+    return [{ liftId: lift.liftId, hookLoadKg, capacityKg: point.capacityKg, utilisationPercent: (Number(hookMilli) / Number(capacityMilli)) * 100, withinCapacity: hookMilli <= capacityMilli }];
   });
 
   return {

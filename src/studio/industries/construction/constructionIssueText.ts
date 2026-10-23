@@ -119,6 +119,28 @@ export function constructionIssueSentence(issue: Issue): string {
       return `Claim ${num(issue.claimNumber)} states more complete for item ${num(issue.itemCode)} than the contract quantity. It is shown, not capped.`;
     case "item-not-restated":
       return `Claim ${num(issue.claimNumber)} does not restate item ${num(issue.itemCode)}. It is carried at the previous claim's figure, not treated as zero.`;
+    case "duplicate-item-id":
+      return `Temporary works item ${num(issue.itemId)} is listed more than once. Only the first entry is counted.`;
+    case "not-approved-before-use":
+      return `Temporary works item ${num(issue.itemId)} has no approval recorded.`;
+    case "approved-after-first-use":
+      return `Temporary works item ${num(issue.itemId)} was approved on ${num(issue.approvedOn)}, after it was first relied on (${num(issue.inUseFrom)}).`;
+    case "approval-missing-approver-or-date":
+      return `Temporary works item ${num(issue.itemId)} has an approval with the approver or the date missing.`;
+    case "not-independently-checked":
+      return `Temporary works item ${num(issue.itemId)} has no checker, or the checker is the same person as the designer.`;
+    case "duplicate-crane-id":
+      return `Crane ${num(issue.craneId)} is listed more than once. Only the first entry is used.`;
+    case "duplicate-chart-radius":
+      return `Crane ${num(issue.craneId)}'s load chart lists radius ${num(issue.radiusM)} m more than once.`;
+    case "duplicate-lift-id":
+      return `Lift ${num(issue.liftId)} is listed more than once. Only the first entry is counted.`;
+    case "lift-for-unknown-crane":
+      return `Lift ${num(issue.liftId)} uses crane ${num(issue.craneId)}, which is not in the list of cranes. It has no capacity to compare against.`;
+    case "radius-beyond-chart":
+      return `Lift ${num(issue.liftId)} is at ${num(issue.radiusM)} m, beyond the last radius on the crane's load chart. No capacity is assumed.`;
+    case "lift-over-capacity":
+      return `Lift ${num(issue.liftId)} has a hook load of ${num(issue.hookLoadKg)} kg, over the ${num(issue.capacityKg)} kg the chart gives.`;
     default: {
       const { kind, ...rest } = issue;
       const details = Object.entries(rest).map(([key, value]) => `${key}: ${String(value)}`).join(", ");

@@ -403,6 +403,64 @@ async function runOne(spec) {
   check("claims-exact-cents-and-carried-not-zero", { claim1: "2000.50 = 500.00 + 1500.50", claim2: "375.00, CONC carried at 5 and flagged", claim3: "PIPE 110 of 100 shown as 110% and reported, not capped" });
   await shot("03h-claims-result.png", "progress claims: exact amounts, an item not restated and carried rather than zeroed, and an over-claim shown and reported, each in a sentence", form.locator('[data-construction-section="progress-claims"]'));
 
+  // 2i. Temporary works and lifts. TW-1 has no checker; TW-2 was approved on 2026-10-25, after it was first used (2026-10-20). Crane C1 chart:
+  //     10 m 8000 kg, 20 m 4000 kg, 30 m 2000 kg. L1 at 18 m, hook load 3500 kg, reads the 20 m figure: 87.5 percent, within. L2 at 25 m reads the
+  //     30 m figure (2000 kg, never interpolated, so the lower): hook load 2050 kg is over. L3 at 35 m is beyond the chart. Crane C2 holds 1000.4 kg
+  //     at 20 m and L4 lifts exactly 1000.1 + 0.2 + 0.1 kg: exactly at capacity, which floating point would call over.
+  const addTwItem = async (index, id, checkedBy, approvedOn) => {
+    const row = await addRow("Add temporary works item", `Temporary works item ${index}`);
+    await fill(row.getByLabel("Temporary works item", { exact: true }), id);
+    await fill(row.getByLabel("Temporary works description", { exact: true }), "Slab edge propping");
+    await fill(row.getByLabel("Temporary works designed by", { exact: true }), "Designer");
+    if (checkedBy) await fill(row.getByLabel("Temporary works checked by (optional)", { exact: true }), checkedBy);
+    await fill(row.getByLabel("Temporary works approved by (optional)", { exact: true }), "Engineer");
+    await fill(row.getByLabel("Temporary works approval date (optional)", { exact: true }), approvedOn);
+    await fill(row.getByLabel("Temporary works first used on", { exact: true }), "2026-10-20");
+  };
+  await addTwItem(1, "TW-1", "", "2026-10-18");
+  await addTwItem(2, "TW-2", "Checker", "2026-10-25");
+  for (const [index, id] of [[1, "C1"], [2, "C2"]]) {
+    const row = await addRow("Add crane", `Crane ${index}`);
+    await fill(row.getByLabel("Crane", { exact: true }), id);
+  }
+  const addChartPoint = async (index, crane, radius, capacity) => {
+    const row = await addRow("Add chart point", `Chart point ${index}`);
+    await fill(row.getByLabel("Chart point crane", { exact: true }), crane);
+    await fill(row.getByLabel("Chart point radius (m)", { exact: true }), radius);
+    await fill(row.getByLabel("Chart point capacity (kg)", { exact: true }), capacity);
+  };
+  await addChartPoint(1, "C1", "10", "8000");
+  await addChartPoint(2, "C1", "20", "4000");
+  await addChartPoint(3, "C1", "30", "2000");
+  await addChartPoint(4, "C2", "20", "1000.4");
+  const addTwLift = async (index, id, crane, radius, load, rigging, hook) => {
+    const row = await addRow("Add lift", `Lift ${index}`);
+    await fill(row.getByLabel("Lift", { exact: true }), id);
+    await fill(row.getByLabel("Lift crane", { exact: true }), crane);
+    await fill(row.getByLabel("Lift radius (m)", { exact: true }), radius);
+    await fill(row.getByLabel("Lift load (kg)", { exact: true }), load);
+    await fill(row.getByLabel("Lift rigging mass (kg)", { exact: true }), rigging);
+    await fill(row.getByLabel("Lift hook block mass (kg)", { exact: true }), hook);
+  };
+  await addTwLift(1, "L1", "C1", "18", "3000", "200", "300");
+  await addTwLift(2, "L2", "C1", "25", "1800", "150", "100");
+  await addTwLift(3, "L3", "C1", "35", "1000", "0", "0");
+  await addTwLift(4, "L4", "C2", "20", "1000.1", "0.2", "0.1");
+  await calculate();
+  await form.locator("[data-construction-result]").waitFor();
+  const tw = await sectionText("temporary-works-lifts");
+  assert.match(tw, /L1 3500 4000 87\.5% Yes/, `L1 in: ${tw}`);
+  assert.match(tw, /L2 2050 2000 102\.5% No/, `L2 over capacity in: ${tw}`);
+  assert.match(tw, /L3 1000 Unknown Unknown Unknown/, `L3 beyond the chart in: ${tw}`);
+  assert.match(tw, /L4 1000\.4 1000\.4 100% Yes/, `L4 exactly at capacity in: ${tw}`);
+  assert.match(tw, /Temporary works item TW-1 has no checker, or the checker is the same person as the designer\./, `checker in: ${tw}`);
+  assert.match(tw, /Temporary works item TW-2 was approved on 2026-10-25, after it was first relied on \(2026-10-20\)\./, `approval date in: ${tw}`);
+  assert.match(tw, /Lift L2 has a hook load of 2050 kg, over the 2000 kg the chart gives\./, `over in: ${tw}`);
+  assert.match(tw, /Lift L3 is at 35 m, beyond the last radius on the crane's load chart\. No capacity is assumed\./, `beyond in: ${tw}`);
+  assert.ok(!/not-independently|approved-after|lift-over|radius-beyond|\{|undefined|NaN/.test(tw), "no raw issue kind or JSON in the temporary works result");
+  check("lift-capacity-never-interpolated-and-exact-at-limit", { l1: "3500 of 4000 kg, 87.5 percent, within", l2: "25 m reads the 30 m figure 2000 kg: 2050 kg is over", l3: "35 m is beyond the chart: Unknown", l4: "1000.1 + 0.2 + 0.1 = 1000.4 kg is exactly at capacity: within", approvals: "TW-1 no checker; TW-2 approved after first use" });
+  await shot("03i-temporary-works-result.png", "temporary works and lifts: an unchecked item, an approval after first use, a lift read at the lower chart figure and over, a radius beyond the chart, and a lift exactly at capacity", form.locator('[data-construction-section="temporary-works-lifts"]'));
+
   // 3. Editing any input removes the result at once.
   await fill(rfi1.getByLabel("RFI subject", { exact: true }), "Slab edge detail 2");
   assert.equal(await form.locator("[data-construction-result]").count(), 0, "the result must disappear when an input changes");
@@ -461,7 +519,10 @@ async function runOne(spec) {
   assert.equal(await section("Contract item 2").getByLabel("Contract item rate", { exact: true }).inputValue(), "300.10");
   assert.equal(await section("Claim 3").getByLabel("Claim period end", { exact: true }).inputValue(), "2026-11-30");
   assert.equal(await section("Claim line 4").getByLabel("Claim line cumulative quantity", { exact: true }).inputValue(), "110");
-  check("draft-survives-reload", { restored: "as-of dates, current drawing, both RFIs with their status and response, the submittal with its route, submissions and reviews, the inspection plan with its releasers and steps, the as-built drawing and redlines, the orders, order lines, dockets and docket lines, the timesheet entries and outputs, the permit, work and observations, the contract items, claims and claim lines" });
+  assert.equal(await section("Temporary works item 2").getByLabel("Temporary works approval date (optional)", { exact: true }).inputValue(), "2026-10-25");
+  assert.equal(await section("Chart point 4").getByLabel("Chart point capacity (kg)", { exact: true }).inputValue(), "1000.4");
+  assert.equal(await section("Lift 4").getByLabel("Lift load (kg)", { exact: true }).inputValue(), "1000.1");
+  check("draft-survives-reload", { restored: "as-of dates, current drawing, both RFIs with their status and response, the submittal with its route, submissions and reviews, the inspection plan with its releasers and steps, the as-built drawing and redlines, the orders, order lines, dockets and docket lines, the timesheet entries and outputs, the permit, work and observations, the contract items, claims and claim lines, the temporary works items, cranes, chart points and lifts" });
   await shot("05-after-reload.png", "the same worksheet after a reload", form);
   await context.close();
 }

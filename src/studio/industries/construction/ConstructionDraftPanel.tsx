@@ -14,6 +14,10 @@ import {
   createEmptyConstructionAsBuiltSource,
   createEmptyConstructionItpStep,
   createEmptyConstructionReview,
+  createEmptyConstructionTwChartPoint,
+  createEmptyConstructionTwCrane,
+  createEmptyConstructionTwItem,
+  createEmptyConstructionTwLift,
   createEmptyConstructionSafetyObservation,
   createEmptyConstructionSafetyPermit,
   createEmptyConstructionSafetyWork,
@@ -398,6 +402,63 @@ export function ConstructionDraftPanel({ value, onChange, disabled }: IndustryDr
         </fieldset>;
       })}
       <div className="industry-actions"><button type="button" disabled={value.claimLines.length >= 100000} onClick={() => change({ ...value, claimLines: [...value.claimLines, createEmptyConstructionClaimLine()] })}>Add claim line</button></div>
+    </fieldset>
+
+    <fieldset disabled={disabled}>
+      <legend>Temporary works and crane lifts</legend>
+      <p className="industry-note">List each temporary works item with who designed, checked and approved it and when it is first relied on; leave the checker and approval blank if there is none. Then each crane with the points of its load chart (radius and capacity in kilograms, as the manufacturer gives them), then each lift with the crane, radius, load, rigging and hook block masses. Masses have at most three decimals; enter 0 for rigging or hook block if there is none.</p>
+      {value.twItems.map((entry, index) => {
+        const setItem = (patch: Partial<typeof entry>) => change({ ...value, twItems: value.twItems.map((row, i) => i === index ? { ...row, ...patch } : row) });
+        return <fieldset key={index}>
+          <legend>Temporary works item {index + 1}</legend>
+          <div className="industry-fields">
+            {textField(`tw-${index}-id`, "Temporary works item", entry.itemId, next => setItem({ itemId: next }))}
+            {textField(`tw-${index}-desc`, "Temporary works description", entry.description, next => setItem({ description: next }))}
+            {textField(`tw-${index}-des`, "Temporary works designed by", entry.designedBy, next => setItem({ designedBy: next }))}
+            {textField(`tw-${index}-chk`, "Temporary works checked by (optional)", entry.checkedBy, next => setItem({ checkedBy: next }))}
+            {textField(`tw-${index}-app`, "Temporary works approved by (optional)", entry.approvedBy, next => setItem({ approvedBy: next }))}
+            {textField(`tw-${index}-appon`, "Temporary works approval date (optional)", entry.approvedOn, next => setItem({ approvedOn: next }))}
+            {textField(`tw-${index}-use`, "Temporary works first used on", entry.inUseFrom, next => setItem({ inUseFrom: next }))}
+          </div>
+          <button type="button" onClick={() => change({ ...value, twItems: value.twItems.filter((_, i) => i !== index) })}>Remove temporary works item {index + 1}</button>
+        </fieldset>;
+      })}
+      <div className="industry-actions"><button type="button" disabled={value.twItems.length >= 5000} onClick={() => change({ ...value, twItems: [...value.twItems, createEmptyConstructionTwItem()] })}>Add temporary works item</button></div>
+      {value.twCranes.map((entry, index) => <fieldset key={index}>
+        <legend>Crane {index + 1}</legend>
+        {textField(`tc-${index}-id`, "Crane", entry.craneId, next => change({ ...value, twCranes: value.twCranes.map((row, i) => i === index ? { ...row, craneId: next } : row) }))}
+        <button type="button" onClick={() => change({ ...value, twCranes: value.twCranes.filter((_, i) => i !== index) })}>Remove crane {index + 1}</button>
+      </fieldset>)}
+      <div className="industry-actions"><button type="button" disabled={value.twCranes.length >= 500} onClick={() => change({ ...value, twCranes: [...value.twCranes, createEmptyConstructionTwCrane()] })}>Add crane</button></div>
+      {value.twChart.map((entry, index) => {
+        const setItem = (patch: Partial<typeof entry>) => change({ ...value, twChart: value.twChart.map((row, i) => i === index ? { ...row, ...patch } : row) });
+        return <fieldset key={index}>
+          <legend>Chart point {index + 1}</legend>
+          <div className="industry-fields">
+            {textField(`tp-${index}-crane`, "Chart point crane", entry.craneId, next => setItem({ craneId: next }))}
+            {textField(`tp-${index}-r`, "Chart point radius (m)", entry.radiusM, next => setItem({ radiusM: next }))}
+            {textField(`tp-${index}-cap`, "Chart point capacity (kg)", entry.capacityKg, next => setItem({ capacityKg: next }))}
+          </div>
+          <button type="button" onClick={() => change({ ...value, twChart: value.twChart.filter((_, i) => i !== index) })}>Remove chart point {index + 1}</button>
+        </fieldset>;
+      })}
+      <div className="industry-actions"><button type="button" disabled={value.twChart.length >= 20000} onClick={() => change({ ...value, twChart: [...value.twChart, createEmptyConstructionTwChartPoint()] })}>Add chart point</button></div>
+      {value.twLifts.map((entry, index) => {
+        const setItem = (patch: Partial<typeof entry>) => change({ ...value, twLifts: value.twLifts.map((row, i) => i === index ? { ...row, ...patch } : row) });
+        return <fieldset key={index}>
+          <legend>Lift {index + 1}</legend>
+          <div className="industry-fields">
+            {textField(`tl-${index}-id`, "Lift", entry.liftId, next => setItem({ liftId: next }))}
+            {textField(`tl-${index}-crane`, "Lift crane", entry.craneId, next => setItem({ craneId: next }))}
+            {textField(`tl-${index}-r`, "Lift radius (m)", entry.radiusM, next => setItem({ radiusM: next }))}
+            {textField(`tl-${index}-load`, "Lift load (kg)", entry.loadKg, next => setItem({ loadKg: next }))}
+            {textField(`tl-${index}-rig`, "Lift rigging mass (kg)", entry.riggingKg, next => setItem({ riggingKg: next }))}
+            {textField(`tl-${index}-hook`, "Lift hook block mass (kg)", entry.hookBlockKg, next => setItem({ hookBlockKg: next }))}
+          </div>
+          <button type="button" onClick={() => change({ ...value, twLifts: value.twLifts.filter((_, i) => i !== index) })}>Remove lift {index + 1}</button>
+        </fieldset>;
+      })}
+      <div className="industry-actions"><button type="button" disabled={value.twLifts.length >= 20000} onClick={() => change({ ...value, twLifts: [...value.twLifts, createEmptyConstructionTwLift()] })}>Add lift</button></div>
     </fieldset>
 
     <div className="industry-actions"><button type="submit" disabled={disabled}>Calculate construction draft</button></div>

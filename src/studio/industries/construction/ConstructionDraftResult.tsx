@@ -103,6 +103,21 @@ export function ConstructionDraftResult({ result }: { result: ConstructionFormRe
       <p className="industry-note">Each item's cumulative amount is the quantity times the rate, rounded half up to the cent once. A claim's amount is the difference of cumulative amounts, so rounding never builds up. Amounts are in the same currency units as the rates you typed; no currency is assumed. These are arithmetic over your figures, not an assessed or certified claim.</p>
     </div>}
 
-    {!result.rfiRegister && !result.submittalRegister && !result.inspectionTestPlan && !result.asBuiltMarkup && !result.deliveryReceiving && !result.crewTimesheets && !result.siteSafety && !result.progressClaims && <p className="industry-note">Nothing entered yet. Fill in a row above and press Calculate construction draft.</p>}
+    {result.temporaryWorksAndLifts && <div data-construction-section="temporary-works-lifts">
+      <h3>Temporary works and lifts</h3>
+      {result.temporaryWorksAndLifts.lifts.length > 0 && <div className="industry-table-wrap" tabIndex={0} role="region" aria-label="Crane lifts table"><table>
+        <caption>Each lift against the crane's load chart</caption>
+        <thead><tr><th>Lift</th><th>Hook load (kg)</th><th>Capacity (kg)</th><th>Used</th><th>Within capacity</th></tr></thead>
+        <tbody>{result.temporaryWorksAndLifts.lifts.map((row) => <tr key={row.liftId}>
+          <td>{row.liftId}</td><td>{row.hookLoadKg}</td><td>{row.capacityKg === null ? "Unknown" : row.capacityKg}</td>
+          <td>{row.utilisationPercent === null ? "Unknown" : `${Number(row.utilisationPercent.toFixed(1))}%`}</td>
+          <td>{row.withinCapacity === null ? "Unknown" : row.withinCapacity ? "Yes" : "No"}</td>
+        </tr>)}</tbody>
+      </table></div>}
+      {issueList(result.temporaryWorksAndLifts.issues)}
+      <p className="industry-note">Hook load is the load plus rigging plus hook block, added in exact grams. Capacity is read from the chart at the first radius at or beyond the planned radius, never interpolated, so it errs towards the lower figure. A hook load equal to the capacity is within it. This compares the figures you typed; it is not a lift plan or an engineering check.</p>
+    </div>}
+
+    {!result.rfiRegister && !result.submittalRegister && !result.inspectionTestPlan && !result.asBuiltMarkup && !result.deliveryReceiving && !result.crewTimesheets && !result.siteSafety && !result.progressClaims && !result.temporaryWorksAndLifts && <p className="industry-note">Nothing entered yet. Fill in a row above and press Calculate construction draft.</p>}
   </section>;
 }

@@ -3,6 +3,7 @@ import { checkRfiRegister } from "./rfiRegister.ts";
 import { checkAsBuiltMarkup } from "./asBuiltMarkup.ts";
 import { checkSiteSafety } from "./permitsAndObservations.ts";
 import { summariseProgressClaims } from "./progressClaims.ts";
+import { checkTemporaryWorksAndLifts } from "./temporaryWorksAndLifts.ts";
 import { summariseTimesheets } from "./crewTimesheets.ts";
 import { checkDeliveryReceiving } from "./deliveryReceiving.ts";
 import { checkInspectionTestPlan } from "./inspectionTestPlan.ts";
@@ -65,6 +66,11 @@ const claimItemForm = z.object({ itemCode: text, unit: text, contractQty: text, 
 const claimForm = z.object({ claimNumber: text, periodEnd: text }).strict();
 const claimLineForm = z.object({ claimNumber: text, itemCode: text, cumulativeQty: text }).strict();
 
+const twItemForm = z.object({ itemId: text, description: text, designedBy: text, checkedBy: text, approvedBy: text, approvedOn: text, inUseFrom: text }).strict();
+const twCraneForm = z.object({ craneId: text }).strict();
+const twChartForm = z.object({ craneId: text, radiusM: text, capacityKg: text }).strict();
+const twLiftForm = z.object({ liftId: text, craneId: text, radiusM: text, loadKg: text, riggingKg: text, hookBlockKg: text }).strict();
+
 export const constructionFormSchema = z.object({
   asOf: text,
   currentRevisions: z.array(drawingForm).max(2000),
@@ -74,6 +80,10 @@ export const constructionFormSchema = z.object({
   submittals: z.array(submittalForm).max(2000).default([]),
   submissions: z.array(submissionForm).max(10000).default([]),
   reviews: z.array(reviewForm).max(50000).default([]),
+  twItems: z.array(twItemForm).max(5000).default([]),
+  twCranes: z.array(twCraneForm).max(500).default([]),
+  twChart: z.array(twChartForm).max(20000).default([]),
+  twLifts: z.array(twLiftForm).max(20000).default([]),
   claimItems: z.array(claimItemForm).max(5000).default([]),
   claims: z.array(claimForm).max(1000).default([]),
   claimLines: z.array(claimLineForm).max(100000).default([]),
@@ -124,6 +134,10 @@ export const createEmptyConstructionSafetyObservation = (): ConstructionForm["sa
 export const createEmptyConstructionClaimItem = (): ConstructionForm["claimItems"][number] => ({ itemCode: "", unit: "", contractQty: "", rate: "" });
 export const createEmptyConstructionClaim = (): ConstructionForm["claims"][number] => ({ claimNumber: "", periodEnd: "" });
 export const createEmptyConstructionClaimLine = (): ConstructionForm["claimLines"][number] => ({ claimNumber: "", itemCode: "", cumulativeQty: "" });
+export const createEmptyConstructionTwItem = (): ConstructionForm["twItems"][number] => ({ itemId: "", description: "", designedBy: "", checkedBy: "", approvedBy: "", approvedOn: "", inUseFrom: "" });
+export const createEmptyConstructionTwCrane = (): ConstructionForm["twCranes"][number] => ({ craneId: "" });
+export const createEmptyConstructionTwChartPoint = (): ConstructionForm["twChart"][number] => ({ craneId: "", radiusM: "", capacityKg: "" });
+export const createEmptyConstructionTwLift = (): ConstructionForm["twLifts"][number] => ({ liftId: "", craneId: "", radiusM: "", loadKg: "", riggingKg: "", hookBlockKg: "" });
 export const createEmptyConstructionForm = (): ConstructionForm => ({
   asOf: "",
   currentRevisions: [],
@@ -132,6 +146,10 @@ export const createEmptyConstructionForm = (): ConstructionForm => ({
   submittals: [],
   submissions: [],
   reviews: [],
+  twItems: [],
+  twCranes: [],
+  twChart: [],
+  twLifts: [],
   claimItems: [],
   claims: [],
   claimLines: [],
@@ -248,6 +266,7 @@ export type ConstructionFormResult = {
   crewTimesheets: ReturnType<typeof summariseTimesheets> | null;
   siteSafety: ReturnType<typeof checkSiteSafety> | null;
   progressClaims: ReturnType<typeof summariseProgressClaims> | null;
+  temporaryWorksAndLifts: ReturnType<typeof checkTemporaryWorksAndLifts> | null;
 };
 
 /** Run every check the user has entered inputs for. A worksheet with nothing entered reports nothing rather
@@ -577,7 +596,60 @@ export function calculateConstructionForm(form: unknown): ConstructionFormResult
       })),
     });
   };
-  return { rfiRegister: rfiRegister(), submittalRegister: submittalRegister(), inspectionTestPlan: inspectionTestPlan(), asBuiltMarkup: asBuiltMarkup(), deliveryReceiving: deliveryReceiving(), crewTimesheets: crewTimesheets(), siteSafety: siteSafety(), progressClaims: progressClaims() };
+  const twItemRows = parsed.twItems.filter((entry) => !rowIsBlank([entry.itemId, entry.description, entry.designedBy, entry.checkedBy, entry.approvedBy, entry.approvedOn, entry.inUseFrom]));
+  const twCraneRows = parsed.twCranes.filter((entry) => !rowIsBlank([entry.craneId]));
+  const twChartRows = parsed.twChart.filter((entry) => !rowIsBlank([entry.craneId, entry.radiusM, entry.capacityKg]));
+  const twLiftRows = parsed.twLifts.filter((entry) => !rowIsBlank([entry.liftId, entry.craneId, entry.radiusM, entry.loadKg, entry.riggingKg, entry.hookBlockKg]));
+  const temporaryWorksAndLifts = (): ReturnType<typeof checkTemporaryWorksAndLifts> | null => {
+    if (twItemRows.length === 0 && twCraneRows.length === 0 && twChartRows.length === 0 && twLiftRows.length === 0) return null;
+    const craneIds = twCraneRows.map((entry, index) => requiredText(entry.craneId, `Crane ${index + 1} id`));
+    craneIds.forEach((id, index) => { if (craneIds.indexOf(id) !== index) throw Error(`Crane ${index + 1}: ${id} is listed more than once.`); });
+    twChartRows.forEach((entry, index) => {
+      const id = entry.craneId.trim();
+      if (id === "") throw Error(`Chart point ${index + 1} crane: enter the identifier.`);
+      if (!craneIds.includes(id)) throw Error(`Chart point ${index + 1} crane: ${id} is not in the list of cranes.`);
+    });
+    return checkTemporaryWorksAndLifts({
+      temporaryWorks: twItemRows.map((entry, index) => {
+        const label = `Temporary works item ${index + 1}`;
+        const checkedBy = entry.checkedBy.trim();
+        const approvedBy = entry.approvedBy.trim();
+        const approvedOn = optionalDateFrom(entry.approvedOn, `${label} approval date`);
+        return {
+          itemId: requiredText(entry.itemId, `${label} id`),
+          description: requiredText(entry.description, `${label} description`),
+          designedBy: requiredText(entry.designedBy, `${label} designed by`),
+          ...(checkedBy === "" ? {} : { checkedBy }),
+          ...(approvedBy === "" ? {} : { approvedBy }),
+          ...(approvedOn === undefined ? {} : { approvedOn }),
+          inUseFrom: dateFrom(entry.inUseFrom, `${label} first use date`),
+        };
+      }),
+      cranes: twCraneRows.map((entry, index) => {
+        const points = twChartRows.filter((point) => point.craneId.trim() === craneIds[index]);
+        if (points.length === 0) throw Error(`Crane ${index + 1}: add at least one load chart point for ${craneIds[index]}.`);
+        return {
+          craneId: craneIds[index],
+          chart: points.map((point) => {
+            const n = twChartRows.indexOf(point) + 1;
+            return { radiusM: quantityFrom(point.radiusM, `Chart point ${n} radius`, false), capacityKg: quantityFrom(point.capacityKg, `Chart point ${n} capacity`, false) };
+          }),
+        };
+      }),
+      lifts: twLiftRows.map((entry, index) => {
+        const label = `Lift ${index + 1}`;
+        return {
+          liftId: requiredText(entry.liftId, `${label} id`),
+          craneId: requiredText(entry.craneId, `${label} crane`),
+          radiusM: quantityFrom(entry.radiusM, `${label} radius`, false),
+          loadKg: quantityFrom(entry.loadKg, `${label} load`, false),
+          riggingKg: quantityFrom(entry.riggingKg, `${label} rigging mass`, true),
+          hookBlockKg: quantityFrom(entry.hookBlockKg, `${label} hook block mass`, true),
+        };
+      }),
+    });
+  };
+  return { rfiRegister: rfiRegister(), submittalRegister: submittalRegister(), inspectionTestPlan: inspectionTestPlan(), asBuiltMarkup: asBuiltMarkup(), deliveryReceiving: deliveryReceiving(), crewTimesheets: crewTimesheets(), siteSafety: siteSafety(), progressClaims: progressClaims(), temporaryWorksAndLifts: temporaryWorksAndLifts() };
 }
 
 /** The same calculation for a screen: never throws, and turns a schema refusal into one plain sentence. */

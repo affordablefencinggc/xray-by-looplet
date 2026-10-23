@@ -89,3 +89,19 @@ test("non-positive figures, negative rigging, empty charts, impossible dates and
   checkTemporaryWorksAndLifts(given);
   assert.equal(JSON.stringify(given), snapshot);
 });
+
+test("a hook load made of decimal kilograms that adds up to the capacity is within it, with no floating-point drift", () => {
+  // 1000.1 + 0.2 + 0.1 is 1000.4000000000001 in floating point, which would read as over a 1000.4 kg capacity.
+  const smallCrane = crane({ chart: [{ radiusM: 20, capacityKg: 1000.4 }] });
+  const equal = checkTemporaryWorksAndLifts(input({ cranes: [smallCrane], lifts: [lift({ loadKg: 1000.1, riggingKg: 0.2, hookBlockKg: 0.1 })] }));
+  assert.deepEqual(equal.issues, []);
+  assert.equal(equal.lifts[0].withinCapacity, true);
+  assert.equal(equal.lifts[0].hookLoadKg, 1000.4);
+  assert.equal(equal.lifts[0].utilisationPercent, 100);
+  // One gram more is over.
+  const over = checkTemporaryWorksAndLifts(input({ cranes: [smallCrane], lifts: [lift({ loadKg: 1000.101, riggingKg: 0.2, hookBlockKg: 0.1 })] }));
+  assert.deepEqual(over.issues.map((issue) => issue.kind), ["lift-over-capacity"]);
+  // More than three decimals of a kilogram is refused rather than rounded.
+  assert.throws(() => checkTemporaryWorksAndLifts(input({ lifts: [lift({ loadKg: 1000.1234 })] })));
+  assert.throws(() => checkTemporaryWorksAndLifts(input({ cranes: [crane({ chart: [{ radiusM: 20, capacityKg: 4000.0001 }] })] })));
+});
