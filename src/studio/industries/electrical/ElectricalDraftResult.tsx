@@ -108,6 +108,25 @@ export function ElectricalDraftResult({ result }: { result: ElectricalFormResult
       <p className="industry-note">The DC to AC ratio is shown, not judged. This compares your figures with each other. It is not a design or a yield estimate. Not included: {result.energySystem.exclusions.join(", ")}.</p>
     </div>}
 
-    {!result.voltageDrop && !result.loadSchedule && !result.boardSchedule && !result.lighting && !result.protection && !result.earthing && !result.testHandover && !result.energySystem && <p className="industry-note">Nothing entered yet. Fill in a row above and press Calculate electrical draft.</p>}
+    {result.containment && <div data-electrical-section="containment">
+      <h3>Containment routes and cable lengths</h3>
+      <div className="industry-table-wrap"><table>
+        <caption>Length of each containment route</caption>
+        <thead><tr><th>Route</th><th>Segments (m)</th><th>Allowance (m)</th><th>Route length (m)</th><th>Circuits</th></tr></thead>
+        <tbody>{result.containment.routes.map((route) => <tr key={route.routeId}>
+          <td>{route.routeId}</td><td>{Number(route.segmentsM.toFixed(3))}</td><td>{Number(route.allowanceM.toFixed(3))}</td><td>{Number(route.lengthM.toFixed(3))}</td><td>{route.circuitIds.join(", ")}</td>
+        </tr>)}</tbody>
+      </table></div>
+      <div className="industry-table-wrap"><table>
+        <caption>Cable length for each circuit</caption>
+        <thead><tr><th>Circuit</th><th>Routes</th><th>Cable length (m)</th><th>Order length (m)</th></tr></thead>
+        <tbody>{result.containment.circuits.map((circuit) => <tr key={circuit.circuitId}>
+          <td>{circuit.circuitId}</td><td>{circuit.routeIds.join(", ")}</td><td>{Number(circuit.routeLengthM.toFixed(3))}</td><td>{circuit.orderLengthM}</td>
+        </tr>)}</tbody>
+      </table></div>
+      <p className="industry-note">A circuit on several routes travels them in series, so its length is the sum. Order length rounds up to a whole metre. An allowance is only what you entered: a route with none has zero allowance. Not included: {result.containment.exclusions.join(", ")}.</p>
+    </div>}
+
+    {!result.voltageDrop && !result.loadSchedule && !result.boardSchedule && !result.lighting && !result.protection && !result.earthing && !result.testHandover && !result.energySystem && !result.containment && <p className="industry-note">Nothing entered yet. Fill in a row above and press Calculate electrical draft.</p>}
   </section>;
 }

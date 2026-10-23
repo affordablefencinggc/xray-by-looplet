@@ -1,12 +1,12 @@
 {
   "schema": "xray.electrical.worksheet/v1",
   "baseUrl": "http://127.0.0.1:8080/",
-  "startedAt": "2026-10-22T11:57:41.479Z",
+  "startedAt": "2026-10-23T19:42:57.919Z",
   "host": "Daniels",
   "node": "v24.19.0",
   "source": {
-    "commit": "cfe2b57e1b717c737285790ad4f467e0a6b7cb4d",
-    "srcChanges": "M src/studio/industries/IndustryDraftWorkbench.tsx\n M src/studio/industries/electrical/ElectricalDraftPanel.tsx\n M src/studio/industries/electrical/ElectricalDraftResult.tsx\n M src/studio/industries/electrical/electricalForm.test.ts\n M src/studio/industries/electrical/electricalForm.ts\n M src/studio/industries/electrical/electricalIssueText.test.ts\n M src/studio/industries/electrical/electricalIssueText.ts\n?? src/studio/industries/electrical/electricalEnergyForm.test.ts"
+    "commit": "a1647ec119e327fd209bcce0208111defd17c35e",
+    "srcChanges": "M src/studio/industries/electrical/ElectricalDraftPanel.tsx\n M src/studio/industries/electrical/ElectricalDraftResult.tsx\n M src/studio/industries/electrical/electricalForm.test.ts\n M src/studio/industries/electrical/electricalForm.ts"
   },
   "input": "Playwright locator clicks, which dispatch trusted mouse events at the control's position; no touch or tap events; an isolated on-disk persistent profile in installed Chrome.",
   "runs": [
@@ -21,7 +21,7 @@
           "id": "worksheet-opens",
           "pass": true,
           "worksheet": "electrical",
-          "summary": "Industry worksheets Roofing, duct material, quantity classification, residential building stages, plumbing and electrical"
+          "summary": "Industry worksheets Roofing, duct material, quantity classification, residential building stages, plumbing, electrical and structural"
         },
         {
           "id": "no-result-before-calculating",
@@ -77,6 +77,13 @@
           "ratio": "1.12 shown not judged",
           "battery": "12.15 kWh usable",
           "chargers": "7.4 kW load above the 6 kW supply"
+        },
+        {
+          "id": "containment-series-lengths-round-up",
+          "pass": true,
+          "r1": "15.5 m + 2 m allowance = 17.5 m",
+          "c1": "17.5 + 5 = 22.5 m, order 23 m",
+          "c2": "17.5 m, order 18 m"
         },
         {
           "id": "result-disappears-on-edit",
@@ -119,14 +126,26 @@
           "height": 800
         },
         {
+          "file": "runs/desktop-1280x800/03h-containment.png",
+          "label": "containment routes: segment and allowance totals, a circuit in series over two routes, order length rounded up",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 123685,
+          "sha256": "845f3dac33e32d2016f4943fdc6f69b15aaea50c161b0f4f28ee4cfb141e0cd8",
+          "width": 1280,
+          "height": 800
+        },
+        {
           "file": "runs/desktop-1280x800/03g-energy.png",
           "label": "solar, battery and charging: a string over the inverter voltage limit, usable battery energy, and charger load above the supply",
           "viewport": {
             "width": 1280,
             "height": 800
           },
-          "bytes": 135459,
-          "sha256": "6f3fe0071387f39eacbfbf0c5b48294d66529ccdc0234cd00e7f437ceb64ae20",
+          "bytes": 134090,
+          "sha256": "5bd4074abb59854258af35f85b8e4ec4a5b8f8f747236d72715d1c6a447bd82a",
           "width": 1280,
           "height": 800
         },
@@ -137,8 +156,8 @@
             "width": 1280,
             "height": 800
           },
-          "bytes": 147415,
-          "sha256": "afe68b17e50ab0100c2d5be9038f36486699765de501f85c11a548f307dd8de9",
+          "bytes": 152026,
+          "sha256": "ddacbbddc758603d04157240e6ac417d55d6413c0c00eaf4c0bdb4cf833d12c4",
           "width": 1280,
           "height": 800
         },
@@ -161,8 +180,8 @@
             "width": 1280,
             "height": 800
           },
-          "bytes": 164849,
-          "sha256": "9e034b645809551c5799faea215ca371303900f2f73e65a7a2fe05b4a99cae7e",
+          "bytes": 164975,
+          "sha256": "3a4b27935ca4b9fd7c66e9bddbba28f60a57dbebced520ed25478a3e95dcb395",
           "width": 1280,
           "height": 800
         },
@@ -173,8 +192,8 @@
             "width": 1280,
             "height": 800
           },
-          "bytes": 152096,
-          "sha256": "0c034272ade81d852191d1db8b2bd0a5dc278166b1d312cd4f90778dbf2340ce",
+          "bytes": 152099,
+          "sha256": "ddc4d57bb4fbdce98d6c798ef2b42019daaf89176f109a065a2e907fb00087e5",
           "width": 1280,
           "height": 800
         },
@@ -185,8 +204,8 @@
             "width": 1280,
             "height": 800
           },
-          "bytes": 133188,
-          "sha256": "dc24b1f65fca7947d53895652bf9731f5117d19e6d682f23c608c9f0a903dde6",
+          "bytes": 133257,
+          "sha256": "46b2b8344cfc3fa1bf8f5310bd8163a85e4c4eedf03ded91df227a9612c35cfd",
           "width": 1280,
           "height": 800
         },
@@ -197,8 +216,8 @@
             "width": 1280,
             "height": 800
           },
-          "bytes": 139681,
-          "sha256": "b3a8c0e33e8eda1cc01bbb7eaffaa00461c436756eb3b69f406ab030de436bb8",
+          "bytes": 139787,
+          "sha256": "a13b10c302ae95876990f12da6a56f1e15c49b3298ff1f5b0b2ba3109d232be7",
           "width": 1280,
           "height": 800
         },
@@ -209,8 +228,8 @@
             "width": 1280,
             "height": 800
           },
-          "bytes": 115072,
-          "sha256": "da23586d8e315d394fc75a630dbbec8d0c3c9bb02efa131ba159dc366d0363bd",
+          "bytes": 109081,
+          "sha256": "30552433ab19014c1129a67bebb25cc965205fec944b1fd8c834d24116ee4ada",
           "width": 1280,
           "height": 800
         },
@@ -239,7 +258,7 @@
           "id": "worksheet-opens",
           "pass": true,
           "worksheet": "electrical",
-          "summary": "Industry worksheets Roofing, duct material, quantity classification, residential building stages, plumbing and electrical"
+          "summary": "Industry worksheets Roofing, duct material, quantity classification, residential building stages, plumbing, electrical and structural"
         },
         {
           "id": "no-result-before-calculating",
@@ -297,6 +316,13 @@
           "chargers": "7.4 kW load above the 6 kW supply"
         },
         {
+          "id": "containment-series-lengths-round-up",
+          "pass": true,
+          "r1": "15.5 m + 2 m allowance = 17.5 m",
+          "c1": "17.5 + 5 = 22.5 m, order 23 m",
+          "c2": "17.5 m, order 18 m"
+        },
+        {
           "id": "result-disappears-on-edit",
           "pass": true
         },
@@ -337,14 +363,26 @@
           "height": 1112
         },
         {
+          "file": "runs/tablet-834x1112/03h-containment.png",
+          "label": "containment routes: segment and allowance totals, a circuit in series over two routes, order length rounded up",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 97545,
+          "sha256": "ccb253356542e0f2efd7eaa476dc2b635ba48f717bed3868470a3935f0bcd813",
+          "width": 834,
+          "height": 1112
+        },
+        {
           "file": "runs/tablet-834x1112/03g-energy.png",
           "label": "solar, battery and charging: a string over the inverter voltage limit, usable battery energy, and charger load above the supply",
           "viewport": {
             "width": 834,
             "height": 1112
           },
-          "bytes": 114601,
-          "sha256": "cf4d91ed3999fca11274fa4ac6e54eb63cf5a7c6a0afc9fa724fca7bf1731448",
+          "bytes": 113105,
+          "sha256": "6b1d3c4086b0e11a9b6ddd49809d499e771d5e74697c9a8993e3f2f0c89efd4e",
           "width": 834,
           "height": 1112
         },
@@ -355,8 +393,8 @@
             "width": 834,
             "height": 1112
           },
-          "bytes": 119080,
-          "sha256": "710cb17bc789544b909ccfc256b974838185f09932647037805e0a7ccbcae3e0",
+          "bytes": 117766,
+          "sha256": "025e77a005f53acb783a0316165d13bef09a1d8bea42b41fb58b681275f233c1",
           "width": 834,
           "height": 1112
         },
@@ -367,8 +405,8 @@
             "width": 834,
             "height": 1112
           },
-          "bytes": 135345,
-          "sha256": "800e7cfd0cc8dcc268600bfa9eccea85fe0ba32f527cab17053e47087f44e9dd",
+          "bytes": 129946,
+          "sha256": "6b6b664678a59ce9099bf1b806618313f740be7cb9d56c60bcf7dcc9580c732c",
           "width": 834,
           "height": 1112
         },
@@ -379,8 +417,8 @@
             "width": 834,
             "height": 1112
           },
-          "bytes": 143155,
-          "sha256": "ece4a6483fdb338d82dde94f7e4ce4c9d166a4c54876920b541db5efdfc682ee",
+          "bytes": 142967,
+          "sha256": "4e99a476b81fbb90629ee86a2197f05ebfd389319e1fcd9ddc2b6880f0a2a23f",
           "width": 834,
           "height": 1112
         },
@@ -391,8 +429,8 @@
             "width": 834,
             "height": 1112
           },
-          "bytes": 140017,
-          "sha256": "9f29917e7a8f9e5027882721043fd70a34b5cb1caae8c619ddf11de8180cb296",
+          "bytes": 140012,
+          "sha256": "cbd6f3b074121b9349e9b5e9f287ebcc286f33a49d1c6694d091d3b293b129e4",
           "width": 834,
           "height": 1112
         },
@@ -403,8 +441,8 @@
             "width": 834,
             "height": 1112
           },
-          "bytes": 99044,
-          "sha256": "45e2440fb6e6272315d5edc64ec93c4308f80524680fb5ca8cfa9d1bdf27b125",
+          "bytes": 99046,
+          "sha256": "1dbab1e7dba37ffbc18143640e450a6ba32651a70a72ce06db31119f350da2eb",
           "width": 834,
           "height": 1112
         },
@@ -415,8 +453,8 @@
             "width": 834,
             "height": 1112
           },
-          "bytes": 134194,
-          "sha256": "f1941748476900acfebf0d931c7212ff69cc5663fe73a4ec4ea60e5ab25eeeda",
+          "bytes": 134102,
+          "sha256": "8ba4cba128a340e732fd57d841b034510cbc4cdb48aac0ee8625bbba1bee5ce6",
           "width": 834,
           "height": 1112
         },
@@ -427,8 +465,8 @@
             "width": 834,
             "height": 1112
           },
-          "bytes": 83472,
-          "sha256": "a66e18b62ebf9715a7fc272241a17a84a5eaac9f2a81adc430723952297f7f28",
+          "bytes": 75089,
+          "sha256": "070f9b998fc2d073a16c43df36bc3d06d7370f4c5df513bb724bbedc4e309136",
           "width": 834,
           "height": 1112
         },
@@ -448,6 +486,6 @@
     }
   ],
   "browserErrors": [],
-  "finishedAt": "2026-10-22T11:59:02.917Z",
+  "finishedAt": "2026-10-23T19:44:27.160Z",
   "result": "PASS"
 }

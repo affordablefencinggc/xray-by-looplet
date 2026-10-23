@@ -2,6 +2,7 @@ import { z, ZodError } from "zod";
 import { calculateVoltageDropDraft } from "./voltageDrop.ts";
 import { calculateLoadScheduleDraft } from "./loadSchedule.ts";
 import { checkBoardSchedule } from "./boardSchedule.ts";
+import { calculateContainmentDraft } from "./containmentRoute.ts";
 import { checkLightingDraft } from "./lightingCheck.ts";
 import { checkProtectionDraft } from "./protectionCheck.ts";
 import { checkEarthingDraft } from "./earthingCheck.ts";
@@ -101,6 +102,8 @@ const stringForm = z.object({
 }).strict();
 const batteryForm = z.object({ batteryId: text, nominalCapacityKwh: operandForm, usableFraction: operandForm }).strict();
 const chargerForm = z.object({ chargerId: text, ratedKw: operandForm }).strict();
+const containmentRouteForm = z.object({ routeId: text, circuitIds: text, allowanceM: operandForm }).strict();
+const containmentSegmentForm = z.object({ routeId: text, segmentId: text, lengthM: operandForm }).strict();
 const blankOperand = () => ({ value: "", sourceReference: "" });
 
 // The lighting, protection, earthing, test and energy arrays default to empty so a draft saved before they existed still opens.
@@ -124,6 +127,8 @@ export const electricalFormSchema = z.object({
   energyStrings: z.array(stringForm).max(500).default([]),
   energyBatteries: z.array(batteryForm).max(100).default([]),
   energyChargers: z.array(chargerForm).max(200).default([]),
+  containmentRoutes: z.array(containmentRouteForm).max(500).default([]),
+  containmentSegments: z.array(containmentSegmentForm).max(5000).default([]),
   chargerSupplyKw: operandForm.default(blankOperand),
   chargerSimultaneity: operandForm.default(blankOperand),
   calculated: z.boolean(),
@@ -175,6 +180,8 @@ export const createEmptyElectricalInverter = (): ElectricalInverterForm => ({ in
 export const createEmptyElectricalString = (): ElectricalStringForm => ({ stringId: "", inverterId: "", modulesInSeries: "", modulePowerW: emptyOperand(), moduleVocAtColdestV: emptyOperand() });
 export const createEmptyElectricalBattery = (): ElectricalBatteryForm => ({ batteryId: "", nominalCapacityKwh: emptyOperand(), usableFraction: emptyOperand() });
 export const createEmptyElectricalCharger = (): ElectricalChargerForm => ({ chargerId: "", ratedKw: emptyOperand() });
+export const createEmptyElectricalContainmentRoute = (): ElectricalForm["containmentRoutes"][number] => ({ routeId: "", circuitIds: "", allowanceM: emptyOperand() });
+export const createEmptyElectricalContainmentSegment = (): ElectricalForm["containmentSegments"][number] => ({ routeId: "", segmentId: "", lengthM: emptyOperand() });
 export const createEmptyElectricalForm = (): ElectricalForm => ({
   voltageRuns: [createEmptyElectricalVoltageRun()],
   loads: [],
@@ -195,6 +202,8 @@ export const createEmptyElectricalForm = (): ElectricalForm => ({
   energyStrings: [],
   energyBatteries: [],
   energyChargers: [],
+  containmentRoutes: [],
+  containmentSegments: [],
   chargerSupplyKw: emptyOperand(),
   chargerSimultaneity: emptyOperand(),
   calculated: false,
@@ -331,6 +340,7 @@ export type ElectricalFormResult = {
   earthing: ReturnType<typeof checkEarthingDraft> | null;
   testHandover: ReturnType<typeof checkTestHandover> | null;
   energySystem: ReturnType<typeof checkEnergySystemDraft> | null;
+  containment: ReturnType<typeof calculateContainmentDraft> | null;
 };
 
 /** Run every calculation the user has entered inputs for. A section with no entries is not calculated
@@ -349,6 +359,37 @@ export function calculateElectricalForm(form: unknown): ElectricalFormResult {
   const testRequirements = parsed.testRequirements.filter((entry) => !rowIsBlank([entry.circuitId, entry.testType, entry.limit, entry.unit]));
   const testResults = parsed.testResults.filter((entry) => !rowIsBlank([entry.resultId, entry.circuitId, entry.testType, entry.measured, entry.unit, entry.testedOn, entry.testedBy, entry.instrumentId]));
   const testInstruments = parsed.testInstruments.filter((entry) => !rowIsBlank([entry.instrumentId, entry.calibrationDueOn]));
+  const routeRows = parsed.containmentRoutes.filter((entry) => !rowIsBlank([entry.routeId, entry.circuitIds, entry.allowanceM]));
+  const segmentRows = parsed.containmentSegments.filter((entry) => !rowIsBlank([entry.routeId, entry.segmentId, entry.lengthM]));
+  const containment = (): ReturnType<typeof calculateContainmentDraft> | null => {
+    if (routeRows.length === 0 && segmentRows.length === 0) return null;
+    if (routeRows.length === 0) throw Error("Containment: enter at least one route before listing segments.");
+    const routeIds = routeRows.map((entry, index) => requiredText(entry.routeId, `Route ${index + 1} id`));
+    routeIds.forEach((id, index) => { if (routeIds.indexOf(id) !== index) throw Error(`Route ${index + 1}: ${id} is listed more than once.`); });
+    segmentRows.forEach((entry, index) => {
+      const id = entry.routeId.trim();
+      if (id === "") throw Error(`Segment ${index + 1} route: enter the identifier.`);
+      if (!routeIds.includes(id)) throw Error(`Segment ${index + 1} route: ${id} is not in the list of routes.`);
+    });
+    return calculateContainmentDraft({
+      routes: routeRows.map((entry, index) => {
+        const circuitIds = entry.circuitIds.split(",").map((id) => id.trim()).filter((id) => id !== "");
+        if (circuitIds.length === 0) throw Error(`Route ${index + 1} circuits: enter at least one circuit, separated by commas.`);
+        circuitIds.forEach((id, i) => { if (circuitIds.indexOf(id) !== i) throw Error(`Route ${index + 1} circuits: ${id} is listed more than once.`); });
+        const segments = segmentRows.filter((segment) => segment.routeId.trim() === routeIds[index]);
+        if (segments.length === 0) throw Error(`Route ${index + 1}: add at least one segment for ${routeIds[index]}.`);
+        const segmentIds = segments.map((segment, i) => requiredText(segment.segmentId, `Segment ${segmentRows.indexOf(segment) + 1} id`));
+        segmentIds.forEach((id, i) => { if (segmentIds.indexOf(id) !== i) throw Error(`Route ${index + 1}: segment ${id} is listed more than once.`); });
+        const allowance = optionalOperandFrom(entry.allowanceM, `Route ${index + 1} allowance`);
+        return {
+          routeId: routeIds[index],
+          circuitIds,
+          segments: segments.map((segment) => ({ segmentId: segment.segmentId.trim(), lengthM: operandFrom(segment.lengthM, `Segment ${segmentRows.indexOf(segment) + 1} length`) })),
+          ...(allowance === undefined ? {} : { allowanceM: allowance }),
+        };
+      }),
+    });
+  };
   const testHandover = (): ReturnType<typeof checkTestHandover> | null => {
     if (testRequirements.length === 0 && testResults.length === 0 && testInstruments.length === 0) return null;
     if (testRequirements.length === 0) throw Error("Test records: enter at least one required test before listing results or instruments.");
@@ -527,6 +568,7 @@ export function calculateElectricalForm(form: unknown): ElectricalFormResult {
     earthing: earthing(),
     testHandover: testHandover(),
     energySystem: energySystem(),
+    containment: containment(),
   };
 }
 

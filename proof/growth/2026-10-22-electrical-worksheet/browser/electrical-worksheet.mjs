@@ -232,6 +232,25 @@ async function runOne(spec) {
   }
   await operand(form, "Supply available to the chargers (kW, optional)", "6", "QA synthetic supply study");
   await operand(form, "Share of charger rating running at once (0 to 1, optional)", "0.5", "QA synthetic design basis");
+  // 10. Containment: R1 carries C1 and C2 with a 2 m allowance over 12.4 m + 3.1 m = 17.5 m; R2 carries C1 over 5 m with no
+  //     allowance. C1 travels both in series (22.5 m, order 23 m); C2 is 17.5 m (order 18 m).
+  const addRoute = async (index, id, circuits, allowance) => {
+    const route = await addRow("Add route", `Route ${index}`);
+    await fill(route.getByLabel("Route", { exact: true }), id);
+    await fill(route.getByLabel("Route circuits", { exact: true }), circuits);
+    if (allowance) await operand(route, "Route allowance (m, optional)", allowance, "QA synthetic allowance note");
+  };
+  await addRoute(1, "R1", "C1, C2", "2");
+  await addRoute(2, "R2", "C1", "");
+  const addSegment = async (index, routeId, id, length) => {
+    const segment = await addRow("Add segment", `Segment ${index}`);
+    await fill(segment.getByLabel("Segment route", { exact: true }), routeId);
+    await fill(segment.getByLabel("Segment", { exact: true }), id);
+    await operand(segment, "Segment length (m)", length, "QA synthetic route drawing");
+  };
+  await addSegment(1, "R1", "S1", "12.4");
+  await addSegment(2, "R1", "S2", "3.1");
+  await addSegment(3, "R2", "S1", "5");
   await shot("02-filled-worksheet.png", "the first voltage drop run with its values and source references entered, not yet calculated", run1);
 
   await calculate();
@@ -289,6 +308,14 @@ async function runOne(spec) {
   assert.match(en, /shown, not judged/, `energy says the ratio is not judged in: ${en}`);
   assert.ok(!/string-voltage-above|charger-load-above|\{/.test(en), "no raw issue kind or JSON in the energy result");
   check("energy-system-disagreements-in-words", { string: "630 V above the 600 V limit", ratio: "1.12 shown not judged", battery: "12.15 kWh usable", chargers: "7.4 kW load above the 6 kW supply" });
+  const ct = await sectionText("containment");
+  assert.match(ct, /R1 15\.5 2 17\.5 C1, C2/, `R1 route row in: ${ct}`);
+  assert.match(ct, /R2 5 0 5 C1/, `R2 route row (no allowance is zero) in: ${ct}`);
+  assert.match(ct, /C1 R1, R2 22\.5 23/, `C1 in series over both routes in: ${ct}`);
+  assert.match(ct, /C2 R1 17\.5 18/, `C2 circuit row in: ${ct}`);
+  assert.ok(!/\{|undefined|NaN/.test(ct), "no raw JSON or undefined in the containment result");
+  check("containment-series-lengths-round-up", { r1: "15.5 m + 2 m allowance = 17.5 m", c1: "17.5 + 5 = 22.5 m, order 23 m", c2: "17.5 m, order 18 m" });
+  await shot("03h-containment.png", "containment routes: segment and allowance totals, a circuit in series over two routes, order length rounded up", form.locator("[data-electrical-section=\"containment\"]"));
   await shot("03g-energy.png", "solar, battery and charging: a string over the inverter voltage limit, usable battery energy, and charger load above the supply", form.locator("[data-electrical-section=\"energy-system\"]"));
   await shot("03f-handover.png","test records: the handover is not complete, with each reason in a sentence", form.locator("[data-electrical-section=\"test-handover\"]"));
   await shot("03e-earthing.png","earthing: a conductor below the minimum, an electrode above its limit, and bond names that do not match, in sentences", form.locator("[data-electrical-section=\"earthing\"]"));
@@ -337,6 +364,8 @@ async function runOne(spec) {
   assert.equal(await section("Instrument 1").getByLabel("Calibration due (YYYY-MM-DD)", { exact: true }).inputValue(), "2026-10-19");
   assert.equal(await section("String 1").getByLabel("Modules in series", { exact: true }).inputValue(), "14");
   assert.equal(await form.getByLabel("Share of charger rating running at once (0 to 1, optional)", { exact: true }).inputValue(), "0.5");
+  assert.equal(await section("Route 1").getByLabel("Route circuits", { exact: true }).inputValue(), "C1, C2");
+  assert.equal(await section("Segment 2").getByLabel("Segment length (m)", { exact: true }).inputValue(), "3.1");
   check("draft-survives-reload", { restored: "circuits, route lengths, the blank diversity factor, ways, the fixture type, the room with a blank utilisation factor" });
   await shot("05-after-reload.png", "the same worksheet after a reload", form);
   await context.close();

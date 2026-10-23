@@ -4,6 +4,8 @@ import { ELECTRICAL_SCOPE_RULE } from "./electricalPolicy.ts";
 import { ElectricalDraftResult } from "./ElectricalDraftResult.tsx";
 import {
   createEmptyElectricalAssignment,
+  createEmptyElectricalContainmentRoute,
+  createEmptyElectricalContainmentSegment,
   createEmptyElectricalBoard,
   createEmptyElectricalFixtureType,
   createEmptyElectricalBond,
@@ -283,6 +285,31 @@ export function ElectricalDraftPanel({ value, onChange, disabled }: IndustryDraf
       <div className="industry-actions"><button type="button" disabled={value.energyChargers.length >= 200} onClick={() => change({ ...value, energyChargers: [...value.energyChargers, createEmptyElectricalCharger()] })}>Add EV charger</button></div>
       {operandFields("chg-supply", "Supply available to the chargers (kW, optional)", value.chargerSupplyKw, next => change({ ...value, chargerSupplyKw: next }))}
       {operandFields("chg-simul", "Share of charger rating running at once (0 to 1, optional)", value.chargerSimultaneity, next => change({ ...value, chargerSimultaneity: next }))}
+    </fieldset>
+
+    <fieldset disabled={disabled}>
+      <legend>Containment routes</legend>
+      <p className="industry-note">List each containment route with the circuits it carries (separated by commas), then each straight segment of that route with its length. A circuit on several routes travels them in series. The allowance for terminations and slack is yours: leave it blank for none.</p>
+      {value.containmentRoutes.map((entry, index) => <fieldset key={index}>
+        <legend>Route {index + 1}</legend>
+        <div className="industry-fields">
+          {textField(`cr-${index}-id`, "Route", entry.routeId, next => change({ ...value, containmentRoutes: value.containmentRoutes.map((row, i) => i === index ? { ...row, routeId: next } : row) }))}
+          {textField(`cr-${index}-circuits`, "Route circuits", entry.circuitIds, next => change({ ...value, containmentRoutes: value.containmentRoutes.map((row, i) => i === index ? { ...row, circuitIds: next } : row) }))}
+        </div>
+        {operandFields(`cr-${index}-allow`, "Route allowance (m, optional)", entry.allowanceM, next => change({ ...value, containmentRoutes: value.containmentRoutes.map((row, i) => i === index ? { ...row, allowanceM: next } : row) }))}
+        <button type="button" onClick={() => change({ ...value, containmentRoutes: value.containmentRoutes.filter((_, i) => i !== index) })}>Remove route {index + 1}</button>
+      </fieldset>)}
+      <div className="industry-actions"><button type="button" disabled={value.containmentRoutes.length >= 500} onClick={() => change({ ...value, containmentRoutes: [...value.containmentRoutes, createEmptyElectricalContainmentRoute()] })}>Add route</button></div>
+      {value.containmentSegments.map((entry, index) => <fieldset key={index}>
+        <legend>Segment {index + 1}</legend>
+        <div className="industry-fields">
+          {textField(`cs-${index}-route`, "Segment route", entry.routeId, next => change({ ...value, containmentSegments: value.containmentSegments.map((row, i) => i === index ? { ...row, routeId: next } : row) }))}
+          {textField(`cs-${index}-id`, "Segment", entry.segmentId, next => change({ ...value, containmentSegments: value.containmentSegments.map((row, i) => i === index ? { ...row, segmentId: next } : row) }))}
+        </div>
+        {operandFields(`cs-${index}-len`, "Segment length (m)", entry.lengthM, next => change({ ...value, containmentSegments: value.containmentSegments.map((row, i) => i === index ? { ...row, lengthM: next } : row) }))}
+        <button type="button" onClick={() => change({ ...value, containmentSegments: value.containmentSegments.filter((_, i) => i !== index) })}>Remove segment {index + 1}</button>
+      </fieldset>)}
+      <div className="industry-actions"><button type="button" disabled={value.containmentSegments.length >= 5000} onClick={() => change({ ...value, containmentSegments: [...value.containmentSegments, createEmptyElectricalContainmentSegment()] })}>Add segment</button></div>
     </fieldset>
 
     <div className="industry-actions"><button type="submit" disabled={disabled}>Calculate electrical draft</button></div>

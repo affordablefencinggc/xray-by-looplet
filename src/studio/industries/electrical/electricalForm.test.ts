@@ -4,6 +4,8 @@ import {
   calculateElectricalForm,
   createEmptyElectricalAssignment,
   createEmptyElectricalBoard,
+  createEmptyElectricalContainmentRoute,
+  createEmptyElectricalContainmentSegment,
   createEmptyElectricalFixtureType,
   createEmptyElectricalRoom,
   createEmptyElectricalBond,
@@ -28,7 +30,7 @@ const form = (over: Partial<ElectricalForm> = {}): ElectricalForm => ({ ...creat
 
 test("an empty worksheet reports nothing at all, not a zero", () => {
   const result = calculateElectricalForm(createEmptyElectricalForm());
-  assert.deepEqual(result, { voltageDrop: null, loadSchedule: null, boardSchedule: null, lighting: null, protection: null, earthing: null, testHandover: null, energySystem: null });
+  assert.deepEqual(result, { voltageDrop: null, loadSchedule: null, boardSchedule: null, lighting: null, protection: null, earthing: null, testHandover: null, energySystem: null, containment: null });
 });
 
 test("a blank row is skipped, a half-filled row is an error naming the row and the field", () => {
@@ -38,7 +40,7 @@ test("a blank row is skipped, a half-filled row is an error naming the row and t
 
 test("blank load, board and way rows are skipped in every section, not reported", () => {
   const blank = form({ loads: [createEmptyElectricalLoad()], boards: [createEmptyElectricalBoard()], assignments: [createEmptyElectricalAssignment()] });
-  assert.deepEqual(calculateElectricalForm(blank), { voltageDrop: null, loadSchedule: null, boardSchedule: null, lighting: null, protection: null, earthing: null, testHandover: null, energySystem: null });
+  assert.deepEqual(calculateElectricalForm(blank), { voltageDrop: null, loadSchedule: null, boardSchedule: null, lighting: null, protection: null, earthing: null, testHandover: null, energySystem: null, containment: null });
   // A row with anything in it is no longer blank, so it is validated.
   assert.throws(() => calculateElectricalForm(form({ loads: [{ ...createEmptyElectricalLoad(), circuitId: "C1" }] })), /Load 1 board: enter the identifier./);
   assert.throws(() => calculateElectricalForm(form({ boards: [{ ...createEmptyElectricalBoard(), boardId: "DB-1" }] })), /Board 1 total ways:/);
@@ -180,7 +182,7 @@ test("a draft saved before the lighting sections existed still opens, with those
   const parsed = electricalFormSchema.parse(old);
   assert.deepEqual(parsed.fixtureTypes, []);
   assert.deepEqual(parsed.rooms, []);
-  assert.deepEqual(calculateElectricalForm(old), { voltageDrop: null, loadSchedule: null, boardSchedule: null, lighting: null, protection: null, earthing: null, testHandover: null, energySystem: null });
+  assert.deepEqual(calculateElectricalForm(old), { voltageDrop: null, loadSchedule: null, boardSchedule: null, lighting: null, protection: null, earthing: null, testHandover: null, energySystem: null, containment: null });
 });
 
 const protCircuit = (over = {}) => ({
@@ -268,4 +270,48 @@ test("bond lists alone are enough to run the earthing section, and a draft from 
   void earthingCircuits; void electrodes; void requiredBonds; void recordedBonds;
   const parsed = electricalFormSchema.parse(old);
   assert.deepEqual([parsed.earthingCircuits, parsed.electrodes, parsed.requiredBonds, parsed.recordedBonds], [[], [], [], []]);
+});
+
+const croute = (over = {}) => ({ ...createEmptyElectricalContainmentRoute(), routeId: "R1", circuitIds: "C1, C2", allowanceM: op("2", "Synthetic allowance note"), ...over });
+const csegment = (over = {}) => ({ ...createEmptyElectricalContainmentSegment(), routeId: "R1", segmentId: "S1", lengthM: op("12.4", "Synthetic route drawing"), ...over });
+
+test("containment totals segments plus the supplied allowance and gives each circuit a cable length rounded up", () => {
+  const result = calculateElectricalForm(form({ containmentRoutes: [croute(), croute({ routeId: "R2", circuitIds: "C1", allowanceM: op("", "") })], containmentSegments: [csegment(), csegment({ segmentId: "S2", lengthM: op("3.1", "Synthetic") }), csegment({ routeId: "R2", segmentId: "S1", lengthM: op("5", "Synthetic") })] }));
+  const containment = result.containment!;
+  assert.equal(containment.routes[0].lengthM, 17.5);
+  assert.equal(containment.routes[1].allowanceM, 0);
+  const c1 = containment.circuits.find((circuit) => circuit.circuitId === "C1")!;
+  assert.equal(c1.routeLengthM, 22.5);
+  assert.equal(c1.orderLengthM, 23);
+  assert.equal(containment.circuits.find((circuit) => circuit.circuitId === "C2")!.orderLengthM, 18);
+});
+
+test("a segment length of 1.005 is read exactly and rounds up", () => {
+  const result = calculateElectricalForm(form({ containmentRoutes: [croute({ circuitIds: "C1", allowanceM: op("", "") })], containmentSegments: [csegment({ lengthM: op("1.005", "Synthetic") })] }));
+  assert.equal(result.containment!.circuits[0].orderLengthM, 2);
+});
+
+test("bad containment values are refused in plain words naming the row and field", () => {
+  const cases: Array<[Partial<ElectricalForm>, RegExp]> = [
+    [{ containmentRoutes: [], containmentSegments: [csegment()] }, /Containment: enter at least one route before listing segments/],
+    [{ containmentRoutes: [croute({ routeId: " " })], containmentSegments: [csegment()] }, /Route 1 id: enter the identifier/],
+    [{ containmentRoutes: [croute(), croute()], containmentSegments: [csegment()] }, /Route 2: R1 is listed more than once/],
+    [{ containmentRoutes: [croute({ circuitIds: "" })], containmentSegments: [csegment()] }, /Route 1 circuits: enter at least one circuit/],
+    [{ containmentRoutes: [croute({ circuitIds: "C1, C1" })], containmentSegments: [csegment()] }, /Route 1 circuits: C1 is listed more than once/],
+    [{ containmentRoutes: [croute()], containmentSegments: [] }, /Route 1: add at least one segment for R1/],
+    [{ containmentRoutes: [croute()], containmentSegments: [csegment({ routeId: "R9" })] }, /Segment 1 route: R9 is not in the list of routes/],
+    [{ containmentRoutes: [croute()], containmentSegments: [csegment(), csegment()] }, /Route 1: segment S1 is listed more than once/],
+    [{ containmentRoutes: [croute()], containmentSegments: [csegment({ lengthM: op("0", "Synthetic") })] }, /Segment 1 length: enter a value greater than zero/],
+    [{ containmentRoutes: [croute()], containmentSegments: [csegment({ lengthM: op("5", "") })] }, /Segment 1 length: enter the source reference/],
+    [{ containmentRoutes: [croute({ allowanceM: op("2", "") })], containmentSegments: [csegment()] }, /Route 1 allowance: enter the source reference/],
+  ];
+  for (const [over, message] of cases) assert.throws(() => calculateElectricalForm(form(over)), message);
+});
+
+test("blank containment rows are skipped and an older saved draft without them still opens", () => {
+  assert.equal(calculateElectricalForm(form({ containmentRoutes: [createEmptyElectricalContainmentRoute()], containmentSegments: [createEmptyElectricalContainmentSegment()] })).containment, null);
+  const { containmentRoutes, containmentSegments, ...old } = createEmptyElectricalForm();
+  void containmentRoutes; void containmentSegments;
+  const parsed = electricalFormSchema.parse(old);
+  assert.deepEqual([parsed.containmentRoutes, parsed.containmentSegments], [[], []]);
 });
