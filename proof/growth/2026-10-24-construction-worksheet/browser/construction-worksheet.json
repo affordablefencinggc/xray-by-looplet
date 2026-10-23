@@ -1,0 +1,231 @@
+{
+  "schema": "xray.construction.worksheet/v1",
+  "baseUrl": "http://127.0.0.1:8080/",
+  "startedAt": "2026-10-23T20:12:59.934Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "8dc33d9500e93a16aeea4bb003a49c259df99d4e",
+    "srcChanges": "M src/studio/industries/IndustryDraftWorkbench.tsx\n M src/studio/industries/draftStorage.ts\n?? src/studio/industries/construction/ConstructionDraftPanel.tsx\n?? src/studio/industries/construction/ConstructionDraftResult.tsx\n?? src/studio/industries/construction/constructionForm.test.ts\n?? src/studio/industries/construction/constructionForm.ts\n?? src/studio/industries/construction/constructionIssueText.test.ts\n?? src/studio/industries/construction/constructionIssueText.ts"
+  },
+  "input": "Playwright locator clicks, which dispatch trusted mouse events at the control's position; no touch or tap events; an isolated on-disk persistent profile in installed Chrome.",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "worksheet-opens",
+          "pass": true,
+          "worksheet": "construction",
+          "summary": "Industry worksheets Roofing, duct material, quantity classification, residential building stages, plumbing, electrical, structural and construction"
+        },
+        {
+          "id": "no-result-before-calculating",
+          "pass": true
+        },
+        {
+          "id": "superseded-and-overdue-in-words",
+          "pass": true,
+          "counts": "1 open, 1 answered, 0 closed",
+          "rfi1": "revision B against current C; 10 days overdue as of the typed date",
+          "rfi2": "no findings"
+        },
+        {
+          "id": "result-disappears-on-edit",
+          "pass": true
+        },
+        {
+          "id": "half-filled-row-refused-in-plain-words",
+          "pass": true,
+          "message": "RFI 3 subject: enter the identifier."
+        },
+        {
+          "id": "impossible-date-refused-in-words",
+          "pass": true,
+          "message": "RFI register as-of date: that is not a real calendar date."
+        },
+        {
+          "id": "draft-survives-reload",
+          "pass": true,
+          "restored": "as-of date, current drawing, both RFIs with their status and response"
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/desktop-1280x800/01-empty-worksheet.png",
+          "label": "the construction worksheet as it opens: nothing entered, no result",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 118460,
+          "sha256": "e84509c9d5492431e686d9049f88d6f14440588ceed64f54f90407b15dd3cf2b",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/02-filled-worksheet.png",
+          "label": "the as-of date, the current drawing and two RFIs entered, not yet calculated",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 111372,
+          "sha256": "8afc0aa9900d045c10cbe35010d80bd0cd5792c904a2b790b5a4ffe14c03fe3c",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/03-result.png",
+          "label": "the RFI register: counts, a question on a superseded revision and an overdue open question, each in a sentence",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 135322,
+          "sha256": "8f9cdf0649a1ada0e21938945948ca59cce894698ff426c936a8be3dfc8abe3a",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/04-plain-error.png",
+          "label": "a half-filled RFI refused with a plain sentence, no result beside it",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 105325,
+          "sha256": "e31bdde8b37c1ccc8a1a22cc196726c06ff8e9cf3458767f514bfbf2ad4cb745",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/05-after-reload.png",
+          "label": "the same worksheet after a reload",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 116616,
+          "sha256": "98ecc7676723ec1f8c14d1e40dfce61499877cc2578acd36c095d2b794244c41",
+          "width": 1280,
+          "height": 800
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "worksheet-opens",
+          "pass": true,
+          "worksheet": "construction",
+          "summary": "Industry worksheets Roofing, duct material, quantity classification, residential building stages, plumbing, electrical, structural and construction"
+        },
+        {
+          "id": "no-result-before-calculating",
+          "pass": true
+        },
+        {
+          "id": "superseded-and-overdue-in-words",
+          "pass": true,
+          "counts": "1 open, 1 answered, 0 closed",
+          "rfi1": "revision B against current C; 10 days overdue as of the typed date",
+          "rfi2": "no findings"
+        },
+        {
+          "id": "result-disappears-on-edit",
+          "pass": true
+        },
+        {
+          "id": "half-filled-row-refused-in-plain-words",
+          "pass": true,
+          "message": "RFI 3 subject: enter the identifier."
+        },
+        {
+          "id": "impossible-date-refused-in-words",
+          "pass": true,
+          "message": "RFI register as-of date: that is not a real calendar date."
+        },
+        {
+          "id": "draft-survives-reload",
+          "pass": true,
+          "restored": "as-of date, current drawing, both RFIs with their status and response"
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/tablet-834x1112/01-empty-worksheet.png",
+          "label": "the construction worksheet as it opens: nothing entered, no result",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 90117,
+          "sha256": "8551f62406c76cbf34c8239c8b37b141e0feef697d0d5e45c866d88974c012a4",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/02-filled-worksheet.png",
+          "label": "the as-of date, the current drawing and two RFIs entered, not yet calculated",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 60414,
+          "sha256": "19ed435911878db227e19d4c242b92919623c56df71b786c227f79e61044ef26",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/03-result.png",
+          "label": "the RFI register: counts, a question on a superseded revision and an overdue open question, each in a sentence",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 108747,
+          "sha256": "c275d0ee0dbea979816affe3cc1a2e6e155760bfd7f6cef72710fc0202c88df7",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/04-plain-error.png",
+          "label": "a half-filled RFI refused with a plain sentence, no result beside it",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 70555,
+          "sha256": "a5f4c69ecd1cacce0a968411ee4a6b55742d2d993552b82c9d2cf2627fea3459",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/05-after-reload.png",
+          "label": "the same worksheet after a reload",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 68288,
+          "sha256": "ebd840c6af48ceb4a62ab0ac2ca1e7b39220c5bd08654a32833b0c0ce08cb9eb",
+          "width": 834,
+          "height": 1112
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "finishedAt": "2026-10-23T20:13:24.537Z",
+  "result": "PASS"
+}

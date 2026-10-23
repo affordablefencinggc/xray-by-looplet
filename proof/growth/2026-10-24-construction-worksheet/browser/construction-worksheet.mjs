@@ -1,0 +1,173 @@
+// Construction worksheet acceptance (RFI register draft screen): the worksheet opens under Estimate >
+// Industry worksheets, takes the current drawing revisions and RFIs, and reports counts and dated findings.
+// What this journey proves: the as-of date is the one typed (nothing reads the clock), a question asked on a
+// superseded revision and an open question past its due date are each reported in a sentence, a half-filled
+// row is refused with a plain sentence, a result disappears the moment an input changes, and the draft
+// survives a reload.
+// Real pointer events (Playwright locator clicks) in installed Chrome with an isolated on-disk profile, at
+// desktop 1280x800 and tablet 834x1112.
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { hostname, tmpdir } from "node:os";
+import { dirname, join, resolve } from "node:path";
+import { chromium } from "playwright";
+
+const browserDir = import.meta.dirname, packageDir = dirname(browserDir), repoRoot = resolve(packageDir, "..", "..", "..");
+const baseUrl = process.argv[2] ?? "http://127.0.0.1:8080/";
+const RUNS = [{ name: "desktop-1280x800", viewport: { width: 1280, height: 800 } }, { name: "tablet-834x1112", viewport: { width: 834, height: 1112 } }];
+const git = (args) => { try { return execFileSync("git", args, { cwd: repoRoot, encoding: "utf8", timeout: 20_000 }).trim(); } catch { return null; } };
+const sha = (v) => createHash("sha256").update(v).digest("hex");
+const evidence = {
+  schema: "xray.construction.worksheet/v1", baseUrl, startedAt: new Date().toISOString(), host: hostname(), node: process.version,
+  source: {
+    commit: git(["rev-parse", "HEAD"]),
+    srcChanges: git(["status", "--porcelain", "--", "src/studio/industries/construction", "src/studio/industries/draftStorage.ts", "src/studio/industries/IndustryDraftWorkbench.tsx"]),
+  },
+  input: "Playwright locator clicks, which dispatch trusted mouse events at the control's position; no touch or tap events; an isolated on-disk persistent profile in installed Chrome.",
+  runs: [], browserErrors: [],
+};
+const pngInfo = (b) => { assert.ok(b.length > 24 && b[0] === 0x89 && b.toString("ascii", 1, 4) === "PNG"); return { width: b.readUInt32BE(16), height: b.readUInt32BE(20) }; };
+
+async function runOne(spec) {
+  const runDir = join(packageDir, "runs", spec.name);
+  mkdirSync(runDir, { recursive: true });
+  const profile = mkdtempSync(join(tmpdir(), "xray-construction-profile-"));
+  const run = { name: spec.name, viewport: spec.viewport, checks: [], screenshots: [] };
+  evidence.runs.push(run);
+  const context = await chromium.launchPersistentContext(profile, {
+    headless: true, channel: "chrome", viewport: spec.viewport, acceptDownloads: true,
+    args: ["--no-first-run", "--no-default-browser-check", "--disable-dev-shm-usage"],
+  });
+  const page = context.pages()[0] ?? await context.newPage();
+  page.setDefaultTimeout(20_000);
+  page.on("console", (m) => { if (m.type() === "error") evidence.browserErrors.push(`console[${spec.name}]: ${m.text()}`); });
+  page.on("pageerror", (e) => evidence.browserErrors.push(`page[${spec.name}]: ${e.message}`));
+  const check = (id, detail) => run.checks.push({ id, pass: true, ...detail });
+  const settle = () => page.locator('.workbench[data-hydration-status="ready"]').waitFor({ timeout: 30_000 });
+  const shot = async (file, label, target, block = "start") => {
+    if (target) { await target.evaluate((e, b) => e.scrollIntoView({ block: b }), block); await page.waitForTimeout(250); }
+    const bytes = await page.screenshot({ path: join(runDir, file) });
+    run.screenshots.push({ file: `runs/${spec.name}/${file}`, label, viewport: page.viewportSize(), bytes: bytes.length, sha256: sha(bytes), ...pngInfo(bytes) });
+  };
+  const press = async (locator) => { await locator.scrollIntoViewIfNeeded(); await locator.click(); await page.waitForTimeout(200); };
+  const fill = async (locator, value) => { await locator.scrollIntoViewIfNeeded(); await locator.fill(value); await page.waitForTimeout(80); };
+  let form;
+  const section = (legend) => form.locator(`fieldset:has(> legend:text-is("${legend}"))`);
+  const addRow = async (buttonName, legend) => {
+    await press(form.getByRole("button", { name: buttonName, exact: true }));
+    const added = section(legend);
+    await added.waitFor({ timeout: 20_000 });
+    return added;
+  };
+  const openWorksheet = async () => {
+    await press(page.getByLabel("Main workflow").getByRole("button", { name: "Estimate", exact: true }));
+    const workbench = page.locator(".industry-workbench");
+    await workbench.waitFor({ timeout: 20_000 });
+    const open = await workbench.evaluate((el) => el.hasAttribute("open"));
+    if (!open) await press(workbench.locator("> summary"));
+    await workbench.getByLabel("Industry worksheet", { exact: true }).selectOption("construction");
+    form = workbench.locator("form[data-construction-worksheet]");
+    await form.waitFor();
+    return workbench;
+  };
+  const calculate = async () => { await press(form.getByRole("button", { name: "Calculate construction draft", exact: true })); };
+  const sectionText = async (name) => (await form.locator(`[data-construction-section="${name}"]`).innerText()).replace(/\s+/g, " ");
+
+  await page.goto(baseUrl);
+  await settle();
+  const workbench = await openWorksheet();
+  check("worksheet-opens", { worksheet: "construction", summary: (await workbench.locator("> summary").innerText()).replace(/\s+/g, " ") });
+  assert.equal(await form.locator("[data-construction-result]").count(), 0, "no result before anything is calculated");
+  check("no-result-before-calculating", {});
+  await shot("01-empty-worksheet.png", "the construction worksheet as it opens: nothing entered, no result", form);
+
+  // 1. As of 2026-10-20, drawing A-101 is at revision C.
+  await fill(form.getByLabel("RFI as-of date", { exact: true }), "2026-10-20");
+  const drawing = await addRow("Add current drawing", "Current drawing 1");
+  await fill(drawing.getByLabel("Current drawing", { exact: true }), "A-101");
+  await fill(drawing.getByLabel("Current drawing revision", { exact: true }), "C");
+
+  // 2. RFI-1: open, due 2026-10-10, asked on revision B (superseded) = overdue by 10 days and on an old revision.
+  //    RFI-2: answered on revision C, no findings.
+  const rfi1 = await addRow("Add RFI", "RFI 1");
+  await fill(rfi1.getByLabel("RFI", { exact: true }), "RFI-1");
+  await fill(rfi1.getByLabel("RFI subject", { exact: true }), "Slab edge detail");
+  await fill(rfi1.getByLabel("RFI raised by", { exact: true }), "Site");
+  await fill(rfi1.getByLabel("RFI raised date", { exact: true }), "2026-10-01");
+  await fill(rfi1.getByLabel("RFI drawing", { exact: true }), "A-101");
+  await fill(rfi1.getByLabel("RFI drawing revision", { exact: true }), "B");
+  await fill(rfi1.getByLabel("RFI due date (optional)", { exact: true }), "2026-10-10");
+  const rfi2 = await addRow("Add RFI", "RFI 2");
+  await fill(rfi2.getByLabel("RFI", { exact: true }), "RFI-2");
+  await fill(rfi2.getByLabel("RFI subject", { exact: true }), "Door schedule");
+  await fill(rfi2.getByLabel("RFI raised by", { exact: true }), "Site");
+  await fill(rfi2.getByLabel("RFI raised date", { exact: true }), "2026-10-02");
+  await fill(rfi2.getByLabel("RFI drawing", { exact: true }), "A-101");
+  await fill(rfi2.getByLabel("RFI drawing revision", { exact: true }), "C");
+  await rfi2.getByLabel("RFI status", { exact: true }).selectOption("answered");
+  await fill(rfi2.getByLabel("RFI answered by", { exact: true }), "Architect");
+  await fill(rfi2.getByLabel("RFI answered date", { exact: true }), "2026-10-05");
+  await fill(rfi2.getByLabel("RFI response", { exact: true }), "See detail 4");
+  await shot("02-filled-worksheet.png", "the as-of date, the current drawing and two RFIs entered, not yet calculated", form.locator("legend", { hasText: "RFI register" }));
+
+  await calculate();
+  await form.locator("[data-construction-result]").waitFor();
+  const rfiText = await sectionText("rfi-register");
+  assert.match(rfiText, /As of 2026-10-20: 1 open, 1 answered, 0 closed\./, `counts in: ${rfiText}`);
+  assert.match(rfiText, /RFI RFI-1 was asked on drawing A-101 revision B, but the current revision is C\./, `superseded in: ${rfiText}`);
+  assert.match(rfiText, /RFI RFI-1 was due on 2026-10-10 and is still open, 10 days overdue\./, `overdue in: ${rfiText}`);
+  assert.ok(!/RFI-2 was/.test(rfiText), "the clean RFI is not reported");
+  assert.ok(!/superseded-revision|overdue \(|\{|undefined|NaN/.test(rfiText), "no raw issue kind or JSON in the result");
+  check("superseded-and-overdue-in-words", { counts: "1 open, 1 answered, 0 closed", rfi1: "revision B against current C; 10 days overdue as of the typed date", rfi2: "no findings" });
+  await shot("03-result.png", "the RFI register: counts, a question on a superseded revision and an overdue open question, each in a sentence", form.locator("[data-construction-result]"));
+
+  // 3. Editing any input removes the result at once.
+  await fill(rfi1.getByLabel("RFI subject", { exact: true }), "Slab edge detail 2");
+  assert.equal(await form.locator("[data-construction-result]").count(), 0, "the result must disappear when an input changes");
+  check("result-disappears-on-edit", {});
+  await fill(rfi1.getByLabel("RFI subject", { exact: true }), "Slab edge detail");
+
+  // 4. A half-filled RFI row is refused with one plain sentence naming the row and the field.
+  const rfi3 = await addRow("Add RFI", "RFI 3");
+  await fill(rfi3.getByLabel("RFI", { exact: true }), "RFI-3");
+  await calculate();
+  const error = form.locator("[data-construction-error]");
+  await error.waitFor();
+  const message = (await error.innerText()).trim();
+  assert.equal(message, "RFI 3 subject: enter the identifier.");
+  assert.equal(await form.locator("[data-construction-result]").count(), 0, "no result is shown beside an error");
+  check("half-filled-row-refused-in-plain-words", { message });
+  await shot("04-plain-error.png", "a half-filled RFI refused with a plain sentence, no result beside it", error, "center");
+
+  // 5. A date that is not a real calendar date is refused in words.
+  await press(rfi3.getByRole("button", { name: "Remove RFI 3", exact: true }));
+  await fill(form.getByLabel("RFI as-of date", { exact: true }), "2026-02-30");
+  await calculate();
+  await error.waitFor();
+  assert.equal((await error.innerText()).trim(), "RFI register as-of date: that is not a real calendar date.");
+  check("impossible-date-refused-in-words", { message: "RFI register as-of date: that is not a real calendar date." });
+  await fill(form.getByLabel("RFI as-of date", { exact: true }), "2026-10-20");
+
+  // 6. The draft survives a reload.
+  await page.waitForTimeout(600);
+  await page.reload();
+  await settle();
+  await openWorksheet();
+  assert.equal(await form.getByLabel("RFI as-of date", { exact: true }).inputValue(), "2026-10-20");
+  assert.equal(await section("Current drawing 1").getByLabel("Current drawing revision", { exact: true }).inputValue(), "C");
+  assert.equal(await section("RFI 1").getByLabel("RFI drawing revision", { exact: true }).inputValue(), "B");
+  assert.equal(await section("RFI 2").getByLabel("RFI status", { exact: true }).inputValue(), "answered");
+  assert.equal(await section("RFI 2").getByLabel("RFI response", { exact: true }).inputValue(), "See detail 4");
+  check("draft-survives-reload", { restored: "as-of date, current drawing, both RFIs with their status and response" });
+  await shot("05-after-reload.png", "the same worksheet after a reload", form);
+  await context.close();
+}
+
+for (const spec of RUNS) await runOne(spec);
+evidence.finishedAt = new Date().toISOString();
+assert.equal(evidence.browserErrors.length, 0, `browser errors: ${evidence.browserErrors.join(" | ")}`);
+evidence.result = "PASS";
+writeFileSync(join(browserDir, "construction-worksheet.json"), JSON.stringify(evidence, null, 2));
+console.log(JSON.stringify({ result: evidence.result, runs: evidence.runs.map((r) => ({ name: r.name, checks: r.checks.length, screenshots: r.screenshots.length })), browserErrors: evidence.browserErrors.length }, null, 2));
