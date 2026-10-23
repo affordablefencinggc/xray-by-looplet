@@ -3,7 +3,7 @@
 // The generator tools in ./tools read this file; nothing here is a claim beyond those packages.
 const PKG = (name) => "proof/growth/2026-10-22-" + name;
 
-export const ROW_ORDER = ["E-05", "E-06", "E-04", "E-08", "E-09", "E-10", "E-12", "E-13", "E-07", "B-03", "B-08", "B-14", "B-02", "E-14", "E-15", "E-11", "E-01", "E-02", "X-12", "X-10", "X-13", "X-11", "X-14", "X-06", "X-07", "X-08", "Q-02", "Q-12", "U-09", "U-13", "U-05", "U-08", "U-02", "U-11", "U-04", "U-03", "U-06", "U-01", "Z-09", "Z-12", "Z-08", "Z-10", "R-14", "B-13", "B-12"];
+export const ROW_ORDER = ["E-05", "E-06", "E-04", "E-08", "E-09", "E-10", "E-12", "E-13", "E-07", "B-03", "B-08", "B-14", "B-02", "E-14", "E-15", "E-11", "E-01", "E-02", "X-12", "X-10", "X-13", "X-11", "X-14", "X-06", "X-07", "X-08", "Q-02", "Q-12", "U-09", "U-13", "U-05", "U-08", "U-02", "U-11", "U-04", "U-03", "U-06", "U-01", "Z-09", "Z-12", "Z-08", "Z-10", "R-14", "B-13", "B-12", "Q-07"];
 
 export const rows = {
   "E-05": {
@@ -989,6 +989,29 @@ export const rows = {
       "The old window has no editing controls after a takeover, so its attempted edit was made by calling the store directly; that shows nothing reaches storage, but it is not a click.",
       "The newer revision from a writer with no lease was written into storage by the harness, standing in for another tab on an older build; a real second build was not run.",
       "Only Chromium was tested, using the Web Locks path; the BroadcastChannel fallback for browsers without Web Locks was not exercised, and a production-built or native application was not tested.",
+      "Verified in the live development browser at desktop 1280x800 and tablet 834x1112 only: no production-built or native acceptance is claimed, and Jev review is pending.",
+    ],
+  },
+  "Q-07": {
+    title: "Drawing/model/quantity consistency", state: "partial", pkg: PKG("q07-export-staleness"), harness: "q07-export-staleness",
+    acceptance: "Edit updates all linked outputs or marks them stale.",
+    priorState: "partial",
+    reading: "I read it as: after something is exported, a later edit must not leave that file looking current. The register said quantities and design materials already go stale correctly and that the open boundary was sheets and exported documents, which were not linked to the revision they were made from. So I link them: each export is recorded with the revision it came from and is marked out of date when that revision moves on.",
+    summary: "Every export now writes a record to a per-project export log (xray:export-log:v1:<project>): the kind, file name, time, the revision of the record it came from (project record, architectural design or price books) and the SHA-256 and size of the exact bytes. The files themselves are unchanged so tools that read them keep working. Checks > Evidence & exports has an 'Exports from this project' list, newest first, saying for each one 'Current: made from project record revision N, which is still the latest.' or 'Out of date: made from project record revision 3; it is now revision 4. Export again to get a current copy.', or 'Cannot tell' when the current revision cannot be read or has gone backwards (a restored older project is never called current). Covered exports: takeoff summary CSV, takeoff evidence CSV, evidence manifest, drawing sheet PDF and priced worksheet CSV. In the browser at both viewports with real clicks: nothing exported shows 'Nothing exported yet'; exporting the takeoff summary lists it as current with a SHA-256 prefix equal to the hash of the downloaded bytes; one more edit marks it out of date with both revisions and the list header says '1 out of date'; a new export is current and the earlier one stays out of date; the evidence manifest is listed; the sheet PDF is listed against the architectural design revision, and renaming the design makes only the PDF out of date while the project-record exports stay current; the list survives a reload. The log is covered by the adversarial suite (hostile bytes read as empty without writing and are kept aside before a new entry, another project's log is not shown, a full store means the export is not logged and nothing throws). The Q-02 smoke gate was run after the change: 90 screens, 0 problems.",
+    changed: [
+      "`src/studio/exportLog.ts`, `exportLogBrowser.ts`, `ExportLogPanel.tsx`, `exportLog.css` (new): the record, the status rule and the list.",
+      "`TakeoffItemsPanel.tsx`, `Studio.tsx`, `architect/ArchitectSheets.tsx`, `pricing/PriceBookPanel.tsx`: each export site logs, and the list is shown on Evidence & exports.",
+      "`src/studio/exportLog.test.ts` (new) and `persistence/adversarialStores.test.ts`: the rules, the cap, hostile bytes and a full store.",
+    ],
+    code: ["src/studio/exportLog.ts", "src/studio/exportLogBrowser.ts", "src/studio/ExportLogPanel.tsx", "src/studio/exportLog.test.ts", "src/studio/TakeoffItemsPanel.tsx", "src/studio/Studio.tsx", "src/studio/architect/ArchitectSheets.tsx", "src/studio/pricing/PriceBookPanel.tsx"],
+    suites: [{ name: "export log", log: "tests/export-log-suite.log", note: "exportLog.test.ts and adversarialStores.test.ts" }],
+    red: ["No red run was recorded for this row: the one attempt (removing the list from Studio.tsx to watch the harness fail) was declined mid-run and not repeated. The unit tests assert the status rules directly, and the browser checks compare exact states, revisions and a hash of the downloaded bytes."],
+    browser: ["At 1280x800 and 834x1112 with real clicks and downloads. Click paths: Checks > Evidence & exports (empty); Drawings > Open drawing, Takeoff > item name > Add item > Download summary CSV; Checks > Evidence & exports; another Add item; Download evidence CSV; Export current manifest; Design > Architectural workspace > Load demonstration > Drawing sheets > Export sheet as PDF; rename the design; reload. Captures of the current, out-of-date and mixed lists were inspected."],
+    limits: [
+      "Partial: only five export kinds are logged. Quote PDFs and handover packages, DXF, DWG and IFC exports, backups, material takeoff and QS cost-plan packages, and assistant-made files are not, so they can still look current after an edit.",
+      "Staleness is judged by the revision number of one record per export (project record, design, or price books). An edit that changes a different record than the one the export came from, for example a price book change after a takeoff CSV, does not mark it; the quote or priced worksheet is judged by price books only, not by the quantities feeding it.",
+      "Nothing is stamped inside the exported file: someone holding only the file cannot tell it is out of date. The log lives in this browser profile and is not part of a backup or restore.",
+      "The log keeps the 50 most recent exports per project.",
       "Verified in the live development browser at desktop 1280x800 and tablet 834x1112 only: no production-built or native acceptance is claimed, and Jev review is pending.",
     ],
   },
