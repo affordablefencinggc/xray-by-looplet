@@ -158,3 +158,19 @@ No engine defect was found in `syncConflicts.ts`: it was read for defects first.
 - Tests: construction suites 197 of 197 (a new `constructionSyncForm.test.ts` with 7 tests, registered in the manifest); full suite 0 failures in all 12 shards; `tsc` exit 0.
 - Break-on-purpose: nine breaks (need a push, version and base version whole numbers, both fingerprint formats, edit time with a zone, blank server rows, blank push rows, older-draft default) each turned a test red.
 - Chrome: R1 at version 3 and R2 at version 1; Tablet-1 and Tablet-2 disagree on R1, Tablet-3 conflicts on R2, Tablet-4 is stale with nothing lost, Tablet-5 pushes an unknown record; "3 pushes need a person to resolve them. Both versions are kept."; survives reload. 17 checks and 15 captures per viewport; 03k captures inspected.
+
+## Addition: daily site reports section (24 Oct 2026)
+
+Reports (id, site, date, author and role, the time created with its time zone, and optionally the weather conditions and hours lost) with, for each report, labour lines (trade, workers, hours each), plant lines (item, hours), work records (description, optional location) and attachments (id, file name, SHA-256 fingerprint, author, capture time with its time zone). Hours have at most two decimals and are added in exact hundredths. Weather hours lost reads Unknown unless the author stated it (0 is a stated value), and is never filled in from a forecast. An attachment's date is the date as written in its own time zone. Reported in sentences: two reports for one site and date, an attachment captured on another day, a repeated attachment, a report with no labour, plant or work records, and repeated report ids. Hours lost without weather conditions, more than 24 hours, more than two decimals, a worker count of zero, and bad dates, times and fingerprints are refused in a sentence.
+
+### A defect in the F-10 engine, found by reading it while wiring this section, and fixed
+
+`dailySiteReport.ts` totalled labour hours (workers times hours each) and plant hours as floating-point numbers, so 3 workers at 7.1 hours showed as 21.299999999999997 instead of 21.3. The crew timesheet engine already used exact hundredths; this one now does too. Hours carry at most two decimals (more is refused, not rounded) and the totals are exact. The test written first (`labour and plant hours add in exact hundredths, with no floating-point drift`) was red against the old code and passes now; each of the three changes turns a test red when removed.
+
+### A layout detail, found in the desktop capture and fixed
+
+The report table wrapped identifiers and dates at their own hyphens ("SITE- A", "2026- 10-20") in the narrow middle column. Those cells now stay on one line and the table still fits all eight columns.
+
+- Tests: construction suites 204 of 204 (a new `constructionDsrForm.test.ts` with 6 tests, registered in the manifest); full suite 0 failures in all 12 shards; `tsc` exit 0; the screen walk reported no problems.
+- Break-on-purpose: ten breaks on the form and three on the engine each turned a test red.
+- Chrome: DSR-1 with 3 x 7.1 h + 1 x 0.2 h of labour reads 21.5 hours and 0.1 + 0.2 h of plant reads 0.3 hours, with the weather Unknown; DSR-2 for the same site and date states 2.5 hours lost and has no records; the duplicate site and date, the photo from the day before and the empty report are each reported; survives reload. 18 checks and 16 captures per viewport; 03l captures inspected before and after the layout fix.

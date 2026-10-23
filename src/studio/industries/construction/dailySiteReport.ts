@@ -8,6 +8,10 @@ const calendarDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine((value) => {
   return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
 }, "Not a real calendar date.");
 const positive = z.number().finite().positive().max(Number.MAX_SAFE_INTEGER);
+// Hours carry at most two decimals so totals are exact in hundredths, never with floating-point drift.
+const hundredths = (value: number) => Math.abs(value * 100 - Math.round(value * 100)) < 1e-6;
+const hours = z.number().finite().positive().max(24).refine(hundredths, "At most two decimals.");
+const centi = (value: number) => Math.round(value * 100);
 
 const attachmentSchema = z.object({
   attachmentId: text,
@@ -24,10 +28,10 @@ const reportSchema = z.object({
   reportDate: calendarDate,
   author: z.object({ name: text, role: text }).strict(),
   createdAt: z.string().datetime({ offset: true }),
-  labour: z.array(z.object({ trade: text, workers: z.number().int().positive().max(100000), hoursEach: positive.max(24) }).strict()),
-  plant: z.array(z.object({ item: text, hours: positive.max(24) }).strict()),
+  labour: z.array(z.object({ trade: text, workers: z.number().int().positive().max(100000), hoursEach: hours }).strict()),
+  plant: z.array(z.object({ item: text, hours }).strict()),
   // Supplied by the author or left out. Never filled in from a forecast.
-  weather: z.object({ conditions: text, hoursLost: z.number().finite().min(0).max(24).optional() }).strict().optional(),
+  weather: z.object({ conditions: text, hoursLost: z.number().finite().min(0).max(24).refine(hundredths, "At most two decimals.").optional() }).strict().optional(),
   workRecords: z.array(z.object({ description: text, locationRef: text.optional() }).strict()),
   attachments: z.array(attachmentSchema),
 }).strict();
@@ -82,8 +86,8 @@ export function checkDailySiteReports(input: unknown) {
       siteId: report.siteId,
       reportDate: report.reportDate,
       authorName: report.author.name,
-      labourHours: report.labour.reduce((sum, line) => sum + line.workers * line.hoursEach, 0),
-      plantHours: report.plant.reduce((sum, line) => sum + line.hours, 0),
+      labourHours: report.labour.reduce((sum, line) => sum + line.workers * centi(line.hoursEach), 0) / 100,
+      plantHours: report.plant.reduce((sum, line) => sum + centi(line.hours), 0) / 100,
       hoursLost: report.weather?.hoursLost ?? null,
       attachmentCount: report.attachments.length,
     };

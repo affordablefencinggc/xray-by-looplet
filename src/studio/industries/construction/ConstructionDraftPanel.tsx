@@ -16,6 +16,11 @@ import {
   createEmptyConstructionOfflineBundled,
   createEmptyConstructionOfflineExpected,
   createEmptyConstructionOfflineRequired,
+  createEmptyConstructionDsrAttachment,
+  createEmptyConstructionDsrLabour,
+  createEmptyConstructionDsrPlant,
+  createEmptyConstructionDsrReport,
+  createEmptyConstructionDsrWork,
   createEmptyConstructionReview,
   createEmptyConstructionSyncPush,
   createEmptyConstructionSyncServer,
@@ -539,6 +544,85 @@ export function ConstructionDraftPanel({ value, onChange, disabled }: IndustryDr
         </fieldset>;
       })}
       <div className="industry-actions"><button type="button" disabled={value.syncPushes.length >= 50000} onClick={() => change({ ...value, syncPushes: [...value.syncPushes, createEmptyConstructionSyncPush()] })}>Add push</button></div>
+    </fieldset>
+
+    <fieldset disabled={disabled}>
+      <legend>Daily site reports</legend>
+      <p className="industry-note">List each report with its site, date, author and the time it was created (with its time zone), and the weather if the author stated it. Then, for each report, its labour (trade, workers, hours each), plant (item, hours), work records and attachments with their SHA-256 fingerprints. Hours have at most two decimals. Leave the weather hours lost blank if it was not stated: it then shows as Unknown, not zero.</p>
+      {value.dsrReports.map((entry, index) => {
+        const setItem = (patch: Partial<typeof entry>) => change({ ...value, dsrReports: value.dsrReports.map((row, i) => i === index ? { ...row, ...patch } : row) });
+        return <fieldset key={index}>
+          <legend>Report {index + 1}</legend>
+          <div className="industry-fields">
+            {textField(`dr-${index}-id`, "Report", entry.reportId, next => setItem({ reportId: next }))}
+            {textField(`dr-${index}-site`, "Report site", entry.siteId, next => setItem({ siteId: next }))}
+            {textField(`dr-${index}-date`, "Report date", entry.reportDate, next => setItem({ reportDate: next }))}
+            {textField(`dr-${index}-created`, "Report created at", entry.createdAt, next => setItem({ createdAt: next }))}
+            {textField(`dr-${index}-author`, "Report author", entry.authorName, next => setItem({ authorName: next }))}
+            {textField(`dr-${index}-role`, "Report author role", entry.authorRole, next => setItem({ authorRole: next }))}
+            {textField(`dr-${index}-weather`, "Report weather conditions (optional)", entry.weatherConditions, next => setItem({ weatherConditions: next }))}
+            {textField(`dr-${index}-lost`, "Report weather hours lost (optional)", entry.weatherHoursLost, next => setItem({ weatherHoursLost: next }))}
+          </div>
+          <button type="button" onClick={() => change({ ...value, dsrReports: value.dsrReports.filter((_, i) => i !== index) })}>Remove report {index + 1}</button>
+        </fieldset>;
+      })}
+      <div className="industry-actions"><button type="button" disabled={value.dsrReports.length >= 5000} onClick={() => change({ ...value, dsrReports: [...value.dsrReports, createEmptyConstructionDsrReport()] })}>Add report</button></div>
+      {value.dsrLabour.map((entry, index) => {
+        const setItem = (patch: Partial<typeof entry>) => change({ ...value, dsrLabour: value.dsrLabour.map((row, i) => i === index ? { ...row, ...patch } : row) });
+        return <fieldset key={index}>
+          <legend>Labour line {index + 1}</legend>
+          <div className="industry-fields">
+            {textField(`dl-${index}-r`, "Labour line report", entry.reportId, next => setItem({ reportId: next }))}
+            {textField(`dl-${index}-t`, "Labour line trade", entry.trade, next => setItem({ trade: next }))}
+            {textField(`dl-${index}-w`, "Labour line workers", entry.workers, next => setItem({ workers: next }))}
+            {textField(`dl-${index}-h`, "Labour line hours each", entry.hoursEach, next => setItem({ hoursEach: next }))}
+          </div>
+          <button type="button" onClick={() => change({ ...value, dsrLabour: value.dsrLabour.filter((_, i) => i !== index) })}>Remove labour line {index + 1}</button>
+        </fieldset>;
+      })}
+      <div className="industry-actions"><button type="button" disabled={value.dsrLabour.length >= 50000} onClick={() => change({ ...value, dsrLabour: [...value.dsrLabour, createEmptyConstructionDsrLabour()] })}>Add labour line</button></div>
+      {value.dsrPlant.map((entry, index) => {
+        const setItem = (patch: Partial<typeof entry>) => change({ ...value, dsrPlant: value.dsrPlant.map((row, i) => i === index ? { ...row, ...patch } : row) });
+        return <fieldset key={index}>
+          <legend>Plant line {index + 1}</legend>
+          <div className="industry-fields">
+            {textField(`dp-${index}-r`, "Plant line report", entry.reportId, next => setItem({ reportId: next }))}
+            {textField(`dp-${index}-i`, "Plant line item", entry.item, next => setItem({ item: next }))}
+            {textField(`dp-${index}-h`, "Plant line hours", entry.hours, next => setItem({ hours: next }))}
+          </div>
+          <button type="button" onClick={() => change({ ...value, dsrPlant: value.dsrPlant.filter((_, i) => i !== index) })}>Remove plant line {index + 1}</button>
+        </fieldset>;
+      })}
+      <div className="industry-actions"><button type="button" disabled={value.dsrPlant.length >= 50000} onClick={() => change({ ...value, dsrPlant: [...value.dsrPlant, createEmptyConstructionDsrPlant()] })}>Add plant line</button></div>
+      {value.dsrWork.map((entry, index) => {
+        const setItem = (patch: Partial<typeof entry>) => change({ ...value, dsrWork: value.dsrWork.map((row, i) => i === index ? { ...row, ...patch } : row) });
+        return <fieldset key={index}>
+          <legend>Work record {index + 1}</legend>
+          <div className="industry-fields">
+            {textField(`dw-${index}-r`, "Work record report", entry.reportId, next => setItem({ reportId: next }))}
+            {textField(`dw-${index}-d`, "Work record description", entry.description, next => setItem({ description: next }))}
+            {textField(`dw-${index}-l`, "Work record location (optional)", entry.locationRef, next => setItem({ locationRef: next }))}
+          </div>
+          <button type="button" onClick={() => change({ ...value, dsrWork: value.dsrWork.filter((_, i) => i !== index) })}>Remove work record {index + 1}</button>
+        </fieldset>;
+      })}
+      <div className="industry-actions"><button type="button" disabled={value.dsrWork.length >= 50000} onClick={() => change({ ...value, dsrWork: [...value.dsrWork, createEmptyConstructionDsrWork()] })}>Add work record</button></div>
+      {value.dsrAttachments.map((entry, index) => {
+        const setItem = (patch: Partial<typeof entry>) => change({ ...value, dsrAttachments: value.dsrAttachments.map((row, i) => i === index ? { ...row, ...patch } : row) });
+        return <fieldset key={index}>
+          <legend>Attachment {index + 1}</legend>
+          <div className="industry-fields">
+            {textField(`da-${index}-r`, "Attachment report", entry.reportId, next => setItem({ reportId: next }))}
+            {textField(`da-${index}-id`, "Attachment", entry.attachmentId, next => setItem({ attachmentId: next }))}
+            {textField(`da-${index}-f`, "Attachment file name", entry.fileName, next => setItem({ fileName: next }))}
+            {textField(`da-${index}-a`, "Attachment author", entry.authorName, next => setItem({ authorName: next }))}
+            {textField(`da-${index}-c`, "Attachment captured at", entry.capturedAt, next => setItem({ capturedAt: next }))}
+          </div>
+          {textField(`da-${index}-h`, "Attachment fingerprint (SHA-256)", entry.sha256, next => setItem({ sha256: next }))}
+          <button type="button" onClick={() => change({ ...value, dsrAttachments: value.dsrAttachments.filter((_, i) => i !== index) })}>Remove attachment {index + 1}</button>
+        </fieldset>;
+      })}
+      <div className="industry-actions"><button type="button" disabled={value.dsrAttachments.length >= 100000} onClick={() => change({ ...value, dsrAttachments: [...value.dsrAttachments, createEmptyConstructionDsrAttachment()] })}>Add attachment</button></div>
     </fieldset>
 
     <div className="industry-actions"><button type="submit" disabled={disabled}>Calculate construction draft</button></div>

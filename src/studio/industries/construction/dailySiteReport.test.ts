@@ -71,3 +71,14 @@ test("impossible dates, zero or oversized hours and extra keys are rejected, inp
   checkDailySiteReports(input);
   assert.equal(JSON.stringify(input), snapshot);
 });
+
+test("labour and plant hours add in exact hundredths, with no floating-point drift", () => {
+  // 3 x 7.1 is 21.299999999999997 in floating point; 0.1 + 0.2 is 0.30000000000000004.
+  const result = checkDailySiteReports({ reports: [report({ labour: [{ trade: "Carpenter", workers: 3, hoursEach: 7.1 }, { trade: "Labourer", workers: 1, hoursEach: 0.2 }], plant: [{ item: "Excavator", hours: 0.1 }, { item: "Roller", hours: 0.2 }] })] });
+  assert.equal(result.reports[0].labourHours, 21.5);
+  assert.equal(result.reports[0].plantHours, 0.3);
+  // More than two decimals of an hour is refused rather than rounded.
+  assert.throws(() => checkDailySiteReports({ reports: [report({ labour: [{ trade: "Carpenter", workers: 1, hoursEach: 7.125 }] })] }));
+  assert.throws(() => checkDailySiteReports({ reports: [report({ plant: [{ item: "Excavator", hours: 1.005 }] })] }));
+  assert.throws(() => checkDailySiteReports({ reports: [report({ weather: { conditions: "Rain", hoursLost: 1.234 } })] }));
+});

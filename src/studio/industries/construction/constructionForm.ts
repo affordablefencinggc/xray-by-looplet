@@ -3,6 +3,7 @@ import { checkRfiRegister } from "./rfiRegister.ts";
 import { checkAsBuiltMarkup } from "./asBuiltMarkup.ts";
 import { checkSiteSafety } from "./permitsAndObservations.ts";
 import { summariseProgressClaims } from "./progressClaims.ts";
+import { checkDailySiteReports } from "./dailySiteReport.ts";
 import { checkOfflinePackage } from "./offlinePackage.ts";
 import { checkSyncConflicts } from "./syncConflicts.ts";
 import { checkTemporaryWorksAndLifts } from "./temporaryWorksAndLifts.ts";
@@ -80,6 +81,14 @@ const offlineExpectedForm = z.object({ itemId: text, sha256: text }).strict();
 const syncServerForm = z.object({ recordId: text, version: text, sha256: text }).strict();
 const syncPushForm = z.object({ device: text, recordId: text, baseVersion: text, sha256: text, editedAt: text }).strict();
 
+const dsrReportForm = z.object({
+  reportId: text, siteId: text, reportDate: text, authorName: text, authorRole: text, createdAt: text, weatherConditions: text, weatherHoursLost: text,
+}).strict();
+const dsrLabourForm = z.object({ reportId: text, trade: text, workers: text, hoursEach: text }).strict();
+const dsrPlantForm = z.object({ reportId: text, item: text, hours: text }).strict();
+const dsrWorkForm = z.object({ reportId: text, description: text, locationRef: text }).strict();
+const dsrAttachmentForm = z.object({ reportId: text, attachmentId: text, fileName: text, sha256: text, authorName: text, capturedAt: text }).strict();
+
 export const constructionFormSchema = z.object({
   asOf: text,
   currentRevisions: z.array(drawingForm).max(2000),
@@ -89,6 +98,11 @@ export const constructionFormSchema = z.object({
   submittals: z.array(submittalForm).max(2000).default([]),
   submissions: z.array(submissionForm).max(10000).default([]),
   reviews: z.array(reviewForm).max(50000).default([]),
+  dsrReports: z.array(dsrReportForm).max(5000).default([]),
+  dsrLabour: z.array(dsrLabourForm).max(50000).default([]),
+  dsrPlant: z.array(dsrPlantForm).max(50000).default([]),
+  dsrWork: z.array(dsrWorkForm).max(50000).default([]),
+  dsrAttachments: z.array(dsrAttachmentForm).max(100000).default([]),
   syncServer: z.array(syncServerForm).max(20000).default([]),
   syncPushes: z.array(syncPushForm).max(50000).default([]),
   offlineRequired: z.array(offlineRequiredForm).max(20000).default([]),
@@ -157,6 +171,11 @@ export const createEmptyConstructionOfflineBundled = (): ConstructionForm["offli
 export const createEmptyConstructionOfflineExpected = (): ConstructionForm["offlineExpected"][number] => ({ itemId: "", sha256: "" });
 export const createEmptyConstructionSyncServer = (): ConstructionForm["syncServer"][number] => ({ recordId: "", version: "", sha256: "" });
 export const createEmptyConstructionSyncPush = (): ConstructionForm["syncPushes"][number] => ({ device: "", recordId: "", baseVersion: "", sha256: "", editedAt: "" });
+export const createEmptyConstructionDsrReport = (): ConstructionForm["dsrReports"][number] => ({ reportId: "", siteId: "", reportDate: "", authorName: "", authorRole: "", createdAt: "", weatherConditions: "", weatherHoursLost: "" });
+export const createEmptyConstructionDsrLabour = (): ConstructionForm["dsrLabour"][number] => ({ reportId: "", trade: "", workers: "", hoursEach: "" });
+export const createEmptyConstructionDsrPlant = (): ConstructionForm["dsrPlant"][number] => ({ reportId: "", item: "", hours: "" });
+export const createEmptyConstructionDsrWork = (): ConstructionForm["dsrWork"][number] => ({ reportId: "", description: "", locationRef: "" });
+export const createEmptyConstructionDsrAttachment = (): ConstructionForm["dsrAttachments"][number] => ({ reportId: "", attachmentId: "", fileName: "", sha256: "", authorName: "", capturedAt: "" });
 export const createEmptyConstructionForm = (): ConstructionForm => ({
   asOf: "",
   currentRevisions: [],
@@ -165,6 +184,11 @@ export const createEmptyConstructionForm = (): ConstructionForm => ({
   submittals: [],
   submissions: [],
   reviews: [],
+  dsrReports: [],
+  dsrLabour: [],
+  dsrPlant: [],
+  dsrWork: [],
+  dsrAttachments: [],
   syncServer: [],
   syncPushes: [],
   offlineRequired: [],
@@ -301,6 +325,7 @@ export type ConstructionFormResult = {
   temporaryWorksAndLifts: ReturnType<typeof checkTemporaryWorksAndLifts> | null;
   offlinePackage: ReturnType<typeof checkOfflinePackage> | null;
   syncConflicts: ReturnType<typeof checkSyncConflicts> | null;
+  dailySiteReports: ReturnType<typeof checkDailySiteReports> | null;
 };
 
 /** Run every check the user has entered inputs for. A worksheet with nothing entered reports nothing rather
@@ -731,7 +756,75 @@ export function calculateConstructionForm(form: unknown): ConstructionFormResult
       }),
     });
   };
-  return { rfiRegister: rfiRegister(), submittalRegister: submittalRegister(), inspectionTestPlan: inspectionTestPlan(), asBuiltMarkup: asBuiltMarkup(), deliveryReceiving: deliveryReceiving(), crewTimesheets: crewTimesheets(), siteSafety: siteSafety(), progressClaims: progressClaims(), temporaryWorksAndLifts: temporaryWorksAndLifts(), offlinePackage: offlinePackage(), syncConflicts: syncConflicts() };
+  const dsrReportRows = parsed.dsrReports.filter((entry) => !rowIsBlank([entry.reportId, entry.siteId, entry.reportDate, entry.authorName, entry.authorRole, entry.createdAt, entry.weatherConditions, entry.weatherHoursLost]));
+  const dsrLabourRows = parsed.dsrLabour.filter((entry) => !rowIsBlank([entry.reportId, entry.trade, entry.workers, entry.hoursEach]));
+  const dsrPlantRows = parsed.dsrPlant.filter((entry) => !rowIsBlank([entry.reportId, entry.item, entry.hours]));
+  const dsrWorkRows = parsed.dsrWork.filter((entry) => !rowIsBlank([entry.reportId, entry.description, entry.locationRef]));
+  const dsrAttachmentRows = parsed.dsrAttachments.filter((entry) => !rowIsBlank([entry.reportId, entry.attachmentId, entry.fileName, entry.sha256, entry.authorName, entry.capturedAt]));
+  const dailySiteReports = (): ReturnType<typeof checkDailySiteReports> | null => {
+    if (dsrReportRows.length === 0 && dsrLabourRows.length === 0 && dsrPlantRows.length === 0 && dsrWorkRows.length === 0 && dsrAttachmentRows.length === 0) return null;
+    if (dsrReportRows.length === 0) throw Error("Daily site reports: enter at least one report before listing labour, plant, work or attachments.");
+    const reportIds = dsrReportRows.map((entry, index) => requiredText(entry.reportId, `Report ${index + 1} id`));
+    reportIds.forEach((id, index) => { if (reportIds.indexOf(id) !== index) throw Error(`Report ${index + 1}: ${id} is listed more than once.`); });
+    const belongs = (rows: ReadonlyArray<{ reportId: string }>, what: string) => rows.forEach((entry, index) => {
+      const id = entry.reportId.trim();
+      if (id === "") throw Error(`${what} ${index + 1} report: enter the identifier.`);
+      if (!reportIds.includes(id)) throw Error(`${what} ${index + 1} report: ${id} is not in the list of reports.`);
+    });
+    belongs(dsrLabourRows, "Labour line");
+    belongs(dsrPlantRows, "Plant line");
+    belongs(dsrWorkRows, "Work record");
+    belongs(dsrAttachmentRows, "Attachment");
+    return checkDailySiteReports({
+      reports: dsrReportRows.map((entry, index) => {
+        const label = `Report ${index + 1}`;
+        const conditions = entry.weatherConditions.trim();
+        const lost = entry.weatherHoursLost.trim();
+        if (conditions === "" && lost !== "") throw Error(`${label} weather: enter the conditions to go with the hours lost, or clear the hours lost.`);
+        let hoursLost: number | undefined;
+        if (lost !== "") {
+          if (!/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(lost)) throw Error(`${label} weather hours lost: enter an explicit decimal value.`);
+          hoursLost = Number(lost);
+          if (hoursLost > 24) throw Error(`${label} weather hours lost: more than the 24 hours in a day.`);
+          if (Math.abs(hoursLost * 100 - Math.round(hoursLost * 100)) > 1e-6) throw Error(`${label} weather hours lost: enter at most 2 decimal places.`);
+        }
+        return {
+          reportId: reportIds[index],
+          siteId: requiredText(entry.siteId, `${label} site`),
+          reportDate: dateFrom(entry.reportDate, `${label} date`),
+          author: { name: requiredText(entry.authorName, `${label} author`), role: requiredText(entry.authorRole, `${label} author role`) },
+          createdAt: timestampFrom(entry.createdAt, `${label} created time`),
+          labour: dsrLabourRows.filter((line) => line.reportId.trim() === reportIds[index]).map((line) => {
+            const n = dsrLabourRows.indexOf(line) + 1;
+            const workers = revisionFrom(line.workers, `Labour line ${n} workers`);
+            if (workers === 0) throw Error(`Labour line ${n} workers: enter a number greater than zero.`);
+            return { trade: requiredText(line.trade, `Labour line ${n} trade`), workers, hoursEach: hoursFrom(line.hoursEach, `Labour line ${n} hours each`) };
+          }),
+          plant: dsrPlantRows.filter((line) => line.reportId.trim() === reportIds[index]).map((line) => {
+            const n = dsrPlantRows.indexOf(line) + 1;
+            return { item: requiredText(line.item, `Plant line ${n} item`), hours: hoursFrom(line.hours, `Plant line ${n} hours`) };
+          }),
+          ...(conditions === "" ? {} : { weather: { conditions, ...(hoursLost === undefined ? {} : { hoursLost }) } }),
+          workRecords: dsrWorkRows.filter((line) => line.reportId.trim() === reportIds[index]).map((line) => {
+            const n = dsrWorkRows.indexOf(line) + 1;
+            const location = line.locationRef.trim();
+            return { description: requiredText(line.description, `Work record ${n} description`), ...(location === "" ? {} : { locationRef: location }) };
+          }),
+          attachments: dsrAttachmentRows.filter((line) => line.reportId.trim() === reportIds[index]).map((line) => {
+            const n = dsrAttachmentRows.indexOf(line) + 1;
+            return {
+              attachmentId: requiredText(line.attachmentId, `Attachment ${n} id`),
+              fileName: requiredText(line.fileName, `Attachment ${n} file name`),
+              sha256: fingerprintFrom(line.sha256, `Attachment ${n} fingerprint`),
+              authorName: requiredText(line.authorName, `Attachment ${n} author`),
+              capturedAt: timestampFrom(line.capturedAt, `Attachment ${n} capture time`),
+            };
+          }),
+        };
+      }),
+    });
+  };
+  return { rfiRegister: rfiRegister(), submittalRegister: submittalRegister(), inspectionTestPlan: inspectionTestPlan(), asBuiltMarkup: asBuiltMarkup(), deliveryReceiving: deliveryReceiving(), crewTimesheets: crewTimesheets(), siteSafety: siteSafety(), progressClaims: progressClaims(), temporaryWorksAndLifts: temporaryWorksAndLifts(), offlinePackage: offlinePackage(), syncConflicts: syncConflicts(), dailySiteReports: dailySiteReports() };
 }
 
 /** The same calculation for a screen: never throws, and turns a schema refusal into one plain sentence. */

@@ -19,7 +19,7 @@ const form = (over: Partial<ConstructionForm> = {}): ConstructionForm => ({ ...c
 const answered = { status: "answered" as const, answeredBy: "Architect", answeredOn: "2026-10-05", responseText: "See detail 4" };
 
 test("an empty worksheet reports nothing at all, not a zero", () => {
-  assert.deepEqual(calculateConstructionForm(createEmptyConstructionForm()), { rfiRegister: null, submittalRegister: null, inspectionTestPlan: null, asBuiltMarkup: null, deliveryReceiving: null, crewTimesheets: null, siteSafety: null, progressClaims: null, temporaryWorksAndLifts: null, offlinePackage: null, syncConflicts: null });
+  assert.deepEqual(calculateConstructionForm(createEmptyConstructionForm()), { rfiRegister: null, submittalRegister: null, inspectionTestPlan: null, asBuiltMarkup: null, deliveryReceiving: null, crewTimesheets: null, siteSafety: null, progressClaims: null, temporaryWorksAndLifts: null, offlinePackage: null, syncConflicts: null, dailySiteReports: null });
 });
 
 test("RFIs are counted by status and an open one past its due date is overdue by whole days", () => {

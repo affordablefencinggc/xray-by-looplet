@@ -1,12 +1,12 @@
 {
   "schema": "xray.construction.worksheet/v1",
   "baseUrl": "http://127.0.0.1:8080/",
-  "startedAt": "2026-10-23T21:52:38.929Z",
+  "startedAt": "2026-10-23T22:07:35.212Z",
   "host": "Daniels",
   "node": "v24.19.0",
   "source": {
-    "commit": "fc1ac1cdcf13a2a96adfbaf8137071241088ec97",
-    "srcChanges": "M src/studio/industries/construction/ConstructionDraftPanel.tsx\n M src/studio/industries/construction/ConstructionDraftResult.tsx\n M src/studio/industries/construction/constructionForm.test.ts\n M src/studio/industries/construction/constructionForm.ts\n M src/studio/industries/construction/constructionIssueText.ts\n?? src/studio/industries/construction/constructionSyncForm.test.ts"
+    "commit": "35a3b657b948d345539d6028c4721f760c6a9d86",
+    "srcChanges": "M src/studio/industries/construction/ConstructionDraftPanel.tsx\n M src/studio/industries/construction/ConstructionDraftResult.tsx\n M src/studio/industries/construction/constructionDrafts.css\n M src/studio/industries/construction/constructionForm.test.ts\n M src/studio/industries/construction/constructionForm.ts\n M src/studio/industries/construction/constructionIssueText.ts\n M src/studio/industries/construction/dailySiteReport.test.ts\n M src/studio/industries/construction/dailySiteReport.ts\n?? src/studio/industries/construction/constructionDsrForm.test.ts"
   },
   "input": "Playwright locator clicks, which dispatch trusted mouse events at the control's position; no touch or tap events; an isolated on-disk persistent profile in installed Chrome.",
   "runs": [
@@ -112,6 +112,13 @@
           "unknown": "Tablet-5 on R9 rejected"
         },
         {
+          "id": "daily-report-hours-exact-weather-unknown-not-zero",
+          "pass": true,
+          "dsr1": "21.5 labour hours, 0.3 plant hours, weather Unknown",
+          "dsr2": "weather 2.5 hours lost, empty",
+          "issues": "same site and date twice; photo from the day before; empty report"
+        },
+        {
           "id": "result-disappears-on-edit",
           "pass": true
         },
@@ -128,7 +135,7 @@
         {
           "id": "draft-survives-reload",
           "pass": true,
-          "restored": "as-of dates, current drawing, both RFIs with their status and response, the submittal with its route, submissions and reviews, the inspection plan with its releasers and steps, the as-built drawing and redlines, the orders, order lines, dockets and docket lines, the timesheet entries and outputs, the permit, work and observations, the contract items, claims and claim lines, the temporary works items, cranes, chart points and lifts, the offline package lists, the server records and pushes"
+          "restored": "as-of dates, current drawing, both RFIs with their status and response, the submittal with its route, submissions and reviews, the inspection plan with its releasers and steps, the as-built drawing and redlines, the orders, order lines, dockets and docket lines, the timesheet entries and outputs, the permit, work and observations, the contract items, claims and claim lines, the temporary works items, cranes, chart points and lifts, the offline package lists, the server records and pushes, the daily reports with their labour, plant, work and attachments"
         }
       ],
       "screenshots": [
@@ -163,8 +170,8 @@
             "width": 1280,
             "height": 800
           },
-          "bytes": 135216,
-          "sha256": "be0ff0115affb1f64b0cc29ed249b5a45bf8a508508b4247a62fb10934ae3f77",
+          "bytes": 135322,
+          "sha256": "8f9cdf0649a1ada0e21938945948ca59cce894698ff426c936a8be3dfc8abe3a",
           "width": 1280,
           "height": 800
         },
@@ -175,8 +182,8 @@
             "width": 1280,
             "height": 800
           },
-          "bytes": 136621,
-          "sha256": "3fe665e265acedbe3ef5227f5e382341484ac8c41a5a14b5348c93b6223df1b9",
+          "bytes": 136084,
+          "sha256": "f5d7df89d905d0a8c2c4a6a3755f3a8770984e7e0f3caad261cb016c75b45446",
           "width": 1280,
           "height": 800
         },
@@ -187,8 +194,8 @@
             "width": 1280,
             "height": 800
           },
-          "bytes": 133548,
-          "sha256": "29d5a1b75a6772ee2c052a531b88c1d2be9abae2ddc4798f37d36c55d7e753d7",
+          "bytes": 133272,
+          "sha256": "5a8d443881984af8ca2572525712c3e9c3e7c858f32d60a359100e1d7d885f8f",
           "width": 1280,
           "height": 800
         },
@@ -199,8 +206,8 @@
             "width": 1280,
             "height": 800
           },
-          "bytes": 137453,
-          "sha256": "99d550f725a3a3b7f5580990353607ce42ecb9e91d8749178c7edddb4ed0df64",
+          "bytes": 137536,
+          "sha256": "10399ceab348e9db09e8004d12fbce34e681f786fe59f984565cc39ced3d6885",
           "width": 1280,
           "height": 800
         },
@@ -211,8 +218,8 @@
             "width": 1280,
             "height": 800
           },
-          "bytes": 135443,
-          "sha256": "4ddade2e4f8ced95466d8c5954654b869afd22cdab1a2b945f6fb6ba9ff7ef20",
+          "bytes": 135626,
+          "sha256": "2f8f96745b1a5ab51fed3f0e732fb9b21eef9bdcf577b660eb9bc0e0f46e7ff3",
           "width": 1280,
           "height": 800
         },
@@ -223,8 +230,8 @@
             "width": 1280,
             "height": 800
           },
-          "bytes": 133103,
-          "sha256": "e6e47e9bbfc080fe73423c5357324dfe29f7f532ac0545c6e9b769e379e4fbec",
+          "bytes": 133439,
+          "sha256": "91076addd468276caaa3810390001c00cceffbb8f6b67326f9cb22fb9d615735",
           "width": 1280,
           "height": 800
         },
@@ -235,8 +242,8 @@
             "width": 1280,
             "height": 800
           },
-          "bytes": 145567,
-          "sha256": "676ccb2b0e01a88eb86047069f7c83612106f0a2f3924dd689187a80333ff501",
+          "bytes": 145961,
+          "sha256": "f6febb63f6244b411dce700d5154938061e38d89c80bdd7477ecdfe111aea342",
           "width": 1280,
           "height": 800
         },
@@ -247,8 +254,8 @@
             "width": 1280,
             "height": 800
           },
-          "bytes": 147552,
-          "sha256": "e40efdc2e9275bad533cd6f2e73e4c38e9c482c82cac904288ad86381fa3eb1d",
+          "bytes": 147660,
+          "sha256": "db33c4039e0b5b73dc1440887eb9b2e2c85f4f42ed5c0a113002e250f65b55a8",
           "width": 1280,
           "height": 800
         },
@@ -259,8 +266,8 @@
             "width": 1280,
             "height": 800
           },
-          "bytes": 139794,
-          "sha256": "e7250eb504e61f65672c968e1f66638daaddb11a01bc9a8509cda2dd3cabb858",
+          "bytes": 140045,
+          "sha256": "c795e73048b70018ba5b69d7633e2f552d7cbf30a458e96a570a85fe69531207",
           "width": 1280,
           "height": 800
         },
@@ -271,8 +278,8 @@
             "width": 1280,
             "height": 800
           },
-          "bytes": 137811,
-          "sha256": "37ff8bcde64c0df23714f4cbb66f5e68d0a6385e04bfeacc38945d3cefe7a5dd",
+          "bytes": 138326,
+          "sha256": "03c7e5c4809794ee63288df5dffa1f0449e1f45584decc416a184e86cf132020",
           "width": 1280,
           "height": 800
         },
@@ -283,8 +290,20 @@
             "width": 1280,
             "height": 800
           },
-          "bytes": 138643,
-          "sha256": "d35311ecc7b22174418d02dd8ccecfe405267f9fd24ff82f1b8b0ec91dedeec1",
+          "bytes": 138496,
+          "sha256": "11d90a9f30ec35ba4b60b3db502bd3d554427554cc8dca0d0df172a861fbd56d",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/03l-daily-reports-result.png",
+          "label": "daily site reports: exact hours, weather Unknown unless stated, two reports for one site and date, a photo from another day and an empty report, each in a sentence",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 137520,
+          "sha256": "cad9b7b7f70cdd20002343fab0469f758dcaf105e9ec3cbc2425b01d9448f40a",
           "width": 1280,
           "height": 800
         },
@@ -295,8 +314,8 @@
             "width": 1280,
             "height": 800
           },
-          "bytes": 106000,
-          "sha256": "986c247ecb7605b19f923e785b8aa89ed6ed2d82e6cdb9a4f5559310d768237f",
+          "bytes": 106920,
+          "sha256": "682d9278593a8548b8319de2299d18ceaeb076d563c26dac6bc76eac874d3d55",
           "width": 1280,
           "height": 800
         },
@@ -416,6 +435,13 @@
           "unknown": "Tablet-5 on R9 rejected"
         },
         {
+          "id": "daily-report-hours-exact-weather-unknown-not-zero",
+          "pass": true,
+          "dsr1": "21.5 labour hours, 0.3 plant hours, weather Unknown",
+          "dsr2": "weather 2.5 hours lost, empty",
+          "issues": "same site and date twice; photo from the day before; empty report"
+        },
+        {
           "id": "result-disappears-on-edit",
           "pass": true
         },
@@ -432,7 +458,7 @@
         {
           "id": "draft-survives-reload",
           "pass": true,
-          "restored": "as-of dates, current drawing, both RFIs with their status and response, the submittal with its route, submissions and reviews, the inspection plan with its releasers and steps, the as-built drawing and redlines, the orders, order lines, dockets and docket lines, the timesheet entries and outputs, the permit, work and observations, the contract items, claims and claim lines, the temporary works items, cranes, chart points and lifts, the offline package lists, the server records and pushes"
+          "restored": "as-of dates, current drawing, both RFIs with their status and response, the submittal with its route, submissions and reviews, the inspection plan with its releasers and steps, the as-built drawing and redlines, the orders, order lines, dockets and docket lines, the timesheet entries and outputs, the permit, work and observations, the contract items, claims and claim lines, the temporary works items, cranes, chart points and lifts, the offline package lists, the server records and pushes, the daily reports with their labour, plant, work and attachments"
         }
       ],
       "screenshots": [
@@ -467,8 +493,8 @@
             "width": 834,
             "height": 1112
           },
-          "bytes": 108628,
-          "sha256": "664455ba2688ea850b51337bf5666128f5b6eb847407c7e459a4d09d5bc9d62d",
+          "bytes": 108677,
+          "sha256": "a96b02237d0a6a699731af65c504cefd43f35a3cfb877b41c789239288372eee",
           "width": 834,
           "height": 1112
         },
@@ -479,8 +505,8 @@
             "width": 834,
             "height": 1112
           },
-          "bytes": 112680,
-          "sha256": "6fb8512756fe39b770e99ce90feee2561b01bbb44d2da7a23923910a32a5fc08",
+          "bytes": 112664,
+          "sha256": "2894eda1f54353adbc9291452c5fd204f30bcba372c031361850b99de418f40d",
           "width": 834,
           "height": 1112
         },
@@ -491,8 +517,8 @@
             "width": 834,
             "height": 1112
           },
-          "bytes": 107299,
-          "sha256": "14a1b466c82be62ca64400d65efec8e57fb342d0b2e1dad0755179d4bf9cbb0e",
+          "bytes": 107296,
+          "sha256": "29a76ad94bc826b37cb0119e3ead5b49faadbbae05a847c0c03a28fe6f246706",
           "width": 834,
           "height": 1112
         },
@@ -503,8 +529,8 @@
             "width": 834,
             "height": 1112
           },
-          "bytes": 110568,
-          "sha256": "ba71678e0ed9bd545b716aa45feb4fae0ed74c3dac84993de45378dd8b7eb776",
+          "bytes": 110435,
+          "sha256": "2c7759bb671a74030d9cf5f5e796fca52af37ddcd6dcac24b31f509a6c0be18d",
           "width": 834,
           "height": 1112
         },
@@ -515,8 +541,8 @@
             "width": 834,
             "height": 1112
           },
-          "bytes": 113471,
-          "sha256": "69de820eac558f9db1d3368259da5be75654acdac219783a33cccddd62a70cb0",
+          "bytes": 113569,
+          "sha256": "aee454003e525494404cca68f25e55908027924f817265160e009f718840381e",
           "width": 834,
           "height": 1112
         },
@@ -527,8 +553,8 @@
             "width": 834,
             "height": 1112
           },
-          "bytes": 112998,
-          "sha256": "215997dc2caaeb0b552148e096b5c5aff97fa8a30fcaac8d00596128d30f75a5",
+          "bytes": 112650,
+          "sha256": "545f5c8f96c3bc21f09f3b50e89ce1db2ec88ad10d0faa22bb95115e6bf05f84",
           "width": 834,
           "height": 1112
         },
@@ -539,8 +565,8 @@
             "width": 834,
             "height": 1112
           },
-          "bytes": 118649,
-          "sha256": "279b761ca9b832f1189fa5728cf8a0547724bc13e20dde4ce39ccaf517019e4d",
+          "bytes": 118537,
+          "sha256": "53e5778091b47a69ff1a6e62a1e0fdccb85ac50dd78b7770ffbfd1e28e1adb51",
           "width": 834,
           "height": 1112
         },
@@ -551,8 +577,8 @@
             "width": 834,
             "height": 1112
           },
-          "bytes": 118281,
-          "sha256": "2b4796453622560c03653606a2657cb6510577abab6778d7c2d41319c36c2d99",
+          "bytes": 118153,
+          "sha256": "6707f2691f99f26b754eb77e37ba41763aba6e894a738b1403e961bd3ee7e42d",
           "width": 834,
           "height": 1112
         },
@@ -563,8 +589,8 @@
             "width": 834,
             "height": 1112
           },
-          "bytes": 116854,
-          "sha256": "1448091f7a2b8592573f8ee4cd1a392ddef94c99cb8d62eaed4be89e7a4e5ff5",
+          "bytes": 116837,
+          "sha256": "32ac694285b986feb414fffa72d3e9601772877a6c86b2da959c3be08dc36fb1",
           "width": 834,
           "height": 1112
         },
@@ -575,8 +601,8 @@
             "width": 834,
             "height": 1112
           },
-          "bytes": 110727,
-          "sha256": "814d7ca0e7c2f7bdc0bcb2f3f708ad2ae8e0964eaa3bca0412a75717215d2525",
+          "bytes": 110852,
+          "sha256": "9dba3854644202995e365c769b864355e4ce8cc41a7a5995c8f06164e2ce1824",
           "width": 834,
           "height": 1112
         },
@@ -587,8 +613,20 @@
             "width": 834,
             "height": 1112
           },
-          "bytes": 108931,
-          "sha256": "a8832aac22c2065fc7180db643224dd23c9626a4ff764d8abd120d4f11af4497",
+          "bytes": 108958,
+          "sha256": "4fcd2c8e7de10841f7e1dc5ad479c99b99d841b1daa89b691a84128744cb8f23",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/03l-daily-reports-result.png",
+          "label": "daily site reports: exact hours, weather Unknown unless stated, two reports for one site and date, a photo from another day and an empty report, each in a sentence",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 116077,
+          "sha256": "32df15a69d273aa53fafd504bf34fe648dcd70b35f2f02a227ec48bfaa8bbf97",
           "width": 834,
           "height": 1112
         },
@@ -599,8 +637,8 @@
             "width": 834,
             "height": 1112
           },
-          "bytes": 73655,
-          "sha256": "4f7a59f2ce83d0382cca527f042c94ffb575449788ac0c0cc052769646298dd0",
+          "bytes": 75465,
+          "sha256": "29de21f17b5efbfe2689123acdef00234a87195b32b0d44722cabef72d9b7538",
           "width": 834,
           "height": 1112
         },
@@ -620,6 +658,6 @@
     }
   ],
   "browserErrors": [],
-  "finishedAt": "2026-10-23T21:55:26.330Z",
+  "finishedAt": "2026-10-23T22:10:43.085Z",
   "result": "PASS"
 }

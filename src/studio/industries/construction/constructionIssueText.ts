@@ -171,6 +171,16 @@ export function constructionIssueSentence(issue: Issue): string {
       return `${num(issue.device)} edited record ${num(issue.recordId)} from version ${num(issue.baseVersion)}, but the server has moved on to version ${num(issue.serverVersion)} with different content. Both versions are kept for a person to resolve.`;
     case "devices-disagree":
       return `${Array.isArray(issue.devices) ? issue.devices.join(" and ") : num(issue.devices)} each changed record ${num(issue.recordId)} from the current version, with different content. Neither is applied; a person must choose.`;
+    case "duplicate-report-id":
+      return `Report ${num(issue.reportId)} is listed more than once.`;
+    case "duplicate-site-date":
+      return `Site ${num(issue.siteId)} has more than one report for ${num(issue.reportDate)} (${Array.isArray(issue.reportIds) ? issue.reportIds.join(", ") : num(issue.reportIds)}).`;
+    case "duplicate-attachment-id":
+      return `Report ${num(issue.reportId)} lists attachment ${num(issue.attachmentId)} more than once.`;
+    case "attachment-captured-outside-report-date":
+      return `Report ${num(issue.reportId)}: attachment ${num(issue.attachmentId)} was captured at ${num(issue.capturedAt)}, which is not on the report's date.`;
+    case "report-without-content":
+      return `Report ${num(issue.reportId)} has no labour, plant or work records.`;
     default: {
       const { kind, ...rest } = issue;
       const details = Object.entries(rest).map(([key, value]) => `${key}: ${String(value)}`).join(", ");

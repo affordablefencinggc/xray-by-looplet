@@ -148,6 +148,20 @@ export function ConstructionDraftResult({ result }: { result: ConstructionFormRe
       <p className="industry-note">This compares the versions and fingerprints you typed. It never merges and never chooses a winner.</p>
     </div>}
 
-    {!result.rfiRegister && !result.submittalRegister && !result.inspectionTestPlan && !result.asBuiltMarkup && !result.deliveryReceiving && !result.crewTimesheets && !result.siteSafety && !result.progressClaims && !result.temporaryWorksAndLifts && !result.offlinePackage && !result.syncConflicts && <p className="industry-note">Nothing entered yet. Fill in a row above and press Calculate construction draft.</p>}
+    {result.dailySiteReports && <div data-construction-section="daily-site-reports">
+      <h3>Daily site reports</h3>
+      <div className="industry-table-wrap" tabIndex={0} role="region" aria-label="Daily site reports table"><table>
+        <caption>Hours and attachments for each report</caption>
+        <thead><tr><th>Report</th><th>Site</th><th>Date</th><th>Author</th><th>Labour hours</th><th>Plant hours</th><th>Weather hours lost</th><th>Attachments</th></tr></thead>
+        <tbody>{result.dailySiteReports.reports.map((row, index) => <tr key={`${row.reportId}-${index}`}>
+          <td className="construction-nowrap">{row.reportId}</td><td className="construction-nowrap">{row.siteId}</td><td className="construction-nowrap">{row.reportDate}</td><td>{row.authorName}</td><td>{row.labourHours}</td><td>{row.plantHours}</td>
+          <td>{row.hoursLost === null ? "Unknown" : row.hoursLost}</td><td>{row.attachmentCount}</td>
+        </tr>)}</tbody>
+      </table></div>
+      {issueList(result.dailySiteReports.issues)}
+      <p className="industry-note">Labour hours are workers times hours each, and all hours are added in exact hundredths. Weather hours lost is Unknown unless the author stated it, and is never filled in from a forecast. An attachment's date is the date as written in its own time zone. This is a record of what you typed, not a verified progress or safety statement.</p>
+    </div>}
+
+    {!result.rfiRegister && !result.submittalRegister && !result.inspectionTestPlan && !result.asBuiltMarkup && !result.deliveryReceiving && !result.crewTimesheets && !result.siteSafety && !result.progressClaims && !result.temporaryWorksAndLifts && !result.offlinePackage && !result.syncConflicts && !result.dailySiteReports && <p className="industry-note">Nothing entered yet. Fill in a row above and press Calculate construction draft.</p>}
   </section>;
 }

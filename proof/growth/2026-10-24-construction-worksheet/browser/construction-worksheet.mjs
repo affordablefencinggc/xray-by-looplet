@@ -540,6 +540,61 @@ async function runOne(spec) {
   check("sync-conflicts-never-merged-or-won", { summary: "3 pushes need a person", disagree: "Tablet-1 and Tablet-2 on R1", conflict: "Tablet-3 on R2 from version 0", stale: "Tablet-4 matches the server: nothing lost", unknown: "Tablet-5 on R9 rejected" });
   await shot("03k-sync-result.png", "offline synchronisation: two devices that disagree, an edit from an old version, a harmless stale push and an unknown record, never merged and no winner chosen", form.locator('[data-construction-section="sync-conflicts"]'));
 
+  // 2l. Daily site reports: DSR-1 for SITE-A on 2026-10-20 has labour 3 x 7.1 h + 1 x 0.2 h (21.5 h, which floating point would give as
+  //     21.499999999999996), plant 0.1 h + 0.2 h (0.3 h), a work record, no weather stated (Unknown, not zero), and a photo captured on 2026-10-19.
+  //     DSR-2 is a second report for the same site and date with weather stated (2.5 h lost) and nothing else.
+  const addDsrReport = async (index, id, conditions, lost) => {
+    const row = await addRow("Add report", `Report ${index}`);
+    await fill(row.getByLabel("Report", { exact: true }), id);
+    await fill(row.getByLabel("Report site", { exact: true }), "SITE-A");
+    await fill(row.getByLabel("Report date", { exact: true }), "2026-10-20");
+    await fill(row.getByLabel("Report created at", { exact: true }), "2026-10-20T17:00:00+10:00");
+    await fill(row.getByLabel("Report author", { exact: true }), "Foreman");
+    await fill(row.getByLabel("Report author role", { exact: true }), "Site supervisor");
+    if (conditions) await fill(row.getByLabel("Report weather conditions (optional)", { exact: true }), conditions);
+    if (lost) await fill(row.getByLabel("Report weather hours lost (optional)", { exact: true }), lost);
+  };
+  await addDsrReport(1, "DSR-1", "", "");
+  await addDsrReport(2, "DSR-2", "Rain", "2.5");
+  const addDsrLabour = async (index, trade, workers, hours) => {
+    const row = await addRow("Add labour line", `Labour line ${index}`);
+    await fill(row.getByLabel("Labour line report", { exact: true }), "DSR-1");
+    await fill(row.getByLabel("Labour line trade", { exact: true }), trade);
+    await fill(row.getByLabel("Labour line workers", { exact: true }), workers);
+    await fill(row.getByLabel("Labour line hours each", { exact: true }), hours);
+  };
+  await addDsrLabour(1, "Carpenter", "3", "7.1");
+  await addDsrLabour(2, "Labourer", "1", "0.2");
+  const addDsrPlant = async (index, item, hours) => {
+    const row = await addRow("Add plant line", `Plant line ${index}`);
+    await fill(row.getByLabel("Plant line report", { exact: true }), "DSR-1");
+    await fill(row.getByLabel("Plant line item", { exact: true }), item);
+    await fill(row.getByLabel("Plant line hours", { exact: true }), hours);
+  };
+  await addDsrPlant(1, "Excavator", "0.1");
+  await addDsrPlant(2, "Roller", "0.2");
+  const dsrWork = await addRow("Add work record", "Work record 1");
+  await fill(dsrWork.getByLabel("Work record report", { exact: true }), "DSR-1");
+  await fill(dsrWork.getByLabel("Work record description", { exact: true }), "Frame level 1 walls");
+  const dsrPhoto = await addRow("Add attachment", "Attachment 1");
+  await fill(dsrPhoto.getByLabel("Attachment report", { exact: true }), "DSR-1");
+  await fill(dsrPhoto.getByLabel("Attachment", { exact: true }), "P1");
+  await fill(dsrPhoto.getByLabel("Attachment file name", { exact: true }), "P1.jpg");
+  await fill(dsrPhoto.getByLabel("Attachment author", { exact: true }), "Foreman");
+  await fill(dsrPhoto.getByLabel("Attachment captured at", { exact: true }), "2026-10-19T09:30:00+10:00");
+  await fill(dsrPhoto.getByLabel("Attachment fingerprint (SHA-256)", { exact: true }), "a".repeat(64));
+  await calculate();
+  await form.locator("[data-construction-result]").waitFor();
+  const dr = await sectionText("daily-site-reports");
+  assert.match(dr, /DSR-1 SITE-A 2026-10-20 Foreman 21\.5 0\.3 Unknown 1/, `DSR-1 row (exact hours, weather Unknown) in: ${dr}`);
+  assert.match(dr, /DSR-2 SITE-A 2026-10-20 Foreman 0 0 2\.5 0/, `DSR-2 row in: ${dr}`);
+  assert.match(dr, /Site SITE-A has more than one report for 2026-10-20 \(DSR-1, DSR-2\)\./, `duplicate site date in: ${dr}`);
+  assert.match(dr, /Report DSR-1: attachment P1 was captured at 2026-10-19T09:30:00\+10:00, which is not on the report's date\./, `attachment date in: ${dr}`);
+  assert.match(dr, /Report DSR-2 has no labour, plant or work records\./, `empty report in: ${dr}`);
+  assert.ok(!/duplicate-site-date|attachment-captured|report-without|\{|undefined|NaN/.test(dr), "no raw issue kind or JSON in the daily report result");
+  check("daily-report-hours-exact-weather-unknown-not-zero", { dsr1: "21.5 labour hours, 0.3 plant hours, weather Unknown", dsr2: "weather 2.5 hours lost, empty", issues: "same site and date twice; photo from the day before; empty report" });
+  await shot("03l-daily-reports-result.png", "daily site reports: exact hours, weather Unknown unless stated, two reports for one site and date, a photo from another day and an empty report, each in a sentence", form.locator('[data-construction-section="daily-site-reports"]'));
+
   // 3. Editing any input removes the result at once.
   await fill(rfi1.getByLabel("RFI subject", { exact: true }), "Slab edge detail 2");
   assert.equal(await form.locator("[data-construction-result]").count(), 0, "the result must disappear when an input changes");
@@ -607,7 +662,10 @@ async function runOne(spec) {
   assert.equal(await section("Server record 2").getByLabel("Server record version", { exact: true }).inputValue(), "1");
   assert.equal(await section("Push 3").getByLabel("Push edited from version", { exact: true }).inputValue(), "0");
   assert.equal(await section("Push 5").getByLabel("Push record", { exact: true }).inputValue(), "R9");
-  check("draft-survives-reload", { restored: "as-of dates, current drawing, both RFIs with their status and response, the submittal with its route, submissions and reviews, the inspection plan with its releasers and steps, the as-built drawing and redlines, the orders, order lines, dockets and docket lines, the timesheet entries and outputs, the permit, work and observations, the contract items, claims and claim lines, the temporary works items, cranes, chart points and lifts, the offline package lists, the server records and pushes" });
+  assert.equal(await section("Labour line 1").getByLabel("Labour line hours each", { exact: true }).inputValue(), "7.1");
+  assert.equal(await section("Report 2").getByLabel("Report weather hours lost (optional)", { exact: true }).inputValue(), "2.5");
+  assert.equal(await section("Attachment 1").getByLabel("Attachment captured at", { exact: true }).inputValue(), "2026-10-19T09:30:00+10:00");
+  check("draft-survives-reload", { restored: "as-of dates, current drawing, both RFIs with their status and response, the submittal with its route, submissions and reviews, the inspection plan with its releasers and steps, the as-built drawing and redlines, the orders, order lines, dockets and docket lines, the timesheet entries and outputs, the permit, work and observations, the contract items, claims and claim lines, the temporary works items, cranes, chart points and lifts, the offline package lists, the server records and pushes, the daily reports with their labour, plant, work and attachments" });
   await shot("05-after-reload.png", "the same worksheet after a reload", form);
   await context.close();
 }
