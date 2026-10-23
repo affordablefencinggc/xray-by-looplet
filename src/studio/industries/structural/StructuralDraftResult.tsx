@@ -47,6 +47,19 @@ export function StructuralDraftResult({ result }: { result: StructuralFormResult
       {issueList(result.barSchedule.issues)}
     </div>}
 
-    {!result.memberSchedule && !result.barSchedule && <p className="industry-note">Nothing entered yet. Fill in a row above and press Calculate structural draft.</p>}
+    {result.loadCombinations && <div data-structural-section="load-combinations">
+      <h3>Load combinations</h3>
+      <div className="industry-table-wrap"><table>
+        <caption>Each combination as the sum of factor times load</caption>
+        <thead><tr><th>Combination</th><th>Total</th><th>Unit</th></tr></thead>
+        <tbody>{result.loadCombinations.combinations.map((row) => <tr key={row.combinationId}>
+          <td>{row.combinationId}</td><td>{row.value === null ? "Unknown" : row.value}</td><td>{row.unit ?? "Unknown"}</td>
+        </tr>)}</tbody>
+      </table></div>
+      <p className="industry-note">Only the factors you supplied are applied. A combination with a problem shows Unknown, not a total. Not included: {result.loadCombinations.exclusions.join(", ")}.</p>
+      {issueList(result.loadCombinations.issues)}
+    </div>}
+
+    {!result.memberSchedule && !result.barSchedule && !result.loadCombinations && <p className="industry-note">Nothing entered yet. Fill in a row above and press Calculate structural draft.</p>}
   </section>;
 }

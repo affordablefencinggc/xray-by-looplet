@@ -4,7 +4,10 @@ import {
   calculateStructuralForm,
   createEmptyStructuralBar,
   createEmptyStructuralBarLibraryEntry,
+  createEmptyStructuralCombination,
+  createEmptyStructuralCombinationFactor,
   createEmptyStructuralForm,
+  createEmptyStructuralLoadCase,
   createEmptyStructuralMember,
   createEmptyStructuralSection,
   evaluateStructuralForm,
@@ -18,7 +21,7 @@ const member = (over = {}) => ({ ...createEmptyStructuralMember(), memberId: "M1
 const form = (over: Partial<StructuralForm> = {}): StructuralForm => ({ ...createEmptyStructuralForm(), sections: [], ...over });
 
 test("an empty worksheet reports nothing at all, not a zero", () => {
-  assert.deepEqual(calculateStructuralForm(createEmptyStructuralForm()), { memberSchedule: null, barSchedule: null });
+  assert.deepEqual(calculateStructuralForm(createEmptyStructuralForm()), { memberSchedule: null, barSchedule: null, loadCombinations: null });
 });
 
 test("members total per section with the order length rounded up and the mass from the supplied mass per metre", () => {
@@ -138,4 +141,65 @@ test("a bar cut length of 1.005 is read exactly", () => {
   const result = calculateStructuralForm(form({ barLibrary: [lib()], bars: [bar({ count: "1", cutLength: op("1.005", "Synthetic") })] }));
   assert.equal(result.barSchedule!.byDiameter[0].totalLengthM, 1.005);
   assert.equal(result.barSchedule!.byDiameter[0].orderLengthM, 2);
+});
+
+const lcase = (over = {}) => ({ ...createEmptyStructuralLoadCase(), caseId: "DL", description: "Dead load", unit: "kN", magnitude: "10", sourceReference: "Synthetic loads schedule", ...over });
+const lcombo = (over = {}) => ({ ...createEmptyStructuralCombination(), combinationId: "C1", description: "Combination one", ...over });
+const lfactor = (over = {}) => ({ ...createEmptyStructuralCombinationFactor(), combinationId: "C1", caseId: "DL", factor: op("1.2", "Synthetic basis"), ...over });
+const lform = (over: Partial<StructuralForm> = {}) => form({ loadCases: [lcase(), lcase({ caseId: "LL", description: "Live load", magnitude: "5" })], combinations: [lcombo()], combinationFactors: [lfactor(), lfactor({ caseId: "LL", factor: op("1.5", "Synthetic basis") })], ...over });
+
+test("a combination is the sum of factor times load, including an opposing negative load", () => {
+  const ok = calculateStructuralForm(lform());
+  assert.equal(ok.loadCombinations!.combinations[0].value, 19.5);
+  assert.equal(ok.loadCombinations!.combinations[0].unit, "kN");
+  const uplift = calculateStructuralForm(lform({ loadCases: [lcase(), lcase({ caseId: "UP", description: "Uplift", magnitude: "-3" })], combinationFactors: [lfactor({ factor: op("0.9", "Synthetic") }), lfactor({ caseId: "UP", factor: op("1.5", "Synthetic") })] }));
+  assert.equal(uplift.loadCombinations!.combinations[0].value, 4.5);
+});
+
+test("a mass with a supplied gravity becomes a weight in kN", () => {
+  const result = calculateStructuralForm(lform({ loadCases: [lcase({ caseId: "M1", magnitude: "", massKg: "1000", gravityMPerS2: "9.81" })], combinationFactors: [lfactor({ caseId: "M1", factor: op("1", "Synthetic") })] }));
+  assert.equal(result.loadCombinations!.combinations[0].value, 9.81);
+});
+
+test("a load of 0.29 is read exactly", () => {
+  const result = calculateStructuralForm(lform({ loadCases: [lcase({ magnitude: "0.29" })], combinationFactors: [lfactor({ factor: op("1", "Synthetic") })] }));
+  assert.equal(result.loadCombinations!.combinations[0].value, 0.29);
+});
+
+test("a combination that names an unknown case, mixes units, or repeats a case shows no total", () => {
+  const unknown = calculateStructuralForm(lform({ combinationFactors: [lfactor({ caseId: "ZZ" })] }));
+  assert.equal(unknown.loadCombinations!.combinations[0].value, null);
+  assert.equal(unknown.loadCombinations!.issues[0].kind, "combination-names-unknown-case");
+  const mixed = calculateStructuralForm(lform({ loadCases: [lcase(), lcase({ caseId: "LL", description: "Live", magnitude: "5", unit: "kPa" })], combinationFactors: [lfactor(), lfactor({ caseId: "LL" })] }));
+  assert.equal(mixed.loadCombinations!.combinations[0].value, null);
+  const twice = calculateStructuralForm(lform({ combinationFactors: [lfactor(), lfactor()] }));
+  assert.equal(twice.loadCombinations!.combinations[0].value, null);
+});
+
+test("bad load values are refused in plain words naming the row and field", () => {
+  const cases: Array<[Partial<StructuralForm>, RegExp]> = [
+    [{ loadCases: [lcase({ magnitude: "", massKg: "" })] }, /Load case 1: enter a magnitude, or a mass with a gravity/],
+    [{ loadCases: [lcase({ massKg: "5" })] }, /Load case 1: give either a magnitude or a mass with a gravity, not both/],
+    [{ loadCases: [lcase({ magnitude: "0" })] }, /Load case 1 magnitude: enter a value other than zero/],
+    [{ loadCases: [lcase({ magnitude: "1.2345" })] }, /Load case 1 magnitude: enter at most 3 decimal places/],
+    [{ loadCases: [lcase({ magnitude: "abc" })] }, /Load case 1 magnitude: enter an explicit decimal value/],
+    [{ loadCases: [lcase({ magnitude: "", massKg: "100", gravityMPerS2: "" })] }, /Load case 1 gravity: enter the value/],
+    [{ loadCases: [lcase({ magnitude: "", massKg: "-100", gravityMPerS2: "9.81" })] }, /Load case 1 mass: enter an explicit decimal value/],
+    [{ loadCases: [lcase({ sourceReference: "" })] }, /Load case 1: enter the source reference/],
+    [{ loadCases: [lcase({ unit: "" })] }, /Load case 1 unit: enter the identifier/],
+    [{ combinationFactors: [lfactor({ factor: op("1.2", "") })] }, /Factor 1: enter the source reference for this value/],
+    [{ combinationFactors: [lfactor(), lfactor({ combinationId: "C9" })] }, /Factor 2 combination: C9 is not in the list of combinations/],
+    [{ combinationFactors: [] }, /Combination 1: add at least one factor row naming C1/],
+    [{ combinations: [] }, /Load combinations: enter at least one combination/],
+    [{ loadCases: [] }, /Load combinations: enter at least one load case/],
+  ];
+  for (const [over, message] of cases) assert.throws(() => calculateStructuralForm(lform(over)), message);
+});
+
+test("blank load rows are skipped and an older saved draft without load fields still opens", () => {
+  const blank = calculateStructuralForm(form({ loadCases: [createEmptyStructuralLoadCase()], combinations: [createEmptyStructuralCombination()], combinationFactors: [createEmptyStructuralCombinationFactor()] }));
+  assert.equal(blank.loadCombinations, null);
+  const { loadCases, combinations, combinationFactors, ...older } = createEmptyStructuralForm();
+  const parsed = structuralFormSchema.parse(older);
+  assert.deepEqual([parsed.loadCases, parsed.combinations, parsed.combinationFactors], [[], [], []]);
 });

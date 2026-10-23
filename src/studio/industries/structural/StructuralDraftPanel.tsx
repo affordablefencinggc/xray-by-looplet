@@ -5,6 +5,9 @@ import { StructuralDraftResult } from "./StructuralDraftResult.tsx";
 import {
   createEmptyStructuralBar,
   createEmptyStructuralBarLibraryEntry,
+  createEmptyStructuralCombination,
+  createEmptyStructuralCombinationFactor,
+  createEmptyStructuralLoadCase,
   createEmptyStructuralMember,
   createEmptyStructuralSection,
   evaluateStructuralForm,
@@ -87,6 +90,49 @@ export function StructuralDraftPanel({ value, onChange, disabled }: IndustryDraf
         <button type="button" onClick={() => change({ ...value, bars: value.bars.filter((_, i) => i !== index) })}>Remove bar {index + 1}</button>
       </fieldset>)}
       <div className="industry-actions"><button type="button" disabled={value.bars.length >= 5000} onClick={() => change({ ...value, bars: [...value.bars, createEmptyStructuralBar()] })}>Add bar</button></div>
+    </fieldset>
+
+    <fieldset disabled={disabled}>
+      <legend>Load combinations</legend>
+      <p className="industry-note">List each load case, then each combination, then the factor on each case in each combination. Give a case either a magnitude (negative for an opposing action such as uplift) or a mass with a gravity. This applies only the factors you type: it holds no load factor, gravity or standard.</p>
+      {value.loadCases.map((entry, index) => {
+        const setCase = (patch: Partial<typeof entry>) => change({ ...value, loadCases: value.loadCases.map((row, i) => i === index ? { ...row, ...patch } : row) });
+        return <fieldset key={index}>
+          <legend>Load case {index + 1}</legend>
+          <div className="industry-fields">
+            {textField(`case-${index}-id`, "Load case", entry.caseId, next => setCase({ caseId: next }))}
+            {textField(`case-${index}-desc`, "Load case description", entry.description, next => setCase({ description: next }))}
+            {textField(`case-${index}-unit`, "Load case unit", entry.unit, next => setCase({ unit: next }))}
+          </div>
+          <div className="industry-fields">
+            {textField(`case-${index}-mag`, "Load case magnitude", entry.magnitude, next => setCase({ magnitude: next }))}
+            {textField(`case-${index}-mass`, "Load case mass (kg)", entry.massKg, next => setCase({ massKg: next }))}
+            {textField(`case-${index}-grav`, "Load case gravity (m/s2)", entry.gravityMPerS2, next => setCase({ gravityMPerS2: next }))}
+          </div>
+          {textField(`case-${index}-ref`, "Load case source reference", entry.sourceReference, next => setCase({ sourceReference: next }))}
+          <button type="button" onClick={() => change({ ...value, loadCases: value.loadCases.filter((_, i) => i !== index) })}>Remove load case {index + 1}</button>
+        </fieldset>;
+      })}
+      <div className="industry-actions"><button type="button" disabled={value.loadCases.length >= 200} onClick={() => change({ ...value, loadCases: [...value.loadCases, createEmptyStructuralLoadCase()] })}>Add load case</button></div>
+      {value.combinations.map((entry, index) => <fieldset key={index}>
+        <legend>Combination {index + 1}</legend>
+        <div className="industry-fields">
+          {textField(`combo-${index}-id`, "Combination", entry.combinationId, next => change({ ...value, combinations: value.combinations.map((row, i) => i === index ? { ...row, combinationId: next } : row) }))}
+          {textField(`combo-${index}-desc`, "Combination description", entry.description, next => change({ ...value, combinations: value.combinations.map((row, i) => i === index ? { ...row, description: next } : row) }))}
+        </div>
+        <button type="button" onClick={() => change({ ...value, combinations: value.combinations.filter((_, i) => i !== index) })}>Remove combination {index + 1}</button>
+      </fieldset>)}
+      <div className="industry-actions"><button type="button" disabled={value.combinations.length >= 200} onClick={() => change({ ...value, combinations: [...value.combinations, createEmptyStructuralCombination()] })}>Add combination</button></div>
+      {value.combinationFactors.map((entry, index) => <fieldset key={index}>
+        <legend>Factor {index + 1}</legend>
+        <div className="industry-fields">
+          {textField(`fac-${index}-combo`, "Factor combination", entry.combinationId, next => change({ ...value, combinationFactors: value.combinationFactors.map((row, i) => i === index ? { ...row, combinationId: next } : row) }))}
+          {textField(`fac-${index}-case`, "Factor load case", entry.caseId, next => change({ ...value, combinationFactors: value.combinationFactors.map((row, i) => i === index ? { ...row, caseId: next } : row) }))}
+        </div>
+        {operandFields(`fac-${index}-val`, "Factor value", entry.factor, next => change({ ...value, combinationFactors: value.combinationFactors.map((row, i) => i === index ? { ...row, factor: next } : row) }))}
+        <button type="button" onClick={() => change({ ...value, combinationFactors: value.combinationFactors.filter((_, i) => i !== index) })}>Remove factor {index + 1}</button>
+      </fieldset>)}
+      <div className="industry-actions"><button type="button" disabled={value.combinationFactors.length >= 2000} onClick={() => change({ ...value, combinationFactors: [...value.combinationFactors, createEmptyStructuralCombinationFactor()] })}>Add factor</button></div>
     </fieldset>
 
     <div className="industry-actions"><button type="submit" disabled={disabled}>Calculate structural draft</button></div>

@@ -1,5 +1,6 @@
 import { z, ZodError } from "zod";
 import { calculateBarScheduleDraft } from "./barSchedule.ts";
+import { combineLoadsDraft } from "./loadCombinations.ts";
 import { calculateMemberScheduleDraft } from "./memberSchedule.ts";
 
 const text = z.string().max(1000);
@@ -19,12 +20,24 @@ const memberForm = z.object({ memberId: text, sectionId: text, length: operandFo
 const barLibraryForm = z.object({ diameterMm: numericText, massKgPerM: operandForm }).strict();
 const barForm = z.object({ mark: text, diameterMm: numericText, count: numericText, cutLength: operandForm }).strict();
 
+const loadCaseForm = z.object({
+  caseId: text, description: text, unit: text,
+  /** Either a magnitude (negative for an opposing action) or a mass with a gravity, never both. */
+  magnitude: numericText, massKg: numericText, gravityMPerS2: numericText,
+  sourceReference: text,
+}).strict();
+const combinationForm = z.object({ combinationId: text, description: text }).strict();
+const combinationFactorForm = z.object({ combinationId: text, caseId: text, factor: operandForm }).strict();
+
 export const structuralFormSchema = z.object({
   sections: z.array(sectionForm).max(200),
   members: z.array(memberForm).max(2000),
   // Defaults keep a draft saved before the bar schedule existed openable.
   barLibrary: z.array(barLibraryForm).max(100).default([]),
   bars: z.array(barForm).max(5000).default([]),
+  loadCases: z.array(loadCaseForm).max(200).default([]),
+  combinations: z.array(combinationForm).max(200).default([]),
+  combinationFactors: z.array(combinationFactorForm).max(2000).default([]),
   calculated: z.boolean(),
 }).strict();
 
@@ -38,13 +51,33 @@ export const createEmptyStructuralSection = (): StructuralSectionForm => ({ sect
 export const createEmptyStructuralMember = (): StructuralMemberForm => ({ memberId: "", sectionId: "", length: emptyOperand() });
 export const createEmptyStructuralBarLibraryEntry = (): StructuralForm["barLibrary"][number] => ({ diameterMm: "", massKgPerM: emptyOperand() });
 export const createEmptyStructuralBar = (): StructuralForm["bars"][number] => ({ mark: "", diameterMm: "", count: "", cutLength: emptyOperand() });
+export const createEmptyStructuralLoadCase = (): StructuralForm["loadCases"][number] => ({ caseId: "", description: "", unit: "", magnitude: "", massKg: "", gravityMPerS2: "", sourceReference: "" });
+export const createEmptyStructuralCombination = (): StructuralForm["combinations"][number] => ({ combinationId: "", description: "" });
+export const createEmptyStructuralCombinationFactor = (): StructuralForm["combinationFactors"][number] => ({ combinationId: "", caseId: "", factor: emptyOperand() });
 export const createEmptyStructuralForm = (): StructuralForm => ({
   sections: [createEmptyStructuralSection()],
   members: [],
   barLibrary: [],
   bars: [],
+  loadCases: [],
+  combinations: [],
+  combinationFactors: [],
   calculated: false,
 });
+
+/** A decimal as typed, optionally negative, never zero, limited to a number of decimals and refused in words. */
+function decimalFrom(raw: string, label: string, decimals: number, allowNegative: boolean): number {
+  const trimmed = raw.trim();
+  if (trimmed === "") throw Error(`${label}: enter the value.`);
+  const pattern = allowNegative ? /^-?(?:\d+(?:\.\d*)?|\.\d+)$/ : /^(?:\d+(?:\.\d*)?|\.\d+)$/;
+  if (!pattern.test(trimmed)) throw Error(`${label}: enter an explicit decimal value.`);
+  const value = Number(trimmed);
+  if (!Number.isFinite(value)) throw Error(`${label}: value is outside the supported numeric range.`);
+  if (value === 0) throw Error(`${label}: enter a value other than zero.`);
+  const factor = 10 ** decimals;
+  if (Math.abs(value * factor - Math.round(value * factor)) > 1e-6) throw Error(`${label}: enter at most ${decimals} decimal places.`);
+  return value;
+}
 
 /** A whole number as typed, for a diameter in millimetres or a bar count. */
 function wholeNumberFrom(raw: string, label: string, max: number): number {
@@ -101,6 +134,7 @@ function rowIsBlank(fields: ReadonlyArray<string | { value: string } | undefined
 export type StructuralFormResult = {
   memberSchedule: ReturnType<typeof calculateMemberScheduleDraft> | null;
   barSchedule: ReturnType<typeof calculateBarScheduleDraft> | null;
+  loadCombinations: ReturnType<typeof combineLoadsDraft> | null;
 };
 
 /** Run every calculation the user has entered inputs for. A worksheet with nothing entered reports
@@ -147,7 +181,48 @@ export function calculateStructuralForm(form: unknown): StructuralFormResult {
       })),
     });
   };
-  return { memberSchedule: memberSchedule(), barSchedule: barSchedule() };
+  const caseRows = parsed.loadCases.filter((entry) => !rowIsBlank([entry.caseId, entry.description, entry.unit, entry.magnitude, entry.massKg, entry.gravityMPerS2, entry.sourceReference]));
+  const combinationRows = parsed.combinations.filter((entry) => !rowIsBlank([entry.combinationId, entry.description]));
+  const factorRows = parsed.combinationFactors.filter((entry) => !rowIsBlank([entry.combinationId, entry.caseId, entry.factor]));
+  const loadCombinations = (): ReturnType<typeof combineLoadsDraft> | null => {
+    if (caseRows.length === 0 && combinationRows.length === 0 && factorRows.length === 0) return null;
+    if (caseRows.length === 0) throw Error("Load combinations: enter at least one load case.");
+    if (combinationRows.length === 0) throw Error("Load combinations: enter at least one combination.");
+    const cases = caseRows.map((entry, index) => {
+      const label = `Load case ${index + 1}`;
+      const hasMagnitude = entry.magnitude.trim() !== "";
+      const hasMass = entry.massKg.trim() !== "" || entry.gravityMPerS2.trim() !== "";
+      if (hasMagnitude && hasMass) throw Error(`${label}: give either a magnitude or a mass with a gravity, not both.`);
+      if (!hasMagnitude && !hasMass) throw Error(`${label}: enter a magnitude, or a mass with a gravity.`);
+      const sourceReference = entry.sourceReference.trim();
+      if (sourceReference === "") throw Error(`${label}: enter the source reference.`);
+      return {
+        caseId: requiredText(entry.caseId, `${label} id`),
+        description: requiredText(entry.description, `${label} description`),
+        unit: requiredText(entry.unit, `${label} unit`),
+        sourceReference,
+        ...(hasMagnitude
+          ? { magnitude: decimalFrom(entry.magnitude, `${label} magnitude`, 3, true) }
+          : { massKg: decimalFrom(entry.massKg, `${label} mass`, 3, false), gravityMPerS2: decimalFrom(entry.gravityMPerS2, `${label} gravity`, 3, false) }),
+      };
+    });
+    const combinations = combinationRows.map((entry, index) => {
+      const id = requiredText(entry.combinationId, `Combination ${index + 1} id`);
+      const factors = factorRows.filter((row) => row.combinationId.trim() === id).map((row) => {
+        const rowIndex = factorRows.indexOf(row) + 1;
+        const factor = operandFrom(row.factor, `Factor ${rowIndex}`, 3);
+        return { caseId: requiredText(row.caseId, `Factor ${rowIndex} load case`), factor: factor.value, sourceReference: factor.sourceReference };
+      });
+      if (factors.length === 0) throw Error(`Combination ${index + 1}: add at least one factor row naming ${id}.`);
+      return { combinationId: id, description: requiredText(entry.description, `Combination ${index + 1} description`), factors };
+    });
+    const known = new Set(combinations.map((entry) => entry.combinationId));
+    factorRows.forEach((row, index) => {
+      if (!known.has(row.combinationId.trim())) throw Error(`Factor ${index + 1} combination: ${row.combinationId.trim() === "" ? "enter the identifier." : `${row.combinationId.trim()} is not in the list of combinations.`}`);
+    });
+    return combineLoadsDraft({ cases, combinations });
+  };
+  return { memberSchedule: memberSchedule(), barSchedule: barSchedule(), loadCombinations: loadCombinations() };
 }
 
 /** The same calculation for a screen: never throws, and turns a schema refusal into one plain sentence. */

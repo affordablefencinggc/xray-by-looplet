@@ -148,6 +148,47 @@ async function runOne(spec) {
   check("bar-order-rounds-up-and-missing-size-mass-unknown", { d12: "13 bars, 27.3 m, order 28 m, 24.242 kg", d16: "2 bars, 6 m, order 6 m, mass Unknown", total: "Unknown", issue: "B3 has no bar size entry" });
   await shot("03b-bar-result.png", "the bar schedule: order length rounded up, the 16 mm mass Unknown, the issue in words", form.locator('[data-structural-section="bar-schedule"]'));
 
+  // 2c. Load combinations: DL 10 kN, UP -3 kN (opposing), LL 5 kN (used by nothing).
+  // C1 = 1.2 x DL + 1.5 x UP = 12 - 4.5 = 7.5 kN. C2 names ZZ, which is not a load case, so its total is Unknown.
+  const addCase = async (index, id, description, magnitude) => {
+    const loadCase = await addRow("Add load case", `Load case ${index}`);
+    await fill(loadCase.getByLabel("Load case", { exact: true }), id);
+    await fill(loadCase.getByLabel("Load case description", { exact: true }), description);
+    await fill(loadCase.getByLabel("Load case unit", { exact: true }), "kN");
+    await fill(loadCase.getByLabel("Load case magnitude", { exact: true }), magnitude);
+    await fill(loadCase.getByLabel("Load case source reference", { exact: true }), "QA synthetic loads schedule");
+  };
+  await addCase(1, "DL", "Dead load", "10");
+  await addCase(2, "UP", "Uplift", "-3");
+  await addCase(3, "LL", "Live load", "5");
+  const addCombination = async (index, id, description) => {
+    const combination = await addRow("Add combination", `Combination ${index}`);
+    await fill(combination.getByLabel("Combination", { exact: true }), id);
+    await fill(combination.getByLabel("Combination description", { exact: true }), description);
+  };
+  await addCombination(1, "C1", "Combination one");
+  await addCombination(2, "C2", "Combination two");
+  const addFactor = async (index, combinationId, caseId, factor) => {
+    const row = await addRow("Add factor", `Factor ${index}`);
+    await fill(row.getByLabel("Factor combination", { exact: true }), combinationId);
+    await fill(row.getByLabel("Factor load case", { exact: true }), caseId);
+    await operand(row, "Factor value", factor, "QA synthetic basis");
+  };
+  await addFactor(1, "C1", "DL", "1.2");
+  await addFactor(2, "C1", "UP", "1.5");
+  await addFactor(3, "C2", "DL", "1");
+  await addFactor(4, "C2", "ZZ", "1");
+  await calculate();
+  await form.locator("[data-structural-result]").waitFor();
+  const lc = await sectionText("load-combinations");
+  assert.match(lc, /C1 7\.5 kN/, `C1 row in: ${lc}`);
+  assert.match(lc, /C2 Unknown Unknown/, `C2 row in: ${lc}`);
+  assert.match(lc, /Combination C2 names load case ZZ, which is not in the list of load cases\. Its total is Unknown\./, `unknown-case issue in: ${lc}`);
+  assert.match(lc, /Load case LL is not used by any combination\./, `unused-case issue in: ${lc}`);
+  assert.ok(!/\{|undefined|NaN/.test(lc), "no raw JSON or undefined in the load result");
+  check("negative-load-combined-and-unknown-case-gives-unknown-total", { c1: "1.2 x 10 + 1.5 x -3 = 7.5 kN", c2: "Unknown, ZZ is not a load case", unused: "LL" });
+  await shot("03c-load-result.png", "load combinations: C1 7.5 kN with an opposing load, C2 Unknown, two issues in words", form.locator('[data-structural-section="load-combinations"]'));
+
   // 3. Editing any input removes the result at once.
   await fill(uc.getByLabel("Description", { exact: true }), "Universal column 203");
   assert.equal(await form.locator("[data-structural-result]").count(), 0, "the result must disappear when an input changes");
@@ -180,7 +221,10 @@ async function runOne(spec) {
   assert.equal(await section("Bar size 1").getByLabel("Bar size mass per metre (kg/m)", { exact: true }).inputValue(), "0.888");
   assert.equal(await section("Bar 3").getByLabel("Bar diameter (mm)", { exact: true }).inputValue(), "16");
   assert.equal(await section("Bar 2").getByLabel("Cut length (m)", { exact: true }).inputValue(), "1.1");
-  check("draft-survives-reload", { restored: "sections, the blank mass per metre, member lengths and sections, bar sizes and bars" });
+  assert.equal(await section("Load case 2").getByLabel("Load case magnitude", { exact: true }).inputValue(), "-3");
+  assert.equal(await section("Combination 2").getByLabel("Combination", { exact: true }).inputValue(), "C2");
+  assert.equal(await section("Factor 4").getByLabel("Factor load case", { exact: true }).inputValue(), "ZZ");
+  check("draft-survives-reload", { restored: "sections, the blank mass per metre, member lengths and sections, bar sizes and bars, load cases, combinations and factors" });
   await shot("05-after-reload.png", "the same worksheet after a reload", form);
   await context.close();
 }

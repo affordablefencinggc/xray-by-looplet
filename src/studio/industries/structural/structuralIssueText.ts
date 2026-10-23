@@ -20,6 +20,18 @@ export function structuralIssueSentence(issue: Issue): string {
       return `Bar mark ${num(issue.mark)} is listed more than once. Only the first entry is counted.`;
     case "diameter-not-in-library":
       return `Bar ${num(issue.mark)} is ${num(issue.diameterMm)} mm, which has no mass per metre in the bar sizes list. Its length is totalled and its mass is Unknown.`;
+    case "duplicate-case-id":
+      return `Load case ${num(issue.caseId)} is listed more than once. Only the first entry is used.`;
+    case "duplicate-combination-id":
+      return `Combination ${num(issue.combinationId)} is listed more than once. Only the first entry is used.`;
+    case "combination-names-unknown-case":
+      return `Combination ${num(issue.combinationId)} names load case ${num(issue.caseId)}, which is not in the list of load cases. Its total is Unknown.`;
+    case "case-listed-twice-in-combination":
+      return `Combination ${num(issue.combinationId)} lists load case ${num(issue.caseId)} more than once. Its total is Unknown.`;
+    case "combination-mixes-units":
+      return `Combination ${num(issue.combinationId)} mixes units (${Array.isArray(issue.units) ? issue.units.join(", ") : num(issue.units)}). Its total is Unknown.`;
+    case "case-used-by-no-combination":
+      return `Load case ${num(issue.caseId)} is not used by any combination.`;
     default: {
       const { kind, ...rest } = issue;
       const details = Object.entries(rest).map(([key, value]) => `${key}: ${String(value)}`).join(", ");

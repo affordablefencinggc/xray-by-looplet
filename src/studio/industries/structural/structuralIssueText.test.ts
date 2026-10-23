@@ -19,3 +19,15 @@ test("no known sentence contains raw JSON or the issue kind", () => {
     assert.ok(!text.includes(kind) && !text.includes("{"), `${kind}: ${text}`);
   }
 });
+
+test("each load combination and bar issue reads as one plain sentence", () => {
+  assert.equal(structuralIssueSentence({ kind: "duplicate-case-id", caseId: "DL" }), "Load case DL is listed more than once. Only the first entry is used.");
+  assert.equal(structuralIssueSentence({ kind: "duplicate-combination-id", combinationId: "C1" }), "Combination C1 is listed more than once. Only the first entry is used.");
+  assert.equal(structuralIssueSentence({ kind: "combination-names-unknown-case", combinationId: "C1", caseId: "ZZ" }), "Combination C1 names load case ZZ, which is not in the list of load cases. Its total is Unknown.");
+  assert.equal(structuralIssueSentence({ kind: "case-listed-twice-in-combination", combinationId: "C1", caseId: "DL" }), "Combination C1 lists load case DL more than once. Its total is Unknown.");
+  assert.equal(structuralIssueSentence({ kind: "combination-mixes-units", combinationId: "C1", units: ["kN", "kPa"] }), "Combination C1 mixes units (kN, kPa). Its total is Unknown.");
+  assert.equal(structuralIssueSentence({ kind: "case-used-by-no-combination", caseId: "LL" }), "Load case LL is not used by any combination.");
+  assert.equal(structuralIssueSentence({ kind: "duplicate-bar-mark", mark: "B1" }), "Bar mark B1 is listed more than once. Only the first entry is counted.");
+  assert.equal(structuralIssueSentence({ kind: "duplicate-library-diameter", diameterMm: 12 }), "Bar size 12 mm is listed more than once. Only the first entry is used.");
+  assert.equal(structuralIssueSentence({ kind: "diameter-not-in-library", mark: "B3", diameterMm: 16 }), "Bar B3 is 16 mm, which has no mass per metre in the bar sizes list. Its length is totalled and its mass is Unknown.");
+});

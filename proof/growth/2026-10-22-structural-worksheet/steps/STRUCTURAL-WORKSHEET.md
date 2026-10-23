@@ -34,7 +34,7 @@ Result: PASS on both viewports, 0 browser errors. All 10 captures were inspected
 
 ## Not covered
 
-Bar schedule, load combinations and model connectivity are not on this screen yet.
+Model connectivity is not on this screen yet. (Bar schedule and load combinations were added later; see the additions below.)
 
 ## Addition: bar schedule section (24 Oct 2026)
 
@@ -44,3 +44,11 @@ Added a Bar schedule fieldset (bar sizes with mass per metre, bar marks with dia
 - Break-on-purpose: six breaks (whole-number check, maximum diameter, at-least-one-bar guard, blank-row skip, older-draft default, cut-length decimals) each turned a test red.
 - Chrome journey extended: 12 mm x 13 bars = 27.3 m, order 28 m, 24.242 kg; 16 mm has no bar size so its mass and the total read Unknown, with the issue in a sentence; survives reload. 7 checks, 6 captures per viewport, 03b captures inspected.
 - Also patched three plumbing harnesses to click Estimate inside the Main workflow bar (an ambiguous second Estimate button exists).
+
+## Addition: load combinations section (24 Oct 2026)
+
+Load cases (a magnitude, negative for an opposing action, or a mass with a supplied gravity), combinations, and a factor row per case per combination. Only typed factors are applied; no factor, gravity or standard is held. A combination with an unknown case, a repeated case or mixed units shows Unknown, never a total.
+
+- Tests: structuralForm 20 and structuralIssueText 4, all pass; includes the 0.29 float trap and a mass-times-gravity case.
+- Break-on-purpose: eight breaks (both magnitude and mass, neither, negative only for magnitude, zero refused, combination with no factors, unknown combination in a factor row, blank rows skipped, older-draft default) each turned a test red.
+- Chrome: C1 = 1.2 x 10 + 1.5 x -3 = 7.5 kN; C2 names load case ZZ so its total reads Unknown; the unused load case LL is reported; survives reload. 8 checks and 7 captures per viewport, 03c captures inspected.

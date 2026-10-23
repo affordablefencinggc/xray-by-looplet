@@ -1,12 +1,12 @@
 {
   "schema": "xray.structural.worksheet/v1",
   "baseUrl": "http://127.0.0.1:8080/",
-  "startedAt": "2026-10-23T18:49:33.796Z",
+  "startedAt": "2026-10-23T19:24:56.324Z",
   "host": "Daniels",
   "node": "v24.19.0",
   "source": {
-    "commit": "402d5aa4e0bfbad89d5cdebac15bf4fe1d41b04e",
-    "srcChanges": "M src/studio/industries/structural/StructuralDraftPanel.tsx\n M src/studio/industries/structural/StructuralDraftResult.tsx\n M src/studio/industries/structural/structuralForm.test.ts\n M src/studio/industries/structural/structuralForm.ts\n M src/studio/industries/structural/structuralIssueText.ts"
+    "commit": "a9bb550831f89d5241c4286644808b1f1c92bbfc",
+    "srcChanges": "M src/studio/industries/structural/StructuralDraftPanel.tsx\n M src/studio/industries/structural/StructuralDraftResult.tsx\n M src/studio/industries/structural/structuralForm.test.ts\n M src/studio/industries/structural/structuralForm.ts\n M src/studio/industries/structural/structuralIssueText.test.ts\n M src/studio/industries/structural/structuralIssueText.ts"
   },
   "input": "Playwright locator clicks, which dispatch trusted mouse events at the control's position; no touch or tap events; an isolated on-disk persistent profile in installed Chrome.",
   "runs": [
@@ -43,6 +43,13 @@
           "issue": "B3 has no bar size entry"
         },
         {
+          "id": "negative-load-combined-and-unknown-case-gives-unknown-total",
+          "pass": true,
+          "c1": "1.2 x 10 + 1.5 x -3 = 7.5 kN",
+          "c2": "Unknown, ZZ is not a load case",
+          "unused": "LL"
+        },
+        {
           "id": "result-disappears-on-edit",
           "pass": true
         },
@@ -54,7 +61,7 @@
         {
           "id": "draft-survives-reload",
           "pass": true,
-          "restored": "sections, the blank mass per metre, member lengths and sections, bar sizes and bars"
+          "restored": "sections, the blank mass per metre, member lengths and sections, bar sizes and bars, load cases, combinations and factors"
         }
       ],
       "screenshots": [
@@ -89,8 +96,8 @@
             "width": 1280,
             "height": 800
           },
-          "bytes": 131875,
-          "sha256": "0be242165dd7894d605c25705263980f4aa3797eb7edac146793984293440219",
+          "bytes": 131876,
+          "sha256": "126064501eb849193d14507d425e9266fc13f7a178e4453c8b3d44d8dcf6c6a7",
           "width": 1280,
           "height": 800
         },
@@ -101,8 +108,20 @@
             "width": 1280,
             "height": 800
           },
-          "bytes": 127872,
-          "sha256": "74603692886da27493e2ab11979e2d81094ad34669c3c8dda60dfe076a079ee9",
+          "bytes": 127865,
+          "sha256": "4705037d7cd3a8c9bd6ba8cba9cbabfb172c576ca7f64fb969d57ee8c2ca1022",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/03c-load-result.png",
+          "label": "load combinations: C1 7.5 kN with an opposing load, C2 Unknown, two issues in words",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 124741,
+          "sha256": "fc82a6714dacbe27588ea9c6fa0d8c0d60ffcf240b307d2ccaaf6e78e3f2b66c",
           "width": 1280,
           "height": 800
         },
@@ -113,8 +132,8 @@
             "width": 1280,
             "height": 800
           },
-          "bytes": 107284,
-          "sha256": "859807920a525a5a57495082f9284b272e2acf1eedc50b349e7fb4b25f97e201",
+          "bytes": 106920,
+          "sha256": "e22e332ebe77535b49d152fb56cfbd6acedd3e9e9a6a89977de3c20f637c07ff",
           "width": 1280,
           "height": 800
         },
@@ -165,6 +184,13 @@
           "issue": "B3 has no bar size entry"
         },
         {
+          "id": "negative-load-combined-and-unknown-case-gives-unknown-total",
+          "pass": true,
+          "c1": "1.2 x 10 + 1.5 x -3 = 7.5 kN",
+          "c2": "Unknown, ZZ is not a load case",
+          "unused": "LL"
+        },
+        {
           "id": "result-disappears-on-edit",
           "pass": true
         },
@@ -176,7 +202,7 @@
         {
           "id": "draft-survives-reload",
           "pass": true,
-          "restored": "sections, the blank mass per metre, member lengths and sections, bar sizes and bars"
+          "restored": "sections, the blank mass per metre, member lengths and sections, bar sizes and bars, load cases, combinations and factors"
         }
       ],
       "screenshots": [
@@ -211,8 +237,8 @@
             "width": 834,
             "height": 1112
           },
-          "bytes": 105098,
-          "sha256": "bbbdeb510a472592345b1b898a9be06838bc901f8b6435c8d4ebee78e41a4f46",
+          "bytes": 105001,
+          "sha256": "81f996c0aae22a91c2effbf8bc7bcfae0aeb59da0bfc2096f0be3d004e39cf2d",
           "width": 834,
           "height": 1112
         },
@@ -223,8 +249,20 @@
             "width": 834,
             "height": 1112
           },
-          "bytes": 106228,
-          "sha256": "24e6e40b14d7e79b93abf2d0c1560ccba11946e8cb8f9982be30ea574acf1689",
+          "bytes": 105687,
+          "sha256": "eed63577bca8ddd6d5a627553c1ac41eec37de05bb6bc6f34923a878be832a7a",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/03c-load-result.png",
+          "label": "load combinations: C1 7.5 kN with an opposing load, C2 Unknown, two issues in words",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 105742,
+          "sha256": "4d9b87760f99a4fc5219e19af8f00f05797cf76089dbf6cce359cbc3682f759d",
           "width": 834,
           "height": 1112
         },
@@ -235,8 +273,8 @@
             "width": 834,
             "height": 1112
           },
-          "bytes": 72918,
-          "sha256": "2014a4d2e3013f8752528669554d289b5464dabcc1d7259dbf51d4389ee470b8",
+          "bytes": 72742,
+          "sha256": "1d64aa8f1daa393111a05860977e670c496a6243015897961ddd12c0b56471b7",
           "width": 834,
           "height": 1112
         },
@@ -256,6 +294,6 @@
     }
   ],
   "browserErrors": [],
-  "finishedAt": "2026-10-23T18:50:39.901Z",
+  "finishedAt": "2026-10-23T19:25:44.824Z",
   "result": "PASS"
 }
