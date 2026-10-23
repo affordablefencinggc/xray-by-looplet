@@ -60,6 +60,18 @@ export function StructuralDraftResult({ result }: { result: StructuralFormResult
       {issueList(result.loadCombinations.issues)}
     </div>}
 
-    {!result.memberSchedule && !result.barSchedule && !result.loadCombinations && <p className="industry-note">Nothing entered yet. Fill in a row above and press Calculate structural draft.</p>}
+    {result.modelConnectivity && <div data-structural-section="model-connectivity">
+      <h3>Model connectivity</h3>
+      <p>{result.modelConnectivity.nodeCount} nodes, {result.modelConnectivity.memberCount} members, {result.modelConnectivity.componentCount} connected {result.modelConnectivity.componentCount === 1 ? "part" : "parts"}. Total member length: {result.modelConnectivity.totalMemberLength === null ? "Unknown" : Number(result.modelConnectivity.totalMemberLength.toFixed(3))}</p>
+      <div className="industry-table-wrap"><table>
+        <caption>Length of each member between its two nodes</caption>
+        <thead><tr><th>Member</th><th>Length</th></tr></thead>
+        <tbody>{result.modelConnectivity.members.map((row) => <tr key={row.memberId}><td>{row.memberId}</td><td>{Number(row.lengthM.toFixed(3))}</td></tr>)}</tbody>
+      </table></div>
+      <p className="industry-note">A graph and geometry check in the units you typed. Positions are compared exactly as typed; nothing is snapped or merged. Not included: {result.modelConnectivity.exclusions.join(", ")}.</p>
+      {issueList(result.modelConnectivity.issues)}
+    </div>}
+
+    {!result.memberSchedule && !result.barSchedule && !result.loadCombinations && !result.modelConnectivity && <p className="industry-note">Nothing entered yet. Fill in a row above and press Calculate structural draft.</p>}
   </section>;
 }

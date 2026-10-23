@@ -189,6 +189,40 @@ async function runOne(spec) {
   check("negative-load-combined-and-unknown-case-gives-unknown-total", { c1: "1.2 x 10 + 1.5 x -3 = 7.5 kN", c2: "Unknown, ZZ is not a load case", unused: "LL" });
   await shot("03c-load-result.png", "load combinations: C1 7.5 kN with an opposing load, C2 Unknown, two issues in words", form.locator('[data-structural-section="load-combinations"]'));
 
+  // 2d. Model connectivity: A(0,0,0) B(3,0,0) C(3,4,0) joined by M1 (3), M2 (4), M3 (5); D is not used by any member;
+  // M4 names a node ZZ that does not exist. 4 nodes, 3 members, one connected part, total length 12.
+  const addNode = async (index, id, x, y, z) => {
+    const node = await addRow("Add node", `Node ${index}`);
+    await fill(node.getByLabel("Node", { exact: true }), id);
+    await fill(node.getByLabel("Node x", { exact: true }), x);
+    await fill(node.getByLabel("Node y", { exact: true }), y);
+    await fill(node.getByLabel("Node z", { exact: true }), z);
+  };
+  await addNode(1, "A", "0", "0", "0");
+  await addNode(2, "B", "3", "0", "0");
+  await addNode(3, "C", "3", "4", "0");
+  await addNode(4, "D", "10", "10", "10");
+  const addModelMember = async (index, id, start, end) => {
+    const row = await addRow("Add model member", `Model member ${index}`);
+    await fill(row.getByLabel("Model member", { exact: true }), id);
+    await fill(row.getByLabel("Model member start node", { exact: true }), start);
+    await fill(row.getByLabel("Model member end node", { exact: true }), end);
+  };
+  await addModelMember(1, "M1", "A", "B");
+  await addModelMember(2, "M2", "B", "C");
+  await addModelMember(3, "M3", "A", "C");
+  await addModelMember(4, "M4", "B", "ZZ");
+  await calculate();
+  await form.locator("[data-structural-result]").waitFor();
+  const mc = await sectionText("model-connectivity");
+  assert.match(mc, /4 nodes, 3 members, 1 connected part\. Total member length: 12/, `counts in: ${mc}`);
+  assert.match(mc, /M3 5/, `diagonal length in: ${mc}`);
+  assert.match(mc, /Model member M4 names node ZZ, which is not in the list of nodes\. It is left out\./, `unknown-node issue in: ${mc}`);
+  assert.match(mc, /Node D is not used by any member\./, `unused-node issue in: ${mc}`);
+  assert.ok(!/\{|undefined|NaN/.test(mc), "no raw JSON or undefined in the model result");
+  check("model-lengths-and-two-problems-in-words", { counts: "4 nodes, 3 members, 1 part, total 12", m3: "5 (3-4-5)", issues: "M4 names unknown node ZZ; D is unused" });
+  await shot("03d-model-result.png", "model connectivity: 4 nodes, 3 members, total 12, an unknown node and an unused node in words", form.locator('[data-structural-section="model-connectivity"]'));
+
   // 3. Editing any input removes the result at once.
   await fill(uc.getByLabel("Description", { exact: true }), "Universal column 203");
   assert.equal(await form.locator("[data-structural-result]").count(), 0, "the result must disappear when an input changes");
@@ -224,7 +258,9 @@ async function runOne(spec) {
   assert.equal(await section("Load case 2").getByLabel("Load case magnitude", { exact: true }).inputValue(), "-3");
   assert.equal(await section("Combination 2").getByLabel("Combination", { exact: true }).inputValue(), "C2");
   assert.equal(await section("Factor 4").getByLabel("Factor load case", { exact: true }).inputValue(), "ZZ");
-  check("draft-survives-reload", { restored: "sections, the blank mass per metre, member lengths and sections, bar sizes and bars, load cases, combinations and factors" });
+  assert.equal(await section("Node 3").getByLabel("Node y", { exact: true }).inputValue(), "4");
+  assert.equal(await section("Model member 4").getByLabel("Model member end node", { exact: true }).inputValue(), "ZZ");
+  check("draft-survives-reload", { restored: "sections, the blank mass per metre, member lengths and sections, bar sizes and bars, load cases, combinations and factors, nodes and model members" });
   await shot("05-after-reload.png", "the same worksheet after a reload", form);
   await context.close();
 }

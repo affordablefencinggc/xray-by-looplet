@@ -9,6 +9,8 @@ import {
   createEmptyStructuralCombinationFactor,
   createEmptyStructuralLoadCase,
   createEmptyStructuralMember,
+  createEmptyStructuralModelMember,
+  createEmptyStructuralModelNode,
   createEmptyStructuralSection,
   evaluateStructuralForm,
   type StructuralForm,
@@ -133,6 +135,38 @@ export function StructuralDraftPanel({ value, onChange, disabled }: IndustryDraf
         <button type="button" onClick={() => change({ ...value, combinationFactors: value.combinationFactors.filter((_, i) => i !== index) })}>Remove factor {index + 1}</button>
       </fieldset>)}
       <div className="industry-actions"><button type="button" disabled={value.combinationFactors.length >= 2000} onClick={() => change({ ...value, combinationFactors: [...value.combinationFactors, createEmptyStructuralCombinationFactor()] })}>Add factor</button></div>
+    </fieldset>
+
+    <fieldset disabled={disabled}>
+      <legend>Model connectivity</legend>
+      <p className="industry-note">List each node with its position, then each member with the two nodes it joins. Positions are checked exactly as typed, in one unit of your choice. This checks the model is joined up; it assigns no section, support or load.</p>
+      {value.modelNodes.map((entry, index) => {
+        const setNode = (patch: Partial<typeof entry>) => change({ ...value, modelNodes: value.modelNodes.map((row, i) => i === index ? { ...row, ...patch } : row) });
+        return <fieldset key={index}>
+          <legend>Node {index + 1}</legend>
+          <div className="industry-fields">
+            {textField(`node-${index}-id`, "Node", entry.nodeId, next => setNode({ nodeId: next }))}
+            {textField(`node-${index}-x`, "Node x", entry.x, next => setNode({ x: next }))}
+            {textField(`node-${index}-y`, "Node y", entry.y, next => setNode({ y: next }))}
+            {textField(`node-${index}-z`, "Node z", entry.z, next => setNode({ z: next }))}
+          </div>
+          <button type="button" onClick={() => change({ ...value, modelNodes: value.modelNodes.filter((_, i) => i !== index) })}>Remove node {index + 1}</button>
+        </fieldset>;
+      })}
+      <div className="industry-actions"><button type="button" disabled={value.modelNodes.length >= 5000} onClick={() => change({ ...value, modelNodes: [...value.modelNodes, createEmptyStructuralModelNode()] })}>Add node</button></div>
+      {value.modelMembers.map((entry, index) => {
+        const setMember = (patch: Partial<typeof entry>) => change({ ...value, modelMembers: value.modelMembers.map((row, i) => i === index ? { ...row, ...patch } : row) });
+        return <fieldset key={index}>
+          <legend>Model member {index + 1}</legend>
+          <div className="industry-fields">
+            {textField(`mm-${index}-id`, "Model member", entry.memberId, next => setMember({ memberId: next }))}
+            {textField(`mm-${index}-start`, "Model member start node", entry.startNodeId, next => setMember({ startNodeId: next }))}
+            {textField(`mm-${index}-end`, "Model member end node", entry.endNodeId, next => setMember({ endNodeId: next }))}
+          </div>
+          <button type="button" onClick={() => change({ ...value, modelMembers: value.modelMembers.filter((_, i) => i !== index) })}>Remove model member {index + 1}</button>
+        </fieldset>;
+      })}
+      <div className="industry-actions"><button type="button" disabled={value.modelMembers.length >= 10000} onClick={() => change({ ...value, modelMembers: [...value.modelMembers, createEmptyStructuralModelMember()] })}>Add model member</button></div>
     </fieldset>
 
     <div className="industry-actions"><button type="submit" disabled={disabled}>Calculate structural draft</button></div>

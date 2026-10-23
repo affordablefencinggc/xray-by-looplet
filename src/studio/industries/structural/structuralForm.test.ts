@@ -8,6 +8,8 @@ import {
   createEmptyStructuralCombinationFactor,
   createEmptyStructuralForm,
   createEmptyStructuralLoadCase,
+  createEmptyStructuralModelMember,
+  createEmptyStructuralModelNode,
   createEmptyStructuralMember,
   createEmptyStructuralSection,
   evaluateStructuralForm,
@@ -21,7 +23,7 @@ const member = (over = {}) => ({ ...createEmptyStructuralMember(), memberId: "M1
 const form = (over: Partial<StructuralForm> = {}): StructuralForm => ({ ...createEmptyStructuralForm(), sections: [], ...over });
 
 test("an empty worksheet reports nothing at all, not a zero", () => {
-  assert.deepEqual(calculateStructuralForm(createEmptyStructuralForm()), { memberSchedule: null, barSchedule: null, loadCombinations: null });
+  assert.deepEqual(calculateStructuralForm(createEmptyStructuralForm()), { memberSchedule: null, barSchedule: null, loadCombinations: null, modelConnectivity: null });
 });
 
 test("members total per section with the order length rounded up and the mass from the supplied mass per metre", () => {
@@ -202,4 +204,57 @@ test("blank load rows are skipped and an older saved draft without load fields s
   const { loadCases, combinations, combinationFactors, ...older } = createEmptyStructuralForm();
   const parsed = structuralFormSchema.parse(older);
   assert.deepEqual([parsed.loadCases, parsed.combinations, parsed.combinationFactors], [[], [], []]);
+});
+
+const mnode = (nodeId: string, x: string, y: string, z: string) => ({ ...createEmptyStructuralModelNode(), nodeId, x, y, z });
+const mmember = (memberId: string, startNodeId: string, endNodeId: string) => ({ ...createEmptyStructuralModelMember(), memberId, startNodeId, endNodeId });
+const mform = (over: Partial<StructuralForm> = {}) => form({ modelNodes: [mnode("A", "0", "0", "0"), mnode("B", "3", "0", "0"), mnode("C", "3", "4", "0")], modelMembers: [mmember("M1", "A", "B"), mmember("M2", "B", "C")], ...over });
+
+test("a joined-up model reports its node, member and part counts and the straight-line member lengths", () => {
+  const result = calculateStructuralForm(mform());
+  const model = result.modelConnectivity!;
+  assert.deepEqual([model.nodeCount, model.memberCount, model.componentCount], [3, 2, 1]);
+  assert.equal(model.totalMemberLength, 7);
+  assert.deepEqual(model.issues, []);
+  const diagonal = calculateStructuralForm(mform({ modelMembers: [mmember("D1", "A", "C")] })).modelConnectivity!;
+  assert.equal(diagonal.members[0].lengthM, 5);
+});
+
+test("negative and zero coordinates are accepted and compared exactly as typed", () => {
+  const result = calculateStructuralForm(mform({ modelNodes: [mnode("A", "-1.5", "0", "0"), mnode("B", "1.5", "0", "0")], modelMembers: [mmember("M1", "A", "B")] }));
+  assert.equal(result.modelConnectivity!.totalMemberLength, 3);
+  const same = calculateStructuralForm(mform({ modelNodes: [mnode("A", "1", "0", "0"), mnode("B", "1.0", "0", "0")], modelMembers: [mmember("M1", "A", "B")] }));
+  assert.deepEqual(same.modelConnectivity!.issues.map((issue) => issue.kind).sort(), ["coincident-nodes", "zero-length-member"]);
+});
+
+test("separate parts, unknown nodes, unused nodes and repeated ids are reported and not hidden", () => {
+  const parts = calculateStructuralForm(mform({ modelNodes: [mnode("A", "0", "0", "0"), mnode("B", "3", "0", "0"), mnode("D", "10", "10", "10"), mnode("E", "10", "10", "13")], modelMembers: [mmember("M1", "A", "B"), mmember("M3", "D", "E")] })).modelConnectivity!;
+  assert.equal(parts.componentCount, 2);
+  assert.ok(parts.issues.some((issue) => issue.kind === "disconnected-model"));
+  const unknown = calculateStructuralForm(mform({ modelMembers: [mmember("M1", "A", "ZZ")] })).modelConnectivity!;
+  assert.ok(unknown.issues.some((issue) => issue.kind === "member-has-unknown-node"));
+  assert.equal(unknown.memberCount, 0);
+  assert.equal(unknown.totalMemberLength, null);
+  const unused = calculateStructuralForm(mform({ modelMembers: [mmember("M1", "A", "B")] })).modelConnectivity!;
+  assert.ok(unused.issues.some((issue) => issue.kind === "node-with-no-member"));
+});
+
+test("bad model values are refused in plain words naming the row and field", () => {
+  const cases: Array<[Partial<StructuralForm>, RegExp]> = [
+    [{ modelNodes: [mnode("A", "", "0", "0")] }, /Node 1 x: enter the value/],
+    [{ modelNodes: [mnode("A", "0", "abc", "0")] }, /Node 1 y: enter an explicit decimal value/],
+    [{ modelNodes: [mnode("A", "0", "0", "1.2345")] }, /Node 1 z: enter at most 3 decimal places/],
+    [{ modelNodes: [mnode("A", "2000000", "0", "0")] }, /Node 1 x: value is outside the supported numeric range/],
+    [{ modelNodes: [mnode(" ", "0", "0", "0")] }, /Node 1 id: enter the identifier/],
+    [{ modelMembers: [mmember("M1", "A", "")] }, /Model member 1 end node: enter the identifier/],
+    [{ modelNodes: [], modelMembers: [mmember("M1", "A", "B")] }, /Model connectivity: enter at least one node before listing members/],
+  ];
+  for (const [over, message] of cases) assert.throws(() => calculateStructuralForm(mform(over)), message);
+});
+
+test("blank model rows are skipped and an older saved draft without model fields still opens", () => {
+  assert.equal(calculateStructuralForm(form({ modelNodes: [createEmptyStructuralModelNode()], modelMembers: [createEmptyStructuralModelMember()] })).modelConnectivity, null);
+  const { modelNodes, modelMembers, ...older } = createEmptyStructuralForm();
+  const parsed = structuralFormSchema.parse(older);
+  assert.deepEqual([parsed.modelNodes, parsed.modelMembers], [[], []]);
 });

@@ -32,6 +32,18 @@ export function structuralIssueSentence(issue: Issue): string {
       return `Combination ${num(issue.combinationId)} mixes units (${Array.isArray(issue.units) ? issue.units.join(", ") : num(issue.units)}). Its total is Unknown.`;
     case "case-used-by-no-combination":
       return `Load case ${num(issue.caseId)} is not used by any combination.`;
+    case "duplicate-node-id":
+      return `Node ${num(issue.nodeId)} is listed more than once. Only the first entry is used.`;
+    case "member-has-unknown-node":
+      return `Model member ${num(issue.memberId)} names node ${num(issue.nodeId)}, which is not in the list of nodes. It is left out.`;
+    case "zero-length-member":
+      return `Model member ${num(issue.memberId)} has zero length: both ends are at the same position. It is left out.`;
+    case "coincident-nodes":
+      return `Nodes ${Array.isArray(issue.nodeIds) ? issue.nodeIds.join(", ") : num(issue.nodeIds)} are at the same position.`;
+    case "node-with-no-member":
+      return `Node ${num(issue.nodeId)} is not used by any member.`;
+    case "disconnected-model":
+      return `The model is in ${Array.isArray(issue.components) ? issue.components.length : "several"} separate parts that are not connected to each other: ${Array.isArray(issue.components) ? issue.components.map((part) => Array.isArray(part) ? part.join(" ") : String(part)).join(" | ") : ""}.`;
     default: {
       const { kind, ...rest } = issue;
       const details = Object.entries(rest).map(([key, value]) => `${key}: ${String(value)}`).join(", ");

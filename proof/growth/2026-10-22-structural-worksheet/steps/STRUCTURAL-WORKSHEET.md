@@ -52,3 +52,11 @@ Load cases (a magnitude, negative for an opposing action, or a mass with a suppl
 - Tests: structuralForm 20 and structuralIssueText 4, all pass; includes the 0.29 float trap and a mass-times-gravity case.
 - Break-on-purpose: eight breaks (both magnitude and mass, neither, negative only for magnitude, zero refused, combination with no factors, unknown combination in a factor row, blank rows skipped, older-draft default) each turned a test red.
 - Chrome: C1 = 1.2 x 10 + 1.5 x -3 = 7.5 kN; C2 names load case ZZ so its total reads Unknown; the unused load case LL is reported; survives reload. 8 checks and 7 captures per viewport, 03c captures inspected.
+
+## Addition: model connectivity section (24 Oct 2026)
+
+Nodes with positions (zero and negative allowed, three decimals, compared exactly as typed) and model members joining two nodes. Reports counts, connected parts, straight-line member lengths, and in words: a member naming a missing node, zero-length members, coincident nodes, unused nodes, separate parts, repeated ids. Assigns no section, support or load. The worksheet now covers all four structural engines (member schedule, bar schedule, load combinations, model connectivity); the "not covered" line above is out of date.
+
+- Tests: structuralForm 25, structuralIssueText 5, all pass.
+- Break-on-purpose: seven breaks (decimal check, coordinate range, three-decimal limit, need a node first, blank node rows, blank member rows, older-draft default) each turned a test red. A first draft of the coordinate regex lost its backslashes in the shell and refused every value; the tests caught it before any browser run.
+- Chrome: 4 nodes, 3 members, 1 part, total length 12 (3, 4 and a 5 diagonal); M4 naming ZZ and the unused node D reported in words; survives reload. 9 checks and 8 captures per viewport, 03d captures inspected.

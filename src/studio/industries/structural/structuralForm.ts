@@ -1,5 +1,6 @@
 import { z, ZodError } from "zod";
 import { calculateBarScheduleDraft } from "./barSchedule.ts";
+import { checkStructuralModelDraft } from "./modelConnectivity.ts";
 import { combineLoadsDraft } from "./loadCombinations.ts";
 import { calculateMemberScheduleDraft } from "./memberSchedule.ts";
 
@@ -27,6 +28,8 @@ const loadCaseForm = z.object({
   sourceReference: text,
 }).strict();
 const combinationForm = z.object({ combinationId: text, description: text }).strict();
+const modelNodeForm = z.object({ nodeId: text, x: numericText, y: numericText, z: numericText }).strict();
+const modelMemberForm = z.object({ memberId: text, startNodeId: text, endNodeId: text }).strict();
 const combinationFactorForm = z.object({ combinationId: text, caseId: text, factor: operandForm }).strict();
 
 export const structuralFormSchema = z.object({
@@ -38,6 +41,8 @@ export const structuralFormSchema = z.object({
   loadCases: z.array(loadCaseForm).max(200).default([]),
   combinations: z.array(combinationForm).max(200).default([]),
   combinationFactors: z.array(combinationFactorForm).max(2000).default([]),
+  modelNodes: z.array(modelNodeForm).max(5000).default([]),
+  modelMembers: z.array(modelMemberForm).max(10000).default([]),
   calculated: z.boolean(),
 }).strict();
 
@@ -54,6 +59,8 @@ export const createEmptyStructuralBar = (): StructuralForm["bars"][number] => ({
 export const createEmptyStructuralLoadCase = (): StructuralForm["loadCases"][number] => ({ caseId: "", description: "", unit: "", magnitude: "", massKg: "", gravityMPerS2: "", sourceReference: "" });
 export const createEmptyStructuralCombination = (): StructuralForm["combinations"][number] => ({ combinationId: "", description: "" });
 export const createEmptyStructuralCombinationFactor = (): StructuralForm["combinationFactors"][number] => ({ combinationId: "", caseId: "", factor: emptyOperand() });
+export const createEmptyStructuralModelNode = (): StructuralForm["modelNodes"][number] => ({ nodeId: "", x: "", y: "", z: "" });
+export const createEmptyStructuralModelMember = (): StructuralForm["modelMembers"][number] => ({ memberId: "", startNodeId: "", endNodeId: "" });
 export const createEmptyStructuralForm = (): StructuralForm => ({
   sections: [createEmptyStructuralSection()],
   members: [],
@@ -62,6 +69,8 @@ export const createEmptyStructuralForm = (): StructuralForm => ({
   loadCases: [],
   combinations: [],
   combinationFactors: [],
+  modelNodes: [],
+  modelMembers: [],
   calculated: false,
 });
 
@@ -76,6 +85,17 @@ function decimalFrom(raw: string, label: string, decimals: number, allowNegative
   if (value === 0) throw Error(`${label}: enter a value other than zero.`);
   const factor = 10 ** decimals;
   if (Math.abs(value * factor - Math.round(value * factor)) > 1e-6) throw Error(`${label}: enter at most ${decimals} decimal places.`);
+  return value;
+}
+
+/** A coordinate as typed: any decimal including zero and negative, at most three decimal places. */
+function coordinateFrom(raw: string, label: string): number {
+  const trimmed = raw.trim();
+  if (trimmed === "") throw Error(`${label}: enter the value.`);
+  if (!/^-?(?:\d+(?:\.\d*)?|\.\d+)$/.test(trimmed)) throw Error(`${label}: enter an explicit decimal value.`);
+  const value = Number(trimmed);
+  if (!Number.isFinite(value) || Math.abs(value) > 1_000_000) throw Error(`${label}: value is outside the supported numeric range.`);
+  if (Math.abs(value * 1000 - Math.round(value * 1000)) > 1e-6) throw Error(`${label}: enter at most 3 decimal places.`);
   return value;
 }
 
@@ -135,6 +155,7 @@ export type StructuralFormResult = {
   memberSchedule: ReturnType<typeof calculateMemberScheduleDraft> | null;
   barSchedule: ReturnType<typeof calculateBarScheduleDraft> | null;
   loadCombinations: ReturnType<typeof combineLoadsDraft> | null;
+  modelConnectivity: ReturnType<typeof checkStructuralModelDraft> | null;
 };
 
 /** Run every calculation the user has entered inputs for. A worksheet with nothing entered reports
@@ -222,7 +243,26 @@ export function calculateStructuralForm(form: unknown): StructuralFormResult {
     });
     return combineLoadsDraft({ cases, combinations });
   };
-  return { memberSchedule: memberSchedule(), barSchedule: barSchedule(), loadCombinations: loadCombinations() };
+  const nodeRows = parsed.modelNodes.filter((entry) => !rowIsBlank([entry.nodeId, entry.x, entry.y, entry.z]));
+  const modelMemberRows = parsed.modelMembers.filter((entry) => !rowIsBlank([entry.memberId, entry.startNodeId, entry.endNodeId]));
+  const modelConnectivity = (): ReturnType<typeof checkStructuralModelDraft> | null => {
+    if (nodeRows.length === 0 && modelMemberRows.length === 0) return null;
+    if (nodeRows.length === 0) throw Error("Model connectivity: enter at least one node before listing members.");
+    return checkStructuralModelDraft({
+      nodes: nodeRows.map((entry, index) => ({
+        nodeId: requiredText(entry.nodeId, `Node ${index + 1} id`),
+        x: coordinateFrom(entry.x, `Node ${index + 1} x`),
+        y: coordinateFrom(entry.y, `Node ${index + 1} y`),
+        z: coordinateFrom(entry.z, `Node ${index + 1} z`),
+      })),
+      members: modelMemberRows.map((entry, index) => ({
+        memberId: requiredText(entry.memberId, `Model member ${index + 1} id`),
+        startNodeId: requiredText(entry.startNodeId, `Model member ${index + 1} start node`),
+        endNodeId: requiredText(entry.endNodeId, `Model member ${index + 1} end node`),
+      })),
+    });
+  };
+  return { memberSchedule: memberSchedule(), barSchedule: barSchedule(), loadCombinations: loadCombinations(), modelConnectivity: modelConnectivity() };
 }
 
 /** The same calculation for a screen: never throws, and turns a schema refusal into one plain sentence. */

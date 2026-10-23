@@ -31,3 +31,12 @@ test("each load combination and bar issue reads as one plain sentence", () => {
   assert.equal(structuralIssueSentence({ kind: "duplicate-library-diameter", diameterMm: 12 }), "Bar size 12 mm is listed more than once. Only the first entry is used.");
   assert.equal(structuralIssueSentence({ kind: "diameter-not-in-library", mark: "B3", diameterMm: 16 }), "Bar B3 is 16 mm, which has no mass per metre in the bar sizes list. Its length is totalled and its mass is Unknown.");
 });
+
+test("each model connectivity issue reads as one plain sentence", () => {
+  assert.equal(structuralIssueSentence({ kind: "duplicate-node-id", nodeId: "A" }), "Node A is listed more than once. Only the first entry is used.");
+  assert.equal(structuralIssueSentence({ kind: "member-has-unknown-node", memberId: "M1", nodeId: "ZZ" }), "Model member M1 names node ZZ, which is not in the list of nodes. It is left out.");
+  assert.equal(structuralIssueSentence({ kind: "zero-length-member", memberId: "M1" }), "Model member M1 has zero length: both ends are at the same position. It is left out.");
+  assert.equal(structuralIssueSentence({ kind: "coincident-nodes", nodeIds: ["A", "B"] }), "Nodes A, B are at the same position.");
+  assert.equal(structuralIssueSentence({ kind: "node-with-no-member", nodeId: "C" }), "Node C is not used by any member.");
+  assert.equal(structuralIssueSentence({ kind: "disconnected-model", components: [["A", "B"], ["D", "E"]] }), "The model is in 2 separate parts that are not connected to each other: A B | D E.");
+});
