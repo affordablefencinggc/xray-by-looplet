@@ -461,6 +461,47 @@ async function runOne(spec) {
   check("lift-capacity-never-interpolated-and-exact-at-limit", { l1: "3500 of 4000 kg, 87.5 percent, within", l2: "25 m reads the 30 m figure 2000 kg: 2050 kg is over", l3: "35 m is beyond the chart: Unknown", l4: "1000.1 + 0.2 + 0.1 = 1000.4 kg is exactly at capacity: within", approvals: "TW-1 no checker; TW-2 approved after first use" });
   await shot("03i-temporary-works-result.png", "temporary works and lifts: an unchecked item, an approval after first use, a lift read at the lower chart figure and over, a radius beyond the chart, and a lift exactly at capacity", form.locator('[data-construction-section="temporary-works-lifts"]'));
 
+  // 2j. Offline field package: the crew needs A-101 at revision B, A-102 at revision C and checklist CL-1 at revision A. The package holds A-101 at
+  //     revision A (wrong revision), no A-102 (missing), CL-1 whose file no longer matches the fingerprint recorded at assembly, and an extra EXTRA-1.
+  const fp = (c) => c.repeat(64);
+  const addRequired = async (index, id, kind, revision) => {
+    const row = await addRow("Add required item", `Required item ${index}`);
+    await fill(row.getByLabel("Required item", { exact: true }), id);
+    await row.getByLabel("Required item type", { exact: true }).selectOption(kind);
+    await fill(row.getByLabel("Required item revision", { exact: true }), revision);
+  };
+  await addRequired(1, "A-101", "drawing", "B");
+  await addRequired(2, "A-102", "drawing", "C");
+  await addRequired(3, "CL-1", "checklist", "A");
+  const addBundled = async (index, id, revision, hash, size) => {
+    const row = await addRow("Add bundled item", `Bundled item ${index}`);
+    await fill(row.getByLabel("Bundled item", { exact: true }), id);
+    await fill(row.getByLabel("Bundled item revision", { exact: true }), revision);
+    await fill(row.getByLabel("Bundled item size (bytes)", { exact: true }), size);
+    await fill(row.getByLabel("Bundled item fingerprint (SHA-256)", { exact: true }), hash);
+  };
+  await addBundled(1, "A-101", "A", fp("a"), "1000");
+  await addBundled(2, "CL-1", "A", fp("b"), "500");
+  await addBundled(3, "EXTRA-1", "A", fp("c"), "200");
+  const addAssemblyFingerprint = async (index, id, hash) => {
+    const row = await addRow("Add assembly fingerprint", `Assembly fingerprint ${index}`);
+    await fill(row.getByLabel("Assembly fingerprint item", { exact: true }), id);
+    await fill(row.getByLabel("Assembly fingerprint (SHA-256)", { exact: true }), hash);
+  };
+  await addAssemblyFingerprint(1, "A-101", fp("a"));
+  await addAssemblyFingerprint(2, "CL-1", fp("d"));
+  await calculate();
+  await form.locator("[data-construction-result]").waitFor();
+  const op = await sectionText("offline-package");
+  assert.match(op, /3 required, 3 bundled, 1700 bytes in total\. The package is not complete\./, `counts in: ${op}`);
+  assert.match(op, /A-101 is in the package at revision A, but revision B is required\./, `wrong revision in: ${op}`);
+  assert.match(op, /A-102 is required offline but is not in the package\./, `missing in: ${op}`);
+  assert.match(op, /CL-1 in the package does not match the fingerprint recorded when the package was assembled, so the file has changed since\./, `hash in: ${op}`);
+  assert.match(op, /EXTRA-1 is in the package but is not on the required list\./, `extra in: ${op}`);
+  assert.ok(!/wrong-revision|missing-from-package|hash-mismatch|not-required|\{|undefined/.test(op), "no raw issue kind or JSON in the offline result");
+  check("offline-package-gaps-in-words", { counts: "3 required, 3 bundled, 1700 bytes, not complete", wrongRevision: "A-101 at A, B required", missing: "A-102", changed: "CL-1 no longer matches its assembly fingerprint", extra: "EXTRA-1" });
+  await shot("03j-offline-package-result.png", "offline field package: a wrong revision, a missing item, a file changed since assembly and an extra item, each in a sentence", form.locator('[data-construction-section="offline-package"]'));
+
   // 3. Editing any input removes the result at once.
   await fill(rfi1.getByLabel("RFI subject", { exact: true }), "Slab edge detail 2");
   assert.equal(await form.locator("[data-construction-result]").count(), 0, "the result must disappear when an input changes");
@@ -522,7 +563,10 @@ async function runOne(spec) {
   assert.equal(await section("Temporary works item 2").getByLabel("Temporary works approval date (optional)", { exact: true }).inputValue(), "2026-10-25");
   assert.equal(await section("Chart point 4").getByLabel("Chart point capacity (kg)", { exact: true }).inputValue(), "1000.4");
   assert.equal(await section("Lift 4").getByLabel("Lift load (kg)", { exact: true }).inputValue(), "1000.1");
-  check("draft-survives-reload", { restored: "as-of dates, current drawing, both RFIs with their status and response, the submittal with its route, submissions and reviews, the inspection plan with its releasers and steps, the as-built drawing and redlines, the orders, order lines, dockets and docket lines, the timesheet entries and outputs, the permit, work and observations, the contract items, claims and claim lines, the temporary works items, cranes, chart points and lifts" });
+  assert.equal(await section("Required item 3").getByLabel("Required item type", { exact: true }).inputValue(), "checklist");
+  assert.equal(await section("Bundled item 2").getByLabel("Bundled item size (bytes)", { exact: true }).inputValue(), "500");
+  assert.equal(await section("Assembly fingerprint 2").getByLabel("Assembly fingerprint (SHA-256)", { exact: true }).inputValue(), "d".repeat(64));
+  check("draft-survives-reload", { restored: "as-of dates, current drawing, both RFIs with their status and response, the submittal with its route, submissions and reviews, the inspection plan with its releasers and steps, the as-built drawing and redlines, the orders, order lines, dockets and docket lines, the timesheet entries and outputs, the permit, work and observations, the contract items, claims and claim lines, the temporary works items, cranes, chart points and lifts, the offline package lists" });
   await shot("05-after-reload.png", "the same worksheet after a reload", form);
   await context.close();
 }

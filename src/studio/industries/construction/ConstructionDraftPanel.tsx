@@ -13,6 +13,9 @@ import {
   createEmptyConstructionDeliveryOrderLine,
   createEmptyConstructionAsBuiltSource,
   createEmptyConstructionItpStep,
+  createEmptyConstructionOfflineBundled,
+  createEmptyConstructionOfflineExpected,
+  createEmptyConstructionOfflineRequired,
   createEmptyConstructionReview,
   createEmptyConstructionTwChartPoint,
   createEmptyConstructionTwCrane,
@@ -459,6 +462,48 @@ export function ConstructionDraftPanel({ value, onChange, disabled }: IndustryDr
         </fieldset>;
       })}
       <div className="industry-actions"><button type="button" disabled={value.twLifts.length >= 20000} onClick={() => change({ ...value, twLifts: [...value.twLifts, createEmptyConstructionTwLift()] })}>Add lift</button></div>
+    </fieldset>
+
+    <fieldset disabled={disabled}>
+      <legend>Offline field package</legend>
+      <p className="industry-note">List what the field crew must be able to open without a connection, then what was actually bundled with its SHA-256 fingerprint and size in bytes, then the fingerprint each item had when the package was assembled. The check finds missing items, the wrong revision, files changed since assembly and extras.</p>
+      {value.offlineRequired.map((entry, index) => {
+        const setItem = (patch: Partial<typeof entry>) => change({ ...value, offlineRequired: value.offlineRequired.map((row, i) => i === index ? { ...row, ...patch } : row) });
+        return <fieldset key={index}>
+          <legend>Required item {index + 1}</legend>
+          <div className="industry-fields">
+            {textField(`or-${index}-id`, "Required item", entry.itemId, next => setItem({ itemId: next }))}
+            <label htmlFor={`${prefix}-or-${index}-kind`}>Required item type<select aria-label="Required item type" id={`${prefix}-or-${index}-kind`} value={entry.kind} onChange={event => setItem({ kind: event.target.value === "checklist" ? "checklist" : "drawing" })}><option value="drawing">Drawing</option><option value="checklist">Checklist</option></select></label>
+            {textField(`or-${index}-rev`, "Required item revision", entry.revision, next => setItem({ revision: next }))}
+          </div>
+          <button type="button" onClick={() => change({ ...value, offlineRequired: value.offlineRequired.filter((_, i) => i !== index) })}>Remove required item {index + 1}</button>
+        </fieldset>;
+      })}
+      <div className="industry-actions"><button type="button" disabled={value.offlineRequired.length >= 20000} onClick={() => change({ ...value, offlineRequired: [...value.offlineRequired, createEmptyConstructionOfflineRequired()] })}>Add required item</button></div>
+      {value.offlineBundled.map((entry, index) => {
+        const setItem = (patch: Partial<typeof entry>) => change({ ...value, offlineBundled: value.offlineBundled.map((row, i) => i === index ? { ...row, ...patch } : row) });
+        return <fieldset key={index}>
+          <legend>Bundled item {index + 1}</legend>
+          <div className="industry-fields">
+            {textField(`ob-${index}-id`, "Bundled item", entry.itemId, next => setItem({ itemId: next }))}
+            {textField(`ob-${index}-rev`, "Bundled item revision", entry.revision, next => setItem({ revision: next }))}
+            {textField(`ob-${index}-size`, "Bundled item size (bytes)", entry.sizeBytes, next => setItem({ sizeBytes: next }))}
+          </div>
+          {textField(`ob-${index}-hash`, "Bundled item fingerprint (SHA-256)", entry.sha256, next => setItem({ sha256: next }))}
+          <button type="button" onClick={() => change({ ...value, offlineBundled: value.offlineBundled.filter((_, i) => i !== index) })}>Remove bundled item {index + 1}</button>
+        </fieldset>;
+      })}
+      <div className="industry-actions"><button type="button" disabled={value.offlineBundled.length >= 20000} onClick={() => change({ ...value, offlineBundled: [...value.offlineBundled, createEmptyConstructionOfflineBundled()] })}>Add bundled item</button></div>
+      {value.offlineExpected.map((entry, index) => {
+        const setItem = (patch: Partial<typeof entry>) => change({ ...value, offlineExpected: value.offlineExpected.map((row, i) => i === index ? { ...row, ...patch } : row) });
+        return <fieldset key={index}>
+          <legend>Assembly fingerprint {index + 1}</legend>
+          {textField(`oe-${index}-id`, "Assembly fingerprint item", entry.itemId, next => setItem({ itemId: next }))}
+          {textField(`oe-${index}-hash`, "Assembly fingerprint (SHA-256)", entry.sha256, next => setItem({ sha256: next }))}
+          <button type="button" onClick={() => change({ ...value, offlineExpected: value.offlineExpected.filter((_, i) => i !== index) })}>Remove assembly fingerprint {index + 1}</button>
+        </fieldset>;
+      })}
+      <div className="industry-actions"><button type="button" disabled={value.offlineExpected.length >= 20000} onClick={() => change({ ...value, offlineExpected: [...value.offlineExpected, createEmptyConstructionOfflineExpected()] })}>Add assembly fingerprint</button></div>
     </fieldset>
 
     <div className="industry-actions"><button type="submit" disabled={disabled}>Calculate construction draft</button></div>

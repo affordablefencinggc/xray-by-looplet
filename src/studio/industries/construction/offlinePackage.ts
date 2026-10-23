@@ -20,6 +20,7 @@ export type OfflinePackageIssue =
   | { kind: "missing-from-package"; itemId: string }
   | { kind: "wrong-revision"; itemId: string; requiredRevision: string; bundledRevision: string }
   | { kind: "hash-mismatch"; itemId: string }
+  | { kind: "conflicting-expected-hashes"; itemId: string }
   | { kind: "no-expected-hash"; itemId: string }
   | { kind: "not-required"; itemId: string };
 
@@ -42,7 +43,14 @@ export function checkOfflinePackage(input: unknown) {
     if (bundled.has(item.itemId)) issues.push({ kind: "duplicate-bundled-item", itemId: item.itemId });
     else bundled.set(item.itemId, item);
   }
-  const expected = new Map(parsed.expectedHashes.map((entry) => [entry.itemId, entry.sha256]));
+  // An item with two different expected hashes cannot be checked against either: it is reported as a conflict, never settled by order.
+  const expected = new Map<string, string>();
+  const conflicting = new Set<string>();
+  for (const entry of parsed.expectedHashes) {
+    const existing = expected.get(entry.itemId);
+    if (existing !== undefined && existing !== entry.sha256) conflicting.add(entry.itemId);
+    else expected.set(entry.itemId, entry.sha256);
+  }
 
   for (const [itemId, need] of required) {
     const have = bundled.get(itemId);
@@ -54,7 +62,8 @@ export function checkOfflinePackage(input: unknown) {
       issues.push({ kind: "wrong-revision", itemId, requiredRevision: need.revision, bundledRevision: have.revision });
     }
     const hashAtAssembly = expected.get(itemId);
-    if (hashAtAssembly === undefined) issues.push({ kind: "no-expected-hash", itemId });
+    if (conflicting.has(itemId)) issues.push({ kind: "conflicting-expected-hashes", itemId });
+    else if (hashAtAssembly === undefined) issues.push({ kind: "no-expected-hash", itemId });
     else if (hashAtAssembly !== have.sha256) issues.push({ kind: "hash-mismatch", itemId });
   }
   for (const itemId of bundled.keys()) if (!required.has(itemId)) issues.push({ kind: "not-required", itemId });

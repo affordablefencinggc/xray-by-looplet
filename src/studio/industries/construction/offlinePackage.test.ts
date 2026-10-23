@@ -61,3 +61,17 @@ test("bad hashes, empty requirements, negative sizes and extra keys are rejected
   checkOfflinePackage(input);
   assert.equal(JSON.stringify(input), snapshot);
 });
+
+test("two different expected hashes for one item are reported, not settled by whichever comes last", () => {
+  // The bundled copy matches the first expected hash and not the second. If the last one silently won, this would read as a mismatch;
+  // if the first won it would read as clean. Neither is safe to trust: it is reported as a conflict and the hash is not compared.
+  const input = clean();
+  input.expectedHashes = [exp("A-101", "a"), exp("A-101", "c"), exp("CL-1", "b")];
+  const result = checkOfflinePackage(input);
+  assert.deepEqual(result.issues, [{ kind: "conflicting-expected-hashes", itemId: "A-101" }]);
+  assert.equal(result.complete, false);
+  // The same expected hash listed twice is harmless and raises nothing.
+  const same = clean();
+  same.expectedHashes = [exp("A-101", "a"), exp("A-101", "a"), exp("CL-1", "b")];
+  assert.deepEqual(checkOfflinePackage(same).issues, []);
+});

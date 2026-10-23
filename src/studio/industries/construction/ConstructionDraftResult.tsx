@@ -118,6 +118,13 @@ export function ConstructionDraftResult({ result }: { result: ConstructionFormRe
       <p className="industry-note">Hook load is the load plus rigging plus hook block, added in exact grams. Capacity is read from the chart at the first radius at or beyond the planned radius, never interpolated, so it errs towards the lower figure. A hook load equal to the capacity is within it. This compares the figures you typed; it is not a lift plan or an engineering check.</p>
     </div>}
 
-    {!result.rfiRegister && !result.submittalRegister && !result.inspectionTestPlan && !result.asBuiltMarkup && !result.deliveryReceiving && !result.crewTimesheets && !result.siteSafety && !result.progressClaims && !result.temporaryWorksAndLifts && <p className="industry-note">Nothing entered yet. Fill in a row above and press Calculate construction draft.</p>}
+    {result.offlinePackage && <div data-construction-section="offline-package">
+      <h3>Offline field package</h3>
+      <p>{result.offlinePackage.requiredCount} required, {result.offlinePackage.bundledCount} bundled, {result.offlinePackage.totalBytes} bytes in total. {result.offlinePackage.complete ? "The package holds everything required at the right revision." : "The package is not complete."}</p>
+      {issueList(result.offlinePackage.issues)}
+      <p className="industry-note">Items are matched by exact id and revision. This compares the lists and fingerprints you typed; it does not open or verify the files.</p>
+    </div>}
+
+    {!result.rfiRegister && !result.submittalRegister && !result.inspectionTestPlan && !result.asBuiltMarkup && !result.deliveryReceiving && !result.crewTimesheets && !result.siteSafety && !result.progressClaims && !result.temporaryWorksAndLifts && !result.offlinePackage && <p className="industry-note">Nothing entered yet. Fill in a row above and press Calculate construction draft.</p>}
   </section>;
 }

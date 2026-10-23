@@ -141,6 +141,22 @@ export function constructionIssueSentence(issue: Issue): string {
       return `Lift ${num(issue.liftId)} is at ${num(issue.radiusM)} m, beyond the last radius on the crane's load chart. No capacity is assumed.`;
     case "lift-over-capacity":
       return `Lift ${num(issue.liftId)} has a hook load of ${num(issue.hookLoadKg)} kg, over the ${num(issue.capacityKg)} kg the chart gives.`;
+    case "duplicate-required-item":
+      return `Required item ${num(issue.itemId)} is listed more than once. Only the first entry is used.`;
+    case "duplicate-bundled-item":
+      return `Bundled item ${num(issue.itemId)} is listed more than once. Only the first entry is used.`;
+    case "missing-from-package":
+      return `${num(issue.itemId)} is required offline but is not in the package.`;
+    case "wrong-revision":
+      return `${num(issue.itemId)} is in the package at revision ${num(issue.bundledRevision)}, but revision ${num(issue.requiredRevision)} is required.`;
+    case "hash-mismatch":
+      return `${num(issue.itemId)} in the package does not match the fingerprint recorded when the package was assembled, so the file has changed since.`;
+    case "no-expected-hash":
+      return `${num(issue.itemId)} has no fingerprint recorded from when the package was assembled, so the bundled copy cannot be checked.`;
+    case "conflicting-expected-hashes":
+      return `${num(issue.itemId)} has two different fingerprints recorded for assembly, so the bundled copy cannot be checked against either.`;
+    case "not-required":
+      return `${num(issue.itemId)} is in the package but is not on the required list.`;
     default: {
       const { kind, ...rest } = issue;
       const details = Object.entries(rest).map(([key, value]) => `${key}: ${String(value)}`).join(", ");

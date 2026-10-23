@@ -1,12 +1,12 @@
 {
   "schema": "xray.construction.worksheet/v1",
   "baseUrl": "http://127.0.0.1:8080/",
-  "startedAt": "2026-10-23T21:35:03.101Z",
+  "startedAt": "2026-10-23T21:43:44.174Z",
   "host": "Daniels",
   "node": "v24.19.0",
   "source": {
-    "commit": "d8e3b270cddf1acf6551561e6998a7ad27e1e08e",
-    "srcChanges": "M src/studio/industries/construction/ConstructionDraftPanel.tsx\n M src/studio/industries/construction/ConstructionDraftResult.tsx\n M src/studio/industries/construction/constructionForm.test.ts\n M src/studio/industries/construction/constructionForm.ts\n M src/studio/industries/construction/constructionIssueText.ts\n M src/studio/industries/construction/temporaryWorksAndLifts.test.ts\n M src/studio/industries/construction/temporaryWorksAndLifts.ts\n?? src/studio/industries/construction/constructionTempWorksForm.test.ts"
+    "commit": "e425a2acc214480f58861963b6c58933570ee7e1",
+    "srcChanges": "M src/studio/industries/construction/ConstructionDraftPanel.tsx\n M src/studio/industries/construction/ConstructionDraftResult.tsx\n M src/studio/industries/construction/constructionForm.test.ts\n M src/studio/industries/construction/constructionForm.ts\n M src/studio/industries/construction/constructionIssueText.ts\n M src/studio/industries/construction/offlinePackage.test.ts\n M src/studio/industries/construction/offlinePackage.ts\n?? src/studio/industries/construction/constructionOfflineForm.test.ts"
   },
   "input": "Playwright locator clicks, which dispatch trusted mouse events at the control's position; no touch or tap events; an isolated on-disk persistent profile in installed Chrome.",
   "runs": [
@@ -94,6 +94,15 @@
           "approvals": "TW-1 no checker; TW-2 approved after first use"
         },
         {
+          "id": "offline-package-gaps-in-words",
+          "pass": true,
+          "counts": "3 required, 3 bundled, 1700 bytes, not complete",
+          "wrongRevision": "A-101 at A, B required",
+          "missing": "A-102",
+          "changed": "CL-1 no longer matches its assembly fingerprint",
+          "extra": "EXTRA-1"
+        },
+        {
           "id": "result-disappears-on-edit",
           "pass": true
         },
@@ -110,7 +119,7 @@
         {
           "id": "draft-survives-reload",
           "pass": true,
-          "restored": "as-of dates, current drawing, both RFIs with their status and response, the submittal with its route, submissions and reviews, the inspection plan with its releasers and steps, the as-built drawing and redlines, the orders, order lines, dockets and docket lines, the timesheet entries and outputs, the permit, work and observations, the contract items, claims and claim lines, the temporary works items, cranes, chart points and lifts"
+          "restored": "as-of dates, current drawing, both RFIs with their status and response, the submittal with its route, submissions and reviews, the inspection plan with its releasers and steps, the as-built drawing and redlines, the orders, order lines, dockets and docket lines, the timesheet entries and outputs, the permit, work and observations, the contract items, claims and claim lines, the temporary works items, cranes, chart points and lifts, the offline package lists"
         }
       ],
       "screenshots": [
@@ -145,8 +154,8 @@
             "width": 1280,
             "height": 800
           },
-          "bytes": 135281,
-          "sha256": "22bf6d223e82e8679ad43021824db72cddb0c23717df3310c894448832b0f0ee",
+          "bytes": 135313,
+          "sha256": "cccdf1d6bc169d82cb06de978e9d5874e1b1a84f1cb05b16e5aa2d3664ab514d",
           "width": 1280,
           "height": 800
         },
@@ -157,8 +166,8 @@
             "width": 1280,
             "height": 800
           },
-          "bytes": 136645,
-          "sha256": "773b45eb3aecddbe865a63f5ea881183cd31b36385746d9cb355e21c6ee96394",
+          "bytes": 135960,
+          "sha256": "367812e2f84fba8154a0ecb6b00fd6bcb30b6e270337d92a5238aa280fc3ec01",
           "width": 1280,
           "height": 800
         },
@@ -169,8 +178,8 @@
             "width": 1280,
             "height": 800
           },
-          "bytes": 133391,
-          "sha256": "fa6fa3acafdb26396c42c78b419c2143016a3bf94a5817c917a43e12af71bff6",
+          "bytes": 133061,
+          "sha256": "16aad4071d0610b6f225a982f7475c370fbd835b35d54ca3302295689444e1ea",
           "width": 1280,
           "height": 800
         },
@@ -181,8 +190,8 @@
             "width": 1280,
             "height": 800
           },
-          "bytes": 137539,
-          "sha256": "4b73d2fb15afd930c1984980b55d510b9045c68ea5d18ea581cbe812d1cf5b6e",
+          "bytes": 137423,
+          "sha256": "42128aa8a012aa83ee5b5b68e94f21874357138ff292410f11279f6b56eb1090",
           "width": 1280,
           "height": 800
         },
@@ -193,8 +202,8 @@
             "width": 1280,
             "height": 800
           },
-          "bytes": 135703,
-          "sha256": "2bbf7fda792a2836a68e553e6a1278a04f8584a2e154fe1f30acc9817cb80b5f",
+          "bytes": 135495,
+          "sha256": "9bd061ab8e8b419126ed7827a354266cd68536495d7003c06503f1bebbf8b75b",
           "width": 1280,
           "height": 800
         },
@@ -205,8 +214,8 @@
             "width": 1280,
             "height": 800
           },
-          "bytes": 133450,
-          "sha256": "475aa63b65ec4185eb60288716e6b2fdf8ee1192b435d6280ba0efe3faba7912",
+          "bytes": 133316,
+          "sha256": "d9b120738ea9c25c6c6ef8c7ec39ee59f7312677c60f6fcb3e3e726ccf15dedd",
           "width": 1280,
           "height": 800
         },
@@ -217,8 +226,8 @@
             "width": 1280,
             "height": 800
           },
-          "bytes": 146040,
-          "sha256": "b2cd097481f619b14e53d3701a9555f1ad3e30b9edff25456c1c004ebe00aa7a",
+          "bytes": 145701,
+          "sha256": "025d1c21fdf050f7b1263e7562bfc0a0762061856b8d4fe7486484bccfe8dd36",
           "width": 1280,
           "height": 800
         },
@@ -229,8 +238,8 @@
             "width": 1280,
             "height": 800
           },
-          "bytes": 147504,
-          "sha256": "6cf017f7d64d482c9ccf015b4596014f24c7ff725e5a4a2c50e3d0016289da75",
+          "bytes": 147563,
+          "sha256": "1fb612cc50e2a5512a8316602fcbb0093c8fff9c3c916602362e5c6e1f824d45",
           "width": 1280,
           "height": 800
         },
@@ -241,8 +250,20 @@
             "width": 1280,
             "height": 800
           },
-          "bytes": 139885,
-          "sha256": "52e067b02764e0101f5c45b590d7b94db03f00733a3c19f2934c544c2c796a41",
+          "bytes": 139996,
+          "sha256": "31a6ad8717eb179d80f294996c4c81039086ff1e5a28a0bc94d3b62f84b0efb3",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/03j-offline-package-result.png",
+          "label": "offline field package: a wrong revision, a missing item, a file changed since assembly and an extra item, each in a sentence",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 138068,
+          "sha256": "332941da349267c894eb5b43f470d25fa238ad93f01378479142b2b10ce9695f",
           "width": 1280,
           "height": 800
         },
@@ -253,8 +274,8 @@
             "width": 1280,
             "height": 800
           },
-          "bytes": 106561,
-          "sha256": "5f02bf5cedf8b62af8906b08b5a24c4c4e30dba0a442d7322499ec783ccd5d52",
+          "bytes": 108554,
+          "sha256": "b83abd5ee8a71497e9c6ea20cbadad1effbbf88f2002042d6a77593bb84a8077",
           "width": 1280,
           "height": 800
         },
@@ -356,6 +377,15 @@
           "approvals": "TW-1 no checker; TW-2 approved after first use"
         },
         {
+          "id": "offline-package-gaps-in-words",
+          "pass": true,
+          "counts": "3 required, 3 bundled, 1700 bytes, not complete",
+          "wrongRevision": "A-101 at A, B required",
+          "missing": "A-102",
+          "changed": "CL-1 no longer matches its assembly fingerprint",
+          "extra": "EXTRA-1"
+        },
+        {
           "id": "result-disappears-on-edit",
           "pass": true
         },
@@ -372,7 +402,7 @@
         {
           "id": "draft-survives-reload",
           "pass": true,
-          "restored": "as-of dates, current drawing, both RFIs with their status and response, the submittal with its route, submissions and reviews, the inspection plan with its releasers and steps, the as-built drawing and redlines, the orders, order lines, dockets and docket lines, the timesheet entries and outputs, the permit, work and observations, the contract items, claims and claim lines, the temporary works items, cranes, chart points and lifts"
+          "restored": "as-of dates, current drawing, both RFIs with their status and response, the submittal with its route, submissions and reviews, the inspection plan with its releasers and steps, the as-built drawing and redlines, the orders, order lines, dockets and docket lines, the timesheet entries and outputs, the permit, work and observations, the contract items, claims and claim lines, the temporary works items, cranes, chart points and lifts, the offline package lists"
         }
       ],
       "screenshots": [
@@ -407,8 +437,8 @@
             "width": 834,
             "height": 1112
           },
-          "bytes": 108651,
-          "sha256": "07d6759e16f7ae83eebc7871e9e4529c5007c7ecf05ccce9067acc5a13dc00a5",
+          "bytes": 108804,
+          "sha256": "ca22fb562a56e28382e598421d50b2a730783f96e51492e797dd04f1dffe3604",
           "width": 834,
           "height": 1112
         },
@@ -419,8 +449,8 @@
             "width": 834,
             "height": 1112
           },
-          "bytes": 112667,
-          "sha256": "506dcc71e1467c32192cd274cbeff4ef9b3e48418841d58df12d6fdc0b55bad0",
+          "bytes": 112802,
+          "sha256": "6630c92f15352f5038a4f9b3592a2acd82c821914915f9eac26d821e5c47781d",
           "width": 834,
           "height": 1112
         },
@@ -431,8 +461,8 @@
             "width": 834,
             "height": 1112
           },
-          "bytes": 107299,
-          "sha256": "7202c0f0f23eaf86b9c466da74533be82f0bd7bec0f2bd6a20d0f96e725751f7",
+          "bytes": 107494,
+          "sha256": "e9a2d2522586267ced68dd876d9c3296bd505c3757c793f082c229acc1e2f69b",
           "width": 834,
           "height": 1112
         },
@@ -443,8 +473,8 @@
             "width": 834,
             "height": 1112
           },
-          "bytes": 110434,
-          "sha256": "e114037af92dc4184952e19c2628624661165507103f5f0b11e0cee82a590794",
+          "bytes": 110450,
+          "sha256": "3812b45a7ca47b8c7f6b448ec15dc2767b0aaed3cb4d4048ceaf9056b625a8e6",
           "width": 834,
           "height": 1112
         },
@@ -455,8 +485,8 @@
             "width": 834,
             "height": 1112
           },
-          "bytes": 113570,
-          "sha256": "ee8a2f9da17daea04c882644a0d65d57ca480c978ac8ea7484ef366066ad25fc",
+          "bytes": 113462,
+          "sha256": "d90b359f88d8e3aa65a5887d9a36f5afdb0e6d6a0676fd09cd06c0df62ac729f",
           "width": 834,
           "height": 1112
         },
@@ -467,8 +497,8 @@
             "width": 834,
             "height": 1112
           },
-          "bytes": 112631,
-          "sha256": "426dd7b238d3361f5a4825fe508cda82c8b11df07e4c90816b1ba7c5dc2b345f",
+          "bytes": 112533,
+          "sha256": "a593305ea4429953b64bd84461381b6b5a2e26ec098e7546b1425a05a130d87d",
           "width": 834,
           "height": 1112
         },
@@ -479,8 +509,8 @@
             "width": 834,
             "height": 1112
           },
-          "bytes": 118548,
-          "sha256": "760e1b6f764e2e4b6a22e9499a959d072fc48ac693dc33ed1b352c88d4732507",
+          "bytes": 118546,
+          "sha256": "97a2b22bdbc3d60f802c0429759b8db2b51a807110f9fee426d7fd440f9a26a0",
           "width": 834,
           "height": 1112
         },
@@ -491,8 +521,8 @@
             "width": 834,
             "height": 1112
           },
-          "bytes": 118165,
-          "sha256": "4e05bc062ca4856adb7db762ace2b322e1ba3410c5f4b416143b6ccd31d7ec68",
+          "bytes": 118155,
+          "sha256": "cf96040bb24647b1d8f4a3def32860b40b6413f3d8f0360854fec64c9ead1ea5",
           "width": 834,
           "height": 1112
         },
@@ -503,8 +533,20 @@
             "width": 834,
             "height": 1112
           },
-          "bytes": 116839,
-          "sha256": "eea2015d69f888f8f2e8709b95e6f0741f8a814a739863c0bc214200110bb48c",
+          "bytes": 116843,
+          "sha256": "16a0d03725955e3e284b52077e84a1ace9526cf48c64fd079a41f0f8feb88ac5",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/03j-offline-package-result.png",
+          "label": "offline field package: a wrong revision, a missing item, a file changed since assembly and an extra item, each in a sentence",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 110865,
+          "sha256": "ed72f37dc64444cf6b659ef8093dc9c82c4d299329857a8607e9ff39ebf00022",
           "width": 834,
           "height": 1112
         },
@@ -515,8 +557,8 @@
             "width": 834,
             "height": 1112
           },
-          "bytes": 72237,
-          "sha256": "3b057a8f4569b29fd5d9f491ecafe38b3cbee21b1589ceef83cb4a5c67f9cdf3",
+          "bytes": 76291,
+          "sha256": "b4d5f9303d36ff0a0da6fbd162b17d2f643770fd848a620965f2fe8352d7fe5e",
           "width": 834,
           "height": 1112
         },
@@ -536,6 +578,6 @@
     }
   ],
   "browserErrors": [],
-  "finishedAt": "2026-10-23T21:37:24.346Z",
+  "finishedAt": "2026-10-23T21:46:15.943Z",
   "result": "PASS"
 }

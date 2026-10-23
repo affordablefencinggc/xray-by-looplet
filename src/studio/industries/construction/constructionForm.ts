@@ -3,6 +3,7 @@ import { checkRfiRegister } from "./rfiRegister.ts";
 import { checkAsBuiltMarkup } from "./asBuiltMarkup.ts";
 import { checkSiteSafety } from "./permitsAndObservations.ts";
 import { summariseProgressClaims } from "./progressClaims.ts";
+import { checkOfflinePackage } from "./offlinePackage.ts";
 import { checkTemporaryWorksAndLifts } from "./temporaryWorksAndLifts.ts";
 import { summariseTimesheets } from "./crewTimesheets.ts";
 import { checkDeliveryReceiving } from "./deliveryReceiving.ts";
@@ -71,6 +72,10 @@ const twCraneForm = z.object({ craneId: text }).strict();
 const twChartForm = z.object({ craneId: text, radiusM: text, capacityKg: text }).strict();
 const twLiftForm = z.object({ liftId: text, craneId: text, radiusM: text, loadKg: text, riggingKg: text, hookBlockKg: text }).strict();
 
+const offlineRequiredForm = z.object({ itemId: text, kind: z.enum(["drawing", "checklist"]), revision: text }).strict();
+const offlineBundledForm = z.object({ itemId: text, revision: text, sha256: text, sizeBytes: text }).strict();
+const offlineExpectedForm = z.object({ itemId: text, sha256: text }).strict();
+
 export const constructionFormSchema = z.object({
   asOf: text,
   currentRevisions: z.array(drawingForm).max(2000),
@@ -80,6 +85,9 @@ export const constructionFormSchema = z.object({
   submittals: z.array(submittalForm).max(2000).default([]),
   submissions: z.array(submissionForm).max(10000).default([]),
   reviews: z.array(reviewForm).max(50000).default([]),
+  offlineRequired: z.array(offlineRequiredForm).max(20000).default([]),
+  offlineBundled: z.array(offlineBundledForm).max(20000).default([]),
+  offlineExpected: z.array(offlineExpectedForm).max(20000).default([]),
   twItems: z.array(twItemForm).max(5000).default([]),
   twCranes: z.array(twCraneForm).max(500).default([]),
   twChart: z.array(twChartForm).max(20000).default([]),
@@ -138,6 +146,9 @@ export const createEmptyConstructionTwItem = (): ConstructionForm["twItems"][num
 export const createEmptyConstructionTwCrane = (): ConstructionForm["twCranes"][number] => ({ craneId: "" });
 export const createEmptyConstructionTwChartPoint = (): ConstructionForm["twChart"][number] => ({ craneId: "", radiusM: "", capacityKg: "" });
 export const createEmptyConstructionTwLift = (): ConstructionForm["twLifts"][number] => ({ liftId: "", craneId: "", radiusM: "", loadKg: "", riggingKg: "", hookBlockKg: "" });
+export const createEmptyConstructionOfflineRequired = (): ConstructionForm["offlineRequired"][number] => ({ itemId: "", kind: "drawing", revision: "" });
+export const createEmptyConstructionOfflineBundled = (): ConstructionForm["offlineBundled"][number] => ({ itemId: "", revision: "", sha256: "", sizeBytes: "" });
+export const createEmptyConstructionOfflineExpected = (): ConstructionForm["offlineExpected"][number] => ({ itemId: "", sha256: "" });
 export const createEmptyConstructionForm = (): ConstructionForm => ({
   asOf: "",
   currentRevisions: [],
@@ -146,6 +157,9 @@ export const createEmptyConstructionForm = (): ConstructionForm => ({
   submittals: [],
   submissions: [],
   reviews: [],
+  offlineRequired: [],
+  offlineBundled: [],
+  offlineExpected: [],
   twItems: [],
   twCranes: [],
   twChart: [],
@@ -244,6 +258,14 @@ function rateMinorFrom(value: string, label: string): number {
   return minor;
 }
 
+/** A file fingerprint as typed: 64 lowercase hex characters (a SHA-256), refused in words otherwise. */
+function fingerprintFrom(value: string, label: string): string {
+  const trimmed = value.trim();
+  if (trimmed === "") throw Error(`${label}: enter the 64-character lowercase hex SHA-256 of the file.`);
+  if (!/^[a-f0-9]{64}$/.test(trimmed)) throw Error(`${label}: enter the 64-character lowercase hex SHA-256 of the file.`);
+  return trimmed;
+}
+
 /** A revision number as typed: a whole number from zero (zero is the first submission). */
 function revisionFrom(value: string, label: string): number {
   const trimmed = value.trim();
@@ -267,6 +289,7 @@ export type ConstructionFormResult = {
   siteSafety: ReturnType<typeof checkSiteSafety> | null;
   progressClaims: ReturnType<typeof summariseProgressClaims> | null;
   temporaryWorksAndLifts: ReturnType<typeof checkTemporaryWorksAndLifts> | null;
+  offlinePackage: ReturnType<typeof checkOfflinePackage> | null;
 };
 
 /** Run every check the user has entered inputs for. A worksheet with nothing entered reports nothing rather
@@ -649,7 +672,32 @@ export function calculateConstructionForm(form: unknown): ConstructionFormResult
       }),
     });
   };
-  return { rfiRegister: rfiRegister(), submittalRegister: submittalRegister(), inspectionTestPlan: inspectionTestPlan(), asBuiltMarkup: asBuiltMarkup(), deliveryReceiving: deliveryReceiving(), crewTimesheets: crewTimesheets(), siteSafety: siteSafety(), progressClaims: progressClaims(), temporaryWorksAndLifts: temporaryWorksAndLifts() };
+  const offlineRequiredRows = parsed.offlineRequired.filter((entry) => !rowIsBlank([entry.itemId, entry.revision]));
+  const offlineBundledRows = parsed.offlineBundled.filter((entry) => !rowIsBlank([entry.itemId, entry.revision, entry.sha256, entry.sizeBytes]));
+  const offlineExpectedRows = parsed.offlineExpected.filter((entry) => !rowIsBlank([entry.itemId, entry.sha256]));
+  const offlinePackage = (): ReturnType<typeof checkOfflinePackage> | null => {
+    if (offlineRequiredRows.length === 0 && offlineBundledRows.length === 0 && offlineExpectedRows.length === 0) return null;
+    if (offlineRequiredRows.length === 0) throw Error("Offline package: enter at least one required item.");
+    return checkOfflinePackage({
+      required: offlineRequiredRows.map((entry, index) => ({
+        itemId: requiredText(entry.itemId, `Required item ${index + 1} id`),
+        kind: entry.kind,
+        revision: requiredText(entry.revision, `Required item ${index + 1} revision`),
+      })),
+      bundled: offlineBundledRows.map((entry, index) => {
+        const label = `Bundled item ${index + 1}`;
+        const size = entry.sizeBytes.trim();
+        if (size === "") throw Error(`${label} size: enter the size in bytes.`);
+        if (!/^\d{1,15}$/.test(size)) throw Error(`${label} size: enter a whole number of bytes.`);
+        return { itemId: requiredText(entry.itemId, `${label} id`), revision: requiredText(entry.revision, `${label} revision`), sha256: fingerprintFrom(entry.sha256, `${label} fingerprint`), sizeBytes: Number(size) };
+      }),
+      expectedHashes: offlineExpectedRows.map((entry, index) => ({
+        itemId: requiredText(entry.itemId, `Expected fingerprint ${index + 1} item`),
+        sha256: fingerprintFrom(entry.sha256, `Expected fingerprint ${index + 1}`),
+      })),
+    });
+  };
+  return { rfiRegister: rfiRegister(), submittalRegister: submittalRegister(), inspectionTestPlan: inspectionTestPlan(), asBuiltMarkup: asBuiltMarkup(), deliveryReceiving: deliveryReceiving(), crewTimesheets: crewTimesheets(), siteSafety: siteSafety(), progressClaims: progressClaims(), temporaryWorksAndLifts: temporaryWorksAndLifts(), offlinePackage: offlinePackage() };
 }
 
 /** The same calculation for a screen: never throws, and turns a schema refusal into one plain sentence. */
