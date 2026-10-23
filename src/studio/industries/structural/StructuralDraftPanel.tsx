@@ -1,0 +1,71 @@
+import { useId } from "react";
+import type { IndustryDraftPanelProps } from "../draftPanel";
+import { STRUCTURAL_SCOPE_RULE } from "./structuralPolicy.ts";
+import { StructuralDraftResult } from "./StructuralDraftResult.tsx";
+import {
+  createEmptyStructuralMember,
+  createEmptyStructuralSection,
+  evaluateStructuralForm,
+  type StructuralForm,
+} from "./structuralForm.ts";
+
+type OperandForm = { value: string; sourceReference: string };
+
+export function StructuralDraftPanel({ value, onChange, disabled }: IndustryDraftPanelProps<StructuralForm>) {
+  const prefix = useId();
+  // Any edit clears the calculated flag, so a result never stays on screen after its inputs change.
+  const change = (next: StructuralForm) => { onChange({ ...next, calculated: false }); };
+  const evaluation = value.calculated ? evaluateStructuralForm(value) : null;
+
+  const operandFields = (id: string, label: string, operand: OperandForm, set: (next: OperandForm) => void) => (
+    <div className="industry-fields" key={id}>
+      <label htmlFor={`${prefix}-${id}-value`}>{label}<input id={`${prefix}-${id}-value`} inputMode="decimal" value={operand.value} onChange={event => set({ ...operand, value: event.target.value })} /></label>
+      <label htmlFor={`${prefix}-${id}-ref`}>{label} source reference<input id={`${prefix}-${id}-ref`} value={operand.sourceReference} onChange={event => set({ ...operand, sourceReference: event.target.value })} /></label>
+    </div>
+  );
+  const textField = (id: string, label: string, current: string, set: (next: string) => void) => (
+    <label htmlFor={`${prefix}-${id}`} key={id}>{label}<input id={`${prefix}-${id}`} value={current} onChange={event => set(event.target.value)} /></label>
+  );
+
+  return <form className="industry-form" data-structural-worksheet="true" onSubmit={event => {
+    event.preventDefault();
+    if (disabled) return;
+    onChange({ ...value, calculated: true });
+  }}>
+    <p className="industry-note">Structural draft. Enter each value with the reference it came from. Nothing here checks a member, applies a load factor or certifies a design.</p>
+    <p className="industry-note">{STRUCTURAL_SCOPE_RULE}</p>
+    <p className="industry-note">This worksheet is not tied to a drawing or a model yet: the values are the ones you type.</p>
+
+    <fieldset disabled={disabled}>
+      <legend>Member schedule</legend>
+      <p className="industry-note">List each section with its mass per metre from the supplier table, then each member with its section and length. Lengths and masses add exactly in millimetres and grams. Leave a mass blank if you do not have it: the mass then shows as Unknown, not zero.</p>
+      {value.sections.map((entry, index) => {
+        const mass = entry.massKgPerM ?? { value: "", sourceReference: "" };
+        return <fieldset key={index}>
+          <legend>Section {index + 1}</legend>
+          <div className="industry-fields">
+            {textField(`sec-${index}-id`, "Section", entry.sectionId, next => change({ ...value, sections: value.sections.map((row, i) => i === index ? { ...row, sectionId: next } : row) }))}
+            {textField(`sec-${index}-desc`, "Description", entry.description, next => change({ ...value, sections: value.sections.map((row, i) => i === index ? { ...row, description: next } : row) }))}
+          </div>
+          {operandFields(`sec-${index}-mass`, "Mass per metre (kg/m, optional)", mass, next => change({ ...value, sections: value.sections.map((row, i) => i === index ? { ...row, massKgPerM: next } : row) }))}
+          <button type="button" onClick={() => change({ ...value, sections: value.sections.filter((_, i) => i !== index) })}>Remove section {index + 1}</button>
+        </fieldset>;
+      })}
+      <div className="industry-actions"><button type="button" disabled={value.sections.length >= 200} onClick={() => change({ ...value, sections: [...value.sections, createEmptyStructuralSection()] })}>Add section</button></div>
+      {value.members.map((entry, index) => <fieldset key={index}>
+        <legend>Member {index + 1}</legend>
+        <div className="industry-fields">
+          {textField(`mem-${index}-id`, "Member", entry.memberId, next => change({ ...value, members: value.members.map((row, i) => i === index ? { ...row, memberId: next } : row) }))}
+          {textField(`mem-${index}-sec`, "Section used", entry.sectionId, next => change({ ...value, members: value.members.map((row, i) => i === index ? { ...row, sectionId: next } : row) }))}
+        </div>
+        {operandFields(`mem-${index}-len`, "Length (m)", entry.length, next => change({ ...value, members: value.members.map((row, i) => i === index ? { ...row, length: next } : row) }))}
+        <button type="button" onClick={() => change({ ...value, members: value.members.filter((_, i) => i !== index) })}>Remove member {index + 1}</button>
+      </fieldset>)}
+      <div className="industry-actions"><button type="button" disabled={value.members.length >= 2000} onClick={() => change({ ...value, members: [...value.members, createEmptyStructuralMember()] })}>Add member</button></div>
+    </fieldset>
+
+    <div className="industry-actions"><button type="submit" disabled={disabled}>Calculate structural draft</button></div>
+    {evaluation && evaluation.error && <p className="industry-error" role="alert" data-structural-error="true">{evaluation.error}</p>}
+    {evaluation && evaluation.result && <StructuralDraftResult result={evaluation.result} />}
+  </form>;
+}

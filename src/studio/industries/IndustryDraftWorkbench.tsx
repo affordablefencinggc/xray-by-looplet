@@ -10,6 +10,8 @@ import { ResidentialBuildingDraftPanel } from './residential-building/Residentia
 import { residentialBuildingFormSchema, createEmptyResidentialBuildingForm } from './residential-building/residentialBuildingForm';
 import { PlumbingDraftPanel } from './plumbing/PlumbingDraftPanel';
 import { plumbingFormSchema, createEmptyPlumbingForm } from './plumbing/plumbingForm';
+import { StructuralDraftPanel } from './structural/StructuralDraftPanel';
+import { structuralFormSchema, createEmptyStructuralForm } from './structural/structuralForm';
 import { ElectricalDraftPanel } from './electrical/ElectricalDraftPanel';
 import { electricalFormSchema, createEmptyElectricalForm } from './electrical/electricalForm';
 import { industrySourceRecordsFrom } from './sourceBinding.ts';
@@ -37,7 +39,7 @@ export function IndustryDraftWorkbench({ projectId, documents, activeDocumentId,
     [projectId, documents, activeDocumentId, activeSheet, calibrations],
   );
   return <details className="industry-workbench" data-topic-proof-surface="RBL.LAY.004">
-    <summary aria-label="Industry worksheets" data-topic-control-id="RBL.TOP.004.WORKSHEET.TOGGLE">Industry worksheets <span>Roofing, duct material, quantity classification, residential building stages, plumbing and electrical</span></summary>
+    <summary aria-label="Industry worksheets" data-topic-control-id="RBL.TOP.004.WORKSHEET.TOGGLE">Industry worksheets <span>Roofing, duct material, quantity classification, residential building stages, plumbing, electrical and structural</span></summary>
     <div className="industry-workbench-body">
       <label className="industry-picker">Worksheet
         <select value={industry} onChange={event => setIndustry(event.target.value as IndustryDraftId)} aria-label="Industry worksheet" data-topic-control-id="RBL.TOP.004.WORKSHEET.SELECT">
@@ -46,6 +48,7 @@ export function IndustryDraftWorkbench({ projectId, documents, activeDocumentId,
           <option value="quantity-surveying">Quantity classification</option>
           <option value="residential-building">Residential building — site, survey, excavation and underground services (RBL.TOP.002 / RBL.TOP.003 / RBL.TOP.004 · RBL.STG.009)</option>
           <option value="plumbing">Plumbing and drainage — schedule, demand, velocity, falls, stormwater and gas</option>
+          <option value="structural">Structural — member schedule</option>
           <option value="electrical">Electrical — voltage drop, load schedule, board ways and spares, lighting, protection, earthing, test records, solar and charging</option>
         </select>
       </label>
@@ -53,6 +56,7 @@ export function IndustryDraftWorkbench({ projectId, documents, activeDocumentId,
       {industry === 'hvac' && <IndustryDraftHost key={`${projectId}:hvac`} projectId={projectId} industry="hvac" schema={ductFormSchema} createEmpty={createEmptyDuctForm} Panel={HvacDraftPanel} {...records} />}
       {industry === 'quantity-surveying' && <IndustryDraftHost key={`${projectId}:quantity-surveying`} projectId={projectId} industry="quantity-surveying" schema={quantityFormSchema} createEmpty={createEmptyQuantityForm} Panel={QuantityDraftPanel} {...records} />}
       {industry === 'residential-building' && <IndustryDraftHost key={`${projectId}:residential-building`} projectId={projectId} industry="residential-building" schema={residentialBuildingFormSchema} createEmpty={createEmptyResidentialBuildingForm} Panel={ResidentialBuildingDraftPanel} {...records} />}
+      {industry === 'structural' && <IndustryDraftHost key={`${projectId}:structural`} projectId={projectId} industry="structural" schema={structuralFormSchema} createEmpty={createEmptyStructuralForm} Panel={StructuralDraftPanel} {...records} />}
       {industry === 'electrical' && <IndustryDraftHost key={`${projectId}:electrical`} projectId={projectId} industry="electrical" schema={electricalFormSchema} createEmpty={createEmptyElectricalForm} Panel={ElectricalDraftPanel} {...records} />}
       {industry === 'plumbing' && <IndustryDraftHost key={`${projectId}:plumbing`} projectId={projectId} industry="plumbing" schema={plumbingFormSchema} createEmpty={createEmptyPlumbingForm} Panel={PlumbingDraftPanel} {...records} />}
     </div>

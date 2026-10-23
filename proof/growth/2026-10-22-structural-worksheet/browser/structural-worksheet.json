@@ -1,0 +1,221 @@
+{
+  "schema": "xray.structural.worksheet/v1",
+  "baseUrl": "http://127.0.0.1:8080/",
+  "startedAt": "2026-10-22T12:27:21.231Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "0d6f9ef7bc8a739fa9a65644e9b62f9aaff459eb",
+    "srcChanges": "M src/studio/industries/IndustryDraftWorkbench.tsx\n M src/studio/industries/draftStorage.ts\n?? src/studio/industries/structural/StructuralDraftPanel.tsx\n?? src/studio/industries/structural/StructuralDraftResult.tsx\n?? src/studio/industries/structural/structuralForm.test.ts\n?? src/studio/industries/structural/structuralForm.ts\n?? src/studio/industries/structural/structuralIssueText.test.ts\n?? src/studio/industries/structural/structuralIssueText.ts"
+  },
+  "input": "Playwright locator clicks, which dispatch trusted mouse events at the control's position; no touch or tap events; an isolated on-disk persistent profile in installed Chrome.",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "worksheet-opens",
+          "pass": true,
+          "worksheet": "structural",
+          "summary": "Industry worksheets Roofing, duct material, quantity classification, residential building stages, plumbing, electrical and structural"
+        },
+        {
+          "id": "no-result-before-calculating",
+          "pass": true
+        },
+        {
+          "id": "order-rounds-up-and-unknown-mass-not-zero",
+          "pass": true,
+          "uc": "3 members, 7.5 m, order 8 m, 175.5 kg",
+          "pfc": "1 member, 4 m, order 4 m, mass Unknown",
+          "total": "Unknown because PFC has no mass per metre"
+        },
+        {
+          "id": "result-disappears-on-edit",
+          "pass": true
+        },
+        {
+          "id": "half-filled-row-refused-in-plain-words",
+          "pass": true,
+          "message": "Member 5 section: enter the identifier."
+        },
+        {
+          "id": "draft-survives-reload",
+          "pass": true,
+          "restored": "sections, the blank mass per metre, member lengths and sections"
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/desktop-1280x800/01-empty-worksheet.png",
+          "label": "the structural worksheet as it opens: nothing entered, no result",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 123171,
+          "sha256": "bf0445cf8a9f7d878d403192c177ed1fb92a354af8579c91bd99231863f41bab",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/02-filled-worksheet.png",
+          "label": "the first section with its mass per metre and source reference entered, not yet calculated",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 109779,
+          "sha256": "1488b210fcad5ebcf92a743682a3324edbda0b078254d6134fc2f81152dc649e",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/03-result.png",
+          "label": "the member schedule: order length rounded up, one mass Unknown, total mass Unknown",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 131978,
+          "sha256": "b9da19cdf5525286ea670ca61cd3eaf39976eab09dcf388b8fda1af3e61b8e2a",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/04-plain-error.png",
+          "label": "a half-filled row refused with a plain sentence, no result beside it",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 105855,
+          "sha256": "6f58bd364565a04840c8fedb4666c55ea176bc7f161387c72c7dbca80fccd689",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/05-after-reload.png",
+          "label": "the same worksheet after a reload",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 127849,
+          "sha256": "1fa66a5a24adddb6d31139b425204e0aa08b0de0a989e4bf8875d4ff19e19bfa",
+          "width": 1280,
+          "height": 800
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "worksheet-opens",
+          "pass": true,
+          "worksheet": "structural",
+          "summary": "Industry worksheets Roofing, duct material, quantity classification, residential building stages, plumbing, electrical and structural"
+        },
+        {
+          "id": "no-result-before-calculating",
+          "pass": true
+        },
+        {
+          "id": "order-rounds-up-and-unknown-mass-not-zero",
+          "pass": true,
+          "uc": "3 members, 7.5 m, order 8 m, 175.5 kg",
+          "pfc": "1 member, 4 m, order 4 m, mass Unknown",
+          "total": "Unknown because PFC has no mass per metre"
+        },
+        {
+          "id": "result-disappears-on-edit",
+          "pass": true
+        },
+        {
+          "id": "half-filled-row-refused-in-plain-words",
+          "pass": true,
+          "message": "Member 5 section: enter the identifier."
+        },
+        {
+          "id": "draft-survives-reload",
+          "pass": true,
+          "restored": "sections, the blank mass per metre, member lengths and sections"
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/tablet-834x1112/01-empty-worksheet.png",
+          "label": "the structural worksheet as it opens: nothing entered, no result",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 73242,
+          "sha256": "4f91037fef82b25eeb7b15b552128a4f1518abc5e0e2d70c762cf7aca4958b21",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/02-filled-worksheet.png",
+          "label": "the first section with its mass per metre and source reference entered, not yet calculated",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 56799,
+          "sha256": "3eb2011574e3ddc93a2885e9437ed541dc186cd10d702e495673a9c625a85326",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/03-result.png",
+          "label": "the member schedule: order length rounded up, one mass Unknown, total mass Unknown",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 105009,
+          "sha256": "6476638cc2c9bbcc2d5baf8c5a24278711e1a367d42d1c89150c42b551eca3cb",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/04-plain-error.png",
+          "label": "a half-filled row refused with a plain sentence, no result beside it",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 70930,
+          "sha256": "5e910c1868654cd6f7a4533c2a0d33118102e1157e61ce0e94e40061a8ef7055",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/05-after-reload.png",
+          "label": "the same worksheet after a reload",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 76932,
+          "sha256": "3b702ba07c807c35ba2a121002e78f92d1109134329624c5ab8f20a08f134521",
+          "width": 834,
+          "height": 1112
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "finishedAt": "2026-10-22T12:27:46.986Z",
+  "result": "PASS"
+}

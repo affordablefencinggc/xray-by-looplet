@@ -1,0 +1,163 @@
+// Structural worksheet acceptance (S-02 member schedule draft screen): the worksheet opens under
+// Estimate > Industry worksheets, takes sections and members, and reports draft arithmetic. The
+// fail-closed behaviour is what this journey proves: the order length rounds up, a section with no
+// mass per metre reads "Unknown" rather than zero (and so does the total), a half-filled row is
+// refused with a plain sentence, and a result disappears the moment an input changes. The draft
+// survives a reload.
+// Real pointer events (Playwright locator clicks) in installed Chrome with an isolated on-disk
+// profile, at desktop 1280x800 and tablet 834x1112.
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { hostname, tmpdir } from "node:os";
+import { dirname, join, resolve } from "node:path";
+import { chromium } from "playwright";
+
+const browserDir = import.meta.dirname, packageDir = dirname(browserDir), repoRoot = resolve(packageDir, "..", "..", "..");
+const baseUrl = process.argv[2] ?? "http://127.0.0.1:8080/";
+const RUNS = [{ name: "desktop-1280x800", viewport: { width: 1280, height: 800 } }, { name: "tablet-834x1112", viewport: { width: 834, height: 1112 } }];
+const git = (args) => { try { return execFileSync("git", args, { cwd: repoRoot, encoding: "utf8", timeout: 20_000 }).trim(); } catch { return null; } };
+const sha = (v) => createHash("sha256").update(v).digest("hex");
+const evidence = {
+  schema: "xray.structural.worksheet/v1", baseUrl, startedAt: new Date().toISOString(), host: hostname(), node: process.version,
+  source: {
+    commit: git(["rev-parse", "HEAD"]),
+    srcChanges: git(["status", "--porcelain", "--", "src/studio/industries/structural", "src/studio/industries/draftStorage.ts", "src/studio/industries/IndustryDraftWorkbench.tsx"]),
+  },
+  input: "Playwright locator clicks, which dispatch trusted mouse events at the control's position; no touch or tap events; an isolated on-disk persistent profile in installed Chrome.",
+  runs: [], browserErrors: [],
+};
+const pngInfo = (b) => { assert.ok(b.length > 24 && b[0] === 0x89 && b.toString("ascii", 1, 4) === "PNG"); return { width: b.readUInt32BE(16), height: b.readUInt32BE(20) }; };
+
+async function runOne(spec) {
+  const runDir = join(packageDir, "runs", spec.name);
+  mkdirSync(runDir, { recursive: true });
+  const profile = mkdtempSync(join(tmpdir(), "xray-structural-profile-"));
+  const run = { name: spec.name, viewport: spec.viewport, checks: [], screenshots: [] };
+  evidence.runs.push(run);
+  const context = await chromium.launchPersistentContext(profile, {
+    headless: true, channel: "chrome", viewport: spec.viewport, acceptDownloads: true,
+    args: ["--no-first-run", "--no-default-browser-check", "--disable-dev-shm-usage"],
+  });
+  const page = context.pages()[0] ?? await context.newPage();
+  page.setDefaultTimeout(20_000);
+  page.on("console", (m) => { if (m.type() === "error") evidence.browserErrors.push(`console[${spec.name}]: ${m.text()}`); });
+  page.on("pageerror", (e) => evidence.browserErrors.push(`page[${spec.name}]: ${e.message}`));
+  const check = (id, detail) => run.checks.push({ id, pass: true, ...detail });
+  const settle = () => page.locator('.workbench[data-hydration-status="ready"]').waitFor({ timeout: 30_000 });
+  const shot = async (file, label, target, block = "start") => {
+    if (target) { await target.evaluate((e, b) => e.scrollIntoView({ block: b }), block); await page.waitForTimeout(250); }
+    const bytes = await page.screenshot({ path: join(runDir, file) });
+    run.screenshots.push({ file: `runs/${spec.name}/${file}`, label, viewport: page.viewportSize(), bytes: bytes.length, sha256: sha(bytes), ...pngInfo(bytes) });
+  };
+  const press = async (locator) => { await locator.scrollIntoViewIfNeeded(); await locator.click(); await page.waitForTimeout(200); };
+  const fill = async (locator, value) => { await locator.scrollIntoViewIfNeeded(); await locator.fill(value); await page.waitForTimeout(80); };
+  let form;
+  const section = (legend) => form.locator(`fieldset:has(> legend:text-is("${legend}"))`);
+  const addRow = async (buttonName, legend) => {
+    await press(form.getByRole("button", { name: buttonName, exact: true }));
+    const added = section(legend);
+    await added.waitFor({ timeout: 20_000 });
+    return added;
+  };
+  const operand = async (scope, label, value, ref = "QA synthetic section table") => {
+    await fill(scope.getByLabel(label, { exact: true }), value);
+    await fill(scope.getByLabel(`${label} source reference`, { exact: true }), ref);
+  };
+  const openWorksheet = async () => {
+    await press(page.getByLabel("Main workflow").getByRole("button", { name: "Estimate", exact: true }));
+    const workbench = page.locator(".industry-workbench");
+    await workbench.waitFor({ timeout: 20_000 });
+    const open = await workbench.evaluate((el) => el.hasAttribute("open"));
+    if (!open) await press(workbench.locator("> summary"));
+    await workbench.getByLabel("Industry worksheet", { exact: true }).selectOption("structural");
+    form = workbench.locator("form[data-structural-worksheet]");
+    await form.waitFor();
+    return workbench;
+  };
+  const calculate = async () => { await press(form.getByRole("button", { name: "Calculate structural draft", exact: true })); };
+  const sectionText = async (name) => (await form.locator(`[data-structural-section="${name}"]`).innerText()).replace(/\s+/g, " ");
+
+  await page.goto(baseUrl);
+  await settle();
+  const workbench = await openWorksheet();
+  check("worksheet-opens", { worksheet: "structural", summary: (await workbench.locator("> summary").innerText()).replace(/\s+/g, " ") });
+  assert.equal(await form.locator("[data-structural-result]").count(), 0, "no result before anything is calculated");
+  check("no-result-before-calculating", {});
+  await shot("01-empty-worksheet.png", "the structural worksheet as it opens: nothing entered, no result", form);
+
+  // 1. Two sections: UC with a mass per metre, PFC with none.
+  const uc = section("Section 1");
+  await fill(uc.getByLabel("Section", { exact: true }), "UC");
+  await fill(uc.getByLabel("Description", { exact: true }), "Universal column");
+  await operand(uc, "Mass per metre (kg/m, optional)", "23.4");
+  const pfc = await addRow("Add section", "Section 2");
+  await fill(pfc.getByLabel("Section", { exact: true }), "PFC");
+  await fill(pfc.getByLabel("Description", { exact: true }), "Parallel flange channel");
+
+  // 2. Four members: three on UC (3.2 + 3.2 + 1.1 = 7.5 m, order 8 m, mass 175.5 kg) and one on PFC (4 m).
+  const addMember = async (index, id, sectionId, length) => {
+    const member = await addRow("Add member", `Member ${index}`);
+    await fill(member.getByLabel("Member", { exact: true }), id);
+    await fill(member.getByLabel("Section used", { exact: true }), sectionId);
+    await operand(member, "Length (m)", length, "QA synthetic frame drawing");
+  };
+  await addMember(1, "M1", "UC", "3.2");
+  await addMember(2, "M2", "UC", "3.2");
+  await addMember(3, "M3", "UC", "1.1");
+  await addMember(4, "M4", "PFC", "4");
+  await shot("02-filled-worksheet.png", "the first section with its mass per metre and source reference entered, not yet calculated", uc);
+
+  await calculate();
+  await form.locator("[data-structural-result]").waitFor();
+  const ms = await sectionText("member-schedule");
+  assert.match(ms, /UC 3 7\.5 8 175\.5/, `UC row in: ${ms}`);
+  assert.match(ms, /PFC 1 4 4 Unknown/, `PFC row in: ${ms}`);
+  assert.match(ms, /Total mass Unknown/, `total mass in: ${ms}`);
+  assert.match(ms, /Order length rounds up to a whole metre for each section/, `rounding note in: ${ms}`);
+  assert.match(ms, /No issues reported by this check\./, `no issues in: ${ms}`);
+  assert.ok(!/\{|undefined|NaN/.test(ms), "no raw JSON or undefined in the result");
+  check("order-rounds-up-and-unknown-mass-not-zero", { uc: "3 members, 7.5 m, order 8 m, 175.5 kg", pfc: "1 member, 4 m, order 4 m, mass Unknown", total: "Unknown because PFC has no mass per metre" });
+  await shot("03-result.png", "the member schedule: order length rounded up, one mass Unknown, total mass Unknown", form.locator("[data-structural-result]"));
+
+  // 3. Editing any input removes the result at once.
+  await fill(uc.getByLabel("Description", { exact: true }), "Universal column 203");
+  assert.equal(await form.locator("[data-structural-result]").count(), 0, "the result must disappear when an input changes");
+  check("result-disappears-on-edit", {});
+  await fill(uc.getByLabel("Description", { exact: true }), "Universal column");
+
+  // 4. A half-filled member row is refused with one plain sentence naming the row and the field.
+  const member5 = await addRow("Add member", "Member 5");
+  await fill(member5.getByLabel("Member", { exact: true }), "M5");
+  await calculate();
+  const error = form.locator("[data-structural-error]");
+  await error.waitFor();
+  const message = (await error.innerText()).trim();
+  assert.equal(message, "Member 5 section: enter the identifier.");
+  assert.equal(await form.locator("[data-structural-result]").count(), 0, "no result is shown beside an error");
+  check("half-filled-row-refused-in-plain-words", { message });
+  await shot("04-plain-error.png", "a half-filled row refused with a plain sentence, no result beside it", error, "center");
+  await press(member5.getByRole("button", { name: "Remove member 5", exact: true }));
+
+  // 5. The draft survives a reload.
+  await page.waitForTimeout(600);
+  await page.reload();
+  await settle();
+  await openWorksheet();
+  assert.equal(await section("Section 1").getByLabel("Section", { exact: true }).inputValue(), "UC");
+  assert.equal(await section("Section 1").getByLabel("Mass per metre (kg/m, optional)", { exact: true }).inputValue(), "23.4");
+  assert.equal(await section("Section 2").getByLabel("Mass per metre (kg/m, optional)", { exact: true }).inputValue(), "");
+  assert.equal(await section("Member 3").getByLabel("Length (m)", { exact: true }).inputValue(), "1.1");
+  assert.equal(await section("Member 4").getByLabel("Section used", { exact: true }).inputValue(), "PFC");
+  check("draft-survives-reload", { restored: "sections, the blank mass per metre, member lengths and sections" });
+  await shot("05-after-reload.png", "the same worksheet after a reload", form);
+  await context.close();
+}
+
+for (const spec of RUNS) await runOne(spec);
+evidence.finishedAt = new Date().toISOString();
+assert.equal(evidence.browserErrors.length, 0, `browser errors: ${evidence.browserErrors.join(" | ")}`);
+evidence.result = "PASS";
+writeFileSync(join(browserDir, "structural-worksheet.json"), JSON.stringify(evidence, null, 2));
+console.log(JSON.stringify({ result: evidence.result, runs: evidence.runs.map((r) => ({ name: r.name, checks: r.checks.length, screenshots: r.screenshots.length })), browserErrors: evidence.browserErrors.length }, null, 2));

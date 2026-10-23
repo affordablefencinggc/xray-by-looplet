@@ -90,3 +90,15 @@ test("a draft library saved before the electrical slot existed still opens", () 
   assert.equal(parsed.drafts.electrical, undefined);
   assert.deepEqual(parsed.drafts.roofing?.form, { area: '80' });
 });
+
+test("the structural draft slot saves per project and does not disturb another industry's slot", () => {
+  const structural = updateIndustryDraft(null, 'job-a', 'structural', 0, { sections: [] });
+  assert.deepEqual(structural.drafts.structural?.form, { sections: [] });
+  const withElectrical = updateIndustryDraft(JSON.stringify(structural), 'job-a', 'electrical', 0, { voltageRuns: [] });
+  assert.deepEqual(withElectrical.drafts.structural?.form, { sections: [] });
+  assert.deepEqual(withElectrical.drafts.electrical?.form, { voltageRuns: [] });
+  assert.throws(() => parseIndustryDraftLibrary(JSON.stringify(structural), 'job-b'), /another project/);
+  const scope = industryDraftScopeKey('synthetic-project-a', 'structural');
+  assert.equal(industryDraftScopeMatches(scope, 'synthetic-project-a', 'structural'), true);
+  assert.equal(industryDraftScopeMatches(scope, 'synthetic-project-a', 'electrical'), false);
+});

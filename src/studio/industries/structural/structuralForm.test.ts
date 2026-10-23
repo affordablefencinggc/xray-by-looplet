@@ -1,0 +1,90 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import {
+  calculateStructuralForm,
+  createEmptyStructuralForm,
+  createEmptyStructuralMember,
+  createEmptyStructuralSection,
+  evaluateStructuralForm,
+  structuralFormSchema,
+  type StructuralForm,
+} from "./structuralForm.ts";
+
+const op = (value: string, sourceReference = "Synthetic section table, revision A") => ({ value, sourceReference });
+const section = (over = {}) => ({ ...createEmptyStructuralSection(), sectionId: "UC", description: "Universal column", massKgPerM: op("23.4"), ...over });
+const member = (over = {}) => ({ ...createEmptyStructuralMember(), memberId: "M1", sectionId: "UC", length: op("3.2", "Synthetic frame drawing"), ...over });
+const form = (over: Partial<StructuralForm> = {}): StructuralForm => ({ ...createEmptyStructuralForm(), sections: [], ...over });
+
+test("an empty worksheet reports nothing at all, not a zero", () => {
+  assert.deepEqual(calculateStructuralForm(createEmptyStructuralForm()), { memberSchedule: null });
+});
+
+test("members total per section with the order length rounded up and the mass from the supplied mass per metre", () => {
+  const result = calculateStructuralForm(form({ sections: [section()], members: [member(), member({ memberId: "M2" }), member({ memberId: "M3", length: op("1.1", "Synthetic") })] }));
+  const row = result.memberSchedule!.bySection[0];
+  assert.equal(row.memberCount, 3);
+  assert.equal(row.totalLengthM, 7.5);
+  assert.equal(row.orderLengthM, 8);
+  assert.equal(row.massKg, 7.5 * 23.4);
+  assert.equal(result.memberSchedule!.status, "draft-unverified");
+});
+
+test("a blank mass per metre leaves the mass unknown, never zero; a reference with no value is refused", () => {
+  const blank = calculateStructuralForm(form({ sections: [section({ massKgPerM: op("", "") })], members: [member()] }));
+  assert.equal(blank.memberSchedule!.bySection[0].massKg, null);
+  assert.equal(blank.memberSchedule!.totalMassKg, null);
+  assert.throws(() => calculateStructuralForm(form({ sections: [section({ massKgPerM: op("", "Supplier table") })], members: [member()] })), /Section 1 mass per metre: enter the value for this reference/);
+});
+
+test("a value of 1.005 is read exactly, not as 1.004999", () => {
+  const result = calculateStructuralForm(form({ sections: [section({ massKgPerM: op("1") })], members: [member({ length: op("1.005", "Synthetic") })] }));
+  assert.equal(result.memberSchedule!.bySection[0].totalLengthM, 1.005);
+  assert.equal(result.memberSchedule!.bySection[0].orderLengthM, 2);
+});
+
+test("bad values are refused in plain words naming the row and the field", () => {
+  const cases: Array<[Partial<StructuralForm>, RegExp]> = [
+    [{ sections: [section()], members: [member({ length: op("", "Synthetic") })] }, /Member 1 length: enter the value/],
+    [{ sections: [section()], members: [member({ length: op("0", "Synthetic") })] }, /Member 1 length: enter a value greater than zero/],
+    [{ sections: [section()], members: [member({ length: op("-3", "Synthetic") })] }, /Member 1 length: enter an explicit decimal value/],
+    [{ sections: [section()], members: [member({ length: op("3.0001", "Synthetic") })] }, /Member 1 length: enter at most 3 decimal places/],
+    [{ sections: [section()], members: [member({ length: op("3", "") })] }, /Member 1 length: enter the source reference/],
+    [{ sections: [section({ massKgPerM: op("23.4567", "Synthetic") })], members: [member()] }, /Section 1 mass per metre: enter at most 3 decimal places/],
+    [{ sections: [section({ sectionId: "" })], members: [member()] }, /Section 1 id: enter the identifier/],
+    [{ sections: [section({ description: "" })], members: [member()] }, /Section 1 description: enter the identifier/],
+    [{ sections: [section()], members: [member(), member({ memberId: "M2", sectionId: "" })] }, /Member 2 section: enter the identifier/],
+    [{ sections: [section()], members: [member({ memberId: " " })] }, /Member 1 id: enter the identifier/],
+  ];
+  for (const [over, message] of cases) assert.throws(() => calculateStructuralForm(form(over)), message);
+});
+
+test("members need a section and sections need members; blank rows are skipped", () => {
+  assert.throws(() => calculateStructuralForm(form({ members: [member()] })), /Member schedule: enter at least one section before listing members/);
+  assert.throws(() => calculateStructuralForm(form({ sections: [section()] })), /Member schedule: enter at least one member/);
+  const blank = calculateStructuralForm(form({ sections: [createEmptyStructuralSection()], members: [createEmptyStructuralMember()] }));
+  assert.equal(blank.memberSchedule, null);
+});
+
+test("a member using an unknown section is reported by the engine and not counted", () => {
+  const result = calculateStructuralForm(form({ sections: [section()], members: [member(), member({ memberId: "M2", sectionId: "ZZ" })] }));
+  assert.deepEqual(result.memberSchedule!.issues, [{ kind: "member-uses-unknown-section", memberId: "M2", sectionId: "ZZ" }]);
+  assert.equal(result.memberSchedule!.bySection[0].memberCount, 1);
+});
+
+test("the stored form schema is strict, and the screen helper never throws", () => {
+  assert.throws(() => structuralFormSchema.parse({ ...createEmptyStructuralForm(), extra: 1 }));
+  assert.throws(() => structuralFormSchema.parse({ ...createEmptyStructuralForm(), members: [{ ...member(), length: { value: 3.2, sourceReference: "x" } }] }));
+  const good = evaluateStructuralForm(form({ sections: [section()], members: [member()] }));
+  assert.equal(good.error, "");
+  assert.equal(good.result!.memberSchedule!.bySection[0].memberCount, 1);
+  const bad = evaluateStructuralForm(form({ sections: [section({ sectionId: "" })], members: [member()] }));
+  assert.equal(bad.result, null);
+  assert.match(bad.error, /Section 1 id: enter the identifier/);
+});
+
+test("calculating does not change the form it is given", () => {
+  const given = form({ sections: [section()], members: [member()] });
+  const snapshot = JSON.stringify(given);
+  calculateStructuralForm(given);
+  assert.equal(JSON.stringify(given), snapshot);
+});
