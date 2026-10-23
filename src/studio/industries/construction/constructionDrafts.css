@@ -1,0 +1,38 @@
+/* The construction draft result. The shared industry result rules break words anywhere, which squeezes the
+   delivery table into "Ordere d", "Outstandi ng" and "Complet e" in the narrow middle column of the studio
+   layout. The tables take their natural width instead, so a header wraps at a space and a column is never
+   broken mid-word; a table wider than the column scrolls inside its own wrap, which the shared rule provides. */
+.construction-result table {
+  table-layout: auto;
+  width: max-content;
+  min-width: 100%;
+}
+
+.construction-result th,
+.construction-result td {
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+/* Keep the card and its table wrap inside the column, so a wide table scrolls in its wrap instead of past the card edge. */
+.construction-result,
+.construction-result > *,
+.construction-result .industry-table-wrap {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.construction-result .industry-table-wrap {
+  overflow-x: auto;
+}
+
+/* Tighter cells so the eight-column delivery table fits the middle column without hiding its last column. */
+.construction-result .industry-table-wrap th,
+.construction-result .industry-table-wrap td {
+  padding: 6px 4px;
+}
+
+.construction-result .industry-table-wrap:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}

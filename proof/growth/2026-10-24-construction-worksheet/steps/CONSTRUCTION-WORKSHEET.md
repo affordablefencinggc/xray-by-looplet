@@ -72,3 +72,19 @@ Drawings with their current revision and the objects in them (separated by comma
 - Tests: construction suites 141 of 141 (a new `constructionAsBuiltForm.test.ts` with 6 tests, registered in the manifest); full suite 0 failures in all 11 shards; `tsc` exit 0. The issue sentences for "unknown-drawing" and "superseded-revision" now branch on whether the issue carries a redline id or an RFI id, and a test pins both.
 - Break-on-purpose: eleven breaks (need a drawing, duplicate drawing, move or remove needs an object, add cannot name an object, add needs a position, move needs both positions, remove carries no positions, decimal check, blank source rows, blank redline rows, older-draft default) each turned a test red. No engine defect was found in `asBuiltMarkup.ts` this time.
 - Chrome: S-101 at revision B; R1 moves wall-1 cleanly; R2 conflicts with R1; R3 is on revision A; R4 names wall-9; the screen says "4 redlines, 2 linked" and gives three sentences; survives reload. 10 checks and 8 captures per viewport; 03d captures inspected.
+
+## Addition: delivery receiving section (24 Oct 2026)
+
+Orders (id, date) with their lines (item, unit, ordered quantity), and delivery dockets (number, order, delivered date, received by) with their lines (item, unit, delivered and rejected quantity). Quantities have at most three decimals and are added in exact thousandths; a rejected quantity is entered as 0 when there is none, never assumed. The table shows ordered, delivered, rejected, accepted and outstanding for each item with the position short, complete or over. Reported in sentences: a docket in another unit than the order (not counted, never converted), an item not on the order, a repeated line, a docket for an unknown order, a docket dated before the order, repeated order or docket ids, and an item ordered twice in different units.
+
+### A defect in the F-09 engine, found by reading it while wiring this section, and fixed
+
+`deliveryReceiving.ts` added two order lines for the same item together even when they were in different units (100 lm and 5 ea became 105 "ea"), keeping the later unit. A correct docket in lm was then reported as a unit mismatch and the quantity was wrong. The second line is now reported (`order-line-unit-conflict`) and not added; the same item twice in the same unit is still added. A new engine test was written first and was red against the old code (`unit-differs-from-order` for a correct docket); with the fix it passes, and removing the conflict check turns it red.
+
+### A layout defect, found in the desktop capture and fixed
+
+At desktop width the middle column is narrow and the shared result rules broke the table headers mid-word ("Ordere d", "Outstandi ng", "Complet e"); with natural widths the table then ran past the card edge, and with the card contained the Position column was hidden behind a scroll. `constructionDrafts.css` (the same approach plumbing used) now lets headers wrap only at spaces, lets the card and its grid children shrink, tightens the cell padding, and the table wraps are keyboard-focusable regions. The final desktop capture shows all eight columns inside the card.
+
+- Tests: construction suites 150 of 150 (a new `constructionDeliveryForm.test.ts` with 8 tests, registered in the manifest); full suite 0 failures; `tsc` clean; screen walk over every screen reported no problems.
+- Break-on-purpose: thirteen breaks on the form and one on the engine each turned a test red.
+- Chrome: PO-1 timber 100 lm ordered, 105 delivered, 5 rejected, 100 accepted: Complete; the nails' docket is in ea against an order in box so it is not counted and 10 box stay outstanding; TIMBER-90 ordered again in ea is reported and not added; survives reload. 11 checks and 9 captures per viewport; 03e captures inspected after each layout change, and 03b rechecked.

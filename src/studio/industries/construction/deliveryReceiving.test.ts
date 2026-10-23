@@ -90,3 +90,17 @@ test("rejecting more than delivered, four decimals, negatives, zero order quanti
   checkDeliveryReceiving(given);
   assert.equal(JSON.stringify(given), snapshot);
 });
+
+test("an item ordered twice in different units is reported and the second line is not added to the first", () => {
+  // 100 lm of timber and 5 ea of the same item code: adding them would mix metres and each.
+  const mixed = order("PO-1", [{ itemCode: "TIMBER-90", unit: "lm", orderedQty: 100 }, { itemCode: "TIMBER-90", unit: "ea", orderedQty: 5 }]);
+  const result = checkDeliveryReceiving(input([docket("D1", [line("TIMBER-90", 100)])], [mixed]));
+  assert.deepEqual(result.issues, [{ kind: "order-line-unit-conflict", orderId: "PO-1", itemCode: "TIMBER-90", firstUnit: "lm", otherUnit: "ea" }]);
+  const timber = find(result, "TIMBER-90");
+  assert.equal(timber.unit, "lm");
+  assert.equal(timber.orderedQty, 100);
+  assert.equal(timber.position, "complete");
+  // The same item twice in the same unit is still added, as before.
+  const same = order("PO-1", [{ itemCode: "TIMBER-90", unit: "lm", orderedQty: 100 }, { itemCode: "TIMBER-90", unit: "lm", orderedQty: 20 }]);
+  assert.equal(find(checkDeliveryReceiving(input([], [same])), "TIMBER-90").orderedQty, 120);
+});

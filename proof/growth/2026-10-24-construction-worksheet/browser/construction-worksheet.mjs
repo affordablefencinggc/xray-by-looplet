@@ -225,6 +225,53 @@ async function runOne(spec) {
   check("redline-findings-in-words", { counts: "4 redlines, 2 linked", r3: "revision A against current B", r4: "wall-9 not in the drawing", conflict: "R1 and R2 both change wall-1, reported not merged" });
   await shot("03d-as-built-result.png", "as-built redlines: counts, a redline on a superseded revision, one naming an object that is not in the drawing, and two conflicting redlines, each in a sentence", form.locator('[data-construction-section="as-built-markup"]'));
 
+  // 2e. Delivery receiving: PO-1 orders 100 lm of TIMBER-90 and 10 box of NAIL-60 (and, wrongly, 5 ea of TIMBER-90 again). D1 delivers
+  //     60 lm timber with 5 rejected and the nails in "ea"; D2 delivers 45 lm timber. Timber is complete (105 - 5 = 100);
+  //     the nails are in the wrong unit and are not counted, so 10 box are still outstanding.
+  const po = await addRow("Add order", "Order 1");
+  await fill(po.getByLabel("Order", { exact: true }), "PO-1");
+  await fill(po.getByLabel("Order date", { exact: true }), "2026-10-10");
+  const addOrderLine = async (index, item, unit, qty) => {
+    const row = await addRow("Add order line", `Order line ${index}`);
+    await fill(row.getByLabel("Order line order", { exact: true }), "PO-1");
+    await fill(row.getByLabel("Order line item", { exact: true }), item);
+    await fill(row.getByLabel("Order line unit", { exact: true }), unit);
+    await fill(row.getByLabel("Order line ordered quantity", { exact: true }), qty);
+  };
+  await addOrderLine(1, "TIMBER-90", "lm", "100");
+  await addOrderLine(2, "NAIL-60", "box", "10");
+  await addOrderLine(3, "TIMBER-90", "ea", "5");
+  const addDocket = async (index, no, on) => {
+    const row = await addRow("Add docket", `Docket ${index}`);
+    await fill(row.getByLabel("Docket", { exact: true }), no);
+    await fill(row.getByLabel("Docket order", { exact: true }), "PO-1");
+    await fill(row.getByLabel("Docket delivered date", { exact: true }), on);
+    await fill(row.getByLabel("Docket received by", { exact: true }), "Storeman");
+  };
+  await addDocket(1, "D1", "2026-10-12");
+  await addDocket(2, "D2", "2026-10-14");
+  const addDocketLine = async (index, docket, item, unit, delivered, rejected) => {
+    const row = await addRow("Add docket line", `Docket line ${index}`);
+    await fill(row.getByLabel("Docket line docket", { exact: true }), docket);
+    await fill(row.getByLabel("Docket line item", { exact: true }), item);
+    await fill(row.getByLabel("Docket line unit", { exact: true }), unit);
+    await fill(row.getByLabel("Docket line delivered quantity", { exact: true }), delivered);
+    await fill(row.getByLabel("Docket line rejected quantity", { exact: true }), rejected);
+  };
+  await addDocketLine(1, "D1", "TIMBER-90", "lm", "60", "5");
+  await addDocketLine(2, "D1", "NAIL-60", "ea", "10", "0");
+  await addDocketLine(3, "D2", "TIMBER-90", "lm", "45", "0");
+  await calculate();
+  await form.locator("[data-construction-result]").waitFor();
+  const dv = await sectionText("delivery-receiving");
+  assert.match(dv, /TIMBER-90 lm 100 105 5 100 0 Complete/, `timber row in: ${dv}`);
+  assert.match(dv, /NAIL-60 box 10 0 0 0 10 Short/, `nail row in: ${dv}`);
+  assert.match(dv, /Order PO-1 lists item TIMBER-90 in lm and again in ea\. The second line is not added, because the units cannot be summed\./, `unit conflict in: ${dv}`);
+  assert.match(dv, /Docket D1 lists item NAIL-60 in ea but the order has it in box\. It is not counted and not converted\./, `docket unit in: ${dv}`);
+  assert.ok(!/order-line-unit-conflict|unit-differs-from-order|\{|undefined|NaN/.test(dv), "no raw issue kind or JSON in the delivery result");
+  check("delivery-units-never-mixed-or-converted", { timber: "ordered 100 lm, 105 delivered, 5 rejected, 100 accepted: complete", nails: "docket in ea against an order in box: not counted, 10 box outstanding", orderedTwice: "TIMBER-90 ordered again in ea is reported, not added" });
+  await shot("03e-delivery-result.png", "delivery receiving: timber complete after rejections, the nails not counted because the docket is in another unit, and an item ordered in two units reported, each in a sentence", form.locator('[data-construction-section="delivery-receiving"]'));
+
   // 3. Editing any input removes the result at once.
   await fill(rfi1.getByLabel("RFI subject", { exact: true }), "Slab edge detail 2");
   assert.equal(await form.locator("[data-construction-result]").count(), 0, "the result must disappear when an input changes");
@@ -271,7 +318,10 @@ async function runOne(spec) {
   assert.equal(await section("As-built drawing 1").getByLabel("As-built drawing objects", { exact: true }).inputValue(), "wall-1, wall-2, door-1");
   assert.equal(await section("Redline 1").getByLabel("Redline to y", { exact: true }).inputValue(), "-2");
   assert.equal(await section("Redline 3").getByLabel("Redline change", { exact: true }).inputValue(), "remove");
-  check("draft-survives-reload", { restored: "as-of dates, current drawing, both RFIs with their status and response, the submittal with its route, submissions and reviews, the inspection plan with its releasers and steps, the as-built drawing and redlines" });
+  assert.equal(await section("Order line 3").getByLabel("Order line unit", { exact: true }).inputValue(), "ea");
+  assert.equal(await section("Docket 2").getByLabel("Docket delivered date", { exact: true }).inputValue(), "2026-10-14");
+  assert.equal(await section("Docket line 1").getByLabel("Docket line rejected quantity", { exact: true }).inputValue(), "5");
+  check("draft-survives-reload", { restored: "as-of dates, current drawing, both RFIs with their status and response, the submittal with its route, submissions and reviews, the inspection plan with its releasers and steps, the as-built drawing and redlines, the orders, order lines, dockets and docket lines" });
   await shot("05-after-reload.png", "the same worksheet after a reload", form);
   await context.close();
 }

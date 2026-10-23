@@ -1,3 +1,4 @@
+import "./constructionDrafts.css";
 import { constructionIssueSentence } from "./constructionIssueText.ts";
 import type { ConstructionFormResult } from "./constructionForm.ts";
 
@@ -23,7 +24,7 @@ export function ConstructionDraftResult({ result }: { result: ConstructionFormRe
 
     {result.submittalRegister && <div data-construction-section="submittal-register">
       <h3>Submittal register</h3>
-      <div className="industry-table-wrap"><table>
+      <div className="industry-table-wrap" tabIndex={0} role="region" aria-label="Scrollable table"><table>
         <caption>Where each submittal stands as of {result.submittalRegister.asOf}</caption>
         <thead><tr><th>Submittal</th><th>Submissions</th><th>Status</th></tr></thead>
         <tbody>{result.submittalRegister.submittals.map((row) => <tr key={row.submittalId}>
@@ -49,6 +50,20 @@ export function ConstructionDraftResult({ result }: { result: ConstructionFormRe
       <p className="industry-note">A redline is a proposed change, not an approved drawing change. It links to an exact drawing revision and never edits the drawing. Drawing revisions and object names are matched exactly as typed.</p>
     </div>}
 
-    {!result.rfiRegister && !result.submittalRegister && !result.inspectionTestPlan && !result.asBuiltMarkup && <p className="industry-note">Nothing entered yet. Fill in a row above and press Calculate construction draft.</p>}
+    {result.deliveryReceiving && <div data-construction-section="delivery-receiving">
+      <h3>Delivery receiving</h3>
+      {result.deliveryReceiving.orders.map((order) => <div className="industry-table-wrap" key={order.orderId} tabIndex={0} role="region" aria-label={`Order ${order.orderId} receiving table`}><table>
+        <caption>Order {order.orderId}: what was ordered, delivered, rejected and accepted</caption>
+        <thead><tr><th>Item</th><th>Unit</th><th>Ordered</th><th>Delivered</th><th>Rejected</th><th>Accepted</th><th>Outstanding</th><th>Position</th></tr></thead>
+        <tbody>{order.lines.map((line) => <tr key={line.itemCode}>
+          <td>{line.itemCode}</td><td>{line.unit}</td><td>{line.orderedQty}</td><td>{line.deliveredQty}</td><td>{line.rejectedQty}</td><td>{line.acceptedQty}</td><td>{line.outstandingQty}</td>
+          <td>{line.position === "complete" ? "Complete" : line.position === "short" ? "Short" : "Over"}</td>
+        </tr>)}</tbody>
+      </table></div>)}
+      {issueList(result.deliveryReceiving.issues)}
+      <p className="industry-note">Accepted is delivered minus rejected, added in exact thousandths. Short and over are shown, not judged. A line in another unit is reported and never converted. These compare your typed order and docket figures; they do not inspect the goods.</p>
+    </div>}
+
+    {!result.rfiRegister && !result.submittalRegister && !result.inspectionTestPlan && !result.asBuiltMarkup && !result.deliveryReceiving && <p className="industry-note">Nothing entered yet. Fill in a row above and press Calculate construction draft.</p>}
   </section>;
 }

@@ -57,6 +57,22 @@ export function constructionIssueSentence(issue: Issue): string {
       return `Redline ${num(issue.redlineId)} changes object ${num(issue.targetObjectId)}, which is not in that drawing. It is not linked.`;
     case "conflicting-redlines":
       return `Redlines ${Array.isArray(issue.redlineIds) ? issue.redlineIds.join(", ") : num(issue.redlineIds)} all change object ${num(issue.targetObjectId)}. They are reported, not merged.`;
+    case "duplicate-order-id":
+      return `Order ${num(issue.orderId)} is listed more than once. Only the first entry is counted.`;
+    case "order-line-unit-conflict":
+      return `Order ${num(issue.orderId)} lists item ${num(issue.itemCode)} in ${num(issue.firstUnit)} and again in ${num(issue.otherUnit)}. The second line is not added, because the units cannot be summed.`;
+    case "duplicate-docket-number":
+      return `Docket ${num(issue.docketNumber)} is listed more than once. Only the first entry is counted.`;
+    case "docket-for-unknown-order":
+      return `Docket ${num(issue.docketNumber)} is for order ${num(issue.orderId)}, which is not in the list of orders. It is not counted.`;
+    case "delivered-before-ordered":
+      return `Docket ${num(issue.docketNumber)} is dated as delivered before order ${num(issue.orderId)} was placed.`;
+    case "item-not-on-order":
+      return `Docket ${num(issue.docketNumber)} lists item ${num(issue.itemCode)}, which is not on the order. It is not counted.`;
+    case "unit-differs-from-order":
+      return `Docket ${num(issue.docketNumber)} lists item ${num(issue.itemCode)} in ${num(issue.docketUnit)} but the order has it in ${num(issue.orderUnit)}. It is not counted and not converted.`;
+    case "item-listed-twice-on-docket":
+      return `Docket ${num(issue.docketNumber)} lists item ${num(issue.itemCode)} more than once. Only the first line is counted.`;
     default: {
       const { kind, ...rest } = issue;
       const details = Object.entries(rest).map(([key, value]) => `${key}: ${String(value)}`).join(", ");

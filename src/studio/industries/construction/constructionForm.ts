@@ -1,6 +1,7 @@
 import { z, ZodError } from "zod";
 import { checkRfiRegister } from "./rfiRegister.ts";
 import { checkAsBuiltMarkup } from "./asBuiltMarkup.ts";
+import { checkDeliveryReceiving } from "./deliveryReceiving.ts";
 import { checkInspectionTestPlan } from "./inspectionTestPlan.ts";
 import { checkSubmittalRegister } from "./submittalRegister.ts";
 
@@ -40,6 +41,11 @@ const asBuiltRedlineForm = z.object({
   fromX: text, fromY: text, toX: text, toY: text, capturedBy: text, capturedAt: text, note: text,
 }).strict();
 
+const deliveryOrderForm = z.object({ orderId: text, orderedOn: text }).strict();
+const deliveryOrderLineForm = z.object({ orderId: text, itemCode: text, unit: text, orderedQty: text }).strict();
+const deliveryDocketForm = z.object({ docketNumber: text, orderId: text, deliveredOn: text, receivedBy: text }).strict();
+const deliveryDocketLineForm = z.object({ docketNumber: text, itemCode: text, unit: text, deliveredQty: text, rejectedQty: text }).strict();
+
 export const constructionFormSchema = z.object({
   asOf: text,
   currentRevisions: z.array(drawingForm).max(2000),
@@ -49,6 +55,10 @@ export const constructionFormSchema = z.object({
   submittals: z.array(submittalForm).max(2000).default([]),
   submissions: z.array(submissionForm).max(10000).default([]),
   reviews: z.array(reviewForm).max(50000).default([]),
+  deliveryOrders: z.array(deliveryOrderForm).max(2000).default([]),
+  deliveryOrderLines: z.array(deliveryOrderLineForm).max(20000).default([]),
+  deliveryDockets: z.array(deliveryDocketForm).max(20000).default([]),
+  deliveryDocketLines: z.array(deliveryDocketLineForm).max(100000).default([]),
   asBuiltSources: z.array(asBuiltSourceForm).max(2000).default([]),
   asBuiltRedlines: z.array(asBuiltRedlineForm).max(20000).default([]),
   itpPlanId: text.default(""),
@@ -74,6 +84,10 @@ export const createEmptyConstructionAsBuiltSource = (): ConstructionForm["asBuil
 export const createEmptyConstructionAsBuiltRedline = (): ConstructionForm["asBuiltRedlines"][number] => ({
   redlineId: "", drawingId: "", revision: "", change: "add", targetObjectId: "", fromX: "", fromY: "", toX: "", toY: "", capturedBy: "", capturedAt: "", note: "",
 });
+export const createEmptyConstructionDeliveryOrder = (): ConstructionForm["deliveryOrders"][number] => ({ orderId: "", orderedOn: "" });
+export const createEmptyConstructionDeliveryOrderLine = (): ConstructionForm["deliveryOrderLines"][number] => ({ orderId: "", itemCode: "", unit: "", orderedQty: "" });
+export const createEmptyConstructionDeliveryDocket = (): ConstructionForm["deliveryDockets"][number] => ({ docketNumber: "", orderId: "", deliveredOn: "", receivedBy: "" });
+export const createEmptyConstructionDeliveryDocketLine = (): ConstructionForm["deliveryDocketLines"][number] => ({ docketNumber: "", itemCode: "", unit: "", deliveredQty: "", rejectedQty: "" });
 export const createEmptyConstructionForm = (): ConstructionForm => ({
   asOf: "",
   currentRevisions: [],
@@ -82,6 +96,10 @@ export const createEmptyConstructionForm = (): ConstructionForm => ({
   submittals: [],
   submissions: [],
   reviews: [],
+  deliveryOrders: [],
+  deliveryOrderLines: [],
+  deliveryDockets: [],
+  deliveryDocketLines: [],
   asBuiltSources: [],
   asBuiltRedlines: [],
   itpPlanId: "",
@@ -126,6 +144,18 @@ function pointCoordinateFrom(value: string, label: string): number {
   return number;
 }
 
+/** A quantity as typed: a decimal of at most three places, so sums are exact in thousandths. Zero is allowed only where the caller says so. */
+function quantityFrom(value: string, label: string, allowZero: boolean): number {
+  const trimmed = value.trim();
+  if (trimmed === "") throw Error(`${label}: enter the value${allowZero ? " (0 if none)" : ""}.`);
+  if (!/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(trimmed)) throw Error(`${label}: enter an explicit decimal value.`);
+  const number = Number(trimmed);
+  if (!Number.isFinite(number) || number > 1_000_000_000) throw Error(`${label}: value is outside the supported numeric range.`);
+  if (!allowZero && number === 0) throw Error(`${label}: enter a value greater than zero.`);
+  if (Math.abs(number * 1000 - Math.round(number * 1000)) > 1e-6) throw Error(`${label}: enter at most 3 decimal places.`);
+  return number;
+}
+
 /** A revision number as typed: a whole number from zero (zero is the first submission). */
 function revisionFrom(value: string, label: string): number {
   const trimmed = value.trim();
@@ -144,6 +174,7 @@ export type ConstructionFormResult = {
   submittalRegister: ReturnType<typeof checkSubmittalRegister> | null;
   inspectionTestPlan: ReturnType<typeof checkInspectionTestPlan> | null;
   asBuiltMarkup: ReturnType<typeof checkAsBuiltMarkup> | null;
+  deliveryReceiving: ReturnType<typeof checkDeliveryReceiving> | null;
 };
 
 /** Run every check the user has entered inputs for. A worksheet with nothing entered reports nothing rather
@@ -310,7 +341,60 @@ export function calculateConstructionForm(form: unknown): ConstructionFormResult
       }),
     });
   };
-  return { rfiRegister: rfiRegister(), submittalRegister: submittalRegister(), inspectionTestPlan: inspectionTestPlan(), asBuiltMarkup: asBuiltMarkup() };
+  const orderRows = parsed.deliveryOrders.filter((entry) => !rowIsBlank([entry.orderId, entry.orderedOn]));
+  const orderLineRows = parsed.deliveryOrderLines.filter((entry) => !rowIsBlank([entry.orderId, entry.itemCode, entry.unit, entry.orderedQty]));
+  const docketRows = parsed.deliveryDockets.filter((entry) => !rowIsBlank([entry.docketNumber, entry.orderId, entry.deliveredOn, entry.receivedBy]));
+  const docketLineRows = parsed.deliveryDocketLines.filter((entry) => !rowIsBlank([entry.docketNumber, entry.itemCode, entry.unit, entry.deliveredQty, entry.rejectedQty]));
+  const deliveryReceiving = (): ReturnType<typeof checkDeliveryReceiving> | null => {
+    if (orderRows.length === 0 && orderLineRows.length === 0 && docketRows.length === 0 && docketLineRows.length === 0) return null;
+    if (orderRows.length === 0) throw Error("Delivery receiving: enter at least one order before listing lines or dockets.");
+    const orderIds = orderRows.map((entry, index) => requiredText(entry.orderId, `Order ${index + 1} id`));
+    orderIds.forEach((id, index) => { if (orderIds.indexOf(id) !== index) throw Error(`Order ${index + 1}: ${id} is listed more than once.`); });
+    orderLineRows.forEach((entry, index) => {
+      const id = entry.orderId.trim();
+      if (id === "") throw Error(`Order line ${index + 1} order: enter the identifier.`);
+      if (!orderIds.includes(id)) throw Error(`Order line ${index + 1} order: ${id} is not in the list of orders.`);
+    });
+    const docketNumbers = docketRows.map((entry, index) => requiredText(entry.docketNumber, `Docket ${index + 1} number`));
+    docketNumbers.forEach((id, index) => { if (docketNumbers.indexOf(id) !== index) throw Error(`Docket ${index + 1}: ${id} is listed more than once.`); });
+    docketLineRows.forEach((entry, index) => {
+      const id = entry.docketNumber.trim();
+      if (id === "") throw Error(`Docket line ${index + 1} docket: enter the identifier.`);
+      if (!docketNumbers.includes(id)) throw Error(`Docket line ${index + 1} docket: ${id} is not in the list of dockets.`);
+    });
+    return checkDeliveryReceiving({
+      orders: orderRows.map((entry, index) => {
+        const lines = orderLineRows.filter((line) => line.orderId.trim() === orderIds[index]);
+        if (lines.length === 0) throw Error(`Order ${index + 1}: add at least one order line for ${orderIds[index]}.`);
+        return {
+          orderId: orderIds[index],
+          orderedOn: dateFrom(entry.orderedOn, `Order ${index + 1} ordered date`),
+          lines: lines.map((line) => {
+            const n = orderLineRows.indexOf(line) + 1;
+            return { itemCode: requiredText(line.itemCode, `Order line ${n} item`), unit: requiredText(line.unit, `Order line ${n} unit`), orderedQty: quantityFrom(line.orderedQty, `Order line ${n} ordered quantity`, false) };
+          }),
+        };
+      }),
+      dockets: docketRows.map((entry, index) => {
+        const lines = docketLineRows.filter((line) => line.docketNumber.trim() === docketNumbers[index]);
+        if (lines.length === 0) throw Error(`Docket ${index + 1}: add at least one docket line for ${docketNumbers[index]}.`);
+        return {
+          docketNumber: docketNumbers[index],
+          orderId: requiredText(entry.orderId, `Docket ${index + 1} order`),
+          deliveredOn: dateFrom(entry.deliveredOn, `Docket ${index + 1} delivered date`),
+          receivedBy: requiredText(entry.receivedBy, `Docket ${index + 1} received by`),
+          lines: lines.map((line) => {
+            const n = docketLineRows.indexOf(line) + 1;
+            const deliveredQty = quantityFrom(line.deliveredQty, `Docket line ${n} delivered quantity`, true);
+            const rejectedQty = quantityFrom(line.rejectedQty, `Docket line ${n} rejected quantity`, true);
+            if (Math.round(rejectedQty * 1000) > Math.round(deliveredQty * 1000)) throw Error(`Docket line ${n} rejected quantity: more than the ${deliveredQty} delivered.`);
+            return { itemCode: requiredText(line.itemCode, `Docket line ${n} item`), unit: requiredText(line.unit, `Docket line ${n} unit`), deliveredQty, rejectedQty };
+          }),
+        };
+      }),
+    });
+  };
+  return { rfiRegister: rfiRegister(), submittalRegister: submittalRegister(), inspectionTestPlan: inspectionTestPlan(), asBuiltMarkup: asBuiltMarkup(), deliveryReceiving: deliveryReceiving() };
 }
 
 /** The same calculation for a screen: never throws, and turns a schema refusal into one plain sentence. */

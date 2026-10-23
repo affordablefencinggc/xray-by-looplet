@@ -37,6 +37,7 @@ export const deliveryInputSchema = z.object({
 
 export type DeliveryIssue =
   | { kind: "duplicate-order-id"; orderId: string }
+  | { kind: "order-line-unit-conflict"; orderId: string; itemCode: string; firstUnit: string; otherUnit: string }
   | { kind: "duplicate-docket-number"; docketNumber: string }
   | { kind: "docket-for-unknown-order"; docketNumber: string; orderId: string }
   | { kind: "delivered-before-ordered"; docketNumber: string; orderId: string }
@@ -63,6 +64,11 @@ export function checkDeliveryReceiving(input: unknown) {
     const lines = new Map<string, { unit: string; orderedMilli: number }>();
     for (const line of order.lines) {
       const existing = lines.get(line.itemCode);
+      // The same item ordered again in another unit is not added to the first line: metres and each cannot be summed.
+      if (existing && existing.unit !== line.unit) {
+        issues.push({ kind: "order-line-unit-conflict", orderId: order.orderId, itemCode: line.itemCode, firstUnit: existing.unit, otherUnit: line.unit });
+        continue;
+      }
       lines.set(line.itemCode, { unit: line.unit, orderedMilli: (existing?.orderedMilli ?? 0) + milli(line.orderedQty) });
     }
     orders.set(order.orderId, { orderedOn: order.orderedOn, lines });

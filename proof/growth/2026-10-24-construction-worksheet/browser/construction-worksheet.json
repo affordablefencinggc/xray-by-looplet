@@ -1,12 +1,12 @@
 {
   "schema": "xray.construction.worksheet/v1",
   "baseUrl": "http://127.0.0.1:8080/",
-  "startedAt": "2026-10-23T20:42:45.191Z",
+  "startedAt": "2026-10-23T21:02:20.775Z",
   "host": "Daniels",
   "node": "v24.19.0",
   "source": {
-    "commit": "09f50132fb828bf1f18d6b222e7e11a57440e860",
-    "srcChanges": "M src/studio/industries/construction/ConstructionDraftPanel.tsx\n M src/studio/industries/construction/ConstructionDraftResult.tsx\n M src/studio/industries/construction/constructionForm.test.ts\n M src/studio/industries/construction/constructionForm.ts\n M src/studio/industries/construction/constructionIssueText.ts\n?? src/studio/industries/construction/constructionAsBuiltForm.test.ts"
+    "commit": "870ef78533c42b3de4706408ebeaa4b773c4912c",
+    "srcChanges": "M src/studio/industries/construction/ConstructionDraftPanel.tsx\n M src/studio/industries/construction/ConstructionDraftResult.tsx\n M src/studio/industries/construction/constructionForm.test.ts\n M src/studio/industries/construction/constructionForm.ts\n M src/studio/industries/construction/constructionIssueText.ts\n M src/studio/industries/construction/deliveryReceiving.test.ts\n M src/studio/industries/construction/deliveryReceiving.ts\n?? src/studio/industries/construction/constructionDeliveryForm.test.ts\n?? src/studio/industries/construction/constructionDrafts.css"
   },
   "input": "Playwright locator clicks, which dispatch trusted mouse events at the control's position; no touch or tap events; an isolated on-disk persistent profile in installed Chrome.",
   "runs": [
@@ -56,6 +56,13 @@
           "conflict": "R1 and R2 both change wall-1, reported not merged"
         },
         {
+          "id": "delivery-units-never-mixed-or-converted",
+          "pass": true,
+          "timber": "ordered 100 lm, 105 delivered, 5 rejected, 100 accepted: complete",
+          "nails": "docket in ea against an order in box: not counted, 10 box outstanding",
+          "orderedTwice": "TIMBER-90 ordered again in ea is reported, not added"
+        },
+        {
           "id": "result-disappears-on-edit",
           "pass": true
         },
@@ -72,7 +79,7 @@
         {
           "id": "draft-survives-reload",
           "pass": true,
-          "restored": "as-of dates, current drawing, both RFIs with their status and response, the submittal with its route, submissions and reviews, the inspection plan with its releasers and steps, the as-built drawing and redlines"
+          "restored": "as-of dates, current drawing, both RFIs with their status and response, the submittal with its route, submissions and reviews, the inspection plan with its releasers and steps, the as-built drawing and redlines, the orders, order lines, dockets and docket lines"
         }
       ],
       "screenshots": [
@@ -107,8 +114,8 @@
             "width": 1280,
             "height": 800
           },
-          "bytes": 134828,
-          "sha256": "e0e22a66d760dee463c1286b22371d3288049c948cff9fd3104a3234c6bf9f26",
+          "bytes": 135281,
+          "sha256": "22bf6d223e82e8679ad43021824db72cddb0c23717df3310c894448832b0f0ee",
           "width": 1280,
           "height": 800
         },
@@ -119,8 +126,8 @@
             "width": 1280,
             "height": 800
           },
-          "bytes": 132757,
-          "sha256": "25b3db40bc9969911c1ee407fbdbb3f6c6fa88bdb175a47d9b9bc4a5eba736c4",
+          "bytes": 136045,
+          "sha256": "7730fad4e65b783ec450c87ee6debcd89a12833b5deb6b3ff783126a607021fd",
           "width": 1280,
           "height": 800
         },
@@ -131,8 +138,8 @@
             "width": 1280,
             "height": 800
           },
-          "bytes": 132845,
-          "sha256": "5ef1498263c927ed14e7c2fbba66596ff8b71d77e06262a360009098f1eadebe",
+          "bytes": 133272,
+          "sha256": "5a8d443881984af8ca2572525712c3e9c3e7c858f32d60a359100e1d7d885f8f",
           "width": 1280,
           "height": 800
         },
@@ -143,8 +150,20 @@
             "width": 1280,
             "height": 800
           },
-          "bytes": 137406,
-          "sha256": "722360b7471dcc37e758d7c6c033910b2435c142ea41072ae026273d06055440",
+          "bytes": 137539,
+          "sha256": "4b73d2fb15afd930c1984980b55d510b9045c68ea5d18ea581cbe812d1cf5b6e",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/03e-delivery-result.png",
+          "label": "delivery receiving: timber complete after rejections, the nails not counted because the docket is in another unit, and an item ordered in two units reported, each in a sentence",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 135703,
+          "sha256": "2bbf7fda792a2836a68e553e6a1278a04f8584a2e154fe1f30acc9817cb80b5f",
           "width": 1280,
           "height": 800
         },
@@ -155,8 +174,8 @@
             "width": 1280,
             "height": 800
           },
-          "bytes": 105427,
-          "sha256": "0c7fb4e10b7b69c1a232eb9fbea351cf7f991a41a6f32a1af9a0566892ad1fee",
+          "bytes": 106150,
+          "sha256": "52a7d8a5be14a91378fbc529c19ba3be0d6f1aed9fd289713a73d7a542c9edd8",
           "width": 1280,
           "height": 800
         },
@@ -220,6 +239,13 @@
           "conflict": "R1 and R2 both change wall-1, reported not merged"
         },
         {
+          "id": "delivery-units-never-mixed-or-converted",
+          "pass": true,
+          "timber": "ordered 100 lm, 105 delivered, 5 rejected, 100 accepted: complete",
+          "nails": "docket in ea against an order in box: not counted, 10 box outstanding",
+          "orderedTwice": "TIMBER-90 ordered again in ea is reported, not added"
+        },
+        {
           "id": "result-disappears-on-edit",
           "pass": true
         },
@@ -236,7 +262,7 @@
         {
           "id": "draft-survives-reload",
           "pass": true,
-          "restored": "as-of dates, current drawing, both RFIs with their status and response, the submittal with its route, submissions and reviews, the inspection plan with its releasers and steps, the as-built drawing and redlines"
+          "restored": "as-of dates, current drawing, both RFIs with their status and response, the submittal with its route, submissions and reviews, the inspection plan with its releasers and steps, the as-built drawing and redlines, the orders, order lines, dockets and docket lines"
         }
       ],
       "screenshots": [
@@ -271,8 +297,8 @@
             "width": 834,
             "height": 1112
           },
-          "bytes": 108751,
-          "sha256": "940f99c398e8f7be3d3b482cef57a0468bbfaad3fe41edb82d0c9375a8eaef5d",
+          "bytes": 108676,
+          "sha256": "714d86d7d72fb498b3410777d423cbf904ffdabdc70fa579e1390f9dbc4dbfb1",
           "width": 834,
           "height": 1112
         },
@@ -283,8 +309,8 @@
             "width": 834,
             "height": 1112
           },
-          "bytes": 112421,
-          "sha256": "8098b75f0b2628f8c960b0c33f5da300d20a8fdd44e8699255c296106e76e0cf",
+          "bytes": 112664,
+          "sha256": "ce570ffd538b94f63371c4be2c1961bcc88b1e365d59412f6c5baaff0dc11604",
           "width": 834,
           "height": 1112
         },
@@ -295,8 +321,8 @@
             "width": 834,
             "height": 1112
           },
-          "bytes": 107402,
-          "sha256": "f91bf6aa711ad8dbe8c06d23907b1496c30b31147214da4a5fd23644cb766990",
+          "bytes": 107299,
+          "sha256": "7202c0f0f23eaf86b9c466da74533be82f0bd7bec0f2bd6a20d0f96e725751f7",
           "width": 834,
           "height": 1112
         },
@@ -307,8 +333,20 @@
             "width": 834,
             "height": 1112
           },
-          "bytes": 110576,
-          "sha256": "a12265ecac9a5f4c906f97fd47ef3cb7969577a833e613779d6218309026dcb9",
+          "bytes": 110434,
+          "sha256": "e114037af92dc4184952e19c2628624661165507103f5f0b11e0cee82a590794",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/03e-delivery-result.png",
+          "label": "delivery receiving: timber complete after rejections, the nails not counted because the docket is in another unit, and an item ordered in two units reported, each in a sentence",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 113570,
+          "sha256": "ee8a2f9da17daea04c882644a0d65d57ca480c978ac8ea7484ef366066ad25fc",
           "width": 834,
           "height": 1112
         },
@@ -319,8 +357,8 @@
             "width": 834,
             "height": 1112
           },
-          "bytes": 73473,
-          "sha256": "cf90a98aea5510e50f17c45b9314f7c7d741cfa34fe022c722b80bca15ad6b4e",
+          "bytes": 73117,
+          "sha256": "84b12177f71bfdd695fdc2d9c1d4a37c9fa7ec81efe5fb320d4c6a659c5a86ed",
           "width": 834,
           "height": 1112
         },
@@ -340,6 +378,6 @@
     }
   ],
   "browserErrors": [],
-  "finishedAt": "2026-10-23T20:43:43.037Z",
+  "finishedAt": "2026-10-23T21:03:36.043Z",
   "result": "PASS"
 }
