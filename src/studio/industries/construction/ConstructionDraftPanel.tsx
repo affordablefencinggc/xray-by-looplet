@@ -11,6 +11,8 @@ import {
   createEmptyConstructionAsBuiltSource,
   createEmptyConstructionItpStep,
   createEmptyConstructionReview,
+  createEmptyConstructionTimesheetEntry,
+  createEmptyConstructionTimesheetOutput,
   createEmptyConstructionRfi,
   createEmptyConstructionSubmission,
   createEmptyConstructionSubmittal,
@@ -254,6 +256,39 @@ export function ConstructionDraftPanel({ value, onChange, disabled }: IndustryDr
         </fieldset>;
       })}
       <div className="industry-actions"><button type="button" disabled={value.deliveryDocketLines.length >= 100000} onClick={() => change({ ...value, deliveryDocketLines: [...value.deliveryDocketLines, createEmptyConstructionDeliveryDocketLine()] })}>Add docket line</button></div>
+    </fieldset>
+
+    <fieldset disabled={disabled}>
+      <legend>Crew timesheets</legend>
+      <p className="industry-note">List each entry with the worker, date, cost code and hours (up to two decimals, no more than 24 in one entry). Then, for each cost code you want productivity for, the unit and the installed quantity from the progress record. Leave the installed quantity blank if you do not have it: productivity then shows Unknown, not zero.</p>
+      {value.timesheetEntries.map((entry, index) => {
+        const setItem = (patch: Partial<typeof entry>) => change({ ...value, timesheetEntries: value.timesheetEntries.map((row, i) => i === index ? { ...row, ...patch } : row) });
+        return <fieldset key={index}>
+          <legend>Timesheet entry {index + 1}</legend>
+          <div className="industry-fields">
+            {textField(`te-${index}-id`, "Timesheet entry", entry.entryId, next => setItem({ entryId: next }))}
+            {textField(`te-${index}-worker`, "Timesheet worker", entry.worker, next => setItem({ worker: next }))}
+            {textField(`te-${index}-date`, "Timesheet date", entry.workDate, next => setItem({ workDate: next }))}
+            {textField(`te-${index}-code`, "Timesheet cost code", entry.costCode, next => setItem({ costCode: next }))}
+            {textField(`te-${index}-hours`, "Timesheet hours", entry.hours, next => setItem({ hours: next }))}
+          </div>
+          <button type="button" onClick={() => change({ ...value, timesheetEntries: value.timesheetEntries.filter((_, i) => i !== index) })}>Remove timesheet entry {index + 1}</button>
+        </fieldset>;
+      })}
+      <div className="industry-actions"><button type="button" disabled={value.timesheetEntries.length >= 50000} onClick={() => change({ ...value, timesheetEntries: [...value.timesheetEntries, createEmptyConstructionTimesheetEntry()] })}>Add timesheet entry</button></div>
+      {value.timesheetOutputs.map((entry, index) => {
+        const setItem = (patch: Partial<typeof entry>) => change({ ...value, timesheetOutputs: value.timesheetOutputs.map((row, i) => i === index ? { ...row, ...patch } : row) });
+        return <fieldset key={index}>
+          <legend>Output {index + 1}</legend>
+          <div className="industry-fields">
+            {textField(`to-${index}-code`, "Output cost code", entry.costCode, next => setItem({ costCode: next }))}
+            {textField(`to-${index}-unit`, "Output unit", entry.unit, next => setItem({ unit: next }))}
+            {textField(`to-${index}-qty`, "Output installed quantity (optional)", entry.installedQty, next => setItem({ installedQty: next }))}
+          </div>
+          <button type="button" onClick={() => change({ ...value, timesheetOutputs: value.timesheetOutputs.filter((_, i) => i !== index) })}>Remove output {index + 1}</button>
+        </fieldset>;
+      })}
+      <div className="industry-actions"><button type="button" disabled={value.timesheetOutputs.length >= 5000} onClick={() => change({ ...value, timesheetOutputs: [...value.timesheetOutputs, createEmptyConstructionTimesheetOutput()] })}>Add output</button></div>
     </fieldset>
 
     <div className="industry-actions"><button type="submit" disabled={disabled}>Calculate construction draft</button></div>

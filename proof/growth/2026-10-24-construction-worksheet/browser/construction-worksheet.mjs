@@ -272,6 +272,42 @@ async function runOne(spec) {
   check("delivery-units-never-mixed-or-converted", { timber: "ordered 100 lm, 105 delivered, 5 rejected, 100 accepted: complete", nails: "docket in ea against an order in box: not counted, 10 box outstanding", orderedTwice: "TIMBER-90 ordered again in ea is reported, not added" });
   await shot("03e-delivery-result.png", "delivery receiving: timber complete after rejections, the nails not counted because the docket is in another unit, and an item ordered in two units reported, each in a sentence", form.locator('[data-construction-section="delivery-receiving"]'));
 
+  // 2f. Crew timesheets: Sam 8 + 20 = 28 hours on 2026-10-20, both on FRAME (over 24 hours, and FRAME twice that day); Alex 7.25 on FRAME and
+  //     1.5 on PAINT. FRAME has 40 m2 installed (35.25 hours, 1.135 per hour); PAINT has no installed quantity (Unknown, not zero); an
+  //     installed quantity is also given for GHOST, which nobody worked on.
+  const addTimesheetEntry = async (index, id, worker, date, code, hours) => {
+    const row = await addRow("Add timesheet entry", `Timesheet entry ${index}`);
+    await fill(row.getByLabel("Timesheet entry", { exact: true }), id);
+    await fill(row.getByLabel("Timesheet worker", { exact: true }), worker);
+    await fill(row.getByLabel("Timesheet date", { exact: true }), date);
+    await fill(row.getByLabel("Timesheet cost code", { exact: true }), code);
+    await fill(row.getByLabel("Timesheet hours", { exact: true }), hours);
+  };
+  await addTimesheetEntry(1, "E1", "Sam", "2026-10-20", "FRAME", "8");
+  await addTimesheetEntry(2, "E2", "Alex", "2026-10-20", "FRAME", "7.25");
+  await addTimesheetEntry(3, "E3", "Sam", "2026-10-20", "FRAME", "20");
+  await addTimesheetEntry(4, "E4", "Alex", "2026-10-21", "PAINT", "1.5");
+  const addOutput = async (index, code, unit, qty) => {
+    const row = await addRow("Add output", `Output ${index}`);
+    await fill(row.getByLabel("Output cost code", { exact: true }), code);
+    await fill(row.getByLabel("Output unit", { exact: true }), unit);
+    if (qty) await fill(row.getByLabel("Output installed quantity (optional)", { exact: true }), qty);
+  };
+  await addOutput(1, "FRAME", "m2", "40");
+  await addOutput(2, "GHOST", "m2", "5");
+  await calculate();
+  await form.locator("[data-construction-result]").waitFor();
+  const ts = await sectionText("crew-timesheets");
+  assert.match(ts, /36\.75 hours in total\./, `total hours in: ${ts}`);
+  assert.match(ts, /FRAME 35\.25 m2 40 1\.135/, `FRAME row in: ${ts}`);
+  assert.match(ts, /PAINT 1\.5 Unknown Unknown Unknown/, `PAINT row (no installed quantity is Unknown) in: ${ts}`);
+  assert.match(ts, /Sam has 28 hours recorded on 2026-10-20, more than the 24 hours in a day\./, `over 24 hours in: ${ts}`);
+  assert.match(ts, /Sam has more than one entry for cost code FRAME on 2026-10-20\./, `repeat in: ${ts}`);
+  assert.match(ts, /An installed quantity is given for cost code GHOST, but no timesheet entry uses that cost code\./, `ghost in: ${ts}`);
+  assert.ok(!/worker-over-24|same-worker-day|output-for-unknown|\{|undefined|NaN/.test(ts), "no raw issue kind or JSON in the timesheet result");
+  check("hours-exact-productivity-unknown-not-zero", { frame: "35.25 hours, 40 m2, 1.135 per hour", paint: "1.5 hours, installed and per hour Unknown", issues: "Sam 28 hours in a day; FRAME entered twice; GHOST has no hours" });
+  await shot("03f-timesheet-result.png", "crew timesheets: exact hours, productivity only where a quantity was entered, a worker over 24 hours, a repeated entry and an output for an unused cost code", form.locator('[data-construction-section="crew-timesheets"]'));
+
   // 3. Editing any input removes the result at once.
   await fill(rfi1.getByLabel("RFI subject", { exact: true }), "Slab edge detail 2");
   assert.equal(await form.locator("[data-construction-result]").count(), 0, "the result must disappear when an input changes");
@@ -321,7 +357,10 @@ async function runOne(spec) {
   assert.equal(await section("Order line 3").getByLabel("Order line unit", { exact: true }).inputValue(), "ea");
   assert.equal(await section("Docket 2").getByLabel("Docket delivered date", { exact: true }).inputValue(), "2026-10-14");
   assert.equal(await section("Docket line 1").getByLabel("Docket line rejected quantity", { exact: true }).inputValue(), "5");
-  check("draft-survives-reload", { restored: "as-of dates, current drawing, both RFIs with their status and response, the submittal with its route, submissions and reviews, the inspection plan with its releasers and steps, the as-built drawing and redlines, the orders, order lines, dockets and docket lines" });
+  assert.equal(await section("Timesheet entry 2").getByLabel("Timesheet hours", { exact: true }).inputValue(), "7.25");
+  assert.equal(await section("Output 2").getByLabel("Output cost code", { exact: true }).inputValue(), "GHOST");
+  assert.equal(await section("Output 2").getByLabel("Output installed quantity (optional)", { exact: true }).inputValue(), "5");
+  check("draft-survives-reload", { restored: "as-of dates, current drawing, both RFIs with their status and response, the submittal with its route, submissions and reviews, the inspection plan with its releasers and steps, the as-built drawing and redlines, the orders, order lines, dockets and docket lines, the timesheet entries and outputs" });
   await shot("05-after-reload.png", "the same worksheet after a reload", form);
   await context.close();
 }

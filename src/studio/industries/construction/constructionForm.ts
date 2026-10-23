@@ -1,6 +1,7 @@
 import { z, ZodError } from "zod";
 import { checkRfiRegister } from "./rfiRegister.ts";
 import { checkAsBuiltMarkup } from "./asBuiltMarkup.ts";
+import { summariseTimesheets } from "./crewTimesheets.ts";
 import { checkDeliveryReceiving } from "./deliveryReceiving.ts";
 import { checkInspectionTestPlan } from "./inspectionTestPlan.ts";
 import { checkSubmittalRegister } from "./submittalRegister.ts";
@@ -46,6 +47,9 @@ const deliveryOrderLineForm = z.object({ orderId: text, itemCode: text, unit: te
 const deliveryDocketForm = z.object({ docketNumber: text, orderId: text, deliveredOn: text, receivedBy: text }).strict();
 const deliveryDocketLineForm = z.object({ docketNumber: text, itemCode: text, unit: text, deliveredQty: text, rejectedQty: text }).strict();
 
+const timesheetEntryForm = z.object({ entryId: text, worker: text, workDate: text, costCode: text, hours: text }).strict();
+const timesheetOutputForm = z.object({ costCode: text, unit: text, installedQty: text }).strict();
+
 export const constructionFormSchema = z.object({
   asOf: text,
   currentRevisions: z.array(drawingForm).max(2000),
@@ -55,6 +59,8 @@ export const constructionFormSchema = z.object({
   submittals: z.array(submittalForm).max(2000).default([]),
   submissions: z.array(submissionForm).max(10000).default([]),
   reviews: z.array(reviewForm).max(50000).default([]),
+  timesheetEntries: z.array(timesheetEntryForm).max(50000).default([]),
+  timesheetOutputs: z.array(timesheetOutputForm).max(5000).default([]),
   deliveryOrders: z.array(deliveryOrderForm).max(2000).default([]),
   deliveryOrderLines: z.array(deliveryOrderLineForm).max(20000).default([]),
   deliveryDockets: z.array(deliveryDocketForm).max(20000).default([]),
@@ -88,6 +94,8 @@ export const createEmptyConstructionDeliveryOrder = (): ConstructionForm["delive
 export const createEmptyConstructionDeliveryOrderLine = (): ConstructionForm["deliveryOrderLines"][number] => ({ orderId: "", itemCode: "", unit: "", orderedQty: "" });
 export const createEmptyConstructionDeliveryDocket = (): ConstructionForm["deliveryDockets"][number] => ({ docketNumber: "", orderId: "", deliveredOn: "", receivedBy: "" });
 export const createEmptyConstructionDeliveryDocketLine = (): ConstructionForm["deliveryDocketLines"][number] => ({ docketNumber: "", itemCode: "", unit: "", deliveredQty: "", rejectedQty: "" });
+export const createEmptyConstructionTimesheetEntry = (): ConstructionForm["timesheetEntries"][number] => ({ entryId: "", worker: "", workDate: "", costCode: "", hours: "" });
+export const createEmptyConstructionTimesheetOutput = (): ConstructionForm["timesheetOutputs"][number] => ({ costCode: "", unit: "", installedQty: "" });
 export const createEmptyConstructionForm = (): ConstructionForm => ({
   asOf: "",
   currentRevisions: [],
@@ -96,6 +104,8 @@ export const createEmptyConstructionForm = (): ConstructionForm => ({
   submittals: [],
   submissions: [],
   reviews: [],
+  timesheetEntries: [],
+  timesheetOutputs: [],
   deliveryOrders: [],
   deliveryOrderLines: [],
   deliveryDockets: [],
@@ -156,6 +166,19 @@ function quantityFrom(value: string, label: string, allowZero: boolean): number 
   return number;
 }
 
+/** Hours as typed: more than 0, at most 24, at most two decimals, so totals are exact in hundredths. */
+function hoursFrom(value: string, label: string): number {
+  const trimmed = value.trim();
+  if (trimmed === "") throw Error(`${label}: enter the hours.`);
+  if (!/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(trimmed)) throw Error(`${label}: enter an explicit decimal value.`);
+  const number = Number(trimmed);
+  if (!Number.isFinite(number)) throw Error(`${label}: value is outside the supported numeric range.`);
+  if (!(number > 0)) throw Error(`${label}: enter a value greater than zero.`);
+  if (number > 24) throw Error(`${label}: one entry cannot be more than 24 hours.`);
+  if (Math.abs(number * 100 - Math.round(number * 100)) > 1e-6) throw Error(`${label}: enter at most 2 decimal places.`);
+  return number;
+}
+
 /** A revision number as typed: a whole number from zero (zero is the first submission). */
 function revisionFrom(value: string, label: string): number {
   const trimmed = value.trim();
@@ -175,6 +198,7 @@ export type ConstructionFormResult = {
   inspectionTestPlan: ReturnType<typeof checkInspectionTestPlan> | null;
   asBuiltMarkup: ReturnType<typeof checkAsBuiltMarkup> | null;
   deliveryReceiving: ReturnType<typeof checkDeliveryReceiving> | null;
+  crewTimesheets: ReturnType<typeof summariseTimesheets> | null;
 };
 
 /** Run every check the user has entered inputs for. A worksheet with nothing entered reports nothing rather
@@ -394,7 +418,34 @@ export function calculateConstructionForm(form: unknown): ConstructionFormResult
       }),
     });
   };
-  return { rfiRegister: rfiRegister(), submittalRegister: submittalRegister(), inspectionTestPlan: inspectionTestPlan(), asBuiltMarkup: asBuiltMarkup(), deliveryReceiving: deliveryReceiving() };
+  const timesheetEntryRows = parsed.timesheetEntries.filter((entry) => !rowIsBlank([entry.entryId, entry.worker, entry.workDate, entry.costCode, entry.hours]));
+  const timesheetOutputRows = parsed.timesheetOutputs.filter((entry) => !rowIsBlank([entry.costCode, entry.unit, entry.installedQty]));
+  const crewTimesheets = (): ReturnType<typeof summariseTimesheets> | null => {
+    if (timesheetEntryRows.length === 0 && timesheetOutputRows.length === 0) return null;
+    if (timesheetEntryRows.length === 0) throw Error("Crew timesheets: enter at least one timesheet entry.");
+    return summariseTimesheets({
+      entries: timesheetEntryRows.map((entry, index) => {
+        const label = `Timesheet entry ${index + 1}`;
+        return {
+          entryId: requiredText(entry.entryId, `${label} id`),
+          worker: requiredText(entry.worker, `${label} worker`),
+          workDate: dateFrom(entry.workDate, `${label} date`),
+          costCode: requiredText(entry.costCode, `${label} cost code`),
+          hours: hoursFrom(entry.hours, `${label} hours`),
+        };
+      }),
+      outputs: timesheetOutputRows.map((entry, index) => {
+        const label = `Output ${index + 1}`;
+        const installed = entry.installedQty.trim() === "" ? undefined : quantityFrom(entry.installedQty, `${label} installed quantity`, false);
+        return {
+          costCode: requiredText(entry.costCode, `${label} cost code`),
+          unit: requiredText(entry.unit, `${label} unit`),
+          ...(installed === undefined ? {} : { installedQty: installed }),
+        };
+      }),
+    });
+  };
+  return { rfiRegister: rfiRegister(), submittalRegister: submittalRegister(), inspectionTestPlan: inspectionTestPlan(), asBuiltMarkup: asBuiltMarkup(), deliveryReceiving: deliveryReceiving(), crewTimesheets: crewTimesheets() };
 }
 
 /** The same calculation for a screen: never throws, and turns a schema refusal into one plain sentence. */

@@ -88,3 +88,13 @@ At desktop width the middle column is narrow and the shared result rules broke t
 - Tests: construction suites 150 of 150 (a new `constructionDeliveryForm.test.ts` with 8 tests, registered in the manifest); full suite 0 failures; `tsc` clean; screen walk over every screen reported no problems.
 - Break-on-purpose: thirteen breaks on the form and one on the engine each turned a test red.
 - Chrome: PO-1 timber 100 lm ordered, 105 delivered, 5 rejected, 100 accepted: Complete; the nails' docket is in ea against an order in box so it is not counted and 10 box stay outstanding; TIMBER-90 ordered again in ea is reported and not added; survives reload. 11 checks and 9 captures per viewport; 03e captures inspected after each layout change, and 03b rechecked.
+
+## Addition: crew timesheets section (24 Oct 2026)
+
+Timesheet entries (id, worker, date, cost code, hours) and outputs (cost code, unit, installed quantity from the progress record). Hours are more than 0, at most 24 in one entry and at most two decimals, so totals are exact in hundredths. An installed quantity is optional: blank means not recorded, and productivity (installed quantity per hour) then reads Unknown, never zero. Reported in sentences: a worker with more than 24 hours in a day (the hours are still counted so the figure stays visible), the same worker, day and cost code entered twice, an installed quantity for a cost code nobody worked on, and repeated entry ids or output cost codes.
+
+No engine defect was found in `crewTimesheets.ts` this time.
+
+- Tests: construction suites 156 of 156 (a new `constructionTimesheetForm.test.ts` with 6 tests, registered in the manifest); full suite 0 failures in all 11 shards; `tsc` exit 0.
+- Break-on-purpose: nine breaks (need an entry, hours positive, hours at most 24, hours two decimals, hours decimal check, blank installed quantity is unknown, blank entry rows, blank output rows, older-draft default) each turned a test red.
+- Chrome: FRAME 35.25 hours with 40 m2 installed reads 1.135 per hour; PAINT 1.5 hours with no installed quantity reads Unknown, Unknown, Unknown; Sam with 28 hours in a day, FRAME entered twice that day, and an output for GHOST are each reported; survives reload. 12 checks and 10 captures per viewport; 03f captures inspected.

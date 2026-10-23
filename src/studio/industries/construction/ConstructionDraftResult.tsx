@@ -64,6 +64,22 @@ export function ConstructionDraftResult({ result }: { result: ConstructionFormRe
       <p className="industry-note">Accepted is delivered minus rejected, added in exact thousandths. Short and over are shown, not judged. A line in another unit is reported and never converted. These compare your typed order and docket figures; they do not inspect the goods.</p>
     </div>}
 
-    {!result.rfiRegister && !result.submittalRegister && !result.inspectionTestPlan && !result.asBuiltMarkup && !result.deliveryReceiving && <p className="industry-note">Nothing entered yet. Fill in a row above and press Calculate construction draft.</p>}
+    {result.crewTimesheets && <div data-construction-section="crew-timesheets">
+      <h3>Crew timesheets</h3>
+      <p>{result.crewTimesheets.totalHours} hours in total.</p>
+      <div className="industry-table-wrap" tabIndex={0} role="region" aria-label="Hours by cost code"><table>
+        <caption>Hours and productivity for each cost code</caption>
+        <thead><tr><th>Cost code</th><th>Hours</th><th>Unit</th><th>Installed</th><th>Per hour</th></tr></thead>
+        <tbody>{result.crewTimesheets.byCostCode.map((row) => <tr key={row.costCode}>
+          <td>{row.costCode}</td><td>{row.totalHours}</td><td>{row.unit ?? "Unknown"}</td>
+          <td>{row.installedQty === null ? "Unknown" : row.installedQty}</td>
+          <td>{row.productivityPerHour === null ? "Unknown" : Number(row.productivityPerHour.toFixed(3))}</td>
+        </tr>)}</tbody>
+      </table></div>
+      {issueList(result.crewTimesheets.issues)}
+      <p className="industry-note">Hours are added in exact hundredths. Productivity is the installed quantity divided by the hours and only appears where you entered an installed quantity: otherwise it is Unknown, not zero. These total what you typed; they do not verify attendance or work done.</p>
+    </div>}
+
+    {!result.rfiRegister && !result.submittalRegister && !result.inspectionTestPlan && !result.asBuiltMarkup && !result.deliveryReceiving && !result.crewTimesheets && <p className="industry-note">Nothing entered yet. Fill in a row above and press Calculate construction draft.</p>}
   </section>;
 }

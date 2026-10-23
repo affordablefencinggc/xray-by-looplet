@@ -1,12 +1,12 @@
 {
   "schema": "xray.construction.worksheet/v1",
   "baseUrl": "http://127.0.0.1:8080/",
-  "startedAt": "2026-10-23T21:02:20.775Z",
+  "startedAt": "2026-10-23T21:09:04.729Z",
   "host": "Daniels",
   "node": "v24.19.0",
   "source": {
-    "commit": "870ef78533c42b3de4706408ebeaa4b773c4912c",
-    "srcChanges": "M src/studio/industries/construction/ConstructionDraftPanel.tsx\n M src/studio/industries/construction/ConstructionDraftResult.tsx\n M src/studio/industries/construction/constructionForm.test.ts\n M src/studio/industries/construction/constructionForm.ts\n M src/studio/industries/construction/constructionIssueText.ts\n M src/studio/industries/construction/deliveryReceiving.test.ts\n M src/studio/industries/construction/deliveryReceiving.ts\n?? src/studio/industries/construction/constructionDeliveryForm.test.ts\n?? src/studio/industries/construction/constructionDrafts.css"
+    "commit": "33f331a6f9a9e5296d01f263258d4d2c57075dde",
+    "srcChanges": "M src/studio/industries/construction/ConstructionDraftPanel.tsx\n M src/studio/industries/construction/ConstructionDraftResult.tsx\n M src/studio/industries/construction/constructionForm.test.ts\n M src/studio/industries/construction/constructionForm.ts\n M src/studio/industries/construction/constructionIssueText.ts\n?? src/studio/industries/construction/constructionTimesheetForm.test.ts"
   },
   "input": "Playwright locator clicks, which dispatch trusted mouse events at the control's position; no touch or tap events; an isolated on-disk persistent profile in installed Chrome.",
   "runs": [
@@ -63,6 +63,13 @@
           "orderedTwice": "TIMBER-90 ordered again in ea is reported, not added"
         },
         {
+          "id": "hours-exact-productivity-unknown-not-zero",
+          "pass": true,
+          "frame": "35.25 hours, 40 m2, 1.135 per hour",
+          "paint": "1.5 hours, installed and per hour Unknown",
+          "issues": "Sam 28 hours in a day; FRAME entered twice; GHOST has no hours"
+        },
+        {
           "id": "result-disappears-on-edit",
           "pass": true
         },
@@ -79,7 +86,7 @@
         {
           "id": "draft-survives-reload",
           "pass": true,
-          "restored": "as-of dates, current drawing, both RFIs with their status and response, the submittal with its route, submissions and reviews, the inspection plan with its releasers and steps, the as-built drawing and redlines, the orders, order lines, dockets and docket lines"
+          "restored": "as-of dates, current drawing, both RFIs with their status and response, the submittal with its route, submissions and reviews, the inspection plan with its releasers and steps, the as-built drawing and redlines, the orders, order lines, dockets and docket lines, the timesheet entries and outputs"
         }
       ],
       "screenshots": [
@@ -114,8 +121,8 @@
             "width": 1280,
             "height": 800
           },
-          "bytes": 135281,
-          "sha256": "22bf6d223e82e8679ad43021824db72cddb0c23717df3310c894448832b0f0ee",
+          "bytes": 135313,
+          "sha256": "cccdf1d6bc169d82cb06de978e9d5874e1b1a84f1cb05b16e5aa2d3664ab514d",
           "width": 1280,
           "height": 800
         },
@@ -126,8 +133,8 @@
             "width": 1280,
             "height": 800
           },
-          "bytes": 136045,
-          "sha256": "7730fad4e65b783ec450c87ee6debcd89a12833b5deb6b3ff783126a607021fd",
+          "bytes": 135980,
+          "sha256": "99ca1a590834e041b251dbe512bf695f305c9d907bc9488bc37c37e4dafeaa29",
           "width": 1280,
           "height": 800
         },
@@ -138,8 +145,8 @@
             "width": 1280,
             "height": 800
           },
-          "bytes": 133272,
-          "sha256": "5a8d443881984af8ca2572525712c3e9c3e7c858f32d60a359100e1d7d885f8f",
+          "bytes": 133132,
+          "sha256": "bb1ab33086321a7a1f88aa9f3527062ddba1ab4d2492c9811a1a09709025e3c7",
           "width": 1280,
           "height": 800
         },
@@ -150,8 +157,8 @@
             "width": 1280,
             "height": 800
           },
-          "bytes": 137539,
-          "sha256": "4b73d2fb15afd930c1984980b55d510b9045c68ea5d18ea581cbe812d1cf5b6e",
+          "bytes": 137423,
+          "sha256": "42128aa8a012aa83ee5b5b68e94f21874357138ff292410f11279f6b56eb1090",
           "width": 1280,
           "height": 800
         },
@@ -162,8 +169,20 @@
             "width": 1280,
             "height": 800
           },
-          "bytes": 135703,
-          "sha256": "2bbf7fda792a2836a68e553e6a1278a04f8584a2e154fe1f30acc9817cb80b5f",
+          "bytes": 135495,
+          "sha256": "9bd061ab8e8b419126ed7827a354266cd68536495d7003c06503f1bebbf8b75b",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/03f-timesheet-result.png",
+          "label": "crew timesheets: exact hours, productivity only where a quantity was entered, a worker over 24 hours, a repeated entry and an output for an unused cost code",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 133285,
+          "sha256": "962170e135120b4e73eec679b83fe6ca4bb8defe2b00ea31fb62046f48f1dde7",
           "width": 1280,
           "height": 800
         },
@@ -174,8 +193,8 @@
             "width": 1280,
             "height": 800
           },
-          "bytes": 106150,
-          "sha256": "52a7d8a5be14a91378fbc529c19ba3be0d6f1aed9fd289713a73d7a542c9edd8",
+          "bytes": 105679,
+          "sha256": "fb6ea64bd5b8cf1fe5d54cfcf8907998f86479aa52f51dddc00e2a006659b0f7",
           "width": 1280,
           "height": 800
         },
@@ -246,6 +265,13 @@
           "orderedTwice": "TIMBER-90 ordered again in ea is reported, not added"
         },
         {
+          "id": "hours-exact-productivity-unknown-not-zero",
+          "pass": true,
+          "frame": "35.25 hours, 40 m2, 1.135 per hour",
+          "paint": "1.5 hours, installed and per hour Unknown",
+          "issues": "Sam 28 hours in a day; FRAME entered twice; GHOST has no hours"
+        },
+        {
           "id": "result-disappears-on-edit",
           "pass": true
         },
@@ -262,7 +288,7 @@
         {
           "id": "draft-survives-reload",
           "pass": true,
-          "restored": "as-of dates, current drawing, both RFIs with their status and response, the submittal with its route, submissions and reviews, the inspection plan with its releasers and steps, the as-built drawing and redlines, the orders, order lines, dockets and docket lines"
+          "restored": "as-of dates, current drawing, both RFIs with their status and response, the submittal with its route, submissions and reviews, the inspection plan with its releasers and steps, the as-built drawing and redlines, the orders, order lines, dockets and docket lines, the timesheet entries and outputs"
         }
       ],
       "screenshots": [
@@ -297,8 +323,8 @@
             "width": 834,
             "height": 1112
           },
-          "bytes": 108676,
-          "sha256": "714d86d7d72fb498b3410777d423cbf904ffdabdc70fa579e1390f9dbc4dbfb1",
+          "bytes": 108800,
+          "sha256": "9803ae4c1bcb8ed028a6337666a6b9313d56d65f6f913d34d04876550a6b88d7",
           "width": 834,
           "height": 1112
         },
@@ -309,8 +335,8 @@
             "width": 834,
             "height": 1112
           },
-          "bytes": 112664,
-          "sha256": "ce570ffd538b94f63371c4be2c1961bcc88b1e365d59412f6c5baaff0dc11604",
+          "bytes": 112800,
+          "sha256": "fba1107cb84e4594d4e968b33b1ab15325f62b22663167774cabae065a9d24f3",
           "width": 834,
           "height": 1112
         },
@@ -321,8 +347,8 @@
             "width": 834,
             "height": 1112
           },
-          "bytes": 107299,
-          "sha256": "7202c0f0f23eaf86b9c466da74533be82f0bd7bec0f2bd6a20d0f96e725751f7",
+          "bytes": 107615,
+          "sha256": "d5aa064872de2f403a154c4b1456ebc3ddf58ea559ffe6eef68dc0a3a002f89d",
           "width": 834,
           "height": 1112
         },
@@ -333,8 +359,8 @@
             "width": 834,
             "height": 1112
           },
-          "bytes": 110434,
-          "sha256": "e114037af92dc4184952e19c2628624661165507103f5f0b11e0cee82a590794",
+          "bytes": 110450,
+          "sha256": "3812b45a7ca47b8c7f6b448ec15dc2767b0aaed3cb4d4048ceaf9056b625a8e6",
           "width": 834,
           "height": 1112
         },
@@ -345,8 +371,20 @@
             "width": 834,
             "height": 1112
           },
-          "bytes": 113570,
-          "sha256": "ee8a2f9da17daea04c882644a0d65d57ca480c978ac8ea7484ef366066ad25fc",
+          "bytes": 113462,
+          "sha256": "d90b359f88d8e3aa65a5887d9a36f5afdb0e6d6a0676fd09cd06c0df62ac729f",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/03f-timesheet-result.png",
+          "label": "crew timesheets: exact hours, productivity only where a quantity was entered, a worker over 24 hours, a repeated entry and an output for an unused cost code",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 112571,
+          "sha256": "a86fe9684fc3ec4c07b7f34b71db6ff8828c6f754605cb246a11cccd67307c1c",
           "width": 834,
           "height": 1112
         },
@@ -357,8 +395,8 @@
             "width": 834,
             "height": 1112
           },
-          "bytes": 73117,
-          "sha256": "84b12177f71bfdd695fdc2d9c1d4a37c9fa7ec81efe5fb320d4c6a659c5a86ed",
+          "bytes": 72145,
+          "sha256": "def8e02faae1b855d1e8f08d5fb9d13fa3a9925baad0d2be1ef01ba2e1ead722",
           "width": 834,
           "height": 1112
         },
@@ -378,6 +416,6 @@
     }
   ],
   "browserErrors": [],
-  "finishedAt": "2026-10-23T21:03:36.043Z",
+  "finishedAt": "2026-10-23T21:10:30.688Z",
   "result": "PASS"
 }

@@ -73,6 +73,16 @@ export function constructionIssueSentence(issue: Issue): string {
       return `Docket ${num(issue.docketNumber)} lists item ${num(issue.itemCode)} in ${num(issue.docketUnit)} but the order has it in ${num(issue.orderUnit)}. It is not counted and not converted.`;
     case "item-listed-twice-on-docket":
       return `Docket ${num(issue.docketNumber)} lists item ${num(issue.itemCode)} more than once. Only the first line is counted.`;
+    case "duplicate-entry-id":
+      return `Timesheet entry ${num(issue.entryId)} is listed more than once. Only the first entry is counted.`;
+    case "worker-over-24-hours-in-a-day":
+      return `${num(issue.worker)} has ${num(issue.totalHours)} hours recorded on ${num(issue.workDate)}, more than the 24 hours in a day. The hours are still counted so the figure stays visible.`;
+    case "same-worker-day-and-code-twice":
+      return `${num(issue.worker)} has more than one entry for cost code ${num(issue.costCode)} on ${num(issue.workDate)}. Check it is not entered twice.`;
+    case "output-for-unknown-cost-code":
+      return `An installed quantity is given for cost code ${num(issue.costCode)}, but no timesheet entry uses that cost code.`;
+    case "duplicate-output-cost-code":
+      return `Cost code ${num(issue.costCode)} has more than one installed quantity. Only the first is used.`;
     default: {
       const { kind, ...rest } = issue;
       const details = Object.entries(rest).map(([key, value]) => `${key}: ${String(value)}`).join(", ");
