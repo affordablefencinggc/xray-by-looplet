@@ -88,3 +88,9 @@ test("no known sentence contains raw JSON or the issue kind", () => {
     assert.ok(!text.includes(kind) && !text.includes("{"), `${kind}: ${text}`);
   }
 });
+
+test("each circuit-to-board join issue reads as one plain sentence", () => {
+  assert.equal(electricalIssueSentence({ kind: "assigned-circuit-not-in-registry", circuitId: "C7", boardId: "DB-1", wayNumber: 3 }), "Way 3 on board DB-1 is given to circuit C7, which is not in the load schedule.");
+  assert.equal(electricalIssueSentence({ kind: "assigned-to-other-board", circuitId: "C2", registryBoardId: "DB-1", assignedBoardId: "DB-9", wayNumber: 2 }), "Circuit C2 belongs to board DB-1 in the load schedule, but way 2 on board DB-9 is given to it.");
+  assert.equal(electricalIssueSentence({ kind: "circuit-has-no-way", circuitId: "C2", boardId: "DB-1" }), "Circuit C2 is on board DB-1 in the load schedule but has no way in the board schedule.");
+});

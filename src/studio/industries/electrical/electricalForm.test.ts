@@ -30,7 +30,7 @@ const form = (over: Partial<ElectricalForm> = {}): ElectricalForm => ({ ...creat
 
 test("an empty worksheet reports nothing at all, not a zero", () => {
   const result = calculateElectricalForm(createEmptyElectricalForm());
-  assert.deepEqual(result, { voltageDrop: null, loadSchedule: null, boardSchedule: null, lighting: null, protection: null, earthing: null, testHandover: null, energySystem: null, containment: null });
+  assert.deepEqual(result, { voltageDrop: null, loadSchedule: null, boardSchedule: null, lighting: null, protection: null, earthing: null, testHandover: null, energySystem: null, containment: null, circuitBoardJoin: null });
 });
 
 test("a blank row is skipped, a half-filled row is an error naming the row and the field", () => {
@@ -40,7 +40,7 @@ test("a blank row is skipped, a half-filled row is an error naming the row and t
 
 test("blank load, board and way rows are skipped in every section, not reported", () => {
   const blank = form({ loads: [createEmptyElectricalLoad()], boards: [createEmptyElectricalBoard()], assignments: [createEmptyElectricalAssignment()] });
-  assert.deepEqual(calculateElectricalForm(blank), { voltageDrop: null, loadSchedule: null, boardSchedule: null, lighting: null, protection: null, earthing: null, testHandover: null, energySystem: null, containment: null });
+  assert.deepEqual(calculateElectricalForm(blank), { voltageDrop: null, loadSchedule: null, boardSchedule: null, lighting: null, protection: null, earthing: null, testHandover: null, energySystem: null, containment: null, circuitBoardJoin: null });
   // A row with anything in it is no longer blank, so it is validated.
   assert.throws(() => calculateElectricalForm(form({ loads: [{ ...createEmptyElectricalLoad(), circuitId: "C1" }] })), /Load 1 board: enter the identifier./);
   assert.throws(() => calculateElectricalForm(form({ boards: [{ ...createEmptyElectricalBoard(), boardId: "DB-1" }] })), /Board 1 total ways:/);
@@ -182,7 +182,7 @@ test("a draft saved before the lighting sections existed still opens, with those
   const parsed = electricalFormSchema.parse(old);
   assert.deepEqual(parsed.fixtureTypes, []);
   assert.deepEqual(parsed.rooms, []);
-  assert.deepEqual(calculateElectricalForm(old), { voltageDrop: null, loadSchedule: null, boardSchedule: null, lighting: null, protection: null, earthing: null, testHandover: null, energySystem: null, containment: null });
+  assert.deepEqual(calculateElectricalForm(old), { voltageDrop: null, loadSchedule: null, boardSchedule: null, lighting: null, protection: null, earthing: null, testHandover: null, energySystem: null, containment: null, circuitBoardJoin: null });
 });
 
 const protCircuit = (over = {}) => ({
@@ -314,4 +314,20 @@ test("blank containment rows are skipped and an older saved draft without them s
   void containmentRoutes; void containmentSegments;
   const parsed = electricalFormSchema.parse(old);
   assert.deepEqual([parsed.containmentRoutes, parsed.containmentSegments], [[], []]);
+});
+
+const jload = (circuitId: string, boardId: string) => ({ ...createEmptyElectricalLoad(), circuitId, boardId, connectedKw: op("2", "Synthetic load schedule") });
+const jboard = { ...createEmptyElectricalBoard(), boardId: "DB-1", totalWays: "6", sourceReference: "Synthetic board schedule" };
+const jway = (boardId: string, circuitId: string, wayNumber: string) => ({ ...createEmptyElectricalAssignment(), boardId, circuitId, wayNumber });
+
+test("the load schedule and the board ways are compared with no extra input", () => {
+  const agree = calculateElectricalForm(form({ loads: [jload("C1", "DB-1"), jload("C2", "DB-1")], boards: [jboard], assignments: [jway("DB-1", "C1", "1"), jway("DB-1", "C2", "2")] }));
+  assert.equal(agree.circuitBoardJoin!.consistent, true);
+  const apart = calculateElectricalForm(form({ loads: [jload("C1", "DB-1"), jload("C2", "DB-1")], boards: [jboard], assignments: [jway("DB-1", "C1", "1"), jway("DB-9", "C2", "2"), jway("DB-1", "C7", "3")] }));
+  assert.deepEqual(apart.circuitBoardJoin!.issues.map((issue) => issue.kind), ["assigned-to-other-board", "assigned-circuit-not-in-registry"]);
+});
+
+test("the join runs only when there are both loads and ways", () => {
+  assert.equal(calculateElectricalForm(form({ loads: [jload("C1", "DB-1")] })).circuitBoardJoin, null);
+  assert.equal(calculateElectricalForm(form({ boards: [jboard], assignments: [jway("DB-1", "C1", "1")] })).circuitBoardJoin, null);
 });

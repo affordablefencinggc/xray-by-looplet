@@ -127,6 +127,13 @@ export function ElectricalDraftResult({ result }: { result: ElectricalFormResult
       <p className="industry-note">A circuit on several routes travels them in series, so its length is the sum. Order length rounds up to a whole metre. An allowance is only what you entered: a route with none has zero allowance. Not included: {result.containment.exclusions.join(", ")}.</p>
     </div>}
 
-    {!result.voltageDrop && !result.loadSchedule && !result.boardSchedule && !result.lighting && !result.protection && !result.earthing && !result.testHandover && !result.energySystem && !result.containment && <p className="industry-note">Nothing entered yet. Fill in a row above and press Calculate electrical draft.</p>}
+    {result.circuitBoardJoin && <div data-electrical-section="circuit-board-join">
+      <h3>Circuits against board ways</h3>
+      <p>{result.circuitBoardJoin.consistent ? "The load schedule and the board schedule name the same circuits on the same boards." : "The load schedule and the board schedule do not agree."}</p>
+      {issueList(result.circuitBoardJoin.issues)}
+      <p className="industry-note">This compares the circuits you listed with the ways you gave them. Way numbers and clashes are checked in the board section.</p>
+    </div>}
+
+    {!result.voltageDrop && !result.loadSchedule && !result.boardSchedule && !result.lighting && !result.protection && !result.earthing && !result.testHandover && !result.energySystem && !result.containment && !result.circuitBoardJoin && <p className="industry-note">Nothing entered yet. Fill in a row above and press Calculate electrical draft.</p>}
   </section>;
 }

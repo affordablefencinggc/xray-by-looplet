@@ -324,6 +324,32 @@ async function runOne(spec) {
   await shot("03-result.png", "voltage drop inside and outside the limit, and demand Unknown", form.locator("[data-electrical-result]"));
   await shot("03b-board-ways.png", "board spares and the way used twice, in words", form.locator("[data-electrical-section=\"board-schedule\"]"));
 
+  // 4b. Circuits against board ways: the load schedule (C1, C2 on DB-1) agrees with the ways (C1, C2 on DB-1) as entered. Then
+  //     two deliberate disagreements, each restored afterwards.
+  const jb = await sectionText("circuit-board-join");
+  assert.match(jb, /The load schedule and the board schedule name the same circuits on the same boards\./, `join agrees in: ${jb}`);
+  check("circuits-and-ways-agree", { join: "C1 and C2 on DB-1 in both records" });
+  await shot("03i-join-agree.png", "circuits against board ways: both records name the same circuits on the same boards", form.locator("[data-electrical-section=\"circuit-board-join\"]"));
+  await fill(way2.getByLabel("Board", { exact: true }), "DB-9");
+  await calculate();
+  await form.locator("[data-electrical-result]").waitFor();
+  const jb2 = await sectionText("circuit-board-join");
+  assert.match(jb2, /do not agree\./, `join disagrees in: ${jb2}`);
+  assert.match(jb2, /Circuit C2 belongs to board DB-1 in the load schedule, but way 1 on board DB-9 is given to it\./, `other-board sentence in: ${jb2}`);
+  await fill(way2.getByLabel("Board", { exact: true }), "DB-1");
+  await fill(way2.getByLabel("Circuit", { exact: true }), "C7");
+  await calculate();
+  await form.locator("[data-electrical-result]").waitFor();
+  const jb3 = await sectionText("circuit-board-join");
+  assert.match(jb3, /Way 1 on board DB-1 is given to circuit C7, which is not in the load schedule\./, `unknown-circuit sentence in: ${jb3}`);
+  assert.match(jb3, /Circuit C2 is on board DB-1 in the load schedule but has no way in the board schedule\./, `no-way sentence in: ${jb3}`);
+  assert.ok(!/assigned-to-other-board|circuit-has-no-way|\{/.test(jb2 + jb3), "no raw issue kind or JSON in the join result");
+  check("circuit-board-disagreements-in-words", { otherBoard: "C2 is DB-1 in the load schedule but way 1 is on DB-9", unknownCircuit: "C7 is not in the load schedule", noWay: "C2 has no way" });
+  await shot("03j-join-disagree.png", "circuits against board ways: a circuit on another board, an unknown circuit and a circuit with no way, each in a sentence", form.locator("[data-electrical-section=\"circuit-board-join\"]"));
+  await fill(way2.getByLabel("Circuit", { exact: true }), "C2");
+  await calculate();
+  await form.locator("[data-electrical-result]").waitFor();
+
   // 5. Editing any input removes the result at once, so a stale result never stays on screen.
   await fill(run1.getByLabel("Route length (m)", { exact: true }), "51");
   assert.equal(await form.locator("[data-electrical-result]").count(), 0, "the result must disappear when an input changes");

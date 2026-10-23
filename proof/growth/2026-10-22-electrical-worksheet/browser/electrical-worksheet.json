@@ -1,12 +1,12 @@
 {
   "schema": "xray.electrical.worksheet/v1",
   "baseUrl": "http://127.0.0.1:8080/",
-  "startedAt": "2026-10-23T19:42:57.919Z",
+  "startedAt": "2026-10-23T19:51:48.284Z",
   "host": "Daniels",
   "node": "v24.19.0",
   "source": {
-    "commit": "a1647ec119e327fd209bcce0208111defd17c35e",
-    "srcChanges": "M src/studio/industries/electrical/ElectricalDraftPanel.tsx\n M src/studio/industries/electrical/ElectricalDraftResult.tsx\n M src/studio/industries/electrical/electricalForm.test.ts\n M src/studio/industries/electrical/electricalForm.ts"
+    "commit": "e846e01f66110f15ddf57ebe2e081fe0f5e6ad92",
+    "srcChanges": "M src/studio/industries/electrical/ElectricalDraftResult.tsx\n M src/studio/industries/electrical/electricalForm.test.ts\n M src/studio/industries/electrical/electricalForm.ts\n M src/studio/industries/electrical/electricalIssueText.ts"
   },
   "input": "Playwright locator clicks, which dispatch trusted mouse events at the control's position; no touch or tap events; an isolated on-disk persistent profile in installed Chrome.",
   "runs": [
@@ -86,6 +86,18 @@
           "c2": "17.5 m, order 18 m"
         },
         {
+          "id": "circuits-and-ways-agree",
+          "pass": true,
+          "join": "C1 and C2 on DB-1 in both records"
+        },
+        {
+          "id": "circuit-board-disagreements-in-words",
+          "pass": true,
+          "otherBoard": "C2 is DB-1 in the load schedule but way 1 is on DB-9",
+          "unknownCircuit": "C7 is not in the load schedule",
+          "noWay": "C2 has no way"
+        },
+        {
           "id": "result-disappears-on-edit",
           "pass": true
         },
@@ -132,8 +144,8 @@
             "width": 1280,
             "height": 800
           },
-          "bytes": 123685,
-          "sha256": "845f3dac33e32d2016f4943fdc6f69b15aaea50c161b0f4f28ee4cfb141e0cd8",
+          "bytes": 130120,
+          "sha256": "1fa542fe881f3286493b5d61e484d15c99fc824ef122f4015c041c410deaefc2",
           "width": 1280,
           "height": 800
         },
@@ -218,6 +230,30 @@
           },
           "bytes": 139787,
           "sha256": "a13b10c302ae95876990f12da6a56f1e15c49b3298ff1f5b0b2ba3109d232be7",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/03i-join-agree.png",
+          "label": "circuits against board ways: both records name the same circuits on the same boards",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 128890,
+          "sha256": "7e90fd071c49c7fed69622a0691f9ea1060708aa5a0b713dbf02dbb03820b5f4",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/03j-join-disagree.png",
+          "label": "circuits against board ways: a circuit on another board, an unknown circuit and a circuit with no way, each in a sentence",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 131482,
+          "sha256": "2b3c48cbfdee01e10ae66416c7b9323b382c2ac8d8026e089b3bfab1e645b0f0",
           "width": 1280,
           "height": 800
         },
@@ -323,6 +359,18 @@
           "c2": "17.5 m, order 18 m"
         },
         {
+          "id": "circuits-and-ways-agree",
+          "pass": true,
+          "join": "C1 and C2 on DB-1 in both records"
+        },
+        {
+          "id": "circuit-board-disagreements-in-words",
+          "pass": true,
+          "otherBoard": "C2 is DB-1 in the load schedule but way 1 is on DB-9",
+          "unknownCircuit": "C7 is not in the load schedule",
+          "noWay": "C2 has no way"
+        },
+        {
           "id": "result-disappears-on-edit",
           "pass": true
         },
@@ -369,8 +417,8 @@
             "width": 834,
             "height": 1112
           },
-          "bytes": 97545,
-          "sha256": "ccb253356542e0f2efd7eaa476dc2b635ba48f717bed3868470a3935f0bcd813",
+          "bytes": 101541,
+          "sha256": "b71983acaf440d5e21fa6795c9a04e3ef5da797d7cf92ece980c4f893d62fc07",
           "width": 834,
           "height": 1112
         },
@@ -381,8 +429,8 @@
             "width": 834,
             "height": 1112
           },
-          "bytes": 113105,
-          "sha256": "6b1d3c4086b0e11a9b6ddd49809d499e771d5e74697c9a8993e3f2f0c89efd4e",
+          "bytes": 111704,
+          "sha256": "f087c5c280d589b67b8ddaa0ac9d4e4c7e566ef460ff32a1a6e0120f587148d0",
           "width": 834,
           "height": 1112
         },
@@ -393,8 +441,8 @@
             "width": 834,
             "height": 1112
           },
-          "bytes": 117766,
-          "sha256": "025e77a005f53acb783a0316165d13bef09a1d8bea42b41fb58b681275f233c1",
+          "bytes": 124896,
+          "sha256": "bad0c88fc75729acf50a14e21029fb6904ff5aa527217124c911ada3966464c1",
           "width": 834,
           "height": 1112
         },
@@ -459,6 +507,30 @@
           "height": 1112
         },
         {
+          "file": "runs/tablet-834x1112/03i-join-agree.png",
+          "label": "circuits against board ways: both records name the same circuits on the same boards",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 101649,
+          "sha256": "fbc9e9d8d0a71c203f377ab7480832af08de391697b1bd77af8ac62c77dd22cb",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/03j-join-disagree.png",
+          "label": "circuits against board ways: a circuit on another board, an unknown circuit and a circuit with no way, each in a sentence",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 105649,
+          "sha256": "01ca890bfccec9436627666bcc35934e928a3e6b08dbfcdbac66b7b2abb00675",
+          "width": 834,
+          "height": 1112
+        },
+        {
           "file": "runs/tablet-834x1112/04-plain-error.png",
           "label": "a half-filled row refused with a plain sentence, no result beside it",
           "viewport": {
@@ -486,6 +558,6 @@
     }
   ],
   "browserErrors": [],
-  "finishedAt": "2026-10-23T19:44:27.160Z",
+  "finishedAt": "2026-10-23T19:53:24.058Z",
   "result": "PASS"
 }

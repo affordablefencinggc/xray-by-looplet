@@ -2,6 +2,7 @@ import { z, ZodError } from "zod";
 import { calculateVoltageDropDraft } from "./voltageDrop.ts";
 import { calculateLoadScheduleDraft } from "./loadSchedule.ts";
 import { checkBoardSchedule } from "./boardSchedule.ts";
+import { joinCircuitsToBoards } from "./circuitBoardJoin.ts";
 import { calculateContainmentDraft } from "./containmentRoute.ts";
 import { checkLightingDraft } from "./lightingCheck.ts";
 import { checkProtectionDraft } from "./protectionCheck.ts";
@@ -341,6 +342,7 @@ export type ElectricalFormResult = {
   testHandover: ReturnType<typeof checkTestHandover> | null;
   energySystem: ReturnType<typeof checkEnergySystemDraft> | null;
   containment: ReturnType<typeof calculateContainmentDraft> | null;
+  circuitBoardJoin: ReturnType<typeof joinCircuitsToBoards> | null;
 };
 
 /** Run every calculation the user has entered inputs for. A section with no entries is not calculated
@@ -569,6 +571,16 @@ export function calculateElectricalForm(form: unknown): ElectricalFormResult {
     testHandover: testHandover(),
     energySystem: energySystem(),
     containment: containment(),
+    // The load schedule says which board owns each circuit; the board schedule says which ways they sit on. Both are
+    // already entered above, so this compares them and asks for nothing new.
+    circuitBoardJoin: loads.length === 0 || assignments.length === 0 ? null : joinCircuitsToBoards({
+      circuits: loads.map((load, index) => ({ id: requiredText(load.circuitId, `Load ${index + 1} circuit`), boardId: requiredText(load.boardId, `Load ${index + 1} board`) })),
+      assignments: assignments.map((entry, index) => ({
+        boardId: requiredText(entry.boardId, `Way ${index + 1} board`),
+        circuitId: requiredText(entry.circuitId, `Way ${index + 1} circuit`),
+        wayNumber: wholeNumber(entry.wayNumber, `Way ${index + 1} number`),
+      })),
+    }),
   };
 }
 

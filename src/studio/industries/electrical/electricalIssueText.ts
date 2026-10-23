@@ -9,6 +9,12 @@ const num = (value: unknown) => String(value);
  */
 export function electricalIssueSentence(issue: Issue): string {
   switch (issue.kind) {
+    case "assigned-circuit-not-in-registry":
+      return `Way ${num(issue.wayNumber)} on board ${num(issue.boardId)} is given to circuit ${num(issue.circuitId)}, which is not in the load schedule.`;
+    case "assigned-to-other-board":
+      return `Circuit ${num(issue.circuitId)} belongs to board ${num(issue.registryBoardId)} in the load schedule, but way ${num(issue.wayNumber)} on board ${num(issue.assignedBoardId)} is given to it.`;
+    case "circuit-has-no-way":
+      return `Circuit ${num(issue.circuitId)} is on board ${num(issue.boardId)} in the load schedule but has no way in the board schedule.`;
     case "duplicate-circuit":
       return `Circuit ${num(issue.circuitId)} is listed more than once. Only the first entry is counted.`;
     case "declared-total-mismatch":
