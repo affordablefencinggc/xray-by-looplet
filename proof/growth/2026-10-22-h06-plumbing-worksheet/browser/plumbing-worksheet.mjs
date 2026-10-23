@@ -79,7 +79,7 @@ async function runOne(spec) {
   await settle();
 
   // The industry worksheets live on the Costs & pricing pane, under the Estimate workflow.
-  await press(page.getByRole("button", { name: "Estimate", exact: true }));
+  await press(page.getByLabel("Main workflow").getByRole("button", { name: "Estimate", exact: true }));
   const workbench = page.locator(".industry-workbench");
   await workbench.waitFor({ timeout: 20_000 });
   await press(workbench.locator("> summary"));
@@ -196,7 +196,7 @@ async function runOne(spec) {
   //    draft after the page is reloaded.
   await page.reload();
   await settle();
-  await press(page.getByRole("button", { name: "Estimate", exact: true }));
+  await press(page.getByLabel("Main workflow").getByRole("button", { name: "Estimate", exact: true }));
   const reloaded = page.locator(".industry-workbench");
   await press(reloaded.locator("> summary"));
   await reloaded.getByLabel("Industry worksheet", { exact: true }).selectOption("plumbing");

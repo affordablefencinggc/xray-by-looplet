@@ -121,6 +121,33 @@ async function runOne(spec) {
   check("order-rounds-up-and-unknown-mass-not-zero", { uc: "3 members, 7.5 m, order 8 m, 175.5 kg", pfc: "1 member, 4 m, order 4 m, mass Unknown", total: "Unknown because PFC has no mass per metre" });
   await shot("03-result.png", "the member schedule: order length rounded up, one mass Unknown, total mass Unknown", form.locator("[data-structural-result]"));
 
+  // 2b. Bar schedule: 12 mm has a mass per metre, 16 mm has none. 13 bars of 12 mm = 27.3 m, order 28 m, 24.2424 kg
+  // (shown 24.242); two 16 mm bars of 3 m = 6 m with mass Unknown, and so is the total.
+  await addRow("Add bar size", "Bar size 1");
+  const size12 = section("Bar size 1");
+  await fill(size12.getByLabel("Bar size diameter (mm)", { exact: true }), "12");
+  await operand(size12, "Bar size mass per metre (kg/m)", "0.888", "QA synthetic bar table");
+  const addBar = async (index, mark, dia, count, length) => {
+    const bar = await addRow("Add bar", `Bar ${index}`);
+    await fill(bar.getByLabel("Bar mark", { exact: true }), mark);
+    await fill(bar.getByLabel("Bar diameter (mm)", { exact: true }), dia);
+    await fill(bar.getByLabel("Bar count", { exact: true }), count);
+    await operand(bar, "Cut length (m)", length, "QA synthetic bar drawing");
+  };
+  await addBar(1, "B1", "12", "10", "2.4");
+  await addBar(2, "B2", "12", "3", "1.1");
+  await addBar(3, "B3", "16", "2", "3");
+  await calculate();
+  await form.locator("[data-structural-result]").waitFor();
+  const bs = await sectionText("bar-schedule");
+  assert.match(bs, /12 13 27\.3 28 24\.242/, `12 mm row in: ${bs}`);
+  assert.match(bs, /16 2 6 6 Unknown/, `16 mm row in: ${bs}`);
+  assert.match(bs, /Total mass Unknown/, `bar total mass in: ${bs}`);
+  assert.match(bs, /Bar B3 is 16 mm, which has no mass per metre in the bar sizes list\./, `unknown-mass issue in: ${bs}`);
+  assert.ok(!/\{|undefined|NaN/.test(bs), "no raw JSON or undefined in the bar result");
+  check("bar-order-rounds-up-and-missing-size-mass-unknown", { d12: "13 bars, 27.3 m, order 28 m, 24.242 kg", d16: "2 bars, 6 m, order 6 m, mass Unknown", total: "Unknown", issue: "B3 has no bar size entry" });
+  await shot("03b-bar-result.png", "the bar schedule: order length rounded up, the 16 mm mass Unknown, the issue in words", form.locator('[data-structural-section="bar-schedule"]'));
+
   // 3. Editing any input removes the result at once.
   await fill(uc.getByLabel("Description", { exact: true }), "Universal column 203");
   assert.equal(await form.locator("[data-structural-result]").count(), 0, "the result must disappear when an input changes");
@@ -150,7 +177,10 @@ async function runOne(spec) {
   assert.equal(await section("Section 2").getByLabel("Mass per metre (kg/m, optional)", { exact: true }).inputValue(), "");
   assert.equal(await section("Member 3").getByLabel("Length (m)", { exact: true }).inputValue(), "1.1");
   assert.equal(await section("Member 4").getByLabel("Section used", { exact: true }).inputValue(), "PFC");
-  check("draft-survives-reload", { restored: "sections, the blank mass per metre, member lengths and sections" });
+  assert.equal(await section("Bar size 1").getByLabel("Bar size mass per metre (kg/m)", { exact: true }).inputValue(), "0.888");
+  assert.equal(await section("Bar 3").getByLabel("Bar diameter (mm)", { exact: true }).inputValue(), "16");
+  assert.equal(await section("Bar 2").getByLabel("Cut length (m)", { exact: true }).inputValue(), "1.1");
+  check("draft-survives-reload", { restored: "sections, the blank mass per metre, member lengths and sections, bar sizes and bars" });
   await shot("05-after-reload.png", "the same worksheet after a reload", form);
   await context.close();
 }

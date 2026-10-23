@@ -32,6 +32,21 @@ export function StructuralDraftResult({ result }: { result: StructuralFormResult
       {issueList(result.memberSchedule.issues)}
     </div>}
 
-    {!result.memberSchedule && <p className="industry-note">Nothing entered yet. Fill in a row above and press Calculate structural draft.</p>}
+    {result.barSchedule && <div data-structural-section="bar-schedule">
+      <h3>Bar schedule</h3>
+      <div className="industry-table-wrap"><table>
+        <caption>Reinforcement bars by diameter</caption>
+        <thead><tr><th>Diameter (mm)</th><th>Bars</th><th>Total length (m)</th><th>Order length (m)</th><th>Mass (kg)</th></tr></thead>
+        <tbody>{result.barSchedule.byDiameter.map((row) => <tr key={row.diameterMm}>
+          <td>{row.diameterMm}</td><td>{row.barCount}</td><td>{row.totalLengthM}</td><td>{row.orderLengthM}</td>
+          <td>{row.massKg === null ? "Unknown" : Number(row.massKg.toFixed(3))}</td>
+        </tr>)}</tbody>
+        <tfoot><tr><th>Total mass</th><th></th><th></th><th></th><th>{result.barSchedule.totalMassKg === null ? "Unknown" : Number(result.barSchedule.totalMassKg.toFixed(3))}</th></tr></tfoot>
+      </table></div>
+      <p className="industry-note">Order length rounds up to a whole metre for each diameter. Mass is shown only where the bar size has a mass per metre: otherwise it is Unknown, not zero. Not included: {result.barSchedule.exclusions.join(", ")}.</p>
+      {issueList(result.barSchedule.issues)}
+    </div>}
+
+    {!result.memberSchedule && !result.barSchedule && <p className="industry-note">Nothing entered yet. Fill in a row above and press Calculate structural draft.</p>}
   </section>;
 }

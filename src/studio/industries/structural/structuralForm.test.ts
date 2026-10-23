@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   calculateStructuralForm,
+  createEmptyStructuralBar,
+  createEmptyStructuralBarLibraryEntry,
   createEmptyStructuralForm,
   createEmptyStructuralMember,
   createEmptyStructuralSection,
@@ -16,7 +18,7 @@ const member = (over = {}) => ({ ...createEmptyStructuralMember(), memberId: "M1
 const form = (over: Partial<StructuralForm> = {}): StructuralForm => ({ ...createEmptyStructuralForm(), sections: [], ...over });
 
 test("an empty worksheet reports nothing at all, not a zero", () => {
-  assert.deepEqual(calculateStructuralForm(createEmptyStructuralForm()), { memberSchedule: null });
+  assert.deepEqual(calculateStructuralForm(createEmptyStructuralForm()), { memberSchedule: null, barSchedule: null });
 });
 
 test("members total per section with the order length rounded up and the mass from the supplied mass per metre", () => {
@@ -87,4 +89,53 @@ test("calculating does not change the form it is given", () => {
   const snapshot = JSON.stringify(given);
   calculateStructuralForm(given);
   assert.equal(JSON.stringify(given), snapshot);
+});
+
+const lib = (over = {}) => ({ diameterMm: "12", massKgPerM: op("0.888", "Synthetic bar table"), ...over });
+const bar = (over = {}) => ({ mark: "B1", diameterMm: "12", count: "10", cutLength: op("2.4", "Synthetic bar drawing"), ...over });
+
+test("bars total per diameter, order length rounds up, mass comes from the bar size list", () => {
+  const result = calculateStructuralForm(form({ barLibrary: [lib()], bars: [bar(), bar({ mark: "B2", count: "3", cutLength: op("1.1", "Synthetic") })] }));
+  const row = result.barSchedule!.byDiameter[0];
+  assert.equal(row.barCount, 13);
+  assert.equal(row.totalLengthM, 27.3);
+  assert.equal(row.orderLengthM, 28);
+  assert.equal(row.massKg, 24.2424);
+  assert.equal(result.memberSchedule, null);
+});
+
+test("a bar diameter with no bar size entry has unknown mass, not zero", () => {
+  const result = calculateStructuralForm(form({ barLibrary: [lib()], bars: [bar({ diameterMm: "16" })] }));
+  assert.equal(result.barSchedule!.byDiameter[0].massKg, null);
+  assert.equal(result.barSchedule!.totalMassKg, null);
+  assert.equal(result.barSchedule!.issues[0].kind, "diameter-not-in-library");
+});
+
+test("bad bar values are refused in plain words naming the row and field", () => {
+  const cases: Array<[Partial<StructuralForm>, RegExp]> = [
+    [{ bars: [bar({ count: "" })] }, /Bar 1 count: enter the value/],
+    [{ bars: [bar({ count: "2.5" })] }, /Bar 1 count: enter a whole number/],
+    [{ bars: [bar({ count: "0" })] }, /Bar 1 count: enter a value greater than zero/],
+    [{ bars: [bar({ diameterMm: "201" })] }, /Bar 1 diameter: enter at most 200/],
+    [{ bars: [bar({ mark: " " })] }, /Bar 1 mark: enter the identifier/],
+    [{ bars: [bar({ cutLength: op("2.4", "") })] }, /Bar 1 cut length: enter the source reference/],
+    [{ bars: [bar({ cutLength: op("2.4001", "x") })] }, /Bar 1 cut length: enter at most 3 decimal places/],
+    [{ barLibrary: [lib({ massKgPerM: op("0.888", "") })], bars: [bar()] }, /Bar size 1 mass per metre: enter the source reference/],
+    [{ barLibrary: [lib({ diameterMm: "x" })], bars: [bar()] }, /Bar size 1 diameter: enter a whole number/],
+    [{ barLibrary: [lib()] }, /Bar schedule: enter at least one bar/],
+  ];
+  for (const [over, message] of cases) assert.throws(() => calculateStructuralForm(form(over)), message);
+});
+
+test("blank bar rows are skipped and an older saved draft without bar fields still opens", () => {
+  assert.equal(calculateStructuralForm(form({ barLibrary: [createEmptyStructuralBarLibraryEntry()], bars: [createEmptyStructuralBar()] })).barSchedule, null);
+  const { barLibrary, bars, ...older } = createEmptyStructuralForm();
+  const parsed = structuralFormSchema.parse(older);
+  assert.deepEqual([parsed.barLibrary, parsed.bars], [[], []]);
+});
+
+test("a bar cut length of 1.005 is read exactly", () => {
+  const result = calculateStructuralForm(form({ barLibrary: [lib()], bars: [bar({ count: "1", cutLength: op("1.005", "Synthetic") })] }));
+  assert.equal(result.barSchedule!.byDiameter[0].totalLengthM, 1.005);
+  assert.equal(result.barSchedule!.byDiameter[0].orderLengthM, 2);
 });

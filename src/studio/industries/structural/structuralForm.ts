@@ -1,4 +1,5 @@
 import { z, ZodError } from "zod";
+import { calculateBarScheduleDraft } from "./barSchedule.ts";
 import { calculateMemberScheduleDraft } from "./memberSchedule.ts";
 
 const text = z.string().max(1000);
@@ -15,10 +16,15 @@ const sectionForm = z.object({
   massKgPerM: operandForm.optional(),
 }).strict();
 const memberForm = z.object({ memberId: text, sectionId: text, length: operandForm }).strict();
+const barLibraryForm = z.object({ diameterMm: numericText, massKgPerM: operandForm }).strict();
+const barForm = z.object({ mark: text, diameterMm: numericText, count: numericText, cutLength: operandForm }).strict();
 
 export const structuralFormSchema = z.object({
   sections: z.array(sectionForm).max(200),
   members: z.array(memberForm).max(2000),
+  // Defaults keep a draft saved before the bar schedule existed openable.
+  barLibrary: z.array(barLibraryForm).max(100).default([]),
+  bars: z.array(barForm).max(5000).default([]),
   calculated: z.boolean(),
 }).strict();
 
@@ -30,11 +36,26 @@ type OperandForm = z.infer<typeof operandForm>;
 const emptyOperand = (): OperandForm => ({ value: "", sourceReference: "" });
 export const createEmptyStructuralSection = (): StructuralSectionForm => ({ sectionId: "", description: "", massKgPerM: emptyOperand() });
 export const createEmptyStructuralMember = (): StructuralMemberForm => ({ memberId: "", sectionId: "", length: emptyOperand() });
+export const createEmptyStructuralBarLibraryEntry = (): StructuralForm["barLibrary"][number] => ({ diameterMm: "", massKgPerM: emptyOperand() });
+export const createEmptyStructuralBar = (): StructuralForm["bars"][number] => ({ mark: "", diameterMm: "", count: "", cutLength: emptyOperand() });
 export const createEmptyStructuralForm = (): StructuralForm => ({
   sections: [createEmptyStructuralSection()],
   members: [],
+  barLibrary: [],
+  bars: [],
   calculated: false,
 });
+
+/** A whole number as typed, for a diameter in millimetres or a bar count. */
+function wholeNumberFrom(raw: string, label: string, max: number): number {
+  const trimmed = raw.trim();
+  if (trimmed === "") throw Error(`${label}: enter the value.`);
+  if (!/^\d+$/.test(trimmed)) throw Error(`${label}: enter a whole number.`);
+  const value = Number(trimmed);
+  if (!(value > 0)) throw Error(`${label}: enter a value greater than zero.`);
+  if (value > max) throw Error(`${label}: enter at most ${max}.`);
+  return value;
+}
 
 /** A supplied operand limited to a number of decimals, so a longer value is refused in words and never
  * silently rounded. It must be an explicit positive decimal with a source reference. */
@@ -79,6 +100,7 @@ function rowIsBlank(fields: ReadonlyArray<string | { value: string } | undefined
 
 export type StructuralFormResult = {
   memberSchedule: ReturnType<typeof calculateMemberScheduleDraft> | null;
+  barSchedule: ReturnType<typeof calculateBarScheduleDraft> | null;
 };
 
 /** Run every calculation the user has entered inputs for. A worksheet with nothing entered reports
@@ -107,7 +129,25 @@ export function calculateStructuralForm(form: unknown): StructuralFormResult {
       })),
     });
   };
-  return { memberSchedule: memberSchedule() };
+  const libraryRows = parsed.barLibrary.filter((entry) => !rowIsBlank([entry.diameterMm, entry.massKgPerM]));
+  const barRows = parsed.bars.filter((entry) => !rowIsBlank([entry.mark, entry.diameterMm, entry.count, entry.cutLength]));
+  const barSchedule = (): ReturnType<typeof calculateBarScheduleDraft> | null => {
+    if (libraryRows.length === 0 && barRows.length === 0) return null;
+    if (barRows.length === 0) throw Error("Bar schedule: enter at least one bar.");
+    return calculateBarScheduleDraft({
+      library: libraryRows.map((entry, index) => ({
+        diameterMm: wholeNumberFrom(entry.diameterMm, `Bar size ${index + 1} diameter`, 200),
+        massKgPerM: operandFrom(entry.massKgPerM, `Bar size ${index + 1} mass per metre`, 3),
+      })),
+      bars: barRows.map((entry, index) => ({
+        mark: requiredText(entry.mark, `Bar ${index + 1} mark`),
+        diameterMm: wholeNumberFrom(entry.diameterMm, `Bar ${index + 1} diameter`, 200),
+        count: wholeNumberFrom(entry.count, `Bar ${index + 1} count`, 1_000_000),
+        cutLength: operandFrom(entry.cutLength, `Bar ${index + 1} cut length`, 3),
+      })),
+    });
+  };
+  return { memberSchedule: memberSchedule(), barSchedule: barSchedule() };
 }
 
 /** The same calculation for a screen: never throws, and turns a schema refusal into one plain sentence. */

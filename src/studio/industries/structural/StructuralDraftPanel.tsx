@@ -3,6 +3,8 @@ import type { IndustryDraftPanelProps } from "../draftPanel";
 import { STRUCTURAL_SCOPE_RULE } from "./structuralPolicy.ts";
 import { StructuralDraftResult } from "./StructuralDraftResult.tsx";
 import {
+  createEmptyStructuralBar,
+  createEmptyStructuralBarLibraryEntry,
   createEmptyStructuralMember,
   createEmptyStructuralSection,
   evaluateStructuralForm,
@@ -62,6 +64,29 @@ export function StructuralDraftPanel({ value, onChange, disabled }: IndustryDraf
         <button type="button" onClick={() => change({ ...value, members: value.members.filter((_, i) => i !== index) })}>Remove member {index + 1}</button>
       </fieldset>)}
       <div className="industry-actions"><button type="button" disabled={value.members.length >= 2000} onClick={() => change({ ...value, members: [...value.members, createEmptyStructuralMember()] })}>Add member</button></div>
+    </fieldset>
+
+    <fieldset disabled={disabled}>
+      <legend>Bar schedule</legend>
+      <p className="industry-note">List each bar size with its mass per metre from the supplier table, then each bar mark with its diameter, count and cut length. Leave a size out and its mass shows as Unknown, not zero.</p>
+      {value.barLibrary.map((entry, index) => <fieldset key={index}>
+        <legend>Bar size {index + 1}</legend>
+        {textField(`lib-${index}-dia`, "Bar size diameter (mm)", entry.diameterMm, next => change({ ...value, barLibrary: value.barLibrary.map((row, i) => i === index ? { ...row, diameterMm: next } : row) }))}
+        {operandFields(`lib-${index}-mass`, "Bar size mass per metre (kg/m)", entry.massKgPerM, next => change({ ...value, barLibrary: value.barLibrary.map((row, i) => i === index ? { ...row, massKgPerM: next } : row) }))}
+        <button type="button" onClick={() => change({ ...value, barLibrary: value.barLibrary.filter((_, i) => i !== index) })}>Remove bar size {index + 1}</button>
+      </fieldset>)}
+      <div className="industry-actions"><button type="button" disabled={value.barLibrary.length >= 100} onClick={() => change({ ...value, barLibrary: [...value.barLibrary, createEmptyStructuralBarLibraryEntry()] })}>Add bar size</button></div>
+      {value.bars.map((entry, index) => <fieldset key={index}>
+        <legend>Bar {index + 1}</legend>
+        <div className="industry-fields">
+          {textField(`bar-${index}-mark`, "Bar mark", entry.mark, next => change({ ...value, bars: value.bars.map((row, i) => i === index ? { ...row, mark: next } : row) }))}
+          {textField(`bar-${index}-dia`, "Bar diameter (mm)", entry.diameterMm, next => change({ ...value, bars: value.bars.map((row, i) => i === index ? { ...row, diameterMm: next } : row) }))}
+          {textField(`bar-${index}-count`, "Bar count", entry.count, next => change({ ...value, bars: value.bars.map((row, i) => i === index ? { ...row, count: next } : row) }))}
+        </div>
+        {operandFields(`bar-${index}-len`, "Cut length (m)", entry.cutLength, next => change({ ...value, bars: value.bars.map((row, i) => i === index ? { ...row, cutLength: next } : row) }))}
+        <button type="button" onClick={() => change({ ...value, bars: value.bars.filter((_, i) => i !== index) })}>Remove bar {index + 1}</button>
+      </fieldset>)}
+      <div className="industry-actions"><button type="button" disabled={value.bars.length >= 5000} onClick={() => change({ ...value, bars: [...value.bars, createEmptyStructuralBar()] })}>Add bar</button></div>
     </fieldset>
 
     <div className="industry-actions"><button type="submit" disabled={disabled}>Calculate structural draft</button></div>

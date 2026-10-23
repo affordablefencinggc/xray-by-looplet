@@ -14,6 +14,12 @@ export function structuralIssueSentence(issue: Issue): string {
       return `Member ${num(issue.memberId)} is listed more than once. Only the first entry is counted.`;
     case "member-uses-unknown-section":
       return `Member ${num(issue.memberId)} uses section ${num(issue.sectionId)}, which is not in the list of sections.`;
+    case "duplicate-library-diameter":
+      return `Bar size ${num(issue.diameterMm)} mm is listed more than once. Only the first entry is used.`;
+    case "duplicate-bar-mark":
+      return `Bar mark ${num(issue.mark)} is listed more than once. Only the first entry is counted.`;
+    case "diameter-not-in-library":
+      return `Bar ${num(issue.mark)} is ${num(issue.diameterMm)} mm, which has no mass per metre in the bar sizes list. Its length is totalled and its mass is Unknown.`;
     default: {
       const { kind, ...rest } = issue;
       const details = Object.entries(rest).map(([key, value]) => `${key}: ${String(value)}`).join(", ");

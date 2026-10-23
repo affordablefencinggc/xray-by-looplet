@@ -57,7 +57,7 @@ async function runOne(spec) {
 
   await page.goto(baseUrl);
   await settle();
-  await press(page.getByRole("button", { name: "Estimate", exact: true }));
+  await press(page.getByLabel("Main workflow").getByRole("button", { name: "Estimate", exact: true }));
   const workbench = page.locator(".industry-workbench");
   await workbench.waitFor({ timeout: 20_000 });
   await press(workbench.locator("> summary"));

@@ -35,3 +35,12 @@ Result: PASS on both viewports, 0 browser errors. All 10 captures were inspected
 ## Not covered
 
 Bar schedule, load combinations and model connectivity are not on this screen yet.
+
+## Addition: bar schedule section (24 Oct 2026)
+
+Added a Bar schedule fieldset (bar sizes with mass per metre, bar marks with diameter, count and cut length) beside the member schedule. Draft saved earlier without bar fields still opens (zod defaults).
+
+- Tests: structuralForm 17 of 17 including whole-number, maximum, blank-row, older-draft and 1.005 cases.
+- Break-on-purpose: six breaks (whole-number check, maximum diameter, at-least-one-bar guard, blank-row skip, older-draft default, cut-length decimals) each turned a test red.
+- Chrome journey extended: 12 mm x 13 bars = 27.3 m, order 28 m, 24.242 kg; 16 mm has no bar size so its mass and the total read Unknown, with the issue in a sentence; survives reload. 7 checks, 6 captures per viewport, 03b captures inspected.
+- Also patched three plumbing harnesses to click Estimate inside the Main workflow bar (an ambiguous second Estimate button exists).
