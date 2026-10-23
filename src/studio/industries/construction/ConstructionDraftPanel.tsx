@@ -4,6 +4,9 @@ import { ConstructionDraftResult } from "./ConstructionDraftResult.tsx";
 import {
   createEmptyConstructionDrawing,
   createEmptyConstructionAsBuiltRedline,
+  createEmptyConstructionClaim,
+  createEmptyConstructionClaimItem,
+  createEmptyConstructionClaimLine,
   createEmptyConstructionDeliveryDocket,
   createEmptyConstructionDeliveryDocketLine,
   createEmptyConstructionDeliveryOrder,
@@ -351,6 +354,50 @@ export function ConstructionDraftPanel({ value, onChange, disabled }: IndustryDr
         </fieldset>;
       })}
       <div className="industry-actions"><button type="button" disabled={value.safetyObservations.length >= 20000} onClick={() => change({ ...value, safetyObservations: [...value.safetyObservations, createEmptyConstructionSafetyObservation()] })}>Add observation</button></div>
+    </fieldset>
+
+    <fieldset disabled={disabled}>
+      <legend>Progress claims</legend>
+      <p className="industry-note">List each contract item with its unit, contract quantity and rate (in whole currency units, at most two decimals, like 12.50). Then each claim with its number (1, 2, 3 in order) and period end, and for each claim the cumulative quantity complete to that date for each item. An item left out of a later claim is carried at its previous figure and flagged, not treated as zero.</p>
+      {value.claimItems.map((entry, index) => {
+        const setItem = (patch: Partial<typeof entry>) => change({ ...value, claimItems: value.claimItems.map((row, i) => i === index ? { ...row, ...patch } : row) });
+        return <fieldset key={index}>
+          <legend>Contract item {index + 1}</legend>
+          <div className="industry-fields">
+            {textField(`ci-${index}-code`, "Contract item", entry.itemCode, next => setItem({ itemCode: next }))}
+            {textField(`ci-${index}-unit`, "Contract item unit", entry.unit, next => setItem({ unit: next }))}
+            {textField(`ci-${index}-qty`, "Contract item contract quantity", entry.contractQty, next => setItem({ contractQty: next }))}
+            {textField(`ci-${index}-rate`, "Contract item rate", entry.rate, next => setItem({ rate: next }))}
+          </div>
+          <button type="button" onClick={() => change({ ...value, claimItems: value.claimItems.filter((_, i) => i !== index) })}>Remove contract item {index + 1}</button>
+        </fieldset>;
+      })}
+      <div className="industry-actions"><button type="button" disabled={value.claimItems.length >= 5000} onClick={() => change({ ...value, claimItems: [...value.claimItems, createEmptyConstructionClaimItem()] })}>Add contract item</button></div>
+      {value.claims.map((entry, index) => {
+        const setItem = (patch: Partial<typeof entry>) => change({ ...value, claims: value.claims.map((row, i) => i === index ? { ...row, ...patch } : row) });
+        return <fieldset key={index}>
+          <legend>Claim {index + 1}</legend>
+          <div className="industry-fields">
+            {textField(`cl-${index}-no`, "Claim number", entry.claimNumber, next => setItem({ claimNumber: next }))}
+            {textField(`cl-${index}-end`, "Claim period end", entry.periodEnd, next => setItem({ periodEnd: next }))}
+          </div>
+          <button type="button" onClick={() => change({ ...value, claims: value.claims.filter((_, i) => i !== index) })}>Remove claim {index + 1}</button>
+        </fieldset>;
+      })}
+      <div className="industry-actions"><button type="button" disabled={value.claims.length >= 1000} onClick={() => change({ ...value, claims: [...value.claims, createEmptyConstructionClaim()] })}>Add claim</button></div>
+      {value.claimLines.map((entry, index) => {
+        const setItem = (patch: Partial<typeof entry>) => change({ ...value, claimLines: value.claimLines.map((row, i) => i === index ? { ...row, ...patch } : row) });
+        return <fieldset key={index}>
+          <legend>Claim line {index + 1}</legend>
+          <div className="industry-fields">
+            {textField(`cn-${index}-no`, "Claim line claim", entry.claimNumber, next => setItem({ claimNumber: next }))}
+            {textField(`cn-${index}-item`, "Claim line item", entry.itemCode, next => setItem({ itemCode: next }))}
+            {textField(`cn-${index}-qty`, "Claim line cumulative quantity", entry.cumulativeQty, next => setItem({ cumulativeQty: next }))}
+          </div>
+          <button type="button" onClick={() => change({ ...value, claimLines: value.claimLines.filter((_, i) => i !== index) })}>Remove claim line {index + 1}</button>
+        </fieldset>;
+      })}
+      <div className="industry-actions"><button type="button" disabled={value.claimLines.length >= 100000} onClick={() => change({ ...value, claimLines: [...value.claimLines, createEmptyConstructionClaimLine()] })}>Add claim line</button></div>
     </fieldset>
 
     <div className="industry-actions"><button type="submit" disabled={disabled}>Calculate construction draft</button></div>

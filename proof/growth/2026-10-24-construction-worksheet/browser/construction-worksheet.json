@@ -1,12 +1,12 @@
 {
   "schema": "xray.construction.worksheet/v1",
   "baseUrl": "http://127.0.0.1:8080/",
-  "startedAt": "2026-10-23T21:15:03.329Z",
+  "startedAt": "2026-10-23T21:28:31.489Z",
   "host": "Daniels",
   "node": "v24.19.0",
   "source": {
-    "commit": "4b92ed741c0c633c080c7ac8de62d91c089120f5",
-    "srcChanges": "M src/studio/industries/construction/ConstructionDraftPanel.tsx\n M src/studio/industries/construction/ConstructionDraftResult.tsx\n M src/studio/industries/construction/constructionForm.test.ts\n M src/studio/industries/construction/constructionForm.ts\n M src/studio/industries/construction/constructionIssueText.ts\n M src/studio/industries/construction/permitsAndObservations.test.ts\n M src/studio/industries/construction/permitsAndObservations.ts\n?? src/studio/industries/construction/constructionSafetyForm.test.ts"
+    "commit": "c9bccb5bba006c3c29b52f6abb510421372f0b62",
+    "srcChanges": "M src/studio/industries/construction/ConstructionDraftPanel.tsx\n M src/studio/industries/construction/ConstructionDraftResult.tsx\n M src/studio/industries/construction/constructionForm.test.ts\n M src/studio/industries/construction/constructionForm.ts\n M src/studio/industries/construction/constructionIssueText.ts\n?? src/studio/industries/construction/constructionClaimsForm.test.ts"
   },
   "input": "Playwright locator clicks, which dispatch trusted mouse events at the control's position; no touch or tap events; an isolated on-disk persistent profile in installed Chrome.",
   "runs": [
@@ -78,6 +78,13 @@
           "observations": "O1 10 days overdue, O2 high and open, O3 closed with evidence"
         },
         {
+          "id": "claims-exact-cents-and-carried-not-zero",
+          "pass": true,
+          "claim1": "2000.50 = 500.00 + 1500.50",
+          "claim2": "375.00, CONC carried at 5 and flagged",
+          "claim3": "PIPE 110 of 100 shown as 110% and reported, not capped"
+        },
+        {
           "id": "result-disappears-on-edit",
           "pass": true
         },
@@ -94,7 +101,7 @@
         {
           "id": "draft-survives-reload",
           "pass": true,
-          "restored": "as-of dates, current drawing, both RFIs with their status and response, the submittal with its route, submissions and reviews, the inspection plan with its releasers and steps, the as-built drawing and redlines, the orders, order lines, dockets and docket lines, the timesheet entries and outputs, the permit, work and observations"
+          "restored": "as-of dates, current drawing, both RFIs with their status and response, the submittal with its route, submissions and reviews, the inspection plan with its releasers and steps, the as-built drawing and redlines, the orders, order lines, dockets and docket lines, the timesheet entries and outputs, the permit, work and observations, the contract items, claims and claim lines"
         }
       ],
       "screenshots": [
@@ -129,8 +136,8 @@
             "width": 1280,
             "height": 800
           },
-          "bytes": 135322,
-          "sha256": "8f9cdf0649a1ada0e21938945948ca59cce894698ff426c936a8be3dfc8abe3a",
+          "bytes": 134828,
+          "sha256": "e0e22a66d760dee463c1286b22371d3288049c948cff9fd3104a3234c6bf9f26",
           "width": 1280,
           "height": 800
         },
@@ -141,8 +148,8 @@
             "width": 1280,
             "height": 800
           },
-          "bytes": 135986,
-          "sha256": "4c2aebd86bade20ccc4c3042fd36a9468ce9a3c390d43cb35543044cacc7f25f",
+          "bytes": 136676,
+          "sha256": "452a3fd9992678e2dce662d4f44cd74462e18b047d59789f81ded1943c5d18f5",
           "width": 1280,
           "height": 800
         },
@@ -153,8 +160,8 @@
             "width": 1280,
             "height": 800
           },
-          "bytes": 133234,
-          "sha256": "fa791952cc64abc893040f57782171f5a6bb9b0f78154666109a02fd1864f58f",
+          "bytes": 133132,
+          "sha256": "bb1ab33086321a7a1f88aa9f3527062ddba1ab4d2492c9811a1a09709025e3c7",
           "width": 1280,
           "height": 800
         },
@@ -165,8 +172,8 @@
             "width": 1280,
             "height": 800
           },
-          "bytes": 137450,
-          "sha256": "4f29033ed9bc8e132f06da5b0042cb03386d98c7586bb8f74d846702219b3f27",
+          "bytes": 137406,
+          "sha256": "722360b7471dcc37e758d7c6c033910b2435c142ea41072ae026273d06055440",
           "width": 1280,
           "height": 800
         },
@@ -177,8 +184,8 @@
             "width": 1280,
             "height": 800
           },
-          "bytes": 135626,
-          "sha256": "2f8f96745b1a5ab51fed3f0e732fb9b21eef9bdcf577b660eb9bc0e0f46e7ff3",
+          "bytes": 135603,
+          "sha256": "efb4adb69e64407aa2880840a9b3eaeac702ad2ca56e20fc349691c568cefc08",
           "width": 1280,
           "height": 800
         },
@@ -189,8 +196,8 @@
             "width": 1280,
             "height": 800
           },
-          "bytes": 133411,
-          "sha256": "448c962952d956a1a1453b0f70b54ee83268b7cfbc6596b44a25f33ef3a53fb1",
+          "bytes": 132871,
+          "sha256": "b8f93e85ec1ed4a9d6e4374753b51fd963f3787260e085e506156adf68a60877",
           "width": 1280,
           "height": 800
         },
@@ -201,8 +208,20 @@
             "width": 1280,
             "height": 800
           },
-          "bytes": 145961,
-          "sha256": "f6febb63f6244b411dce700d5154938061e38d89c80bdd7477ecdfe111aea342",
+          "bytes": 145559,
+          "sha256": "2260f0f3018de0a4fada6d0d8c01230587d2ff8fcefa82b40318457e2716e276",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/03h-claims-result.png",
+          "label": "progress claims: exact amounts, an item not restated and carried rather than zeroed, and an over-claim shown and reported, each in a sentence",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 147451,
+          "sha256": "a6947b740681a79c2be0c040dddee09689abdab8167fdee3d12b18a7e411e3fb",
           "width": 1280,
           "height": 800
         },
@@ -213,8 +232,8 @@
             "width": 1280,
             "height": 800
           },
-          "bytes": 107824,
-          "sha256": "753938089472c59e22d7f4b6205febaff0169ad1a49efe795a0220b15de4de21",
+          "bytes": 106034,
+          "sha256": "bb8d0752d4f17bc66424dce1623abbdfd7922dedc67fc16ef09ef343016ab6fc",
           "width": 1280,
           "height": 800
         },
@@ -300,6 +319,13 @@
           "observations": "O1 10 days overdue, O2 high and open, O3 closed with evidence"
         },
         {
+          "id": "claims-exact-cents-and-carried-not-zero",
+          "pass": true,
+          "claim1": "2000.50 = 500.00 + 1500.50",
+          "claim2": "375.00, CONC carried at 5 and flagged",
+          "claim3": "PIPE 110 of 100 shown as 110% and reported, not capped"
+        },
+        {
           "id": "result-disappears-on-edit",
           "pass": true
         },
@@ -316,7 +342,7 @@
         {
           "id": "draft-survives-reload",
           "pass": true,
-          "restored": "as-of dates, current drawing, both RFIs with their status and response, the submittal with its route, submissions and reviews, the inspection plan with its releasers and steps, the as-built drawing and redlines, the orders, order lines, dockets and docket lines, the timesheet entries and outputs, the permit, work and observations"
+          "restored": "as-of dates, current drawing, both RFIs with their status and response, the submittal with its route, submissions and reviews, the inspection plan with its releasers and steps, the as-built drawing and redlines, the orders, order lines, dockets and docket lines, the timesheet entries and outputs, the permit, work and observations, the contract items, claims and claim lines"
         }
       ],
       "screenshots": [
@@ -351,8 +377,8 @@
             "width": 834,
             "height": 1112
           },
-          "bytes": 108677,
-          "sha256": "a96b02237d0a6a699731af65c504cefd43f35a3cfb877b41c789239288372eee",
+          "bytes": 108751,
+          "sha256": "16045425cf383e2619fe7f75df2982ba08a12a3221200989236a97eb533cb1ba",
           "width": 834,
           "height": 1112
         },
@@ -363,8 +389,8 @@
             "width": 834,
             "height": 1112
           },
-          "bytes": 112676,
-          "sha256": "c9c6b4b6e9c916fe32a2e5f0888655ed4733a527ec5f7ccb8b7095b9bc52b791",
+          "bytes": 112798,
+          "sha256": "a9436b91a1760add3bfb8ecc6caa826bf49137bff11a6e505dc39b248654b13f",
           "width": 834,
           "height": 1112
         },
@@ -375,8 +401,8 @@
             "width": 834,
             "height": 1112
           },
-          "bytes": 107497,
-          "sha256": "7d183b00278f0188d589a0535b4d7e8c95929b230d6298cca6eec4b7a521715a",
+          "bytes": 107402,
+          "sha256": "f91bf6aa711ad8dbe8c06d23907b1496c30b31147214da4a5fd23644cb766990",
           "width": 834,
           "height": 1112
         },
@@ -387,8 +413,8 @@
             "width": 834,
             "height": 1112
           },
-          "bytes": 110435,
-          "sha256": "2c7759bb671a74030d9cf5f5e796fca52af37ddcd6dcac24b31f509a6c0be18d",
+          "bytes": 110577,
+          "sha256": "d56438907f91e37941b2139edcc0a0f9e06f62934aaf88eb31c74cd1c67000e2",
           "width": 834,
           "height": 1112
         },
@@ -399,8 +425,8 @@
             "width": 834,
             "height": 1112
           },
-          "bytes": 113447,
-          "sha256": "9e96deb7df815cbca8b591a15986143068c45bbf5838f742e37b6e1f92e216cf",
+          "bytes": 113471,
+          "sha256": "71681923728e1664aba5101bb3f99b9c68d85174277bdeb26958457c088154c6",
           "width": 834,
           "height": 1112
         },
@@ -411,8 +437,8 @@
             "width": 834,
             "height": 1112
           },
-          "bytes": 112529,
-          "sha256": "a0cba63297637569be073344012404df90c39e465984349c654dd4ef9f63c3e7",
+          "bytes": 112997,
+          "sha256": "7c1d7f9f6decad500644f2c00479f8a7d8ff550728dbad7af3e85ec18ba9fc45",
           "width": 834,
           "height": 1112
         },
@@ -423,8 +449,20 @@
             "width": 834,
             "height": 1112
           },
-          "bytes": 118537,
-          "sha256": "53e5778091b47a69ff1a6e62a1e0fdccb85ac50dd78b7770ffbfd1e28e1adb51",
+          "bytes": 118571,
+          "sha256": "2c71ae1d19c1948570727ea056443c2cd813b02b39c5355e586685dddd3f0dbc",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/03h-claims-result.png",
+          "label": "progress claims: exact amounts, an item not restated and carried rather than zeroed, and an over-claim shown and reported, each in a sentence",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 118153,
+          "sha256": "10acdb4228e19ef98b7afc7977d3f48d6648e0452887d4f9cd615664990dee91",
           "width": 834,
           "height": 1112
         },
@@ -435,8 +473,8 @@
             "width": 834,
             "height": 1112
           },
-          "bytes": 76370,
-          "sha256": "a6ba6de23ded5b58eb1485c23ed96f404f49ffe6a0681f9ac374750f01f4c724",
+          "bytes": 71990,
+          "sha256": "cc90584bcd16cd347bed5d95e4767940faeed8b378e180e87679320c393877fc",
           "width": 834,
           "height": 1112
         },
@@ -456,6 +494,6 @@
     }
   ],
   "browserErrors": [],
-  "finishedAt": "2026-10-23T21:16:43.686Z",
+  "finishedAt": "2026-10-23T21:30:24.221Z",
   "result": "PASS"
 }

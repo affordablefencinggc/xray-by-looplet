@@ -103,6 +103,22 @@ export function constructionIssueSentence(issue: Issue): string {
       return `Observation ${num(issue.observationId)} (${num(issue.severity)} severity) had its corrective action due on ${num(issue.dueOn)} and is still open, ${num(issue.daysOverdue)} ${Number(issue.daysOverdue) === 1 ? "day" : "days"} overdue.`;
     case "open-high-severity-observation":
       return `Observation ${num(issue.observationId)} is high severity and still open.`;
+    case "duplicate-item-code":
+      return `Contract item ${num(issue.itemCode)} is listed more than once. Only the first entry is used.`;
+    case "claims-not-in-order":
+      return `Claim ${num(issue.claimNumber)} is not in its place: claims should be entered as 1, 2, 3 in order.`;
+    case "period-not-after-previous":
+      return `Claim ${num(issue.claimNumber)} ends on or before the previous claim's period end.`;
+    case "line-for-unknown-item":
+      return `Claim ${num(issue.claimNumber)} has a line for item ${num(issue.itemCode)}, which is not in the contract items. It is not counted.`;
+    case "item-listed-twice-in-claim":
+      return `Claim ${num(issue.claimNumber)} lists item ${num(issue.itemCode)} more than once. Only the first line is counted.`;
+    case "claimed-less-than-before":
+      return `Claim ${num(issue.claimNumber)} states less complete for item ${num(issue.itemCode)} than the claim before it. The fall is shown as a negative amount.`;
+    case "claimed-more-than-contract":
+      return `Claim ${num(issue.claimNumber)} states more complete for item ${num(issue.itemCode)} than the contract quantity. It is shown, not capped.`;
+    case "item-not-restated":
+      return `Claim ${num(issue.claimNumber)} does not restate item ${num(issue.itemCode)}. It is carried at the previous claim's figure, not treated as zero.`;
     default: {
       const { kind, ...rest } = issue;
       const details = Object.entries(rest).map(([key, value]) => `${key}: ${String(value)}`).join(", ");

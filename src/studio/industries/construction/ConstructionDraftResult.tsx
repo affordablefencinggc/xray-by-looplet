@@ -4,6 +4,9 @@ import type { ConstructionFormResult } from "./constructionForm.ts";
 
 type Issue = { kind: string } & Record<string, unknown>;
 
+/** Whole minor units (cents) as an amount with two decimals, with no currency symbol. Negative amounts keep their sign. */
+const money = (minor: number) => `${minor < 0 ? "-" : ""}${Math.floor(Math.abs(minor) / 100)}.${String(Math.abs(minor) % 100).padStart(2, "0")}`;
+
 function issueList(issues: readonly Issue[]) {
   if (issues.length === 0) return <p className="industry-note">No issues reported by this check.</p>;
   return <ul>{issues.map((issue, index) => <li key={index}>{constructionIssueSentence(issue)}</li>)}</ul>;
@@ -87,6 +90,19 @@ export function ConstructionDraftResult({ result }: { result: ConstructionFormRe
       <p className="industry-note">A permit covers its first and last day. An observation closes only with a hashed evidence file. An open high-severity observation is always reported. This compares the records you typed; it does not assess safety or judge any condition.</p>
     </div>}
 
-    {!result.rfiRegister && !result.submittalRegister && !result.inspectionTestPlan && !result.asBuiltMarkup && !result.deliveryReceiving && !result.crewTimesheets && !result.siteSafety && <p className="industry-note">Nothing entered yet. Fill in a row above and press Calculate construction draft.</p>}
+    {result.progressClaims && <div data-construction-section="progress-claims">
+      <h3>Progress claims</h3>
+      {result.progressClaims.claims.map((claim) => <div className="industry-table-wrap" key={claim.claimNumber} tabIndex={0} role="region" aria-label={`Claim ${claim.claimNumber} table`}><table>
+        <caption>Claim {claim.claimNumber}, to {claim.periodEnd}: this claim {money(claim.thisClaimMinor)}, cumulative {money(claim.cumulativeMinor)}</caption>
+        <thead><tr><th>Item</th><th>Unit</th><th>Cumulative</th><th>This claim</th><th>Complete</th><th>Cumulative amount</th><th>This claim amount</th></tr></thead>
+        <tbody>{claim.rows.map((row) => <tr key={row.itemCode}>
+          <td>{row.itemCode}</td><td>{row.unit}</td><td>{row.cumulativeQty}</td><td>{row.thisClaimQty}</td><td>{row.percentComplete}%</td><td>{money(row.cumulativeMinor)}</td><td>{money(row.thisClaimMinor)}</td>
+        </tr>)}</tbody>
+      </table></div>)}
+      {issueList(result.progressClaims.issues)}
+      <p className="industry-note">Each item's cumulative amount is the quantity times the rate, rounded half up to the cent once. A claim's amount is the difference of cumulative amounts, so rounding never builds up. Amounts are in the same currency units as the rates you typed; no currency is assumed. These are arithmetic over your figures, not an assessed or certified claim.</p>
+    </div>}
+
+    {!result.rfiRegister && !result.submittalRegister && !result.inspectionTestPlan && !result.asBuiltMarkup && !result.deliveryReceiving && !result.crewTimesheets && !result.siteSafety && !result.progressClaims && <p className="industry-note">Nothing entered yet. Fill in a row above and press Calculate construction draft.</p>}
   </section>;
 }

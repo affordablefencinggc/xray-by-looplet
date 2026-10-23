@@ -110,3 +110,17 @@ The engine's own comment says a permit's conditions "must be acknowledged by nam
 - Tests: construction suites 165 of 165 (a new `constructionSafetyForm.test.ts` with 8 tests, registered in the manifest); full suite 0 failures in all 11 shards; `tsc` exit 0.
 - Break-on-purpose: nine breaks on the form (need something to check, permit cannot end before it starts, closing needs the evidence format, closing is all or nothing, lists split on semicolons, blank permit, work and observation rows, older-draft default) and two on the engine each turned a test red.
 - Chrome: hot work permit P1 (2026-10-20 to 22) with "extinguisher" unacknowledged; W1 on 2026-10-21 relies on it and cannot yet; W2 on 2026-10-25 has no covering permit; O1 low and 10 days overdue, O2 high and open, O3 closed with evidence; survives reload. 13 checks and 11 captures per viewport; 03g captures inspected.
+
+## Addition: progress claims section (24 Oct 2026)
+
+Contract items (code, unit, contract quantity, rate), claims (number from 1, period end) and, for each claim, the cumulative quantity complete to that date for each item. Rates are typed in whole currency units with at most two decimals (12.50, 12.5 and 12 are all read exactly, as 1250, 1250 and 1200 cents) and amounts are shown the same way, with no currency symbol and no currency assumed. Each item's cumulative amount is quantity times rate, rounded half up to the cent once; a claim's amount is the difference of cumulative amounts, so rounding never builds up. An item left out of a later claim is carried at its previous figure and flagged, never treated as zero; an over-claim or a fall is shown and reported, not capped or hidden. Reported in sentences: repeated item codes, claims out of order, a period that does not move on, a line for an unknown item, a repeated line, claimed less than before, more than the contract quantity, and an item not restated.
+
+No engine defect was found in `progressClaims.ts`: it was read for defects first and uses exact integer arithmetic throughout.
+
+### A test gap found by breaking the form on purpose
+
+Removing the step that turns "12.5" into 1250 cents stayed green: every rate in the tests had two decimals, so a rate typed as 12.5 would have been read as 12.05 with nothing noticing. A test now covers one decimal, none, and a leading-zero fraction, and that break goes red.
+
+- Tests: construction suites 174 of 174 (a new `constructionClaimsForm.test.ts` with 9 tests, registered in the manifest); full suite 0 failures in all 11 shards; `tsc` exit 0.
+- Break-on-purpose: twelve breaks (need an item, need a claim, duplicate item, claim number above zero, duplicate claim number, claim line needs a claim, rate two decimals, rate pads cents, rate above zero, blank item rows, blank claim line rows, older-draft default) each turned a test red.
+- Chrome: PIPE 100 m at 12.50 and CONC 10.5 m3 at 300.10 over three claims: claim 1 is 2000.50 (500.00 + 1500.50); claim 2 is 375.00 with CONC carried at 5 and flagged; claim 3 has PIPE at 110 of 100, shown as 110% and reported, not capped; cumulative 2875.50; survives reload. 14 checks and 12 captures per viewport; 03h captures inspected, and the footnote reworded in plain words and recaptured.

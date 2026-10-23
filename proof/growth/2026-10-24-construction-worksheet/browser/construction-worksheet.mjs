@@ -360,6 +360,49 @@ async function runOne(spec) {
   check("permit-reliance-and-open-observations-in-words", { permit: "P1 covers 2026-10-20 to 22 but extinguisher is not acknowledged", w1: "relies on P1, cannot yet", w2: "no permit covers 2026-10-25", observations: "O1 10 days overdue, O2 high and open, O3 closed with evidence" });
   await shot("03g-safety-result.png", "permits and observations: a permit with an unacknowledged condition that work cannot yet rely on, work outside any permit, an overdue and a high-severity open observation, each in a sentence", form.locator('[data-construction-section="site-safety"]'));
 
+  // 2h. Progress claims: PIPE 100 m at 12.50 and CONC 10.5 m3 at 300.10. Claim 1 (to 2026-09-30): PIPE 40, CONC 5 = 500.00 + 1500.50.
+  //     Claim 2 (to 2026-10-31): PIPE 70, CONC not restated (carried at 5, flagged): this claim 375.00. Claim 3 (to 2026-11-30): PIPE 110, over
+  //     the contract quantity of 100: shown and reported, not capped.
+  const addClaimItem = async (index, code, unit, qty, rate) => {
+    const row = await addRow("Add contract item", `Contract item ${index}`);
+    await fill(row.getByLabel("Contract item", { exact: true }), code);
+    await fill(row.getByLabel("Contract item unit", { exact: true }), unit);
+    await fill(row.getByLabel("Contract item contract quantity", { exact: true }), qty);
+    await fill(row.getByLabel("Contract item rate", { exact: true }), rate);
+  };
+  await addClaimItem(1, "PIPE", "m", "100", "12.50");
+  await addClaimItem(2, "CONC", "m3", "10.5", "300.10");
+  const addClaim = async (index, number, end) => {
+    const row = await addRow("Add claim", `Claim ${index}`);
+    await fill(row.getByLabel("Claim number", { exact: true }), number);
+    await fill(row.getByLabel("Claim period end", { exact: true }), end);
+  };
+  await addClaim(1, "1", "2026-09-30");
+  await addClaim(2, "2", "2026-10-31");
+  await addClaim(3, "3", "2026-11-30");
+  const addClaimLine = async (index, claimNumber, item, qty) => {
+    const row = await addRow("Add claim line", `Claim line ${index}`);
+    await fill(row.getByLabel("Claim line claim", { exact: true }), claimNumber);
+    await fill(row.getByLabel("Claim line item", { exact: true }), item);
+    await fill(row.getByLabel("Claim line cumulative quantity", { exact: true }), qty);
+  };
+  await addClaimLine(1, "1", "PIPE", "40");
+  await addClaimLine(2, "1", "CONC", "5");
+  await addClaimLine(3, "2", "PIPE", "70");
+  await addClaimLine(4, "3", "PIPE", "110");
+  await calculate();
+  await form.locator("[data-construction-result]").waitFor();
+  const pc = await sectionText("progress-claims");
+  assert.match(pc, /Claim 1, to 2026-09-30: this claim 2000\.50, cumulative 2000\.50/, `claim 1 in: ${pc}`);
+  assert.match(pc, /Claim 2, to 2026-10-31: this claim 375\.00, cumulative 2375\.50/, `claim 2 in: ${pc}`);
+  assert.match(pc, /Claim 3, to 2026-11-30: this claim 500\.00, cumulative 2875\.50/, `claim 3 in: ${pc}`);
+  assert.match(pc, /PIPE m 110 40 110% 1375\.00 500\.00/, `over-contract row shown, not capped, in: ${pc}`);
+  assert.match(pc, /Claim 2 does not restate item CONC\. It is carried at the previous claim's figure, not treated as zero\./, `not restated in: ${pc}`);
+  assert.match(pc, /Claim 3 states more complete for item PIPE than the contract quantity\. It is shown, not capped\./, `over contract in: ${pc}`);
+  assert.ok(!/item-not-restated|claimed-more|\{|undefined|NaN/.test(pc), "no raw issue kind or JSON in the claims result");
+  check("claims-exact-cents-and-carried-not-zero", { claim1: "2000.50 = 500.00 + 1500.50", claim2: "375.00, CONC carried at 5 and flagged", claim3: "PIPE 110 of 100 shown as 110% and reported, not capped" });
+  await shot("03h-claims-result.png", "progress claims: exact amounts, an item not restated and carried rather than zeroed, and an over-claim shown and reported, each in a sentence", form.locator('[data-construction-section="progress-claims"]'));
+
   // 3. Editing any input removes the result at once.
   await fill(rfi1.getByLabel("RFI subject", { exact: true }), "Slab edge detail 2");
   assert.equal(await form.locator("[data-construction-result]").count(), 0, "the result must disappear when an input changes");
@@ -415,7 +458,10 @@ async function runOne(spec) {
   assert.equal(await section("Permit 1").getByLabel("Permit conditions acknowledged", { exact: true }).inputValue(), "fire watch");
   assert.equal(await section("Work 2").getByLabel("Work date", { exact: true }).inputValue(), "2026-10-25");
   assert.equal(await section("Observation 2").getByLabel("Observation severity", { exact: true }).inputValue(), "high");
-  check("draft-survives-reload", { restored: "as-of dates, current drawing, both RFIs with their status and response, the submittal with its route, submissions and reviews, the inspection plan with its releasers and steps, the as-built drawing and redlines, the orders, order lines, dockets and docket lines, the timesheet entries and outputs, the permit, work and observations" });
+  assert.equal(await section("Contract item 2").getByLabel("Contract item rate", { exact: true }).inputValue(), "300.10");
+  assert.equal(await section("Claim 3").getByLabel("Claim period end", { exact: true }).inputValue(), "2026-11-30");
+  assert.equal(await section("Claim line 4").getByLabel("Claim line cumulative quantity", { exact: true }).inputValue(), "110");
+  check("draft-survives-reload", { restored: "as-of dates, current drawing, both RFIs with their status and response, the submittal with its route, submissions and reviews, the inspection plan with its releasers and steps, the as-built drawing and redlines, the orders, order lines, dockets and docket lines, the timesheet entries and outputs, the permit, work and observations, the contract items, claims and claim lines" });
   await shot("05-after-reload.png", "the same worksheet after a reload", form);
   await context.close();
 }

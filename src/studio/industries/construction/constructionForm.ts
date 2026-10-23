@@ -2,6 +2,7 @@ import { z, ZodError } from "zod";
 import { checkRfiRegister } from "./rfiRegister.ts";
 import { checkAsBuiltMarkup } from "./asBuiltMarkup.ts";
 import { checkSiteSafety } from "./permitsAndObservations.ts";
+import { summariseProgressClaims } from "./progressClaims.ts";
 import { summariseTimesheets } from "./crewTimesheets.ts";
 import { checkDeliveryReceiving } from "./deliveryReceiving.ts";
 import { checkInspectionTestPlan } from "./inspectionTestPlan.ts";
@@ -60,6 +61,10 @@ const safetyObservationForm = z.object({
   correctiveActionDueOn: text, closedOn: text, closedBy: text, evidenceSha256: text,
 }).strict();
 
+const claimItemForm = z.object({ itemCode: text, unit: text, contractQty: text, rate: text }).strict();
+const claimForm = z.object({ claimNumber: text, periodEnd: text }).strict();
+const claimLineForm = z.object({ claimNumber: text, itemCode: text, cumulativeQty: text }).strict();
+
 export const constructionFormSchema = z.object({
   asOf: text,
   currentRevisions: z.array(drawingForm).max(2000),
@@ -69,6 +74,9 @@ export const constructionFormSchema = z.object({
   submittals: z.array(submittalForm).max(2000).default([]),
   submissions: z.array(submissionForm).max(10000).default([]),
   reviews: z.array(reviewForm).max(50000).default([]),
+  claimItems: z.array(claimItemForm).max(5000).default([]),
+  claims: z.array(claimForm).max(1000).default([]),
+  claimLines: z.array(claimLineForm).max(100000).default([]),
   safetyAsOf: text.default(""),
   safetyPermits: z.array(safetyPermitForm).max(5000).default([]),
   safetyWork: z.array(safetyWorkForm).max(20000).default([]),
@@ -113,6 +121,9 @@ export const createEmptyConstructionTimesheetOutput = (): ConstructionForm["time
 export const createEmptyConstructionSafetyPermit = (): ConstructionForm["safetyPermits"][number] => ({ permitId: "", permitType: "", holder: "", validFrom: "", validTo: "", conditions: "", acknowledgedConditions: "", issuedBy: "" });
 export const createEmptyConstructionSafetyWork = (): ConstructionForm["safetyWork"][number] => ({ workId: "", description: "", workDate: "", requiredPermitTypes: "" });
 export const createEmptyConstructionSafetyObservation = (): ConstructionForm["safetyObservations"][number] => ({ observationId: "", raisedOn: "", raisedBy: "", severity: "low", description: "", correctiveActionDueOn: "", closedOn: "", closedBy: "", evidenceSha256: "" });
+export const createEmptyConstructionClaimItem = (): ConstructionForm["claimItems"][number] => ({ itemCode: "", unit: "", contractQty: "", rate: "" });
+export const createEmptyConstructionClaim = (): ConstructionForm["claims"][number] => ({ claimNumber: "", periodEnd: "" });
+export const createEmptyConstructionClaimLine = (): ConstructionForm["claimLines"][number] => ({ claimNumber: "", itemCode: "", cumulativeQty: "" });
 export const createEmptyConstructionForm = (): ConstructionForm => ({
   asOf: "",
   currentRevisions: [],
@@ -121,6 +132,9 @@ export const createEmptyConstructionForm = (): ConstructionForm => ({
   submittals: [],
   submissions: [],
   reviews: [],
+  claimItems: [],
+  claims: [],
+  claimLines: [],
   safetyAsOf: "",
   safetyPermits: [],
   safetyWork: [],
@@ -200,6 +214,18 @@ function hoursFrom(value: string, label: string): number {
   return number;
 }
 
+/** A rate typed in whole currency units with at most two decimals (12.50), as whole minor units (1250). Exact: no floating point. */
+function rateMinorFrom(value: string, label: string): number {
+  const trimmed = value.trim();
+  if (trimmed === "") throw Error(`${label}: enter the rate.`);
+  const match = /^(\d+)(?:\.(\d{1,2}))?$/.exec(trimmed);
+  if (!match) throw Error(`${label}: enter an amount with at most 2 decimal places, like 12.50.`);
+  const minor = Number(match[1]) * 100 + Number((match[2] ?? "").padEnd(2, "0"));
+  if (!Number.isSafeInteger(minor) || minor > 1_000_000_000_000) throw Error(`${label}: value is outside the supported range.`);
+  if (minor <= 0) throw Error(`${label}: enter a value greater than zero.`);
+  return minor;
+}
+
 /** A revision number as typed: a whole number from zero (zero is the first submission). */
 function revisionFrom(value: string, label: string): number {
   const trimmed = value.trim();
@@ -221,6 +247,7 @@ export type ConstructionFormResult = {
   deliveryReceiving: ReturnType<typeof checkDeliveryReceiving> | null;
   crewTimesheets: ReturnType<typeof summariseTimesheets> | null;
   siteSafety: ReturnType<typeof checkSiteSafety> | null;
+  progressClaims: ReturnType<typeof summariseProgressClaims> | null;
 };
 
 /** Run every check the user has entered inputs for. A worksheet with nothing entered reports nothing rather
@@ -518,7 +545,39 @@ export function calculateConstructionForm(form: unknown): ConstructionFormResult
       }),
     });
   };
-  return { rfiRegister: rfiRegister(), submittalRegister: submittalRegister(), inspectionTestPlan: inspectionTestPlan(), asBuiltMarkup: asBuiltMarkup(), deliveryReceiving: deliveryReceiving(), crewTimesheets: crewTimesheets(), siteSafety: siteSafety() };
+  const claimItemRows = parsed.claimItems.filter((entry) => !rowIsBlank([entry.itemCode, entry.unit, entry.contractQty, entry.rate]));
+  const claimRows = parsed.claims.filter((entry) => !rowIsBlank([entry.claimNumber, entry.periodEnd]));
+  const claimLineRows = parsed.claimLines.filter((entry) => !rowIsBlank([entry.claimNumber, entry.itemCode, entry.cumulativeQty]));
+  const progressClaims = (): ReturnType<typeof summariseProgressClaims> | null => {
+    if (claimItemRows.length === 0 && claimRows.length === 0 && claimLineRows.length === 0) return null;
+    if (claimItemRows.length === 0) throw Error("Progress claims: enter at least one contract item before listing claims.");
+    if (claimRows.length === 0) throw Error("Progress claims: enter at least one claim.");
+    const itemCodes = claimItemRows.map((entry, index) => requiredText(entry.itemCode, `Contract item ${index + 1} code`));
+    itemCodes.forEach((code, index) => { if (itemCodes.indexOf(code) !== index) throw Error(`Contract item ${index + 1}: ${code} is listed more than once.`); });
+    const claimNumbers = claimRows.map((entry, index) => revisionFrom(entry.claimNumber, `Claim ${index + 1} number`));
+    claimNumbers.forEach((number, index) => { if (number === 0) throw Error(`Claim ${index + 1} number: enter a number greater than zero.`); if (claimNumbers.indexOf(number) !== index) throw Error(`Claim ${index + 1}: claim ${number} is listed more than once.`); });
+    claimLineRows.forEach((entry, index) => {
+      const number = revisionFrom(entry.claimNumber, `Claim line ${index + 1} claim`);
+      if (!claimNumbers.includes(number)) throw Error(`Claim line ${index + 1} claim: ${number} is not in the list of claims.`);
+    });
+    return summariseProgressClaims({
+      items: claimItemRows.map((entry, index) => ({
+        itemCode: itemCodes[index],
+        unit: requiredText(entry.unit, `Contract item ${index + 1} unit`),
+        contractQty: quantityFrom(entry.contractQty, `Contract item ${index + 1} contract quantity`, false),
+        rateMinor: rateMinorFrom(entry.rate, `Contract item ${index + 1} rate`),
+      })),
+      claims: claimRows.map((entry, index) => ({
+        claimNumber: claimNumbers[index],
+        periodEnd: dateFrom(entry.periodEnd, `Claim ${index + 1} period end`),
+        lines: claimLineRows.filter((line) => Number(line.claimNumber.trim()) === claimNumbers[index]).map((line) => {
+          const n = claimLineRows.indexOf(line) + 1;
+          return { itemCode: requiredText(line.itemCode, `Claim line ${n} item`), cumulativeQty: quantityFrom(line.cumulativeQty, `Claim line ${n} cumulative quantity`, true) };
+        }),
+      })),
+    });
+  };
+  return { rfiRegister: rfiRegister(), submittalRegister: submittalRegister(), inspectionTestPlan: inspectionTestPlan(), asBuiltMarkup: asBuiltMarkup(), deliveryReceiving: deliveryReceiving(), crewTimesheets: crewTimesheets(), siteSafety: siteSafety(), progressClaims: progressClaims() };
 }
 
 /** The same calculation for a screen: never throws, and turns a schema refusal into one plain sentence. */
