@@ -3,6 +3,8 @@ import type { IndustryDraftPanelProps } from "../draftPanel";
 import { ConstructionDraftResult } from "./ConstructionDraftResult.tsx";
 import {
   createEmptyConstructionDrawing,
+  createEmptyConstructionAsBuiltRedline,
+  createEmptyConstructionAsBuiltSource,
   createEmptyConstructionItpStep,
   createEmptyConstructionReview,
   createEmptyConstructionRfi,
@@ -144,6 +146,50 @@ export function ConstructionDraftPanel({ value, onChange, disabled }: IndustryDr
         </fieldset>;
       })}
       <div className="industry-actions"><button type="button" disabled={value.itpSteps.length >= 5000} onClick={() => change({ ...value, itpSteps: [...value.itpSteps, createEmptyConstructionItpStep()] })}>Add step</button></div>
+    </fieldset>
+
+    <fieldset disabled={disabled}>
+      <legend>As-built redlines</legend>
+      <p className="industry-note">List each drawing with its current revision and the objects in it (separated by commas), then each redline with the exact drawing revision it marks up. An add needs a position, a move needs from and to, a remove names the object and has no positions. Two redlines on one object are reported as conflicting. Times need their time zone.</p>
+      {value.asBuiltSources.map((entry, index) => {
+        const setItem = (patch: Partial<typeof entry>) => change({ ...value, asBuiltSources: value.asBuiltSources.map((row, i) => i === index ? { ...row, ...patch } : row) });
+        return <fieldset key={index}>
+          <legend>As-built drawing {index + 1}</legend>
+          <div className="industry-fields">
+            {textField(`ab-${index}-id`, "As-built drawing", entry.drawingId, next => setItem({ drawingId: next }))}
+            {textField(`ab-${index}-rev`, "As-built drawing revision", entry.revision, next => setItem({ revision: next }))}
+            {textField(`ab-${index}-objs`, "As-built drawing objects", entry.objectIds, next => setItem({ objectIds: next }))}
+          </div>
+          <button type="button" onClick={() => change({ ...value, asBuiltSources: value.asBuiltSources.filter((_, i) => i !== index) })}>Remove as-built drawing {index + 1}</button>
+        </fieldset>;
+      })}
+      <div className="industry-actions"><button type="button" disabled={value.asBuiltSources.length >= 2000} onClick={() => change({ ...value, asBuiltSources: [...value.asBuiltSources, createEmptyConstructionAsBuiltSource()] })}>Add as-built drawing</button></div>
+      {value.asBuiltRedlines.map((entry, index) => {
+        const setItem = (patch: Partial<typeof entry>) => change({ ...value, asBuiltRedlines: value.asBuiltRedlines.map((row, i) => i === index ? { ...row, ...patch } : row) });
+        return <fieldset key={index}>
+          <legend>Redline {index + 1}</legend>
+          <div className="industry-fields">
+            {textField(`rl-${index}-id`, "Redline", entry.redlineId, next => setItem({ redlineId: next }))}
+            {textField(`rl-${index}-dwg`, "Redline drawing", entry.drawingId, next => setItem({ drawingId: next }))}
+            {textField(`rl-${index}-rev`, "Redline drawing revision", entry.revision, next => setItem({ revision: next }))}
+            <label htmlFor={`${prefix}-rl-${index}-change`}>Redline change<select aria-label="Redline change" id={`${prefix}-rl-${index}-change`} value={entry.change} onChange={event => setItem({ change: event.target.value === "remove" ? "remove" : event.target.value === "move" ? "move" : "add" })}><option value="add">Add an object</option><option value="move">Move an object</option><option value="remove">Remove an object</option></select></label>
+            {textField(`rl-${index}-target`, "Redline object", entry.targetObjectId, next => setItem({ targetObjectId: next }))}
+          </div>
+          <div className="industry-fields">
+            {textField(`rl-${index}-fx`, "Redline from x", entry.fromX, next => setItem({ fromX: next }))}
+            {textField(`rl-${index}-fy`, "Redline from y", entry.fromY, next => setItem({ fromY: next }))}
+            {textField(`rl-${index}-tx`, "Redline to x", entry.toX, next => setItem({ toX: next }))}
+            {textField(`rl-${index}-ty`, "Redline to y", entry.toY, next => setItem({ toY: next }))}
+          </div>
+          <div className="industry-fields">
+            {textField(`rl-${index}-by`, "Redline captured by", entry.capturedBy, next => setItem({ capturedBy: next }))}
+            {textField(`rl-${index}-at`, "Redline captured at", entry.capturedAt, next => setItem({ capturedAt: next }))}
+            {textField(`rl-${index}-note`, "Redline note (optional)", entry.note, next => setItem({ note: next }))}
+          </div>
+          <button type="button" onClick={() => change({ ...value, asBuiltRedlines: value.asBuiltRedlines.filter((_, i) => i !== index) })}>Remove redline {index + 1}</button>
+        </fieldset>;
+      })}
+      <div className="industry-actions"><button type="button" disabled={value.asBuiltRedlines.length >= 20000} onClick={() => change({ ...value, asBuiltRedlines: [...value.asBuiltRedlines, createEmptyConstructionAsBuiltRedline()] })}>Add redline</button></div>
     </fieldset>
 
     <div className="industry-actions"><button type="submit" disabled={disabled}>Calculate construction draft</button></div>

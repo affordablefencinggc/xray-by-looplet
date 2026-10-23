@@ -192,6 +192,39 @@ async function runOne(spec) {
   check("hold-blocks-later-work-and-times-compared-as-moments", { summary: "3 steps, 1 hold, blocked at H1", release: "10:00+10:00 is 00:00 UTC, before the 05:00 UTC completion", later: "S2 done past the hold" });
   await shot("03c-inspection-result.png", "the inspection test plan: blocked at hold H1, a release dated before the completion across time zones, and later work done past the hold, each in a sentence", form.locator('[data-construction-section="inspection-test-plan"]'));
 
+  // 2d. As-built redlines: S-101 is at revision B with wall-1, wall-2 and door-1. R1 moves wall-1 (clean). R2 also moves wall-1
+  //     (conflicts with R1). R3 marks up revision A (superseded). R4 changes wall-9, which is not in the drawing.
+  const abDrawing = await addRow("Add as-built drawing", "As-built drawing 1");
+  await fill(abDrawing.getByLabel("As-built drawing", { exact: true }), "S-101");
+  await fill(abDrawing.getByLabel("As-built drawing revision", { exact: true }), "B");
+  await fill(abDrawing.getByLabel("As-built drawing objects", { exact: true }), "wall-1, wall-2, door-1");
+  const addRedline = async (index, id, revision, change, object, from, to) => {
+    const row = await addRow("Add redline", `Redline ${index}`);
+    await fill(row.getByLabel("Redline", { exact: true }), id);
+    await fill(row.getByLabel("Redline drawing", { exact: true }), "S-101");
+    await fill(row.getByLabel("Redline drawing revision", { exact: true }), revision);
+    await row.getByLabel("Redline change", { exact: true }).selectOption(change);
+    if (object) await fill(row.getByLabel("Redline object", { exact: true }), object);
+    if (from) { await fill(row.getByLabel("Redline from x", { exact: true }), from[0]); await fill(row.getByLabel("Redline from y", { exact: true }), from[1]); }
+    if (to) { await fill(row.getByLabel("Redline to x", { exact: true }), to[0]); await fill(row.getByLabel("Redline to y", { exact: true }), to[1]); }
+    await fill(row.getByLabel("Redline captured by", { exact: true }), "Foreman");
+    await fill(row.getByLabel("Redline captured at", { exact: true }), "2026-10-20T09:00:00+10:00");
+  };
+  await addRedline(1, "R1", "B", "move", "wall-1", ["0", "0"], ["1.5", "-2"]);
+  await addRedline(2, "R2", "B", "move", "wall-1", ["0", "0"], ["9", "9"]);
+  await addRedline(3, "R3", "A", "remove", "door-1", null, null);
+  await addRedline(4, "R4", "B", "move", "wall-9", ["0", "0"], ["1", "1"]);
+  await calculate();
+  await form.locator("[data-construction-result]").waitFor();
+  const ab = await sectionText("as-built-markup");
+  assert.match(ab, /4 redlines, 2 linked to a current drawing and object\./, `as-built counts in: ${ab}`);
+  assert.match(ab, /Redline R3 marks up drawing S-101 revision A, but the current revision is B\. It is not linked\./, `superseded in: ${ab}`);
+  assert.match(ab, /Redline R4 changes object wall-9, which is not in that drawing\. It is not linked\./, `target missing in: ${ab}`);
+  assert.match(ab, /Redlines R1, R2 all change object wall-1\. They are reported, not merged\./, `conflict in: ${ab}`);
+  assert.ok(!/superseded-revision|target-not-in-drawing|conflicting-redlines|\{|undefined/.test(ab), "no raw issue kind or JSON in the as-built result");
+  check("redline-findings-in-words", { counts: "4 redlines, 2 linked", r3: "revision A against current B", r4: "wall-9 not in the drawing", conflict: "R1 and R2 both change wall-1, reported not merged" });
+  await shot("03d-as-built-result.png", "as-built redlines: counts, a redline on a superseded revision, one naming an object that is not in the drawing, and two conflicting redlines, each in a sentence", form.locator('[data-construction-section="as-built-markup"]'));
+
   // 3. Editing any input removes the result at once.
   await fill(rfi1.getByLabel("RFI subject", { exact: true }), "Slab edge detail 2");
   assert.equal(await form.locator("[data-construction-result]").count(), 0, "the result must disappear when an input changes");
@@ -235,7 +268,10 @@ async function runOne(spec) {
   assert.equal(await form.getByLabel("People who may release a hold", { exact: true }).inputValue(), "Engineer");
   assert.equal(await section("Step 2").getByLabel("Step released at", { exact: true }).inputValue(), "2026-10-20T10:00:00+10:00");
   assert.equal(await section("Step 3").getByLabel("Step type", { exact: true }).inputValue(), "witness");
-  check("draft-survives-reload", { restored: "as-of dates, current drawing, both RFIs with their status and response, the submittal with its route, submissions and reviews, the inspection plan with its releasers and steps" });
+  assert.equal(await section("As-built drawing 1").getByLabel("As-built drawing objects", { exact: true }).inputValue(), "wall-1, wall-2, door-1");
+  assert.equal(await section("Redline 1").getByLabel("Redline to y", { exact: true }).inputValue(), "-2");
+  assert.equal(await section("Redline 3").getByLabel("Redline change", { exact: true }).inputValue(), "remove");
+  check("draft-survives-reload", { restored: "as-of dates, current drawing, both RFIs with their status and response, the submittal with its route, submissions and reviews, the inspection plan with its releasers and steps, the as-built drawing and redlines" });
   await shot("05-after-reload.png", "the same worksheet after a reload", form);
   await context.close();
 }

@@ -1,5 +1,6 @@
 import { z, ZodError } from "zod";
 import { checkRfiRegister } from "./rfiRegister.ts";
+import { checkAsBuiltMarkup } from "./asBuiltMarkup.ts";
 import { checkInspectionTestPlan } from "./inspectionTestPlan.ts";
 import { checkSubmittalRegister } from "./submittalRegister.ts";
 
@@ -33,6 +34,12 @@ const itpStepForm = z.object({
   completedAt: text, completedBy: text, releasedBy: text, releasedAt: text,
 }).strict();
 
+const asBuiltSourceForm = z.object({ drawingId: text, revision: text, objectIds: text }).strict();
+const asBuiltRedlineForm = z.object({
+  redlineId: text, drawingId: text, revision: text, change: z.enum(["add", "remove", "move"]), targetObjectId: text,
+  fromX: text, fromY: text, toX: text, toY: text, capturedBy: text, capturedAt: text, note: text,
+}).strict();
+
 export const constructionFormSchema = z.object({
   asOf: text,
   currentRevisions: z.array(drawingForm).max(2000),
@@ -42,6 +49,8 @@ export const constructionFormSchema = z.object({
   submittals: z.array(submittalForm).max(2000).default([]),
   submissions: z.array(submissionForm).max(10000).default([]),
   reviews: z.array(reviewForm).max(50000).default([]),
+  asBuiltSources: z.array(asBuiltSourceForm).max(2000).default([]),
+  asBuiltRedlines: z.array(asBuiltRedlineForm).max(20000).default([]),
   itpPlanId: text.default(""),
   itpReleasers: text.default(""),
   itpSteps: z.array(itpStepForm).max(5000).default([]),
@@ -61,6 +70,10 @@ export const createEmptyConstructionSubmittal = (): ConstructionForm["submittals
 export const createEmptyConstructionSubmission = (): ConstructionForm["submissions"][number] => ({ submittalId: "", revisionNumber: "", submittedOn: "", fileSha256: "" });
 export const createEmptyConstructionReview = (): ConstructionForm["reviews"][number] => ({ submittalId: "", revisionNumber: "", reviewer: "", reviewedOn: "", outcome: "approved" });
 export const createEmptyConstructionItpStep = (): ConstructionForm["itpSteps"][number] => ({ stepId: "", description: "", kind: "surveillance", completedAt: "", completedBy: "", releasedBy: "", releasedAt: "" });
+export const createEmptyConstructionAsBuiltSource = (): ConstructionForm["asBuiltSources"][number] => ({ drawingId: "", revision: "", objectIds: "" });
+export const createEmptyConstructionAsBuiltRedline = (): ConstructionForm["asBuiltRedlines"][number] => ({
+  redlineId: "", drawingId: "", revision: "", change: "add", targetObjectId: "", fromX: "", fromY: "", toX: "", toY: "", capturedBy: "", capturedAt: "", note: "",
+});
 export const createEmptyConstructionForm = (): ConstructionForm => ({
   asOf: "",
   currentRevisions: [],
@@ -69,6 +82,8 @@ export const createEmptyConstructionForm = (): ConstructionForm => ({
   submittals: [],
   submissions: [],
   reviews: [],
+  asBuiltSources: [],
+  asBuiltRedlines: [],
   itpPlanId: "",
   itpReleasers: "",
   itpSteps: [],
@@ -101,6 +116,16 @@ function timestampFrom(value: string, label: string): string {
   return trimmed;
 }
 
+/** A position coordinate as typed: any decimal including zero and negative. */
+function pointCoordinateFrom(value: string, label: string): number {
+  const trimmed = value.trim();
+  if (trimmed === "") throw Error(`${label}: enter the value.`);
+  if (!/^-?(?:\d+(?:\.\d*)?|\.\d+)$/.test(trimmed)) throw Error(`${label}: enter an explicit decimal value.`);
+  const number = Number(trimmed);
+  if (!Number.isFinite(number)) throw Error(`${label}: value is outside the supported numeric range.`);
+  return number;
+}
+
 /** A revision number as typed: a whole number from zero (zero is the first submission). */
 function revisionFrom(value: string, label: string): number {
   const trimmed = value.trim();
@@ -118,6 +143,7 @@ export type ConstructionFormResult = {
   rfiRegister: ReturnType<typeof checkRfiRegister> | null;
   submittalRegister: ReturnType<typeof checkSubmittalRegister> | null;
   inspectionTestPlan: ReturnType<typeof checkInspectionTestPlan> | null;
+  asBuiltMarkup: ReturnType<typeof checkAsBuiltMarkup> | null;
 };
 
 /** Run every check the user has entered inputs for. A worksheet with nothing entered reports nothing rather
@@ -246,7 +272,45 @@ export function calculateConstructionForm(form: unknown): ConstructionFormResult
       }),
     });
   };
-  return { rfiRegister: rfiRegister(), submittalRegister: submittalRegister(), inspectionTestPlan: inspectionTestPlan() };
+  const asBuiltSourceRows = parsed.asBuiltSources.filter((entry) => !rowIsBlank([entry.drawingId, entry.revision, entry.objectIds]));
+  const asBuiltRedlineRows = parsed.asBuiltRedlines.filter((entry) => !rowIsBlank([entry.redlineId, entry.drawingId, entry.revision, entry.targetObjectId, entry.fromX, entry.fromY, entry.toX, entry.toY, entry.capturedBy, entry.capturedAt, entry.note]));
+  const asBuiltMarkup = (): ReturnType<typeof checkAsBuiltMarkup> | null => {
+    if (asBuiltSourceRows.length === 0 && asBuiltRedlineRows.length === 0) return null;
+    if (asBuiltSourceRows.length === 0) throw Error("As-built markup: enter at least one drawing before listing redlines.");
+    const drawingIds = asBuiltSourceRows.map((entry, index) => requiredText(entry.drawingId, `As-built drawing ${index + 1} id`));
+    drawingIds.forEach((id, index) => { if (drawingIds.indexOf(id) !== index) throw Error(`As-built drawing ${index + 1}: ${id} is listed more than once.`); });
+    return checkAsBuiltMarkup({
+      sources: asBuiltSourceRows.map((entry, index) => ({
+        drawingId: drawingIds[index],
+        revision: requiredText(entry.revision, `As-built drawing ${index + 1} revision`),
+        objectIds: entry.objectIds.split(",").map((id) => id.trim()).filter((id) => id !== ""),
+      })),
+      redlines: asBuiltRedlineRows.map((entry, index) => {
+        const label = `Redline ${index + 1}`;
+        const target = entry.targetObjectId.trim();
+        const hasFrom = entry.fromX.trim() !== "" || entry.fromY.trim() !== "";
+        const hasTo = entry.toX.trim() !== "" || entry.toY.trim() !== "";
+        if (entry.change !== "add" && target === "") throw Error(`${label}: a move or remove redline must name the object it changes.`);
+        if (entry.change === "add" && target !== "") throw Error(`${label}: an add redline creates a new object and cannot name an existing one.`);
+        if (entry.change === "add" && !hasTo) throw Error(`${label} position: an add redline needs a position (the to x and y).`);
+        if (entry.change === "move" && (!hasFrom || !hasTo)) throw Error(`${label}: a move redline needs both a from and a to position.`);
+        if (entry.change === "remove" && (hasFrom || hasTo)) throw Error(`${label}: a remove redline carries no positions. Clear them.`);
+        const note = entry.note.trim();
+        return {
+          redlineId: requiredText(entry.redlineId, `${label} id`),
+          source: { drawingId: requiredText(entry.drawingId, `${label} drawing`), revision: requiredText(entry.revision, `${label} drawing revision`) },
+          change: entry.change,
+          ...(target === "" ? {} : { targetObjectId: target }),
+          ...(!hasFrom ? {} : { from: { x: pointCoordinateFrom(entry.fromX, `${label} from x`), y: pointCoordinateFrom(entry.fromY, `${label} from y`) } }),
+          ...(!hasTo ? {} : { to: { x: pointCoordinateFrom(entry.toX, `${label} to x`), y: pointCoordinateFrom(entry.toY, `${label} to y`) } }),
+          capturedBy: requiredText(entry.capturedBy, `${label} captured by`),
+          capturedAt: timestampFrom(entry.capturedAt, `${label} capture time`),
+          ...(note === "" ? {} : { note }),
+        };
+      }),
+    });
+  };
+  return { rfiRegister: rfiRegister(), submittalRegister: submittalRegister(), inspectionTestPlan: inspectionTestPlan(), asBuiltMarkup: asBuiltMarkup() };
 }
 
 /** The same calculation for a screen: never throws, and turns a schema refusal into one plain sentence. */

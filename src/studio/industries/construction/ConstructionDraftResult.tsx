@@ -42,6 +42,13 @@ export function ConstructionDraftResult({ result }: { result: ConstructionFormRe
       <p className="industry-note">A release is a record you typed, not a verified inspection. Names are matched exactly as typed and times are compared as moments, whatever time zone each is written in.</p>
     </div>}
 
-    {!result.rfiRegister && !result.submittalRegister && !result.inspectionTestPlan && <p className="industry-note">Nothing entered yet. Fill in a row above and press Calculate construction draft.</p>}
+    {result.asBuiltMarkup && <div data-construction-section="as-built-markup">
+      <h3>As-built redlines</h3>
+      <p>{result.asBuiltMarkup.redlineCount} redlines, {result.asBuiltMarkup.linkedRedlineCount} linked to a current drawing and object.</p>
+      {issueList(result.asBuiltMarkup.issues)}
+      <p className="industry-note">A redline is a proposed change, not an approved drawing change. It links to an exact drawing revision and never edits the drawing. Drawing revisions and object names are matched exactly as typed.</p>
+    </div>}
+
+    {!result.rfiRegister && !result.submittalRegister && !result.inspectionTestPlan && !result.asBuiltMarkup && <p className="industry-note">Nothing entered yet. Fill in a row above and press Calculate construction draft.</p>}
   </section>;
 }

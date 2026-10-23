@@ -11,8 +11,10 @@ export function constructionIssueSentence(issue: Issue): string {
     case "duplicate-rfi-id":
       return `RFI ${num(issue.rfiId)} is listed more than once. Only the first entry is counted.`;
     case "unknown-drawing":
+      if (issue.redlineId !== undefined) return `Redline ${num(issue.redlineId)} marks up drawing ${num(issue.drawingId)}, which is not in the list of drawings. It is not linked.`;
       return `RFI ${num(issue.rfiId)} is about drawing ${num(issue.drawingId)}, which is not in the list of current drawings.`;
     case "superseded-revision":
+      if (issue.redlineId !== undefined) return `Redline ${num(issue.redlineId)} marks up drawing ${num(issue.drawingId)} revision ${num(issue.markedRevision)}, but the current revision is ${num(issue.currentRevision)}. It is not linked.`;
       return `RFI ${num(issue.rfiId)} was asked on drawing ${num(issue.drawingId)} revision ${num(issue.askedRevision)}, but the current revision is ${num(issue.currentRevision)}.`;
     case "answered-before-raised":
       return `RFI ${num(issue.rfiId)} is dated as answered before it was raised.`;
@@ -49,6 +51,12 @@ export function constructionIssueSentence(issue: Issue): string {
       return `Hold point ${num(issue.stepId)} has a release recorded but no completion time. The hold stays in force.`;
     case "step-completed-before-previous-hold-release":
       return `Step ${num(issue.stepId)} was completed before hold point ${num(issue.holdStepId)} was released.`;
+    case "duplicate-redline-id":
+      return `Redline ${num(issue.redlineId)} is listed more than once. Only the first entry is counted.`;
+    case "target-not-in-drawing":
+      return `Redline ${num(issue.redlineId)} changes object ${num(issue.targetObjectId)}, which is not in that drawing. It is not linked.`;
+    case "conflicting-redlines":
+      return `Redlines ${Array.isArray(issue.redlineIds) ? issue.redlineIds.join(", ") : num(issue.redlineIds)} all change object ${num(issue.targetObjectId)}. They are reported, not merged.`;
     default: {
       const { kind, ...rest } = issue;
       const details = Object.entries(rest).map(([key, value]) => `${key}: ${String(value)}`).join(", ");
