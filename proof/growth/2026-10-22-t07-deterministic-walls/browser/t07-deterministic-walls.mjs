@@ -62,7 +62,7 @@ async function runOne(spec) {
   const lineCount = await section.locator("details > ul > li").count();
   assert.ok(hostCount >= stored.walls.length, `elements listed ${hostCount} for ${stored.walls.length} walls`);
   assert.ok(lineCount >= expectedLines, `lines ${lineCount} for at least ${expectedLines} physical layers, slabs and roofs`);
-  const status = await section.locator("p[role=status]").innerText();
+  const status = await section.locator("p[role=status]").filter({ hasText: /material lines/ }).innerText();
   assert.equal(num(status, /(\d+) elements/, "elements"), hostCount);
   assert.equal(num(status, /(\d+) material lines/, "lines"), lineCount);
   const assumptionLists = await section.locator('ul[aria-label="Assumptions"]').count();
@@ -113,7 +113,7 @@ async function runOne(spec) {
   const volume = num(text, /Volume ([\d.]+) m³/, "volume"), weight = num(text, /weight ([\d.]+) kg/, "weight");
   near(order, net * 1.05, 0.002, "order area is net plus the 5% waste");
   near(weight, volume * 1800, 0.0005 * 1800 + 0.05, "weight is volume times the declared density");
-  const statusAfter = await section.locator("p[role=status]").innerText();
+  const statusAfter = await section.locator("p[role=status]").filter({ hasText: /material lines/ }).innerText();
   const unresolvedAfter = num(statusAfter, /(\d+) unresolved/, "unresolved after");
   assert.equal(unresolvedAfter, unresolvedBefore - 2, "the weight and unpriced notes for that one line are cleared");
   await shot("02-breakdown-after-declaring.png", "The same layer after declaring density, waste, supplier, revision and rate: nothing unresolved, arithmetic consistent", section);
