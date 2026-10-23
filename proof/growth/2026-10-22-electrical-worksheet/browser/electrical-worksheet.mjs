@@ -251,6 +251,35 @@ async function runOne(spec) {
   await addSegment(1, "R1", "S1", "12.4");
   await addSegment(2, "R1", "S2", "3.1");
   await addSegment(3, "R2", "S1", "5");
+  // 11. Circuit identity: L1 and L2 on DB-1. Drawing E-01 puts L2 on DB-2 (mismatch); schedule S-01 mentions L1 and an unlisted L9,
+  //     so L2 is on no schedule.
+  const addListed = async (index, id) => {
+    const circuit = await addRow("Add listed circuit", `Listed circuit ${index}`);
+    await fill(circuit.getByLabel("Listed circuit", { exact: true }), id);
+    await fill(circuit.getByLabel("Listed circuit board", { exact: true }), "DB-1");
+    await fill(circuit.getByLabel("Listed circuit description", { exact: true }), "QA synthetic circuit");
+    await fill(circuit.getByLabel("Listed circuit source reference", { exact: true }), "QA synthetic circuit list");
+  };
+  await addListed(1, "L1");
+  await addListed(2, "L2");
+  const addDocument = async (index, kind, id) => {
+    const document = await addRow("Add drawing or schedule", `Drawing or schedule ${index}`);
+    await document.getByLabel("Document type", { exact: true }).selectOption(kind);
+    await fill(document.getByLabel("Document", { exact: true }), id);
+    await fill(document.getByLabel("Document revision", { exact: true }), "A");
+  };
+  await addDocument(1, "drawing", "E-01");
+  await addDocument(2, "schedule", "S-01");
+  const addMention = async (index, doc, circuit, board) => {
+    const mention = await addRow("Add mention", `Mention ${index}`);
+    await fill(mention.getByLabel("Mention document", { exact: true }), doc);
+    await fill(mention.getByLabel("Mention circuit", { exact: true }), circuit);
+    await fill(mention.getByLabel("Mention board", { exact: true }), board);
+  };
+  await addMention(1, "E-01", "L1", "DB-1");
+  await addMention(2, "E-01", "L2", "DB-2");
+  await addMention(3, "S-01", "L1", "DB-1");
+  await addMention(4, "S-01", "L9", "DB-1");
   await shot("02-filled-worksheet.png", "the first voltage drop run with its values and source references entered, not yet calculated", run1);
 
   await calculate();
@@ -316,6 +345,14 @@ async function runOne(spec) {
   assert.ok(!/\{|undefined|NaN/.test(ct), "no raw JSON or undefined in the containment result");
   check("containment-series-lengths-round-up", { r1: "15.5 m + 2 m allowance = 17.5 m", c1: "17.5 + 5 = 22.5 m, order 23 m", c2: "17.5 m, order 18 m" });
   await shot("03h-containment.png", "containment routes: segment and allowance totals, a circuit in series over two routes, order length rounded up", form.locator("[data-electrical-section=\"containment\"]"));
+  const ci = await sectionText("circuit-identity");
+  assert.match(ci, /2 circuits in the list\. The drawings, schedules and circuit list do not all agree\./, `identity summary in: ${ci}`);
+  assert.match(ci, /E-01 puts circuit L2 on board DB-2, but the circuit list puts it on board DB-1\./, `mismatch sentence in: ${ci}`);
+  assert.match(ci, /S-01 mentions circuit L9, which is not in the circuit list\./, `unknown sentence in: ${ci}`);
+  assert.match(ci, /Circuit L2 does not appear on any schedule\./, `no-schedule sentence in: ${ci}`);
+  assert.ok(!/board-mismatch|unknown-circuit|not-on-any|\{|undefined/.test(ci), "no raw issue kind or JSON in the identity result");
+  check("circuit-identity-disagreements-in-words", { mismatch: "E-01 shows L2 on DB-2, list says DB-1", unknown: "S-01 mentions L9", missing: "L2 on no schedule" });
+  await shot("03k-identity.png", "circuit identity: a board mismatch, an unlisted circuit and a circuit on no schedule, each in a sentence", form.locator("[data-electrical-section=\"circuit-identity\"]"));
   await shot("03g-energy.png", "solar, battery and charging: a string over the inverter voltage limit, usable battery energy, and charger load above the supply", form.locator("[data-electrical-section=\"energy-system\"]"));
   await shot("03f-handover.png","test records: the handover is not complete, with each reason in a sentence", form.locator("[data-electrical-section=\"test-handover\"]"));
   await shot("03e-earthing.png","earthing: a conductor below the minimum, an electrode above its limit, and bond names that do not match, in sentences", form.locator("[data-electrical-section=\"earthing\"]"));
@@ -392,6 +429,9 @@ async function runOne(spec) {
   assert.equal(await form.getByLabel("Share of charger rating running at once (0 to 1, optional)", { exact: true }).inputValue(), "0.5");
   assert.equal(await section("Route 1").getByLabel("Route circuits", { exact: true }).inputValue(), "C1, C2");
   assert.equal(await section("Segment 2").getByLabel("Segment length (m)", { exact: true }).inputValue(), "3.1");
+  assert.equal(await section("Listed circuit 2").getByLabel("Listed circuit", { exact: true }).inputValue(), "L2");
+  assert.equal(await section("Drawing or schedule 2").getByLabel("Document type", { exact: true }).inputValue(), "schedule");
+  assert.equal(await section("Mention 4").getByLabel("Mention circuit", { exact: true }).inputValue(), "L9");
   check("draft-survives-reload", { restored: "circuits, route lengths, the blank diversity factor, ways, the fixture type, the room with a blank utilisation factor" });
   await shot("05-after-reload.png", "the same worksheet after a reload", form);
   await context.close();

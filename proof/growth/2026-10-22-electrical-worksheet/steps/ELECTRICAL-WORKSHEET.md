@@ -63,3 +63,12 @@ No new inputs: the load schedule already says which board owns each circuit, and
 - Tests: electrical 139 of 139 (two new form tests, one new issue-text test); full suite 0 failures; `tsc` clean.
 - Break-on-purpose: four breaks (runs with no loads, runs with no ways, never runs, registry reads the wrong field) each turned a test red.
 - Chrome: with C1 and C2 on DB-1 in both records the section says they agree; changing way 2 to board DB-9 gives "Circuit C2 belongs to board DB-1 in the load schedule, but way 1 on board DB-9 is given to it."; changing it to circuit C7 gives the unknown-circuit and no-way sentences; both changes are restored before the later steps. 16 checks and 14 captures per viewport; 03i and 03j inspected.
+
+## Addition: circuit identity section (24 Oct 2026)
+
+Listed circuits (id, board, description, source reference), drawings and schedules (type, id, revision), and the circuits each mentions with the board it shows them on. Names are matched exactly as typed, so C1 and c1 are different circuits and are reported, not merged. Reports in sentences: a document putting a circuit on another board than the list, a mention of a circuit not in the list, a repeated mention, and a circuit on no drawing or no schedule. Duplicate document ids, a mention naming an unknown document, and missing fields are refused in a sentence.
+
+- Tests: electrical 144 of 144 (four new form tests, one new issue-text test); full suite 0 failures; `tsc` clean. The `duplicate-circuit-id` kind is shared by three engines and keeps its one existing sentence.
+- Break-on-purpose: eight breaks (need a circuit, duplicate document, mention needs a document, circuit source reference, drawings and schedules swapped, blank circuit rows, blank document rows, older-draft default) each turned a test red.
+- Chrome: L1 and L2 listed on DB-1; E-01 puts L2 on DB-2, S-01 mentions an unlisted L9, so L2 is on no schedule; three sentences shown; survives reload. 17 checks and 15 captures per viewport; 03k inspected.
+- With this, every electrical engine under `src/studio/industries/electrical` is reachable from the worksheet.

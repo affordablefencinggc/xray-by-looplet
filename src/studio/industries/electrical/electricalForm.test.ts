@@ -5,6 +5,9 @@ import {
   createEmptyElectricalAssignment,
   createEmptyElectricalBoard,
   createEmptyElectricalContainmentRoute,
+  createEmptyElectricalIdentityCircuit,
+  createEmptyElectricalIdentityDocument,
+  createEmptyElectricalIdentityReference,
   createEmptyElectricalContainmentSegment,
   createEmptyElectricalFixtureType,
   createEmptyElectricalRoom,
@@ -30,7 +33,7 @@ const form = (over: Partial<ElectricalForm> = {}): ElectricalForm => ({ ...creat
 
 test("an empty worksheet reports nothing at all, not a zero", () => {
   const result = calculateElectricalForm(createEmptyElectricalForm());
-  assert.deepEqual(result, { voltageDrop: null, loadSchedule: null, boardSchedule: null, lighting: null, protection: null, earthing: null, testHandover: null, energySystem: null, containment: null, circuitBoardJoin: null });
+  assert.deepEqual(result, { voltageDrop: null, loadSchedule: null, boardSchedule: null, lighting: null, protection: null, earthing: null, testHandover: null, energySystem: null, containment: null, circuitBoardJoin: null, circuitIdentity: null });
 });
 
 test("a blank row is skipped, a half-filled row is an error naming the row and the field", () => {
@@ -40,7 +43,7 @@ test("a blank row is skipped, a half-filled row is an error naming the row and t
 
 test("blank load, board and way rows are skipped in every section, not reported", () => {
   const blank = form({ loads: [createEmptyElectricalLoad()], boards: [createEmptyElectricalBoard()], assignments: [createEmptyElectricalAssignment()] });
-  assert.deepEqual(calculateElectricalForm(blank), { voltageDrop: null, loadSchedule: null, boardSchedule: null, lighting: null, protection: null, earthing: null, testHandover: null, energySystem: null, containment: null, circuitBoardJoin: null });
+  assert.deepEqual(calculateElectricalForm(blank), { voltageDrop: null, loadSchedule: null, boardSchedule: null, lighting: null, protection: null, earthing: null, testHandover: null, energySystem: null, containment: null, circuitBoardJoin: null, circuitIdentity: null });
   // A row with anything in it is no longer blank, so it is validated.
   assert.throws(() => calculateElectricalForm(form({ loads: [{ ...createEmptyElectricalLoad(), circuitId: "C1" }] })), /Load 1 board: enter the identifier./);
   assert.throws(() => calculateElectricalForm(form({ boards: [{ ...createEmptyElectricalBoard(), boardId: "DB-1" }] })), /Board 1 total ways:/);
@@ -182,7 +185,7 @@ test("a draft saved before the lighting sections existed still opens, with those
   const parsed = electricalFormSchema.parse(old);
   assert.deepEqual(parsed.fixtureTypes, []);
   assert.deepEqual(parsed.rooms, []);
-  assert.deepEqual(calculateElectricalForm(old), { voltageDrop: null, loadSchedule: null, boardSchedule: null, lighting: null, protection: null, earthing: null, testHandover: null, energySystem: null, containment: null, circuitBoardJoin: null });
+  assert.deepEqual(calculateElectricalForm(old), { voltageDrop: null, loadSchedule: null, boardSchedule: null, lighting: null, protection: null, earthing: null, testHandover: null, energySystem: null, containment: null, circuitBoardJoin: null, circuitIdentity: null });
 });
 
 const protCircuit = (over = {}) => ({
@@ -330,4 +333,45 @@ test("the load schedule and the board ways are compared with no extra input", ()
 test("the join runs only when there are both loads and ways", () => {
   assert.equal(calculateElectricalForm(form({ loads: [jload("C1", "DB-1")] })).circuitBoardJoin, null);
   assert.equal(calculateElectricalForm(form({ boards: [jboard], assignments: [jway("DB-1", "C1", "1")] })).circuitBoardJoin, null);
+});
+
+const icircuit = (circuitId: string, boardId = "DB-1", over = {}) => ({ ...createEmptyElectricalIdentityCircuit(), circuitId, boardId, description: "Synthetic circuit", sourceReference: "Synthetic circuit list", ...over });
+const idoc = (documentId: string, kind: "drawing" | "schedule" = "drawing", over = {}) => ({ ...createEmptyElectricalIdentityDocument(), kind, documentId, revision: "A", ...over });
+const iref = (documentId: string, circuitId: string, boardId = "DB-1") => ({ ...createEmptyElectricalIdentityReference(), documentId, circuitId, boardId });
+const iform = (over: Partial<ElectricalForm> = {}) => form({ identityCircuits: [icircuit("C1"), icircuit("C2")], identityDocuments: [idoc("E-01"), idoc("S-01", "schedule")], identityReferences: [iref("E-01", "C1"), iref("E-01", "C2"), iref("S-01", "C1"), iref("S-01", "C2")], ...over });
+
+test("circuit identity agrees when every drawing and schedule names the same circuits on the same boards", () => {
+  const result = calculateElectricalForm(iform());
+  assert.equal(result.circuitIdentity!.circuitCount, 2);
+  assert.equal(result.circuitIdentity!.consistent, true);
+});
+
+test("circuit identity reports a mismatch, an unknown circuit, a repeat and a circuit on no drawing or schedule", () => {
+  const result = calculateElectricalForm(iform({ identityReferences: [iref("E-01", "C1", "DB-2"), iref("E-01", "C9"), iref("E-01", "C1", "DB-2"), iref("S-01", "c1")] }));
+  const kinds: string[] = result.circuitIdentity!.issues.map((issue) => issue.kind);
+  for (const kind of ["board-mismatch", "unknown-circuit", "duplicate-reference", "not-on-any-drawing", "not-on-any-schedule"]) assert.ok(kinds.includes(kind), kind);
+  const caseSensitive = result.circuitIdentity!.issues.filter((issue) => issue.kind === "unknown-circuit");
+  assert.equal(caseSensitive.length, 2);
+});
+
+test("bad identity values are refused in plain words naming the row and field", () => {
+  const cases: Array<[Partial<ElectricalForm>, RegExp]> = [
+    [{ identityCircuits: [] }, /Circuit identity: enter at least one circuit before listing/],
+    [{ identityCircuits: [icircuit("C1", "DB-1", { sourceReference: "" })] }, /Circuit 1: enter the source reference/],
+    [{ identityCircuits: [icircuit("C1", "")] }, /Circuit 1 board: enter the identifier/],
+    [{ identityCircuits: [icircuit("C1", "DB-1", { description: " " })] }, /Circuit 1 description: enter the identifier/],
+    [{ identityDocuments: [idoc("E-01"), idoc("E-01", "schedule")] }, /Document 2: E-01 is listed more than once/],
+    [{ identityDocuments: [idoc("E-01", "drawing", { revision: "" })] }, /Document 1 revision: enter the identifier/],
+    [{ identityReferences: [iref("ZZ", "C1")] }, /Reference 1 document: ZZ is not in the list of drawings and schedules/],
+    [{ identityReferences: [iref("E-01", "")] }, /Reference 1 circuit: enter the identifier/],
+  ];
+  for (const [over, message] of cases) assert.throws(() => calculateElectricalForm(iform(over)), message);
+});
+
+test("blank identity rows are skipped and an older saved draft without them still opens", () => {
+  assert.equal(calculateElectricalForm(form({ identityCircuits: [createEmptyElectricalIdentityCircuit()], identityDocuments: [createEmptyElectricalIdentityDocument()], identityReferences: [createEmptyElectricalIdentityReference()] })).circuitIdentity, null);
+  const { identityCircuits, identityDocuments, identityReferences, ...old } = createEmptyElectricalForm();
+  void identityCircuits; void identityDocuments; void identityReferences;
+  const parsed = electricalFormSchema.parse(old);
+  assert.deepEqual([parsed.identityCircuits, parsed.identityDocuments, parsed.identityReferences], [[], [], []]);
 });

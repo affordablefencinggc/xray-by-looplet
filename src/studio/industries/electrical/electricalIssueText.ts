@@ -15,6 +15,16 @@ export function electricalIssueSentence(issue: Issue): string {
       return `Circuit ${num(issue.circuitId)} belongs to board ${num(issue.registryBoardId)} in the load schedule, but way ${num(issue.wayNumber)} on board ${num(issue.assignedBoardId)} is given to it.`;
     case "circuit-has-no-way":
       return `Circuit ${num(issue.circuitId)} is on board ${num(issue.boardId)} in the load schedule but has no way in the board schedule.`;
+    case "duplicate-reference":
+      return `${num(issue.documentId)} mentions circuit ${num(issue.circuitId)} more than once. Only the first mention is used.`;
+    case "unknown-circuit":
+      return `${num(issue.documentId)} mentions circuit ${num(issue.circuitId)}, which is not in the circuit list.`;
+    case "board-mismatch":
+      return `${num(issue.documentId)} puts circuit ${num(issue.circuitId)} on board ${num(issue.documentBoardId)}, but the circuit list puts it on board ${num(issue.registryBoardId)}.`;
+    case "not-on-any-drawing":
+      return `Circuit ${num(issue.circuitId)} does not appear on any drawing.`;
+    case "not-on-any-schedule":
+      return `Circuit ${num(issue.circuitId)} does not appear on any schedule.`;
     case "duplicate-circuit":
       return `Circuit ${num(issue.circuitId)} is listed more than once. Only the first entry is counted.`;
     case "declared-total-mismatch":

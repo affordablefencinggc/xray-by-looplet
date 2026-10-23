@@ -134,6 +134,13 @@ export function ElectricalDraftResult({ result }: { result: ElectricalFormResult
       <p className="industry-note">This compares the circuits you listed with the ways you gave them. Way numbers and clashes are checked in the board section.</p>
     </div>}
 
-    {!result.voltageDrop && !result.loadSchedule && !result.boardSchedule && !result.lighting && !result.protection && !result.earthing && !result.testHandover && !result.energySystem && !result.containment && !result.circuitBoardJoin && <p className="industry-note">Nothing entered yet. Fill in a row above and press Calculate electrical draft.</p>}
+    {result.circuitIdentity && <div data-electrical-section="circuit-identity">
+      <h3>Circuit identity across drawings and schedules</h3>
+      <p>{result.circuitIdentity.circuitCount} circuits in the list. {result.circuitIdentity.consistent ? "Every drawing and schedule agrees with the list." : "The drawings, schedules and circuit list do not all agree."}</p>
+      {issueList(result.circuitIdentity.issues)}
+      <p className="industry-note">Circuit names are matched exactly as typed, so C1 and c1 are different circuits and are reported, not merged. This finds disagreement between your records; it cannot say a circuit is correct.</p>
+    </div>}
+
+    {!result.voltageDrop && !result.loadSchedule && !result.boardSchedule && !result.lighting && !result.protection && !result.earthing && !result.testHandover && !result.energySystem && !result.containment && !result.circuitBoardJoin && !result.circuitIdentity && <p className="industry-note">Nothing entered yet. Fill in a row above and press Calculate electrical draft.</p>}
   </section>;
 }

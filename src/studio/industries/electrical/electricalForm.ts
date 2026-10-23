@@ -3,6 +3,7 @@ import { calculateVoltageDropDraft } from "./voltageDrop.ts";
 import { calculateLoadScheduleDraft } from "./loadSchedule.ts";
 import { checkBoardSchedule } from "./boardSchedule.ts";
 import { joinCircuitsToBoards } from "./circuitBoardJoin.ts";
+import { checkCircuitIdentity } from "./circuitRegistry.ts";
 import { calculateContainmentDraft } from "./containmentRoute.ts";
 import { checkLightingDraft } from "./lightingCheck.ts";
 import { checkProtectionDraft } from "./protectionCheck.ts";
@@ -105,6 +106,9 @@ const batteryForm = z.object({ batteryId: text, nominalCapacityKwh: operandForm,
 const chargerForm = z.object({ chargerId: text, ratedKw: operandForm }).strict();
 const containmentRouteForm = z.object({ routeId: text, circuitIds: text, allowanceM: operandForm }).strict();
 const containmentSegmentForm = z.object({ routeId: text, segmentId: text, lengthM: operandForm }).strict();
+const identityCircuitForm = z.object({ circuitId: text, boardId: text, description: text, sourceReference: text }).strict();
+const identityDocumentForm = z.object({ kind: z.enum(["drawing", "schedule"]), documentId: text, revision: text }).strict();
+const identityReferenceForm = z.object({ documentId: text, circuitId: text, boardId: text }).strict();
 const blankOperand = () => ({ value: "", sourceReference: "" });
 
 // The lighting, protection, earthing, test and energy arrays default to empty so a draft saved before they existed still opens.
@@ -128,6 +132,9 @@ export const electricalFormSchema = z.object({
   energyStrings: z.array(stringForm).max(500).default([]),
   energyBatteries: z.array(batteryForm).max(100).default([]),
   energyChargers: z.array(chargerForm).max(200).default([]),
+  identityCircuits: z.array(identityCircuitForm).max(1000).default([]),
+  identityDocuments: z.array(identityDocumentForm).max(500).default([]),
+  identityReferences: z.array(identityReferenceForm).max(10000).default([]),
   containmentRoutes: z.array(containmentRouteForm).max(500).default([]),
   containmentSegments: z.array(containmentSegmentForm).max(5000).default([]),
   chargerSupplyKw: operandForm.default(blankOperand),
@@ -183,6 +190,9 @@ export const createEmptyElectricalBattery = (): ElectricalBatteryForm => ({ batt
 export const createEmptyElectricalCharger = (): ElectricalChargerForm => ({ chargerId: "", ratedKw: emptyOperand() });
 export const createEmptyElectricalContainmentRoute = (): ElectricalForm["containmentRoutes"][number] => ({ routeId: "", circuitIds: "", allowanceM: emptyOperand() });
 export const createEmptyElectricalContainmentSegment = (): ElectricalForm["containmentSegments"][number] => ({ routeId: "", segmentId: "", lengthM: emptyOperand() });
+export const createEmptyElectricalIdentityCircuit = (): ElectricalForm["identityCircuits"][number] => ({ circuitId: "", boardId: "", description: "", sourceReference: "" });
+export const createEmptyElectricalIdentityDocument = (): ElectricalForm["identityDocuments"][number] => ({ kind: "drawing", documentId: "", revision: "" });
+export const createEmptyElectricalIdentityReference = (): ElectricalForm["identityReferences"][number] => ({ documentId: "", circuitId: "", boardId: "" });
 export const createEmptyElectricalForm = (): ElectricalForm => ({
   voltageRuns: [createEmptyElectricalVoltageRun()],
   loads: [],
@@ -203,6 +213,9 @@ export const createEmptyElectricalForm = (): ElectricalForm => ({
   energyStrings: [],
   energyBatteries: [],
   energyChargers: [],
+  identityCircuits: [],
+  identityDocuments: [],
+  identityReferences: [],
   containmentRoutes: [],
   containmentSegments: [],
   chargerSupplyKw: emptyOperand(),
@@ -343,6 +356,7 @@ export type ElectricalFormResult = {
   energySystem: ReturnType<typeof checkEnergySystemDraft> | null;
   containment: ReturnType<typeof calculateContainmentDraft> | null;
   circuitBoardJoin: ReturnType<typeof joinCircuitsToBoards> | null;
+  circuitIdentity: ReturnType<typeof checkCircuitIdentity> | null;
 };
 
 /** Run every calculation the user has entered inputs for. A section with no entries is not calculated
@@ -390,6 +404,43 @@ export function calculateElectricalForm(form: unknown): ElectricalFormResult {
           ...(allowance === undefined ? {} : { allowanceM: allowance }),
         };
       }),
+    });
+  };
+  const identityCircuitRows = parsed.identityCircuits.filter((entry) => !rowIsBlank([entry.circuitId, entry.boardId, entry.description, entry.sourceReference]));
+  const identityDocumentRows = parsed.identityDocuments.filter((entry) => !rowIsBlank([entry.documentId, entry.revision]));
+  const identityReferenceRows = parsed.identityReferences.filter((entry) => !rowIsBlank([entry.documentId, entry.circuitId, entry.boardId]));
+  const circuitIdentity = (): ReturnType<typeof checkCircuitIdentity> | null => {
+    if (identityCircuitRows.length === 0 && identityDocumentRows.length === 0 && identityReferenceRows.length === 0) return null;
+    if (identityCircuitRows.length === 0) throw Error("Circuit identity: enter at least one circuit before listing drawings, schedules or references.");
+    const documentIds = identityDocumentRows.map((entry, index) => requiredText(entry.documentId, `Document ${index + 1} id`));
+    documentIds.forEach((id, index) => { if (documentIds.indexOf(id) !== index) throw Error(`Document ${index + 1}: ${id} is listed more than once.`); });
+    const documents = identityDocumentRows.map((entry, index) => ({
+      kind: entry.kind,
+      documentId: documentIds[index],
+      revision: requiredText(entry.revision, `Document ${index + 1} revision`),
+      references: identityReferenceRows.filter((reference) => reference.documentId.trim() === documentIds[index]).map((reference) => {
+        const n = identityReferenceRows.indexOf(reference) + 1;
+        return { circuitId: requiredText(reference.circuitId, `Reference ${n} circuit`), boardId: requiredText(reference.boardId, `Reference ${n} board`) };
+      }),
+    }));
+    identityReferenceRows.forEach((reference, index) => {
+      const id = reference.documentId.trim();
+      if (id === "") throw Error(`Reference ${index + 1} document: enter the identifier.`);
+      if (!documentIds.includes(id)) throw Error(`Reference ${index + 1} document: ${id} is not in the list of drawings and schedules.`);
+    });
+    return checkCircuitIdentity({
+      circuits: identityCircuitRows.map((entry, index) => ({
+        id: requiredText(entry.circuitId, `Circuit ${index + 1} id`),
+        boardId: requiredText(entry.boardId, `Circuit ${index + 1} board`),
+        description: requiredText(entry.description, `Circuit ${index + 1} description`),
+        sourceReference: (() => {
+          const reference = entry.sourceReference.trim();
+          if (reference === "") throw Error(`Circuit ${index + 1}: enter the source reference.`);
+          return reference;
+        })(),
+      })),
+      drawings: documents.filter((document) => document.kind === "drawing").map(({ kind, ...rest }) => rest),
+      schedules: documents.filter((document) => document.kind === "schedule").map(({ kind, ...rest }) => rest),
     });
   };
   const testHandover = (): ReturnType<typeof checkTestHandover> | null => {
@@ -571,6 +622,7 @@ export function calculateElectricalForm(form: unknown): ElectricalFormResult {
     testHandover: testHandover(),
     energySystem: energySystem(),
     containment: containment(),
+    circuitIdentity: circuitIdentity(),
     // The load schedule says which board owns each circuit; the board schedule says which ways they sit on. Both are
     // already entered above, so this compares them and asks for nothing new.
     circuitBoardJoin: loads.length === 0 || assignments.length === 0 ? null : joinCircuitsToBoards({

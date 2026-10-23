@@ -5,6 +5,9 @@ import { ElectricalDraftResult } from "./ElectricalDraftResult.tsx";
 import {
   createEmptyElectricalAssignment,
   createEmptyElectricalContainmentRoute,
+  createEmptyElectricalIdentityCircuit,
+  createEmptyElectricalIdentityDocument,
+  createEmptyElectricalIdentityReference,
   createEmptyElectricalContainmentSegment,
   createEmptyElectricalBoard,
   createEmptyElectricalFixtureType,
@@ -285,6 +288,51 @@ export function ElectricalDraftPanel({ value, onChange, disabled }: IndustryDraf
       <div className="industry-actions"><button type="button" disabled={value.energyChargers.length >= 200} onClick={() => change({ ...value, energyChargers: [...value.energyChargers, createEmptyElectricalCharger()] })}>Add EV charger</button></div>
       {operandFields("chg-supply", "Supply available to the chargers (kW, optional)", value.chargerSupplyKw, next => change({ ...value, chargerSupplyKw: next }))}
       {operandFields("chg-simul", "Share of charger rating running at once (0 to 1, optional)", value.chargerSimultaneity, next => change({ ...value, chargerSimultaneity: next }))}
+    </fieldset>
+
+    <fieldset disabled={disabled}>
+      <legend>Circuit identity</legend>
+      <p className="industry-note">List your circuits once, with the board each belongs to. Then list each drawing and schedule with its revision, and the circuits it mentions with the board it shows them on. The check reports any disagreement.</p>
+      {value.identityCircuits.map((entry, index) => {
+        const setCircuit = (patch: Partial<typeof entry>) => change({ ...value, identityCircuits: value.identityCircuits.map((row, i) => i === index ? { ...row, ...patch } : row) });
+        return <fieldset key={index}>
+          <legend>Listed circuit {index + 1}</legend>
+          <div className="industry-fields">
+            {textField(`ic-${index}-id`, "Listed circuit", entry.circuitId, next => setCircuit({ circuitId: next }))}
+            {textField(`ic-${index}-board`, "Listed circuit board", entry.boardId, next => setCircuit({ boardId: next }))}
+            {textField(`ic-${index}-desc`, "Listed circuit description", entry.description, next => setCircuit({ description: next }))}
+            {textField(`ic-${index}-ref`, "Listed circuit source reference", entry.sourceReference, next => setCircuit({ sourceReference: next }))}
+          </div>
+          <button type="button" onClick={() => change({ ...value, identityCircuits: value.identityCircuits.filter((_, i) => i !== index) })}>Remove listed circuit {index + 1}</button>
+        </fieldset>;
+      })}
+      <div className="industry-actions"><button type="button" disabled={value.identityCircuits.length >= 1000} onClick={() => change({ ...value, identityCircuits: [...value.identityCircuits, createEmptyElectricalIdentityCircuit()] })}>Add listed circuit</button></div>
+      {value.identityDocuments.map((entry, index) => {
+        const setDocument = (patch: Partial<typeof entry>) => change({ ...value, identityDocuments: value.identityDocuments.map((row, i) => i === index ? { ...row, ...patch } : row) });
+        return <fieldset key={index}>
+          <legend>Drawing or schedule {index + 1}</legend>
+          <div className="industry-fields">
+            <label htmlFor={`${prefix}-id-${index}-kind`}>Document type<select aria-label="Document type" id={`${prefix}-id-${index}-kind`} value={entry.kind} onChange={event => setDocument({ kind: event.target.value === "schedule" ? "schedule" : "drawing" })}><option value="drawing">Drawing</option><option value="schedule">Schedule</option></select></label>
+            {textField(`id-${index}-doc`, "Document", entry.documentId, next => setDocument({ documentId: next }))}
+            {textField(`id-${index}-rev`, "Document revision", entry.revision, next => setDocument({ revision: next }))}
+          </div>
+          <button type="button" onClick={() => change({ ...value, identityDocuments: value.identityDocuments.filter((_, i) => i !== index) })}>Remove drawing or schedule {index + 1}</button>
+        </fieldset>;
+      })}
+      <div className="industry-actions"><button type="button" disabled={value.identityDocuments.length >= 500} onClick={() => change({ ...value, identityDocuments: [...value.identityDocuments, createEmptyElectricalIdentityDocument()] })}>Add drawing or schedule</button></div>
+      {value.identityReferences.map((entry, index) => {
+        const setReference = (patch: Partial<typeof entry>) => change({ ...value, identityReferences: value.identityReferences.map((row, i) => i === index ? { ...row, ...patch } : row) });
+        return <fieldset key={index}>
+          <legend>Mention {index + 1}</legend>
+          <div className="industry-fields">
+            {textField(`ir-${index}-doc`, "Mention document", entry.documentId, next => setReference({ documentId: next }))}
+            {textField(`ir-${index}-circuit`, "Mention circuit", entry.circuitId, next => setReference({ circuitId: next }))}
+            {textField(`ir-${index}-board`, "Mention board", entry.boardId, next => setReference({ boardId: next }))}
+          </div>
+          <button type="button" onClick={() => change({ ...value, identityReferences: value.identityReferences.filter((_, i) => i !== index) })}>Remove mention {index + 1}</button>
+        </fieldset>;
+      })}
+      <div className="industry-actions"><button type="button" disabled={value.identityReferences.length >= 10000} onClick={() => change({ ...value, identityReferences: [...value.identityReferences, createEmptyElectricalIdentityReference()] })}>Add mention</button></div>
     </fieldset>
 
     <fieldset disabled={disabled}>
