@@ -3,6 +3,7 @@ import type { IndustryDraftPanelProps } from "../draftPanel";
 import { ConstructionDraftResult } from "./ConstructionDraftResult.tsx";
 import {
   createEmptyConstructionDrawing,
+  createEmptyConstructionItpStep,
   createEmptyConstructionReview,
   createEmptyConstructionRfi,
   createEmptyConstructionSubmission,
@@ -117,6 +118,32 @@ export function ConstructionDraftPanel({ value, onChange, disabled }: IndustryDr
         </fieldset>;
       })}
       <div className="industry-actions"><button type="button" disabled={value.reviews.length >= 50000} onClick={() => change({ ...value, reviews: [...value.reviews, createEmptyConstructionReview()] })}>Add review</button></div>
+    </fieldset>
+
+    <fieldset disabled={disabled}>
+      <legend>Inspection test plan</legend>
+      <p className="industry-note">Give the plan, the people allowed to release a hold point (separated by commas), then each step in order. A hold point blocks every later step until it is completed and released by one of those people. Times need their time zone, like 2026-10-20T09:30:00+10:00.</p>
+      {textField("itp-plan", "Inspection plan", value.itpPlanId, next => change({ ...value, itpPlanId: next }))}
+      {textField("itp-releasers", "People who may release a hold", value.itpReleasers, next => change({ ...value, itpReleasers: next }))}
+      {value.itpSteps.map((entry, index) => {
+        const setItem = (patch: Partial<typeof entry>) => change({ ...value, itpSteps: value.itpSteps.map((row, i) => i === index ? { ...row, ...patch } : row) });
+        return <fieldset key={index}>
+          <legend>Step {index + 1}</legend>
+          <div className="industry-fields">
+            {textField(`is-${index}-id`, "Step", entry.stepId, next => setItem({ stepId: next }))}
+            {textField(`is-${index}-desc`, "Step description", entry.description, next => setItem({ description: next }))}
+            <label htmlFor={`${prefix}-is-${index}-kind`}>Step type<select aria-label="Step type" id={`${prefix}-is-${index}-kind`} value={entry.kind} onChange={event => setItem({ kind: event.target.value === "hold" ? "hold" : event.target.value === "witness" ? "witness" : "surveillance" })}><option value="hold">Hold point</option><option value="witness">Witness point</option><option value="surveillance">Surveillance</option></select></label>
+          </div>
+          <div className="industry-fields">
+            {textField(`is-${index}-at`, "Step completed at", entry.completedAt, next => setItem({ completedAt: next }))}
+            {textField(`is-${index}-by`, "Step completed by", entry.completedBy, next => setItem({ completedBy: next }))}
+            {textField(`is-${index}-relby`, "Step released by", entry.releasedBy, next => setItem({ releasedBy: next }))}
+            {textField(`is-${index}-relat`, "Step released at", entry.releasedAt, next => setItem({ releasedAt: next }))}
+          </div>
+          <button type="button" onClick={() => change({ ...value, itpSteps: value.itpSteps.filter((_, i) => i !== index) })}>Remove step {index + 1}</button>
+        </fieldset>;
+      })}
+      <div className="industry-actions"><button type="button" disabled={value.itpSteps.length >= 5000} onClick={() => change({ ...value, itpSteps: [...value.itpSteps, createEmptyConstructionItpStep()] })}>Add step</button></div>
     </fieldset>
 
     <div className="industry-actions"><button type="submit" disabled={disabled}>Calculate construction draft</button></div>

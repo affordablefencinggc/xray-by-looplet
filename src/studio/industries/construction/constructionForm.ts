@@ -1,5 +1,6 @@
 import { z, ZodError } from "zod";
 import { checkRfiRegister } from "./rfiRegister.ts";
+import { checkInspectionTestPlan } from "./inspectionTestPlan.ts";
 import { checkSubmittalRegister } from "./submittalRegister.ts";
 
 const text = z.string().max(2000);
@@ -27,6 +28,11 @@ const reviewForm = z.object({
   outcome: z.enum(["approved", "approved-as-noted", "revise-and-resubmit", "rejected"]),
 }).strict();
 
+const itpStepForm = z.object({
+  stepId: text, description: text, kind: z.enum(["hold", "witness", "surveillance"]),
+  completedAt: text, completedBy: text, releasedBy: text, releasedAt: text,
+}).strict();
+
 export const constructionFormSchema = z.object({
   asOf: text,
   currentRevisions: z.array(drawingForm).max(2000),
@@ -36,6 +42,9 @@ export const constructionFormSchema = z.object({
   submittals: z.array(submittalForm).max(2000).default([]),
   submissions: z.array(submissionForm).max(10000).default([]),
   reviews: z.array(reviewForm).max(50000).default([]),
+  itpPlanId: text.default(""),
+  itpReleasers: text.default(""),
+  itpSteps: z.array(itpStepForm).max(5000).default([]),
   calculated: z.boolean(),
 }).strict();
 
@@ -51,6 +60,7 @@ export const createEmptyConstructionRfi = (): ConstructionRfiForm => ({
 export const createEmptyConstructionSubmittal = (): ConstructionForm["submittals"][number] => ({ submittalId: "", title: "", reviewRoute: "", reviewDueOn: "" });
 export const createEmptyConstructionSubmission = (): ConstructionForm["submissions"][number] => ({ submittalId: "", revisionNumber: "", submittedOn: "", fileSha256: "" });
 export const createEmptyConstructionReview = (): ConstructionForm["reviews"][number] => ({ submittalId: "", revisionNumber: "", reviewer: "", reviewedOn: "", outcome: "approved" });
+export const createEmptyConstructionItpStep = (): ConstructionForm["itpSteps"][number] => ({ stepId: "", description: "", kind: "surveillance", completedAt: "", completedBy: "", releasedBy: "", releasedAt: "" });
 export const createEmptyConstructionForm = (): ConstructionForm => ({
   asOf: "",
   currentRevisions: [],
@@ -59,6 +69,9 @@ export const createEmptyConstructionForm = (): ConstructionForm => ({
   submittals: [],
   submissions: [],
   reviews: [],
+  itpPlanId: "",
+  itpReleasers: "",
+  itpSteps: [],
   calculated: false,
 });
 
@@ -80,6 +93,14 @@ function dateFrom(value: string, label: string): string {
 
 const optionalDateFrom = (value: string, label: string): string | undefined => (value.trim() === "" ? undefined : dateFrom(value, label));
 
+/** A date and time with its time zone, like 2026-10-20T09:30:00+10:00 or 2026-10-20T09:30:00Z. The same check the engine makes. */
+function timestampFrom(value: string, label: string): string {
+  const trimmed = value.trim();
+  if (trimmed === "") throw Error(`${label}: enter the date and time with its time zone, like 2026-10-20T09:30:00+10:00.`);
+  if (!z.string().datetime({ offset: true }).safeParse(trimmed).success) throw Error(`${label}: enter a real date and time with its time zone, like 2026-10-20T09:30:00+10:00.`);
+  return trimmed;
+}
+
 /** A revision number as typed: a whole number from zero (zero is the first submission). */
 function revisionFrom(value: string, label: string): number {
   const trimmed = value.trim();
@@ -96,6 +117,7 @@ function rowIsBlank(fields: readonly string[]): boolean {
 export type ConstructionFormResult = {
   rfiRegister: ReturnType<typeof checkRfiRegister> | null;
   submittalRegister: ReturnType<typeof checkSubmittalRegister> | null;
+  inspectionTestPlan: ReturnType<typeof checkInspectionTestPlan> | null;
 };
 
 /** Run every check the user has entered inputs for. A worksheet with nothing entered reports nothing rather
@@ -199,7 +221,32 @@ export function calculateConstructionForm(form: unknown): ConstructionFormResult
       }),
     });
   };
-  return { rfiRegister: rfiRegister(), submittalRegister: submittalRegister() };
+  const itpRows = parsed.itpSteps.filter((entry) => !rowIsBlank([entry.stepId, entry.description, entry.completedAt, entry.completedBy, entry.releasedBy, entry.releasedAt]));
+  const inspectionTestPlan = (): ReturnType<typeof checkInspectionTestPlan> | null => {
+    if (itpRows.length === 0 && parsed.itpPlanId.trim() === "" && parsed.itpReleasers.trim() === "") return null;
+    if (itpRows.length === 0) throw Error("Inspection test plan: enter at least one step.");
+    const releasers = parsed.itpReleasers.split(",").map((name) => name.trim()).filter((name) => name !== "");
+    if (releasers.length === 0) throw Error("Inspection test plan people who may release a hold: enter at least one name, separated by commas.");
+    return checkInspectionTestPlan({
+      planId: requiredText(parsed.itpPlanId, "Inspection test plan id"),
+      authorisedReleasers: releasers,
+      steps: itpRows.map((entry, index) => {
+        const label = `Step ${index + 1}`;
+        const completed = entry.completedAt.trim() !== "";
+        if (!completed && entry.completedBy.trim() !== "") throw Error(`${label} completion time: enter the date and time with its time zone, like 2026-10-20T09:30:00+10:00.`);
+        const released = entry.releasedBy.trim() !== "" || entry.releasedAt.trim() !== "";
+        if (released && entry.kind !== "hold") throw Error(`${label}: only a hold point can be released. Set the type to hold, or clear the release.`);
+        return {
+          stepId: requiredText(entry.stepId, `${label} id`),
+          description: requiredText(entry.description, `${label} description`),
+          kind: entry.kind,
+          ...(!completed ? {} : { completedAt: timestampFrom(entry.completedAt, `${label} completion time`), completedBy: requiredText(entry.completedBy, `${label} completed by`) }),
+          ...(!released ? {} : { release: { releasedBy: requiredText(entry.releasedBy, `${label} released by`), releasedAt: timestampFrom(entry.releasedAt, `${label} release time`) } }),
+        };
+      }),
+    });
+  };
+  return { rfiRegister: rfiRegister(), submittalRegister: submittalRegister(), inspectionTestPlan: inspectionTestPlan() };
 }
 
 /** The same calculation for a screen: never throws, and turns a schema refusal into one plain sentence. */

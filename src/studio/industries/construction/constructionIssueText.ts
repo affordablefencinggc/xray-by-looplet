@@ -37,6 +37,18 @@ export function constructionIssueSentence(issue: Issue): string {
       return `Submittal ${num(issue.submittalId)} revision ${num(issue.revisionNumber)}: ${num(issue.reviewer)} reviewed out of the route order.`;
     case "reviewed-before-submitted":
       return `Submittal ${num(issue.submittalId)} revision ${num(issue.revisionNumber)} is dated as reviewed by ${num(issue.reviewer)} before it was submitted.`;
+    case "duplicate-step-id":
+      return `Step ${num(issue.stepId)} is listed more than once. Only the first entry is counted.`;
+    case "step-done-past-unreleased-hold":
+      return `Step ${num(issue.stepId)} is recorded as done while hold point ${num(issue.holdStepId)} before it has not been released.`;
+    case "release-by-unauthorised-person":
+      return `Hold point ${num(issue.stepId)} was released by ${num(issue.releasedBy)}, who is not on the list of people who may release a hold. The hold stays in force.`;
+    case "released-before-completed":
+      return `Hold point ${num(issue.stepId)} is dated as released before it was completed. The hold stays in force.`;
+    case "released-but-not-completed-hold-is-open":
+      return `Hold point ${num(issue.stepId)} has a release recorded but no completion time. The hold stays in force.`;
+    case "step-completed-before-previous-hold-release":
+      return `Step ${num(issue.stepId)} was completed before hold point ${num(issue.holdStepId)} was released.`;
     default: {
       const { kind, ...rest } = issue;
       const details = Object.entries(rest).map(([key, value]) => `${key}: ${String(value)}`).join(", ");

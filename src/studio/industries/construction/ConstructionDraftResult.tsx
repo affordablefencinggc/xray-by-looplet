@@ -35,6 +35,13 @@ export function ConstructionDraftResult({ result }: { result: ConstructionFormRe
       <p className="industry-note">Status is read from the latest submission only. Reviewer names are matched exactly as typed. The date used for overdue is the as-of date you entered.</p>
     </div>}
 
-    {!result.rfiRegister && !result.submittalRegister && <p className="industry-note">Nothing entered yet. Fill in a row above and press Calculate construction draft.</p>}
+    {result.inspectionTestPlan && <div data-construction-section="inspection-test-plan">
+      <h3>Inspection test plan {result.inspectionTestPlan.planId}</h3>
+      <p>{result.inspectionTestPlan.stepCount} steps, {result.inspectionTestPlan.holdCount} hold {result.inspectionTestPlan.holdCount === 1 ? "point" : "points"}. {result.inspectionTestPlan.blockedAtHold === null ? "No hold point is blocking later work." : `Work after hold point ${result.inspectionTestPlan.blockedAtHold} is blocked until it is completed and released.`}</p>
+      {issueList(result.inspectionTestPlan.issues)}
+      <p className="industry-note">A release is a record you typed, not a verified inspection. Names are matched exactly as typed and times are compared as moments, whatever time zone each is written in.</p>
+    </div>}
+
+    {!result.rfiRegister && !result.submittalRegister && !result.inspectionTestPlan && <p className="industry-note">Nothing entered yet. Fill in a row above and press Calculate construction draft.</p>}
   </section>;
 }

@@ -51,3 +51,16 @@ The journey sent revision 1 reviewed by the Engineer and by a Stranger (not on t
 ## Not covered (updated)
 
 The RFI register and the submittal register are on this screen. The other construction engines are not on a screen yet.
+
+## Addition: inspection test plan section (24 Oct 2026)
+
+A plan id, the people allowed to release a hold point (separated by commas), and each step in order with its type (hold, witness, surveillance), completion time and person, and release person and time. A hold point blocks every later step until it is completed and released by one of those people. Reported in sentences: later work done past an unreleased hold, a release by someone not on the list, a release dated before the completion, a release with no completion, later work completed before the release, and a repeated step id. Times need their time zone (like 2026-10-20T09:30:00+10:00) and are checked with the same rule the engine uses, so 2026-02-30 is refused.
+
+### A defect in the F-06 engine, found while wiring this section and fixed
+
+`inspectionTestPlan.ts` compared timestamps as text. Two times written in different time zones sort wrongly: 10:00+10:00 is 00:00 UTC but sorts after 05:00Z. A hold "released" at 00:00 UTC and completed at 05:00 UTC was reported as fine. The engine now compares moments (`Date.parse`) in all three places. A new engine test was written first and was red against the old code; each of the three comparisons, put back to text, turns a test red. The other engines that take offset timestamps either do not compare them (sync conflicts) or deliberately use the date as written (daily site report), so they did not need the fix.
+
+- Tests: construction suites 135 of 135 (a new `constructionItpForm.test.ts` with 6 tests, registered in the manifest); full suite 0 failures; `tsc` clean.
+- Break-on-purpose: seven breaks on the form (need a step, need a releaser, completed-by without a time, only a hold can be released, real timestamp check, blank rows, older-draft default) and three on the engine each turned a test red.
+- Chrome: plan ITP-1 with a hold H1 whose release (10:00+10:00 = 00:00 UTC) precedes its completion (05:00 UTC); the screen says work after H1 is blocked and gives two sentences; survives reload. 9 checks and 7 captures per viewport; 03c, 03b and 04 captures inspected.
+- A leftover from the previous slice is also fixed here: `constructionForm.test.ts` was missing from commit 457b7f69, so HEAD had one failing test until `cb61985b`.

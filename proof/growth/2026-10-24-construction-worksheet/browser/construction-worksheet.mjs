@@ -164,6 +164,34 @@ async function runOne(spec) {
   check("submittal-findings-in-words", { status: "SUB-1 in review after 2 submissions", issues: "same file fingerprint; Engineer reviewed before submission; Stranger not on route; 10 days overdue" });
   await shot("03b-submittal-result.png", "the submittal register: status, an unchanged resubmitted file, an early review, a reviewer off the route and an overdue review, each in a sentence", form.locator('[data-construction-section="submittal-register"]'));
 
+  // 2c. Inspection test plan: only the Engineer may release a hold. Hold H1 was completed at 05:00 UTC and "released" at
+  //     10:00+10:00, which is 00:00 UTC, BEFORE it was completed even though the text "10:00" sorts after "05:00". The Witness step S2
+  //     was then recorded as done past the hold.
+  await fill(form.getByLabel("Inspection plan", { exact: true }), "ITP-1");
+  await fill(form.getByLabel("People who may release a hold", { exact: true }), "Engineer");
+  const addItpStep = async (index, id, description, kind, completedAt, completedBy, releasedBy = "", releasedAt = "") => {
+    const row = await addRow("Add step", `Step ${index}`);
+    await fill(row.getByLabel("Step", { exact: true }), id);
+    await fill(row.getByLabel("Step description", { exact: true }), description);
+    await row.getByLabel("Step type", { exact: true }).selectOption(kind);
+    await fill(row.getByLabel("Step completed at", { exact: true }), completedAt);
+    await fill(row.getByLabel("Step completed by", { exact: true }), completedBy);
+    if (releasedBy) await fill(row.getByLabel("Step released by", { exact: true }), releasedBy);
+    if (releasedAt) await fill(row.getByLabel("Step released at", { exact: true }), releasedAt);
+  };
+  await addItpStep(1, "S1", "Check formwork", "surveillance", "2026-10-20T08:00:00+10:00", "Foreman");
+  await addItpStep(2, "H1", "Pre-pour hold", "hold", "2026-10-20T05:00:00Z", "Foreman", "Engineer", "2026-10-20T10:00:00+10:00");
+  await addItpStep(3, "S2", "Pour", "witness", "2026-10-20T11:00:00+10:00", "Foreman");
+  await calculate();
+  await form.locator("[data-construction-result]").waitFor();
+  const itp = await sectionText("inspection-test-plan");
+  assert.match(itp, /3 steps, 1 hold point\. Work after hold point H1 is blocked until it is completed and released\./, `blocked summary in: ${itp}`);
+  assert.match(itp, /Hold point H1 is dated as released before it was completed\. The hold stays in force\./, `released-before-completed in: ${itp}`);
+  assert.match(itp, /Step S2 is recorded as done while hold point H1 before it has not been released\./, `done-past-hold in: ${itp}`);
+  assert.ok(!/released-before-completed|step-done-past|\{|undefined/.test(itp), "no raw issue kind or JSON in the inspection result");
+  check("hold-blocks-later-work-and-times-compared-as-moments", { summary: "3 steps, 1 hold, blocked at H1", release: "10:00+10:00 is 00:00 UTC, before the 05:00 UTC completion", later: "S2 done past the hold" });
+  await shot("03c-inspection-result.png", "the inspection test plan: blocked at hold H1, a release dated before the completion across time zones, and later work done past the hold, each in a sentence", form.locator('[data-construction-section="inspection-test-plan"]'));
+
   // 3. Editing any input removes the result at once.
   await fill(rfi1.getByLabel("RFI subject", { exact: true }), "Slab edge detail 2");
   assert.equal(await form.locator("[data-construction-result]").count(), 0, "the result must disappear when an input changes");
@@ -204,7 +232,10 @@ async function runOne(spec) {
   assert.equal(await section("Submittal 1").getByLabel("Submittal review route", { exact: true }).inputValue(), "Architect, Engineer");
   assert.equal(await section("Submission 2").getByLabel("Submission revision", { exact: true }).inputValue(), "1");
   assert.equal(await section("Review 1").getByLabel("Review outcome", { exact: true }).inputValue(), "revise-and-resubmit");
-  check("draft-survives-reload", { restored: "as-of dates, current drawing, both RFIs with their status and response, the submittal with its route, submissions and reviews" });
+  assert.equal(await form.getByLabel("People who may release a hold", { exact: true }).inputValue(), "Engineer");
+  assert.equal(await section("Step 2").getByLabel("Step released at", { exact: true }).inputValue(), "2026-10-20T10:00:00+10:00");
+  assert.equal(await section("Step 3").getByLabel("Step type", { exact: true }).inputValue(), "witness");
+  check("draft-survives-reload", { restored: "as-of dates, current drawing, both RFIs with their status and response, the submittal with its route, submissions and reviews, the inspection plan with its releasers and steps" });
   await shot("05-after-reload.png", "the same worksheet after a reload", form);
   await context.close();
 }

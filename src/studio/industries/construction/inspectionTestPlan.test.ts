@@ -96,3 +96,24 @@ test("a completed step with no named person, a release on a non-hold, empty plan
   checkInspectionTestPlan(input);
   assert.equal(JSON.stringify(input), snapshot);
 });
+
+test("times in different time zones are compared as moments, not as text", () => {
+  // 10:00 at +10:00 is 00:00 UTC, which is BEFORE 05:00 UTC although the text "10:00" sorts after "05:00".
+  const early = checkInspectionTestPlan(plan([
+    step("S1", "hold", { ...done("2026-10-20T05:00:00Z"), ...release("2026-10-20T10:00:00+10:00") }),
+  ]));
+  assert.deepEqual(early.issues.map((issue) => issue.kind), ["released-before-completed"]);
+  assert.equal(early.blockedAtHold, "S1");
+  // 09:00 at +10:00 is 23:00 UTC the day before: later work at 00:30 UTC the same calendar day is after the release.
+  const after = checkInspectionTestPlan(plan([
+    step("S1", "hold", { ...done("2026-10-19T20:00:00Z"), ...release("2026-10-20T09:00:00+10:00") }),
+    step("S2", "witness", done("2026-10-20T00:30:00Z")),
+  ]));
+  assert.deepEqual(after.issues, []);
+  // Later work at 22:00 UTC the day before is before that release (23:00 UTC) although its text sorts after.
+  const before = checkInspectionTestPlan(plan([
+    step("S1", "hold", { ...done("2026-10-19T20:00:00Z"), ...release("2026-10-20T09:00:00+10:00") }),
+    step("S2", "witness", done("2026-10-19T22:00:00Z")),
+  ]));
+  assert.deepEqual(before.issues.map((issue) => issue.kind), ["step-completed-before-previous-hold-release"]);
+});

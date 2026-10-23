@@ -40,6 +40,10 @@ export type ItpIssue =
   | { kind: "released-but-not-completed-hold-is-open"; stepId: string }
   | { kind: "step-completed-before-previous-hold-release"; stepId: string; holdStepId: string };
 
+// Timestamps carry their own offset, so two times are compared as moments. Comparing the text would put 10:00+10:00
+// (which is 00:00 UTC) after 05:00Z.
+const moment = (value: string) => Date.parse(value);
+
 /**
  * Walks steps in order. A hold point blocks every later step until it has been completed and
  * released by a person on the supplied list. A later step recorded as done while an earlier hold
@@ -64,7 +68,7 @@ export function checkInspectionTestPlan(input: unknown) {
 
     if (step.completedAt && openHold !== null) {
       issues.push({ kind: "step-done-past-unreleased-hold", stepId: step.stepId, holdStepId: openHold });
-    } else if (step.completedAt && openHoldReleasedAt !== null && step.completedAt < openHoldReleasedAt) {
+    } else if (step.completedAt && openHoldReleasedAt !== null && moment(step.completedAt) < moment(openHoldReleasedAt)) {
       issues.push({ kind: "step-completed-before-previous-hold-release", stepId: step.stepId, holdStepId: openHold ?? "" });
     }
 
@@ -74,11 +78,11 @@ export function checkInspectionTestPlan(input: unknown) {
         issues.push({ kind: "release-by-unauthorised-person", stepId: step.stepId, releasedBy: step.release!.releasedBy });
       }
       if (released && !step.completedAt) issues.push({ kind: "released-but-not-completed-hold-is-open", stepId: step.stepId });
-      if (released && step.completedAt && step.release!.releasedAt < step.completedAt) {
+      if (released && step.completedAt && moment(step.release!.releasedAt) < moment(step.completedAt)) {
         issues.push({ kind: "released-before-completed", stepId: step.stepId });
       }
       // An unauthorised or premature release does not lift the hold.
-      const effective = released && !!step.completedAt && allowed.has(step.release!.releasedBy) && step.release!.releasedAt >= step.completedAt;
+      const effective = released && !!step.completedAt && allowed.has(step.release!.releasedBy) && moment(step.release!.releasedAt) >= moment(step.completedAt);
       if (effective) {
         openHold = null;
         openHoldReleasedAt = step.release!.releasedAt;
