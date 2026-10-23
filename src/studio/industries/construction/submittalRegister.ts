@@ -78,10 +78,15 @@ export function checkSubmittalRegister(input: unknown) {
       issues.push({ kind: "revision-numbers-not-consecutive", submittalId: id });
     }
 
+    // Approved means every reviewer on the route has given a final outcome and no review is anything else. A count of
+    // approvals equal to the route length is not enough: it could be the wrong people, or one person twice.
+    const fullyApproved = (reviews: ReadonlyArray<{ reviewer: string; outcome: string }>) =>
+      route.every((name) => reviews.some((review) => review.reviewer === name && FINAL.has(review.outcome))) && reviews.every((review) => FINAL.has(review.outcome));
+
     submittal.submissions.forEach((entry, index) => {
       const previous = index > 0 ? submittal.submissions[index - 1] : null;
       if (previous) {
-        const previousFinal = previous.reviews.some((review) => FINAL.has(review.outcome)) && previous.reviews.length === route.length && previous.reviews.every((review) => FINAL.has(review.outcome));
+        const previousFinal = fullyApproved(previous.reviews);
         if (previousFinal) issues.push({ kind: "resubmitted-after-final-approval", submittalId: id, revisionNumber: entry.revisionNumber });
         else if (!previous.reviews.some((review) => review.outcome === "revise-and-resubmit" || review.outcome === "rejected")) {
           issues.push({ kind: "resubmitted-without-a-failed-review", submittalId: id, revisionNumber: entry.revisionNumber });
@@ -104,7 +109,7 @@ export function checkSubmittalRegister(input: unknown) {
     });
 
     const latest = submittal.submissions[submittal.submissions.length - 1];
-    const complete = latest.reviews.length === route.length && latest.reviews.every((review) => FINAL.has(review.outcome));
+    const complete = fullyApproved(latest.reviews);
     const failed = latest.reviews.some((review) => review.outcome === "revise-and-resubmit" || review.outcome === "rejected");
     const status = complete ? "approved" : failed ? "needs-resubmission" : "in-review";
 

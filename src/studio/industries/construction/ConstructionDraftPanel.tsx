@@ -3,7 +3,10 @@ import type { IndustryDraftPanelProps } from "../draftPanel";
 import { ConstructionDraftResult } from "./ConstructionDraftResult.tsx";
 import {
   createEmptyConstructionDrawing,
+  createEmptyConstructionReview,
   createEmptyConstructionRfi,
+  createEmptyConstructionSubmission,
+  createEmptyConstructionSubmittal,
   evaluateConstructionForm,
   type ConstructionForm,
 } from "./constructionForm.ts";
@@ -65,6 +68,55 @@ export function ConstructionDraftPanel({ value, onChange, disabled }: IndustryDr
         </fieldset>;
       })}
       <div className="industry-actions"><button type="button" disabled={value.rfis.length >= 5000} onClick={() => change({ ...value, rfis: [...value.rfis, createEmptyConstructionRfi()] })}>Add RFI</button></div>
+    </fieldset>
+
+    <fieldset disabled={disabled}>
+      <legend>Submittal register</legend>
+      <p className="industry-note">List each submittal with its review route in order (names separated by commas), then each submission with its revision number (0 for the first) and the SHA-256 fingerprint of the file, then each review. The check flags a resubmission with an unchanged file, reviews out of order and reviews dated before the submission.</p>
+      {textField("sub-asof", "Submittal as-of date", value.submittalAsOf, next => change({ ...value, submittalAsOf: next }))}
+      {value.submittals.map((entry, index) => {
+        const setItem = (patch: Partial<typeof entry>) => change({ ...value, submittals: value.submittals.map((row, i) => i === index ? { ...row, ...patch } : row) });
+        return <fieldset key={index}>
+          <legend>Submittal {index + 1}</legend>
+          <div className="industry-fields">
+            {textField(`st-${index}-id`, "Submittal", entry.submittalId, next => setItem({ submittalId: next }))}
+            {textField(`st-${index}-title`, "Submittal title", entry.title, next => setItem({ title: next }))}
+            {textField(`st-${index}-route`, "Submittal review route", entry.reviewRoute, next => setItem({ reviewRoute: next }))}
+            {textField(`st-${index}-due`, "Submittal review due date (optional)", entry.reviewDueOn, next => setItem({ reviewDueOn: next }))}
+          </div>
+          <button type="button" onClick={() => change({ ...value, submittals: value.submittals.filter((_, i) => i !== index) })}>Remove submittal {index + 1}</button>
+        </fieldset>;
+      })}
+      <div className="industry-actions"><button type="button" disabled={value.submittals.length >= 2000} onClick={() => change({ ...value, submittals: [...value.submittals, createEmptyConstructionSubmittal()] })}>Add submittal</button></div>
+      {value.submissions.map((entry, index) => {
+        const setItem = (patch: Partial<typeof entry>) => change({ ...value, submissions: value.submissions.map((row, i) => i === index ? { ...row, ...patch } : row) });
+        return <fieldset key={index}>
+          <legend>Submission {index + 1}</legend>
+          <div className="industry-fields">
+            {textField(`sm-${index}-id`, "Submission submittal", entry.submittalId, next => setItem({ submittalId: next }))}
+            {textField(`sm-${index}-rev`, "Submission revision", entry.revisionNumber, next => setItem({ revisionNumber: next }))}
+            {textField(`sm-${index}-on`, "Submission submitted date", entry.submittedOn, next => setItem({ submittedOn: next }))}
+            {textField(`sm-${index}-hash`, "Submission file fingerprint (SHA-256)", entry.fileSha256, next => setItem({ fileSha256: next }))}
+          </div>
+          <button type="button" onClick={() => change({ ...value, submissions: value.submissions.filter((_, i) => i !== index) })}>Remove submission {index + 1}</button>
+        </fieldset>;
+      })}
+      <div className="industry-actions"><button type="button" disabled={value.submissions.length >= 10000} onClick={() => change({ ...value, submissions: [...value.submissions, createEmptyConstructionSubmission()] })}>Add submission</button></div>
+      {value.reviews.map((entry, index) => {
+        const setItem = (patch: Partial<typeof entry>) => change({ ...value, reviews: value.reviews.map((row, i) => i === index ? { ...row, ...patch } : row) });
+        return <fieldset key={index}>
+          <legend>Review {index + 1}</legend>
+          <div className="industry-fields">
+            {textField(`rv-${index}-id`, "Review submittal", entry.submittalId, next => setItem({ submittalId: next }))}
+            {textField(`rv-${index}-rev`, "Review revision", entry.revisionNumber, next => setItem({ revisionNumber: next }))}
+            {textField(`rv-${index}-who`, "Reviewer", entry.reviewer, next => setItem({ reviewer: next }))}
+            {textField(`rv-${index}-on`, "Review date", entry.reviewedOn, next => setItem({ reviewedOn: next }))}
+            <label htmlFor={`${prefix}-rv-${index}-outcome`}>Review outcome<select aria-label="Review outcome" id={`${prefix}-rv-${index}-outcome`} value={entry.outcome} onChange={event => setItem({ outcome: (["approved", "approved-as-noted", "revise-and-resubmit", "rejected"] as const).find((o) => o === event.target.value) ?? "approved" })}><option value="approved">Approved</option><option value="approved-as-noted">Approved as noted</option><option value="revise-and-resubmit">Revise and resubmit</option><option value="rejected">Rejected</option></select></label>
+          </div>
+          <button type="button" onClick={() => change({ ...value, reviews: value.reviews.filter((_, i) => i !== index) })}>Remove review {index + 1}</button>
+        </fieldset>;
+      })}
+      <div className="industry-actions"><button type="button" disabled={value.reviews.length >= 50000} onClick={() => change({ ...value, reviews: [...value.reviews, createEmptyConstructionReview()] })}>Add review</button></div>
     </fieldset>
 
     <div className="industry-actions"><button type="submit" disabled={disabled}>Calculate construction draft</button></div>

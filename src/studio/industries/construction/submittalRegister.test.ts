@@ -26,6 +26,24 @@ test("a half-reviewed route is not approved, even when the reviews so far are ap
   assert.equal(result.submittals[0].status, "in-review");
 });
 
+test("approval needs each reviewer on the route to have approved, not just as many approvals as the route has reviewers", () => {
+  // Two approvals, but from Engineer and a stranger: the Builder never reviewed, so this is not approved.
+  const stranger = checkSubmittalRegister(reg([item({ submissions: [sub(0, "a", [review("Engineer", "approved"), review("Stranger", "approved")])] })]));
+  assert.equal(stranger.submittals[0].status, "in-review");
+  // The same reviewer twice does not make up for a missing one.
+  const twice = checkSubmittalRegister(reg([item({ submissions: [sub(0, "a", [review("Builder", "approved"), review("Builder", "approved")])] })]));
+  assert.equal(twice.submittals[0].status, "in-review");
+  // Both route reviewers approving is approved.
+  const both = checkSubmittalRegister(reg([item({ submissions: [sub(0, "a", [review("Builder", "approved"), review("Engineer", "approved-as-noted", "2026-10-13")])] })]));
+  assert.equal(both.submittals[0].status, "approved");
+  // Both route reviewers approved but another review rejected: not approved.
+  const rejected = checkSubmittalRegister(reg([item({ submissions: [sub(0, "a", [review("Builder", "approved"), review("Engineer", "approved", "2026-10-13"), review("Stranger", "rejected", "2026-10-14")])] })]));
+  assert.equal(rejected.submittals[0].status, "needs-resubmission");
+  // A resubmission after an approval by strangers is not "after final approval".
+  const resub = checkSubmittalRegister(reg([item({ submissions: [sub(0, "a", [review("Engineer", "approved"), review("Stranger", "approved")]), sub(1, "b", [], "2026-10-14")] })]));
+  assert.ok(!resub.issues.some((issue) => issue.kind === "resubmitted-after-final-approval"));
+});
+
 test("a proper resubmission history after a failed review has no issues", () => {
   const result = checkSubmittalRegister(reg([item({ submissions: [
     sub(0, "a", [review("Builder", "approved"), review("Engineer", "rejected")]),

@@ -21,6 +21,20 @@ export function ConstructionDraftResult({ result }: { result: ConstructionFormRe
       <p className="industry-note">Drawing revisions are matched exactly as typed. The date used for overdue is the as-of date you entered, not today's date.</p>
     </div>}
 
-    {!result.rfiRegister && <p className="industry-note">Nothing entered yet. Fill in a row above and press Calculate construction draft.</p>}
+    {result.submittalRegister && <div data-construction-section="submittal-register">
+      <h3>Submittal register</h3>
+      <div className="industry-table-wrap"><table>
+        <caption>Where each submittal stands as of {result.submittalRegister.asOf}</caption>
+        <thead><tr><th>Submittal</th><th>Submissions</th><th>Status</th></tr></thead>
+        <tbody>{result.submittalRegister.submittals.map((row) => <tr key={row.submittalId}>
+          <td>{row.submittalId}</td><td>{row.submissionCount}</td>
+          <td>{row.status === "approved" ? "Approved by every reviewer" : row.status === "needs-resubmission" ? "Needs resubmission" : "In review"}</td>
+        </tr>)}</tbody>
+      </table></div>
+      {issueList(result.submittalRegister.issues)}
+      <p className="industry-note">Status is read from the latest submission only. Reviewer names are matched exactly as typed. The date used for overdue is the as-of date you entered.</p>
+    </div>}
+
+    {!result.rfiRegister && !result.submittalRegister && <p className="industry-note">Nothing entered yet. Fill in a row above and press Calculate construction draft.</p>}
   </section>;
 }

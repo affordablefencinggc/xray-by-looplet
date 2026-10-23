@@ -123,6 +123,47 @@ async function runOne(spec) {
   check("superseded-and-overdue-in-words", { counts: "1 open, 1 answered, 0 closed", rfi1: "revision B against current C; 10 days overdue as of the typed date", rfi2: "no findings" });
   await shot("03-result.png", "the RFI register: counts, a question on a superseded revision and an overdue open question, each in a sentence", form.locator("[data-construction-result]"));
 
+  // 2b. Submittal register: SUB-1 goes Architect then Engineer, review due 2026-10-10. Revision 0 was sent back; revision 1 was
+  //     sent with the same file, "reviewed" by the Engineer before it was submitted, and by a Stranger who is not on the route.
+  const hash = "a".repeat(64);
+  await fill(form.getByLabel("Submittal as-of date", { exact: true }), "2026-10-20");
+  const sub1 = await addRow("Add submittal", "Submittal 1");
+  await fill(sub1.getByLabel("Submittal", { exact: true }), "SUB-1");
+  await fill(sub1.getByLabel("Submittal title", { exact: true }), "Window shop drawings");
+  await fill(sub1.getByLabel("Submittal review route", { exact: true }), "Architect, Engineer");
+  await fill(sub1.getByLabel("Submittal review due date (optional)", { exact: true }), "2026-10-10");
+  const addSubmission = async (index, revision, on) => {
+    const row = await addRow("Add submission", `Submission ${index}`);
+    await fill(row.getByLabel("Submission submittal", { exact: true }), "SUB-1");
+    await fill(row.getByLabel("Submission revision", { exact: true }), revision);
+    await fill(row.getByLabel("Submission submitted date", { exact: true }), on);
+    await fill(row.getByLabel("Submission file fingerprint (SHA-256)", { exact: true }), hash);
+  };
+  await addSubmission(1, "0", "2026-10-01");
+  await addSubmission(2, "1", "2026-10-08");
+  const addReview = async (index, revision, who, on, outcome) => {
+    const row = await addRow("Add review", `Review ${index}`);
+    await fill(row.getByLabel("Review submittal", { exact: true }), "SUB-1");
+    await fill(row.getByLabel("Review revision", { exact: true }), revision);
+    await fill(row.getByLabel("Reviewer", { exact: true }), who);
+    await fill(row.getByLabel("Review date", { exact: true }), on);
+    await row.getByLabel("Review outcome", { exact: true }).selectOption(outcome);
+  };
+  await addReview(1, "0", "Architect", "2026-10-03", "revise-and-resubmit");
+  await addReview(2, "1", "Engineer", "2026-10-07", "approved");
+  await addReview(3, "1", "Stranger", "2026-10-09", "approved");
+  await calculate();
+  await form.locator("[data-construction-result]").waitFor();
+  const sr = await sectionText("submittal-register");
+  assert.match(sr, /SUB-1 2 In review/, `status row in: ${sr}`);
+  assert.match(sr, /Submittal SUB-1 revision 1 has the same file fingerprint as the one before it, so the file did not change\./, `same-file in: ${sr}`);
+  assert.match(sr, /Submittal SUB-1 revision 1 is dated as reviewed by Engineer before it was submitted\./, `early review in: ${sr}`);
+  assert.match(sr, /Submittal SUB-1 revision 1 was reviewed by Stranger, who is not on the review route\./, `not-on-route in: ${sr}`);
+  assert.match(sr, /Submittal SUB-1 had its review due on 2026-10-10 and is still in review, 10 days overdue\./, `overdue in: ${sr}`);
+  assert.ok(!/same-file-resubmitted|reviewer-not-on-route|reviewed-before-submitted|\{|undefined/.test(sr), "no raw issue kind or JSON in the submittal result");
+  check("submittal-findings-in-words", { status: "SUB-1 in review after 2 submissions", issues: "same file fingerprint; Engineer reviewed before submission; Stranger not on route; 10 days overdue" });
+  await shot("03b-submittal-result.png", "the submittal register: status, an unchanged resubmitted file, an early review, a reviewer off the route and an overdue review, each in a sentence", form.locator('[data-construction-section="submittal-register"]'));
+
   // 3. Editing any input removes the result at once.
   await fill(rfi1.getByLabel("RFI subject", { exact: true }), "Slab edge detail 2");
   assert.equal(await form.locator("[data-construction-result]").count(), 0, "the result must disappear when an input changes");
@@ -160,7 +201,10 @@ async function runOne(spec) {
   assert.equal(await section("RFI 1").getByLabel("RFI drawing revision", { exact: true }).inputValue(), "B");
   assert.equal(await section("RFI 2").getByLabel("RFI status", { exact: true }).inputValue(), "answered");
   assert.equal(await section("RFI 2").getByLabel("RFI response", { exact: true }).inputValue(), "See detail 4");
-  check("draft-survives-reload", { restored: "as-of date, current drawing, both RFIs with their status and response" });
+  assert.equal(await section("Submittal 1").getByLabel("Submittal review route", { exact: true }).inputValue(), "Architect, Engineer");
+  assert.equal(await section("Submission 2").getByLabel("Submission revision", { exact: true }).inputValue(), "1");
+  assert.equal(await section("Review 1").getByLabel("Review outcome", { exact: true }).inputValue(), "revise-and-resubmit");
+  check("draft-survives-reload", { restored: "as-of dates, current drawing, both RFIs with their status and response, the submittal with its route, submissions and reviews" });
   await shot("05-after-reload.png", "the same worksheet after a reload", form);
   await context.close();
 }

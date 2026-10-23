@@ -1,12 +1,12 @@
 {
   "schema": "xray.construction.worksheet/v1",
   "baseUrl": "http://127.0.0.1:8080/",
-  "startedAt": "2026-10-23T20:12:59.934Z",
+  "startedAt": "2026-10-23T20:25:23.011Z",
   "host": "Daniels",
   "node": "v24.19.0",
   "source": {
-    "commit": "8dc33d9500e93a16aeea4bb003a49c259df99d4e",
-    "srcChanges": "M src/studio/industries/IndustryDraftWorkbench.tsx\n M src/studio/industries/draftStorage.ts\n?? src/studio/industries/construction/ConstructionDraftPanel.tsx\n?? src/studio/industries/construction/ConstructionDraftResult.tsx\n?? src/studio/industries/construction/constructionForm.test.ts\n?? src/studio/industries/construction/constructionForm.ts\n?? src/studio/industries/construction/constructionIssueText.test.ts\n?? src/studio/industries/construction/constructionIssueText.ts"
+    "commit": "536923483a0c0843bfb7ef55f9c78b9072b160f0",
+    "srcChanges": "M src/studio/industries/construction/ConstructionDraftPanel.tsx\n M src/studio/industries/construction/ConstructionDraftResult.tsx\n M src/studio/industries/construction/constructionForm.test.ts\n M src/studio/industries/construction/constructionForm.ts\n M src/studio/industries/construction/constructionIssueText.ts\n M src/studio/industries/construction/submittalRegister.test.ts\n M src/studio/industries/construction/submittalRegister.ts\n?? src/studio/industries/construction/constructionSubmittalForm.test.ts"
   },
   "input": "Playwright locator clicks, which dispatch trusted mouse events at the control's position; no touch or tap events; an isolated on-disk persistent profile in installed Chrome.",
   "runs": [
@@ -35,6 +35,12 @@
           "rfi2": "no findings"
         },
         {
+          "id": "submittal-findings-in-words",
+          "pass": true,
+          "status": "SUB-1 in review after 2 submissions",
+          "issues": "same file fingerprint; Engineer reviewed before submission; Stranger not on route; 10 days overdue"
+        },
+        {
           "id": "result-disappears-on-edit",
           "pass": true
         },
@@ -51,7 +57,7 @@
         {
           "id": "draft-survives-reload",
           "pass": true,
-          "restored": "as-of date, current drawing, both RFIs with their status and response"
+          "restored": "as-of dates, current drawing, both RFIs with their status and response, the submittal with its route, submissions and reviews"
         }
       ],
       "screenshots": [
@@ -62,8 +68,8 @@
             "width": 1280,
             "height": 800
           },
-          "bytes": 118460,
-          "sha256": "e84509c9d5492431e686d9049f88d6f14440588ceed64f54f90407b15dd3cf2b",
+          "bytes": 126335,
+          "sha256": "cc7a20d2b423e01e9fefc46918b7a2a0635bc4bc5f71b5e59db2a6472a110c35",
           "width": 1280,
           "height": 800
         },
@@ -86,8 +92,20 @@
             "width": 1280,
             "height": 800
           },
-          "bytes": 135322,
-          "sha256": "8f9cdf0649a1ada0e21938945948ca59cce894698ff426c936a8be3dfc8abe3a",
+          "bytes": 135281,
+          "sha256": "22bf6d223e82e8679ad43021824db72cddb0c23717df3310c894448832b0f0ee",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/03b-submittal-result.png",
+          "label": "the submittal register: status, an unchanged resubmitted file, an early review, a reviewer off the route and an overdue review, each in a sentence",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 132631,
+          "sha256": "b8360162dd1d029258de5c4125ac3adeb9bc284b68dca4ce6a1f02c969310640",
           "width": 1280,
           "height": 800
         },
@@ -98,8 +116,8 @@
             "width": 1280,
             "height": 800
           },
-          "bytes": 105325,
-          "sha256": "e31bdde8b37c1ccc8a1a22cc196726c06ff8e9cf3458767f514bfbf2ad4cb745",
+          "bytes": 106149,
+          "sha256": "2965cd6e5675c8b96c38cfcda281fe173fdb38d45d597b3f5358f3ec41fdeae7",
           "width": 1280,
           "height": 800
         },
@@ -142,6 +160,12 @@
           "rfi2": "no findings"
         },
         {
+          "id": "submittal-findings-in-words",
+          "pass": true,
+          "status": "SUB-1 in review after 2 submissions",
+          "issues": "same file fingerprint; Engineer reviewed before submission; Stranger not on route; 10 days overdue"
+        },
+        {
           "id": "result-disappears-on-edit",
           "pass": true
         },
@@ -158,7 +182,7 @@
         {
           "id": "draft-survives-reload",
           "pass": true,
-          "restored": "as-of date, current drawing, both RFIs with their status and response"
+          "restored": "as-of dates, current drawing, both RFIs with their status and response, the submittal with its route, submissions and reviews"
         }
       ],
       "screenshots": [
@@ -169,8 +193,8 @@
             "width": 834,
             "height": 1112
           },
-          "bytes": 90117,
-          "sha256": "8551f62406c76cbf34c8239c8b37b141e0feef697d0d5e45c866d88974c012a4",
+          "bytes": 79017,
+          "sha256": "75daa5256cf8a8dd5fabcf3fd39fd772e5e794437eb5f85129aac5f9b5625ab0",
           "width": 834,
           "height": 1112
         },
@@ -181,8 +205,8 @@
             "width": 834,
             "height": 1112
           },
-          "bytes": 60414,
-          "sha256": "19ed435911878db227e19d4c242b92919623c56df71b786c227f79e61044ef26",
+          "bytes": 60325,
+          "sha256": "55b81bf959bb26158d539c1cede97b44e74b4729799c4cb7d5006ad993eee1d9",
           "width": 834,
           "height": 1112
         },
@@ -193,8 +217,20 @@
             "width": 834,
             "height": 1112
           },
-          "bytes": 108747,
-          "sha256": "c275d0ee0dbea979816affe3cc1a2e6e155760bfd7f6cef72710fc0202c88df7",
+          "bytes": 108677,
+          "sha256": "a96b02237d0a6a699731af65c504cefd43f35a3cfb877b41c789239288372eee",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/03b-submittal-result.png",
+          "label": "the submittal register: status, an unchanged resubmitted file, an early review, a reviewer off the route and an overdue review, each in a sentence",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 112276,
+          "sha256": "76cbcffeb7084fca3feb0f76265d0d211f7ac1668fd3262475811e68c28312dd",
           "width": 834,
           "height": 1112
         },
@@ -205,8 +241,8 @@
             "width": 834,
             "height": 1112
           },
-          "bytes": 70555,
-          "sha256": "a5f4c69ecd1cacce0a968411ee4a6b55742d2d993552b82c9d2cf2627fea3459",
+          "bytes": 73409,
+          "sha256": "24e511d613cb6109db8f22eaa61ea3be279ba8b0df29f309a34fd5de0e372770",
           "width": 834,
           "height": 1112
         },
@@ -217,8 +253,8 @@
             "width": 834,
             "height": 1112
           },
-          "bytes": 68288,
-          "sha256": "ebd840c6af48ceb4a62ab0ac2ca1e7b39220c5bd08654a32833b0c0ce08cb9eb",
+          "bytes": 68194,
+          "sha256": "06e63e4c9599b888fe93f7900fe2c1cb93a54f9224d1f9cdeba937965c3d1576",
           "width": 834,
           "height": 1112
         }
@@ -226,6 +262,6 @@
     }
   ],
   "browserErrors": [],
-  "finishedAt": "2026-10-23T20:13:24.537Z",
+  "finishedAt": "2026-10-23T20:25:59.111Z",
   "result": "PASS"
 }
