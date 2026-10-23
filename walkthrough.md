@@ -2254,3 +2254,11 @@ At the T-09 checkpoint, before D-02 was reassessed, the regenerated A–Z record
 - Proof: `proof/growth/2026-10-22-b02-price-book-save-feedback/` with the browser harness, passing JSON, inspected captures and logs, and `proof/growth/2026-10-22-b02-price-book-save-feedback/steps/B-02.md`.
 - Limits: Partial: only the price-book library has this status. Other module records (BOM, recipes, industry drafts, architect) keep their existing feedback; no production or native build was exercised. The saved time is UTC from the page clock.
 - Register after this commit: 55 verified / 80 partial at 135 / 375 state coverage.
+
+## 2026-10-22 - B-03 Save As and duplicate: partial to partial
+
+- Acceptance: "Copy gets new identity without sharing mutable records." Landed as **partial** (not ticked).
+- Code commit `c0ae4941`. Duplicate project already created a new project identity with independent copies of the saved record, exact source drawings and evidence photos (checkpoint project-duplicate-isolation, 541e0ef4). It now also copies the project's price library (books, revisions, priced lines, material mappings, stock rules and reviewed conversions, adjustments, escalations and comparisons) under the new project identity; issued quotes and the last-apply undo record describe the source project and stay with it. In the browser a project with a price book and one priced line was duplicated from the project library: the copy has its own library with the same book and line, the source library is byte-identical afterwards, adding a second line to the copy leaves the source at one line, and both survive a reload and switching back.
+- Proof: `proof/growth/2026-10-22-b03-duplicate-price-books/` with the browser harness, passing JSON, inspected captures and logs, and `proof/growth/2026-10-22-b03-duplicate-price-books/steps/B-03.md`.
+- Limits: Partial: other module workspaces (BOM state, recipes, project materials, industry drafts, architect) and assistant conversations are still not copied, as the project library states. Issued quotes and the undo record are deliberately not copied. No 'Save As' naming dialog: the copy is named '<name> copy'.
+- Register after this commit: 55 verified / 80 partial at 135 / 375 state coverage.

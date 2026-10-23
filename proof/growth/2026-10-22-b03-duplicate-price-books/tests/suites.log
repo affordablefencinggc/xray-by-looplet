@@ -1,40 +1,40 @@
-✔ stock planning preserves actual full-bay rail cuts, posts, saw kerf and offcuts without combining profiles (28.332ms)
-✔ reviewed cuts fail closed on changed recipes, missing post length, sloping schedules, overrides and overlength (5.7819ms)
-✔ stock purchases update mapped quantities after rebuild and suppress the underlying rail charge (10.7329ms)
-✔ the duplicate gets its own library under the new project id with the same rates and priced lines (9.5704ms)
-✔ the copy shares no mutable records with the source (1.0546ms)
-✔ issued quotes and the undo record stay with the source project (1.0015ms)
-✔ no source library means nothing is written; an existing target is never overwritten (0.601ms)
-✔ an unreadable source library blocks the copy and leaves everything unchanged (0.4436ms)
-✔ cleanup removes only the duplicate's library (0.77ms)
-✔ the target must differ from the source (0.3988ms)
+✔ stock planning preserves actual full-bay rail cuts, posts, saw kerf and offcuts without combining profiles (32.8166ms)
+✔ reviewed cuts fail closed on changed recipes, missing post length, sloping schedules, overrides and overlength (8.1036ms)
+✔ stock purchases update mapped quantities after rebuild and suppress the underlying rail charge (10.7419ms)
+✔ the duplicate gets its own library under the new project id with the same rates and priced lines (11.479ms)
+✔ the copy shares no mutable records with the source (1.3062ms)
+✔ issued quotes and the undo record stay with the source project (1.1794ms)
+✔ no source library means nothing is written; an existing target is never overwritten (0.7077ms)
+✔ an unreadable source library blocks the copy and leaves everything unchanged (0.5184ms)
+✔ cleanup removes only the duplicate's library (0.7171ms)
+✔ the target must differ from the source (0.435ms)
 ▶ project registry parsing
-  ✔ returns an empty registry for junk, foreign schemas and non-array entries (0.7973ms)
-  ✔ keeps valid entries, drops malformed ones and de-duplicates ids (first wins) (0.2049ms)
-  ✔ round-trips through injected storage and survives a throwing getItem (0.2728ms)
-✔ project registry parsing (1.916ms)
+  ✔ returns an empty registry for junk, foreign schemas and non-array entries (0.8445ms)
+  ✔ keeps valid entries, drops malformed ones and de-duplicates ids (first wins) (0.194ms)
+  ✔ round-trips through injected storage and survives a throwing getItem (0.1717ms)
+✔ project registry parsing (1.7683ms)
 ▶ project registry entries
-  ✔ upserts in place, appends new ids, and returns the same object when nothing changes (0.5512ms)
-  ✔ orders newest first with deterministic tie-breaks and removes by id (0.2156ms)
-✔ project registry entries (0.8853ms)
+  ✔ upserts in place, appends new ids, and returns the same object when nothing changes (0.3572ms)
+  ✔ orders newest first with deterministic tie-breaks and removes by id (0.1787ms)
+✔ project registry entries (0.6376ms)
 ▶ project shelf
-  ✔ parks exact bytes under the prefixed key and hands them back once (3.6804ms)
-✔ project shelf (3.7748ms)
+  ✔ parks exact bytes under the prefixed key and hands them back once (2.8115ms)
+✔ project shelf (2.9055ms)
 ▶ project switch planner
-  ✔ switches to a shelved project: shelves the open bytes, indexes both, frees the target shelf (0.472ms)
-  ✔ creates a new project: no shelf to free, fresh id indexed alongside the shelved current one (0.2301ms)
-  ✔ refuses to switch to itself, to an unknown target, or with mismatched or missing bytes (0.467ms)
-  ✔ applies against the real compare-and-swap main key and restores byte-identical projects on the way back (5.9779ms)
-  ✔ leaves the main key alone when the compare-and-swap is stale and the rollback undoes its writes (0.7927ms)
-✔ project switch planner (8.1389ms)
+  ✔ switches to a shelved project: shelves the open bytes, indexes both, frees the target shelf (0.5121ms)
+  ✔ creates a new project: no shelf to free, fresh id indexed alongside the shelved current one (0.2368ms)
+  ✔ refuses to switch to itself, to an unknown target, or with mismatched or missing bytes (0.4603ms)
+  ✔ applies against the real compare-and-swap main key and restores byte-identical projects on the way back (7.0227ms)
+  ✔ leaves the main key alone when the compare-and-swap is stale and the rollback undoes its writes (0.8132ms)
+✔ project switch planner (9.2631ms)
 ▶ project duplication and source isolation
-  ✔ duplicates a same-document project under a fresh identity and keeps edits, saved records and source bytes independent (15.6268ms)
-✔ project duplication and source isolation (15.7907ms)
+  ✔ duplicates a same-document project under a fresh identity and keeps edits, saved records and source bytes independent (14.2009ms)
+✔ project duplication and source isolation (14.3933ms)
 ▶ assistant project tabs
-  ✔ reads junk as no tabs and normalizes stored lists (0.1852ms)
-  ✔ opens without moving existing tabs, closes, and picks the neighbour to focus (0.1673ms)
-  ✔ caps at 12 tabs by evicting the oldest (0.1103ms)
-✔ assistant project tabs (0.5526ms)
+  ✔ reads junk as no tabs and normalizes stored lists (0.2097ms)
+  ✔ opens without moving existing tabs, closes, and picks the neighbour to focus (0.1703ms)
+  ✔ caps at 12 tabs by evicting the oldest (0.0764ms)
+✔ assistant project tabs (0.5312ms)
 ℹ tests 25
 ℹ suites 6
 ℹ pass 25
@@ -42,4 +42,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 324.2439
+ℹ duration_ms 389.3887

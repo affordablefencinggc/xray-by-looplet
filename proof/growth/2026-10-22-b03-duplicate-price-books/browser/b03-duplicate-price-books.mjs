@@ -178,7 +178,8 @@ try {
     const sourceText = clean(await section.innerText());
     assert.match(sourceText, /Priced worksheet \(1\)/);
     assert.match(sourceText, /2 ea x 18\.50 = AUD 37\.00/);
-    assert.doesNotMatch(sourceText, /paling/i, "the source must not show the line added in the copy");
+    // The rate list of the scenarios section names every rate in the book (including the paling), so the check is on the priced line the copy added, not on the rate name.
+    assert.doesNotMatch(sourceText, /5 ea x 3\.00 = AUD 15\.00/, "the source must not show the priced line added in the copy");
     assert.equal((await readLibrary(page, copy.id)).lines.length, 2);
     await section.getByRole("button", { name: /Priced worksheet/ }).scrollIntoViewIfNeeded();
     await shot(page, vp.name, "03-source-still-one-line.png", "the source project, reopened after reload, still has its single priced line");
