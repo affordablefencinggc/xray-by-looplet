@@ -28,6 +28,7 @@ import { inspectPlanBytes } from "./documents";
 import { useStudio, type Pane } from "./store";
 import { GettingStarted } from "./GettingStarted";
 import { ExportLogPanel } from "./ExportLogPanel";
+import { ModelCheckPanel } from "./ModelCheckPanel";
 import { logExport } from "./exportLogBrowser";
 import { CommandPalette } from "./CommandPalette";
 import { landingPane, loadRolePreset } from "./rolePreset";
@@ -1877,6 +1878,7 @@ function ReviewPane() {
   const canDecide = actor.trim().length > 0;
   return (
     <div className="review-workspace">
+      <ModelCheckPanel />
       <section className="review-blockers">
         <div className="pane-heading-row"><div><span className="kicker">Canonical readiness</span><h1>{s.quoteReadiness.blockers.length} blockers</h1></div><span className={`asset-state ${s.quoteReadiness.ready ? "ready" : "unverified"}`}>{s.quoteReadiness.ready ? "ready" : "blocked"}</span></div>
         <p>Every issue below comes from the saved job plus runtime verification of the original document and photo bytes.</p>
