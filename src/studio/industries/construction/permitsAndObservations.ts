@@ -58,6 +58,7 @@ export type SafetyIssue =
   | { kind: "duplicate-work-id"; workId: string }
   | { kind: "duplicate-observation-id"; observationId: string }
   | { kind: "work-without-a-covering-permit"; workId: string; permitType: string }
+  | { kind: "work-relies-on-permit-with-unacknowledged-conditions"; workId: string; permitType: string; permitIds: string[] }
   | { kind: "permit-condition-not-acknowledged"; permitId: string; condition: string }
   | { kind: "acknowledgement-for-unknown-condition"; permitId: string; condition: string }
   | { kind: "observation-closed-before-raised"; observationId: string }
@@ -100,8 +101,13 @@ export function checkSiteSafety(input: unknown) {
     }
     workIds.add(work.workId);
     for (const permitType of work.requiredPermitTypes) {
-      const covered = [...permits.values()].some((permit) => permit.permitType === permitType && permit.validFrom <= work.workDate && work.workDate <= permit.validTo);
-      if (!covered) issues.push({ kind: "work-without-a-covering-permit", workId: work.workId, permitType });
+      const covering = [...permits.values()].filter((permit) => permit.permitType === permitType && permit.validFrom <= work.workDate && work.workDate <= permit.validTo);
+      if (covering.length === 0) {
+        issues.push({ kind: "work-without-a-covering-permit", workId: work.workId, permitType });
+      } else if (!covering.some((permit) => permit.conditions.every((condition) => permit.acknowledgedConditions.includes(condition)))) {
+        // A permit whose conditions are not all acknowledged cannot be relied on yet, even though its dates cover the work.
+        issues.push({ kind: "work-relies-on-permit-with-unacknowledged-conditions", workId: work.workId, permitType, permitIds: covering.map((permit) => permit.permitId) });
+      }
     }
   }
 

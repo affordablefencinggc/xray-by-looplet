@@ -83,6 +83,26 @@ export function constructionIssueSentence(issue: Issue): string {
       return `An installed quantity is given for cost code ${num(issue.costCode)}, but no timesheet entry uses that cost code.`;
     case "duplicate-output-cost-code":
       return `Cost code ${num(issue.costCode)} has more than one installed quantity. Only the first is used.`;
+    case "duplicate-permit-id":
+      return `Permit ${num(issue.permitId)} is listed more than once. Only the first entry is counted.`;
+    case "duplicate-work-id":
+      return `Work ${num(issue.workId)} is listed more than once. Only the first entry is counted.`;
+    case "duplicate-observation-id":
+      return `Observation ${num(issue.observationId)} is listed more than once. Only the first entry is counted.`;
+    case "work-without-a-covering-permit":
+      return `Work ${num(issue.workId)} needs a ${num(issue.permitType)} permit, but none of that type covers its date.`;
+    case "work-relies-on-permit-with-unacknowledged-conditions":
+      return `Work ${num(issue.workId)} needs a ${num(issue.permitType)} permit. ${Array.isArray(issue.permitIds) ? issue.permitIds.join(", ") : num(issue.permitIds)} covers its date, but not every condition on it has been acknowledged, so the work cannot rely on it yet.`;
+    case "permit-condition-not-acknowledged":
+      return `Permit ${num(issue.permitId)}: the condition "${num(issue.condition)}" has not been acknowledged.`;
+    case "acknowledgement-for-unknown-condition":
+      return `Permit ${num(issue.permitId)}: "${num(issue.condition)}" is acknowledged but is not one of the permit's conditions.`;
+    case "observation-closed-before-raised":
+      return `Observation ${num(issue.observationId)} is dated as closed before it was raised.`;
+    case "open-observation-overdue":
+      return `Observation ${num(issue.observationId)} (${num(issue.severity)} severity) had its corrective action due on ${num(issue.dueOn)} and is still open, ${num(issue.daysOverdue)} ${Number(issue.daysOverdue) === 1 ? "day" : "days"} overdue.`;
+    case "open-high-severity-observation":
+      return `Observation ${num(issue.observationId)} is high severity and still open.`;
     default: {
       const { kind, ...rest } = issue;
       const details = Object.entries(rest).map(([key, value]) => `${key}: ${String(value)}`).join(", ");

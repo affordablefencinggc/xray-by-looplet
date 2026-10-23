@@ -43,6 +43,8 @@ test("unacknowledged conditions and acknowledgements of unknown conditions are r
   assert.deepEqual(result.issues, [
     { kind: "permit-condition-not-acknowledged", permitId: "P1", condition: "extinguisher" },
     { kind: "acknowledgement-for-unknown-condition", permitId: "P1", condition: "made up" },
+    // W1 relies on this permit, whose "extinguisher" condition is not acknowledged, so it cannot yet rely on it.
+    { kind: "work-relies-on-permit-with-unacknowledged-conditions", workId: "W1", permitType: "hot work", permitIds: ["P1"] },
   ]);
 });
 
@@ -80,4 +82,20 @@ test("a permit ending before it starts, impossible dates and extra keys are reje
   const snapshot = JSON.stringify(given);
   checkSiteSafety(given);
   assert.equal(JSON.stringify(given), snapshot);
+});
+
+test("work that relies on a permit with an unacknowledged condition is reported, not treated as covered", () => {
+  // The permit covers the date, but "extinguisher" was never acknowledged, so the work cannot rely on it yet.
+  const result = checkSiteSafety(input({ permits: [permit({ acknowledgedConditions: ["fire watch"] })] }));
+  assert.deepEqual(result.issues.map((issue) => issue.kind).sort(), ["permit-condition-not-acknowledged", "work-relies-on-permit-with-unacknowledged-conditions"]);
+  const reliance = result.issues.find((issue) => issue.kind === "work-relies-on-permit-with-unacknowledged-conditions");
+  assert.deepEqual(reliance, { kind: "work-relies-on-permit-with-unacknowledged-conditions", workId: "W1", permitType: "hot work", permitIds: ["P1"] });
+  // A second permit of the same type that is fully acknowledged covers the work, so only the first permit's own condition is reported.
+  const covered = checkSiteSafety(input({ permits: [permit({ acknowledgedConditions: [] }), permit({ permitId: "P2" })] }));
+  assert.ok(!covered.issues.some((issue) => issue.kind === "work-relies-on-permit-with-unacknowledged-conditions"));
+  assert.ok(!covered.issues.some((issue) => issue.kind === "work-without-a-covering-permit"));
+  // No permit covers the date at all: the original issue, not the new one.
+  const none = checkSiteSafety(input({ permits: [permit({ acknowledgedConditions: [] })], work: [work({ workDate: "2026-10-30" })] }));
+  assert.ok(none.issues.some((issue) => issue.kind === "work-without-a-covering-permit"));
+  assert.ok(!none.issues.some((issue) => issue.kind === "work-relies-on-permit-with-unacknowledged-conditions"));
 });

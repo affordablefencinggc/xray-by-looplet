@@ -80,6 +80,13 @@ export function ConstructionDraftResult({ result }: { result: ConstructionFormRe
       <p className="industry-note">Hours are added in exact hundredths. Productivity is the installed quantity divided by the hours and only appears where you entered an installed quantity: otherwise it is Unknown, not zero. These total what you typed; they do not verify attendance or work done.</p>
     </div>}
 
-    {!result.rfiRegister && !result.submittalRegister && !result.inspectionTestPlan && !result.asBuiltMarkup && !result.deliveryReceiving && !result.crewTimesheets && <p className="industry-note">Nothing entered yet. Fill in a row above and press Calculate construction draft.</p>}
+    {result.siteSafety && <div data-construction-section="site-safety">
+      <h3>Site safety records</h3>
+      <p>As of {result.siteSafety.asOf}: {result.siteSafety.permitCount} {result.siteSafety.permitCount === 1 ? "permit" : "permits"}, {result.siteSafety.observationCounts.open} open and {result.siteSafety.observationCounts.closed} closed observations.</p>
+      {issueList(result.siteSafety.issues)}
+      <p className="industry-note">A permit covers its first and last day. An observation closes only with a hashed evidence file. An open high-severity observation is always reported. This compares the records you typed; it does not assess safety or judge any condition.</p>
+    </div>}
+
+    {!result.rfiRegister && !result.submittalRegister && !result.inspectionTestPlan && !result.asBuiltMarkup && !result.deliveryReceiving && !result.crewTimesheets && !result.siteSafety && <p className="industry-note">Nothing entered yet. Fill in a row above and press Calculate construction draft.</p>}
   </section>;
 }

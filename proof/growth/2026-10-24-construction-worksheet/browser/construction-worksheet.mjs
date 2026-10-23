@@ -308,6 +308,58 @@ async function runOne(spec) {
   check("hours-exact-productivity-unknown-not-zero", { frame: "35.25 hours, 40 m2, 1.135 per hour", paint: "1.5 hours, installed and per hour Unknown", issues: "Sam 28 hours in a day; FRAME entered twice; GHOST has no hours" });
   await shot("03f-timesheet-result.png", "crew timesheets: exact hours, productivity only where a quantity was entered, a worker over 24 hours, a repeated entry and an output for an unused cost code", form.locator('[data-construction-section="crew-timesheets"]'));
 
+  // 2g. Permits and observations, as of 2026-10-22: hot work permit P1 covers 2026-10-20 to 2026-10-22 but "extinguisher" is not acknowledged.
+  //     W1 (2026-10-21) needs hot work, so it relies on that permit; W2 (2026-10-25) is outside the permit. O1 is low and 10 days overdue,
+  //     O2 is high and open, O3 is closed with an evidence fingerprint.
+  await fill(form.getByLabel("Site safety as-of date", { exact: true }), "2026-10-22");
+  const permitRow = await addRow("Add permit", "Permit 1");
+  await fill(permitRow.getByLabel("Permit", { exact: true }), "P1");
+  await fill(permitRow.getByLabel("Permit type", { exact: true }), "hot work");
+  await fill(permitRow.getByLabel("Permit holder", { exact: true }), "Welder");
+  await fill(permitRow.getByLabel("Permit issued by", { exact: true }), "Supervisor");
+  await fill(permitRow.getByLabel("Permit valid from", { exact: true }), "2026-10-20");
+  await fill(permitRow.getByLabel("Permit valid to", { exact: true }), "2026-10-22");
+  await fill(permitRow.getByLabel("Permit conditions", { exact: true }), "fire watch; extinguisher");
+  await fill(permitRow.getByLabel("Permit conditions acknowledged", { exact: true }), "fire watch");
+  const addSafetyWork = async (index, id, description, date) => {
+    const row = await addRow("Add work", `Work ${index}`);
+    await fill(row.getByLabel("Work", { exact: true }), id);
+    await fill(row.getByLabel("Work description", { exact: true }), description);
+    await fill(row.getByLabel("Work date", { exact: true }), date);
+    await fill(row.getByLabel("Work permit types needed", { exact: true }), "hot work");
+  };
+  await addSafetyWork(1, "W1", "Weld brackets", "2026-10-21");
+  await addSafetyWork(2, "W2", "Weld handrails", "2026-10-25");
+  const addObservation = async (index, id, raised, severity, description, due, closed) => {
+    const row = await addRow("Add observation", `Observation ${index}`);
+    await fill(row.getByLabel("Observation", { exact: true }), id);
+    await fill(row.getByLabel("Observation raised date", { exact: true }), raised);
+    await fill(row.getByLabel("Observation raised by", { exact: true }), "Inspector");
+    await row.getByLabel("Observation severity", { exact: true }).selectOption(severity);
+    await fill(row.getByLabel("Observation description", { exact: true }), description);
+    if (due) await fill(row.getByLabel("Observation corrective action due date (optional)", { exact: true }), due);
+    if (closed) {
+      await fill(row.getByLabel("Observation closed date", { exact: true }), "2026-10-19");
+      await fill(row.getByLabel("Observation closed by", { exact: true }), "Foreman");
+      await fill(row.getByLabel("Observation closing evidence fingerprint (SHA-256)", { exact: true }), "c".repeat(64));
+    }
+  };
+  await addObservation(1, "O1", "2026-10-18", "low", "Loose cable", "2026-10-12", false);
+  await addObservation(2, "O2", "2026-10-18", "high", "Unguarded edge", "", false);
+  await addObservation(3, "O3", "2026-10-18", "low", "Spill", "", true);
+  await calculate();
+  await form.locator("[data-construction-result]").waitFor();
+  const sf = await sectionText("site-safety");
+  assert.match(sf, /As of 2026-10-22: 1 permit, 2 open and 1 closed observations\./, `counts in: ${sf}`);
+  assert.match(sf, /Permit P1: the condition "extinguisher" has not been acknowledged\./, `condition in: ${sf}`);
+  assert.match(sf, /Work W1 needs a hot work permit\. P1 covers its date, but not every condition on it has been acknowledged, so the work cannot rely on it yet\./, `reliance in: ${sf}`);
+  assert.match(sf, /Work W2 needs a hot work permit, but none of that type covers its date\./, `uncovered in: ${sf}`);
+  assert.match(sf, /Observation O1 \(low severity\) had its corrective action due on 2026-10-12 and is still open, 10 days overdue\./, `overdue in: ${sf}`);
+  assert.match(sf, /Observation O2 is high severity and still open\./, `high in: ${sf}`);
+  assert.ok(!/work-relies|permit-condition|open-high|\{|undefined/.test(sf), "no raw issue kind or JSON in the safety result");
+  check("permit-reliance-and-open-observations-in-words", { permit: "P1 covers 2026-10-20 to 22 but extinguisher is not acknowledged", w1: "relies on P1, cannot yet", w2: "no permit covers 2026-10-25", observations: "O1 10 days overdue, O2 high and open, O3 closed with evidence" });
+  await shot("03g-safety-result.png", "permits and observations: a permit with an unacknowledged condition that work cannot yet rely on, work outside any permit, an overdue and a high-severity open observation, each in a sentence", form.locator('[data-construction-section="site-safety"]'));
+
   // 3. Editing any input removes the result at once.
   await fill(rfi1.getByLabel("RFI subject", { exact: true }), "Slab edge detail 2");
   assert.equal(await form.locator("[data-construction-result]").count(), 0, "the result must disappear when an input changes");
@@ -360,7 +412,10 @@ async function runOne(spec) {
   assert.equal(await section("Timesheet entry 2").getByLabel("Timesheet hours", { exact: true }).inputValue(), "7.25");
   assert.equal(await section("Output 2").getByLabel("Output cost code", { exact: true }).inputValue(), "GHOST");
   assert.equal(await section("Output 2").getByLabel("Output installed quantity (optional)", { exact: true }).inputValue(), "5");
-  check("draft-survives-reload", { restored: "as-of dates, current drawing, both RFIs with their status and response, the submittal with its route, submissions and reviews, the inspection plan with its releasers and steps, the as-built drawing and redlines, the orders, order lines, dockets and docket lines, the timesheet entries and outputs" });
+  assert.equal(await section("Permit 1").getByLabel("Permit conditions acknowledged", { exact: true }).inputValue(), "fire watch");
+  assert.equal(await section("Work 2").getByLabel("Work date", { exact: true }).inputValue(), "2026-10-25");
+  assert.equal(await section("Observation 2").getByLabel("Observation severity", { exact: true }).inputValue(), "high");
+  check("draft-survives-reload", { restored: "as-of dates, current drawing, both RFIs with their status and response, the submittal with its route, submissions and reviews, the inspection plan with its releasers and steps, the as-built drawing and redlines, the orders, order lines, dockets and docket lines, the timesheet entries and outputs, the permit, work and observations" });
   await shot("05-after-reload.png", "the same worksheet after a reload", form);
   await context.close();
 }

@@ -11,6 +11,9 @@ import {
   createEmptyConstructionAsBuiltSource,
   createEmptyConstructionItpStep,
   createEmptyConstructionReview,
+  createEmptyConstructionSafetyObservation,
+  createEmptyConstructionSafetyPermit,
+  createEmptyConstructionSafetyWork,
   createEmptyConstructionTimesheetEntry,
   createEmptyConstructionTimesheetOutput,
   createEmptyConstructionRfi,
@@ -289,6 +292,65 @@ export function ConstructionDraftPanel({ value, onChange, disabled }: IndustryDr
         </fieldset>;
       })}
       <div className="industry-actions"><button type="button" disabled={value.timesheetOutputs.length >= 5000} onClick={() => change({ ...value, timesheetOutputs: [...value.timesheetOutputs, createEmptyConstructionTimesheetOutput()] })}>Add output</button></div>
+    </fieldset>
+
+    <fieldset disabled={disabled}>
+      <legend>Permits and safety observations</legend>
+      <p className="industry-note">List each permit with its dates, its conditions and the conditions acknowledged (each list separated by semicolons), then each piece of work with the permit types it needs (separated by semicolons), then each safety observation. To close an observation, give the date, who closed it and the SHA-256 fingerprint of the evidence file. Permit types and condition names are matched exactly as typed.</p>
+      {textField("saf-asof", "Site safety as-of date", value.safetyAsOf, next => change({ ...value, safetyAsOf: next }))}
+      {value.safetyPermits.map((entry, index) => {
+        const setItem = (patch: Partial<typeof entry>) => change({ ...value, safetyPermits: value.safetyPermits.map((row, i) => i === index ? { ...row, ...patch } : row) });
+        return <fieldset key={index}>
+          <legend>Permit {index + 1}</legend>
+          <div className="industry-fields">
+            {textField(`sp-${index}-id`, "Permit", entry.permitId, next => setItem({ permitId: next }))}
+            {textField(`sp-${index}-type`, "Permit type", entry.permitType, next => setItem({ permitType: next }))}
+            {textField(`sp-${index}-holder`, "Permit holder", entry.holder, next => setItem({ holder: next }))}
+            {textField(`sp-${index}-by`, "Permit issued by", entry.issuedBy, next => setItem({ issuedBy: next }))}
+            {textField(`sp-${index}-from`, "Permit valid from", entry.validFrom, next => setItem({ validFrom: next }))}
+            {textField(`sp-${index}-to`, "Permit valid to", entry.validTo, next => setItem({ validTo: next }))}
+          </div>
+          {textField(`sp-${index}-cond`, "Permit conditions", entry.conditions, next => setItem({ conditions: next }))}
+          {textField(`sp-${index}-ack`, "Permit conditions acknowledged", entry.acknowledgedConditions, next => setItem({ acknowledgedConditions: next }))}
+          <button type="button" onClick={() => change({ ...value, safetyPermits: value.safetyPermits.filter((_, i) => i !== index) })}>Remove permit {index + 1}</button>
+        </fieldset>;
+      })}
+      <div className="industry-actions"><button type="button" disabled={value.safetyPermits.length >= 5000} onClick={() => change({ ...value, safetyPermits: [...value.safetyPermits, createEmptyConstructionSafetyPermit()] })}>Add permit</button></div>
+      {value.safetyWork.map((entry, index) => {
+        const setItem = (patch: Partial<typeof entry>) => change({ ...value, safetyWork: value.safetyWork.map((row, i) => i === index ? { ...row, ...patch } : row) });
+        return <fieldset key={index}>
+          <legend>Work {index + 1}</legend>
+          <div className="industry-fields">
+            {textField(`sw-${index}-id`, "Work", entry.workId, next => setItem({ workId: next }))}
+            {textField(`sw-${index}-desc`, "Work description", entry.description, next => setItem({ description: next }))}
+            {textField(`sw-${index}-date`, "Work date", entry.workDate, next => setItem({ workDate: next }))}
+            {textField(`sw-${index}-req`, "Work permit types needed", entry.requiredPermitTypes, next => setItem({ requiredPermitTypes: next }))}
+          </div>
+          <button type="button" onClick={() => change({ ...value, safetyWork: value.safetyWork.filter((_, i) => i !== index) })}>Remove work {index + 1}</button>
+        </fieldset>;
+      })}
+      <div className="industry-actions"><button type="button" disabled={value.safetyWork.length >= 20000} onClick={() => change({ ...value, safetyWork: [...value.safetyWork, createEmptyConstructionSafetyWork()] })}>Add work</button></div>
+      {value.safetyObservations.map((entry, index) => {
+        const setItem = (patch: Partial<typeof entry>) => change({ ...value, safetyObservations: value.safetyObservations.map((row, i) => i === index ? { ...row, ...patch } : row) });
+        return <fieldset key={index}>
+          <legend>Observation {index + 1}</legend>
+          <div className="industry-fields">
+            {textField(`so-${index}-id`, "Observation", entry.observationId, next => setItem({ observationId: next }))}
+            {textField(`so-${index}-on`, "Observation raised date", entry.raisedOn, next => setItem({ raisedOn: next }))}
+            {textField(`so-${index}-by`, "Observation raised by", entry.raisedBy, next => setItem({ raisedBy: next }))}
+            <label htmlFor={`${prefix}-so-${index}-sev`}>Observation severity<select aria-label="Observation severity" id={`${prefix}-so-${index}-sev`} value={entry.severity} onChange={event => setItem({ severity: event.target.value === "high" ? "high" : event.target.value === "medium" ? "medium" : "low" })}><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></label>
+          </div>
+          {textField(`so-${index}-desc`, "Observation description", entry.description, next => setItem({ description: next }))}
+          <div className="industry-fields">
+            {textField(`so-${index}-due`, "Observation corrective action due date (optional)", entry.correctiveActionDueOn, next => setItem({ correctiveActionDueOn: next }))}
+            {textField(`so-${index}-closed`, "Observation closed date", entry.closedOn, next => setItem({ closedOn: next }))}
+            {textField(`so-${index}-closedby`, "Observation closed by", entry.closedBy, next => setItem({ closedBy: next }))}
+            {textField(`so-${index}-hash`, "Observation closing evidence fingerprint (SHA-256)", entry.evidenceSha256, next => setItem({ evidenceSha256: next }))}
+          </div>
+          <button type="button" onClick={() => change({ ...value, safetyObservations: value.safetyObservations.filter((_, i) => i !== index) })}>Remove observation {index + 1}</button>
+        </fieldset>;
+      })}
+      <div className="industry-actions"><button type="button" disabled={value.safetyObservations.length >= 20000} onClick={() => change({ ...value, safetyObservations: [...value.safetyObservations, createEmptyConstructionSafetyObservation()] })}>Add observation</button></div>
     </fieldset>
 
     <div className="industry-actions"><button type="submit" disabled={disabled}>Calculate construction draft</button></div>

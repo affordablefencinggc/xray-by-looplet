@@ -1,6 +1,7 @@
 import { z, ZodError } from "zod";
 import { checkRfiRegister } from "./rfiRegister.ts";
 import { checkAsBuiltMarkup } from "./asBuiltMarkup.ts";
+import { checkSiteSafety } from "./permitsAndObservations.ts";
 import { summariseTimesheets } from "./crewTimesheets.ts";
 import { checkDeliveryReceiving } from "./deliveryReceiving.ts";
 import { checkInspectionTestPlan } from "./inspectionTestPlan.ts";
@@ -50,6 +51,15 @@ const deliveryDocketLineForm = z.object({ docketNumber: text, itemCode: text, un
 const timesheetEntryForm = z.object({ entryId: text, worker: text, workDate: text, costCode: text, hours: text }).strict();
 const timesheetOutputForm = z.object({ costCode: text, unit: text, installedQty: text }).strict();
 
+const safetyPermitForm = z.object({
+  permitId: text, permitType: text, holder: text, validFrom: text, validTo: text, conditions: text, acknowledgedConditions: text, issuedBy: text,
+}).strict();
+const safetyWorkForm = z.object({ workId: text, description: text, workDate: text, requiredPermitTypes: text }).strict();
+const safetyObservationForm = z.object({
+  observationId: text, raisedOn: text, raisedBy: text, severity: z.enum(["low", "medium", "high"]), description: text,
+  correctiveActionDueOn: text, closedOn: text, closedBy: text, evidenceSha256: text,
+}).strict();
+
 export const constructionFormSchema = z.object({
   asOf: text,
   currentRevisions: z.array(drawingForm).max(2000),
@@ -59,6 +69,10 @@ export const constructionFormSchema = z.object({
   submittals: z.array(submittalForm).max(2000).default([]),
   submissions: z.array(submissionForm).max(10000).default([]),
   reviews: z.array(reviewForm).max(50000).default([]),
+  safetyAsOf: text.default(""),
+  safetyPermits: z.array(safetyPermitForm).max(5000).default([]),
+  safetyWork: z.array(safetyWorkForm).max(20000).default([]),
+  safetyObservations: z.array(safetyObservationForm).max(20000).default([]),
   timesheetEntries: z.array(timesheetEntryForm).max(50000).default([]),
   timesheetOutputs: z.array(timesheetOutputForm).max(5000).default([]),
   deliveryOrders: z.array(deliveryOrderForm).max(2000).default([]),
@@ -96,6 +110,9 @@ export const createEmptyConstructionDeliveryDocket = (): ConstructionForm["deliv
 export const createEmptyConstructionDeliveryDocketLine = (): ConstructionForm["deliveryDocketLines"][number] => ({ docketNumber: "", itemCode: "", unit: "", deliveredQty: "", rejectedQty: "" });
 export const createEmptyConstructionTimesheetEntry = (): ConstructionForm["timesheetEntries"][number] => ({ entryId: "", worker: "", workDate: "", costCode: "", hours: "" });
 export const createEmptyConstructionTimesheetOutput = (): ConstructionForm["timesheetOutputs"][number] => ({ costCode: "", unit: "", installedQty: "" });
+export const createEmptyConstructionSafetyPermit = (): ConstructionForm["safetyPermits"][number] => ({ permitId: "", permitType: "", holder: "", validFrom: "", validTo: "", conditions: "", acknowledgedConditions: "", issuedBy: "" });
+export const createEmptyConstructionSafetyWork = (): ConstructionForm["safetyWork"][number] => ({ workId: "", description: "", workDate: "", requiredPermitTypes: "" });
+export const createEmptyConstructionSafetyObservation = (): ConstructionForm["safetyObservations"][number] => ({ observationId: "", raisedOn: "", raisedBy: "", severity: "low", description: "", correctiveActionDueOn: "", closedOn: "", closedBy: "", evidenceSha256: "" });
 export const createEmptyConstructionForm = (): ConstructionForm => ({
   asOf: "",
   currentRevisions: [],
@@ -104,6 +121,10 @@ export const createEmptyConstructionForm = (): ConstructionForm => ({
   submittals: [],
   submissions: [],
   reviews: [],
+  safetyAsOf: "",
+  safetyPermits: [],
+  safetyWork: [],
+  safetyObservations: [],
   timesheetEntries: [],
   timesheetOutputs: [],
   deliveryOrders: [],
@@ -199,6 +220,7 @@ export type ConstructionFormResult = {
   asBuiltMarkup: ReturnType<typeof checkAsBuiltMarkup> | null;
   deliveryReceiving: ReturnType<typeof checkDeliveryReceiving> | null;
   crewTimesheets: ReturnType<typeof summariseTimesheets> | null;
+  siteSafety: ReturnType<typeof checkSiteSafety> | null;
 };
 
 /** Run every check the user has entered inputs for. A worksheet with nothing entered reports nothing rather
@@ -445,7 +467,58 @@ export function calculateConstructionForm(form: unknown): ConstructionFormResult
       }),
     });
   };
-  return { rfiRegister: rfiRegister(), submittalRegister: submittalRegister(), inspectionTestPlan: inspectionTestPlan(), asBuiltMarkup: asBuiltMarkup(), deliveryReceiving: deliveryReceiving(), crewTimesheets: crewTimesheets() };
+  const permitRows = parsed.safetyPermits.filter((entry) => !rowIsBlank([entry.permitId, entry.permitType, entry.holder, entry.validFrom, entry.validTo, entry.conditions, entry.acknowledgedConditions, entry.issuedBy]));
+  const workRows = parsed.safetyWork.filter((entry) => !rowIsBlank([entry.workId, entry.description, entry.workDate, entry.requiredPermitTypes]));
+  const observationRows = parsed.safetyObservations.filter((entry) => !rowIsBlank([entry.observationId, entry.raisedOn, entry.raisedBy, entry.description, entry.correctiveActionDueOn, entry.closedOn, entry.closedBy, entry.evidenceSha256]));
+  const semicolonList = (value: string) => value.split(";").map((part) => part.trim()).filter((part) => part !== "");
+  const siteSafety = (): ReturnType<typeof checkSiteSafety> | null => {
+    if (permitRows.length === 0 && workRows.length === 0 && observationRows.length === 0 && parsed.safetyAsOf.trim() === "") return null;
+    if (permitRows.length === 0 && workRows.length === 0 && observationRows.length === 0) throw Error("Site safety: enter at least one permit, piece of work or observation.");
+    return checkSiteSafety({
+      asOf: dateFrom(parsed.safetyAsOf, "Site safety as-of date"),
+      permits: permitRows.map((entry, index) => {
+        const label = `Permit ${index + 1}`;
+        const validFrom = dateFrom(entry.validFrom, `${label} valid from`);
+        const validTo = dateFrom(entry.validTo, `${label} valid to`);
+        if (validTo < validFrom) throw Error(`${label} valid to: a permit cannot end before it starts.`);
+        return {
+          permitId: requiredText(entry.permitId, `${label} id`),
+          permitType: requiredText(entry.permitType, `${label} type`),
+          holder: requiredText(entry.holder, `${label} holder`),
+          validFrom,
+          validTo,
+          conditions: semicolonList(entry.conditions),
+          acknowledgedConditions: semicolonList(entry.acknowledgedConditions),
+          issuedBy: requiredText(entry.issuedBy, `${label} issued by`),
+        };
+      }),
+      work: workRows.map((entry, index) => {
+        const label = `Work ${index + 1}`;
+        return {
+          workId: requiredText(entry.workId, `${label} id`),
+          description: requiredText(entry.description, `${label} description`),
+          workDate: dateFrom(entry.workDate, `${label} date`),
+          requiredPermitTypes: semicolonList(entry.requiredPermitTypes),
+        };
+      }),
+      observations: observationRows.map((entry, index) => {
+        const label = `Observation ${index + 1}`;
+        const closing = entry.closedOn.trim() !== "" || entry.closedBy.trim() !== "" || entry.evidenceSha256.trim() !== "";
+        const due = optionalDateFrom(entry.correctiveActionDueOn, `${label} corrective action due date`);
+        if (closing && !/^[a-f0-9]{64}$/.test(entry.evidenceSha256.trim())) throw Error(`${label} closing evidence: enter the 64-character lowercase hex SHA-256 of the evidence file. An observation closes only with evidence.`);
+        return {
+          observationId: requiredText(entry.observationId, `${label} id`),
+          raisedOn: dateFrom(entry.raisedOn, `${label} raised date`),
+          raisedBy: requiredText(entry.raisedBy, `${label} raised by`),
+          severity: entry.severity,
+          description: requiredText(entry.description, `${label} description`),
+          ...(due === undefined ? {} : { correctiveActionDueOn: due }),
+          ...(!closing ? {} : { closure: { closedOn: dateFrom(entry.closedOn, `${label} closed date`), closedBy: requiredText(entry.closedBy, `${label} closed by`), evidenceSha256: entry.evidenceSha256.trim() } }),
+        };
+      }),
+    });
+  };
+  return { rfiRegister: rfiRegister(), submittalRegister: submittalRegister(), inspectionTestPlan: inspectionTestPlan(), asBuiltMarkup: asBuiltMarkup(), deliveryReceiving: deliveryReceiving(), crewTimesheets: crewTimesheets(), siteSafety: siteSafety() };
 }
 
 /** The same calculation for a screen: never throws, and turns a schema refusal into one plain sentence. */
