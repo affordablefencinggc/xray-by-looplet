@@ -8,6 +8,7 @@ import type { TakeoffMeasurement } from "./takeoffItems.ts";
 import type { SourceModelPartOption } from "./SourceModelPartsContext.tsx";
 import { getModelPartAssociationState, modelPartExportReferences } from "./takeoffModelPartAssociation.ts";
 import { calibrationLineageForSheet } from "./calibrationRevision.ts";
+import { logExport } from "./exportLogBrowser.ts";
 import {
   resolveTakeoffSourceTarget,
   sameTakeoffSourceTarget,
@@ -151,6 +152,7 @@ export function TakeoffItemsPanel() {
     link.href = URL.createObjectURL(blob);
     link.download = `takeoff-items-${safeFileName(drawingName)}.csv`;
     link.click();
+    logExport("takeoff-summary-csv", job.id, link.download, job.revision, takeoffItemsCsv(totals, drawingName));
     setTimeout(() => URL.revokeObjectURL(link.href), 1000);
   }
 
@@ -198,6 +200,7 @@ export function TakeoffItemsPanel() {
     link.href = URL.createObjectURL(blob);
     link.download = TAKEOFF_EVIDENCE_CSV_FILENAME;
     link.click();
+    logExport("takeoff-evidence-csv", currentJob.id, TAKEOFF_EVIDENCE_CSV_FILENAME, currentJob.revision, csv);
     setTimeout(() => URL.revokeObjectURL(link.href), 1000);
   }
 

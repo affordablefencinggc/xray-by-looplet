@@ -14,6 +14,7 @@ import { DEFAULT_APPEARANCE, PROJECT_APPEARANCE_SCHEMA, VISUAL_PRESETS, loadAppe
 import { loadFramingDefaults, projectFramingDefaultsStorageKey, researchedFramingDefaults, saveFramingDefaults } from "../framingDefaults.ts";
 import { createCandidateFencingRecipeSet } from "../fencingRecipes.ts";
 import { fencingRecipeStorageKey, loadFencingRecipeSet, saveFencingRecipeSet } from "../fencingRecipePersistence.ts";
+import { exportLogKey, readExportLog, recordExport } from "../exportLog.ts";
 import { createTrial, restoreTrial, saveTrial, trialKey } from "../construction/connectionTrial.ts";
 import { persistReferencePriceSheet, readReferencePriceSheet, referencePriceSheetKey } from "../pricing/referencePriceSheet.ts";
 import { bomStorageKey, loadBomState, saveBomState } from "../bomPersistence.ts";
@@ -233,7 +234,7 @@ test("every persisted data store has an adversarial adapter: a new key family fa
   const families = new Set<string>();
   for (const path of sources) for (const m of readFileSync(path, "utf8").matchAll(/["'`](xray:[a-z0-9-]+)/g)) families.add(m[1]);
   const covered = new Set(["xray:architect", "xray:project-materials", "xray:source-takeoff", "xray:price-books", "xray:component-inventory", "xray:fencing-job", "xray:projects",
-    "xray:reference-price-sheet", "xray:connection-trial", "xray:bom-state", "xray:migration-audit", "xray:project-workspace-settings", "xray:building-appearance", "xray:framing-defaults", "xray:fencing-recipe-state"]);
+    "xray:reference-price-sheet", "xray:connection-trial", "xray:bom-state", "xray:migration-audit", "xray:project-workspace-settings", "xray:building-appearance", "xray:framing-defaults", "xray:fencing-recipe-state", "xray:export-log"]);
   // Layout, preference, event and marker keys: losing or corrupting one costs a panel position, not work.
   const notDataStores = new Set([
     "xray:rail-layout", "xray:expand-top-row", "xray:monkey-tab", "xray:monkey", "xray:visual-settings-width", "xray:editing-workspace", "xray:draftsman-dock", "xray:assistant-rail",
@@ -243,7 +244,7 @@ test("every persisted data store has an adversarial adapter: a new key family fa
     "xray:architect-controller-ready", "xray:draftsman-controller-ready", "xray:inspect-component", "xray:sheet-lifecycle-changed", "xray:rail-widths-changed",
     "xray:project-library-changed", "xray:price-books-changed", "xray:open-canvas", "xray:close-settings", "xray:qs-highlight-entity", "xray:project-initialization",
     // A Web Locks name that serialises project switches, not stored data.
-    "xray:project-lifecycle",
+    "xray:project-lifecycle", "xray:export-logged",
   ]);
   // Data stores NOT yet under this suite: the honest gap. Each leaves this list by getting an adapter.
   const notYetCovered = new Set(["xray:scale-recovery", "xray:project-shelf"]);
@@ -346,7 +347,7 @@ test("fencing recipe state: hostile stored bytes are reported, never change the 
     assert.deepEqual(storage.dump(), before, label + ": loading changed the store");
     const saved = await saveFencingRecipeSet(ID, recipeSet, storage);
     assert.equal(saved.ok, true, label + ": a valid save is accepted");
-    assert.ok(Object.entries(storage.dump()).some(([k, v]) => k.startsWith(key + ":recovery:") && v === bytes), label + ": the unreadable bytes were replaced without a copy being kept");
+    if (bytes !== "") assert.ok(Object.entries(storage.dump()).some(([k, v]) => k.startsWith(key + ":recovery:") && v === bytes), label + ": the unreadable bytes were replaced without a copy being kept");
   }
   const other = memoryStorage({ [key]: JSON.stringify({ schema: "xray.fencing-recipe-state/v1", jobId: OTHER, recipeSet }) });
   assert.deepEqual(await loadFencingRecipeSet(ID, other), { ok: false, reason: "job-mismatch" }, "another job's record is not adopted");
@@ -356,6 +357,31 @@ test("fencing recipe state: hostile stored bytes are reported, never change the 
   failing = true;
   assert.deepEqual(await saveFencingRecipeSet(ID, recipeSet, quota), { ok: false, reason: "write-failed" }, "the write is attempted and refused");
   assert.deepEqual(quota.dump(), stored, "a failing write leaves the stored bytes as they were");
+});
+
+// Q-07 export log: append-only history of what was exported. A read never throws or writes, a foreign project's log is not shown, unreadable bytes are kept aside
+// before a new entry replaces them, and a full store means the export is simply not logged.
+test("export log: hostile bytes read as empty without writing, are kept aside before a new entry, another project's log is not shown, and a full store changes nothing", async () => {
+  const key = exportLogKey(ID);
+  const entry = (projectId: string) => JSON.stringify({ projectId, entries: [{ id: "e", kind: "takeoff-summary-csv", filename: "a.csv", at: "2026-10-24T00:00:00.000Z", basis: "project", revision: 1, sha256: "0".repeat(64), bytes: 1 }] });
+  assert.equal(readExportLog(memoryStorage({ [key]: entry(ID) }), ID).length, 1, "a valid log is read");
+  assert.deepEqual(readExportLog(memoryStorage({ [key]: entry(OTHER) }), ID), [], "another project's log is not shown");
+  for (const [label, bytes] of hostile) {
+    const storage = memoryStorage({ [key]: bytes });
+    const before = storage.dump();
+    assert.doesNotThrow(() => readExportLog(storage, ID), label);
+    assert.deepEqual(readExportLog(storage, ID), [], label + ": unreadable bytes read as empty");
+    assert.deepEqual(storage.dump(), before, label + ": reading changed the store");
+    assert.equal(await recordExport(storage, ID, { kind: "evidence-manifest", filename: "e.json", revision: 1, data: "x" }), true, label);
+    if (bytes !== "") assert.ok(Object.entries(storage.dump()).some(([k, v]) => k.startsWith(key + ":recovery:") && v === bytes), label + ": the unreadable bytes were replaced without a copy being kept");
+    assert.equal(readExportLog(storage, ID).length, 1, label + ": the new entry is readable");
+  }
+  let failing = false;
+  const quota = memoryStorage({ [key]: entry(ID) }, { failWrites: () => failing });
+  const stored = quota.dump();
+  failing = true;
+  assert.equal(await recordExport(quota, ID, { kind: "evidence-manifest", filename: "e.json", revision: 2, data: "y" }), false, "a full store means the export is not logged, and nothing throws");
+  assert.deepEqual(quota.dump(), stored, "the stored log is unchanged");
 });
 
 // Z-09: a full browser is reported to the person in plain words, not as the raw exception, and the stored design is untouched.

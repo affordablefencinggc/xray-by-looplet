@@ -1,3 +1,4 @@
+import { logExport } from "../exportLogBrowser.ts";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ApplyRevisionSection } from "./ApplyRevisionSection.tsx";
 import { ConversionSection } from "./ConversionSection.tsx";
@@ -232,7 +233,7 @@ export function PriceBookPanel({ jobId, onSessionChange, bom: materialBom = null
       {bom && value && <BomPricingSection bom={bom} library={value} disabled={!!disabled} onSave={saveMapping} />}
       <p className="price-help">Apply a saved rate by entering its quantity in the stated unit. Each line is its quantity times the supplier rate, rounded half-up to the book's decimal precision; a line itself adds no tax, freight, waste or markup. Currency conversion, escalation, discount, contingency, margin and tax are added in the sections below, and the approved quote combines them in one stated order.</p>
       {value && <QuoteDraftForm key={jobId} library={value} register={bom} disabled={!!disabled} onSave={save} onNotice={setNotice} />}
-      {!!value?.worksheet.length && <><button className="pill" onClick={() => download(pricedWorksheetCsv(value), "project-priced-worksheet.csv")}><Download size={16} />Export priced worksheet CSV</button>
+      {!!value?.worksheet.length && <><button className="pill" onClick={() => { const csv = pricedWorksheetCsv(value); download(csv, "project-priced-worksheet.csv"); logExport("priced-worksheet-csv", value.jobId, "project-priced-worksheet.csv", value.revision, csv); }}><Download size={16} />Export priced worksheet CSV</button>
         <div className="price-review"><h3>Worksheet subtotals</h3>{pricedWorksheetTotals(value).map((total, i) => <p key={i}><strong>{total.currency} {total.amount}</strong> · {taxLabel(total.taxBasis)}{total.taxPercent !== null ? ` (${total.taxPercent}%)` : ""} · {total.count} lines</p>)}<p className="price-help">Subtotals sum rounded line amounts. Different currencies, tax bases and amount precisions stay separate.</p></div></>}
       {rate && revision && book && <div className="price-review"><h3>Review priced line</h3><p><strong>{rate.description}</strong> · {rate.stockCode || "No stock code"}</p><p>{quoteRate(rate.rate)} {revision.metadata.currency} / {rate.unit} · {taxLabel(revision.metadata.taxBasis)} · {book.name} revision {revision.revision}</p>
         {book.revisions.length > revision.revision && <p>A newer revision exists. This line will use the older revision you selected.</p>}

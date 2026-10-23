@@ -20,6 +20,7 @@ import { NumberField, TextField } from "./ArchitectInspector";
 import { compareDrawingRevisions, type RevisionDeltaReport } from "./revisionDelta";
 import { issuedDrawing } from "./issuedDrawing";
 import { exportIssuedDrawingPdf } from "./issuedDrawingPdf";
+import { logExport } from "../exportLogBrowser";
 
 type ArchitectSheetsScope = { projectId: string; revision: number; generation: number };
 type ProjectScoped<T> = { projectId: string; value: T };
@@ -281,7 +282,7 @@ export function ArchitectSheets({
             if (issueSnapshot && sheetId) return exportIssuedDrawingPdf(issueSnapshot, sheetId);
             return { bytes: await exportDrawingPdf(projectSnapshot), filename };
           },
-          result => saveDownload(result.bytes, result.filename, "application/pdf"),
+          result => { saveDownload(result.bytes, result.filename, "application/pdf"); logExport("sheet-pdf", projectSnapshot.id, result.filename, projectSnapshot.revision, result.bytes as BlobPart); },
           undefined,
           undefined,
           error => onError(String(error)),

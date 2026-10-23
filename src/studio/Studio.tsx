@@ -27,6 +27,8 @@ import { detectHost, pickAndImportPlans, PlanImportCancelledError } from "./engi
 import { inspectPlanBytes } from "./documents";
 import { useStudio, type Pane } from "./store";
 import { GettingStarted } from "./GettingStarted";
+import { ExportLogPanel } from "./ExportLogPanel";
+import { logExport } from "./exportLogBrowser";
 import { CommandPalette } from "./CommandPalette";
 import { landingPane, loadRolePreset } from "./rolePreset";
 import { isPaletteShortcut } from "./paletteCommands";
@@ -2246,9 +2248,7 @@ function ProofPane() {
   function download() {
     const current = useStudio.getState();
     const readiness = getQuoteReadiness(current.job, current.assetReadiness, current.persistenceHydrated);
-    const blob = new Blob(
-      [
-        JSON.stringify(
+    const manifestText = JSON.stringify(
           {
             schema: "xray-evidence-manifest/v1",
             product: "xray-by-looplet",
@@ -2260,14 +2260,13 @@ function ProofPane() {
           },
           null,
           2,
-        ),
-      ],
-      { type: "application/json" },
-    );
+        );
+    const blob = new Blob([manifestText], { type: "application/json" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
     a.download = "xray-evidence.json";
     a.click();
+    logExport("evidence-manifest", current.job.id, "xray-evidence.json", current.job.revision, manifestText);
   }
   return (
     <div className="proof-workspace">
@@ -2291,6 +2290,7 @@ function ProofPane() {
           </p>
         )}
       </details>
+      <ExportLogPanel />
       <div className="proof-artifact-grid">
         <section className="proof-source-artifact">
           <span className="kicker">Source artifact</span>
