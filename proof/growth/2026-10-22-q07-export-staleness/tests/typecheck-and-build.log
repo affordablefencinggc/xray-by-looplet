@@ -1,29 +1,29 @@
 2026-10-22-q07-export-staleness H0 typecheck and build
-captured: 2026-10-23T18:47:07.455Z
-source.commit: c0ae4941fdf0c635c2b5fe081c0aae0f197dfe29
-source.subject: feat(exports): an export log on Checks > Evidence & exports marks each export current or out of date against the revision it was made from
+captured: 2026-10-23T18:56:13.485Z
+source.commit: 402d5aa4e0bfbad89d5cdebac15bf4fe1d41b04e
+source.subject: chore(proof): add Q-07 to the pricing row tools
 source.changes: (clean)
 $ npm run typecheck
-started: 2026-10-23T18:45:48.276Z
-finished: 2026-10-23T18:46:41.371Z
+started: 2026-10-23T18:50:01.399Z
+finished: 2026-10-23T18:51:05.955Z
 exit: 0
 
 
 
 $ vite build (no db:migrate)
-started: 2026-10-23T18:46:41.371Z
-finished: 2026-10-23T18:46:46.368Z
+started: 2026-10-23T18:51:05.956Z
+finished: 2026-10-23T18:55:15.826Z
 exit: 0
 
-[90m[[90mnitro[90m][39m [32m✔[39m You can deploy this build using [36mnpx nitro deploy --prebuilt[39m
-[build-resources] Local Windows build: below-normal priority; Rayon workers=6.
-(node:72280) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
-(Use `node --trace-deprecation ...` to show where the warning was created)
-[33m[33m[INEFFECTIVE_DYNAMIC_IMPORT] [0mnode_modules/three/examples/jsm/loaders/GLTFLoader.js is dynamically imported by src/studio/SiteImport.tsx but also statically imported by src/studio/FirstPersonArm.ts, dynamic import will not move module into another chunk.
+[33m[33m[PLUGIN_TIMINGS] [0mPlugin hooks ran for 25.4s of this 41.2s build (62%).
+The slowest hooks, timed inside each callback (the wait before a callback starts is excluded, the time it awaits is included):
+  - vite:asset load (53%, 21.9s, 1 call)
+  - vite:css-post renderChunk (5%, 2.1s, 39 calls)
+Additional hook time came from the hooks below and from hooks under 1s.
+3 hooks are listed without a time. Their calls overlapped, so the time inside one call includes work from other calls. To find their cost, profile the build with `node --cpu-prof`:
+  - tanstack-start-core:import-protection resolveId (2264 calls)
+  - @tailwindcss/vite:generate:build transform (53 calls)
+  - tanstack-start-core::server-fn:ssr transform (10 calls)
+See https://rolldown.rs/reference/InputOptions.checks#plugintimings for more details.
 [39m
-[33m[plugin builtin:vite-reporter] 
-(!) Some chunks are larger than 500 kB after minification. Consider:
-- Using dynamic import() to code-split the application
-- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.[39m
 
