@@ -114,9 +114,9 @@ try {
     let text = await status(page);
     assert.match(text, /Not confirmed saved/);
     assert.doesNotMatch(text, /Saved to this device/);
-    assert.match(text, /quota/i);
+    assert.match(text, /storage is full, so nothing was saved/i);
     const panelText = clean(await section.innerText());
-    assert.equal((panelText.match(/The quota has been exceeded/g) || []).length, 1, "the failure is shown once, in the save status line");
+    assert.equal((panelText.match(/storage is full, so nothing was saved/g) || []).length, 1, "the failure is shown once, in the save status line, in plain words");
     assert.doesNotMatch(panelText, /No tax, freight, waste, markup or currency conversion is added/, "the stale sentence is gone");
     assert.match(panelText, /Currency conversion, escalation, discount, contingency, margin and tax are added in the sections below/);
     assert.deepEqual(await stored(page, jobId), { blocked: false, revision: 1, books: 1, lines: 0 }, "nothing was stored");
