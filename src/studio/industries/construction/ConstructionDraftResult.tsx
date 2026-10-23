@@ -12,6 +12,15 @@ function issueList(issues: readonly Issue[]) {
   return <ul>{issues.map((issue, index) => <li key={index}>{constructionIssueSentence(issue)}</li>)}</ul>;
 }
 
+const syncOutcomeText: Record<string, string> = {
+  "fast-forward": "Applies cleanly",
+  "disagrees-with-another-device": "Disagrees with another device: not applied",
+  "conflict": "Conflict: edited from an old version",
+  "stale-nothing-lost": "Stale, nothing lost",
+  "rejected-unknown-record": "Rejected: record not on the server",
+  "rejected-base-ahead-of-server": "Rejected: based on a version the server does not have",
+};
+
 /** The draft result. Every figure is a count or comparison over the user's own entries; nothing is judged. */
 export function ConstructionDraftResult({ result }: { result: ConstructionFormResult }) {
   return <section className="industry-result construction-result" aria-live="polite" aria-label="Construction draft result" data-construction-result="true">
@@ -125,6 +134,20 @@ export function ConstructionDraftResult({ result }: { result: ConstructionFormRe
       <p className="industry-note">Items are matched by exact id and revision. This compares the lists and fingerprints you typed; it does not open or verify the files.</p>
     </div>}
 
-    {!result.rfiRegister && !result.submittalRegister && !result.inspectionTestPlan && !result.asBuiltMarkup && !result.deliveryReceiving && !result.crewTimesheets && !result.siteSafety && !result.progressClaims && !result.temporaryWorksAndLifts && !result.offlinePackage && <p className="industry-note">Nothing entered yet. Fill in a row above and press Calculate construction draft.</p>}
+    {result.syncConflicts && <div data-construction-section="sync-conflicts">
+      <h3>Offline synchronisation</h3>
+      <p>{result.syncConflicts.needsResolution === 0 ? "No push needs a person to resolve it." : `${result.syncConflicts.needsResolution} ${result.syncConflicts.needsResolution === 1 ? "push needs" : "pushes need"} a person to resolve ${result.syncConflicts.needsResolution === 1 ? "it" : "them"}. Both versions are kept.`}</p>
+      <div className="industry-table-wrap" tabIndex={0} role="region" aria-label="Pushes table"><table>
+        <caption>What each device's push does against the server's current version</caption>
+        <thead><tr><th>Device</th><th>Record</th><th>Outcome</th></tr></thead>
+        <tbody>{result.syncConflicts.outcomes.map((row) => <tr key={`${row.device}/${row.recordId}`}>
+          <td>{row.device}</td><td>{row.recordId}</td><td>{syncOutcomeText[row.outcome]}</td>
+        </tr>)}</tbody>
+      </table></div>
+      {issueList(result.syncConflicts.issues)}
+      <p className="industry-note">This compares the versions and fingerprints you typed. It never merges and never chooses a winner.</p>
+    </div>}
+
+    {!result.rfiRegister && !result.submittalRegister && !result.inspectionTestPlan && !result.asBuiltMarkup && !result.deliveryReceiving && !result.crewTimesheets && !result.siteSafety && !result.progressClaims && !result.temporaryWorksAndLifts && !result.offlinePackage && !result.syncConflicts && <p className="industry-note">Nothing entered yet. Fill in a row above and press Calculate construction draft.</p>}
   </section>;
 }

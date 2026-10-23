@@ -1,12 +1,12 @@
 {
   "schema": "xray.construction.worksheet/v1",
   "baseUrl": "http://127.0.0.1:8080/",
-  "startedAt": "2026-10-23T21:43:44.174Z",
+  "startedAt": "2026-10-23T21:52:38.929Z",
   "host": "Daniels",
   "node": "v24.19.0",
   "source": {
-    "commit": "e425a2acc214480f58861963b6c58933570ee7e1",
-    "srcChanges": "M src/studio/industries/construction/ConstructionDraftPanel.tsx\n M src/studio/industries/construction/ConstructionDraftResult.tsx\n M src/studio/industries/construction/constructionForm.test.ts\n M src/studio/industries/construction/constructionForm.ts\n M src/studio/industries/construction/constructionIssueText.ts\n M src/studio/industries/construction/offlinePackage.test.ts\n M src/studio/industries/construction/offlinePackage.ts\n?? src/studio/industries/construction/constructionOfflineForm.test.ts"
+    "commit": "fc1ac1cdcf13a2a96adfbaf8137071241088ec97",
+    "srcChanges": "M src/studio/industries/construction/ConstructionDraftPanel.tsx\n M src/studio/industries/construction/ConstructionDraftResult.tsx\n M src/studio/industries/construction/constructionForm.test.ts\n M src/studio/industries/construction/constructionForm.ts\n M src/studio/industries/construction/constructionIssueText.ts\n?? src/studio/industries/construction/constructionSyncForm.test.ts"
   },
   "input": "Playwright locator clicks, which dispatch trusted mouse events at the control's position; no touch or tap events; an isolated on-disk persistent profile in installed Chrome.",
   "runs": [
@@ -103,6 +103,15 @@
           "extra": "EXTRA-1"
         },
         {
+          "id": "sync-conflicts-never-merged-or-won",
+          "pass": true,
+          "summary": "3 pushes need a person",
+          "disagree": "Tablet-1 and Tablet-2 on R1",
+          "conflict": "Tablet-3 on R2 from version 0",
+          "stale": "Tablet-4 matches the server: nothing lost",
+          "unknown": "Tablet-5 on R9 rejected"
+        },
+        {
           "id": "result-disappears-on-edit",
           "pass": true
         },
@@ -119,7 +128,7 @@
         {
           "id": "draft-survives-reload",
           "pass": true,
-          "restored": "as-of dates, current drawing, both RFIs with their status and response, the submittal with its route, submissions and reviews, the inspection plan with its releasers and steps, the as-built drawing and redlines, the orders, order lines, dockets and docket lines, the timesheet entries and outputs, the permit, work and observations, the contract items, claims and claim lines, the temporary works items, cranes, chart points and lifts, the offline package lists"
+          "restored": "as-of dates, current drawing, both RFIs with their status and response, the submittal with its route, submissions and reviews, the inspection plan with its releasers and steps, the as-built drawing and redlines, the orders, order lines, dockets and docket lines, the timesheet entries and outputs, the permit, work and observations, the contract items, claims and claim lines, the temporary works items, cranes, chart points and lifts, the offline package lists, the server records and pushes"
         }
       ],
       "screenshots": [
@@ -154,8 +163,8 @@
             "width": 1280,
             "height": 800
           },
-          "bytes": 135313,
-          "sha256": "cccdf1d6bc169d82cb06de978e9d5874e1b1a84f1cb05b16e5aa2d3664ab514d",
+          "bytes": 135216,
+          "sha256": "be0ff0115affb1f64b0cc29ed249b5a45bf8a508508b4247a62fb10934ae3f77",
           "width": 1280,
           "height": 800
         },
@@ -166,8 +175,8 @@
             "width": 1280,
             "height": 800
           },
-          "bytes": 135960,
-          "sha256": "367812e2f84fba8154a0ecb6b00fd6bcb30b6e270337d92a5238aa280fc3ec01",
+          "bytes": 136621,
+          "sha256": "3fe665e265acedbe3ef5227f5e382341484ac8c41a5a14b5348c93b6223df1b9",
           "width": 1280,
           "height": 800
         },
@@ -178,8 +187,8 @@
             "width": 1280,
             "height": 800
           },
-          "bytes": 133061,
-          "sha256": "16aad4071d0610b6f225a982f7475c370fbd835b35d54ca3302295689444e1ea",
+          "bytes": 133548,
+          "sha256": "29d5a1b75a6772ee2c052a531b88c1d2be9abae2ddc4798f37d36c55d7e753d7",
           "width": 1280,
           "height": 800
         },
@@ -190,8 +199,8 @@
             "width": 1280,
             "height": 800
           },
-          "bytes": 137423,
-          "sha256": "42128aa8a012aa83ee5b5b68e94f21874357138ff292410f11279f6b56eb1090",
+          "bytes": 137453,
+          "sha256": "99d550f725a3a3b7f5580990353607ce42ecb9e91d8749178c7edddb4ed0df64",
           "width": 1280,
           "height": 800
         },
@@ -202,8 +211,8 @@
             "width": 1280,
             "height": 800
           },
-          "bytes": 135495,
-          "sha256": "9bd061ab8e8b419126ed7827a354266cd68536495d7003c06503f1bebbf8b75b",
+          "bytes": 135443,
+          "sha256": "4ddade2e4f8ced95466d8c5954654b869afd22cdab1a2b945f6fb6ba9ff7ef20",
           "width": 1280,
           "height": 800
         },
@@ -214,8 +223,8 @@
             "width": 1280,
             "height": 800
           },
-          "bytes": 133316,
-          "sha256": "d9b120738ea9c25c6c6ef8c7ec39ee59f7312677c60f6fcb3e3e726ccf15dedd",
+          "bytes": 133103,
+          "sha256": "e6e47e9bbfc080fe73423c5357324dfe29f7f532ac0545c6e9b769e379e4fbec",
           "width": 1280,
           "height": 800
         },
@@ -226,8 +235,8 @@
             "width": 1280,
             "height": 800
           },
-          "bytes": 145701,
-          "sha256": "025d1c21fdf050f7b1263e7562bfc0a0762061856b8d4fe7486484bccfe8dd36",
+          "bytes": 145567,
+          "sha256": "676ccb2b0e01a88eb86047069f7c83612106f0a2f3924dd689187a80333ff501",
           "width": 1280,
           "height": 800
         },
@@ -238,8 +247,8 @@
             "width": 1280,
             "height": 800
           },
-          "bytes": 147563,
-          "sha256": "1fb612cc50e2a5512a8316602fcbb0093c8fff9c3c916602362e5c6e1f824d45",
+          "bytes": 147552,
+          "sha256": "e40efdc2e9275bad533cd6f2e73e4c38e9c482c82cac904288ad86381fa3eb1d",
           "width": 1280,
           "height": 800
         },
@@ -250,8 +259,8 @@
             "width": 1280,
             "height": 800
           },
-          "bytes": 139996,
-          "sha256": "31a6ad8717eb179d80f294996c4c81039086ff1e5a28a0bc94d3b62f84b0efb3",
+          "bytes": 139794,
+          "sha256": "e7250eb504e61f65672c968e1f66638daaddb11a01bc9a8509cda2dd3cabb858",
           "width": 1280,
           "height": 800
         },
@@ -262,8 +271,20 @@
             "width": 1280,
             "height": 800
           },
-          "bytes": 138068,
-          "sha256": "332941da349267c894eb5b43f470d25fa238ad93f01378479142b2b10ce9695f",
+          "bytes": 137811,
+          "sha256": "37ff8bcde64c0df23714f4cbb66f5e68d0a6385e04bfeacc38945d3cefe7a5dd",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/03k-sync-result.png",
+          "label": "offline synchronisation: two devices that disagree, an edit from an old version, a harmless stale push and an unknown record, never merged and no winner chosen",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 138643,
+          "sha256": "d35311ecc7b22174418d02dd8ccecfe405267f9fd24ff82f1b8b0ec91dedeec1",
           "width": 1280,
           "height": 800
         },
@@ -274,8 +295,8 @@
             "width": 1280,
             "height": 800
           },
-          "bytes": 108554,
-          "sha256": "b83abd5ee8a71497e9c6ea20cbadad1effbbf88f2002042d6a77593bb84a8077",
+          "bytes": 106000,
+          "sha256": "986c247ecb7605b19f923e785b8aa89ed6ed2d82e6cdb9a4f5559310d768237f",
           "width": 1280,
           "height": 800
         },
@@ -386,6 +407,15 @@
           "extra": "EXTRA-1"
         },
         {
+          "id": "sync-conflicts-never-merged-or-won",
+          "pass": true,
+          "summary": "3 pushes need a person",
+          "disagree": "Tablet-1 and Tablet-2 on R1",
+          "conflict": "Tablet-3 on R2 from version 0",
+          "stale": "Tablet-4 matches the server: nothing lost",
+          "unknown": "Tablet-5 on R9 rejected"
+        },
+        {
           "id": "result-disappears-on-edit",
           "pass": true
         },
@@ -402,7 +432,7 @@
         {
           "id": "draft-survives-reload",
           "pass": true,
-          "restored": "as-of dates, current drawing, both RFIs with their status and response, the submittal with its route, submissions and reviews, the inspection plan with its releasers and steps, the as-built drawing and redlines, the orders, order lines, dockets and docket lines, the timesheet entries and outputs, the permit, work and observations, the contract items, claims and claim lines, the temporary works items, cranes, chart points and lifts, the offline package lists"
+          "restored": "as-of dates, current drawing, both RFIs with their status and response, the submittal with its route, submissions and reviews, the inspection plan with its releasers and steps, the as-built drawing and redlines, the orders, order lines, dockets and docket lines, the timesheet entries and outputs, the permit, work and observations, the contract items, claims and claim lines, the temporary works items, cranes, chart points and lifts, the offline package lists, the server records and pushes"
         }
       ],
       "screenshots": [
@@ -437,8 +467,8 @@
             "width": 834,
             "height": 1112
           },
-          "bytes": 108804,
-          "sha256": "ca22fb562a56e28382e598421d50b2a730783f96e51492e797dd04f1dffe3604",
+          "bytes": 108628,
+          "sha256": "664455ba2688ea850b51337bf5666128f5b6eb847407c7e459a4d09d5bc9d62d",
           "width": 834,
           "height": 1112
         },
@@ -449,8 +479,8 @@
             "width": 834,
             "height": 1112
           },
-          "bytes": 112802,
-          "sha256": "6630c92f15352f5038a4f9b3592a2acd82c821914915f9eac26d821e5c47781d",
+          "bytes": 112680,
+          "sha256": "6fb8512756fe39b770e99ce90feee2561b01bbb44d2da7a23923910a32a5fc08",
           "width": 834,
           "height": 1112
         },
@@ -461,8 +491,8 @@
             "width": 834,
             "height": 1112
           },
-          "bytes": 107494,
-          "sha256": "e9a2d2522586267ced68dd876d9c3296bd505c3757c793f082c229acc1e2f69b",
+          "bytes": 107299,
+          "sha256": "14a1b466c82be62ca64400d65efec8e57fb342d0b2e1dad0755179d4bf9cbb0e",
           "width": 834,
           "height": 1112
         },
@@ -473,8 +503,8 @@
             "width": 834,
             "height": 1112
           },
-          "bytes": 110450,
-          "sha256": "3812b45a7ca47b8c7f6b448ec15dc2767b0aaed3cb4d4048ceaf9056b625a8e6",
+          "bytes": 110568,
+          "sha256": "ba71678e0ed9bd545b716aa45feb4fae0ed74c3dac84993de45378dd8b7eb776",
           "width": 834,
           "height": 1112
         },
@@ -485,8 +515,8 @@
             "width": 834,
             "height": 1112
           },
-          "bytes": 113462,
-          "sha256": "d90b359f88d8e3aa65a5887d9a36f5afdb0e6d6a0676fd09cd06c0df62ac729f",
+          "bytes": 113471,
+          "sha256": "69de820eac558f9db1d3368259da5be75654acdac219783a33cccddd62a70cb0",
           "width": 834,
           "height": 1112
         },
@@ -497,8 +527,8 @@
             "width": 834,
             "height": 1112
           },
-          "bytes": 112533,
-          "sha256": "a593305ea4429953b64bd84461381b6b5a2e26ec098e7546b1425a05a130d87d",
+          "bytes": 112998,
+          "sha256": "215997dc2caaeb0b552148e096b5c5aff97fa8a30fcaac8d00596128d30f75a5",
           "width": 834,
           "height": 1112
         },
@@ -509,8 +539,8 @@
             "width": 834,
             "height": 1112
           },
-          "bytes": 118546,
-          "sha256": "97a2b22bdbc3d60f802c0429759b8db2b51a807110f9fee426d7fd440f9a26a0",
+          "bytes": 118649,
+          "sha256": "279b761ca9b832f1189fa5728cf8a0547724bc13e20dde4ce39ccaf517019e4d",
           "width": 834,
           "height": 1112
         },
@@ -521,8 +551,8 @@
             "width": 834,
             "height": 1112
           },
-          "bytes": 118155,
-          "sha256": "cf96040bb24647b1d8f4a3def32860b40b6413f3d8f0360854fec64c9ead1ea5",
+          "bytes": 118281,
+          "sha256": "2b4796453622560c03653606a2657cb6510577abab6778d7c2d41319c36c2d99",
           "width": 834,
           "height": 1112
         },
@@ -533,8 +563,8 @@
             "width": 834,
             "height": 1112
           },
-          "bytes": 116843,
-          "sha256": "16a0d03725955e3e284b52077e84a1ace9526cf48c64fd079a41f0f8feb88ac5",
+          "bytes": 116854,
+          "sha256": "1448091f7a2b8592573f8ee4cd1a392ddef94c99cb8d62eaed4be89e7a4e5ff5",
           "width": 834,
           "height": 1112
         },
@@ -545,8 +575,20 @@
             "width": 834,
             "height": 1112
           },
-          "bytes": 110865,
-          "sha256": "ed72f37dc64444cf6b659ef8093dc9c82c4d299329857a8607e9ff39ebf00022",
+          "bytes": 110727,
+          "sha256": "814d7ca0e7c2f7bdc0bcb2f3f708ad2ae8e0964eaa3bca0412a75717215d2525",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/03k-sync-result.png",
+          "label": "offline synchronisation: two devices that disagree, an edit from an old version, a harmless stale push and an unknown record, never merged and no winner chosen",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 108931,
+          "sha256": "a8832aac22c2065fc7180db643224dd23c9626a4ff764d8abd120d4f11af4497",
           "width": 834,
           "height": 1112
         },
@@ -557,8 +599,8 @@
             "width": 834,
             "height": 1112
           },
-          "bytes": 76291,
-          "sha256": "b4d5f9303d36ff0a0da6fbd162b17d2f643770fd848a620965f2fe8352d7fe5e",
+          "bytes": 73655,
+          "sha256": "4f7a59f2ce83d0382cca527f042c94ffb575449788ac0c0cc052769646298dd0",
           "width": 834,
           "height": 1112
         },
@@ -578,6 +620,6 @@
     }
   ],
   "browserErrors": [],
-  "finishedAt": "2026-10-23T21:46:15.943Z",
+  "finishedAt": "2026-10-23T21:55:26.330Z",
   "result": "PASS"
 }

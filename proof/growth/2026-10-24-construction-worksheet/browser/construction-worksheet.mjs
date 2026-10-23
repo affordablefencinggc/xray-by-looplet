@@ -502,6 +502,44 @@ async function runOne(spec) {
   check("offline-package-gaps-in-words", { counts: "3 required, 3 bundled, 1700 bytes, not complete", wrongRevision: "A-101 at A, B required", missing: "A-102", changed: "CL-1 no longer matches its assembly fingerprint", extra: "EXTRA-1" });
   await shot("03j-offline-package-result.png", "offline field package: a wrong revision, a missing item, a file changed since assembly and an extra item, each in a sentence", form.locator('[data-construction-section="offline-package"]'));
 
+  // 2k. Offline synchronisation: the server holds R1 at version 3 and R2 at version 1. Tablet-1 and Tablet-2 both change R1 from version 3 with
+  //     different content (they disagree, neither applied). Tablet-3 edits R2 from version 0 with different content (conflict). Tablet-4 pushes R2
+  //     from version 0 but its content already matches the server (stale, nothing lost). Tablet-5 pushes a record the server does not have.
+  const addSyncServer = async (index, id, version, hash) => {
+    const row = await addRow("Add server record", `Server record ${index}`);
+    await fill(row.getByLabel("Server record", { exact: true }), id);
+    await fill(row.getByLabel("Server record version", { exact: true }), version);
+    await fill(row.getByLabel("Server record fingerprint (SHA-256)", { exact: true }), hash);
+  };
+  await addSyncServer(1, "R1", "3", "a".repeat(64));
+  await addSyncServer(2, "R2", "1", "b".repeat(64));
+  const addSyncPush = async (index, device, record, base, hash) => {
+    const row = await addRow("Add push", `Push ${index}`);
+    await fill(row.getByLabel("Push device", { exact: true }), device);
+    await fill(row.getByLabel("Push record", { exact: true }), record);
+    await fill(row.getByLabel("Push edited from version", { exact: true }), base);
+    await fill(row.getByLabel("Push edit time", { exact: true }), "2026-10-20T09:00:00+10:00");
+    await fill(row.getByLabel("Push fingerprint (SHA-256)", { exact: true }), hash);
+  };
+  await addSyncPush(1, "Tablet-1", "R1", "3", "c".repeat(64));
+  await addSyncPush(2, "Tablet-2", "R1", "3", "d".repeat(64));
+  await addSyncPush(3, "Tablet-3", "R2", "0", "e".repeat(64));
+  await addSyncPush(4, "Tablet-4", "R2", "0", "b".repeat(64));
+  await addSyncPush(5, "Tablet-5", "R9", "0", "f".repeat(64));
+  await calculate();
+  await form.locator("[data-construction-result]").waitFor();
+  const sy = await sectionText("sync-conflicts");
+  assert.match(sy, /3 pushes need a person to resolve them\. Both versions are kept\./, `summary in: ${sy}`);
+  assert.match(sy, /Tablet-1 R1 Disagrees with another device: not applied/, `disagree row in: ${sy}`);
+  assert.match(sy, /Tablet-3 R2 Conflict: edited from an old version/, `conflict row in: ${sy}`);
+  assert.match(sy, /Tablet-4 R2 Stale, nothing lost/, `stale row in: ${sy}`);
+  assert.match(sy, /Tablet-5 R9 Rejected: record not on the server/, `unknown row in: ${sy}`);
+  assert.match(sy, /Tablet-1 and Tablet-2 each changed record R1 from the current version, with different content\. Neither is applied; a person must choose\./, `disagree sentence in: ${sy}`);
+  assert.match(sy, /Tablet-3 edited record R2 from version 0, but the server has moved on to version 1 with different content\. Both versions are kept for a person to resolve\./, `conflict sentence in: ${sy}`);
+  assert.ok(!/devices-disagree|conflict-stale|fast-forward|\{|undefined/.test(sy), "no raw issue kind or JSON in the sync result");
+  check("sync-conflicts-never-merged-or-won", { summary: "3 pushes need a person", disagree: "Tablet-1 and Tablet-2 on R1", conflict: "Tablet-3 on R2 from version 0", stale: "Tablet-4 matches the server: nothing lost", unknown: "Tablet-5 on R9 rejected" });
+  await shot("03k-sync-result.png", "offline synchronisation: two devices that disagree, an edit from an old version, a harmless stale push and an unknown record, never merged and no winner chosen", form.locator('[data-construction-section="sync-conflicts"]'));
+
   // 3. Editing any input removes the result at once.
   await fill(rfi1.getByLabel("RFI subject", { exact: true }), "Slab edge detail 2");
   assert.equal(await form.locator("[data-construction-result]").count(), 0, "the result must disappear when an input changes");
@@ -566,7 +604,10 @@ async function runOne(spec) {
   assert.equal(await section("Required item 3").getByLabel("Required item type", { exact: true }).inputValue(), "checklist");
   assert.equal(await section("Bundled item 2").getByLabel("Bundled item size (bytes)", { exact: true }).inputValue(), "500");
   assert.equal(await section("Assembly fingerprint 2").getByLabel("Assembly fingerprint (SHA-256)", { exact: true }).inputValue(), "d".repeat(64));
-  check("draft-survives-reload", { restored: "as-of dates, current drawing, both RFIs with their status and response, the submittal with its route, submissions and reviews, the inspection plan with its releasers and steps, the as-built drawing and redlines, the orders, order lines, dockets and docket lines, the timesheet entries and outputs, the permit, work and observations, the contract items, claims and claim lines, the temporary works items, cranes, chart points and lifts, the offline package lists" });
+  assert.equal(await section("Server record 2").getByLabel("Server record version", { exact: true }).inputValue(), "1");
+  assert.equal(await section("Push 3").getByLabel("Push edited from version", { exact: true }).inputValue(), "0");
+  assert.equal(await section("Push 5").getByLabel("Push record", { exact: true }).inputValue(), "R9");
+  check("draft-survives-reload", { restored: "as-of dates, current drawing, both RFIs with their status and response, the submittal with its route, submissions and reviews, the inspection plan with its releasers and steps, the as-built drawing and redlines, the orders, order lines, dockets and docket lines, the timesheet entries and outputs, the permit, work and observations, the contract items, claims and claim lines, the temporary works items, cranes, chart points and lifts, the offline package lists, the server records and pushes" });
   await shot("05-after-reload.png", "the same worksheet after a reload", form);
   await context.close();
 }

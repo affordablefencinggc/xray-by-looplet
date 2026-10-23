@@ -4,6 +4,7 @@ import { checkAsBuiltMarkup } from "./asBuiltMarkup.ts";
 import { checkSiteSafety } from "./permitsAndObservations.ts";
 import { summariseProgressClaims } from "./progressClaims.ts";
 import { checkOfflinePackage } from "./offlinePackage.ts";
+import { checkSyncConflicts } from "./syncConflicts.ts";
 import { checkTemporaryWorksAndLifts } from "./temporaryWorksAndLifts.ts";
 import { summariseTimesheets } from "./crewTimesheets.ts";
 import { checkDeliveryReceiving } from "./deliveryReceiving.ts";
@@ -76,6 +77,9 @@ const offlineRequiredForm = z.object({ itemId: text, kind: z.enum(["drawing", "c
 const offlineBundledForm = z.object({ itemId: text, revision: text, sha256: text, sizeBytes: text }).strict();
 const offlineExpectedForm = z.object({ itemId: text, sha256: text }).strict();
 
+const syncServerForm = z.object({ recordId: text, version: text, sha256: text }).strict();
+const syncPushForm = z.object({ device: text, recordId: text, baseVersion: text, sha256: text, editedAt: text }).strict();
+
 export const constructionFormSchema = z.object({
   asOf: text,
   currentRevisions: z.array(drawingForm).max(2000),
@@ -85,6 +89,8 @@ export const constructionFormSchema = z.object({
   submittals: z.array(submittalForm).max(2000).default([]),
   submissions: z.array(submissionForm).max(10000).default([]),
   reviews: z.array(reviewForm).max(50000).default([]),
+  syncServer: z.array(syncServerForm).max(20000).default([]),
+  syncPushes: z.array(syncPushForm).max(50000).default([]),
   offlineRequired: z.array(offlineRequiredForm).max(20000).default([]),
   offlineBundled: z.array(offlineBundledForm).max(20000).default([]),
   offlineExpected: z.array(offlineExpectedForm).max(20000).default([]),
@@ -149,6 +155,8 @@ export const createEmptyConstructionTwLift = (): ConstructionForm["twLifts"][num
 export const createEmptyConstructionOfflineRequired = (): ConstructionForm["offlineRequired"][number] => ({ itemId: "", kind: "drawing", revision: "" });
 export const createEmptyConstructionOfflineBundled = (): ConstructionForm["offlineBundled"][number] => ({ itemId: "", revision: "", sha256: "", sizeBytes: "" });
 export const createEmptyConstructionOfflineExpected = (): ConstructionForm["offlineExpected"][number] => ({ itemId: "", sha256: "" });
+export const createEmptyConstructionSyncServer = (): ConstructionForm["syncServer"][number] => ({ recordId: "", version: "", sha256: "" });
+export const createEmptyConstructionSyncPush = (): ConstructionForm["syncPushes"][number] => ({ device: "", recordId: "", baseVersion: "", sha256: "", editedAt: "" });
 export const createEmptyConstructionForm = (): ConstructionForm => ({
   asOf: "",
   currentRevisions: [],
@@ -157,6 +165,8 @@ export const createEmptyConstructionForm = (): ConstructionForm => ({
   submittals: [],
   submissions: [],
   reviews: [],
+  syncServer: [],
+  syncPushes: [],
   offlineRequired: [],
   offlineBundled: [],
   offlineExpected: [],
@@ -290,6 +300,7 @@ export type ConstructionFormResult = {
   progressClaims: ReturnType<typeof summariseProgressClaims> | null;
   temporaryWorksAndLifts: ReturnType<typeof checkTemporaryWorksAndLifts> | null;
   offlinePackage: ReturnType<typeof checkOfflinePackage> | null;
+  syncConflicts: ReturnType<typeof checkSyncConflicts> | null;
 };
 
 /** Run every check the user has entered inputs for. A worksheet with nothing entered reports nothing rather
@@ -697,7 +708,30 @@ export function calculateConstructionForm(form: unknown): ConstructionFormResult
       })),
     });
   };
-  return { rfiRegister: rfiRegister(), submittalRegister: submittalRegister(), inspectionTestPlan: inspectionTestPlan(), asBuiltMarkup: asBuiltMarkup(), deliveryReceiving: deliveryReceiving(), crewTimesheets: crewTimesheets(), siteSafety: siteSafety(), progressClaims: progressClaims(), temporaryWorksAndLifts: temporaryWorksAndLifts(), offlinePackage: offlinePackage() };
+  const syncServerRows = parsed.syncServer.filter((entry) => !rowIsBlank([entry.recordId, entry.version, entry.sha256]));
+  const syncPushRows = parsed.syncPushes.filter((entry) => !rowIsBlank([entry.device, entry.recordId, entry.baseVersion, entry.sha256, entry.editedAt]));
+  const syncConflicts = (): ReturnType<typeof checkSyncConflicts> | null => {
+    if (syncServerRows.length === 0 && syncPushRows.length === 0) return null;
+    if (syncPushRows.length === 0) throw Error("Synchronisation: enter at least one push from a device.");
+    return checkSyncConflicts({
+      server: syncServerRows.map((entry, index) => ({
+        recordId: requiredText(entry.recordId, `Server record ${index + 1} id`),
+        version: revisionFrom(entry.version, `Server record ${index + 1} version`),
+        contentSha256: fingerprintFrom(entry.sha256, `Server record ${index + 1} fingerprint`),
+      })),
+      pushes: syncPushRows.map((entry, index) => {
+        const label = `Push ${index + 1}`;
+        return {
+          device: requiredText(entry.device, `${label} device`),
+          recordId: requiredText(entry.recordId, `${label} record`),
+          baseVersion: revisionFrom(entry.baseVersion, `${label} base version`),
+          contentSha256: fingerprintFrom(entry.sha256, `${label} fingerprint`),
+          editedAt: timestampFrom(entry.editedAt, `${label} edit time`),
+        };
+      }),
+    });
+  };
+  return { rfiRegister: rfiRegister(), submittalRegister: submittalRegister(), inspectionTestPlan: inspectionTestPlan(), asBuiltMarkup: asBuiltMarkup(), deliveryReceiving: deliveryReceiving(), crewTimesheets: crewTimesheets(), siteSafety: siteSafety(), progressClaims: progressClaims(), temporaryWorksAndLifts: temporaryWorksAndLifts(), offlinePackage: offlinePackage(), syncConflicts: syncConflicts() };
 }
 
 /** The same calculation for a screen: never throws, and turns a schema refusal into one plain sentence. */

@@ -17,6 +17,8 @@ import {
   createEmptyConstructionOfflineExpected,
   createEmptyConstructionOfflineRequired,
   createEmptyConstructionReview,
+  createEmptyConstructionSyncPush,
+  createEmptyConstructionSyncServer,
   createEmptyConstructionTwChartPoint,
   createEmptyConstructionTwCrane,
   createEmptyConstructionTwItem,
@@ -504,6 +506,39 @@ export function ConstructionDraftPanel({ value, onChange, disabled }: IndustryDr
         </fieldset>;
       })}
       <div className="industry-actions"><button type="button" disabled={value.offlineExpected.length >= 20000} onClick={() => change({ ...value, offlineExpected: [...value.offlineExpected, createEmptyConstructionOfflineExpected()] })}>Add assembly fingerprint</button></div>
+    </fieldset>
+
+    <fieldset disabled={disabled}>
+      <legend>Offline synchronisation</legend>
+      <p className="industry-note">List each shared record as the server holds it now (its version number and SHA-256 fingerprint), then each push an offline device wants to send back: the device, the record, the version it edited from, the fingerprint of what it now holds and when it edited (with its time zone). The check never merges and never chooses a winner.</p>
+      {value.syncServer.map((entry, index) => {
+        const setItem = (patch: Partial<typeof entry>) => change({ ...value, syncServer: value.syncServer.map((row, i) => i === index ? { ...row, ...patch } : row) });
+        return <fieldset key={index}>
+          <legend>Server record {index + 1}</legend>
+          <div className="industry-fields">
+            {textField(`ss-${index}-id`, "Server record", entry.recordId, next => setItem({ recordId: next }))}
+            {textField(`ss-${index}-ver`, "Server record version", entry.version, next => setItem({ version: next }))}
+          </div>
+          {textField(`ss-${index}-hash`, "Server record fingerprint (SHA-256)", entry.sha256, next => setItem({ sha256: next }))}
+          <button type="button" onClick={() => change({ ...value, syncServer: value.syncServer.filter((_, i) => i !== index) })}>Remove server record {index + 1}</button>
+        </fieldset>;
+      })}
+      <div className="industry-actions"><button type="button" disabled={value.syncServer.length >= 20000} onClick={() => change({ ...value, syncServer: [...value.syncServer, createEmptyConstructionSyncServer()] })}>Add server record</button></div>
+      {value.syncPushes.map((entry, index) => {
+        const setItem = (patch: Partial<typeof entry>) => change({ ...value, syncPushes: value.syncPushes.map((row, i) => i === index ? { ...row, ...patch } : row) });
+        return <fieldset key={index}>
+          <legend>Push {index + 1}</legend>
+          <div className="industry-fields">
+            {textField(`sp2-${index}-dev`, "Push device", entry.device, next => setItem({ device: next }))}
+            {textField(`sp2-${index}-rec`, "Push record", entry.recordId, next => setItem({ recordId: next }))}
+            {textField(`sp2-${index}-base`, "Push edited from version", entry.baseVersion, next => setItem({ baseVersion: next }))}
+            {textField(`sp2-${index}-at`, "Push edit time", entry.editedAt, next => setItem({ editedAt: next }))}
+          </div>
+          {textField(`sp2-${index}-hash`, "Push fingerprint (SHA-256)", entry.sha256, next => setItem({ sha256: next }))}
+          <button type="button" onClick={() => change({ ...value, syncPushes: value.syncPushes.filter((_, i) => i !== index) })}>Remove push {index + 1}</button>
+        </fieldset>;
+      })}
+      <div className="industry-actions"><button type="button" disabled={value.syncPushes.length >= 50000} onClick={() => change({ ...value, syncPushes: [...value.syncPushes, createEmptyConstructionSyncPush()] })}>Add push</button></div>
     </fieldset>
 
     <div className="industry-actions"><button type="submit" disabled={disabled}>Calculate construction draft</button></div>

@@ -157,6 +157,20 @@ export function constructionIssueSentence(issue: Issue): string {
       return `${num(issue.itemId)} has two different fingerprints recorded for assembly, so the bundled copy cannot be checked against either.`;
     case "not-required":
       return `${num(issue.itemId)} is in the package but is not on the required list.`;
+    case "duplicate-server-record":
+      return `Server record ${num(issue.recordId)} is listed more than once. Only the first entry is used.`;
+    case "push-for-unknown-record":
+      return `${num(issue.device)} pushed record ${num(issue.recordId)}, which is not on the server. It is rejected.`;
+    case "device-pushed-record-twice":
+      return `${num(issue.device)} pushed record ${num(issue.recordId)} more than once. Only the first push is checked.`;
+    case "base-version-ahead-of-server":
+      return `${num(issue.device)} edited record ${num(issue.recordId)} from version ${num(issue.baseVersion)}, but the server is only at version ${num(issue.serverVersion)}. It is rejected.`;
+    case "stale-base-same-content":
+      return `${num(issue.device)} pushed record ${num(issue.recordId)} from an old version, but its content already matches the server. Nothing is lost.`;
+    case "conflict-stale-base-different-content":
+      return `${num(issue.device)} edited record ${num(issue.recordId)} from version ${num(issue.baseVersion)}, but the server has moved on to version ${num(issue.serverVersion)} with different content. Both versions are kept for a person to resolve.`;
+    case "devices-disagree":
+      return `${Array.isArray(issue.devices) ? issue.devices.join(" and ") : num(issue.devices)} each changed record ${num(issue.recordId)} from the current version, with different content. Neither is applied; a person must choose.`;
     default: {
       const { kind, ...rest } = issue;
       const details = Object.entries(rest).map(([key, value]) => `${key}: ${String(value)}`).join(", ");
