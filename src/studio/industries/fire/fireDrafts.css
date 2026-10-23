@@ -1,0 +1,40 @@
+/* The fire services draft result. The shared industry result rules break words anywhere, which squeezes the
+   eight-column zone table into mid-word fragments in the narrow middle column of the studio layout. The table
+   takes its natural width instead, so a header wraps at a space and a column is never broken mid-word; a
+   table wider than the column scrolls inside its own wrap, which the shared rule provides. */
+.fire-result,
+.fire-result > *,
+.fire-result .industry-table-wrap {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.fire-result .industry-table-wrap {
+  overflow-x: auto;
+}
+
+.fire-result table {
+  table-layout: auto;
+  width: max-content;
+  min-width: 100%;
+}
+
+.fire-result th,
+.fire-result td {
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+.fire-result .industry-table-wrap th,
+.fire-result .industry-table-wrap td {
+  padding: 6px 4px;
+}
+
+.fire-result .industry-table-wrap td.fire-nowrap {
+  white-space: nowrap;
+}
+
+.fire-result .industry-table-wrap:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}

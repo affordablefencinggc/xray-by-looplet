@@ -1,0 +1,223 @@
+{
+  "schema": "xray.fire.worksheet/v1",
+  "baseUrl": "http://127.0.0.1:8080/",
+  "startedAt": "2026-10-23T22:30:50.550Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "6fd156b9918485a448b9285b7cb156e31dc7399d",
+    "srcChanges": "M src/studio/industries/IndustryDraftWorkbench.tsx\n M src/studio/industries/draftStorage.ts\n?? src/studio/industries/fire/FireDraftPanel.tsx\n?? src/studio/industries/fire/FireDraftResult.tsx\n?? src/studio/industries/fire/fireDrafts.css\n?? src/studio/industries/fire/fireForm.test.ts\n?? src/studio/industries/fire/fireForm.ts\n?? src/studio/industries/fire/fireIssueText.test.ts\n?? src/studio/industries/fire/fireIssueText.ts"
+  },
+  "input": "Playwright locator clicks, which dispatch trusted mouse events at the control's position; no touch or tap events; an isolated on-disk persistent profile in installed Chrome.",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "worksheet-opens",
+          "pass": true,
+          "worksheet": "fire",
+          "summary": "Industry worksheets Roofing, duct material, quantity classification, residential building stages, plumbing, electrical, structural, construction and fire"
+        },
+        {
+          "id": "no-result-before-calculating",
+          "pass": true
+        },
+        {
+          "id": "coverage-equal-is-covered-no-heads-never-covered-pipe-unknown",
+          "pass": true,
+          "z1": "90 of 100 m2: not covered; pipe 10.001 m, order 11 m",
+          "z2": "exactly 50 of 50 m2: covered; pipe Unknown",
+          "z3": "no heads: not covered",
+          "unlisted": "H4 and HY2 in zone ZZ reported"
+        },
+        {
+          "id": "result-disappears-on-edit",
+          "pass": true
+        },
+        {
+          "id": "half-filled-row-refused-in-plain-words",
+          "pass": true,
+          "message": "Zone 4 area: enter the value."
+        },
+        {
+          "id": "draft-survives-reload",
+          "pass": true,
+          "restored": "zones with their areas and the blank pipe length, heads and hydrants"
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/desktop-1280x800/01-empty-worksheet.png",
+          "label": "the fire worksheet as it opens: nothing entered, no result",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 127259,
+          "sha256": "c0b0477230eee0a4399d6e888ec84d27565baf9fdfe0811912b4b00b0ef18f9a",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/02-filled-worksheet.png",
+          "label": "the first zone with its area, pipe length and source references entered, not yet calculated",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 110065,
+          "sha256": "5e181b5d55a79c1fc0a10c7b0c982f5f49e5c37efc42db1ccc7ff881b6001392",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/03-result.png",
+          "label": "the zone table: one zone short, one exactly covered, one with no heads, and the unlisted-zone items in words",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 148926,
+          "sha256": "046e14c76803a177f20a75df672fea501ca81a5bf00ca38089ff7d0a5b13ddc4",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/04-plain-error.png",
+          "label": "a half-filled zone refused with a plain sentence, no result beside it",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 105191,
+          "sha256": "652fb3e8a505cc4dda2cf1008d984be3d291f52391635561d9aa92eb026fcf37",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/05-after-reload.png",
+          "label": "the same worksheet after a reload",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 131919,
+          "sha256": "b7923d0ef3d0a5f61443ad0be084b7e10f89e4432efd4603c963a4d1aaa69c45",
+          "width": 1280,
+          "height": 800
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "worksheet-opens",
+          "pass": true,
+          "worksheet": "fire",
+          "summary": "Industry worksheets Roofing, duct material, quantity classification, residential building stages, plumbing, electrical, structural, construction and fire"
+        },
+        {
+          "id": "no-result-before-calculating",
+          "pass": true
+        },
+        {
+          "id": "coverage-equal-is-covered-no-heads-never-covered-pipe-unknown",
+          "pass": true,
+          "z1": "90 of 100 m2: not covered; pipe 10.001 m, order 11 m",
+          "z2": "exactly 50 of 50 m2: covered; pipe Unknown",
+          "z3": "no heads: not covered",
+          "unlisted": "H4 and HY2 in zone ZZ reported"
+        },
+        {
+          "id": "result-disappears-on-edit",
+          "pass": true
+        },
+        {
+          "id": "half-filled-row-refused-in-plain-words",
+          "pass": true,
+          "message": "Zone 4 area: enter the value."
+        },
+        {
+          "id": "draft-survives-reload",
+          "pass": true,
+          "restored": "zones with their areas and the blank pipe length, heads and hydrants"
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/tablet-834x1112/01-empty-worksheet.png",
+          "label": "the fire worksheet as it opens: nothing entered, no result",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 75099,
+          "sha256": "28b103470cfabb30e77dfe986b98b794a62e3f7417571c97d5ead4ad560be30f",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/02-filled-worksheet.png",
+          "label": "the first zone with its area, pipe length and source references entered, not yet calculated",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 58361,
+          "sha256": "f128fb9f2445e4611a4d92273ae09009463aa81bfc3850ff9e494f5b5ad64341",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/03-result.png",
+          "label": "the zone table: one zone short, one exactly covered, one with no heads, and the unlisted-zone items in words",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 116741,
+          "sha256": "1403dc431df732541a4bd71de637da2163d60f0675a29e5c1a1e80eb21142914",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/04-plain-error.png",
+          "label": "a half-filled zone refused with a plain sentence, no result beside it",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 70725,
+          "sha256": "e7b75271436d7ca7c82a57acaf184a7578fe72d6d1edb6a55657423068ee1556",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/05-after-reload.png",
+          "label": "the same worksheet after a reload",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 79908,
+          "sha256": "83613181e8585f91f320f76cfb1ee100564fd959ca53cbe912fec9ef7f685b54",
+          "width": 834,
+          "height": 1112
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "finishedAt": "2026-10-23T22:31:19.913Z",
+  "result": "PASS"
+}

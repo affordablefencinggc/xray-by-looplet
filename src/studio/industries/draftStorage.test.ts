@@ -114,3 +114,15 @@ test("the construction draft slot saves per project and does not disturb another
   assert.equal(industryDraftScopeMatches(scope, 'synthetic-project-a', 'construction'), true);
   assert.equal(industryDraftScopeMatches(scope, 'synthetic-project-a', 'structural'), false);
 });
+
+test("the fire draft slot saves per project and does not disturb another industry's slot", () => {
+  const fire = updateIndustryDraft(null, 'job-a', 'fire', 0, { zones: [] });
+  assert.deepEqual(fire.drafts.fire?.form, { zones: [] });
+  const withConstruction = updateIndustryDraft(JSON.stringify(fire), 'job-a', 'construction', 0, { rfis: [] });
+  assert.deepEqual(withConstruction.drafts.fire?.form, { zones: [] });
+  assert.deepEqual(withConstruction.drafts.construction?.form, { rfis: [] });
+  assert.throws(() => parseIndustryDraftLibrary(JSON.stringify(fire), 'job-b'), /another project/);
+  const scope = industryDraftScopeKey('synthetic-project-a', 'fire');
+  assert.equal(industryDraftScopeMatches(scope, 'synthetic-project-a', 'fire'), true);
+  assert.equal(industryDraftScopeMatches(scope, 'synthetic-project-a', 'construction'), false);
+});
