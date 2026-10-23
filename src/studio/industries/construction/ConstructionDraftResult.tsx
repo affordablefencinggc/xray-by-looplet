@@ -162,6 +162,13 @@ export function ConstructionDraftResult({ result }: { result: ConstructionFormRe
       <p className="industry-note">Labour hours are workers times hours each, and all hours are added in exact hundredths. Weather hours lost is Unknown unless the author stated it, and is never filled in from a forecast. An attachment's date is the date as written in its own time zone. This is a record of what you typed, not a verified progress or safety statement.</p>
     </div>}
 
-    {!result.rfiRegister && !result.submittalRegister && !result.inspectionTestPlan && !result.asBuiltMarkup && !result.deliveryReceiving && !result.crewTimesheets && !result.siteSafety && !result.progressClaims && !result.temporaryWorksAndLifts && !result.offlinePackage && !result.syncConflicts && !result.dailySiteReports && <p className="industry-note">Nothing entered yet. Fill in a row above and press Calculate construction draft.</p>}
+    {result.punchList && <div data-construction-section="punch-list">
+      <h3>Punch list</h3>
+      <p>As of {result.punchList.asOf}: {result.punchList.counts.open} open, {result.punchList["counts"]["in-progress"]} in progress, {result.punchList.counts.closed} closed.</p>
+      {issueList(result.punchList.issues)}
+      <p className="industry-note">A task closes only with who closed it, when, and at least one piece of evidence with its fingerprint. A task due on the as-of date is not overdue. Closure is a recorded claim: this does not check that the evidence shows the defect is fixed.</p>
+    </div>}
+
+    {!result.rfiRegister && !result.submittalRegister && !result.inspectionTestPlan && !result.asBuiltMarkup && !result.deliveryReceiving && !result.crewTimesheets && !result.siteSafety && !result.progressClaims && !result.temporaryWorksAndLifts && !result.offlinePackage && !result.syncConflicts && !result.dailySiteReports && !result.punchList && <p className="industry-note">Nothing entered yet. Fill in a row above and press Calculate construction draft.</p>}
   </section>;
 }

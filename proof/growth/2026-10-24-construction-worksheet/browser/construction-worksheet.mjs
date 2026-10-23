@@ -595,6 +595,49 @@ async function runOne(spec) {
   check("daily-report-hours-exact-weather-unknown-not-zero", { dsr1: "21.5 labour hours, 0.3 plant hours, weather Unknown", dsr2: "weather 2.5 hours lost, empty", issues: "same site and date twice; photo from the day before; empty report" });
   await shot("03l-daily-reports-result.png", "daily site reports: exact hours, weather Unknown unless stated, two reports for one site and date, a photo from another day and an empty report, each in a sentence", form.locator('[data-construction-section="daily-site-reports"]'));
 
+  // 2m. Punch list, as of 2026-10-22: T1 is open, assigned and 10 days overdue; T2 is in progress with no one assigned; T3 is closed with who, when and a
+  //     piece of evidence. A fourth task set to closed with no closure details is refused in a sentence, then removed.
+  await fill(form.getByLabel("Punch list as-of date", { exact: true }), "2026-10-22");
+  const addPunchTask = async (index, id, title, area, assignee, due, status) => {
+    const row = await addRow("Add task", `Task ${index}`);
+    await fill(row.getByLabel("Task", { exact: true }), id);
+    await fill(row.getByLabel("Task title", { exact: true }), title);
+    await fill(row.getByLabel("Task area", { exact: true }), area);
+    if (assignee) await fill(row.getByLabel("Task assigned to (optional)", { exact: true }), assignee);
+    if (due) await fill(row.getByLabel("Task due date (optional)", { exact: true }), due);
+    await row.getByLabel("Task status", { exact: true }).selectOption(status);
+    return row;
+  };
+  await addPunchTask(1, "T1", "Patch plaster", "Level 1", "Sam", "2026-10-12", "open");
+  await addPunchTask(2, "T2", "Touch up paint", "Level 2", "", "", "in-progress");
+  const closedTask = await addPunchTask(3, "T3", "Fix door", "Level 1", "Sam", "", "closed");
+  await fill(closedTask.getByLabel("Task closed by", { exact: true }), "Foreman");
+  await fill(closedTask.getByLabel("Task closed at", { exact: true }), "2026-10-20T15:00:00+10:00");
+  const proof = await addRow("Add evidence", "Evidence 1");
+  await fill(proof.getByLabel("Evidence task", { exact: true }), "T3");
+  await fill(proof.getByLabel("Evidence", { exact: true }), "P1");
+  await fill(proof.getByLabel("Evidence author", { exact: true }), "Foreman");
+  await fill(proof.getByLabel("Evidence captured at", { exact: true }), "2026-10-20T14:50:00+10:00");
+  await fill(proof.getByLabel("Evidence fingerprint (SHA-256)", { exact: true }), "a".repeat(64));
+  await calculate();
+  await form.locator("[data-construction-result]").waitFor();
+  const pl = await sectionText("punch-list");
+  assert.match(pl, /As of 2026-10-22: 1 open, 1 in progress, 1 closed\./, `counts in: ${pl}`);
+  assert.match(pl, /Task T1 was due on 2026-10-12 and is still open, 10 days overdue\./, `overdue in: ${pl}`);
+  assert.match(pl, /Task T2 is still open and has no one assigned\./, `unassigned in: ${pl}`);
+  assert.ok(!/unassigned-open-task|overdue \(|\{|undefined|NaN/.test(pl), "no raw issue kind or JSON in the punch list result");
+  check("punch-list-overdue-unassigned-and-closed-with-evidence", { counts: "1 open, 1 in progress, 1 closed", t1: "10 days overdue", t2: "no one assigned", t3: "closed by Foreman with one piece of evidence" });
+  await shot("03m-punch-list-result.png", "the punch list: counts, an overdue task and an unassigned task, each in a sentence", form.locator('[data-construction-section="punch-list"]'));
+  const unfinished = await addPunchTask(4, "T4", "Seal window", "Level 3", "Sam", "", "closed");
+  await calculate();
+  const punchError = form.locator("[data-construction-error]");
+  await punchError.waitFor();
+  assert.equal((await punchError.innerText()).trim(), "Task 4: a closed task needs who closed it and when.");
+  check("closing-without-details-refused-in-plain-words", { message: "Task 4: a closed task needs who closed it and when." });
+  await press(unfinished.getByRole("button", { name: "Remove task 4", exact: true }));
+  await calculate();
+  await form.locator("[data-construction-result]").waitFor();
+
   // 3. Editing any input removes the result at once.
   await fill(rfi1.getByLabel("RFI subject", { exact: true }), "Slab edge detail 2");
   assert.equal(await form.locator("[data-construction-result]").count(), 0, "the result must disappear when an input changes");
@@ -665,7 +708,10 @@ async function runOne(spec) {
   assert.equal(await section("Labour line 1").getByLabel("Labour line hours each", { exact: true }).inputValue(), "7.1");
   assert.equal(await section("Report 2").getByLabel("Report weather hours lost (optional)", { exact: true }).inputValue(), "2.5");
   assert.equal(await section("Attachment 1").getByLabel("Attachment captured at", { exact: true }).inputValue(), "2026-10-19T09:30:00+10:00");
-  check("draft-survives-reload", { restored: "as-of dates, current drawing, both RFIs with their status and response, the submittal with its route, submissions and reviews, the inspection plan with its releasers and steps, the as-built drawing and redlines, the orders, order lines, dockets and docket lines, the timesheet entries and outputs, the permit, work and observations, the contract items, claims and claim lines, the temporary works items, cranes, chart points and lifts, the offline package lists, the server records and pushes, the daily reports with their labour, plant, work and attachments" });
+  assert.equal(await section("Task 1").getByLabel("Task due date (optional)", { exact: true }).inputValue(), "2026-10-12");
+  assert.equal(await section("Task 3").getByLabel("Task status", { exact: true }).inputValue(), "closed");
+  assert.equal(await section("Evidence 1").getByLabel("Evidence task", { exact: true }).inputValue(), "T3");
+  check("draft-survives-reload", { restored: "as-of dates, current drawing, both RFIs with their status and response, the submittal with its route, submissions and reviews, the inspection plan with its releasers and steps, the as-built drawing and redlines, the orders, order lines, dockets and docket lines, the timesheet entries and outputs, the permit, work and observations, the contract items, claims and claim lines, the temporary works items, cranes, chart points and lifts, the offline package lists, the server records and pushes, the daily reports with their labour, plant, work and attachments, the punch list tasks and evidence" });
   await shot("05-after-reload.png", "the same worksheet after a reload", form);
   await context.close();
 }

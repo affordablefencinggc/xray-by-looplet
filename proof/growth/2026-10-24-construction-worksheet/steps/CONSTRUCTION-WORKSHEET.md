@@ -174,3 +174,20 @@ The report table wrapped identifiers and dates at their own hyphens ("SITE- A", 
 - Tests: construction suites 204 of 204 (a new `constructionDsrForm.test.ts` with 6 tests, registered in the manifest); full suite 0 failures in all 12 shards; `tsc` exit 0; the screen walk reported no problems.
 - Break-on-purpose: ten breaks on the form and three on the engine each turned a test red.
 - Chrome: DSR-1 with 3 x 7.1 h + 1 x 0.2 h of labour reads 21.5 hours and 0.1 + 0.2 h of plant reads 0.3 hours, with the weather Unknown; DSR-2 for the same site and date states 2.5 hours lost and has no records; the duplicate site and date, the photo from the day before and the empty report are each reported; survives reload. 18 checks and 16 captures per viewport; 03l captures inspected before and after the layout fix.
+
+## Addition: punch list section (24 Oct 2026), which completes the construction worksheet
+
+Tasks (id, title, area, an optional plan point with both x and y, an optional assignee and due date, a status of open, in progress or closed) and evidence (task, id, SHA-256 fingerprint, author, capture time with its time zone). A task closes only with who closed it, when (with its time zone) and at least one piece of evidence; an open or in-progress task may carry none of them, and a closed task missing any is refused in a sentence. Plan points may be zero or negative. Reported in sentences: an open task past its due date (whole days, due today is not overdue, a closed task is never overdue), an open task with no one assigned, and repeated task ids. Closure is a recorded claim: this does not check that the evidence shows the defect is fixed.
+
+No engine defect was found in `punchList.ts`: it was read for defects first.
+
+- Tests: construction suites 212 of 212 (a new `constructionPunchForm.test.ts` with 8 tests, registered in the manifest); full suite 0 failures in all 12 shards; `tsc` exit 0; the screen walk reported no problems.
+- Break-on-purpose: ten breaks (need a task, duplicate task, evidence needs a task, closed needs closing details, closed needs evidence, open cannot carry a closure, plan point both or neither, blank task rows, blank evidence rows, older-draft default) each turned a test red.
+- Chrome: as of 2026-10-22 one open, one in progress and one closed task; T1 10 days overdue, T2 with no one assigned; a fourth task set to closed with no closing details refused with "Task 4: a closed task needs who closed it and when."; survives reload. 20 checks and 17 captures per viewport; 03m captures inspected.
+- The worksheet picker option, which said only "Construction - RFI register", now names everything on the screen.
+
+## Status of the whole construction worksheet
+
+All 13 construction engines are now on one screen: RFI register, submittal register, inspection test plan, as-built redlines, delivery receiving, crew timesheets, permits and safety observations, progress claims, temporary works and crane lifts, offline field package, offline synchronisation, daily site reports and the punch list. Each is a draft screen with plain-sentence results and a browser journey at desktop 1280x800 and tablet 834x1112. No register row is ticked by any of them: F-01 to F-14 stay where the register has them, and a qualified review and a Jev review are still pending.
+
+Engine defects found by reading each engine while wiring it, each with a failing test written first, and fixed: F-03 submittal approval counted approvals instead of checking who approved; F-06 inspection test plan compared timestamps in different time zones as text; F-09 delivery receiving added one item ordered in two units into one line; F-11 permits let work rely on a permit with an unacknowledged condition; F-12 lifts added hook loads in floating point, giving a false "over capacity"; F-01 offline package settled two different assembly fingerprints by whichever came last; F-10 daily site reports added hours in floating point. F-02, F-08, F-13, F-14 and the punch list were read and needed no fix.

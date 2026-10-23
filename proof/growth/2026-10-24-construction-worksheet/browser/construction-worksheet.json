@@ -1,12 +1,12 @@
 {
   "schema": "xray.construction.worksheet/v1",
   "baseUrl": "http://127.0.0.1:8080/",
-  "startedAt": "2026-10-23T22:07:35.212Z",
+  "startedAt": "2026-10-23T22:21:29.844Z",
   "host": "Daniels",
   "node": "v24.19.0",
   "source": {
-    "commit": "35a3b657b948d345539d6028c4721f760c6a9d86",
-    "srcChanges": "M src/studio/industries/construction/ConstructionDraftPanel.tsx\n M src/studio/industries/construction/ConstructionDraftResult.tsx\n M src/studio/industries/construction/constructionDrafts.css\n M src/studio/industries/construction/constructionForm.test.ts\n M src/studio/industries/construction/constructionForm.ts\n M src/studio/industries/construction/constructionIssueText.ts\n M src/studio/industries/construction/dailySiteReport.test.ts\n M src/studio/industries/construction/dailySiteReport.ts\n?? src/studio/industries/construction/constructionDsrForm.test.ts"
+    "commit": "e028b37889cea88ace312efab7e297e58d3755be",
+    "srcChanges": "M src/studio/industries/IndustryDraftWorkbench.tsx\n M src/studio/industries/construction/ConstructionDraftPanel.tsx\n M src/studio/industries/construction/ConstructionDraftResult.tsx\n M src/studio/industries/construction/constructionForm.test.ts\n M src/studio/industries/construction/constructionForm.ts\n M src/studio/industries/construction/constructionIssueText.ts\n?? src/studio/industries/construction/constructionPunchForm.test.ts"
   },
   "input": "Playwright locator clicks, which dispatch trusted mouse events at the control's position; no touch or tap events; an isolated on-disk persistent profile in installed Chrome.",
   "runs": [
@@ -119,6 +119,19 @@
           "issues": "same site and date twice; photo from the day before; empty report"
         },
         {
+          "id": "punch-list-overdue-unassigned-and-closed-with-evidence",
+          "pass": true,
+          "counts": "1 open, 1 in progress, 1 closed",
+          "t1": "10 days overdue",
+          "t2": "no one assigned",
+          "t3": "closed by Foreman with one piece of evidence"
+        },
+        {
+          "id": "closing-without-details-refused-in-plain-words",
+          "pass": true,
+          "message": "Task 4: a closed task needs who closed it and when."
+        },
+        {
           "id": "result-disappears-on-edit",
           "pass": true
         },
@@ -135,7 +148,7 @@
         {
           "id": "draft-survives-reload",
           "pass": true,
-          "restored": "as-of dates, current drawing, both RFIs with their status and response, the submittal with its route, submissions and reviews, the inspection plan with its releasers and steps, the as-built drawing and redlines, the orders, order lines, dockets and docket lines, the timesheet entries and outputs, the permit, work and observations, the contract items, claims and claim lines, the temporary works items, cranes, chart points and lifts, the offline package lists, the server records and pushes, the daily reports with their labour, plant, work and attachments"
+          "restored": "as-of dates, current drawing, both RFIs with their status and response, the submittal with its route, submissions and reviews, the inspection plan with its releasers and steps, the as-built drawing and redlines, the orders, order lines, dockets and docket lines, the timesheet entries and outputs, the permit, work and observations, the contract items, claims and claim lines, the temporary works items, cranes, chart points and lifts, the offline package lists, the server records and pushes, the daily reports with their labour, plant, work and attachments, the punch list tasks and evidence"
         }
       ],
       "screenshots": [
@@ -170,8 +183,8 @@
             "width": 1280,
             "height": 800
           },
-          "bytes": 135322,
-          "sha256": "8f9cdf0649a1ada0e21938945948ca59cce894698ff426c936a8be3dfc8abe3a",
+          "bytes": 135281,
+          "sha256": "22bf6d223e82e8679ad43021824db72cddb0c23717df3310c894448832b0f0ee",
           "width": 1280,
           "height": 800
         },
@@ -182,8 +195,8 @@
             "width": 1280,
             "height": 800
           },
-          "bytes": 136084,
-          "sha256": "f5d7df89d905d0a8c2c4a6a3755f3a8770984e7e0f3caad261cb016c75b45446",
+          "bytes": 136514,
+          "sha256": "431ac5f790c1be61af7dcbf3075c5610e884c0bd4b5987528fe19f826fa7c8de",
           "width": 1280,
           "height": 800
         },
@@ -194,8 +207,8 @@
             "width": 1280,
             "height": 800
           },
-          "bytes": 133272,
-          "sha256": "5a8d443881984af8ca2572525712c3e9c3e7c858f32d60a359100e1d7d885f8f",
+          "bytes": 133391,
+          "sha256": "fa6fa3acafdb26396c42c78b419c2143016a3bf94a5817c917a43e12af71bff6",
           "width": 1280,
           "height": 800
         },
@@ -206,8 +219,8 @@
             "width": 1280,
             "height": 800
           },
-          "bytes": 137536,
-          "sha256": "10399ceab348e9db09e8004d12fbce34e681f786fe59f984565cc39ced3d6885",
+          "bytes": 137632,
+          "sha256": "1952f852fb9ab0317f2dafb3354536248750e8c012cce264908b5abf2c1bf2e0",
           "width": 1280,
           "height": 800
         },
@@ -218,8 +231,8 @@
             "width": 1280,
             "height": 800
           },
-          "bytes": 135626,
-          "sha256": "2f8f96745b1a5ab51fed3f0e732fb9b21eef9bdcf577b660eb9bc0e0f46e7ff3",
+          "bytes": 135703,
+          "sha256": "2bbf7fda792a2836a68e553e6a1278a04f8584a2e154fe1f30acc9817cb80b5f",
           "width": 1280,
           "height": 800
         },
@@ -230,8 +243,8 @@
             "width": 1280,
             "height": 800
           },
-          "bytes": 133439,
-          "sha256": "91076addd468276caaa3810390001c00cceffbb8f6b67326f9cb22fb9d615735",
+          "bytes": 133458,
+          "sha256": "47d0e61b2e8a632ac3fb804a2f47bbf85e9af01ac5c439dcaf731dcaaa8e0ae5",
           "width": 1280,
           "height": 800
         },
@@ -242,8 +255,8 @@
             "width": 1280,
             "height": 800
           },
-          "bytes": 145961,
-          "sha256": "f6febb63f6244b411dce700d5154938061e38d89c80bdd7477ecdfe111aea342",
+          "bytes": 146040,
+          "sha256": "b2cd097481f619b14e53d3701a9555f1ad3e30b9edff25456c1c004ebe00aa7a",
           "width": 1280,
           "height": 800
         },
@@ -254,8 +267,8 @@
             "width": 1280,
             "height": 800
           },
-          "bytes": 147660,
-          "sha256": "db33c4039e0b5b73dc1440887eb9b2e2c85f4f42ed5c0a113002e250f65b55a8",
+          "bytes": 147495,
+          "sha256": "d48a19bb9eb274526ccaa1b9899d6fdfaafb70aed67756337120b020f11668dc",
           "width": 1280,
           "height": 800
         },
@@ -266,8 +279,8 @@
             "width": 1280,
             "height": 800
           },
-          "bytes": 140045,
-          "sha256": "c795e73048b70018ba5b69d7633e2f552d7cbf30a458e96a570a85fe69531207",
+          "bytes": 139810,
+          "sha256": "e2abf6245e02c53bd15242532e04568eeb7be17ba1185f40f8b14f904a197f9e",
           "width": 1280,
           "height": 800
         },
@@ -278,8 +291,8 @@
             "width": 1280,
             "height": 800
           },
-          "bytes": 138326,
-          "sha256": "03c7e5c4809794ee63288df5dffa1f0449e1f45584decc416a184e86cf132020",
+          "bytes": 138430,
+          "sha256": "31b8f25e7b1b0059a927dbc9bc974845958b91a5551a23c6c81c1b241f14097a",
           "width": 1280,
           "height": 800
         },
@@ -290,8 +303,8 @@
             "width": 1280,
             "height": 800
           },
-          "bytes": 138496,
-          "sha256": "11d90a9f30ec35ba4b60b3db502bd3d554427554cc8dca0d0df172a861fbd56d",
+          "bytes": 138390,
+          "sha256": "22810f79a8f82379c07dba975c48f14a43dbeeda8d8d0141b96a59995ea5d15e",
           "width": 1280,
           "height": 800
         },
@@ -302,8 +315,20 @@
             "width": 1280,
             "height": 800
           },
-          "bytes": 137520,
-          "sha256": "cad9b7b7f70cdd20002343fab0469f758dcaf105e9ec3cbc2425b01d9448f40a",
+          "bytes": 137511,
+          "sha256": "563c1c5d85a39b75433462200539591216134e4797206179c3fc84e34d24b335",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/03m-punch-list-result.png",
+          "label": "the punch list: counts, an overdue task and an unassigned task, each in a sentence",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 131709,
+          "sha256": "c0127460bf99aa80e9f24f52603e44074c44e553c4efae4f7feea4469855287b",
           "width": 1280,
           "height": 800
         },
@@ -314,8 +339,8 @@
             "width": 1280,
             "height": 800
           },
-          "bytes": 106920,
-          "sha256": "682d9278593a8548b8319de2299d18ceaeb076d563c26dac6bc76eac874d3d55",
+          "bytes": 106932,
+          "sha256": "f9123b6c96a0aeceef1b7b9964f2fef4d610ffa647810df79d8059f29b31a0e1",
           "width": 1280,
           "height": 800
         },
@@ -442,6 +467,19 @@
           "issues": "same site and date twice; photo from the day before; empty report"
         },
         {
+          "id": "punch-list-overdue-unassigned-and-closed-with-evidence",
+          "pass": true,
+          "counts": "1 open, 1 in progress, 1 closed",
+          "t1": "10 days overdue",
+          "t2": "no one assigned",
+          "t3": "closed by Foreman with one piece of evidence"
+        },
+        {
+          "id": "closing-without-details-refused-in-plain-words",
+          "pass": true,
+          "message": "Task 4: a closed task needs who closed it and when."
+        },
+        {
           "id": "result-disappears-on-edit",
           "pass": true
         },
@@ -458,7 +496,7 @@
         {
           "id": "draft-survives-reload",
           "pass": true,
-          "restored": "as-of dates, current drawing, both RFIs with their status and response, the submittal with its route, submissions and reviews, the inspection plan with its releasers and steps, the as-built drawing and redlines, the orders, order lines, dockets and docket lines, the timesheet entries and outputs, the permit, work and observations, the contract items, claims and claim lines, the temporary works items, cranes, chart points and lifts, the offline package lists, the server records and pushes, the daily reports with their labour, plant, work and attachments"
+          "restored": "as-of dates, current drawing, both RFIs with their status and response, the submittal with its route, submissions and reviews, the inspection plan with its releasers and steps, the as-built drawing and redlines, the orders, order lines, dockets and docket lines, the timesheet entries and outputs, the permit, work and observations, the contract items, claims and claim lines, the temporary works items, cranes, chart points and lifts, the offline package lists, the server records and pushes, the daily reports with their labour, plant, work and attachments, the punch list tasks and evidence"
         }
       ],
       "screenshots": [
@@ -493,8 +531,8 @@
             "width": 834,
             "height": 1112
           },
-          "bytes": 108677,
-          "sha256": "a96b02237d0a6a699731af65c504cefd43f35a3cfb877b41c789239288372eee",
+          "bytes": 108651,
+          "sha256": "07d6759e16f7ae83eebc7871e9e4529c5007c7ecf05ccce9067acc5a13dc00a5",
           "width": 834,
           "height": 1112
         },
@@ -505,8 +543,8 @@
             "width": 834,
             "height": 1112
           },
-          "bytes": 112664,
-          "sha256": "2894eda1f54353adbc9291452c5fd204f30bcba372c031361850b99de418f40d",
+          "bytes": 112667,
+          "sha256": "506dcc71e1467c32192cd274cbeff4ef9b3e48418841d58df12d6fdc0b55bad0",
           "width": 834,
           "height": 1112
         },
@@ -517,8 +555,8 @@
             "width": 834,
             "height": 1112
           },
-          "bytes": 107296,
-          "sha256": "29a76ad94bc826b37cb0119e3ead5b49faadbbae05a847c0c03a28fe6f246706",
+          "bytes": 107295,
+          "sha256": "95574d9d83afeb4b26f9b25dd26d46c65caaa1e294d32c75cc40c4b6307143c3",
           "width": 834,
           "height": 1112
         },
@@ -529,8 +567,8 @@
             "width": 834,
             "height": 1112
           },
-          "bytes": 110435,
-          "sha256": "2c7759bb671a74030d9cf5f5e796fca52af37ddcd6dcac24b31f509a6c0be18d",
+          "bytes": 110434,
+          "sha256": "e114037af92dc4184952e19c2628624661165507103f5f0b11e0cee82a590794",
           "width": 834,
           "height": 1112
         },
@@ -541,8 +579,8 @@
             "width": 834,
             "height": 1112
           },
-          "bytes": 113569,
-          "sha256": "aee454003e525494404cca68f25e55908027924f817265160e009f718840381e",
+          "bytes": 113572,
+          "sha256": "e7800eb7bef6db0e4efb58462486b75cf4ad371807bd56be11805adf4fb44e23",
           "width": 834,
           "height": 1112
         },
@@ -553,8 +591,8 @@
             "width": 834,
             "height": 1112
           },
-          "bytes": 112650,
-          "sha256": "545f5c8f96c3bc21f09f3b50e89ce1db2ec88ad10d0faa22bb95115e6bf05f84",
+          "bytes": 112636,
+          "sha256": "7f83efee454bd2c6ad3df0b081772de09526595dedfaf909d28ec5c42230e202",
           "width": 834,
           "height": 1112
         },
@@ -565,8 +603,8 @@
             "width": 834,
             "height": 1112
           },
-          "bytes": 118537,
-          "sha256": "53e5778091b47a69ff1a6e62a1e0fdccb85ac50dd78b7770ffbfd1e28e1adb51",
+          "bytes": 118548,
+          "sha256": "760e1b6f764e2e4b6a22e9499a959d072fc48ac693dc33ed1b352c88d4732507",
           "width": 834,
           "height": 1112
         },
@@ -577,8 +615,8 @@
             "width": 834,
             "height": 1112
           },
-          "bytes": 118153,
-          "sha256": "6707f2691f99f26b754eb77e37ba41763aba6e894a738b1403e961bd3ee7e42d",
+          "bytes": 118281,
+          "sha256": "d44fef6216404aacb8e010bdd358b4ee0a0a96d0b8874f8af6e3d95209f08bd8",
           "width": 834,
           "height": 1112
         },
@@ -589,8 +627,8 @@
             "width": 834,
             "height": 1112
           },
-          "bytes": 116837,
-          "sha256": "32ac694285b986feb414fffa72d3e9601772877a6c86b2da959c3be08dc36fb1",
+          "bytes": 116839,
+          "sha256": "e8550bfe01cf82f1654287dafe8d99c02f3a78a5cb8e1a3c114b0fde7a87c345",
           "width": 834,
           "height": 1112
         },
@@ -601,8 +639,8 @@
             "width": 834,
             "height": 1112
           },
-          "bytes": 110852,
-          "sha256": "9dba3854644202995e365c769b864355e4ce8cc41a7a5995c8f06164e2ce1824",
+          "bytes": 110728,
+          "sha256": "8fb328d64d1c1ef0f8f42aff31933b77d436a4b5ec26a9f2c26118478ad5af95",
           "width": 834,
           "height": 1112
         },
@@ -613,8 +651,8 @@
             "width": 834,
             "height": 1112
           },
-          "bytes": 108958,
-          "sha256": "4fcd2c8e7de10841f7e1dc5ad479c99b99d841b1daa89b691a84128744cb8f23",
+          "bytes": 108940,
+          "sha256": "812120ead187e5a790f25dc7cd260fe4817cd8b6203bf322d14baee25f8087ff",
           "width": 834,
           "height": 1112
         },
@@ -625,8 +663,20 @@
             "width": 834,
             "height": 1112
           },
-          "bytes": 116077,
-          "sha256": "32df15a69d273aa53fafd504bf34fe648dcd70b35f2f02a227ec48bfaa8bbf97",
+          "bytes": 116025,
+          "sha256": "7786ee72f21194f902f32136a24c74923e681de6b3fda6523ae469a80c3994d0",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/03m-punch-list-result.png",
+          "label": "the punch list: counts, an overdue task and an unassigned task, each in a sentence",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 106767,
+          "sha256": "fe7719d0ae4a6004f695fca8bd57d5cfda86deb117f6eea788e46c3da4598bde",
           "width": 834,
           "height": 1112
         },
@@ -637,8 +687,8 @@
             "width": 834,
             "height": 1112
           },
-          "bytes": 75465,
-          "sha256": "29de21f17b5efbfe2689123acdef00234a87195b32b0d44722cabef72d9b7538",
+          "bytes": 75246,
+          "sha256": "812e857e860543070ec71c91170276082c57126db8d672709b1fcacf08931f8d",
           "width": 834,
           "height": 1112
         },
@@ -658,6 +708,6 @@
     }
   ],
   "browserErrors": [],
-  "finishedAt": "2026-10-23T22:10:43.085Z",
+  "finishedAt": "2026-10-23T22:24:53.163Z",
   "result": "PASS"
 }

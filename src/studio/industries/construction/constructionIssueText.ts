@@ -21,6 +21,7 @@ export function constructionIssueSentence(issue: Issue): string {
     case "closed-before-answered":
       return `RFI ${num(issue.rfiId)} is dated as closed before it was answered.`;
     case "overdue":
+      if (issue.taskId !== undefined) return `Task ${num(issue.taskId)} was due on ${num(issue.dueDate)} and is still open, ${num(issue.daysOverdue)} ${Number(issue.daysOverdue) === 1 ? "day" : "days"} overdue.`;
       if (issue.submittalId !== undefined) return `Submittal ${num(issue.submittalId)} had its review due on ${num(issue.dueOn)} and is still in review, ${num(issue.daysOverdue)} ${Number(issue.daysOverdue) === 1 ? "day" : "days"} overdue.`;
       return `RFI ${num(issue.rfiId)} was due on ${num(issue.dueOn)} and is still open, ${num(issue.daysOverdue)} ${Number(issue.daysOverdue) === 1 ? "day" : "days"} overdue.`;
     case "duplicate-submittal-id":
@@ -181,6 +182,10 @@ export function constructionIssueSentence(issue: Issue): string {
       return `Report ${num(issue.reportId)}: attachment ${num(issue.attachmentId)} was captured at ${num(issue.capturedAt)}, which is not on the report's date.`;
     case "report-without-content":
       return `Report ${num(issue.reportId)} has no labour, plant or work records.`;
+    case "duplicate-task-id":
+      return `Task ${num(issue.taskId)} is listed more than once. Only the first entry is counted.`;
+    case "unassigned-open-task":
+      return `Task ${num(issue.taskId)} is still open and has no one assigned.`;
     default: {
       const { kind, ...rest } = issue;
       const details = Object.entries(rest).map(([key, value]) => `${key}: ${String(value)}`).join(", ");

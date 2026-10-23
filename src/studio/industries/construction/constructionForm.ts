@@ -5,6 +5,7 @@ import { checkSiteSafety } from "./permitsAndObservations.ts";
 import { summariseProgressClaims } from "./progressClaims.ts";
 import { checkDailySiteReports } from "./dailySiteReport.ts";
 import { checkOfflinePackage } from "./offlinePackage.ts";
+import { checkPunchList } from "./punchList.ts";
 import { checkSyncConflicts } from "./syncConflicts.ts";
 import { checkTemporaryWorksAndLifts } from "./temporaryWorksAndLifts.ts";
 import { summariseTimesheets } from "./crewTimesheets.ts";
@@ -89,6 +90,12 @@ const dsrPlantForm = z.object({ reportId: text, item: text, hours: text }).stric
 const dsrWorkForm = z.object({ reportId: text, description: text, locationRef: text }).strict();
 const dsrAttachmentForm = z.object({ reportId: text, attachmentId: text, fileName: text, sha256: text, authorName: text, capturedAt: text }).strict();
 
+const punchTaskForm = z.object({
+  taskId: text, title: text, area: text, planX: text, planY: text, assignee: text, dueDate: text,
+  status: z.enum(["open", "in-progress", "closed"]), closedBy: text, closedAt: text,
+}).strict();
+const punchEvidenceForm = z.object({ taskId: text, attachmentId: text, sha256: text, authorName: text, capturedAt: text }).strict();
+
 export const constructionFormSchema = z.object({
   asOf: text,
   currentRevisions: z.array(drawingForm).max(2000),
@@ -98,6 +105,9 @@ export const constructionFormSchema = z.object({
   submittals: z.array(submittalForm).max(2000).default([]),
   submissions: z.array(submissionForm).max(10000).default([]),
   reviews: z.array(reviewForm).max(50000).default([]),
+  punchAsOf: text.default(""),
+  punchTasks: z.array(punchTaskForm).max(20000).default([]),
+  punchEvidence: z.array(punchEvidenceForm).max(100000).default([]),
   dsrReports: z.array(dsrReportForm).max(5000).default([]),
   dsrLabour: z.array(dsrLabourForm).max(50000).default([]),
   dsrPlant: z.array(dsrPlantForm).max(50000).default([]),
@@ -176,6 +186,8 @@ export const createEmptyConstructionDsrLabour = (): ConstructionForm["dsrLabour"
 export const createEmptyConstructionDsrPlant = (): ConstructionForm["dsrPlant"][number] => ({ reportId: "", item: "", hours: "" });
 export const createEmptyConstructionDsrWork = (): ConstructionForm["dsrWork"][number] => ({ reportId: "", description: "", locationRef: "" });
 export const createEmptyConstructionDsrAttachment = (): ConstructionForm["dsrAttachments"][number] => ({ reportId: "", attachmentId: "", fileName: "", sha256: "", authorName: "", capturedAt: "" });
+export const createEmptyConstructionPunchTask = (): ConstructionForm["punchTasks"][number] => ({ taskId: "", title: "", area: "", planX: "", planY: "", assignee: "", dueDate: "", status: "open", closedBy: "", closedAt: "" });
+export const createEmptyConstructionPunchEvidence = (): ConstructionForm["punchEvidence"][number] => ({ taskId: "", attachmentId: "", sha256: "", authorName: "", capturedAt: "" });
 export const createEmptyConstructionForm = (): ConstructionForm => ({
   asOf: "",
   currentRevisions: [],
@@ -184,6 +196,9 @@ export const createEmptyConstructionForm = (): ConstructionForm => ({
   submittals: [],
   submissions: [],
   reviews: [],
+  punchAsOf: "",
+  punchTasks: [],
+  punchEvidence: [],
   dsrReports: [],
   dsrLabour: [],
   dsrPlant: [],
@@ -326,6 +341,7 @@ export type ConstructionFormResult = {
   offlinePackage: ReturnType<typeof checkOfflinePackage> | null;
   syncConflicts: ReturnType<typeof checkSyncConflicts> | null;
   dailySiteReports: ReturnType<typeof checkDailySiteReports> | null;
+  punchList: ReturnType<typeof checkPunchList> | null;
 };
 
 /** Run every check the user has entered inputs for. A worksheet with nothing entered reports nothing rather
@@ -824,7 +840,62 @@ export function calculateConstructionForm(form: unknown): ConstructionFormResult
       }),
     });
   };
-  return { rfiRegister: rfiRegister(), submittalRegister: submittalRegister(), inspectionTestPlan: inspectionTestPlan(), asBuiltMarkup: asBuiltMarkup(), deliveryReceiving: deliveryReceiving(), crewTimesheets: crewTimesheets(), siteSafety: siteSafety(), progressClaims: progressClaims(), temporaryWorksAndLifts: temporaryWorksAndLifts(), offlinePackage: offlinePackage(), syncConflicts: syncConflicts(), dailySiteReports: dailySiteReports() };
+  const punchTaskRows = parsed.punchTasks.filter((entry) => !rowIsBlank([entry.taskId, entry.title, entry.area, entry.planX, entry.planY, entry.assignee, entry.dueDate, entry.closedBy, entry.closedAt]));
+  const punchEvidenceRows = parsed.punchEvidence.filter((entry) => !rowIsBlank([entry.taskId, entry.attachmentId, entry.sha256, entry.authorName, entry.capturedAt]));
+  const punchList = (): ReturnType<typeof checkPunchList> | null => {
+    if (punchTaskRows.length === 0 && punchEvidenceRows.length === 0 && parsed.punchAsOf.trim() === "") return null;
+    if (punchTaskRows.length === 0) throw Error("Punch list: enter at least one task.");
+    const taskIds = punchTaskRows.map((entry, index) => requiredText(entry.taskId, `Task ${index + 1} id`));
+    taskIds.forEach((id, index) => { if (taskIds.indexOf(id) !== index) throw Error(`Task ${index + 1}: ${id} is listed more than once.`); });
+    punchEvidenceRows.forEach((entry, index) => {
+      const id = entry.taskId.trim();
+      if (id === "") throw Error(`Evidence ${index + 1} task: enter the identifier.`);
+      if (!taskIds.includes(id)) throw Error(`Evidence ${index + 1} task: ${id} is not in the list of tasks.`);
+    });
+    return checkPunchList({
+      asOf: dateFrom(parsed.punchAsOf, "Punch list as-of date"),
+      tasks: punchTaskRows.map((entry, index) => {
+        const label = `Task ${index + 1}`;
+        const closing = entry.closedBy.trim() !== "" || entry.closedAt.trim() !== "";
+        const evidence = punchEvidenceRows.filter((item) => item.taskId.trim() === taskIds[index]);
+        if (entry.status === "closed" && !closing) throw Error(`${label}: a closed task needs who closed it and when.`);
+        if (entry.status === "closed" && evidence.length === 0) throw Error(`${label}: a closed task needs at least one piece of evidence. Add it, or set the status back to open.`);
+        if (entry.status !== "closed" && (closing || evidence.length > 0)) throw Error(`${label}: only a closed task may carry a closure or evidence. Set the status to closed, or clear them.`);
+        const hasX = entry.planX.trim() !== "";
+        const hasY = entry.planY.trim() !== "";
+        if (hasX !== hasY) throw Error(`${label} plan point: enter both x and y, or neither.`);
+        const assignee = entry.assignee.trim();
+        const dueDate = optionalDateFrom(entry.dueDate, `${label} due date`);
+        return {
+          taskId: taskIds[index],
+          title: requiredText(entry.title, `${label} title`),
+          location: {
+            area: requiredText(entry.area, `${label} area`),
+            ...(!hasX ? {} : { planPoint: { x: pointCoordinateFrom(entry.planX, `${label} plan x`), y: pointCoordinateFrom(entry.planY, `${label} plan y`) } }),
+          },
+          ...(assignee === "" ? {} : { assignee }),
+          ...(dueDate === undefined ? {} : { dueDate }),
+          status: entry.status,
+          ...(entry.status !== "closed" ? {} : {
+            closure: {
+              closedBy: requiredText(entry.closedBy, `${label} closed by`),
+              closedAt: timestampFrom(entry.closedAt, `${label} closing time`),
+              evidence: evidence.map((item) => {
+                const n = punchEvidenceRows.indexOf(item) + 1;
+                return {
+                  attachmentId: requiredText(item.attachmentId, `Evidence ${n} id`),
+                  sha256: fingerprintFrom(item.sha256, `Evidence ${n} fingerprint`),
+                  authorName: requiredText(item.authorName, `Evidence ${n} author`),
+                  capturedAt: timestampFrom(item.capturedAt, `Evidence ${n} capture time`),
+                };
+              }),
+            },
+          }),
+        };
+      }),
+    });
+  };
+  return { rfiRegister: rfiRegister(), submittalRegister: submittalRegister(), inspectionTestPlan: inspectionTestPlan(), asBuiltMarkup: asBuiltMarkup(), deliveryReceiving: deliveryReceiving(), crewTimesheets: crewTimesheets(), siteSafety: siteSafety(), progressClaims: progressClaims(), temporaryWorksAndLifts: temporaryWorksAndLifts(), offlinePackage: offlinePackage(), syncConflicts: syncConflicts(), dailySiteReports: dailySiteReports(), punchList: punchList() };
 }
 
 /** The same calculation for a screen: never throws, and turns a schema refusal into one plain sentence. */

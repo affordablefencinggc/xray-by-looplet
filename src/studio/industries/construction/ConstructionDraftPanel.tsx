@@ -21,6 +21,8 @@ import {
   createEmptyConstructionDsrPlant,
   createEmptyConstructionDsrReport,
   createEmptyConstructionDsrWork,
+  createEmptyConstructionPunchEvidence,
+  createEmptyConstructionPunchTask,
   createEmptyConstructionReview,
   createEmptyConstructionSyncPush,
   createEmptyConstructionSyncServer,
@@ -623,6 +625,49 @@ export function ConstructionDraftPanel({ value, onChange, disabled }: IndustryDr
         </fieldset>;
       })}
       <div className="industry-actions"><button type="button" disabled={value.dsrAttachments.length >= 100000} onClick={() => change({ ...value, dsrAttachments: [...value.dsrAttachments, createEmptyConstructionDsrAttachment()] })}>Add attachment</button></div>
+    </fieldset>
+
+    <fieldset disabled={disabled}>
+      <legend>Punch list</legend>
+      <p className="industry-note">List each task with its area and, if you have one, its plan point (both x and y), who it is assigned to, its due date and its status. To close a task, set the status to closed, say who closed it and when (with the time zone), and add at least one piece of evidence with its SHA-256 fingerprint. A task due today is not overdue.</p>
+      {textField("pl-asof", "Punch list as-of date", value.punchAsOf, next => change({ ...value, punchAsOf: next }))}
+      {value.punchTasks.map((entry, index) => {
+        const setItem = (patch: Partial<typeof entry>) => change({ ...value, punchTasks: value.punchTasks.map((row, i) => i === index ? { ...row, ...patch } : row) });
+        return <fieldset key={index}>
+          <legend>Task {index + 1}</legend>
+          <div className="industry-fields">
+            {textField(`pt-${index}-id`, "Task", entry.taskId, next => setItem({ taskId: next }))}
+            {textField(`pt-${index}-title`, "Task title", entry.title, next => setItem({ title: next }))}
+            {textField(`pt-${index}-area`, "Task area", entry.area, next => setItem({ area: next }))}
+            {textField(`pt-${index}-who`, "Task assigned to (optional)", entry.assignee, next => setItem({ assignee: next }))}
+            {textField(`pt-${index}-due`, "Task due date (optional)", entry.dueDate, next => setItem({ dueDate: next }))}
+            <label htmlFor={`${prefix}-pt-${index}-status`}>Task status<select aria-label="Task status" id={`${prefix}-pt-${index}-status`} value={entry.status} onChange={event => setItem({ status: event.target.value === "closed" ? "closed" : event.target.value === "in-progress" ? "in-progress" : "open" })}><option value="open">Open</option><option value="in-progress">In progress</option><option value="closed">Closed</option></select></label>
+          </div>
+          <div className="industry-fields">
+            {textField(`pt-${index}-x`, "Task plan x (optional)", entry.planX, next => setItem({ planX: next }))}
+            {textField(`pt-${index}-y`, "Task plan y (optional)", entry.planY, next => setItem({ planY: next }))}
+            {textField(`pt-${index}-by`, "Task closed by", entry.closedBy, next => setItem({ closedBy: next }))}
+            {textField(`pt-${index}-at`, "Task closed at", entry.closedAt, next => setItem({ closedAt: next }))}
+          </div>
+          <button type="button" onClick={() => change({ ...value, punchTasks: value.punchTasks.filter((_, i) => i !== index) })}>Remove task {index + 1}</button>
+        </fieldset>;
+      })}
+      <div className="industry-actions"><button type="button" disabled={value.punchTasks.length >= 20000} onClick={() => change({ ...value, punchTasks: [...value.punchTasks, createEmptyConstructionPunchTask()] })}>Add task</button></div>
+      {value.punchEvidence.map((entry, index) => {
+        const setItem = (patch: Partial<typeof entry>) => change({ ...value, punchEvidence: value.punchEvidence.map((row, i) => i === index ? { ...row, ...patch } : row) });
+        return <fieldset key={index}>
+          <legend>Evidence {index + 1}</legend>
+          <div className="industry-fields">
+            {textField(`pe-${index}-task`, "Evidence task", entry.taskId, next => setItem({ taskId: next }))}
+            {textField(`pe-${index}-id`, "Evidence", entry.attachmentId, next => setItem({ attachmentId: next }))}
+            {textField(`pe-${index}-author`, "Evidence author", entry.authorName, next => setItem({ authorName: next }))}
+            {textField(`pe-${index}-at`, "Evidence captured at", entry.capturedAt, next => setItem({ capturedAt: next }))}
+          </div>
+          {textField(`pe-${index}-hash`, "Evidence fingerprint (SHA-256)", entry.sha256, next => setItem({ sha256: next }))}
+          <button type="button" onClick={() => change({ ...value, punchEvidence: value.punchEvidence.filter((_, i) => i !== index) })}>Remove evidence {index + 1}</button>
+        </fieldset>;
+      })}
+      <div className="industry-actions"><button type="button" disabled={value.punchEvidence.length >= 100000} onClick={() => change({ ...value, punchEvidence: [...value.punchEvidence, createEmptyConstructionPunchEvidence()] })}>Add evidence</button></div>
     </fieldset>
 
     <div className="industry-actions"><button type="submit" disabled={disabled}>Calculate construction draft</button></div>

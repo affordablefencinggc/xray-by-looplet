@@ -50,7 +50,7 @@ export function IndustryDraftWorkbench({ projectId, documents, activeDocumentId,
           <option value="quantity-surveying">Quantity classification</option>
           <option value="residential-building">Residential building — site, survey, excavation and underground services (RBL.TOP.002 / RBL.TOP.003 / RBL.TOP.004 · RBL.STG.009)</option>
           <option value="plumbing">Plumbing and drainage — schedule, demand, velocity, falls, stormwater and gas</option>
-          <option value="construction">Construction — RFI register</option>
+          <option value="construction">Construction — RFIs, submittals, inspections, as-built, deliveries, timesheets, permits, claims, temporary works, offline package, sync, daily reports and punch list</option>
           <option value="structural">Structural — member schedule</option>
           <option value="electrical">Electrical — voltage drop, load schedule, board ways and spares, lighting, protection, earthing, test records, solar and charging</option>
         </select>
