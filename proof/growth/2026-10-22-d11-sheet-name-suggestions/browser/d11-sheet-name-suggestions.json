@@ -1,0 +1,119 @@
+{
+  "schema": "xray.d11.sheet-name-suggestions/v1",
+  "baseUrl": "http://127.0.0.1:8080/",
+  "startedAt": "2026-10-24T03:59:06.396Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "pdf": {
+      "path": "proof/growth/2026-10-22-d11-sheet-name-suggestions/fixtures/synthetic-titled-3-page.pdf",
+      "sha256": "bd4903f11f439b7adcd185071dcf6a242ea50ca4469b80f04190df7230beede0"
+    }
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "browserErrors": []
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "imported pages carry the generic names and no suggestion until asked",
+      "file": "runs/desktop-1280x800/01-generic-names-before.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 78546,
+      "sha256": "7153d9b82e45c3f877a5b70fae44d1af03c462189249821a3194f7fa64337899"
+    },
+    {
+      "kind": "two pages show a labelled, unconfirmed suggestion with Accept, Edit first and Ignore; the page with no text says so",
+      "file": "runs/desktop-1280x800/02-suggestions-shown.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 78303,
+      "sha256": "d0b9093ede16abd9d6ffc8d003f9f50e6f6c13bf7a433639d7b8dd739e46c4a0"
+    },
+    {
+      "kind": "accepted and edited names persist; suggestions do not",
+      "file": "runs/desktop-1280x800/03-names-after-reload.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 83330,
+      "sha256": "1f1331369a181b6ac954fe6167151164fce376bebfa060de5d1245892f5b5b0a"
+    },
+    {
+      "kind": "imported pages carry the generic names and no suggestion until asked",
+      "file": "runs/tablet-834x1112/01-generic-names-before.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 91388,
+      "sha256": "9bca0a37844e4c4c60b5668fc5d42c2b193c2299ae5e7cbe3188631747f1f2da"
+    },
+    {
+      "kind": "two pages show a labelled, unconfirmed suggestion with Accept, Edit first and Ignore; the page with no text says so",
+      "file": "runs/tablet-834x1112/02-suggestions-shown.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 93326,
+      "sha256": "f3cd607458a91eaefb5b6b4d0b4b304305d6a73f816a09fa40385c76b6b480c2"
+    },
+    {
+      "kind": "accepted and edited names persist; suggestions do not",
+      "file": "runs/tablet-834x1112/03-names-after-reload.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 95928,
+      "sha256": "e430de394859965269cda9dece6c91ad2d9e87dcdce4a31df3ff650ea97c2f8b"
+    }
+  ],
+  "browserErrors": [],
+  "result": "PASS",
+  "source": {
+    "commit": "5f54e459509db6d824757cc4815aacf8d5675571",
+    "subject": "proof(e-15): pin the re-proof to its code and proof commits",
+    "changes": ""
+  },
+  "checks": [
+    {
+      "viewport": "desktop-1280x800",
+      "found": {
+        "suggestions": "2 suggested (labelled, unconfirmed), 1 'no text found', no confidence, nothing renamed",
+        "accept and edit": "Accept applies the suggestion; Edit first applies the person's own wording",
+        "reload": "names persist, suggestions do not"
+      }
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "found": {
+        "suggestions": "2 suggested (labelled, unconfirmed), 1 'no text found', no confidence, nothing renamed",
+        "accept and edit": "Accept applies the suggestion; Edit first applies the person's own wording",
+        "reload": "names persist, suggestions do not"
+      }
+    }
+  ],
+  "finishedAt": "2026-10-24T03:59:35.975Z"
+}

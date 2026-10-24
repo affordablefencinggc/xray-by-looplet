@@ -1,0 +1,29 @@
+▶ source sheet organisation
+  ✔ persists custom disciplines and stable grouped order in backup and ordered export without source renumbering (13.9892ms)
+  ✔ keeps old metadata byte-shape compatible and persists/removes source-page bookmarks without discarding grouping (2.2613ms)
+  ✔ archive review counts only the selected page's evidence, deduplicates linked photos and refuses changed sources (0.4565ms)
+  ✔ D-04: archive review does not count the blank calibration record import creates for every page (0.2077ms)
+  ✔ D-04: archive review counts the saved views stored on the reviewed page only and refuses a lifecycle from another source (0.5941ms)
+  ✔ D-02: rename changes only the page label and discipline; page-keyed evidence and saved views are untouched (0.6478ms)
+  ✔ D-05: a recovered middle page keeps its managed slot, metadata, saved views and page-keyed evidence (scale, annotations, traces, items) after neighbours moved, and the export reflects the same order (0.8305ms)
+  ✔ accepts valid source timestamps with a timezone offset (0.2303ms)
+  ✔ renames and reorders without renumbering source pages or changing their source (0.3483ms)
+  ✔ archives and recovers every page without deleting a page; ordering skips archived slots (0.6217ms)
+  ✔ refuses stale edits and preserves the latest saved names (0.248ms)
+  ✔ keeps organisation separate when source bytes, revision, page count or project change (0.3348ms)
+  ✔ refuses malformed stored metadata and does not overwrite it (0.5036ms)
+  ✔ surfaces storage failures without presenting an unsaved edit as successful (0.3493ms)
+  ✔ captures inactive documents and validates portable metadata against every exact source identity (0.668ms)
+✔ source sheet organisation (23.3015ms)
+✔ the largest usable printed text is suggested, first in reading order on a tie, and carries no confidence score (2.5241ms)
+✔ a page with no text, or only unusable text, yields no suggestion and says why (0.1616ms)
+✔ over-long text is not offered as a name, and a long usable line is cut to the register's limit (0.2067ms)
+✔ the sheet register offers Accept, Edit first and Ignore, and never renames on its own (0.8137ms)
+ℹ tests 19
+ℹ suites 1
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 197.4941
