@@ -324,7 +324,7 @@ test("document rows without current row-specific evidence stay not-assessed", ()
   assert.equal(documentItems.get("D-08")?.checked, true);
   assert.equal(documentItems.get("D-10")?.state, "verified");
   assert.equal(documentItems.get("D-10")?.checked, true);
-  assert.equal(documentItems.get("D-11")?.state, "gap");
+  assert.equal(documentItems.get("D-11")?.state, "partial");
   assert.equal(documentItems.get("D-11")?.checked, false);
   assert.match(documentItems.get("D-11")?.assessmentText ?? "", /assessed 2026-10-22/);
   assert.equal(documentItems.get("D-12")?.state, "gap");
