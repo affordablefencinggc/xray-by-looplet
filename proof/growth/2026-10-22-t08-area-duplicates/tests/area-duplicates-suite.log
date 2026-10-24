@@ -1,0 +1,27 @@
+▶ T-08 area duplicate review
+  ✔ the cover share is 1 for the same outline, 0 for apart, and the share of the smaller one otherwise (7.8374ms)
+  ✔ holds two areas drawn over the same space, and leaves a separate area counting (8.0125ms)
+  ✔ neighbours that share an edge, or overlap in a sliver, are not held (3.624ms)
+  ✔ a small area inside a larger one is held (it may measure the same space twice) (2.4707ms)
+  ✔ excluding one drops it out once, include-both counts both, and the saved job still validates (8.5374ms)
+  ✔ a decision binds to the outlines: changing one reopens the review; a hole changes the binding too (3.3734ms)
+  ✔ a decision does not carry to another source document (2.3569ms)
+  ✔ too many areas in one item and sheet fail closed: all are held with a scan-limit issue (27.6626ms)
+  ✔ both CSV exports show the held and the decided state (3.0637ms)
+✔ T-08 area duplicate review (68.0522ms)
+▶ T-08 count-marker duplicate review
+  ✔ holds two markers on the same spot until the operator decides, and leaves distant markers alone (13.2231ms)
+  ✔ an excluded marker drops out once and the other keeps its own count; include-both counts both (5.8309ms)
+  ✔ a decision binds to the marker positions: moving one reopens the review (2.5975ms)
+  ✔ a decision does not carry to another source document (3.4596ms)
+  ✔ markers on different sheets or in different items are not compared (2.5703ms)
+  ✔ both CSV exports show the held and the decided state (3.8622ms)
+✔ T-08 count-marker duplicate review (32.4559ms)
+ℹ tests 15
+ℹ suites 2
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 418.8102

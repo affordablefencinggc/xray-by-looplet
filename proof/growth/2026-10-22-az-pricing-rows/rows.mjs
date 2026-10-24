@@ -3,7 +3,7 @@
 // The generator tools in ./tools read this file; nothing here is a claim beyond those packages.
 const PKG = (name) => "proof/growth/2026-10-22-" + name;
 
-export const ROW_ORDER = ["E-05", "E-06", "E-04", "E-08", "E-09", "E-10", "E-12", "E-13", "E-07", "B-03", "B-08", "B-14", "B-02", "E-14", "E-15", "E-11", "E-01", "E-02", "X-12", "X-10", "X-13", "X-11", "X-14", "X-06", "X-07", "X-08", "Q-02", "Q-12", "U-09", "U-13", "U-05", "U-08", "U-02", "U-11", "U-04", "U-03", "U-06", "U-01", "Z-09", "Z-12", "Z-08", "Z-10", "R-14", "B-13", "B-12", "Q-07", "Q-04", "C-13", "D-11", "D-12", "C-12", "Q-10", "R-08", "T-05"];
+export const ROW_ORDER = ["E-05", "E-06", "E-04", "E-08", "E-09", "E-10", "E-12", "E-13", "E-07", "B-03", "B-08", "B-14", "B-02", "E-14", "E-15", "E-11", "E-01", "E-02", "X-12", "X-10", "X-13", "X-11", "X-14", "X-06", "X-07", "X-08", "Q-02", "Q-12", "U-09", "U-13", "U-05", "U-08", "U-02", "U-11", "U-04", "U-03", "U-06", "U-01", "Z-09", "Z-12", "Z-08", "Z-10", "R-14", "B-13", "B-12", "Q-07", "Q-04", "C-13", "D-11", "D-12", "C-12", "Q-10", "R-08", "T-05", "T-08"];
 
 export const rows = {
   "E-05": {
@@ -1210,6 +1210,30 @@ export const rows = {
       "The projected area is the plan footprint of the roof faces (eaves included), not the footprint of the building walls; eaves overhang is part of both figures.",
       "The roof is the authored design: nothing here is measured from a source drawing, and 'pitch' is the authored pitch of each edge.",
       "Verified in the live development browser at desktop 1280x800 and tablet 834x1112 only: no production-built or native acceptance is claimed, and Jev review is pending.",
+    ],
+  },
+  "T-08": {
+    title: "Duplicate detection and exclusions", state: "partial", pkg: PKG("t08-area-duplicates"), harness: "t08-area-duplicates",
+    acceptance: "Overlapping takeoffs are reviewable before totaling.",
+    priorState: "partial",
+    reading: "I read it as: when two measurements of the same kind on the same sheet and takeoff item cover the same thing, the app notices before it adds them up, holds them out of the total, and lets the person say whether they are distinct or one is a duplicate. The register said this already worked for lines and for count markers, and that area duplicate review, cross-view reconciliation and broader patterns were missing. I delivered area duplicate review.",
+    summary: "Two area measurements on the same sheet and the same area takeoff item whose outlines cover each other by at least half of the smaller one are now held out of the total until the operator decides, exactly as overlapping lines and markers are: 'Both are distinct - include both', 'Exclude <name> as duplicate' on either one, and 'Reopen review'. The decision is saved against the source hash and both outlines (including their deduction holes), so editing an outline or a hole reopens it, and it does not carry to another source drawing. A set of more than 60 areas in one item and sheet, or an outline of more than 500 corners, fails closed: all of them are held with a scan-limit notice. Neighbours that only share an edge or overlap in a sliver are not held. The summary CSV counts held and excluded areas and their quantity, and the evidence CSV says per area whether it is clear, held or excluded. In the browser at both viewports with real pointer events (snap off, three rectangles drawn and classified as room areas, 14.98 m2 each): Slab 1 and Slab 2, drawn 24 by 16 source points apart, are held with Slab 3 counting 14.98 m2 alone; excluding Slab 2 gives 29.95 m2 with 1 excluded; reopening holds both again; including both counts all three; the decision survives a reload. Unit tests cover the cover-share measure, holding and counting, edge and sliver neighbours, containment, exclude, include and reopen, binding to outline and hole edits, another source document, the scan-limit failure and both CSVs. The Q-02 smoke gate was run after the change: 90 screens, 0 problems.",
+    changed: [
+      "`src/studio/takeoffItems.ts`: area duplicate detection (cover share on a fixed grid, scan limits, saved-decision binding) and area measurements in the held and excluded totals.",
+      "`src/studio/takeoffOverlapReview.ts` and `src/studio/domain.ts`: the area threshold and the area entity type in saved decisions.",
+      "`src/studio/TakeoffItemsView.tsx`: the review text for areas and the scan-limit notice.",
+      "`src/studio/takeoffAreaDuplicates.test.ts` (new).",
+    ],
+    code: ["src/studio/takeoffItems.ts", "src/studio/takeoffOverlapReview.ts", "src/studio/domain.ts", "src/studio/TakeoffItemsView.tsx", "src/studio/takeoffAreaDuplicates.test.ts"],
+    suites: [{ name: "area duplicates", log: "tests/area-duplicates-suite.log", note: "takeoffAreaDuplicates.test.ts and takeoffMarkerDuplicates.test.ts" }],
+    red: ["With the duplicate share made unreachable, by an edit script, the new unit test fails (tests/red-share-unreachable.log) and the browser harness fails because the review never appears (tests/red-share-unreachable.json); the file was then restored."],
+    browser: ["At 1280x800 and 834x1112 with real pointer events. Click paths: Open drawing > Takeoff > scale bar > Lock scale > Add item (Area) > Snap off > Area tool, four corners, Finish trace, Source area > Measurement family Room area > Apply area basis (three times) > assign each to the item; Overlap and duplicate review > Exclude / Reopen / include both; Download summary CSV and evidence CSV; reload. Captures of the held pair, the excluded state, both kept and after the reload were inspected."],
+    limits: [
+      "Partial: cross-view reconciliation (a quantity measured on a plan and again from a section or elevation) and broader duplicate patterns such as near-parallel lines or repeated schedule rows are still not detected.",
+      "The area overlap is judged on the outer outlines only (deduction holes are ignored for the test, though they are part of what a decision binds to) and is estimated on a 64 by 64 grid across the smaller outline, so a pair near the 50 percent line can fall either side of it. Areas that cover each other by less than half of the smaller one are not held, even if the person would call them duplicates.",
+      "Only areas in the same takeoff item and on the same sheet are compared. The perimeter that comes with an area is a separate length measurement and is not held or excluded with it: excluding a duplicate area leaves its perimeter in any length item it was assigned to.",
+      "Roof planes are compared by their plan outline like any other area, so two roof planes that overlap in plan are held even though they slope.",
+      "Verified in the live development browser at desktop 1280x800 and tablet 834x1112 only, on a synthetic drawing: no production-built or native acceptance is claimed, and Jev review is pending.",
     ],
   },
 };
