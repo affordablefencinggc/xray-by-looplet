@@ -2,11 +2,11 @@
   "schema": "xray.framing-messages/v1",
   "baseUrl": "http://127.0.0.1:8083/",
   "mode": "green",
-  "startedAt": "2026-10-24T15:38:01.625Z",
+  "startedAt": "2026-10-24T15:54:23.437Z",
   "host": "Daniels",
   "node": "v24.19.0",
   "source": {
-    "commit": "dcce3d56f1ae1bb6ccbc6ab6d9ebbb7e2eef3fab",
+    "commit": "80fdd8bea04d71828978517fde47f1fbed36e20c",
     "srcChanges": ""
   },
   "input": "Playwright real mouse clicks; console messages recorded",
@@ -21,7 +21,7 @@
         {
           "id": "over-limit-plain-words",
           "pass": true,
-          "alert": "Wall framing could not be generated: This sheet has 600 wall runs of one stud size and wall framing handles at most 500 at a time, so it was not framed. The 3D plan model is not affected. Choose a source page with fewer walls to frame it. The source-linked plan model remains available."
+          "alert": "Wall framing could not be generated: This sheet has 600 wall runs and wall framing handles at most 500 at a time, so it was not framed. The 3D plan model is not affected. Choose a source page with fewer walls to frame it. The source-linked plan model remains available."
         },
         {
           "id": "over-limit-no-retry",
@@ -35,9 +35,16 @@
           "pass": true
         },
         {
+          "id": "none-framed-no-retry",
+          "pass": true,
+          "retryB": 0,
+          "labelB": "No wall could be framed",
+          "disabledB": true
+        },
+        {
           "id": "none-framed-says-why",
           "pass": true,
-          "alert": "Wall framing could not be generated: No wall in this trace could be framed. Wall wall-h-1 was not framed: 212 mm thick: thicker than a framed wall. Wall wall-h-2 was not framed: 212 mm thick: thicker than a framed wall. Wall wall-h-3 was not framed: 212 mm thick: thicker than a framed wall. (and 8 more). The source-linked plan model remains available.Retry"
+          "alert": "Wall framing could not be generated: No wall in this trace could be framed. Wall wall-h-1 was not framed: 212 mm thick: thicker than a framed wall. Wall wall-h-2 was not framed: 212 mm thick: thicker than a framed wall. Wall wall-h-3 was not framed: 212 mm thick: thicker than a framed wall. (and 8 more). The source-linked plan model remains available."
         }
       ],
       "screenshots": [
@@ -46,14 +53,14 @@
           "label": "A sheet with 600 wall runs: plain words, no Retry, the 3D plan model still shown",
           "width": 1280,
           "height": 800,
-          "sha256": "5e530230f644e68734804864f87f29b215b8e634986ff8e798f2d1acad8f9770"
+          "sha256": "5c766e9402745aa7fdadc60fdd4d42cb62bf6a1270edc8bb493ddb8caa5eabc3"
         },
         {
           "file": "runs/desktop-1280x800/02-every-wall-refused-says-why.png",
           "label": "No wall could be framed: the message gives the reason",
           "width": 1280,
           "height": 800,
-          "sha256": "aaa71046142c471e2867a80d01a49110b405b297a8b2e35a23f9c10c4ccd31dd"
+          "sha256": "941e49436b60b9dc8d45f967f54c739514992bfa16dddb29429e0485ba5a0d60"
         }
       ]
     },
@@ -67,7 +74,7 @@
         {
           "id": "over-limit-plain-words",
           "pass": true,
-          "alert": "Wall framing could not be generated: This sheet has 600 wall runs of one stud size and wall framing handles at most 500 at a time, so it was not framed. The 3D plan model is not affected. Choose a source page with fewer walls to frame it. The source-linked plan model remains available."
+          "alert": "Wall framing could not be generated: This sheet has 600 wall runs and wall framing handles at most 500 at a time, so it was not framed. The 3D plan model is not affected. Choose a source page with fewer walls to frame it. The source-linked plan model remains available."
         },
         {
           "id": "over-limit-no-retry",
@@ -81,9 +88,16 @@
           "pass": true
         },
         {
+          "id": "none-framed-no-retry",
+          "pass": true,
+          "retryB": 0,
+          "labelB": "No wall could be framed",
+          "disabledB": true
+        },
+        {
           "id": "none-framed-says-why",
           "pass": true,
-          "alert": "Wall framing could not be generated: No wall in this trace could be framed. Wall wall-h-1 was not framed: 212 mm thick: thicker than a framed wall. Wall wall-h-2 was not framed: 212 mm thick: thicker than a framed wall. Wall wall-h-3 was not framed: 212 mm thick: thicker than a framed wall. (and 8 more). The source-linked plan model remains available.Retry"
+          "alert": "Wall framing could not be generated: No wall in this trace could be framed. Wall wall-h-1 was not framed: 212 mm thick: thicker than a framed wall. Wall wall-h-2 was not framed: 212 mm thick: thicker than a framed wall. Wall wall-h-3 was not framed: 212 mm thick: thicker than a framed wall. (and 8 more). The source-linked plan model remains available."
         }
       ],
       "screenshots": [
@@ -92,17 +106,17 @@
           "label": "A sheet with 600 wall runs: plain words, no Retry, the 3D plan model still shown",
           "width": 834,
           "height": 1112,
-          "sha256": "14d9b6d7b6d22cb80388a4dcd90a211c877eaeee2b0678db7575315beed512af"
+          "sha256": "fed148f8dbd62771f249696eef537f5167d1caff5fd072ba207be0fd45699e78"
         },
         {
           "file": "runs/tablet-834x1112/02-every-wall-refused-says-why.png",
           "label": "No wall could be framed: the message gives the reason",
           "width": 834,
           "height": 1112,
-          "sha256": "e255dc90b9e4948ae85c8b805cf2a04ede746204d7ea448876d04b819b9c8d7d"
+          "sha256": "9c69eb156e71d713fc85fffe72e5a28f2d91f8d9e317c1836b1e7a3222932348"
         }
       ]
     }
   ],
-  "finishedAt": "2026-10-24T15:38:30.067Z"
+  "finishedAt": "2026-10-24T15:54:55.156Z"
 }
