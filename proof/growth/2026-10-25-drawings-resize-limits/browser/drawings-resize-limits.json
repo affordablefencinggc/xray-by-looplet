@@ -1,0 +1,209 @@
+{
+  "schema": "xray.drawings.resize-limits/v1",
+  "baseUrl": "http://127.0.0.1:8081/",
+  "startedAt": "2026-10-24T18:44:55.397Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "Synthetic-14-Sheet-Set.pdf": {
+      "path": "proof/growth/2026-10-25-drawings-resizable-plan/fixture/Synthetic-14-Sheet-Set.pdf",
+      "sha256": "4b5b36c010deb3d22b59a409dfd6cdaa34a764d16030d9028da2802d67fba531"
+    }
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "browserErrors": []
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "the first screen of Sheets & files: the plan comes first, with the Manage sheets register below it",
+      "file": "runs/desktop-1280x800/01-first-screen.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 68262,
+      "sha256": "210e7248aa8d7aea0fc17f318a878273f3487e42fb9fd74e6cdb41486cfe7c55"
+    },
+    {
+      "kind": "after End on the plan bar the box is exactly as tall as the plan can use and the plan fills it",
+      "file": "runs/desktop-1280x800/02-end-fills-the-plan.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 73073,
+      "sha256": "259d27d2bb2f758f161f5b83b1fc9e72c3aca111033f3243c9a4141bdda46bbe"
+    },
+    {
+      "kind": "after one tap on Sheet controls the register is at the top of the page with Archive, Group by discipline and the Archived tab on screen",
+      "file": "runs/desktop-1280x800/03-register-under-the-plan.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 86080,
+      "sha256": "9e3f28b8fcc82b31a9a6e12ee3f0981ecbed2c4f643a0538ed323075fda01ea8"
+    },
+    {
+      "kind": "the first screen of Sheets & files: the plan comes first, with its resize bar and the Manage sheets line still on screen",
+      "file": "runs/tablet-834x1112/01-first-screen.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 67162,
+      "sha256": "b03bcaa1d22aee47f39ab11a8969d4bd2adc2efc26b2e78bf8c624697b680a2e"
+    },
+    {
+      "kind": "after End on the plan bar the box is exactly as tall as the plan can use and the plan fills it",
+      "file": "runs/tablet-834x1112/02-end-fills-the-plan.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 64897,
+      "sha256": "16382d9978723137ae2c4d8922ff72c53e3aefd82e70d0dd2f2af596040cd0ca"
+    },
+    {
+      "kind": "after one tap on Sheet controls the register is at the top of the page with Archive, Group by discipline and the Archived tab on screen",
+      "file": "runs/tablet-834x1112/03-register-under-the-plan.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 95232,
+      "sha256": "c4020c2e1fde64df5ba449b876a4b588ba0eb4be140078c3c5c354b4cd7f1f87"
+    }
+  ],
+  "browserErrors": [],
+  "result": "PASS",
+  "source": {
+    "commit": "dffa87e88bfc7046fa1ccbe4117222fb72005b30",
+    "subject": "proof(drawings): Sheet controls one-tap check and break-on-purpose run; entry-points harness and notes follow the plan-first layout",
+    "changes": ""
+  },
+  "checks": [
+    {
+      "viewport": "desktop-1280x800",
+      "found": {
+        "sheet controls button": "on the first screen at y 180-208",
+        "first screen": "scroller 180-755; plan 246-886; bar 890-912 (below the first screen); Manage sheets line at 928 (below the first screen)",
+        "End": "box 777 px (the bar's maximum 777); the plan is 964x682 in a 996x718 area",
+        "drag and floor": "a drag past the end stops at 777; Home gives 240 px",
+        "saved 99999": "shown as 777 px (maximum 777), saved value untouched",
+        "one tap to the register": "Archive at y 624, Group by discipline at y 492, Archived tab at y 406 (page area 180-755)",
+        "register": "still open under the plan; View page 3 switches the sheet to Sheet 3"
+      },
+      "firstScreen": {
+        "scroller": {
+          "top": 180,
+          "bottom": 755,
+          "h": 576,
+          "w": 996
+        },
+        "plan": {
+          "top": 246,
+          "bottom": 886,
+          "h": 640,
+          "w": 996
+        },
+        "bar": {
+          "top": 890,
+          "bottom": 912,
+          "h": 22,
+          "w": 996
+        },
+        "summary": {
+          "top": 928,
+          "bottom": 961,
+          "h": 33,
+          "w": 996
+        }
+      },
+      "atEnd": {
+        "max": 777,
+        "plan": {
+          "top": -187,
+          "bottom": 590,
+          "h": 777,
+          "w": 996
+        },
+        "img": {
+          "top": -110,
+          "bottom": 571,
+          "h": 682,
+          "w": 964
+        }
+      }
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "found": {
+        "sheet controls button": "on the first screen at y 180-208",
+        "first screen": "scroller 180-1067; plan 246-886; bar 890-922 (on the first screen); Manage sheets line at 938 (on the first screen)",
+        "End": "box 654 px (the bar's maximum 654); the plan is 778x550 in a 810x587 area",
+        "drag and floor": "a drag past the end stops at 654; Home gives 240 px",
+        "saved 99999": "shown as 654 px (maximum 654), saved value untouched",
+        "one tap to the register": "Archive at y 624, Group by discipline at y 492, Archived tab at y 406 (page area 180-1067)",
+        "register": "still open under the plan; View page 3 switches the sheet to Sheet 3"
+      },
+      "firstScreen": {
+        "scroller": {
+          "top": 180,
+          "bottom": 1067,
+          "h": 888,
+          "w": 810
+        },
+        "plan": {
+          "top": 246,
+          "bottom": 886,
+          "h": 640,
+          "w": 810
+        },
+        "bar": {
+          "top": 890,
+          "bottom": 922,
+          "h": 32,
+          "w": 810
+        },
+        "summary": {
+          "top": 938,
+          "bottom": 971,
+          "h": 33,
+          "w": 810
+        }
+      },
+      "atEnd": {
+        "max": 654,
+        "plan": {
+          "top": -36,
+          "bottom": 618,
+          "h": 654,
+          "w": 810
+        },
+        "img": {
+          "top": 49,
+          "bottom": 599,
+          "h": 550,
+          "w": 778
+        }
+      }
+    }
+  ],
+  "finishedAt": "2026-10-24T18:45:42.578Z"
+}
