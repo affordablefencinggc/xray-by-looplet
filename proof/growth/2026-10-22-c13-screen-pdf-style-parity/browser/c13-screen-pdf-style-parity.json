@@ -1,0 +1,124 @@
+{
+  "schema": "xray.c13.screen-pdf-style-parity/v1",
+  "baseUrl": "http://127.0.0.1:8080/",
+  "startedAt": "2026-10-24T03:48:30.260Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "browserErrors": []
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "the plan as drawn on screen: 186 lines",
+      "file": "runs/desktop-1280x800/01-plan-on-screen.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 110688,
+      "sha256": "e0043595e458f8eea68c4a70049c094f5a9a62f63e4e412a923885a8dc47184f"
+    },
+    {
+      "kind": "the Drawing sheets panel after exporting the sheet PDF",
+      "file": "runs/desktop-1280x800/02-drawing-sheets-after-export.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 84034,
+      "sha256": "a0b9b3b3b7fdc83ac8b578cdb95c5408f123f91ee09ae74d87f278436ea1d793"
+    },
+    {
+      "kind": "the plan as drawn on screen: 186 lines",
+      "file": "runs/tablet-834x1112/01-plan-on-screen.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 110848,
+      "sha256": "3625ac81cbc1e3767b543c3fedf0f1727162721f39a793021cc17ae423b570b3"
+    },
+    {
+      "kind": "the Drawing sheets panel after exporting the sheet PDF",
+      "file": "runs/tablet-834x1112/02-drawing-sheets-after-export.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 98552,
+      "sha256": "e1aaef968edcb5d5b8005b811eb7e5a8982531a40cec1e65b481671310c31764"
+    }
+  ],
+  "browserErrors": [],
+  "result": "PASS",
+  "source": {
+    "commit": "7795299a964d78dea4f6f6ea6d81a6895dd73be8",
+    "subject": "test(drawing): the exported PDF carries the same line widths and colours as the screen drawing",
+    "changes": ""
+  },
+  "checks": [
+    {
+      "viewport": "desktop-1280x800",
+      "found": {
+        "style parity": "186 screen lines, 7 distinct width/colour styles, all present in the PDF at 1:50; 9 held to the 0.18-0.9 pt legible band"
+      }
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "found": {
+        "style parity": "186 screen lines, 7 distinct width/colour styles, all present in the PDF at 1:50; 9 held to the 0.18-0.9 pt legible band"
+      }
+    }
+  ],
+  "styleParity": {
+    "desktop-1280x800": {
+      "screenLines": 186,
+      "pdfStrokes": 192,
+      "scale": 50,
+      "distinctStyles": 7,
+      "linesHeldToTheLegibleBand": 9,
+      "styles": [
+        "0.23|0.50 0.54 0.52 x150",
+        "0.9|0.25 0.29 0.32 x9",
+        "0.45|0.25 0.29 0.32 x3",
+        "0.34|0.25 0.29 0.32 x8",
+        "0.4|0.25 0.29 0.32 x4",
+        "0.79|0.25 0.29 0.32 x8",
+        "0.28|0.25 0.29 0.32 x4"
+      ]
+    },
+    "tablet-834x1112": {
+      "screenLines": 186,
+      "pdfStrokes": 192,
+      "scale": 50,
+      "distinctStyles": 7,
+      "linesHeldToTheLegibleBand": 9,
+      "styles": [
+        "0.23|0.50 0.54 0.52 x150",
+        "0.9|0.25 0.29 0.32 x9",
+        "0.45|0.25 0.29 0.32 x3",
+        "0.34|0.25 0.29 0.32 x8",
+        "0.4|0.25 0.29 0.32 x4",
+        "0.79|0.25 0.29 0.32 x8",
+        "0.28|0.25 0.29 0.32 x4"
+      ]
+    }
+  },
+  "finishedAt": "2026-10-24T03:48:53.903Z"
+}

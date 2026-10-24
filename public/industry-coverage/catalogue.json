@@ -590,12 +590,17 @@
           "acceptance": "Screen and exported output agree on declared styles",
           "state": "partial",
           "delivery": "open",
-          "evidence": [],
+          "evidence": [
+            "proof/growth/2026-10-22-c13-screen-pdf-style-parity/steps/C-13.md"
+          ],
           "code": [
-            "src/studio/architect/drawing.ts"
+            "src/studio/architect/sheets.ts",
+            "src/studio/architect/DrawingPrimitives.tsx",
+            "src/studio/architect/drawing.ts",
+            "src/studio/architect/pdfStyleParity.test.ts"
           ],
           "checked": false,
-          "assessmentText": "State: partial (assessed 2026-09-10). Hatching is genuine scanline geometry with ring containment and hole exclusion across five patterns, and per-primitive widths are emitted for plan, elevation and section output (`src/studio/architect/drawing.ts` hatchLines). Remaining: no user control of lineweight, colour or plot style, and no proof that screen and exported PDF agree on declared styles. [section 02]"
+          "assessmentText": "State: partial (assessed 2026-10-22; Jev review pending). This is a proof-only row: no application code changed. In the browser at both viewports I loaded the demonstration design and read every line the plan draws on screen with its real computed stroke colour and width (186 lines in 7 distinct width and colour styles, including the 4-unit grey hatch lines and the 5 to 18 unit dark outlines). I then exported the sheet with the real Export sheet as PDF button, opened the downloaded file, and read the drawing operators in its own content stream. Each screen style is present in the PDF in the same colour at the width the sheet scale gives it (model width in millimetres times 72/25.4 points per millimetre divided by the 1:50 scale), and the PDF draws at least as many strokes as the screen draws lines. Hatch and outline weights stay distinct on paper. Nine of the 186 lines fall outside the legible band the exporter allows (0.18 to 0.9 pt) and are drawn at the band edge instead of their true-to-scale width: that is the one place the PDF does not reproduce the declared width, and it is stated as a limit rather than hidden. A unit test does the same comparison without a browser and also pins that the screen draws each primitive at its declared width. Code commit `7795299a`. Code: `src/studio/architect/sheets.ts`; `src/studio/architect/DrawingPrimitives.tsx`; `src/studio/architect/drawing.ts`; `src/studio/architect/pdfStyleParity.test.ts`. Proof: `proof/growth/2026-10-22-c13-screen-pdf-style-parity/steps/C-13.md`. Remaining: Partial: the register's other open item stands. There is still no user control of lineweight, colour or plot style, so 'declared' here means the weights and colours the app itself assigns, not a user's plot-style table. Only straight lines were compared. Wall and slab outlines are filled paths drawn with a transform in the PDF, and circles, arcs and text were not compared; their widths are produced by the same formula but are not read back here. Earlier assessment (partial, 2026-09-10): Hatching is genuine scanline geometry with ring containment and hole exclusion across five patterns, and per-primitive widths are emitted for plan, elevation and section output (`src/studio/architect/drawing.ts` hatchLines). No production, native or customer-data claim. [section 03]"
         },
         {
           "id": "C-14",
@@ -10227,5 +10232,5 @@
       }
     ]
   },
-  "revision": "bb547b9f89d35bde"
+  "revision": "3e792c9a16e59f50"
 }

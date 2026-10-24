@@ -1,0 +1,41 @@
+{
+  "schema": "xray.c13.screen-pdf-style-parity/v1",
+  "baseUrl": "http://127.0.0.1:8080/",
+  "startedAt": "2026-10-24T03:45:18.434Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "runs": [],
+  "screenshots": [
+    {
+      "kind": "the plan as drawn on screen: 186 lines",
+      "file": "runs/desktop-1280x800/01-plan-on-screen.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 110688,
+      "sha256": "e0043595e458f8eea68c4a70049c094f5a9a62f63e4e412a923885a8dc47184f"
+    },
+    {
+      "kind": "the Drawing sheets panel after exporting the sheet PDF",
+      "file": "runs/desktop-1280x800/02-drawing-sheets-after-export.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 84034,
+      "sha256": "a0b9b3b3b7fdc83ac8b578cdb95c5408f123f91ee09ae74d87f278436ea1d793"
+    }
+  ],
+  "browserErrors": [],
+  "result": "FAIL",
+  "source": {
+    "commit": "6afa2e05dfc789305a36531a555032c9a549025e",
+    "subject": "proof(s): re-assess four structural rows as partial against the structural worksheet screen",
+    "changes": "M src/studio/architect/sheets.ts\n?? src/studio/architect/pdfStyleParity.test.ts"
+  },
+  "checks": [],
+  "failure": "styles on screen that the PDF does not carry (width pt | colour)\n+ actual - expected\n\n+ [\n+   '0.23|0.50 0.54 0.52 screen 150 pdf 0',\n+   '0.9|0.25 0.29 0.32 screen 9 pdf 0',\n+   '0.45|0.25 0.29 0.32 screen 3 pdf 0',\n+   '0.34|0.25 0.29 0.32 screen 8 pdf 0',\n+   '0.4|0.25 0.29 0.32 screen 4 pdf 0',\n+   '0.79|0.25 0.29 0.32 screen 8 pdf 0',\n+   '0.28|0.25 0.29 0.32 screen 4 pdf 0'\n+ ]\n- []\n",
+  "finishedAt": "2026-10-24T03:45:31.807Z"
+}
