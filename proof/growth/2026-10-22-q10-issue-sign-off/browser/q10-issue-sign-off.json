@@ -1,0 +1,98 @@
+{
+  "schema": "xray.q10.issue-sign-off/v1",
+  "baseUrl": "http://127.0.0.1:8080/",
+  "startedAt": "2026-10-24T04:47:50.642Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "browserErrors": []
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "the issue review states the checker, that the name is typed and not verified, and the declared limitations",
+      "file": "runs/desktop-1280x800/01-review-shows-sign-off.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 65047,
+      "sha256": "91bc6537a286fde905d85611b09be0274da84bfe59e400b5f13304346381b4a1"
+    },
+    {
+      "kind": "the issue history card keeps the checker, the date and the limitations",
+      "file": "runs/desktop-1280x800/02-history-keeps-sign-off.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 83802,
+      "sha256": "817a135882673f641eaa5dd06e92dc16101116b061491316a9c4b40e667c7ffd"
+    },
+    {
+      "kind": "the issue review states the checker, that the name is typed and not verified, and the declared limitations",
+      "file": "runs/tablet-834x1112/01-review-shows-sign-off.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 81590,
+      "sha256": "a82e306b9ae06ba6a0ad0ed5a95ad1fd8b7f459416400800767eecead0b2bbbb"
+    },
+    {
+      "kind": "the issue history card keeps the checker, the date and the limitations",
+      "file": "runs/tablet-834x1112/02-history-keeps-sign-off.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 106631,
+      "sha256": "57007b2d062858a706f1252bb110471e238a8bcee12857f8e3d07e3a891841a5"
+    }
+  ],
+  "browserErrors": [],
+  "result": "PASS",
+  "source": {
+    "commit": "3eb5398ede9537810c7c6458a423e4029f0ddcba",
+    "subject": "feat(q10): declared checker and limitations travel with an issued drawing set",
+    "changes": ""
+  },
+  "checks": [
+    {
+      "viewport": "desktop-1280x800",
+      "found": {
+        "name alone refused": "refused in words",
+        "signed issue": "review states it; the exported register page prints the checker, the limitations and 'not an authenticated identity'",
+        "recreated sheet": "the issued sheet PDF recreated from the saved issue prints the checker and limitations",
+        "unsigned issue": "says so in the review, in the PDF and in the history",
+        "reload": "both issues keep their sign-off state"
+      }
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "found": {
+        "name alone refused": "refused in words",
+        "signed issue": "review states it; the exported register page prints the checker, the limitations and 'not an authenticated identity'",
+        "recreated sheet": "the issued sheet PDF recreated from the saved issue prints the checker and limitations",
+        "unsigned issue": "says so in the review, in the PDF and in the history",
+        "reload": "both issues keep their sign-off state"
+      }
+    }
+  ],
+  "finishedAt": "2026-10-24T04:48:41.164Z"
+}
