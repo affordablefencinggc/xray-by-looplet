@@ -376,6 +376,7 @@ export function ArchitectSheets({
               className="arch-issue-purpose-input"
               value={issuePurpose}
               maxLength={80}
+              onFocus={event => event.currentTarget.select()}
               onChange={event => { setIssuePurpose(event.target.value); setIssueReview(null); }}
             />
           </label>
