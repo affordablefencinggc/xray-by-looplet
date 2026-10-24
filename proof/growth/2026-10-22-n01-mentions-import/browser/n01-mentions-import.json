@@ -1,0 +1,280 @@
+{
+  "schema": "xray.n01.mentions-import/v1",
+  "baseUrl": "http://127.0.0.1:8081/",
+  "startedAt": "2026-10-24T13:00:13.808Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "7640542467bd4b0d84bb7f3f2434f4344a08cc9b",
+    "srcChanges": "M src/studio/industries/electrical/ElectricalDraftPanel.tsx\n M src/studio/industries/electrical/electricalForm.ts\n?? src/studio/industries/electrical/mentionImport.test.ts\n?? src/studio/industries/electrical/mentionImport.ts",
+    "changes": "M src/studio/industries/electrical/ElectricalDraftPanel.tsx\n M src/studio/industries/electrical/electricalForm.ts\n?? src/studio/industries/electrical/mentionImport.test.ts\n?? src/studio/industries/electrical/mentionImport.ts"
+  },
+  "input": "Playwright locator clicks, which dispatch trusted mouse events at the control's position; no touch or tap events; an isolated on-disk persistent profile in installed Chrome.",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "bad-file-refused",
+          "pass": true,
+          "sentences": "Line 2: the document is blank. It is not guessed, so the row was not imported. Line 3: the board is blank. It is not guessed, so the row was not imported. Line 4: the row has 2 fields but the header has 3. Nothing was imported, so a partly read file cannot be mistaken for a whole one."
+        },
+        {
+          "id": "good-file-imported",
+          "pass": true,
+          "mentions": 4
+        },
+        {
+          "id": "identity-judges-imported",
+          "pass": true,
+          "text": "Circuit identity across drawings and schedules 2 circuits in the list. The drawings, schedules and circuit list do not all agree. D1 puts circuit C2 on board DB-2, but the circuit list puts it on board DB-1. S1 mentions circuit C3, which is not in the circuit list. Circuit C2 does not appear on any schedule. Circuit names are matched exactly as typed, so C1 and c1 are different circuits and are reported, not merged. This finds disagreement between your records; it cannot say a circuit is correct"
+        },
+        {
+          "id": "same-file-refused",
+          "pass": true
+        },
+        {
+          "id": "survives-reload",
+          "pass": true
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/desktop-1280x800/01-bad-file-refused.png",
+          "label": "A file with a blank document, a blank board and a short row is refused in sentences naming lines 2, 3 and 4; nothing is imported",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 138116,
+          "sha256": "72647e01bf5558caf561744c0c120a9494b1f16fec4a6b1c4a15e4bfee9cf898",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/02-good-file-imported.png",
+          "label": "A good file uploaded through a file chooser: four mentions, each sourced to the file and line",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 104380,
+          "sha256": "257fff2683e0f5dac5ad4e831014d358bc315d76297dddc1a3d93a5c6333af9d",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/03-identity-check-judges-imported-mentions.png",
+          "label": "The identity check reports C2 on the wrong board in D1, C3 not in the circuit list, and C2 missing from the schedule",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 134013,
+          "sha256": "e2217ed32ecfc04de41698c02b927f35f9e657b5fd077c926fe96f845b3ae735",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/04-after-reload.png",
+          "label": "After a reload the imported mentions and their sources are still there",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 115806,
+          "sha256": "2ce16b789cfe1f01b5fdd14de9edc927655398c11e10fe6e3aa9f8b87f7fc990",
+          "width": 1280,
+          "height": 800
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "bad-file-refused",
+          "pass": true,
+          "sentences": "Line 2: the document is blank. It is not guessed, so the row was not imported. Line 3: the board is blank. It is not guessed, so the row was not imported. Line 4: the row has 2 fields but the header has 3. Nothing was imported, so a partly read file cannot be mistaken for a whole one."
+        },
+        {
+          "id": "good-file-imported",
+          "pass": true,
+          "mentions": 4
+        },
+        {
+          "id": "identity-judges-imported",
+          "pass": true,
+          "text": "Circuit identity across drawings and schedules 2 circuits in the list. The drawings, schedules and circuit list do not all agree. D1 puts circuit C2 on board DB-2, but the circuit list puts it on board DB-1. S1 mentions circuit C3, which is not in the circuit list. Circuit C2 does not appear on any schedule. Circuit names are matched exactly as typed, so C1 and c1 are different circuits and are reported, not merged. This finds disagreement between your records; it cannot say a circuit is correct"
+        },
+        {
+          "id": "same-file-refused",
+          "pass": true
+        },
+        {
+          "id": "survives-reload",
+          "pass": true
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/tablet-834x1112/01-bad-file-refused.png",
+          "label": "A file with a blank document, a blank board and a short row is refused in sentences naming lines 2, 3 and 4; nothing is imported",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 103865,
+          "sha256": "2a85fe49f759ed6ba7068b6ad7946a2967d5dd74e43221f9ad75a088b0e5bbff",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/02-good-file-imported.png",
+          "label": "A good file uploaded through a file chooser: four mentions, each sourced to the file and line",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 53295,
+          "sha256": "4f904689174ea82df36bffd73644e175a093350393318aa5415cea10ea554146",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/03-identity-check-judges-imported-mentions.png",
+          "label": "The identity check reports C2 on the wrong board in D1, C3 not in the circuit list, and C2 missing from the schedule",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 108474,
+          "sha256": "38719747470ea5b31fe1f8719dd3e55ef505944828f533360f3cb1f0db71e3be",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/04-after-reload.png",
+          "label": "After a reload the imported mentions and their sources are still there",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 65954,
+          "sha256": "a121a64cf0ad11dd1f5742b9fab1772b55fa97e847d6caf9e0e39ddd4c185188",
+          "width": 834,
+          "height": 1112
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "finishedAt": "2026-10-24T13:00:35.736Z",
+  "result": "PASS",
+  "screenshots": [
+    {
+      "file": "runs/desktop-1280x800/01-bad-file-refused.png",
+      "label": "A file with a blank document, a blank board and a short row is refused in sentences naming lines 2, 3 and 4; nothing is imported",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 138116,
+      "sha256": "72647e01bf5558caf561744c0c120a9494b1f16fec4a6b1c4a15e4bfee9cf898",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "file": "runs/desktop-1280x800/02-good-file-imported.png",
+      "label": "A good file uploaded through a file chooser: four mentions, each sourced to the file and line",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 104380,
+      "sha256": "257fff2683e0f5dac5ad4e831014d358bc315d76297dddc1a3d93a5c6333af9d",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "file": "runs/desktop-1280x800/03-identity-check-judges-imported-mentions.png",
+      "label": "The identity check reports C2 on the wrong board in D1, C3 not in the circuit list, and C2 missing from the schedule",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 134013,
+      "sha256": "e2217ed32ecfc04de41698c02b927f35f9e657b5fd077c926fe96f845b3ae735",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "file": "runs/desktop-1280x800/04-after-reload.png",
+      "label": "After a reload the imported mentions and their sources are still there",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 115806,
+      "sha256": "2ce16b789cfe1f01b5fdd14de9edc927655398c11e10fe6e3aa9f8b87f7fc990",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "file": "runs/tablet-834x1112/01-bad-file-refused.png",
+      "label": "A file with a blank document, a blank board and a short row is refused in sentences naming lines 2, 3 and 4; nothing is imported",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 103865,
+      "sha256": "2a85fe49f759ed6ba7068b6ad7946a2967d5dd74e43221f9ad75a088b0e5bbff",
+      "width": 834,
+      "height": 1112
+    },
+    {
+      "file": "runs/tablet-834x1112/02-good-file-imported.png",
+      "label": "A good file uploaded through a file chooser: four mentions, each sourced to the file and line",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 53295,
+      "sha256": "4f904689174ea82df36bffd73644e175a093350393318aa5415cea10ea554146",
+      "width": 834,
+      "height": 1112
+    },
+    {
+      "file": "runs/tablet-834x1112/03-identity-check-judges-imported-mentions.png",
+      "label": "The identity check reports C2 on the wrong board in D1, C3 not in the circuit list, and C2 missing from the schedule",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 108474,
+      "sha256": "38719747470ea5b31fe1f8719dd3e55ef505944828f533360f3cb1f0db71e3be",
+      "width": 834,
+      "height": 1112
+    },
+    {
+      "file": "runs/tablet-834x1112/04-after-reload.png",
+      "label": "After a reload the imported mentions and their sources are still there",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 65954,
+      "sha256": "a121a64cf0ad11dd1f5742b9fab1772b55fa97e847d6caf9e0e39ddd4c185188",
+      "width": 834,
+      "height": 1112
+    }
+  ]
+}
