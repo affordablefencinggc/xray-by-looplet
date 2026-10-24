@@ -580,7 +580,9 @@
     padding: 10px;
   }
 }
+/* The Live assistant bar is fixed over the bottom 45px of the window: a scroll that brings something to the bottom edge (a keyboard focus move, a programmatic scroll) stops above it. */
 .workspace-central-content:has(.architect-workspace) {
+  scroll-padding-bottom: 60px;
   max-width: none !important;
   width: 100%;
   margin: 0 !important;
