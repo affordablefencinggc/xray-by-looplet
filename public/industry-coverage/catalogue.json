@@ -2854,6 +2854,7 @@
           "state": "partial",
           "delivery": "open",
           "evidence": [
+            "proof/growth/2026-10-22-n08-containment-import/steps/N-08-containment-import.md",
             "proof/growth/2026-10-24-n-rows-electrical/steps/N-08.md"
           ],
           "code": [
@@ -2864,7 +2865,7 @@
             "src/studio/industries/electrical/electricalForm.test.ts"
           ],
           "checked": false,
-          "assessmentText": "State: partial (assessed 2026-10-24; Jev review pending). The containment section totals each route from its typed segments plus an allowance the user enters (none means zero), gives each circuit its cable length as the sum over the routes it travels in series, and rounds the order length up to a whole metre. Remaining: Lengths are typed, not measured from a real route on a plan. Tray or conduit fill and clearances are not modelled and no support spacing or bend radius is checked. No standard is encoded, no qualified review has been done and Jev review is pending; no production, native or hardware claim. Code commit `e846e01f`. Code: `src/studio/industries/electrical/containmentRoute.ts`; `src/studio/industries/electrical/electricalForm.ts`; `src/studio/industries/electrical/ElectricalDraftPanel.tsx`; `src/studio/industries/electrical/ElectricalDraftResult.tsx`; `src/studio/industries/electrical/electricalForm.test.ts`. Proof: `proof/growth/2026-10-24-n-rows-electrical/steps/N-08.md`."
+          "assessmentText": "State: partial (assessed 2026-10-24; Jev review pending). The containment section totals each route from its typed segments plus an allowance the user enters (none means zero), gives each circuit its cable length as the sum over the routes it travels in series, and rounds the order length up to a whole metre. Remaining: Segment lengths, allowances and the circuits on each route can be imported from a plain CSV (named line errors, all or nothing, each length sourced to its file and line, judged by the same containment check as typed routes; proof `proof/growth/2026-10-22-n08-containment-import/steps/N-08-containment-import.md`) but are not measured from a real route on a plan. Tray or conduit fill and clearances are not modelled and no support spacing or bend radius is checked. No standard is encoded, no qualified review has been done and Jev review is pending; no production, native or hardware claim. Code commit `e846e01f`. Code: `src/studio/industries/electrical/containmentRoute.ts`; `src/studio/industries/electrical/electricalForm.ts`; `src/studio/industries/electrical/ElectricalDraftPanel.tsx`; `src/studio/industries/electrical/ElectricalDraftResult.tsx`; `src/studio/industries/electrical/electricalForm.test.ts`. Proof: `proof/growth/2026-10-24-n-rows-electrical/steps/N-08.md`."
         },
         {
           "id": "N-09",
@@ -10278,5 +10279,5 @@
       }
     ]
   },
-  "revision": "f14b9e7f2446aeee"
+  "revision": "7c4043713aa08b63"
 }

@@ -67,7 +67,7 @@ export function parseLoadScheduleCsv(
     if (diversity !== "" && (!explicitNumber.test(diversity) || !(Number(diversity) > 0))) fail(`the diversity ${quote(diversity)} is neither blank nor a plain number greater than zero. A blank means not supplied; it is never read as 1 or as zero.`);
     if (problems.length > before) continue;
     const source = sourceFor(name, record.line);
-    if (existing.has(source)) { fail(`a load from ${quote(source)} is already in the list, so this file looks already imported. Remove those loads first, or rename the file.`); continue; }
+    if (existing.has(source)) { fail(`a load from "${source}" is already in the list, so this file looks already imported. Remove those loads first, or rename the file.`); continue; }
     loads.push({
       circuitId: cells["circuit"], boardId: cells["board"],
       connectedKw: { value: kw, sourceReference: source },

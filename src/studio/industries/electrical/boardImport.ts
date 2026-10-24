@@ -33,7 +33,7 @@ export function parseBoardCsv(rawText: string, options: { fileName: string; exis
     else if (!/^[0-9]+$/.test(ways) || !Number.isSafeInteger(Number(ways)) || Number(ways) < 1) fail(`the number of ways ${quote(ways)} is not a whole number of 1 or more.`);
     if (problems.length > before) continue;
     const source = `Imported from ${name}, line ${record.line}`;
-    if (existing.has(source)) { fail(`a board from ${quote(source)} is already in the list, so this file looks already imported. Remove those boards first, or rename the file.`); continue; }
+    if (existing.has(source)) { fail(`a board from "${source}" is already in the list, so this file looks already imported. Remove those boards first, or rename the file.`); continue; }
     boards.push({ boardId: cells["board"], totalWays: ways, sourceReference: source });
   }
   if (problems.length > 0) return refusal(problems);

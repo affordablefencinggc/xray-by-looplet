@@ -5,6 +5,7 @@ import { ElectricalDraftResult } from "./ElectricalDraftResult.tsx";
 import { TestResultImportBox } from "./TestResultImportBox.tsx";
 import { LoadScheduleImportBox } from "./LoadScheduleImportBox.tsx";
 import { CsvImportBox } from "./CsvImportBox.tsx";
+import { CONTAINMENT_IMPORT_COLUMNS, MAX_CONTAINMENT_IMPORT_CHARS, OPTIONAL_CONTAINMENT_IMPORT_COLUMNS, parseContainmentCsv } from "./containmentImport.ts";
 import { BOARD_IMPORT_COLUMNS, MAX_BOARD_IMPORT_CHARS, parseBoardCsv } from "./boardImport.ts";
 import {
   createEmptyElectricalAssignment,
@@ -372,6 +373,14 @@ export function ElectricalDraftPanel({ value, onChange, disabled }: IndustryDraf
         <button type="button" onClick={() => change({ ...value, containmentSegments: value.containmentSegments.filter((_, i) => i !== index) })}>Remove segment {index + 1}</button>
       </fieldset>)}
       <div className="industry-actions"><button type="button" disabled={value.containmentSegments.length >= 5000} onClick={() => change({ ...value, containmentSegments: [...value.containmentSegments, createEmptyElectricalContainmentSegment()] })}>Add segment</button></div>
+      <CsvImportBox marker="containment-import" legend="Import containment routes and segments from a CSV" pasteLabel="Containment CSV (paste)" uploadLabel="Or upload a containment CSV file" buttonLabel="Import containment routes" maxChars={MAX_CONTAINMENT_IMPORT_CHARS}
+        note={`Columns: ${CONTAINMENT_IMPORT_COLUMNS.join(", ")}; optionally ${OPTIONAL_CONTAINMENT_IMPORT_COLUMNS.join(", ")}. One row is one straight segment; put a route's circuits (separated by commas, quoted) and its allowance on each of its rows, and they must agree. A blank or Unknown length is refused, not read as zero; a blank allowance means none supplied. If any row is wrong nothing is imported. Each length keeps its file and line as its source. This reads a table you supply: it applies no standard and no column alias.`}
+        run={(text, fileName) => {
+          const result = parseContainmentCsv(text, { fileName, existingRouteIds: value.containmentRoutes.map(row => row.routeId.trim()), existingSegmentSources: value.containmentSegments.map(row => row.lengthM.sourceReference) });
+          if (!result.ok) return { ok: false, lines: result.problems };
+          change({ ...value, containmentRoutes: [...value.containmentRoutes, ...result.routes.map(row => ({ ...createEmptyElectricalContainmentRoute(), ...row }))], containmentSegments: [...value.containmentSegments, ...result.segments.map(row => ({ ...createEmptyElectricalContainmentSegment(), ...row }))] });
+          return { ok: true, lines: [result.sentence] };
+        }} />
     </fieldset>
 
     <div className="industry-actions"><button type="submit" disabled={disabled}>Calculate electrical draft</button></div>
