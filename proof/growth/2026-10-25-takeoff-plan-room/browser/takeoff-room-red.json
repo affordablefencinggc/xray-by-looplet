@@ -1,0 +1,45 @@
+{
+  "schema": "xray.takeoff.plan-room/v1",
+  "baseUrl": "http://127.0.0.1:8080/",
+  "mode": "red",
+  "startedAt": "2026-10-24T21:12:14.403Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "ac0048cc89961fd0fafb2a87b1103f5330edb26a",
+    "changes": "M src/styles.css"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "checks": [
+        {
+          "id": "box-follows-the-window",
+          "pass": false,
+          "boxH": 360,
+          "boxW": 596,
+          "viewportW": 596,
+          "viewportH": 286,
+          "imgW": 359,
+          "imgH": 254,
+          "blankSides": 237,
+          "target": 480
+        },
+        {
+          "id": "plan-fills-its-width",
+          "pass": false,
+          "blankSides": 237
+        }
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "file": "runs-red/desktop-1280x800/01-takeoff-plan.png",
+      "label": "Takeoff plan box scrolled into view: the plan fills its width",
+      "bytes": 120937,
+      "sha256": "47bfbc4e541ca68692fd554d5435a377e7d8d82065cbda28f4e165a2888be9d3"
+    }
+  ],
+  "finishedAt": "2026-10-24T21:12:23.743Z"
+}
