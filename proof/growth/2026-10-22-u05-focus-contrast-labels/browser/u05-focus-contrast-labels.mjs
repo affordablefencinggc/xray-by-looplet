@@ -114,7 +114,7 @@ try {
       el.blur(); const plain = sig(el); el.focus({ preventScroll: true });
       return { label, role, indicator: focused !== plain, inView: r.bottom > 0 && r.right > 0 && r.top < innerHeight && r.left < innerWidth, afterH };
     });
-    let resizerBar = 0, totalStops = 0;
+    let resizerBar = Infinity, totalStops = 0; // the smallest bar over every focused resize handle, so one thin handle cannot hide behind a thick one
     for (const tab of ["Drawings", "Takeoff", "Estimate"]) {
       await page.getByRole("button", { name: tab, exact: true }).first().click();
       await page.waitForTimeout(900);
@@ -127,14 +127,14 @@ try {
           totalStops++; distinct.add(s.label + "|" + s.role);
           if (!s.indicator) bad.push(s.label);
           if (!s.inView) bad.push("offscreen " + s.label);
-          if (s.role === "separator") resizerBar = Math.max(resizerBar, s.afterH);
+          if (s.role === "separator") resizerBar = Math.min(resizerBar, s.afterH);
         }
         await page.keyboard.press("Tab");
       }
       assert.deepEqual([...new Set(bad)], [], tab + ": every Tab stop shows a focus indicator and is on screen");
       assert.ok(distinct.size >= 15, tab + ": focus moves through at least 15 different controls, so there is no trap (" + distinct.size + ")");
     }
-    assert.ok(resizerBar >= 2, "the focused resize handle shows a bar of at least 2px (" + resizerBar + "px)");
+    assert.ok(Number.isFinite(resizerBar) && resizerBar >= 2, "every focused resize handle shows a bar of at least 2px (smallest seen " + resizerBar + "px)");
     found["keyboard focus"] = totalStops + " Tab stops on Drawings, Takeoff and Estimate: all show an indicator and are on screen; resize bar " + resizerBar + "px";
 
     // 2. The main tabs work from the keyboard alone and say which one is current.

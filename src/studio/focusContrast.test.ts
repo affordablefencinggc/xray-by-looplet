@@ -37,3 +37,14 @@ test("a focused resize handle shows a 3px bar", () => {
   assert.match(rules, /\.top-row-resizer:focus-visible::after \{ top: 1px; height: 3px;/);
   assert.match(rules, /\.diagnostics-resize-grip:focus-visible::after \{ top: 1px; height: 3px;/);
 });
+
+// Both rules have the same specificity, so the later one wins: the 3px bar must come after the 1px hover hairline.
+test("the 3px focus bar is declared after the 1px hover hairline so it is the one that shows", () => {
+  const rules = css("./adjustableTopRow.css");
+  for (const handle of [".top-row-resizer", ".diagnostics-resize-grip"]) {
+    const hairline = rules.indexOf(`${handle}:hover::after`);
+    const bar = rules.indexOf(`${handle}:focus-visible::after { top: 1px; height: 3px;`);
+    assert.ok(hairline >= 0 && bar >= 0, `${handle} rules found`);
+    assert.ok(bar > hairline, `${handle}: the focus bar must come after the hover hairline`);
+  }
+});
