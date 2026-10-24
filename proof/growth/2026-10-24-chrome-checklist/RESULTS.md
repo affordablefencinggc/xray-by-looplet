@@ -472,3 +472,21 @@ Desktop 1280x800 and tablet 834x1112, fresh Chrome profile, Synthetic-T03-Sheet-
 Anything worse than before the taller box: on desktop 1280x800 the plan is further down the column (y 545) so little of it shows until the person scrolls, and once it is in view the tool row (Run, Area, Marker and so on) is scrolled out of the window. Not a defect in the tools themselves, but tools and plan cannot be seen together on desktop. Nothing else is worse.
 
 Captures: screens/measure-1-first-<size>.png, measure-2-plan-in-view-<size>.png, measure-3-scale-locked-<size>.png, measure-4-run-area-marker-<size>.png, measure-5-rectangle-<size>.png and measure-5b-rectangle-<size>.png, measure-6-zoomed-<size>.png, measure-7 to 7c and measure-9 scope captures, measure-8-quantities-<size>.png.
+
+## Re-walk 18: the sticky Takeoff tool row (commit 7d302d62, existing dev server on port 8080, evidence only)
+
+Desktop 1280x800 and tablet 834x1112, fresh Chrome profile, Synthetic-T03-Sheet-Set.pdf, real pointer events. The tools are disabled until the scale is locked, so the scale was locked first (two clicks on the bar, 0.025 m per unit).
+
+| Check | Desktop | Tablet | What I saw |
+|---|---|---|---|
+| Tool row stays visible above the plan | PASS | PASS | The row (Run, Area, Gate, Marker, Rectangle, Circle, Arc, Angle, Snap, Angle free, Finish trace, Cancel) is position sticky. With the plan scrolled into view it is on screen above it: desktop row y 180 to 254 above the plan at y 234 to 689; tablet row y 168 to 242 above the plan at y 287 to 927. After a further 70 px scroll it is still on screen (desktop y 118 to 192, tablet y 84 to 158). |
+| Switch tools by clicking while the plan is in view | PASS | PASS | Run, Area, Marker, Rectangle, Gate each became the active tool (store tool: length, area, marker, rect, count) with one click, and the plan did not jump (plan viewport y unchanged across the five clicks: 172 desktop, 269 tablet). |
+| Run, Area, Marker with real clicks, no offset | PASS | PASS | Run 32.50 m, Area 62.50 m2 (both exact to the fixture), markers placed, with the row sticky over the top of the scroll area. I checked what is under every click point (elementFromPoint): none of the 12 clicks was over the row, none was outside the window. |
+| Row does not cover the plan's floating controls or its top | PASS with note | PASS | The Scope button and the Snap / zoom toolbar are not under the row (the element at their centres is the button itself; the Scope button sits 1 px below the row's bottom edge on desktop). Desktop: the row covers the top of the plan viewport box by about 20 px (viewport top y 234, row bottom y 254) but that part is only margin above the page image (image top y 262), so no linework is hidden. Tablet: the row ends well above the plan (242 against 353). |
+| File-info strip sliding under the row | NOTE | PASS | Desktop: the strip with the Rotate left and Rotate right buttons scrolls up behind the row but about 18 px of it shows above the row, so for a moment there are slices of the two Rotate buttons cut off at the top edge, a small untidy look (captures sticky-row-1 and sticky-row-5, desktop). Tablet: the strip stays below the row and does not look cut. |
+| Plain left-button drag as pan | PASS | PASS | With no tool active and zoomed in to 195 percent, a left-button drag of (-80, -40) moved the pan by exactly (-80, -40) at both sizes. |
+| Right panel | PASS | PASS | The right panel (Calibration, Locked scale, Geometry editor cards) sits beside the plan on desktop with no overlap with the row; on tablet the right panel content is below. |
+
+Anything worse than before: only the 18 px sliver of the Rotate buttons above the row on desktop. Otherwise better: tools and plan are on screen together, which was the problem in re-walk 17.
+
+Captures: screens/sticky-row-1-in-view-<size>.png, sticky-row-2-tool-switched-<size>.png, sticky-row-3-run-area-marker-<size>.png, sticky-row-4-pan-<size>.png, sticky-row-5-strip-under-row-<size>.png.
