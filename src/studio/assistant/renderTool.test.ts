@@ -23,7 +23,7 @@ const echo = (request: RenderAiRequest, raw = JSON.stringify(request)): RenderAi
   image: { mimeType: "image/png", data: PNG }, sourceImageSha256: request.image.sha256, requestDigest: createHash("sha256").update(raw).digest("hex"), createdAt: "2026-09-09T10:00:00.000Z", provenance: RENDER_AI_PROVENANCE,
 });
 const snapshot = (projectId: string, documentId: string, sourceSha256: string): ModelViewSnapshot => ({
-  schema: "xray.model-view/v2", projectId, documentId, sourceSha256, sceneId: "scene", sceneSha256: "d".repeat(64), view: { wireframe: false, roof: true, cutaway: false, explode: false, plan: false, level: "all" }, capturedAt: "2026-09-09T09:00:00.000Z",
+  schema: "xray.model-view/v3", selection: null, annotation: "", projectId, documentId, sourceSha256, sceneId: "scene", sceneSha256: "d".repeat(64), view: { wireframe: false, roof: true, cutaway: false, explode: false, plan: false, level: "all" }, capturedAt: "2026-09-09T09:00:00.000Z",
   camera: { projection: "perspective", position: [1, 2, 3], target: [0, 0, 0], up: [0, 1, 0], zoom: 1.5, near: 0.1, far: 100, projectionMatrix: Array(16).fill(0) },
 });
 

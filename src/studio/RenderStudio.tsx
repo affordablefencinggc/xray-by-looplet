@@ -2,7 +2,7 @@ import {SiteImport} from "./SiteImport";
 import { useState, useSyncExternalStore } from "react";
 import { Bot, Camera, Download, Image as ImageIcon, Shield, Sliders } from "lucide-react";
 import { renderMaterialsForProject, useStudio } from "./store";
-import { latestModelView, recordedModelView, matchingModelView, recordModelView, subscribeModelViews, type ModelViewSnapshot } from "./modelViewSnapshot";
+import { latestModelView, recordedModelView, matchingModelView, recordModelView, subscribeModelViews, ANNOTATION_MAX, type ModelViewSnapshot } from "./modelViewSnapshot";
 import { McpChatDialog } from "./McpChatDialog";
 import { activePlanForCurrentProject } from "./activePlanScope";
 import { clearLatestRender, currentRenderDisplayScope, latestRenderMatchesScope, storedArchitectDesignRevision, useLatestRender } from "./assistant/renderTool";
@@ -14,6 +14,7 @@ export function RenderStudio() {
   const s = useStudio();
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [mcpOpen, setMcpOpen] = useState(false);
+  const [snapshotNote, setSnapshotNote] = useState("");
   const materials = renderMaterialsForProject(s);
   const latest = useSyncExternalStore(subscribeModelViews, latestModelView, emptyView);
   const saved = useSyncExternalStore(subscribeModelViews, recordedModelView, emptyView);
@@ -26,8 +27,12 @@ export function RenderStudio() {
 
   const handleCaptureCamera = () => {
     if (!source || !available) return;
-    const view = recordModelView(s.job.id, source.documentId, source.sha256);
-    setStatusMsg(`Model camera recorded: ${cameraSummary(view)}`);
+    try {
+      const view = recordModelView(s.job.id, source.documentId, source.sha256, snapshotNote);
+      setStatusMsg(`Model camera recorded: ${cameraSummary(view)}`);
+    } catch (error) {
+      setStatusMsg(error instanceof Error ? error.message : "The camera could not be recorded.");
+    }
   };
 
   const handleExportBrief = () => {
@@ -92,6 +97,9 @@ export function RenderStudio() {
         <button type="button" className="pill inline-flex items-center gap-1.5" onClick={() => s.setPane("model")}>
           <Sliders className="size-3.5 text-blue" /> Adjust Model camera
         </button>
+        <label className="flex items-center gap-1.5 text-xs text-muted">Snapshot note
+          <input type="text" className="rounded border border-line bg-paper px-2 py-1 text-xs text-ink" value={snapshotNote} maxLength={ANNOTATION_MAX} onChange={(e) => setSnapshotNote(e.target.value)} placeholder="Optional, kept with the recorded view" />
+        </label>
         <button type="button" className="pill inline-flex items-center gap-1.5" onClick={handleCaptureCamera} disabled={!available} title={available ? "Record the last source-matched Model camera" : "Open this source in Model first"}>
           <Camera className="size-3.5 text-blue" /> Record camera
         </button>
@@ -111,6 +119,7 @@ export function RenderStudio() {
             <Camera className="mb-2 size-10 text-blue" />
             <div className="text-sm font-medium text-ink">{captured ? "Model camera recorded" : "No camera recorded"}</div>
             <p className="mt-1 max-w-xs text-xs text-muted">{captured ? cameraSummary(captured) : available ? "The last Model view matches this source. Record it to include its exact camera in the brief." : "Open this source in Model, adjust the view, then return here to record it."}</p>
+            {captured && <p className="mt-2 text-xs text-muted" data-snapshot-selection={captured.selection ?? ""}>Selected part: {captured.selection ?? "none"}{captured.annotation ? ` · Note: ${captured.annotation}` : " · No note"}</p>}
             {captured && <p className="mt-2 text-xs text-muted">Scene {captured.sceneId} · {new Date(captured.capturedAt).toLocaleTimeString()} · session snapshot</p>}
           </div>
         </section>

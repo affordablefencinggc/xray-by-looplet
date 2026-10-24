@@ -174,6 +174,7 @@ function createBuildingScene(
       ...binding,
       sourceSha256: model.source.sha256,
       view: { ...options },
+      selection: selected,
       camera: {
         projection: camera instanceof THREE.PerspectiveCamera ? "perspective" : "orthographic",
         position: camera.position.toArray() as [number, number, number],

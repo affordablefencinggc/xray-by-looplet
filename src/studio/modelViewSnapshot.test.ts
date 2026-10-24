@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { modelViewScopeKey, publishModelView, latestModelView, recordedModelView, matchingModelView, recordModelView, invalidateModelViews, viewerSessionOptionsKey } from "./modelViewSnapshot.ts";
 const source = "a".repeat(64);
 const project = "project-alpha";
-const input = () => ({ projectId: project, documentId: "plan-a", sourceSha256: source, sceneId: "caroline", sceneSha256: "c".repeat(64), view: { wireframe: false, roof: true, cutaway: false, explode: false, plan: false, level: "all" as const }, camera: { projection: "perspective" as const, position: [10, 20, 30] as [number, number, number], target: [0, 1, 2] as [number, number, number], up: [0, 1, 0] as [number, number, number], zoom: 1, near: .05, far: 400, projectionMatrix: [1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1] } });
+const input = () => ({ projectId: project, documentId: "plan-a", sourceSha256: source, sceneId: "caroline", sceneSha256: "c".repeat(64), selection: null as string | null, view: { wireframe: false, roof: true, cutaway: false, explode: false, plan: false, level: "all" as const }, camera: { projection: "perspective" as const, position: [10, 20, 30] as [number, number, number], target: [0, 1, 2] as [number, number, number], up: [0, 1, 0] as [number, number, number], zoom: 1, near: .05, far: 400, projectionMatrix: [1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1] } });
 test("high-rise floor identity survives camera recording and malformed IDs are rejected", () => {
   const data = input();
   const snapshot = publishModelView({ ...data, sceneId: "crown-wharf", view: { ...data.view, level: "L18" } });
@@ -63,4 +63,21 @@ test("same document and SHA from a copied project never shares a camera or viewe
   invalidateModelViews(projectB, "plan-a", source);
   assert.equal(latestModelView(), null);
   assert.equal(recordedModelView(), null);
+});
+test("R-08: a snapshot keeps the selected part and the note typed when it was recorded", () => {
+  invalidateModelViews(null, null, null);
+  const published = publishModelView({ ...input(), selection: "wall-3" });
+  assert.equal(published.selection, "wall-3"); assert.equal(published.annotation, "");
+  const recordedView = recordModelView(project, "plan-a", source, "  Check   the corner  ");
+  assert.equal(recordedView.selection, "wall-3"); assert.equal(recordedView.annotation, "Check the corner");
+  assert.equal(recordedView.sourceSha256, source); assert.equal(recordedView.sceneSha256, "c".repeat(64));
+  publishModelView({ ...input(), selection: null });
+  assert.equal(recordedModelView()?.selection, "wall-3", "a later change of selection does not rewrite the record");
+  assert.equal(recordedModelView()?.annotation, "Check the corner");
+});
+test("R-08: a note over the limit and a malformed selection are refused", () => {
+  publishModelView(input());
+  assert.throws(() => recordModelView(project, "plan-a", source, "x".repeat(301)), /within 300 characters/);
+  assert.equal(recordModelView(project, "plan-a", source).annotation, "");
+  for (const selection of ["", "x".repeat(301), "bad" + String.fromCharCode(1) + "id"]) assert.throws(() => publishModelView({ ...input(), selection }), /selection/);
 });
