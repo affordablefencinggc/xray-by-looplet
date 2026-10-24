@@ -43,7 +43,7 @@ const SUITES = {
   "tests/ai-material-suite.log": ["src/studio/construction/aiMaterials.test.ts", "src/lib/materialAi.server.test.ts"],
   "tests/layout-ai-suite.log": ["src/studio/architect/architect.test.ts", "src/studio/architect/architectAiCompare.test.ts"],
   "tests/plain-words-suite.log": ["src/studio/assistant/permissions.test.ts", "src/studio/assistant/toolReceipt.test.ts", "src/studio/LiveAssistantVoice.scope.test.ts"],
-  "tests/adversarial-stores-suite.log": ["src/studio/persistence/adversarialStores.test.ts", "src/studio/bomPersistence.test.ts", "src/studio/fencingRecipePersistence.test.ts"],
+  "tests/adversarial-stores-suite.log": ["src/studio/persistence/adversarialStores.test.ts", "src/studio/persistence/adversarialScaleShelf.test.ts", "src/studio/bomPersistence.test.ts", "src/studio/fencingRecipePersistence.test.ts"],
   "tests/takeoff-items-view-suite.log": ["src/studio/TakeoffItemsView.test.ts"],
   "tests/getting-started-suite.log": ["src/studio/gettingStarted.test.ts"],
   "tests/focus-contrast-suite.log": ["src/studio/focusContrast.test.ts"],
