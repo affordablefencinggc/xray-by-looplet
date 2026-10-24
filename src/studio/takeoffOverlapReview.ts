@@ -5,9 +5,16 @@
  */
 export const MARKER_DUPLICATE_DISTANCE = 5;
 
+/**
+ * T-08: two area measurements on the same sheet and takeoff item whose outlines cover each other by at least
+ * this share of the smaller one are possible duplicates, for example a room traced twice. Smaller overlaps are
+ * ordinary neighbours that share a boundary or overlap in a sliver and are not held.
+ */
+export const AREA_DUPLICATE_SHARE = 0.5;
+
 export type TakeoffOverlapDisposition = "clear" | "needs-review" | "scan-incomplete" | "reviewed-included" | "excluded-duplicate";
 
-type OverlapEntity = { entityType: "run" | "sketch" | "marker"; entityId: string; label: string };
+type OverlapEntity = { entityType: "run" | "sketch" | "marker" | "area"; entityId: string; label: string };
 type OverlapPair = {
   left: OverlapEntity;
   right: OverlapEntity;
@@ -22,7 +29,7 @@ export function takeoffOverlapDisposition(
   },
   measurement: { entityType: string; entityId: string },
 ): { status: TakeoffOverlapDisposition; partners: string[] } {
-  if (measurement.entityType !== "run" && measurement.entityType !== "sketch" && measurement.entityType !== "marker") return { status: "clear", partners: [] };
+  if (measurement.entityType !== "run" && measurement.entityType !== "sketch" && measurement.entityType !== "marker" && measurement.entityType !== "area") return { status: "clear", partners: [] };
   const key = `${measurement.entityType}:${measurement.entityId}`;
   if (totals.overlapIssues.some((issue) => issue.entityKeys.includes(key))) {
     return { status: "scan-incomplete", partners: [] };

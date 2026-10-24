@@ -1,7 +1,7 @@
 import { sha256 } from "@noble/hashes/sha2.js";
 import { getCalibrationForSheet, sourceBoundCalibrationIssue } from "./calibration.ts";
 import { sourceDrawingRevisionContext } from "./calibrationRevision.ts";
-import { MARKER_DUPLICATE_DISTANCE, takeoffOverlapDisposition } from "./takeoffOverlapReview.ts";
+import { AREA_DUPLICATE_SHARE, MARKER_DUPLICATE_DISTANCE, takeoffOverlapDisposition } from "./takeoffOverlapReview.ts";
 
 export { MARKER_DUPLICATE_DISTANCE };
 import {
@@ -48,7 +48,7 @@ export type TakeoffMeasurement = {
   itemId: string | null;
 };
 
-export type TakeoffOverlapEntityType = "run" | "sketch" | "marker";
+export type TakeoffOverlapEntityType = "run" | "sketch" | "marker" | "area";
 
 export type TakeoffOverlapEntity = {
   entityType: TakeoffOverlapEntityType;
@@ -72,7 +72,7 @@ export type TakeoffOverlapPair = {
 
 export type TakeoffOverlapAnalysisIssue = {
   /** Whether the held set is measured lines or count markers; absent means lines. */
-  entityKind?: "line" | "marker";
+  entityKind?: "line" | "marker" | "area";
   itemId: string;
   sheet: number;
   measurementCount: number;
@@ -559,6 +559,113 @@ function detectMarkerDuplicatePairs(
 }
 
 /**
+ * Share of the smaller outline's area that the other outline covers, estimated on a fixed grid so the answer is
+ * deterministic and its cost bounded. Holes are ignored: only the outer outlines are compared.
+ */
+const AREA_SAMPLE_GRID = 64;
+const MAX_AREA_ENTITIES_PER_GROUP = 60;
+const MAX_AREA_VERTICES = 500;
+function ringArea(ring: readonly { x: number; y: number }[]): number {
+  let sum = 0;
+  for (let i = 0; i < ring.length; i += 1) { const a = ring[i], b = ring[(i + 1) % ring.length]; sum += a.x * b.y - b.x * a.y; }
+  return Math.abs(sum) / 2;
+}
+function insideRing(ring: readonly { x: number; y: number }[], x: number, y: number): boolean {
+  let inside = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i, i += 1) {
+    const a = ring[i], b = ring[j];
+    if ((a.y > y) !== (b.y > y) && x < ((b.x - a.x) * (y - a.y)) / (b.y - a.y) + a.x) inside = !inside;
+  }
+  return inside;
+}
+export function areaCoverShare(left: readonly { x: number; y: number }[], right: readonly { x: number; y: number }[]): number {
+  const [small, large] = ringArea(left) <= ringArea(right) ? [left, right] : [right, left];
+  const xs = small.map((p) => p.x), ys = small.map((p) => p.y);
+  const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
+  if (!(maxX > minX) || !(maxY > minY)) return 0;
+  let inSmall = 0, inBoth = 0;
+  for (let i = 0; i < AREA_SAMPLE_GRID; i += 1) for (let j = 0; j < AREA_SAMPLE_GRID; j += 1) {
+    const x = minX + ((i + 0.5) / AREA_SAMPLE_GRID) * (maxX - minX), y = minY + ((j + 0.5) / AREA_SAMPLE_GRID) * (maxY - minY);
+    if (!insideRing(small, x, y)) continue;
+    inSmall += 1;
+    if (insideRing(large, x, y)) inBoth += 1;
+  }
+  return inSmall === 0 ? 0 : inBoth / inSmall;
+}
+
+/**
+ * T-08: finds area measurements whose outlines cover each other on the same sheet and takeoff item. Like lines and
+ * markers it never decides which one is the duplicate: a pair is held until an operator keeps both or excludes one,
+ * and the decision binds to the source hash and to both outlines (holes included in the fingerprint).
+ */
+function detectAreaDuplicatePairs(
+  job: FencingJob,
+  measurements: readonly TakeoffMeasurement[],
+  document: { id: string; sha256: string },
+): { pairs: TakeoffOverlapPair[]; issues: TakeoffOverlapAnalysisIssue[] } {
+  const items = new Map((job.takeoffItems ?? []).map((item) => [item.id, item]));
+  type AreaCandidate = { measurement: TakeoffMeasurement; ring: { x: number; y: number }[]; fingerprint: string };
+  const groups = new Map<string, AreaCandidate[]>();
+  for (const measurement of measurements) {
+    if (
+      measurement.entityType !== "area" || measurement.kind !== "area" || measurement.quantity === null ||
+      !(measurement.quantity > 0) || !measurement.itemId || items.get(measurement.itemId)?.kind !== "area"
+    ) continue;
+    const annotation = (job.annotations ?? []).find((entry) => entry.id === measurement.entityId && entry.kind === "area");
+    if (
+      !annotation || annotation.sheet !== measurement.sheet || annotation.coordinateSpace !== "source-page-v1" ||
+      annotation.documentId !== document.id || annotation.sourceSha256 !== document.sha256 || annotation.points.length < 3 ||
+      annotation.points.some((p) => !Number.isFinite(p.x) || !Number.isFinite(p.y))
+    ) continue;
+    const key = `${measurement.sheet} ${measurement.itemId}`;
+    const group = groups.get(key) ?? [];
+    group.push({
+      measurement,
+      ring: annotation.points.map((p) => ({ x: p.x, y: p.y })),
+      fingerprint: sha256Hex([annotation.points.map((p) => [p.x, p.y]), (annotation.measurement?.holes ?? []).map((hole) => hole.map((p) => [p.x, p.y]))]),
+    });
+    groups.set(key, group);
+  }
+  const pairs: TakeoffOverlapPair[] = [];
+  const issues: TakeoffOverlapAnalysisIssue[] = [];
+  for (const group of groups.values()) {
+    if (group.length < 2) continue;
+    const itemId = group[0].measurement.itemId!, sheet = group[0].measurement.sheet;
+    if (group.length > MAX_AREA_ENTITIES_PER_GROUP || group.some((c) => c.ring.length > MAX_AREA_VERTICES)) {
+      issues.push({
+        entityKind: "area", itemId, sheet, measurementCount: group.length,
+        reason: "The duplicate-area scan limit was reached. Areas in this item and sheet are held until the set or the outlines are reduced.",
+        entityKeys: group.map(({ measurement }) => overlapEntityKey("area", measurement.entityId)),
+      });
+      continue;
+    }
+    const ordered = [...group].sort((a, b) => {
+      const left = overlapEntityKey("area", a.measurement.entityId), right = overlapEntityKey("area", b.measurement.entityId);
+      return left < right ? -1 : left > right ? 1 : 0;
+    });
+    for (let leftIndex = 0; leftIndex < ordered.length - 1; leftIndex += 1) {
+      for (let rightIndex = leftIndex + 1; rightIndex < ordered.length; rightIndex += 1) {
+        const a = ordered[leftIndex], b = ordered[rightIndex];
+        if (areaCoverShare(a.ring, b.ring) < AREA_DUPLICATE_SHARE) continue;
+        const leftRef = { entityType: "area" as const, entityId: a.measurement.entityId, geometryFingerprint: a.fingerprint };
+        const rightRef = { entityType: "area" as const, entityId: b.measurement.entityId, geometryFingerprint: b.fingerprint };
+        const scope = { projectId: job.id, documentId: document.id, sourceSha256: document.sha256, sheet, itemId, left: leftRef, right: rightRef };
+        const pair: TakeoffOverlapPair = {
+          ...scope,
+          id: sha256Hex(scope),
+          left: { ...leftRef, label: a.measurement.label, quantity: a.measurement.quantity! },
+          right: { ...rightRef, label: b.measurement.label, quantity: b.measurement.quantity! },
+          decision: null,
+        };
+        const review = (job.takeoffOverlapReviews ?? []).find((candidate) => sameReviewScope(candidate, pair));
+        pairs.push({ ...pair, decision: review?.decision ?? null });
+      }
+    }
+  }
+  return { pairs, issues };
+}
+
+/**
  * Finds possible duplicate line takeoffs only inside one current project/source/sheet/item scope.
  * It never infers intent: a detected pair is held until an operator resolves it.
  */
@@ -680,7 +787,8 @@ export function detectTakeoffOverlapPairs(
     }
   }
   const markers = detectMarkerDuplicatePairs(job, measurements, { id: document.id, sha256: document.sha256 });
-  return { pairs: [...pairs, ...markers.pairs], issues: [...issues, ...markers.issues] };
+  const areas = detectAreaDuplicatePairs(job, measurements, { id: document.id, sha256: document.sha256 });
+  return { pairs: [...pairs, ...markers.pairs, ...areas.pairs], issues: [...issues, ...markers.issues, ...areas.issues] };
 }
 
 export type SheetQuantity = { sheet: number; quantity: number; measurements: number };
@@ -781,7 +889,7 @@ export function computeTakeoffTotals(job: FencingJob, measurements: readonly Tak
         uncountedCount += 1;
         continue;
       }
-      const entityKey = member.entityType === "run" || member.entityType === "sketch" || member.entityType === "marker"
+      const entityKey = member.entityType === "run" || member.entityType === "sketch" || member.entityType === "marker" || member.entityType === "area"
         ? overlapEntityKey(member.entityType, member.entityId)
         : null;
       if (entityKey && overlapHeld.has(entityKey)) {
