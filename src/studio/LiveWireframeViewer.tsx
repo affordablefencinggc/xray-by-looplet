@@ -90,8 +90,13 @@ export function LiveWireframeViewer({
     const controller = new AbortController();
     // On the first sheet of a newly imported PDF, scan calibrated pages and
     // identify the architectural plan. Later page changes trace the chosen page.
+    // Discovery counts as done only once its request has been answered and not aborted. An effect that is cleaned up before it asks
+    // (a dependency changing within the start-up delay) must not use the discovery up, or a multi-page PDF would then ask for sheet 1,
+    // usually a cover sheet with no scale, instead of finding the plan.
     const discover = autoDiscoveryForSource.current !== source.sha256;
-    if (discover) autoDiscoveryForSource.current = source.sha256;
+    const markDiscovered = () => {
+      if (discover && !controller.signal.aborted) autoDiscoveryForSource.current = source.sha256;
+    };
     const cached =
       attempt === 0 &&
       cachedTrace.current?.scene.source.sha256 === source.sha256 &&
@@ -118,6 +123,7 @@ export function LiveWireframeViewer({
               fetch,
               lockedTraceScales(useStudio.getState().job.calibrations),
             ));
+          markDiscovered();
           const current = useStudio.getState();
           if (controller.signal.aborted || !liveWireframeSourceIsCurrent(current, source, jobId))
             return;
@@ -144,6 +150,7 @@ export function LiveWireframeViewer({
               setOutlineError(cause instanceof Error ? cause.message : String(cause));
           }
         } catch (cause) {
+          markDiscovered();
           if (!controller.signal.aborted && liveWireframeSourceIsCurrent(useStudio.getState(), source, jobId)) {
             setTraceError(cause instanceof Error ? cause.message : String(cause));
             setViewMode("outlines");
