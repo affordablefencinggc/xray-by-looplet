@@ -1,0 +1,9 @@
+# H-11 re-walk finding: the support table scrolls with no hint
+
+After the table-fit fix in this package (the plumbing result tables stay inside the studio column and scroll), the re-walk passed H-11 at desktop but noted that the support table is now a horizontal scroller with nothing saying so: only Run to Within maximum showed first, and the Bare pipe, Insulation and Support count columns needed a wheel scroll.
+
+Change (`src/studio/industries/plumbing/ScrollTable.tsx`, used by every table in `PlumbingDraftResult.tsx`, with `plumbingDrafts.css`): a result table that overflows its column shows an inset shadow at its right edge and a line under it, "More columns to the right. Scroll sideways to see them." The cue is measured, not assumed: it appears only while columns are hidden to the right, goes away once the last column is scrolled into view, and a table that fits shows nothing. The scrolling wrapper stays keyboard focusable and labelled.
+
+Evidence, at desktop 1280x800 and tablet 834x1112 (`browser/plumbing-scroll-cue.mjs`, real pointer events): at desktop 4 of the 5 result tables overflow and each shows the hint (visible, the right text), the edge shadow and the attribute; each loses the cue at its last column; tables that fit show none. At tablet 2 overflow and the same holds. Break on purpose: with the cue never shown, the harness fails (tests/red-scroll-cue-never-shown.log). The earlier fit harness still passes. tsc clean, full src suite 0 failures (the plumbing panel test now compiles ScrollTable too), smoke 90 screens with 0 problems, and the h06 plumbing worksheet verifier still passes.
+
+Limits: the cue is text plus a shadow, not a scrollbar or arrows; it does not scroll for the person. It does not appear for tables elsewhere in the app that scroll sideways (this change covers the plumbing result). Row text for H-08 and H-11 is not edited. Verified in the live development browser at the two viewports only; Jev review is pending.
