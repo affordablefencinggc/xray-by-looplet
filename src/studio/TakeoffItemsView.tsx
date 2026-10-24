@@ -205,6 +205,7 @@ export function TakeoffItemsView(props: TakeoffItemsViewProps) {
       {items.length === 0 ? (
         <p className="takeoff-items-empty">No items yet. Add one, then assign measurements to see totals by sheet.</p>
       ) : (
+        <div className="takeoff-measurements-table-scroll takeoff-items-table-scroll" tabIndex={0} role="region" aria-label="Quantities by item (scrolls sideways)">
         <table className="takeoff-items-table">
           <caption className="sr-only">Quantities by item</caption>
           <thead>
@@ -277,6 +278,7 @@ export function TakeoffItemsView(props: TakeoffItemsViewProps) {
             ))}
           </tbody>
         </table>
+        </div>
       )}
 
       {totals.uncounted.length > 0 && (
