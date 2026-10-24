@@ -478,14 +478,16 @@ function SheetsPane({ onOpenPlan }: { onOpenPlan: () => void }) {
   const pageName = organisation?.pages.find(page => page.pageIndex === s.sheet)?.name ?? `Sheet ${s.sheet + 1}`;
   return (
     <>
-      {source && <><details className="drawing-sheet-manager" open={(activeDocument?.pageCount ?? 1) > 1}><summary>Manage sheets: rename, archive, recover, group</summary><SheetManager /></details>
-      <div className="pane-heading-row">
-        <div><span className="kicker">Source drawings</span><h1>{source ? pageName : "Your drawing starts here"}</h1></div>
-        {source ? <span className={`asset-state ${s.assetReadiness.document.state}`}>{s.assetReadiness.document.state}</span> : null}
-      </div></>}
+      {source && <div className="pane-heading-row">
+          <div><span className="kicker">Source drawings</span><h1>{source ? pageName : "Your drawing starts here"}</h1></div>
+          {source ? <span className={`asset-state ${s.assetReadiness.document.state}`}>{s.assetReadiness.document.state}</span> : null}
+        </div>}
       {s.documentError ? <IntegrityNotice title="Plan source needs attention" message={s.documentError} /> : null}
       {source ? (
+        <>
         <ResizablePlan><DocumentPreview binary={source} pageIndex={s.sheet} className="sheets-document-preview" /></ResizablePlan>
+        <details className="drawing-sheet-manager" open={(activeDocument?.pageCount ?? 1) > 1}><summary>Manage sheets: rename, archive, recover, group</summary><SheetManager /></details>
+        </>
       ) : (
         <>
         <section className="source-ingest" aria-labelledby="source-ingest-title">

@@ -29,6 +29,33 @@ export function sizeForKey(current: number, key: string, shift: boolean, bounds:
   return null;
 }
 
+/** documentViewport.ts keeps this much blank around the page when it fits the box (less in a very small box). */
+export const PLAN_FIT_INSET_PX = 16;
+const PLAN_BOX_SLACK_PX = 4;
+export type PlanFit = { viewportWidth: number; aspect: number; captionHeight: number };
+
+/**
+ * The tallest plan box the plan can use at this width. The plan is fitted to the box, width first, so a box taller than this only adds
+ * blank space. Unknown or unusable measurements (the plan has not loaded) give the largest allowed box.
+ */
+export function usablePlanBoxHeight(fit: PlanFit | null, bounds: SizeBounds = PLAN_BOUNDS): number {
+  if (!fit || ![fit.viewportWidth, fit.aspect, fit.captionHeight].every(Number.isFinite) || fit.viewportWidth <= 0 || fit.aspect <= 0 || fit.captionHeight < 0) return bounds.max;
+  const inset = Math.min(PLAN_FIT_INSET_PX, fit.viewportWidth / 8);
+  const planHeight = (fit.viewportWidth - 2 * inset) / fit.aspect;
+  return clampSize(Math.ceil(planHeight + 2 * inset + fit.captionHeight + PLAN_BOX_SLACK_PX), bounds);
+}
+
+/** The height the box really takes: what was chosen, but never more than the plan can use. The chosen size is kept as it was. */
+export function effectivePlanHeight(chosen: number, usable: number, bounds: SizeBounds = PLAN_BOUNDS): number {
+  return clampSize(Math.min(chosen, usable), bounds);
+}
+
+/** The plan bar's range: it can always be made smaller (the floor stays), and no larger than the plan can use. */
+export function planBarBounds(usable: number, bounds: SizeBounds = PLAN_BOUNDS): SizeBounds {
+  const max = Math.max(bounds.min, Math.min(bounds.max, usable));
+  return { ...bounds, max, fallback: Math.min(bounds.fallback, max) };
+}
+
 export function parseLayout(text: string | null): SheetsLayout {
   try {
     if (!text) return { ...DEFAULT_LAYOUT };

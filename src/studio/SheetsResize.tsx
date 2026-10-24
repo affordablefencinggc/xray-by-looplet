@@ -1,5 +1,5 @@
-import { useRef, useSyncExternalStore, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
-import { DEFAULT_LAYOUT, LIST_BOUNDS, PLAN_BOUNDS, clampSize, getSheetsLayout, setSheetsLayout, sizeForKey, subscribeSheetsLayout, type SizeBounds } from "./sheetsLayout";
+import { useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
+import { DEFAULT_LAYOUT, LIST_BOUNDS, PLAN_BOUNDS, clampSize, effectivePlanHeight, getSheetsLayout, planBarBounds, setSheetsLayout, sizeForKey, subscribeSheetsLayout, usablePlanBoxHeight, type SizeBounds } from "./sheetsLayout";
 import "./sheetsLayout.css";
 
 export function useSheetsLayout() {
@@ -38,12 +38,39 @@ export function SizeHandle({ label, value, bounds, onChange }: { label: string; 
   </div>;
 }
 
-/** The plan preview with a handle under it. The plan always re-fits the box, so a taller box shows a larger plan. */
+/**
+ * The plan preview with a handle under it. The plan always re-fits the box, width first, so a box taller than the plan can use only adds
+ * blank space: the bar stops there, and a larger saved size is kept but not applied (a wider window uses it again).
+ */
 export function ResizablePlan({ children }: { children: ReactNode }) {
   const { planHeight } = useSheetsLayout();
-  return <div className="sheets-plan-box" style={{ ["--sheets-plan-height" as string]: `${planHeight}px` }}>
+  const boxRef = useRef<HTMLDivElement>(null);
+  const [usable, setUsable] = useState<number>(PLAN_BOUNDS.max);
+  useEffect(() => {
+    const box = boxRef.current;
+    if (!box) return;
+    const measure = () => {
+      const viewport = box.querySelector<HTMLElement>(".document-preview-viewport");
+      const image = box.querySelector<HTMLElement>("img.document-source-page");
+      const caption = box.querySelector<HTMLElement>(".document-preview-caption");
+      // The preview sets the plan's exact width and height in px (whatever the box height), so the shape is read from those, not from the
+      // rounded layout size, which shifts by a pixel with the box and would make the limit flicker.
+      const width = image ? Number.parseFloat(image.style.width) : Number.NaN, height = image ? Number.parseFloat(image.style.height) : Number.NaN;
+      const ready = viewport && width > 0 && height > 0;
+      setUsable(usablePlanBoxHeight(ready ? { viewportWidth: viewport.clientWidth, aspect: width / height, captionHeight: caption?.offsetHeight ?? 0 } : null));
+    };
+    measure();
+    const resize = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure);
+    resize?.observe(box);
+    const mutations = typeof MutationObserver === "undefined" ? null : new MutationObserver(measure);
+    mutations?.observe(box, { childList: true, subtree: true, attributes: true, attributeFilter: ["style", "src"] });
+    return () => { resize?.disconnect(); mutations?.disconnect(); };
+  }, []);
+  const bounds = planBarBounds(usable);
+  const height = effectivePlanHeight(planHeight, usable);
+  return <div ref={boxRef} className="sheets-plan-box" style={{ ["--sheets-plan-height" as string]: height + "px" }}>
     {children}
-    <SizeHandle label="Resize the plan" value={planHeight} bounds={PLAN_BOUNDS} onChange={size => setSheetsLayout({ planHeight: size })} />
+    <SizeHandle label="Resize the plan" value={height} bounds={bounds} onChange={size => setSheetsLayout({ planHeight: size })} />
   </div>;
 }
 
