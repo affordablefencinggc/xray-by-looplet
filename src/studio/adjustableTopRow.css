@@ -72,8 +72,6 @@
   background: transparent;
   outline: none;
 }
-/* A keyboard user must be able to see which edge is selected: a 3px accent bar, not the 1px hover hairline. */
-.top-row-resizer:focus-visible::after { top: 1px; height: 3px; background: var(--color-focus-ring, #0b5f86); }
 .top-row-resizer:hover::after, .top-row-resizer:focus-visible::after {
   content: "";
   position: absolute;
@@ -83,6 +81,8 @@
   height: 1px;
   background: #000;
 }
+/* Declared after the hover rule above so it wins at equal specificity. A keyboard user must be able to see which edge is selected: a 3px accent bar, not the 1px hover hairline. */
+.top-row-resizer:focus-visible::after { top: 1px; height: 3px; background: var(--color-focus-ring, #0b5f86); }
 .top-row-caption {
   display: block;
   padding-left: 12px;
