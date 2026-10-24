@@ -251,7 +251,11 @@ export function LiveWireframeViewer({
     [planHighlight, drawingPage],
   );
   useEffect(() => {
-    if (viewMode === "outlines" && highlightRect) document.querySelector("[data-testid=\"plan-highlight\"]")?.scrollIntoView({ block: "center", inline: "center" });
+    if (viewMode !== "outlines" || !highlightRect) return;
+    // Start from the top of the viewer so its button row is whole, then scroll only as far as the highlight needs (centring it left the row half cut).
+    const viewer = document.querySelector("section.live-wireframe");
+    if (viewer) viewer.scrollTop = 0;
+    document.querySelector("[data-testid=\"plan-highlight\"]")?.scrollIntoView({ block: "nearest", inline: "nearest" });
   }, [viewMode, highlightRect]);
   const omissions = drawingPage
     ? Object.entries(drawingPage.omissions)
