@@ -57,7 +57,7 @@
 
 <div class="grid">
   <div class="stat"><b>9</b>checks in one worksheet</div>
-  <div class="stat"><b>152 / 152</b>electrical unit tests passing</div>
+  <div class="stat"><b>171 / 171</b>electrical unit tests passing</div>
   <div class="stat"><b>2 screen sizes</b>run in Chrome, desktop 1280x800 and tablet 834x1112, with real pointer clicks</div>
   <div class="stat"><b>0</b>browser errors in that run</div>
 </div>
@@ -147,10 +147,21 @@
   <figcaption><b>Imported results are judged exactly like typed ones, and keep where they came from.</b> The 0.5 MOhm result on C2 fails your 1 MOhm limit and is named by file and line ("Imported from synthetic-results.csv, line 3"). Units are kept as written and never converted. Importing the same file twice is refused rather than doubled. This reads a table you supply: it uses no tester-specific format, is not an instrument connection and is not a certificate.</figcaption>
 </figure>
 
+<h3>9. Importing loads, boards, containment routes and circuit mentions from a CSV</h3>
+<p>The same all-or-nothing import works for four more lists: circuit loads and way assignments (circuit, board, way, load kW, optional diversity), boards and their total ways, containment route segments (route, segment, length, circuits, optional allowance), and the circuit mentions on drawings and schedules (document, circuit, board). A bad file is refused with its lines named, Unknown or blank values are never turned into zero, a repeat import is refused, and each imported value keeps its file and line. Names are matched exactly as typed; there is no alias handling.</p>
+<figure>
+  <img src="img/d-n02-03-schedules-imported.png" alt="Load schedule and board ways judging imported rows: DB-1 6.5 kW with demand Unknown, DB-2 1.2 kW 0.6 kW demand, circuit C4 placed on board DB-9 not in the list of boards">
+  <figcaption><b>Imported loads and ways are judged exactly like typed ones.</b> DB-1 reads 6.5 kW connected with demand <b>Unknown</b> because a diversity factor was not supplied; DB-2 reads 1.2 kW with demand 0.6 kW. The checks also report "Circuit C4 is placed on board DB-9, which is not in the list of boards" and "Board DB-1 way 1 is used by C1 and C2".</figcaption>
+</figure>
+<figure>
+  <img src="img/d-n08-03-containment-imported.png" alt="Containment route lengths and cable lengths from imported route segments">
+  <figcaption><b>Imported containment routes.</b> Route R1 is 15.5 m of segments plus a 2 m allowance = 17.5 m. Cable C1 rides R1 and R2 = 22.5 m, and its order length rounds up to 23 m. A route whose rows disagree on circuits or allowance is refused rather than guessed.</figcaption>
+</figure>
+
 <h2>How well is it proven?</h2>
 <div class="box ok">
   <ul>
-    <li><b>Arithmetic:</b> 152 unit tests over the electrical engines pass, run on 2026-10-24. The exact test run is repeatable with <code>node --experimental-strip-types --test src/studio/industries/electrical/*.test.ts</code>.</li>
+    <li><b>Arithmetic:</b> 171 unit tests over the electrical engines pass, run on 2026-10-25. The exact test run is repeatable with <code>node --experimental-strip-types --test src/studio/industries/electrical/*.test.ts</code>.</li>
     <li><b>On screen:</b> the worksheet journey was run in Chrome at desktop 1280x800 and tablet 834x1112 with real pointer clicks, ending PASS with 0 browser errors. The result file is <code>proof/growth/2026-10-22-electrical-worksheet/browser/electrical-worksheet.json</code>.</li>
     <li><b>Each check</b> has its own written record under <code>proof/growth/2026-10-24-n-rows-electrical/steps/</code> stating what was run, what it shows and what it does not do.</li>
   </ul>
@@ -159,7 +170,7 @@
 <h2>What it does not do yet</h2>
 <div class="box warn">
   <ul>
-    <li>It does <b>not</b> read a drawing or draw a single-line diagram. Circuit lists, schedules and drawings are typed in.</li>
+    <li>It does <b>not</b> read a drawing or draw a single-line diagram. Circuit lists, schedules and drawings come from what you type or from a plain CSV table you supply (see sections 8 and 9); nothing reads a drawing itself.</li>
     <li>It does <b>not</b> select a cable, size protection, check discrimination or fault-loop impedance, or apply any wiring-standard table. It only compares the figures and limits <i>you</i> enter.</li>
     <li>No site photos feed the electrical checks yet. The images on this page are screenshots of the app, not job photos.</li>
     <li>No control, PLC, telecoms, CCTV or instrumentation features exist yet.</li>
@@ -174,7 +185,7 @@
 <p>The point of putting this page in front of an electrician is to find out whether the checks above match how the work is really done. Their testing decides what is built next. From the project's own list of what is missing, the likely next steps are:</p>
 <div class="scroll"><table>
   <tr><th>Today</th><th>After testing and review, the aim is</th></tr>
-  <tr><td>Circuit lists, schedules and drawings are typed in</td><td>Read the circuits and boards from a real drawing or schedule, and check a single-line diagram against them</td></tr>
+  <tr><td>Circuit lists, boards, loads, containment routes and drawing mentions can be imported from a plain CSV you supply (built, see section 9), but nothing reads a real drawing or schedule</td><td>Read the circuits and boards from a real drawing or schedule, and check a single-line diagram against them</td></tr>
   <tr><td>Cable figure (mV per amp per metre) is typed</td><td>Pick the cable from a reviewed table you can see and sign off, then check voltage drop and carrying capacity against it</td></tr>
   <tr><td>Protection check compares ratings you typed</td><td>Device curves and fault levels tied to a stated version, so discrimination can be checked</td></tr>
   <tr><td>Containment lengths are typed segments</td><td>Measure the route on the plan, then check tray or conduit fill, bend radius and support spacing</td></tr>
