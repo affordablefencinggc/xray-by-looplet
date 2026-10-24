@@ -5,6 +5,7 @@ import { ElectricalDraftResult } from "./ElectricalDraftResult.tsx";
 import { TestResultImportBox } from "./TestResultImportBox.tsx";
 import { LoadScheduleImportBox } from "./LoadScheduleImportBox.tsx";
 import { CsvImportBox } from "./CsvImportBox.tsx";
+import { MAX_MENTION_IMPORT_CHARS, MENTION_IMPORT_COLUMNS, parseMentionCsv } from "./mentionImport.ts";
 import { CONTAINMENT_IMPORT_COLUMNS, MAX_CONTAINMENT_IMPORT_CHARS, OPTIONAL_CONTAINMENT_IMPORT_COLUMNS, parseContainmentCsv } from "./containmentImport.ts";
 import { BOARD_IMPORT_COLUMNS, MAX_BOARD_IMPORT_CHARS, parseBoardCsv } from "./boardImport.ts";
 import {
@@ -343,11 +344,20 @@ export function ElectricalDraftPanel({ value, onChange, disabled }: IndustryDraf
             {textField(`ir-${index}-doc`, "Mention document", entry.documentId, next => setReference({ documentId: next }))}
             {textField(`ir-${index}-circuit`, "Mention circuit", entry.circuitId, next => setReference({ circuitId: next }))}
             {textField(`ir-${index}-board`, "Mention board", entry.boardId, next => setReference({ boardId: next }))}
+            {textField(`ir-${index}-source`, "Mention source reference", entry.sourceReference ?? "", next => setReference({ sourceReference: next }))}
           </div>
           <button type="button" onClick={() => change({ ...value, identityReferences: value.identityReferences.filter((_, i) => i !== index) })}>Remove mention {index + 1}</button>
         </fieldset>;
       })}
       <div className="industry-actions"><button type="button" disabled={value.identityReferences.length >= 10000} onClick={() => change({ ...value, identityReferences: [...value.identityReferences, createEmptyElectricalIdentityReference()] })}>Add mention</button></div>
+      <CsvImportBox marker="mention-import" legend="Import circuit mentions from a CSV" pasteLabel="Mentions CSV (paste)" uploadLabel="Or upload a mentions CSV file" buttonLabel="Import mentions" maxChars={MAX_MENTION_IMPORT_CHARS}
+        note={`Columns: ${MENTION_IMPORT_COLUMNS.join(", ")}. One row is one mention: this drawing or schedule names this circuit on this board. A blank cell is refused, not guessed. If any row is wrong nothing is imported. Each mention keeps its file and line as its source. The circuits and the drawings and schedules above are still listed by you. This reads a table you supply: it applies no standard and no column alias.`}
+        run={(text, fileName) => {
+          const result = parseMentionCsv(text, { fileName, existingSources: value.identityReferences.map(row => row.sourceReference ?? "") });
+          if (!result.ok) return { ok: false, lines: result.problems };
+          change({ ...value, identityReferences: [...value.identityReferences, ...result.mentions.map(row => ({ ...createEmptyElectricalIdentityReference(), ...row }))] });
+          return { ok: true, lines: [result.sentence] };
+        }} />
     </fieldset>
 
     <fieldset disabled={disabled}>

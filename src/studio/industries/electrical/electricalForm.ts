@@ -109,7 +109,8 @@ const containmentRouteForm = z.object({ routeId: text, circuitIds: text, allowan
 const containmentSegmentForm = z.object({ routeId: text, segmentId: text, lengthM: operandForm }).strict();
 const identityCircuitForm = z.object({ circuitId: text, boardId: text, description: text, sourceReference: text }).strict();
 const identityDocumentForm = z.object({ kind: z.enum(["drawing", "schedule"]), documentId: text, revision: text }).strict();
-const identityReferenceForm = z.object({ documentId: text, circuitId: text, boardId: text }).strict();
+// sourceReference is optional: where an imported mention came from (the file and the line). Judged exactly like a typed mention; only recorded.
+const identityReferenceForm = z.object({ documentId: text, circuitId: text, boardId: text, sourceReference: text.optional() }).strict();
 const blankOperand = () => ({ value: "", sourceReference: "" });
 
 // The lighting, protection, earthing, test and energy arrays default to empty so a draft saved before they existed still opens.
