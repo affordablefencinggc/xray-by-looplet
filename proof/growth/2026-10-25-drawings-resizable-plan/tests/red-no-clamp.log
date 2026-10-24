@@ -1,0 +1,15 @@
+Edit: a size is no longer held inside its bounds, so a drag past the edge or a stored absurd number is taken as it is.
+Unit tests exit 1
+✖ a size is whole pixels inside its bounds, and anything that is not a finite number is the default (0.698ms)
+✖ keyboard: down grows, up shrinks, shift takes bigger steps, Home and End go to the ends, other keys do nothing (0.201ms)
+✖ stored bytes are untrusted: hostile or damaged values give the defaults and nothing is adopted (0.5244ms)
+✖ the shared layout saves a clamped size, tells listeners once per change and stays usable when the browser cannot save (0.2301ms)
+ℹ pass 3
+ℹ fail 4
+✖ failing tests:
+✖ a size is whole pixels inside its bounds, and anything that is not a finite number is the default (0.698ms)
+✖ keyboard: down grows, up shrinks, shift takes bigger steps, Home and End go to the ends, other keys do nothing (0.201ms)
+✖ stored bytes are untrusted: hostile or damaged values give the defaults and nothing is adopted (0.5244ms)
+✖ the shared layout saves a clamped size, tells listeners once per change and stays usable when the browser cannot save (0.2301ms)
+Harness exit 1
+

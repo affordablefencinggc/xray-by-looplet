@@ -1,0 +1,57 @@
+{
+  "schema": "xray.framing-messages/v1",
+  "baseUrl": "http://127.0.0.1:8080/",
+  "mode": "red",
+  "startedAt": "2026-10-24T15:54:55.437Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "80fdd8bea04d71828978517fde47f1fbed36e20c",
+    "srcChanges": ""
+  },
+  "input": "Playwright real mouse clicks; console messages recorded",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "over-limit-plain-words",
+          "pass": true,
+          "alert": "Wall framing could not be generated: This sheet has 600 wall runs of one stud size and wall framing handles at most 500 at a time, so it was not framed. The 3D plan model is not affected. Choose a source page with fewer walls to frame it. The source-linked plan model remains available."
+        },
+        {
+          "id": "over-limit-no-retry",
+          "pass": true,
+          "retryInAlert": 0,
+          "buttonLabel": "Sheet too large to frame",
+          "buttonDisabled": true
+        },
+        {
+          "id": "over-limit-plan-model-still-shown",
+          "pass": true
+        },
+        {
+          "id": "none-framed-no-retry",
+          "pass": false,
+          "retryB": 1,
+          "labelB": "Retry wall framing",
+          "disabledB": false
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-red/desktop-1280x800/01-over-the-wall-limit.png",
+          "label": "A sheet with 600 wall runs: plain words, no Retry, the 3D plan model still shown",
+          "width": 1280,
+          "height": 800,
+          "sha256": "5e530230f644e68734804864f87f29b215b8e634986ff8e798f2d1acad8f9770"
+        }
+      ]
+    }
+  ],
+  "finishedAt": "2026-10-24T15:55:09.187Z"
+}

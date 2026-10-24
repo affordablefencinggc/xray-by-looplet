@@ -190,3 +190,19 @@ def test_each_stud_size_requires_its_inferred_plate_width():
     _, _, config = parse_request(request(studSize="70x35", walls=[{"id": "narrow", "lengthM": 3.6, "frameDepthM": 0.12}]))
     assert config["stud_depth_m"] == 0.07
     assert config["minimum_frame_depth_m"] == 0.12
+
+
+def test_a_70x35_wall_with_an_opening_is_framed_and_its_rows_are_named_for_70x35():
+    # Found by the Chrome walk: expand_wall names its recipe rows for the default 90x45, so the lookup for the requested stud size raised
+    # KeyError, which reached the browser as a "refusal" and made it frame the wall again without its opening.
+    opening = {"label": "Door", "atM": 2.0, "widthM": 0.9, "headM": 2.1, "sillM": 0, "jacksPerSide": 1}
+    for size, depth in (("70x35", 0.12), ("90x45", 0.14)):
+        req = request(studSize=size, walls=[{"id": "w", "label": "Wall", "lengthM": 6.0, "frameDepthM": depth, "openings": [opening]}])
+        walls, height, config = parse_request(req)
+        result = work_out(walls, height, config)
+        names = [row["item"] for row in result["totals"]] + [row["item"] for wall in result["walls"] for row in wall["rows"]]
+        assert f"wall studs {size}" in names, names
+        assert f"wall noggins {size}" in names, names
+        other = "90x45" if size == "70x35" else "70x35"
+        assert not [name for name in names if name.endswith(other)], f"{size} rows must not carry {other} names: {names}"
+        assert result["status"] == "draft-unverified" or result["status"], result["status"]

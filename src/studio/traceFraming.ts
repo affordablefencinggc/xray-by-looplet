@@ -6,7 +6,7 @@
 // (90 mm walls: 90x45 at 600 mm centres, 70 mm walls: 70x35 at 450 mm centres, your rule), and the counts are the builder's. Nothing here is priced, and nothing enters a quote.
 import { jacksForWidth, noggingRowsFor, type FramingDefaults } from "./framingDefaults.ts";
 import { parseSourceBuilding, type BuildingPart, type SourceBuilding } from "./sourceBuilding.ts";
-import { requestWallFraming, roundUp, STUD_SIZES, WALL_FRAMING_REQUEST_SCHEMA, WallFramingError, type StudSizeId, type WallFramingRequest, type WallFramingResult } from "./wallFraming.ts";
+import { MAX_FRAMING_WALLS, requestWallFraming, roundUp, STUD_SIZES, WALL_FRAMING_REQUEST_SCHEMA, WallFramingError, type StudSizeId, type WallFramingRequest, type WallFramingResult } from "./wallFraming.ts";
 
 const JOINT_TOL_M = 0.06;        // two wall pieces closer than this on one line are one wall (the trace leaves ~25 mm between bands that touch)
 const CENTRE_TOL_M = 0.03;       // wall pieces whose centre lines are this close are on one line
@@ -452,6 +452,7 @@ async function framedBatch(batch: FramingBatch, framer: Framer, notes: FramingNo
       { wall: { ...wall, junctions: [], openings: [] }, dropped: "its openings and junctions" },
     ];
     let accepted = false;
+    let firstRefusal = "";
     for (const attempt of attempts) {
       try {
         await framer({ ...batch.request, walls: [attempt.wall] });
@@ -461,11 +462,41 @@ async function framedBatch(batch: FramingBatch, framer: Framer, notes: FramingNo
         break;
       } catch (error) {
         if (!(error instanceof WallFramingError) || error.reason !== "refused") throw error;
+        if (!firstRefusal) firstRefusal = error.message.replace(/[.\s]+$/, "");
       }
     }
-    if (!accepted) notes.push({ level: "warning", text: `${wall.label}: the framing rules refused it, so it was not framed.` });
+    if (!accepted) notes.push({ level: "warning", text: `${wall.label}: the framing rules refused it, so it was not framed${firstRefusal ? `: ${firstRefusal}` : ""}.` });
   }
   return kept.length ? framer({ ...batch.request, walls: kept }) : null;
+}
+
+/** A sheet with more walls of one stud size than a single framing request can carry is not framed. Retrying cannot help, so it says so. */
+export class FramingTooLarge extends Error {
+  readonly walls: number;
+  readonly limit: number;
+  constructor(walls: number, limit: number, totalRuns: number = walls) {
+    super(
+      totalRuns > walls
+        ? `This sheet has ${totalRuns} wall runs. Wall framing handles at most ${limit} walls of one stud size at a time and the largest group here has ${walls}, so it was not framed. The 3D plan model is not affected. Choose a source page with fewer walls to frame it`
+        : `This sheet has ${walls} wall runs and wall framing handles at most ${limit} at a time, so it was not framed. The 3D plan model is not affected. Choose a source page with fewer walls to frame it`,
+    );
+    this.name = "FramingTooLarge";
+    this.walls = walls;
+    this.limit = limit;
+  }
+}
+
+/** No wall of this sheet can be framed. The same walls are refused every time, so retrying cannot help. */
+export class NothingFramed extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "NothingFramed";
+  }
+}
+
+export function assertWithinFramingLimit(batches: readonly FramingBatch[], totalRuns?: number): void {
+  const biggest = Math.max(0, ...batches.map((batch) => batch.request.walls.length));
+  if (biggest > MAX_FRAMING_WALLS) throw new FramingTooLarge(biggest, MAX_FRAMING_WALLS, totalRuns ?? biggest);
 }
 
 /** Frame the walls of an automatic trace and return the scene with the tagged parts in it. Throws a plain-words error when nothing can be framed. */
@@ -474,11 +505,17 @@ export async function frameTrace(scene: SourceBuilding, defaults: FramingDefault
   const notes: FramingNote[] = [];
   for (const item of traced.unframed) notes.push({ level: "warning", text: `${item.what === "opening" ? "Opening" : "Wall"} ${item.id} was not framed: ${item.reason}.` });
   const results: WallFramingResult[] = [];
-  for (const batch of framingBatches(traced.runs, traced.wallHeightM, defaults)) {
+  const batches = framingBatches(traced.runs, traced.wallHeightM, defaults);
+  assertWithinFramingLimit(batches, scene.summary.wallRuns);
+  for (const batch of batches) {
     const result = await framedBatch(batch, framer, notes);
     if (result) results.push(result);
   }
-  if (!results.length) throw new Error("No wall in this trace could be framed.");
+  if (!results.length) {
+    const shown = notes.slice(0, 3).map((note) => note.text).join(" ");
+    const more = notes.length > 3 ? ` (and ${notes.length - 3} more)` : "";
+    throw new NothingFramed(`No wall in this trace could be framed.${shown ? ` ${shown}${more}` : ""}`);
+  }
   const merged = mergeFramingResults(results);
   const framed = framedScene(scene, traced.runs, merged);
   const counts = {

@@ -5,6 +5,7 @@ import { exportSheetRegister, readSheetLifecycle, saveSheetLifecycle, sheetArchi
 import { suggestNamesFromPdf } from "./sheetSuggestionsPdf";
 import type { SheetSuggestion } from "./sheetSuggestions";
 import { notifySheetLifecycleChanged, SHEET_LIFECYCLE_CHANGED } from "./useSheetLifecycle";
+import { SheetListHandle, useSheetsLayout } from "./SheetsResize";
 import "./sheetManager.css";
 
 const errorText = (error: unknown) => error instanceof Error && error.name !== "ZodError" ? error.message : "Saved sheet organisation could not be read. The original drawings are preserved.";
@@ -102,6 +103,7 @@ export function SheetManager() {
   const pages = current?.pages.filter(p => p.archived === archived && (!disciplineFilter||(p.discipline??"Ungrouped")===disciplineFilter) && `${p.name} ${p.discipline??""} ${p.pageIndex + 1}`.toLocaleLowerCase().includes(query.toLocaleLowerCase())) ?? [];
   const disciplines=[...new Set(current?.pages.map(p=>p.discipline??"Ungrouped")??[])].sort();
   const documents = job.documents.filter(d => d.source !== "sample");
+  const { listHeight } = useSheetsLayout();
   return <section className="sheet-manager" aria-label="Manage source sheets">
     <div className="sheet-manager-heading"><div><h2>Sheet register</h2><p>Name, arrange and archive pages for this project. Original page numbers stay fixed for evidence links.</p></div>
       <div className="sheet-manager-actions"><button className="pill" onClick={() => void suggest()} disabled={busy || suggesting || !current} title="Reads the text printed on each page. Nothing is renamed until you accept a suggestion.">{suggesting ? "Reading page text..." : "Suggest names from page text"}</button><button className="pill" onClick={refresh} disabled={busy}>Reload list</button></div></div>
@@ -113,7 +115,7 @@ export function SheetManager() {
       <div className="sheet-manager-toolbar"><div role="group" aria-label="Sheet list filter"><button className="pill" aria-pressed={!archived} onClick={() => { setArchived(false); setRenaming(null); }}>Active ({active.length})</button><button className="pill" aria-pressed={archived} onClick={() => { setArchived(true); setRenaming(null); }}>Archived ({archiveCount})</button></div><label>Find a sheet<input type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="Name or original page" /></label></div>
       <div className="sheet-manager-toolbar"><label>Discipline group<select aria-label="Filter discipline group" value={disciplineFilter} onChange={e=>setDisciplineFilter(e.target.value)}><option value="">All disciplines</option>{disciplines.map(d=><option key={d}>{d}</option>)}</select></label><button className="pill" disabled={busy||!!query||!!disciplineFilter} onClick={()=>void mutate({type:"group"})}>Group by discipline</button><button className="pill" disabled={busy} aria-label="Export sheet register" onClick={exportRegister}><Download size={14} aria-hidden="true"/>Export sheet register</button></div>
       {archived && <p className="sheet-manager-help">Archived sheets are hidden from active sheet navigation. They remain in the original drawing and evidence. View or recover them here.</p>}
-      <ol className="sheet-manager-list">{pages.map((page,index) => <li key={page.pageIndex} data-original-page={page.pageIndex+1} data-discipline={page.discipline??"Ungrouped"}>
+      <ol className="sheet-manager-list" style={{ maxHeight: listHeight }}>{pages.map((page,index) => <li key={page.pageIndex} data-original-page={page.pageIndex+1} data-discipline={page.discipline??"Ungrouped"}>
         {(index===0||pages[index-1].discipline!==page.discipline)&&<h3 className="sheet-discipline-heading">{page.discipline??"Ungrouped"}</h3>}
         {rowSuggestion(page.pageIndex)}
         <div className="sheet-manager-title"><strong>{page.name}</strong><span>Original page {page.pageIndex + 1}{sheet === page.pageIndex ? " · Viewing" : ""}{page.bookmarks?.length?` · ${page.bookmarks.length} saved views`:""}</span></div>
@@ -128,6 +130,7 @@ export function SheetManager() {
           <button className="pill" disabled={busy} aria-label={`${archived ? "Recover" : "Archive"} ${page.name}`} onClick={() => archived ? void mutate({ type: "recover", pageIndex: page.pageIndex }) : reviewArchive(page.pageIndex)}>{archived ? <ArchiveRestore size={14} aria-hidden="true" /> : <Archive size={14} aria-hidden="true" />}{archived ? "Recover" : "Archive"}</button>
         </div>}
       </li>)}</ol>
+      <SheetListHandle />
       {!pages.length && <p>{query ? "No sheets match your search." : archived ? "No archived sheets." : "All sheets are archived. Recover a sheet from the Archived list."}</p>}
       <p className="sheet-manager-help">Names, disciplines and order are saved with this source. Group by discipline sorts groups alphabetically, keeping each group's current order. Export includes every original page. Drawing files and original page numbers stay intact.</p>
     </>}

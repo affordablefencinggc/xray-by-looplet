@@ -34,7 +34,7 @@ from copy import deepcopy
 
 from xray.assemblies import AU_TIMBER_STOCK_M, DEFAULT_WALL_CONFIG, Opening, WallInput, _up1, _up_mm, expand_wall
 from xray.orders import MAX_EXACT_CUTLIST_PIECES, CannotSource, StockProfile, convert_uniform, pack_cutlist
-from xray.wall_frame import FIXED_KINDS, PREFIX, count_by_kind, generate_wall, item_name, kind_of_item, new_counter, plate_pieces as _plate_pieces, tag_range, validate_openings
+from xray.wall_frame import FIXED_KINDS, NO_SECTION, PREFIX, count_by_kind, generate_wall, item_name, kind_of_item, new_counter, plate_pieces as _plate_pieces, tag_range, validate_openings
 
 REQUEST_SCHEMA = "xray.wall-framing-request/v2"
 RESPONSE_SCHEMA = "xray.wall-framing/v2"
@@ -273,6 +273,13 @@ def _rows_for_wall(item: WallInput, config: dict, section: str, parts: list[dict
     """The wall's quantity rows. The recipe formulas and the build are two routes to the same numbers; if they disagree nothing is returned."""
     built = count_by_kind(parts)
     rows = [{"item": q.item, "qty": q.qty, "unit": q.unit, "formula": q.formula, "tier": q.tier, "kind": kind_of_item(q.item)} for q in expand_wall(item, config)]
+    # expand_wall names its recipe rows for the default stud size. When the request is for another size, name them for that size, or the
+    # rows below are looked up under a name that is not there and the whole wall fails with a KeyError.
+    default_section = DEFAULT_WALL_CONFIG["section"]
+    if section != default_section:
+        for row in rows:
+            if row["kind"] not in NO_SECTION and row["item"] == item_name(row["kind"], default_section):
+                row["item"] = item_name(row["kind"], section)
     by_item = {row["item"]: row for row in rows}
     length, height, per = float(item.length_m), float(item.height_m), int(config["fixings_per_stud"])
     fixed_pieces = sum(built[kind] for kind in FIXED_KINDS)

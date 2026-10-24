@@ -1,0 +1,151 @@
+{
+  "schema": "xray.drawings.resizable-plan/v1",
+  "baseUrl": "http://127.0.0.1:8081/",
+  "startedAt": "2026-10-24T15:49:06.662Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "Synthetic-14-Sheet-Set.pdf": {
+      "path": "proof/growth/2026-10-25-drawings-resizable-plan/fixture/Synthetic-14-Sheet-Set.pdf",
+      "sha256": "4b5b36c010deb3d22b59a409dfd6cdaa34a764d16030d9028da2802d67fba531"
+    }
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "browserErrors": []
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "the plan at its new default size on Sheets & files, with its resize bar and hint underneath",
+      "file": "runs/desktop-1280x800/01-plan-default-size.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 62790,
+      "sha256": "18b00eb96047712a018525bee51fea5d1efe952aed6eead0ac5e0d6d33344e26"
+    },
+    {
+      "kind": "after dragging the plan's resize bar down 200 px the plan area is taller and the plan larger (top of the plan)",
+      "file": "runs/desktop-1280x800/02-plan-dragged-taller.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 67427,
+      "sha256": "66bab78830660ab08ad528a290ce9dd15caeb39a03ab30e0d8256477d882802e"
+    },
+    {
+      "kind": "the sheet list dragged shorter: the list is compact, its resize bar sits under it and the plan starts right after",
+      "file": "runs/desktop-1280x800/03-sheet-list-shortened.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 89352,
+      "sha256": "2d5ca214aae6c1e2f788bf73c2ab734c34a35b2de696454aedab35488d7e5d8b"
+    },
+    {
+      "kind": "the plan at its new default size on Sheets & files, with its resize bar and hint underneath",
+      "file": "runs/tablet-834x1112/01-plan-default-size.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 69321,
+      "sha256": "466593288237711776ffeef5283b0efb8d0209cde16f549da0412e1f1e804b74"
+    },
+    {
+      "kind": "after dragging the plan's resize bar down 200 px the plan area is taller and the plan larger (top of the plan)",
+      "file": "runs/tablet-834x1112/02-plan-dragged-taller.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 51365,
+      "sha256": "76453e07afc0048311ab64bcd13a6f62512d65016c0117eda8cfa63bd150b99b"
+    },
+    {
+      "kind": "the sheet list dragged shorter: the list is compact, its resize bar sits under it and the plan starts right after",
+      "file": "runs/tablet-834x1112/03-sheet-list-shortened.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 80582,
+      "sha256": "66cede3d2341aa29829627d376493396343ca165d68660ae95c324d8cb4a424a"
+    }
+  ],
+  "browserErrors": [],
+  "result": "PASS",
+  "source": {
+    "commit": "edb22dce9db4fcfa033cb231c26989b84adfdd40",
+    "subject": "test(drawings): classify the sheets layout key as a display preference in the key-family test",
+    "changes": ""
+  },
+  "checks": [
+    {
+      "viewport": "desktop-1280x800",
+      "found": {
+        "default": "plan 776x549 (was 465x329), list 300 px (was 480)",
+        "drag taller": "box 640 -> 840; plan 776 -> 964 wide",
+        "minimum and reset": "stops at 240 px; double-click returns to 640 px",
+        "keyboard": "ArrowDown +24, Shift +96, ArrowUp -24, Home 240, End 2400, other keys ignored",
+        "list bar": "list 300 -> 100 by drag, then 196 by Shift+ArrowDown; plan moved up by 200",
+        "remembered": "list 196 and plan 640 survive a reload",
+        "damaged storage": "not JSON gives defaults and is left alone; a non-number gives the default; 1e12 is clamped to 2400"
+      },
+      "defaultPlan": {
+        "img": {
+          "w": 776,
+          "h": 549
+        },
+        "list": 300
+      },
+      "was": {
+        "img": "465x329",
+        "imgWidth": 465,
+        "list": 480
+      }
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "found": {
+        "default": "plan 765x541 (was 454x321), list 300 px (was 480)",
+        "drag taller": "box 640 -> 840; plan 765 -> 778 wide",
+        "minimum and reset": "stops at 240 px; double-click returns to 640 px",
+        "keyboard": "ArrowDown +24, Shift +96, ArrowUp -24, Home 240, End 2400, other keys ignored",
+        "list bar": "list 300 -> 100 by drag, then 196 by Shift+ArrowDown; plan moved up by 200",
+        "remembered": "list 196 and plan 640 survive a reload",
+        "damaged storage": "not JSON gives defaults and is left alone; a non-number gives the default; 1e12 is clamped to 2400"
+      },
+      "defaultPlan": {
+        "img": {
+          "w": 765,
+          "h": 541
+        },
+        "list": 300
+      },
+      "was": {
+        "img": "454x321",
+        "imgWidth": 454,
+        "list": 480
+      }
+    }
+  ],
+  "finishedAt": "2026-10-24T15:50:03.109Z"
+}

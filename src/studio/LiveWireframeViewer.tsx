@@ -11,7 +11,7 @@ import { lockedTraceScales, noModelStatusLine } from "./planTraceGate";
 import { generatePlanTrace, sourceBuildingToPresentationModel, type LivePlanTrace } from "./planTrace";
 import { generateLiveWireframe, pathData, type LiveWireframe } from "./liveWireframe";
 import { useFramingDefaults } from "./framingDefaultsStore";
-import { frameTrace, type FramingOutcome } from "./traceFraming";
+import { frameTrace, FramingTooLarge, NothingFramed, type FramingOutcome } from "./traceFraming";
 import "./liveWireframe.css";
 
 type ViewMode = "model" | "outlines";
@@ -61,6 +61,8 @@ export function LiveWireframeViewer({
   useReportBusy("plan-trace", running);
   useReportBusy("plan-framing", framingRunning);
   const [framingError, setFramingError] = useState<string | null>(null);
+  // Why retrying cannot help, when it cannot: the same sheet is refused every time.
+  const [framingFinal, setFramingFinal] = useState<"too-large" | "nothing" | null>(null);
   const [showFraming, setShowFraming] = useState(true);
   const [framingAttempt, setFramingAttempt] = useState(0);
   const pendingFraming = useRef(new Map<string, Promise<FramingOutcome>>());
@@ -90,8 +92,13 @@ export function LiveWireframeViewer({
     const controller = new AbortController();
     // On the first sheet of a newly imported PDF, scan calibrated pages and
     // identify the architectural plan. Later page changes trace the chosen page.
+    // Discovery counts as done only once its request has been answered and not aborted. An effect that is cleaned up before it asks
+    // (a dependency changing within the start-up delay) must not use the discovery up, or a multi-page PDF would then ask for sheet 1,
+    // usually a cover sheet with no scale, instead of finding the plan.
     const discover = autoDiscoveryForSource.current !== source.sha256;
-    if (discover) autoDiscoveryForSource.current = source.sha256;
+    const markDiscovered = () => {
+      if (discover && !controller.signal.aborted) autoDiscoveryForSource.current = source.sha256;
+    };
     const cached =
       attempt === 0 &&
       cachedTrace.current?.scene.source.sha256 === source.sha256 &&
@@ -118,6 +125,7 @@ export function LiveWireframeViewer({
               fetch,
               lockedTraceScales(useStudio.getState().job.calibrations),
             ));
+          markDiscovered();
           const current = useStudio.getState();
           if (controller.signal.aborted || !liveWireframeSourceIsCurrent(current, source, jobId))
             return;
@@ -144,6 +152,7 @@ export function LiveWireframeViewer({
               setOutlineError(cause instanceof Error ? cause.message : String(cause));
           }
         } catch (cause) {
+          markDiscovered();
           if (!controller.signal.aborted && liveWireframeSourceIsCurrent(useStudio.getState(), source, jobId)) {
             setTraceError(cause instanceof Error ? cause.message : String(cause));
             setViewMode("outlines");
@@ -179,6 +188,7 @@ export function LiveWireframeViewer({
     if (!sourceIsCurrent || !trace) {
       setFramingOutcome(null);
       setFramingError(null);
+      setFramingFinal(null);
       setFramingRunning(false);
       setShowFraming(true);
       return;
@@ -188,6 +198,7 @@ export function LiveWireframeViewer({
     const key = `${trace.scene.source.sha256}:${trace.selection.page}:${defaultsKey}:${framingAttempt}`;
     setFramingOutcome(null);
     setFramingError(null);
+    setFramingFinal(null);
     setFramingRunning(true);
     setShowFraming(true);
     let pending = pendingFraming.current.get(key);
@@ -204,7 +215,10 @@ export function LiveWireframeViewer({
         setFramingOutcome(outcome);
       })
       .catch((cause) => {
-        if (active) setFramingError(cause instanceof Error ? cause.message : String(cause));
+        if (active) {
+          setFramingFinal(cause instanceof FramingTooLarge ? "too-large" : cause instanceof NothingFramed ? "nothing" : null);
+          setFramingError(cause instanceof Error ? cause.message : String(cause));
+        }
       })
       .finally(() => {
         if (active) setFramingRunning(false);
@@ -300,7 +314,7 @@ export function LiveWireframeViewer({
                 className="pill"
                 data-testid="live-trace-framing"
                 aria-pressed={Boolean(framingOutcome && showFraming)}
-                disabled={framingRunning}
+                disabled={framingRunning || framingFinal !== null}
                 onClick={() => {
                   if (framingError || !framingOutcome) {
                     setFramingAttempt((value) => value + 1);
@@ -311,7 +325,11 @@ export function LiveWireframeViewer({
               >
                 {framingRunning
                   ? "Framing walls…"
-                  : framingError
+                  : framingFinal
+                    ? framingFinal === "too-large"
+                      ? "Sheet too large to frame"
+                      : "No wall could be framed"
+                    : framingError
                     ? "Retry wall framing"
                     : framingOutcome
                       ? `${showFraming ? "Framing" : "Show framing"} · ${framingOutcome.counts.parts} parts`
@@ -399,16 +417,30 @@ export function LiveWireframeViewer({
       )}
       {framingError && trace && (
         <p role="alert" className="live-wireframe-notice" data-testid="live-trace-framing-error">
-          Wall framing could not be generated: {framingError}. The source-linked plan model remains available.
-          <button type="button" className="pill" onClick={() => setFramingAttempt((value) => value + 1)}>
-            Retry
-          </button>
+          Wall framing could not be generated: {framingError.replace(/[.\s]+$/, "")}. The source-linked plan model remains available.
+          {framingFinal === null && (
+            <button type="button" className="pill" onClick={() => setFramingAttempt((value) => value + 1)}>
+              Retry
+            </button>
+          )}
         </p>
       )}
       {framingOutcome && showFraming && (
         <p role="note" className="live-wireframe-notice" data-testid="live-trace-framing-summary">
           {framingOutcome.counts.parts.toLocaleString()} individually tagged timber parts · two stud faces staggered by half a centre across an inferred {Math.round(Math.max(...framingOutcome.merged.walls.map((wall) => wall.frameDepthM)) * 1000)} mm plate · a separate ribbon plate above the top plate · noggings alternating above and below the row centreline, applied from saved framing defaults. Inferred presentation geometry; not an engineered design or takeoff.
         </p>
+      )}
+      {framingOutcome && showFraming && framingOutcome.notes.length > 0 && (
+        <details open className="live-wireframe-notice" data-testid="live-trace-framing-notes">
+          <summary>
+            Framing notes ({framingOutcome.notes.length}): some walls were framed differently from the drawing or not at all
+          </summary>
+          <ul>
+            {framingOutcome.notes.map((note, index) => (
+              <li key={index}>{note.text}</li>
+            ))}
+          </ul>
+        </details>
       )}
       {traceError && (
         <p role="alert" className="live-wireframe-notice">

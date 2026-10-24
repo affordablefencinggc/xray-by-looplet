@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { researchedFramingDefaults } from "./framingDefaults.ts";
 import { parseSourceBuilding, type SourceBuilding } from "./sourceBuilding.ts";
-import { boxMesh, frameTrace, framingBatches, runsFromTrace } from "./traceFraming.ts";
-import { WALL_FRAMING_REQUEST_SCHEMA, type WallFramingRequest, type WallFramingResult } from "./wallFraming.ts";
+import { assertWithinFramingLimit, boxMesh, frameTrace, FramingTooLarge, framingBatches, NothingFramed, runsFromTrace } from "./traceFraming.ts";
+import { WALL_FRAMING_REQUEST_SCHEMA, WallFramingError, type WallFramingRequest, type WallFramingResult } from "./wallFraming.ts";
 
 const PLAN_SHA = "a".repeat(64);
 const sourceRef = { page: 1, region: [0, 0, 100, 100] as [number, number, number, number], evidenceState: "traced" as const, note: "Synthetic wall source." };
@@ -189,4 +189,55 @@ test("a counted result with omitted geometry is refused instead of shown as an i
     frameTrace(syntheticScene(), researchedFramingDefaults(), async (request) => resultFor(request, true)),
     /omitted their geometry/,
   );
+});
+
+test("a sheet with more walls than one framing request can carry is refused in plain words, before anything is sent", () => {
+  const batch = (walls: number) => ({ stud: "90x45", runIds: [], request: { walls: Array.from({ length: walls }, () => ({})) } }) as never;
+  assert.doesNotThrow(() => assertWithinFramingLimit([batch(500), batch(40)]));
+  let thrown: unknown;
+  try {
+    assertWithinFramingLimit([batch(40), batch(722)]);
+  } catch (error) {
+    thrown = error;
+  }
+  assert.ok(thrown instanceof FramingTooLarge);
+  const message = (thrown as FramingTooLarge).message;
+  assert.match(message, /722 wall runs/);
+  assert.match(message, /at most 500/);
+  assert.match(message, /3D plan model is not affected/);
+  assert.doesNotMatch(message, /expected array|Too big|inputs cannot be used/);
+  assert.doesNotMatch(message, /\.\s*$/, "no trailing full stop: the screen adds its own");
+});
+
+test("when no wall can be framed the message carries the engine's reason for each refusal, not just the fact", async () => {
+  const refuse = async () => {
+    throw new WallFramingError("Wall 1: A junction at 2.2 m falls on the studs of Opening 1; move one of them.", "refused");
+  };
+  await assert.rejects(frameTrace(syntheticScene(), researchedFramingDefaults(), refuse), (error: unknown) => {
+    const text = (error as Error).message;
+    return /No wall in this trace could be framed\./.test(text) && /A junction at 2\.2 m falls on the studs of Opening 1/.test(text);
+  });
+});
+
+test("the over-limit message explains a plan line that counts more walls than the largest stud-size group", () => {
+  const batch = (walls: number) => ({ stud: "90x45", runIds: [], request: { walls: Array.from({ length: walls }, () => ({})) } }) as never;
+  let thrown: unknown;
+  try {
+    assertWithinFramingLimit([batch(536), batch(186)], 722);
+  } catch (error) {
+    thrown = error;
+  }
+  assert.ok(thrown instanceof FramingTooLarge);
+  const message = (thrown as FramingTooLarge).message;
+  assert.match(message, /This sheet has 722 wall runs\./);
+  assert.match(message, /one stud size at a time/);
+  assert.match(message, /largest group here has 536/);
+  assert.match(message, /at most 500/);
+});
+
+test("when no wall can be framed the error is the final kind, so the screen can leave out a Retry that cannot help", async () => {
+  const refuse = async () => {
+    throw new WallFramingError("Wall 1: A junction at 2.2 m falls on the studs of Opening 1; move one of them.", "refused");
+  };
+  await assert.rejects(frameTrace(syntheticScene(), researchedFramingDefaults(), refuse), (error: unknown) => error instanceof NothingFramed);
 });
