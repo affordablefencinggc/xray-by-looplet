@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
   DEFAULT_LAYOUT, LIST_BOUNDS, PLAN_BOUNDS, SHEETS_LAYOUT_KEY, clampSize, effectivePlanHeight, getSheetsLayout, parseLayout, planBarBounds, readLayout, setSheetsLayout,
-  sizeForKey, subscribeSheetsLayout, usablePlanBoxHeight, writeLayout,
+  limitHint, sizeForKey, subscribeSheetsLayout, usablePlanBoxHeight, writeLayout,
 } from "./sheetsLayout.ts";
 
 // Drawings > Sheets & files: the sheet list and the plan can be dragged to any size, and the plan was a 330 px thumbnail under a 934 px list.
@@ -159,4 +159,12 @@ test("the Sheets & files pane shows the plan first and keeps the register right 
   assert.match(pane, /<details className="drawing-sheet-manager" open=\{\(activeDocument\?\.pageCount \?\? 1\) > 1\}>/, "the register is still open for a multi-page drawing");
   const resize = read("./SheetsResize.tsx");
   for (const name of ["usablePlanBoxHeight", "effectivePlanHeight", "planBarBounds"]) assert.match(resize, new RegExp(name));
+});
+
+test("the bar names the end of its range, and says nothing in between", () => {
+  assert.equal(limitHint(240, PLAN_BOUNDS, "largest the plan can use"), "smallest size");
+  assert.equal(limitHint(PLAN_BOUNDS.min - 50, PLAN_BOUNDS, "x"), "smallest size");
+  assert.equal(limitHint(654, planBarBounds(654), "largest the plan can use"), "largest the plan can use");
+  assert.equal(limitHint(640, planBarBounds(777), "largest the plan can use"), null);
+  assert.equal(limitHint(1200, LIST_BOUNDS, "largest size"), "largest size");
 });

@@ -1,6 +1,8 @@
 .sheets-plan-box { display: flex; flex-direction: column; }
 .sheets-plan-box > .sheets-document-preview { flex: none; height: var(--sheets-plan-height, 640px); min-height: 0; }
 .pane-heading-actions { display: flex; align-items: center; gap: 10px; }
+/* The plan bar stays in view at the bottom of the window while any of the plan is on screen, so a tall plan never leaves it out of reach. */
+.sheets-plan-box > .size-handle { position: sticky; bottom: 0; z-index: 3; background: var(--color-bg, #ebe4d4); border-top: 1px solid var(--color-line, #d4cbb8); margin: 0; padding: 2px 0; }
 .size-handle { display: flex; align-items: center; justify-content: center; gap: 10px; height: 22px; margin: 4px 0; border-radius: 4px; cursor: row-resize; touch-action: none; user-select: none; color: var(--color-muted); }
 .size-handle-grip { width: 56px; height: 4px; border-radius: 2px; background: currentColor; opacity: .55; }
 .size-handle-hint { font-size: 11px; opacity: .8; }

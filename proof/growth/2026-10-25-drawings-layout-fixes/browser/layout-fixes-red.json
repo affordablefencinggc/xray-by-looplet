@@ -1,0 +1,60 @@
+{
+  "schema": "xray.drawings.layout-fixes/v1",
+  "baseUrl": "http://127.0.0.1:8080/",
+  "mode": "red",
+  "startedAt": "2026-10-24T19:35:31.084Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "81bd0dd52b42ac5fb4d729fedde165e9b749c85e",
+    "changes": ""
+  },
+  "fixture": {
+    "path": "proof/growth/2026-10-25-drawings-resizable-plan/fixture/Synthetic-14-Sheet-Set.pdf",
+    "sha256": "4b5b36c010deb3d22b59a409dfd6cdaa34a764d16030d9028da2802d67fba531"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "checks": [
+        {
+          "id": "bar-on-first-screen",
+          "pass": false,
+          "bar": {
+            "top": 890,
+            "bottom": 912,
+            "h": 22
+          },
+          "scroller": {
+            "top": 180,
+            "bottom": 755,
+            "h": 576
+          }
+        },
+        {
+          "id": "bar-stays-in-view-after-scroll",
+          "pass": false,
+          "bar": {
+            "top": 770,
+            "bottom": 792,
+            "h": 22
+          },
+          "scroller": {
+            "top": 180,
+            "bottom": 755,
+            "h": 576
+          }
+        }
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "file": "runs-red/desktop-1280x800/01-first-screen-bar-in-view.png",
+      "label": "The plan and its resize bar are both on the first screen",
+      "bytes": 68262,
+      "sha256": "210e7248aa8d7aea0fc17f318a878273f3487e42fb9fd74e6cdb41486cfe7c55"
+    }
+  ],
+  "finishedAt": "2026-10-24T19:35:39.853Z"
+}

@@ -19,6 +19,13 @@ export function clampSize(value: unknown, bounds: SizeBounds): number {
   return Math.min(bounds.max, Math.max(bounds.min, Math.round(value)));
 }
 
+/** What the bar says when the box is at the end of its range, so a person is not left wondering why it will not go further. */
+export function limitHint(value: number, bounds: SizeBounds, maxLabel: string): string | null {
+  if (value <= bounds.min) return "smallest size";
+  if (value >= bounds.max) return maxLabel;
+  return null;
+}
+
 /** The size a keyboard key asks for, or null when the key does nothing here. Up makes the box smaller, down makes it larger. */
 export function sizeForKey(current: number, key: string, shift: boolean, bounds: SizeBounds): number | null {
   const step = shift ? bounds.bigStep : bounds.step;
