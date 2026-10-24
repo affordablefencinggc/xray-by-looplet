@@ -1,0 +1,94 @@
+{
+  "schema": "xray.r08.viewpoint-snapshot/v1",
+  "baseUrl": "http://127.0.0.1:8080/",
+  "startedAt": "2026-10-24T05:58:44.255Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "browserErrors": []
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "a part is selected in the Model viewer by a real click on the canvas: roof-2d9b3753-c015-4855-a017-e9e31b4d5f33",
+      "file": "runs/desktop-1280x800/01-part-selected-in-model.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 144694,
+      "sha256": "44eddd33ce9e8654ffaf672ffc1b325420299ec1bbced2a538bf6d2782b76a52"
+    },
+    {
+      "kind": "the Render page shows the Snapshot note field; Record camera is disabled because the designed model is not matched to a source drawing",
+      "file": "runs/desktop-1280x800/02-render-page-note-field-record-disabled.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 89662,
+      "sha256": "c1a88ba1f13c4ab8087b1ee49d2ad3b7a080a2083c5b6d9ee9166d2262d49ae8"
+    },
+    {
+      "kind": "a part is selected in the Model viewer by a real click on the canvas: roof-b2921545-7257-4494-8c0f-c5c80cd68632",
+      "file": "runs/tablet-834x1112/01-part-selected-in-model.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 147076,
+      "sha256": "2c6a709d81c25a4d2eacd82e1638c4def7a8511fc352d56173c71427cfd333b8"
+    },
+    {
+      "kind": "the Render page shows the Snapshot note field; Record camera is disabled because the designed model is not matched to a source drawing",
+      "file": "runs/tablet-834x1112/02-render-page-note-field-record-disabled.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 111624,
+      "sha256": "2a7e41d985b9575f5719657c7c5f57d8eacb92ffdebb8e88d9b2f992a059b5fc"
+    }
+  ],
+  "browserErrors": [],
+  "result": "PASS",
+  "source": {
+    "commit": "a9ca9ad81fbecec2fc405d68e750342b69655d38",
+    "subject": "feat(r08): widen the snapshot note field; harness covers what a designed model can reach",
+    "changes": ""
+  },
+  "checks": [
+    {
+      "viewport": "desktop-1280x800",
+      "found": {
+        "selected": "roof-2d9b3753-c015-4855-a017-e9e31b4d5f33",
+        "designed model": "holds no snapshot; selection clears with Clear part selection",
+        "render page": "note field present (300 character limit); Record camera disabled for a designed model"
+      }
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "found": {
+        "selected": "roof-b2921545-7257-4494-8c0f-c5c80cd68632",
+        "designed model": "holds no snapshot; selection clears with Clear part selection",
+        "render page": "note field present (300 character limit); Record camera disabled for a designed model"
+      }
+    }
+  ],
+  "finishedAt": "2026-10-24T05:59:16.963Z"
+}

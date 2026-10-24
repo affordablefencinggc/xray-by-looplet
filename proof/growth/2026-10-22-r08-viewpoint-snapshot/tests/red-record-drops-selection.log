@@ -1,0 +1,16 @@
+Edit: recordModelView stored selection: null.
+Exit 1
+✖ records actual structured camera only for the matching document and SHA (0.8553ms)
+✖ same document and SHA from a copied project never shares a camera or viewer-session key (0.3905ms)
+✖ R-08: a snapshot keeps the selected part and the note typed when it was recorded (0.202ms)
+✔ R-08: a note over the limit and a malformed selection are refused (0.1667ms)
+ℹ pass 6
+ℹ fail 3
+✖ failing tests:
+✖ records actual structured camera only for the matching document and SHA (0.8553ms)
+    selection: null,
+    actual: { schema: 'xray.model-view/v3', projectId: 'project-alpha', documentId: 'plan-a', sourceSha256: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', sceneId: 'caroline', sceneSha256: 'cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc', view: { wireframe: false, roof: true, cutaway: false, explode: false, plan: false, level: 'all' }, capturedAt: '2026-10-24T05:51:36.194Z', selection: null, annotation: '', camera: { projection: 'perspective', position: [Array], target: [Array], up: [Array], zoom: 1, near: 0.05, far: 400, projectionMatrix: [Array] } },
+    expected: { schema: 'xray.model-view/v3', projectId: 'project-alpha', documentId: 'plan-a', sourceSha256: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', sceneId: 'caroline', sceneSha256: 'cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc', view: { wireframe: false, roof: true, cutaway: false, explode: false, plan: false, level: 'all' }, capturedAt: '2026-10-24T05:51:36.194Z', selection: null, annotation: '', camera: { projection: 'perspective', position: [Array], target: [Array], up: [Array], zoom: 1, near: 0.05, far: 400, projectionMatrix: [Array] } },
+✖ same document and SHA from a copied project never shares a camera or viewer-session key (0.3905ms)
+    selection: null,
+    actual: { schema: 'xray.model-view/v3', projectId: 'synthetic-project-a', documentId: 'plan-a', sourceSha256: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', sceneId: 'caroline', sceneSha256: 'cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc', view: { wireframe: false, roof: true, cutaway: false, explode: false, plan: false, level: 'all' }, capturedAt: '2026-10-24T05:51:36.196Z', selection: null, annotation: '', camera: { projection: 'perspective', position: [Array], target: [Array], up: [Array], zoom: 1, near: 0.05, far: 400, projectionMatrix: [Array] } },
