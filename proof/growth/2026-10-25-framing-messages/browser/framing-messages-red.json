@@ -1,0 +1,50 @@
+{
+  "schema": "xray.framing-messages/v1",
+  "baseUrl": "http://127.0.0.1:8080/",
+  "mode": "red",
+  "startedAt": "2026-10-24T15:38:35.690Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "dcce3d56f1ae1bb6ccbc6ab6d9ebbb7e2eef3fab",
+    "srcChanges": ""
+  },
+  "input": "Playwright real mouse clicks; console messages recorded",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "over-limit-plain-words",
+          "pass": false,
+          "alert": "Wall framing could not be generated: Those inputs cannot be used: Too big: expected array to have <=500 items.. The source-linked plan model remains available.Retry"
+        },
+        {
+          "id": "over-limit-no-retry",
+          "pass": false,
+          "retryInAlert": 1,
+          "buttonLabel": "Retry wall framing",
+          "buttonDisabled": false
+        },
+        {
+          "id": "over-limit-plan-model-still-shown",
+          "pass": true
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-red/desktop-1280x800/01-over-the-wall-limit.png",
+          "label": "A sheet with 600 wall runs: plain words, no Retry, the 3D plan model still shown",
+          "width": 1280,
+          "height": 800,
+          "sha256": "5da9218fc4d58a229e65cb335c60df6b109fd4a608b6cd4d5109320afc9c5c1f"
+        }
+      ]
+    }
+  ],
+  "finishedAt": "2026-10-24T15:38:42.720Z"
+}
