@@ -1,0 +1,92 @@
+{
+  "schema": "xray.t05.roof-basis/v1",
+  "baseUrl": "http://127.0.0.1:8081/",
+  "startedAt": "2026-10-24T06:34:05.030Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "browserErrors": []
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "the roof material line states the sloped surface as the quantity, the projected plan area, the pitch and the face count",
+      "file": "runs/desktop-1280x800/01-roof-line-states-both-areas.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 134337,
+      "sha256": "bc32e1ecc89dba9ca00672159ab668d4136e3de87b50b4d55da419039330fb15"
+    },
+    {
+      "kind": "with a flat pitch the sloped and projected areas are equal",
+      "file": "runs/desktop-1280x800/02-flat-roof-areas-equal.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 133948,
+      "sha256": "e5b964205dc16d295c598964e2972b724b3faff94c6607011ee37cf3122dec96"
+    },
+    {
+      "kind": "the roof material line states the sloped surface as the quantity, the projected plan area, the pitch and the face count",
+      "file": "runs/tablet-834x1112/01-roof-line-states-both-areas.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 177867,
+      "sha256": "ec020ff46423a6936d687ecc20d65025a05df0ca210072419a20e8979978fbb5"
+    },
+    {
+      "kind": "with a flat pitch the sloped and projected areas are equal",
+      "file": "runs/tablet-834x1112/02-flat-roof-areas-equal.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 177474,
+      "sha256": "e0970daed0efbdaeef96b021ff60a221397e3272760cf9477ace2abe3d615583"
+    }
+  ],
+  "browserErrors": [],
+  "result": "PASS",
+  "source": {
+    "commit": "3694dc415ef10f9bf55d14ccc2e7f796b8a977b3",
+    "subject": "chore(proof): add T-05 to the pricing row tools",
+    "changes": ""
+  },
+  "checks": [
+    {
+      "viewport": "desktop-1280x800",
+      "found": {
+        "roof line": "sloped 73.938 m2 (quantity), projected 68.31 m2, ratio 1.0824, pitch 22.5 deg",
+        "flat roof": "sloped 68.31 = projected 68.31"
+      }
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "found": {
+        "roof line": "sloped 73.938 m2 (quantity), projected 68.31 m2, ratio 1.0824, pitch 22.5 deg",
+        "flat roof": "sloped 68.31 = projected 68.31"
+      }
+    }
+  ],
+  "finishedAt": "2026-10-24T06:34:33.944Z"
+}

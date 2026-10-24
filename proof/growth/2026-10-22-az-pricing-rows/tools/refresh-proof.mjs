@@ -69,6 +69,7 @@ const SUITES = {
   "tests/free-dimensions-suite.log": ["src/studio/architect/freeDimensions.test.ts"],
   "tests/issue-sign-off-suite.log": ["src/studio/architect/issueSignOff.test.ts"],
   "tests/viewpoint-snapshot-suite.log": ["src/studio/modelViewSnapshot.test.ts", "src/studio/assistant/renderTool.test.ts"],
+  "tests/roof-basis-suite.log": ["src/studio/architect/roofBasis.test.ts", "src/studio/architect/assemblyBreakdown.test.ts"],
   "tests/smoke-screens-suite.log": ["scripts/smoke-screens-lib.test.mjs"],
   "tests/provenance-suite.log": ["src/studio/assistant/provenance.test.ts", "src/studio/assistant/workPacket.test.ts"],
   "tests/secret-boundary-suite.log": ["src/lib/secretBoundary.test.ts", "src/lib/minimaxAi.server.test.ts", "src/lib/assistantAi.server.test.ts", "src/lib/pricingResearch.server.test.ts", "src/lib/architectAi.server.test.ts", "src/lib/materialAi.server.test.ts"],

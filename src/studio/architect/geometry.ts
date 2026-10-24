@@ -287,6 +287,53 @@ export function roofFaces(r: Roof): RoofFace[] {
   }
   return result;
 }
+/**
+ * T-05: a roof's area has two bases and the quantity must say which one it is. The sloped surface follows the
+ * authored pitch of every face and is what covering is ordered by; the projected (plan) area is the same faces
+ * flattened to the horizontal and is what a plan or a footprint measures. They differ by 1/cos(pitch) on a single plane.
+ */
+export type RoofSurface = {
+  slopedAreaM2: number;
+  projectedAreaM2: number;
+  minPitchDeg: number | null;
+  maxPitchDeg: number | null;
+  faceCount: number;
+};
+export function roofSurface(roof: Roof): RoofSurface {
+  let slopedAreaM2 = 0,
+    projectedAreaM2 = 0,
+    minPitchDeg: number | null = null,
+    maxPitchDeg: number | null = null,
+    faceCount = 0;
+  for (const face of roofFaces(roof)) {
+    faceCount += 1;
+    projectedAreaM2 += area(face.points) / 1e6;
+    const pitch = roof.edges[face.edge]?.pitch ?? null;
+    if (pitch !== null) {
+      minPitchDeg = minPitchDeg === null ? pitch : Math.min(minPitchDeg, pitch);
+      maxPitchDeg = maxPitchDeg === null ? pitch : Math.max(maxPitchDeg, pitch);
+    }
+    for (let i = 1; i < face.points.length - 1; i++) {
+      const a = [
+          face.points[i][0] - face.points[0][0],
+          face.points[i][1] - face.points[0][1],
+          face.heights[i] - face.heights[0],
+        ],
+        b = [
+          face.points[i + 1][0] - face.points[0][0],
+          face.points[i + 1][1] - face.points[0][1],
+          face.heights[i + 1] - face.heights[0],
+        ];
+      slopedAreaM2 +=
+        Math.hypot(
+          a[1] * b[2] - a[2] * b[1],
+          a[2] * b[0] - a[0] * b[2],
+          a[0] * b[1] - a[1] * b[0],
+        ) / 2e6;
+    }
+  }
+  return { slopedAreaM2, projectedAreaM2, minPitchDeg, maxPitchDeg, faceCount };
+}
 export function designQuantities(p: ArchitectProject) {
   const solids = wallSolids(p),
     rows = p.walls.flatMap((w) =>
@@ -335,26 +382,7 @@ export function designQuantities(p: ArchitectProject) {
     });
   }
   for (const roof of p.roofs) {
-    let areaM2 = 0;
-    for (const face of roofFaces(roof))
-      for (let i = 1; i < face.points.length - 1; i++) {
-        const a = [
-            face.points[i][0] - face.points[0][0],
-            face.points[i][1] - face.points[0][1],
-            face.heights[i] - face.heights[0],
-          ],
-          b = [
-            face.points[i + 1][0] - face.points[0][0],
-            face.points[i + 1][1] - face.points[0][1],
-            face.heights[i + 1] - face.heights[0],
-          ];
-        areaM2 +=
-          Math.hypot(
-            a[1] * b[2] - a[2] * b[1],
-            a[2] * b[0] - a[0] * b[2],
-            a[0] * b[1] - a[1] * b[0],
-          ) / 2e6;
-      }
+    const areaM2 = roofSurface(roof).slopedAreaM2;
     rows.push({
       id: roof.id,
       wallId: roof.id,
