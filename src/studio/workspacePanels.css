@@ -1575,3 +1575,9 @@
 .visual-panel-resizer::after { content: ""; position: absolute; top: 12px; bottom: 12px; left: 3px; width: 2px; background: var(--color-muted); opacity: .5; }
 .visual-panel-resizer:hover::after, .visual-panel-resizer:focus-visible::after { opacity: 1; }
 .visual-panel-resizer:focus-visible { outline: 2px solid var(--color-ink); outline-offset: -2px; }
+
+/* Where the measure column scrolls itself it has 12 px of padding, and a sticky row sticks inside that padding, leaving a strip of cut-off buttons showing above it.
+   Stick 12 px higher and give the row 12 px more top padding, so it covers the strip. */
+@media (min-width: 941px) {
+  .workspace-rails .measure-main-column .measure-tools { top: -12px; padding-top: 18px; }
+}
