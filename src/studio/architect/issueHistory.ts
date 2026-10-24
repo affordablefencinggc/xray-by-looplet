@@ -73,6 +73,8 @@ export const issueRecordSchema = z
     projectName: z.string().min(1).max(200),
     projectAddress: z.string().max(500).optional(),
     status: z.enum(["current", "superseded"]).default("current"),
+    // Q-10: the declared checker and limitations, frozen with the issue. Typed by the person; not an authenticated identity.
+    signOff: z.object({ checker: z.string().min(1).max(120), limitations: z.string().min(1).max(500), signedAt: z.string().min(1) }).strict().optional(),
     supersededAt: z.string().optional(),
     supersededById: z.string().optional(),
     supersededByRevision: z.string().optional(),
@@ -182,6 +184,7 @@ export function recordDrawingIssue(
     projectName: review.projectName,
     projectAddress: project.address,
     status: "current",
+    ...(review.signOff ? { signOff: { ...review.signOff, signedAt: issuedTimestamp } } : {}),
     sheets: newSheets,
     snapshot,
   };

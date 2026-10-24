@@ -23,6 +23,10 @@ export async function exportIssuedDrawingPdf(issue: IssueRecord, sheetId: string
     const replacement = `Superseded by Rev ${sheet.supersededByRevision ?? "unknown"} on ${sheet.supersededAt?.slice(0, 10) ?? "date not recorded"}`;
     page.drawText(fitTextMeasured(replacement, 7, page.getWidth() - 24 * mm, (text, size) => font.widthOfTextAtSize(text, size)).text, { x: 12 * mm, y: 4 * mm, size: 7, font, color: rgb(.65, .12, .12) });
   }
+  const signOff = issue.signOff
+    ? `Checked by ${issue.signOff.checker} (typed, not verified) | Limits: ${issue.signOff.limitations}`
+    : "No professional sign-off recorded for this issue";
+  page.drawText(fitTextMeasured(signOff, 6.5, page.getWidth() - 24 * mm, (text, size) => font.widthOfTextAtSize(text, size)).text, { x: 12 * mm, y: 8 * mm, size: 6.5, font, color: rgb(.2, .25, .3) });
   document.setTitle(`${model.name} / ${sheet.number} / Rev ${issue.designRevision} / ${status}`);
   document.setSubject(`Recreated from saved issue ${issue.id}; issued ${issue.issuedAt}; sheet ${sheet.sheetId}; layout SHA-256 ${sheet.layoutHash}. ${status}. Design review required.`);
   const safe = (value: string) => value.replace(/[^a-zA-Z0-9._-]+/g, "-").slice(0, 80);

@@ -302,6 +302,11 @@ export async function exportIssueSetPdf(
       color: rgb(0.16, 0.19, 0.21),
     });
   });
+  // Q-10: the declared checker and limitations travel with the issue. A name is typed, not verified, and the page says so.
+  const signOffText = review.signOff
+    ? `CHECKED BY: ${review.signOff.checker} (name typed by the issuer; not an authenticated identity). DECLARED LIMITATIONS: ${review.signOff.limitations}`
+    : "NO PROFESSIONAL SIGN-OFF RECORDED FOR THIS ISSUE. No checker or limitations were declared.";
+  page.drawText(signOffText, { x: 35, y: 34, size: 7, font, color: rgb(0.16, 0.19, 0.21), maxWidth: 525, lineHeight: 9 });
   out.setTitle(`${register.project} / ${register.purpose}`);
   out.setSubject(
     `Drawing issue, design revision ${register.designRevision}. Requires design review.`,

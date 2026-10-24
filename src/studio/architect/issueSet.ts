@@ -26,6 +26,24 @@ export type IssueSheet = {
   viewports: number;
 };
 
+/**
+ * Q-10: who checked the issue and what that check does not cover. The name is typed by the person; there are no accounts, so it is a
+ * declaration and not an authenticated identity, and every place it is shown says so.
+ */
+export type IssueSignOff = { checker: string; limitations: string };
+export const SIGN_OFF_CHECKER_MAX = 120;
+export const SIGN_OFF_LIMITATIONS_MAX = 500;
+/** Both blank means no sign-off. One without the other is refused: a name without limits, or limits without a name, would mislead. */
+export function normaliseSignOff(checker: string, limitations: string): IssueSignOff | null {
+  const c = checker.trim().replace(/\s+/g, " "), l = limitations.trim().replace(/\s+/g, " ");
+  if (!c && !l) return null;
+  if (!c) throw Error("Name who checked this issue, or clear the declared limitations.");
+  if (!l) throw Error("State what this check does not cover, or clear the checker name.");
+  if (c.length > SIGN_OFF_CHECKER_MAX) throw Error(`Keep the checker name within ${SIGN_OFF_CHECKER_MAX} characters.`);
+  if (l.length > SIGN_OFF_LIMITATIONS_MAX) throw Error(`Keep the declared limitations within ${SIGN_OFF_LIMITATIONS_MAX} characters.`);
+  return { checker: c, limitations: l };
+}
+
 export type IssueSetReview = {
   /** Sheets in the exact order they will print. */
   sheets: IssueSheet[];
@@ -36,6 +54,8 @@ export type IssueSetReview = {
   designRevision: string;
   modelRevision: number;
   projectName: string;
+  /** Declared checker and limitations, or null when the issue is not signed off. */
+  signOff?: IssueSignOff | null;
 };
 
 export const ISSUE_PURPOSE_MAX = 80;
@@ -69,7 +89,7 @@ export function reviewIssueSet(
   p: ArchitectProject,
   selection: string[],
   purpose: string,
-  options: { explicitOrder?: boolean } = {},
+  options: { explicitOrder?: boolean; signOff?: { checker: string; limitations: string } } = {},
 ): IssueSetReview {
   const available = issuableSheets(p);
   const byId = new Map(available.map((sheet) => [sheet.id, sheet]));
@@ -101,6 +121,7 @@ export function reviewIssueSet(
     designRevision: p.designRevision,
     modelRevision: p.revision,
     projectName: p.name,
+    signOff: normaliseSignOff(options.signOff?.checker ?? "", options.signOff?.limitations ?? ""),
   };
 }
 

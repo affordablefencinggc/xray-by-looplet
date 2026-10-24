@@ -146,6 +146,9 @@ export function ArchitectSheets({
     [issueSelection, setIssueSelection] = useProjectScopedState<string[]>(p.id, () => []),
     [issuePurpose, setIssuePurpose] = useProjectScopedState(p.id, () => "For construction"),
     [issueReview, setIssueReview] = useProjectScopedState<IssueSetReview | null>(p.id, () => null),
+    // Q-10: declared checker and limitations for the issue being prepared.
+    [signChecker, setSignChecker] = useProjectScopedState(p.id, () => ""),
+    [signLimits, setSignLimits] = useProjectScopedState(p.id, () => ""),
     // D-09: issue history and supersession inspection
     [selectedHistoricalIssueId, setSelectedHistoricalIssueId] = useProjectScopedState<string | null>(p.id, () => null),
     [inspectingIssueId, setInspectingIssueId] = useProjectScopedState<string | null>(p.id, () => null),
@@ -376,6 +379,15 @@ export function ArchitectSheets({
               onChange={event => { setIssuePurpose(event.target.value); setIssueReview(null); }}
             />
           </label>
+          <label>
+            Checked by (optional)
+            <input aria-label="Checked by" value={signChecker} maxLength={120} placeholder="Name of the person who checked this issue" onChange={event => { setSignChecker(event.target.value); setIssueReview(null); }} />
+          </label>
+          <label>
+            Declared limitations (needed with a name)
+            <textarea aria-label="Declared limitations" value={signLimits} maxLength={500} rows={2} placeholder="What this check does not cover, for example: geometry only; not structural, not code compliance" onChange={event => { setSignLimits(event.target.value); setIssueReview(null); }} />
+          </label>
+          <p className="arch-note">The checker name is typed here, not verified: X-Ray has no accounts yet. It is recorded with the issue and printed on the issue register and on each recreated issued sheet.</p>
           <div className="arch-sheet-actions">
             <button
               type="button"
@@ -383,7 +395,7 @@ export function ArchitectSheets({
               onClick={() => {
                 setNotice(""); setFailure("");
                 try {
-                  setIssueReview(reviewIssueSet(p, issueSelection, issuePurpose));
+                  setIssueReview(reviewIssueSet(p, issueSelection, issuePurpose, { signOff: { checker: signChecker, limitations: signLimits } }));
                 } catch (error) {
                   const message = error instanceof Error ? error.message : String(error);
                   setIssueReview(null); setFailure(message); onError(message);
@@ -400,6 +412,7 @@ export function ArchitectSheets({
                 Purpose: {issueReview.purpose}. Design revision {issueReview.designRevision}, model
                 revision {issueReview.modelRevision}. Sheets print in this order:
               </p>
+              <p data-sign-off={issueReview.signOff ? "declared" : "none"}>{issueReview.signOff ? `Checked by ${issueReview.signOff.checker} (typed, not verified). Declared limitations: ${issueReview.signOff.limitations}` : "No professional sign-off will be recorded: no checker or limitations were declared."}</p>
               <ol>
                 {issueReview.sheets.map(sheet => (
                   <li key={sheet.sheetId}>
@@ -489,6 +502,7 @@ export function ArchitectSheets({
                         {isSuperseded ? "SUPERSEDED" : isPartial ? "PARTIALLY SUPERSEDED" : "CURRENT"}
                       </span>
                     </div>
+                    <p className="arch-issue-signoff" data-sign-off={issue.signOff ? "declared" : "none"}>{issue.signOff ? `Checked by ${issue.signOff.checker} (typed, not verified) on ${issue.signOff.signedAt.slice(0, 10)}. Declared limitations: ${issue.signOff.limitations}` : "No professional sign-off recorded for this issue."}</p>
                     {isSuperseded && (
                       <p className="arch-superseded-notice" role="alert">
                         Superseded by Rev {issue.supersededByRevision ?? "later"} on {issue.supersededAt ? issue.supersededAt.slice(0, 10) : "later"}.
