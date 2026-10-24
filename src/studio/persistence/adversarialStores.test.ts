@@ -14,6 +14,7 @@ import { DEFAULT_APPEARANCE, PROJECT_APPEARANCE_SCHEMA, VISUAL_PRESETS, loadAppe
 import { loadFramingDefaults, projectFramingDefaultsStorageKey, researchedFramingDefaults, saveFramingDefaults } from "../framingDefaults.ts";
 import { createCandidateFencingRecipeSet } from "../fencingRecipes.ts";
 import { fencingRecipeStorageKey, loadFencingRecipeSet, saveFencingRecipeSet } from "../fencingRecipePersistence.ts";
+import { readSheetReferences, saveSheetReferences, sheetReferencesKey } from "../architect/sheetReferenceRules.ts";
 import { exportLogKey, readExportLog, recordExport } from "../exportLog.ts";
 import { createTrial, restoreTrial, saveTrial, trialKey } from "../construction/connectionTrial.ts";
 import { persistReferencePriceSheet, readReferencePriceSheet, referencePriceSheetKey } from "../pricing/referencePriceSheet.ts";
@@ -139,6 +140,15 @@ const adapters: Adapter[] = [
       save: (storage, _s) => { const key = migrationAuditKey(ID), before = storage.getItem(key); try { beginMigrationAudit(storage, input(ID, "next")); } catch { return false; } return storage.getItem(key) !== before; },
       refusesWhenBlocked: true, staleApplies: false } satisfies Adapter;
   })(),
+  (() => {
+    const ref = (label: string) => ({ id: "r-" + label, label, fromSheetId: "a", toSheetId: "b", toIssueId: null, createdAt: "2026-10-24T00:00:00.000Z" });
+    const doc = (projectId: string, label: string) => JSON.stringify({ projectId, references: [ref(label)] });
+    let held: ReturnType<typeof readSheetReferences>;
+    return { name: "sheet references", key: sheetReferencesKey(ID), valid: () => doc(ID, "one"), otherWriter: () => doc(ID, "two"), otherProject: () => doc(OTHER, "one"),
+      load: storage => { held = readSheetReferences(storage, ID); return { blocked: held.blocked, raw: held.raw }; },
+      save: (storage, _s) => { const key = sheetReferencesKey(ID), before = storage.getItem(key); const next = saveSheetReferences(storage, held, [...held.value, ref("added")]); return !next.blocked && next.error === null && storage.getItem(key) !== before; },
+      refusesWhenBlocked: true } satisfies Adapter;
+  })(),
 ];
 
 const hostile: Array<[string, string]> = [
@@ -234,7 +244,7 @@ test("every persisted data store has an adversarial adapter: a new key family fa
   const families = new Set<string>();
   for (const path of sources) for (const m of readFileSync(path, "utf8").matchAll(/["'`](xray:[a-z0-9-]+)/g)) families.add(m[1]);
   const covered = new Set(["xray:architect", "xray:project-materials", "xray:source-takeoff", "xray:price-books", "xray:component-inventory", "xray:fencing-job", "xray:projects",
-    "xray:reference-price-sheet", "xray:connection-trial", "xray:bom-state", "xray:migration-audit", "xray:project-workspace-settings", "xray:building-appearance", "xray:framing-defaults", "xray:fencing-recipe-state", "xray:export-log"]);
+    "xray:reference-price-sheet", "xray:connection-trial", "xray:bom-state", "xray:migration-audit", "xray:project-workspace-settings", "xray:building-appearance", "xray:framing-defaults", "xray:fencing-recipe-state", "xray:export-log", "xray:sheet-references"]);
   // Layout, preference, event and marker keys: losing or corrupting one costs a panel position, not work.
   const notDataStores = new Set([
     "xray:rail-layout", "xray:expand-top-row", "xray:monkey-tab", "xray:monkey", "xray:visual-settings-width", "xray:editing-workspace", "xray:draftsman-dock", "xray:assistant-rail",

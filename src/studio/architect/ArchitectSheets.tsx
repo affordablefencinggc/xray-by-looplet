@@ -21,6 +21,7 @@ import { compareDrawingRevisions, type RevisionDeltaReport } from "./revisionDel
 import { issuedDrawing } from "./issuedDrawing";
 import { exportIssuedDrawingPdf } from "./issuedDrawingPdf";
 import { logExport } from "../exportLogBrowser";
+import { SheetReferences } from "./SheetReferences";
 
 type ArchitectSheetsScope = { projectId: string; revision: number; generation: number };
 type ProjectScoped<T> = { projectId: string; value: T };
@@ -307,6 +308,10 @@ export function ArchitectSheets({
           <button disabled={busy || Boolean(historical.error)} title="The same vector PDF as the Export vector PDF button above the paper preview" onClick={exportPdf}>{busy ? "Preparing vectors…" : "Export sheet as PDF"}</button>
           <span>{live.length} active · {archived.length} archived · {set.sheets.length}/200 sheets</span>
         </div>
+        <SheetReferences project={p} onOpen={(toSheetId, toIssueId) => {
+          if (toIssueId) { setInspectingIssueId(toIssueId); setHistoricalSheetId(toSheetId); setNotice("Opened the referenced issued revision."); }
+          else { setInspectingIssueId(null); setHistoricalSheetId(null); change({ type: "select", sheetId: toSheetId }, "Opened the referenced sheet."); }
+        }} />
         {notice && <p role="status">{notice}</p>}
         {failure && <p className="arch-sheet-review" role="alert">{failure}</p>}
         {review && <div className="arch-sheet-review" role="region" aria-label="Review drawing sheet archive">
