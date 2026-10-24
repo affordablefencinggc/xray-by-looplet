@@ -48,3 +48,9 @@
   min-height: 44px;
 }
 .studio-header .account-button { display: inline-flex; }
+
+/* On a narrow window the centred hint left the tab row too little room, so the last sub-tab was cut off ('Evidence & expor'). The tabs take the room they need and the hint takes what is left. */
+@media (max-width: 940px) {
+  .workflow-context { grid-template-columns: minmax(0, max-content) minmax(0, 1fr); }
+  .workflow-context-hint { grid-column: 2; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
