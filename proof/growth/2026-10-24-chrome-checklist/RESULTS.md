@@ -361,3 +361,21 @@ Desktop 1280x800 and tablet 834x1112, fresh Chrome profile, real mouse drags, ke
 Anything worse than before the layout change: (1) desktop default hides the plan bar below the fold; (2) at the floor the plan is a thumbnail, and nothing explains the 240 px minimum; (3) the archive preview is clipped inside the list box on tablet. Better than before: the tablet bar is on screen at default, the 2400 px blank box is gone, and the sheet register is one tap away.
 
 Captures: screens/limits-1-default-<size>.png, limits-2-end-<size>.png, limits-3-floor-<size>.png, limits-4-sheet-controls-<size>.png, limits-5-renamed-<size>.png, limits-6-archive-preview-<size>.png, limits-7-added-desktop.png.
+
+## Re-walk 12: sticky resize bar, bar hints, archive review, adding a second file (commit f26eed78, existing dev server on port 8080, evidence only)
+
+Desktop 1280x800 and tablet 834x1112, fresh Chrome profile, 13-sheet synthetic PDF, real mouse wheel, keys, clicks and file choosers.
+
+| Check | Desktop | Tablet | What I saw |
+|---|---|---|---|
+| Plan bar on the first screen at the default size | PASS | PASS | Desktop: bar at y 733 to 755 in the 800 px window, just above the Diagnostics strip (it was at y 890, off screen, in re-walk 11); the hint "Drag to resize" is visible under the plan. Tablet: bar at y 886 to 918 in 1112 px. |
+| After a scroll | PASS | PASS | A 350 px scroll over the plan moves the bar up with the plan (desktop y 536, tablet y 536) and it stays on screen; after a very long scroll (2850 px) it leaves the desktop screen (y -139, normal: the plan has scrolled away) and is still on screen on tablet (y 135). So it stays in view for small scrolls rather than being pinned for good. |
+| Home and End hints | PASS | PASS | Home (240): the bar reads "Drag to resize - smallest size". End (776 desktop, 653 tablet): "Drag to resize - largest the plan can use". Double-click returns to 640 and the plain "Drag to resize". |
+| Archive Sheet 3, review on screen | PASS | PASS | Sheet controls, then Archive Sheet 3: the review (heading, "This removes original page 3 from active sheet navigation...", six retained counts, "Estimates and evidence totals are unchanged") fits on screen and Confirm archive and Cancel are both fully visible (desktop y 694 to 738, tablet y 1006 to 1050, above the footer at 1067). It is no longer clipped inside a list box. |
+| Cancel and Confirm | PASS | PASS | Cancel leaves Active (13); Archive Sheet 3 then Confirm archive gives Active (12) Archived (1). |
+| Add the 2-page second PDF via Open plans | PASS | PASS via Ctrl+K only | Desktop: Open plans (left list, y 211) opens a file chooser; after adding, the register shows Active (2) and the Source drawing selector lists synthetic-heavy-13-page.pdf and Synthetic-D01-Second-File.pdf. Tablet: there is no Open plans or Open drawing button on the page once a drawing is open (the left sheet list with that button is not shown); Ctrl+K then clicking "Open a drawing" opens the chooser, and after adding, Active (2) and both files are listed in Source drawing. |
+| First file's sheets still selectable | PASS | not checked | Desktop: choosing synthetic-heavy-13-page.pdf in Source drawing again shows Active (12) Archived (1) (13 sheets in all, one archived earlier) and the left list reads PROJECT SHEETS 12. Tablet: both files are listed, but I did not switch back. |
+
+Anything worse than before: on tablet there is no on-screen way to add a second drawing once one is open, only Ctrl+K (not discoverable). Nothing else is worse; the three re-walk 11 problems are fixed.
+
+Captures: screens/sticky-1-first-screen-<size>.png, sticky-2-after-scroll-<size>.png, sticky-2b-far-scroll-<size>.png, sticky-3-home-<size>.png, sticky-4-end-<size>.png, archive-1-review-<size>.png, archive-2-after-confirm-<size>.png, add-0-open-plans-<size>.png, add-1-second-file-<size>.png, add-2-first-file-again-desktop.png, add-3-tablet-via-palette.png.
