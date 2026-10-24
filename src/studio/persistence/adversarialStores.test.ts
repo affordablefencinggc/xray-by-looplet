@@ -255,6 +255,8 @@ test("every persisted data store has an adversarial adapter: a new key family fa
     "xray:project-library-changed", "xray:price-books-changed", "xray:open-canvas", "xray:close-settings", "xray:qs-highlight-entity", "xray:project-initialization",
     // A Web Locks name that serialises project switches, not stored data.
     "xray:project-lifecycle", "xray:export-logged",
+    // Whether the Getting started card was hidden on this browser: losing it costs one click.
+    "xray:onboarding-dismissed",
   ]);
   // Data stores NOT yet under this suite: the honest gap. Each leaves this list by getting an adapter.
   // scale-recovery and project-shelf left this list when adversarialScaleShelf.test.ts covered them; the list is empty and a store that cannot yet be covered goes here by name.
