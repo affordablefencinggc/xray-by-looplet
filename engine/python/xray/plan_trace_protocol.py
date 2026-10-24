@@ -41,6 +41,12 @@ class ProtocolError(ValueError):
     """Invalid or unsupported request; no scene was produced."""
 
 
+class NeedsScaleError(ProtocolError):
+    """No page has a scale the engine verified or the person locked. Expected for a drawing nobody has scaled yet, not a fault."""
+
+    code = "needs-scale"
+
+
 @contextmanager
 def _workspace():
     """Use a server-owned temp folder when provided, otherwise clean our own."""
@@ -274,7 +280,7 @@ def trace_request(raw: object, *, engine_runner=None) -> dict:
             scales.setdefault(locked_page, locked)
         if requested_page is not None:
             if requested_page not in scales:
-                raise ProtocolError(f"Page {requested_page} has no verified drawing scale; the 3D model was not guessed.")
+                raise NeedsScaleError(f"Page {requested_page} has no verified drawing scale; the 3D model was not guessed.")
             texts = _page_text(pdf_path)
             candidates = [requested_page]
             mode = "selected"
@@ -285,7 +291,7 @@ def trace_request(raw: object, *, engine_runner=None) -> dict:
                 key=lambda page: (-_text_score(texts.get(page, "")), page),
             )[:MAX_AUTO_CANDIDATES]
             if not candidates:
-                raise ProtocolError("No page has a verified drawing scale, so a measured 3D plan cannot be produced yet.")
+                raise NeedsScaleError("No page has a verified drawing scale, so a measured 3D plan cannot be produced yet.")
             mode = "automatic"
 
         roof_spec = _roof_spec(texts, pdf_path)
@@ -334,6 +340,9 @@ def main() -> int:
         response = trace_request(request)
         sys.stdout.write(json.dumps(response, separators=(",", ":"), allow_nan=False))
         return 0
+    except NeedsScaleError as error:
+        sys.stdout.write(json.dumps({"error": str(error)[:1000], "code": error.code}, separators=(",", ":")))
+        return 1
     except (ProtocolError, PlanTraceError, json.JSONDecodeError) as error:
         sys.stdout.write(json.dumps({"error": str(error)[:1000]}, separators=(",", ":")))
         return 1

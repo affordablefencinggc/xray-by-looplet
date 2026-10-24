@@ -43,6 +43,9 @@ const outputSchema = z
   })
   .strict();
 
+/** The drawing has no scale the engine verified and none was locked in Takeoff. Expected, not a fault, so it is an ordinary answer. */
+export type PlanTraceNeedsScale = { schema: "xray.plan-trace-needs-scale/v1"; message: string };
+
 export type PlanTraceResult = {
   schema: "xray.plan-trace-result/v1";
   selection: z.infer<typeof outputSchema>["selection"];
@@ -87,7 +90,10 @@ export function planTraceAccess(
 }
 
 let busy = false;
-export async function runPlanTrace(raw: unknown, signal?: AbortSignal): Promise<PlanTraceResult> {
+export async function runPlanTrace(
+  raw: unknown,
+  signal?: AbortSignal,
+): Promise<PlanTraceResult | PlanTraceNeedsScale> {
   const parsed = requestSchema.safeParse(raw);
   if (!parsed.success) throw new AssistantServiceError("Invalid plan trace request.", 400);
   if (busy)
@@ -105,7 +111,7 @@ export async function runPlanTrace(raw: unknown, signal?: AbortSignal): Promise<
     const { tmpdir } = await import("node:os");
     const { resolve, delimiter, join } = await import("node:path");
     workDir = await mkdtemp(join(tmpdir(), "xray-plan-trace-"));
-    return await new Promise<PlanTraceResult>((resolveResult, rejectResult) => {
+    return await new Promise<PlanTraceResult | PlanTraceNeedsScale>((resolveResult, rejectResult) => {
       const child: ChildProcessWithoutNullStreams = spawn(
         process.env.XRAY_PYTHON_EXECUTABLE || "python",
         ["-B", "-m", "xray.plan_trace_protocol"],
@@ -127,7 +133,7 @@ export async function runPlanTrace(raw: unknown, signal?: AbortSignal): Promise<
       const chunks: Buffer[] = [];
       let bytes = 0,
         finished = false;
-      const finish = (error?: Error, value?: PlanTraceResult) => {
+      const finish = (error?: Error, value?: PlanTraceResult | PlanTraceNeedsScale) => {
         if (finished) return;
         finished = true;
         clearTimeout(timer);
@@ -180,6 +186,10 @@ export async function runPlanTrace(raw: unknown, signal?: AbortSignal): Promise<
           if (finished) return;
           try {
             const rawResult = JSON.parse(Buffer.concat(chunks).toString("utf8"));
+            if (rawResult.code === "needs-scale" && typeof rawResult.error === "string") {
+              finish(undefined, { schema: "xray.plan-trace-needs-scale/v1", message: rawResult.error.slice(0, 500) });
+              return;
+            }
             if (code !== 0 || rawResult.error)
               throw new AssistantServiceError(
                 typeof rawResult.error === "string"

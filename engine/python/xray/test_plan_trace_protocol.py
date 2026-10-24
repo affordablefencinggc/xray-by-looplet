@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from xray.plan_trace_protocol import ProtocolError, _decode_request, _roof_spec, trace_request
+from xray.plan_trace_protocol import NeedsScaleError, ProtocolError, _decode_request, _roof_spec, main, trace_request
 
 
 PDF = b"%PDF-protocol-test"
@@ -158,6 +158,38 @@ class LockedScaleTests(unittest.TestCase):
                     "8", [{"page": 3}]):
             with self.assertRaises(ProtocolError, msg=repr(bad)):
                 _decode_request(request(scales=bad))
+
+
+class NeedsScaleAnswerTests(unittest.TestCase):
+    """A drawing nobody has scaled is an expected state: the tracer says so with a code, so the server can answer without an HTTP error."""
+
+    UNVERIFIED = {"document": {"sha256": DIGEST, "pages": [{"n": 1, "scale": {"verified": False, "mmPerPt": 1, "value": "?"}}]}}
+
+    def test_no_scale_anywhere_raises_the_needs_scale_error_for_both_refusals(self):
+        with patch("xray.plan_trace_protocol.extract_pdf", return_value={"pages": []}),              patch("xray.plan_trace_protocol._page_text", return_value={1: "plan"}):
+            with self.assertRaises(NeedsScaleError):
+                trace_request(request(), engine_runner=lambda path: self.UNVERIFIED)
+            with self.assertRaises(NeedsScaleError):
+                trace_request(request(page=1), engine_runner=lambda path: self.UNVERIFIED)
+
+    def test_the_command_line_marks_only_that_refusal_with_a_code(self):
+        import io, json, sys
+        from unittest.mock import MagicMock
+
+        def run(error):
+            stdin = MagicMock()
+            stdin.buffer.read.return_value = b"{}"
+            out = io.StringIO()
+            with patch.object(sys, "stdin", stdin), patch.object(sys, "stdout", out),                  patch("xray.plan_trace_protocol.trace_request", side_effect=error):
+                code = main()
+            return code, json.loads(out.getvalue())
+
+        code, payload = run(NeedsScaleError("No page has a verified drawing scale."))
+        self.assertEqual(code, 1)
+        self.assertEqual(payload["code"], "needs-scale")
+        code, payload = run(ProtocolError("Unsupported PDF data; no model was generated."))
+        self.assertEqual(code, 1)
+        self.assertNotIn("code", payload)
 
 
 if __name__ == "__main__":

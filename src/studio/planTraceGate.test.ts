@@ -1,17 +1,15 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { SCALE_NEEDED_MESSAGE, lockedTraceScales, planTraceScaleBasis } from "./planTraceGate.ts";
+import { SCALE_NEEDED_MESSAGE, lockedTraceScales, noModelStatusLine } from "./planTraceGate.ts";
 
-describe("plan trace gate", () => {
-  it("does not ask the tracer until a scale is locked or a printed scale is detected, and says what to do", () => {
-    assert.deepEqual(planTraceScaleBasis([]), { ready: false, message: SCALE_NEEDED_MESSAGE });
-    assert.deepEqual(planTraceScaleBasis([{ locked: false, candidates: [] }, { locked: false }]), { ready: false, message: SCALE_NEEDED_MESSAGE });
+describe("what the viewer says when there is no model", () => {
+  it("only advises locking a scale when the tracer said it needs one", () => {
+    assert.equal(noModelStatusLine(SCALE_NEEDED_MESSAGE), "No automatic 3D plan model is available yet.");
     assert.match(SCALE_NEEDED_MESSAGE, /Lock scale/);
-  });
-
-  it("asks once any sheet has a locked scale or a detected candidate", () => {
-    assert.deepEqual(planTraceScaleBasis([{ locked: true }]), { ready: true, message: null });
-    assert.deepEqual(planTraceScaleBasis([{ locked: false, candidates: [] }, { locked: false, candidates: [{}] }]), { ready: true, message: null });
+    const other = noModelStatusLine("No calibrated plan sheet produced traceable wall geometry.");
+    assert.doesNotMatch(other, /lock/i);
+    assert.match(other, /reason is shown below/);
+    assert.doesNotMatch(noModelStatusLine(null), /lock/i);
   });
 });
 
