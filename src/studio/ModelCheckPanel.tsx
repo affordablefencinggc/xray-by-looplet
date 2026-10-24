@@ -1,3 +1,4 @@
+import "./modelCheck.css";
 import { useEffect, useState } from "react";
 import { useStudio } from "./store";
 import { loadArchitect } from "./architect/persistence";
