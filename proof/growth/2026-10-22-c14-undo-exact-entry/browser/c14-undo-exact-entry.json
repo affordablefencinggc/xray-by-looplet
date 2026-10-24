@@ -1,0 +1,55 @@
+{
+  "schema": "xray.c14.undo-exact-entry/v1",
+  "baseUrl": "http://127.0.0.1:8081/",
+  "startedAt": "2026-10-24T10:53:38.563Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "browserErrors": []
+    }
+  ],
+  "screenshots": [],
+  "browserErrors": [],
+  "result": "PASS",
+  "source": {
+    "commit": "34f449b4bf935d3672c36e3b13b773cfe5048117",
+    "subject": "Merge feature/refresh-countdown",
+    "changes": ""
+  },
+  "checks": [
+    {
+      "viewport": "desktop-1280x800",
+      "found": {
+        "drawn": "2 walls, Wall tool active",
+        "undo from exact entry": "walls 2 -> 1",
+        "typed text": "Ctrl+Z left the design alone (field value now '')",
+        "undo then redo": "walls 1 -> 0 -> 1"
+      }
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "found": {
+        "drawn": "2 walls, Wall tool active",
+        "undo from exact entry": "walls 2 -> 1",
+        "typed text": "Ctrl+Z left the design alone (field value now '')",
+        "undo then redo": "walls 1 -> 0 -> 1"
+      }
+    }
+  ],
+  "finishedAt": "2026-10-24T10:54:08.101Z"
+}

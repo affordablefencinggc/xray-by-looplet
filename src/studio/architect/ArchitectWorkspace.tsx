@@ -1,4 +1,5 @@
 import { useDesignConfirmation } from "./useDesignConfirmation";
+import { historyKeyAllowed } from "./historyKeys.ts";
 import { SyncDesignMaterials } from "./SyncDesignMaterials";
 import { prepareArchitectEdits, prepareArchitectElements, registerArchitectController } from "../assistant/architectBridge.ts";
 import { ArchitectAi } from "./ArchitectAi";
@@ -682,7 +683,12 @@ export function ArchitectWorkspace() {
       tabIndex={-1}
       onKeyDown={(e) => {
         e.stopPropagation();
-        if ((e.target as HTMLElement).matches("input,textarea,select")) return;
+        const target = e.target as HTMLInputElement;
+        const historyKey = (e.ctrlKey || e.metaKey) && ["z", "y"].includes(e.key.toLowerCase());
+        const allowed = historyKey
+          ? historyKeyAllowed({ isTextField: target.matches("input,textarea,select"), label: target.getAttribute("aria-label"), value: target.value ?? "" })
+          : !target.matches("input,textarea,select");
+        if (!allowed) return;
         if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") {
           e.preventDefault();
           historyStep(!e.shiftKey);
