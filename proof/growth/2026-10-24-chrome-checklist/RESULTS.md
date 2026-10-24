@@ -299,3 +299,14 @@ Desktop 1280x800 and tablet 834x1112, fresh Chrome profile per run, real clicks 
 A three-sheet case was not constructed: the synthetic T-03 three-sheet set has no scale the engine can read (its scale is set by locking in Takeoff), so it cannot show automatic discovery; the cover-then-plan fixture covers the cover-sheet case.
 
 The read-only diagnosis of the repeated HTTP 422 from POST /api/wall-framing is in wall-framing-422.md in this folder.
+
+## Re-walk 8: wall framing after the KeyError fix, and the sheet 16 message (commit f559910a, existing dev server on port 8080, evidence only)
+
+Desktop 1280x800 (sheet 16 also at tablet 834x1112), fresh Chrome profile per run, real clicks, requests counted in the browser. The 24-page plan is not a synthetic fixture: nothing from it is committed, results are in words and numbers (details in wall-framing-422.md, addendum).
+
+| Check | Result | What I saw |
+|---|---|---|
+| Source page 6, wall framing | PASS | 56 framing requests, 0 KeyError (was 8 of 64); the 6 remaining 422s are designed junction refusals; "Framing - 2373 parts" (was 2342). |
+| Source page 9, wall framing | PASS | 100 requests, 0 KeyError; 12 designed 422s (6 opening does not fit, 6 junction); "Framing - 1939 parts" (was 1921). |
+| Walls with openings keep their openings | NOT DIRECTLY CONFIRMED | Part counts rose at both pages, which fits the openings being kept, but the viewer never shows the framing warnings (FramingOutcome.notes is not rendered), so I could not see the warning go away. |
+| Sheet 16 (722 wall runs) at desktop and tablet | FAIL (message unreadable) | No framing request is sent; the alert reads "Wall framing could not be generated: Those inputs cannot be used: Too big: expected array to have <=500 items.. The source-linked plan model remains available." with a Retry button that cannot help. Raw schema wording, no mention of walls or the limit, doubled full stop. The 3D plan model shows. |

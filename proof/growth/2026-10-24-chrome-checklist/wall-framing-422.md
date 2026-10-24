@@ -68,3 +68,24 @@ lintel studs. I did not check the exact wording or count of the warnings in the 
   If the crash can still happen it should say so in plain words, not "KeyError".
 - A designed refusal logged as a console error: the junction and opening-fit cases. Optional tidy-up: have the server return the refusal as a
   typed 200 answer (as the plan trace now does for "needs a scale") so the console stays clean.
+
+## Addendum 2026-10-25: after the KeyError fix (f559910a)
+
+Re-walked on the running dev server at f559910a, desktop 1280x800, same 24-page plan (local only, nothing committed); counts from the browser's own requests.
+
+| Run | /api/wall-framing requests | 200 | 422 by text | KeyError | Framing line on screen |
+|---|---|---|---|---|---|
+| Source page 6, Regenerate | 56 | 50 | 6 x "Wall N: A junction at X m falls on the studs of Opening N; move one of them." | 0 (was 8 of 64) | "Framing - 2373 parts" (was 2342) |
+| Source page 9, Regenerate | 100 | 88 | 6 x "Wall N: Opening N: it needs X mm of jack and king studs each side, which does not fit inside the X m wall; move it along." and 6 x the junction text | 0 | "Framing - 1939 parts" (was 1921) |
+
+- The KeyError is gone at both pages. The remaining 422s are the designed refusals (junction on an opening's studs, opening that does not fit its wall), each still one red console error: 6 on page 6 and 12 on page 9.
+- The framed part counts went up (2342 to 2373 on sheet 6, 1921 to 1939 on sheet 9). That is consistent with walls with openings in the 70x35 batches now keeping their jack, king and lintel studs, but it is an inference from the totals.
+- **Correction to my note above:** I said the viewer records "the framing rules refused it as drawn, so it was framed without ...". The notes are built (FramingOutcome.notes in src/studio/traceFraming.ts) but src/studio/LiveWireframeViewer.tsx never displays them: the only framing texts it renders are the summary line ("N individually tagged timber parts ...") and, on failure, "Wall framing could not be generated: ...". So the person sees no warning at all when a wall is framed without its junctions, its openings, or not at all, and I could not check for the warning's absence on screen. I did not look at other surfaces (ProjectFloorLab also calls frameTrace).
+
+### Sheet 16 (722 wall runs, over MAX_WALLS 500)
+
+Automatic discovery opens on Plan sheet 16 of 24, "722 wall runs - 46 openings - 769 source-linked objects - 1:100 verified calibration - automatically selected from 20 calibrated sheets". No /api/wall-framing request is made (0 requests): the browser's own check of the request (wallFramingRequestSchema, src/studio/wallFraming.ts line 241) refuses an array of more than 500 walls and its raw message is passed through. What the person sees, at desktop and tablet alike, in the alert line under the plan-trace text:
+
+    Wall framing could not be generated: Those inputs cannot be used: Too big: expected array to have <=500 items.. The source-linked plan model remains available.   [Retry]
+
+with the button "Retry wall framing" in the header row. The 3D plan model itself shows. Problems: the message is the raw schema text ("Too big: expected array to have <=500 items") with no mention of walls or of the 500-wall limit, it ends in a doubled full stop, and Retry cannot help (the same input is refused each time). 0 console errors. A plain sentence would be, for example: "This sheet has 722 wall runs and framing handles up to 500 at a time; choose another sheet or frame part of it." That wording is only my suggestion.
