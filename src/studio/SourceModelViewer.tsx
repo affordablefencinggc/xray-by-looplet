@@ -575,7 +575,7 @@ export function SourceModelViewer({ model, planName, message, mode = "components
         </label>
         {search.trim().length >= 1 && <div className="mt-2 flex max-h-24 flex-wrap gap-1 overflow-auto" aria-label="Matching source components">
           {searchResults.length > 0 ? searchResults.map((part) => <button key={part.nodeId} type="button" className="pill" aria-pressed={selectedId === part.nodeId} onClick={() => setSelectedId(part.nodeId)}>
-            {part.type} · {part.source.layer || part.source.id}
+            {part.type} · {typeof part.source.attributes.sourceLabel === "string" && part.source.attributes.sourceLabel ? part.source.attributes.sourceLabel : part.source.layer || part.source.id}
           </button>) : <span className="text-muted">No matching source component.</span>}
           {searchResults.length === 20 && <span className="self-center text-muted">Showing up to 20 matches.</span>}
         </div>}
