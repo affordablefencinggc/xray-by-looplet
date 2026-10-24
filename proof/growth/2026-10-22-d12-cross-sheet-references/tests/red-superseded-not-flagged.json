@@ -1,0 +1,31 @@
+{
+  "schema": "xray.d12.cross-sheet-references/v1",
+  "baseUrl": "http://127.0.0.1:8080/",
+  "startedAt": "2026-10-24T04:08:24.331Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "runs": [],
+  "screenshots": [
+    {
+      "kind": "the references section of Drawing sheets before any reference exists",
+      "file": "runs/desktop-1280x800/01-no-references.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 70519,
+      "sha256": "d36eca9a0507d844f42d9cd17206110f248b96ce27db2c51940ff9e6d96f3ab8"
+    }
+  ],
+  "browserErrors": [],
+  "result": "FAIL",
+  "source": {
+    "commit": "ae36bdcfe032eda2913d5e25722828e4b21dbcb2",
+    "subject": "proof(u-13): pin the re-proof to its code and proof commits",
+    "changes": "M src/studio/architect/ArchitectSheets.tsx\n?? src/studio/architect/SheetReferences.tsx\n?? src/studio/architect/sheetReferenceRules.test.ts\n?? src/studio/architect/sheetReferenceRules.ts"
+  },
+  "checks": [],
+  "failure": "The input did not match the regular expression /Superseded target: Points to .* at Rev A, which has been superseded by Rev B\\. Check whether this reference should point to the newer revision\\./. Input:\n\n'Cross-sheet references References from Drawing sheet 4 to another sheet or to one of its issued revisions. Opening one shows that sheet at that revision. These are records in the sheet register, not links inside the exported PDF. Detail 3 to A-101 (issued revision) Points to A-101 A-101 at Rev A, the current issued revision. Open Detail 3 Remove Detail 3 Label Points to A-101 Drawing sheet 2 Drawing sheet 3 Drawing sheet 4 Revision Live sheet Rev A - For Review (superseded) Rev B - For Construction Add reference Saved.'\n",
+  "finishedAt": "2026-10-24T04:08:36.343Z"
+}

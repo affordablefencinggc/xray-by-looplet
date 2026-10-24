@@ -1,0 +1,138 @@
+{
+  "schema": "xray.d12.cross-sheet-references/v1",
+  "baseUrl": "http://127.0.0.1:8080/",
+  "startedAt": "2026-10-24T04:13:49.279Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "browserErrors": []
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "the references section of Drawing sheets before any reference exists",
+      "file": "runs/desktop-1280x800/01-no-references.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 70519,
+      "sha256": "d36eca9a0507d844f42d9cd17206110f248b96ce27db2c51940ff9e6d96f3ab8"
+    },
+    {
+      "kind": "a reference to Rev A is flagged: that revision has been superseded by Rev B",
+      "file": "runs/desktop-1280x800/02-superseded-target-flagged.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 75015,
+      "sha256": "50f74cab98e58564f09c8ff622283400776227b3161ffdde0b612cfaa71bd249"
+    },
+    {
+      "kind": "opening the reference shows the issued sheet at Rev A with its superseded banner",
+      "file": "runs/desktop-1280x800/03-opened-superseded-revision.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 82219,
+      "sha256": "2c01c4b2305dcfc418c2ea23b64c039bbf14eb9887c1c0bfcb6569962584c654"
+    },
+    {
+      "kind": "unreadable stored references are reported and preserved; adding is blocked",
+      "file": "runs/desktop-1280x800/04-unreadable-references-blocked.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 72928,
+      "sha256": "29b017ba7e6e6f9e7bd8ffc1b00387f630b7796b684a2789505e5d6d45098d43"
+    },
+    {
+      "kind": "the references section of Drawing sheets before any reference exists",
+      "file": "runs/tablet-834x1112/01-no-references.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 89674,
+      "sha256": "a4159bf51b0ab1c22fb26a5719891621cdf872a22fb95e237d4bc171874f2dc1"
+    },
+    {
+      "kind": "a reference to Rev A is flagged: that revision has been superseded by Rev B",
+      "file": "runs/tablet-834x1112/02-superseded-target-flagged.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 88671,
+      "sha256": "27b0b1fdc47f3b2148c2a1e6f6c57f7c5d021dfa0d64d3e4e13c64e156b67475"
+    },
+    {
+      "kind": "opening the reference shows the issued sheet at Rev A with its superseded banner",
+      "file": "runs/tablet-834x1112/03-opened-superseded-revision.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 111370,
+      "sha256": "f685cc476d1db65198e843dce360765266c80c3e1f6a9001bf71f9967e78ba61"
+    },
+    {
+      "kind": "unreadable stored references are reported and preserved; adding is blocked",
+      "file": "runs/tablet-834x1112/04-unreadable-references-blocked.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 93254,
+      "sha256": "b9f6cbda4b71d1ba722dff83f298c14930c6db63e7c45d088793ab1f4441209e"
+    }
+  ],
+  "browserErrors": [],
+  "result": "PASS",
+  "source": {
+    "commit": "a7a726ff26e87b3c83f28387550f8ad7eccdda47",
+    "subject": "proof(u-11): re-prove on current code",
+    "changes": ""
+  },
+  "checks": [
+    {
+      "viewport": "desktop-1280x800",
+      "found": {
+        "superseded": "flagged in the list; Open shows the SUPERSEDED REVISION banner for Rev A",
+        "current issued revision": "reads as the current issued revision; Open shows the HISTORICAL ISSUE banner for Rev B",
+        "live sheet": "Open switches the active drawing sheet",
+        "persisted": "three references stored and shown again after a reload",
+        "unreadable": "reported, adding blocked, bytes untouched"
+      }
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "found": {
+        "superseded": "flagged in the list; Open shows the SUPERSEDED REVISION banner for Rev A",
+        "current issued revision": "reads as the current issued revision; Open shows the HISTORICAL ISSUE banner for Rev B",
+        "live sheet": "Open switches the active drawing sheet",
+        "persisted": "three references stored and shown again after a reload",
+        "unreadable": "reported, adding blocked, bytes untouched"
+      }
+    }
+  ],
+  "finishedAt": "2026-10-24T04:15:00.733Z"
+}
