@@ -12,6 +12,7 @@ import { generatePlanTrace, sourceBuildingToPresentationModel, type LivePlanTrac
 import { generateLiveWireframe, pathData, type LiveWireframe } from "./liveWireframe";
 import { useFramingDefaults } from "./framingDefaultsStore";
 import { frameTrace, FramingTooLarge, NothingFramed, type FramingOutcome } from "./traceFraming";
+import { planHighlightRect, type PlanHighlight } from "./planTraceHighlight";
 import "./liveWireframe.css";
 
 type ViewMode = "model" | "outlines";
@@ -54,6 +55,8 @@ export function LiveWireframeViewer({
   const [attempt, setAttempt] = useState(0);
   const [zoom, setZoom] = useState(1);
   const [compare, setCompare] = useState(false);
+  const [planHighlight, setPlanHighlight] = useState<PlanHighlight | null>(null);
+  const [pickedId, setPickedId] = useState<string | null>(null);
   const [viewMode, setViewMode] = useState<ViewMode>("model");
   const framingDefaults = useFramingDefaults();
   const [framingOutcome, setFramingOutcome] = useState<FramingOutcome | null>(null);
@@ -243,6 +246,13 @@ export function LiveWireframeViewer({
     () => drawingPage?.paths.map((path) => ({ id: path.id, d: pathData(path) })) ?? [],
     [drawingPage],
   );
+  const highlightRect = useMemo(
+    () => (planHighlight && drawingPage && drawingPage.page === planHighlight.page ? planHighlightRect(planHighlight.region, drawingPage.widthPt, drawingPage.heightPt) : null),
+    [planHighlight, drawingPage],
+  );
+  useEffect(() => {
+    if (viewMode === "outlines" && highlightRect) document.querySelector("[data-testid=\"plan-highlight\"]")?.scrollIntoView({ block: "center", inline: "center" });
+  }, [viewMode, highlightRect]);
   const omissions = drawingPage
     ? Object.entries(drawingPage.omissions)
         .filter(([, count]) => count > 0)
@@ -462,6 +472,9 @@ export function LiveWireframeViewer({
             planName={source.name}
             modelRevision={`${trace.selection.page}:${framingOutcome?.framed.parts ?? 0}:${showFraming ? "framed" : "trace"}`}
             message={modelMessage}
+            onShowOnPlan={(target) => { setPlanHighlight(target); setViewMode("outlines"); }}
+            initialSelectedId={pickedId}
+            onSelectedChange={setPickedId}
           />
           <details className="live-wireframe-notice">
             <summary>How this model was generated</summary>
@@ -502,6 +515,14 @@ export function LiveWireframeViewer({
                 ? "Waiting for the 2D source outline…"
                 : "No 2D source outline available."}
           </div>
+          {planHighlight && (
+            <p role="status" className="live-wireframe-notice" data-testid="plan-highlight-note">
+              Showing {planHighlight.label} on the plan (sheet {planHighlight.page}).{" "}
+              {drawingPage && drawingPage.page !== planHighlight.page ? "This outline is a different sheet, so nothing is marked. " : ""}
+              <button type="button" className="pill" onClick={() => setViewMode("model")}>Back to the 3D model</button>{" "}
+              <button type="button" className="pill" onClick={() => setPlanHighlight(null)}>Clear</button>
+            </p>
+          )}
           {traceError && !drawing && (
             <p role="alert" className="live-wireframe-notice">
               {traceError}
@@ -530,6 +551,7 @@ export function LiveWireframeViewer({
                   style={{ width: `${zoom * 100}%`, height: `${zoom * 100}%` }}
                   data-path-count={paths.length}
                 >
+                  <title>{`Live extracted wireframe, ${source.name}, page ${drawingPage.page}`}</title>
                   <g
                     fill="none"
                     stroke="currentColor"
@@ -541,6 +563,19 @@ export function LiveWireframeViewer({
                       <path key={path.id} d={path.d} />
                     ))}
                   </g>
+                  {highlightRect && (
+                    <rect
+                      data-testid="plan-highlight"
+                      x={highlightRect.x}
+                      y={highlightRect.y}
+                      width={highlightRect.width}
+                      height={highlightRect.height}
+                      fill="rgba(11, 95, 134, 0.18)"
+                      stroke="#0b5f86"
+                      strokeWidth={2}
+                      vectorEffect="non-scaling-stroke"
+                    />
+                  )}
                 </svg>
               )}
             </div>
