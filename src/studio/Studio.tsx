@@ -489,6 +489,7 @@ function SheetsPane({ onOpenPlan }: { onOpenPlan: () => void }) {
       {source && <div className="pane-heading-row">
           <div><span className="kicker">Source drawings</span><h1>{source ? pageName : "Your drawing starts here"}</h1></div>
           <div className="pane-heading-actions">
+            <button type="button" className="pill" onClick={onOpenPlan} disabled={!s.persistenceHydrated} title="Add another drawing or plan set to this project">Add drawing</button>
             <button type="button" className="pill" onClick={openSheetControls} title="Jump to Manage sheets: rename, archive, recover, group">Sheet controls</button>
             {source ? <span className={`asset-state ${s.assetReadiness.document.state}`}>{s.assetReadiness.document.state}</span> : null}
           </div>
