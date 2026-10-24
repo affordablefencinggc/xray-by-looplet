@@ -23,3 +23,6 @@
 .sheet-archive-review dl { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); font-size: 12px; }
 .sheet-archive-review dd { font-weight: 600; margin-top: 4px; }
 @media (max-width: 600px) { .sheet-manager-title, .sheet-manager-actions { flex-basis: 100%; } .sheet-manager-list { max-height: 560px; } }
+/* D-11: a suggested name has its own full-width line above the sheet title, so its label, the name and the three choices read as one unit. */
+.sheet-manager-list li .sheet-suggestion { flex: 1 1 100%; width: 100%; margin: 0 0 6px; padding: 8px 10px; border-left: 4px solid var(--color-focus-ring, #0b5f86); background: rgba(255, 255, 255, .55); font-size: 13px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.sheet-manager-list li .sheet-suggestion[data-suggestion="none"] { border-left-color: var(--color-line, #d4cbb8); color: var(--color-muted, #6b6256); }

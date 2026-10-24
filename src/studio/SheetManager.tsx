@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { Archive, ArchiveRestore, ArrowDown, ArrowUp, Pencil, Download } from "lucide-react";
 import { useStudio } from "./store";
 import { exportSheetRegister, readSheetLifecycle, saveSheetLifecycle, sheetArchiveImpact, sheetLifecycleStorageKey, sheetSourceIdentity, type SheetAction, type SheetLifecycle } from "./sheetLifecycle.ts";
+import { suggestNamesFromPdf } from "./sheetSuggestionsPdf";
+import type { SheetSuggestion } from "./sheetSuggestions";
 import { notifySheetLifecycleChanged, SHEET_LIFECYCLE_CHANGED } from "./useSheetLifecycle";
 import "./sheetManager.css";
 
@@ -15,6 +17,21 @@ export function SheetManager() {
   const [saved, setSaved] = useState<SheetLifecycle | null>(null), [error, setError] = useState("");
   const [message, setMessage] = useState(""), [busy, setBusy] = useState(false), [archived, setArchived] = useState(false), [query, setQuery] = useState("");
   const [renaming, setRenaming] = useState<number | null>(null), [name, setName] = useState("");
+  // D-11: suggestions read from the page text. Held in memory only; nothing is renamed until the person accepts one.
+  const [suggestions, setSuggestions] = useState<Record<number, SheetSuggestion>>({}), [suggesting, setSuggesting] = useState(false);
+  const planBinary = useStudio(s => s.activePlanBinary);
+  async function suggest() {
+    if (!planBinary || !source || planBinary.documentId !== source.id) { setError("Open this source drawing first: suggestions are read from its pages."); return; }
+    if (planBinary.kind !== "pdf") { setError("Name suggestions are read from the text of a PDF; this source is not a PDF."); return; }
+    setSuggesting(true); setError(""); setMessage("");
+    try {
+      const list = await suggestNamesFromPdf(planBinary.bytes);
+      setSuggestions(Object.fromEntries(list.map((entry, index) => [index, entry])));
+      const found = list.filter(entry => entry.state === "suggested").length;
+      setMessage(`${found} of ${list.length} pages have a suggested name from their printed text. Nothing was renamed.`);
+    } catch (failure) { setError(failure instanceof Error ? failure.message : "Suggestions could not be read from this drawing."); }
+    finally { setSuggesting(false); }
+  }
   const [discipline,setDiscipline]=useState(""),[disciplineFilter,setDisciplineFilter]=useState("");
   const [archiveReview, setArchiveReview] = useState<{ key: string; pageIndex: number; job: typeof job; impact: ReturnType<typeof sheetArchiveImpact> } | null>(null);
   const current = saved && sourceKey === sheetLifecycleStorageKey(saved.identity) ? saved : null;
@@ -56,6 +73,15 @@ export function SheetManager() {
       setArchiveReview({ key: sourceKey, pageIndex, job: live, impact: sheetArchiveImpact(live, identity, pageIndex, current ?? undefined) }); setRenaming(null); setError("");
     } catch (failure) { setError(errorText(failure)); }
   }
+  function rowSuggestion(pageIndex: number) {
+    const entry = suggestions[pageIndex];
+    if (!entry) return null;
+    if (entry.state === "none") return <p className="sheet-suggestion" data-suggestion="none">No suggested name: {entry.reason}.</p>;
+    return <p className="sheet-suggestion" data-suggestion="suggested">Suggested name from the page text (not confirmed): <strong>{entry.text}</strong>
+      <span className="sheet-manager-actions"><button className="pill" disabled={busy} onClick={() => { void mutate({ type: "rename", pageIndex, name: entry.text }); setSuggestions(({ [pageIndex]: _gone, ...rest }) => rest); }}>Accept</button>
+        <button className="pill" disabled={busy} onClick={() => { setRenaming(pageIndex); setName(entry.text); setDiscipline(current?.pages.find(p => p.pageIndex === pageIndex)?.discipline ?? ""); }}>Edit first</button>
+        <button className="pill" disabled={busy} onClick={() => setSuggestions(({ [pageIndex]: _gone, ...rest }) => rest)}>Ignore</button></span></p>;
+  }
   async function selectSource(documentId: string) {
     setBusy(true); setError("");
     try { await useStudio.getState().selectDocument(documentId); }
@@ -78,7 +104,7 @@ export function SheetManager() {
   const documents = job.documents.filter(d => d.source !== "sample");
   return <section className="sheet-manager" aria-label="Manage source sheets">
     <div className="sheet-manager-heading"><div><h2>Sheet register</h2><p>Name, arrange and archive pages for this project. Original page numbers stay fixed for evidence links.</p></div>
-      <button className="pill" onClick={refresh} disabled={busy}>Reload list</button></div>
+      <div className="sheet-manager-actions"><button className="pill" onClick={() => void suggest()} disabled={busy || suggesting || !current} title="Reads the text printed on each page. Nothing is renamed until you accept a suggestion.">{suggesting ? "Reading page text..." : "Suggest names from page text"}</button><button className="pill" onClick={refresh} disabled={busy}>Reload list</button></div></div>
     {documents.length > 0 && <label>Source drawing<select aria-label="Source drawing" value={job.activeDocumentId ?? ""} onChange={e => void selectSource(e.target.value)} disabled={busy || !hydrated}>{documents.map(d => <option key={d.id} value={d.id}>{d.name}</option>)}</select></label>}
     {error && <p role="alert" className="sheet-manager-notice">{error}</p>}
     {message && <p role="status" className="sheet-manager-notice">{message}</p>}
@@ -89,6 +115,7 @@ export function SheetManager() {
       {archived && <p className="sheet-manager-help">Archived sheets are hidden from active sheet navigation. They remain in the original drawing and evidence. View or recover them here.</p>}
       <ol className="sheet-manager-list">{pages.map((page,index) => <li key={page.pageIndex} data-original-page={page.pageIndex+1} data-discipline={page.discipline??"Ungrouped"}>
         {(index===0||pages[index-1].discipline!==page.discipline)&&<h3 className="sheet-discipline-heading">{page.discipline??"Ungrouped"}</h3>}
+        {rowSuggestion(page.pageIndex)}
         <div className="sheet-manager-title"><strong>{page.name}</strong><span>Original page {page.pageIndex + 1}{sheet === page.pageIndex ? " · Viewing" : ""}{page.bookmarks?.length?` · ${page.bookmarks.length} saved views`:""}</span></div>
         {archiveReview?.key === sourceKey && archiveReview.pageIndex === page.pageIndex ? <div className="sheet-archive-review" role="region" aria-label={`Review archive ${page.name}`}>
           <strong>Archive {page.name}?</strong><p>This removes original page {page.pageIndex + 1} from active sheet navigation. The original drawing and all saved work stay intact. Recover it at any time from Archived.</p>
