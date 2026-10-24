@@ -2,6 +2,8 @@
 
 Result: **shipped, no register row ticked.** Code commits: `fb339e209338b993aab4470255fbe87b7f91d068` (the change) and `edb22dce9db4fcfa033cb231c26989b84adfdd40` (classifies the new storage key in the key-family test). Harness and break-on-purpose records: `13828591`.
 
+**Changed afterwards:** the figures and behaviour below are as at `fb339e20` / `edb22dce`. Two things changed in `71512b5f` (see `proof/growth/2026-10-25-drawings-resize-limits/steps/DRAWINGS-RESIZE-LIMITS.md`): the plan bar now stops at what the plan can use at its width (so End is no longer 2400 px, and a saved 99999 is no longer shown as a 2400 px box), and the plan now sits above Manage sheets instead of below it. This package's harness was updated to follow both and passes at both viewports on the current code.
+
 ## What was reported
 
 Daniel sent a screenshot of Drawings > Sheets & files with a 14-sheet PDF and said: "you can only see the tiniest bit of the plans. We should always be able to adjust the headers and drag them." In the screenshot the sheet register fills the screen and the plan is a small thumbnail far below it.

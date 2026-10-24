@@ -476,16 +476,29 @@ function SheetsPane({ onOpenPlan }: { onOpenPlan: () => void }) {
   const activeDocument = s.job.documents.find((document) => document.id === s.job.activeDocumentId && document.source !== "sample");
   const { value: organisation } = useSheetLifecycle(s.job.id, activeDocument);
   const pageName = organisation?.pages.find(page => page.pageIndex === s.sheet)?.name ?? `Sheet ${s.sheet + 1}`;
+  // The plan comes first, so the sheet controls (rename, archive, recover, group) are one tap away: this opens them and brings them to the top.
+  const openSheetControls = () => {
+    const register = document.querySelector<HTMLDetailsElement>("details.drawing-sheet-manager");
+    if (!register) return;
+    register.open = true;
+    register.scrollIntoView({ block: "start" });
+    register.querySelector<HTMLElement>("summary")?.focus({ preventScroll: true });
+  };
   return (
     <>
-      {source && <><details className="drawing-sheet-manager" open={(activeDocument?.pageCount ?? 1) > 1}><summary>Manage sheets: rename, archive, recover, group</summary><SheetManager /></details>
-      <div className="pane-heading-row">
-        <div><span className="kicker">Source drawings</span><h1>{source ? pageName : "Your drawing starts here"}</h1></div>
-        {source ? <span className={`asset-state ${s.assetReadiness.document.state}`}>{s.assetReadiness.document.state}</span> : null}
-      </div></>}
+      {source && <div className="pane-heading-row">
+          <div><span className="kicker">Source drawings</span><h1>{source ? pageName : "Your drawing starts here"}</h1></div>
+          <div className="pane-heading-actions">
+            <button type="button" className="pill" onClick={openSheetControls} title="Jump to Manage sheets: rename, archive, recover, group">Sheet controls</button>
+            {source ? <span className={`asset-state ${s.assetReadiness.document.state}`}>{s.assetReadiness.document.state}</span> : null}
+          </div>
+        </div>}
       {s.documentError ? <IntegrityNotice title="Plan source needs attention" message={s.documentError} /> : null}
       {source ? (
+        <>
         <ResizablePlan><DocumentPreview binary={source} pageIndex={s.sheet} className="sheets-document-preview" /></ResizablePlan>
+        <details className="drawing-sheet-manager" open={(activeDocument?.pageCount ?? 1) > 1}><summary>Manage sheets: rename, archive, recover, group</summary><SheetManager /></details>
+        </>
       ) : (
         <>
         <section className="source-ingest" aria-labelledby="source-ingest-title">

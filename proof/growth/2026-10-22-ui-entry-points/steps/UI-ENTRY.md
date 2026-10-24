@@ -4,6 +4,8 @@ Not a register row, so there is no tick. Requested by the chief on 2026-10-22 af
 that he cannot see changes in the app: two features I had listed as hard to find in
 `planning/WHERE-TO-SEE-IT.md` are now reachable without hunting.
 
+**Changed afterwards (2026-10-25, `proof/growth/2026-10-25-drawings-resize-limits`):** the plan now comes first on Sheets & files, above the Manage sheets block, so the plan and its resize bar are on the first screen. The sheet controls are therefore one tap away rather than on the first screen: a **Sheet controls** button in the heading row opens the block and brings it to the top. This package's harness was updated to tap it when it is there; the evidence in this package and its pinned verifier are the proof of the earlier layout.
+
 ## Where to see it (click path)
 
 1. **Sheet controls (D-04, D-05, D-06).** Open the app, click **Drawings > Open drawing** and choose a

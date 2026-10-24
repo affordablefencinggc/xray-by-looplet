@@ -1,0 +1,46 @@
+{
+  "schema": "xray.drawings.resize-limits/v1",
+  "baseUrl": "http://127.0.0.1:8081/",
+  "startedAt": "2026-10-24T18:29:52.086Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "Synthetic-14-Sheet-Set.pdf": {
+      "path": "proof/growth/2026-10-25-drawings-resizable-plan/fixture/Synthetic-14-Sheet-Set.pdf",
+      "sha256": "4b5b36c010deb3d22b59a409dfd6cdaa34a764d16030d9028da2802d67fba531"
+    }
+  },
+  "runs": [],
+  "screenshots": [
+    {
+      "kind": "the first screen of Sheets & files: the plan comes first, with the Manage sheets register below it",
+      "file": "runs/desktop-1280x800/01-first-screen.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 66896,
+      "sha256": "40d3bcfd3846e60740616e16f8d46186fce881a55b694c83befccfde5beb8ae0"
+    },
+    {
+      "kind": "after End on the plan bar the box is exactly as tall as the plan can use and the plan fills it",
+      "file": "runs/desktop-1280x800/02-end-fills-the-plan.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 73073,
+      "sha256": "259d27d2bb2f758f161f5b83b1fc9e72c3aca111033f3243c9a4141bdda46bbe"
+    }
+  ],
+  "browserErrors": [],
+  "result": "FAIL",
+  "source": {
+    "commit": "71512b5f4e4e85fd7a979f6cd0395d244d515111",
+    "subject": "fix(drawings): the plan bar stops at what the plan can use; the plan comes first, the register right under it",
+    "changes": "M src/studio/SheetsResize.tsx"
+  },
+  "checks": [],
+  "failure": "a saved 99999 is applied as the bar's maximum: {\"now\":2400,\"max\":777}\n\n2400 !== 777\n",
+  "finishedAt": "2026-10-24T18:30:08.907Z"
+}

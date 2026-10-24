@@ -2,8 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
-  DEFAULT_LAYOUT, LIST_BOUNDS, PLAN_BOUNDS, SHEETS_LAYOUT_KEY, clampSize, getSheetsLayout, parseLayout, readLayout, setSheetsLayout, sizeForKey,
-  subscribeSheetsLayout, writeLayout,
+  DEFAULT_LAYOUT, LIST_BOUNDS, PLAN_BOUNDS, SHEETS_LAYOUT_KEY, clampSize, effectivePlanHeight, getSheetsLayout, parseLayout, planBarBounds, readLayout, setSheetsLayout,
+  sizeForKey, subscribeSheetsLayout, usablePlanBoxHeight, writeLayout,
 } from "./sheetsLayout.ts";
 
 // Drawings > Sheets & files: the sheet list and the plan can be dragged to any size, and the plan was a 330 px thumbnail under a 934 px list.
@@ -105,4 +105,58 @@ test("the Sheets & files pane puts the plan and the sheet list behind drag handl
   assert.match(handle, /onPointerDown/);
   assert.match(handle, /onKeyDown/);
   assert.match(handle, /onDoubleClick/);
+});
+
+// Re-walk 10: End on the plan bar gave a 2400 px box that was mostly blank, and on tablet a taller box did nothing because the plan is
+// fitted to the width first. The bar now stops at what the plan can use at its width.
+const A3 = 1190.55 / 841.89;
+
+test("the tallest useful plan box follows the plan's width and shape", () => {
+  assert.equal(usablePlanBoxHeight({ viewportWidth: 810, aspect: A3, captionHeight: 67 }), 654, "tablet column: the plan fills the width in a box this tall");
+  assert.equal(usablePlanBoxHeight({ viewportWidth: 996, aspect: A3, captionHeight: 59 }), 777, "desktop column");
+  assert.equal(usablePlanBoxHeight({ viewportWidth: 1980, aspect: A3, captionHeight: 50 }), 1464, "a very wide pane can use a much taller box");
+  assert.equal(usablePlanBoxHeight({ viewportWidth: 810, aspect: 1 / A3, captionHeight: 67 }), 1204, "a portrait plan needs more height at the same width");
+  assert.equal(usablePlanBoxHeight({ viewportWidth: 810, aspect: 0.05, captionHeight: 67 }), PLAN_BOUNDS.max, "never above the largest allowed box");
+  assert.equal(usablePlanBoxHeight({ viewportWidth: 100, aspect: A3, captionHeight: 10 }), PLAN_BOUNDS.min, "never below the floor");
+  assert.ok(usablePlanBoxHeight({ viewportWidth: 810, aspect: A3, captionHeight: 100 }) > usablePlanBoxHeight({ viewportWidth: 810, aspect: A3, captionHeight: 50 }), "a taller caption needs a taller box");
+});
+
+test("unusable measurements (the plan has not loaded) allow the largest box rather than guessing", () => {
+  const bad = [null, { viewportWidth: Number.NaN, aspect: A3, captionHeight: 60 }, { viewportWidth: 0, aspect: A3, captionHeight: 60 }, { viewportWidth: -5, aspect: A3, captionHeight: 60 },
+    { viewportWidth: 810, aspect: 0, captionHeight: 60 }, { viewportWidth: 810, aspect: -1, captionHeight: 60 }, { viewportWidth: 810, aspect: Infinity, captionHeight: 60 }, { viewportWidth: 810, aspect: A3, captionHeight: -1 }];
+  for (const fit of bad) assert.equal(usablePlanBoxHeight(fit), PLAN_BOUNDS.max, JSON.stringify(fit));
+});
+
+test("a saved size larger than the plan can use is kept but not applied, and the floor stays", () => {
+  assert.equal(effectivePlanHeight(2400, 654), 654, "a stored 99999 (clamped to 2400) is shown at what the plan can use");
+  assert.equal(effectivePlanHeight(640, 654), 640);
+  assert.equal(effectivePlanHeight(640, 500), 500);
+  assert.equal(effectivePlanHeight(100, 654), PLAN_BOUNDS.min, "a person can always make the box smaller than the plan, down to the floor");
+  assert.equal(effectivePlanHeight(240, 654), 240);
+  assert.equal(parseLayout(JSON.stringify({ planHeight: 99999 })).planHeight, 2400, "the stored value itself is still only clamped to the largest box");
+});
+
+test("the plan bar's range ends at what the plan can use, keeps the floor, and resets to the default or the most that is useful", () => {
+  assert.deepEqual(planBarBounds(654), { ...PLAN_BOUNDS, max: 654, fallback: 640 });
+  assert.deepEqual(planBarBounds(500), { ...PLAN_BOUNDS, max: 500, fallback: 500 }, "a narrow column: the default cannot exceed what is useful");
+  assert.deepEqual(planBarBounds(100), { ...PLAN_BOUNDS, max: PLAN_BOUNDS.min, fallback: PLAN_BOUNDS.min });
+  assert.deepEqual(planBarBounds(5000), PLAN_BOUNDS);
+  const bar = planBarBounds(654);
+  assert.equal(sizeForKey(640, "End", false, bar), 654, "End goes to what the plan can use, not 2400");
+  assert.equal(sizeForKey(650, "ArrowDown", false, bar), 654, "arrow keys stop there too");
+  assert.equal(sizeForKey(640, "Home", false, bar), PLAN_BOUNDS.min, "Home still goes to the floor");
+  assert.equal(clampSize(9999, bar), 654, "a drag past the end stops there");
+});
+
+test("the Sheets & files pane shows the plan first and keeps the register right under it", () => {
+  const read = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8");
+  const studio = read("./Studio.tsx");
+  const pane = studio.slice(studio.indexOf("function SheetsPane"));
+  const heading = pane.indexOf('className="pane-heading-row"'), plan = pane.indexOf("<ResizablePlan>"), register = pane.indexOf('<details className="drawing-sheet-manager"');
+  assert.ok(heading > 0 && plan > heading && register > plan, "heading, then the plan, then Manage sheets: " + [heading, plan, register].join(" < "));
+  assert.match(pane, />Sheet controls</, "a Sheet controls button in the heading row is the one-tap way to the register");
+  assert.match(pane, /register\.open = true;/, "and it opens the register");
+  assert.match(pane, /<details className="drawing-sheet-manager" open=\{\(activeDocument\?\.pageCount \?\? 1\) > 1\}>/, "the register is still open for a multi-page drawing");
+  const resize = read("./SheetsResize.tsx");
+  for (const name of ["usablePlanBoxHeight", "effectivePlanHeight", "planBarBounds"]) assert.match(resize, new RegExp(name));
 });
