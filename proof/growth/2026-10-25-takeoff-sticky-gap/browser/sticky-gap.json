@@ -1,0 +1,57 @@
+{
+  "schema": "xray.takeoff.sticky-gap/v1",
+  "baseUrl": "http://127.0.0.1:8083/",
+  "mode": "green",
+  "startedAt": "2026-10-24T21:33:57.389Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "5ee62206966c91ba1d01346f5971aa6fe7449bda",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "checks": [
+        {
+          "id": "no-strip-above-the-sticky-row",
+          "pass": true,
+          "rowTop": 168,
+          "columnTop": 168,
+          "gap": 0,
+          "peeking": [],
+          "scrollingColumn": true
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "checks": [
+        {
+          "id": "no-strip-above-the-sticky-row",
+          "pass": true,
+          "rowTop": 209,
+          "columnTop": 168,
+          "gap": 41,
+          "peeking": [],
+          "scrollingColumn": false
+        }
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "file": "runs/desktop-1280x800/01-sticky-row-top-edge.png",
+      "label": "The sticky tool row at the top edge: no cut-off buttons above it",
+      "bytes": 108546,
+      "sha256": "c2955b117aa1caf12d834105edecb8d50f64fb889ce56da2f419669d5654a433"
+    },
+    {
+      "file": "runs/tablet-834x1112/01-sticky-row-top-edge.png",
+      "label": "The sticky tool row at the top edge: no cut-off buttons above it",
+      "bytes": 74287,
+      "sha256": "428fb13a70e448956198c6ce826f6b0dd16beaebefb090319ee17e23aaf74bac"
+    }
+  ],
+  "finishedAt": "2026-10-24T21:34:15.750Z"
+}
