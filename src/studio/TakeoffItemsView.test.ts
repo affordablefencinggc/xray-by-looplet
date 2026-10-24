@@ -28,13 +28,20 @@ writeFileSync(
     fileName: "takeoffOverlapReview.ts",
   }).outputText,
 );
+writeFileSync(
+  join(dir, "scrollCue.cjs"),
+  ts.transpileModule(readFileSync(join(here, "scrollCue.ts"), "utf8"), {
+    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS, esModuleInterop: true },
+    fileName: "scrollCue.ts",
+  }).outputText,
+);
 const scrollSource = readFileSync(join(here, "ScrollableTable.tsx"), "utf8");
 writeFileSync(
   join(dir, "ScrollableTable.cjs"),
   ts.transpileModule(scrollSource, {
     compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true },
     fileName: "ScrollableTable.tsx",
-  }).outputText,
+  }).outputText.replaceAll("./scrollCue.ts", "./scrollCue.cjs"),
 );
 const compiledView = ts.transpileModule(source, {
   compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true },

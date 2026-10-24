@@ -180,7 +180,8 @@ async function runOne(spec) {
     const wrap = table.parentElement;
     wrap.scrollLeft = 0; await wait(250);
     const hintOf = () => wrap.nextElementSibling && wrap.nextElementSibling.matches("[data-scroll-hint]") ? wrap.nextElementSibling : null;
-    const overflow = wrap.scrollWidth > wrap.clientWidth + 1;
+    // The cue ignores overflow of a few pixels (nothing is hidden by it): same 8 px tolerance as src/studio/scrollCue.ts.
+    const overflow = wrap.scrollWidth > wrap.clientWidth + 8;
     const hint = hintOf();
     const before = { overflow, hint: !!hint, hintVisible: hint ? hint.getBoundingClientRect().height > 0 : false, hintText: hint ? hint.textContent : null, attr: wrap.dataset.moreColumns ?? null, shadow: getComputedStyle(wrap).boxShadow !== "none" };
     wrap.scrollLeft = wrap.scrollWidth; await wait(250);
@@ -199,7 +200,7 @@ async function runOne(spec) {
   if (spec.name.startsWith("desktop")) assert.equal(cue.overflow, true, "at desktop the items table overflows its column, so the cue must show");
   await page.locator("table.takeoff-items-table").first().evaluate((t) => { t.parentElement.scrollLeft = 0; });
   await page.waitForTimeout(300);
-  await shot("06-scroll-cue.png", "The items table shows an edge shadow and a line saying more columns are to the right", page.locator("table.takeoff-items-table").first());
+  await shot("06-scroll-cue.png", cue.overflow ? "The items table shows an edge shadow and a line saying more columns are to the right" : "The items table fits its box (or overflows by a few pixels only): no edge shadow and no line", page.locator("table.takeoff-items-table").first());
   check("scroll-cue", cue);
   await context.close();
 }
