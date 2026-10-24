@@ -11,7 +11,7 @@ import { lockedTraceScales, noModelStatusLine } from "./planTraceGate";
 import { generatePlanTrace, sourceBuildingToPresentationModel, type LivePlanTrace } from "./planTrace";
 import { generateLiveWireframe, pathData, type LiveWireframe } from "./liveWireframe";
 import { useFramingDefaults } from "./framingDefaultsStore";
-import { frameTrace, FramingTooLarge, type FramingOutcome } from "./traceFraming";
+import { frameTrace, FramingTooLarge, NothingFramed, type FramingOutcome } from "./traceFraming";
 import "./liveWireframe.css";
 
 type ViewMode = "model" | "outlines";
@@ -61,7 +61,8 @@ export function LiveWireframeViewer({
   useReportBusy("plan-trace", running);
   useReportBusy("plan-framing", framingRunning);
   const [framingError, setFramingError] = useState<string | null>(null);
-  const [framingTooLarge, setFramingTooLarge] = useState(false);
+  // Why retrying cannot help, when it cannot: the same sheet is refused every time.
+  const [framingFinal, setFramingFinal] = useState<"too-large" | "nothing" | null>(null);
   const [showFraming, setShowFraming] = useState(true);
   const [framingAttempt, setFramingAttempt] = useState(0);
   const pendingFraming = useRef(new Map<string, Promise<FramingOutcome>>());
@@ -187,7 +188,7 @@ export function LiveWireframeViewer({
     if (!sourceIsCurrent || !trace) {
       setFramingOutcome(null);
       setFramingError(null);
-      setFramingTooLarge(false);
+      setFramingFinal(null);
       setFramingRunning(false);
       setShowFraming(true);
       return;
@@ -197,7 +198,7 @@ export function LiveWireframeViewer({
     const key = `${trace.scene.source.sha256}:${trace.selection.page}:${defaultsKey}:${framingAttempt}`;
     setFramingOutcome(null);
     setFramingError(null);
-    setFramingTooLarge(false);
+    setFramingFinal(null);
     setFramingRunning(true);
     setShowFraming(true);
     let pending = pendingFraming.current.get(key);
@@ -215,7 +216,7 @@ export function LiveWireframeViewer({
       })
       .catch((cause) => {
         if (active) {
-          setFramingTooLarge(cause instanceof FramingTooLarge);
+          setFramingFinal(cause instanceof FramingTooLarge ? "too-large" : cause instanceof NothingFramed ? "nothing" : null);
           setFramingError(cause instanceof Error ? cause.message : String(cause));
         }
       })
@@ -313,7 +314,7 @@ export function LiveWireframeViewer({
                 className="pill"
                 data-testid="live-trace-framing"
                 aria-pressed={Boolean(framingOutcome && showFraming)}
-                disabled={framingRunning || framingTooLarge}
+                disabled={framingRunning || framingFinal !== null}
                 onClick={() => {
                   if (framingError || !framingOutcome) {
                     setFramingAttempt((value) => value + 1);
@@ -324,8 +325,10 @@ export function LiveWireframeViewer({
               >
                 {framingRunning
                   ? "Framing walls…"
-                  : framingTooLarge
-                    ? "Sheet too large to frame"
+                  : framingFinal
+                    ? framingFinal === "too-large"
+                      ? "Sheet too large to frame"
+                      : "No wall could be framed"
                     : framingError
                     ? "Retry wall framing"
                     : framingOutcome
@@ -415,7 +418,7 @@ export function LiveWireframeViewer({
       {framingError && trace && (
         <p role="alert" className="live-wireframe-notice" data-testid="live-trace-framing-error">
           Wall framing could not be generated: {framingError.replace(/[.\s]+$/, "")}. The source-linked plan model remains available.
-          {!framingTooLarge && (
+          {framingFinal === null && (
             <button type="button" className="pill" onClick={() => setFramingAttempt((value) => value + 1)}>
               Retry
             </button>
