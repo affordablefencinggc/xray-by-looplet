@@ -154,6 +154,8 @@ test("the Sheets & files pane shows the plan first and keeps the register right 
   const pane = studio.slice(studio.indexOf("function SheetsPane"));
   const heading = pane.indexOf('className="pane-heading-row"'), plan = pane.indexOf("<ResizablePlan>"), register = pane.indexOf('<details className="drawing-sheet-manager"');
   assert.ok(heading > 0 && plan > heading && register > plan, "heading, then the plan, then Manage sheets: " + [heading, plan, register].join(" < "));
+  assert.match(pane, />Sheet controls</, "a Sheet controls button in the heading row is the one-tap way to the register");
+  assert.match(pane, /register\.open = true;/, "and it opens the register");
   assert.match(pane, /<details className="drawing-sheet-manager" open=\{\(activeDocument\?\.pageCount \?\? 1\) > 1\}>/, "the register is still open for a multi-page drawing");
   const resize = read("./SheetsResize.tsx");
   for (const name of ["usablePlanBoxHeight", "effectivePlanHeight", "planBarBounds"]) assert.match(resize, new RegExp(name));
