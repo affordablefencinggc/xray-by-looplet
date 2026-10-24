@@ -522,3 +522,30 @@ Desktop 1280x800 and tablet 834x1112, fresh Chrome profile each, Synthetic-T03-S
 No horizontal overflow and no controls running off the window on any of the 22 screens, and no page errors in either run.
 
 Captures: screens/sticky2-row-*-<size>.png and screens/broad-<screen>-<size>.png (22 files).
+
+## Re-walk 20: Show on the plan from a picked 3D object, register row R-05 (commit 3093ea87, existing dev server on port 8080, evidence only)
+
+Desktop 1280x800 and tablet 834x1112, fresh Chrome profile per run, real mouse clicks, Synthetic-Printed-Scale-Plan.pdf (captures committed) and the 24-page plan set (sheets 6 and 9; described in words, no captures committed). Objects were picked by clicking the 3D canvas and, where that was not practical, with Find a source element.
+
+| Check | Desktop | Tablet | What I saw |
+|---|---|---|---|
+| Button appears on a pick | PASS | PASS | Every pick offered "Show on the plan - sheet N" under the Traced object panel: roof, walls and openings on the printed-scale plan (sheet 1), walls, openings and the roof on sheets 6 and 9 of the 24-page set, and a framing stud ("Stud s1") on sheet 6 in the framing view. |
+| Highlight on the right linework | PASS | PASS | Compared with the drawing: wall-h-2 (16933 mm, right piece of the top wall) highlights exactly that piece, wall-h-1 (2822 mm) the short left piece, opening-1 (2822 mm) the gap between them, the roof the whole footprint. Sheet 9: 5607 mm and 12124 mm walls and a 950 mm opening each highlight a line at the matching position (checked by position against the traced outline). Sheet 6: a 16921 mm wall highlights a line near the top left, and the framing stud highlights a short line on the wall it was built on. The highlight is a blue rectangle 2 to 6 px thick for a wall or opening and a filled box for the roof, thin but easy to find in the 2D view. |
+| Visible without hunting | PASS with note | PASS | Pressing the button opens 2D source lines already scrolled so the highlight is on screen (highlight inside the window in every case). Desktop note below: the view's button row is left half cut under the Active job row. |
+| Back to the 3D model keeps the pick | PASS | PASS | After Back the Traced object panel shows the same object and the line "Wall/opening heights and any estimated roof form or pitch are display assumptions." is still there. |
+| Clear | PASS | PASS | Clear removes the note and the highlight and stays in 2D view. |
+| After Zoom +, Zoom - and Fit | PASS | PASS | The highlight keeps its place on the drawing: its centre stays at the same fraction of the page (for example 0.501 across and 0.182 down for wall-h-2) through Zoom +, Zoom - and Fit; after Zoom + it grows with the plan. After Zoom + on desktop the roof highlight can end up at the very bottom of the window (bottom 742 against the footer at 755) and need a scroll. |
+| Sheet other than 1 | PASS | PASS | Sheets 6 and 9 of the 24-page set: the button reads "Show on the plan - sheet 6" or "sheet 9" and the note names that sheet. |
+| Framing view | PASS | PASS | Clicking the roof in the framing view offers the button (highlight a filled box over the footprint); a timber stud found with Find a source framing part ("stud") also offers it and highlights the wall line it sits on (desktop 70 x 2 px, tablet 101 x 3 px). I did not hit a timber part by clicking the canvas in the 800 px window (the roof covered what I clicked). |
+
+Things that were harder or confusing:
+- Openings are very hard to pick by clicking the canvas: in 870 clicks over the visible canvas on desktop I hit the roof and walls but never an opening on either plan; on tablet I hit it once on the printed-scale plan. Through Find a source element they are one click (type "opening", pick the first result) and the walk above uses that. The result list reads just "opening - opening" for each entry, so a person cannot tell which opening is which before picking.
+- The roof is picked first by most clicks over the model, so wall picks need a click on a visible wall face.
+
+Cosmetic issue, exact steps (reproduced three ways):
+1. Desktop 1280x800, Synthetic-Printed-Scale-Plan.pdf, no lock, Visualise > 3D viewer > Existing building visualisation; wait for the model.
+2. Scroll the viewer so the Find a source element box is on screen: the viewer section (section.live-wireframe, top edge at y 275) reaches scrollTop 405. Pick a wall (type "wall", click the first result; or click a wall on the canvas after scrolling the canvas into view, scrollTop 231).
+3. Press "Show on the plan - sheet 1". The viewer scrolls to the highlight: scrollTop goes from 405 to 88 and the row with Source page, Interactive 3D, 2D source lines, Regenerate, Zoom +, Zoom -, Fit and Compare original sits at y 254 to 298 while the viewer's top edge is y 275, so the top 21 px of each button (and its label) are cut off. Before pressing, the row was at y 287 to 331 (scrollTop 0) or off screen above (scrollTop 405).
+4. Reproduced with scrollTop 405 after a search pick (captures cosmetic-A-no-prescroll-search-pick-0-before.png and -1-after.png) and again with a pre-scroll of 231 then a search pick (case C, same numbers: scrollTop 88, row y 254 to 298). It does not occur on tablet (the whole page scrolls there). It looked like the row was fully in view when the button was pressed straight after load because then the row is at y 287 to 331 before the jump; the cut only happens after the scroll-to-highlight moves it by 88.
+
+Captures: screens/R05-printed-<size>-roof-*.png, R05b-printed-<size>-wall-*.png and -opening-*.png, R05d-printed-find-opening-<size>-1-on-plan.png, cosmetic-*.png.
