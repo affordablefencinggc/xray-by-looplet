@@ -1,0 +1,9 @@
+# T-03 fix: the takeoff items table fits its column and scrolls
+
+Defect from the Chrome walk (proof/growth/2026-10-24-chrome-checklist, row T-03): at desktop 1280x800 the items table was cramped, its Remove button was clipped at the right edge and the By sheet column broke "Sheet 1: 32.50 m" into one word per line. Tablet was fine.
+
+Fix: the items table now sits in a scrolling wrapper (the same wrapper class the measurements table below it already uses, keyboard focusable and labelled "Quantities by item (scrolls sideways)"). The table keeps a natural width of at least 780px, so its columns are no longer squeezed, and each per-sheet quantity stays on one line. Files: `src/studio/TakeoffItemsView.tsx`, `src/styles.css`.
+
+Evidence: the harness repeats the full T-03 journey (three sheets calibrated from their printed bars, real mouse measuring, items assigned) at desktop 1280x800 and tablet 834x1112, then checks the table. The wrapper scrolls, stays inside the Takeoff column, the Remove button can be scrolled fully into view, and each per-sheet quantity is a single line (19px, where before it was up to 75px). Before the fix the harness failed at the wrapper check (tests/before-fix.log: not scrollable, Remove not reachable, a quantity 75px tall). With the wrapper's scrolling class removed it fails again (tests/red-wrapper-does-not-scroll.log); the file was restored. tsc clean, full src suite 0 failures, smoke gate 90 screens with 0 problems. The earlier T-03 journey assertions (totals per sheet, summary CSV, reload) still pass in this run.
+
+Limits: no register text was edited; T-03 keeps its state on its original package. The table now scrolls sideways inside a narrow column rather than reflowing into a stacked layout. Verified in the live development browser at the two viewports only; Jev review is pending.

@@ -1295,6 +1295,11 @@
 .takeoff-waste { display: inline-flex; gap: 2px; align-items: center; margin-left: 8px; color: var(--color-muted); }
 .takeoff-waste input { width: 64px; min-height: 28px; }
 .takeoff-sheet-quantity, .takeoff-warning { display: block; }
+/* T-03: the items table keeps its natural width inside a scrolling wrapper, so the right panel can no longer clip the Remove button and a per-sheet quantity stays on one line. */
+.takeoff-items-table-scroll { min-width: 0; }
+.takeoff-items-table-scroll > .takeoff-items-table { width: max(100%, 780px); min-width: 780px; }
+.takeoff-items-table .takeoff-sheet-quantity { white-space: nowrap; }
+.takeoff-items-table-scroll:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
 .takeoff-warning { color: var(--color-danger); }
 .takeoff-items footer { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 @media (max-width: 760px) { .takeoff-item-form { grid-template-columns: 1fr 1fr; } .takeoff-item-form button { grid-column: 1 / -1; } }
