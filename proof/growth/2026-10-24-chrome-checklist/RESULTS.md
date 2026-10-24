@@ -395,3 +395,22 @@ Desktop 1280x800 and tablet 834x1112, fresh Chrome profile, 13-sheet synthetic P
 Anything worse: no. 0 page errors.
 
 Captures: screens/adddrawing-1-first-screen-<size>.png, adddrawing-2-after-add-<size>.png, adddrawing-3-sheet-controls-<size>.png, adddrawing-4-back-to-first-<size>.png.
+
+## Re-walk 14: Visualise 3D viewer, canvas room (commit 7d2d5e27, existing dev server on port 8080, evidence only)
+
+Desktop 1280x800 and tablet 834x1112, fresh Chrome profile per run, real mouse, wheel and clicks. Cases: Synthetic-Printed-Scale-Plan.pdf (captures committed) and the 24-page plan set, sheet 16 chosen automatically and sheet 6 with framing on (local only, in words; no captures committed). The proof README's earlier numbers were: canvas at y 552, 320 px tall at both sizes.
+
+| Check | Desktop | Tablet | What I saw |
+|---|---|---|---|
+| Canvas size now | PASS | PASS | Desktop: canvas top y 506, 480 px tall (60 percent of the window). Tablet: top y 559, 667 px tall. The four-line description is no longer above the canvas; it is the first paragraph inside "How this model was generated" (closed by default). |
+| How much canvas is on the first screen | PASS with note | PASS | Desktop printed-scale plan: 249 px of the 480 px canvas (52 percent) are above the Diagnostics strip (it was about 203 px of 320 before). Tablet: 508 px of 667 (76 percent). |
+| Can the rest be reached by scrolling | WORSE for the model on desktop | PASS | Desktop: the pane cannot scroll (the central content is overflow hidden); only the model panel scrolls, by 53 px, so about 178 px of the 480 px canvas stay under the Diagnostics and Live assistant bars. The traced model is centred in the whole canvas, so on the desktop first screen the wireframe is cut in half at the bottom edge (see the capture), where before (320 px canvas) most of it showed. Tablet: the canvas is almost fully visible; only about 160 px reach under the footer. |
+| Overlap with Live assistant bar and Diagnostics | PASS with note | PASS with note | Nothing is drawn over the canvas, but at both sizes the fixed bars cover its bottom edge (desktop from y 755, tablet from y 1067). Orbit, zoom and the buttons that are above the footer stay clickable. |
+| Orbit, wheel zoom, Fit, Plan, PNG | PASS | PASS | Each changed the canvas (pixel hash changed) after a real drag, wheel, Fit, Plan clicks; PNG gave a download "Synthetic-Printed-Scale-Plan-pdf-source-model.png". Same on the 24-page plan. |
+| "How this model was generated" | PASS | PASS | Closed by default; one click opens it. It reads: the description first ("Automatic, source-linked 3D from the drawing's own vector plan marks. Python scans calibrated sheets ... Estimated geometry is presentation-only ..."), then "automatic vector linework trace: ...", the source SHA-256 and "Sheet 1 uses 1:100; calibration is verified by the deterministic X-Ray engine ...". On desktop it sits just under the footer line at first, so the person has to scroll the model panel to see it. |
+| Framing view on (24-page plan, sheet 6, Framing notes open) | WORSE | PASS with note | Desktop: the summary, the 12-line Framing notes list and the Generated wall framing panel push the canvas top to y 768, below the footer line (755): 0 px of the canvas on the first screen and about 40 px after the 53 px inner scroll. Tablet: canvas top y 863, 204 px (31 percent) visible. With the notes list collapsed: desktop 196 px visible, tablet 412 px. With the Framing button toggled off (plain trace): desktop 323 px, tablet 573 px. |
+| Sheet 16 (framing refused as too large) | PASS | PASS | Canvas top y 506 and 480 px tall like the plan without framing; 249 px visible on desktop, 491 px on tablet. |
+
+Not worse than before in absolute terms (the canvas is bigger and higher on both sizes, and more of it shows on the first screen), but two things still hurt on desktop 1280x800: the model is cut in half at the footer edge, and with framing on the canvas is not on the first screen at all unless the notes list is collapsed. Tablet is clearly better.
+
+Captures (printed-scale plan only): screens/R-canvas-printed-scale-<size>-1-first.png, -2-after-controls.png, -3-how.png, -4-wheel-end.png.
