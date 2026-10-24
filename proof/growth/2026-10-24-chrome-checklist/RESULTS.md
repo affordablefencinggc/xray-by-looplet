@@ -450,3 +450,25 @@ Desktop 1280x800 and tablet 834x1112, fresh Chrome profile, Synthetic-Printed-Sc
 Anything worse than before: no new problem in the plan trace view. In the other view the missing zoom hint is unchanged from before as far as I can tell; on tablet the first wheel step scrolled the pane as well as zooming.
 
 Captures: screens/ctrlzoom-1-plain-wheel-<size>.png, ctrlzoom-2-after-many-wheels-<size>.png, ctrlzoom-3-ctrl-wheel-<size>.png, ctrlzoom-4-after-orbit-select-<size>.png, ctrlzoom-6-back-at-top-<size>.png, ctrlzoom-7-authored-design-<size>.png.
+
+## Re-walk 17: Takeoff > Measure taller plan box (commit 5d924c4a, existing dev server on port 8080, evidence only)
+
+Desktop 1280x800 and tablet 834x1112, fresh Chrome profile, Synthetic-T03-Sheet-Set.pdf (sheet 1: scale bar, a rectangle, three posts), real pointer events (mouse down/up at the computed screen point), real wheel and middle-button drag. Fixture-derived expectations: scale 0.025 m per unit, run 32.50 m, area 62.50 m2, 3 posts.
+
+| Check | Desktop | Tablet | What I saw |
+|---|---|---|---|
+| Plan box size | PASS | PASS | Box 528 px tall on desktop (66 percent of 800) and 640 px on tablet (the maximum; 66 percent of 1112 would be 734). The plan image fills 95 percent of the plan viewport's width (564 of 596 px desktop, 765 of 810 tablet, a 16 to 22 px inset each side). |
+| Plan visible on the first screen | NOTE | PASS | Desktop: the box starts at y 545 under the printed-scale row, the tool row, two notices and Saved views, so only about 210 px of it are above the footer (y 755) until the person scrolls it into view; once scrolled the whole box (y 161 to 689) fits above the footer. Tablet: the box starts at y 545 and about 500 px of it show before scrolling. After scrolling the plan into view the tool row is above the window on desktop, so tools and plan are not on screen together (keyboard shortcuts L, A, K, R are shown on the buttons). |
+| Pick two points and Lock scale | PASS | PASS | Two real clicks on the 400 point bar with 10 m typed: locked scale 1 unit = 0.025 m, error 0.000 percent against the fixture. |
+| Run, Area, Marker | PASS | PASS | After Run round the rectangle: 32.50 m; Area on the same corners: 62.50 m2 (matches the fixture exactly), three markers placed. Exact values mean clicks land where the pointer is, with no offset at either size. |
+| Rectangle tool | PASS | PASS | Two diagonal clicks draw a rectangle (desktop Measurements 5 to 6; on tablet the job record grows and the list shows a new "Rectangle - sheet 1 - perimeter 10.50 m" row, red corner handles drawn). |
+| Snap on and off | PASS | PASS | The button reads Snap ON, toggles to Snap OFF and back. |
+| Zoom, Fit, pan | PASS | PASS | Zoom In twice 1 to 1.563, Zoom Out 1.25, wheel over the plan 1.375, middle-button drag moved the pan by (60, 30), Reset View back to 1 and (0, 0); Fit sheet on desktop also 1 and (0, 0). The plan stays inside its box at every step. (I did not test a plain left-button drag as pan.) |
+| Scope loupe | PASS | PASS | Scope opens a control row (Place scope, Zoom 4.00x, hint "Place scope, then draw inside the lens. Wheel changes magnification."); Place scope then a click puts the lens centred on that point (desktop (451,331) then (689,445); tablet (255,470) then (579,613)); the lens shows the magnified linework with the crosshair and "4x SCOPE". The lens stays where it was placed and does not follow the mouse pointer. |
+| Right panel and Saved views | PASS | PASS | Desktop right panel (Calibration, then the Trace details, Run specification cards) lays out beside the plan with no overlap. Saved views (0) is a collapsed row above the plan on both sizes. |
+| Overlap with Live assistant bar and Diagnostics | PASS | PASS | With the plan scrolled into view nothing is drawn over it: desktop box bottom 689 against the footer at 755; tablet bottom 927 against the Live assistant bar at 1043. No horizontal overflow. 0 page errors. |
+| Quantities & components | PASS | PASS | Opens with the component inventory and the bolt-count trial link, no horizontal overflow, unaffected. |
+
+Anything worse than before the taller box: on desktop 1280x800 the plan is further down the column (y 545) so little of it shows until the person scrolls, and once it is in view the tool row (Run, Area, Marker and so on) is scrolled out of the window. Not a defect in the tools themselves, but tools and plan cannot be seen together on desktop. Nothing else is worse.
+
+Captures: screens/measure-1-first-<size>.png, measure-2-plan-in-view-<size>.png, measure-3-scale-locked-<size>.png, measure-4-run-area-marker-<size>.png, measure-5-rectangle-<size>.png and measure-5b-rectangle-<size>.png, measure-6-zoomed-<size>.png, measure-7 to 7c and measure-9 scope captures, measure-8-quantities-<size>.png.
