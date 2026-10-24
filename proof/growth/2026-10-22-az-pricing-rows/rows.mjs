@@ -3,7 +3,7 @@
 // The generator tools in ./tools read this file; nothing here is a claim beyond those packages.
 const PKG = (name) => "proof/growth/2026-10-22-" + name;
 
-export const ROW_ORDER = ["E-05", "E-06", "E-04", "E-08", "E-09", "E-10", "E-12", "E-13", "E-07", "B-03", "B-08", "B-14", "B-02", "E-14", "E-15", "E-11", "E-01", "E-02", "X-12", "X-10", "X-13", "X-11", "X-14", "X-06", "X-07", "X-08", "Q-02", "Q-12", "U-09", "U-13", "U-05", "U-08", "U-02", "U-11", "U-04", "U-03", "U-06", "U-01", "Z-09", "Z-12", "Z-08", "Z-10", "R-14", "B-13", "B-12", "Q-07"];
+export const ROW_ORDER = ["E-05", "E-06", "E-04", "E-08", "E-09", "E-10", "E-12", "E-13", "E-07", "B-03", "B-08", "B-14", "B-02", "E-14", "E-15", "E-11", "E-01", "E-02", "X-12", "X-10", "X-13", "X-11", "X-14", "X-06", "X-07", "X-08", "Q-02", "Q-12", "U-09", "U-13", "U-05", "U-08", "U-02", "U-11", "U-04", "U-03", "U-06", "U-01", "Z-09", "Z-12", "Z-08", "Z-10", "R-14", "B-13", "B-12", "Q-07", "Q-04"];
 
 export const rows = {
   "E-05": {
@@ -1012,6 +1012,30 @@ export const rows = {
       "Staleness is judged by the revision number of one record per export (project record, design, or price books). An edit that changes a different record than the one the export came from, for example a price book change after a takeoff CSV, does not mark it; the quote or priced worksheet is judged by price books only, not by the quantities feeding it.",
       "Nothing is stamped inside the exported file: someone holding only the file cannot tell it is out of date. The log lives in this browser profile and is not part of a backup or restore.",
       "The log keeps the 50 most recent exports per project.",
+      "Verified in the live development browser at desktop 1280x800 and tablet 834x1112 only: no production-built or native acceptance is claimed, and Jev review is pending.",
+    ],
+  },
+  "Q-04": {
+    title: "Model geometry validation", state: "partial", pkg: PKG("q04-model-check"), harness: "q04-model-check",
+    acceptance: "Invalid solids, overlaps and missing faces are detected and explained.",
+    priorState: "partial",
+    reading: "I read it as: when the model is wrong in a way the loader accepts, the app finds it and says in words what and why. The register had loader refusals (overlapping openings, duplicate identity, too-large fillets, cyclic clipping) and listed a general missing-face or manifold check as open. The app holds no solid (B-rep) geometry, so I did not build a manifold check and do not claim one. I added the checks that apply to what the app does hold: authored walls and room tags.",
+    summary: "Checks > Review issues now has a Design model check for the saved architectural design. It finds: two walls drawn between the same two points (a hidden duplicate surface whose area and cost count twice), walls overlapping along one line (reported with the overlap length in mm), and rooms with no wall on one side (named by side, so the area cannot be trusted). A demolished wall and the new wall replacing it may share a line, walls on different levels are not compared, and a sound design reports 'No problems found in N walls and M rooms'. Each message names the elements and says what to do. The panel says it checks wall and room geometry only and not solids or code compliance. In the browser at both viewports: with no design saved it says there is nothing to check; the demonstration design reports no problems; after I damaged the stored design (one wall copied, one wall overlapped, one removed) the panel lists the duplicate, the overlap and two open rooms in words; after removing the copies the duplicate and overlap findings are gone. The check is pure and has six unit tests. The Q-02 smoke gate was run after the change: 90 screens, 0 problems.",
+    changed: [
+      "`src/studio/architect/modelCheck.ts` (new): the check and its plain messages.",
+      "`src/studio/ModelCheckPanel.tsx` and `modelCheck.css` (new): the panel on Review issues.",
+      "`src/studio/Studio.tsx`: shows the panel on Review issues.",
+      "`src/studio/architect/modelCheck.test.ts` (new): sound room, duplicate in both directions, overlap versus end-to-end versus parallel, demolished/new pair, open room, other level.",
+    ],
+    code: ["src/studio/architect/modelCheck.ts", "src/studio/architect/modelCheck.test.ts", "src/studio/ModelCheckPanel.tsx", "src/studio/Studio.tsx"],
+    suites: [{ name: "model check", log: "tests/model-check-suite.log", note: "modelCheck.test.ts" }],
+    red: ["With the duplicate-wall finding switched off by an edit script, the harness fails at 'the duplicate wall is found' while the overlap and open-room findings still appear (tests/red-without-duplicate-finding.json); the file was then restored."],
+    browser: ["At 1280x800 and 834x1112 with real clicks. Click paths: Checks > Review issues (no design); Design > Architectural workspace > Load demonstration > Checks > Review issues; the stored design is then damaged by the harness and reloaded; Checks > Review issues; the damage is removed. Captures of the sound and damaged states were inspected."],
+    limits: [
+      "Partial: this is not a solid-geometry validator. There is no B-rep in the app, so invalid solids, non-manifold edges and missing faces on an imported model (DXF, IFC) are not detected, and the check looks only at the saved architectural design, not at imported models.",
+      "The open-room test is necessary, not sufficient: a room passes if some wall lies to its east, west, north and south, which does not prove the walls form a closed loop. A room open at a corner can pass.",
+      "Slabs and roofs are checked by the loader (area, duplicate points, self-crossing) but not by this panel; walls are compared by their two end points and a 1 mm tolerance, so curved or multi-segment walls are not considered.",
+      "The panel re-reads the saved design every two seconds while Review issues is open; it does not check the unsaved state in the Design screen.",
       "Verified in the live development browser at desktop 1280x800 and tablet 834x1112 only: no production-built or native acceptance is claimed, and Jev review is pending.",
     ],
   },
