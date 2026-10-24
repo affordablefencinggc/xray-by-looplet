@@ -3,7 +3,7 @@
 // The generator tools in ./tools read this file; nothing here is a claim beyond those packages.
 const PKG = (name) => "proof/growth/2026-10-22-" + name;
 
-export const ROW_ORDER = ["E-05", "E-06", "E-04", "E-08", "E-09", "E-10", "E-12", "E-13", "E-07", "B-03", "B-08", "B-14", "B-02", "E-14", "E-15", "E-11", "E-01", "E-02", "X-12", "X-10", "X-13", "X-11", "X-14", "X-06", "X-07", "X-08", "Q-02", "Q-12", "U-09", "U-13", "U-05", "U-08", "U-02", "U-11", "U-04", "U-03", "U-06", "U-01", "Z-09", "Z-12", "Z-08", "Z-10", "R-14", "B-13", "B-12", "Q-07", "Q-04"];
+export const ROW_ORDER = ["E-05", "E-06", "E-04", "E-08", "E-09", "E-10", "E-12", "E-13", "E-07", "B-03", "B-08", "B-14", "B-02", "E-14", "E-15", "E-11", "E-01", "E-02", "X-12", "X-10", "X-13", "X-11", "X-14", "X-06", "X-07", "X-08", "Q-02", "Q-12", "U-09", "U-13", "U-05", "U-08", "U-02", "U-11", "U-04", "U-03", "U-06", "U-01", "Z-09", "Z-12", "Z-08", "Z-10", "R-14", "B-13", "B-12", "Q-07", "Q-04", "C-13"];
 
 export const rows = {
   "E-05": {
@@ -1036,6 +1036,28 @@ export const rows = {
       "The open-room test is necessary, not sufficient: a room passes if some wall lies to its east, west, north and south, which does not prove the walls form a closed loop. A room open at a corner can pass.",
       "Slabs and roofs are checked by the loader (area, duplicate points, self-crossing) but not by this panel; walls are compared by their two end points and a 1 mm tolerance, so curved or multi-segment walls are not considered.",
       "The panel re-reads the saved design every two seconds while Review issues is open; it does not check the unsaved state in the Design screen.",
+      "Verified in the live development browser at desktop 1280x800 and tablet 834x1112 only: no production-built or native acceptance is claimed, and Jev review is pending.",
+    ],
+  },
+  "C-13": {
+    title: "Hatches, lineweights and plot styles", state: "partial", pkg: PKG("c13-screen-pdf-style-parity"), harness: "c13-screen-pdf-style-parity",
+    acceptance: "Plot output matches declared styles.",
+    priorState: "partial",
+    reading: "I read it as: what the drawing declares for each line (its weight and colour) is what comes out on paper, at the sheet's scale. The register said hatching and per-primitive widths are emitted and listed two things open: no user control of lineweight, colour or plot style, and no proof that the screen and the exported PDF agree. This row is the second of those. The first is a feature and is not touched.",
+    summary: "This is a proof-only row: no application code changed. In the browser at both viewports I loaded the demonstration design and read every line the plan draws on screen with its real computed stroke colour and width (186 lines in 7 distinct width and colour styles, including the 4-unit grey hatch lines and the 5 to 18 unit dark outlines). I then exported the sheet with the real Export sheet as PDF button, opened the downloaded file, and read the drawing operators in its own content stream. Each screen style is present in the PDF in the same colour at the width the sheet scale gives it (model width in millimetres times 72/25.4 points per millimetre divided by the 1:50 scale), and the PDF draws at least as many strokes as the screen draws lines. Hatch and outline weights stay distinct on paper. Nine of the 186 lines fall outside the legible band the exporter allows (0.18 to 0.9 pt) and are drawn at the band edge instead of their true-to-scale width: that is the one place the PDF does not reproduce the declared width, and it is stated as a limit rather than hidden. A unit test does the same comparison without a browser and also pins that the screen draws each primitive at its declared width.",
+    changed: [
+      "No application code changed: the proof is a two-viewport browser harness that exports a real PDF and compares it with the screen.",
+      "`src/studio/architect/pdfStyleParity.test.ts` (new): the same comparison at unit level, reading the PDF operators.",
+    ],
+    code: ["src/studio/architect/sheets.ts", "src/studio/architect/DrawingPrimitives.tsx", "src/studio/architect/drawing.ts", "src/studio/architect/pdfStyleParity.test.ts"],
+    suites: [{ name: "pdf style parity", log: "tests/pdf-style-parity-suite.log", note: "pdfStyleParity.test.ts and sheetExport.test.ts" }],
+    red: ["With the exporter's line weight replaced by a flat 0.5 pt by an edit script, the harness fails because the PDF no longer carries the screen's styles (tests/red-flat-pdf-weight.json); the file was then restored."],
+    browser: ["At 1280x800 and 834x1112 with real clicks and a real download. Click paths: Design > Architectural workspace > Load demonstration; (the plan's lines are read from the screen); Drawing sheets > Export sheet as PDF; the downloaded PDF is parsed. Captures of the plan and of the Drawing sheets panel after export were inspected."],
+    limits: [
+      "Partial: the register's other open item stands. There is still no user control of lineweight, colour or plot style, so 'declared' here means the weights and colours the app itself assigns, not a user's plot-style table.",
+      "Only straight lines were compared. Wall and slab outlines are filled paths drawn with a transform in the PDF, and circles, arcs and text were not compared; their widths are produced by the same formula but are not read back here.",
+      "Nine lines in the demonstration at 1:50 are drawn at the 0.18 or 0.9 pt edge of the legible band, not their true-to-scale width, so for them the PDF and the screen at true scale disagree by design. A different scale changes how many.",
+      "The comparison uses the default sheet viewport (the plan at the sheet scale); the other views (elevations, sections) and multi-viewport sheets were not compared. Printing on a plotter, PDF viewer rendering and colour management were not tested.",
       "Verified in the live development browser at desktop 1280x800 and tablet 834x1112 only: no production-built or native acceptance is claimed, and Jev review is pending.",
     ],
   },
