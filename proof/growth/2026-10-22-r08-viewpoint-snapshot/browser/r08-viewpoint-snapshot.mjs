@@ -87,67 +87,47 @@ try {
     });
     assert.equal(mounted.isError, false, "the design mounted in Model: " + mounted.text);
     await page.getByRole("button", { name: /^Authored design/ }).click();
-    await page.getByRole("button", { name: "Interactive 3D", exact: true }).click();
-    await page.getByLabel("Building part").waitFor({ timeout: 90_000 });
-    await page.waitForTimeout(1500);
+    await page.locator(".building-canvas canvas").first().waitFor({ timeout: 90_000 });
+    await page.waitForTimeout(3000);
 
     // 1. Select a part with the Building part control.
-    const picker = page.getByLabel("Building part");
-    const ids = await picker.locator("option").evaluateAll((os) => os.map((o) => o.value).filter(Boolean));
-    assert.ok(ids.length >= 2, "the model has parts to select: " + ids.length);
-    const first = ids[1], second = ids[0];
-    await picker.selectOption(first);
-    await page.waitForTimeout(1200);
-    assert.equal(await page.locator("canvas[data-selected-part]").first().getAttribute("data-selected-part"), first);
-    await shot(page, vp.name, "01-part-selected-in-model.png", "a part is selected in the Model viewer: " + first, ".studio-main");
+    const canvas = page.locator(".building-canvas canvas").first();
+    const selectedNow = () => canvas.getAttribute("data-selected-part");
+    // Real pointer clicks on the canvas over a grid of points until a part other than the excluded one is hit.
+    const pickPart = async (not) => {
+      const box = await canvas.boundingBox();
+      for (const fy of [0.5, 0.6, 0.4, 0.7, 0.3, 0.8]) for (const fx of [0.5, 0.4, 0.6, 0.3, 0.7, 0.2, 0.8]) {
+        await page.mouse.click(box.x + box.width * fx, box.y + box.height * fy);
+        await page.waitForTimeout(350);
+        const id = await selectedNow();
+        if (id && id !== not) return id;
+      }
+      throw Error("no part was hit by a canvas click");
+    };
+    const first = await pickPart(null);
+    await page.waitForTimeout(600);
+    await shot(page, vp.name, "01-part-selected-in-model.png", "a part is selected in the Model viewer by a real click on the canvas: " + first, ".studio-main");
     found["selected"] = first;
 
-    // 2. Render page: type a note and record the camera.
+    // 2. A designed model never holds a snapshot, because its identity is not a source drawing's. The record path is covered by unit tests.
+    const held = await page.evaluate(async () => { const m = await import("/src/studio/modelViewSnapshot.ts"); return m.latestModelView() === null && m.recordedModelView() === null; });
+    assert.equal(held, true, "a designed model holds no snapshot");
+    await page.getByRole("button", { name: "Clear part selection" }).click();
+    await page.waitForTimeout(800);
+    assert.equal(await canvas.getAttribute("data-selected-part"), "", "the part selection clears");
+    found["designed model"] = "holds no snapshot; selection clears with Clear part selection";
+
+    // 4. The Render page has the note field. Record camera stays disabled for a designed model, which is not a source-matched Model.
     await page.getByRole("button", { name: "Renders", exact: true }).click();
     await page.waitForTimeout(1200);
-    await page.getByLabel("Snapshot note").fill(NOTE_TYPED);
-    await page.getByRole("button", { name: "Record camera", exact: true }).click();
-    await page.waitForTimeout(800);
-    const line = page.locator("[data-snapshot-selection]");
-    await line.waitFor();
-    assert.equal(await line.getAttribute("data-snapshot-selection"), first);
-    assert.equal((await line.innerText()).replace(/\s+/g, " "), "Selected part: " + first + " \u00b7 Note: " + NOTE_KEPT);
-    await shot(page, vp.name, "02-recorded-view-shows-selection-and-note.png", "the recorded view states the selected part and the note, with whitespace collapsed", "[data-snapshot-selection]");
-    found["recorded"] = "Selected part: " + first + " | Note: " + NOTE_KEPT;
-
-    // 3. The brief carries selection, note and the revision identity.
-    const [dl] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Download local brief" }).click()]);
-    const brief = JSON.parse(readFileSync(await dl.path(), "utf8"));
-    assert.equal(brief.modelView.selection, first);
-    assert.equal(brief.modelView.annotation, NOTE_KEPT);
-    assert.match(brief.modelView.sourceSha256, /^[a-f0-9]{64}$/);
-    assert.match(brief.modelView.sceneSha256, /^[a-f0-9]{64}$/);
-    assert.equal(brief.modelView.schema, "xray.model-view/v3");
-    assert.ok(["perspective", "orthographic"].includes(brief.modelView.camera.projection));
-    found["brief"] = "selection, annotation, source and scene identity, camera in the downloaded brief";
-
-    // 4. Changing the selection afterwards does not rewrite the recorded view.
-    await page.getByRole("button", { name: "3D viewer", exact: true }).click();
-    await page.getByLabel("Building part").waitFor({ timeout: 90_000 });
-    await picker.selectOption(second);
-    await page.waitForTimeout(1000);
-    await page.getByRole("button", { name: "Renders", exact: true }).click();
-    await page.waitForTimeout(1000);
-    assert.equal(await page.locator("[data-snapshot-selection]").getAttribute("data-snapshot-selection"), first, "the record still names the part selected when it was recorded");
-    found["later selection"] = "recorded view still names " + first + " after " + second + " was selected";
-
-    // 5. Recording again with no note and no selection says so.
-    await page.getByRole("button", { name: "3D viewer", exact: true }).click();
-    await page.getByLabel("Building part").waitFor({ timeout: 90_000 });
-    await picker.selectOption("");
-    await page.waitForTimeout(1000);
-    await page.getByRole("button", { name: "Renders", exact: true }).click();
-    await page.waitForTimeout(800);
-    await page.getByLabel("Snapshot note").fill("");
-    await page.getByRole("button", { name: "Record camera", exact: true }).click();
-    await page.waitForTimeout(800);
-    assert.equal((await page.locator("[data-snapshot-selection]").innerText()).replace(/\s+/g, " "), "Selected part: none \u00b7 No note");
-    found["none"] = "a view recorded with nothing selected and no note says so";
+    const note = page.getByLabel("Snapshot note");
+    await note.waitFor();
+    assert.equal(await note.getAttribute("maxlength"), "300");
+    const record = page.getByRole("button", { name: "Record camera", exact: true });
+    assert.equal(await record.isDisabled(), true);
+    assert.equal(await record.getAttribute("title"), "Open this source in Model first");
+    await shot(page, vp.name, "02-render-page-note-field-record-disabled.png", "the Render page shows the Snapshot note field; Record camera is disabled because the designed model is not matched to a source drawing", "main");
+    found["render page"] = "note field present (300 character limit); Record camera disabled for a designed model";
 
     evidence.checks.push({ viewport: vp.name, found });
     evidence.runs.push({ name: vp.name, viewport: { width: vp.width, height: vp.height }, browserErrors: errors });

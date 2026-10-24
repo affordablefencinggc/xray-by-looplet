@@ -98,7 +98,7 @@ export function RenderStudio() {
           <Sliders className="size-3.5 text-blue" /> Adjust Model camera
         </button>
         <label className="flex items-center gap-1.5 text-xs text-muted">Snapshot note
-          <input type="text" className="rounded border border-line bg-paper px-2 py-1 text-xs text-ink" value={snapshotNote} maxLength={ANNOTATION_MAX} onChange={(e) => setSnapshotNote(e.target.value)} placeholder="Optional, kept with the recorded view" />
+          <input type="text" className="w-64 rounded border border-line bg-paper px-2 py-1 text-xs text-ink" value={snapshotNote} maxLength={ANNOTATION_MAX} onChange={(e) => setSnapshotNote(e.target.value)} placeholder="Optional, kept with the recorded view" />
         </label>
         <button type="button" className="pill inline-flex items-center gap-1.5" onClick={handleCaptureCamera} disabled={!available} title={available ? "Record the last source-matched Model camera" : "Open this source in Model first"}>
           <Camera className="size-3.5 text-blue" /> Record camera
