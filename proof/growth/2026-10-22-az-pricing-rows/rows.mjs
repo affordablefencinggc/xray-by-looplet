@@ -3,7 +3,7 @@
 // The generator tools in ./tools read this file; nothing here is a claim beyond those packages.
 const PKG = (name) => "proof/growth/2026-10-22-" + name;
 
-export const ROW_ORDER = ["E-05", "E-06", "E-04", "E-08", "E-09", "E-10", "E-12", "E-13", "E-07", "B-03", "B-08", "B-14", "B-02", "E-14", "E-15", "E-11", "E-01", "E-02", "X-12", "X-10", "X-13", "X-11", "X-14", "X-06", "X-07", "X-08", "Q-02", "Q-12", "U-09", "U-13", "U-05", "U-08", "U-02", "U-11", "U-04", "U-03", "U-06", "U-01", "Z-09", "Z-12", "Z-08", "Z-10", "R-14", "B-13", "B-12", "Q-07", "Q-04", "C-13", "D-11", "D-12", "C-12"];
+export const ROW_ORDER = ["E-05", "E-06", "E-04", "E-08", "E-09", "E-10", "E-12", "E-13", "E-07", "B-03", "B-08", "B-14", "B-02", "E-14", "E-15", "E-11", "E-01", "E-02", "X-12", "X-10", "X-13", "X-11", "X-14", "X-06", "X-07", "X-08", "Q-02", "Q-12", "U-09", "U-13", "U-05", "U-08", "U-02", "U-11", "U-04", "U-03", "U-06", "U-01", "Z-09", "Z-12", "Z-08", "Z-10", "R-14", "B-13", "B-12", "Q-07", "Q-04", "C-13", "D-11", "D-12", "C-12", "Q-10"];
 
 export const rows = {
   "E-05": {
@@ -1130,6 +1130,32 @@ export const rows = {
       "It is drawn in the plan view only; elevations and sections do not show free dimensions, and DXF, DWG and IFC exports do not include them. The exported sheet PDF carries them through the same plan primitives, but a PDF containing a free dimension was not parsed here.",
       "Plotted legibility at scale is still unproven: the text height is the same fixed size as other plan dimensions and was not checked on a printed sheet at 1:50, 1:100 or 1:200.",
       "The assistant's design tools do not know about free dimensions and will not list or edit them.",
+      "Verified in the live development browser at desktop 1280x800 and tablet 834x1112 only: no production-built or native acceptance is claimed, and Jev review is pending.",
+    ],
+  },
+  "Q-10": {
+    title: "Review and professional sign-off", state: "partial", pkg: PKG("q10-issue-sign-off"), harness: "q10-issue-sign-off",
+    acceptance: "Checker identity and limitations remain attached to issued result.",
+    priorState: "partial",
+    reading: "I read it as: when a drawing set is issued, the name of whoever checked it and the limits of that check go with it, and stay with the issued result wherever it is shown or exported. The register said takeoff approvals were already stamped with a named person, and that nothing carried declared limitations onto an issued output; without accounts the name cannot be authenticated. I delivered the drawing-issue case and say plainly that the name is typed.",
+    summary: "Issuing a drawing set (Design > Architectural workspace > Drawing sheets > Issue a drawing set) now has two fields, Checked by and Declared limitations. Both or neither: a name without limitations, or limitations without a name, is refused in words and no review is made. When both are given, the issue review states them ('Checked by A. Synthetic Checker (typed, not verified). Declared limitations: ...'), the register page of the exported issue PDF prints 'CHECKED BY: <name> (name typed by the issuer; not an authenticated identity). DECLARED LIMITATIONS: <text>', the saved issue record keeps them with the date, the history card shows them, and the issued sheet PDF recreated from that saved issue prints 'Checked by <name> (typed, not verified) | Limits: <text>'. An issue made without them says so in each place ('NO PROFESSIONAL SIGN-OFF RECORDED FOR THIS ISSUE'). In the browser at both viewports with real clicks and downloaded PDFs parsed for their text: a name alone was refused; a signed issue showed in the review and printed on the register page; the history card and the recreated issued sheet carried it; an unsigned issue said so on screen and in its PDF; both issues kept their state after a reload. Unit tests cover blanks, one-without-the-other, trimming, limits on length, and the saved record. The Q-02 smoke gate was run after the change: 90 screens, 0 problems.",
+    changed: [
+      "`src/studio/architect/issueSet.ts`: the sign-off rules and the review carrying it.",
+      "`src/studio/architect/issueHistory.ts`: the saved issue record keeps it with the date.",
+      "`src/studio/architect/sheets.ts` and `issuedDrawingPdf.ts`: the register page and the recreated issued sheet print it, or say there is none.",
+      "`src/studio/architect/ArchitectSheets.tsx`: the two fields, the refusal and the review and history lines.",
+      "`src/studio/architect/issueSignOff.test.ts` (new).",
+    ],
+    code: ["src/studio/architect/issueSet.ts", "src/studio/architect/issueHistory.ts", "src/studio/architect/sheets.ts", "src/studio/architect/issuedDrawingPdf.ts", "src/studio/architect/ArchitectSheets.tsx", "src/studio/architect/issueSignOff.test.ts"],
+    suites: [{ name: "issue sign-off", log: "tests/issue-sign-off-suite.log", note: "issueSignOff.test.ts" }],
+    red: ["With the register page no longer drawing the sign-off text, by an edit script, the harness fails because the exported register page does not contain the checker and limitations (tests/red-register-page-without-sign-off.json); the file was then restored."],
+    browser: ["At 1280x800 and 834x1112 with real clicks. Click paths: Design > Architectural workspace > Load demonstration > Drawing sheets > Issue a drawing set > tick a sheet > Checked by, Declared limitations > Review issue > Export issue PDF; Drawing revisions & history > Inspect layout > Export issued PDF; reload. Captures of the review and of the history card were inspected."],
+    limits: [
+      "Partial: the checker name is typed by the person issuing and is not an authenticated identity (there are no accounts). Every place it appears says so, but anyone can type any name.",
+      "Only drawing issues carry it. Quotes, takeoff manifests and exports from other screens do not have a declared checker or limitations from this change; takeoff evidence approval keeps its own named-person stamp.",
+      "It is fixed when the issue is made: there is no way to add or change a sign-off on an issue already issued, and no second checker or countersignature.",
+      "Limitations are free text up to 500 characters; the app does not check what they say or that they match what was actually checked.",
+      "The sign-off is in the issue record and the PDFs of this browser profile; it is not signed or tamper-evident inside the PDF file itself, and not included in DXF, DWG or IFC exports.",
       "Verified in the live development browser at desktop 1280x800 and tablet 834x1112 only: no production-built or native acceptance is claimed, and Jev review is pending.",
     ],
   },
