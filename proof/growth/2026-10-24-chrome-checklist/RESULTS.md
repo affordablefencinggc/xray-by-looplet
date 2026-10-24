@@ -212,3 +212,16 @@ UPDATE: E-01 and E-02 were retested on a freshly started dev server and pass at 
 | Z-10 | PASS | PASS | Schema-1 record with localStorage filled: 'The migration audit could not be recorded, so the legacy project was not upgraded. This browser storage is full...' header 'Save needs attention'; original v1 bytes untouched, no v2 record. Edit triggered via store, not typing. | `proof/growth/2026-10-24-chrome-checklist/screens/Z-10-desktop.png` | `proof/growth/2026-10-24-chrome-checklist/screens/Z-10-tablet.png` |
 | Z-12 | BLOCKED | BLOCKED | Proof expiry is the CLI npm run proof:expiry, not a browser screen; nothing to drive in Chrome. Screenshot is a placeholder (Settings > About this build). | `proof/growth/2026-10-24-chrome-checklist/screens/Z-12-desktop.png` | `proof/growth/2026-10-24-chrome-checklist/screens/Z-12-tablet.png` |
 | Z-13 | PASS | PASS | Settings > About this build shows 'Latest verified build 8e14ac427997', What it delivers, platform table (Windows packaged exe Verified, Web app declared journeys only, Installed application Not verified, macOS and Linux Not tested) and Known limits. | `proof/growth/2026-10-24-chrome-checklist/screens/Z-13-desktop.png` | `proof/growth/2026-10-24-chrome-checklist/screens/Z-13-tablet.png` |
+
+## Re-walk after fixes (fresh dev server on port 8097, commit 3b02cc83, evidence only)
+
+Re-walked in installed Chrome with a fresh profile per run, real keyboard, mouse and wheel input. No source was changed.
+
+| Row | Desktop | Tablet | What I saw | Captures |
+|---|---|---|---|---|
+| U-05 | PASS | PASS | Tab reaches "Resize header"; its ::after is now 3px tall, colour rgb(11, 95, 134) (#0b5f86), 1px from the top, full width: a blue accent bar, not the 1px black hairline. Contrast part of the row still not checked. | `proof/growth/2026-10-24-chrome-checklist/screens/U-05-rewalk-desktop.png`, `proof/growth/2026-10-24-chrome-checklist/screens/U-05-rewalk-tablet.png` (zoomed: `U-05-rewalk-desktop-zoom.png`, `U-05-rewalk-tablet-zoom.png`) |
+| Q-10 | PASS | PASS | Issue purpose starts as "For construction"; clicking it and typing "For tender" gives exactly "For tender" (replaced, no doubling), 0 page errors. | `proof/growth/2026-10-24-chrome-checklist/screens/Q-10-rewalk-desktop.png`, `proof/growth/2026-10-24-chrome-checklist/screens/Q-10-rewalk-tablet.png` |
+| H-08 | PASS | not re-walked | Outlet table now fits the column: OUT-2 flow 1.5, capacity 1, utilisation 150, within capacity No, "1 over capacity" and the outlet-over-capacity line all visible without scrolling. | `proof/growth/2026-10-24-chrome-checklist/screens/H-08-rewalk-desktop.png` |
+| H-11 | PASS with note | not re-walked | The support table now sits in a horizontal scroller (scrollWidth 795 in a 496px box, overflow-x auto). First screen shows Run to Within maximum only; after a real mouse-wheel scroll the Bare pipe 30, Insulation 12, Support count 10, Designed count 11 and Counts agree No columns are reachable. Note: nothing on screen hints that the table scrolls. | `proof/growth/2026-10-24-chrome-checklist/screens/H-11-rewalk-desktop.png`, `proof/growth/2026-10-24-chrome-checklist/screens/H-11-rewalk-desktop-scrolled.png` |
+
+The first-walk results above for these four rows are kept as the record of what was seen before the fixes (14c9fbc4/99e1128f, d087bd09, 2ed496a1).
