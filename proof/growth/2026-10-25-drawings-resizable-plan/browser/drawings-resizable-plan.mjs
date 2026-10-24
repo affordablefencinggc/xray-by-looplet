@@ -87,6 +87,8 @@ try {
         planBox: plan ? Math.round(plan.getBoundingClientRect().height) : null, list: list ? Math.round(list.getBoundingClientRect().height) : null,
         viewport: box(viewport), img: box(img), planTop: plan ? Math.round(plan.getBoundingClientRect().top + (scroller?.scrollTop ?? 0)) : null,
         planNow: q('[role="separator"][aria-label="Resize the plan"]')?.getAttribute("aria-valuenow") ?? null,
+        planMax: Number(q('[role="separator"][aria-label="Resize the plan"]')?.getAttribute("aria-valuemax") ?? "0"),
+        registerBottom: q(".drawing-sheet-manager") ? Math.round(q(".drawing-sheet-manager").getBoundingClientRect().bottom + (scroller?.scrollTop ?? 0)) : null,
         listNow: q('[role="separator"][aria-label="Resize the sheet list"]')?.getAttribute("aria-valuenow") ?? null,
       };
     });
@@ -131,11 +133,12 @@ try {
     const before = await measure();
     await drag("Resize the plan", 200);
     m = await measure();
-    near(m.planBox - before.planBox, 200, 3, "the plan box grew by the drag distance");
-    assert.ok(m.viewport.h - before.viewport.h >= 195, "the plan area grew with it: " + JSON.stringify({ before: before.viewport, after: m.viewport }));
+    const growth = Math.min(200, before.planMax - before.planBox);
+    near(m.planBox - before.planBox, growth, 3, "the plan box grew by the drag distance, or up to the most the plan can use (" + before.planMax + ")");
+    assert.ok(m.viewport.h - before.viewport.h >= growth - 5, "the plan area grew with it: " + JSON.stringify({ before: before.viewport, after: m.viewport }));
     assert.ok(m.img.w >= before.img.w, "the plan did not shrink when its box grew");
     if (vp.name.startsWith("desktop")) assert.ok(m.img.w > before.img.w + 100, "at desktop a taller box shows a visibly larger plan: " + before.img.w + " -> " + m.img.w);
-    await shot(page, vp.name, "02-plan-dragged-taller.png", "after dragging the plan's resize bar down 200 px the plan area is taller and the plan larger (top of the plan)", ".sheets-plan-box");
+    await shot(page, vp.name, "02-plan-dragged-taller.png", "after dragging the plan's resize bar down the plan area is taller and the plan larger, up to what the plan can use (top of the plan)", ".sheets-plan-box");
     found["drag taller"] = "box " + before.planBox + " -> " + m.planBox + "; plan " + before.img.w + " -> " + m.img.w + " wide";
 
     // 3. Dragging far up stops at the minimum, and a double-click puts the default back.
@@ -146,36 +149,41 @@ try {
     await handle("Resize the plan").dblclick();
     await page.waitForTimeout(400);
     m = await measure();
-    assert.equal(m.planNow, "640");
-    near(m.planBox, 640, 2, "double-click restores the default");
+    assert.equal(m.planNow, String(Math.min(640, m.planMax)));
+    near(m.planBox, Math.min(640, m.planMax), 2, "double-click restores the default");
     found["minimum and reset"] = "stops at 240 px; double-click returns to 640 px";
 
     // 4. The keyboard does the same: arrows, Shift for bigger steps, Home and End.
     await focusHandle("Resize the plan");
     await page.keyboard.press("ArrowDown"); await page.keyboard.press("ArrowDown");
-    m = await measure(); assert.equal(m.planNow, "688"); near(m.planBox, 688, 2, "two ArrowDown presses");
+    const top = (await measure()).planMax, clamp = (v) => Math.min(Math.max(v, 240), top);
+    let expected = clamp(640 + 48);
+    m = await measure(); assert.equal(m.planNow, String(expected)); near(m.planBox, expected, 2, "two ArrowDown presses");
     await page.keyboard.press("Shift+ArrowDown");
-    m = await measure(); assert.equal(m.planNow, "784"); near(m.planBox, 784, 2, "Shift+ArrowDown");
+    expected = clamp(expected + 96);
+    m = await measure(); assert.equal(m.planNow, String(expected)); near(m.planBox, expected, 2, "Shift+ArrowDown");
     await page.keyboard.press("ArrowUp");
-    m = await measure(); assert.equal(m.planNow, "760");
+    expected = clamp(expected - 24);
+    m = await measure(); assert.equal(m.planNow, String(expected));
     await page.keyboard.press("Home");
     m = await measure(); assert.equal(m.planNow, "240");
     await page.keyboard.press("End");
-    m = await measure(); assert.equal(m.planNow, "2400");
+    m = await measure(); assert.equal(m.planNow, String(top), "End goes to the most the plan can use");
     await page.keyboard.press("Tab");
     await focusHandle("Resize the plan");
     await page.keyboard.press("Home"); await page.keyboard.press("Enter");
     m = await measure(); assert.equal(m.planNow, "240", "an unrelated key changes nothing");
     await handle("Resize the plan").dblclick();
     await page.waitForTimeout(300);
-    found["keyboard"] = "ArrowDown +24, Shift +96, ArrowUp -24, Home 240, End 2400, other keys ignored";
+    found["keyboard"] = "ArrowDown +24, Shift +96, ArrowUp -24, Home 240, End the most the plan can use (" + top + "), other keys ignored";
 
     // 5. The sheet list has its own bar: dragging it up shortens the list and pulls the plan up by the same amount.
     const listBefore = await measure();
     await drag("Resize the sheet list", -200);
     m = await measure();
     near(listBefore.list - m.list, 200, 3, "the list got shorter by the drag distance");
-    near(listBefore.planTop - m.planTop, 200, 3, "and the plan moved up by the same amount");
+    near(listBefore.registerBottom - m.registerBottom, 200, 3, "and the register ends 200 px higher");
+    assert.equal(m.planTop, listBefore.planTop, "the plan, which sits above the register, did not move");
     assert.equal(m.listNow, "100");
     await focusHandle("Resize the sheet list");
     await page.keyboard.press("Shift+ArrowDown");
@@ -212,9 +220,10 @@ try {
     await showDrawings();
     m = await measure();
     assert.equal(m.listNow, "300", "a non-number is the default");
-    assert.equal(m.planNow, "2400", "an absurd number is pulled in to the maximum");
+    assert.equal(m.planNow, String(m.planMax), "an absurd number is shown at the most the plan can use, not as a 2400 px blank box");
+    assert.ok(m.planMax < 2400, "the plan bar's maximum is what the plan can use: " + m.planMax);
     await page.evaluate((k) => localStorage.removeItem(k), KEY);
-    found["damaged storage"] = "not JSON gives defaults and is left alone; a non-number gives the default; 1e12 is clamped to 2400";
+    found["damaged storage"] = "not JSON gives defaults and is left alone; a non-number gives the default; 1e12 is shown at the most the plan can use";
 
     evidence.checks.push({ viewport: vp.name, found, defaultPlan: { img: defaultPlan.img, list: defaultPlan.list }, was: WAS[vp.name] });
     evidence.runs.push({ name: vp.name, viewport: { width: vp.width, height: vp.height }, browserErrors: errors });
