@@ -1,0 +1,282 @@
+{
+  "schema": "xray.n08.containment-import/v1",
+  "baseUrl": "http://127.0.0.1:8081/",
+  "startedAt": "2026-10-24T12:53:07.565Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "2eb0f54b405ee625feba4f3cbab66e13f65f4d02",
+    "srcChanges": "M src/studio/industries/electrical/ElectricalDraftPanel.tsx\n M src/studio/industries/electrical/boardImport.ts\n M src/studio/industries/electrical/loadScheduleImport.ts\n?? src/studio/industries/electrical/containmentImport.test.ts\n?? src/studio/industries/electrical/containmentImport.ts",
+    "changes": "M src/studio/industries/electrical/ElectricalDraftPanel.tsx\n M src/studio/industries/electrical/boardImport.ts\n M src/studio/industries/electrical/loadScheduleImport.ts\n?? src/studio/industries/electrical/containmentImport.test.ts\n?? src/studio/industries/electrical/containmentImport.ts"
+  },
+  "input": "Playwright locator clicks, which dispatch trusted mouse events at the control's position; no touch or tap events; an isolated on-disk persistent profile in installed Chrome.",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "bad-file-refused",
+          "pass": true,
+          "sentences": "Line 2: the length \"Unknown\" is not a plain number greater than zero, so the row was not imported. Unknown is never turned into zero. Line 4: route \"R1\" carries \"C3\" here but \"C1, C2\" on line 3. A route's rows must agree. Line 5: the allowance \"n/a\" is neither blank nor a plain number greater than zero. A blank means none supplied. Nothing was imported, so a partly read file cannot be mistaken for a whole one."
+        },
+        {
+          "id": "good-file-imported",
+          "pass": true,
+          "routes": 2,
+          "segments": 3
+        },
+        {
+          "id": "containment-judges-imported",
+          "pass": true,
+          "text": "Containment routes and cable lengths Length of each containment route Route Segments (m) Allowance (m) Route length (m) Circuits R1 15.5 2 17.5 C1, C2 R2 5 0 5 C1 Cable length for each circuit Circuit Routes Cable length (m) Order length (m) C1 R1, R2 22.5 23 C2 R1 17.5 18 A circuit on several routes travels them in series, so its length is the sum. Order length rounds up to a whole metre. An allo"
+        },
+        {
+          "id": "same-file-refused",
+          "pass": true
+        },
+        {
+          "id": "survives-reload",
+          "pass": true
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/desktop-1280x800/01-bad-file-refused.png",
+          "label": "A file with an Unknown length, a route whose rows disagree and a bad allowance is refused in sentences naming the lines; nothing is imported",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 140187,
+          "sha256": "0192a45761fa633852304df736d9f41ad2f51565873e08948ccf209b4887b496",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/02-good-file-imported.png",
+          "label": "A good file uploaded through a file chooser: two routes and three segments, each length sourced to the file and line",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 104315,
+          "sha256": "55805454377858aa504b29113c2e7ab64a61746065addd320ffb0f87e0a7bb15",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/03-containment-judges-imported-routes.png",
+          "label": "The containment check gives R1 17.5 m and puts C1 on R1 and R2 (22.5 m, order 23 m)",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 123767,
+          "sha256": "402d20657faa056980d7b5cbffec124bd51edae8b9fc8f9de1d54478723cbd2e",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/04-after-reload.png",
+          "label": "After a reload the imported routes and their sources are still there",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 120407,
+          "sha256": "400f5c6d94a383fe06e51edad1735b09971bf5ffe49646ae70f13af9ebc81f0f",
+          "width": 1280,
+          "height": 800
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "bad-file-refused",
+          "pass": true,
+          "sentences": "Line 2: the length \"Unknown\" is not a plain number greater than zero, so the row was not imported. Unknown is never turned into zero. Line 4: route \"R1\" carries \"C3\" here but \"C1, C2\" on line 3. A route's rows must agree. Line 5: the allowance \"n/a\" is neither blank nor a plain number greater than zero. A blank means none supplied. Nothing was imported, so a partly read file cannot be mistaken for a whole one."
+        },
+        {
+          "id": "good-file-imported",
+          "pass": true,
+          "routes": 2,
+          "segments": 3
+        },
+        {
+          "id": "containment-judges-imported",
+          "pass": true,
+          "text": "Containment routes and cable lengths Length of each containment route Route Segments (m) Allowance (m) Route length (m) Circuits R1 15.5 2 17.5 C1, C2 R2 5 0 5 C1 Cable length for each circuit Circuit Routes Cable length (m) Order length (m) C1 R1, R2 22.5 23 C2 R1 17.5 18 A circuit on several routes travels them in series, so its length is the sum. Order length rounds up to a whole metre. An allo"
+        },
+        {
+          "id": "same-file-refused",
+          "pass": true
+        },
+        {
+          "id": "survives-reload",
+          "pass": true
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/tablet-834x1112/01-bad-file-refused.png",
+          "label": "A file with an Unknown length, a route whose rows disagree and a bad allowance is refused in sentences naming the lines; nothing is imported",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 109917,
+          "sha256": "ca26dc37972d273d3a595e1d5fc11bc27b3c163d3490c81c09b105ce90dc6b9b",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/02-good-file-imported.png",
+          "label": "A good file uploaded through a file chooser: two routes and three segments, each length sourced to the file and line",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 55885,
+          "sha256": "132de4e16edc2ec5787c71b8f7c45e01406e6d52d9b0a30694b4e69b693b3766",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/03-containment-judges-imported-routes.png",
+          "label": "The containment check gives R1 17.5 m and puts C1 on R1 and R2 (22.5 m, order 23 m)",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 97439,
+          "sha256": "8a5815bcebf2be47fa821b8b529f040d7fd715f11f1bef413061c2a471b17a46",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/04-after-reload.png",
+          "label": "After a reload the imported routes and their sources are still there",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 72241,
+          "sha256": "0b1efbb051fd105eb886b7c46d9dcb156b30fec074d4df3b3c75a302640817be",
+          "width": 834,
+          "height": 1112
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "finishedAt": "2026-10-24T12:53:24.602Z",
+  "result": "PASS",
+  "screenshots": [
+    {
+      "file": "runs/desktop-1280x800/01-bad-file-refused.png",
+      "label": "A file with an Unknown length, a route whose rows disagree and a bad allowance is refused in sentences naming the lines; nothing is imported",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 140187,
+      "sha256": "0192a45761fa633852304df736d9f41ad2f51565873e08948ccf209b4887b496",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "file": "runs/desktop-1280x800/02-good-file-imported.png",
+      "label": "A good file uploaded through a file chooser: two routes and three segments, each length sourced to the file and line",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 104315,
+      "sha256": "55805454377858aa504b29113c2e7ab64a61746065addd320ffb0f87e0a7bb15",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "file": "runs/desktop-1280x800/03-containment-judges-imported-routes.png",
+      "label": "The containment check gives R1 17.5 m and puts C1 on R1 and R2 (22.5 m, order 23 m)",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 123767,
+      "sha256": "402d20657faa056980d7b5cbffec124bd51edae8b9fc8f9de1d54478723cbd2e",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "file": "runs/desktop-1280x800/04-after-reload.png",
+      "label": "After a reload the imported routes and their sources are still there",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 120407,
+      "sha256": "400f5c6d94a383fe06e51edad1735b09971bf5ffe49646ae70f13af9ebc81f0f",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "file": "runs/tablet-834x1112/01-bad-file-refused.png",
+      "label": "A file with an Unknown length, a route whose rows disagree and a bad allowance is refused in sentences naming the lines; nothing is imported",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 109917,
+      "sha256": "ca26dc37972d273d3a595e1d5fc11bc27b3c163d3490c81c09b105ce90dc6b9b",
+      "width": 834,
+      "height": 1112
+    },
+    {
+      "file": "runs/tablet-834x1112/02-good-file-imported.png",
+      "label": "A good file uploaded through a file chooser: two routes and three segments, each length sourced to the file and line",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 55885,
+      "sha256": "132de4e16edc2ec5787c71b8f7c45e01406e6d52d9b0a30694b4e69b693b3766",
+      "width": 834,
+      "height": 1112
+    },
+    {
+      "file": "runs/tablet-834x1112/03-containment-judges-imported-routes.png",
+      "label": "The containment check gives R1 17.5 m and puts C1 on R1 and R2 (22.5 m, order 23 m)",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 97439,
+      "sha256": "8a5815bcebf2be47fa821b8b529f040d7fd715f11f1bef413061c2a471b17a46",
+      "width": 834,
+      "height": 1112
+    },
+    {
+      "file": "runs/tablet-834x1112/04-after-reload.png",
+      "label": "After a reload the imported routes and their sources are still there",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 72241,
+      "sha256": "0b1efbb051fd105eb886b7c46d9dcb156b30fec074d4df3b3c75a302640817be",
+      "width": 834,
+      "height": 1112
+    }
+  ]
+}
