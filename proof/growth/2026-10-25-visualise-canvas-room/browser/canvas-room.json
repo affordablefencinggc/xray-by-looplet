@@ -1,0 +1,79 @@
+{
+  "schema": "xray.visualise.canvas-room/v1",
+  "baseUrl": "http://127.0.0.1:8083/",
+  "mode": "green",
+  "startedAt": "2026-10-24T20:15:55.307Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "6f07dc775b4750a6eb61cd731e3fe275c8949658",
+    "changes": "M src/studio/LiveWireframeViewer.tsx\n M src/studio/SourceModelViewer.tsx"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "checks": [
+        {
+          "id": "canvas-follows-the-window",
+          "pass": true,
+          "canvasTop": 506,
+          "canvasH": 480,
+          "canvasW": 1278,
+          "introVisible": false,
+          "windowH": 800,
+          "scrollerBottom": 755,
+          "target": 480
+        },
+        {
+          "id": "description-not-above-the-canvas",
+          "pass": true,
+          "introVisible": false
+        },
+        {
+          "id": "description-kept-in-details",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "checks": [
+        {
+          "id": "canvas-follows-the-window",
+          "pass": true,
+          "canvasTop": 559,
+          "canvasH": 667,
+          "canvasW": 832,
+          "introVisible": false,
+          "windowH": 1112,
+          "scrollerBottom": 1067,
+          "target": 667
+        },
+        {
+          "id": "description-not-above-the-canvas",
+          "pass": true,
+          "introVisible": false
+        },
+        {
+          "id": "description-kept-in-details",
+          "pass": true
+        }
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "file": "runs/desktop-1280x800/01-visualise-canvas.png",
+      "label": "Visualise 3D viewer: the canvas is taller and the description no longer sits above it",
+      "bytes": 84185,
+      "sha256": "81a67992ba4b8129e499ec6830700746688e103f3b7ca3394c3325a6891780b6"
+    },
+    {
+      "file": "runs/tablet-834x1112/01-visualise-canvas.png",
+      "label": "Visualise 3D viewer: the canvas is taller and the description no longer sits above it",
+      "bytes": 107256,
+      "sha256": "c5826b88aa02ab039473e72be913e6baded0226aea9b0a18f81caf855803fe5f"
+    }
+  ],
+  "finishedAt": "2026-10-24T20:16:18.236Z"
+}

@@ -528,7 +528,7 @@ export function SourceModelViewer({ model, planName, message, mode = "components
         </li>)}
       </ul>}
     </header>
-    <div className="relative min-h-80 flex-1">
+    <div className="relative min-h-[clamp(20rem,60vh,48rem)] flex-1">
       <div ref={hostRef} className="absolute inset-0" />
       {rendererError && <p role="status" className="absolute inset-x-3 top-3 rounded-panel bg-card/95 p-3 text-sm">{rendererError}</p>}
       <p className="pointer-events-none absolute bottom-2 left-2 rounded-panel bg-card/90 px-2 py-1 text-xs text-muted">Drag to orbit · scroll to zoom · select a {isPlanTrace ? "traced object" : isFraming ? "framing part" : "part"} to inspect its source</p>

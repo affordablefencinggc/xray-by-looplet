@@ -1,0 +1,48 @@
+{
+  "schema": "xray.visualise.canvas-room/v1",
+  "baseUrl": "http://127.0.0.1:8080/",
+  "mode": "red",
+  "startedAt": "2026-10-24T20:16:18.580Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "6f07dc775b4750a6eb61cd731e3fe275c8949658",
+    "changes": "M src/studio/LiveWireframeViewer.tsx\n M src/studio/SourceModelViewer.tsx"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "checks": [
+        {
+          "id": "canvas-follows-the-window",
+          "pass": false,
+          "canvasTop": 552,
+          "canvasH": 320,
+          "canvasW": 1278,
+          "introVisible": true,
+          "windowH": 800,
+          "scrollerBottom": 755,
+          "target": 480
+        },
+        {
+          "id": "description-not-above-the-canvas",
+          "pass": false,
+          "introVisible": true
+        },
+        {
+          "id": "description-kept-in-details",
+          "pass": false
+        }
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "file": "runs-red/desktop-1280x800/01-visualise-canvas.png",
+      "label": "Visualise 3D viewer: the canvas is taller and the description no longer sits above it",
+      "bytes": 100474,
+      "sha256": "8ad0938c84745e017ac3e4ec1c25e5facbef4417f59a4009b8c31658fceb0635"
+    }
+  ],
+  "finishedAt": "2026-10-24T20:16:28.192Z"
+}
