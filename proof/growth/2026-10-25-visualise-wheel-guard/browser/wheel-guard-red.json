@@ -1,0 +1,39 @@
+{
+  "schema": "xray.visualise.wheel-guard/v1",
+  "baseUrl": "http://127.0.0.1:8080/",
+  "mode": "red",
+  "startedAt": "2026-10-24T20:50:39.874Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "cc8c95a38f44f51a939a3ae59f0e04bf7bf08ec7",
+    "changes": "M src/studio/SourceModelViewer.tsx"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "checks": [
+        {
+          "id": "plain-wheel-scrolls-and-does-not-zoom",
+          "pass": false,
+          "topBefore": 235,
+          "topPlain": 235,
+          "scrolled": false
+        },
+        {
+          "id": "ctrl-wheel-zooms",
+          "pass": true
+        }
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "file": "runs-red/desktop-1280x800/01-after-wheel.png",
+      "label": "After a plain wheel (page scrolled, model unchanged) and a Ctrl+wheel (model zoomed in)",
+      "bytes": 92441,
+      "sha256": "730267590af264fe2645789147abdfdbf42f9dd6c271e0e304385855518a127e"
+    }
+  ],
+  "finishedAt": "2026-10-24T20:50:52.764Z"
+}
