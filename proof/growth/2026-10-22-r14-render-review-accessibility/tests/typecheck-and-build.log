@@ -1,29 +1,29 @@
 2026-10-22-r14-render-review-accessibility H0 typecheck and build
-captured: 2026-10-24T06:06:31.771Z
-source.commit: 271471af6185134fb2682a4a244957be85e9bae1
-source.subject: chore(proof): add R-08 to the pricing row tools and WHERE-TO-SEE-IT
+captured: 2026-10-24T15:54:19.429Z
+source.commit: 7973925ff5c63099738a77d10ed5209e6a142a72
+source.subject: proof(drawings): resizable sheet list and plan, desktop and tablet, red runs, gates
 source.changes: (clean)
 $ npm run typecheck
-started: 2026-10-24T05:59:58.974Z
-finished: 2026-10-24T06:00:23.853Z
+started: 2026-10-24T15:53:11.544Z
+finished: 2026-10-24T15:53:49.236Z
 exit: 0
 
 
 
 $ vite build (no db:migrate)
-started: 2026-10-24T06:00:23.854Z
-finished: 2026-10-24T06:05:23.552Z
+started: 2026-10-24T15:53:49.236Z
+finished: 2026-10-24T15:53:55.118Z
 exit: 0
 
-See https://rolldown.rs/reference/InputOptions.checks#plugintimings for more details.
+[90m[[90mnitro[90m][39m [32m✔[39m You can deploy this build using [36mnpx nitro deploy --prebuilt[39m
+[build-resources] Local Windows build: below-normal priority; Rayon workers=6.
+(node:104644) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+[33m[33m[INEFFECTIVE_DYNAMIC_IMPORT] [0mnode_modules/three/examples/jsm/loaders/GLTFLoader.js is dynamically imported by src/studio/SiteImport.tsx but also statically imported by src/studio/FirstPersonArm.ts, dynamic import will not move module into another chunk.
 [39m
-[33m[33m[PLUGIN_TIMINGS] [0mPlugin hooks ran for 6.4s of this 28.2s build (23%).
-The slowest hooks, timed inside each callback (the wait before a callback starts is excluded, the time it awaits is included):
-  - vite:asset renderChunk (14%, 4.1s, 67 calls)
-Additional hook time came from the hooks below and from hooks under 1s.
-2 hooks are listed without a time. Their calls overlapped, so the time inside one call includes work from other calls. To find their cost, profile the build with `node --cpu-prof`:
-  - nitro:externals resolveId (70 calls)
-  - nitro:virtual-deps resolveId (30 calls)
-See https://rolldown.rs/reference/InputOptions.checks#plugintimings for more details.
-[39m
+[33m[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.[39m
 

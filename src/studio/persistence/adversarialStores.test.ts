@@ -257,6 +257,8 @@ test("every persisted data store has an adversarial adapter: a new key family fa
     "xray:project-lifecycle", "xray:export-logged",
     // Whether the Getting started card was hidden on this browser: losing it costs one click.
     "xray:onboarding-dismissed",
+    // How tall the sheet list and the plan are on Sheets & files: a display preference. Hostile bytes give the defaults (sheetsLayout.test.ts).
+    "xray:sheets-layout",
   ]);
   // Data stores NOT yet under this suite: the honest gap. Each leaves this list by getting an adapter.
   // scale-recovery and project-shelf left this list when adversarialScaleShelf.test.ts covered them; the list is empty and a store that cannot yet be covered goes here by name.
