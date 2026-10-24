@@ -113,7 +113,8 @@ try {
       found["overflow " + k + " px"] = "no cue";
     }
     await overflowBy(2);
-    await shot(page, vp.name, "02-overflow-2px-no-cue.png", "the items table forced to overflow by 2 px: nothing hidden, no cue", ".takeoff-items-table-scroll");
+    // The forced-width captures are taken at tablet only: at desktop a 778 px wrapper does not fit its 564 px column and spills over the layout.
+    if (vp.name.startsWith("tablet")) await shot(page, vp.name, "02-overflow-2px-no-cue.png", "the items table forced to overflow by 2 px: nothing hidden, no cue", ".takeoff-items-table-scroll");
 
     // 3. Just past the tolerance the cue shows, and it goes away once the last column is in view.
     await overflowBy(9);
@@ -125,7 +126,7 @@ try {
     s = await wrapState(page);
     assert.deepEqual([s.hint, s.hintVisible, s.attr], [true, true, "right"], "40 px of overflow shows the cue: " + JSON.stringify(s));
     assert.match(await page.locator("[data-scroll-hint]").first().innerText(), /More columns to the right\. Scroll sideways to see them\./);
-    await shot(page, vp.name, "03-overflow-40px-cue.png", "the items table forced to overflow by 40 px: a column is hidden, so the edge shadow and the line show", ".takeoff-items-table-scroll");
+    if (vp.name.startsWith("tablet")) await shot(page, vp.name, "03-overflow-40px-cue.png", "the items table forced to overflow by 40 px: a column is hidden, so the edge shadow and the line show", ".takeoff-items-table-scroll");
     await scrollTo(20); s = await wrapState(page);
     assert.equal(s.hint, true, "20 px still hidden, cue stays: " + JSON.stringify(s));
     await scrollTo(33); s = await wrapState(page);
