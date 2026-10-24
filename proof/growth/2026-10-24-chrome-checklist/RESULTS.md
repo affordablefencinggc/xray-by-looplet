@@ -379,3 +379,19 @@ Desktop 1280x800 and tablet 834x1112, fresh Chrome profile, 13-sheet synthetic P
 Anything worse than before: on tablet there is no on-screen way to add a second drawing once one is open, only Ctrl+K (not discoverable). Nothing else is worse; the three re-walk 11 problems are fixed.
 
 Captures: screens/sticky-1-first-screen-<size>.png, sticky-2-after-scroll-<size>.png, sticky-2b-far-scroll-<size>.png, sticky-3-home-<size>.png, sticky-4-end-<size>.png, archive-1-review-<size>.png, archive-2-after-confirm-<size>.png, add-0-open-plans-<size>.png, add-1-second-file-<size>.png, add-2-first-file-again-desktop.png, add-3-tablet-via-palette.png.
+
+## Re-walk 13: the Add drawing button (commit 7623d358, existing dev server on port 8080, evidence only)
+
+Desktop 1280x800 and tablet 834x1112, fresh Chrome profile, 13-sheet synthetic PDF, then Synthetic-D01-Second-File.pdf (2 pages), real clicks and file choosers.
+
+| Check | Desktop | Tablet | What I saw |
+|---|---|---|---|
+| Add drawing button on the first screen | PASS | PASS | "Add drawing" sits in the Drawings heading row beside "Sheet controls" (desktop x 1010, y 180; tablet x 564, y 180), fully on the first screen at both sizes. On tablet it is the first on-screen way to add a file. |
+| Real file chooser adds the second PDF | PASS | PASS | Clicking it opens a file chooser; choosing the 2-page file loads it (heading and plan update). |
+| Sheet controls lists both files | PASS | PASS | In the register, Source drawing lists synthetic-heavy-13-page.pdf and Synthetic-D01-Second-File.pdf; the register reads Active (2) Archived (0) for the new file. |
+| Switch back to the first file | PASS | PASS | Selecting synthetic-heavy-13-page.pdf again shows Active (13) Archived (0), 13 View page buttons, down to Sheet 13; View page 13 opens it (heading "Sheet 13"). Selecting the second file again shows Active (2). Done on tablet too, which re-walk 12 did not. |
+| Old Ctrl+K route | PASS | PASS | Ctrl+K, typing "open" and choosing "Open a drawing" still opens the file chooser at both sizes. |
+
+Anything worse: no. 0 page errors.
+
+Captures: screens/adddrawing-1-first-screen-<size>.png, adddrawing-2-after-add-<size>.png, adddrawing-3-sheet-controls-<size>.png, adddrawing-4-back-to-first-<size>.png.
