@@ -183,8 +183,11 @@ await check("services-slice-committed", () => {
   // The evidence must name a commit that already carries the services code, whichever
   // commit HEAD happened to be when the journey ran.
   const named = evidence.source.commit;
-  const carries = gitText(["show", "--name-only", "--format=", named, "--", "src/studio/industries/plumbing/processService.ts"]);
-  assert.ok(carries.includes("processService.ts"), "the services browser evidence names a commit without the services code");
+  // A later run (a re-proof on current code) names a descendant of the services commit, so the test is ancestry, not that the
+  // named commit itself touched the file.
+  let carries = false;
+  try { run("git", ["merge-base", "--is-ancestor", servicesCommit, named]); carries = true; } catch { carries = false; }
+  assert.ok(carries, "the services browser evidence names a commit that does not contain the services code");
   assert.deepEqual(evidence.browserErrors, [], "the services browser run reported errors");
   return "the services slice is committed at " + servicesCommit.slice(0, 8) + " and its browser run names it";
 });
@@ -272,9 +275,10 @@ await check("plumbing-suites-green", () => {
   const counts = tapCounts(result.stdout);
   assert.equal(result.exit, 0, "the plumbing suites did not exit 0");
   assert.equal(counts.fail, 0, "the plumbing suites reported failures");
-  assert.equal(counts.tests, 214, "expected 214 plumbing tests, saw " + counts.tests);
-  assert.equal(counts.pass, 214);
-  return "214 tests, 214 pass, 0 fail";
+  // The plumbing suites grow as tests are added, so the bound is a floor (214 when the package was first proved), not an exact count.
+  assert.ok(counts.tests >= 214, "expected at least 214 plumbing tests, saw " + counts.tests);
+  assert.equal(counts.pass, counts.tests, "every plumbing test passes");
+  return counts.tests + " tests, " + counts.pass + " pass, 0 fail (at least 214 when first proved)";
 });
 
 await check("manifest-registration", () => {
