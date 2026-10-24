@@ -3,7 +3,7 @@
 // The generator tools in ./tools read this file; nothing here is a claim beyond those packages.
 const PKG = (name) => "proof/growth/2026-10-22-" + name;
 
-export const ROW_ORDER = ["E-05", "E-06", "E-04", "E-08", "E-09", "E-10", "E-12", "E-13", "E-07", "B-03", "B-08", "B-14", "B-02", "E-14", "E-15", "E-11", "E-01", "E-02", "X-12", "X-10", "X-13", "X-11", "X-14", "X-06", "X-07", "X-08", "Q-02", "Q-12", "U-09", "U-13", "U-05", "U-08", "U-02", "U-11", "U-04", "U-03", "U-06", "U-01", "Z-09", "Z-12", "Z-08", "Z-10", "R-14", "B-13", "B-12", "Q-07", "Q-04", "C-13", "D-11", "D-12", "C-12", "Q-10"];
+export const ROW_ORDER = ["E-05", "E-06", "E-04", "E-08", "E-09", "E-10", "E-12", "E-13", "E-07", "B-03", "B-08", "B-14", "B-02", "E-14", "E-15", "E-11", "E-01", "E-02", "X-12", "X-10", "X-13", "X-11", "X-14", "X-06", "X-07", "X-08", "Q-02", "Q-12", "U-09", "U-13", "U-05", "U-08", "U-02", "U-11", "U-04", "U-03", "U-06", "U-01", "Z-09", "Z-12", "Z-08", "Z-10", "R-14", "B-13", "B-12", "Q-07", "Q-04", "C-13", "D-11", "D-12", "C-12", "Q-10", "R-08"];
 
 export const rows = {
   "E-05": {
@@ -1156,6 +1156,34 @@ export const rows = {
       "It is fixed when the issue is made: there is no way to add or change a sign-off on an issue already issued, and no second checker or countersignature.",
       "Limitations are free text up to 500 characters; the app does not check what they say or that they match what was actually checked.",
       "The sign-off is in the issue record and the PDFs of this browser profile; it is not signed or tamper-evident inside the PDF file itself, and not included in DXF, DWG or IFC exports.",
+      "Verified in the live development browser at desktop 1280x800 and tablet 834x1112 only: no production-built or native acceptance is claimed, and Jev review is pending.",
+    ],
+  },
+  "R-08": {
+    title: "Viewpoint snapshots", state: "partial", pkg: PKG("r08-viewpoint-snapshot"), harness: "r08-viewpoint-snapshot",
+    acceptance: "Snapshot retains camera, selection, model revision and annotation.",
+    priorState: "partial",
+    reading: "I read it as: when someone records a Model view, the record keeps what they were looking at (camera), what they had selected, which model it was taken from (so a stale record is not mistaken for the current model) and a note they wrote. The register said the camera and a real source identity were kept, and that selection and annotation were not. I delivered selection and a typed note, and I read the existing source and scene hashes as the model revision, since this viewer has no revision counter.",
+    summary: "A recorded Model view now carries two more things. The Model viewer publishes the part that is selected (picked with a click on the 3D canvas), and Render > Snapshot note takes a short note typed before pressing Record camera. The note has whitespace collapsed and is limited to 300 characters (the field stops typing at the limit and the module refuses a longer one). The record, the session snapshot shape (now schema v3) and the downloaded local brief include selection, annotation, the source hash, the scene hash and the camera. A later change of selection does not rewrite an earlier record; recording again with nothing selected and no note says so. These behaviours are covered by unit tests: the viewer snapshot carries the selection, a record keeps selection and note, a later selection does not change it, an over-long note and a malformed selection are refused, and a record without a note is the same object as before. In the browser at both viewports with real clicks: a click on the 3D canvas selects a part, Clear part selection clears it, and the Render page shows the Snapshot note field with the 300-character limit. The Q-02 smoke gate was run after the change: 90 screens, 0 problems.",
+    changed: [
+      "`src/studio/modelViewSnapshot.ts`: schema v3 with selection and annotation, the note rules, and recording with a note.",
+      "`src/studio/SourceBuildingViewer.tsx`: the viewer publishes the selected part with the camera.",
+      "`src/studio/RenderStudio.tsx`: the Snapshot note field, the recorded selection and note readout.",
+      "`src/studio/modelViewSnapshot.test.ts` and `src/studio/assistant/renderTool.test.ts`: the new behaviour and the new snapshot shape.",
+    ],
+    code: ["src/studio/modelViewSnapshot.ts", "src/studio/SourceBuildingViewer.tsx", "src/studio/RenderStudio.tsx", "src/studio/modelViewSnapshot.test.ts", "src/studio/assistant/renderTool.test.ts"],
+    suites: [{ name: "viewpoint snapshot", log: "tests/viewpoint-snapshot-suite.log", note: "modelViewSnapshot.test.ts and renderTool.test.ts" }],
+    red: [
+      "With the record changed to drop the selection, by an edit script, the new unit test fails (tests/red-record-drops-selection.log); the file was then restored.",
+      "With the Render page's note field renamed, by an edit script, the browser harness fails because it cannot find the Snapshot note field (tests/red-note-field-missing.json); the file was then restored.",
+    ],
+    browser: ["At 1280x800 and 834x1112 with real pointer events. Click paths: Design > Architectural workspace > Load demonstration > (the design is mounted in Model by calling the assistant's show_design_in_model tool function) > Visualise > 3D viewer > Authored design > click a part on the canvas > Clear part selection; Renders. Captures of the selected part and of the Render page were inspected."],
+    limits: [
+      "Partial: recording a view with its selection and note was NOT exercised in a browser. Record camera only works for a Model matched to a source drawing (a catalogued reconstruction or a live trace), and the only reconstructions available are bundled sample plans, not a synthetic fixture; a designed model never holds a snapshot. The record, selection and note behaviour is proved by unit tests on the module and by the typed build, not by a browser run of the full path.",
+      "The annotation is a short typed note stored with the view, not drawn markup on the 3D image: nothing is drawn on the camera view and nothing is placed in the scene.",
+      "The model revision is read as the source hash and the scene hash. The viewer has no revision counter, so a snapshot cannot say 'revision 4'.",
+      "Snapshots are session-only: they are not saved with the project and are lost on reload.",
+      "Only one part can be selected, and the selection is the part's id as shown by the viewer; a record does not restore the selection when the camera is reopened.",
       "Verified in the live development browser at desktop 1280x800 and tablet 834x1112 only: no production-built or native acceptance is claimed, and Jev review is pending.",
     ],
   },
