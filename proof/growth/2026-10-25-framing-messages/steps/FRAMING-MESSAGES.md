@@ -40,3 +40,9 @@ Not a register row. Defects found by the Chrome-walk chat on a 24-page residenti
   independently and results are merged) but would make very large sheets heavy.
 - Designed refusals (a junction on an opening's studs, an opening that does not fit) still travel as HTTP 422 and show as red console errors.
 - No Jev review, no production or native claim.
+
+## Follow-up, 25 Oct 2026 (re-walk 9 by the Chrome-walk chat)
+
+- The over-limit alert said 536 walls while the plan line said 722, with no explanation. It now says "This sheet has 722 wall runs. Wall framing handles at most 500 walls of one stud size at a time and the largest group here has 536, so it was not framed ...". When the sheet has one group the older wording is kept.
+- "No wall could be framed" still offered a Retry that cannot help. It is now a final answer like the over-limit one: no Retry, and the framing button reads "No wall could be framed" and is disabled (`NothingFramed`). The browser journey asserts both; the red run against the earlier build fails on the Retry.
+- Not changed: the framing notes name walls and openings by internal ids (wall-h-25, opening-5, "+ 3 more") that a person cannot find on the drawing, and are plain unstyled lines. That needs the traced parts to carry a human label; it is a separate piece of work.

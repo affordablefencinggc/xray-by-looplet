@@ -474,9 +474,11 @@ async function framedBatch(batch: FramingBatch, framer: Framer, notes: FramingNo
 export class FramingTooLarge extends Error {
   readonly walls: number;
   readonly limit: number;
-  constructor(walls: number, limit: number) {
+  constructor(walls: number, limit: number, totalRuns: number = walls) {
     super(
-      `This sheet has ${walls} wall runs of one stud size and wall framing handles at most ${limit} at a time, so it was not framed. The 3D plan model is not affected. Choose a source page with fewer walls to frame it`,
+      totalRuns > walls
+        ? `This sheet has ${totalRuns} wall runs. Wall framing handles at most ${limit} walls of one stud size at a time and the largest group here has ${walls}, so it was not framed. The 3D plan model is not affected. Choose a source page with fewer walls to frame it`
+        : `This sheet has ${walls} wall runs and wall framing handles at most ${limit} at a time, so it was not framed. The 3D plan model is not affected. Choose a source page with fewer walls to frame it`,
     );
     this.name = "FramingTooLarge";
     this.walls = walls;
@@ -484,9 +486,17 @@ export class FramingTooLarge extends Error {
   }
 }
 
-export function assertWithinFramingLimit(batches: readonly FramingBatch[]): void {
+/** No wall of this sheet can be framed. The same walls are refused every time, so retrying cannot help. */
+export class NothingFramed extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "NothingFramed";
+  }
+}
+
+export function assertWithinFramingLimit(batches: readonly FramingBatch[], totalRuns?: number): void {
   const biggest = Math.max(0, ...batches.map((batch) => batch.request.walls.length));
-  if (biggest > MAX_FRAMING_WALLS) throw new FramingTooLarge(biggest, MAX_FRAMING_WALLS);
+  if (biggest > MAX_FRAMING_WALLS) throw new FramingTooLarge(biggest, MAX_FRAMING_WALLS, totalRuns ?? biggest);
 }
 
 /** Frame the walls of an automatic trace and return the scene with the tagged parts in it. Throws a plain-words error when nothing can be framed. */
@@ -496,7 +506,7 @@ export async function frameTrace(scene: SourceBuilding, defaults: FramingDefault
   for (const item of traced.unframed) notes.push({ level: "warning", text: `${item.what === "opening" ? "Opening" : "Wall"} ${item.id} was not framed: ${item.reason}.` });
   const results: WallFramingResult[] = [];
   const batches = framingBatches(traced.runs, traced.wallHeightM, defaults);
-  assertWithinFramingLimit(batches);
+  assertWithinFramingLimit(batches, scene.summary.wallRuns);
   for (const batch of batches) {
     const result = await framedBatch(batch, framer, notes);
     if (result) results.push(result);
@@ -504,7 +514,7 @@ export async function frameTrace(scene: SourceBuilding, defaults: FramingDefault
   if (!results.length) {
     const shown = notes.slice(0, 3).map((note) => note.text).join(" ");
     const more = notes.length > 3 ? ` (and ${notes.length - 3} more)` : "";
-    throw new Error(`No wall in this trace could be framed.${shown ? ` ${shown}${more}` : ""}`);
+    throw new NothingFramed(`No wall in this trace could be framed.${shown ? ` ${shown}${more}` : ""}`);
   }
   const merged = mergeFramingResults(results);
   const framed = framedScene(scene, traced.runs, merged);

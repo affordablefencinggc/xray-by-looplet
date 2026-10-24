@@ -71,6 +71,12 @@ async function runOne(spec) {
   { // B. every wall refused
     const { context, page } = await open(spec, "Synthetic-Printed-Scale-Plan.pdf", refused);
     const alert = (await page.getByTestId("live-trace-framing-error").innerText()).replace(/\s+/g, " ");
+    const retryB = await page.getByTestId("live-trace-framing-error").getByRole("button", { name: "Retry" }).count();
+    const labelB = (await page.getByTestId("live-trace-framing").innerText()).trim();
+    const disabledB = await page.getByTestId("live-trace-framing").isDisabled();
+    run.checks.push({ id: "none-framed-no-retry", pass: retryB === 0 && disabledB && /No wall could be framed/.test(labelB), retryB, labelB, disabledB });
+    assert.equal(retryB, 0, "no Retry that cannot help when no wall could be framed");
+    assert.ok(disabledB && /No wall could be framed/.test(labelB), "the framing button says no wall could be framed (" + labelB + ")");
     await shot(page, "02-every-wall-refused-says-why.png", "No wall could be framed: the message gives the reason");
     run.checks.push({ id: "none-framed-says-why", pass: /No wall in this trace could be framed\./.test(alert) && /was not framed: \d+ mm thick: thicker than a framed wall/.test(alert) && !/\.\./.test(alert), alert: alert.slice(0, 700) });
     assert.match(alert, /No wall in this trace could be framed\./);
