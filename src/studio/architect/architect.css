@@ -219,13 +219,21 @@
   border: 1px solid var(--color-line); border-radius: 8px;
 }
 .arch-navigation button { min-height: 44px; }
+/* R-01/R-02/R-06: the legend is a thin strip along the bottom of the 3D canvas. At the top it sat in the same band as the mode
+   toolbar and covered its last button (Capture mouse) and, on a narrow canvas, about half of the view. The walk-through caption
+   sits 88px above the bottom edge (walkDoors.css), so the strip never meets it. */
 .architect-lifecycle-legend {
   position: absolute;
-  top: 8px;
+  bottom: 8px;
+  left: 8px;
   right: 8px;
   z-index: 2;
-  width: min(250px, calc(100% - 16px));
-  padding: 6px 8px;
+  width: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  padding: 4px 8px;
   color: var(--color-ink);
   background: #f8f7f1dc;
   border: 1px solid var(--color-line);
@@ -249,9 +257,9 @@
 }
 .architect-lifecycle-legend ul {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 4px 8px;
-  margin: 7px 0 0;
+  grid-template-columns: repeat(5, auto);
+  gap: 4px 12px;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
@@ -511,13 +519,7 @@
     border-left: 0;
     border-top: 1px solid #bdc9c0;
   }
-  .architect-lifecycle-legend {
-    top: 64px;
-    right: 8px;
-    left: 8px;
-    width: auto;
-  }
-  .architect-lifecycle-legend ul { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px 6px; }
+  .architect-lifecycle-legend ul { grid-template-columns: repeat(5, auto); gap: 4px 8px; }
   .architect-header {
     align-items: flex-start;
   }
