@@ -490,3 +490,35 @@ Desktop 1280x800 and tablet 834x1112, fresh Chrome profile, Synthetic-T03-Sheet-
 Anything worse than before: only the 18 px sliver of the Rotate buttons above the row on desktop. Otherwise better: tools and plan are on screen together, which was the problem in re-walk 17.
 
 Captures: screens/sticky-row-1-in-view-<size>.png, sticky-row-2-tool-switched-<size>.png, sticky-row-3-run-area-marker-<size>.png, sticky-row-4-pan-<size>.png, sticky-row-5-strip-under-row-<size>.png.
+
+## Re-walk 19: sticky row flush at the top, then a broad pass over the whole app (commit 18657c84, existing dev server on port 8080, evidence only)
+
+Desktop 1280x800 and tablet 834x1112, fresh Chrome profile each, Synthetic-T03-Sheet-Set.pdf for the sticky row check and Synthetic-Printed-Scale-Plan.pdf for the broad pass. Every screen was opened by clicking its tabs; each capture was looked at, and an automated check recorded horizontal overflow, controls running off the window edge and page errors.
+
+### Sticky tool row after the gap fix
+
+| Check | Desktop | Tablet | What I saw |
+|---|---|---|---|
+| Nothing above the tool row | PASS | n/a | The row now sits flush at the top of the scrolling column (row y 168 to 254, 86 px tall; it was y 180 with an 18 px sliver of the Rotate buttons above it). The captures show the row with nothing above it, also after scrolling (sticky2-row-1 and sticky2-row-5). |
+| Run, Area, Marker with real clicks | PASS | PASS | Run 32.50 m and Area 62.50 m2, both exact; none of the click points was under the row or outside the window; tool switches (Run, Area, Marker, Rectangle, Gate) one click each, plan did not jump; left-drag pan (-80, -40) still exact. |
+| Does not cover the Scope button or the plan toolbar | PASS | PASS | The element at the centre of the Scope button and the Snap button is the button itself on both sizes. The row covers the top about 20 px of the desktop plan box (blank margin only). |
+| Anything else moved | PASS | PASS | Tablet is unchanged (row y 168 to 242 above a plan at y 353, same as re-walk 18). Nothing else moved. |
+
+### Broad pass, one line per screen (no new regression found)
+
+| Screen | Desktop | Tablet |
+|---|---|---|
+| Drawings > Sheets & files | Fine: Add drawing and Sheet controls in the heading, plan with Drag to resize bar on the first screen. | Fine: plan fills the width, bar and Manage sheets under it, nothing under the bottom bars. |
+| Takeoff > Measure | Fine: scale panel, tools, notices, Saved views, plan below; the plan is lower on the page until the scale is locked (known from re-walk 17). | Fine: same stack, plan 640 px, reachable by scrolling. |
+| Takeoff > Quantities & components | Fine: component inventory, inspector on the right. | Fine. |
+| Design > Sketch & redesign | Fine: opens on Source annotations with its notices; Architectural workspace is one pill away (walked in earlier re-walks). | Fine. |
+| Visualise > 3D viewer (Existing building visualisation) | Fine: canvas at y 506, bigger than before, scrolls as one; model cut at the footer until scrolled (as re-walk 15). | Fine: canvas and all controls above the Live assistant bar. |
+| Visualise > Renders | Fine: Looplet site, Render brief cards, no overlap. | Fine. |
+| Visualise > Source-linked components | Fine (empty state for this PDF: No placed CAD components). | Fine. |
+| Estimate > Costs & pricing | Fine; the right-panel 2D measured plan is cramped, a small plan sliver behind its toolbar, the same look as the 22 Oct capture (screens/../2026-10-22-u06-touch-no-clipping/runs/desktop-1280x800/02-estimate-after-touch-import.png), so not a regression. | Fine. |
+| Checks > Review issues | Fine: design model check, blockers, decisions. | Fine, but the sub tab reads "Evidence & expor" cut off (also in the first walk's tablet captures, not new). |
+| Checks > Evidence & exports | Fine: Proof manifest, Exports from this project, artifact and photo cards. | Fine. |
+
+No horizontal overflow and no controls running off the window on any of the 22 screens, and no page errors in either run.
+
+Captures: screens/sticky2-row-*-<size>.png and screens/broad-<screen>-<size>.png (22 files).
