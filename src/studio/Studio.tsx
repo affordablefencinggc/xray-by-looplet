@@ -43,6 +43,7 @@ import { SourceDrawingRegister } from "./SourceDrawingRegister";
 import { SupportingDocumentRegister } from "./SupportingDocumentRegister";
 import { ProjectRecoveryNotice, ProjectSaveFailure } from "./ProjectRecoveryNotice";
 import { SheetManager } from "./SheetManager";
+import { ResizablePlan } from "./SheetsResize";
 import { useSheetLifecycle } from "./useSheetLifecycle.ts";
 import { PriceBookPanel } from "./pricing/PriceBookPanel";
 import { bomLineKey } from "./pricing/bomPricing";
@@ -484,7 +485,7 @@ function SheetsPane({ onOpenPlan }: { onOpenPlan: () => void }) {
       </div></>}
       {s.documentError ? <IntegrityNotice title="Plan source needs attention" message={s.documentError} /> : null}
       {source ? (
-        <DocumentPreview binary={source} pageIndex={s.sheet} className="sheets-document-preview" />
+        <ResizablePlan><DocumentPreview binary={source} pageIndex={s.sheet} className="sheets-document-preview" /></ResizablePlan>
       ) : (
         <>
         <section className="source-ingest" aria-labelledby="source-ingest-title">
