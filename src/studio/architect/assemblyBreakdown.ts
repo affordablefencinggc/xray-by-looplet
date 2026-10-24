@@ -1,4 +1,4 @@
-import { designQuantities } from "./geometry.ts";
+import { designQuantities, roofSurface, type RoofSurface } from "./geometry.ts";
 import type { ArchitectProject } from "./model.ts";
 
 /**
@@ -18,6 +18,8 @@ export type AssemblyLine = {
   rate: string;
   assumptions: string[];
   unresolved: string[];
+  /** T-05: a roof line states both of its areas. The quantity is the sloped one. */
+  areaBasis?: RoofSurface;
 };
 
 export type AssemblyElement = {
@@ -51,12 +53,14 @@ export function designAssemblyBreakdown(p: ArchitectProject): AssemblyBreakdown 
     if (!hostRows?.length) continue;
     const wall = p.walls.find((w) => w.id === host.id);
     const slab = p.slabs.find((s) => s.id === host.id);
+    const roof = p.roofs.find((x) => x.id === host.id);
     const lines = hostRows.map((row): AssemblyLine => {
       const layer = wall?.layers.find((l) => l.id === row.layerId);
       const thicknessMm = layer ? layer.thickness : row.layerId === "slab" && slab ? slab.thickness : null;
       const density = layer?.densityKgM3 ?? null;
       const assumptions: string[] = [];
       const unresolved: string[] = [];
+      let areaBasis: RoofSurface | undefined;
       if (wall) {
         assumptions.push("Net face area: openings deducted and wall junction overlap removed.");
         assumptions.push(
@@ -68,6 +72,13 @@ export function designAssemblyBreakdown(p: ArchitectProject): AssemblyBreakdown 
         assumptions.push(`Slab plan area times ${thicknessMm} mm; edges are not stepped or deducted.`);
       } else if (row.layerId === "roof") {
         assumptions.push("Roof face area measured on the slope from the authored pitch.");
+        if (roof) {
+          const basis = roofSurface(roof);
+          areaBasis = basis;
+          assumptions.push(
+            `Area basis: the quantity is the sloped surface, ${basis.slopedAreaM2.toFixed(3)} m2. The projected plan area is ${basis.projectedAreaM2.toFixed(3)} m2 and is not the quantity.`,
+          );
+        }
       } else {
         assumptions.push("Authored nominal trim profile, not a supplier specification.");
       }
@@ -93,6 +104,7 @@ export function designAssemblyBreakdown(p: ArchitectProject): AssemblyBreakdown 
         rate: row.cost === null ? "Unpriced" : `${row.supplierReference || "no supplier"} ${row.rateRevision || "no revision"}`.trim(),
         assumptions,
         unresolved,
+        ...(areaBasis ? { areaBasis } : {}),
       };
     });
     elements.push({

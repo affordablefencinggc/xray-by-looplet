@@ -1486,6 +1486,18 @@ export function ArchitectWorkspace() {
                         {line.densityKgM3 ?? "unspecified"} kg/m³ · weight{" "}
                         {line.weightKg?.toFixed(1) ?? "unspecified"} kg · rate {line.rate}
                       </div>
+                      {line.areaBasis && (
+                        <div data-testid="line-area-basis">
+                          Area basis: sloped surface {line.areaBasis.slopedAreaM2.toFixed(3)} m² (the quantity) · plan
+                          (projected) {line.areaBasis.projectedAreaM2.toFixed(3)} m² (not the quantity) · pitch{" "}
+                          {line.areaBasis.minPitchDeg === null
+                            ? "unspecified"
+                            : line.areaBasis.minPitchDeg === line.areaBasis.maxPitchDeg
+                              ? `${line.areaBasis.minPitchDeg}°`
+                              : `${line.areaBasis.minPitchDeg}° to ${line.areaBasis.maxPitchDeg}°`}{" "}
+                          · {line.areaBasis.faceCount} faces
+                        </div>
+                      )}
                       <div data-testid="line-origin">
                         Origin: {modelLineProvenance(p, register, line.id).originLabel} · {registerStatusLabel(modelLineProvenance(p, register, line.id).status)}
                       </div>
