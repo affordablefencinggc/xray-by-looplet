@@ -1,4 +1,5 @@
 import { planHighlightFor, type PlanHighlight } from "./planTraceHighlight.ts";
+import { toggleHiddenKind, traceKindLabel, traceKinds, visibleIdentities } from "./planTraceVisibility.ts";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
@@ -51,7 +52,12 @@ export function SourceModelViewer({ model, planName, message, mode = "components
   const [search, setSearch] = useState("");
   const isPlanTrace = mode === "plan-trace";
   const isFraming = mode === "framing";
-  const visibleIdSet = useMemo(() => visibleNodeIds === undefined ? null : new Set(visibleNodeIds), [visibleNodeIds]);
+  // Plan trace view: kinds of object the person has hidden (the roof covers the openings), on top of any list the caller gave.
+  const [hiddenKinds, setHiddenKinds] = useState<ReadonlySet<string>>(() => new Set());
+  const visibleIdSet = useMemo(
+    () => visibleIdentities(model?.objects ?? [], visibleNodeIds === undefined ? null : new Set(visibleNodeIds), isPlanTrace ? hiddenKinds : new Set()),
+    [visibleNodeIds, hiddenKinds, model, isPlanTrace],
+  );
   visibleNodeIdsRef.current = visibleIdSet;
   const visibleObjects = useMemo(
     () => model?.objects.filter((part) => !visibleIdSet || visibleIdSet.has(part.nodeId)) ?? [],
@@ -152,6 +158,7 @@ export function SourceModelViewer({ model, planName, message, mode = "components
     if (first && initialSelectedId) return;
     setSelectedId(null);
     setSearch("");
+    setHiddenKinds(new Set());
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [model?.source.sha256, modelRevision]);
   useEffect(() => {
@@ -548,6 +555,10 @@ export function SourceModelViewer({ model, planName, message, mode = "components
       <button type="button" className="pill" aria-pressed={wireframe} onClick={changeWireframe}>{wireframe ? "Solid" : "Wireframe"}</button>
       <button type="button" className="pill" onClick={() => { controlsRef.current?.fit(); controlsRef.current?.render(); }}>Fit</button>
       <button type="button" className="pill" onClick={exportPng}>PNG</button>
+      {isPlanTrace && model && <div className="flex basis-full flex-wrap items-center gap-1.5 pt-1" role="group" aria-label="Show or hide kinds of object" data-testid="trace-kinds">
+        <span className="kicker">Show</span>
+        {traceKinds(model.objects.map((part) => part.type)).map((kind) => <button key={kind} type="button" className="pill" aria-pressed={!hiddenKinds.has(kind)} data-kind={kind} onClick={() => setHiddenKinds((current) => toggleHiddenKind(current, kind))}>{traceKindLabel(kind)}</button>)}
+      </div>}
       {isFraming && <ul className="flex basis-full flex-wrap items-center gap-x-3 gap-y-1 pt-1 text-[0.7rem]" aria-label="Framing role colour key" data-testid="framing-role-legend">
         {FRAMING_ROLE_LEGEND.map((role) => <li key={role.type} className="inline-flex items-center gap-1.5 whitespace-nowrap">
           <span className="size-2 rounded-full border border-ink/30" style={{ backgroundColor: FRAMING_ROLE_COLORS[role.type] }} aria-hidden="true" />
