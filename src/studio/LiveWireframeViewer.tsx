@@ -7,7 +7,7 @@ import { DocumentPreview } from "./DocumentPreview";
 import { SourceModelViewer } from "./SourceModelViewer";
 import { LoopletMark } from "./LoopletMark";
 import { useReportBusy } from "./busyIndicator";
-import { SCALE_NEEDED_MESSAGE, planTraceScaleBasis } from "./planTraceGate";
+import { SCALE_NEEDED_MESSAGE, lockedTraceScales, planTraceScaleBasis } from "./planTraceGate";
 import { generatePlanTrace, sourceBuildingToPresentationModel, type LivePlanTrace } from "./planTrace";
 import { generateLiveWireframe, pathData, type LiveWireframe } from "./liveWireframe";
 import { useFramingDefaults } from "./framingDefaultsStore";
@@ -111,7 +111,14 @@ export function LiveWireframeViewer({
           const basis = planTraceScaleBasis(useStudio.getState().job.calibrations);
           if (!cached && !basis.ready) throw Error(basis.message ?? "Set and verify the scale first.");
           currentTrace =
-            cached ?? (await generatePlanTrace(source, discover ? null : page, controller.signal));
+            cached ??
+            (await generatePlanTrace(
+              source,
+              discover ? null : page,
+              controller.signal,
+              fetch,
+              lockedTraceScales(useStudio.getState().job.calibrations),
+            ));
           const current = useStudio.getState();
           if (controller.signal.aborted || !liveWireframeSourceIsCurrent(current, source, jobId))
             return;

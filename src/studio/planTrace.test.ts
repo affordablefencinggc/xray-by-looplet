@@ -133,3 +133,25 @@ test("rejects mismatched source/page results before returning a model", async ()
     /identity/,
   );
 });
+
+test("sends the scale locked in Takeoff with the request, and nothing when none is locked", async () => {
+  let sent: Record<string, unknown> = {};
+  await generatePlanTrace(
+    source,
+    2,
+    undefined,
+    async (_url, init) => {
+      sent = JSON.parse(String(init?.body));
+      const selected = response();
+      selected.selection.mode = "selected";
+      return Response.json(selected);
+    },
+    [{ page: 2, mmPerPt: 8.82, value: "locked in Takeoff" }],
+  );
+  assert.deepEqual(sent.scales, [{ page: 2, mmPerPt: 8.82, value: "locked in Takeoff" }]);
+  await generatePlanTrace(source, null, undefined, async (_url, init) => {
+    sent = JSON.parse(String(init?.body));
+    return Response.json(response());
+  });
+  assert.equal("scales" in sent, false);
+});

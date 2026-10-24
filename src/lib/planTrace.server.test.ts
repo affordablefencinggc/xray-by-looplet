@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { validatePlanTraceResult } from "./planTrace.server.ts";
+import { planTraceRequestSchema, validatePlanTraceResult } from "./planTrace.server.ts";
 
 const sha = "a".repeat(64);
 function scene() {
@@ -69,4 +69,17 @@ test("selected-page requests cannot accept an automatic or different-sheet respo
   const selected = output();
   selected.selection.mode = "selected";
   assert.equal(validatePlanTraceResult(selected, { ...input, page: 2 }).selection.mode, "selected");
+});
+
+test("the request accepts locked scales and refuses anything else in them", () => {
+  const base = { pdfBase64: "JVBERi0=", sha256: "a".repeat(64), name: "plan.pdf" };
+  const withScale = (scale: unknown) => planTraceRequestSchema.safeParse({ ...base, scales: [scale] }).success;
+  assert.equal(planTraceRequestSchema.safeParse(base).success, true);
+  assert.equal(withScale({ page: 9, mmPerPt: 8.82, value: "locked in Takeoff" }), true);
+  assert.equal(withScale({ page: 9, mmPerPt: 8.82 }), true);
+  assert.equal(withScale({ page: 9, mmPerPt: 0 }), false);
+  assert.equal(withScale({ page: 9, mmPerPt: 1e9 }), false);
+  assert.equal(withScale({ page: 0, mmPerPt: 8 }), false);
+  assert.equal(withScale({ page: 9, mmPerPt: 8, verified: true }), false);
+  assert.equal(planTraceRequestSchema.safeParse({ ...base, scales: Array(101).fill({ page: 1, mmPerPt: 8 }) }).success, false);
 });

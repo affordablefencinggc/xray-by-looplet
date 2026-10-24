@@ -55,8 +55,36 @@ def _workspace():
             yield Path(temp_dir)
 
 
-def _decode_request(raw: object) -> tuple[bytes, str, str, int | None]:
-    if not isinstance(raw, dict) or set(raw) - {"pdfBase64", "sha256", "name", "page"}:
+def _locked_scales(raw: object) -> dict[int, dict[str, object]]:
+    """Scales the person locked in Takeoff, sent with the request. Nothing else is trusted from this field."""
+    if raw is None:
+        return {}
+    if not isinstance(raw, list) or len(raw) > MAX_PAGES:
+        raise ProtocolError("Invalid locked scale list.")
+    scales: dict[int, dict[str, object]] = {}
+    for item in raw:
+        if not isinstance(item, dict) or set(item) - {"page", "mmPerPt", "value"}:
+            raise ProtocolError("Invalid locked scale.")
+        page, mm_per_pt, value = item.get("page"), item.get("mmPerPt"), item.get("value")
+        if type(page) is not int or not 1 <= page <= MAX_PAGES:
+            raise ProtocolError("A locked scale names an unsupported page.")
+        if type(mm_per_pt) not in (int, float) or not 0.01 <= float(mm_per_pt) <= 5000 or float(mm_per_pt) != float(mm_per_pt):
+            raise ProtocolError(f"The locked scale for page {page} is not a usable size.")
+        if value is not None and (not isinstance(value, str) or len(value) > 80):
+            raise ProtocolError("A locked scale label is invalid.")
+        if page in scales:
+            raise ProtocolError(f"Page {page} has more than one locked scale.")
+        scales[page] = {
+            "mmPerPt": float(mm_per_pt),
+            "value": (value or "locked in Takeoff").strip() or "locked in Takeoff",
+            "verified": True,
+            "source": "takeoff-locked",
+        }
+    return scales
+
+
+def _decode_request(raw: object) -> tuple[bytes, str, str, int | None, dict[int, dict[str, object]]]:
+    if not isinstance(raw, dict) or set(raw) - {"pdfBase64", "sha256", "name", "page", "scales"}:
         raise ProtocolError("Invalid plan trace request.")
     encoded, digest, name, page = raw.get("pdfBase64"), raw.get("sha256"), raw.get("name"), raw.get("page")
     if not isinstance(encoded, str) or not 4 <= len(encoded) <= ((MAX_BYTES + 2) // 3) * 4:
@@ -79,7 +107,7 @@ def _decode_request(raw: object) -> tuple[bytes, str, str, int | None]:
         raise ProtocolError("PDF bytes do not match the active source identity.")
     safe_name = Path(name.replace("\\", "/")).name
     safe_name = re.sub(r"[^\w.() -]", "_", safe_name, flags=re.UNICODE).strip(" .")[:240] or "source.pdf"
-    return content, digest, safe_name, page
+    return content, digest, safe_name, page, _locked_scales(raw.get("scales"))
 
 
 def _page_text(pdf_path: Path) -> dict[int, str]:
@@ -227,7 +255,7 @@ def _scene_score(scene: dict, title_score: int) -> int:
 
 def trace_request(raw: object, *, engine_runner=None) -> dict:
     """Run the deterministic calibration and select or discover a plan sheet."""
-    content, digest, name, requested_page = _decode_request(raw)
+    content, digest, name, requested_page, locked_scales = _decode_request(raw)
     with _workspace() as work_dir:
         pdf_path = work_dir / "source.pdf"
         pdf_path.write_bytes(content)
@@ -241,6 +269,9 @@ def trace_request(raw: object, *, engine_runner=None) -> dict:
         if document.get("sha256") != digest:
             raise ProtocolError("Calibration result does not match this source PDF.")
         scales = _calibration_pages(engine_result)
+        # A scale the person locked in Takeoff fills any page the engine could not verify itself. The engine's own verified scale wins where it has one.
+        for locked_page, locked in locked_scales.items():
+            scales.setdefault(locked_page, locked)
         if requested_page is not None:
             if requested_page not in scales:
                 raise ProtocolError(f"Page {requested_page} has no verified drawing scale; the 3D model was not guessed.")

@@ -1299,6 +1299,7 @@ def build_scene(extracted, number, mm_per_pt, wall_height_m=DEFAULT_WALL_HEIGHT_
     verified = bool(calibration.get('verified'))
     calibration_source = calibration.get('source') or 'caller-supplied'
     calibration_reporter = ('the X-Ray engine' if calibration_source == 'xray-engine'
+                            else 'the person who locked it in Takeoff' if calibration_source == 'takeoff-locked'
                             else 'the caller')
     scene = {
         'schema': SCHEMA,
