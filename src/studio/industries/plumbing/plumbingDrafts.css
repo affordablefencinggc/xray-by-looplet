@@ -14,3 +14,19 @@
   overflow-wrap: normal;
   word-break: normal;
 }
+
+/* H-08 and H-11: the result is a grid, and a grid item will not shrink below its content unless it may. Without min-width: 0 on the result sections and the table wrap, a wide table pushes them past the studio column and the right panel clips it. */
+.plumbing-result > * {
+  min-width: 0;
+}
+
+.plumbing-result .industry-table-wrap {
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.plumbing-result .industry-table-wrap:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
