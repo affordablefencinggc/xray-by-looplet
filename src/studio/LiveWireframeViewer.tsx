@@ -431,7 +431,7 @@ export function LiveWireframeViewer({
         </p>
       )}
       {framingOutcome && showFraming && framingOutcome.notes.length > 0 && (
-        <details open className="live-wireframe-notice" data-testid="live-trace-framing-notes">
+        <details className="live-wireframe-notice" data-testid="live-trace-framing-notes">
           <summary>
             Framing notes ({framingOutcome.notes.length}): some walls were framed differently from the drawing or not at all
           </summary>

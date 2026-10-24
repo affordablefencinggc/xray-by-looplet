@@ -1,0 +1,61 @@
+{
+  "schema": "xray.visualise.scroll-reach/v1",
+  "baseUrl": "http://127.0.0.1:8083/",
+  "mode": "green",
+  "startedAt": "2026-10-24T20:35:48.872Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "cfece74bc7761317deeea45e820e438ce19c1942",
+    "changes": "M src/studio/LiveWireframeViewer.tsx\n M src/studio/liveWireframe.css"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "checks": [
+        {
+          "id": "whole-canvas-reachable-above-the-footer",
+          "pass": true,
+          "canvasH": 480,
+          "canvasTopBefore": 506,
+          "canvasBottomBefore": 986,
+          "canvasBottomAfterScroll": 581,
+          "canvasTopAfterScroll": 101,
+          "footerEdge": 755,
+          "scrollers": 1
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "checks": [
+        {
+          "id": "whole-canvas-reachable-above-the-footer",
+          "pass": true,
+          "canvasH": 667,
+          "canvasTopBefore": 559,
+          "canvasBottomBefore": 1226,
+          "canvasBottomAfterScroll": 893,
+          "canvasTopAfterScroll": 226,
+          "footerEdge": 1067,
+          "scrollers": 1
+        }
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "file": "runs/desktop-1280x800/01-canvas-scrolled-into-reach.png",
+      "label": "Visualise 3D viewer scrolled to its end: the whole canvas sits above the footer bars",
+      "bytes": 93725,
+      "sha256": "3259ccf57d7af69d0e3bc0c4ad91b71d13e637a5bf0ca490cbce47cd6e7b0d26"
+    },
+    {
+      "file": "runs/tablet-834x1112/01-canvas-scrolled-into-reach.png",
+      "label": "Visualise 3D viewer scrolled to its end: the whole canvas sits above the footer bars",
+      "bytes": 102236,
+      "sha256": "3af99cf1865cc89f77271e3143350b0d4201de542172db1be8514244887cfba5"
+    }
+  ],
+  "finishedAt": "2026-10-24T20:36:10.796Z"
+}

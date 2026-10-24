@@ -1,4 +1,5 @@
-.live-wireframe { display: flex; flex-direction: column; height: 100%; min-height: 0; background: var(--color-paper); color: var(--color-ink); }
+/* The whole viewer scrolls, so the full 3D canvas can always be brought above the footer bars; before, only the model panel scrolled, by a few pixels. */
+.live-wireframe { display: flex; flex-direction: column; height: 100%; min-height: 0; overflow-y: auto; background: var(--color-paper); color: var(--color-ink); }
 .live-wireframe-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 20px; }
 .live-wireframe-heading strong { font-size: 18px; }
 .live-wireframe-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
@@ -13,7 +14,7 @@
 .live-wireframe-canvas svg { display: block; min-height: 240px; }
 .live-wireframe-original { position: relative; }
 .live-wireframe-original > .document-preview { height: 100%; min-height: 240px; margin: 0; }
-.live-wireframe-model { display: flex; flex: 1; flex-direction: column; min-height: 360px; overflow: auto; }
+.live-wireframe-model { display: flex; flex: none; flex-direction: column; min-height: 360px; overflow: visible; }
 .live-wireframe-model > section { flex: 1; }
 .live-wireframe-empty { position: relative; display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center; min-height: 320px; margin: 12px 20px; padding: 24px; border: 1px solid var(--color-line); border-radius: 16px; background: var(--color-card); text-align: center; }
 .live-wireframe-loading-mark { position: absolute; top: 16px; right: 16px; }
