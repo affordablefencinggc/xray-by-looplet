@@ -1,3 +1,4 @@
+import { planHighlightFor, type PlanHighlight } from "./planTraceHighlight.ts";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
@@ -13,6 +14,11 @@ type Props = {
   modelRevision?: string | number;
   /** When supplied, only these part identities are visible and selectable. */
   visibleNodeIds?: readonly string[];
+  /** Plan trace and framing views: open the picked object's source page region on the plan. */
+  onShowOnPlan?: (target: PlanHighlight) => void;
+  /** The picked object survives the viewer being replaced (for example by the plan view and back). */
+  initialSelectedId?: string | null;
+  onSelectedChange?: (id: string | null) => void;
 };
 
 type InstanceGroup = { mesh: THREE.InstancedMesh; edges: THREE.LineSegments; parts: PresentationPart[]; edgePositions: Float32Array; color: string; selectedColor: string };
@@ -27,7 +33,7 @@ type SceneControls = {
 const TYPE_COLOR_TOKENS = ["--color-model-part-one", "--color-model-part-two", "--color-model-part-three"];
 
 /** Interactive, source-bound CAD component view; it does not invent missing parts. */
-export function SourceModelViewer({ model, planName, message, mode = "components", modelRevision, visibleNodeIds }: Props) {
+export function SourceModelViewer({ model, planName, message, mode = "components", modelRevision, visibleNodeIds, onShowOnPlan, initialSelectedId = null, onSelectedChange }: Props) {
   const hostRef = useRef<HTMLDivElement>(null);
   const { publish: publishSourceModelParts, clear: clearSourceModelParts } = useSourceModelParts();
   const controlsRef = useRef<SceneControls | null>(null);
@@ -36,7 +42,8 @@ export function SourceModelViewer({ model, planName, message, mode = "components
   const groupsRef = useRef<InstanceGroup[]>([]);
   const directGroupsRef = useRef<DirectMeshGroup[]>([]);
   const viewRef = useRef<"plan" | "iso">("iso");
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(initialSelectedId);
+  useEffect(() => { onSelectedChange?.(selectedId); }, [selectedId, onSelectedChange]);
   const [view, setView] = useState<"plan" | "iso">("iso");
   const [wireframe, setWireframe] = useState(mode === "plan-trace");
   const wireframeRef = useRef(wireframe);
@@ -55,6 +62,11 @@ export function SourceModelViewer({ model, planName, message, mode = "components
     () => visibleObjects.find((part) => part.nodeId === selectedId) ?? null,
     [visibleObjects, selectedId],
   );
+  const planTarget = useMemo(() => {
+    if (!selectedPart || !onShowOnPlan) return null;
+    const label = typeof selectedPart.source.attributes.sourceLabel === "string" ? selectedPart.source.attributes.sourceLabel : selectedPart.type;
+    return planHighlightFor(selectedPart.source.attributes, label);
+  }, [selectedPart, onShowOnPlan]);
   const typeSummary = useMemo(() => {
     if (!model) return "";
     const visibleByType = new Map<string, number>();
@@ -129,9 +141,18 @@ export function SourceModelViewer({ model, planName, message, mode = "components
     controlsRef.current?.render();
   }, [wireframe]);
   useEffect(() => { setWireframe(isPlanTrace); }, [isPlanTrace]);
+  // A new model or revision clears the pick and the search, except that a pick handed in when the viewer is first shown is kept (the plan view and back),
+  // and the effect running twice for the same model (React development mode) does nothing the second time.
+  const seenModelKey = useRef<string | null>(null);
   useEffect(() => {
+    const key = `${model?.source.sha256 ?? ""}:${modelRevision ?? ""}`;
+    if (seenModelKey.current === key) return;
+    const first = seenModelKey.current === null;
+    seenModelKey.current = key;
+    if (first && initialSelectedId) return;
     setSelectedId(null);
     setSearch("");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [model?.source.sha256, modelRevision]);
   useEffect(() => {
     if (model) publishSourceModelParts(model, mode, modelRevision);
@@ -546,6 +567,7 @@ export function SourceModelViewer({ model, planName, message, mode = "components
         {isPlanTrace ? "Wall/opening heights and any estimated roof form or pitch are display assumptions." : isFraming ? "Timber members are inferred from traced walls and saved framing rules; the drawing does not show these parts. This is not an engineered design." : `Height: ${selectedPart.heightTier === "given" ? "supplied by the drawing" : "display assumption"}.`} Geometry is for viewing and does not change takeoff quantities.
       </p>}
       {selectedPart && typeof selectedPart.source.attributes.note === "string" && <p className="text-muted sm:col-span-2">{selectedPart.source.attributes.note}</p>}
+      {planTarget && onShowOnPlan && <div className="sm:col-span-2"><button type="button" className="pill" data-testid="show-on-plan" onClick={() => onShowOnPlan(planTarget)}>Show on the plan · sheet {planTarget.page}</button></div>}
       <div className="sm:col-span-2">
         <label className="flex flex-wrap items-center gap-2">
           <span className="kicker">Find a source {isPlanTrace ? "element" : isFraming ? "framing part" : "component"}</span>

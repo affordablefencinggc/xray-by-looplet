@@ -3598,12 +3598,17 @@
           "acceptance": "Picked object opens matching source evidence and assumptions",
           "state": "partial",
           "delivery": "open",
-          "evidence": [],
+          "evidence": [
+            "proof/growth/2026-10-25-r05-show-on-plan/steps/R-05.md"
+          ],
           "code": [
-            "src/studio/SourceBuildingViewer.tsx"
+            "src/studio/SourceBuildingViewer.tsx",
+            "src/studio/planTraceHighlight.ts",
+            "src/studio/SourceModelViewer.tsx",
+            "src/studio/LiveWireframeViewer.tsx"
           ],
           "checked": false,
-          "assessmentText": "State: partial (assessed 2026-09-10). Picked objects carry source identity and evidence state, a designed scene reports no source identity rather than borrowing a catalogue digest, and every reconstruction object is marked inferred with its own digest (`src/studio/SourceBuildingViewer.tsx`, `designedScene.ts`; SC-21 fix). Remaining: opening the matching source page region from a picked object is not proven by an inspected journey. [section 02]"
+          "assessmentText": "State: partial (assessed 2026-09-10). Picked objects carry source identity and evidence state, a designed scene reports no source identity rather than borrowing a catalogue digest, and every reconstruction object is marked inferred with its own digest (`src/studio/SourceBuildingViewer.tsx`, `designedScene.ts`; SC-21 fix). Updated 2026-10-25: in the automatic plan trace a picked object now offers Show on the plan, which opens the 2D source lines of its sheet with a highlight on the exact page region it was traced from (checked against the region the tracer reported), and Back to the 3D model keeps the pick and its assumptions; executed at desktop 1280x800 and tablet 834x1112 with the captures inspected, code commit `97477593`, code `src/studio/planTraceHighlight.ts`, `src/studio/SourceModelViewer.tsx`, `src/studio/LiveWireframeViewer.tsx`, proof `proof/growth/2026-10-25-r05-show-on-plan/steps/R-05.md`. Remaining: the catalogued reconstruction and the designed scene (`src/studio/SourceBuildingViewer.tsx`) have no way to open the source page region from a picked object, the highlight is a rectangle on the 2D source lines and not a zoom or a mark on the original PDF, the journey picked through the search box, a synthetic plan was used, and no qualified review has been done and Jev review is pending; no production or native claim. [section 02]"
         },
         {
           "id": "R-06",
@@ -10274,5 +10279,5 @@
       }
     ]
   },
-  "revision": "70a877f7c726dfcf"
+  "revision": "93304c3b39044527"
 }
