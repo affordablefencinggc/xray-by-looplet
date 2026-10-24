@@ -439,8 +439,10 @@ export function LiveWireframeViewer({
             <p>
               {trace.scene.summary.method}. Source PDF: <code>{source.sha256}</code>. Sheet{" "}
               {trace.selection.page} uses{" "}
-              {trace.scene.summary.calibration?.value ?? "verified scale"}; calibration is verified
-              by the deterministic X-Ray engine.
+              {trace.scene.summary.calibration?.value ?? "verified scale"};{" "}
+              {trace.scene.summary.calibration?.source === "takeoff-locked"
+                ? "that scale was locked by you in Takeoff, not detected or verified by the X-Ray engine."
+                : "calibration is verified by the deterministic X-Ray engine."}
             </p>
             <p>{trace.scene.assumptions.join(" ")}</p>
           </details>
