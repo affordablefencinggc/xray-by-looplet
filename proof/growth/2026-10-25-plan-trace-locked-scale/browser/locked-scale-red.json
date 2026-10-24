@@ -1,0 +1,83 @@
+{
+  "schema": "xray.plan-trace-locked-scale/v1",
+  "baseUrl": "http://127.0.0.1:8080/",
+  "mode": "red",
+  "startedAt": "2026-10-24T14:30:33.127Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "91d3bda69e5dbafa2ee2e20ed2981f869be4d01c",
+    "srcChanges": ""
+  },
+  "input": "Playwright real mouse clicks; console messages and network requests recorded",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "scale-locked",
+          "pass": true,
+          "locked": true,
+          "metresPerUnit": 0.02500102081862502,
+          "coordinateSpace": "source-page-v1"
+        },
+        {
+          "id": "request-carries-locked-scale",
+          "pass": false,
+          "scales": null
+        },
+        {
+          "id": "tracer-built-the-model",
+          "pass": false,
+          "statuses": [
+            422
+          ],
+          "errors": [
+            "Page 1 has no verified drawing scale; the 3D model was not guessed."
+          ],
+          "wallRuns": null,
+          "calibration": null
+        },
+        {
+          "id": "viewer-shows-a-model",
+          "pass": false,
+          "liveStatus": "error",
+          "emptyShown": false
+        },
+        {
+          "id": "notice-names-who-set-the-scale",
+          "pass": false,
+          "noteText": "Source identity and limits 8a7fa6b9e7fee24150328ffa7658cfcc4b8b24ab7557bcd41ea65366c43dcb8b Job job-ec057f6e-2792-4647-8050-9b770a910d1d · document document-7297767c-22e7-4fa3-b930-9b8fa3ed75d8. The deterministic plan tracer requires a verified scale and vector wall marks. Curved walls, room names, complex roof intersections, framing and some symbols are not reconstructed. The generated roof uses "
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-red/desktop-1280x800/01-scale-locked.png",
+          "label": "The scale is locked in Takeoff from two clicks on the 10 m scale bar",
+          "width": 1280,
+          "height": 800,
+          "sha256": "4bd95e24b6b0cef63ce05f321efe996a8774dc3194ba1704c0bc84bdceb3a034"
+        },
+        {
+          "file": "runs-red/desktop-1280x800/02-visualise-3d-model.png",
+          "label": "Visualise > 3D model built from the plan using the scale locked in Takeoff",
+          "width": 1280,
+          "height": 800,
+          "sha256": "db69cc4b09c9be4fe996d3c6290b8b1b1cc24de40beb1e82f7db0d00e3b4074b"
+        },
+        {
+          "file": "runs-red/desktop-1280x800/03-how-this-model-was-generated.png",
+          "label": "The notice says the scale was locked by the person in Takeoff, not verified by the engine",
+          "width": 1280,
+          "height": 800,
+          "sha256": "436d5e9a40d60c0cf0f51612904e0b4e9d0d414abca2c1ec1b294bc1d4c28d3d"
+        }
+      ]
+    }
+  ],
+  "finishedAt": "2026-10-24T14:30:42.227Z"
+}
