@@ -174,6 +174,18 @@ export function primitives(p: ArchitectProject, levelId: string, view: View = "p
       for (const at of [a, b]) line(add(at, [-60, 60]), add(at, [60, -60]), d.id, 14);
       text(add(mul(add(a, b), 0.5), mul(n, 150)), distance(w.a, w.b).toFixed(0), 130, d.id);
     }
+    for (const d of (p.freeDimensions ?? []).filter((d) => d.levelId === levelId)) {
+      // Linear: measured along the line between the two picked points, drawn offset to one side of it.
+      const dir = unit(d.a, d.b),
+        n: Point = [-dir[1], dir[0]],
+        a = add(d.a, mul(n, d.offset)),
+        b = add(d.b, mul(n, d.offset));
+      line(d.a, add(a, mul(n, 100)), d.id, 6);
+      line(d.b, add(b, mul(n, 100)), d.id, 6);
+      line(a, b, d.id, 7);
+      for (const at of [a, b]) line(add(at, [-60, 60]), add(at, [60, -60]), d.id, 14);
+      text(add(mul(add(a, b), 0.5), mul(n, 150)), distance(d.a, d.b).toFixed(0), 130, d.id);
+    }
     for (const l of p.lines.filter((l) => l.levelId === levelId)) line(l.a, l.b, l.id, 12);
     for (const c of p.circles.filter((c) => c.levelId === levelId))
       out.push({

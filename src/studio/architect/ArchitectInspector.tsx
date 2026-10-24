@@ -205,6 +205,7 @@ export function ArchitectInspector({
     circle = p.circles.find((c) => c.id === selected),
     grid = p.grids.find((g) => g.id === selected),
     dimension = p.dimensions.find((d) => d.id === selected),
+    freeDimension = (p.freeDimensions ?? []).find((d) => d.id === selected),
     arc = p.arcs.find((a) => a.id === selected),
     room = rooms(p, levelId).find((r) => r.id === selected),
     level = p.levels.find((l) => l.id === levelId)!;
@@ -217,7 +218,7 @@ export function ArchitectInspector({
     );
     onChange(next);
   };
-  const entity = w ?? o ?? slab ?? roof ?? line ?? circle ?? grid ?? dimension ?? arc;
+  const entity = w ?? o ?? slab ?? roof ?? line ?? circle ?? grid ?? dimension ?? freeDimension ?? arc;
   const draftScope = createArchitectInspectorDraftScope(
     p.id,
     entity?.id ?? room?.id ?? "design-settings:" + level.id,
@@ -646,6 +647,16 @@ export function ArchitectInspector({
           onCommit={(v) => change("dimensions", dimension.id, { offset: v })}
         />
       )}
+      {freeDimension && (
+        <>
+          <p className="arch-note">Free dimension: {Math.round(Math.hypot(freeDimension.b[0] - freeDimension.a[0], freeDimension.b[1] - freeDimension.a[1]))} mm between its two picked points.</p>
+          <NumberField
+            label="Free dimension offset mm"
+            value={freeDimension.offset}
+            onCommit={(v) => change("freeDimensions", freeDimension.id, { offset: v })}
+          />
+        </>
+      )}
       {arc && (
         <>
           <NumberField
@@ -782,13 +793,14 @@ export function ArchitectInspector({
           ...p.circles,
           ...p.arcs,
           ...p.dimensions,
+          ...(p.freeDimensions ?? []),
         ].map((e) => (
           <button key={e.id} aria-pressed={e.id === selected} onClick={() => onSelect(e.id)}>
             {"tag" in e
               ? String(e.tag)
               : "name" in e
                 ? String(e.name)
-                : ("wallId" in e ? "Dimension " : "center" in e ? "Curve " : "Line ") +
+                : ("wallId" in e ? "Dimension " : "a" in e && "offset" in e ? "Free dimension " : "center" in e ? "Curve " : "Line ") +
                   e.id.slice(0, 6)}
           </button>
         ))}

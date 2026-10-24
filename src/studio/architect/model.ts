@@ -177,6 +177,8 @@ const schema = z
       .array(z.object({ ...entity, point, levelId: id, name: z.string().min(1).max(100) }).strict())
       .max(1000),
     dimensions: z.array(z.object({ ...entity, wallId: id, offset: n }).strict()).max(3000),
+    // C-12: a linear dimension between two picked points, not hosted by a wall. Optional so earlier records stay valid.
+    freeDimensions: z.array(z.object({ ...entity, levelId: id, a: point, b: point, offset: n }).strict()).max(3000).optional(),
     section: z.object({ a: point, b: point }).strict(),
     sheet: sheetLayoutSchema,
     sheetSet: authoredSheetSetSchema.optional(),
@@ -256,6 +258,7 @@ export function validateProject(value: unknown): ArchitectProject {
     p.grids,
     p.roomTags,
     p.dimensions,
+    p.freeDimensions ?? [],
   ])
     for (const e of list) {
       if (ids.has(e.id)) throw Error("Duplicate physical identity.");
@@ -319,6 +322,8 @@ export function validateProject(value: unknown): ArchitectProject {
           throw Error("Hosted openings overlap.");
       }
   }
+  for (const d of p.freeDimensions ?? [])
+    if (distance(d.a, d.b) < 1) throw Error("A free dimension must span at least 1 mm.");
   for (const d of p.dimensions)
     if (!p.walls.some((w) => w.id === d.wallId)) throw Error("Dimension refers to a missing wall.");
   for (const b of [...p.slabs, ...p.roofs]) {
@@ -488,6 +493,7 @@ export function removeEntity(p: ArchitectProject, id: string) {
   q.walls = q.walls.filter((w) => w.id !== id);
   q.openings = q.openings.filter((o) => o.id !== id && o.wallId !== id);
   q.dimensions = q.dimensions.filter((d) => d.id !== id && d.wallId !== id);
+  if (q.freeDimensions) q.freeDimensions = q.freeDimensions.filter((d) => d.id !== id);
   for (const k of ["slabs", "roofs", "lines", "circles", "arcs", "grids", "roomTags"] as const)
     (q[k] as { id: string }[]) = (q[k] as { id: string }[]).filter((e) => e.id !== id);
   return revise(p, q);

@@ -88,6 +88,7 @@ type Tool =
   | "line"
   | "circle"
   | "dimension"
+  | "freedim"
   | "room"
   | "section"
   | "grid";
@@ -101,6 +102,7 @@ const toolNames: Record<Tool, string> = {
   line: "Line",
   circle: "Circle",
   dimension: "Dimension",
+  freedim: "Free dimension",
   room: "Room tag",
   section: "Section",
   grid: "Grid",
@@ -500,6 +502,7 @@ export function ArchitectWorkspace() {
             center: anchor,
             radius: distance(anchor, pt),
           });
+        else if (tool === "freedim") q.freeDimensions = [...(q.freeDimensions ?? []), { id, revision: 1, levelId, a: anchor, b: pt, offset: 650 }];
         else if (tool === "section") q.section = { a: anchor, b: pt };
       })
     ) {
