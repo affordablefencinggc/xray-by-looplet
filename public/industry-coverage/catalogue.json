@@ -3694,34 +3694,58 @@
           "id": "S-01",
           "name": "Analytical model and connectivity",
           "acceptance": "Nodes, releases and offsets reproduce intended load path",
-          "state": "gap",
+          "state": "partial",
           "delivery": "open",
-          "evidence": [],
-          "code": [],
+          "evidence": [
+            "proof/growth/2026-10-24-s-rows-structural/steps/S-01.md"
+          ],
+          "code": [
+            "src/studio/industries/structural/modelConnectivity.ts",
+            "src/studio/industries/structural/structuralForm.ts",
+            "src/studio/industries/structural/StructuralDraftPanel.tsx",
+            "src/studio/industries/structural/StructuralDraftResult.tsx",
+            "src/studio/industries/structural/structuralForm.test.ts"
+          ],
           "checked": false,
-          "assessmentText": "State: gap (assessed 2026-09-10). No structural or specialist engineering solver exists. Structural appears as a sheet discipline and a takeoff category, and the altitude takeoff explicitly records that structural plans, member schedules, sections and connection details are missing source information rather than computed results. Producing geometry or a quantity never constitutes an engineering solution. Recorded as a gap on 2026-09-10 after a code search confirmed the discipline words in the source are labels and categories, not a validated engine. Any future assessment of this category requires a separately validated solver or a licensed adapter, plus qualified review, per this register’s delivery sequence. — moved to POST-V1-BACKLOG (v1 scope freeze 2026-09-24)."
+          "assessmentText": "State: partial (assessed 2026-10-24; Jev review pending). The model connectivity section takes nodes with positions and members joining two nodes and reports counts, connected parts, straight-line member lengths, a member naming a missing node, zero-length members, nodes at the same position, unused nodes and separate parts, each in a sentence. Remaining: This is a graph and geometry check. Releases, offsets, supports and load path are not modelled and nothing is analysed, so it does not show the model reproduces the intended load path. Nodes are typed, not read from a model file. No standard is encoded, no qualified review has been done and Jev review is pending; no production, native or hardware claim. Code commit `a1647ec1`. Code: `src/studio/industries/structural/modelConnectivity.ts`; `src/studio/industries/structural/structuralForm.ts`; `src/studio/industries/structural/StructuralDraftPanel.tsx`; `src/studio/industries/structural/StructuralDraftResult.tsx`; `src/studio/industries/structural/structuralForm.test.ts`. Proof: `proof/growth/2026-10-24-s-rows-structural/steps/S-01.md`."
         },
         {
           "id": "S-02",
           "name": "Materials, sections and member libraries",
           "acceptance": "Selected values retain source and design units",
-          "state": "gap",
+          "state": "partial",
           "delivery": "open",
-          "evidence": [],
-          "code": [],
+          "evidence": [
+            "proof/growth/2026-10-24-s-rows-structural/steps/S-02.md"
+          ],
+          "code": [
+            "src/studio/industries/structural/memberSchedule.ts",
+            "src/studio/industries/structural/structuralForm.ts",
+            "src/studio/industries/structural/StructuralDraftPanel.tsx",
+            "src/studio/industries/structural/StructuralDraftResult.tsx",
+            "src/studio/industries/structural/structuralForm.test.ts"
+          ],
           "checked": false,
-          "assessmentText": "State: gap (assessed 2026-09-10). No structural or specialist engineering solver exists. Structural appears as a sheet discipline and a takeoff category, and the altitude takeoff explicitly records that structural plans, member schedules, sections and connection details are missing source information rather than computed results. Producing geometry or a quantity never constitutes an engineering solution. Recorded as a gap on 2026-09-10 after a code search confirmed the discipline words in the source are labels and categories, not a validated engine. Any future assessment of this category requires a separately validated solver or a licensed adapter, plus qualified review, per this register’s delivery sequence. — moved to POST-V1-BACKLOG (v1 scope freeze 2026-09-24)."
+          "assessmentText": "State: partial (assessed 2026-10-24; Jev review pending). The member schedule section takes sections with an optional mass per metre and members with a section and a length, each with a source reference, and shows total and order length (rounded up to a whole metre) and mass per section. A section with no mass reads Unknown, and so does the total. Remaining: No library of materials or sections is held: every value is typed with its source. Design units beyond metres and kilograms are not modelled, and no strength or standard is applied. No standard is encoded, no qualified review has been done and Jev review is pending; no production, native or hardware claim. Code commit `8a6a9361`. Code: `src/studio/industries/structural/memberSchedule.ts`; `src/studio/industries/structural/structuralForm.ts`; `src/studio/industries/structural/StructuralDraftPanel.tsx`; `src/studio/industries/structural/StructuralDraftResult.tsx`; `src/studio/industries/structural/structuralForm.test.ts`. Proof: `proof/growth/2026-10-24-s-rows-structural/steps/S-02.md`."
         },
         {
           "id": "S-03",
           "name": "Loads, combinations and mass",
           "acceptance": "Applied load totals and combination factors reconcile",
-          "state": "gap",
+          "state": "partial",
           "delivery": "open",
-          "evidence": [],
-          "code": [],
+          "evidence": [
+            "proof/growth/2026-10-24-s-rows-structural/steps/S-03.md"
+          ],
+          "code": [
+            "src/studio/industries/structural/loadCombinations.ts",
+            "src/studio/industries/structural/structuralForm.ts",
+            "src/studio/industries/structural/StructuralDraftPanel.tsx",
+            "src/studio/industries/structural/StructuralDraftResult.tsx",
+            "src/studio/industries/structural/structuralForm.test.ts"
+          ],
           "checked": false,
-          "assessmentText": "State: gap (assessed 2026-09-10). No structural or specialist engineering solver exists. Structural appears as a sheet discipline and a takeoff category, and the altitude takeoff explicitly records that structural plans, member schedules, sections and connection details are missing source information rather than computed results. Producing geometry or a quantity never constitutes an engineering solution. Recorded as a gap on 2026-09-10 after a code search confirmed the discipline words in the source are labels and categories, not a validated engine. Any future assessment of this category requires a separately validated solver or a licensed adapter, plus qualified review, per this register’s delivery sequence. — moved to POST-V1-BACKLOG (v1 scope freeze 2026-09-24)."
+          "assessmentText": "State: partial (assessed 2026-10-24; Jev review pending). The load combinations section takes load cases (a signed magnitude or a mass with a gravity the user supplies), combinations and a factor for each case in each, and shows each total, with opposing loads negative. A combination with an unknown case, a repeated case or mixed units reads Unknown, and an unused case is reported. Remaining: Only the factors the user types are applied: no load factor, combination rule, gravity value or standard is held. Mass is only for loads the user enters, with no model mass takeoff. No standard is encoded, no qualified review has been done and Jev review is pending; no production, native or hardware claim. Code commit `226bf606`. Code: `src/studio/industries/structural/loadCombinations.ts`; `src/studio/industries/structural/structuralForm.ts`; `src/studio/industries/structural/StructuralDraftPanel.tsx`; `src/studio/industries/structural/StructuralDraftResult.tsx`; `src/studio/industries/structural/structuralForm.test.ts`. Proof: `proof/growth/2026-10-24-s-rows-structural/steps/S-03.md`."
         },
         {
           "id": "S-04",
@@ -3826,12 +3850,20 @@
           "id": "S-13",
           "name": "Fabrication detailing and reinforcement schedules",
           "acceptance": "Marks, quantities and geometry reconcile issued drawings",
-          "state": "gap",
+          "state": "partial",
           "delivery": "open",
-          "evidence": [],
-          "code": [],
+          "evidence": [
+            "proof/growth/2026-10-24-s-rows-structural/steps/S-13.md"
+          ],
+          "code": [
+            "src/studio/industries/structural/barSchedule.ts",
+            "src/studio/industries/structural/structuralForm.ts",
+            "src/studio/industries/structural/StructuralDraftPanel.tsx",
+            "src/studio/industries/structural/StructuralDraftResult.tsx",
+            "src/studio/industries/structural/structuralForm.test.ts"
+          ],
           "checked": false,
-          "assessmentText": "State: gap (assessed 2026-09-10). No structural or specialist engineering solver exists. Structural appears as a sheet discipline and a takeoff category, and the altitude takeoff explicitly records that structural plans, member schedules, sections and connection details are missing source information rather than computed results. Producing geometry or a quantity never constitutes an engineering solution. Recorded as a gap on 2026-09-10 after a code search confirmed the discipline words in the source are labels and categories, not a validated engine. Any future assessment of this category requires a separately validated solver or a licensed adapter, plus qualified review, per this register’s delivery sequence. — moved to POST-V1-BACKLOG (v1 scope freeze 2026-09-24)."
+          "assessmentText": "State: partial (assessed 2026-10-24; Jev review pending). The bar schedule section takes bar sizes with a mass per metre and bar marks with a diameter, count and cut length, and shows bars, total length, order length (rounded up to a whole metre) and mass per diameter. A diameter with no bar size reads Unknown mass and the total too, and repeated marks or sizes are reported. Remaining: Geometry and issued drawings are not read, so marks are not reconciled with a drawing. Laps, cover, hooks and bending allowances are not added. No detailing check is made. No standard is encoded, no qualified review has been done and Jev review is pending; no production, native or hardware claim. Code commit `a9bb5508`. Code: `src/studio/industries/structural/barSchedule.ts`; `src/studio/industries/structural/structuralForm.ts`; `src/studio/industries/structural/StructuralDraftPanel.tsx`; `src/studio/industries/structural/StructuralDraftResult.tsx`; `src/studio/industries/structural/structuralForm.test.ts`. Proof: `proof/growth/2026-10-24-s-rows-structural/steps/S-13.md`."
         },
         {
           "id": "S-14",
@@ -10195,5 +10227,5 @@
       }
     ]
   },
-  "revision": "b75d1bc20883acaa"
+  "revision": "bb547b9f89d35bde"
 }
