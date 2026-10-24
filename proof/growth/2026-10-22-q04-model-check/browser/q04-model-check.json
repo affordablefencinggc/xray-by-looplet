@@ -1,0 +1,94 @@
+{
+  "schema": "xray.q04.model-check/v1",
+  "baseUrl": "http://127.0.0.1:8080/",
+  "startedAt": "2026-10-24T01:45:16.699Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "browserErrors": []
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "a sound design: no problems found",
+      "file": "runs/desktop-1280x800/01-sound-design-no-problems.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 105642,
+      "sha256": "00bdc03a795dfb9c67f1199e111c8bffb559508b81c6f7bfbef564a2fa058fe3"
+    },
+    {
+      "kind": "a damaged design: duplicate and overlapping walls are listed in words with what each costs",
+      "file": "runs/desktop-1280x800/02-problems-explained.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 128566,
+      "sha256": "1aeeab543ec51dd7910246f7145f5cdf43c6ff71d06aef08e017678b89c86660"
+    },
+    {
+      "kind": "a sound design: no problems found",
+      "file": "runs/tablet-834x1112/01-sound-design-no-problems.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 65656,
+      "sha256": "399b795cf02c04b4578d35bc65bd5c3ecf2e5a6a866e410163e365eefa2db291"
+    },
+    {
+      "kind": "a damaged design: duplicate and overlapping walls are listed in words with what each costs",
+      "file": "runs/tablet-834x1112/02-problems-explained.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 97158,
+      "sha256": "8026f2947b5ebb697b48d2d3bf54fe8ee897f095a2e70865de9a8f394aaf9ae4"
+    }
+  ],
+  "browserErrors": [],
+  "result": "PASS",
+  "source": {
+    "commit": "7c33c3650a34bea8eb3c7b9a75fe950757e2e19c",
+    "subject": "fix(checks): the design model check spans the Review issues width and is styled",
+    "changes": ""
+  },
+  "checks": [
+    {
+      "viewport": "desktop-1280x800",
+      "found": {
+        "sound design": "no problems",
+        "problems found": "duplicate-wall, overlapping-walls, open-room, open-room (open room found too)",
+        "after repair": "duplicate and overlap findings gone"
+      }
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "found": {
+        "sound design": "no problems",
+        "problems found": "duplicate-wall, overlapping-walls, open-room, open-room (open room found too)",
+        "after repair": "duplicate and overlap findings gone"
+      }
+    }
+  ],
+  "finishedAt": "2026-10-24T01:46:08.655Z"
+}

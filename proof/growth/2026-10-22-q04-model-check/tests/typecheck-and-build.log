@@ -1,0 +1,29 @@
+2026-10-22-q04-model-check H0 typecheck and build
+captured: 2026-10-24T01:45:16.139Z
+source.commit: 7c33c3650a34bea8eb3c7b9a75fe950757e2e19c
+source.subject: fix(checks): the design model check spans the Review issues width and is styled
+source.changes: (clean)
+$ npm run typecheck
+started: 2026-10-24T01:43:11.898Z
+finished: 2026-10-24T01:44:06.138Z
+exit: 0
+
+
+
+$ vite build (no db:migrate)
+started: 2026-10-24T01:44:06.138Z
+finished: 2026-10-24T01:44:52.872Z
+exit: 0
+
+  - externalize-deps resolveId (20%, 4.0s, 14 calls)
+Additional hook time came from hooks under 1s.
+See https://rolldown.rs/reference/InputOptions.checks#plugintimings for more details.
+
+[33m[33m[INEFFECTIVE_DYNAMIC_IMPORT] [0mnode_modules/three/examples/jsm/loaders/GLTFLoader.js is dynamically imported by src/studio/SiteImport.tsx but also statically imported by src/studio/FirstPersonArm.ts, dynamic import will not move module into another chunk.
+[39m
+[33m[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.[39m
+

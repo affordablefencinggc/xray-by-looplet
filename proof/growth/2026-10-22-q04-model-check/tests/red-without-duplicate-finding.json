@@ -1,0 +1,31 @@
+{
+  "schema": "xray.q04.model-check/v1",
+  "baseUrl": "http://127.0.0.1:8080/",
+  "startedAt": "2026-10-24T01:32:12.790Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "runs": [],
+  "screenshots": [
+    {
+      "kind": "a sound design: no problems found",
+      "file": "runs/desktop-1280x800/01-sound-design-no-problems.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 105642,
+      "sha256": "00bdc03a795dfb9c67f1199e111c8bffb559508b81c6f7bfbef564a2fa058fe3"
+    }
+  ],
+  "browserErrors": [],
+  "result": "FAIL",
+  "source": {
+    "commit": "47f8058097b4e591a1ac74674d950027e12e8c76",
+    "subject": "proof(t07): leave the assembly-breakdown package exactly as pinned",
+    "changes": "M src/studio/ModelCheckPanel.tsx\n M src/studio/architect/modelCheck.ts"
+  },
+  "checks": [],
+  "failure": "the duplicate wall is found: Design model check 3 problems found in 6 walls and 2 rooms. This checks wall and room geometry only; it does not check solids or building-code compliance. Walls \"Wall 2\" and \"Wall overlapping\" on level Ground run along the same line and overlap for 3000 mm. Where they overlap there are two surfaces in the same place and the length is counted twice. Shorten one so they only meet at their ends. Room",
+  "finishedAt": "2026-10-24T01:32:36.072Z"
+}
