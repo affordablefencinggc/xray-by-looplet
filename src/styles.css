@@ -187,7 +187,8 @@
     box-shadow: var(--shadow-plane);
   }
   .sheets-document-preview { flex: 1; min-height: 420px; }
-  .measure-document-preview { flex: 1; min-height: 360px; }
+  /* The plan box follows the window height (360 px at the least) so the plan can fill its width; it was a fixed 360 px. */
+  .measure-document-preview { flex: 1; min-height: clamp(360px, 66vh, 640px); }
   .source-ingest {
     display: flex;
     flex-direction: column;
