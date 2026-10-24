@@ -244,7 +244,7 @@ test("every persisted data store has an adversarial adapter: a new key family fa
   const families = new Set<string>();
   for (const path of sources) for (const m of readFileSync(path, "utf8").matchAll(/["'`](xray:[a-z0-9-]+)/g)) families.add(m[1]);
   const covered = new Set(["xray:architect", "xray:project-materials", "xray:source-takeoff", "xray:price-books", "xray:component-inventory", "xray:fencing-job", "xray:projects",
-    "xray:reference-price-sheet", "xray:connection-trial", "xray:bom-state", "xray:migration-audit", "xray:project-workspace-settings", "xray:building-appearance", "xray:framing-defaults", "xray:fencing-recipe-state", "xray:export-log", "xray:sheet-references"]);
+    "xray:scale-recovery", "xray:project-shelf", "xray:reference-price-sheet", "xray:connection-trial", "xray:bom-state", "xray:migration-audit", "xray:project-workspace-settings", "xray:building-appearance", "xray:framing-defaults", "xray:fencing-recipe-state", "xray:export-log", "xray:sheet-references"]);
   // Layout, preference, event and marker keys: losing or corrupting one costs a panel position, not work.
   const notDataStores = new Set([
     "xray:rail-layout", "xray:expand-top-row", "xray:monkey-tab", "xray:monkey", "xray:visual-settings-width", "xray:editing-workspace", "xray:draftsman-dock", "xray:assistant-rail",
@@ -257,11 +257,12 @@ test("every persisted data store has an adversarial adapter: a new key family fa
     "xray:project-lifecycle", "xray:export-logged",
   ]);
   // Data stores NOT yet under this suite: the honest gap. Each leaves this list by getting an adapter.
-  const notYetCovered = new Set(["xray:scale-recovery", "xray:project-shelf"]);
+  // scale-recovery and project-shelf left this list when adversarialScaleShelf.test.ts covered them; the list is empty and a store that cannot yet be covered goes here by name.
+  const notYetCovered = new Set<string>();
   for (const listed of notYetCovered) assert.ok(families.has(listed), `${listed} is listed as not yet covered but no longer exists: remove it from the list`);
   const uncovered = [...families].filter(f => !covered.has(f) && !notDataStores.has(f) && !notYetCovered.has(f));
   assert.deepEqual(uncovered, [], "a persisted key family has no adversarial adapter and is not listed as a non-data store: " + uncovered.join(", "));
-  assert.equal(notYetCovered.size, 2, "the stores not yet covered are exactly the listed two");
+  assert.equal(notYetCovered.size, 0, "every persisted data store is under an adversarial test");
 });
 
 // Preference-class stores: per-project settings that fail closed to their defaults. The contract is lighter than for the stores above, on purpose: an unreadable
