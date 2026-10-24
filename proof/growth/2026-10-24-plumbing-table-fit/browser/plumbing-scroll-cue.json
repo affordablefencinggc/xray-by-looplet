@@ -1,0 +1,273 @@
+{
+  "schema": "xray.plumbing.table-fit/v1",
+  "baseUrl": "http://127.0.0.1:8081/",
+  "startedAt": "2026-10-24T12:00:09.290Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "969d0a3debe8b6565a7e421c5afd9cdcc66f95e4",
+    "srcChanges": "M src/studio/industries/plumbing/PlumbingDraftResult.tsx\n M src/studio/industries/plumbing/plumbingDrafts.css\n?? src/studio/industries/plumbing/ScrollTable.tsx"
+  },
+  "input": "Playwright locator clicks, which dispatch trusted mouse events (pointerType mouse) at the control's position; no touch or tap events; an isolated on-disk persistent profile in installed Chrome",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "tables-fit-and-reachable",
+          "pass": true,
+          "tables": 5,
+          "outlet": {
+            "headers": [
+              "Outlet",
+              "Catchments",
+              "Flow (m3/s)",
+              "Capacity (m3/s)",
+              "Utilisation (%)",
+              "Within capacity",
+              "Total",
+              "",
+              "1.5",
+              "1",
+              "",
+              "1 over capacity"
+            ],
+            "wrapRight": 818,
+            "limit": 848,
+            "scrolls": false,
+            "lastHeaderInside": true
+          },
+          "support": {
+            "headers": [
+              "Run",
+              "Material",
+              "Diameter (mm)",
+              "Length (m)",
+              "Maximum spacing (m)",
+              "Selected spacing (m)",
+              "Spacing used (m)",
+              "Within maximum",
+              "Bare pipe (m)",
+              "Insulation (m)",
+              "Support count",
+              "Designed count",
+              "Counts agree",
+              "Total",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "30",
+              "12",
+              "10",
+              "11",
+              ""
+            ],
+            "wrapRight": 818,
+            "limit": 848,
+            "scrolls": true,
+            "lastHeaderInside": true
+          }
+        },
+        {
+          "id": "scroll-cue",
+          "pass": true,
+          "tables": 5,
+          "overflowing": 4
+        },
+        {
+          "id": "values-reachable",
+          "pass": true,
+          "outletRow": "OUT-2 RC-2 1.5 1 150 No"
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/desktop-1280x800/fit-00-inputs.png",
+          "label": "Plumbing services worksheet inputs",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 121259,
+          "sha256": "35e5c7f50f93456a0393d6225d853409cbe7020734abbadd3ab4f1ad3c65cf93",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/cue-01-scroll-hint.png",
+          "label": "A result table that overflows shows an edge shadow and a line saying more columns are to the right",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 127450,
+          "sha256": "45991efae0d1062a25cb5a243c4756cfb686b86249ac9a4b5db1006b07e42263",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/fit-01-outlet-table.png",
+          "label": "The outlet table sits inside the column and its Utilisation column is reachable",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 122879,
+          "sha256": "3aa9e5dd271c31db66a510f950b05ef9c35ecc1d81b40f7a18637f04726a48bb",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/fit-02-support-table.png",
+          "label": "The support table sits inside the column and its bare pipe, insulation and support count columns are reachable",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 124861,
+          "sha256": "052c4139885a8a3545994a6b75b07893b35f507173f110b75f3b5bcf0eda264e",
+          "width": 1280,
+          "height": 800
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "tables-fit-and-reachable",
+          "pass": true,
+          "tables": 5,
+          "outlet": {
+            "headers": [
+              "Outlet",
+              "Catchments",
+              "Flow (m3/s)",
+              "Capacity (m3/s)",
+              "Utilisation (%)",
+              "Within capacity",
+              "Total",
+              "",
+              "1.5",
+              "1",
+              "",
+              "1 over capacity"
+            ],
+            "wrapRight": 780,
+            "limit": 810,
+            "scrolls": false,
+            "lastHeaderInside": true
+          },
+          "support": {
+            "headers": [
+              "Run",
+              "Material",
+              "Diameter (mm)",
+              "Length (m)",
+              "Maximum spacing (m)",
+              "Selected spacing (m)",
+              "Spacing used (m)",
+              "Within maximum",
+              "Bare pipe (m)",
+              "Insulation (m)",
+              "Support count",
+              "Designed count",
+              "Counts agree",
+              "Total",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "30",
+              "12",
+              "10",
+              "11",
+              ""
+            ],
+            "wrapRight": 780,
+            "limit": 810,
+            "scrolls": true,
+            "lastHeaderInside": true
+          }
+        },
+        {
+          "id": "scroll-cue",
+          "pass": true,
+          "tables": 5,
+          "overflowing": 2
+        },
+        {
+          "id": "values-reachable",
+          "pass": true,
+          "outletRow": "OUT-2 RC-2 1.5 1 150 No"
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/tablet-834x1112/fit-00-inputs.png",
+          "label": "Plumbing services worksheet inputs",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 67732,
+          "sha256": "0c5a9d72db98f6dc90aaa0f500b5d94453a54a05e658bc0dd244d337e04a88ab",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/cue-01-scroll-hint.png",
+          "label": "A result table that overflows shows an edge shadow and a line saying more columns are to the right",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 112768,
+          "sha256": "081ff81263a8713f486e13076a00b71cf22f5a3674f568d5e36daeef1dcadcdd",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/fit-01-outlet-table.png",
+          "label": "The outlet table sits inside the column and its Utilisation column is reachable",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 102925,
+          "sha256": "623ef718b07439d06bcc548834b4a94e64365fdfc5164bdc970d9e8a1be52229",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/fit-02-support-table.png",
+          "label": "The support table sits inside the column and its bare pipe, insulation and support count columns are reachable",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 104817,
+          "sha256": "4956d1c8a1d683e5c66f5f2efb9e14f165120a15bdb59ff6fa985d5d2b1124fa",
+          "width": 834,
+          "height": 1112
+        }
+      ]
+    }
+  ],
+  "browserErrors": []
+}
