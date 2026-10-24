@@ -165,7 +165,8 @@ async function runOne(spec) {
     const out = [];
     for (const wrap of root.querySelectorAll(".industry-table-wrap")) {
       wrap.scrollLeft = 0; await wait(200);
-      const overflow = wrap.scrollWidth > wrap.clientWidth + 1;
+      // The cue ignores overflow of a few pixels (nothing is hidden by it): same 8 px tolerance as src/studio/scrollCue.ts.
+      const overflow = wrap.scrollWidth > wrap.clientWidth + 8;
       const hint = wrap.nextElementSibling && wrap.nextElementSibling.matches("[data-scroll-hint]") ? wrap.nextElementSibling : null;
       const before = { overflow, hint: !!hint, hintVisible: hint ? hint.getBoundingClientRect().height > 0 : false, hintText: hint ? hint.textContent : null, attr: wrap.dataset.moreColumns ?? null, shadow: getComputedStyle(wrap).boxShadow !== "none" };
       wrap.scrollLeft = wrap.scrollWidth; await wait(200);
