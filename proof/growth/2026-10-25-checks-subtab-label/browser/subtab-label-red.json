@@ -1,0 +1,79 @@
+{
+  "schema": "xray.checks.subtab-label/v1",
+  "baseUrl": "http://127.0.0.1:8080/",
+  "mode": "red",
+  "startedAt": "2026-10-24T21:49:34.700Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "e371e0ebc81d4539b076bc727c51440e333fbe7b",
+    "changes": "M src/studio/workflowNavigation.css"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "checks": [
+        {
+          "id": "every-sub-tab-is-shown-whole",
+          "pass": true,
+          "controlsW": 498,
+          "scrollOverflow": 0,
+          "tabs": [
+            {
+              "text": "Review issues",
+              "cutOff": 0,
+              "clientW": 102,
+              "scrollW": 102
+            },
+            {
+              "text": "Evidence & exports",
+              "cutOff": 0,
+              "clientW": 131,
+              "scrollW": 131
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "checks": [
+        {
+          "id": "every-sub-tab-is-shown-whole",
+          "pass": false,
+          "controlsW": 275,
+          "scrollOverflow": 23,
+          "tabs": [
+            {
+              "text": "Review issues",
+              "cutOff": 0,
+              "clientW": 102,
+              "scrollW": 102
+            },
+            {
+              "text": "Evidence & exports",
+              "cutOff": 23,
+              "clientW": 131,
+              "scrollW": 131
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "file": "runs-red/desktop-1280x800/01-checks-sub-tabs.png",
+      "label": "Checks sub-tabs: both read in full",
+      "bytes": 105233,
+      "sha256": "3a3d8d1d9ba880923e24eb4e00da904383a889ed419bc830eac929a87841c020"
+    },
+    {
+      "file": "runs-red/tablet-834x1112/01-checks-sub-tabs.png",
+      "label": "Checks sub-tabs: both read in full",
+      "bytes": 65206,
+      "sha256": "d1df4bfe23faa329d39a75d2c650c53d9a0361113b31f6967370edd924fc3ad2"
+    }
+  ],
+  "finishedAt": "2026-10-24T21:49:43.924Z"
+}
