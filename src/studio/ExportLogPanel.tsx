@@ -24,7 +24,7 @@ export function ExportLogPanel() {
   return (
     <section className="export-log" aria-label="Exports from this project">
       <h2>Exports from this project</h2>
-      <p>{entries.length ? `${entries.length} recorded. ${stale ? `${stale} out of date: the project changed after ${stale === 1 ? "it was" : "they were"} made.` : "All current."}` : "Nothing exported yet. Files you export (takeoff CSVs, the evidence manifest, drawing sheet PDFs, the priced worksheet) are listed here with the revision they were made from."}</p>
+      <p>{entries.length ? `${entries.length} recorded. ${stale ? `${stale} out of date: the project changed after ${stale === 1 ? "it was" : "they were"} made.` : "All current."}` : "Nothing exported yet. Files you export (takeoff CSVs, the evidence manifest, drawing sheet PDFs, the priced worksheet, the architectural design as DXF, DWG or IFC) are listed here with the revision they were made from."}</p>
       {entries.length > 0 && <ul>{entries.map(entry => {
         const status = exportStatus(entry, revisions);
         return <li key={entry.id} data-export-state={status.state}>

@@ -5,16 +5,18 @@
  */
 export const EXPORT_LOG_LIMIT = 50;
 export type ExportBasis = "project" | "design" | "price-books";
-export type ExportKind = "takeoff-summary-csv" | "takeoff-evidence-csv" | "evidence-manifest" | "sheet-pdf" | "priced-worksheet-csv";
+export type ExportKind = "takeoff-summary-csv" | "takeoff-evidence-csv" | "evidence-manifest" | "sheet-pdf" | "priced-worksheet-csv" | "architect-dxf" | "architect-dwg" | "architect-ifc";
 export type ExportEntry = { id: string; kind: ExportKind; filename: string; at: string; basis: ExportBasis; revision: number; sha256: string; bytes: number };
 export type ExportStorage = Pick<Storage, "getItem" | "setItem">;
 
 export const EXPORT_BASIS: Record<ExportKind, ExportBasis> = {
   "takeoff-summary-csv": "project", "takeoff-evidence-csv": "project", "evidence-manifest": "project", "sheet-pdf": "design", "priced-worksheet-csv": "price-books",
+  "architect-dxf": "design", "architect-dwg": "design", "architect-ifc": "design",
 };
 export const EXPORT_KIND_LABEL: Record<ExportKind, string> = {
   "takeoff-summary-csv": "Takeoff summary (CSV)", "takeoff-evidence-csv": "Takeoff evidence (CSV)", "evidence-manifest": "Evidence manifest (JSON)",
   "sheet-pdf": "Drawing sheet (PDF)", "priced-worksheet-csv": "Priced worksheet (CSV)",
+  "architect-dxf": "Architectural design (DXF)", "architect-dwg": "Architectural design (DWG)", "architect-ifc": "Architectural design (IFC)",
 };
 export const BASIS_LABEL: Record<ExportBasis, string> = { project: "project record", design: "architectural design", "price-books": "price books" };
 
