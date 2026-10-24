@@ -53,3 +53,13 @@ The rate is calendar time measured from verified-row ticks in git over the last 
 - Browser evidence at desktop 1280x800 and tablet 834x1112 only, with real pointer events; inspect every capture before claiming it.
 - Jev review is pending: never claim approval. No production, native or hardware claim without that evidence.
 - After a Vibe launch run `git restore -- .gitignore` (Vibe rewrites it; `.claude/` is tracked on purpose).
+
+## Working rules for chats (Daniel, 2026-10-24)
+
+These apply to every chat on this repo and are enforced where a tool can enforce them (`scripts/guardrails/hook.mjs`).
+
+1. **No worktrees. At all.** `git worktree add|move|lock|repair`, the EnterWorktree tool and an agent started with isolation "worktree" are blocked. An existing worktree is removed with `git worktree remove` once it is clean and its branch is safe.
+2. **Feature branches only.** Do each piece of work on `feature/<area>-<short-name>`, branched from the integration branch `codex/automatic-live-plan-trace-20261017`, and merge it back with `git merge --no-ff` once its gates pass. A folder has exactly one branch checked out, so never switch the branch of a folder another chat is using. To work in parallel, make your own `git clone` in a sibling folder (for example `C:\repos\xray-engine-<chat>`), never a worktree. Chats already working in `C:\repos\xray-engine` finish and commit their current work there, then start the next piece on a feature branch.
+3. **Check the other chats before you edit.** At the start of a task and before touching a file, run `node scripts/coord/board.mjs status`, look at `git status` and `git log` for what others are changing, then claim your files: `node scripts/coord/board.mjs claim --chat <your name> --paths <files or folders> --plan "<what and why>" --branch <your branch>`. Release them when you commit: `node scripts/coord/board.mjs release --chat <your name>`. The board lives outside the repository (`..\xray-coordination\board.json`) so separate clones share it.
+4. **If your files collide with another chat's, stop.** Do not edit them. Message that chat (SendMessage) and wait for its reply that it has finished. A claim marked STALE (over 12 hours old) is not a licence to proceed: message first.
+5. **Never touch another chat's files.** Do not edit, restore, revert or stage a path you did not change yourself. Shared files (the register `PROFESSIONAL-A-Z-CHECKLIST.md`, `public/industry-coverage/`, `scripts/src-test-files.json`, `package.json`, this file) are claimed like any other: claim, make a small change, commit, release.

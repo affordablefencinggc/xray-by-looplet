@@ -11,7 +11,9 @@ const input = readStdin();
 
 const RULES = [
   'Never `git add -A`, `git add .` or `git add --all`; stage explicit paths only (ledger skill).',
-  'No commit, push, merge, reset --hard, checkout --, stash or worktree unless Daniel names the checkpoint; the command must carry `# checkpoint: <name>`.',
+  'No commit, push, merge, reset --hard, checkout --, or stash unless Daniel names the checkpoint; the command must carry `# checkpoint: <name>`.',
+  'NO WORKTREES, at all (Daniel, 2026-10-24): never `git worktree add|move|lock|repair`, never EnterWorktree, never an agent with isolation "worktree". Work on a feature branch; to work in parallel use a separate `git clone`.',
+  'Before editing, read the coordination board (`node scripts/coord/board.mjs status`) and claim your files; if another chat has claimed a file you need, stop and wait for their message (see CLAUDE.md, Working rules for chats).',
   'Never kill a process you do not own; stop owned processes only through an identity-checked cleanup script (AGENTS.project.md 10-minute rule).',
   'Nothing is done without a code diff plus executed/inspected proof (runner report + screenshot under proof/growth or screenshots/growth).',
   'LATEST-VERIFIED-BUILD.md changes only after every gate including native shutdown passes.',
@@ -40,12 +42,18 @@ if (event === 'pre-tool') {
     if (/\bgit\s+(add\s+(-A\b|--all\b|\.(\s|$))|add\s+.*\s-A\b)/.test(cmd)) {
       deny(`Blocked by X-Ray guardrails: "git add -A/." stages the shared tree. Stage explicit paths (ledger skill).`);
     }
-    if (/\bgit\s+(commit|push|merge|rebase|stash|worktree\s+add|reset\s+--hard|checkout\s+--)\b/.test(cmd) && !checkpoint) {
-      ask(`X-Ray guardrails: git history/worktree mutation needs Daniel's named checkpoint. Add "# checkpoint: <name>" to the command after he names it.`);
+    if (/\bgit\b[^\n;&|]*\bworktree\s+(add|move|lock|unlock|repair)\b/.test(withoutCommitMessages(cmd))) {
+      deny(`Blocked by X-Ray guardrails: no worktrees, at all (Daniel, 2026-10-24). Work on a feature branch in a normal checkout, or use a separate git clone. Removing an existing worktree (git worktree remove) is allowed.`);
+    }
+    if (/\bgit\s+(commit|push|merge|rebase|stash|reset\s+--hard|checkout\s+--)\b/.test(cmd) && !checkpoint) {
+      ask(`X-Ray guardrails: git history mutation needs Daniel's named checkpoint. Add "# checkpoint: <name>" to the command after he names it.`);
     }
     if (/\b(taskkill|Stop-Process|kill\s+(-9|-KILL|-TERM)?\s*\d+|pkill|killall)\b/i.test(cmd) && !/cleanup[\w-]*\.(ps1|mjs|sh)/i.test(cmd)) {
       ask(`X-Ray guardrails: process termination must go through an identity-checked cleanup script (e.g. proof/growth/<stage>/cleanup-owned.ps1); never kill processes you do not own.`);
     }
+  }
+  if (tool === 'EnterWorktree' || (tool === 'Agent' && String(ti.isolation || '') === 'worktree')) {
+    deny(`Blocked by X-Ray guardrails: no worktrees, at all (Daniel, 2026-10-24). Use a feature branch in a normal checkout or a separate git clone.`);
   }
   if ((tool === 'Write' || tool === 'Edit') && /LATEST-VERIFIED-BUILD\.md$/i.test(String(ti.file_path || ''))) {
     ask(`X-Ray guardrails: LATEST-VERIFIED-BUILD.md changes only after every gate including native graceful shutdown passed. Confirm the shutdown evidence path before proceeding.`);
@@ -69,6 +77,12 @@ if (event === 'stop') {
 
 out({});
 
+/** A commit message may talk about worktrees; only the command itself counts. Drops heredoc bodies and the text of -m / --message. */
+function withoutCommitMessages(cmd) {
+  return cmd
+    .replace(/<<-?\s*(['"]?)(\w+)\1[\s\S]*?\n\s*\2\b/g, ' ')
+    .replace(/(?:\s-m|\s--message)(?:\s+|=)(?:"(?:[^"\\]|\\.)*"|'[^']*'|\S+)/g, ' ');
+}
 function readStdin() {
   try { const raw = fs.readFileSync(0, 'utf8'); return raw.trim() ? JSON.parse(raw) : {}; } catch { return {}; }
 }
