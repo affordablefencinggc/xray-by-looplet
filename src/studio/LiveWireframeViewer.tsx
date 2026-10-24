@@ -394,13 +394,13 @@ export function LiveWireframeViewer({
           </div>
         </div>
       </AdjustableTopRow>
-      <p className="live-wireframe-notice">
+      {!trace && <p className="live-wireframe-notice">
         <strong>Automatic, source-linked 3D from the drawing’s own vector plan marks.</strong>{" "}
         Python scans calibrated sheets, traces wall bands and openings, then builds the roof as an
         additional 3D part. When the PDF has no readable roof pitch, the model uses an explicitly
         labelled 5:12 (22.6°) hip-roof estimate. Estimated geometry is presentation-only and never changes
         takeoff quantities.
-      </p>
+      </p>}
       <div role="status" className="live-wireframe-status">
         {running
           ? phase === "tracing"
@@ -465,6 +465,9 @@ export function LiveWireframeViewer({
           />
           <details className="live-wireframe-notice">
             <summary>How this model was generated</summary>
+            <p>
+              <strong>Automatic, source-linked 3D from the drawing’s own vector plan marks.</strong> Python scans calibrated sheets, traces wall bands and openings, then builds the roof as an additional 3D part. When the PDF has no readable roof pitch, the model uses an explicitly labelled 5:12 (22.6°) hip-roof estimate. Estimated geometry is presentation-only and never changes takeoff quantities.
+            </p>
             <p>
               {trace.scene.summary.method}. Source PDF: <code>{source.sha256}</code>. Sheet{" "}
               {trace.selection.page} uses{" "}
