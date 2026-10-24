@@ -3,7 +3,7 @@
 // The generator tools in ./tools read this file; nothing here is a claim beyond those packages.
 const PKG = (name) => "proof/growth/2026-10-22-" + name;
 
-export const ROW_ORDER = ["E-05", "E-06", "E-04", "E-08", "E-09", "E-10", "E-12", "E-13", "E-07", "B-03", "B-08", "B-14", "B-02", "E-14", "E-15", "E-11", "E-01", "E-02", "X-12", "X-10", "X-13", "X-11", "X-14", "X-06", "X-07", "X-08", "Q-02", "Q-12", "U-09", "U-13", "U-05", "U-08", "U-02", "U-11", "U-04", "U-03", "U-06", "U-01", "Z-09", "Z-12", "Z-08", "Z-10", "R-14", "B-13", "B-12", "Q-07", "Q-04", "C-13", "D-11"];
+export const ROW_ORDER = ["E-05", "E-06", "E-04", "E-08", "E-09", "E-10", "E-12", "E-13", "E-07", "B-03", "B-08", "B-14", "B-02", "E-14", "E-15", "E-11", "E-01", "E-02", "X-12", "X-10", "X-13", "X-11", "X-14", "X-06", "X-07", "X-08", "Q-02", "Q-12", "U-09", "U-13", "U-05", "U-08", "U-02", "U-11", "U-04", "U-03", "U-06", "U-01", "Z-09", "Z-12", "Z-08", "Z-10", "R-14", "B-13", "B-12", "Q-07", "Q-04", "C-13", "D-11", "D-12"];
 
 export const rows = {
   "E-05": {
@@ -1082,6 +1082,29 @@ export const rows = {
       "The suggestion is the largest printed text on the page, not a parsed title block: it can pick a big note, a company name or a sheet number instead of the title, which is why it is labelled unconfirmed and offered with Edit first. Sheet number and title are not separated.",
       "Only PDFs are read; DXF, SVG and DWG sources show a message that suggestions come from PDF text. Suggestions are not kept across reloads and are not shown in the Takeoff sheet rail.",
       "Tested on a synthetic three-page fixture, not on a real drawing set; real title blocks, rotated text and multi-language text were not tried.",
+      "Verified in the live development browser at desktop 1280x800 and tablet 834x1112 only: no production-built or native acceptance is claimed, and Jev review is pending.",
+    ],
+  },
+  "D-12": {
+    title: "Cross-sheet references and hyperlinks", state: "partial", pkg: PKG("d12-cross-sheet-references"), harness: "d12-cross-sheet-references",
+    acceptance: "Detail callout opens the intended sheet revision.",
+    priorState: "gap",
+    reading: "I read it as: the person can record that something on one sheet refers to another sheet at a particular revision, and following that reference lands on that sheet at that revision, with a clear warning if the revision has since been replaced. I did not build a drawn callout symbol or links inside the exported PDF: the delivered form is an explicit reference record in the sheet register.",
+    summary: "Design > Architectural workspace > Drawing sheets now has a Cross-sheet references section for the active sheet. The person types a label (for example Detail 3), picks the sheet it points to, and picks either the live sheet or one of that sheet's issued revisions (listed as 'Rev A - For Review (superseded)'). Each reference is listed with where it points. Open switches to the live sheet, or shows the frozen issued sheet at that revision with its HISTORICAL ISSUE or SUPERSEDED REVISION banner and its Return to live design button. A reference pinned to a revision that has since been superseded says 'Superseded target: Points to A-101 at Rev A, which has been superseded by Rev B. Check whether this reference should point to the newer revision.'; a reference whose issued revision or sheet is gone, or whose sheet is archived, says why it cannot be opened and its Open button is disabled. References are stored per project in their own record, with compare-and-write, are removable, survive a reload, and unreadable stored references are reported, preserved and block adding. In the browser at both viewports, using a seeded history of two issued revisions: a reference to Rev A is flagged superseded by Rev B and opens the Rev A sheet with its superseded banner; a reference to Rev B reads as the current issued revision and opens it as a historical issue; a reference to a live sheet makes that sheet active; three references persist across a reload; one is removed; and corrupted stored references are reported and left untouched. The store is covered by the adversarial suite. The Q-02 smoke gate was run after the change: 90 screens, 0 problems.",
+    changed: [
+      "`src/studio/architect/sheetReferenceRules.ts` (new): the reference record, its store with compare-and-write, the status rules and the add rules.",
+      "`src/studio/architect/SheetReferences.tsx` (new): the section on Drawing sheets; `ArchitectSheets.tsx` shows it and routes Open to the live sheet or the issued revision.",
+      "`src/studio/architect/sheetReferenceRules.test.ts` (new) and `persistence/adversarialStores.test.ts`: the rules, a stale writer, hostile bytes.",
+    ],
+    code: ["src/studio/architect/sheetReferenceRules.ts", "src/studio/architect/SheetReferences.tsx", "src/studio/architect/ArchitectSheets.tsx", "src/studio/architect/sheetReferenceRules.test.ts"],
+    suites: [{ name: "sheet references", log: "tests/sheet-references-suite.log", note: "sheetReferenceRules.test.ts and adversarialStores.test.ts" }],
+    red: ["With the superseded check switched off by an edit script, the harness fails because the reference to Rev A is no longer flagged (tests/red-superseded-not-flagged.json); the file was then restored."],
+    browser: ["At 1280x800 and 834x1112 with real clicks. Click paths: (a synthetic history of two issued revisions is seeded) Design > Architectural workspace > Drawing sheets > Cross-sheet references > Label, Points to, Revision > Add reference > Open; Remove; reload; (stored references corrupted) reload. Captures of the flag, the opened superseded revision and the blocked state were inspected."],
+    limits: [
+      "Partial: there is no drawn callout symbol on the sheet and no hyperlink inside the exported PDF; the register's 'detail callout' is delivered as a record in the sheet register that the person follows with Open. Someone holding only the printed or PDF sheet cannot follow it.",
+      "A reference points at a whole sheet, not at a detail or a place on it, and is not created by clicking on the drawing. The Section tool still stores no target.",
+      "A reference does not move on its own when a new revision is issued: it keeps pointing at the revision it was made for and says it is superseded, so the person decides whether to repoint it by removing it and adding a new one (there is no edit-in-place).",
+      "References are keyed to sheet identities of the authored sheet set; they live in this browser profile with the project and are not part of an issued drawing set or a backup.",
       "Verified in the live development browser at desktop 1280x800 and tablet 834x1112 only: no production-built or native acceptance is claimed, and Jev review is pending.",
     ],
   },

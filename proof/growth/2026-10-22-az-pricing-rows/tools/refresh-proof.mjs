@@ -65,6 +65,7 @@ const SUITES = {
   "tests/model-check-suite.log": ["src/studio/architect/modelCheck.test.ts"],
   "tests/pdf-style-parity-suite.log": ["src/studio/architect/pdfStyleParity.test.ts", "src/studio/architect/sheetExport.test.ts"],
   "tests/sheet-suggestions-suite.log": ["src/studio/sheetSuggestions.test.ts", "src/studio/sheetLifecycle.test.ts"],
+  "tests/sheet-references-suite.log": ["src/studio/architect/sheetReferenceRules.test.ts", "src/studio/persistence/adversarialStores.test.ts"],
   "tests/smoke-screens-suite.log": ["scripts/smoke-screens-lib.test.mjs"],
   "tests/provenance-suite.log": ["src/studio/assistant/provenance.test.ts", "src/studio/assistant/workPacket.test.ts"],
   "tests/secret-boundary-suite.log": ["src/lib/secretBoundary.test.ts", "src/lib/minimaxAi.server.test.ts", "src/lib/assistantAi.server.test.ts", "src/lib/pricingResearch.server.test.ts", "src/lib/architectAi.server.test.ts", "src/lib/materialAi.server.test.ts"],
