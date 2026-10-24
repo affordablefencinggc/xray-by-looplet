@@ -3,6 +3,7 @@ import type { IndustryDraftPanelProps } from "../draftPanel";
 import { ELECTRICAL_SCOPE_RULE } from "./electricalPolicy.ts";
 import { ElectricalDraftResult } from "./ElectricalDraftResult.tsx";
 import { TestResultImportBox } from "./TestResultImportBox.tsx";
+import { LoadScheduleImportBox } from "./LoadScheduleImportBox.tsx";
 import {
   createEmptyElectricalAssignment,
   createEmptyElectricalContainmentRoute,
@@ -91,6 +92,7 @@ export function ElectricalDraftPanel({ value, onChange, disabled }: IndustryDraf
         </fieldset>;
       })}
       <div className="industry-actions"><button type="button" disabled={value.loads.length >= 500} onClick={() => change({ ...value, loads: [...value.loads, createEmptyElectricalLoad()] })}>Add circuit load</button></div>
+      <LoadScheduleImportBox existingLoadSources={value.loads.map(row => row.connectedKw.sourceReference)} existingAssignmentCount={value.assignments.length} onImport={(loads, ways) => change({ ...value, loads: [...value.loads, ...loads.map(row => ({ ...createEmptyElectricalLoad(), ...row }))], assignments: [...value.assignments, ...ways.map(row => ({ ...createEmptyElectricalAssignment(), ...row }))] })} />
     </fieldset>
 
     <fieldset disabled={disabled}>

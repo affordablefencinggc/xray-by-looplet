@@ -53,7 +53,7 @@ test("N-14: the header must carry every column once and no column this import do
   assert.match(problemsOf("circuit,test,value,unit,date\nC1,insulation,20,MOhm,2026-10-20")[0], /^Line 1: the header has no "instrument id" column/);
   assert.match(problemsOf(HEAD + ",notes\nC1,insulation,20,MOhm,2026-10-20,I1,fine").join(" "), /column 7 is "notes", which this import does not read/);
   assert.match(problemsOf(HEAD + ",value\nC1,insulation,20,MOhm,2026-10-20,I1,3").join(" "), /the "value" column appears twice/);
-  assert.match(problemsOf(HEAD)[0], /no result rows follow it/);
+  assert.match(problemsOf(HEAD)[0], /no test result rows follow it/);
   assert.match(problemsOf("")[0], /file is empty/);
   assert.match(problemsOf("\n  \n")[0], /file is empty/);
 });
