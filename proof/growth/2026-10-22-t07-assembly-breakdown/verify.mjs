@@ -10,6 +10,10 @@ const repoRoot = resolve(packageDir, "..", "..", "..");
 const packageRel = "proof/growth/2026-10-22-t07-assembly-breakdown";
 const codeCommit = "f448223d629dd7a267c3d360a413ed2245b457d1";
 const proofCommit = "17222c70ff4d0ff81d6f22e3126161e13823b514";
+// Re-proof: the harness and suite were run again on the code at reproofCode, and the evidence committed at reproofCommit under reproof/.
+const reproofCode = "70cf0a4b41860dbee007b7af9ef25ab9e269da6b";
+const reproofCommit = "f3705d69a0885d4fa28c016581fc5f3fa726301c";
+const reproofPaths = ["src/studio/architect/assemblyBreakdown.ts", "src/studio/architect/assemblyBreakdown.test.ts", "src/studio/architect/ArchitectWorkspace.tsx", "src/studio/architect/materialBridge.ts", "src/studio/architect/geometry.ts"];
 const codePaths = ["scripts/src-test-files.json", "src/studio/architect/ArchitectWorkspace.tsx", "src/studio/architect/assemblyBreakdown.test.ts", "src/studio/architect/assemblyBreakdown.ts"];
 const ownPaths = ["src/studio/architect/assemblyBreakdown.test.ts", "src/studio/architect/assemblyBreakdown.ts"];
 const stepsPath = packageRel + "/steps/T-07.md";
@@ -79,7 +83,7 @@ check("code-commit-scope", () => {
   assert.deepEqual(names(codeCommit).filter((path) => !path.startsWith(packageRel + "/")), codePaths);
   assert.deepEqual(names(codeCommit).filter((path) => path.startsWith(packageRel + "/")), ["architect-tests.log", "mutation.log", "typecheck.log"].map((name) => `${packageRel}/h0/${name}`));
   assert.ok(isAncestor(codeCommit, proofCommit));
-  for (const path of ownPaths) assert.equal(rootText(path), showText(proofCommit, path), path + " changed after the proof commit");
+  for (const path of ownPaths) assert.equal(rootText(path), showText(reproofCommit, path), path + " changed after the re-proof commit");
   assert.match(showText(codeCommit, "src/studio/architect/assemblyBreakdown.ts"), /export function designAssemblyBreakdown/);
   assert.match(showText(codeCommit, "src/studio/architect/ArchitectWorkspace.tsx"), /aria-label="Assembly breakdown"/);
   assert.doesNotMatch(showText(codeCommit + "^", "src/studio/architect/ArchitectWorkspace.tsx"), /Assembly breakdown/, "the parent had no assembly breakdown");
@@ -196,12 +200,24 @@ check("proof-record-and-walkthrough", () => {
   for (const [label, text] of [["proof record", proofRecord], ["addendum record", currentSteps]]) assert.equal(asciiOnly(text), true, label + " contains non-ASCII");
 });
 
+check("reproof", () => {
+  assert.ok(isAncestor(proofCommit, reproofCommit));
+  const again = JSON.parse(showText(reproofCommit, packageRel + "/reproof/browser/t07-assembly-breakdown.json"));
+  assert.equal(again.source.commit, reproofCode, "the re-proof ran on the named code commit");
+  assert.equal(again.source.srcChanges, "", "no uncommitted code change during the re-proof");
+  assert.deepEqual(again.runs.map((entry) => entry.name), runNames);
+  for (const entry of again.runs) { assert.equal(entry.checks.length, 3); assert.equal(entry.screenshots.length, 3); }
+  assert.deepEqual(again.browserErrors, []);
+  assert.match(showText(reproofCommit, packageRel + "/reproof/assembly-breakdown-suite.log"), /pass 4[\s\S]*?fail 0/);
+  for (const path of reproofPaths) assert.equal(gitText(["diff", "--name-only", reproofCode, "HEAD", "--", path]), "", path + " changed since the re-proof code commit; re-prove again");
+});
+
 check("addendum-scope", () => {
   const scoped = gitText(["diff", "--name-only", proofCommit, "--", packageRel]).split("\n").filter(Boolean);
   const untracked = gitText(["ls-files", "--others", "--exclude-standard", "--", packageRel]).split("\n").filter(Boolean);
   const addendumPaths = [...new Set([...scoped, ...untracked])].sort();
-  const allowed = [stepsPath, packageRel + "/verification.log", packageRel + "/verify.mjs"];
-  for (const path of addendumPaths) assert.ok(allowed.includes(path), "unexpected addendum path " + path);
+  const allowed = [stepsPath, packageRel + "/verification.log", packageRel + "/verify.mjs", packageRel + "/browser/t07-assembly-breakdown.mjs"];
+  for (const path of addendumPaths) assert.ok(allowed.includes(path) || path.startsWith(packageRel + "/reproof/") || path.startsWith(packageRel + "/h0-ordering/"), "unexpected addendum path " + path);
   for (const path of [stepsPath, packageRel + "/verify.mjs"]) assert.ok(addendumPaths.includes(path), "addendum is missing " + path);
   assert.equal(existsSync(resolve(packageDir, "verify.mjs")), true);
 });
