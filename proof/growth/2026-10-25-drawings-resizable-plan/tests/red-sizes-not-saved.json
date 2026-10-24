@@ -1,0 +1,56 @@
+{
+  "schema": "xray.drawings.resizable-plan/v1",
+  "baseUrl": "http://127.0.0.1:8081/",
+  "startedAt": "2026-10-24T15:41:51.807Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "Synthetic-14-Sheet-Set.pdf": {
+      "path": "proof/growth/2026-10-25-drawings-resizable-plan/fixture/Synthetic-14-Sheet-Set.pdf",
+      "sha256": "4b5b36c010deb3d22b59a409dfd6cdaa34a764d16030d9028da2802d67fba531"
+    }
+  },
+  "runs": [],
+  "screenshots": [
+    {
+      "kind": "the plan at its new default size on Sheets & files, with its resize bar and hint underneath",
+      "file": "runs/desktop-1280x800/01-plan-default-size.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 62790,
+      "sha256": "18b00eb96047712a018525bee51fea5d1efe952aed6eead0ac5e0d6d33344e26"
+    },
+    {
+      "kind": "after dragging the plan's resize bar down 200 px the plan area is taller and the plan larger (top of the plan)",
+      "file": "runs/desktop-1280x800/02-plan-dragged-taller.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 67427,
+      "sha256": "66bab78830660ab08ad528a290ce9dd15caeb39a03ab30e0d8256477d882802e"
+    },
+    {
+      "kind": "the sheet list dragged shorter: the list is compact, its resize bar sits under it and the plan starts right after",
+      "file": "runs/desktop-1280x800/03-sheet-list-shortened.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 89352,
+      "sha256": "2d5ca214aae6c1e2f788bf73c2ab734c34a35b2de696454aedab35488d7e5d8b"
+    }
+  ],
+  "browserErrors": [],
+  "result": "FAIL",
+  "source": {
+    "commit": "99e9454bdc130d500c93510360646e62ce706cd0",
+    "subject": "proof(chrome-checklist): re-walk 8, wall framing after the KeyError fix and the sheet 16 message, evidence only # checkpoint: chrome-checklist-rewalk8",
+    "changes": "M src/studio/SheetManager.tsx\n M src/studio/Studio.tsx\n?? src/studio/SheetsResize.tsx\n?? src/studio/sheetsLayout.css\n?? src/studio/sheetsLayout.test.ts\n?? src/studio/sheetsLayout.ts"
+  },
+  "checks": [],
+  "failure": "Expected values to be strictly equal:\n\n'300' !== '196'\n",
+  "finishedAt": "2026-10-24T15:42:12.365Z"
+}
