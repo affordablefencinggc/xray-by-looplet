@@ -1,0 +1,284 @@
+{
+  "schema": "xray.n02-n07.load-board-import/v1",
+  "baseUrl": "http://127.0.0.1:8081/",
+  "startedAt": "2026-10-24T12:38:25.063Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "4a567c556f84d1f32619ea315045c7d41aeea836",
+    "srcChanges": "M src/studio/industries/electrical/ElectricalDraftPanel.tsx\n M src/studio/industries/electrical/testResultImport.test.ts\n M src/studio/industries/electrical/testResultImport.ts\n?? src/studio/industries/electrical/LoadScheduleImportBox.tsx\n?? src/studio/industries/electrical/csvTable.ts\n?? src/studio/industries/electrical/loadScheduleImport.test.ts\n?? src/studio/industries/electrical/loadScheduleImport.ts",
+    "changes": "M src/studio/industries/electrical/ElectricalDraftPanel.tsx\n M src/studio/industries/electrical/testResultImport.test.ts\n M src/studio/industries/electrical/testResultImport.ts\n?? src/studio/industries/electrical/LoadScheduleImportBox.tsx\n?? src/studio/industries/electrical/csvTable.ts\n?? src/studio/industries/electrical/loadScheduleImport.test.ts\n?? src/studio/industries/electrical/loadScheduleImport.ts"
+  },
+  "input": "Playwright locator clicks, which dispatch trusted mouse events at the control's position; no touch or tap events; an isolated on-disk persistent profile in installed Chrome.",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "bad-file-refused",
+          "pass": true,
+          "sentences": "Line 3: the load \"Unknown\" is not a plain number greater than zero, so the row was not imported. Unknown is never turned into zero. Line 4: the way \"x\" is not a whole number of 1 or more. Line 5: the diversity \"n/a\" is neither blank nor a plain number greater than zero. A blank means not supplied; it is never read as 1 or as zero. Nothing was imported, so a partly read file cannot be mistaken for a whole one."
+        },
+        {
+          "id": "good-file-imported",
+          "pass": true,
+          "loads": 4,
+          "ways": 4
+        },
+        {
+          "id": "schedules-judge-imported",
+          "pass": true,
+          "loads": "Load schedule Connected load and demand for each board Board Circuits Connected (kW) Demand (kW) DB-1 C1, C2 6.5 Unknown DB-2 C3 1.2 0.6 DB-9 C4 3 2.1 Total 10.7 Unknown Demand is shown only where every circuit on the board has a diversity factor you entered. Otherwise it is Unknown, not zero. No is",
+          "ways": "Board ways and spares Ways used and spare for each board Board Total ways Used Spare Spare way numbers DB-1 6 1 5 2, 3, 4, 5, 6 DB-2 1 1 0 None Circuit C4 is placed on board DB-9, which is not in the list of boards. Board DB-1 way 1 is used by C1 and C2."
+        },
+        {
+          "id": "same-file-refused",
+          "pass": true
+        },
+        {
+          "id": "survives-reload",
+          "pass": true
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/desktop-1280x800/01-bad-file-refused.png",
+          "label": "A file with an Unknown load, a bad way and a bad diversity is refused in sentences naming lines 3, 4 and 5; nothing is imported",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 143564,
+          "sha256": "87daf5d36de744354a8b4272133b67cb7445ea6cfdb41f49ec336427969b645a",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/02-good-file-imported.png",
+          "label": "A good file uploaded through a file chooser: four loads and four ways, each load's source reference names the file and line",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 112475,
+          "sha256": "711ba14c83edaf2e64c19242bb76a4e11073b84fda63af87607b0ea714b42d05",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/03-schedules-judge-imported-rows.png",
+          "label": "The load schedule leaves DB-1 demand Unknown, and the board schedule reports way 1 used twice and the unlisted board DB-9",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 125638,
+          "sha256": "fa92fea84f4458c377ce770c14e9571b5c63f08c079a4beab92aa1413c8140f4",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/04-after-reload.png",
+          "label": "After a reload the imported loads and their sources are still there",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 126602,
+          "sha256": "959ebd846b21e7ae1cc231eac74d615f8ef7870de705d93ae2c440f66f693b22",
+          "width": 1280,
+          "height": 800
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "bad-file-refused",
+          "pass": true,
+          "sentences": "Line 3: the load \"Unknown\" is not a plain number greater than zero, so the row was not imported. Unknown is never turned into zero. Line 4: the way \"x\" is not a whole number of 1 or more. Line 5: the diversity \"n/a\" is neither blank nor a plain number greater than zero. A blank means not supplied; it is never read as 1 or as zero. Nothing was imported, so a partly read file cannot be mistaken for a whole one."
+        },
+        {
+          "id": "good-file-imported",
+          "pass": true,
+          "loads": 4,
+          "ways": 4
+        },
+        {
+          "id": "schedules-judge-imported",
+          "pass": true,
+          "loads": "Load schedule Connected load and demand for each board Board Circuits Connected (kW) Demand (kW) DB-1 C1, C2 6.5 Unknown DB-2 C3 1.2 0.6 DB-9 C4 3 2.1 Total 10.7 Unknown Demand is shown only where every circuit on the board has a diversity factor you entered. Otherwise it is Unknown, not zero. No is",
+          "ways": "Board ways and spares Ways used and spare for each board Board Total ways Used Spare Spare way numbers DB-1 6 1 5 2, 3, 4, 5, 6 DB-2 1 1 0 None Circuit C4 is placed on board DB-9, which is not in the list of boards. Board DB-1 way 1 is used by C1 and C2."
+        },
+        {
+          "id": "same-file-refused",
+          "pass": true
+        },
+        {
+          "id": "survives-reload",
+          "pass": true
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/tablet-834x1112/01-bad-file-refused.png",
+          "label": "A file with an Unknown load, a bad way and a bad diversity is refused in sentences naming lines 3, 4 and 5; nothing is imported",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 95012,
+          "sha256": "59c7ee6d238c97089bcde4f511274b73e7d8b0830b49ebcd101ca4069692e8a3",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/02-good-file-imported.png",
+          "label": "A good file uploaded through a file chooser: four loads and four ways, each load's source reference names the file and line",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 55531,
+          "sha256": "77df7866be350e9c3046841af6635261b8d50b7a12e1bc816f6ac1a05506b353",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/03-schedules-judge-imported-rows.png",
+          "label": "The load schedule leaves DB-1 demand Unknown, and the board schedule reports way 1 used twice and the unlisted board DB-9",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 99267,
+          "sha256": "5a0773cdcbee47777a6cc37b7a97165eb5f833c9ab5d761484f7e9b1d832b9c4",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/04-after-reload.png",
+          "label": "After a reload the imported loads and their sources are still there",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 73291,
+          "sha256": "2ff5a0911157242f5ae7e24e8085da2402041b0dad14f0382754ae67d9531d34",
+          "width": 834,
+          "height": 1112
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "finishedAt": "2026-10-24T12:38:45.103Z",
+  "result": "PASS",
+  "screenshots": [
+    {
+      "file": "runs/desktop-1280x800/01-bad-file-refused.png",
+      "label": "A file with an Unknown load, a bad way and a bad diversity is refused in sentences naming lines 3, 4 and 5; nothing is imported",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 143564,
+      "sha256": "87daf5d36de744354a8b4272133b67cb7445ea6cfdb41f49ec336427969b645a",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "file": "runs/desktop-1280x800/02-good-file-imported.png",
+      "label": "A good file uploaded through a file chooser: four loads and four ways, each load's source reference names the file and line",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 112475,
+      "sha256": "711ba14c83edaf2e64c19242bb76a4e11073b84fda63af87607b0ea714b42d05",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "file": "runs/desktop-1280x800/03-schedules-judge-imported-rows.png",
+      "label": "The load schedule leaves DB-1 demand Unknown, and the board schedule reports way 1 used twice and the unlisted board DB-9",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 125638,
+      "sha256": "fa92fea84f4458c377ce770c14e9571b5c63f08c079a4beab92aa1413c8140f4",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "file": "runs/desktop-1280x800/04-after-reload.png",
+      "label": "After a reload the imported loads and their sources are still there",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 126602,
+      "sha256": "959ebd846b21e7ae1cc231eac74d615f8ef7870de705d93ae2c440f66f693b22",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "file": "runs/tablet-834x1112/01-bad-file-refused.png",
+      "label": "A file with an Unknown load, a bad way and a bad diversity is refused in sentences naming lines 3, 4 and 5; nothing is imported",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 95012,
+      "sha256": "59c7ee6d238c97089bcde4f511274b73e7d8b0830b49ebcd101ca4069692e8a3",
+      "width": 834,
+      "height": 1112
+    },
+    {
+      "file": "runs/tablet-834x1112/02-good-file-imported.png",
+      "label": "A good file uploaded through a file chooser: four loads and four ways, each load's source reference names the file and line",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 55531,
+      "sha256": "77df7866be350e9c3046841af6635261b8d50b7a12e1bc816f6ac1a05506b353",
+      "width": 834,
+      "height": 1112
+    },
+    {
+      "file": "runs/tablet-834x1112/03-schedules-judge-imported-rows.png",
+      "label": "The load schedule leaves DB-1 demand Unknown, and the board schedule reports way 1 used twice and the unlisted board DB-9",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 99267,
+      "sha256": "5a0773cdcbee47777a6cc37b7a97165eb5f833c9ab5d761484f7e9b1d832b9c4",
+      "width": 834,
+      "height": 1112
+    },
+    {
+      "file": "runs/tablet-834x1112/04-after-reload.png",
+      "label": "After a reload the imported loads and their sources are still there",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 73291,
+      "sha256": "2ff5a0911157242f5ae7e24e8085da2402041b0dad14f0382754ae67d9531d34",
+      "width": 834,
+      "height": 1112
+    }
+  ]
+}

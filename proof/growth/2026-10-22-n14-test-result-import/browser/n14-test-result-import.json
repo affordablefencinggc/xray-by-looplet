@@ -1,13 +1,13 @@
 {
   "schema": "xray.n14.test-result-import/v1",
   "baseUrl": "http://127.0.0.1:8081/",
-  "startedAt": "2026-10-24T12:24:44.125Z",
+  "startedAt": "2026-10-24T12:38:45.365Z",
   "host": "Daniels",
   "node": "v24.19.0",
   "source": {
-    "commit": "88f94aef2647800f316d7cd3de5a5d314f10de0e",
-    "srcChanges": "M src/studio/industries/electrical/ElectricalDraftPanel.tsx\n M src/studio/industries/electrical/ElectricalDraftResult.tsx\n M src/studio/industries/electrical/electricalForm.ts\n M src/studio/industries/electrical/testHandover.ts\n?? src/studio/industries/electrical/TestResultImportBox.tsx\n?? src/studio/industries/electrical/testResultImport.test.ts\n?? src/studio/industries/electrical/testResultImport.ts",
-    "changes": "M src/studio/industries/electrical/ElectricalDraftPanel.tsx\n M src/studio/industries/electrical/ElectricalDraftResult.tsx\n M src/studio/industries/electrical/electricalForm.ts\n M src/studio/industries/electrical/testHandover.ts\n?? src/studio/industries/electrical/TestResultImportBox.tsx\n?? src/studio/industries/electrical/testResultImport.test.ts\n?? src/studio/industries/electrical/testResultImport.ts"
+    "commit": "4a567c556f84d1f32619ea315045c7d41aeea836",
+    "srcChanges": "M src/studio/industries/electrical/ElectricalDraftPanel.tsx\n M src/studio/industries/electrical/testResultImport.test.ts\n M src/studio/industries/electrical/testResultImport.ts\n?? src/studio/industries/electrical/LoadScheduleImportBox.tsx\n?? src/studio/industries/electrical/csvTable.ts\n?? src/studio/industries/electrical/loadScheduleImport.test.ts\n?? src/studio/industries/electrical/loadScheduleImport.ts",
+    "changes": "M src/studio/industries/electrical/ElectricalDraftPanel.tsx\n M src/studio/industries/electrical/testResultImport.test.ts\n M src/studio/industries/electrical/testResultImport.ts\n?? src/studio/industries/electrical/LoadScheduleImportBox.tsx\n?? src/studio/industries/electrical/csvTable.ts\n?? src/studio/industries/electrical/loadScheduleImport.test.ts\n?? src/studio/industries/electrical/loadScheduleImport.ts"
   },
   "input": "Playwright locator clicks, which dispatch trusted mouse events at the control's position; no touch or tap events; an isolated on-disk persistent profile in installed Chrome.",
   "runs": [
@@ -50,8 +50,8 @@
             "width": 1280,
             "height": 800
           },
-          "bytes": 131181,
-          "sha256": "b8008b06f55dd1df0549377dbeaf91869d2462e079681b48da15bb66ce4c475d",
+          "bytes": 131335,
+          "sha256": "b733ce105a49895de5c7c6973dbb0a51b4a18692634d4184a6344225e339b6d7",
           "width": 1280,
           "height": 800
         },
@@ -62,8 +62,8 @@
             "width": 1280,
             "height": 800
           },
-          "bytes": 105804,
-          "sha256": "15c83169bf76f9ad3c982137eebb4a7aae9602228a0b6758d39a20388cd823c9",
+          "bytes": 105832,
+          "sha256": "5ace5dae9d683f5b1e0715e66c8fd0dee9f55e43b1cc5d19dcf4e819c7e1c26f",
           "width": 1280,
           "height": 800
         },
@@ -86,8 +86,8 @@
             "width": 1280,
             "height": 800
           },
-          "bytes": 138193,
-          "sha256": "bf3d6d73fcd5c9c372dcacd4d69ea6ad73abbc9d6f2775969cc9cbc37af9fab6",
+          "bytes": 138137,
+          "sha256": "7c23e15e746157e13f4a794491296fd66eeb016bfd9ace0516129d16fa73a579",
           "width": 1280,
           "height": 800
         }
@@ -132,8 +132,8 @@
             "width": 834,
             "height": 1112
           },
-          "bytes": 84194,
-          "sha256": "fb6071ea262801860d93b2490383421eb4c14044aade5096821276f09a0c7896",
+          "bytes": 84234,
+          "sha256": "e2c2b0d8875bd54bf4abed72acaf1ce5455bd30c2a315a775ef987a5bc2a8a28",
           "width": 834,
           "height": 1112
         },
@@ -145,7 +145,7 @@
             "height": 1112
           },
           "bytes": 51167,
-          "sha256": "8a964ac69ea863ba4d0e999da37eb1b07ea0c38d2c070bf433efb12e895e0ffc",
+          "sha256": "99209c46ede69746cb2d9133f0a7e15ab4aa73cce1a11465ba699756f550ff92",
           "width": 834,
           "height": 1112
         },
@@ -168,8 +168,8 @@
             "width": 834,
             "height": 1112
           },
-          "bytes": 112354,
-          "sha256": "69862b4fc9c5372db82db7e2584c342df918e4a8cef6a6c4298b968df82593ba",
+          "bytes": 112371,
+          "sha256": "ddf82d1bcf0740d1b46d9b6ef7bc08aa08c5d6a362770d81e50b1919939ca281",
           "width": 834,
           "height": 1112
         }
@@ -177,7 +177,7 @@
     }
   ],
   "browserErrors": [],
-  "finishedAt": "2026-10-24T12:25:07.674Z",
+  "finishedAt": "2026-10-24T12:39:06.833Z",
   "result": "PASS",
   "screenshots": [
     {
@@ -187,8 +187,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 131181,
-      "sha256": "b8008b06f55dd1df0549377dbeaf91869d2462e079681b48da15bb66ce4c475d",
+      "bytes": 131335,
+      "sha256": "b733ce105a49895de5c7c6973dbb0a51b4a18692634d4184a6344225e339b6d7",
       "width": 1280,
       "height": 800
     },
@@ -199,8 +199,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 105804,
-      "sha256": "15c83169bf76f9ad3c982137eebb4a7aae9602228a0b6758d39a20388cd823c9",
+      "bytes": 105832,
+      "sha256": "5ace5dae9d683f5b1e0715e66c8fd0dee9f55e43b1cc5d19dcf4e819c7e1c26f",
       "width": 1280,
       "height": 800
     },
@@ -223,8 +223,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 138193,
-      "sha256": "bf3d6d73fcd5c9c372dcacd4d69ea6ad73abbc9d6f2775969cc9cbc37af9fab6",
+      "bytes": 138137,
+      "sha256": "7c23e15e746157e13f4a794491296fd66eeb016bfd9ace0516129d16fa73a579",
       "width": 1280,
       "height": 800
     },
@@ -235,8 +235,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 84194,
-      "sha256": "fb6071ea262801860d93b2490383421eb4c14044aade5096821276f09a0c7896",
+      "bytes": 84234,
+      "sha256": "e2c2b0d8875bd54bf4abed72acaf1ce5455bd30c2a315a775ef987a5bc2a8a28",
       "width": 834,
       "height": 1112
     },
@@ -248,7 +248,7 @@
         "height": 1112
       },
       "bytes": 51167,
-      "sha256": "8a964ac69ea863ba4d0e999da37eb1b07ea0c38d2c070bf433efb12e895e0ffc",
+      "sha256": "99209c46ede69746cb2d9133f0a7e15ab4aa73cce1a11465ba699756f550ff92",
       "width": 834,
       "height": 1112
     },
@@ -271,8 +271,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 112354,
-      "sha256": "69862b4fc9c5372db82db7e2584c342df918e4a8cef6a6c4298b968df82593ba",
+      "bytes": 112371,
+      "sha256": "ddf82d1bcf0740d1b46d9b6ef7bc08aa08c5d6a362770d81e50b1919939ca281",
       "width": 834,
       "height": 1112
     }
