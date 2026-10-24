@@ -4,6 +4,8 @@ import { ELECTRICAL_SCOPE_RULE } from "./electricalPolicy.ts";
 import { ElectricalDraftResult } from "./ElectricalDraftResult.tsx";
 import { TestResultImportBox } from "./TestResultImportBox.tsx";
 import { LoadScheduleImportBox } from "./LoadScheduleImportBox.tsx";
+import { CsvImportBox } from "./CsvImportBox.tsx";
+import { BOARD_IMPORT_COLUMNS, MAX_BOARD_IMPORT_CHARS, parseBoardCsv } from "./boardImport.ts";
 import {
   createEmptyElectricalAssignment,
   createEmptyElectricalContainmentRoute,
@@ -108,6 +110,14 @@ export function ElectricalDraftPanel({ value, onChange, disabled }: IndustryDraf
         <button type="button" onClick={() => change({ ...value, boards: value.boards.filter((_, i) => i !== index) })}>Remove board {index + 1}</button>
       </fieldset>)}
       <div className="industry-actions"><button type="button" disabled={value.boards.length >= 100} onClick={() => change({ ...value, boards: [...value.boards, createEmptyElectricalBoard()] })}>Add board</button></div>
+      <CsvImportBox marker="board-import" legend="Import boards and their ways from a CSV" pasteLabel="Boards CSV (paste)" uploadLabel="Or upload a boards CSV file" buttonLabel="Import boards" maxChars={MAX_BOARD_IMPORT_CHARS}
+        note={`Columns: ${BOARD_IMPORT_COLUMNS.join(", ")}. One row is one board and its number of ways. A blank or non-whole count is refused, not read as zero. If any row is wrong nothing is imported. Each way count keeps its file and line as its source. This reads a table you supply: it applies no standard and no column alias.`}
+        run={(text, fileName) => {
+          const result = parseBoardCsv(text, { fileName, existingSources: value.boards.map(row => row.sourceReference) });
+          if (!result.ok) return { ok: false, lines: result.problems };
+          change({ ...value, boards: [...value.boards, ...result.boards.map(row => ({ ...createEmptyElectricalBoard(), ...row }))] });
+          return { ok: true, lines: [result.sentence] };
+        }} />
       {value.assignments.map((entry, index) => <fieldset key={index}>
         <legend>Circuit way {index + 1}</legend>
         <div className="industry-fields">
