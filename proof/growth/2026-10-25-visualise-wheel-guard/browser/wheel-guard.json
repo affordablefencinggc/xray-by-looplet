@@ -1,0 +1,61 @@
+{
+  "schema": "xray.visualise.wheel-guard/v1",
+  "baseUrl": "http://127.0.0.1:8083/",
+  "mode": "green",
+  "startedAt": "2026-10-24T20:50:09.867Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "cc8c95a38f44f51a939a3ae59f0e04bf7bf08ec7",
+    "changes": "M src/studio/SourceModelViewer.tsx"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "checks": [
+        {
+          "id": "plain-wheel-scrolls-and-does-not-zoom",
+          "pass": true,
+          "topBefore": 235,
+          "topPlain": 0,
+          "scrolled": true
+        },
+        {
+          "id": "ctrl-wheel-zooms",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "checks": [
+        {
+          "id": "plain-wheel-scrolls-and-does-not-zoom",
+          "pass": true,
+          "topBefore": 163,
+          "topPlain": 0,
+          "scrolled": true
+        },
+        {
+          "id": "ctrl-wheel-zooms",
+          "pass": true
+        }
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "file": "runs/desktop-1280x800/01-after-wheel.png",
+      "label": "After a plain wheel (page scrolled, model unchanged) and a Ctrl+wheel (model zoomed in)",
+      "bytes": 87295,
+      "sha256": "4b6670886d57f5720b7212e329715ee82077ba257f9cab1b8113123ec293f6f6"
+    },
+    {
+      "file": "runs/tablet-834x1112/01-after-wheel.png",
+      "label": "After a plain wheel (page scrolled, model unchanged) and a Ctrl+wheel (model zoomed in)",
+      "bytes": 112948,
+      "sha256": "b4cd08572521c945b8a7a267045f195670fdd850f48cc8995c28baf5ea2d5bd9"
+    }
+  ],
+  "finishedAt": "2026-10-24T20:50:39.431Z"
+}

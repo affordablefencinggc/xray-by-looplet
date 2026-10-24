@@ -157,9 +157,9 @@ export function SourceModelViewer({ model, planName, message, mode = "components
     renderer.domElement.setAttribute(
       "aria-label",
       isPlanTrace
-        ? "Interactive automatic plan trace. Drag to orbit, scroll to zoom, and select an object to inspect its drawing source."
+        ? "Interactive automatic plan trace. Drag to orbit, Ctrl and scroll to zoom, and select an object to inspect its drawing source."
         : isFraming
-          ? "Interactive generated wall framing. Drag to orbit, scroll to zoom, and select an individually tagged timber part to inspect its source wall."
+          ? "Interactive generated wall framing. Drag to orbit, Ctrl and scroll to zoom, and select an individually tagged timber part to inspect its source wall."
           : "Interactive CAD component model. Drag to orbit, scroll to zoom, and select a component to inspect its drawing source.",
     );
     host.replaceChildren(renderer.domElement);
@@ -336,6 +336,11 @@ export function SourceModelViewer({ model, planName, message, mode = "components
     directGroupsRef.current = directGroups;
 
     const orbit = new OrbitControls(camera, renderer.domElement);
+    // In the plan trace and framing views the canvas sits inside a scrolling page and fills its width, so a plain wheel would zoom the model instead of
+    // scrolling and the person could not scroll past it. There the wheel only zooms with Ctrl (or Cmd, or a trackpad pinch, which arrives as Ctrl+wheel).
+    const wheelNeedsCtrl = isPlanTrace || isFraming;
+    const guardWheel = (event: WheelEvent) => { if (wheelNeedsCtrl && !event.ctrlKey && !event.metaKey) event.stopImmediatePropagation(); };
+    host.addEventListener("wheel", guardWheel, { capture: true, passive: true });
     orbit.target.copy(center);
     orbit.enableDamping = true;
     orbit.dampingFactor = 0.075;
@@ -428,6 +433,7 @@ export function SourceModelViewer({ model, planName, message, mode = "components
       if (pendingFrame) cancelAnimationFrame(pendingFrame);
       resize.disconnect();
       orbit.removeEventListener("change", draw);
+      host.removeEventListener("wheel", guardWheel, true);
       renderer.domElement.removeEventListener("click", selectPart);
       orbit.dispose();
       controlsRef.current = null;
@@ -531,7 +537,7 @@ export function SourceModelViewer({ model, planName, message, mode = "components
     <div className="relative min-h-[clamp(20rem,60vh,48rem)] flex-1">
       <div ref={hostRef} className="absolute inset-0" />
       {rendererError && <p role="status" className="absolute inset-x-3 top-3 rounded-panel bg-card/95 p-3 text-sm">{rendererError}</p>}
-      <p className="pointer-events-none absolute bottom-2 left-2 rounded-panel bg-card/90 px-2 py-1 text-xs text-muted">Drag to orbit · scroll to zoom · select a {isPlanTrace ? "traced object" : isFraming ? "framing part" : "part"} to inspect its source</p>
+      <p className="pointer-events-none absolute bottom-2 left-2 rounded-panel bg-card/90 px-2 py-1 text-xs text-muted">Drag to orbit · {isPlanTrace || isFraming ? "Ctrl + scroll to zoom" : "scroll to zoom"} · select a {isPlanTrace ? "traced object" : isFraming ? "framing part" : "part"} to inspect its source</p>
     </div>
     <footer className="grid gap-2 border-t border-line px-3 py-2.5 text-xs sm:grid-cols-2">
       <div><span className="kicker">Drawing</span><p className="truncate" title={planName}>{planName}</p></div>
