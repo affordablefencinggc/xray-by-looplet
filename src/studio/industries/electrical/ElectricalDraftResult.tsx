@@ -90,6 +90,10 @@ export function ElectricalDraftResult({ result }: { result: ElectricalFormResult
       <h3>Test records and handover</h3>
       <p><strong>{result.testHandover.handoverComplete ? "Handover complete" : "Handover not complete"}</strong>: {result.testHandover.passedCount} of {result.testHandover.requiredCount} required tests are recorded, inside your limit, in your unit and with an in-date instrument.</p>
       {issueList(result.testHandover.issues)}
+      {result.testHandover.resultSources.length > 0 && <div data-test-result-sources>
+        <p className="industry-note">Imported results and where each came from:</p>
+        <ul>{result.testHandover.resultSources.map((source) => <li key={source.resultId}>{source.resultId}: {source.sourceReference}</li>)}</ul>
+      </div>}
       <p className="industry-note">Where a test has several results the latest test date is the one judged. This holds no limits and no test methods of its own and is not a certificate. Not included: {result.testHandover.exclusions.join(", ")}.</p>
     </div>}
 

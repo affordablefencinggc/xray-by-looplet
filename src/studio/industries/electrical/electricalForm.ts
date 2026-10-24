@@ -90,6 +90,7 @@ const testResultForm = z.object({
   testedOn: numericText,
   testedBy: text,
   instrumentId: text,
+  sourceReference: text.optional(),
 }).strict();
 const testInstrumentForm = z.object({ instrumentId: text, calibrationDueOn: numericText }).strict();
 
@@ -464,6 +465,7 @@ export function calculateElectricalForm(form: unknown): ElectricalFormResult {
         testedOn: dateFrom(entry.testedOn, `Test result ${index + 1} test date`),
         testedBy: requiredText(entry.testedBy, `Test result ${index + 1} tester`),
         instrumentId: requiredText(entry.instrumentId, `Test result ${index + 1} instrument`),
+        ...(entry.sourceReference?.trim() ? { sourceReference: entry.sourceReference.trim() } : {}),
       })),
       instruments: testInstruments.map((entry, index) => ({
         instrumentId: requiredText(entry.instrumentId, `Instrument ${index + 1} id`),
