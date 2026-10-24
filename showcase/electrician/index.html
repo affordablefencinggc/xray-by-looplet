@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>X-Ray electrical checks: what it does, shown with proof</title>
+<style>
+  :root { --bg:#f1ebe0; --card:#fbf8f2; --ink:#16130e; --mute:#5d564a; --line:#d8cfbd; --accent:#0b3d5c; --warn:#8a4b00; --ok:#1d6b3a; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.55 system-ui, Segoe UI, Arial, sans-serif; }
+  header, main, footer { max-width:980px; margin:0 auto; padding:0 16px; }
+  header { padding-top:36px; padding-bottom:8px; }
+  h1 { font-size:2rem; line-height:1.2; margin:0 0 8px; }
+  h2 { font-size:1.35rem; margin:40px 0 8px; border-bottom:2px solid var(--line); padding-bottom:6px; }
+  h3 { font-size:1.05rem; margin:24px 0 4px; }
+  p { margin:8px 0; }
+  .lede { font-size:1.12rem; color:var(--mute); }
+  .box { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:14px 16px; margin:16px 0; }
+  .box.warn { border-left:6px solid var(--warn); }
+  .box.ok { border-left:6px solid var(--ok); }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:12px; margin:16px 0; }
+  .stat { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:12px 14px; }
+  .stat b { display:block; font-size:1.6rem; color:var(--accent); }
+  figure { margin:16px 0; background:var(--card); border:1px solid var(--line); border-radius:8px; padding:10px; }
+  figure img { width:100%; height:auto; display:block; border:1px solid var(--line); border-radius:4px; cursor:zoom-in; }
+  figcaption { font-size:.93rem; color:var(--mute); margin-top:8px; }
+  figcaption b { color:var(--ink); }
+  .pair { display:grid; grid-template-columns:2fr 1fr; gap:12px; align-items:start; }
+  @media (max-width:700px) { .pair { grid-template-columns:1fr; } h1 { font-size:1.6rem; } }
+  .scroll { overflow-x:auto; }
+  table { border-collapse:collapse; width:100%; background:var(--card); }
+  th, td { text-align:left; border:1px solid var(--line); padding:7px 9px; vertical-align:top; font-size:.95rem; }
+  th { background:#e9e1cf; }
+  ol li, ul li { margin:5px 0; }
+  body { overflow-wrap:anywhere; }
+  code { background:#e9e1cf; padding:1px 5px; border-radius:3px; font-size:.9em; }
+  footer { padding:32px 16px 48px; color:var(--mute); font-size:.9rem; }
+  #zoom { position:fixed; inset:0; background:rgba(0,0,0,.85); display:none; align-items:center; justify-content:center; padding:12px; z-index:9; }
+  #zoom img { max-width:100%; max-height:100%; background:#fff; }
+  #zoom.on { display:flex; }
+</style>
+</head>
+<body>
+<header>
+  <h1>X-Ray electrical checks</h1>
+  <p class="lede">A worksheet that takes the numbers you give it, shows its working, and tells you in plain sentences where your own records disagree. This page shows what it does today, how to use it, and the evidence behind it.</p>
+</header>
+<main>
+
+<div class="box warn">
+  <b>Read this first.</b> This is a <b>draft checking tool</b>, not an electrical design or sign-off. It does not select cables, design protection or establish compliance with any wiring standard (no AS/NZS 3000 or other standard table is built in). Every figure comes from what you type, and a licensed electrical designer must review before anything is issued. A qualified electrical review of the tool itself has not been done yet, so none is claimed.
+</div>
+
+<h2>What it is</h2>
+<p>X-Ray by Looplet is a drawing, takeoff and estimating app. Inside it, the <b>Electrical draft</b> worksheet is a set of checks an electrician or estimator can run on a job's own figures. You enter circuits, boards, loads, lengths and limits. It does the arithmetic with exact numbers, keeps the source you gave for every figure, and flags the places where your lists contradict each other.</p>
+<p>It is built around one rule: <b>Unknown is never zero.</b> If you leave out a figure the answer needs, the answer reads <b>Unknown</b> and says which input is missing. It never quietly assumes a value.</p>
+
+<div class="grid">
+  <div class="stat"><b>9</b>checks in one worksheet</div>
+  <div class="stat"><b>144 / 144</b>electrical unit tests passing</div>
+  <div class="stat"><b>2 screen sizes</b>run in Chrome, desktop 1280x800 and tablet 834x1112, with real pointer clicks</div>
+  <div class="stat"><b>0</b>browser errors in that run</div>
+</div>
+
+<h2>The nine checks</h2>
+<div class="scroll"><table>
+  <tr><th>Check</th><th>What you give it</th><th>What it tells you</th></tr>
+  <tr><td>Voltage drop</td><td>Voltage, load current, route length, the cable's mV per amp per metre, your allowed %</td><td>Drop in volts and percent, and whether it is inside the limit you stated</td></tr>
+  <tr><td>Load schedule</td><td>Circuits with load and (optionally) a diversity factor</td><td>Connected load per board; demand only where every circuit has a factor, otherwise Unknown</td></tr>
+  <tr><td>Board ways and spares</td><td>Total ways per board and which circuit uses which way</td><td>Used, spare and the spare way numbers; ways given to two circuits or to a circuit not on the schedule</td></tr>
+  <tr><td>Lighting</td><td>Fixtures, lumens, utilisation and maintenance factors, room area, your target lux</td><td>Average lux per room against your target; Unknown if a factor was not entered</td></tr>
+  <tr><td>Protection</td><td>Device rating, breaking capacity, circuit design current, stated fault level</td><td>Devices rated below the design current or below the fault level you gave</td></tr>
+  <tr><td>Earthing and bonding</td><td>Protective conductor sizes, electrode resistance, required and recorded bonds</td><td>A conductor below your minimum, an electrode above your limit, a required bond not recorded</td></tr>
+  <tr><td>Test records and handover</td><td>Required tests, results, units, instrument calibration dates</td><td>Handover complete or not, with each missing, failing or out-of-calibration test named</td></tr>
+  <tr><td>Solar, battery and EV charging</td><td>String voltages, array size, inverter limits, charger ratings, simultaneity</td><td>Array power, DC to AC ratio, usable battery energy, strings above the inverter maximum, chargers above the supply</td></tr>
+  <tr><td>Containment and cable lengths</td><td>Route segments and allowances, which circuits ride which routes</td><td>Route length, cable length per circuit, and an order length rounded up to a whole metre</td></tr>
+</table></div>
+<p>On top of these, two cross-checks compare your lists against each other: the load schedule against the board ways, and circuit identity across drawings, schedules and the circuit list.</p>
+
+<h2>How to use it</h2>
+<ol>
+  <li>Open the app and go to <b>Estimate</b>, then <b>Costs &amp; pricing</b>. The <b>Electrical draft</b> worksheet is on that page.</li>
+  <li>Fill in only the sections you need. Blank rows are skipped.</li>
+  <li>For each figure, type where it came from (a cable table, a design brief, a drawing). That source travels with the answer.</li>
+  <li>Press <b>Calculate electrical draft</b>. Results appear below, section by section, with the limits of each check stated under it.</li>
+  <li>Change an input and the old result is cleared, so a stale answer is never left on screen. Your inputs are saved on this device with the project and come back after a reload.</li>
+</ol>
+
+<h2>Proof, in pictures</h2>
+<p>These are screenshots of the real running app from the recorded Chrome run, not mock-ups. The inputs are synthetic test values (labelled "QA synthetic"), not a customer job.</p>
+
+<h3>1. Typing in a voltage drop run</h3>
+<figure>
+  <img src="img/d-02-filled-worksheet.png" alt="Voltage drop run form filled with 230 V, 20 A, 50 m, 4 mV per amp per metre, 5 percent">
+  <figcaption><b>Each figure has its own source box.</b> Circuit C1: 230 V, 20 A, 50 m, 4 mV/A/m, allowed drop 5 percent. By hand: 4 x 20 x 50 = 4000 mV = 4 V, and 4 / 230 = 1.739 percent.</figcaption>
+</figure>
+
+<h3>2. The result, with its working and its limits</h3>
+<div class="pair">
+<figure>
+  <img src="img/d-03-result.png" alt="Voltage drop table: C1 4 V 1.739 percent within limit, C2 40 V 17.391 percent outside; load schedule with demand Unknown">
+  <figcaption><b>Desktop.</b> C1 drops 4 V (1.739 percent) and is inside the 5 percent limit. C2, a longer run, drops 40 V (17.391 percent) and is flagged as outside. The load schedule shows 14 kW connected and demand <b>Unknown</b>, because no diversity factor was entered. The grey text under each table states what the check does not cover.</figcaption>
+</figure>
+<figure>
+  <img src="img/t-03-result.png" alt="The same result on a tablet-width screen">
+  <figcaption><b>Tablet, 834x1112.</b> Same result on the narrower screen.</figcaption>
+</figure>
+</div>
+
+<h3>3. Board ways, lighting and protection</h3>
+<figure>
+  <img src="img/d-03b-board-ways.png" alt="Board DB-1 6 ways, 1 used, 5 spare; lighting table; protection warnings">
+  <figcaption><b>DB-1: 6 ways, 1 used, 5 spare (2 to 6).</b> It also notes that way 1 is used by C1 and C2. Lighting: R1 averages 384 lux against a 300 target (meets), R2 is <b>Unknown</b> because the utilisation factor was not entered, R3 is 384 against 400 (does not meet). Protection: D1 is rated 10 A, below the 16 A circuit design current; D2 breaks 4.5 kA, below the 6 kA fault level stated.</figcaption>
+</figure>
+
+<h3>4. Earthing, bonding and test records</h3>
+<figure>
+  <img src="img/d-03e-earthing.png" alt="Earthing findings and test records handover not complete">
+  <figcaption><b>Earthing:</b> C1's protective conductor is 1.5 mm2 against your required 2.5 mm2 minimum; electrode E1 is 12 ohm against your 10 ohm limit; gas is on the required bonds list but not recorded as bonded. <b>Handover:</b> "Handover not complete: 0 of 2 required tests are recorded, inside your limit, in your unit and with an in-date instrument." It names a result under your limit, an instrument whose calibration lapsed on 2026-10-19 before the 2026-10-20 test, and a required loop test with no result.</figcaption>
+</figure>
+
+<h3>5. Solar, battery, EV charging and cable lengths</h3>
+<figure>
+  <img src="img/d-03g-energy.png" alt="Inverter array power, string voltage warning, charger demand warning, containment route lengths">
+  <figcaption><b>INV1:</b> 5.6 kW array, DC to AC ratio 1.12 (shown, not judged). Usable battery 12.15 kWh. String S1 at the coldest temperature is 630 V, above the 600 V inverter maximum. Chargers need 7.4 kW at your simultaneity, above the 6 kW supply. <b>Containment:</b> route R1 is 15.5 m of segments plus 2 m allowance = 17.5 m; cable C1 runs R1 and R2 = 22.5 m, and the order length rounds up to 23 m.</figcaption>
+</figure>
+
+<h3>6. Catching the drawing that disagrees with the schedule</h3>
+<figure>
+  <img src="img/d-03j-join-disagree.png" alt="Load schedule versus board schedule mismatch and circuit identity disagreement">
+  <figcaption><b>Records that contradict each other are named, not averaged.</b> "Way 1 on board DB-1 is given to circuit C7, which is not in the load schedule." "Circuit C2 is on board DB-1 in the load schedule but has no way in the board schedule." "E-01 puts circuit L2 on board DB-2, but the circuit list puts it on board DB-1." Names are matched exactly as typed, so C1 and c1 are reported as different circuits rather than silently merged.</figcaption>
+</figure>
+
+<h3>7. It tells you what is wrong with your input</h3>
+<figure>
+  <img src="img/d-04-plain-error.png" alt="Plain-language error: Voltage drop run 3 nominal voltage: enter the value.">
+  <figcaption><b>Plain sentence, named field.</b> "Voltage drop run 3 nominal voltage: enter the value." No codes, and nothing is calculated from a missing figure.</figcaption>
+</figure>
+
+<h2>How well is it proven?</h2>
+<div class="box ok">
+  <ul>
+    <li><b>Arithmetic:</b> 144 unit tests over the electrical engines pass, run on 2026-10-24. The exact test run is repeatable with <code>node --experimental-strip-types --test src/studio/industries/electrical/*.test.ts</code>.</li>
+    <li><b>On screen:</b> the worksheet journey was run in Chrome at desktop 1280x800 and tablet 834x1112 with real pointer clicks, ending PASS with 0 browser errors. The result file is <code>proof/growth/2026-10-22-electrical-worksheet/browser/electrical-worksheet.json</code>.</li>
+    <li><b>Each check</b> has its own written record under <code>proof/growth/2026-10-24-n-rows-electrical/steps/</code> stating what was run, what it shows and what it does not do.</li>
+  </ul>
+</div>
+
+<h2>What it does not do yet</h2>
+<div class="box warn">
+  <ul>
+    <li>It does <b>not</b> read a drawing or draw a single-line diagram. Circuit lists, schedules and drawings are typed in.</li>
+    <li>It does <b>not</b> select a cable, size protection, check discrimination or fault-loop impedance, or apply any wiring-standard table. It only compares the figures and limits <i>you</i> enter.</li>
+    <li>No site photos feed the electrical checks yet. The images on this page are screenshots of the app, not job photos.</li>
+    <li>No control, PLC, telecoms, CCTV or instrumentation features exist yet.</li>
+    <li>A qualified electrician or electrical engineer has not reviewed it. The register marks these rows <b>partial</b>, not verified, for exactly that reason.</li>
+  </ul>
+</div>
+
+<h2>What it will be able to do once an electrician has tested it</h2>
+<div class="box warn">
+  <b>Planned, not built.</b> Everything in this section is a plan taken from the project's own gap list. None of it exists yet, and nothing here is a promise of a date. The order depends on what a working electrician tells us matters most.
+</div>
+<p>The point of putting this page in front of an electrician is to find out whether the checks above match how the work is really done. Their testing decides what is built next. From the project's own list of what is missing, the likely next steps are:</p>
+<div class="scroll"><table>
+  <tr><th>Today</th><th>After testing and review, the aim is</th></tr>
+  <tr><td>Circuit lists, schedules and drawings are typed in</td><td>Read the circuits and boards from a real drawing or schedule, and check a single-line diagram against them</td></tr>
+  <tr><td>Cable figure (mV per amp per metre) is typed</td><td>Pick the cable from a reviewed table you can see and sign off, then check voltage drop and carrying capacity against it</td></tr>
+  <tr><td>Protection check compares ratings you typed</td><td>Device curves and fault levels tied to a stated version, so discrimination can be checked</td></tr>
+  <tr><td>Containment lengths are typed segments</td><td>Measure the route on the plan, then check tray or conduit fill, bend radius and support spacing</td></tr>
+  <tr><td>Earthing criteria are typed with a source note</td><td>Link to reviewed design criteria, and add test points and lightning protection</td></tr>
+  <tr><td>Solar, battery and EV figures are typed</td><td>Equipment libraries and connection rules, so it can say what is permitted, not only what disagrees</td></tr>
+  <tr><td>Test results are typed by hand</td><td>Import results from the tester, and tie each one to the installed circuit and equipment revision</td></tr>
+  <tr><td>No controls, telecoms, security or instrumentation</td><td>PLC and I/O schedules, fibre and port records, CCTV and access device lists, and loop diagrams. These are the biggest gaps and the furthest away</td></tr>
+</table></div>
+<h3>How the testing works</h3>
+<ol>
+  <li>An electrician works a real job through the worksheet and compares each result with their own calculation.</li>
+  <li>Every mismatch, missing field or wrong wording is written down. A wrong answer is the most valuable finding.</li>
+  <li>A qualified reviewer signs off, or does not, on each check. Only then does the register move a check from partial towards verified.</li>
+  <li>What the electrician says is hardest or most error-prone goes to the top of the build list.</li>
+</ol>
+
+<h2>Where it could help an electrician today</h2>
+<ul>
+  <li>Checking that the switchboard schedule, the load schedule and the drawings agree before you issue them.</li>
+  <li>Producing a quick, reproducible voltage drop and cable-length figure to compare with your own calculation.</li>
+  <li>Tracking handover: which tests are still missing, failing, or done on an out-of-calibration instrument.</li>
+  <li>A second pair of eyes on spare ways, lighting averages, and solar string voltages at cold temperature.</li>
+</ul>
+<p>If you try it and a result does not match your hand calculation, that is exactly the feedback that is needed.</p>
+
+</main>
+<footer>
+  Evidence: <code>proof/growth/2026-10-22-electrical-worksheet/</code> and <code>proof/growth/2026-10-24-n-rows-electrical/</code> in the X-Ray repository. Synthetic test data only. Status as of 2026-10-24.
+</footer>
+<div id="zoom" onclick="this.classList.remove('on')"><img alt=""></div>
+<script>
+  document.querySelectorAll('figure img').forEach(function (img) {
+    img.addEventListener('click', function () {
+      var z = document.getElementById('zoom');
+      z.querySelector('img').src = img.src;
+      z.classList.add('on');
+    });
+  });
+</script>
+</body>
+</html>

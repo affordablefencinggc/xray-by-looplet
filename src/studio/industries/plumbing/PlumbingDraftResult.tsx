@@ -26,7 +26,7 @@ export function PlumbingDraftResult({ result }: { result: PlumbingFormResult }) 
 
     {result.pipeSchedule && <div>
       <h3>Pipe schedule</h3>
-      <div className="industry-table-wrap"><table>
+      <div className="industry-table-wrap" tabIndex={0} role="region" aria-label="Scrollable table"><table>
         <caption>Lengths by material and nominal diameter</caption>
         <thead><tr><th>Material</th><th>Diameter (mm)</th><th>Total length (m)</th><th>Order length (m)</th><th>Fittings</th><th>Insulation (m)</th></tr></thead>
         <tbody>{result.pipeSchedule.groups.map((group, index) => <tr key={index}>
@@ -42,7 +42,7 @@ export function PlumbingDraftResult({ result }: { result: PlumbingFormResult }) 
 
     {result.fixtureDemand && <div>
       <h3>Fixture demand</h3>
-      <div className="industry-table-wrap"><table>
+      <div className="industry-table-wrap" tabIndex={0} role="region" aria-label="Scrollable table"><table>
         <caption>Demand per branch</caption>
         <thead><tr><th>Branch</th><th>Loading units</th><th>Demand</th><th>Risers</th></tr></thead>
         <tbody>{result.fixtureDemand.branches.map((branch, index) => <tr key={index}>
@@ -51,7 +51,7 @@ export function PlumbingDraftResult({ result }: { result: PlumbingFormResult }) 
           <td>{branch.riserIds.join(", ")}</td>
         </tr>)}</tbody>
       </table></div>
-      <div className="industry-table-wrap"><table>
+      <div className="industry-table-wrap" tabIndex={0} role="region" aria-label="Scrollable table"><table>
         <caption>Demand per riser</caption>
         <thead><tr><th>Riser</th><th>Loading units</th><th>Demand</th></tr></thead>
         <tbody>{result.fixtureDemand.risers.map((riser, index) => <tr key={index}>
@@ -64,7 +64,7 @@ export function PlumbingDraftResult({ result }: { result: PlumbingFormResult }) 
 
     {result.pipeFlowCheck && <div>
       <h3>Velocity and pressure loss</h3>
-      <div className="industry-table-wrap"><table>
+      <div className="industry-table-wrap" tabIndex={0} role="region" aria-label="Scrollable table"><table>
         <caption>Per run against the limits you supplied</caption>
         <thead><tr><th>Run</th><th>Velocity (m/s)</th><th>Within velocity limit</th><th>Total loss (kPa)</th><th>Within loss limit</th></tr></thead>
         <tbody>{result.pipeFlowCheck.runs.map((run, index) => <tr key={index}>
@@ -80,7 +80,7 @@ export function PlumbingDraftResult({ result }: { result: PlumbingFormResult }) 
 
     {result.drainageFalls && <div>
       <h3>Drainage falls</h3>
-      <div className="industry-table-wrap"><table>
+      <div className="industry-table-wrap" tabIndex={0} role="region" aria-label="Scrollable table"><table>
         <caption>Fall, gradient and junction level per run</caption>
         <thead><tr><th>Run</th><th>Fall (m)</th><th>Gradient</th><th>Within minimum</th><th>Junction drop (m)</th></tr></thead>
         <tbody>{result.drainageFalls.runs.map((run, index) => <tr key={index}>
@@ -96,7 +96,7 @@ export function PlumbingDraftResult({ result }: { result: PlumbingFormResult }) 
 
     {result.roofCatchment && <div>
       <h3>Roof catchment flow</h3>
-      <div className="industry-table-wrap"><table>
+      <div className="industry-table-wrap" tabIndex={0} role="region" aria-label="Scrollable table"><table>
         <caption>Design flow per catchment</caption>
         <thead><tr><th>Catchment</th><th>Area (m2)</th><th>Outlet</th><th>Flow (m3/s)</th></tr></thead>
         <tbody>{result.roofCatchment.catchments.map((catchment, index) => <tr key={index}>
@@ -105,7 +105,7 @@ export function PlumbingDraftResult({ result }: { result: PlumbingFormResult }) 
         </tr>)}</tbody>
         <tfoot><tr><th>Total</th><th></th><th></th><th>{result.roofCatchment.totalFlowM3PerS}</th></tr></tfoot>
       </table></div>
-      <div className="industry-table-wrap"><table>
+      <div className="industry-table-wrap" tabIndex={0} role="region" aria-label="Scrollable table"><table>
         <caption>Flow per outlet</caption>
         <thead><tr><th>Outlet</th><th>Catchments</th><th>Flow (m3/s)</th></tr></thead>
         <tbody>{result.roofCatchment.outlets.map((outlet, index) => <tr key={index}>
@@ -118,7 +118,7 @@ export function PlumbingDraftResult({ result }: { result: PlumbingFormResult }) 
     {result.gasSupply && <div>
       <h3>Gas service</h3>
       <p className="industry-note">Service gas type: {result.gasSupply.service.gasType}. Supply pressure {result.gasSupply.service.supplyPressureKpa} kPa. Density {result.gasSupply.service.gasDensityKgM3} kg/m3. Calorific value {result.gasSupply.service.referenceCalorificValueMjKg} MJ/kg at {result.gasSupply.service.referenceTemperatureC} C.</p>
-      <div className="industry-table-wrap"><table>
+      <div className="industry-table-wrap" tabIndex={0} role="region" aria-label="Scrollable table"><table>
         <caption>Demand, velocity and pressure per gas branch</caption>
         <thead><tr><th>Branch</th><th>Appliances</th><th>Rated input (kW)</th><th>Flow (m3/h)</th><th>Velocity (m/s)</th><th>Within velocity limit</th><th>Pressure at end (kPa)</th></tr></thead>
         <tbody>{result.gasSupply.branches.map((branch, index) => <tr key={index}>
@@ -128,7 +128,7 @@ export function PlumbingDraftResult({ result }: { result: PlumbingFormResult }) 
           <td>{branch.pressureAtBranchEndKpa === null ? "Unknown" : branch.pressureAtBranchEndKpa}</td>
         </tr>)}</tbody>
       </table></div>
-      <div className="industry-table-wrap"><table>
+      <div className="industry-table-wrap" tabIndex={0} role="region" aria-label="Scrollable table"><table>
         <caption>Pressure at each gas appliance</caption>
         <thead><tr><th>Appliance</th><th>Branch</th><th>Gas type</th><th>Matches service</th><th>Pressure (kPa)</th><th>Within minimum</th></tr></thead>
         <tbody>{result.gasSupply.appliances.map((appliance, index) => <tr key={index}>
@@ -145,7 +145,7 @@ export function PlumbingDraftResult({ result }: { result: PlumbingFormResult }) 
     {result.processService && <div>
       <h3>Process service</h3>
       <p className="industry-note">Service fluid: {result.processService.service.fluid}. Supply pressure {result.processService.service.supplyPressureKpa} kPa at {result.processService.service.supplyTemperatureC} C. Fluid density {result.processService.service.densityKgM3} kg/m3. Declared capacity {result.processService.service.declaredCapacityM3PerHour === null ? "Unknown" : result.processService.service.declaredCapacityM3PerHour} m3/h.</p>
-      <div className="industry-table-wrap"><table>
+      <div className="industry-table-wrap" tabIndex={0} role="region" aria-label="Scrollable table"><table>
         <caption>Demand, velocity and pressure per process branch</caption>
         <thead><tr><th>Branch</th><th>Material</th><th>Diameter (mm)</th><th>Consumers</th><th>Demand (m3/h)</th><th>Mass flow (kg/h)</th><th>Velocity (m/s)</th><th>Within velocity limit</th><th>Pressure drop (kPa)</th><th>Pressure at branch end (kPa)</th></tr></thead>
         <tbody>{result.processService.branches.map((branch, index) => <tr key={index}>
@@ -157,7 +157,7 @@ export function PlumbingDraftResult({ result }: { result: PlumbingFormResult }) 
           <td>{branch.pressureAtBranchEndKpa === null ? "Unknown" : branch.pressureAtBranchEndKpa}</td>
         </tr>)}</tbody>
       </table></div>
-      <div className="industry-table-wrap"><table>
+      <div className="industry-table-wrap" tabIndex={0} role="region" aria-label="Scrollable table"><table>
         <caption>Demand and pressure at each process consumer</caption>
         <thead><tr><th>Consumer</th><th>Branch</th><th>Fluid</th><th>Matches service</th><th>Demand (m3/h)</th><th>Mass flow (kg/h)</th><th>Pressure at consumer (kPa)</th><th>Within minimum</th><th>Within velocity limit</th></tr></thead>
         <tbody>{result.processService.consumers.map((consumer, index) => <tr key={index}>
@@ -175,7 +175,7 @@ export function PlumbingDraftResult({ result }: { result: PlumbingFormResult }) 
 
     {result.referenceCase && <div>
       <h3>Reference case</h3>
-      <div className="industry-table-wrap"><table>
+      <div className="industry-table-wrap" tabIndex={0} role="region" aria-label="Scrollable table"><table>
         <caption>Computed figures against each published reference case</caption>
         <thead><tr><th>Case</th><th>Description</th><th>Computed flow (L/s)</th><th>Case flow (L/s)</th><th>Operating point (L/s)</th><th>Flow difference (%)</th><th>Within flow tolerance</th><th>Computed head loss (m)</th><th>Case head loss (m)</th><th>Head difference (%)</th><th>Within head tolerance</th><th>Matches</th></tr></thead>
         <tbody>{result.referenceCase.map((entry, index) => <tr key={index}>
@@ -199,7 +199,7 @@ export function PlumbingDraftResult({ result }: { result: PlumbingFormResult }) 
     {result.outletCapacity && <div>
       <h3>Outlet capacity</h3>
       <p className="industry-note">Design rainfall intensity {result.outletCapacity.designRainfallIntensityMmPerHour} mm/h, from {result.outletCapacity.designEvent.sourceReference}.</p>
-      <div className="industry-table-wrap"><table>
+      <div className="industry-table-wrap" tabIndex={0} role="region" aria-label="Scrollable table"><table>
         <caption>Flow and utilisation per outlet</caption>
         <thead><tr><th>Outlet</th><th>Catchments</th><th>Flow (m3/s)</th><th>Capacity (m3/s)</th><th>Utilisation (%)</th><th>Within capacity</th></tr></thead>
         <tbody>{result.outletCapacity.outlets.map((outlet, index) => <tr key={index}>
@@ -217,7 +217,7 @@ export function PlumbingDraftResult({ result }: { result: PlumbingFormResult }) 
 
     {result.supportSpacing && <div>
       <h3>Support spacing</h3>
-      <div className="industry-table-wrap"><table>
+      <div className="industry-table-wrap" tabIndex={0} role="region" aria-label="Scrollable table"><table>
         <caption>Spacing, lengths and support count per run</caption>
         <thead><tr><th>Run</th><th>Material</th><th>Diameter (mm)</th><th>Length (m)</th><th>Maximum spacing (m)</th><th>Selected spacing (m)</th><th>Spacing used (m)</th><th>Within maximum</th><th>Bare pipe (m)</th><th>Insulation (m)</th><th>Support count</th><th>Designed count</th><th>Counts agree</th></tr></thead>
         <tbody>{result.supportSpacing.runs.map((run, index) => <tr key={index}>
@@ -244,7 +244,7 @@ export function PlumbingDraftResult({ result }: { result: PlumbingFormResult }) 
 
     {result.scheduleConsistency && <div>
       <h3>Schedule consistency</h3>
-      <div className="industry-table-wrap"><table>
+      <div className="industry-table-wrap" tabIndex={0} role="region" aria-label="Scrollable table"><table>
         <caption>Each riser against the fixtures, runs and schematic</caption>
         <thead><tr><th>Riser</th><th>Service</th><th>Branch</th><th>Node</th><th>Diameter (mm)</th><th>Insulation (m)</th><th>Fixtures</th><th>Runs</th><th>Loading units</th><th>Pipe length (m)</th></tr></thead>
         <tbody>{result.scheduleConsistency.risers.map((riser, index) => <tr key={index}>

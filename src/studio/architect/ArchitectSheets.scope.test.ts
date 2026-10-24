@@ -184,3 +184,7 @@ test("ArchitectSheets scopes local state and rechecks each async issue and vecto
   assert.match(source, /if \(!operationIsCurrent\(scope\)\) return;\s*const updated = recordDrawingIssue/);
   assert.match(source, /const issueSnapshot = inspectingIssue \? structuredClone\(inspectingIssue\) : null;/);
 });
+
+test("the prefilled Issue purpose is selected on focus, so typing replaces it instead of being added to it", () => {
+  assert.match(source, /className="arch-issue-purpose-input"[^>]*value=\{issuePurpose\}[^>]*onFocus=\{event => event\.currentTarget\.select\(\)\}/s);
+});

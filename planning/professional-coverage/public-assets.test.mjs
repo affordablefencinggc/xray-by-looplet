@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { rows, countdown } from '../../scripts/build-countdown-lib.mjs';
 
 const generator = readFileSync('planning/professional-coverage/generate.mjs', 'utf8');
 const report = readFileSync('public/industry-coverage/index.html', 'utf8');
@@ -130,6 +131,17 @@ test('a mapped cross-industry A–Z link opens its exact row without widening th
   assert.match(report, /linkedTopicId=link\.closest\('\.workflow-topic'\)/);
   assert.match(report, /event\.preventDefault\(\).*history\.pushState\(referenceHistoryState,'',targetHash\)/);
   assert.match(report, /history\.replaceState\(referenceHistoryState,'',targetHash\)/);
+});
+
+test('the public report shows the register countdown with the same pools as CLAUDE.md', () => {
+  const c = countdown(rows(readFileSync('PROFESSIONAL-A-Z-CHECKLIST.md', 'utf8')), null);
+  const section = report.match(/<section class="countdown"[\s\S]*?<\/section>/)?.[0];
+  assert.ok(section, 'countdown section is present');
+  assert.ok(section.includes(`<strong>${c.remaining} of ${c.total} rows to go</strong> (${c.verified} verified`));
+  for (const [name, n] of [['Proof work', c.proofPool], ['Build work', c.buildPool], ['In progress', c.inProgress], ['Dependency-blocked', c.blocked]]) {
+    assert.match(section, new RegExp(`<td>${name}[^<]*</td><td>${n}</td>`));
+  }
+  assert.ok(report.indexOf('class="countdown"') < report.indexOf('class="status-guide"'));
 });
 
 test('A–Z status summary preserves every assessed row and identifies only explicit Post-V1 deferrals', () => {
