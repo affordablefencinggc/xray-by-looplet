@@ -1,0 +1,63 @@
+{
+  "schema": "xray.plan-trace-discovery/v1",
+  "baseUrl": "http://127.0.0.1:8080/",
+  "mode": "red",
+  "startedAt": "2026-10-24T15:12:04.565Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "049804d9940ea04267be407af7f3d80be18230b9",
+    "srcChanges": "M src/studio/LiveWireframeViewer.tsx"
+  },
+  "input": "Playwright real mouse clicks; console messages and network requests recorded",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "first-request-is-discovery",
+          "pass": false,
+          "requests": [
+            {
+              "page": 1,
+              "scales": null,
+              "status": 200
+            }
+          ]
+        },
+        {
+          "id": "plan-sheet-found-and-built",
+          "pass": false,
+          "selection": null,
+          "wallRuns": null
+        },
+        {
+          "id": "viewer-shows-the-model-for-sheet-2",
+          "pass": false,
+          "liveStatus": "error",
+          "emptyShown": false,
+          "heading": "New project Synthetic-Cover-Then-Plan.pdf · Sheet 1 of 2 Source page 1 2 Interactive 3D 2D source lines Regenerate from current PDF Zoom + Zoom − Fit Compare original"
+        },
+        {
+          "id": "zero-console-errors",
+          "pass": true,
+          "consoleErrors": []
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-red/desktop-1280x800/01-cover-then-plan-builds.png",
+          "label": "A PDF whose sheet 1 is a cover: Visualise finds the plan on sheet 2 and builds the model, nothing locked",
+          "width": 1280,
+          "height": 800,
+          "sha256": "107cf68f385b51e4819bbb75acbc8dbced4a464b56eb219798cf4a15def40766"
+        }
+      ]
+    }
+  ],
+  "finishedAt": "2026-10-24T15:12:11.737Z"
+}
