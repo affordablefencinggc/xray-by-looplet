@@ -429,9 +429,10 @@
 }
 .sdr-revision-compare .sdr-section-heading h3 { margin: 0 0 4px; }
 .sdr-completeness-list { display: grid; gap: 7px; min-width: 0; }
+/* The copy column keeps at least 16rem: with overflow-wrap: anywhere on its text and an auto-width button column, a longer refusal reason was squeezed to one character per line. */
 .sdr-completeness-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(min(16rem, 100%), 1fr) auto;
   align-items: center;
   gap: 10px;
   min-width: 0;

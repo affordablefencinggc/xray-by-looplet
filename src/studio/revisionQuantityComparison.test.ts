@@ -358,4 +358,24 @@ describe("source revision quantity comparison", () => {
       assert.equal(result.rows.find((row) => row.itemId === "item-fence")?.change, "added");
     }
   });
+
+  it("T-09: markers one unit apart on an earlier issue are a fair refusal, and the refusal names the route that resolves them", () => {
+    const fixture = makeProject();
+    const { drawingId, base, revised } = fixture;
+    // Two count markers one source unit apart: inside the 5-unit duplicate distance, so the T-08 gate holds them for review.
+    const job = structuredClone(fixture.job);
+    const earlier = job.documentWorkspaces![base.id]!.annotations!.filter((a) => a.kind === "marker").slice(0, 2);
+    earlier[0]!.points = [{ x: 100, y: 1 }];
+    earlier[1]!.points = [{ x: 101, y: 1 }];
+    const issue = revisionTakeoffReadinessIssue(job, drawingId, base.id) ?? "";
+    // The earlier issue is not current: the message says Takeoff is paused there and names what to do.
+    assert.match(issue, /earlier issue/i);
+    assert.match(issue, /set it as the current issue/i);
+    // The current issue keeps the plain wording.
+    const current = structuredClone(fixture.job);
+    current.annotations!.filter((a) => a.kind === "marker" && a.documentId === revised.id).slice(0, 2).forEach((marker, k) => { marker.points = [{ x: 100 + k, y: 1 }]; });
+    assert.equal(revisionTakeoffReadinessIssue(current, drawingId, revised.id), "Resolve every overlapping measurement before comparing.");
+    // Markers a clear distance apart are not refused for overlap at all.
+    assert.doesNotMatch(revisionTakeoffReadinessIssue(fixture.job, drawingId, base.id) ?? "", /overlap/i);
+  });
 });
