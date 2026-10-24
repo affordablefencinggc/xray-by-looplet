@@ -3,7 +3,7 @@
 // The generator tools in ./tools read this file; nothing here is a claim beyond those packages.
 const PKG = (name) => "proof/growth/2026-10-22-" + name;
 
-export const ROW_ORDER = ["E-05", "E-06", "E-04", "E-08", "E-09", "E-10", "E-12", "E-13", "E-07", "B-03", "B-08", "B-14", "B-02", "E-14", "E-15", "E-11", "E-01", "E-02", "X-12", "X-10", "X-13", "X-11", "X-14", "X-06", "X-07", "X-08", "Q-02", "Q-12", "U-09", "U-13", "U-05", "U-08", "U-02", "U-11", "U-04", "U-03", "U-06", "U-01", "Z-09", "Z-12", "Z-08", "Z-10", "R-14", "B-13", "B-12", "Q-07", "Q-04", "C-13"];
+export const ROW_ORDER = ["E-05", "E-06", "E-04", "E-08", "E-09", "E-10", "E-12", "E-13", "E-07", "B-03", "B-08", "B-14", "B-02", "E-14", "E-15", "E-11", "E-01", "E-02", "X-12", "X-10", "X-13", "X-11", "X-14", "X-06", "X-07", "X-08", "Q-02", "Q-12", "U-09", "U-13", "U-05", "U-08", "U-02", "U-11", "U-04", "U-03", "U-06", "U-01", "Z-09", "Z-12", "Z-08", "Z-10", "R-14", "B-13", "B-12", "Q-07", "Q-04", "C-13", "D-11"];
 
 export const rows = {
   "E-05": {
@@ -1058,6 +1058,30 @@ export const rows = {
       "Only straight lines were compared. Wall and slab outlines are filled paths drawn with a transform in the PDF, and circles, arcs and text were not compared; their widths are produced by the same formula but are not read back here.",
       "Nine lines in the demonstration at 1:50 are drawn at the 0.18 or 0.9 pt edge of the legible band, not their true-to-scale width, so for them the PDF and the screen at true scale disagree by design. A different scale changes how many.",
       "The comparison uses the default sheet viewport (the plan at the sheet scale); the other views (elevations, sections) and multi-viewport sheets were not compared. Printing on a plotter, PDF viewer rendering and colour management were not tested.",
+      "Verified in the live development browser at desktop 1280x800 and tablet 834x1112 only: no production-built or native acceptance is claimed, and Jev review is pending.",
+    ],
+  },
+  "D-11": {
+    title: "OCR and sheet indexing", state: "partial", pkg: PKG("d11-sheet-name-suggestions"), harness: "d11-sheet-name-suggestions",
+    acceptance: "Suggested names are reviewable and uncertainty is visible.",
+    priorState: "gap",
+    reading: "I read it as: the app may offer a name for a sheet taken from the sheet itself, the person can look at it and decide, and it is always clear that the name is a suggestion that has not been confirmed. 'Uncertainty is visible' I read as the suggestion saying where it came from and that it is unconfirmed, and a page with nothing to suggest saying so, rather than a made-up score. I did not build optical character recognition: the suggestion reads the text layer a PDF already carries.",
+    summary: "The sheet register (Drawings > Sheets & files > Sheet register) has a new 'Suggest names from page text' button. It reads the text layer of every page of the open PDF, in the browser, and for each page offers the largest usable printed text as a suggestion: 'Suggested name from the page text (not confirmed): Synthetic ground floor plan', with Accept, Edit first and Ignore. A page that prints no text (a scan or a plain drawing) says 'No suggested name: no text found on this page.' A page whose text has nothing usable says so. There is no confidence number, because none is honest for this method. Asking for suggestions renames nothing; Accept renames through the same saved sheet register as a manual rename; Edit first opens the rename form with the suggestion in it; Ignore drops it. Suggestions are not stored: they are asked for again. In the browser at both viewports, with a synthetic three-page PDF whose pages 1 and 3 print a large title and a small note and whose page 2 prints nothing: before asking, the pages are Sheet 1 to Sheet 3 with no suggestion; after asking, two pages show a labelled suggestion and page 2 says no text found, the summary reads '2 of 3 pages have a suggested name from their printed text. Nothing was renamed.' and the names are unchanged; Accept applies page 1's suggestion; Edit first lets the person save their own wording for page 3; page 2 keeps its generic name; and after a reload the accepted and edited names persist while suggestions are gone. The Q-02 smoke gate was run after the change with this PDF loaded: 90 screens, 0 problems.",
+    changed: [
+      "`src/studio/sheetSuggestions.ts` (new): choosing the suggestion from a page's text items, with no confidence score.",
+      "`src/studio/sheetSuggestionsPdf.ts` (new): reading the text layer of each page of an already imported PDF.",
+      "`src/studio/SheetManager.tsx` and `sheetManager.css`: the button, the labelled suggestion with Accept, Edit first and Ignore, and the no-text message.",
+      "`src/studio/sheetSuggestions.test.ts` (new): the rules and that asking renames nothing.",
+    ],
+    code: ["src/studio/sheetSuggestions.ts", "src/studio/sheetSuggestionsPdf.ts", "src/studio/SheetManager.tsx", "src/studio/sheetSuggestions.test.ts"],
+    suites: [{ name: "sheet suggestions", log: "tests/sheet-suggestions-suite.log", note: "sheetSuggestions.test.ts and sheetLifecycle.test.ts" }],
+    red: ["With the 'not confirmed' label removed from the suggestion by an edit script, the harness fails at its wording check (tests/red-without-the-unconfirmed-label.json); the file was then restored."],
+    browser: ["At 1280x800 and 834x1112 with real clicks. Click paths: Drawings > Open drawing (a synthetic titled three-page PDF); Drawings > Sheet register > Suggest names from page text; Accept on page 1; Edit first on page 3 > change the name > Save; reload. Captures of the register before, with suggestions, and after reload were inspected."],
+    limits: [
+      "Partial: no optical character recognition. A scanned sheet with no text layer gets 'no text found', so the feature helps only PDFs exported from CAD or word processors. The register's mention of OCR is not delivered.",
+      "The suggestion is the largest printed text on the page, not a parsed title block: it can pick a big note, a company name or a sheet number instead of the title, which is why it is labelled unconfirmed and offered with Edit first. Sheet number and title are not separated.",
+      "Only PDFs are read; DXF, SVG and DWG sources show a message that suggestions come from PDF text. Suggestions are not kept across reloads and are not shown in the Takeoff sheet rail.",
+      "Tested on a synthetic three-page fixture, not on a real drawing set; real title blocks, rotated text and multi-language text were not tried.",
       "Verified in the live development browser at desktop 1280x800 and tablet 834x1112 only: no production-built or native acceptance is claimed, and Jev review is pending.",
     ],
   },
