@@ -1300,6 +1300,9 @@
 .takeoff-items-table-scroll > .takeoff-items-table { width: max(100%, 780px); min-width: 780px; }
 .takeoff-items-table .takeoff-sheet-quantity { white-space: nowrap; }
 .takeoff-items-table-scroll:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+/* A table that scrolls says so: an inset shadow at the clipped edge and a line of text under it, only while columns are hidden to the right. */
+.takeoff-items-table-scroll[data-more-columns="right"] { box-shadow: inset -14px 0 12px -10px rgb(0 0 0 / 0.35); }
+.takeoff-items-scroll-hint { margin: 2px 0 8px; font-size: 11px; color: var(--color-muted); }
 .takeoff-warning { color: var(--color-danger); }
 .takeoff-items footer { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 @media (max-width: 760px) { .takeoff-item-form { grid-template-columns: 1fr 1fr; } .takeoff-item-form button { grid-column: 1 / -1; } }

@@ -19,7 +19,7 @@ import {
 const here = dirname(fileURLToPath(import.meta.url));
 mkdirSync(resolve("node_modules/.cache"), { recursive: true });
 const cache = mkdtempSync(resolve("node_modules/.cache/plumbing-panel-"));
-for (const file of ["PlumbingDraftPanel.tsx", "PlumbingDraftResult.tsx", "ScrollTable.tsx", "plumbingForm.ts", "plumbingPolicy.ts",
+for (const file of ["PlumbingDraftPanel.tsx", "PlumbingDraftResult.tsx", "ScrollTable.tsx", "../../ScrollableTable.tsx", "plumbingForm.ts", "plumbingPolicy.ts",
   "pipeSchedule.ts", "fixtureDemand.ts", "pipeFlowCheck.ts", "drainageFalls.ts", "roofCatchment.ts", "gasSupply.ts",
   "processService.ts", "referenceCase.ts", "outletCapacity.ts", "supportSpacing.ts", "scheduleConsistency.ts",
   "../sourceBinding.ts"]) {
