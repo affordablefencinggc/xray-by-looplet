@@ -297,6 +297,8 @@
   .measure-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
   .measure-tools-spacer { flex: 1 1 20px; }
   .measure-tools kbd { margin-left: 5px; color: var(--color-muted); font-family: var(--font-mono); font-size: 9px; }
+  /* The tool row stays at the top of the scrolling area while the plan below it is scrolled, so the tools and the plan are always seen together (it was already sticky on narrow screens). */
+  .measure-tools { position: sticky; top: 0; z-index: 8; margin: -2px -2px 0; padding: 6px 2px; background: var(--color-bg); }
   .measure-inspector { min-width: 0; overflow: auto; padding: 1px 1px 16px; }
   .measure-inspector > * + * { margin-top: 10px; }
   .calibration-panel,
