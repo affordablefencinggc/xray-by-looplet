@@ -1,0 +1,196 @@
+{
+  "schema": "xray.plan-trace-always-ask/v1",
+  "baseUrl": "http://127.0.0.1:8083/",
+  "mode": "green",
+  "startedAt": "2026-10-24T15:00:19.477Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "5ddac59d20a603fda8e0970d76ea2a5a110191a9",
+    "srcChanges": ""
+  },
+  "input": "Playwright real mouse clicks; console messages and network requests recorded",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "unscaled-asks-and-gets-needs-scale",
+          "pass": true,
+          "statuses": [
+            200
+          ],
+          "schemas": [
+            "xray.plan-trace-needs-scale/v1"
+          ]
+        },
+        {
+          "id": "unscaled-zero-console-errors",
+          "pass": true,
+          "consoleErrors": []
+        },
+        {
+          "id": "unscaled-guidance-visible",
+          "pass": true
+        },
+        {
+          "id": "printed-scale-asks-without-lock",
+          "pass": true,
+          "requests": 1,
+          "sentScales": [
+            null
+          ]
+        },
+        {
+          "id": "printed-scale-builds",
+          "pass": true,
+          "statuses": [
+            200
+          ],
+          "errors": [],
+          "wallRuns": 8,
+          "calibration": {
+            "mmPerPt": 35.27777777777777,
+            "value": "1:100",
+            "verified": true,
+            "source": "xray-engine"
+          }
+        },
+        {
+          "id": "printed-scale-viewer-shows-model",
+          "pass": true,
+          "liveStatus": "automatic-approximate",
+          "emptyShown": false
+        },
+        {
+          "id": "printed-scale-notice-says-engine-verified",
+          "pass": true,
+          "noteText": "How this model was generated automatic vector linework trace: closed axis-aligned wall bands (filled dark poche) plus collinear gap detection and rule-confirmed short window gaps. Source PDF: c895f828cb4d0c6391a61c57084ac7d06223dee3a6362f34f19782e6081c5198. Sheet 1 uses 1:100; calibration is verifie"
+        },
+        {
+          "id": "printed-scale-zero-console-errors",
+          "pass": true,
+          "consoleErrors": []
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/desktop-1280x800/01-unscaled-pdf-guidance.png",
+          "label": "A PDF nobody has scaled: the guidance is shown, no error",
+          "width": 1280,
+          "height": 800,
+          "sha256": "221aa46ae0894634afcfb4817356871c40bf1d354edcea5489d125efaf825459"
+        },
+        {
+          "file": "runs/desktop-1280x800/02-printed-scale-builds-without-locking.png",
+          "label": "A PDF with a printed scale builds the 3D model with nothing locked in Takeoff",
+          "width": 1280,
+          "height": 800,
+          "sha256": "30df3c45c18b1c27cae6b2976cc23fbb44cc707447220ca0a6355a6b19f5eac3"
+        },
+        {
+          "file": "runs/desktop-1280x800/03-notice-engine-verified.png",
+          "label": "The notice says the engine verified the scale (nobody locked one)",
+          "width": 1280,
+          "height": 800,
+          "sha256": "44da464fd8b020db012899f80edcda39a452a2c8f92fcdb61bd3bbe45b7a5584"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "unscaled-asks-and-gets-needs-scale",
+          "pass": true,
+          "statuses": [
+            200
+          ],
+          "schemas": [
+            "xray.plan-trace-needs-scale/v1"
+          ]
+        },
+        {
+          "id": "unscaled-zero-console-errors",
+          "pass": true,
+          "consoleErrors": []
+        },
+        {
+          "id": "unscaled-guidance-visible",
+          "pass": true
+        },
+        {
+          "id": "printed-scale-asks-without-lock",
+          "pass": true,
+          "requests": 1,
+          "sentScales": [
+            null
+          ]
+        },
+        {
+          "id": "printed-scale-builds",
+          "pass": true,
+          "statuses": [
+            200
+          ],
+          "errors": [],
+          "wallRuns": 8,
+          "calibration": {
+            "mmPerPt": 35.27777777777777,
+            "value": "1:100",
+            "verified": true,
+            "source": "xray-engine"
+          }
+        },
+        {
+          "id": "printed-scale-viewer-shows-model",
+          "pass": true,
+          "liveStatus": "automatic-approximate",
+          "emptyShown": false
+        },
+        {
+          "id": "printed-scale-notice-says-engine-verified",
+          "pass": true,
+          "noteText": "How this model was generated automatic vector linework trace: closed axis-aligned wall bands (filled dark poche) plus collinear gap detection and rule-confirmed short window gaps. Source PDF: c895f828cb4d0c6391a61c57084ac7d06223dee3a6362f34f19782e6081c5198. Sheet 1 uses 1:100; calibration is verifie"
+        },
+        {
+          "id": "printed-scale-zero-console-errors",
+          "pass": true,
+          "consoleErrors": []
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/tablet-834x1112/01-unscaled-pdf-guidance.png",
+          "label": "A PDF nobody has scaled: the guidance is shown, no error",
+          "width": 834,
+          "height": 1112,
+          "sha256": "e9e6b4d4fc3943eda01fc70521ff13c286a5a1ab25b3798c2d97c1420116ce61"
+        },
+        {
+          "file": "runs/tablet-834x1112/02-printed-scale-builds-without-locking.png",
+          "label": "A PDF with a printed scale builds the 3D model with nothing locked in Takeoff",
+          "width": 834,
+          "height": 1112,
+          "sha256": "815a2f08c520a857feab17a4645ca46006b1d67e3a57dec5f980e8e4dd8bf3bc"
+        },
+        {
+          "file": "runs/tablet-834x1112/03-notice-engine-verified.png",
+          "label": "The notice says the engine verified the scale (nobody locked one)",
+          "width": 834,
+          "height": 1112,
+          "sha256": "e1ea34390e235b81e28eb37617c96738e73fe602e3e5c0c832821f9478d2589f"
+        }
+      ]
+    }
+  ],
+  "finishedAt": "2026-10-24T15:00:55.232Z"
+}

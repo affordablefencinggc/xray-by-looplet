@@ -60,3 +60,7 @@ It records console errors and every request to `/api/plan-trace`.
 - Development browser only; no production, native, mobile or hardware claim. The tablet run is an
   834x1112 viewport, not a device.
 - Jev review pending; no Jev approval is claimed.
+
+## Update, 25 Oct 2026
+
+The gate described above (do not ask the tracer until something is scaled) was replaced: the app now asks once for every PDF and the "no scale" refusal comes back as an ordinary HTTP 200 needs-scale answer, so there is still no console error. This harness now asserts that every answer before a scale exists is a 200. See `proof/growth/2026-10-25-plan-trace-always-ask/steps/PLAN-TRACE-ALWAYS-ASK.md`.

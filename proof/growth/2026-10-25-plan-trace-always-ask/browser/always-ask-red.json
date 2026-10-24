@@ -1,0 +1,49 @@
+{
+  "schema": "xray.plan-trace-always-ask/v1",
+  "baseUrl": "http://127.0.0.1:8080/",
+  "mode": "red",
+  "startedAt": "2026-10-24T15:01:08.783Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "5ddac59d20a603fda8e0970d76ea2a5a110191a9",
+    "srcChanges": ""
+  },
+  "input": "Playwright real mouse clicks; console messages and network requests recorded",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "unscaled-asks-and-gets-needs-scale",
+          "pass": false,
+          "statuses": [],
+          "schemas": []
+        },
+        {
+          "id": "unscaled-zero-console-errors",
+          "pass": true,
+          "consoleErrors": []
+        },
+        {
+          "id": "unscaled-guidance-visible",
+          "pass": true
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-red/desktop-1280x800/01-unscaled-pdf-guidance.png",
+          "label": "A PDF nobody has scaled: the guidance is shown, no error",
+          "width": 1280,
+          "height": 800,
+          "sha256": "221aa46ae0894634afcfb4817356871c40bf1d354edcea5489d125efaf825459"
+        }
+      ]
+    }
+  ],
+  "finishedAt": "2026-10-24T15:01:16.555Z"
+}

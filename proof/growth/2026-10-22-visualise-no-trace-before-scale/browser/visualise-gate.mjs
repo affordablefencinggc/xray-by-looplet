@@ -58,9 +58,11 @@ async function runOne(spec) {
   const lineVisible = await line.isVisible().catch(() => false);
   await shot("01-plain-visualise.png", "The plain Visualise screen for a PDF with no verified scale");
   const phase1 = { consoleErrors: consoleErrors.slice(), traceRequests: traceRequests[1], traceStatuses: traceStatuses[1], lineVisible, line: lineVisible ? (await line.innerText()).replace(/\s+/g, " ") : null };
-  run.checks.push({ id: "plain-visualise-no-error", pass: phase1.consoleErrors.length === 0 && phase1.traceRequests === 0 && lineVisible, ...phase1 });
+  // Updated 25 Oct 2026: the app now asks the tracer once for every PDF (the engine can verify a scale the app has not detected), and the "no scale" refusal comes back as an ordinary HTTP 200 needs-scale result, so there is still no console error.
+  const refusedWithError = traceStatuses[1].filter(status => status !== 200);
+  run.checks.push({ id: "plain-visualise-no-error", pass: phase1.consoleErrors.length === 0 && refusedWithError.length === 0 && lineVisible, ...phase1 });
   assert.deepEqual(phase1.consoleErrors, [], "zero console errors on the plain Visualise screen");
-  assert.equal(phase1.traceRequests, 0, "no plan-trace request before a scale exists");
+  assert.deepEqual(refusedWithError, [], "every plan-trace answer before a scale exists is an ordinary 200, never an HTTP error");
   assert.ok(lineVisible, "the plain line telling the person what to do is visible");
 
   // Phase 2: lock the scale in Takeoff; Visualise now asks the tracer.
