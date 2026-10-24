@@ -3,7 +3,16 @@ import { AssistantServiceError, allowAssistantRequest } from "./assistantAi.serv
 import { parseSourceBuilding, type SourceBuilding } from "../studio/sourceBuilding.ts";
 import type { ChildProcessWithoutNullStreams } from "node:child_process";
 
-const requestSchema = z
+/** A scale the person locked in Takeoff for one source page: millimetres per PDF point. Verified by the person, not guessed. */
+const lockedScaleSchema = z
+  .object({
+    page: z.number().int().min(1).max(100),
+    mmPerPt: z.number().min(0.01).max(5000),
+    value: z.string().min(1).max(80).optional(),
+  })
+  .strict();
+
+export const planTraceRequestSchema = z
   .object({
     pdfBase64: z
       .string()
@@ -13,8 +22,10 @@ const requestSchema = z
     sha256: z.string().regex(/^[a-f0-9]{64}$/),
     name: z.string().min(1).max(300),
     page: z.number().int().min(1).max(100).optional(),
+    scales: z.array(lockedScaleSchema).max(100).optional(),
   })
   .strict();
+const requestSchema = planTraceRequestSchema;
 
 const outputSchema = z
   .object({

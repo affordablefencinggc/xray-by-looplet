@@ -7,7 +7,7 @@ import { DocumentPreview } from "./DocumentPreview";
 import { SourceModelViewer } from "./SourceModelViewer";
 import { LoopletMark } from "./LoopletMark";
 import { useReportBusy } from "./busyIndicator";
-import { SCALE_NEEDED_MESSAGE, planTraceScaleBasis } from "./planTraceGate";
+import { SCALE_NEEDED_MESSAGE, lockedTraceScales, planTraceScaleBasis } from "./planTraceGate";
 import { generatePlanTrace, sourceBuildingToPresentationModel, type LivePlanTrace } from "./planTrace";
 import { generateLiveWireframe, pathData, type LiveWireframe } from "./liveWireframe";
 import { useFramingDefaults } from "./framingDefaultsStore";
@@ -111,7 +111,14 @@ export function LiveWireframeViewer({
           const basis = planTraceScaleBasis(useStudio.getState().job.calibrations);
           if (!cached && !basis.ready) throw Error(basis.message ?? "Set and verify the scale first.");
           currentTrace =
-            cached ?? (await generatePlanTrace(source, discover ? null : page, controller.signal));
+            cached ??
+            (await generatePlanTrace(
+              source,
+              discover ? null : page,
+              controller.signal,
+              fetch,
+              lockedTraceScales(useStudio.getState().job.calibrations),
+            ));
           const current = useStudio.getState();
           if (controller.signal.aborted || !liveWireframeSourceIsCurrent(current, source, jobId))
             return;
@@ -432,8 +439,10 @@ export function LiveWireframeViewer({
             <p>
               {trace.scene.summary.method}. Source PDF: <code>{source.sha256}</code>. Sheet{" "}
               {trace.selection.page} uses{" "}
-              {trace.scene.summary.calibration?.value ?? "verified scale"}; calibration is verified
-              by the deterministic X-Ray engine.
+              {trace.scene.summary.calibration?.value ?? "verified scale"};{" "}
+              {trace.scene.summary.calibration?.source === "takeoff-locked"
+                ? "that scale was locked by you in Takeoff, not detected or verified by the X-Ray engine."
+                : "calibration is verified by the deterministic X-Ray engine."}
             </p>
             <p>{trace.scene.assumptions.join(" ")}</p>
           </details>

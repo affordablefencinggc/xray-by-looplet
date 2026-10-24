@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { PlanBinary } from "./documentContract.ts";
+import type { LockedTraceScale } from "./planTraceGate.ts";
 import { parseSourceBuilding, type SourceBuilding } from "./sourceBuilding.ts";
 import { parsePresentationModel, type PresentationModel } from "./sourceModel.ts";
 
@@ -115,6 +116,7 @@ export async function generatePlanTrace(
   page: number | null,
   signal?: AbortSignal,
   fetcher: typeof fetch = fetch,
+  lockedScales: readonly LockedTraceScale[] = [],
 ): Promise<LivePlanTrace> {
   signal?.throwIfAborted();
   if (source.kind !== "pdf" || source.bytes.length === 0 || source.bytes.length > 30 * 1024 * 1024)
@@ -138,6 +140,7 @@ export async function generatePlanTrace(
       sha256: source.sha256,
       name: source.name,
       ...(page === null ? {} : { page }),
+      ...(lockedScales.length === 0 ? {} : { scales: lockedScales }),
     }),
   });
   const text = await response.text();

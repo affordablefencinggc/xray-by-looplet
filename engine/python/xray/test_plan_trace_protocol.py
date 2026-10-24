@@ -105,5 +105,60 @@ class DiscoveryTests(unittest.TestCase):
             trace_request(request(page=3), engine_runner=lambda path: unverified)
 
 
+class LockedScaleTests(unittest.TestCase):
+    """A scale the person locked in Takeoff must reach the tracer; the engine's own verified scale still wins."""
+
+    def setUp(self):
+        self.unverified = {"document": {"sha256": DIGEST, "pages": [
+            {"n": 1, "scale": {"verified": False, "mmPerPt": 1, "value": "?"}},
+            {"n": 3, "scale": {"verified": False, "mmPerPt": 1, "value": "?"}},
+        ]}}
+        self.verified = {"document": {"sha256": DIGEST, "pages": [
+            {"n": 3, "scale": {"verified": True, "mmPerPt": 1, "value": "1:50"}},
+        ]}}
+
+    def trace(self, engine, **changes):
+        seen = {}
+
+        def build(extracted, page, mm, scale, **kwargs):
+            seen.update(page=page, mm=mm, scale=scale)
+            return fake_scene(page, 10, 2)
+
+        with patch("xray.plan_trace_protocol.extract_pdf", return_value={"pages": []}),              patch("xray.plan_trace_protocol._page_text", return_value={1: "title", 3: "ground floor plan"}),              patch("xray.plan_trace_protocol.build_scene", side_effect=build):
+            result = trace_request(request(**changes), engine_runner=lambda path: engine)
+        return result, seen
+
+    def test_a_scale_locked_in_takeoff_lets_a_page_the_engine_could_not_verify_trace(self):
+        result, seen = self.trace(self.unverified, page=3, scales=[{"page": 3, "mmPerPt": 8.8, "value": "locked 1:25"}])
+        self.assertEqual(result["selection"]["page"], 3)
+        self.assertEqual(seen["mm"], 8.8)
+        self.assertEqual(seen["scale"]["source"], "takeoff-locked")
+        self.assertTrue(seen["scale"]["verified"])
+
+    def test_automatic_discovery_also_uses_a_locked_scale(self):
+        result, seen = self.trace(self.unverified, scales=[{"page": 3, "mmPerPt": 8.8}])
+        self.assertEqual(result["selection"]["mode"], "automatic")
+        self.assertEqual(seen["page"], 3)
+
+    def test_the_engines_own_verified_scale_wins_over_a_locked_one(self):
+        _, seen = self.trace(self.verified, page=3, scales=[{"page": 3, "mmPerPt": 8.8}])
+        self.assertEqual(seen["mm"], 1.0)
+        self.assertEqual(seen["scale"]["source"], "xray-engine")
+
+    def test_without_an_engine_scale_or_a_locked_one_the_page_is_still_refused(self):
+        with self.assertRaisesRegex(ProtocolError, "no verified drawing scale"):
+            self.trace(self.unverified, page=3, scales=[{"page": 1, "mmPerPt": 8.8}])
+        with self.assertRaisesRegex(ProtocolError, "no verified drawing scale"):
+            self.trace(self.unverified, page=3)
+
+    def test_unusable_locked_scales_are_rejected_not_guessed(self):
+        for bad in ([{"page": 3, "mmPerPt": 0}], [{"page": 3, "mmPerPt": -2}], [{"page": 3, "mmPerPt": 1e9}],
+                    [{"page": 3, "mmPerPt": True}], [{"page": 3, "mmPerPt": "8"}], [{"page": 0, "mmPerPt": 8}],
+                    [{"page": 3, "mmPerPt": 8, "extra": 1}], [{"page": 3, "mmPerPt": 8}, {"page": 3, "mmPerPt": 9}],
+                    "8", [{"page": 3}]):
+            with self.assertRaises(ProtocolError, msg=repr(bad)):
+                _decode_request(request(scales=bad))
+
+
 if __name__ == "__main__":
     unittest.main()

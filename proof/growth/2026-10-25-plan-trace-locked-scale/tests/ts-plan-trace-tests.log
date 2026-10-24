@@ -1,0 +1,24 @@
+✔ server accepts only source-matched automatic plan scenes (8.1051ms)
+✔ selected-page requests cannot accept an automatic or different-sheet response (0.3708ms)
+✔ the request accepts locked scales and refuses anything else in them (1.2691ms)
+✔ maps the tracer's Y-up source-building meshes to the interactive viewer's Z-up boxes (8.0821ms)
+✔ automatically discovers a calibrated page and binds the result to the uploaded bytes (18.5206ms)
+✔ rejects mismatched source/page results before returning a model (3.3215ms)
+✔ sends the scale locked in Takeoff with the request, and nothing when none is locked (2.2302ms)
+▶ plan trace gate
+  ✔ does not ask the tracer until a scale is locked or a printed scale is detected, and says what to do (0.9104ms)
+  ✔ asks once any sheet has a locked scale or a detected candidate (0.1117ms)
+✔ plan trace gate (1.7214ms)
+▶ locked scales sent to the tracer
+  ✔ sends a scale locked in Takeoff as millimetres per PDF point for that source page (0.2119ms)
+  ✔ never sends an unlocked, legacy-coordinate or unusable scale (0.1419ms)
+  ✔ sends one scale per page (0.1311ms)
+✔ locked scales sent to the tracer (0.6417ms)
+ℹ tests 12
+ℹ suites 2
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 198.8843
