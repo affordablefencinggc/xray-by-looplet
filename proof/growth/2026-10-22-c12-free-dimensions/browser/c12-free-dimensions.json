@@ -1,0 +1,96 @@
+{
+  "schema": "xray.c12.free-dimensions/v1",
+  "baseUrl": "http://127.0.0.1:8080/",
+  "startedAt": "2026-10-24T04:33:22.723Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "browserErrors": []
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "a diagonal free dimension drawn between two picked points, reading 4243 mm",
+      "file": "runs/desktop-1280x800/01-free-dimension-drawn.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 150563,
+      "sha256": "a9590dd1f2a98b21f5ca08377a434f55c8daddf8c543d4a29ef8913e98d2185f"
+    },
+    {
+      "kind": "after the offset change and a reload the dimension is still there and still reads 4243 mm",
+      "file": "runs/desktop-1280x800/02-after-reload-offset-changed.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 152117,
+      "sha256": "a02dd73c5128bb09288991fa3f15454837890a6bab768d0f9b43921a334f3ea6"
+    },
+    {
+      "kind": "a diagonal free dimension drawn between two picked points, reading 4243 mm",
+      "file": "runs/tablet-834x1112/01-free-dimension-drawn.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 129706,
+      "sha256": "ea5daa5bb7267c60c148ccd67fc3aafd544ee824bc2164627512c48ec74422d4"
+    },
+    {
+      "kind": "after the offset change and a reload the dimension is still there and still reads 4243 mm",
+      "file": "runs/tablet-834x1112/02-after-reload-offset-changed.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 133570,
+      "sha256": "9e22ee205f821485ccf465eb1507499ac7f20a9b1c0be4a0b1acb7969b235210"
+    }
+  ],
+  "browserErrors": [],
+  "result": "PASS",
+  "source": {
+    "commit": "7d445bfae89228bb79b89ebcb759c9972bc4c658",
+    "subject": "proof(q-12): pin the re-proof to its code and proof commits",
+    "changes": ""
+  },
+  "checks": [
+    {
+      "viewport": "desktop-1280x800",
+      "found": {
+        "drawn": "diagonal, 4243 mm, drawn text equals the distance between the stored points",
+        "edited": "offset 650 -> 1200; points and reading unchanged",
+        "reload": "still drawn with the same reading",
+        "delete and hosted": "free dimension deleted alone; wall-hosted dimension unaffected"
+      }
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "found": {
+        "drawn": "diagonal, 4243 mm, drawn text equals the distance between the stored points",
+        "edited": "offset 650 -> 1200; points and reading unchanged",
+        "reload": "still drawn with the same reading",
+        "delete and hosted": "free dimension deleted alone; wall-hosted dimension unaffected"
+      }
+    }
+  ],
+  "finishedAt": "2026-10-24T04:34:14.709Z"
+}
