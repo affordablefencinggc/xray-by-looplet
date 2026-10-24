@@ -1,0 +1,280 @@
+{
+  "schema": "xray.n14.test-result-import/v1",
+  "baseUrl": "http://127.0.0.1:8081/",
+  "startedAt": "2026-10-24T12:24:44.125Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "88f94aef2647800f316d7cd3de5a5d314f10de0e",
+    "srcChanges": "M src/studio/industries/electrical/ElectricalDraftPanel.tsx\n M src/studio/industries/electrical/ElectricalDraftResult.tsx\n M src/studio/industries/electrical/electricalForm.ts\n M src/studio/industries/electrical/testHandover.ts\n?? src/studio/industries/electrical/TestResultImportBox.tsx\n?? src/studio/industries/electrical/testResultImport.test.ts\n?? src/studio/industries/electrical/testResultImport.ts",
+    "changes": "M src/studio/industries/electrical/ElectricalDraftPanel.tsx\n M src/studio/industries/electrical/ElectricalDraftResult.tsx\n M src/studio/industries/electrical/electricalForm.ts\n M src/studio/industries/electrical/testHandover.ts\n?? src/studio/industries/electrical/TestResultImportBox.tsx\n?? src/studio/industries/electrical/testResultImport.test.ts\n?? src/studio/industries/electrical/testResultImport.ts"
+  },
+  "input": "Playwright locator clicks, which dispatch trusted mouse events at the control's position; no touch or tap events; an isolated on-disk persistent profile in installed Chrome.",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "bad-file-refused",
+          "pass": true,
+          "sentences": "Line 3: the value \"Unknown\" is not a plain number, so the row was not imported. Unknown is never turned into zero. Line 4: the date \"20/10/2026\" is not a real date written YYYY-MM-DD. Nothing was imported, so a partly read file cannot be mistaken for a whole one."
+        },
+        {
+          "id": "good-file-imported",
+          "pass": true,
+          "rows": 2
+        },
+        {
+          "id": "handover-judges-imported",
+          "pass": true,
+          "handover": "Test records and handover Handover not complete: 1 of 2 required tests are recorded, inside your limit, in your unit and with an in-date instrument. Test result synthetic-results:line 3: 0.5 is not at least your limit of 1. Imported results and where each came from: synthetic-results:line 2: Imported from synthetic-results.csv, line 2 synthetic-results:line 3: Imported from synthetic-results.csv, line 3 Where a test has several results the latest test date is the one judged. This holds no limits"
+        },
+        {
+          "id": "same-file-refused",
+          "pass": true
+        },
+        {
+          "id": "survives-reload",
+          "pass": true
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/desktop-1280x800/01-bad-file-refused.png",
+          "label": "A file with an Unknown value and a bad date is refused in sentences naming lines 3 and 4; nothing is imported",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 131181,
+          "sha256": "b8008b06f55dd1df0549377dbeaf91869d2462e079681b48da15bb66ce4c475d",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/02-good-file-imported.png",
+          "label": "A good file uploaded through a file chooser: two results imported into the same list as typed ones",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 105804,
+          "sha256": "15c83169bf76f9ad3c982137eebb4a7aae9602228a0b6758d39a20388cd823c9",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/03-handover-judges-imported-rows.png",
+          "label": "The handover check fails the 0.5 MOhm imported result against the 1 MOhm limit, and names the file and line of each imported result",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 138335,
+          "sha256": "9fb24a30bb6e845c023d109122c9f801dbe858f2074c656171ec5e9f1ca2a5b0",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs/desktop-1280x800/04-after-reload.png",
+          "label": "After a reload the imported results and their sources are still there",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "bytes": 138193,
+          "sha256": "bf3d6d73fcd5c9c372dcacd4d69ea6ad73abbc9d6f2775969cc9cbc37af9fab6",
+          "width": 1280,
+          "height": 800
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "bad-file-refused",
+          "pass": true,
+          "sentences": "Line 3: the value \"Unknown\" is not a plain number, so the row was not imported. Unknown is never turned into zero. Line 4: the date \"20/10/2026\" is not a real date written YYYY-MM-DD. Nothing was imported, so a partly read file cannot be mistaken for a whole one."
+        },
+        {
+          "id": "good-file-imported",
+          "pass": true,
+          "rows": 2
+        },
+        {
+          "id": "handover-judges-imported",
+          "pass": true,
+          "handover": "Test records and handover Handover not complete: 1 of 2 required tests are recorded, inside your limit, in your unit and with an in-date instrument. Test result synthetic-results:line 3: 0.5 is not at least your limit of 1. Imported results and where each came from: synthetic-results:line 2: Imported from synthetic-results.csv, line 2 synthetic-results:line 3: Imported from synthetic-results.csv, line 3 Where a test has several results the latest test date is the one judged. This holds no limits"
+        },
+        {
+          "id": "same-file-refused",
+          "pass": true
+        },
+        {
+          "id": "survives-reload",
+          "pass": true
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/tablet-834x1112/01-bad-file-refused.png",
+          "label": "A file with an Unknown value and a bad date is refused in sentences naming lines 3 and 4; nothing is imported",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 84194,
+          "sha256": "fb6071ea262801860d93b2490383421eb4c14044aade5096821276f09a0c7896",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/02-good-file-imported.png",
+          "label": "A good file uploaded through a file chooser: two results imported into the same list as typed ones",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 51167,
+          "sha256": "8a964ac69ea863ba4d0e999da37eb1b07ea0c38d2c070bf433efb12e895e0ffc",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/03-handover-judges-imported-rows.png",
+          "label": "The handover check fails the 0.5 MOhm imported result against the 1 MOhm limit, and names the file and line of each imported result",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 112373,
+          "sha256": "e01d90654fb450b826bb320ab70bd0f3101fcdba7e9d70da80f9e62307c55347",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs/tablet-834x1112/04-after-reload.png",
+          "label": "After a reload the imported results and their sources are still there",
+          "viewport": {
+            "width": 834,
+            "height": 1112
+          },
+          "bytes": 112354,
+          "sha256": "69862b4fc9c5372db82db7e2584c342df918e4a8cef6a6c4298b968df82593ba",
+          "width": 834,
+          "height": 1112
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "finishedAt": "2026-10-24T12:25:07.674Z",
+  "result": "PASS",
+  "screenshots": [
+    {
+      "file": "runs/desktop-1280x800/01-bad-file-refused.png",
+      "label": "A file with an Unknown value and a bad date is refused in sentences naming lines 3 and 4; nothing is imported",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 131181,
+      "sha256": "b8008b06f55dd1df0549377dbeaf91869d2462e079681b48da15bb66ce4c475d",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "file": "runs/desktop-1280x800/02-good-file-imported.png",
+      "label": "A good file uploaded through a file chooser: two results imported into the same list as typed ones",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 105804,
+      "sha256": "15c83169bf76f9ad3c982137eebb4a7aae9602228a0b6758d39a20388cd823c9",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "file": "runs/desktop-1280x800/03-handover-judges-imported-rows.png",
+      "label": "The handover check fails the 0.5 MOhm imported result against the 1 MOhm limit, and names the file and line of each imported result",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 138335,
+      "sha256": "9fb24a30bb6e845c023d109122c9f801dbe858f2074c656171ec5e9f1ca2a5b0",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "file": "runs/desktop-1280x800/04-after-reload.png",
+      "label": "After a reload the imported results and their sources are still there",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 138193,
+      "sha256": "bf3d6d73fcd5c9c372dcacd4d69ea6ad73abbc9d6f2775969cc9cbc37af9fab6",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "file": "runs/tablet-834x1112/01-bad-file-refused.png",
+      "label": "A file with an Unknown value and a bad date is refused in sentences naming lines 3 and 4; nothing is imported",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 84194,
+      "sha256": "fb6071ea262801860d93b2490383421eb4c14044aade5096821276f09a0c7896",
+      "width": 834,
+      "height": 1112
+    },
+    {
+      "file": "runs/tablet-834x1112/02-good-file-imported.png",
+      "label": "A good file uploaded through a file chooser: two results imported into the same list as typed ones",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 51167,
+      "sha256": "8a964ac69ea863ba4d0e999da37eb1b07ea0c38d2c070bf433efb12e895e0ffc",
+      "width": 834,
+      "height": 1112
+    },
+    {
+      "file": "runs/tablet-834x1112/03-handover-judges-imported-rows.png",
+      "label": "The handover check fails the 0.5 MOhm imported result against the 1 MOhm limit, and names the file and line of each imported result",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 112373,
+      "sha256": "e01d90654fb450b826bb320ab70bd0f3101fcdba7e9d70da80f9e62307c55347",
+      "width": 834,
+      "height": 1112
+    },
+    {
+      "file": "runs/tablet-834x1112/04-after-reload.png",
+      "label": "After a reload the imported results and their sources are still there",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 112354,
+      "sha256": "69862b4fc9c5372db82db7e2584c342df918e4a8cef6a6c4298b968df82593ba",
+      "width": 834,
+      "height": 1112
+    }
+  ]
+}

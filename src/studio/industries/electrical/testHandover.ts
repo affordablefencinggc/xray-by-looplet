@@ -26,6 +26,8 @@ const resultSchema = z.object({
   testedOn: calendarDate,
   testedBy: text,
   instrumentId: text,
+  // Where an imported value came from (the file and the line). Judged exactly like a typed value; only recorded.
+  sourceReference: text.optional(),
 }).strict();
 
 const instrumentSchema = z.object({
@@ -129,6 +131,7 @@ export function checkTestHandover(input: unknown) {
     passedCount: passed,
     handoverComplete: issues.length === 0,
     issues,
+    resultSources: parsed.results.flatMap((result) => result.sourceReference ? [{ resultId: result.resultId, sourceReference: result.sourceReference }] : []),
     exclusions: ["test methods", "pass limits", "certification", "retest scheduling"] as const,
   };
 }

@@ -2,6 +2,7 @@ import { useId } from "react";
 import type { IndustryDraftPanelProps } from "../draftPanel";
 import { ELECTRICAL_SCOPE_RULE } from "./electricalPolicy.ts";
 import { ElectricalDraftResult } from "./ElectricalDraftResult.tsx";
+import { TestResultImportBox } from "./TestResultImportBox.tsx";
 import {
   createEmptyElectricalAssignment,
   createEmptyElectricalContainmentRoute,
@@ -237,6 +238,7 @@ export function ElectricalDraftPanel({ value, onChange, disabled }: IndustryDraf
         <button type="button" onClick={() => change({ ...value, testResults: value.testResults.filter((_, i) => i !== index) })}>Remove test result {index + 1}</button>
       </fieldset>)}
       <div className="industry-actions"><button type="button" disabled={value.testResults.length >= 2000} onClick={() => change({ ...value, testResults: [...value.testResults, createEmptyElectricalTestResult()] })}>Add test result</button></div>
+      <TestResultImportBox existingResultIds={value.testResults.map(row => row.resultId)} onImport={rows => change({ ...value, testResults: [...value.testResults, ...rows.map(row => ({ ...createEmptyElectricalTestResult(), ...row }))] })} />
       {value.testInstruments.map((entry, index) => <fieldset key={index}>
         <legend>Instrument {index + 1}</legend>
         <div className="industry-fields">

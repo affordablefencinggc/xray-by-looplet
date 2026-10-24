@@ -1,0 +1,12 @@
+Edit: a non-numeric value such as Unknown is no longer refused.
+Unit tests exit 1
+✖ N-14: a blank, Unknown or non-numeric value is refused with its line number and is never turned into zero (0.6549ms)
+✖ N-14: quotes, commas inside quotes, a BOM, CRLF and a multi-line field keep their line numbers (0.3358ms)
+ℹ pass 6
+ℹ fail 2
+✖ failing tests:
+✖ N-14: a blank, Unknown or non-numeric value is refused with its line number and is never turned into zero (0.6549ms)
+✖ N-14: quotes, commas inside quotes, a BOM, CRLF and a multi-line field keep their line numbers (0.3358ms)
+Harness exit 1
+AssertionError [ERR_ASSERTION]: The input did not match the regular expression /Line 3: the value "Unknown" is not a plain number, so the row was not imported\. Unknown is never turned into zero\./. Input:
+  expected: /Line 3: the value "Unknown" is not a plain number, so the row was not imported\. Unknown is never turned into zero\./,
