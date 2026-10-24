@@ -201,7 +201,13 @@ function quantitiesForIssue(job: FencingJob, drawing: SourceDrawingRecord, issue
   if (totals.unassigned.length > 0) return "Assign every measured quantity to a takeoff item before comparing.";
   if (totals.uncounted.length > 0) return "At least one assigned quantity is uncounted. Resolve it before comparing.";
   if (totals.overlapIssues.length > 0) return "The overlap scan is incomplete for this issue.";
-  if (totals.overlapPairs.some((pair) => pair.decision === null)) return "Resolve every overlapping measurement before comparing.";
+  if (totals.overlapPairs.some((pair) => pair.decision === null)) {
+    // Takeoff is paused for an issue that is not the drawing's current issue, so its overlap review is hidden there. Say so and
+    // name the route that works: make the issue current, review, then restore the right current issue.
+    return drawing.currentDocumentId === issue.document.id
+      ? "Resolve every overlapping measurement before comparing."
+      : "This earlier issue has overlapping measurements that still need review, and Takeoff is paused while it is not the current issue. Set it as the current issue in the register, review the overlaps in Takeoff, then set the right issue current again.";
+  }
   if (totals.items.some((item) => item.uncounted > 0 || item.overlapHeld > 0)) return "Some item quantities are withheld from the takeoff total.";
   return new Map(totals.items.map((item) => [item.item.id, item]));
 }
