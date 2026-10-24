@@ -433,3 +433,20 @@ Desktop 1280x800 and tablet 834x1112, fresh Chrome profile per run, real wheel, 
 Anything worse than before: the wheel turning into zoom when the canvas is under the pointer makes scrolling the viewer by wheel awkward (it never gets the canvas fully above the footer on desktop by wheel alone, and on tablet it shrinks the model). Otherwise better than before: the whole canvas can now be reached, the framing notes no longer bury the canvas, and the 2D modes still lay out.
 
 Captures: screens/R-scroll-printed-scale-<size>-1-first.png, -2-scroll-end.png, -3-controls.png (for -1b/-2b/-2c/-3b variants of desktop), -5-2d-lines.png, -6-compare.png, -7-compare-end.png, and R-scroll-printed-scale-desktop-5-canvas-whole.png.
+
+## Re-walk 16: Ctrl + wheel to zoom in the plan trace 3D view (commit 9dd85e0e, existing dev server on port 8080, evidence only)
+
+Desktop 1280x800 and tablet 834x1112, fresh Chrome profile, Synthetic-Printed-Scale-Plan.pdf, real wheel, Ctrl+wheel, drags and clicks. Model change is judged by canvas pixel hashes taken at the same scroll position.
+
+| Check | Desktop | Tablet | What I saw |
+|---|---|---|---|
+| Plain wheel over the canvas scrolls the viewer and the model does not change | PASS | PASS | Desktop: eight 150 px wheel steps moved the canvas top from y 275 to y 101 (the viewer's end) with the pointer over the canvas, and the canvas pixels were the same. Tablet: y 400 to 226, no zoom. After 25 plain wheel steps down and 25 back up (pointer above the canvas), the canvas pixels equal the starting ones at both sizes, so nothing was zoomed. The speck problem from re-walk 15 is gone. |
+| Ctrl + wheel zooms | PASS | PASS | Ctrl held with wheel up changes the canvas and the page does not move; Ctrl with wheel down changes it back. |
+| Drag to orbit | PASS | PASS | A real drag changes the view. |
+| Click to select | PASS | PASS | Clicking the model fills the Traced object panel: "Estimated hip roof - 5:12 (22.6 deg) - roof - page-1:roof-estimated-main". |
+| Hint and aria-label | PASS | PASS | Hint on the canvas: "Drag to orbit - Ctrl + scroll to zoom - select a traced object to inspect its source". aria-label: "Interactive automatic plan trace. Drag to orbit, Ctrl and scroll to zoom, and select an object to inspect its drawing source." Read correctly at both sizes. |
+| The other 3D view (Source-linked components) | PASS on desktop | PASS with note | The synthetic printed-scale PDF has no placed CAD components, so that tab says "No placed CAD components to show" and has no canvas. I used the Authored design model of the same area instead (a synthetic SVG source, the demonstration design mounted with the app's show_design_in_model tool, then Visualise > Authored design; aria-label "Interactive source building model"; no zoom hint is shown). Desktop: a plain wheel zooms in and out (canvas pixels change both ways) and the page does not move. Tablet: wheel up gave no visible change (probably already at the nearest zoom), the first wheel down zoomed out and also scrolled the pane by 266 px (canvas top y 528 to 262), later wheel steps only zoomed. I could not tell whether that one scroll is new. |
+
+Anything worse than before: no new problem in the plan trace view. In the other view the missing zoom hint is unchanged from before as far as I can tell; on tablet the first wheel step scrolled the pane as well as zooming.
+
+Captures: screens/ctrlzoom-1-plain-wheel-<size>.png, ctrlzoom-2-after-many-wheels-<size>.png, ctrlzoom-3-ctrl-wheel-<size>.png, ctrlzoom-4-after-orbit-select-<size>.png, ctrlzoom-6-back-at-top-<size>.png, ctrlzoom-7-authored-design-<size>.png.
