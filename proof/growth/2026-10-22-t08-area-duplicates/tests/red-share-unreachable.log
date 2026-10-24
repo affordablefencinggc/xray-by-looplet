@@ -1,0 +1,12 @@
+Edit: AREA_DUPLICATE_SHARE set to 1.5 so no pair of areas is ever a duplicate.
+Unit test exit 1
+✖ T-08 area duplicate review (87.917ms)
+ℹ pass 3
+ℹ fail 6
+✖ failing tests:
+✖ holds two areas drawn over the same space, and leaves a separate area counting (12.2064ms)
+✖ a small area inside a larger one is held (it may measure the same space twice) (2.9685ms)
+✖ excluding one drops it out once, include-both counts both, and the saved job still validates (2.7716ms)
+✖ a decision binds to the outlines: changing one reopens the review; a hole changes the binding too (2.8451ms)
+✖ a decision does not carry to another source document (7.8209ms)
+✖ both CSV exports show the held and the decided state (2.3114ms)
