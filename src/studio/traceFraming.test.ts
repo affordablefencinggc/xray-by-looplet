@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { researchedFramingDefaults } from "./framingDefaults.ts";
 import { parseSourceBuilding, type SourceBuilding } from "./sourceBuilding.ts";
 import { assertWithinFramingLimit, boxMesh, frameTrace, FramingTooLarge, framingBatches, runsFromTrace } from "./traceFraming.ts";
-import { WALL_FRAMING_REQUEST_SCHEMA, type WallFramingRequest, type WallFramingResult } from "./wallFraming.ts";
+import { WALL_FRAMING_REQUEST_SCHEMA, WallFramingError, type WallFramingRequest, type WallFramingResult } from "./wallFraming.ts";
 
 const PLAN_SHA = "a".repeat(64);
 const sourceRef = { page: 1, region: [0, 0, 100, 100] as [number, number, number, number], evidenceState: "traced" as const, note: "Synthetic wall source." };
@@ -207,4 +207,14 @@ test("a sheet with more walls than one framing request can carry is refused in p
   assert.match(message, /3D plan model is not affected/);
   assert.doesNotMatch(message, /expected array|Too big|inputs cannot be used/);
   assert.doesNotMatch(message, /\.\s*$/, "no trailing full stop: the screen adds its own");
+});
+
+test("when no wall can be framed the message carries the engine's reason for each refusal, not just the fact", async () => {
+  const refuse = async () => {
+    throw new WallFramingError("Wall 1: A junction at 2.2 m falls on the studs of Opening 1; move one of them.", "refused");
+  };
+  await assert.rejects(frameTrace(syntheticScene(), researchedFramingDefaults(), refuse), (error: unknown) => {
+    const text = (error as Error).message;
+    return /No wall in this trace could be framed\./.test(text) && /A junction at 2\.2 m falls on the studs of Opening 1/.test(text);
+  });
 });

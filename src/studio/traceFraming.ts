@@ -452,6 +452,7 @@ async function framedBatch(batch: FramingBatch, framer: Framer, notes: FramingNo
       { wall: { ...wall, junctions: [], openings: [] }, dropped: "its openings and junctions" },
     ];
     let accepted = false;
+    let firstRefusal = "";
     for (const attempt of attempts) {
       try {
         await framer({ ...batch.request, walls: [attempt.wall] });
@@ -461,9 +462,10 @@ async function framedBatch(batch: FramingBatch, framer: Framer, notes: FramingNo
         break;
       } catch (error) {
         if (!(error instanceof WallFramingError) || error.reason !== "refused") throw error;
+        if (!firstRefusal) firstRefusal = error.message.replace(/[.\s]+$/, "");
       }
     }
-    if (!accepted) notes.push({ level: "warning", text: `${wall.label}: the framing rules refused it, so it was not framed.` });
+    if (!accepted) notes.push({ level: "warning", text: `${wall.label}: the framing rules refused it, so it was not framed${firstRefusal ? `: ${firstRefusal}` : ""}.` });
   }
   return kept.length ? framer({ ...batch.request, walls: kept }) : null;
 }
@@ -499,7 +501,11 @@ export async function frameTrace(scene: SourceBuilding, defaults: FramingDefault
     const result = await framedBatch(batch, framer, notes);
     if (result) results.push(result);
   }
-  if (!results.length) throw new Error("No wall in this trace could be framed.");
+  if (!results.length) {
+    const shown = notes.slice(0, 3).map((note) => note.text).join(" ");
+    const more = notes.length > 3 ? ` (and ${notes.length - 3} more)` : "";
+    throw new Error(`No wall in this trace could be framed.${shown ? ` ${shown}${more}` : ""}`);
+  }
   const merged = mergeFramingResults(results);
   const framed = framedScene(scene, traced.runs, merged);
   const counts = {
