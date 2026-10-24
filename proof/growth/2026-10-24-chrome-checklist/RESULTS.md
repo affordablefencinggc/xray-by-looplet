@@ -340,3 +340,24 @@ Desktop 1280x800 and tablet 834x1112, fresh Chrome profile, real mouse drags, ke
 Things that feel hard to use: End on the plan bar gives a 2400 px box, which is mostly blank space and pushes the rest of the page far down; a stored plan height of 99999 does the same because it clamps to 2400 rather than falling back. On tablet the extra plan height does nothing, so the bar suggests more room than the plan will use. On tablet the bars sit below the fold and need a scroll to find (on desktop the plan bar shows at once). With the sheet-list bar dragged to its smallest the register list shows only a couple of sheets.
 
 Captures: screens/resize-1-default-<size>.png, resize-2-plan-dragged-<size>.png, resize-3-list-dragged-<size>.png, resize-4-plan-end-<size>.png (the 2400 px blank box), resize-5-junk-defaults-<size>.png.
+
+## Re-walk 11: Drawings resize limits and Sheet controls (commit 2bb7dbfd, existing dev server on port 8080, evidence only)
+
+Desktop 1280x800 and tablet 834x1112, fresh Chrome profile, real mouse drags, keys, wheel and file chooser, the 13-sheet synthetic PDF used in re-walk 10. Sizes read from the bar's aria-valuenow/min/max and element rectangles.
+
+| Check | Desktop | Tablet | What I saw |
+|---|---|---|---|
+| End on the plan bar stops at a limit, not 2400 | PASS | PASS | Desktop: bar max 776, End gives 776 (box 806 tall, plan image 964 x 681 fills it). Tablet: bar max 653, End gives 653 (box 693, image 778 x 550). The limit follows the plan's width. |
+| Stored 99999 | PASS | PASS | After setting xray:sheets-layout:v1 planHeight to 99999 and reloading, the bar reads 776 on desktop and 653 on tablet (clamped to the limit). |
+| A floor: can the box still be made smaller | PASS | PASS | Home gives 240 on both; ArrowUp at 240 stays 240; a 300 px drag up from 640 gives 340. At the floor the plan image is very small (211 x 149 desktop, 200 x 141 tablet) but still shows. Dragging 900 px down stops at the limit (776 / 653). |
+| Keyboard and double-click | PASS | PASS | From the floor ArrowDown +24 then Shift+ArrowDown +96 gives 360; double-click resets to 640. |
+| Reload keeps sizes | PASS | PASS | Home then two ArrowDown (288) was stored as {"listHeight":300,"planHeight":288} and read 288 after a reload. |
+| Plan and its bar reachable without scrolling past the register | WORSE on desktop | PASS | Desktop: the plan now starts under a short heading (image top at y 321) and, at the default 640 px, the bar is at y 890 in an 800 px high window, so it is off screen and needs a scroll; in re-walk 10 the bar was at about y 678 and visible at once. Tablet: the bar is at y 890 in a 1112 px window, visible without scrolling, where before it needed a scroll. The register (Manage sheets) now sits below the plan on both. |
+| Sheet controls one tap to the register | PASS | PASS | One tap on Sheet controls (top right of the heading) opens Manage sheets at the top of the pane (top y 180) with focus on its summary; 13 sheets listed. |
+| Rename a sheet | PASS | PASS | Rename Sheet 2 opens the form, typing "Renamed by walk" and saving shows "Sheet organisation saved." and the new name in the list. |
+| Remove (archive) a sheet | PASS with note | PASS with note | Archive Sheet 3 shows an impact preview ("Archive Sheet 3?"); Confirm archive gives Active (12), Archived (1). Note: the preview opens inside the register's own 300 px list box, so on tablet only its first line and heading show until the person scrolls inside that box (limits-6 capture); the Confirm button is below the clip. |
+| Add a second drawing | PASS on desktop; not reached on tablet | not reached | Desktop: Open plans with the 2-page Synthetic-D01-Second-File.pdf makes the sheet list show 2 sheets and the register show "Active (2)"; the register has a Source drawing selector, so the first file is a choice there (I did not switch back to confirm it kept its 13 sheets). Tablet: the Open plans button was not found on screen after the register opened, so I did not add a file. |
+
+Anything worse than before the layout change: (1) desktop default hides the plan bar below the fold; (2) at the floor the plan is a thumbnail, and nothing explains the 240 px minimum; (3) the archive preview is clipped inside the list box on tablet. Better than before: the tablet bar is on screen at default, the 2400 px blank box is gone, and the sheet register is one tap away.
+
+Captures: screens/limits-1-default-<size>.png, limits-2-end-<size>.png, limits-3-floor-<size>.png, limits-4-sheet-controls-<size>.png, limits-5-renamed-<size>.png, limits-6-archive-preview-<size>.png, limits-7-added-desktop.png.
