@@ -91,6 +91,13 @@ try {
     const issue = page.locator("details", { hasText: "Issue purpose" }).last();
     await issue.locator('input[type="checkbox"]').first().check();
 
+    // 0. Typing into the prefilled Issue purpose replaces it (a real click, then real key presses), instead of being added to it.
+    const purposeBox = issue.locator(".arch-issue-purpose-input");
+    await purposeBox.click();
+    await page.keyboard.type("For design review");
+    assert.equal(await purposeBox.inputValue(), "For design review", "typing replaces the prefilled purpose");
+    found["purpose typing"] = "typing into the prefilled Issue purpose replaces it";
+
     // 1. A name without limitations is refused in words and no review is made.
     await page.getByLabel("Checked by", { exact: true }).fill(CHECKER);
     await page.getByRole("button", { name: "Review issue" }).click();
