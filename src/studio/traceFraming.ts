@@ -6,7 +6,7 @@
 // (90 mm walls: 90x45 at 600 mm centres, 70 mm walls: 70x35 at 450 mm centres, your rule), and the counts are the builder's. Nothing here is priced, and nothing enters a quote.
 import { jacksForWidth, noggingRowsFor, type FramingDefaults } from "./framingDefaults.ts";
 import { parseSourceBuilding, type BuildingPart, type SourceBuilding } from "./sourceBuilding.ts";
-import { requestWallFraming, roundUp, STUD_SIZES, WALL_FRAMING_REQUEST_SCHEMA, WallFramingError, type StudSizeId, type WallFramingRequest, type WallFramingResult } from "./wallFraming.ts";
+import { MAX_FRAMING_WALLS, requestWallFraming, roundUp, STUD_SIZES, WALL_FRAMING_REQUEST_SCHEMA, WallFramingError, type StudSizeId, type WallFramingRequest, type WallFramingResult } from "./wallFraming.ts";
 
 const JOINT_TOL_M = 0.06;        // two wall pieces closer than this on one line are one wall (the trace leaves ~25 mm between bands that touch)
 const CENTRE_TOL_M = 0.03;       // wall pieces whose centre lines are this close are on one line
@@ -468,13 +468,34 @@ async function framedBatch(batch: FramingBatch, framer: Framer, notes: FramingNo
   return kept.length ? framer({ ...batch.request, walls: kept }) : null;
 }
 
+/** A sheet with more walls of one stud size than a single framing request can carry is not framed. Retrying cannot help, so it says so. */
+export class FramingTooLarge extends Error {
+  readonly walls: number;
+  readonly limit: number;
+  constructor(walls: number, limit: number) {
+    super(
+      `This sheet has ${walls} wall runs of one stud size and wall framing handles at most ${limit} at a time, so it was not framed. The 3D plan model is not affected. Choose a source page with fewer walls to frame it`,
+    );
+    this.name = "FramingTooLarge";
+    this.walls = walls;
+    this.limit = limit;
+  }
+}
+
+export function assertWithinFramingLimit(batches: readonly FramingBatch[]): void {
+  const biggest = Math.max(0, ...batches.map((batch) => batch.request.walls.length));
+  if (biggest > MAX_FRAMING_WALLS) throw new FramingTooLarge(biggest, MAX_FRAMING_WALLS);
+}
+
 /** Frame the walls of an automatic trace and return the scene with the tagged parts in it. Throws a plain-words error when nothing can be framed. */
 export async function frameTrace(scene: SourceBuilding, defaults: FramingDefaults, framer: Framer = requestWallFraming): Promise<FramingOutcome> {
   const traced = runsFromTrace(scene);
   const notes: FramingNote[] = [];
   for (const item of traced.unframed) notes.push({ level: "warning", text: `${item.what === "opening" ? "Opening" : "Wall"} ${item.id} was not framed: ${item.reason}.` });
   const results: WallFramingResult[] = [];
-  for (const batch of framingBatches(traced.runs, traced.wallHeightM, defaults)) {
+  const batches = framingBatches(traced.runs, traced.wallHeightM, defaults);
+  assertWithinFramingLimit(batches);
+  for (const batch of batches) {
     const result = await framedBatch(batch, framer, notes);
     if (result) results.push(result);
   }
