@@ -1,0 +1,59 @@
+{
+  "schema": "xray.u13.onboarding-dismiss/v1",
+  "baseUrl": "http://127.0.0.1:8081/",
+  "startedAt": "2026-10-24T13:21:32.196Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "browserErrors": []
+    }
+  ],
+  "screenshots": [],
+  "browserErrors": [],
+  "result": "PASS",
+  "source": {
+    "commit": "6dd3d794a9f04e1f6435d5509708850adec2acf6",
+    "subject": "Merge feature/pricing-reproof-z09-q12: re-prove Z-09 on current code",
+    "changes": ""
+  },
+  "checks": [
+    {
+      "viewport": "desktop-1280x800",
+      "found": {
+        "first visit": "card shown, nothing stored",
+        "hidden": "one-line note, choice stored",
+        "reload": "still hidden",
+        "show again": "card back, nothing stored, shown after a reload",
+        "damaged value": "card shown",
+        "cannot save": "note says this visit only, nothing stored"
+      }
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "found": {
+        "first visit": "card shown, nothing stored",
+        "hidden": "one-line note, choice stored",
+        "reload": "still hidden",
+        "show again": "card back, nothing stored, shown after a reload",
+        "damaged value": "card shown",
+        "cannot save": "note says this visit only, nothing stored"
+      }
+    }
+  ],
+  "finishedAt": "2026-10-24T13:22:05.003Z"
+}
