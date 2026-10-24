@@ -1,0 +1,46 @@
+{
+  "schema": "xray.drawings.resize-limits/v1",
+  "baseUrl": "http://127.0.0.1:8081/",
+  "startedAt": "2026-10-24T18:43:08.000Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "Synthetic-14-Sheet-Set.pdf": {
+      "path": "proof/growth/2026-10-25-drawings-resizable-plan/fixture/Synthetic-14-Sheet-Set.pdf",
+      "sha256": "4b5b36c010deb3d22b59a409dfd6cdaa34a764d16030d9028da2802d67fba531"
+    }
+  },
+  "runs": [],
+  "screenshots": [
+    {
+      "kind": "the first screen of Sheets & files: the plan comes first, with the Manage sheets register below it",
+      "file": "runs/desktop-1280x800/01-first-screen.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 68262,
+      "sha256": "210e7248aa8d7aea0fc17f318a878273f3487e42fb9fd74e6cdb41486cfe7c55"
+    },
+    {
+      "kind": "after End on the plan bar the box is exactly as tall as the plan can use and the plan fills it",
+      "file": "runs/desktop-1280x800/02-end-fills-the-plan.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 73073,
+      "sha256": "259d27d2bb2f758f161f5b83b1fc9e72c3aca111033f3243c9a4141bdda46bbe"
+    }
+  ],
+  "browserErrors": [],
+  "result": "FAIL",
+  "source": {
+    "commit": "058f6927f7795eb4bdf00009183dea2db4ed7a5c",
+    "subject": "feat(drawings): a Sheet controls button brings the register to the top, so the plan can come first",
+    "changes": "M src/studio/Studio.tsx"
+  },
+  "checks": [],
+  "failure": "after one tap the Archive button is on screen: {\"archive\":{\"top\":1372,\"bottom\":1416,\"h\":44,\"w\":86},\"scroller\":{\"top\":180,\"bottom\":755,\"h\":576,\"w\":996}}",
+  "finishedAt": "2026-10-24T18:43:30.930Z"
+}

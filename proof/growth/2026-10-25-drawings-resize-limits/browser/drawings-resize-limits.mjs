@@ -80,6 +80,10 @@ try {
         bar: r(bar), now: Number(bar?.getAttribute("aria-valuenow")), max: Number(bar?.getAttribute("aria-valuemax")), min: Number(bar?.getAttribute("aria-valuemin")),
         summary: r(q(".drawing-sheet-manager > summary")), registerOpen: q(".drawing-sheet-manager")?.open ?? null, listBar: r(q('[role="separator"][aria-label="Resize the sheet list"]')),
         h1: q(".pane-heading-row h1")?.textContent ?? null,
+        controls: r([...document.querySelectorAll("button")].find((b) => b.textContent.trim() === "Sheet controls")),
+        archive: r([...document.querySelectorAll("button")].find((b) => /^Archive/.test(b.textContent.trim()) && !/^Archived/.test(b.textContent.trim()))),
+        group: r([...document.querySelectorAll("button")].find((b) => b.textContent.trim() === "Group by discipline")),
+        archivedTab: r([...document.querySelectorAll("button")].find((b) => /^Archived \(/.test(b.textContent.trim()))),
       };
     });
     const handle = page.locator('[role="separator"][aria-label="Resize the plan"]');
@@ -110,10 +114,12 @@ try {
     assert.ok(m.heading.top < m.plan.top && m.plan.top < m.summary.top, "heading, then the plan, then Manage sheets: " + JSON.stringify([m.heading.top, m.plan.top, m.summary.top]));
     assert.ok(m.img.top < m.scroller.bottom - 200, "the plan is on the first screen without scrolling: " + JSON.stringify({ imgTop: m.img.top, scrollerBottom: m.scroller.bottom }));
     assert.equal(m.registerOpen, true, "the register is still open for a multi-page drawing");
+    assert.ok(m.controls && m.controls.top >= m.scroller.top && m.controls.bottom <= m.scroller.bottom, "the Sheet controls button is on the first screen: " + JSON.stringify({ controls: m.controls, scroller: m.scroller }));
     if (vp.name.startsWith("tablet")) {
       assert.ok(m.bar.bottom <= m.scroller.bottom, "on tablet the plan's resize bar is reachable without scrolling: " + JSON.stringify({ bar: m.bar, scroller: m.scroller }));
       assert.ok(m.summary.bottom <= m.scroller.bottom, "and the Manage sheets line is one tap away: " + JSON.stringify({ summary: m.summary, scroller: m.scroller }));
     }
+    found["sheet controls button"] = "on the first screen at y " + m.controls.top + "-" + m.controls.bottom;
     found["first screen"] = "scroller " + m.scroller.top + "-" + m.scroller.bottom + "; plan " + m.plan.top + "-" + m.plan.bottom + "; bar " + m.bar.top + "-" + m.bar.bottom + (m.bar.bottom <= m.scroller.bottom ? " (on the first screen)" : " (below the first screen)") + "; Manage sheets line at " + m.summary.top + (m.summary.bottom <= m.scroller.bottom ? " (on the first screen)" : " (below the first screen)");
     await shot(page, vp.name, "01-first-screen.png", "the first screen of Sheets & files: the plan comes first" + (vp.name.startsWith("tablet") ? ", with its resize bar and the Manage sheets line still on screen" : ", with the Manage sheets register below it"));
     const first = m;
@@ -169,13 +175,23 @@ try {
     // 5. The register is still there under the plan and still works.
     await page.reload({ waitUntil: "domcontentloaded" });
     await settle(); await showDrawings();
+    const before = await measure();
+    assert.ok(!(before.archive.bottom <= before.scroller.bottom), "before the tap the register's Archive button is below the first screen: " + JSON.stringify({ archive: before.archive, scroller: before.scroller }));
+    await page.getByRole("button", { name: "Sheet controls", exact: true }).click();
+    await page.waitForTimeout(500);
+    m = await measure();
+    const inView = (box) => box && box.top >= m.scroller.top - 2 && box.bottom <= m.scroller.bottom;
+    assert.ok(inView(m.archive), "after one tap the Archive button is on screen: " + JSON.stringify({ archive: m.archive, scroller: m.scroller }));
+    assert.ok(inView(m.group), "and Group by discipline: " + JSON.stringify({ group: m.group, scroller: m.scroller }));
+    assert.ok(inView(m.archivedTab), "and the Archived tab: " + JSON.stringify({ tab: m.archivedTab, scroller: m.scroller }));
+    assert.ok(Math.abs(m.summary.top - m.scroller.top) <= 6, "the register is brought to the top of the page: " + JSON.stringify({ summary: m.summary, scroller: m.scroller }));
+    found["one tap to the register"] = "Archive at y " + m.archive.top + ", Group by discipline at y " + m.group.top + ", Archived tab at y " + m.archivedTab.top + " (page area " + m.scroller.top + "-" + m.scroller.bottom + ")";
+    await shot(page, vp.name, "03-register-under-the-plan.png", "after one tap on Sheet controls the register is at the top of the page with Archive, Group by discipline and the Archived tab on screen");
     await page.getByRole("button", { name: "View page 3", exact: true }).click();
     await page.waitForTimeout(1200);
     m = await measure();
     assert.equal(m.h1, "Sheet 3", "View page 3 on the register changes the sheet: " + m.h1);
     assert.ok(m.summary.top > m.plan.bottom, "the register stays under the plan");
-    await page.locator(".drawing-sheet-manager > summary").evaluate((el) => el.scrollIntoView({ block: "start" }));
-    await shot(page, vp.name, "03-register-under-the-plan.png", "the Manage sheets register under the plan, open, with View page 3 having changed the sheet");
     found["register"] = "still open under the plan; View page 3 switches the sheet to " + m.h1;
 
     evidence.checks.push({ viewport: vp.name, found, firstScreen: { scroller: first.scroller, plan: first.plan, bar: first.bar, summary: first.summary }, atEnd: { max: atEnd.max, plan: atEnd.plan, img: atEnd.img } });

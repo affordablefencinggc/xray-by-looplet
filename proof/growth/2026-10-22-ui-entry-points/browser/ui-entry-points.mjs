@@ -64,6 +64,10 @@ async function runOne(spec) {
     await page.waitForTimeout(1200);
     const details = page.locator("details.drawing-sheet-manager");
     assert.ok(await details.getAttribute("open") !== null, "Manage sheets is open by itself for a multi-page drawing");
+    // Since 2026-10-25 the plan comes first on Sheets & files, so the sheet controls are one tap away: the Sheet controls button in the
+    // heading row brings them to the top. Without that button (the earlier layout) they were on screen as soon as Drawings opened.
+    const jump = page.getByRole("button", { name: "Sheet controls", exact: true });
+    if (await jump.count()) { await onScreen(page, jump, "the Sheet controls button"); await jump.click(); await page.waitForTimeout(500); }
     const archive = page.getByRole("button", { name: /^Archive/ });
     const box = await onScreen(page, archive, "the Archive button");
     await onScreen(page, page.getByRole("button", { name: "Group by discipline" }), "Group by discipline");
@@ -82,8 +86,16 @@ async function runOne(spec) {
     const summary = details.locator("summary");
     const text = (await summary.innerText()).trim();
     assert.match(text, /rename, archive, recover, group/);
-    await onScreen(page, summary, "the Manage sheets heading");
-    await summary.click();
+    const jumpOnePage = page.getByRole("button", { name: "Sheet controls", exact: true });
+    if (await jumpOnePage.count()) {
+      // The plan comes first: one tap on Sheet controls opens the block and brings it on screen.
+      await onScreen(page, jumpOnePage, "the Sheet controls button");
+      await jumpOnePage.click(); await page.waitForTimeout(500);
+      await onScreen(page, summary, "the Manage sheets heading after one tap");
+    } else {
+      await onScreen(page, summary, "the Manage sheets heading");
+      await summary.click();
+    }
     await page.getByRole("button", { name: /^Archive/ }).first().waitFor();
     assert.ok(await details.getAttribute("open") !== null);
     await shot(page, "02-single-page-manage-after-click.png", "A one-page drawing: the heading names its contents and one click opens the controls");
