@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
-import { DEFAULT_LAYOUT, LIST_BOUNDS, PLAN_BOUNDS, clampSize, effectivePlanHeight, getSheetsLayout, planBarBounds, setSheetsLayout, sizeForKey, subscribeSheetsLayout, usablePlanBoxHeight, type SizeBounds } from "./sheetsLayout";
+import { DEFAULT_LAYOUT, LIST_BOUNDS, PLAN_BOUNDS, clampSize, effectivePlanHeight, getSheetsLayout, limitHint, planBarBounds, setSheetsLayout, sizeForKey, subscribeSheetsLayout, usablePlanBoxHeight, type SizeBounds } from "./sheetsLayout";
 import "./sheetsLayout.css";
 
 export function useSheetsLayout() {
@@ -7,7 +7,8 @@ export function useSheetsLayout() {
 }
 
 /** A bar under a box that makes the box taller or shorter: drag it, or focus it and use the arrow keys. Double-click puts the size back. */
-export function SizeHandle({ label, value, bounds, onChange }: { label: string; value: number; bounds: SizeBounds; onChange: (size: number) => void }) {
+export function SizeHandle({ label, value, bounds, onChange, maxLabel = "largest size" }: { label: string; value: number; bounds: SizeBounds; onChange: (size: number) => void; maxLabel?: string }) {
+  const limit = limitHint(value, bounds, maxLabel);
   const drag = useRef<{ startY: number; startSize: number } | null>(null);
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
     if (event.button !== 0) return;
@@ -34,7 +35,7 @@ export function SizeHandle({ label, value, bounds, onChange }: { label: string; 
     tabIndex={0} title="Drag to resize. Arrow keys also work. Double-click to reset." data-size-handle
     onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={end} onPointerCancel={end} onKeyDown={onKeyDown} onDoubleClick={() => onChange(bounds.fallback)}>
     <span className="size-handle-grip" aria-hidden="true" />
-    <span className="size-handle-hint">Drag to resize</span>
+    <span className="size-handle-hint" data-limit={limit ?? undefined}>{limit ? `Drag to resize · ${limit}` : "Drag to resize"}</span>
   </div>;
 }
 
@@ -70,7 +71,7 @@ export function ResizablePlan({ children }: { children: ReactNode }) {
   const height = effectivePlanHeight(planHeight, usable);
   return <div ref={boxRef} className="sheets-plan-box" style={{ ["--sheets-plan-height" as string]: height + "px" }}>
     {children}
-    <SizeHandle label="Resize the plan" value={height} bounds={bounds} onChange={size => setSheetsLayout({ planHeight: size })} />
+    <SizeHandle label="Resize the plan" value={height} bounds={bounds} maxLabel="largest the plan can use" onChange={size => setSheetsLayout({ planHeight: size })} />
   </div>;
 }
 

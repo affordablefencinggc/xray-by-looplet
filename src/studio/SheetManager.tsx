@@ -104,6 +104,8 @@ export function SheetManager() {
   const disciplines=[...new Set(current?.pages.map(p=>p.discipline??"Ungrouped")??[])].sort();
   const documents = job.documents.filter(d => d.source !== "sample");
   const { listHeight } = useSheetsLayout();
+  // Opening an archive review brings it, with its impact list and Confirm, into view.
+  useEffect(() => { if (archiveReview) document.querySelector(".sheet-archive-review")?.scrollIntoView({ block: "nearest" }); }, [archiveReview]);
   return <section className="sheet-manager" aria-label="Manage source sheets">
     <div className="sheet-manager-heading"><div><h2>Sheet register</h2><p>Name, arrange and archive pages for this project. Original page numbers stay fixed for evidence links.</p></div>
       <div className="sheet-manager-actions"><button className="pill" onClick={() => void suggest()} disabled={busy || suggesting || !current} title="Reads the text printed on each page. Nothing is renamed until you accept a suggestion.">{suggesting ? "Reading page text..." : "Suggest names from page text"}</button><button className="pill" onClick={refresh} disabled={busy}>Reload list</button></div></div>
