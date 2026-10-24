@@ -3,7 +3,7 @@
 // The generator tools in ./tools read this file; nothing here is a claim beyond those packages.
 const PKG = (name) => "proof/growth/2026-10-22-" + name;
 
-export const ROW_ORDER = ["E-05", "E-06", "E-04", "E-08", "E-09", "E-10", "E-12", "E-13", "E-07", "B-03", "B-08", "B-14", "B-02", "E-14", "E-15", "E-11", "E-01", "E-02", "X-12", "X-10", "X-13", "X-11", "X-14", "X-06", "X-07", "X-08", "Q-02", "Q-12", "U-09", "U-13", "U-05", "U-08", "U-02", "U-11", "U-04", "U-03", "U-06", "U-01", "Z-09", "Z-12", "Z-08", "Z-10", "R-14", "B-13", "B-12", "Q-07", "Q-04", "C-13", "D-11", "D-12"];
+export const ROW_ORDER = ["E-05", "E-06", "E-04", "E-08", "E-09", "E-10", "E-12", "E-13", "E-07", "B-03", "B-08", "B-14", "B-02", "E-14", "E-15", "E-11", "E-01", "E-02", "X-12", "X-10", "X-13", "X-11", "X-14", "X-06", "X-07", "X-08", "Q-02", "Q-12", "U-09", "U-13", "U-05", "U-08", "U-02", "U-11", "U-04", "U-03", "U-06", "U-01", "Z-09", "Z-12", "Z-08", "Z-10", "R-14", "B-13", "B-12", "Q-07", "Q-04", "C-13", "D-11", "D-12", "C-12"];
 
 export const rows = {
   "E-05": {
@@ -1105,6 +1105,31 @@ export const rows = {
       "A reference points at a whole sheet, not at a detail or a place on it, and is not created by clicking on the drawing. The Section tool still stores no target.",
       "A reference does not move on its own when a new revision is issued: it keeps pointing at the revision it was made for and says it is superseded, so the person decides whether to repoint it by removing it and adding a new one (there is no edit-in-place).",
       "References are keyed to sheet identities of the authored sheet set; they live in this browser profile with the project and are not part of an issued drawing set or a backup.",
+      "Verified in the live development browser at desktop 1280x800 and tablet 834x1112 only: no production-built or native acceptance is claimed, and Jev review is pending.",
+    ],
+  },
+  "C-12": {
+    title: "Dimensions, leaders and text", state: "partial", pkg: PKG("c12-free-dimensions"), harness: "c12-free-dimensions",
+    acceptance: "Annotation values update and plot legibly at scale.",
+    priorState: "partial",
+    reading: "I read it as: annotations on a drawing carry a value the app measures rather than a number someone typed, the value follows the geometry, and the annotation still reads on the printed sheet. The register had wall-hosted dimensions that regenerate when a wall moves, and listed free-standing linear, aligned, angular and radial dimensions, leaders and user-placed text as missing, with plotted legibility unproven. I delivered one of those: the free-standing linear dimension.",
+    summary: "The architectural workspace has a new Free dimension tool next to Dimension. Two clicks on the plan place a dimension between any two picked points, not tied to a wall: extension lines, a dimension line, ticks and the measured length written along the line. It is stored per level in an optional freeDimensions list, so earlier design records stay valid, and the same validation as the rest of the model applies (at least 1 mm long, on a real level, unique identity). The reading is always the distance between the two stored points, so it cannot disagree with them. It has an offset field in the inspector, shows in Design objects, and deletes like any other element; the wall-hosted Dimension tool is unchanged. In the browser at both viewports with real mouse clicks (tracking set to free angle): two clicks inside the studio drew a diagonal dimension reading 4243 mm, and the drawn text equals the distance between the stored points; selecting it from Design objects and changing its offset from 650 to 1200 left its points and reading unchanged; it was still there after a reload; deleting it removed only it, and a wall-hosted dimension placed afterwards still worked. Unit tests cover validity of older records, the three refusals, the measured readings (a 3-4-5 diagonal reads 5000, a vertical run 2500), the five line parts it draws, and deletion. The Q-02 smoke gate was run after the change: 90 screens, 0 problems. The line parts it draws go through the same primitives and exporter as every other plan line, which C-13 compared with the exported PDF.",
+    changed: [
+      "`src/studio/architect/model.ts`: the optional freeDimensions list, its validation and its removal.",
+      "`src/studio/architect/drawing.ts`: the dimension is drawn with its measured length.",
+      "`src/studio/architect/ArchitectWorkspace.tsx` and `ArchitectInspector.tsx`: the Free dimension tool, its inspector fields and the Design objects list.",
+      "`src/studio/architect/freeDimensions.test.ts` (new): validity, refusals, readings, drawn parts, deletion.",
+    ],
+    code: ["src/studio/architect/model.ts", "src/studio/architect/drawing.ts", "src/studio/architect/ArchitectWorkspace.tsx", "src/studio/architect/ArchitectInspector.tsx", "src/studio/architect/freeDimensions.test.ts"],
+    suites: [{ name: "free dimensions", log: "tests/free-dimensions-suite.log", note: "freeDimensions.test.ts" }],
+    red: ["With the drawn reading changed by one millimetre by an edit script, the harness fails: the plan shows 4244 where the stored points are 4243 apart (tests/red-reading-off-by-one.json); the file was then restored."],
+    browser: ["At 1280x800 and 834x1112 with real clicks. Click paths: Design > Architectural workspace > Load demonstration > Tracking: Free angle > Free dimension > two clicks on the plan; Select > Design objects > Free dimension > Free dimension offset mm; reload; Delete selected element; Dimension > click a wall. Captures of the drawn dimension and the state after reload were inspected."],
+    limits: [
+      "Partial: only the free linear dimension is added. Aligned-to-wall variants, angular and radial dimensions, leaders and user-placed text still do not exist, so most of the register's list remains open.",
+      "The two points are fixed numbers, not attached to walls or corners: if a wall is moved afterwards the dimension stays where it was picked, so 'annotation values update' holds for the dimension's own points and its offset, not for the geometry it was drawn beside. There is no way to drag its end points; delete it and draw it again.",
+      "It is drawn in the plan view only; elevations and sections do not show free dimensions, and DXF, DWG and IFC exports do not include them. The exported sheet PDF carries them through the same plan primitives, but a PDF containing a free dimension was not parsed here.",
+      "Plotted legibility at scale is still unproven: the text height is the same fixed size as other plan dimensions and was not checked on a printed sheet at 1:50, 1:100 or 1:200.",
+      "The assistant's design tools do not know about free dimensions and will not list or edit them.",
       "Verified in the live development browser at desktop 1280x800 and tablet 834x1112 only: no production-built or native acceptance is claimed, and Jev review is pending.",
     ],
   },
