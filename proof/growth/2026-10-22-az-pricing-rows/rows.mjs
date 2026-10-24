@@ -3,7 +3,7 @@
 // The generator tools in ./tools read this file; nothing here is a claim beyond those packages.
 const PKG = (name) => "proof/growth/2026-10-22-" + name;
 
-export const ROW_ORDER = ["E-05", "E-06", "E-04", "E-08", "E-09", "E-10", "E-12", "E-13", "E-07", "B-03", "B-08", "B-14", "B-02", "E-14", "E-15", "E-11", "E-01", "E-02", "X-12", "X-10", "X-13", "X-11", "X-14", "X-06", "X-07", "X-08", "Q-02", "Q-12", "U-09", "U-13", "U-05", "U-08", "U-02", "U-11", "U-04", "U-03", "U-06", "U-01", "Z-09", "Z-12", "Z-08", "Z-10", "R-14", "B-13", "B-12", "Q-07", "Q-04", "C-13", "D-11", "D-12", "C-12", "Q-10", "R-08"];
+export const ROW_ORDER = ["E-05", "E-06", "E-04", "E-08", "E-09", "E-10", "E-12", "E-13", "E-07", "B-03", "B-08", "B-14", "B-02", "E-14", "E-15", "E-11", "E-01", "E-02", "X-12", "X-10", "X-13", "X-11", "X-14", "X-06", "X-07", "X-08", "Q-02", "Q-12", "U-09", "U-13", "U-05", "U-08", "U-02", "U-11", "U-04", "U-03", "U-06", "U-01", "Z-09", "Z-12", "Z-08", "Z-10", "R-14", "B-13", "B-12", "Q-07", "Q-04", "C-13", "D-11", "D-12", "C-12", "Q-10", "R-08", "T-05"];
 
 export const rows = {
   "E-05": {
@@ -1184,6 +1184,31 @@ export const rows = {
       "The model revision is read as the source hash and the scene hash. The viewer has no revision counter, so a snapshot cannot say 'revision 4'.",
       "Snapshots are session-only: they are not saved with the project and are lost on reload.",
       "Only one part can be selected, and the selection is the part's id as shown by the viewer; a record does not restore the selection when the camera is reopened.",
+      "Verified in the live development browser at desktop 1280x800 and tablet 834x1112 only: no production-built or native acceptance is claimed, and Jev review is pending.",
+    ],
+  },
+  "T-05": {
+    title: "Volumes, slopes and elevations", state: "partial", pkg: PKG("t05-roof-basis"), harness: "t05-roof-basis",
+    acceptance: "3D quantity basis distinguishes projected from actual surface.",
+    priorState: "partial",
+    reading: "I read it as: when the app reports a surface quantity it says whether it is the actual surface (following the slope) or the projected one (flattened to plan), so nobody orders sloped covering from a plan area or the reverse. The register said the volume basis was already explicit in the construction takeoff and that projected versus actual sloped surface was not distinguished. I delivered the distinction for the architectural roof only, which is where the app already measures a sloped surface.",
+    summary: "In Design > Architectural workspace > Materials & cost > Assembly breakdown, the roof covering line now has an Area basis line: 'sloped surface 73.938 m2 (the quantity) | plan (projected) 68.310 m2 (not the quantity) | pitch 22.5 deg | 4 faces' (a range such as '20 deg to 35 deg' when the faces differ), and its assumptions list says the same in words. The quantity itself is unchanged: it was already the sloped surface, and it is now computed by one function that also returns the projected area, so the two cannot disagree about which faces they cover. Walls and slabs carry no such line. In the browser at both viewports: the demonstration roof reads sloped 73.938 against projected 68.310, a ratio of 1.0824 which equals 1 over the cosine of the stated 22.5 degrees, the quantity on the same line equals the sloped figure, and with every roof edge set flat in the stored design and the app reloaded the two figures are equal at 68.310. Unit tests cover a pitched roof (sloped exceeds projected, ratio within the pitch factors), a flat roof (equal), that the register quantity is the sloped area, that the breakdown states both on the roof line only, and nothing on walls and slabs. The Q-02 smoke gate was run after the change: 90 screens, 0 problems.",
+    changed: [
+      "`src/studio/architect/geometry.ts`: roofSurface returns sloped area, projected area, pitch range and face count; the roof quantity uses it.",
+      "`src/studio/architect/assemblyBreakdown.ts`: a roof line carries the area basis and states both areas in its assumptions.",
+      "`src/studio/architect/ArchitectWorkspace.tsx`: the Area basis line on a roof material line.",
+      "`src/studio/architect/roofBasis.test.ts` (new).",
+    ],
+    code: ["src/studio/architect/geometry.ts", "src/studio/architect/assemblyBreakdown.ts", "src/studio/architect/ArchitectWorkspace.tsx", "src/studio/architect/roofBasis.test.ts"],
+    suites: [{ name: "roof area basis", log: "tests/roof-basis-suite.log", note: "roofBasis.test.ts and assemblyBreakdown.test.ts" }],
+    red: ["With the sloped area reported as the projected area, by an edit script, the new unit test fails (tests/red-sloped-reports-projected.log) and the browser harness fails because a pitched roof reads 68.31 against 68.31 (tests/red-sloped-reports-projected.json); the file was then restored."],
+    browser: ["At 1280x800 and 834x1112. Click paths: Design > Architectural workspace > Load demonstration > Materials & cost > Assembly breakdown > open each element; then (the stored design's roof edges are set flat in the browser's saved design) reload > the same path. Captures of the roof line before and after were inspected."],
+    limits: [
+      "Partial and deliberately narrow: only the architectural roof states projected versus actual. The row's wording points at the construction takeoff (src/studio/construction/quantity.ts) and its 3D quantities, which this change does not touch, so area takeoff there and any slope or elevation quantity in the measured takeoff still do not distinguish the two.",
+      "Slabs are flat by construction here and walls are vertical, so neither states a basis; ramps, sloped slabs and terrain are not modelled and have no basis.",
+      "The element's heading total for a roof still adds the covering and its fascia and gutter trims on their own measures, so it is not a single-basis area; read the covering line for the basis.",
+      "The projected area is the plan footprint of the roof faces (eaves included), not the footprint of the building walls; eaves overhang is part of both figures.",
+      "The roof is the authored design: nothing here is measured from a source drawing, and 'pitch' is the authored pitch of each edge.",
       "Verified in the live development browser at desktop 1280x800 and tablet 834x1112 only: no production-built or native acceptance is claimed, and Jev review is pending.",
     ],
   },
