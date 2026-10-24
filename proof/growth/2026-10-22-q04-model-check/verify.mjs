@@ -1,6 +1,6 @@
 // Commit-pinned verification for Q-04. Reads every artifact from the git blobs at the pinned commits.
-// H0 (code): 058f6927f7795eb4bdf00009183dea2db4ed7a5c
-// H1 (proof): d9f98b068b178341001bb7a55d4d34021902b7da
+// H0 (code): cd98437ea9624ae3cad054b133959840203419eb
+// H1 (proof): 0cdf15189e419e2c3a8cc29a2eb361c339fdb6d2
 import { verifyRows } from "../2026-10-22-az-pricing-rows/tools/verify-common.mjs";
 
-verifyRows({ ids: ["Q-04"], h0: "058f6927f7795eb4bdf00009183dea2db4ed7a5c", h1: "d9f98b068b178341001bb7a55d4d34021902b7da" });
+verifyRows({ ids: ["Q-04"], h0: "cd98437ea9624ae3cad054b133959840203419eb", h1: "0cdf15189e419e2c3a8cc29a2eb361c339fdb6d2" });

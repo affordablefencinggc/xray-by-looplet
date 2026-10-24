@@ -1,0 +1,119 @@
+{
+  "schema": "xray.drawings.add-drawing/v1",
+  "baseUrl": "http://127.0.0.1:8083/",
+  "mode": "green",
+  "startedAt": "2026-10-24T19:46:26.173Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "ebe534d50e7d01a7849b93e040373635a5432e29",
+    "changes": ""
+  },
+  "fixtures": {
+    "first": {
+      "path": "proof/growth/2026-10-25-drawings-resizable-plan/fixture/Synthetic-14-Sheet-Set.pdf",
+      "sha256": "4b5b36c010deb3d22b59a409dfd6cdaa34a764d16030d9028da2802d67fba531"
+    },
+    "second": {
+      "path": "proof/growth/2026-10-22-d01-multipage-import/fixture/Synthetic-D01-Second-File.pdf",
+      "sha256": "b240099337bef54a321f5227c6e0fc7a5fa9048ee194ef6c1a0167a48c4a7222"
+    }
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "checks": [
+        {
+          "id": "add-drawing-button-on-first-screen",
+          "pass": true,
+          "count": 1,
+          "box": {
+            "x": 1009.59375,
+            "y": 179.5,
+            "width": 91.5,
+            "height": 28
+          },
+          "scroller": {
+            "top": 179.5,
+            "bottom": 755
+          }
+        },
+        {
+          "id": "second-file-added",
+          "pass": true,
+          "options": [
+            "Synthetic-14-Sheet-Set.pdf",
+            "Synthetic-D01-Second-File.pdf"
+          ],
+          "active": "Active (2)"
+        },
+        {
+          "id": "first-file-still-there",
+          "pass": true,
+          "back": "Active (14)"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "checks": [
+        {
+          "id": "add-drawing-button-on-first-screen",
+          "pass": true,
+          "count": 1,
+          "box": {
+            "x": 563.59375,
+            "y": 179.5,
+            "width": 91.5,
+            "height": 28
+          },
+          "scroller": {
+            "top": 179.5,
+            "bottom": 1067
+          }
+        },
+        {
+          "id": "second-file-added",
+          "pass": true,
+          "options": [
+            "Synthetic-14-Sheet-Set.pdf",
+            "Synthetic-D01-Second-File.pdf"
+          ],
+          "active": "Active (2)"
+        },
+        {
+          "id": "first-file-still-there",
+          "pass": true,
+          "back": "Active (14)"
+        }
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "file": "runs/desktop-1280x800/01-add-drawing-button.png",
+      "label": "The Add drawing button sits beside Sheet controls, on the first screen",
+      "bytes": 70013,
+      "sha256": "58657db92d248bcfb0c14a6d73922225a55b3937b516163db26a3025ecf5c0c0"
+    },
+    {
+      "file": "runs/desktop-1280x800/02-second-drawing-added.png",
+      "label": "The second drawing is added: the register lists both files",
+      "bytes": 76833,
+      "sha256": "c70892ad7f01159d1fb5002c800d3f1a6611a5bef4f15b068944c043d4c19a80"
+    },
+    {
+      "file": "runs/tablet-834x1112/01-add-drawing-button.png",
+      "label": "The Add drawing button sits beside Sheet controls, on the first screen",
+      "bytes": 68482,
+      "sha256": "b699c3f316577cb7088b8253b4c45cc4c5bae0b91fbfd2f194c81498075762b5"
+    },
+    {
+      "file": "runs/tablet-834x1112/02-second-drawing-added.png",
+      "label": "The second drawing is added: the register lists both files",
+      "bytes": 88108,
+      "sha256": "f97dd907db39afbf710023e964ff33d085bf315164c33f097e62761eb92c2f4b"
+    }
+  ],
+  "finishedAt": "2026-10-24T19:46:58.131Z"
+}
