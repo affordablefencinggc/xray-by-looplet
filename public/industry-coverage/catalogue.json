@@ -2833,6 +2833,7 @@
           "state": "partial",
           "delivery": "open",
           "evidence": [
+            "proof/growth/2026-10-22-n07-boards-import/steps/N-07-boards-import.md",
             "proof/growth/2026-10-22-n02-n07-load-board-import/steps/N-02-N-07-import.md",
             "proof/growth/2026-10-24-n-rows-electrical/steps/N-07.md"
           ],
@@ -2844,7 +2845,7 @@
             "src/studio/industries/electrical/electricalForm.test.ts"
           ],
           "checked": false,
-          "assessmentText": "State: partial (assessed 2026-10-24; Jev review pending). The board ways section shows used and spare ways and the spare way numbers for each board and says in words when a way is used twice or out of range. The circuit-to-board comparison (commit ae5aeff3) reports a circuit whose way is on a different board than the load schedule says, or has no way. Remaining: Phases are not modelled, so phase balance is not checked, and the equipment on a way is not recorded. Ways and circuits can be imported from a plain CSV but are not read from a switchboard drawing. Loads and ways can now be pasted or uploaded as a plain CSV (circuit, board, way, load kw, optionally diversity): every problem is a sentence naming its line, a blank or Unknown load is refused and never read as zero, a blank diversity stays not supplied so demand reads Unknown, the import is all or nothing, each imported value keeps its file and line as its source and the schedules and the circuit-to-board join judge it exactly as typed rows (code commit `c3cbcb4d`; browser proof at desktop 1280x800 and tablet 834x1112 with a real file chooser, synthetic file, `proof/growth/2026-10-22-n02-n07-load-board-import/steps/N-02-N-07-import.md`). It reads a plain table: no diagram, calculation export or standard. No standard is encoded, no qualified review has been done and Jev review is pending; no production, native or hardware claim. Code commit `96a12fce`. Code: `src/studio/industries/electrical/boardSchedule.ts`; `src/studio/industries/electrical/electricalForm.ts`; `src/studio/industries/electrical/ElectricalDraftPanel.tsx`; `src/studio/industries/electrical/ElectricalDraftResult.tsx`; `src/studio/industries/electrical/electricalForm.test.ts`. Proof: `proof/growth/2026-10-24-n-rows-electrical/steps/N-07.md`."
+          "assessmentText": "State: partial (assessed 2026-10-24; Jev review pending). The board ways section shows used and spare ways and the spare way numbers for each board and says in words when a way is used twice or out of range. The circuit-to-board comparison (commit ae5aeff3) reports a circuit whose way is on a different board than the load schedule says, or has no way. Remaining: Phases are not modelled, so phase balance is not checked, and the equipment on a way is not recorded. Boards, ways and circuits can all be imported from plain CSV files (the boards file has board and total ways, each way count sourced to its file and line, all or nothing, judged by the same checks as typed boards; proof `proof/growth/2026-10-22-n07-boards-import/steps/N-07-boards-import.md`) but are not read from a switchboard drawing. Loads and ways can now be pasted or uploaded as a plain CSV (circuit, board, way, load kw, optionally diversity): every problem is a sentence naming its line, a blank or Unknown load is refused and never read as zero, a blank diversity stays not supplied so demand reads Unknown, the import is all or nothing, each imported value keeps its file and line as its source and the schedules and the circuit-to-board join judge it exactly as typed rows (code commit `c3cbcb4d`; browser proof at desktop 1280x800 and tablet 834x1112 with a real file chooser, synthetic file, `proof/growth/2026-10-22-n02-n07-load-board-import/steps/N-02-N-07-import.md`). It reads a plain table: no diagram, calculation export or standard. No standard is encoded, no qualified review has been done and Jev review is pending; no production, native or hardware claim. Code commit `96a12fce`. Code: `src/studio/industries/electrical/boardSchedule.ts`; `src/studio/industries/electrical/electricalForm.ts`; `src/studio/industries/electrical/ElectricalDraftPanel.tsx`; `src/studio/industries/electrical/ElectricalDraftResult.tsx`; `src/studio/industries/electrical/electricalForm.test.ts`. Proof: `proof/growth/2026-10-24-n-rows-electrical/steps/N-07.md`."
         },
         {
           "id": "N-08",
@@ -10277,5 +10278,5 @@
       }
     ]
   },
-  "revision": "d40be7e10b5b2b2a"
+  "revision": "f14b9e7f2446aeee"
 }
