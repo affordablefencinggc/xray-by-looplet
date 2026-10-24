@@ -1,0 +1,9 @@
+# T-03 re-walk finding: the items table scrolls with no hint
+
+The re-walk found that after the table-fit fix the takeoff items table on desktop keeps Remove off screen until a sideways scroll, and nothing says the table scrolls.
+
+Change: the cue added for the plumbing result tables is now one shared component, `src/studio/ScrollableTable.tsx` (the plumbing `ScrollTable` is a thin wrapper over it), and the takeoff items table uses it. While columns are hidden to the right it shows an inset shadow at the clipped edge and a line under the table, "More columns to the right. Scroll sideways to see them."; it goes away at the last column and is never shown when the table fits. The wrapper stays keyboard focusable and labelled. Files: `src/studio/TakeoffItemsView.tsx`, `src/studio/ScrollableTable.tsx`, `src/studio/industries/plumbing/ScrollTable.tsx`, `src/styles.css`; the two view tests that compile these components now compile the shared one too.
+
+Evidence (`browser/t03-items-scroll-cue.mjs`, the full T-03 journey at desktop 1280x800 and tablet 834x1112, then the cue checks): at desktop the items table overflows its column and shows the hint (visible, the right text), the edge shadow and the attribute, and loses all three at its last column; where a table fits it shows none. Break on purpose: with the cue never shown the harness fails (tests/red-items-scroll-cue-never-shown.log). The earlier fit harness and the plumbing scroll-cue harness still pass on the shared component. tsc clean, full src suite 0 failures, smoke 90 screens with 0 problems.
+
+Limits: the cue is a shadow and a line of text, not a scrollbar or arrows. It covers the items table and the plumbing result tables; other sideways-scrolling tables (the measurements table below, for one) do not have it. No register text was edited; T-03 keeps its state on its original package. Verified in the live development browser at the two viewports only; Jev review is pending.
