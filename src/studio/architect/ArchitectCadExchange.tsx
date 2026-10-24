@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useStudio } from "../store";
 import { exportDxf, importDxf } from "./exchange";
 import { exportIfc } from "./ifc";
+import { logExport } from "../exportLogBrowser";
 import type { ArchitectProject } from "./model";
 import { CAD_LIMIT, convertCad, getCadStatus, type CadStatus } from "./cadTransport";
 
@@ -218,7 +219,10 @@ export function ArchitectCadExchange({
               scope,
               (candidate) => !signal.aborted && operationIsCurrent(candidate),
               () => exportDxf(project),
-              (dxf) => download(dxf, "architect-design.dxf", "application/dxf"),
+              (dxf) => {
+                download(dxf, "architect-design.dxf", "application/dxf");
+                logExport("architect-dxf", project.id, "architect-design.dxf", project.revision, dxf);
+              },
               undefined,
               (error) => reportError(scope, error),
             );
@@ -246,7 +250,10 @@ export function ArchitectCadExchange({
                 entityCount = result.entityCount;
                 return result;
               },
-              (result) => download(result.bytes, "architect-design.dwg", "application/acad"),
+              (result) => {
+                download(result.bytes, "architect-design.dwg", "application/acad");
+                logExport("architect-dwg", project.id, "architect-design.dwg", project.revision, result.bytes as BlobPart);
+              },
               () =>
                 writeNotice(
                   scope,
@@ -340,8 +347,10 @@ export function ArchitectCadExchange({
           if (!operationIsCurrent(scope)) return;
           try {
             const ifc = exportIfc(project);
-            if (operationIsCurrent(scope))
+            if (operationIsCurrent(scope)) {
               download(ifc, "architect-design.ifc", "application/x-step");
+              logExport("architect-ifc", project.id, "architect-design.ifc", project.revision, ifc);
+            }
           } catch (error) {
             reportError(scope, error);
           }
