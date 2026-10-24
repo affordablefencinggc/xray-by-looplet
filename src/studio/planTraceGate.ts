@@ -1,11 +1,9 @@
 /**
- * The Python plan tracer refuses a sheet whose scale it cannot verify (HTTP 422), and the browser logs every refused request as a console
- * error. So the app only asks for a trace once the project has something to verify: a locked scale on some sheet, or a printed scale the
- * app has already detected. Until then it says what to do instead of asking and failing.
+ * The app asks the Python plan tracer once for every PDF, because the engine can verify a printed scale that the app has not detected
+ * itself. When no page has a scale (none verified by the engine, none locked in Takeoff) the tracer's refusal comes back as an ordinary
+ * "needs a scale" answer, not an HTTP error, so nothing is logged as a console error. The app then says what to do instead.
  */
 export const SCALE_NEEDED_MESSAGE = "Set and verify the scale in Takeoff (Measure, Pick two points, Lock scale) to see the traced building. Nothing is guessed.";
-
-export type ScaleBasis = { locked?: boolean; candidates?: readonly unknown[] };
 
 /** What a locked Takeoff scale needs to be sent to the tracer: the sheet it belongs to and its size in millimetres per PDF point. */
 export type LockedScaleCalibration = { sheet: number; locked: boolean; metresPerUnit: number; coordinateSpace?: string };
@@ -28,7 +26,9 @@ export function lockedTraceScales(calibrations: readonly LockedScaleCalibration[
   return scales;
 }
 
-export function planTraceScaleBasis(calibrations: readonly ScaleBasis[]): { ready: boolean; message: string | null } {
-  const ready = calibrations.some((calibration) => calibration.locked === true || (calibration.candidates?.length ?? 0) > 0);
-  return { ready, message: ready ? null : SCALE_NEEDED_MESSAGE };
+/** The status line under the model controls when there is no model. Locking the scale is only advice when the tracer said it needs one. */
+export function noModelStatusLine(traceError: string | null): string {
+  return traceError === SCALE_NEEDED_MESSAGE
+    ? "No automatic 3D plan model is available yet."
+    : "No automatic 3D plan model is available yet. The reason is shown below; the 2D source lines remain available.";
 }

@@ -1,6 +1,6 @@
 import { z } from "zod";
 import type { PlanBinary } from "./documentContract.ts";
-import type { LockedTraceScale } from "./planTraceGate.ts";
+import { SCALE_NEEDED_MESSAGE, type LockedTraceScale } from "./planTraceGate.ts";
 import { parseSourceBuilding, type SourceBuilding } from "./sourceBuilding.ts";
 import { parsePresentationModel, type PresentationModel } from "./sourceModel.ts";
 
@@ -18,6 +18,18 @@ const resultSchema = z
       .strict(),
     scene: z.unknown(),
   })
+  .strict();
+
+/** The tracer found no page with a scale. An expected state: the person is told to lock a scale in Takeoff. */
+export class PlanTraceNeedsScale extends Error {
+  constructor() {
+    super(SCALE_NEEDED_MESSAGE);
+    this.name = "PlanTraceNeedsScale";
+  }
+}
+
+const needsScaleSchema = z
+  .object({ schema: z.literal("xray.plan-trace-needs-scale/v1"), message: z.string().max(500) })
   .strict();
 
 export type PlanTraceSelection = z.infer<typeof resultSchema>["selection"];
@@ -161,6 +173,7 @@ export async function generatePlanTrace(
         : "Automatic plan tracing failed; no example model was substituted.",
     );
   }
+  if (needsScaleSchema.safeParse(raw).success) throw new PlanTraceNeedsScale();
   const output = resultSchema.parse(raw);
   const scene = parseSourceBuilding(output.scene);
   if (

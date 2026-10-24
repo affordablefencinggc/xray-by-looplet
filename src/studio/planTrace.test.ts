@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import type { PlanBinary } from "./documentContract.ts";
 import { parseSourceBuilding } from "./sourceBuilding.ts";
-import { generatePlanTrace, sourceBuildingToPresentationModel } from "./planTrace.ts";
+import { generatePlanTrace, PlanTraceNeedsScale, sourceBuildingToPresentationModel } from "./planTrace.ts";
+import { SCALE_NEEDED_MESSAGE } from "./planTraceGate.ts";
 import { createHash } from "node:crypto";
 
 const bytes = new TextEncoder().encode("%PDF-plan-trace-test");
@@ -154,4 +155,19 @@ test("sends the scale locked in Takeoff with the request, and nothing when none 
     return Response.json(response());
   });
   assert.equal("scales" in sent, false);
+});
+
+test("a needs-scale answer is an ordinary state, not a failure, and carries the guidance", async () => {
+  await assert.rejects(
+    generatePlanTrace(source, null, undefined, async () =>
+      Response.json({ schema: "xray.plan-trace-needs-scale/v1", message: "No page has a verified drawing scale." }),
+    ),
+    (error: unknown) =>
+      error instanceof PlanTraceNeedsScale && error.message === SCALE_NEEDED_MESSAGE,
+  );
+  // A real refusal is still an error with its own words.
+  await assert.rejects(
+    generatePlanTrace(source, null, undefined, async () => Response.json({ error: "Plan tracing failed." }, { status: 422 })),
+    (error: unknown) => !(error instanceof PlanTraceNeedsScale) && /Plan tracing failed/.test(String((error as Error).message)),
+  );
 });
