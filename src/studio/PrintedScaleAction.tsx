@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { saveScaleRecovery } from "./scaleRecovery.ts";
 import { useStudio } from './store';
 import { activePlanForCurrentProject } from './activePlanScope';
 import { reviewedPrintedScale } from './printedScale';
@@ -28,8 +29,7 @@ export function PrintedScaleAction() {
       if (!current || current.documentId !== sourceIdentity.documentId || current.sha256 !== sourceIdentity.sha256) {
         throw Error('The project or original PDF drawing changed. Its scale was not applied.');
       }
-      const key = `xray:scale-recovery:${state.job.id}:${state.job.revision}:${state.sheet}`;
-      localStorage.setItem(key, JSON.stringify({ projectId: state.job.id, revision: state.job.revision, sha256: sourceIdentity.sha256, calibration: state.currentCalibration }));
+      const key = saveScaleRecovery(localStorage, state.sheet, { projectId: state.job.id, revision: state.job.revision, sha256: sourceIdentity.sha256, calibration: state.currentCalibration });
       state.applyPrintedSheetScale(reviewed?.denominator ?? Number(ratio), reviewed?.evidence ?? `User selected printed PDF scale 1:${ratio} on sheet ${state.sheet + 1}; original PDF page size assumed.`, state.job.revision, key);
       const failure = useStudio.getState().calibrationError;
       setError(failure || '');
