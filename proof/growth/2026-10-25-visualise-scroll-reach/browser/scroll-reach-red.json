@@ -1,0 +1,39 @@
+{
+  "schema": "xray.visualise.scroll-reach/v1",
+  "baseUrl": "http://127.0.0.1:8080/",
+  "mode": "red",
+  "startedAt": "2026-10-24T20:36:11.097Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "cfece74bc7761317deeea45e820e438ce19c1942",
+    "changes": "M src/studio/LiveWireframeViewer.tsx\n M src/studio/liveWireframe.css"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "checks": [
+        {
+          "id": "whole-canvas-reachable-above-the-footer",
+          "pass": false,
+          "canvasH": 480,
+          "canvasTopBefore": 506,
+          "canvasBottomBefore": 986,
+          "canvasBottomAfterScroll": 933,
+          "canvasTopAfterScroll": 453,
+          "footerEdge": 755,
+          "scrollers": 1
+        }
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "file": "runs-red/desktop-1280x800/01-canvas-scrolled-into-reach.png",
+      "label": "Visualise 3D viewer scrolled to its end: the whole canvas sits above the footer bars",
+      "bytes": 89906,
+      "sha256": "66ab840495762c6738748c571a821a24881caae52ed71aacc8a4cda78e14eedf"
+    }
+  ],
+  "finishedAt": "2026-10-24T20:36:20.359Z"
+}
