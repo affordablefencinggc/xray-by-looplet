@@ -1,0 +1,127 @@
+{
+  "schema": "xray.r05.show-on-plan/v1",
+  "baseUrl": "http://127.0.0.1:8083/",
+  "mode": "green",
+  "startedAt": "2026-10-24T22:09:34.425Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "f3f93ce4d02a7c2bdba100dafa53d9ec2a0c7d95",
+    "changes": "M src/studio/LiveWireframeViewer.tsx\n M src/studio/SourceModelViewer.tsx\n?? src/studio/planTraceHighlight.ts"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "checks": [
+        {
+          "id": "show-on-plan-offered-for-a-picked-object",
+          "pass": true,
+          "offered": 1
+        },
+        {
+          "id": "plan-view-opens-with-a-highlight",
+          "pass": true,
+          "x": 197,
+          "y": 147,
+          "w": 86,
+          "h": 12,
+          "note": "Showing 2822 mm wall on the plan (sheet 1). Back to the 3D model Clear",
+          "visible": true,
+          "label": "Show on the plan · sheet 1"
+        },
+        {
+          "id": "highlight-sits-on-the-traced-region",
+          "pass": true,
+          "drawn": {
+            "x": 197,
+            "y": 147,
+            "w": 86,
+            "h": 12
+          },
+          "matched": {
+            "page": 1,
+            "region": [
+              197,
+              147,
+              283,
+              159
+            ],
+            "label": "2822 mm wall"
+          },
+          "objectsKnown": 12
+        },
+        {
+          "id": "back-to-the-model-keeps-the-pick-and-assumptions",
+          "pass": true,
+          "canvas": true,
+          "assumption": true,
+          "button": true
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "checks": [
+        {
+          "id": "show-on-plan-offered-for-a-picked-object",
+          "pass": true,
+          "offered": 1
+        },
+        {
+          "id": "plan-view-opens-with-a-highlight",
+          "pass": true,
+          "x": 197,
+          "y": 147,
+          "w": 86,
+          "h": 12,
+          "note": "Showing 2822 mm wall on the plan (sheet 1). Back to the 3D model Clear",
+          "visible": true,
+          "label": "Show on the plan · sheet 1"
+        },
+        {
+          "id": "highlight-sits-on-the-traced-region",
+          "pass": true,
+          "drawn": {
+            "x": 197,
+            "y": 147,
+            "w": 86,
+            "h": 12
+          },
+          "matched": {
+            "page": 1,
+            "region": [
+              197,
+              147,
+              283,
+              159
+            ],
+            "label": "2822 mm wall"
+          },
+          "objectsKnown": 12
+        },
+        {
+          "id": "back-to-the-model-keeps-the-pick-and-assumptions",
+          "pass": true,
+          "canvas": true,
+          "assumption": true,
+          "button": true
+        }
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "file": "runs/desktop-1280x800/01-highlight-on-the-plan.png",
+      "label": "The picked wall's source region highlighted on the 2D plan",
+      "bytes": 78439,
+      "sha256": "ad1bff4bacee195dc9f6525e800afb117ada0ee5c01a1379114559a02e8f8d32"
+    },
+    {
+      "file": "runs/tablet-834x1112/01-highlight-on-the-plan.png",
+      "label": "The picked wall's source region highlighted on the 2D plan",
+      "bytes": 83727,
+      "sha256": "fde796f55ba861ad162e657cf037a81bae1e7c697990a50fd4ebd549949184e9"
+    }
+  ],
+  "finishedAt": "2026-10-24T22:10:01.548Z"
+}
