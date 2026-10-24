@@ -57,7 +57,7 @@
 
 <div class="grid">
   <div class="stat"><b>9</b>checks in one worksheet</div>
-  <div class="stat"><b>144 / 144</b>electrical unit tests passing</div>
+  <div class="stat"><b>152 / 152</b>electrical unit tests passing</div>
   <div class="stat"><b>2 screen sizes</b>run in Chrome, desktop 1280x800 and tablet 834x1112, with real pointer clicks</div>
   <div class="stat"><b>0</b>browser errors in that run</div>
 </div>
@@ -137,10 +137,20 @@
   <figcaption><b>Plain sentence, named field.</b> "Voltage drop run 3 nominal voltage: enter the value." No codes, and nothing is calculated from a missing figure.</figcaption>
 </figure>
 
+<h3>8. Importing test results from a CSV</h3>
+<figure>
+  <img src="img/d-n14-01-bad-file-refused.png" alt="A CSV with a non-numeric value and a bad date is refused with line numbers and nothing is imported">
+  <figcaption><b>A bad file is refused, with the line named.</b> Columns are circuit, test, value, unit, date, instrument id (tested by is optional). "Line 3: the value Unknown is not a plain number, so the row was not imported. Unknown is never turned into zero." "Line 4: the date 20/10/2026 is not a real date written YYYY-MM-DD." "Nothing was imported, so a partly read file cannot be mistaken for a whole one."</figcaption>
+</figure>
+<figure>
+  <img src="img/d-n14-03-handover-imported.png" alt="Handover check judging imported results, each shown with its file and line">
+  <figcaption><b>Imported results are judged exactly like typed ones, and keep where they came from.</b> The 0.5 MOhm result on C2 fails your 1 MOhm limit and is named by file and line ("Imported from synthetic-results.csv, line 3"). Units are kept as written and never converted. Importing the same file twice is refused rather than doubled. This reads a table you supply: it uses no tester-specific format, is not an instrument connection and is not a certificate.</figcaption>
+</figure>
+
 <h2>How well is it proven?</h2>
 <div class="box ok">
   <ul>
-    <li><b>Arithmetic:</b> 144 unit tests over the electrical engines pass, run on 2026-10-24. The exact test run is repeatable with <code>node --experimental-strip-types --test src/studio/industries/electrical/*.test.ts</code>.</li>
+    <li><b>Arithmetic:</b> 152 unit tests over the electrical engines pass, run on 2026-10-24. The exact test run is repeatable with <code>node --experimental-strip-types --test src/studio/industries/electrical/*.test.ts</code>.</li>
     <li><b>On screen:</b> the worksheet journey was run in Chrome at desktop 1280x800 and tablet 834x1112 with real pointer clicks, ending PASS with 0 browser errors. The result file is <code>proof/growth/2026-10-22-electrical-worksheet/browser/electrical-worksheet.json</code>.</li>
     <li><b>Each check</b> has its own written record under <code>proof/growth/2026-10-24-n-rows-electrical/steps/</code> stating what was run, what it shows and what it does not do.</li>
   </ul>
@@ -170,7 +180,7 @@
   <tr><td>Containment lengths are typed segments</td><td>Measure the route on the plan, then check tray or conduit fill, bend radius and support spacing</td></tr>
   <tr><td>Earthing criteria are typed with a source note</td><td>Link to reviewed design criteria, and add test points and lightning protection</td></tr>
   <tr><td>Solar, battery and EV figures are typed</td><td>Equipment libraries and connection rules, so it can say what is permitted, not only what disagrees</td></tr>
-  <tr><td>Test results are typed by hand</td><td>Import results from the tester, and tie each one to the installed circuit and equipment revision</td></tr>
+  <tr><td>Test results can be imported from a plain CSV (built, see section 8), but not read from a tester's own file or instrument</td><td>Read the formats real testers produce, and tie each result to the installed circuit and equipment revision</td></tr>
   <tr><td>No controls, telecoms, security or instrumentation</td><td>PLC and I/O schedules, fibre and port records, CCTV and access device lists, and loop diagrams. These are the biggest gaps and the furthest away</td></tr>
 </table></div>
 <h3>How the testing works</h3>
