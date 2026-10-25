@@ -1,8 +1,10 @@
+// The reader-day tests below need a zone whose calendar day differs from UTC for part of the day; a test file runs in its own process, so this affects no other suite.
+process.env.TZ = "Australia/Brisbane";
 import test from "node:test";
 import assert from "node:assert/strict";
-import { emptyPriceBookLibrary, parsePriceBookLibrary, parsePriceCsv, persistPriceBooks, previewPriceRows, priceImportSchema, pricedWorksheetTotals, readPriceBooks, resolvePricedLine } from "./priceBooks.ts";
-import { buildQuoteDraft } from "./quotePdf.ts";
-import { addTypedPricedLine, buildTypedRateImport, localDate, typedRateCsv, typedRateProblem, TYPED_RATE_SUPPLIER } from "./typedRate.ts";
+import { emptyPriceBookLibrary, parsePriceBookLibrary, priceBookLibrarySchema, parsePriceCsv, persistPriceBooks, previewPriceRows, priceImportSchema, pricedWorksheetTotals, readPriceBooks, resolvePricedLine } from "./priceBooks.ts";
+import { buildQuoteDraft, issueQuote, quoteDraftPdf } from "./quotePdf.ts";
+import { addTypedPricedLine, buildTypedRateImport, isTypedRateSupplier, localDate, typedRateBookName, typedRateCsv, typedRateProblem, TYPED_RATE_SUPPLIER } from "./typedRate.ts";
 
 const ids = () => { let n = 0; return () => `00000000-0000-4000-8000-${String(++n).padStart(12, "0")}` as ReturnType<typeof crypto.randomUUID>; };
 const opts = (today = "2026-10-26") => ({ today, now: `${today}T01:00:00.000Z`, makeId: ids() });
@@ -31,12 +33,12 @@ test("22.13 m at a typed 85.00 is AUD 1881.05, by hand: 22.13 x 85 = 1881.05", a
   const result = await addTypedPricedLine(emptyPriceBookLibrary("job"), walls, opts());
   const library = parsePriceBookLibrary(JSON.stringify(result.library), "job");
   assert.equal(library.books.length, 1);
-  assert.equal(library.books[0].name, "Typed rate: Walls");
+  assert.equal(library.books[0].name, "Typed rate: Walls (m)");
   assert.equal(library.worksheet.length, 1);
   assert.equal(library.worksheet[0].quantity, "22.13");
   assert.equal(resolvePricedLine(library, library.worksheet[0]).amount, "1881.05");
   assert.deepEqual(pricedWorksheetTotals(library).map(t => [t.currency, t.amount, t.taxBasis, t.count]), [["AUD", "1881.05", "unspecified", 1]]);
-  assert.match(result.message, /Added 22\.13 m of Walls at AUD 85 = AUD 1881\.05\. The rate is marked as typed by you, not from a supplier sheet\./);
+  assert.match(result.message, /Added 22\.13 m of Walls at AUD 85 = AUD 1881\.05\. The rate is saved as your own rate, not a supplier price\./);
 });
 
 test("the same rate again adds a second line on the saved rate, not a second book", async () => {
@@ -83,11 +85,17 @@ test("a leading dollar sign is dropped, a comma or letter is refused, and a refu
     [{ description: "  " }, /Type what the line is/],
     [{ unit: "" }, /Type the unit/],
     [{ rate: "" }, /Type your rate/],
+    [{ rate: "0" }, /rate is 0, which would price this line at nothing/],
+    [{ rate: "0.00" }, /rate is 0, which would price this line at nothing/],
     [{ rate: "1,250" }, /plain number such as 85\.50/],
     [{ rate: "85 per m" }, /plain number such as 85\.50/],
     [{ rate: "-5" }, /plain number such as 85\.50/],
     [{ rate: "1.1234567" }, /plain number such as 85\.50/],
     [{ quantity: "" }, /Type the quantity/],
+    [{ quantity: "0" }, /quantity is 0, which would price nothing/],
+    [{ quantity: "0.000" }, /quantity is 0, which would price nothing/],
+    [{ description: "x".repeat(301) }, /301 characters; the most is 300/],
+    [{ unit: "u".repeat(41) }, /41 characters; the most is 40/],
     [{ quantity: "1e3" }, /plain number such as 22\.13/],
     [{ quantity: "-2" }, /plain number such as 22\.13/],
     [{ quantity: "1000000001" }, /too large/],
@@ -119,10 +127,13 @@ test("a quote made from a typed rate says who typed it, in the quote itself", as
   assert.equal(draft.lines.length, 1);
   assert.equal(draft.lines[0].amount, "1881.05");
   assert.equal(draft.lines[0].description, "Walls");
-  const provenance = JSON.stringify(draft);
-  assert.match(provenance, /Typed rate: Walls revision 1/);
-  assert.match(provenance, /Typed by you/);
-  assert.match(provenance, /effective 2026-10-26/);
+  const provenance = draft.provenance.join(" "); // the printed basis lines; the stored basis keeps the file name and hash for the record
+  assert.match(provenance, /Typed rate: Walls \(m\) revision 1/);
+  assert.match(provenance, /rate entered by the estimator, effective 2026-10-26; not from a supplier price sheet/);
+  // Nothing that only makes sense to the estimator goes to the customer: no "you", no file name, no hash.
+  assert.doesNotMatch(provenance, /Typed by you|Typed in X-Ray|SHA-256|cbc4cb86/);
+  const printed = await pdfPages(await quoteDraftPdf(draft));
+  assert.doesNotMatch(printed, /Typed by you|Typed in X-Ray|SHA-256|cbc4cb86/);
 });
 
 test("each typed line is exactly one library revision, so it saves through the same lock and revision check as every other change", async () => {
@@ -138,4 +149,113 @@ test("each typed line is exactly one library revision, so it saves through the s
   assert.equal(session.value.revision, 3);
   assert.equal(readPriceBooks(storage, "job").value.worksheet.length, 3);
   assert.equal(pricedWorksheetTotals(readPriceBooks(storage, "job").value)[0].amount, "3631.05"); // 1881.05 + 850.00 + 900.00
+});
+
+test("the same description with another unit is another book: a rate per m2 is not a newer price than a rate per m", async () => {
+  const o = opts();
+  const perM = await addTypedPricedLine(emptyPriceBookLibrary("job"), walls, o);
+  const perM2 = await addTypedPricedLine(perM.library, { ...walls, unit: "m2", rate: "120", quantity: "5" }, o);
+  assert.equal(perM2.library.books.length, 2);
+  assert.deepEqual(perM2.library.books.map(b => b.name).sort(), ["Typed rate: Walls (m)", "Typed rate: Walls (m2)"]);
+  assert.deepEqual(perM2.library.books.map(b => b.revisions.length), [1, 1]);
+  const lines = perM2.library.worksheet.map(line => resolvePricedLine(perM2.library, line));
+  assert.deepEqual(lines.map(l => l.outdated), [false, false]);
+  assert.deepEqual(lines.map(l => l.amount), ["1881.05", "600.00"]); // 22.13 x 85 and 5 x 120
+});
+
+test("case and extra spaces do not make a new rate: Walls, walls and '  walls  ' are one saved rate", async () => {
+  const o = opts();
+  const first = await addTypedPricedLine(emptyPriceBookLibrary("job"), walls, o);
+  const second = await addTypedPricedLine(first.library, { ...walls, description: "  walls  ", unit: "M", quantity: "1" }, o);
+  assert.equal(second.reusedRate, true);
+  assert.equal(second.library.books.length, 1);
+  assert.equal(second.library.books[0].revisions.length, 1);
+  assert.equal(second.library.books[0].revisions[0].rows[0].description, "Walls"); // the first spelling is the one kept
+  assert.equal(second.library.worksheet.length, 2);
+  assert.equal(resolvePricedLine(second.library, second.library.worksheet[0]).outdated, false);
+});
+
+test("a rate typed before the supplier wording changed is still found as a typed rate", async () => {
+  const o = opts();
+  const first = await addTypedPricedLine(emptyPriceBookLibrary("job"), walls, o);
+  const legacy = priceBookLibrarySchema.parse({ ...first.library, books: first.library.books.map(b => ({ ...b, revisions: b.revisions.map(r => ({ ...r, metadata: { ...r.metadata, supplier: "Typed by you" } })) })) });
+  assert.equal(isTypedRateSupplier("Typed by you"), true);
+  assert.equal(isTypedRateSupplier("Entered by the estimator"), true);
+  assert.equal(isTypedRateSupplier("A real supplier"), false);
+  const again = await addTypedPricedLine(legacy, { ...walls, quantity: "1" }, o);
+  assert.equal(again.library.books.length, 1);
+  assert.equal(again.library.books[0].revisions.length, 1);
+});
+
+test("a long description gets a book name within 120 characters, and two long descriptions that share their start do not share a book", async () => {
+  const o = opts(), start = "Wall framing, 90 mm studs at 600 mm centres, including noggings, bracing, plates and fixings to engineer details ".repeat(2);
+  const a = start + "north elevation", b = start + "south elevation";
+  assert.ok(typedRateBookName(a, "m").length <= 120);
+  assert.notEqual(typedRateBookName(a, "m"), typedRateBookName(b, "m"));
+  assert.match(typedRateBookName(a, "m"), /\.\.\. #[0-9a-f]{6} \(m\)$/);
+  const first = await addTypedPricedLine(emptyPriceBookLibrary("job"), { ...walls, description: a }, o);
+  const second = await addTypedPricedLine(first.library, { ...walls, description: b }, o);
+  assert.equal(second.library.books.length, 2);
+  // And the same long description finds its own book again.
+  const third = await addTypedPricedLine(second.library, { ...walls, description: a, quantity: "2" }, o);
+  assert.equal(third.library.books.length, 2);
+  assert.equal(third.reusedRate, true);
+});
+
+async function pdfPages(bytes: Uint8Array) {
+  const { getDocument } = await import("pdfjs-dist/legacy/build/pdf.mjs"), task = getDocument({ data: bytes }), doc = await task.promise;
+  const parts: string[] = [];
+  for (let n = 1; n <= doc.numPages; n++) parts.push((await (await doc.getPage(n)).getTextContent()).items.map(i => "str" in i ? i.str : "").join(" "));
+  await task.destroy();
+  return parts.join(" ");
+}
+const quoteDetails = { from: "Synthetic Builder", customer: "Synthetic Client", siteAddress: "", reference: "Q-1", validDays: 30, notes: "" };
+
+test("a quote with lines taxed differently never calls one group the Total, and says the groups are not added together", async () => {
+  const o = opts();
+  let library = (await addTypedPricedLine(emptyPriceBookLibrary("job"), { ...walls, description: "Framing", unit: "m", rate: "100", quantity: "2", taxBasis: "exclusive", taxPercent: "10" }, o)).library;
+  library = (await addTypedPricedLine(library, { ...walls, description: "Lining", unit: "m2", rate: "50", quantity: "4" }, o)).library;
+  const text = await pdfPages(await quoteDraftPdf(buildQuoteDraft(library, quoteDetails, null, new Date(2026, 9, 26, 9, 0))));
+  assert.match(text, /Totals by tax treatment\. These groups are not added together because the lines are taxed differently\./);
+  assert.match(text, /Subtotal \(plus tax 10%\)\s+AUD 200\.00/);
+  assert.match(text, /Tax\s+AUD 20\.00/);
+  assert.match(text, /Total with tax \(these lines\)\s+AUD 220\.00/);
+  assert.match(text, /Subtotal \(tax basis not stated\)\s+AUD 200\.00/); // 4 x 50
+  assert.doesNotMatch(text, /(^|\s)Total\s+AUD 220\.00/); // the bare word Total is not used for one group of several
+});
+
+test("a quote whose lines all have the tax basis not stated still ends in a Total", async () => {
+  const added = await addTypedPricedLine(emptyPriceBookLibrary("job"), walls, opts());
+  const text = await pdfPages(await quoteDraftPdf(buildQuoteDraft(added.library, quoteDetails, null, new Date(2026, 9, 26, 9, 0))));
+  assert.match(text, /Total \(tax basis not stated\)\s+AUD 1881\.05/);
+  assert.doesNotMatch(text, /Totals by tax treatment/);
+});
+
+test("the quote states where the quantities came from, and dates it by the reader's day", async () => {
+  const added = await addTypedPricedLine(emptyPriceBookLibrary("job"), walls, opts());
+  const when = new Date(2026, 9, 26, 0, 30); // half past midnight on the 26th, local: the UTC day is the 25th in Brisbane
+  const text = await pdfPages(await quoteDraftPdf(buildQuoteDraft(added.library, quoteDetails, null, when)));
+  assert.match(text, /Quantities were entered by the estimator and require site verification\./);
+  assert.doesNotMatch(text, /Quantities come from drawing takeoff/);
+  assert.match(text, /Prepared:\s+2026-10-26/);
+  const issued = issueQuote(added.library, quoteDetails, null, when, () => "00000000-0000-4000-8000-0000000000aa").issuedQuotes![0];
+  const issuedText = await pdfPages(await quoteDraftPdf(issued));
+  assert.match(issuedText, /Issued:\s+2026-10-26/);
+  assert.match(issuedText, /Record details \(for your files; not needed to read the quote\)/);
+  assert.ok(issuedText.indexOf("Record details") > issuedText.indexOf("Basis of this issued quote"), "the technical record comes after the quote, not in the middle of it");
+  assert.match(issuedText, /Issue ID: 00000000-0000-4000-8000-0000000000aa/);
+  assert.match(issuedText, /Issued at \(UTC\): \d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z/);
+});
+
+test("a description with no spaces is broken inside its column on the quote, not run off the page, and the customer never sees the book fingerprint", async () => {
+  const o = opts(), long = "L".repeat(300);
+  const added = await addTypedPricedLine(emptyPriceBookLibrary("job"), { ...walls, description: long }, o);
+  const draft = buildQuoteDraft(added.library, quoteDetails, null, new Date(2026, 9, 26, 9, 0));
+  const { getDocument } = await import("pdfjs-dist/legacy/build/pdf.mjs"), task = getDocument({ data: await quoteDraftPdf(draft) }), doc = await task.promise;
+  const page = await doc.getPage(1), content = await page.getTextContent(), pageWidth = page.view[2];
+  const right = Math.max(...content.items.filter(i => "str" in i && i.str.trim()).map(i => (i as { transform: number[]; width: number }).transform[4] + (i as { width: number }).width));
+  await task.destroy();
+  assert.ok(right <= pageWidth - 40, `the widest text ends at ${right.toFixed(1)} of a ${pageWidth.toFixed(1)} wide page`);
+  const text = await pdfPages(await quoteDraftPdf(draft));
+  assert.doesNotMatch(text, /#[0-9a-f]{6}/, "the internal fingerprint of a long book name is not printed");
 });
