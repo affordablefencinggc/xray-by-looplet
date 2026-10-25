@@ -1,0 +1,372 @@
+{
+  "schema": "xray.r08.trace-record/v1",
+  "baseUrl": "http://127.0.0.1:8081/",
+  "mode": "green",
+  "startedAt": "2026-10-25T21:26:46.367Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "Synthetic-Printed-Scale-Plan.pdf": {
+      "path": "proof/growth/2026-10-25-plan-trace-always-ask/fixture/Synthetic-Printed-Scale-Plan.pdf",
+      "sha256": "c895f828cb4d0c6391a61c57084ac7d06223dee3a6362f34f19782e6081c5198"
+    }
+  },
+  "source": {
+    "commit": "52dbc5136e91d6912cb5b1d8a0560103841435e9",
+    "subject": "feat(R-08): the automatic plan trace records a camera and restores it; a record of an earlier trace is refused in words",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "model": "automatic plan trace (Visualise)",
+          "steps": [
+            {
+              "id": "record-camera-is-on-while-the-plan-trace-is-on-screen",
+              "pass": true,
+              "text": "disabled false"
+            },
+            {
+              "id": "the-card-says-recorded-with-the-note",
+              "pass": true,
+              "text": "Looplet site Import 3D site Open property in map Reopen saved site No saved sites in this project Saved on this device for this project. Download a site backup to keep a separate GLB copy or import it on another device. "
+            },
+            {
+              "id": "it-is-stored-as-a-plan-trace-view-with-the-roof-off",
+              "pass": true,
+              "text": "1 key(s); scene plan-trace; roof false; plan false"
+            },
+            {
+              "id": "the-view-was-really-changed",
+              "pass": true,
+              "text": "image hash 553619581 -> 801942207; roof pressed true"
+            },
+            {
+              "id": "restore-puts-the-same-picture-back",
+              "pass": true,
+              "text": "image hash 553619581 vs recorded 553619581"
+            },
+            {
+              "id": "and-the-roof-is-hidden-again",
+              "pass": true,
+              "text": "roof pressed false"
+            },
+            {
+              "id": "after-a-reload-the-record-is-still-there",
+              "pass": true,
+              "text": "Looplet site Import 3D site Open property in map Reopen saved site No saved sites in this project Saved on this device for this project. Download a site backup to keep a separate GLB copy or import it"
+            },
+            {
+              "id": "restore-after-a-reload-puts-the-same-picture-back",
+              "pass": true,
+              "text": "image hash 553619581 vs recorded 553619581"
+            },
+            {
+              "id": "a-record-of-an-earlier-trace-is-refused-in-words",
+              "pass": true,
+              "text": "note: The saved view was taken of an earlier trace of this drawing (its page or scale has changed since), so it cannot be put back exactly. The view was not changed."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "model": "automatic plan trace (Visualise)",
+          "steps": [
+            {
+              "id": "record-camera-is-on-while-the-plan-trace-is-on-screen",
+              "pass": true,
+              "text": "disabled false"
+            },
+            {
+              "id": "the-card-says-recorded-with-the-note",
+              "pass": true,
+              "text": "Looplet site Import 3D site Open property in map Reopen saved site No saved sites in this project Saved on this device for this project. Download a site backup to keep a separate GLB copy or import it on another device. "
+            },
+            {
+              "id": "it-is-stored-as-a-plan-trace-view-with-the-roof-off",
+              "pass": true,
+              "text": "1 key(s); scene plan-trace; roof false; plan false"
+            },
+            {
+              "id": "the-view-was-really-changed",
+              "pass": true,
+              "text": "image hash 302709573 -> 220574205; roof pressed true"
+            },
+            {
+              "id": "restore-puts-the-same-picture-back",
+              "pass": true,
+              "text": "image hash 302709573 vs recorded 302709573"
+            },
+            {
+              "id": "and-the-roof-is-hidden-again",
+              "pass": true,
+              "text": "roof pressed false"
+            },
+            {
+              "id": "after-a-reload-the-record-is-still-there",
+              "pass": true,
+              "text": "Looplet site Import 3D site Open property in map Reopen saved site No saved sites in this project Saved on this device for this project. Download a site backup to keep a separate GLB copy or import it"
+            },
+            {
+              "id": "restore-after-a-reload-puts-the-same-picture-back",
+              "pass": true,
+              "text": "image hash 302709573 vs recorded 302709573"
+            },
+            {
+              "id": "a-record-of-an-earlier-trace-is-refused-in-words",
+              "pass": true,
+              "text": "note: The saved view was taken of an earlier trace of this drawing (its page or scale has changed since), so it cannot be put back exactly. The view was not changed."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "The plan trace with the roof hidden and the view orbited: the view that will be recorded",
+      "file": "runs/desktop-1280x800/01-trace-with-the-roof-hidden-and-orbited.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 103856,
+      "sha256": "27eafd44d506ccf413d6c454d493741e323b5bbe2073d1e7d394db150061b3c9"
+    },
+    {
+      "kind": "Render page: the plan trace's camera is recorded with its note",
+      "file": "runs/desktop-1280x800/02-recorded-on-the-render-page.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 92126,
+      "sha256": "da362f68abbd4f2180b404e3345dba951e0fb6e399003b51b6eddc746930bbd9"
+    },
+    {
+      "kind": "After Restore camera in Model: the recorded picture is back, roof hidden",
+      "file": "runs/desktop-1280x800/03-restored-in-model.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 101010,
+      "sha256": "05035f913bdc555ec6943759ecf67b51640e161bb9ddab1d324f941862815bd2"
+    },
+    {
+      "kind": "After a reload and Restore camera in Model: the same picture again",
+      "file": "runs/desktop-1280x800/04-restored-after-reload.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 101010,
+      "sha256": "05035f913bdc555ec6943759ecf67b51640e161bb9ddab1d324f941862815bd2"
+    },
+    {
+      "kind": "A record whose trace has changed is not applied: the viewer says so and keeps its own view",
+      "file": "runs/desktop-1280x800/05-earlier-trace-refused.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 90480,
+      "sha256": "fe51bf5d6df573dea2859fc40cb54177707cea54b0ce826cb80db5fcfdc3c7ce"
+    },
+    {
+      "kind": "The plan trace with the roof hidden and the view orbited: the view that will be recorded",
+      "file": "runs/tablet-834x1112/01-trace-with-the-roof-hidden-and-orbited.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 114709,
+      "sha256": "28ede2cebf09effeff9ed8d23b9085d6593d8fb7761d07318d0e35bbab9aec0d"
+    },
+    {
+      "kind": "Render page: the plan trace's camera is recorded with its note",
+      "file": "runs/tablet-834x1112/02-recorded-on-the-render-page.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 113890,
+      "sha256": "df35294cafbe289eefa9a3d19d590560adc5097395ecba1b02e129c1ebe50795"
+    },
+    {
+      "kind": "After Restore camera in Model: the recorded picture is back, roof hidden",
+      "file": "runs/tablet-834x1112/03-restored-in-model.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 111817,
+      "sha256": "13f1f60fa9772e6f6b688ca7f1b8b57f1a0c593b61e6ddc2ef65cf891f375143"
+    },
+    {
+      "kind": "After a reload and Restore camera in Model: the same picture again",
+      "file": "runs/tablet-834x1112/04-restored-after-reload.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 111817,
+      "sha256": "13f1f60fa9772e6f6b688ca7f1b8b57f1a0c593b61e6ddc2ef65cf891f375143"
+    },
+    {
+      "kind": "A record whose trace has changed is not applied: the viewer says so and keeps its own view",
+      "file": "runs/tablet-834x1112/05-earlier-trace-refused.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 110902,
+      "sha256": "320cb0161f1b3d8b00af1dd05d13ce666d990051cd3a1e0b5098cbb682dd1c21"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "model": "automatic plan trace (Visualise)",
+      "steps": [
+        {
+          "id": "record-camera-is-on-while-the-plan-trace-is-on-screen",
+          "pass": true,
+          "text": "disabled false"
+        },
+        {
+          "id": "the-card-says-recorded-with-the-note",
+          "pass": true,
+          "text": "Looplet site Import 3D site Open property in map Reopen saved site No saved sites in this project Saved on this device for this project. Download a site backup to keep a separate GLB copy or import it on another device. "
+        },
+        {
+          "id": "it-is-stored-as-a-plan-trace-view-with-the-roof-off",
+          "pass": true,
+          "text": "1 key(s); scene plan-trace; roof false; plan false"
+        },
+        {
+          "id": "the-view-was-really-changed",
+          "pass": true,
+          "text": "image hash 553619581 -> 801942207; roof pressed true"
+        },
+        {
+          "id": "restore-puts-the-same-picture-back",
+          "pass": true,
+          "text": "image hash 553619581 vs recorded 553619581"
+        },
+        {
+          "id": "and-the-roof-is-hidden-again",
+          "pass": true,
+          "text": "roof pressed false"
+        },
+        {
+          "id": "after-a-reload-the-record-is-still-there",
+          "pass": true,
+          "text": "Looplet site Import 3D site Open property in map Reopen saved site No saved sites in this project Saved on this device for this project. Download a site backup to keep a separate GLB copy or import it"
+        },
+        {
+          "id": "restore-after-a-reload-puts-the-same-picture-back",
+          "pass": true,
+          "text": "image hash 553619581 vs recorded 553619581"
+        },
+        {
+          "id": "a-record-of-an-earlier-trace-is-refused-in-words",
+          "pass": true,
+          "text": "note: The saved view was taken of an earlier trace of this drawing (its page or scale has changed since), so it cannot be put back exactly. The view was not changed."
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "model": "automatic plan trace (Visualise)",
+      "steps": [
+        {
+          "id": "record-camera-is-on-while-the-plan-trace-is-on-screen",
+          "pass": true,
+          "text": "disabled false"
+        },
+        {
+          "id": "the-card-says-recorded-with-the-note",
+          "pass": true,
+          "text": "Looplet site Import 3D site Open property in map Reopen saved site No saved sites in this project Saved on this device for this project. Download a site backup to keep a separate GLB copy or import it on another device. "
+        },
+        {
+          "id": "it-is-stored-as-a-plan-trace-view-with-the-roof-off",
+          "pass": true,
+          "text": "1 key(s); scene plan-trace; roof false; plan false"
+        },
+        {
+          "id": "the-view-was-really-changed",
+          "pass": true,
+          "text": "image hash 302709573 -> 220574205; roof pressed true"
+        },
+        {
+          "id": "restore-puts-the-same-picture-back",
+          "pass": true,
+          "text": "image hash 302709573 vs recorded 302709573"
+        },
+        {
+          "id": "and-the-roof-is-hidden-again",
+          "pass": true,
+          "text": "roof pressed false"
+        },
+        {
+          "id": "after-a-reload-the-record-is-still-there",
+          "pass": true,
+          "text": "Looplet site Import 3D site Open property in map Reopen saved site No saved sites in this project Saved on this device for this project. Download a site backup to keep a separate GLB copy or import it"
+        },
+        {
+          "id": "restore-after-a-reload-puts-the-same-picture-back",
+          "pass": true,
+          "text": "image hash 302709573 vs recorded 302709573"
+        },
+        {
+          "id": "a-record-of-an-earlier-trace-is-refused-in-words",
+          "pass": true,
+          "text": "note: The saved view was taken of an earlier trace of this drawing (its page or scale has changed since), so it cannot be put back exactly. The view was not changed."
+        }
+      ]
+    }
+  ],
+  "finishedAt": "2026-10-25T21:28:39.419Z"
+}

@@ -1,0 +1,117 @@
+{
+  "task": "Walk 39 item A",
+  "branch": "feature/electrical-walk39-a",
+  "recordedAt": "2026-10-25T21:31:05.711Z",
+  "commits": {
+    "h0Review": "02d445bc98612aa684ddd8d071068dedaffc8fe3",
+    "h0Code": "f03251d7e7393440f9d4185ebf40950b383b2c2d",
+    "h1Proof": "768978c370b591ec97378b55dfe17b375cf801d9",
+    "integrationMerge": "e4cb08a85bafa03f3fe720f184d1fee0d8cffb37",
+    "tipBeforeH2": "768978c370b591ec97378b55dfe17b375cf801d9"
+  },
+  "localGates": {
+    "typecheck": {
+      "command": "npx tsc --noEmit",
+      "exitCode": 0
+    },
+    "sourceSuite": {
+      "command": "node scripts/run-src-tests.mjs",
+      "tests": 4251,
+      "pass": 4250,
+      "fail": 0,
+      "skipped": 1
+    },
+    "planningSuite": {
+      "command": "node --test planning/professional-coverage/assessment.test.mjs planning/professional-coverage/audit-crosswalk.test.mjs planning/professional-coverage/audit-reference-lock.test.mjs planning/professional-coverage/evidence-paths.test.mjs planning/industry-work/coordination.test.mjs",
+      "tests": 34,
+      "pass": 34,
+      "fail": 0,
+      "skipped": 0
+    },
+    "proofExpiry": {
+      "verifiedRows": 15,
+      "current": 15,
+      "expired": 0,
+      "unpinned": 0,
+      "partialPinned": 43,
+      "partialFresh": 43,
+      "partialStale": 0
+    }
+  },
+  "browserProof": {
+    "previewType": "Built Vercel production output",
+    "host": "DANIELS",
+    "baselineSource": "02d445bc98612aa684ddd8d071068dedaffc8fe3",
+    "fixedSource": "f03251d7e7393440f9d4185ebf40950b383b2c2d",
+    "runCount": 2,
+    "viewportRuns": 4,
+    "allPassed": true,
+    "screenshots": [
+      "red-desktop.png",
+      "red-tablet.png",
+      "green-desktop-refusal.png",
+      "green-desktop-voltage-result.png",
+      "green-desktop-diagram.png",
+      "green-tablet-refusal.png",
+      "green-tablet-voltage-result.png",
+      "green-tablet-diagram.png"
+    ],
+    "noElectricalSourceChangesAfterH0": true
+  },
+  "dans1WebBuild": {
+    "host": "DANS1",
+    "runId": "da619bfc3a84",
+    "sourceCommit": "768978c370b591ec97378b55dfe17b375cf801d9",
+    "sourceSha256": "da619bfc3a849806578004bff8f50c4e3aadd5639b5030fca52f682fab5ca211",
+    "sourceFiles": 1543,
+    "runtimeSha256": "07e9dd4e4c376ba663653a59ff12c5bde0e51cc6d32232d180eaac5df5201c2c",
+    "nativeInputSha256": "0b3dfa9ca11f89be727a0a6ce781a1c73ac28e7dd65b083a2187d4e7a2624ee0",
+    "nativeInputFiles": 140,
+    "workerSha256": "f7b1a9144baf0e0c950ea02caa5c3ce29149aaad12722b898fe84ff97770aabb",
+    "completionSha256": "b84225cae07e11f15c19a5a5b0538566d78ddbb8fa6683636f8e140e561b1bc6",
+    "resultsSha256": "b85fb31468942a2a498173c150d099f390a4dde2d45b5285eeb2464c03184466",
+    "steps": [
+      {
+        "step": "dependencies",
+        "exitCode": 0,
+        "seconds": 13.3712956,
+        "priority": "High",
+        "rayonWorkers": 16,
+        "cargoJobs": 16
+      },
+      {
+        "step": "typecheck",
+        "exitCode": 0,
+        "seconds": 20.246232199999998,
+        "priority": "High",
+        "rayonWorkers": 16,
+        "cargoJobs": 16
+      },
+      {
+        "step": "focused-tests",
+        "exitCode": 0,
+        "seconds": 1.0296199,
+        "priority": "High",
+        "rayonWorkers": 16,
+        "cargoJobs": 16
+      },
+      {
+        "step": "web-build",
+        "exitCode": 0,
+        "seconds": 5.231688999999999,
+        "priority": "High",
+        "rayonWorkers": 16,
+        "cargoJobs": 16
+      }
+    ],
+    "completionComputer": "DANS1",
+    "artifacts": 24,
+    "environment": {
+      "RAYON_NUM_THREADS": "16",
+      "VITE_AUTH_ENABLED": "false"
+    },
+    "nativeBuildRun": false,
+    "remoteCompletionSha256": "4c3b67134c380407e1039bbb9b2e3be9d21ef9b59269909a92637441f16ada6e",
+    "remoteResultsSha256": "cfdb65837941081cb2480cb6c61a398acb139a691cf24bf0099088948921b1e0"
+  }
+}

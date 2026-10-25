@@ -1,0 +1,89 @@
+baseline_test_exit=1
+expected_red=true
+?? no drawings or schedules means circuit identity cannot be compared (3.37ms)
+?? matching registry, drawing and schedule is consistent but stays draft (1.5063ms)
+?? a circuit missing from the schedule is reported (0.3364ms)
+?? a circuit missing from every drawing is reported (0.2047ms)
+?? case differences are different circuits, not merged (0.2622ms)
+?? a drawing that places a circuit on another board is a mismatch (0.2729ms)
+?? duplicate registry ids and duplicate references are reported once each (0.1498ms)
+?? malformed input is rejected and the input is not mutated (0.6281ms)
+file:///C:/repos/xray-engine-codex-t2/src/studio/industries/electrical/electricalForm.test.ts:6
+  evaluateVoltageDropSection,
+  ^^^^^^^^^^^^^^^^^^^^^^^^^^
+SyntaxError: The requested module './electricalForm.ts' does not provide an export named 'evaluateVoltageDropSection'
+    at #asyncInstantiate (node:internal/modules/esm/module_job:327:21)
+    at async ModuleJob.run (node:internal/modules/esm/module_job:431:5)
+    at async node:internal/modules/esm/loader:643:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v24.19.0
+?? src\studio\industries\electrical\electricalForm.test.ts (163.1955ms)
+?? single-line SVG contains sourced source, board, way, circuit and load nodes labelled by circuit id (6.1308ms)
+?? single-line SVG escapes user text and marks missing ways and loads as unknown (0.3443ms)
+?? renaming a registry circuit updates locally owned schedules and typed mentions but preserves imported CSV mentions (1.0747ms)
+?? single-line diagram refuses more than 300 unique circuit or board rows with a plain limit (2.0825ms)
+?? stale imported mention names its CSV source after registry rename and recalculation (8.3356ms)
+?? blank circuit rename is refused without changing the registry or linked records (0.1974ms)
+?? duplicate circuit rename is refused without overwriting linked records or totals (0.7823ms)
+?? ambiguous existing circuit id rename is refused without changing registry or linked records (0.3922ms)
+?? diagram draws each circuit and load once, shows each board once, and names unlisted records (1.0701ms)
+?? long diagram labels and details are clipped inside their node and retain the full SVG title (1.7456ms)
+?? N-01 label shortening preserves labels that fit and drops a long board hint before the way identity (0.9849ms)
+?? a two-way label keeps its complete short circuit id (0.3051ms)
+?? N-01 priority labels preserve load, way and distinct id details while retaining complete titles (0.7846ms)
+?? N-01 uses SVG textLength as the last clamp when every way number must remain visible (0.567ms)
+?? tests 23
+?? suites 0
+?? pass 20
+?? fail 3
+?? cancelled 0
+?? skipped 0
+?? todo 0
+?? duration_ms 234.0758
+
+?? failing tests:
+
+test at src\studio\industries\electrical\circuitRegistry.test.ts:15:1
+?? no drawings or schedules means circuit identity cannot be compared (3.37ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + undefined
+  - false
+
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-t2/src/studio/industries/electrical/circuitRegistry.test.ts:20:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src\studio\industries\electrical\electricalForm.test.ts:1:1
+?? src\studio\industries\electrical\electricalForm.test.ts (163.1955ms)
+  'test failed'
+
+test at src\studio\industries\electrical\singleLineDiagram.test.ts:16:1
+?? single-line SVG contains sourced source, board, way, circuit and load nodes labelled by circuit id (6.1308ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /Source reference - L-01/. Input:
+
+  '<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="176" viewBox="0 0 1100 176" role="img" aria-labelledby="electrical-diagram-title electrical-diagram-desc"><title id="electrical-diagram-title">Electrical single-line view from entered records</title><desc id="electrical-diagram-desc">Each circuit and connected load is drawn once. Boards are shown once and schedule records without a circuit-list entry are identified in the notes. This draft view does not read or verify a drawing.</desc><defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#8293a5"/></marker><style>text{font-family:Arial,sans-serif}.node-shape{fill:#fff;stroke:#52677e;stroke-width:1.5}.source-shape{stroke:#227a72}.board-shape{stroke:#31577a}.way-shape{stroke:#8b6b25}.circuit-shape{stroke:#694b8a}.load-shape{stroke:#227a72}.node-label{font-size:12px;font-weight:700;fill:#18324b}.node-detail{font-size:10px;fill:#52677e}.diagram-summary{font-size:11px;font-weight:600}</style></defs><rect width="100%" height="100%" fill="#f6f8fb"/><path data-circuit-id="" d="M400,59 H420" fill="none" stroke="#8293a5" stroke-width="2"/><path data-circuit-id="L-01" d="M218,59 H230 V59 H245" fill="none" stroke="#8293a5" stroke-width="2" marker-end="url(#arrow)"/><line data-circuit-id="L-01" x1="420" y1="59" x2="435" y2="59" stroke="#8293a5" stroke-width="2" marker-end="url(#arrow)"/><line data-circuit-id="L-01" x1="635" y1="59" x2="652" y2="59" stroke="#8293a5" stroke-width="2" marker-end="url(#arrow)"/><line data-circuit-id="L-01" x1="837" y1="59" x2="872" y2="59" stroke="#8293a5" stroke-width="2" marker-end="url(#arrow)"/><g data-node-kind="board" data-board-id="DB-1" aria-label="Board DB-1. 12 ways; SYNTHETIC board schedule row 1"><title>Board DB-1. 12 ways; SYNTHETIC board schedule row 1</title><defs><clipPath id="diagram-label-board-28"><rect x="253" y="35" width="139" height="20"/></clipPath><clipPath id="diagram-detail-board-28"><rect x="253" y="58" width="139" height="18"/></clipPath></defs><rect class="node-shape board-shape" x="245" y="28" width="155" height="62" rx="8"/><text class="node-label" clip-path="url(#diagram-label-board-28)" x="255" y="52">Board DB-1</text><text class="node-detail" clip-path="url(#diagram-detail-board-28)" x="255" y="72">12 ways; SYNTHETIC boar...</text></g><g data-node-kind="source" data-circuit-id="L-01" aria-label="Source reference for circuit L-01: SYNTHETIC circuit list row 2"><title>Source reference for circuit L-01: SYNTHETIC circuit list row 2</title><defs><clipPath id="diagram-label-source-28"><rect x="28" y="35" width="182" height="20"/></clipPath><clipPath id="diagram-detail-source-28"><rect x="28" y="58" width="182" height="18"/></clipPath></defs><rect class="node-shape source-shape" x="20" y="28" width="198" height="62" rx="8"/><text class="node-label" clip-path="url(#diagram-label-source-28)" x="30" y="52">Source - L-01</text><text class="node-detail" clip-path="url(#diagram-detail-source-28)" x="30" y="72">SYNTHETIC circuit list row 2</text></g><g data-node-kind="way" data-circuit-id="L-01" aria-label="Way 3 on DB-1 - L-01. Phase not stated; SYNTHETIC way schedule row 4. Registry board DB-1."><title>Way 3 on DB-1 - L-01. Phase not stated; SYNTHETIC way schedule row 4. Registry board DB-1.</title><defs><clipPath id="diagram-label-way-28"><rect x="443" y="35" width="184" height="20"/></clipPath><clipPath id="diagram-detail-way-28"><rect x="443" y="58" width="184" height="18"/></clipPath></defs><rect class="node-shape way-shape" x="435" y="28" width="200" height="62" rx="8"/><text class="node-label" clip-path="url(#diagram-label-way-28)" x="445" y="52">Way 3 on DB-1 - L-01</text><text class="node-detail" clip-path="url(#diagram-detail-way-28)" x="445" y="72">Phase not stated; SYNTHETIC way s...</text></g><g data-node-kind="circuit" data-circuit-id="L-01" aria-label="Circuit L-01. Kitchen lighting"><title>Circuit L-01. Kitchen lighting</title><defs><clipPath id="diagram-label-circuit-28"><rect x="660" y="35" width="169" height="20"/></clipPath><clipPath id="diagram-detail-circuit-28"><rect x="660" y="58" width="169" height="18"/></clipPath></defs><rect class="node-shape circuit-shape" x="652" y="28" width="185" height="62" rx="8"/><text class="node-label" clip-path="url(#diagram-label-circuit-28)" x="662" y="52">Circuit L-01</text><text class="node-detail" clip-path="url(#diagram-detail-circuit-28)" x="662" y="72">Kitchen lighting</text></g><g data-node-kind="load" data-circuit-id="L-01" aria-label="Load for circuit L-01: 1.25 kW on DB-1; phase not stated; source SYNTHETIC load schedule row 3."><title>Load for circuit L-01: 1.25 kW on DB-1; phase not stated; source SYNTHETIC load schedule row 3.</title><defs><clipPath id="diagram-label-load-28"><rect x="880" y="35" width="204" height="20"/></clipPath><clipPath id="diagram-detail-load-28"><rect x="880" y="58" width="204" height="18"/></clipPath></defs><rect class="node-shape load-shape" x="872" y="28" width="220" height="62" rx="8"/><text class="node-label" clip-path="url(#diagram-label-load-28)" x="882" y="52">1.25 kW on DB-1 - L-01</text><text class="node-detail" clip-path="url(#diagram-detail-load-28)" x="882" y="72">Phase not stated; SYNTHETIC load sche...</text></g><text class="diagram-summary" x="20" y="148" font-size="11" fill="#18324b"><title>Diagram load total 1.25 kW; load schedule total 1.25 kW. Totals match.</title>Diagram load total 1.25 kW; load schedule total 1.25 kW. Totals match.</text></svg>'
+
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-t2/src/studio/industries/electrical/singleLineDiagram.test.ts:28:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="176" viewBox="0 0 1100 176" role="img" aria-labelledby="electrical-diagram-title electrical-diagram-desc"><title id="electrical-diagram-title">Electrical single-line view from entered records</title><desc id="electrical-diagram-desc">Each circuit and connected load is drawn once. Boards are shown once and schedule records without a circuit-list entry are identified in the notes. This draft view does not read or verify a drawing.</desc><defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#8293a5"/></marker><style>text{font-family:Arial,sans-serif}.node-shape{fill:#fff;stroke:#52677e;stroke-width:1.5}.source-shape{stroke:#227a72}.board-shape{stroke:#31577a}.way-shape{stroke:#8b6b25}.circuit-shape{stroke:#694b8a}.load-shape{stroke:#227a72}.node-label{font-size:12px;font-weight:700;fill:#18324b}.node-detail{font-size:10px;fill:#52677e}.diagram-summary{font-size:11px;font-weight:600}</style></defs><rect width="100%" height="100%" fill="#f6f8fb"/><path data-circuit-id="" d="M400,59 H420" fill="none" stroke="#8293a5" stroke-width="2"/><path data-circuit-id="L-01" d="M218,59 H230 V59 H245" fill="none" stroke="#8293a5" stroke-width="2" marker-end="url(#arrow)"/><line data-circuit-id="L-01" x1="420" y1="59" x2="435" y2="59" stroke="#8293a5" stroke-width="2" marker-end="url(#arrow)"/><line data-circuit-id="L-01" x1="635" y1="59" x2="652" y2="59" stroke="#8293a5" stroke-width="2" marker-end="url(#arrow)"/><line data-circuit-id="L-01" x1="837" y1="59" x2="872" y2="59" stroke="#8293a5" stroke-width="2" marker-end="url(#arrow)"/><g data-node-kind="board" data-board-id="DB-1" aria-label="Board DB-1. 12 ways; SYNTHETIC board schedule row 1"><title>Board DB-1. 12 ways; SYNTHETIC board schedule row 1</title><defs><clipPath id="diagram-label-board-28"><rect x="253" y="35" width="139" height="20"/></clipPath><clipPath id="diagram-detail-board-28"><rect x="253" y="58" width="139" height="18"/></clipPath></defs><rect class="node-shape board-shape" x="245" y="28" width="155" height="62" rx="8"/><text class="node-label" clip-path="url(#diagram-label-board-28)" x="255" y="52">Board DB-1</text><text class="node-detail" clip-path="url(#diagram-detail-board-28)" x="255" y="72">12 ways; SYNTHETIC boar...</text></g><g data-node-kind="source" data-circuit-id="L-01" aria-label="Source reference for circuit L-01: SYNTHETIC circuit list row 2"><title>Source reference for circuit L-01: SYNTHETIC circuit list row 2</title><defs><clipPath id="diagram-label-source-28"><rect x="28" y="35" width="182" height="20"/></clipPath><clipPath id="diagram-detail-source-28"><rect x="28" y="58" width="182" height="18"/></clipPath></defs><rect class="node-shape source-shape" x="20" y="28" width="198" height="62" rx="8"/><text class="node-label" clip-path="url(#diagram-label-source-28)" x="30" y="52">Source - L-01</text><text class="node-detail" clip-path="url(#diagram-detail-source-28)" x="30" y="72">SYNTHETIC circuit list row 2</text></g><g data-node-kind="way" data-circuit-id="L-01" aria-label="Way 3 on DB-1 - L-01. Phase not stated; SYNTHETIC way schedule row 4. Registry board DB-1."><title>Way 3 on DB-1 - L-01. Phase not stated; SYNTHETIC way schedule row 4. Registry board DB-1.</title><defs><clipPath id="diagram-label-way-28"><rect x="443" y="35" width="184" height="20"/></clipPath><clipPath id="diagram-detail-way-28"><rect x="443" y="58" width="184" height="18"/></clipPath></defs><rect class="node-shape way-shape" x="435" y="28" width="200" height="62" rx="8"/><text class="node-label" clip-path="url(#diagram-label-way-28)" x="445" y="52">Way 3 on DB-1 - L-01</text><text class="node-detail" clip-path="url(#diagram-detail-way-28)" x="445" y="72">Phase not stated; SYNTHETIC way s...</text></g><g data-node-kind="circuit" data-circuit-id="L-01" aria-label="Circuit L-01. Kitchen lighting"><title>Circuit L-01. Kitchen lighting</title><defs><clipPath id="diagram-label-circuit-28"><rect x="660" y="35" width="169" height="20"/></clipPath><clipPath id="diagram-detail-circuit-28"><rect x="660" y="58" width="169" height="18"/></clipPath></defs><rect class="node-shape circuit-shape" x="652" y="28" width="185" height="62" rx="8"/><text class="node-label" clip-path="url(#diagram-label-circuit-28)" x="662" y="52">Circuit L-01</text><text class="node-detail" clip-path="url(#diagram-detail-circuit-28)" x="662" y="72">Kitchen lighting</text></g><g data-node-kind="load" data-circuit-id="L-01" aria-label="Load for circuit L-01: 1.25 kW on DB-1; phase not stated; source SYNTHETIC load schedule row 3."><title>Load for circuit L-01: 1.25 kW on DB-1; phase not stated; source SYNTHETIC load schedule row 3.</title><defs><clipPath id="diagram-label-load-28"><rect x="880" y="35" width="204" height="20"/></clipPath><clipPath id="diagram-detail-load-28"><rect x="880" y="58" width="204" height="18"/></clipPath></defs><rect class="node-shape load-shape" x="872" y="28" width="220" height="62" rx="8"/><text class="node-label" clip-path="url(#diagram-label-load-28)" x="882" y="52">1.25 kW on DB-1 - L-01</text><text class="node-detail" clip-path="url(#diagram-detail-load-28)" x="882" y="72">Phase not stated; SYNTHETIC load sche...</text></g><text class="diagram-summary" x="20" y="148" font-size="11" fill="#18324b"><title>Diagram load total 1.25 kW; load schedule total 1.25 kW. Totals match.</title>Diagram load total 1.25 kW; load schedule total 1.25 kW. Totals match.</text></svg>',
+    expected: /Source reference - L-01/,
+    operator: 'match',
+    diff: 'simple'
+  }

@@ -1,0 +1,64 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { MAX_RECORDED_FAR, TRACE_RESTORE_STALE, isTraceSceneId, traceRestoreAction, traceSceneDigest, traceSceneId, traceViewInput } from "./traceRecord.ts";
+import { assertValidModelViewInput } from "./modelViewSnapshot.ts";
+import type { ModelViewSnapshot } from "./modelViewSnapshot.ts";
+
+const read = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8");
+const SHA = "b".repeat(64);
+const binding = { projectId: "job-1", documentId: "doc-1", sourceSha256: SHA };
+const camera = { position: [10, 20, 30] as const, target: [1, 2, 3] as const, up: [0, 1, 0] as const, zoom: 1, near: 0.001, far: 1e14, projectionMatrix: Array.from({ length: 16 }, (_, i) => (i % 5 === 0 ? 1 : 0)) };
+const input = (extra: Partial<Parameters<typeof traceViewInput>[0]> = {}) => traceViewInput({ binding, mode: "plan-trace", sceneSha256: "c".repeat(64), wireframe: true, roofVisible: false, plan: false, selection: null, camera, ...extra });
+const pending = (extra: Partial<ModelViewSnapshot> = {}) => ({ schema: "xray.model-view/v3", ...input(), capturedAt: new Date(0).toISOString(), annotation: "", ...extra }) as unknown as ModelViewSnapshot;
+
+test("the trace's view is a view the record store accepts, even though the viewer's far plane is 1e14", () => {
+  const value = input();
+  assert.equal(value.camera.far, MAX_RECORDED_FAR);
+  assert.doesNotThrow(() => assertValidModelViewInput(value as never));
+  assert.equal(value.sceneId, "plan-trace");
+  assert.equal(value.view.roof, false);
+  assert.equal(input({ mode: "framing" }).sceneId, "trace-framing");
+  assert.equal(input({ plan: true }).view.plan, true);
+  assert.equal(isTraceSceneId("plan-trace") && isTraceSceneId("trace-framing"), true);
+  assert.equal(isTraceSceneId("ruffles") || isTraceSceneId("designed"), false);
+  assert.equal(traceSceneId("plan-trace"), "plan-trace");
+});
+
+test("the same trace gives the same digest; another page, framing state or mode gives another", async () => {
+  const a = await traceSceneDigest(SHA, "6:0:trace", "plan-trace");
+  assert.match(a, /^[a-f0-9]{64}$/);
+  assert.equal(a, await traceSceneDigest(SHA, "6:0:trace", "plan-trace"));
+  assert.notEqual(a, await traceSceneDigest(SHA, "7:0:trace", "plan-trace"), "another page");
+  assert.notEqual(a, await traceSceneDigest(SHA, "6:568:framed", "plan-trace"), "framing done");
+  assert.notEqual(a, await traceSceneDigest(SHA, "6:0:trace", "framing"), "another mode");
+  assert.notEqual(a, await traceSceneDigest("d".repeat(64), "6:0:trace", "plan-trace"), "another drawing");
+});
+
+test("a restore request means: ignore, wait, stale or apply, for the trace viewer", () => {
+  const digest = "c".repeat(64);
+  assert.equal(traceRestoreAction(null, binding, "plan-trace", digest), "ignore", "nothing pending");
+  assert.equal(traceRestoreAction(pending(), undefined, "plan-trace", digest), "ignore", "a viewer that is not the plan trace");
+  assert.equal(traceRestoreAction(pending({ sceneId: "ruffles-reconstruction" }), binding, "plan-trace", digest), "ignore", "another kind of model");
+  assert.equal(traceRestoreAction(pending({ projectId: "job-2" }), binding, "plan-trace", digest), "ignore", "another project");
+  assert.equal(traceRestoreAction(pending({ documentId: "doc-2" }), binding, "plan-trace", digest), "ignore", "another drawing");
+  assert.equal(traceRestoreAction(pending({ sourceSha256: "e".repeat(64) }), binding, "plan-trace", digest), "ignore", "another source");
+  assert.equal(traceRestoreAction(pending(), binding, "plan-trace", null), "wait", "the digest is not ready");
+  assert.equal(traceRestoreAction(pending(), binding, "framing", digest), "wait", "the plain trace was recorded, the framed one is showing");
+  assert.equal(traceRestoreAction(pending(), binding, "plan-trace", digest), "apply");
+  assert.equal(traceRestoreAction(pending(), binding, "plan-trace", "f".repeat(64)), "stale", "the trace has changed since");
+  assert.match(TRACE_RESTORE_STALE, /earlier trace of this drawing/);
+});
+
+test("the trace viewer publishes its camera and applies a saved view; the Model viewer sends the restore to it; the record page no longer calls the trace unrecordable", () => {
+  const viewer = read("./SourceModelViewer.tsx");
+  assert.match(viewer, /publishModelView\(traceViewInput\(\{/);
+  assert.match(viewer, /roofVisible: !hiddenKindsRef\.current\.has\("roof"\)/);
+  assert.match(viewer, /controlsRef\.current\.restoreCamera\(pending\.camera\);\s+clearViewRestore\(\);/);
+  assert.match(viewer, /if \(action === "stale"\) \{ clearViewRestore\(\); setRestoreNote\(TRACE_RESTORE_STALE\); return; \}/);
+  assert.doesNotMatch(viewer, /camera\.far = c\.far/, "a restore leaves the viewer's own near and far alone");
+  assert.match(read("./LiveWireframeViewer.tsx"), /recordBinding=\{\{ projectId: jobId, documentId: source\.documentId, sourceSha256: source\.sha256 \}\}/);
+  assert.match(read("./SourceBuildingViewer.tsx"), /isTraceSceneId\(pending\.sceneId\) \? "live" : "catalog"/);
+  const store = read("./modelViewSnapshot.ts");
+  assert.doesNotMatch(store, /automatic plan trace and of the source-linked/);
+});

@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import type { IndustryDraftPanelProps } from "../draftPanel";
 import { ELECTRICAL_SCOPE_RULE } from "./electricalPolicy.ts";
 import { electricalCircuitRenameError, renameElectricalCircuit } from "./electricalCircuitRename.ts";
@@ -34,12 +34,72 @@ import {
   createEmptyElectricalLoad,
   createEmptyElectricalVoltageRun,
   evaluateElectricalForm,
+  evaluateVoltageDropSection,
   type ElectricalForm,
+  type ElectricalFormResult,
 } from "./electricalForm.ts";
 
 type OperandForm = { value: string; sourceReference: string };
 const CIRCUIT_PHASE_OPTIONS = ["not stated", "L1", "L2", "L3", "3-phase"] as const;
 const WAY_PHASE_OPTIONS = ["not stated", "L1", "L2", "L3"] as const;
+
+function emptyElectricalFormResult(): ElectricalFormResult {
+  return {
+    voltageDrop: null,
+    loadSchedule: null,
+    boardSchedule: null,
+    lighting: null,
+    protection: null,
+    earthing: null,
+    testHandover: null,
+    energySystem: null,
+    containment: null,
+    circuitBoardJoin: null,
+    circuitIdentity: null,
+    singleLineDiagram: null,
+  };
+}
+
+function hasOtherElectricalResults(result: ElectricalFormResult | null): boolean {
+  return Boolean(result && (
+    result.loadSchedule || result.boardSchedule || result.lighting || result.protection || result.earthing ||
+    result.testHandover || result.energySystem || result.containment || result.circuitBoardJoin ||
+    result.circuitIdentity || result.singleLineDiagram
+  ));
+}
+
+function voltageRunHasInput(run: ElectricalForm["voltageRuns"][number]): boolean {
+  return [
+    run.circuitId,
+    run.nominalVoltageV.value, run.nominalVoltageV.sourceReference,
+    run.loadCurrentA.value, run.loadCurrentA.sourceReference,
+    run.routeLengthM.value, run.routeLengthM.sourceReference,
+    run.cableMvPerAmpM.value, run.cableMvPerAmpM.sourceReference,
+    run.maxDropPercent.value, run.maxDropPercent.sourceReference,
+  ].some((entry) => entry.trim() !== "");
+}
+
+function voltageRunSourceReference(run: ElectricalForm["voltageRuns"][number]): string {
+  const references = [
+    run.nominalVoltageV.sourceReference,
+    run.loadCurrentA.sourceReference,
+    run.routeLengthM.sourceReference,
+    run.cableMvPerAmpM.sourceReference,
+    run.maxDropPercent.sourceReference,
+  ];
+  return references.every((reference) => reference === references[0]) ? references[0] : "";
+}
+
+function withVoltageRunSourceReference(run: ElectricalForm["voltageRuns"][number], sourceReference: string) {
+  return {
+    ...run,
+    nominalVoltageV: { ...run.nominalVoltageV, sourceReference },
+    loadCurrentA: { ...run.loadCurrentA, sourceReference },
+    routeLengthM: { ...run.routeLengthM, sourceReference },
+    cableMvPerAmpM: { ...run.cableMvPerAmpM, sourceReference },
+    maxDropPercent: { ...run.maxDropPercent, sourceReference },
+  };
+}
 
 export function ElectricalDraftPanel({ value, onChange, disabled }: IndustryDraftPanelProps<ElectricalForm>) {
   const prefix = useId();
@@ -48,19 +108,49 @@ export function ElectricalDraftPanel({ value, onChange, disabled }: IndustryDraf
   const [circuitRenameMessage, setCircuitRenameMessage] = useState<{ index: number; message: string } | null>(null);
   const circuitRenameErrorRef = useRef<HTMLParagraphElement | null>(null);
   const calculationNoticeRef = useRef<HTMLParagraphElement | null>(null);
+  const voltageDropNoticeRef = useRef<HTMLParagraphElement | null>(null);
   const [calculationNotice, setCalculationNotice] = useState<string | null>(null);
+  const [voltageDropNotice, setVoltageDropNotice] = useState<string | null>(null);
+  const [lastCompleteResult, setLastCompleteResult] = useState<ElectricalFormResult | null>(() => value.calculated ? evaluateElectricalForm(value).result : null);
+  const [otherSectionsArePrevious, setOtherSectionsArePrevious] = useState(false);
+  const evaluation = useMemo(() => value.calculated ? evaluateElectricalForm(value) : null, [value]);
+  const resultToShow = evaluation?.result ?? lastCompleteResult;
   useEffect(() => { if (circuitRenameMessage) circuitRenameErrorRef.current?.scrollIntoView({ block: "center", behavior: "auto" }); }, [circuitRenameMessage]);
   useEffect(() => {
     if (!calculationNotice) return;
     calculationNoticeRef.current?.scrollIntoView({ block: "center", behavior: "auto" });
     calculationNoticeRef.current?.focus({ preventScroll: true });
   }, [calculationNotice]);
+  useEffect(() => {
+    if (!voltageDropNotice) return;
+    voltageDropNoticeRef.current?.scrollIntoView({ block: "center", behavior: "auto" });
+    voltageDropNoticeRef.current?.focus({ preventScroll: true });
+  }, [voltageDropNotice]);
+  useEffect(() => {
+    if (!evaluation?.result) return;
+    setLastCompleteResult(evaluation.result);
+    setOtherSectionsArePrevious(false);
+  }, [evaluation?.result]);
   const updateCircuitRenameDraft = (draft: { index: number; value: string } | null) => {
     circuitRenameDraftRef.current = draft;
     setCircuitRenameDraft(draft);
   };
-  // Any edit clears the calculated flag, so a result never stays on screen after its inputs change.
-  const change = (next: ElectricalForm) => { setCalculationNotice(null); onChange({ ...next, calculated: false }); };
+  const change = (next: ElectricalForm) => {
+    setCalculationNotice(null);
+    setVoltageDropNotice(null);
+    setLastCompleteResult(null);
+    setOtherSectionsArePrevious(false);
+    onChange({ ...next, calculated: false });
+  };
+  const changeVoltage = (next: ElectricalForm) => {
+    const current = value.calculated ? evaluateElectricalForm(value).result : null;
+    const snapshot = current ?? lastCompleteResult;
+    setCalculationNotice(null);
+    setVoltageDropNotice(null);
+    setLastCompleteResult(snapshot && hasOtherElectricalResults(snapshot) ? { ...snapshot, voltageDrop: null } : null);
+    setOtherSectionsArePrevious(hasOtherElectricalResults(snapshot));
+    onChange({ ...next, calculated: false });
+  };
   const resolveCircuitRename = (form: ElectricalForm, index: number, nextId: string) => {
     const previousId = form.identityCircuits[index]?.circuitId ?? "";
     const error = electricalCircuitRenameError(form, index, previousId, nextId);
@@ -71,9 +161,10 @@ export function ElectricalDraftPanel({ value, onChange, disabled }: IndustryDraf
       return form;
     }
     setCircuitRenameMessage(null);
+    setLastCompleteResult(null);
+    setOtherSectionsArePrevious(false);
     return renameElectricalCircuit(form, index, previousId, nextId);
   };
-  const evaluation = value.calculated ? evaluateElectricalForm(value) : null;
 
   const operandFields = (id: string, label: string, operand: OperandForm, set: (next: OperandForm) => void) => (
     <div className="industry-fields" key={id}>
@@ -87,6 +178,22 @@ export function ElectricalDraftPanel({ value, onChange, disabled }: IndustryDraf
   const selectField = <Option extends string,>(id: string, label: string, current: Option, options: readonly Option[], set: (next: Option) => void) => (
     <label htmlFor={`${prefix}-${id}`} key={id}>{label}<select id={`${prefix}-${id}`} value={current} onChange={event => set(event.target.value as Option)}>{options.map(option => <option key={option} value={option}>{option}</option>)}</select></label>
   );
+
+  const calculateVoltageDrop = () => {
+    const calculated = evaluateVoltageDropSection(value.voltageRuns);
+    const current = value.calculated ? evaluateElectricalForm(value).result : null;
+    const snapshot = current ?? lastCompleteResult;
+    if (!calculated.result) {
+      setLastCompleteResult(snapshot && hasOtherElectricalResults(snapshot) ? { ...snapshot, voltageDrop: null } : null);
+      setOtherSectionsArePrevious(Boolean(hasOtherElectricalResults(snapshot) && (!current || otherSectionsArePrevious)));
+      setVoltageDropNotice(calculated.error);
+      return;
+    }
+    setLastCompleteResult({ ...(snapshot ?? emptyElectricalFormResult()), voltageDrop: calculated.result });
+    setOtherSectionsArePrevious(Boolean(hasOtherElectricalResults(snapshot) && (!current || otherSectionsArePrevious)));
+    setVoltageDropNotice(null);
+    setCalculationNotice(null);
+  };
 
   return <form className="industry-form" data-electrical-worksheet="true" onSubmit={event => {
     event.preventDefault();
@@ -105,7 +212,22 @@ export function ElectricalDraftPanel({ value, onChange, disabled }: IndustryDraf
     }
     const submitted = pendingRename ? resolveCircuitRename(value, pendingRename.index, pendingRename.value) : value;
     setCalculationNotice(null);
-    onChange({ ...submitted, calculated: true });
+    const next = { ...submitted, calculated: true };
+    const fullCalculation = evaluateElectricalForm(next);
+    if (fullCalculation.result) {
+      setLastCompleteResult(fullCalculation.result);
+      setOtherSectionsArePrevious(false);
+      setVoltageDropNotice(null);
+    } else if (next.voltageRuns.some(voltageRunHasInput)) {
+      const voltageCalculation = evaluateVoltageDropSection(next.voltageRuns);
+      if (!voltageCalculation.result && voltageCalculation.error.startsWith("Enter ")) {
+        setVoltageDropNotice(voltageCalculation.error);
+        const snapshot = lastCompleteResult;
+        setLastCompleteResult(snapshot && hasOtherElectricalResults(snapshot) ? { ...snapshot, voltageDrop: null } : null);
+        setOtherSectionsArePrevious(hasOtherElectricalResults(snapshot));
+      }
+    }
+    onChange(next);
   }}>
     <p className="industry-note">Electrical draft. Enter each value with the reference it came from. Nothing here selects a cable, sizes protection or certifies a design.</p>
     <p className="industry-note">{ELECTRICAL_SCOPE_RULE}</p>
@@ -116,15 +238,19 @@ export function ElectricalDraftPanel({ value, onChange, disabled }: IndustryDraf
       <p className="industry-note">Give the cable figure from its data sheet and the drop you allow. The result says whether the drop is inside the limit you entered. It does not say the cable is suitable.</p>
       {value.voltageRuns.map((run, index) => <fieldset key={index}>
         <legend>Run {index + 1}</legend>
-        {textField(`vd-${index}-circuit`, "Circuit", run.circuitId, next => change({ ...value, voltageRuns: value.voltageRuns.map((entry, i) => i === index ? { ...entry, circuitId: next } : entry) }))}
-        {operandFields(`vd-${index}-voltage`, "Nominal voltage (V)", run.nominalVoltageV, next => change({ ...value, voltageRuns: value.voltageRuns.map((entry, i) => i === index ? { ...entry, nominalVoltageV: next } : entry) }))}
-        {operandFields(`vd-${index}-current`, "Load current (A)", run.loadCurrentA, next => change({ ...value, voltageRuns: value.voltageRuns.map((entry, i) => i === index ? { ...entry, loadCurrentA: next } : entry) }))}
-        {operandFields(`vd-${index}-length`, "Route length (m)", run.routeLengthM, next => change({ ...value, voltageRuns: value.voltageRuns.map((entry, i) => i === index ? { ...entry, routeLengthM: next } : entry) }))}
-        {operandFields(`vd-${index}-mv`, "Cable drop (mV per amp per metre)", run.cableMvPerAmpM, next => change({ ...value, voltageRuns: value.voltageRuns.map((entry, i) => i === index ? { ...entry, cableMvPerAmpM: next } : entry) }))}
-        {operandFields(`vd-${index}-max`, "Allowed drop (% of nominal)", run.maxDropPercent, next => change({ ...value, voltageRuns: value.voltageRuns.map((entry, i) => i === index ? { ...entry, maxDropPercent: next } : entry) }))}
-        <button type="button" onClick={() => change({ ...value, voltageRuns: value.voltageRuns.filter((_, i) => i !== index) })}>Remove run {index + 1}</button>
+        <p className="industry-note">Use one source below to fill all five references, then edit an individual reference only when its source differs.</p>
+        {textField("vd-" + index + "-shared-source", "Source for the figures on this run", voltageRunSourceReference(run), sourceReference => changeVoltage({ ...value, voltageRuns: value.voltageRuns.map((entry, i) => i === index ? withVoltageRunSourceReference(entry, sourceReference) : entry) }))}
+        {textField("vd-" + index + "-circuit", "Circuit", run.circuitId, next => changeVoltage({ ...value, voltageRuns: value.voltageRuns.map((entry, i) => i === index ? { ...entry, circuitId: next } : entry) }))}
+        {operandFields("vd-" + index + "-voltage", "Nominal voltage (V)", run.nominalVoltageV, next => changeVoltage({ ...value, voltageRuns: value.voltageRuns.map((entry, i) => i === index ? { ...entry, nominalVoltageV: next } : entry) }))}
+        {operandFields("vd-" + index + "-current", "Load current (A)", run.loadCurrentA, next => changeVoltage({ ...value, voltageRuns: value.voltageRuns.map((entry, i) => i === index ? { ...entry, loadCurrentA: next } : entry) }))}
+        {operandFields("vd-" + index + "-length", "Route length (m)", run.routeLengthM, next => changeVoltage({ ...value, voltageRuns: value.voltageRuns.map((entry, i) => i === index ? { ...entry, routeLengthM: next } : entry) }))}
+        {operandFields("vd-" + index + "-mv", "Cable drop (mV per amp per metre)", run.cableMvPerAmpM, next => changeVoltage({ ...value, voltageRuns: value.voltageRuns.map((entry, i) => i === index ? { ...entry, cableMvPerAmpM: next } : entry) }))}
+        {operandFields("vd-" + index + "-max", "Allowed drop (% of nominal)", run.maxDropPercent, next => changeVoltage({ ...value, voltageRuns: value.voltageRuns.map((entry, i) => i === index ? { ...entry, maxDropPercent: next } : entry) }))}
+        <button type="button" onClick={() => changeVoltage({ ...value, voltageRuns: value.voltageRuns.filter((_, i) => i !== index) })}>Remove run {index + 1}</button>
       </fieldset>)}
-      <div className="industry-actions"><button type="button" disabled={value.voltageRuns.length >= 200} onClick={() => change({ ...value, voltageRuns: [...value.voltageRuns, createEmptyElectricalVoltageRun()] })}>Add voltage drop run</button></div>
+      <div className="industry-actions"><button type="button" disabled={value.voltageRuns.length >= 200} onClick={() => changeVoltage({ ...value, voltageRuns: [...value.voltageRuns, createEmptyElectricalVoltageRun()] })}>Add voltage drop run</button></div>
+      {voltageDropNotice && <p ref={voltageDropNoticeRef} tabIndex={-1} className="industry-error" role="alert" data-electrical-voltage-drop-error>Not calculated: {voltageDropNotice}</p>}
+      <div className="industry-actions"><button type="button" disabled={disabled} onClick={calculateVoltageDrop}>Calculate voltage drop</button></div>
     </fieldset>
 
     <fieldset disabled={disabled}>
@@ -453,7 +579,7 @@ export function ElectricalDraftPanel({ value, onChange, disabled }: IndustryDraf
 
     <div className="industry-actions"><button type="submit" disabled={disabled}>Calculate electrical draft</button></div>
     {calculationNotice && <p ref={calculationNoticeRef} tabIndex={-1} className="industry-error" role="status" data-electrical-calculation-status>{calculationNotice}</p>}
-    {evaluation && evaluation.error && <p className="industry-error" role="alert" data-electrical-error="true">{evaluation.error}</p>}
-    {evaluation && evaluation.result && <ElectricalDraftResult result={evaluation.result} />}
+    {evaluation && evaluation.error && !voltageDropNotice && <p className="industry-error" role="alert" data-electrical-error="true">{evaluation.error}</p>}
+    {resultToShow && <ElectricalDraftResult result={resultToShow} otherSectionsArePrevious={otherSectionsArePrevious} />}
   </form>;
 }

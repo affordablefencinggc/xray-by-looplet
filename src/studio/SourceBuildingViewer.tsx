@@ -53,6 +53,7 @@ import { isAuthoredDesignExportName } from "./authoredExport";
 import { projectNameLabel } from "./projectIdentity";
 import { loadArchitect } from "./architect/persistence";
 import { buildDesignedScene } from "./architect/designedScene";
+import { isTraceSceneId } from "./traceRecord";
 
 type ViewOptions = {
   wireframe: boolean;
@@ -804,7 +805,7 @@ export function SourceBuildingViewer() {
   // R-08: a recorded view reopens in the model it was taken from, not in whichever model the viewer would open by default.
   useEffect(() => {
     const pending = pendingViewRestore();
-    if (pending && pending.projectId === job.id) setSelection({ key: viewKey, kind: pending.documentId === "designed" ? "designed" : "catalog" });
+    if (pending && pending.projectId === job.id) setSelection({ key: viewKey, kind: pending.documentId === "designed" ? "designed" : isTraceSceneId(pending.sceneId) ? "live" : "catalog" });
   }, [viewKey, job.id]);
   // The open drawing is X-Ray's own export of the person's design: it is shown as the design (the Authored design model), never traced as if someone else had drawn it.
   const authoredExport = isAuthoredDesignExportName(binary?.name);

@@ -2209,3 +2209,323 @@ Captures (opened):
 - w42-next-day-reopens-on-estimate-desktop.png
 - w42-run-specification-tablet.png
 - w42-run-and-gates-tablet.png
+
+## Walk 43: the typed-rate second pass, independent re-check (integration 244ad7fe; headless Playwright only; own clone and dev server on port 8121, stopped afterwards; evidence only)
+
+This re-runs my walk-40 break list, plus the chief's list, against the second pass described in proof/growth/2026-10-26-typed-rate-2/steps/TYPED-RATE-2.md. Plan: Synthetic-Printed-Scale-Plan.pdf only; every rate and name is synthetic.
+
+How it was walked:
+- **Desktop first look.** walk-43/driver.mjs (walk-43/journey-desktop.json, 12 actions): open the plan, Estimate, two lines, a draft PDF, review, issue, the issued PDF, and 50 revisions plus a 51st.
+- **Six parts at both sizes, each in a fresh browser context** (walk-43/break2.mjs; walk-43/break2-desktop.json and break2-tablet.json):
+  - A: refusals and limits;
+  - B: books, case and spaces, a changed rate, 50 revisions;
+  - C: Enter, a double-click, a half-typed line across a reload and a second tab;
+  - D: a 300-character word in the worksheet, the issued summary and both PDFs;
+  - E: a quote of only "Not sure" lines, and a mixed quote, each as a draft and as issued;
+  - F: a 30-line quote as a draft and as issued.
+- **Desktop and tablet gave identical results** on every check below.
+- **The quote PDFs were read as text with positions** (pdfjs), and the key ones were also opened.
+
+### The nine checks
+
+| # | Check | Desktop | Tablet | What I saw |
+|---|---|---|---|---|
+| 1 | Estimate opens on the Priced worksheet with no price book | PASS | PASS | "Priced worksheet (0)" is the selected tab on the first visit, with the form open. The guide now says "type your own rate for a line (no price sheet needed), or import a supplier price sheet". |
+| 2 | Zero and over-long entries refused with a sentence, not cut | PASS | PASS | Quantity 0 and 0.000: "The quantity is 0, which would price nothing. Type how much there is, for example 22.13." Rate 0: "The rate is 0, which would price this line at nothing ...". 301 characters: "The description is 301 characters; the most is 300. Shorten it." 41: "The unit is 41 characters; the most is 40. Shorten it." The fields keep all 301 and 41 characters; nothing is cut. |
+| 3 | Unit and tax stay; what, quantity and rate clear | PASS | PASS | After a line, the fields read "", "", "m", "", "No, tax is extra", "10". The next line keeps its own unit and tax ("item", "Not sure"). |
+| 4 | A half-typed line survives a reload and a second tab | PASS | PASS | "Half typed", 7, "m" came back after a reload. In a second tab, after the tab-lock card and Take Over Session, the same half-typed line was there. |
+| 5 | Another unit is another book; case and spaces reuse the rate | PASS | PASS | "Walls" per m and "Walls" per m2 are two books, "Typed rate: Walls (m)" and "Typed rate: Walls (m2)", and no line is marked "Newer pricing". "walls", "  walls  " and "WALLS / M" each added a line to the same rate (books +0). A real rate change (85 to 90 per m) marks the 4 older m lines "Newer pricing is available", which is right. |
+| 6 | A 300-character word does not widen the worksheet; it wraps on the issued summary and the PDF | **PARTLY** | **PARTLY** | The line card wraps inside its column, the issued summary cells do not overflow, and both PDFs break the word inside the page (right edge 546 of 595 pt). **But the worksheet column still scrolls to 3297 px** (596 visible on desktop, 810 on tablet). The section that grows is "Tender alternates and scenarios" (3260 px): its "Choose a rate" list and "Omit base lines" carry the long description, so that section's text and fields are cut at the right (S1). |
+| 7 | Quote PDFs: no bare Total, groups labelled, quantity sentence, local day, nothing for the estimator, record details last; a "Not sure"-only quote ends "Total (tax basis not stated)" | **PASS for mixed; FAIL for the issued "Not sure"-only quote** | same | See below. |
+| 8 | After "Mark quote as issued" the issued quote is in view | PASS | PASS | "Issued Q-20261026" at y 331 of 800 (desktop) and 331 of 1112 (tablet), every time (4 issues per size). |
+| 9 | Wording: "tax not stated", "1 line", no "source line 2" | PASS | PASS | No "tax unspecified", "1 lines", "source line" or "Typed by you" anywhere on the worksheet. The supplier now reads "Entered by the estimator". |
+
+**Check 7 in detail.** All the quote PDFs are in walk-43/:
+
+| Quote | Totals as printed | Verdict |
+|---|---|---|
+| Draft, mixed: extra 10% (22.13 m at 85), not sure (1 item at 250), included 10% (2 sets at 44) | "Totals by tax treatment. These groups are not added together because the lines are taxed differently." / "Subtotal (plus tax 10%) AUD 1881.05 / Tax AUD 188.11 / Total with tax (these lines) AUD 2069.16" / "Subtotal (tax basis not stated) AUD 250.00" / "Subtotal (tax included (10%)) AUD 88.00" | PASS. Hand: 22.13 x 85 = 1881.05, +10% = 2069.16; 2 x 44 = 88.00. |
+| Issued, mixed | "Total AUD (plus tax 10%) AUD 2069.16", "Total AUD (tax basis not stated) AUD 250.00", "Total AUD (tax included (10%)) AUD 88.00", under "These groups are not added together" | PASS |
+| Draft, "Not sure" lines only (1 item at 250, 2 ea at 380.50) | "Total (tax basis not stated) AUD 1011.00" | PASS. Hand: 250 + 761 = 1011.00. |
+| **Issued, "Not sure" lines only** | "Subtotal AUD AUD 1011.00 ... **Total AUD AUD 1011.00**". The totals block says nothing about tax | **FAIL (B1)** |
+| Draft and issued, 30 lines, one group (extra 10%) | "Total AUD 6393.75" (draft) and "Total AUD AUD 6393.75" (issued) | PASS for a single taxed group. Hand: 12.5 x (1 + ... + 30) = 5812.50, +10% = 6393.75. The issued label repeats AUD. |
+
+For every quote, at both sizes:
+- "Prepared:" and "Issued:" show the local day, 2026-10-26.
+- There is no "Typed by you" and no hash before "Record details".
+- "Record details (for your files; not needed to read the quote)" is the last block.
+- The quantity sentence reads "Quantities were entered by the estimator and require site verification". It still follows the line "All quantities entered by the estimator.", which says the same thing twice.
+
+### The extra tries
+
+- **Limits.**
+  - Accepted: a rate of 999999999.99, quantity 1000000000 (as the steps note says), 6 decimals on the rate (3 x 85.123456 = AUD 255.37) and on the quantity (1.123456 x 10 = AUD 11.23), and "$85".
+  - Refused: rate 1000000000000 ("The rate is too large."), quantity 1000000001 ("The quantity is too large."), 7 decimals, -85, "1,250" and tax 101%.
+  - The refusals for -85 and 7 decimals still say only "must be a plain number such as 85.50", not what was wrong. "Too large" still does not say the limit.
+  - Subtotals show no thousands separators ("AUD 2000000626.59").
+- **50 revisions.** Rates 1 to 50 for one description made revisions 1 to 50 of one book. The 51st was not added, and the app does say why: "This typed rate has been changed 50 times. Use a differently worded description for the new rate." But **that sentence appears 12,060 px below the Add button**, in the page's status line after all the line cards. Beside the button nothing happens (S2).
+- **Enter** in the rate field adds the line. **A double-click on Add** adds one line, not two.
+- **A 30-line quote.**
+  - The draft runs to 2 pages and the issued quote to 3. The table header "Description Qty Unit Rate Amount" repeats at the top of page 2.
+  - No total, subtotal or tax line is left at the top of a page.
+  - Each total's label and amount sit on one line, on the same page as the block they close.
+- **Long description book name.** A 300-character description's book is named "Typed rate: EEEE...EEE... #cce844 (m)". A shortened name with a code fragment is shown on the card and in the library (S3).
+
+### Ranked findings
+
+**Blocked:**
+- **B1. An issued quote of only "Not sure" lines does not say the tax basis (behaviour).**
+  - The draft of the same lines ends "Total (tax basis not stated) AUD 1011.00".
+  - The issued PDF ends "Total AUD AUD 1011.00". Its block (Subtotal, Escalation, Discount, Contingency, Margin, Total) never mentions tax, so a customer cannot tell whether tax is in or out.
+  - Mixed issued quotes do label each total, so this case only.
+  - Evidence: walk-43/not-stated-issued-desktop.pdf, with not-stated-draft-desktop.pdf to compare.
+
+**Slowed:**
+- **S1. The scenarios section still widens the worksheet (layout).** The fixed card wraps, but "Tender alternates and scenarios" grows to 3260 px with a 300-character word; its text, the Source field and the "Choose a rate" list are cut at the right until the column is scrolled sideways. Capture: screens/w43-slowed-scenarios-section-widened-by-long-word-desktop.png.
+- **S2. The 51st-revision refusal is out of sight (wording and placement).** The sentence is right, but it shows 12,060 px from the button, outside the form, while the form still holds the typed values. Capture: screens/w43-lost-51st-revision-refusal-12000-px-away-desktop.png.
+- **S3. Customer-facing leftovers (wording):**
+  - **Draft PDF:**
+    - "entered" under every row;
+    - "Typed rate: Walls (m) revision 1" in the basis;
+    - "Subtotal (tax included (10%))" (double brackets);
+    - the quantity said twice.
+  - **Issued PDF:**
+    - "Subtotal AUD AUD 1881.05" and "Total AUD AUD 6393.75" (AUD twice);
+    - zero rows (Escalation +0.00, Discount 0%, Contingency 0%, Margin 0%) printed for the customer.
+  - **On screen:**
+    - In the quote review and on the issued quote, the breakdown tables are two identical "Estimate breakdown (AUD)" tables, each ending in a bare "Total AUD". The summary line above them does label the groups correctly. Captures: screens/w43-review-sealed-breakdown-two-totals-desktop.png and w43-issued-quote-in-view-desktop.png.
+    - The long-description book name carries "#cce844".
+    - The card still says "tax excluded" where the form says "No, tax is extra".
+- **S4. A React warning in the console (behaviour).** "Encountered two children with the same key" was logged 6 times per size. It first appeared right after "Mark quote as issued" (desktop driver, actions #007 and #008), and it is consistent with the two breakdown groups sharing one key. No visible effect was seen.
+
+### What I could not reproduce from TYPED-RATE-2.md
+
+- **"The section's column can no longer grow past the section" (S4 of walk 40).** True for the priced-line card, not for the column as a whole: the scenarios section in the same column still grows to 3260 px (S1 above).
+- **"The sealed (issued) quote labels each total with its tax treatment."** True when the groups differ; not true for a single "Not sure" group, which prints "Total AUD" with no treatment (B1). A single taxed group also prints "Total AUD" without the treatment; that is less harmful because its subtotal and tax rows say "Tax 10%".
+- **"The on-screen summary says the same."** The summary line does. The breakdown tables beneath it show two unlabelled "Total AUD" rows.
+
+Everything else in the note reproduced at both sizes:
+- the worksheet opens first;
+- zero and over-long entries are refused with their length;
+- the unit and tax stay between lines;
+- the draft is kept across a reload;
+- one book per description and unit, ignoring case and spaces;
+- the local day on the reference and on Prepared and Issued;
+- nothing meant for the estimator on the customer pages;
+- record details last;
+- the issued quote in view after issuing;
+- the plain words;
+- a 300-character word broken inside the PDF column;
+- quantity 1,000,000,000 still accepted, as its limits say.
+
+Top-level controls on screen, desktop first look:
+
+| Point | Controls |
+|---|---|
+| Estimate, first visit | 40 |
+| After two lines | 38 |
+| Quote section | 40 |
+| Review | 34 to 36 |
+| Issued | 36 |
+
+What I did not try:
+- Issuing with currencies other than AUD.
+- The handover ZIP and the email buttons.
+- Printing the PDFs on paper.
+- A screen reader.
+- The tab-lock card's words (walk 40 S5, not in this change).
+- Jev review is pending; no approval is claimed.
+
+Evidence:
+- walk-43/break2-desktop.json and break2-tablet.json
+- walk-43/journey-desktop.json
+- the quote PDFs in walk-43/: draft-quote-mixed-tax.pdf, issued-quote-mixed-tax.pdf, mixed-draft/issued, not-stated-draft/issued, thirty-draft/issued and long-word-draft/issued, each -desktop.pdf
+- the scripts: walk-43/break2.mjs, driver.mjs and act.mjs
+
+Captures (opened):
+- screens/w43-zero-rate-refused-tablet.png
+- w43-301-characters-refused-desktop.png
+- w43-library-walls-m-and-m2-two-books-desktop.png
+- w43-half-typed-line-after-reload-tablet.png
+- w43-300-character-word-card-wraps-desktop.png
+- w43-slowed-scenarios-section-widened-by-long-word-desktop.png
+- w43-lost-51st-revision-refusal-12000-px-away-desktop.png
+- w43-review-sealed-breakdown-two-totals-desktop.png
+- w43-issued-quote-in-view-desktop.png
+## Walk 44: N-01 label fit round 2, independent check (integration 42509239; headless Playwright only; own clone and dev server on port 8121, stopped afterwards; evidence only)
+
+Three harnesses ran at desktop 1280x800 and tablet 834x1112 against the same server:
+- **My walk-38 harness, unchanged** (walk-38/labels.mjs; result walk-44/walk38-harness-run.json).
+- **Codex's copy of it** (proof/growth/2026-10-26-n01-label-fit-2/walk-38/labels.mjs; result walk-44/codex-harness-run.json). It differs from mine in three ways:
+  - it measures against a text area 20 px narrower than the node instead of the node's right edge;
+  - it reads the node rectangle by class;
+  - it adds checks for the 7.5 kW number, the way number, and 82 lines.
+- **An extended copy** (walk-44/labels2.mjs; result walk-44/labels2.json). It reports:
+  - both measures;
+  - each line's natural width, measured on a clone without textLength, and so how much any line is squeezed, since the round-2 change can clamp text with textLength and lengthAdjust="spacingAndGlyphs";
+  - a second data set that adds MMMMMMMM-2 (way 2, 0.7 kW, a 28-character description ending in 2) beside MMMMMMMM-1 on board WWWWWWWWWW.
+
+| Check | Desktop | Tablet | Measured |
+|---|---|---|---|
+| Every text line inside its node | PASS | PASS | 82 lines (90 with the M pair). **0 past the node edge and 0 outside Codex's text area**; walk 38 had 11 of 82 overrunning. No page, console or HTTP errors. |
+| Squeezed to fit | none | none | No line carries textLength in either data set. Middle shortening alone made everything fit, so nothing is compressed. |
+| The four walk-35 strings whole | PASS | PASS | "Way 1 on SB-2 - PMP-3", "Way not assigned - SPR-4", "Way 5 on SB-2 - X-9" and "Ways MB-1 2, MB-1 3 - LGT-2". |
+| WWWWWWWW-MMMM | PASS | PASS | Shortened in the middle, keeping head and tail: "Source - WWWWW...W-MMMM", "Way 3 - WWWWW...W-MMMM", "Circuit WWWWW...W-MMMM"; the load is whole: "2 kW - WWWWWWWW-MMMM". |
+| MMMMMMMM-1 and MMMMMMMM-2 stay different | PASS | PASS | Whole in every node: "Circuit MMMMMMMM-1" and "Circuit MMMMMMMM-2", "0.6 kW - MMMMMMMM-1" and "0.7 kW - MMMMMMMM-2", "Way 1 - ..." and "Way 2 - ...", "Source - ..." and "Source - ...". Their 28-character descriptions are both drawn as "MMMMMMMMMMMMMMMMMM...", so the description line alone cannot tell them apart; the label line above it can. |
+| KITCHEN-RANGE-OVEN-MAIN; the load keeps its number | PASS | PASS | The load is "7.5 kW - KITCHEN-R...OVEN-MAIN"; walk 38 drew "7.... - KITCHEN-RANGE-OVEN-MAIN". |
+| The wide way keeps its way number | PASS | PASS | "Way 3 - WWWWW...W-MMMM"; walk 38 drew "Way 3 on... - WWWWWWWW-MMMM". No label starts "7...." or "Way no...". |
+| Titles hold the full text | PASS | PASS | For example: "Load for circuit KITCHEN-RANGE-OVEN-MAIN: 7.5 kW on MB-1; phase L3; source Imported from pasted CSV 1, line 6." and "Way 3 on SB-2 - WWWWWWWW-MMMM. Phase L2; ...". Every node's title holds its full id. |
+
+**Codex's numbers against mine: they agree.**
+- All three harnesses read the same 82 lines, with identical text, at both sizes.
+- Drawn widths from my extended copy and Codex's copy differ by 0.00 px on every line.
+- Overruns: 0 by my walk-38 measure, 0 by Codex's text-area measure (its verdict "green"), and 0 by the extended copy.
+- The only difference is the reported tightest gap: 4.6 px in my walk-38 harness, which measures against the first rect in the node, and 12.6 px in Codex's, which uses rect.node-shape. That is a difference in what is measured, not a fault.
+- Codex's steps note says 82 lines and 0 overruns at both sizes, plus no squeezing needed on this data; I reproduced all of it.
+
+Notes on how the labels read now (wording, not overruns):
+- **The board name is dropped when a long id needs the room.** Eight labels lose it: "7.5 kW - KITCHEN-R...OVEN-MAIN" (was "on MB-1"), "Way 3 - WWWWW...W-MMMM" (was "on SB-2"), "Way 1 - MMMMMMMM-1", "Way 2 - MMMMMMMM-2", "0.6 kW - MMMMMMMM-1", "0.7 kW - MMMMMMMM-2", "2 kW - WWWWWWWW-MMMM" and "Way 4 - KITCHEN-...VEN-MAIN". Short ids keep it ("Way 4 on SB-2 - 0000000000"). The board is still shown by the branch the node hangs from, and the title has it.
+- **One id is shortened four different ways in its four nodes:** "Source - KITCHEN-...EN-MAIN", "Way 4 - KITCHEN-...VEN-MAIN", "Circuit KITCHEN-...EN-MAIN" and "7.5 kW - KITCHEN-R...OVEN-MAIN". Each is right for its node width, but the same circuit looks slightly different along its row.
+- **The board name is shortened to "Board WWW...WWW".**
+
+What I could not verify:
+- Fonts other than the headless Chromium default.
+- Ids in other scripts.
+- A data set long enough to trigger the textLength clamp; none of these lines needed it, so the squeeze was not exercised in the browser.
+- The exported SVG in another viewer.
+- A screen reader.
+- Jev review is pending; no approval is claimed.
+
+Captures (opened): screens/w44-labels-pair-left-desktop.png and w44-labels-pair-right-tablet.png.
+
+## Walk 45: the walk 37 benchmark re-run (a fresh owner with only a PDF; integration dff2675b; headless Playwright only; own clone and dev server on port 8121, stopped afterwards; evidence only)
+
+This repeats Walk 37 exactly:
+- the same plan, Synthetic-Printed-Scale-Plan.pdf;
+- the same five tasks: (a) plan in, (b) 3D, (c) wall quantities and a price, (d) save and come back, (e) something for a client;
+- a fresh profile, choosing each action on desktop only from the screen;
+- then a tablet replay.
+
+**The pointer-lock guard was on for every browser context**, including the next-day context: requestPointerLock refused before any page script ran (owner's rule of 2026-10-26). Every step checked it (pointerLockGuard true in walk-45/replay-*.json). The walk never entered Fly or Walk.
+
+Records:
+- walk-45/journey-desktop.json (17 actions);
+- walk-45/replay-desktop.json and replay-tablet.json (11 steps each, fresh profiles);
+- the quote PDFs: walk-45/draft-quote.pdf, issued-quote.pdf and issued-quote-tablet.pdf.
+
+### The number: walk 37 against walk 45 (desktop, first time)
+
+| Goal | Walk 37 (090ca0b4) | Walk 45 (dff2675b) |
+|---|---|---|
+| (a) Plan in | 1 click and the file | 1 click and the file; then "Your drawing is in. What next?" with See it in 3D / Measure it / Price it |
+| (b) 3D | 1 click (Visualise, guessed) | 1 click ("See it in 3D" on the card) |
+| (c1) One wall's quantity | 10 clicks, 2 clicks on the plan, 1 typed field (scale typed by hand) | **5 clicks and 2 clicks on the plan, 0 typed** (Takeoff, Apply printed scale twice, Run, Finish trace). The scale is filled from the sheet's 1:100. I also re-checked walk 37's two dead ends for L1 (+3 clicks); they are still dead ends. |
+| (c2) A price | 13 clicks, 7 typed fields and **a CSV written outside the app** | **2 clicks** (Estimate, Add priced line), **5 typed fields** and 1 tax choice, **no file**. 22.35 m x 85.00 = AUD 1899.75. |
+| (d) Save, come back | 0 to save; 2 clicks to name the job | 0 to save ("Saved on this device" in the header); 2 clicks and 1 field to name it from the header. **Reopens where I left it** (Estimate), with the name, plan, run and priced line. |
+| (e) For the client | Draft: 4 clicks and 5 fields; issue: 3 clicks and 3 fields | Draft: **3 clicks and 3 fields** (the reference defaults to Q-20261026, the local day). Issue: 3 clicks and 3 fields. The issued quote is in view after issuing. |
+| **In all** | Its table sums to **34 clicks, 2 clicks on the plan, 16 typed fields and a CSV** (the text rounded this to "about 40 clicks and 20 fields") | **17 clicks, 2 clicks on the plan, 12 typed fields and 1 choice; no file** |
+| Screens read | 19 | 9 on the shortest route (11 with my re-check of the L1 dead ends) |
+
+The totals check by hand: 22.35 x 85 = 1899.75; tax 189.975 rounds to 189.98; total AUD 2089.73. The tablet traced 22.36 m by hand: 22.36 x 85 = AUD 1900.60.
+
+**Top-level controls on screen** (desktop, same points as walk 37):
+
+| Point | Walk 37 | Walk 45 |
+|---|---|---|
+| First screen | 21 | 22 |
+| Plan open | 22 | 30 (the "What next?" card) |
+| 3D | 35 | 35 |
+| Takeoff | 34 | 34 |
+| Scale set | 46 | 46 to 50 |
+| Measuring, run traced | 45 | 57 |
+| Estimate | 40 | 40 |
+| Priced line | 40 | 43 |
+| Project dialog | 6 | 6 |
+| After reload | 25 (Drawings) | 43 (Estimate, where I left it) |
+| Quote section | 36 | 40 |
+| Issued | 34 | 36 |
+
+**Tablet:**
+
+| Point | Walk 37 | Walk 45 |
+|---|---|---|
+| First screen | 25 | 27 |
+| Plan open | 23 | 26 |
+| 3D | 35 | 35 |
+| Takeoff | 33 | 33 |
+| Scale | 25 | 25 |
+| Measure | 44 | 44 |
+| Priced line | 30 | 32 |
+| Quote | 24 | 24 |
+| After reload | 23 | 36 |
+
+The tablet 3D view starts 421 px down with 667 px of it on screen (walk 37: 460 and 652). There is no page overflow at either size, and no page or console errors in either replay.
+
+### Each walk 37 finding
+
+| Walk 37 | Now | What I saw |
+|---|---|---|
+| **B1** No price without a supplier price sheet | **FIXED** | "Price a line with your own rate" is the first thing on Estimate: 2 clicks, 5 fields, no file. |
+| **L1** The 3D model knows the 8 walls, but no screen offers them as quantities | **STILL THERE** | The 3D view still reads "8 wall runs" with no lengths. Takeoff > Quantities & components still opens on "Components & source trials" (the bolt-count trial). Project material takeoff shows "Material lines 0" and still lists the public "Thornton Fire Station 8". The only way to a wall length is still to trace it by hand. Capture: screens/w45-still-no-wall-quantities-desktop.png. |
+| **L2** The traced quantity does not reach the price | **STILL THERE** | Estimate does not offer Run 01's 22.35 m anywhere; the Quantity field shows "For example: 22.13", and I retyped 22.35. Beside it, "Quantity scope: General runs 1, Approved runs 0, Assembly quantities: Require reviewed rules" is unchanged. (The board shows a price-from-takeoff branch in progress; it is not on dff2675b.) Capture: screens/w45-still-traced-length-not-offered-desktop.png. |
+| **L3** The scale is set twice | **PARTLY** | Takeoff still says "Set the scale to start measuring" right after the 3D view said "1:100 verified calibration". But "Apply printed scale" now fills the field from the sheet ("Scale text found on this sheet: 1:100. It is in the field"), so it is 2 clicks and no typing. Capture: screens/w45-still-scale-asked-again-desktop.png. |
+| **S1** 3D opens on a failure message | **PARTLY** | The banner is gone; the model is what you see first. A greyed chip "No wall could be framed" remains in the toolbar. A plain note below the model explains it: "8 walls are thicker than the framing rules allow (212 mm against a limit of 200 mm) ... The 3D plan model above is not affected." Captures: screens/w45-3d-opens-with-model-desktop.png and w45-3d-tablet.png. |
+| **S2** No next step after the plan opens | **FIXED** | "Your drawing is in. What next?" (See it in 3D / Measure it / Price it); the guide now names 3D and the typed rate. |
+| **S3** No visible save; the job stays "New project" | **FIXED** | The header shows the name with a pencil and "Saved on this device"; one click renames it. One leftover: the rename box opened with "New project" while the header said "Untitled project" (two default names). |
+| **S4** The quote is hard to reach and odd for a client | **MOSTLY FIXED** | 3 clicks to the draft. "Prepared" and "Issued" are the local day. The Issue ID, the UTC instant, the factor order and the hash are under "Record details (for your files; not needed to read the quote)" at the end. The contradictory quantity sentence is gone. Still on the issued PDF: zero rows ("Escalation AUD +0.00", "Discount 0%", "Contingency 0%", "Margin 0%"), "Subtotal AUD AUD 1899.75" and "Total AUD AUD 2089.73" (the chief reports the fix is on a branch not yet merged), plus "entered" under each row. Evidence: walk-45/issued-quote.pdf. |
+| **S5** A long import form and a server message | **PARTLY** | No import form is needed now. The server message is still on Estimate: "Firecrawl: Supplier research provider not configured. Set FIRECRAWL_API_KEY and XRAY_PRICING_RESEARCH_WEB_ENABLED=true on the server ...". Capture: screens/w45-still-server-message-on-estimate-desktop.png. |
+| **S6** A wrong sheet description | **FIXED** (wording) | It now reads "This sheet has no stroked vector lines to snap to (its walls may be drawn as filled shapes, or it may be a scan). Snapping uses your own points only.", which fits this plan's filled walls. |
+| **S7** Navigation jumps | **FIXED** | The next day reopens where I left it. After "Mark quote as issued", "Issued Q-20261026" is in view (y 331 of 800 on desktop, 331 of 1112 on tablet). |
+
+In short: of walk 37's 11 findings, **5 are fixed** (B1, S2, S3, S6, S7), **1 mostly fixed** (S4), **3 partly** (L3, S1, S5) and **2 still there** (L1, L2). Both of those are about quantities: the model's walls are not offered as quantities, and a traced quantity does not reach the price.
+
+### Ranked confusions now
+
+**Blocked:** none. Every task was finished without a file from outside the app.
+
+**Lost:**
+- **L1** (still there): wall quantities from the 3D model are not offered.
+- **L2** (still there): the traced length must be retyped into the price.
+
+**Slowed:**
+- **L3** (partly): the scale is asked for again, though now in two clicks.
+- **S1** (partly): the "No wall could be framed" chip.
+- **S4** (mostly fixed): issued-PDF leftovers.
+- **S5** (partly): the Firecrawl server message on Estimate.
+
+New:
+- **The rename box shows "New project" while the header shows "Untitled project".** Wording.
+- **The price status line still gives UTC.** "Saved to this device | library revision 1 | 21:45:39 UTC" (local 07:45). Wording.
+
+Nothing new blocks or loses.
+
+Words I had to guess on this route (about 20; walk 37 had about 25):
+- **3D view:** Existing building visualisation, Source-linked components, framed ("No wall could be framed"), Interactive 3D versus 2D source lines, Regenerate from current PDF, Isometric.
+- **Takeoff:** Drawing lineage, Review drawing register, Unregistered source, Evidence layers, Calibration and "declared", Snap / Vectors / Manual, "Run L" / "Gate C" (shortcut letters), Gate deduction and Net run, Quantity scope with General runs / Approved runs / "Require reviewed rules".
+- **Quote:** "Typed rate: Walls (m) revision 1", "entered" on the quote, Frozen issue record, Approved estimate, Escalation / Contingency / Margin, Content hash and seal, Handover package, MCP.
+
+No longer needed: Tax basis, Source reference, Price book revision, Preliminaries, and the import form's words.
+
+Messages that did not tell me what to do:
+- "No wall could be framed" (a greyed chip; nothing to do).
+- "Drawing lineage needs attention: Lock a calibration tied to the active source drawing and sheet." (shown before the scale is set).
+- "Approved runs 0" / "Require reviewed rules".
+- The Firecrawl server message.
+
+What I could not verify or did not try:
+- A real person's looking time ("screens read" stands in).
+- The Live assistant.
+- Checks and the handover ZIP.
+- The other plan styles.
+- Fly and Walk (deliberately not entered).
+- A screen reader.
+- Jev review is pending; no approval is claimed.
+
+Captures (opened):
+- screens/w45-3d-opens-with-model-desktop.png
+- w45-3d-tablet.png
+- w45-still-scale-asked-again-desktop.png
+- w45-still-no-wall-quantities-desktop.png
+- w45-still-traced-length-not-offered-desktop.png
+- w45-still-server-message-on-estimate-desktop.png
+- w45-issued-quote-section-desktop.png (after the issued PDF download)
