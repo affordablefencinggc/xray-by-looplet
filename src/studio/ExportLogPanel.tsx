@@ -5,6 +5,7 @@ import { loadArchitect } from "./architect/persistence";
 import { readPriceBooks } from "./pricing/priceBooks";
 import { EXPORT_KIND_LABEL, exportStatus, readExportLog, type ExportBasis, type ExportEntry } from "./exportLog";
 import { EXPORT_LOGGED_EVENT } from "./exportLogBrowser";
+import { readIndustryDraftLibrary } from "./industries/draftStorage.ts";
 
 function storage(): Storage | null { try { return typeof localStorage === "undefined" ? null : localStorage; } catch { return null; } }
 
@@ -17,14 +18,15 @@ export function ExportLogPanel() {
   void tick;
   const store = storage();
   const entries: ExportEntry[] = readExportLog(store, projectId);
-  const revisions: Partial<Record<ExportBasis, number | null>> = { project: projectRevision, design: null, "price-books": null };
+  const revisions: Partial<Record<ExportBasis, number | null>> = { project: projectRevision, design: null, "price-books": null, "electrical-drafts": null };
   try { if (store) { const d = loadArchitect(projectId, store); revisions.design = d.blocked ? null : d.value.revision; } } catch { /* stays unknown */ }
   try { if (store) { const b = readPriceBooks(store, projectId); revisions["price-books"] = b.blocked ? null : b.value.revision; } } catch { /* stays unknown */ }
+  try { if (store) { const drafts = readIndustryDraftLibrary(projectId); revisions["electrical-drafts"] = drafts?.drafts.electrical?.revision ?? 0; } } catch { /* stays unknown */ }
   const stale = entries.filter(e => exportStatus(e, revisions).state === "out-of-date").length;
   return (
     <section className="export-log" aria-label="Exports from this project">
       <h2>Exports from this project</h2>
-      <p>{entries.length ? `${entries.length} recorded. ${stale ? `${stale} out of date: the project changed after ${stale === 1 ? "it was" : "they were"} made.` : "All current."}` : "Nothing exported yet. Files you export (takeoff CSVs, the evidence manifest, drawing sheet PDFs, the priced worksheet, the architectural design as DXF, DWG or IFC) are listed here with the revision they were made from."}</p>
+      <p>{entries.length ? `${entries.length} recorded. ${stale ? `${stale} out of date: the source changed after ${stale === 1 ? "it was" : "they were"} made.` : "All current."}` : "Nothing exported yet. Files you export (takeoff CSVs, the evidence manifest, drawing sheet PDFs, the priced worksheet, architectural design files, and electrical summary pages, CSVs and JSON) are listed here with the revision they were made from."}</p>
       {entries.length > 0 && <ul>{entries.map(entry => {
         const status = exportStatus(entry, revisions);
         return <li key={entry.id} data-export-state={status.state}>

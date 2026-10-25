@@ -4,21 +4,23 @@
  * keeps its format); the log is the stamp: kind, file name, time, the revision of the thing it came from, and the SHA-256 of the exact bytes.
  */
 export const EXPORT_LOG_LIMIT = 50;
-export type ExportBasis = "project" | "design" | "price-books";
-export type ExportKind = "takeoff-summary-csv" | "takeoff-evidence-csv" | "evidence-manifest" | "sheet-pdf" | "priced-worksheet-csv" | "architect-dxf" | "architect-dwg" | "architect-ifc";
+export type ExportBasis = "project" | "design" | "price-books" | "electrical-drafts";
+export type ExportKind = "takeoff-summary-csv" | "takeoff-evidence-csv" | "evidence-manifest" | "sheet-pdf" | "priced-worksheet-csv" | "architect-dxf" | "architect-dwg" | "architect-ifc" | "electrical-summary-html" | "electrical-summary-csv" | "electrical-summary-json" | "electrical-summary-manifest";
 export type ExportEntry = { id: string; kind: ExportKind; filename: string; at: string; basis: ExportBasis; revision: number; sha256: string; bytes: number };
 export type ExportStorage = Pick<Storage, "getItem" | "setItem">;
 
 export const EXPORT_BASIS: Record<ExportKind, ExportBasis> = {
   "takeoff-summary-csv": "project", "takeoff-evidence-csv": "project", "evidence-manifest": "project", "sheet-pdf": "design", "priced-worksheet-csv": "price-books",
   "architect-dxf": "design", "architect-dwg": "design", "architect-ifc": "design",
+  "electrical-summary-html": "electrical-drafts", "electrical-summary-csv": "electrical-drafts", "electrical-summary-json": "electrical-drafts", "electrical-summary-manifest": "electrical-drafts",
 };
 export const EXPORT_KIND_LABEL: Record<ExportKind, string> = {
   "takeoff-summary-csv": "Takeoff summary (CSV)", "takeoff-evidence-csv": "Takeoff evidence (CSV)", "evidence-manifest": "Evidence manifest (JSON)",
   "sheet-pdf": "Drawing sheet (PDF)", "priced-worksheet-csv": "Priced worksheet (CSV)",
   "architect-dxf": "Architectural design (DXF)", "architect-dwg": "Architectural design (DWG)", "architect-ifc": "Architectural design (IFC)",
+  "electrical-summary-html": "Electrical summary (print page, HTML)", "electrical-summary-csv": "Electrical summary (CSV)", "electrical-summary-json": "Electrical summary (JSON)", "electrical-summary-manifest": "Electrical summary in evidence manifest (JSON)",
 };
-export const BASIS_LABEL: Record<ExportBasis, string> = { project: "project record", design: "architectural design", "price-books": "price books" };
+export const BASIS_LABEL: Record<ExportBasis, string> = { project: "project record", design: "architectural design", "price-books": "price books", "electrical-drafts": "electrical worksheet" };
 
 export const exportLogKey = (projectId: string) => {
   if (!projectId.trim()) throw Error("A project identity is required for the export log.");
@@ -36,7 +38,7 @@ function valid(entry: unknown): entry is ExportEntry {
   if (!entry || typeof entry !== "object") return false;
   const e = entry as Record<string, unknown>;
   return typeof e.id === "string" && typeof e.kind === "string" && KINDS.has(e.kind) && typeof e.filename === "string" && typeof e.at === "string"
-    && (e.basis === "project" || e.basis === "design" || e.basis === "price-books") && Number.isInteger(e.revision) && typeof e.sha256 === "string" && /^[0-9a-f]{64}$/.test(e.sha256) && Number.isInteger(e.bytes);
+    && (e.basis === "project" || e.basis === "design" || e.basis === "price-books" || e.basis === "electrical-drafts") && Number.isInteger(e.revision) && typeof e.sha256 === "string" && /^[0-9a-f]{64}$/.test(e.sha256) && Number.isInteger(e.bytes);
 }
 
 /** Newest first. An unreadable log reads as empty and is never rewritten by a read. */

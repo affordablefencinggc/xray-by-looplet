@@ -25,6 +25,7 @@ import './industryDrafts.css';
 
 export type IndustryDraftWorkbenchProps = {
   projectId: string;
+  projectName?: string;
   documents: { id: string; name?: string; sha256: string | null }[];
   activeDocumentId: string | null;
   activeSheet: number;
@@ -37,7 +38,7 @@ export type IndustryDraftWorkbenchProps = {
   }[];
 };
 
-export function IndustryDraftWorkbench({ projectId, documents, activeDocumentId, activeSheet, calibrations }: IndustryDraftWorkbenchProps) {
+export function IndustryDraftWorkbench({ projectId, projectName, documents, activeDocumentId, activeSheet, calibrations }: IndustryDraftWorkbenchProps) {
   // The section opens on the worksheet the person last used or asked for (the command list can ask for one by name).
   const [choice] = useState(() => readIndustryChoice(typeof localStorage === 'undefined' ? undefined : localStorage));
   const [industry, setIndustry] = useState<IndustryDraftId>(choice?.industry ?? 'roofing');
@@ -74,15 +75,15 @@ export function IndustryDraftWorkbench({ projectId, documents, activeDocumentId,
           <option value="electrical">Electrical — voltage drop, load schedule, board ways and spares, lighting, protection, earthing, test records, solar and charging</option>
         </select>
       </label>
-      {industry === 'roofing' && <IndustryDraftHost key={`${projectId}:roofing`} projectId={projectId} industry="roofing" schema={roofFormSchema} createEmpty={createEmptyRoofForm} Panel={RoofingDraftPanel} {...records} />}
-      {industry === 'hvac' && <IndustryDraftHost key={`${projectId}:hvac`} projectId={projectId} industry="hvac" schema={ductFormSchema} createEmpty={createEmptyDuctForm} Panel={HvacDraftPanel} {...records} />}
-      {industry === 'quantity-surveying' && <IndustryDraftHost key={`${projectId}:quantity-surveying`} projectId={projectId} industry="quantity-surveying" schema={quantityFormSchema} createEmpty={createEmptyQuantityForm} Panel={QuantityDraftPanel} {...records} />}
-      {industry === 'residential-building' && <IndustryDraftHost key={`${projectId}:residential-building`} projectId={projectId} industry="residential-building" schema={residentialBuildingFormSchema} createEmpty={createEmptyResidentialBuildingForm} Panel={ResidentialBuildingDraftPanel} {...records} />}
-      {industry === 'construction' && <IndustryDraftHost key={`${projectId}:construction`} projectId={projectId} industry="construction" schema={constructionFormSchema} createEmpty={createEmptyConstructionForm} Panel={ConstructionDraftPanel} {...records} />}
-      {industry === 'fire' && <IndustryDraftHost key={`${projectId}:fire`} projectId={projectId} industry="fire" schema={fireFormSchema} createEmpty={createEmptyFireForm} Panel={FireDraftPanel} {...records} />}
-      {industry === 'structural' && <IndustryDraftHost key={`${projectId}:structural`} projectId={projectId} industry="structural" schema={structuralFormSchema} createEmpty={createEmptyStructuralForm} Panel={StructuralDraftPanel} {...records} />}
-      {industry === 'electrical' && <IndustryDraftHost key={`${projectId}:electrical`} projectId={projectId} industry="electrical" schema={electricalFormSchema} createEmpty={createEmptyElectricalForm} Panel={ElectricalDraftPanel} {...records} />}
-      {industry === 'plumbing' && <IndustryDraftHost key={`${projectId}:plumbing`} projectId={projectId} industry="plumbing" schema={plumbingFormSchema} createEmpty={createEmptyPlumbingForm} Panel={PlumbingDraftPanel} {...records} />}
+      {industry === 'roofing' && <IndustryDraftHost key={`${projectId}:roofing`} projectId={projectId} projectName={projectName} industry="roofing" schema={roofFormSchema} createEmpty={createEmptyRoofForm} Panel={RoofingDraftPanel} {...records} />}
+      {industry === 'hvac' && <IndustryDraftHost key={`${projectId}:hvac`} projectId={projectId} projectName={projectName} industry="hvac" schema={ductFormSchema} createEmpty={createEmptyDuctForm} Panel={HvacDraftPanel} {...records} />}
+      {industry === 'quantity-surveying' && <IndustryDraftHost key={`${projectId}:quantity-surveying`} projectId={projectId} projectName={projectName} industry="quantity-surveying" schema={quantityFormSchema} createEmpty={createEmptyQuantityForm} Panel={QuantityDraftPanel} {...records} />}
+      {industry === 'residential-building' && <IndustryDraftHost key={`${projectId}:residential-building`} projectId={projectId} projectName={projectName} industry="residential-building" schema={residentialBuildingFormSchema} createEmpty={createEmptyResidentialBuildingForm} Panel={ResidentialBuildingDraftPanel} {...records} />}
+      {industry === 'construction' && <IndustryDraftHost key={`${projectId}:construction`} projectId={projectId} projectName={projectName} industry="construction" schema={constructionFormSchema} createEmpty={createEmptyConstructionForm} Panel={ConstructionDraftPanel} {...records} />}
+      {industry === 'fire' && <IndustryDraftHost key={`${projectId}:fire`} projectId={projectId} projectName={projectName} industry="fire" schema={fireFormSchema} createEmpty={createEmptyFireForm} Panel={FireDraftPanel} {...records} />}
+      {industry === 'structural' && <IndustryDraftHost key={`${projectId}:structural`} projectId={projectId} projectName={projectName} industry="structural" schema={structuralFormSchema} createEmpty={createEmptyStructuralForm} Panel={StructuralDraftPanel} {...records} />}
+      {industry === 'electrical' && <IndustryDraftHost key={`${projectId}:electrical`} projectId={projectId} projectName={projectName} industry="electrical" schema={electricalFormSchema} createEmpty={createEmptyElectricalForm} Panel={ElectricalDraftPanel} {...records} />}
+      {industry === 'plumbing' && <IndustryDraftHost key={`${projectId}:plumbing`} projectId={projectId} projectName={projectName} industry="plumbing" schema={plumbingFormSchema} createEmpty={createEmptyPlumbingForm} Panel={PlumbingDraftPanel} {...records} />}
     </div>
   </details>;
 }

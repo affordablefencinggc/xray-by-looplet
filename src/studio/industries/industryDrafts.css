@@ -87,3 +87,50 @@
 .industry-workbench .electrical-result-table-wrap :is(th, td) { overflow-wrap: anywhere; word-break: normal; }
 .industry-workbench .electrical-result-table-wrap:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; }
 .industry-workbench [data-electrical-section="voltage-drop"] { min-width: 0; max-width: 100%; }
+.industry-workbench .electrical-summary-export { display: grid; gap: 10px; min-width: 0; padding: 12px; border: 1px solid var(--color-line); border-radius: 6px; background: var(--color-bg); }
+.electrical-summary-export-heading { display: flex; align-items: start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.electrical-summary-export-heading h3 { margin: 0; }
+.electrical-summary-export-heading p { margin: 3px 0; }
+.electrical-summary-export-heading > span { border: 1px solid var(--color-line); border-radius: 99px; padding: 4px 8px; color: var(--color-muted); background: var(--color-header); font-size: 11px; }
+.electrical-summary-actions button { flex: 1 1 170px; }
+.electrical-summary-sheet { display: grid; gap: 12px; min-width: 0; padding: 14px; border: 1px solid var(--color-line); border-radius: 6px; background: var(--color-bg); color: var(--color-ink); }
+.electrical-summary-head { display: flex; align-items: start; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding-bottom: 8px; border-bottom: 2px solid var(--color-line); }
+.electrical-summary-head h2 { margin: 0; font-size: 20px; }
+.electrical-summary-head p { margin: 3px 0 0; font-size: 12px; }
+.electrical-summary-overview { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; min-width: 0; }
+.electrical-summary-section { min-width: 0; padding: 10px; border: 1px solid var(--color-line); border-radius: 5px; break-inside: avoid; }
+.electrical-summary-section h3 { margin: 0 0 8px; font-size: 14px; }
+.electrical-summary-section > p { margin: 3px 0 8px; font-size: 12px; }
+.electrical-summary-board-list, .electrical-summary-circuit-list, .electrical-summary-run-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 8px; min-width: 0; }
+.electrical-summary-card { min-width: 0; padding: 8px; border: 1px solid var(--color-line); border-radius: 5px; background: var(--color-header); break-inside: avoid; }
+.electrical-summary-card h4 { margin: 0 0 6px; overflow-wrap: anywhere; }
+.electrical-summary-card > p { margin: 2px 0 6px; overflow-wrap: anywhere; }
+.electrical-summary-card dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 10px; margin: 0; }
+.electrical-summary-card dl > div { min-width: 0; padding-top: 4px; border-top: 1px solid var(--color-line); }
+.electrical-summary-card dt { color: var(--color-muted); font-size: 10px; font-weight: 600; }
+.electrical-summary-card dd { margin: 2px 0 0; overflow-wrap: anywhere; font-size: 11px; }
+.electrical-summary-svg { width: 100%; min-width: 0; overflow: hidden; background: #f6f8fb; }
+.electrical-summary-svg svg { display: block; width: 100%; max-width: 100%; height: auto; }
+.electrical-summary-limits { border-inline-start: 3px solid var(--color-navy); padding: 8px 10px; background: var(--color-header); font-size: 12px; }
+.electrical-summary-print-host { display: none; }
+@media (max-width: 900px) { .electrical-summary-overview { grid-template-columns: minmax(0, 1fr); } }
+@media print {
+  @page { size: A4 landscape; margin: 7mm; }
+  body[data-electrical-summary-printing="true"] > *:not(.electrical-summary-print-host) { display: none !important; }
+  body[data-electrical-summary-printing="true"] > .electrical-summary-print-host { display: block !important; }
+  body[data-electrical-summary-printing="true"] > .electrical-summary-print-host .electrical-summary-sheet { display: grid; width: 100%; gap: 4px; padding: 0; border: 0; border-radius: 0; font-size: 6pt; }
+  body[data-electrical-summary-printing="true"] .electrical-summary-head { padding-bottom: 3px; }
+  body[data-electrical-summary-printing="true"] .electrical-summary-head h2 { font-size: 14pt; }
+  body[data-electrical-summary-printing="true"] .electrical-summary-overview { grid-template-columns: 1.1fr 1fr; gap: 4px; }
+  body[data-electrical-summary-printing="true"] .electrical-summary-section { padding: 4px; border-radius: 2px; }
+  body[data-electrical-summary-printing="true"] .electrical-summary-section h3 { margin-bottom: 3px; font-size: 8pt; }
+  body[data-electrical-summary-printing="true"] .electrical-summary-section > p { margin: 2px 0; font-size: 6pt; }
+  body[data-electrical-summary-printing="true"] .electrical-summary-card { padding: 3px; border-radius: 2px; }
+  body[data-electrical-summary-printing="true"] .electrical-summary-card h4 { margin-bottom: 2px; font-size: 6.5pt; }
+  body[data-electrical-summary-printing="true"] .electrical-summary-card dl { gap: 2px 5px; }
+  body[data-electrical-summary-printing="true"] .electrical-summary-card dt { font-size: 5.5pt; }
+  body[data-electrical-summary-printing="true"] .electrical-summary-card dd { font-size: 5.5pt; }
+  body[data-electrical-summary-printing="true"] .electrical-summary-board-list, body[data-electrical-summary-printing="true"] .electrical-summary-circuit-list, body[data-electrical-summary-printing="true"] .electrical-summary-run-list { grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 3px; }
+  body[data-electrical-summary-printing="true"] .electrical-summary-svg svg { max-height: 32mm; }
+  body[data-electrical-summary-printing="true"] .electrical-summary-limits { padding: 4px; font-size: 6pt; }
+}
