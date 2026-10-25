@@ -64,6 +64,33 @@ test("server accepts only source-matched automatic plan scenes", () => {
   assert.throws(() => validatePlanTraceResult(wrongPage, input), /does not match/);
 });
 
+test("a roof whose pitch note is on another declared sheet is accepted; an undeclared or leading other-sheet reference is not", () => {
+  // The tracer reads a roof pitch from a notes sheet (page 3 here) and cites it beside the plan sheet the roof sits on.
+  const withNote = () => {
+    const out = output();
+    out.scene.source.pageCount = 3;
+    out.scene.summary.objects = 2;
+    out.scene.summary.roofFaces = 1;
+    out.scene.sourceSheets.push({ page: 3, title: "Page 3", width: 200, height: 150, role: "roof-note" });
+    out.scene.objects.push({
+      id: "roof-estimated-main", category: "roof", label: "Estimated hip roof", positions: out.scene.objects[0]!.positions, indices: [0, 2, 1], material: "wall",
+      sourceRefs: [
+        { page: 2, region: [10, 20, 100, 120], evidenceState: "inferred", note: "Estimated roof envelope over the traced wall extents." },
+        { page: 3, region: [0, 0, 200, 150], evidenceState: "dimensioned", note: "Pitch read from source sheet 3." },
+      ],
+      evidenceState: "inferred", level: "ground",
+    } as never);
+    return out;
+  };
+  assert.equal(validatePlanTraceResult(withNote(), input).scene.objects.length, 2);
+  const undeclared = withNote();
+  undeclared.scene.sourceSheets = undeclared.scene.sourceSheets.filter((sheet) => sheet.page !== 3);
+  assert.throws(() => validatePlanTraceResult(undeclared, input), /does not match|source/i);
+  const leadsElsewhere = withNote();
+  (leadsElsewhere.scene.objects[1] as { sourceRefs: unknown[] }).sourceRefs.reverse();
+  assert.throws(() => validatePlanTraceResult(leadsElsewhere, input), /does not match/);
+});
+
 test("selected-page requests cannot accept an automatic or different-sheet response", () => {
   assert.throws(() => validatePlanTraceResult(output(), { ...input, page: 1 }), /does not match/);
   const selected = output();

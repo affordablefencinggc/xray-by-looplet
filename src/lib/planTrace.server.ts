@@ -61,8 +61,12 @@ export function validatePlanTraceResult(
   if (
     scene.source.sha256 !== input.sha256 ||
     !scene.sourceSheets.some((sheet) => sheet.page === output.selection.page) ||
-    scene.objects.some((part) =>
-      part.sourceRefs.some((ref) => ref.page !== output.selection.page),
+    // An object belongs to the selected plan sheet: its first reference is there. Further references may cite a supporting sheet the scene itself declares
+    // (a roof whose pitch note is on a notes or elevations sheet), never one it does not.
+    scene.objects.some(
+      (part) =>
+        part.sourceRefs[0]?.page !== output.selection.page ||
+        part.sourceRefs.some((ref) => !scene.sourceSheets.some((sheet) => sheet.page === ref.page)),
     ) ||
     (input.page !== undefined &&
       (output.selection.mode !== "selected" || output.selection.page !== input.page)) ||
