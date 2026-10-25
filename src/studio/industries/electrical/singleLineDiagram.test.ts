@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { buildElectricalSingleLineDiagram } from "./singleLineDiagram.ts";
-import { createEmptyElectricalForm, createEmptyElectricalIdentityCircuit, createEmptyElectricalLoad, createEmptyElectricalAssignment, createEmptyElectricalBoard } from "./electricalForm.ts";
-import { renameElectricalCircuit } from "./electricalCircuitRename.ts";
+import { createEmptyElectricalForm, createEmptyElectricalIdentityCircuit, createEmptyElectricalLoad, createEmptyElectricalAssignment, createEmptyElectricalBoard, createEmptyElectricalContainmentRoute } from "./electricalForm.ts";
+import { electricalCircuitRenameError, renameElectricalCircuit } from "./electricalCircuitRename.ts";
 import { calculateElectricalForm } from "./electricalForm.ts";
 import { electricalIssueSentence } from "./electricalIssueText.ts";
 
@@ -154,6 +154,27 @@ test("duplicate circuit rename is refused without overwriting linked records or 
   const result = calculateElectricalForm(renamed);
   assert.equal(result.loadSchedule?.connectedKw, 14.7);
   assert.deepEqual(result.loadSchedule?.boards[0].circuitIds, ["LGT-2", "PMP-3"]);
+});
+
+test("ambiguous existing circuit id rename is refused without changing registry or linked records", () => {
+  const form = createEmptyElectricalForm();
+  form.identityCircuits = [
+    { ...createEmptyElectricalIdentityCircuit(), circuitId: "DUP-1", boardId: "DB-1", description: "First circuit", sourceReference: "Synthetic registry row 1" },
+    { ...createEmptyElectricalIdentityCircuit(), circuitId: "DUP-1", boardId: "DB-1", description: "Second circuit", sourceReference: "Synthetic registry row 2" },
+  ];
+  form.loads = [{ ...createEmptyElectricalLoad(), circuitId: "DUP-1", boardId: "DB-1", connectedKw: { value: "2.4", sourceReference: "Synthetic load row 1" } }];
+  form.assignments = [{ ...createEmptyElectricalAssignment(), circuitId: "DUP-1", boardId: "DB-1", wayNumber: "4" }];
+  form.containmentRoutes = [{ ...createEmptyElectricalContainmentRoute(), routeId: "R-1", circuitIds: "DUP-1, DUP-10" }];
+  form.calculated = true;
+  const before = structuredClone(form);
+  const message = "Circuit id DUP-1 appears more than once, so it cannot be renamed without ambiguity.";
+
+  assert.equal(electricalCircuitRenameError(form, 0, "DUP-1", "UNIQUE-1"), message);
+  const renamed = renameElectricalCircuit(form, 0, "DUP-1", "UNIQUE-1");
+
+  assert.equal(renamed, form);
+  assert.deepEqual(form, before);
+  assert.deepEqual(renamed, before);
 });
 
 test("diagram draws each circuit and load once, shows each board once, and names unlisted records", () => {

@@ -1,0 +1,229 @@
+TAP version 13
+# Subtest: baseline refuses ambiguous id without mutation
+not ok 1 - baseline refuses ambiguous id without mutation
+  ---
+  duration_ms: 1.8556
+  type: 'test'
+  location: 'C:\\repos\\xray-engine-codex-t2\\proof\\growth\\2026-10-26-n01-ambiguous-rename-followup\\h0\\ambiguous-rename-red.test.mjs:6:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected "actual" to be reference-equal to "expected":
+    + actual - expected
+    ... Skipped lines
+    
+      {
+        assignments: [
+          {
+            boardId: 'DB-1',
+            circuitId: 'DUP-1',
+    ...
+        boards: [],
+    +   calculated: false,
+    -   calculated: true,
+        chargerSimultaneity: {
+          sourceReference: '',
+          value: ''
+        },
+        chargerSupplyKw: {
+    ...
+            boardId: 'DB-1',
+    +       circuitId: 'UNIQUE-1',
+    -       circuitId: 'DUP-1',
+            description: 'First circuit',
+            sourceReference: 'Synthetic registry row 1'
+          },
+          {
+            boardId: 'DB-1',
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    voltageRuns:
+      0:
+        circuitId: ''
+        nominalVoltageV:
+          value: ''
+          sourceReference: ''
+        loadCurrentA:
+          value: ''
+          sourceReference: ''
+        routeLengthM:
+          value: ''
+          sourceReference: ''
+        cableMvPerAmpM:
+          value: ''
+          sourceReference: ''
+        maxDropPercent:
+          value: ''
+          sourceReference: ''
+    loads:
+      0:
+        circuitId: 'DUP-1'
+        boardId: 'DB-1'
+        phase: 'not stated'
+        connectedKw:
+          value: '2.4'
+          sourceReference: 'Synthetic load row 1'
+        diversityFactor:
+          value: ''
+          sourceReference: ''
+    boards:
+    assignments:
+      0:
+        boardId: 'DB-1'
+        circuitId: 'DUP-1'
+        wayNumber: '4'
+        phase: 'not stated'
+        deviceId: ''
+        equipmentRatingA:
+          value: ''
+          sourceReference: ''
+        equipmentRevision: ''
+        sourceReference: ''
+    fixtureTypes:
+    rooms:
+    protectionCircuits:
+    protectionDevices:
+    earthingCircuits:
+    electrodes:
+    requiredBonds:
+    recordedBonds:
+    testRequirements:
+    testResults:
+    testInstruments:
+    energyInverters:
+    energyStrings:
+    energyBatteries:
+    energyChargers:
+    identityCircuits:
+      0:
+        circuitId: 'DUP-1'
+        boardId: 'DB-1'
+        description: 'First circuit'
+        sourceReference: 'Synthetic registry row 1'
+      1:
+        circuitId: 'DUP-1'
+        boardId: 'DB-1'
+        description: 'Second circuit'
+        sourceReference: 'Synthetic registry row 2'
+    identityDocuments:
+    identityReferences:
+    containmentRoutes:
+      0:
+        routeId: 'R-1'
+        circuitIds: 'DUP-1, DUP-10'
+        allowanceM:
+          value: ''
+          sourceReference: ''
+    containmentSegments:
+    chargerSupplyKw:
+      value: ''
+      sourceReference: ''
+    chargerSimultaneity:
+      value: ''
+      sourceReference: ''
+    calculated: true
+  actual:
+    voltageRuns:
+      0:
+        circuitId: ''
+        nominalVoltageV:
+          value: ''
+          sourceReference: ''
+        loadCurrentA:
+          value: ''
+          sourceReference: ''
+        routeLengthM:
+          value: ''
+          sourceReference: ''
+        cableMvPerAmpM:
+          value: ''
+          sourceReference: ''
+        maxDropPercent:
+          value: ''
+          sourceReference: ''
+    loads:
+      0:
+        circuitId: 'DUP-1'
+        boardId: 'DB-1'
+        phase: 'not stated'
+        connectedKw:
+          value: '2.4'
+          sourceReference: 'Synthetic load row 1'
+        diversityFactor:
+          value: ''
+          sourceReference: ''
+    boards:
+    assignments:
+      0:
+        boardId: 'DB-1'
+        circuitId: 'DUP-1'
+        wayNumber: '4'
+        phase: 'not stated'
+        deviceId: ''
+        equipmentRatingA:
+          value: ''
+          sourceReference: ''
+        equipmentRevision: ''
+        sourceReference: ''
+    fixtureTypes:
+    rooms:
+    protectionCircuits:
+    protectionDevices:
+    earthingCircuits:
+    electrodes:
+    requiredBonds:
+    recordedBonds:
+    testRequirements:
+    testResults:
+    testInstruments:
+    energyInverters:
+    energyStrings:
+    energyBatteries:
+    energyChargers:
+    identityCircuits:
+      0:
+        circuitId: 'UNIQUE-1'
+        boardId: 'DB-1'
+        description: 'First circuit'
+        sourceReference: 'Synthetic registry row 1'
+      1:
+        circuitId: 'DUP-1'
+        boardId: 'DB-1'
+        description: 'Second circuit'
+        sourceReference: 'Synthetic registry row 2'
+    identityDocuments:
+    identityReferences:
+    containmentRoutes:
+      0:
+        routeId: 'R-1'
+        circuitIds: 'DUP-1, DUP-10'
+        allowanceM:
+          value: ''
+          sourceReference: ''
+    containmentSegments:
+    chargerSupplyKw:
+      value: ''
+      sourceReference: ''
+    chargerSimultaneity:
+      value: ''
+      sourceReference: ''
+    calculated: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-t2/proof/growth/2026-10-26-n01-ambiguous-rename-followup/h0/ambiguous-rename-red.test.mjs:18:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.start (node:internal/test_runner/test:1242:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 171.8513
+Expected baseline test exit: 1; observed: 1.
