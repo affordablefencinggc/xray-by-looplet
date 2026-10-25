@@ -1,0 +1,391 @@
+{
+  "utc": "2026-10-25T19:30:28.457613+00:00",
+  "request_sha256": "987d506a682d7d0247cdefdb4cbf82261377aa5a0b1a1215faa367954bb6a213",
+  "request": {
+    "model": "jev-latest",
+    "state": {
+      "proposed_delivery_content": "## Follow-up delivery: N-07 narrow voltage-drop table (2026-10-26)\n\n### Branch and reviewed tip\n\n- Branch: `feature/electrical-phases`.\n- Code and gate tip: `cd3179e0972cfdd7328b9fcf57a94112fb4ba672`, including integration merge `e1f9ec5a0c35f365501610685a0763a3a5136910`.\n- N-07 follow-up review: `ee07d9a40dc27891a6e6cbfa7747028295b636c9`.\n- H0 fix: `52999c59d99f180c2d0ab85c6c4c89355458f95d`.\n- H1 browser proof: `f4fa175d2a901f777075b80a080b0afa6fa146e8`.\n- H2 verifier pin: `382ce485eb5b79bc14c382d3ad5343b9ea924656`.\n- The final branch SHA including this follow-up delivery record is in the coordination outbox.\n\n### Row state\n\n| Row | Before | After | Result |\n| --- | --- | --- | --- |\n| N-07 | partial | partial | The narrow voltage-drop result table remains readable in a labelled horizontal scroller at the tested desktop and tablet sizes. The row is still unchecked. |\n\nThe N-07 follow-up commits did not edit the checklist row or generated coverage. The no-ff integration merge includes incoming changes to the checklist, professional-coverage validation and audit crosswalk, generated coverage catalogue and CSV/HTML, the source-test manifest, and walkthrough; these came from other merged deliveries and were preserved. In the merged checklist, N-07 remains unchecked and partial and points to the phase-audit follow-up and earlier proof. This narrow-layout evidence is not added to the shared row because this follow-up does not tick it. The layout change does not expand the electrical capability claim.\n\n### Browser proof and self-walk\n\n- Proof package: `proof/growth/2026-10-26-n07-way-card-width/`.\n- The expected-red run used the pre-fix code at `ee07d9a40dc27891a6e6cbfa7747028295b636c9`. The 1280x800 table panel was 496 px wide and its columns measured 262, 46, 49, 65 and 74 px. At 834x1112, the 726 px panel columns measured 412, 60, 63, 88 and 103 px.\n- The green run used H0 at 1280x800 and 834x1112. The table has a 640 px minimum width with five 128 px columns on desktop, inside the 496 px panel scroller; at tablet width its 726 px table has five 145 px columns. The page has no horizontal overflow at either viewport.\n- The result table is in a labelled, keyboard-focusable scrolling region with visible scroll guidance. Long cell text wraps. The board-way and equipment cards remain within their panel bounds and expose the tested phase and sourced equipment fields.\n- Capture timing: expected-red and green H0 browser results and screenshots were recorded before the integration merge. No post-merge browser capture is claimed. After the merge, H2 and all post-merge gates ran on cd3179e0972cfdd7328b9fcf57a94112fb4ba672; the source diff shows the incoming lines do not change the voltage-table implementation.\r\n- Self-walk: I replayed the red baseline and green H0 browser harness at both required viewports and inspected the named red and green captures. I also replayed the committed H2 verifier after merging integration. H2 reports 7/7 checks passed, including proof ancestry, both recorded viewport results, capture hashes and dimensions, and the partial unchecked row state.\n- The green H0 harness records zero browser errors at both viewports. Its browserErrors array collects console error messages, uncaught page errors, and HTTP responses with status 400 or higher. These are synthetic browser fixtures only.\n- Detailed record: `proof/growth/2026-10-26-n07-way-card-width/steps/N-07.md`.\n\n### Gates on the merged code tip\n\nAll gates below ran on `cd3179e0972cfdd7328b9fcf57a94112fb4ba672` and passed:\n\n- `npx tsc --noEmit`: exit 0; `post-merge/typecheck.log`.\n- `node scripts/run-src-tests.mjs`: 12 batches, 4,220 passed, 0 failed, 1 skipped of 4,221; `post-merge/src-tests.log`.\n- The required professional-coverage and coordination suites: 34 passed, 0 failed; `post-merge/planning-tests.log`.\n- `node scripts/with-app-env.mjs vite build`: exit 0. DANS1 was unavailable from this host (see post-merge/dans1-availability.log), so the authorized local fallback ran on DANIELS under a Windows Job Object hard cap of 20 percent aggregate CPU. The 2000/10000 cap was read back before resume; the job had zero active processes at exit. Evidence: `post-merge/run-capped-build.ps1`, `web-build-cap.json`, `web-build-process.json`, `web-build.stdout.log`, and `web-build.stderr.log`.\n- `node scripts/proof-expiry.mjs`: 15 verified rows current, 43 partial rows fresh, 0 stale and 0 unpinned; `post-merge/proof-expiry.log`.\n- The committed N-07 H2 verifier: 7/7 checks passed; `post-merge/h2.log`.\n- `git diff --check`: pass.\n\nThe Node source-test, planning-test and web-build output logs escape each non-ASCII UTF-16 code unit as `\\u{...}` so the files are ASCII. The escapes can be reconstructed as code units, while all ASCII output, assertions and summary counts remain unchanged. The typecheck log is empty because the command completed with no diagnostics.\n\n### Files and limits\n\nThe application files changed by H0 are `src/studio/industries/electrical/ElectricalDraftResult.tsx` and `src/studio/industries/industryDrafts.css`. The N-07 code, browser proof and pinned verifier are committed in their review/H0/H1/H2 checkpoints. Integration added one scroll-guidance paragraph for the single-line diagram in `ElectricalDraftResult.tsx` and two field-feedback CSS rules in `industryDrafts.css`. Those three additions do not change the N-07 voltage-table implementation; proof-expiry still reports the N-07 proof fresh.\n\nN-07 remains partial and unchecked. Schedules are not derived from drawings, equipment is not selected, and there is no wiring standard, discrimination study or qualified electrical review. No production, native, hardware, safety or compliance acceptance is claimed. Electrical engineering review remains pending. Jev delivery-content review record: `proof/growth/2026-10-26-n07-way-card-width/review/jev-delivery-receipt-r3.json`.\r\n",
+      "reviewed_tip": "cd3179e0972cfdd7328b9fcf57a94112fb4ba672",
+      "integration_tip": "e1f9ec5a0c35f365501610685a0763a3a5136910",
+      "evidence": {
+        "step_record": "# N-07 narrow result-table follow-up\n\n## Requirement and register state\n\nN-07 acceptance: \"Ways, phases and equipment reconcile connected circuits.\" This is a layout correction on the electrical result screen. The row remains partial and unchecked. No register row or generated coverage file was changed.\n\n## Exact source and baseline\n\n- H0 fix and regression harness: `52999c59d99f180c2d0ab85c6c4c89355458f95d` (`fix(N-07): keep narrow result columns readable`).\n- Pre-fix source used for the expected-red browser run: `ee07d9a40dc27891a6e6cbfa7747028295b636c9`.\n- Harness: `h1/browser/n07-width.mjs`.\n- Red result: `h1/browser/N-07-width-red.json`; green result: `h1/browser/N-07-width-green.json`.\n- Inputs are synthetic only. The long circuit identifier is a layout stress value. The 37 A equipment value cites `SYNTHETIC TEST TABLE - not a standard`.\n\n## What changed\n\nThe voltage-drop result table now keeps a 640 px minimum width, uses fixed table layout and wraps long cell text. Its result section is constrained to the panel width. The table sits in a labelled, keyboard-focusable horizontal scroller with visible guidance. The existing board-way and way-equipment cards remain unchanged.\n\n## Executed checks\n\n- `node --check proof/growth/2026-10-26-n07-way-card-width/h1/browser/n07-width.mjs` passed.\n- The `--expect-red` run on the pre-fix source reproduced compressed columns at both viewports. At 1280x800, the 496 px table columns measured 262, 46, 49, 65 and 74 px. At 834x1112, the 726 px table columns measured 412, 60, 63, 88 and 103 px.\n- The green run on H0 passed at 1280x800 and 834x1112. The table columns measured 128 px each at 640 px table width on desktop, and 145 px each at 726 px table width on tablet. The desktop result panel scrolls inside its 496 px width; the tablet table fits its 726 px panel. Neither page has horizontal overflow.\n- The way/equipment card details, including phase, device, rating source, revision and row source, are present and fit within their cards at both sizes.\n- Browser console, page errors and HTTP error responses: zero.\n- `npx tsc --noEmit` passed; `node scripts/run-src-tests.mjs` passed. Full gate logs will be recorded in the delivery package.\n- All captures listed below were inspected.\n\n## Captures\n\nExpected red:\n\n- `h1/runs-red/desktop-1280x800/01-table-columns-collapsed.png`\n- `h1/runs-red/desktop-1280x800/03-way-equipment-card.png`\n- `h1/runs-red/tablet-834x1112/01-table-columns-collapsed.png`\n- `h1/runs-red/tablet-834x1112/03-way-equipment-card.png`\n\nGreen:\n\n- `h1/runs-green/desktop-1280x800/01-voltage-table-left.png`\n- `h1/runs-green/desktop-1280x800/02-voltage-table-right.png`\n- `h1/runs-green/desktop-1280x800/03-way-equipment-card.png`\n- `h1/runs-green/tablet-834x1112/01-voltage-table-left.png`\n- `h1/runs-green/tablet-834x1112/03-way-equipment-card.png`\n\nThe baseline diagnostic captures are retained under `h1/runs-baseline/`.\n\n## Remaining limits\n\nN-07 remains partial: schedules are not derived from drawings, equipment is not selected, no wiring standard or discrimination study is encoded, and no qualified electrical review has been done. This evidence makes no production, native, hardware or compliance claim. Jev review is pending.\n",
+        "browser_red": {
+          "mode": "expect-red",
+          "sourceCommit": "ee07d9a40dc27891a6e6cbfa7747028295b636c9",
+          "runs": [
+            {
+              "viewport": "desktop-1280x800",
+              "passed": 3,
+              "failed": 0,
+              "checks": [
+                {
+                  "id": "board-way-and-equipment-details-readable-in-cards",
+                  "pass": true
+                },
+                {
+                  "id": "no-page-width-horizontal-overflow",
+                  "pass": true
+                },
+                {
+                  "id": "expected-red-narrow-table-columns",
+                  "pass": true
+                }
+              ]
+            },
+            {
+              "viewport": "tablet-834x1112",
+              "passed": 3,
+              "failed": 0,
+              "checks": [
+                {
+                  "id": "board-way-and-equipment-details-readable-in-cards",
+                  "pass": true
+                },
+                {
+                  "id": "no-page-width-horizontal-overflow",
+                  "pass": true
+                },
+                {
+                  "id": "expected-red-narrow-table-columns",
+                  "pass": true
+                }
+              ]
+            }
+          ],
+          "browserErrors": []
+        },
+        "browser_green": {
+          "mode": "green",
+          "sourceCommit": "52999c59d99f180c2d0ab85c6c4c89355458f95d",
+          "runs": [
+            {
+              "viewport": "desktop-1280x800",
+              "passed": 3,
+              "failed": 0,
+              "checks": [
+                {
+                  "id": "board-way-and-equipment-details-readable-in-cards",
+                  "pass": true
+                },
+                {
+                  "id": "no-page-width-horizontal-overflow",
+                  "pass": true
+                },
+                {
+                  "id": "voltage-table-columns-stay-readable-with-labelled-scroller",
+                  "pass": true
+                }
+              ]
+            },
+            {
+              "viewport": "tablet-834x1112",
+              "passed": 3,
+              "failed": 0,
+              "checks": [
+                {
+                  "id": "board-way-and-equipment-details-readable-in-cards",
+                  "pass": true
+                },
+                {
+                  "id": "no-page-width-horizontal-overflow",
+                  "pass": true
+                },
+                {
+                  "id": "voltage-table-columns-stay-readable-with-labelled-scroller",
+                  "pass": true
+                }
+              ]
+            }
+          ],
+          "browserErrors": []
+        },
+        "h2_verification": "N-07 narrow result-table follow-up H2 verification\r\nBASELINE ee07d9a40dc27891a6e6cbfa7747028295b636c9\r\nH0 52999c59d99f180c2d0ab85c6c4c89355458f95d\r\nH1 f4fa175d2a901f777075b80a080b0afa6fa146e8\r\nPASS baseline, H0 and H1 commits exist with exact ancestry\r\nPASS H0 pins the reviewed layout fix, harness and red-first evidence\r\nPASS expected-red and green runs are pinned to pre-fix baseline and H0\r\nPASS both viewports reproduce the red widths and pass the green width/layout assertions\r\nPASS every committed red and green screenshot matches its recorded SHA and viewport size\r\nPASS H1 records N-07 as partial and unchecked with synthetic data only\r\nPASS H1 proof package exists on the pinned proof commit\r\nPASS 7/7 checks, 0 failures\r\n",
+        "gates": {
+          "typecheck": {
+            "command": "npx tsc --noEmit",
+            "exitCode": 0,
+            "log": "proof/growth/2026-10-26-n07-way-card-width/post-merge/typecheck.log"
+          },
+          "sourceTests": {
+            "command": "node scripts/run-src-tests.mjs",
+            "summary": {
+              "tests": {
+                "batches": 12,
+                "total": 4221.0
+              },
+              "pass": {
+                "batches": 12,
+                "total": 4220.0
+              },
+              "fail": {
+                "batches": 12,
+                "total": 0.0
+              },
+              "skipped": {
+                "batches": 12,
+                "total": 1.0
+              }
+            },
+            "log": "proof/growth/2026-10-26-n07-way-card-width/post-merge/src-tests.log"
+          },
+          "planningTests": {
+            "command": "node --test planning/professional-coverage/assessment.test.mjs planning/professional-coverage/audit-crosswalk.test.mjs planning/professional-coverage/audit-reference-lock.test.mjs planning/professional-coverage/evidence-paths.test.mjs planning/industry-work/coordination.test.mjs",
+            "tests": 34,
+            "passed": 34,
+            "failed": 0,
+            "log": "proof/growth/2026-10-26-n07-way-card-width/post-merge/planning-tests.log"
+          },
+          "webBuild": {
+            "command": "node scripts/with-app-env.mjs vite build",
+            "result": {
+              "schema": "xray.local-build-cpu-cap/v1",
+              "host": "DANIELS",
+              "sourceCommit": "cd3179e0972cfdd7328b9fcf57a94112fb4ba672",
+              "command": "node scripts/with-app-env.mjs vite build",
+              "npmBinDirectory": "C:\\repos\\xray-engine-codex-t2\\node_modules\\.bin",
+              "npmBinDirectoryOnPath": true,
+              "logicalProcessors": 32,
+              "cpuRateControl": "Windows Job Object hard cap",
+              "hardCapPercent": 20,
+              "cpuRateHundredthsOfPercent": 2000,
+              "controlFlags": 5,
+              "capReadBackBeforeResume": true,
+              "processId": 81004,
+              "activeJobProcessesAfterExit": 0,
+              "stdout": "proof/growth/2026-10-26-n07-way-card-width/post-merge/web-build.stdout.log",
+              "stderr": "proof/growth/2026-10-26-n07-way-card-width/post-merge/web-build.stderr.log",
+              "exitCode": 0
+            },
+            "process": {
+              "taskOwner": "codex-t2",
+              "host": "DANIELS",
+              "processId": 81004,
+              "processCreatedAtLocalApprox": "2026-10-26T05:22:14.6898184+10:00",
+              "command": "node scripts/with-app-env.mjs vite build",
+              "purpose": "Post-merge production web build under the authorized 20 percent aggregate CPU hard cap",
+              "lastTaskActivityAtLocal": "2026-10-26T05:22:20.6477573+10:00",
+              "capReadBackBeforeResume": true,
+              "exitCode": 0
+            }
+          },
+          "proofExpiry": [
+            "",
+            "15 verified rows: 15 current, 0 expired, 0 unpinned. 43 partial rows with a pinned proof: 43 fresh, 0 stale (they still say partial; what they were proved against has moved)."
+          ],
+          "diffCheck": {
+            "command": "git diff --check",
+            "exitCode": 0,
+            "log": "proof/growth/2026-10-26-n07-way-card-width/post-merge/diff-check.log"
+          }
+        },
+        "green_capture_records": [
+          {
+            "file": "h1/runs-green/desktop-1280x800/01-voltage-table-left.png",
+            "label": "Table headings and the long synthetic circuit identifier at the left edge",
+            "bytes": 148422,
+            "sha256": "04333a0239fe1683934d35e10eabeebb68382dcd827108fa1dc5131368e8fc39",
+            "width": 1280,
+            "height": 800
+          },
+          {
+            "file": "h1/runs-green/desktop-1280x800/02-voltage-table-right.png",
+            "label": "The scroller reaches the final voltage-drop columns",
+            "bytes": 139184,
+            "sha256": "2c8ddadfcc92a8bd80d10199d3a5b537d9c903b9b03c00e2d14a65967d15c51f",
+            "width": 1280,
+            "height": 800
+          },
+          {
+            "file": "h1/runs-green/desktop-1280x800/03-way-equipment-card.png",
+            "label": "The way equipment card retains its phase, equipment, rating source, revision and row source",
+            "bytes": 115874,
+            "sha256": "eac695d8c2afeccd1bde47661653bc2656389c3569d5d167b5ceb40905e47567",
+            "width": 1280,
+            "height": 800
+          },
+          {
+            "file": "h1/runs-green/tablet-834x1112/01-voltage-table-left.png",
+            "label": "Table headings and the long synthetic circuit identifier at the left edge",
+            "bytes": 112375,
+            "sha256": "5bf6e93f6bfc6bbd566ba6dd0ec61672626439f555e0684a42f979b05eb6daa1",
+            "width": 834,
+            "height": 1112
+          },
+          {
+            "file": "h1/runs-green/tablet-834x1112/03-way-equipment-card.png",
+            "label": "The way equipment card retains its phase, equipment, rating source, revision and row source",
+            "bytes": 78173,
+            "sha256": "e40ee7c12097078cdd225986a38ee8ac509ea63c18c3e4e34affb03b83225959",
+            "width": 834,
+            "height": 1112
+          }
+        ],
+        "red_capture_records": [
+          {
+            "file": "h1/runs-red/desktop-1280x800/01-table-columns-collapsed.png",
+            "label": "Baseline result table compresses its columns inside the narrow result panel",
+            "bytes": 151600,
+            "sha256": "191be5385f0bda484782de440091bc15715f70ee3ed7c1d1b6c1a76d02eb6148",
+            "width": 1280,
+            "height": 800
+          },
+          {
+            "file": "h1/runs-red/desktop-1280x800/03-way-equipment-card.png",
+            "label": "The way equipment card retains its phase, equipment, rating source, revision and row source",
+            "bytes": 115640,
+            "sha256": "5dd16cfb946c378212a3547d7ec899f6aac7c6353f7441166caad82fd309a11a",
+            "width": 1280,
+            "height": 800
+          },
+          {
+            "file": "h1/runs-red/tablet-834x1112/01-table-columns-collapsed.png",
+            "label": "Baseline result table compresses its columns inside the narrow result panel",
+            "bytes": 109284,
+            "sha256": "7f7c3b631a5f703874601c7db12dc0179709cbbaf128694464869d760d83f360",
+            "width": 834,
+            "height": 1112
+          },
+          {
+            "file": "h1/runs-red/tablet-834x1112/03-way-equipment-card.png",
+            "label": "The way equipment card retains its phase, equipment, rating source, revision and row source",
+            "bytes": 78220,
+            "sha256": "579f92e9342a6b102a6fd5e25aa17d812a538d40664101767b0b767fcd14ce00",
+            "width": 834,
+            "height": 1112
+          }
+        ],
+        "merge_source_diff": "diff --git a/src/studio/industries/electrical/ElectricalDraftResult.tsx b/src/studio/industries/electrical/ElectricalDraftResult.tsx\r\nindex a97ce368..b61c99ee 100644\r\n--- a/src/studio/industries/electrical/ElectricalDraftResult.tsx\r\n+++ b/src/studio/industries/electrical/ElectricalDraftResult.tsx\r\n@@ -205,6 +205,7 @@ export function ElectricalDraftResult({ result }: { result: ElectricalFormResult\r\n       <h3>Single-line diagram</h3>\r\n       <p className=\"industry-note\">Generated from the entered circuit registry, board ways and load schedule. Source nodes show each circuit source reference. This is a draft view of supplied records; it does not read or verify a drawing.</p>\r\n       {diagram.status === \"ready\" ? <>\r\n+        <p className=\"industry-note\" data-electrical-diagram-scroll-note>Scroll sideways inside this diagram to see every node.</p>\r\n         <button type=\"button\" onClick={() => downloadElectricalDiagram(diagram.svg)}>Export diagram SVG</button>\r\n         <div className=\"industry-svg-scroll\" data-electrical-single-line role=\"region\" aria-label=\"Generated electrical single-line diagram\" tabIndex={0} dangerouslySetInnerHTML={{ __html: diagram.svg }} />\r\n       </> : <p className=\"industry-note\" role=\"status\">{diagram.message}</p>}\r\ndiff --git a/src/studio/industries/industryDrafts.css b/src/studio/industries/industryDrafts.css\r\nindex c8775af9..43d92a3c 100644\r\n--- a/src/studio/industries/industryDrafts.css\r\n+++ b/src/studio/industries/industryDrafts.css\r\n@@ -14,6 +14,8 @@\r\n .industry-form fieldset { border: 1px solid var(--color-line); border-radius: 6px; padding: 12px; }\r\n .industry-form legend { padding: 0 6px; font-size: 12px; font-weight: 600; }\r\n .industry-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: end; min-width: 0; }\r\n+.industry-field-with-feedback { min-width: 0; }\r\n+.industry-field-with-feedback [data-circuit-rename-error] { margin-block: 6px 0; }\r\n .industry-actions { display: flex; flex-wrap: wrap; gap: 8px; }\r\n .industry-actions button:last-child { background: var(--color-navy); color: var(--color-on-navy); }\r\n .industry-note { color: var(--color-muted); font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }\r\n",
+        "dans1_availability": "checkedAtLocal=2026-10-26T05:26:41.0323418+10:00\r\nlocalHost=DANIELS\r\nTest-WSMan DANS1: unavailable\r\n<f:WSManFault xmlns:f=\"http://schemas.microsoft.com/wbem/wsman/1/wsmanfault\" Code=\"2150859046\" Machine=\"Daniels\"><f:Message>WinRM cannot complete the operation. Verify that the specified computer name is valid, that the computer is accessible over the network, and that a firewall exception for the WinRM service is enabled and allows access from this computer. By default, the WinRM firewall exception for public profiles limits access to remote computers within the same local subnet. </f:Message></f:WSManFault>\r\nICMP DANS1: False\r\n",
+        "diff_check": "PASS git diff --check\r\n",
+        "log_normalization": "Every non-ASCII UTF-16 code unit in source-test, planning-test and web-build stdout logs was replaced by a reversible literal marker of the form \\u{HEX}; every ASCII character was left unchanged. Per-batch numeric summaries and process exit results remain in the logs and cap record.",
+        "previous_review": {
+          "requestSha256": "eb42ed52b00d7f3925a5063c47232308f47e0ef0b15079305e18dfcb42d49c18",
+          "accuracy": "revise",
+          "otherCriteria": "approve",
+          "responseContainedRationale": false,
+          "actionTaken": "Corrected log-normalization description, added exact merge delta and saved DANS1 availability evidence; rechecked delivery whitespace."
+        },
+        "integrationSharedFileDelta": "M\tPROFESSIONAL-A-Z-CHECKLIST.md\r\nM\tplanning/professional-coverage/audit-crosswalk.test.mjs\r\nM\tplanning/professional-coverage/validation.json\r\nM\tpublic/industry-coverage/catalogue.json\r\nM\tpublic/industry-coverage/index.html\r\nM\tpublic/industry-coverage/requirements.csv\r\nM\tscripts/src-test-files.json\r\nM\twalkthrough.md\r\n",
+        "currentN07RegisterRow": "- [ ] **N-07 Panel and switchboard schedules** - Ways, phases and equipment reconcile connected circuits. State: partial (reviewed 2026-10-26; Jev review pending). The worksheet records circuit and per-way phase, device, rating, rating source and revision; old records stay not stated. Optional CSV phase/equipment columns import all-or-nothing and retain source file and line. Board totals show used and spare ways. Mismatches name the circuit, board, way and phases; when a circuit or way phase is not stated the result says phase agreement could not be checked and lists the circuit, board, way and both phase states. Board totals and way equipment/source details display as cards at desktop 1280x800 and tablet 834x1112 without horizontal overflow. Prior phase/equipment checkpoints: H0 e70bbc0d, H1 2f74a681, H2 ceefa8ad. Current follow-up H0 code cc15df4e; the new H1 step is proof/growth/2026-10-26-n-phase-audit-fixes/steps/N-07.md. Earlier board import proof remains at proof/growth/2026-10-22-n07-boards-import/steps/N-07-boards-import.md. Remaining: no schedule is derived from a drawing, no wiring standard is encoded, no equipment is selected, no discrimination study or qualified review has been done. Synthetic test rating only; no production, native or hardware claim. Code: src/studio/industries/electrical/boardSchedule.ts; src/studio/industries/electrical/electricalForm.ts; src/studio/industries/electrical/ElectricalDraftPanel.tsx; src/studio/industries/electrical/ElectricalDraftResult.tsx; src/studio/industries/electrical/loadScheduleImport.ts; src/studio/industries/electrical/circuitBoardJoin.ts; src/studio/industries/electrical/circuitBoardJoin.test.ts; src/studio/industries/electrical/LoadScheduleImportBox.tsx; src/studio/industries/electrical/loadScheduleImport.test.ts; src/studio/industries/electrical/csvTable.ts; src/studio/industries/industryDrafts.css. Proof: proof/growth/2026-10-25-n-phases/steps/N-07.md; proof/growth/2026-10-25-n-phases/steps/N-02.md; proof/growth/2026-10-26-n-phase-audit-fixes/steps/N-07.md.",
+        "captureTiming": "Red and green browser captures are from pre-merge baseline ee07d9a and H0 52999c59. No post-merge browser capture is claimed. H2 verification and all listed post-merge gates ran after integration at cd3179e0.",
+        "postMergeBrowserCaptureClaimed": false,
+        "previousReviews": [
+          {
+            "requestSha256": "eb42ed52b00d7f3925a5063c47232308f47e0ef0b15079305e18dfcb42d49c18",
+            "accuracy": "revise",
+            "otherCriteria": "approve",
+            "responseContainedRationale": false,
+            "corrections": "Corrected log-normalization description."
+          },
+          {
+            "requestSha256": "4bd09a78b41dbeb7defa69c9730cfc66fcde7b7838bdea7b97595d4349b7e376",
+            "accuracy": "revise",
+            "otherCriteria": "approve",
+            "responseContainedRationale": false,
+            "corrections": "Narrowed row/coverage statement, identified integration-owned shared-file changes and current N-07 register state, clarified browser capture timing and combined error collection, saved DANS1 availability evidence, and reran diff check."
+          }
+        ],
+        "gate_log_hashes": {
+          "h2.log": "f6bf0efaf142dd26edcb66fc281247dd027816e90c4f41fa7afc45ef9c5e1808",
+          "typecheck.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "src-tests.log": "07d1d8820e0b15c86cd9246ed39d5748f50a68d117b266d88f2f33e601db04e0",
+          "planning-tests.log": "4134a7e85ab660f0b76c309f35ca89935f71634cecc9d9dbfbda18de3b4fe501",
+          "proof-expiry.log": "a3d758dbbc7e699f85bbc2e4ded1617fde1dc0fb093ebf9bc504ffcba5a1d09b",
+          "web-build-cap.json": "708784c78237bf5d98dce5bd366018d0da902a420d3af0609f133c7594739c98",
+          "web-build-process.json": "fd5eebc7b8ca955ce5de0c8c3040913a213611fbdbb1afd9f8988db9398b316e",
+          "dans1-availability.log": "394d0177e5fcd693d53a520d247618b453320ef483dc2c91999bacae8ebb71d9",
+          "diff-check.log": "03b6a47f875cdbda924a3f7cadcf01409cb53a0c0338fb8ab45828414c14ad03"
+        }
+      }
+    },
+    "questions": {
+      "accuracy": {
+        "type": "choice",
+        "instructions": "Does the proposed follow-up note accurately state the N-07 layout change, commit identities, browser observations, gate results and technical limits in the supplied evidence?",
+        "criteria": {
+          "approve": "The supplied content and evidence support approval for this review criterion.",
+          "revise": "A specific correction or omission is needed before this content can be delivered.",
+          "insufficient_evidence": "The supplied evidence is not sufficient to assess this criterion."
+        }
+      },
+      "requirement_coverage": {
+        "type": "choice",
+        "instructions": "Does the note cover the narrow result-table follow-up while preserving N-07 as partial and unchecked and naming the unproved electrical boundaries?",
+        "criteria": {
+          "approve": "The supplied content and evidence support approval for this review criterion.",
+          "revise": "A specific correction or omission is needed before this content can be delivered.",
+          "insufficient_evidence": "The supplied evidence is not sufficient to assess this criterion."
+        }
+      },
+      "actionability": {
+        "type": "choice",
+        "instructions": "Can the receiving chief identify the branch, reviewed code tip, proof package, gates and handoff from this follow-up note?",
+        "criteria": {
+          "approve": "The supplied content and evidence support approval for this review criterion.",
+          "revise": "A specific correction or omission is needed before this content can be delivered.",
+          "insufficient_evidence": "The supplied evidence is not sufficient to assess this criterion."
+        }
+      },
+      "evidence_match": {
+        "type": "choice",
+        "instructions": "Does each material completion claim match the supplied browser, test, build, proof-expiry and H2 evidence without implying engineering, production or compliance acceptance?",
+        "criteria": {
+          "approve": "The supplied content and evidence support approval for this review criterion.",
+          "revise": "A specific correction or omission is needed before this content can be delivered.",
+          "insufficient_evidence": "The supplied evidence is not sufficient to assess this criterion."
+        }
+      }
+    }
+  },
+  "status": "response_received",
+  "approved": false,
+  "response": {
+    "model": "jev-1.14.0",
+    "answers": {
+      "accuracy": {
+        "type": "choice",
+        "choice": "revise",
+        "confidence": 0.7,
+        "probabilities": {
+          "approve": 0.19,
+          "revise": 0.8,
+          "insufficient_evidence": 0.01
+        }
+      },
+      "requirement_coverage": {
+        "type": "choice",
+        "choice": "approve",
+        "confidence": 0.62,
+        "probabilities": {
+          "approve": 0.75,
+          "revise": 0.24,
+          "insufficient_evidence": 0.01
+        }
+      },
+      "actionability": {
+        "type": "choice",
+        "choice": "approve",
+        "confidence": 0.74,
+        "probabilities": {
+          "approve": 0.83,
+          "revise": 0.16,
+          "insufficient_evidence": 0.01
+        }
+      },
+      "evidence_match": {
+        "type": "choice",
+        "choice": "revise",
+        "confidence": 0.25,
+        "probabilities": {
+          "approve": 0.48,
+          "revise": 0.5,
+          "insufficient_evidence": 0.02
+        }
+      }
+    },
+    "usage": {
+      "input_tokens": 9850,
+      "output_tokens": 184
+    }
+  }
+}
