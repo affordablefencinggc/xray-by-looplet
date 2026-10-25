@@ -77,7 +77,7 @@ export function CalibrationPanel({
       </p>
 
       {lineage ? <section className="calibration-lineage" aria-label="Drawing revision and calibration source">
-        <span className="eyebrow">Drawing lineage · {lineageStatusLabel(lineage.status)}</span>
+        <span className="eyebrow" title="Drawing lineage is which drawing, revision and sheet a scale or measurement came from.">Drawing lineage · {lineageStatusLabel(lineage.status)}</span>
         <strong>{lineage.drawingTitle ?? lineage.sourceName ?? "No active drawing"}</strong>
         <span>
           {lineage.drawingNumber ? `Drawing ${lineage.drawingNumber}` : "Drawing number not registered"}

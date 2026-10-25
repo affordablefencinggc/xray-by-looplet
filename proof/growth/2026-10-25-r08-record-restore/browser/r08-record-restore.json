@@ -2,7 +2,7 @@
   "schema": "xray.r08.record-restore/v1",
   "baseUrl": "http://127.0.0.1:8081/",
   "mode": "green",
-  "startedAt": "2026-10-25T18:56:21.883Z",
+  "startedAt": "2026-10-25T19:50:29.474Z",
   "host": "Daniels",
   "node": "v24.19.0",
   "fixtures": {
@@ -16,8 +16,8 @@
     }
   },
   "source": {
-    "commit": "325212e7a94971c46af3e33e157f701f7659dcfe",
-    "subject": "fix(journey): the remembered screen wins over a role preset until the preset is chosen again; the first run after loading does not overwrite it",
+    "commit": "8d378fd7c3c9c8b7d81cc3156b44ff4d951ce448",
+    "subject": "proof(u13): Checks says the drawing checks do not apply with no drawing; U-02 row note",
     "changes": ""
   },
   "runs": [
@@ -75,7 +75,7 @@
             {
               "id": "the-record-is-in-this-device-s-storage",
               "pass": true,
-              "text": "xray:model-view-record:v2:[\"job-2471b913-f5c5-4012-98d8-e4b67ccab927\",\"document-8e77ec23-75a9-4e75-b980-97a43bc997e5\",\"7bc2b13848091c42d8601d9acc8d8b8888cff193c32b416c9d61478887864a33\"]"
+              "text": "xray:model-view-record:v2:[\"job-564a1d0e-da4a-4f16-88a4-7c4b3e539cb2\",\"document-b5630b1f-4dfd-4fca-9c7b-a5d1a6c6e5ae\",\"7bc2b13848091c42d8601d9acc8d8b8888cff193c32b416c9d61478887864a33\"]"
             },
             {
               "id": "everything-is-changed-after-recording",
@@ -190,7 +190,7 @@
             {
               "id": "the-model-is-in-a-changed-state-before-recording",
               "pass": true,
-              "text": "wireframe wireframe, roof false, selected roof-main-east, camera 29.95, 35.27, -5.48"
+              "text": "wireframe wireframe, roof false, selected roof-main-east, camera 27.84, 35.93, -6.07"
             },
             {
               "id": "the-record-keeps-the-selection-and-the-collapsed-note",
@@ -200,7 +200,7 @@
             {
               "id": "the-record-keeps-the-camera-the-viewer-had",
               "pass": true,
-              "text": "shown: 29.95, 35.27, -5.48; viewer: 29.95, 35.27, -5.48"
+              "text": "shown: 27.84, 35.93, -6.07; viewer: 27.84, 35.93, -6.07"
             },
             {
               "id": "the-record-names-its-model-revision",
@@ -215,12 +215,12 @@
             {
               "id": "the-record-is-in-this-device-s-storage",
               "pass": true,
-              "text": "xray:model-view-record:v2:[\"job-2564e147-2dd2-496a-a499-8e115d96bb24\",\"document-f3aee2e7-2776-4553-a82a-1b833cbd754f\",\"7bc2b13848091c42d8601d9acc8d8b8888cff193c32b416c9d61478887864a33\"]"
+              "text": "xray:model-view-record:v2:[\"job-52b396a5-3900-428e-8053-30129e1ed414\",\"document-200ce694-16d8-4c42-a5f0-96d2b4e6e761\",\"7bc2b13848091c42d8601d9acc8d8b8888cff193c32b416c9d61478887864a33\"]"
             },
             {
               "id": "everything-is-changed-after-recording",
               "pass": true,
-              "text": "camera -61.98, 6.37, 12.75; selected \"\"; mode wireframe"
+              "text": "camera -62.02, 6.37, 3.55; selected \"\"; mode wireframe"
             },
             {
               "id": "restore-reopens-the-recorded-model",
@@ -230,7 +230,7 @@
             {
               "id": "restore-puts-the-camera-back",
               "pass": true,
-              "text": "position 29.952, 35.272, -5.482 vs 29.952, 35.272, -5.482; target 14.946, 2.521, 7.648; zoom 1"
+              "text": "position 27.839, 35.926, -6.067 vs 27.839, 35.926, -6.067; target 14.946, 2.521, 7.648; zoom 1"
             },
             {
               "id": "restore-puts-the-selection-and-display-options-back",
@@ -240,22 +240,22 @@
             {
               "id": "the-restored-picture-is-the-recorded-picture",
               "pass": true,
-              "text": "model box 132,0-697,479 vs 132,0-697,479"
+              "text": "model box 132,1-696,453 vs 132,1-696,453"
             },
             {
               "id": "the-restored-pixels-are-the-recorded-pixels-with-the-same-materials",
               "pass": true,
-              "text": "image hash 331786111 vs recorded 331786111; background 115,122,132 vs 115,122,132"
+              "text": "image hash 77149823 vs recorded 77149823; background 115,122,132 vs 115,122,132"
             },
             {
               "id": "the-exported-png-is-a-png-of-the-canvas-size",
               "pass": true,
-              "text": "residential-ruffles-seeka-reconstruction.png: 834x546 (canvas 834x480); signature 89504e47"
+              "text": "residential-ruffles-seeka-reconstruction.png: 834x520 (canvas 834x454); signature 89504e47"
             },
             {
               "id": "the-export-matches-the-saved-camera-not-the-live-one",
               "pass": true,
-              "text": "PNG model box 132,0-697,479; recorded 132,0-697,479; the live canvas before the restore had centre -62,6.4,12.7"
+              "text": "PNG model box 132,1-696,453; recorded 132,1-696,453; the live canvas before the restore had centre -62,6.4,3.6"
             },
             {
               "id": "the-export-carries-the-saved-material-settings",
@@ -270,7 +270,7 @@
             {
               "id": "restore-after-a-reload-puts-the-camera-back",
               "pass": true,
-              "text": "position 29.952, 35.272, -5.482 vs 29.952, 35.272, -5.482"
+              "text": "position 27.839, 35.926, -6.067 vs 27.839, 35.926, -6.067"
             },
             {
               "id": "restore-after-a-reload-puts-the-selection-and-options-back",
@@ -280,7 +280,7 @@
             {
               "id": "after-a-reload-the-restored-pixels-are-still-the-recorded-pixels",
               "pass": true,
-              "text": "image hash 331786111 vs recorded 331786111"
+              "text": "image hash 77149823 vs recorded 77149823"
             },
             {
               "id": "a-different-source-has-no-recorded-view",
@@ -311,8 +311,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 74808,
-      "sha256": "0fc4d6a816443bbcce5d1b5a578a33fef188583101261a539c4795fd26b6bfb1"
+      "bytes": 74853,
+      "sha256": "cd78afff3f32bea8550163e3b25813b138ad6934089bcbfc7d8e25dd7d8b03b8"
     },
     {
       "kind": "The PNG exported after Restore camera in Model",
@@ -322,8 +322,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 107168,
-      "sha256": "7f7ccbc21d7f75279abd0dbcefcd8a9f05a399e97b2a55778f0621ef33eb3e07"
+      "bytes": 100136,
+      "sha256": "9ee60f824ba20d2e799f6838a5b590d626901870d9cb7220c334e5f0c111ae4d"
     }
   ],
   "screenshots": [
@@ -334,8 +334,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 180030,
-      "sha256": "ef52d834be53fb2ea7fa1787b9ecf5a099021727b4e0be52c0699c3b0745e45e"
+      "bytes": 177347,
+      "sha256": "d8390b115146bc54210ac4568888b19eb9676a3765f76b88680441c1b28881da"
     },
     {
       "kind": "Render page after Record camera: selection, note, scene and where it is kept",
@@ -354,8 +354,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 90767,
-      "sha256": "f57cbaf7f26d168b4cec574c3cf6346f66ba57a955721fef4399c1b4c13c4208"
+      "bytes": 90768,
+      "sha256": "519c09a63e25e2822031c00cd660c7411bbb5926f08e1eae5df5c04d963cff1d"
     },
     {
       "kind": "Model after Restore camera in Model: the recorded camera, selection and display options",
@@ -364,8 +364,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 180030,
-      "sha256": "ef52d834be53fb2ea7fa1787b9ecf5a099021727b4e0be52c0699c3b0745e45e"
+      "bytes": 177347,
+      "sha256": "d8390b115146bc54210ac4568888b19eb9676a3765f76b88680441c1b28881da"
     },
     {
       "kind": "Render page after a reload: the recorded view with its selection and note",
@@ -384,8 +384,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 180030,
-      "sha256": "ef52d834be53fb2ea7fa1787b9ecf5a099021727b4e0be52c0699c3b0745e45e"
+      "bytes": 177347,
+      "sha256": "d8390b115146bc54210ac4568888b19eb9676a3765f76b88680441c1b28881da"
     },
     {
       "kind": "Render page for a different source drawing: no recorded view",
@@ -404,8 +404,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 157332,
-      "sha256": "92ba921b83d0a8d80aaa622f7a75056f349f98d04c182b92031c77e592ac4750"
+      "bytes": 158811,
+      "sha256": "042c736f98a85b955f1577f174128682b1c50fc4f958374ab7bac2be07006256"
     },
     {
       "kind": "Render page after Record camera: selection, note, scene and where it is kept",
@@ -414,8 +414,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 114443,
-      "sha256": "0ea6ee33a1adc8f233413912b1e52e5ad34763c382ebf1cc82f417814dc63727"
+      "bytes": 114199,
+      "sha256": "40a06b24656d7015f461d223bf4cc025c00d8891eb3a75376fa5f88c25160fbc"
     },
     {
       "kind": "Render page with the recorded view and the Restore camera in Model button",
@@ -424,8 +424,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 113841,
-      "sha256": "d0becbf1ecc5b6dcae1e21376041408004941df976359999cbf9d395fe10b7d0"
+      "bytes": 113592,
+      "sha256": "f23d0c23410384cfc531e3073502c3c54e19b1a4bd69e67df91d640a2699337f"
     },
     {
       "kind": "Model after Restore camera in Model: the recorded camera, selection and display options",
@@ -434,8 +434,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 157332,
-      "sha256": "92ba921b83d0a8d80aaa622f7a75056f349f98d04c182b92031c77e592ac4750"
+      "bytes": 158811,
+      "sha256": "042c736f98a85b955f1577f174128682b1c50fc4f958374ab7bac2be07006256"
     },
     {
       "kind": "Render page after a reload: the recorded view with its selection and note",
@@ -444,8 +444,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 119681,
-      "sha256": "a108fc1a7e8830514a0f39bbf0dd1d6b145219b33552cf8bcbb405b326b0203e"
+      "bytes": 119441,
+      "sha256": "ab7272f1aa58fc6a6e409c6d08fc0ad5fe23bd63250062368b385680a6875867"
     },
     {
       "kind": "Model after a reload and Restore camera in Model",
@@ -454,8 +454,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 157332,
-      "sha256": "92ba921b83d0a8d80aaa622f7a75056f349f98d04c182b92031c77e592ac4750"
+      "bytes": 158811,
+      "sha256": "042c736f98a85b955f1577f174128682b1c50fc4f958374ab7bac2be07006256"
     },
     {
       "kind": "Render page for a different source drawing: no recorded view",
@@ -519,7 +519,7 @@
         {
           "id": "the-record-is-in-this-device-s-storage",
           "pass": true,
-          "text": "xray:model-view-record:v2:[\"job-2471b913-f5c5-4012-98d8-e4b67ccab927\",\"document-8e77ec23-75a9-4e75-b980-97a43bc997e5\",\"7bc2b13848091c42d8601d9acc8d8b8888cff193c32b416c9d61478887864a33\"]"
+          "text": "xray:model-view-record:v2:[\"job-564a1d0e-da4a-4f16-88a4-7c4b3e539cb2\",\"document-b5630b1f-4dfd-4fca-9c7b-a5d1a6c6e5ae\",\"7bc2b13848091c42d8601d9acc8d8b8888cff193c32b416c9d61478887864a33\"]"
         },
         {
           "id": "everything-is-changed-after-recording",
@@ -625,7 +625,7 @@
         {
           "id": "the-model-is-in-a-changed-state-before-recording",
           "pass": true,
-          "text": "wireframe wireframe, roof false, selected roof-main-east, camera 29.95, 35.27, -5.48"
+          "text": "wireframe wireframe, roof false, selected roof-main-east, camera 27.84, 35.93, -6.07"
         },
         {
           "id": "the-record-keeps-the-selection-and-the-collapsed-note",
@@ -635,7 +635,7 @@
         {
           "id": "the-record-keeps-the-camera-the-viewer-had",
           "pass": true,
-          "text": "shown: 29.95, 35.27, -5.48; viewer: 29.95, 35.27, -5.48"
+          "text": "shown: 27.84, 35.93, -6.07; viewer: 27.84, 35.93, -6.07"
         },
         {
           "id": "the-record-names-its-model-revision",
@@ -650,12 +650,12 @@
         {
           "id": "the-record-is-in-this-device-s-storage",
           "pass": true,
-          "text": "xray:model-view-record:v2:[\"job-2564e147-2dd2-496a-a499-8e115d96bb24\",\"document-f3aee2e7-2776-4553-a82a-1b833cbd754f\",\"7bc2b13848091c42d8601d9acc8d8b8888cff193c32b416c9d61478887864a33\"]"
+          "text": "xray:model-view-record:v2:[\"job-52b396a5-3900-428e-8053-30129e1ed414\",\"document-200ce694-16d8-4c42-a5f0-96d2b4e6e761\",\"7bc2b13848091c42d8601d9acc8d8b8888cff193c32b416c9d61478887864a33\"]"
         },
         {
           "id": "everything-is-changed-after-recording",
           "pass": true,
-          "text": "camera -61.98, 6.37, 12.75; selected \"\"; mode wireframe"
+          "text": "camera -62.02, 6.37, 3.55; selected \"\"; mode wireframe"
         },
         {
           "id": "restore-reopens-the-recorded-model",
@@ -665,7 +665,7 @@
         {
           "id": "restore-puts-the-camera-back",
           "pass": true,
-          "text": "position 29.952, 35.272, -5.482 vs 29.952, 35.272, -5.482; target 14.946, 2.521, 7.648; zoom 1"
+          "text": "position 27.839, 35.926, -6.067 vs 27.839, 35.926, -6.067; target 14.946, 2.521, 7.648; zoom 1"
         },
         {
           "id": "restore-puts-the-selection-and-display-options-back",
@@ -675,22 +675,22 @@
         {
           "id": "the-restored-picture-is-the-recorded-picture",
           "pass": true,
-          "text": "model box 132,0-697,479 vs 132,0-697,479"
+          "text": "model box 132,1-696,453 vs 132,1-696,453"
         },
         {
           "id": "the-restored-pixels-are-the-recorded-pixels-with-the-same-materials",
           "pass": true,
-          "text": "image hash 331786111 vs recorded 331786111; background 115,122,132 vs 115,122,132"
+          "text": "image hash 77149823 vs recorded 77149823; background 115,122,132 vs 115,122,132"
         },
         {
           "id": "the-exported-png-is-a-png-of-the-canvas-size",
           "pass": true,
-          "text": "residential-ruffles-seeka-reconstruction.png: 834x546 (canvas 834x480); signature 89504e47"
+          "text": "residential-ruffles-seeka-reconstruction.png: 834x520 (canvas 834x454); signature 89504e47"
         },
         {
           "id": "the-export-matches-the-saved-camera-not-the-live-one",
           "pass": true,
-          "text": "PNG model box 132,0-697,479; recorded 132,0-697,479; the live canvas before the restore had centre -62,6.4,12.7"
+          "text": "PNG model box 132,1-696,453; recorded 132,1-696,453; the live canvas before the restore had centre -62,6.4,3.6"
         },
         {
           "id": "the-export-carries-the-saved-material-settings",
@@ -705,7 +705,7 @@
         {
           "id": "restore-after-a-reload-puts-the-camera-back",
           "pass": true,
-          "text": "position 29.952, 35.272, -5.482 vs 29.952, 35.272, -5.482"
+          "text": "position 27.839, 35.926, -6.067 vs 27.839, 35.926, -6.067"
         },
         {
           "id": "restore-after-a-reload-puts-the-selection-and-options-back",
@@ -715,7 +715,7 @@
         {
           "id": "after-a-reload-the-restored-pixels-are-still-the-recorded-pixels",
           "pass": true,
-          "text": "image hash 331786111 vs recorded 331786111"
+          "text": "image hash 77149823 vs recorded 77149823"
         },
         {
           "id": "a-different-source-has-no-recorded-view",
@@ -735,5 +735,5 @@
       ]
     }
   ],
-  "finishedAt": "2026-10-25T19:00:38.554Z"
+  "finishedAt": "2026-10-25T19:54:47.244Z"
 }
