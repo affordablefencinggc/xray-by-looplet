@@ -1,0 +1,134 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { emptyPriceBookLibrary, parsePriceBookLibrary, persistPriceBooks, pricedWorksheetTotals, readPriceBooks, resolvePricedLine } from "./priceBooks.ts";
+import { addTypedPricedLine } from "./typedRate.ts";
+import { buildQuoteDraft, issueQuote } from "./quotePdf.ts";
+import { formatQuantity, linkFor, staleQuoteProblem, staleTakeoffLines, takeoffLineState, takeoffQuantityOffers, unlinkTakeoffLine, updateLineFromTakeoff, type TakeoffQuantityOffer } from "./takeoffQuantities.ts";
+import type { ItemTotal, TakeoffTotals } from "../takeoffItems.ts";
+
+const ids = () => { let n = 0; return () => `00000000-0000-4000-8000-${String(++n).padStart(12, "0")}` as ReturnType<typeof crypto.randomUUID>; };
+const opts = () => ({ today: "2026-10-26", now: "2026-10-26T01:00:00.000Z", makeId: ids() });
+const item = (id: string, name: string, kind: "length" | "area" | "count", quantity: number, wastePercent = 0, orderQuantity = quantity, extra: Partial<ItemTotal> = {}): ItemTotal => ({
+  item: { id, name, kind, wastePercent, note: "" }, unit: kind === "length" ? "m" : kind === "area" ? "m²" : "ea", quantity, orderQuantity, bySheet: [], measurements: 1, uncounted: 0,
+  overlapHeld: 0, overlapHeldQuantity: 0, overlapExcluded: 0, overlapExcludedQuantity: 0, countedMeasurements: 1, ...extra });
+const totals = (...items: ItemTotal[]): TakeoffTotals => ({ items, unassigned: [], uncounted: [], overlapPairs: [], overlapIssues: [] });
+const offer = (itemId: string, label: string, unit: "m" | "m2" | "each", quantity: string): TakeoffQuantityOffer => ({ itemId, label, unit, quantity, basis: "as measured" });
+
+test("a takeoff item is offered as a quantity in the unit a rate is written in, without float noise, and only when something is counted", () => {
+  const offers = takeoffQuantityOffers(totals(
+    item("w", "Walls", "length", 22.130000000001),
+    item("f", "Pool fence", "length", 36, 5, 37.8),
+    item("g", "Gates", "count", 2, 0, 2),
+    item("a", "Floor", "area", 22.62),
+    item("e", "Nothing counted", "length", 0),
+  ));
+  assert.deepEqual(offers.map(o => [o.itemId, o.label, o.unit, o.quantity]), [["w", "Walls", "m", "22.13"], ["f", "Pool fence", "m", "37.8"], ["g", "Gates", "each", "2"], ["a", "Floor", "m2", "22.62"]]);
+  assert.equal(offers[0].basis, "as measured");
+  assert.equal(offers[1].basis, "measured 36 plus 5% allowance");
+  assert.equal(formatQuantity(0.1 + 0.2), "0.3");
+  assert.equal(formatQuantity(1234567.8916), "1234567.89");
+  assert.equal(formatQuantity(37.999), "38", "a run measured 37.999 m is the 38.00 m the takeoff shows");
+  assert.equal(formatQuantity(39.9), "39.9");
+  assert.equal(formatQuantity(2.4, "each"), "2");
+});
+
+test("an item with measurements held for overlap review or not countable says so, so the person knows the figure is partial", () => {
+  const [held] = takeoffQuantityOffers(totals(item("w", "Walls", "length", 10, 0, 10, { overlapHeld: 2, uncounted: 1 })));
+  assert.match(held.basis, /2 measurements are held for overlap review/);
+  assert.match(held.basis, /1 not countable yet/);
+});
+
+test("a line is current while the takeoff still reads its quantity, changed when it moves, missing when the item goes", () => {
+  const link = { itemId: "w", label: "Walls", unit: "m", quantity: "22.13" };
+  assert.equal(takeoffLineState(undefined, [offer("w", "Walls", "m", "22.13")]), null, "a line with no link has no state");
+  assert.deepEqual(takeoffLineState(link, [offer("w", "Walls", "m", "22.13")]), { state: "current" });
+  assert.deepEqual(takeoffLineState(link, [offer("w", "Walls", "m", "22.130000")]), { state: "current" }, "the same number written another way is the same");
+  assert.deepEqual(takeoffLineState(link, [offer("w", "Walls", "m", "38.99")]), { state: "changed", label: "Walls", unit: "m", was: "22.13", now: "38.99" });
+  assert.deepEqual(takeoffLineState(link, [offer("w", "Walls", "m2", "22.13")]), { state: "changed", label: "Walls", unit: "m2", was: "22.13", now: "22.13" }, "another unit is a change even at the same number");
+  assert.deepEqual(takeoffLineState(link, [offer("x", "Other", "m", "5")]), { state: "missing", label: "Walls" });
+  assert.deepEqual(takeoffLineState(link, []), { state: "missing", label: "Walls" });
+});
+
+async function linkedLibrary() {
+  const o = opts();
+  const first = await addTypedPricedLine(emptyPriceBookLibrary("job"), { description: "Walls", unit: "m", rate: "85", quantity: "22.13", takeoff: { itemId: "w", label: "Walls", unit: "m", quantity: "22.13" } }, o);
+  const second = await addTypedPricedLine(first.library, { description: "Gates", unit: "each", rate: "590", quantity: "2", takeoff: { itemId: "g", label: "Gates", unit: "each", quantity: "2" } }, o);
+  const third = await addTypedPricedLine(second.library, { description: "Lining", unit: "m2", rate: "50", quantity: "4" }, o);
+  return third.library;
+}
+
+test("a typed line made from a takeoff item remembers it, a typed line does not, and an old library without links still opens", async () => {
+  const library = await linkedLibrary();
+  assert.deepEqual(library.worksheet.map(line => line.takeoff?.itemId ?? null), ["w", "g", null]);
+  const reopened = parsePriceBookLibrary(JSON.stringify(library), "job");
+  assert.deepEqual(reopened.worksheet[0].takeoff, { itemId: "w", label: "Walls", unit: "m", quantity: "22.13" });
+  const old = JSON.parse(JSON.stringify(library)); for (const line of old.worksheet) delete line.takeoff;
+  assert.equal(parsePriceBookLibrary(JSON.stringify(old), "job").worksheet.length, 3);
+});
+
+test("the lines whose takeoff moved are found, and the quote is refused with a sentence that names them", async () => {
+  const library = await linkedLibrary();
+  const current = [offer("w", "Walls", "m", "22.13"), offer("g", "Gates", "each", "2")];
+  const moved = [offer("w", "Walls", "m", "38.99"), offer("g", "Gates", "each", "2")];
+  assert.deepEqual(staleTakeoffLines(library, current), []);
+  assert.deepEqual(staleTakeoffLines(library, moved).map(s => [s.state.state, s.state.label]), [["changed", "Walls"]]);
+  assert.equal(staleQuoteProblem(library, current), null);
+  assert.equal(staleQuoteProblem(library, null), null, "no takeoff to compare with: nothing to refuse");
+  assert.match(staleQuoteProblem(library, moved) ?? "", /The takeoff changed after this line was priced \(Walls\)\. Open Estimate > Priced worksheet and update it to the takeoff quantity, then prepare the quote\./);
+  assert.match(staleQuoteProblem(library, [])!, /after these lines were priced \(Walls, Gates\)/);
+  const details = { from: "Synthetic Builder", customer: "Synthetic Client", siteAddress: "", reference: "Q-1", validDays: 30, notes: "" };
+  assert.doesNotThrow(() => buildQuoteDraft(library, details, null, new Date(2026, 9, 26, 9, 0), current));
+  assert.doesNotThrow(() => buildQuoteDraft(library, details, null, new Date(2026, 9, 26, 9, 0)));
+  assert.throws(() => buildQuoteDraft(library, details, null, new Date(2026, 9, 26, 9, 0), moved), /The takeoff changed after this line was priced \(Walls\)/);
+  assert.throws(() => issueQuote(library, details, null, new Date(2026, 9, 26, 9, 0), undefined, undefined, moved), /The takeoff changed after this line was priced \(Walls\)/);
+});
+
+test("updating a line to the takeoff changes its quantity and amount at its own rate, in one library revision, and touches nothing else", async () => {
+  const library = await linkedLibrary();
+  const moved = [offer("w", "Walls", "m", "38.99"), offer("g", "Gates", "each", "2")];
+  const updated = updateLineFromTakeoff(library, library.worksheet[0].id, moved);
+  assert.equal(updated.revision, library.revision + 1);
+  assert.equal(updated.worksheet[0].quantity, "38.99");
+  assert.deepEqual(updated.worksheet[0].takeoff, { itemId: "w", label: "Walls", unit: "m", quantity: "38.99" });
+  assert.equal(resolvePricedLine(updated, updated.worksheet[0]).amount, "3314.15"); // 38.99 x 85
+  assert.deepEqual(updated.worksheet.slice(1), library.worksheet.slice(1));
+  assert.deepEqual(staleTakeoffLines(updated, moved), []);
+  // 3314.15 + 2 x 590 = 1180.00 + 4 x 50 = 200.00
+  assert.equal(pricedWorksheetTotals(updated)[0].amount, "4694.15");
+  assert.throws(() => updateLineFromTakeoff(library, library.worksheet[0].id, []), /no counted quantity any more/);
+  assert.throws(() => updateLineFromTakeoff(library, library.worksheet[2].id, moved), /not linked to a takeoff item/);
+});
+
+test("unlinking keeps the quantity as typed and ends the warnings for that line", async () => {
+  const library = await linkedLibrary();
+  const unlinked = unlinkTakeoffLine(library, library.worksheet[0].id);
+  assert.equal(unlinked.revision, library.revision + 1);
+  assert.equal(unlinked.worksheet[0].quantity, "22.13");
+  assert.equal(unlinked.worksheet[0].takeoff, undefined);
+  assert.deepEqual(staleTakeoffLines(unlinked, []).map(s => s.state.label), ["Gates"], "only the still-linked line is stale");
+  assert.throws(() => unlinkTakeoffLine(library, library.worksheet[2].id), /not linked/);
+});
+
+test("a link is recorded only when the quantity is the takeoff's own; a figure the person typed over it is theirs", () => {
+  const walls = offer("w", "Walls", "m", "22.13");
+  assert.deepEqual(linkFor(walls, "22.13"), { itemId: "w", label: "Walls", unit: "m", quantity: "22.13" });
+  assert.deepEqual(linkFor(walls, "22.130"), { itemId: "w", label: "Walls", unit: "m", quantity: "22.13" });
+  assert.equal(linkFor(walls, "23"), undefined);
+  assert.equal(linkFor(undefined, "22.13"), undefined);
+});
+
+test("link, update and unlink each save as exactly one library revision, through the same lock and check as every other change", async () => {
+  const data = new Map<string, string>();
+  const storage = { getItem: (k: string) => data.get(k) ?? null, setItem: (k: string, v: string) => { data.set(k, v); } };
+  let session = readPriceBooks(storage, "job");
+  const o = opts();
+  const added = await addTypedPricedLine(session.value, { description: "Walls", unit: "m", rate: "85", quantity: "22.13", takeoff: { itemId: "w", label: "Walls", unit: "m", quantity: "22.13" } }, o);
+  session = persistPriceBooks(storage, session, added.library);
+  const moved = [offer("w", "Walls", "m", "38.99")];
+  session = persistPriceBooks(storage, session, updateLineFromTakeoff(session.value, session.value.worksheet[0].id, moved));
+  session = persistPriceBooks(storage, session, unlinkTakeoffLine(session.value, session.value.worksheet[0].id));
+  assert.equal(session.value.revision, 3);
+  const reread = readPriceBooks(storage, "job").value;
+  assert.equal(reread.worksheet[0].quantity, "38.99");
+  assert.equal(reread.worksheet[0].takeoff, undefined);
+});

@@ -2,6 +2,7 @@ import { useEffect, useId, useState } from "react";
 import { Plus } from "lucide-react";
 import { typedRateProblem, type TypedRateInput, type TypedTaxBasis } from "./typedRate.ts";
 import { readTypedRateDraft, writeTypedRateDraft, type TypedRateDraft } from "./typedRateDraft.ts";
+import { linkFor, type TakeoffQuantityOffer } from "./takeoffQuantities.ts";
 
 const UNITS = ["m", "m2", "m3", "each", "hour", "kg", "tonne", "lot"];
 /**
@@ -9,18 +10,21 @@ const UNITS = ["m", "m2", "m3", "each", "hour", "kg", "tonne", "lot"];
  * The line is saved as a rate typed by the person (see typedRate.ts) and is marked that way on the worksheet and the quote.
  * The unit and the tax choice stay for the next line; what it is, the quantity and the rate are cleared.
  */
-export function TypedRateForm({ jobId, disabled, currency = "AUD", initial, onAdd }: {
+export function TypedRateForm({ jobId, disabled, currency = "AUD", initial, offers = [], onAdd }: {
   jobId: string; disabled: boolean; currency?: string; initial?: Partial<Pick<TypedRateInput, "description" | "quantity" | "unit">>;
-  onAdd: (input: TypedRateInput) => Promise<boolean>;
+  /** Takeoff items with a counted quantity: choosing one fills in what it is, the quantity and the unit, and the line remembers it. */
+  offers?: TakeoffQuantityOffer[];
+  /** Resolves to null when the line was added, or to the sentence that says why not (shown beside the button). */
+  onAdd: (input: TypedRateInput) => Promise<string | null>;
 }) {
   const id = useId();
   const [draft, setDraft] = useState<TypedRateDraft>(() => readTypedRateDraft(localStorage, jobId, initial));
   const { description, quantity, unit, rate, taxBasis, taxPercent } = draft;
-  const [problem, setProblem] = useState(""), [working, setWorking] = useState(false);
+  const [problem, setProblem] = useState(""), [working, setWorking] = useState(false), [fromItem, setFromItem] = useState("");
   const change = (patch: Partial<TypedRateDraft>) => setDraft(current => { const next = { ...current, ...patch }; writeTypedRateDraft(localStorage, jobId, next); return next; });
   // A refusal belongs to what was typed when it was shown; typing again clears it.
   useEffect(() => { setProblem(""); }, [description, quantity, unit, rate, taxBasis, taxPercent]);
-  const input = (): TypedRateInput => ({ description, quantity, unit, rate, taxBasis, taxPercent, currency });
+  const input = (): TypedRateInput => ({ description, quantity, unit, rate, taxBasis, taxPercent, currency, takeoff: linkFor(offers.find(o => o.itemId === fromItem), quantity) });
   return <form className="price-review price-typed" aria-label="Price a line with your own rate" data-typed-rate noValidate onSubmit={async event => {
     event.preventDefault();
     if (disabled || working) return;
@@ -28,11 +32,16 @@ export function TypedRateForm({ jobId, disabled, currency = "AUD", initial, onAd
     if (found) { setProblem(found); return; }
     setProblem(""); setWorking(true);
     try {
-      if (await onAdd(input())) change({ description: "", quantity: "", rate: "" });
+      const refused = await onAdd(input());
+      if (refused === null) { change({ description: "", quantity: "", rate: "" }); setFromItem(""); } else setProblem(refused);
     } finally { setWorking(false); }
   }}>
     <p className="price-help">No supplier price sheet? Type what it is, how much there is and your rate for one unit. The line is saved as your own rate, and it says so on the worksheet and on the quote.</p>
     <div className="price-fields">
+      {offers.length > 0 && <label className="price-wide" htmlFor={`${id}-from`}>Start from the takeoff<select id={`${id}-from`} aria-label="Start from the takeoff" value={fromItem} onChange={event => {
+        const picked = offers.find(o => o.itemId === event.target.value); setFromItem(event.target.value);
+        if (picked) change({ description: picked.label, quantity: picked.quantity, unit: picked.unit });
+      }}><option value="">Type it myself</option>{offers.map(o => <option key={o.itemId} value={o.itemId}>{o.label}: {o.quantity} {o.unit}</option>)}</select></label>}
       <label className="price-wide" htmlFor={`${id}-what`}>What is it<input id={`${id}-what`} value={description} placeholder="For example: Walls" onChange={event => change({ description: event.target.value })} /></label>
       <label htmlFor={`${id}-qty`}>Quantity<input id={`${id}-qty`} inputMode="decimal" value={quantity} placeholder="For example: 22.13" onChange={event => change({ quantity: event.target.value })} /></label>
       <label htmlFor={`${id}-unit`}>Unit<input id={`${id}-unit`} list={`${id}-units`} value={unit} placeholder="For example: m" onChange={event => change({ unit: event.target.value })} /><datalist id={`${id}-units`}>{UNITS.map(name => <option key={name} value={name} />)}</datalist></label>

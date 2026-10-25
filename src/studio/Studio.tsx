@@ -64,7 +64,8 @@ import { QsMeasuredGeometryScope } from "./industries/quantity-surveying/QsMeasu
 import { qsMeasuredGeometry } from "./industries/quantity-surveying/qsMeasuredGeometry";
 import { SourceAreaEditor } from "./SourceAreaEditor";
 import { measureSourceArea, measureSourcePerimeter } from "./sourceAreaMeasurement";
-import { listTakeoffMeasurements } from "./takeoffItems.ts";
+import { computeTakeoffTotals, listTakeoffMeasurements } from "./takeoffItems.ts";
+import { takeoffQuantityOffers } from "./pricing/takeoffQuantities.ts";
 import { MarkupQuantity, markupQuantityMeasurements } from "./MarkupQuantity.tsx";
 import { invalidateModelViews, markModelShown } from "./modelViewSnapshot";
 import { SourceBuildingViewer } from "./SourceBuildingViewer";
@@ -2219,6 +2220,13 @@ function CostPane() {
     current: !s.bomState.invalidation && !s.bomState.pending,
     lines: bomSnapshot.response.bom.lines.map(line => ({ key: bomLineKey(line), description: line.description, quantity: line.quantity.value, unit: line.quantity.unit })),
   } : null, [bomSnapshot, s.bomState.invalidation, s.bomState.pending, s.job.id]);
+  // The takeoff items the priced worksheet can start from, and what its linked lines are checked against. Null while the drawing is not verified: the takeoff is unknown then, so no warning is raised from it.
+  const takeoffOffers = useMemo(() => {
+    const document = s.job.documents.find((entry) => entry.id === s.job.activeDocumentId);
+    const ready = s.persistenceHydrated && Boolean(document && (document.source === "sample" || (document.sha256 && s.activePlanProjectId === s.job.id
+      && s.activePlanBinary?.documentId === document.id && s.activePlanBinary.sha256 === document.sha256 && s.assetReadiness.document.state === "ready")));
+    return ready ? takeoffQuantityOffers(computeTakeoffTotals(s.job, listTakeoffMeasurements(s.job, { sourceReady: true }))) : null;
+  }, [s.job, s.persistenceHydrated, s.activePlanProjectId, s.activePlanBinary, s.assetReadiness.document.state]);
   useEffect(() => {
     let active = true;
     setStockRequest(null);
@@ -2234,7 +2242,7 @@ function CostPane() {
       {s.persistenceHydrated && !s.persistenceError && <QsMeasuredGeometryScope job={s.job} activeSheet={s.sheet} priceBookSession={priceBookSession} sourceReady={hasVerifiedActivePlanIdentity(s)}>
         <IndustryDraftWorkbench key={s.job.id} projectId={s.job.id} documents={s.job.documents} activeDocumentId={s.job.activeDocumentId ?? null} activeSheet={s.sheet} calibrations={s.job.calibrations} />
       </QsMeasuredGeometryScope>}
-      {s.persistenceHydrated && !s.persistenceError ? <PriceBookPanel key={s.job.id} jobId={s.job.id} onSessionChange={setPriceBookSession} bom={pricingBom} stockRequest={stockRequest} />
+      {s.persistenceHydrated && !s.persistenceError ? <PriceBookPanel key={s.job.id} jobId={s.job.id} onSessionChange={setPriceBookSession} bom={pricingBom} stockRequest={stockRequest} takeoffOffers={takeoffOffers} />
         : <IntegrityNotice title="Project storage needs attention" message={s.persistenceError ?? "Restoring the project before opening its price books."} />}
       {generalRuns.length && s.job.runs.some(run => !(run.specification.construction && run.specification.constructionEnabled !== false)) ? <IntegrityNotice title="Fence materials are paused"
         message={`Fence materials, bay layout and recipe review are built only when every run is a fence run. ${generalRuns.map(run => run.label).join(", ")} ${generalRuns.length === 1 ? "is a" : "are"} general construction ${generalRuns.length === 1 ? "run" : "runs"}; change ${generalRuns.length === 1 ? "it" : "them"} to fencing or remove ${generalRuns.length === 1 ? "it" : "them"} in Takeoff to build fence materials.`} /> : null}
