@@ -1,0 +1,45 @@
+{
+  "schema": "xray.trace.roof-note-sheet/v1",
+  "baseUrl": "http://127.0.0.1:8080/",
+  "mode": "red",
+  "startedAt": "2026-10-25T08:16:01.835Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "9feba247834c6f32be2ec1f9d52981d45fb8d2d0",
+    "changes": "M src/lib/planTrace.server.ts"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "checks": [
+        {
+          "id": "the-model-is-built-not-refused",
+          "pass": false,
+          "apiStatus": 422,
+          "mismatch": true,
+          "status": "error",
+          "canvas": false,
+          "text": [
+            "Automatic, source-linked 3D from the drawing’s own vector plan marks. Python scans calibrated sheets, traces wall bands and openings, then builds the roof as an",
+            "No automatic 3D plan model is available yet. The reason is shown below; the 2D source lines remain available.",
+            "Python trace result does not match the active document and selected sheet. The original drawing and quantity takeoff are unchanged.",
+            "8 paths · 40 source segments · 1191.00 × 842.00 page points",
+            "Omitted objects: text: 2. Outlines preserve curves but not fills, text, clipping or image content. These omissions can make the drawing incomplete.",
+            "Source identity and limits5640eb33a09ff9c391b306c7675f626d8946554602c62847894634d4ef8c20a6Job job-b7da64c5-b793-4147-a5e8-a3ecd4d79f8f · document document-da3f4"
+          ],
+          "parts": ""
+        }
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "file": "runs-red/desktop-1280x800/01-visualise.png",
+      "label": "Visualise after opening a plan whose roof pitch is on sheet 2",
+      "bytes": 80163,
+      "sha256": "5db02605da08b34a5c15c3251f69fdd34cdeb844f1aaf89ea8689aff2e252988"
+    }
+  ],
+  "finishedAt": "2026-10-25T08:16:13.143Z"
+}

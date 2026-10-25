@@ -1,5 +1,6 @@
 import { planHighlightFor, type PlanHighlight } from "./planTraceHighlight.ts";
 import { toggleHiddenKind, traceKindLabel, traceKinds, visibleIdentities } from "./planTraceVisibility.ts";
+import { firstVisible, movedLikeADrag, pickWithAssist } from "./pickAssist.ts";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
@@ -421,28 +422,39 @@ export function SourceModelViewer({ model, planName, message, mode = "components
 
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
-    const selectPart = (event: MouseEvent) => {
+    // The id of the nearest VISIBLE part a ray through this client point hits, or null. Hidden parts are passed over: a hidden roof still sits above the walls and openings.
+    const partAt = (clientX: number, clientY: number): string | null => {
       const rect = renderer.domElement.getBoundingClientRect();
-      if (!rect.width || !rect.height) return;
+      if (!rect.width || !rect.height) return null;
       pointer.set(
-        ((event.clientX - rect.left) / rect.width) * 2 - 1,
-        -((event.clientY - rect.top) / rect.height) * 2 + 1,
+        ((clientX - rect.left) / rect.width) * 2 - 1,
+        -((clientY - rect.top) / rect.height) * 2 + 1,
       );
       raycaster.setFromCamera(pointer, camera);
-      const hit = raycaster.intersectObjects([
+      const hits = raycaster.intersectObjects([
         ...instanceGroups.map((group) => group.mesh),
         ...directGroups.flatMap((group) => group.meshes),
-      ], false)[0];
-      if (!hit) return;
-      if (hit.instanceId === undefined) {
-        const nodeId = hit.object.userData.sourceNodeId;
-        if (typeof nodeId === "string" && (!visibleNodeIdsRef.current || visibleNodeIdsRef.current.has(nodeId))) setSelectedId(nodeId);
-        return;
-      }
-      const group = instanceGroups.find((entry) => entry.mesh === hit.object);
-      const part = group?.parts[hit.instanceId];
-      if (part && (!visibleNodeIdsRef.current || visibleNodeIdsRef.current.has(part.nodeId))) setSelectedId(part.nodeId);
+      ], false);
+      return firstVisible(hits, (hit) => {
+        if (hit.instanceId === undefined) {
+          const nodeId = hit.object.userData.sourceNodeId;
+          return typeof nodeId === "string" ? nodeId : null;
+        }
+        return instanceGroups.find((entry) => entry.mesh === hit.object)?.parts[hit.instanceId]?.nodeId ?? null;
+      }, (nodeId) => !visibleNodeIdsRef.current || visibleNodeIdsRef.current.has(nodeId));
     };
+    // A click that just misses (an opening is a box about 25 x 8 px) picks the nearest object within a few pixels; a click that hits is never changed.
+    // An orbit or pan drag ends with a click on the canvas too: a press that travelled further than a click is not a pick.
+    let pressedAt: { x: number; y: number } | null = null;
+    const notePress = (event: PointerEvent) => { pressedAt = { x: event.clientX, y: event.clientY }; };
+    const selectPart = (event: MouseEvent) => {
+      const dragged = movedLikeADrag(pressedAt, { x: event.clientX, y: event.clientY });
+      pressedAt = null;
+      if (dragged) return;
+      const id = pickWithAssist((dx, dy) => partAt(event.clientX + dx, event.clientY + dy));
+      if (id) setSelectedId(id);
+    };
+    renderer.domElement.addEventListener("pointerdown", notePress);
     renderer.domElement.addEventListener("click", selectPart);
 
     const resize = new ResizeObserver(() => {
@@ -462,6 +474,7 @@ export function SourceModelViewer({ model, planName, message, mode = "components
       resize.disconnect();
       orbit.removeEventListener("change", draw);
       host.removeEventListener("wheel", guardWheel, true);
+      renderer.domElement.removeEventListener("pointerdown", notePress);
       renderer.domElement.removeEventListener("click", selectPart);
       orbit.dispose();
       controlsRef.current = null;

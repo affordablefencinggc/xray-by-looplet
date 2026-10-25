@@ -1,7 +1,7 @@
 {
   "schema": "xray.z09.resource-limits/v1",
   "baseUrl": "http://127.0.0.1:8081/",
-  "startedAt": "2026-10-24T15:58:13.604Z",
+  "startedAt": "2026-10-25T09:35:58.817Z",
   "host": "Daniels",
   "node": "v24.19.0",
   "fixtures": {},
@@ -41,8 +41,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 101852,
-      "sha256": "23925e689c6e52d89aef1dc35464dd700741dbf7c4407d0ff19fd0bdb4feea29"
+      "bytes": 114635,
+      "sha256": "b7c63c1224256630f0fba37980fe8301e91160d318b1f9bd06eea23d6b5638d9"
     },
     {
       "kind": "With space freed the same edit is stored and survives a reload",
@@ -51,8 +51,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 109814,
-      "sha256": "c0010fbb7b86e2b41f5519421a531be67d48ea63adecd5c383bd68921572a3a4"
+      "bytes": 126613,
+      "sha256": "0f904c7010feaf41531d433a390e84e3bd2a328180cfc5f7555f767ff469f05c"
     },
     {
       "kind": "A 101 MiB drawing is refused with the 100 MB reason and the project is unchanged",
@@ -61,8 +61,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 104171,
-      "sha256": "606890ee25ad2bad72238c3b7e23b1325c015dcdfba1ffa45c4c4a8877e1b60d"
+      "bytes": 104263,
+      "sha256": "1c5061109f24c9489dd04aa08a500e78bc59a5111fb23a033820523b106cc84a"
     },
     {
       "kind": "Storage is full: the edit is refused with a message and the stored design is unchanged",
@@ -71,8 +71,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 114950,
-      "sha256": "d4950b52ef40a0d0ab5398ed7076dee38f4873cf4d0caf43d2f863711d882092"
+      "bytes": 121147,
+      "sha256": "7dc403c29736f029368179017e8f790dc31a470d6e2accd110ba0b111051129b"
     },
     {
       "kind": "With space freed the same edit is stored and survives a reload",
@@ -81,36 +81,36 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 119514,
-      "sha256": "62fe8a1210cb1ee5cc52ecb8cab6fad5de6b0773e5fa84ee72ffe38305d5d87e"
+      "bytes": 126251,
+      "sha256": "621f15059cc1a353165692bdb7d81b72a5fbc87b8b3cc37561635ba1d66365b1"
     }
   ],
   "browserErrors": [],
   "result": "PASS",
   "source": {
-    "commit": "7973925ff5c63099738a77d10ed5209e6a142a72",
-    "subject": "proof(drawings): resizable sheet list and plan, desktop and tablet, red runs, gates",
+    "commit": "c2a9d88a4b4b226636303b9b4b2d27ac80e24279",
+    "subject": "proof(design): first-screen numbers before and after, real-pointer journey, red run, regression list # checkpoint: design-first-screen-proof",
     "changes": ""
   },
   "checks": [
     {
       "viewport": "desktop-1280x800",
       "found": {
-        "oversized file": "refused in 53 ms (No plans were imported. 1 selected file needs attention: • Oversized-101MiB.pdf: Oversized-101MiB.pdf is larger than the); tab click 120 ms; longest task 81 ms",
+        "oversized file": "refused in 54 ms (No plans were imported. 1 selected file needs attention: • Oversized-101MiB.pdf: Oversized-101MiB.pdf is larger than the); tab click 136 ms; longest task 123 ms",
         "malformed file": "adds nothing (1 documents)",
-        "storage full": "edit refused (Design was not saved: this browser's storage is full. Your stored design is unchanged. Free some space (for example delete old projects or b); stored design byte-identical; longest task 101 ms; 5233672 filler bytes",
+        "storage full": "edit refused (Design was not saved: this browser's storage is full. Your stored design is unchanged. Free some space (for example delete old projects or b); stored design byte-identical; longest task 123 ms; 5233296 filler bytes",
         "retry after space freed": "the same edit is stored and survives a reload"
       }
     },
     {
       "viewport": "tablet-834x1112",
       "found": {
-        "oversized file": "refused in 40 ms (No plans were imported. 1 selected file needs attention: • Oversized-101MiB.pdf: Oversized-101MiB.pdf is larger than the); tab click 141 ms; longest task 80 ms",
+        "oversized file": "refused in 31 ms (No plans were imported. 1 selected file needs attention: • Oversized-101MiB.pdf: Oversized-101MiB.pdf is larger than the); tab click 142 ms; longest task 115 ms",
         "malformed file": "adds nothing (1 documents)",
-        "storage full": "edit refused (Design was not saved: this browser's storage is full. Your stored design is unchanged. Free some space (for example delete old projects or b); stored design byte-identical; longest task 123 ms; 5233672 filler bytes",
+        "storage full": "edit refused (Design was not saved: this browser's storage is full. Your stored design is unchanged. Free some space (for example delete old projects or b); stored design byte-identical; longest task 139 ms; 5233296 filler bytes",
         "retry after space freed": "the same edit is stored and survives a reload"
       }
     }
   ],
-  "finishedAt": "2026-10-24T15:58:51.150Z"
+  "finishedAt": "2026-10-25T09:36:38.831Z"
 }

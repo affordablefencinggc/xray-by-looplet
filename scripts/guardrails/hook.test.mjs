@@ -39,11 +39,20 @@ test("looking at and removing worktrees is still allowed, so an existing one can
   assert.equal(bash("git worktree prune"), "allow");
 });
 
-test("the existing rules still hold: a commit without a checkpoint asks, with one it passes, git add -A is denied", () => {
-  assert.equal(bash("git commit -m x"), "ask");
-  assert.equal(bash("git commit -m x # checkpoint: demo"), "allow");
+test("commit, push and merge never ask Daniel, with or without a checkpoint label; staging the whole tree is still denied", () => {
+  for (const command of ["git commit -m x", "git push github main", "git merge --no-ff feature/x", "git commit -m x # checkpoint: demo", "git fetch origin && git merge FETCH_HEAD"])
+    assert.equal(bash(command), "allow", command);
   assert.equal(bash("git add -A"), "deny");
   assert.equal(bash("git add src/a.ts"), "allow");
+});
+
+test("what can lose work or rewrite shared history asks until the command carries the chat's own label", () => {
+  for (const command of ["git rebase main", "git stash", "git reset --hard HEAD~1", "git checkout -- .", "git push --force github x", "git push -f github x", "git push github x --force-with-lease"])
+    assert.equal(bash(command), "ask", command);
+  for (const command of ["git rebase main # checkpoint: demo", "git stash # checkpoint: demo", "git reset --hard HEAD~1 # checkpoint: demo", "git push --force github x # checkpoint: demo"])
+    assert.equal(bash(command), "allow", command);
+  // Restoring named paths (the usual way a chat undoes a harness's output files) is routine.
+  assert.equal(bash("git checkout -- proof/growth/some-folder"), "allow");
 });
 
 test("the session-start reminder states the no-worktrees and coordination rules", () => {

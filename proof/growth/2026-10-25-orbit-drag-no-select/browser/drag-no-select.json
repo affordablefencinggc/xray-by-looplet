@@ -1,0 +1,91 @@
+{
+  "schema": "xray.orbit-drag-no-select/v1",
+  "baseUrl": "http://127.0.0.1:8083/",
+  "mode": "green",
+  "startedAt": "2026-10-25T09:54:11.501Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "f72a01e20df7e11831417c9bc92306e818329685",
+    "changes": "M src/studio/SourceModelViewer.tsx\n M src/studio/pickAssist.ts"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "checks": [
+        {
+          "id": "a-pixel-over-the-roof-found",
+          "pass": true,
+          "B": {
+            "x": 640,
+            "y": 489.88125,
+            "text": "Estimated hip roof · 5:12 (22.6°) · roof · page-1:roof-estimated-main"
+          }
+        },
+        {
+          "id": "a-wall-is-selected-through-search",
+          "pass": true,
+          "wall": "2822 mm wall · wall · page-1:wall-h-1"
+        },
+        {
+          "id": "a-drag-does-not-change-the-selection",
+          "pass": true,
+          "before": "2822 mm wall · wall · page-1:wall-h-1",
+          "after": "2822 mm wall · wall · page-1:wall-h-1",
+          "dragPx": 70
+        },
+        {
+          "id": "a-plain-click-still-selects",
+          "pass": true,
+          "afterClick": "Estimated hip roof · 5:12 (22.6°) · roof · page-1:roof-estimated-main"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "checks": [
+        {
+          "id": "a-pixel-over-the-roof-found",
+          "pass": true,
+          "B": {
+            "x": 417,
+            "y": 649.99625,
+            "text": "Estimated hip roof · 5:12 (22.6°) · roof · page-1:roof-estimated-main"
+          }
+        },
+        {
+          "id": "a-wall-is-selected-through-search",
+          "pass": true,
+          "wall": "2822 mm wall · wall · page-1:wall-h-1"
+        },
+        {
+          "id": "a-drag-does-not-change-the-selection",
+          "pass": true,
+          "before": "2822 mm wall · wall · page-1:wall-h-1",
+          "after": "2822 mm wall · wall · page-1:wall-h-1",
+          "dragPx": 70
+        },
+        {
+          "id": "a-plain-click-still-selects",
+          "pass": true,
+          "afterClick": "Estimated hip roof · 5:12 (22.6°) · roof · page-1:roof-estimated-main"
+        }
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "file": "runs/desktop-1280x800/01-after-drag.png",
+      "label": "After a drag that ended over the roof: the wall is still the selected object",
+      "bytes": 76071,
+      "sha256": "0d97f667d1ddc6e4f080042c420da200564c8842bb51a3112f6d02a0f5273621"
+    },
+    {
+      "file": "runs/tablet-834x1112/01-after-drag.png",
+      "label": "After a drag that ended over the roof: the wall is still the selected object",
+      "bytes": 98060,
+      "sha256": "1752aa497125ff01ed5259cc413f1b52e0f69bb070c37edc9ffcd322530f0361"
+    }
+  ],
+  "finishedAt": "2026-10-25T09:54:41.017Z"
+}

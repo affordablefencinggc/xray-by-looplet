@@ -1,0 +1,49 @@
+{
+  "schema": "xray.orbit-drag-no-select/v1",
+  "baseUrl": "http://127.0.0.1:8080/",
+  "mode": "red",
+  "startedAt": "2026-10-25T09:54:41.483Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "f72a01e20df7e11831417c9bc92306e818329685",
+    "changes": "M src/studio/SourceModelViewer.tsx\n M src/studio/pickAssist.ts"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "checks": [
+        {
+          "id": "a-pixel-over-the-roof-found",
+          "pass": true,
+          "B": {
+            "x": 640,
+            "y": 489.88125,
+            "text": "Estimated hip roof · 5:12 (22.6°) · roof · page-1:roof-estimated-main"
+          }
+        },
+        {
+          "id": "a-wall-is-selected-through-search",
+          "pass": true,
+          "wall": "2822 mm wall · wall · page-1:wall-h-1"
+        },
+        {
+          "id": "a-drag-does-not-change-the-selection",
+          "pass": false,
+          "before": "2822 mm wall · wall · page-1:wall-h-1",
+          "after": "Estimated hip roof · 5:12 (22.6°) · roof · page-1:roof-estimated-main",
+          "dragPx": 70
+        }
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "file": "runs-red/desktop-1280x800/01-after-drag.png",
+      "label": "After a drag that ended over the roof: the wall is still the selected object",
+      "bytes": 76357,
+      "sha256": "18e08052f0f8b7ef47105908e3eecb04100366c98c88a43108fee9be95db6c9b"
+    }
+  ],
+  "finishedAt": "2026-10-25T09:54:53.697Z"
+}

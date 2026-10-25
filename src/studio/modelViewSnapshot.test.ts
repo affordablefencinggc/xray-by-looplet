@@ -81,3 +81,14 @@ test("R-08: a note over the limit and a malformed selection are refused", () => 
   assert.equal(recordModelView(project, "plan-a", source).annotation, "");
   for (const selection of ["", "x".repeat(301), "bad" + String.fromCharCode(1) + "id"]) assert.throws(() => publishModelView({ ...input(), selection }), /selection/);
 });
+test("R-08: the designed scene publishes a view, but recording a camera for a source drawing is refused with the existing message and records nothing", () => {
+  invalidateModelViews(null, null, null);
+  const designed = publishModelView({ ...input(), documentId: "designed", sourceSha256: "d".repeat(64), sceneId: "designed" });
+  assert.equal(designed.documentId, "designed", "the designed scene does publish a view");
+  const refusal = { message: "Open the matching source in Model before recording its camera." };
+  for (const [documentId, sha] of [["plan-a", source], ["plan-a", "d".repeat(64)], ["designed", source], ["designed-2", "d".repeat(64)]] as const)
+    assert.throws(() => recordModelView(project, documentId, sha), refusal, `${documentId} / ${sha.slice(0, 4)}`);
+  assert.equal(recordedModelView(), null, "nothing was recorded by the refused attempts");
+  invalidateModelViews(project, "plan-a", source);
+  assert.equal(latestModelView(), null, "once the open source drawing is the active document the designed view is dropped");
+});

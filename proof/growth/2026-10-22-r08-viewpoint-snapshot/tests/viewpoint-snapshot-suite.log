@@ -1,30 +1,31 @@
-✔ tool metadata matches the wiring contract (1.0687ms)
-✔ success captures the requested viewer, binds the view to the project and source, stores the render in session memory and returns a receipt with the image (6.0655ms)
-✔ architect captures carry the design revision, no source sha and no camera when the recorded view does not match (1.4821ms)
-✔ a recorded camera from a copied project with the same document and SHA is not sent (0.5862ms)
-✔ appearance direction from a previous project falls back to local defaults before a render request (0.536ms)
-✔ native shell refuses before capture; invalid arguments are reported as tool errors (1.2044ms)
-✔ project mismatch before capture, project change after capture and a change during the render all refuse and store nothing (0.8482ms)
-✔ a delayed architect render is discarded when its design revision or active drawing changes (0.6776ms)
-✔ route failure surfaces its message through the tool wrapper and keeps the previous render (0.8547ms)
-✔ capture results that are errors, malformed, mismatched or oversized are refused before any transport (0.6891ms)
-✔ transport identity checks reject mismatched id, project, image hash and request digest (0.5523ms)
-✔ source-building render is discarded when the active drawing changes during provider work (0.3133ms)
-✔ browser transport posts the validated request, propagates route errors and rejects a digest mismatch; native short-circuits (26.4461ms)
-✔ high-rise floor identity survives camera recording and malformed IDs are rejected (1.6737ms)
-✔ records actual structured camera only for the matching document and SHA (0.6827ms)
-✔ published arrays are copied and immutable; recorded view stays separate from later orbit (0.1854ms)
-✔ source replacement clears both views while same-source tab changes preserve them (0.1475ms)
-✔ malformed projection, source or nonfinite camera cannot enter the session (0.1688ms)
-✔ identical view does not republish while scene and options remain immutable (0.1547ms)
-✔ same document and SHA from a copied project never shares a camera or viewer-session key (0.1683ms)
-✔ R-08: a snapshot keeps the selected part and the note typed when it was recorded (0.247ms)
-✔ R-08: a note over the limit and a malformed selection are refused (0.2239ms)
-ℹ tests 22
+✔ tool metadata matches the wiring contract (0.9319ms)
+✔ success captures the requested viewer, binds the view to the project and source, stores the render in session memory and returns a receipt with the image (4.5793ms)
+✔ architect captures carry the design revision, no source sha and no camera when the recorded view does not match (0.9733ms)
+✔ a recorded camera from a copied project with the same document and SHA is not sent (1.3538ms)
+✔ appearance direction from a previous project falls back to local defaults before a render request (2.0065ms)
+✔ native shell refuses before capture; invalid arguments are reported as tool errors (2.8325ms)
+✔ project mismatch before capture, project change after capture and a change during the render all refuse and store nothing (1.4558ms)
+✔ a delayed architect render is discarded when its design revision or active drawing changes (1.2432ms)
+✔ route failure surfaces its message through the tool wrapper and keeps the previous render (1.5545ms)
+✔ capture results that are errors, malformed, mismatched or oversized are refused before any transport (1.1307ms)
+✔ transport identity checks reject mismatched id, project, image hash and request digest (0.6453ms)
+✔ source-building render is discarded when the active drawing changes during provider work (0.2914ms)
+✔ browser transport posts the validated request, propagates route errors and rejects a digest mismatch; native short-circuits (34.4144ms)
+✔ high-rise floor identity survives camera recording and malformed IDs are rejected (2.0653ms)
+✔ records actual structured camera only for the matching document and SHA (1.3231ms)
+✔ published arrays are copied and immutable; recorded view stays separate from later orbit (0.3366ms)
+✔ source replacement clears both views while same-source tab changes preserve them (0.2152ms)
+✔ malformed projection, source or nonfinite camera cannot enter the session (0.2212ms)
+✔ identical view does not republish while scene and options remain immutable (0.1799ms)
+✔ same document and SHA from a copied project never shares a camera or viewer-session key (1.2173ms)
+✔ R-08: a snapshot keeps the selected part and the note typed when it was recorded (0.3363ms)
+✔ R-08: a note over the limit and a malformed selection are refused (0.5001ms)
+✔ R-08: the designed scene publishes a view, but recording a camera for a source drawing is refused with the existing message and records nothing (0.5339ms)
+ℹ tests 23
 ℹ suites 0
-ℹ pass 22
+ℹ pass 23
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 488.1646
+ℹ duration_ms 528.133

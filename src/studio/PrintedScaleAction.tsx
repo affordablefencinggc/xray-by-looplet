@@ -4,7 +4,11 @@ import { useStudio } from './store';
 import { activePlanForCurrentProject } from './activePlanScope';
 import { reviewedPrintedScale } from './printedScale';
 
-export function PrintedScaleAction() {
+/**
+ * part "ready" is the Scale set card with its Measure a run button, which belongs above the plan; part "apply" is the card that asks for the
+ * printed ratio, which Takeoff > Measure keeps in the Calibration column so it does not push the plan down; "all" (the default) is both.
+ */
+export function PrintedScaleAction({ part = "all" }: { part?: "all" | "apply" | "ready" }) {
   const s = useStudio();
   const [ratio, setRatio] = useState('');
   const [error, setError] = useState('');
@@ -15,6 +19,7 @@ export function PrintedScaleAction() {
   if (s.currentCalibration.locked && s.currentCalibration.coordinateSpace === 'source-page-v1') {
     const candidate = s.currentCalibration.candidates.find(item => item.id === s.currentCalibration.selectedCandidateId);
     if (candidate?.provenance.method !== 'printed PDF scale') return null;
+    if (part === "apply") return null;
     const drawing = s.pane === 'sketch';
     return <section className="integrity-notice printed-scale-ready" role="status">
       <strong>Scale set: 1:{Math.round(s.currentCalibration.metresPerUnit * 72 / 0.0254)} · Sheet {s.sheet + 1}</strong>
@@ -22,6 +27,7 @@ export function PrintedScaleAction() {
       <button className="pill" type="button" onClick={() => s.setTool(drawing ? 'sketch' : 'length')}>{drawing ? 'Draw on this sheet' : 'Measure a run'}</button>
     </section>;
   }
+  if (part === "ready") return null;
   function apply() {
     try {
       const state = useStudio.getState();
