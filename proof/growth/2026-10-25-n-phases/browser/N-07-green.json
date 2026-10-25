@@ -1,0 +1,669 @@
+{
+  "schema": "xray.electrical.n07-phase-equipment/v1",
+  "mode": "green",
+  "baseUrl": "http://127.0.0.1:8101/",
+  "startedAt": "2026-10-25T09:21:54.444Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "branch": "feature/electrical-phases",
+    "commit": "e70bbc0d143e913288b11ce5005f8f120f065fdf",
+    "changes": ""
+  },
+  "input": "Synthetic board and circuit/way CSV only. The cited rating is labelled SYNTHETIC TEST TABLE - not a standard.",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "synthetic-board-imported",
+          "pass": true,
+          "boardId": "DB-1",
+          "totalWays": 6
+        },
+        {
+          "id": "circuit-way-phases-and-file-line-source-imported",
+          "pass": true,
+          "circuitPhase": "L1",
+          "wayPhase": "L2"
+        },
+        {
+          "id": "board-way-counts-and-spare-numbers-rendered",
+          "pass": true,
+          "board": "DB-1",
+          "totalWays": 6,
+          "used": 3,
+          "spare": 3,
+          "spareWayNumbers": [
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "id": "way-equipment-and-sourced-rating-rendered",
+          "pass": true,
+          "equipment": "Scroll sideways to read every column in this schedule. Recorded phase and equipment by way; details appear as entered Board Way Circuit Phase Device Rating (A) Rating source Revision Row source DB-1 1 C1 L2 CB-SYN-1 37 SYNTHETIC TEST TABLE - not a standard; Imported from pasted CSV, line 2 SYNTH-REV-A Imported from pasted CSV, line 2 DB-1 2 C2 L2 Not supplied Not supplied Not supplied Not supplied"
+        },
+        {
+          "id": "phase-mismatch-names-board-way-and-both-phases",
+          "pass": true,
+          "sentence": "Circuit C1 is marked L1, but DB-1 way 1 is marked L2."
+        },
+        {
+          "id": "phases-equipment-and-sources-survive-reload",
+          "pass": true
+        },
+        {
+          "id": "no-page-width-horizontal-overflow",
+          "pass": true,
+          "overflow": false,
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          }
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/desktop-1280x800/00-board-ways-left.png",
+          "label": "Board way totals and spare way numbers",
+          "bytes": 128118,
+          "sha256": "a81a225d0e6fd3ec247a2753739edee5c65332d60039a05a652c27b324eb9b6d",
+          "width": 1280,
+          "height": 800,
+          "scroll": {
+            "clientWidth": 496,
+            "scrollWidth": 520,
+            "scrollLeft": 0
+          }
+        },
+        {
+          "file": "runs/desktop-1280x800/00-board-ways-right.png",
+          "label": "The board way table can scroll to all columns",
+          "bytes": 127034,
+          "sha256": "e028761b58f62dbf9252de35844bd2b3f74764bc27472071de846392abaf221c",
+          "width": 1280,
+          "height": 800,
+          "scroll": {
+            "clientWidth": 496,
+            "scrollWidth": 520,
+            "scrollLeft": 24
+          }
+        },
+        {
+          "file": "runs/desktop-1280x800/01-way-equipment-left.png",
+          "label": "The board schedule shows the imported phase, circuit, device and rating",
+          "bytes": 127291,
+          "sha256": "508f3f21e3966f87d641fa591b90d086a5e0def5fa165cf0231c88d4a8c524a5",
+          "width": 1280,
+          "height": 800,
+          "scroll": {
+            "clientWidth": 496,
+            "scrollWidth": 760,
+            "scrollLeft": 0
+          }
+        },
+        {
+          "file": "runs/desktop-1280x800/02-way-equipment-source.png",
+          "label": "The way record carries the synthetic rating source and revision",
+          "bytes": 127120,
+          "sha256": "c170ce56c68cd231ea27b8b8332f25cc327391b7603b14b2f72c171fd4f3944c",
+          "width": 1280,
+          "height": 800,
+          "scroll": {
+            "clientWidth": 496,
+            "scrollWidth": 760,
+            "scrollLeft": 264
+          }
+        },
+        {
+          "file": "runs/desktop-1280x800/03-phase-mismatch.png",
+          "label": "The finding names DB-1 way 1 and circuit phase L1 versus way phase L2",
+          "bytes": 125343,
+          "sha256": "865f6b6b1a154bcdefa617e2d43998837e80008585fe38b6ca9134bfa7e94ff9",
+          "width": 1280,
+          "height": 800,
+          "scroll": {
+            "clientWidth": 496,
+            "scrollWidth": 496,
+            "scrollLeft": 0
+          }
+        },
+        {
+          "file": "runs/desktop-1280x800/04-after-reload.png",
+          "label": "Imported phase assignments and the way mismatch remain after reload",
+          "bytes": 120632,
+          "sha256": "658b5b0d8d31634667e4ef56f35b66304359e6877415d95dcf7ee91a9c4780c5",
+          "width": 1280,
+          "height": 800,
+          "scroll": {
+            "clientWidth": 496,
+            "scrollWidth": 496,
+            "scrollLeft": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "synthetic-board-imported",
+          "pass": true,
+          "boardId": "DB-1",
+          "totalWays": 6
+        },
+        {
+          "id": "circuit-way-phases-and-file-line-source-imported",
+          "pass": true,
+          "circuitPhase": "L1",
+          "wayPhase": "L2"
+        },
+        {
+          "id": "board-way-counts-and-spare-numbers-rendered",
+          "pass": true,
+          "board": "DB-1",
+          "totalWays": 6,
+          "used": 3,
+          "spare": 3,
+          "spareWayNumbers": [
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "id": "way-equipment-and-sourced-rating-rendered",
+          "pass": true,
+          "equipment": "Scroll sideways to read every column in this schedule. Recorded phase and equipment by way; details appear as entered Board Way Circuit Phase Device Rating (A) Rating source Revision Row source DB-1 1 C1 L2 CB-SYN-1 37 SYNTHETIC TEST TABLE - not a standard; Imported from pasted CSV, line 2 SYNTH-REV-A Imported from pasted CSV, line 2 DB-1 2 C2 L2 Not supplied Not supplied Not supplied Not supplied"
+        },
+        {
+          "id": "phase-mismatch-names-board-way-and-both-phases",
+          "pass": true,
+          "sentence": "Circuit C1 is marked L1, but DB-1 way 1 is marked L2."
+        },
+        {
+          "id": "phases-equipment-and-sources-survive-reload",
+          "pass": true
+        },
+        {
+          "id": "no-page-width-horizontal-overflow",
+          "pass": true,
+          "overflow": false,
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          }
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/tablet-834x1112/00-board-ways-left.png",
+          "label": "Board way totals and spare way numbers",
+          "bytes": 110898,
+          "sha256": "d27ab94a54a226ad18060f1733cee9d73961ee2b77ea6f1493463957b0a40b61",
+          "width": 834,
+          "height": 1112,
+          "scroll": {
+            "clientWidth": 726,
+            "scrollWidth": 726,
+            "scrollLeft": 0
+          }
+        },
+        {
+          "file": "runs/tablet-834x1112/00-board-ways-right.png",
+          "label": "The board way table can scroll to all columns",
+          "bytes": 110898,
+          "sha256": "d27ab94a54a226ad18060f1733cee9d73961ee2b77ea6f1493463957b0a40b61",
+          "width": 834,
+          "height": 1112,
+          "scroll": {
+            "clientWidth": 726,
+            "scrollWidth": 726,
+            "scrollLeft": 0
+          }
+        },
+        {
+          "file": "runs/tablet-834x1112/01-way-equipment-left.png",
+          "label": "The board schedule shows the imported phase, circuit, device and rating",
+          "bytes": 106050,
+          "sha256": "bb324134cf0f2c994d5b8898e88c5604a88301ca48f4363ffb90b3f878d80054",
+          "width": 834,
+          "height": 1112,
+          "scroll": {
+            "clientWidth": 726,
+            "scrollWidth": 760,
+            "scrollLeft": 0
+          }
+        },
+        {
+          "file": "runs/tablet-834x1112/02-way-equipment-source.png",
+          "label": "The way record carries the synthetic rating source and revision",
+          "bytes": 104974,
+          "sha256": "9909554034423a51ce557db9919dcf770263bbda542b77e29286dd73aaf016ca",
+          "width": 834,
+          "height": 1112,
+          "scroll": {
+            "clientWidth": 726,
+            "scrollWidth": 760,
+            "scrollLeft": 34
+          }
+        },
+        {
+          "file": "runs/tablet-834x1112/03-phase-mismatch.png",
+          "label": "The finding names DB-1 way 1 and circuit phase L1 versus way phase L2",
+          "bytes": 106917,
+          "sha256": "61532e622074919a60075f55bbe876fa9064baec68d9e83f359be2684ce6712c",
+          "width": 834,
+          "height": 1112,
+          "scroll": {
+            "clientWidth": 726,
+            "scrollWidth": 726,
+            "scrollLeft": 0
+          }
+        },
+        {
+          "file": "runs/tablet-834x1112/04-after-reload.png",
+          "label": "Imported phase assignments and the way mismatch remain after reload",
+          "bytes": 108109,
+          "sha256": "cc6ecde65d55b44841f728543c9501930461606e4617971ac87f82d5d4eb1a5b",
+          "width": 834,
+          "height": 1112,
+          "scroll": {
+            "clientWidth": 726,
+            "scrollWidth": 726,
+            "scrollLeft": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "mobile-390x844",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "checks": [
+        {
+          "id": "synthetic-board-imported",
+          "pass": true,
+          "boardId": "DB-1",
+          "totalWays": 6
+        },
+        {
+          "id": "circuit-way-phases-and-file-line-source-imported",
+          "pass": true,
+          "circuitPhase": "L1",
+          "wayPhase": "L2"
+        },
+        {
+          "id": "board-way-counts-and-spare-numbers-rendered",
+          "pass": true,
+          "board": "DB-1",
+          "totalWays": 6,
+          "used": 3,
+          "spare": 3,
+          "spareWayNumbers": [
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "id": "way-equipment-and-sourced-rating-rendered",
+          "pass": true,
+          "equipment": "Scroll sideways to read every column in this schedule. Recorded phase and equipment by way; details appear as entered Board Way Circuit Phase Device Rating (A) Rating source Revision Row source DB-1 1 C1 L2 CB-SYN-1 37 SYNTHETIC TEST TABLE - not a standard; Imported from pasted CSV, line 2 SYNTH-REV-A Imported from pasted CSV, line 2 DB-1 2 C2 L2 Not supplied Not supplied Not supplied Not supplied"
+        },
+        {
+          "id": "phase-mismatch-names-board-way-and-both-phases",
+          "pass": true,
+          "sentence": "Circuit C1 is marked L1, but DB-1 way 1 is marked L2."
+        },
+        {
+          "id": "phases-equipment-and-sources-survive-reload",
+          "pass": true
+        },
+        {
+          "id": "no-page-width-horizontal-overflow",
+          "pass": true,
+          "overflow": false,
+          "viewport": {
+            "name": "mobile-390x844",
+            "width": 390,
+            "height": 844
+          }
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs/mobile-390x844/00-board-ways-left.png",
+          "label": "Board way totals and spare way numbers",
+          "bytes": 55164,
+          "sha256": "934db652349d8392ee5ba5030136fa17cbc0d167aebcbc081fc4db4fc82c02b1",
+          "width": 390,
+          "height": 844,
+          "scroll": {
+            "clientWidth": 290,
+            "scrollWidth": 520,
+            "scrollLeft": 0
+          }
+        },
+        {
+          "file": "runs/mobile-390x844/00-board-ways-right.png",
+          "label": "The board way table can scroll to all columns",
+          "bytes": 50199,
+          "sha256": "9dc2b21ee9c87909769740c7dbc8ff898ad432bb4a1bc17dec6c51d5f471c7d6",
+          "width": 390,
+          "height": 844,
+          "scroll": {
+            "clientWidth": 290,
+            "scrollWidth": 520,
+            "scrollLeft": 230
+          }
+        },
+        {
+          "file": "runs/mobile-390x844/01-way-equipment-left.png",
+          "label": "The board schedule shows the imported phase, circuit, device and rating",
+          "bytes": 50892,
+          "sha256": "471ba7d14ad2024438f0988a2e51f7d73e2bf0b92692f079dbf70ddfb769ec42",
+          "width": 390,
+          "height": 844,
+          "scroll": {
+            "clientWidth": 290,
+            "scrollWidth": 760,
+            "scrollLeft": 0
+          }
+        },
+        {
+          "file": "runs/mobile-390x844/02-way-equipment-source.png",
+          "label": "The way record carries the synthetic rating source and revision",
+          "bytes": 48690,
+          "sha256": "2e9f6a2ccb08639783c302eaff3e39bed7a020947ff0e80671f3a8ec65d4e742",
+          "width": 390,
+          "height": 844,
+          "scroll": {
+            "clientWidth": 290,
+            "scrollWidth": 760,
+            "scrollLeft": 470
+          }
+        },
+        {
+          "file": "runs/mobile-390x844/03-phase-mismatch.png",
+          "label": "The finding names DB-1 way 1 and circuit phase L1 versus way phase L2",
+          "bytes": 54546,
+          "sha256": "46ad3a56ab08817740ed42a59cea0a609114359cd100abf3d7f818eaf583ab1b",
+          "width": 390,
+          "height": 844,
+          "scroll": {
+            "clientWidth": 290,
+            "scrollWidth": 290,
+            "scrollLeft": 0
+          }
+        },
+        {
+          "file": "runs/mobile-390x844/04-after-reload.png",
+          "label": "Imported phase assignments and the way mismatch remain after reload",
+          "bytes": 50503,
+          "sha256": "33636039cd241b8a7fa197f9861e0f4dca54d2ca9a2f4fce58598b0f0cb67590",
+          "width": 390,
+          "height": 844,
+          "scroll": {
+            "clientWidth": 290,
+            "scrollWidth": 290,
+            "scrollLeft": 0
+          }
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "finishedAt": "2026-10-25T09:22:06.518Z",
+  "result": "PASS",
+  "screenshots": [
+    {
+      "file": "runs/desktop-1280x800/00-board-ways-left.png",
+      "label": "Board way totals and spare way numbers",
+      "bytes": 128118,
+      "sha256": "a81a225d0e6fd3ec247a2753739edee5c65332d60039a05a652c27b324eb9b6d",
+      "width": 1280,
+      "height": 800,
+      "scroll": {
+        "clientWidth": 496,
+        "scrollWidth": 520,
+        "scrollLeft": 0
+      }
+    },
+    {
+      "file": "runs/desktop-1280x800/00-board-ways-right.png",
+      "label": "The board way table can scroll to all columns",
+      "bytes": 127034,
+      "sha256": "e028761b58f62dbf9252de35844bd2b3f74764bc27472071de846392abaf221c",
+      "width": 1280,
+      "height": 800,
+      "scroll": {
+        "clientWidth": 496,
+        "scrollWidth": 520,
+        "scrollLeft": 24
+      }
+    },
+    {
+      "file": "runs/desktop-1280x800/01-way-equipment-left.png",
+      "label": "The board schedule shows the imported phase, circuit, device and rating",
+      "bytes": 127291,
+      "sha256": "508f3f21e3966f87d641fa591b90d086a5e0def5fa165cf0231c88d4a8c524a5",
+      "width": 1280,
+      "height": 800,
+      "scroll": {
+        "clientWidth": 496,
+        "scrollWidth": 760,
+        "scrollLeft": 0
+      }
+    },
+    {
+      "file": "runs/desktop-1280x800/02-way-equipment-source.png",
+      "label": "The way record carries the synthetic rating source and revision",
+      "bytes": 127120,
+      "sha256": "c170ce56c68cd231ea27b8b8332f25cc327391b7603b14b2f72c171fd4f3944c",
+      "width": 1280,
+      "height": 800,
+      "scroll": {
+        "clientWidth": 496,
+        "scrollWidth": 760,
+        "scrollLeft": 264
+      }
+    },
+    {
+      "file": "runs/desktop-1280x800/03-phase-mismatch.png",
+      "label": "The finding names DB-1 way 1 and circuit phase L1 versus way phase L2",
+      "bytes": 125343,
+      "sha256": "865f6b6b1a154bcdefa617e2d43998837e80008585fe38b6ca9134bfa7e94ff9",
+      "width": 1280,
+      "height": 800,
+      "scroll": {
+        "clientWidth": 496,
+        "scrollWidth": 496,
+        "scrollLeft": 0
+      }
+    },
+    {
+      "file": "runs/desktop-1280x800/04-after-reload.png",
+      "label": "Imported phase assignments and the way mismatch remain after reload",
+      "bytes": 120632,
+      "sha256": "658b5b0d8d31634667e4ef56f35b66304359e6877415d95dcf7ee91a9c4780c5",
+      "width": 1280,
+      "height": 800,
+      "scroll": {
+        "clientWidth": 496,
+        "scrollWidth": 496,
+        "scrollLeft": 0
+      }
+    },
+    {
+      "file": "runs/tablet-834x1112/00-board-ways-left.png",
+      "label": "Board way totals and spare way numbers",
+      "bytes": 110898,
+      "sha256": "d27ab94a54a226ad18060f1733cee9d73961ee2b77ea6f1493463957b0a40b61",
+      "width": 834,
+      "height": 1112,
+      "scroll": {
+        "clientWidth": 726,
+        "scrollWidth": 726,
+        "scrollLeft": 0
+      }
+    },
+    {
+      "file": "runs/tablet-834x1112/00-board-ways-right.png",
+      "label": "The board way table can scroll to all columns",
+      "bytes": 110898,
+      "sha256": "d27ab94a54a226ad18060f1733cee9d73961ee2b77ea6f1493463957b0a40b61",
+      "width": 834,
+      "height": 1112,
+      "scroll": {
+        "clientWidth": 726,
+        "scrollWidth": 726,
+        "scrollLeft": 0
+      }
+    },
+    {
+      "file": "runs/tablet-834x1112/01-way-equipment-left.png",
+      "label": "The board schedule shows the imported phase, circuit, device and rating",
+      "bytes": 106050,
+      "sha256": "bb324134cf0f2c994d5b8898e88c5604a88301ca48f4363ffb90b3f878d80054",
+      "width": 834,
+      "height": 1112,
+      "scroll": {
+        "clientWidth": 726,
+        "scrollWidth": 760,
+        "scrollLeft": 0
+      }
+    },
+    {
+      "file": "runs/tablet-834x1112/02-way-equipment-source.png",
+      "label": "The way record carries the synthetic rating source and revision",
+      "bytes": 104974,
+      "sha256": "9909554034423a51ce557db9919dcf770263bbda542b77e29286dd73aaf016ca",
+      "width": 834,
+      "height": 1112,
+      "scroll": {
+        "clientWidth": 726,
+        "scrollWidth": 760,
+        "scrollLeft": 34
+      }
+    },
+    {
+      "file": "runs/tablet-834x1112/03-phase-mismatch.png",
+      "label": "The finding names DB-1 way 1 and circuit phase L1 versus way phase L2",
+      "bytes": 106917,
+      "sha256": "61532e622074919a60075f55bbe876fa9064baec68d9e83f359be2684ce6712c",
+      "width": 834,
+      "height": 1112,
+      "scroll": {
+        "clientWidth": 726,
+        "scrollWidth": 726,
+        "scrollLeft": 0
+      }
+    },
+    {
+      "file": "runs/tablet-834x1112/04-after-reload.png",
+      "label": "Imported phase assignments and the way mismatch remain after reload",
+      "bytes": 108109,
+      "sha256": "cc6ecde65d55b44841f728543c9501930461606e4617971ac87f82d5d4eb1a5b",
+      "width": 834,
+      "height": 1112,
+      "scroll": {
+        "clientWidth": 726,
+        "scrollWidth": 726,
+        "scrollLeft": 0
+      }
+    },
+    {
+      "file": "runs/mobile-390x844/00-board-ways-left.png",
+      "label": "Board way totals and spare way numbers",
+      "bytes": 55164,
+      "sha256": "934db652349d8392ee5ba5030136fa17cbc0d167aebcbc081fc4db4fc82c02b1",
+      "width": 390,
+      "height": 844,
+      "scroll": {
+        "clientWidth": 290,
+        "scrollWidth": 520,
+        "scrollLeft": 0
+      }
+    },
+    {
+      "file": "runs/mobile-390x844/00-board-ways-right.png",
+      "label": "The board way table can scroll to all columns",
+      "bytes": 50199,
+      "sha256": "9dc2b21ee9c87909769740c7dbc8ff898ad432bb4a1bc17dec6c51d5f471c7d6",
+      "width": 390,
+      "height": 844,
+      "scroll": {
+        "clientWidth": 290,
+        "scrollWidth": 520,
+        "scrollLeft": 230
+      }
+    },
+    {
+      "file": "runs/mobile-390x844/01-way-equipment-left.png",
+      "label": "The board schedule shows the imported phase, circuit, device and rating",
+      "bytes": 50892,
+      "sha256": "471ba7d14ad2024438f0988a2e51f7d73e2bf0b92692f079dbf70ddfb769ec42",
+      "width": 390,
+      "height": 844,
+      "scroll": {
+        "clientWidth": 290,
+        "scrollWidth": 760,
+        "scrollLeft": 0
+      }
+    },
+    {
+      "file": "runs/mobile-390x844/02-way-equipment-source.png",
+      "label": "The way record carries the synthetic rating source and revision",
+      "bytes": 48690,
+      "sha256": "2e9f6a2ccb08639783c302eaff3e39bed7a020947ff0e80671f3a8ec65d4e742",
+      "width": 390,
+      "height": 844,
+      "scroll": {
+        "clientWidth": 290,
+        "scrollWidth": 760,
+        "scrollLeft": 470
+      }
+    },
+    {
+      "file": "runs/mobile-390x844/03-phase-mismatch.png",
+      "label": "The finding names DB-1 way 1 and circuit phase L1 versus way phase L2",
+      "bytes": 54546,
+      "sha256": "46ad3a56ab08817740ed42a59cea0a609114359cd100abf3d7f818eaf583ab1b",
+      "width": 390,
+      "height": 844,
+      "scroll": {
+        "clientWidth": 290,
+        "scrollWidth": 290,
+        "scrollLeft": 0
+      }
+    },
+    {
+      "file": "runs/mobile-390x844/04-after-reload.png",
+      "label": "Imported phase assignments and the way mismatch remain after reload",
+      "bytes": 50503,
+      "sha256": "33636039cd241b8a7fa197f9861e0f4dca54d2ca9a2f4fce58598b0f0cb67590",
+      "width": 390,
+      "height": 844,
+      "scroll": {
+        "clientWidth": 290,
+        "scrollWidth": 290,
+        "scrollLeft": 0
+      }
+    }
+  ]
+}

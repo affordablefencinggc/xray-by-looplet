@@ -47,14 +47,29 @@ export function ElectricalDraftResult({ result }: { result: ElectricalFormResult
 
     {result.boardSchedule && <div data-electrical-section="board-schedule">
       <h3>Board ways and spares</h3>
-      <div className="industry-table-wrap"><table>
+      <div className="industry-table-wrap" data-electrical-board-ways role="region" aria-label="Board ways and spare ways" tabIndex={0}>
+        <p className="industry-note">Scroll sideways to read each board's way count and spare numbers.</p>
+        <table>
         <caption>Ways used and spare for each board</caption>
         <thead><tr><th>Board</th><th>Total ways</th><th>Used</th><th>Spare</th><th>Spare way numbers</th></tr></thead>
         <tbody>{result.boardSchedule.boards.map((board) => <tr key={board.boardId}>
           <td>{board.boardId}</td><td>{board.totalWays}</td><td>{board.usedWays}</td><td>{board.spareWays}</td>
           <td>{board.spareWayNumbers.length === 0 ? "None" : board.spareWayNumbers.join(", ")}</td>
         </tr>)}</tbody>
-      </table></div>
+        </table>
+      </div>
+      <div className="industry-table-wrap" data-electrical-way-equipment role="region" aria-label="Electrical way phase and equipment schedule" tabIndex={0}>
+        <p className="industry-note">Scroll sideways to read every column in this schedule.</p>
+        <table>
+        <caption>Recorded phase and equipment by way; details appear as entered</caption>
+        <thead><tr><th>Board</th><th>Way</th><th>Circuit</th><th>Phase</th><th>Device</th><th>Rating (A)</th><th>Rating source</th><th>Revision</th><th>Row source</th></tr></thead>
+        <tbody>{result.boardSchedule.assignments.map((assignment, index) => <tr key={assignment.boardId + "-" + assignment.wayNumber + "-" + assignment.circuitId + "-" + index}>
+          <td>{assignment.boardId}</td><td>{assignment.wayNumber}</td><td>{assignment.circuitId}</td><td>{assignment.phase}</td>
+          <td>{assignment.deviceId || "Not supplied"}</td><td>{assignment.equipmentRatingA?.value ?? "Not supplied"}</td>
+          <td>{assignment.equipmentRatingA?.sourceReference ?? "Not supplied"}</td><td>{assignment.equipmentRevision || "Not supplied"}</td><td>{assignment.sourceReference || "Typed entry"}</td>
+        </tr>)}</tbody>
+        </table>
+      </div>
       {issueList(result.boardSchedule.issues)}
     </div>}
 

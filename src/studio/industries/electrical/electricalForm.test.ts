@@ -79,6 +79,16 @@ test("a blank diversity factor leaves demand unknown, never zero; a reference wi
   assert.throws(() => calculateElectricalForm(form({ loads: halfFilled })), /Load 1 diversity factor: enter the value for this reference/);
 });
 
+test("N-07 form phases reconcile circuit and way and retain sourced equipment on the way", () => {
+  const load = { ...createEmptyElectricalLoad(), circuitId: "C1", boardId: "DB-1", phase: "L1" as const, connectedKw: op("7.1") };
+  const assignment = { ...createEmptyElectricalAssignment(), boardId: "DB-1", circuitId: "C1", wayNumber: "1", phase: "L2" as const, deviceId: "CB-SYN-1", equipmentRatingA: op("37", "SYNTHETIC TEST TABLE - not a standard"), equipmentRevision: "SYNTH-REV-A" };
+  const result = calculateElectricalForm(form({ loads: [load], boards: [jboard], assignments: [assignment] }));
+  assert.deepEqual(result.circuitBoardJoin!.issues, [{ kind: "way-phase-mismatch", circuitId: "C1", boardId: "DB-1", wayNumber: 1, circuitPhase: "L1", wayPhase: "L2" }]);
+  assert.equal(result.circuitBoardJoin!.phaseReconciled, false);
+  assert.deepEqual(result.boardSchedule!.assignments[0].equipmentRatingA, { value: 37, sourceReference: "SYNTHETIC TEST TABLE - not a standard" });
+  assert.equal(result.boardSchedule!.assignments[0].equipmentRevision, "SYNTH-REV-A");
+});
+
 test("a diversity factor above 1 is refused by the engine and reported as one plain sentence by the screen helper", () => {
   const loads = [{ ...createEmptyElectricalLoad(), circuitId: "C1", boardId: "DB-1", connectedKw: op("10"), diversityFactor: op("1.5") }];
   const evaluated = evaluateElectricalForm(form({ loads }));
@@ -374,4 +384,27 @@ test("blank identity rows are skipped and an older saved draft without them stil
   void identityCircuits; void identityDocuments; void identityReferences;
   const parsed = electricalFormSchema.parse(old);
   assert.deepEqual([parsed.identityCircuits, parsed.identityDocuments, parsed.identityReferences], [[], [], []]);
+});
+
+
+test("legacy circuit and way records open with phase and equipment marked not stated", () => {
+  const legacy = JSON.parse(JSON.stringify(form({
+    loads: [{ ...createEmptyElectricalLoad(), circuitId: "C1", boardId: "DB-1", connectedKw: op("7.1") }],
+    boards: [jboard],
+    assignments: [{ ...createEmptyElectricalAssignment(), boardId: "DB-1", circuitId: "C1", wayNumber: "1" }],
+  })));
+  delete legacy.loads[0].phase;
+  delete legacy.assignments[0].phase;
+  delete legacy.assignments[0].deviceId;
+  delete legacy.assignments[0].equipmentRatingA;
+  delete legacy.assignments[0].equipmentRevision;
+  delete legacy.assignments[0].sourceReference;
+
+  const parsed = electricalFormSchema.parse(legacy);
+  assert.equal(parsed.loads[0].phase, "not stated");
+  assert.equal(parsed.assignments[0].phase, "not stated");
+  assert.equal(parsed.assignments[0].deviceId, "");
+  assert.equal(parsed.assignments[0].equipmentRatingA?.value, "");
+  assert.equal(parsed.assignments[0].equipmentRevision, "");
+  assert.equal(calculateElectricalForm(legacy).circuitBoardJoin!.phaseReconciled, null);
 });

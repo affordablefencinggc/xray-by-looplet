@@ -37,6 +37,8 @@ import {
 } from "./electricalForm.ts";
 
 type OperandForm = { value: string; sourceReference: string };
+const CIRCUIT_PHASE_OPTIONS = ["not stated", "L1", "L2", "L3", "3-phase"] as const;
+const WAY_PHASE_OPTIONS = ["not stated", "L1", "L2", "L3"] as const;
 
 export function ElectricalDraftPanel({ value, onChange, disabled }: IndustryDraftPanelProps<ElectricalForm>) {
   const prefix = useId();
@@ -52,6 +54,9 @@ export function ElectricalDraftPanel({ value, onChange, disabled }: IndustryDraf
   );
   const textField = (id: string, label: string, current: string, set: (next: string) => void, mode?: "numeric") => (
     <label htmlFor={`${prefix}-${id}`} key={id}>{label}<input id={`${prefix}-${id}`} inputMode={mode} value={current} onChange={event => set(event.target.value)} /></label>
+  );
+  const selectField = <Option extends string,>(id: string, label: string, current: Option, options: readonly Option[], set: (next: Option) => void) => (
+    <label htmlFor={`${prefix}-${id}`} key={id}>{label}<select id={`${prefix}-${id}`} value={current} onChange={event => set(event.target.value as Option)}>{options.map(option => <option key={option} value={option}>{option}</option>)}</select></label>
   );
 
   return <form className="industry-form" data-electrical-worksheet="true" onSubmit={event => {
@@ -81,7 +86,7 @@ export function ElectricalDraftPanel({ value, onChange, disabled }: IndustryDraf
 
     <fieldset disabled={disabled}>
       <legend>Load schedule</legend>
-      <p className="industry-note">Demand is worked out only where every circuit on a board has a diversity factor you entered. Leave the factor blank if you do not have one: demand then shows as Unknown, not zero.</p>
+      <p className="industry-note">Demand is worked out only where every circuit on a board has a diversity factor you entered. Leave the factor blank if you do not have one: demand then shows as Unknown, not zero. Set each circuit phase from your schedule; an old imported file without phases stays not stated.</p>
       {value.loads.map((load, index) => {
         const diversity = load.diversityFactor ?? { value: "", sourceReference: "" };
         return <fieldset key={index}>
@@ -89,6 +94,7 @@ export function ElectricalDraftPanel({ value, onChange, disabled }: IndustryDraf
           <div className="industry-fields">
             {textField(`load-${index}-circuit`, "Circuit", load.circuitId, next => change({ ...value, loads: value.loads.map((entry, i) => i === index ? { ...entry, circuitId: next } : entry) }))}
             {textField(`load-${index}-board`, "Board", load.boardId, next => change({ ...value, loads: value.loads.map((entry, i) => i === index ? { ...entry, boardId: next } : entry) }))}
+            {selectField(`load-${index}-phase`, "Circuit phase", load.phase, CIRCUIT_PHASE_OPTIONS, phase => change({ ...value, loads: value.loads.map((entry, i) => i === index ? { ...entry, phase } : entry) }))}
           </div>
           {operandFields(`load-${index}-kw`, "Connected load (kW)", load.connectedKw, next => change({ ...value, loads: value.loads.map((entry, i) => i === index ? { ...entry, connectedKw: next } : entry) }))}
           {operandFields(`load-${index}-diversity`, "Diversity factor (0 to 1, optional)", diversity, next => change({ ...value, loads: value.loads.map((entry, i) => i === index ? { ...entry, diversityFactor: next } : entry) }))}
@@ -126,7 +132,11 @@ export function ElectricalDraftPanel({ value, onChange, disabled }: IndustryDraf
           {textField(`way-${index}-board`, "Board", entry.boardId, next => change({ ...value, assignments: value.assignments.map((row, i) => i === index ? { ...row, boardId: next } : row) }))}
           {textField(`way-${index}-circuit`, "Circuit", entry.circuitId, next => change({ ...value, assignments: value.assignments.map((row, i) => i === index ? { ...row, circuitId: next } : row) }))}
           {textField(`way-${index}-number`, "Way number", entry.wayNumber, next => change({ ...value, assignments: value.assignments.map((row, i) => i === index ? { ...row, wayNumber: next } : row) }), "numeric")}
+          {selectField(`way-${index}-phase`, "Way phase", entry.phase, WAY_PHASE_OPTIONS, phase => change({ ...value, assignments: value.assignments.map((row, i) => i === index ? { ...row, phase } : row) }))}
+          {textField(`way-${index}-device`, "Way equipment device", entry.deviceId, deviceId => change({ ...value, assignments: value.assignments.map((row, i) => i === index ? { ...row, deviceId } : row) }))}
+          {textField(`way-${index}-revision`, "Equipment revision", entry.equipmentRevision, equipmentRevision => change({ ...value, assignments: value.assignments.map((row, i) => i === index ? { ...row, equipmentRevision } : row) }))}
         </div>
+        {operandFields(`way-${index}-rating`, "Equipment rating (A, with source)", entry.equipmentRatingA ?? { value: "", sourceReference: "" }, equipmentRatingA => change({ ...value, assignments: value.assignments.map((row, i) => i === index ? { ...row, equipmentRatingA } : row) }))}
         <button type="button" onClick={() => change({ ...value, assignments: value.assignments.filter((_, i) => i !== index) })}>Remove circuit way {index + 1}</button>
       </fieldset>)}
       <div className="industry-actions"><button type="button" disabled={value.assignments.length >= 2000} onClick={() => change({ ...value, assignments: [...value.assignments, createEmptyElectricalAssignment()] })}>Add circuit way</button></div>

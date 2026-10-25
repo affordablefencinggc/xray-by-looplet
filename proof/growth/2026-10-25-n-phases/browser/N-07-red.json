@@ -1,0 +1,145 @@
+{
+  "schema": "xray.electrical.n07-phase-equipment/v1",
+  "mode": "expect-red",
+  "baseUrl": "http://127.0.0.1:8101/",
+  "startedAt": "2026-10-25T09:22:52.540Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "branch": "feature/electrical-review",
+    "commit": "016215583fbca0ffc58b45cb0439497e51c9c6fb",
+    "changes": ""
+  },
+  "input": "Synthetic board and circuit/way CSV only. The cited rating is labelled SYNTHETIC TEST TABLE - not a standard.",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "synthetic-board-imported",
+          "pass": true,
+          "boardId": "DB-1",
+          "totalWays": 6
+        },
+        {
+          "id": "new-columns-refused",
+          "pass": true,
+          "refusal": "Import circuit loads and board ways from a CSV Columns: circuit, board, way, load kw; optionally diversity. One row is one circuit: its board, its way and its connected load in kW. A blank diversity means not supplied, and a blank or Unknown load or way is refused; neither is read as zero or as 1. If any row is wrong nothing is imported. Boards and their way counts below are still entered by you. This reads a table you supply: it applies no stand"
+        },
+        {
+          "id": "refusal-state-survives-reload",
+          "pass": true
+        },
+        {
+          "id": "no-page-width-horizontal-overflow",
+          "pass": true,
+          "overflow": false,
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          }
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-red/desktop-1280x800/01-new-columns-refused.png",
+          "label": "The baseline refuses phase and equipment CSV columns and imports no circuit rows",
+          "bytes": 147700,
+          "sha256": "be90f25811271a68ef013f90711349eb251a450aeda3379c940d921098e7de21",
+          "width": 1280,
+          "height": 800,
+          "scroll": {
+            "clientWidth": 494,
+            "scrollWidth": 494,
+            "scrollLeft": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "synthetic-board-imported",
+          "pass": true,
+          "boardId": "DB-1",
+          "totalWays": 6
+        },
+        {
+          "id": "new-columns-refused",
+          "pass": true,
+          "refusal": "Import circuit loads and board ways from a CSV Columns: circuit, board, way, load kw; optionally diversity. One row is one circuit: its board, its way and its connected load in kW. A blank diversity means not supplied, and a blank or Unknown load or way is refused; neither is read as zero or as 1. If any row is wrong nothing is imported. Boards and their way counts below are still entered by you. This reads a table you supply: it applies no stand"
+        },
+        {
+          "id": "refusal-state-survives-reload",
+          "pass": true
+        },
+        {
+          "id": "no-page-width-horizontal-overflow",
+          "pass": true,
+          "overflow": false,
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          }
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-red/tablet-834x1112/01-new-columns-refused.png",
+          "label": "The baseline refuses phase and equipment CSV columns and imports no circuit rows",
+          "bytes": 114988,
+          "sha256": "51749689631ba0dc26f42a8d59b3ce94a11220dc02eda9ac32f87a71872cbeb6",
+          "width": 834,
+          "height": 1112,
+          "scroll": {
+            "clientWidth": 724,
+            "scrollWidth": 724,
+            "scrollLeft": 0
+          }
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "finishedAt": "2026-10-25T09:23:31.398Z",
+  "result": "EXPECTED RED: baseline refuses N-07 phase/equipment import",
+  "screenshots": [
+    {
+      "file": "runs-red/desktop-1280x800/01-new-columns-refused.png",
+      "label": "The baseline refuses phase and equipment CSV columns and imports no circuit rows",
+      "bytes": 147700,
+      "sha256": "be90f25811271a68ef013f90711349eb251a450aeda3379c940d921098e7de21",
+      "width": 1280,
+      "height": 800,
+      "scroll": {
+        "clientWidth": 494,
+        "scrollWidth": 494,
+        "scrollLeft": 0
+      }
+    },
+    {
+      "file": "runs-red/tablet-834x1112/01-new-columns-refused.png",
+      "label": "The baseline refuses phase and equipment CSV columns and imports no circuit rows",
+      "bytes": 114988,
+      "sha256": "51749689631ba0dc26f42a8d59b3ce94a11220dc02eda9ac32f87a71872cbeb6",
+      "width": 834,
+      "height": 1112,
+      "scroll": {
+        "clientWidth": 724,
+        "scrollWidth": 724,
+        "scrollLeft": 0
+      }
+    }
+  ]
+}

@@ -1,0 +1,285 @@
+TAP version 13
+# Subtest: used and spare ways are counted exactly and spare numbers listed
+ok 1 - used and spare ways are counted exactly and spare numbers listed
+  ---
+  duration_ms: 2.3531
+  type: 'test'
+  ...
+# Subtest: a way beyond the board's total is reported and not counted as used
+ok 2 - a way beyond the board's total is reported and not counted as used
+  ---
+  duration_ms: 0.1738
+  type: 'test'
+  ...
+# Subtest: two circuits on one way are reported with both ids
+ok 3 - two circuits on one way are reported with both ids
+  ---
+  duration_ms: 0.1521
+  type: 'test'
+  ...
+# Subtest: the same way number on different boards is not a clash
+ok 4 - the same way number on different boards is not a clash
+  ---
+  duration_ms: 0.1396
+  type: 'test'
+  ...
+# Subtest: a circuit on two ways or two boards is reported
+ok 5 - a circuit on two ways or two boards is reported
+  ---
+  duration_ms: 0.2628
+  type: 'test'
+  ...
+# Subtest: unknown and duplicate boards are reported
+ok 6 - unknown and duplicate boards are reported
+  ---
+  duration_ms: 0.1469
+  type: 'test'
+  ...
+# Subtest: zero or fractional ways, empty boards and extra keys are rejected, input unchanged
+ok 7 - zero or fractional ways, empty boards and extra keys are rejected, input unchanged
+  ---
+  duration_ms: 1.0912
+  type: 'test'
+  ...
+# Subtest: N-07 keeps phase and equipment recorded on each assigned way and leaves old values unstated
+not ok 8 - N-07 keeps phase and equipment recorded on each assigned way and leaves old values unstated
+  ---
+  duration_ms: 0.2353
+  type: 'test'
+  location: 'C:\\repos\\xray-engine-codex-t2\\src\\studio\\industries\\electrical\\boardSchedule.test.ts:57:1'
+  failureType: 'testCodeFailure'
+  error: ''
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    checkBoardSchedule (file:///C:/repos/xray-engine-codex-t2/src/studio/industries/electrical/boardSchedule.ts:37:43)
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-t2/src/studio/industries/electrical/boardSchedule.test.ts:58:18)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: an equipment record with missing details is reported and an invalid phase is refused
+not ok 9 - an equipment record with missing details is reported and an invalid phase is refused
+  ---
+  duration_ms: 0.1728
+  type: 'test'
+  location: 'C:\\repos\\xray-engine-codex-t2\\src\\studio\\industries\\electrical\\boardSchedule.test.ts:84:1'
+  failureType: 'testCodeFailure'
+  error: ''
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    checkBoardSchedule (file:///C:/repos/xray-engine-codex-t2/src/studio/industries/electrical/boardSchedule.ts:37:43)
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-t2/src/studio/industries/electrical/boardSchedule.test.ts:85:22)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: registry and board schedule that agree are consistent but stay draft
+ok 10 - registry and board schedule that agree are consistent but stay draft
+  ---
+  duration_ms: 2.1027
+  type: 'test'
+  ...
+# Subtest: an assigned circuit that the registry does not have is reported
+ok 11 - an assigned circuit that the registry does not have is reported
+  ---
+  duration_ms: 0.5853
+  type: 'test'
+  ...
+# Subtest: a circuit on a different board than the registry says is reported
+ok 12 - a circuit on a different board than the registry says is reported
+  ---
+  duration_ms: 0.2356
+  type: 'test'
+  ...
+# Subtest: a registry circuit with no way is reported, and case differences are not merged
+ok 13 - a registry circuit with no way is reported, and case differences are not merged
+  ---
+  duration_ms: 0.1497
+  type: 'test'
+  ...
+# Subtest: a multi-pole device entered one way each passes the join, and the board check flags it separately
+ok 14 - a multi-pole device entered one way each passes the join, and the board check flags it separately
+  ---
+  duration_ms: 0.822
+  type: 'test'
+  ...
+# Subtest: empty registry, malformed ways and extra keys are rejected, input unchanged
+ok 15 - empty registry, malformed ways and extra keys are rejected, input unchanged
+  ---
+  duration_ms: 0.6922
+  type: 'test'
+  ...
+# Subtest: a circuit phase mismatch names the exact board way and both phases
+not ok 16 - a circuit phase mismatch names the exact board way and both phases
+  ---
+  duration_ms: 0.2472
+  type: 'test'
+  location: 'C:\\repos\\xray-engine-codex-t2\\src\\studio\\industries\\electrical\\circuitBoardJoin.test.ts:49:1'
+  failureType: 'testCodeFailure'
+  error: ''
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    joinCircuitsToBoards (file:///C:/repos/xray-engine-codex-t2/src/studio/industries/electrical/circuitBoardJoin.ts:23:46)
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-t2/src/studio/industries/electrical/circuitBoardJoin.test.ts:50:18)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: a three-phase circuit needs one assigned way on each stated phase
+not ok 17 - a three-phase circuit needs one assigned way on each stated phase
+  ---
+  duration_ms: 0.1424
+  type: 'test'
+  location: 'C:\\repos\\xray-engine-codex-t2\\src\\studio\\industries\\electrical\\circuitBoardJoin.test.ts:60:1'
+  failureType: 'testCodeFailure'
+  error: ''
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    joinCircuitsToBoards (file:///C:/repos/xray-engine-codex-t2/src/studio/industries/electrical/circuitBoardJoin.ts:23:46)
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-t2/src/studio/industries/electrical/circuitBoardJoin.test.ts:61:18)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: legacy phase records remain explicitly unknown instead of being guessed
+not ok 18 - legacy phase records remain explicitly unknown instead of being guessed
+  ---
+  duration_ms: 0.5872
+  type: 'test'
+  location: 'C:\\repos\\xray-engine-codex-t2\\src\\studio\\industries\\electrical\\circuitBoardJoin.test.ts:75:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+
+    + undefined
+    - null
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: ~
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-t2/src/studio/industries/electrical/circuitBoardJoin.test.ts:78:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: each known electrical issue reads as one plain sentence naming what to look at
+ok 19 - each known electrical issue reads as one plain sentence naming what to look at
+  ---
+  duration_ms: 0.8262
+  type: 'test'
+  ...
+# Subtest: the lighting issues read as plain sentences too
+ok 20 - the lighting issues read as plain sentences too
+  ---
+  duration_ms: 0.1018
+  type: 'test'
+  ...
+# Subtest: the protection issues read as plain sentences too
+ok 21 - the protection issues read as plain sentences too
+  ---
+  duration_ms: 0.1854
+  type: 'test'
+  ...
+# Subtest: the earthing issues read as plain sentences too
+ok 22 - the earthing issues read as plain sentences too
+  ---
+  duration_ms: 0.1102
+  type: 'test'
+  ...
+# Subtest: the test record issues read as plain sentences too
+ok 23 - the test record issues read as plain sentences too
+  ---
+  duration_ms: 0.1152
+  type: 'test'
+  ...
+# Subtest: the solar, battery and charging issues read as plain sentences too
+ok 24 - the solar, battery and charging issues read as plain sentences too
+  ---
+  duration_ms: 0.0934
+  type: 'test'
+  ...
+# Subtest: a way used twice still reads sensibly when the circuit list is missing
+ok 25 - a way used twice still reads sensibly when the circuit list is missing
+  ---
+  duration_ms: 0.5327
+  type: 'test'
+  ...
+# Subtest: an issue this does not know is still shown by its kind and fields, never hidden or blank
+ok 26 - an issue this does not know is still shown by its kind and fields, never hidden or blank
+  ---
+  duration_ms: 0.106
+  type: 'test'
+  ...
+# Subtest: no known sentence contains raw JSON or the issue kind
+ok 27 - no known sentence contains raw JSON or the issue kind
+  ---
+  duration_ms: 0.1695
+  type: 'test'
+  ...
+# Subtest: each circuit-to-board join issue reads as one plain sentence
+ok 28 - each circuit-to-board join issue reads as one plain sentence
+  ---
+  duration_ms: 0.1354
+  type: 'test'
+  ...
+# Subtest: each circuit identity issue reads as one plain sentence
+ok 29 - each circuit identity issue reads as one plain sentence
+  ---
+  duration_ms: 0.0738
+  type: 'test'
+  ...
+# Subtest: phase reconciliation issues name the circuit, board, way and phase in one sentence
+not ok 30 - phase reconciliation issues name the circuit, board, way and phase in one sentence
+  ---
+  duration_ms: 0.6317
+  type: 'test'
+  location: 'C:\\repos\\xray-engine-codex-t2\\src\\studio\\industries\\electrical\\electricalIssueText.test.ts:107:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+
+    + 'way-phase-mismatch (circuitId: C1, boardId: DB-1, wayNumber: 4, circuitPhase: L1, wayPhase: L2)'
+    - 'Circuit C1 is marked L1, but DB-1 way 4 is marked L2.'
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'Circuit C1 is marked L1, but DB-1 way 4 is marked L2.'
+  actual: 'way-phase-mismatch (circuitId: C1, boardId: DB-1, wayNumber: 4, circuitPhase: L1, wayPhase: L2)'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-t2/src/studio/industries/electrical/electricalIssueText.test.ts:108:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+1..30
+# tests 30
+# suites 0
+# pass 24
+# fail 6
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 312.2814
