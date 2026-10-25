@@ -2841,19 +2841,20 @@
           "state": "partial",
           "delivery": "open",
           "evidence": [
-            "proof/growth/2026-10-22-n07-boards-import/steps/N-07-boards-import.md",
-            "proof/growth/2026-10-22-n02-n07-load-board-import/steps/N-02-N-07-import.md",
-            "proof/growth/2026-10-24-n-rows-electrical/steps/N-07.md"
+            "proof/growth/2026-10-25-n-phases/steps/N-07.md",
+            "proof/growth/2026-10-22-n07-boards-import/steps/N-07-boards-import.md"
           ],
           "code": [
             "src/studio/industries/electrical/boardSchedule.ts",
             "src/studio/industries/electrical/electricalForm.ts",
             "src/studio/industries/electrical/ElectricalDraftPanel.tsx",
             "src/studio/industries/electrical/ElectricalDraftResult.tsx",
-            "src/studio/industries/electrical/electricalForm.test.ts"
+            "src/studio/industries/electrical/loadScheduleImport.ts",
+            "src/studio/industries/electrical/circuitBoardJoin.ts",
+            "src/studio/industries/industryDrafts.css"
           ],
           "checked": false,
-          "assessmentText": "State: partial (assessed 2026-10-24; Jev review pending). The board ways section shows used and spare ways and the spare way numbers for each board and says in words when a way is used twice or out of range. The circuit-to-board comparison (commit ae5aeff3) reports a circuit whose way is on a different board than the load schedule says, or has no way. Remaining: Phases are not modelled, so phase balance is not checked, and the equipment on a way is not recorded. Boards, ways and circuits can all be imported from plain CSV files (the boards file has board and total ways, each way count sourced to its file and line, all or nothing, judged by the same checks as typed boards; proof `proof/growth/2026-10-22-n07-boards-import/steps/N-07-boards-import.md`) but are not read from a switchboard drawing. Loads and ways can now be pasted or uploaded as a plain CSV (circuit, board, way, load kw, optionally diversity): every problem is a sentence naming its line, a blank or Unknown load is refused and never read as zero, a blank diversity stays not supplied so demand reads Unknown, the import is all or nothing, each imported value keeps its file and line as its source and the schedules and the circuit-to-board join judge it exactly as typed rows (code commit `c3cbcb4d`; browser proof at desktop 1280x800 and tablet 834x1112 with a real file chooser, synthetic file, `proof/growth/2026-10-22-n02-n07-load-board-import/steps/N-02-N-07-import.md`). It reads a plain table: no diagram, calculation export or standard. No standard is encoded, no qualified review has been done and Jev review is pending; no production, native or hardware claim. Code commit `96a12fce`. Code: `src/studio/industries/electrical/boardSchedule.ts`; `src/studio/industries/electrical/electricalForm.ts`; `src/studio/industries/electrical/ElectricalDraftPanel.tsx`; `src/studio/industries/electrical/ElectricalDraftResult.tsx`; `src/studio/industries/electrical/electricalForm.test.ts`. Proof: `proof/growth/2026-10-24-n-rows-electrical/steps/N-07.md`."
+          "assessmentText": "State: partial (reviewed 2026-10-25). The worksheet records circuit phase and per-way phase, device, rating, rating source and revision; legacy data without phase stays not stated. Optional CSV phase/equipment columns import all-or-nothing and retain the source file and line. Board totals show used and spare ways; the way schedule shows the imported phase and equipment details as entered; a circuit/way phase mismatch names the circuit, board, way and both phases. H0 code checkpoint e70bbc0d; H1 browser proof at proof/growth/2026-10-25-n-phases/steps/N-07.md, with green desktop 1280x800, tablet 834x1112 and phone 390x844 runs, reload persistence, and an expected-red desktop/tablet baseline on 01621558. Earlier board CSV import proof remains at proof/growth/2026-10-22-n07-boards-import/steps/N-07-boards-import.md. Remaining: no phase-load balance (N-02), no schedule derived from a drawing, no wiring standard, no equipment selection or discrimination study, and no qualified review. Synthetic test rating only; this worksheet does not design or certify an installation. Code: src/studio/industries/electrical/boardSchedule.ts; src/studio/industries/electrical/electricalForm.ts; src/studio/industries/electrical/ElectricalDraftPanel.tsx; src/studio/industries/electrical/ElectricalDraftResult.tsx; src/studio/industries/electrical/loadScheduleImport.ts; src/studio/industries/electrical/circuitBoardJoin.ts; src/studio/industries/industryDrafts.css. Proof: proof/growth/2026-10-25-n-phases/steps/N-07.md"
         },
         {
           "id": "N-08",
@@ -10296,5 +10297,5 @@
       }
     ]
   },
-  "revision": "baf2f1f6aea7d265"
+  "revision": "13105c282e6c0cce"
 }
