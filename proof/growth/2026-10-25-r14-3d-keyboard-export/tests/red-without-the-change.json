@@ -1,0 +1,81 @@
+{
+  "schema": "xray.r14.3d-keyboard-export/v1",
+  "baseUrl": "http://127.0.0.1:8081/",
+  "mode": "red",
+  "startedAt": "2026-10-25T12:10:50.637Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "Synthetic-Printed-Scale-Plan.pdf": {
+      "path": "proof/growth/2026-10-25-plan-trace-always-ask/fixture/Synthetic-Printed-Scale-Plan.pdf",
+      "sha256": "c895f828cb4d0c6391a61c57084ac7d06223dee3a6362f34f19782e6081c5198"
+    }
+  },
+  "source": {
+    "commit": "2f21538106d634d1e50a60ca26288f080eb078ac",
+    "subject": "fix(3d): the recorded view writer refuses an out-of-bounds or oversized view; tests for additivity, size and bounds # checkpoint: r08-h0-bounds",
+    "changes": "M src/studio/SourceBuildingViewer.tsx\n M src/studio/SourceModelViewer.tsx\n M src/studio/architect/Architect3D.tsx"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800 / plan-trace",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "model": "traced synthetic plan (Visualise)",
+          "steps": [
+            {
+              "id": "model-is-loaded",
+              "pass": true,
+              "text": "box 454,188-831,366 centre 643,277 in a 1278x480 canvas"
+            },
+            {
+              "id": "canvas-is-reached-by-tab",
+              "pass": false,
+              "text": "-1 Tab presses from the top of the page"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "walks": [
+    {
+      "name": "desktop-1280x800 / plan-trace",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "model": "traced synthetic plan (Visualise)",
+      "steps": [
+        {
+          "id": "model-is-loaded",
+          "pass": true,
+          "text": "box 454,188-831,366 centre 643,277 in a 1278x480 canvas"
+        },
+        {
+          "id": "canvas-is-reached-by-tab",
+          "pass": false,
+          "text": "-1 Tab presses from the top of the page"
+        }
+      ]
+    }
+  ],
+  "failure": "desktop-1280x800 / plan-trace: canvas-is-reached-by-tab: -1 Tab presses from the top of the page",
+  "finishedAt": "2026-10-25T12:11:02.288Z"
+}

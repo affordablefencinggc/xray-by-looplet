@@ -3,7 +3,7 @@
 // The generator tools in ./tools read this file; nothing here is a claim beyond those packages.
 const PKG = (name) => "proof/growth/2026-10-22-" + name;
 
-export const ROW_ORDER = ["E-05", "E-06", "E-04", "E-08", "E-09", "E-10", "E-12", "E-13", "E-07", "B-03", "B-08", "B-14", "B-02", "E-14", "E-15", "E-11", "E-01", "E-02", "X-12", "X-10", "X-13", "X-11", "X-14", "X-06", "X-07", "X-08", "Q-02", "Q-12", "U-09", "U-13", "U-05", "U-08", "U-02", "U-11", "U-04", "U-03", "U-06", "U-01", "Z-09", "Z-12", "Z-08", "Z-10", "R-14", "B-13", "B-12", "Q-07", "Q-04", "C-13", "D-11", "D-12", "C-12", "Q-10", "R-08", "T-05", "T-08"];
+export const ROW_ORDER = ["E-05", "E-06", "E-04", "E-08", "E-09", "E-10", "E-12", "E-13", "E-07", "B-03", "B-08", "B-14", "B-02", "E-14", "E-15", "E-11", "E-01", "E-02", "X-12", "X-10", "X-13", "X-11", "X-14", "X-06", "X-07", "X-08", "Q-02", "Q-12", "U-09", "U-13", "U-05", "U-08", "U-02", "U-11", "U-04", "U-03", "U-06", "U-01", "Z-09", "Z-12", "Z-08", "Z-10", "R-14", "B-13", "B-12", "Q-07", "Q-04", "C-13", "D-11", "D-12", "C-12", "Q-10", "R-08", "T-05", "T-08", "R-01", "R-02", "R-07"];
 
 export const rows = {
   "E-05": {
@@ -933,27 +933,6 @@ export const rows = {
       "Verified in the live development browser at desktop 1280x800 and tablet 834x1112 only: no production-built or native acceptance is claimed, and Jev review is pending.",
     ],
   },
-  "R-14": {
-    title: "Image/video export and accessibility", state: "partial", pkg: PKG("r14-render-review-accessibility"), harness: "r14-render-review-accessibility",
-    acceptance: "Output is legible and controls support keyboard operation.",
-    priorState: "partial",
-    reading: "I read it as two checks on the render and review surfaces: what they show is legible (readable contrast and named controls) and everything on them can be reached and operated from the keyboard with a visible focus mark. The register's boundary was that no accessibility audit covered the render and review surfaces; image and video export themselves were not the part left open, so I did not re-test them.",
-    summary: "This is a proof-only row: no application code changed. I ran the same audit used for U-05 on the surfaces the register named, with a synthetic drawing open so the review surface has content: Visualise, Visualise > 3D viewer, Visualise > Renders, Checks, Checks > Review issues and Checks > Evidence & exports. At both viewports with real key presses: 232 Tab stops across the 3D viewer, Renders, Review issues and Evidence & exports all show a visible focus indicator and are on screen, with no keyboard trap (at least 8 distinct controls on each surface); the Visualise tab opens with the Enter key and exactly one main tab is marked current; on all six surfaces there are 0 controls without an accessible name and 0 text elements below WCAG AA contrast (4.5:1, 3:1 for large text); and with prefers-reduced-motion set, no long or endless CSS animation is running on the viewer, Renders or Review issues. No defect was found. Captures of the Renders and Review issues surfaces were inspected: the Renders page lists its camera and appearance brief and says plainly that it does not generate images, and Review issues shows its two blockers in words.",
-    changed: [
-      "No application code changed: the proof is a new two-viewport browser harness over the existing Visualise, Renders and Checks surfaces, reusing the audit built for U-05.",
-    ],
-    code: ["src/studio/RenderStudio.tsx", "src/studio/Studio.tsx", "src/studio/SourceBuildingViewer.tsx"],
-    suites: [{ name: "accessibility rules", log: "tests/accessibility-rules-suite.log", note: "focusContrast.test.ts and touchTargets.test.ts" }],
-    red: ["Proof-only row, so no code was broken. The audit is the one that failed on the Design workspace and the Estimate labels before the U-05 fixes (tests/red-on-old-css.json in that package), so it is known to detect missing names, low contrast and missing focus indicators."],
-    browser: ["At 1280x800 and 834x1112 with real key presses. Click paths: Visualise, Visualise > 3D viewer, Visualise > Renders, Checks, Checks > Review issues, Checks > Evidence & exports, each walked with Tab from the top of the page; the Visualise tab focused and opened with Enter; the same surfaces with reduced motion requested. Captures of the Renders and Review issues surfaces were inspected."],
-    limits: [
-      "Partial: no 3D model was loaded, so the 3D canvas itself (orbit, fly, walk, picking) and its on-canvas controls were not walked; with no model the viewer shows its empty state. The render surface was audited without an AI render present.",
-      "Image and video export were not exercised: no image was exported and no recorded video was produced. The register's note that video export is limited to recorded QA capture stands.",
-      "The contrast scan is mine, not an audited tool: it reads computed text colours against the nearest opaque background and cannot see text drawn on a canvas or over an image, or non-text contrast.",
-      "No screen reader was run, and 'legible' is checked as contrast and accessible names, not as typographic quality of an exported image.",
-      "Verified in the live development browser at desktop 1280x800 and tablet 834x1112 only: no production-built or native acceptance is claimed, and Jev review is pending.",
-    ],
-  },
   "B-13": {
     title: "Storage failure recovery", state: "partial", pkg: PKG("b13-storage-failure-recovery"), harness: "b13-storage-failure-recovery",
     acceptance: "Full disk/quota error preserves previous data and supports retry.",
@@ -1170,35 +1149,6 @@ export const rows = {
       "Verified in the live development browser at desktop 1280x800 and tablet 834x1112 only: no production-built or native acceptance is claimed, and Jev review is pending.",
     ],
   },
-  "R-08": {
-    title: "Viewpoint snapshots", state: "partial", pkg: PKG("r08-viewpoint-snapshot"), harness: "r08-viewpoint-snapshot",
-    acceptance: "Snapshot retains camera, selection, model revision and annotation.",
-    priorState: "partial",
-    reading: "I read it as: when someone records a Model view, the record keeps what they were looking at (camera), what they had selected, which model it was taken from (so a stale record is not mistaken for the current model) and a note they wrote. The register said the camera and a real source identity were kept, and that selection and annotation were not. I delivered selection and a typed note, and I read the existing source and scene hashes as the model revision, since this viewer has no revision counter.",
-    summary: "A recorded Model view now carries two more things. The Model viewer publishes the part that is selected (picked with a click on the 3D canvas), and Render > Snapshot note takes a short note typed before pressing Record camera. The note has whitespace collapsed and is limited to 300 characters (the field stops typing at the limit and the module refuses a longer one). The record, the session snapshot shape (now schema v3) and the downloaded local brief include selection, annotation, the source hash, the scene hash and the camera. A later change of selection does not rewrite an earlier record; recording again with nothing selected and no note says so. These behaviours are covered by unit tests: the viewer snapshot carries the selection, a record keeps selection and note, a later selection does not change it, an over-long note and a malformed selection are refused, and a record without a note is the same object as before. In the browser at both viewports with real clicks: a click on the 3D canvas selects a part, Clear part selection clears it, and the Render page shows the Snapshot note field with the 300-character limit. The Q-02 smoke gate was run after the change: 90 screens, 0 problems.",
-    changed: [
-      "`src/studio/modelViewSnapshot.ts`: schema v3 with selection and annotation, the note rules, and recording with a note.",
-      "`src/studio/SourceBuildingViewer.tsx`: the viewer publishes the selected part with the camera.",
-      "`src/studio/RenderStudio.tsx`: the Snapshot note field, the recorded selection and note readout.",
-      "`src/studio/modelViewSnapshot.test.ts` and `src/studio/assistant/renderTool.test.ts`: the new behaviour and the new snapshot shape.",
-      "Re-proof 2026-10-25: the browser harness no longer asserts that a designed model holds no snapshot. The designed scene does publish a model view (documentId designed), and whether that view is gone when the harness looks was a race with the active-document invalidation, so the check failed on an unchanged build. It now asserts the real invariant: recording a camera for the open source drawing, or for any other identity, is refused with the existing message (Open the matching source in Model before recording its camera.) and nothing is recorded. `modelViewSnapshot.test.ts` gains the same invariant as a unit test. No application code changed.",
-    ],
-    code: ["src/studio/modelViewSnapshot.ts", "src/studio/SourceBuildingViewer.tsx", "src/studio/RenderStudio.tsx", "src/studio/modelViewSnapshot.test.ts", "src/studio/assistant/renderTool.test.ts"],
-    suites: [{ name: "viewpoint snapshot", log: "tests/viewpoint-snapshot-suite.log", note: "modelViewSnapshot.test.ts and renderTool.test.ts" }],
-    red: [
-      "With the record changed to drop the selection, by an edit script, the new unit test fails (tests/red-record-drops-selection.log); the file was then restored.",
-      "With the Render page's note field renamed, by an edit script, the browser harness fails because it cannot find the Snapshot note field (tests/red-note-field-missing.json); the file was then restored.",
-    ],
-    browser: ["At 1280x800 and 834x1112 with real pointer events. Click paths: Design > Architectural workspace > Load demonstration > (the design is mounted in Model by calling the assistant's show_design_in_model tool function) > Visualise > 3D viewer > Authored design > click a part on the canvas > Clear part selection; Renders. Captures of the selected part and of the Render page were inspected."],
-    limits: [
-      "Partial: recording a view with its selection and note was NOT exercised in a browser. Record camera only works for a Model matched to a source drawing (a catalogued reconstruction or a live trace), and the only reconstructions available are bundled sample plans, not a synthetic fixture; a designed model never holds a snapshot. The record, selection and note behaviour is proved by unit tests on the module and by the typed build, not by a browser run of the full path.",
-      "The annotation is a short typed note stored with the view, not drawn markup on the 3D image: nothing is drawn on the camera view and nothing is placed in the scene.",
-      "The model revision is read as the source hash and the scene hash. The viewer has no revision counter, so a snapshot cannot say 'revision 4'.",
-      "Snapshots are session-only: they are not saved with the project and are lost on reload.",
-      "Only one part can be selected, and the selection is the part's id as shown by the viewer; a record does not restore the selection when the camera is reopened.",
-      "Verified in the live development browser at desktop 1280x800 and tablet 834x1112 only: no production-built or native acceptance is claimed, and Jev review is pending.",
-    ],
-  },
   "T-05": {
     title: "Volumes, slopes and elevations", state: "partial", pkg: PKG("t05-roof-basis"), harness: "t05-roof-basis",
     acceptance: "3D quantity basis distinguishes projected from actual surface.",
@@ -1247,5 +1197,224 @@ export const rows = {
       "Roof planes are compared by their plan outline like any other area, so two roof planes that overlap in plan are held even though they slope.",
       "Verified in the live development browser at desktop 1280x800 and tablet 834x1112 only, on a synthetic drawing: no production-built or native acceptance is claimed, and Jev review is pending.",
     ],
+  },
+  "R-01": {
+      "title": "Orbit, pan, zoom and fit",
+      "state": "verified",
+      "date": "2026-10-25",
+      "pkg": "proof/growth/2026-10-25-r01-orbit-pan-zoom-fit",
+      "harness": "r01-orbit-pan-zoom-fit",
+      "acceptance": "Model remains reachable at different scales and aspect ratios.",
+      "priorState": "partial",
+      "reading": "I read it as: whatever the size of the model and whatever the shape of the canvas, a person can bring the model onto the screen (orbit, pan, zoom) and can always get it back (Fit), with the mouse and with the keyboard. The register's open boundary was that no 3D model had been loaded when the canvas controls were walked.",
+      "summary": "Four loaded models were walked with real pointer and keyboard events at desktop 1280x800 and tablet 834x1112: the traced synthetic printed-scale plan (Visualise), the demonstration design in the Design workspace, the same design as the Authored design in Visualise, and the bundled Ruffles sample reconstruction. That is seven different canvas shapes (1278x480, 832x667, 472x400, 583x319, 620x360, 834x476, 834x480) and, for the two viewers that publish their camera, models of different size (the camera is 20 m from its target when the authored design is fitted and 52 m for Ruffles). On each canvas: a left-button drag orbits, a right-button drag pans, the wheel zooms in and out, and Fit restores the opening view from an orbited, panned and zoomed state. The model is then deliberately lost (panned far away, zoomed far out, zoomed far in) and Fit brings it back. The window is reshaped to the other viewport while the model is open and Fit still frames it. From the keyboard the canvas takes focus by Tab, arrow keys pan, Shift and arrow keys orbit, plus and minus zoom, and Home fits, including a model panned off the canvas by 90 arrow presses. One defect was found and fixed: in the plan-trace viewer Fit put the camera back but left the orbit target where a pan had moved it, so after a large pan the model stayed off the canvas (0 model pixels) and only the Plan or Isometric button recovered it; Fit now recentres the target. The three viewers did not respond to the keyboard at all before this work (the plan-trace canvas could not even take focus); a shared orbitKeyboard module now does.",
+      "changed": [
+          "`src/studio/SourceModelViewer.tsx`: Fit also puts the orbit target back on the model; the canvas takes keyboard focus and answers the orbit keys.",
+          "`src/studio/orbitKeyboard.ts` (new): the key map and the pan, orbit and zoom steps for a focused 3D canvas (arrow keys pan, Shift and arrows orbit, plus and minus zoom, Home or 0 fits; off during fly and walk; Ctrl, Cmd and Alt chords are left to the browser).",
+          "`src/studio/SourceBuildingViewer.tsx` and `src/studio/architect/Architect3D.tsx`: the same keyboard operation; the designed canvas role is application instead of img.",
+          "`src/studio/orbitKeyboard.test.ts` (new, 4 tests, listed in `scripts/src-test-files.json`)."
+      ],
+      "code": [
+          "src/studio/SourceModelViewer.tsx",
+          "src/studio/SourceBuildingViewer.tsx",
+          "src/studio/architect/Architect3D.tsx",
+          "src/studio/orbitKeyboard.ts",
+          "src/studio/orbitKeyboard.test.ts"
+      ],
+      "suites": [
+          {
+              "name": "orbit keyboard",
+              "log": "tests/orbit-keyboard-suite.log",
+              "note": "orbitKeyboard.test.ts"
+          }
+      ],
+      "red": [
+          "With the three viewer files put back to their state before this work, by copying the earlier versions over them, the browser harness fails at the first plan-trace walk: Fit after an orbit, a pan and a zoom leaves the model about 80 px left and 70 px up of where it opened (tests/red-without-the-change.json); the files were then restored and compared byte for byte."
+      ],
+      "browser": [
+          "At 1280x800 and 834x1112, real pointer and keyboard events, four models: the traced synthetic printed-scale plan (Visualise > 3D viewer > Existing building visualisation), the demonstration design (Design > Architectural workspace > Load demonstration), the same design as Authored design in Visualise, and the bundled Ruffles sample reconstruction (Visualise > Prepared reconstruction). The model is measured from the canvas pixels (the box round everything that differs from the background colour), never from a camera value set by the test.",
+          "Acceptance words and the checks that demonstrate them (each is in the harness result for every model and both viewports): REACHABLE - `opens-with-the-whole-model-in-view`, `fit-restores-the-opening-view`, `fit-brings-a-panned-away-model-back`, `fit-brings-a-zoomed-far-out-model-back`, `fit-brings-a-zoomed-far-in-model-back`, `keyboard-home-brings-the-model-back-to-the-opening-view`; the model really can be lost first: `a-large-pan-takes-the-model-off-the-canvas`, `keyboard-panning-can-lose-the-model`.",
+          "ORBIT - pointer `orbit-drag-turns-the-model`, keyboard `keyboard-shift-arrow-orbits-the-model`. PAN - pointer `pan-drag-moves-the-model`, keyboard `keyboard-arrow-pans-the-model`. ZOOM - pointer `wheel-zooms-in` and `wheel-zooms-out` (Ctrl and wheel in the plan trace, where a plain wheel scrolls the page), keyboard `keyboard-plus-and-minus-zoom`. FIT - pointer the Fit button in every check above, keyboard Home. Keyboard focus - `keyboard-canvas-is-reached-by-tab`.",
+          "DIFFERENT SCALES - the zoom ladder (in, out, far out, far in, then Fit) on every model, and two model sizes where the viewer publishes its camera: fitted, the camera is 20 m from its target for the authored design and 52 m for Ruffles (the `opens-with-the-whole-model-in-view` check records it). DIFFERENT ASPECT RATIOS - seven canvas shapes (1278x480 = 2.66, 832x667 = 1.25, 472x400 = 1.18, 583x319 = 1.83, 620x360 = 1.72, 834x476 = 1.75, 834x480 = 1.74) and `fit-after-the-window-changed-shape` (the window is resized to the other viewport with the model open, the model is panned, and Fit still frames it). Plan trace only: `plan-and-isometric-views-frame-the-model`."
+      ],
+      "limits": [
+          "Mouse and keyboard only: touch gestures (one-finger orbit, two-finger pan and pinch zoom) were not run, so reachability by touch is not shown; the tablet runs are a 834x1112 window with a mouse.",
+          "Model scale is covered by four models and a zoom ladder, the largest fitting at 52 m from its target. The large catalogued models (for example the Crown Wharf tower) and a model with extreme extents were not loaded, and the plan-trace and Design canvases publish no camera, so their model size is not recorded.",
+          "In the Design workspace and the catalogued viewers a long wheel zoom out takes the model off the canvas (there is no far limit there); this is recorded behaviour, and Fit or Home brings it back every time.",
+          "The model is found from the canvas pixels with a colour tolerance (grid lines are not counted as model in the plan trace); this is my probe, not an audited tool, and it cannot tell a model that is cut off by the canvas edge from one that fits exactly.",
+          "Fly and walk are R-02 and are not part of this row's proof; the section, measuring and visibility rows (R-03, R-09, R-04) are separate.",
+          "Verified in the live development browser at desktop 1280x800 and tablet 834x1112 only: no production-built or native acceptance is claimed, and Jev review is pending."
+      ]
+  },
+  "R-02": {
+      "title": "Walk and fly navigation",
+      "state": "partial",
+      "date": "2026-10-25",
+      "pkg": "proof/growth/2026-10-25-r02-fly-walk",
+      "harness": "r02-fly-walk",
+      "acceptance": "Movement direction, collision and floor levels match visible controls.",
+      "priorState": "partial",
+      "reading": "I read it as: the controls on screen (the Fly and Walk-through buttons, the floor choice, W A S D, Space) do what they say: keys move the person the way the view is facing, solid walls stop them, and they stand on the floor the floor control names. The register's open boundary was that the canvas had not been walked with a model loaded.",
+      "summary": "This is a proof-only row: no application code changed. The demonstration design (Courtyard studio, supported slab 9 m by 6 m, Ground FFL 0.000) was walked in the Design workspace at both viewports with real clicks, held keys and drags, reading the controller's own telemetry on the canvas (data-navigation, data-walk-feet, data-navigation-yaw, data-navigation-blocked). Fly: the Fly button starts it, W flies toward the model and S back, A and D strafe in opposite directions, Space rises, dragging across the canvas turns the view, and Escape returns to orbit. Walk-through: the picker names the Ground floor and the 1.65 m eye height, a click places the start where it was clicked, six Left arrow presses turn the start heading by 90 degrees, Enter starts walking at that spot with the feet at floor level 0.000 (the Ground control reads FFL 0.000). D and A move the feet along the right-hand vector of the controller's heading (cosine 0.97 or better), S moves them back along the forward vector, and W walks into the west wall where the feet stop about 0.4 m from the wall plane, the controller reports blocked for consecutive frames without creeping, the feet stay on the floor, walking away clears the block, and Escape leaves walk.",
+      "changed": [
+          "No application code changed: the proof is a new two-viewport browser harness over the existing Fly and Walk-through controls (`src/studio/FirstPersonNavigation.ts`, `src/studio/architect/Architect3D.tsx`, `src/studio/architect/ArchitectWalkStart.tsx`)."
+      ],
+      "code": [
+          "src/studio/FirstPersonNavigation.ts",
+          "src/studio/navigationMovement.ts",
+          "src/studio/walkCollision.ts",
+          "src/studio/architect/Architect3D.tsx",
+          "src/studio/architect/ArchitectWalkStart.tsx"
+      ],
+      "suites": [
+          {
+              "name": "navigation and collision",
+              "log": "tests/navigation-suite.log",
+              "note": "FirstPersonNavigation.test.ts, walkCollision.test.ts, WalkDoors.test.ts, walkStartHeading.test.ts, walkStartPlacement.test.ts"
+          }
+      ],
+      "red": [
+          "Proof-only row, so the controller was broken on purpose twice and the harness watched failing, each time restoring the file: with the strafe keys swapped in `src/studio/navigationMovement.ts` the harness fails at `d-strafes-right-of-the-heading` (the feet moved 0.9 m the wrong way, cosine -1) in `browser/r02-fly-walk-red-strafe-reversed.json`; with the collision result ignored in `src/studio/FirstPersonNavigation.ts` it fails at `the-feet-stop-short-of-the-wall-plane` (the feet reached x -8.03 m, through the wall) in `browser/r02-fly-walk-red-collision-bypassed.json`."
+      ],
+      "browser": [
+          "At 1280x800 and 834x1112, real clicks, held keys and mouse drags on the demonstration design in the Design workspace (Load demonstration, then Fly, then Walk-through with the start picker). A place on the plan is clicked with the mouse using the picker's own plan coordinates; the heading is aimed with the arrow keys; the controller telemetry on the canvas is read, never set.",
+          "Direction: `w-flies-toward-the-model`, `s-flies-back-from-the-model`, `a-and-d-strafe-in-opposite-directions`, `space-flies-up`, `drag-turns-the-view-and-the-reverse-drag-turns-it-back-the-other-way`, `d-strafes-right-of-the-heading`, `a-strafes-left-of-the-heading`, `s-walks-backward`, `w-walks-forward-then-the-wall-blocks`. Collision: `the-feet-stop-short-of-the-wall-plane`, `blocked-for-consecutive-frames-without-creeping`, `walking-away-from-the-wall-clears-the-block`. Floor level: `the-visible-floor-control-reads-ground-ffl-0`, `the-picker-names-the-floor-and-the-eye-height`, `feet-are-on-the-ground-floor-level`, `still-on-the-floor-after-moving`. Controls: `fly-button-starts-fly`, `escape-leaves-fly`, `arrow-keys-turn-the-start-heading`, `escape-leaves-walk`."
+      ],
+      "limits": [
+          "Partial: the floor level was walked on the single Ground level only. A second level with its own slab (a floor above 0.000) was not built and walked, so a change of floor against the visible floor control (feet at that floor's FFL after choosing it in the picker's floor rail) is not demonstrated.",
+          "Doors (press E), windows as boundaries and the unsupported-start refusal were covered by the 2026-09-08 walk boundaries record at one viewport (1440x1000) and were not re-walked here; fly and walk in the catalogued viewer (the Prepared reconstruction and the Authored design in Visualise) were not walked.",
+          "Pointer lock is not available in the headless browser, so look is by dragging; the look-drag turn is measured as a change of yaw in each direction (the reverse drag turned the view back by less than the first drag turned it out), not as an exact pixel-to-angle mapping.",
+          "The collision stop is read as 'about 0.4 m from the wall plane' (between 0.2 and 0.6 m), which is the collision radius from the wall face; no other wall, window or opening was walked into here.",
+          "Verified in the live development browser at desktop 1280x800 and tablet 834x1112 only: no production-built or native acceptance is claimed, and Jev review is pending."
+      ]
+  },
+  "R-14": {
+      "title": "Image/video export and accessibility",
+      "state": "partial",
+      "date": "2026-10-25",
+      "pkg": "proof/growth/2026-10-25-r14-3d-keyboard-export",
+      "harness": "r14-3d-keyboard-export",
+      "acceptance": "Output is legible and controls support keyboard operation.",
+      "priorState": "partial",
+      "reading": "I read it as two checks on the 3D surfaces: what a person exports from the 3D view is a usable image of what the canvas showed, and the 3D canvas and its on-canvas controls can be operated from the keyboard with a visible focus mark. The register's open boundary was that no 3D model was loaded, so the canvas itself and its on-canvas controls were never walked.",
+      "summary": "The 3D canvases and their on-canvas controls were walked with a model loaded, using real key presses, at desktop 1280x800 and tablet 834x1112 on three models: the traced synthetic plan (Visualise), the demonstration design in the Design workspace, and the same design as the Authored design in Visualise. Before this work the plan-trace canvas could not be reached by Tab at all, and on the other two the canvas took focus but arrow, plus, minus and Home did nothing, so orbit, pan, zoom and fit were mouse-only. Now each canvas is reached by Tab with a visible focus outline, has a name and a keyboard description, and arrow keys pan, Shift and arrow keys orbit, plus and minus zoom, Home fits (and brings back a model lost by 90 arrow presses). The on-canvas buttons work from the keyboard: the Plan button by Space (plan trace and Authored design), and Fly by Enter in the Design workspace with Escape returning to orbit. The PNG button, reached by Shift+Tab and pressed with Enter, downloads a real PNG (plan trace, and the Authored design's reconstruction export), which is decoded and compared with the live canvas: same width, model where the canvas had it, enough of the image occupied by the model, and for the reconstruction export a footer carrying readable attribution text.",
+      "changed": [
+          "`src/studio/orbitKeyboard.ts` (new) and `src/studio/orbitKeyboard.test.ts` (new, 4 tests): the shared keyboard operation of a focused 3D canvas.",
+          "`src/studio/SourceModelViewer.tsx`, `src/studio/SourceBuildingViewer.tsx`, `src/studio/architect/Architect3D.tsx`: each canvas is focusable, described to assistive technology (arrow keys pan, Shift and arrow keys orbit, plus and minus zoom, Home or 0 fits) and answers the keys; the designed canvas role is application instead of img."
+      ],
+      "code": [
+          "src/studio/SourceModelViewer.tsx",
+          "src/studio/SourceBuildingViewer.tsx",
+          "src/studio/architect/Architect3D.tsx",
+          "src/studio/orbitKeyboard.ts",
+          "src/studio/orbitKeyboard.test.ts"
+      ],
+      "suites": [
+          {
+              "name": "orbit keyboard",
+              "log": "tests/orbit-keyboard-suite.log",
+              "note": "orbitKeyboard.test.ts"
+          }
+      ],
+      "red": [
+          "With the three viewer files put back to their state before this work, by copying the earlier versions over them, the browser harness fails at the first walk: `canvas-is-reached-by-tab` finds no Tab stop on the plan-trace canvas (-1 presses in 160) (tests/red-without-the-change.json); the files were then restored and compared byte for byte."
+      ],
+      "browser": [
+          "At 1280x800 and 834x1112, real key presses only, on the traced synthetic plan (Visualise > Existing building visualisation), the demonstration design (Design workspace) and the Authored design (Visualise). Tab from the top of the page to the canvas; arrows, Shift and arrows, plus, minus and Home on the focused canvas; Shift+Tab back from the canvas to the Plan, Fly or PNG button and Space or Enter on it. The exported PNG is read from the download and decoded in the page.",
+          "Checks: `canvas-is-reached-by-tab`, `focused-canvas-shows-an-indicator`, `canvas-has-a-name-and-a-keyboard-description`, `arrow-left-pans`, `arrow-up-pans`, `shift-arrow-orbits`, `home-restores-the-opening-view`, `plus-zooms-in`, `minus-zooms-out`, `keyboard-panning-can-lose-the-model`, `home-brings-a-lost-model-back`, `view-button-works-from-the-keyboard`, `fly-button-works-from-the-keyboard`, `escape-returns-to-orbit`, and for the two exports `png-button-is-reached-by-shift-tab`, `png-file-is-a-png`, `png-has-the-live-canvas-size`, `png-shows-the-model-where-the-canvas-did`, `png-footer-carries-readable-attribution`, `png-is-legible`."
+      ],
+      "limits": [
+          "Partial: video export was not exercised (the register's note that video export is limited to recorded QA capture stands), the Design workspace's 3D view has no image export at all, and the AI render download on the Render page was not walked.",
+          "'Legible' is checked structurally: the PNG is a PNG of the canvas width, the model is where the canvas had it and occupies more than 0.3 percent of the pixels and a fifth of the width, and the reconstruction export's footer carries attribution text pixels. It is not a judgement of typographic quality, and no screen reader was run.",
+          "The 2026-10-22 audit of the render and review surfaces (232 Tab stops, names, contrast at WCAG AA, reduced motion) is unchanged and still holds for those surfaces; this proof adds the 3D canvases and their on-canvas controls, not a new contrast audit of them.",
+          "Arrow keys pan and Shift and arrow keys orbit, which is the orbit controls' own convention; a person who expects arrows to orbit has the Shift form. Fly and walk keys (W A S D, Space, Ctrl, E, Escape) are the existing ones and were not changed.",
+          "Verified in the live development browser at desktop 1280x800 and tablet 834x1112 only: no production-built or native acceptance is claimed, and Jev review is pending."
+      ]
+  },
+  "R-08": {
+      "title": "Viewpoint snapshots",
+      "state": "partial",
+      "date": "2026-10-25",
+      "pkg": "proof/growth/2026-10-25-r08-record-restore",
+      "harness": "r08-record-restore",
+      "acceptance": "Snapshot retains camera, selection, model revision and annotation.",
+      "priorState": "partial",
+      "reading": "I read it as: a recorded view keeps what a person was looking at (camera), what they had picked (selection), which model it was taken from (so a stale record is never taken for the current model) and the note they typed, and they can come back to it. Retained has to mean more than the current page: after a reload the record has to be there and has to put the view back.",
+      "summary": "A recorded view was walked end to end in a browser for the first time, on the bundled Ruffles sample reconstruction at desktop 1280x800 and tablet 834x1112: a part is selected with a real click on the canvas, wireframe and roof-off are set, the camera is orbited and zoomed and a Visual settings preset is changed, then on the Render page a note typed as '  Check   the north   corner ' is recorded as 'Check the north corner' with the selected part, the camera the viewer had, the scene (ruffles) and its hashes. Everything is then changed and Restore camera in Model reopens the same reconstruction with the recorded camera (within 0.001), selection and display options, and the canvas pixels are identical to those at record time. Before this work the record was session-only (a reload lost it) and nothing reopened it: Adjust Model camera returned to a fresh viewer. The record is now written to this device under its project, read back through the same bounds as a published view (ignored when it fails them or belongs to another source, never thrown), the Render page says where it is kept, and after a reload the record is still there with its selection and note and Restore puts the same view back. A different source drawing shows no recorded view, offers no restore and drops the stored record. A second defect surfaced while doing this: the catalogued viewer refitted the camera on every resize, which wiped any camera the person had set (and a restore); it now keeps a view that has been moved and only reshapes the frame.",
+      "changed": [
+          "`src/studio/modelViewSnapshot.ts`: the record is written to and read from this device (`xray:model-view-record:v1:<project>`) through pure functions that take a storage (`writeStoredModelView`, `readStoredModelView`), refuse an oversized or out-of-bounds view in both directions, and are dropped when the source changes; a restore request (`requestViewRestore`) the viewer takes once it shows the matching scene. Additive and optional: a separate key, no change to any project record shape.",
+          "`src/studio/RenderStudio.tsx`: reads the record back for the open source, says whether it is saved on this device or session-only, and offers Restore camera in Model.",
+          "`src/studio/SourceBuildingViewer.tsx`: reopens the matching model, applies display options, selection and camera in that order (`restoreCamera`), and keeps a camera the person set when the canvas is resized.",
+          "`src/studio/modelViewSnapshot.test.ts` (10 new tests) and `src/studio/persistence/adversarialStores.test.ts` (an adapter for the new store under the hostile-bytes, foreign-project and failed-write contract)."
+      ],
+      "code": [
+          "src/studio/modelViewSnapshot.ts",
+          "src/studio/RenderStudio.tsx",
+          "src/studio/SourceBuildingViewer.tsx",
+          "src/studio/modelViewSnapshot.test.ts",
+          "src/studio/persistence/adversarialStores.test.ts"
+      ],
+      "suites": [
+          {
+              "name": "viewpoint record",
+              "log": "tests/viewpoint-record-suite.log",
+              "note": "modelViewSnapshot.test.ts, renderTool.test.ts and the adversarial stores suite"
+          }
+      ],
+      "red": [
+          "With the snapshot module, the Render page, the viewer and the keyboard module put back to their state before this work, by copying the earlier versions over them, the browser harness fails at `the-page-says-where-the-record-is-kept` (the earlier build keeps the camera, selection and note for the session but says nothing about where, and has no Restore button) (tests/red-without-the-change.json); the files were then restored and compared byte for byte."
+      ],
+      "browser": [
+          "At 1280x800 and 834x1112, real clicks, drags, wheel and typing on the bundled Ruffles sample (Drawings > Open drawing with its source.pdf, Visualise > Prepared reconstruction). Telemetry on the canvas (data-camera-position, data-camera-target, data-camera-zoom, data-selected-part, data-display-mode) is read, never set; the Render page is read as text; this device's storage is read to see what is kept.",
+          "Checks: `a-click-on-the-canvas-selects-a-part`, `a-visual-preset-was-changed-before-recording`, `the-record-keeps-the-selection-and-the-collapsed-note`, `the-record-keeps-the-camera-the-viewer-had`, `the-record-names-its-model-revision`, `the-page-says-where-the-record-is-kept`, `the-record-is-in-this-device-s-storage`, `everything-is-changed-after-recording`, `restore-reopens-the-recorded-model`, `restore-puts-the-camera-back`, `restore-puts-the-selection-and-display-options-back`, `the-restored-picture-is-the-recorded-picture`, `after-a-reload-the-record-is-still-there-with-its-selection-and-note`, `restore-after-a-reload-puts-the-camera-back`, `restore-after-a-reload-puts-the-selection-and-options-back`, `after-a-reload-the-restored-pixels-are-still-the-recorded-pixels`, `a-different-source-has-no-recorded-view`, `restore-is-off-for-a-different-source`, `the-stale-record-is-removed-from-storage`."
+      ],
+      "limits": [
+          "Partial: only the bundled Ruffles reconstruction can record a camera. The plan trace (the model made from a person's own PDF) and a designed model have no Record camera, so a viewpoint cannot be saved for them; the plan-trace viewer also keeps its show and hide choices (Walls, Openings, Roof) outside any record.",
+          "The record is the camera, the selected part, the display options (wireframe, roof, cut-away, explode, plan, level), the source and scene hashes and a typed note of up to 300 characters. It is not drawn markup, it has no revision counter (the model revision is the scene hash), it holds one record per project, and it is not carried by a project backup or by a restore to a clean profile (the backup reads an explicit list of records that does not include it).",
+          "Appearance (the Visual settings preset) is saved per project as its own preference and is not stored inside the recorded view; the harness changes it before recording and sees it come back, but a preset changed after recording stays changed when the view is restored.",
+          "Restore reopens the model it was recorded in (it switches the viewer to the Prepared reconstruction if another model was showing); it does not restore sheet, scope or navigation mode, and fly and walk are not part of a record.",
+          "Verified in the live development browser at desktop 1280x800 and tablet 834x1112 only: no production-built or native acceptance is claimed, and Jev review is pending."
+      ]
+  },
+  "R-07": {
+      "title": "Materials, lighting and render views",
+      "state": "partial",
+      "date": "2026-10-25",
+      "pkg": "proof/growth/2026-10-25-r08-record-restore",
+      "harness": "r08-record-restore",
+      "acceptance": "Export matches saved camera and material settings.",
+      "priorState": "partial",
+      "reading": "I read it as: after a person has saved a view, the image they export is that view with the materials they chose, not whatever the camera has drifted to since. The register's open boundary was that export matching a saved camera was not asserted at all.",
+      "summary": "On the bundled Ruffles reconstruction at both viewports: a view was recorded with a changed Visual settings preset, wireframe on and roof off; the camera, selection and display options were then changed; Restore camera in Model put the recorded view back and the PNG exported with the PNG button is a PNG of the canvas width whose model box equals the box the canvas showed when the view was recorded and whose background colour is the saved preset's, and the restored canvas pixels are identical to those at record time, also after a reload. The Model viewer's PNG is always of what the canvas shows, so the export matches the saved camera by restoring it first; the export made before the restore is the live camera, which the harness shows had moved (its camera was elsewhere).",
+      "changed": [
+          "No change to the export itself. The proof rests on the restore added for R-08 (`src/studio/modelViewSnapshot.ts`, `src/studio/RenderStudio.tsx`, `src/studio/SourceBuildingViewer.tsx`) and on the existing PNG export of the catalogued viewer."
+      ],
+      "code": [
+          "src/studio/modelViewSnapshot.ts",
+          "src/studio/RenderStudio.tsx",
+          "src/studio/SourceBuildingViewer.tsx",
+          "src/studio/modelViewSnapshot.test.ts",
+          "src/studio/persistence/adversarialStores.test.ts"
+      ],
+      "suites": [
+          {
+              "name": "viewpoint record",
+              "log": "tests/viewpoint-record-suite.log",
+              "note": "modelViewSnapshot.test.ts, renderTool.test.ts and the adversarial stores suite"
+          }
+      ],
+      "red": [
+          "The same red run as R-08 (the build without the restore): the harness fails before it reaches the export, because there is nothing to restore (tests/red-without-the-change.json)."
+      ],
+      "browser": [
+          "Same walk and harness as R-08 (the bundled Ruffles reconstruction, desktop 1280x800 and tablet 834x1112, real clicks and keys). Export checks: `a-visual-preset-was-changed-before-recording`, `the-restored-pixels-are-the-recorded-pixels-with-the-same-materials`, `the-exported-png-is-a-png-of-the-canvas-size`, `the-export-matches-the-saved-camera-not-the-live-one`, `the-export-carries-the-saved-material-settings`, `after-a-reload-the-restored-pixels-are-still-the-recorded-pixels`. The exported PNGs are in `exports/`."
+      ],
+      "limits": [
+          "Partial: lighting and weather display settings and the AI real-life render view were not part of this walk, so 'lighting and render views' are not demonstrated; only the camera and one material setting (the Visual settings preset) are. The AI render uses the live camera of the moment it is captured and is not exported from a saved view.",
+          "An export made without restoring first is the live camera: the Model viewer's PNG is of what the canvas shows. There is no 'export the recorded view' button on the Render page, so matching the saved camera takes Restore camera in Model and then PNG; and only the bundled reconstruction can record a view at all (the plan trace and a designed model cannot).",
+          "Materials (the Visual settings preset) are saved per project as an appearance preference and are not part of the recorded view: changing the preset after recording changes the export of the restored camera.",
+          "Rendering is web-only and the native build refuses it (unchanged, and not exercised).",
+          "Verified in the live development browser at desktop 1280x800 and tablet 834x1112 only: no production-built or native acceptance is claimed, and Jev review is pending."
+      ]
   },
 };

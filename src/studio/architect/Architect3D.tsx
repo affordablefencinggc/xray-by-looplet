@@ -4,6 +4,7 @@ import { SURFACE_APPEARANCES, surfaceMaterialKey } from './surfaceAppearance';
 import { useState } from "react";
 import { useStudio } from "../store";
 import { createFirstPersonNavigation } from "../FirstPersonNavigation";
+import { attachOrbitKeyboard } from "../orbitKeyboard";
 import type { NavigationMode } from "../navigationMovement";
 import type { WalkStart } from "../WalkStartDialog";
 import { ArchitectWalkStart } from "./ArchitectWalkStart";
@@ -144,7 +145,7 @@ export function Architect3D({
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = T.PCFSoftShadowMap;
     renderer.domElement.setAttribute("aria-label", "Live architectural 3D model");
-    renderer.domElement.setAttribute("role", "img");
+    renderer.domElement.setAttribute("role", "application");
     el.appendChild(renderer.domElement);
     const scene = new T.Scene();
     scene.background = new T.Color("#e4e6e9");
@@ -501,9 +502,12 @@ export function Architect3D({
         return true;
       },
     };
+    // R-14: the canvas takes focus, and orbit, pan, zoom and fit work from the keyboard while the orbit controls own the view (not during fly or walk).
+    const detachKeyboard = attachOrbitKeyboard({ canvas: renderer.domElement, camera: () => camera, controls: () => controls, fit: () => { const scope = currentSceneScope; if (scope) fit(scope); }, invalidate, active: () => controls.enabled });
     resize();
     return () => {
       disposed = true;
+      detachKeyboard();
       navigation?.dispose();
       doors?.dispose();
       arm?.dispose();

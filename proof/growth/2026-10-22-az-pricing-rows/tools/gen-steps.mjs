@@ -25,7 +25,7 @@ for (const id of only) {
   lines.push(`# ${id} - ${row.title}`, "");
   lines.push(`Requirement: **${id} ${row.title}** - ${row.acceptance}`, "");
   const stateText = row.state === "verified" ? "verified" : "partial (not ticked)";
-  lines.push(`Result: **${stateText}** on 2026-10-22 against the code commit \`${h0}\` (the shared H0 code commit for this lane). The proof commit for this row is \`${h1}\`; the commit-pinned verifier and its log are added after it.`, "");
+  lines.push(`Result: **${stateText}** on ${row.date ?? "2026-10-22"} against the code commit \`${h0}\` (the shared H0 code commit for this lane). The proof commit for this row is \`${h1}\`; the commit-pinned verifier and its log are added after it.`, "");
   lines.push("## Acceptance and landing state", "",
     `The register's acceptance text for ${id} is: "${row.acceptance}" Before this work the row was **${row.priorState}**.`,
     row.state === "verified"
