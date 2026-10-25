@@ -1,0 +1,76 @@
+{
+  "schema": "xray.estimate.first-screen/v1",
+  "baseUrl": "http://127.0.0.1:8081/",
+  "startedAt": "2026-10-25T09:58:38.952Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "estimate-first-screen.csv": {
+      "path": "proof/growth/2026-10-25-estimate-first-screen/fixtures/estimate-first-screen.csv",
+      "sha256": "7d8327946824c81d6588779cb635b02bc03d9be37c6ac90e6d287328e927498f"
+    }
+  },
+  "runs": [],
+  "screenshots": [
+    {
+      "kind": "Estimate > Priced worksheet with no lines yet, as the tab opens",
+      "file": "runs/desktop-1280x800/01-worksheet-no-lines.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 137691,
+      "sha256": "d47923e901251a67462eb40f4bc0089fc29deecae9015449116d528e898c288c"
+    }
+  ],
+  "browserErrors": [],
+  "result": "FAIL",
+  "source": {
+    "commit": "f72a01e20df7e11831417c9bc92306e818329685",
+    "subject": "Merge feature/design-first-screen: Design plan and 3D start higher (collapsible header and tool rows, compact header); re-prove X-07 U-05 U-06 Z-09 C-12 T-05 # checkpoint: design-first-screen-merge",
+    "changes": "?? src/studio/estimateFirstScreen.test.ts"
+  },
+  "mode": "acceptance",
+  "measurements": [
+    {
+      "viewport": "desktop-1280x800",
+      "label": "worksheet tab, no lines",
+      "window": {
+        "w": 1280,
+        "h": 800
+      },
+      "pageTop": 180,
+      "usableBottom": 755,
+      "scroller": "workspace-central-content",
+      "lines": {
+        "top": 1899,
+        "h": 161,
+        "visible": 0,
+        "above": 1719
+      },
+      "region": null,
+      "review": null,
+      "jump": {
+        "top": 554,
+        "h": 44,
+        "visible": 44,
+        "above": 374
+      },
+      "lineCount": 0,
+      "jumpButtons": [
+        "Draft quote",
+        "Preliminaries",
+        "Supplier comparison"
+      ],
+      "order": [
+        null,
+        766,
+        868,
+        1483
+      ]
+    }
+  ],
+  "checks": [],
+  "failure": "the priced lines are one labelled region",
+  "finishedAt": "2026-10-25T09:58:48.505Z"
+}

@@ -1,0 +1,570 @@
+{
+  "schema": "xray.estimate.first-screen/v1",
+  "baseUrl": "http://127.0.0.1:8081/",
+  "startedAt": "2026-10-25T10:00:40.969Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "estimate-first-screen.csv": {
+      "path": "proof/growth/2026-10-25-estimate-first-screen/fixtures/estimate-first-screen.csv",
+      "sha256": "7d8327946824c81d6588779cb635b02bc03d9be37c6ac90e6d287328e927498f"
+    }
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "browserErrors": []
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "Estimate > Priced worksheet with no lines yet, as the tab opens",
+      "file": "runs/desktop-1280x800/01-worksheet-no-lines.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 124305,
+      "sha256": "bff624de53bc6dcf76a0b4c69f1ef3eb410f5663e4da5542922cfd7c49b3a396"
+    },
+    {
+      "kind": "After Use rate: the Review priced line form",
+      "file": "runs/desktop-1280x800/02-review-priced-line.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 124650,
+      "sha256": "0e050dd43e80291fbb463aa8678477574250deabc476a1cdfcbcb7864b6ee626"
+    },
+    {
+      "kind": "Estimate > Priced worksheet with three priced lines, as the tab opens",
+      "file": "runs/desktop-1280x800/03-worksheet-three-lines.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 122669,
+      "sha256": "9f891c8ba9f5a273e1a6530114119a04226dbd2a97cf96114b948efd8fc55905"
+    },
+    {
+      "kind": "After the Preliminaries jump: the sections below the lines are reachable",
+      "file": "runs/desktop-1280x800/04-jumped-to-preliminaries.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 120439,
+      "sha256": "74b4b32418673604c28446582acdf3014431ed8f51e0e31709afc0591df911ed"
+    },
+    {
+      "kind": "After scrolling back up with the mouse wheel: the priced lines",
+      "file": "runs/desktop-1280x800/05-scrolled-back-to-priced-lines.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 122669,
+      "sha256": "9f891c8ba9f5a273e1a6530114119a04226dbd2a97cf96114b948efd8fc55905"
+    },
+    {
+      "kind": "Estimate > Priced worksheet with no lines yet, as the tab opens",
+      "file": "runs/tablet-834x1112/01-worksheet-no-lines.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 108769,
+      "sha256": "5fe07847b6292f980d1d848fd504ceeb03b9b6b157b157a12b57e721b8fabde1"
+    },
+    {
+      "kind": "After Use rate: the Review priced line form",
+      "file": "runs/tablet-834x1112/02-review-priced-line.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 98180,
+      "sha256": "cedfae446ccbdea8b5eeb4603f514c27e261df1aca18038e4c669e64d01aa29b"
+    },
+    {
+      "kind": "Estimate > Priced worksheet with three priced lines, as the tab opens",
+      "file": "runs/tablet-834x1112/03-worksheet-three-lines.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 92476,
+      "sha256": "b1cc0823696b45c7560eb601d536b7c03cb29aca1c46882c86a22d31b91bed91"
+    },
+    {
+      "kind": "After the Preliminaries jump: the sections below the lines are reachable",
+      "file": "runs/tablet-834x1112/04-jumped-to-preliminaries.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 90729,
+      "sha256": "90955a44122b791b4e875bbd004014aeb0de987035052f444bb3e28e59099a11"
+    },
+    {
+      "kind": "After scrolling back up with the mouse wheel: the priced lines",
+      "file": "runs/tablet-834x1112/05-scrolled-back-to-priced-lines.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 92476,
+      "sha256": "b1cc0823696b45c7560eb601d536b7c03cb29aca1c46882c86a22d31b91bed91"
+    }
+  ],
+  "browserErrors": [],
+  "result": "PASS",
+  "source": {
+    "commit": "d3b1da55937ef62801208d72e007d1cec5860c40",
+    "subject": "feat(estimate): the priced lines are the first thing on the Priced worksheet tab; Go to row sits under them; header on one line # checkpoint: estimate-first-screen-h0",
+    "changes": ""
+  },
+  "mode": "acceptance",
+  "measurements": [
+    {
+      "viewport": "desktop-1280x800",
+      "label": "worksheet tab, no lines",
+      "window": {
+        "w": 1280,
+        "h": 800
+      },
+      "pageTop": 180,
+      "usableBottom": 755,
+      "scroller": "workspace-central-content",
+      "lines": {
+        "top": 434,
+        "h": 161,
+        "visible": 161,
+        "above": 254
+      },
+      "region": {
+        "top": 434,
+        "h": 161,
+        "visible": 161,
+        "above": 254
+      },
+      "review": null,
+      "jump": {
+        "top": 619,
+        "h": 44,
+        "visible": 44,
+        "above": 439
+      },
+      "lineCount": 0,
+      "jumpButtons": [
+        "Draft quote",
+        "Preliminaries",
+        "Supplier comparison"
+      ],
+      "order": [
+        434,
+        901,
+        1003,
+        1618
+      ]
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "label": "review form",
+      "window": {
+        "w": 1280,
+        "h": 800
+      },
+      "pageTop": 180,
+      "usableBottom": 755,
+      "scroller": "workspace-central-content",
+      "lines": {
+        "top": 744,
+        "h": 161,
+        "visible": 11,
+        "above": 564
+      },
+      "region": {
+        "top": 468,
+        "h": 437,
+        "visible": 287,
+        "above": 288
+      },
+      "review": {
+        "top": 468,
+        "h": 276,
+        "visible": 276,
+        "above": 288
+      },
+      "jump": {
+        "top": 929,
+        "h": 44,
+        "visible": 0,
+        "above": 749
+      },
+      "lineCount": 0,
+      "jumpButtons": [
+        "Draft quote",
+        "Preliminaries",
+        "Supplier comparison"
+      ],
+      "order": [
+        468,
+        1211,
+        1313,
+        1928
+      ]
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "label": "worksheet tab, three lines",
+      "window": {
+        "w": 1280,
+        "h": 800
+      },
+      "pageTop": 180,
+      "usableBottom": 755,
+      "scroller": "workspace-central-content",
+      "lines": {
+        "top": 536,
+        "h": 202,
+        "visible": 202,
+        "above": 356
+      },
+      "region": {
+        "top": 536,
+        "h": 784,
+        "visible": 219,
+        "above": 356
+      },
+      "review": null,
+      "jump": {
+        "top": 1344,
+        "h": 94,
+        "visible": 0,
+        "above": 1164
+      },
+      "lineCount": 3,
+      "jumpButtons": [
+        "Draft quote",
+        "Preliminaries",
+        "Scenarios",
+        "Supplier comparison",
+        "Escalation",
+        "Discount and margin"
+      ],
+      "order": [
+        536,
+        1676,
+        1778,
+        3329
+      ]
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "label": "after reload, two lines",
+      "window": {
+        "w": 1280,
+        "h": 800
+      },
+      "pageTop": 180,
+      "usableBottom": 755,
+      "scroller": "workspace-central-content",
+      "lines": {
+        "top": 434,
+        "h": 202,
+        "visible": 202,
+        "above": 254
+      },
+      "region": {
+        "top": 434,
+        "h": 582,
+        "visible": 321,
+        "above": 254
+      },
+      "review": null,
+      "jump": {
+        "top": 1041,
+        "h": 94,
+        "visible": 0,
+        "above": 861
+      },
+      "lineCount": 2,
+      "jumpButtons": [
+        "Draft quote",
+        "Preliminaries",
+        "Scenarios",
+        "Supplier comparison",
+        "Escalation",
+        "Discount and margin"
+      ],
+      "order": [
+        434,
+        1373,
+        1475,
+        2958
+      ]
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "label": "worksheet tab, no lines",
+      "window": {
+        "w": 834,
+        "h": 1112
+      },
+      "pageTop": 180,
+      "usableBottom": 1067,
+      "scroller": "workspace-central-content",
+      "lines": {
+        "top": 422,
+        "h": 143,
+        "visible": 143,
+        "above": 242
+      },
+      "region": {
+        "top": 422,
+        "h": 143,
+        "visible": 143,
+        "above": 242
+      },
+      "review": null,
+      "jump": {
+        "top": 589,
+        "h": 44,
+        "visible": 44,
+        "above": 409
+      },
+      "lineCount": 0,
+      "jumpButtons": [
+        "Draft quote",
+        "Preliminaries",
+        "Supplier comparison"
+      ],
+      "order": [
+        422,
+        835,
+        937,
+        1441
+      ]
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "label": "review form",
+      "window": {
+        "w": 834,
+        "h": 1112
+      },
+      "pageTop": 180,
+      "usableBottom": 1067,
+      "scroller": "workspace-central-content",
+      "lines": {
+        "top": 732,
+        "h": 143,
+        "visible": 143,
+        "above": 552
+      },
+      "region": {
+        "top": 456,
+        "h": 419,
+        "visible": 419,
+        "above": 276
+      },
+      "review": {
+        "top": 456,
+        "h": 276,
+        "visible": 276,
+        "above": 276
+      },
+      "jump": {
+        "top": 899,
+        "h": 44,
+        "visible": 44,
+        "above": 719
+      },
+      "lineCount": 0,
+      "jumpButtons": [
+        "Draft quote",
+        "Preliminaries",
+        "Supplier comparison"
+      ],
+      "order": [
+        456,
+        1145,
+        1247,
+        1751
+      ]
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "label": "worksheet tab, three lines",
+      "window": {
+        "w": 834,
+        "h": 1112
+      },
+      "pageTop": 180,
+      "usableBottom": 1067,
+      "scroller": "workspace-central-content",
+      "lines": {
+        "top": 524,
+        "h": 202,
+        "visible": 202,
+        "above": 344
+      },
+      "region": {
+        "top": 524,
+        "h": 766,
+        "visible": 543,
+        "above": 344
+      },
+      "review": null,
+      "jump": {
+        "top": 1314,
+        "h": 44,
+        "visible": 0,
+        "above": 1134
+      },
+      "lineCount": 3,
+      "jumpButtons": [
+        "Draft quote",
+        "Preliminaries",
+        "Scenarios",
+        "Supplier comparison",
+        "Escalation",
+        "Discount and margin"
+      ],
+      "order": [
+        524,
+        1560,
+        1662,
+        2985
+      ]
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "label": "after reload, two lines",
+      "window": {
+        "w": 834,
+        "h": 1112
+      },
+      "pageTop": 180,
+      "usableBottom": 1067,
+      "scroller": "workspace-central-content",
+      "lines": {
+        "top": 422,
+        "h": 202,
+        "visible": 202,
+        "above": 242
+      },
+      "region": {
+        "top": 422,
+        "h": 564,
+        "visible": 564,
+        "above": 242
+      },
+      "review": null,
+      "jump": {
+        "top": 1011,
+        "h": 44,
+        "visible": 44,
+        "above": 831
+      },
+      "lineCount": 2,
+      "jumpButtons": [
+        "Draft quote",
+        "Preliminaries",
+        "Scenarios",
+        "Supplier comparison",
+        "Escalation",
+        "Discount and margin"
+      ],
+      "order": [
+        422,
+        1257,
+        1359,
+        2614
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "viewport": "desktop-1280x800",
+      "found": {
+        "no lines": "lines at y 434, 161 px of 161 on the first screen, 254 px above",
+        "review form": "review form at y 468, 276 px of 276 on the first screen",
+        "three lines": "lines at y 536, 202 px of 202 on the first screen, 356 px above",
+        "controls": "the Go to row sits under the lines and still reaches Draft quote, Preliminaries and Supplier comparison; a real mouse wheel brings the lines back; export downloads project-priced-worksheet.csv; subtotals present; one line removed with real clicks; two lines and their place survive a reload"
+      },
+      "before": {
+        "empty": {
+          "top": 1899,
+          "visible": 0,
+          "above": 1719,
+          "h": 161
+        },
+        "review": {
+          "top": 902,
+          "visible": 0
+        },
+        "lines": {
+          "top": 4140,
+          "visible": 0,
+          "above": 3960,
+          "h": 202
+        }
+      },
+      "after": {
+        "empty": {
+          "top": 434
+        },
+        "linesTop": 536
+      }
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "found": {
+        "no lines": "lines at y 422, 143 px of 143 on the first screen, 242 px above",
+        "review form": "review form at y 456, 276 px of 276 on the first screen",
+        "three lines": "lines at y 524, 202 px of 202 on the first screen, 344 px above",
+        "controls": "the Go to row sits under the lines and still reaches Draft quote, Preliminaries and Supplier comparison; a real mouse wheel brings the lines back; export downloads project-priced-worksheet.csv; subtotals present; one line removed with real clicks; two lines and their place survive a reload"
+      },
+      "before": {
+        "empty": {
+          "top": 1656,
+          "visible": 0,
+          "above": 1476,
+          "h": 143
+        },
+        "review": {
+          "top": 812,
+          "visible": 255
+        },
+        "lines": {
+          "top": 3601,
+          "visible": 0,
+          "above": 3421,
+          "h": 202
+        }
+      },
+      "after": {
+        "empty": {
+          "top": 422
+        },
+        "linesTop": 524
+      }
+    }
+  ],
+  "finishedAt": "2026-10-25T10:01:38.593Z"
+}
