@@ -1,0 +1,71 @@
+{
+  "schema": "xray.r01.followup/v1",
+  "baseUrl": "http://127.0.0.1:8081/",
+  "mode": "red",
+  "startedAt": "2026-10-25T13:39:28.538Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "Synthetic-Printed-Scale-Plan.pdf": {
+      "path": "proof/growth/2026-10-25-plan-trace-always-ask/fixture/Synthetic-Printed-Scale-Plan.pdf",
+      "sha256": "c895f828cb4d0c6391a61c57084ac7d06223dee3a6362f34f19782e6081c5198"
+    }
+  },
+  "source": {
+    "commit": "c78b3922de82e10285cacc910bc572c146118d2d",
+    "subject": "Merge integration into feature/takeoff-notice-link # checkpoint: takeoff-notice-link-sync",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800 / plan-trace",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "model": "traced synthetic plan (Visualise)",
+          "steps": [
+            {
+              "id": "the-canvas-role-is-application",
+              "pass": false,
+              "text": "role null"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "walks": [
+    {
+      "name": "desktop-1280x800 / plan-trace",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "model": "traced synthetic plan (Visualise)",
+      "steps": [
+        {
+          "id": "the-canvas-role-is-application",
+          "pass": false,
+          "text": "role null"
+        }
+      ]
+    }
+  ],
+  "failure": "desktop-1280x800 / plan-trace: the-canvas-role-is-application: role null",
+  "finishedAt": "2026-10-25T13:39:41.173Z"
+}

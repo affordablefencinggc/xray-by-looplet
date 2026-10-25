@@ -1,0 +1,328 @@
+{
+  "schema": "xray.estimate.notice-summary/v1",
+  "baseUrl": "http://127.0.0.1:8081/",
+  "mode": "green",
+  "startedAt": "2026-10-25T13:20:44.214Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "estimate-first-screen.csv": {
+      "path": "proof/growth/2026-10-25-estimate-first-screen/fixtures/estimate-first-screen.csv",
+      "sha256": "7d8327946824c81d6588779cb635b02bc03d9be37c6ac90e6d287328e927498f"
+    }
+  },
+  "source": {
+    "commit": "b16f6efa50a6308270175b13fb6d55ea30bae0f7",
+    "subject": "feat(takeoff): the notice has an Apply printed scale button that brings the card into view; Review drawing register opens the register; measuring shortcuts no longer bypass the disabled tools # checkpoint: takeoff-notice-link-h0",
+    "changes": "M src/studio/pricing/PriceBookPanel.tsx\n M src/studio/pricing/priceBooks.css"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "steps": [
+            {
+              "id": "a-notice-is-showing-after-adding-a-line",
+              "pass": true,
+              "text": "notice: Reviewed rate applied to the priced worksheet."
+            },
+            {
+              "id": "the-notice-is-below-the-last-line",
+              "pass": true,
+              "text": "notice top 1266, last line bottom 1072"
+            },
+            {
+              "id": "the-first-line-is-where-it-is-after-a-reload",
+              "pass": true,
+              "text": "first line top 466 with the notice, 466 after a reload"
+            },
+            {
+              "id": "the-summary-is-on-the-first-screen",
+              "pass": true,
+              "text": "strip 434-466 within 755"
+            },
+            {
+              "id": "the-summary-names-the-count-and-a-subtotal",
+              "pass": true,
+              "text": "3 priced linesAUD 94.00 · tax excludedGo to sections"
+            },
+            {
+              "id": "the-summary-amount-is-the-subtotals-amount",
+              "pass": true,
+              "text": "summary 94.00; subtotals block: Worksheet subtotals AUD 94.00 · tax excluded (10%) · 3 lines Subtotals sum rounded line amounts. Different currencies, t"
+            },
+            {
+              "id": "go-to-sections-brings-the-jump-row-to-the-top",
+              "pass": true,
+              "text": "jump row 179, scroll area top 180"
+            },
+            {
+              "id": "the-sections-are-still-reachable",
+              "pass": true,
+              "text": "Preliminaries -1 px from the top of the scroll area"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "steps": [
+            {
+              "id": "a-notice-is-showing-after-adding-a-line",
+              "pass": true,
+              "text": "notice: Reviewed rate applied to the priced worksheet."
+            },
+            {
+              "id": "the-notice-is-below-the-last-line",
+              "pass": true,
+              "text": "notice top 1236, last line bottom 1060"
+            },
+            {
+              "id": "the-first-line-is-where-it-is-after-a-reload",
+              "pass": true,
+              "text": "first line top 454 with the notice, 454 after a reload"
+            },
+            {
+              "id": "the-summary-is-on-the-first-screen",
+              "pass": true,
+              "text": "strip 422-454 within 1067"
+            },
+            {
+              "id": "the-summary-names-the-count-and-a-subtotal",
+              "pass": true,
+              "text": "3 priced linesAUD 94.00 · tax excludedGo to sections"
+            },
+            {
+              "id": "the-summary-amount-is-the-subtotals-amount",
+              "pass": true,
+              "text": "summary 94.00; subtotals block: Worksheet subtotals AUD 94.00 · tax excluded (10%) · 3 lines Subtotals sum rounded line amounts. Different currencies, t"
+            },
+            {
+              "id": "go-to-sections-brings-the-jump-row-to-the-top",
+              "pass": true,
+              "text": "jump row 179, scroll area top 180"
+            },
+            {
+              "id": "the-sections-are-still-reachable",
+              "pass": true,
+              "text": "Preliminaries -1 px from the top of the scroll area"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "Priced worksheet right after the third line was added, with the notice showing",
+      "file": "runs/desktop-1280x800/01-after-adding-three-lines.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 126708,
+      "sha256": "5b17196420d7a95f4e9064ea29a2bf3e4ded4c3459d1777d48d806c5c5ea6584"
+    },
+    {
+      "kind": "Priced worksheet after a reload: the first line in the same place",
+      "file": "runs/desktop-1280x800/02-after-reload.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 126708,
+      "sha256": "5b17196420d7a95f4e9064ea29a2bf3e4ded4c3459d1777d48d806c5c5ea6584"
+    },
+    {
+      "kind": "The summary strip above the first line: count, subtotal and Go to sections",
+      "file": "runs/desktop-1280x800/03-summary-strip.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 126708,
+      "sha256": "5b17196420d7a95f4e9064ea29a2bf3e4ded4c3459d1777d48d806c5c5ea6584"
+    },
+    {
+      "kind": "After Go to sections and the Preliminaries jump",
+      "file": "runs/desktop-1280x800/04-after-go-to-sections.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 120439,
+      "sha256": "74b4b32418673604c28446582acdf3014431ed8f51e0e31709afc0591df911ed"
+    },
+    {
+      "kind": "Priced worksheet right after the third line was added, with the notice showing",
+      "file": "runs/tablet-834x1112/01-after-adding-three-lines.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 93847,
+      "sha256": "6f212624447898783d78354318db68ee092bd484170a00ae3183e29c49e9341b"
+    },
+    {
+      "kind": "Priced worksheet after a reload: the first line in the same place",
+      "file": "runs/tablet-834x1112/02-after-reload.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 93846,
+      "sha256": "60bc58828c394f6091d11b896194447543acfbb9b5e18e4b9e3427df30056b5f"
+    },
+    {
+      "kind": "The summary strip above the first line: count, subtotal and Go to sections",
+      "file": "runs/tablet-834x1112/03-summary-strip.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 93846,
+      "sha256": "60bc58828c394f6091d11b896194447543acfbb9b5e18e4b9e3427df30056b5f"
+    },
+    {
+      "kind": "After Go to sections and the Preliminaries jump",
+      "file": "runs/tablet-834x1112/04-after-go-to-sections.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 90729,
+      "sha256": "90955a44122b791b4e875bbd004014aeb0de987035052f444bb3e28e59099a11"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "a-notice-is-showing-after-adding-a-line",
+          "pass": true,
+          "text": "notice: Reviewed rate applied to the priced worksheet."
+        },
+        {
+          "id": "the-notice-is-below-the-last-line",
+          "pass": true,
+          "text": "notice top 1266, last line bottom 1072"
+        },
+        {
+          "id": "the-first-line-is-where-it-is-after-a-reload",
+          "pass": true,
+          "text": "first line top 466 with the notice, 466 after a reload"
+        },
+        {
+          "id": "the-summary-is-on-the-first-screen",
+          "pass": true,
+          "text": "strip 434-466 within 755"
+        },
+        {
+          "id": "the-summary-names-the-count-and-a-subtotal",
+          "pass": true,
+          "text": "3 priced linesAUD 94.00 · tax excludedGo to sections"
+        },
+        {
+          "id": "the-summary-amount-is-the-subtotals-amount",
+          "pass": true,
+          "text": "summary 94.00; subtotals block: Worksheet subtotals AUD 94.00 · tax excluded (10%) · 3 lines Subtotals sum rounded line amounts. Different currencies, t"
+        },
+        {
+          "id": "go-to-sections-brings-the-jump-row-to-the-top",
+          "pass": true,
+          "text": "jump row 179, scroll area top 180"
+        },
+        {
+          "id": "the-sections-are-still-reachable",
+          "pass": true,
+          "text": "Preliminaries -1 px from the top of the scroll area"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "a-notice-is-showing-after-adding-a-line",
+          "pass": true,
+          "text": "notice: Reviewed rate applied to the priced worksheet."
+        },
+        {
+          "id": "the-notice-is-below-the-last-line",
+          "pass": true,
+          "text": "notice top 1236, last line bottom 1060"
+        },
+        {
+          "id": "the-first-line-is-where-it-is-after-a-reload",
+          "pass": true,
+          "text": "first line top 454 with the notice, 454 after a reload"
+        },
+        {
+          "id": "the-summary-is-on-the-first-screen",
+          "pass": true,
+          "text": "strip 422-454 within 1067"
+        },
+        {
+          "id": "the-summary-names-the-count-and-a-subtotal",
+          "pass": true,
+          "text": "3 priced linesAUD 94.00 · tax excludedGo to sections"
+        },
+        {
+          "id": "the-summary-amount-is-the-subtotals-amount",
+          "pass": true,
+          "text": "summary 94.00; subtotals block: Worksheet subtotals AUD 94.00 · tax excluded (10%) · 3 lines Subtotals sum rounded line amounts. Different currencies, t"
+        },
+        {
+          "id": "go-to-sections-brings-the-jump-row-to-the-top",
+          "pass": true,
+          "text": "jump row 179, scroll area top 180"
+        },
+        {
+          "id": "the-sections-are-still-reachable",
+          "pass": true,
+          "text": "Preliminaries -1 px from the top of the scroll area"
+        }
+      ]
+    }
+  ],
+  "finishedAt": "2026-10-25T13:21:36.878Z"
+}
