@@ -35,7 +35,9 @@ export function ElectricalDraftResult({ result }: { result: ElectricalFormResult
 
     {result.voltageDrop && <div data-electrical-section="voltage-drop">
       <h3>Voltage drop</h3>
-      <div className="industry-table-wrap"><table>
+      <div className="industry-table-wrap electrical-result-table-wrap" data-electrical-result-table role="region" aria-label="Voltage drop results by circuit" tabIndex={0}>
+        <p className="industry-note">Scroll sideways to read every voltage-drop column.</p>
+        <table>
         <caption>Drop for each circuit against the limit you entered</caption>
         <thead><tr><th>Circuit</th><th>Drop (V)</th><th>Drop (%)</th><th>Your limit (%)</th><th>Within your limit</th></tr></thead>
         <tbody>{result.voltageDrop.runs.map((run) => <tr key={run.circuitId}>
