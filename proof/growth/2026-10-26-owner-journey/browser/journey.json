@@ -1,0 +1,552 @@
+{
+  "schema": "xray.owner-journey/v1",
+  "baseUrl": "http://127.0.0.1:8081/",
+  "mode": "green",
+  "startedAt": "2026-10-25T18:37:53.326Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "Synthetic-Printed-Scale-Plan.pdf": {
+      "path": "proof/growth/2026-10-25-plan-trace-always-ask/fixture/Synthetic-Printed-Scale-Plan.pdf",
+      "sha256": "c895f828cb4d0c6391a61c57084ac7d06223dee3a6362f34f19782e6081c5198"
+    }
+  },
+  "source": {
+    "commit": "5b14ef9b1666475f2aec51758ffd831374ea8210",
+    "subject": "Merge integration into feature/owner-journey",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "model": "owner journey: plan open, header, reopen",
+          "steps": [
+            {
+              "id": "an-unnamed-project-reads-untitled-not-new-project",
+              "pass": true,
+              "text": "name button: Untitled project"
+            },
+            {
+              "id": "the-name-is-marked-as-editable",
+              "pass": true,
+              "text": "title \"Rename this project\"; has an icon 1"
+            },
+            {
+              "id": "the-header-says-saved-in-words",
+              "pass": true,
+              "text": "chip (111x14, on screen true): Saved on this device; state saved"
+            },
+            {
+              "id": "clicking-the-name-opens-the-editor-already-open",
+              "pass": true,
+              "text": "editor field count 1"
+            },
+            {
+              "id": "the-name-is-selected-so-typing-replaces-it",
+              "pass": true,
+              "text": "selection 0 to 11 of 11 characters"
+            },
+            {
+              "id": "the-header-shows-the-new-name-and-still-says-saved",
+              "pass": true,
+              "text": "name \"Smith job\"; chip \"Saved on this device\""
+            },
+            {
+              "id": "a-card-says-what-to-do-next-once-the-plan-is-open",
+              "pass": true,
+              "text": "card (996x100, on the first screen true): Your drawing is in. What next?HideSee it in 3DA model of your walls and openings.Measure itSet the scale, then measure runs and areas.Price itPut a price on wha"
+            },
+            {
+              "id": "it-sits-above-the-plan-and-leaves-room-for-it",
+              "pass": true,
+              "text": "card bottom 345; plan top 367; card height 100"
+            },
+            {
+              "id": "it-offers-three-buttons",
+              "pass": true,
+              "text": "buttons: Hide | See it in 3D | Measure it | Price it"
+            },
+            {
+              "id": "see-it-in-3d-goes-to-visualise",
+              "pass": true,
+              "text": "tab: Visualise"
+            },
+            {
+              "id": "measure-it-goes-to-takeoff",
+              "pass": true,
+              "text": "tab: Takeoff"
+            },
+            {
+              "id": "price-it-goes-to-estimate",
+              "pass": true,
+              "text": "tab: Estimate"
+            },
+            {
+              "id": "after-a-reload-the-app-is-where-the-person-was",
+              "pass": true,
+              "text": "tab: Estimate"
+            },
+            {
+              "id": "the-project-keeps-its-name-after-the-reload",
+              "pass": true,
+              "text": "name \"Smith job\""
+            },
+            {
+              "id": "and-it-follows-the-person-to-another-screen",
+              "pass": true,
+              "text": "tab: Takeoff"
+            },
+            {
+              "id": "a-damaged-remembered-screen-is-ignored",
+              "pass": true,
+              "text": "tab: Drawings"
+            },
+            {
+              "id": "the-card-can-be-hidden",
+              "pass": true,
+              "text": "hidden line 1; card 0"
+            },
+            {
+              "id": "the-choice-is-remembered",
+              "pass": true,
+              "text": "hidden line 1"
+            },
+            {
+              "id": "and-the-line-brings-it-back",
+              "pass": true,
+              "text": "card 1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "model": "owner journey: plan open, header, reopen",
+          "steps": [
+            {
+              "id": "an-unnamed-project-reads-untitled-not-new-project",
+              "pass": true,
+              "text": "name button: Untitled project"
+            },
+            {
+              "id": "the-name-is-marked-as-editable",
+              "pass": true,
+              "text": "title \"Rename this project\"; has an icon 1"
+            },
+            {
+              "id": "the-header-says-saved-in-words",
+              "pass": true,
+              "text": "chip (111x14, on screen true): Saved on this device; state saved"
+            },
+            {
+              "id": "clicking-the-name-opens-the-editor-already-open",
+              "pass": true,
+              "text": "editor field count 1"
+            },
+            {
+              "id": "the-name-is-selected-so-typing-replaces-it",
+              "pass": true,
+              "text": "selection 0 to 11 of 11 characters"
+            },
+            {
+              "id": "the-header-shows-the-new-name-and-still-says-saved",
+              "pass": true,
+              "text": "name \"Smith job\"; chip \"Saved on this device\""
+            },
+            {
+              "id": "a-card-says-what-to-do-next-once-the-plan-is-open",
+              "pass": true,
+              "text": "card (810x100, on the first screen true): Your drawing is in. What next?HideSee it in 3DA model of your walls and openings.Measure itSet the scale, then measure runs and areas.Price itPut a price on wha"
+            },
+            {
+              "id": "it-sits-above-the-plan-and-leaves-room-for-it",
+              "pass": true,
+              "text": "card bottom 345; plan top 367; card height 100"
+            },
+            {
+              "id": "it-offers-three-buttons",
+              "pass": true,
+              "text": "buttons: Hide | See it in 3D | Measure it | Price it"
+            },
+            {
+              "id": "see-it-in-3d-goes-to-visualise",
+              "pass": true,
+              "text": "tab: Visualise"
+            },
+            {
+              "id": "measure-it-goes-to-takeoff",
+              "pass": true,
+              "text": "tab: Takeoff"
+            },
+            {
+              "id": "price-it-goes-to-estimate",
+              "pass": true,
+              "text": "tab: Estimate"
+            },
+            {
+              "id": "after-a-reload-the-app-is-where-the-person-was",
+              "pass": true,
+              "text": "tab: Estimate"
+            },
+            {
+              "id": "the-project-keeps-its-name-after-the-reload",
+              "pass": true,
+              "text": "name \"Smith job\""
+            },
+            {
+              "id": "and-it-follows-the-person-to-another-screen",
+              "pass": true,
+              "text": "tab: Takeoff"
+            },
+            {
+              "id": "a-damaged-remembered-screen-is-ignored",
+              "pass": true,
+              "text": "tab: Drawings"
+            },
+            {
+              "id": "the-card-can-be-hidden",
+              "pass": true,
+              "text": "hidden line 1; card 0"
+            },
+            {
+              "id": "the-choice-is-remembered",
+              "pass": true,
+              "text": "hidden line 1"
+            },
+            {
+              "id": "and-the-line-brings-it-back",
+              "pass": true,
+              "text": "card 1"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "First screen: the project reads Untitled project with a pencil, and the header says Saved on this device",
+      "file": "runs/desktop-1280x800/01-header-untitled-and-saved.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 74513,
+      "sha256": "821491a98118c17134b28e9913edb610e2df6b64240cc9408ce3a54456bac63d"
+    },
+    {
+      "kind": "Clicking the project name opens the Project dialog with the name editor already open",
+      "file": "runs/desktop-1280x800/02-name-editor-open-from-the-header.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 71342,
+      "sha256": "bfc167b5ac0486e693fec83bc3994f7aa7f29ff6721e71c62f48eb9761d8eab1"
+    },
+    {
+      "kind": "The plan is open: a card says Your drawing is in, What next, with See it in 3D, Measure it and Price it",
+      "file": "runs/desktop-1280x800/03-what-next-card-after-the-plan-opens.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 61014,
+      "sha256": "e76a85dc4f51430af0ff437c906516c9cc24f3a91cda5ff8989a050de5f25192"
+    },
+    {
+      "kind": "After a reload the app reopens on Estimate, where the work was left, and the project name and save state are still there",
+      "file": "runs/desktop-1280x800/04-reopened-on-estimate.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 131244,
+      "sha256": "472429ca2fbaca17988e71668f9ec190b67d4bede4eb4a9cda94300e5693df8f"
+    },
+    {
+      "kind": "First screen: the project reads Untitled project with a pencil, and the header says Saved on this device",
+      "file": "runs/tablet-834x1112/01-header-untitled-and-saved.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 101213,
+      "sha256": "13c94dea0af5db1b2e610d16004d900f0411433c67e5fadd1b904fdc8e621e47"
+    },
+    {
+      "kind": "Clicking the project name opens the Project dialog with the name editor already open",
+      "file": "runs/tablet-834x1112/02-name-editor-open-from-the-header.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 90023,
+      "sha256": "e208ee4b5e8a81b789cae92561069d99868368efb0cf92211f94bf057f2cc4b9"
+    },
+    {
+      "kind": "The plan is open: a card says Your drawing is in, What next, with See it in 3D, Measure it and Price it",
+      "file": "runs/tablet-834x1112/03-what-next-card-after-the-plan-opens.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 58282,
+      "sha256": "fab446659bb4d0b6c82c9613ce970a44a35c013a8d52c2231314f66faa966d42"
+    },
+    {
+      "kind": "After a reload the app reopens on Estimate, where the work was left, and the project name and save state are still there",
+      "file": "runs/tablet-834x1112/04-reopened-on-estimate.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 95418,
+      "sha256": "077604ddbd3f89375ed27be6980e7a844ed6edcf21a90180a3c985ac18b9b78e"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "model": "owner journey: plan open, header, reopen",
+      "steps": [
+        {
+          "id": "an-unnamed-project-reads-untitled-not-new-project",
+          "pass": true,
+          "text": "name button: Untitled project"
+        },
+        {
+          "id": "the-name-is-marked-as-editable",
+          "pass": true,
+          "text": "title \"Rename this project\"; has an icon 1"
+        },
+        {
+          "id": "the-header-says-saved-in-words",
+          "pass": true,
+          "text": "chip (111x14, on screen true): Saved on this device; state saved"
+        },
+        {
+          "id": "clicking-the-name-opens-the-editor-already-open",
+          "pass": true,
+          "text": "editor field count 1"
+        },
+        {
+          "id": "the-name-is-selected-so-typing-replaces-it",
+          "pass": true,
+          "text": "selection 0 to 11 of 11 characters"
+        },
+        {
+          "id": "the-header-shows-the-new-name-and-still-says-saved",
+          "pass": true,
+          "text": "name \"Smith job\"; chip \"Saved on this device\""
+        },
+        {
+          "id": "a-card-says-what-to-do-next-once-the-plan-is-open",
+          "pass": true,
+          "text": "card (996x100, on the first screen true): Your drawing is in. What next?HideSee it in 3DA model of your walls and openings.Measure itSet the scale, then measure runs and areas.Price itPut a price on wha"
+        },
+        {
+          "id": "it-sits-above-the-plan-and-leaves-room-for-it",
+          "pass": true,
+          "text": "card bottom 345; plan top 367; card height 100"
+        },
+        {
+          "id": "it-offers-three-buttons",
+          "pass": true,
+          "text": "buttons: Hide | See it in 3D | Measure it | Price it"
+        },
+        {
+          "id": "see-it-in-3d-goes-to-visualise",
+          "pass": true,
+          "text": "tab: Visualise"
+        },
+        {
+          "id": "measure-it-goes-to-takeoff",
+          "pass": true,
+          "text": "tab: Takeoff"
+        },
+        {
+          "id": "price-it-goes-to-estimate",
+          "pass": true,
+          "text": "tab: Estimate"
+        },
+        {
+          "id": "after-a-reload-the-app-is-where-the-person-was",
+          "pass": true,
+          "text": "tab: Estimate"
+        },
+        {
+          "id": "the-project-keeps-its-name-after-the-reload",
+          "pass": true,
+          "text": "name \"Smith job\""
+        },
+        {
+          "id": "and-it-follows-the-person-to-another-screen",
+          "pass": true,
+          "text": "tab: Takeoff"
+        },
+        {
+          "id": "a-damaged-remembered-screen-is-ignored",
+          "pass": true,
+          "text": "tab: Drawings"
+        },
+        {
+          "id": "the-card-can-be-hidden",
+          "pass": true,
+          "text": "hidden line 1; card 0"
+        },
+        {
+          "id": "the-choice-is-remembered",
+          "pass": true,
+          "text": "hidden line 1"
+        },
+        {
+          "id": "and-the-line-brings-it-back",
+          "pass": true,
+          "text": "card 1"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "model": "owner journey: plan open, header, reopen",
+      "steps": [
+        {
+          "id": "an-unnamed-project-reads-untitled-not-new-project",
+          "pass": true,
+          "text": "name button: Untitled project"
+        },
+        {
+          "id": "the-name-is-marked-as-editable",
+          "pass": true,
+          "text": "title \"Rename this project\"; has an icon 1"
+        },
+        {
+          "id": "the-header-says-saved-in-words",
+          "pass": true,
+          "text": "chip (111x14, on screen true): Saved on this device; state saved"
+        },
+        {
+          "id": "clicking-the-name-opens-the-editor-already-open",
+          "pass": true,
+          "text": "editor field count 1"
+        },
+        {
+          "id": "the-name-is-selected-so-typing-replaces-it",
+          "pass": true,
+          "text": "selection 0 to 11 of 11 characters"
+        },
+        {
+          "id": "the-header-shows-the-new-name-and-still-says-saved",
+          "pass": true,
+          "text": "name \"Smith job\"; chip \"Saved on this device\""
+        },
+        {
+          "id": "a-card-says-what-to-do-next-once-the-plan-is-open",
+          "pass": true,
+          "text": "card (810x100, on the first screen true): Your drawing is in. What next?HideSee it in 3DA model of your walls and openings.Measure itSet the scale, then measure runs and areas.Price itPut a price on wha"
+        },
+        {
+          "id": "it-sits-above-the-plan-and-leaves-room-for-it",
+          "pass": true,
+          "text": "card bottom 345; plan top 367; card height 100"
+        },
+        {
+          "id": "it-offers-three-buttons",
+          "pass": true,
+          "text": "buttons: Hide | See it in 3D | Measure it | Price it"
+        },
+        {
+          "id": "see-it-in-3d-goes-to-visualise",
+          "pass": true,
+          "text": "tab: Visualise"
+        },
+        {
+          "id": "measure-it-goes-to-takeoff",
+          "pass": true,
+          "text": "tab: Takeoff"
+        },
+        {
+          "id": "price-it-goes-to-estimate",
+          "pass": true,
+          "text": "tab: Estimate"
+        },
+        {
+          "id": "after-a-reload-the-app-is-where-the-person-was",
+          "pass": true,
+          "text": "tab: Estimate"
+        },
+        {
+          "id": "the-project-keeps-its-name-after-the-reload",
+          "pass": true,
+          "text": "name \"Smith job\""
+        },
+        {
+          "id": "and-it-follows-the-person-to-another-screen",
+          "pass": true,
+          "text": "tab: Takeoff"
+        },
+        {
+          "id": "a-damaged-remembered-screen-is-ignored",
+          "pass": true,
+          "text": "tab: Drawings"
+        },
+        {
+          "id": "the-card-can-be-hidden",
+          "pass": true,
+          "text": "hidden line 1; card 0"
+        },
+        {
+          "id": "the-choice-is-remembered",
+          "pass": true,
+          "text": "hidden line 1"
+        },
+        {
+          "id": "and-the-line-brings-it-back",
+          "pass": true,
+          "text": "card 1"
+        }
+      ]
+    }
+  ],
+  "finishedAt": "2026-10-25T18:39:05.138Z"
+}
