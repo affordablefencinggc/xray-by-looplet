@@ -1,0 +1,82 @@
+{
+  "schema": "xray.r08.trace-record/v1",
+  "baseUrl": "http://127.0.0.1:8081/",
+  "mode": "red",
+  "startedAt": "2026-10-25T21:16:45.596Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "Synthetic-Printed-Scale-Plan.pdf": {
+      "path": "proof/growth/2026-10-25-plan-trace-always-ask/fixture/Synthetic-Printed-Scale-Plan.pdf",
+      "sha256": "c895f828cb4d0c6391a61c57084ac7d06223dee3a6362f34f19782e6081c5198"
+    }
+  },
+  "source": {
+    "commit": "dd08d36ccd403213f19805cc6b3dad34e6e74ea6",
+    "subject": "Merge feature/owner-journey-3: a designer with no plan file: draw-it-yourself route, Design opens where left off, the synced design sheet is calibrated, Visualise shows the design itself, one project name; fourteen rows re-proved",
+    "changes": "M src/studio/LiveWireframeViewer.tsx\n M src/studio/SourceBuildingViewer.tsx\n M src/studio/SourceModelViewer.tsx\n M src/studio/modelViewSnapshot.ts\n?? src/studio/traceRecord.ts"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "model": "automatic plan trace (Visualise)",
+          "steps": [
+            {
+              "id": "record-camera-is-on-while-the-plan-trace-is-on-screen",
+              "pass": false,
+              "text": "disabled true"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "The plan trace with the roof hidden and the view orbited: the view that will be recorded",
+      "file": "runs-red-far-plane-not-clamped/desktop-1280x800/01-trace-with-the-roof-hidden-and-orbited.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 103851,
+      "sha256": "5f65c5f55b5105f81c5eabac8ec8f8bf7273fc2c6a421672ddbe673aabfa5544"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "model": "automatic plan trace (Visualise)",
+      "steps": [
+        {
+          "id": "record-camera-is-on-while-the-plan-trace-is-on-screen",
+          "pass": false,
+          "text": "disabled true"
+        }
+      ]
+    }
+  ],
+  "failure": "desktop-1280x800: record-camera-is-on-while-the-plan-trace-is-on-screen: disabled true",
+  "finishedAt": "2026-10-25T21:17:01.700Z"
+}

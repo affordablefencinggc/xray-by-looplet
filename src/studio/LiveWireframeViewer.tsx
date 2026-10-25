@@ -483,6 +483,7 @@ export function LiveWireframeViewer({
             onShowOnPlan={(target) => { setPlanHighlight(target); setViewMode("outlines"); }}
             initialSelectedId={pickedId}
             onSelectedChange={setPickedId}
+            recordBinding={{ projectId: jobId, documentId: source.documentId, sourceSha256: source.sha256 }}
           />
           {statusLine}
           {framingInfo}

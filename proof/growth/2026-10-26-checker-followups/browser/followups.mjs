@@ -146,16 +146,16 @@ try {
         const seen = await onScreen(page, line).catch(() => null);
         note("the-reason-is-a-line-on-the-page-not-only-a-hover-title", seen ? `line (${seen.w}x${seen.h}, on screen ${seen.inside}): ${seen.text}` : "no line on the page", !!seen && seen.inside && seen.h > 10 && seen.text.length > 30);
         await shot(page, vp.name, "06-new-project-record-off-with-reason.png", "A new project, Render page: Record camera is off and the reason is a line on the page");
-        // The plan trace of a real-style drawing: the advice can be followed.
+        // Source-linked components on screen (they publish no camera): the advice can be followed.
         await page.getByRole("button", { name: "Drawings", exact: true }).first().click(); await page.waitForTimeout(1000);
         await openPdf(page, "Synthetic-Printed-Scale-Plan.pdf", SYNTHETIC_PDF, 4500);
         await page.getByRole("button", { name: "Visualise", exact: true }).first().click(); await page.waitForTimeout(1000);
-        await page.getByRole("tab", { name: "Existing building visualisation" }).click().catch(() => {}); await page.waitForTimeout(2500);
+        await page.getByRole("tab", { name: "Source-linked components" }).click().catch(() => {}); await page.waitForTimeout(2500);
         await goRenders();
         const traceLine = (await line.innerText().catch(() => "")).replace(/\s+/g, " "), title = await record.getAttribute("title");
         note("the-advice-names-something-the-person-can-do", `line: ${traceLine.slice(0, 200)}`, /cannot be recorded yet/.test(traceLine) && /PNG button in Model/.test(traceLine));
         note("it-no-longer-sends-the-person-to-a-reconstruction-they-do-not-have", `mentions Prepared reconstruction: ${/Prepared reconstruction/.test(traceLine + (title ?? ""))}`, !/Prepared reconstruction/.test(traceLine + (title ?? "")));
-        await shot(page, vp.name, "07-trace-open-record-off-advice.png", "The plan trace of a drawing is on screen: Record camera is off and the advice is the PNG button");
+        await shot(page, vp.name, "07-trace-open-record-off-advice.png", "The source-linked components are on screen (they cannot record a camera): Record camera is off and the advice names the 3D model and the PNG button");
         if (errors.length) throw Error(`${vp.name}: browser errors: ${errors.slice(0, 3).join(" | ")}`);
       } finally { evidence.browserErrors.push(...errors.map((e) => `${vp.name}: ${e}`)); await context.close(); } }
 

@@ -65,6 +65,7 @@ try {
   browser = await chromium.launch({ headless: true });
   for (const vp of viewports) {
     const context = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, deviceScaleFactor: 1 });
+    await context.addInitScript(() => { Element.prototype.requestPointerLock = function () { return Promise.reject(new DOMException("Pointer lock is off in automated runs", "NotSupportedError")); }; });
     const page = await context.newPage(), errors = [];
     page.setDefaultTimeout(60_000);
     page.on("pageerror", (e) => errors.push(e.message));
