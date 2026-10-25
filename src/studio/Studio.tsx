@@ -33,6 +33,7 @@ import { GettingStarted } from "./GettingStarted";
 import { NextSteps } from "./NextStepsCard";
 import { readLastPane, writeLastPane } from "./lastPane";
 import { requestWorksheet } from "./industries/industryChoice";
+import { EVIDENCE_LAYERS_HINT, GLOSSARY, MODEL_VIEWS_HINT } from "./glossary";
 import { projectNameLabel, saveStateOf } from "./projectIdentity";
 import { ExportLogPanel } from "./ExportLogPanel";
 import { ModelCheckPanel } from "./ModelCheckPanel";
@@ -404,9 +405,10 @@ function StudioContent() {
               </button>
             ))}
             {archivedSheetCount > 0 && <button className="pill" onClick={() => s.setPane("sheets")}>Sheet register · {archivedSheetCount} archived</button>}
-            {s.pane !== "sheets" && <><h2 className="kicker mt-4">
+            {s.pane !== "sheets" && <><h2 className="kicker mt-4" title={GLOSSARY.evidenceLayers}>
               Evidence layers <span className="float-right">Live</span>
             </h2>
+            <p className="mt-1 text-muted" data-testid="evidence-layers-hint">{EVIDENCE_LAYERS_HINT}</p>
             <p className="mt-2 flex justify-between text-muted">
               Measurements <b className="text-ink">{s.markups.filter((m) => m.kind !== "sketch").length}</b>
             </p>
@@ -591,10 +593,10 @@ function MeasurePane() {
         {s.historyNote ? <p className="linework-status text-muted" role="status" data-state="history">{s.historyNote}</p> : null}
         <AdjustableTopRow id="measure-tools" label="Measurement tools" minHeight={34} defaultCollapsed={!calibration.locked} contains="Run, Area, Gate, Marker, Rectangle, Circle, Arc, Angle, Snap">
           <fieldset className="measure-tools" aria-label="Measurement tools" title={measuringBlockedReason(calibration.locked, calibrationLineage.measurementIssue) ?? undefined} disabled={!sourceReady || !sourceIdentityReady || legacyReadOnly || !calibration.locked || Boolean(calibrationLineage.measurementIssue)}>
-            <button type="button" className="pill" aria-pressed={s.tool === "length"} onClick={() => s.setTool("length")}>Run <kbd>L</kbd></button>
+            <button type="button" className="pill" aria-pressed={s.tool === "length"} title={GLOSSARY.run} onClick={() => s.setTool("length")}>Run <kbd>L</kbd></button>
             <button type="button" className="pill" aria-pressed={s.tool === "area"} onClick={() => s.setTool("area")}>Area <kbd>A</kbd></button>
-            <button type="button" className="pill" aria-pressed={s.tool === "count"} onClick={() => s.setTool("count")}>Gate <kbd>C</kbd></button>
-            <button type="button" className="pill" aria-pressed={s.tool === "marker"} onClick={() => s.setTool("marker")}>Marker <kbd>K</kbd></button>
+            <button type="button" className="pill" aria-pressed={s.tool === "count"} title={GLOSSARY.gate} onClick={() => s.setTool("count")}>Gate <kbd>C</kbd></button>
+            <button type="button" className="pill" aria-pressed={s.tool === "marker"} title={GLOSSARY.marker} onClick={() => s.setTool("marker")}>Marker <kbd>K</kbd></button>
             <button type="button" className="pill" aria-pressed={s.tool === "rect"} onClick={() => s.setTool("rect")} title="Click two opposite corners">Rectangle <kbd>R</kbd></button>
             <button type="button" className="pill" aria-pressed={s.tool === "circle"} onClick={() => s.setTool("circle")} title="Click the centre, then a point on the edge">Circle <kbd>E</kbd></button>
             <button type="button" className="pill" aria-pressed={s.tool === "arc"} onClick={() => s.setTool("arc")} title="Click the start, a point on the curve, then the end">Arc <kbd>B</kbd></button>
@@ -1273,13 +1275,14 @@ function ModelPane() {
 
   return <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-2.5">
     <nav className="flex flex-wrap items-center gap-2" role="tablist" aria-label="Model views">
-      <button type="button" className={`pill ${mode === "source" ? "on" : ""}`} role="tab" aria-selected={mode === "source"} onClick={() => setMode("source")}>
+      <button type="button" className={`pill ${mode === "source" ? "on" : ""}`} role="tab" aria-selected={mode === "source"} title={GLOSSARY.sourceLinked} onClick={() => setMode("source")}>
         Source-linked components
       </button>
-      <button type="button" className={`pill ${mode === "building" ? "on" : ""}`} role="tab" aria-selected={mode === "building"} onClick={() => setMode("building")}>
+      <button type="button" className={`pill ${mode === "building" ? "on" : ""}`} role="tab" aria-selected={mode === "building"} title={GLOSSARY.existingBuilding} onClick={() => setMode("building")}>
         Existing building visualisation
       </button>
     </nav>
+    <p className="text-xs text-muted" data-testid="model-views-hint">{MODEL_VIEWS_HINT}</p>
     {mode === "building" ? <SourceBuildingViewer /> : cad.status === "loading" ? (
       <section className="flex min-h-96 flex-1 items-center justify-center rounded-panel border border-line bg-paper p-8 text-center" role="status">
         <div><p className="kicker">Source model</p><h2 className="mt-3 text-lg font-semibold">Reading components from {drawingName}</h2><p className="mt-2 text-sm text-muted">The drawing is checked against its saved source identity before display.</p></div>

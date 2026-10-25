@@ -14,6 +14,7 @@ import { useFramingDefaults } from "./framingDefaultsStore";
 import { frameTrace, FramingTooLarge, NothingFramed, type FramingOutcome } from "./traceFraming";
 import { planHighlightRect, type PlanHighlight } from "./planTraceHighlight";
 import "./liveWireframe.css";
+import { GLOSSARY } from "./glossary";
 
 type ViewMode = "model" | "outlines";
 
@@ -405,6 +406,7 @@ export function LiveWireframeViewer({
               type="button"
               className="pill"
               disabled={running || !engineAvailable}
+              title={GLOSSARY.regenerate}
               onClick={() => setAttempt((value) => value + 1)}
             >
               Regenerate from current PDF

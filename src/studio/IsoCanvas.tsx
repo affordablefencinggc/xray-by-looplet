@@ -21,6 +21,7 @@ import { PlanScope, type DrawScopeScene } from "./PlanScope";
 import { scopeFrame, throughScope, insideScope, routeScopeWheel, type ScopeFrame } from "./precisionScope";
 import "./planScope.css";
 import { sourceAreaDragCommitPoint, type SourceAreaDrag } from "./sourceAreaDrag.ts";
+import { GLOSSARY } from "./glossary";
 const EMPTY_CALIBRATION_POINTS: readonly CalibrationPoint[] = [];
 
 export function IsoCanvas() {
@@ -1499,7 +1500,7 @@ export function PlanCanvas({
 
       {precisionFrame && <PlanScope frame={precisionFrame} zoom={scopeZoom} draw={scopeDraw} />}
       <div className="plan-scope-controls">
-        <button type="button" aria-label="Drawing scope" aria-pressed={scopeEnabled}
+        <button type="button" aria-label="Drawing scope" title={GLOSSARY.scope} aria-pressed={scopeEnabled}
           disabled={sourceMode === "overlay" && !sourceBounds}
           onClick={() => { setScopeEnabled(!scopeEnabled); setPlacingScope(false); }}>Scope</button>
         {scopeEnabled && <>

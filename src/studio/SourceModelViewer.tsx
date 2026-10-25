@@ -9,6 +9,7 @@ import { FRAMING_ROLE_COLORS, FRAMING_ROLE_LEGEND, framingRoleColor } from "./fr
 import { useSourceModelParts } from "./SourceModelPartsContext.tsx";
 import { attachOrbitKeyboard, revealCanvas } from "./orbitKeyboard.ts";
 import { BLANK_VIEW_MESSAGE, canvasIsBlank } from "./canvasBlank.ts";
+import { GLOSSARY } from "./glossary.ts";
 
 type Props = {
   model: PresentationModel | null;
@@ -573,7 +574,7 @@ export function SourceModelViewer({ model, planName, message, mode = "components
         <h2 className="kicker">{isPlanTrace ? "Automatic plan trace" : isFraming ? "Generated wall framing" : "Source-linked model"} · {displayPartCount.toLocaleString()} parts</h2>
         <p className="truncate text-xs text-muted" title={typeSummary}>{typeSummary || "No component types"}</p>
       </div>
-      <button type="button" className="pill" aria-pressed={view === "iso"} onClick={() => changeView("iso")}>Isometric</button>
+      <button type="button" className="pill" aria-pressed={view === "iso"} title={GLOSSARY.isometric} onClick={() => changeView("iso")}>Isometric</button>
       <button type="button" className="pill" aria-pressed={view === "plan"} onClick={() => changeView("plan")}>Plan</button>
       <button type="button" className="pill" aria-pressed={wireframe} onClick={changeWireframe}>{wireframe ? "Solid" : "Wireframe"}</button>
       <button type="button" className="pill" onClick={() => { controlsRef.current?.fit(); controlsRef.current?.render(); revealCanvas(hostRef.current?.querySelector("canvas")); }}>Fit</button>
