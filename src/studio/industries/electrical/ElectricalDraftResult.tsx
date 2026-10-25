@@ -21,7 +21,7 @@ function issueList(issues: readonly Issue[]) {
 
 /** The draft result. Every figure is arithmetic over the user's own inputs, and a value that could not be
  * worked out is shown as "Unknown", never as zero. */
-export function ElectricalDraftResult({ result }: { result: ElectricalFormResult }) {
+export function ElectricalDraftResult({ result, otherSectionsArePrevious = false }: { result: ElectricalFormResult; otherSectionsArePrevious?: boolean }) {
   const diagram = result.singleLineDiagram;
   const phaseTotal = (phase: "L1" | "L2" | "L3") => {
     const boards = result.loadSchedule?.boards ?? [];
@@ -32,6 +32,7 @@ export function ElectricalDraftResult({ result }: { result: ElectricalFormResult
     <p><strong>{ELECTRICAL_ESTIMATE_LABEL}</strong></p>
     <p className="industry-note">Draft arithmetic over the values you supplied. Not a cable selection, a protection design, or a compliance statement.</p>
     <p className="industry-note">{ELECTRICAL_SCOPE_RULE}</p>
+    {otherSectionsArePrevious && <p className="industry-note" role="status" data-electrical-previous-sections>Other sections still show the last full calculation. Press Calculate electrical draft to refresh them.</p>}
 
     {result.voltageDrop && <div data-electrical-section="voltage-drop">
       <h3>Voltage drop</h3>
@@ -205,7 +206,7 @@ export function ElectricalDraftResult({ result }: { result: ElectricalFormResult
       <h3>Single-line diagram</h3>
       <p className="industry-note">Generated from the entered circuit registry, board ways and load schedule. Source nodes show each circuit source reference. This is a draft view of supplied records; it does not read or verify a drawing.</p>
       {diagram.status === "ready" ? <>
-        <p className="industry-note" data-electrical-diagram-scroll-note>Scroll sideways inside this diagram to see every node.</p>
+        <p className="industry-note" data-electrical-diagram-fit-note>The complete diagram is fitted to this panel width.</p>
         <button type="button" onClick={() => downloadElectricalDiagram(diagram.svg)}>Export diagram SVG</button>
         <div className="industry-svg-scroll" data-electrical-single-line role="region" aria-label="Generated electrical single-line diagram" tabIndex={0} dangerouslySetInnerHTML={{ __html: diagram.svg }} />
       </> : <p className="industry-note" role="status">{diagram.message}</p>}
@@ -213,8 +214,10 @@ export function ElectricalDraftResult({ result }: { result: ElectricalFormResult
 
     {result.circuitIdentity && <div data-electrical-section="circuit-identity">
       <h3>Circuit identity across drawings and schedules</h3>
-      <p>{result.circuitIdentity.circuitCount} circuits in the list. {result.circuitIdentity.consistent ? "Every drawing and schedule agrees with the list." : "The drawings, schedules and circuit list do not all agree."}</p>
-      {issueList(result.circuitIdentity.issues)}
+      {result.circuitIdentity.comparisonAvailable ? <>
+        <p>{result.circuitIdentity.circuitCount} circuits in the list. {result.circuitIdentity.consistent ? "Every drawing and schedule agrees with the list." : "The drawings, schedules and circuit list do not all agree."}</p>
+        {issueList(result.circuitIdentity.issues)}
+      </> : <p>No drawings or schedules are listed, so there is nothing to compare the circuits with.</p>}
       <p className="industry-note">Circuit names are matched exactly as typed, so C1 and c1 are different circuits and are reported, not merged. This finds disagreement between your records; it cannot say a circuit is correct.</p>
     </div>}
 

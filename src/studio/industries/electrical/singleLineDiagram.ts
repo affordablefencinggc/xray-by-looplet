@@ -407,7 +407,7 @@ export function buildElectricalSingleLineDiagram(input: unknown): ElectricalSing
       connectors.push(arrowLine(NODE_X.way + NODE_WIDTH.way, yCenter, NODE_X.circuit, yCenter, branch.circuitId));
       connectors.push(arrowLine(NODE_X.circuit + NODE_WIDTH.circuit, yCenter, NODE_X.load, yCenter, branch.circuitId));
 
-      const sourceLabel = branch.registered ? `Source - ${branch.circuitId}` : `Source not listed - ${branch.circuitId}`;
+      const sourceLabel = branch.registered ? `Source reference - ${branch.circuitId}` : `Source reference not listed - ${branch.circuitId}`;
       const sourceDetail = branch.registered ? branch.sourceReference : "Circuit list record unavailable";
       const sourceTitle = branch.registered
         ? `Source reference for circuit ${branch.circuitId}: ${branch.sourceReference}`

@@ -25,6 +25,11 @@ test("single-line SVG contains sourced source, board, way, circuit and load node
   assert.match(result.svg, /SYNTHETIC board schedule row 1/);
   assert.match(result.svg, /SYNTHETIC way schedule row 4/);
   assert.match(result.svg, /SYNTHETIC load schedule row 3/);
+  assert.match(result.svg, /Source reference - L-01/);
+  assert.doesNotMatch(result.svg, /Source - L-01/);
+  const sourceToBoard = result.svg.match(/<path data-circuit-id="L-01" d="([^"]+)"[^>]*marker-end="url\(#arrow\)"/);
+  assert.ok(sourceToBoard, "the source reference path ends with its arrow at the board");
+  assert.match(sourceToBoard[1], /^M218,\d+ H230 V\d+ H245$/);
   assert.match(result.svg, /1\.25 kW/);
   assert.match(result.svg, /<title id="electrical-diagram-title">Electrical single-line view from entered records<\/title>/);
 });
