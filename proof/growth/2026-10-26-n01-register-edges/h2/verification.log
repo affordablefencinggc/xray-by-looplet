@@ -1,0 +1,22 @@
+N-01 H2 verification record
+Recorded: 2026-10-26 01:53:19 +10:00
+Host: Daniels (Windows local fallback; DANS1 worker unavailable)
+Branch: feature/electrical-n01-register-edges
+H0: d5367e6eb00b8d8da7d0ce6115ee817e9a8a372f
+H1: 53f10c61eda7ed338c01b1c332756dc4576b0aa2
+Baseline: fe76d7cfc22e8141fd3e75c485dce94f6ec1d857
+Browser proof: red expected baseline and green H0; 10 checks each at desktop 1280x800 and tablet 834x1112; 16 screenshots inspected; zero browser errors and HTTP failures.
+TypeScript: PASS (exit 0) - npx tsc --noEmit
+Source test suite: PASS (exit 0) - node scripts/run-src-tests.mjs
+Planning suite: PASS (34 passed, 0 failed) - required assessment, audit-crosswalk, audit-reference-lock, evidence-paths, and industry coordination suites
+Production build: PASS (exit 0) - node scripts/with-app-env.mjs vite build, with this clone's node_modules/.bin added to PATH
+Build note: the first direct wrapper invocation did not resolve the local vite shim (exit 1); the PATH-adjusted wrapper invocation completed the production build. Build emitted existing dynamic-import and large-chunk warnings.
+Proof expiry: PASS (exit 0; 0 expired; 0 unpinned) - 14 verified current; 44 partial fresh
+Countdown: PASS - 56 verified rows of 375; N-01 remains partial and unchecked
+Local server: owned PID 57292 was rechecked by PID, creation time, command, and listener ownership, then stopped; 127.0.0.1:8101 had no listener.
+PASS: H0 d5367e6eb00b8d8da7d0ce6115ee817e9a8a372f
+PASS: H1 53f10c61eda7ed338c01b1c332756dc4576b0aa2
+PASS: baseline red and green browser evidence, 10 checks per viewport
+PASS: 16 screenshot hashes and PNG dimensions
+PASS: N-01 remains unchecked and partial; verified count remains 56
+PASS: verification log records all required gates
