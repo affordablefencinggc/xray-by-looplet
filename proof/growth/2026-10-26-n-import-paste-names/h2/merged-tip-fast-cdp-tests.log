@@ -1,0 +1,130 @@
+TAP version 13
+# Subtest: touch emulation disables without an invalid zero touch-point count
+ok 1 - touch emulation disables without an invalid zero touch-point count
+  ---
+  duration_ms: 1.7978
+  type: 'test'
+  ...
+# Subtest: browser scenarios stay bound to the isolated loopback preview origin
+ok 2 - browser scenarios stay bound to the isolated loopback preview origin
+  ---
+  duration_ms: 0.9402
+  type: 'test'
+  ...
+# Subtest: target inventory is limited to this isolated context and marks only direct page popups
+ok 3 - target inventory is limited to this isolated context and marks only direct page popups
+  ---
+  duration_ms: 0.3027
+  type: 'test'
+  ...
+# Subtest: popup wait matches HTTPS and isolated loopback origins, rejecting arbitrary HTTP hosts
+ok 4 - popup wait matches HTTPS and isolated loopback origins, rejecting arbitrary HTTP hosts
+  ---
+  duration_ms: 0.4187
+  type: 'test'
+  ...
+# Subtest: popup close requires an exact previously observed direct popup still in the scenario context
+ok 5 - popup close requires an exact previously observed direct popup still in the scenario context
+  ---
+  duration_ms: 0.3512
+  type: 'test'
+  ...
+# Subtest: origin-based popup close requires one previously observed popup in this context
+ok 6 - origin-based popup close requires one previously observed popup in this context
+  ---
+  duration_ms: 0.299
+  type: 'test'
+  ...
+# Subtest: scenario target operations list popups and close only the exact popup already observed
+ok 7 - scenario target operations list popups and close only the exact popup already observed
+  ---
+  duration_ms: 1.5111
+  type: 'test'
+  ...
+# Subtest: a reload restarts the readiness predicate with the remaining deadline
+ok 8 - a reload restarts the readiness predicate with the remaining deadline
+  ---
+  duration_ms: 0.327
+  type: 'test'
+  ...
+# Subtest: readiness rejects product failures and bounds repeated navigation loss
+ok 9 - readiness rejects product failures and bounds repeated navigation loss
+  ---
+  duration_ms: 0.2889
+  type: 'test'
+  ...
+# Subtest: scenario assertions await async predicates and reject false results
+ok 10 - scenario assertions await async predicates and reject false results
+  ---
+  duration_ms: 3.4842
+  type: 'test'
+  ...
+# Subtest: only the reviewed exact GET/HEAD fetch cancellation is recognized
+ok 11 - only the reviewed exact GET/HEAD fetch cancellation is recognized
+  ---
+  duration_ms: 0.379
+  type: 'test'
+  ...
+# Subtest: DOM-object readiness returns a serializable boolean, never the element graph
+ok 12 - DOM-object readiness returns a serializable boolean, never the element graph
+  ---
+  duration_ms: 1.6367
+  type: 'test'
+  ...
+# Subtest: asynchronous false predicates keep waiting until actual readiness
+ok 13 - asynchronous false predicates keep waiting until actual readiness
+  ---
+  duration_ms: 6.591
+  type: 'test'
+  ...
+# Subtest: asynchronous predicate rejection and deadline fail closed
+ok 14 - asynchronous predicate rejection and deadline fail closed
+  ---
+  duration_ms: 36.6526
+  type: 'test'
+  ...
+# Subtest: fill uses the native setter and bubbles input/change for controlled fields
+ok 15 - fill uses the native setter and bubbles input/change for controlled fields
+  ---
+  duration_ms: 1.5681
+  type: 'test'
+  ...
+# Subtest: select chooses an existing option and dispatches both framework events
+ok 16 - select chooses an existing option and dispatches both framework events
+  ---
+  duration_ms: 0.9966
+  type: 'test'
+  ...
+# Subtest: control value actions reject missing selectors, unsupported elements and absent options
+ok 17 - control value actions reject missing selectors, unsupported elements and absent options
+  ---
+  duration_ms: 2.1657
+  type: 'test'
+  ...
+# Subtest: click-selector resolves exactly one real, visible, unoccluded pointer target
+ok 18 - click-selector resolves exactly one real, visible, unoccluded pointer target
+  ---
+  duration_ms: 1.2233
+  type: 'test'
+  ...
+# Subtest: click-selector refuses ambiguous, disabled, hidden, offscreen, occluded or noninteractive targets
+ok 19 - click-selector refuses ambiguous, disabled, hidden, offscreen, occluded or noninteractive targets
+  ---
+  duration_ms: 2.8094
+  type: 'test'
+  ...
+# Subtest: context-scoped key operations dispatch Ctrl+Z as real CDP down and up events
+ok 20 - context-scoped key operations dispatch Ctrl+Z as real CDP down and up events
+  ---
+  duration_ms: 0.4436
+  type: 'test'
+  ...
+1..20
+# tests 20
+# suites 0
+# pass 20
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 153.4376
