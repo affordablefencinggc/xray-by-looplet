@@ -6,11 +6,12 @@ import { wallAtHeight } from "./geometry.ts";
 import "../walkStartPlacement.css";
 import { WalkFloorRail } from "../WalkFloorRail";
 import { walkStartYaw } from "../walkStartHeading";
+import { hiddenFloorsNote, walkableLevels } from "./walkLevels";
 
 export function ArchitectWalkStart({ project, initialLevel, onClose, onStart }: {
   project: ArchitectProject; initialLevel: string; onClose: () => void; onStart: (point: WalkStart) => void;
 }) {
-  const levels = project.levels;
+  const { levels, hidden } = walkableLevels(project, initialLevel), hiddenNote = hiddenFloorsNote(hidden);
   const [levelId, setLevelId] = useState(levels.find(l => l.id === initialLevel)?.id ?? levels[0].id);
   const [point, setPoint] = useState<Point | null>(null);
   const [aiming, setAiming] = useState(false);
@@ -28,6 +29,7 @@ export function ArchitectWalkStart({ project, initialLevel, onClose, onStart }: 
       <div className="walk-start-layout">
       <WalkFloorRail floors={levels.map(l => ({ id: l.id, label: l.name, elevation: l.elevation / 1000 }))} selected={levelId} onSelect={id => { setLevelId(id); setPoint(null); setAiming(false); setYaw(0); }} />
       <div className="walk-start-main">
+      {hiddenNote && <p className="walk-start-hidden-floors" role="note">{hiddenNote}</p>}
       <p className="walk-start-instruction" role="status">{aiming ? "Steer the view - move your pointer to aim. Click again to enter." : "Choose a floor, then click its plan to place your starting point."}</p>
       <div className="walk-plan-caption"><span>Floor plan · walls and openings</span><span>↑ Plan up</span></div>
       <svg className="arch-walk-plan" viewBox={`${minX} ${minZ} ${width} ${height}`} role="button" tabIndex={0} aria-label="Choose walking start on floor plan"

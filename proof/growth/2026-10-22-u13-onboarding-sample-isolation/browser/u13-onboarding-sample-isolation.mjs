@@ -77,12 +77,12 @@ try {
     const text = await card.innerText();
     assert.match(text, /This project starts empty\. Nothing you see is an example/);
     const steps = await card.locator("li").allInnerTexts();
-    assert.equal(steps.length, 5);
-    for (const [i, title] of ["Open a drawing", "Set the scale", "Measure", "Price it", "Check and export"].entries()) assert.ok(steps[i].includes(title), "step " + (i + 1) + " is " + title);
-    await shot(page, vp.name, "01-new-project-getting-started.png", "a new project: Open a drawing, then the five steps and the statement that the project starts empty");
+    assert.equal(steps.length, 6);
+    for (const [i, title] of ["Open a drawing", "See it in 3D", "Set the scale", "Measure", "Price it", "Check and export"].entries()) assert.ok(steps[i].includes(title), "step " + (i + 1) + " is " + title);
+    await shot(page, vp.name, "01-new-project-getting-started.png", "a new project: Open a drawing, then the six steps and the statement that the project starts empty");
     await page.evaluate(() => document.querySelector('[aria-label="Getting started"]')?.scrollIntoView({ block: "center" }));
-    await shot(page, vp.name, "02-getting-started-steps.png", "the five steps with a Go there button for each later step");
-    found["new project"] = "card with 5 steps and the empty-project statement";
+    await shot(page, vp.name, "02-getting-started-steps.png", "the six steps with a Go there button for each later step");
+    found["new project"] = "card with 6 steps and the empty-project statement";
 
     // 2. Nothing on any screen of an empty project is a bundled sample: no catalogue building is named and the project is "No source plan".
     for (const tab of TABS) {
@@ -107,10 +107,15 @@ try {
     await page.waitForTimeout(800);
     await card.getByRole("button", { name: "Go there" }).nth(0).click();
     await page.waitForTimeout(800);
+    assert.equal(await current(page), "3D viewer", "See it in 3D goes to Visualise > 3D viewer");
+    await page.getByRole("button", { name: "Drawings", exact: true }).first().click();
+    await page.waitForTimeout(800);
+    await card.getByRole("button", { name: "Go there" }).nth(1).click();
+    await page.waitForTimeout(800);
     assert.equal(await current(page), "Measure", "Set the scale goes to Takeoff > Measure");
     await page.getByRole("button", { name: "Drawings", exact: true }).first().click();
     await page.waitForTimeout(800);
-    await card.getByRole("button", { name: "Go there" }).nth(2).click();
+    await card.getByRole("button", { name: "Go there" }).nth(3).click();
     await page.waitForTimeout(800);
     assert.equal(await current(page), "Costs & pricing", "Price it goes to Estimate > Costs & pricing");
     await page.getByRole("button", { name: "Drawings", exact: true }).first().click();
@@ -119,7 +124,7 @@ try {
     await page.waitForTimeout(800);
     assert.equal(await current(page), "Costs & pricing", "the Estimate link goes to Costs & pricing");
     await shot(page, vp.name, "03-go-there-lands-on-estimate.png", "the Estimate link on the card lands on Costs & pricing");
-    found["go there"] = "Set the scale -> Measure, Price it -> Costs & pricing, Estimate link -> Costs & pricing";
+    found["go there"] = "See it in 3D -> 3D viewer, Set the scale -> Measure, Price it -> Costs & pricing, Estimate link -> Costs & pricing";
 
     // 4. With a drawing open the card is gone: it is for an empty project only.
     await page.getByRole("button", { name: "Drawings", exact: true }).first().click();

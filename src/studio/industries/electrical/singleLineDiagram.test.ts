@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { buildElectricalSingleLineDiagram } from "./singleLineDiagram.ts";
-import { createEmptyElectricalForm, createEmptyElectricalIdentityCircuit, createEmptyElectricalLoad, createEmptyElectricalAssignment } from "./electricalForm.ts";
-import { renameElectricalCircuit } from "./electricalCircuitRename.ts";
+import { createEmptyElectricalForm, createEmptyElectricalIdentityCircuit, createEmptyElectricalLoad, createEmptyElectricalAssignment, createEmptyElectricalBoard, createEmptyElectricalContainmentRoute } from "./electricalForm.ts";
+import { electricalCircuitRenameError, renameElectricalCircuit } from "./electricalCircuitRename.ts";
 import { calculateElectricalForm } from "./electricalForm.ts";
 import { electricalIssueSentence } from "./electricalIssueText.ts";
 
@@ -17,9 +17,10 @@ test("single-line SVG contains sourced source, board, way, circuit and load node
   const result = buildElectricalSingleLineDiagram(diagramInput());
   if (result.status !== "ready") throw new Error(result.message);
   assert.equal(result.nodeCount, 5);
-  for (const kind of ["source", "board", "way", "circuit", "load"]) {
+  for (const kind of ["source", "way", "circuit", "load"]) {
     assert.match(result.svg, new RegExp(`data-node-kind="${kind}" data-circuit-id="L-01"`));
   }
+  assert.match(result.svg, /data-node-kind="board" data-board-id="DB-1"/);
   assert.match(result.svg, /SYNTHETIC circuit list row 2/);
   assert.match(result.svg, /SYNTHETIC board schedule row 1/);
   assert.match(result.svg, /SYNTHETIC way schedule row 4/);
@@ -37,8 +38,8 @@ test("single-line SVG escapes user text and marks missing ways and loads as unkn
   const result = buildElectricalSingleLineDiagram(input);
   if (result.status !== "ready") throw new Error(result.message);
   assert.match(result.svg, /Kitchen &lt;lights&gt; &amp; outlets/);
-  assert.match(result.svg, /Way not assigned/);
-  assert.match(result.svg, /Load not supplied/);
+  assert.match(result.svg, /Way not assigned - L-01/);
+  assert.match(result.svg, /Load not supplied - L-01/);
   assert.doesNotMatch(result.svg, /<lights>/);
 });
 
@@ -83,11 +84,18 @@ test("renaming a registry circuit updates locally owned schedules and typed ment
   assert.deepEqual(form, before);
 });
 
-test("single-line diagram refuses an unbounded set of way branches with a plain limit", () => {
+test("single-line diagram refuses more than 300 unique circuit or board rows with a plain limit", () => {
   const input = diagramInput();
-  input.assignments = Array.from({ length: 301 }, (_, index) => ({ boardId: "DB-1", circuitId: "L-01", wayNumber: index + 1, sourceReference: "" }));
+  input.circuits = Array.from({ length: 301 }, (_, index) => ({
+    circuitId: `C-${index + 1}`,
+    boardId: "DB-1",
+    description: `Synthetic circuit ${index + 1}`,
+    sourceReference: `Synthetic circuit row ${index + 1}`,
+  }));
+  input.assignments = input.circuits.map((circuit, index) => ({ boardId: "DB-1", circuitId: circuit.circuitId, wayNumber: index + 1, sourceReference: "" }));
+  input.loads = [];
   const result = buildElectricalSingleLineDiagram(input);
-  assert.deepEqual(result, { status: "limit-exceeded", rowCount: 301, message: "The single-line view is limited to 300 circuit-way rows; 301 rows are listed." });
+  assert.deepEqual(result, { status: "limit-exceeded", rowCount: 301, message: "The single-line view is limited to 300 circuit or board rows; 301 rows are listed." });
 });
 
 test("stale imported mention names its CSV source after registry rename and recalculation", () => {
@@ -108,4 +116,205 @@ test("stale imported mention names its CSV source after registry rename and reca
   assert.deepEqual(result.loadSchedule!.boards[0].circuitIds, ["C9"]);
   assert.match(result.singleLineDiagram.svg, /C9/);
   assert.doesNotMatch(result.singleLineDiagram.svg, /C1/);
+});
+
+test("blank circuit rename is refused without changing the registry or linked records", () => {
+  const form = createEmptyElectricalForm();
+  form.identityCircuits = [{ ...createEmptyElectricalIdentityCircuit(), circuitId: "LGT-2", boardId: "DB-1", description: "Lights", sourceReference: "Synthetic registry" }];
+  form.loads = [{ ...createEmptyElectricalLoad(), circuitId: "LGT-2", boardId: "DB-1", connectedKw: { value: "11.5", sourceReference: "Synthetic load" } }];
+  form.assignments = [{ ...createEmptyElectricalAssignment(), circuitId: "LGT-2", boardId: "DB-1", wayNumber: "3" }];
+  form.calculated = true;
+  const before = structuredClone(form);
+
+  const renamed = renameElectricalCircuit(form, 0, "LGT-2", "");
+
+  assert.deepEqual(renamed, before);
+});
+
+test("duplicate circuit rename is refused without overwriting linked records or totals", () => {
+  const form = createEmptyElectricalForm();
+  form.identityCircuits = [
+    { ...createEmptyElectricalIdentityCircuit(), circuitId: "LGT-2", boardId: "DB-1", description: "Lights", sourceReference: "Synthetic registry 1" },
+    { ...createEmptyElectricalIdentityCircuit(), circuitId: "PMP-3", boardId: "DB-1", description: "Pump", sourceReference: "Synthetic registry 2" },
+  ];
+  form.loads = [
+    { ...createEmptyElectricalLoad(), circuitId: "LGT-2", boardId: "DB-1", connectedKw: { value: "11.5", sourceReference: "Synthetic load 1" } },
+    { ...createEmptyElectricalLoad(), circuitId: "PMP-3", boardId: "DB-1", connectedKw: { value: "3.2", sourceReference: "Synthetic load 2" } },
+  ];
+  form.boards = [{ ...createEmptyElectricalBoard(), boardId: "DB-1", totalWays: "12", sourceReference: "Synthetic board" }];
+  form.assignments = [
+    { ...createEmptyElectricalAssignment(), circuitId: "LGT-2", boardId: "DB-1", wayNumber: "1" },
+    { ...createEmptyElectricalAssignment(), circuitId: "PMP-3", boardId: "DB-1", wayNumber: "2" },
+  ];
+  const before = structuredClone(form);
+
+  const renamed = renameElectricalCircuit(form, 0, "LGT-2", "PMP-3");
+
+  assert.deepEqual(renamed, before);
+  const result = calculateElectricalForm(renamed);
+  assert.equal(result.loadSchedule?.connectedKw, 14.7);
+  assert.deepEqual(result.loadSchedule?.boards[0].circuitIds, ["LGT-2", "PMP-3"]);
+});
+
+test("ambiguous existing circuit id rename is refused without changing registry or linked records", () => {
+  const form = createEmptyElectricalForm();
+  form.identityCircuits = [
+    { ...createEmptyElectricalIdentityCircuit(), circuitId: "DUP-1", boardId: "DB-1", description: "First circuit", sourceReference: "Synthetic registry row 1" },
+    { ...createEmptyElectricalIdentityCircuit(), circuitId: "DUP-1", boardId: "DB-1", description: "Second circuit", sourceReference: "Synthetic registry row 2" },
+  ];
+  form.loads = [{ ...createEmptyElectricalLoad(), circuitId: "DUP-1", boardId: "DB-1", connectedKw: { value: "2.4", sourceReference: "Synthetic load row 1" } }];
+  form.assignments = [{ ...createEmptyElectricalAssignment(), circuitId: "DUP-1", boardId: "DB-1", wayNumber: "4" }];
+  form.containmentRoutes = [{ ...createEmptyElectricalContainmentRoute(), routeId: "R-1", circuitIds: "DUP-1, DUP-10" }];
+  form.calculated = true;
+  const before = structuredClone(form);
+  const message = "Circuit id DUP-1 appears more than once in the circuit list (ids ignore case), so it cannot be renamed without ambiguity. Remove or rename one of the rows first.";
+
+  assert.equal(electricalCircuitRenameError(form, 0, "DUP-1", "UNIQUE-1"), message);
+  const renamed = renameElectricalCircuit(form, 0, "DUP-1", "UNIQUE-1");
+
+  assert.equal(renamed, form);
+  assert.deepEqual(form, before);
+  assert.deepEqual(renamed, before);
+});
+
+test("diagram draws each circuit and load once, shows each board once, and names unlisted records", () => {
+  const longId = "CIRCUIT-IDENTIFIER-01234567890123456789";
+  const input = {
+    circuits: [
+      { circuitId: longId, boardId: "DB-1", description: "Synthetic lighting", sourceReference: "Synthetic circuit row 1" },
+      { circuitId: "PMP-3", boardId: "DB-1", description: "Synthetic pump", sourceReference: "Synthetic circuit row 2" },
+      { circuitId: "3PH-1", boardId: "DB-1", description: "Synthetic three phase", sourceReference: "Synthetic circuit row 3" },
+    ],
+    boards: [
+      { boardId: "DB-1", totalWays: 12, sourceReference: "Synthetic board row 1" },
+      { boardId: "DB-2", totalWays: 6, sourceReference: "Synthetic board row 2" },
+    ],
+    assignments: [
+      { boardId: "DB-1", circuitId: longId, wayNumber: 1, phase: "L1", sourceReference: "Synthetic way row 1" },
+      { boardId: "DB-1", circuitId: longId, wayNumber: 2, phase: "L2", sourceReference: "Synthetic way row 2" },
+      { boardId: "DB-1", circuitId: "PMP-3", wayNumber: 3, phase: "L2", sourceReference: "Synthetic way row 3" },
+      { boardId: "DB-1", circuitId: "3PH-1", wayNumber: 5, phase: "not stated", sourceReference: "Synthetic way row 4" },
+      { boardId: "DB-1", circuitId: "X-9", wayNumber: 4, phase: "L3", sourceReference: "Synthetic way row 5" },
+    ],
+    loads: [
+      { circuitId: longId, boardId: "DB-1", connectedKw: 11.5, sourceReference: "Synthetic load row 1", phase: "L1" },
+      { circuitId: "PMP-3", boardId: "DB-1", connectedKw: 3.2, sourceReference: "Synthetic load row 2", phase: "L2" },
+      { circuitId: "X-9", boardId: "DB-1", connectedKw: 2.4, sourceReference: "Synthetic load row 3", phase: "L3" },
+      { circuitId: "3PH-1", boardId: "DB-1", connectedKw: 4, sourceReference: "Synthetic load row 4", phase: "3-phase" },
+    ],
+  };
+
+  const result = buildElectricalSingleLineDiagram(input);
+
+  assert.equal(result.status, "ready");
+  if (result.status !== "ready") return;
+  assert.equal((result.svg.match(/data-node-kind="load"/g) ?? []).length, 4);
+  assert.equal((result.svg.match(/data-node-kind="board"/g) ?? []).length, 2);
+  assert.equal((result.svg.match(/data-node-kind="circuit"/g) ?? []).length, 4);
+  assert.equal(result.loadTotalKw, 21.1);
+  assert.match(result.svg, /Unlisted circuit X-9 is not in the circuit list/);
+  assert.match(result.svg, /Board DB-2 has no listed circuit/);
+  assert.match(result.svg, /3PH-1[^<]*phase 3-phase/);
+  assert.match(result.svg, new RegExp(`<title>[^<]*${longId}[^<]*<\/title>`));
+  assert.match(result.svg, /CIRCUIT-IDENTIFIER-01234567890123456789/);
+});
+
+test("long diagram labels and details are clipped inside their node and retain the full SVG title", () => {
+  const longId = "SYNTHETIC-CIRCUIT-" + "W".repeat(80);
+  const result = buildElectricalSingleLineDiagram({
+    circuits: [{ circuitId: longId, boardId: "DB-1", description: "Synthetic long id with a deliberately long description for a kitchen appliance circuit record", sourceReference: "Synthetic circuit register row with a deliberately long source reference" }],
+    boards: [{ boardId: "DB-1", totalWays: 6, sourceReference: "Synthetic board schedule row with a deliberately long source reference" }],
+    assignments: [{ boardId: "DB-1", circuitId: longId, wayNumber: 1, phase: "L1", sourceReference: "Synthetic way schedule row with a deliberately long source reference" }],
+    loads: [{ circuitId: longId, boardId: "DB-1", connectedKw: 1, phase: "L1", sourceReference: "Synthetic load schedule row with a deliberately long source reference" }],
+  });
+  assert.equal(result.status, "ready");
+  if (result.status !== "ready") return;
+  const labels = [...result.svg.matchAll(/<text class="node-label"[^>]*>/g)].map(match => match[0]);
+  const details = [...result.svg.matchAll(/<text class="node-detail"[^>]*>/g)].map(match => match[0]);
+  assert.equal(labels.length, 5);
+  assert.equal(details.length, 5);
+  const nodeX: Record<string, number> = { source: 20, board: 245, way: 435, circuit: 652, load: 872 };
+  const nodeWidth: Record<string, number> = { source: 198, board: 155, way: 200, circuit: 185, load: 220 };
+  for (const textTag of [...labels, ...details]) {
+    const clipId = textTag.match(/clip-path="url\(#([^)]+)\)"/)?.[1];
+    assert.ok(clipId, "node label and detail text has a clip path");
+    const kind = clipId.match(/^diagram-(?:label|detail)-([a-z]+)-/)?.[1];
+    assert.ok(kind && nodeX[kind] !== undefined, `known node kind in ${clipId}`);
+    const escapedId = clipId.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const clip = result.svg.match(new RegExp(`<clipPath id="${escapedId}"><rect x="(\\d+)" y="(\\d+)" width="(\\d+)" height="(\\d+)"\\/><\\/clipPath>`));
+    assert.ok(clip, `clip rectangle exists for ${clipId}`);
+    const [, clipX, , clipWidth] = clip;
+    assert.ok(Number(clipX) >= nodeX[kind], `${clipId} starts inside its node`);
+    assert.ok(Number(clipX) + Number(clipWidth) <= nodeX[kind] + nodeWidth[kind], `${clipId} ends inside its node`);
+  }
+  const visibleLabels = [...result.svg.matchAll(/<text class="node-label"[^>]*>([^<]*)<\/text>/g)].map(match => match[1]);
+  const visibleDetails = [...result.svg.matchAll(/<text class="node-detail"[^>]*>([^<]*)<\/text>/g)].map(match => match[1]);
+  assert.ok(visibleLabels.some(text => text.endsWith("...")), "long node labels show their ellipsis");
+  assert.ok(visibleDetails.some(text => text.endsWith("...")), "long node details show their ellipsis");
+  const titles = [...result.svg.matchAll(/<title>(.*?)<\/title>/g)].map(match => match[1]);
+  assert.ok(titles.some(title => title.includes(longId)), "the full id remains available in an SVG title");
+});
+
+test("N-01 label shortening preserves labels that fit and keeps the id on a true overrun", () => {
+  const longBoardId = "BOARD-WITH-AN-OVERLONG-SYNTHETIC-NAME";
+  const result = buildElectricalSingleLineDiagram({
+    circuits: [
+      { circuitId: "PMP-3", boardId: "SB-2", description: "Synthetic pump", sourceReference: "Synthetic registry row 1" },
+      { circuitId: "SPR-4", boardId: "SB-2", description: "Synthetic spare", sourceReference: "Synthetic registry row 2" },
+      { circuitId: "X-9", boardId: "SB-2", description: "Synthetic exhaust", sourceReference: "Synthetic registry row 3" },
+      { circuitId: "LGT-2", boardId: "MB-1", description: "Synthetic lights", sourceReference: "Synthetic registry row 4" },
+      { circuitId: "LONG-1", boardId: longBoardId, description: "Synthetic long way", sourceReference: "Synthetic registry row 5" },
+    ],
+    boards: [
+      { boardId: "SB-2", totalWays: 16, sourceReference: "Synthetic board row 1" },
+      { boardId: "MB-1", totalWays: 16, sourceReference: "Synthetic board row 2" },
+      { boardId: longBoardId, totalWays: 16, sourceReference: "Synthetic board row 3" },
+    ],
+    assignments: [
+      { boardId: "SB-2", circuitId: "PMP-3", wayNumber: 1, phase: "L1" },
+      { boardId: "SB-2", circuitId: "X-9", wayNumber: 5, phase: "L1" },
+      { boardId: "MB-1", circuitId: "LGT-2", wayNumber: 2, phase: "L1" },
+      { boardId: "MB-1", circuitId: "LGT-2", wayNumber: 3, phase: "L2" },
+      { boardId: longBoardId, circuitId: "LONG-1", wayNumber: 4, phase: "L1", sourceReference: "Synthetic long way row" },
+    ],
+    loads: [],
+  });
+  assert.equal(result.status, "ready");
+  if (result.status !== "ready") return;
+
+  const wayGroups = new Map(
+    [...result.svg.matchAll(/<g data-node-kind="way" data-circuit-id="([^"]+)"[^>]*>([\s\S]*?)<\/g>/g)]
+      .map(([, circuitId, content]) => [circuitId, content]),
+  );
+  const labelFor = (circuitId: string) =>
+    wayGroups.get(circuitId)?.match(/<text class="node-label"[^>]*>([^<]*)<\/text>/)?.[1] ?? "";
+
+  assert.equal(labelFor("PMP-3"), "Way 1 on SB-2 - PMP-3");
+  assert.equal(labelFor("SPR-4"), "Way not assigned - SPR-4");
+  assert.equal(labelFor("X-9"), "Way 5 on SB-2 - X-9");
+  assert.equal(labelFor("LGT-2"), "Ways MB-1 2, MB-1 3 - LGT-2");
+
+  const longLabel = "Way 4 on " + longBoardId + " - LONG-1";
+  const shortened = labelFor("LONG-1");
+  assert.match(shortened, /\.\.\. - LONG-1$/);
+  assert.notEqual(shortened, longLabel);
+  assert.ok(wayGroups.get("LONG-1")?.includes("<title>" + longLabel + "."), "the complete label remains in the SVG title");
+});
+test("a two-way label keeps its complete short circuit id", () => {
+  const result = buildElectricalSingleLineDiagram({
+    circuits: [{ circuitId: "LGT-2", boardId: "MB-1", description: "Kitchen lights", sourceReference: "Synthetic circuit row" }],
+    boards: [{ boardId: "MB-1", totalWays: 16, sourceReference: "Synthetic board row" }],
+    assignments: [
+      { boardId: "MB-1", circuitId: "LGT-2", wayNumber: 2, phase: "L1", sourceReference: "Synthetic way row 1" },
+      { boardId: "MB-1", circuitId: "LGT-2", wayNumber: 3, phase: "L1", sourceReference: "Synthetic way row 2" },
+    ],
+    loads: [{ circuitId: "LGT-2", boardId: "MB-1", connectedKw: 1, phase: "L1", sourceReference: "Synthetic load row" }],
+  });
+  assert.equal(result.status, "ready");
+  if (result.status !== "ready") return;
+  const wayGroup = result.svg.match(/<g data-node-kind="way"[^>]*>(.*?)<\/g>/s)?.[1] ?? "";
+  const label = wayGroup.match(/<text class="node-label"[^>]*>([^<]*)<\/text>/)?.[1] ?? "";
+  assert.equal(label, "Ways MB-1 2, MB-1 3 - LGT-2");
+  assert.match(label, /LGT-2$/);
+
 });

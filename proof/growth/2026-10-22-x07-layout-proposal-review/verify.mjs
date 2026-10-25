@@ -1,6 +1,6 @@
 // Commit-pinned verification for X-07. Reads every artifact from the git blobs at the pinned commits.
-// H0 (code): 2d76c3b0e0d1873c791d2dc3da4e601b48852d55
-// H1 (proof): be6b13da705331c2a35f77ff5b575d974a0461b2
+// H0 (code): c1741321cdd1c3245bae1adb3f3833b8a74a3d6b
+// H1 (proof): 5362e619adf6b1b2fda7bbe3cbf1947f9d17601a
 import { verifyRows } from "../2026-10-22-az-pricing-rows/tools/verify-common.mjs";
 
-verifyRows({ ids: ["X-07"], h0: "2d76c3b0e0d1873c791d2dc3da4e601b48852d55", h1: "be6b13da705331c2a35f77ff5b575d974a0461b2" });
+verifyRows({ ids: ["X-07"], h0: "c1741321cdd1c3245bae1adb3f3833b8a74a3d6b", h1: "5362e619adf6b1b2fda7bbe3cbf1947f9d17601a" });

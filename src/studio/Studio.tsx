@@ -2,6 +2,8 @@ import {ArchitectWorkspace} from './architect/ArchitectWorkspace';
 import { McpConnectionButton } from './McpConnectionButton';
 import { PrintedScaleAction } from './PrintedScaleAction';
 import { measureNotice } from "./measureNotice";
+import { showScaleCard } from "./scaleCardLink";
+import { measuringBlockedReason } from "./measureGate";
 import { CadViewScaleAction } from './CadViewScaleAction';
 import { CadEngineQuantities } from './CadEngineQuantities';
 import { TakeoffItemsPanel } from './TakeoffItemsPanel';
@@ -21,13 +23,16 @@ import "./workspacePanels.css";
 import "./surfaceContrast.css";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { summarizeProfessionalCoverage, type ProfessionalCoverageSummary } from "./professionalCoverageSummary";
-import { AlertTriangle, ArrowUpRight, Check, ChevronDown, ChevronRight, ChevronUp, Download, ExternalLink, FileUp, FolderOpen, Ruler, ScanLine, Search } from "lucide-react";
+import { AlertTriangle, ArrowUpRight, Check, ChevronDown, ChevronRight, ChevronUp, Download, ExternalLink, FileUp, FolderOpen, Pencil, Ruler, ScanLine, Search } from "lucide-react";
 import { HOUSE } from "./geometry";
 import { IsoCanvas, PlanCanvas } from "./IsoCanvas";
 import { detectHost, pickAndImportPlans, PlanImportCancelledError } from "./engine";
 import { inspectPlanBytes } from "./documents";
 import { useStudio, type Pane } from "./store";
 import { GettingStarted } from "./GettingStarted";
+import { NextSteps } from "./NextStepsCard";
+import { readLastPane, writeLastPane } from "./lastPane";
+import { projectNameLabel, saveStateOf } from "./projectIdentity";
 import { ExportLogPanel } from "./ExportLogPanel";
 import { ModelCheckPanel } from "./ModelCheckPanel";
 import { logExport } from "./exportLogBrowser";
@@ -59,7 +64,7 @@ import { SourceAreaEditor } from "./SourceAreaEditor";
 import { measureSourceArea, measureSourcePerimeter } from "./sourceAreaMeasurement";
 import { listTakeoffMeasurements } from "./takeoffItems.ts";
 import { MarkupQuantity, markupQuantityMeasurements } from "./MarkupQuantity.tsx";
-import { invalidateModelViews } from "./modelViewSnapshot";
+import { invalidateModelViews, markModelShown } from "./modelViewSnapshot";
 import { SourceBuildingViewer } from "./SourceBuildingViewer";
 import { SourceModelViewer } from "./SourceModelViewer";
 import { useCadViewFor } from "./useCadView";
@@ -125,6 +130,22 @@ function StudioContent() {
   const hydrating = (!s.persistenceHydrated && s.hydrationStatus !== "error") || s.hydrationStatus === "loading";
   const busy = useAnyBusy() || projectActivityBusy || hydrating;
   const [projectMenuOpen, setProjectMenuOpen] = useState(false);
+  const [renameOnOpen, setRenameOnOpen] = useState(false);
+  // The screen the person was on is remembered per project, so reopening the app lands there and not on Drawings.
+  // The first run after loading only lets the opening screen be chosen (below); every later change of screen is remembered.
+  const paneOpened = useRef(false);
+  useEffect(() => {
+    if (s.hydrationStatus !== "ready") return;
+    if (!paneOpened.current) { paneOpened.current = true; return; }
+    writeLastPane(window.localStorage, s.job.id, s.pane);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [s.hydrationStatus, s.pane, s.job.id]);
+  // Other screens (the Takeoff and Sketch notices) open the Project dialog, which is where the source drawing register is.
+  useEffect(() => {
+    const open = () => setProjectMenuOpen(true);
+    window.addEventListener("xray:open-project-menu", open);
+    return () => window.removeEventListener("xray:open-project-menu", open);
+  }, []);
   const [newProjectOpen, setNewProjectOpen] = useState(false);
   const [creatingProject, setCreatingProject] = useState(false);
   const [newProjectError, setNewProjectError] = useState("");
@@ -161,8 +182,12 @@ function StudioContent() {
     void s.hydratePersistence().then(() => {
       const pane = new URLSearchParams(window.location.search).get("pane");
       if (pane === "model") s.setPane("model");
-      // A role preset only chooses where the app opens, and an explicit link always wins.
-      else if (!pane) { const preset = loadRolePreset(); if (preset !== "everyone") s.setPane(landingPane(preset)); }
+      // Where the app opens: an explicit link first, then the screen the person was last on in this project, then their role preset, then Drawings.
+      else if (!pane) {
+        const last = readLastPane(window.localStorage, useStudio.getState().job.id);
+        if (last) { if (last !== useStudio.getState().pane) s.setPane(last); }
+        else { const preset = loadRolePreset(); if (preset !== "everyone") s.setPane(landingPane(preset)); }
+      }
     });
   }, [s.hydratePersistence, s.setPane]);
 
@@ -198,6 +223,7 @@ function StudioContent() {
             : {}),
           clearSelection: s.clearSelection,
           suppressShapeKeys: s.pane === "model",
+          measuringBlocked: measuringBlockedReason(s.currentCalibration.locked, calibrationLineageForSheet(s.job, s.sheet).measurementIssue),
         },
         PANES
       );
@@ -292,8 +318,10 @@ function StudioContent() {
         </div>
         <button type="button" className="pill project-menu-trigger" aria-haspopup="dialog" aria-expanded={projectMenuOpen} onClick={() => setProjectMenuOpen(true)}>Project <ChevronDown size={13} /></button>
         <div className="project-identity">
-          <button type="button" title="Open project overview" onClick={() => s.setPane("overview")}>{s.job.name}</button>
-          <small>{!s.persistenceHydrated ? 'Restoring project…' : s.persistenceError ? 'Save needs attention' : s.lastSavedJobRevision === s.job.revision ? 'Project record saved on this device' : 'Project record save unconfirmed'}</small>
+          <button type="button" className="project-name" data-untitled={projectNameLabel(s.job.name).untitled ? "true" : undefined} title="Rename this project" aria-label={`Project name: ${projectNameLabel(s.job.name).text}. Click to rename.`} onClick={() => { setRenameOnOpen(true); setProjectMenuOpen(true); }}>
+            <span>{projectNameLabel(s.job.name).text}</span><Pencil size={12} aria-hidden="true" />
+          </button>
+          {(() => { const save = saveStateOf({ hydrated: s.persistenceHydrated, error: Boolean(s.persistenceError), savedRevision: s.lastSavedJobRevision, revision: s.job.revision }); return <small className="save-chip" role="status" data-save-state={save.state} title={save.title}>{save.label}</small>; })()}
         </div>
         <div className="studio-header-actions ml-auto flex items-center gap-2">
           <McpConnectionButton />
@@ -304,9 +332,10 @@ function StudioContent() {
       </header>
       </AdjustableTopRow>
       {paletteOpen && <CommandPalette onClose={() => setPaletteOpen(false)} onRun={(action) => { if (action.type === "pane") s.setPane(action.pane); else if (action.type === "openPlan") void openPlan(); else if (action.type === "settings") setSettingsOpen(true); }} />}
-      {projectMenuOpen && <WorkspaceDialog title="Project" onClose={() => setProjectMenuOpen(false)}>
+      {projectMenuOpen && <WorkspaceDialog title="Project" onClose={() => { setProjectMenuOpen(false); setRenameOnOpen(false); }}>
         <div className="project-menu-content">
-          <ProjectDetails />
+          <button type="button" className="pill" onClick={() => { s.setPane("overview"); setProjectMenuOpen(false); setRenameOnOpen(false); }}>Open project overview</button>
+          <ProjectDetails autoRename={renameOnOpen} />
           <ProjectPlanSwitcher onSelect={async id => { await s.selectDocument(id); setProjectMenuOpen(false); }} onOpenPlan={async () => { await openPlan(); setProjectMenuOpen(false); }} onNewProject={async () => { setNewProjectError(""); setNewProjectOpen(true); setProjectMenuOpen(false); }} />
           <SourceDrawingRegister
             job={s.job}
@@ -498,6 +527,7 @@ function SheetsPane({ onOpenPlan }: { onOpenPlan: () => void }) {
       {s.documentError ? <IntegrityNotice title="Plan source needs attention" message={s.documentError} /> : null}
       {source ? (
         <>
+        <NextSteps onGo={s.setPane} />
         <ResizablePlan><DocumentPreview binary={source} pageIndex={s.sheet} className="sheets-document-preview" /></ResizablePlan>
         <details className="drawing-sheet-manager" open={(activeDocument?.pageCount ?? 1) > 1}><summary>Manage sheets: rename, archive, recover, group</summary><SheetManager /></details>
         </>
@@ -558,8 +588,8 @@ function MeasurePane() {
         <EvidenceHighlightNotice />
         <LineworkStatus />
         {s.historyNote ? <p className="linework-status text-muted" role="status" data-state="history">{s.historyNote}</p> : null}
-        <AdjustableTopRow id="measure-tools" label="Measurement tools" minHeight={34} defaultCollapsed={!calibration.locked}>
-          <fieldset className="measure-tools" aria-label="Measurement tools" disabled={!sourceReady || !sourceIdentityReady || legacyReadOnly || !calibration.locked || Boolean(calibrationLineage.measurementIssue)}>
+        <AdjustableTopRow id="measure-tools" label="Measurement tools" minHeight={34} defaultCollapsed={!calibration.locked} contains="Run, Area, Gate, Marker, Rectangle, Circle, Arc, Angle, Snap">
+          <fieldset className="measure-tools" aria-label="Measurement tools" title={measuringBlockedReason(calibration.locked, calibrationLineage.measurementIssue) ?? undefined} disabled={!sourceReady || !sourceIdentityReady || legacyReadOnly || !calibration.locked || Boolean(calibrationLineage.measurementIssue)}>
             <button type="button" className="pill" aria-pressed={s.tool === "length"} onClick={() => s.setTool("length")}>Run <kbd>L</kbd></button>
             <button type="button" className="pill" aria-pressed={s.tool === "area"} onClick={() => s.setTool("area")}>Area <kbd>A</kbd></button>
             <button type="button" className="pill" aria-pressed={s.tool === "count"} onClick={() => s.setTool("count")}>Gate <kbd>C</kbd></button>
@@ -587,7 +617,7 @@ function MeasurePane() {
           </fieldset>
         </AdjustableTopRow>
         {legacyReadOnly ? <div className="integrity-notice" role="status"><strong>Saved measurements need source-coordinate recovery</strong><span>These older coordinates are preserved read-only. They cannot prove alignment to this source or authorize quantities. Export the current manifest in Proof before a reviewed retrace; automatic conversion is unavailable.</span><button type="button" className="pill" onClick={()=>s.setPane("proof")}>Open Proof for export</button></div> : null}
-        {!legacyReadOnly && notice ? <div className="integrity-notice" role={notice.alert ? "alert" : "status"}><strong>{notice.title}</strong><span>{notice.body}</span>{notice.review ? <button type="button" className="pill" onClick={() => s.setPane("overview")}>Review drawing register</button> : null}</div> : null}
+        {!legacyReadOnly && notice ? <div className="integrity-notice" role={notice.alert ? "alert" : "status"}><strong>{notice.title}</strong><span>{notice.body}</span>{notice.needsScale && source?.kind === "pdf" ? <button type="button" className="pill" data-testid="notice-scale-link" onClick={() => showScaleCard()}>Apply printed scale</button> : null}{notice.review ? <button type="button" className="pill" onClick={() => window.dispatchEvent(new CustomEvent("xray:open-project-menu"))}>Review drawing register</button> : null}</div> : null}
         {s.calibrationError ? <IntegrityNotice title="Calibration needs attention" message={s.calibrationError} /> : null}
         {s.traceError ? <IntegrityNotice title="Trace needs attention" message={s.traceError} /> : null}
         {s.documentError ? <IntegrityNotice title="Plan source needs attention" message={s.documentError} /> : null}
@@ -763,7 +793,7 @@ function SourceSketchPane() {
         <CadViewScaleAction />
         <EvidenceHighlightNotice />
       {(!calibration.locked || legacyReadOnly) && <div className="integrity-notice" role="status"><strong>Calibrate this source before drawing</strong><span>Sketch points use the original page coordinates and its locked scale.</span><button type="button" className="pill" onClick={() => s.setPane("measure")}>Open Measure to calibrate</button></div>}
-      {calibrationLineage.measurementIssue && !legacyReadOnly && <div className="integrity-notice" role="alert"><strong>Sketching paused · drawing lineage needs attention</strong><span>{calibrationLineage.measurementIssue}</span><button type="button" className="pill" onClick={() => s.setPane("overview")}>Review drawing register</button></div>}
+      {calibrationLineage.measurementIssue && !legacyReadOnly && <div className="integrity-notice" role="alert"><strong>Sketching paused · drawing lineage needs attention</strong><span>{calibrationLineage.measurementIssue}</span><button type="button" className="pill" onClick={() => window.dispatchEvent(new CustomEvent("xray:open-project-menu"))}>Review drawing register</button></div>}
       {s.calibrationError && <IntegrityNotice title="Calibration needs attention" message={s.calibrationError} />}
       <SheetBookmarks />
       <DocumentPreview binary={source} pageIndex={s.sheet} className="measure-document-preview" zoom={s.zoom2d} pan={s.pan2d} showSource={s.showSrc} onSourceReady={setSourceReady}>
@@ -1230,6 +1260,8 @@ function ModelPane() {
   useReportBusy("source-model", cad.status === "loading");
   const [chosenMode, setMode] = useState<"source" | "building" | null>(null);
   const mode = defaultModelPaneMode(binary?.kind, chosenMode);
+  // R-08: Source-linked components publish no camera either.
+  useEffect(() => { if (mode === "source") markModelShown(false); }, [mode]);
   const document = s.job.documents.find((item) => item.id === s.job.activeDocumentId);
   const drawingName = document?.name ?? s.job.name;
   const emptySourceMessage = !document || document.source === "sample"

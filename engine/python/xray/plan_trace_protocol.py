@@ -19,7 +19,7 @@ import tempfile
 from contextlib import contextmanager
 from pathlib import Path
 
-from xray.plan_trace import PlanTraceError, build_scene
+from xray.plan_trace import FILL_LUMINANCE_MAX, PlanTraceError, build_scene
 from xray.source_wireframe import MAX_BYTES, MAX_PAGES, extract_pdf
 
 MAX_REQUEST_BYTES = 42 * 1024 * 1024
@@ -266,11 +266,11 @@ def _fill_luminance(colour) -> float | None:
     return 0.2126 * red + 0.7152 * green + 0.0722 * blue
 
 
-def describe_no_walls(extracted: dict, candidates: list[int]) -> str:
+def describe_no_walls(extracted: dict, candidates: list[int], scale_value: str | None = None) -> str:
     """Say what the checked sheet does contain when no wall shapes were read, so the person can tell why and what to do.
 
-    Walls are read from dark filled bands and from pairs of parallel lines 60 to 400 mm apart. A drawing made of single stroked lines, pale or tinted fills
-    or very thick walls has shapes but no walls in that sense; a scanned sheet has pictures and no vector shapes at all.
+    Walls are read from filled bands the engine counts as dark (luminance under FILL_LUMINANCE_MAX) and from pairs of parallel lines, both 60 to 400 mm.
+    Stroked lines count as single lines at any width. A scanned sheet has pictures and no vector shapes at all.
     """
     best = None
     for page in (extracted.get("pages") or []) if isinstance(extracted, dict) else []:
@@ -282,7 +282,7 @@ def describe_no_walls(extracted: dict, candidates: list[int]) -> str:
                 luminance = _fill_luminance(path.get("fillColor"))
                 if luminance is None:
                     continue
-                if luminance < 0.2:
+                if luminance < FILL_LUMINANCE_MAX:
                     counts["dark"] += 1
                 elif luminance < 0.9:
                     counts["pale"] += 1
@@ -293,16 +293,23 @@ def describe_no_walls(extracted: dict, candidates: list[int]) -> str:
         total = sum(counts.values())
         if best is None or (total, images) > (best["total"], best["images"]):
             best = {"page": page.get("page"), "total": total, "images": images, **counts}
-    reads = ("Walls are read when they are drawn as dark filled bands 60 to 400 mm thick, or as pairs of parallel lines 60 to 400 mm apart.")
-    todo = ("You can trace the walls by hand in Takeoff or draw them in Design; the 2D source lines stay available.")
+    reads = "Walls are read as dark filled bands 60 to 400 mm thick, or as pairs of parallel lines 60 to 400 mm apart."
     if best is None or best["total"] == 0:
-        picture = best is not None and best["images"] > 0
-        what = ("The sheet checked looks like a scanned picture: it has no drawing lines to read." if picture
-                else "The sheet checked has no drawing lines or shapes to read.")
-        return f"The drawing scale was read, but no walls could be found. {what} {todo}"
-    return (f"The drawing scale was read, but no walls could be found. {reads} "
-            f"The sheet checked (page {best['page']}) has {best['stroked']} stroked-line shapes, {best['dark']} dark filled shapes and {best['pale']} pale or tinted filled shapes, "
-            f"and none of them reads as a wall. Single lines, pale fills and walls thicker than 400 mm are not read yet. {todo}")
+        what = ("This sheet looks like a scanned picture, with no drawing lines to read." if best is not None and best["images"] > 0
+                else "This sheet has no drawing lines or shapes to read.")
+        return f"No walls were found. {what} {reads} To go on, measure the plan in Takeoff, or draw the building in Design > Architectural workspace, which shows it in 3D."
+    if best["stroked"] and not best["dark"] and not best["pale"]:
+        why = "Stroked lines, even thick ones, count as single lines and are not read as walls yet."
+    elif best["pale"] and not best["dark"] and not best["stroked"]:
+        why = "Fills lighter than mid-grey are not read as walls yet."
+    elif best["dark"] and not best["stroked"] and not best["pale"]:
+        why = "None of the dark filled shapes is a band 60 to 400 mm thick: thicker or thinner walls are not read yet."
+    else:
+        why = "None of these shapes reads as a wall; single lines, light fills and walls outside 60 to 400 mm are not read yet."
+    head = f"A {scale_value} scale was read, but no walls were found." if scale_value else "A scale was read, but no walls were found."
+    ratio = f" (enter {scale_value})" if scale_value and re.fullmatch(r"1\s*:\s*\d{1,5}", scale_value.strip()) else ""
+    return (f"{head} {reads} Page {best['page']} has {best['stroked']} stroked-line shapes, {best['dark']} dark filled shapes and {best['pale']} pale or tinted filled shapes. {why} "
+            f"To go on, in Takeoff set the scale{ratio} and measure with Run (that prices the work but makes no 3D model), or draw the building in Design > Architectural workspace, which shows it in 3D.")
 
 
 def trace_request(raw: object, *, engine_runner=None) -> dict:
@@ -368,7 +375,9 @@ def trace_request(raw: object, *, engine_runner=None) -> dict:
             others = [reason for reason in reasons if not reason.startswith("No wall bands found")]
             if others:
                 raise ProtocolError(f"No calibrated plan sheet produced traceable wall geometry ({others[0].rstrip('.')}). The 2D source drawing remains available.")
-            raise ProtocolError(describe_no_walls(extracted, candidates))
+            checked = [scales.get(page) for page in candidates if scales.get(page)]
+            scale_value = str(checked[0].get("value") or "") if checked else ""
+            raise ProtocolError(describe_no_walls(extracted, candidates, scale_value or None))
         _, selected_page, scene = max(scenes, key=lambda result: (result[0], -result[1]))
         return {
             "schema": "xray.plan-trace-result/v1",

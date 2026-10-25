@@ -11,6 +11,14 @@ describe("what the viewer says when there is no model", () => {
     assert.match(other, /reason is shown below/);
     assert.doesNotMatch(noModelStatusLine(null), /lock/i);
   });
+
+  it("promises the 2D source lines only when the sheet has some", () => {
+    assert.match(noModelStatusLine("No walls were found."), /2D source lines remain available/);
+    assert.match(noModelStatusLine("No walls were found.", true), /2D source lines remain available/);
+    const none = noModelStatusLine("No walls were found.", false);
+    assert.doesNotMatch(none, /2D source lines/);
+    assert.match(none, /reason is shown below/);
+  });
 });
 
 describe("locked scales sent to the tracer", () => {

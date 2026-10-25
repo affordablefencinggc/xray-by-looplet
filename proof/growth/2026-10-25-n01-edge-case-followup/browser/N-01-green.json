@@ -1,0 +1,250 @@
+{
+  "schema": "xray.electrical.n01-edge-cases/v1",
+  "mode": "green",
+  "result": "PASS",
+  "baseUrl": "http://127.0.0.1:8102/",
+  "headless": true,
+  "startedAt": "2026-10-25T13:22:56.828Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "branch": "feature/electrical-n01-edge-cases-v2",
+    "commit": "540f23b0fd13a0085ef4ecc054b47c2d7065c478"
+  },
+  "fixture": "Synthetic DB-1 and DB-2, LGT-2, PMP-3, X-9 and 3PH-1 only.",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "empty-rename-refused-and-records-unchanged",
+          "pass": true,
+          "message": "Circuit id cannot be empty. The previous id and linked records were kept."
+        },
+        {
+          "id": "duplicate-rename-refused-and-records-unchanged",
+          "pass": true,
+          "message": "Circuit id PMP-3 already exists. The previous id and linked records were kept."
+        },
+        {
+          "id": "rename-propagates-to-containment-protection-and-tests",
+          "pass": true,
+          "circuitId": "CIRCUIT-IDENTIFIER-01234567890123456789"
+        },
+        {
+          "id": "one-load-per-circuit-matching-total-unique-boards-unlisted-long-id-phase-and-scroll-disclosure",
+          "pass": true,
+          "total": "Diagram load total 21.1 kW; load schedule total 21.1 kW. Totals match.Diagram load total 21.1 kW; load schedule total 21.1 kW. Totals match.",
+          "boards": [
+            "DB-1",
+            "DB-2"
+          ],
+          "loadCount": 4,
+          "longLabel": "Circuit CIRCUIT-IDENTIFIE...",
+          "scroll": {
+            "client": 494,
+            "scroll": 1100,
+            "page": 1280,
+            "viewport": 1280
+          },
+          "scrollLeft": 606
+        },
+        {
+          "id": "rename-and-diagram-survive-reload",
+          "pass": true,
+          "total": "Diagram load total 21.1 kW; load schedule total 21.1 kW. Totals match.Diagram load total 21.1 kW; load schedule total 21.1 kW. Totals match."
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-green/desktop-1280x800/refused-empty-rename.png",
+          "label": "Empty circuit ID was refused and every linked record remained unchanged.",
+          "width": 1280,
+          "height": 800,
+          "bytes": 119154,
+          "sha256": "a0bed1c260485f3bb4907e045aa93139234fb79aa00e47befbbadba1dcdfc187"
+        },
+        {
+          "file": "runs-green/desktop-1280x800/refused-duplicate-rename.png",
+          "label": "Duplicate circuit ID was refused and every linked record remained unchanged.",
+          "width": 1280,
+          "height": 800,
+          "bytes": 119310,
+          "sha256": "bdec03fd6f279a873df5694d32b3c494a189879ca241f423414e8bc6db6cf992"
+        },
+        {
+          "file": "runs-green/desktop-1280x800/diagram-load-accounting.png",
+          "label": "Diagram load and schedule totals match; each load and board appears once; omissions, phase, long ID, and scroll note are visible.",
+          "width": 1280,
+          "height": 800,
+          "bytes": 103983,
+          "sha256": "08d11bbda4849683cf9b5d559587c57e4ab4777adf3155fa279b4643cf46f6b1"
+        },
+        {
+          "file": "runs-green/desktop-1280x800/diagram-after-reload.png",
+          "label": "After reload, the long renamed ID and linked records remain and the total still matches.",
+          "width": 1280,
+          "height": 800,
+          "bytes": 107199,
+          "sha256": "c9aab7561b7d40c9e9167bd6c56973c7528d752d9bdcf83b6096f511b190bb97"
+        }
+      ],
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/151.0.7922.34 Safari/537.36"
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "empty-rename-refused-and-records-unchanged",
+          "pass": true,
+          "message": "Circuit id cannot be empty. The previous id and linked records were kept."
+        },
+        {
+          "id": "duplicate-rename-refused-and-records-unchanged",
+          "pass": true,
+          "message": "Circuit id PMP-3 already exists. The previous id and linked records were kept."
+        },
+        {
+          "id": "rename-propagates-to-containment-protection-and-tests",
+          "pass": true,
+          "circuitId": "CIRCUIT-IDENTIFIER-01234567890123456789"
+        },
+        {
+          "id": "one-load-per-circuit-matching-total-unique-boards-unlisted-long-id-phase-and-scroll-disclosure",
+          "pass": true,
+          "total": "Diagram load total 21.1 kW; load schedule total 21.1 kW. Totals match.Diagram load total 21.1 kW; load schedule total 21.1 kW. Totals match.",
+          "boards": [
+            "DB-1",
+            "DB-2"
+          ],
+          "loadCount": 4,
+          "longLabel": "Circuit CIRCUIT-IDENTIFIE...",
+          "scroll": {
+            "client": 724,
+            "scroll": 1100,
+            "page": 834,
+            "viewport": 834
+          },
+          "scrollLeft": 376
+        },
+        {
+          "id": "rename-and-diagram-survive-reload",
+          "pass": true,
+          "total": "Diagram load total 21.1 kW; load schedule total 21.1 kW. Totals match.Diagram load total 21.1 kW; load schedule total 21.1 kW. Totals match."
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-green/tablet-834x1112/refused-empty-rename.png",
+          "label": "Empty circuit ID was refused and every linked record remained unchanged.",
+          "width": 834,
+          "height": 1112,
+          "bytes": 74856,
+          "sha256": "16a65f9cdcf16a412b111a7943c93d80a845b0562d97bc5ab4be84b07bd5391e"
+        },
+        {
+          "file": "runs-green/tablet-834x1112/refused-duplicate-rename.png",
+          "label": "Duplicate circuit ID was refused and every linked record remained unchanged.",
+          "width": 834,
+          "height": 1112,
+          "bytes": 75008,
+          "sha256": "22aaefb3d7413cad642877b4640185258ad744869dd895dba81475d71a8384b8"
+        },
+        {
+          "file": "runs-green/tablet-834x1112/diagram-load-accounting.png",
+          "label": "Diagram load and schedule totals match; each load and board appears once; omissions, phase, long ID, and scroll note are visible.",
+          "width": 834,
+          "height": 1112,
+          "bytes": 95130,
+          "sha256": "ffb047bc719e4dd849cc2d9ee4c63f0424277f84c90abae01bd040859c02360f"
+        },
+        {
+          "file": "runs-green/tablet-834x1112/diagram-after-reload.png",
+          "label": "After reload, the long renamed ID and linked records remain and the total still matches.",
+          "width": 834,
+          "height": 1112,
+          "bytes": 106001,
+          "sha256": "280414f2121d18aadffa3ddb4498755d99c097ab499688a5dc62f157a80d0e26"
+        }
+      ],
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/151.0.7922.34 Safari/537.36"
+    }
+  ],
+  "browserErrors": [],
+  "httpErrors": [],
+  "finishedAt": "2026-10-25T13:23:32.473Z",
+  "screenshots": [
+    {
+      "file": "runs-green/desktop-1280x800/refused-empty-rename.png",
+      "label": "Empty circuit ID was refused and every linked record remained unchanged.",
+      "width": 1280,
+      "height": 800,
+      "bytes": 119154,
+      "sha256": "a0bed1c260485f3bb4907e045aa93139234fb79aa00e47befbbadba1dcdfc187"
+    },
+    {
+      "file": "runs-green/desktop-1280x800/refused-duplicate-rename.png",
+      "label": "Duplicate circuit ID was refused and every linked record remained unchanged.",
+      "width": 1280,
+      "height": 800,
+      "bytes": 119310,
+      "sha256": "bdec03fd6f279a873df5694d32b3c494a189879ca241f423414e8bc6db6cf992"
+    },
+    {
+      "file": "runs-green/desktop-1280x800/diagram-load-accounting.png",
+      "label": "Diagram load and schedule totals match; each load and board appears once; omissions, phase, long ID, and scroll note are visible.",
+      "width": 1280,
+      "height": 800,
+      "bytes": 103983,
+      "sha256": "08d11bbda4849683cf9b5d559587c57e4ab4777adf3155fa279b4643cf46f6b1"
+    },
+    {
+      "file": "runs-green/desktop-1280x800/diagram-after-reload.png",
+      "label": "After reload, the long renamed ID and linked records remain and the total still matches.",
+      "width": 1280,
+      "height": 800,
+      "bytes": 107199,
+      "sha256": "c9aab7561b7d40c9e9167bd6c56973c7528d752d9bdcf83b6096f511b190bb97"
+    },
+    {
+      "file": "runs-green/tablet-834x1112/refused-empty-rename.png",
+      "label": "Empty circuit ID was refused and every linked record remained unchanged.",
+      "width": 834,
+      "height": 1112,
+      "bytes": 74856,
+      "sha256": "16a65f9cdcf16a412b111a7943c93d80a845b0562d97bc5ab4be84b07bd5391e"
+    },
+    {
+      "file": "runs-green/tablet-834x1112/refused-duplicate-rename.png",
+      "label": "Duplicate circuit ID was refused and every linked record remained unchanged.",
+      "width": 834,
+      "height": 1112,
+      "bytes": 75008,
+      "sha256": "22aaefb3d7413cad642877b4640185258ad744869dd895dba81475d71a8384b8"
+    },
+    {
+      "file": "runs-green/tablet-834x1112/diagram-load-accounting.png",
+      "label": "Diagram load and schedule totals match; each load and board appears once; omissions, phase, long ID, and scroll note are visible.",
+      "width": 834,
+      "height": 1112,
+      "bytes": 95130,
+      "sha256": "ffb047bc719e4dd849cc2d9ee4c63f0424277f84c90abae01bd040859c02360f"
+    },
+    {
+      "file": "runs-green/tablet-834x1112/diagram-after-reload.png",
+      "label": "After reload, the long renamed ID and linked records remain and the total still matches.",
+      "width": 834,
+      "height": 1112,
+      "bytes": 106001,
+      "sha256": "280414f2121d18aadffa3ddb4498755d99c097ab499688a5dc62f157a80d0e26"
+    }
+  ]
+}

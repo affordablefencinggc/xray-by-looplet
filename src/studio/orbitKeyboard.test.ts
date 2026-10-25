@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import * as THREE from "three";
-import { orbitKeyAction, panCamera, orbitCamera, zoomCamera, ORBIT_STEP_RAD, ZOOM_STEP } from "./orbitKeyboard.ts";
+import { readFileSync } from "node:fs";
+import { orbitKeyAction, panCamera, orbitCamera, zoomCamera, revealCanvas, ORBIT_KEY_HINT_LINE, ORBIT_STEP_RAD, ZOOM_STEP } from "./orbitKeyboard.ts";
 
 const key = (code: string, extra: Partial<{ key: string; ctrlKey: boolean; metaKey: boolean; altKey: boolean; shiftKey: boolean }> = {}) =>
   ({ key: extra.key ?? code, code, ctrlKey: false, metaKey: false, altKey: false, shiftKey: false, ...extra });
@@ -66,4 +67,46 @@ test("zoom slides along the view line within the orbit limits, and an orthograph
   assert.ok(Math.abs(ortho.zoom - ZOOM_STEP) < 1e-9);
   for (let i = 0; i < 100; i++) zoomCamera(ortho, { ...controls, minZoom: 0.25, maxZoom: 12 }, ZOOM_STEP);
   assert.equal(ortho.zoom, 12);
+});
+
+const read = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8");
+
+test("Fit scrolls the canvas into view only when part of it is off screen, and tolerates a missing canvas", () => {
+  const calls: unknown[] = [];
+  revealCanvas({ scrollIntoView: (options) => calls.push(options) });
+  assert.deepEqual(calls, [{ block: "nearest", inline: "nearest", behavior: "instant" }]);
+  assert.doesNotThrow(() => revealCanvas(null));
+  assert.doesNotThrow(() => revealCanvas(undefined));
+});
+
+test("the one-line key hint names every key the canvas answers to", () => {
+  for (const part of ["Arrows pan", "Shift + arrows orbit", "+ and - zoom", "Home fits"]) assert.ok(ORBIT_KEY_HINT_LINE.includes(part), part);
+  const keyboard = read("./orbitKeyboard.ts");
+  assert.match(keyboard, /canvas\.addEventListener\("focus", showHint\)/);
+  assert.match(keyboard, /canvas\.addEventListener\("blur", hideHint\)/);
+  assert.match(keyboard, /element\.setAttribute\("aria-hidden", "true"\)/, "the hint is visual; the canvas's aria-description carries the keys for assistive technology");
+  assert.match(keyboard, /pointer-events:none/);
+});
+
+test("the hint is hidden while fly or walk owns the keyboard, and the viewers re-check it when the mode changes", () => {
+  const keyboard = read("./orbitKeyboard.ts");
+  assert.match(keyboard, /const showHint = \(\) => \{ if \(hint\) hint\.element\.hidden = !active\(\); \}/, "focusing the canvas shows the hint only while the orbit keys are live");
+  assert.match(keyboard, /sync: \(\) => \{ if \(typeof document !== "undefined" && document\.activeElement === canvas\) showHint\(\); \}/);
+  for (const file of ["./SourceBuildingViewer.tsx", "./architect/Architect3D.tsx"]) {
+    const source = read(file);
+    assert.match(source, /controls\.enabled = (mode|next) === "orbit";\s+syncKeyHint\(\);/, file + " re-checks the hint right after the mode switch");
+    assert.match(source, /syncKeyHint = detachKeyboard\.sync;/, file);
+  }
+});
+
+test("the three canvases share one role, every Fit button brings the canvas into view, and the Design canvas has a far and a near zoom limit", () => {
+  assert.match(read("./SourceBuildingViewer.tsx"), /renderer\.domElement\.setAttribute\("role", "application"\)/);
+  assert.match(read("./architect/Architect3D.tsx"), /renderer\.domElement\.setAttribute\("role", "application"\)/);
+  assert.match(read("./SourceModelViewer.tsx"), /renderer\.domElement\.setAttribute\("role", "application"\)/);
+  assert.match(read("./SourceModelViewer.tsx"), /revealCanvas\(hostRef\.current\?\.querySelector\("canvas"\)\)/);
+  assert.match(read("./SourceBuildingViewer.tsx"), /fit\(\) \{ navigation\?\.stop\(\); fit\(\); revealCanvas\(renderer\.domElement\); \}/);
+  assert.match(read("./architect/ArchitectWorkspace.tsx"), /<button onClick=\{\(\) => \{ fit\(\); revealCanvas\(document\.querySelector\("canvas\[aria-label='Live architectural 3D model'\]"\)\); \}\}>/);
+  const arch = read("./architect/Architect3D.tsx");
+  assert.match(arch, /controls\.minDistance = Math\.max\(0\.4, b\.getBoundingSphere\(new T\.Sphere\(\)\)\.radius\);/, "the near limit is the radius of the sphere round the model, so orbiting never takes the camera inside the building");
+  assert.match(arch, /controls\.maxDistance = dist \* 6;/);
 });

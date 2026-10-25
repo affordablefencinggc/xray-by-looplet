@@ -1,0 +1,112 @@
+{
+  "schema": "xray.owner-journey/v1",
+  "baseUrl": "http://127.0.0.1:8081/",
+  "mode": "red",
+  "startedAt": "2026-10-25T18:35:30.817Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "Synthetic-Printed-Scale-Plan.pdf": {
+      "path": "proof/growth/2026-10-25-plan-trace-always-ask/fixture/Synthetic-Printed-Scale-Plan.pdf",
+      "sha256": "c895f828cb4d0c6391a61c57084ac7d06223dee3a6362f34f19782e6081c5198"
+    }
+  },
+  "source": {
+    "commit": "b6730d4753cb3e784c0fe1dda1cc875b018d9429",
+    "subject": "Merge feature/takeoff-followups: printed scale read from the sheet, damaged record said, grapheme counter, visible Record-off reason, followable advice, Design near zoom limit, blank 3D export refused; R-01, R-02, R-14, R-08, R-07, U-05, Q-12 re-proved",
+    "changes": "M src/studio/ProjectDetails.tsx\n M src/studio/Studio.tsx\n M src/studio/workflowNavigation.css\n?? src/studio/NextStepsCard.tsx\n?? src/studio/lastPane.ts\n?? src/studio/nextSteps.ts\n?? src/studio/projectIdentity.ts"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "model": "owner journey: plan open, header, reopen",
+          "steps": [
+            {
+              "id": "an-unnamed-project-reads-untitled-not-new-project",
+              "pass": true,
+              "text": "name button: Untitled project"
+            },
+            {
+              "id": "the-name-is-marked-as-editable",
+              "pass": true,
+              "text": "title \"Rename this project\"; has an icon 1"
+            },
+            {
+              "id": "the-header-says-saved-in-words",
+              "pass": true,
+              "text": "chip (111x14, on screen true): Saved on this device; state saved"
+            },
+            {
+              "id": "clicking-the-name-opens-the-editor-already-open",
+              "pass": false,
+              "text": "editor field count 0"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "First screen: the project reads Untitled project with a pencil, and the header says Saved on this device",
+      "file": "runs-red-name-opens-an-empty-header-editor/desktop-1280x800/01-header-untitled-and-saved.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 74513,
+      "sha256": "821491a98118c17134b28e9913edb610e2df6b64240cc9408ce3a54456bac63d"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "model": "owner journey: plan open, header, reopen",
+      "steps": [
+        {
+          "id": "an-unnamed-project-reads-untitled-not-new-project",
+          "pass": true,
+          "text": "name button: Untitled project"
+        },
+        {
+          "id": "the-name-is-marked-as-editable",
+          "pass": true,
+          "text": "title \"Rename this project\"; has an icon 1"
+        },
+        {
+          "id": "the-header-says-saved-in-words",
+          "pass": true,
+          "text": "chip (111x14, on screen true): Saved on this device; state saved"
+        },
+        {
+          "id": "clicking-the-name-opens-the-editor-already-open",
+          "pass": false,
+          "text": "editor field count 0"
+        }
+      ]
+    }
+  ],
+  "failure": "desktop-1280x800: clicking-the-name-opens-the-editor-already-open: editor field count 0",
+  "finishedAt": "2026-10-25T18:35:36.292Z"
+}

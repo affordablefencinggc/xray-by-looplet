@@ -7,7 +7,8 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import type { PresentationModel, PresentationPart } from "./sourceModel.ts";
 import { FRAMING_ROLE_COLORS, FRAMING_ROLE_LEGEND, framingRoleColor } from "./framingPalette.ts";
 import { useSourceModelParts } from "./SourceModelPartsContext.tsx";
-import { attachOrbitKeyboard } from "./orbitKeyboard.ts";
+import { attachOrbitKeyboard, revealCanvas } from "./orbitKeyboard.ts";
+import { BLANK_VIEW_MESSAGE, canvasIsBlank } from "./canvasBlank.ts";
 
 type Props = {
   model: PresentationModel | null;
@@ -192,6 +193,7 @@ export function SourceModelViewer({ model, planName, message, mode = "components
           ? "Interactive generated wall framing. Drag to orbit, Ctrl and scroll to zoom, and select an individually tagged timber part to inspect its source wall."
           : "Interactive CAD component model. Drag to orbit, scroll to zoom, and select a component to inspect its drawing source.",
     );
+    renderer.domElement.setAttribute("role", "application");
     host.replaceChildren(renderer.domElement);
 
     const scene = new THREE.Scene();
@@ -541,6 +543,9 @@ export function SourceModelViewer({ model, planName, message, mode = "components
   function exportPng() {
     const canvas = hostRef.current?.querySelector("canvas");
     if (!canvas) return;
+    controlsRef.current?.render();
+    if (canvasIsBlank(canvas)) { setRendererError(BLANK_VIEW_MESSAGE); return; }
+    setRendererError(null);
     canvas.toBlob((blob) => {
       if (!blob) return;
       const url = URL.createObjectURL(blob);
@@ -571,7 +576,7 @@ export function SourceModelViewer({ model, planName, message, mode = "components
       <button type="button" className="pill" aria-pressed={view === "iso"} onClick={() => changeView("iso")}>Isometric</button>
       <button type="button" className="pill" aria-pressed={view === "plan"} onClick={() => changeView("plan")}>Plan</button>
       <button type="button" className="pill" aria-pressed={wireframe} onClick={changeWireframe}>{wireframe ? "Solid" : "Wireframe"}</button>
-      <button type="button" className="pill" onClick={() => { controlsRef.current?.fit(); controlsRef.current?.render(); }}>Fit</button>
+      <button type="button" className="pill" onClick={() => { controlsRef.current?.fit(); controlsRef.current?.render(); revealCanvas(hostRef.current?.querySelector("canvas")); }}>Fit</button>
       <button type="button" className="pill" onClick={exportPng}>PNG</button>
       {isPlanTrace && model && <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Show or hide kinds of object" data-testid="trace-kinds">
         <span className="kicker">Show</span>

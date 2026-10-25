@@ -18,7 +18,7 @@ test("one notice says both things while the scale is unset and the drawing linea
 });
 
 test("each single situation keeps its own wording", () => {
-  assert.deepEqual(measureNotice(null, true), { title: "Set the scale to start measuring", body: SET_SCALE_STEPS, alert: false, review: false });
+  assert.deepEqual(measureNotice(null, true), { title: "Set the scale to start measuring", body: SET_SCALE_STEPS, alert: false, review: false, needsScale: true });
   const paused = measureNotice(ISSUE, false);
   assert.ok(paused);
   assert.equal(paused.body, ISSUE);
@@ -43,7 +43,7 @@ test("Takeoff > Measure uses one notice, keeps the printed-ratio card in the Cal
   const studio = read("./Studio.tsx");
   assert.match(studio, /<PrintedScaleAction part="ready" \/>/, "only the Scale set card stays above the plan");
   assert.match(studio, /<PrintedScaleAction part="apply" \/>/, "the ratio card is in the inspector");
-  assert.match(studio, /<AdjustableTopRow id="measure-tools" label="Measurement tools" minHeight=\{34\} defaultCollapsed=\{!calibration\.locked\}>/);
+  assert.match(studio, /<AdjustableTopRow id="measure-tools" label="Measurement tools" minHeight=\{34\} defaultCollapsed=\{!calibration\.locked\} contains="[^"]+">/);
   assert.match(studio, /measureNotice\(calibrationLineage\.measurementIssue, !calibration\.locked\)/);
   assert.doesNotMatch(studio, /<strong>Measurement paused · drawing lineage needs attention<\/strong>/, "the separate paused card is gone");
   assert.match(studio, /detail: "measure-tools"/, "locking the scale opens the tool row");

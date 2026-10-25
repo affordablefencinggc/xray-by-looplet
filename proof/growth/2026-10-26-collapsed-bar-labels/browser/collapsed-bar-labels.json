@@ -1,0 +1,248 @@
+{
+  "schema": "xray.collapsed-bar-labels/v1",
+  "baseUrl": "http://127.0.0.1:8081/",
+  "mode": "green",
+  "startedAt": "2026-10-25T13:26:07.718Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "Synthetic-Unscaled-Plan.pdf": {
+      "path": "proof/growth/2026-10-25-plan-trace-locked-scale/fixture/Synthetic-Unscaled-Plan.pdf",
+      "sha256": "8a7fa6b9e7fee24150328ffa7658cfcc4b8b24ab7557bcd41ea65366c43dcb8b"
+    }
+  },
+  "source": {
+    "commit": "bbc990fc42f5808478698e0981eda09423d58689",
+    "subject": "feat(estimate): the notice and saved status sit under the priced lines; a summary strip above the first line gives the count, the subtotals and a Go to sections button # checkpoint: estimate-notice-summary-h0",
+    "changes": "M src/studio/AdjustableTopRow.tsx\n M src/studio/Studio.tsx\n M src/studio/adjustableTopRow.css\n M src/studio/architect/ArchitectWorkspace.tsx"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "steps": [
+            {
+              "id": "the-collapsed-design-header-names-what-is-in-it",
+              "pass": true,
+              "text": "\"Design header · Load demonstration, Backup, Restore\" (1254x30, truncated false)"
+            },
+            {
+              "id": "the-collapsed-drawing-tools-name-their-tools",
+              "pass": true,
+              "text": "\"Drawing tools · Select, Wall, Door, Window, Slab, Roof, Line, Circle, Dimension, Free dimension, Room tag, Section, Grid, Undo, Redo, Fit, tracking and exact entry\" (1254x30, truncated false)"
+            },
+            {
+              "id": "each-bar-stays-one-line-tall",
+              "pass": true,
+              "text": "heights 30 and 30"
+            },
+            {
+              "id": "the-accessible-names-are-unchanged-and-the-contents-are-the-description",
+              "pass": true,
+              "text": "name \"Expand design header\"; description \"Holds Load demonstration, Backup, Restore\""
+            },
+            {
+              "id": "expanding-brings-the-named-buttons-back",
+              "pass": true,
+              "text": "Load demonstration true, Wall true"
+            },
+            {
+              "id": "the-collapsed-measurement-tools-name-their-tools",
+              "pass": true,
+              "text": "\"Measurement tools · Run, Area, Gate, Marker, Rectangle, Circle, Arc, Angle, Snap\" (596x28)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "steps": [
+            {
+              "id": "the-collapsed-design-header-names-what-is-in-it",
+              "pass": true,
+              "text": "\"Design header · Load demonstration, Backup, Restore\" (808x30, truncated false)"
+            },
+            {
+              "id": "the-collapsed-drawing-tools-name-their-tools",
+              "pass": true,
+              "text": "\"Drawing tools · Select, Wall, Door, Window, Slab, Roof, Line, Circle, Dimension, Free dimension, Room tag, Section, Grid, Undo, Redo, Fit, tracking and exact entry\" (808x30, truncated true)"
+            },
+            {
+              "id": "each-bar-stays-one-line-tall",
+              "pass": true,
+              "text": "heights 30 and 30"
+            },
+            {
+              "id": "the-accessible-names-are-unchanged-and-the-contents-are-the-description",
+              "pass": true,
+              "text": "name \"Expand design header\"; description \"Holds Load demonstration, Backup, Restore\""
+            },
+            {
+              "id": "expanding-brings-the-named-buttons-back",
+              "pass": true,
+              "text": "Load demonstration true, Wall true"
+            },
+            {
+              "id": "the-collapsed-measurement-tools-name-their-tools",
+              "pass": true,
+              "text": "\"Measurement tools · Run, Area, Gate, Marker, Rectangle, Circle, Arc, Angle, Snap\" (810x28)"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "Design: both bars collapsed, each saying what it holds",
+      "file": "runs/desktop-1280x800/01-design-bars-collapsed.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 141637,
+      "sha256": "3f48a08a13a8663ffe571fbd910a710fd43717024972f6c41e262a204526d5b7"
+    },
+    {
+      "kind": "Takeoff with the scale unset: the collapsed Measurement tools bar names Run, Area, Gate and the rest",
+      "file": "runs/desktop-1280x800/02-measurement-tools-bar.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 122358,
+      "sha256": "36995e6bb1d666d81a6f004026c7a76ad2443a6ee3746b761740c2deddfadf50"
+    },
+    {
+      "kind": "Design: both bars collapsed, each saying what it holds",
+      "file": "runs/tablet-834x1112/01-design-bars-collapsed.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 135518,
+      "sha256": "c8312c08f5cebe564b147272623fb639fdfce7255109311a25f6a6390a5c974e"
+    },
+    {
+      "kind": "Takeoff with the scale unset: the collapsed Measurement tools bar names Run, Area, Gate and the rest",
+      "file": "runs/tablet-834x1112/02-measurement-tools-bar.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 75949,
+      "sha256": "a242ab1b8535fe6b424e7f12891940accda0608fe5b44acfdf5fdfbd527f34be"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "the-collapsed-design-header-names-what-is-in-it",
+          "pass": true,
+          "text": "\"Design header · Load demonstration, Backup, Restore\" (1254x30, truncated false)"
+        },
+        {
+          "id": "the-collapsed-drawing-tools-name-their-tools",
+          "pass": true,
+          "text": "\"Drawing tools · Select, Wall, Door, Window, Slab, Roof, Line, Circle, Dimension, Free dimension, Room tag, Section, Grid, Undo, Redo, Fit, tracking and exact entry\" (1254x30, truncated false)"
+        },
+        {
+          "id": "each-bar-stays-one-line-tall",
+          "pass": true,
+          "text": "heights 30 and 30"
+        },
+        {
+          "id": "the-accessible-names-are-unchanged-and-the-contents-are-the-description",
+          "pass": true,
+          "text": "name \"Expand design header\"; description \"Holds Load demonstration, Backup, Restore\""
+        },
+        {
+          "id": "expanding-brings-the-named-buttons-back",
+          "pass": true,
+          "text": "Load demonstration true, Wall true"
+        },
+        {
+          "id": "the-collapsed-measurement-tools-name-their-tools",
+          "pass": true,
+          "text": "\"Measurement tools · Run, Area, Gate, Marker, Rectangle, Circle, Arc, Angle, Snap\" (596x28)"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "the-collapsed-design-header-names-what-is-in-it",
+          "pass": true,
+          "text": "\"Design header · Load demonstration, Backup, Restore\" (808x30, truncated false)"
+        },
+        {
+          "id": "the-collapsed-drawing-tools-name-their-tools",
+          "pass": true,
+          "text": "\"Drawing tools · Select, Wall, Door, Window, Slab, Roof, Line, Circle, Dimension, Free dimension, Room tag, Section, Grid, Undo, Redo, Fit, tracking and exact entry\" (808x30, truncated true)"
+        },
+        {
+          "id": "each-bar-stays-one-line-tall",
+          "pass": true,
+          "text": "heights 30 and 30"
+        },
+        {
+          "id": "the-accessible-names-are-unchanged-and-the-contents-are-the-description",
+          "pass": true,
+          "text": "name \"Expand design header\"; description \"Holds Load demonstration, Backup, Restore\""
+        },
+        {
+          "id": "expanding-brings-the-named-buttons-back",
+          "pass": true,
+          "text": "Load demonstration true, Wall true"
+        },
+        {
+          "id": "the-collapsed-measurement-tools-name-their-tools",
+          "pass": true,
+          "text": "\"Measurement tools · Run, Area, Gate, Marker, Rectangle, Circle, Arc, Angle, Snap\" (810x28)"
+        }
+      ]
+    }
+  ],
+  "finishedAt": "2026-10-25T13:26:44.646Z"
+}

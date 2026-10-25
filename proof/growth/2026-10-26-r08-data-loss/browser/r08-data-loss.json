@@ -1,0 +1,672 @@
+{
+  "schema": "xray.r08.data-loss/v1",
+  "baseUrl": "http://127.0.0.1:8081/",
+  "mode": "green",
+  "startedAt": "2026-10-25T15:53:44.691Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "ruffles source.pdf (bundled sample)": {
+      "path": "public/models/ruffles/source.pdf",
+      "sha256": "7bc2b13848091c42d8601d9acc8d8b8888cff193c32b416c9d61478887864a33"
+    },
+    "Synthetic-Printed-Scale-Plan.pdf": {
+      "path": "proof/growth/2026-10-25-plan-trace-always-ask/fixture/Synthetic-Printed-Scale-Plan.pdf",
+      "sha256": "c895f828cb4d0c6391a61c57084ac7d06223dee3a6362f34f19782e6081c5198"
+    }
+  },
+  "source": {
+    "commit": "dcdf0b79935e9a3714d6076138decf8b09a08bbe",
+    "subject": "fix(R-14): the orbit key hint is hidden while fly or walk owns the keyboard, re-checked on every mode switch",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "steps": [
+            {
+              "id": "a-view-is-recorded-with-a-note",
+              "pass": true,
+              "text": "Looplet site Import 3D site Open property in map Reopen saved site No saved sites in this project Saved on this device for this project. Download a site backup to keep a separate GLB copy or import it"
+            },
+            {
+              "id": "it-is-stored-under-its-own-drawing",
+              "pass": true,
+              "text": "1 key(s): xray:model-view-record:v2:[\"job-f6010110-8a74-4648-99b8-46d681d61a78\",\"document-"
+            },
+            {
+              "id": "the-second-drawing-has-no-record",
+              "pass": true,
+              "text": "Looplet site Import 3D site Open property in map Reopen saved site No saved sites in this project Saved on this device for this project. Download a site backup "
+            },
+            {
+              "id": "the-first-drawings-record-is-still-stored-while-the-second-is-open",
+              "pass": true,
+              "text": "1 key(s)"
+            },
+            {
+              "id": "back-on-the-first-drawing-its-record-is-there",
+              "pass": true,
+              "text": "Looplet site Import 3D site Open property in map Reopen saved site No saved sites in this project Saved on this device for this project. Download a site backup to keep a separate GLB copy or import it"
+            },
+            {
+              "id": "and-it-is-the-same-single-record",
+              "pass": true,
+              "text": "1 key(s)"
+            },
+            {
+              "id": "a-new-project-is-open",
+              "pass": true,
+              "text": "project job-f601 -> job-dc61"
+            },
+            {
+              "id": "starting-a-new-project-deleted-nothing",
+              "pass": true,
+              "text": "1 record key(s) in storage"
+            },
+            {
+              "id": "project-one-is-open-again",
+              "pass": true,
+              "text": "job job-f601"
+            },
+            {
+              "id": "reopened-project-one-still-has-its-record",
+              "pass": true,
+              "text": "Looplet site Import 3D site Open property in map Reopen saved site No saved sites in this project Saved on this device for this project. Download a site backup to keep a separate GLB copy or import it"
+            },
+            {
+              "id": "record-camera-is-off-while-the-plan-trace-is-on-screen",
+              "pass": true,
+              "text": "disabled true"
+            },
+            {
+              "id": "the-reason-is-in-the-tooltip-and-in-a-line-of-text",
+              "pass": true,
+              "text": "tooltip \"No model that can record a camera is open in Model. Only the Prepared reconstruction can (\"; text \"No model that can record a camera is open in Model. Only the Prepared reconstruction can (\""
+            },
+            {
+              "id": "the-existing-record-is-not-replaced",
+              "pass": true,
+              "text": "Looplet site Import 3D site Open property in map Reopen saved site No saved sites in this project Saved on this device f"
+            },
+            {
+              "id": "record-camera-is-on-again-with-the-reconstruction-on-screen",
+              "pass": true,
+              "text": "disabled false"
+            },
+            {
+              "id": "a-400-character-paste-is-kept-whole-in-the-field",
+              "pass": true,
+              "text": "field holds 400 characters"
+            },
+            {
+              "id": "the-counter-says-400-over-300",
+              "pass": true,
+              "text": "400 / 300"
+            },
+            {
+              "id": "a-sentence-says-it-is-100-over-and-nothing-is-cut",
+              "pass": true,
+              "text": "The note is 100 characters over the 300 limit. Shorten it: nothing is cut for you."
+            },
+            {
+              "id": "record-camera-is-off-until-it-is-shortened",
+              "pass": true,
+              "text": "disabled true"
+            },
+            {
+              "id": "at-300-it-is-accepted",
+              "pass": true,
+              "text": "300 / 300; Record disabled false"
+            },
+            {
+              "id": "the-300-character-note-is-recorded-whole",
+              "pass": true,
+              "text": "Selected part: none · Note: nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn..."
+            },
+            {
+              "id": "the-old-per-project-key-is-set-up",
+              "pass": true,
+              "text": "xray:model-view-record:v1:job-f6010110-8a74-4648-99b8-46d681d61a78"
+            },
+            {
+              "id": "the-old-projects-record-is-shown",
+              "pass": true,
+              "text": "Looplet site Import 3D site Open property in map Reopen saved site No saved sites in this project Saved on this device for this project. Download a site backup to keep a separate GLB copy or import it"
+            },
+            {
+              "id": "it-now-lives-under-the-new-key-and-the-old-key-is-gone",
+              "pass": true,
+              "text": "xray:model-view-record:v2:[\"job-f6010110-8a74-4648-99b8-46d681d61a78\",\"document-9e6006dc-3d18-4960-b"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "steps": [
+            {
+              "id": "a-view-is-recorded-with-a-note",
+              "pass": true,
+              "text": "Looplet site Import 3D site Open property in map Reopen saved site No saved sites in this project Saved on this device for this project. Download a site backup to keep a separate GLB copy or import it"
+            },
+            {
+              "id": "it-is-stored-under-its-own-drawing",
+              "pass": true,
+              "text": "1 key(s): xray:model-view-record:v2:[\"job-5a01f0fc-af18-4d01-ac1e-2724eaefee4c\",\"document-"
+            },
+            {
+              "id": "the-second-drawing-has-no-record",
+              "pass": true,
+              "text": "Looplet site Import 3D site Open property in map Reopen saved site No saved sites in this project Saved on this device for this project. Download a site backup "
+            },
+            {
+              "id": "the-first-drawings-record-is-still-stored-while-the-second-is-open",
+              "pass": true,
+              "text": "1 key(s)"
+            },
+            {
+              "id": "back-on-the-first-drawing-its-record-is-there",
+              "pass": true,
+              "text": "Looplet site Import 3D site Open property in map Reopen saved site No saved sites in this project Saved on this device for this project. Download a site backup to keep a separate GLB copy or import it"
+            },
+            {
+              "id": "and-it-is-the-same-single-record",
+              "pass": true,
+              "text": "1 key(s)"
+            },
+            {
+              "id": "a-new-project-is-open",
+              "pass": true,
+              "text": "project job-5a01 -> job-f2f4"
+            },
+            {
+              "id": "starting-a-new-project-deleted-nothing",
+              "pass": true,
+              "text": "1 record key(s) in storage"
+            },
+            {
+              "id": "project-one-is-open-again",
+              "pass": true,
+              "text": "job job-5a01"
+            },
+            {
+              "id": "reopened-project-one-still-has-its-record",
+              "pass": true,
+              "text": "Looplet site Import 3D site Open property in map Reopen saved site No saved sites in this project Saved on this device for this project. Download a site backup to keep a separate GLB copy or import it"
+            },
+            {
+              "id": "record-camera-is-off-while-the-plan-trace-is-on-screen",
+              "pass": true,
+              "text": "disabled true"
+            },
+            {
+              "id": "the-reason-is-in-the-tooltip-and-in-a-line-of-text",
+              "pass": true,
+              "text": "tooltip \"No model that can record a camera is open in Model. Only the Prepared reconstruction can (\"; text \"No model that can record a camera is open in Model. Only the Prepared reconstruction can (\""
+            },
+            {
+              "id": "the-existing-record-is-not-replaced",
+              "pass": true,
+              "text": "Looplet site Import 3D site Open property in map Reopen saved site No saved sites in this project Saved on this device f"
+            },
+            {
+              "id": "record-camera-is-on-again-with-the-reconstruction-on-screen",
+              "pass": true,
+              "text": "disabled false"
+            },
+            {
+              "id": "a-400-character-paste-is-kept-whole-in-the-field",
+              "pass": true,
+              "text": "field holds 400 characters"
+            },
+            {
+              "id": "the-counter-says-400-over-300",
+              "pass": true,
+              "text": "400 / 300"
+            },
+            {
+              "id": "a-sentence-says-it-is-100-over-and-nothing-is-cut",
+              "pass": true,
+              "text": "The note is 100 characters over the 300 limit. Shorten it: nothing is cut for you."
+            },
+            {
+              "id": "record-camera-is-off-until-it-is-shortened",
+              "pass": true,
+              "text": "disabled true"
+            },
+            {
+              "id": "at-300-it-is-accepted",
+              "pass": true,
+              "text": "300 / 300; Record disabled false"
+            },
+            {
+              "id": "the-300-character-note-is-recorded-whole",
+              "pass": true,
+              "text": "Selected part: none · Note: nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn..."
+            },
+            {
+              "id": "the-old-per-project-key-is-set-up",
+              "pass": true,
+              "text": "xray:model-view-record:v1:job-5a01f0fc-af18-4d01-ac1e-2724eaefee4c"
+            },
+            {
+              "id": "the-old-projects-record-is-shown",
+              "pass": true,
+              "text": "Looplet site Import 3D site Open property in map Reopen saved site No saved sites in this project Saved on this device for this project. Download a site backup to keep a separate GLB copy or import it"
+            },
+            {
+              "id": "it-now-lives-under-the-new-key-and-the-old-key-is-gone",
+              "pass": true,
+              "text": "xray:model-view-record:v2:[\"job-5a01f0fc-af18-4d01-ac1e-2724eaefee4c\",\"document-d7ee1750-69ca-44ed-8"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "The second drawing is the open one: no recorded view for it, and the first drawing's record is still stored",
+      "file": "runs/desktop-1280x800/01-second-drawing-open.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 97824,
+      "sha256": "25d5c728be3247a809897d58bcdca1445e8e33f9e7265d05d52dfe270f4209ab"
+    },
+    {
+      "kind": "Back on the first drawing: the recorded view with its note",
+      "file": "runs/desktop-1280x800/02-back-on-the-first-drawing.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 97698,
+      "sha256": "a3f28b4cdd5886ba08e26716cd88b64d7779e940fb1ff2d50db9607b1910959f"
+    },
+    {
+      "kind": "Project one reopened from the library: its recorded view and note",
+      "file": "runs/desktop-1280x800/03-project-one-reopened.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 97698,
+      "sha256": "a3f28b4cdd5886ba08e26716cd88b64d7779e940fb1ff2d50db9607b1910959f"
+    },
+    {
+      "kind": "Plan trace on screen: Record camera disabled with its reason",
+      "file": "runs/desktop-1280x800/04-record-off-for-the-plan-trace.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 97714,
+      "sha256": "c21ce8feeea0e69c5a5ed7041dc346c767befc0fcf2503955b121ce3cbc71470"
+    },
+    {
+      "kind": "A 400-character note: the counter, the sentence and Record camera off",
+      "file": "runs/desktop-1280x800/05-note-too-long.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 91325,
+      "sha256": "be463d83312b792b5137285d406e1c34a26bd9cada596c26ccc0d738cb393820"
+    },
+    {
+      "kind": "An old project's record, found after a reload",
+      "file": "runs/desktop-1280x800/06-old-project-record.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 97779,
+      "sha256": "4f839ef486c47123875a7536e72d4d1b39613fdb7e699ff162f871f66f6dd347"
+    },
+    {
+      "kind": "The second drawing is the open one: no recorded view for it, and the first drawing's record is still stored",
+      "file": "runs/tablet-834x1112/01-second-drawing-open.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 118381,
+      "sha256": "82d4eff87afb5ec0f2bfe2e511142806bd7675140b5a379a8c7f8b6ebc13c4fc"
+    },
+    {
+      "kind": "Back on the first drawing: the recorded view with its note",
+      "file": "runs/tablet-834x1112/02-back-on-the-first-drawing.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 120516,
+      "sha256": "49ecc8393389ca6c2d84764de88462d7de4c0857c1344426dec2bcb5cdc825ef"
+    },
+    {
+      "kind": "Project one reopened from the library: its recorded view and note",
+      "file": "runs/tablet-834x1112/03-project-one-reopened.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 120516,
+      "sha256": "49ecc8393389ca6c2d84764de88462d7de4c0857c1344426dec2bcb5cdc825ef"
+    },
+    {
+      "kind": "Plan trace on screen: Record camera disabled with its reason",
+      "file": "runs/tablet-834x1112/04-record-off-for-the-plan-trace.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 120516,
+      "sha256": "49ecc8393389ca6c2d84764de88462d7de4c0857c1344426dec2bcb5cdc825ef"
+    },
+    {
+      "kind": "A 400-character note: the counter, the sentence and Record camera off",
+      "file": "runs/tablet-834x1112/05-note-too-long.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 116107,
+      "sha256": "7816b970f92f321215559355cfddb27621335ee75830328825cf849a04580713"
+    },
+    {
+      "kind": "An old project's record, found after a reload",
+      "file": "runs/tablet-834x1112/06-old-project-record.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 120776,
+      "sha256": "63bada25cbd582a3b3f5d1c0b94958347bd429adfed37f21d655bbe29b90cc6c"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "a-view-is-recorded-with-a-note",
+          "pass": true,
+          "text": "Looplet site Import 3D site Open property in map Reopen saved site No saved sites in this project Saved on this device for this project. Download a site backup to keep a separate GLB copy or import it"
+        },
+        {
+          "id": "it-is-stored-under-its-own-drawing",
+          "pass": true,
+          "text": "1 key(s): xray:model-view-record:v2:[\"job-f6010110-8a74-4648-99b8-46d681d61a78\",\"document-"
+        },
+        {
+          "id": "the-second-drawing-has-no-record",
+          "pass": true,
+          "text": "Looplet site Import 3D site Open property in map Reopen saved site No saved sites in this project Saved on this device for this project. Download a site backup "
+        },
+        {
+          "id": "the-first-drawings-record-is-still-stored-while-the-second-is-open",
+          "pass": true,
+          "text": "1 key(s)"
+        },
+        {
+          "id": "back-on-the-first-drawing-its-record-is-there",
+          "pass": true,
+          "text": "Looplet site Import 3D site Open property in map Reopen saved site No saved sites in this project Saved on this device for this project. Download a site backup to keep a separate GLB copy or import it"
+        },
+        {
+          "id": "and-it-is-the-same-single-record",
+          "pass": true,
+          "text": "1 key(s)"
+        },
+        {
+          "id": "a-new-project-is-open",
+          "pass": true,
+          "text": "project job-f601 -> job-dc61"
+        },
+        {
+          "id": "starting-a-new-project-deleted-nothing",
+          "pass": true,
+          "text": "1 record key(s) in storage"
+        },
+        {
+          "id": "project-one-is-open-again",
+          "pass": true,
+          "text": "job job-f601"
+        },
+        {
+          "id": "reopened-project-one-still-has-its-record",
+          "pass": true,
+          "text": "Looplet site Import 3D site Open property in map Reopen saved site No saved sites in this project Saved on this device for this project. Download a site backup to keep a separate GLB copy or import it"
+        },
+        {
+          "id": "record-camera-is-off-while-the-plan-trace-is-on-screen",
+          "pass": true,
+          "text": "disabled true"
+        },
+        {
+          "id": "the-reason-is-in-the-tooltip-and-in-a-line-of-text",
+          "pass": true,
+          "text": "tooltip \"No model that can record a camera is open in Model. Only the Prepared reconstruction can (\"; text \"No model that can record a camera is open in Model. Only the Prepared reconstruction can (\""
+        },
+        {
+          "id": "the-existing-record-is-not-replaced",
+          "pass": true,
+          "text": "Looplet site Import 3D site Open property in map Reopen saved site No saved sites in this project Saved on this device f"
+        },
+        {
+          "id": "record-camera-is-on-again-with-the-reconstruction-on-screen",
+          "pass": true,
+          "text": "disabled false"
+        },
+        {
+          "id": "a-400-character-paste-is-kept-whole-in-the-field",
+          "pass": true,
+          "text": "field holds 400 characters"
+        },
+        {
+          "id": "the-counter-says-400-over-300",
+          "pass": true,
+          "text": "400 / 300"
+        },
+        {
+          "id": "a-sentence-says-it-is-100-over-and-nothing-is-cut",
+          "pass": true,
+          "text": "The note is 100 characters over the 300 limit. Shorten it: nothing is cut for you."
+        },
+        {
+          "id": "record-camera-is-off-until-it-is-shortened",
+          "pass": true,
+          "text": "disabled true"
+        },
+        {
+          "id": "at-300-it-is-accepted",
+          "pass": true,
+          "text": "300 / 300; Record disabled false"
+        },
+        {
+          "id": "the-300-character-note-is-recorded-whole",
+          "pass": true,
+          "text": "Selected part: none · Note: nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn..."
+        },
+        {
+          "id": "the-old-per-project-key-is-set-up",
+          "pass": true,
+          "text": "xray:model-view-record:v1:job-f6010110-8a74-4648-99b8-46d681d61a78"
+        },
+        {
+          "id": "the-old-projects-record-is-shown",
+          "pass": true,
+          "text": "Looplet site Import 3D site Open property in map Reopen saved site No saved sites in this project Saved on this device for this project. Download a site backup to keep a separate GLB copy or import it"
+        },
+        {
+          "id": "it-now-lives-under-the-new-key-and-the-old-key-is-gone",
+          "pass": true,
+          "text": "xray:model-view-record:v2:[\"job-f6010110-8a74-4648-99b8-46d681d61a78\",\"document-9e6006dc-3d18-4960-b"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "a-view-is-recorded-with-a-note",
+          "pass": true,
+          "text": "Looplet site Import 3D site Open property in map Reopen saved site No saved sites in this project Saved on this device for this project. Download a site backup to keep a separate GLB copy or import it"
+        },
+        {
+          "id": "it-is-stored-under-its-own-drawing",
+          "pass": true,
+          "text": "1 key(s): xray:model-view-record:v2:[\"job-5a01f0fc-af18-4d01-ac1e-2724eaefee4c\",\"document-"
+        },
+        {
+          "id": "the-second-drawing-has-no-record",
+          "pass": true,
+          "text": "Looplet site Import 3D site Open property in map Reopen saved site No saved sites in this project Saved on this device for this project. Download a site backup "
+        },
+        {
+          "id": "the-first-drawings-record-is-still-stored-while-the-second-is-open",
+          "pass": true,
+          "text": "1 key(s)"
+        },
+        {
+          "id": "back-on-the-first-drawing-its-record-is-there",
+          "pass": true,
+          "text": "Looplet site Import 3D site Open property in map Reopen saved site No saved sites in this project Saved on this device for this project. Download a site backup to keep a separate GLB copy or import it"
+        },
+        {
+          "id": "and-it-is-the-same-single-record",
+          "pass": true,
+          "text": "1 key(s)"
+        },
+        {
+          "id": "a-new-project-is-open",
+          "pass": true,
+          "text": "project job-5a01 -> job-f2f4"
+        },
+        {
+          "id": "starting-a-new-project-deleted-nothing",
+          "pass": true,
+          "text": "1 record key(s) in storage"
+        },
+        {
+          "id": "project-one-is-open-again",
+          "pass": true,
+          "text": "job job-5a01"
+        },
+        {
+          "id": "reopened-project-one-still-has-its-record",
+          "pass": true,
+          "text": "Looplet site Import 3D site Open property in map Reopen saved site No saved sites in this project Saved on this device for this project. Download a site backup to keep a separate GLB copy or import it"
+        },
+        {
+          "id": "record-camera-is-off-while-the-plan-trace-is-on-screen",
+          "pass": true,
+          "text": "disabled true"
+        },
+        {
+          "id": "the-reason-is-in-the-tooltip-and-in-a-line-of-text",
+          "pass": true,
+          "text": "tooltip \"No model that can record a camera is open in Model. Only the Prepared reconstruction can (\"; text \"No model that can record a camera is open in Model. Only the Prepared reconstruction can (\""
+        },
+        {
+          "id": "the-existing-record-is-not-replaced",
+          "pass": true,
+          "text": "Looplet site Import 3D site Open property in map Reopen saved site No saved sites in this project Saved on this device f"
+        },
+        {
+          "id": "record-camera-is-on-again-with-the-reconstruction-on-screen",
+          "pass": true,
+          "text": "disabled false"
+        },
+        {
+          "id": "a-400-character-paste-is-kept-whole-in-the-field",
+          "pass": true,
+          "text": "field holds 400 characters"
+        },
+        {
+          "id": "the-counter-says-400-over-300",
+          "pass": true,
+          "text": "400 / 300"
+        },
+        {
+          "id": "a-sentence-says-it-is-100-over-and-nothing-is-cut",
+          "pass": true,
+          "text": "The note is 100 characters over the 300 limit. Shorten it: nothing is cut for you."
+        },
+        {
+          "id": "record-camera-is-off-until-it-is-shortened",
+          "pass": true,
+          "text": "disabled true"
+        },
+        {
+          "id": "at-300-it-is-accepted",
+          "pass": true,
+          "text": "300 / 300; Record disabled false"
+        },
+        {
+          "id": "the-300-character-note-is-recorded-whole",
+          "pass": true,
+          "text": "Selected part: none · Note: nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn..."
+        },
+        {
+          "id": "the-old-per-project-key-is-set-up",
+          "pass": true,
+          "text": "xray:model-view-record:v1:job-5a01f0fc-af18-4d01-ac1e-2724eaefee4c"
+        },
+        {
+          "id": "the-old-projects-record-is-shown",
+          "pass": true,
+          "text": "Looplet site Import 3D site Open property in map Reopen saved site No saved sites in this project Saved on this device for this project. Download a site backup to keep a separate GLB copy or import it"
+        },
+        {
+          "id": "it-now-lives-under-the-new-key-and-the-old-key-is-gone",
+          "pass": true,
+          "text": "xray:model-view-record:v2:[\"job-5a01f0fc-af18-4d01-ac1e-2724eaefee4c\",\"document-d7ee1750-69ca-44ed-8"
+        }
+      ]
+    }
+  ],
+  "finishedAt": "2026-10-25T15:56:07.275Z"
+}

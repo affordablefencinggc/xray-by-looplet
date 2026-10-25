@@ -294,7 +294,7 @@ export function LiveWireframeViewer({
           : "Building the 2D source outline for the selected plan sheet…"
         : trace
           ? `Plan sheet ${trace.selection.page} · ${trace.scene.summary.wallRuns} wall runs · ${trace.scene.summary.openings} openings · ${trace.scene.summary.objects} source-linked objects · ${trace.scene.summary.calibration?.value ?? "verified scale"} verified calibration${trace.selection.mode === "automatic" ? ` · automatically selected from ${trace.selection.checkedPages} calibrated sheets` : ""}`
-          : noModelStatusLine(traceError)}
+          : noModelStatusLine(traceError, !(drawingPage && drawingPage.pathCount === 0))}
     </div>
   );
   const framingInfo = (
@@ -443,7 +443,7 @@ export function LiveWireframeViewer({
           </div>
         </div>
       </AdjustableTopRow>
-      {!trace && <p className="live-wireframe-notice">
+      {!trace && !traceError && <p className="live-wireframe-notice">
         <strong>Automatic, source-linked 3D from the drawing’s own vector plan marks.</strong>{" "}
         Python scans calibrated sheets, traces wall bands and openings, then builds the roof as an
         additional 3D part. When the PDF has no readable roof pitch, the model uses an explicitly
@@ -518,8 +518,9 @@ export function LiveWireframeViewer({
           <p>
             {running
               ? "The Python engine is finding a calibrated plan sheet and tracing its wall geometry."
-              : (traceError ??
-                "The drawing produced no traceable plan geometry. Switch to 2D source lines to inspect what the engine could read.")}
+              : traceError
+                ? `The reason is in the message above.${drawingPage && drawingPage.pathCount === 0 ? "" : " Switch to 2D source lines to inspect what the engine could read."}`
+                : "The drawing produced no traceable plan geometry. Switch to 2D source lines to inspect what the engine could read."}
           </p>
         </div>
       )}

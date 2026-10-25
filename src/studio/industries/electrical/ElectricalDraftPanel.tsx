@@ -1,7 +1,7 @@
-import { useId, useRef } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import type { IndustryDraftPanelProps } from "../draftPanel";
 import { ELECTRICAL_SCOPE_RULE } from "./electricalPolicy.ts";
-import { renameElectricalCircuit } from "./electricalCircuitRename.ts";
+import { electricalCircuitRenameError, renameElectricalCircuit } from "./electricalCircuitRename.ts";
 import { ElectricalDraftResult } from "./ElectricalDraftResult.tsx";
 import { TestResultImportBox } from "./TestResultImportBox.tsx";
 import { LoadScheduleImportBox } from "./LoadScheduleImportBox.tsx";
@@ -43,14 +43,35 @@ const WAY_PHASE_OPTIONS = ["not stated", "L1", "L2", "L3"] as const;
 
 export function ElectricalDraftPanel({ value, onChange, disabled }: IndustryDraftPanelProps<ElectricalForm>) {
   const prefix = useId();
-  const circuitRenameStart = useRef<{ index: number; circuitId: string } | null>(null);
+  const circuitRenameDraftRef = useRef<{ index: number; value: string } | null>(null);
+  const [circuitRenameDraft, setCircuitRenameDraft] = useState<{ index: number; value: string } | null>(null);
+  const [circuitRenameMessage, setCircuitRenameMessage] = useState<{ index: number; message: string } | null>(null);
+  const circuitRenameErrorRef = useRef<HTMLParagraphElement | null>(null);
+  const calculationNoticeRef = useRef<HTMLParagraphElement | null>(null);
+  const [calculationNotice, setCalculationNotice] = useState<string | null>(null);
+  useEffect(() => { if (circuitRenameMessage) circuitRenameErrorRef.current?.scrollIntoView({ block: "center", behavior: "auto" }); }, [circuitRenameMessage]);
+  useEffect(() => {
+    if (!calculationNotice) return;
+    calculationNoticeRef.current?.scrollIntoView({ block: "center", behavior: "auto" });
+    calculationNoticeRef.current?.focus({ preventScroll: true });
+  }, [calculationNotice]);
+  const updateCircuitRenameDraft = (draft: { index: number; value: string } | null) => {
+    circuitRenameDraftRef.current = draft;
+    setCircuitRenameDraft(draft);
+  };
   // Any edit clears the calculated flag, so a result never stays on screen after its inputs change.
-  const change = (next: ElectricalForm) => { onChange({ ...next, calculated: false }); };
-  const commitCircuitRename = (form: ElectricalForm, index: number) => {
-    const started = circuitRenameStart.current;
-    if (!started || started.index !== index) return form;
-    circuitRenameStart.current = null;
-    return renameElectricalCircuit(form, index, started.circuitId, form.identityCircuits[index]?.circuitId ?? "");
+  const change = (next: ElectricalForm) => { setCalculationNotice(null); onChange({ ...next, calculated: false }); };
+  const resolveCircuitRename = (form: ElectricalForm, index: number, nextId: string) => {
+    const previousId = form.identityCircuits[index]?.circuitId ?? "";
+    const error = electricalCircuitRenameError(form, index, previousId, nextId);
+    updateCircuitRenameDraft(null);
+    setCalculationNotice(null);
+    if (error) {
+      setCircuitRenameMessage({ index, message: error });
+      return form;
+    }
+    setCircuitRenameMessage(null);
+    return renameElectricalCircuit(form, index, previousId, nextId);
   };
   const evaluation = value.calculated ? evaluateElectricalForm(value) : null;
 
@@ -70,8 +91,20 @@ export function ElectricalDraftPanel({ value, onChange, disabled }: IndustryDraf
   return <form className="industry-form" data-electrical-worksheet="true" onSubmit={event => {
     event.preventDefault();
     if (disabled) return;
-    const pendingRename = circuitRenameStart.current;
-    const submitted = pendingRename ? commitCircuitRename(value, pendingRename.index) : value;
+    if (circuitRenameMessage) {
+      setCalculationNotice(`Not calculated: ${circuitRenameMessage.message}`);
+      return;
+    }
+    const pendingRename = circuitRenameDraftRef.current;
+    if (pendingRename) {
+      const previousId = value.identityCircuits[pendingRename.index]?.circuitId ?? "";
+      if (electricalCircuitRenameError(value, pendingRename.index, previousId, pendingRename.value)) {
+        resolveCircuitRename(value, pendingRename.index, pendingRename.value);
+        return;
+      }
+    }
+    const submitted = pendingRename ? resolveCircuitRename(value, pendingRename.index, pendingRename.value) : value;
+    setCalculationNotice(null);
     onChange({ ...submitted, calculated: true });
   }}>
     <p className="industry-note">Electrical draft. Enter each value with the reference it came from. Nothing here selects a cable, sizes protection or certifies a design.</p>
@@ -130,7 +163,7 @@ export function ElectricalDraftPanel({ value, onChange, disabled }: IndustryDraf
         <button type="button" onClick={() => change({ ...value, boards: value.boards.filter((_, i) => i !== index) })}>Remove board {index + 1}</button>
       </fieldset>)}
       <div className="industry-actions"><button type="button" disabled={value.boards.length >= 100} onClick={() => change({ ...value, boards: [...value.boards, createEmptyElectricalBoard()] })}>Add board</button></div>
-      <CsvImportBox marker="board-import" legend="Import boards and their ways from a CSV" pasteLabel="Boards CSV (paste)" uploadLabel="Or upload a boards CSV file" buttonLabel="Import boards" maxChars={MAX_BOARD_IMPORT_CHARS}
+      <CsvImportBox marker="board-import" legend="Import boards and their ways from a CSV" pasteLabel="Boards CSV (paste)" uploadLabel="Or upload a boards CSV file" buttonLabel="Import boards" maxChars={MAX_BOARD_IMPORT_CHARS} existingSources={value.boards.map(row => row.sourceReference)}
         note={`Columns: ${BOARD_IMPORT_COLUMNS.join(", ")}. One row is one board and its number of ways. A blank or non-whole count is refused, not read as zero. If any row is wrong nothing is imported. Each way count keeps its file and line as its source. This reads a table you supply: it applies no standard and no column alias.`}
         run={(text, fileName) => {
           const result = parseBoardCsv(text, { fileName, existingSources: value.boards.map(row => row.sourceReference) });
@@ -274,7 +307,7 @@ export function ElectricalDraftPanel({ value, onChange, disabled }: IndustryDraf
         <button type="button" onClick={() => change({ ...value, testResults: value.testResults.filter((_, i) => i !== index) })}>Remove test result {index + 1}</button>
       </fieldset>)}
       <div className="industry-actions"><button type="button" disabled={value.testResults.length >= 2000} onClick={() => change({ ...value, testResults: [...value.testResults, createEmptyElectricalTestResult()] })}>Add test result</button></div>
-      <TestResultImportBox existingResultIds={value.testResults.map(row => row.resultId)} onImport={rows => change({ ...value, testResults: [...value.testResults, ...rows.map(row => ({ ...createEmptyElectricalTestResult(), ...row }))] })} />
+      <TestResultImportBox existingResultIds={value.testResults.map(row => row.resultId)} existingSources={value.testResults.map(row => row.sourceReference ?? "")} onImport={rows => change({ ...value, testResults: [...value.testResults, ...rows.map(row => ({ ...createEmptyElectricalTestResult(), ...row }))] })} />
       {value.testInstruments.map((entry, index) => <fieldset key={index}>
         <legend>Instrument {index + 1}</legend>
         <div className="industry-fields">
@@ -336,7 +369,10 @@ export function ElectricalDraftPanel({ value, onChange, disabled }: IndustryDraf
         return <fieldset key={index}>
           <legend>Listed circuit {index + 1}</legend>
           <div className="industry-fields">
-            <label htmlFor={`${prefix}-ic-${index}-id`}>Listed circuit<input id={`${prefix}-ic-${index}-id`} value={entry.circuitId} onFocus={() => { circuitRenameStart.current = { index, circuitId: entry.circuitId }; }} onChange={event => change({ ...value, identityCircuits: value.identityCircuits.map((row, i) => i === index ? { ...row, circuitId: event.target.value } : row) })} onBlur={() => change(commitCircuitRename(value, index))} /></label>
+            <div className="industry-field-with-feedback">
+              <label htmlFor={`${prefix}-ic-${index}-id`}>Listed circuit<input id={`${prefix}-ic-${index}-id`} aria-invalid={circuitRenameMessage?.index === index || undefined} aria-describedby={circuitRenameMessage?.index === index ? `${prefix}-ic-${index}-error` : undefined} value={circuitRenameDraft?.index === index ? circuitRenameDraft.value : entry.circuitId} onFocus={() => { setCircuitRenameMessage(null); setCalculationNotice(null); updateCircuitRenameDraft({ index, value: entry.circuitId }); }} onChange={event => updateCircuitRenameDraft({ index, value: event.currentTarget.value })} onBlur={event => { const pending = circuitRenameDraftRef.current; if (!pending || pending.index !== index) return; const renamed = resolveCircuitRename(value, index, event.currentTarget.value); if (renamed !== value) change(renamed); }} /></label>
+              {circuitRenameMessage?.index === index && <p id={`${prefix}-ic-${index}-error`} ref={circuitRenameErrorRef} tabIndex={-1} className="industry-error" role="alert" data-circuit-rename-error>{value.calculated && <span data-circuit-previous-result-status>The previous result is still shown; the rename was refused. </span>}{circuitRenameMessage.message}</p>}
+            </div>
             {textField(`ic-${index}-board`, "Listed circuit board", entry.boardId, next => setCircuit({ boardId: next }))}
             {textField(`ic-${index}-desc`, "Listed circuit description", entry.description, next => setCircuit({ description: next }))}
             {textField(`ic-${index}-ref`, "Listed circuit source reference", entry.sourceReference, next => setCircuit({ sourceReference: next }))}
@@ -372,7 +408,7 @@ export function ElectricalDraftPanel({ value, onChange, disabled }: IndustryDraf
         </fieldset>;
       })}
       <div className="industry-actions"><button type="button" disabled={value.identityReferences.length >= 10000} onClick={() => change({ ...value, identityReferences: [...value.identityReferences, createEmptyElectricalIdentityReference()] })}>Add mention</button></div>
-      <CsvImportBox marker="mention-import" legend="Import circuit mentions from a CSV" pasteLabel="Mentions CSV (paste)" uploadLabel="Or upload a mentions CSV file" buttonLabel="Import mentions" maxChars={MAX_MENTION_IMPORT_CHARS}
+      <CsvImportBox marker="mention-import" legend="Import circuit mentions from a CSV" pasteLabel="Mentions CSV (paste)" uploadLabel="Or upload a mentions CSV file" buttonLabel="Import mentions" maxChars={MAX_MENTION_IMPORT_CHARS} existingSources={value.identityReferences.map(row => row.sourceReference ?? "")}
         note={`Columns: ${MENTION_IMPORT_COLUMNS.join(", ")}. One row is one mention: this drawing or schedule names this circuit on this board. A blank cell is refused, not guessed. If any row is wrong nothing is imported. Each mention keeps its file and line as its source. The circuits and the drawings and schedules above are still listed by you. This reads a table you supply: it applies no standard and no column alias.`}
         run={(text, fileName) => {
           const result = parseMentionCsv(text, { fileName, existingSources: value.identityReferences.map(row => row.sourceReference ?? "") });
@@ -405,7 +441,7 @@ export function ElectricalDraftPanel({ value, onChange, disabled }: IndustryDraf
         <button type="button" onClick={() => change({ ...value, containmentSegments: value.containmentSegments.filter((_, i) => i !== index) })}>Remove segment {index + 1}</button>
       </fieldset>)}
       <div className="industry-actions"><button type="button" disabled={value.containmentSegments.length >= 5000} onClick={() => change({ ...value, containmentSegments: [...value.containmentSegments, createEmptyElectricalContainmentSegment()] })}>Add segment</button></div>
-      <CsvImportBox marker="containment-import" legend="Import containment routes and segments from a CSV" pasteLabel="Containment CSV (paste)" uploadLabel="Or upload a containment CSV file" buttonLabel="Import containment routes" maxChars={MAX_CONTAINMENT_IMPORT_CHARS}
+      <CsvImportBox marker="containment-import" legend="Import containment routes and segments from a CSV" pasteLabel="Containment CSV (paste)" uploadLabel="Or upload a containment CSV file" buttonLabel="Import containment routes" maxChars={MAX_CONTAINMENT_IMPORT_CHARS} existingSources={value.containmentSegments.map(row => row.lengthM.sourceReference)}
         note={`Columns: ${CONTAINMENT_IMPORT_COLUMNS.join(", ")}; optionally ${OPTIONAL_CONTAINMENT_IMPORT_COLUMNS.join(", ")}. One row is one straight segment; put a route's circuits (separated by commas, quoted) and its allowance on each of its rows, and they must agree. A blank or Unknown length is refused, not read as zero; a blank allowance means none supplied. If any row is wrong nothing is imported. Each length keeps its file and line as its source. This reads a table you supply: it applies no standard and no column alias.`}
         run={(text, fileName) => {
           const result = parseContainmentCsv(text, { fileName, existingRouteIds: value.containmentRoutes.map(row => row.routeId.trim()), existingSegmentSources: value.containmentSegments.map(row => row.lengthM.sourceReference) });
@@ -416,6 +452,7 @@ export function ElectricalDraftPanel({ value, onChange, disabled }: IndustryDraf
     </fieldset>
 
     <div className="industry-actions"><button type="submit" disabled={disabled}>Calculate electrical draft</button></div>
+    {calculationNotice && <p ref={calculationNoticeRef} tabIndex={-1} className="industry-error" role="status" data-electrical-calculation-status>{calculationNotice}</p>}
     {evaluation && evaluation.error && <p className="industry-error" role="alert" data-electrical-error="true">{evaluation.error}</p>}
     {evaluation && evaluation.result && <ElectricalDraftResult result={evaluation.result} />}
   </form>;

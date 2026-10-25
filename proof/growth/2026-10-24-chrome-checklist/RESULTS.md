@@ -828,3 +828,971 @@ Still wrong or open:
 3. Not re-tested this time: the single-line diagram rename failures from re-walk 27 (duplicate and empty id) are a different change and were not part of this delivery.
 
 Captures (opened): screens/ph-2-join-phase-unknown-tablet.png, ph-3-after-typed-phases-desktop.png, ph-3-after-typed-phases-tablet.png. The other captures from these runs were not opened and are not committed.
+
+## Re-walk 29: the tracer's new no-wall refusal (merged c3e5e4f2), independent check (headless Playwright only; own clone at c008d8a3, own dev server on port 8121; evidence only)
+
+Desktop 1280x800 and tablet 834x1112. Each file got a fresh headless Chromium context, real clicks and a real file upload, plus one Regenerate and one reload. Read first: proof/growth/2026-10-26-trace-no-wall-message/steps/TRACE-NO-WALL-MESSAGE.md and `describe_no_walls` in engine/python/xray/plan_trace_protocol.py. Path: Open drawing, then Visualise > 3D viewer > Existing building visualisation. Files: the six plan-styles PDFs (proof/growth/2026-10-26-plan-styles/fixture/: one plan, 8 walls, 3 openings, printed "SCALE 1:100 @ A3"), plus four synthetic PDFs of my own that reach the message's other branches (walk-29/make-edge-cases.mjs, same plan and note):
+- X1: black filled walls, 12 pt (about 420 mm).
+- X2: 0.3 grey filled walls, 12 pt.
+- X3: no vector shapes, just one embedded picture of the plan (standing in for a scan) and the printed note.
+- X4: the printed note only.
+
+The harness is walk-29/walk.mjs and its result walk-29/walk-29.json (20 loads, 2 journeys). The Takeoff tools and the Design architectural workspace came from walk-29/probe-tools.mjs (desktop only), with its result in walk-29/tools.json. Page text below is quoted with the middle dot and the times sign written as "-" and "x".
+
+| Check | Desktop | Tablet | Measured |
+|---|---|---|---|
+| A, B and C still build | PASS | PASS | Each shows "Plan sheet 1 - 8 wall runs - 3 openings - 12 source-linked objects - 1:100 verified calibration" with the 3D canvas; /api/plan-trace returned 200 with 8 walls each time. |
+| D, E and G: new message, no model | PASS | PASS | /api/plan-trace returned 422 each time, with no canvas and exactly one alert. D and E say "The sheet checked (page 1) has 8 stroked-line shapes, 0 dark filled shapes and 0 pale or tinted filled shapes, and none of them reads as a wall". G says "0 stroked-line shapes, 0 dark filled shapes and 8 pale or tinted filled shapes". Each message also says which drawings are read ("dark filled bands 60 to 400 mm thick, or as pairs of parallel lines 60 to 400 mm apart") and what to do ("You can trace the walls by hand in Takeoff or draw them in Design"). |
+| Old wording gone | PASS | PASS | "No calibrated plan sheet produced traceable wall geometry" is nowhere in the page text in any of the 20 loads, the 2 Regenerates or the 2 reloads. |
+| Counts agree with the 2D view | PASS | PASS | D and E: 8 shapes in the message, and "8 paths - 16 source segments" under the 2D lines. G, X1 and X2: 8 shapes, and "8 paths - 40 source segments". |
+| 2D lines still show (D, E, G, X1, X2) | PASS | PASS | The page switches itself to "2D source lines" and draws 8 of 8 paths. The drawing box is 1278x240 px on desktop and 832x420 px on tablet. No sideways page overflow anywhere (scrollWidth minus clientWidth = 0 in all 20 loads). The thick walls of D show as hairlines there, as before (the outline view draws every path at one thin width). |
+| Message on the first screen | PASS | PASS | The alert sits at 371-435 px of 800 on desktop and 476-557 of 1112 on tablet, so no scrolling is needed. Above it the page still shows the success description "Automatic, source-linked 3D ... traces wall bands and openings, then builds the roof ... 5:12 (22.6 deg) hip-roof estimate". |
+| Interactive 3D after a refusal | PARTIAL | PARTIAL | Pressing Interactive 3D shows "No source-linked model to show" with the whole 108-word message in the panel, and the same message again in the alert above it: twice on one screen (screens/nw-D-3d-desktop.png). |
+| Regenerate, then reload (D) | PASS | PASS | Regenerate ran (status went to running, then error) and left one alert with identical text. After a reload the drawing was still in the project and the same message came back, once. There were 3 trace requests, all 422. |
+| "Takeoff" and "Design" exist under those names | PASS | PASS | The main navigation has buttons named exactly "Takeoff" and "Design". |
+| Following "trace the walls by hand in Takeoff" | FAIL | FAIL | Takeoff > Measure opens with "UNCALIBRATED", "No scale evidence yet" and "Set the scale to start measuring ... Run and Area will become available", although the message just said "The drawing scale was read". On desktop the printed-scale box is empty: the 1:100 the tracer read is not carried over. The tools are Run, Area, Gate and Marker. None is a wall: a traced Run gives a length, not a 3D wall, and the message does not say what tracing there produces. |
+| Following "draw them in Design" | FAIL | FAIL | Design > Sketch & redesign opens on "Source annotations", with "Calibrate this source before drawing" and "Sketching paused - drawing lineage needs attention". The Wall tool is behind the other button, "Architectural workspace", which opens a blank "Untitled architectural design - 0 walls" sketch with no PDF behind it (desktop probe). The message names neither button. |
+| X3 (scan) and X4 (text only) | FAIL | FAIL | The branch wording is right: "looks like a scanned picture: it has no drawing lines to read" and "has no drawing lines or shapes to read". But the message ("the 2D source lines stay available") and the status line above it ("the 2D source lines remain available") both promise 2D lines, directly above "0 paths - 0 source segments" and "No supported vector paths were found on this page." There are no 2D lines (screens/nw-X3-scan-desktop.png). |
+| X1 (black, 420 mm) | PARTIAL | PARTIAL | "0 stroked-line shapes, 8 dark filled shapes and 0 pale or tinted filled shapes, and none of them reads as a wall." That is true, but it does not say the walls are too thick. The person has to guess from the generic sentence at the end. |
+| X2 (0.3 grey, 420 mm) | FAIL | FAIL | Wrong cause. The message says "8 pale or tinted filled shapes" and "pale fills ... are not read yet". But the engine reads 0.3 grey walls of normal thickness: proof/growth/2026-10-26-plan-styles/fixture/engine-sweep.mjs at c008d8a3 gives "grey 0.3 fill: walls 8, openings 3, poche". The real cause here is thickness. The message counts any fill at luminance 0.2 or above as "pale", but the engine still reads 0.3 and only stops by 0.5. |
+| Browser errors | none | none | 0 page errors. Each refusal logs one console line, "Failed to load resource: the server responded with a status of 422 ()". That is the browser's own record of the refusal response, not a script error. |
+
+How it reads to a non-expert: the D, E and G message is 108 words in 7 sentences (the longest has 28 words). The 13-word status line above it already says "the 2D source lines remain available". The first sentence is plain and the closing instruction is concrete. The hard part is the middle, which names PDF drawing objects ("stroked-line shapes", "dark filled shapes", "pale or tinted filled shapes"). A person cannot check those against their own drawing in a PDF viewer.
+
+Misleading, or would confuse a non-expert:
+1. D (thick stroke) contradicts what the person sees. On the sheet, and in the Takeoff and Design captures, D's walls look exactly like dark filled bands about 212 mm thick, which is what the message says is read. The message calls them "stroked-line shapes" and says "Single lines ... are not read yet", and nothing connects the two. Someone checking their drawing against the rule will decide the tool is wrong. Plainer: "your walls are drawn as lines (even where the lines are thick), not as filled shapes".
+2. "The drawing scale was read", yet Takeoff and Design both open by asking for a scale (see the Takeoff and Design rows). The first step of the suggested way out is a calibration the message never mentions.
+3. X3 and X4: "the 2D source lines stay available" when there are none.
+4. X2: the message blames the shade when the cause is thickness.
+5. "draw them in Design" does not say "Architectural workspace". Design opens on another view, and the architectural sketch is blank, so drawing there means redrawing the plan from its dimensions.
+6. "trace the walls by hand in Takeoff" gives lengths and areas, not a 3D model. The message sits where the model would have been, so a reader expects that tracing gets them one.
+7. In the failure state, the first paragraph still describes a successful trace and roof.
+8. In Interactive 3D the message appears twice.
+9. A side observation, not part of c3e5e4f2. On A, B and C the model builds, but the first line under the toolbar is an alert: "Wall framing could not be generated: No wall in this trace could be framed. Wall wall-h-1 was not framed: 212 mm thick: thicker than a framed wall ... (and 8 more). The source-linked plan model remains available." It shows internal ids (wall-h-1), and it counts 11 walls (3 named and 8 more) against the 8 wall runs in the status line, probably because the walls are split at the 3 openings, but the page does not say so. Someone who just got a model reads a failure first (screens/nw-A-built-desktop.png).
+
+What I could not verify:
+- A refusal for another reason (a limit, a bad roof note) keeping the old wording: none of my files reached that branch.
+- A multi-sheet set (which sheet gets described).
+- A real scan with no text layer: X3 carries a text note, so its scale was read. A real scan would stop earlier, at the needs-scale message.
+- Whether tracing in Takeoff, or drawing in Architectural workspace, then gives a 3D model of this plan: I did not walk either end to end.
+- The Architectural workspace at tablet size: the probe was desktop only.
+- A screen reader reading the alert: role="alert" is present, but I did not hear it.
+- Other widths, and real customer drawings (none used).
+- Jev review is pending; no approval is claimed.
+
+Captures (opened): screens/nw-D-2d-tablet.png, nw-D-3d-desktop.png, nw-X3-scan-desktop.png, nw-A-built-desktop.png, nw-D-takeoff-tablet.png, nw-D-design-tablet.png, nw-D-design-architectural-desktop.png. The other captures from these runs are not committed.
+
+## Re-walk 30: R-01 orbit, pan, zoom and fit (ticked verified by chat 89, merged c008d8a3), independent check (headless Playwright only; own clone and dev server on port 8121; evidence only)
+
+Desktop 1280x800 and tablet 834x1112. Each model got a fresh headless Chromium context and real pointer, wheel and keyboard events; at the tablet size I also used synthetic touch. Read first: proof/growth/2026-10-25-r01-orbit-pan-zoom-fit/steps/R-01.md and its harness.
+
+The three models:
+- PT: the traced synthetic plan (Visualise > Existing building visualisation, Synthetic-Printed-Scale-Plan.pdf).
+- DW: the demonstration design (Design > Architectural workspace > Load demonstration).
+- AV: the same design as Authored design in Visualise.
+
+Navigation to each model reuses the R-01 walk's open helpers; everything after that is my own harness. The pointer and keyboard walk is walk-30/r01-walk.mjs (result walk-30/r01-walk.json) and the touch follow-up is walk-30/touch.mjs (walk-30/touch.json).
+
+My model probe differs from R-01's in three ways:
+- The background is the most common canvas colour, not the four corners.
+- I record the size of the model box against the opening view, not only its centre.
+- I record how much of the model box a person can actually see: sampled with elementFromPoint, a point counts only if it is in the window and not under a toolbar.
+
+| Check | Desktop | Tablet | Measured |
+|---|---|---|---|
+| 1. Lose the model three ways, recover with Fit and with Home | PASS | PASS | 36 recoveries (3 losses x 2 ways back x 3 models x 2 sizes). Four right-drags of 500 px take the model off every canvas (0 model pixels). Twelve wheel steps of 900 out leave PT at 0.08 x its opening width and AV at 0.3, and leave DW with nothing (no far limit). Twelve steps in overfill PT and AV (box cut by the canvas edge) and leave DW with nothing. Every Fit and every Home brought the model back inside the canvas at 1.00 to 1.01 x the opening box size. Centre offset from the opening was 0 to 1 px everywhere except PT after a pan: 6.5 px (Fit) and 6 px (Home) on desktop, 3.5 and 6 px on tablet. |
+| 2a. Pointer | PASS | PASS | A left drag of (-150, 60) changed the image on all three. A 160 px right drag moved the model 150 / 124 / 160 px (desktop PT / DW / AV) and 145 / 150 / 164 (tablet). Three wheel steps in grew the box 1.98 / 1.45 / 1.46 x (tablet 1.47 / 1.12 / 1.30); six steps out shrank it to 0.21 / 0.37 / 0.28 (tablet 0.29 / 0.38 / 0.30). PT zooms only with Ctrl and the wheel, and a visible line on the canvas says so ("Drag to orbit - Ctrl + scroll to zoom - select a traced object to inspect its source"). |
+| 2b. Keyboard | PASS | PASS | With the canvas focused, six ArrowLeft presses moved the model right by 177 / 109 / 141 px (desktop PT / DW / AV) and 161 / 140 / 146 (tablet). Six ArrowUp presses moved it down by 117 / 94 / 77 (tablet 138 / 72 / 82). Shift+Left and Shift+Up changed the image (orbit) on all three. Four presses each of "=", "+" and NumpadAdd grew the box 2.8 to 3.4 x; four of "-" and of NumpadSubtract shrank it to 0.19 to 0.23. "0" and Home each returned the exact opening view (offset 0, size 1.00). Focus stayed on the canvas throughout. |
+| 3. Tab to the canvas: focus outline and name | PARTIAL | PARTIAL | Tab from the top of the page reaches the canvas in 37 presses (PT), 61 desktop / 60 tablet (DW) and 34 (AV). Focus is shown only by the browser's default ring (outline auto, 1 px, rgb 16,16,16): a thin dark line round the canvas edge, visible in screens/r01-PT-tab-focus-desktop.png. Names: PT has no role and the label "Interactive automatic plan trace. Drag to orbit, Ctrl and scroll to zoom, and select an object to inspect its drawing source."; DW has role application and "Live architectural 3D model"; AV has role img and "Interactive source building model". The key list exists only in aria-description and no screen shows it, so a sighted keyboard user is never told the keys. AV takes focus and keys while announcing itself as an image. |
+| 4. Change the window with a model open, then Fit | PASS | PASS | After an orbit and a pan, switching to the other size left the model cut by the canvas edge in 4 of the 6 switches. Fit then framed it exactly as a fresh open at the new size: relative centre and box size equal that size's opening view at two decimals in all 6 (for example PT moving to tablet: box 0.63 of the canvas width; a fresh open at tablet: 0.63). |
+| 5a. Keys typed in a text field outside the canvas | PASS | PASS | I focused the canvas first, then clicked into the PT parts search box and the DW "Design name" field and typed "Wall 0=+-", followed by Left, Left, Shift+Left, Home, End, Up, Down. Both fields hold exactly "Wall 0=+-", the canvas image is identical (same pixel hash) and the canvas lost focus. AV has no text field on its screen, so this was not tested there. |
+| 5b. Hold a key | PASS | PASS | ArrowLeft held about 1 s (30 auto-repeats) moved PT 552 px on desktop; in every other case the model went off the canvas. Nothing moved after the key was released (same image 1.5 s later), and Home brought it back exactly. Holding "=" overfilled PT and AV and put DW's camera inside the model (0 model pixels); Home brought each one back exactly. |
+| 5c. Very small canvas | PASS (DW only) | not verified | Dragging DW's "Resize plan and 3D view" splitter as far right as it goes left a 246 x 400 px 3D canvas, and Fit and Home framed the model inside it at 0.69 of the width. AV's left-menu splitter only narrowed its canvas to 560 px. At 834x1112 neither splitter exists (DW stacks the plan above the 3D view). |
+| 5d. Two views on one screen | PASS | PASS | DW is the only screen with two views: the 2D plan is an SVG and the 3D view is the canvas. Keys on the 3D canvas moved the 3D view and left the plan unchanged. The other direction was not tested. No screen had two 3D canvases. |
+| How much of the model is on screen, not just in the canvas | PARTIAL | PARTIAL | R-01 measures the canvas after scrolling it into view. As opened, without scrolling, the share of the model box a person can see is: desktop PT 83%, DW 42%, AV 33%; tablet PT 100%, DW 8%, AV 91%. Clicking Fit scrolls the page up to the Fit button, so in DW at 834x1112 the fitted model is again only 8% on screen: the 3D view sits under the plan, starting 951 px down, about 480 px below the Fit button (screens/r01-DW-as-opened-tablet.png, r01-DW-resized-to-tablet-fit.png). In AV on desktop the canvas starts 535 px down and the view toolbars sit over it (screens/r01-AV-as-opened-desktop.png). The model can be reached by scrolling every time. |
+| Touch (not part of R-01; synthetic Chrome touch events, not a finger) | not run | PASS, with a note | At 834x1112 with touch enabled, a one-finger drag orbits all three without scrolling the page. A two-finger spread to twice the finger distance grows the box 2.89 / 2.96 / 2.55 x (PT / DW / AV); a pinch to a quarter shrinks it to 0.05 / 0.06 / 0.09; a two-finger pan moves it 161 / 140 / 145 px. A tap on Fit restored the opening view exactly after every gesture. A spread to four times the distance put DW's and AV's camera inside the model (the canvas turns one flat colour), and a tap on Fit brought it back (screens/r01-AV-touch-spread-4x-tablet.png, r01-AV-touch-spread-4x-then-fit-tablet.png, r01-DW-touch-spread-tablet.png). |
+| Browser errors | none | none | No page or console errors in any run. |
+
+Is anything in R-01.md untrue or overstated?
+1. "Verified" for "Model remains reachable at different scales and aspect ratios" holds for what the note names. Everything it claims about Fit, Home, the keys and the window change reproduced, and Fit is more exact than its 14 px check (the size returns to 1.00 to 1.01 as well as the centre). Its touch limit is honest: my synthetic touch now shows touch working on all three, but nobody has yet tried a real finger on a real tablet.
+2. "Four loaded models were walked with real pointer and keyboard events": the Authored design is put into Visualise by calling the app's own show_design_in_model tool through the dev server's modules (the helper says "there is no button for it"). R-01.md does not say that a person cannot reach this view by a button.
+3. "The designed canvas role is application instead of img" is true for the Design workspace canvas only. The Authored design canvas in Visualise, which also takes the keys, still has role img.
+4. The note names code commit 2f215381 as the one verified. That commit changes only the recorded-view writer (R-08); the R-01 code is 4564e40c, which is in its history. Not wrong, but someone looking for the R-01 diff at the named commit will not find it.
+5. Not stated in R-01.md: the keys are announced only to screen readers (aria-description), and the model is often partly below the fold (see the table). Neither makes a claim untrue, but both limit "reachable" for a sighted keyboard user and on a tablet.
+6. The arrow keys move the camera, not the model: ArrowLeft moves the model to the right on screen. The code says so; a person may expect the opposite.
+
+What I could not verify:
+- Real touch on a real tablet (mine is synthetic DevTools touch in a tablet-sized window).
+- A very small canvas at 834x1112, or one narrower than 246 px.
+- Keys pressed on the DW plan moving the 3D view (only the 3D-to-plan direction was tested).
+- Typing in a field on the AV screen (there is none).
+- A screen reader announcing the canvases.
+- The Ruffles reconstruction and the large catalogued models (not asked for; not walked).
+- Other widths, and production or native builds.
+- Jev review is pending; no approval is claimed.
+
+Captures (opened): screens/r01-PT-tab-focus-desktop.png, r01-DW-as-opened-tablet.png, r01-AV-as-opened-desktop.png, r01-DW-small-canvas-desktop.png, r01-DW-resized-to-tablet-fit.png, r01-AV-touch-spread-4x-tablet.png, r01-AV-touch-spread-4x-then-fit-tablet.png, r01-DW-touch-spread-tablet.png. The other captures from these runs are not committed.
+
+## Re-walk 31: R-08 recorded view and R-07 export after Restore (both partial, merged in c008d8a3), independent check (headless Playwright only; own clone at f96b1f6a, own dev server on port 8121, stopped afterwards; evidence only)
+
+Desktop 1280x800 and tablet 834x1112, a fresh headless Chromium context per scenario, real clicks, drags, wheel, typing, uploads, downloads and reloads. Read first: proof/growth/2026-10-25-r08-record-restore/steps/R-08.md and R-07.md. The model is the bundled Ruffles sample reconstruction (Drawings > Open drawing with public/models/ruffles/source.pdf, Visualise > Prepared reconstruction), opened with the R-01 walk's openRuffles helper. Record and Restore are on Visualise > Renders.
+
+The canvas telemetry (data-camera-position, data-camera-target, data-camera-zoom, data-selected-part, data-display-mode, data-roof, data-cutaway) is read, never set. Pictures are compared sample by sample: every 4th pixel in both directions, 13,950 samples on desktop and 25,080 on tablet.
+
+Harnesses and results, all in walk-31/:
+- r08-walk.mjs, result r08-walk.json, four scenarios per size:
+  - A: record, change, export, reload, restore, export, switch drawing.
+  - B: a project with no record.
+  - C: notes.
+  - D: backup and restore.
+- project-switch.mjs, results project-switch-1280.json and project-switch-834.json.
+- switch-model.mjs, results switch-model-1280.json and switch-model-834.json.
+
+| Check | Desktop | Tablet | Measured |
+|---|---|---|---|
+| 1. Record with a selected part, display options and a note; change everything; reload; Restore | PASS | PASS | Recorded: part roof-main-east, wireframe, roof off, wall cutaway on, an orbited and zoomed camera, and the note "North corner: check flashing at gutter". After changing all of these, reloading, and pressing Restore camera in Model: camera position within 1.8e-14 (desktop) and 7.1e-15 (tablet), target and zoom exact, the same part, wireframe, roof off and cutaway on. 0.00% of picture samples differ from record time, both before and after the reload. After the reload the Render page shows "Selected part: roof-main-east - Note: North corner: check flashing at gutter". Record camera is off after a reload until the Model is visited again ("Open this source in Model first"). |
+| 2. A project that never recorded a view | PASS | PASS | No record key in storage. The Render page shows no record, Restore is off and the note field is empty; no error, no dialog. |
+| 3a. Record, then make another drawing active (Drawings > Add drawing), then go back to the first | FAIL | FAIL | With the second drawing active, nothing from the record is shown and Record and Restore are off: correct. But the record is deleted from storage, so after going back to source.pdf with Project > Current plan, the Render page says "Camera brief: Not recorded" (screens/r08-back-to-first-drawing-record-gone-desktop.png). A view recorded on a drawing that is still in the project is lost because another drawing was looked at. |
+| 3b. Record, then start a new project, then reopen the first | FAIL | FAIL | Right after "Save and start new project" no record key is left in storage. Reopening project one from Project library (same project id) shows no record, with Restore off. The Render page had said "saved with this project on this device". |
+| 3c. Record, then show the same source as "Current drawing - automatic 3D trace" | PARTIAL | PARTIAL | The trace builds (722 wall runs, 46 openings, sheet 16). The Render page still shows the reconstruction's record, which is the same source, so nothing foreign is shown. But Record camera stays on, and pressing it replaced the record with the reconstruction's last camera (position 41.19, 24.50, 47.01, scene ruffles) and the new note "Pressed while the trace was showing", not the trace view on screen. Restore then switched the viewer back to Prepared reconstruction. Nothing tells the person that the trace cannot be recorded. |
+| 4. Hostile and edge notes | PASS, with a note | PASS, with a note | Angle brackets, a script tag, quotes and an ampersand (91 characters) are stored exactly and shown as plain text: no img, b or script element appears and no script ran (screens/r08-angle-bracket-note-tablet.png). Spaces only shows "No note". Emoji, including a skin-tone modifier, come back exactly, also after a reload. The note: 400 typed characters stop at 300 in the field and 300 are stored, with no message; the code comment says an over-long note is "refused rather than cut", but in the page it is cut silently. 150 house emoji plus "x" keeps the 150 emoji (300 code units) and drops the "x". "a" plus 150 emoji keeps 299 units: the last emoji is dropped whole, not split. |
+| 5a. Backup taken with a recorded view, restored in the same profile | PASS, with a note | PASS, with a note | The backup is 7.1 MB (7,396,646 bytes) and does not contain the record, as the note says. I recorded "Before backup", saved the backup, recorded "After backup", then restored it: the review said "Integrity review complete. Workspace unchanged.", and after "Restore this snapshot and reload" the app stops on "Restore project - Restored project and original files verified. Open the workspace to continue." with Open workspace, Retry, Download requested backup and Download recovery copy. After Open workspace the Render page shows the "After backup" record, so the restored project keeps a view recorded after its backup was taken. No error. |
+| 5b. Same backup imported and restored in a clean profile | PASS | PASS | Import, review ("Integrity review complete", no conflicts), restore, Open workspace: the project opens with source.pdf. The Render page shows "Camera brief: Not recorded", the snapshot card "UNAVAILABLE", and Record, Restore and Download local brief all off. No error. Nothing says a recorded view existed and was not carried (screens/r08-clean-profile-after-restore-desktop.png). |
+| 6. PNG export after Restore | PASS | PASS | The PNG (signature 89504e47) is 620x426 on desktop for a 620x360 canvas, and 834x546 on tablet for 834x480: below the picture is a 66 px caption with the file name, "Curated approximate reconstruction ... not for construction" and the source SHA-256. Its picture area equals the recorded picture (0.00% of samples differ) and differs from the changed live view in 57.6%. The same export made before Restore equals the live canvas (0.00%) and differs from the recorded picture in 57.6%. The PNG does not carry the recorded note or the record time. |
+| Material after recording (stated limit) | confirmed | confirmed | After a Visual settings preset change, Restore puts the camera back exactly, but 100% of samples differ (the background colour changes). |
+| Browser errors | none | none | No page or console errors and no dialogs in any scenario. |
+
+Untrue or overstated in the R-08 and R-07 notes:
+1. "Saved per project on this device" (and the Render page's "saved with this project on this device") does not survive moving to another project: starting a new project deletes the first project's record (3b).
+2. "A different source drawing ... drops the stored record" is stated. The harness calls this a "stale record", but it is not stale: the drawing it belongs to is still in the project, and going back to it does not bring the view back (3a).
+3. "The plan trace ... have no Record camera": the button is there and enabled while the trace is shown. It records the reconstruction's camera instead, and replaces the existing record without warning (3c).
+4. The 300-character note limit is enforced by silently cutting the typed text, not by refusing it (4).
+5. Backups: "not carried by a project backup" is accurate. Not stated: in the same profile, restoring an older backup leaves the newer record in place, and in a clean profile nothing tells the person a view was left behind (5a, 5b).
+6. R-07's export claim holds, and holds more strictly than its own model-box check: every sample of the picture area matches.
+
+What I could not verify:
+- A project saved before this feature existed: mine are fresh projects with no record key, which is what such a project looks like in storage.
+- Fly and walk modes, and explode or level options in a record.
+- The Download local brief file contents.
+- More than one record per project (the note says one).
+- Production or native builds, and other widths.
+- Jev review is pending; no approval is claimed.
+
+Captures (opened): screens/r08-back-to-first-drawing-record-gone-desktop.png, r08-angle-bracket-note-tablet.png, r08-clean-profile-after-restore-desktop.png. I also opened the restored-model capture (it shows the bundled sample's source sheet with a title block) and the exported PNG (the sample's reconstruction). Neither is synthetic, so I did not commit them. The numbers above are from walk-31/r08-walk.json.
+
+## Re-walk 32: Codex's N-01 fixes for the re-walk 27 diagram findings (merged b6aeb821), independent check (headless Playwright only; own clone at b6aeb821, own dev server on port 8121, stopped afterwards; evidence only)
+
+Desktop 1280x800 and tablet 834x1112, a fresh headless Chromium context per scenario, real clicks, typing (character by character), pastes, a file upload and reloads. Read first: proof/growth/2026-10-26-n01-ambiguous-rename-followup/steps/N-01.md and proof/growth/2026-10-25-n01-edge-case-followup/steps/N-01.md (the folder named 2026-10-26-n01-diagram-edge-cases does not exist). Where: Estimate > Costs & pricing > Industry worksheets > electrical.
+
+My data is re-walk 27's, entered by hand, none of Codex's files:
+- Boards: MB-1 (8 ways) and SB-2 (6 ways) by a pasted boards CSV, plus a board DB-9 (4 ways) that has no listed circuit.
+- Listed circuits: KIT-1, LGT-2, PMP-3 and SPR-4, typed.
+- Loads and ways by a pasted CSV: KIT-1 6 kW way 1 L1, LGT-2 1.5 kW way 2 L2, PMP-3 3.2 kW SB-2 way 1 L3, and X-9 0.8 kW SB-2 way 5 L1. X-9 is in the schedules only.
+- A typed second way for LGT-2 (MB-1 way 3, L2).
+- Drawing DWG-1 with a typed mention of KIT-1, and dwg-mentions.csv uploaded.
+
+Scenarios:
+- S2 adds, for KIT-1, a protected circuit, a device, an earthed circuit, a required test, a test result, a voltage-drop run and a containment route "KIT-1, PMP-3, KIT-10".
+- S5 adds MTR-5, 9 kW, 3-phase, on SB-2 way 2 (way phase not stated).
+
+The harness is walk-32/n01-walk.mjs. Results are in walk-32/, one file per run: run1 (S1 to S4), run2 (S2, S4, S5), run3 (S5 load lines) and run4 (S1, S3 with the message hit test).
+
+| Check | Desktop | Tablet | Measured |
+|---|---|---|---|
+| 1. Rename LGT-2 to an existing id (PMP-3) | PARTIAL | PARTIAL | Refused. The message reads "Circuit id PMP-3 already exists. The previous id and linked records were kept.", the box goes back to LGT-2, and the registry, the 4 load rows and the 5 way rows are unchanged. After Calculate the totals are unchanged (11.5 and 11.5). Enter instead of leaving the box gives the same refusal. BUT when the rename is committed by leaving the box (Tab or a click elsewhere), the message is not seen: it sits at the top of the Circuit identity section, 340 px (desktop) and 499 px (tablet) above the field, under the sticky header. A hit test at its centre finds the header, not the message (screens/n01-refused-rename-message-hidden-desktop.png, n01-refused-rename-message-hidden-tablet.png). So the person sees the typed id snap back with no visible reason. With Enter the message was seen at both sizes. |
+| 2. Rename to an empty id, and to spaces only | PARTIAL | PARTIAL | Refused with "Circuit id cannot be empty. The previous id and linked records were kept."; nothing blanked, all linked ids unchanged. Same visibility problem as row 1. |
+| 3. A circuit on two ways: load drawn once; kW labels against the schedule | PASS | PASS | LGT-2 has one load node, "1.5 kW on MB-1 - LGT-2", and one way node, "Ways MB-1 2, MB-1 3 - LGT-2". The load labels sum to 11.5 kW (KIT-1 6, LGT-2 1.5, PMP-3 3.2, X-9 0.8; the listed circuits alone are 10.7). The diagram says "Diagram load total 11.5 kW; load schedule total 11.5 kW. Totals match." Each board is drawn once (MB-1, SB-2, DB-9: 3 board nodes, 24 nodes in all). |
+| 4. X-9 (schedules only) and DB-9 (no listed circuit) said in words | PASS | PASS | Notes: "1 schedule circuit is not in the circuit list: X-9. Each available load is drawn once; registry descriptions and source references are unavailable." and "Board DB-9 has no listed circuit; its board record is shown once without a circuit branch." X-9 is drawn as "Source not listed - X-9", "Circuit X-9 (unlisted) / Not in the circuit list" and "0.8 kW on SB-2 - X-9"; DB-9 as "Board DB-9" leading to "No listed circuit / Board record only". |
+| 5. A 37-character id (KITCHEN-RANGE-OVEN-CIRCUIT-LONG-ID-01) | PARTIAL | PARTIAL | Labels now end in "..." ("Source - KITCHEN-RANGE-OV...", "Way 1 on MB-1 - KITCHEN-R...", "Circuit KITCHEN-RANGE-OVE...", "6 kW on MB-1 - KITCHEN-RA..."), and every node's hover title has the full id. Re-walk 27's labels ran 84 to 157 px past their boxes; now the label's right edge passes its box by 12 px (way), 6 px (circuit) and 2 px (source), and the load label fits. The ordinary label "Ways MB-1 2, MB-1 3 - LGT-2" also passes its box by 5 px (screens/n01-long-id-and-scroll-note-tablet.png). After a reload the long id is still in the registry, loads and ways, and the diagram is the same 24 nodes. |
+| 6. Width | PASS | PASS | The diagram is 1100 px wide in a scroller of 494 px (desktop) and 724 px (tablet), with "Scroll sideways inside this diagram to see every node." above it at both sizes. No page-wide sideways overflow (0 px). The summary notes are SVG text inside the scroller, so at 834 px the X-9 note is cut at the scroller's edge rather than ending in "..." (its hover title has the full text). |
+| 7. Two registry rows with the same id | PARTIAL | PARTIAL | The page does not let you make one: a new row typed KIT-1 is refused ("Circuit id KIT-1 already exists...") and the row goes back to empty, but the message is 1,111 px (desktop) and 1,747 px (tablet) above the field, out of the window. To test old data I edited the saved worksheet JSON so that rows 2 and 3 are both PMP-3 (as an older build could leave it) and reloaded. It loads without error. The check says "Circuit PMP-3 is listed more than once. Only the first entry is used.", the diagram says "Duplicate circuit registry records were not drawn twice: PMP-3.", and LGT-2's records show as unlisted. Renaming either row is refused: "Circuit id PMP-3 appears more than once, so it cannot be renamed without ambiguity." That is correct, but the message does not say what to do (remove one of the rows), and it was not seen at either size (above the field or under the header). |
+| 7b. Case-only difference (rename LGT-2 to pmp-3 while PMP-3 exists) | note | note | Accepted with no message. pmp-3 takes LGT-2's load and both ways, and the diagram draws pmp-3 and PMP-3 as two separate circuits. Nothing flags two ids that differ only in letter case. |
+| 8a. Rename an id used everywhere (KIT-1 to OVEN-7) | PASS | PASS | The load, the way, the protected circuit, the device's "Protects circuit", the earthed circuit, the required test, the test result, the voltage-drop run and the typed mention all became OVEN-7. The route "KIT-1, PMP-3, KIT-10" became "OVEN-7, PMP-3, KIT-10", so KIT-10 is untouched. The mention imported from dwg-mentions.csv keeps KIT-1, as the page says it will. Calculate was then refused only because my voltage-drop run had no voltage: "Voltage drop run 1 nominal voltage: enter the value." That run is the second Run box on screen (legend "Run 2"; Run 1 is the empty default row, which S1 calculates with), so the number in the message does not match the legend. I did not check this further. |
+| 8b. A 3-phase circuit drawn | PASS, with a note | PASS, with a note | MTR-5 is drawn as one branch: way "Way 2 on SB-2 - MTR-5 / Phase not stated ...", load "9 kW on SB-2 - MTR-5 / Phase 3-phase; Imported f...". Totals 20.5 and 20.5 match (screens/n01-three-phase-load-column-tablet.png). It is not drawn across three phases, and nothing on the diagram mentions a 3-phase circuit sitting on one way with no stated phase. |
+| 9. Typing the new id character by character | PASS | PASS | LGT-2 to KIT-10, one key at a time, read after each key: K, KI, KIT, KIT- and KIT-1 (an existing id) left the 4 load rows and 5 way rows unchanged; only the box showed the draft. On leaving the box KIT-10 was taken, and KIT-1's records were untouched. Typing "PMP-" (the way to PMP-3) also changed nothing until the box was left. Nothing is renamed mid-typing. |
+| 10. Rename onto an id that exists only in the schedules (LGT-2 to X-9) | FAIL | FAIL | Accepted with no message, although X-9 already has its own load (0.8 kW on SB-2) and way (SB-2 way 5). LGT-2's load and two ways are merged into X-9: one node "2.3 kW on MB-1, SB-2 - X-9", "Circuit X-9 has 3 way records", "Circuit X-9 has 2 load schedule records; their values are summed once in its single load node", and the check says "Circuit X-9 is listed more than once" (screens/n01-renamed-onto-schedule-only-X-9-tablet.png). Totals still match (11.5), so nothing looks wrong at a glance. Renaming back to LGT-2 does not undo it: all X-9 records become LGT-2, including the original X-9 load and way ("2.3 kW on MB-1, SB-2 - LGT-2"), and X-9 is gone. The duplicate check looks only at the circuit list, not at ids already used in the load and way schedules. |
+| Browser errors | none | none | No page or console errors and no dialogs in any scenario. |
+
+Still wrong:
+1. A refused rename is effectively silent on screen when the box is left with Tab or a click: the message is above the field, under the sticky header or out of the window (7 of 7 such refusals at both sizes). Only Enter showed it.
+2. Renaming onto an id that already exists in the load or way schedule (but not in the circuit list) merges two circuits on different boards without a word, and renaming back cannot separate them (row 10).
+3. Long labels still pass their boxes by up to 12 px, and an ordinary two-way label by 5 px.
+4. The ambiguity refusal does not say how to get out of it (remove one of the duplicate rows).
+5. Ids that differ only in letter case are accepted as different circuits without a note.
+6. A 3-phase circuit on one way with no way phase is drawn without comment (the same point as re-walk 28).
+
+Fixed since re-walk 27, as claimed:
+- duplicate, empty and spaces-only renames are refused and nothing changes;
+- each load is drawn once and each board once;
+- the diagram and schedule totals are compared in words;
+- unlisted circuits and boards without a listed circuit are named;
+- long ids are cut with "..." and keep the full id in the title;
+- the sideways-scroll note is shown;
+- every linked record follows a rename;
+- the source boxes are explained ("Source nodes show each circuit source reference").
+
+What I could not verify:
+- A duplicate registry made by a real older build: mine was made by editing the saved JSON.
+- The Export diagram SVG file.
+- Renames reaching rows imported through the containment and test-result CSV boxes (mine were typed).
+- A screen reader announcing the refusal (the message has role status and aria-live polite).
+- More than 6 circuits, other widths, and qualified electrical review.
+- Jev review is pending; no approval is claimed.
+
+Captures (opened): screens/n01-refused-rename-message-hidden-desktop.png, n01-refused-rename-message-hidden-tablet.png, n01-long-id-and-scroll-note-tablet.png, n01-three-phase-load-column-tablet.png, n01-renamed-onto-schedule-only-X-9-tablet.png. The other captures from these runs are not committed.
+
+## Re-walk 33: Codex t2 N-01 round 3, register edges (code at 53f10c61 on feature/electrical-n01-register-edges, fetched read-only from xray-engine-codex-t2 and served from my own clone on port 8121, stopped afterwards; headless Playwright only; evidence only)
+
+Desktop 1280x800 and tablet 834x1112, a fresh headless Chromium context per scenario, real clicks, typing one key at a time, pastes, an upload and reloads. Read first: proof/growth/2026-10-26-n01-register-edges/steps/N-01.md at 53f10c61 and the change to electricalCircuitRename.ts. 53f10c61 is the H1 commit; the branch tip 477bf232 adds only pinned evidence, and the source is identical at both.
+
+My data, as in re-walks 27 and 32, plus three ids that each live in only one kind of record:
+- Boards MB-1, SB-2 and DB-9.
+- Listed circuits KIT-1, LGT-2, PMP-3 and SPR-4.
+- Loads and ways by CSV, including the schedule-only X-9.
+- A typed second way for LGT-2.
+- DWG-1 with a typed mention of KIT-1, and a typed mention of MEN-8 (found nowhere else).
+- dwg-mentions.csv with KIT-1 and IMP-9 (found nowhere else).
+- Containment route R-01 "KIT-1, KIT-10" with a 12 m segment (KIT-10 found nowhere else).
+
+The harness is walk-33/n01-round3.mjs, which takes the base URL and the scenarios as arguments. R5, the adoption case, runs alone with "node n01-round3.mjs <url> <out> 5". Results:
+- walk-33/n01-round3-run1-R1-R5.json
+- walk-33/n01-round3-run2-R2-second-click.json
+- walk-33/n01-round3-run3-R6-saved-case-duplicate.json
+
+| Check | Desktop | Tablet | Measured |
+|---|---|---|---|
+| 1. Rename LGT-2 onto any existing id, refused beside the field | PASS | PASS | Refused, by typing and then leaving the box: listed PMP-3, schedule-only X-9, x-9 (other case of the schedule-only id), pmp-3 (other case of the listed id), typed-mention-only MEN-8, containment-only KIT-10, empty, and spaces only. The message is a role=alert paragraph 6 px under the field, the field is marked aria-invalid and points to it, and a hit test at the message's centre finds the message itself: seen without scrolling, at both sizes (screens/r3-refusal-beside-field-tablet.png). Example wording: "Circuit id X-9 already appears in another record (circuit ids are compared without case). Remove or rename one of the rows before saving." |
+| 1b. Id found only in a CSV-imported mention (IMP-9) | note | note | Accepted, by design (imported mentions are left out of the guard, so an external id can be adopted). Renaming back to LGT-2 worked. |
+| 2. A refused rename leaves everything unchanged; retyping the old id works | PASS | PASS | After each of the 8 refusals, the registry, the 4 load rows, the 5 way rows, the 4 mentions and the route text equal the starting state, and the box shows LGT-2 again. Retyping LGT-2 afterwards gives no message and no change. After all of them, Calculate gives the same totals (11.5 and 11.5) and the same 5 diagram notes as before. |
+| 3. Case-only duplicates | PASS | PASS | pmp-3 is refused while PMP-3 is listed, and x-9 while X-9 is in the schedule. In a worksheet saved with rows pmp-3 and PMP-3 (made by editing the saved JSON), renaming PMP-3 is refused beside the field: "Circuit id PMP-3 appears more than once in the circuit list (ids ignore case), so it cannot be renamed without ambiguity. Remove or rename one of the rows first." It now says what to do. Not possible: changing the case of a circuit's own id (LGT-2 to lgt-2). It silently goes back to LGT-2 with no message. |
+| 4. Long ids and descriptions stay inside each SVG node | PASS, with a note | PASS, with a note | Tested with KIT-1 renamed to KITCHEN-RANGE-OVEN-CIRCUIT-LONG-ID-01 with an 84-character description, and SUB-MAIN-FEED-TO-WORKSHOP-OUTBUILDING-07 with long text. All 56 text lines in the diagram carry a clip path whose rectangle lies inside the node, so nothing is drawn outside a box. Page overflow is 0. But the clip now cuts the end of the label, including the "..." that marked the cut: "Source - KITCHEN-RANGE-OV", "Way 1 on MB-1 - KITCHEN-", "Way not assigned - SUB-M". The ordinary two-way label "Ways MB-1 2, MB-1 3 - LGT-2" now reads "Ways MB-1 2, MB-1 3 - LGT", which looks like a circuit called LGT (screens/r3-long-labels-clipped-tablet.png). Five labels are affected, by 2 to 12 px. The full ids are still in each node's hover title. |
+| 5. The voltage-drop error matches the visible label | FAIL | FAIL | With the default Run 1 left blank and Run 2 (legend "Run 2") given only a circuit, Calculate says "Run 1 nominal voltage: enter the value." Blank runs are dropped before the runs are numbered, so the number counts filled runs, not the boxes on screen. The wording changed ("Run" instead of "Voltage drop run") but not the number. |
+| 6. Calculate with a refused rename pending | PARTIAL | PARTIAL | With PMP-3 typed into LGT-2's box, clicking Calculate first leaves the box: the refusal appears beside the field and is seen, the box goes back to LGT-2, and nothing is calculated. Clicking Calculate again while the refusal is still shown does nothing: no result, no message near the button, and the page does not move back to the message (both are out of view from the button). Calculate works again only after the field is focused and left (screens/r3-second-calculate-click-no-result-desktop.png). Pressing Enter in the box with PMP-3 typed: refused beside the field, the rename is not made, and the earlier result stays as it was. |
+| Known defect (confirming, not hunted): a new blank row cannot take an id from the load schedule | confirmed | confirmed | The diagram notice says "1 schedule circuit is not in the circuit list: X-9. ..." But Add listed circuit followed by typing X-9 is refused ("Circuit id X-9 already appears in another record ... Remove or rename one of the rows before saving."), and the new row is left empty (screens/r3-new-row-cannot-adopt-X-9-desktop.png). The same happens to a row that already has records: in the saved case-duplicate worksheet, renaming the pmp-3 row back to LGT-2 (the id its own load and ways carry) is refused as "already appears in another record". |
+| Regression from re-walk 32 | PASS | PASS | LGT-2's load drawn once; totals 11.5 and 11.5 "Totals match"; X-9 and DB-9 named in words. |
+| Browser errors | none | none | No page or console errors and no dialogs. |
+
+Codex Self-walk claims I could not reproduce:
+1. "The Run 2 error matches the visible field label": not when Run 1 is blank (row 5). I did not try a filled Run 1.
+2. "Long diagram text stays inside each SVG node": true, but it does so by clipping, which also cuts off the "..." and, on an ordinary label, the end of the circuit id (row 4).
+
+Reproduced:
+- duplicate refusals visible beside the edited field, including the saved-JSON duplicate;
+- no horizontal page overflow at either size.
+
+Still wrong or open:
+1. The adoption dead end (known, with Codex).
+2. Run numbering in the voltage-drop errors.
+3. Clipped labels lose their "..." and the end of short ids.
+4. A second Calculate click while a refusal is showing is a silent no-op.
+5. A circuit's own id cannot be re-cased, and nothing says so.
+
+What I could not verify:
+- The adoption flow on a fixed branch (none yet).
+- A duplicate made by a real old build: mine was made by editing the saved JSON.
+- The Export diagram SVG.
+- A screen reader announcing the alert.
+- Other widths and qualified electrical review.
+- Jev review is pending; no approval is claimed.
+
+Captures (opened): screens/r3-refusal-beside-field-tablet.png, r3-long-labels-clipped-tablet.png, r3-second-calculate-click-no-result-desktop.png, r3-new-row-cannot-adopt-X-9-desktop.png. The other captures from these runs are not committed.
+
+## Re-walk 34: chat 89's batch on integration 0fc35230 (merged 7d04c53d), independent check: R-08 records per drawing, R-01 canvas follow-ups, Takeoff and Estimate notices, collapsed bars (headless Playwright only; own clone, own dev server on port 8121, stopped afterwards; evidence only)
+
+Desktop 1280x800 and tablet 834x1112, a fresh headless Chromium context per scenario, real clicks, keys, wheel, uploads and reloads. There are no steps notes in the batch folders, so the claims are taken from the commit messages:
+- b16f6efa: Takeoff notice;
+- bbc990fc: Estimate;
+- adca04fd: collapsed bars;
+- a50776eb and 0af40d69: R-01 follow-ups;
+- 9a85603b and bafc597c: R-08;
+- dcdf0b79: key hint in Fly and Walk.
+
+My data:
+- the bundled Ruffles sample, for the R-08 record only (no picture of it is committed);
+- the synthetic printed-scale plan, as drawing B and for Takeoff;
+- the Design demonstration;
+- my own price sheet, walk-34/my-price-sheet.csv (three items: 14.75, 9.80 and 61.20 per ea).
+
+The harness is walk-34/batch.mjs; the result is walk-34/batch-run.json.
+
+| Check | Desktop | Tablet | Measured |
+|---|---|---|---|
+| (a1) Recorded view kept per drawing and project | PASS | PASS | Recorded on source.pdf with the note "View A, north corner". Then: opened drawing B (no record shown for it, as expected), went back to source.pdf, started a new project (no record shown there), and reopened project 1 from Project library. One record key stayed in storage the whole time and the record was on the Render page each time it should be. Restore put the camera back exactly as the page records it (desktop 24.75, 49.76, -12.17; tablet 39.90, 45.20, -8.98, equal to 2 decimals), and both restores gave the identical camera (difference 0). |
+| (a2) Record camera off, with a reason | PASS | PASS | With nothing open, with only the plan trace open, and with Ruffles shown as "Current drawing - automatic 3D trace", Record camera is off and the page says: "No model that can record a camera is open in Model. Only the Prepared reconstruction can (the automatic plan trace and the source-linked components cannot record a camera). Open Existing building visualisation > Prepared reconstruction, adjust the view, then come back to record it." In a brand-new project the reason is only in the button's hover title ("Open this source in Model first"), not on the page. Note: for any drawing other than the bundled sample, that advice can never be followed (only a prepared reconstruction can record). |
+| (a3) Note counter and over-length note | PASS, with a note | PASS, with a note | The counter shows n / 300. 300 characters: recorded and stored whole. 301, 400 typed and 400 pasted: the field keeps all of it, the counter shows 301 / 300 or 400 / 300, Record is off, and the page says "The note is 1 characters over the 300 limit. Shorten it: nothing is cut for you." (100 characters for the 400 cases). Wording: "1 characters". Emoji are counted as two each: 150 house emoji show 300 / 300, and "a" plus 150 emoji (151 symbols) is refused as "1 characters over". |
+| (a4) Old records | PARTIAL | PARTIAL | A record moved by me under the earlier per-project key (xray:model-view-record:v1:project) is read after a reload, shown with its note, Restore works, and it is moved to the new per-drawing key. A damaged old record (cut-off JSON under the old key) shows only "Camera brief: Not recorded". Nothing says a saved view could not be read, and the damaged entry stays in storage. |
+| (b1) Canvas role, name and focus | PASS | PASS | Plan trace, Design and Authored canvases all have role application, a name and tabindex 0. Tab reaches them in 37, 61/60 and 34 presses. A click on the canvas gives it focus. (On the tablet Design view, one click point landed on the lifecycle legend over the canvas, which is not the canvas.) |
+| (b2) Key hint on focus, hidden in Fly and Walk | PASS | PASS | On focus the line "Arrows pan - Shift + arrows orbit - + and - zoom - Home fits" appears over the canvas, and it hides when focus moves on. In Design and Authored, after choosing Fly or Walk-through and focusing the canvas, the hint stays hidden; the viewer's own strip ("WASD move - mouse look ...") shows in Fly. Back in Orbit the hint shows again on focus. |
+| (b3) Fit brings the canvas into view | PASS | PASS | From the top of the page, the share of the model on screen before and after Fit was: desktop plan trace 83 to 100%, Design 46 to 92%, Authored 49 to 83% (the view toolbars sit over part of it); tablet plan trace 100 to 100%, Design 17 to 75%, Authored 85 to 91%. In re-walk 30 Design on tablet stayed at 8% after Fit. |
+| (b4) Design zoom limits | PARTIAL | PARTIAL | Far limit: after 40 wheel steps out, the model is still on the canvas (about 1,000 model pixels, all visible), where before it was lost. Near limit: after 40 steps in, the camera ends inside the building, and the 3D view shows only a wall and floor face with no model outline (screens/b34-design-far-in-camera-inside-desktop.png). Fit brings it back. |
+| (c1) Takeoff notice links | PASS, with a note | PASS, with a note | The notice "Set the scale to start measuring ..." now has Apply printed scale and Review drawing register. Apply printed scale scrolls to the "Use the scale printed on this PDF" card and puts the cursor in its "Scale 1:" field, on screen. It does not apply anything: the field is empty, although the sheet prints SCALE 1:100 (screens/b34-takeoff-apply-printed-scale-desktop.png). Review drawing register opens the Project dialog with its "Source drawing register" heading on screen. |
+| (c2) Greyed tools and shortcuts | PASS | PASS | While the scale is unset, the measuring tools bar's hover title says "Set the scale first: Run, Area and the other measuring tools need a locked scale for this sheet." Pressing L, A, C and K picks no tool. The reason is in a hover title only, not on the page. |
+| (c3) Estimate: priced lines first, summary strip | PASS | PASS | With my three lines (2 x 14.75, 3 x 9.80 and 4 x 61.20), the strip "3 priced lines - AUD 303.70 - tax excluded - Go to sections" sits directly above the first line (434-466 px desktop, 422-454 tablet). My hand sum is 29.50 + 29.40 + 244.80 = 303.70. "Reviewed rate applied to the priced worksheet." is below the last line. After a reload the first line is at the same height (466 and 454 px). Go to sections brings the "Go to: Draft quote, Preliminaries, ..." row to 179 px from the top (screens/b34-estimate-summary-strip-tablet.png). |
+| (c4) Collapsed bars name their contents | PASS | PASS | "Design header - Load demonstration, Backup, Restore", "Drawing tools - Select, Wall, Door, ...", "Measurement tools - Run, Area, Gate, Marker, ...". At 834 px the Drawing tools list ends in "..." ("... Grid, U..."), with the full list as the expand button's description (screens/b34-collapsed-bars-tablet.png). |
+| Browser errors | none | none | No page or console errors and no dialogs. |
+
+Seen on the way (not part of this batch): on Takeoff > Measure, the synthetic printed-scale plan, a vector PDF whose walls are filled shapes, is described as "This sheet has no vector lines to snap to (it may be a scan). Snapping uses your own points only."
+
+Still wrong or open:
+1. A damaged old record is ignored without a word and left in storage (a4).
+2. The Design near zoom limit still lets the camera into the building (b4).
+3. Apply printed scale in the notice only moves the cursor to the field; it does not read the printed 1:100 (c1).
+4. Reasons for greyed Record camera (new project) and greyed tools are hover titles only.
+5. The note counter counts emoji as two, and says "1 characters".
+
+What I could not verify:
+- A record written by a real older build (I moved a current record to the old key).
+- Walk-through's own strip (Walk needs its start step; I checked only that the orbit hint is hidden).
+- Touch.
+- Other widths, and production or native builds.
+- Jev review is pending; no approval is claimed.
+
+Captures (opened): screens/b34-design-far-in-camera-inside-desktop.png, b34-takeoff-apply-printed-scale-desktop.png, b34-estimate-summary-strip-tablet.png, b34-collapsed-bars-tablet.png. The other captures from these runs are not committed (several show the bundled sample).
+
+## Re-walk 35: walk-33 re-run against Codex t2's fix tip cb3171a0 (feature/electrical-n01-register-edges, "adopt schedule ids and retain visible validation"), headless Playwright only; fetched read-only and served from my own clone on port 8121, stopped afterwards; evidence only
+
+Desktop 1280x800 and tablet 834x1112, the same data and steps as re-walk 33 (all six scenarios, including R5 adoption), plus measures for what the fix claims (review/REVIEW-adoption.md at f9968a2b):
+- what follows a blank-row adoption;
+- the "Not calculated" status near the button;
+- the previous-result notice;
+- the visible label text after shortening.
+
+The harness is walk-35/n01-round3-fixtip.mjs. Results: walk-35/n01-fixtip-run1-R1-R6.json and walk-35/n01-fixtip-run2-R5-adoption.json (R5 again, with the adopted row given a source reference, which Calculate requires).
+
+| Re-walk 33 item | Desktop | Tablet | Measured on cb3171a0 |
+|---|---|---|---|
+| Renames onto existing ids refused beside the field, records and totals unchanged | PASS | PASS | Same as re-walk 33 for all 8 refusals: 6 px under the field, seen, records unchanged, and retyping LGT-2 works. When a calculated result is on screen, the message now begins "The previous result is still shown; the rename was refused." |
+| Re-casing a circuit's own id (LGT-2 to lgt-2) | PASS | PASS | Now accepted, and the loads follow (registry and loads read lgt-2). It no longer silently reverts. |
+| Second Calculate click with a refusal showing | PASS | PASS | Shows "Not calculated: Circuit id PMP-3 already exists in the circuit list (circuit ids are compared without case). Remove or rename one of the rows before saving." as a status 12 px under the button. It is seen and focused (screens/w35-not-calculated-near-button-desktop.png). After the field is focused and left, Calculate works. |
+| Enter with a duplicate typed, earlier result on screen | PASS | PASS | Refused beside the field with "The previous result is still shown; the rename was refused. ...". The earlier result stays, and the page says so. |
+| Voltage-drop run number | PASS | PASS | With Run 1 blank and Run 2 incomplete: "Run 2 nominal voltage: enter the value." |
+| SVG labels | PARTIAL | PARTIAL | Nothing is clipped any more: 56 text lines, none longer than its box even before the clip, with the "..." drawn and short ids kept whole ("Ways M... - LGT-2", "Source - LGT-2"). But labels that used to fit are now shortened too, losing information that has room (screens/w35-labels-shortened-tablet.png). Examples, re-walk 32's wording on the left: "Way 1 on SB-2 - PMP-3" is now "Way 1 ... - PMP-3"; "Way not assigned - SPR-4" is now "Way no... - SPR-4"; "Way 5 on SB-2 - X-9" is now "Way 5 on... - X-9"; "Ways MB-1 2, MB-1 3 - LGT-2" is now "Ways M... - LGT-2"; "Source not listed - X-9" is now "Source not... - X-9". The board and way numbers are now only in the hover title. |
+| R5 adoption: a new blank row takes an id from the load schedule | PASS | PASS | Add listed circuit, then type X-9: accepted with no message, and X-9's load and way rows are unchanged. With a board, description and source reference filled in, Calculate gives totals 11.5 and 11.5 "Totals match". The note "1 schedule circuit is not in the circuit list: X-9" is gone, and X-9 is drawn as a listed circuit ("Circuit X-9 / Garden lights", "Source - X-9 / my register line 5"). Renaming the adopted row to GDN-9 then carries X-9's load and way with it. Blank rows can also adopt MEN-8 (typed mention only) and KIT-10 (containment route only). A blank row typed PMP-3 (already listed) is still refused, beside the field. |
+| R6 saved case-duplicate recovery | PASS | PASS | In a worksheet saved with rows pmp-3 and PMP-3 (JSON edit), the pmp-3 row can be renamed back to LGT-2, the id its own MB-1 load and ways carry, with no message. PMP-3 is then unique and renames normally (to PMP-9). |
+| Imported-mention-only id (IMP-9) | note | note | Still accepted, by design. |
+| Browser errors | none | none | No page or console errors. |
+
+What is still wrong: label shortening now drops board names and way numbers from labels that fitted before. Otherwise every re-walk 33 finding is fixed on cb3171a0.
+
+What I could not verify:
+- A duplicate written by a real older build (JSON edit as before).
+- The SVG export.
+- A screen reader.
+- Other widths, and qualified review.
+- Jev review is pending; no approval is claimed.
+
+Captures (opened): screens/w35-not-calculated-near-button-desktop.png, w35-labels-shortened-tablet.png.
+
+## Re-walk 36: R-02 walk and fly (ticked verified by chat 89) and R-14(b) Design PNG, independent check on integration 33a8f43c (headless Playwright only; own clone and dev server on port 8121, stopped afterwards; evidence only)
+
+Desktop 1280x800 and tablet 834x1112, a fresh headless Chromium context per scenario, real clicks, held keys, drags and downloads. The controller's telemetry on the canvas (data-navigation, data-walk-feet, data-navigation-blocked, data-walk-door-open) is read, never set. Read first: proof/growth/2026-10-25-r02-fly-walk/steps/R-02.md and its harness (used for the screens only).
+
+My fixture, built in the page:
+- the demonstration design renamed "Checker walk 36 house";
+- a Level 1 added with the Level button, then its FFL changed from the default 3000 to 3200 mm in "Level FFL mm";
+- a Level 1 slab of my own outline (x 2 to 7 m, z 1 to 4 m), drawn with the Slab tool and Finish boundary.
+
+My own starts and approaches:
+- outside the slab, east of the building on desktop and south of it on tablet;
+- inside the west wall;
+- the north window from x 2.5 m;
+- the internal door D02 from both sides, the workshop side being the side the R-02 note did not walk.
+
+Harnesses walk-36/r02-walk.mjs and walk-36/door-probe.mjs; results walk-36/r02-walk-run.json and walk-36/door-probe-run.json.
+
+| Check | Desktop | Tablet | Measured |
+|---|---|---|---|
+| (1) Second level: Level button, FFL, Slab tool | PASS | PASS | The level control reads "Level 1 - FFL 3.000" when added and "Level 1 - FFL 3.200" after my change. With only Level 1 in the 3D view the picker offers one floor, "1. Level 1 Elevation 3.20 m", and says "Ground is not in the 3D view. Turn on All levels in 3D to walk it." (screens/w36-picker-level-1-only-tablet.png). Walking Level 1 at (4.5, 2.5) puts the feet at y 3.200. Walking north, the feet stop on the slab at z 1.27 (edge at z 1.0), still at 3.200, blocked for 8 identical samples. |
+| (1b) All levels in 3D | PASS, with a note | PASS, with a note | The picker offers both floors, "1. Ground Elevation 0.00 m" and "2. Level 1 Elevation 3.20 m". With the roof hidden, Ground walks at y 0.000 and Level 1 at y 3.200, each on its own floor. With the roof shown (as the page comes), a Level 1 start on the slab is refused with "This walking start has no clear, supported landing. Choose another start.". That is the limit the note states (the Ground roof passes through Level 1), but the sentence does not say the roof is the cause or that hiding it would help. |
+| (2) Refused starts are on screen, not under the legend | PASS | PASS | Outside the slab (desktop x 9.7 m east; tablet x 7.5, z 6.35 south) and inside the west wall: "This walking start has no clear, supported landing. Choose another start.", the view stays in orbit, overlap with the lifecycle legend 0 px2. Desktop: at the top of the 3D view (y 302). Tablet: at the top of the 3D view, which sits under the plan, at y 1014-1043, just above the Live assistant bar (screens/w36-refusal-outside-slab-desktop.png, w36-refusal-outside-slab-tablet.png). |
+| (3) Window blocks; closed door blocks; E opens; walk through | PASS | PASS | North window: from z 1.99, W stops the feet at z 0.348 (wall on z 0), 8 identical blocked samples. Door D02 from the studio side (walking east): blocked at x 5.71, prompt "Open door ... Approach and press E", E opens it, and the feet reach x 8.70. Door D02 from the workshop side (walking west, which the note had not walked): blocked at x 6.29 with the prompt "Step back to open the door.". E does nothing against the door. After stepping back about 0.8 m (to x 7.1) the prompt changes to "Approach and press E", E opens it, and the feet reach x 2.43 in the studio. Stepping back further, 1.25 m in one hold, removes the prompt altogether, so a person who backs off too far is left with no prompt. |
+| (4) The walk strip names the floor; the elevation line is legible | PASS | PASS | "Walking on Level 1 - floor at 3.200 m" and "Walking on Ground - floor at 0.000 m". The selected floor's "Elevation 3.20 m" reads at a contrast of 5.18 to 1 on its button. |
+| (5) Visualise: Authored design flies and walks; Ruffles flies, walk refused | PASS | PASS | Authored design: Fly starts and W moves the camera; Escape returns to orbit; the picker lists "1. Ground Elevation 0.00 m"; Start walking puts the feet at y 0; W walks (feet moved about 1.4 m). Ruffles: Fly starts and moves. The walk picker says "This model has no supported floor elevations for walking. Use orbit navigation to inspect it.", Start walking here is off, and the view stays in orbit. |
+| (6) R-14(b) Design 3D PNG | PASS, with a note | PASS, with a note | Download design PNG gives "Checker-walk-36-house-3d-view.png": 472x462 on desktop (canvas 472x400 plus a 62 px footer) and 583x381 on tablet (canvas 583x319). Footer: "Checker walk 36 house / drawing revision A", "Ground (FFL 0.000 m) / 5 walls, 3 openings / roof shown", "Authored design / inferred geometry / not for construction or verified quantities" (screens/w36-design-png-ground-desktop.png). The picture matches the live canvas: 24 sampled colours in both at opening, 31 after Fit. Note: after leaving a walk with Escape, the 3D view is left at the walk position and shows one flat colour until Fit. A PNG taken then is a blank sky and ground with a correct footer (screens/w36-design-png-after-walk-blank-desktop.png), and nothing warns that the picture is empty. |
+| (7) Orbit key hint not behind the fly and walk strip | PASS | PASS | In Fly and Walk, in Design and in Visualise, with the canvas focused, the orbit key hint is hidden. The viewer's own strip shows ("WASD move - mouse look - ..."). |
+| Browser errors | none | none | No page or console errors in the final runs. In one desktop debug run Ruffles logged "Failed to load resource: net::ERR_NO_BUFFER_SPACE" once, which did not recur. |
+
+Claims in R-02.md I could not reproduce: none. Every check I ran on my own fixture matched. I add the workshop-side door, which the note lists as not walked: it works, but only after stepping back about 0.8 m as the prompt says.
+
+Should R-02 stay verified? Yes. Movement, collision and floor level match the visible controls on my own two-level fixture at both sizes, and the refusals and limits are stated in words. Still worth fixing, none of which makes the acceptance untrue:
+1. The roof-shown Level 1 refusal does not name the roof.
+2. Backing off too far from a door that swings toward you removes the prompt.
+3. The 3D view after leaving a walk is blank until Fit, so a PNG taken then is blank without warning.
+
+What I did not re-verify:
+- A and D strafing and drag-look direction (the R-02 harness's own checks; my walks used W, S and E).
+- Stairs between levels (none built; the note says so).
+- Touch, and pointer lock (not available headless).
+- Other widths, and production or native builds.
+- Jev review is pending; no approval is claimed.
+
+Captures (opened): screens/w36-picker-level-1-only-tablet.png, w36-refusal-outside-slab-desktop.png, w36-refusal-outside-slab-tablet.png, w36-design-png-ground-desktop.png, w36-design-png-after-walk-blank-desktop.png.
+
+## Walk 37: a fresh owner with only a PDF plan (integration 090ca0b4; headless Playwright only; own clone and dev server on port 8121, stopped afterwards; evidence only)
+
+The task: a builder who has never seen the app and has only a PDF plan must:
+- (a) get the plan in;
+- (b) see it in 3D;
+- (c) get wall quantities and a price;
+- (d) save and come back the next day;
+- (e) get something to give a client.
+
+Plan: Synthetic-Printed-Scale-Plan.pdf, with Plan-Style-A-Solid-Fill.pdf opened as a second plan at the end. Fresh browser profile, nothing fixed or defended.
+
+How it was walked:
+- **Desktop 1280x800, first time.** walk-37/driver.mjs keeps one headless page open, and each next action was chosen only from what the previous screen showed (visible controls, headings, messages and a capture), never from the source. Record: walk-37/journey-desktop.json, 32 actions.
+- **Tablet 834x1112, a replay.** The same route was replayed in a fresh profile (walk-37/replay.mjs), knowing the way, to measure layout and steps. Record: walk-37/replay-tablet.json (desktop replay for comparison: walk-37/replay-desktop.json).
+- **"How long I looked".** I am an automated walker, so this is reported as screens read before finding the control, not seconds.
+- **The next day.** A reload, then a new browser context given only the stored data of the first.
+
+| Goal | Clicks (desktop, first time) | Screens read | Expected | What happened |
+|---|---|---|---|---|
+| (a) Plan in | 1, plus choosing the file | 1 | A big "Open drawing" | Exactly that; the plan shows at once. Then the guide card is gone and nothing says what to do next. |
+| (b) 3D | 1 (Visualise) | 1 | A 3D view somewhere | Visualise opens on "Existing building visualisation" with a 3D model ("8 wall runs, 3 openings, 1:100 verified calibration"). The guide never mentions 3D; I guessed Visualise. The first line under the toolbar is a failure message (see S1). |
+| (c1) Wall quantities | 10 clicks, 2 clicks on the plan and 1 typed field, for ONE wall of eight | 6 | The 8 walls in the 3D model listed with lengths | Two dead ends (Quantities & components; Project material takeoff), then setting the scale a second time, then tracing one wall by hand (Measure a run, two clicks, Finish trace), creating an item "Walls" and assigning the run: "Walls 22.13 m". The other 7 walls would each need about 4 more actions. |
+| (c2) A price | 13 clicks and 7 typed fields, plus a price CSV I had to write outside the app | 6 | Type a rate per metre | Blocked without a supplier price sheet (B1). With my own one-line CSV: import, save, Use rate, retype 22.13 (L2), Add line gives "1 priced line, AUD 1881.05, tax excluded", matching 22.13 x 85.00. |
+| (d) Save, come back next day | 0 to save (automatic); 2 to give the job a name (Project, Rename project) | 2 | A Save button | No Save button; the only sign is "Project record saved on this device". After a reload, and in a new browser context with the same storage, "Smith job", its plan, "Walls 22.13 m" and the AUD 1881.05 line all came back. It reopened on Drawings, not where I left off. |
+| (e) Something for the client | 4 clicks and 5 typed fields for a draft PDF; 3 more clicks and 3 fields to issue it | 3 | "Make a quote" | Go to sections, then Draft quote, then open the closed "Prepare a draft quote PDF". The draft PDF (1 page A4) says "For review - not sent to the customer". After Review quote for issue, Approved by, Revision label, Exclusions and Mark quote as issued, "Download issued quote PDF" gives an issued quote (see S4). |
+
+In all, about 40 clicks and 20 typed fields, plus one CSV made outside the app, to get one traced wall of eight priced and quoted.
+
+Ranked confusions (the first-time desktop run; the tablet replay showed the same points):
+
+Blocked (could not continue):
+- **B1. No price without a supplier price sheet file.** The Priced worksheet says "No priced lines yet. Open a price book in the library and choose Use rate." Settings > Price sheets has a "Reference price sheet", but it says "These reference rates are not automatically applied to takeoff quantities or quotes". I found nowhere to type a rate for a line. The first-screen guide also says "import a supplier price sheet", which a builder holding only a PDF may not have. I continued only by writing a CSV myself (screens/w37-blocked-price-needs-supplier-sheet-desktop.png, w37-blocked-reference-rates-not-applied-desktop.png).
+
+Lost (found only by trying everything):
+- **L1. Wall quantities exist but are not offered.** The 3D model already reads "8 wall runs" and knows each length: they appear only inside the "Model part for Run 01" dropdown, from 2822 mm to 16933 mm, about 82.2 m in all. No screen offers them as quantities. Takeoff > Quantities & components opens on "Open bolt-count trial", Unresolved RFIs and Connection and Fastener filters (screens/w37-lost-quantities-components-desktop.png). Project material takeoff says "Register the active drawing in Source documents to start entering materials" and lists a public "Thornton Fire Station 8 - 1,260 pages". The only way I found was to trace each wall by hand and assign it to an item.
+- **L2. The traced quantity does not reach the price.** Use rate opens an empty "Quantity (m)" box; my "Walls 22.13 m" is not offered, so I retyped it (screens/w37-lost-quantity-not-carried-desktop.png). Beside it the page says "General runs 1 / Approved runs 0 / Assembly quantities: Require reviewed rules", with no way to approve named.
+- **L3. Setting the scale twice.** The 3D step showed "1:100 verified calibration", but Takeoff opens "UNCALIBRATED" with "Set the scale to start measuring". The notice's "Apply printed scale" only puts the cursor in an empty "Scale 1:" box; the sheet's printed "SCALE 1:100" is not read, and the card's own "Apply printed scale" stays off until the number is typed (screens/w37-lost-apply-printed-scale-empty-desktop.png). This is the same as re-walk 34 (c1).
+
+Slowed (found, but late or after doubt):
+- **S1. 3D opens on a failure.** The 3D screen leads with "Wall framing could not be generated: No wall in this trace could be framed. Wall wall-h-1 was not framed: 212 mm thick: thicker than a framed wall ... (and 8 more)." The model itself is fine (screens/w37-slowed-3d-opens-with-framing-failure-desktop.png).
+- **S2. No next step after the plan opens.** The guide disappears, and it never mentions 3D.
+- **S3. No visible save.** The job stays "New project" until renamed in Project > Rename project, and the header's "New project" button reads like an action that makes a new project.
+- **S4. The quote is hard to reach and odd for a client.**
+  - It is 3 clicks deep, and the draft is marked "For review - not sent to the customer".
+  - The issued PDF shows an Issue ID, UTC timestamps ("2026-10-25T17:37:16.926Z" on the local 26th), a 64-character content hash, and "Order applied: escalation, then conversion, then discount, then contingency, then margin, then tax".
+  - Its "Prepared" date (2026-10-25) is a day before the rate's effective date (2026-10-26) and the local date; the default reference "Q-20261025" uses the same UTC date.
+  - The draft says both "All quantities entered by the estimator" and "Quantities come from drawing takeoff".
+- **S5. A long import form and a server message.** Importing one rate asks for 7 things: book name, supplier, currency, decimal places, tax basis, effective date and source reference. The Estimate page also shows the builder a server setup message: "Firecrawl: Supplier research provider not configured. Set FIRECRAWL_API_KEY and XRAY_PRICING_RESEARCH_WEB_ENABLED=true on the server".
+- **S6. A wrong sheet description.** Takeoff says this vector plan "has no vector lines to snap to (it may be a scan)".
+- **S7. Navigation jumps.** The next day the app reopens on Drawings, not Estimate; after "Mark quote as issued" the page jumped to an unrelated "Explicit sheet coverage inputs" section.
+
+Words I had to guess: MCP, Checks, Source-linked components, Existing building visualisation, Interactive 3D versus 2D source lines, Regenerate from current PDF, Isometric, framed and framing, Drawing lineage, Unregistered source, Evidence layers, calibration candidate, declared (scale), Scope, Run, Gate, Marker, Quantity origins, Model-linked, General runs versus Approved runs, "Assembly quantities: Require reviewed rules", Price book revision, Tax basis, Source reference, Preliminaries, Escalation, Contingency, seal and content hash, handover package (".json (schema xray.quote-handover/v1)").
+
+Messages that did not tell me what to do:
+- "Wall framing could not be generated ..." (it needs nothing from the builder).
+- "This sheet has no vector lines to snap to (it may be a scan)" (wrong for this plan, and gives no action).
+- "Drawing lineage needs attention: Lock a calibration tied to the active source drawing and sheet."
+- "Approved runs 0" and "Require reviewed rules" (how?).
+- The Firecrawl server message.
+
+Top-level controls on screen (buttons, tabs, links, selects and summaries in the window and not covered), desktop first-time run:
+
+| Point in the journey | Controls |
+|---|---|
+| First screen | 21 |
+| Guide read | 25 |
+| Plan open | 22 |
+| Visualise 3D | 35 |
+| Takeoff | 34 |
+| Scale set | 46 |
+| Quantities & components | 35 |
+| Project material takeoff | 29 |
+| Measure a run | 45 |
+| Item added | 42 |
+| Estimate | 40 |
+| Priced worksheet | 43 |
+| Settings, Price sheets | 44 |
+| Import form | 40 |
+| Use rate | 38 |
+| Priced line | 40 |
+| Project dialog | 6 |
+| After reload | 25 |
+| Quote section | 36 |
+| Quote review | 34 |
+
+Tablet replay, at the same steps:
+
+| Step | Controls |
+|---|---|
+| First screen | 25 |
+| Plan open | 23 |
+| 3D | 35 |
+| Takeoff | 33 |
+| Scale | 25 |
+| Quantities & components | 30 |
+| Measure | 44 |
+| Estimate | 26 |
+| Import | 27 |
+| Priced line | 30 |
+| Quote | 24 |
+| After reload | 23 |
+| Second plan in 3D | 35 |
+
+Tablet (replay, knowing the way): the same 14 steps worked in a fresh profile, with the same messages and the same AUD 1881.05; the 3D view starts 460 px down with 652 px of it on screen; the quote form fits the width. No new blocked or lost point.
+
+What I could not verify or did not try:
+- A real person's looking time ("screens read" stands in).
+- The Live assistant as a way out (a lost builder might ask it).
+- The Checks tab ("Check and export" in the guide).
+- The handover ZIP and the email buttons.
+- DXF and SVG plans; Plan-Style-A was only opened at the end (8 walls, 3 openings).
+- A screen reader.
+- Jev review is pending; no approval is claimed.
+
+Captures (opened): screens/w37-blocked-price-needs-supplier-sheet-desktop.png, w37-blocked-reference-rates-not-applied-desktop.png, w37-lost-quantities-components-desktop.png, w37-lost-quantity-not-carried-desktop.png, w37-lost-apply-printed-scale-empty-desktop.png, w37-slowed-3d-opens-with-framing-failure-desktop.png.
+
+## Walk 38: N-01 diagram labels fitted by estimated glyph width (Codex label fix, integration 819f7955), independent check (headless Playwright only; own clone and dev server on port 8121, stopped afterwards; evidence only)
+
+Desktop 1280x800 and tablet 834x1112. Two runs:
+- Walk-35's scenario R3 re-run unchanged (walk-35/n01-round3-fixtip.mjs; result walk-38/walk35-R3-rerun.json).
+- A new stress set (walk-38/labels.mjs; result walk-38/labels-run.json): the re-walk 27/32 data plus capital-heavy and wide ids and descriptions:
+  - KITCHEN-RANGE-OVEN-MAIN, described "MAIN KITCHEN RANGE AND WALL OVEN SUPPLY";
+  - WWWWWWWW-MMMM, described "WWWWWWWWWWWW MMMMMMMMMMMM WWWWWW";
+  - 0000000000, described with 26 zeros;
+  - MMMMMMMM-1, described with 28 Ms, on a board named WWWWWWWWWW.
+
+For every text line in every node I measured the drawn text's getBBox against the node rect (overrun in px past the rect's right edge, before the clip), whether a clip path applies, the "..." and the id suffix, and whether the node title holds the full id. The results are identical at both sizes: the SVG is the same width.
+
+| Check | Desktop | Tablet | Measured |
+|---|---|---|---|
+| Walk-35 R3 (my KITCHEN-RANGE-OVEN-CIRCUIT-LONG-ID-01 and SUB-MAIN-FEED-TO-WORKSHOP-OUTBUILDING-07 set) | PASS | PASS | 56 text lines; none passes its node even before the clip; page overflow 0. "Ways MB-1 2, MB-1 3 - LGT-2" is now whole, and shortened labels keep more of their text ("Way not assigned - SUB-M...", "6 kW on MB-1 - KITCHEN-RANGE..."). |
+| (a) The four strings from walk 35 | PASS | PASS | "Way 1 on SB-2 - PMP-3", "Way not assigned - SPR-4", "Way 5 on SB-2 - X-9" and "Ways MB-1 2, MB-1 3 - LGT-2" are all drawn whole. |
+| (b) Capital-heavy and wide strings stay inside the node | FAIL | FAIL | 11 of 82 text lines are wider than their node; all 11 are clipped at the node edge, so the end is cut off mid-letter and, where there was one, the "..." is cut too. The 11 lines and their overruns in px: circuit detail "WWWWWWWWWWWW MMMMMMMMMMMM W..." +69.2; circuit detail "MMMMMMMMMMMMMMMMMMMMMMMMMMMM" +66.3 (not shortened at all: the estimate thought it fitted); way "Way 3 on... - WWWWWWWW-MMMM" +25.3; load "0.6 kW on WWWWW... - MMMMMMMM-1" +24.6; load "2 kW on SB-2 - WWWWWWWW-MMMM" +19.7; board "Board WWWWWWWWWW" +14.9; circuit "Circuit WWWWWWWW-MMMM" +8.7; way "Way 1 on WW... - MMMMMMMM-1" +6.9; source "Source - WWWWWWWW-MMMM" +5.7; circuit detail "MAIN KITCHEN RANGE AND WALL..." +4.5; load "7.... - KITCHEN-RANGE-OVEN-MAIN" +2.0. Digits fit: every 0000000000 line has 21 to 62 px to spare. On screen the clipped ids read "WWWWWWWW-MMMI", "...WWWWWWWW-MM" and "MMMMMMMM-", so the final "1" of MMMMMMMM-1 is cut and that circuit could not be told from a MMMMMMMM-2 (screens/w38-wide-labels-cut-tablet.png, w38-wide-labels-cut-desktop.png). |
+| (b) Ends in "..." when shortened | PASS, with a note | PASS, with a note | Every label the code shortened has "..." in it. But in the 11 lines above the clip removes the end, including a trailing "...", and the uncut over-wide lines (for example "Board WWWWWWWWWW") show no sign that anything is missing. |
+| (b) The id after the last " - " is kept whole when it fits | PASS, with a note | PASS, with a note | Kept whole in 25 of 27 labels with an id suffix (every short id, 0000000000, WWWWWWWW-MMMM and MMMMMMMM-1 in the text). In the two 190 and 170 px nodes the 23-character KITCHEN-RANGE-OVEN-MAIN does not fit, so it is cut ("Source - KITCHEN-RANGE-O...", "Way 4 on MB-1 - KITCHEN-..."). Where the id is kept, the part before it is cut instead, and on the load node that cuts the number: "7.5 kW on MB-1 - KITCHEN-RANGE-OVEN-MAIN" is drawn as "7.... - KITCHEN-RANGE-OVEN-MAIN", which reads like 7 kW. "Way 3 on... - WWWWWWWW-MMMM" loses the board name the same way. |
+| (c) The full text is in the node title | PASS | PASS | Every node's title holds its full id and description. |
+| Browser errors | none | none | No page or console errors. |
+
+What overruns: wide capitals (W and M), because the estimate assumes 0.53 em per glyph; W and M are close to twice that in this font. Up to 69.2 px on detail lines and up to 25.3 px on labels. Ordinary ids, digits and the R3 set fit. Separately, keeping the id whole can cut the kW figure on a load label down to "7....".
+
+What I could not verify:
+- Fonts other than the headless Chromium default.
+- Ids in other scripts (accents, CJK).
+- The Export diagram SVG opened in another viewer.
+- A screen reader.
+- Jev review is pending; no approval is claimed.
+
+Captures (opened): screens/w38-wide-labels-cut-tablet.png, w38-wide-labels-cut-desktop.png.
+
+## Walk 39: an electrician with a small job and no plans (integration 6c09fea4; headless Playwright only; own clone and dev server on port 8121, stopped afterwards; evidence only)
+
+The person: an electrician who has never seen the app and has no plans. The job is a house with:
+- a main switchboard MB-1 and a sub-board SB-2, with a 3-phase supply to SB-2;
+- 6 circuits: lighting LT1 and LT2 and power PW1 on MB-1; power PW2, a 3-phase range RG1 (7.2 kW, ways 2 to 4) and a hot water unit HW1 (3.6 kW) on SB-2.
+
+All names and figures are synthetic and typed by me.
+
+The tasks:
+- (a) find the electrical worksheet;
+- (b) list the boards and circuits;
+- (c) enter the loads and see the totals and phase balance;
+- (d) get the single-line diagram and understand what it shows and leaves out;
+- (e) check a voltage drop on the longest run with my own cable figures;
+- (f) come back the next day and find the work;
+- (g) get something to give the customer or the inspector.
+
+How it was walked: the same method as Walk 37.
+- **Desktop 1280x800, first time.** walk-39/driver.mjs keeps one headless page open, and I chose each action only from what the previous screen showed. Record: walk-39/journey-desktop.json, 39 actions. Actions #018, #029 and #031 were slow because of my own harness (each note says why), not the app.
+- **Tablet 834x1112, a replay** of the found route in a fresh profile (walk-39/replay.mjs). Record: walk-39/replay-tablet.json.
+- **"Screens read"** stands in for looking time.
+- **The next day** is a reload, then a new browser context given only the stored data of the first.
+
+Each finding is labelled **wording** (the feature is there; the words, order or placement lose the person) or **missing feature** (the job cannot be done without new work). This is for Codex's electrical queue.
+
+| Goal | Clicks and typed fields (desktop, first time) | Screens read | Expected | What happened |
+|---|---|---|---|---|
+| (a) Find the worksheet | 3 clicks, after 2 dead ends | 5 | "Electrical" on the first screen or in Commands | Commands "electrical" gives "No command matches"; Design never mentions it. It is at Estimate > Costs & pricing > the closed "Industry worksheets", whose select opens on "Roofing areas" and lists Electrical 9th of 9 (L1). |
+| (b) Boards and circuits | 16 clicks, 62 typed fields | 3 | One list: circuit, board, way, phase, load | Each circuit is typed in three sections: Circuit identity (6 rows x 4 fields), Load schedule (below) and Board ways (8 rows x 4 fields; the range takes 3 ways). The boards take 2 rows x 3 fields. A board cannot be fed from another board (L2). |
+| (c) Loads, totals, phase balance | 7 clicks, 30 typed fields | 2 | Totals per board and phase | **Correct against my hand sums.** MB-1 3.8 kW: L1 0.8, L2 0.6, L3 2.4, imbalance 75%. SB-2 13.2 kW: L1 4.8, L2 6.0, L3 2.4, imbalance 60%. All boards 17 kW: L1 5.6, L2 6.6, L3 4.8. The 3-phase range is split 2.4 kW per phase. Spare ways are right (MB-1 4 to 12, SB-2 6 to 12), and "Circuits against board ways: No issues". Demand stays "Unknown" without a diversity factor per circuit; the threshold shows "Not supplied / Not judged" without a limit and source per board. Both are said on screen. |
+| (d) Single-line diagram | 0 (it comes with the result), then sideways scrolling | 2 | Supply, main board, submain, sub-board, circuits | 26 boxes: 2 boards, 6 "Source - <circuit>" boxes, 6 ways, 6 circuits and 6 loads, with "Diagram load total 17 kW; load schedule total 17 kW. Totals match." The two boards are drawn side by side and not connected. Desktop shows 494 of the 1100 px diagram; tablet shows 724 (S3, L2). |
+| (e) Voltage drop on the longest run | 3 clicks (Calculate x3), 11 typed fields | 3 | Type length, current and cable figure, get V and % | Refused until every one of the 5 values has a source reference, one field named per refusal; each refusal removes the totals and diagram already shown (B2). Then **correct**: RG1 1.664 V, 0.416% of 400 V (5.0 x 10.4 x 32 / 1000). I worked out the current myself (7.2 kW / (1.732 x 400 V) = 10.4 A). A second run for the MB-1 to SB-2 submain is listed separately (1.25 V) and not added to RG1's drop (S2). |
+| (f) Come back the next day | 3 clicks | 3 | Reopen the job where I left it | After a reload and in a new browser context everything came back: 2 boards, 6 listed circuits, 6 loads, 8 ways, 2 voltage-drop runs, the result, the diagram, 17 kW. But the app reopens on Drawings, "Open a drawing" / "This project starts empty", with Industry worksheets closed and set to Roofing areas (L4). |
+| (g) Something for the customer or inspector | about 10 clicks tried; nothing usable | 7 | A printable board and circuit schedule or a handover pack | Blocked (B1). |
+
+The main route (find the worksheet, enter the job, see the totals, diagram and one voltage drop) took 29 clicks and 103 typed fields. I did not use the CSV boxes, because I had no file.
+
+### Ranked confusions (desktop first time; the tablet replay showed the same points)
+
+**Blocked (could not continue):**
+- **B1. Nothing to hand over (missing feature).**
+  - The "Test records and handover" section only takes input (Add required test, Add test result, Import test results, Add instrument); it makes no handover.
+  - Commands "handover", "print", "report", "test" and "certificate" find nothing. "export" goes to Checks: Evidence & exports, whose "Export current manifest" gives xray-evidence.json (2,105 bytes) with nothing electrical in it (no MB-1, no RG1, no "electric").
+  - Estimate offers no quote without a priced line.
+  - "Export diagram SVG" gives electrical-single-line.svg (1100 x 676). It has no job name, no date, no phase totals and no voltage drop, and it is not listed under "Exports from this project", which still says "1 recorded" (the manifest) and "Job revision 1".
+  - The browser's print (A4) gives 1 page: the app header and the top of the Voltage drop form, cut at "Route length (m)". No totals, phase balance or diagram (walk-39/print-desktop.pdf).
+  - Captures: screens/w39-blocked-exports-carry-no-electrical-desktop.png and walk-39/print-desktop.pdf.
+- **B2. One missing source reference stops the voltage drop and hides everything (wording and behaviour, not a missing feature).**
+  - "Run 1 nominal voltage: enter the source reference for this value." appears beside Calculate, at the bottom of a 5,821 px form, far below the field. It names one field per refusal (I saw two in turn: nominal voltage, then load current), so following the messages literally can take up to 5 refused Calculates.
+  - Each refusal removes the totals and diagram that were on screen.
+  - An electrician typing their own figures has no "reference" for 400 V; I typed "supply authority", "my calc", "paced on site", "my cable data sheet" and "my allowance" to get past it.
+  - Captures: screens/w39-blocked-vd-source-refs-result-gone-desktop.png and w39-blocked-vd-source-refs-result-gone-tablet.png.
+
+**Lost (found only by trying everything):**
+- **L1. The worksheet is hard to find (wording and placement).**
+  - Commands "electrical" says "No command matches "electrical". Try a tab name such as Takeoff, Estimate or Checks."
+  - The first screen and Design never mention electrical.
+  - The worksheet sits under Estimate > Costs & pricing, inside a closed "Industry worksheets". Its select opens on "Roofing areas", and Electrical is last, after long labels such as "Residential building - site, survey, excavation and underground services (RBL.TOP.002 / ...)".
+  - Captures: screens/w39-lost-commands-no-electrical-desktop.png and w39-lost-worksheet-defaults-to-roofing-desktop.png.
+- **L2. No supply, no main/sub relationship and no submain (missing feature).**
+  - A Board row has Board, Total ways, a source and an imbalance limit; nothing says SB-2 is fed from MB-1, what the supply is, or what the submain cable is.
+  - As a result:
+    - MB-1's card shows 3.8 kW and a 75% imbalance. Counting the SB-2 load it carries, MB-1 would be 17 kW at L1 5.6 / L2 6.6 / L3 4.8, a 27% imbalance (my hand figure).
+    - The diagram has no supply and two unconnected boards.
+    - The voltage drop cannot add the submain.
+  - Captures: screens/w39-missing-board-has-no-fed-from-desktop.png, w39-lost-diagram-no-supply-or-submain-desktop.png and w39-lost-diagram-no-supply-or-submain-tablet.png.
+- **L3. The identity check says every circuit is missing (wording).**
+  - It reports "6 circuits in the list. The drawings, schedules and circuit list do not all agree." and then 12 lines: "Circuit LT1 does not appear on any drawing." and "Circuit LT1 does not appear on any schedule." for each circuit. I had just entered all six in the Load schedule and Board ways.
+  - "Schedule" here means a document added with "Add drawing or schedule" in Circuit identity. For a job with no plans it should say that this check needs such a document, not report every circuit.
+  - Capture: screens/w39-lost-identity-says-not-on-any-schedule-desktop.png.
+- **L4. The next day looks empty (wording and navigation).**
+  - After a reload the app opens on Drawings with "Open a drawing" and "This project starts empty. Nothing you see is an example". The header still reads "New project".
+  - Nothing points to the electrical work, although it is all there 3 clicks away.
+  - Capture: screens/w39-lost-next-day-opens-empty-first-screen-desktop.png.
+- **L5. Checks says BLOCKED for plan steps (wording).**
+  - Checks opens on "Canonical readiness, 3 blockers, BLOCKED": "Import or select a source document", "Confirm and lock the drawing scale for sheet 1", "Trace at least one takeoff run".
+  - None of these applies to a job with no plans, and nothing in Checks mentions the electrical worksheet.
+  - Capture: screens/w39-lost-checks-blocked-on-plan-items-desktop.png.
+
+**Slowed (found, but late or after doubt):**
+- **S1. Each circuit is typed three times (missing feature: one circuit entry that feeds the others).**
+  - 6 circuits needed 20 rows in three sections far apart: Load schedule is section 2 of 15, Board ways section 4 and Circuit identity section 12.
+  - The loads-and-ways CSV would cover two of the three, but only for someone who already has a CSV.
+- **S2. The voltage drop needs hand work (missing features).**
+  - The load current is not taken from the load schedule, although RG1's 7.2 kW 3-phase load is there.
+  - There is no single-phase or 3-phase choice; I had to know to type 400 V and a 3-phase mV/A/m figure.
+  - Drops along the submain are not added. RG1 from MB-1 would be 1.664 + 1.25 = 2.914 V (0.729%), and that figure appears nowhere.
+  - A run for a circuit that is not in the list (my SUB-SB2) is accepted without a note.
+  - Capture: screens/w39-slowed-vd-drops-not-added-desktop.png.
+- **S3. The diagram is narrow and its words mislead (wording).**
+  - On desktop it shows 494 of 1100 px between the Project sheets and Project pricing panels, so it must be scrolled sideways; on tablet it shows 724.
+  - "Source - LT1" boxes with arrows into "Board MB-1" read as if the circuits supply the board. In a single-line diagram "source" means the supply; here it means the circuit's source reference.
+  - "Ways SB-2 2, SB-2... - RG1" is cut where "Ways 2, 3, 4" would fit.
+- **S4. A long form with unrelated panels (wording and layout).**
+  - The worksheet has 15 sections (5,821 px on desktop, 5,893 px on tablet). Voltage drop comes first; Lighting, Protection, Earthing and bonding, Solar, battery and EV charging, and Containment routes sit between the parts I needed.
+  - The right column shows "Project pricing", "Plan preview unavailable" and a 3D measured model the whole time.
+
+### Wording or missing feature, for Codex's queue
+
+| Item | Kind | Point |
+|---|---|---|
+| Commands finds the electrical worksheet; Electrical is easier to choose in the select | wording | L1 |
+| Voltage-drop refusal names every missing reference at once, next to the run, and keeps the last result | wording and behaviour | B2 |
+| The identity check explains the no-plan case instead of reporting 12 misses | wording | L3 |
+| Diagram: rename the "Source" boxes; shorter way labels | wording | S3 |
+| Reopen the job where it was left, or show its worksheets on the first screen | wording and navigation | L4 |
+| Checks for a no-plan job, and the electrical worksheet in Checks | wording | L5 |
+| A board fed from another board (supply, submain, main/sub), carried into totals, phase balance, diagram and voltage drop | missing feature | L2, S2 |
+| One circuit entry feeding identity, loads and ways | missing feature | S1 |
+| Voltage drop: current from the load, phase choice, cumulative drop from the supply | missing feature | S2 |
+| Something to hand over: a printable or PDF board and circuit schedule with job name and date, totals, phase balance, voltage drops and the diagram; a print layout; electrical work in the manifest; the diagram export listed under Exports | missing feature | B1 |
+
+Words I had to guess: Industry worksheets, Listed circuit, Circuit identity, mention, Board ways and spares, Way phase versus Circuit phase, Way equipment device, Equipment revision, Row source "Typed entry", source reference (asked for every value), Diversity factor, Largest connected-phase imbalance limit, Not judged, Containment routes, "Source" (diagram box), Evidence & exports, Proof manifest, Canonical readiness, MCP.
+
+Messages that did not tell me what to do:
+- "Run 1 nominal voltage: enter the source reference for this value." (one field at a time, far from the field, and the result disappears).
+- "Circuit LT1 does not appear on any schedule." and "... on any drawing." (12 lines for a job with no drawings).
+- "No command matches "electrical". Try a tab name such as Takeoff, Estimate or Checks." (Estimate is right, but nothing says it is there).
+- "Canonical readiness, 3 blockers, BLOCKED" (plan steps on a job with no plans).
+- "This project starts empty. Nothing you see is an example" (on the next day, with the work saved).
+- "Plan preview unavailable. Import a PDF, DXF or SVG plan to view its source here." (beside the worksheet the whole time).
+
+Top-level controls on screen (buttons, tabs, links, selects and summaries in the window and not covered), desktop first-time run:
+
+| Point in the journey | Controls |
+|---|---|
+| First screen | 21 |
+| Commands open | 1 |
+| Design | 30 |
+| Estimate | 38 |
+| Industry worksheets open | 34 |
+| Electrical chosen | 34 |
+| Boards added | 33 |
+| Listed circuits added | 37 |
+| Loads added | 34 |
+| Ways added | 36 |
+| Result | 32 |
+| Diagram | 32 |
+| Voltage drop refused | 39 |
+| Voltage drop result | 32 |
+| After reload | 21 |
+| Back on the worksheet | 32 |
+| New browser context | 34 |
+| Test records and handover | 35 |
+| Checks | 28 |
+| Evidence & exports | 27 |
+
+Tablet replay at the same steps:
+
+| Step | Controls |
+|---|---|
+| First screen | 25 |
+| Electrical worksheet open | 20 |
+| Boards | 19 |
+| Listed circuits | 20 |
+| Loads | 21 |
+| Ways | 22 |
+| Result | 18 |
+| Diagram | 18 |
+| Voltage drop refused | 25 |
+| Voltage drop result | 18 |
+| Export SVG | 19 |
+| Print | 19 |
+| After reload | 20 |
+| New browser context | 20 |
+
+Tablet (replay, knowing the way): all 14 steps worked in a fresh profile. The totals, the voltage drop and the refusal message were the same. The worksheet is 752 px wide and 5,893 px tall, the diagram shows 724 of 1100 px, and print also gives 1 page. No new blocked or lost point.
+
+No page or console errors at either size.
+
+What I could not verify or did not try:
+- A real person's looking time ("screens read" stands in).
+- The Live assistant as a way out.
+- The CSV imports as a shorter route.
+- The Lighting, Protection, Earthing and bonding, and Solar, battery and EV charging sections.
+- The device and rating fields on a way, and the test-record path.
+- How the SVG looks in another viewer.
+- A screen reader.
+- Jev review is pending; no approval is claimed.
+
+Evidence: walk-39/journey-desktop.json (39 actions), walk-39/replay-tablet.json, walk-39/replay.mjs, walk-39/driver.mjs, walk-39/act.mjs, walk-39/electrical-single-line.svg (the exported diagram), walk-39/print-desktop.pdf (the 1-page print).
+
+Captures (opened):
+- screens/w39-blocked-exports-carry-no-electrical-desktop.png
+- w39-blocked-vd-source-refs-result-gone-desktop.png
+- w39-blocked-vd-source-refs-result-gone-tablet.png
+- w39-lost-commands-no-electrical-desktop.png
+- w39-lost-worksheet-defaults-to-roofing-desktop.png
+- w39-missing-board-has-no-fed-from-desktop.png
+- w39-lost-diagram-no-supply-or-submain-desktop.png
+- w39-lost-diagram-no-supply-or-submain-tablet.png
+- w39-lost-identity-says-not-on-any-schedule-desktop.png
+- w39-lost-next-day-opens-empty-first-screen-desktop.png
+- w39-lost-checks-blocked-on-plan-items-desktop.png
+- w39-slowed-vd-drops-not-added-desktop.png
+
+## Walk 40: "Price a line with your own rate", independent check (integration 10a302c4; headless Playwright only; own clone and dev server on port 8121, stopped afterwards; evidence only)
+
+This checks the typed-rate path merged for B1 of Walk 37 (no price without a supplier price sheet). Plan: Synthetic-Printed-Scale-Plan.pdf only; every rate and name is synthetic; a fresh profile for each run.
+
+How it was walked:
+- **Desktop 1280x800, first time.** walk-40/driver.mjs, choosing each action from the screen. Record: walk-40/journey-desktop.json, 18 actions. Action #014 failed because of my own harness, as its note says.
+- **Break attempts and downstream checks at both sizes.** walk-40/break.mjs runs three fresh projects per size:
+  - A: 35 entries, valid and invalid;
+  - B: repeats, then the line cards, subtotals, CSV export, library, Settings, the draft quote PDF, a real CSV import and a reload;
+  - C: the Enter key, a double-click, a reload with a half-filled form, and two tabs.
+
+  Records: walk-40/break-desktop.json and break-tablet.json. **The results are the same at both sizes.**
+- **The route replayed at both sizes** for controls and field sizes (walk-40/replay.mjs, replay-desktop.json, replay-tablet.json).
+- **Layout with long text** (walk-40/overflow.mjs, overflow-desktop.json, overflow-tablet.json).
+
+### (1) Pricing without a price sheet: walk 37 B1 is closed
+
+| | Walk 37 (090ca0b4) | Walk 40 (10a302c4) |
+|---|---|---|
+| Clicks from the open plan to a priced line | 13 | 3 (Estimate, Priced worksheet, Add priced line) |
+| Typed fields | 7 | 4 (what it is, quantity, unit, rate; tax left at "Not stated") |
+| A file written outside the app | a CSV | none |
+| Result | AUD 1881.05 | AUD 1881.05 (22.13 x 85 = 1881.05) |
+
+- **The route.** The Estimate tab opens on "Library (0)", whose text only mentions importing supplier sheets. One more click, on "Priced worksheet (0)", shows "Price a line with your own rate" open at the top. Screens read: 3.
+- **Form layout.** All six controls are 44 px high and fit the width at both sizes; the page never scrolls sideways with ordinary text.
+- **After adding**, the line card reads:
+  - "22.13 m x 85.00 = AUD 1881.05, tax unspecified";
+  - "Typed rate: Walls, revision 1, source line 2, Typed by you, effective 2026-10-26";
+  - "Typed in X-Ray on 2026-10-26; not from a supplier price sheet".
+
+  The message says "The rate is marked as typed by you, not from a supplier sheet." The effective date is the local day.
+
+### (2) Trying to break it (35 entries; desktop and tablet identical)
+
+**Refused: 24 entries.** Each refusal is a sentence beside the button (role alert, 8 px below it), and nothing is added:
+- **Empty form, and a description of spaces only:** "Type what the line is, for example Walls."
+- **No unit, or a unit of spaces only:** "Type the unit the rate is for, for example m, m2, each or hour."
+  - With only a description, or a description and quantity, the unit is the field named, not the quantity.
+- **No rate:** "Type your rate for one unit, for example 85.50."
+- **No quantity:** "Type the quantity, for example 22.13."
+- **Rate entries:** 1,250; 85,5; abc; 85abc; -85; 85.1234567 (7 decimals); "85 AUD"; 85$. Each gives "The rate must be a plain number such as 85.50, with no thousands separator or letters." For -85 and for 7 decimals this does not say what is wrong.
+- **Quantity entries:** 1e3; 1,000; -5; "22.13 m". Each gives "The quantity must be a plain number such as 22.13 (up to 6 decimal places)."
+- **Quantity 1000000001:** "The quantity is too large." It does not give the limit.
+- **Tax percent 101, abc or -10:** "The tax percent must be a number from 0 to 100, for example 10."
+
+The four fields sit together, so naming one field per refusal costs no hunting (unlike walk 39 B2).
+
+**Accepted: 11 entries.** Amounts checked by hand:
+- **Normalised input:**
+  - "$85" became 85 (the dollar sign is dropped, as the steps file says).
+  - "  85  " became 85.
+- **Correct arithmetic:** 3 x 85.123456 = AUD 255.37 (255.370368 rounded).
+- **Zero lines accepted without a word:**
+  - Quantity 0 gives "0 m x 85.00 = AUD 0.00".
+  - Rate 0 gives "10 m x 0.00 = AUD 0.00".
+- **A very large quantity:** 1000000000 m at 1 gives "AUD 1000000000.00". The subtotal then reads "AUD 1000005355.37"; there are no thousands separators anywhere.
+- **Silent truncation:**
+  - A 320-character description is cut to 300 characters by the field.
+  - A 41-character unit is cut to 40.
+- **Punctuation:** quotes, commas and a line break became 'Wall "A", north side, 2.7 m high'. The browser turns the line break into a space; the quotes and commas are kept.
+- **Tax choices:**
+  - "Tax not included" with 10% shows "tax excluded", and the subtotal shows "tax excluded (10%)".
+  - "Tax included" with no percent shows "tax included".
+- 12 lines made 11 books, one per description.
+
+**Repeats (one project, 8 lines):**
+- **The same line five times:** 5 lines (AUD 9405.25) and 1 book, "Typed rate: Walls", revision 1. Nothing mentions the duplicates.
+- **A changed rate** (10 m at 90): revision 2 of the same book. The five earlier lines say "Newer pricing is available. This applied line retains its original rate." This is correct.
+- **The same description in m2** (5 m2 at 40, tax not included 10%): this becomes **revision 3 of the same "Walls" book**, not a separate rate (L1).
+- **"Walls" and "walls":** two separate books; nothing suggests they may be one item.
+- **Totals:** 8 lines in 2 books. The subtotals read "AUD 10560.25, tax unspecified, 7 lines" and "AUD 200.00, tax excluded (10%), 1 lines". Both match my hand sums: 5 x 1881.05 + 900.00 + 255.00 = 10560.25, and 5 x 40 = 200.00.
+
+**Interaction:**
+- **Enter** in the rate field adds the line.
+- **A double-click on Add** adds one line, not two.
+- **A reload with a half-filled form** adds nothing and reopens on Estimate. The typed values are gone, although the page shows "Inputs will be saved on this device for this project."
+- **Two tabs:**
+  - The second tab opens on "Project is currently open in another window (Read-Only Mode). Editing tools stay closed in this window while 94274cca-a2b9-4862-884e-1cbcb2c5242d holds the session.", with "Take Over Session" and "Retry".
+  - After Take Over Session, the second tab adds a line, and the first tab switches at once to the same card; its open form is gone.
+  - Taking it back shows both lines. After a reload all 4 lines are there.
+  - **Safe: nothing was lost or doubled.**
+
+### (3) Downstream
+
+- **Export priced worksheet CSV** (walk-40/priced-worksheet-desktop.csv, 24 columns): every column the chief named is filled.
+  - Supplier "Typed by you"; Source reference "Typed in X-Ray on 2026-10-26; not from a supplier price sheet"; Source file "Typed in X-Ray - Walls"; Source SHA-256 (64 hex characters); Source line 2; Header row 1; Quantity source "entered".
+  - "Newer revision available" is yes or no as on screen, and the m2 row has tax basis "exclusive" and 10.
+  - Quotes and commas are escaped correctly ('"Wall ""A"", north side; ..."').
+  - "Added at" is UTC ("2026-10-25T18:46:49.999Z"), the day before the row's "Effective date" 2026-10-26.
+  - The file starts with a UTF-8 byte-order mark.
+- **Draft quote PDF:** it gets the total wrong (B1, walk-40/draft-quote-mixed-tax-desktop.pdf and draft-quote-all-tax-not-stated-desktop.pdf).
+  - **Who set the rate:** the "Basis of this draft" lists "Price library revision: 8", then "Typed rate: Walls revision 1, Typed by you, effective 2026-10-26, Typed in X-Ray - Walls SHA-256 cbc4cb86cf94d18f..." for each revision. A customer reads "Typed by you" and a hash.
+  - **"All quantities entered by the estimator."** This is right for typed quantities. But the next sentence still says "Quantities come from drawing takeoff and require site verification."
+  - Each row has an unexplained "entered" under it.
+  - "Prepared: 2026-10-25" (the UTC day) sits above rates "effective 2026-10-26". This is walk 37 S4, still there.
+- **The library listing:**
+  - Each description is a book, "Typed rate: <description>", with "Typed by you, AUD, <tax>, effective <date>", a revision list, Export revision CSV, Archive, Rename and "Browse 1 rates and source details".
+  - 8 lines gave 2 books; in section A, 12 lines gave 11 books.
+- **Settings > Price sheets** shows only the separate, empty "Reference price sheet" ("These reference rates are not automatically applied to takeoff quantities or quotes"). The typed rates are not there (L2).
+- **Import after typed books exist:** walk-37/my-rates.csv imports as a third book, "Real supplier sheet" (Library 3), with "Price book revision saved. Choose a rate in the library to price a line." All 8 typed lines are unchanged. After a reload everything is back, and the subtotals are the same.
+
+### Ranked findings
+
+**Blocked:**
+- **B1. The quote total is missing or wrong unless every line states its tax (behaviour and wording).**
+  - The tax choice defaults to "Not stated" and goes back to "Not stated" after every line.
+  - With every line left there, the quote has **no Total**; it ends at "Subtotal (tax basis not stated) AUD 1886.05".
+  - With one line at "Tax not included 10%" and seven at "Not stated", the quote shows "Subtotal (tax basis not stated) AUD 10560.25 / Subtotal (plus tax 10%) AUD 200.00 / Tax AUD 20.00 / **Total AUD 220.00**". The bold Total a customer reads is AUD 220.00 for lines adding up to AUD 10,760.25 before tax.
+  - The worksheet itself keeps the two subtotals apart correctly; the problem is the quote's Total.
+  - Evidence: walk-40/draft-quote-mixed-tax-desktop.pdf and draft-quote-all-tax-not-stated-desktop.pdf (both opened), screens/w40-subtotals-split-by-tax-tablet.png.
+
+**Lost:**
+- **L1. The same description in another unit becomes a "newer" revision of one rate (behaviour).**
+  - "Walls" per m and "Walls" per m2 share one book. Lines priced per m then say "Newer pricing is available", although the newer revision is a rate per m2.
+  - The book's card shows only the latest revision's tax ("tax excluded"), although 6 of its 7 lines were typed with the tax not stated.
+  - Captures: screens/w40-newer-pricing-from-another-unit-desktop.png and w40-one-book-three-revisions-m-and-m2-desktop.png.
+- **L2. Typed rates are not where "price sheet" points (wording).**
+  - The worksheet says "Your existing reference sheet remains available in Settings", and Settings > Price sheets shows an empty "Reference price sheet" that is not applied to quotes.
+  - The typed rates live only in Estimate > Library, as books named "Typed rate: ...".
+  - Capture: screens/w40-settings-price-sheets-no-typed-books-desktop.png.
+
+**Slowed:**
+- **S1. The way in still says "import a supplier price sheet" (wording).**
+  - The first-screen guide reads "Price it: Estimate > Costs & pricing: import a supplier price sheet, then add priced lines."
+  - Estimate opens on Library (0), where nothing mentions typing a rate; the form is one more click away.
+  - Capture: screens/w40-slowed-estimate-opens-on-library-desktop.png.
+- **S2. Silent acceptance (behaviour):**
+  - quantity 0 and rate 0 give AUD 0.00 lines;
+  - the same line five times gives five lines;
+  - descriptions over 300 and units over 40 characters are cut without a word;
+  - "The quantity is too large." does not give the limit.
+- **S3. A half-typed line is lost on reload,** although the page says "Inputs will be saved on this device for this project." (wording or behaviour).
+- **S4. A long unbroken description widens the worksheet (layout).**
+  - A 300-character description with no spaces (a pasted link or part string would do the same) makes the worksheet column 3121 px wide, against 596 px visible on desktop and 810 on tablet.
+  - Every section below is then cut at the right edge until the column is scrolled sideways.
+  - Captures: screens/w40-slowed-long-description-widens-worksheet-desktop.png and -tablet.png.
+- **S5. Two tabs: safe, but the words are not a builder's (wording).**
+  - The card says "Read-Only Mode", although nothing is shown to read.
+  - It names a 36-character session id and offers "Take Over Session".
+  - Captures: screens/w40-two-tabs-second-tab-lock-card-tablet.png and w40-two-tabs-first-tab-locked-desktop.png.
+
+### (4) Words a builder would not understand
+
+| Shown | Where | Kind |
+|---|---|---|
+| "Tax on that rate: Not stated", and "tax unspecified" on every card, strip and subtotal | form, worksheet | wording; B1 |
+| "Tax not included" in the form becomes "tax excluded" on the card and "(plus tax 10%)" on the quote | form, worksheet, quote | wording |
+| "Typed rate: Walls, revision 1, source line 2" | line card | wording ("source line 2" is the line in a generated CSV) |
+| "Typed by you" | quote, read by the customer | wording |
+| "SHA-256 cbc4cb86...", "Price library revision: 8" | quote | wording |
+| "entered" under every quote row | quote | wording |
+| "Quantities come from drawing takeoff" next to "All quantities entered by the estimator" | quote | wording (contradiction) |
+| "1 lines", "Browse 1 rates" | subtotals, library | wording (plural) |
+| "Saved to this device, library revision 1, 18:35:43 UTC"; "Added at 2026-10-25T18:46:49.999Z"; "Prepared: 2026-10-25" | worksheet, CSV, quote | wording (UTC, a day behind the local date) |
+| "Newer pricing is available" for a rate in another unit | line card | behaviour; L1 |
+| "Read-Only Mode", the session id, "Take Over Session" | second tab | wording; S5 |
+| "AUD 1000005355.37" | subtotals | wording (no thousands separators) |
+
+### What I could not reproduce from proof/growth/2026-10-26-typed-rate/steps/TYPED-RATE.md
+
+- **"A non-three-letter currency is refused."** The form has no currency field (the rate label says AUD), so I could not type one.
+- **"A description with a line break survives the CSV round trip."** The browser turns a line break into a space in a one-line field before the app sees it, so no line break ever reached the app. Quotes, commas and a semicolon did survive.
+- **"The form clears for the next line."** Only partly: the description, quantity and rate clear; the unit stays ("m") and the tax goes back to "Not stated".
+- **"A typed line saves through the same lock and revision check."** From two tabs the second cannot edit without taking over, so the revision check was never reached that way. The lock itself worked.
+- **The red run against 819f7955:** not repeated.
+
+Everything else in the steps file reproduced at both sizes:
+- the form on the first visit, open with no book;
+- refusals that say what to type, beside the button;
+- 22.13 x 85 = AUD 1881.05;
+- reuse of a book for an identical line;
+- a new revision for a changed rate, with older lines marked;
+- the local effective date;
+- the empty-state text naming both routes;
+- 44 px controls;
+- no overflow with ordinary text;
+- lines kept after a reload;
+- the import route still working.
+
+Top-level controls on screen, from the route replays:
+
+| Step | Desktop | Tablet |
+|---|---|---|
+| First screen | 21 | 25 |
+| Plan open | 26 | 23 |
+| Estimate (Library) | 40 | 26 |
+| Priced worksheet with the form | 41 | 27 |
+| After the first line | 42 | 33 |
+| Draft quote section | 40 | 24 |
+
+No page or console errors in any run.
+
+What I did not try:
+- Use rate on the imported book after typed books existed (I only saved the import).
+- Issuing the quote (Review quote for issue, Mark quote as issued), the handover ZIP and the email buttons, with typed rates.
+- A second currency.
+- 50 revisions.
+- A 40-character unit on its own in the overflow check (it shared the page with the long description).
+- A screen reader.
+- Jev review is pending; no approval is claimed.
+
+Evidence:
+- walk-40/journey-desktop.json
+- walk-40/break-desktop.json and break-tablet.json
+- walk-40/replay-desktop.json and replay-tablet.json
+- walk-40/overflow-desktop.json and overflow-tablet.json
+- walk-40/priced-worksheet-desktop.csv
+- walk-40/draft-quote-mixed-tax-desktop.pdf and draft-quote-all-tax-not-stated-desktop.pdf
+- the scripts: walk-40/break.mjs, replay.mjs, overflow.mjs, driver.mjs and act.mjs
+
+Captures (opened):
+- screens/w40-typed-line-priced-desktop.png
+- w40-form-on-priced-worksheet-tablet.png
+- w40-slowed-estimate-opens-on-library-desktop.png
+- w40-subtotals-split-by-tax-tablet.png
+- w40-newer-pricing-from-another-unit-desktop.png
+- w40-one-book-three-revisions-m-and-m2-desktop.png
+- w40-settings-price-sheets-no-typed-books-desktop.png
+- w40-slowed-long-description-widens-worksheet-desktop.png
+- w40-slowed-long-description-widens-worksheet-tablet.png
+- w40-two-tabs-second-tab-lock-card-tablet.png
+- w40-two-tabs-first-tab-locked-desktop.png

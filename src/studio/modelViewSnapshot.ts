@@ -26,13 +26,29 @@ export type ModelViewSnapshot = Readonly<{
 }>;
 type ModelViewInput = Omit<ModelViewSnapshot, "schema" | "capturedAt" | "annotation">;
 export const ANNOTATION_MAX = 300;
+/** Characters as the person sees them: an emoji, or a letter with its accent, is one, not the two or more UTF-16 units it is stored as. */
+const graphemes = typeof Intl !== "undefined" && "Segmenter" in Intl ? new Intl.Segmenter(undefined, { granularity: "grapheme" }) : null;
+const characterCount = (text: string) => (graphemes ? [...graphemes.segment(text)].length : [...text].length);
+/** How many characters of a typed note would be kept (whitespace collapsed), for the live counter. */
+export const annotationLength = (text: string) => characterCount(text.trim().replace(/\s+/g, " "));
+/** A plain sentence when the note is too long to keep, or null: the note is refused, never cut. */
+export function annotationProblem(text: string): string | null {
+  const over = annotationLength(text) - ANNOTATION_MAX;
+  return over > 0 ? `The note is ${over} ${over === 1 ? "character" : "characters"} over the ${ANNOTATION_MAX} limit. Shorten it: nothing is cut for you.` : null;
+}
 /** Whitespace is collapsed; an over-long note is refused rather than cut, so what is kept is what was typed. */
 export function normaliseAnnotation(text: string): string {
   const note = text.trim().replace(/\s+/g, " ");
-  if (note.length > ANNOTATION_MAX) throw Error(`Keep the snapshot note within ${ANNOTATION_MAX} characters.`);
+  if (characterCount(note) > ANNOTATION_MAX) throw Error(`Keep the snapshot note within ${ANNOTATION_MAX} characters.`);
   return note;
 }
 const listeners = new Set<() => void>();
+/** True while the model last shown in Model is one that publishes views (the prepared reconstruction or a designed model); the automatic plan trace and the source-linked components do not. */
+let shownRecordable = false;
+export function markModelShown(recordable: boolean) { if (shownRecordable !== recordable) { shownRecordable = recordable; notify(); } }
+const RECORD_BLOCKED = "The camera of the automatic plan trace and of the source-linked components cannot be recorded yet, and no other model is open in Model. To keep what you see, use the PNG button in Model.";
+/** Why Record camera is off right now (the page shows it as a line of text and a tooltip), or null when a view can be recorded. */
+export const recordBlockedReason = () => (shownRecordable ? null : RECORD_BLOCKED);
 let latest: ModelViewSnapshot | null = null, recorded: ModelViewSnapshot | null = null;
 let latestInputKey = "";
 const finite = (value: number) => Number.isFinite(value) && Math.abs(value) <= 1e12;
@@ -81,7 +97,7 @@ export function publishModelView(input: ModelViewInput): ModelViewSnapshot {
   if (latest && key === latestInputKey) return latest;
   const vector = (value: Vector3): Vector3 => Object.freeze([...value]) as unknown as Vector3;
   latest = Object.freeze({ schema: "xray.model-view/v3", projectId: input.projectId, documentId: input.documentId, sourceSha256: input.sourceSha256, sceneId: input.sceneId, sceneSha256: input.sceneSha256, view: Object.freeze({ ...input.view }), capturedAt: new Date().toISOString(), selection: input.selection, annotation: "", camera: Object.freeze({ ...camera, position: vector(camera.position), target: vector(camera.target), up: vector(camera.up), projectionMatrix: Object.freeze([...camera.projectionMatrix]) }) });
-  latestInputKey = key; notify(); return latest;
+  latestInputKey = key; shownRecordable = true; notify(); return latest;
 }
 export const subscribeModelViews = (listener: () => void) => { listeners.add(listener); return () => { listeners.delete(listener); }; };
 export const latestModelView = () => latest;
@@ -95,6 +111,7 @@ export const matchingModelView = (
 export function recordModelView(projectId: string, documentId: string, sourceSha256: string, annotation = ""): ModelViewSnapshot {
   const note = normaliseAnnotation(annotation);
   const snapshot = matchingModelView(latest, projectId, documentId, sourceSha256);
+  if (snapshot && !shownRecordable) throw Error(RECORD_BLOCKED);
   if (!snapshot) throw Error("Open the matching source in Model before recording its camera.");
   recorded = note ? Object.freeze({ ...snapshot, annotation: note }) : snapshot;
   recordedSaved = writeStoredModelView(deviceStorage(), recorded);
@@ -105,15 +122,18 @@ export function recordModelView(projectId: string, documentId: string, sourceSha
  * R-08: the recorded view is kept with its project on this device, so it survives a reload. Only the record is kept (never the live view), a stored value is
  * read back through the same bounds as a published one, and a value that does not parse, does not validate or belongs to another source is ignored and never throws.
  */
-export const MODEL_VIEW_RECORD_KEY = "xray:model-view-record:v1:";
+export const MODEL_VIEW_RECORD_KEY = "xray:model-view-record:v2:";
+/** The earlier key, one record per project: still read (and moved to its drawing's key) so nothing saved with it is lost. */
+const LEGACY_RECORD_KEY = "xray:model-view-record:v1:";
 /** A record is a few hundred bytes (a 300 character note and part id at most); anything beyond this is not a record and is neither written nor read. */
 export const MODEL_VIEW_RECORD_MAX_CHARS = 20000;
-const recordKey = (projectId: string) => MODEL_VIEW_RECORD_KEY + projectId;
+/** One record per drawing: the project, the document and the source bytes each name it, so another drawing, project or source never reads or replaces it. */
+export const modelViewRecordKey = (projectId: string, documentId: string, sourceSha256: string) => MODEL_VIEW_RECORD_KEY + JSON.stringify([projectId, documentId, sourceSha256]);
 let recordedSaved = false;
 const deviceStorage = (): Storage | null => { try { return typeof localStorage === "undefined" ? null : localStorage; } catch { return null; } };
-/** Writes the record under its project. False when the write fails (quota, blocked storage); a failed write leaves what was stored as it was. */
 /** The two methods the record store uses, so a test double or the browser Storage both fit. */
-export type ViewRecordStore = { getItem(key: string): string | null; setItem(key: string, value: string): void };
+export type ViewRecordStore = { getItem(key: string): string | null; setItem(key: string, value: string): void; removeItem?(key: string): void };
+/** Writes the record under its drawing's key. False when the write fails (quota, blocked storage); a failed write leaves what was stored as it was. */
 export function writeStoredModelView(storage: ViewRecordStore | null, snapshot: ModelViewSnapshot): boolean {
   try {
     if (!storage) return false;
@@ -122,14 +142,13 @@ export function writeStoredModelView(storage: ViewRecordStore | null, snapshot: 
     if (normaliseAnnotation(snapshot.annotation) !== snapshot.annotation) return false;
     const text = JSON.stringify(snapshot);
     if (text.length > MODEL_VIEW_RECORD_MAX_CHARS) return false;
-    storage.setItem(recordKey(snapshot.projectId), text); return true;
+    storage.setItem(modelViewRecordKey(snapshot.projectId, snapshot.documentId, snapshot.sourceSha256), text); return true;
   } catch { return false; }
 }
-/** Reads this project's stored record if it validates and belongs to this source; null otherwise. Never throws and never writes. */
-export function readStoredModelView(storage: ViewRecordStore | null, projectId: string, documentId: string | null | undefined, sourceSha256: string | null | undefined): ModelViewSnapshot | null {
-  if (!storage || !validId(projectId)) return null;
+function parseRecord(raw: string | null, projectId: string, documentId: string | null | undefined, sourceSha256: string | null | undefined): ModelViewSnapshot | null {
+  if (!raw || raw.length > MODEL_VIEW_RECORD_MAX_CHARS) return null;
   let value: unknown;
-  try { const raw = storage.getItem(recordKey(projectId)); if (!raw || raw.length > MODEL_VIEW_RECORD_MAX_CHARS) return null; value = JSON.parse(raw); } catch { return null; }
+  try { value = JSON.parse(raw); } catch { return null; }
   try {
     const v = value as Record<string, unknown> & { camera: ModelViewSnapshot["camera"]; view: ModelViewSnapshot["view"] };
     if (!v || typeof v !== "object" || Array.isArray(v) || v.schema !== "xray.model-view/v3" || v.projectId !== projectId || typeof v.capturedAt !== "string" || Number.isNaN(Date.parse(v.capturedAt))) return null;
@@ -141,27 +160,70 @@ export function readStoredModelView(storage: ViewRecordStore | null, projectId: 
     return Object.freeze({ schema: "xray.model-view/v3", projectId: input.projectId, documentId: input.documentId, sourceSha256: input.sourceSha256, sceneId: input.sceneId, sceneSha256: input.sceneSha256, view: Object.freeze({ ...input.view }), capturedAt: v.capturedAt, selection: input.selection, annotation: note, camera: Object.freeze({ ...input.camera, position: vector(input.camera.position), target: vector(input.camera.target), up: vector(input.camera.up), projectionMatrix: Object.freeze([...input.camera.projectionMatrix]) }) });
   } catch { return null; }
 }
-function dropStoredRecord(projectId: string) { try { deviceStorage()?.removeItem(recordKey(projectId)); } catch { /* nothing stored, or storage unavailable */ } }
+/** Reads this drawing's stored record if it validates; null otherwise. Never throws and never writes. */
+export function readStoredModelView(storage: ViewRecordStore | null, projectId: string, documentId: string | null | undefined, sourceSha256: string | null | undefined): ModelViewSnapshot | null {
+  if (!storage || !validId(projectId) || !validId(documentId) || !validSha(sourceSha256)) return null;
+  try { return parseRecord(storage.getItem(modelViewRecordKey(projectId, documentId as string, sourceSha256 as string)), projectId, documentId, sourceSha256); } catch { return null; }
+}
+/** True when this drawing's stored record exists but cannot be read (damaged, or not a record). It is left in storage; the page says so instead of showing "Not recorded". */
+export function storedViewIsUnreadable(projectId: string, documentId: string | null | undefined, sourceSha256: string | null | undefined): boolean {
+  const storage = deviceStorage();
+  if (!storage || !validId(projectId) || !validId(documentId) || !validSha(sourceSha256)) return false;
+  try {
+    const raw = storage.getItem(modelViewRecordKey(projectId, documentId as string, sourceSha256 as string));
+    return raw !== null && parseRecord(raw, projectId, documentId, sourceSha256) === null;
+  } catch { return false; }
+}
 /** Whether the recorded view was also written to this device's storage, so the page can say what it is. */
 export const recordedViewIsSaved = () => recorded !== null && recordedSaved;
-/** Reads back a stored record for this project and source into the session. Returns the recorded view, or null when there is none for this source. */
+/** Reads back this drawing's stored record into the session. Returns the recorded view, or null when there is none for this drawing. */
 export function loadRecordedModelView(projectId: string, documentId: string | null | undefined, sourceSha256: string | null | undefined): ModelViewSnapshot | null {
   if (recorded && matches(recorded, projectId, documentId, sourceSha256)) return recorded;
-  const stored = readStoredModelView(deviceStorage(), projectId, documentId, sourceSha256);
+  const storage = deviceStorage();
+  let stored = readStoredModelView(storage, projectId, documentId, sourceSha256);
+  if (!stored && storage && validId(projectId) && validId(documentId) && validSha(sourceSha256)) {
+    // A record saved under the earlier per-project key: adopt it for this drawing if it is this drawing's, and move it only after the new copy is written.
+    let legacy: ModelViewSnapshot | null = null;
+    try { legacy = parseRecord(storage.getItem(LEGACY_RECORD_KEY + projectId), projectId, documentId, sourceSha256); } catch { legacy = null; }
+    if (legacy && writeStoredModelView(storage, legacy)) { try { storage.removeItem(LEGACY_RECORD_KEY + projectId); } catch { /* the copy is already safe */ } stored = legacy; }
+    else if (legacy) stored = legacy;
+  }
   if (!stored) return null;
   recorded = stored; recordedSaved = true; notify();
   return recorded;
+}
+/**
+ * Removes stored records of THIS project whose drawing is no longer in it, or whose source bytes changed since the record was made. Nothing else is ever deleted:
+ * not another project's record, and not anything when the document list is empty (it may simply not be loaded yet).
+ */
+export function pruneStoredModelViews(projectId: string, documents: ReadonlyArray<{ id: string; sha256: string | null | undefined }>): { removed: number } {
+  const storage = deviceStorage();
+  if (!storage || !documents.length || !validId(projectId)) return { removed: 0 };
+  const live = new Set(documents.map((d) => modelViewRecordKey(projectId, d.id, d.sha256 ?? "")));
+  const mine: string[] = [];
+  try {
+    for (let i = 0; i < storage.length; i++) {
+      const key = storage.key(i);
+      if (!key || !key.startsWith(MODEL_VIEW_RECORD_KEY)) continue;
+      try { const parts = JSON.parse(key.slice(MODEL_VIEW_RECORD_KEY.length)); if (Array.isArray(parts) && parts[0] === projectId) mine.push(key); } catch { /* not ours */ }
+    }
+  } catch { return { removed: 0 }; }
+  let removed = 0;
+  for (const key of mine) if (!live.has(key)) { try { storage.removeItem(key); removed++; } catch { /* leave it */ } }
+  if (removed && recorded && !live.has(modelViewRecordKey(recorded.projectId, recorded.documentId, recorded.sourceSha256)) && recorded.projectId === projectId) { recorded = null; recordedSaved = false; notify(); }
+  return { removed };
 }
 /** R-08: the Render page asks the Model viewer to reopen the recorded view; the viewer takes the request once it shows the matching scene. */
 let pendingRestore: ModelViewSnapshot | null = null;
 export const requestViewRestore = (snapshot: ModelViewSnapshot) => { pendingRestore = snapshot; notify(); };
 export const pendingViewRestore = () => pendingRestore;
 export const clearViewRestore = () => { if (pendingRestore) { pendingRestore = null; notify(); } };
-/** A source change invalidates both snapshots; leaving Model for Render does not. */
+/** A source change clears the session's snapshots; leaving Model for Render does not. Stored records are only ever removed by pruneStoredModelViews. */
 export function invalidateModelViews(projectId: string | null | undefined, documentId: string | null | undefined, sourceSha256: string | null | undefined) {
   let changed = false;
   if (latest && !matches(latest, projectId, documentId, sourceSha256)) { latest = null; latestInputKey = ""; changed = true; }
-  if (recorded && !matches(recorded, projectId, documentId, sourceSha256)) { if (recorded.projectId === projectId) dropStoredRecord(projectId); recorded = null; recordedSaved = false; changed = true; }
+  // The session forgets a record that is not for this drawing; the stored copy is NOT touched (a switch of drawing or project must never delete one).
+  if (recorded && !matches(recorded, projectId, documentId, sourceSha256)) { recorded = null; recordedSaved = false; changed = true; }
   if (pendingRestore && !matches(pendingRestore, projectId, documentId, sourceSha256)) { pendingRestore = null; changed = true; }
   if (changed) notify();
 }

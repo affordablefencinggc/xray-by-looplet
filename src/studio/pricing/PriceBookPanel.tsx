@@ -19,6 +19,8 @@ import "./priceBooks.css";
 import { workbookPriceTable, type PriceWorkbook } from "./priceWorkbookTable.ts";
 import { readPriceWorkbookInWorker } from "./priceWorkbookClient.ts";
 import { PricingResearchPanel } from "./PricingResearchPanel.tsx";
+import { TypedRateForm } from "./TypedRateForm.tsx";
+import { addTypedPricedLine, type TypedRateInput } from "./typedRate.ts";
 import { clearBomMapping, setBomMapping, setBomNoRate, materialPriceCoverage, syncBomPricedLines, type BomPricingChange, type BomPricingSource } from "./bomPricing.ts";
 import { priceBookLibrarySchema } from "./priceBooks.ts";
 import { buildQuoteDraft, issueQuote, quoteDraftPdf, type QuoteDraft, type QuoteRegister } from "./quotePdf.ts";
@@ -174,9 +176,17 @@ export function PriceBookPanel({ jobId, onSessionChange, bom: materialBom = null
       setNotice("");
     } catch (error) { setNotice(priceBookError(error)); }
   }
+  // Walk 37 B1: a rate the person types is kept as a typed price book revision and priced at once; nothing is saved if it is refused.
+  async function addTypedLine(typed: TypedRateInput) {
+    if (!value) return false;
+    try { const added = await addTypedPricedLine(value, typed); return await save(added.library, added.message); }
+    catch (error) { setNotice(priceBookError(error)); return false; }
+  }
+  const typedCurrency = value?.books.at(-1)?.revisions.at(-1)?.metadata.currency ?? "AUD";
   function chooseRate(b: PriceBook, rev: number, sourceLine: number) { setSelection({ bookId: b.id, revision: rev, sourceLine }); setQuantity(""); setTab("worksheet"); setNotice(""); }
   const disabled = busy || !value || session?.blocked;
   const savedNote = <p className="price-help">Saved with this project on this device. Your existing reference sheet remains available in Settings. Map material-register items to rates once and their priced lines follow each new material build; other worksheet quantities are entered by you.</p>;
+  const statusNodes = saveState ? <p role="status" data-save-state={saveState.kind} className={saveState.kind === "failed" ? "price-warning" : "price-help"}>{describeSaveState(saveState)}{saveState.kind === "failed" && lastAttempt.current && <> <button className="pill" disabled={busy} onClick={() => { const a = lastAttempt.current; if (a) void save(a.next, a.message).then(ok => { if (ok) setSelection(null); }); }}>Retry save</button></>}</p> : null;
   return <section className="price-books" aria-label="Project price books" data-price-import-state={readingWorkbook ? "loading" : review ? "review" : file ? parseError || rows?.errors.length ? "invalid" : table && mapping ? "ready" : "choose-sheet" : "idle"} data-price-import-rows={rows?.rows.length ?? 0}>
     <header><div><h2>Price books</h2><p>Import supplier sheets, preserve revisions and apply chosen rates to a priced worksheet.</p></div>
       <button className="pill" disabled={busy} onClick={() => { setSession(readBrowserPriceBooks(jobId)); setReview(null); setNotice("Library reloaded."); }}><RefreshCw size={16} />Reload library</button></header>
@@ -186,8 +196,9 @@ export function PriceBookPanel({ jobId, onSessionChange, bom: materialBom = null
       <button className="pill" aria-pressed={tab === "worksheet"} onClick={() => setTab("worksheet")}>Priced worksheet ({value?.worksheet.length ?? 0})</button>
     </div>
     {session?.error && <p className="price-notice" role="alert">{session.error}</p>}
-    {notice && <p className="price-notice" role="status">{notice}</p>}
-    {saveState && <p role="status" data-save-state={saveState.kind} className={saveState.kind === "failed" ? "price-warning" : "price-help"}>{describeSaveState(saveState)}{saveState.kind === "failed" && lastAttempt.current && <> <button className="pill" disabled={busy} onClick={() => { const a = lastAttempt.current; if (a) void save(a.next, a.message).then(ok => { if (ok) setSelection(null); }); }}>Retry save</button></>}</p>}
+    {/* On the Priced worksheet tab the notice and the saved status sit under the lines, so a message after Add reviewed priced line never pushes the lines down; a failed save stays on top. */}
+    {(tab !== "worksheet" || saveState?.kind === "failed") && statusNodes}
+    {tab !== "worksheet" && notice && <p className="price-notice" role="status">{notice}</p>}
     {tab !== "worksheet" && savedNote}
     {tab === "import" && <>
       <div className="price-actions"><button className="pill" disabled={disabled} onClick={() => input.current?.click()}><FileUp size={16} />Choose CSV or Excel workbook</button>
@@ -229,13 +240,16 @@ export function PriceBookPanel({ jobId, onSessionChange, bom: materialBom = null
     </>}
     {tab === "worksheet" && <>
       <section className="price-lines" aria-label="Priced lines">
+      <details className="price-typed-details" open={!value?.worksheet.length}><summary>Price a line with your own rate</summary>
+        <TypedRateForm disabled={!!disabled} currency={typedCurrency} onAdd={addTypedLine} /></details>
       {rate && revision && book && <div className="price-review"><h3>Review priced line</h3><p><strong>{rate.description}</strong> · {rate.stockCode || "No stock code"}</p><p>{quoteRate(rate.rate)} {revision.metadata.currency} / {rate.unit} · {taxLabel(revision.metadata.taxBasis)} · {book.name} revision {revision.revision}</p>
         {book.revisions.length > revision.revision && <p>A newer revision exists. This line will use the older revision you selected.</p>}
         <label>Quantity ({rate.unit})<input inputMode="decimal" value={quantity} onChange={e => setQuantity(e.target.value)} /></label>{quantityError && <p role="alert">{quantityError}</p>}
         {amount && <p className="price-amount">Line amount: {revision.metadata.currency} {amount} · {taxLabel(revision.metadata.taxBasis)}</p>}
         <div className="price-actions"><button className="pill primary" disabled={disabled || !amount} onClick={() => { if (value && selection) { try { void save(addPricedLine(value, selection.bookId, selection.revision, selection.sourceLine, quantity), "Reviewed rate applied to the priced worksheet.").then(ok => { if (ok) setSelection(null); }); } catch (error) { setNotice(priceBookError(error)); } } }}><Plus size={16} />Add reviewed priced line</button><button className="pill" onClick={() => setSelection(null)}>Cancel line</button></div>
       </div>}
-      {!value?.worksheet.length && <div className="price-empty"><h3>No priced lines yet</h3><p>Open a price book in the library and choose Use rate. You will review the quantity and amount before adding it.</p><button className="pill" onClick={() => setTab("library")}>Browse price books</button></div>}
+      {!!value?.worksheet.length && value && <p className="price-lines-summary" role="group" aria-label="Priced lines summary" data-testid="price-lines-summary"><strong>{value.worksheet.length} priced line{value.worksheet.length === 1 ? "" : "s"}</strong>{pricedWorksheetTotals(value).map((total, i) => <span key={i}>{total.currency} {total.amount} · {taxLabel(total.taxBasis)}</span>)}<button type="button" className="pill" onClick={() => document.querySelector<HTMLElement>("nav.section-jump")?.scrollIntoView({ block: "start", behavior: "instant" as ScrollBehavior })}>Go to sections</button></p>}
+      {!value?.worksheet.length && <div className="price-empty"><h3>No priced lines yet</h3><p>Type a quantity and your own rate above, or open a price book in the library and choose Use rate. You will review the quantity and amount before adding it.</p><button className="pill" onClick={() => setTab("library")}>Browse price books</button></div>}
       {value?.worksheet.map(line => { const resolved = resolvePricedLine(value, line); let basis = "";
         if (line.bom?.normalization) try { basis = normalizeMaterialQuantity({ quantity: line.bom.bomQuantity, materialUnit: line.bom.unit, supplierUnit: resolved.row.unit,
           normalization: line.bom.normalization, rounding: line.bom.rounding }).basis; }
@@ -245,6 +259,8 @@ export function PriceBookPanel({ jobId, onSessionChange, bom: materialBom = null
       {!!value?.worksheet.length && <><button className="pill" onClick={() => { const csv = pricedWorksheetCsv(value); download(csv, "project-priced-worksheet.csv"); logExport("priced-worksheet-csv", value.jobId, "project-priced-worksheet.csv", value.revision, csv); }}><Download size={16} />Export priced worksheet CSV</button>
         <div className="price-review"><h3>Worksheet subtotals</h3>{pricedWorksheetTotals(value).map((total, i) => <p key={i}><strong>{total.currency} {total.amount}</strong> · {taxLabel(total.taxBasis)}{total.taxPercent !== null ? ` (${total.taxPercent}%)` : ""} · {total.count} lines</p>)}<p className="price-help">Subtotals sum rounded line amounts. Different currencies, tax bases and amount precisions stay separate.</p></div></>}
       </section>
+      {notice && <p className="price-notice" role="status" data-testid="price-notice-below-lines">{notice}</p>}
+      {saveState?.kind !== "failed" && statusNodes}
       <SectionJump scope="section" targets={ESTIMATE_SECTIONS} />
       {savedNote}
       {materialBom && value && <FencingStockPanel request={stockRequest} source={materialBom} rules={value.fencingStockRules ?? []} plan={stock.plan} error={stock.error} disabled={!!disabled} onSave={saveStockRules} />}

@@ -7,7 +7,7 @@ import { GETTING_STARTED_STEPS } from "./gettingStartedSteps.ts";
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8");
 
 test("the getting-started steps run in the order a job goes in and every later step points at a real pane", () => {
-  assert.deepEqual(GETTING_STARTED_STEPS.map(s => s.id), ["open", "scale", "measure", "price", "check"]);
+  assert.deepEqual(GETTING_STARTED_STEPS.map(s => s.id), ["open", "see", "scale", "measure", "price", "check"]);
   assert.equal(GETTING_STARTED_STEPS[0].pane, null, "the first step is the one on this screen");
   const store = read("./store.ts");
   for (const step of GETTING_STARTED_STEPS) if (step.pane) assert.match(store, new RegExp(`["']${step.pane}["']`), step.pane + " is a pane");

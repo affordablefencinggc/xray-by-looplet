@@ -1,0 +1,628 @@
+{
+  "schema": "xray.takeoff.notice-link/v1",
+  "baseUrl": "http://127.0.0.1:8081/",
+  "mode": "green",
+  "startedAt": "2026-10-25T13:16:07.522Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "Synthetic-Unscaled-Plan.pdf": {
+      "path": "proof/growth/2026-10-25-plan-trace-locked-scale/fixture/Synthetic-Unscaled-Plan.pdf",
+      "sha256": "8a7fa6b9e7fee24150328ffa7658cfcc4b8b24ab7557bcd41ea65366c43dcb8b"
+    }
+  },
+  "source": {
+    "commit": "c008d8a388f1f5184e811a1ba4db4167defe57b2",
+    "subject": "Merge feature/r-wave1-3d-review: R-01 verified; R-02, R-07, R-08, R-14 walked and kept partial; keyboard orbit, pan, zoom and fit on the three 3D canvases; Fit recentres the plan-trace orbit target; recorded camera view saved with its project and restorable # checkpoint: r-wave1-merge",
+    "changes": "M src/studio/Studio.tsx\n M src/studio/measureNotice.ts\n M src/studio/shortcuts.ts\n?? src/studio/measureGate.ts\n?? src/studio/scaleCardLink.ts"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "steps": [
+            {
+              "id": "the-printed-scale-card-starts-below-the-first-screen",
+              "pass": true,
+              "text": "card top 783, usable bottom 755"
+            },
+            {
+              "id": "the-notice-offers-an-apply-printed-scale-button",
+              "pass": true,
+              "text": "1 button in the notice"
+            },
+            {
+              "id": "one-click-brings-the-card-into-view",
+              "pass": true,
+              "text": "card top 783 -> 399 (bottom 523, usable 755)"
+            },
+            {
+              "id": "focus-is-in-the-ratio-field",
+              "pass": true,
+              "text": "{\"label\":\"Printed scale denominator\",\"inCard\":true,\"tag\":\"INPUT\"}"
+            },
+            {
+              "id": "tab-from-the-field-reaches-apply",
+              "pass": true,
+              "text": "focus is on \"Apply printed scale\""
+            },
+            {
+              "id": "typing-100-and-pressing-enter-locks-the-scale",
+              "pass": true,
+              "text": "locked: true"
+            },
+            {
+              "id": "the-scale-is-unset-again",
+              "pass": true,
+              "text": "locked: false"
+            },
+            {
+              "id": "the-tool-bar-says-why",
+              "pass": true,
+              "text": "title: Set the scale first: Run, Area and the other measuring tools need a locked scale for this sheet."
+            },
+            {
+              "id": "the-run-button-is-really-disabled",
+              "pass": true,
+              "text": "isDisabled true"
+            },
+            {
+              "id": "the-l-shortcut-picks-no-tool-while-the-scale-is-unset",
+              "pass": true,
+              "text": "tool \"none\", pane measure"
+            },
+            {
+              "id": "the-a-shortcut-picks-no-tool-while-the-scale-is-unset",
+              "pass": true,
+              "text": "tool \"none\", pane measure"
+            },
+            {
+              "id": "the-c-shortcut-picks-no-tool-while-the-scale-is-unset",
+              "pass": true,
+              "text": "tool \"none\", pane measure"
+            },
+            {
+              "id": "the-r-shortcut-picks-no-tool-while-the-scale-is-unset",
+              "pass": true,
+              "text": "tool \"none\", pane measure"
+            },
+            {
+              "id": "run-is-not-pressed",
+              "pass": true,
+              "text": "aria-pressed false"
+            },
+            {
+              "id": "the-m-shortcut-still-works",
+              "pass": true,
+              "text": "tool \"none\""
+            },
+            {
+              "id": "the-register-button-is-in-the-notice",
+              "pass": true,
+              "text": "1 button"
+            },
+            {
+              "id": "review-drawing-register-opens-the-project-dialog",
+              "pass": true,
+              "text": "dialog titled: Project"
+            },
+            {
+              "id": "the-source-drawing-register-is-in-the-dialog-and-visible",
+              "pass": true,
+              "text": "1 heading, visible true"
+            },
+            {
+              "id": "the-pane-behind-is-still-measure",
+              "pass": true,
+              "text": "pane measure"
+            },
+            {
+              "id": "escape-closes-the-dialog",
+              "pass": true,
+              "text": "0 dialogs"
+            },
+            {
+              "id": "with-the-scale-locked-l-picks-run-as-before",
+              "pass": true,
+              "text": "tool \"length\""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "steps": [
+            {
+              "id": "the-printed-scale-card-starts-below-the-first-screen",
+              "pass": true,
+              "text": "card top 2139, usable bottom 1067"
+            },
+            {
+              "id": "the-notice-offers-an-apply-printed-scale-button",
+              "pass": true,
+              "text": "1 button in the notice"
+            },
+            {
+              "id": "one-click-brings-the-card-into-view",
+              "pass": true,
+              "text": "card top 2139 -> 604 (bottom 676, usable 1067)"
+            },
+            {
+              "id": "focus-is-in-the-ratio-field",
+              "pass": true,
+              "text": "{\"label\":\"Printed scale denominator\",\"inCard\":true,\"tag\":\"INPUT\"}"
+            },
+            {
+              "id": "tab-from-the-field-reaches-apply",
+              "pass": true,
+              "text": "focus is on \"Apply printed scale\""
+            },
+            {
+              "id": "typing-100-and-pressing-enter-locks-the-scale",
+              "pass": true,
+              "text": "locked: true"
+            },
+            {
+              "id": "the-scale-is-unset-again",
+              "pass": true,
+              "text": "locked: false"
+            },
+            {
+              "id": "the-tool-bar-says-why",
+              "pass": true,
+              "text": "title: Set the scale first: Run, Area and the other measuring tools need a locked scale for this sheet."
+            },
+            {
+              "id": "the-run-button-is-really-disabled",
+              "pass": true,
+              "text": "isDisabled true"
+            },
+            {
+              "id": "the-l-shortcut-picks-no-tool-while-the-scale-is-unset",
+              "pass": true,
+              "text": "tool \"none\", pane measure"
+            },
+            {
+              "id": "the-a-shortcut-picks-no-tool-while-the-scale-is-unset",
+              "pass": true,
+              "text": "tool \"none\", pane measure"
+            },
+            {
+              "id": "the-c-shortcut-picks-no-tool-while-the-scale-is-unset",
+              "pass": true,
+              "text": "tool \"none\", pane measure"
+            },
+            {
+              "id": "the-r-shortcut-picks-no-tool-while-the-scale-is-unset",
+              "pass": true,
+              "text": "tool \"none\", pane measure"
+            },
+            {
+              "id": "run-is-not-pressed",
+              "pass": true,
+              "text": "aria-pressed false"
+            },
+            {
+              "id": "the-m-shortcut-still-works",
+              "pass": true,
+              "text": "tool \"none\""
+            },
+            {
+              "id": "the-register-button-is-in-the-notice",
+              "pass": true,
+              "text": "1 button"
+            },
+            {
+              "id": "review-drawing-register-opens-the-project-dialog",
+              "pass": true,
+              "text": "dialog titled: Project"
+            },
+            {
+              "id": "the-source-drawing-register-is-in-the-dialog-and-visible",
+              "pass": true,
+              "text": "1 heading, visible true"
+            },
+            {
+              "id": "the-pane-behind-is-still-measure",
+              "pass": true,
+              "text": "pane measure"
+            },
+            {
+              "id": "escape-closes-the-dialog",
+              "pass": true,
+              "text": "0 dialogs"
+            },
+            {
+              "id": "with-the-scale-locked-l-picks-run-as-before",
+              "pass": true,
+              "text": "tool \"length\""
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "Takeoff > Measure, scale not set: the notice has an Apply printed scale button; the card it leads to is below the fold",
+      "file": "runs/desktop-1280x800/01-notice-with-the-link.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 120872,
+      "sha256": "3d1f27115007f966f580432775ba83cb326c1183d2fa0d4337d5a4af2af56f9d"
+    },
+    {
+      "kind": "After one click on the notice button: the printed-scale card is on screen with the ratio field focused",
+      "file": "runs/desktop-1280x800/02-card-in-view-and-focused.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 120039,
+      "sha256": "2d1e55bc8af63d2cf3abbdcd17f81cfc88a1065eecd629ce8373f34da5bdb9cc"
+    },
+    {
+      "kind": "Scale applied from the keyboard after the link: Scale set card above the plan",
+      "file": "runs/desktop-1280x800/03-scale-applied-by-keyboard.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 114390,
+      "sha256": "bc54eef96dd89597d225984fdc2b8afe452ad4fb15036aa97cd4b2f14ae3c398"
+    },
+    {
+      "kind": "Measurement tools expanded with the scale unset: greyed and disabled, the bar carries the reason as its tooltip",
+      "file": "runs/desktop-1280x800/04-tools-off-with-the-scale-unset.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 131826,
+      "sha256": "c2952cc4bb8c3369a1be6b5564bc128c5a5c981b5de1d77ea9b419f5537c627e"
+    },
+    {
+      "kind": "Review drawing register: the Project dialog with the Source drawing register",
+      "file": "runs/desktop-1280x800/05-register-dialog.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 79224,
+      "sha256": "fdd83d6977dc69f2e42cd99f029a2541d25dbd335430e360b5a78f080aaaa464"
+    },
+    {
+      "kind": "Scale locked: the L shortcut selects Run again",
+      "file": "runs/desktop-1280x800/06-run-by-shortcut-once-scaled.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 113796,
+      "sha256": "a827bad70b51180a1ae59dc80cc5fc7feb38770a80ee09273b44950152180032"
+    },
+    {
+      "kind": "Takeoff > Measure, scale not set: the notice has an Apply printed scale button; the card it leads to is below the fold",
+      "file": "runs/tablet-834x1112/01-notice-with-the-link.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 74347,
+      "sha256": "ca26ec6929b22b22e8f6d134107f978d64083024200f6de2e3a844af0599fbbc"
+    },
+    {
+      "kind": "After one click on the notice button: the printed-scale card is on screen with the ratio field focused",
+      "file": "runs/tablet-834x1112/02-card-in-view-and-focused.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 96174,
+      "sha256": "b3ddb25701bc77bb98d614fc51e47517e0fbf36687fdd398c0ab22204fd7c25c"
+    },
+    {
+      "kind": "Scale applied from the keyboard after the link: Scale set card above the plan",
+      "file": "runs/tablet-834x1112/03-scale-applied-by-keyboard.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 68934,
+      "sha256": "2114c7c9ff5e189711687a36645462e9b64caaffd42ef974e97a0f9c9e08300d"
+    },
+    {
+      "kind": "Measurement tools expanded with the scale unset: greyed and disabled, the bar carries the reason as its tooltip",
+      "file": "runs/tablet-834x1112/04-tools-off-with-the-scale-unset.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 76202,
+      "sha256": "197cfa8ab5505773192f7e5b0693eb8c690e82ff4524662b65dfd7e79616a71d"
+    },
+    {
+      "kind": "Review drawing register: the Project dialog with the Source drawing register",
+      "file": "runs/tablet-834x1112/05-register-dialog.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 88967,
+      "sha256": "3d2e39506008101a4d6f8fca246e10f2fada7158c41f6ccbe6bc116b623be998"
+    },
+    {
+      "kind": "Scale locked: the L shortcut selects Run again",
+      "file": "runs/tablet-834x1112/06-run-by-shortcut-once-scaled.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 84549,
+      "sha256": "8d8ee05f0c256a6df82865940314fcd4369aa93ee0b0fce9c1008dc05b760847"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "the-printed-scale-card-starts-below-the-first-screen",
+          "pass": true,
+          "text": "card top 783, usable bottom 755"
+        },
+        {
+          "id": "the-notice-offers-an-apply-printed-scale-button",
+          "pass": true,
+          "text": "1 button in the notice"
+        },
+        {
+          "id": "one-click-brings-the-card-into-view",
+          "pass": true,
+          "text": "card top 783 -> 399 (bottom 523, usable 755)"
+        },
+        {
+          "id": "focus-is-in-the-ratio-field",
+          "pass": true,
+          "text": "{\"label\":\"Printed scale denominator\",\"inCard\":true,\"tag\":\"INPUT\"}"
+        },
+        {
+          "id": "tab-from-the-field-reaches-apply",
+          "pass": true,
+          "text": "focus is on \"Apply printed scale\""
+        },
+        {
+          "id": "typing-100-and-pressing-enter-locks-the-scale",
+          "pass": true,
+          "text": "locked: true"
+        },
+        {
+          "id": "the-scale-is-unset-again",
+          "pass": true,
+          "text": "locked: false"
+        },
+        {
+          "id": "the-tool-bar-says-why",
+          "pass": true,
+          "text": "title: Set the scale first: Run, Area and the other measuring tools need a locked scale for this sheet."
+        },
+        {
+          "id": "the-run-button-is-really-disabled",
+          "pass": true,
+          "text": "isDisabled true"
+        },
+        {
+          "id": "the-l-shortcut-picks-no-tool-while-the-scale-is-unset",
+          "pass": true,
+          "text": "tool \"none\", pane measure"
+        },
+        {
+          "id": "the-a-shortcut-picks-no-tool-while-the-scale-is-unset",
+          "pass": true,
+          "text": "tool \"none\", pane measure"
+        },
+        {
+          "id": "the-c-shortcut-picks-no-tool-while-the-scale-is-unset",
+          "pass": true,
+          "text": "tool \"none\", pane measure"
+        },
+        {
+          "id": "the-r-shortcut-picks-no-tool-while-the-scale-is-unset",
+          "pass": true,
+          "text": "tool \"none\", pane measure"
+        },
+        {
+          "id": "run-is-not-pressed",
+          "pass": true,
+          "text": "aria-pressed false"
+        },
+        {
+          "id": "the-m-shortcut-still-works",
+          "pass": true,
+          "text": "tool \"none\""
+        },
+        {
+          "id": "the-register-button-is-in-the-notice",
+          "pass": true,
+          "text": "1 button"
+        },
+        {
+          "id": "review-drawing-register-opens-the-project-dialog",
+          "pass": true,
+          "text": "dialog titled: Project"
+        },
+        {
+          "id": "the-source-drawing-register-is-in-the-dialog-and-visible",
+          "pass": true,
+          "text": "1 heading, visible true"
+        },
+        {
+          "id": "the-pane-behind-is-still-measure",
+          "pass": true,
+          "text": "pane measure"
+        },
+        {
+          "id": "escape-closes-the-dialog",
+          "pass": true,
+          "text": "0 dialogs"
+        },
+        {
+          "id": "with-the-scale-locked-l-picks-run-as-before",
+          "pass": true,
+          "text": "tool \"length\""
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "the-printed-scale-card-starts-below-the-first-screen",
+          "pass": true,
+          "text": "card top 2139, usable bottom 1067"
+        },
+        {
+          "id": "the-notice-offers-an-apply-printed-scale-button",
+          "pass": true,
+          "text": "1 button in the notice"
+        },
+        {
+          "id": "one-click-brings-the-card-into-view",
+          "pass": true,
+          "text": "card top 2139 -> 604 (bottom 676, usable 1067)"
+        },
+        {
+          "id": "focus-is-in-the-ratio-field",
+          "pass": true,
+          "text": "{\"label\":\"Printed scale denominator\",\"inCard\":true,\"tag\":\"INPUT\"}"
+        },
+        {
+          "id": "tab-from-the-field-reaches-apply",
+          "pass": true,
+          "text": "focus is on \"Apply printed scale\""
+        },
+        {
+          "id": "typing-100-and-pressing-enter-locks-the-scale",
+          "pass": true,
+          "text": "locked: true"
+        },
+        {
+          "id": "the-scale-is-unset-again",
+          "pass": true,
+          "text": "locked: false"
+        },
+        {
+          "id": "the-tool-bar-says-why",
+          "pass": true,
+          "text": "title: Set the scale first: Run, Area and the other measuring tools need a locked scale for this sheet."
+        },
+        {
+          "id": "the-run-button-is-really-disabled",
+          "pass": true,
+          "text": "isDisabled true"
+        },
+        {
+          "id": "the-l-shortcut-picks-no-tool-while-the-scale-is-unset",
+          "pass": true,
+          "text": "tool \"none\", pane measure"
+        },
+        {
+          "id": "the-a-shortcut-picks-no-tool-while-the-scale-is-unset",
+          "pass": true,
+          "text": "tool \"none\", pane measure"
+        },
+        {
+          "id": "the-c-shortcut-picks-no-tool-while-the-scale-is-unset",
+          "pass": true,
+          "text": "tool \"none\", pane measure"
+        },
+        {
+          "id": "the-r-shortcut-picks-no-tool-while-the-scale-is-unset",
+          "pass": true,
+          "text": "tool \"none\", pane measure"
+        },
+        {
+          "id": "run-is-not-pressed",
+          "pass": true,
+          "text": "aria-pressed false"
+        },
+        {
+          "id": "the-m-shortcut-still-works",
+          "pass": true,
+          "text": "tool \"none\""
+        },
+        {
+          "id": "the-register-button-is-in-the-notice",
+          "pass": true,
+          "text": "1 button"
+        },
+        {
+          "id": "review-drawing-register-opens-the-project-dialog",
+          "pass": true,
+          "text": "dialog titled: Project"
+        },
+        {
+          "id": "the-source-drawing-register-is-in-the-dialog-and-visible",
+          "pass": true,
+          "text": "1 heading, visible true"
+        },
+        {
+          "id": "the-pane-behind-is-still-measure",
+          "pass": true,
+          "text": "pane measure"
+        },
+        {
+          "id": "escape-closes-the-dialog",
+          "pass": true,
+          "text": "0 dialogs"
+        },
+        {
+          "id": "with-the-scale-locked-l-picks-run-as-before",
+          "pass": true,
+          "text": "tool \"length\""
+        }
+      ]
+    }
+  ],
+  "finishedAt": "2026-10-25T13:16:54.359Z"
+}

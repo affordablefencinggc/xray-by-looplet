@@ -1,0 +1,390 @@
+{
+  "schema": "xray.electrical.n01-register-edges/v1",
+  "mode": "expect-red",
+  "startedAt": "2026-10-25T15:44:35.361Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "baseUrl": "http://127.0.0.1:8101/",
+  "headless": true,
+  "source": {
+    "branch": "feature/electrical-n01-register-edges-baseline",
+    "commit": "fe76d7cfc22e8141fd3e75c485dce94f6ec1d857"
+  },
+  "fixture": "Synthetic DB-1, circuit register rows and load/way CSV only; no source plan or external standard.",
+  "runs": [
+    {
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "synthetic-duplicate-candidate-survives-save-and-reload",
+          "pass": true,
+          "listedId": "SYNTH-LGT-1",
+          "scheduleOnlyId": "SYNTH-LGT-2"
+        },
+        {
+          "id": "expected-red-saved-json-duplicate-refusal-is-offscreen",
+          "pass": true,
+          "observed": {
+            "text": "Circuit id SYNTH-LGT-1 appears more than once, so it cannot be renamed without ambiguity.",
+            "role": "status",
+            "visible": false,
+            "box": {
+              "x": 322,
+              "y": -1407.953125,
+              "width": 496,
+              "height": 36
+            },
+            "inputValue": "SYNTH-LGT-1",
+            "invalid": null
+          }
+        },
+        {
+          "id": "expected-red-schedule-only-id-is-accepted",
+          "pass": true,
+          "observed": {
+            "accepted": true,
+            "id": "SYNTH-LGT-2",
+            "noticeCount": 0
+          }
+        },
+        {
+          "id": "expected-red-registry-refusal-is-offscreen",
+          "pass": true,
+          "observed": {
+            "text": "Circuit id SYNTH-LGT-2 already exists. The previous id and linked records were kept.",
+            "role": "status",
+            "visible": false,
+            "box": {
+              "x": 322,
+              "y": -1407.953125,
+              "width": 496,
+              "height": 18
+            },
+            "inputValue": "SYNTH-CIRCUIT-7",
+            "invalid": null
+          }
+        },
+        {
+          "id": "expected-red-empty-id-refusal-is-offscreen-after-click",
+          "pass": true,
+          "observed": {
+            "text": "Circuit id cannot be empty. The previous id and linked records were kept.",
+            "role": "status",
+            "visible": false,
+            "box": {
+              "x": 322,
+              "y": -1377.953125,
+              "width": 496,
+              "height": 18
+            },
+            "inputValue": "SYNTH-CIRCUIT-6",
+            "invalid": null
+          }
+        },
+        {
+          "id": "expected-red-case-only-collision-is-accepted",
+          "pass": true,
+          "observed": {
+            "accepted": true,
+            "id": "synth-pump-3"
+          }
+        },
+        {
+          "id": "expected-red-new-row-schedule-collision-is-accepted",
+          "pass": true,
+          "observed": {
+            "accepted": true,
+            "id": "SYNTH-LOAD-1",
+            "formError": "Circuit 9 board: enter the identifier."
+          }
+        },
+        {
+          "id": "expected-red-long-label-has-no-node-clip",
+          "pass": true,
+          "observed": {
+            "found": true,
+            "title": "Circuit SYNTHETIC-CIRCUIT-WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW. Synthetic SYNTHETIC-CIRCUIT-WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+            "labelClip": null,
+            "detailClip": null,
+            "pageOverflow": false
+          }
+        },
+        {
+          "id": "expected-red-run-2-error-uses-legacy-prefix",
+          "pass": true,
+          "errorText": "Voltage drop run 2 route length: enter the value."
+        },
+        {
+          "id": "no-page-width-overflow",
+          "pass": true,
+          "overflow": false,
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          }
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-red/desktop-1280x800/rename-refusal-notice.png",
+          "label": "A duplicate circuit id loaded from saved JSON is refused beside the edited row",
+          "width": 1280,
+          "height": 800,
+          "bytes": 106994,
+          "sha256": "eb444a8b121734d631af76acafb12d7a44fd59ad1fdfd8d1000d01d46c19479f"
+        },
+        {
+          "file": "runs-red/desktop-1280x800/new-row-refusal.png",
+          "label": "A new registry row cannot reuse a circuit id already present in the saved load schedule",
+          "width": 1280,
+          "height": 800,
+          "bytes": 106280,
+          "sha256": "12de50135ffa8d7f7a505abb27a13ad8d2d964ae4a3b7095eacdcfeba2473d22"
+        },
+        {
+          "file": "runs-red/desktop-1280x800/long-diagram-labels.png",
+          "label": "The full source-linked circuit id stays in the SVG title while visible node text stays inside the node",
+          "width": 1280,
+          "height": 800,
+          "bytes": 118028,
+          "sha256": "0366694fdb320c30c049942402d74de68603dc8ccb9e496c194b5af74a0dc1c5"
+        },
+        {
+          "file": "runs-red/desktop-1280x800/run-2-validation.png",
+          "label": "The second run validation error uses the same Run 2 label shown on the form",
+          "width": 1280,
+          "height": 800,
+          "bytes": 107074,
+          "sha256": "2c823a8d69d6baa6c24823153c981db08fe9dbb415bc0c20889184bf131a3b99"
+        }
+      ]
+    },
+    {
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "synthetic-duplicate-candidate-survives-save-and-reload",
+          "pass": true,
+          "listedId": "SYNTH-LGT-1",
+          "scheduleOnlyId": "SYNTH-LGT-2"
+        },
+        {
+          "id": "expected-red-saved-json-duplicate-refusal-is-offscreen",
+          "pass": true,
+          "observed": {
+            "text": "Circuit id SYNTH-LGT-1 appears more than once, so it cannot be renamed without ambiguity.",
+            "role": "status",
+            "visible": false,
+            "box": {
+              "x": 54,
+              "y": -2363.53125,
+              "width": 726,
+              "height": 18
+            },
+            "inputValue": "SYNTH-LGT-1",
+            "invalid": null
+          }
+        },
+        {
+          "id": "expected-red-schedule-only-id-is-accepted",
+          "pass": true,
+          "observed": {
+            "accepted": true,
+            "id": "SYNTH-LGT-2",
+            "noticeCount": 0
+          }
+        },
+        {
+          "id": "expected-red-registry-refusal-is-offscreen",
+          "pass": true,
+          "observed": {
+            "text": "Circuit id SYNTH-LGT-2 already exists. The previous id and linked records were kept.",
+            "role": "status",
+            "visible": false,
+            "box": {
+              "x": 54,
+              "y": -2363.53125,
+              "width": 726,
+              "height": 18
+            },
+            "inputValue": "SYNTH-CIRCUIT-7",
+            "invalid": null
+          }
+        },
+        {
+          "id": "expected-red-empty-id-refusal-is-offscreen-after-click",
+          "pass": true,
+          "observed": {
+            "text": "Circuit id cannot be empty. The previous id and linked records were kept.",
+            "role": "status",
+            "visible": false,
+            "box": {
+              "x": 54,
+              "y": -2333.53125,
+              "width": 726,
+              "height": 18
+            },
+            "inputValue": "SYNTH-CIRCUIT-6",
+            "invalid": null
+          }
+        },
+        {
+          "id": "expected-red-case-only-collision-is-accepted",
+          "pass": true,
+          "observed": {
+            "accepted": true,
+            "id": "synth-pump-3"
+          }
+        },
+        {
+          "id": "expected-red-new-row-schedule-collision-is-accepted",
+          "pass": true,
+          "observed": {
+            "accepted": true,
+            "id": "SYNTH-LOAD-1",
+            "formError": "Circuit 9 board: enter the identifier."
+          }
+        },
+        {
+          "id": "expected-red-long-label-has-no-node-clip",
+          "pass": true,
+          "observed": {
+            "found": true,
+            "title": "Circuit SYNTHETIC-CIRCUIT-WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW. Synthetic SYNTHETIC-CIRCUIT-WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+            "labelClip": null,
+            "detailClip": null,
+            "pageOverflow": false
+          }
+        },
+        {
+          "id": "expected-red-run-2-error-uses-legacy-prefix",
+          "pass": true,
+          "errorText": "Voltage drop run 2 route length: enter the value."
+        },
+        {
+          "id": "no-page-width-overflow",
+          "pass": true,
+          "overflow": false,
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          }
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-red/tablet-834x1112/rename-refusal-notice.png",
+          "label": "A duplicate circuit id loaded from saved JSON is refused beside the edited row",
+          "width": 834,
+          "height": 1112,
+          "bytes": 59116,
+          "sha256": "6196dd7c3613ef04648d553fe4a8ca3e35e668c8769421add3a43a0004014c66"
+        },
+        {
+          "file": "runs-red/tablet-834x1112/new-row-refusal.png",
+          "label": "A new registry row cannot reuse a circuit id already present in the saved load schedule",
+          "width": 834,
+          "height": 1112,
+          "bytes": 57717,
+          "sha256": "f7aab621f6119023c95f381e0b88aca94c01183a2c6911d75d760ec8890f62c4"
+        },
+        {
+          "file": "runs-red/tablet-834x1112/long-diagram-labels.png",
+          "label": "The full source-linked circuit id stays in the SVG title while visible node text stays inside the node",
+          "width": 834,
+          "height": 1112,
+          "bytes": 98169,
+          "sha256": "7ae9a2ff81ecd112424f104cb15fbcba970adff674d6bef95d112217f5a629e2"
+        },
+        {
+          "file": "runs-red/tablet-834x1112/run-2-validation.png",
+          "label": "The second run validation error uses the same Run 2 label shown on the form",
+          "width": 834,
+          "height": 1112,
+          "bytes": 89499,
+          "sha256": "75dc702c7e5526cc4a92de9d98db298c032dc3bfb789492db4d29866a6dc3794"
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "httpFailures": [],
+  "finishedAt": "2026-10-25T15:46:04.477Z",
+  "result": "EXPECTED RED: baseline accepts schedule id collisions and leaves rename notices offscreen",
+  "screenshots": [
+    {
+      "file": "runs-red/desktop-1280x800/rename-refusal-notice.png",
+      "label": "A duplicate circuit id loaded from saved JSON is refused beside the edited row",
+      "width": 1280,
+      "height": 800,
+      "bytes": 106994,
+      "sha256": "eb444a8b121734d631af76acafb12d7a44fd59ad1fdfd8d1000d01d46c19479f"
+    },
+    {
+      "file": "runs-red/desktop-1280x800/new-row-refusal.png",
+      "label": "A new registry row cannot reuse a circuit id already present in the saved load schedule",
+      "width": 1280,
+      "height": 800,
+      "bytes": 106280,
+      "sha256": "12de50135ffa8d7f7a505abb27a13ad8d2d964ae4a3b7095eacdcfeba2473d22"
+    },
+    {
+      "file": "runs-red/desktop-1280x800/long-diagram-labels.png",
+      "label": "The full source-linked circuit id stays in the SVG title while visible node text stays inside the node",
+      "width": 1280,
+      "height": 800,
+      "bytes": 118028,
+      "sha256": "0366694fdb320c30c049942402d74de68603dc8ccb9e496c194b5af74a0dc1c5"
+    },
+    {
+      "file": "runs-red/desktop-1280x800/run-2-validation.png",
+      "label": "The second run validation error uses the same Run 2 label shown on the form",
+      "width": 1280,
+      "height": 800,
+      "bytes": 107074,
+      "sha256": "2c823a8d69d6baa6c24823153c981db08fe9dbb415bc0c20889184bf131a3b99"
+    },
+    {
+      "file": "runs-red/tablet-834x1112/rename-refusal-notice.png",
+      "label": "A duplicate circuit id loaded from saved JSON is refused beside the edited row",
+      "width": 834,
+      "height": 1112,
+      "bytes": 59116,
+      "sha256": "6196dd7c3613ef04648d553fe4a8ca3e35e668c8769421add3a43a0004014c66"
+    },
+    {
+      "file": "runs-red/tablet-834x1112/new-row-refusal.png",
+      "label": "A new registry row cannot reuse a circuit id already present in the saved load schedule",
+      "width": 834,
+      "height": 1112,
+      "bytes": 57717,
+      "sha256": "f7aab621f6119023c95f381e0b88aca94c01183a2c6911d75d760ec8890f62c4"
+    },
+    {
+      "file": "runs-red/tablet-834x1112/long-diagram-labels.png",
+      "label": "The full source-linked circuit id stays in the SVG title while visible node text stays inside the node",
+      "width": 834,
+      "height": 1112,
+      "bytes": 98169,
+      "sha256": "7ae9a2ff81ecd112424f104cb15fbcba970adff674d6bef95d112217f5a629e2"
+    },
+    {
+      "file": "runs-red/tablet-834x1112/run-2-validation.png",
+      "label": "The second run validation error uses the same Run 2 label shown on the form",
+      "width": 834,
+      "height": 1112,
+      "bytes": 89499,
+      "sha256": "75dc702c7e5526cc4a92de9d98db298c032dc3bfb789492db4d29866a6dc3794"
+    }
+  ]
+}

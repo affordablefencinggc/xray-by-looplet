@@ -1,0 +1,728 @@
+{
+  "baseUrl": "http://127.0.0.1:8121/",
+  "codeUnderTest": "53f10c61 (feature/electrical-n01-register-edges, xray-engine-codex-t2)",
+  "startedAt": "2026-10-25T16:01:48.225Z",
+  "runs": [
+    {
+      "viewport": "desktop",
+      "scenario": "R1",
+      "errors": [],
+      "base": {
+        "registry": [
+          "KIT-1",
+          "LGT-2",
+          "PMP-3",
+          "SPR-4"
+        ],
+        "loads": [
+          "KIT-1",
+          "LGT-2",
+          "PMP-3",
+          "X-9"
+        ],
+        "ways": [
+          "KIT-1",
+          "LGT-2",
+          "PMP-3",
+          "X-9",
+          "LGT-2"
+        ],
+        "mentions": [
+          "KIT-1",
+          "MEN-8",
+          "KIT-1",
+          "IMP-9"
+        ],
+        "routes": [
+          "KIT-1, KIT-10"
+        ]
+      },
+      "baseDiagram": {
+        "kwSum": 11.5,
+        "summaries": [
+          "Diagram load total 11.5 kW; load schedule total 11.5 kW. Totals match.",
+          "1 schedule circuit is not in the circuit list: X-9. Each available load is drawn once; registry descriptions and source references are unavailable.",
+          "Circuit LGT-2 has 2 way records; they are shown together with its load drawn once.",
+          "Board SB-2 has no registered circuit for X-9; those schedule branches are shown as unlisted.",
+          "Board DB-9 has no listed circuit; its board record is shown once without a circuit branch."
+        ],
+        "alerts": []
+      },
+      "renames": {
+        "listed PMP-3": {
+          "typed": "PMP-3",
+          "commit": "Tab",
+          "valueAfter": "LGT-2",
+          "message": "Circuit id PMP-3 already exists in the circuit list (circuit ids are compared without case). Remove or rename one of the rows before saving.",
+          "role": "alert",
+          "messageSeen": true,
+          "fieldSeen": true,
+          "gapBelowFieldPx": 6,
+          "ariaInvalid": "true",
+          "describedBy": true,
+          "recordsUnchanged": true,
+          "registryAfter": "KIT-1,LGT-2,PMP-3,SPR-4",
+          "loadsAfter": "KIT-1,LGT-2,PMP-3,X-9",
+          "waysAfter": "KIT-1,LGT-2,PMP-3,X-9,LGT-2",
+          "retypeOld": {
+            "valueAfter": "LGT-2",
+            "message": null,
+            "recordsUnchanged": true
+          }
+        },
+        "schedule-only X-9": {
+          "typed": "X-9",
+          "commit": "Tab",
+          "valueAfter": "LGT-2",
+          "message": "Circuit id X-9 already appears in another record (circuit ids are compared without case). Remove or rename one of the rows before saving.",
+          "role": "alert",
+          "messageSeen": true,
+          "fieldSeen": true,
+          "gapBelowFieldPx": 6,
+          "ariaInvalid": "true",
+          "describedBy": true,
+          "recordsUnchanged": true,
+          "registryAfter": "KIT-1,LGT-2,PMP-3,SPR-4",
+          "loadsAfter": "KIT-1,LGT-2,PMP-3,X-9",
+          "waysAfter": "KIT-1,LGT-2,PMP-3,X-9,LGT-2",
+          "retypeOld": {
+            "valueAfter": "LGT-2",
+            "message": null,
+            "recordsUnchanged": true
+          }
+        },
+        "schedule-only other case x-9": {
+          "typed": "x-9",
+          "commit": "Tab",
+          "valueAfter": "LGT-2",
+          "message": "Circuit id x-9 already appears in another record (circuit ids are compared without case). Remove or rename one of the rows before saving.",
+          "role": "alert",
+          "messageSeen": true,
+          "fieldSeen": true,
+          "gapBelowFieldPx": 6,
+          "ariaInvalid": "true",
+          "describedBy": true,
+          "recordsUnchanged": true,
+          "registryAfter": "KIT-1,LGT-2,PMP-3,SPR-4",
+          "loadsAfter": "KIT-1,LGT-2,PMP-3,X-9",
+          "waysAfter": "KIT-1,LGT-2,PMP-3,X-9,LGT-2",
+          "retypeOld": {
+            "valueAfter": "LGT-2",
+            "message": null,
+            "recordsUnchanged": true
+          }
+        },
+        "listed other case pmp-3": {
+          "typed": "pmp-3",
+          "commit": "Tab",
+          "valueAfter": "LGT-2",
+          "message": "Circuit id pmp-3 already exists in the circuit list (circuit ids are compared without case). Remove or rename one of the rows before saving.",
+          "role": "alert",
+          "messageSeen": true,
+          "fieldSeen": true,
+          "gapBelowFieldPx": 6,
+          "ariaInvalid": "true",
+          "describedBy": true,
+          "recordsUnchanged": true,
+          "registryAfter": "KIT-1,LGT-2,PMP-3,SPR-4",
+          "loadsAfter": "KIT-1,LGT-2,PMP-3,X-9",
+          "waysAfter": "KIT-1,LGT-2,PMP-3,X-9,LGT-2",
+          "retypeOld": {
+            "valueAfter": "LGT-2",
+            "message": null,
+            "recordsUnchanged": true
+          }
+        },
+        "typed mention only MEN-8": {
+          "typed": "MEN-8",
+          "commit": "Tab",
+          "valueAfter": "LGT-2",
+          "message": "Circuit id MEN-8 already appears in another record (circuit ids are compared without case). Remove or rename one of the rows before saving.",
+          "role": "alert",
+          "messageSeen": true,
+          "fieldSeen": true,
+          "gapBelowFieldPx": 6,
+          "ariaInvalid": "true",
+          "describedBy": true,
+          "recordsUnchanged": true,
+          "registryAfter": "KIT-1,LGT-2,PMP-3,SPR-4",
+          "loadsAfter": "KIT-1,LGT-2,PMP-3,X-9",
+          "waysAfter": "KIT-1,LGT-2,PMP-3,X-9,LGT-2",
+          "retypeOld": {
+            "valueAfter": "LGT-2",
+            "message": null,
+            "recordsUnchanged": true
+          }
+        },
+        "containment only KIT-10": {
+          "typed": "KIT-10",
+          "commit": "Tab",
+          "valueAfter": "LGT-2",
+          "message": "Circuit id KIT-10 already appears in another record (circuit ids are compared without case). Remove or rename one of the rows before saving.",
+          "role": "alert",
+          "messageSeen": true,
+          "fieldSeen": true,
+          "gapBelowFieldPx": 6,
+          "ariaInvalid": "true",
+          "describedBy": true,
+          "recordsUnchanged": true,
+          "registryAfter": "KIT-1,LGT-2,PMP-3,SPR-4",
+          "loadsAfter": "KIT-1,LGT-2,PMP-3,X-9",
+          "waysAfter": "KIT-1,LGT-2,PMP-3,X-9,LGT-2",
+          "retypeOld": {
+            "valueAfter": "LGT-2",
+            "message": null,
+            "recordsUnchanged": true
+          }
+        },
+        "imported mention only IMP-9": {
+          "typed": "IMP-9",
+          "commit": "Tab",
+          "valueAfter": "IMP-9",
+          "message": null,
+          "role": null,
+          "messageSeen": null,
+          "fieldSeen": true,
+          "gapBelowFieldPx": null,
+          "ariaInvalid": null,
+          "describedBy": false,
+          "recordsUnchanged": null,
+          "registryAfter": "KIT-1,IMP-9,PMP-3,SPR-4",
+          "loadsAfter": "KIT-1,IMP-9,PMP-3,X-9",
+          "waysAfter": "KIT-1,IMP-9,PMP-3,X-9,IMP-9",
+          "renameBack": {
+            "valueAfter": "LGT-2",
+            "message": null,
+            "registryAfter": "KIT-1,LGT-2,PMP-3,SPR-4"
+          },
+          "retypeOld": {
+            "valueAfter": "LGT-2",
+            "message": null,
+            "recordsUnchanged": true
+          }
+        },
+        "empty": {
+          "typed": "",
+          "commit": "Tab",
+          "valueAfter": "LGT-2",
+          "message": "Circuit id cannot be empty. The previous id and linked records were kept.",
+          "role": "alert",
+          "messageSeen": true,
+          "fieldSeen": true,
+          "gapBelowFieldPx": 6,
+          "ariaInvalid": "true",
+          "describedBy": true,
+          "recordsUnchanged": true,
+          "registryAfter": "KIT-1,LGT-2,PMP-3,SPR-4",
+          "loadsAfter": "KIT-1,LGT-2,PMP-3,X-9",
+          "waysAfter": "KIT-1,LGT-2,PMP-3,X-9,LGT-2",
+          "retypeOld": {
+            "valueAfter": "LGT-2",
+            "message": null,
+            "recordsUnchanged": true
+          }
+        },
+        "spaces": {
+          "typed": "   ",
+          "commit": "Tab",
+          "valueAfter": "LGT-2",
+          "message": "Circuit id cannot be empty. The previous id and linked records were kept.",
+          "role": "alert",
+          "messageSeen": true,
+          "fieldSeen": true,
+          "gapBelowFieldPx": 6,
+          "ariaInvalid": "true",
+          "describedBy": true,
+          "recordsUnchanged": true,
+          "registryAfter": "KIT-1,LGT-2,PMP-3,SPR-4",
+          "loadsAfter": "KIT-1,LGT-2,PMP-3,X-9",
+          "waysAfter": "KIT-1,LGT-2,PMP-3,X-9,LGT-2",
+          "retypeOld": {
+            "valueAfter": "LGT-2",
+            "message": null,
+            "recordsUnchanged": true
+          }
+        }
+      },
+      "ownCaseChange": {
+        "valueAfter": "LGT-2",
+        "message": null,
+        "registryAfter": "KIT-1,LGT-2,PMP-3,SPR-4",
+        "loadsAfter": "KIT-1,LGT-2,PMP-3,X-9"
+      },
+      "afterAllDiagram": {
+        "kwSum": 11.5,
+        "summaries": [
+          "Diagram load total 11.5 kW; load schedule total 11.5 kW. Totals match.",
+          "1 schedule circuit is not in the circuit list: X-9. Each available load is drawn once; registry descriptions and source references are unavailable.",
+          "Circuit LGT-2 has 2 way records; they are shown together with its load drawn once.",
+          "Board SB-2 has no registered circuit for X-9; those schedule branches are shown as unlisted.",
+          "Board DB-9 has no listed circuit; its board record is shown once without a circuit branch."
+        ],
+        "sameSummaries": true
+      }
+    },
+    {
+      "viewport": "desktop",
+      "scenario": "R2",
+      "errors": [],
+      "clickCalculateWithDuplicateTyped": {
+        "message": "Circuit id PMP-3 already exists in the circuit list (circuit ids are compared without case). Remove or rename one of the rows before saving.",
+        "role": "alert",
+        "messageSeen": true,
+        "fieldSeen": true,
+        "gapBelowFieldPx": 6,
+        "ariaInvalid": "true",
+        "describedBy": true,
+        "valueAfter": "LGT-2",
+        "result": 0,
+        "pageScrolledBy": 0,
+        "registry": "KIT-1,LGT-2,PMP-3,SPR-4"
+      },
+      "secondCalculateClick": {
+        "result": 0,
+        "message": "Circuit id PMP-3 already exists in the circuit list (circuit ids are compared without case). Remove or rename one of the rows before saving.",
+        "anyStatusNearButton": [
+          "Circuit id PMP-3 already exists in the circuit list (circuit ids are compared without case). Remove or rename one of the rows before saving."
+        ]
+      },
+      "afterClearingRefusal": {
+        "result": 1,
+        "summaries": [
+          "Diagram load total 11.5 kW; load schedule total 11.5 kW. Totals match."
+        ]
+      },
+      "enterWithDuplicateTyped": {
+        "message": "Circuit id PMP-3 already exists in the circuit list (circuit ids are compared without case). Remove or rename one of the rows before saving.",
+        "role": "alert",
+        "messageSeen": true,
+        "fieldSeen": true,
+        "gapBelowFieldPx": 6,
+        "ariaInvalid": "true",
+        "describedBy": true,
+        "valueAfter": "LGT-2",
+        "result": 1,
+        "registry": "KIT-1,LGT-2,PMP-3,SPR-4"
+      }
+    },
+    {
+      "viewport": "desktop",
+      "scenario": "R3",
+      "errors": [],
+      "longRename": {
+        "valueAfter": "KITCHEN-RANGE-OVEN-CIRCUIT-LONG-ID-01",
+        "message": null
+      },
+      "texts": 56,
+      "unclipped": [],
+      "clipOutsideNode": [],
+      "wouldOverrunWithoutClip": [
+        "source:2px:Source - KITCHEN-RANGE-OV...",
+        "way:12px:Way 1 on MB-1 - KITCHEN-R...",
+        "circuit:6px:Circuit KITCHEN-RANGE-OVE...",
+        "way:5px:Ways MB-1 2, MB-1 3 - LGT-2",
+        "way:10px:Way not assigned - SUB-MA..."
+      ],
+      "longTitles": [
+        "source: Source reference for circuit KITCHEN-RANGE-OVEN-CIRCUIT-LONG-ID-01: my register line 1",
+        "way: Way 1 on MB-1 - KITCHEN-RANGE-OVEN-CIRCUIT-LONG-ID-01. Phase L1; Imported from pasted CSV 1, line 2. Registry board MB-1.",
+        "circuit: Circuit KITCHEN-RANGE-OVEN-CIRCUIT-LONG-ID-01. Kitchen power for range, oven, dishwasher and island bench outlets on the north wall",
+        "load: Load for circuit KITCHEN-RANGE-OVEN-CIRCUIT-LONG-ID-01: 6 kW on MB-1; phase L1; source Imported from pasted CSV 1, line 2.",
+        "source: Source reference for circuit SUB-MAIN-FEED-TO-WORKSHOP-OUTBUILDING-07: my register line 5, long source reference text for the feeder record",
+        "way: No way assignment is supplied for circuit SUB-MAIN-FEED-TO-WORKSHOP-OUTBUILDING-07.",
+        "circuit: Circuit SUB-MAIN-FEED-TO-WORKSHOP-OUTBUILDING-07. Submain feeder to the detached workshop outbuilding at the rear boundary",
+        "load: No connected load is supplied for circuit SUB-MAIN-FEED-TO-WORKSHOP-OUTBUILDING-07."
+      ],
+      "pageOverflowX": 0
+    },
+    {
+      "viewport": "desktop",
+      "scenario": "R4",
+      "errors": [],
+      "runLegendsBefore": [
+        "Run 1"
+      ],
+      "runLegends": [
+        "Run 1",
+        "Run 2"
+      ],
+      "errorsShown": [
+        "Run 1 nominal voltage: enter the value."
+      ]
+    },
+    {
+      "viewport": "desktop",
+      "scenario": "R5",
+      "errors": [],
+      "notice": "1 schedule circuit is not in the circuit list: X-9. Each available load is drawn once; registry descriptions and source references are unavailable.",
+      "adoptX9": {
+        "valueAfter": "",
+        "message": "Circuit id X-9 already appears in another record (circuit ids are compared without case). Remove or rename one of the rows before saving.",
+        "messageSeen": true,
+        "fieldSeen": true,
+        "registryAfter": "KIT-1,LGT-2,PMP-3,SPR-4,"
+      }
+    },
+    {
+      "viewport": "tablet",
+      "scenario": "R1",
+      "errors": [],
+      "base": {
+        "registry": [
+          "KIT-1",
+          "LGT-2",
+          "PMP-3",
+          "SPR-4"
+        ],
+        "loads": [
+          "KIT-1",
+          "LGT-2",
+          "PMP-3",
+          "X-9"
+        ],
+        "ways": [
+          "KIT-1",
+          "LGT-2",
+          "PMP-3",
+          "X-9",
+          "LGT-2"
+        ],
+        "mentions": [
+          "KIT-1",
+          "MEN-8",
+          "KIT-1",
+          "IMP-9"
+        ],
+        "routes": [
+          "KIT-1, KIT-10"
+        ]
+      },
+      "baseDiagram": {
+        "kwSum": 11.5,
+        "summaries": [
+          "Diagram load total 11.5 kW; load schedule total 11.5 kW. Totals match.",
+          "1 schedule circuit is not in the circuit list: X-9. Each available load is drawn once; registry descriptions and source references are unavailable.",
+          "Circuit LGT-2 has 2 way records; they are shown together with its load drawn once.",
+          "Board SB-2 has no registered circuit for X-9; those schedule branches are shown as unlisted.",
+          "Board DB-9 has no listed circuit; its board record is shown once without a circuit branch."
+        ],
+        "alerts": []
+      },
+      "renames": {
+        "listed PMP-3": {
+          "typed": "PMP-3",
+          "commit": "Tab",
+          "valueAfter": "LGT-2",
+          "message": "Circuit id PMP-3 already exists in the circuit list (circuit ids are compared without case). Remove or rename one of the rows before saving.",
+          "role": "alert",
+          "messageSeen": true,
+          "fieldSeen": true,
+          "gapBelowFieldPx": 6,
+          "ariaInvalid": "true",
+          "describedBy": true,
+          "recordsUnchanged": true,
+          "registryAfter": "KIT-1,LGT-2,PMP-3,SPR-4",
+          "loadsAfter": "KIT-1,LGT-2,PMP-3,X-9",
+          "waysAfter": "KIT-1,LGT-2,PMP-3,X-9,LGT-2",
+          "retypeOld": {
+            "valueAfter": "LGT-2",
+            "message": null,
+            "recordsUnchanged": true
+          }
+        },
+        "schedule-only X-9": {
+          "typed": "X-9",
+          "commit": "Tab",
+          "valueAfter": "LGT-2",
+          "message": "Circuit id X-9 already appears in another record (circuit ids are compared without case). Remove or rename one of the rows before saving.",
+          "role": "alert",
+          "messageSeen": true,
+          "fieldSeen": true,
+          "gapBelowFieldPx": 6,
+          "ariaInvalid": "true",
+          "describedBy": true,
+          "recordsUnchanged": true,
+          "registryAfter": "KIT-1,LGT-2,PMP-3,SPR-4",
+          "loadsAfter": "KIT-1,LGT-2,PMP-3,X-9",
+          "waysAfter": "KIT-1,LGT-2,PMP-3,X-9,LGT-2",
+          "retypeOld": {
+            "valueAfter": "LGT-2",
+            "message": null,
+            "recordsUnchanged": true
+          }
+        },
+        "schedule-only other case x-9": {
+          "typed": "x-9",
+          "commit": "Tab",
+          "valueAfter": "LGT-2",
+          "message": "Circuit id x-9 already appears in another record (circuit ids are compared without case). Remove or rename one of the rows before saving.",
+          "role": "alert",
+          "messageSeen": true,
+          "fieldSeen": true,
+          "gapBelowFieldPx": 6,
+          "ariaInvalid": "true",
+          "describedBy": true,
+          "recordsUnchanged": true,
+          "registryAfter": "KIT-1,LGT-2,PMP-3,SPR-4",
+          "loadsAfter": "KIT-1,LGT-2,PMP-3,X-9",
+          "waysAfter": "KIT-1,LGT-2,PMP-3,X-9,LGT-2",
+          "retypeOld": {
+            "valueAfter": "LGT-2",
+            "message": null,
+            "recordsUnchanged": true
+          }
+        },
+        "listed other case pmp-3": {
+          "typed": "pmp-3",
+          "commit": "Tab",
+          "valueAfter": "LGT-2",
+          "message": "Circuit id pmp-3 already exists in the circuit list (circuit ids are compared without case). Remove or rename one of the rows before saving.",
+          "role": "alert",
+          "messageSeen": true,
+          "fieldSeen": true,
+          "gapBelowFieldPx": 6,
+          "ariaInvalid": "true",
+          "describedBy": true,
+          "recordsUnchanged": true,
+          "registryAfter": "KIT-1,LGT-2,PMP-3,SPR-4",
+          "loadsAfter": "KIT-1,LGT-2,PMP-3,X-9",
+          "waysAfter": "KIT-1,LGT-2,PMP-3,X-9,LGT-2",
+          "retypeOld": {
+            "valueAfter": "LGT-2",
+            "message": null,
+            "recordsUnchanged": true
+          }
+        },
+        "typed mention only MEN-8": {
+          "typed": "MEN-8",
+          "commit": "Tab",
+          "valueAfter": "LGT-2",
+          "message": "Circuit id MEN-8 already appears in another record (circuit ids are compared without case). Remove or rename one of the rows before saving.",
+          "role": "alert",
+          "messageSeen": true,
+          "fieldSeen": true,
+          "gapBelowFieldPx": 6,
+          "ariaInvalid": "true",
+          "describedBy": true,
+          "recordsUnchanged": true,
+          "registryAfter": "KIT-1,LGT-2,PMP-3,SPR-4",
+          "loadsAfter": "KIT-1,LGT-2,PMP-3,X-9",
+          "waysAfter": "KIT-1,LGT-2,PMP-3,X-9,LGT-2",
+          "retypeOld": {
+            "valueAfter": "LGT-2",
+            "message": null,
+            "recordsUnchanged": true
+          }
+        },
+        "containment only KIT-10": {
+          "typed": "KIT-10",
+          "commit": "Tab",
+          "valueAfter": "LGT-2",
+          "message": "Circuit id KIT-10 already appears in another record (circuit ids are compared without case). Remove or rename one of the rows before saving.",
+          "role": "alert",
+          "messageSeen": true,
+          "fieldSeen": true,
+          "gapBelowFieldPx": 6,
+          "ariaInvalid": "true",
+          "describedBy": true,
+          "recordsUnchanged": true,
+          "registryAfter": "KIT-1,LGT-2,PMP-3,SPR-4",
+          "loadsAfter": "KIT-1,LGT-2,PMP-3,X-9",
+          "waysAfter": "KIT-1,LGT-2,PMP-3,X-9,LGT-2",
+          "retypeOld": {
+            "valueAfter": "LGT-2",
+            "message": null,
+            "recordsUnchanged": true
+          }
+        },
+        "imported mention only IMP-9": {
+          "typed": "IMP-9",
+          "commit": "Tab",
+          "valueAfter": "IMP-9",
+          "message": null,
+          "role": null,
+          "messageSeen": null,
+          "fieldSeen": true,
+          "gapBelowFieldPx": null,
+          "ariaInvalid": null,
+          "describedBy": false,
+          "recordsUnchanged": null,
+          "registryAfter": "KIT-1,IMP-9,PMP-3,SPR-4",
+          "loadsAfter": "KIT-1,IMP-9,PMP-3,X-9",
+          "waysAfter": "KIT-1,IMP-9,PMP-3,X-9,IMP-9",
+          "renameBack": {
+            "valueAfter": "LGT-2",
+            "message": null,
+            "registryAfter": "KIT-1,LGT-2,PMP-3,SPR-4"
+          },
+          "retypeOld": {
+            "valueAfter": "LGT-2",
+            "message": null,
+            "recordsUnchanged": true
+          }
+        },
+        "empty": {
+          "typed": "",
+          "commit": "Tab",
+          "valueAfter": "LGT-2",
+          "message": "Circuit id cannot be empty. The previous id and linked records were kept.",
+          "role": "alert",
+          "messageSeen": true,
+          "fieldSeen": true,
+          "gapBelowFieldPx": 6,
+          "ariaInvalid": "true",
+          "describedBy": true,
+          "recordsUnchanged": true,
+          "registryAfter": "KIT-1,LGT-2,PMP-3,SPR-4",
+          "loadsAfter": "KIT-1,LGT-2,PMP-3,X-9",
+          "waysAfter": "KIT-1,LGT-2,PMP-3,X-9,LGT-2",
+          "retypeOld": {
+            "valueAfter": "LGT-2",
+            "message": null,
+            "recordsUnchanged": true
+          }
+        },
+        "spaces": {
+          "typed": "   ",
+          "commit": "Tab",
+          "valueAfter": "LGT-2",
+          "message": "Circuit id cannot be empty. The previous id and linked records were kept.",
+          "role": "alert",
+          "messageSeen": true,
+          "fieldSeen": true,
+          "gapBelowFieldPx": 6,
+          "ariaInvalid": "true",
+          "describedBy": true,
+          "recordsUnchanged": true,
+          "registryAfter": "KIT-1,LGT-2,PMP-3,SPR-4",
+          "loadsAfter": "KIT-1,LGT-2,PMP-3,X-9",
+          "waysAfter": "KIT-1,LGT-2,PMP-3,X-9,LGT-2",
+          "retypeOld": {
+            "valueAfter": "LGT-2",
+            "message": null,
+            "recordsUnchanged": true
+          }
+        }
+      },
+      "ownCaseChange": {
+        "valueAfter": "LGT-2",
+        "message": null,
+        "registryAfter": "KIT-1,LGT-2,PMP-3,SPR-4",
+        "loadsAfter": "KIT-1,LGT-2,PMP-3,X-9"
+      },
+      "afterAllDiagram": {
+        "kwSum": 11.5,
+        "summaries": [
+          "Diagram load total 11.5 kW; load schedule total 11.5 kW. Totals match.",
+          "1 schedule circuit is not in the circuit list: X-9. Each available load is drawn once; registry descriptions and source references are unavailable.",
+          "Circuit LGT-2 has 2 way records; they are shown together with its load drawn once.",
+          "Board SB-2 has no registered circuit for X-9; those schedule branches are shown as unlisted.",
+          "Board DB-9 has no listed circuit; its board record is shown once without a circuit branch."
+        ],
+        "sameSummaries": true
+      }
+    },
+    {
+      "viewport": "tablet",
+      "scenario": "R2",
+      "errors": [],
+      "clickCalculateWithDuplicateTyped": {
+        "message": "Circuit id PMP-3 already exists in the circuit list (circuit ids are compared without case). Remove or rename one of the rows before saving.",
+        "role": "alert",
+        "messageSeen": true,
+        "fieldSeen": true,
+        "gapBelowFieldPx": 6,
+        "ariaInvalid": "true",
+        "describedBy": true,
+        "valueAfter": "LGT-2",
+        "result": 0,
+        "pageScrolledBy": 0,
+        "registry": "KIT-1,LGT-2,PMP-3,SPR-4"
+      },
+      "secondCalculateClick": {
+        "result": 0,
+        "message": "Circuit id PMP-3 already exists in the circuit list (circuit ids are compared without case). Remove or rename one of the rows before saving.",
+        "anyStatusNearButton": [
+          "Circuit id PMP-3 already exists in the circuit list (circuit ids are compared without case). Remove or rename one of the rows before saving."
+        ]
+      },
+      "afterClearingRefusal": {
+        "result": 1,
+        "summaries": [
+          "Diagram load total 11.5 kW; load schedule total 11.5 kW. Totals match."
+        ]
+      },
+      "enterWithDuplicateTyped": {
+        "message": "Circuit id PMP-3 already exists in the circuit list (circuit ids are compared without case). Remove or rename one of the rows before saving.",
+        "role": "alert",
+        "messageSeen": true,
+        "fieldSeen": true,
+        "gapBelowFieldPx": 6,
+        "ariaInvalid": "true",
+        "describedBy": true,
+        "valueAfter": "LGT-2",
+        "result": 1,
+        "registry": "KIT-1,LGT-2,PMP-3,SPR-4"
+      }
+    },
+    {
+      "viewport": "tablet",
+      "scenario": "R3",
+      "errors": [],
+      "longRename": {
+        "valueAfter": "KITCHEN-RANGE-OVEN-CIRCUIT-LONG-ID-01",
+        "message": null
+      },
+      "texts": 56,
+      "unclipped": [],
+      "clipOutsideNode": [],
+      "wouldOverrunWithoutClip": [
+        "source:2px:Source - KITCHEN-RANGE-OV...",
+        "way:12px:Way 1 on MB-1 - KITCHEN-R...",
+        "circuit:6px:Circuit KITCHEN-RANGE-OVE...",
+        "way:5px:Ways MB-1 2, MB-1 3 - LGT-2",
+        "way:10px:Way not assigned - SUB-MA..."
+      ],
+      "longTitles": [
+        "source: Source reference for circuit KITCHEN-RANGE-OVEN-CIRCUIT-LONG-ID-01: my register line 1",
+        "way: Way 1 on MB-1 - KITCHEN-RANGE-OVEN-CIRCUIT-LONG-ID-01. Phase L1; Imported from pasted CSV 1, line 2. Registry board MB-1.",
+        "circuit: Circuit KITCHEN-RANGE-OVEN-CIRCUIT-LONG-ID-01. Kitchen power for range, oven, dishwasher and island bench outlets on the north wall",
+        "load: Load for circuit KITCHEN-RANGE-OVEN-CIRCUIT-LONG-ID-01: 6 kW on MB-1; phase L1; source Imported from pasted CSV 1, line 2.",
+        "source: Source reference for circuit SUB-MAIN-FEED-TO-WORKSHOP-OUTBUILDING-07: my register line 5, long source reference text for the feeder record",
+        "way: No way assignment is supplied for circuit SUB-MAIN-FEED-TO-WORKSHOP-OUTBUILDING-07.",
+        "circuit: Circuit SUB-MAIN-FEED-TO-WORKSHOP-OUTBUILDING-07. Submain feeder to the detached workshop outbuilding at the rear boundary",
+        "load: No connected load is supplied for circuit SUB-MAIN-FEED-TO-WORKSHOP-OUTBUILDING-07."
+      ],
+      "pageOverflowX": 0
+    },
+    {
+      "viewport": "tablet",
+      "scenario": "R4",
+      "errors": [],
+      "runLegendsBefore": [
+        "Run 1"
+      ],
+      "runLegends": [
+        "Run 1",
+        "Run 2"
+      ],
+      "errorsShown": [
+        "Run 1 nominal voltage: enter the value."
+      ]
+    },
+    {
+      "viewport": "tablet",
+      "scenario": "R5",
+      "errors": [],
+      "notice": "1 schedule circuit is not in the circuit list: X-9. Each available load is drawn once; registry descriptions and source references are unavailable.",
+      "adoptX9": {
+        "valueAfter": "",
+        "message": "Circuit id X-9 already appears in another record (circuit ids are compared without case). Remove or rename one of the rows before saving.",
+        "messageSeen": true,
+        "fieldSeen": true,
+        "registryAfter": "KIT-1,LGT-2,PMP-3,SPR-4,"
+      }
+    }
+  ],
+  "finishedAt": "2026-10-25T16:05:29.298Z"
+}

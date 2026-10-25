@@ -5,6 +5,8 @@ import { useState } from "react";
 import { useStudio } from "../store";
 import { createFirstPersonNavigation } from "../FirstPersonNavigation";
 import { attachOrbitKeyboard } from "../orbitKeyboard";
+import { composeDesignPng, designImageFooter, designImageName } from "./designImage";
+import { BLANK_VIEW_MESSAGE, canvasIsBlank } from "../canvasBlank";
 import type { NavigationMode } from "../navigationMovement";
 import type { WalkStart } from "../WalkStartDialog";
 import { ArchitectWalkStart } from "./ArchitectWalkStart";
@@ -103,6 +105,7 @@ export function Architect3D({
   const [captureState, setCaptureState] = useState<ProjectScoped<"locked" | "drag" | null> | null>(null);
   const [walkPickerState, setWalkPickerState] = useState<Architect3DScope | null>(null);
   const [navigationErrorState, setNavigationErrorState] = useState<ProjectScoped<string> | null>(null);
+  const [walkFloorState, setWalkFloorState] = useState<ProjectScoped<string> | null>(null);
   const [doorState, setDoorState] = useState<ProjectScoped<WalkDoorState | null> | null>(null);
   const [lifecycleColorsState, setLifecycleColorsState] = useState<ProjectScoped<boolean> | null>(null);
   const latest = useRef(project);
@@ -126,6 +129,7 @@ export function Architect3D({
       capture: (scope: Architect3DScope) => Promise<boolean>;
       stop: (scope: Architect3DScope) => boolean;
       interactDoor: (scope: Architect3DScope) => boolean;
+      png: (scope: Architect3DScope) => string | null;
     } | null>(null),
     pick = useRef({ projectId: project.id, onSelect });
   pick.current = { projectId: project.id, onSelect };
@@ -176,6 +180,8 @@ export function Architect3D({
       disposed = false,
       initial = true;
     let navigation: ReturnType<typeof createFirstPersonNavigation> | null = null;
+    let syncKeyHint = () => {};
+    let shownLevel = "all", shownRoof = true;
     let walkWorld: WalkCollisionWorld | null = null;
     let doors: ReturnType<typeof createWalkDoors> | null = null;
     let arm: ReturnType<typeof createFirstPersonArm> | null = null;
@@ -235,6 +241,7 @@ export function Architect3D({
         const scope = currentSceneScope;
         if (!scope || !sceneIsCurrent(scope)) return;
         controls.enabled = next === "orbit";
+        syncKeyHint();
         if (next === "orbit") {
           controls.target.copy(camera.position).addScaledVector(camera.getWorldDirection(new T.Vector3()), 3);
           controls.update();
@@ -257,6 +264,10 @@ export function Architect3D({
             Math.tan(T.MathUtils.degToRad(camera.fov / 2))) *
           0.9;
       camera.position.copy(c).add(new T.Vector3(0.85, 0.85, 1.15).normalize().multiplyScalar(dist));
+      // A far limit, so a long wheel zoom out cannot lose the model: six times the fitted distance. A near limit too: the radius of the sphere round the model, so orbiting about its centre
+      // never takes the camera inside the building (pan moves the centre; Fit puts it back).
+      controls.minDistance = Math.max(0.4, b.getBoundingSphere(new T.Sphere()).radius);
+      controls.maxDistance = dist * 6;
       controls.target.copy(c);
       camera.lookAt(c);
       controls.update();
@@ -428,6 +439,7 @@ export function Architect3D({
       ground.position.y = b.isEmpty() ? -0.3 : b.min.y - 0.01;
       navigationBounds.copy(b);
       if (b.isEmpty()) navigationBounds.set(new T.Vector3(0, 0, 0), new T.Vector3(9, 2.7, 6));
+      shownLevel = l; shownRoof = roofs;
       const nextFloor = (p.levels.find((level) => level.id === l) ?? p.levels[0]).elevation / 1000;
       if (nextFloor !== floorElevation) navigation?.stop();
       floorElevation = nextFloor;
@@ -501,9 +513,24 @@ export function Architect3D({
         doors?.interact();
         return true;
       },
+      // R-14: the 3D view as an image, with a footer that names the design, level and revision and says it is not for construction.
+      png: (scope) => {
+        if (!sceneIsCurrent(scope)) return "The 3D view changed while the image was being made. Try again.";
+        renderer.render(scene, camera);
+        if (canvasIsBlank(renderer.domElement)) return BLANK_VIEW_MESSAGE;
+        const p = latest.current, level = p.levels.find((candidate) => candidate.id === shownLevel);
+        const output = composeDesignPng(renderer.domElement, designImageFooter({ name: p.name, revision: p.designRevision, levelLabel: shownLevel === "all" ? "All levels" : level ? `${level.name} (FFL ${(level.elevation / 1000).toFixed(3)} m)` : "Level", walls: p.walls.length, openings: p.openings.length, roofVisible: shownRoof }), renderer.getPixelRatio());
+        if (!output) return "The image export canvas is unavailable.";
+        const anchor = document.createElement("a");
+        anchor.download = designImageName(p.name);
+        anchor.href = output.toDataURL("image/png");
+        anchor.click();
+        return null;
+      },
     };
     // R-14: the canvas takes focus, and orbit, pan, zoom and fit work from the keyboard while the orbit controls own the view (not during fly or walk).
-    const detachKeyboard = attachOrbitKeyboard({ canvas: renderer.domElement, camera: () => camera, controls: () => controls, fit: () => { const scope = currentSceneScope; if (scope) fit(scope); }, invalidate, active: () => controls.enabled });
+    const detachKeyboard = attachOrbitKeyboard({ canvas: renderer.domElement, camera: () => camera, controls: () => controls, fit: () => { const scope = currentSceneScope; if (scope) fit(scope); }, invalidate, hintBottomPx: 100, active: () => controls.enabled });
+    syncKeyHint = detachKeyboard.sync;
     resize();
     return () => {
       disposed = true;
@@ -556,6 +583,7 @@ export function Architect3D({
   const sceneReady = Boolean(activeSceneScope && scopeIsCurrentRef.current(activeSceneScope));
   const mode = architect3DScopedStateForProject(modeState, project.id)?.value ?? "orbit";
   const capture = architect3DScopedStateForProject(captureState, project.id)?.value ?? null;
+  const walkFloor = architect3DScopedStateForProject(walkFloorState, project.id)?.value ?? null;
   const walkPicker = architect3DScopedStateForProject(walkPickerState, project.id);
   const navigationError = architect3DScopedStateForProject(navigationErrorState, project.id)?.value ?? null;
   const activeDoorState = architect3DScopedStateForProject(doorState, project.id)?.value ?? null;
@@ -614,6 +642,16 @@ export function Architect3D({
           setWalkPickerState(scope);
         }}
       >Walk-through</button>
+      <button
+        disabled={!sceneReady}
+        aria-label="Download design PNG"
+        onClick={() => {
+          const scope = currentInteractionScope();
+          if (!scope) return;
+          const problem = api.current?.png(scope);
+          setNavigationErrorState(problem ? { projectId: scope.projectId, value: problem } : null);
+        }}
+      >PNG</button>
       {mode !== "orbit" && capture === "drag" && <button onClick={() => {
         const scope = currentInteractionScope();
         if (scope) void api.current?.capture(scope);
@@ -641,6 +679,7 @@ export function Architect3D({
       </li>)}</ul>
     </section>
     {mode !== "orbit" && <div className="architect-walk-overlay">
+      {mode === "walk" && walkFloor && <p className="architect-3d-floor" role="status">Walking on {walkFloor}</p>}
       {mode === "walk" && <WalkDoorPrompt state={activeDoorState} onInteract={() => {
         const scope = currentInteractionScope();
         if (scope) api.current?.interactDoor(scope);
@@ -655,6 +694,7 @@ export function Architect3D({
         if (scopeIsCurrentRef.current(walkPicker)) setWalkPickerState(null);
       }}
       onStart={(point) => {
+        if (scopeIsCurrentRef.current(walkPicker)) setWalkFloorState({ projectId: project.id, value: `${project.levels.find((level) => level.id === point.level)?.name ?? "this floor"} · floor at ${point.elevation.toFixed(3)} m` });
         if (scopeIsCurrentRef.current(walkPicker)) navigate("walk", point);
       }}
     />}

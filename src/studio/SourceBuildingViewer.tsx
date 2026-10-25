@@ -22,7 +22,8 @@ import { createModelScope, type ModelScopeOptions } from "./ModelScope";
 import { BuildingVisualSettings } from "./BuildingVisualSettings";
 import { createBuildingEnvironment } from "./BuildingEnvironment";
 import { createFirstPersonNavigation } from "./FirstPersonNavigation";
-import { attachOrbitKeyboard } from "./orbitKeyboard";
+import { attachOrbitKeyboard, revealCanvas } from "./orbitKeyboard";
+import { BLANK_VIEW_MESSAGE, canvasIsBlank } from "./canvasBlank";
 import { WalkStartDialog, type WalkStart } from "./WalkStartDialog";
 import type { NavigationMode } from "./navigationMovement";
 import { createWalkCollisionWorld } from "./walkCollision";
@@ -30,7 +31,7 @@ import { createWalkDoors, type WalkDoorState } from "./WalkDoors";
 import { WalkDoorPrompt } from "./WalkDoorPrompt";
 import { prepareSourceWalkDoors } from "./sourceWalkDoors";
 import { createFirstPersonArm } from "./FirstPersonArm";
-import { clearViewRestore, pendingViewRestore, publishModelView, viewerSessionOptionsKey, type ModelViewSnapshot } from "./modelViewSnapshot";
+import { clearViewRestore, markModelShown, pendingViewRestore, publishModelView, viewerSessionOptionsKey, type ModelViewSnapshot } from "./modelViewSnapshot";
 import {
   DEFAULT_APPEARANCE,
   MODEL_PALETTES,
@@ -117,7 +118,7 @@ function createBuildingScene(
   renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.localClippingEnabled = true;
   renderer.domElement.setAttribute("aria-label", "Interactive source building model");
-  renderer.domElement.setAttribute("role", "img");
+  renderer.domElement.setAttribute("role", "application");
   // [SC-21 designed model] begin: a designed scene has no source drawing, so it reports no source identity.
   const designedScene = binding.documentId === "designed";
   if (designedScene) delete renderer.domElement.dataset.sourceSha256;
@@ -151,6 +152,7 @@ function createBuildingScene(
   };
   let scope: ReturnType<typeof createModelScope> | null = null;
   let navigation: ReturnType<typeof createFirstPersonNavigation> | null = null;
+  let syncKeyHint = () => {};
   let doors: ReturnType<typeof createWalkDoors> | null = null;
   let arm: ReturnType<typeof createFirstPersonArm> | null = null;
   let currentDoorState: WalkDoorState | null = null;
@@ -503,6 +505,7 @@ function createBuildingScene(
     interactionBusy: () => doors?.busy ?? false,
     onChange(mode) {
       controls.enabled = mode === "orbit";
+      syncKeyHint();
       if (mode === "orbit") {
         controls.target.copy(perspective.position).addScaledVector(perspective.getWorldDirection(new THREE.Vector3()), 5);
         controls.update();
@@ -512,6 +515,7 @@ function createBuildingScene(
   });
   // R-14: the canvas takes focus, and orbit, pan, zoom and fit work from the keyboard while the orbit controls own the view (not during fly or walk).
   const detachKeyboard = attachOrbitKeyboard({ canvas: renderer.domElement, camera: () => camera, controls: () => controls, fit: () => { navigation?.stop(); fit(); }, invalidate, onMove: () => { viewMoved = true; }, active: () => controls.enabled });
+  syncKeyHint = detachKeyboard.sync;
   return {
     interactDoor: () => doors?.interact(),
     navigate: (mode, start) => navigation!.start(mode, start),
@@ -568,7 +572,7 @@ function createBuildingScene(
       renderer.domElement.dataset.selectedPart = id ?? "";
       apply();
     },
-    fit() { navigation?.stop(); fit(); },
+    fit() { navigation?.stop(); fit(); revealCanvas(renderer.domElement); },
     restoreCamera(value) {
       navigation?.stop();
       viewMoved = true;
@@ -600,6 +604,7 @@ function createBuildingScene(
     },
     png() {
       renderer.render(scene, camera);
+      if (canvasIsBlank(renderer.domElement)) { onError(BLANK_VIEW_MESSAGE); return; }
       const anchor = document.createElement("a");
       anchor.download = model.source.name.replace(/\.pdf$/i, "") + "-reconstruction.png";
       const output = document.createElement("canvas"),
@@ -789,6 +794,8 @@ export function SourceBuildingViewer() {
   const viewKey = `${key}:${designed?.source.sha256 ?? ""}`;
   const catalog = BUILDING_CATALOG.find(c => c.sha256 === binary?.sha256);
   const kind = currentModelKind(binary, job.activeDocumentId, BUILDING_CATALOG.map(c => c.sha256), boundDesign, selection?.key === viewKey ? selection.kind : undefined);
+  // R-08: the automatic plan trace does not publish a camera, so while it is the model on screen the Render page must not offer to record one.
+  useEffect(() => { if (kind === "live") markModelShown(false); }, [kind]);
   const showDesign = kind === "designed";
   // R-08: a recorded view reopens in the model it was taken from, not in whichever model the viewer would open by default.
   useEffect(() => {
