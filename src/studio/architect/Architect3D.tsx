@@ -6,6 +6,7 @@ import { useStudio } from "../store";
 import { createFirstPersonNavigation } from "../FirstPersonNavigation";
 import { attachOrbitKeyboard } from "../orbitKeyboard";
 import { composeDesignPng, designImageFooter, designImageName } from "./designImage";
+import { BLANK_VIEW_MESSAGE, canvasIsBlank } from "../canvasBlank";
 import type { NavigationMode } from "../navigationMovement";
 import type { WalkStart } from "../WalkStartDialog";
 import { ArchitectWalkStart } from "./ArchitectWalkStart";
@@ -263,8 +264,9 @@ export function Architect3D({
             Math.tan(T.MathUtils.degToRad(camera.fov / 2))) *
           0.9;
       camera.position.copy(c).add(new T.Vector3(0.85, 0.85, 1.15).normalize().multiplyScalar(dist));
-      // A far limit, so a long wheel zoom out cannot lose the model: six times the fitted distance (a near limit too, so zooming in cannot pass through it).
-      controls.minDistance = Math.max(0.4, dist * 0.04);
+      // A far limit, so a long wheel zoom out cannot lose the model: six times the fitted distance. A near limit too: the radius of the sphere round the model, so orbiting about its centre
+      // never takes the camera inside the building (pan moves the centre; Fit puts it back).
+      controls.minDistance = Math.max(0.4, b.getBoundingSphere(new T.Sphere()).radius);
       controls.maxDistance = dist * 6;
       controls.target.copy(c);
       camera.lookAt(c);
@@ -515,6 +517,7 @@ export function Architect3D({
       png: (scope) => {
         if (!sceneIsCurrent(scope)) return "The 3D view changed while the image was being made. Try again.";
         renderer.render(scene, camera);
+        if (canvasIsBlank(renderer.domElement)) return BLANK_VIEW_MESSAGE;
         const p = latest.current, level = p.levels.find((candidate) => candidate.id === shownLevel);
         const output = composeDesignPng(renderer.domElement, designImageFooter({ name: p.name, revision: p.designRevision, levelLabel: shownLevel === "all" ? "All levels" : level ? `${level.name} (FFL ${(level.elevation / 1000).toFixed(3)} m)` : "Level", walls: p.walls.length, openings: p.openings.length, roofVisible: shownRoof }), renderer.getPixelRatio());
         if (!output) return "The image export canvas is unavailable.";

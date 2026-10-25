@@ -91,7 +91,7 @@ try {
       const record = page.getByRole("button", { name: "Record camera", exact: true });
       note("record-camera-is-off-while-the-plan-trace-is-on-screen", `disabled ${await record.isDisabled()}`, await record.isDisabled());
       const tip = await record.getAttribute("title"), reasonText = await page.getByTestId("record-blocked-reason").innerText().catch(() => "");
-      note("the-reason-is-in-the-tooltip-and-in-a-line-of-text", `tooltip "${(tip ?? "").slice(0, 90)}"; text "${reasonText.slice(0, 90)}"`, /cannot record a camera/.test(tip ?? "") && /Prepared reconstruction/.test(reasonText));
+      note("the-reason-is-in-the-tooltip-and-in-a-line-of-text", `tooltip "${(tip ?? "").slice(0, 90)}"; text "${reasonText.slice(0, 90)}"`, /cannot be recorded yet/.test(tip ?? "") && /PNG button in Model/.test(reasonText));
       note("the-existing-record-is-not-replaced", (await cardText(page)).slice(0, 120), /Note: Check the north corner/.test(await cardText(page)));
       await shot(page, vp.name, "04-record-off-for-the-plan-trace.png", "Plan trace on screen: Record camera disabled with its reason");
       await goModel();

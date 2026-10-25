@@ -2,7 +2,7 @@
   "schema": "xray.r14.3d-keyboard-export/v1",
   "baseUrl": "http://127.0.0.1:8081/",
   "mode": "green",
-  "startedAt": "2026-10-25T17:04:28.128Z",
+  "startedAt": "2026-10-25T18:15:32.472Z",
   "host": "Daniels",
   "node": "v24.19.0",
   "fixtures": {
@@ -12,8 +12,8 @@
     }
   },
   "source": {
-    "commit": "43f0c6b5b6764e05b03d0b39fbca893887b75a8d",
-    "subject": "fix(R-02): keep the guarded navigate line shape the scope test pins",
+    "commit": "5d226a94f0e0361c100930a7036181d47ecf1170",
+    "subject": "proof(followups): checker re-walk 34 and 36 follow-ups, harness, captures, red runs, self-walk lines; row texts",
     "changes": ""
   },
   "runs": [
@@ -338,7 +338,7 @@
             {
               "id": "png-file-is-a-png",
               "pass": true,
-              "text": "69399 bytes, signature 89504e470d0a1a0a"
+              "text": "69160 bytes, signature 89504e470d0a1a0a"
             },
             {
               "id": "png-has-the-live-canvas-size",
@@ -353,7 +353,7 @@
             {
               "id": "png-footer-carries-readable-attribution",
               "pass": true,
-              "text": "footer 66px tall with 4097 text pixels"
+              "text": "footer 66px tall with 4057 text pixels"
             },
             {
               "id": "png-is-legible",
@@ -695,7 +695,7 @@
             {
               "id": "png-file-is-a-png",
               "pass": true,
-              "text": "98788 bytes, signature 89504e470d0a1a0a"
+              "text": "98887 bytes, signature 89504e470d0a1a0a"
             },
             {
               "id": "png-has-the-live-canvas-size",
@@ -710,7 +710,7 @@
             {
               "id": "png-footer-carries-readable-attribution",
               "pass": true,
-              "text": "footer 66px tall with 4153 text pixels"
+              "text": "footer 66px tall with 4160 text pixels"
             },
             {
               "id": "png-is-legible",
@@ -763,8 +763,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 69399,
-      "sha256": "91c02c11546d2835a834a6086a2246d0b9188eca644f1c496e479193026e1bef"
+      "bytes": 69160,
+      "sha256": "ffc4e41952a33be1648d9469e93004b9d5ff9c02aec5793d08b1f95bb170b83f"
     },
     {
       "kind": "traced synthetic plan (Visualise): the PNG the keyboard-pressed export button downloaded",
@@ -796,8 +796,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 98788,
-      "sha256": "207f10727e230169c5e56748a54c0547f0f22e3f66b43ee1c387661b7dda9f54"
+      "bytes": 98887,
+      "sha256": "57adc89f93d74505fa6d0800b62c28863533b219234c2dabbfc2306e6f6c3f50"
     }
   ],
   "screenshots": [
@@ -808,8 +808,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 84595,
-      "sha256": "78d6c2733039ad04f511c5db62d47301ee99d7474948c93f01e6093ed930039e"
+      "bytes": 84948,
+      "sha256": "6c2c56b6b742ebfc5037447433ad77d5e34d3566e8b47af7a72446a20bab7f14"
     },
     {
       "kind": "traced synthetic plan (Visualise): after keyboard pan, orbit and zoom",
@@ -818,8 +818,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 63993,
-      "sha256": "5fc9851870a71d6dfa301df6fe1b1d93145b57eb79dedfbafa4be2556e2d4d2f"
+      "bytes": 64360,
+      "sha256": "1f323aff963b12823bf816bd218e4208131e2bb7f9cf7e9d8c6c06bd096df61c"
     },
     {
       "kind": "traced synthetic plan (Visualise): panned off the canvas with the arrow keys",
@@ -828,8 +828,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 49249,
-      "sha256": "d404c314c60e0d95073ea4a451325f48a6f94cd7dc7b47ddd7bd2a91ee021b54"
+      "bytes": 49669,
+      "sha256": "6e94b05e0eedabb4d350fcae37c5666314f003d14d670f0ceb45c04e274c8317"
     },
     {
       "kind": "traced synthetic plan (Visualise): the Plan button pressed with Space",
@@ -838,8 +838,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 54595,
-      "sha256": "e76f2f3d98595dcc3fd78bb80533799e0abaff38481ec4c47c77a80fdc16173d"
+      "bytes": 54591,
+      "sha256": "6dc9d0d6b02577cf810572030d08d45ad8285979644e5bfb414eaf7de1d0befc"
     },
     {
       "kind": "demonstration design (Design workspace): the canvas has keyboard focus",
@@ -848,8 +848,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 153796,
-      "sha256": "f037df09d33a66a34b8c551663fa9ab12a075f3b923c97d3dc0a660988f7e379"
+      "bytes": 153762,
+      "sha256": "e14cf9e7592b381829e710a22b344e42dccbd912c1fa3c3bd0edfa768a343a64"
     },
     {
       "kind": "demonstration design (Design workspace): after keyboard pan, orbit and zoom",
@@ -888,8 +888,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 155907,
-      "sha256": "4ffc2df2819e3d4e1d464148d66b7a0374fb79e630f81221e97791df97bb70fc"
+      "bytes": 155845,
+      "sha256": "8a24b6bfc1d279a2d708e6cebf9a039a36e95a9c7f99c1cc5d7e0fcd0d56c5eb"
     },
     {
       "kind": "authored design (Visualise): after keyboard pan, orbit and zoom",
@@ -898,8 +898,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 136678,
-      "sha256": "4a44d0375b4022e617529ed1301fb34e5423896c71055e824caadb695c5612e4"
+      "bytes": 136611,
+      "sha256": "a4b396bb189046af8851e2d032d700f8f681f9fb7aaaf1e6a3b6d10d7ba33fcb"
     },
     {
       "kind": "authored design (Visualise): panned off the canvas with the arrow keys",
@@ -908,8 +908,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 123657,
-      "sha256": "37595ae74325493964194b25d45d51d4570b5150ad084149860bd191917e523e"
+      "bytes": 123591,
+      "sha256": "fc3ec659cf97c05356b1892894b4639bbc35ac4d4ce7ab1907dcc34d719c18de"
     },
     {
       "kind": "authored design (Visualise): the Plan button pressed with Space",
@@ -918,8 +918,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 128168,
-      "sha256": "ebf61018ea6cf913079739313070e9a1ca820a48490084641dc0f16c556ca62e"
+      "bytes": 128178,
+      "sha256": "36ce531a7fba8e3f52717914cf907036590d35eb25ea07c3b8f2c5e08776b764"
     },
     {
       "kind": "traced synthetic plan (Visualise): the canvas has keyboard focus",
@@ -928,8 +928,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 108399,
-      "sha256": "a2266db8c6b927c424cdd22b9b546e04f03274559fe3ce744c48f19b48625cac"
+      "bytes": 108463,
+      "sha256": "e27f506c4693c848ede625a6451e59c9fa919e109a6005907c8f6d5cb9963499"
     },
     {
       "kind": "traced synthetic plan (Visualise): after keyboard pan, orbit and zoom",
@@ -938,8 +938,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 81898,
-      "sha256": "a6b9bc7ebb0f4e63cdb006b6e0f5399a83d2009470eec9c65b7685eda707a385"
+      "bytes": 81960,
+      "sha256": "d6104a487ee3a64675cea7ac4d959cb51caf6bfdd436dc01d12fe38bb85500a4"
     },
     {
       "kind": "traced synthetic plan (Visualise): panned off the canvas with the arrow keys",
@@ -948,8 +948,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 62885,
-      "sha256": "76f71bd672a0d0b409f0ca30a82f1796de811f25ff93e5540a89cea5129e1fc1"
+      "bytes": 62942,
+      "sha256": "ce1470cab1de065f039bb844a3ac38f82c3f689622945486c65d111acfcdc984"
     },
     {
       "kind": "traced synthetic plan (Visualise): the Plan button pressed with Space",
@@ -958,8 +958,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 66411,
-      "sha256": "99ad483e566154408d0715957557248a5c20dde5cbc2ae074be843d6aa3ba4dd"
+      "bytes": 66474,
+      "sha256": "aa3ef233aeaa55b28daa1eae30ff53929b0de833d89331ba93b788d966294def"
     },
     {
       "kind": "demonstration design (Design workspace): the canvas has keyboard focus",
@@ -968,8 +968,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 139905,
-      "sha256": "9f063b6928816e53edba0ecdbde4b6a9ebaa317ee4903a3732262fa53b64b9cb"
+      "bytes": 139996,
+      "sha256": "3e743fb294fa45da0ff121e61516e3b76b1fd1aac7c2cfbbb339bc45a4b28e7a"
     },
     {
       "kind": "demonstration design (Design workspace): after keyboard pan, orbit and zoom",
@@ -978,8 +978,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 113525,
-      "sha256": "3bd81acdae36c2b8d93bb7ca1315b9327c188501053e717fb698280477e5545f"
+      "bytes": 113551,
+      "sha256": "3ac60cae19662df1eaf954c05da87fbc2c146e1396ac5b54727eb6f4bb7e1685"
     },
     {
       "kind": "demonstration design (Design workspace): panned off the canvas with the arrow keys",
@@ -988,8 +988,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 100680,
-      "sha256": "ae16c60d9550eb4a941c6ac16a1cbf9f4d3e52e51a1b38e9498a4e7073b6d060"
+      "bytes": 100707,
+      "sha256": "f7704e2f1eda930d10b1938b4bb2f7606df6408aa4c8f316d3a2a3625a7acbea"
     },
     {
       "kind": "demonstration design (Design workspace): Fly started with Enter on its button",
@@ -998,8 +998,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 116259,
-      "sha256": "f9abc187f811b8747be6b8f3e306087e6f4adaf154b577336fb9c3cc528f21ea"
+      "bytes": 116255,
+      "sha256": "2337a5c4ae1236342fe0fa0d53bf2213a02876f75430de4f0a6666ad9da7b3f7"
     },
     {
       "kind": "authored design (Visualise): the canvas has keyboard focus",
@@ -1038,8 +1038,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 118743,
-      "sha256": "993a5eabb3a2cba24adebbb0c75825dcbf7c3f5687da0e68a2e46f2f8ac3bfbb"
+      "bytes": 118805,
+      "sha256": "b07457245738313b7e8b871592019b3467a304372fdaea6192d3dc76acd48837"
     }
   ],
   "browserErrors": [],
@@ -1360,7 +1360,7 @@
         {
           "id": "png-file-is-a-png",
           "pass": true,
-          "text": "69399 bytes, signature 89504e470d0a1a0a"
+          "text": "69160 bytes, signature 89504e470d0a1a0a"
         },
         {
           "id": "png-has-the-live-canvas-size",
@@ -1375,7 +1375,7 @@
         {
           "id": "png-footer-carries-readable-attribution",
           "pass": true,
-          "text": "footer 66px tall with 4097 text pixels"
+          "text": "footer 66px tall with 4057 text pixels"
         },
         {
           "id": "png-is-legible",
@@ -1708,7 +1708,7 @@
         {
           "id": "png-file-is-a-png",
           "pass": true,
-          "text": "98788 bytes, signature 89504e470d0a1a0a"
+          "text": "98887 bytes, signature 89504e470d0a1a0a"
         },
         {
           "id": "png-has-the-live-canvas-size",
@@ -1723,7 +1723,7 @@
         {
           "id": "png-footer-carries-readable-attribution",
           "pass": true,
-          "text": "footer 66px tall with 4153 text pixels"
+          "text": "footer 66px tall with 4160 text pixels"
         },
         {
           "id": "png-is-legible",
@@ -1743,5 +1743,5 @@
       ]
     }
   ],
-  "finishedAt": "2026-10-25T17:07:09.136Z"
+  "finishedAt": "2026-10-25T18:18:16.147Z"
 }
