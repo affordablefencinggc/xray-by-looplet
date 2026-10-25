@@ -596,3 +596,49 @@ Desktop 1280x800 and tablet 834x1112, fresh Chrome profile, Synthetic-Printed-Sc
 | Errors | none | No page errors in either run. |
 
 Captures: screens/reflow-<screen>-open-<size>.png, reflow2-seam-1..4-desktop.png, reflow-undocked-desktop.png, reflow-redocked-desktop.png, reflow-collapsed-desktop.png, reflow-reload-desktop.png, reflow-closed-desktop.png.
+
+## Re-walk 23: Visualise first screen, roof-note-sheet plan, pick assist (0e4d995c plus merged f0868b6a, 6fd73a9d, 9feba247; existing dev server on port 8080, evidence only)
+
+Desktop 1280x800 and tablet 834x1112, fresh Chrome profile each run, real pointer events. Fixtures are synthetic: Synthetic-Printed-Scale-Plan.pdf, Synthetic-D01-Mixed-Sizes.pdf, Synthetic-Plan-With-Roof-Note-Sheet.pdf and r05-source.svg. No register row ticked; no approval claimed.
+
+### A. Visualise first screen
+
+| Check | Result | Measured |
+|---|---|---|
+| Canvas share of the first screen | PARTIAL | Desktop: canvas y 407 to 887, footer bar from y 755, so 348 of 480 px (72 percent) is visible without scrolling and the model sits low in it. Tablet: canvas y 460 to 1127, footer from 1067, 607 of 667 px (91 percent) visible. |
+| Controls reachable | PASS | Interactive 3D, 2D source lines and Regenerate from current PDF are in view at y 218 (desktop) and y 273 (tablet); the Isometric / Plan / Solid / Fit / PNG row and the Show group (Walls, Openings, Roof) are in view at y 352 (desktop) and y 405 (tablet). No horizontal overflow. |
+| 2D source lines, then Show on the plan | PASS | The Show on the plan button changes the view to the plan with the object boxed in blue; the button row stays whole (row y 273, section top 206, scrollTop 0) on both sizes. |
+| Back to the 3D model, then Regenerate from current PDF | PASS | After each the first screen is identical to the first capture (canvas y 407 desktop and y 460 tablet, Show group in the same place). |
+| Active job bar | PASS | Not shown with a plain PDF (no job, no pills). With an authored design present (SVG source) it appears above the model: "Active job: New project, Live model generation needs a matching PDF up to 30 MB in the local preview" plus the pill "Authored design - not measured from PDF". |
+| Two sheets (Synthetic-D01-Mixed-Sizes.pdf, 4 sheets) | NOTE | No scale locked, so there is no 3D model: the text says to set and verify the scale in Takeoff and the 2D source lines are shown. No active job bar. |
+| SHOW row on a narrow window (560 px wide) | PASS | The Show row wraps under the Isometric row on its own line (Walls y 636, Isometric row y 584); nothing is cut off, no horizontal overflow. But the canvas starts at y 691, so only 164 of 540 px (30 percent) of it is on the first screen. |
+| Odd scrolling | none seen | scrollTop stayed 0 after Show on the plan, Back and Regenerate; the page height grows by about 100 px after Back (summary line moved 1003 to 1103 on desktop). |
+
+Captures: screens/first-1-first-screen-desktop.png and -tablet.png, first-2-2d-lines-*, first-3-show-on-plan-*, first-4-back-*, first-5-regenerated-*, first-6-two-sheets-desktop.png, first-7-authored-design-present-desktop.png, first-8-narrow-560.png. Inspected by eye: first-1 (both), first-3 desktop, first-6, first-7, first-8; the other desktop/tablet pairs are covered by the measured numbers above and were not each opened.
+
+### B. Roof-note-sheet plan (Synthetic-Plan-With-Roof-Note-Sheet.pdf, 2 sheets)
+
+| Check | Desktop | Tablet | What I saw |
+|---|---|---|---|
+| Model builds | PASS | PASS | /api/plan-trace answered 200 once (page 1, 8 wall runs); status automatic-approximate; "Plan sheet 1 - 8 wall runs - 3 openings - 12 source-linked objects - 1:100 verified calibration"; no page errors; the 3D model is drawn (roofnote-1). |
+| Roof says where the pitch came from | PASS | PASS | Picking the roof via Find a source element shows "Estimated hip roof, 15.0 degrees" and "15.0 degrees pitch read from source sheet 2", with "Sheet 2: roof pitch 15 degrees" and "Sheet 2: hip roof" quoted (roofnote-2). Roof joins, overhangs and framing are stated as not surveyed; presentation only. |
+| "How this model was generated" | NOT OPENED | NOT OPENED | The heading is in the page text under the summary line, but my script did not find it as a summary element, so I did not open it or read what it says. |
+
+Captures: screens/roofnote-1-model-desktop.png, -tablet.png, roofnote-2-roof-picked-desktop.png, -tablet.png (all four opened).
+
+### C. Pick assist (9feba247), Synthetic-Printed-Scale-Plan.pdf
+
+How measured: a click only counts as a pick if the selection changes from a known reset opening, which I reselect with a real click before every test click; a click that picks nothing leaves the reset opening selected. Opening boxes were located by diffing screenshots of opening-1, opening-2 and opening-3 selected.
+
+| Check | Desktop | Tablet | Detail |
+|---|---|---|---|
+| Roof hidden, 4 percent grid scan (24 x 24 = 576 clicks over the visible canvas, row by row from the top left) | 31 walls (5.4 percent), first wall at click 396 | 68 walls (11.8 percent), first wall at click 276 | No roof picks, no changed view (Isometric stays on). Not comparable click-for-click with the earlier 273 / 248, which used a different grid. A hand ladder over the model (earlier walk, same fixture) reached the first wall at click 114 desktop and 101 tablet. |
+| Walls and roof hidden, aim at each opening by eye | 3 of 3 on the first click | 3 of 3 on the first click | Box sizes 22x17, 24x15, 26x19 px desktop; 30x22, 34x20, 36x26 px tablet. Earlier result was 14 / 27 clicks. |
+| Near-miss reach (straight below / beside the box centre) | picks to 14-16 px below and 16-20 px beside; not at 20 below, 30 beside | picks to 16 px below and 20 px beside; not at 20 below, 30 beside | Below the box edge that is about 6 to 8 px past the outline. A click 12 px past the outline (about 20 px below centre) does not pick. |
+| Far click (30 px or more from any opening, five points across the canvas) | nothing selected, 5 of 5 | nothing selected, 5 of 5 | Nearest of those points was 181 px (desktop) and 269 px (tablet) from an opening. |
+| Everything shown, orbit drag does not select | FAIL, 1 of 4 | FAIL, 1 of 4 | Drags that start on empty background (3 of 4 per size) leave the selection alone. A drag that starts on a wall orbits AND selects that wall when the button is released: desktop opening-1 became wall-h-3, tablet opening-1 became wall-v-8 (screens/pick3-2-everything-tablet.png shows the rotated model with the wall in blue). Cause: SourceModelViewer.tsx line 451 listens for "click" with no drag-distance check, and the browser still fires click after a short drag on the same canvas. |
+| Everything shown, a direct click on a wall picks a wall, not a neighbouring opening | PARTIAL | PARTIAL | Six clicks on pixels of the wall highlights: desktop 6 of 6 walls (wall-h-1 once, wall-h-2 five times), none an opening; tablet 4 walls, 1 roof, 1 unchanged (opening-1 stayed selected). The points were taken from the pixels that differ between the wall-h-1 and wall-h-2 highlights, so a pick of the other wall counts as a wall here; this is weaker than a click aimed at one named wall. |
+
+Captures: screens/pick3-1-openings-only-desktop.png and -tablet.png, pick3-2-everything-desktop.png and -tablet.png, pick4-2-roof-hidden-grid-desktop.png and -tablet.png.
+
+Not covered: a grid scan with the roof shown; a click exactly on a wall line that is next to an opening, aimed at one named wall; the two-sheet and authored-design first screens on tablet; opening the "How this model was generated" disclosure.
