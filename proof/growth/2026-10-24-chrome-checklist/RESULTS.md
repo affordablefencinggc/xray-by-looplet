@@ -642,3 +642,23 @@ How measured: a click only counts as a pick if the selection changes from a know
 Captures: screens/pick3-1-openings-only-desktop.png and -tablet.png, pick3-2-everything-desktop.png and -tablet.png, pick4-2-roof-hidden-grid-desktop.png and -tablet.png.
 
 Not covered: a grid scan with the roof shown; a click exactly on a wall line that is next to an opening, aimed at one named wall; the two-sheet and authored-design first screens on tablet; opening the "How this model was generated" disclosure.
+
+## Re-walk 24: orbit drag guard (81ffb58c), "How this model was generated", roof-shown grid (existing dev server on port 8080, evidence only)
+
+Desktop 1280x800 and tablet 834x1112, fresh Chrome profile, Synthetic-Printed-Scale-Plan.pdf, everything shown (Walls, Openings, Roof all on), real pointer events. The press travels 90 px by 30 px in 10 steps. "Camera orbited" means more than 1500 canvas pixels changed between a screenshot before and after the drag. Start points were found by diffing screenshots of each object selected through search, then trying highlight pixels with plain clicks.
+
+| Check | Desktop | Tablet | What I saw |
+|---|---|---|---|
+| Drag that starts on a wall | PASS | PASS | Selection stayed opening-1 (the reset object); camera orbited (13,909 and 55,778 pixels changed). The start point was proven to pick wall-h-1 with a plain click, but only with the roof hidden (the roof sits in front of the walls in this view); the drag itself was done with everything shown. |
+| Drag that starts on an opening | PASS | PASS | Selection stayed wall-h-1; camera orbited (15,860 and 56,356). The start point picks opening-1 with a plain click with everything shown. |
+| Drag that starts on the roof | PASS | PASS | Selection stayed opening-1; camera orbited (17,068 and 55,080). The start is a roof highlight pixel and a plain click there picks roof-estimated-main. |
+| Drag that starts on empty background | PASS | PASS | Selection stayed opening-1; camera orbited (14,751 and 58,104). |
+| Slow small click (press, wobble of 2 px then 3 px over about a second, release 3.6 px from the press) still picks | NOT SHOWN | PASS | Tablet: wall-h-1 picked from opening-1 (roof hidden for this check). Desktop: the point that picked the wall in the search step did not pick it in the wobble run or in the plain click run, so I have no valid desktop result for this. |
+| Press that travels 7.8 px does not pick | PASS | PASS | Selection stayed at the reset object on both sizes (done at a point that picks a wall). |
+| Plain click on a wall still picks a wall | PASS | PASS | Desktop and tablet: the start-point search found a point whose plain click picks wall-h-1 (20 and 7 candidates tried). The tablet re-run click at the same point picked wall-v-5, a neighbouring wall. |
+| "How this model was generated" | PASS | PASS | The disclosure opens under the summary line. It says: automatic vector linework trace of one sheet; closed axis-aligned wall bands (filled dark poche) plus collinear gap detection and short window gaps; the source PDF's SHA-256 hash; scale 1:100 (35.2778 mm per PDF point) reported by the X-Ray engine and recorded as verified; this is NOT a coordinated CAD/BIM model and NOT a quantity schedule; a wall band is a closed rectangle with measured thickness 60 to 400 mm; curved walls and diagonal geometry are not recovered. I read the first 1,400 characters. |
+| Roof shown, 24 x 24 grid (576 clicks, row by row from the top left) | NOT RUN | 32 walls (5.6 percent), 73 roof (12.7 percent), first wall at click 199 | Tablet only. 471 clicks left the reset opening selected (a miss, or the opening itself). No view changes. Desktop: no point proved to pick any object with everything shown at the start camera, so no valid reset object and no grid. |
+
+Captures (all opened for the drag set): screens/drag-1-from-wall-desktop.png and -tablet.png, drag-2-from-roof-*, drag-3-from-opening-*, drag-4-from-empty-*, how-generated-desktop.png and -tablet.png, grid-roof-shown2-tablet.png. Opened by eye: drag-1 tablet (model rotated, opening-1 still selected), drag-2 roof desktop, how-generated desktop; the rest are covered by the measured numbers.
+
+Not covered: the desktop wobble click; the desktop roof-shown grid; a wall start proven with the roof shown (the roof is in front of the walls in this view).
