@@ -93,6 +93,15 @@ The checker walked a designer drawing a 6 m by 4 m extension from scratch (proof
 
 Not yours (chat 89 has them): the header's three names, Sync saving the design as "Authored design revision NN.pdf" and the next day's "drawing lineage needs attention", Design reopening on Source annotations, and Visualise failing on the design with a 422 (it tries to trace the exported sheet).
 
+### Added from walk 42 (a fencer quoting a 38 m pool fence), takeoff side
+
+The checker found that on this path the studio generates NO fence materials (no posts, rails, pailings, panels, gate kits, concrete or fixings) even with the takeoff type set to Fencing, pool barrier, 1.2 m, bay width 2.4 and the run and gates approved; the 2.4 m is stored on the run and used nowhere. That is a question for the owner (see the chief's note), not a job to start here. What belongs to this topic:
+
+7. **A gate is selectable and editable (walk 42 L2).** Clicking a gate's dot selects the run, so the only ways back are the Checks links or remove-and-replace, and the replacement was named "Gate 02" beside the existing "Gate 02". Gates are selectable, editable (width, type, self-closing, latching) with linked labels, and names stay unique.
+8. **A typed length (S5).** There is no length field: dragging a run end to 40.99 m, 41.00 m is not reachable. A selected run shows its length in a field; typing changes the run and says it did.
+9. **"Existing post, do not supply" (S3)** in Post overrides, and a self-closing gate option for a pool barrier (S2).
+10. **Approvals change something or say they do not (S4).** Approvals are required but change nothing downstream, and every edit makes a new revision: the approval screen says what an approval gates, and an edit does not silently invalidate it.
+
 ## Browser proof that every wave needs
 
 Desktop 1280x800 and tablet 834x1112, real pointer events (a window selection is a real drag), synthetic projects, a green run and an `--expect-red` run, every capture opened and looked at by you. Reload once per journey
