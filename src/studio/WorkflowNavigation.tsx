@@ -1,6 +1,7 @@
 import { AdjustableTopRow } from './AdjustableTopRow';
 import type { Pane } from './store';
 import './workflowNavigation.css';
+import { GLOSSARY } from "./glossary";
 
 const workflows: { label: string; panes: { id: Pane; label: string }[]; hint: string }[] = [
   { label: 'Drawings', panes: [{ id: 'sheets', label: 'Sheets & files' }], hint: 'Open and organise your source drawings' },
@@ -22,7 +23,7 @@ export function WorkflowNavigation({ pane, onSelect }: { pane: Pane; onSelect: (
         <div className="workflow-main-tabs">{workflows.map(w => <button key={w.label} type="button" aria-current={workflow === w ? 'page' : undefined}
           onClick={() => select(workflow === w ? pane : w.panes[0].id)}>{w.label}</button>)}</div>
         <button type="button" className="workflow-checks" aria-current={checking ? 'page' : undefined}
-          onClick={() => select(checking ? pane : 'review')}>Checks</button>
+          title={GLOSSARY.checks} onClick={() => select(checking ? pane : 'review')}>Checks</button>
       </nav>
     </AdjustableTopRow>
     <AdjustableTopRow id="mode" label="Workspace tools" minHeight={44} compact>

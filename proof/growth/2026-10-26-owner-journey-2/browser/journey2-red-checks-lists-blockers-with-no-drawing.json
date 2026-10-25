@@ -1,0 +1,172 @@
+{
+  "schema": "xray.owner-journey-2/v1",
+  "baseUrl": "http://127.0.0.1:8081/",
+  "mode": "red",
+  "startedAt": "2026-10-25T19:20:02.926Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "Synthetic-Printed-Scale-Plan.pdf": {
+      "path": "proof/growth/2026-10-25-plan-trace-always-ask/fixture/Synthetic-Printed-Scale-Plan.pdf",
+      "sha256": "c895f828cb4d0c6391a61c57084ac7d06223dee3a6362f34f19782e6081c5198"
+    }
+  },
+  "source": {
+    "commit": "e1f9ec5a0c35f365501610685a0763a3a5136910",
+    "subject": "Merge feature/owner-journey: what to do next after the plan opens, project name editable in the header with a visible save state, reopen where the person was; U-13, U-11, U-02, U-01, Z-09, Q-07, Q-04, Q-12, R-08, R-07 re-proved",
+    "changes": "M src/studio/LiveWireframeViewer.tsx\n M src/studio/Studio.tsx\n M src/studio/industries/IndustryDraftWorkbench.tsx\n M src/studio/paletteCommands.ts\n M src/studio/traceFraming.ts\n?? src/studio/industries/industryChoice.ts"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "model": "industry worksheets: command list and reopen",
+          "steps": [
+            {
+              "id": "the-command-list-finds-electrical-by-name",
+              "pass": true,
+              "text": "first results: Estimate: Electrical worksheet Go to"
+            },
+            {
+              "id": "it-goes-to-estimate",
+              "pass": true,
+              "text": "tab: Estimate"
+            },
+            {
+              "id": "the-section-is-open-on-electrical",
+              "pass": true,
+              "text": "open true; worksheet electrical"
+            },
+            {
+              "id": "the-next-day-the-app-opens-on-estimate",
+              "pass": true,
+              "text": "tab: Estimate"
+            },
+            {
+              "id": "with-the-section-open-on-the-worksheet-last-used",
+              "pass": true,
+              "text": "open true; worksheet electrical"
+            },
+            {
+              "id": "a-worksheet-chosen-by-hand-is-remembered-too",
+              "pass": true,
+              "text": "worksheet plumbing"
+            },
+            {
+              "id": "a-section-the-person-closed-stays-closed",
+              "pass": true,
+              "text": "open false"
+            }
+          ]
+        },
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "model": "Checks with and without a drawing",
+          "steps": []
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "Commands: typing electrical finds Estimate: Electrical worksheet",
+      "file": "runs-red-checks-lists-blockers-with-no-drawing/desktop-1280x800/01-command-list-finds-electrical.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 84954,
+      "sha256": "ee904d51081bbf0932e55f389e46578452b8f691dab9a9635c93029847864a61"
+    },
+    {
+      "kind": "The Estimate section Industry worksheets is open on the Electrical worksheet",
+      "file": "runs-red-checks-lists-blockers-with-no-drawing/desktop-1280x800/02-estimate-opens-on-the-electrical-worksheet.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 138280,
+      "sha256": "55cb288175be9de063b8925232462a8e7bdc9e5f432783bfed4e9c6bc141f766"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "model": "industry worksheets: command list and reopen",
+      "steps": [
+        {
+          "id": "the-command-list-finds-electrical-by-name",
+          "pass": true,
+          "text": "first results: Estimate: Electrical worksheet Go to"
+        },
+        {
+          "id": "it-goes-to-estimate",
+          "pass": true,
+          "text": "tab: Estimate"
+        },
+        {
+          "id": "the-section-is-open-on-electrical",
+          "pass": true,
+          "text": "open true; worksheet electrical"
+        },
+        {
+          "id": "the-next-day-the-app-opens-on-estimate",
+          "pass": true,
+          "text": "tab: Estimate"
+        },
+        {
+          "id": "with-the-section-open-on-the-worksheet-last-used",
+          "pass": true,
+          "text": "open true; worksheet electrical"
+        },
+        {
+          "id": "a-worksheet-chosen-by-hand-is-remembered-too",
+          "pass": true,
+          "text": "worksheet plumbing"
+        },
+        {
+          "id": "a-section-the-person-closed-stays-closed",
+          "pass": true,
+          "text": "open false"
+        }
+      ]
+    },
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "model": "Checks with and without a drawing",
+      "steps": []
+    }
+  ],
+  "failure": "locator.evaluate: Timeout 60000ms exceeded.\nCall log:\n?[2m  - waiting for getByTestId('review-no-drawing')?[22m\n",
+  "finishedAt": "2026-10-25T19:21:28.544Z"
+}
