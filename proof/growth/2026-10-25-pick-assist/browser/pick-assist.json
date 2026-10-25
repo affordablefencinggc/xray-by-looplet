@@ -1,0 +1,139 @@
+{
+  "schema": "xray.pick-assist/v1",
+  "baseUrl": "http://127.0.0.1:8083/",
+  "mode": "green",
+  "minBand": 24,
+  "minWallHits": 60,
+  "grid": {
+    "cols": 24,
+    "rows": 14
+  },
+  "startedAt": "2026-10-25T07:54:20.324Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "992c30c96ce8a6a4d4e3d70d426e2d69a4a4ef3e",
+    "changes": "M src/studio/SourceModelViewer.tsx\n?? src/studio/pickAssist.ts"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "checks": [
+        {
+          "id": "a-wall-can-be-picked-with-the-roof-hidden",
+          "pass": true,
+          "clicksToFirstWall": 1209
+        },
+        {
+          "id": "grid-clicks-under-a-hidden-roof-pick-the-walls",
+          "pass": true,
+          "wallHits": 77,
+          "roofHits": 0,
+          "distinctObjects": 10,
+          "probes": 336
+        },
+        {
+          "id": "two-openings-found",
+          "pass": true,
+          "found": [
+            {
+              "text": "2822 mm opening · opening · page-1:opening-2",
+              "clicks": 2123
+            },
+            {
+              "text": "2822 mm opening · opening · page-1:opening-1",
+              "clicks": 2851
+            }
+          ]
+        },
+        {
+          "id": "band-of-rows-that-select-an-opening",
+          "pass": true,
+          "band": 30,
+          "minBand": 24,
+          "column": 685,
+          "centreRow": 474,
+          "firstRow": -10,
+          "lastRow": 19
+        },
+        {
+          "id": "a-direct-hit-still-selects-it",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "checks": [
+        {
+          "id": "a-wall-can-be-picked-with-the-roof-hidden",
+          "pass": true,
+          "clicksToFirstWall": 1125
+        },
+        {
+          "id": "grid-clicks-under-a-hidden-roof-pick-the-walls",
+          "pass": true,
+          "wallHits": 130,
+          "roofHits": 0,
+          "distinctObjects": 10,
+          "probes": 336
+        },
+        {
+          "id": "two-openings-found",
+          "pass": true,
+          "found": [
+            {
+              "text": "2822 mm opening · opening · page-1:opening-2",
+              "clicks": 1907
+            },
+            {
+              "text": "2822 mm opening · opening · page-1:opening-1",
+              "clicks": 2689
+            }
+          ]
+        },
+        {
+          "id": "band-of-rows-that-select-an-opening",
+          "pass": true,
+          "band": 33,
+          "minBand": 24,
+          "column": 484,
+          "centreRow": 599,
+          "firstRow": -7,
+          "lastRow": 25
+        },
+        {
+          "id": "a-direct-hit-still-selects-it",
+          "pass": true
+        }
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "file": "runs/desktop-1280x800/01-roof-hidden.png",
+      "label": "Roof hidden",
+      "bytes": 80259,
+      "sha256": "e51533a08143eeb29b3fc04d8c74e7685e5b39ec1d86035d76c35771eb85da67"
+    },
+    {
+      "file": "runs/desktop-1280x800/01-openings-only.png",
+      "label": "Walls and roof hidden: only the three openings are drawn",
+      "bytes": 70910,
+      "sha256": "2f965132c683c3629e867085d950dbf075d15ed77d9bb363cab30e990b3243f0"
+    },
+    {
+      "file": "runs/tablet-834x1112/01-roof-hidden.png",
+      "label": "Roof hidden",
+      "bytes": 104329,
+      "sha256": "3f67f9924c99a941fb6ad971a74f661cbed9ecdf3f63e019a7f2438e17f9811b"
+    },
+    {
+      "file": "runs/tablet-834x1112/01-openings-only.png",
+      "label": "Walls and roof hidden: only the three openings are drawn",
+      "bytes": 93242,
+      "sha256": "75ed600bdb48c2ad7dc6468e69dd64d6b2fee77dab164dcc83a5f45807748f8c"
+    }
+  ],
+  "finishedAt": "2026-10-25T08:01:55.340Z"
+}
