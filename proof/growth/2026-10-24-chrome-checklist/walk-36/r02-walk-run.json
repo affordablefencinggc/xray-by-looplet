@@ -1,0 +1,598 @@
+{
+  "baseUrl": "http://127.0.0.1:8121/",
+  "startedAt": "2026-10-25T17:19:08.507Z",
+  "fixture": {
+    "design": "Checker walk 36 house",
+    "level1FflMm": 3200,
+    "level1Slab": [
+      [
+        2000,
+        1000
+      ],
+      [
+        7000,
+        1000
+      ],
+      [
+        7000,
+        4000
+      ],
+      [
+        2000,
+        4000
+      ]
+    ]
+  },
+  "runs": [
+    {
+      "viewport": "desktop",
+      "scenario": "W1",
+      "errors": [],
+      "pngAtOpening": {
+        "name": "Checker-walk-36-house-3d-view.png",
+        "bytes": 76266,
+        "signature": "89504e470d0a1a0a",
+        "canvasSize": [
+          472,
+          400
+        ],
+        "liveCanvasColours": 24,
+        "file": {
+          "width": 472,
+          "height": 462,
+          "distinctColours": 24
+        }
+      },
+      "groundControl": "Ground \u00b7 FFL 0.000",
+      "fly": {
+        "nav": "fly",
+        "hints": [
+          {
+            "shown": false
+          }
+        ],
+        "strips": [
+          "WASD move \u00b7 mouse look \u00b7 Shift faster \u00b7 Esc or Orbit to exit \u00b7 Space/Ctrl altitude"
+        ]
+      },
+      "afterFlyEscape": "orbit",
+      "refusals": {
+        "outside the slab, east of the building": {
+          "text": "This walking start has no clear, supported landing. Choose another start.",
+          "overlapPx2": 0,
+          "seen": false,
+          "rect": [
+            551,
+            302,
+            449,
+            29
+          ],
+          "nav": "orbit"
+        },
+        "inside the west wall": {
+          "text": "This walking start has no clear, supported landing. Choose another start.",
+          "overlapPx2": 0,
+          "seen": false,
+          "rect": [
+            551,
+            302,
+            449,
+            29
+          ],
+          "nav": "orbit"
+        }
+      },
+      "window": {
+        "startFeet": [
+          2.5,
+          5.9604645663569045e-9,
+          1.9892939814814807
+        ],
+        "nav": "walk",
+        "blockedAt": [
+          2.5,
+          5.9604645663569045e-9,
+          0.3482415008542326
+        ],
+        "still": 8
+      },
+      "door": {
+        "startFeet": [
+          7.499999999999998,
+          5.9604645663569045e-9,
+          2.989293981481481
+        ],
+        "yaw": 1.571,
+        "blockedAt": [
+          6.288686682026921,
+          5.9604645663569045e-9,
+          2.989293981481481
+        ],
+        "still": 8,
+        "prompt": "Door Open door E Step back to open the door.",
+        "afterEAgainstTheDoor": "false",
+        "afterStepBack": [
+          7.53839471016068,
+          5.9604645663569045e-9,
+          2.989293981481481
+        ],
+        "promptAfterStepBack": "",
+        "afterEStepBack": "false",
+        "afterWalk": [
+          6.2888567052569115,
+          5.9604645663569045e-9,
+          2.989293981481481
+        ]
+      },
+      "level1Default": "Level 1 \u00b7 FFL 3.000",
+      "level1Control": "Level 1 \u00b7 FFL 3.200",
+      "pickerLevel1Only": {
+        "rail": [
+          "1. Level 1 Elevation 3.20 m"
+        ],
+        "howToBringIn": "20 m Ground is not in the 3D view. Turn on All levels in 3D to walk it.",
+        "contrast": {
+          "text": "Elevation 3.20 m",
+          "ratio": 5.18
+        }
+      },
+      "walkLevel1": {
+        "nav": "walk",
+        "feet": [
+          4.5,
+          3.200000047683716,
+          2.482060185185186
+        ],
+        "hints": [
+          {
+            "shown": false
+          }
+        ],
+        "strips": [
+          "Walking on Level 1 \u00b7 floor at 3.200 m",
+          "WASD move \u00b7 mouse look \u00b7 Shift faster \u00b7 Esc or Orbit to exit \u00b7 solid boundaries \u00b7 E opens doors"
+        ],
+        "slabEdgeStop": [
+          4.5,
+          3.200000047683716,
+          1.2696952054998223
+        ],
+        "still": 8
+      },
+      "allLevels": {
+        "roof on": {
+          "rail": [
+            "1. Ground Elevation 0.00 m",
+            "2. Level 1 Elevation 3.20 m"
+          ],
+          "Ground": {
+            "nav": "walk",
+            "feet": [
+              3,
+              5.9604645663569045e-9,
+              2.989293981481481
+            ],
+            "strips": [
+              "Walking on Ground \u00b7 floor at 0.000 m",
+              "WASD move \u00b7 mouse look \u00b7 Shift faster \u00b7 Esc or Orbit to exit \u00b7 solid boundaries \u00b7 E opens doors"
+            ],
+            "refusal": null
+          },
+          "Level 1": {
+            "nav": "orbit",
+            "feet": null,
+            "strips": [
+              "This walking start has no clear, supported landing. Choose another start."
+            ],
+            "refusal": "This walking start has no clear, supported landing. Choose another start."
+          }
+        },
+        "roof off": {
+          "rail": [
+            "1. Ground Elevation 0.00 m",
+            "2. Level 1 Elevation 3.20 m"
+          ],
+          "Ground": {
+            "nav": "walk",
+            "feet": [
+              3,
+              5.9604645663569045e-9,
+              2.989293981481481
+            ],
+            "strips": [
+              "Walking on Ground \u00b7 floor at 0.000 m",
+              "WASD move \u00b7 mouse look \u00b7 Shift faster \u00b7 Esc or Orbit to exit \u00b7 solid boundaries \u00b7 E opens doors"
+            ],
+            "refusal": null
+          },
+          "Level 1": {
+            "nav": "walk",
+            "feet": [
+              4.5,
+              3.200000047683716,
+              2.489293981481481
+            ],
+            "strips": [
+              "Walking on Level 1 \u00b7 floor at 3.200 m",
+              "WASD move \u00b7 mouse look \u00b7 Shift faster \u00b7 Esc or Orbit to exit \u00b7 solid boundaries \u00b7 E opens doors"
+            ],
+            "refusal": null
+          }
+        }
+      },
+      "pngAfterWalks": {
+        "name": "Checker-walk-36-house-3d-view.png",
+        "bytes": 14755,
+        "signature": "89504e470d0a1a0a",
+        "canvasSize": [
+          472,
+          400
+        ],
+        "liveCanvasColours": 1,
+        "file": {
+          "width": 472,
+          "height": 462,
+          "distinctColours": 1
+        }
+      },
+      "pngAfterFit": {
+        "name": "Checker-walk-36-house-3d-view.png",
+        "bytes": 76691,
+        "signature": "89504e470d0a1a0a",
+        "canvasSize": [
+          472,
+          400
+        ],
+        "liveCanvasColours": 31,
+        "file": {
+          "width": 472,
+          "height": 462,
+          "distinctColours": 31
+        }
+      }
+    },
+    {
+      "viewport": "desktop",
+      "scenario": "W2",
+      "authored": {
+        "errors": [],
+        "flyNav": "fly",
+        "flyMoved": true,
+        "flyHint": {
+          "hints": [
+            {
+              "shown": false
+            }
+          ],
+          "strips": [
+            "Fly \u00b7 Space/Ctrl altitude \u00b7 WASD move \u00b7 mouse look \u00b7 Shift faster \u00b7 Esc or Orbit to exit"
+          ]
+        },
+        "afterFlyEscape": "orbit",
+        "picker": "X-RAY WORKSPACE Pick your walkthrough starting point Close Choose a floor 1. Ground Elevation 0.00 m Choose a floor, then click a clear spot on the plan. 1. Ground slab 5.0 m clear starting view Floor plan \u00b7 walls, openings and stairs \u2191 Plan up 1 Ground slab X 4.50 m \u00b7 Z 1.50 m \u00b7 floor 0.00 m View: 225\u00b0 clockwise from plan up Suggested position and heading are inferred from modelled room/slab surf",
+        "startEnabled": true,
+        "walk": {
+          "nav": "walk",
+          "feet": [
+            4.5,
+            0,
+            1.5
+          ],
+          "hints": [
+            {
+              "shown": false
+            }
+          ],
+          "strips": [
+            "Walk \u00b7 solid boundaries \u00b7 stairs follow floor \u00b7 E opens doors \u00b7 WASD move \u00b7 mouse look \u00b7 Shift faster \u00b7 Esc or Orbit to "
+          ],
+          "afterW": [
+            3.485128021983379,
+            0,
+            2.514871978016618
+          ]
+        }
+      },
+      "ruffles": {
+        "errors": [],
+        "flyNav": "fly",
+        "flyMoved": true,
+        "flyHint": {
+          "hints": [
+            {
+              "shown": false
+            }
+          ],
+          "strips": [
+            "Fly \u00b7 Space/Ctrl altitude \u00b7 WASD move \u00b7 mouse look \u00b7 Shift faster \u00b7 Esc or Orbit to exit"
+          ]
+        },
+        "afterFlyEscape": "orbit",
+        "picker": "X-RAY WORKSPACE Pick your walkthrough starting point Close Choose a floor Choose a floor, then click a clear spot on the plan. This model has no supported floor elevations for walking. Use orbit navigation to inspect it. Floor plan \u00b7 walls, openings and stairs \u2191 Plan up Suggested position and heading are inferred from modelled room/slab surfaces and solid geometry. They are not a verified access r",
+        "startEnabled": false,
+        "navAfter": "orbit"
+      }
+    },
+    {
+      "viewport": "tablet",
+      "scenario": "W1",
+      "errors": [],
+      "pngAtOpening": {
+        "name": "Checker-walk-36-house-3d-view.png",
+        "bytes": 73889,
+        "signature": "89504e470d0a1a0a",
+        "canvasSize": [
+          583,
+          319
+        ],
+        "liveCanvasColours": 22,
+        "file": {
+          "width": 583,
+          "height": 381,
+          "distinctColours": 22
+        }
+      },
+      "groundControl": "Ground \u00b7 FFL 0.000",
+      "fly": {
+        "nav": "fly",
+        "hints": [
+          {
+            "shown": false
+          }
+        ],
+        "strips": [
+          "WASD move \u00b7 mouse look \u00b7 Shift faster \u00b7 Esc or Orbit to exit \u00b7 Space/Ctrl altitude"
+        ]
+      },
+      "afterFlyEscape": "orbit",
+      "refusals": {
+        "outside the slab, east of the building": {
+          "nav": "orbit"
+        },
+        "inside the west wall": {
+          "text": "This walking start has no clear, supported landing. Choose another start.",
+          "overlapPx2": 0,
+          "seen": false,
+          "rect": [
+            25,
+            649,
+            559,
+            29
+          ],
+          "nav": "orbit"
+        }
+      },
+      "window": {
+        "startFeet": [
+          2.4985704074338826,
+          5.9604645663569045e-9,
+          1.9829044555634983
+        ],
+        "nav": "walk",
+        "blockedAt": [
+          2.4985704074338826,
+          5.9604645663569045e-9,
+          0.3493439039848065
+        ],
+        "still": 8
+      },
+      "door": {
+        "startFeet": [
+          7.492613771741721,
+          5.9604645663569045e-9,
+          2.9931498689540157
+        ],
+        "yaw": 1.571,
+        "blockedAt": [
+          6.288596028533711,
+          5.9604645663569045e-9,
+          2.9931498689540157
+        ],
+        "still": 8,
+        "prompt": "Door Open door E Step back to open the door.",
+        "afterEAgainstTheDoor": "false",
+        "afterStepBack": [
+          7.570772525047563,
+          5.9604645663569045e-9,
+          2.9931498689540157
+        ],
+        "promptAfterStepBack": "",
+        "afterEStepBack": "false",
+        "afterWalk": [
+          6.289561598837222,
+          5.9604645663569045e-9,
+          2.9931498689540157
+        ]
+      },
+      "level1Default": "Level 1 \u00b7 FFL 3.000",
+      "level1Control": "Level 1 \u00b7 FFL 3.200",
+      "pickerLevel1Only": {
+        "rail": [
+          "1. Level 1 Elevation 3.20 m"
+        ],
+        "howToBringIn": "20 m Ground is not in the 3D view. Turn on All levels in 3D to walk it.",
+        "contrast": {
+          "text": "Elevation 3.20 m",
+          "ratio": 5.18
+        }
+      },
+      "walkLevel1": {
+        "nav": "walk",
+        "feet": [
+          4.5,
+          3.200000047683716,
+          2.4844531808434605
+        ],
+        "hints": [
+          {
+            "shown": false
+          }
+        ],
+        "strips": [
+          "Walking on Level 1 \u00b7 floor at 3.200 m",
+          "WASD move \u00b7 mouse look \u00b7 Shift faster \u00b7 Esc or Orbit to exit \u00b7 solid boundaries \u00b7 E opens doors"
+        ],
+        "slabEdgeStop": [
+          4.5,
+          3.200000047683716,
+          1.2686441649611784
+        ],
+        "still": 8
+      },
+      "allLevels": {
+        "roof on": {
+          "rail": [
+            "1. Ground Elevation 0.00 m",
+            "2. Level 1 Elevation 3.20 m"
+          ],
+          "Ground": {
+            "nav": "walk",
+            "feet": [
+              2.9941624970216836,
+              5.9604645663569045e-9,
+              2.9931498689540157
+            ],
+            "strips": [
+              "Walking on Ground \u00b7 floor at 0.000 m",
+              "WASD move \u00b7 mouse look \u00b7 Shift faster \u00b7 Esc or Orbit to exit \u00b7 solid boundaries \u00b7 E opens doors"
+            ],
+            "refusal": null
+          },
+          "Level 1": {
+            "nav": "orbit",
+            "feet": null,
+            "strips": [
+              "This walking start has no clear, supported landing. Choose another start."
+            ],
+            "refusal": "This walking start has no clear, supported landing. Choose another start."
+          }
+        },
+        "roof off": {
+          "rail": [
+            "1. Ground Elevation 0.00 m",
+            "2. Level 1 Elevation 3.20 m"
+          ],
+          "Ground": {
+            "nav": "walk",
+            "feet": [
+              2.9941624970216836,
+              5.9604645663569045e-9,
+              2.9931498689540157
+            ],
+            "strips": [
+              "Walking on Ground \u00b7 floor at 0.000 m",
+              "WASD move \u00b7 mouse look \u00b7 Shift faster \u00b7 Esc or Orbit to exit \u00b7 solid boundaries \u00b7 E opens doors"
+            ],
+            "refusal": null
+          },
+          "Level 1": {
+            "nav": "walk",
+            "feet": [
+              4.5,
+              3.200000047683716,
+              2.497557779366215
+            ],
+            "strips": [
+              "Walking on Level 1 \u00b7 floor at 3.200 m",
+              "WASD move \u00b7 mouse look \u00b7 Shift faster \u00b7 Esc or Orbit to exit \u00b7 solid boundaries \u00b7 E opens doors"
+            ],
+            "refusal": null
+          }
+        }
+      },
+      "pngAfterWalks": {
+        "name": "Checker-walk-36-house-3d-view.png",
+        "bytes": 14739,
+        "signature": "89504e470d0a1a0a",
+        "canvasSize": [
+          583,
+          319
+        ],
+        "liveCanvasColours": 1,
+        "file": {
+          "width": 583,
+          "height": 381,
+          "distinctColours": 1
+        }
+      },
+      "pngAfterFit": {
+        "name": "Checker-walk-36-house-3d-view.png",
+        "bytes": 80592,
+        "signature": "89504e470d0a1a0a",
+        "canvasSize": [
+          583,
+          319
+        ],
+        "liveCanvasColours": 34,
+        "file": {
+          "width": 583,
+          "height": 381,
+          "distinctColours": 34
+        }
+      }
+    },
+    {
+      "viewport": "tablet",
+      "scenario": "W2",
+      "authored": {
+        "errors": [],
+        "flyNav": "fly",
+        "flyMoved": true,
+        "flyHint": {
+          "hints": [
+            {
+              "shown": false
+            }
+          ],
+          "strips": [
+            "Fly \u00b7 Space/Ctrl altitude \u00b7 WASD move \u00b7 mouse look \u00b7 Shift faster \u00b7 Esc or Orbit to exit"
+          ]
+        },
+        "afterFlyEscape": "orbit",
+        "picker": "X-RAY WORKSPACE Pick your walkthrough starting point Close Choose a floor 1. Ground Elevation 0.00 m Choose a floor, then click a clear spot on the plan. 1. Ground slab 5.0 m clear starting view Floor plan \u00b7 walls, openings and stairs \u2191 Plan up 1 Ground slab X 4.50 m \u00b7 Z 1.50 m \u00b7 floor 0.00 m View: 225\u00b0 clockwise from plan up Suggested position and heading are inferred from modelled room/slab surf",
+        "startEnabled": true,
+        "walk": {
+          "nav": "walk",
+          "feet": [
+            4.5,
+            0,
+            1.5
+          ],
+          "hints": [
+            {
+              "shown": false
+            }
+          ],
+          "strips": [
+            "Walk \u00b7 solid boundaries \u00b7 stairs follow floor \u00b7 E opens doors \u00b7 WASD move \u00b7 mouse look \u00b7 Shift faster \u00b7 Esc or Orbit to "
+          ],
+          "afterW": [
+            3.4706897362309945,
+            0,
+            2.529310263769005
+          ]
+        }
+      },
+      "ruffles": {
+        "errors": [],
+        "flyNav": "fly",
+        "flyMoved": true,
+        "flyHint": {
+          "hints": [
+            {
+              "shown": false
+            }
+          ],
+          "strips": [
+            "Fly \u00b7 Space/Ctrl altitude \u00b7 WASD move \u00b7 mouse look \u00b7 Shift faster \u00b7 Esc or Orbit to exit"
+          ]
+        },
+        "afterFlyEscape": "orbit",
+        "picker": "X-RAY WORKSPACE Pick your walkthrough starting point Close Choose a floor Choose a floor, then click a clear spot on the plan. This model has no supported floor elevations for walking. Use orbit navigation to inspect it. Floor plan \u00b7 walls, openings and stairs \u2191 Plan up Suggested position and heading are inferred from modelled room/slab surfaces and solid geometry. They are not a verified access r",
+        "startEnabled": false,
+        "navAfter": "orbit"
+      }
+    }
+  ],
+  "finishedAt": "2026-10-25T17:24:43.739Z"
+}

@@ -1182,3 +1182,164 @@ What I could not verify:
 - Jev review is pending; no approval is claimed.
 
 Captures (opened): screens/w35-not-calculated-near-button-desktop.png, w35-labels-shortened-tablet.png.
+
+## Re-walk 36: R-02 walk and fly (ticked verified by chat 89) and R-14(b) Design PNG, independent check on integration 33a8f43c (headless Playwright only; own clone and dev server on port 8121, stopped afterwards; evidence only)
+
+Desktop 1280x800 and tablet 834x1112, a fresh headless Chromium context per scenario, real clicks, held keys, drags and downloads. The controller's telemetry on the canvas (data-navigation, data-walk-feet, data-navigation-blocked, data-walk-door-open) is read, never set. Read first: proof/growth/2026-10-25-r02-fly-walk/steps/R-02.md and its harness (used for the screens only).
+
+My fixture, built in the page:
+- the demonstration design renamed "Checker walk 36 house";
+- a Level 1 added with the Level button, then its FFL changed from the default 3000 to 3200 mm in "Level FFL mm";
+- a Level 1 slab of my own outline (x 2 to 7 m, z 1 to 4 m), drawn with the Slab tool and Finish boundary.
+
+My own starts and approaches:
+- outside the slab, east of the building on desktop and south of it on tablet;
+- inside the west wall;
+- the north window from x 2.5 m;
+- the internal door D02 from both sides, the workshop side being the side the R-02 note did not walk.
+
+Harnesses walk-36/r02-walk.mjs and walk-36/door-probe.mjs; results walk-36/r02-walk-run.json and walk-36/door-probe-run.json.
+
+| Check | Desktop | Tablet | Measured |
+|---|---|---|---|
+| (1) Second level: Level button, FFL, Slab tool | PASS | PASS | The level control reads "Level 1 - FFL 3.000" when added and "Level 1 - FFL 3.200" after my change. With only Level 1 in the 3D view the picker offers one floor, "1. Level 1 Elevation 3.20 m", and says "Ground is not in the 3D view. Turn on All levels in 3D to walk it." (screens/w36-picker-level-1-only-tablet.png). Walking Level 1 at (4.5, 2.5) puts the feet at y 3.200. Walking north, the feet stop on the slab at z 1.27 (edge at z 1.0), still at 3.200, blocked for 8 identical samples. |
+| (1b) All levels in 3D | PASS, with a note | PASS, with a note | The picker offers both floors, "1. Ground Elevation 0.00 m" and "2. Level 1 Elevation 3.20 m". With the roof hidden, Ground walks at y 0.000 and Level 1 at y 3.200, each on its own floor. With the roof shown (as the page comes), a Level 1 start on the slab is refused with "This walking start has no clear, supported landing. Choose another start.". That is the limit the note states (the Ground roof passes through Level 1), but the sentence does not say the roof is the cause or that hiding it would help. |
+| (2) Refused starts are on screen, not under the legend | PASS | PASS | Outside the slab (desktop x 9.7 m east; tablet x 7.5, z 6.35 south) and inside the west wall: "This walking start has no clear, supported landing. Choose another start.", the view stays in orbit, overlap with the lifecycle legend 0 px2. Desktop: at the top of the 3D view (y 302). Tablet: at the top of the 3D view, which sits under the plan, at y 1014-1043, just above the Live assistant bar (screens/w36-refusal-outside-slab-desktop.png, w36-refusal-outside-slab-tablet.png). |
+| (3) Window blocks; closed door blocks; E opens; walk through | PASS | PASS | North window: from z 1.99, W stops the feet at z 0.348 (wall on z 0), 8 identical blocked samples. Door D02 from the studio side (walking east): blocked at x 5.71, prompt "Open door ... Approach and press E", E opens it, and the feet reach x 8.70. Door D02 from the workshop side (walking west, which the note had not walked): blocked at x 6.29 with the prompt "Step back to open the door.". E does nothing against the door. After stepping back about 0.8 m (to x 7.1) the prompt changes to "Approach and press E", E opens it, and the feet reach x 2.43 in the studio. Stepping back further, 1.25 m in one hold, removes the prompt altogether, so a person who backs off too far is left with no prompt. |
+| (4) The walk strip names the floor; the elevation line is legible | PASS | PASS | "Walking on Level 1 - floor at 3.200 m" and "Walking on Ground - floor at 0.000 m". The selected floor's "Elevation 3.20 m" reads at a contrast of 5.18 to 1 on its button. |
+| (5) Visualise: Authored design flies and walks; Ruffles flies, walk refused | PASS | PASS | Authored design: Fly starts and W moves the camera; Escape returns to orbit; the picker lists "1. Ground Elevation 0.00 m"; Start walking puts the feet at y 0; W walks (feet moved about 1.4 m). Ruffles: Fly starts and moves. The walk picker says "This model has no supported floor elevations for walking. Use orbit navigation to inspect it.", Start walking here is off, and the view stays in orbit. |
+| (6) R-14(b) Design 3D PNG | PASS, with a note | PASS, with a note | Download design PNG gives "Checker-walk-36-house-3d-view.png": 472x462 on desktop (canvas 472x400 plus a 62 px footer) and 583x381 on tablet (canvas 583x319). Footer: "Checker walk 36 house / drawing revision A", "Ground (FFL 0.000 m) / 5 walls, 3 openings / roof shown", "Authored design / inferred geometry / not for construction or verified quantities" (screens/w36-design-png-ground-desktop.png). The picture matches the live canvas: 24 sampled colours in both at opening, 31 after Fit. Note: after leaving a walk with Escape, the 3D view is left at the walk position and shows one flat colour until Fit. A PNG taken then is a blank sky and ground with a correct footer (screens/w36-design-png-after-walk-blank-desktop.png), and nothing warns that the picture is empty. |
+| (7) Orbit key hint not behind the fly and walk strip | PASS | PASS | In Fly and Walk, in Design and in Visualise, with the canvas focused, the orbit key hint is hidden. The viewer's own strip shows ("WASD move - mouse look - ..."). |
+| Browser errors | none | none | No page or console errors in the final runs. In one desktop debug run Ruffles logged "Failed to load resource: net::ERR_NO_BUFFER_SPACE" once, which did not recur. |
+
+Claims in R-02.md I could not reproduce: none. Every check I ran on my own fixture matched. I add the workshop-side door, which the note lists as not walked: it works, but only after stepping back about 0.8 m as the prompt says.
+
+Should R-02 stay verified? Yes. Movement, collision and floor level match the visible controls on my own two-level fixture at both sizes, and the refusals and limits are stated in words. Still worth fixing, none of which makes the acceptance untrue:
+1. The roof-shown Level 1 refusal does not name the roof.
+2. Backing off too far from a door that swings toward you removes the prompt.
+3. The 3D view after leaving a walk is blank until Fit, so a PNG taken then is blank without warning.
+
+What I did not re-verify:
+- A and D strafing and drag-look direction (the R-02 harness's own checks; my walks used W, S and E).
+- Stairs between levels (none built; the note says so).
+- Touch, and pointer lock (not available headless).
+- Other widths, and production or native builds.
+- Jev review is pending; no approval is claimed.
+
+Captures (opened): screens/w36-picker-level-1-only-tablet.png, w36-refusal-outside-slab-desktop.png, w36-refusal-outside-slab-tablet.png, w36-design-png-ground-desktop.png, w36-design-png-after-walk-blank-desktop.png.
+
+## Walk 37: a fresh owner with only a PDF plan (integration 090ca0b4; headless Playwright only; own clone and dev server on port 8121, stopped afterwards; evidence only)
+
+The task: a builder who has never seen the app and has only a PDF plan must:
+- (a) get the plan in;
+- (b) see it in 3D;
+- (c) get wall quantities and a price;
+- (d) save and come back the next day;
+- (e) get something to give a client.
+
+Plan: Synthetic-Printed-Scale-Plan.pdf, with Plan-Style-A-Solid-Fill.pdf opened as a second plan at the end. Fresh browser profile, nothing fixed or defended.
+
+How it was walked:
+- **Desktop 1280x800, first time.** walk-37/driver.mjs keeps one headless page open, and each next action was chosen only from what the previous screen showed (visible controls, headings, messages and a capture), never from the source. Record: walk-37/journey-desktop.json, 32 actions.
+- **Tablet 834x1112, a replay.** The same route was replayed in a fresh profile (walk-37/replay.mjs), knowing the way, to measure layout and steps. Record: walk-37/replay-tablet.json (desktop replay for comparison: walk-37/replay-desktop.json).
+- **"How long I looked".** I am an automated walker, so this is reported as screens read before finding the control, not seconds.
+- **The next day.** A reload, then a new browser context given only the stored data of the first.
+
+| Goal | Clicks (desktop, first time) | Screens read | Expected | What happened |
+|---|---|---|---|---|
+| (a) Plan in | 1, plus choosing the file | 1 | A big "Open drawing" | Exactly that; the plan shows at once. Then the guide card is gone and nothing says what to do next. |
+| (b) 3D | 1 (Visualise) | 1 | A 3D view somewhere | Visualise opens on "Existing building visualisation" with a 3D model ("8 wall runs, 3 openings, 1:100 verified calibration"). The guide never mentions 3D; I guessed Visualise. The first line under the toolbar is a failure message (see S1). |
+| (c1) Wall quantities | 10 clicks, 2 clicks on the plan and 1 typed field, for ONE wall of eight | 6 | The 8 walls in the 3D model listed with lengths | Two dead ends (Quantities & components; Project material takeoff), then setting the scale a second time, then tracing one wall by hand (Measure a run, two clicks, Finish trace), creating an item "Walls" and assigning the run: "Walls 22.13 m". The other 7 walls would each need about 4 more actions. |
+| (c2) A price | 13 clicks and 7 typed fields, plus a price CSV I had to write outside the app | 6 | Type a rate per metre | Blocked without a supplier price sheet (B1). With my own one-line CSV: import, save, Use rate, retype 22.13 (L2), Add line gives "1 priced line, AUD 1881.05, tax excluded", matching 22.13 x 85.00. |
+| (d) Save, come back next day | 0 to save (automatic); 2 to give the job a name (Project, Rename project) | 2 | A Save button | No Save button; the only sign is "Project record saved on this device". After a reload, and in a new browser context with the same storage, "Smith job", its plan, "Walls 22.13 m" and the AUD 1881.05 line all came back. It reopened on Drawings, not where I left off. |
+| (e) Something for the client | 4 clicks and 5 typed fields for a draft PDF; 3 more clicks and 3 fields to issue it | 3 | "Make a quote" | Go to sections, then Draft quote, then open the closed "Prepare a draft quote PDF". The draft PDF (1 page A4) says "For review - not sent to the customer". After Review quote for issue, Approved by, Revision label, Exclusions and Mark quote as issued, "Download issued quote PDF" gives an issued quote (see S4). |
+
+In all, about 40 clicks and 20 typed fields, plus one CSV made outside the app, to get one traced wall of eight priced and quoted.
+
+Ranked confusions (the first-time desktop run; the tablet replay showed the same points):
+
+Blocked (could not continue):
+- **B1. No price without a supplier price sheet file.** The Priced worksheet says "No priced lines yet. Open a price book in the library and choose Use rate." Settings > Price sheets has a "Reference price sheet", but it says "These reference rates are not automatically applied to takeoff quantities or quotes". I found nowhere to type a rate for a line. The first-screen guide also says "import a supplier price sheet", which a builder holding only a PDF may not have. I continued only by writing a CSV myself (screens/w37-blocked-price-needs-supplier-sheet-desktop.png, w37-blocked-reference-rates-not-applied-desktop.png).
+
+Lost (found only by trying everything):
+- **L1. Wall quantities exist but are not offered.** The 3D model already reads "8 wall runs" and knows each length: they appear only inside the "Model part for Run 01" dropdown, from 2822 mm to 16933 mm, about 82.2 m in all. No screen offers them as quantities. Takeoff > Quantities & components opens on "Open bolt-count trial", Unresolved RFIs and Connection and Fastener filters (screens/w37-lost-quantities-components-desktop.png). Project material takeoff says "Register the active drawing in Source documents to start entering materials" and lists a public "Thornton Fire Station 8 - 1,260 pages". The only way I found was to trace each wall by hand and assign it to an item.
+- **L2. The traced quantity does not reach the price.** Use rate opens an empty "Quantity (m)" box; my "Walls 22.13 m" is not offered, so I retyped it (screens/w37-lost-quantity-not-carried-desktop.png). Beside it the page says "General runs 1 / Approved runs 0 / Assembly quantities: Require reviewed rules", with no way to approve named.
+- **L3. Setting the scale twice.** The 3D step showed "1:100 verified calibration", but Takeoff opens "UNCALIBRATED" with "Set the scale to start measuring". The notice's "Apply printed scale" only puts the cursor in an empty "Scale 1:" box; the sheet's printed "SCALE 1:100" is not read, and the card's own "Apply printed scale" stays off until the number is typed (screens/w37-lost-apply-printed-scale-empty-desktop.png). This is the same as re-walk 34 (c1).
+
+Slowed (found, but late or after doubt):
+- **S1. 3D opens on a failure.** The 3D screen leads with "Wall framing could not be generated: No wall in this trace could be framed. Wall wall-h-1 was not framed: 212 mm thick: thicker than a framed wall ... (and 8 more)." The model itself is fine (screens/w37-slowed-3d-opens-with-framing-failure-desktop.png).
+- **S2. No next step after the plan opens.** The guide disappears, and it never mentions 3D.
+- **S3. No visible save.** The job stays "New project" until renamed in Project > Rename project, and the header's "New project" button reads like an action that makes a new project.
+- **S4. The quote is hard to reach and odd for a client.**
+  - It is 3 clicks deep, and the draft is marked "For review - not sent to the customer".
+  - The issued PDF shows an Issue ID, UTC timestamps ("2026-10-25T17:37:16.926Z" on the local 26th), a 64-character content hash, and "Order applied: escalation, then conversion, then discount, then contingency, then margin, then tax".
+  - Its "Prepared" date (2026-10-25) is a day before the rate's effective date (2026-10-26) and the local date; the default reference "Q-20261025" uses the same UTC date.
+  - The draft says both "All quantities entered by the estimator" and "Quantities come from drawing takeoff".
+- **S5. A long import form and a server message.** Importing one rate asks for 7 things: book name, supplier, currency, decimal places, tax basis, effective date and source reference. The Estimate page also shows the builder a server setup message: "Firecrawl: Supplier research provider not configured. Set FIRECRAWL_API_KEY and XRAY_PRICING_RESEARCH_WEB_ENABLED=true on the server".
+- **S6. A wrong sheet description.** Takeoff says this vector plan "has no vector lines to snap to (it may be a scan)".
+- **S7. Navigation jumps.** The next day the app reopens on Drawings, not Estimate; after "Mark quote as issued" the page jumped to an unrelated "Explicit sheet coverage inputs" section.
+
+Words I had to guess: MCP, Checks, Source-linked components, Existing building visualisation, Interactive 3D versus 2D source lines, Regenerate from current PDF, Isometric, framed and framing, Drawing lineage, Unregistered source, Evidence layers, calibration candidate, declared (scale), Scope, Run, Gate, Marker, Quantity origins, Model-linked, General runs versus Approved runs, "Assembly quantities: Require reviewed rules", Price book revision, Tax basis, Source reference, Preliminaries, Escalation, Contingency, seal and content hash, handover package (".json (schema xray.quote-handover/v1)").
+
+Messages that did not tell me what to do:
+- "Wall framing could not be generated ..." (it needs nothing from the builder).
+- "This sheet has no vector lines to snap to (it may be a scan)" (wrong for this plan, and gives no action).
+- "Drawing lineage needs attention: Lock a calibration tied to the active source drawing and sheet."
+- "Approved runs 0" and "Require reviewed rules" (how?).
+- The Firecrawl server message.
+
+Top-level controls on screen (buttons, tabs, links, selects and summaries in the window and not covered), desktop first-time run:
+
+| Point in the journey | Controls |
+|---|---|
+| First screen | 21 |
+| Guide read | 25 |
+| Plan open | 22 |
+| Visualise 3D | 35 |
+| Takeoff | 34 |
+| Scale set | 46 |
+| Quantities & components | 35 |
+| Project material takeoff | 29 |
+| Measure a run | 45 |
+| Item added | 42 |
+| Estimate | 40 |
+| Priced worksheet | 43 |
+| Settings, Price sheets | 44 |
+| Import form | 40 |
+| Use rate | 38 |
+| Priced line | 40 |
+| Project dialog | 6 |
+| After reload | 25 |
+| Quote section | 36 |
+| Quote review | 34 |
+
+Tablet replay, at the same steps:
+
+| Step | Controls |
+|---|---|
+| First screen | 25 |
+| Plan open | 23 |
+| 3D | 35 |
+| Takeoff | 33 |
+| Scale | 25 |
+| Quantities & components | 30 |
+| Measure | 44 |
+| Estimate | 26 |
+| Import | 27 |
+| Priced line | 30 |
+| Quote | 24 |
+| After reload | 23 |
+| Second plan in 3D | 35 |
+
+Tablet (replay, knowing the way): the same 14 steps worked in a fresh profile, with the same messages and the same AUD 1881.05; the 3D view starts 460 px down with 652 px of it on screen; the quote form fits the width. No new blocked or lost point.
+
+What I could not verify or did not try:
+- A real person's looking time ("screens read" stands in).
+- The Live assistant as a way out (a lost builder might ask it).
+- The Checks tab ("Check and export" in the guide).
+- The handover ZIP and the email buttons.
+- DXF and SVG plans; Plan-Style-A was only opened at the end (8 walls, 3 openings).
+- A screen reader.
+- Jev review is pending; no approval is claimed.
+
+Captures (opened): screens/w37-blocked-price-needs-supplier-sheet-desktop.png, w37-blocked-reference-rates-not-applied-desktop.png, w37-lost-quantities-components-desktop.png, w37-lost-quantity-not-carried-desktop.png, w37-lost-apply-printed-scale-empty-desktop.png, w37-slowed-3d-opens-with-framing-failure-desktop.png.
