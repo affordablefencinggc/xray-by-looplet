@@ -72,6 +72,19 @@ try {
       const hintState = await page.evaluate((s) => { const c = document.querySelector(s); const h = c.parentElement.querySelector("[data-testid=canvas-key-hint]"); if (!h) return null; const r = h.getBoundingClientRect(); const cr = c.getBoundingClientRect(); return { hidden: h.hidden, text: h.textContent, w: Math.round(r.width), inside: r.left >= cr.left - 1 && r.right <= cr.right + 1 && r.bottom <= cr.bottom + 1 && r.top >= cr.top - 1, pe: getComputedStyle(h).pointerEvents }; }, sel);
       note("a-key-hint-is-on-screen-while-the-canvas-has-focus", JSON.stringify(hintState), !!hintState && !hintState.hidden && /Arrows pan/.test(hintState.text) && /Home fits/.test(hintState.text) && hintState.inside && hintState.pe === "none");
       await page.evaluate((s) => document.querySelector(s).scrollIntoView({ block: "center" }), sel); await page.waitForTimeout(400);
+      const covered = await page.evaluate((s) => {
+        const c = document.querySelector(s), hint = c.parentElement.querySelector("[data-testid=canvas-key-hint]"), h = hint.getBoundingClientRect(), out = [];
+        for (const el of c.parentElement.querySelectorAll("*")) {
+          if (el === c || el === hint || hint.contains(el) || el.contains(hint) || el.tagName === "CANVAS") continue;
+          const own = [...el.childNodes].filter((n) => n.nodeType === 3 && n.textContent.trim()).map((n) => n.textContent.trim()).join(" ");
+          if (!own && el.tagName !== "BUTTON") continue;
+          const r = el.getBoundingClientRect(); if (r.width < 2 || r.height < 2) continue;
+          const w = Math.min(r.right, h.right) - Math.max(r.left, h.left), t = Math.min(r.bottom, h.bottom) - Math.max(r.top, h.top);
+          if (w > 2 && t > 2) out.push((own || el.getAttribute("aria-label") || el.tagName).slice(0, 40));
+        }
+        return out;
+      }, sel);
+      note("the-hint-covers-no-label-or-button", covered.length ? "covers: " + covered.join(" | ") : "covers nothing", covered.length === 0);
       await shot(page, vp.name, tag("02-key-hint-on-the-focused-canvas.png"), model.label + ": the canvas has focus and shows its keys");
       await page.keyboard.press("Tab"); await page.waitForTimeout(300);
       const hidden = await page.evaluate((s) => document.querySelector(s).parentElement.querySelector("[data-testid=canvas-key-hint]")?.hidden ?? null, sel);
