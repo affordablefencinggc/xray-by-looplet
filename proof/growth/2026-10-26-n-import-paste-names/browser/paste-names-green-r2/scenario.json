@@ -1,0 +1,700 @@
+{
+  "schema": "xray.electrical.import-paste-names/v1",
+  "operations": [
+    [
+      "expect-cancelled-fetch",
+      "http://127.0.0.1:8101/api/pricing-research",
+      4,
+      "A workflow change can cancel this exact read-only GET request in the originating browser context."
+    ],
+    [
+      "context",
+      "desktop"
+    ],
+    [
+      "viewport",
+      "desktop",
+      "1280",
+      "800"
+    ],
+    [
+      "navigate",
+      "desktop",
+      "{{ORIGIN}}/"
+    ],
+    [
+      "wait",
+      "desktop",
+      "document.querySelector('.workbench')?.dataset.hydrationStatus === 'ready'",
+      "60000"
+    ],
+    [
+      "click-selector",
+      "desktop",
+      "nav[aria-label=\"Main workflow\"] .workflow-main-tabs button:nth-child(5)",
+      "1"
+    ],
+    [
+      "wait",
+      "desktop",
+      "!!document.querySelector('.industry-workbench')",
+      "30000"
+    ],
+    [
+      "click-selector",
+      "desktop",
+      ".industry-workbench > summary",
+      "1"
+    ],
+    [
+      "select",
+      "desktop",
+      "select[aria-label='Industry worksheet']",
+      "electrical"
+    ],
+    [
+      "wait",
+      "desktop",
+      "!!document.querySelector('form[data-electrical-worksheet]')",
+      "30000"
+    ],
+    [
+      "fill",
+      "desktop",
+      "[data-board-import] textarea",
+      "board,total ways\nSYNTH-DB-1,8"
+    ],
+    [
+      "click-selector",
+      "desktop",
+      "[data-board-import] button",
+      "1"
+    ],
+    [
+      "wait",
+      "desktop",
+      "!!document.querySelector(\"[data-board-import-status]\")",
+      "30000"
+    ],
+    [
+      "fill",
+      "desktop",
+      "[data-board-import] textarea",
+      "board,total ways\nSYNTH-DB-2,4"
+    ],
+    [
+      "click-selector",
+      "desktop",
+      "[data-board-import] button",
+      "1"
+    ],
+    [
+      "wait",
+      "desktop",
+      "(()=>{const e=document.querySelector(\"[data-board-import-status]\");return e?.getAttribute(\"data-board-import-status\")==='refused'||(e?.innerText||'').includes('pasted CSV 2')})()",
+      "30000"
+    ],
+    [
+      "eval",
+      "desktop",
+      "document.querySelector('[data-board-import]')?.scrollIntoView({block:'center'})"
+    ],
+    [
+      "screenshot",
+      "desktop",
+      "screens/desktop-boards.png"
+    ],
+    [
+      "fill",
+      "desktop",
+      "[data-mention-import] textarea",
+      "document,circuit,board\nSYNTH-DWG-1,SYNTH-C1,SYNTH-DB-1"
+    ],
+    [
+      "click-selector",
+      "desktop",
+      "[data-mention-import] button",
+      "1"
+    ],
+    [
+      "wait",
+      "desktop",
+      "!!document.querySelector(\"[data-mention-import-status]\")",
+      "30000"
+    ],
+    [
+      "fill",
+      "desktop",
+      "[data-mention-import] textarea",
+      "document,circuit,board\nSYNTH-DWG-2,SYNTH-C2,SYNTH-DB-2"
+    ],
+    [
+      "click-selector",
+      "desktop",
+      "[data-mention-import] button",
+      "1"
+    ],
+    [
+      "wait",
+      "desktop",
+      "(()=>{const e=document.querySelector(\"[data-mention-import-status]\");return e?.getAttribute(\"data-mention-import-status\")==='refused'||(e?.innerText||'').includes('pasted CSV 2')})()",
+      "30000"
+    ],
+    [
+      "eval",
+      "desktop",
+      "document.querySelector('[data-mention-import]')?.scrollIntoView({block:'center'})"
+    ],
+    [
+      "screenshot",
+      "desktop",
+      "screens/desktop-mentions.png"
+    ],
+    [
+      "fill",
+      "desktop",
+      "[data-containment-import] textarea",
+      "route,segment,length m,circuits\nSYNTH-R1,SYNTH-S1,4,SYNTH-C1"
+    ],
+    [
+      "click-selector",
+      "desktop",
+      "[data-containment-import] button",
+      "1"
+    ],
+    [
+      "wait",
+      "desktop",
+      "!!document.querySelector(\"[data-containment-import-status]\")",
+      "30000"
+    ],
+    [
+      "fill",
+      "desktop",
+      "[data-containment-import] textarea",
+      "route,segment,length m,circuits\nSYNTH-R2,SYNTH-S2,5,SYNTH-C2"
+    ],
+    [
+      "click-selector",
+      "desktop",
+      "[data-containment-import] button",
+      "1"
+    ],
+    [
+      "wait",
+      "desktop",
+      "(()=>{const e=document.querySelector(\"[data-containment-import-status]\");return e?.getAttribute(\"data-containment-import-status\")==='refused'||(e?.innerText||'').includes('pasted CSV 2')})()",
+      "30000"
+    ],
+    [
+      "eval",
+      "desktop",
+      "document.querySelector('[data-containment-import]')?.scrollIntoView({block:'center'})"
+    ],
+    [
+      "screenshot",
+      "desktop",
+      "screens/desktop-containment.png"
+    ],
+    [
+      "fill",
+      "desktop",
+      "[data-test-result-import] textarea",
+      "circuit,test,value,unit,date,instrument id,tested by\nSYNTH-C1,continuity,1,ohm,2026-10-26,SYNTH-I1,Synthetic Tester"
+    ],
+    [
+      "click-selector",
+      "desktop",
+      "[data-test-result-import] button",
+      "1"
+    ],
+    [
+      "wait",
+      "desktop",
+      "!!document.querySelector(\"[data-test-import-status]\")",
+      "30000"
+    ],
+    [
+      "fill",
+      "desktop",
+      "[data-test-result-import] textarea",
+      "circuit,test,value,unit,date,instrument id,tested by\nSYNTH-C2,continuity,2,ohm,2026-10-26,SYNTH-I2,Synthetic Tester"
+    ],
+    [
+      "click-selector",
+      "desktop",
+      "[data-test-result-import] button",
+      "1"
+    ],
+    [
+      "wait",
+      "desktop",
+      "(()=>{const e=document.querySelector(\"[data-test-import-status]\");return e?.getAttribute(\"data-test-import-status\")==='refused'||(e?.innerText||'').includes('pasted CSV 2')})()",
+      "30000"
+    ],
+    [
+      "eval",
+      "desktop",
+      "document.querySelector('[data-test-result-import]')?.scrollIntoView({block:'center'})"
+    ],
+    [
+      "screenshot",
+      "desktop",
+      "screens/desktop-test-results.png"
+    ],
+    [
+      "fill",
+      "desktop",
+      "[data-load-schedule-import] textarea",
+      "circuit,board,way,load kw,circuit phase,way phase\nSYNTH-C3,SYNTH-DB-1,1,4,3-phase,"
+    ],
+    [
+      "click-selector",
+      "desktop",
+      "[data-load-schedule-import] button",
+      "1"
+    ],
+    [
+      "wait",
+      "desktop",
+      "!!document.querySelector(\"[data-load-import-status]\")",
+      "30000"
+    ],
+    [
+      "fill",
+      "desktop",
+      "[data-load-schedule-import] textarea",
+      "circuit,board,way,load kw,circuit phase,way phase\nSYNTH-C4,SYNTH-DB-1,2,2,L1,L1"
+    ],
+    [
+      "click-selector",
+      "desktop",
+      "[data-load-schedule-import] button",
+      "1"
+    ],
+    [
+      "wait",
+      "desktop",
+      "(()=>{const e=document.querySelector(\"[data-load-import-status]\");return e?.getAttribute(\"data-load-import-status\")==='refused'||(e?.innerText||'').includes('pasted CSV 2')})()",
+      "30000"
+    ],
+    [
+      "eval",
+      "desktop",
+      "document.querySelector('[data-load-schedule-import]')?.scrollIntoView({block:'center'})"
+    ],
+    [
+      "screenshot",
+      "desktop",
+      "screens/desktop-loads.png"
+    ],
+    [
+      "wait",
+      "desktop",
+      "document.querySelector('[data-draft-industry=\"electrical\"]')?.getAttribute('data-draft-save') === 'saved'",
+      "30000"
+    ],
+    [
+      "key",
+      "desktop",
+      "z",
+      2
+    ],
+    [
+      "wait",
+      "desktop",
+      "document.querySelector('[data-draft-industry=\\\"electrical\\\"]')?.getAttribute('data-draft-save') === 'saved'",
+      "30000"
+    ],
+    [
+      "assert",
+      "desktop",
+      "(()=>{const values=s=>[...document.querySelectorAll(s)].map(e=>e.value);const boards=values('input[id$=\"-board-0-ref\"],input[id$=\"-board-1-ref\"]');const mentions=values('input[id$=\"-ir-0-source\"],input[id$=\"-ir-1-source\"]');const segments=values('input[id$=\"-cs-0-len-ref\"],input[id$=\"-cs-1-len-ref\"]');const results=values('input[id$=\"-rs-0-id\"],input[id$=\"-rs-1-id\"]');const loads=values('input[id$=\"-load-0-kw-ref\"],input[id$=\"-load-1-kw-ref\"]');const failures=[];const hasPair=a=>a.some(x=>x.includes('pasted CSV 1, line 2'))&&a.some(x=>x.includes('pasted CSV 2, line 2'));if(!hasPair(boards))failures.push('boards do not retain two distinct pasted batch sources: '+JSON.stringify(boards));if(!hasPair(mentions))failures.push('mentions do not retain two distinct pasted batch sources: '+JSON.stringify(mentions));if(!hasPair(segments))failures.push('containment does not retain two distinct pasted batch sources: '+JSON.stringify(segments));if(!results.some(x=>x==='pasted CSV 1:line 2')||!results.some(x=>x==='pasted CSV 2:line 2'))failures.push('test results do not have distinct pasted batch IDs: '+JSON.stringify(results));if(!loads.some(x=>x.includes('pasted CSV 1, line 2'))||!loads.some(x=>x.includes('pasted CSV 2, line 2')))failures.push('load import naming regression: '+JSON.stringify(loads));if(failures.length)throw Error(failures.join(' | '));return{boards,mentions,segments,results,loads}})()",
+      "Ctrl+Z in Estimate leaves the imported source records intact"
+    ],
+    [
+      "navigate",
+      "desktop",
+      "{{ORIGIN}}/"
+    ],
+    [
+      "wait",
+      "desktop",
+      "document.querySelector('.workbench')?.dataset.hydrationStatus === 'ready'",
+      "60000"
+    ],
+    [
+      "click-selector",
+      "desktop",
+      "nav[aria-label=\"Main workflow\"] .workflow-main-tabs button:nth-child(5)",
+      "1"
+    ],
+    [
+      "wait",
+      "desktop",
+      "!!document.querySelector('.industry-workbench')",
+      "30000"
+    ],
+    [
+      "click-selector",
+      "desktop",
+      ".industry-workbench > summary",
+      "1"
+    ],
+    [
+      "select",
+      "desktop",
+      "select[aria-label='Industry worksheet']",
+      "electrical"
+    ],
+    [
+      "wait",
+      "desktop",
+      "!!document.querySelector('form[data-electrical-worksheet]')",
+      "30000"
+    ],
+    [
+      "assert",
+      "desktop",
+      "(()=>{const values=s=>[...document.querySelectorAll(s)].map(e=>e.value);const boards=values('input[id$=\"-board-0-ref\"],input[id$=\"-board-1-ref\"]');const mentions=values('input[id$=\"-ir-0-source\"],input[id$=\"-ir-1-source\"]');const segments=values('input[id$=\"-cs-0-len-ref\"],input[id$=\"-cs-1-len-ref\"]');const results=values('input[id$=\"-rs-0-id\"],input[id$=\"-rs-1-id\"]');const loads=values('input[id$=\"-load-0-kw-ref\"],input[id$=\"-load-1-kw-ref\"]');const failures=[];const hasPair=a=>a.some(x=>x.includes('pasted CSV 1, line 2'))&&a.some(x=>x.includes('pasted CSV 2, line 2'));if(!hasPair(boards))failures.push('boards do not retain two distinct pasted batch sources: '+JSON.stringify(boards));if(!hasPair(mentions))failures.push('mentions do not retain two distinct pasted batch sources: '+JSON.stringify(mentions));if(!hasPair(segments))failures.push('containment does not retain two distinct pasted batch sources: '+JSON.stringify(segments));if(!results.some(x=>x==='pasted CSV 1:line 2')||!results.some(x=>x==='pasted CSV 2:line 2'))failures.push('test results do not have distinct pasted batch IDs: '+JSON.stringify(results));if(!loads.some(x=>x.includes('pasted CSV 1, line 2'))||!loads.some(x=>x.includes('pasted CSV 2, line 2')))failures.push('load import naming regression: '+JSON.stringify(loads));if(failures.length)throw Error(failures.join(' | '));return{boards,mentions,segments,results,loads}})()",
+      "imports keep distinct sources after reload"
+    ],
+    [
+      "context",
+      "tablet"
+    ],
+    [
+      "viewport",
+      "tablet",
+      "834",
+      "1112"
+    ],
+    [
+      "navigate",
+      "tablet",
+      "{{ORIGIN}}/"
+    ],
+    [
+      "wait",
+      "tablet",
+      "document.querySelector('.workbench')?.dataset.hydrationStatus === 'ready'",
+      "60000"
+    ],
+    [
+      "click-selector",
+      "tablet",
+      "nav[aria-label=\"Main workflow\"] .workflow-main-tabs button:nth-child(5)",
+      "1"
+    ],
+    [
+      "wait",
+      "tablet",
+      "!!document.querySelector('.industry-workbench')",
+      "30000"
+    ],
+    [
+      "click-selector",
+      "tablet",
+      ".industry-workbench > summary",
+      "1"
+    ],
+    [
+      "select",
+      "tablet",
+      "select[aria-label='Industry worksheet']",
+      "electrical"
+    ],
+    [
+      "wait",
+      "tablet",
+      "!!document.querySelector('form[data-electrical-worksheet]')",
+      "30000"
+    ],
+    [
+      "fill",
+      "tablet",
+      "[data-board-import] textarea",
+      "board,total ways\nSYNTH-DB-1,8"
+    ],
+    [
+      "click-selector",
+      "tablet",
+      "[data-board-import] button",
+      "1"
+    ],
+    [
+      "wait",
+      "tablet",
+      "!!document.querySelector(\"[data-board-import-status]\")",
+      "30000"
+    ],
+    [
+      "fill",
+      "tablet",
+      "[data-board-import] textarea",
+      "board,total ways\nSYNTH-DB-2,4"
+    ],
+    [
+      "click-selector",
+      "tablet",
+      "[data-board-import] button",
+      "1"
+    ],
+    [
+      "wait",
+      "tablet",
+      "(()=>{const e=document.querySelector(\"[data-board-import-status]\");return e?.getAttribute(\"data-board-import-status\")==='refused'||(e?.innerText||'').includes('pasted CSV 2')})()",
+      "30000"
+    ],
+    [
+      "eval",
+      "tablet",
+      "document.querySelector('[data-board-import]')?.scrollIntoView({block:'center'})"
+    ],
+    [
+      "screenshot",
+      "tablet",
+      "screens/tablet-boards.png"
+    ],
+    [
+      "fill",
+      "tablet",
+      "[data-mention-import] textarea",
+      "document,circuit,board\nSYNTH-DWG-1,SYNTH-C1,SYNTH-DB-1"
+    ],
+    [
+      "click-selector",
+      "tablet",
+      "[data-mention-import] button",
+      "1"
+    ],
+    [
+      "wait",
+      "tablet",
+      "!!document.querySelector(\"[data-mention-import-status]\")",
+      "30000"
+    ],
+    [
+      "fill",
+      "tablet",
+      "[data-mention-import] textarea",
+      "document,circuit,board\nSYNTH-DWG-2,SYNTH-C2,SYNTH-DB-2"
+    ],
+    [
+      "click-selector",
+      "tablet",
+      "[data-mention-import] button",
+      "1"
+    ],
+    [
+      "wait",
+      "tablet",
+      "(()=>{const e=document.querySelector(\"[data-mention-import-status]\");return e?.getAttribute(\"data-mention-import-status\")==='refused'||(e?.innerText||'').includes('pasted CSV 2')})()",
+      "30000"
+    ],
+    [
+      "eval",
+      "tablet",
+      "document.querySelector('[data-mention-import]')?.scrollIntoView({block:'center'})"
+    ],
+    [
+      "screenshot",
+      "tablet",
+      "screens/tablet-mentions.png"
+    ],
+    [
+      "fill",
+      "tablet",
+      "[data-containment-import] textarea",
+      "route,segment,length m,circuits\nSYNTH-R1,SYNTH-S1,4,SYNTH-C1"
+    ],
+    [
+      "click-selector",
+      "tablet",
+      "[data-containment-import] button",
+      "1"
+    ],
+    [
+      "wait",
+      "tablet",
+      "!!document.querySelector(\"[data-containment-import-status]\")",
+      "30000"
+    ],
+    [
+      "fill",
+      "tablet",
+      "[data-containment-import] textarea",
+      "route,segment,length m,circuits\nSYNTH-R2,SYNTH-S2,5,SYNTH-C2"
+    ],
+    [
+      "click-selector",
+      "tablet",
+      "[data-containment-import] button",
+      "1"
+    ],
+    [
+      "wait",
+      "tablet",
+      "(()=>{const e=document.querySelector(\"[data-containment-import-status]\");return e?.getAttribute(\"data-containment-import-status\")==='refused'||(e?.innerText||'').includes('pasted CSV 2')})()",
+      "30000"
+    ],
+    [
+      "eval",
+      "tablet",
+      "document.querySelector('[data-containment-import]')?.scrollIntoView({block:'center'})"
+    ],
+    [
+      "screenshot",
+      "tablet",
+      "screens/tablet-containment.png"
+    ],
+    [
+      "fill",
+      "tablet",
+      "[data-test-result-import] textarea",
+      "circuit,test,value,unit,date,instrument id,tested by\nSYNTH-C1,continuity,1,ohm,2026-10-26,SYNTH-I1,Synthetic Tester"
+    ],
+    [
+      "click-selector",
+      "tablet",
+      "[data-test-result-import] button",
+      "1"
+    ],
+    [
+      "wait",
+      "tablet",
+      "!!document.querySelector(\"[data-test-import-status]\")",
+      "30000"
+    ],
+    [
+      "fill",
+      "tablet",
+      "[data-test-result-import] textarea",
+      "circuit,test,value,unit,date,instrument id,tested by\nSYNTH-C2,continuity,2,ohm,2026-10-26,SYNTH-I2,Synthetic Tester"
+    ],
+    [
+      "click-selector",
+      "tablet",
+      "[data-test-result-import] button",
+      "1"
+    ],
+    [
+      "wait",
+      "tablet",
+      "(()=>{const e=document.querySelector(\"[data-test-import-status]\");return e?.getAttribute(\"data-test-import-status\")==='refused'||(e?.innerText||'').includes('pasted CSV 2')})()",
+      "30000"
+    ],
+    [
+      "eval",
+      "tablet",
+      "document.querySelector('[data-test-result-import]')?.scrollIntoView({block:'center'})"
+    ],
+    [
+      "screenshot",
+      "tablet",
+      "screens/tablet-test-results.png"
+    ],
+    [
+      "fill",
+      "tablet",
+      "[data-load-schedule-import] textarea",
+      "circuit,board,way,load kw,circuit phase,way phase\nSYNTH-C3,SYNTH-DB-1,1,4,3-phase,"
+    ],
+    [
+      "click-selector",
+      "tablet",
+      "[data-load-schedule-import] button",
+      "1"
+    ],
+    [
+      "wait",
+      "tablet",
+      "!!document.querySelector(\"[data-load-import-status]\")",
+      "30000"
+    ],
+    [
+      "fill",
+      "tablet",
+      "[data-load-schedule-import] textarea",
+      "circuit,board,way,load kw,circuit phase,way phase\nSYNTH-C4,SYNTH-DB-1,2,2,L1,L1"
+    ],
+    [
+      "click-selector",
+      "tablet",
+      "[data-load-schedule-import] button",
+      "1"
+    ],
+    [
+      "wait",
+      "tablet",
+      "(()=>{const e=document.querySelector(\"[data-load-import-status]\");return e?.getAttribute(\"data-load-import-status\")==='refused'||(e?.innerText||'').includes('pasted CSV 2')})()",
+      "30000"
+    ],
+    [
+      "eval",
+      "tablet",
+      "document.querySelector('[data-load-schedule-import]')?.scrollIntoView({block:'center'})"
+    ],
+    [
+      "screenshot",
+      "tablet",
+      "screens/tablet-loads.png"
+    ],
+    [
+      "wait",
+      "tablet",
+      "document.querySelector('[data-draft-industry=\"electrical\"]')?.getAttribute('data-draft-save') === 'saved'",
+      "30000"
+    ],
+    [
+      "navigate",
+      "tablet",
+      "{{ORIGIN}}/"
+    ],
+    [
+      "wait",
+      "tablet",
+      "document.querySelector('.workbench')?.dataset.hydrationStatus === 'ready'",
+      "60000"
+    ],
+    [
+      "click-selector",
+      "tablet",
+      "nav[aria-label=\"Main workflow\"] .workflow-main-tabs button:nth-child(5)",
+      "1"
+    ],
+    [
+      "wait",
+      "tablet",
+      "!!document.querySelector('.industry-workbench')",
+      "30000"
+    ],
+    [
+      "click-selector",
+      "tablet",
+      ".industry-workbench > summary",
+      "1"
+    ],
+    [
+      "select",
+      "tablet",
+      "select[aria-label='Industry worksheet']",
+      "electrical"
+    ],
+    [
+      "wait",
+      "tablet",
+      "!!document.querySelector('form[data-electrical-worksheet]')",
+      "30000"
+    ],
+    [
+      "assert",
+      "tablet",
+      "(()=>{const values=s=>[...document.querySelectorAll(s)].map(e=>e.value);const boards=values('input[id$=\"-board-0-ref\"],input[id$=\"-board-1-ref\"]');const mentions=values('input[id$=\"-ir-0-source\"],input[id$=\"-ir-1-source\"]');const segments=values('input[id$=\"-cs-0-len-ref\"],input[id$=\"-cs-1-len-ref\"]');const results=values('input[id$=\"-rs-0-id\"],input[id$=\"-rs-1-id\"]');const loads=values('input[id$=\"-load-0-kw-ref\"],input[id$=\"-load-1-kw-ref\"]');const failures=[];const hasPair=a=>a.some(x=>x.includes('pasted CSV 1, line 2'))&&a.some(x=>x.includes('pasted CSV 2, line 2'));if(!hasPair(boards))failures.push('boards do not retain two distinct pasted batch sources: '+JSON.stringify(boards));if(!hasPair(mentions))failures.push('mentions do not retain two distinct pasted batch sources: '+JSON.stringify(mentions));if(!hasPair(segments))failures.push('containment does not retain two distinct pasted batch sources: '+JSON.stringify(segments));if(!results.some(x=>x==='pasted CSV 1:line 2')||!results.some(x=>x==='pasted CSV 2:line 2'))failures.push('test results do not have distinct pasted batch IDs: '+JSON.stringify(results));if(!loads.some(x=>x.includes('pasted CSV 1, line 2'))||!loads.some(x=>x.includes('pasted CSV 2, line 2')))failures.push('load import naming regression: '+JSON.stringify(loads));if(failures.length)throw Error(failures.join(' | '));return{boards,mentions,segments,results,loads}})()",
+      "imports keep distinct sources after reload"
+    ],
+    [
+      "errors"
+    ]
+  ]
+}
