@@ -1,0 +1,647 @@
+{
+  "schema": "xray.r02.fly-walk/v1",
+  "baseUrl": "http://127.0.0.1:8081/",
+  "mode": "green",
+  "startedAt": "2026-10-25T12:21:38.465Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "2f21538106d634d1e50a60ca26288f080eb078ac",
+    "subject": "fix(3d): the recorded view writer refuses an out-of-bounds or oversized view; tests for additivity, size and bounds # checkpoint: r08-h0-bounds",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "model": "demonstration design (Design workspace)",
+          "steps": [
+            {
+              "id": "the-visible-floor-control-reads-ground-ffl-0",
+              "pass": true,
+              "text": "level control text: Ground · FFL 0.000"
+            },
+            {
+              "id": "opens-in-orbit",
+              "pass": true,
+              "text": "data-navigation orbit"
+            },
+            {
+              "id": "fly-button-starts-fly",
+              "pass": true,
+              "text": "data-navigation fly, pressed true"
+            },
+            {
+              "id": "w-flies-toward-the-model",
+              "pass": true,
+              "text": "box area 40365 -> 166144; yaw 0.674 -> 0.674"
+            },
+            {
+              "id": "s-flies-back-from-the-model",
+              "pass": true,
+              "text": "box area 166144 -> 16000"
+            },
+            {
+              "id": "a-and-d-strafe-in-opposite-directions",
+              "pass": true,
+              "text": "centre x 238 -> A 320 -> D 162"
+            },
+            {
+              "id": "space-flies-up",
+              "pass": true,
+              "text": "centre y 205 -> 300 (rising moves the picture down)"
+            },
+            {
+              "id": "drag-turns-the-view-and-the-reverse-drag-turns-it-back-the-other-way",
+              "pass": true,
+              "text": "yaw 0.674 -> 0.126 -> 0.366"
+            },
+            {
+              "id": "escape-leaves-fly",
+              "pass": true,
+              "text": "data-navigation orbit"
+            },
+            {
+              "id": "the-picker-names-the-floor-and-the-eye-height",
+              "pass": true,
+              "text": "Ground floor listed; eye height stated"
+            },
+            {
+              "id": "a-click-places-the-start-where-it-was-clicked",
+              "pass": true,
+              "text": "start X 3.00 m, Z 2.99 m (clicked at 3.0, 3.0)"
+            },
+            {
+              "id": "arrow-keys-turn-the-start-heading",
+              "pass": true,
+              "text": "start heading 1.571 rad (90 degrees is 1.571)"
+            },
+            {
+              "id": "walking-starts-on-the-floor-at-the-chosen-spot",
+              "pass": true,
+              "text": "data-navigation walk; feet 3, 0, 2.99; yaw 1.571"
+            },
+            {
+              "id": "feet-are-on-the-ground-floor-level",
+              "pass": true,
+              "text": "feet y 0 m; the Ground control reads FFL 0.000"
+            },
+            {
+              "id": "d-strafes-right-of-the-heading",
+              "pass": true,
+              "text": "moved 0.928 m, cos to the right vector 1"
+            },
+            {
+              "id": "a-strafes-left-of-the-heading",
+              "pass": true,
+              "text": "moved 0.88 m, cos to the right vector -1"
+            },
+            {
+              "id": "s-walks-backward",
+              "pass": true,
+              "text": "moved 0.716 m, cos to the forward vector -0.999"
+            },
+            {
+              "id": "w-walks-forward-then-the-wall-blocks",
+              "pass": true,
+              "text": "from x 3.72 to x 0.298; blocked true"
+            },
+            {
+              "id": "the-feet-stop-short-of-the-wall-plane",
+              "pass": true,
+              "text": "x 0.298 m against a wall centred on x 0.000 (the stop is the collision radius from the wall face)"
+            },
+            {
+              "id": "blocked-for-consecutive-frames-without-creeping",
+              "pass": true,
+              "text": "8 consecutive identical blocked samples"
+            },
+            {
+              "id": "still-on-the-floor-after-moving",
+              "pass": true,
+              "text": "feet y 0 m"
+            },
+            {
+              "id": "walking-away-from-the-wall-clears-the-block",
+              "pass": true,
+              "text": "x 0.298 -> 1.194; blocked false"
+            },
+            {
+              "id": "escape-leaves-walk",
+              "pass": true,
+              "text": "data-navigation orbit"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "model": "demonstration design (Design workspace)",
+          "steps": [
+            {
+              "id": "the-visible-floor-control-reads-ground-ffl-0",
+              "pass": true,
+              "text": "level control text: Ground · FFL 0.000"
+            },
+            {
+              "id": "opens-in-orbit",
+              "pass": true,
+              "text": "data-navigation orbit"
+            },
+            {
+              "id": "fly-button-starts-fly",
+              "pass": true,
+              "text": "data-navigation fly, pressed true"
+            },
+            {
+              "id": "w-flies-toward-the-model",
+              "pass": true,
+              "text": "box area 25812 -> 153600; yaw 0.674 -> 0.674"
+            },
+            {
+              "id": "s-flies-back-from-the-model",
+              "pass": true,
+              "text": "box area 153600 -> 10080"
+            },
+            {
+              "id": "a-and-d-strafe-in-opposite-directions",
+              "pass": true,
+              "text": "centre x 293 -> A 356 -> D 229"
+            },
+            {
+              "id": "space-flies-up",
+              "pass": true,
+              "text": "centre y 163 -> 239 (rising moves the picture down)"
+            },
+            {
+              "id": "drag-turns-the-view-and-the-reverse-drag-turns-it-back-the-other-way",
+              "pass": true,
+              "text": "yaw 0.674 -> 0.016 -> 0.256"
+            },
+            {
+              "id": "escape-leaves-fly",
+              "pass": true,
+              "text": "data-navigation orbit"
+            },
+            {
+              "id": "the-picker-names-the-floor-and-the-eye-height",
+              "pass": true,
+              "text": "Ground floor listed; eye height stated"
+            },
+            {
+              "id": "a-click-places-the-start-where-it-was-clicked",
+              "pass": true,
+              "text": "start X 2.99 m, Z 2.99 m (clicked at 3.0, 3.0)"
+            },
+            {
+              "id": "arrow-keys-turn-the-start-heading",
+              "pass": true,
+              "text": "start heading 1.571 rad (90 degrees is 1.571)"
+            },
+            {
+              "id": "walking-starts-on-the-floor-at-the-chosen-spot",
+              "pass": true,
+              "text": "data-navigation walk; feet 2.99, 0, 2.99; yaw 1.571"
+            },
+            {
+              "id": "feet-are-on-the-ground-floor-level",
+              "pass": true,
+              "text": "feet y 0 m; the Ground control reads FFL 0.000"
+            },
+            {
+              "id": "d-strafes-right-of-the-heading",
+              "pass": true,
+              "text": "moved 0.9 m, cos to the right vector 1"
+            },
+            {
+              "id": "a-strafes-left-of-the-heading",
+              "pass": true,
+              "text": "moved 0.912 m, cos to the right vector -1"
+            },
+            {
+              "id": "s-walks-backward",
+              "pass": true,
+              "text": "moved 0.735 m, cos to the forward vector -1"
+            },
+            {
+              "id": "w-walks-forward-then-the-wall-blocks",
+              "pass": true,
+              "text": "from x 3.74 to x 0.3; blocked true"
+            },
+            {
+              "id": "the-feet-stop-short-of-the-wall-plane",
+              "pass": true,
+              "text": "x 0.3 m against a wall centred on x 0.000 (the stop is the collision radius from the wall face)"
+            },
+            {
+              "id": "blocked-for-consecutive-frames-without-creeping",
+              "pass": true,
+              "text": "8 consecutive identical blocked samples"
+            },
+            {
+              "id": "still-on-the-floor-after-moving",
+              "pass": true,
+              "text": "feet y 0 m"
+            },
+            {
+              "id": "walking-away-from-the-wall-clears-the-block",
+              "pass": true,
+              "text": "x 0.3 -> 1.207; blocked false"
+            },
+            {
+              "id": "escape-leaves-walk",
+              "pass": true,
+              "text": "data-navigation orbit"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "Fly started with a real click on the Fly button",
+      "file": "runs/desktop-1280x800/01-fly-started.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 128854,
+      "sha256": "fcfa9a88b21548fe80e068b7be19e13168faa7a8475c6fb6680068597896ae60"
+    },
+    {
+      "kind": "Flying: after forward, back, strafe, rise and a look drag",
+      "file": "runs/desktop-1280x800/02-flying.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 118967,
+      "sha256": "dd5863971054926098dfddb0a1b38b3faa65ba19c48750e1bca5aa22d8fca4c4"
+    },
+    {
+      "kind": "The walk start picker: floor rail, plan, eye height statement",
+      "file": "runs/desktop-1280x800/03-walk-start-picker.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 61309,
+      "sha256": "79f4bd54baf0a418aa1afc64a31c0c10abf158bdfd133d6a87d6b22262d2fecc"
+    },
+    {
+      "kind": "Walking started at (3.0, 3.0) facing the west wall",
+      "file": "runs/desktop-1280x800/04-walking-started.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 105065,
+      "sha256": "1755330bf8b26909cd434c6a1d875aca0c17ef7e0dada1c458e345bf42c0903e"
+    },
+    {
+      "kind": "Holding W into the solid west wall: the feet stop and the controller reports blocked",
+      "file": "runs/desktop-1280x800/05-blocked-by-the-west-wall.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 105011,
+      "sha256": "f4342dd0d432a3758dabd3cf11b01426c97dc245906d2b4adbb9e90f46310366"
+    },
+    {
+      "kind": "Fly started with a real click on the Fly button",
+      "file": "runs/tablet-834x1112/01-fly-started.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 115110,
+      "sha256": "da028f3197b75294d8e246c5f2aba8cd69759831923751e7d812cb5506fdd56e"
+    },
+    {
+      "kind": "Flying: after forward, back, strafe, rise and a look drag",
+      "file": "runs/tablet-834x1112/02-flying.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 111570,
+      "sha256": "eed402153821c18d82f17a923e8f175af007f0d83ef13a03d0800afbe84cb4ae"
+    },
+    {
+      "kind": "The walk start picker: floor rail, plan, eye height statement",
+      "file": "runs/tablet-834x1112/03-walk-start-picker.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 67432,
+      "sha256": "ff97ad68f0c2d32110a40d8f46a60bd0e4ab1927bc5cc6d3c021d1eebea49e75"
+    },
+    {
+      "kind": "Walking started at (3.0, 3.0) facing the west wall",
+      "file": "runs/tablet-834x1112/04-walking-started.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 98999,
+      "sha256": "7c31ee02dcacfb09647c78e245ecd934d2e5e5c30fbaf36379fedee843ef80c2"
+    },
+    {
+      "kind": "Holding W into the solid west wall: the feet stop and the controller reports blocked",
+      "file": "runs/tablet-834x1112/05-blocked-by-the-west-wall.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 98009,
+      "sha256": "214e1ebbe2f2ba7e9f7d6ca4834a1744fd7a79191a108d7ab4d568e78770e150"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "model": "demonstration design (Design workspace)",
+      "steps": [
+        {
+          "id": "the-visible-floor-control-reads-ground-ffl-0",
+          "pass": true,
+          "text": "level control text: Ground · FFL 0.000"
+        },
+        {
+          "id": "opens-in-orbit",
+          "pass": true,
+          "text": "data-navigation orbit"
+        },
+        {
+          "id": "fly-button-starts-fly",
+          "pass": true,
+          "text": "data-navigation fly, pressed true"
+        },
+        {
+          "id": "w-flies-toward-the-model",
+          "pass": true,
+          "text": "box area 40365 -> 166144; yaw 0.674 -> 0.674"
+        },
+        {
+          "id": "s-flies-back-from-the-model",
+          "pass": true,
+          "text": "box area 166144 -> 16000"
+        },
+        {
+          "id": "a-and-d-strafe-in-opposite-directions",
+          "pass": true,
+          "text": "centre x 238 -> A 320 -> D 162"
+        },
+        {
+          "id": "space-flies-up",
+          "pass": true,
+          "text": "centre y 205 -> 300 (rising moves the picture down)"
+        },
+        {
+          "id": "drag-turns-the-view-and-the-reverse-drag-turns-it-back-the-other-way",
+          "pass": true,
+          "text": "yaw 0.674 -> 0.126 -> 0.366"
+        },
+        {
+          "id": "escape-leaves-fly",
+          "pass": true,
+          "text": "data-navigation orbit"
+        },
+        {
+          "id": "the-picker-names-the-floor-and-the-eye-height",
+          "pass": true,
+          "text": "Ground floor listed; eye height stated"
+        },
+        {
+          "id": "a-click-places-the-start-where-it-was-clicked",
+          "pass": true,
+          "text": "start X 3.00 m, Z 2.99 m (clicked at 3.0, 3.0)"
+        },
+        {
+          "id": "arrow-keys-turn-the-start-heading",
+          "pass": true,
+          "text": "start heading 1.571 rad (90 degrees is 1.571)"
+        },
+        {
+          "id": "walking-starts-on-the-floor-at-the-chosen-spot",
+          "pass": true,
+          "text": "data-navigation walk; feet 3, 0, 2.99; yaw 1.571"
+        },
+        {
+          "id": "feet-are-on-the-ground-floor-level",
+          "pass": true,
+          "text": "feet y 0 m; the Ground control reads FFL 0.000"
+        },
+        {
+          "id": "d-strafes-right-of-the-heading",
+          "pass": true,
+          "text": "moved 0.928 m, cos to the right vector 1"
+        },
+        {
+          "id": "a-strafes-left-of-the-heading",
+          "pass": true,
+          "text": "moved 0.88 m, cos to the right vector -1"
+        },
+        {
+          "id": "s-walks-backward",
+          "pass": true,
+          "text": "moved 0.716 m, cos to the forward vector -0.999"
+        },
+        {
+          "id": "w-walks-forward-then-the-wall-blocks",
+          "pass": true,
+          "text": "from x 3.72 to x 0.298; blocked true"
+        },
+        {
+          "id": "the-feet-stop-short-of-the-wall-plane",
+          "pass": true,
+          "text": "x 0.298 m against a wall centred on x 0.000 (the stop is the collision radius from the wall face)"
+        },
+        {
+          "id": "blocked-for-consecutive-frames-without-creeping",
+          "pass": true,
+          "text": "8 consecutive identical blocked samples"
+        },
+        {
+          "id": "still-on-the-floor-after-moving",
+          "pass": true,
+          "text": "feet y 0 m"
+        },
+        {
+          "id": "walking-away-from-the-wall-clears-the-block",
+          "pass": true,
+          "text": "x 0.298 -> 1.194; blocked false"
+        },
+        {
+          "id": "escape-leaves-walk",
+          "pass": true,
+          "text": "data-navigation orbit"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "model": "demonstration design (Design workspace)",
+      "steps": [
+        {
+          "id": "the-visible-floor-control-reads-ground-ffl-0",
+          "pass": true,
+          "text": "level control text: Ground · FFL 0.000"
+        },
+        {
+          "id": "opens-in-orbit",
+          "pass": true,
+          "text": "data-navigation orbit"
+        },
+        {
+          "id": "fly-button-starts-fly",
+          "pass": true,
+          "text": "data-navigation fly, pressed true"
+        },
+        {
+          "id": "w-flies-toward-the-model",
+          "pass": true,
+          "text": "box area 25812 -> 153600; yaw 0.674 -> 0.674"
+        },
+        {
+          "id": "s-flies-back-from-the-model",
+          "pass": true,
+          "text": "box area 153600 -> 10080"
+        },
+        {
+          "id": "a-and-d-strafe-in-opposite-directions",
+          "pass": true,
+          "text": "centre x 293 -> A 356 -> D 229"
+        },
+        {
+          "id": "space-flies-up",
+          "pass": true,
+          "text": "centre y 163 -> 239 (rising moves the picture down)"
+        },
+        {
+          "id": "drag-turns-the-view-and-the-reverse-drag-turns-it-back-the-other-way",
+          "pass": true,
+          "text": "yaw 0.674 -> 0.016 -> 0.256"
+        },
+        {
+          "id": "escape-leaves-fly",
+          "pass": true,
+          "text": "data-navigation orbit"
+        },
+        {
+          "id": "the-picker-names-the-floor-and-the-eye-height",
+          "pass": true,
+          "text": "Ground floor listed; eye height stated"
+        },
+        {
+          "id": "a-click-places-the-start-where-it-was-clicked",
+          "pass": true,
+          "text": "start X 2.99 m, Z 2.99 m (clicked at 3.0, 3.0)"
+        },
+        {
+          "id": "arrow-keys-turn-the-start-heading",
+          "pass": true,
+          "text": "start heading 1.571 rad (90 degrees is 1.571)"
+        },
+        {
+          "id": "walking-starts-on-the-floor-at-the-chosen-spot",
+          "pass": true,
+          "text": "data-navigation walk; feet 2.99, 0, 2.99; yaw 1.571"
+        },
+        {
+          "id": "feet-are-on-the-ground-floor-level",
+          "pass": true,
+          "text": "feet y 0 m; the Ground control reads FFL 0.000"
+        },
+        {
+          "id": "d-strafes-right-of-the-heading",
+          "pass": true,
+          "text": "moved 0.9 m, cos to the right vector 1"
+        },
+        {
+          "id": "a-strafes-left-of-the-heading",
+          "pass": true,
+          "text": "moved 0.912 m, cos to the right vector -1"
+        },
+        {
+          "id": "s-walks-backward",
+          "pass": true,
+          "text": "moved 0.735 m, cos to the forward vector -1"
+        },
+        {
+          "id": "w-walks-forward-then-the-wall-blocks",
+          "pass": true,
+          "text": "from x 3.74 to x 0.3; blocked true"
+        },
+        {
+          "id": "the-feet-stop-short-of-the-wall-plane",
+          "pass": true,
+          "text": "x 0.3 m against a wall centred on x 0.000 (the stop is the collision radius from the wall face)"
+        },
+        {
+          "id": "blocked-for-consecutive-frames-without-creeping",
+          "pass": true,
+          "text": "8 consecutive identical blocked samples"
+        },
+        {
+          "id": "still-on-the-floor-after-moving",
+          "pass": true,
+          "text": "feet y 0 m"
+        },
+        {
+          "id": "walking-away-from-the-wall-clears-the-block",
+          "pass": true,
+          "text": "x 0.3 -> 1.207; blocked false"
+        },
+        {
+          "id": "escape-leaves-walk",
+          "pass": true,
+          "text": "data-navigation orbit"
+        }
+      ]
+    }
+  ],
+  "finishedAt": "2026-10-25T12:23:05.332Z"
+}

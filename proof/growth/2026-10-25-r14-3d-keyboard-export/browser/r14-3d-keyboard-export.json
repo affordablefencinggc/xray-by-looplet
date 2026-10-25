@@ -1,0 +1,1585 @@
+{
+  "schema": "xray.r14.3d-keyboard-export/v1",
+  "baseUrl": "http://127.0.0.1:8081/",
+  "mode": "green",
+  "startedAt": "2026-10-25T12:31:41.130Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "Synthetic-Printed-Scale-Plan.pdf": {
+      "path": "proof/growth/2026-10-25-plan-trace-always-ask/fixture/Synthetic-Printed-Scale-Plan.pdf",
+      "sha256": "c895f828cb4d0c6391a61c57084ac7d06223dee3a6362f34f19782e6081c5198"
+    }
+  },
+  "source": {
+    "commit": "2f21538106d634d1e50a60ca26288f080eb078ac",
+    "subject": "fix(3d): the recorded view writer refuses an out-of-bounds or oversized view; tests for additivity, size and bounds # checkpoint: r08-h0-bounds",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800 / plan-trace",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "model": "traced synthetic plan (Visualise)",
+          "steps": [
+            {
+              "id": "model-is-loaded",
+              "pass": true,
+              "text": "box 454,188-831,366 centre 643,277 in a 1278x480 canvas"
+            },
+            {
+              "id": "canvas-is-reached-by-tab",
+              "pass": true,
+              "text": "37 Tab presses from the top of the page"
+            },
+            {
+              "id": "focused-canvas-shows-an-indicator",
+              "pass": true,
+              "text": "outline auto 1px"
+            },
+            {
+              "id": "canvas-has-a-name-and-a-keyboard-description",
+              "pass": true,
+              "text": "name \"Interactive automatic plan trace. Drag to orbit, Ctrl and scroll to zoom, and select an object to inspect its drawing source.\"; description \"Keyboard: arrow keys pan, Shift and arrow keys orbit, plus and minus zoom, Home or 0 fits the model.\""
+            },
+            {
+              "id": "arrow-left-pans",
+              "pass": true,
+              "text": "centre x 643 -> 820"
+            },
+            {
+              "id": "arrow-up-pans",
+              "pass": true,
+              "text": "centre y 277 -> 394"
+            },
+            {
+              "id": "shift-arrow-orbits",
+              "pass": true,
+              "text": "image hash 361339854 -> 744774212; box 592,263-957,479 centre 775,371 in a 1278x480 canvas"
+            },
+            {
+              "id": "home-restores-the-opening-view",
+              "pass": true,
+              "text": "box 454,188-831,366 centre 643,277 in a 1278x480 canvas; opened with centre 643,277"
+            },
+            {
+              "id": "plus-zooms-in",
+              "pass": true,
+              "text": "box area 67662 -> 227700"
+            },
+            {
+              "id": "minus-zooms-out",
+              "pass": true,
+              "text": "box area 227700 -> 13366"
+            },
+            {
+              "id": "keyboard-panning-can-lose-the-model",
+              "pass": true,
+              "text": "no model pixels in a 1278x480 canvas"
+            },
+            {
+              "id": "home-brings-a-lost-model-back",
+              "pass": true,
+              "text": "box 454,188-831,366 centre 643,277 in a 1278x480 canvas"
+            },
+            {
+              "id": "png-button-is-reached-by-shift-tab",
+              "pass": true,
+              "text": "4 presses back from the canvas"
+            },
+            {
+              "id": "png-download-has-a-png-name",
+              "pass": true,
+              "text": "Synthetic-Printed-Scale-Plan-pdf-source-model.png"
+            },
+            {
+              "id": "png-file-is-a-png",
+              "pass": true,
+              "text": "84636 bytes, signature 89504e470d0a1a0a"
+            },
+            {
+              "id": "png-has-the-live-canvas-size",
+              "pass": true,
+              "text": "PNG 1278x480; canvas 1278x480"
+            },
+            {
+              "id": "png-shows-the-model-where-the-canvas-did",
+              "pass": true,
+              "text": "PNG box 454,188-831,366; canvas box 454,188-831,366"
+            },
+            {
+              "id": "png-is-legible",
+              "pass": true,
+              "text": "3606 model pixels (0.6% of the image), model box 378x179"
+            },
+            {
+              "id": "view-button-is-reached-by-shift-tab",
+              "pass": true,
+              "text": "3 presses back from the canvas"
+            },
+            {
+              "id": "view-button-works-from-the-keyboard",
+              "pass": true,
+              "text": "Plan view: image hash 742494518 -> 683363103"
+            }
+          ]
+        },
+        {
+          "name": "desktop-1280x800 / design-workspace",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "model": "demonstration design (Design workspace)",
+          "steps": [
+            {
+              "id": "model-is-loaded",
+              "pass": true,
+              "text": "box 74,124-399,331 centre 237,228 in a 472x400 canvas"
+            },
+            {
+              "id": "canvas-is-reached-by-tab",
+              "pass": true,
+              "text": "61 Tab presses from the top of the page"
+            },
+            {
+              "id": "focused-canvas-shows-an-indicator",
+              "pass": true,
+              "text": "outline auto 1px"
+            },
+            {
+              "id": "canvas-has-a-name-and-a-keyboard-description",
+              "pass": true,
+              "text": "name \"Live architectural 3D model\"; description \"Keyboard: arrow keys pan, Shift and arrow keys orbit, plus and minus zoom, Home or 0 fits the model.\""
+            },
+            {
+              "id": "arrow-left-pans",
+              "pass": true,
+              "text": "centre x 237 -> 345"
+            },
+            {
+              "id": "arrow-up-pans",
+              "pass": true,
+              "text": "centre y 228 -> 321"
+            },
+            {
+              "id": "shift-arrow-orbits",
+              "pass": true,
+              "text": "image hash 913036575 -> 703622952; box 259,225-471,365 centre 365,295 in a 472x400 canvas"
+            },
+            {
+              "id": "home-restores-the-opening-view",
+              "pass": true,
+              "text": "box 74,124-399,331 centre 237,228 in a 472x400 canvas; opened with centre 237,228"
+            },
+            {
+              "id": "plus-zooms-in",
+              "pass": true,
+              "text": "box area 67808 -> 156704"
+            },
+            {
+              "id": "minus-zooms-out",
+              "pass": true,
+              "text": "box area 156704 -> 15288"
+            },
+            {
+              "id": "keyboard-panning-can-lose-the-model",
+              "pass": true,
+              "text": "no model pixels in a 472x400 canvas"
+            },
+            {
+              "id": "home-brings-a-lost-model-back",
+              "pass": true,
+              "text": "box 74,124-399,331 centre 237,228 in a 472x400 canvas"
+            },
+            {
+              "id": "navigation-button-is-reached-by-keyboard",
+              "pass": true,
+              "text": "reached after 1 presses"
+            },
+            {
+              "id": "fly-button-works-from-the-keyboard",
+              "pass": true,
+              "text": "data-navigation is fly"
+            },
+            {
+              "id": "escape-returns-to-orbit",
+              "pass": true,
+              "text": "data-navigation is orbit"
+            }
+          ]
+        },
+        {
+          "name": "desktop-1280x800 / authored-in-visualise",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "model": "authored design (Visualise)",
+          "steps": [
+            {
+              "id": "model-is-loaded",
+              "pass": true,
+              "text": "box 137,101-484,323 centre 311,212 in a 620x360 canvas"
+            },
+            {
+              "id": "canvas-is-reached-by-tab",
+              "pass": true,
+              "text": "34 Tab presses from the top of the page"
+            },
+            {
+              "id": "focused-canvas-shows-an-indicator",
+              "pass": true,
+              "text": "outline auto 1px"
+            },
+            {
+              "id": "canvas-has-a-name-and-a-keyboard-description",
+              "pass": true,
+              "text": "name \"Interactive source building model\"; description \"Keyboard: arrow keys pan, Shift and arrow keys orbit, plus and minus zoom, Home or 0 fits the model.\""
+            },
+            {
+              "id": "arrow-left-pans",
+              "pass": true,
+              "text": "centre x 311 -> 451"
+            },
+            {
+              "id": "arrow-up-pans",
+              "pass": true,
+              "text": "centre y 212 -> 289"
+            },
+            {
+              "id": "shift-arrow-orbits",
+              "pass": true,
+              "text": "image hash 306443952 -> 499024411; box 326,201-613,351 centre 470,276 in a 620x360 canvas"
+            },
+            {
+              "id": "home-restores-the-opening-view",
+              "pass": true,
+              "text": "box 137,101-484,323 centre 311,212 in a 620x360 canvas; opened with centre 311,212"
+            },
+            {
+              "id": "plus-zooms-in",
+              "pass": true,
+              "text": "box area 77604 -> 195920"
+            },
+            {
+              "id": "minus-zooms-out",
+              "pass": true,
+              "text": "box area 195920 -> 17702"
+            },
+            {
+              "id": "keyboard-panning-can-lose-the-model",
+              "pass": true,
+              "text": "no model pixels in a 620x360 canvas"
+            },
+            {
+              "id": "home-brings-a-lost-model-back",
+              "pass": true,
+              "text": "box 137,101-484,323 centre 311,212 in a 620x360 canvas"
+            },
+            {
+              "id": "png-button-is-reached-by-shift-tab",
+              "pass": true,
+              "text": "48 presses back from the canvas"
+            },
+            {
+              "id": "png-download-has-a-png-name",
+              "pass": true,
+              "text": "Designed model (no source drawing)-reconstruction.png"
+            },
+            {
+              "id": "png-file-is-a-png",
+              "pass": true,
+              "text": "69416 bytes, signature 89504e470d0a1a0a"
+            },
+            {
+              "id": "png-has-the-live-canvas-size",
+              "pass": true,
+              "text": "PNG 620x426; canvas 620x360"
+            },
+            {
+              "id": "png-shows-the-model-where-the-canvas-did",
+              "pass": true,
+              "text": "PNG box 137,101-484,323; canvas box 137,101-484,323"
+            },
+            {
+              "id": "png-footer-carries-readable-attribution",
+              "pass": true,
+              "text": "footer 66px tall with 4115 text pixels"
+            },
+            {
+              "id": "png-is-legible",
+              "pass": true,
+              "text": "41882 model pixels (15.9% of the image), model box 348x223"
+            },
+            {
+              "id": "view-button-is-reached-by-shift-tab",
+              "pass": true,
+              "text": "6 presses back from the canvas"
+            },
+            {
+              "id": "view-button-works-from-the-keyboard",
+              "pass": true,
+              "text": "Plan view: image hash 143177015 -> 817542951"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112 / plan-trace",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "model": "traced synthetic plan (Visualise)",
+          "steps": [
+            {
+              "id": "model-is-loaded",
+              "pass": true,
+              "text": "box 159,262-686,509 centre 423,386 in a 832x667 canvas"
+            },
+            {
+              "id": "canvas-is-reached-by-tab",
+              "pass": true,
+              "text": "37 Tab presses from the top of the page"
+            },
+            {
+              "id": "focused-canvas-shows-an-indicator",
+              "pass": true,
+              "text": "outline auto 1px"
+            },
+            {
+              "id": "canvas-has-a-name-and-a-keyboard-description",
+              "pass": true,
+              "text": "name \"Interactive automatic plan trace. Drag to orbit, Ctrl and scroll to zoom, and select an object to inspect its drawing source.\"; description \"Keyboard: arrow keys pan, Shift and arrow keys orbit, plus and minus zoom, Home or 0 fits the model.\""
+            },
+            {
+              "id": "arrow-left-pans",
+              "pass": true,
+              "text": "centre x 423 -> 584"
+            },
+            {
+              "id": "arrow-up-pans",
+              "pass": true,
+              "text": "centre y 386 -> 524"
+            },
+            {
+              "id": "shift-arrow-orbits",
+              "pass": true,
+              "text": "image hash 119509454 -> 280001344; box 298,342-823,652 centre 561,497 in a 832x667 canvas"
+            },
+            {
+              "id": "home-restores-the-opening-view",
+              "pass": true,
+              "text": "box 159,262-686,509 centre 423,386 in a 832x667 canvas; opened with centre 423,386"
+            },
+            {
+              "id": "plus-zooms-in",
+              "pass": true,
+              "text": "box area 130944 -> 381056"
+            },
+            {
+              "id": "minus-zooms-out",
+              "pass": true,
+              "text": "box area 381056 -> 25312"
+            },
+            {
+              "id": "keyboard-panning-can-lose-the-model",
+              "pass": true,
+              "text": "no model pixels in a 832x667 canvas"
+            },
+            {
+              "id": "home-brings-a-lost-model-back",
+              "pass": true,
+              "text": "box 159,262-686,509 centre 423,386 in a 832x667 canvas"
+            },
+            {
+              "id": "png-button-is-reached-by-shift-tab",
+              "pass": true,
+              "text": "4 presses back from the canvas"
+            },
+            {
+              "id": "png-download-has-a-png-name",
+              "pass": true,
+              "text": "Synthetic-Printed-Scale-Plan-pdf-source-model.png"
+            },
+            {
+              "id": "png-file-is-a-png",
+              "pass": true,
+              "text": "111659 bytes, signature 89504e470d0a1a0a"
+            },
+            {
+              "id": "png-has-the-live-canvas-size",
+              "pass": true,
+              "text": "PNG 832x667; canvas 832x667"
+            },
+            {
+              "id": "png-shows-the-model-where-the-canvas-did",
+              "pass": true,
+              "text": "PNG box 159,262-686,509; canvas box 159,262-686,509"
+            },
+            {
+              "id": "png-is-legible",
+              "pass": true,
+              "text": "4744 model pixels (0.9% of the image), model box 528x248"
+            },
+            {
+              "id": "view-button-is-reached-by-shift-tab",
+              "pass": true,
+              "text": "3 presses back from the canvas"
+            },
+            {
+              "id": "view-button-works-from-the-keyboard",
+              "pass": true,
+              "text": "Plan view: image hash 272970752 -> 830036022"
+            }
+          ]
+        },
+        {
+          "name": "tablet-834x1112 / design-workspace",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "model": "demonstration design (Design workspace)",
+          "steps": [
+            {
+              "id": "model-is-loaded",
+              "pass": true,
+              "text": "box 136,89-448,289 centre 292,189 in a 583x319 canvas"
+            },
+            {
+              "id": "canvas-is-reached-by-tab",
+              "pass": true,
+              "text": "60 Tab presses from the top of the page"
+            },
+            {
+              "id": "focused-canvas-shows-an-indicator",
+              "pass": true,
+              "text": "outline auto 1px"
+            },
+            {
+              "id": "canvas-has-a-name-and-a-keyboard-description",
+              "pass": true,
+              "text": "name \"Live architectural 3D model\"; description \"Keyboard: arrow keys pan, Shift and arrow keys orbit, plus and minus zoom, Home or 0 fits the model.\""
+            },
+            {
+              "id": "arrow-left-pans",
+              "pass": true,
+              "text": "centre x 292 -> 432"
+            },
+            {
+              "id": "arrow-up-pans",
+              "pass": true,
+              "text": "centre y 189 -> 262"
+            },
+            {
+              "id": "shift-arrow-orbits",
+              "pass": true,
+              "text": "image hash 738811370 -> 97971803; box 317,185-575,318 centre 446,252 in a 583x319 canvas"
+            },
+            {
+              "id": "home-restores-the-opening-view",
+              "pass": true,
+              "text": "box 136,89-448,289 centre 292,189 in a 583x319 canvas; opened with centre 292,189"
+            },
+            {
+              "id": "plus-zooms-in",
+              "pass": true,
+              "text": "box area 62913 -> 162657"
+            },
+            {
+              "id": "minus-zooms-out",
+              "pass": true,
+              "text": "box area 162657 -> 14006"
+            },
+            {
+              "id": "keyboard-panning-can-lose-the-model",
+              "pass": true,
+              "text": "no model pixels in a 583x319 canvas"
+            },
+            {
+              "id": "home-brings-a-lost-model-back",
+              "pass": true,
+              "text": "box 136,89-448,289 centre 292,189 in a 583x319 canvas"
+            },
+            {
+              "id": "navigation-button-is-reached-by-keyboard",
+              "pass": true,
+              "text": "reached after 1 presses"
+            },
+            {
+              "id": "fly-button-works-from-the-keyboard",
+              "pass": true,
+              "text": "data-navigation is fly"
+            },
+            {
+              "id": "escape-returns-to-orbit",
+              "pass": true,
+              "text": "data-navigation is orbit"
+            }
+          ]
+        },
+        {
+          "name": "tablet-834x1112 / authored-in-visualise",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "model": "authored design (Visualise)",
+          "steps": [
+            {
+              "id": "model-is-loaded",
+              "pass": true,
+              "text": "box 189,133-647,426 centre 418,280 in a 834x476 canvas"
+            },
+            {
+              "id": "canvas-is-reached-by-tab",
+              "pass": true,
+              "text": "34 Tab presses from the top of the page"
+            },
+            {
+              "id": "focused-canvas-shows-an-indicator",
+              "pass": true,
+              "text": "outline auto 1px"
+            },
+            {
+              "id": "canvas-has-a-name-and-a-keyboard-description",
+              "pass": true,
+              "text": "name \"Interactive source building model\"; description \"Keyboard: arrow keys pan, Shift and arrow keys orbit, plus and minus zoom, Home or 0 fits the model.\""
+            },
+            {
+              "id": "arrow-left-pans",
+              "pass": true,
+              "text": "centre x 418 -> 564"
+            },
+            {
+              "id": "arrow-up-pans",
+              "pass": true,
+              "text": "centre y 281 -> 363"
+            },
+            {
+              "id": "shift-arrow-orbits",
+              "pass": true,
+              "text": "image hash 88321882 -> 831509908; box 389,243-779,443 centre 584,343 in a 834x476 canvas"
+            },
+            {
+              "id": "home-restores-the-opening-view",
+              "pass": true,
+              "text": "box 189,133-647,426 centre 418,280 in a 834x476 canvas; opened with centre 418,280"
+            },
+            {
+              "id": "plus-zooms-in",
+              "pass": true,
+              "text": "box area 134946 -> 348612"
+            },
+            {
+              "id": "minus-zooms-out",
+              "pass": true,
+              "text": "box area 348612 -> 30719"
+            },
+            {
+              "id": "keyboard-panning-can-lose-the-model",
+              "pass": true,
+              "text": "no model pixels in a 834x476 canvas"
+            },
+            {
+              "id": "home-brings-a-lost-model-back",
+              "pass": true,
+              "text": "box 189,133-647,426 centre 418,280 in a 834x476 canvas"
+            },
+            {
+              "id": "png-button-is-reached-by-shift-tab",
+              "pass": true,
+              "text": "44 presses back from the canvas"
+            },
+            {
+              "id": "png-download-has-a-png-name",
+              "pass": true,
+              "text": "Designed model (no source drawing)-reconstruction.png"
+            },
+            {
+              "id": "png-file-is-a-png",
+              "pass": true,
+              "text": "98872 bytes, signature 89504e470d0a1a0a"
+            },
+            {
+              "id": "png-has-the-live-canvas-size",
+              "pass": true,
+              "text": "PNG 834x542; canvas 834x476"
+            },
+            {
+              "id": "png-shows-the-model-where-the-canvas-did",
+              "pass": true,
+              "text": "PNG box 189,133-647,426; canvas box 189,133-647,426"
+            },
+            {
+              "id": "png-footer-carries-readable-attribution",
+              "pass": true,
+              "text": "footer 66px tall with 4088 text pixels"
+            },
+            {
+              "id": "png-is-legible",
+              "pass": true,
+              "text": "72681 model pixels (16.1% of the image), model box 459x294"
+            },
+            {
+              "id": "view-button-is-reached-by-shift-tab",
+              "pass": true,
+              "text": "6 presses back from the canvas"
+            },
+            {
+              "id": "view-button-works-from-the-keyboard",
+              "pass": true,
+              "text": "Plan view: image hash 193371272 -> 496985126"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [
+    {
+      "kind": "traced synthetic plan (Visualise): the PNG the keyboard-pressed export button downloaded",
+      "file": "exports/desktop-1280x800/plan-trace-Synthetic-Printed-Scale-Plan-pdf-source-model.png",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 84636,
+      "sha256": "bb7f210fbec28cbd4b753f3219f03afea4de5abde764641b2fa37cc39f76e76f"
+    },
+    {
+      "kind": "authored design (Visualise): the PNG the keyboard-pressed export button downloaded",
+      "file": "exports/desktop-1280x800/authored-in-visualise-Designed-model-no-source-drawing--reconstruction.png",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 69416,
+      "sha256": "12ba9cceb6bb494cd83a1aaa51b65a42510112dd7a67bd9c17f4156106995c69"
+    },
+    {
+      "kind": "traced synthetic plan (Visualise): the PNG the keyboard-pressed export button downloaded",
+      "file": "exports/tablet-834x1112/plan-trace-Synthetic-Printed-Scale-Plan-pdf-source-model.png",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 111659,
+      "sha256": "ee2626be64aa20df1e3ea8c684d2a4ac106425ed0737561f048e812ff2e812eb"
+    },
+    {
+      "kind": "authored design (Visualise): the PNG the keyboard-pressed export button downloaded",
+      "file": "exports/tablet-834x1112/authored-in-visualise-Designed-model-no-source-drawing--reconstruction.png",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 98872,
+      "sha256": "b8c48b3b4e6f39c7743b6d8342f3c3f07d1a28d1ec8ac82a6a7f4e21624d03ac"
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "traced synthetic plan (Visualise): the canvas has keyboard focus",
+      "file": "runs/desktop-1280x800/plan-trace-01-canvas-focused.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 82135,
+      "sha256": "05336ae71813272f8911c9136e0ee9088326748e1dd0275005f1e662e33a2a18"
+    },
+    {
+      "kind": "traced synthetic plan (Visualise): after keyboard pan, orbit and zoom",
+      "file": "runs/desktop-1280x800/plan-trace-02-after-keyboard-orbit-pan-zoom.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 62047,
+      "sha256": "925437eadecb7e2d438ce63e3374e14562686b6e7fa38458865be679a1294014"
+    },
+    {
+      "kind": "traced synthetic plan (Visualise): panned off the canvas with the arrow keys",
+      "file": "runs/desktop-1280x800/plan-trace-03-model-panned-away-by-keyboard.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 47349,
+      "sha256": "a6185eb015c42ce26c2ba9e19eb4b42360da1a4e16a9115ec5b9f4ce9f82cf6b"
+    },
+    {
+      "kind": "traced synthetic plan (Visualise): the Plan button pressed with Space",
+      "file": "runs/desktop-1280x800/plan-trace-04-plan-view-by-keyboard.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 54591,
+      "sha256": "6dc9d0d6b02577cf810572030d08d45ad8285979644e5bfb414eaf7de1d0befc"
+    },
+    {
+      "kind": "demonstration design (Design workspace): the canvas has keyboard focus",
+      "file": "runs/desktop-1280x800/design-workspace-01-canvas-focused.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 151639,
+      "sha256": "5b42414fdef35232044c2cb70ba7ebcf982bfdb4d5fbc134ed1ddf776ebffca2"
+    },
+    {
+      "kind": "demonstration design (Design workspace): after keyboard pan, orbit and zoom",
+      "file": "runs/desktop-1280x800/design-workspace-02-after-keyboard-orbit-pan-zoom.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 120664,
+      "sha256": "3a0aaa44ff6b36dd070feea5cc9ae78b61d58305580e01e4fa878e729648747c"
+    },
+    {
+      "kind": "demonstration design (Design workspace): panned off the canvas with the arrow keys",
+      "file": "runs/desktop-1280x800/design-workspace-03-model-panned-away-by-keyboard.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 106967,
+      "sha256": "8b654ec462e1f43eb160342d0e75e518ae3242b09d39c5fa96609c0ae101977a"
+    },
+    {
+      "kind": "demonstration design (Design workspace): Fly started with Enter on its button",
+      "file": "runs/desktop-1280x800/design-workspace-04-fly-by-keyboard.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 135245,
+      "sha256": "496e19d258018bd8c9ad332ad76ce6ff522e18c84dd10bbd4d91f306c606e332"
+    },
+    {
+      "kind": "authored design (Visualise): the canvas has keyboard focus",
+      "file": "runs/desktop-1280x800/authored-in-visualise-01-canvas-focused.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 153945,
+      "sha256": "52c033d7cb351ec5de8065dad3399fecf35bdb60c95241c5c7d432c57450e1bb"
+    },
+    {
+      "kind": "authored design (Visualise): after keyboard pan, orbit and zoom",
+      "file": "runs/desktop-1280x800/authored-in-visualise-02-after-keyboard-orbit-pan-zoom.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 134361,
+      "sha256": "baaf016ed1cef5fd0b5805b809f961a53b32f22b5f289753bd70044fc92a656d"
+    },
+    {
+      "kind": "authored design (Visualise): panned off the canvas with the arrow keys",
+      "file": "runs/desktop-1280x800/authored-in-visualise-03-model-panned-away-by-keyboard.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 121348,
+      "sha256": "e32381d8b365836899e4050b72614e99c56fd156aa7ff54898183351e26b4e9b"
+    },
+    {
+      "kind": "authored design (Visualise): the Plan button pressed with Space",
+      "file": "runs/desktop-1280x800/authored-in-visualise-04-plan-view-by-keyboard.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 128094,
+      "sha256": "3e616e514bd34b5f9b7400744e79b37c04bdc77b7e21825a3fc26e85eabca262"
+    },
+    {
+      "kind": "traced synthetic plan (Visualise): the canvas has keyboard focus",
+      "file": "runs/tablet-834x1112/plan-trace-01-canvas-focused.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 105478,
+      "sha256": "b57f96925481535679b361268229bd0a078bb20c06fd7f22ba5a012312869cc5"
+    },
+    {
+      "kind": "traced synthetic plan (Visualise): after keyboard pan, orbit and zoom",
+      "file": "runs/tablet-834x1112/plan-trace-02-after-keyboard-orbit-pan-zoom.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 79631,
+      "sha256": "375099f768c5f90a4df974dd870db71c159de9eb5593ba82af95ff333b318f9e"
+    },
+    {
+      "kind": "traced synthetic plan (Visualise): panned off the canvas with the arrow keys",
+      "file": "runs/tablet-834x1112/plan-trace-03-model-panned-away-by-keyboard.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 60446,
+      "sha256": "7bb8012adb08317a51a16102735e34e29781fdf04707dafa5cc2438e09379b68"
+    },
+    {
+      "kind": "traced synthetic plan (Visualise): the Plan button pressed with Space",
+      "file": "runs/tablet-834x1112/plan-trace-04-plan-view-by-keyboard.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 66496,
+      "sha256": "c1cfb247420e3fb1809c03e8b423052b0e62f4525f965052ddc7c49d8a5dec75"
+    },
+    {
+      "kind": "demonstration design (Design workspace): the canvas has keyboard focus",
+      "file": "runs/tablet-834x1112/design-workspace-01-canvas-focused.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 139605,
+      "sha256": "c7525447a5d47c930d67f6ec4aca84018b261a4fe8653cfe5664ad95d08e1e94"
+    },
+    {
+      "kind": "demonstration design (Design workspace): after keyboard pan, orbit and zoom",
+      "file": "runs/tablet-834x1112/design-workspace-02-after-keyboard-orbit-pan-zoom.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 110882,
+      "sha256": "f6e1e648d9ff4c2f100f3d9ee2aceea17ba4e5cef682e2b27b05779cea437838"
+    },
+    {
+      "kind": "demonstration design (Design workspace): panned off the canvas with the arrow keys",
+      "file": "runs/tablet-834x1112/design-workspace-03-model-panned-away-by-keyboard.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 97678,
+      "sha256": "a726d7525bee8ed92ed2837bbd588d15b6a0bc1975d1702fd388a09e656ba761"
+    },
+    {
+      "kind": "demonstration design (Design workspace): Fly started with Enter on its button",
+      "file": "runs/tablet-834x1112/design-workspace-04-fly-by-keyboard.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 118913,
+      "sha256": "da4a5eaa827de8ba1252f8604829240765852d52e046b6ea6d82b5f636b124df"
+    },
+    {
+      "kind": "authored design (Visualise): the canvas has keyboard focus",
+      "file": "runs/tablet-834x1112/authored-in-visualise-01-canvas-focused.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 147910,
+      "sha256": "24a5182e65c62aaa66369e8e4832a3a93a82400aeea3f7a933f1c209834980ce"
+    },
+    {
+      "kind": "authored design (Visualise): after keyboard pan, orbit and zoom",
+      "file": "runs/tablet-834x1112/authored-in-visualise-02-after-keyboard-orbit-pan-zoom.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 122223,
+      "sha256": "25f8fa5040b326135c790dfef4a6e7ff8d831d0d86b5732c134a34356ece8e7e"
+    },
+    {
+      "kind": "authored design (Visualise): panned off the canvas with the arrow keys",
+      "file": "runs/tablet-834x1112/authored-in-visualise-03-model-panned-away-by-keyboard.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 102402,
+      "sha256": "10cdc37cd2c0eaa83e8796a43f87a306097e6cad74a11454fb389e92e29876a4"
+    },
+    {
+      "kind": "authored design (Visualise): the Plan button pressed with Space",
+      "file": "runs/tablet-834x1112/authored-in-visualise-04-plan-view-by-keyboard.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 118727,
+      "sha256": "5f193faaa3abc3ed5778dc6e2d56ed4e569baafa70c9585e4d915e5f75c5fb43"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "walks": [
+    {
+      "name": "desktop-1280x800 / plan-trace",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "model": "traced synthetic plan (Visualise)",
+      "steps": [
+        {
+          "id": "model-is-loaded",
+          "pass": true,
+          "text": "box 454,188-831,366 centre 643,277 in a 1278x480 canvas"
+        },
+        {
+          "id": "canvas-is-reached-by-tab",
+          "pass": true,
+          "text": "37 Tab presses from the top of the page"
+        },
+        {
+          "id": "focused-canvas-shows-an-indicator",
+          "pass": true,
+          "text": "outline auto 1px"
+        },
+        {
+          "id": "canvas-has-a-name-and-a-keyboard-description",
+          "pass": true,
+          "text": "name \"Interactive automatic plan trace. Drag to orbit, Ctrl and scroll to zoom, and select an object to inspect its drawing source.\"; description \"Keyboard: arrow keys pan, Shift and arrow keys orbit, plus and minus zoom, Home or 0 fits the model.\""
+        },
+        {
+          "id": "arrow-left-pans",
+          "pass": true,
+          "text": "centre x 643 -> 820"
+        },
+        {
+          "id": "arrow-up-pans",
+          "pass": true,
+          "text": "centre y 277 -> 394"
+        },
+        {
+          "id": "shift-arrow-orbits",
+          "pass": true,
+          "text": "image hash 361339854 -> 744774212; box 592,263-957,479 centre 775,371 in a 1278x480 canvas"
+        },
+        {
+          "id": "home-restores-the-opening-view",
+          "pass": true,
+          "text": "box 454,188-831,366 centre 643,277 in a 1278x480 canvas; opened with centre 643,277"
+        },
+        {
+          "id": "plus-zooms-in",
+          "pass": true,
+          "text": "box area 67662 -> 227700"
+        },
+        {
+          "id": "minus-zooms-out",
+          "pass": true,
+          "text": "box area 227700 -> 13366"
+        },
+        {
+          "id": "keyboard-panning-can-lose-the-model",
+          "pass": true,
+          "text": "no model pixels in a 1278x480 canvas"
+        },
+        {
+          "id": "home-brings-a-lost-model-back",
+          "pass": true,
+          "text": "box 454,188-831,366 centre 643,277 in a 1278x480 canvas"
+        },
+        {
+          "id": "png-button-is-reached-by-shift-tab",
+          "pass": true,
+          "text": "4 presses back from the canvas"
+        },
+        {
+          "id": "png-download-has-a-png-name",
+          "pass": true,
+          "text": "Synthetic-Printed-Scale-Plan-pdf-source-model.png"
+        },
+        {
+          "id": "png-file-is-a-png",
+          "pass": true,
+          "text": "84636 bytes, signature 89504e470d0a1a0a"
+        },
+        {
+          "id": "png-has-the-live-canvas-size",
+          "pass": true,
+          "text": "PNG 1278x480; canvas 1278x480"
+        },
+        {
+          "id": "png-shows-the-model-where-the-canvas-did",
+          "pass": true,
+          "text": "PNG box 454,188-831,366; canvas box 454,188-831,366"
+        },
+        {
+          "id": "png-is-legible",
+          "pass": true,
+          "text": "3606 model pixels (0.6% of the image), model box 378x179"
+        },
+        {
+          "id": "view-button-is-reached-by-shift-tab",
+          "pass": true,
+          "text": "3 presses back from the canvas"
+        },
+        {
+          "id": "view-button-works-from-the-keyboard",
+          "pass": true,
+          "text": "Plan view: image hash 742494518 -> 683363103"
+        }
+      ]
+    },
+    {
+      "name": "desktop-1280x800 / design-workspace",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "model": "demonstration design (Design workspace)",
+      "steps": [
+        {
+          "id": "model-is-loaded",
+          "pass": true,
+          "text": "box 74,124-399,331 centre 237,228 in a 472x400 canvas"
+        },
+        {
+          "id": "canvas-is-reached-by-tab",
+          "pass": true,
+          "text": "61 Tab presses from the top of the page"
+        },
+        {
+          "id": "focused-canvas-shows-an-indicator",
+          "pass": true,
+          "text": "outline auto 1px"
+        },
+        {
+          "id": "canvas-has-a-name-and-a-keyboard-description",
+          "pass": true,
+          "text": "name \"Live architectural 3D model\"; description \"Keyboard: arrow keys pan, Shift and arrow keys orbit, plus and minus zoom, Home or 0 fits the model.\""
+        },
+        {
+          "id": "arrow-left-pans",
+          "pass": true,
+          "text": "centre x 237 -> 345"
+        },
+        {
+          "id": "arrow-up-pans",
+          "pass": true,
+          "text": "centre y 228 -> 321"
+        },
+        {
+          "id": "shift-arrow-orbits",
+          "pass": true,
+          "text": "image hash 913036575 -> 703622952; box 259,225-471,365 centre 365,295 in a 472x400 canvas"
+        },
+        {
+          "id": "home-restores-the-opening-view",
+          "pass": true,
+          "text": "box 74,124-399,331 centre 237,228 in a 472x400 canvas; opened with centre 237,228"
+        },
+        {
+          "id": "plus-zooms-in",
+          "pass": true,
+          "text": "box area 67808 -> 156704"
+        },
+        {
+          "id": "minus-zooms-out",
+          "pass": true,
+          "text": "box area 156704 -> 15288"
+        },
+        {
+          "id": "keyboard-panning-can-lose-the-model",
+          "pass": true,
+          "text": "no model pixels in a 472x400 canvas"
+        },
+        {
+          "id": "home-brings-a-lost-model-back",
+          "pass": true,
+          "text": "box 74,124-399,331 centre 237,228 in a 472x400 canvas"
+        },
+        {
+          "id": "navigation-button-is-reached-by-keyboard",
+          "pass": true,
+          "text": "reached after 1 presses"
+        },
+        {
+          "id": "fly-button-works-from-the-keyboard",
+          "pass": true,
+          "text": "data-navigation is fly"
+        },
+        {
+          "id": "escape-returns-to-orbit",
+          "pass": true,
+          "text": "data-navigation is orbit"
+        }
+      ]
+    },
+    {
+      "name": "desktop-1280x800 / authored-in-visualise",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "model": "authored design (Visualise)",
+      "steps": [
+        {
+          "id": "model-is-loaded",
+          "pass": true,
+          "text": "box 137,101-484,323 centre 311,212 in a 620x360 canvas"
+        },
+        {
+          "id": "canvas-is-reached-by-tab",
+          "pass": true,
+          "text": "34 Tab presses from the top of the page"
+        },
+        {
+          "id": "focused-canvas-shows-an-indicator",
+          "pass": true,
+          "text": "outline auto 1px"
+        },
+        {
+          "id": "canvas-has-a-name-and-a-keyboard-description",
+          "pass": true,
+          "text": "name \"Interactive source building model\"; description \"Keyboard: arrow keys pan, Shift and arrow keys orbit, plus and minus zoom, Home or 0 fits the model.\""
+        },
+        {
+          "id": "arrow-left-pans",
+          "pass": true,
+          "text": "centre x 311 -> 451"
+        },
+        {
+          "id": "arrow-up-pans",
+          "pass": true,
+          "text": "centre y 212 -> 289"
+        },
+        {
+          "id": "shift-arrow-orbits",
+          "pass": true,
+          "text": "image hash 306443952 -> 499024411; box 326,201-613,351 centre 470,276 in a 620x360 canvas"
+        },
+        {
+          "id": "home-restores-the-opening-view",
+          "pass": true,
+          "text": "box 137,101-484,323 centre 311,212 in a 620x360 canvas; opened with centre 311,212"
+        },
+        {
+          "id": "plus-zooms-in",
+          "pass": true,
+          "text": "box area 77604 -> 195920"
+        },
+        {
+          "id": "minus-zooms-out",
+          "pass": true,
+          "text": "box area 195920 -> 17702"
+        },
+        {
+          "id": "keyboard-panning-can-lose-the-model",
+          "pass": true,
+          "text": "no model pixels in a 620x360 canvas"
+        },
+        {
+          "id": "home-brings-a-lost-model-back",
+          "pass": true,
+          "text": "box 137,101-484,323 centre 311,212 in a 620x360 canvas"
+        },
+        {
+          "id": "png-button-is-reached-by-shift-tab",
+          "pass": true,
+          "text": "48 presses back from the canvas"
+        },
+        {
+          "id": "png-download-has-a-png-name",
+          "pass": true,
+          "text": "Designed model (no source drawing)-reconstruction.png"
+        },
+        {
+          "id": "png-file-is-a-png",
+          "pass": true,
+          "text": "69416 bytes, signature 89504e470d0a1a0a"
+        },
+        {
+          "id": "png-has-the-live-canvas-size",
+          "pass": true,
+          "text": "PNG 620x426; canvas 620x360"
+        },
+        {
+          "id": "png-shows-the-model-where-the-canvas-did",
+          "pass": true,
+          "text": "PNG box 137,101-484,323; canvas box 137,101-484,323"
+        },
+        {
+          "id": "png-footer-carries-readable-attribution",
+          "pass": true,
+          "text": "footer 66px tall with 4115 text pixels"
+        },
+        {
+          "id": "png-is-legible",
+          "pass": true,
+          "text": "41882 model pixels (15.9% of the image), model box 348x223"
+        },
+        {
+          "id": "view-button-is-reached-by-shift-tab",
+          "pass": true,
+          "text": "6 presses back from the canvas"
+        },
+        {
+          "id": "view-button-works-from-the-keyboard",
+          "pass": true,
+          "text": "Plan view: image hash 143177015 -> 817542951"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112 / plan-trace",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "model": "traced synthetic plan (Visualise)",
+      "steps": [
+        {
+          "id": "model-is-loaded",
+          "pass": true,
+          "text": "box 159,262-686,509 centre 423,386 in a 832x667 canvas"
+        },
+        {
+          "id": "canvas-is-reached-by-tab",
+          "pass": true,
+          "text": "37 Tab presses from the top of the page"
+        },
+        {
+          "id": "focused-canvas-shows-an-indicator",
+          "pass": true,
+          "text": "outline auto 1px"
+        },
+        {
+          "id": "canvas-has-a-name-and-a-keyboard-description",
+          "pass": true,
+          "text": "name \"Interactive automatic plan trace. Drag to orbit, Ctrl and scroll to zoom, and select an object to inspect its drawing source.\"; description \"Keyboard: arrow keys pan, Shift and arrow keys orbit, plus and minus zoom, Home or 0 fits the model.\""
+        },
+        {
+          "id": "arrow-left-pans",
+          "pass": true,
+          "text": "centre x 423 -> 584"
+        },
+        {
+          "id": "arrow-up-pans",
+          "pass": true,
+          "text": "centre y 386 -> 524"
+        },
+        {
+          "id": "shift-arrow-orbits",
+          "pass": true,
+          "text": "image hash 119509454 -> 280001344; box 298,342-823,652 centre 561,497 in a 832x667 canvas"
+        },
+        {
+          "id": "home-restores-the-opening-view",
+          "pass": true,
+          "text": "box 159,262-686,509 centre 423,386 in a 832x667 canvas; opened with centre 423,386"
+        },
+        {
+          "id": "plus-zooms-in",
+          "pass": true,
+          "text": "box area 130944 -> 381056"
+        },
+        {
+          "id": "minus-zooms-out",
+          "pass": true,
+          "text": "box area 381056 -> 25312"
+        },
+        {
+          "id": "keyboard-panning-can-lose-the-model",
+          "pass": true,
+          "text": "no model pixels in a 832x667 canvas"
+        },
+        {
+          "id": "home-brings-a-lost-model-back",
+          "pass": true,
+          "text": "box 159,262-686,509 centre 423,386 in a 832x667 canvas"
+        },
+        {
+          "id": "png-button-is-reached-by-shift-tab",
+          "pass": true,
+          "text": "4 presses back from the canvas"
+        },
+        {
+          "id": "png-download-has-a-png-name",
+          "pass": true,
+          "text": "Synthetic-Printed-Scale-Plan-pdf-source-model.png"
+        },
+        {
+          "id": "png-file-is-a-png",
+          "pass": true,
+          "text": "111659 bytes, signature 89504e470d0a1a0a"
+        },
+        {
+          "id": "png-has-the-live-canvas-size",
+          "pass": true,
+          "text": "PNG 832x667; canvas 832x667"
+        },
+        {
+          "id": "png-shows-the-model-where-the-canvas-did",
+          "pass": true,
+          "text": "PNG box 159,262-686,509; canvas box 159,262-686,509"
+        },
+        {
+          "id": "png-is-legible",
+          "pass": true,
+          "text": "4744 model pixels (0.9% of the image), model box 528x248"
+        },
+        {
+          "id": "view-button-is-reached-by-shift-tab",
+          "pass": true,
+          "text": "3 presses back from the canvas"
+        },
+        {
+          "id": "view-button-works-from-the-keyboard",
+          "pass": true,
+          "text": "Plan view: image hash 272970752 -> 830036022"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112 / design-workspace",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "model": "demonstration design (Design workspace)",
+      "steps": [
+        {
+          "id": "model-is-loaded",
+          "pass": true,
+          "text": "box 136,89-448,289 centre 292,189 in a 583x319 canvas"
+        },
+        {
+          "id": "canvas-is-reached-by-tab",
+          "pass": true,
+          "text": "60 Tab presses from the top of the page"
+        },
+        {
+          "id": "focused-canvas-shows-an-indicator",
+          "pass": true,
+          "text": "outline auto 1px"
+        },
+        {
+          "id": "canvas-has-a-name-and-a-keyboard-description",
+          "pass": true,
+          "text": "name \"Live architectural 3D model\"; description \"Keyboard: arrow keys pan, Shift and arrow keys orbit, plus and minus zoom, Home or 0 fits the model.\""
+        },
+        {
+          "id": "arrow-left-pans",
+          "pass": true,
+          "text": "centre x 292 -> 432"
+        },
+        {
+          "id": "arrow-up-pans",
+          "pass": true,
+          "text": "centre y 189 -> 262"
+        },
+        {
+          "id": "shift-arrow-orbits",
+          "pass": true,
+          "text": "image hash 738811370 -> 97971803; box 317,185-575,318 centre 446,252 in a 583x319 canvas"
+        },
+        {
+          "id": "home-restores-the-opening-view",
+          "pass": true,
+          "text": "box 136,89-448,289 centre 292,189 in a 583x319 canvas; opened with centre 292,189"
+        },
+        {
+          "id": "plus-zooms-in",
+          "pass": true,
+          "text": "box area 62913 -> 162657"
+        },
+        {
+          "id": "minus-zooms-out",
+          "pass": true,
+          "text": "box area 162657 -> 14006"
+        },
+        {
+          "id": "keyboard-panning-can-lose-the-model",
+          "pass": true,
+          "text": "no model pixels in a 583x319 canvas"
+        },
+        {
+          "id": "home-brings-a-lost-model-back",
+          "pass": true,
+          "text": "box 136,89-448,289 centre 292,189 in a 583x319 canvas"
+        },
+        {
+          "id": "navigation-button-is-reached-by-keyboard",
+          "pass": true,
+          "text": "reached after 1 presses"
+        },
+        {
+          "id": "fly-button-works-from-the-keyboard",
+          "pass": true,
+          "text": "data-navigation is fly"
+        },
+        {
+          "id": "escape-returns-to-orbit",
+          "pass": true,
+          "text": "data-navigation is orbit"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112 / authored-in-visualise",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "model": "authored design (Visualise)",
+      "steps": [
+        {
+          "id": "model-is-loaded",
+          "pass": true,
+          "text": "box 189,133-647,426 centre 418,280 in a 834x476 canvas"
+        },
+        {
+          "id": "canvas-is-reached-by-tab",
+          "pass": true,
+          "text": "34 Tab presses from the top of the page"
+        },
+        {
+          "id": "focused-canvas-shows-an-indicator",
+          "pass": true,
+          "text": "outline auto 1px"
+        },
+        {
+          "id": "canvas-has-a-name-and-a-keyboard-description",
+          "pass": true,
+          "text": "name \"Interactive source building model\"; description \"Keyboard: arrow keys pan, Shift and arrow keys orbit, plus and minus zoom, Home or 0 fits the model.\""
+        },
+        {
+          "id": "arrow-left-pans",
+          "pass": true,
+          "text": "centre x 418 -> 564"
+        },
+        {
+          "id": "arrow-up-pans",
+          "pass": true,
+          "text": "centre y 281 -> 363"
+        },
+        {
+          "id": "shift-arrow-orbits",
+          "pass": true,
+          "text": "image hash 88321882 -> 831509908; box 389,243-779,443 centre 584,343 in a 834x476 canvas"
+        },
+        {
+          "id": "home-restores-the-opening-view",
+          "pass": true,
+          "text": "box 189,133-647,426 centre 418,280 in a 834x476 canvas; opened with centre 418,280"
+        },
+        {
+          "id": "plus-zooms-in",
+          "pass": true,
+          "text": "box area 134946 -> 348612"
+        },
+        {
+          "id": "minus-zooms-out",
+          "pass": true,
+          "text": "box area 348612 -> 30719"
+        },
+        {
+          "id": "keyboard-panning-can-lose-the-model",
+          "pass": true,
+          "text": "no model pixels in a 834x476 canvas"
+        },
+        {
+          "id": "home-brings-a-lost-model-back",
+          "pass": true,
+          "text": "box 189,133-647,426 centre 418,280 in a 834x476 canvas"
+        },
+        {
+          "id": "png-button-is-reached-by-shift-tab",
+          "pass": true,
+          "text": "44 presses back from the canvas"
+        },
+        {
+          "id": "png-download-has-a-png-name",
+          "pass": true,
+          "text": "Designed model (no source drawing)-reconstruction.png"
+        },
+        {
+          "id": "png-file-is-a-png",
+          "pass": true,
+          "text": "98872 bytes, signature 89504e470d0a1a0a"
+        },
+        {
+          "id": "png-has-the-live-canvas-size",
+          "pass": true,
+          "text": "PNG 834x542; canvas 834x476"
+        },
+        {
+          "id": "png-shows-the-model-where-the-canvas-did",
+          "pass": true,
+          "text": "PNG box 189,133-647,426; canvas box 189,133-647,426"
+        },
+        {
+          "id": "png-footer-carries-readable-attribution",
+          "pass": true,
+          "text": "footer 66px tall with 4088 text pixels"
+        },
+        {
+          "id": "png-is-legible",
+          "pass": true,
+          "text": "72681 model pixels (16.1% of the image), model box 459x294"
+        },
+        {
+          "id": "view-button-is-reached-by-shift-tab",
+          "pass": true,
+          "text": "6 presses back from the canvas"
+        },
+        {
+          "id": "view-button-works-from-the-keyboard",
+          "pass": true,
+          "text": "Plan view: image hash 193371272 -> 496985126"
+        }
+      ]
+    }
+  ],
+  "finishedAt": "2026-10-25T12:34:24.867Z"
+}
