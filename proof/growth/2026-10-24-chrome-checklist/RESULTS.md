@@ -690,3 +690,117 @@ Things that would confuse an electrician or look like gaps:
 What I could not verify: that the 3-phase even split is right for a real load (it is stated as an estimate); any unseen layout at widths other than the two; the Design tab path Chief named (the worksheet is under Estimate); behaviour with more than a handful of rows (limits of 500 loads, 2000 ways were not tried).
 
 Captures (opened): screens/elec-3-loadtable-left-desktop.png, elec-3-loadtable-right-desktop.png, elec-3-loadtable-left-tablet.png, elec-5-waytable-right-tablet.png, elec-8-bad-rows-refused-tablet.png, elec-9-after-reload-desktop.png, elec-10-second-paste-refused-desktop.png, elec-11-three-phase-way-not-stated-tablet.png. The other captures from these runs were not opened by me and are not committed; the numbers above come from reading the page tables.
+
+## Re-walk 26: chat 89's three first-screen changes, checked independently (Takeoff, Design, Estimate; existing dev server on port 8080, evidence only)
+
+Desktop 1280x800 and tablet 834x1112, fresh Chrome profile per run, real clicks, wheel, key presses, file uploads and reloads. Read first: the three steps notes (takeoff-first-screen/steps/TAKEOFF-FIRST-SCREEN.md, design-first-screen/steps/DESIGN-FIRST-SCREEN.md, estimate-first-screen/steps/ESTIMATE-FIRST-SCREEN.md). My fixtures: the synthetic printed-scale plan for Takeoff (89 used a different synthetic plan, so tablet numbers differ by a few px), the labelled demonstration design for Design, and my own three-rate CSV for Estimate. "Visible" means pixels of the box inside the window above the 45 px footer bar, measured as 89 measured them.
+
+### 1. Takeoff > Measure
+
+| Claim by 89 | My number, desktop | My number, tablet | Verdict |
+|---|---|---|---|
+| Scale unset: plan top y 467, 288 px visible, 299 px above (desktop); y 442, all visible (tablet) | y 467, 288 px of 454, 299 px above | y 450, all 566 px visible, 282 above | SAME on desktop; tablet 8 px lower with my plan (566 px tall, not 573) |
+| One merged notice, role alert, steps first, lineage text kept, Review drawing register kept | one notice, 90 px, role alert, text "Set the scale to start measuring ... Drawing lineage needs attention: Lock a calibration tied to the active source drawing and sheet.", 1 Review drawing register button | one notice, 72 px, same text, same button | SAME |
+| Printed-ratio card moved to the Calibration column | card at y 783 to 907 on the right, not on the first screen (window 800 px) | card at y 2122 to 2194, about two screens below the plan | SAME, but see note 1 |
+| Tool row collapsed (28 px bar) while the scale is unset | collapsed, 28 px | collapsed, 28 px | SAME |
+| Expand by click, state survives reload; collapse survives reload | expanded survives, collapsed survives | same | SAME |
+| Apply printed scale (typed 100) locks the scale and the tool row opens by itself; Scale set card; Measure a run selects Run | locked (store flag true), row opened by itself, "Scale set: 1:100 - Sheet 1 ... Measure a run", Run pressed | same | SAME |
+| Locked state: plan y 496, 259 px visible | y 495, 260 px visible | y 471, all visible | SAME (1 px) |
+| A shortcut with the row collapsed | A selects Area, L selects Run, with the row collapsed | same | SAME |
+| Run works (89: Run selected) | two real clicks on the plan and Finish trace made a run: Measurements 0 to 1, "Run 01" in Trace details, orange line drawn | not repeated on tablet | PASS desktop |
+
+Extra checks: the scale stayed locked after a reload and the tool row stayed expanded. Browser errors: none.
+
+Differences and things to know:
+1. The only way to apply the printed scale is now a card under the Calibration panel. The notice above the plan says "(or apply the scale printed on the PDF)", but on desktop the card is below the fold of the right column and on tablet it is more than 2000 px down the page, under the plan. Someone following the notice has to scroll to find it (tk-1 desktop and tablet captures). 89 states this in its limits.
+2. "Tools disabled until the scale is locked" is only a look. With the scale unset the tool buttons are greyed (opacity 0.45) but are not disabled and have no aria-disabled. Pressing L while the row is collapsed selects Run (pressed true), and clicking the greyed Run button also selects it. I did not draw a run with no scale. Probably the same as before this change; I could not tell from the tree.
+3. Review drawing register is still there and works, but it does not open a register: it navigates to Project > Project overview (sheet count, measured runs cards, the plan), where no register is visible on the first screen (tk-8 capture). The alert role and the button are intact, so the lineage warning was not lost.
+4. The expanded row is 86 px (desktop) and 74 px (tablet) tall and pushes the plan 58 px down on desktop (y 467 to 525, visible 288 to 230).
+
+Captures (opened): screens/tk-1-first-screen-scale-unset-desktop.png, tk-1-first-screen-scale-unset-tablet.png, tk-2-tools-expanded-scale-unset-desktop.png, tk-5-run-drawn-desktop.png, tk-8-review-register-desktop.png.
+
+### 2. Design > Architectural workspace
+
+| Claim by 89 | My number, desktop | My number, tablet | Verdict |
+|---|---|---|---|
+| As it opens: plan and 3D at y 542, 213 px visible, 362 above (desktop) | y 542, 213 px of 400, 362 above (plan and 3D side by side, same top) | plan y 590 (360 px, all visible); 3D y 951, 116 px visible | SAME as 89 on both |
+| Header collapsed: desktop y 510, 246 px; tablet 3D visible 162 px | y 510, 246 px | 3D 162 px | SAME |
+| Both collapsed: desktop y 440, 316 px visible; tablet plan y 440, 3D visible 267 px | y 440, 316 px | plan y 440, 3D 267 px | SAME |
+| Both rows are collapsible by click | yes (Design header, Drawing tools bars) | yes | PASS |
+| Collapsed state remembered after a reload | header alone collapsed survives; both collapsed survive | same | PASS |
+| Shortcuts still work collapsed | after focusing the plan, W selects Wall with both rows collapsed | same | PASS |
+| Expanding both again returns the layout | plan top 531 (default was 542) | 590 (default 590) | SAME within 11 px (89 allows 14 px; the header status line reads "Saved design workspace" after a reload) |
+
+What hides when collapsed (desktop, buttons visible from 34 to 15): Load demonstration, Backup, Restore, Select, Wall, Door, Window, Slab, Roof, Line and the rest of the drawing tool buttons. The tabs (Drawing studio, Door and window schedule, Materials and cost, Drawing sheets, AI layout), the level selector, Orbit, Fly, Walk-through, Colors, Export DXF and Export DWG stay visible. Nothing disappeared for good: each hidden control returns when its bar is expanded.
+
+Not verified: "remembered per project". The Project dialog's New button opened its own dialog and did not create a second project in my run (title stayed on the renamed project), so I could not compare two projects. I did not try Project library. The tablet capture shows the header and tool rows expanded with the 3D model only partly visible under the plan (dg-1-first-screen-tablet.png).
+
+Captures (opened): screens/dg-1-first-screen-tablet.png, dg-3-both-collapsed-desktop.png, dg-5-project-menu-desktop.png (the Project dialog).
+
+### 3. Estimate > Priced worksheet
+
+Own CSV: WX-1 bracket 4.25, WX-2 cover plate 2.10, WX-3 cable clip 0.35 (ea), tax exclusive 10 percent, quantities 2, 5, 10.
+
+| Claim by 89 | My number, desktop | My number, tablet | Verdict |
+|---|---|---|---|
+| No lines: card at y 434, 161 px visible (desktop); y 422, 143 px (tablet) | y 434, 161 of 161 | y 422, 143 of 143 | SAME |
+| Review form after Use rate: y 468, all 276 px visible (desktop); y 456, 276 px (tablet) | y 468, 276 of 276 | y 456, 276 of 276 | SAME |
+| Three lines: first line y 536, 202 px visible (desktop); y 524, 202 px (tablet) | y 536, 202 of 202 | y 524, 202 of 202 | SAME |
+| Priced lines first in the tab, then Go to row | lines region y 536; Go to row y 1344; Draft quote, Preliminaries and the rest below | Go to row y 1314 | PASS for order; the Go to row is not on the first screen with three lines |
+| Subtotals are with the lines | by hand 8.50 + 10.50 + 3.50 = 22.50: page "AUD 22.50 - tax excluded (10%) - 3 lines"; after removing the last line 8.50 + 10.50 = 19.00: page "AUD 19.00 ... 2 lines" | same figures | PASS arithmetic |
+| Line amounts | 2 x 4.25 = 8.50, 5 x 2.10 = 10.50, 10 x 0.35 = 3.50 | same | PASS |
+| Go to row reaches every section | all six buttons (Draft quote, Preliminaries, Scenarios, Supplier comparison, Escalation, Discount and margin) bring their section to the top of the scroll area, each time | same | PASS |
+| Export CSV | file project-priced-worksheet.csv, 3 data rows with description, code, quantity, unit, rate, line amount (8.50, 10.50), currency AUD, tax basis exclusive, supplier, source file wx-rates.csv, source line and hash | same | PASS |
+| Remove a line, reload | 3 lines to 2 lines, subtotal to 19.00; after reload 2 lines, first at y 434 (no lower than before) | 2 lines, y 422 | PASS |
+
+Differences: with three lines the subtotals sit at y 1186 (desktop) and y 1174 (tablet), so they are first in the tab in order but 0 px visible on the first screen; the "Reviewed rate applied" notice and the save line stay above the first line after each save (the first line is 100 px lower than after a reload, 536 against 434 on desktop). The tablet capture shows the third line cut at the bottom edge of the window (es-3-three-lines-tablet.png), which is just scrolling. Browser errors: none on any of the three walks.
+
+Captures (opened): screens/es-3-three-lines-desktop.png, es-3-three-lines-tablet.png.
+
+### 4. Anything cut off, lost or confusing
+
+- Nothing cut off or overlapping on either size in the screens I opened; no page-wide horizontal overflow was seen.
+- Lost or moved: the printed-ratio card (now deep under Calibration; see Takeoff note 1); the Design header buttons (Load demonstration, Backup, Restore) and tool buttons while their bars are collapsed; the Estimate Go to row and subtotals are no longer near the top once there are lines. All can be reached.
+- The lineage warning is not lost: it is the same alert with Review drawing register, but that button opens Project overview, not a register (Takeoff note 3).
+- Not verified: second-project behaviour of the collapse state, the Run tool when the scale is unset, the tablet Run draw, and any width other than the two.
+
+## Re-walk 27: electrical single-line diagram and circuit rename (N-01), independent check of 3941be4c (existing dev server on port 8080, evidence only)
+
+Desktop 1280x800 and tablet 834x1112, fresh Chrome profile, real clicks, typing, uploads, a download and a reload. My own data, none of Codex's fixtures. Read first: proof/growth/2026-10-25-n-diagram/steps/N-01.md and the diagram and rename source. Where it lives: Estimate > Costs & pricing > Industry worksheets > electrical. The diagram appears under the result after Calculate electrical draft. Important: it is built from the "Circuit identity" list (Listed circuit rows), not from the load schedule. Nothing appears until at least one circuit is listed there.
+
+My data: boards MB-1 (8 ways) and SB-2 (6 ways); listed circuits KIT-1 (MB-1, "Kitchen power"), LGT-2 (MB-1), PMP-3 (SB-2) and SPR-4 (SB-2, no way, no load); loads and ways by CSV (KIT-1 6 kW way 1 L1, LGT-2 1.5 kW way 2 L2, PMP-3 3.2 kW SB-2 way 1 L3, X-9 0.8 kW SB-2 way 5 L1); a typed second way for LGT-2 (MB-1 way 3, L2); one drawing DWG-1 with a typed mention of KIT-1.
+
+| Check | Desktop | Tablet | Measured |
+|---|---|---|---|
+| 1. Diagram matches what I entered | PARTIAL | PARTIAL | 5 rows (KIT-1 1, LGT-2 2 because it has two ways, PMP-3 1, SPR-4 1), 25 nodes (5 each of source, board, way, circuit, load), 20 arrows, svg 1100 x 514 (34 + 5 x 96 = 514). Each listed circuit id is there; each row labelled with its id: "Way 1 on MB-1 - KIT-1", "6 kW on MB-1 - KIT-1", "Way 2 on MB-1 - LGT-2", "Way 3 on MB-1 - LGT-2", "3.2 kW on SB-2 - PMP-3". SPR-4 reads "Way not assigned" and "Load not supplied", nothing invented. Load kW on the diagram match the load schedule for the listed circuits (6, 1.5, 3.2). BUT: (a) X-9 (0.8 kW, SB-2 way 5, in my load schedule and way list) is not on the diagram and nothing says so, because it is not in the Listed circuit list; (b) each board is repeated once per circuit row, not shown once (MB-1 three times, SB-2 twice), and a board with no listed circuit would not appear at all; (c) LGT-2 with two ways shows its 1.5 kW load on both rows, so adding the kW labels gives 12.2 kW where the load schedule says 10.7 kW for those circuits (6 + 1.5 + 3.2) - a reader summing the diagram double counts; (d) only the first load of a circuit is shown. |
+| Own numbers against the load schedule | PASS | PASS | Load schedule: MB-1 KIT-1 and LGT-2 7.5 kW (6 + 1.5), SB-2 PMP-3 and X-9 4.0 kW (3.2 + 0.8), total 11.5. The board count on the diagram, 8 ways and 6 ways, matches the boards I imported. |
+| 2a. Rename KIT-1 to OVEN-7 (typed in the Listed circuit box, leave the box) | PASS | PASS | Diagram: all five KIT-1 nodes now read OVEN-7, no KIT-1 label left, 25 nodes. Board way table: way MB-1/1 now OVEN-7. Load schedule: board MB-1 circuits "OVEN-7, LGT-2". The typed mention of KIT-1 on DWG-1 became OVEN-7. Total still 11.5. |
+| 2b. Rename to an id that already exists (LGT-2 to PMP-3) | FAIL | FAIL | Not refused: no message and the form changed. LGT-2's load and both of its ways were rewritten to PMP-3. Result: "Circuit PMP-3 is listed more than once. Only the first entry is used." and the load schedule total fell from 11.5 to 8.3 kW (PMP-3 on SB-2, 3.2 kW, is dropped as the duplicate; SB-2 now shows only X-9). The diagram grew to 8 rows / 40 nodes with a "Way 3 on MB-1 - PMP-3; registry board SB-2" row. Nothing says that 3.2 kW left the schedule. |
+| 2c. Rename to an empty id | FAIL | FAIL | Not refused: the registry row, the load LGT-2 and both LGT-2 ways all became blank. Calculate then shows one error and no results or diagram at all: "Circuit 2 id: enter the identifier." in one run and "Load 2 circuit: enter the identifier." in another with the same steps. Typing LGT-2 back into the registry row does not restore the load and way ids; they stay blank and must be retyped by hand. |
+| 3. Stale mention in an imported CSV | PASS | PASS | Imported mention DWG-1, KIT-1, MB-1 from dwg-mentions.csv. After the rename to OVEN-7 the check says: "DWG-1 mentions circuit KIT-1, which is not in the circuit list. Source: Imported from dwg-mentions.csv, line 2." The old id also stays in the imported mention row, as the page says it will. |
+| 4. SVG export | PASS | PASS | Button "Export diagram SVG" downloads electrical-single-line.svg (13,841 bytes, 25 node groups, title "Electrical single-line view from entered records", description "This is a draft view..."). Opened as a file in a new tab it is the same diagram at 1100 x 514, legible, nothing cut at the default ids. Source reference text is shortened with "..." in the file itself ("8 ways; Imported from pas...", "L1; Imported from my-load..."); the full text is only in a hover title. |
+| 5. Reload | PASS | PASS | After the rename and reload: every form value identical (checked as one string), 4 listed circuits, same ids, 25 nodes, same SVG size. |
+| 6. Layout | PARTIAL | PARTIAL | No page-wide overflow (1280 and 834). The diagram sits in a keyboard-focusable scroller (role region, tabindex 0): 494 px wide on desktop, 724 px on tablet, content 1100 px. Shift + mouse wheel scrolls it sideways (500 px desktop, 376 px tablet). At tablet width the Circuit column is cut at the edge and the Load column is out of view until you scroll; unlike the tables nearby, the diagram has no "Scroll sideways" note. The Export button is not cut off. |
+| Text cut inside the diagram | FAIL for long ids | FAIL for long ids | With ids up to 5 characters, no text exceeds its box. A 37-character circuit id (KITCHEN-RANGE-OVEN-CIRCUIT-LONG-ID-01) makes all five of its labels run past their boxes (label widths 304 to 377 px in boxes of 155 to 220 px) and over the next box; the screen capture shows "Source - KITCHEN-RANGE-OVEN-CIR" running into the board node. |
+| 7. Wording | PASS | PASS | Banner "Draft - not electrical engineering sign-off"; the section says "This is a draft view of supplied records; it does not read or verify a drawing." No compliance, safety, passed or approved claim anywhere in the worksheet text. |
+
+What would confuse an electrician:
+1. The "Source - KIT-1" box is the text you typed as the source reference of the listed circuit ("my register line 1"), not a supply or incomer. Read as a single-line diagram it looks like the supply.
+2. "Board MB-1 - KIT-1" repeats the board once per circuit, so the picture shows MB-1 three times with no link between them.
+3. The way box shows phase and source text ("L1; Imported from my-load...") but not the device, rating or revision that the way table next to it holds.
+4. The identity checks next to the diagram list "does not appear on any drawing / any schedule" for most circuits when only a few mentions were entered; that is correct for my data but long.
+
+What the diagram cannot do that an electrician would expect (plainly):
+- It is a list of circuit chains, not a single-line diagram in the usual sense: there is no incoming supply, no main switchboard feeding sub-boards, no busbar, no board hierarchy; boards are not connected to each other.
+- No protective device, rating, cable type or size, phase colours or symbols on the picture; the device, rating and revision are only in the way table.
+- It draws only circuits that are in the Listed circuit list. A circuit that is only in the load schedule or way list (my X-9, 0.8 kW) is missing from the diagram with no warning, and so is a board with no listed circuit.
+- A circuit with two ways is drawn as two full rows and its load shows twice.
+- A 3-phase circuit is not drawn across three phases (I did not test this case).
+- Only the first load of a circuit is shown; no diversity or demand.
+- It cannot be edited or laid out by hand, only regenerated; SVG export only (no PDF, PNG or print layout); 300 circuit-way rows at most.
+- It does not read a drawing; every box comes from typed or CSV rows.
+- Rename is safe only for a fresh id: a duplicate or empty id is accepted and changes other schedules (see 2b and 2c).
+
+What I could not verify: a 3-phase circuit on the diagram; a very large board set (the 300-row limit); the rename when the old id is also used in containment routes, protection or test records (the code changes those; I did not enter any); how it looks at widths other than the two; any qualified electrical review.
+
+Captures (opened): screens/dia-1-diagram-tablet.png, dia-2-exported-svg-desktop.png, dia-4-rename-to-existing-tablet.png, dia-6-long-id-desktop.png.

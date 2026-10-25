@@ -1,0 +1,297 @@
+{
+  "schema": "xray.electrical.n01-single-line/v1",
+  "mode": "green",
+  "baseUrl": "http://127.0.0.1:8101/",
+  "startedAt": "2026-10-25T10:46:25.314Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "branch": "feature/electrical-diagram",
+    "commit": "53c11e22c717fa9555e4b260cadaf4a59f139cda",
+    "baselineCommit": null,
+    "workingTree": ""
+  },
+  "input": "Synthetic DB-1, one circuit, one typed drawing mention, one imported schedule mention, one load and one way. No customer or standards data.",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "typed-and-imported-mentions-entered",
+          "pass": true,
+          "importedSource": "Imported from synthetic-stale.csv, line 2"
+        },
+        {
+          "id": "synthetic-board-way-and-load-entered",
+          "pass": true,
+          "board": "DB-1",
+          "way": 3,
+          "connectedKw": 1.25
+        },
+        {
+          "id": "initial-svg-has-sourced-nodes",
+          "pass": true,
+          "nodeKinds": [
+            "source",
+            "board",
+            "way",
+            "circuit",
+            "load"
+          ],
+          "circuitId": "C1"
+        },
+        {
+          "id": "svg-download-works",
+          "pass": true,
+          "filename": "electrical-single-line.svg",
+          "source": "synthetic circuit, board, way and load records"
+        },
+        {
+          "id": "rename-propagates-and-stale-import-is-reported",
+          "pass": true,
+          "registry": "C9",
+          "typedDrawing": "C9",
+          "boardWay": "C9",
+          "loadSchedule": "C9",
+          "staleCsvSource": "Imported from synthetic-stale.csv, line 2"
+        },
+        {
+          "id": "rename-and-import-source-survive-reload",
+          "pass": true,
+          "circuitId": "C9",
+          "diagramScroll": {
+            "clientWidth": 494,
+            "scrollWidth": 1100,
+            "documentWidth": 1280,
+            "viewportWidth": 1280
+          }
+        },
+        {
+          "id": "load-node-reachable-by-horizontal-scroll",
+          "pass": true,
+          "scrollLeft": 606,
+          "loadNodeVisible": true
+        },
+        {
+          "id": "renamed-svg-download-uses-current-id",
+          "pass": true,
+          "filename": "electrical-single-line.svg",
+          "circuitId": "C9"
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-green/desktop-1280x800/renamed-diagram-left-after-reload.png",
+          "label": "The reloaded C9 source, registry board and way nodes appear in the scrollable diagram",
+          "bytes": 138599,
+          "sha256": "9c795b97ec158e9f20f262bd1c5a9ea43756ce94c8feb479e2dcb9e607e33374",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-green/desktop-1280x800/renamed-diagram-right-after-reload.png",
+          "label": "Horizontal scrolling reveals the C9 circuit and connected-load nodes",
+          "bytes": 137762,
+          "sha256": "ac92c9fe212678a215abdf1170c2544b8c7a2407b7ad1e11170271bd42fdc1ec",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "runs-green/desktop-1280x800/stale-import-after-reload.png",
+          "label": "The imported schedule mention retains its source line and is reported unknown after rename",
+          "bytes": 130239,
+          "sha256": "d8b1d8a48109f58f266e5ea1b03f066f225ef5b9297d9d5d549a7a61c2769f14",
+          "width": 1280,
+          "height": 800
+        }
+      ],
+      "downloads": [
+        {
+          "file": "runs-green/desktop-1280x800/electrical-single-line-initial.svg",
+          "filename": "electrical-single-line.svg",
+          "bytes": 3587,
+          "sha256": "193f16a50db4c061c500317e571dc4808374d8aaa6bfe150544902dc3355465d",
+          "contentType": "image/svg+xml"
+        },
+        {
+          "file": "runs-green/desktop-1280x800/electrical-single-line-renamed.svg",
+          "filename": "electrical-single-line.svg",
+          "bytes": 3587,
+          "sha256": "a7e600791feb044bca9a6a2ad2e338598380377bf5ee7dfa0792be01ec1c8d47",
+          "contentType": "image/svg+xml"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "typed-and-imported-mentions-entered",
+          "pass": true,
+          "importedSource": "Imported from synthetic-stale.csv, line 2"
+        },
+        {
+          "id": "synthetic-board-way-and-load-entered",
+          "pass": true,
+          "board": "DB-1",
+          "way": 3,
+          "connectedKw": 1.25
+        },
+        {
+          "id": "initial-svg-has-sourced-nodes",
+          "pass": true,
+          "nodeKinds": [
+            "source",
+            "board",
+            "way",
+            "circuit",
+            "load"
+          ],
+          "circuitId": "C1"
+        },
+        {
+          "id": "svg-download-works",
+          "pass": true,
+          "filename": "electrical-single-line.svg",
+          "source": "synthetic circuit, board, way and load records"
+        },
+        {
+          "id": "rename-propagates-and-stale-import-is-reported",
+          "pass": true,
+          "registry": "C9",
+          "typedDrawing": "C9",
+          "boardWay": "C9",
+          "loadSchedule": "C9",
+          "staleCsvSource": "Imported from synthetic-stale.csv, line 2"
+        },
+        {
+          "id": "rename-and-import-source-survive-reload",
+          "pass": true,
+          "circuitId": "C9",
+          "diagramScroll": {
+            "clientWidth": 724,
+            "scrollWidth": 1100,
+            "documentWidth": 834,
+            "viewportWidth": 834
+          }
+        },
+        {
+          "id": "load-node-reachable-by-horizontal-scroll",
+          "pass": true,
+          "scrollLeft": 376,
+          "loadNodeVisible": true
+        },
+        {
+          "id": "renamed-svg-download-uses-current-id",
+          "pass": true,
+          "filename": "electrical-single-line.svg",
+          "circuitId": "C9"
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-green/tablet-834x1112/renamed-diagram-left-after-reload.png",
+          "label": "The reloaded C9 source, registry board and way nodes appear in the scrollable diagram",
+          "bytes": 114126,
+          "sha256": "5fd09083ca28fae459930ec129787b97ea49ceea0b7205874c644937af5c3b9a",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-green/tablet-834x1112/renamed-diagram-right-after-reload.png",
+          "label": "Horizontal scrolling reveals the C9 circuit and connected-load nodes",
+          "bytes": 114149,
+          "sha256": "b7b35ab3c770e5299a97ba8d1d812a048e8046f57f3a9a0ccc41aee396e0345d",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "runs-green/tablet-834x1112/stale-import-after-reload.png",
+          "label": "The imported schedule mention retains its source line and is reported unknown after rename",
+          "bytes": 111501,
+          "sha256": "e27c25469d31ca4aaaa9b40c84899cf87e27a541b4ebda5781ca555a22eebc33",
+          "width": 834,
+          "height": 1112
+        }
+      ],
+      "downloads": [
+        {
+          "file": "runs-green/tablet-834x1112/electrical-single-line-initial.svg",
+          "filename": "electrical-single-line.svg",
+          "bytes": 3587,
+          "sha256": "193f16a50db4c061c500317e571dc4808374d8aaa6bfe150544902dc3355465d",
+          "contentType": "image/svg+xml"
+        },
+        {
+          "file": "runs-green/tablet-834x1112/electrical-single-line-renamed.svg",
+          "filename": "electrical-single-line.svg",
+          "bytes": 3587,
+          "sha256": "a7e600791feb044bca9a6a2ad2e338598380377bf5ee7dfa0792be01ec1c8d47",
+          "contentType": "image/svg+xml"
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "httpErrors": [],
+  "finishedAt": "2026-10-25T10:46:39.505Z",
+  "result": "PASS",
+  "screenshots": [
+    {
+      "file": "runs-green/desktop-1280x800/renamed-diagram-left-after-reload.png",
+      "label": "The reloaded C9 source, registry board and way nodes appear in the scrollable diagram",
+      "bytes": 138599,
+      "sha256": "9c795b97ec158e9f20f262bd1c5a9ea43756ce94c8feb479e2dcb9e607e33374",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "file": "runs-green/desktop-1280x800/renamed-diagram-right-after-reload.png",
+      "label": "Horizontal scrolling reveals the C9 circuit and connected-load nodes",
+      "bytes": 137762,
+      "sha256": "ac92c9fe212678a215abdf1170c2544b8c7a2407b7ad1e11170271bd42fdc1ec",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "file": "runs-green/desktop-1280x800/stale-import-after-reload.png",
+      "label": "The imported schedule mention retains its source line and is reported unknown after rename",
+      "bytes": 130239,
+      "sha256": "d8b1d8a48109f58f266e5ea1b03f066f225ef5b9297d9d5d549a7a61c2769f14",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "file": "runs-green/tablet-834x1112/renamed-diagram-left-after-reload.png",
+      "label": "The reloaded C9 source, registry board and way nodes appear in the scrollable diagram",
+      "bytes": 114126,
+      "sha256": "5fd09083ca28fae459930ec129787b97ea49ceea0b7205874c644937af5c3b9a",
+      "width": 834,
+      "height": 1112
+    },
+    {
+      "file": "runs-green/tablet-834x1112/renamed-diagram-right-after-reload.png",
+      "label": "Horizontal scrolling reveals the C9 circuit and connected-load nodes",
+      "bytes": 114149,
+      "sha256": "b7b35ab3c770e5299a97ba8d1d812a048e8046f57f3a9a0ccc41aee396e0345d",
+      "width": 834,
+      "height": 1112
+    },
+    {
+      "file": "runs-green/tablet-834x1112/stale-import-after-reload.png",
+      "label": "The imported schedule mention retains its source line and is reported unknown after rename",
+      "bytes": 111501,
+      "sha256": "e27c25469d31ca4aaaa9b40c84899cf87e27a541b4ebda5781ca555a22eebc33",
+      "width": 834,
+      "height": 1112
+    }
+  ]
+}

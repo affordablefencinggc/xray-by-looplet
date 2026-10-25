@@ -111,6 +111,7 @@ test("each circuit-to-board join issue reads as one plain sentence", () => {
 test("each circuit identity issue reads as one plain sentence", () => {
   assert.equal(electricalIssueSentence({ kind: "duplicate-reference", documentId: "E-01", circuitId: "C1" }), "E-01 mentions circuit C1 more than once. Only the first mention is used.");
   assert.equal(electricalIssueSentence({ kind: "unknown-circuit", documentId: "E-01", circuitId: "C9" }), "E-01 mentions circuit C9, which is not in the circuit list.");
+  assert.equal(electricalIssueSentence({ kind: "unknown-circuit", documentId: "E-01", circuitId: "C9", sourceReference: "Imported from stale.csv, line 8" }), "E-01 mentions circuit C9, which is not in the circuit list. Source: Imported from stale.csv, line 8.");
   assert.equal(electricalIssueSentence({ kind: "board-mismatch", documentId: "S-01", circuitId: "C1", registryBoardId: "DB-1", documentBoardId: "DB-2" }), "S-01 puts circuit C1 on board DB-2, but the circuit list puts it on board DB-1.");
   assert.equal(electricalIssueSentence({ kind: "not-on-any-drawing", circuitId: "C2" }), "Circuit C2 does not appear on any drawing.");
   assert.equal(electricalIssueSentence({ kind: "not-on-any-schedule", circuitId: "C2" }), "Circuit C2 does not appear on any schedule.");

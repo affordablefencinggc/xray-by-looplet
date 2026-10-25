@@ -1,0 +1,21 @@
+Topic 2 wave 2 post-integration gates
+Host: DANIELS
+Code and gate tip: bb744d4551b1b10baabaf13a80ee0c566b499f16
+Integrated branch tip: 256911fd3d1280e88f1a4022477c0b7f8c25ce9f
+
+Results:
+- node scripts/build-countdown.mjs: exit 0. 55 of 375 rows verified; 320 remain; 107 partial.
+- node planning/professional-coverage/generate.mjs: exit 0. 28 categories, 375 requirements, 68 profiles, 33 sources, 77 workflow topics, 54 audit findings, 5 strengths, 59 notes and 110 audit references.
+- npx tsc --noEmit: exit 0, no diagnostics.
+- node scripts/run-src-tests.mjs: exit 0. Captured in source-tests.stdout.log and source-tests.stderr.log; 12 batches, 4132 tests, 4131 passed, 0 failed, 1 skipped. The skipped case is the real Python bridge test.
+- node --test planning/professional-coverage/assessment.test.mjs planning/professional-coverage/audit-crosswalk.test.mjs planning/professional-coverage/audit-reference-lock.test.mjs planning/professional-coverage/evidence-paths.test.mjs planning/industry-work/coordination.test.mjs: exit 0; 34 passed, 0 failed.
+- node scripts/proof-expiry.mjs: exit 0; 13 verified rows current, 42 partial proofs fresh, 0 stale, 0 expired, 0 unpinned.
+- node scripts/with-app-env.mjs vite build: exit 0 on DANIELS. A Windows Job Object hard cap of 20 percent (rate 2000) was read back before resume. The build process tree had 0 active children at exit. Full record: web-build-cap.json; stdout and stderr: web-build.stdout.log and web-build.stderr.log.
+
+Non-failing build diagnostics: Node DEP0190 deprecation warning, a GLTFLoader mixed static/dynamic import notice, and chunk-size warnings over 500 kB. No deployment or native build was run.
+
+N-01 H1 browser proof is pinned to source commit 53c11e22c717fa9555e4b260cadaf4a59f139cda. After integration, N-01 code paths were unchanged; proof-expiry reported its partial proof fresh. The committed H2 verifier and all captured artifact hashes pass.
+
+Additional post-integration records: proof-expiry-run.json and proof-expiry.stdout.log capture the passing replay; n01-code-diff.log records that the N-01 source paths did not change between the H1 source commit and the merged gate tip.
+
+After documentation checkpoint d70c6923b9d4b9021957ab42c09e2643549f9e54, node scripts/proof-expiry.mjs and the N-01 H2 verifier were replayed. Both exited 0; proof expiry still reports 13 verified current and 42 partial proofs fresh, with no stale, expired or unpinned rows. Captured output: proof-expiry-final.stdout.log, proof-expiry-final.stderr.log and proof-expiry-final.json.
