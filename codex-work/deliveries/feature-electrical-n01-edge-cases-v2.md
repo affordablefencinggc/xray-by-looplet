@@ -50,7 +50,7 @@ Current regression-test follow-up:
 - Focused electrical suite: 9/9 passed. Baseline regression test: expected exit code 1, with the old mutation visible.
 - Full source suite: 203/203 passed. TypeScript check: exit code 0.
 - Planning coverage suite: 40/40 passed. Generator output: 28 categories, 375 requirements, 68 profiles, workflow revision `99950e12748040cf`.
-- Proof expiry on the final branch tip: 14 verified rows current, 0 expired and 0 unpinned; 44 partial proofs fresh, 0 stale.
+- Proof expiry on source/proof tip `ded95befdd892efcd649090b7ff6ebeebd561281`: 14 verified rows current, 0 expired and 0 unpinned; 44 partial proofs fresh, 0 stale. Later commits change only this delivery note.
 - Commit-pinned N-01 verifier: 13/13 checks passed. It verifies the review/H0/H1 order, baseline snapshot, red/green test logs, both browser viewports, screenshot hashes, partial unchecked state, and proof expiry.
 - Fresh browser JSON records 5/5 checks at each viewport, four screenshots per viewport, and empty browser-error and HTTP-error arrays. The older baseline browser proof at `c008d8a388f1f5184e811a1ba4db4167defe57b2` reproduces blank and duplicate destination rename defects at both viewports.
 - Previous DANS1 web-only run `202610251342` passed dependency install, typecheck, 150/150 focused tests and production web build. That runtime source is unchanged by this test-only follow-up. No deployment, native packaging, installation or hardware testing was done.
