@@ -1,7 +1,7 @@
 {
   "schema": "xray.c12.free-dimensions/v1",
   "baseUrl": "http://127.0.0.1:8081/",
-  "startedAt": "2026-10-24T10:58:25.241Z",
+  "startedAt": "2026-10-25T09:36:39.233Z",
   "host": "Daniels",
   "node": "v24.19.0",
   "fixtures": {},
@@ -31,8 +31,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 150603,
-      "sha256": "b8ccffa5ce2f4636d87425df02cd4eb4099d9b4551837806965211b05db9fa25"
+      "bytes": 149205,
+      "sha256": "63e38d3492d6fc751742a6494ca0c33eaaa3867163731a5a91d3c40f6745978e"
     },
     {
       "kind": "after the offset change and a reload the dimension is still there and still reads 4243 mm",
@@ -41,35 +41,35 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 152117,
-      "sha256": "a02dd73c5128bb09288991fa3f15454837890a6bab768d0f9b43921a334f3ea6"
+      "bytes": 150543,
+      "sha256": "642ec6587c154c1333adea9bf95b5ebecb96d9312b12d0eb0f7eefb084caf4ef"
     },
     {
-      "kind": "a diagonal free dimension drawn between two picked points, reading 4243 mm",
+      "kind": "a diagonal free dimension drawn between two picked points, reading 3803 mm",
       "file": "runs/tablet-834x1112/01-free-dimension-drawn.png",
       "viewport": {
         "width": 834,
         "height": 1112
       },
-      "bytes": 130056,
-      "sha256": "45029224cdec7a2c80e976955f64a0bd9a674f482025aaca4c395eda7e6116c3"
+      "bytes": 133988,
+      "sha256": "d26f69cfb20b4b59c4ebaff3feef10bc5e2f7c07d13313254547cad311097750"
     },
     {
-      "kind": "after the offset change and a reload the dimension is still there and still reads 4243 mm",
+      "kind": "after the offset change and a reload the dimension is still there and still reads 3803 mm",
       "file": "runs/tablet-834x1112/02-after-reload-offset-changed.png",
       "viewport": {
         "width": 834,
         "height": 1112
       },
-      "bytes": 133570,
-      "sha256": "9e22ee205f821485ccf465eb1507499ac7f20a9b1c0be4a0b1acb7969b235210"
+      "bytes": 137861,
+      "sha256": "227bb43c87fb0ab5afc18ac07510f39b9d074b1320ba4e9096c65f12c8025c53"
     }
   ],
   "browserErrors": [],
   "result": "PASS",
   "source": {
-    "commit": "3796e06b540756236868b43bfa0f3926973a671b",
-    "subject": "Merge feature/fix-c14-undo-exact-entry: undo and redo work from the empty Exact entry field (Chrome-walk C-14)",
+    "commit": "c2a9d88a4b4b226636303b9b4b2d27ac80e24279",
+    "subject": "proof(design): first-screen numbers before and after, real-pointer journey, red run, regression list # checkpoint: design-first-screen-proof",
     "changes": ""
   },
   "checks": [
@@ -85,12 +85,12 @@
     {
       "viewport": "tablet-834x1112",
       "found": {
-        "drawn": "diagonal, 4243 mm, drawn text equals the distance between the stored points",
+        "drawn": "diagonal, 3803 mm, drawn text equals the distance between the stored points",
         "edited": "offset 650 -> 1200; points and reading unchanged",
         "reload": "still drawn with the same reading",
         "delete and hosted": "free dimension deleted alone; wall-hosted dimension unaffected"
       }
     }
   ],
-  "finishedAt": "2026-10-24T10:59:13.448Z"
+  "finishedAt": "2026-10-25T09:37:29.353Z"
 }

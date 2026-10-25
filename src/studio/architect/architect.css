@@ -1261,3 +1261,10 @@
 .is-row-decreased {
   background: #fefbfb;
 }
+
+/* Design first screen: the sketch header is one line (title, counts, then the buttons) and sits in a collapsible row, so the plan and the 3D model start higher. */
+.architect-header { padding: 8px 14px; }
+.architect-header > div:first-child { display: flex; flex: 1 1 320px; flex-wrap: wrap; align-items: baseline; column-gap: 14px; row-gap: 0; min-width: 0; }
+.architect-header h1 { margin: 0; font-size: 20px; line-height: 1.25; }
+.architect-header p { margin: 0; }
+@media (min-width: 701px) { .architect-header .arch-button-row { flex: 0 0 auto; flex-wrap: nowrap; align-items: center; } }
