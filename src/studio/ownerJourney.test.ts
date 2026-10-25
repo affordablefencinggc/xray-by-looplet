@@ -1,13 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { LAST_PANE_KEY, RESTORABLE_PANES, isRestorablePane, readLastPane, writeLastPane } from "./lastPane.ts";
+import { LAST_PANE_KEY, RESTORABLE_PANES, clearLastPanes, isRestorablePane, readLastPane, writeLastPane } from "./lastPane.ts";
 import { NEXT_STEPS, NEXT_STEPS_HIDDEN_KEY, readNextStepsHidden, writeNextStepsHidden } from "./nextSteps.ts";
 import { DEFAULT_PROJECT_NAME, projectNameLabel, saveStateOf } from "./projectIdentity.ts";
 import { GETTING_STARTED_STEPS } from "./gettingStartedSteps.ts";
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8");
-const fakeStorage = (initial: Record<string, string> = {}) => { const map = new Map(Object.entries(initial)); return { map, getItem: (k: string) => map.get(k) ?? null, setItem: (k: string, v: string) => { map.set(k, v); }, removeItem: (k: string) => { map.delete(k); } }; };
+const fakeStorage = (initial: Record<string, string> = {}) => { const map = new Map(Object.entries(initial)); return { map, getItem: (k: string) => map.get(k) ?? null, setItem: (k: string, v: string) => { map.set(k, v); }, removeItem: (k: string) => { map.delete(k); }, key: (i: number) => [...map.keys()][i] ?? null, get length() { return map.size; } }; };
 
 test("the last screen is remembered per project and only a real screen is accepted back", () => {
   const storage = fakeStorage();
@@ -32,12 +32,24 @@ test("every remembered screen name is a real screen of the store", () => {
   assert.deepEqual([...RESTORABLE_PANES].sort(), names, "the list the app restores from is the store's own list of screens");
 });
 
-test("the Studio restores the last screen once after loading, and remembers every change after that", () => {
+test("the app opens on an explicit link, else the screen the person was last on, else their role preset, else Drawings; every later change of screen is remembered", () => {
   const studio = read("./Studio.tsx");
-  assert.match(studio, /readLastPane\(window\.localStorage, s\.job\.id\)/);
-  assert.match(studio, /if \(last && last !== useStudio\.getState\(\)\.pane\) s\.setPane\(last\);/);
+  const boot = studio.slice(studio.indexOf("void s.hydratePersistence().then("), studio.indexOf("// Global keyboard shortcuts"));
+  assert.ok(boot.indexOf('pane === "model"') < boot.indexOf("readLastPane(") && boot.indexOf("readLastPane(") < boot.indexOf("loadRolePreset()"), "link, then last screen, then preset");
+  assert.match(boot, /readLastPane\(window\.localStorage, useStudio\.getState\(\)\.job\.id\)/);
+  assert.match(boot, /if \(last\) \{ if \(last !== useStudio\.getState\(\)\.pane\) s\.setPane\(last\); \}/);
   assert.match(studio, /writeLastPane\(window\.localStorage, s\.job\.id, s\.pane\);/);
-  assert.match(studio, /if \(s\.hydrationStatus !== "ready"\) return;/, "nothing is restored or written before the project has loaded");
+  assert.match(studio, /if \(!paneOpened\.current\) \{ paneOpened\.current = true; return; \}/, "the first run after loading writes nothing, so the remembered screen is not overwritten by the default one");
+  assert.match(studio, /if \(s\.hydrationStatus !== "ready"\) return;/, "nothing is remembered before the project has loaded");
+  assert.match(read("./SettingsRail.tsx"), /saveRolePreset\(preset\.id\); clearLastPanes\(localStorage\);/, "choosing a role preset makes it decide where the app opens next");
+});
+
+test("clearing the remembered screens removes every project's and nothing else", () => {
+  const storage = fakeStorage({ [LAST_PANE_KEY + "a"]: "cost", [LAST_PANE_KEY + "b"]: "model", "xray:other": "keep" });
+  clearLastPanes(storage);
+  assert.deepEqual([...storage.map.keys()], ["xray:other"]);
+  assert.doesNotThrow(() => clearLastPanes(undefined));
+  assert.doesNotThrow(() => clearLastPanes({ getItem: () => null, setItem: () => undefined, removeItem: () => { throw Error("blocked"); }, key: () => "xray:last-pane:v1:a", length: 1 }));
 });
 
 test("after the drawing is in, three next steps are offered, each one a real screen, and they can be hidden", () => {

@@ -132,15 +132,11 @@ function StudioContent() {
   const [projectMenuOpen, setProjectMenuOpen] = useState(false);
   const [renameOnOpen, setRenameOnOpen] = useState(false);
   // The screen the person was on is remembered per project, so reopening the app lands there and not on Drawings.
-  const paneRestored = useRef(false);
+  // The first run after loading only lets the opening screen be chosen (below); every later change of screen is remembered.
+  const paneOpened = useRef(false);
   useEffect(() => {
     if (s.hydrationStatus !== "ready") return;
-    if (!paneRestored.current) {
-      paneRestored.current = true;
-      const last = readLastPane(window.localStorage, s.job.id);
-      if (last && last !== useStudio.getState().pane) s.setPane(last);
-      return;
-    }
+    if (!paneOpened.current) { paneOpened.current = true; return; }
     writeLastPane(window.localStorage, s.job.id, s.pane);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [s.hydrationStatus, s.pane, s.job.id]);
@@ -186,8 +182,12 @@ function StudioContent() {
     void s.hydratePersistence().then(() => {
       const pane = new URLSearchParams(window.location.search).get("pane");
       if (pane === "model") s.setPane("model");
-      // A role preset only chooses where the app opens, and an explicit link always wins.
-      else if (!pane) { const preset = loadRolePreset(); if (preset !== "everyone") s.setPane(landingPane(preset)); }
+      // Where the app opens: an explicit link first, then the screen the person was last on in this project, then their role preset, then Drawings.
+      else if (!pane) {
+        const last = readLastPane(window.localStorage, useStudio.getState().job.id);
+        if (last) { if (last !== useStudio.getState().pane) s.setPane(last); }
+        else { const preset = loadRolePreset(); if (preset !== "everyone") s.setPane(landingPane(preset)); }
+      }
     });
   }, [s.hydratePersistence, s.setPane]);
 

@@ -19,6 +19,16 @@ export function readLastPane(storage: StorageLike | undefined, projectId: string
   } catch { return null; }
 }
 
+/** Forgets the remembered screen of every project, so a role preset the person has just chosen decides where the app opens next. */
+export function clearLastPanes(storage: (StorageLike & { removeItem(key: string): void; key(index: number): string | null; readonly length: number }) | undefined): void {
+  try {
+    if (!storage) return;
+    const keys: string[] = [];
+    for (let i = 0; i < storage.length; i++) { const key = storage.key(i); if (key?.startsWith(LAST_PANE_KEY)) keys.push(key); }
+    for (const key of keys) storage.removeItem(key);
+  } catch { /* a storage that cannot be read or written leaves the remembered screen where it is */ }
+}
+
 /** False when the screen could not be remembered (blocked or full storage); the app carries on either way. */
 export function writeLastPane(storage: StorageLike | undefined, projectId: string, pane: string): boolean {
   try {
