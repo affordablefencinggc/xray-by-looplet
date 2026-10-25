@@ -22,7 +22,7 @@ import { bomStorageKey, loadBomState, saveBomState } from "../bomPersistence.ts"
 import { createBomState, serializeBomState } from "../bomState.ts";
 import { beginMigrationAudit, migrationAuditKey } from "./migrationAudit.ts";
 import { PROJECT_REGISTRY_KEY, readRegistryStrict, serializeRegistry, emptyRegistry } from "../projectRegistry.ts";
-import { MODEL_VIEW_RECORD_KEY, invalidateModelViews, publishModelView, readStoredModelView, recordModelView, writeStoredModelView } from "../modelViewSnapshot.ts";
+import { modelViewRecordKey, invalidateModelViews, publishModelView, readStoredModelView, recordModelView, writeStoredModelView } from "../modelViewSnapshot.ts";
 
 /**
  * Q-12: a standing adversarial suite over every store that holds a person's work. Each store is described once, by an adapter, and
@@ -312,7 +312,7 @@ const prefAdapters: PrefAdapter[] = [
         camera: { projection: "perspective", position: [10, 20, 30], target: [0, 1, 2], up: [0, 1, 0], zoom: 1, near: 0.05, far: 400, projectionMatrix: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1] } });
       return recordModelView(id, "plan-a", SHA, "Check the corner");
     };
-    return { name: "recorded model view", key: MODEL_VIEW_RECORD_KEY + ID, valid: () => JSON.stringify(record(ID)), otherProject: () => JSON.stringify(record(OTHER)),
+    return { name: "recorded model view", key: modelViewRecordKey(ID, "plan-a", "a".repeat(64)), valid: () => JSON.stringify(record(ID)), otherProject: () => JSON.stringify(record(OTHER)),
       view: storage => readStoredModelView(storage, ID, "plan-a", SHA), defaults: () => null,
       save: storage => writeStoredModelView(storage, record(ID)) } satisfies PrefAdapter;
   })(),

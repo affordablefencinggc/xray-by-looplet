@@ -61,7 +61,7 @@ import { SourceAreaEditor } from "./SourceAreaEditor";
 import { measureSourceArea, measureSourcePerimeter } from "./sourceAreaMeasurement";
 import { listTakeoffMeasurements } from "./takeoffItems.ts";
 import { MarkupQuantity, markupQuantityMeasurements } from "./MarkupQuantity.tsx";
-import { invalidateModelViews } from "./modelViewSnapshot";
+import { invalidateModelViews, markModelShown } from "./modelViewSnapshot";
 import { SourceBuildingViewer } from "./SourceBuildingViewer";
 import { SourceModelViewer } from "./SourceModelViewer";
 import { useCadViewFor } from "./useCadView";
@@ -1239,6 +1239,8 @@ function ModelPane() {
   useReportBusy("source-model", cad.status === "loading");
   const [chosenMode, setMode] = useState<"source" | "building" | null>(null);
   const mode = defaultModelPaneMode(binary?.kind, chosenMode);
+  // R-08: Source-linked components publish no camera either.
+  useEffect(() => { if (mode === "source") markModelShown(false); }, [mode]);
   const document = s.job.documents.find((item) => item.id === s.job.activeDocumentId);
   const drawingName = document?.name ?? s.job.name;
   const emptySourceMessage = !document || document.source === "sample"

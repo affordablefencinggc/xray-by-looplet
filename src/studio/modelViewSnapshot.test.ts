@@ -1,9 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { modelViewScopeKey, publishModelView, latestModelView, recordedModelView, matchingModelView, recordModelView, invalidateModelViews, viewerSessionOptionsKey, MODEL_VIEW_RECORD_KEY, readStoredModelView, writeStoredModelView, requestViewRestore, pendingViewRestore, clearViewRestore } from "./modelViewSnapshot.ts";
+import { modelViewScopeKey, publishModelView, latestModelView, recordedModelView, matchingModelView, recordModelView, invalidateModelViews, viewerSessionOptionsKey, MODEL_VIEW_RECORD_KEY, modelViewRecordKey, readStoredModelView, writeStoredModelView, requestViewRestore, pendingViewRestore, clearViewRestore } from "./modelViewSnapshot.ts";
 const source = "a".repeat(64);
 const project = "project-alpha";
 const input = () => ({ projectId: project, documentId: "plan-a", sourceSha256: source, sceneId: "caroline", sceneSha256: "c".repeat(64), selection: null as string | null, view: { wireframe: false, roof: true, cutaway: false, explode: false, plan: false, level: "all" as const }, camera: { projection: "perspective" as const, position: [10, 20, 30] as [number, number, number], target: [0, 1, 2] as [number, number, number], up: [0, 1, 0] as [number, number, number], zoom: 1, near: .05, far: 400, projectionMatrix: [1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1] } });
+const RECORD_KEY_FOR_PROJECT = modelViewRecordKey(project, "plan-a", source);
 test("high-rise floor identity survives camera recording and malformed IDs are rejected", () => {
   const data = input();
   const snapshot = publishModelView({ ...data, sceneId: "crown-wharf", view: { ...data.view, level: "L18" } });
@@ -107,7 +108,7 @@ test("R-08: a recorded view written to storage reads back with its camera, selec
   const record = recordOne();
   const storage = fakeStorage();
   assert.equal(writeStoredModelView(storage, record), true);
-  assert.deepEqual(Object.keys(storage.dump()), [MODEL_VIEW_RECORD_KEY + project]);
+  assert.deepEqual(Object.keys(storage.dump()), [RECORD_KEY_FOR_PROJECT]);
   const back = readStoredModelView(storage, project, "plan-a", source);
   assert.ok(back);
   assert.deepEqual(JSON.parse(JSON.stringify(back)), JSON.parse(JSON.stringify(record)));
@@ -120,8 +121,8 @@ test("R-08: a stored record is not adopted for another source, another project, 
   assert.equal(readStoredModelView(storage, project, "plan-b", source), null, "another document");
   assert.equal(readStoredModelView(storage, project, "plan-a", "b".repeat(64)), null, "another source hash");
   assert.equal(readStoredModelView(storage, "project-beta", "plan-a", source), null, "another project");
-  const stored = JSON.parse(storage.getItem(MODEL_VIEW_RECORD_KEY + project)!);
-  const bad = (change: (v: Record<string, any>) => void) => { const v = JSON.parse(JSON.stringify(stored)); change(v); return readStoredModelView(fakeStorage({ [MODEL_VIEW_RECORD_KEY + project]: JSON.stringify(v) }), project, "plan-a", source); };
+  const stored = JSON.parse(storage.getItem(RECORD_KEY_FOR_PROJECT)!);
+  const bad = (change: (v: Record<string, any>) => void) => { const v = JSON.parse(JSON.stringify(stored)); change(v); return readStoredModelView(fakeStorage({ [RECORD_KEY_FOR_PROJECT]: JSON.stringify(v) }), project, "plan-a", source); };
   assert.equal(bad(v => { v.schema = "xray.model-view/v2"; }), null);
   assert.equal(bad(v => { v.camera.position = [1, 2, Number.NaN]; v.camera.position[2] = null; }), null);
   assert.equal(bad(v => { v.camera.zoom = -1; }), null);
@@ -134,7 +135,7 @@ test("R-08: a stored record is not adopted for another source, another project, 
 });
 test("R-08: unreadable stored bytes never throw and never change the store; a failed write leaves what was stored", () => {
   for (const bytes of ["", "null", "[]", "7", "\"text\"", "{", "{\"schema\":1}", "x".repeat(30000), "{\"__proto__\":{\"polluted\":true}}"]) {
-    const storage = fakeStorage({ [MODEL_VIEW_RECORD_KEY + project]: bytes }); const before = storage.dump();
+    const storage = fakeStorage({ [RECORD_KEY_FOR_PROJECT]: bytes }); const before = storage.dump();
     assert.equal(readStoredModelView(storage, project, "plan-a", source), null, bytes.slice(0, 20));
     assert.deepEqual(storage.dump(), before);
   }
@@ -167,8 +168,8 @@ test("R-08: the saved record is additive: other stored records are untouched, a 
   publishModelView({ ...input(), selection: "s".repeat(300) });
   const largest = recordModelView(project, "plan-a", source, "n".repeat(300));
   assert.equal(writeStoredModelView(storage, largest), true);
-  assert.deepEqual(Object.fromEntries(Object.entries(storage.dump()).filter(([k]) => k !== MODEL_VIEW_RECORD_KEY + project)), other, "every other key is exactly as it was");
-  const size = storage.getItem(MODEL_VIEW_RECORD_KEY + project)!.length;
+  assert.deepEqual(Object.fromEntries(Object.entries(storage.dump()).filter(([k]) => k !== RECORD_KEY_FOR_PROJECT)), other, "every other key is exactly as it was");
+  const size = storage.getItem(RECORD_KEY_FOR_PROJECT)!.length;
   assert.ok(size < 4000, `the largest record is ${size} characters`);
   assert.deepEqual(JSON.parse(JSON.stringify(readStoredModelView(storage, project, "plan-a", source))), JSON.parse(JSON.stringify(largest)));
 });

@@ -30,7 +30,7 @@ import { createWalkDoors, type WalkDoorState } from "./WalkDoors";
 import { WalkDoorPrompt } from "./WalkDoorPrompt";
 import { prepareSourceWalkDoors } from "./sourceWalkDoors";
 import { createFirstPersonArm } from "./FirstPersonArm";
-import { clearViewRestore, pendingViewRestore, publishModelView, viewerSessionOptionsKey, type ModelViewSnapshot } from "./modelViewSnapshot";
+import { clearViewRestore, markModelShown, pendingViewRestore, publishModelView, viewerSessionOptionsKey, type ModelViewSnapshot } from "./modelViewSnapshot";
 import {
   DEFAULT_APPEARANCE,
   MODEL_PALETTES,
@@ -789,6 +789,8 @@ export function SourceBuildingViewer() {
   const viewKey = `${key}:${designed?.source.sha256 ?? ""}`;
   const catalog = BUILDING_CATALOG.find(c => c.sha256 === binary?.sha256);
   const kind = currentModelKind(binary, job.activeDocumentId, BUILDING_CATALOG.map(c => c.sha256), boundDesign, selection?.key === viewKey ? selection.kind : undefined);
+  // R-08: the automatic plan trace does not publish a camera, so while it is the model on screen the Render page must not offer to record one.
+  useEffect(() => { if (kind === "live") markModelShown(false); }, [kind]);
   const showDesign = kind === "designed";
   // R-08: a recorded view reopens in the model it was taken from, not in whichever model the viewer would open by default.
   useEffect(() => {
