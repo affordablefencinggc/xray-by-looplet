@@ -49,6 +49,10 @@ import { LiveWireframeViewer } from "./LiveWireframeViewer";
 import { currentModelKind, supportsLiveTraceSource } from "./liveWireframe";
 import { AdjustableTopRow } from "./AdjustableTopRow";
 import { isDesignedBuildingCurrent } from "./designedBuildingScope";
+import { isAuthoredDesignExportName } from "./authoredExport";
+import { projectNameLabel } from "./projectIdentity";
+import { loadArchitect } from "./architect/persistence";
+import { buildDesignedScene } from "./architect/designedScene";
 
 type ViewOptions = {
   wireframe: boolean;
@@ -793,7 +797,7 @@ export function SourceBuildingViewer() {
   const [selection, setSelection] = useState<{ key: string; kind: "live" | "catalog" | "designed" } | null>(null);
   const viewKey = `${key}:${designed?.source.sha256 ?? ""}`;
   const catalog = BUILDING_CATALOG.find(c => c.sha256 === binary?.sha256);
-  const kind = currentModelKind(binary, job.activeDocumentId, BUILDING_CATALOG.map(c => c.sha256), boundDesign, selection?.key === viewKey ? selection.kind : undefined);
+  const kind = currentModelKind(binary, job.activeDocumentId, BUILDING_CATALOG.map(c => c.sha256), boundDesign, selection?.key === viewKey ? selection.kind : isAuthoredDesignExportName(binary?.name) ? "designed" : undefined);
   // R-08: the automatic plan trace does not publish a camera, so while it is the model on screen the Render page must not offer to record one.
   useEffect(() => { if (kind === "live") markModelShown(false); }, [kind]);
   const showDesign = kind === "designed";
@@ -802,22 +806,33 @@ export function SourceBuildingViewer() {
     const pending = pendingViewRestore();
     if (pending && pending.projectId === job.id) setSelection({ key: viewKey, kind: pending.documentId === "designed" ? "designed" : "catalog" });
   }, [viewKey, job.id]);
-  const canBuildFromActiveDrawing = supportsLiveTraceSource(binary, import.meta.env.DEV);
+  // The open drawing is X-Ray's own export of the person's design: it is shown as the design (the Authored design model), never traced as if someone else had drawn it.
+  const authoredExport = isAuthoredDesignExportName(binary?.name);
+  useEffect(() => {
+    if (!authoredExport || !hydrated || boundDesign || !binary) return;
+    try {
+      const saved = loadArchitect(job.id, window.localStorage);
+      if (!saved.blocked && saved.value.walls.length) useStudio.getState().setDesignedBuilding(buildDesignedScene(saved.value));
+    } catch { /* the notice below says the design could not be shown */ }
+  }, [authoredExport, hydrated, boundDesign, binary, job.id]);
+  const canBuildFromActiveDrawing = !authoredExport && supportsLiveTraceSource(binary, import.meta.env.DEV);
   if (!hydrated || blocked || kind === "waiting") return <div className="source-building p-5" role="status">
-    <strong>{job.name}</strong><p>{documentError || (blocked ? "Project recovery is active; model generation is paused." : !hydrated ? "Loading the current project…" : "Select a saved plan or import your drawing into this project. No example building is shown as your job.")}</p>
+    <strong>{projectNameLabel(job.name).text}</strong><p>{documentError || (blocked ? "Project recovery is active; model generation is paused." : !hydrated ? "Loading the current project…" : "Select a saved plan or import your drawing into this project. No example building is shown as your job.")}</p>
   </div>;
-  const content = kind === "live" && binary
+  const content = kind === "live" && binary && !authoredExport
     ? <LiveWireframeViewer key={key} source={binary} jobId={job.id} jobName={job.name}
       page={sheet + 1} pageCount={job.documents.find(d => d.id === job.activeDocumentId)?.pageCount ?? 1} />
     : <CatalogBuildingViewer key={`${key}:${kind}:${showDesign ? designed?.source.sha256 : ""}`} useDesigned={showDesign} />;
   return <div className="source-building">
     {/* A selector with one choice is noise: when the live trace is the only model, the row (and its page height) goes. */}
+    {authoredExport && !boundDesign && <p role="status" className="live-wireframe-notice" data-testid="authored-export-no-design">This sheet is X-Ray's own export of your design, so it is not traced. The design could not be shown here: open it in Design, then Architectural workspace, which shows it in 3D.</p>}
     {binary && (!canBuildFromActiveDrawing || catalog || boundDesign) && <AdjustableTopRow id="model-source-selection" label="Model source selection" minHeight={50}>
       <div className="live-wireframe-controls p-3">
-        <strong>Active job: {job.name}</strong>
-        {canBuildFromActiveDrawing
+        <strong>Project: {projectNameLabel(job.name).text}</strong>
+        {authoredExport && <span className="text-sm text-muted" role="status" data-testid="authored-export-notice">This sheet is X-Ray's own export of your design, so Visualise shows the design itself, not a trace of it.</span>}
+        {!authoredExport && canBuildFromActiveDrawing
           ? <button type="button" className="pill" aria-pressed={kind === "live"} onClick={() => setSelection({ key: viewKey, kind: "live" })}>Current drawing · automatic 3D trace</button>
-          : <span className="text-sm text-muted" role="status" data-testid="live-trace-source-unavailable">Live model generation needs a matching PDF up to 30 MB in the local preview.</span>}
+          : !authoredExport && <span className="text-sm text-muted" role="status" data-testid="live-trace-source-unavailable">Live model generation needs a matching PDF up to 30 MB in the local preview.</span>}
         {catalog && <button type="button" className="pill" aria-pressed={kind === "catalog"} onClick={() => setSelection({ key: viewKey, kind: "catalog" })}>Prepared reconstruction · not a live engine run</button>}
         {boundDesign && <button type="button" className="pill" aria-pressed={showDesign} onClick={() => setSelection({ key: viewKey, kind: "designed" })}>Authored design · not measured from PDF</button>}
       </div>
