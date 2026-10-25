@@ -1,5 +1,6 @@
 import { planHighlightFor, type PlanHighlight } from "./planTraceHighlight.ts";
 import { toggleHiddenKind, traceKindLabel, traceKinds, visibleIdentities } from "./planTraceVisibility.ts";
+import { firstVisible, pickWithAssist } from "./pickAssist.ts";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
@@ -421,27 +422,31 @@ export function SourceModelViewer({ model, planName, message, mode = "components
 
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
-    const selectPart = (event: MouseEvent) => {
+    // The id of the nearest VISIBLE part a ray through this client point hits, or null. Hidden parts are passed over: a hidden roof still sits above the walls and openings.
+    const partAt = (clientX: number, clientY: number): string | null => {
       const rect = renderer.domElement.getBoundingClientRect();
-      if (!rect.width || !rect.height) return;
+      if (!rect.width || !rect.height) return null;
       pointer.set(
-        ((event.clientX - rect.left) / rect.width) * 2 - 1,
-        -((event.clientY - rect.top) / rect.height) * 2 + 1,
+        ((clientX - rect.left) / rect.width) * 2 - 1,
+        -((clientY - rect.top) / rect.height) * 2 + 1,
       );
       raycaster.setFromCamera(pointer, camera);
-      const hit = raycaster.intersectObjects([
+      const hits = raycaster.intersectObjects([
         ...instanceGroups.map((group) => group.mesh),
         ...directGroups.flatMap((group) => group.meshes),
-      ], false)[0];
-      if (!hit) return;
-      if (hit.instanceId === undefined) {
-        const nodeId = hit.object.userData.sourceNodeId;
-        if (typeof nodeId === "string" && (!visibleNodeIdsRef.current || visibleNodeIdsRef.current.has(nodeId))) setSelectedId(nodeId);
-        return;
-      }
-      const group = instanceGroups.find((entry) => entry.mesh === hit.object);
-      const part = group?.parts[hit.instanceId];
-      if (part && (!visibleNodeIdsRef.current || visibleNodeIdsRef.current.has(part.nodeId))) setSelectedId(part.nodeId);
+      ], false);
+      return firstVisible(hits, (hit) => {
+        if (hit.instanceId === undefined) {
+          const nodeId = hit.object.userData.sourceNodeId;
+          return typeof nodeId === "string" ? nodeId : null;
+        }
+        return instanceGroups.find((entry) => entry.mesh === hit.object)?.parts[hit.instanceId]?.nodeId ?? null;
+      }, (nodeId) => !visibleNodeIdsRef.current || visibleNodeIdsRef.current.has(nodeId));
+    };
+    // A click that just misses (an opening is a box about 25 x 8 px) picks the nearest object within a few pixels; a click that hits is never changed.
+    const selectPart = (event: MouseEvent) => {
+      const id = pickWithAssist((dx, dy) => partAt(event.clientX + dx, event.clientY + dy));
+      if (id) setSelectedId(id);
     };
     renderer.domElement.addEventListener("click", selectPart);
 
