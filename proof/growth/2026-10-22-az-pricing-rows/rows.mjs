@@ -727,27 +727,47 @@ export const rows = {
     ],
   },
   "U-02": {
-    title: "Search, command palette and shortcuts", state: "partial", pkg: PKG("u02-command-palette"), harness: "u02-command-palette",
-    acceptance: "Common commands work from keyboard and show discoverable labels.",
-    priorState: "partial",
-    reading: "I read it as: the common commands (going to a screen, opening a drawing, the drawing-tool keys) can be reached from the keyboard, and a person can find out what the keys are without reading code. Before this the studio already answered to single keys (1 to 9 for panes, L A C K R E B N M S O, Enter, Esc, Delete, Ctrl+Z and Ctrl+Y) but nothing on screen said so and there was no search at all.",
-    summary: "I added a command list. A Commands button with its shortcut (Ctrl+K) sits in the header, and Ctrl+K or Cmd+K opens the list from anywhere, including while typing in a field. Typing narrows it by what the screen does (price finds Estimate: Costs & pricing, scale finds Takeoff: Measure, export finds Checks: Evidence & exports), Arrow keys move the highlight, Enter goes, Esc closes, and a search with no match says so and suggests tab names. 'Show keyboard shortcuts' opens a list of the keys the studio already handles, checked by a test against the handler so the list cannot drift from the keys. The list is navigation only (nine screens, Open a drawing, Open Settings, the shortcut list): nothing in it changes or discards project data. In the browser at both viewports with real key presses: Ctrl+K opens it with focus in the search box and 12 commands listed; typing price and Enter lands on Estimate > Costs & pricing; it opens from inside a text field, two ArrowDown presses move the highlight to the third command and Esc closes it; zzzz shows the no-match message; the shortcut list names Ctrl+K, 1 to 9, Measure a run, snapping and Finish the trace; and pressing 3 goes to Measure as the list says. The Q-02 smoke gate was run after the change: 90 screens, 0 problems; the U-05 label and contrast scan still passes.",
-    changed: [
-      "`src/studio/paletteCommands.ts`, `CommandPalette.tsx`, `commandPalette.css` (new): the command list, its filter, the shortcut list and the Ctrl+K test.",
-      "`src/studio/Studio.tsx`: the Commands button, the Ctrl+K handler and running a chosen command.",
-      "`src/studio/paletteCommands.test.ts` (new): the filter, the Ctrl+K rule, that every pane command names a real pane and a tab, and that the shortcut list matches the handler.",
-    ],
-    code: ["src/studio/CommandPalette.tsx", "src/studio/paletteCommands.ts", "src/studio/commandPalette.css", "src/studio/paletteCommands.test.ts", "src/studio/Studio.tsx"],
-    suites: [{ name: "command palette", log: "tests/palette-commands-suite.log", note: "paletteCommands.test.ts" }],
-    red: ["With Studio.tsx as it was before the change (no Commands button or handler) the harness fails at its first check, looking for the Commands button (tests/red-without-the-palette.json); the file was then restored."],
-    browser: ["At 1280x800 and 834x1112 with real key presses and clicks. Click paths: press Ctrl+K on Drawings (or click Commands in the header), type price, Enter; Takeoff > Quantities & components, focus a text field, Ctrl+K, ArrowDown twice, Esc; Commands, type zzzz; Commands, type keyboard, Enter (Keyboard shortcuts), Esc, press 3. Captures of the open list, the typed search, the no-match message and the shortcut list were inspected."],
-    limits: [
-      "Partial: the list finds screens and three actions, not project content (a price book, a takeoff item, a rate) and not individual sections of a long screen; the section jump lists remain where they were.",
-      "The single-letter drawing keys and 1 to 9 still do nothing while focus is in a text field, as before; only Ctrl+K works there.",
-      "Ctrl+K is the browser's own shortcut in some browsers (it focuses the address or search bar); the page takes it when it has focus, but I did not test other browsers.",
-      "The 3D viewer, plan canvas and assistant have their own pointer and key handling that I did not walk for shortcuts.",
-      "Verified in the live development browser at desktop 1280x800 and tablet 834x1112 only: no production-built or native acceptance is claimed, and Jev review is pending.",
-    ],
+      "title": "Search, command palette and shortcuts",
+      "state": "partial",
+      "pkg": "proof/growth/2026-10-22-u02-command-palette",
+      "harness": "u02-command-palette",
+      "acceptance": "Common commands work from keyboard and show discoverable labels.",
+      "priorState": "partial",
+      "reading": "I read it as: the common commands (going to a screen, opening a drawing, the drawing-tool keys) can be reached from the keyboard, and a person can find out what the keys are without reading code. Before this the studio already answered to single keys (1 to 9 for panes, L A C K R E B N M S O, Enter, Esc, Delete, Ctrl+Z and Ctrl+Y) but nothing on screen said so and there was no search at all.",
+      "summary": "I added a command list. A Commands button with its shortcut (Ctrl+K) sits in the header, and Ctrl+K or Cmd+K opens the list from anywhere, including while typing in a field. Typing narrows it by what the screen does (price finds Estimate: Costs & pricing, scale finds Takeoff: Measure, export finds Checks: Evidence & exports), Arrow keys move the highlight, Enter goes, Esc closes, and a search with no match says so and suggests tab names. 'Show keyboard shortcuts' opens a list of the keys the studio already handles, checked by a test against the handler so the list cannot drift from the keys. The list is navigation only (nine screens, Open a drawing, Open Settings, the shortcut list): nothing in it changes or discards project data. In the browser at both viewports with real key presses: Ctrl+K opens it with focus in the search box and 12 commands listed; typing price and Enter lands on Estimate > Costs & pricing; it opens from inside a text field, two ArrowDown presses move the highlight to the third command and Esc closes it; zzzz shows the no-match message; the shortcut list names Ctrl+K, 1 to 9, Measure a run, snapping and Finish the trace; and pressing 3 goes to Measure as the list says. The Q-02 smoke gate was run after the change: 90 screens, 0 problems; the U-05 label and contrast scan still passes.",
+      "changed": [
+          "`src/studio/paletteCommands.ts`, `CommandPalette.tsx`, `commandPalette.css` (new): the command list, its filter, the shortcut list and the Ctrl+K test.",
+          "`src/studio/Studio.tsx`: the Commands button, the Ctrl+K handler and running a chosen command.",
+          "`src/studio/paletteCommands.test.ts` (new): the filter, the Ctrl+K rule, that every pane command names a real pane and a tab, and that the shortcut list matches the handler.",
+          "`src/studio/paletteCommands.ts`, `src/studio/industries/industryChoice.ts` (the checker's Walk 39): the command list has one command per industry worksheet (\"Estimate: Electrical worksheet\", also found by \"electrician\"), and running it goes to Estimate and opens the Industry worksheets section on that worksheet; the section remembers the worksheet last used. Evidence: `proof/growth/2026-10-26-owner-journey-2/` (checks `the-command-list-finds-electrical-by-name`, `it-goes-to-estimate`, `the-section-is-open-on-electrical`, with red runs)."
+      ],
+      "code": [
+          "src/studio/CommandPalette.tsx",
+          "src/studio/paletteCommands.ts",
+          "src/studio/commandPalette.css",
+          "src/studio/paletteCommands.test.ts",
+          "src/studio/Studio.tsx"
+      ],
+      "suites": [
+          {
+              "name": "command palette",
+              "log": "tests/palette-commands-suite.log",
+              "note": "paletteCommands.test.ts"
+          }
+      ],
+      "red": [
+          "With Studio.tsx as it was before the change (no Commands button or handler) the harness fails at its first check, looking for the Commands button (tests/red-without-the-palette.json); the file was then restored."
+      ],
+      "browser": [
+          "At 1280x800 and 834x1112 with real key presses and clicks. Click paths: press Ctrl+K on Drawings (or click Commands in the header), type price, Enter; Takeoff > Quantities & components, focus a text field, Ctrl+K, ArrowDown twice, Esc; Commands, type zzzz; Commands, type keyboard, Enter (Keyboard shortcuts), Esc, press 3. Captures of the open list, the typed search, the no-match message and the shortcut list were inspected."
+      ],
+      "limits": [
+          "Partial: the list finds screens and three actions, not project content (a price book, a takeoff item, a rate) and not individual sections of a long screen; the section jump lists remain where they were.",
+          "The single-letter drawing keys and 1 to 9 still do nothing while focus is in a text field, as before; only Ctrl+K works there.",
+          "Ctrl+K is the browser's own shortcut in some browsers (it focuses the address or search bar); the page takes it when it has focus, but I did not test other browsers.",
+          "The 3D viewer, plan canvas and assistant have their own pointer and key handling that I did not walk for shortcuts.",
+          "Verified in the live development browser at desktop 1280x800 and tablet 834x1112 only: no production-built or native acceptance is claimed, and Jev review is pending."
+      ]
   },
   "U-11": {
     title: "Per-user preferences and units", state: "partial", pkg: PKG("u11-preferences-keep-geometry"), harness: "u11-preferences-keep-geometry",

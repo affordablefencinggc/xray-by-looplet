@@ -99,8 +99,8 @@ try {
     assert.equal(await page.getByRole("button", { name: "Download evidence CSV" }).isDisabled(), true);
     await page.getByRole("button", { name: "Checks", exact: true }).first().click();
     await page.waitForTimeout(800);
-    assert.ok((await page.evaluate(() => document.body.innerText)).includes("Import or select a source document."), "Checks says there is no source");
-    found["empty takeoff and checks"] = "exports disabled; Checks says there is no source document";
+    assert.ok((await page.evaluate(() => document.body.innerText)).includes("No drawing yet, so the drawing checks do not apply"), "Checks says the drawing checks do not apply with no drawing");
+    found["empty takeoff and checks"] = "exports disabled; Checks says there is no drawing yet, so the drawing checks do not apply";
 
     // 3. The card's buttons go where they say.
     await page.getByRole("button", { name: "Drawings", exact: true }).first().click();
