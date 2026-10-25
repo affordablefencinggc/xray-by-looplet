@@ -158,3 +158,30 @@ test("R-08: a restore request is held until the viewer takes it, and a source ch
   assert.equal(pendingViewRestore(), null, "a different source cancels it");
   requestViewRestore(record); clearViewRestore(); assert.equal(pendingViewRestore(), null);
 });
+test("R-08: the saved record is additive: other stored records are untouched, a store without it loads nothing, and a record at its largest stays far below the read cap", () => {
+  const other = { "xray:projects": "{\"projects\":[]}", "xray:architect:project-alpha": "{\"levels\":[]}", "xray:price-books:project-alpha": "{\"books\":[]}" };
+  const storage = fakeStorage({ ...other });
+  assert.equal(readStoredModelView(storage, project, "plan-a", source), null, "an old store with no record loads nothing");
+  assert.deepEqual(storage.dump(), other, "and reading it wrote nothing");
+  invalidateModelViews(null, null, null);
+  publishModelView({ ...input(), selection: "s".repeat(300) });
+  const largest = recordModelView(project, "plan-a", source, "n".repeat(300));
+  assert.equal(writeStoredModelView(storage, largest), true);
+  assert.deepEqual(Object.fromEntries(Object.entries(storage.dump()).filter(([k]) => k !== MODEL_VIEW_RECORD_KEY + project)), other, "every other key is exactly as it was");
+  const size = storage.getItem(MODEL_VIEW_RECORD_KEY + project)!.length;
+  assert.ok(size < 4000, `the largest record is ${size} characters`);
+  assert.deepEqual(JSON.parse(JSON.stringify(readStoredModelView(storage, project, "plan-a", source))), JSON.parse(JSON.stringify(largest)));
+});
+test("R-08: a view that is oversized or outside the bounds is not written, and what was stored stays", () => {
+  const record = recordOne();
+  const storage = fakeStorage(); assert.equal(writeStoredModelView(storage, record), true);
+  const before = storage.dump();
+  assert.equal(writeStoredModelView(storage, { ...record, annotation: "x".repeat(25000) } as typeof record), false, "an oversized note");
+  assert.equal(writeStoredModelView(storage, { ...record, annotation: "x".repeat(301) } as typeof record), false, "a note over the limit");
+  assert.equal(writeStoredModelView(storage, { ...record, annotation: "  not   collapsed " } as typeof record), false, "a note that was not normalised");
+  assert.equal(writeStoredModelView(storage, { ...record, camera: { ...record.camera, zoom: -1 } } as typeof record), false, "a camera out of bounds");
+  assert.equal(writeStoredModelView(storage, { ...record, view: { ...record.view, level: "bad level" } } as typeof record), false, "a view option out of bounds");
+  assert.equal(writeStoredModelView(storage, { ...record, selection: "s".repeat(301) } as typeof record), false, "a selection over the limit");
+  assert.deepEqual(storage.dump(), before, "none of them changed the stored record");
+  assert.throws(() => publishModelView({ ...input(), camera: { ...input().camera, position: [1, 2, Number.NaN] as [number, number, number] } }), /Invalid model view camera/);
+});

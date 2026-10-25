@@ -106,6 +106,8 @@ export function recordModelView(projectId: string, documentId: string, sourceSha
  * read back through the same bounds as a published one, and a value that does not parse, does not validate or belongs to another source is ignored and never throws.
  */
 export const MODEL_VIEW_RECORD_KEY = "xray:model-view-record:v1:";
+/** A record is a few hundred bytes (a 300 character note and part id at most); anything beyond this is not a record and is neither written nor read. */
+export const MODEL_VIEW_RECORD_MAX_CHARS = 20000;
 const recordKey = (projectId: string) => MODEL_VIEW_RECORD_KEY + projectId;
 let recordedSaved = false;
 const deviceStorage = (): Storage | null => { try { return typeof localStorage === "undefined" ? null : localStorage; } catch { return null; } };
@@ -113,13 +115,21 @@ const deviceStorage = (): Storage | null => { try { return typeof localStorage =
 /** The two methods the record store uses, so a test double or the browser Storage both fit. */
 export type ViewRecordStore = { getItem(key: string): string | null; setItem(key: string, value: string): void };
 export function writeStoredModelView(storage: ViewRecordStore | null, snapshot: ModelViewSnapshot): boolean {
-  try { if (!storage) return false; storage.setItem(recordKey(snapshot.projectId), JSON.stringify(snapshot)); return true; } catch { return false; }
+  try {
+    if (!storage) return false;
+    // Nothing that fails the bounds a view must meet, or that would not be read back, is written.
+    assertValidModelViewInput(snapshot as unknown as ModelViewInput);
+    if (normaliseAnnotation(snapshot.annotation) !== snapshot.annotation) return false;
+    const text = JSON.stringify(snapshot);
+    if (text.length > MODEL_VIEW_RECORD_MAX_CHARS) return false;
+    storage.setItem(recordKey(snapshot.projectId), text); return true;
+  } catch { return false; }
 }
 /** Reads this project's stored record if it validates and belongs to this source; null otherwise. Never throws and never writes. */
 export function readStoredModelView(storage: ViewRecordStore | null, projectId: string, documentId: string | null | undefined, sourceSha256: string | null | undefined): ModelViewSnapshot | null {
   if (!storage || !validId(projectId)) return null;
   let value: unknown;
-  try { const raw = storage.getItem(recordKey(projectId)); if (!raw || raw.length > 20000) return null; value = JSON.parse(raw); } catch { return null; }
+  try { const raw = storage.getItem(recordKey(projectId)); if (!raw || raw.length > MODEL_VIEW_RECORD_MAX_CHARS) return null; value = JSON.parse(raw); } catch { return null; }
   try {
     const v = value as Record<string, unknown> & { camera: ModelViewSnapshot["camera"]; view: ModelViewSnapshot["view"] };
     if (!v || typeof v !== "object" || Array.isArray(v) || v.schema !== "xray.model-view/v3" || v.projectId !== projectId || typeof v.capturedAt !== "string" || Number.isNaN(Date.parse(v.capturedAt))) return null;
