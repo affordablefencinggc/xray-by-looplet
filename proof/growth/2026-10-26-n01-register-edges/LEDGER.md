@@ -24,23 +24,23 @@ Depends on: none
 Notes: `node scripts/run-src-tests.mjs` - 203 passed, 0 failed. N-01 remains partial and unchecked.
 Commit: pending
 
-## SC-02 - Guard record ids and expose refusals [in-progress]
+## SC-02 - Guard record ids and expose refusals [done]
 DONE (machine): Red-first tests fail on baseline and pass after changes; typecheck and source suite pass.
 DONE (human): At desktop 1280x800 and tablet 834x1112, duplicate, empty, new-row, case-only, Tab, click, blur, and Enter paths retain original records and show the inline alert in view.
 Files: electricalCircuitRename.ts, ElectricalDraftPanel.tsx, electricalForm.test.ts
 Depends on: SC-01
-Notes: Baseline red focused tests: 54 total, 4 expected failures. Green focused tests: 54/54. Full source suite: 4156 passed, 1 skipped, 0 failed of 4157; TypeScript check clean. Browser checks are pending.
+Notes: Baseline red focused tests: 54 total, 4 expected failures. Green focused tests: 54/54. Full source suite: 4156 passed, 1 skipped, 0 failed of 4157; TypeScript check clean. H1 browser checks: 10/10 at desktop 1280x800 and 10/10 at tablet 834x1112 in both the red baseline and green H0 run. Zero browser errors and HTTP failures. See h1/N-01-red.json and h1/N-01-green.json.
 Commit: -
 
-## SC-03 - Bound SVG text and align run labels [in-progress]
+## SC-03 - Bound SVG text and align run labels [done]
 DONE (machine): Tests prove label and detail clip bounds do not exceed node bounds; second-run validation names `Run 2`.
 DONE (human): Browser captures show long labels contained and the complete label available by SVG title.
 Files: singleLineDiagram.ts, singleLineDiagram.test.ts, electricalForm.ts, electricalForm.test.ts
 Depends on: SC-01
-Notes: Baseline red focused tests: 54 total, 4 expected failures. Green focused tests: 54/54. Full source suite: 4156 passed, 1 skipped, 0 failed of 4157; TypeScript check clean. Browser checks are pending.
+Notes: Baseline red focused tests: 54 total, 4 expected failures. Green focused tests: 54/54. Full source suite: 4156 passed, 1 skipped, 0 failed of 4157; TypeScript check clean. H1 browser checks: 10/10 at desktop 1280x800 and 10/10 at tablet 834x1112 in both the red baseline and green H0 run. Zero browser errors and HTTP failures. See h1/N-01-red.json and h1/N-01-green.json.
 Commit: -
 
-## SC-04 - H1 proof and honest N-01 row update [pending]
+## SC-04 - H1 proof and honest N-01 row update [in-progress]
 DONE (machine): Playwright green run and baseline `--expect-red` run, source test suite, typecheck, required planning gates, and proof-expiry check pass.
 DONE (human): Inspect every desktop 1280x800 and tablet 834x1112 screenshot; no browser errors or horizontal overflow.
 Files: proof/growth/2026-10-26-n01-register-edges, PROFESSIONAL-A-Z-CHECKLIST.md, public/industry-coverage/*, planning/professional-coverage/validation.json, planning/professional-coverage/audit-crosswalk.test.mjs, walkthrough.md
