@@ -705,6 +705,7 @@ export function calculateElectricalForm(form: unknown): ElectricalFormResult {
         circuitId: requiredText(load.circuitId, `Load ${index + 1} circuit`),
         boardId: requiredText(load.boardId, `Load ${index + 1} board`),
         connectedKw: operandFrom(load.connectedKw, `Load ${index + 1} connected load`).value,
+        phase: load.phase,
         sourceReference: load.connectedKw.sourceReference.trim(),
       })),
     }),

@@ -1,0 +1,98 @@
+{
+  "schema": "xray.electrical.n01-edge-cases/v1",
+  "mode": "diagram-expect-red",
+  "result": "EXPECTED_RED: diagram duplicates loads and hides omissions",
+  "baseUrl": "http://127.0.0.1:8102/",
+  "headless": true,
+  "startedAt": "2026-10-25T13:09:18.189Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "branch": "feature/electrical-n01-edge-cases-v2",
+    "commit": "c008d8a388f1f5184e811a1ba4db4167defe57b2"
+  },
+  "fixture": "Synthetic DB-1 and DB-2, LGT-2, PMP-3, X-9 and 3PH-1 only.",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "expected-red-double-load-and-unreported-omissions",
+          "pass": true,
+          "loadNodes": 4,
+          "duplicated11_5": 2,
+          "repeatedBoardNodes": 4,
+          "unlistedX9": false,
+          "emptyBoardDB2": false,
+          "diagramSummaryCount": 0
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-red-diagram/desktop-1280x800/baseline-diagram-double-count.png",
+          "label": "Baseline repeats an 11.5 kW load for two ways, repeats DB-1, omits X-9 and DB-2, and shows no total comparison.",
+          "width": 1280,
+          "height": 800,
+          "bytes": 118247,
+          "sha256": "a0294cd4f683b5b33d41b084dd62225dba11576cecea2893f823ce33554a3e0e"
+        }
+      ],
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/151.0.7922.34 Safari/537.36"
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "expected-red-double-load-and-unreported-omissions",
+          "pass": true,
+          "loadNodes": 4,
+          "duplicated11_5": 2,
+          "repeatedBoardNodes": 4,
+          "unlistedX9": false,
+          "emptyBoardDB2": false,
+          "diagramSummaryCount": 0
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-red-diagram/tablet-834x1112/baseline-diagram-double-count.png",
+          "label": "Baseline repeats an 11.5 kW load for two ways, repeats DB-1, omits X-9 and DB-2, and shows no total comparison.",
+          "width": 834,
+          "height": 1112,
+          "bytes": 119115,
+          "sha256": "d570f53fce9a996ce281ac73275af7b9b72e25887dc9dbda1de387f123c3b821"
+        }
+      ],
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/151.0.7922.34 Safari/537.36"
+    }
+  ],
+  "browserErrors": [],
+  "httpErrors": [],
+  "finishedAt": "2026-10-25T13:09:30.987Z",
+  "screenshots": [
+    {
+      "file": "runs-red-diagram/desktop-1280x800/baseline-diagram-double-count.png",
+      "label": "Baseline repeats an 11.5 kW load for two ways, repeats DB-1, omits X-9 and DB-2, and shows no total comparison.",
+      "width": 1280,
+      "height": 800,
+      "bytes": 118247,
+      "sha256": "a0294cd4f683b5b33d41b084dd62225dba11576cecea2893f823ce33554a3e0e"
+    },
+    {
+      "file": "runs-red-diagram/tablet-834x1112/baseline-diagram-double-count.png",
+      "label": "Baseline repeats an 11.5 kW load for two ways, repeats DB-1, omits X-9 and DB-2, and shows no total comparison.",
+      "width": 834,
+      "height": 1112,
+      "bytes": 119115,
+      "sha256": "d570f53fce9a996ce281ac73275af7b9b72e25887dc9dbda1de387f123c3b821"
+    }
+  ]
+}

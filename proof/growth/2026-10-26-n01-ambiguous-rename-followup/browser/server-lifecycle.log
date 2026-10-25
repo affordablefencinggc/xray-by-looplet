@@ -1,0 +1,12 @@
+Local browser server lifecycle
+
+Owner: DANIELS\danie.
+PID: 69896.
+Parent PIDs: 60208 (cmd.exe), 2220 (npm wrapper).
+Creation time: 2026-10-26 00:03:50 Australia/Brisbane.
+Executable: C:\Program Files\nodejs\node.exe.
+Command: npm run dev -- --host 127.0.0.1 --port 8101 --strictPort (Vite child command retained the package defaults for 0.0.0.0:8080 before the overriding loopback flags).
+Purpose: serve this clone for the headless N-01 browser proof at 1280x800 and 834x1112.
+Port: 127.0.0.1:8101 only.
+Stop: Ctrl+C ended the npm session, but the Vite child remained. I rechecked the PID, creation time, executable, command path, port ownership, and owner. CloseMainWindow returned false for the console process; after that bounded close attempt I terminated only the verified task-owned Vite PID. Its cmd.exe and npm wrapper exited with it. Port 8101 is now free and the three task PIDs are absent.
+Browser console emitted only THREE PCFSoftShadowMap deprecation warnings; the harness recorded no browser or HTTP errors.

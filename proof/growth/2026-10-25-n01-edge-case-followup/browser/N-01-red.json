@@ -1,0 +1,126 @@
+{
+  "schema": "xray.electrical.n01-edge-cases/v1",
+  "mode": "expect-red",
+  "result": "EXPECTED_RED",
+  "baseUrl": "http://127.0.0.1:8102/",
+  "headless": true,
+  "startedAt": "2026-10-25T13:08:12.380Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "branch": "feature/electrical-n01-edge-cases-v2",
+    "commit": "c008d8a388f1f5184e811a1ba4db4167defe57b2"
+  },
+  "fixture": "Synthetic DB-1 and DB-2, LGT-2, PMP-3, X-9 and 3PH-1 only.",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "expected-red-empty-id-was-accepted-and-linked-ids-cleared",
+          "pass": true
+        },
+        {
+          "id": "expected-red-duplicate-id-was-accepted-and-linked-ids-overwritten",
+          "pass": true
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-red/desktop-1280x800/baseline-empty-rename.png",
+          "label": "Baseline accepted an empty circuit ID and blanked linked schedule IDs.",
+          "width": 1280,
+          "height": 800,
+          "bytes": 115523,
+          "sha256": "151641657551ba9c78faf1103a3eaa8cdf9665f2f97a88ffc551ab2f6e992b7c"
+        },
+        {
+          "file": "runs-red/desktop-1280x800/baseline-duplicate-rename.png",
+          "label": "Baseline accepted the duplicate ID and rewrote the load and way IDs.",
+          "width": 1280,
+          "height": 800,
+          "bytes": 116457,
+          "sha256": "e73069afbcba4a3d259dabdddf2aa1188f17138e500bf551d59d628fc3763cdf"
+        }
+      ],
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/151.0.7922.34 Safari/537.36"
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "expected-red-empty-id-was-accepted-and-linked-ids-cleared",
+          "pass": true
+        },
+        {
+          "id": "expected-red-duplicate-id-was-accepted-and-linked-ids-overwritten",
+          "pass": true
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-red/tablet-834x1112/baseline-empty-rename.png",
+          "label": "Baseline accepted an empty circuit ID and blanked linked schedule IDs.",
+          "width": 834,
+          "height": 1112,
+          "bytes": 71550,
+          "sha256": "28deaca70d8dd725ca2361a655c93fe1838deeffd3a7f149086d8753ac9e82cb"
+        },
+        {
+          "file": "runs-red/tablet-834x1112/baseline-duplicate-rename.png",
+          "label": "Baseline accepted the duplicate ID and rewrote the load and way IDs.",
+          "width": 834,
+          "height": 1112,
+          "bytes": 72125,
+          "sha256": "3464ce7af21eec1163607421af81c2df62105975f972dcf11cdd212eb928777c"
+        }
+      ],
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/151.0.7922.34 Safari/537.36"
+    }
+  ],
+  "browserErrors": [],
+  "httpErrors": [],
+  "finishedAt": "2026-10-25T13:08:35.049Z",
+  "screenshots": [
+    {
+      "file": "runs-red/desktop-1280x800/baseline-empty-rename.png",
+      "label": "Baseline accepted an empty circuit ID and blanked linked schedule IDs.",
+      "width": 1280,
+      "height": 800,
+      "bytes": 115523,
+      "sha256": "151641657551ba9c78faf1103a3eaa8cdf9665f2f97a88ffc551ab2f6e992b7c"
+    },
+    {
+      "file": "runs-red/desktop-1280x800/baseline-duplicate-rename.png",
+      "label": "Baseline accepted the duplicate ID and rewrote the load and way IDs.",
+      "width": 1280,
+      "height": 800,
+      "bytes": 116457,
+      "sha256": "e73069afbcba4a3d259dabdddf2aa1188f17138e500bf551d59d628fc3763cdf"
+    },
+    {
+      "file": "runs-red/tablet-834x1112/baseline-empty-rename.png",
+      "label": "Baseline accepted an empty circuit ID and blanked linked schedule IDs.",
+      "width": 834,
+      "height": 1112,
+      "bytes": 71550,
+      "sha256": "28deaca70d8dd725ca2361a655c93fe1838deeffd3a7f149086d8753ac9e82cb"
+    },
+    {
+      "file": "runs-red/tablet-834x1112/baseline-duplicate-rename.png",
+      "label": "Baseline accepted the duplicate ID and rewrote the load and way IDs.",
+      "width": 834,
+      "height": 1112,
+      "bytes": 72125,
+      "sha256": "3464ce7af21eec1163607421af81c2df62105975f972dcf11cdd212eb928777c"
+    }
+  ]
+}
