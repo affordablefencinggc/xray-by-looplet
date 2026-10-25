@@ -23,6 +23,7 @@ import { BuildingVisualSettings } from "./BuildingVisualSettings";
 import { createBuildingEnvironment } from "./BuildingEnvironment";
 import { createFirstPersonNavigation } from "./FirstPersonNavigation";
 import { attachOrbitKeyboard, revealCanvas } from "./orbitKeyboard";
+import { BLANK_VIEW_MESSAGE, canvasIsBlank } from "./canvasBlank";
 import { WalkStartDialog, type WalkStart } from "./WalkStartDialog";
 import type { NavigationMode } from "./navigationMovement";
 import { createWalkCollisionWorld } from "./walkCollision";
@@ -603,6 +604,7 @@ function createBuildingScene(
     },
     png() {
       renderer.render(scene, camera);
+      if (canvasIsBlank(renderer.domElement)) { onError(BLANK_VIEW_MESSAGE); return; }
       const anchor = document.createElement("a");
       anchor.download = model.source.name.replace(/\.pdf$/i, "") + "-reconstruction.png";
       const output = document.createElement("canvas"),

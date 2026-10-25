@@ -26,24 +26,27 @@ export type ModelViewSnapshot = Readonly<{
 }>;
 type ModelViewInput = Omit<ModelViewSnapshot, "schema" | "capturedAt" | "annotation">;
 export const ANNOTATION_MAX = 300;
+/** Characters as the person sees them: an emoji, or a letter with its accent, is one, not the two or more UTF-16 units it is stored as. */
+const graphemes = typeof Intl !== "undefined" && "Segmenter" in Intl ? new Intl.Segmenter(undefined, { granularity: "grapheme" }) : null;
+const characterCount = (text: string) => (graphemes ? [...graphemes.segment(text)].length : [...text].length);
 /** How many characters of a typed note would be kept (whitespace collapsed), for the live counter. */
-export const annotationLength = (text: string) => text.trim().replace(/\s+/g, " ").length;
+export const annotationLength = (text: string) => characterCount(text.trim().replace(/\s+/g, " "));
 /** A plain sentence when the note is too long to keep, or null: the note is refused, never cut. */
 export function annotationProblem(text: string): string | null {
   const over = annotationLength(text) - ANNOTATION_MAX;
-  return over > 0 ? `The note is ${over} characters over the ${ANNOTATION_MAX} limit. Shorten it: nothing is cut for you.` : null;
+  return over > 0 ? `The note is ${over} ${over === 1 ? "character" : "characters"} over the ${ANNOTATION_MAX} limit. Shorten it: nothing is cut for you.` : null;
 }
 /** Whitespace is collapsed; an over-long note is refused rather than cut, so what is kept is what was typed. */
 export function normaliseAnnotation(text: string): string {
   const note = text.trim().replace(/\s+/g, " ");
-  if (note.length > ANNOTATION_MAX) throw Error(`Keep the snapshot note within ${ANNOTATION_MAX} characters.`);
+  if (characterCount(note) > ANNOTATION_MAX) throw Error(`Keep the snapshot note within ${ANNOTATION_MAX} characters.`);
   return note;
 }
 const listeners = new Set<() => void>();
 /** True while the model last shown in Model is one that publishes views (the prepared reconstruction or a designed model); the automatic plan trace and the source-linked components do not. */
 let shownRecordable = false;
 export function markModelShown(recordable: boolean) { if (shownRecordable !== recordable) { shownRecordable = recordable; notify(); } }
-const RECORD_BLOCKED = "No model that can record a camera is open in Model. Only the Prepared reconstruction can (the automatic plan trace and the source-linked components cannot record a camera). Open Existing building visualisation > Prepared reconstruction, adjust the view, then come back to record it.";
+const RECORD_BLOCKED = "The camera of the automatic plan trace and of the source-linked components cannot be recorded yet, and no other model is open in Model. To keep what you see, use the PNG button in Model.";
 /** Why Record camera is off right now (the page shows it as a line of text and a tooltip), or null when a view can be recorded. */
 export const recordBlockedReason = () => (shownRecordable ? null : RECORD_BLOCKED);
 let latest: ModelViewSnapshot | null = null, recorded: ModelViewSnapshot | null = null;
@@ -161,6 +164,15 @@ function parseRecord(raw: string | null, projectId: string, documentId: string |
 export function readStoredModelView(storage: ViewRecordStore | null, projectId: string, documentId: string | null | undefined, sourceSha256: string | null | undefined): ModelViewSnapshot | null {
   if (!storage || !validId(projectId) || !validId(documentId) || !validSha(sourceSha256)) return null;
   try { return parseRecord(storage.getItem(modelViewRecordKey(projectId, documentId as string, sourceSha256 as string)), projectId, documentId, sourceSha256); } catch { return null; }
+}
+/** True when this drawing's stored record exists but cannot be read (damaged, or not a record). It is left in storage; the page says so instead of showing "Not recorded". */
+export function storedViewIsUnreadable(projectId: string, documentId: string | null | undefined, sourceSha256: string | null | undefined): boolean {
+  const storage = deviceStorage();
+  if (!storage || !validId(projectId) || !validId(documentId) || !validSha(sourceSha256)) return false;
+  try {
+    const raw = storage.getItem(modelViewRecordKey(projectId, documentId as string, sourceSha256 as string));
+    return raw !== null && parseRecord(raw, projectId, documentId, sourceSha256) === null;
+  } catch { return false; }
 }
 /** Whether the recorded view was also written to this device's storage, so the page can say what it is. */
 export const recordedViewIsSaved = () => recorded !== null && recordedSaved;

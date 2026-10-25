@@ -15,7 +15,7 @@ export function LineworkStatus() {
   else if (status === "ready") {
     const where = source === "cad" ? "the CAD drawing" : "this PDF";
     text = `Snapping to ${segments.toLocaleString()} lines from ${where}.${truncated ? " The drawing is very large, so only part of it can be snapped to." : ""}`;
-  } else if (status === "empty") text = "This sheet has no vector lines to snap to (it may be a scan). Snapping uses your own points only.";
+  } else if (status === "empty") text = "This sheet has no stroked vector lines to snap to (its walls may be drawn as filled shapes, or it may be a scan). Snapping uses your own points only.";
   else text = "The lines of this sheet could not be read. Snapping uses your own points only.";
   return <p className="linework-status text-muted" role="status" data-state={status}>{text}</p>;
 }
