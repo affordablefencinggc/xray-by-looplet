@@ -549,3 +549,31 @@ Cosmetic issue, exact steps (reproduced three ways):
 4. Reproduced with scrollTop 405 after a search pick (captures cosmetic-A-no-prescroll-search-pick-0-before.png and -1-after.png) and again with a pre-scroll of 231 then a search pick (case C, same numbers: scrollTop 88, row y 254 to 298). It does not occur on tablet (the whole page scrolls there). It looked like the row was fully in view when the button was pressed straight after load because then the row is at y 287 to 331 before the jump; the cut only happens after the scroll-to-highlight moves it by 88.
 
 Captures: screens/R05-printed-<size>-roof-*.png, R05b-printed-<size>-wall-*.png and -opening-*.png, R05d-printed-find-opening-<size>-1-on-plan.png, cosmetic-*.png.
+
+## Re-walk 21: plan-trace Show toggles (c0658e1a), plan centring, and the Live assistant overlay (commit a441ea21, existing dev server on port 8080, evidence only)
+
+Desktop 1280x800 and tablet 834x1112, fresh Chrome profile per run, Synthetic-Printed-Scale-Plan.pdf, real clicks. No new dev server was started: the one on port 8080 serves the current tree, which contains c0658e1a.
+
+### Show toggles (Walls / Openings / Roof)
+
+| Check | Desktop | Tablet | What I saw |
+|---|---|---|---|
+| SHOW row with three buttons | PASS | PASS | The row "Show: Walls, Openings, Roof" appears in the model header, one line, 48 px tall (desktop y 503 to 551, tablet y 556 to 604), all three pressed. |
+| Parts line changes | PASS | PASS | Roof hidden: "12 PARTS, opening 3, roof 1, wall 8" becomes "11 PARTS, opening 3, wall 8"; walls and roof hidden: "3 PARTS, opening 3"; all shown again: back to 12. |
+| Click a wall with the roof hidden | PASS | PASS | A 4 percent grid scan over the canvas picked a wall after 273 clicks (desktop) and 248 (tablet): "2822 mm wall - page-1:wall-h-1". |
+| Click an opening with walls and roof hidden | PASS if you aim, not by scanning | PASS if you aim, not by scanning | The same 4 percent grid scan (484 clicks) hit no opening: the three openings are small boxes about 25 by 8 px. Aiming at the visible boxes works: my pixel search located the three box clusters and clicking its estimates picked "2822 mm opening - page-1:opening-1" after 14 clicks on desktop and 27 on tablet (the misses were my own estimates a few pixels off the thin box; a person who sees the boxes and clicks one has no scan). Before the toggles it could not be done at all. |
+| Find a source element, Show on the plan, Back | PASS | PASS | With everything shown again, searching "opening" and picking the first result gives the Traced object panel and "Show on the plan - sheet 1"; the highlight is in the window; Back to the 3D model returns with the same object picked and the three toggles still all pressed. |
+| SHOW row layout | PASS with note | PASS | No wrapping at either width (single row, no horizontal overflow). It adds about 56 px above the canvas: canvas top y 562 on desktop (was 506), so about 193 px of the canvas show on the first screen (was 249); tablet canvas top y 615 (was 559), about 428 px visible. Show on the plan still scrolls so the whole button row is in view (row at y 342 to 386, section top y 275, scrollTop 0 in this path). |
+
+### Is the plan centred by default?
+
+Yes, horizontally. Drawings > Sheets & files: the plan sits in the middle of its box at every width I tried: window 2434 x 1636 (your screen size): box 272 to 2422, plan 959 to 1736, margins 687 and 687 px; window 1280: plan centred with 16 px each side; 834: 22 px each side. The plan is vertically fitted to the box (640 px tall at the default), so in a very wide window it stays about 777 px wide with empty space either side. I did not change anything. Capture: screens/centre-wide-2434x1636.png.
+
+### Live assistant overlay (reported by Daniel: it glitches when opened)
+
+- Desktop: opening the Live assistant puts a 400 px panel over the right of the window (x 880 to 1280, y 168 to 800). The page behind does not reflow, so the right part of the screen is covered. Controls under the panel on each screen: Drawings: Add drawing and Sheet controls; Takeoff: the unit selector and 3 others; Design: Printed scale denominator, Apply printed scale, Open Measure to calibrate, Review drawing register, Drawing scope; Visualise: 2D source lines, Regenerate from current PDF, Isometric, Plan, Solid, Fit, PNG; Estimate: the rotate buttons and Drawing scope; Checks: nothing important. The plan itself is cut off at the panel edge.
+- Tablet: it opens as a floating 360 x 520 panel at the lower right (x 458 to 818, y 524 to 1044) with the Live assistant pill under it; it covers the plan's rotate and scope controls and, on Visualise, the Isometric / Plan / Solid / Fit / PNG row.
+- No layout jump in the first 1.2 seconds (the panel rectangle is identical at 60, 200, 500 and 1200 ms), no page errors, no horizontal overflow. On desktop, pressing the Live assistant bar again does not close it (the minimise button in the panel does). I could not see a flicker in screenshots; what I can show is that the open panel hides working controls and does not make room for them.
+- Captures: screens/assistant-<screen>-t60-<size>.png and assistant2-<screen>-open-<size>.png.
+
+Captures for the toggles: screens/kinds-1-initial to kinds-9-direct-click, both sizes.
