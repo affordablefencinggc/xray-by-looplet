@@ -176,6 +176,7 @@ export function Architect3D({
       disposed = false,
       initial = true;
     let navigation: ReturnType<typeof createFirstPersonNavigation> | null = null;
+    let syncKeyHint = () => {};
     let walkWorld: WalkCollisionWorld | null = null;
     let doors: ReturnType<typeof createWalkDoors> | null = null;
     let arm: ReturnType<typeof createFirstPersonArm> | null = null;
@@ -235,6 +236,7 @@ export function Architect3D({
         const scope = currentSceneScope;
         if (!scope || !sceneIsCurrent(scope)) return;
         controls.enabled = next === "orbit";
+        syncKeyHint();
         if (next === "orbit") {
           controls.target.copy(camera.position).addScaledVector(camera.getWorldDirection(new T.Vector3()), 3);
           controls.update();
@@ -257,6 +259,9 @@ export function Architect3D({
             Math.tan(T.MathUtils.degToRad(camera.fov / 2))) *
           0.9;
       camera.position.copy(c).add(new T.Vector3(0.85, 0.85, 1.15).normalize().multiplyScalar(dist));
+      // A far limit, so a long wheel zoom out cannot lose the model: six times the fitted distance (a near limit too, so zooming in cannot pass through it).
+      controls.minDistance = Math.max(0.4, dist * 0.04);
+      controls.maxDistance = dist * 6;
       controls.target.copy(c);
       camera.lookAt(c);
       controls.update();
@@ -503,7 +508,8 @@ export function Architect3D({
       },
     };
     // R-14: the canvas takes focus, and orbit, pan, zoom and fit work from the keyboard while the orbit controls own the view (not during fly or walk).
-    const detachKeyboard = attachOrbitKeyboard({ canvas: renderer.domElement, camera: () => camera, controls: () => controls, fit: () => { const scope = currentSceneScope; if (scope) fit(scope); }, invalidate, active: () => controls.enabled });
+    const detachKeyboard = attachOrbitKeyboard({ canvas: renderer.domElement, camera: () => camera, controls: () => controls, fit: () => { const scope = currentSceneScope; if (scope) fit(scope); }, invalidate, hintBottomPx: 100, active: () => controls.enabled });
+    syncKeyHint = detachKeyboard.sync;
     resize();
     return () => {
       disposed = true;

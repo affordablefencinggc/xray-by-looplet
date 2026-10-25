@@ -1,0 +1,103 @@
+{
+  "schema": "xray.r08.data-loss/v1",
+  "baseUrl": "http://127.0.0.1:8081/",
+  "mode": "red",
+  "startedAt": "2026-10-25T14:45:06.876Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "ruffles source.pdf (bundled sample)": {
+      "path": "public/models/ruffles/source.pdf",
+      "sha256": "7bc2b13848091c42d8601d9acc8d8b8888cff193c32b416c9d61478887864a33"
+    },
+    "Synthetic-Printed-Scale-Plan.pdf": {
+      "path": "proof/growth/2026-10-25-plan-trace-always-ask/fixture/Synthetic-Printed-Scale-Plan.pdf",
+      "sha256": "c895f828cb4d0c6391a61c57084ac7d06223dee3a6362f34f19782e6081c5198"
+    }
+  },
+  "source": {
+    "commit": "0af40d6977f4b93e071d304ec474d4c7c92fb449",
+    "subject": "fix(3d): the key hint sits clear of the Design legend and the viewer's own hint; a check that it covers no label # checkpoint: r01-followup-h0b",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "steps": [
+            {
+              "id": "a-view-is-recorded-with-a-note",
+              "pass": true,
+              "text": "Looplet site Import 3D site Open property in map Reopen saved site No saved sites in this project Saved on this device for this project. Download a site backup to keep a separate GLB copy or import it"
+            },
+            {
+              "id": "it-is-stored-under-its-own-drawing",
+              "pass": false,
+              "text": "1 key(s): xray:model-view-record:v1:job-8b583ec1-fe9d-468d-bf35-8657cb3346b6"
+            },
+            {
+              "id": "the-second-drawing-has-no-record",
+              "pass": true,
+              "text": "Looplet site Import 3D site Open property in map Reopen saved site No saved sites in this project Saved on this device for this project. Download a site backup "
+            },
+            {
+              "id": "the-first-drawings-record-is-still-stored-while-the-second-is-open",
+              "pass": false,
+              "text": "0 key(s)"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "a-view-is-recorded-with-a-note",
+          "pass": true,
+          "text": "Looplet site Import 3D site Open property in map Reopen saved site No saved sites in this project Saved on this device for this project. Download a site backup to keep a separate GLB copy or import it"
+        },
+        {
+          "id": "it-is-stored-under-its-own-drawing",
+          "pass": false,
+          "text": "1 key(s): xray:model-view-record:v1:job-8b583ec1-fe9d-468d-bf35-8657cb3346b6"
+        },
+        {
+          "id": "the-second-drawing-has-no-record",
+          "pass": true,
+          "text": "Looplet site Import 3D site Open property in map Reopen saved site No saved sites in this project Saved on this device for this project. Download a site backup "
+        },
+        {
+          "id": "the-first-drawings-record-is-still-stored-while-the-second-is-open",
+          "pass": false,
+          "text": "0 key(s)"
+        }
+      ]
+    }
+  ],
+  "failure": "desktop-1280x800: the-first-drawings-record-is-still-stored-while-the-second-is-open: 0 key(s)",
+  "finishedAt": "2026-10-25T14:45:37.661Z"
+}

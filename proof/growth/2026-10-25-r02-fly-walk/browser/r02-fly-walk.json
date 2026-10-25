@@ -2,13 +2,13 @@
   "schema": "xray.r02.fly-walk/v1",
   "baseUrl": "http://127.0.0.1:8081/",
   "mode": "green",
-  "startedAt": "2026-10-25T12:21:38.465Z",
+  "startedAt": "2026-10-25T15:42:15.297Z",
   "host": "Daniels",
   "node": "v24.19.0",
   "fixtures": {},
   "source": {
-    "commit": "2f21538106d634d1e50a60ca26288f080eb078ac",
-    "subject": "fix(3d): the recorded view writer refuses an out-of-bounds or oversized view; tests for additivity, size and bounds # checkpoint: r08-h0-bounds",
+    "commit": "dcdf0b79935e9a3714d6076138decf8b09a08bbe",
+    "subject": "fix(R-14): the orbit key hint is hidden while fly or walk owns the keyboard, re-checked on every mode switch",
     "changes": ""
   },
   "runs": [
@@ -56,7 +56,7 @@
             {
               "id": "a-and-d-strafe-in-opposite-directions",
               "pass": true,
-              "text": "centre x 238 -> A 320 -> D 162"
+              "text": "centre x 238 -> A 318 -> D 159"
             },
             {
               "id": "space-flies-up",
@@ -67,6 +67,11 @@
               "id": "drag-turns-the-view-and-the-reverse-drag-turns-it-back-the-other-way",
               "pass": true,
               "text": "yaw 0.674 -> 0.126 -> 0.366"
+            },
+            {
+              "id": "the-orbit-key-hint-is-not-shown-while-flying",
+              "pass": true,
+              "text": "canvas focused true; orbit hint hidden true"
             },
             {
               "id": "escape-leaves-fly",
@@ -101,27 +106,27 @@
             {
               "id": "d-strafes-right-of-the-heading",
               "pass": true,
-              "text": "moved 0.928 m, cos to the right vector 1"
+              "text": "moved 0.891 m, cos to the right vector 1"
             },
             {
               "id": "a-strafes-left-of-the-heading",
               "pass": true,
-              "text": "moved 0.88 m, cos to the right vector -1"
+              "text": "moved 0.851 m, cos to the right vector -1"
             },
             {
               "id": "s-walks-backward",
               "pass": true,
-              "text": "moved 0.716 m, cos to the forward vector -0.999"
+              "text": "moved 0.682 m, cos to the forward vector -0.998"
             },
             {
               "id": "w-walks-forward-then-the-wall-blocks",
               "pass": true,
-              "text": "from x 3.72 to x 0.298; blocked true"
+              "text": "from x 3.68 to x 0.299; blocked true"
             },
             {
               "id": "the-feet-stop-short-of-the-wall-plane",
               "pass": true,
-              "text": "x 0.298 m against a wall centred on x 0.000 (the stop is the collision radius from the wall face)"
+              "text": "x 0.299 m against a wall centred on x 0.000 (the stop is the collision radius from the wall face)"
             },
             {
               "id": "blocked-for-consecutive-frames-without-creeping",
@@ -136,7 +141,7 @@
             {
               "id": "walking-away-from-the-wall-clears-the-block",
               "pass": true,
-              "text": "x 0.298 -> 1.194; blocked false"
+              "text": "x 0.299 -> 1.191; blocked false"
             },
             {
               "id": "escape-leaves-walk",
@@ -181,27 +186,32 @@
             {
               "id": "w-flies-toward-the-model",
               "pass": true,
-              "text": "box area 25812 -> 153600; yaw 0.674 -> 0.674"
+              "text": "box area 25812 -> 156770; yaw 0.674 -> 0.674"
             },
             {
               "id": "s-flies-back-from-the-model",
               "pass": true,
-              "text": "box area 153600 -> 10080"
+              "text": "box area 156770 -> 10240"
             },
             {
               "id": "a-and-d-strafe-in-opposite-directions",
               "pass": true,
-              "text": "centre x 293 -> A 356 -> D 229"
+              "text": "centre x 293 -> A 357 -> D 229"
             },
             {
               "id": "space-flies-up",
               "pass": true,
-              "text": "centre y 163 -> 239 (rising moves the picture down)"
+              "text": "centre y 163 -> 240 (rising moves the picture down)"
             },
             {
               "id": "drag-turns-the-view-and-the-reverse-drag-turns-it-back-the-other-way",
               "pass": true,
               "text": "yaw 0.674 -> 0.016 -> 0.256"
+            },
+            {
+              "id": "the-orbit-key-hint-is-not-shown-while-flying",
+              "pass": true,
+              "text": "canvas focused true; orbit hint hidden true"
             },
             {
               "id": "escape-leaves-fly",
@@ -236,27 +246,27 @@
             {
               "id": "d-strafes-right-of-the-heading",
               "pass": true,
-              "text": "moved 0.9 m, cos to the right vector 1"
+              "text": "moved 0.891 m, cos to the right vector 1"
             },
             {
               "id": "a-strafes-left-of-the-heading",
               "pass": true,
-              "text": "moved 0.912 m, cos to the right vector -1"
+              "text": "moved 0.854 m, cos to the right vector -1"
             },
             {
               "id": "s-walks-backward",
               "pass": true,
-              "text": "moved 0.735 m, cos to the forward vector -1"
+              "text": "moved 0.717 m, cos to the forward vector -0.999"
             },
             {
               "id": "w-walks-forward-then-the-wall-blocks",
               "pass": true,
-              "text": "from x 3.74 to x 0.3; blocked true"
+              "text": "from x 3.71 to x 0.298; blocked true"
             },
             {
               "id": "the-feet-stop-short-of-the-wall-plane",
               "pass": true,
-              "text": "x 0.3 m against a wall centred on x 0.000 (the stop is the collision radius from the wall face)"
+              "text": "x 0.298 m against a wall centred on x 0.000 (the stop is the collision radius from the wall face)"
             },
             {
               "id": "blocked-for-consecutive-frames-without-creeping",
@@ -271,7 +281,7 @@
             {
               "id": "walking-away-from-the-wall-clears-the-block",
               "pass": true,
-              "text": "x 0.3 -> 1.207; blocked false"
+              "text": "x 0.298 -> 1.191; blocked false"
             },
             {
               "id": "escape-leaves-walk",
@@ -302,8 +312,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 118967,
-      "sha256": "dd5863971054926098dfddb0a1b38b3faa65ba19c48750e1bca5aa22d8fca4c4"
+      "bytes": 118920,
+      "sha256": "9ada53c38dd7531ce8c4a6ee0da0ff5d21d339ea96b42d80915552e3cb2d33ae"
     },
     {
       "kind": "The walk start picker: floor rail, plan, eye height statement",
@@ -342,8 +352,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 115110,
-      "sha256": "da028f3197b75294d8e246c5f2aba8cd69759831923751e7d812cb5506fdd56e"
+      "bytes": 115105,
+      "sha256": "b3f1992185970aaf1c00f2782226041b29c2bc15a7c447cb05020438bd56437a"
     },
     {
       "kind": "Flying: after forward, back, strafe, rise and a look drag",
@@ -352,8 +362,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 111570,
-      "sha256": "eed402153821c18d82f17a923e8f175af007f0d83ef13a03d0800afbe84cb4ae"
+      "bytes": 111514,
+      "sha256": "cb3e87cdcb8c2ad8172137de5c364982ecfa19e4885dcb6e9402d5ffa0d8c64b"
     },
     {
       "kind": "The walk start picker: floor rail, plan, eye height statement",
@@ -362,8 +372,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 67432,
-      "sha256": "ff97ad68f0c2d32110a40d8f46a60bd0e4ab1927bc5cc6d3c021d1eebea49e75"
+      "bytes": 67436,
+      "sha256": "4aed314a83eccd82c3cafcd2d45557b367cdb89146221d5b1f696be291228df8"
     },
     {
       "kind": "Walking started at (3.0, 3.0) facing the west wall",
@@ -382,8 +392,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 98009,
-      "sha256": "214e1ebbe2f2ba7e9f7d6ca4834a1744fd7a79191a108d7ab4d568e78770e150"
+      "bytes": 98008,
+      "sha256": "66e08185cce0565dd95181df11dd6d0eb7448cd8433568e82360e8085d119af7"
     }
   ],
   "browserErrors": [],
@@ -427,7 +437,7 @@
         {
           "id": "a-and-d-strafe-in-opposite-directions",
           "pass": true,
-          "text": "centre x 238 -> A 320 -> D 162"
+          "text": "centre x 238 -> A 318 -> D 159"
         },
         {
           "id": "space-flies-up",
@@ -438,6 +448,11 @@
           "id": "drag-turns-the-view-and-the-reverse-drag-turns-it-back-the-other-way",
           "pass": true,
           "text": "yaw 0.674 -> 0.126 -> 0.366"
+        },
+        {
+          "id": "the-orbit-key-hint-is-not-shown-while-flying",
+          "pass": true,
+          "text": "canvas focused true; orbit hint hidden true"
         },
         {
           "id": "escape-leaves-fly",
@@ -472,27 +487,27 @@
         {
           "id": "d-strafes-right-of-the-heading",
           "pass": true,
-          "text": "moved 0.928 m, cos to the right vector 1"
+          "text": "moved 0.891 m, cos to the right vector 1"
         },
         {
           "id": "a-strafes-left-of-the-heading",
           "pass": true,
-          "text": "moved 0.88 m, cos to the right vector -1"
+          "text": "moved 0.851 m, cos to the right vector -1"
         },
         {
           "id": "s-walks-backward",
           "pass": true,
-          "text": "moved 0.716 m, cos to the forward vector -0.999"
+          "text": "moved 0.682 m, cos to the forward vector -0.998"
         },
         {
           "id": "w-walks-forward-then-the-wall-blocks",
           "pass": true,
-          "text": "from x 3.72 to x 0.298; blocked true"
+          "text": "from x 3.68 to x 0.299; blocked true"
         },
         {
           "id": "the-feet-stop-short-of-the-wall-plane",
           "pass": true,
-          "text": "x 0.298 m against a wall centred on x 0.000 (the stop is the collision radius from the wall face)"
+          "text": "x 0.299 m against a wall centred on x 0.000 (the stop is the collision radius from the wall face)"
         },
         {
           "id": "blocked-for-consecutive-frames-without-creeping",
@@ -507,7 +522,7 @@
         {
           "id": "walking-away-from-the-wall-clears-the-block",
           "pass": true,
-          "text": "x 0.298 -> 1.194; blocked false"
+          "text": "x 0.299 -> 1.191; blocked false"
         },
         {
           "id": "escape-leaves-walk",
@@ -543,27 +558,32 @@
         {
           "id": "w-flies-toward-the-model",
           "pass": true,
-          "text": "box area 25812 -> 153600; yaw 0.674 -> 0.674"
+          "text": "box area 25812 -> 156770; yaw 0.674 -> 0.674"
         },
         {
           "id": "s-flies-back-from-the-model",
           "pass": true,
-          "text": "box area 153600 -> 10080"
+          "text": "box area 156770 -> 10240"
         },
         {
           "id": "a-and-d-strafe-in-opposite-directions",
           "pass": true,
-          "text": "centre x 293 -> A 356 -> D 229"
+          "text": "centre x 293 -> A 357 -> D 229"
         },
         {
           "id": "space-flies-up",
           "pass": true,
-          "text": "centre y 163 -> 239 (rising moves the picture down)"
+          "text": "centre y 163 -> 240 (rising moves the picture down)"
         },
         {
           "id": "drag-turns-the-view-and-the-reverse-drag-turns-it-back-the-other-way",
           "pass": true,
           "text": "yaw 0.674 -> 0.016 -> 0.256"
+        },
+        {
+          "id": "the-orbit-key-hint-is-not-shown-while-flying",
+          "pass": true,
+          "text": "canvas focused true; orbit hint hidden true"
         },
         {
           "id": "escape-leaves-fly",
@@ -598,27 +618,27 @@
         {
           "id": "d-strafes-right-of-the-heading",
           "pass": true,
-          "text": "moved 0.9 m, cos to the right vector 1"
+          "text": "moved 0.891 m, cos to the right vector 1"
         },
         {
           "id": "a-strafes-left-of-the-heading",
           "pass": true,
-          "text": "moved 0.912 m, cos to the right vector -1"
+          "text": "moved 0.854 m, cos to the right vector -1"
         },
         {
           "id": "s-walks-backward",
           "pass": true,
-          "text": "moved 0.735 m, cos to the forward vector -1"
+          "text": "moved 0.717 m, cos to the forward vector -0.999"
         },
         {
           "id": "w-walks-forward-then-the-wall-blocks",
           "pass": true,
-          "text": "from x 3.74 to x 0.3; blocked true"
+          "text": "from x 3.71 to x 0.298; blocked true"
         },
         {
           "id": "the-feet-stop-short-of-the-wall-plane",
           "pass": true,
-          "text": "x 0.3 m against a wall centred on x 0.000 (the stop is the collision radius from the wall face)"
+          "text": "x 0.298 m against a wall centred on x 0.000 (the stop is the collision radius from the wall face)"
         },
         {
           "id": "blocked-for-consecutive-frames-without-creeping",
@@ -633,7 +653,7 @@
         {
           "id": "walking-away-from-the-wall-clears-the-block",
           "pass": true,
-          "text": "x 0.3 -> 1.207; blocked false"
+          "text": "x 0.298 -> 1.191; blocked false"
         },
         {
           "id": "escape-leaves-walk",
@@ -643,5 +663,5 @@
       ]
     }
   ],
-  "finishedAt": "2026-10-25T12:23:05.332Z"
+  "finishedAt": "2026-10-25T15:43:27.581Z"
 }

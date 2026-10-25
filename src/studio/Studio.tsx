@@ -2,6 +2,8 @@ import {ArchitectWorkspace} from './architect/ArchitectWorkspace';
 import { McpConnectionButton } from './McpConnectionButton';
 import { PrintedScaleAction } from './PrintedScaleAction';
 import { measureNotice } from "./measureNotice";
+import { showScaleCard } from "./scaleCardLink";
+import { measuringBlockedReason } from "./measureGate";
 import { CadViewScaleAction } from './CadViewScaleAction';
 import { CadEngineQuantities } from './CadEngineQuantities';
 import { TakeoffItemsPanel } from './TakeoffItemsPanel';
@@ -59,7 +61,7 @@ import { SourceAreaEditor } from "./SourceAreaEditor";
 import { measureSourceArea, measureSourcePerimeter } from "./sourceAreaMeasurement";
 import { listTakeoffMeasurements } from "./takeoffItems.ts";
 import { MarkupQuantity, markupQuantityMeasurements } from "./MarkupQuantity.tsx";
-import { invalidateModelViews } from "./modelViewSnapshot";
+import { invalidateModelViews, markModelShown } from "./modelViewSnapshot";
 import { SourceBuildingViewer } from "./SourceBuildingViewer";
 import { SourceModelViewer } from "./SourceModelViewer";
 import { useCadViewFor } from "./useCadView";
@@ -125,6 +127,12 @@ function StudioContent() {
   const hydrating = (!s.persistenceHydrated && s.hydrationStatus !== "error") || s.hydrationStatus === "loading";
   const busy = useAnyBusy() || projectActivityBusy || hydrating;
   const [projectMenuOpen, setProjectMenuOpen] = useState(false);
+  // Other screens (the Takeoff and Sketch notices) open the Project dialog, which is where the source drawing register is.
+  useEffect(() => {
+    const open = () => setProjectMenuOpen(true);
+    window.addEventListener("xray:open-project-menu", open);
+    return () => window.removeEventListener("xray:open-project-menu", open);
+  }, []);
   const [newProjectOpen, setNewProjectOpen] = useState(false);
   const [creatingProject, setCreatingProject] = useState(false);
   const [newProjectError, setNewProjectError] = useState("");
@@ -198,6 +206,7 @@ function StudioContent() {
             : {}),
           clearSelection: s.clearSelection,
           suppressShapeKeys: s.pane === "model",
+          measuringBlocked: measuringBlockedReason(s.currentCalibration.locked, calibrationLineageForSheet(s.job, s.sheet).measurementIssue),
         },
         PANES
       );
@@ -558,8 +567,8 @@ function MeasurePane() {
         <EvidenceHighlightNotice />
         <LineworkStatus />
         {s.historyNote ? <p className="linework-status text-muted" role="status" data-state="history">{s.historyNote}</p> : null}
-        <AdjustableTopRow id="measure-tools" label="Measurement tools" minHeight={34} defaultCollapsed={!calibration.locked}>
-          <fieldset className="measure-tools" aria-label="Measurement tools" disabled={!sourceReady || !sourceIdentityReady || legacyReadOnly || !calibration.locked || Boolean(calibrationLineage.measurementIssue)}>
+        <AdjustableTopRow id="measure-tools" label="Measurement tools" minHeight={34} defaultCollapsed={!calibration.locked} contains="Run, Area, Gate, Marker, Rectangle, Circle, Arc, Angle, Snap">
+          <fieldset className="measure-tools" aria-label="Measurement tools" title={measuringBlockedReason(calibration.locked, calibrationLineage.measurementIssue) ?? undefined} disabled={!sourceReady || !sourceIdentityReady || legacyReadOnly || !calibration.locked || Boolean(calibrationLineage.measurementIssue)}>
             <button type="button" className="pill" aria-pressed={s.tool === "length"} onClick={() => s.setTool("length")}>Run <kbd>L</kbd></button>
             <button type="button" className="pill" aria-pressed={s.tool === "area"} onClick={() => s.setTool("area")}>Area <kbd>A</kbd></button>
             <button type="button" className="pill" aria-pressed={s.tool === "count"} onClick={() => s.setTool("count")}>Gate <kbd>C</kbd></button>
@@ -587,7 +596,7 @@ function MeasurePane() {
           </fieldset>
         </AdjustableTopRow>
         {legacyReadOnly ? <div className="integrity-notice" role="status"><strong>Saved measurements need source-coordinate recovery</strong><span>These older coordinates are preserved read-only. They cannot prove alignment to this source or authorize quantities. Export the current manifest in Proof before a reviewed retrace; automatic conversion is unavailable.</span><button type="button" className="pill" onClick={()=>s.setPane("proof")}>Open Proof for export</button></div> : null}
-        {!legacyReadOnly && notice ? <div className="integrity-notice" role={notice.alert ? "alert" : "status"}><strong>{notice.title}</strong><span>{notice.body}</span>{notice.review ? <button type="button" className="pill" onClick={() => s.setPane("overview")}>Review drawing register</button> : null}</div> : null}
+        {!legacyReadOnly && notice ? <div className="integrity-notice" role={notice.alert ? "alert" : "status"}><strong>{notice.title}</strong><span>{notice.body}</span>{notice.needsScale && source?.kind === "pdf" ? <button type="button" className="pill" data-testid="notice-scale-link" onClick={() => showScaleCard()}>Apply printed scale</button> : null}{notice.review ? <button type="button" className="pill" onClick={() => window.dispatchEvent(new CustomEvent("xray:open-project-menu"))}>Review drawing register</button> : null}</div> : null}
         {s.calibrationError ? <IntegrityNotice title="Calibration needs attention" message={s.calibrationError} /> : null}
         {s.traceError ? <IntegrityNotice title="Trace needs attention" message={s.traceError} /> : null}
         {s.documentError ? <IntegrityNotice title="Plan source needs attention" message={s.documentError} /> : null}
@@ -763,7 +772,7 @@ function SourceSketchPane() {
         <CadViewScaleAction />
         <EvidenceHighlightNotice />
       {(!calibration.locked || legacyReadOnly) && <div className="integrity-notice" role="status"><strong>Calibrate this source before drawing</strong><span>Sketch points use the original page coordinates and its locked scale.</span><button type="button" className="pill" onClick={() => s.setPane("measure")}>Open Measure to calibrate</button></div>}
-      {calibrationLineage.measurementIssue && !legacyReadOnly && <div className="integrity-notice" role="alert"><strong>Sketching paused · drawing lineage needs attention</strong><span>{calibrationLineage.measurementIssue}</span><button type="button" className="pill" onClick={() => s.setPane("overview")}>Review drawing register</button></div>}
+      {calibrationLineage.measurementIssue && !legacyReadOnly && <div className="integrity-notice" role="alert"><strong>Sketching paused · drawing lineage needs attention</strong><span>{calibrationLineage.measurementIssue}</span><button type="button" className="pill" onClick={() => window.dispatchEvent(new CustomEvent("xray:open-project-menu"))}>Review drawing register</button></div>}
       {s.calibrationError && <IntegrityNotice title="Calibration needs attention" message={s.calibrationError} />}
       <SheetBookmarks />
       <DocumentPreview binary={source} pageIndex={s.sheet} className="measure-document-preview" zoom={s.zoom2d} pan={s.pan2d} showSource={s.showSrc} onSourceReady={setSourceReady}>
@@ -1230,6 +1239,8 @@ function ModelPane() {
   useReportBusy("source-model", cad.status === "loading");
   const [chosenMode, setMode] = useState<"source" | "building" | null>(null);
   const mode = defaultModelPaneMode(binary?.kind, chosenMode);
+  // R-08: Source-linked components publish no camera either.
+  useEffect(() => { if (mode === "source") markModelShown(false); }, [mode]);
   const document = s.job.documents.find((item) => item.id === s.job.activeDocumentId);
   const drawingName = document?.name ?? s.job.name;
   const emptySourceMessage = !document || document.source === "sample"
