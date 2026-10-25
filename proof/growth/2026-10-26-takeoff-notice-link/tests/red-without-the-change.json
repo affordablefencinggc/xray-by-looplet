@@ -1,0 +1,79 @@
+{
+  "schema": "xray.takeoff.notice-link/v1",
+  "baseUrl": "http://127.0.0.1:8081/",
+  "mode": "red",
+  "startedAt": "2026-10-25T13:17:08.571Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "Synthetic-Unscaled-Plan.pdf": {
+      "path": "proof/growth/2026-10-25-plan-trace-locked-scale/fixture/Synthetic-Unscaled-Plan.pdf",
+      "sha256": "8a7fa6b9e7fee24150328ffa7658cfcc4b8b24ab7557bcd41ea65366c43dcb8b"
+    }
+  },
+  "source": {
+    "commit": "c008d8a388f1f5184e811a1ba4db4167defe57b2",
+    "subject": "Merge feature/r-wave1-3d-review: R-01 verified; R-02, R-07, R-08, R-14 walked and kept partial; keyboard orbit, pan, zoom and fit on the three 3D canvases; Fit recentres the plan-trace orbit target; recorded camera view saved with its project and restorable # checkpoint: r-wave1-merge",
+    "changes": "?? src/studio/measureGate.ts\n?? src/studio/scaleCardLink.ts"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "steps": [
+            {
+              "id": "the-printed-scale-card-starts-below-the-first-screen",
+              "pass": true,
+              "text": "card top 783, usable bottom 755"
+            },
+            {
+              "id": "the-notice-offers-an-apply-printed-scale-button",
+              "pass": false,
+              "text": "0 button in the notice"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "the-printed-scale-card-starts-below-the-first-screen",
+          "pass": true,
+          "text": "card top 783, usable bottom 755"
+        },
+        {
+          "id": "the-notice-offers-an-apply-printed-scale-button",
+          "pass": false,
+          "text": "0 button in the notice"
+        }
+      ]
+    }
+  ],
+  "failure": "desktop-1280x800: the-notice-offers-an-apply-printed-scale-button: 0 button in the notice",
+  "finishedAt": "2026-10-25T13:17:19.492Z"
+}

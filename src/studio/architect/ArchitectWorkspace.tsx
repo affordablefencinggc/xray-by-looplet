@@ -79,6 +79,7 @@ import { DrawingPrimitives } from "./DrawingPrimitives";
 import { Architect3D } from "./Architect3D";
 import { PlanModelSplit } from './PlanModelSplit';
 import { ArchitectInspector, NumberField } from "./ArchitectInspector";
+import { revealCanvas } from "../orbitKeyboard";
 import "./architect.css";
 type Tool =
   | "select"
@@ -709,7 +710,7 @@ export function ArchitectWorkspace() {
         }
       }}
     >
-      <AdjustableTopRow id="design-header" label="Design header" minHeight={48}>
+      <AdjustableTopRow id="design-header" label="Design header" minHeight={48} contains="Load demonstration, Backup, Restore">
       <header className="architect-header">
         <div>
           <span className="kicker">ARCHITECTURAL SKETCH · MILLIMETRES</span>
@@ -865,7 +866,7 @@ export function ArchitectWorkspace() {
       <AlterationStagePreview project={p} onChange={commit} />
       {panel === "draw" && (
         <>
-          <AdjustableTopRow id="design-tools" label="Drawing tools" minHeight={48}>
+          <AdjustableTopRow id="design-tools" label="Drawing tools" minHeight={48} contains="Select, Wall, Door, Window, Slab, Roof, Line, Circle, Dimension, Free dimension, Room tag, Section, Grid, Undo, Redo, Fit, tracking and exact entry">
           <div className="arch-toolbar" aria-label="Architectural drawing tools">
             {(Object.keys(toolNames) as Tool[]).map((t) => (
               <button
@@ -908,7 +909,7 @@ export function ArchitectWorkspace() {
             >
               <Redo2 size={15} />
             </button>
-            <button onClick={fit}>
+            <button onClick={() => { fit(); revealCanvas(document.querySelector("canvas[aria-label='Live architectural 3D model']")); }}>
               <Maximize size={14} /> Fit
             </button>
           </div>

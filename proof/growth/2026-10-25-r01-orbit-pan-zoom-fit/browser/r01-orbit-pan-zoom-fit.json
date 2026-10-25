@@ -2,7 +2,7 @@
   "schema": "xray.r01.orbit-pan-zoom-fit/v1",
   "baseUrl": "http://127.0.0.1:8081/",
   "mode": "green",
-  "startedAt": "2026-10-25T12:37:01.395Z",
+  "startedAt": "2026-10-25T15:34:56.793Z",
   "host": "Daniels",
   "node": "v24.19.0",
   "fixtures": {
@@ -12,8 +12,8 @@
     }
   },
   "source": {
-    "commit": "2f21538106d634d1e50a60ca26288f080eb078ac",
-    "subject": "fix(3d): the recorded view writer refuses an out-of-bounds or oversized view; tests for additivity, size and bounds # checkpoint: r08-h0-bounds",
+    "commit": "dcdf0b79935e9a3714d6076138decf8b09a08bbe",
+    "subject": "fix(R-14): the orbit key hint is hidden while fly or walk owns the keyboard, re-checked on every mode switch",
     "changes": ""
   },
   "runs": [
@@ -41,7 +41,7 @@
             {
               "id": "orbit-drag-turns-the-model",
               "pass": true,
-              "text": "hash 742494518 -> 335802931; box 444,88-817,446 centre 631,267 in a 1278x480 canvas"
+              "text": "hash 742494518 -> 457499602; box 444,87-817,444 centre 631,266 in a 1278x480 canvas"
             },
             {
               "id": "pan-drag-moves-the-model",
@@ -51,7 +51,7 @@
             {
               "id": "wheel-zooms-in",
               "pass": true,
-              "text": "box area 131406 -> 257232"
+              "text": "box area 131769 -> 257232"
             },
             {
               "id": "wheel-zooms-out",
@@ -71,7 +71,7 @@
             {
               "id": "fit-brings-a-panned-away-model-back",
               "pass": true,
-              "text": "box 455,188-837,366 centre 646,277 in a 1278x480 canvas; opened with centre 643,277"
+              "text": "box 455,189-837,366 centre 646,278 in a 1278x480 canvas; opened with centre 643,277"
             },
             {
               "id": "fit-brings-a-zoomed-far-out-model-back",
@@ -86,7 +86,7 @@
             {
               "id": "fit-after-the-window-changed-shape",
               "pass": true,
-              "text": "window 1280x800 -> 834x1112; box 162,262-688,509 centre 425,386 in a 832x667 canvas"
+              "text": "window 1280x800 -> 834x1112; box 161,262-686,510 centre 424,386 in a 832x667 canvas"
             },
             {
               "id": "keyboard-canvas-is-reached-by-tab",
@@ -101,7 +101,7 @@
             {
               "id": "keyboard-shift-arrow-orbits-the-model",
               "pass": true,
-              "text": "image hash 200482812 -> 974097113"
+              "text": "image hash 200482812 -> 736025445"
             },
             {
               "id": "keyboard-plus-and-minus-zoom",
@@ -142,22 +142,22 @@
             {
               "id": "orbit-drag-turns-the-model",
               "pass": true,
-              "text": "hash 325876263 -> 376985658; box 90,86-384,314 centre 237,200 in a 472x400 canvas"
+              "text": "hash 325876263 -> 259940117; box 90,86-385,314 centre 238,200 in a 472x400 canvas"
             },
             {
               "id": "pan-drag-moves-the-model",
               "pass": true,
-              "text": "centre x 237 -> 362"
+              "text": "centre x 238 -> 362"
             },
             {
               "id": "wheel-zooms-in",
               "pass": true,
-              "text": "box area 48840 -> 70560"
+              "text": "box area 48840 -> 70770"
             },
             {
               "id": "wheel-zooms-out",
               "pass": true,
-              "text": "box area 70560 -> 26270"
+              "text": "box area 70770 -> 26270"
             },
             {
               "id": "fit-restores-the-opening-view",
@@ -177,7 +177,7 @@
             {
               "id": "fit-brings-a-zoomed-far-out-model-back",
               "pass": true,
-              "text": "after zooming far out: no model pixels in a 472x400 canvas; after Fit: box 74,124-399,331 centre 237,228 in a 472x400 canvas"
+              "text": "after zooming far out: box 210,185-262,218 centre 236,202 in a 472x400 canvas; after Fit: box 74,124-399,331 centre 237,228 in a 472x400 canvas"
             },
             {
               "id": "fit-brings-a-zoomed-far-in-model-back",
@@ -187,7 +187,7 @@
             {
               "id": "fit-after-the-window-changed-shape",
               "pass": true,
-              "text": "window 1280x800 -> 834x1112; box 136,90-448,289 centre 292,190 in a 583x319 canvas"
+              "text": "window 1280x800 -> 834x1112; box 137,90-448,289 centre 293,190 in a 583x319 canvas"
             },
             {
               "id": "keyboard-canvas-is-reached-by-tab",
@@ -202,7 +202,7 @@
             {
               "id": "keyboard-shift-arrow-orbits-the-model",
               "pass": true,
-              "text": "image hash 746284520 -> 34000974"
+              "text": "image hash 137520839 -> 218936748"
             },
             {
               "id": "keyboard-plus-and-minus-zoom",
@@ -238,7 +238,7 @@
             {
               "id": "orbit-drag-turns-the-model",
               "pass": true,
-              "text": "hash 143177015 -> 9137686; box 156,64-463,295 centre 310,180 in a 620x360 canvas"
+              "text": "hash 143177015 -> 397036729; box 156,63-463,295 centre 310,179 in a 620x360 canvas"
             },
             {
               "id": "pan-drag-moves-the-model",
@@ -283,7 +283,7 @@
             {
               "id": "fit-after-the-window-changed-shape",
               "pass": true,
-              "text": "window 1280x800 -> 834x1112; box 190,134-647,427 centre 419,281 in a 834x476 canvas"
+              "text": "window 1280x800 -> 834x1112; box 189,133-647,426 centre 418,280 in a 834x476 canvas"
             },
             {
               "id": "keyboard-canvas-is-reached-by-tab",
@@ -298,7 +298,7 @@
             {
               "id": "keyboard-shift-arrow-orbits-the-model",
               "pass": true,
-              "text": "image hash 148982048 -> 911837902"
+              "text": "image hash 224793542 -> 852746748"
             },
             {
               "id": "keyboard-plus-and-minus-zoom",
@@ -335,7 +335,7 @@
             {
               "id": "orbit-drag-turns-the-model",
               "pass": true,
-              "text": "hash 221411823 -> 865116342; box 74,98-539,275 centre 307,187 in a 620x360 canvas"
+              "text": "hash 221411823 -> 265997216; box 73,97-540,277 centre 307,187 in a 620x360 canvas"
             },
             {
               "id": "pan-drag-moves-the-model",
@@ -345,7 +345,7 @@
             {
               "id": "wheel-zooms-in",
               "pass": true,
-              "text": "box area 69480 -> 115830"
+              "text": "box area 69300 -> 115830"
             },
             {
               "id": "wheel-zooms-out",
@@ -380,7 +380,7 @@
             {
               "id": "fit-after-the-window-changed-shape",
               "pass": true,
-              "text": "window 1280x800 -> 834x1112; box 165,166-765,357 centre 465,262 in a 834x480 canvas"
+              "text": "window 1280x800 -> 834x1112; box 164,166-765,357 centre 465,262 in a 834x480 canvas"
             },
             {
               "id": "keyboard-canvas-is-reached-by-tab",
@@ -395,7 +395,7 @@
             {
               "id": "keyboard-shift-arrow-orbits-the-model",
               "pass": true,
-              "text": "image hash 640108160 -> 259715239"
+              "text": "image hash 544950847 -> 142724533"
             },
             {
               "id": "keyboard-plus-and-minus-zoom",
@@ -441,17 +441,17 @@
             {
               "id": "orbit-drag-turns-the-model",
               "pass": true,
-              "text": "hash 272970752 -> 594581134; box 192,173-685,602 centre 439,388 in a 832x667 canvas"
+              "text": "hash 272970752 -> 641616436; box 193,170-686,603 centre 440,387 in a 832x667 canvas"
             },
             {
               "id": "pan-drag-moves-the-model",
               "pass": true,
-              "text": "centre x 439 -> 580"
+              "text": "centre x 440 -> 580"
             },
             {
               "id": "wheel-zooms-in",
               "pass": true,
-              "text": "box area 211926 -> 303912"
+              "text": "box area 211068 -> 303912"
             },
             {
               "id": "wheel-zooms-out",
@@ -486,7 +486,7 @@
             {
               "id": "fit-after-the-window-changed-shape",
               "pass": true,
-              "text": "window 834x1112 -> 1280x800; box 456,189-833,367 centre 645,278 in a 1278x480 canvas"
+              "text": "window 834x1112 -> 1280x800; box 458,189-840,366 centre 649,278 in a 1278x480 canvas"
             },
             {
               "id": "keyboard-canvas-is-reached-by-tab",
@@ -501,7 +501,7 @@
             {
               "id": "keyboard-shift-arrow-orbits-the-model",
               "pass": true,
-              "text": "image hash 774998168 -> 980074962"
+              "text": "image hash 101624367 -> 409176439"
             },
             {
               "id": "keyboard-plus-and-minus-zoom",
@@ -542,7 +542,7 @@
             {
               "id": "orbit-drag-turns-the-model",
               "pass": true,
-              "text": "hash 114087680 -> 909674075; box 135,21-447,297 centre 291,159 in a 583x319 canvas"
+              "text": "hash 114087680 -> 960471461; box 135,21-447,297 centre 291,159 in a 583x319 canvas"
             },
             {
               "id": "pan-drag-moves-the-model",
@@ -577,17 +577,17 @@
             {
               "id": "fit-brings-a-zoomed-far-out-model-back",
               "pass": true,
-              "text": "after zooming far out: no model pixels in a 583x319 canvas; after Fit: box 136,89-448,289 centre 292,189 in a 583x319 canvas"
+              "text": "after zooming far out: box 266,145-316,177 centre 291,161 in a 583x319 canvas; after Fit: box 136,89-448,289 centre 292,189 in a 583x319 canvas"
             },
             {
               "id": "fit-brings-a-zoomed-far-in-model-back",
               "pass": true,
-              "text": "after zooming far in: box 256,0-558,54 centre 407,27 in a 583x319 canvas; after Fit: box 136,89-448,289 centre 292,189 in a 583x319 canvas"
+              "text": "after zooming far in: box 260,0-510,73 centre 385,37 in a 583x319 canvas; after Fit: box 136,89-448,289 centre 292,189 in a 583x319 canvas"
             },
             {
               "id": "fit-after-the-window-changed-shape",
               "pass": true,
-              "text": "window 834x1112 -> 1280x800; box 74,124-399,331 centre 237,228 in a 472x400 canvas"
+              "text": "window 834x1112 -> 1280x800; box 75,124-399,331 centre 237,228 in a 472x400 canvas"
             },
             {
               "id": "keyboard-canvas-is-reached-by-tab",
@@ -602,7 +602,7 @@
             {
               "id": "keyboard-shift-arrow-orbits-the-model",
               "pass": true,
-              "text": "image hash 900938120 -> 956082487"
+              "text": "image hash 584960072 -> 522406279"
             },
             {
               "id": "keyboard-plus-and-minus-zoom",
@@ -638,17 +638,17 @@
             {
               "id": "orbit-drag-turns-the-model",
               "pass": true,
-              "text": "hash 193371272 -> 114223423; box 187,41-649,453 centre 418,247 in a 834x476 canvas"
+              "text": "hash 193371272 -> 916649533; box 187,41-649,452 centre 418,247 in a 834x476 canvas"
             },
             {
               "id": "pan-drag-moves-the-model",
               "pass": true,
-              "text": "centre x 418 -> 582"
+              "text": "centre x 418 -> 583"
             },
             {
               "id": "wheel-zooms-in",
               "pass": true,
-              "text": "box area 191580 -> 248948"
+              "text": "box area 191992 -> 248948"
             },
             {
               "id": "wheel-zooms-out",
@@ -698,7 +698,7 @@
             {
               "id": "keyboard-shift-arrow-orbits-the-model",
               "pass": true,
-              "text": "image hash 171247797 -> 498455860"
+              "text": "image hash 747679735 -> 71314423"
             },
             {
               "id": "keyboard-plus-and-minus-zoom",
@@ -735,7 +735,7 @@
             {
               "id": "orbit-drag-turns-the-model",
               "pass": true,
-              "text": "hash 361161003 -> 40241900; box 172,48-681,479 centre 427,264 in a 834x480 canvas"
+              "text": "hash 361161003 -> 620354440; box 173,48-681,479 centre 427,264 in a 834x480 canvas"
             },
             {
               "id": "pan-drag-moves-the-model",
@@ -745,12 +745,12 @@
             {
               "id": "wheel-zooms-in",
               "pass": true,
-              "text": "box area 212052 -> 257702"
+              "text": "box area 212052 -> 258240"
             },
             {
               "id": "wheel-zooms-out",
               "pass": true,
-              "text": "box area 257702 -> 92316"
+              "text": "box area 258240 -> 92610"
             },
             {
               "id": "fit-restores-the-opening-view",
@@ -795,7 +795,7 @@
             {
               "id": "keyboard-shift-arrow-orbits-the-model",
               "pass": true,
-              "text": "image hash 953824327 -> 56561951"
+              "text": "image hash 505390356 -> 52080578"
             },
             {
               "id": "keyboard-plus-and-minus-zoom",
@@ -837,8 +837,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 81664,
-      "sha256": "7e37a29e182e6212bb29ce82a46e28c9363c171fba01119988fc90dfb2f8a38f"
+      "bytes": 83621,
+      "sha256": "6e0e40d52d49bd5a01f821a42477f599df4bbfbc7c57bf491c913023492e2c38"
     },
     {
       "kind": "traced synthetic plan (Visualise): panned far away, nothing of the model on the canvas",
@@ -847,8 +847,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 47174,
-      "sha256": "eb1f829c8d72033053bf7bb64161c8a2faef277d7b31953f8eefea207f594a95"
+      "bytes": 49535,
+      "sha256": "3ee530ace646269c57e74bb1bf96ba4c7af373b9be15f04c1f82f50024b66874"
     },
     {
       "kind": "traced synthetic plan (Visualise): after Fit",
@@ -857,8 +857,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 81965,
-      "sha256": "c6baa96962ad6b814b0020a4134a6425a385046c8e90f5aaceac0d9a3258e94e"
+      "bytes": 81964,
+      "sha256": "edc92beb5c919916fbd864263a2027baaf1f43b4f420caeeed9c31fe1815b9f3"
     },
     {
       "kind": "traced synthetic plan (Visualise): after the window changed from desktop-1280x800 to tablet-834x1112, then Fit",
@@ -867,8 +867,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 104067,
-      "sha256": "93ab9e1d48ecc6fc82a08c881406fc68928c219062d47f5d9ddc89e6eac6f2ab"
+      "bytes": 104074,
+      "sha256": "db10bde36222c9f12379fe6585d2524d6f2a950ae5d3d5b23eb07f2cb3984662"
     },
     {
       "kind": "traced synthetic plan (Visualise): after keyboard pan away and Home",
@@ -877,8 +877,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 82070,
-      "sha256": "ee155acc68bbb546692affdc3c7579a6df64b72587511f22ac041d24ef1ea453"
+      "bytes": 84950,
+      "sha256": "deb40eb4d86036d3b49d6f0e45a03787bbeccbafa89fa04dc298fc3494133859"
     },
     {
       "kind": "demonstration design (Design workspace): as it opens",
@@ -897,8 +897,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 128174,
-      "sha256": "588760023636fee21bec72375942bec0dc5c557cb04460d43b108d3e8c7963b0"
+      "bytes": 130671,
+      "sha256": "a54e99e07a600b9a6dad3838a0dc730a2440d1b1260f2b4fd6d56052286d9af9"
     },
     {
       "kind": "demonstration design (Design workspace): panned far away, nothing of the model on the canvas",
@@ -907,8 +907,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 97462,
-      "sha256": "f1e236f864bfdff084ef04accf6ad61b9acc238c8fcab8281abb6c6d4a664685"
+      "bytes": 99914,
+      "sha256": "d743cd87c3977833df53e56b5f3492d681cf5344d2f849aa30b1547fa8225d61"
     },
     {
       "kind": "demonstration design (Design workspace): after Fit",
@@ -917,8 +917,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 133735,
-      "sha256": "ce61f9908f223a159b505d5e956e3ea9edef8ce29b947c3f0cf1680013e3c67f"
+      "bytes": 148283,
+      "sha256": "2b6e788f4d66c8b5c0c5d856b6a68933f70b19b6f7fd36d8178ca382428a7417"
     },
     {
       "kind": "demonstration design (Design workspace): after the window changed from desktop-1280x800 to tablet-834x1112, then Fit",
@@ -927,8 +927,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 141209,
-      "sha256": "9c87c5c012999d0f544b69c404d7d49db152b0e4a46084e818e6bc0baf2c9114"
+      "bytes": 141163,
+      "sha256": "8377fcb03e7483060f26fd92dc0a0c345f042c935eb314a20f6b855184c399a6"
     },
     {
       "kind": "demonstration design (Design workspace): after keyboard pan away and Home",
@@ -937,8 +937,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 148299,
-      "sha256": "6dc7062437a20dbd5611acef1ea19668caf5f06f66493958f363caae6ef6fb37"
+      "bytes": 149629,
+      "sha256": "8cefb110c80a6858352a0df27f200de73a13279849c93c1670474ea21c06a117"
     },
     {
       "kind": "authored design (Visualise): as it opens",
@@ -957,8 +957,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 133470,
-      "sha256": "2e909339a3bb0502e9e763644017cf13e71e8021ebe1687bc67b1145fecdb0a9"
+      "bytes": 135723,
+      "sha256": "955273f2930bbd451ca2f641545af29462c1282e59317bf1612788c964528dda"
     },
     {
       "kind": "authored design (Visualise): panned far away, nothing of the model on the canvas",
@@ -967,8 +967,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 120407,
-      "sha256": "c4348f03f58c2ddab95ee0ce968c0190d246aace077289daa12c0ddd78140538"
+      "bytes": 122723,
+      "sha256": "d3a138cd843d3855cb098e2331a2b7d735df17aac36984c61ec40292bbd7fa3c"
     },
     {
       "kind": "authored design (Visualise): after Fit",
@@ -987,8 +987,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 147992,
-      "sha256": "b193fbe457c01b6cccec1bb919ed8c104b6c9fb388868a734fed588374aa007e"
+      "bytes": 147161,
+      "sha256": "b0b10a654c395140565285633758128421618444bf332bf604085904a5004ce9"
     },
     {
       "kind": "authored design (Visualise): after keyboard pan away and Home",
@@ -997,8 +997,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 153853,
-      "sha256": "d748e9b8648f9cc7f8276de01a66bc7b3b794f8bb7a68b343e659b98569e58ec"
+      "bytes": 155835,
+      "sha256": "53ffda306bd4affc0bb4ae52c77bc8bc7b80e844389b27796e2089871dfde933"
     },
     {
       "kind": "bundled Ruffles sample reconstruction (Visualise): as it opens",
@@ -1017,8 +1017,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 161885,
-      "sha256": "548384c762c5164b9088e73e16700accbedf44f01a11e670a4df244f9cba76c2"
+      "bytes": 164179,
+      "sha256": "9dc3e01560f309d9de554e28e2a4dc3475dce93d787fbfa9d6714ee0265f5f19"
     },
     {
       "kind": "bundled Ruffles sample reconstruction (Visualise): panned far away, nothing of the model on the canvas",
@@ -1027,8 +1027,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 138238,
-      "sha256": "e7ee3066f324244a7a21ee9c351a297a9e6459de5a77e6c39ad3fd671b0f7890"
+      "bytes": 140455,
+      "sha256": "ea9ba51481ddf2aa5df63827b680b2928837268d4ba3b1fa0bc8f1625eea23b4"
     },
     {
       "kind": "bundled Ruffles sample reconstruction (Visualise): after Fit",
@@ -1047,8 +1047,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 154292,
-      "sha256": "abefd72030490ed6b5efd27ed097f7af4ec9ede70afda2c54cd9b449669dd8c8"
+      "bytes": 154348,
+      "sha256": "b94aa17839b5f57922ad41d05ab4a03b018965f7072b2c0209ed50e1b80eaf7c"
     },
     {
       "kind": "bundled Ruffles sample reconstruction (Visualise): after keyboard pan away and Home",
@@ -1057,8 +1057,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 178106,
-      "sha256": "8652d6b181d611567c7317495f04548f86d4975db679b9c9525b884190442771"
+      "bytes": 180263,
+      "sha256": "ece7b4b5f63217f0a9be0e5c3d80979f94e9c3e28c730c76d6e81636e3636444"
     },
     {
       "kind": "traced synthetic plan (Visualise): as it opens",
@@ -1077,8 +1077,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 104430,
-      "sha256": "3744f5905646ce6767fc55a8e264a03672811ac02177eda6503b29c39523dd32"
+      "bytes": 106129,
+      "sha256": "074cc1e04396935f487061d1378707e9c4dfbe7cbe47660c729b1bed40309e23"
     },
     {
       "kind": "traced synthetic plan (Visualise): panned far away, nothing of the model on the canvas",
@@ -1087,8 +1087,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 57289,
-      "sha256": "08f887a3655178cacdf7c1023da6e116089c4b5c9e9aa21285fd90d1920269fc"
+      "bytes": 59579,
+      "sha256": "4527b0b1fa0fc45ea784130467d11e10f8f6ae056c82738434850151ad65bc14"
     },
     {
       "kind": "traced synthetic plan (Visualise): after Fit",
@@ -1097,8 +1097,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 103684,
-      "sha256": "9368fa1edc32599d01e4c1f1ecaadee5e29834632211d8a061983cfb1264e2e7"
+      "bytes": 103700,
+      "sha256": "8adcca3a0e4dcce93bc5789d80cafa269c334625556e66668366d374d83e9553"
     },
     {
       "kind": "traced synthetic plan (Visualise): after the window changed from tablet-834x1112 to desktop-1280x800, then Fit",
@@ -1107,8 +1107,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 82080,
-      "sha256": "a4ca262c4f1ccdf06e86525dfe6e1b6296ff1129cd4e746667fc49ef8cfcaa2b"
+      "bytes": 81628,
+      "sha256": "2e0e8c3d90076541ee7f574aeaa1c2aa56b8064ac553155232dd959500f51586"
     },
     {
       "kind": "traced synthetic plan (Visualise): after keyboard pan away and Home",
@@ -1117,8 +1117,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 105452,
-      "sha256": "9d2ffbf8504642c7e869297ed44d94169eaa2e14bd08a291389e9c6e9b8586f6"
+      "bytes": 108397,
+      "sha256": "f97ac231f010f3fbbfaab7e48c90f33467cc5c529afaf75c1bfa1de1b5c96311"
     },
     {
       "kind": "demonstration design (Design workspace): as it opens",
@@ -1137,8 +1137,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 123525,
-      "sha256": "55381c2cb20628232868925c4501fc3228dd6527cdacaab24d64c11792e8e199"
+      "bytes": 124227,
+      "sha256": "d2f3e80ee2466c930459da539061a1dbff970650201a263662205f6c056065d8"
     },
     {
       "kind": "demonstration design (Design workspace): panned far away, nothing of the model on the canvas",
@@ -1147,8 +1147,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 99518,
-      "sha256": "c66c1cfe3057c66858967b88de8337e2d80477b84733af2042959fc0ccf794da"
+      "bytes": 101809,
+      "sha256": "f116b2df026578b19e89cb43715e2b1bc02e9e95c0a8b81ba596329e06da11c5"
     },
     {
       "kind": "demonstration design (Design workspace): after Fit",
@@ -1157,8 +1157,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 124405,
-      "sha256": "bd7d2de27f8b21a47770386648f257f861e0b826ef94354f9c7af36acc37aa1b"
+      "bytes": 144430,
+      "sha256": "6e0287ec2ac484891d24e08f74213320a6a4ca4455fc7988672ba85577a39ee2"
     },
     {
       "kind": "demonstration design (Design workspace): after the window changed from tablet-834x1112 to desktop-1280x800, then Fit",
@@ -1167,8 +1167,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 141695,
-      "sha256": "14aa8a9f2e8509feebcee163e86ad1e0eced07e5ff4dfc23be62b930d143d515"
+      "bytes": 141367,
+      "sha256": "9b46ad5c7eeb24afe1aab61e4572dd910721dd1a4b5d0949ead1bf54612a85d9"
     },
     {
       "kind": "demonstration design (Design workspace): after keyboard pan away and Home",
@@ -1177,8 +1177,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 144990,
-      "sha256": "f46bfa5329da058c7a87e688fd79b0f6b62d60a2a39dda587edfe8021a8cb040"
+      "bytes": 144663,
+      "sha256": "8a351a7f6b7007839bf53f273c2cb60126a16613112a5b84f733f1eee863c3cf"
     },
     {
       "kind": "authored design (Visualise): as it opens",
@@ -1197,8 +1197,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 129302,
-      "sha256": "2227a912cc4a6291a177999cbfd0ac9270b6a681f20a4f3bfd2a1cbbb974002e"
+      "bytes": 131232,
+      "sha256": "7cb7047be4b941f07a72e0870c301abd29b9cd2a3563a31975c0ae3e211787b7"
     },
     {
       "kind": "authored design (Visualise): panned far away, nothing of the model on the canvas",
@@ -1207,8 +1207,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 101794,
-      "sha256": "40f240028ea7acb75817e7fbd2a29731ca1f98ad8e669fdc600a92d1f4b3e42b"
+      "bytes": 104074,
+      "sha256": "d98ce2b699c9734dc11f2aeafe44a42be44caf9954d3537d26ae7db194d3295d"
     },
     {
       "kind": "authored design (Visualise): after Fit",
@@ -1227,8 +1227,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 152582,
-      "sha256": "c33d51caaf7b55cdfed5600ea0eb095d298dcb54bd383e9fdc6bc61d4a5adeae"
+      "bytes": 152578,
+      "sha256": "59f2efd057c59a9ab34f1fa6ba86e88b8b001947dc343b404f3cf2a23f4325d2"
     },
     {
       "kind": "authored design (Visualise): after keyboard pan away and Home",
@@ -1237,8 +1237,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 147908,
-      "sha256": "07af5a98c61c614cec8da5f679b00e482a8bea4ff55451c5bb85bc0b9fe773e5"
+      "bytes": 150212,
+      "sha256": "23da49a17f573168835056d64fa36ce4e41b24cc156fcf21d1a25d9ad95a5fbb"
     },
     {
       "kind": "bundled Ruffles sample reconstruction (Visualise): as it opens",
@@ -1257,8 +1257,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 136117,
-      "sha256": "d49dba882adf6ac117c191e8c6d2c82ae235f17efd9ca09c7ad5fd0503c1cf1e"
+      "bytes": 138847,
+      "sha256": "8f0b98c9c914f48261a3a3b5106a279d2de28d4d0364a49b76798f9e92bd51dc"
     },
     {
       "kind": "bundled Ruffles sample reconstruction (Visualise): panned far away, nothing of the model on the canvas",
@@ -1267,8 +1267,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 95507,
-      "sha256": "8a1e650e9862ea6e01112ae0f34cdc916ab429c4fcb58d87e0c2098e5594fb8e"
+      "bytes": 97974,
+      "sha256": "71d4497aecbd014c02967f5ccddfea543ba872e9084a7650694b066289df7766"
     },
     {
       "kind": "bundled Ruffles sample reconstruction (Visualise): after Fit",
@@ -1287,8 +1287,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 178189,
-      "sha256": "fe0df1a22f31abc42c9c301350de9446b3ee599fff1d658f7a3ffaf45c8f5c11"
+      "bytes": 177609,
+      "sha256": "500176172a3107e477b895f4a509ee98817e32b0c380d43ff96c84b7812f6479"
     },
     {
       "kind": "bundled Ruffles sample reconstruction (Visualise): after keyboard pan away and Home",
@@ -1297,8 +1297,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 154841,
-      "sha256": "44b1aa75ab6f0d05b94a863dd7320956fdbab047c70628be211730254b676792"
+      "bytes": 156965,
+      "sha256": "0624315ed8f7bead4bc764365d1efa2a9b1e659e466b2c4e9491fac77ff32f84"
     }
   ],
   "browserErrors": [],
@@ -1322,7 +1322,7 @@
         {
           "id": "orbit-drag-turns-the-model",
           "pass": true,
-          "text": "hash 742494518 -> 335802931; box 444,88-817,446 centre 631,267 in a 1278x480 canvas"
+          "text": "hash 742494518 -> 457499602; box 444,87-817,444 centre 631,266 in a 1278x480 canvas"
         },
         {
           "id": "pan-drag-moves-the-model",
@@ -1332,7 +1332,7 @@
         {
           "id": "wheel-zooms-in",
           "pass": true,
-          "text": "box area 131406 -> 257232"
+          "text": "box area 131769 -> 257232"
         },
         {
           "id": "wheel-zooms-out",
@@ -1352,7 +1352,7 @@
         {
           "id": "fit-brings-a-panned-away-model-back",
           "pass": true,
-          "text": "box 455,188-837,366 centre 646,277 in a 1278x480 canvas; opened with centre 643,277"
+          "text": "box 455,189-837,366 centre 646,278 in a 1278x480 canvas; opened with centre 643,277"
         },
         {
           "id": "fit-brings-a-zoomed-far-out-model-back",
@@ -1367,7 +1367,7 @@
         {
           "id": "fit-after-the-window-changed-shape",
           "pass": true,
-          "text": "window 1280x800 -> 834x1112; box 162,262-688,509 centre 425,386 in a 832x667 canvas"
+          "text": "window 1280x800 -> 834x1112; box 161,262-686,510 centre 424,386 in a 832x667 canvas"
         },
         {
           "id": "keyboard-canvas-is-reached-by-tab",
@@ -1382,7 +1382,7 @@
         {
           "id": "keyboard-shift-arrow-orbits-the-model",
           "pass": true,
-          "text": "image hash 200482812 -> 974097113"
+          "text": "image hash 200482812 -> 736025445"
         },
         {
           "id": "keyboard-plus-and-minus-zoom",
@@ -1423,22 +1423,22 @@
         {
           "id": "orbit-drag-turns-the-model",
           "pass": true,
-          "text": "hash 325876263 -> 376985658; box 90,86-384,314 centre 237,200 in a 472x400 canvas"
+          "text": "hash 325876263 -> 259940117; box 90,86-385,314 centre 238,200 in a 472x400 canvas"
         },
         {
           "id": "pan-drag-moves-the-model",
           "pass": true,
-          "text": "centre x 237 -> 362"
+          "text": "centre x 238 -> 362"
         },
         {
           "id": "wheel-zooms-in",
           "pass": true,
-          "text": "box area 48840 -> 70560"
+          "text": "box area 48840 -> 70770"
         },
         {
           "id": "wheel-zooms-out",
           "pass": true,
-          "text": "box area 70560 -> 26270"
+          "text": "box area 70770 -> 26270"
         },
         {
           "id": "fit-restores-the-opening-view",
@@ -1458,7 +1458,7 @@
         {
           "id": "fit-brings-a-zoomed-far-out-model-back",
           "pass": true,
-          "text": "after zooming far out: no model pixels in a 472x400 canvas; after Fit: box 74,124-399,331 centre 237,228 in a 472x400 canvas"
+          "text": "after zooming far out: box 210,185-262,218 centre 236,202 in a 472x400 canvas; after Fit: box 74,124-399,331 centre 237,228 in a 472x400 canvas"
         },
         {
           "id": "fit-brings-a-zoomed-far-in-model-back",
@@ -1468,7 +1468,7 @@
         {
           "id": "fit-after-the-window-changed-shape",
           "pass": true,
-          "text": "window 1280x800 -> 834x1112; box 136,90-448,289 centre 292,190 in a 583x319 canvas"
+          "text": "window 1280x800 -> 834x1112; box 137,90-448,289 centre 293,190 in a 583x319 canvas"
         },
         {
           "id": "keyboard-canvas-is-reached-by-tab",
@@ -1483,7 +1483,7 @@
         {
           "id": "keyboard-shift-arrow-orbits-the-model",
           "pass": true,
-          "text": "image hash 746284520 -> 34000974"
+          "text": "image hash 137520839 -> 218936748"
         },
         {
           "id": "keyboard-plus-and-minus-zoom",
@@ -1519,7 +1519,7 @@
         {
           "id": "orbit-drag-turns-the-model",
           "pass": true,
-          "text": "hash 143177015 -> 9137686; box 156,64-463,295 centre 310,180 in a 620x360 canvas"
+          "text": "hash 143177015 -> 397036729; box 156,63-463,295 centre 310,179 in a 620x360 canvas"
         },
         {
           "id": "pan-drag-moves-the-model",
@@ -1564,7 +1564,7 @@
         {
           "id": "fit-after-the-window-changed-shape",
           "pass": true,
-          "text": "window 1280x800 -> 834x1112; box 190,134-647,427 centre 419,281 in a 834x476 canvas"
+          "text": "window 1280x800 -> 834x1112; box 189,133-647,426 centre 418,280 in a 834x476 canvas"
         },
         {
           "id": "keyboard-canvas-is-reached-by-tab",
@@ -1579,7 +1579,7 @@
         {
           "id": "keyboard-shift-arrow-orbits-the-model",
           "pass": true,
-          "text": "image hash 148982048 -> 911837902"
+          "text": "image hash 224793542 -> 852746748"
         },
         {
           "id": "keyboard-plus-and-minus-zoom",
@@ -1616,7 +1616,7 @@
         {
           "id": "orbit-drag-turns-the-model",
           "pass": true,
-          "text": "hash 221411823 -> 865116342; box 74,98-539,275 centre 307,187 in a 620x360 canvas"
+          "text": "hash 221411823 -> 265997216; box 73,97-540,277 centre 307,187 in a 620x360 canvas"
         },
         {
           "id": "pan-drag-moves-the-model",
@@ -1626,7 +1626,7 @@
         {
           "id": "wheel-zooms-in",
           "pass": true,
-          "text": "box area 69480 -> 115830"
+          "text": "box area 69300 -> 115830"
         },
         {
           "id": "wheel-zooms-out",
@@ -1661,7 +1661,7 @@
         {
           "id": "fit-after-the-window-changed-shape",
           "pass": true,
-          "text": "window 1280x800 -> 834x1112; box 165,166-765,357 centre 465,262 in a 834x480 canvas"
+          "text": "window 1280x800 -> 834x1112; box 164,166-765,357 centre 465,262 in a 834x480 canvas"
         },
         {
           "id": "keyboard-canvas-is-reached-by-tab",
@@ -1676,7 +1676,7 @@
         {
           "id": "keyboard-shift-arrow-orbits-the-model",
           "pass": true,
-          "text": "image hash 640108160 -> 259715239"
+          "text": "image hash 544950847 -> 142724533"
         },
         {
           "id": "keyboard-plus-and-minus-zoom",
@@ -1713,17 +1713,17 @@
         {
           "id": "orbit-drag-turns-the-model",
           "pass": true,
-          "text": "hash 272970752 -> 594581134; box 192,173-685,602 centre 439,388 in a 832x667 canvas"
+          "text": "hash 272970752 -> 641616436; box 193,170-686,603 centre 440,387 in a 832x667 canvas"
         },
         {
           "id": "pan-drag-moves-the-model",
           "pass": true,
-          "text": "centre x 439 -> 580"
+          "text": "centre x 440 -> 580"
         },
         {
           "id": "wheel-zooms-in",
           "pass": true,
-          "text": "box area 211926 -> 303912"
+          "text": "box area 211068 -> 303912"
         },
         {
           "id": "wheel-zooms-out",
@@ -1758,7 +1758,7 @@
         {
           "id": "fit-after-the-window-changed-shape",
           "pass": true,
-          "text": "window 834x1112 -> 1280x800; box 456,189-833,367 centre 645,278 in a 1278x480 canvas"
+          "text": "window 834x1112 -> 1280x800; box 458,189-840,366 centre 649,278 in a 1278x480 canvas"
         },
         {
           "id": "keyboard-canvas-is-reached-by-tab",
@@ -1773,7 +1773,7 @@
         {
           "id": "keyboard-shift-arrow-orbits-the-model",
           "pass": true,
-          "text": "image hash 774998168 -> 980074962"
+          "text": "image hash 101624367 -> 409176439"
         },
         {
           "id": "keyboard-plus-and-minus-zoom",
@@ -1814,7 +1814,7 @@
         {
           "id": "orbit-drag-turns-the-model",
           "pass": true,
-          "text": "hash 114087680 -> 909674075; box 135,21-447,297 centre 291,159 in a 583x319 canvas"
+          "text": "hash 114087680 -> 960471461; box 135,21-447,297 centre 291,159 in a 583x319 canvas"
         },
         {
           "id": "pan-drag-moves-the-model",
@@ -1849,17 +1849,17 @@
         {
           "id": "fit-brings-a-zoomed-far-out-model-back",
           "pass": true,
-          "text": "after zooming far out: no model pixels in a 583x319 canvas; after Fit: box 136,89-448,289 centre 292,189 in a 583x319 canvas"
+          "text": "after zooming far out: box 266,145-316,177 centre 291,161 in a 583x319 canvas; after Fit: box 136,89-448,289 centre 292,189 in a 583x319 canvas"
         },
         {
           "id": "fit-brings-a-zoomed-far-in-model-back",
           "pass": true,
-          "text": "after zooming far in: box 256,0-558,54 centre 407,27 in a 583x319 canvas; after Fit: box 136,89-448,289 centre 292,189 in a 583x319 canvas"
+          "text": "after zooming far in: box 260,0-510,73 centre 385,37 in a 583x319 canvas; after Fit: box 136,89-448,289 centre 292,189 in a 583x319 canvas"
         },
         {
           "id": "fit-after-the-window-changed-shape",
           "pass": true,
-          "text": "window 834x1112 -> 1280x800; box 74,124-399,331 centre 237,228 in a 472x400 canvas"
+          "text": "window 834x1112 -> 1280x800; box 75,124-399,331 centre 237,228 in a 472x400 canvas"
         },
         {
           "id": "keyboard-canvas-is-reached-by-tab",
@@ -1874,7 +1874,7 @@
         {
           "id": "keyboard-shift-arrow-orbits-the-model",
           "pass": true,
-          "text": "image hash 900938120 -> 956082487"
+          "text": "image hash 584960072 -> 522406279"
         },
         {
           "id": "keyboard-plus-and-minus-zoom",
@@ -1910,17 +1910,17 @@
         {
           "id": "orbit-drag-turns-the-model",
           "pass": true,
-          "text": "hash 193371272 -> 114223423; box 187,41-649,453 centre 418,247 in a 834x476 canvas"
+          "text": "hash 193371272 -> 916649533; box 187,41-649,452 centre 418,247 in a 834x476 canvas"
         },
         {
           "id": "pan-drag-moves-the-model",
           "pass": true,
-          "text": "centre x 418 -> 582"
+          "text": "centre x 418 -> 583"
         },
         {
           "id": "wheel-zooms-in",
           "pass": true,
-          "text": "box area 191580 -> 248948"
+          "text": "box area 191992 -> 248948"
         },
         {
           "id": "wheel-zooms-out",
@@ -1970,7 +1970,7 @@
         {
           "id": "keyboard-shift-arrow-orbits-the-model",
           "pass": true,
-          "text": "image hash 171247797 -> 498455860"
+          "text": "image hash 747679735 -> 71314423"
         },
         {
           "id": "keyboard-plus-and-minus-zoom",
@@ -2007,7 +2007,7 @@
         {
           "id": "orbit-drag-turns-the-model",
           "pass": true,
-          "text": "hash 361161003 -> 40241900; box 172,48-681,479 centre 427,264 in a 834x480 canvas"
+          "text": "hash 361161003 -> 620354440; box 173,48-681,479 centre 427,264 in a 834x480 canvas"
         },
         {
           "id": "pan-drag-moves-the-model",
@@ -2017,12 +2017,12 @@
         {
           "id": "wheel-zooms-in",
           "pass": true,
-          "text": "box area 212052 -> 257702"
+          "text": "box area 212052 -> 258240"
         },
         {
           "id": "wheel-zooms-out",
           "pass": true,
-          "text": "box area 257702 -> 92316"
+          "text": "box area 258240 -> 92610"
         },
         {
           "id": "fit-restores-the-opening-view",
@@ -2067,7 +2067,7 @@
         {
           "id": "keyboard-shift-arrow-orbits-the-model",
           "pass": true,
-          "text": "image hash 953824327 -> 56561951"
+          "text": "image hash 505390356 -> 52080578"
         },
         {
           "id": "keyboard-plus-and-minus-zoom",
@@ -2088,5 +2088,5 @@
       "fitDistance": 52
     }
   ],
-  "finishedAt": "2026-10-25T12:44:37.805Z"
+  "finishedAt": "2026-10-25T15:42:15.005Z"
 }

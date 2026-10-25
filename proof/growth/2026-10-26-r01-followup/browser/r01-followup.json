@@ -1,0 +1,976 @@
+{
+  "schema": "xray.r01.followup/v1",
+  "baseUrl": "http://127.0.0.1:8081/",
+  "mode": "green",
+  "startedAt": "2026-10-25T15:50:41.130Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "Synthetic-Printed-Scale-Plan.pdf": {
+      "path": "proof/growth/2026-10-25-plan-trace-always-ask/fixture/Synthetic-Printed-Scale-Plan.pdf",
+      "sha256": "c895f828cb4d0c6391a61c57084ac7d06223dee3a6362f34f19782e6081c5198"
+    }
+  },
+  "source": {
+    "commit": "dcdf0b79935e9a3714d6076138decf8b09a08bbe",
+    "subject": "fix(R-14): the orbit key hint is hidden while fly or walk owns the keyboard, re-checked on every mode switch",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800 / plan-trace",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "model": "traced synthetic plan (Visualise)",
+          "steps": [
+            {
+              "id": "the-canvas-role-is-application",
+              "pass": true,
+              "text": "role application"
+            },
+            {
+              "id": "after-fit-the-model-is-on-screen-without-scrolling",
+              "pass": true,
+              "text": "100% of the model's box is inside the window (page scrolled 0px)"
+            },
+            {
+              "id": "the-canvas-is-reached-by-tab",
+              "pass": true,
+              "text": "37 Tab presses"
+            },
+            {
+              "id": "a-key-hint-is-on-screen-while-the-canvas-has-focus",
+              "pass": true,
+              "text": "{\"hidden\":false,\"text\":\"Arrows pan · Shift + arrows orbit · + and - zoom · Home fits\",\"w\":383,\"inside\":true,\"pe\":\"none\"}"
+            },
+            {
+              "id": "the-hint-covers-no-label-or-button",
+              "pass": true,
+              "text": "covers nothing"
+            },
+            {
+              "id": "the-hint-goes-when-focus-moves-on",
+              "pass": true,
+              "text": "hidden true"
+            }
+          ],
+          "fitShareVisible": 100,
+          "scrollYAfterFit": 0
+        },
+        {
+          "name": "desktop-1280x800 / design-workspace",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "model": "demonstration design (Design workspace)",
+          "steps": [
+            {
+              "id": "the-canvas-role-is-application",
+              "pass": true,
+              "text": "role application"
+            },
+            {
+              "id": "after-fit-the-model-is-on-screen-without-scrolling",
+              "pass": true,
+              "text": "100% of the model's box is inside the window (page scrolled 0px)"
+            },
+            {
+              "id": "the-canvas-is-reached-by-tab",
+              "pass": true,
+              "text": "61 Tab presses"
+            },
+            {
+              "id": "a-key-hint-is-on-screen-while-the-canvas-has-focus",
+              "pass": true,
+              "text": "{\"hidden\":false,\"text\":\"Arrows pan · Shift + arrows orbit · + and - zoom · Home fits\",\"w\":383,\"inside\":true,\"pe\":\"none\"}"
+            },
+            {
+              "id": "the-hint-covers-no-label-or-button",
+              "pass": true,
+              "text": "covers nothing"
+            },
+            {
+              "id": "the-hint-goes-when-focus-moves-on",
+              "pass": true,
+              "text": "hidden true"
+            },
+            {
+              "id": "a-long-wheel-zoom-out-leaves-the-model-on-the-canvas",
+              "pass": true,
+              "text": "box area 67808 -> 1802 after 40 notches out"
+            },
+            {
+              "id": "zooming-in-stops-at-a-near-limit",
+              "pass": true,
+              "text": "image hash after 60 notches in 399645162, after 15 more 399645162"
+            }
+          ],
+          "fitShareVisible": 100,
+          "scrollYAfterFit": 0
+        },
+        {
+          "name": "desktop-1280x800 / authored-in-visualise",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "model": "authored design (Visualise)",
+          "steps": [
+            {
+              "id": "the-canvas-role-is-application",
+              "pass": true,
+              "text": "role application"
+            },
+            {
+              "id": "after-fit-the-model-is-on-screen-without-scrolling",
+              "pass": true,
+              "text": "100% of the model's box is inside the window (page scrolled 0px)"
+            },
+            {
+              "id": "the-canvas-is-reached-by-tab",
+              "pass": true,
+              "text": "34 Tab presses"
+            },
+            {
+              "id": "a-key-hint-is-on-screen-while-the-canvas-has-focus",
+              "pass": true,
+              "text": "{\"hidden\":false,\"text\":\"Arrows pan · Shift + arrows orbit · + and - zoom · Home fits\",\"w\":383,\"inside\":true,\"pe\":\"none\"}"
+            },
+            {
+              "id": "the-hint-covers-no-label-or-button",
+              "pass": true,
+              "text": "covers nothing"
+            },
+            {
+              "id": "the-hint-goes-when-focus-moves-on",
+              "pass": true,
+              "text": "hidden true"
+            }
+          ],
+          "fitShareVisible": 100,
+          "scrollYAfterFit": 0
+        },
+        {
+          "name": "desktop-1280x800 / ruffles-reconstruction",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "model": "bundled Ruffles reconstruction (Visualise)",
+          "steps": [
+            {
+              "id": "the-canvas-role-is-application",
+              "pass": true,
+              "text": "role application"
+            },
+            {
+              "id": "after-fit-the-model-is-on-screen-without-scrolling",
+              "pass": true,
+              "text": "100% of the model's box is inside the window (page scrolled 0px)"
+            },
+            {
+              "id": "the-canvas-is-reached-by-tab",
+              "pass": true,
+              "text": "59 Tab presses"
+            },
+            {
+              "id": "a-key-hint-is-on-screen-while-the-canvas-has-focus",
+              "pass": true,
+              "text": "{\"hidden\":false,\"text\":\"Arrows pan · Shift + arrows orbit · + and - zoom · Home fits\",\"w\":383,\"inside\":true,\"pe\":\"none\"}"
+            },
+            {
+              "id": "the-hint-covers-no-label-or-button",
+              "pass": true,
+              "text": "covers nothing"
+            },
+            {
+              "id": "the-hint-goes-when-focus-moves-on",
+              "pass": true,
+              "text": "hidden true"
+            }
+          ],
+          "fitShareVisible": 100,
+          "scrollYAfterFit": 0
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112 / plan-trace",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "model": "traced synthetic plan (Visualise)",
+          "steps": [
+            {
+              "id": "the-canvas-role-is-application",
+              "pass": true,
+              "text": "role application"
+            },
+            {
+              "id": "after-fit-the-model-is-on-screen-without-scrolling",
+              "pass": true,
+              "text": "100% of the model's box is inside the window (page scrolled 0px)"
+            },
+            {
+              "id": "the-canvas-is-reached-by-tab",
+              "pass": true,
+              "text": "37 Tab presses"
+            },
+            {
+              "id": "a-key-hint-is-on-screen-while-the-canvas-has-focus",
+              "pass": true,
+              "text": "{\"hidden\":false,\"text\":\"Arrows pan · Shift + arrows orbit · + and - zoom · Home fits\",\"w\":383,\"inside\":true,\"pe\":\"none\"}"
+            },
+            {
+              "id": "the-hint-covers-no-label-or-button",
+              "pass": true,
+              "text": "covers nothing"
+            },
+            {
+              "id": "the-hint-goes-when-focus-moves-on",
+              "pass": true,
+              "text": "hidden true"
+            }
+          ],
+          "fitShareVisible": 100,
+          "scrollYAfterFit": 0
+        },
+        {
+          "name": "tablet-834x1112 / design-workspace",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "model": "demonstration design (Design workspace)",
+          "steps": [
+            {
+              "id": "the-canvas-role-is-application",
+              "pass": true,
+              "text": "role application"
+            },
+            {
+              "id": "after-fit-the-model-is-on-screen-without-scrolling",
+              "pass": true,
+              "text": "100% of the model's box is inside the window (page scrolled 0px)"
+            },
+            {
+              "id": "the-canvas-is-reached-by-tab",
+              "pass": true,
+              "text": "60 Tab presses"
+            },
+            {
+              "id": "a-key-hint-is-on-screen-while-the-canvas-has-focus",
+              "pass": true,
+              "text": "{\"hidden\":false,\"text\":\"Arrows pan · Shift + arrows orbit · + and - zoom · Home fits\",\"w\":383,\"inside\":true,\"pe\":\"none\"}"
+            },
+            {
+              "id": "the-hint-covers-no-label-or-button",
+              "pass": true,
+              "text": "covers nothing"
+            },
+            {
+              "id": "the-hint-goes-when-focus-moves-on",
+              "pass": true,
+              "text": "hidden true"
+            },
+            {
+              "id": "a-long-wheel-zoom-out-leaves-the-model-on-the-canvas",
+              "pass": true,
+              "text": "box area 62913 -> 1683 after 40 notches out"
+            },
+            {
+              "id": "zooming-in-stops-at-a-near-limit",
+              "pass": true,
+              "text": "image hash after 60 notches in 368010465, after 15 more 368010465"
+            }
+          ],
+          "fitShareVisible": 100,
+          "scrollYAfterFit": 0
+        },
+        {
+          "name": "tablet-834x1112 / authored-in-visualise",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "model": "authored design (Visualise)",
+          "steps": [
+            {
+              "id": "the-canvas-role-is-application",
+              "pass": true,
+              "text": "role application"
+            },
+            {
+              "id": "after-fit-the-model-is-on-screen-without-scrolling",
+              "pass": true,
+              "text": "100% of the model's box is inside the window (page scrolled 0px)"
+            },
+            {
+              "id": "the-canvas-is-reached-by-tab",
+              "pass": true,
+              "text": "34 Tab presses"
+            },
+            {
+              "id": "a-key-hint-is-on-screen-while-the-canvas-has-focus",
+              "pass": true,
+              "text": "{\"hidden\":false,\"text\":\"Arrows pan · Shift + arrows orbit · + and - zoom · Home fits\",\"w\":383,\"inside\":true,\"pe\":\"none\"}"
+            },
+            {
+              "id": "the-hint-covers-no-label-or-button",
+              "pass": true,
+              "text": "covers nothing"
+            },
+            {
+              "id": "the-hint-goes-when-focus-moves-on",
+              "pass": true,
+              "text": "hidden true"
+            }
+          ],
+          "fitShareVisible": 100,
+          "scrollYAfterFit": 0
+        },
+        {
+          "name": "tablet-834x1112 / ruffles-reconstruction",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "model": "bundled Ruffles reconstruction (Visualise)",
+          "steps": [
+            {
+              "id": "the-canvas-role-is-application",
+              "pass": true,
+              "text": "role application"
+            },
+            {
+              "id": "after-fit-the-model-is-on-screen-without-scrolling",
+              "pass": true,
+              "text": "100% of the model's box is inside the window (page scrolled 0px)"
+            },
+            {
+              "id": "the-canvas-is-reached-by-tab",
+              "pass": true,
+              "text": "59 Tab presses"
+            },
+            {
+              "id": "a-key-hint-is-on-screen-while-the-canvas-has-focus",
+              "pass": true,
+              "text": "{\"hidden\":false,\"text\":\"Arrows pan · Shift + arrows orbit · + and - zoom · Home fits\",\"w\":383,\"inside\":true,\"pe\":\"none\"}"
+            },
+            {
+              "id": "the-hint-covers-no-label-or-button",
+              "pass": true,
+              "text": "covers nothing"
+            },
+            {
+              "id": "the-hint-goes-when-focus-moves-on",
+              "pass": true,
+              "text": "hidden true"
+            }
+          ],
+          "fitShareVisible": 100,
+          "scrollYAfterFit": 0
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "traced synthetic plan (Visualise): right after a click on Fit, from a page scrolled to the top",
+      "file": "runs/desktop-1280x800/plan-trace-01-after-fit.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 82417,
+      "sha256": "5e02507a2a1b81bae59968b304e674bc3f2ec0379ab478d5c3bef67aa57287e9"
+    },
+    {
+      "kind": "traced synthetic plan (Visualise): the canvas has focus and shows its keys",
+      "file": "runs/desktop-1280x800/plan-trace-02-key-hint-on-the-focused-canvas.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 84872,
+      "sha256": "d46f66e3076d626df22f6aaa3541868c670796fa267c4a284043db81a8db2bbb"
+    },
+    {
+      "kind": "demonstration design (Design workspace): right after a click on Fit, from a page scrolled to the top",
+      "file": "runs/desktop-1280x800/design-workspace-01-after-fit.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 148289,
+      "sha256": "6b166e654fedcf51ed0b5117df8d86c11799c7a5c13dc7a2814776fe63df4b34"
+    },
+    {
+      "kind": "demonstration design (Design workspace): the canvas has focus and shows its keys",
+      "file": "runs/desktop-1280x800/design-workspace-02-key-hint-on-the-focused-canvas.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 143213,
+      "sha256": "52fcc5c0518db8cb155dce46eb356f52b741b750638a0939eac85c49cb422119"
+    },
+    {
+      "kind": "demonstration design (Design workspace): after 40 wheel notches out",
+      "file": "runs/desktop-1280x800/design-workspace-03-after-a-long-zoom-out.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 100656,
+      "sha256": "e95ccc00e09d98db300b2920c3d2545289e69369cdcf083057db33b7b2d04c86"
+    },
+    {
+      "kind": "demonstration design (Design workspace): after 75 wheel notches in, stopped at the near limit",
+      "file": "runs/desktop-1280x800/design-workspace-04-after-a-long-zoom-in.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 102262,
+      "sha256": "c75d61609a3a791d157aef376e9827b255085fc9762d84201b829151f7456f8f"
+    },
+    {
+      "kind": "authored design (Visualise): right after a click on Fit, from a page scrolled to the top",
+      "file": "runs/desktop-1280x800/authored-in-visualise-01-after-fit.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 153551,
+      "sha256": "f04cdcd94e1eb6c33a011003210df5e09b137e058e3b80121792d43e087e3aaf"
+    },
+    {
+      "kind": "authored design (Visualise): the canvas has focus and shows its keys",
+      "file": "runs/desktop-1280x800/authored-in-visualise-02-key-hint-on-the-focused-canvas.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 154660,
+      "sha256": "eb1d0e9c43532b9d367fd5a297c052a5b30c851ece5f27f13d1387f9b6a10a13"
+    },
+    {
+      "kind": "bundled Ruffles reconstruction (Visualise): right after a click on Fit, from a page scrolled to the top",
+      "file": "runs/desktop-1280x800/ruffles-reconstruction-01-after-fit.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 177992,
+      "sha256": "b1cecaa860e079eeda937d1ef5093d410082383092a89d2ceead00b8f4a5dbcf"
+    },
+    {
+      "kind": "bundled Ruffles reconstruction (Visualise): the canvas has focus and shows its keys",
+      "file": "runs/desktop-1280x800/ruffles-reconstruction-02-key-hint-on-the-focused-canvas.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 180468,
+      "sha256": "106975dda1a01b509317eefd36d5f5a1b361c64dc76b4aac4085377859c6bdc1"
+    },
+    {
+      "kind": "traced synthetic plan (Visualise): right after a click on Fit, from a page scrolled to the top",
+      "file": "runs/tablet-834x1112/plan-trace-01-after-fit.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 105957,
+      "sha256": "ddb89267fb9aa6638012c9fd99bcfc8d1d10692e9dec6f05e5854a8b6b61e09e"
+    },
+    {
+      "kind": "traced synthetic plan (Visualise): the canvas has focus and shows its keys",
+      "file": "runs/tablet-834x1112/plan-trace-02-key-hint-on-the-focused-canvas.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 105213,
+      "sha256": "810b2993b76a58faa2bb131da3f85421c03322d27498780a5a7d3f5740c0d5a3"
+    },
+    {
+      "kind": "demonstration design (Design workspace): right after a click on Fit, from a page scrolled to the top",
+      "file": "runs/tablet-834x1112/design-workspace-01-after-fit.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 144792,
+      "sha256": "5df3e0079495dc86a6ef5845a41a477d1554f5d5354c34ca0bb2babc2a39bf52"
+    },
+    {
+      "kind": "demonstration design (Design workspace): the canvas has focus and shows its keys",
+      "file": "runs/tablet-834x1112/design-workspace-02-key-hint-on-the-focused-canvas.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 141379,
+      "sha256": "fa3fe321863b55715c5fc9b9320fdc53748c14de3edcd8e4b61abc0838221151"
+    },
+    {
+      "kind": "demonstration design (Design workspace): after 40 wheel notches out",
+      "file": "runs/tablet-834x1112/design-workspace-03-after-a-long-zoom-out.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 102347,
+      "sha256": "22bae58411db33d40039c68f49f53aeb1aa891efd11fd921176522770f7ea2a5"
+    },
+    {
+      "kind": "demonstration design (Design workspace): after 75 wheel notches in, stopped at the near limit",
+      "file": "runs/tablet-834x1112/design-workspace-04-after-a-long-zoom-in.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 102322,
+      "sha256": "d9f56f1e5f34d38ee755bde4cbe9bca92dec70f6d2829e23205b9b17436a5452"
+    },
+    {
+      "kind": "authored design (Visualise): right after a click on Fit, from a page scrolled to the top",
+      "file": "runs/tablet-834x1112/authored-in-visualise-01-after-fit.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 147578,
+      "sha256": "20d3882c128738db8f50e9ff5ad45efcd5e196890d92e419b50019c3bf5a9ab3"
+    },
+    {
+      "kind": "authored design (Visualise): the canvas has focus and shows its keys",
+      "file": "runs/tablet-834x1112/authored-in-visualise-02-key-hint-on-the-focused-canvas.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 149985,
+      "sha256": "611bb4cbbb126f0bf29b1a244cace9044e862e34a63ea36b38d6ad5f054cdfe8"
+    },
+    {
+      "kind": "bundled Ruffles reconstruction (Visualise): right after a click on Fit, from a page scrolled to the top",
+      "file": "runs/tablet-834x1112/ruffles-reconstruction-01-after-fit.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 154830,
+      "sha256": "73809cfa92ded46f61081b989a68729bbf3ff704bbad1d1c549fb54bdde150c8"
+    },
+    {
+      "kind": "bundled Ruffles reconstruction (Visualise): the canvas has focus and shows its keys",
+      "file": "runs/tablet-834x1112/ruffles-reconstruction-02-key-hint-on-the-focused-canvas.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 156360,
+      "sha256": "b2506c1e7c3eeccb193c80e515fbf559ac3db16e40339a83128b56363a75823c"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "walks": [
+    {
+      "name": "desktop-1280x800 / plan-trace",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "model": "traced synthetic plan (Visualise)",
+      "steps": [
+        {
+          "id": "the-canvas-role-is-application",
+          "pass": true,
+          "text": "role application"
+        },
+        {
+          "id": "after-fit-the-model-is-on-screen-without-scrolling",
+          "pass": true,
+          "text": "100% of the model's box is inside the window (page scrolled 0px)"
+        },
+        {
+          "id": "the-canvas-is-reached-by-tab",
+          "pass": true,
+          "text": "37 Tab presses"
+        },
+        {
+          "id": "a-key-hint-is-on-screen-while-the-canvas-has-focus",
+          "pass": true,
+          "text": "{\"hidden\":false,\"text\":\"Arrows pan · Shift + arrows orbit · + and - zoom · Home fits\",\"w\":383,\"inside\":true,\"pe\":\"none\"}"
+        },
+        {
+          "id": "the-hint-covers-no-label-or-button",
+          "pass": true,
+          "text": "covers nothing"
+        },
+        {
+          "id": "the-hint-goes-when-focus-moves-on",
+          "pass": true,
+          "text": "hidden true"
+        }
+      ],
+      "fitShareVisible": 100,
+      "scrollYAfterFit": 0
+    },
+    {
+      "name": "desktop-1280x800 / design-workspace",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "model": "demonstration design (Design workspace)",
+      "steps": [
+        {
+          "id": "the-canvas-role-is-application",
+          "pass": true,
+          "text": "role application"
+        },
+        {
+          "id": "after-fit-the-model-is-on-screen-without-scrolling",
+          "pass": true,
+          "text": "100% of the model's box is inside the window (page scrolled 0px)"
+        },
+        {
+          "id": "the-canvas-is-reached-by-tab",
+          "pass": true,
+          "text": "61 Tab presses"
+        },
+        {
+          "id": "a-key-hint-is-on-screen-while-the-canvas-has-focus",
+          "pass": true,
+          "text": "{\"hidden\":false,\"text\":\"Arrows pan · Shift + arrows orbit · + and - zoom · Home fits\",\"w\":383,\"inside\":true,\"pe\":\"none\"}"
+        },
+        {
+          "id": "the-hint-covers-no-label-or-button",
+          "pass": true,
+          "text": "covers nothing"
+        },
+        {
+          "id": "the-hint-goes-when-focus-moves-on",
+          "pass": true,
+          "text": "hidden true"
+        },
+        {
+          "id": "a-long-wheel-zoom-out-leaves-the-model-on-the-canvas",
+          "pass": true,
+          "text": "box area 67808 -> 1802 after 40 notches out"
+        },
+        {
+          "id": "zooming-in-stops-at-a-near-limit",
+          "pass": true,
+          "text": "image hash after 60 notches in 399645162, after 15 more 399645162"
+        }
+      ],
+      "fitShareVisible": 100,
+      "scrollYAfterFit": 0
+    },
+    {
+      "name": "desktop-1280x800 / authored-in-visualise",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "model": "authored design (Visualise)",
+      "steps": [
+        {
+          "id": "the-canvas-role-is-application",
+          "pass": true,
+          "text": "role application"
+        },
+        {
+          "id": "after-fit-the-model-is-on-screen-without-scrolling",
+          "pass": true,
+          "text": "100% of the model's box is inside the window (page scrolled 0px)"
+        },
+        {
+          "id": "the-canvas-is-reached-by-tab",
+          "pass": true,
+          "text": "34 Tab presses"
+        },
+        {
+          "id": "a-key-hint-is-on-screen-while-the-canvas-has-focus",
+          "pass": true,
+          "text": "{\"hidden\":false,\"text\":\"Arrows pan · Shift + arrows orbit · + and - zoom · Home fits\",\"w\":383,\"inside\":true,\"pe\":\"none\"}"
+        },
+        {
+          "id": "the-hint-covers-no-label-or-button",
+          "pass": true,
+          "text": "covers nothing"
+        },
+        {
+          "id": "the-hint-goes-when-focus-moves-on",
+          "pass": true,
+          "text": "hidden true"
+        }
+      ],
+      "fitShareVisible": 100,
+      "scrollYAfterFit": 0
+    },
+    {
+      "name": "desktop-1280x800 / ruffles-reconstruction",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "model": "bundled Ruffles reconstruction (Visualise)",
+      "steps": [
+        {
+          "id": "the-canvas-role-is-application",
+          "pass": true,
+          "text": "role application"
+        },
+        {
+          "id": "after-fit-the-model-is-on-screen-without-scrolling",
+          "pass": true,
+          "text": "100% of the model's box is inside the window (page scrolled 0px)"
+        },
+        {
+          "id": "the-canvas-is-reached-by-tab",
+          "pass": true,
+          "text": "59 Tab presses"
+        },
+        {
+          "id": "a-key-hint-is-on-screen-while-the-canvas-has-focus",
+          "pass": true,
+          "text": "{\"hidden\":false,\"text\":\"Arrows pan · Shift + arrows orbit · + and - zoom · Home fits\",\"w\":383,\"inside\":true,\"pe\":\"none\"}"
+        },
+        {
+          "id": "the-hint-covers-no-label-or-button",
+          "pass": true,
+          "text": "covers nothing"
+        },
+        {
+          "id": "the-hint-goes-when-focus-moves-on",
+          "pass": true,
+          "text": "hidden true"
+        }
+      ],
+      "fitShareVisible": 100,
+      "scrollYAfterFit": 0
+    },
+    {
+      "name": "tablet-834x1112 / plan-trace",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "model": "traced synthetic plan (Visualise)",
+      "steps": [
+        {
+          "id": "the-canvas-role-is-application",
+          "pass": true,
+          "text": "role application"
+        },
+        {
+          "id": "after-fit-the-model-is-on-screen-without-scrolling",
+          "pass": true,
+          "text": "100% of the model's box is inside the window (page scrolled 0px)"
+        },
+        {
+          "id": "the-canvas-is-reached-by-tab",
+          "pass": true,
+          "text": "37 Tab presses"
+        },
+        {
+          "id": "a-key-hint-is-on-screen-while-the-canvas-has-focus",
+          "pass": true,
+          "text": "{\"hidden\":false,\"text\":\"Arrows pan · Shift + arrows orbit · + and - zoom · Home fits\",\"w\":383,\"inside\":true,\"pe\":\"none\"}"
+        },
+        {
+          "id": "the-hint-covers-no-label-or-button",
+          "pass": true,
+          "text": "covers nothing"
+        },
+        {
+          "id": "the-hint-goes-when-focus-moves-on",
+          "pass": true,
+          "text": "hidden true"
+        }
+      ],
+      "fitShareVisible": 100,
+      "scrollYAfterFit": 0
+    },
+    {
+      "name": "tablet-834x1112 / design-workspace",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "model": "demonstration design (Design workspace)",
+      "steps": [
+        {
+          "id": "the-canvas-role-is-application",
+          "pass": true,
+          "text": "role application"
+        },
+        {
+          "id": "after-fit-the-model-is-on-screen-without-scrolling",
+          "pass": true,
+          "text": "100% of the model's box is inside the window (page scrolled 0px)"
+        },
+        {
+          "id": "the-canvas-is-reached-by-tab",
+          "pass": true,
+          "text": "60 Tab presses"
+        },
+        {
+          "id": "a-key-hint-is-on-screen-while-the-canvas-has-focus",
+          "pass": true,
+          "text": "{\"hidden\":false,\"text\":\"Arrows pan · Shift + arrows orbit · + and - zoom · Home fits\",\"w\":383,\"inside\":true,\"pe\":\"none\"}"
+        },
+        {
+          "id": "the-hint-covers-no-label-or-button",
+          "pass": true,
+          "text": "covers nothing"
+        },
+        {
+          "id": "the-hint-goes-when-focus-moves-on",
+          "pass": true,
+          "text": "hidden true"
+        },
+        {
+          "id": "a-long-wheel-zoom-out-leaves-the-model-on-the-canvas",
+          "pass": true,
+          "text": "box area 62913 -> 1683 after 40 notches out"
+        },
+        {
+          "id": "zooming-in-stops-at-a-near-limit",
+          "pass": true,
+          "text": "image hash after 60 notches in 368010465, after 15 more 368010465"
+        }
+      ],
+      "fitShareVisible": 100,
+      "scrollYAfterFit": 0
+    },
+    {
+      "name": "tablet-834x1112 / authored-in-visualise",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "model": "authored design (Visualise)",
+      "steps": [
+        {
+          "id": "the-canvas-role-is-application",
+          "pass": true,
+          "text": "role application"
+        },
+        {
+          "id": "after-fit-the-model-is-on-screen-without-scrolling",
+          "pass": true,
+          "text": "100% of the model's box is inside the window (page scrolled 0px)"
+        },
+        {
+          "id": "the-canvas-is-reached-by-tab",
+          "pass": true,
+          "text": "34 Tab presses"
+        },
+        {
+          "id": "a-key-hint-is-on-screen-while-the-canvas-has-focus",
+          "pass": true,
+          "text": "{\"hidden\":false,\"text\":\"Arrows pan · Shift + arrows orbit · + and - zoom · Home fits\",\"w\":383,\"inside\":true,\"pe\":\"none\"}"
+        },
+        {
+          "id": "the-hint-covers-no-label-or-button",
+          "pass": true,
+          "text": "covers nothing"
+        },
+        {
+          "id": "the-hint-goes-when-focus-moves-on",
+          "pass": true,
+          "text": "hidden true"
+        }
+      ],
+      "fitShareVisible": 100,
+      "scrollYAfterFit": 0
+    },
+    {
+      "name": "tablet-834x1112 / ruffles-reconstruction",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "model": "bundled Ruffles reconstruction (Visualise)",
+      "steps": [
+        {
+          "id": "the-canvas-role-is-application",
+          "pass": true,
+          "text": "role application"
+        },
+        {
+          "id": "after-fit-the-model-is-on-screen-without-scrolling",
+          "pass": true,
+          "text": "100% of the model's box is inside the window (page scrolled 0px)"
+        },
+        {
+          "id": "the-canvas-is-reached-by-tab",
+          "pass": true,
+          "text": "59 Tab presses"
+        },
+        {
+          "id": "a-key-hint-is-on-screen-while-the-canvas-has-focus",
+          "pass": true,
+          "text": "{\"hidden\":false,\"text\":\"Arrows pan · Shift + arrows orbit · + and - zoom · Home fits\",\"w\":383,\"inside\":true,\"pe\":\"none\"}"
+        },
+        {
+          "id": "the-hint-covers-no-label-or-button",
+          "pass": true,
+          "text": "covers nothing"
+        },
+        {
+          "id": "the-hint-goes-when-focus-moves-on",
+          "pass": true,
+          "text": "hidden true"
+        }
+      ],
+      "fitShareVisible": 100,
+      "scrollYAfterFit": 0
+    }
+  ],
+  "finishedAt": "2026-10-25T15:53:44.410Z"
+}

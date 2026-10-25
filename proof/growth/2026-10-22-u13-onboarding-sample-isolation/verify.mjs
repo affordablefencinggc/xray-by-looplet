@@ -1,6 +1,6 @@
 // Commit-pinned verification for U-13. Reads every artifact from the git blobs at the pinned commits.
-// H0 (code): 96f29faed51067f08d5632844576b5ebb449515b
-// H1 (proof): ee9913828da1bf9ce97559e40f9baede8028fb12
+// H0 (code): 9a85603b6c3427ba949d49ab3b5c292751059763
+// H1 (proof): 6fc27e382f3ffcf3ba4b419a37d6b9d46946cbcb
 import { verifyRows } from "../2026-10-22-az-pricing-rows/tools/verify-common.mjs";
 
-verifyRows({ ids: ["U-13"], h0: "96f29faed51067f08d5632844576b5ebb449515b", h1: "ee9913828da1bf9ce97559e40f9baede8028fb12" });
+verifyRows({ ids: ["U-13"], h0: "9a85603b6c3427ba949d49ab3b5c292751059763", h1: "6fc27e382f3ffcf3ba4b419a37d6b9d46946cbcb" });

@@ -1,23 +1,23 @@
 2026-10-22-z09-resource-limits H0 typecheck and build
-captured: 2026-10-25T12:49:26.326Z
-source.commit: e5ea0db912770e9ebdb8659b7454c35fea5e2645
-source.subject: proof(r07-r08): pin the proof to its code and the corrected proof commit
+captured: 2026-10-25T14:52:42.489Z
+source.commit: 9a85603b6c3427ba949d49ab3b5c292751059763
+source.subject: fix(3d): a recorded view is kept per drawing and never deleted by switching drawings or projects; Record camera is off while the plan trace is on screen; the note is counted and an over-long one is refused, not cut # checkpoint: r08-data-loss-h0
 source.changes: (clean)
 $ npm run typecheck
-started: 2026-10-25T12:48:31.924Z
-finished: 2026-10-25T12:48:58.103Z
+started: 2026-10-25T14:51:41.468Z
+finished: 2026-10-25T14:52:06.053Z
 exit: 0
 
 
 
 $ vite build (no db:migrate)
-started: 2026-10-25T12:48:58.104Z
-finished: 2026-10-25T12:49:03.333Z
+started: 2026-10-25T14:52:06.053Z
+finished: 2026-10-25T14:52:12.045Z
 exit: 0
 
 [90m[[90mnitro[90m][39m [32m✔[39m You can deploy this build using [36mnpx nitro deploy --prebuilt[39m
 [build-resources] Local Windows build: below-normal priority; Rayon workers=6.
-(node:1640) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(node:109716) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
 (Use `node --trace-deprecation ...` to show where the warning was created)
 [33m[33m[INEFFECTIVE_DYNAMIC_IMPORT] [0mnode_modules/three/examples/jsm/loaders/GLTFLoader.js is dynamically imported by src/studio/SiteImport.tsx but also statically imported by src/studio/FirstPersonArm.ts, dynamic import will not move module into another chunk.
 [39m

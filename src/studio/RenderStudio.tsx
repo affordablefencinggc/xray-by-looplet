@@ -2,7 +2,7 @@ import {SiteImport} from "./SiteImport";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { Bot, Camera, Download, Image as ImageIcon, Shield, Sliders } from "lucide-react";
 import { renderMaterialsForProject, useStudio } from "./store";
-import { latestModelView, loadRecordedModelView, recordedModelView, recordedViewIsSaved, matchingModelView, recordModelView, requestViewRestore, subscribeModelViews, ANNOTATION_MAX, type ModelViewSnapshot } from "./modelViewSnapshot";
+import { latestModelView, loadRecordedModelView, recordedModelView, recordedViewIsSaved, matchingModelView, recordModelView, requestViewRestore, subscribeModelViews, ANNOTATION_MAX, annotationLength, annotationProblem, pruneStoredModelViews, recordBlockedReason, type ModelViewSnapshot } from "./modelViewSnapshot";
 import { McpChatDialog } from "./McpChatDialog";
 import { activePlanForCurrentProject } from "./activePlanScope";
 import { clearLatestRender, currentRenderDisplayScope, latestRenderMatchesScope, storedArchitectDesignRevision, useLatestRender } from "./assistant/renderTool";
@@ -19,16 +19,21 @@ export function RenderStudio() {
   const latest = useSyncExternalStore(subscribeModelViews, latestModelView, emptyView);
   const saved = useSyncExternalStore(subscribeModelViews, recordedModelView, emptyView);
   const source = activePlanForCurrentProject(s);
-  const available = matchingModelView(latest, s.job.id, source?.documentId, source?.sha256);
+  const blockedReason = useSyncExternalStore(subscribeModelViews, recordBlockedReason, recordBlockedReason);
+  const noteProblem = annotationProblem(snapshotNote);
+  const available = !blockedReason && matchingModelView(latest, s.job.id, source?.documentId, source?.sha256);
   const captured = matchingModelView(saved, s.job.id, source?.documentId, source?.sha256);
   // R-08: a view recorded earlier for this project and source is read back from this device (a reload empties the session).
   useEffect(() => { if (source) loadRecordedModelView(s.job.id, source.documentId, source.sha256); }, [s.job.id, source?.documentId, source?.sha256]);
+  // A record is dropped only when its own drawing is no longer in this project or its source bytes changed; never on a switch of drawing or project, and never before the project has loaded.
+  useEffect(() => { if (s.persistenceHydrated) pruneStoredModelViews(s.job.id, s.job.documents.map((d) => ({ id: d.id, sha256: d.sha256 }))); }, [s.persistenceHydrated, s.job.id, s.job.documents]);
   const latestRender = useLatestRender((state) => state.latest);
   const renderScope = currentRenderDisplayScope(s, storedArchitectDesignRevision(s.job.id));
   const renderMatches = renderScope !== null && latestRenderMatchesScope(latestRender, renderScope);
 
   const handleCaptureCamera = () => {
     if (!source || !available) return;
+    if (noteProblem) { setStatusMsg(noteProblem); return; }
     try {
       const view = recordModelView(s.job.id, source.documentId, source.sha256, snapshotNote);
       setStatusMsg(`Model camera recorded: ${cameraSummary(view)}`);
@@ -106,11 +111,13 @@ export function RenderStudio() {
           <Sliders className="size-3.5 text-blue" /> Adjust Model camera
         </button>
         <label className="flex items-center gap-1.5 text-xs text-muted">Snapshot note
-          <input type="text" className="w-64 rounded border border-line bg-paper px-2 py-1 text-xs text-ink" value={snapshotNote} maxLength={ANNOTATION_MAX} onChange={(e) => setSnapshotNote(e.target.value)} placeholder="Optional, kept with the recorded view" />
+          <input type="text" className="w-64 rounded border border-line bg-paper px-2 py-1 text-xs text-ink" value={snapshotNote} aria-invalid={noteProblem ? true : undefined} aria-describedby="snapshot-note-count" onChange={(e) => setSnapshotNote(e.target.value)} placeholder="Optional, kept with the recorded view" />
         </label>
-        <button type="button" className="pill inline-flex items-center gap-1.5" onClick={handleCaptureCamera} disabled={!available} title={available ? "Record the last source-matched Model camera" : "Open this source in Model first"}>
+        <button type="button" className="pill inline-flex items-center gap-1.5" onClick={handleCaptureCamera} disabled={!available || !!noteProblem} title={blockedReason ?? noteProblem ?? (available ? "Record the last source-matched Model camera" : "Open this source in Model first")}>
           <Camera className="size-3.5 text-blue" /> Record camera
         </button>
+        <span id="snapshot-note-count" data-testid="snapshot-note-count" className={`font-mono text-[11px] ${noteProblem ? "text-red-700" : "text-muted"}`} aria-live="polite">{annotationLength(snapshotNote)} / {ANNOTATION_MAX}</span>
+        {(blockedReason || noteProblem) && <p className="basis-full text-xs text-red-700" role="status" data-testid="record-blocked-reason">{blockedReason ?? noteProblem}</p>}
         <button type="button" className="pill inline-flex items-center gap-1.5" onClick={handleRestoreCamera} disabled={!captured} title={captured ? "Reopen the recorded camera, selection and display options in Model" : "Record a camera first"}>
           <Sliders className="size-3.5 text-blue" /> Restore camera in Model
         </button>

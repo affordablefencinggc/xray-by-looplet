@@ -1,0 +1,69 @@
+{
+  "schema": "xray.estimate.notice-summary/v1",
+  "baseUrl": "http://127.0.0.1:8081/",
+  "mode": "red",
+  "startedAt": "2026-10-25T13:21:50.020Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "estimate-first-screen.csv": {
+      "path": "proof/growth/2026-10-25-estimate-first-screen/fixtures/estimate-first-screen.csv",
+      "sha256": "7d8327946824c81d6588779cb635b02bc03d9be37c6ac90e6d287328e927498f"
+    }
+  },
+  "source": {
+    "commit": "b16f6efa50a6308270175b13fb6d55ea30bae0f7",
+    "subject": "feat(takeoff): the notice has an Apply printed scale button that brings the card into view; Review drawing register opens the register; measuring shortcuts no longer bypass the disabled tools # checkpoint: takeoff-notice-link-h0",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "steps": [
+            {
+              "id": "a-notice-is-showing-after-adding-a-line",
+              "pass": false,
+              "text": "notice: null"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        {
+          "id": "a-notice-is-showing-after-adding-a-line",
+          "pass": false,
+          "text": "notice: null"
+        }
+      ]
+    }
+  ],
+  "failure": "desktop-1280x800: a-notice-is-showing-after-adding-a-line: notice: null",
+  "finishedAt": "2026-10-25T13:22:07.855Z"
+}

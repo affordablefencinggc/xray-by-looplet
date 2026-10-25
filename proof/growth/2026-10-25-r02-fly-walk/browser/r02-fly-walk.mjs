@@ -72,6 +72,8 @@ try {
       await page.mouse.up(); await page.waitForTimeout(500);
       const yawC = (await tele()).yaw;
       note("drag-turns-the-view-and-the-reverse-drag-turns-it-back-the-other-way", `yaw ${round(yawA)} -> ${round(yawB)} -> ${round(yawC)}`, Math.abs(yawB - yawA) > 0.1 && Math.sign(yawC - yawB) === -Math.sign(yawB - yawA) && Math.abs(yawC - yawB) > 0.15);
+      const flyHint = await page.evaluate(() => { const c = document.querySelector("canvas[data-orbit-keyboard]"); const h = c?.parentElement?.querySelector("[data-testid=canvas-key-hint]"); return { focused: document.activeElement === c, hidden: h ? h.hidden : null }; });
+      note("the-orbit-key-hint-is-not-shown-while-flying", `canvas focused ${flyHint.focused}; orbit hint hidden ${flyHint.hidden}`, flyHint.focused && flyHint.hidden === true);
       await shot(page, vp.name, "02-flying.png", "Flying: after forward, back, strafe, rise and a look drag");
       await page.keyboard.press("Escape"); await page.waitForTimeout(1500);
       note("escape-leaves-fly", `data-navigation ${(await tele()).nav}`, (await tele()).nav === "orbit");
