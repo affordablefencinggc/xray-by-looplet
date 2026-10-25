@@ -1,0 +1,574 @@
+{
+  "schema": "xray.takeoff.first-screen/v1",
+  "baseUrl": "http://127.0.0.1:8081/",
+  "startedAt": "2026-10-25T07:21:41.726Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "Synthetic-Unscaled-Plan.pdf": {
+      "path": "proof/growth/2026-10-25-plan-trace-locked-scale/fixture/Synthetic-Unscaled-Plan.pdf",
+      "sha256": "8a7fa6b9e7fee24150328ffa7658cfcc4b8b24ab7557bcd41ea65366c43dcb8b"
+    }
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "browserErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "browserErrors": []
+    }
+  ],
+  "screenshots": [
+    {
+      "kind": "Takeoff > Measure as it opens, scale not set",
+      "file": "runs/desktop-1280x800/01-first-screen-scale-not-set.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 119895,
+      "sha256": "b3f8a3c12afe08b14b72bfb203c1caec5fffc9885c5d43fda8af4e52df757674"
+    },
+    {
+      "kind": "The tool row expanded by hand before the scale is set: the tools are disabled until the scale is locked",
+      "file": "runs/desktop-1280x800/02-tools-expanded-scale-not-set.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 127600,
+      "sha256": "39edee836fc64b922d096f8847bdd40fade50612717a8284fd0ead166ddb3d94"
+    },
+    {
+      "kind": "After applying the printed scale from the Calibration card: the tool row has opened by itself and Run is selected",
+      "file": "runs/desktop-1280x800/03-scale-locked-tools-open.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 117020,
+      "sha256": "9d008dca198a5694f74377522693d9e08773e13cb01fb2bd96ffa8943ffa988d"
+    },
+    {
+      "kind": "Takeoff > Measure as it opens, scale not set",
+      "file": "runs/tablet-834x1112/01-first-screen-scale-not-set.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 77830,
+      "sha256": "170799e7cd0a52cd68550838f2fd7bc818ab68e0cdef3aa9de9fecca5e6e015a"
+    },
+    {
+      "kind": "The tool row expanded by hand before the scale is set: the tools are disabled until the scale is locked",
+      "file": "runs/tablet-834x1112/02-tools-expanded-scale-not-set.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 76837,
+      "sha256": "db39b1c326110948f8c30e77d6fc2d56830a01d4530f35f6d36e34925ebd8264"
+    },
+    {
+      "kind": "After applying the printed scale from the Calibration card: the tool row has opened by itself and Run is selected",
+      "file": "runs/tablet-834x1112/03-scale-locked-tools-open.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 69013,
+      "sha256": "5b30461a13dced2ecb42662ece8d888bffcb1c4ce4c84c20adbe61cdcb20e93b"
+    }
+  ],
+  "browserErrors": [],
+  "result": "PASS",
+  "source": {
+    "commit": "1fb33e549abe3f49d1344daf5b1721697f6915e7",
+    "subject": "feat(takeoff): the plan gets the first screen: one notice, the printed-scale card in Calibration, a collapsible tool row",
+    "changes": ""
+  },
+  "mode": "acceptance",
+  "measurements": [
+    {
+      "viewport": "desktop-1280x800",
+      "label": "scale not set, as it opens",
+      "window": {
+        "w": 1280,
+        "h": 800
+      },
+      "pageTop": 168,
+      "usableBottom": 755,
+      "plan": {
+        "top": 467,
+        "h": 454,
+        "w": 596,
+        "visible": 288,
+        "above": 299
+      },
+      "notices": [
+        {
+          "role": "alert",
+          "text": "Set the scale to start measuring In Calibration, enter a known distance, pick its two endpoints on the plan, then lock the scale (or apply the scale printed on the PDF). Run and Area will become available. Drawing lineage needs attention: Lock a calibration tied to the active source drawing and sheet. Review drawing register",
+          "h": 90
+        }
+      ],
+      "printedInMain": false,
+      "printedInInspector": true,
+      "toolsCollapsed": true,
+      "toolsHasTopRow": true,
+      "toolsH": 28
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "label": "tools expanded by click",
+      "window": {
+        "w": 1280,
+        "h": 800
+      },
+      "pageTop": 168,
+      "usableBottom": 755,
+      "plan": {
+        "top": 525,
+        "h": 454,
+        "w": 596,
+        "visible": 230,
+        "above": 357
+      },
+      "notices": [
+        {
+          "role": "alert",
+          "text": "Set the scale to start measuring In Calibration, enter a known distance, pick its two endpoints on the plan, then lock the scale (or apply the scale printed on the PDF). Run and Area will become available. Drawing lineage needs attention: Lock a calibration tied to the active source drawing and sheet. Review drawing register",
+          "h": 90
+        }
+      ],
+      "printedInMain": false,
+      "printedInInspector": true,
+      "toolsCollapsed": false,
+      "toolsHasTopRow": true,
+      "toolsH": 86
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "label": "after reload, expanded",
+      "window": {
+        "w": 1280,
+        "h": 800
+      },
+      "pageTop": 168,
+      "usableBottom": 755,
+      "plan": {
+        "top": 525,
+        "h": 454,
+        "w": 596,
+        "visible": 230,
+        "above": 357
+      },
+      "notices": [
+        {
+          "role": "alert",
+          "text": "Set the scale to start measuring In Calibration, enter a known distance, pick its two endpoints on the plan, then lock the scale (or apply the scale printed on the PDF). Run and Area will become available. Drawing lineage needs attention: Lock a calibration tied to the active source drawing and sheet. Review drawing register",
+          "h": 90
+        }
+      ],
+      "printedInMain": false,
+      "printedInInspector": true,
+      "toolsCollapsed": false,
+      "toolsHasTopRow": true,
+      "toolsH": 86
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "label": "after reload, collapsed",
+      "window": {
+        "w": 1280,
+        "h": 800
+      },
+      "pageTop": 168,
+      "usableBottom": 755,
+      "plan": {
+        "top": 467,
+        "h": 454,
+        "w": 596,
+        "visible": 288,
+        "above": 299
+      },
+      "notices": [
+        {
+          "role": "alert",
+          "text": "Set the scale to start measuring In Calibration, enter a known distance, pick its two endpoints on the plan, then lock the scale (or apply the scale printed on the PDF). Run and Area will become available. Drawing lineage needs attention: Lock a calibration tied to the active source drawing and sheet. Review drawing register",
+          "h": 90
+        }
+      ],
+      "printedInMain": false,
+      "printedInInspector": true,
+      "toolsCollapsed": true,
+      "toolsHasTopRow": true,
+      "toolsH": 28
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "label": "scale locked from the Calibration card",
+      "window": {
+        "w": 1280,
+        "h": 800
+      },
+      "pageTop": 168,
+      "usableBottom": 755,
+      "plan": {
+        "top": 495,
+        "h": 454,
+        "w": 596,
+        "visible": 260,
+        "above": 327
+      },
+      "notices": [
+        {
+          "role": "status",
+          "text": "Scale set: 1:100 · Sheet 1 Choose Measure a run, click the start and end on the plan, then Finish trace. Measure a run",
+          "h": 60
+        }
+      ],
+      "printedInMain": false,
+      "printedInInspector": false,
+      "toolsCollapsed": false,
+      "toolsHasTopRow": true,
+      "toolsH": 86
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "label": "scale locked, tools collapsed",
+      "window": {
+        "w": 1280,
+        "h": 800
+      },
+      "pageTop": 168,
+      "usableBottom": 755,
+      "plan": {
+        "top": 437,
+        "h": 454,
+        "w": 596,
+        "visible": 318,
+        "above": 269
+      },
+      "notices": [
+        {
+          "role": "status",
+          "text": "Scale set: 1:100 · Sheet 1 Choose Measure a run, click the start and end on the plan, then Finish trace. Measure a run",
+          "h": 60
+        }
+      ],
+      "printedInMain": false,
+      "printedInInspector": false,
+      "toolsCollapsed": true,
+      "toolsHasTopRow": true,
+      "toolsH": 28
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "label": "scale locked, tools expanded",
+      "window": {
+        "w": 1280,
+        "h": 800
+      },
+      "pageTop": 168,
+      "usableBottom": 755,
+      "plan": {
+        "top": 495,
+        "h": 454,
+        "w": 596,
+        "visible": 260,
+        "above": 327
+      },
+      "notices": [
+        {
+          "role": "status",
+          "text": "Scale set: 1:100 · Sheet 1 Choose Measure a run, click the start and end on the plan, then Finish trace. Measure a run",
+          "h": 60
+        }
+      ],
+      "printedInMain": false,
+      "printedInInspector": false,
+      "toolsCollapsed": false,
+      "toolsHasTopRow": true,
+      "toolsH": 86
+    },
+    {
+      "viewport": "desktop-1280x800",
+      "label": "tool row sticks while the column scrolls",
+      "sticky": {
+        "scroller": "measure-main-column",
+        "scrolled": 220,
+        "before": 282,
+        "after": 168,
+        "scrollerTop": 168
+      }
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "label": "scale not set, as it opens",
+      "window": {
+        "w": 834,
+        "h": 1112
+      },
+      "pageTop": 168,
+      "usableBottom": 1067,
+      "plan": {
+        "top": 442,
+        "h": 573,
+        "w": 810,
+        "visible": 573,
+        "above": 274
+      },
+      "notices": [
+        {
+          "role": "alert",
+          "text": "Set the scale to start measuring In Calibration, enter a known distance, pick its two endpoints on the plan, then lock the scale (or apply the scale printed on the PDF). Run and Area will become available. Drawing lineage needs attention: Lock a calibration tied to the active source drawing and sheet. Review drawing register",
+          "h": 72
+        }
+      ],
+      "printedInMain": false,
+      "printedInInspector": true,
+      "toolsCollapsed": true,
+      "toolsHasTopRow": true,
+      "toolsH": 28
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "label": "tools expanded by click",
+      "window": {
+        "w": 834,
+        "h": 1112
+      },
+      "pageTop": 168,
+      "usableBottom": 1067,
+      "plan": {
+        "top": 488,
+        "h": 573,
+        "w": 810,
+        "visible": 573,
+        "above": 320
+      },
+      "notices": [
+        {
+          "role": "alert",
+          "text": "Set the scale to start measuring In Calibration, enter a known distance, pick its two endpoints on the plan, then lock the scale (or apply the scale printed on the PDF). Run and Area will become available. Drawing lineage needs attention: Lock a calibration tied to the active source drawing and sheet. Review drawing register",
+          "h": 72
+        }
+      ],
+      "printedInMain": false,
+      "printedInInspector": true,
+      "toolsCollapsed": false,
+      "toolsHasTopRow": true,
+      "toolsH": 74
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "label": "after reload, expanded",
+      "window": {
+        "w": 834,
+        "h": 1112
+      },
+      "pageTop": 168,
+      "usableBottom": 1067,
+      "plan": {
+        "top": 488,
+        "h": 573,
+        "w": 810,
+        "visible": 573,
+        "above": 320
+      },
+      "notices": [
+        {
+          "role": "alert",
+          "text": "Set the scale to start measuring In Calibration, enter a known distance, pick its two endpoints on the plan, then lock the scale (or apply the scale printed on the PDF). Run and Area will become available. Drawing lineage needs attention: Lock a calibration tied to the active source drawing and sheet. Review drawing register",
+          "h": 72
+        }
+      ],
+      "printedInMain": false,
+      "printedInInspector": true,
+      "toolsCollapsed": false,
+      "toolsHasTopRow": true,
+      "toolsH": 74
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "label": "after reload, collapsed",
+      "window": {
+        "w": 834,
+        "h": 1112
+      },
+      "pageTop": 168,
+      "usableBottom": 1067,
+      "plan": {
+        "top": 442,
+        "h": 573,
+        "w": 810,
+        "visible": 573,
+        "above": 274
+      },
+      "notices": [
+        {
+          "role": "alert",
+          "text": "Set the scale to start measuring In Calibration, enter a known distance, pick its two endpoints on the plan, then lock the scale (or apply the scale printed on the PDF). Run and Area will become available. Drawing lineage needs attention: Lock a calibration tied to the active source drawing and sheet. Review drawing register",
+          "h": 72
+        }
+      ],
+      "printedInMain": false,
+      "printedInInspector": true,
+      "toolsCollapsed": true,
+      "toolsHasTopRow": true,
+      "toolsH": 28
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "label": "scale locked from the Calibration card",
+      "window": {
+        "w": 834,
+        "h": 1112
+      },
+      "pageTop": 168,
+      "usableBottom": 1067,
+      "plan": {
+        "top": 464,
+        "h": 573,
+        "w": 810,
+        "visible": 573,
+        "above": 296
+      },
+      "notices": [
+        {
+          "role": "status",
+          "text": "Scale set: 1:100 · Sheet 1 Choose Measure a run, click the start and end on the plan, then Finish trace. Measure a run",
+          "h": 48
+        }
+      ],
+      "printedInMain": false,
+      "printedInInspector": false,
+      "toolsCollapsed": false,
+      "toolsHasTopRow": true,
+      "toolsH": 74
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "label": "scale locked, tools collapsed",
+      "window": {
+        "w": 834,
+        "h": 1112
+      },
+      "pageTop": 168,
+      "usableBottom": 1067,
+      "plan": {
+        "top": 418,
+        "h": 573,
+        "w": 810,
+        "visible": 573,
+        "above": 250
+      },
+      "notices": [
+        {
+          "role": "status",
+          "text": "Scale set: 1:100 · Sheet 1 Choose Measure a run, click the start and end on the plan, then Finish trace. Measure a run",
+          "h": 48
+        }
+      ],
+      "printedInMain": false,
+      "printedInInspector": false,
+      "toolsCollapsed": true,
+      "toolsHasTopRow": true,
+      "toolsH": 28
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "label": "scale locked, tools expanded",
+      "window": {
+        "w": 834,
+        "h": 1112
+      },
+      "pageTop": 168,
+      "usableBottom": 1067,
+      "plan": {
+        "top": 464,
+        "h": 573,
+        "w": 810,
+        "visible": 573,
+        "above": 296
+      },
+      "notices": [
+        {
+          "role": "status",
+          "text": "Scale set: 1:100 · Sheet 1 Choose Measure a run, click the start and end on the plan, then Finish trace. Measure a run",
+          "h": 48
+        }
+      ],
+      "printedInMain": false,
+      "printedInInspector": false,
+      "toolsCollapsed": false,
+      "toolsHasTopRow": true,
+      "toolsH": 74
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "label": "tool row sticks while the column scrolls",
+      "sticky": {
+        "scroller": "workspace-central-content",
+        "scrolled": 220,
+        "before": 270,
+        "after": 168,
+        "scrollerTop": 168
+      }
+    }
+  ],
+  "checks": [
+    {
+      "viewport": "desktop-1280x800",
+      "found": {
+        "scale not set": "plan starts at y 467, 288 px of 454 on the first screen, 299 px above it; 1 notice(s); tools collapsed",
+        "gain": "plan top 640 -> 467; visible 115 -> 288 px; above 472 -> 299",
+        "collapse state": "expand and collapse by click; each survives a reload",
+        "printed scale": "applied from Calibration: scale locked, tool row opened by itself, Measure a run selects Run",
+        "locked and collapsed": "plan starts at y 437, 318 px visible; the A shortcut still selects Area",
+        "scale locked": "plan starts at y 495, 260 px visible on the first screen",
+        "sticky": "scrolled 220 px; the tool row moved from y 282 to y 168 (area top y 168)"
+      },
+      "before": {
+        "planTop": 640,
+        "planVisible": 115,
+        "above": 472
+      },
+      "after": {
+        "planTop": 467
+      }
+    },
+    {
+      "viewport": "tablet-834x1112",
+      "found": {
+        "scale not set": "plan starts at y 442, 573 px of 573 on the first screen, 274 px above it; 1 notice(s); tools collapsed",
+        "gain": "plan top 621 -> 442; visible 446 -> 573 px; above 453 -> 274",
+        "collapse state": "expand and collapse by click; each survives a reload",
+        "printed scale": "applied from Calibration: scale locked, tool row opened by itself, Measure a run selects Run",
+        "locked and collapsed": "plan starts at y 418, 573 px visible; the A shortcut still selects Area",
+        "scale locked": "plan starts at y 464, 573 px visible on the first screen",
+        "sticky": "scrolled 220 px; the tool row moved from y 270 to y 168 (area top y 168)"
+      },
+      "before": {
+        "planTop": 621,
+        "planVisible": 446,
+        "above": 453
+      },
+      "after": {
+        "planTop": 442
+      }
+    }
+  ],
+  "finishedAt": "2026-10-25T07:22:46.487Z"
+}

@@ -1,0 +1,78 @@
+{
+  "schema": "xray.takeoff.first-screen/v1",
+  "baseUrl": "http://127.0.0.1:8081/",
+  "startedAt": "2026-10-25T07:19:54.176Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "Synthetic-Unscaled-Plan.pdf": {
+      "path": "proof/growth/2026-10-25-plan-trace-locked-scale/fixture/Synthetic-Unscaled-Plan.pdf",
+      "sha256": "8a7fa6b9e7fee24150328ffa7658cfcc4b8b24ab7557bcd41ea65366c43dcb8b"
+    }
+  },
+  "runs": [],
+  "screenshots": [
+    {
+      "kind": "Takeoff > Measure as it opens, scale not set",
+      "file": "runs/desktop-1280x800/01-first-screen-scale-not-set.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 139883,
+      "sha256": "731a6de3ff78b467654ff9565547120a3714f89b2aa0a6d5c2ae7ad8f14a0647"
+    }
+  ],
+  "browserErrors": [],
+  "result": "FAIL",
+  "source": {
+    "commit": "1fb33e549abe3f49d1344daf5b1721697f6915e7",
+    "subject": "feat(takeoff): the plan gets the first screen: one notice, the printed-scale card in Calibration, a collapsible tool row",
+    "changes": "M src/studio/AdjustableTopRow.tsx\n M src/studio/PrintedScaleAction.tsx\n M src/studio/Studio.tsx\n M src/studio/topRowPersistence.ts\n M src/studio/workspacePanels.css"
+  },
+  "mode": "acceptance",
+  "measurements": [
+    {
+      "viewport": "desktop-1280x800",
+      "label": "scale not set, as it opens",
+      "window": {
+        "w": 1280,
+        "h": 800
+      },
+      "pageTop": 168,
+      "usableBottom": 755,
+      "plan": {
+        "top": 640,
+        "h": 454,
+        "w": 596,
+        "visible": 115,
+        "above": 472
+      },
+      "notices": [
+        {
+          "role": null,
+          "text": "Use the scale printed on this PDF For an original-size PDF with one scale, enter its printed ratio. For a resized scan or mixed scales, use two points on the scale bar instead. Scale 1: Apply printed scale",
+          "h": 72
+        },
+        {
+          "role": "alert",
+          "text": "Measurement paused · drawing lineage needs attention Lock a calibration tied to the active source drawing and sheet. Review drawing register",
+          "h": 60
+        },
+        {
+          "role": "status",
+          "text": "Set the scale to start measuring In Calibration, enter a known distance, pick its two endpoints on the plan, then lock the scale. Run and Area will become available.",
+          "h": 55
+        }
+      ],
+      "printedInMain": true,
+      "printedInInspector": false,
+      "toolsCollapsed": null,
+      "toolsHasTopRow": false,
+      "toolsH": 86
+    }
+  ],
+  "checks": [],
+  "failure": "one merged notice above the plan, not two cards: [{\"role\":null,\"text\":\"Use the scale printed on this PDF For an original-size PDF with one scale, enter its printed ratio. For a resized scan or mixed scales, use two points on the scale bar instead. Scale 1: Apply printed scale\",\"h\":72},{\"role\":\"alert\",\"text\":\"Measurement paused | drawing lineage needs attention Lock a calibration tied to the active source drawing and sheet. Review drawing register\",\"h\":60},{\"role\":\"status\",\"text\":\"Set the scale to start measuring In Calibration, enter a known distance, pick its two endpoints on the plan, then lock the scale. Run and Area will become available.\",\"h\":55}]\n\n3 !== 1\n",
+  "finishedAt": "2026-10-25T07:20:07.235Z"
+}

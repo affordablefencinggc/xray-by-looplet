@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { useStudio } from "./store";
-import { topRowStorageKey } from "./topRowPersistence";
+import { resolveCollapsed, topRowStorageKey } from "./topRowPersistence";
 import "./adjustableTopRow.css";
 
 /** Shared chrome for top menus. Keep content mounted while its row is collapsed. */
-export function AdjustableTopRow({ id, label, minHeight, compact = false, children }: {
-  id: string; label: string; minHeight: number; compact?: boolean; children: ReactNode;
+export function AdjustableTopRow({ id, label, minHeight, compact = false, defaultCollapsed = false, children }: {
+  id: string; label: string; minHeight: number; compact?: boolean; defaultCollapsed?: boolean; children: ReactNode;
 }) {
   const projectId = useStudio(state => state.job.id);
   const [collapsed, setCollapsed] = useState(false);
@@ -17,11 +17,11 @@ export function AdjustableTopRow({ id, label, minHeight, compact = false, childr
   const expandedMinimum = minHeight;
   const key = topRowStorageKey(projectId, id);
   useEffect(() => {
-    let nextCollapsed = false;
+    let nextCollapsed = defaultCollapsed;
     let nextHeight: number | null = null;
     try {
       const saved = JSON.parse(localStorage.getItem(key) ?? "null");
-      nextCollapsed = saved?.collapsed === true;
+      nextCollapsed = resolveCollapsed(saved, defaultCollapsed);
       if (typeof saved?.height === "number" && Number.isFinite(saved.height)) {
         // Remove the former arrow gutter once, retaining the user's resize above it.
         nextHeight = Math.max(expandedMinimum, Math.min(240, saved.height - (compact && !saved.compact ? 18 : 0)));
@@ -30,6 +30,7 @@ export function AdjustableTopRow({ id, label, minHeight, compact = false, childr
     setCollapsed(nextCollapsed);
     setHeight(nextHeight);
     setHydratedKey(key);
+  // defaultCollapsed is only the starting point when nothing is saved; a later change to it does not re-read the saved layout.
   }, [key, expandedMinimum, compact]);
   useEffect(() => {
     if (hydratedKey !== key) return;
