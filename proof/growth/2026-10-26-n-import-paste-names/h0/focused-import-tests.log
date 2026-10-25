@@ -1,0 +1,202 @@
+TAP version 13
+# Subtest: N-07: a well-formed file becomes one board per row, each way count sourced to its file and line
+ok 1 - N-07: a well-formed file becomes one board per row, each way count sourced to its file and line
+  ---
+  duration_ms: 2.4277
+  type: 'test'
+  ...
+# Subtest: N-07: a blank, non-whole or zero way count and a blank board are refused by line, never read as zero
+ok 2 - N-07: a blank, non-whole or zero way count and a blank board are refused by line, never read as zero
+  ---
+  duration_ms: 0.5352
+  type: 'test'
+  ...
+# Subtest: N-07: header problems are named, there is no alias, and the same file again is refused
+ok 3 - N-07: header problems are named, there is no alias, and the same file again is refused
+  ---
+  duration_ms: 12.7498
+  type: 'test'
+  ...
+# Subtest: N-07: imported boards are judged by the same schedules and join as typed boards, with identical issue lists
+ok 4 - N-07: imported boards are judged by the same schedules and join as typed boards, with identical issue lists
+  ---
+  duration_ms: 10.0636
+  type: 'test'
+  ...
+# Subtest: N-08: a well-formed file becomes routes and segments, each length sourced to its file and line
+ok 5 - N-08: a well-formed file becomes routes and segments, each length sourced to its file and line
+  ---
+  duration_ms: 1.99
+  type: 'test'
+  ...
+# Subtest: N-08: a blank, Unknown or zero length, blank names and bad circuits or allowance are refused by line
+ok 6 - N-08: a blank, Unknown or zero length, blank names and bad circuits or allowance are refused by line
+  ---
+  duration_ms: 0.4948
+  type: 'test'
+  ...
+# Subtest: N-08: a route whose rows disagree on circuits or allowance is refused, never resolved by guessing
+ok 7 - N-08: a route whose rows disagree on circuits or allowance is refused, never resolved by guessing
+  ---
+  duration_ms: 0.1739
+  type: 'test'
+  ...
+# Subtest: N-08: header problems are named, there is no alias, the same file or a listed route is refused, and limits hold
+ok 8 - N-08: header problems are named, there is no alias, the same file or a listed route is refused, and limits hold
+  ---
+  duration_ms: 11.4541
+  type: 'test'
+  ...
+# Subtest: N-08: imported routes are judged by the same containment check as typed routes, with identical results and issue lists
+ok 9 - N-08: imported routes are judged by the same containment check as typed routes, with identical results and issue lists
+  ---
+  duration_ms: 5.1148
+  type: 'test'
+  ...
+# Subtest: N-02/N-07: a well-formed file becomes one load and one way per row, each value sourced to its file and line
+ok 10 - N-02/N-07: a well-formed file becomes one load and one way per row, each value sourced to its file and line
+  ---
+  duration_ms: 1.5575
+  type: 'test'
+  ...
+# Subtest: N-02/N-07: a blank, Unknown, zero or non-numeric load or way is refused by line and never read as zero
+ok 11 - N-02/N-07: a blank, Unknown, zero or non-numeric load or way is refused by line and never read as zero
+  ---
+  duration_ms: 0.4339
+  type: 'test'
+  ...
+# Subtest: N-02/N-07: a diversity is blank (not supplied) or a plain number above zero, never guessed
+ok 12 - N-02/N-07: a diversity is blank (not supplied) or a plain number above zero, never guessed
+  ---
+  duration_ms: 0.2169
+  type: 'test'
+  ...
+# Subtest: N-02/N-07: blank names, field counts and header problems are named by line, and there is no alias for a column
+ok 13 - N-02/N-07: blank names, field counts and header problems are named by line, and there is no alias for a column
+  ---
+  duration_ms: 0.2283
+  type: 'test'
+  ...
+# Subtest: N-02/N-07: the same file again is refused, and the list and size limits hold
+ok 14 - N-02/N-07: the same file again is refused, and the list and size limits hold
+  ---
+  duration_ms: 11.6183
+  type: 'test'
+  ...
+# Subtest: N-02/N-07: imported rows are judged by the same schedules and join as typed rows, with identical issue lists
+ok 15 - N-02/N-07: imported rows are judged by the same schedules and join as typed rows, with identical issue lists
+  ---
+  duration_ms: 9.6336
+  type: 'test'
+  ...
+# Subtest: an old load CSV imports phases as not stated and never guesses them
+ok 16 - an old load CSV imports phases as not stated and never guesses them
+  ---
+  duration_ms: 0.2284
+  type: 'test'
+  ...
+# Subtest: new load CSV columns retain the circuit phase, way phase, equipment revision and both source references
+ok 17 - new load CSV columns retain the circuit phase, way phase, equipment revision and both source references
+  ---
+  duration_ms: 0.281
+  type: 'test'
+  ...
+# Subtest: invalid phase and incomplete equipment rows are refused all or nothing with their line
+ok 18 - invalid phase and incomplete equipment rows are refused all or nothing with their line
+  ---
+  duration_ms: 0.4486
+  type: 'test'
+  ...
+# Subtest: two distinct pasted load CSVs receive different source names and both import
+ok 19 - two distinct pasted load CSVs receive different source names and both import
+  ---
+  duration_ms: 0.5634
+  type: 'test'
+  ...
+# Subtest: pasted CSV batches skip names already present in imported source references
+ok 20 - pasted CSV batches skip names already present in imported source references
+  ---
+  duration_ms: 0.1779
+  type: 'test'
+  ...
+# Subtest: N-01: a well-formed file becomes one mention per row, each sourced to its file and line
+ok 21 - N-01: a well-formed file becomes one mention per row, each sourced to its file and line
+  ---
+  duration_ms: 2.0593
+  type: 'test'
+  ...
+# Subtest: N-01: a blank document, circuit or board, a wrong field count and header problems are named by line
+ok 22 - N-01: a blank document, circuit or board, a wrong field count and header problems are named by line
+  ---
+  duration_ms: 0.3714
+  type: 'test'
+  ...
+# Subtest: N-01: the same file again is refused, and the list and size limits hold
+ok 23 - N-01: the same file again is refused, and the list and size limits hold
+  ---
+  duration_ms: 10.9123
+  type: 'test'
+  ...
+# Subtest: N-01: imported mentions receive the same identity findings and retain their source on stale ids
+ok 24 - N-01: imported mentions receive the same identity findings and retain their source on stale ids
+  ---
+  duration_ms: 9.3235
+  type: 'test'
+  ...
+# Subtest: N-14: a well-formed file imports every row, each with its file and line as its source and the tester declared once
+ok 25 - N-14: a well-formed file imports every row, each with its file and line as its source and the tester declared once
+  ---
+  duration_ms: 3.5722
+  type: 'test'
+  ...
+# Subtest: N-14: a blank, Unknown or non-numeric value is refused with its line number and is never turned into zero
+ok 26 - N-14: a blank, Unknown or non-numeric value is refused with its line number and is never turned into zero
+  ---
+  duration_ms: 0.6656
+  type: 'test'
+  ...
+# Subtest: N-14: dates, blank cells and field counts are named by line, and one bad row imports nothing
+ok 27 - N-14: dates, blank cells and field counts are named by line, and one bad row imports nothing
+  ---
+  duration_ms: 0.3124
+  type: 'test'
+  ...
+# Subtest: N-14: the header must carry every column once and no column this import does not read
+ok 28 - N-14: the header must carry every column once and no column this import does not read
+  ---
+  duration_ms: 0.1749
+  type: 'test'
+  ...
+# Subtest: N-14: the tester comes from the file's column or from one declared name, and is never guessed
+ok 29 - N-14: the tester comes from the file's column or from one declared name, and is never guessed
+  ---
+  duration_ms: 0.3572
+  type: 'test'
+  ...
+# Subtest: N-14: quotes, commas inside quotes, a BOM, CRLF and a multi-line field keep their line numbers
+ok 30 - N-14: quotes, commas inside quotes, a BOM, CRLF and a multi-line field keep their line numbers
+  ---
+  duration_ms: 0.2517
+  type: 'test'
+  ...
+# Subtest: N-14: importing the same file twice is refused, and the list limit and the size limit hold
+ok 31 - N-14: importing the same file twice is refused, and the list limit and the size limit hold
+  ---
+  duration_ms: 10.0675
+  type: 'test'
+  ...
+# Subtest: N-14: imported results are judged by the same handover check as typed ones, and keep their source
+ok 32 - N-14: imported results are judged by the same handover check as typed ones, and keep their source
+  ---
+  duration_ms: 7.9547
+  type: 'test'
+  ...
+1..32
+# tests 32
+# suites 0
+# pass 32
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 245.0313

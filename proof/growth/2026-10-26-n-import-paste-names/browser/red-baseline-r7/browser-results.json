@@ -1,0 +1,781 @@
+{
+  "schemaVersion": 1,
+  "method": "raw CDP hot-socket declarative opcode batch; fail-fast; reactive readiness",
+  "host": "Daniels",
+  "startedAt": "2026-10-25T15:02:08.126Z",
+  "completedAt": "2026-10-25T15:02:14.074Z",
+  "node": "v24.19.0",
+  "browserVersion": {
+    "protocolVersion": "1.3",
+    "product": "Chrome/155.0.8059.82",
+    "revision": "@c56fe5daef8be123f68808a4bb705ff378cd2019",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+    "jsVersion": "15.5.35.23"
+  },
+  "sourceCommitSha": "ee3679d951d48d54db2114de23e800271ab80afd",
+  "origin": "http://127.0.0.1:8101",
+  "sourceTreeClean": false,
+  "sourceHashes": {
+    "fast-cdp.mjs": "76c28120e2b3ff8bb0c3c5fa1bb09c6303f63ee9a1878aa5d0d0875c0e6d9319",
+    "run-fast-cdp.ps1": "75532a226e07f1665fcf9e9c884193badf2f778d553086ab34bd6fdbdbde95dc",
+    "invoke-dans1-fast-cdp.ps1": "29e174494fb34fa4acde2c8b0b8da1e82fd50945a31542f02e52bd2ca21f38e5",
+    "scenario:import-paste-names.scenario.json": "f2b28c6a78ed4ca5d14c9ef32d2ac62100988b1660a139052e9d189c944e1a39"
+  },
+  "scenarioSha256": "f2b28c6a78ed4ca5d14c9ef32d2ac62100988b1660a139052e9d189c944e1a39",
+  "plannedOperations": 158,
+  "completedOperations": 58,
+  "elapsedMs": 5947.580999999999,
+  "verdict": "FAIL",
+  "error": {
+    "name": "ProductFailure",
+    "message": "Error: boards do not retain two distinct pasted batch sources: [\"Imported from pasted CSV, line 2\"] | mentions do not retain two distinct pasted batch sources: [\"Imported from pasted CSV, line 2\"] | containment does not retain two distinct pasted batch sources: [\"Imported from pasted CSV, line 2\"] | test results do not have distinct pasted batch IDs: [\"pasted CSV:line 2\"]\n    at eval (eval at <anonymous> (:1:1483), <anonymous>:1:1334)\n    at eval (eval at <anonymous> (:1:1483), <anonymous>:1:1410)\n    at eval (<anonymous>)\n    at <anonymous>:1:1483\n    at <anonymous>:1:1663"
+  },
+  "browserErrors": [],
+  "expectedCancellations": [
+    {
+      "url": "http://127.0.0.1:8101/api/pricing-research",
+      "maximum": 2,
+      "reason": "A workflow change can cancel this exact read-only GET request in the originating browser context.",
+      "observed": 2
+    }
+  ],
+  "observedCancellations": [
+    {
+      "context": "desktop",
+      "url": "http://127.0.0.1:8101/api/pricing-research",
+      "reason": "A workflow change can cancel this exact read-only GET request in the originating browser context.",
+      "event": {
+        "requestId": "47260.894",
+        "timestamp": 775454.9566,
+        "type": "Fetch",
+        "errorText": "net::ERR_ABORTED",
+        "canceled": true
+      },
+      "timestamp": "2026-10-25T15:02:12.054Z"
+    },
+    {
+      "context": "desktop",
+      "url": "http://127.0.0.1:8101/api/pricing-research",
+      "reason": "A workflow change can cancel this exact read-only GET request in the originating browser context.",
+      "event": {
+        "requestId": "47260.1798",
+        "timestamp": 775456.786646,
+        "type": "Fetch",
+        "errorText": "net::ERR_ABORTED",
+        "canceled": true
+      },
+      "timestamp": "2026-10-25T15:02:13.884Z"
+    }
+  ],
+  "screenshots": [
+    {
+      "eventId": "b7a264f9-103f-4975-acf1-fbc87812fa87",
+      "context": "desktop",
+      "targetId": "33F925AA7BBF66FC3896C066BCAE46F3",
+      "file": "screens/desktop-boards.png",
+      "bytes": 123334,
+      "sha256": "c88cbfd98d94cdbf9dcfa644d1c433d428df9ef5cedbe6763a952050c0a45b78"
+    },
+    {
+      "eventId": "71757a4b-6b82-450e-916b-ed199ff7911f",
+      "context": "desktop",
+      "targetId": "33F925AA7BBF66FC3896C066BCAE46F3",
+      "file": "screens/desktop-mentions.png",
+      "bytes": 128498,
+      "sha256": "54268196f57894faff24c40c078019aeaa539c4ba5910ea8caa5c22a9bb755c7"
+    },
+    {
+      "eventId": "1b3bc6c3-d07d-4cf5-a0db-95abe9c2becc",
+      "context": "desktop",
+      "targetId": "33F925AA7BBF66FC3896C066BCAE46F3",
+      "file": "screens/desktop-containment.png",
+      "bytes": 134720,
+      "sha256": "015d3d9c11a813868793126c3b0913891f295f8cfcce13209be1b54df7b9087f"
+    },
+    {
+      "eventId": "161696ce-fa6a-466a-ad63-7de77ef49d15",
+      "context": "desktop",
+      "targetId": "33F925AA7BBF66FC3896C066BCAE46F3",
+      "file": "screens/desktop-test-results.png",
+      "bytes": 128002,
+      "sha256": "128d0ac88399197eba58f7803e76da4c95079a711c29932d83b2995523c664ed"
+    },
+    {
+      "eventId": "0b02c8e5-5fdb-46bf-be94-8971655df047",
+      "context": "desktop",
+      "targetId": "33F925AA7BBF66FC3896C066BCAE46F3",
+      "file": "screens/desktop-loads.png",
+      "bytes": 141450,
+      "sha256": "9c825c6e77f4a7042301de223fbdb8fe0e32089d79c8be2471a88779476aef73"
+    },
+    {
+      "eventId": "8d0d1fb6-efd3-44bb-b75c-b07d6ee57acc",
+      "context": "desktop",
+      "targetId": "33F925AA7BBF66FC3896C066BCAE46F3",
+      "file": "failure-op-58-desktop.png",
+      "bytes": 144842,
+      "sha256": "b71fd5f76cdd02dfcef519643345e03c9cbe39d650487939b5773d2a2f564630"
+    }
+  ],
+  "cleanup": {
+    "attempted": true,
+    "disposed": [
+      "desktop"
+    ],
+    "errors": []
+  },
+  "receipts": [
+    {
+      "index": 0,
+      "opcode": "expect-cancelled-fetch",
+      "context": "http://127.0.0.1:8101/api/pricing-research",
+      "elapsedMs": 0.40380000000000393,
+      "value": {
+        "url": "http://127.0.0.1:8101/api/pricing-research",
+        "maximum": 2,
+        "reason": "A workflow change can cancel this exact read-only GET request in the originating browser context."
+      }
+    },
+    {
+      "index": 1,
+      "opcode": "context",
+      "context": "desktop",
+      "elapsedMs": 81.3665,
+      "value": {
+        "created": "desktop",
+        "targetId": "33F925AA7BBF66FC3896C066BCAE46F3"
+      }
+    },
+    {
+      "index": 2,
+      "opcode": "viewport",
+      "context": "desktop",
+      "elapsedMs": 2.0516000000000076,
+      "value": {
+        "width": 1280,
+        "height": 800,
+        "deviceScaleFactor": 1,
+        "mobile": false
+      }
+    },
+    {
+      "index": 3,
+      "opcode": "navigate",
+      "context": "desktop",
+      "elapsedMs": 22.945300000000003,
+      "value": {
+        "frameId": "33F925AA7BBF66FC3896C066BCAE46F3",
+        "url": "http://127.0.0.1:8101/"
+      }
+    },
+    {
+      "index": 4,
+      "opcode": "wait",
+      "context": "desktop",
+      "elapsedMs": 3552.6936,
+      "value": true
+    },
+    {
+      "index": 5,
+      "opcode": "click-selector",
+      "context": "desktop",
+      "elapsedMs": 229.31359999999995,
+      "value": {
+        "selector": "nav[aria-label=\"Main workflow\"] .workflow-main-tabs button:nth-child(5)",
+        "count": 1,
+        "x": 835,
+        "y": 100,
+        "label": "Estimate",
+        "tagName": "button",
+        "method": "Input.dispatchMouseEvent"
+      }
+    },
+    {
+      "index": 6,
+      "opcode": "wait",
+      "context": "desktop",
+      "elapsedMs": 55.94399999999996,
+      "value": true
+    },
+    {
+      "index": 7,
+      "opcode": "click-selector",
+      "context": "desktop",
+      "elapsedMs": 48.246900000000096,
+      "value": {
+        "selector": ".industry-workbench > summary",
+        "count": 1,
+        "x": 563,
+        "y": 222,
+        "label": "Industry worksheets",
+        "tagName": "summary",
+        "method": "Input.dispatchMouseEvent"
+      }
+    },
+    {
+      "index": 8,
+      "opcode": "select",
+      "context": "desktop",
+      "elapsedMs": 6.851400000000012,
+      "value": {
+        "selector": "select[aria-label='Industry worksheet']",
+        "value": "electrical",
+        "tagName": "select",
+        "action": "select"
+      }
+    },
+    {
+      "index": 9,
+      "opcode": "wait",
+      "context": "desktop",
+      "elapsedMs": 12.443000000000211,
+      "value": true
+    },
+    {
+      "index": 10,
+      "opcode": "fill",
+      "context": "desktop",
+      "elapsedMs": 12.258499999999913,
+      "value": {
+        "selector": "[data-board-import] textarea",
+        "value": "board,total ways\nSYNTH-DB-1,8",
+        "tagName": "textarea",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 11,
+      "opcode": "click-selector",
+      "context": "desktop",
+      "elapsedMs": 45.434099999999944,
+      "value": {
+        "selector": "[data-board-import] button",
+        "count": 1,
+        "x": 387,
+        "y": 468,
+        "label": "Import boards",
+        "tagName": "button",
+        "method": "Input.dispatchMouseEvent"
+      }
+    },
+    {
+      "index": 12,
+      "opcode": "wait",
+      "context": "desktop",
+      "elapsedMs": 21.46349999999984,
+      "value": true
+    },
+    {
+      "index": 13,
+      "opcode": "fill",
+      "context": "desktop",
+      "elapsedMs": 7.332300000000032,
+      "value": {
+        "selector": "[data-board-import] textarea",
+        "value": "board,total ways\nSYNTH-DB-2,4",
+        "tagName": "textarea",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 14,
+      "opcode": "click-selector",
+      "context": "desktop",
+      "elapsedMs": 29.986700000000383,
+      "value": {
+        "selector": "[data-board-import] button",
+        "count": 1,
+        "x": 387,
+        "y": 468,
+        "label": "Import boards",
+        "tagName": "button",
+        "method": "Input.dispatchMouseEvent"
+      }
+    },
+    {
+      "index": 15,
+      "opcode": "wait",
+      "context": "desktop",
+      "elapsedMs": 0.8940999999995256,
+      "value": true
+    },
+    {
+      "index": 16,
+      "opcode": "eval",
+      "context": "desktop",
+      "elapsedMs": 20.060500000000502,
+      "value": {
+        "interrupted": false
+      }
+    },
+    {
+      "index": 17,
+      "opcode": "screenshot",
+      "context": "desktop",
+      "elapsedMs": 125.57740000000013,
+      "value": {
+        "eventId": "b7a264f9-103f-4975-acf1-fbc87812fa87",
+        "context": "desktop",
+        "targetId": "33F925AA7BBF66FC3896C066BCAE46F3",
+        "file": "screens/desktop-boards.png",
+        "bytes": 123334,
+        "sha256": "c88cbfd98d94cdbf9dcfa644d1c433d428df9ef5cedbe6763a952050c0a45b78"
+      }
+    },
+    {
+      "index": 18,
+      "opcode": "fill",
+      "context": "desktop",
+      "elapsedMs": 3.208699999999226,
+      "value": {
+        "selector": "[data-mention-import] textarea",
+        "value": "document,circuit,board\nSYNTH-DWG-1,SYNTH-C1,SYNTH-DB-1",
+        "tagName": "textarea",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 19,
+      "opcode": "click-selector",
+      "context": "desktop",
+      "elapsedMs": 49.29519999999957,
+      "value": {
+        "selector": "[data-mention-import] button",
+        "count": 1,
+        "x": 393,
+        "y": 467,
+        "label": "Import mentions",
+        "tagName": "button",
+        "method": "Input.dispatchMouseEvent"
+      }
+    },
+    {
+      "index": 20,
+      "opcode": "wait",
+      "context": "desktop",
+      "elapsedMs": 17.96900000000005,
+      "value": true
+    },
+    {
+      "index": 21,
+      "opcode": "fill",
+      "context": "desktop",
+      "elapsedMs": 9.500500000000102,
+      "value": {
+        "selector": "[data-mention-import] textarea",
+        "value": "document,circuit,board\nSYNTH-DWG-2,SYNTH-C2,SYNTH-DB-2",
+        "tagName": "textarea",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 22,
+      "opcode": "click-selector",
+      "context": "desktop",
+      "elapsedMs": 38.41869999999926,
+      "value": {
+        "selector": "[data-mention-import] button",
+        "count": 1,
+        "x": 393,
+        "y": 467,
+        "label": "Import mentions",
+        "tagName": "button",
+        "method": "Input.dispatchMouseEvent"
+      }
+    },
+    {
+      "index": 23,
+      "opcode": "wait",
+      "context": "desktop",
+      "elapsedMs": 2.3543999999992593,
+      "value": true
+    },
+    {
+      "index": 24,
+      "opcode": "eval",
+      "context": "desktop",
+      "elapsedMs": 0.8963000000003376,
+      "value": {
+        "interrupted": false
+      }
+    },
+    {
+      "index": 25,
+      "opcode": "screenshot",
+      "context": "desktop",
+      "elapsedMs": 74.0028000000002,
+      "value": {
+        "eventId": "71757a4b-6b82-450e-916b-ed199ff7911f",
+        "context": "desktop",
+        "targetId": "33F925AA7BBF66FC3896C066BCAE46F3",
+        "file": "screens/desktop-mentions.png",
+        "bytes": 128498,
+        "sha256": "54268196f57894faff24c40c078019aeaa539c4ba5910ea8caa5c22a9bb755c7"
+      }
+    },
+    {
+      "index": 26,
+      "opcode": "fill",
+      "context": "desktop",
+      "elapsedMs": 2.310099999999693,
+      "value": {
+        "selector": "[data-containment-import] textarea",
+        "value": "route,segment,length m,circuits\nSYNTH-R1,SYNTH-S1,4,SYNTH-C1",
+        "tagName": "textarea",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 27,
+      "opcode": "click-selector",
+      "context": "desktop",
+      "elapsedMs": 37.07549999999992,
+      "value": {
+        "selector": "[data-containment-import] button",
+        "count": 1,
+        "x": 421,
+        "y": 468,
+        "label": "Import containment routes",
+        "tagName": "button",
+        "method": "Input.dispatchMouseEvent"
+      }
+    },
+    {
+      "index": 28,
+      "opcode": "wait",
+      "context": "desktop",
+      "elapsedMs": 14.726999999999862,
+      "value": true
+    },
+    {
+      "index": 29,
+      "opcode": "fill",
+      "context": "desktop",
+      "elapsedMs": 5.458799999999428,
+      "value": {
+        "selector": "[data-containment-import] textarea",
+        "value": "route,segment,length m,circuits\nSYNTH-R2,SYNTH-S2,5,SYNTH-C2",
+        "tagName": "textarea",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 30,
+      "opcode": "click-selector",
+      "context": "desktop",
+      "elapsedMs": 30.945999999999913,
+      "value": {
+        "selector": "[data-containment-import] button",
+        "count": 1,
+        "x": 421,
+        "y": 467,
+        "label": "Import containment routes",
+        "tagName": "button",
+        "method": "Input.dispatchMouseEvent"
+      }
+    },
+    {
+      "index": 31,
+      "opcode": "wait",
+      "context": "desktop",
+      "elapsedMs": 0.6677999999992608,
+      "value": true
+    },
+    {
+      "index": 32,
+      "opcode": "eval",
+      "context": "desktop",
+      "elapsedMs": 21.312400000000707,
+      "value": {
+        "interrupted": false
+      }
+    },
+    {
+      "index": 33,
+      "opcode": "screenshot",
+      "context": "desktop",
+      "elapsedMs": 91.57009999999991,
+      "value": {
+        "eventId": "1b3bc6c3-d07d-4cf5-a0db-95abe9c2becc",
+        "context": "desktop",
+        "targetId": "33F925AA7BBF66FC3896C066BCAE46F3",
+        "file": "screens/desktop-containment.png",
+        "bytes": 134720,
+        "sha256": "015d3d9c11a813868793126c3b0913891f295f8cfcce13209be1b54df7b9087f"
+      }
+    },
+    {
+      "index": 34,
+      "opcode": "fill",
+      "context": "desktop",
+      "elapsedMs": 2.441899999999805,
+      "value": {
+        "selector": "[data-test-result-import] textarea",
+        "value": "circuit,test,value,unit,date,instrument id,tested by\nSYNTH-C1,continuity,1,ohm,2026-10-26,SYNTH-I1,Synthetic Tester",
+        "tagName": "textarea",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 35,
+      "opcode": "click-selector",
+      "context": "desktop",
+      "elapsedMs": 51.36439999999948,
+      "value": {
+        "selector": "[data-test-result-import] button",
+        "count": 1,
+        "x": 398,
+        "y": 467,
+        "label": "Import test results",
+        "tagName": "button",
+        "method": "Input.dispatchMouseEvent"
+      }
+    },
+    {
+      "index": 36,
+      "opcode": "wait",
+      "context": "desktop",
+      "elapsedMs": 17.347200000000157,
+      "value": true
+    },
+    {
+      "index": 37,
+      "opcode": "fill",
+      "context": "desktop",
+      "elapsedMs": 13.331599999999526,
+      "value": {
+        "selector": "[data-test-result-import] textarea",
+        "value": "circuit,test,value,unit,date,instrument id,tested by\nSYNTH-C2,continuity,2,ohm,2026-10-26,SYNTH-I2,Synthetic Tester",
+        "tagName": "textarea",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 38,
+      "opcode": "click-selector",
+      "context": "desktop",
+      "elapsedMs": 30.506499999999505,
+      "value": {
+        "selector": "[data-test-result-import] button",
+        "count": 1,
+        "x": 398,
+        "y": 467,
+        "label": "Import test results",
+        "tagName": "button",
+        "method": "Input.dispatchMouseEvent"
+      }
+    },
+    {
+      "index": 39,
+      "opcode": "wait",
+      "context": "desktop",
+      "elapsedMs": 2.7039000000004307,
+      "value": true
+    },
+    {
+      "index": 40,
+      "opcode": "eval",
+      "context": "desktop",
+      "elapsedMs": 0.5416999999997643,
+      "value": {
+        "interrupted": false
+      }
+    },
+    {
+      "index": 41,
+      "opcode": "screenshot",
+      "context": "desktop",
+      "elapsedMs": 82.41799999999967,
+      "value": {
+        "eventId": "161696ce-fa6a-466a-ad63-7de77ef49d15",
+        "context": "desktop",
+        "targetId": "33F925AA7BBF66FC3896C066BCAE46F3",
+        "file": "screens/desktop-test-results.png",
+        "bytes": 128002,
+        "sha256": "128d0ac88399197eba58f7803e76da4c95079a711c29932d83b2995523c664ed"
+      }
+    },
+    {
+      "index": 42,
+      "opcode": "fill",
+      "context": "desktop",
+      "elapsedMs": 2.6235999999998967,
+      "value": {
+        "selector": "[data-load-schedule-import] textarea",
+        "value": "circuit,board,way,load kw,circuit phase,way phase\nSYNTH-C3,SYNTH-DB-1,1,4,3-phase,",
+        "tagName": "textarea",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 43,
+      "opcode": "click-selector",
+      "context": "desktop",
+      "elapsedMs": 39.58759999999984,
+      "value": {
+        "selector": "[data-load-schedule-import] button",
+        "count": 1,
+        "x": 401,
+        "y": 467,
+        "label": "Import circuit loads",
+        "tagName": "button",
+        "method": "Input.dispatchMouseEvent"
+      }
+    },
+    {
+      "index": 44,
+      "opcode": "wait",
+      "context": "desktop",
+      "elapsedMs": 4.242999999999483,
+      "value": true
+    },
+    {
+      "index": 45,
+      "opcode": "fill",
+      "context": "desktop",
+      "elapsedMs": 12.693100000000413,
+      "value": {
+        "selector": "[data-load-schedule-import] textarea",
+        "value": "circuit,board,way,load kw,circuit phase,way phase\nSYNTH-C4,SYNTH-DB-1,2,2,L1,L1",
+        "tagName": "textarea",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 46,
+      "opcode": "click-selector",
+      "context": "desktop",
+      "elapsedMs": 53.534200000000055,
+      "value": {
+        "selector": "[data-load-schedule-import] button",
+        "count": 1,
+        "x": 401,
+        "y": 467,
+        "label": "Import circuit loads",
+        "tagName": "button",
+        "method": "Input.dispatchMouseEvent"
+      }
+    },
+    {
+      "index": 47,
+      "opcode": "wait",
+      "context": "desktop",
+      "elapsedMs": 3.9099000000005617,
+      "value": true
+    },
+    {
+      "index": 48,
+      "opcode": "eval",
+      "context": "desktop",
+      "elapsedMs": 16.412900000000263,
+      "value": {
+        "interrupted": false
+      }
+    },
+    {
+      "index": 49,
+      "opcode": "screenshot",
+      "context": "desktop",
+      "elapsedMs": 84.7483000000002,
+      "value": {
+        "eventId": "0b02c8e5-5fdb-46bf-be94-8971655df047",
+        "context": "desktop",
+        "targetId": "33F925AA7BBF66FC3896C066BCAE46F3",
+        "file": "screens/desktop-loads.png",
+        "bytes": 141450,
+        "sha256": "9c825c6e77f4a7042301de223fbdb8fe0e32089d79c8be2471a88779476aef73"
+      }
+    },
+    {
+      "index": 50,
+      "opcode": "wait",
+      "context": "desktop",
+      "elapsedMs": 0.7237000000004628,
+      "value": true
+    },
+    {
+      "index": 51,
+      "opcode": "navigate",
+      "context": "desktop",
+      "elapsedMs": 12.052800000000389,
+      "value": {
+        "frameId": "33F925AA7BBF66FC3896C066BCAE46F3",
+        "url": "http://127.0.0.1:8101/"
+      }
+    },
+    {
+      "index": 52,
+      "opcode": "wait",
+      "context": "desktop",
+      "elapsedMs": 477.45679999999993,
+      "value": true
+    },
+    {
+      "index": 53,
+      "opcode": "click-selector",
+      "context": "desktop",
+      "elapsedMs": 136.47640000000047,
+      "value": {
+        "selector": "nav[aria-label=\"Main workflow\"] .workflow-main-tabs button:nth-child(5)",
+        "count": 1,
+        "x": 835,
+        "y": 100,
+        "label": "Estimate",
+        "tagName": "button",
+        "method": "Input.dispatchMouseEvent"
+      }
+    },
+    {
+      "index": 54,
+      "opcode": "wait",
+      "context": "desktop",
+      "elapsedMs": 28.85480000000007,
+      "value": true
+    },
+    {
+      "index": 55,
+      "opcode": "click-selector",
+      "context": "desktop",
+      "elapsedMs": 24.999300000000403,
+      "value": {
+        "selector": ".industry-workbench > summary",
+        "count": 1,
+        "x": 563,
+        "y": 222,
+        "label": "Industry worksheets",
+        "tagName": "summary",
+        "method": "Input.dispatchMouseEvent"
+      }
+    },
+    {
+      "index": 56,
+      "opcode": "select",
+      "context": "desktop",
+      "elapsedMs": 3.70049999999992,
+      "value": {
+        "selector": "select[aria-label='Industry worksheet']",
+        "value": "electrical",
+        "tagName": "select",
+        "action": "select"
+      }
+    },
+    {
+      "index": 57,
+      "opcode": "wait",
+      "context": "desktop",
+      "elapsedMs": 19.548999999999978,
+      "value": true
+    },
+    {
+      "index": 58,
+      "opcode": "assert",
+      "context": "desktop",
+      "elapsedMs": 15.469199999999546,
+      "error": "Error: boards do not retain two distinct pasted batch sources: [\"Imported from pasted CSV, line 2\"] | mentions do not retain two distinct pasted batch sources: [\"Imported from pasted CSV, line 2\"] | containment does not retain two distinct pasted batch sources: [\"Imported from pasted CSV, line 2\"] | test results do not have distinct pasted batch IDs: [\"pasted CSV:line 2\"]\n    at eval (eval at <anonymous> (:1:1483), <anonymous>:1:1334)\n    at eval (eval at <anonymous> (:1:1483), <anonymous>:1:1410)\n    at eval (<anonymous>)\n    at <anonymous>:1:1483\n    at <anonymous>:1:1663"
+    }
+  ],
+  "limitations": [
+    "Browser-level CDP is host authority and is never delegated to untrusted workers.",
+    "This runner proves the supplied loopback scenario only; it does not claim deployment or live-device verification."
+  ]
+}
