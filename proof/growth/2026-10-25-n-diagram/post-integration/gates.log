@@ -17,3 +17,5 @@ Non-failing build diagnostics: Node DEP0190 deprecation warning, a GLTFLoader mi
 N-01 H1 browser proof is pinned to source commit 53c11e22c717fa9555e4b260cadaf4a59f139cda. After integration, N-01 code paths were unchanged; proof-expiry reported its partial proof fresh. The committed H2 verifier and all captured artifact hashes pass.
 
 Additional post-integration records: proof-expiry-run.json and proof-expiry.stdout.log capture the passing replay; n01-code-diff.log records that the N-01 source paths did not change between the H1 source commit and the merged gate tip.
+
+After documentation checkpoint d70c6923b9d4b9021957ab42c09e2643549f9e54, node scripts/proof-expiry.mjs and the N-01 H2 verifier were replayed. Both exited 0; proof expiry still reports 13 verified current and 42 partial proofs fresh, with no stale, expired or unpinned rows. Captured output: proof-expiry-final.stdout.log, proof-expiry-final.stderr.log and proof-expiry-final.json.
