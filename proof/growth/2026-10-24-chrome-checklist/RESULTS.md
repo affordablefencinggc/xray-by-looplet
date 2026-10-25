@@ -1148,3 +1148,37 @@ What I could not verify:
 - Jev review is pending; no approval is claimed.
 
 Captures (opened): screens/b34-design-far-in-camera-inside-desktop.png, b34-takeoff-apply-printed-scale-desktop.png, b34-estimate-summary-strip-tablet.png, b34-collapsed-bars-tablet.png. The other captures from these runs are not committed (several show the bundled sample).
+
+## Re-walk 35: walk-33 re-run against Codex t2's fix tip cb3171a0 (feature/electrical-n01-register-edges, "adopt schedule ids and retain visible validation"), headless Playwright only; fetched read-only and served from my own clone on port 8121, stopped afterwards; evidence only
+
+Desktop 1280x800 and tablet 834x1112, the same data and steps as re-walk 33 (all six scenarios, including R5 adoption), plus measures for what the fix claims (review/REVIEW-adoption.md at f9968a2b):
+- what follows a blank-row adoption;
+- the "Not calculated" status near the button;
+- the previous-result notice;
+- the visible label text after shortening.
+
+The harness is walk-35/n01-round3-fixtip.mjs. Results: walk-35/n01-fixtip-run1-R1-R6.json and walk-35/n01-fixtip-run2-R5-adoption.json (R5 again, with the adopted row given a source reference, which Calculate requires).
+
+| Re-walk 33 item | Desktop | Tablet | Measured on cb3171a0 |
+|---|---|---|---|
+| Renames onto existing ids refused beside the field, records and totals unchanged | PASS | PASS | Same as re-walk 33 for all 8 refusals: 6 px under the field, seen, records unchanged, and retyping LGT-2 works. When a calculated result is on screen, the message now begins "The previous result is still shown; the rename was refused." |
+| Re-casing a circuit's own id (LGT-2 to lgt-2) | PASS | PASS | Now accepted, and the loads follow (registry and loads read lgt-2). It no longer silently reverts. |
+| Second Calculate click with a refusal showing | PASS | PASS | Shows "Not calculated: Circuit id PMP-3 already exists in the circuit list (circuit ids are compared without case). Remove or rename one of the rows before saving." as a status 12 px under the button. It is seen and focused (screens/w35-not-calculated-near-button-desktop.png). After the field is focused and left, Calculate works. |
+| Enter with a duplicate typed, earlier result on screen | PASS | PASS | Refused beside the field with "The previous result is still shown; the rename was refused. ...". The earlier result stays, and the page says so. |
+| Voltage-drop run number | PASS | PASS | With Run 1 blank and Run 2 incomplete: "Run 2 nominal voltage: enter the value." |
+| SVG labels | PARTIAL | PARTIAL | Nothing is clipped any more: 56 text lines, none longer than its box even before the clip, with the "..." drawn and short ids kept whole ("Ways M... - LGT-2", "Source - LGT-2"). But labels that used to fit are now shortened too, losing information that has room (screens/w35-labels-shortened-tablet.png). Examples, re-walk 32's wording on the left: "Way 1 on SB-2 - PMP-3" is now "Way 1 ... - PMP-3"; "Way not assigned - SPR-4" is now "Way no... - SPR-4"; "Way 5 on SB-2 - X-9" is now "Way 5 on... - X-9"; "Ways MB-1 2, MB-1 3 - LGT-2" is now "Ways M... - LGT-2"; "Source not listed - X-9" is now "Source not... - X-9". The board and way numbers are now only in the hover title. |
+| R5 adoption: a new blank row takes an id from the load schedule | PASS | PASS | Add listed circuit, then type X-9: accepted with no message, and X-9's load and way rows are unchanged. With a board, description and source reference filled in, Calculate gives totals 11.5 and 11.5 "Totals match". The note "1 schedule circuit is not in the circuit list: X-9" is gone, and X-9 is drawn as a listed circuit ("Circuit X-9 / Garden lights", "Source - X-9 / my register line 5"). Renaming the adopted row to GDN-9 then carries X-9's load and way with it. Blank rows can also adopt MEN-8 (typed mention only) and KIT-10 (containment route only). A blank row typed PMP-3 (already listed) is still refused, beside the field. |
+| R6 saved case-duplicate recovery | PASS | PASS | In a worksheet saved with rows pmp-3 and PMP-3 (JSON edit), the pmp-3 row can be renamed back to LGT-2, the id its own MB-1 load and ways carry, with no message. PMP-3 is then unique and renames normally (to PMP-9). |
+| Imported-mention-only id (IMP-9) | note | note | Still accepted, by design. |
+| Browser errors | none | none | No page or console errors. |
+
+What is still wrong: label shortening now drops board names and way numbers from labels that fitted before. Otherwise every re-walk 33 finding is fixed on cb3171a0.
+
+What I could not verify:
+- A duplicate written by a real older build (JSON edit as before).
+- The SVG export.
+- A screen reader.
+- Other widths, and qualified review.
+- Jev review is pending; no approval is claimed.
+
+Captures (opened): screens/w35-not-calculated-near-button-desktop.png, w35-labels-shortened-tablet.png.
