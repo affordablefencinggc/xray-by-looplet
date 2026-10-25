@@ -12,6 +12,13 @@
 .project-identity { display: flex; flex-direction: column; min-width: 0; gap: 2px; }
 .project-identity button { color: var(--color-ink); font-size: 13px; font-weight: 600; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 260px; cursor: pointer; }
 .project-identity small { color: var(--color-muted); font-size: 10px; }
+/* The project name is shown as something that can be edited (dotted underline, pencil), and a project not yet named is a placeholder, not a title. */
+.project-identity .project-name { display: inline-flex; align-items: center; gap: 6px; text-decoration: underline dotted; text-underline-offset: 3px; }
+.project-identity .project-name[data-untitled="true"] { font-style: italic; font-weight: 500; }
+.project-identity .save-chip { font-size: 11px; line-height: 14px; color: var(--color-ink); }
+.project-identity .save-chip[data-save-state="saved"] { color: #1d5e35; }
+.project-identity .save-chip[data-save-state="saved"]::before { content: "\2713  "; font-weight: 700; }
+.project-identity .save-chip[data-save-state="error"] { color: #a1261c; font-weight: 600; }
 .project-menu-trigger { display: inline-flex; align-items: center; gap: 8px; }
 .workbench .workspace-dialog:has(.project-menu-content) { width: min(680px, calc(100vw - 48px)); }
 .workbench .workspace-dialog:has(.project-menu-content .source-drawing-register) {

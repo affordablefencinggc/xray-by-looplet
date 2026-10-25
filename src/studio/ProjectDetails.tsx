@@ -26,7 +26,7 @@ export function projectScopedTextForProject(
 }
 
 /** This status deliberately covers the main job only, not unsaved editors or cloud sync. */
-export function ProjectDetails() {
+export function ProjectDetails({ autoRename = false }: { autoRename?: boolean } = {}) {
   const job = useStudio(s => s.job), hydrated = useStudio(s => s.persistenceHydrated);
   const persistenceError = useStudio(s => s.persistenceError);
   const savedRevision = useStudio(s => s.lastSavedJobRevision);
@@ -45,6 +45,9 @@ export function ProjectDetails() {
     setError(current => current?.projectId === job.id ? current : null);
   }, [job.id]);
 
+  // Opened from the project name in the header: the name editor is already open.
+  useEffect(() => { if (autoRename && hydrated && !persistenceError) begin(); // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoRename, hydrated]);
   function begin() {
     const currentJob = useStudio.getState().job;
     try {
@@ -97,7 +100,7 @@ export function ProjectDetails() {
     </p></div>
     <button className="pill" disabled={!hydrated || Boolean(persistenceError)} onClick={begin}>Rename project</button>
     {visibleEdit && <form onSubmit={e => { e.preventDefault(); save(); }}>
-      <label>Project name<input value={visibleEdit.name} maxLength={200} onChange={e => setEdit({ ...visibleEdit, name: e.target.value })} autoFocus /></label>
+      <label>Project name<input value={visibleEdit.name} maxLength={200} onChange={e => setEdit({ ...visibleEdit, name: e.target.value })} onFocus={e => e.currentTarget.select()} autoFocus /></label>
       <button className="pill" disabled={!visibleEdit.name.trim()}>Save project name</button>
       <button className="pill" type="button" onClick={() => { setEdit(null); setError(null); }}>Cancel name edit</button>
     </form>}
