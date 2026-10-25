@@ -1040,3 +1040,111 @@ What I could not verify:
 - Jev review is pending; no approval is claimed.
 
 Captures (opened): screens/n01-refused-rename-message-hidden-desktop.png, n01-refused-rename-message-hidden-tablet.png, n01-long-id-and-scroll-note-tablet.png, n01-three-phase-load-column-tablet.png, n01-renamed-onto-schedule-only-X-9-tablet.png. The other captures from these runs are not committed.
+
+## Re-walk 33: Codex t2 N-01 round 3, register edges (code at 53f10c61 on feature/electrical-n01-register-edges, fetched read-only from xray-engine-codex-t2 and served from my own clone on port 8121, stopped afterwards; headless Playwright only; evidence only)
+
+Desktop 1280x800 and tablet 834x1112, a fresh headless Chromium context per scenario, real clicks, typing one key at a time, pastes, an upload and reloads. Read first: proof/growth/2026-10-26-n01-register-edges/steps/N-01.md at 53f10c61 and the change to electricalCircuitRename.ts. 53f10c61 is the H1 commit; the branch tip 477bf232 adds only pinned evidence, and the source is identical at both.
+
+My data, as in re-walks 27 and 32, plus three ids that each live in only one kind of record:
+- Boards MB-1, SB-2 and DB-9.
+- Listed circuits KIT-1, LGT-2, PMP-3 and SPR-4.
+- Loads and ways by CSV, including the schedule-only X-9.
+- A typed second way for LGT-2.
+- DWG-1 with a typed mention of KIT-1, and a typed mention of MEN-8 (found nowhere else).
+- dwg-mentions.csv with KIT-1 and IMP-9 (found nowhere else).
+- Containment route R-01 "KIT-1, KIT-10" with a 12 m segment (KIT-10 found nowhere else).
+
+The harness is walk-33/n01-round3.mjs, which takes the base URL and the scenarios as arguments. R5, the adoption case, runs alone with "node n01-round3.mjs <url> <out> 5". Results:
+- walk-33/n01-round3-run1-R1-R5.json
+- walk-33/n01-round3-run2-R2-second-click.json
+- walk-33/n01-round3-run3-R6-saved-case-duplicate.json
+
+| Check | Desktop | Tablet | Measured |
+|---|---|---|---|
+| 1. Rename LGT-2 onto any existing id, refused beside the field | PASS | PASS | Refused, by typing and then leaving the box: listed PMP-3, schedule-only X-9, x-9 (other case of the schedule-only id), pmp-3 (other case of the listed id), typed-mention-only MEN-8, containment-only KIT-10, empty, and spaces only. The message is a role=alert paragraph 6 px under the field, the field is marked aria-invalid and points to it, and a hit test at the message's centre finds the message itself: seen without scrolling, at both sizes (screens/r3-refusal-beside-field-tablet.png). Example wording: "Circuit id X-9 already appears in another record (circuit ids are compared without case). Remove or rename one of the rows before saving." |
+| 1b. Id found only in a CSV-imported mention (IMP-9) | note | note | Accepted, by design (imported mentions are left out of the guard, so an external id can be adopted). Renaming back to LGT-2 worked. |
+| 2. A refused rename leaves everything unchanged; retyping the old id works | PASS | PASS | After each of the 8 refusals, the registry, the 4 load rows, the 5 way rows, the 4 mentions and the route text equal the starting state, and the box shows LGT-2 again. Retyping LGT-2 afterwards gives no message and no change. After all of them, Calculate gives the same totals (11.5 and 11.5) and the same 5 diagram notes as before. |
+| 3. Case-only duplicates | PASS | PASS | pmp-3 is refused while PMP-3 is listed, and x-9 while X-9 is in the schedule. In a worksheet saved with rows pmp-3 and PMP-3 (made by editing the saved JSON), renaming PMP-3 is refused beside the field: "Circuit id PMP-3 appears more than once in the circuit list (ids ignore case), so it cannot be renamed without ambiguity. Remove or rename one of the rows first." It now says what to do. Not possible: changing the case of a circuit's own id (LGT-2 to lgt-2). It silently goes back to LGT-2 with no message. |
+| 4. Long ids and descriptions stay inside each SVG node | PASS, with a note | PASS, with a note | Tested with KIT-1 renamed to KITCHEN-RANGE-OVEN-CIRCUIT-LONG-ID-01 with an 84-character description, and SUB-MAIN-FEED-TO-WORKSHOP-OUTBUILDING-07 with long text. All 56 text lines in the diagram carry a clip path whose rectangle lies inside the node, so nothing is drawn outside a box. Page overflow is 0. But the clip now cuts the end of the label, including the "..." that marked the cut: "Source - KITCHEN-RANGE-OV", "Way 1 on MB-1 - KITCHEN-", "Way not assigned - SUB-M". The ordinary two-way label "Ways MB-1 2, MB-1 3 - LGT-2" now reads "Ways MB-1 2, MB-1 3 - LGT", which looks like a circuit called LGT (screens/r3-long-labels-clipped-tablet.png). Five labels are affected, by 2 to 12 px. The full ids are still in each node's hover title. |
+| 5. The voltage-drop error matches the visible label | FAIL | FAIL | With the default Run 1 left blank and Run 2 (legend "Run 2") given only a circuit, Calculate says "Run 1 nominal voltage: enter the value." Blank runs are dropped before the runs are numbered, so the number counts filled runs, not the boxes on screen. The wording changed ("Run" instead of "Voltage drop run") but not the number. |
+| 6. Calculate with a refused rename pending | PARTIAL | PARTIAL | With PMP-3 typed into LGT-2's box, clicking Calculate first leaves the box: the refusal appears beside the field and is seen, the box goes back to LGT-2, and nothing is calculated. Clicking Calculate again while the refusal is still shown does nothing: no result, no message near the button, and the page does not move back to the message (both are out of view from the button). Calculate works again only after the field is focused and left (screens/r3-second-calculate-click-no-result-desktop.png). Pressing Enter in the box with PMP-3 typed: refused beside the field, the rename is not made, and the earlier result stays as it was. |
+| Known defect (confirming, not hunted): a new blank row cannot take an id from the load schedule | confirmed | confirmed | The diagram notice says "1 schedule circuit is not in the circuit list: X-9. ..." But Add listed circuit followed by typing X-9 is refused ("Circuit id X-9 already appears in another record ... Remove or rename one of the rows before saving."), and the new row is left empty (screens/r3-new-row-cannot-adopt-X-9-desktop.png). The same happens to a row that already has records: in the saved case-duplicate worksheet, renaming the pmp-3 row back to LGT-2 (the id its own load and ways carry) is refused as "already appears in another record". |
+| Regression from re-walk 32 | PASS | PASS | LGT-2's load drawn once; totals 11.5 and 11.5 "Totals match"; X-9 and DB-9 named in words. |
+| Browser errors | none | none | No page or console errors and no dialogs. |
+
+Codex Self-walk claims I could not reproduce:
+1. "The Run 2 error matches the visible field label": not when Run 1 is blank (row 5). I did not try a filled Run 1.
+2. "Long diagram text stays inside each SVG node": true, but it does so by clipping, which also cuts off the "..." and, on an ordinary label, the end of the circuit id (row 4).
+
+Reproduced:
+- duplicate refusals visible beside the edited field, including the saved-JSON duplicate;
+- no horizontal page overflow at either size.
+
+Still wrong or open:
+1. The adoption dead end (known, with Codex).
+2. Run numbering in the voltage-drop errors.
+3. Clipped labels lose their "..." and the end of short ids.
+4. A second Calculate click while a refusal is showing is a silent no-op.
+5. A circuit's own id cannot be re-cased, and nothing says so.
+
+What I could not verify:
+- The adoption flow on a fixed branch (none yet).
+- A duplicate made by a real old build: mine was made by editing the saved JSON.
+- The Export diagram SVG.
+- A screen reader announcing the alert.
+- Other widths and qualified electrical review.
+- Jev review is pending; no approval is claimed.
+
+Captures (opened): screens/r3-refusal-beside-field-tablet.png, r3-long-labels-clipped-tablet.png, r3-second-calculate-click-no-result-desktop.png, r3-new-row-cannot-adopt-X-9-desktop.png. The other captures from these runs are not committed.
+
+## Re-walk 34: chat 89's batch on integration 0fc35230 (merged 7d04c53d), independent check: R-08 records per drawing, R-01 canvas follow-ups, Takeoff and Estimate notices, collapsed bars (headless Playwright only; own clone, own dev server on port 8121, stopped afterwards; evidence only)
+
+Desktop 1280x800 and tablet 834x1112, a fresh headless Chromium context per scenario, real clicks, keys, wheel, uploads and reloads. There are no steps notes in the batch folders, so the claims are taken from the commit messages:
+- b16f6efa: Takeoff notice;
+- bbc990fc: Estimate;
+- adca04fd: collapsed bars;
+- a50776eb and 0af40d69: R-01 follow-ups;
+- 9a85603b and bafc597c: R-08;
+- dcdf0b79: key hint in Fly and Walk.
+
+My data:
+- the bundled Ruffles sample, for the R-08 record only (no picture of it is committed);
+- the synthetic printed-scale plan, as drawing B and for Takeoff;
+- the Design demonstration;
+- my own price sheet, walk-34/my-price-sheet.csv (three items: 14.75, 9.80 and 61.20 per ea).
+
+The harness is walk-34/batch.mjs; the result is walk-34/batch-run.json.
+
+| Check | Desktop | Tablet | Measured |
+|---|---|---|---|
+| (a1) Recorded view kept per drawing and project | PASS | PASS | Recorded on source.pdf with the note "View A, north corner". Then: opened drawing B (no record shown for it, as expected), went back to source.pdf, started a new project (no record shown there), and reopened project 1 from Project library. One record key stayed in storage the whole time and the record was on the Render page each time it should be. Restore put the camera back exactly as the page records it (desktop 24.75, 49.76, -12.17; tablet 39.90, 45.20, -8.98, equal to 2 decimals), and both restores gave the identical camera (difference 0). |
+| (a2) Record camera off, with a reason | PASS | PASS | With nothing open, with only the plan trace open, and with Ruffles shown as "Current drawing - automatic 3D trace", Record camera is off and the page says: "No model that can record a camera is open in Model. Only the Prepared reconstruction can (the automatic plan trace and the source-linked components cannot record a camera). Open Existing building visualisation > Prepared reconstruction, adjust the view, then come back to record it." In a brand-new project the reason is only in the button's hover title ("Open this source in Model first"), not on the page. Note: for any drawing other than the bundled sample, that advice can never be followed (only a prepared reconstruction can record). |
+| (a3) Note counter and over-length note | PASS, with a note | PASS, with a note | The counter shows n / 300. 300 characters: recorded and stored whole. 301, 400 typed and 400 pasted: the field keeps all of it, the counter shows 301 / 300 or 400 / 300, Record is off, and the page says "The note is 1 characters over the 300 limit. Shorten it: nothing is cut for you." (100 characters for the 400 cases). Wording: "1 characters". Emoji are counted as two each: 150 house emoji show 300 / 300, and "a" plus 150 emoji (151 symbols) is refused as "1 characters over". |
+| (a4) Old records | PARTIAL | PARTIAL | A record moved by me under the earlier per-project key (xray:model-view-record:v1:project) is read after a reload, shown with its note, Restore works, and it is moved to the new per-drawing key. A damaged old record (cut-off JSON under the old key) shows only "Camera brief: Not recorded". Nothing says a saved view could not be read, and the damaged entry stays in storage. |
+| (b1) Canvas role, name and focus | PASS | PASS | Plan trace, Design and Authored canvases all have role application, a name and tabindex 0. Tab reaches them in 37, 61/60 and 34 presses. A click on the canvas gives it focus. (On the tablet Design view, one click point landed on the lifecycle legend over the canvas, which is not the canvas.) |
+| (b2) Key hint on focus, hidden in Fly and Walk | PASS | PASS | On focus the line "Arrows pan - Shift + arrows orbit - + and - zoom - Home fits" appears over the canvas, and it hides when focus moves on. In Design and Authored, after choosing Fly or Walk-through and focusing the canvas, the hint stays hidden; the viewer's own strip ("WASD move - mouse look ...") shows in Fly. Back in Orbit the hint shows again on focus. |
+| (b3) Fit brings the canvas into view | PASS | PASS | From the top of the page, the share of the model on screen before and after Fit was: desktop plan trace 83 to 100%, Design 46 to 92%, Authored 49 to 83% (the view toolbars sit over part of it); tablet plan trace 100 to 100%, Design 17 to 75%, Authored 85 to 91%. In re-walk 30 Design on tablet stayed at 8% after Fit. |
+| (b4) Design zoom limits | PARTIAL | PARTIAL | Far limit: after 40 wheel steps out, the model is still on the canvas (about 1,000 model pixels, all visible), where before it was lost. Near limit: after 40 steps in, the camera ends inside the building, and the 3D view shows only a wall and floor face with no model outline (screens/b34-design-far-in-camera-inside-desktop.png). Fit brings it back. |
+| (c1) Takeoff notice links | PASS, with a note | PASS, with a note | The notice "Set the scale to start measuring ..." now has Apply printed scale and Review drawing register. Apply printed scale scrolls to the "Use the scale printed on this PDF" card and puts the cursor in its "Scale 1:" field, on screen. It does not apply anything: the field is empty, although the sheet prints SCALE 1:100 (screens/b34-takeoff-apply-printed-scale-desktop.png). Review drawing register opens the Project dialog with its "Source drawing register" heading on screen. |
+| (c2) Greyed tools and shortcuts | PASS | PASS | While the scale is unset, the measuring tools bar's hover title says "Set the scale first: Run, Area and the other measuring tools need a locked scale for this sheet." Pressing L, A, C and K picks no tool. The reason is in a hover title only, not on the page. |
+| (c3) Estimate: priced lines first, summary strip | PASS | PASS | With my three lines (2 x 14.75, 3 x 9.80 and 4 x 61.20), the strip "3 priced lines - AUD 303.70 - tax excluded - Go to sections" sits directly above the first line (434-466 px desktop, 422-454 tablet). My hand sum is 29.50 + 29.40 + 244.80 = 303.70. "Reviewed rate applied to the priced worksheet." is below the last line. After a reload the first line is at the same height (466 and 454 px). Go to sections brings the "Go to: Draft quote, Preliminaries, ..." row to 179 px from the top (screens/b34-estimate-summary-strip-tablet.png). |
+| (c4) Collapsed bars name their contents | PASS | PASS | "Design header - Load demonstration, Backup, Restore", "Drawing tools - Select, Wall, Door, ...", "Measurement tools - Run, Area, Gate, Marker, ...". At 834 px the Drawing tools list ends in "..." ("... Grid, U..."), with the full list as the expand button's description (screens/b34-collapsed-bars-tablet.png). |
+| Browser errors | none | none | No page or console errors and no dialogs. |
+
+Seen on the way (not part of this batch): on Takeoff > Measure, the synthetic printed-scale plan, a vector PDF whose walls are filled shapes, is described as "This sheet has no vector lines to snap to (it may be a scan). Snapping uses your own points only."
+
+Still wrong or open:
+1. A damaged old record is ignored without a word and left in storage (a4).
+2. The Design near zoom limit still lets the camera into the building (b4).
+3. Apply printed scale in the notice only moves the cursor to the field; it does not read the printed 1:100 (c1).
+4. Reasons for greyed Record camera (new project) and greyed tools are hover titles only.
+5. The note counter counts emoji as two, and says "1 characters".
+
+What I could not verify:
+- A record written by a real older build (I moved a current record to the old key).
+- Walk-through's own strip (Walk needs its start step; I checked only that the orbit hint is hidden).
+- Touch.
+- Other widths, and production or native builds.
+- Jev review is pending; no approval is claimed.
+
+Captures (opened): screens/b34-design-far-in-camera-inside-desktop.png, b34-takeoff-apply-printed-scale-desktop.png, b34-estimate-summary-strip-tablet.png, b34-collapsed-bars-tablet.png. The other captures from these runs are not committed (several show the bundled sample).
