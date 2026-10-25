@@ -3,6 +3,7 @@
 //  L4. the next day the app opens on Estimate with the section open on the worksheet last used;
 //  L5. Checks for a job with no drawing says the drawing checks do not apply, instead of listing blockers for steps that cannot have happened;
 //  S1. the 3D screen no longer opens on a framing failure: the model comes first and the notice under it says in builder words how many walls are too thick, with no internal ids.
+//  Words. the ten words a first-time builder had to guess (MCP, Checks, Scope, Run, Gate, Marker, Evidence layers, Drawing lineage, the two model views, Isometric, Regenerate) each say what they mean.
 //   node journey2.mjs <base url> [--expect-red] [--tag=<name>]
 import { join } from "node:path";
 import { chromium } from "playwright";
@@ -91,6 +92,42 @@ try {
         const above = await page.evaluate(() => { const model = document.querySelector("section.live-wireframe canvas")?.getBoundingClientRect().top ?? 0; const stray = [...document.querySelectorAll("section.live-wireframe .live-wireframe-notice")].filter((el) => el.getBoundingClientRect().top < model && /Wall framing/.test(el.textContent)); return stray.length; });
         note("nothing-about-framing-is-above-the-model", `${above} framing notice(s) above it`, above === 0);
         await shot(page, vp.name, "05-3d-model-first-framing-notice-below.png", "The plan trace: the 3D model comes first, and the framing notice under it says how many walls are too thick");
+        if (errors.length) throw Error(`${vp.name}: browser errors: ${errors.slice(0, 3).join(" | ")}`);
+      } finally { evidence.browserErrors.push(...errors.map((e) => `${vp.name}: ${e}`)); await context.close(); } }
+
+    // ---- the ten words a first-time builder had to guess: each says what it means, on hover and (for the two in the way of a first look) on the page
+    { const errors = [], run = { name: vp.name, viewport: vp, model: "plain words", steps: [] }; evidence.runs.push(run);
+      const note = (id, text, pass = true) => { run.steps.push({ id, pass, text }); if (!pass) throw Error(`${vp.name}: ${id}: ${text}`); };
+      const { context, page } = await boot(browser, vp, baseUrl, errors);
+      try {
+        const title = async (locator) => (await locator.first().getAttribute("title")) ?? "";
+        note("mcp-says-what-it-is", `title: ${await title(page.getByRole("button", { name: "MCP connections" }))}`, /MCP lets another AI assistant/.test(await title(page.getByRole("button", { name: "MCP connections" }))));
+        note("checks-says-what-it-is", `title: ${await title(page.locator(".workflow-checks"))}`, /Checks lists what is still open/.test(await title(page.locator(".workflow-checks"))));
+        const { readFileSync } = await import("node:fs");
+        const [chooser] = await Promise.all([page.waitForEvent("filechooser"), page.getByRole("button", { name: "Open drawing", exact: true }).first().click()]);
+        await chooser.setFiles({ name: "Synthetic-Printed-Scale-Plan.pdf", mimeType: "application/pdf", buffer: readFileSync(join(repoRoot, SYNTHETIC_PDF)) }); await page.waitForTimeout(4000);
+        await page.getByRole("button", { name: "Takeoff", exact: true }).first().click(); await page.locator('.measure-document-preview[data-source-ready="true"]').waitFor(); await page.waitForTimeout(1500);
+        const expand = page.getByRole("button", { name: /^Expand measurement tools/ }); if (await expand.count()) { await expand.click(); await page.waitForTimeout(500); }
+        for (const [name, pattern] of [["Run", /A run is a length/], ["Gate", /A gate is an opening/], ["Marker", /A marker is a labelled point/]]) {
+          const t = await title(page.locator("fieldset.measure-tools button", { hasText: new RegExp("^" + name) }));
+          note(`${name.toLowerCase()}-says-what-it-is`, `title: ${t}`, pattern.test(t));
+        }
+        note("scope-says-what-it-is", `title: ${await title(page.getByRole("button", { name: "Drawing scope" }))}`, /Scope puts a magnifier/.test(await title(page.getByRole("button", { name: "Drawing scope" }))));
+        const lineage = await title(page.locator(".eyebrow", { hasText: "Drawing lineage" }));
+        note("drawing-lineage-says-what-it-is", `title: ${lineage}`, /which drawing, revision and sheet/.test(lineage));
+        const hint = page.getByTestId("evidence-layers-hint").first();
+        note("evidence-layers-says-what-it-is-on-the-page", `line: ${(await hint.innerText()).trim()}; title ${await title(page.locator("h2.kicker", { hasText: "Evidence layers" }))}`, /What the project has recorded so far/.test(await hint.innerText()) && /counts what the project has recorded/.test(await title(page.locator("h2.kicker", { hasText: "Evidence layers" }))));
+        await shot(page, vp.name, "06-takeoff-plain-words.png", "Takeoff: the evidence layers line, and the tools with their one-line meanings on hover");
+        await page.getByRole("button", { name: "Visualise", exact: true }).first().click(); await page.waitForTimeout(1200);
+        await page.getByRole("tab", { name: "Existing building visualisation" }).click().catch(() => {});
+        await page.waitForFunction(() => { const s = document.querySelector("section.live-wireframe"); return s && s.getAttribute("data-live-status") !== "running"; }, null, { timeout: 120000 });
+        const modelHint = page.getByTestId("model-views-hint").first(), seen = await box(modelHint);
+        note("the-two-model-views-are-explained-on-the-page", `line (on screen ${seen.inside}): ${seen.text.slice(0, 160)}`, seen.inside && /Existing building visualisation is a 3D model traced from your plan/.test(seen.text));
+        note("source-linked-components-says-what-it-is", `title: ${await title(page.getByRole("tab", { name: "Source-linked components" }))}`, /parts read straight from a CAD drawing/.test(await title(page.getByRole("tab", { name: "Source-linked components" }))));
+        note("existing-building-visualisation-says-what-it-is", `title: ${await title(page.getByRole("tab", { name: "Existing building visualisation" }))}`, /3D model traced from the walls and openings/.test(await title(page.getByRole("tab", { name: "Existing building visualisation" }))));
+        note("isometric-says-what-it-is", `title: ${await title(page.getByRole("button", { name: "Isometric", exact: true }))}`, /three-quarter view from above/.test(await title(page.getByRole("button", { name: "Isometric", exact: true }))));
+        note("regenerate-says-what-it-is", `title: ${await title(page.getByRole("button", { name: "Regenerate from current PDF" }))}`, /traces the plan again/.test(await title(page.getByRole("button", { name: "Regenerate from current PDF" }))));
+        await shot(page, vp.name, "07-visualise-plain-words.png", "Visualise: a line says what the two model views are");
         if (errors.length) throw Error(`${vp.name}: browser errors: ${errors.slice(0, 3).join(" | ")}`);
       } finally { evidence.browserErrors.push(...errors.map((e) => `${vp.name}: ${e}`)); await context.close(); } }
   }
