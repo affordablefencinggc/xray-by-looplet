@@ -74,6 +74,14 @@ Current regression-test follow-up:
 - The new N-01 proof package under `proof/growth/2026-10-26-n01-ambiguous-rename-followup/`.
 - Delivery note: this file.
 
+## Self-walk
+
+At desktop 1280x800 and tablet 834x1112, the headless browser walk used real clicks and inputs to try renaming LGT-2 to an empty ID and to the existing ID PMP-3. Both renames were refused with visible messages. LGT-2 and its linked load, way, containment route, protection records, device link, required test, and test result stayed unchanged. The walk then renamed LGT-2 to LGT-9 and to a long synthetic ID; it checked that the new ID reached those linked records and reloaded with the same values.
+
+With two ways assigned to the long ID and an 11.5 kW load, the diagram shows the load once and the diagram and schedule totals both read 21.1 kW. It names schedule-only circuit X-9 and board-only DB-2, shows the 3PH-1 phase label, truncates the long ID with the full ID in its title, and displays a sideways-scroll instruction. The page has no horizontal overflow, and a real pointer wheel scrolls within the diagram. The proof step lists the inspected captures and the browser JSON records each viewport check.
+
+The duplicate-source-ID case added in this follow-up is covered by a baseline-red/current-green unit test; it was not exercised as a browser UI journey. Source drawing/CAD extraction, alias reconciliation, independent calculation checking, and qualified electrical review remain open.
+
 ## Decisions taken and remaining limits
 
 - Kept N-01 partial and unchecked. The new direct test covers duplicate source IDs; the browser flow remains unchanged and does not claim a UI journey for this case.
