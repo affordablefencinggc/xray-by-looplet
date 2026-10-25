@@ -44,8 +44,8 @@ const ROW_HEIGHT = 96;
 const NODE_HEIGHT = 62;
 const NODE_X = { source: 20, board: 245, way: 435, circuit: 640, load: 860 } as const;
 const NODE_WIDTH = { source: 198, board: 155, way: 194, circuit: 185, load: 220 } as const;
-// Chromium measured the checker labels at about 0.51 em in the SVG Arial font.
-const SVG_AVERAGE_GLYPH_WIDTH_EM = 0.51;
+// The checker labels average about 0.51 em in SVG Arial; 0.53 em leaves room for wider glyph mixes.
+const SVG_AVERAGE_GLYPH_WIDTH_EM = 0.53;
 const SVG_TEXT_MARGIN_PX = 4;
 
 type NodeKind = keyof typeof NODE_X;
