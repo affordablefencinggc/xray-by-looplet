@@ -26,9 +26,13 @@ export function lockedTraceScales(calibrations: readonly LockedScaleCalibration[
   return scales;
 }
 
-/** The status line under the model controls when there is no model. Locking the scale is only advice when the tracer said it needs one. */
-export function noModelStatusLine(traceError: string | null): string {
-  return traceError === SCALE_NEEDED_MESSAGE
-    ? "No automatic 3D plan model is available yet."
-    : "No automatic 3D plan model is available yet. The reason is shown below; the 2D source lines remain available.";
+/**
+ * The status line under the model controls when there is no model. Locking the scale is only advice when the tracer said it needs one,
+ * and the 2D source lines are only promised when the sheet really has some.
+ */
+export function noModelStatusLine(traceError: string | null, outlineHasPaths = true): string {
+  if (traceError === SCALE_NEEDED_MESSAGE) return "No automatic 3D plan model is available yet.";
+  return outlineHasPaths
+    ? "No automatic 3D plan model is available yet. The reason is shown below; the 2D source lines remain available."
+    : "No automatic 3D plan model is available yet. The reason is shown below.";
 }
