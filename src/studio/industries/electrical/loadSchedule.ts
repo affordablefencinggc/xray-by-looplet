@@ -3,8 +3,12 @@ import { ELECTRICAL_ESTIMATE_LABEL, ELECTRICAL_SCOPE_RULE } from "./electricalPo
 import { circuitPhaseSchema, ELECTRICAL_PHASES, wayPhaseSchema, type CircuitPhase, type WayPhase } from "./boardSchedule.ts";
 
 const text = z.string().trim().min(1);
-const operand = (max: number) => z.object({
+const operand = (max = Number.MAX_SAFE_INTEGER) => z.object({
   value: z.number().finite().positive().max(max),
+  sourceReference: text,
+}).strict();
+const nonnegativeOperand = (max = Number.MAX_SAFE_INTEGER) => z.object({
+  value: z.number().finite().min(0).max(max),
   sourceReference: text,
 }).strict();
 
@@ -39,11 +43,81 @@ const wayAssignmentSchema = z.object({
   phase: wayPhaseSchema.default("not stated"),
 }).strict();
 
+const boardFeedSchema = z.object({
+  boardId: text,
+  feedType: z.enum(["not stated", "supply", "board"]),
+  feedFromBoardId: z.string().trim().max(200),
+  diversityFactor: operand(1).optional(),
+  submainDropV: nonnegativeOperand().optional(),
+}).strict();
+
+/** Feed links are optional. When supplied, they must describe a tree over the listed boards. */
+export const electricalBoardFeedsSchema = z.array(boardFeedSchema).max(100).superRefine((feeds, context) => {
+  const byId = new Map<string, number>();
+  feeds.forEach((feed, index) => {
+    if (byId.has(feed.boardId)) {
+      context.addIssue({ code: "custom", path: [index, "boardId"], message: `Board ${feed.boardId} is listed more than once in the feed records.` });
+    } else {
+      byId.set(feed.boardId, index);
+    }
+  });
+
+  feeds.forEach((feed, index) => {
+    if (feed.feedType === "board") {
+      if (feed.feedFromBoardId === "") {
+        context.addIssue({ code: "custom", path: [index, "feedFromBoardId"], message: `Board ${feed.boardId} feed from: choose a listed board.` });
+      } else if (feed.feedFromBoardId === feed.boardId) {
+        context.addIssue({ code: "custom", path: [index, "feedFromBoardId"], message: `Board ${feed.boardId} cannot be fed from itself.` });
+      } else if (!byId.has(feed.feedFromBoardId)) {
+        context.addIssue({ code: "custom", path: [index, "feedFromBoardId"], message: `Board ${feed.boardId} feed from: ${feed.feedFromBoardId} is not in the listed boards.` });
+      }
+    } else {
+      if (feed.feedFromBoardId !== "") {
+        context.addIssue({ code: "custom", path: [index, "feedFromBoardId"], message: `Board ${feed.boardId}: clear the fed-from board id unless the feed type is board.` });
+      }
+      if (feed.diversityFactor !== undefined) {
+        context.addIssue({ code: "custom", path: [index, "diversityFactor"], message: `Board ${feed.boardId}: feed diversity applies only when fed from another board.` });
+      }
+      if (feed.submainDropV !== undefined) {
+        context.addIssue({ code: "custom", path: [index, "submainDropV"], message: `Board ${feed.boardId}: submain drop applies only when fed from another board.` });
+      }
+    }
+  });
+
+  const state = new Map<string, "visiting" | "done">();
+  const path: string[] = [];
+  const reportedCycles = new Set<string>();
+  const visit = (boardId: string) => {
+    if (state.get(boardId) === "done") return;
+    if (state.get(boardId) === "visiting") {
+      const start = path.indexOf(boardId);
+      const cycle = [...path.slice(start), boardId];
+      const signature = [...new Set(cycle)].sort().join("\u0000");
+      if (!reportedCycles.has(signature)) {
+        reportedCycles.add(signature);
+        context.addIssue({ code: "custom", path: [], message: `Board feed cycle includes ${[...new Set(cycle)].join(", ")}.` });
+      }
+      return;
+    }
+    const feed = feeds[byId.get(boardId) ?? -1];
+    if (!feed) return;
+    state.set(boardId, "visiting");
+    path.push(boardId);
+    if (feed.feedType === "board" && byId.has(feed.feedFromBoardId)) visit(feed.feedFromBoardId);
+    path.pop();
+    state.set(boardId, "done");
+  };
+  for (const boardId of byId.keys()) visit(boardId);
+});
+
+export type ElectricalBoardFeed = z.infer<typeof boardFeedSchema>;
+
 export const loadScheduleInputSchema = z.object({
   loads: z.array(loadSchema).min(1),
   declaredBoardTotals: z.array(declaredTotalSchema).default([]),
   phaseBalanceThresholds: z.array(phaseBalanceThresholdSchema).default([]),
   wayAssignments: z.array(wayAssignmentSchema).default([]),
+  boardFeeds: electricalBoardFeedsSchema.default([]),
 }).strict();
 
 export type LoadScheduleIssue =
@@ -99,6 +173,7 @@ export function calculateLoadScheduleDraft(input: unknown) {
 
   const seen = new Set<string>();
   const boards = new Map<string, BoardTotals>();
+  for (const feed of parsed.boardFeeds) boards.set(feed.boardId, emptyBoardTotals());
   for (const load of parsed.loads) {
     if (seen.has(load.circuitId)) {
       issues.push({ kind: "duplicate-circuit", circuitId: load.circuitId });
@@ -154,26 +229,83 @@ export function calculateLoadScheduleDraft(input: unknown) {
     if (!boards.has(boardId)) issues.push({ kind: "phase-balance-threshold-unknown-board", boardId });
   }
 
+  const feedByBoard = new Map(parsed.boardFeeds.map((feed) => [feed.boardId, feed]));
+  const childrenByBoard = new Map<string, ElectricalBoardFeed[]>();
+  for (const feed of parsed.boardFeeds) {
+    if (feed.feedType !== "board") continue;
+    const siblings = childrenByBoard.get(feed.feedFromBoardId) ?? [];
+    siblings.push(feed);
+    childrenByBoard.set(feed.feedFromBoardId, siblings);
+  }
+
+  type Rollup = {
+    connectedKw: number;
+    demandKw: number | null;
+    circuitIds: string[];
+    phaseConnectedKw: Record<ElectricalPhase, number>;
+    phaseCircuitIds: Record<ElectricalPhase, string[]>;
+    phaseComplete: boolean;
+  };
+  const rollups = new Map<string, Rollup>();
+  const rollup = (boardId: string): Rollup => {
+    const cached = rollups.get(boardId);
+    if (cached) return cached;
+    const direct = boards.get(boardId) ?? emptyBoardTotals();
+    let connectedKw = direct.connectedKw;
+    let demandKw = direct.demandKw;
+    let phaseComplete = direct.phaseComplete;
+    const phaseConnectedKw = { ...direct.phaseConnectedKw };
+    const phaseCircuitIds = {
+      L1: [...direct.phaseCircuitIds.L1],
+      L2: [...direct.phaseCircuitIds.L2],
+      L3: [...direct.phaseCircuitIds.L3],
+    };
+    const circuitIds = [...direct.circuitIds];
+
+    for (const childFeed of childrenByBoard.get(boardId) ?? []) {
+      const child = rollup(childFeed.boardId);
+      connectedKw += child.connectedKw;
+      circuitIds.push(...child.circuitIds);
+      if (phaseComplete && child.phaseComplete) {
+        for (const phase of ELECTRICAL_PHASES) {
+          phaseConnectedKw[phase] += child.phaseConnectedKw[phase];
+          phaseCircuitIds[phase].push(...child.phaseCircuitIds[phase]);
+        }
+      } else {
+        phaseComplete = false;
+      }
+      // The factor entered on the child feeder is the typed diversity applied at this board boundary.
+      demandKw = demandKw !== null && childFeed.diversityFactor !== undefined
+        ? demandKw + child.connectedKw * childFeed.diversityFactor.value
+        : null;
+    }
+
+    const result = { connectedKw, demandKw, circuitIds: [...new Set(circuitIds)], phaseConnectedKw, phaseCircuitIds, phaseComplete };
+    rollups.set(boardId, result);
+    return result;
+  };
+
   const phaseAssignments = parsed.wayAssignments;
-  const boardList = [...boards.entries()].map(([boardId, board]) => {
+  const boardList = [...boards.entries()].map(([boardId, direct]) => {
+    const total = rollup(boardId);
     const threshold = thresholds.get(boardId);
     let largestImbalancePercent: number | null = null;
     let heaviestPhase: ElectricalPhase | null = null;
     let lightestPhase: ElectricalPhase | null = null;
-    const phaseConnectedKw: Record<ElectricalPhase, number | null> = board.phaseComplete
-      ? { ...board.phaseConnectedKw }
+    const phaseConnectedKw: Record<ElectricalPhase, number | null> = total.phaseComplete
+      ? { ...total.phaseConnectedKw }
       : { L1: null, L2: null, L3: null };
 
-    if (board.phaseComplete) {
-      const highest = Math.max(...ELECTRICAL_PHASES.map((phase) => board.phaseConnectedKw[phase]));
-      const lowest = Math.min(...ELECTRICAL_PHASES.map((phase) => board.phaseConnectedKw[phase]));
+    if (total.phaseComplete) {
+      const highest = Math.max(...ELECTRICAL_PHASES.map((phase) => total.phaseConnectedKw[phase]));
+      const lowest = Math.min(...ELECTRICAL_PHASES.map((phase) => total.phaseConnectedKw[phase]));
       if (highest > 0) {
         const difference = highest - lowest;
         if (difference <= TOLERANCE_KW) {
           largestImbalancePercent = 0;
         } else {
-          heaviestPhase = ELECTRICAL_PHASES.find((phase) => board.phaseConnectedKw[phase] === highest)!;
-          lightestPhase = ELECTRICAL_PHASES.find((phase) => board.phaseConnectedKw[phase] === lowest)!;
+          heaviestPhase = ELECTRICAL_PHASES.find((phase) => total.phaseConnectedKw[phase] === highest)!;
+          lightestPhase = ELECTRICAL_PHASES.find((phase) => total.phaseConnectedKw[phase] === lowest)!;
           largestImbalancePercent = (difference / highest) * 100;
         }
       }
@@ -191,11 +323,9 @@ export function calculateLoadScheduleDraft(input: unknown) {
     };
 
     if (largestImbalancePercent !== null && heaviestPhase !== null && lightestPhase !== null && threshold !== undefined && largestImbalancePercent > threshold.value) {
-      const circuitsOnHeaviestPhase = new Set(board.phaseCircuitIds[heaviestPhase]);
+      const circuitsOnHeaviestPhase = new Set(total.phaseCircuitIds[heaviestPhase]);
       const wayReferences = phaseAssignments
-        .filter((assignment) => assignment.boardId === boardId
-          && assignment.phase === heaviestPhase
-          && circuitsOnHeaviestPhase.has(assignment.circuitId))
+        .filter((assignment) => assignment.phase === heaviestPhase && circuitsOnHeaviestPhase.has(assignment.circuitId))
         .map((assignment) => ({ circuitId: assignment.circuitId, wayNumber: assignment.wayNumber }))
         .sort((left, right) => left.wayNumber - right.wayNumber || left.circuitId.localeCompare(right.circuitId));
       issues.push({
@@ -210,15 +340,35 @@ export function calculateLoadScheduleDraft(input: unknown) {
       });
     }
 
+    const feed = feedByBoard.get(boardId);
     return {
       boardId,
-      circuitIds: board.circuitIds,
-      connectedKw: board.connectedKw,
-      demandKw: board.demandKw,
+      feedType: feed?.feedType ?? "not stated" as const,
+      feedFromBoardId: feed?.feedType === "board" ? feed.feedFromBoardId : null,
+      feedDiversityFactor: feed?.diversityFactor?.value ?? null,
+      feedDiversitySourceReference: feed?.diversityFactor?.sourceReference ?? null,
+      incomingSubmainDropV: feed?.submainDropV?.value ?? null,
+      incomingSubmainDropSourceReference: feed?.submainDropV?.sourceReference ?? null,
+      circuitIds: direct.circuitIds,
+      rolledUpCircuitIds: total.circuitIds,
+      directConnectedKw: direct.connectedKw,
+      connectedKw: total.connectedKw,
+      directDemandKw: direct.demandKw,
+      demandKw: total.demandKw,
+      directPhaseConnectedKw: direct.phaseComplete ? { ...direct.phaseConnectedKw } : { L1: null, L2: null, L3: null },
       phaseConnectedKw,
       phaseBalance,
     };
   });
+  const rootBoards = boardList.filter((board) => board.feedType !== "board");
+  const connectedKw = boardList.reduce((sum, board) => sum + board.directConnectedKw, 0);
+  const demandKw = rootBoards.every((board) => board.demandKw !== null)
+    ? rootBoards.reduce((sum, board) => sum + board.demandKw!, 0)
+    : null;
+  const totalPhaseConnectedKw = Object.fromEntries(ELECTRICAL_PHASES.map((phase) => {
+    const phaseIsKnown = boardList.every((board) => board.directPhaseConnectedKw[phase] !== null);
+    return [phase, phaseIsKnown ? boardList.reduce((sum, board) => sum + (board.directPhaseConnectedKw[phase] ?? 0), 0) : null];
+  })) as Record<ElectricalPhase, number | null>;
   return {
     status: "draft-unverified" as const,
     estimateLabel: ELECTRICAL_ESTIMATE_LABEL,
@@ -226,11 +376,38 @@ export function calculateLoadScheduleDraft(input: unknown) {
     verifiedQuoteEligible: false as const,
     ruleset: "electrical-load-schedule-v1" as const,
     boards: boardList,
-    connectedKw: boardList.reduce((sum, board) => sum + board.connectedKw, 0),
-    demandKw: boardList.every((board) => board.demandKw !== null)
-      ? boardList.reduce((sum, board) => sum + board.demandKw!, 0)
-      : null,
+    connectedKw,
+    demandKw,
+    phaseConnectedKw: totalPhaseConnectedKw,
     reconciled: issues.length === 0,
     issues,
+  };
+}
+
+const electricalLoadCurrentInputSchema = z.object({
+  connectedKw: operand(Number.MAX_SAFE_INTEGER),
+  nominalVoltageV: operand(),
+  phase: circuitPhaseSchema,
+  powerFactor: operand(1),
+}).strict().superRefine((input, context) => {
+  if (input.phase === "not stated") {
+    context.addIssue({ code: "custom", path: ["phase"], message: "State whether the scheduled load is single phase or 3-phase before calculating a current." });
+  }
+});
+
+/** Calculates an editable current starting value from only sourced schedule inputs and a typed power factor. */
+export function estimateElectricalLoadCurrent(input: unknown) {
+  const parsed = electricalLoadCurrentInputSchema.parse(input);
+  const phaseMultiplier = parsed.phase === "3-phase" ? Math.sqrt(3) : 1;
+  const currentA = (parsed.connectedKw.value * 1000) / (phaseMultiplier * parsed.nominalVoltageV.value * parsed.powerFactor.value);
+  if (!Number.isFinite(currentA) || !(currentA > 0)) throw Error("The calculated current is outside the supported numeric range.");
+  return {
+    currentA,
+    phase: parsed.phase,
+    formula: parsed.phase === "3-phase"
+      ? "connected kW × 1000 ÷ (sqrt(3) × nominal voltage × typed power factor)"
+      : "connected kW × 1000 ÷ (nominal voltage × typed power factor)",
+    inputs: parsed,
+    status: "calculated-not-verified" as const,
   };
 }

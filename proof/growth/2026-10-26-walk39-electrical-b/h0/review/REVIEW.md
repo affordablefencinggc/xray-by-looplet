@@ -4,13 +4,15 @@ Date: 2026-10-26
 Branch: feature/electrical-walk39-b
 Review base: c1d7cfb11993e9749ddd9cf4e49aae7c0b885cd7
 Integration tip fetched: dd08d36ccd403213f19805cc6b3dad34e6e74ea6 (already an ancestor)
-Rows in scope: N-01 and N-02. Both stay partial and unchecked.
+Rows in scope: N-01, N-02 and N-03. All stay partial and unchecked.
 
 ## Acceptance and current state
 
 The inbox item asks for optional board supply relationships (supply or another listed board), a board-to-board single-line path, connected and demand roll-up, a typed and sourced diversity factor, a submain voltage drop added to the downstream circuit run, and a load-schedule-derived current starting value that remains editable. Old records must continue to open with the supply described as not stated. The handover and cable-sizing items are later queue items and are out of scope here.
 
 N-02 remains partial in PROFESSIONAL-A-Z-CHECKLIST.md: circuit loads and phases are typed or imported; demand uses only supplied per-circuit diversity factors; no relationship between board schedules is modelled. The row does not claim that a checked calculation or diagram supplies the inputs.
+
+N-03 remains partial in PROFESSIONAL-A-Z-CHECKLIST.md: the current run reproduces only the local typed mV/A/m x current x route length / 1000 calculation against its typed nominal voltage and limit. It does not select or size a cable or read a supplied cable table, and it has no upstream board drop. The acceptance sentence requires selected assumptions to reproduce a checked calculation, so a synthetic arithmetic case is evidence for the new propagation only; it does not complete N-03 or justify a verified tick.
 
 ## Source review
 
@@ -30,4 +32,4 @@ Harness limits are recorded conservatively. The shared-source voltage fields add
 
 ## Review outcome and limits
 
-No register row is checked by this review. N-01 and N-02 remain partial; the verified count remains 57 of 375. The new work must use synthetic inputs only, add old-shape coverage for optional schema fields, and label typed diversity and power factor as user-supplied. It must not claim cable suitability, a standard, safety, compliance, source-drawing reconciliation, or qualified electrical review. No code or register change is made in this review commit.
+No register row is checked by this review. N-01, N-02 and N-03 remain partial; the verified count remains 57 of 375. The new work must use synthetic inputs only, add old-shape coverage for optional schema fields, and label typed diversity and power factor as user-supplied. It must not claim cable suitability, a standard, safety, compliance, source-drawing reconciliation, or qualified electrical review. No code or register change is made in this review commit.

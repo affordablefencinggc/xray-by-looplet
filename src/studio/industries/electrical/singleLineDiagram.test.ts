@@ -34,6 +34,34 @@ test("single-line SVG contains sourced source, board, way, circuit and load node
   assert.match(result.svg, /<title id="electrical-diagram-title">Electrical single-line view from entered records<\/title>/);
 });
 
+test("single-line SVG draws the stated supply-to-main-to-sub-board path and preserves old board records", () => {
+  const input = {
+    ...diagramInput(),
+    circuits: [
+      { circuitId: "C1", boardId: "MB-1", description: "Synthetic main load", sourceReference: "Synthetic circuit list" },
+      { circuitId: "RG1", boardId: "SB-2", description: "Synthetic range", sourceReference: "Synthetic circuit list" },
+    ],
+    boards: [
+      { boardId: "MB-1", totalWays: 12, sourceReference: "Synthetic board schedule", feedType: "supply", feedFromBoardId: "" },
+      { boardId: "SB-2", totalWays: 6, sourceReference: "Synthetic board schedule", feedType: "board", feedFromBoardId: "MB-1" },
+    ],
+    assignments: [],
+    loads: [],
+  };
+  const result = buildElectricalSingleLineDiagram(input);
+  assert.equal(result.status, "ready");
+  if (result.status !== "ready") return;
+  assert.equal(result.nodeCount, 13, "the supply and stated board-feed nodes are included in the diagram node count");
+  assert.match(result.svg, /data-feed-node="supply"[^>]*><title>Supply<\/title>/);
+  assert.match(result.svg, /data-feed-edge="supply-to-board"/);
+  assert.match(result.svg, /data-feed-edge="board-to-board"/);
+  assert.match(result.svg, /Supply<\/title>.*Board MB-1<\/title>.*Board SB-2<\/title>/);
+
+  const legacy = diagramInput();
+  const oldResult = buildElectricalSingleLineDiagram(legacy);
+  assert.equal(oldResult.status, "ready", "board records saved before feed fields remain valid");
+});
+
 test("single-line SVG escapes user text and marks missing ways and loads as unknown", () => {
   const input = diagramInput();
   input.circuits[0].description = "Kitchen <lights> & outlets";
@@ -108,7 +136,7 @@ test("stale imported mention names its CSV source after registry rename and reca
   form.identityCircuits = [{ ...createEmptyElectricalIdentityCircuit(), circuitId: "C1", boardId: "DB-1", description: "Lights", sourceReference: "Synthetic registry" }];
   form.identityDocuments = [{ kind: "schedule", documentId: "S-1", revision: "A" }];
   form.identityReferences = [{ documentId: "S-1", circuitId: "C1", boardId: "DB-1", sourceReference: "Imported from stale.csv, line 8", importedFromCsv: true }];
-  form.boards = [{ boardId: "DB-1", totalWays: "12", sourceReference: "Synthetic board schedule", phaseBalanceThreshold: { value: "", sourceReference: "" } }];
+  form.boards = [{ ...createEmptyElectricalBoard(), boardId: "DB-1", totalWays: "12", sourceReference: "Synthetic board schedule" }];
   form.assignments = [{ ...createEmptyElectricalAssignment(), circuitId: "C1", boardId: "DB-1", wayNumber: "3" }];
   form.loads = [{ ...createEmptyElectricalLoad(), circuitId: "C1", boardId: "DB-1", phase: "L1", connectedKw: { value: "1.25", sourceReference: "Synthetic load schedule" } }];
   const renamed = renameElectricalCircuit(form, 0, "C1", "C9");

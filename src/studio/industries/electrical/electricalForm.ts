@@ -1,6 +1,6 @@
 import { z, ZodError } from "zod";
 import { calculateVoltageDropDraft } from "./voltageDrop.ts";
-import { calculateLoadScheduleDraft } from "./loadSchedule.ts";
+import { calculateLoadScheduleDraft, electricalBoardFeedsSchema, type ElectricalBoardFeed } from "./loadSchedule.ts";
 import { checkBoardSchedule, circuitPhaseSchema, wayPhaseSchema } from "./boardSchedule.ts";
 import { joinCircuitsToBoards } from "./circuitBoardJoin.ts";
 import { checkCircuitIdentity } from "./circuitRegistry.ts";
@@ -26,6 +26,7 @@ const voltageRunForm = z.object({
   routeLengthM: operandForm,
   cableMvPerAmpM: operandForm,
   maxDropPercent: operandForm,
+  powerFactor: operandForm.default(() => ({ value: "", sourceReference: "" })),
 }).strict();
 
 const loadForm = z.object({
@@ -42,6 +43,10 @@ const boardForm = z.object({
   totalWays: numericText,
   sourceReference: text,
   phaseBalanceThreshold: operandForm.default(() => ({ value: "", sourceReference: "" })),
+  feedType: z.enum(["not stated", "supply", "board"]).default("not stated"),
+  feedFromBoardId: text.default(""),
+  feedDiversityFactor: operandForm.default(() => ({ value: "", sourceReference: "" })),
+  incomingSubmainDropV: operandForm.default(() => ({ value: "", sourceReference: "" })),
 }).strict();
 const assignmentForm = z.object({
   boardId: text,
@@ -184,10 +189,13 @@ type OperandForm = z.infer<typeof operandForm>;
 const emptyOperand = (): OperandForm => ({ value: "", sourceReference: "" });
 export const createEmptyElectricalVoltageRun = (): ElectricalVoltageRunForm => ({
   circuitId: "", nominalVoltageV: emptyOperand(), loadCurrentA: emptyOperand(), routeLengthM: emptyOperand(),
-  cableMvPerAmpM: emptyOperand(), maxDropPercent: emptyOperand(),
+  cableMvPerAmpM: emptyOperand(), maxDropPercent: emptyOperand(), powerFactor: emptyOperand(),
 });
 export const createEmptyElectricalLoad = (): ElectricalLoadForm => ({ circuitId: "", boardId: "", phase: "not stated", connectedKw: emptyOperand(), diversityFactor: emptyOperand() });
-export const createEmptyElectricalBoard = (): ElectricalBoardForm => ({ boardId: "", totalWays: "", sourceReference: "", phaseBalanceThreshold: emptyOperand() });
+export const createEmptyElectricalBoard = (): ElectricalBoardForm => ({
+  boardId: "", totalWays: "", sourceReference: "", phaseBalanceThreshold: emptyOperand(),
+  feedType: "not stated", feedFromBoardId: "", feedDiversityFactor: emptyOperand(), incomingSubmainDropV: emptyOperand(),
+});
 export const createEmptyElectricalAssignment = (): ElectricalAssignmentForm => ({ boardId: "", circuitId: "", wayNumber: "", phase: "not stated", deviceId: "", equipmentRatingA: emptyOperand(), equipmentRevision: "", sourceReference: "" });
 export const createEmptyElectricalFixtureType = (): ElectricalFixtureTypeForm => ({ fixtureTypeId: "", luminousFluxLm: emptyOperand() });
 export const createEmptyElectricalRoom = (): ElectricalRoomForm => ({
@@ -264,6 +272,22 @@ function optionalOperandFrom(form: OperandForm | undefined, label: string): { va
     return undefined;
   }
   return operandFrom(form, label);
+}
+
+/** An optional supplied nonnegative drop; zero remains a sourced value, not a blank. */
+function optionalNonnegativeOperandFrom(form: OperandForm | undefined, label: string): { value: number; sourceReference: string } | undefined {
+  if (form === undefined) return undefined;
+  if (form.value.trim() === "") {
+    if (form.sourceReference.trim() !== "") throw Error(`${label}: enter the value for this reference, or clear the reference.`);
+    return undefined;
+  }
+  const raw = form.value.trim();
+  if (!/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(raw)) throw Error(`${label}: enter an explicit decimal value.`);
+  const value = Number(raw);
+  if (!Number.isFinite(value) || value < 0) throw Error(`${label}: enter a value of 0 or more.`);
+  const sourceReference = form.sourceReference.trim();
+  if (sourceReference === "") throw Error(`${label}: enter the source reference for this value.`);
+  return { value, sourceReference };
 }
 
 /** A sourced percentage from 0 to 100; unlike a load, a zero limit is meaningful. */
@@ -399,8 +423,66 @@ export type ElectricalVoltageDropSectionEvaluation = {
   error: string;
 };
 
+type ElectricalSupplyPath =
+  | { status: "not-stated" }
+  | { status: "stated"; boardIds: string[]; submains: Array<{ boardId: string; dropV?: { value: number; sourceReference: string } }> };
+
+function parseBoardFeedRows(boards: ElectricalForm["boards"]): ElectricalBoardFeed[] {
+  const feeds = boards.flatMap((board, index) => {
+    const feedIsBlank = board.feedType === "not stated"
+      && rowIsBlank([board.boardId, board.feedFromBoardId, board.feedDiversityFactor, board.incomingSubmainDropV]);
+    if (feedIsBlank) return [];
+    const diversityFactor = optionalOperandFrom(board.feedDiversityFactor, `Board ${index + 1} feed diversity factor`);
+    const submainDropV = optionalNonnegativeOperandFrom(board.incomingSubmainDropV, `Board ${index + 1} incoming submain drop`);
+    return [{
+      boardId: requiredText(board.boardId, `Board ${index + 1} id`),
+      feedType: board.feedType,
+      feedFromBoardId: board.feedFromBoardId.trim(),
+      ...(diversityFactor === undefined ? {} : { diversityFactor }),
+      ...(submainDropV === undefined ? {} : { submainDropV }),
+    }];
+  });
+  return electricalBoardFeedsSchema.parse(feeds);
+}
+
+function supplyPathForCircuit(circuitId: string, loads: ElectricalForm["loads"], feeds: readonly ElectricalBoardFeed[]): ElectricalSupplyPath {
+  const matchingLoads = loads.filter((load) => load.circuitId.trim() === circuitId.trim()
+    && !rowIsBlank([load.circuitId, load.boardId, load.connectedKw]));
+  if (matchingLoads.length !== 1) return { status: "not-stated" };
+  const feedByBoard = new Map(feeds.map((feed) => [feed.boardId, feed]));
+  let boardId = matchingLoads[0].boardId.trim();
+  const boardIds: string[] = [];
+  const submains: Array<{ boardId: string; dropV?: { value: number; sourceReference: string } }> = [];
+  const visited = new Set<string>();
+  while (!visited.has(boardId)) {
+    visited.add(boardId);
+    const feed = feedByBoard.get(boardId);
+    if (!feed || feed.feedType === "not stated") return { status: "not-stated" };
+    boardIds.push(boardId);
+    if (feed.feedType === "supply") {
+      return { status: "stated", boardIds: boardIds.reverse(), submains };
+    }
+    submains.push({
+      boardId,
+      ...(feed.submainDropV === undefined ? {} : { dropV: feed.submainDropV }),
+    });
+    boardId = feed.feedFromBoardId;
+  }
+  return { status: "not-stated" };
+}
+
 /** Calculate only the voltage-drop section so a missing citation does not block unrelated results. */
-export function evaluateVoltageDropSection(runs: ElectricalForm["voltageRuns"]): ElectricalVoltageDropSectionEvaluation {
+export function evaluateVoltageDropSection(
+  runs: ElectricalForm["voltageRuns"],
+  loads: ElectricalForm["loads"] = [],
+  boards: ElectricalForm["boards"] = [],
+): ElectricalVoltageDropSectionEvaluation {
+  let boardFeeds: ElectricalBoardFeed[];
+  try {
+    boardFeeds = parseBoardFeedRows(boards);
+  } catch (failure) {
+    return { result: null, error: failure instanceof Error ? failure.message : "The board feed path could not be read." };
+  }
   const active = runs.flatMap((run, displayIndex) => {
     const values = [
       run.circuitId,
@@ -409,6 +491,7 @@ export function evaluateVoltageDropSection(runs: ElectricalForm["voltageRuns"]):
       run.routeLengthM.value, run.routeLengthM.sourceReference,
       run.cableMvPerAmpM.value, run.cableMvPerAmpM.sourceReference,
       run.maxDropPercent.value, run.maxDropPercent.sourceReference,
+      run.powerFactor?.value ?? "", run.powerFactor?.sourceReference ?? "",
     ];
     return values.every((value) => value.trim() === "") ? [] : [{ run, displayIndex }];
   });
@@ -441,6 +524,7 @@ export function evaluateVoltageDropSection(runs: ElectricalForm["voltageRuns"]):
         routeLengthM: operandFrom(run.routeLengthM, "Run " + (displayIndex + 1) + " route length"),
         cableMvPerAmpM: operandFrom(run.cableMvPerAmpM, "Run " + (displayIndex + 1) + " cable mV/A.m"),
         maxDropPercent: operandFrom(run.maxDropPercent, "Run " + (displayIndex + 1) + " allowed drop"),
+        supplyPath: supplyPathForCircuit(run.circuitId, loads, boardFeeds),
       })),
     });
     return { result, error: "" };
@@ -459,12 +543,14 @@ export function evaluateVoltageDropSection(runs: ElectricalForm["voltageRuns"]):
 export function calculateElectricalForm(form: unknown): ElectricalFormResult {
   const parsed = electricalFormSchema.parse(form);
   const voltageRuns = parsed.voltageRuns.flatMap((run, displayIndex) =>
-    rowIsBlank([run.circuitId, run.nominalVoltageV, run.loadCurrentA, run.routeLengthM, run.cableMvPerAmpM, run.maxDropPercent])
+    rowIsBlank([run.circuitId, run.nominalVoltageV, run.loadCurrentA, run.routeLengthM, run.cableMvPerAmpM, run.maxDropPercent, run.powerFactor])
       ? []
       : [{ run, displayIndex }],
   );
   const loads = parsed.loads.filter((load) => !rowIsBlank([load.circuitId, load.boardId, load.phase === "not stated" ? "" : load.phase, load.connectedKw, load.diversityFactor]));
-  const boards = parsed.boards.filter((board) => !rowIsBlank([board.boardId, board.totalWays, board.sourceReference, board.phaseBalanceThreshold]));
+  const boards = parsed.boards.filter((board) => board.feedType !== "not stated"
+    || !rowIsBlank([board.boardId, board.totalWays, board.sourceReference, board.phaseBalanceThreshold, board.feedFromBoardId, board.feedDiversityFactor, board.incomingSubmainDropV]));
+  const boardFeeds = parseBoardFeedRows(boards);
   const assignments = parsed.assignments.filter((entry) => !rowIsBlank([entry.boardId, entry.circuitId, entry.wayNumber, entry.phase === "not stated" ? "" : entry.phase, entry.deviceId, entry.equipmentRatingA, entry.equipmentRevision, entry.sourceReference]));
   const fixtureTypes = parsed.fixtureTypes.filter((type) => !rowIsBlank([type.fixtureTypeId, type.luminousFluxLm]));
   const rooms = parsed.rooms.filter((room) => !rowIsBlank([room.roomId, room.areaM2, room.targetLux, room.fixtureTypeId, room.fixtureCount, room.utilisationFactor, room.maintenanceFactor]));
@@ -690,6 +776,7 @@ export function calculateElectricalForm(form: unknown): ElectricalFormResult {
         routeLengthM: operandFrom(run.routeLengthM, `Run ${displayIndex + 1} route length`),
         cableMvPerAmpM: operandFrom(run.cableMvPerAmpM, `Run ${displayIndex + 1} cable mV/A.m`),
         maxDropPercent: operandFrom(run.maxDropPercent, `Run ${displayIndex + 1} allowed drop`),
+        supplyPath: supplyPathForCircuit(run.circuitId, loads, boardFeeds),
       })),
     }),
     loadSchedule: loads.length === 0 ? null : calculateLoadScheduleDraft({
@@ -713,6 +800,7 @@ export function calculateElectricalForm(form: unknown): ElectricalFormResult {
         wayNumber: wholeNumber(entry.wayNumber, `Way ${index + 1} number`),
         phase: entry.phase,
       })),
+      boardFeeds,
     }),
     boardSchedule: boards.length === 0 ? (assignments.length === 0 ? null : (() => { throw Error("Board schedule: enter at least one board before listing circuit ways."); })()) : checkBoardSchedule({
       boards: boards.map((board, index) => ({
@@ -756,6 +844,8 @@ export function calculateElectricalForm(form: unknown): ElectricalFormResult {
         boardId: requiredText(board.boardId, `Board ${index + 1} id`),
         totalWays: wholeNumber(board.totalWays, `Board ${index + 1} total ways`),
         sourceReference: board.sourceReference.trim(),
+        feedType: board.feedType,
+        feedFromBoardId: board.feedFromBoardId.trim(),
       })),
       assignments: assignments.map((entry, index) => ({
         boardId: requiredText(entry.boardId, `Way ${index + 1} board`),

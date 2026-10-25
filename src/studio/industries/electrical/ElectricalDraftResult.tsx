@@ -24,10 +24,10 @@ function issueList(issues: readonly Issue[]) {
 export function ElectricalDraftResult({ result, otherSectionsArePrevious = false }: { result: ElectricalFormResult; otherSectionsArePrevious?: boolean }) {
   const diagram = result.singleLineDiagram;
   const phaseTotal = (phase: "L1" | "L2" | "L3") => {
-    const boards = result.loadSchedule?.boards ?? [];
-    if (boards.some((board) => board.phaseConnectedKw[phase] === null)) return "Unknown";
-    return Number(boards.reduce((sum, board) => sum + (board.phaseConnectedKw[phase] ?? 0), 0).toFixed(3));
+    const total = result.loadSchedule?.phaseConnectedKw[phase];
+    return total === null || total === undefined ? "Unknown" : Number(total.toFixed(3));
   };
+  const volts = (value: number) => Number(value.toFixed(4)).toString();
   return <section className="industry-result electrical-result" aria-live="polite" aria-label="Electrical draft result" data-electrical-result="true">
     <p><strong>{ELECTRICAL_ESTIMATE_LABEL}</strong></p>
     <p className="industry-note">Draft arithmetic over the values you supplied. Not a cable selection, a protection design, or a compliance statement.</p>
@@ -37,13 +37,26 @@ export function ElectricalDraftResult({ result, otherSectionsArePrevious = false
     {result.voltageDrop && <div data-electrical-section="voltage-drop">
       <h3>Voltage drop</h3>
       <div className="industry-table-wrap electrical-result-table-wrap" data-electrical-result-table role="region" aria-label="Voltage drop results by circuit" tabIndex={0}>
-        <p className="industry-note">Scroll sideways to read every voltage-drop column.</p>
+        <p className="industry-note">Scroll sideways to read every voltage-drop column. Circuit-run drop and each stated upstream submain are shown separately; a total and supply-voltage percentage appear only when the supply path and its submain figures are stated.</p>
         <table>
-        <caption>Drop for each circuit against the limit you entered</caption>
-        <thead><tr><th>Circuit</th><th>Drop (V)</th><th>Drop (%)</th><th>Your limit (%)</th><th>Within your limit</th></tr></thead>
+        <caption>Run and upstream submain drop for each circuit</caption>
+        <thead><tr><th>Circuit</th><th>Circuit-run drop (V)</th><th>Upstream submain parts (V)</th><th>Total drop (V)</th><th>Total (% of stated supply voltage)</th><th>Your limit (%)</th><th>Within your limit</th></tr></thead>
         <tbody>{result.voltageDrop.runs.map((run) => <tr key={run.circuitId}>
-          <td>{run.circuitId}</td><td>{Number(run.dropV.toFixed(3))}</td><td>{Number(run.dropPercent.toFixed(3))}</td>
-          <td>{run.inputs.maxDropPercent.value}</td><td>{run.withinSuppliedLimit ? "Yes" : "No"}</td>
+          <td>{run.circuitId}</td>
+          <td>{volts(run.dropV)}</td>
+          <td>{run.supplyPath?.status === "not-stated"
+            ? "No supply stated"
+            : run.supplyPath?.status === "stated" && run.supplyPath.submains.length === 0
+              ? "0 V (no submain segments listed)"
+              : run.supplyPath?.status === "stated"
+                ? run.supplyPath.submains.map((submain) => `${submain.boardId}: ${submain.dropV ? volts(submain.dropV.value) + " V" : "not supplied"}${submain.dropV ? " (" + submain.dropV.sourceReference + ")" : ""}`).join(" + ")
+                : "Not stated"}</td>
+          <td>{run.totalDropV === null ? "Not calculated" : run.supplyPath?.status === "stated" && run.supplyPath.submains.length > 0
+            ? `${volts(run.dropV)} V + ${run.supplyPath.submains.map((submain) => submain.dropV ? volts(submain.dropV.value) + " V" : "not supplied").join(" + ")} = ${volts(run.totalDropV)} V`
+            : `${volts(run.totalDropV)} V`}</td>
+          <td>{run.totalDropPercent === null ? "Not calculated" : volts(run.totalDropPercent) + "%"}</td>
+          <td>{run.inputs.maxDropPercent.value}</td>
+          <td>{run.totalWithinSuppliedLimit === null ? "Not judged for full path" : run.totalWithinSuppliedLimit ? "Yes" : "No"}</td>
         </tr>)}</tbody>
       </table></div>
       <p className="industry-note">Within your limit is not compliance with a wiring standard. Not included: {result.voltageDrop.exclusions.join(", ")}.</p>
@@ -51,15 +64,20 @@ export function ElectricalDraftResult({ result, otherSectionsArePrevious = false
 
     {result.loadSchedule && <div data-electrical-section="load-schedule">
       <h3>Load schedule</h3>
-      <p className="industry-note">The cards show connected load, demand, every stated phase total and the user-sourced balance threshold. Demand is shown only where every circuit on the board has a diversity factor you entered. Otherwise it is Unknown, not zero. A 3-phase circuit is split evenly across L1, L2 and L3 for this estimate; this does not prove actual phase loading or compliance with a wiring standard.</p>
+      <p className="industry-note">Connected load rolls child boards into their listed parent. The all-boards total counts each scheduled circuit once. Demand uses the circuit factors you entered and, at a parent board, each fed board's separately typed feed factor and source. Missing factors leave the affected demand Unknown, not zero. Phase totals roll up the same tree; a 3-phase circuit is split evenly across L1, L2 and L3 for this estimate. No standard factor is supplied and these figures do not prove actual phase loading or compliance.</p>
       {issueList(result.loadSchedule.issues)}
       <div className="electrical-schedule-cards" data-electrical-phase-load role="region" aria-label="Connected load by phase and balance threshold">
         {result.loadSchedule.boards.map((board) => <article className="electrical-schedule-card" key={board.boardId}>
           <h4>Board {board.boardId}</h4>
           <dl>
-            <div><dt>Circuits</dt><dd>{board.circuitIds.join(", ") || "None listed"}</dd></div>
-            <div><dt>Connected load</dt><dd>{Number(board.connectedKw.toFixed(3))} kW</dd></div>
+            <div><dt>Feed</dt><dd>{board.feedType === "supply" ? "Fed from stated supply" : board.feedType === "board" ? `Fed from ${board.feedFromBoardId}` : "No supply stated"}</dd></div>
+            <div><dt>Circuits on this board</dt><dd>{board.circuitIds.join(", ") || "None listed"}</dd></div>
+            <div><dt>Circuits including fed boards</dt><dd>{board.rolledUpCircuitIds.join(", ") || "None listed"}</dd></div>
+            <div><dt>Direct connected load</dt><dd>{Number(board.directConnectedKw.toFixed(3))} kW</dd></div>
+            <div><dt>Connected load including fed boards</dt><dd>{Number(board.connectedKw.toFixed(3))} kW</dd></div>
             <div><dt>Demand</dt><dd>{board.demandKw === null ? "Unknown" : Number(board.demandKw.toFixed(3)) + " kW"}</dd></div>
+            <div><dt>Fed-board diversity factor</dt><dd>{board.feedDiversityFactor === null ? "Not supplied" : `${board.feedDiversityFactor} (${board.feedDiversitySourceReference})`}</dd></div>
+            <div><dt>Incoming submain drop</dt><dd>{board.incomingSubmainDropV === null ? "Not supplied" : `${volts(board.incomingSubmainDropV)} V (${board.incomingSubmainDropSourceReference})`}</dd></div>
             <div><dt>L1 connected</dt><dd>{board.phaseConnectedKw.L1 === null ? "Unknown" : Number(board.phaseConnectedKw.L1.toFixed(3)) + " kW"}</dd></div>
             <div><dt>L2 connected</dt><dd>{board.phaseConnectedKw.L2 === null ? "Unknown" : Number(board.phaseConnectedKw.L2.toFixed(3)) + " kW"}</dd></div>
             <div><dt>L3 connected</dt><dd>{board.phaseConnectedKw.L3 === null ? "Unknown" : Number(board.phaseConnectedKw.L3.toFixed(3)) + " kW"}</dd></div>
