@@ -2,6 +2,12 @@ import * as THREE from "three";
 import { movementVector, type NavigationMode } from "./navigationMovement.ts";
 import type { WalkStart } from "./WalkStartDialog";
 import type { WalkCollisionWorld } from "./walkCollision.ts";
+/** Playwright, CDP and WebDriver browsers. Chrome on Windows enforces pointer lock by confining
+ * the real desktop cursor to the browser window, even a headless one, which traps whoever is
+ * using the PC while browser proofs run. Those browsers use drag look instead. */
+function automatedBrowser() {
+  return typeof navigator !== "undefined" && navigator.webdriver === true;
+}
 export function createFirstPersonNavigation({
   canvas,
   camera,
@@ -213,7 +219,7 @@ export function createFirstPersonNavigation({
     }
     try {
       // Call immediately in the user's gesture. Older browsers return void and report via events.
-      if (canvas.requestPointerLock) {
+      if (canvas.requestPointerLock && !automatedBrowser()) {
         pendingCaptures.add(requestId);
         const request = canvas.requestPointerLock();
         if (request && typeof request.then === "function") {
