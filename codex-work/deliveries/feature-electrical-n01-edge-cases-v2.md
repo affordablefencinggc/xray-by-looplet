@@ -2,9 +2,9 @@
 
 Branch: `feature/electrical-n01-edge-cases-v2`.
 
-Source and proof tip before this delivery note: `7a08957e` (`proof(N-01): clarify DANS1 web-only gate record`). The final branch tip will include this note commit.
+Source and proof tip before this delivery note: `5ba339cc615291386ef9442ff82e750d0285295a` (`proof(N-01): exercise duplicate-source rename refusal`). The final branch tip will include this note commit.
 
-Integration `f96b1f6a` was merged into the feature branch as `571bffc530d53b9a6bf5b33935e9c8bf1299ffbd` before the final gates.
+Integration `f96b1f6abcd3dcf71a0f777247d69223ce861659` was merged into the feature branch as `571bffc530d53b9a6bf5b33935e9c8bf1299ffbd` before the final gates.
 
 ## Row state
 
@@ -16,7 +16,7 @@ The verified count remains 56 of 375. No row was ticked by this wave.
 
 ## Changes
 
-- Refused blank, duplicate, and ambiguous circuit-id renames without changing the old registry row or linked records. The panel now uses a controlled rename edit and presents a plain refusal message.
+- Refused blank and duplicate destination renames without changing the old registry row or linked records. A separate synthetic direct check also exercised refusal when the existing source id is duplicated; that case is not covered by the browser journey or persisted source test. The panel now uses a controlled rename edit and presents a plain refusal message.
 - Built the diagram from unique supplied circuit loads and boards, avoiding duplicated loads for multi-way circuits. Added schedule-only circuit and board notes, a diagram-to-schedule load total, the supplied phase label, full SVG titles for long ids, a 300-unique-row limit, and a visible sideways-scroll instruction.
 - Expanded the existing diagram unit suite to cover these edge cases. No new test suite or manifest line was needed.
 - Added headless red and green browser evidence at desktop 1280x800 and tablet 834x1112, plus commit-pinned H2 verification.
@@ -29,8 +29,9 @@ The verified count remains 56 of 375. No row was ticked by this wave.
 - H0 expected-red log whitespace correction: `540f23b0fd13a0085ef4ecc054b47c2d7065c478`.
 - H1 proof and partial row update: `472fb4d725e1195a1c8c4ef32ce6948e52f3ca44`.
 - H2 verifier: `153c74df7c03db75f07f76e497c2458f31215bb9`.
-- H2 post-merge gate and DANS1 evidence supplement: `3776da7a`.
-- DANS1 web-only scope correction: `7a08957e`.
+- H2 post-merge gate and DANS1 evidence supplement: `3776da7aba29b96f5f12cf96946a5d47828c7af4`.
+- DANS1 web-only scope correction: `7a08957eb9a38356f2bab44e365bf82854f2ea1f`.
+- Duplicate-source rename refusal check: `5ba339cc615291386ef9442ff82e750d0285295a`.
 - Latest integration merge before delivery: `571bffc530d53b9a6bf5b33935e9c8bf1299ffbd`.
 
 ## Gates
@@ -40,6 +41,7 @@ The verified count remains 56 of 375. No row was ticked by this wave.
 - Coverage generator: 28 categories, 375 requirements, 68 profiles, workflow revision `99950e12748040cf`.
 - Proof expiry: 14 verified rows current; 44 partial proofs fresh; 0 stale and 0 unpinned. N-01 remains partial.
 - Commit-pinned N-01 verifier: 8/8 checks pass.
+- A focused synthetic direct check confirms that a duplicate existing id is refused without changing linked records; the case is not a persisted regression test or browser journey.
 - DANS1 web-only run `202610251342`: dependency install, typecheck, focused tests (150/150), and production web build all exited 0. The worker verified 1512 web files and 140 native-source files from SHA-256 manifests. It produced 24 hashed production assets. No deployment or installation was performed.
 - Browser red runs reproduced the rename and diagram defects at both required viewports. The green run passed 10 checks across those viewports with 0 browser or HTTP errors. All 8 green captures and all 6 red baseline captures were inspected. The proof harness used headless Chromium and real fill, click, and pointer-wheel actions.
 
