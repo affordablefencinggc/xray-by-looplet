@@ -81,5 +81,5 @@ Current regression-test follow-up:
 - No licensed standard or manufacturer value was added. No safety, compliance, or engineering sign-off claim is made.
 - The prior DANS1 build remains applicable because this follow-up changes only a test file and evidence/docs; it is not a new production build of the test-only commit.
 - No new phone evidence was taken. The required proof sizes are desktop and tablet.
-- Existing DANS1 warnings and the prior `npm ci` audit findings remain recorded in the earlier evidence; no audit fix or install-script approval was performed.
+- The DANS1 `web-build.stderr.log` records a Node DEP0190 child-process warning, an ineffective GLTFLoader dynamic-import warning, and a chunk-size warning for bundles over 500 kB; all recorded build steps exited 0. This test-only follow-up did not rerun `npm ci`, so it adds no dependency-audit result or install-script approval.
 - Jev review is pending at this draft. No external branch push or outbox delivery will occur before a fresh review of this note and its evidence.
