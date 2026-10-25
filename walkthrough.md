@@ -2864,3 +2864,11 @@ At the T-09 checkpoint, before D-02 was reassessed, the regenerated A–Z record
 - Proof: `proof/growth/2026-10-22-e10-adjustments/` with the browser harness, passing JSON, inspected captures and logs, and `proof/growth/2026-10-22-e10-adjustments/steps/E-10.md`.
 - Limits: Margin is a markup on cost (cost x 1.12 for 12 percent), not margin on selling price; this is stated in the UI. Tax is not recalculated here. The composition with escalation, conversion and tax, and the sealed quote total, are E-13. One adjustment set per project; no per-line or per-scenario sets; no stored history of earlier percentages. The refusal message does not name which field is out of range.
 - Register after this commit: 55 verified / 107 partial at 162 / 375 state coverage.
+
+## 2026-10-22 - E-12 Escalation and exchange rates: verified to verified, 54 to 55 verified
+
+- Acceptance: "Source and effective date bind each applied factor." Landed as **verified** and ticked.
+- Code commit `d3b1da55`. A reviewed escalation factor (name, percentage, all books or one book, rates dated on or before a cut-off, effective date, source, reviewer) raises priced lines in effective-date order, compounding, with each step rounded up to the cent; lines whose supplier rate is dated after the cut-off are skipped with the reason shown, and a factor never lowers a rate. Priced lines and supplier rates are never rewritten. Exchange rates are the reviewed conversions of E-04, which carry the same source, effective date and reviewer. In the browser 1000.00 + 4 percent = 1040.00, then +3 percent = 1071.20, each step showing its source, effective date and reviewer; a negative percentage is refused, removing a factor restores the earlier figure, and the state survives a reload.
+- Proof: `proof/growth/2026-10-22-e12-escalation/` with the browser harness, passing JSON, inspected captures and logs, and `proof/growth/2026-10-22-e12-escalation/steps/E-12.md`.
+- Limits: Upward factors only; no automatic index lookup. Escalated amounts are composed with conversion, adjustments and tax in one stated order only when a quote is sealed (E-13); the escalation section shows its own total. The date fields keep their last value after a save (cosmetic).
+- Register after this commit: 55 verified / 107 partial at 162 / 375 state coverage.
