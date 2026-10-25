@@ -22,6 +22,7 @@ import { bomStorageKey, loadBomState, saveBomState } from "../bomPersistence.ts"
 import { createBomState, serializeBomState } from "../bomState.ts";
 import { beginMigrationAudit, migrationAuditKey } from "./migrationAudit.ts";
 import { PROJECT_REGISTRY_KEY, readRegistryStrict, serializeRegistry, emptyRegistry } from "../projectRegistry.ts";
+import { MODEL_VIEW_RECORD_KEY, invalidateModelViews, publishModelView, readStoredModelView, recordModelView, writeStoredModelView } from "../modelViewSnapshot.ts";
 
 /**
  * Q-12: a standing adversarial suite over every store that holds a person's work. Each store is described once, by an adapter, and
@@ -244,7 +245,7 @@ test("every persisted data store has an adversarial adapter: a new key family fa
   const families = new Set<string>();
   for (const path of sources) for (const m of readFileSync(path, "utf8").matchAll(/["'`](xray:[a-z0-9-]+)/g)) families.add(m[1]);
   const covered = new Set(["xray:architect", "xray:project-materials", "xray:source-takeoff", "xray:price-books", "xray:component-inventory", "xray:fencing-job", "xray:projects",
-    "xray:scale-recovery", "xray:project-shelf", "xray:reference-price-sheet", "xray:connection-trial", "xray:bom-state", "xray:migration-audit", "xray:project-workspace-settings", "xray:building-appearance", "xray:framing-defaults", "xray:fencing-recipe-state", "xray:export-log", "xray:sheet-references"]);
+    "xray:scale-recovery", "xray:project-shelf", "xray:reference-price-sheet", "xray:connection-trial", "xray:bom-state", "xray:migration-audit", "xray:project-workspace-settings", "xray:model-view-record", "xray:building-appearance", "xray:framing-defaults", "xray:fencing-recipe-state", "xray:export-log", "xray:sheet-references"]);
   // Layout, preference, event and marker keys: losing or corrupting one costs a panel position, not work.
   const notDataStores = new Set([
     "xray:rail-layout", "xray:expand-top-row", "xray:monkey-tab", "xray:monkey", "xray:visual-settings-width", "xray:editing-workspace", "xray:draftsman-dock", "xray:assistant-rail",
@@ -301,6 +302,19 @@ const prefAdapters: PrefAdapter[] = [
     return { name: "framing defaults", key: projectFramingDefaultsStorageKey(ID), valid: () => produce(ID), otherProject: () => produce(OTHER).replace(new RegExp(encodeURIComponent(OTHER), "g"), OTHER),
       view: storage => loadFramingDefaults(ID, storage).values, defaults: () => researchedFramingDefaults(),
       save: storage => saveFramingDefaults(ID, changed, storage) } satisfies PrefAdapter;
+  })(),
+  // R-08: a recorded 3D view (camera, selected part, note) is kept per project; an unreadable or foreign record reads as "no recorded view".
+  (() => {
+    const SHA = "a".repeat(64);
+    const record = (id: string) => {
+      invalidateModelViews(null, null, null);
+      publishModelView({ projectId: id, documentId: "plan-a", sourceSha256: SHA, sceneId: "caroline", sceneSha256: "c".repeat(64), selection: "wall-3", view: { wireframe: false, roof: true, cutaway: false, explode: false, plan: false, level: "all" },
+        camera: { projection: "perspective", position: [10, 20, 30], target: [0, 1, 2], up: [0, 1, 0], zoom: 1, near: 0.05, far: 400, projectionMatrix: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1] } });
+      return recordModelView(id, "plan-a", SHA, "Check the corner");
+    };
+    return { name: "recorded model view", key: MODEL_VIEW_RECORD_KEY + ID, valid: () => JSON.stringify(record(ID)), otherProject: () => JSON.stringify(record(OTHER)),
+      view: storage => readStoredModelView(storage, ID, "plan-a", SHA), defaults: () => null,
+      save: storage => writeStoredModelView(storage, record(ID)) } satisfies PrefAdapter;
   })(),
 ];
 

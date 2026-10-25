@@ -82,12 +82,14 @@ export function zoomCamera(camera: Camera, controls: OrbitLike, factor: number) 
  * Make a 3D canvas operable from the keyboard: it takes focus (Tab or a click), and arrow keys pan, Shift and arrows orbit, plus and minus zoom,
  * Home or 0 fits the model. The pointer controls stay as they were. `active` lets a viewer switch the keys off while walk or fly owns the keyboard.
  */
-export function attachOrbitKeyboard({ canvas, camera, controls, fit, invalidate, active = () => true }: {
+export function attachOrbitKeyboard({ canvas, camera, controls, fit, invalidate, onMove, active = () => true }: {
   canvas: HTMLCanvasElement;
   camera: () => Camera;
   controls: () => OrbitLike;
   fit: () => void;
   invalidate: () => void;
+  /** Called when a key moves the camera (pan, orbit, zoom), not when it fits: a viewer that refits on resize uses it to keep the view the person set. */
+  onMove?: () => void;
   active?: () => boolean;
 }): () => void {
   const hadTabIndex = canvas.hasAttribute("tabindex"), previousTabIndex = canvas.getAttribute("tabindex");
@@ -113,6 +115,7 @@ export function attachOrbitKeyboard({ canvas, camera, controls, fit, invalidate,
       if (o.enableZoom === false) return;
       zoomCamera(c, o, action === "zoom-in" ? ZOOM_STEP : 1 / ZOOM_STEP);
     } else fit();
+    if (action !== "fit") onMove?.();
     event.preventDefault();
     event.stopPropagation();
     o.update();

@@ -30,7 +30,7 @@ import { createWalkDoors, type WalkDoorState } from "./WalkDoors";
 import { WalkDoorPrompt } from "./WalkDoorPrompt";
 import { prepareSourceWalkDoors } from "./sourceWalkDoors";
 import { createFirstPersonArm } from "./FirstPersonArm";
-import { publishModelView, viewerSessionOptionsKey } from "./modelViewSnapshot";
+import { clearViewRestore, pendingViewRestore, publishModelView, viewerSessionOptionsKey, type ModelViewSnapshot } from "./modelViewSnapshot";
 import {
   DEFAULT_APPEARANCE,
   MODEL_PALETTES,
@@ -65,6 +65,8 @@ type SceneApi = {
   options: (value: ViewOptions) => void;
   select: (id: string | null) => void;
   fit: () => void;
+  /** R-08: put the camera back where a recorded view had it. False when the projection no longer matches (the display options are applied first). */
+  restoreCamera: (camera: ModelViewSnapshot["camera"]) => boolean;
   view: (direction: [number, number, number]) => void;
   zoom: (factor: number) => void;
   png: () => void;
@@ -192,7 +194,10 @@ function createBuildingScene(
   const invalidate = () => {
     if (!disposed && !frame) frame = requestAnimationFrame(render);
   };
+  // True once the person (pointer, keyboard, zoom buttons, a standard view) or a restored view has set the camera: a resize then keeps it instead of refitting.
+  let viewMoved = false;
   const configureControls = () => {
+    controls.addEventListener("start", () => { viewMoved = true; });
     controls.enableDamping = true;
     controls.dampingFactor = 0.12;
     controls.screenSpacePanning = true;
@@ -317,6 +322,7 @@ function createBuildingScene(
         ? part.level !== "upper" && part.level !== "roof"
         : part.level !== "ground"));
   const fit = (direction?: [number, number, number]) => {
+    viewMoved = direction !== undefined;
     const aspect = Math.max(host.clientWidth, 1) / Math.max(host.clientHeight, 1);
     perspective.aspect = aspect;
     perspective.updateProjectionMatrix();
@@ -369,6 +375,15 @@ function createBuildingScene(
     if (navigation && navigation.mode !== "orbit") {
       perspective.aspect = Math.max(host.clientWidth, 1) / Math.max(host.clientHeight, 1);
       perspective.updateProjectionMatrix();
+      invalidate();
+    } else if (viewMoved) {
+      // The view the person set stays; only the frame around it changes shape.
+      const aspect = Math.max(host.clientWidth, 1) / Math.max(host.clientHeight, 1);
+      perspective.aspect = aspect;
+      perspective.updateProjectionMatrix();
+      orthographic.left = -orthographic.top * aspect;
+      orthographic.right = orthographic.top * aspect;
+      orthographic.updateProjectionMatrix();
       invalidate();
     } else fit();
   };
@@ -496,7 +511,7 @@ function createBuildingScene(
     },
   });
   // R-14: the canvas takes focus, and orbit, pan, zoom and fit work from the keyboard while the orbit controls own the view (not during fly or walk).
-  const detachKeyboard = attachOrbitKeyboard({ canvas: renderer.domElement, camera: () => camera, controls: () => controls, fit: () => { navigation?.stop(); fit(); }, invalidate, active: () => controls.enabled });
+  const detachKeyboard = attachOrbitKeyboard({ canvas: renderer.domElement, camera: () => camera, controls: () => controls, fit: () => { navigation?.stop(); fit(); }, invalidate, onMove: () => { viewMoved = true; }, active: () => controls.enabled });
   return {
     interactDoor: () => doors?.interact(),
     navigate: (mode, start) => navigation!.start(mode, start),
@@ -554,9 +569,24 @@ function createBuildingScene(
       apply();
     },
     fit() { navigation?.stop(); fit(); },
+    restoreCamera(value) {
+      navigation?.stop();
+      viewMoved = true;
+      if ((camera === orthographic) !== (value.projection === "orthographic")) return false;
+      camera.position.fromArray(value.position);
+      controls.target.fromArray(value.target);
+      camera.up.fromArray(value.up);
+      camera.zoom = value.zoom;
+      camera.lookAt(controls.target);
+      camera.updateProjectionMatrix();
+      controls.update();
+      invalidate();
+      return true;
+    },
     view(direction) { navigation?.stop(); fit(direction); },
     zoom(factor) {
       navigation?.stop();
+      viewMoved = true;
       if (camera === orthographic) {
         orthographic.zoom = THREE.MathUtils.clamp(orthographic.zoom * factor, 0.25, 12);
         orthographic.updateProjectionMatrix();
@@ -760,6 +790,11 @@ export function SourceBuildingViewer() {
   const catalog = BUILDING_CATALOG.find(c => c.sha256 === binary?.sha256);
   const kind = currentModelKind(binary, job.activeDocumentId, BUILDING_CATALOG.map(c => c.sha256), boundDesign, selection?.key === viewKey ? selection.kind : undefined);
   const showDesign = kind === "designed";
+  // R-08: a recorded view reopens in the model it was taken from, not in whichever model the viewer would open by default.
+  useEffect(() => {
+    const pending = pendingViewRestore();
+    if (pending && pending.projectId === job.id) setSelection({ key: viewKey, kind: pending.documentId === "designed" ? "designed" : "catalog" });
+  }, [viewKey, job.id]);
   const canBuildFromActiveDrawing = supportsLiveTraceSource(binary, import.meta.env.DEV);
   if (!hydrated || blocked || kind === "waiting") return <div className="source-building p-5" role="status">
     <strong>{job.name}</strong><p>{documentError || (blocked ? "Project recovery is active; model generation is paused." : !hydrated ? "Loading the current project…" : "Select a saved plan or import your drawing into this project. No example building is shown as your job.")}</p>
@@ -1050,6 +1085,19 @@ function CatalogBuildingViewer({ useDesigned }: { useDesigned: boolean }) {
       api.current = null;
     };
   }, [model, matched, previewMode, job.id, binary?.documentId, sceneDigest, config.id, designed]); // [SC-21 designed model]
+  // R-08: the Render page can ask for a recorded view to be reopened. Once this viewer shows the scene the record was taken from, its display options, selection
+  // and camera are put back, in that order (changing the options can refit the camera), and the request is taken.
+  useEffect(() => {
+    const pending = pendingViewRestore();
+    if (!pending || !api.current || !sceneDigest || (!matched && !previewMode && !designed)) return;
+    if (pending.projectId !== job.id || pending.sceneSha256 !== sceneDigest || pending.documentId !== (designed ? "designed" : binary?.documentId ?? config.id)) return;
+    api.current.options(pending.view);
+    setOptions(pending.view);
+    setSelected(pending.selection);
+    api.current.select(pending.selection);
+    api.current.restoreCamera(pending.camera);
+    clearViewRestore();
+  }, [model, matched, previewMode, job.id, binary?.documentId, sceneDigest, config.id, designed]);
   // [SC-21 designed model] begin: a designed scene mounts without a match, so re-apply view state per model.
   useEffect(() => api.current?.options(options), [options, matched, previewMode, model]);
   useEffect(() => api.current?.appearance(appearance), [appearance, matched, previewMode, model]);
