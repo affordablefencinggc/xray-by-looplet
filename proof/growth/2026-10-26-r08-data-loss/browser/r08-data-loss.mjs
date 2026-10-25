@@ -84,17 +84,18 @@ try {
       note("reopened-project-one-still-has-its-record", reopenedCard.slice(0, 200), /Note: Check the north corner/.test(reopenedCard));
       await shot(page, vp.name, "03-project-one-reopened.png", "Project one reopened from the library: its recorded view and note");
 
-      // 3. With the automatic plan trace on screen Record camera is off, and says why.
+      // 3. With the source-linked components on screen (they publish no camera) Record camera is off, and says why. The automatic plan trace records: see 2026-10-26-r08-trace-record.
       await goModel();
-      await page.getByRole("button", { name: /^Current drawing/ }).click(); await page.waitForTimeout(2500);
+      await page.getByRole("tab", { name: "Source-linked components" }).click(); await page.waitForTimeout(2500);
       await goRenders();
       const record = page.getByRole("button", { name: "Record camera", exact: true });
-      note("record-camera-is-off-while-the-plan-trace-is-on-screen", `disabled ${await record.isDisabled()}`, await record.isDisabled());
+      note("record-camera-is-off-while-the-source-linked-components-are-on-screen", `disabled ${await record.isDisabled()}`, await record.isDisabled());
       const tip = await record.getAttribute("title"), reasonText = await page.getByTestId("record-blocked-reason").innerText().catch(() => "");
       note("the-reason-is-in-the-tooltip-and-in-a-line-of-text", `tooltip "${(tip ?? "").slice(0, 90)}"; text "${reasonText.slice(0, 90)}"`, /cannot be recorded yet/.test(tip ?? "") && /PNG button in Model/.test(reasonText));
       note("the-existing-record-is-not-replaced", (await cardText(page)).slice(0, 120), /Note: Check the north corner/.test(await cardText(page)));
-      await shot(page, vp.name, "04-record-off-for-the-plan-trace.png", "Plan trace on screen: Record camera disabled with its reason");
+      await shot(page, vp.name, "04-record-off-for-the-source-linked-components.png", "Source-linked components on screen: Record camera disabled with its reason");
       await goModel();
+      await page.getByRole("tab", { name: "Existing building visualisation" }).click().catch(() => {}); await page.waitForTimeout(1500);
       await page.getByRole("button", { name: /^Prepared reconstruction/ }).click(); await page.waitForTimeout(3500); await scrollCanvasIntoView(page, SEL);
       await dragOn(page, SEL, 30, 10); await goRenders();
       note("record-camera-is-on-again-with-the-reconstruction-on-screen", `disabled ${await record.isDisabled()}`, !(await record.isDisabled()));

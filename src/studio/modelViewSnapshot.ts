@@ -46,7 +46,7 @@ const listeners = new Set<() => void>();
 /** True while the model last shown in Model is one that publishes views (the prepared reconstruction or a designed model); the automatic plan trace and the source-linked components do not. */
 let shownRecordable = false;
 export function markModelShown(recordable: boolean) { if (shownRecordable !== recordable) { shownRecordable = recordable; notify(); } }
-const RECORD_BLOCKED = "The camera of the automatic plan trace and of the source-linked components cannot be recorded yet, and no other model is open in Model. To keep what you see, use the PNG button in Model.";
+const RECORD_BLOCKED = "The camera of the source-linked components cannot be recorded yet, and no other model is open in Model. Open the 3D model of your drawing (Visualise > 3D viewer > Existing building visualisation) to record its camera, or use the PNG button in Model to keep what you see.";
 /** Why Record camera is off right now (the page shows it as a line of text and a tooltip), or null when a view can be recorded. */
 export const recordBlockedReason = () => (shownRecordable ? null : RECORD_BLOCKED);
 let latest: ModelViewSnapshot | null = null, recorded: ModelViewSnapshot | null = null;
