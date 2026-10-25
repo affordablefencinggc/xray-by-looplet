@@ -14,6 +14,19 @@ test("each known electrical issue reads as one plain sentence naming what to loo
   assert.match(electricalIssueSentence({ kind: "circuit-on-several-ways", circuitId: "C1" }), /^Circuit C1 is placed on more than one way\./);
 });
 
+test("phase imbalance issue names the board, phases, user threshold, source and exact way", () => {
+  assert.equal(electricalIssueSentence({
+    kind: "phase-imbalance-exceeds-threshold",
+    boardId: "DB-1",
+    heaviestPhase: "L1",
+    lightestPhase: "L2",
+    imbalancePercent: 66.666,
+    thresholdPercent: 20,
+    thresholdSourceReference: "Synthetic balance schedule, revision A",
+    wayReferences: [{ circuitId: "C1", wayNumber: 1 }],
+  }), "Board DB-1: the connected-load imbalance is 66.7%, with L1 heaviest and L2 lightest, above your 20% threshold from Synthetic balance schedule, revision A; check DB-1 way 1 (circuit C1).");
+});
+
 test("the lighting issues read as plain sentences too", () => {
   assert.equal(electricalIssueSentence({ kind: "duplicate-fixture-type-id", fixtureTypeId: "LED-A" }), "Fixture type LED-A is listed more than once. Only the first entry is used.");
   assert.equal(electricalIssueSentence({ kind: "duplicate-room-id", roomId: "R1" }), "Room R1 is listed more than once. Only the first entry is counted.");

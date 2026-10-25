@@ -12,6 +12,11 @@ function issueList(issues: readonly Issue[]) {
 /** The draft result. Every figure is arithmetic over the user's own inputs, and a value that could not be
  * worked out is shown as "Unknown", never as zero. */
 export function ElectricalDraftResult({ result }: { result: ElectricalFormResult }) {
+  const phaseTotal = (phase: "L1" | "L2" | "L3") => {
+    const boards = result.loadSchedule?.boards ?? [];
+    if (boards.some((board) => board.phaseConnectedKw[phase] === null)) return "Unknown";
+    return Number(boards.reduce((sum, board) => sum + (board.phaseConnectedKw[phase] ?? 0), 0).toFixed(3));
+  };
   return <section className="industry-result electrical-result" aria-live="polite" aria-label="Electrical draft result" data-electrical-result="true">
     <p><strong>{ELECTRICAL_ESTIMATE_LABEL}</strong></p>
     <p className="industry-note">Draft arithmetic over the values you supplied. Not a cable selection, a protection design, or a compliance statement.</p>
@@ -32,16 +37,25 @@ export function ElectricalDraftResult({ result }: { result: ElectricalFormResult
 
     {result.loadSchedule && <div data-electrical-section="load-schedule">
       <h3>Load schedule</h3>
-      <div className="industry-table-wrap"><table>
-        <caption>Connected load and demand for each board</caption>
-        <thead><tr><th>Board</th><th>Circuits</th><th>Connected (kW)</th><th>Demand (kW)</th></tr></thead>
+      <div className="industry-table-wrap" data-electrical-phase-load role="region" aria-label="Connected load by phase and balance threshold" tabIndex={0}>
+        <p className="industry-note">Scroll sideways to read each phase and balance column. The phase totals are connected load, not diversity-adjusted demand. Unknown phase data stays Unknown, and a missing threshold is not judged.</p>
+        <table>
+        <caption>Connected load, demand and user-sourced phase balance by board</caption>
+        <thead><tr><th>Board</th><th>Circuits</th><th>Connected (kW)</th><th>Demand (kW)</th><th>L1 (kW)</th><th>L2 (kW)</th><th>L3 (kW)</th><th>Largest imbalance</th><th>Your threshold</th><th>Threshold source</th><th>Within threshold</th></tr></thead>
         <tbody>{result.loadSchedule.boards.map((board) => <tr key={board.boardId}>
           <td>{board.boardId}</td><td>{board.circuitIds.join(", ")}</td><td>{Number(board.connectedKw.toFixed(3))}</td>
           <td>{board.demandKw === null ? "Unknown" : Number(board.demandKw.toFixed(3))}</td>
+          <td>{board.phaseConnectedKw.L1 === null ? "Unknown" : Number(board.phaseConnectedKw.L1.toFixed(3))}</td>
+          <td>{board.phaseConnectedKw.L2 === null ? "Unknown" : Number(board.phaseConnectedKw.L2.toFixed(3))}</td>
+          <td>{board.phaseConnectedKw.L3 === null ? "Unknown" : Number(board.phaseConnectedKw.L3.toFixed(3))}</td>
+          <td>{board.phaseBalance.largestImbalancePercent === null ? "Unknown" : `${Number(board.phaseBalance.largestImbalancePercent.toFixed(1))}%${board.phaseBalance.heaviestPhase && board.phaseBalance.lightestPhase ? ` (${board.phaseBalance.heaviestPhase} to ${board.phaseBalance.lightestPhase})` : " (balanced)"}`}</td>
+          <td>{board.phaseBalance.thresholdPercent === null ? "Not supplied" : `${board.phaseBalance.thresholdPercent}%`}</td>
+          <td>{board.phaseBalance.thresholdSourceReference ?? "Not supplied"}</td>
+          <td>{board.phaseBalance.withinThreshold === null ? "Not judged" : board.phaseBalance.withinThreshold ? "Yes" : "No"}</td>
         </tr>)}</tbody>
-        <tfoot><tr><th>Total</th><th></th><th>{Number(result.loadSchedule.connectedKw.toFixed(3))}</th><th>{result.loadSchedule.demandKw === null ? "Unknown" : Number(result.loadSchedule.demandKw.toFixed(3))}</th></tr></tfoot>
+        <tfoot><tr><th>Total</th><th></th><th>{Number(result.loadSchedule.connectedKw.toFixed(3))}</th><th>{result.loadSchedule.demandKw === null ? "Unknown" : Number(result.loadSchedule.demandKw.toFixed(3))}</th><td>{phaseTotal("L1")}</td><td>{phaseTotal("L2")}</td><td>{phaseTotal("L3")}</td><td colSpan={4}></td></tr></tfoot>
       </table></div>
-      <p className="industry-note">Demand is shown only where every circuit on the board has a diversity factor you entered. Otherwise it is Unknown, not zero.</p>
+      <p className="industry-note">Demand is shown only where every circuit on the board has a diversity factor you entered. Otherwise it is Unknown, not zero. A 3-phase circuit is split evenly across L1, L2 and L3 for this estimate; this does not prove actual phase loading or compliance with a wiring standard.</p>
       {issueList(result.loadSchedule.issues)}
     </div>}
 

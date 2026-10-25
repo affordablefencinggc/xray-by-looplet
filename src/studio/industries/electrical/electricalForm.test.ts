@@ -340,6 +340,42 @@ test("the load schedule and the board ways are compared with no extra input", ()
   assert.deepEqual(apart.circuitBoardJoin!.issues.map((issue) => issue.kind), ["assigned-to-other-board", "assigned-circuit-not-in-registry"]);
 });
 
+test("N-02 form calculates stated-phase connected totals against the sourced threshold and way schedule", () => {
+  const loads = [
+    { ...jload("C1", "DB-1"), phase: "L1" as const, connectedKw: op("9") },
+    { ...jload("C2", "DB-1"), phase: "L2" as const, connectedKw: op("3") },
+    { ...jload("C3", "DB-1"), phase: "L3" as const, connectedKw: op("6") },
+  ];
+  const board = { ...jboard, phaseBalanceThreshold: op("20", "Synthetic balance schedule, revision A") };
+  const assignments = [
+    { ...jway("DB-1", "C1", "1"), phase: "L1" as const },
+    { ...jway("DB-1", "C2", "2"), phase: "L2" as const },
+    { ...jway("DB-1", "C3", "3"), phase: "L3" as const },
+  ];
+  const result = calculateElectricalForm(form({ loads, boards: [board], assignments }));
+  assert.deepEqual(result.loadSchedule!.boards[0].phaseConnectedKw, { L1: 9, L2: 3, L3: 6 });
+  assert.equal(result.loadSchedule!.boards[0].phaseBalance.largestImbalancePercent, (9 - 3) / 9 * 100);
+  assert.equal(result.loadSchedule!.boards[0].phaseBalance.withinThreshold, false);
+  assert.deepEqual(result.loadSchedule!.issues.at(-1), {
+    kind: "phase-imbalance-exceeds-threshold", boardId: "DB-1", heaviestPhase: "L1", lightestPhase: "L2",
+    imbalancePercent: (9 - 3) / 9 * 100, thresholdPercent: 20,
+    thresholdSourceReference: "Synthetic balance schedule, revision A", wayReferences: [{ circuitId: "C1", wayNumber: 1 }],
+  });
+});
+
+test("N-02 threshold accepts zero with a source and refuses a value without a source", () => {
+  const loads = [
+    { ...jload("C1", "DB-1"), phase: "L1" as const },
+    { ...jload("C2", "DB-1"), phase: "L2" as const },
+    { ...jload("C3", "DB-1"), phase: "L3" as const },
+  ];
+  const balanced = calculateElectricalForm(form({ loads, boards: [{ ...jboard, phaseBalanceThreshold: op("0", "Synthetic balance schedule, revision A") }] }));
+  assert.equal(balanced.loadSchedule!.boards[0].phaseBalance.thresholdPercent, 0);
+  assert.throws(() => calculateElectricalForm(form({ loads, boards: [{ ...jboard, phaseBalanceThreshold: op("20", "") }] })), /phase-balance threshold: enter the source reference/);
+  assert.throws(() => calculateElectricalForm(form({ loads, boards: [{ ...jboard, phaseBalanceThreshold: op("", "Synthetic balance schedule, revision A") }] })), /phase-balance threshold: enter the value for this reference/);
+  assert.throws(() => calculateElectricalForm(form({ loads, boards: [{ ...jboard, phaseBalanceThreshold: op("101", "Synthetic balance schedule, revision A") }] })), /phase-balance threshold: enter a percentage from 0 to 100/);
+});
+
 test("the join runs only when there are both loads and ways", () => {
   assert.equal(calculateElectricalForm(form({ loads: [jload("C1", "DB-1")] })).circuitBoardJoin, null);
   assert.equal(calculateElectricalForm(form({ boards: [jboard], assignments: [jway("DB-1", "C1", "1")] })).circuitBoardJoin, null);
@@ -394,6 +430,7 @@ test("legacy circuit and way records open with phase and equipment marked not st
     assignments: [{ ...createEmptyElectricalAssignment(), boardId: "DB-1", circuitId: "C1", wayNumber: "1" }],
   })));
   delete legacy.loads[0].phase;
+  delete legacy.boards[0].phaseBalanceThreshold;
   delete legacy.assignments[0].phase;
   delete legacy.assignments[0].deviceId;
   delete legacy.assignments[0].equipmentRatingA;
@@ -402,6 +439,7 @@ test("legacy circuit and way records open with phase and equipment marked not st
 
   const parsed = electricalFormSchema.parse(legacy);
   assert.equal(parsed.loads[0].phase, "not stated");
+  assert.deepEqual(parsed.boards[0].phaseBalanceThreshold, { value: "", sourceReference: "" });
   assert.equal(parsed.assignments[0].phase, "not stated");
   assert.equal(parsed.assignments[0].deviceId, "");
   assert.equal(parsed.assignments[0].equipmentRatingA?.value, "");
