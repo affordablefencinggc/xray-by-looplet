@@ -107,10 +107,15 @@ try {
     await page.waitForTimeout(800);
     await card.getByRole("button", { name: "Go there" }).nth(0).click();
     await page.waitForTimeout(800);
+    assert.equal(await current(page), "3D viewer", "See it in 3D goes to Visualise > 3D viewer");
+    await page.getByRole("button", { name: "Drawings", exact: true }).first().click();
+    await page.waitForTimeout(800);
+    await card.getByRole("button", { name: "Go there" }).nth(1).click();
+    await page.waitForTimeout(800);
     assert.equal(await current(page), "Measure", "Set the scale goes to Takeoff > Measure");
     await page.getByRole("button", { name: "Drawings", exact: true }).first().click();
     await page.waitForTimeout(800);
-    await card.getByRole("button", { name: "Go there" }).nth(2).click();
+    await card.getByRole("button", { name: "Go there" }).nth(3).click();
     await page.waitForTimeout(800);
     assert.equal(await current(page), "Costs & pricing", "Price it goes to Estimate > Costs & pricing");
     await page.getByRole("button", { name: "Drawings", exact: true }).first().click();
@@ -119,7 +124,7 @@ try {
     await page.waitForTimeout(800);
     assert.equal(await current(page), "Costs & pricing", "the Estimate link goes to Costs & pricing");
     await shot(page, vp.name, "03-go-there-lands-on-estimate.png", "the Estimate link on the card lands on Costs & pricing");
-    found["go there"] = "Set the scale -> Measure, Price it -> Costs & pricing, Estimate link -> Costs & pricing";
+    found["go there"] = "See it in 3D -> 3D viewer, Set the scale -> Measure, Price it -> Costs & pricing, Estimate link -> Costs & pricing";
 
     // 4. With a drawing open the card is gone: it is for an empty project only.
     await page.getByRole("button", { name: "Drawings", exact: true }).first().click();
