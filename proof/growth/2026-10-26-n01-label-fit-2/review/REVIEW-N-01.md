@@ -9,6 +9,8 @@ Label-estimator baseline: 819f79558d740ca03122a06b36583f60bdcfac9c
 
 N-01 remains partial and unchecked. Its acceptance is that circuit identity is consistent across drawings and schedules. The diagram already renders typed circuit, board, way, and load records, keeps complete titles, and has separate proof for rename propagation and schedule-only records. It does not read identities from a source drawing or CAD file, reconcile an installed design, or establish qualified electrical review. This label-fit follow-up cannot complete those boundaries, so it must not tick the row.
 
+The N-01 row summary in `codex-work/TOPIC-2-electrical.md` still said that no diagram was drawn. That was stale against the source and earlier N-01 proof. The table now describes the existing structured-record diagram and names the source-drawing, CAD, alias, and qualified-review gaps that keep the row partial.
+
 The current defect is narrower: the SVG shortened text using a single 0.53-em average. That estimate treats narrow letters, wide letters, digits, and spaces alike. On the walk-38 fixture it cut the load quantity to `7....`, cut the way context to `Way 3 on...`, and allowed multiple wide labels and details to exceed the usable node text width. Existing SVG titles still retained the original text.
 
 ## Baseline evidence
