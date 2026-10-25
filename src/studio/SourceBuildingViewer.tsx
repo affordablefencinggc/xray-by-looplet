@@ -151,6 +151,7 @@ function createBuildingScene(
   };
   let scope: ReturnType<typeof createModelScope> | null = null;
   let navigation: ReturnType<typeof createFirstPersonNavigation> | null = null;
+  let syncKeyHint = () => {};
   let doors: ReturnType<typeof createWalkDoors> | null = null;
   let arm: ReturnType<typeof createFirstPersonArm> | null = null;
   let currentDoorState: WalkDoorState | null = null;
@@ -503,6 +504,7 @@ function createBuildingScene(
     interactionBusy: () => doors?.busy ?? false,
     onChange(mode) {
       controls.enabled = mode === "orbit";
+      syncKeyHint();
       if (mode === "orbit") {
         controls.target.copy(perspective.position).addScaledVector(perspective.getWorldDirection(new THREE.Vector3()), 5);
         controls.update();
@@ -512,6 +514,7 @@ function createBuildingScene(
   });
   // R-14: the canvas takes focus, and orbit, pan, zoom and fit work from the keyboard while the orbit controls own the view (not during fly or walk).
   const detachKeyboard = attachOrbitKeyboard({ canvas: renderer.domElement, camera: () => camera, controls: () => controls, fit: () => { navigation?.stop(); fit(); }, invalidate, onMove: () => { viewMoved = true; }, active: () => controls.enabled });
+  syncKeyHint = detachKeyboard.sync;
   return {
     interactDoor: () => doors?.interact(),
     navigate: (mode, start) => navigation!.start(mode, start),

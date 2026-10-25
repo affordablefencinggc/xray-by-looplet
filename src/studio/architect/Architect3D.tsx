@@ -176,6 +176,7 @@ export function Architect3D({
       disposed = false,
       initial = true;
     let navigation: ReturnType<typeof createFirstPersonNavigation> | null = null;
+    let syncKeyHint = () => {};
     let walkWorld: WalkCollisionWorld | null = null;
     let doors: ReturnType<typeof createWalkDoors> | null = null;
     let arm: ReturnType<typeof createFirstPersonArm> | null = null;
@@ -235,6 +236,7 @@ export function Architect3D({
         const scope = currentSceneScope;
         if (!scope || !sceneIsCurrent(scope)) return;
         controls.enabled = next === "orbit";
+        syncKeyHint();
         if (next === "orbit") {
           controls.target.copy(camera.position).addScaledVector(camera.getWorldDirection(new T.Vector3()), 3);
           controls.update();
@@ -507,6 +509,7 @@ export function Architect3D({
     };
     // R-14: the canvas takes focus, and orbit, pan, zoom and fit work from the keyboard while the orbit controls own the view (not during fly or walk).
     const detachKeyboard = attachOrbitKeyboard({ canvas: renderer.domElement, camera: () => camera, controls: () => controls, fit: () => { const scope = currentSceneScope; if (scope) fit(scope); }, invalidate, hintBottomPx: 100, active: () => controls.enabled });
+    syncKeyHint = detachKeyboard.sync;
     resize();
     return () => {
       disposed = true;

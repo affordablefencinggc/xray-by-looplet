@@ -88,6 +88,17 @@ test("the one-line key hint names every key the canvas answers to", () => {
   assert.match(keyboard, /pointer-events:none/);
 });
 
+test("the hint is hidden while fly or walk owns the keyboard, and the viewers re-check it when the mode changes", () => {
+  const keyboard = read("./orbitKeyboard.ts");
+  assert.match(keyboard, /const showHint = \(\) => \{ if \(hint\) hint\.element\.hidden = !active\(\); \}/, "focusing the canvas shows the hint only while the orbit keys are live");
+  assert.match(keyboard, /sync: \(\) => \{ if \(typeof document !== "undefined" && document\.activeElement === canvas\) showHint\(\); \}/);
+  for (const file of ["./SourceBuildingViewer.tsx", "./architect/Architect3D.tsx"]) {
+    const source = read(file);
+    assert.match(source, /controls\.enabled = (mode|next) === "orbit";\s+syncKeyHint\(\);/, file + " re-checks the hint right after the mode switch");
+    assert.match(source, /syncKeyHint = detachKeyboard\.sync;/, file);
+  }
+});
+
 test("the three canvases share one role, every Fit button brings the canvas into view, and the Design canvas has a far and a near zoom limit", () => {
   assert.match(read("./SourceBuildingViewer.tsx"), /renderer\.domElement\.setAttribute\("role", "application"\)/);
   assert.match(read("./architect/Architect3D.tsx"), /renderer\.domElement\.setAttribute\("role", "application"\)/);

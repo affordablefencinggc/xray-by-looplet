@@ -101,7 +101,7 @@ export function zoomCamera(camera: Camera, controls: OrbitLike, factor: number) 
 
 /**
  * Make a 3D canvas operable from the keyboard: it takes focus (Tab or a click), and arrow keys pan, Shift and arrows orbit, plus and minus zoom,
- * Home or 0 fits the model. The pointer controls stay as they were. `active` lets a viewer switch the keys off while walk or fly owns the keyboard.
+ * Home or 0 fits the model. The pointer controls stay as they were. `active` lets a viewer switch the keys off while walk or fly owns the keyboard; the hint is hidden then too, and the returned function's `sync()` re-checks it after a mode change.
  */
 export function attachOrbitKeyboard({ canvas, camera, controls, fit, invalidate, onMove, hintBottomPx, active = () => true }: {
   canvas: HTMLCanvasElement;
@@ -114,13 +114,13 @@ export function attachOrbitKeyboard({ canvas, camera, controls, fit, invalidate,
   /** How far above the bottom edge of the canvas the key hint sits, so it clears whatever the viewer draws along the bottom (default 56). */
   hintBottomPx?: number;
   active?: () => boolean;
-}): () => void {
+}): (() => void) & { sync: () => void } {
   const hadTabIndex = canvas.hasAttribute("tabindex"), previousTabIndex = canvas.getAttribute("tabindex");
   if (!hadTabIndex || canvas.tabIndex < 0) canvas.tabIndex = 0;
   canvas.setAttribute("aria-description", ORBIT_KEYBOARD_HINT);
   canvas.dataset.orbitKeyboard = "on";
   const hint = canvas.parentElement ? createKeyHint(canvas.parentElement, hintBottomPx) : null;
-  const showHint = () => { if (hint) hint.element.hidden = false; }, hideHint = () => { if (hint) hint.element.hidden = true; };
+  const showHint = () => { if (hint) hint.element.hidden = !active(); }, hideHint = () => { if (hint) hint.element.hidden = true; };
   canvas.addEventListener("focus", showHint);
   canvas.addEventListener("blur", hideHint);
   if (typeof document !== "undefined" && document.activeElement === canvas) showHint();
@@ -150,7 +150,7 @@ export function attachOrbitKeyboard({ canvas, camera, controls, fit, invalidate,
     invalidate();
   };
   canvas.addEventListener("keydown", onKeyDown);
-  return () => {
+  const detach = () => {
     canvas.removeEventListener("keydown", onKeyDown);
     canvas.removeEventListener("focus", showHint);
     canvas.removeEventListener("blur", hideHint);
@@ -159,4 +159,5 @@ export function attachOrbitKeyboard({ canvas, camera, controls, fit, invalidate,
     canvas.removeAttribute("aria-description");
     if (hadTabIndex && previousTabIndex !== null) canvas.setAttribute("tabindex", previousTabIndex); else canvas.removeAttribute("tabindex");
   };
+  return Object.assign(detach, { sync: () => { if (typeof document !== "undefined" && document.activeElement === canvas) showHint(); } });
 }
