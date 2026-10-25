@@ -4,6 +4,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { emptyPriceBookLibrary, parsePriceBookLibrary, priceBookLibrarySchema, parsePriceCsv, persistPriceBooks, previewPriceRows, priceImportSchema, pricedWorksheetTotals, readPriceBooks, resolvePricedLine } from "./priceBooks.ts";
 import { buildQuoteDraft, issueQuote, quoteDraftPdf } from "./quotePdf.ts";
+import { emptyTypedRateDraft, readTypedRateDraft, typedRateDraftKey, writeTypedRateDraft } from "./typedRateDraft.ts";
 import { addTypedPricedLine, buildTypedRateImport, isTypedRateSupplier, localDate, typedRateBookName, typedRateCsv, typedRateProblem, TYPED_RATE_SUPPLIER } from "./typedRate.ts";
 
 const ids = () => { let n = 0; return () => `00000000-0000-4000-8000-${String(++n).padStart(12, "0")}` as ReturnType<typeof crypto.randomUUID>; };
@@ -270,4 +271,34 @@ test("a sealed quote over lines taxed differently also labels each total and say
   assert.match(text, /Totals by currency and tax treatment\. These groups are not added together\./);
   assert.match(text, /Total AUD \(plus tax 10%\)\s+AUD 220\.00/);
   assert.match(text, /Total AUD \(tax basis not stated\)\s+AUD 200\.00/);
+});
+
+function draftStorage(initial: Record<string, string> = {}, failWrites = false) {
+  const map = new Map(Object.entries(initial));
+  return { map, getItem: (k: string) => map.get(k) ?? null, removeItem: (k: string) => void map.delete(k),
+    setItem: (k: string, v: string) => { if (failWrites) throw Object.assign(new Error("The quota has been exceeded."), { name: "QuotaExceededError" }); map.set(k, v); } };
+}
+test("the half-typed line is kept per project, restored, and never trusts what it reads", () => {
+  const storage = draftStorage();
+  const draft = { description: "Walls", quantity: "7", unit: "m", rate: "", taxBasis: "inclusive" as const, taxPercent: "10" };
+  writeTypedRateDraft(storage, "job-a", draft);
+  assert.deepEqual(readTypedRateDraft(storage, "job-a"), draft);
+  assert.deepEqual(readTypedRateDraft(storage, "job-b"), emptyTypedRateDraft, "another project's draft is not shown");
+  writeTypedRateDraft(storage, "job-a", emptyTypedRateDraft);
+  assert.equal(storage.getItem(typedRateDraftKey("job-a")), null, "an empty form leaves nothing stored");
+  // Hostile or foreign bytes give an empty form and never throw; the stored bytes are not touched by a read.
+  for (const raw of ["not json", "[1,2,3]", "null", "42", '"text"', "{", JSON.stringify({ description: 5, quantity: {}, unit: [], rate: null, taxBasis: "bribe", taxPercent: false }),
+    JSON.stringify({ description: "x".repeat(10000) }), "x".repeat(9000)]) {
+    const bad = draftStorage({ [typedRateDraftKey("job-a")]: raw });
+    const read = readTypedRateDraft(bad, "job-a");
+    assert.equal(read.taxBasis, "unspecified");
+    assert.ok(read.description.length <= 400 && read.quantity.length <= 400 && read.unit.length <= 400 && read.rate.length <= 400 && read.taxPercent.length <= 400);
+    assert.equal(bad.getItem(typedRateDraftKey("job-a")), raw, "a read never rewrites the stored bytes");
+  }
+  assert.deepEqual(readTypedRateDraft(draftStorage({ [typedRateDraftKey("job-a")]: "not json" }), "job-a", { description: "Seed" }).description, "Seed", "an unreadable draft falls back to the starting values");
+  // A full or missing store is not an error: the draft is simply not kept.
+  assert.doesNotThrow(() => writeTypedRateDraft(draftStorage({}, true), "job-a", draft));
+  const throwing = { getItem: () => { throw new Error("blocked"); }, setItem: () => { throw new Error("blocked"); }, removeItem: () => { throw new Error("blocked"); } };
+  assert.deepEqual(readTypedRateDraft(throwing, "job-a"), emptyTypedRateDraft);
+  assert.doesNotThrow(() => writeTypedRateDraft(throwing, "job-a", draft));
 });

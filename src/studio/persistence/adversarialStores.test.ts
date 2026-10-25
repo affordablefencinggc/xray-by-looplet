@@ -260,6 +260,8 @@ test("every persisted data store has an adversarial adapter: a new key family fa
     "xray:onboarding-dismissed",
     // How tall the sheet list and the plan are on Sheets & files: a display preference. Hostile bytes give the defaults (sheetsLayout.test.ts).
     "xray:sheets-layout",
+    // The half-typed line on the Priced worksheet: losing it costs retyping one line. Hostile bytes, a missing store and a full store give an empty form (typedRate.test.ts, "the half-typed line").
+    "xray:typed-rate-draft",
   ]);
   // Data stores NOT yet under this suite: the honest gap. Each leaves this list by getting an adapter.
   // scale-recovery and project-shelf left this list when adversarialScaleShelf.test.ts covered them; the list is empty and a store that cannot yet be covered goes here by name.

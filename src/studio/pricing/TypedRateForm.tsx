@@ -1,31 +1,9 @@
 import { useEffect, useId, useState } from "react";
 import { Plus } from "lucide-react";
 import { typedRateProblem, type TypedRateInput, type TypedTaxBasis } from "./typedRate.ts";
+import { readTypedRateDraft, writeTypedRateDraft, type TypedRateDraft } from "./typedRateDraft.ts";
 
 const UNITS = ["m", "m2", "m3", "each", "hour", "kg", "tonne", "lot"];
-const draftKey = (jobId: string) => `xray:typed-rate-draft:v1:${encodeURIComponent(jobId)}`;
-type Draft = { description: string; quantity: string; unit: string; rate: string; taxBasis: TypedTaxBasis; taxPercent: string };
-const emptyDraft: Draft = { description: "", quantity: "", unit: "", rate: "", taxBasis: "unspecified", taxPercent: "" };
-/** A half-typed line is kept with the project on this device, so a reload or a closed tab does not lose it. Storage can be missing or full; the form then simply starts empty. */
-function readDraft(jobId: string, initial?: Partial<Draft>): Draft {
-  try {
-    const raw = localStorage.getItem(draftKey(jobId));
-    if (raw) {
-      const saved = JSON.parse(raw) as Partial<Draft>;
-      const text = (v: unknown) => typeof v === "string" ? v.slice(0, 400) : "";
-      const basis = saved.taxBasis === "exclusive" || saved.taxBasis === "inclusive" ? saved.taxBasis : "unspecified";
-      return { description: text(saved.description), quantity: text(saved.quantity), unit: text(saved.unit), rate: text(saved.rate), taxBasis: basis, taxPercent: text(saved.taxPercent) };
-    }
-  } catch { /* an unreadable draft is ignored */ }
-  return { ...emptyDraft, ...initial };
-}
-function writeDraft(jobId: string, draft: Draft) {
-  try {
-    if (!draft.description && !draft.quantity && !draft.rate && !draft.unit && draft.taxBasis === "unspecified" && !draft.taxPercent) localStorage.removeItem(draftKey(jobId));
-    else localStorage.setItem(draftKey(jobId), JSON.stringify(draft));
-  } catch { /* storage unavailable: the draft is not kept */ }
-}
-
 /**
  * Walk 37 B1. A builder holding only a plan has no supplier sheet, so this takes what the line is, how much, the unit and their own rate.
  * The line is saved as a rate typed by the person (see typedRate.ts) and is marked that way on the worksheet and the quote.
@@ -36,10 +14,10 @@ export function TypedRateForm({ jobId, disabled, currency = "AUD", initial, onAd
   onAdd: (input: TypedRateInput) => Promise<boolean>;
 }) {
   const id = useId();
-  const [draft, setDraft] = useState<Draft>(() => readDraft(jobId, initial));
+  const [draft, setDraft] = useState<TypedRateDraft>(() => readTypedRateDraft(localStorage, jobId, initial));
   const { description, quantity, unit, rate, taxBasis, taxPercent } = draft;
   const [problem, setProblem] = useState(""), [working, setWorking] = useState(false);
-  const change = (patch: Partial<Draft>) => setDraft(current => { const next = { ...current, ...patch }; writeDraft(jobId, next); return next; });
+  const change = (patch: Partial<TypedRateDraft>) => setDraft(current => { const next = { ...current, ...patch }; writeTypedRateDraft(localStorage, jobId, next); return next; });
   // A refusal belongs to what was typed when it was shown; typing again clears it.
   useEffect(() => { setProblem(""); }, [description, quantity, unit, rate, taxBasis, taxPercent]);
   const input = (): TypedRateInput => ({ description, quantity, unit, rate, taxBasis, taxPercent, currency });
