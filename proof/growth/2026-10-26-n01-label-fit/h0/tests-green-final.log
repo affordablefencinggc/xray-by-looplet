@@ -1,20 +1,82 @@
-✔ single-line SVG contains sourced source, board, way, circuit and load nodes labelled by circuit id (5.5315ms)
-✔ single-line SVG escapes user text and marks missing ways and loads as unknown (1.295ms)
-✔ renaming a registry circuit updates locally owned schedules and typed mentions but preserves imported CSV mentions (1.2175ms)
-✔ single-line diagram refuses more than 300 unique circuit or board rows with a plain limit (2.2751ms)
-✔ stale imported mention names its CSV source after registry rename and recalculation (7.1829ms)
-✔ blank circuit rename is refused without changing the registry or linked records (0.1778ms)
-✔ duplicate circuit rename is refused without overwriting linked records or totals (1.4792ms)
-✔ ambiguous existing circuit id rename is refused without changing registry or linked records (0.6484ms)
-✔ diagram draws each circuit and load once, shows each board once, and names unlisted records (0.5265ms)
-✔ long diagram labels and details are clipped inside their node and retain the full SVG title (0.7508ms)
-✔ N-01 label shortening preserves labels that fit and keeps the id on a true overrun (0.5035ms)
-✔ a two-way label keeps its complete short circuit id (0.3136ms)
-ℹ tests 12
-ℹ suites 0
-ℹ pass 12
-ℹ fail 0
-ℹ cancelled 0
-ℹ skipped 0
-ℹ todo 0
-ℹ duration_ms 194.1808
+TAP version 13
+# Subtest: single-line SVG contains sourced source, board, way, circuit and load nodes labelled by circuit id
+ok 1 - single-line SVG contains sourced source, board, way, circuit and load nodes labelled by circuit id
+  ---
+  duration_ms: 4.0613
+  type: 'test'
+  ...
+# Subtest: single-line SVG escapes user text and marks missing ways and loads as unknown
+ok 2 - single-line SVG escapes user text and marks missing ways and loads as unknown
+  ---
+  duration_ms: 0.3218
+  type: 'test'
+  ...
+# Subtest: renaming a registry circuit updates locally owned schedules and typed mentions but preserves imported CSV mentions
+ok 3 - renaming a registry circuit updates locally owned schedules and typed mentions but preserves imported CSV mentions
+  ---
+  duration_ms: 2.0575
+  type: 'test'
+  ...
+# Subtest: single-line diagram refuses more than 300 unique circuit or board rows with a plain limit
+ok 4 - single-line diagram refuses more than 300 unique circuit or board rows with a plain limit
+  ---
+  duration_ms: 2.0236
+  type: 'test'
+  ...
+# Subtest: stale imported mention names its CSV source after registry rename and recalculation
+ok 5 - stale imported mention names its CSV source after registry rename and recalculation
+  ---
+  duration_ms: 6.8725
+  type: 'test'
+  ...
+# Subtest: blank circuit rename is refused without changing the registry or linked records
+ok 6 - blank circuit rename is refused without changing the registry or linked records
+  ---
+  duration_ms: 0.1661
+  type: 'test'
+  ...
+# Subtest: duplicate circuit rename is refused without overwriting linked records or totals
+ok 7 - duplicate circuit rename is refused without overwriting linked records or totals
+  ---
+  duration_ms: 0.5848
+  type: 'test'
+  ...
+# Subtest: ambiguous existing circuit id rename is refused without changing registry or linked records
+ok 8 - ambiguous existing circuit id rename is refused without changing registry or linked records
+  ---
+  duration_ms: 0.3301
+  type: 'test'
+  ...
+# Subtest: diagram draws each circuit and load once, shows each board once, and names unlisted records
+ok 9 - diagram draws each circuit and load once, shows each board once, and names unlisted records
+  ---
+  duration_ms: 0.4965
+  type: 'test'
+  ...
+# Subtest: long diagram labels and details are clipped inside their node and retain the full SVG title
+ok 10 - long diagram labels and details are clipped inside their node and retain the full SVG title
+  ---
+  duration_ms: 0.7652
+  type: 'test'
+  ...
+# Subtest: N-01 label shortening preserves labels that fit and keeps the id on a true overrun
+ok 11 - N-01 label shortening preserves labels that fit and keeps the id on a true overrun
+  ---
+  duration_ms: 0.4962
+  type: 'test'
+  ...
+# Subtest: a two-way label keeps its complete short circuit id
+ok 12 - a two-way label keeps its complete short circuit id
+  ---
+  duration_ms: 0.2471
+  type: 'test'
+  ...
+1..12
+# tests 12
+# suites 0
+# pass 12
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 188.4441
