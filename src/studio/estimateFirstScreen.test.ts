@@ -36,3 +36,19 @@ test("the Price books title and the Reload button share a line", () => {
   const css = read("./pricing/priceBooks.css");
   assert.match(css, /\.price-books > header > div:first-child \{ flex: 1 1 320px; min-width: 0; \}/);
 });
+
+test("the notice and the saved status sit under the priced lines on the worksheet tab (a failed save stays on top), and a summary strip heads the lines", () => {
+  const panel = read("./pricing/PriceBookPanel.tsx");
+  const tab = panel.indexOf('{tab === "worksheet" && <>');
+  const regionEnd = panel.indexOf("</section>", panel.indexOf('aria-label="Priced lines"', tab));
+  const below = panel.indexOf('data-testid="price-notice-below-lines"', tab);
+  assert.ok(below > regionEnd, "the notice follows the lines region");
+  assert.match(panel, /\{\(tab !== "worksheet" \|\| saveState\?\.kind === "failed"\) && statusNodes\}/, "above: only a failed save, or any status off the worksheet tab");
+  assert.match(panel, /\{tab !== "worksheet" && notice && <p className="price-notice" role="status">\{notice\}<\/p>\}/);
+  const summary = panel.indexOf('data-testid="price-lines-summary"', tab);
+  const firstLine = panel.indexOf("value?.worksheet.map(line", tab);
+  assert.ok(summary > tab && summary < firstLine, "the summary comes before the first line");
+  const strip = panel.slice(summary, panel.indexOf("</p>}", summary));
+  assert.match(strip, /pricedWorksheetTotals\(value\)/);
+  assert.match(strip, /Go to sections/);
+});
