@@ -1,0 +1,86 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { LAST_PANE_KEY, RESTORABLE_PANES, isRestorablePane, readLastPane, writeLastPane } from "./lastPane.ts";
+import { NEXT_STEPS, NEXT_STEPS_HIDDEN_KEY, readNextStepsHidden, writeNextStepsHidden } from "./nextSteps.ts";
+import { DEFAULT_PROJECT_NAME, projectNameLabel, saveStateOf } from "./projectIdentity.ts";
+import { GETTING_STARTED_STEPS } from "./gettingStartedSteps.ts";
+
+const read = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8");
+const fakeStorage = (initial: Record<string, string> = {}) => { const map = new Map(Object.entries(initial)); return { map, getItem: (k: string) => map.get(k) ?? null, setItem: (k: string, v: string) => { map.set(k, v); }, removeItem: (k: string) => { map.delete(k); } }; };
+
+test("the last screen is remembered per project and only a real screen is accepted back", () => {
+  const storage = fakeStorage();
+  assert.equal(readLastPane(storage, "job-a"), null);
+  assert.equal(writeLastPane(storage, "job-a", "cost"), true);
+  assert.equal(readLastPane(storage, "job-a"), "cost");
+  assert.equal(readLastPane(storage, "job-b"), null, "another project does not inherit it");
+  assert.equal(writeLastPane(storage, "job-a", "not-a-screen"), false);
+  storage.map.set(LAST_PANE_KEY + "job-a", "{damaged");
+  assert.equal(readLastPane(storage, "job-a"), null, "a damaged value is ignored");
+  for (const pane of RESTORABLE_PANES) assert.ok(isRestorablePane(pane), pane);
+  assert.equal(readLastPane(undefined, "job-a"), null);
+  const broken = { getItem: () => { throw Error("blocked"); }, setItem: () => { throw Error("full"); } };
+  assert.equal(readLastPane(broken, "job-a"), null, "unreadable storage never throws");
+  assert.equal(writeLastPane(broken, "job-a", "cost"), false, "unwritable storage never throws");
+});
+
+test("every remembered screen name is a real screen of the store", () => {
+  const store = read("./store.ts");
+  const union = /export type Pane =([^;]*);/.exec(store)?.[1] ?? "";
+  const names = [...union.matchAll(/"([a-z]+)"/g)].map((m) => m[1]).sort();
+  assert.deepEqual([...RESTORABLE_PANES].sort(), names, "the list the app restores from is the store's own list of screens");
+});
+
+test("the Studio restores the last screen once after loading, and remembers every change after that", () => {
+  const studio = read("./Studio.tsx");
+  assert.match(studio, /readLastPane\(window\.localStorage, s\.job\.id\)/);
+  assert.match(studio, /if \(last && last !== useStudio\.getState\(\)\.pane\) s\.setPane\(last\);/);
+  assert.match(studio, /writeLastPane\(window\.localStorage, s\.job\.id, s\.pane\);/);
+  assert.match(studio, /if \(s\.hydrationStatus !== "ready"\) return;/, "nothing is restored or written before the project has loaded");
+});
+
+test("after the drawing is in, three next steps are offered, each one a real screen, and they can be hidden", () => {
+  assert.deepEqual(NEXT_STEPS.map((s) => s.action), ["See it in 3D", "Measure it", "Price it"]);
+  assert.deepEqual(NEXT_STEPS.map((s) => s.pane), ["model", "measure", "cost"]);
+  for (const step of NEXT_STEPS) assert.ok(isRestorablePane(step.pane) && step.detail.endsWith("."), step.id);
+  const storage = fakeStorage();
+  assert.equal(readNextStepsHidden(storage), false);
+  assert.equal(writeNextStepsHidden(storage, true), true);
+  assert.equal(readNextStepsHidden(storage), true);
+  storage.map.set(NEXT_STEPS_HIDDEN_KEY, "yes");
+  assert.equal(readNextStepsHidden(storage), false, "only the exact value hides it");
+  assert.equal(writeNextStepsHidden(storage, false), true);
+  assert.equal(storage.map.has(NEXT_STEPS_HIDDEN_KEY), false);
+  assert.match(read("./Studio.tsx"), /<NextSteps onGo=\{s\.setPane\} \/>\s+<ResizablePlan>/, "the card sits above the plan on the Drawings screen once a drawing is open");
+});
+
+test("the first-screen guide names 3D as a step", () => {
+  assert.deepEqual(GETTING_STARTED_STEPS.map((s) => s.id), ["open", "see", "scale", "measure", "price", "check"]);
+  assert.equal(GETTING_STARTED_STEPS.find((s) => s.id === "see")?.pane, "model");
+});
+
+test("a project not yet named shows as untitled, a named one shows its name", () => {
+  assert.deepEqual(projectNameLabel(DEFAULT_PROJECT_NAME), { text: "Untitled project", untitled: true });
+  assert.deepEqual(projectNameLabel("  "), { text: "Untitled project", untitled: true });
+  assert.deepEqual(projectNameLabel(" Smith job "), { text: "Smith job", untitled: false });
+});
+
+test("the save state is said in words for every case", () => {
+  assert.equal(saveStateOf({ hydrated: false, error: false, savedRevision: null, revision: 3 }).state, "restoring");
+  assert.deepEqual(saveStateOf({ hydrated: true, error: false, savedRevision: 3, revision: 3 }).label, "Saved on this device");
+  assert.equal(saveStateOf({ hydrated: true, error: false, savedRevision: 2, revision: 3 }).state, "unsaved");
+  assert.equal(saveStateOf({ hydrated: true, error: true, savedRevision: 3, revision: 3 }).label, "Not saved: needs attention");
+  assert.match(saveStateOf({ hydrated: true, error: false, savedRevision: 3, revision: 3 }).title, /Project record saved on this device/);
+});
+
+test("the header shows the editable project name and the save chip, and the name opens the editor already open", () => {
+  const studio = read("./Studio.tsx");
+  assert.match(studio, /className="project-name"/);
+  assert.match(studio, /title="Rename this project"/);
+  assert.match(studio, /onClick=\{\(\) => \{ setRenameOnOpen\(true\); setProjectMenuOpen\(true\); \}\}/);
+  assert.match(studio, /className="save-chip" role="status" data-save-state=\{save\.state\}/);
+  assert.match(studio, /<ProjectDetails autoRename=\{renameOnOpen\} \/>/);
+  assert.match(studio, /Open project overview<\/button>/, "the project overview is still one click away, now from the Project dialog");
+  assert.match(read("./ProjectDetails.tsx"), /if \(autoRename && hydrated && !persistenceError\) begin\(\);/);
+});
