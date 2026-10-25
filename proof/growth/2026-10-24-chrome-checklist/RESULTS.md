@@ -1040,3 +1040,59 @@ What I could not verify:
 - Jev review is pending; no approval is claimed.
 
 Captures (opened): screens/n01-refused-rename-message-hidden-desktop.png, n01-refused-rename-message-hidden-tablet.png, n01-long-id-and-scroll-note-tablet.png, n01-three-phase-load-column-tablet.png, n01-renamed-onto-schedule-only-X-9-tablet.png. The other captures from these runs are not committed.
+
+## Re-walk 33: Codex t2 N-01 round 3, register edges (code at 53f10c61 on feature/electrical-n01-register-edges, fetched read-only from xray-engine-codex-t2 and served from my own clone on port 8121, stopped afterwards; headless Playwright only; evidence only)
+
+Desktop 1280x800 and tablet 834x1112, a fresh headless Chromium context per scenario, real clicks, typing one key at a time, pastes, an upload and reloads. Read first: proof/growth/2026-10-26-n01-register-edges/steps/N-01.md at 53f10c61 and the change to electricalCircuitRename.ts. 53f10c61 is the H1 commit; the branch tip 477bf232 adds only pinned evidence, and the source is identical at both.
+
+My data, as in re-walks 27 and 32, plus three ids that each live in only one kind of record:
+- Boards MB-1, SB-2 and DB-9.
+- Listed circuits KIT-1, LGT-2, PMP-3 and SPR-4.
+- Loads and ways by CSV, including the schedule-only X-9.
+- A typed second way for LGT-2.
+- DWG-1 with a typed mention of KIT-1, and a typed mention of MEN-8 (found nowhere else).
+- dwg-mentions.csv with KIT-1 and IMP-9 (found nowhere else).
+- Containment route R-01 "KIT-1, KIT-10" with a 12 m segment (KIT-10 found nowhere else).
+
+The harness is walk-33/n01-round3.mjs, which takes the base URL and the scenarios as arguments. R5, the adoption case, runs alone with "node n01-round3.mjs <url> <out> 5". Results:
+- walk-33/n01-round3-run1-R1-R5.json
+- walk-33/n01-round3-run2-R2-second-click.json
+- walk-33/n01-round3-run3-R6-saved-case-duplicate.json
+
+| Check | Desktop | Tablet | Measured |
+|---|---|---|---|
+| 1. Rename LGT-2 onto any existing id, refused beside the field | PASS | PASS | Refused, by typing and then leaving the box: listed PMP-3, schedule-only X-9, x-9 (other case of the schedule-only id), pmp-3 (other case of the listed id), typed-mention-only MEN-8, containment-only KIT-10, empty, and spaces only. The message is a role=alert paragraph 6 px under the field, the field is marked aria-invalid and points to it, and a hit test at the message's centre finds the message itself: seen without scrolling, at both sizes (screens/r3-refusal-beside-field-tablet.png). Example wording: "Circuit id X-9 already appears in another record (circuit ids are compared without case). Remove or rename one of the rows before saving." |
+| 1b. Id found only in a CSV-imported mention (IMP-9) | note | note | Accepted, by design (imported mentions are left out of the guard, so an external id can be adopted). Renaming back to LGT-2 worked. |
+| 2. A refused rename leaves everything unchanged; retyping the old id works | PASS | PASS | After each of the 8 refusals, the registry, the 4 load rows, the 5 way rows, the 4 mentions and the route text equal the starting state, and the box shows LGT-2 again. Retyping LGT-2 afterwards gives no message and no change. After all of them, Calculate gives the same totals (11.5 and 11.5) and the same 5 diagram notes as before. |
+| 3. Case-only duplicates | PASS | PASS | pmp-3 is refused while PMP-3 is listed, and x-9 while X-9 is in the schedule. In a worksheet saved with rows pmp-3 and PMP-3 (made by editing the saved JSON), renaming PMP-3 is refused beside the field: "Circuit id PMP-3 appears more than once in the circuit list (ids ignore case), so it cannot be renamed without ambiguity. Remove or rename one of the rows first." It now says what to do. Not possible: changing the case of a circuit's own id (LGT-2 to lgt-2). It silently goes back to LGT-2 with no message. |
+| 4. Long ids and descriptions stay inside each SVG node | PASS, with a note | PASS, with a note | Tested with KIT-1 renamed to KITCHEN-RANGE-OVEN-CIRCUIT-LONG-ID-01 with an 84-character description, and SUB-MAIN-FEED-TO-WORKSHOP-OUTBUILDING-07 with long text. All 56 text lines in the diagram carry a clip path whose rectangle lies inside the node, so nothing is drawn outside a box. Page overflow is 0. But the clip now cuts the end of the label, including the "..." that marked the cut: "Source - KITCHEN-RANGE-OV", "Way 1 on MB-1 - KITCHEN-", "Way not assigned - SUB-M". The ordinary two-way label "Ways MB-1 2, MB-1 3 - LGT-2" now reads "Ways MB-1 2, MB-1 3 - LGT", which looks like a circuit called LGT (screens/r3-long-labels-clipped-tablet.png). Five labels are affected, by 2 to 12 px. The full ids are still in each node's hover title. |
+| 5. The voltage-drop error matches the visible label | FAIL | FAIL | With the default Run 1 left blank and Run 2 (legend "Run 2") given only a circuit, Calculate says "Run 1 nominal voltage: enter the value." Blank runs are dropped before the runs are numbered, so the number counts filled runs, not the boxes on screen. The wording changed ("Run" instead of "Voltage drop run") but not the number. |
+| 6. Calculate with a refused rename pending | PARTIAL | PARTIAL | With PMP-3 typed into LGT-2's box, clicking Calculate first leaves the box: the refusal appears beside the field and is seen, the box goes back to LGT-2, and nothing is calculated. Clicking Calculate again while the refusal is still shown does nothing: no result, no message near the button, and the page does not move back to the message (both are out of view from the button). Calculate works again only after the field is focused and left (screens/r3-second-calculate-click-no-result-desktop.png). Pressing Enter in the box with PMP-3 typed: refused beside the field, the rename is not made, and the earlier result stays as it was. |
+| Known defect (confirming, not hunted): a new blank row cannot take an id from the load schedule | confirmed | confirmed | The diagram notice says "1 schedule circuit is not in the circuit list: X-9. ..." But Add listed circuit followed by typing X-9 is refused ("Circuit id X-9 already appears in another record ... Remove or rename one of the rows before saving."), and the new row is left empty (screens/r3-new-row-cannot-adopt-X-9-desktop.png). The same happens to a row that already has records: in the saved case-duplicate worksheet, renaming the pmp-3 row back to LGT-2 (the id its own load and ways carry) is refused as "already appears in another record". |
+| Regression from re-walk 32 | PASS | PASS | LGT-2's load drawn once; totals 11.5 and 11.5 "Totals match"; X-9 and DB-9 named in words. |
+| Browser errors | none | none | No page or console errors and no dialogs. |
+
+Codex Self-walk claims I could not reproduce:
+1. "The Run 2 error matches the visible field label": not when Run 1 is blank (row 5). I did not try a filled Run 1.
+2. "Long diagram text stays inside each SVG node": true, but it does so by clipping, which also cuts off the "..." and, on an ordinary label, the end of the circuit id (row 4).
+
+Reproduced:
+- duplicate refusals visible beside the edited field, including the saved-JSON duplicate;
+- no horizontal page overflow at either size.
+
+Still wrong or open:
+1. The adoption dead end (known, with Codex).
+2. Run numbering in the voltage-drop errors.
+3. Clipped labels lose their "..." and the end of short ids.
+4. A second Calculate click while a refusal is showing is a silent no-op.
+5. A circuit's own id cannot be re-cased, and nothing says so.
+
+What I could not verify:
+- The adoption flow on a fixed branch (none yet).
+- A duplicate made by a real old build: mine was made by editing the saved JSON.
+- The Export diagram SVG.
+- A screen reader announcing the alert.
+- Other widths and qualified electrical review.
+- Jev review is pending; no approval is claimed.
+
+Captures (opened): screens/r3-refusal-beside-field-tablet.png, r3-long-labels-clipped-tablet.png, r3-second-calculate-click-no-result-desktop.png, r3-new-row-cannot-adopt-X-9-desktop.png. The other captures from these runs are not committed.
