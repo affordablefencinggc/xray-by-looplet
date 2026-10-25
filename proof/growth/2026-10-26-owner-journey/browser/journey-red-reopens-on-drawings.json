@@ -1,0 +1,222 @@
+{
+  "schema": "xray.owner-journey/v1",
+  "baseUrl": "http://127.0.0.1:8081/",
+  "mode": "red",
+  "startedAt": "2026-10-25T18:35:52.526Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "Synthetic-Printed-Scale-Plan.pdf": {
+      "path": "proof/growth/2026-10-25-plan-trace-always-ask/fixture/Synthetic-Printed-Scale-Plan.pdf",
+      "sha256": "c895f828cb4d0c6391a61c57084ac7d06223dee3a6362f34f19782e6081c5198"
+    }
+  },
+  "source": {
+    "commit": "b6730d4753cb3e784c0fe1dda1cc875b018d9429",
+    "subject": "Merge feature/takeoff-followups: printed scale read from the sheet, damaged record said, grapheme counter, visible Record-off reason, followable advice, Design near zoom limit, blank 3D export refused; R-01, R-02, R-14, R-08, R-07, U-05, Q-12 re-proved",
+    "changes": "M src/studio/ProjectDetails.tsx\n M src/studio/Studio.tsx\n M src/studio/workflowNavigation.css\n?? src/studio/NextStepsCard.tsx\n?? src/studio/lastPane.ts\n?? src/studio/nextSteps.ts\n?? src/studio/projectIdentity.ts"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "model": "owner journey: plan open, header, reopen",
+          "steps": [
+            {
+              "id": "an-unnamed-project-reads-untitled-not-new-project",
+              "pass": true,
+              "text": "name button: Untitled project"
+            },
+            {
+              "id": "the-name-is-marked-as-editable",
+              "pass": true,
+              "text": "title \"Rename this project\"; has an icon 1"
+            },
+            {
+              "id": "the-header-says-saved-in-words",
+              "pass": true,
+              "text": "chip (111x14, on screen true): Saved on this device; state saved"
+            },
+            {
+              "id": "clicking-the-name-opens-the-editor-already-open",
+              "pass": true,
+              "text": "editor field count 1"
+            },
+            {
+              "id": "the-name-is-selected-so-typing-replaces-it",
+              "pass": true,
+              "text": "selection 0 to 11 of 11 characters"
+            },
+            {
+              "id": "the-header-shows-the-new-name-and-still-says-saved",
+              "pass": true,
+              "text": "name \"Smith job\"; chip \"Saved on this device\""
+            },
+            {
+              "id": "a-card-says-what-to-do-next-once-the-plan-is-open",
+              "pass": true,
+              "text": "card (996x100, on the first screen true): Your drawing is in. What next?HideSee it in 3DA model of your walls and openings.Measure itSet the scale, then measure runs and areas.Price itPut a price on wha"
+            },
+            {
+              "id": "it-sits-above-the-plan-and-leaves-room-for-it",
+              "pass": true,
+              "text": "card bottom 345; plan top 367; card height 100"
+            },
+            {
+              "id": "it-offers-three-buttons",
+              "pass": true,
+              "text": "buttons: Hide | See it in 3D | Measure it | Price it"
+            },
+            {
+              "id": "see-it-in-3d-goes-to-visualise",
+              "pass": true,
+              "text": "tab: Visualise"
+            },
+            {
+              "id": "measure-it-goes-to-takeoff",
+              "pass": true,
+              "text": "tab: Takeoff"
+            },
+            {
+              "id": "price-it-goes-to-estimate",
+              "pass": true,
+              "text": "tab: Estimate"
+            },
+            {
+              "id": "after-a-reload-the-app-is-where-the-person-was",
+              "pass": false,
+              "text": "tab: Drawings"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "First screen: the project reads Untitled project with a pencil, and the header says Saved on this device",
+      "file": "runs-red-reopens-on-drawings/desktop-1280x800/01-header-untitled-and-saved.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 74513,
+      "sha256": "821491a98118c17134b28e9913edb610e2df6b64240cc9408ce3a54456bac63d"
+    },
+    {
+      "kind": "Clicking the project name opens the Project dialog with the name editor already open",
+      "file": "runs-red-reopens-on-drawings/desktop-1280x800/02-name-editor-open-from-the-header.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 71342,
+      "sha256": "bfc167b5ac0486e693fec83bc3994f7aa7f29ff6721e71c62f48eb9761d8eab1"
+    },
+    {
+      "kind": "The plan is open: a card says Your drawing is in, What next, with See it in 3D, Measure it and Price it",
+      "file": "runs-red-reopens-on-drawings/desktop-1280x800/03-what-next-card-after-the-plan-opens.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 61014,
+      "sha256": "e76a85dc4f51430af0ff437c906516c9cc24f3a91cda5ff8989a050de5f25192"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "model": "owner journey: plan open, header, reopen",
+      "steps": [
+        {
+          "id": "an-unnamed-project-reads-untitled-not-new-project",
+          "pass": true,
+          "text": "name button: Untitled project"
+        },
+        {
+          "id": "the-name-is-marked-as-editable",
+          "pass": true,
+          "text": "title \"Rename this project\"; has an icon 1"
+        },
+        {
+          "id": "the-header-says-saved-in-words",
+          "pass": true,
+          "text": "chip (111x14, on screen true): Saved on this device; state saved"
+        },
+        {
+          "id": "clicking-the-name-opens-the-editor-already-open",
+          "pass": true,
+          "text": "editor field count 1"
+        },
+        {
+          "id": "the-name-is-selected-so-typing-replaces-it",
+          "pass": true,
+          "text": "selection 0 to 11 of 11 characters"
+        },
+        {
+          "id": "the-header-shows-the-new-name-and-still-says-saved",
+          "pass": true,
+          "text": "name \"Smith job\"; chip \"Saved on this device\""
+        },
+        {
+          "id": "a-card-says-what-to-do-next-once-the-plan-is-open",
+          "pass": true,
+          "text": "card (996x100, on the first screen true): Your drawing is in. What next?HideSee it in 3DA model of your walls and openings.Measure itSet the scale, then measure runs and areas.Price itPut a price on wha"
+        },
+        {
+          "id": "it-sits-above-the-plan-and-leaves-room-for-it",
+          "pass": true,
+          "text": "card bottom 345; plan top 367; card height 100"
+        },
+        {
+          "id": "it-offers-three-buttons",
+          "pass": true,
+          "text": "buttons: Hide | See it in 3D | Measure it | Price it"
+        },
+        {
+          "id": "see-it-in-3d-goes-to-visualise",
+          "pass": true,
+          "text": "tab: Visualise"
+        },
+        {
+          "id": "measure-it-goes-to-takeoff",
+          "pass": true,
+          "text": "tab: Takeoff"
+        },
+        {
+          "id": "price-it-goes-to-estimate",
+          "pass": true,
+          "text": "tab: Estimate"
+        },
+        {
+          "id": "after-a-reload-the-app-is-where-the-person-was",
+          "pass": false,
+          "text": "tab: Drawings"
+        }
+      ]
+    }
+  ],
+  "failure": "desktop-1280x800: after-a-reload-the-app-is-where-the-person-was: tab: Drawings",
+  "finishedAt": "2026-10-25T18:36:14.380Z"
+}

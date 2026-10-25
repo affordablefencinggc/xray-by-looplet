@@ -28,5 +28,5 @@ test("a preset touches no project data: the module has no store or project impor
   assert.ok(!/useStudio|architectKey|priceBooks|readBrowser/.test(module), "no project data access in the preset module");
   assert.match(module, /^import type \{ Pane \} from "\.\/store";/m, "the only import is a type");
   const studio = readFileSync(new URL("./Studio.tsx", import.meta.url), "utf8");
-  assert.match(studio, /else if \(!pane\) \{ const preset = loadRolePreset\(\); if \(preset !== "everyone"\) s\.setPane\(landingPane\(preset\)\); \}/);
+  assert.match(studio, /else \{ const preset = loadRolePreset\(\); if \(preset !== "everyone"\) s\.setPane\(landingPane\(preset\)\); \}/, "the preset decides where the app opens when no link and no remembered screen applies");
 });

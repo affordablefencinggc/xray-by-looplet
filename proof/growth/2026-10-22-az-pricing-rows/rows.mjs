@@ -636,27 +636,50 @@ export const rows = {
     ],
   },
   "U-13": {
-    title: "Onboarding and sample isolation", state: "partial", pkg: PKG("u13-onboarding-sample-isolation"), harness: "u13-onboarding-sample-isolation",
-    acceptance: "Sample work cannot be mistaken for the user's source project.",
-    priorState: "partial",
-    reading: "I read it as two things a person can check by looking: a new project says plainly that it is empty and that nothing on screen is an example of their job, and no screen of an empty project shows a bundled sample building or measurement as if it were theirs. The register already held the source-binding and project-switch proofs; what it said was missing was onboarding itself, so this adds the first-run guidance and re-proves the isolation across every main screen rather than one.",
-    summary: "The register said onboarding had no dedicated flow. A project with no drawing now opens on Drawings with a Getting started card under the Open a drawing block: 'This project starts empty. Nothing you see is an example: every quantity and price comes from your drawing and your supplier sheets.', then the five steps in order (Open a drawing, Set the scale, Measure, Price it, Check and export) with a Go there button for each later step and a line that supplier price sheets can be imported in Estimate without a drawing. The card is only there while no drawing is open. In the browser at both viewports I proved: the card and its five steps are shown on a new project; none of the six main screens of an empty project names a bundled catalogue building (Crown Wharf, Caroline, Ruffles) or shows an example building; Takeoff summary and evidence exports are disabled and Checks says 'Import or select a source document.'; Set the scale goes to Takeoff > Measure, Price it and the Estimate link go to Estimate > Costs & pricing; with a synthetic drawing open the card is gone; and Project > New > Save and start new project brings the card back with the previous drawing not shown. I also made the Drawings screen start at the top and scroll so the heading is never cut off when the card is present. The Q-02 smoke gate was run after the UI change: 90 screens, 0 problems. Later, the card gained a Hide this card control: hiding it replaces it with a one-line note ('The getting started card is hidden on this browser. Show getting started again') and the choice is remembered on this browser, not per project; only the exact stored value 1 hides it, so a damaged value shows the card, a browser that cannot save the choice says the card is hidden for this visit only, and Show getting started again brings it back and forgets the choice. Proved at both viewports with real clicks (proof/growth/2026-10-22-u13-onboarding-dismiss): first visit shows the card; hide, then the note, then a reload keeps it hidden; show again, then a reload shows it; a damaged value shows it; a blocked write says this visit only.",
-    changed: [
-      "`src/studio/onboardingDismiss.ts` (new) and `GettingStarted.tsx`: Hide this card, the remembered choice, the one-line note and Show getting started again; `onboardingDismiss.test.ts` (new) pins the exact-value rule and the failing-storage cases.",
-      "`src/studio/GettingStarted.tsx`, `gettingStartedSteps.ts`, `gettingStarted.css` (new): the card, its step list and its layout.",
-      "`src/studio/Studio.tsx`: shows the card in the no-drawing branch of the Drawings pane.",
-      "`src/studio/gettingStarted.test.ts` (new): the step order, that each later step points at a real pane, the empty-project statement, and that the card sits only in the no-drawing branch.",
-    ],
-    code: ["src/studio/onboardingDismiss.ts", "src/studio/onboardingDismiss.test.ts", "src/studio/GettingStarted.tsx", "src/studio/gettingStartedSteps.ts", "src/studio/gettingStarted.css", "src/studio/gettingStarted.test.ts", "src/studio/Studio.tsx"],
-    suites: [{ name: "getting started", log: "tests/getting-started-suite.log", note: "gettingStarted.test.ts and onboardingDismiss.test.ts" }],
-    red: ["With the card removed from Studio.tsx the harness fails at its first check, waiting for the Getting started card (tests/red-without-the-card.json); the line was then restored.", "With the hidden choice never read back, by an edit script, onboardingDismiss.test.ts and the dismiss harness fail (proof/growth/2026-10-22-u13-onboarding-dismiss/tests/red-choice-not-remembered.log); the file was then restored."],
-    browser: ["At 1280x800 and 834x1112 with real clicks. Click paths: Drawings > Getting started (Go there on Set the scale, then Price it, then the Estimate link); Drawings > Open drawing (a synthetic SVG) > card gone; Project > New > Save and start new project > Drawings > card back. Captures of the new-project card, the steps, the Estimate landing, the drawing-open state and the new-project state were inspected."],
-    limits: [
-      "Partial: onboarding is a card with five steps, not a guided tour, and it shows on a first visit and on any project with no drawing until it is hidden. Hiding is per browser profile, not per person (there are no accounts): anyone using the browser shares it, and a different browser or a cleared profile shows the card again.",
-      "The isolation proof covers the six main screens of an empty project and the Project > New route. Other ways to switch project (open from the library, restore a backup) and a second-tab race keep their own earlier proofs and were not re-walked here.",
-      "The check that no screen shows a sample building looks for the three bundled catalogue titles by name; a new sample added under another name would need its title added to the harness.",
-      "Verified in the live development browser at desktop 1280x800 and tablet 834x1112 only: no production-built or native acceptance is claimed, and Jev review is pending.",
-    ],
+      "title": "Onboarding and sample isolation",
+      "state": "partial",
+      "pkg": "proof/growth/2026-10-22-u13-onboarding-sample-isolation",
+      "harness": "u13-onboarding-sample-isolation",
+      "acceptance": "Sample work cannot be mistaken for the user's source project.",
+      "priorState": "partial",
+      "reading": "I read it as two things a person can check by looking: a new project says plainly that it is empty and that nothing on screen is an example of their job, and no screen of an empty project shows a bundled sample building or measurement as if it were theirs. The register already held the source-binding and project-switch proofs; what it said was missing was onboarding itself, so this adds the first-run guidance and re-proves the isolation across every main screen rather than one.",
+      "summary": "The register said onboarding had no dedicated flow. A project with no drawing now opens on Drawings with a Getting started card under the Open a drawing block: 'This project starts empty. Nothing you see is an example: every quantity and price comes from your drawing and your supplier sheets.', then the six steps in order (Open a drawing, See it in 3D, Set the scale, Measure, Price it, Check and export) with a Go there button for each later step and a line that supplier price sheets can be imported in Estimate without a drawing. The card is only there while no drawing is open. In the browser at both viewports I proved: the card and its six steps are shown on a new project; none of the six main screens of an empty project names a bundled catalogue building (Crown Wharf, Caroline, Ruffles) or shows an example building; Takeoff summary and evidence exports are disabled and Checks says 'Import or select a source document.'; Set the scale goes to Takeoff > Measure, Price it and the Estimate link go to Estimate > Costs & pricing; with a synthetic drawing open the card is gone; and Project > New > Save and start new project brings the card back with the previous drawing not shown. I also made the Drawings screen start at the top and scroll so the heading is never cut off when the card is present. The Q-02 smoke gate was run after the UI change: 90 screens, 0 problems. Later, the card gained a Hide this card control: hiding it replaces it with a one-line note ('The getting started card is hidden on this browser. Show getting started again') and the choice is remembered on this browser, not per project; only the exact stored value 1 hides it, so a damaged value shows the card, a browser that cannot save the choice says the card is hidden for this visit only, and Show getting started again brings it back and forgets the choice. Proved at both viewports with real clicks (proof/growth/2026-10-22-u13-onboarding-dismiss): first visit shows the card; hide, then the note, then a reload keeps it hidden; show again, then a reload shows it; a damaged value shows it; a blocked write says this visit only.",
+      "changed": [
+          "`src/studio/onboardingDismiss.ts` (new) and `GettingStarted.tsx`: Hide this card, the remembered choice, the one-line note and Show getting started again; `onboardingDismiss.test.ts` (new) pins the exact-value rule and the failing-storage cases.",
+          "`src/studio/GettingStarted.tsx`, `gettingStartedSteps.ts`, `gettingStarted.css` (new): the card, its step list and its layout.",
+          "`src/studio/Studio.tsx`: shows the card in the no-drawing branch of the Drawings pane.",
+          "`src/studio/gettingStarted.test.ts` (new): the step order, that each later step points at a real pane, the empty-project statement, and that the card sits only in the no-drawing branch.",
+          "`src/studio/gettingStartedSteps.ts`: the guide gains a \"See it in 3D\" step (Visualise), after the checker's Walk 37 found that it never mentioned 3D; the card has six steps. The new card shown once a drawing is open (\"Your drawing is in. What next?\") is covered by `proof/growth/2026-10-26-owner-journey/`."
+      ],
+      "code": [
+          "src/studio/onboardingDismiss.ts",
+          "src/studio/onboardingDismiss.test.ts",
+          "src/studio/GettingStarted.tsx",
+          "src/studio/gettingStartedSteps.ts",
+          "src/studio/gettingStarted.css",
+          "src/studio/gettingStarted.test.ts",
+          "src/studio/Studio.tsx"
+      ],
+      "suites": [
+          {
+              "name": "getting started",
+              "log": "tests/getting-started-suite.log",
+              "note": "gettingStarted.test.ts and onboardingDismiss.test.ts"
+          }
+      ],
+      "red": [
+          "With the card removed from Studio.tsx the harness fails at its first check, waiting for the Getting started card (tests/red-without-the-card.json); the line was then restored.",
+          "With the hidden choice never read back, by an edit script, onboardingDismiss.test.ts and the dismiss harness fail (proof/growth/2026-10-22-u13-onboarding-dismiss/tests/red-choice-not-remembered.log); the file was then restored."
+      ],
+      "browser": [
+          "At 1280x800 and 834x1112 with real clicks. Click paths: Drawings > Getting started (Go there on Set the scale, then Price it, then the Estimate link); Drawings > Open drawing (a synthetic SVG) > card gone; Project > New > Save and start new project > Drawings > card back. Captures of the new-project card, the steps, the Estimate landing, the drawing-open state and the new-project state were inspected."
+      ],
+      "limits": [
+          "Partial: onboarding is a card with six steps, not a guided tour, and it shows on a first visit and on any project with no drawing until it is hidden. Hiding is per browser profile, not per person (there are no accounts): anyone using the browser shares it, and a different browser or a cleared profile shows the card again.",
+          "The isolation proof covers the six main screens of an empty project and the Project > New route. Other ways to switch project (open from the library, restore a backup) and a second-tab race keep their own earlier proofs and were not re-walked here.",
+          "The check that no screen shows a sample building looks for the three bundled catalogue titles by name; a new sample added under another name would need its title added to the harness.",
+          "Verified in the live development browser at desktop 1280x800 and tablet 834x1112 only: no production-built or native acceptance is claimed, and Jev review is pending."
+      ]
   },
   "U-05": {
     title: "Accessible focus, contrast and labels", state: "partial", pkg: PKG("u05-focus-contrast-labels"), harness: "u05-focus-contrast-labels",
@@ -813,27 +836,46 @@ export const rows = {
     ],
   },
   "U-01": {
-    title: "Role-specific workspace presets", state: "partial", pkg: PKG("u01-role-presets"), harness: "u01-role-presets",
-    acceptance: "Architect and estimator get useful tools without separate data copies.",
-    priorState: "partial",
-    reading: "I read it as: an architect and an estimator can each be put straight in front of the tools they use, and neither needs their own copy of the project. The register's boundary was that there were no role presets and that without accounts a role cannot be selected. I added presets as a preference of the browser profile, since accounts do not exist, and kept them to the one thing that is safe and useful: choosing where the app opens.",
-    summary: "Settings > Layout now starts with 'Where the app opens': Everyone, Architect and Estimator, each with a sentence saying what it does. Everyone opens on Drawings as before, Architect opens on Design > Sketch & redesign, and Estimator opens on Estimate > Costs & pricing. A preset hides no screen, copies no project data and changes nothing in the project; an explicit link (?pane=model) wins over it; unknown or unreadable stored values read as Everyone; and the choice is stored in this browser profile only, which the screen says. In the browser at both viewports I proved with real clicks and reloads: with no preset the app opens on Drawings; choosing Architect and reloading opens Design > Sketch & redesign; choosing Estimator and reloading opens Estimate > Costs & pricing; under the estimator preset all six main screens are still reachable; the same project is open under every preset (the same project id) and the saved project record in storage is byte-identical after switching, with no second project record created; a link to the 3D viewer is not overridden; and Everyone returns to Drawings. The Q-02 smoke gate was run after the change: 90 screens, 0 problems.",
-    changed: [
-      "`src/studio/rolePreset.ts` (new): the three presets, where each opens, and safe read and write of the stored choice.",
-      "`src/studio/SettingsRail.tsx`: the 'Where the app opens' control in Settings > Layout.",
-      "`src/studio/Studio.tsx`: after the project loads, open on the preset's screen unless a link names one.",
-      "`src/studio/rolePreset.test.ts` (new): the preset rules, storage that throws, and that the module touches no project data.",
-    ],
-    code: ["src/studio/rolePreset.ts", "src/studio/rolePreset.test.ts", "src/studio/SettingsRail.tsx", "src/studio/Studio.tsx"],
-    suites: [{ name: "role presets", log: "tests/role-presets-suite.log", note: "rolePreset.test.ts" }],
-    red: ["With the line that applies the preset removed from Studio.tsx the harness fails at the first check after choosing Architect: the app opened on 'Drawings', not 'Design' (tests/red-without-landing-pane.json); the line was then restored."],
-    browser: ["At 1280x800 and 834x1112 with real clicks and reloads. Click paths: Settings > Layout > Architect, reload; Settings > Layout > Estimator, reload; each of the six main tabs; reload with ?pane=model; Settings > Layout > Everyone, reload. Captures of the Settings control and the Design and Estimate openings were inspected."],
-    limits: [
-      "Partial, as the register said: there are no accounts, so a role cannot belong to a person; this preset belongs to the browser profile and is shared by anyone using it.",
-      "A preset only chooses the opening screen. It does not change which tools, panels or commands are shown, so an architect and an estimator see the same app; I chose not to hide anything because the main complaint is not being able to find things.",
-      "The role names are three fixed choices; there is no engineer, surveyor or builder preset and no way to define one.",
-      "Verified in the live development browser at desktop 1280x800 and tablet 834x1112 only: no production-built or native acceptance is claimed, and Jev review is pending.",
-    ],
+      "title": "Role-specific workspace presets",
+      "state": "partial",
+      "pkg": "proof/growth/2026-10-22-u01-role-presets",
+      "harness": "u01-role-presets",
+      "acceptance": "Architect and estimator get useful tools without separate data copies.",
+      "priorState": "partial",
+      "reading": "I read it as: an architect and an estimator can each be put straight in front of the tools they use, and neither needs their own copy of the project. The register's boundary was that there were no role presets and that without accounts a role cannot be selected. I added presets as a preference of the browser profile, since accounts do not exist, and kept them to the one thing that is safe and useful: choosing where the app opens.",
+      "summary": "Settings > Layout now starts with 'Where the app opens': Everyone, Architect and Estimator, each with a sentence saying what it does. Everyone opens on Drawings as before, Architect opens on Design > Sketch & redesign, and Estimator opens on Estimate > Costs & pricing. A preset hides no screen, copies no project data and changes nothing in the project; an explicit link (?pane=model) wins over it; unknown or unreadable stored values read as Everyone; and the choice is stored in this browser profile only, which the screen says. In the browser at both viewports I proved with real clicks and reloads: with no preset the app opens on Drawings; choosing Architect and reloading opens Design > Sketch & redesign; choosing Estimator and reloading opens Estimate > Costs & pricing; under the estimator preset all six main screens are still reachable; the same project is open under every preset (the same project id) and the saved project record in storage is byte-identical after switching, with no second project record created; a link to the 3D viewer is not overridden; and Everyone returns to Drawings. The Q-02 smoke gate was run after the change: 90 screens, 0 problems.",
+      "changed": [
+          "`src/studio/rolePreset.ts` (new): the three presets, where each opens, and safe read and write of the stored choice.",
+          "`src/studio/SettingsRail.tsx`: the 'Where the app opens' control in Settings > Layout.",
+          "`src/studio/Studio.tsx`: after the project loads, open on the preset's screen unless a link names one.",
+          "`src/studio/rolePreset.test.ts` (new): the preset rules, storage that throws, and that the module touches no project data.",
+          "`src/studio/Studio.tsx`, `src/studio/lastPane.ts`, `src/studio/SettingsRail.tsx` (the checker's Walk 37): the app now reopens on the screen the person was last on in the project, so where it opens is: an explicit link first, then the remembered screen, then the role preset, then Drawings. Choosing a role preset in Settings forgets the remembered screens, so the preset the person has just chosen decides the next open. The U-01 harness caught this: before the preset change forgot the remembered screen, Everyone opened on Estimate and the harness failed at \"Everyone opens on Drawings again\" (actual Estimate, expected Drawings)."
+      ],
+      "code": [
+          "src/studio/rolePreset.ts",
+          "src/studio/rolePreset.test.ts",
+          "src/studio/SettingsRail.tsx",
+          "src/studio/Studio.tsx"
+      ],
+      "suites": [
+          {
+              "name": "role presets",
+              "log": "tests/role-presets-suite.log",
+              "note": "rolePreset.test.ts"
+          }
+      ],
+      "red": [
+          "With the line that applies the preset removed from Studio.tsx the harness fails at the first check after choosing Architect: the app opened on 'Drawings', not 'Design' (tests/red-without-landing-pane.json); the line was then restored."
+      ],
+      "browser": [
+          "At 1280x800 and 834x1112 with real clicks and reloads. Click paths: Settings > Layout > Architect, reload; Settings > Layout > Estimator, reload; each of the six main tabs; reload with ?pane=model; Settings > Layout > Everyone, reload. Captures of the Settings control and the Design and Estimate openings were inspected."
+      ],
+      "limits": [
+          "Partial, as the register said: there are no accounts, so a role cannot belong to a person; this preset belongs to the browser profile and is shared by anyone using it.",
+          "A preset only chooses the opening screen. It does not change which tools, panels or commands are shown, so an architect and an estimator see the same app; I chose not to hide anything because the main complaint is not being able to find things.",
+          "The role names are three fixed choices; there is no engineer, surveyor or builder preset and no way to define one.",
+          "Verified in the live development browser at desktop 1280x800 and tablet 834x1112 only: no production-built or native acceptance is claimed, and Jev review is pending."
+      ]
   },
   "Z-09": {
     title: "Performance and resource limits", state: "partial", pkg: PKG("z09-resource-limits"), harness: "z09-resource-limits",

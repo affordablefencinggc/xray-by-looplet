@@ -1,0 +1,71 @@
+{
+  "schema": "xray.owner-journey/v1",
+  "baseUrl": "http://127.0.0.1:8081/",
+  "mode": "red",
+  "startedAt": "2026-10-25T18:35:11.610Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "Synthetic-Printed-Scale-Plan.pdf": {
+      "path": "proof/growth/2026-10-25-plan-trace-always-ask/fixture/Synthetic-Printed-Scale-Plan.pdf",
+      "sha256": "c895f828cb4d0c6391a61c57084ac7d06223dee3a6362f34f19782e6081c5198"
+    }
+  },
+  "source": {
+    "commit": "b6730d4753cb3e784c0fe1dda1cc875b018d9429",
+    "subject": "Merge feature/takeoff-followups: printed scale read from the sheet, damaged record said, grapheme counter, visible Record-off reason, followable advice, Design near zoom limit, blank 3D export refused; R-01, R-02, R-14, R-08, R-07, U-05, Q-12 re-proved",
+    "changes": "M src/studio/ProjectDetails.tsx\n M src/studio/Studio.tsx\n M src/studio/workflowNavigation.css\n?? src/studio/NextStepsCard.tsx\n?? src/studio/lastPane.ts\n?? src/studio/nextSteps.ts\n?? src/studio/projectIdentity.ts"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "model": "owner journey: plan open, header, reopen",
+          "steps": [
+            {
+              "id": "an-unnamed-project-reads-untitled-not-new-project",
+              "pass": false,
+              "text": "name button: New project"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "model": "owner journey: plan open, header, reopen",
+      "steps": [
+        {
+          "id": "an-unnamed-project-reads-untitled-not-new-project",
+          "pass": false,
+          "text": "name button: New project"
+        }
+      ]
+    }
+  ],
+  "failure": "desktop-1280x800: an-unnamed-project-reads-untitled-not-new-project: name button: New project",
+  "finishedAt": "2026-10-25T18:35:16.087Z"
+}
