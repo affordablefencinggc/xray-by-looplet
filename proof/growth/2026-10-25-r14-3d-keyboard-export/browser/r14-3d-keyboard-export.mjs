@@ -23,7 +23,7 @@ const MODELS = [
   { id: "plan-trace", label: "traced synthetic plan (Visualise)", open: (page) => openPlanTrace(page, repoRoot), tolerance: 180,
     viewButton: { name: "Plan", exact: true }, exportButton: { name: "PNG", exact: true }, exportName: /^Synthetic-Printed-Scale-Plan-pdf-source-model\.png$|source-model\.png$/ },
   { id: "design-workspace", label: "demonstration design (Design workspace)", open: (page) => openDesignWorkspace(page), tolerance: 120,
-    modeButton: { name: "Fly", exact: true } },
+    modeButton: { name: "Fly", exact: true }, exportForwards: true, exportButton: { name: "Download design PNG" }, exportName: /^Courtyard-studio-demonstration-3d-view.png$/ },
   { id: "authored-in-visualise", label: "authored design (Visualise)", open: (page) => openDesignInVisualise(page), tolerance: 120,
     viewButton: { name: "Plan", exact: true }, exportButton: { name: "Download model PNG" }, exportName: /-reconstruction\.png$/ },
 ];
@@ -118,8 +118,8 @@ try {
         await press(page, "Home");
         await page.locator(sel).first().focus();
         const live = await m();
-        const n = await focusButton(page, { name: model.exportButton.name, exact: model.exportButton.exact ?? false }, { backwards: true });
-        note("png-button-is-reached-by-shift-tab", `${n} presses back from the canvas`, n > 0);
+        const n = await focusButton(page, { name: model.exportButton.name, exact: model.exportButton.exact ?? false }, { backwards: !model.exportForwards });
+        note(model.exportForwards ? "png-button-is-reached-by-tab" : "png-button-is-reached-by-shift-tab", `${n} presses ${model.exportForwards ? "on from" : "back from"} the canvas`, n > 0);
         const [download] = await Promise.all([page.waitForEvent("download", { timeout: 20000 }), page.keyboard.press("Enter")]);
         const name = download.suggestedFilename(), path = await download.path(), bytes = readFileSync(path);
         note("png-download-has-a-png-name", name, model.exportName.test(name) && name.endsWith(".png"));

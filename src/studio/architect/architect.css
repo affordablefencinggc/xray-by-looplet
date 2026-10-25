@@ -285,6 +285,31 @@
   border: 1px solid #bac7bc;
   border-radius: 4px;
 }
+/* R-02: the floor the walk is on, in the walk strip, so the 3D view itself says which level the feet are on. */
+.architect-walk-overlay > .architect-3d-floor {
+  order: 1;
+  margin: 0;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 3px 8px;
+  font-size: 11px;
+  font-weight: 600;
+  background: #f8faf0cc;
+  border: 1px solid #bac7bc;
+  border-radius: 4px;
+}
+/* R-02: a refused walk start is an alert, so it sits under the mode buttons at the top of the canvas. At the bottom it was under the legend strip and nobody saw why nothing happened. */
+.architect-3d-caption[role="alert"] {
+  top: 64px;
+  bottom: auto;
+  left: 12px;
+  right: 12px;
+  z-index: 3;
+  font-size: 12px;
+  color: #7a2b1a;
+  background: #fff1ec;
+  border-color: #ad553d;
+}
 .arch-status {
   display: flex;
   flex-wrap: wrap;
