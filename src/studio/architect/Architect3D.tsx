@@ -5,6 +5,7 @@ import { useState } from "react";
 import { useStudio } from "../store";
 import { createFirstPersonNavigation } from "../FirstPersonNavigation";
 import { attachOrbitKeyboard } from "../orbitKeyboard";
+import { composeDesignPng, designImageFooter, designImageName } from "./designImage";
 import type { NavigationMode } from "../navigationMovement";
 import type { WalkStart } from "../WalkStartDialog";
 import { ArchitectWalkStart } from "./ArchitectWalkStart";
@@ -127,6 +128,7 @@ export function Architect3D({
       capture: (scope: Architect3DScope) => Promise<boolean>;
       stop: (scope: Architect3DScope) => boolean;
       interactDoor: (scope: Architect3DScope) => boolean;
+      png: (scope: Architect3DScope) => string | null;
     } | null>(null),
     pick = useRef({ projectId: project.id, onSelect });
   pick.current = { projectId: project.id, onSelect };
@@ -178,6 +180,7 @@ export function Architect3D({
       initial = true;
     let navigation: ReturnType<typeof createFirstPersonNavigation> | null = null;
     let syncKeyHint = () => {};
+    let shownLevel = "all", shownRoof = true;
     let walkWorld: WalkCollisionWorld | null = null;
     let doors: ReturnType<typeof createWalkDoors> | null = null;
     let arm: ReturnType<typeof createFirstPersonArm> | null = null;
@@ -434,6 +437,7 @@ export function Architect3D({
       ground.position.y = b.isEmpty() ? -0.3 : b.min.y - 0.01;
       navigationBounds.copy(b);
       if (b.isEmpty()) navigationBounds.set(new T.Vector3(0, 0, 0), new T.Vector3(9, 2.7, 6));
+      shownLevel = l; shownRoof = roofs;
       const nextFloor = (p.levels.find((level) => level.id === l) ?? p.levels[0]).elevation / 1000;
       if (nextFloor !== floorElevation) navigation?.stop();
       floorElevation = nextFloor;
@@ -506,6 +510,19 @@ export function Architect3D({
         if (!sceneIsCurrent(scope)) return false;
         doors?.interact();
         return true;
+      },
+      // R-14: the 3D view as an image, with a footer that names the design, level and revision and says it is not for construction.
+      png: (scope) => {
+        if (!sceneIsCurrent(scope)) return "The 3D view changed while the image was being made. Try again.";
+        renderer.render(scene, camera);
+        const p = latest.current, level = p.levels.find((candidate) => candidate.id === shownLevel);
+        const output = composeDesignPng(renderer.domElement, designImageFooter({ name: p.name, revision: p.designRevision, levelLabel: shownLevel === "all" ? "All levels" : level ? `${level.name} (FFL ${(level.elevation / 1000).toFixed(3)} m)` : "Level", walls: p.walls.length, openings: p.openings.length, roofVisible: shownRoof }), renderer.getPixelRatio());
+        if (!output) return "The image export canvas is unavailable.";
+        const anchor = document.createElement("a");
+        anchor.download = designImageName(p.name);
+        anchor.href = output.toDataURL("image/png");
+        anchor.click();
+        return null;
       },
     };
     // R-14: the canvas takes focus, and orbit, pan, zoom and fit work from the keyboard while the orbit controls own the view (not during fly or walk).
@@ -622,6 +639,16 @@ export function Architect3D({
           setWalkPickerState(scope);
         }}
       >Walk-through</button>
+      <button
+        disabled={!sceneReady}
+        aria-label="Download design PNG"
+        onClick={() => {
+          const scope = currentInteractionScope();
+          if (!scope) return;
+          const problem = api.current?.png(scope);
+          setNavigationErrorState(problem ? { projectId: scope.projectId, value: problem } : null);
+        }}
+      >PNG</button>
       {mode !== "orbit" && capture === "drag" && <button onClick={() => {
         const scope = currentInteractionScope();
         if (scope) void api.current?.capture(scope);
