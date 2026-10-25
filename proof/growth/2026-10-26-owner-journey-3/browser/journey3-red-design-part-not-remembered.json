@@ -1,0 +1,167 @@
+{
+  "schema": "xray.owner-journey-3/v1",
+  "baseUrl": "http://127.0.0.1:8081/",
+  "mode": "red",
+  "startedAt": "2026-10-25T20:19:35.928Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {},
+  "source": {
+    "commit": "5f86c3fd349f942a38053658177f5071bc6b6e97",
+    "subject": "Merge feature/owner-journey-2: the command list finds every industry worksheet and the section opens on the last used; Checks with no drawing; framing notice under the 3D model in builder words; the ten guessed words explained; U-13, U-02, U-01, Z-09, Q-07, Q-04, Q-12, R-01, R-14, R-08, R-07 re-proved",
+    "changes": "M src/studio/LiveWireframeViewer.tsx\n M src/studio/SourceBuildingViewer.tsx\n M src/studio/Studio.tsx\n M src/studio/architect/ArchitectWorkspace.tsx\n M src/studio/architect/SyncDesignMaterials.tsx\n M src/studio/gettingStartedSteps.ts\n?? src/studio/authoredExport.ts\n?? src/studio/designMode.ts"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "model": "a designer with no plan file",
+          "steps": [
+            {
+              "id": "the-first-screen-names-drawing-from-scratch",
+              "pass": true,
+              "text": "line: No plan file? Draw it yourself in Design."
+            },
+            {
+              "id": "design-opens-on-the-architectural-workspace-not-source-annotations",
+              "pass": true,
+              "text": "Architectural workspace pressed true; tab Design"
+            },
+            {
+              "id": "the-design-screen-uses-the-project-name-with-the-design-name-under-it",
+              "pass": true,
+              "text": "header \"Untitled project\"; design screen \"Untitled project\"; sub-label \"Design: Courtyard studio / demonstration\""
+            },
+            {
+              "id": "the-sync-saves-the-design-as-its-own-sheet",
+              "pass": true,
+              "text": "open drawing: Authored design revision 2.pdf"
+            },
+            {
+              "id": "and-the-sheet-is-calibrated-at-the-design-sheet-scale",
+              "pass": true,
+              "text": "locked true; source declared"
+            },
+            {
+              "id": "the-next-day-the-app-reopens-on-design",
+              "pass": true,
+              "text": "tab: Design"
+            },
+            {
+              "id": "and-design-reopens-in-the-architectural-workspace",
+              "pass": true,
+              "text": "Architectural workspace pressed true"
+            },
+            {
+              "id": "design-remembers-the-part-the-person-chose",
+              "pass": false,
+              "text": "Source annotations pressed false"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "First screen: below Open a drawing, a line says No plan file? Draw it yourself in Design",
+      "file": "runs-red-design-part-not-remembered/desktop-1280x800/01-first-screen-draw-it-yourself.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 79183,
+      "sha256": "a8719c40c1ce242de50bacef84f18bfa2fd4c76caf9561bf2168c94ed3e1da8e"
+    },
+    {
+      "kind": "Design opens on the architectural workspace: the project name is the title and the design name is a sub-label",
+      "file": "runs-red-design-part-not-remembered/desktop-1280x800/02-design-opens-on-the-architectural-workspace.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 137197,
+      "sha256": "04092038b7f7e190bbe168540e620e09833eb3a4f9e69da9d2c9c2e3fd275506"
+    },
+    {
+      "kind": "After a reload: Design reopens in the architectural workspace where the work was left",
+      "file": "runs-red-design-part-not-remembered/desktop-1280x800/03-next-day-design-reopens-where-left-off.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 137402,
+      "sha256": "760ae6d1d3dc82165d704f3c13859cd2881958c8e0b003633f10f085bccd3591"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "model": "a designer with no plan file",
+      "steps": [
+        {
+          "id": "the-first-screen-names-drawing-from-scratch",
+          "pass": true,
+          "text": "line: No plan file? Draw it yourself in Design."
+        },
+        {
+          "id": "design-opens-on-the-architectural-workspace-not-source-annotations",
+          "pass": true,
+          "text": "Architectural workspace pressed true; tab Design"
+        },
+        {
+          "id": "the-design-screen-uses-the-project-name-with-the-design-name-under-it",
+          "pass": true,
+          "text": "header \"Untitled project\"; design screen \"Untitled project\"; sub-label \"Design: Courtyard studio / demonstration\""
+        },
+        {
+          "id": "the-sync-saves-the-design-as-its-own-sheet",
+          "pass": true,
+          "text": "open drawing: Authored design revision 2.pdf"
+        },
+        {
+          "id": "and-the-sheet-is-calibrated-at-the-design-sheet-scale",
+          "pass": true,
+          "text": "locked true; source declared"
+        },
+        {
+          "id": "the-next-day-the-app-reopens-on-design",
+          "pass": true,
+          "text": "tab: Design"
+        },
+        {
+          "id": "and-design-reopens-in-the-architectural-workspace",
+          "pass": true,
+          "text": "Architectural workspace pressed true"
+        },
+        {
+          "id": "design-remembers-the-part-the-person-chose",
+          "pass": false,
+          "text": "Source annotations pressed false"
+        }
+      ]
+    }
+  ],
+  "failure": "desktop-1280x800: design-remembers-the-part-the-person-chose: Source annotations pressed false",
+  "finishedAt": "2026-10-25T20:19:57.780Z"
+}
