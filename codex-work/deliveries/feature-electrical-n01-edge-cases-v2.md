@@ -2,7 +2,7 @@
 
 Branch: `feature/electrical-n01-edge-cases-v2`.
 
-Source and proof tip before this note commit: `ded95befdd892efcd649090b7ff6ebeebd561281`.
+Source and proof tip before the delivery note was first written: `ded95befdd892efcd649090b7ff6ebeebd561281`. The current note contains the evidence correction and Self-walk added in later note-only commits.
 
 Integration `f96b1f6abcd3dcf71a0f777247d69223ce861659` is already an ancestor through merge commit `571bffc530d53b9a6bf5b33935e9c8bf1299ffbd`; the final fetch found no newer integration changes, so no new merge was needed.
 
