@@ -287,3 +287,20 @@ test("click-selector refuses ambiguous, disabled, hidden, offscreen, occluded or
   const noninteractive = { tagName: "DIV" };
   assert.throws(() => runClickSelector("#target", [noninteractive]), /requires a button/);
 });
+
+test("context-scoped key operations dispatch Ctrl+Z as real CDP down and up events", async () => {
+  const calls = [];
+  const socket = {
+    onEvent: () => () => {},
+    call: async (method, params, sessionId) => { calls.push({ method, params, sessionId }); return {}; },
+  };
+  const campaign = new FastCdpCampaign(socket, ".");
+  campaign.contexts.set("desktop", { sessionId: "desktop-session" });
+  const receipt = await campaign.execute(["key", "desktop", "z", 2]);
+  assert.deepEqual(receipt, { key: "z", modifiers: 2, method: "Input.dispatchKeyEvent down/up" });
+  assert.deepEqual(calls, [
+    { method: "Input.dispatchKeyEvent", sessionId: "desktop-session", params: { key: "z", code: "KeyZ", windowsVirtualKeyCode: 90, nativeVirtualKeyCode: 90, modifiers: 2, isKeypad: false, type: "keyDown", text: "z", unmodifiedText: "z", autoRepeat: false } },
+    { method: "Input.dispatchKeyEvent", sessionId: "desktop-session", params: { key: "z", code: "KeyZ", windowsVirtualKeyCode: 90, nativeVirtualKeyCode: 90, modifiers: 2, isKeypad: false, type: "keyUp" } },
+  ]);
+  campaign.removeEventListener();
+});

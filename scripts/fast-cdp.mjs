@@ -719,9 +719,9 @@ export class FastCdpCampaign {
     } else if (rawOpcode === "find") {
       compatibility = true;
       args = ["default", ...inputArgs];
-    } else if (rawOpcode === "key") {
+    } else if (rawOpcode === "key" && inputArgs.length !== 3) {
       if (inputArgs.length < 1 || inputArgs.length > 2) {
-        throw new InfrastructureFailure("Key syntax is: ['key','<key>',optionalModifierBitmask]");
+        throw new InfrastructureFailure("Key syntax is: ['key','<key>',optionalModifierBitmask] or ['key','<context>','<key>',optionalModifierBitmask]");
       }
       compatibility = true;
       args = ["default", ...inputArgs];
@@ -813,6 +813,7 @@ export class FastCdpCampaign {
         Space: { key: " ", code: "Space", virtualKeyCode: 32, text: " " },
         Home: { key: "Home", code: "Home", virtualKeyCode: 36 },
         End: { key: "End", code: "End", virtualKeyCode: 35 },
+        z: { key: "z", code: "KeyZ", virtualKeyCode: 90, text: "z" },
       };
       const name = args[1];
       if (typeof name !== "string" || !Object.hasOwn(definitions, name)) {
