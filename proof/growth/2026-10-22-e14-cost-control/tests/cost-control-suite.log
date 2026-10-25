@@ -1,24 +1,24 @@
-✔ the baseline is the sealed total and cost-to-complete starts equal to it (23.2042ms)
-✔ approved variations and costs reconcile: cost-to-complete is the approved total minus cost to date (14.5712ms)
-✔ an issued quote is byte-identical after a variation, a decision and a cost are added (3.9805ms)
-✔ each event references the quote's hash and the events are append-only through persistence (6.141ms)
-✔ a variation is decided once, and only a proposed one can be decided (7.7467ms)
-✔ only an intact sealed quote can be a baseline (4.8864ms)
-✔ every input is typed and sourced: label, reason, source, decider, amount and date are required and bounded (12.6174ms)
-✔ spending beyond the approved total is flagged as an overrun with a negative cost-to-complete (4.3436ms)
-✔ a sealed quote with several currencies needs an explicit currency, which must exist (2.2322ms)
-✔ the independent check catches a tampered reconciliation (2.0099ms)
-✔ CSV handles BOM, quoted commas, escaped quotes and physical multiline provenance (4.8522ms)
-✔ separator is explicit; malformed CSV and ambiguous mapping are blocked (1.1015ms)
-✔ invalid prices, missing units, duplicate SKU and irregular row lengths fail without partial save (1.0275ms)
-✔ provenance metadata and source mapping are validated, including leap dates (4.2101ms)
-✔ revisions preserve original rates and applied worksheet references (8.3213ms)
-✔ money calculation uses exact decimal arithmetic and explicit half-up rounding (0.7046ms)
-✔ storage is job-scoped, preserves legacy rates and rejects stale writes (0.8671ms)
-✔ corrupt and quota-failed storage is preserved; no phantom saved revision (0.7705ms)
-✔ export records provenance and escapes spreadsheet formulas (0.6187ms)
-✔ worksheet totals sum rounded lines and keep currencies and tax bases separate (3.2466ms)
-✔ E-02: each bad row is reported once by its physical line in plain words, with no schema jargon (0.5811ms)
+✔ the baseline is the sealed total and cost-to-complete starts equal to it (20.3264ms)
+✔ approved variations and costs reconcile: cost-to-complete is the approved total minus cost to date (14.6372ms)
+✔ an issued quote is byte-identical after a variation, a decision and a cost are added (3.7561ms)
+✔ each event references the quote's hash and the events are append-only through persistence (4.1601ms)
+✔ a variation is decided once, and only a proposed one can be decided (6.249ms)
+✔ only an intact sealed quote can be a baseline (2.7944ms)
+✔ every input is typed and sourced: label, reason, source, decider, amount and date are required and bounded (11.5092ms)
+✔ spending beyond the approved total is flagged as an overrun with a negative cost-to-complete (4.0299ms)
+✔ a sealed quote with several currencies needs an explicit currency, which must exist (3.0483ms)
+✔ the independent check catches a tampered reconciliation (1.7909ms)
+✔ CSV handles BOM, quoted commas, escaped quotes and physical multiline provenance (2.689ms)
+✔ separator is explicit; malformed CSV and ambiguous mapping are blocked (0.704ms)
+✔ invalid prices, missing units, duplicate SKU and irregular row lengths fail without partial save (0.4932ms)
+✔ provenance metadata and source mapping are validated, including leap dates (2.5146ms)
+✔ revisions preserve original rates and applied worksheet references (3.8406ms)
+✔ money calculation uses exact decimal arithmetic and explicit half-up rounding (0.3566ms)
+✔ storage is job-scoped, preserves legacy rates and rejects stale writes (0.8196ms)
+✔ corrupt and quota-failed storage is preserved; no phantom saved revision (0.9552ms)
+✔ export records provenance and escapes spreadsheet formulas (0.4654ms)
+✔ worksheet totals sum rounded lines and keep currencies and tax bases separate (2.1006ms)
+✔ E-02: each bad row is reported once by its physical line in plain words, with no schema jargon (0.2967ms)
 ℹ tests 21
 ℹ suites 0
 ℹ pass 21
@@ -26,4 +26,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 457.8055
+ℹ duration_ms 362.0022

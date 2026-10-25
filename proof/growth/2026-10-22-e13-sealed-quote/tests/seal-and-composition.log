@@ -1,27 +1,27 @@
-✔ the fixed order is escalation, conversion, discount, contingency, margin, then tax once (2.2192ms)
-✔ 1000.00 AUD and 200.00 USD compose to 1574.06 AUD across escalation, conversion, adjustments and GST (16.4352ms)
-✔ an independent cent-level derivation agrees with the composer (1.9653ms)
-✔ without a target currency each currency is composed on its own and never merged (2.9779ms)
-✔ a currency with no reviewed conversion stays separate and is reported, never guessed (1.3005ms)
-✔ tax-included groups are adjusted as gross and no tax is added on top (1.7243ms)
-✔ a tampered group fails the independent check (1.0397ms)
-✔ with nothing configured the composed totals equal the plain worksheet totals (0.3591ms)
-✔ a sealed issue freezes approval, exclusions, revision, ONE composed total and the frozen sets under a content hash (28.6509ms)
-✔ one changed byte in the frozen sets fails assertDeliveryContentIntact and the seal verification (7.106ms)
-✔ later changes to adjustments, escalations or conversions never alter an issued quote, and persistence refuses edits to it (4.7982ms)
-✔ a tax-included group gets no added tax and an unconverted currency stays a separate group in the sealed total (4.6991ms)
-✔ approval, at least one exclusion and a revision label are required to seal (5.2022ms)
-✔ an unsealed issue behaves exactly as before and carries no seal (1.0775ms)
-✔ the canonical form is stable under key order (0.3054ms)
-✔ a sealed quote renders to a PDF and its handover JSON carries the seal (60.2999ms)
+✔ the fixed order is escalation, conversion, discount, contingency, margin, then tax once (0.8258ms)
+✔ 1000.00 AUD and 200.00 USD compose to 1574.06 AUD across escalation, conversion, adjustments and GST (11.0844ms)
+✔ an independent cent-level derivation agrees with the composer (2.2948ms)
+✔ without a target currency each currency is composed on its own and never merged (5.804ms)
+✔ a currency with no reviewed conversion stays separate and is reported, never guessed (1.6202ms)
+✔ tax-included groups are adjusted as gross and no tax is added on top (0.4903ms)
+✔ a tampered group fails the independent check (1.7051ms)
+✔ with nothing configured the composed totals equal the plain worksheet totals (0.5529ms)
+✔ a sealed issue freezes approval, exclusions, revision, ONE composed total and the frozen sets under a content hash (24.6964ms)
+✔ one changed byte in the frozen sets fails assertDeliveryContentIntact and the seal verification (4.2739ms)
+✔ later changes to adjustments, escalations or conversions never alter an issued quote, and persistence refuses edits to it (3.7572ms)
+✔ a tax-included group gets no added tax and an unconverted currency stays a separate group in the sealed total (2.259ms)
+✔ approval, at least one exclusion and a revision label are required to seal (3.4828ms)
+✔ an unsealed issue behaves exactly as before and carries no seal (2.6158ms)
+✔ the canonical form is stable under key order (0.2719ms)
+✔ a sealed quote renders to a PDF and its handover JSON carries the seal (35.0174ms)
 Warning: UnknownErrorException: Ensure that the `standardFontDataUrl` API parameter is provided.
 Warning: UnknownErrorException: Ensure that the `standardFontDataUrl` API parameter is provided.
-✔ the printed breakdown, including the conversion lines, sums exactly to the sealed 1574.06 (277.5992ms)
+✔ the printed breakdown, including the conversion lines, sums exactly to the sealed 1574.06 (166.0906ms)
 Warning: UnknownErrorException: Ensure that the `standardFontDataUrl` API parameter is provided.
 Warning: UnknownErrorException: Ensure that the `standardFontDataUrl` API parameter is provided.
 Warning: UnknownErrorException: Ensure that the `standardFontDataUrl` API parameter is provided.
 Warning: UnknownErrorException: Ensure that the `standardFontDataUrl` API parameter is provided.
-✔ an unsealed quote keeps today's PDF text exactly (golden generated from the HEAD quotePdf.ts) (40.7601ms)
+✔ an unsealed quote keeps today's PDF text exactly (golden generated from the HEAD quotePdf.ts) (25.118ms)
 ℹ tests 18
 ℹ suites 0
 ℹ pass 18
@@ -29,4 +29,4 @@ Warning: UnknownErrorException: Ensure that the `standardFontDataUrl` API parame
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 826.8853
+ℹ duration_ms 596.7188

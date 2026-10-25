@@ -236,8 +236,10 @@ test("the quote states where the quantities came from, and dates it by the reade
   const added = await addTypedPricedLine(emptyPriceBookLibrary("job"), walls, opts());
   const when = new Date(2026, 9, 26, 0, 30); // half past midnight on the 26th, local: the UTC day is the 25th in Brisbane
   const text = await pdfPages(await quoteDraftPdf(buildQuoteDraft(added.library, quoteDetails, null, when)));
-  assert.match(text, /Quantities were entered by the estimator and require site verification\./);
+  assert.match(text, /All quantities entered by the estimator\./);
+  assert.match(text, /Quantities require site verification\./);
   assert.doesNotMatch(text, /Quantities come from drawing takeoff/);
+  assert.equal((text.match(/entered by the estimator/g) ?? []).length, 2, "the origin is said once in the basis (the rate line and the quantity line), not repeated in the closing sentence");
   assert.match(text, /Prepared:\s+2026-10-26/);
   const issued = issueQuote(added.library, quoteDetails, null, when, () => "00000000-0000-4000-8000-0000000000aa").issuedQuotes![0];
   const issuedText = await pdfPages(await quoteDraftPdf(issued));
@@ -269,8 +271,9 @@ test("a sealed quote over lines taxed differently also labels each total and say
   const issued = issueQuote(library, quoteDetails, null, new Date(2026, 9, 26, 9, 0), () => "00000000-0000-4000-8000-0000000000bb", seal).issuedQuotes![0];
   const text = await pdfPages(await quoteDraftPdf(issued));
   assert.match(text, /Totals by currency and tax treatment\. These groups are not added together\./);
-  assert.match(text, /Total AUD \(plus tax 10%\)\s+AUD 220\.00/);
-  assert.match(text, /Total AUD \(tax basis not stated\)\s+AUD 200\.00/);
+  assert.match(text, /Total \(plus tax 10%\)\s+AUD 220\.00/);
+  assert.match(text, /Total \(tax basis not stated\)\s+AUD 200\.00/);
+  assert.doesNotMatch(text, /AUD AUD|Escalation AUD \+0\.00|Discount 0%|Contingency 0%|Margin 0%/, "no duplicate currency and no row for a zero factor on what a customer reads");
 });
 
 function draftStorage(initial: Record<string, string> = {}, failWrites = false) {

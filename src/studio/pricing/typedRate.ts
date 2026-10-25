@@ -1,5 +1,5 @@
 import { addPricedLine, appendPriceBookRevision, parsePriceCsv, priceBookLibrarySchema, priceImportSchema, priceLineAmount, previewPriceRows,
-  type PriceBookLibrary, type PriceImport, type PriceMetadata } from "./priceBooks.ts";
+  type PriceBookLibrary, type PriceImport, type PriceMetadata, type TakeoffLink } from "./priceBooks.ts";
 
 /**
  * Walk 37 B1: a builder with only a plan has no supplier sheet, so they type what the line is, how much there is and their own rate.
@@ -15,6 +15,8 @@ export type TypedTaxBasis = PriceMetadata["taxBasis"];
 export type TypedRateInput = {
   description: string; unit: string; rate: string; quantity: string;
   taxBasis?: TypedTaxBasis; taxPercent?: string; currency?: string;
+  /** The takeoff item the quantity was taken from, when it was (see takeoffQuantities.ts); the line then remembers it. */
+  takeoff?: TakeoffLink;
 };
 type Uuid = ReturnType<typeof crypto.randomUUID>;
 export type TypedRateOptions = { today?: string; now?: string; makeId?: () => Uuid };
@@ -119,7 +121,7 @@ export async function addTypedPricedLine(library: PriceBookLibrary, input: Typed
     bookId = book?.id ?? bookKey;
     revision = (book?.revisions.length ?? 0) + 1;
   }
-  next = addPricedLine(next, bookId, revision, SOURCE_LINE, input.quantity.trim(), makeId, options.now);
+  next = addPricedLine(next, bookId, revision, SOURCE_LINE, input.quantity.trim(), makeId, options.now, input.takeoff);
   // Saving expects exactly one library revision per change; the rate and the line are one change.
   next = priceBookLibrarySchema.parse({ ...next, revision: library.revision + 1 });
   const amount = priceLineAmount(incoming.rows[0].rate, input.quantity.trim(), 2);

@@ -21,6 +21,7 @@ import { readPriceWorkbookInWorker } from "./priceWorkbookClient.ts";
 import { PricingResearchPanel } from "./PricingResearchPanel.tsx";
 import { TypedRateForm } from "./TypedRateForm.tsx";
 import { addTypedPricedLine, isTypedRateSupplier, localDate, type TypedRateInput } from "./typedRate.ts";
+import { isMeasurementLink, linkFor, staleTakeoffLines, takeoffLineState, unlinkTakeoffLine, updateLineFromTakeoff, type TakeoffQuantityOffer } from "./takeoffQuantities.ts";
 import { clearBomMapping, setBomMapping, setBomNoRate, materialPriceCoverage, syncBomPricedLines, type BomPricingChange, type BomPricingSource } from "./bomPricing.ts";
 import { priceBookLibrarySchema } from "./priceBooks.ts";
 import { buildQuoteDraft, issueQuote, quoteDraftPdf, type QuoteDraft, type QuoteRegister } from "./quotePdf.ts";
@@ -46,10 +47,12 @@ function download(text: string, name: string) {
   const url = URL.createObjectURL(new Blob([text], { type: "text/csv;charset=utf-8" }));
   const link = document.createElement("a"); link.href = url; link.download = name; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+/** A long typed description gets a short fingerprint in its book name so two long descriptions never share a book; it is not shown on the worksheet. */
+const displayBookName = (name: string) => name.replace(/ #[0-9a-f]{6} \(/, " (");
 const taxLabel = (basis: string) => basis === "inclusive" ? "tax included" : basis === "exclusive" ? "tax excluded" : "tax not stated";
 
 /** Project-local supplier imports and explicitly priced worksheet. Existing takeoff and quote rates are untouched. */
-export function PriceBookPanel({ jobId, onSessionChange, bom: materialBom = null, stockRequest = null }: { jobId: string; onSessionChange?: (session: PriceBookSession | null) => void; bom?: PriceBookBomSource | null; stockRequest?: BomBuildRequest | null }) {
+export function PriceBookPanel({ jobId, onSessionChange, bom: materialBom = null, stockRequest = null, takeoffOffers = null }: { jobId: string; onSessionChange?: (session: PriceBookSession | null) => void; bom?: PriceBookBomSource | null; stockRequest?: BomBuildRequest | null; takeoffOffers?: TakeoffQuantityOffer[] | null }) {
   const [session, setSession] = useState<PriceBookSession | null>(null), [busy, setBusy] = useState(false), [notice, setNotice] = useState("");
   const [saveState, setSaveState] = useState<PriceBookSaveState | null>(null), lastAttempt = useRef<{ next: PriceBookLibrary; message: string } | null>(null);
   const [tab, setTab] = useState<"library" | "import" | "worksheet">("library"), [archived, setArchived] = useState(false), [search, setSearch] = useState("");
@@ -57,7 +60,7 @@ export function PriceBookPanel({ jobId, onSessionChange, bom: materialBom = null
   const [worksheet, setWorksheet] = useState(""), [headerRow, setHeaderRow] = useState(1), [readingWorkbook, setReadingWorkbook] = useState(false);
   const [name, setName] = useState(""), [targetId, setTargetId] = useState(""), [supplier, setSupplier] = useState(""), [currency, setCurrency] = useState("AUD"), [decimals, setDecimals] = useState(2);
   const [tax, setTax] = useState<"inclusive" | "exclusive" | "unspecified">("unspecified"), [taxPercent, setTaxPercent] = useState(""), [effectiveDate, setEffectiveDate] = useState(""), [sourceReference, setSourceReference] = useState("");
-  const [review, setReview] = useState<PriceImport | null>(null), [selection, setSelection] = useState<RateSelection | null>(null), [quantity, setQuantity] = useState("");
+  const [review, setReview] = useState<PriceImport | null>(null), [selection, setSelection] = useState<RateSelection | null>(null), [quantity, setQuantity] = useState(""), [takeoffItem, setTakeoffItem] = useState("");
   const input = useRef<HTMLInputElement>(null), generation = useRef(0), currentJob = useRef(jobId); currentJob.current = jobId;
   const workbookRead = useRef<AbortController | null>(null);
   useEffect(() => {
@@ -177,14 +180,17 @@ export function PriceBookPanel({ jobId, onSessionChange, bom: materialBom = null
     } catch (error) { setNotice(priceBookError(error)); }
   }
   // Walk 37 B1: a rate the person types is kept as a typed price book revision and priced at once; nothing is saved if it is refused.
-  async function addTypedLine(typed: TypedRateInput) {
-    if (!value) return false;
-    try { const added = await addTypedPricedLine(value, typed); return await save(added.library, added.message); }
-    catch (error) { setNotice(priceBookError(error)); return false; }
+  async function addTypedLine(typed: TypedRateInput): Promise<string | null> {
+    if (!value) return "The price books are not loaded yet.";
+    let added;
+    try { added = await addTypedPricedLine(value, typed); }
+    catch (error) { return priceBookError(error); } // a refusal is shown beside the Add button, not in the status line far below
+    return (await save(added.library, added.message)) ? null : "The line was not saved. The reason is in the saved-status line under the lines.";
   }
   const typedCurrency = value?.books.at(-1)?.revisions.at(-1)?.metadata.currency ?? "AUD";
-  function chooseRate(b: PriceBook, rev: number, sourceLine: number) { setSelection({ bookId: b.id, revision: rev, sourceLine }); setQuantity(""); setTab("worksheet"); setNotice(""); }
+  function chooseRate(b: PriceBook, rev: number, sourceLine: number) { setSelection({ bookId: b.id, revision: rev, sourceLine }); setQuantity(""); setTakeoffItem(""); setTab("worksheet"); setNotice(""); }
   const disabled = busy || !value || session?.blocked;
+  const staleCount = takeoffOffers && value ? staleTakeoffLines(value, takeoffOffers).length : 0;
   const savedNote = <p className="price-help">Saved with this project on this device. Rates you type or import are in the Library tab; the reference price sheet in Settings is a separate list. Map material-register items to rates once and their priced lines follow each new material build; other worksheet quantities are entered by you.</p>;
   const statusNodes = saveState ? <p role="status" data-save-state={saveState.kind} className={saveState.kind === "failed" ? "price-warning" : "price-help"}>{describeSaveState(saveState)}{saveState.kind === "failed" && lastAttempt.current && <> <button className="pill" disabled={busy} onClick={() => { const a = lastAttempt.current; if (a) void save(a.next, a.message).then(ok => { if (ok) setSelection(null); }); }}>Retry save</button></>}</p> : null;
   return <section className="price-books" aria-label="Project price books" data-price-import-state={readingWorkbook ? "loading" : review ? "review" : file ? parseError || rows?.errors.length ? "invalid" : table && mapping ? "ready" : "choose-sheet" : "idle"} data-price-import-rows={rows?.rows.length ?? 0}>
@@ -241,20 +247,25 @@ export function PriceBookPanel({ jobId, onSessionChange, bom: materialBom = null
     {tab === "worksheet" && <>
       <section className="price-lines" aria-label="Priced lines">
       <details className="price-typed-details" open={!value?.worksheet.length}><summary>Price a line with your own rate</summary>
-        <TypedRateForm key={jobId} jobId={jobId} disabled={!!disabled} currency={typedCurrency} onAdd={addTypedLine} /></details>
+        <TypedRateForm key={jobId} jobId={jobId} disabled={!!disabled} currency={typedCurrency} offers={takeoffOffers ?? []} onAdd={addTypedLine} /></details>
       {rate && revision && book && <div className="price-review"><h3>Review priced line</h3><p><strong>{rate.description}</strong> · {rate.stockCode || "No stock code"}</p><p>{quoteRate(rate.rate)} {revision.metadata.currency} / {rate.unit} · {taxLabel(revision.metadata.taxBasis)} · {book.name} revision {revision.revision}</p>
         {book.revisions.length > revision.revision && <p>A newer revision exists. This line will use the older revision you selected.</p>}
         <label>Quantity ({rate.unit})<input inputMode="decimal" value={quantity} onChange={e => setQuantity(e.target.value)} /></label>{quantityError && <p role="alert">{quantityError}</p>}
+        {!!takeoffOffers?.length && <label>Quantity from the takeoff<select aria-label="Quantity from the takeoff" value={takeoffItem} onChange={e => { const id = e.target.value; setTakeoffItem(id); const picked = takeoffOffers.find(o => o.itemId === id); if (picked) setQuantity(picked.quantity); }}>
+          <option value="">Type it myself</option>{takeoffOffers.map(o => <option key={o.itemId} value={o.itemId}>{o.label}: {o.quantity} {o.unit}</option>)}</select></label>}
+        {rate && takeoffItem && (() => { const picked = takeoffOffers?.find(o => o.itemId === takeoffItem); return picked && picked.unit !== rate.unit.trim().toLowerCase().replace("\u00b2", "2") ? <p role="alert" className="price-warning">The takeoff counts this in {picked.unit} but the rate is per {rate.unit}. Check the unit before adding the line.</p> : null; })()}
         {amount && <p className="price-amount">Line amount: {revision.metadata.currency} {amount} · {taxLabel(revision.metadata.taxBasis)}</p>}
-        <div className="price-actions"><button className="pill primary" disabled={disabled || !amount} onClick={() => { if (value && selection) { try { void save(addPricedLine(value, selection.bookId, selection.revision, selection.sourceLine, quantity), "Reviewed rate applied to the priced worksheet.").then(ok => { if (ok) setSelection(null); }); } catch (error) { setNotice(priceBookError(error)); } } }}><Plus size={16} />Add reviewed priced line</button><button className="pill" onClick={() => setSelection(null)}>Cancel line</button></div>
+        <div className="price-actions"><button className="pill primary" disabled={disabled || !amount} onClick={() => { if (value && selection) { try { void save(addPricedLine(value, selection.bookId, selection.revision, selection.sourceLine, quantity, undefined, undefined, linkFor(takeoffOffers?.find(o => o.itemId === takeoffItem), quantity)), "Reviewed rate applied to the priced worksheet.").then(ok => { if (ok) setSelection(null); }); } catch (error) { setNotice(priceBookError(error)); } } }}><Plus size={16} />Add reviewed priced line</button><button className="pill" onClick={() => setSelection(null)}>Cancel line</button></div>
       </div>}
-      {!!value?.worksheet.length && value && <p className="price-lines-summary" role="group" aria-label="Priced lines summary" data-testid="price-lines-summary"><strong>{value.worksheet.length} priced line{value.worksheet.length === 1 ? "" : "s"}</strong>{pricedWorksheetTotals(value).map((total, i) => <span key={i}>{total.currency} {total.amount} · {taxLabel(total.taxBasis)}</span>)}<button type="button" className="pill" onClick={() => document.querySelector<HTMLElement>("nav.section-jump")?.scrollIntoView({ block: "start", behavior: "instant" as ScrollBehavior })}>Go to sections</button></p>}
+      {!!value?.worksheet.length && value && <p className="price-lines-summary" role="group" aria-label="Priced lines summary" data-testid="price-lines-summary"><strong>{value.worksheet.length} priced line{value.worksheet.length === 1 ? "" : "s"}</strong>{staleCount > 0 && <span role="status" className="price-warning" data-takeoff-stale-count>{staleCount} line{staleCount === 1 ? " is" : "s are"} out of date with the takeoff</span>}{pricedWorksheetTotals(value).map((total, i) => <span key={i}>{total.currency} {total.amount} · {taxLabel(total.taxBasis)}</span>)}<button type="button" className="pill" onClick={() => document.querySelector<HTMLElement>("nav.section-jump")?.scrollIntoView({ block: "start", behavior: "instant" as ScrollBehavior })}>Go to sections</button></p>}
       {!value?.worksheet.length && <div className="price-empty"><h3>No priced lines yet</h3><p>Type a quantity and your own rate above, or open a price book in the library and choose Use rate. You will review the quantity and amount before adding it.</p><button className="pill" onClick={() => setTab("library")}>Browse price books</button></div>}
       {value?.worksheet.map(line => { const resolved = resolvePricedLine(value, line); let basis = "";
         if (line.bom?.normalization) try { basis = normalizeMaterialQuantity({ quantity: line.bom.bomQuantity, materialUnit: line.bom.unit, supplierUnit: resolved.row.unit,
           normalization: line.bom.normalization, rounding: line.bom.rounding }).basis; }
         catch { basis = "Saved conversion basis no longer matches the source units; review this mapping."; }
-        return <article className="price-book-card" key={line.id}><h3>{resolved.row.description}</h3><p>{line.quantity} {resolved.row.unit} × {quoteRate(resolved.row.rate)} = <strong>{resolved.revision.metadata.currency} {resolved.amount}</strong> · {taxLabel(resolved.revision.metadata.taxBasis)}</p><p className="price-help">{resolved.book.name} · revision {line.bookRevision}{isTypedRateSupplier(resolved.revision.metadata.supplier) ? "" : ` · source line ${line.sourceLine}`} · {resolved.revision.metadata.supplier} · effective {resolved.revision.metadata.effectiveDate}</p><p className="price-help">{resolved.revision.metadata.sourceReference}</p>{resolved.outdated && <p>Newer pricing is available. This applied line retains its original rate.</p>}{line.bom ? <p className="price-help" data-bom-linked={line.bom.key}>{line.bom.normalization ? <>Material register {line.bom.commitRevision}: {line.bom.key}. Dimensional basis: {basis}</> : <>Material register {line.bom.commitRevision}: {line.bom.key} {line.bom.bomQuantity} {line.bom.unit} × {line.bom.factor ?? "?"}{line.bom.rounding === "up" ? ", rounded up" : ""}. Legacy factor has no saved dimensional basis; review and re-save the mapping.</>} Change or clear its mapping above to change this line.</p> : <details><summary>Remove this priced line</summary><p>This removes the worksheet line. The source price book remains.</p><button className="pill" disabled={disabled} onClick={() => { try { void save(removePricedLine(value, line.id), "Priced line removed; source rates preserved."); } catch (error) { setNotice(priceBookError(error)); } }}>Confirm remove priced line</button></details>}</article>;
+        return <article className="price-book-card" key={line.id}><h3>{resolved.row.description}</h3><p>{line.quantity} {resolved.row.unit} × {quoteRate(resolved.row.rate)} = <strong>{resolved.revision.metadata.currency} {resolved.amount}</strong> · {taxLabel(resolved.revision.metadata.taxBasis)}</p><p className="price-help">{displayBookName(resolved.book.name)} · revision {line.bookRevision}{isTypedRateSupplier(resolved.revision.metadata.supplier) ? "" : ` · source line ${line.sourceLine}`} · {resolved.revision.metadata.supplier} · effective {resolved.revision.metadata.effectiveDate}</p><p className="price-help">{resolved.revision.metadata.sourceReference}</p>{resolved.outdated && <p>Newer pricing is available. This applied line retains its original rate.</p>}<TakeoffLineNote line={line} offers={takeoffOffers} disabled={!!disabled}
+          onUpdate={() => { try { void save(updateLineFromTakeoff(value, line.id, takeoffOffers ?? []), `${resolved.row.description} updated to the takeoff quantity.`); } catch (error) { setNotice(priceBookError(error)); } }}
+          onUnlink={() => { try { void save(unlinkTakeoffLine(value, line.id), `${resolved.row.description} keeps its quantity and no longer follows the takeoff.`); } catch (error) { setNotice(priceBookError(error)); } }} />{line.bom ? <p className="price-help" data-bom-linked={line.bom.key}>{line.bom.normalization ? <>Material register {line.bom.commitRevision}: {line.bom.key}. Dimensional basis: {basis}</> : <>Material register {line.bom.commitRevision}: {line.bom.key} {line.bom.bomQuantity} {line.bom.unit} × {line.bom.factor ?? "?"}{line.bom.rounding === "up" ? ", rounded up" : ""}. Legacy factor has no saved dimensional basis; review and re-save the mapping.</>} Change or clear its mapping above to change this line.</p> : <details><summary>Remove this priced line</summary><p>This removes the worksheet line. The source price book remains.</p><button className="pill" disabled={disabled} onClick={() => { try { void save(removePricedLine(value, line.id), "Priced line removed; source rates preserved."); } catch (error) { setNotice(priceBookError(error)); } }}>Confirm remove priced line</button></details>}</article>;
       })}
       {!!value?.worksheet.length && <><button className="pill" onClick={() => { const csv = pricedWorksheetCsv(value); download(csv, "project-priced-worksheet.csv"); logExport("priced-worksheet-csv", value.jobId, "project-priced-worksheet.csv", value.revision, csv); }}><Download size={16} />Export priced worksheet CSV</button>
         <div className="price-review"><h3>Worksheet subtotals</h3>{pricedWorksheetTotals(value).map((total, i) => <p key={i}><strong>{total.currency} {total.amount}</strong> · {taxLabel(total.taxBasis)}{total.taxPercent !== null ? ` (${total.taxPercent}%)` : ""} · {total.count} {total.count === 1 ? "line" : "lines"}</p>)}<p className="price-help">Subtotals sum rounded line amounts. Different currencies, tax bases and amount precisions stay separate.</p></div></>}
@@ -267,7 +278,7 @@ export function PriceBookPanel({ jobId, onSessionChange, bom: materialBom = null
       {!bom && value && <p className="price-help" data-conditional-hint="material-register">Material register pricing appears when this project has a material register, made from a design in Design &gt; Architectural workspace &gt; Materials &amp; cost (desktop app).</p>}
       {bom && value && <BomPricingSection bom={bom} library={value} disabled={!!disabled} onSave={saveMapping} />}
       <p className="price-help">Apply a saved rate by entering its quantity in the stated unit. Each line is its quantity times the supplier rate, rounded half-up to the book's decimal precision; a line itself adds no tax, freight, waste or markup. Currency conversion, escalation, discount, contingency, margin and tax are added in the sections below, and the approved quote combines them in one stated order.</p>
-      {value && <QuoteDraftForm key={jobId} library={value} register={bom} disabled={!!disabled} onSave={save} onNotice={setNotice} />}
+      {value && <QuoteDraftForm key={jobId} library={value} register={bom} disabled={!!disabled} takeoffOffers={takeoffOffers} onSave={save} onNotice={setNotice} />}
       {value && <PreliminariesSection library={value} disabled={!!disabled || busy} onSave={save} />}
       {value && <ScenariosSection library={value} disabled={!!disabled || busy} onSave={save} />}
       {value && <CostControlSection library={value} disabled={!!disabled || busy} onSave={save} />}
@@ -352,8 +363,14 @@ function BomPricingRow({ line, options, disabled, initial, reason: savedReason, 
 }
 
 const QUOTE_FROM_KEY = "xray:quote-from:v1";
-function QuoteDraftForm({ library, register, disabled, onSave, onNotice }: { library: PriceBookLibrary; register: QuoteRegister | null; disabled: boolean;
+function QuoteDraftForm({ library, register, disabled, takeoffOffers = null, onSave, onNotice: notify }: { library: PriceBookLibrary; register: QuoteRegister | null; disabled: boolean; takeoffOffers?: TakeoffQuantityOffer[] | null;
   onSave: (value: PriceBookLibrary, message: string) => Promise<boolean>; onNotice: (message: string) => void }) {
+  // What just happened is also shown right under the buttons: the status line under the priced lines can be a long way up the page.
+  const [here, setHere] = useState<{ message: string; error: boolean } | null>(null);
+  const hereRef = useRef<HTMLParagraphElement>(null);
+  const note = (message: string, error = false) => { setHere({ message, error }); notify(message); };
+  // A refusal that appears below the fold is brought just into view, so a click that did nothing visible always explains itself.
+  useEffect(() => { hereRef.current?.scrollIntoView({ block: "nearest" }); }, [here]);
   const [from, setFrom] = useState(() => { try { return localStorage.getItem(QUOTE_FROM_KEY) ?? ""; } catch { return ""; } });
   const [customer, setCustomer] = useState(""), [siteAddress, setSiteAddress] = useState(""), [validDays, setValidDays] = useState("30"), [notes, setNotes] = useState("");
   const [reference, setReference] = useState(() => `Q-${localDate().replaceAll("-", "")}`), [working, setWorking] = useState(false);
@@ -376,7 +393,7 @@ function QuoteDraftForm({ library, register, disabled, onSave, onNotice }: { lib
     const link = document.createElement("a"); link.href = url; link.download = file.name; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
   async function prepareFiles(snapshot?: QuoteDraft) {
-    const draft = snapshot ?? buildQuoteDraft(library, details, register);
+    const draft = snapshot ?? buildQuoteDraft(library, details, register, new Date(), takeoffOffers);
     try { localStorage.setItem(QUOTE_FROM_KEY, draft.from); } catch { /* per-device convenience only */ }
     const files = quoteHandoverFiles(draft, await quoteDraftPdf(draft));
     if (!snapshot && currentSignature.current !== signature) throw Error("The worksheet or quote details changed. Prepare the updated quote again.");
@@ -387,40 +404,40 @@ function QuoteDraftForm({ library, register, disabled, onSave, onNotice }: { lib
     setWorking(true);
     try {
       const { draft, files } = await prepareFiles(snapshot);
-      if (action === "pdf") { saveFile(files[0]); setSavedTo(null); onNotice(`${draft.issue ? "Issued" : "Draft"} quote ${draft.reference} saved as a PDF. Nothing was sent to the customer.`); }
-      else if (action === "package") { saveFile(quoteHandoverZip(draft, files)); setSavedTo(null); onNotice(`Handover package for ${draft.reference} saved (PDF, spreadsheet lines and JSON in one ZIP). Nothing was sent.`); }
+      if (action === "pdf") { saveFile(files[0]); setSavedTo(null); note(`${draft.issue ? "Issued" : "Draft"} quote ${draft.reference} saved as a PDF. Nothing was sent to the customer.`); }
+      else if (action === "package") { saveFile(quoteHandoverZip(draft, files)); setSavedTo(null); note(`Handover package for ${draft.reference} saved (PDF, spreadsheet lines and JSON in one ZIP). Nothing was sent.`); }
       else if (action === "folder") {
         const { open } = await import("@tauri-apps/plugin-dialog");
         const dir = await open({ directory: true, multiple: false, title: "Choose a folder for the quote handover (for example Dropbox, OneDrive or Google Drive)" });
-        if (typeof dir !== "string") { onNotice("No folder chosen; nothing was saved."); return; }
+        if (typeof dir !== "string") { note("No folder chosen; nothing was saved."); return; }
         const { invoke } = await import("@tauri-apps/api/core");
         const toBase64 = (bytes: Uint8Array) => { let text = ""; for (let i = 0; i < bytes.length; i += 0x8000) text += String.fromCharCode(...bytes.subarray(i, i + 0x8000)); return btoa(text); };
         const written = await invoke<string[]>("xray_save_handover", { dir, files: files.map(file => ({ name: file.name, base64: toBase64(file.bytes) })) })
           .catch((error: unknown) => { throw Error(typeof error === "string" ? error : "The handover files could not be saved."); });
         setSavedTo(written[0] ?? dir);
-        onNotice(`Saved ${written.length} handover files for ${draft.reference} to ${dir}. A synced folder uploads them itself. Nothing was sent to the customer.`);
+        note(`Saved ${written.length} handover files for ${draft.reference} to ${dir}. A synced folder uploads them itself. Nothing was sent to the customer.`);
       } else {
         const shareFiles = [new File([files[0].bytes.slice().buffer], files[0].name, { type: files[0].mime })];
         if (!navigator.canShare?.({ files: shareFiles })) throw Error("Sharing files is not available here. Save the PDF or the handover package instead.");
         await navigator.share({ files: shareFiles, title: `Quote ${draft.reference}`, text: `Draft quote ${draft.reference} from ${draft.from}` });
-        onNotice(`Draft quote ${draft.reference} handed to the share sheet. X-Ray sent nothing itself.`);
+        note(`Draft quote ${draft.reference} handed to the share sheet. X-Ray sent nothing itself.`);
       }
-    } catch (error) { onNotice(priceBookError(error)); }
+    } catch (error) { note(priceBookError(error), true); }
     finally { setWorking(false); }
   }
   function reviewForIssue() {
-    try { setReview({ signature, quote: buildQuoteDraft(library, details, register) }); }
-    catch (error) { onNotice(priceBookError(error)); }
+    try { setReview({ signature, quote: buildQuoteDraft(library, details, register, new Date(), takeoffOffers) }); }
+    catch (error) { note(priceBookError(error), true); }
   }
   async function markIssued() {
     if (!currentReview || disabled || working) return;
     setWorking(true);
     try {
-      const next = issueQuote(library, details, register, new Date(), undefined, { approvedBy, basis: approvalBasis, exclusions, revisionLabel, targetCurrency: sealCurrency || null });
+      const next = issueQuote(library, details, register, new Date(), undefined, { approvedBy, basis: approvalBasis, exclusions, revisionLabel, targetCurrency: sealCurrency || null }, takeoffOffers);
       if (await onSave(next, `Quote ${reference.trim()} marked as issued. Its saved quantities, rates and details are frozen. Nothing was sent.`)) {
         setSelectedIssue(next.issuedQuotes!.at(-1)!.issue.id); setReview(null); setShowIssued(true);
       }
-    } catch (error) { onNotice(priceBookError(error)); }
+    } catch (error) { note(priceBookError(error), true); }
     finally { setWorking(false); }
   }
   // The desktop web view reports file sharing but always fails it, so sharing is offered in browsers only.
@@ -434,9 +451,9 @@ function QuoteDraftForm({ library, register, disabled, onSave, onNotice }: { lib
         await invoke("xray_open_mail_draft", { url: link }).catch((error: unknown) => { throw Error(typeof error === "string" ? error : "Your mail app could not be opened."); });
       } else if (via === "gmail") window.open(link, "_blank", "noopener");
       else window.location.href = link;
-      onNotice(via === "gmail" ? `Opened Gmail in your browser with quote ${lastDraft.reference}. Attach the PDF, check it and send it yourself; X-Ray sent nothing.`
+      note(via === "gmail" ? `Opened Gmail in your browser with quote ${lastDraft.reference}. Attach the PDF, check it and send it yourself; X-Ray sent nothing.`
         : `Opened your mail app with quote ${lastDraft.reference}. Attach the PDF, check it and send it yourself; X-Ray sent nothing.`);
-    } catch (error) { onNotice(priceBookError(error)); }
+    } catch (error) { note(priceBookError(error), true); }
   }
   return <><details className="price-review" aria-label="Draft quote"><summary>Prepare a draft quote PDF</summary>
     <p className="price-help">Uses the current priced worksheet. Review the quote before marking it as issued. An issued quote keeps a frozen copy of its quantities, rates and details; use a new reference for a revision.</p>
@@ -471,6 +488,7 @@ function QuoteDraftForm({ library, register, disabled, onSave, onNotice }: { lib
       <button className="pill" disabled={working || !lastDraft} onClick={() => void openEmail("gmail")}>Email with Gmail</button>
       <button className="pill" disabled={working || !lastDraft} onClick={() => void openEmail("app")}>Email with my mail app</button>
     </div>
+    {here && <p ref={hereRef} role={here.error ? "alert" : "status"} className={here.error ? "price-warning" : "price-help"} data-quote-message>{here.message}</p>}
     <p className="price-help">Handover package: PDF, <code>-lines.csv</code> (one row per line: customer, reference, dates, item code, description, quantity, unit, rate, amount) and <code>.json</code> (schema xray.quote-handover/v1). Saving to a Dropbox, OneDrive or Google Drive folder lets that service sync the files. Email with Gmail opens Gmail's compose page in your browser; Email with my mail app uses your computer's default email app. Both fill in the subject and message; attach the PDF yourself.</p>
   </details>
   {!!issued.length && <details ref={issuedBox} className="price-review" aria-label="Issued quotes" open><summary>Issued quotes ({issued.length})</summary>
@@ -503,6 +521,17 @@ function SealSummary({ quote }: { quote: IssuedQuote }) {
     <p className="price-help">Frozen: {seal.frozenSets.escalations.length} escalation(s), {seal.frozenSets.conversions.length} conversion(s), adjustments {seal.frozenSets.adjustments ? `${seal.frozenSets.adjustments.discountPercent}% / ${seal.frozenSets.adjustments.contingencyPercent}% / ${seal.frozenSets.adjustments.marginPercent}%` : "none"}. Revision {seal.delivery.revision}, {seal.delivery.state.replace(/-/g, " ")}.</p>
     <p className="price-help">Content hash (SHA-256): <code>{seal.delivery.contentSha256}</code></p>
     <p role="status">{check.ok ? "Seal verified: the content still matches its hash and the total reconciles." : `Seal check failed: ${check.problems.join(" ")}`}</p></div>;
+}
+
+/** What a priced line says about the takeoff item its quantity came from: still the same, changed (one click to update, or keep the typed figure) or gone. */
+function TakeoffLineNote({ line, offers, disabled, onUpdate, onUnlink }: { line: PriceBookLibrary["worksheet"][number]; offers: TakeoffQuantityOffer[] | null; disabled: boolean; onUpdate: () => void; onUnlink: () => void }) {
+  if (!line.takeoff || !offers) return line.takeoff ? <p className="price-help" data-takeoff-link>Quantity from the takeoff item {line.takeoff.label}.</p> : null;
+  const state = takeoffLineState(line.takeoff, offers);
+  if (!state || state.state === "current") return <p className="price-help" data-takeoff-link>Quantity from the takeoff item {line.takeoff.label}; it still matches.</p>;
+  if (state.state === "changed") return <div role="status" className="price-warning" data-takeoff-stale><p>The takeoff now says {state.now} {state.unit} for {state.label}; this line is priced at {state.was} {line.takeoff.unit}.</p>
+    <div className="price-actions"><button type="button" className="pill primary" disabled={disabled} onClick={onUpdate}>Update to {state.now} {state.unit}</button><button type="button" className="pill" disabled={disabled} onClick={onUnlink}>Keep my quantity</button></div></div>;
+  return <div role="status" className="price-warning" data-takeoff-stale><p>{isMeasurementLink(line.takeoff.itemId) ? <>The takeoff no longer lists {state.label} on its own (it may now be inside an item).</> : <>The takeoff has no counted quantity for {state.label} any more.</>} This line keeps {line.quantity}.</p>
+    <div className="price-actions"><button type="button" className="pill" disabled={disabled} onClick={onUnlink}>Keep my quantity</button></div></div>;
 }
 
 function QuoteSummary({ quote, hideTotals = false }: { quote: QuoteDraft; hideTotals?: boolean }) {

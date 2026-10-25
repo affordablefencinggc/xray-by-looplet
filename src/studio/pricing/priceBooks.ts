@@ -131,13 +131,17 @@ export const scenarioSchema = z.object({ id: z.string().uuid(), name: z.string()
   adds: z.array(z.object({ bookId: z.string().uuid(), bookRevision: z.number().int().positive(), sourceLine: z.number().int().positive(),
     quantity: z.string().regex(/^\d{1,10}(?:\.\d{1,6})?$/).refine(v => Number(v) <= 1e9 && Number(v) > 0) }).strict()).max(200),
   omits: z.array(z.string().uuid()).max(200), createdAt: z.string().datetime(), decision: scenarioDecisionSchema.optional() }).strict();
+/** Where a priced line's quantity came from in the takeoff, so a later change to that item can be seen (walk 37 L2, walk 42 L1). Optional: lines without it are as they always were. */
+export const takeoffLinkSchema = z.object({ itemId: z.string().min(1).max(120), label: z.string().trim().min(1).max(300), unit: z.string().min(1).max(20),
+  quantity: z.string().regex(/^\d{1,10}(?:\.\d{1,6})?$/) }).strict();
+export type TakeoffLink = z.infer<typeof takeoffLinkSchema>;
 export const priceBookLibrarySchema = z.object({
   schema: z.literal("xray.price-books/v1"), jobId: z.string().min(1).max(200), revision: z.number().int().nonnegative(),
   books: z.array(z.object({ id: z.string().uuid(), name: z.string().trim().min(1).max(120), archived: z.boolean(),
     revisions: z.array(revisionSchema).min(1).max(50) }).strict()).max(100),
   worksheet: z.array(z.object({ id: z.string().uuid(), bookId: z.string().uuid(), bookRevision: z.number().int().positive(),
     sourceLine: z.number().int().positive(), quantity: z.string().regex(/^\d{1,10}(?:\.\d{1,6})?$/).refine(v => Number(v) <= 1e9),
-    addedAt: z.string().datetime(), bom: bomLinkSchema.optional() }).strict()).max(5000),
+    addedAt: z.string().datetime(), bom: bomLinkSchema.optional(), takeoff: takeoffLinkSchema.optional() }).strict()).max(5000),
   bomMappings: z.array(bomMappingSchema).max(500).optional(),
   lastApply: priceBookApplyUndoSchema.optional(),
   conversions: z.array(reviewedConversionSchema).max(200).optional(),
@@ -334,12 +338,12 @@ export function priceLineAmount(rate: number, quantity: string, decimals: number
   if (!decimals) return rounded.toString();
   const digits = rounded.toString().padStart(decimals + 1, "0"); return `${digits.slice(0, -decimals)}.${digits.slice(-decimals)}`;
 }
-export function addPricedLine(library: PriceBookLibrary, bookId: string, bookRevision: number, sourceLine: number, quantity: string, makeId = () => crypto.randomUUID(), now = new Date().toISOString()): PriceBookLibrary {
+export function addPricedLine(library: PriceBookLibrary, bookId: string, bookRevision: number, sourceLine: number, quantity: string, makeId = () => crypto.randomUUID(), now = new Date().toISOString(), takeoff?: TakeoffLink): PriceBookLibrary {
   const current = priceBookLibrarySchema.parse(library), book = current.books.find(b => b.id === bookId), revision = book?.revisions.find(r => r.revision === bookRevision), row = revision?.rows.find(r => r.sourceLine === sourceLine);
   if (!book || book.archived || !revision || !row) throw Error("Choose an active saved source rate.");
   priceLineAmount(row.rate, quantity, revision.metadata.amountDecimals);
   return priceBookLibrarySchema.parse({ ...current, revision: current.revision + 1,
-    worksheet: [...current.worksheet, { id: makeId(), bookId, bookRevision, sourceLine, quantity, addedAt: now }] });
+    worksheet: [...current.worksheet, { id: makeId(), bookId, bookRevision, sourceLine, quantity, addedAt: now, ...(takeoff ? { takeoff } : {}) }] });
 }
 export function removePricedLine(library: PriceBookLibrary, id: string): PriceBookLibrary {
   if (!library.worksheet.some(line => line.id === id)) throw Error("Priced line no longer exists.");

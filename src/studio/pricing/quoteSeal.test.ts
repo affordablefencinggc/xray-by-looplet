@@ -146,8 +146,10 @@ test("the printed breakdown, including the conversion lines, sums exactly to the
   assert.equal(group.total, "1574.06");
   // The PDF prints the same lines and not the legacy unescalated subtotals.
   const text = (await pdfText(await quoteDraftPdf(quote))).join(" ");
-  for (const row of rows) { assert.ok(text.includes(row.label), "missing " + row.label); assert.ok(text.includes("AUD " + row.amount), "missing AUD " + row.amount); }
-  assert.ok(text.includes("Total AUD") && text.includes("AUD 1574.06"));
+  // The PDF writes the currency once, in the amount, so "Subtotal AUD" and "Total AUD" are printed as "Subtotal" and "Total" beside AUD amounts.
+  const printed = (label: string) => label.replace(/^(Subtotal|Total) [A-Z]{3}$/, "$1");
+  for (const row of rows) { assert.ok(text.includes(printed(row.label)), "missing " + row.label); assert.ok(text.includes("AUD " + row.amount), "missing AUD " + row.amount); }
+  assert.match(text, /Total\s+AUD 1574\.06/);
   assert.ok(!/Subtotal \(plus tax/.test(text), "legacy per-currency subtotal lines are not printed on a sealed quote");
   assert.ok(text.includes("integrity, not identity"));
 });
