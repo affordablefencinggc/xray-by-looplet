@@ -1,6 +1,6 @@
 import { planHighlightFor, type PlanHighlight } from "./planTraceHighlight.ts";
 import { toggleHiddenKind, traceKindLabel, traceKinds, visibleIdentities } from "./planTraceVisibility.ts";
-import { firstVisible, pickWithAssist } from "./pickAssist.ts";
+import { firstVisible, movedLikeADrag, pickWithAssist } from "./pickAssist.ts";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
@@ -444,10 +444,17 @@ export function SourceModelViewer({ model, planName, message, mode = "components
       }, (nodeId) => !visibleNodeIdsRef.current || visibleNodeIdsRef.current.has(nodeId));
     };
     // A click that just misses (an opening is a box about 25 x 8 px) picks the nearest object within a few pixels; a click that hits is never changed.
+    // An orbit or pan drag ends with a click on the canvas too: a press that travelled further than a click is not a pick.
+    let pressedAt: { x: number; y: number } | null = null;
+    const notePress = (event: PointerEvent) => { pressedAt = { x: event.clientX, y: event.clientY }; };
     const selectPart = (event: MouseEvent) => {
+      const dragged = movedLikeADrag(pressedAt, { x: event.clientX, y: event.clientY });
+      pressedAt = null;
+      if (dragged) return;
       const id = pickWithAssist((dx, dy) => partAt(event.clientX + dx, event.clientY + dy));
       if (id) setSelectedId(id);
     };
+    renderer.domElement.addEventListener("pointerdown", notePress);
     renderer.domElement.addEventListener("click", selectPart);
 
     const resize = new ResizeObserver(() => {
@@ -467,6 +474,7 @@ export function SourceModelViewer({ model, planName, message, mode = "components
       resize.disconnect();
       orbit.removeEventListener("change", draw);
       host.removeEventListener("wheel", guardWheel, true);
+      renderer.domElement.removeEventListener("pointerdown", notePress);
       renderer.domElement.removeEventListener("click", selectPart);
       orbit.dispose();
       controlsRef.current = null;
