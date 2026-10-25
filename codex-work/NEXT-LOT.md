@@ -44,6 +44,10 @@ Extra rules for Topic 1, from what is already in the repo:
 - Chat `xray-engine-89` owns the collapsible Design header and tool rows (`AdjustableTopRow` in the Architect workspace) and the 3D viewers: claim `ArchitectWorkspace.tsx` before you edit it and keep your changes out of those rows.
 - Two sessions edit the same shared register files: claim them for the minutes of the edit only, merge integration before each register commit, and keep the verified count moving only when a row truly lands.
 
+## 3b. Topic 4 (any PDF plan makes a 3D model): a third Codex session
+
+The owner's first priority. Brief: `codex-work/TOPIC-4-plan-to-3d.md`. Clone `C:\repos\xray-engine-codex-t3` on branch `feature/plan-coverage-matrix`, launcher `C:\repos\start-codex-topic4.cmd`, board name `codex-t3`. It releases the plan-trace files (`plan_trace*.py`, `source_wireframe.py`, `planTrace*`, `LiveWireframeViewer.tsx`) to that session; nobody else edits them without the board. Its first job is the coverage matrix (wave 0), and every delivery must show the real-plan guard numbers unchanged.
+
 ## 4. Topic 3 (3D review): hold
 
 Chat `xray-engine-89` owns wave 1 of Topic 3 (navigation proof, R-01, R-02, R-07, R-08, R-14) and `SourceModelViewer.tsx` and `SourceBuildingViewer.tsx`. Nobody starts waves 2 to 7 until `TOPIC3-GO` appears in the inbox.
