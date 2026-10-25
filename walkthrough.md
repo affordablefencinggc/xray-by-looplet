@@ -2952,8 +2952,7 @@ At the T-09 checkpoint, before D-02 was reassessed, the regenerated A–Z record
 - Proof: `proof/growth/2026-10-22-e01-e02-workbook-import/` with the browser harness, passing JSON, inspected captures and logs, and `proof/growth/2026-10-22-e01-e02-workbook-import/steps/E-02.md`.
 - Limits: Currency and unit are not inferred or converted at import: the estimator types the currency and tax basis, and unit normalisation is a separate reviewed step after import (E-05). The original workbook bytes are not embedded in backups: the file name, SHA-256, worksheet, heading row, mapping and rows are kept, so the file must be kept elsewhere to re-read it. Verified in the live development browser at desktop 1280x800 and tablet 834x1112 only: no production-built or native acceptance is claimed, and Jev review is pending.
 - Register after this commit: 55 verified / 107 partial at 162 / 375 state coverage.
-
-## 2026-10-25 - N-02 Electrical load schedules: partial to partial
+- Register after this commit: 55 verified / 107 partial at 162 / 375 state coverage.\n\n## 2026-10-25 - N-02 Electrical load schedules: partial to partial
 
 - Acceptance: "Diversity and connected demand reconcile checked inputs." N-02 remains unticked and partial because the proof uses synthetic, entered values rather than independently checked calculations or diagram-derived inputs.
 - Review commit ef0ce5f8 assessed the pre-N-02 baseline; H0 code commit 45cd967cd573924199ed0781eef9bcb6e42acf29 added phase load totals, the optional sourced threshold, the one-sentence way finding, legacy phase handling and tests.
@@ -2961,7 +2960,7 @@ At the T-09 checkpoint, before D-02 was reassessed, the regenerated A–Z record
 - Commands: the focused electrical suite passed 65 tests; node scripts/run-src-tests.mjs passed; TypeScript check passed; the required professional-coverage and coordination suites passed. Desktop 1280x800 and tablet 834x1112 browser runs passed 8/8 green checks each with zero browser errors; the expected-red baseline passed 4/4 checks per viewport. The current-code N-07 regression walk passed 7/7 per viewport with zero browser errors. All green and red screenshots were inspected.
 - Proof: proof/growth/2026-10-25-n-phases/steps/N-02.md; browser JSON and captures under proof/growth/2026-10-25-n-phases/browser/ and h1/. H0 red/green unit logs are under h0/.
 - Limits: connected phase load is a schedule calculation only. It uses an even split for a 3-phase load, no standard or diversity rule is encoded, no default threshold is applied, and missing phases remain Unknown. No independent check, qualified designer review, compliance, production, native or hardware claim. Jev review is pending.
-- Register after the N-02 evidence and generation: 55 verified of 375 (14.7%); 320 remain. N-02 and N-07 remain partial and unticked.
+- Register after the N-02 evidence and generation: 55 verified of 375 (14.7%); 320 remain. N-02 and N-07 remain partial and unticked.\n
 
 ## 2026-10-25 - N-01 Single-line and circuit diagrams: partial to partial
 
