@@ -7,14 +7,14 @@ Read this first in every session. Detail lives in `PROFESSIONAL-A-Z-CHECKLIST.md
 Refresh with `node scripts/build-countdown.mjs --write` after every row tick (it rewrites the block below from the register and git history). Without `--write` it only prints.
 
 <!-- countdown:start -->
-Measured 24 Oct 2026, 8:48 pm Brisbane at 385df037.
+Measured 25 Oct 2026, 3:44 pm Brisbane at 9beda22a.
 
 **320 of 375 rows to go** (55 verified, 14.7% complete).
 
 | Pool | Rows | Countdown at the measured rate |
 |---|---|---|
-| Proof work (not-assessed + partial) | 106 | 15d 3h, about 2026-11-08 |
-| Build work (gap + planned + failed) | 195 | 27d 21h, about 2026-11-21 (lower bound: these need features, not proof) |
+| Proof work (not-assessed + partial) | 106 | 15d 3h, about 2026-11-09 |
+| Build work (gap + planned + failed) | 195 | 27d 21h, about 2026-11-22 (lower bound: these need features, not proof) |
 | In progress | 0 | counted in the total below |
 | Dependency-blocked | 19 | clock stopped until an account service or credential is chosen |
 | **Everything** | **320** | **45d 17h, about 2026-12-09** (lower bound) |
@@ -32,9 +32,9 @@ The rate is calendar time measured from verified-row ticks in git over the last 
 
 ## Order of work
 
-1. **D-15 Visual and vector revision delta (in progress).** H0 done: `8be7b0c2` fixed key-order false changes in `src/studio/architect/revisionDelta.ts` and added `revisionDeltaIssues.test.ts`. Next is H1: a browser harness under `proof/growth/2026-10-22-d15-revision-delta/` at desktop 1280x800 and tablet 834x1112, then `steps/D-15.md`, the row tick, `validation.json` and the crosswalk test to 20, `generate.mjs`, and the proof commit. Then H2: `verify.mjs` pinning both commits.
-2. **The other 11 not-assessed document rows:** D-01, D-03 to D-08, D-10 to D-13. Each needs a fresh row-specific review first; it may land as verified, partial or gap.
-3. **The 90 partial rows.** Close the named remaining boundary of each (usually inspected desktop and tablet captures, or proof across the whole app instead of one surface). Concentrated in C, T, D, I, R, X and Z.
+1. **The document rows are assessed (25 Oct 2026).** No row is not-assessed any more. 13 of the 15 document rows are verified (D-15 among them); D-11 (no OCR) and D-12 (no drawn callout symbol or exported hyperlink) are partial. Do not restart the old D-15 plan.
+2. **Codex has three whole topics in `codex-work/`** (read `codex-work/README.md`): the drawing and takeoff editor (C-01/02/05 to 08/10 to 13, T-06/14/15, U-10), electrical (N-01 to N-14) and 3D review (R-01 to R-14, plus the Visualise first screen). Codex works in its own clones, delivers branches through `C:\repos\xray-coordination\codex-outbox.md`, and the chief chat merges them. Before picking a row in those lists, run `node scripts/coord/board.mjs status` and read the outbox; do not start the same rows in another chat.
+3. **The 106 partial rows.** Close the named remaining boundary of each (usually inspected desktop and tablet captures, or proof across the whole app instead of one surface). Concentrated in C, T, D, I, R, X and Z; the C, N, R and T ones are in Codex's topics.
 4. **Delivery waves for gap rows**, in the register's dependency order: project lifecycle (B, D, V), sheet sets and safe removal (D, T), rate books and worksheet mapping (E), bounded Firecrawl search with review before applying a rate (P, X), staff handoff then team storage (A, B, V), discipline scenarios (G to O, S, W, Y), then working-day and disaster-recovery runs before the release rows (Q, Z).
 5. **Dependency-blocked rows (19)** wait for a decision: an account service (all of A, much of V and Z) or a live search credential.
 6. **Known blockers:** B-05 offline restart (no service worker), U-03 multi-monitor and tablet gaps, B-11 forced mid-write termination, B-09/B-12/B-13 clean machine, Q-11 reproduced build, Q-13 installed-app verification (failed).
