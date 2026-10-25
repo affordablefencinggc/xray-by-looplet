@@ -80,41 +80,74 @@ def page_with(page, *, stroked=0, dark=0, pale=0, white=0, images=0):
 
 
 class NoWallExplanationTests(unittest.TestCase):
-    """When a sheet has shapes but no walls, say what it has, what is read, and what to do; never name a scale problem."""
+    """When a sheet has shapes but no walls, say what it has, what is read, what the next steps really are; never blame the scale, never call a thick stroke a band."""
 
-    def test_single_stroked_lines_are_counted_and_the_reading_rules_are_stated(self):
-        message = describe_no_walls({"pages": [page_with(1, stroked=8, white=40)]}, [1])
-        self.assertIn("scale was read", message)
+    def test_stroked_lines_are_counted_and_even_thick_ones_are_called_single_lines(self):
+        message = describe_no_walls({"pages": [page_with(1, stroked=8, white=40)]}, [1], "1:100")
+        self.assertIn("A 1:100 scale was read", message)
         self.assertIn("8 stroked-line shapes", message)
         self.assertIn("0 dark filled shapes", message)
+        self.assertIn("even thick ones, count as single lines", message)
         self.assertIn("dark filled bands 60 to 400 mm", message)
         self.assertIn("pairs of parallel lines", message)
-        self.assertIn("Takeoff", message)
         self.assertNotIn("No calibrated plan sheet", message)
 
-    def test_pale_fills_and_dark_fills_are_told_apart_and_white_panels_are_ignored(self):
-        message = describe_no_walls({"pages": [page_with(2, pale=6, dark=2, white=200)]}, [2])
-        self.assertIn("6 pale or tinted filled shapes", message)
-        self.assertIn("2 dark filled shapes", message)
-        self.assertIn("0 stroked-line shapes", message)
+    def test_the_next_steps_name_what_the_tools_really_do(self):
+        message = describe_no_walls({"pages": [page_with(1, stroked=8)]}, [1], "1:100")
+        self.assertIn("in Takeoff set the scale (enter 1:100)", message)
+        self.assertIn("measure with Run", message)
+        self.assertIn("makes no 3D model", message)
+        self.assertIn("Design > Architectural workspace", message)
+        self.assertIn("shows it in 3D", message)
+        self.assertLess(len(message), 700)
+        self.assertNotIn("2D source lines", message)
+
+    def test_a_scale_that_is_not_a_ratio_is_not_turned_into_an_instruction(self):
+        message = describe_no_walls({"pages": [page_with(1, stroked=2)]}, [1], "locked in Takeoff")
+        self.assertIn("A locked in Takeoff scale was read", message)
+        self.assertNotIn("(enter", message)
+        self.assertIn("A scale was read", describe_no_walls({"pages": [page_with(1, stroked=2)]}, [1]))
+
+    def test_the_cut_between_dark_and_pale_is_the_engines_own(self):
+        from xray.plan_trace import FILL_LUMINANCE_MAX
+        grey = int(255 * (FILL_LUMINANCE_MAX - 0.05))      # just darker than the engine's limit: it reads this as a wall fill
+        lighter = int(255 * (FILL_LUMINANCE_MAX + 0.05))   # just lighter: it does not
+        def fills(level):
+            return {"page": 1, "paths": [{"fill": True, "stroke": False, "fillColor": [level, level, level, 255], "commands": []}] * 5, "omissions": {"image": 0}}
+        self.assertIn("5 dark filled shapes", describe_no_walls({"pages": [fills(grey)]}, [1]))
+        self.assertIn("5 pale or tinted filled shapes", describe_no_walls({"pages": [fills(lighter)]}, [1]))
+
+    def test_dark_fills_that_are_not_wall_bands_say_so_instead_of_blaming_pale_fills(self):
+        message = describe_no_walls({"pages": [page_with(2, dark=8)]}, [2])
+        self.assertIn("8 dark filled shapes", message)
+        self.assertIn("None of the dark filled shapes is a band 60 to 400 mm thick", message)
+        self.assertIn("thicker or thinner walls are not read yet", message)
+        pale = describe_no_walls({"pages": [page_with(2, pale=6)]}, [2])
+        self.assertIn("lighter than mid-grey", pale)
+        mixed = describe_no_walls({"pages": [page_with(2, pale=6, dark=2, stroked=1, white=200)]}, [2])
+        self.assertIn("6 pale or tinted filled shapes", mixed)
+        self.assertIn("2 dark filled shapes", mixed)
 
     def test_the_sheet_with_the_most_shapes_among_the_candidates_is_described(self):
         message = describe_no_walls({"pages": [page_with(1, stroked=2), page_with(5, stroked=30), page_with(9, stroked=4)]}, [1, 5, 9])
-        self.assertIn("page 5", message)
+        self.assertIn("Page 5", message)
         self.assertIn("30 stroked-line shapes", message)
-        self.assertNotIn("page 1)", message)
+        self.assertNotIn("Page 1 ", message)
 
-    def test_a_scan_and_an_empty_sheet_are_named_for_what_they_are(self):
+    def test_a_scan_and_an_empty_sheet_are_named_and_never_promise_2d_lines(self):
         scan = describe_no_walls({"pages": [page_with(1, images=1)]}, [1])
         self.assertIn("scanned picture", scan)
         empty = describe_no_walls({"pages": [page_with(1)]}, [1])
         self.assertIn("no drawing lines or shapes", empty)
         self.assertIn("Takeoff", empty)
         self.assertIn("no drawing lines or shapes", describe_no_walls({"pages": []}, [1]))
+        for text in (scan, empty):
+            self.assertNotIn("2D source lines", text)
+            self.assertNotIn("scale was read", text)
 
     def test_pages_that_were_not_checked_are_not_described(self):
         message = describe_no_walls({"pages": [page_with(1, stroked=3), page_with(4, stroked=99)]}, [1])
-        self.assertIn("page 1", message)
+        self.assertIn("Page 1", message)
         self.assertIn("3 stroked-line shapes", message)
 
     def trace(self, error, extracted):
@@ -122,11 +155,13 @@ class NoWallExplanationTests(unittest.TestCase):
         with patch("xray.plan_trace_protocol.extract_pdf", return_value=extracted),              patch("xray.plan_trace_protocol._page_text", return_value={1: "ground floor plan"}),              patch("xray.plan_trace_protocol.build_scene", side_effect=error):
             return trace_request(request(), engine_runner=lambda path: engine)
 
-    def test_a_sheet_with_no_wall_bands_is_refused_with_the_explanation(self):
+    def test_a_sheet_with_no_wall_bands_is_refused_with_the_explanation_and_its_scale(self):
         with self.assertRaises(ProtocolError) as caught:
             self.trace(PlanTraceError("No wall bands found on this page; no scene written."), {"pages": [page_with(1, stroked=8)]})
-        self.assertIn("8 stroked-line shapes", str(caught.exception))
-        self.assertIn("dark filled bands", str(caught.exception))
+        text = str(caught.exception)
+        self.assertIn("8 stroked-line shapes", text)
+        self.assertIn("A 1:100 scale was read", text)
+        self.assertIn("(enter 1:100)", text)
 
     def test_any_other_refusal_keeps_its_own_reason_and_is_not_blamed_on_the_drawing_style(self):
         with self.assertRaises(ProtocolError) as caught:
