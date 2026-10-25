@@ -1,0 +1,1099 @@
+{
+  "schemaVersion": 1,
+  "method": "raw CDP hot-socket declarative opcode batch; fail-fast; reactive readiness",
+  "host": "Daniels",
+  "startedAt": "2026-10-25T14:57:40.642Z",
+  "completedAt": "2026-10-25T14:58:16.977Z",
+  "node": "v24.19.0",
+  "browserVersion": {
+    "protocolVersion": "1.3",
+    "product": "Chrome/155.0.8059.82",
+    "revision": "@c56fe5daef8be123f68808a4bb705ff378cd2019",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+    "jsVersion": "15.5.35.23"
+  },
+  "sourceCommitSha": "ee3679d951d48d54db2114de23e800271ab80afd",
+  "origin": "http://127.0.0.1:8101",
+  "sourceTreeClean": false,
+  "sourceHashes": {
+    "fast-cdp.mjs": "76c28120e2b3ff8bb0c3c5fa1bb09c6303f63ee9a1878aa5d0d0875c0e6d9319",
+    "run-fast-cdp.ps1": "75532a226e07f1665fcf9e9c884193badf2f778d553086ab34bd6fdbdbde95dc",
+    "invoke-dans1-fast-cdp.ps1": "29e174494fb34fa4acde2c8b0b8da1e82fd50945a31542f02e52bd2ca21f38e5",
+    "scenario:import-paste-names.scenario.json": "a0e00b8b302cee17e56f5da68ae9f06e091c4eec7f7a381d7797117a6b0ba2e0"
+  },
+  "scenarioSha256": "a0e00b8b302cee17e56f5da68ae9f06e091c4eec7f7a381d7797117a6b0ba2e0",
+  "plannedOperations": 194,
+  "completedOperations": 85,
+  "elapsedMs": 36333.863,
+  "verdict": "FAIL",
+  "error": {
+    "name": "ProductFailure",
+    "message": "Error: wait-for-function deadline: !!document.querySelector('[data-electrical-section=\"circuit-board-join\"]') && !!document.querySelector('[data-electrical-phase-unknown]')\n    at <anonymous>:19:58"
+  },
+  "browserErrors": [],
+  "expectedCancellations": [
+    {
+      "url": "http://127.0.0.1:8101/api/pricing-research",
+      "maximum": 2,
+      "reason": "A workflow change can cancel this exact read-only GET request in the originating browser context.",
+      "observed": 1
+    }
+  ],
+  "observedCancellations": [
+    {
+      "context": "desktop",
+      "url": "http://127.0.0.1:8101/api/pricing-research",
+      "reason": "A workflow change can cancel this exact read-only GET request in the originating browser context.",
+      "event": {
+        "requestId": "79860.894",
+        "timestamp": 775187.871846,
+        "type": "Fetch",
+        "errorText": "net::ERR_ABORTED",
+        "canceled": true
+      },
+      "timestamp": "2026-10-25T14:57:44.969Z"
+    }
+  ],
+  "screenshots": [
+    {
+      "eventId": "a4d7832e-735d-43be-a271-10eb30d4470b",
+      "context": "desktop",
+      "targetId": "C355EC9EC9221FED2F56C89544808056",
+      "file": "screens/desktop-boards.png",
+      "bytes": 123334,
+      "sha256": "c88cbfd98d94cdbf9dcfa644d1c433d428df9ef5cedbe6763a952050c0a45b78"
+    },
+    {
+      "eventId": "6e72751a-0128-41b5-b243-3a6ec0db67c9",
+      "context": "desktop",
+      "targetId": "C355EC9EC9221FED2F56C89544808056",
+      "file": "screens/desktop-mentions.png",
+      "bytes": 128498,
+      "sha256": "54268196f57894faff24c40c078019aeaa539c4ba5910ea8caa5c22a9bb755c7"
+    },
+    {
+      "eventId": "b2024e5b-6295-45a8-a15e-e5a3fdcad837",
+      "context": "desktop",
+      "targetId": "C355EC9EC9221FED2F56C89544808056",
+      "file": "screens/desktop-containment.png",
+      "bytes": 134720,
+      "sha256": "015d3d9c11a813868793126c3b0913891f295f8cfcce13209be1b54df7b9087f"
+    },
+    {
+      "eventId": "34ed5cce-26c3-4ba1-9337-faaf6cd4edd0",
+      "context": "desktop",
+      "targetId": "C355EC9EC9221FED2F56C89544808056",
+      "file": "screens/desktop-test-results.png",
+      "bytes": 128256,
+      "sha256": "13353beb28d3b3305fea1400dbd9ba25cc47578b5db3445bd1163078e541acd2"
+    },
+    {
+      "eventId": "ae240316-8b76-4ea9-8819-8e96ec559be2",
+      "context": "desktop",
+      "targetId": "C355EC9EC9221FED2F56C89544808056",
+      "file": "screens/desktop-loads.png",
+      "bytes": 141478,
+      "sha256": "b1c9e5af9a2bea576fa96cd6b9531a6546fbc14d6d1dd33a2e2ef3a846aae048"
+    },
+    {
+      "eventId": "07f47959-081e-4487-9dde-72026bf9aa9f",
+      "context": "desktop",
+      "targetId": "C355EC9EC9221FED2F56C89544808056",
+      "file": "failure-op-85-desktop.png",
+      "bytes": 120576,
+      "sha256": "9bba503e26748494a5e3dc889c7647d16a4c52b6bbf413a798e97f9de7f9e885"
+    }
+  ],
+  "cleanup": {
+    "attempted": true,
+    "disposed": [
+      "desktop"
+    ],
+    "errors": []
+  },
+  "receipts": [
+    {
+      "index": 0,
+      "opcode": "expect-cancelled-fetch",
+      "context": "http://127.0.0.1:8101/api/pricing-research",
+      "elapsedMs": 0.5586999999999946,
+      "value": {
+        "url": "http://127.0.0.1:8101/api/pricing-research",
+        "maximum": 2,
+        "reason": "A workflow change can cancel this exact read-only GET request in the originating browser context."
+      }
+    },
+    {
+      "index": 1,
+      "opcode": "context",
+      "context": "desktop",
+      "elapsedMs": 103.58139999999999,
+      "value": {
+        "created": "desktop",
+        "targetId": "C355EC9EC9221FED2F56C89544808056"
+      }
+    },
+    {
+      "index": 2,
+      "opcode": "viewport",
+      "context": "desktop",
+      "elapsedMs": 5.4994000000000085,
+      "value": {
+        "width": 1280,
+        "height": 800,
+        "deviceScaleFactor": 1,
+        "mobile": false
+      }
+    },
+    {
+      "index": 3,
+      "opcode": "navigate",
+      "context": "desktop",
+      "elapsedMs": 18.503199999999993,
+      "value": {
+        "frameId": "C355EC9EC9221FED2F56C89544808056",
+        "url": "http://127.0.0.1:8101/"
+      }
+    },
+    {
+      "index": 4,
+      "opcode": "wait",
+      "context": "desktop",
+      "elapsedMs": 3908.5568,
+      "value": true
+    },
+    {
+      "index": 5,
+      "opcode": "click-selector",
+      "context": "desktop",
+      "elapsedMs": 244.35480000000007,
+      "value": {
+        "selector": "nav[aria-label=\"Main workflow\"] .workflow-main-tabs button:nth-child(5)",
+        "count": 1,
+        "x": 835,
+        "y": 100,
+        "label": "Estimate",
+        "tagName": "button",
+        "method": "Input.dispatchMouseEvent"
+      }
+    },
+    {
+      "index": 6,
+      "opcode": "wait",
+      "context": "desktop",
+      "elapsedMs": 55.91269999999986,
+      "value": true
+    },
+    {
+      "index": 7,
+      "opcode": "click-selector",
+      "context": "desktop",
+      "elapsedMs": 46.29320000000007,
+      "value": {
+        "selector": ".industry-workbench > summary",
+        "count": 1,
+        "x": 563,
+        "y": 222,
+        "label": "Industry worksheets",
+        "tagName": "summary",
+        "method": "Input.dispatchMouseEvent"
+      }
+    },
+    {
+      "index": 8,
+      "opcode": "select",
+      "context": "desktop",
+      "elapsedMs": 6.306499999999687,
+      "value": {
+        "selector": "select[aria-label='Industry worksheet']",
+        "value": "electrical",
+        "tagName": "select",
+        "action": "select"
+      }
+    },
+    {
+      "index": 9,
+      "opcode": "wait",
+      "context": "desktop",
+      "elapsedMs": 10.483500000000276,
+      "value": true
+    },
+    {
+      "index": 10,
+      "opcode": "fill",
+      "context": "desktop",
+      "elapsedMs": 9.710599999999431,
+      "value": {
+        "selector": "[data-board-import] textarea",
+        "value": "board,total ways\nSYNTH-DB-1,8",
+        "tagName": "textarea",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 11,
+      "opcode": "click-selector",
+      "context": "desktop",
+      "elapsedMs": 41.251000000000204,
+      "value": {
+        "selector": "[data-board-import] button",
+        "count": 1,
+        "x": 387,
+        "y": 468,
+        "label": "Import boards",
+        "tagName": "button",
+        "method": "Input.dispatchMouseEvent"
+      }
+    },
+    {
+      "index": 12,
+      "opcode": "wait",
+      "context": "desktop",
+      "elapsedMs": 17.312200000000303,
+      "value": true
+    },
+    {
+      "index": 13,
+      "opcode": "fill",
+      "context": "desktop",
+      "elapsedMs": 7.873499999999694,
+      "value": {
+        "selector": "[data-board-import] textarea",
+        "value": "board,total ways\nSYNTH-DB-2,4",
+        "tagName": "textarea",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 14,
+      "opcode": "click-selector",
+      "context": "desktop",
+      "elapsedMs": 30.214100000000144,
+      "value": {
+        "selector": "[data-board-import] button",
+        "count": 1,
+        "x": 387,
+        "y": 468,
+        "label": "Import boards",
+        "tagName": "button",
+        "method": "Input.dispatchMouseEvent"
+      }
+    },
+    {
+      "index": 15,
+      "opcode": "wait",
+      "context": "desktop",
+      "elapsedMs": 2.195499999999811,
+      "value": true
+    },
+    {
+      "index": 16,
+      "opcode": "eval",
+      "context": "desktop",
+      "elapsedMs": 0.5036000000000058,
+      "value": {
+        "interrupted": false
+      }
+    },
+    {
+      "index": 17,
+      "opcode": "screenshot",
+      "context": "desktop",
+      "elapsedMs": 98.92079999999987,
+      "value": {
+        "eventId": "a4d7832e-735d-43be-a271-10eb30d4470b",
+        "context": "desktop",
+        "targetId": "C355EC9EC9221FED2F56C89544808056",
+        "file": "screens/desktop-boards.png",
+        "bytes": 123334,
+        "sha256": "c88cbfd98d94cdbf9dcfa644d1c433d428df9ef5cedbe6763a952050c0a45b78"
+      }
+    },
+    {
+      "index": 18,
+      "opcode": "fill",
+      "context": "desktop",
+      "elapsedMs": 2.644100000000435,
+      "value": {
+        "selector": "[data-mention-import] textarea",
+        "value": "document,circuit,board\nSYNTH-DWG-1,SYNTH-C1,SYNTH-DB-1",
+        "tagName": "textarea",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 19,
+      "opcode": "click-selector",
+      "context": "desktop",
+      "elapsedMs": 46.863900000000285,
+      "value": {
+        "selector": "[data-mention-import] button",
+        "count": 1,
+        "x": 393,
+        "y": 467,
+        "label": "Import mentions",
+        "tagName": "button",
+        "method": "Input.dispatchMouseEvent"
+      }
+    },
+    {
+      "index": 20,
+      "opcode": "wait",
+      "context": "desktop",
+      "elapsedMs": 18.088700000000244,
+      "value": true
+    },
+    {
+      "index": 21,
+      "opcode": "fill",
+      "context": "desktop",
+      "elapsedMs": 8.250600000000304,
+      "value": {
+        "selector": "[data-mention-import] textarea",
+        "value": "document,circuit,board\nSYNTH-DWG-2,SYNTH-C2,SYNTH-DB-2",
+        "tagName": "textarea",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 22,
+      "opcode": "click-selector",
+      "context": "desktop",
+      "elapsedMs": 39.902500000000146,
+      "value": {
+        "selector": "[data-mention-import] button",
+        "count": 1,
+        "x": 393,
+        "y": 467,
+        "label": "Import mentions",
+        "tagName": "button",
+        "method": "Input.dispatchMouseEvent"
+      }
+    },
+    {
+      "index": 23,
+      "opcode": "wait",
+      "context": "desktop",
+      "elapsedMs": 1.994300000000294,
+      "value": true
+    },
+    {
+      "index": 24,
+      "opcode": "eval",
+      "context": "desktop",
+      "elapsedMs": 0.5082000000002154,
+      "value": {
+        "interrupted": false
+      }
+    },
+    {
+      "index": 25,
+      "opcode": "screenshot",
+      "context": "desktop",
+      "elapsedMs": 97.42349999999988,
+      "value": {
+        "eventId": "6e72751a-0128-41b5-b243-3a6ec0db67c9",
+        "context": "desktop",
+        "targetId": "C355EC9EC9221FED2F56C89544808056",
+        "file": "screens/desktop-mentions.png",
+        "bytes": 128498,
+        "sha256": "54268196f57894faff24c40c078019aeaa539c4ba5910ea8caa5c22a9bb755c7"
+      }
+    },
+    {
+      "index": 26,
+      "opcode": "fill",
+      "context": "desktop",
+      "elapsedMs": 2.331000000000131,
+      "value": {
+        "selector": "[data-containment-import] textarea",
+        "value": "route,segment,length m,circuits\nSYNTH-R1,SYNTH-S1,4,SYNTH-C1",
+        "tagName": "textarea",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 27,
+      "opcode": "click-selector",
+      "context": "desktop",
+      "elapsedMs": 37.8729000000003,
+      "value": {
+        "selector": "[data-containment-import] button",
+        "count": 1,
+        "x": 421,
+        "y": 468,
+        "label": "Import containment routes",
+        "tagName": "button",
+        "method": "Input.dispatchMouseEvent"
+      }
+    },
+    {
+      "index": 28,
+      "opcode": "wait",
+      "context": "desktop",
+      "elapsedMs": 15.755799999999908,
+      "value": true
+    },
+    {
+      "index": 29,
+      "opcode": "fill",
+      "context": "desktop",
+      "elapsedMs": 6.030499999999847,
+      "value": {
+        "selector": "[data-containment-import] textarea",
+        "value": "route,segment,length m,circuits\nSYNTH-R2,SYNTH-S2,5,SYNTH-C2",
+        "tagName": "textarea",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 30,
+      "opcode": "click-selector",
+      "context": "desktop",
+      "elapsedMs": 55.598399999999856,
+      "value": {
+        "selector": "[data-containment-import] button",
+        "count": 1,
+        "x": 421,
+        "y": 467,
+        "label": "Import containment routes",
+        "tagName": "button",
+        "method": "Input.dispatchMouseEvent"
+      }
+    },
+    {
+      "index": 31,
+      "opcode": "wait",
+      "context": "desktop",
+      "elapsedMs": 3.9333000000005995,
+      "value": true
+    },
+    {
+      "index": 32,
+      "opcode": "eval",
+      "context": "desktop",
+      "elapsedMs": 0.9937999999992826,
+      "value": {
+        "interrupted": false
+      }
+    },
+    {
+      "index": 33,
+      "opcode": "screenshot",
+      "context": "desktop",
+      "elapsedMs": 76.4984999999997,
+      "value": {
+        "eventId": "b2024e5b-6295-45a8-a15e-e5a3fdcad837",
+        "context": "desktop",
+        "targetId": "C355EC9EC9221FED2F56C89544808056",
+        "file": "screens/desktop-containment.png",
+        "bytes": 134720,
+        "sha256": "015d3d9c11a813868793126c3b0913891f295f8cfcce13209be1b54df7b9087f"
+      }
+    },
+    {
+      "index": 34,
+      "opcode": "eval",
+      "context": "desktop",
+      "elapsedMs": 1.722899999999754,
+      "value": true
+    },
+    {
+      "index": 35,
+      "opcode": "click-selector",
+      "context": "desktop",
+      "elapsedMs": 40.46510000000035,
+      "value": {
+        "selector": "button[data-proof-target=\"required-test\"]",
+        "count": 1,
+        "x": 382,
+        "y": 467,
+        "label": "Add required test",
+        "tagName": "button",
+        "method": "Input.dispatchMouseEvent"
+      }
+    },
+    {
+      "index": 36,
+      "opcode": "fill",
+      "context": "desktop",
+      "elapsedMs": 12.72400000000016,
+      "value": {
+        "selector": "input[id$=\"-tr-0-circuit\"]",
+        "value": "SYNTH-C1",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 37,
+      "opcode": "fill",
+      "context": "desktop",
+      "elapsedMs": 24.443599999999606,
+      "value": {
+        "selector": "input[id$=\"-tr-0-type\"]",
+        "value": "continuity",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 38,
+      "opcode": "fill",
+      "context": "desktop",
+      "elapsedMs": 14.640399999999318,
+      "value": {
+        "selector": "input[id$=\"-tr-0-unit\"]",
+        "value": "ohm",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 39,
+      "opcode": "fill",
+      "context": "desktop",
+      "elapsedMs": 15.413899999999558,
+      "value": {
+        "selector": "input[id$=\"-tr-0-limit-value\"]",
+        "value": "1",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 40,
+      "opcode": "fill",
+      "context": "desktop",
+      "elapsedMs": 21.36909999999989,
+      "value": {
+        "selector": "input[id$=\"-tr-0-limit-ref\"]",
+        "value": "SYNTHETIC TEST PLAN",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 41,
+      "opcode": "fill",
+      "context": "desktop",
+      "elapsedMs": 15.360000000000582,
+      "value": {
+        "selector": "[data-test-result-import] textarea",
+        "value": "circuit,test,value,unit,date,instrument id,tested by\nSYNTH-C1,continuity,1,ohm,2026-10-26,SYNTH-I1,Synthetic Tester",
+        "tagName": "textarea",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 42,
+      "opcode": "click-selector",
+      "context": "desktop",
+      "elapsedMs": 60.05659999999989,
+      "value": {
+        "selector": "[data-test-result-import] button",
+        "count": 1,
+        "x": 398,
+        "y": 467,
+        "label": "Import test results",
+        "tagName": "button",
+        "method": "Input.dispatchMouseEvent"
+      }
+    },
+    {
+      "index": 43,
+      "opcode": "wait",
+      "context": "desktop",
+      "elapsedMs": 18.128600000000006,
+      "value": true
+    },
+    {
+      "index": 44,
+      "opcode": "eval",
+      "context": "desktop",
+      "elapsedMs": 9.586999999999534,
+      "value": true
+    },
+    {
+      "index": 45,
+      "opcode": "click-selector",
+      "context": "desktop",
+      "elapsedMs": 55.309299999999894,
+      "value": {
+        "selector": "button[data-proof-target=\"required-test\"]",
+        "count": 1,
+        "x": 382,
+        "y": 467,
+        "label": "Add required test",
+        "tagName": "button",
+        "method": "Input.dispatchMouseEvent"
+      }
+    },
+    {
+      "index": 46,
+      "opcode": "fill",
+      "context": "desktop",
+      "elapsedMs": 4.3159999999998035,
+      "value": {
+        "selector": "input[id$=\"-tr-0-circuit\"]",
+        "value": "SYNTH-C1",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 47,
+      "opcode": "fill",
+      "context": "desktop",
+      "elapsedMs": 20.813199999999597,
+      "value": {
+        "selector": "input[id$=\"-tr-0-type\"]",
+        "value": "continuity",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 48,
+      "opcode": "fill",
+      "context": "desktop",
+      "elapsedMs": 7.809299999999894,
+      "value": {
+        "selector": "input[id$=\"-tr-0-unit\"]",
+        "value": "ohm",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 49,
+      "opcode": "fill",
+      "context": "desktop",
+      "elapsedMs": 1.5192999999999302,
+      "value": {
+        "selector": "input[id$=\"-tr-0-limit-value\"]",
+        "value": "1",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 50,
+      "opcode": "fill",
+      "context": "desktop",
+      "elapsedMs": 1.2250000000003638,
+      "value": {
+        "selector": "input[id$=\"-tr-0-limit-ref\"]",
+        "value": "SYNTHETIC TEST PLAN",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 51,
+      "opcode": "fill",
+      "context": "desktop",
+      "elapsedMs": 2.5005999999993946,
+      "value": {
+        "selector": "[data-test-result-import] textarea",
+        "value": "circuit,test,value,unit,date,instrument id,tested by\nSYNTH-C2,continuity,2,ohm,2026-10-26,SYNTH-I2,Synthetic Tester",
+        "tagName": "textarea",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 52,
+      "opcode": "click-selector",
+      "context": "desktop",
+      "elapsedMs": 56.67279999999937,
+      "value": {
+        "selector": "[data-test-result-import] button",
+        "count": 1,
+        "x": 398,
+        "y": 467,
+        "label": "Import test results",
+        "tagName": "button",
+        "method": "Input.dispatchMouseEvent"
+      }
+    },
+    {
+      "index": 53,
+      "opcode": "wait",
+      "context": "desktop",
+      "elapsedMs": 2.1066000000000713,
+      "value": true
+    },
+    {
+      "index": 54,
+      "opcode": "eval",
+      "context": "desktop",
+      "elapsedMs": 0.49659999999948923,
+      "value": {
+        "interrupted": false
+      }
+    },
+    {
+      "index": 55,
+      "opcode": "screenshot",
+      "context": "desktop",
+      "elapsedMs": 74.39780000000064,
+      "value": {
+        "eventId": "34ed5cce-26c3-4ba1-9337-faaf6cd4edd0",
+        "context": "desktop",
+        "targetId": "C355EC9EC9221FED2F56C89544808056",
+        "file": "screens/desktop-test-results.png",
+        "bytes": 128256,
+        "sha256": "13353beb28d3b3305fea1400dbd9ba25cc47578b5db3445bd1163078e541acd2"
+      }
+    },
+    {
+      "index": 56,
+      "opcode": "fill",
+      "context": "desktop",
+      "elapsedMs": 2.686700000000201,
+      "value": {
+        "selector": "[data-load-schedule-import] textarea",
+        "value": "circuit,board,way,load kw,circuit phase,way phase\nSYNTH-C3,SYNTH-DB-1,1,4,3-phase,",
+        "tagName": "textarea",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 57,
+      "opcode": "click-selector",
+      "context": "desktop",
+      "elapsedMs": 47.7461000000003,
+      "value": {
+        "selector": "[data-load-schedule-import] button",
+        "count": 1,
+        "x": 401,
+        "y": 467,
+        "label": "Import circuit loads",
+        "tagName": "button",
+        "method": "Input.dispatchMouseEvent"
+      }
+    },
+    {
+      "index": 58,
+      "opcode": "wait",
+      "context": "desktop",
+      "elapsedMs": 1.5723000000007232,
+      "value": true
+    },
+    {
+      "index": 59,
+      "opcode": "fill",
+      "context": "desktop",
+      "elapsedMs": 6.0634000000000015,
+      "value": {
+        "selector": "[data-load-schedule-import] textarea",
+        "value": "circuit,board,way,load kw,circuit phase,way phase\nSYNTH-C4,SYNTH-DB-1,2,2,L1,L1",
+        "tagName": "textarea",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 60,
+      "opcode": "click-selector",
+      "context": "desktop",
+      "elapsedMs": 43.763600000000224,
+      "value": {
+        "selector": "[data-load-schedule-import] button",
+        "count": 1,
+        "x": 401,
+        "y": 467,
+        "label": "Import circuit loads",
+        "tagName": "button",
+        "method": "Input.dispatchMouseEvent"
+      }
+    },
+    {
+      "index": 61,
+      "opcode": "wait",
+      "context": "desktop",
+      "elapsedMs": 5.030900000000656,
+      "value": true
+    },
+    {
+      "index": 62,
+      "opcode": "eval",
+      "context": "desktop",
+      "elapsedMs": 7.045499999999265,
+      "value": {
+        "interrupted": false
+      }
+    },
+    {
+      "index": 63,
+      "opcode": "screenshot",
+      "context": "desktop",
+      "elapsedMs": 75.99049999999988,
+      "value": {
+        "eventId": "ae240316-8b76-4ea9-8819-8e96ec559be2",
+        "context": "desktop",
+        "targetId": "C355EC9EC9221FED2F56C89544808056",
+        "file": "screens/desktop-loads.png",
+        "bytes": 141478,
+        "sha256": "b1c9e5af9a2bea576fa96cd6b9531a6546fbc14d6d1dd33a2e2ef3a846aae048"
+      }
+    },
+    {
+      "index": 64,
+      "opcode": "eval",
+      "context": "desktop",
+      "elapsedMs": 0.7244000000000597,
+      "value": true
+    },
+    {
+      "index": 65,
+      "opcode": "click-selector",
+      "context": "desktop",
+      "elapsedMs": 39.702000000000226,
+      "value": {
+        "selector": "button[data-proof-target=\"identity-circuit\"]",
+        "count": 1,
+        "x": 380,
+        "y": 467,
+        "label": "Add listed circuit",
+        "tagName": "button",
+        "method": "Input.dispatchMouseEvent"
+      }
+    },
+    {
+      "index": 66,
+      "opcode": "fill",
+      "context": "desktop",
+      "elapsedMs": 7.373599999999897,
+      "value": {
+        "selector": "input[id$='-ic-0-id']",
+        "value": "SYNTH-C1",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 67,
+      "opcode": "fill",
+      "context": "desktop",
+      "elapsedMs": 20.274600000000646,
+      "value": {
+        "selector": "input[id$='-ic-0-board']",
+        "value": "SYNTH-DB-1",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 68,
+      "opcode": "fill",
+      "context": "desktop",
+      "elapsedMs": 12.330200000000332,
+      "value": {
+        "selector": "input[id$='-ic-0-desc']",
+        "value": "Synthetic circuit",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 69,
+      "opcode": "fill",
+      "context": "desktop",
+      "elapsedMs": 11.15769999999975,
+      "value": {
+        "selector": "input[id$='-ic-0-ref']",
+        "value": "SYNTHETIC TEST REGISTER",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 70,
+      "opcode": "eval",
+      "context": "desktop",
+      "elapsedMs": 2.0882000000001426,
+      "value": true
+    },
+    {
+      "index": 71,
+      "opcode": "click-selector",
+      "context": "desktop",
+      "elapsedMs": 52.97059999999965,
+      "value": {
+        "selector": "button[data-proof-target=\"identity-circuit\"]",
+        "count": 1,
+        "x": 380,
+        "y": 468,
+        "label": "Add listed circuit",
+        "tagName": "button",
+        "method": "Input.dispatchMouseEvent"
+      }
+    },
+    {
+      "index": 72,
+      "opcode": "fill",
+      "context": "desktop",
+      "elapsedMs": 6.116899999999987,
+      "value": {
+        "selector": "input[id$='-ic-1-id']",
+        "value": "SYNTH-C2",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 73,
+      "opcode": "fill",
+      "context": "desktop",
+      "elapsedMs": 12.05239999999958,
+      "value": {
+        "selector": "input[id$='-ic-1-board']",
+        "value": "SYNTH-DB-2",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 74,
+      "opcode": "fill",
+      "context": "desktop",
+      "elapsedMs": 12.035699999999451,
+      "value": {
+        "selector": "input[id$='-ic-1-desc']",
+        "value": "Synthetic circuit",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 75,
+      "opcode": "fill",
+      "context": "desktop",
+      "elapsedMs": 13.14429999999993,
+      "value": {
+        "selector": "input[id$='-ic-1-ref']",
+        "value": "SYNTHETIC TEST REGISTER",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 76,
+      "opcode": "eval",
+      "context": "desktop",
+      "elapsedMs": 3.7726999999995314,
+      "value": true
+    },
+    {
+      "index": 77,
+      "opcode": "click-selector",
+      "context": "desktop",
+      "elapsedMs": 52.41619999999966,
+      "value": {
+        "selector": "button[data-proof-target=\"identity-document\"]",
+        "count": 1,
+        "x": 402,
+        "y": 468,
+        "label": "Add drawing or schedule",
+        "tagName": "button",
+        "method": "Input.dispatchMouseEvent"
+      }
+    },
+    {
+      "index": 78,
+      "opcode": "fill",
+      "context": "desktop",
+      "elapsedMs": 8.959600000000137,
+      "value": {
+        "selector": "input[id$='-id-0-doc']",
+        "value": "SYNTH-DWG-1",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 79,
+      "opcode": "fill",
+      "context": "desktop",
+      "elapsedMs": 19.168499999999767,
+      "value": {
+        "selector": "input[id$='-id-0-rev']",
+        "value": "A",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 80,
+      "opcode": "eval",
+      "context": "desktop",
+      "elapsedMs": 7.751800000000003,
+      "value": true
+    },
+    {
+      "index": 81,
+      "opcode": "click-selector",
+      "context": "desktop",
+      "elapsedMs": 86.27959999999985,
+      "value": {
+        "selector": "button[data-proof-target=\"identity-document\"]",
+        "count": 1,
+        "x": 402,
+        "y": 467,
+        "label": "Add drawing or schedule",
+        "tagName": "button",
+        "method": "Input.dispatchMouseEvent"
+      }
+    },
+    {
+      "index": 82,
+      "opcode": "fill",
+      "context": "desktop",
+      "elapsedMs": 17.69290000000001,
+      "value": {
+        "selector": "input[id$='-id-1-doc']",
+        "value": "SYNTH-DWG-2",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 83,
+      "opcode": "fill",
+      "context": "desktop",
+      "elapsedMs": 19.847999999999956,
+      "value": {
+        "selector": "input[id$='-id-1-rev']",
+        "value": "A",
+        "tagName": "input",
+        "action": "fill"
+      }
+    },
+    {
+      "index": 84,
+      "opcode": "click-selector",
+      "context": "desktop",
+      "elapsedMs": 82.44210000000021,
+      "value": {
+        "selector": "form[data-electrical-worksheet] button[type=\"submit\"]",
+        "count": 1,
+        "x": 388,
+        "y": 468,
+        "label": "Calculate electrical draft",
+        "tagName": "button",
+        "method": "Input.dispatchMouseEvent"
+      }
+    },
+    {
+      "index": 85,
+      "opcode": "wait",
+      "context": "desktop",
+      "elapsedMs": 30022.918500000003,
+      "error": "Error: wait-for-function deadline: !!document.querySelector('[data-electrical-section=\"circuit-board-join\"]') && !!document.querySelector('[data-electrical-phase-unknown]')\n    at <anonymous>:19:58"
+    }
+  ],
+  "limitations": [
+    "Browser-level CDP is host authority and is never delegated to untrusted workers.",
+    "This runner proves the supplied loopback scenario only; it does not claim deployment or live-device verification."
+  ]
+}
