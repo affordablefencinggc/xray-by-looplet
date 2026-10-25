@@ -22,6 +22,7 @@ import { createModelScope, type ModelScopeOptions } from "./ModelScope";
 import { BuildingVisualSettings } from "./BuildingVisualSettings";
 import { createBuildingEnvironment } from "./BuildingEnvironment";
 import { createFirstPersonNavigation } from "./FirstPersonNavigation";
+import { attachOrbitKeyboard } from "./orbitKeyboard";
 import { WalkStartDialog, type WalkStart } from "./WalkStartDialog";
 import type { NavigationMode } from "./navigationMovement";
 import { createWalkCollisionWorld } from "./walkCollision";
@@ -494,6 +495,8 @@ function createBuildingScene(
       onNavigation(mode);
     },
   });
+  // R-14: the canvas takes focus, and orbit, pan, zoom and fit work from the keyboard while the orbit controls own the view (not during fly or walk).
+  const detachKeyboard = attachOrbitKeyboard({ canvas: renderer.domElement, camera: () => camera, controls: () => controls, fit: () => { navigation?.stop(); fit(); }, invalidate, active: () => controls.enabled });
   return {
     interactDoor: () => doors?.interact(),
     navigate: (mode, start) => navigation!.start(mode, start),
@@ -706,6 +709,7 @@ function createBuildingScene(
         draftsman.dispose();
         draftsman = null;
       }
+      detachKeyboard();
       navigation?.dispose();
       doors?.dispose();
       arm?.dispose();

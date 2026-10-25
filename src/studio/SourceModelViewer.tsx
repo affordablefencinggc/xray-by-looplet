@@ -7,6 +7,7 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import type { PresentationModel, PresentationPart } from "./sourceModel.ts";
 import { FRAMING_ROLE_COLORS, FRAMING_ROLE_LEGEND, framingRoleColor } from "./framingPalette.ts";
 import { useSourceModelParts } from "./SourceModelPartsContext.tsx";
+import { attachOrbitKeyboard } from "./orbitKeyboard.ts";
 
 type Props = {
   model: PresentationModel | null;
@@ -224,7 +225,8 @@ export function SourceModelViewer({ model, planName, message, mode = "components
       camera.lookAt(center);
       camera.updateProjectionMatrix();
     };
-    const fit = () => positionCamera(viewRef.current);
+    // Fit puts the camera back AND the orbit target back on the model: a pan moves the target, and a camera reset that left it behind could not bring a panned-away model back.
+    const fit = () => { positionCamera(viewRef.current); orbit.target.copy(center); };
 
     scene.add(new THREE.HemisphereLight(colorToken(host, "--color-card"), colorToken(host, "--color-muted"), 2.0));
     const key = new THREE.DirectionalLight(colorToken(host, "--color-card"), 3.0);
@@ -418,6 +420,8 @@ export function SourceModelViewer({ model, planName, message, mode = "components
     };
     orbit.addEventListener("change", draw);
     controlsRef.current = { setView, fit, setWireframe: setWireframeMode, render: draw };
+    // R-14: the canvas takes focus and the orbit, pan, zoom and fit controls work from the keyboard as well as the pointer.
+    const detachKeyboard = attachOrbitKeyboard({ canvas: renderer.domElement, camera: () => camera, controls: () => orbit, fit: () => { fit(); orbit.update(); draw(); }, invalidate: draw });
     syncVisibleParts();
 
     const raycaster = new THREE.Raycaster();
@@ -473,6 +477,7 @@ export function SourceModelViewer({ model, planName, message, mode = "components
       if (pendingFrame) cancelAnimationFrame(pendingFrame);
       resize.disconnect();
       orbit.removeEventListener("change", draw);
+      detachKeyboard();
       host.removeEventListener("wheel", guardWheel, true);
       renderer.domElement.removeEventListener("pointerdown", notePress);
       renderer.domElement.removeEventListener("click", selectPart);
