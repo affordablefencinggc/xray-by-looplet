@@ -836,27 +836,46 @@ export const rows = {
     ],
   },
   "U-01": {
-    title: "Role-specific workspace presets", state: "partial", pkg: PKG("u01-role-presets"), harness: "u01-role-presets",
-    acceptance: "Architect and estimator get useful tools without separate data copies.",
-    priorState: "partial",
-    reading: "I read it as: an architect and an estimator can each be put straight in front of the tools they use, and neither needs their own copy of the project. The register's boundary was that there were no role presets and that without accounts a role cannot be selected. I added presets as a preference of the browser profile, since accounts do not exist, and kept them to the one thing that is safe and useful: choosing where the app opens.",
-    summary: "Settings > Layout now starts with 'Where the app opens': Everyone, Architect and Estimator, each with a sentence saying what it does. Everyone opens on Drawings as before, Architect opens on Design > Sketch & redesign, and Estimator opens on Estimate > Costs & pricing. A preset hides no screen, copies no project data and changes nothing in the project; an explicit link (?pane=model) wins over it; unknown or unreadable stored values read as Everyone; and the choice is stored in this browser profile only, which the screen says. In the browser at both viewports I proved with real clicks and reloads: with no preset the app opens on Drawings; choosing Architect and reloading opens Design > Sketch & redesign; choosing Estimator and reloading opens Estimate > Costs & pricing; under the estimator preset all six main screens are still reachable; the same project is open under every preset (the same project id) and the saved project record in storage is byte-identical after switching, with no second project record created; a link to the 3D viewer is not overridden; and Everyone returns to Drawings. The Q-02 smoke gate was run after the change: 90 screens, 0 problems.",
-    changed: [
-      "`src/studio/rolePreset.ts` (new): the three presets, where each opens, and safe read and write of the stored choice.",
-      "`src/studio/SettingsRail.tsx`: the 'Where the app opens' control in Settings > Layout.",
-      "`src/studio/Studio.tsx`: after the project loads, open on the preset's screen unless a link names one.",
-      "`src/studio/rolePreset.test.ts` (new): the preset rules, storage that throws, and that the module touches no project data.",
-    ],
-    code: ["src/studio/rolePreset.ts", "src/studio/rolePreset.test.ts", "src/studio/SettingsRail.tsx", "src/studio/Studio.tsx"],
-    suites: [{ name: "role presets", log: "tests/role-presets-suite.log", note: "rolePreset.test.ts" }],
-    red: ["With the line that applies the preset removed from Studio.tsx the harness fails at the first check after choosing Architect: the app opened on 'Drawings', not 'Design' (tests/red-without-landing-pane.json); the line was then restored."],
-    browser: ["At 1280x800 and 834x1112 with real clicks and reloads. Click paths: Settings > Layout > Architect, reload; Settings > Layout > Estimator, reload; each of the six main tabs; reload with ?pane=model; Settings > Layout > Everyone, reload. Captures of the Settings control and the Design and Estimate openings were inspected."],
-    limits: [
-      "Partial, as the register said: there are no accounts, so a role cannot belong to a person; this preset belongs to the browser profile and is shared by anyone using it.",
-      "A preset only chooses the opening screen. It does not change which tools, panels or commands are shown, so an architect and an estimator see the same app; I chose not to hide anything because the main complaint is not being able to find things.",
-      "The role names are three fixed choices; there is no engineer, surveyor or builder preset and no way to define one.",
-      "Verified in the live development browser at desktop 1280x800 and tablet 834x1112 only: no production-built or native acceptance is claimed, and Jev review is pending.",
-    ],
+      "title": "Role-specific workspace presets",
+      "state": "partial",
+      "pkg": "proof/growth/2026-10-22-u01-role-presets",
+      "harness": "u01-role-presets",
+      "acceptance": "Architect and estimator get useful tools without separate data copies.",
+      "priorState": "partial",
+      "reading": "I read it as: an architect and an estimator can each be put straight in front of the tools they use, and neither needs their own copy of the project. The register's boundary was that there were no role presets and that without accounts a role cannot be selected. I added presets as a preference of the browser profile, since accounts do not exist, and kept them to the one thing that is safe and useful: choosing where the app opens.",
+      "summary": "Settings > Layout now starts with 'Where the app opens': Everyone, Architect and Estimator, each with a sentence saying what it does. Everyone opens on Drawings as before, Architect opens on Design > Sketch & redesign, and Estimator opens on Estimate > Costs & pricing. A preset hides no screen, copies no project data and changes nothing in the project; an explicit link (?pane=model) wins over it; unknown or unreadable stored values read as Everyone; and the choice is stored in this browser profile only, which the screen says. In the browser at both viewports I proved with real clicks and reloads: with no preset the app opens on Drawings; choosing Architect and reloading opens Design > Sketch & redesign; choosing Estimator and reloading opens Estimate > Costs & pricing; under the estimator preset all six main screens are still reachable; the same project is open under every preset (the same project id) and the saved project record in storage is byte-identical after switching, with no second project record created; a link to the 3D viewer is not overridden; and Everyone returns to Drawings. The Q-02 smoke gate was run after the change: 90 screens, 0 problems.",
+      "changed": [
+          "`src/studio/rolePreset.ts` (new): the three presets, where each opens, and safe read and write of the stored choice.",
+          "`src/studio/SettingsRail.tsx`: the 'Where the app opens' control in Settings > Layout.",
+          "`src/studio/Studio.tsx`: after the project loads, open on the preset's screen unless a link names one.",
+          "`src/studio/rolePreset.test.ts` (new): the preset rules, storage that throws, and that the module touches no project data.",
+          "`src/studio/Studio.tsx`, `src/studio/lastPane.ts`, `src/studio/SettingsRail.tsx` (the checker's Walk 37): the app now reopens on the screen the person was last on in the project, so where it opens is: an explicit link first, then the remembered screen, then the role preset, then Drawings. Choosing a role preset in Settings forgets the remembered screens, so the preset the person has just chosen decides the next open. The U-01 harness caught this: before the preset change forgot the remembered screen, Everyone opened on Estimate and the harness failed at \"Everyone opens on Drawings again\" (actual Estimate, expected Drawings)."
+      ],
+      "code": [
+          "src/studio/rolePreset.ts",
+          "src/studio/rolePreset.test.ts",
+          "src/studio/SettingsRail.tsx",
+          "src/studio/Studio.tsx"
+      ],
+      "suites": [
+          {
+              "name": "role presets",
+              "log": "tests/role-presets-suite.log",
+              "note": "rolePreset.test.ts"
+          }
+      ],
+      "red": [
+          "With the line that applies the preset removed from Studio.tsx the harness fails at the first check after choosing Architect: the app opened on 'Drawings', not 'Design' (tests/red-without-landing-pane.json); the line was then restored."
+      ],
+      "browser": [
+          "At 1280x800 and 834x1112 with real clicks and reloads. Click paths: Settings > Layout > Architect, reload; Settings > Layout > Estimator, reload; each of the six main tabs; reload with ?pane=model; Settings > Layout > Everyone, reload. Captures of the Settings control and the Design and Estimate openings were inspected."
+      ],
+      "limits": [
+          "Partial, as the register said: there are no accounts, so a role cannot belong to a person; this preset belongs to the browser profile and is shared by anyone using it.",
+          "A preset only chooses the opening screen. It does not change which tools, panels or commands are shown, so an architect and an estimator see the same app; I chose not to hide anything because the main complaint is not being able to find things.",
+          "The role names are three fixed choices; there is no engineer, surveyor or builder preset and no way to define one.",
+          "Verified in the live development browser at desktop 1280x800 and tablet 834x1112 only: no production-built or native acceptance is claimed, and Jev review is pending."
+      ]
   },
   "Z-09": {
     title: "Performance and resource limits", state: "partial", pkg: PKG("z09-resource-limits"), harness: "z09-resource-limits",

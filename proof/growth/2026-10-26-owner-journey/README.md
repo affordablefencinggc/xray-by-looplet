@@ -17,3 +17,9 @@ S3. Looked at the first screen as a stranger would: the header now reads Untitle
 S7. Went to Estimate, reloaded: the app reopened on Estimate with the name and save state; went to Takeoff, reloaded: Takeoff; damaged the remembered value by hand: Drawings, as before.
 
 Not done here (left with the chief, who holds the pricing files): the jump to "Explicit sheet coverage inputs" after "Mark quote as issued" (S7, second half).
+
+## Order of precedence (found by the U-01 role-preset harness)
+
+Where the app opens is now: an explicit link first, then the screen the person was last on in this project, then their role preset, then Drawings. Choosing a role preset in Settings forgets the remembered screens, so the preset just chosen decides the next open. The first version let the remembered screen beat a freshly chosen preset: the U-01 harness failed at "Everyone opens on Drawings again" (actual Estimate, expected Drawings), which is the red run for this rule; the rows U-01, U-02, U-13 and others were re-proved at the final code.
+
+The "Price it" step of the first-screen guide now says a typed rate needs no price sheet (the chief's request, after the typed-rate worksheet landed).
