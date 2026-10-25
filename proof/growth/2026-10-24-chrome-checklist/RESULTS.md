@@ -2003,3 +2003,209 @@ Captures (opened):
 - w41-lost-visualise-cannot-show-the-design-desktop.png
 - w41-workspace-stacked-tablet.png
 - w41-3d-under-overlays-tablet.png
+
+## Walk 42: a fencer quoting a 38 m pool fence from a sketch (integration 7ac84f09, which contains 21b55e02; headless Playwright only; own clone and dev server on port 8121, stopped afterwards; evidence only)
+
+The person: a fencer (the audience the app was first built for) quoting a customer for a 1.2 m aluminium pool fence along a rectangular back yard. They hold only a sketch.
+
+The sketch is walk-42/fixture/Synthetic-Backyard-Fence-Sketch.pdf, made by walk-42/fixture/make-sketch.mjs. It shows:
+- a 14 x 12 m yard drawn at 1:100 on A4;
+- the fence on three sides, 12 + 14 + 12 = 38 m, with the house on the fourth;
+- two 1.0 m gates (gate 1 self-closing) and an existing corner post at the back-left corner;
+- posts at 2.4 m maximum spacing.
+
+Everything is synthetic.
+
+How it was walked:
+- **Desktop 1280x800, first time.** walk-42/driver.mjs, choosing each action from the screen. Record: walk-42/journey-desktop.json, 55 actions.
+  - My first sketch was drawn 0.5% small, and the app measured exactly what was drawn (37.82 m, which is 38 x 0.995). I fixed the sketch and repeated the route in a fresh profile from action #010. That error was mine, not the app's.
+  - Actions #009, #017 and #021 failed because of my harness, as their notes say.
+- **The route replayed at both sizes** in fresh profiles (walk-42/replay.mjs; replay-desktop.json and replay-tablet.json): open the sketch, scale, trace, Fencing settings, two gates, two items, two typed rates, the quote, a reload and the 3 m change.
+
+### Do the counts follow round-up and the spacing rule?
+
+**There are no counts to check.** On this path the app produces no post, rail, pailing, panel, gate-kit, concrete or fixing quantities at all. That holds even with:
+- the run set to Takeoff type "Fencing", Pool barrier, 1.2 m high and "Bay width (m) 2.4";
+- both gates fully described;
+- the run and gates approved in Checks (0 blockers, READY).
+
+"Project material takeoff" stays at "Material lines 0". Estimate's "BOM readiness" stays at "Ruleset: Not run / Quantity state: Not built", with no button to run or build it.
+
+So the round-up rule cannot be confirmed or broken here; a fencer would still count every post by hand. The 2.4 m bay width is stored on the run, but no screen I found uses it.
+
+My hand count for this job (the owner's rule, round up, spacings are maximums):
+
+| Part | 38 m job | 41 m job |
+|---|---|---|
+| Posts, one continuous run: ceil(L / 2.4) + 1 | ceil(15.83) + 1 = **17** | ceil(17.08) + 1 = **19** |
+| Posts, side by side (12 m, 14 m, 12 m) | 6 + 7 + 6 = 19, less 2 shared corners = **17** | depends where the 3 m goes |
+| New posts, with the existing corner post reused | **16** | **18** |
+| Bays at 2.4 m maximum | 5 + 6 + 5 = **16** | 18 as one run |
+| Gate posts, hinge and latch for two 1.0 m gates | not in the 17 above; up to 4 more, depending on where the gates fall | same |
+
+What the app does give:
+- the measured length (38.00 m);
+- the gate deduction (2 x 1.0 m = -2.00 m, so a net run of 36.00 m);
+- a hand-made item list (Pool fence 36.00 m, Pool gates 2 ea).
+
+| Goal | Clicks and typed fields (desktop, first time) | Screens read | Expected | What happened |
+|---|---|---|---|---|
+| (a) Find the fencing job | 4 clicks (Open drawing, Measure it, Apply printed scale twice), then 1 choice after tracing | 4 | "Fencing" or "New fence quote" on the first screen | Nothing on the first screen mentions fencing. Commands "fence", "fencing" and "pool" find nothing; "gate" gives "Takeoff: Measure". Fencing appears only after tracing a run: its "Takeoff type" starts at "General construction" ("General takeoffs do not generate fencing materials"). The new card "Your drawing is in. What next?" and a scale field filled from "1:100" on the sketch both helped. |
+| (b) Run, spacing, gates | Run: 6 clicks. Settings: 6 choices and 3 typed fields. Gates: 1 click each plus 9 fields each | 4 | Trace, type spacing, place gates | The run measured **38.00 m**. Pool barrier has no defaults; product, height and bay width are typed. Each click with the Gate tool makes one whole gate: my two-click guess made two gates on the back fence (S1). There is no "self-closing" choice; I wrote it into Latch and Gate notes. A gate cannot be selected again once deselected (L2). |
+| (c) Materials list | 9 screens tried, 3 approvals | 9 | Posts, rails, pailings, gates, concrete, fixings | **Blocked (B1).** |
+| (d) Price | 6 clicks, 12 typed fields and 7 choices (two items and their 3 assignments, then two typed rates) | 3 | A fencing price list, or per-metre and per-gate rates | No fencing price list is built in (Library 0). Typed rates work: 36 m x 165.00 = AUD 5940.00 and 2 ea x 590.00 = AUD 1180.00, subtotal AUD 7120.00 tax excluded (10%). The item quantities (36.00 m, 2 ea) are **not offered** to the rate form; I retyped them. |
+| (e) Customer quote | 3 clicks, 5 fields | 1 | A quote to send | One page: two lines, "Subtotal (plus tax 10%) AUD 7120.00 / Tax AUD 712.00 / Total AUD 7832.00", correct by hand. It still shows "Prepared: 2026-10-25" (the UTC day) under rates effective 2026-10-26, "Typed by you" with hashes, and "Quantities come from drawing takeoff". |
+| (f) Come back the next day | 0 | 1 | Reopen where I was | **It reopened on Estimate, where I left it**, with the priced lines, run, gates, items and run settings all back. |
+| (g) Change to 41 m | 4 clicks and a drag | 2 | Type 41, see everything update | There is no length or vertex field; I dragged the end vertex 3 m and got **40.99 m** gross. The items updated at once (fence 38.99 m), but **the priced line and quote stay at 36 m and AUD 5940.00 with no warning** (L1). |
+
+### Ranked findings
+
+**Blocked:**
+- **B1. No fencing materials are generated (missing feature).** This is the point that affects real quotes.
+  - Where I looked:
+    - Takeoff > Quantities & components, which opens on "Components & source trials" (bolts) with "Open bolt-count trial";
+    - Project material takeoff ("Material lines 0", and the unrelated public "Thornton Fire Station 8 - 1,260 pages");
+    - the whole Measure page;
+    - Visualise, which looks for building walls;
+    - Estimate ("BOM readiness: Ruleset Not run, Quantity state Not built");
+    - Commands ("BOM", "ruleset", "post", "build" find nothing; "material" gives Quantities & components);
+    - Checks, where I cleared all 5 blockers.
+  - Nothing produced a single post, rail, pailing, panel, concrete bag or fixing.
+  - The only quantity tool is the general "Takeoff items" (name, Length/Area/Count, waste %, stock length).
+  - Captures: screens/w42-blocked-no-fence-materials-desktop.png, w42-lost-bom-not-built-no-way-to-build-desktop.png, w42-lost-quantities-opens-on-bolt-components-desktop.png, w42-lost-material-takeoff-empty-desktop.png and w42-checks-blockers-approve-to-build-desktop.png.
+
+**Lost (found only by trying everything):**
+- **L1. A changed length does not reach the price or the quote (missing feature).**
+  - After the run grew to 40.99 m (net 38.99 m), the fence item updated, but the priced line still reads "36 m x 165.00 = AUD 5940.00". Nothing says the measurement changed. The typed rate keeps its own typed quantity.
+  - The quote would go out at 36 m.
+  - Captures: screens/w42-length-by-drag-40-99-desktop.png and w42-lost-price-stays-36-m-after-length-change-desktop.png.
+- **L2. A gate cannot be selected again (missing feature and behaviour).**
+  - Once a gate is deselected:
+    - clicking its dot on the plan selects the run;
+    - its row in the measurement list is not clickable;
+    - Cancel then a click does the same.
+  - The only ways back are the Checks issue links ("Gate 02 needs hardware, post size") or removing and re-placing the gate.
+  - Removing uses a browser confirm ("Remove Gate 02 from sheet 1? Its measurement and any linked gate or review decision go with it.").
+  - The re-placed gate was named **"Gate 02" again, next to the existing "Gate 02"**. Checks then lists two "Gate 02" entries.
+  - Captures: screens/w42-lost-gate-cannot-be-reselected-desktop.png and w42-checks-blockers-approve-to-build-desktop.png.
+- **L3. Fencing is hidden (wording and placement).**
+  - It is not on the first screen, in the guide or in Commands.
+  - It appears only as a "Takeoff type" choice on a run after the run is traced, and that choice starts at "General construction".
+
+**Slowed (found, but late or after doubt):**
+- **S1. One click makes a gate (wording).** The Gate tool gives no hint. I expected to click both ends of the opening, as for a run, and made two gates on the same side.
+  - Each gate deducts its clear width (default 1 m) from the run, which is right: 38.00 - 2.00 = 36.00 m.
+  - Capture: screens/w42-slowed-each-gate-click-is-a-gate-desktop.png.
+- **S2. Gate details are not a fencer's (missing feature and wording).**
+  - There is no "self-closing" choice for a pool gate; Hardware, Latch, Gate post size and Finish are free text.
+  - Checks blocks until "hardware, post size" are filled.
+  - The gate fields have no linked labels, so a screen reader would not name them.
+- **S3. Nothing marks the existing corner post (missing feature).** "Post overrides" per corner takes size, length, embedment and notes, but has no "existing, do not supply". "Corner treatments" offers Standard, Boxed, Mitred, End and Custom.
+- **S4. Approval before quantities (wording).**
+  - Checks says "Canonical readiness, 5 blockers, BLOCKED" and needs a Reviewer name and an Approve per run and gate.
+  - Approving changed nothing downstream (B1).
+  - Every field edit makes a new revision (the run reached revision 18), so the approved revision goes stale with the next edit.
+- **S5. No exact length (missing feature).** There is no length or vertex field; 1 screen pixel is about 5 cm at 1:100, so I could reach 40.99 m but not 41.00 m.
+- **S6. No fencing price list (missing feature).** Library is 0, and Settings > Price sheets is the separate empty "Reference price sheet" (see walk 40). Typed rates fill the gap, but the item quantities are retyped.
+
+Words I had to guess:
+- **Takeoff:** Takeoff type, General construction, Assembly / system, Profile / product, Bay width (does it mean post spacing?), Ground, Sleepers, Existing structure / element removal, Retaining, Corner treatments, Post overrides, embedment.
+- **Gates:** Gate deduction, Associated run, Ground clearance.
+- **Review and records:** Merge runs, Quantity origins, Model-linked, Link a model part, Drawing lineage, Canonical readiness, Entity decisions, Reviewer.
+- **Quantities:** BOM readiness, Ruleset, Quantity state, Commercial boundary, Components & source trials.
+- **Tool names with shortcut letters:** "Run L", "Gate C", "Marker K".
+
+Messages that did not tell me what to do:
+- "General takeoffs do not generate fencing materials." (Fencing ones generated none either.)
+- "BOM readiness: Ruleset Not run, Quantity state Not built." (No way to run or build.)
+- "Gate 02 needs hardware, post size." (Shown twice for two gates with the same name.)
+- "No command matches "fence". Try a tab name such as Takeoff, Estimate or Checks."
+- "Drawing lineage needs attention: Lock a calibration tied to the active source drawing and sheet." (Shown before the scale was set.)
+- Visualise: "A 1:100 scale was read, but no walls were found ... measure with Run (that prices the work but makes no 3D model)".
+
+### Wording or missing feature
+
+| Item | Kind | Point |
+|---|---|---|
+| A fence materials list from run length, bay width, height, gates and corners: posts by ceil(L / spacing) + 1 per run, rails, pailings or panels, gate kits and gate posts, concrete, fixings, existing posts excluded | missing feature | B1, S3 |
+| A typed rate or priced line linked to its takeoff item, updated or flagged when the measurement changes | missing feature | L1 |
+| Select a gate again; unique gate names; an in-app confirm | missing feature and behaviour | L2 |
+| Fencing on the first screen, in the guide and in Commands; Fencing as the default takeoff type for a fencing job | wording and placement | L3 |
+| Gate tool hint ("click the fence where the gate goes") | wording | S1 |
+| Pool gate choices (self-closing, self-latching); labelled gate fields | missing feature and wording | S2 |
+| Approval that leads somewhere, or no approval needed before quantities | wording and behaviour | S4 |
+| Type a run or side length | missing feature | S5 |
+| A built-in or importable fencing price list | missing feature | S6 |
+
+Top-level controls on screen, desktop first-time run:
+
+| Point in the journey | Controls |
+|---|---|
+| First screen | 21 |
+| Sketch open ("What next?") | 30 |
+| Measure | 34 |
+| Scale applied | 46 |
+| Run traced | 57 |
+| Fencing settings | 57 |
+| Gate placed | 55 |
+| Quantities & components | 35 |
+| Project material takeoff | 29 |
+| Visualise | 31 |
+| Estimate | 32 |
+| Checks (blocked) | 39 |
+| Checks (approved) | 34 |
+| Takeoff items | 42 |
+| Priced worksheet | 32 |
+| Quote section | 32 |
+| After reload | 35 |
+| Vertex dragged | 52 |
+
+Route replay at both sizes:
+
+| Step | Desktop | Tablet |
+|---|---|---|
+| First screen | 21 | 26 |
+| Sketch open | 30 | 26 |
+| Measure it, scale | 46 | 25 |
+| Run traced | 57 | 44 |
+| Fencing settings | 59 | 36 |
+| Two gates | 55 | 45 |
+| Takeoff items | 47 | 39 |
+| Typed rates | 30 | 27 |
+| Draft quote | 32 | 24 |
+| After reload | 35 | 32 |
+| 3 m longer | 34 | 33 |
+
+Tablet (replay, knowing the way): every step worked, with the same numbers (38.00 m traced, 36.00 m net, AUD 7120.00 and 7832.00, 40.99 m after the drag, the priced line still at 36 m) and no page overflow. No new blocked or lost point.
+
+The replays logged no browser errors. Visualise logged a server 422 in the desktop journey, as in walk 41.
+
+What I could not verify or did not try:
+- A timber paling or Colorbond run, and whether those systems generate materials.
+- Corner treatments' effect.
+- The Live assistant.
+- Issuing the quote, the handover ZIP and the email buttons.
+- Splitting the run per side.
+- A screen reader.
+- The legacy fencing engine pack (not reachable from this screen).
+- Jev review is pending; no approval is claimed.
+
+Evidence:
+- walk-42/journey-desktop.json, replay-desktop.json and replay-tablet.json
+- walk-42/draft-quote-38m.pdf and draft-quote-38m-tablet.pdf
+- walk-42/fixture/Synthetic-Backyard-Fence-Sketch.pdf and make-sketch.mjs
+- the scripts: walk-42/replay.mjs, driver.mjs and act.mjs
+
+Captures (opened):
+- screens/w42-blocked-no-fence-materials-desktop.png
+- w42-lost-bom-not-built-no-way-to-build-desktop.png
+- w42-lost-quantities-opens-on-bolt-components-desktop.png
+- w42-lost-material-takeoff-empty-desktop.png
+- w42-checks-blockers-approve-to-build-desktop.png
+- w42-lost-gate-cannot-be-reselected-desktop.png
+- w42-slowed-each-gate-click-is-a-gate-desktop.png
+- w42-length-by-drag-40-99-desktop.png
+- w42-lost-price-stays-36-m-after-length-change-desktop.png
+- w42-next-day-reopens-on-estimate-desktop.png
+- w42-run-specification-tablet.png
+- w42-run-and-gates-tablet.png
