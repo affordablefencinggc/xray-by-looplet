@@ -1,6 +1,8 @@
 import type { Pane } from "./store";
+import { INDUSTRY_WORKSHEETS } from "./industries/industryChoice.ts";
+import type { IndustryDraftId } from "./industries/draftStorage.ts";
 
-export type CommandAction = { type: "pane"; pane: Pane } | { type: "openPlan" } | { type: "settings" } | { type: "shortcuts" };
+export type CommandAction = { type: "pane"; pane: Pane } | { type: "worksheet"; industry: IndustryDraftId } | { type: "openPlan" } | { type: "settings" } | { type: "shortcuts" };
 export type PaletteCommand = { id: string; label: string; group: string; keywords: string; action: CommandAction };
 
 /**
@@ -15,6 +17,7 @@ export const PALETTE_COMMANDS: readonly PaletteCommand[] = [
   { id: "pane-model", label: "Visualise: 3D viewer", group: "Go to", keywords: "3d model viewer orbit fly walk", action: { type: "pane", pane: "model" } },
   { id: "pane-render", label: "Visualise: Renders", group: "Go to", keywords: "render image visualise", action: { type: "pane", pane: "render" } },
   { id: "pane-cost", label: "Estimate: Costs & pricing", group: "Go to", keywords: "estimate price books quote rates supplier cost worksheet", action: { type: "pane", pane: "cost" } },
+  ...INDUSTRY_WORKSHEETS.map((worksheet): PaletteCommand => ({ id: `worksheet-${worksheet.id}`, label: `Estimate: ${worksheet.label} worksheet`, group: "Go to", keywords: `industry worksheet ${worksheet.keywords}`, action: { type: "worksheet", industry: worksheet.id } })),
   { id: "pane-review", label: "Checks: Review issues", group: "Go to", keywords: "checks issues review readiness", action: { type: "pane", pane: "review" } },
   { id: "pane-proof", label: "Checks: Evidence & exports", group: "Go to", keywords: "evidence export proof csv pdf", action: { type: "pane", pane: "proof" } },
   { id: "open-plan", label: "Open a drawing", group: "Do", keywords: "import upload plan pdf dxf svg", action: { type: "openPlan" } },

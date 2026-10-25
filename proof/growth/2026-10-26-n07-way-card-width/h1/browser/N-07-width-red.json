@@ -1,0 +1,348 @@
+{
+  "schema": "xray.electrical.n07-way-card-width/v1",
+  "mode": "expect-red",
+  "baseUrl": "http://127.0.0.1:8101/",
+  "startedAt": "2026-10-25T19:11:30.333Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "branch": "feature/electrical-phases",
+    "checkoutCommit": "ee07d9a40dc27891a6e6cbfa7747028295b636c9",
+    "runtimeFileSha256": {
+      "src/studio/industries/electrical/ElectricalDraftResult.tsx": "863c0686957529dac925396fca4743d145e4900bcbdf2a3b78c937c1b17915a4",
+      "src/studio/industries/industryDrafts.css": "fdd4aa377d41cd057a998cd6d1e659c44b1e2c841e10623e573042271db19d87"
+    }
+  },
+  "input": "Synthetic electrical inputs only. Long circuit identifier is a layout stress value; the equipment rating source says SYNTHETIC TEST TABLE - not a standard.",
+  "runs": [
+    {
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "board-way-and-equipment-details-readable-in-cards",
+          "pass": true,
+          "cardCount": 3,
+          "boardSummary": "Board DB-1 Total ways 6 Used 3 Spare 3 Spare way numbers 4, 5, 6",
+          "equipmentSummary": "DB-1 way 1 - SYNTH-CIRCUIT-IDENTIFIER-THAT-EXCEEDS-NORMAL-WIDTH-0123456789 Phase L1 Device CB-SYN-1 Rating (A) 37 Rating source SYNTHETIC TEST TABLE - not a standard; Imported from pasted CSV 1, line 2 Revision SYNTH-REV-A Row source Imported from pasted CSV 1, line 2 DB-1 way 2 - C2 Phase L2 Device Not supplied Rating (A) Not supplied Ra",
+          "cardMetrics": [
+            {
+              "width": 494,
+              "scrollWidth": 494,
+              "title": "DB-1 way 1 - SYNTH-CIRCUIT-IDENTIFIER-THAT-EXCEEDS-NORMAL-WIDTH-0123456789"
+            },
+            {
+              "width": 494,
+              "scrollWidth": 494,
+              "title": "DB-1 way 2 - C2"
+            },
+            {
+              "width": 494,
+              "scrollWidth": 494,
+              "title": "DB-1 way 3 - C3"
+            }
+          ]
+        },
+        {
+          "id": "no-page-width-horizontal-overflow",
+          "pass": true,
+          "viewportWidth": 1280,
+          "documentWidth": 1280
+        },
+        {
+          "id": "expected-red-narrow-table-columns",
+          "pass": true,
+          "tableWidth": 496,
+          "narrowColumns": [
+            {
+              "label": "Drop (V)",
+              "width": 46
+            },
+            {
+              "label": "Drop (%)",
+              "width": 49
+            },
+            {
+              "label": "Your limit (%)",
+              "width": 65
+            },
+            {
+              "label": "Within your limit",
+              "width": 74
+            }
+          ],
+          "guidance": ""
+        }
+      ],
+      "captures": [
+        {
+          "file": "h1/runs-red/desktop-1280x800/01-table-columns-collapsed.png",
+          "label": "Baseline result table compresses its columns inside the narrow result panel",
+          "bytes": 151600,
+          "sha256": "191be5385f0bda484782de440091bc15715f70ee3ed7c1d1b6c1a76d02eb6148",
+          "width": 1280,
+          "height": 800
+        },
+        {
+          "file": "h1/runs-red/desktop-1280x800/03-way-equipment-card.png",
+          "label": "The way equipment card retains its phase, equipment, rating source, revision and row source",
+          "bytes": 115640,
+          "sha256": "5dd16cfb946c378212a3547d7ec899f6aac7c6353f7441166caad82fd309a11a",
+          "width": 1280,
+          "height": 800
+        }
+      ],
+      "layout": {
+        "viewportWidth": 1280,
+        "documentWidth": 1280,
+        "wrapperClientWidth": 496,
+        "wrapperScrollWidth": 496,
+        "wrapperTabIndex": null,
+        "wrapperRole": null,
+        "wrapperLabel": null,
+        "guidance": "",
+        "tableWidth": 496,
+        "tableMinWidth": "0px",
+        "tableLayout": "auto",
+        "columns": [
+          {
+            "label": "Circuit",
+            "width": 262
+          },
+          {
+            "label": "Drop (V)",
+            "width": 46
+          },
+          {
+            "label": "Drop (%)",
+            "width": 49
+          },
+          {
+            "label": "Your limit (%)",
+            "width": 65
+          },
+          {
+            "label": "Within your limit",
+            "width": 74
+          }
+        ],
+        "firstRow": [
+          {
+            "text": "SYNTH-CIRCUIT-IDENTIFIER-THAT-EXCEEDS-NORMAL-WIDTH-0123456789",
+            "width": 262,
+            "scrollWidth": 262,
+            "clientWidth": 262
+          },
+          {
+            "text": "5.5",
+            "width": 46,
+            "scrollWidth": 46,
+            "clientWidth": 46
+          },
+          {
+            "text": "2.391",
+            "width": 49,
+            "scrollWidth": 49,
+            "clientWidth": 49
+          },
+          {
+            "text": "5",
+            "width": 65,
+            "scrollWidth": 65,
+            "clientWidth": 65
+          },
+          {
+            "text": "Yes",
+            "width": 74,
+            "scrollWidth": 74,
+            "clientWidth": 74
+          }
+        ]
+      }
+    },
+    {
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "board-way-and-equipment-details-readable-in-cards",
+          "pass": true,
+          "cardCount": 3,
+          "boardSummary": "Board DB-1 Total ways 6 Used 3 Spare 3 Spare way numbers 4, 5, 6",
+          "equipmentSummary": "DB-1 way 1 - SYNTH-CIRCUIT-IDENTIFIER-THAT-EXCEEDS-NORMAL-WIDTH-0123456789 Phase L1 Device CB-SYN-1 Rating (A) 37 Rating source SYNTHETIC TEST TABLE - not a standard; Imported from pasted CSV 1, line 2 Revision SYNTH-REV-A Row source Imported from pasted CSV 1, line 2 DB-1 way 2 - C2 Phase L2 Device Not supplied Rating (A) Not supplied Ra",
+          "cardMetrics": [
+            {
+              "width": 724,
+              "scrollWidth": 724,
+              "title": "DB-1 way 1 - SYNTH-CIRCUIT-IDENTIFIER-THAT-EXCEEDS-NORMAL-WIDTH-0123456789"
+            },
+            {
+              "width": 724,
+              "scrollWidth": 724,
+              "title": "DB-1 way 2 - C2"
+            },
+            {
+              "width": 724,
+              "scrollWidth": 724,
+              "title": "DB-1 way 3 - C3"
+            }
+          ]
+        },
+        {
+          "id": "no-page-width-horizontal-overflow",
+          "pass": true,
+          "viewportWidth": 834,
+          "documentWidth": 834
+        },
+        {
+          "id": "expected-red-narrow-table-columns",
+          "pass": true,
+          "tableWidth": 726,
+          "narrowColumns": [
+            {
+              "label": "Drop (V)",
+              "width": 60
+            },
+            {
+              "label": "Drop (%)",
+              "width": 63
+            },
+            {
+              "label": "Your limit (%)",
+              "width": 88
+            }
+          ],
+          "guidance": ""
+        }
+      ],
+      "captures": [
+        {
+          "file": "h1/runs-red/tablet-834x1112/01-table-columns-collapsed.png",
+          "label": "Baseline result table compresses its columns inside the narrow result panel",
+          "bytes": 109284,
+          "sha256": "7f7c3b631a5f703874601c7db12dc0179709cbbaf128694464869d760d83f360",
+          "width": 834,
+          "height": 1112
+        },
+        {
+          "file": "h1/runs-red/tablet-834x1112/03-way-equipment-card.png",
+          "label": "The way equipment card retains its phase, equipment, rating source, revision and row source",
+          "bytes": 78220,
+          "sha256": "579f92e9342a6b102a6fd5e25aa17d812a538d40664101767b0b767fcd14ce00",
+          "width": 834,
+          "height": 1112
+        }
+      ],
+      "layout": {
+        "viewportWidth": 834,
+        "documentWidth": 834,
+        "wrapperClientWidth": 726,
+        "wrapperScrollWidth": 726,
+        "wrapperTabIndex": null,
+        "wrapperRole": null,
+        "wrapperLabel": null,
+        "guidance": "",
+        "tableWidth": 726,
+        "tableMinWidth": "0px",
+        "tableLayout": "auto",
+        "columns": [
+          {
+            "label": "Circuit",
+            "width": 412
+          },
+          {
+            "label": "Drop (V)",
+            "width": 60
+          },
+          {
+            "label": "Drop (%)",
+            "width": 63
+          },
+          {
+            "label": "Your limit (%)",
+            "width": 88
+          },
+          {
+            "label": "Within your limit",
+            "width": 103
+          }
+        ],
+        "firstRow": [
+          {
+            "text": "SYNTH-CIRCUIT-IDENTIFIER-THAT-EXCEEDS-NORMAL-WIDTH-0123456789",
+            "width": 412,
+            "scrollWidth": 412,
+            "clientWidth": 412
+          },
+          {
+            "text": "5.5",
+            "width": 60,
+            "scrollWidth": 60,
+            "clientWidth": 60
+          },
+          {
+            "text": "2.391",
+            "width": 63,
+            "scrollWidth": 63,
+            "clientWidth": 63
+          },
+          {
+            "text": "5",
+            "width": 88,
+            "scrollWidth": 88,
+            "clientWidth": 88
+          },
+          {
+            "text": "Yes",
+            "width": 103,
+            "scrollWidth": 103,
+            "clientWidth": 103
+          }
+        ]
+      }
+    }
+  ],
+  "browserErrors": [],
+  "finishedAt": "2026-10-25T19:11:35.463Z",
+  "captures": [
+    {
+      "file": "h1/runs-red/desktop-1280x800/01-table-columns-collapsed.png",
+      "label": "Baseline result table compresses its columns inside the narrow result panel",
+      "bytes": 151600,
+      "sha256": "191be5385f0bda484782de440091bc15715f70ee3ed7c1d1b6c1a76d02eb6148",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "file": "h1/runs-red/desktop-1280x800/03-way-equipment-card.png",
+      "label": "The way equipment card retains its phase, equipment, rating source, revision and row source",
+      "bytes": 115640,
+      "sha256": "5dd16cfb946c378212a3547d7ec899f6aac7c6353f7441166caad82fd309a11a",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "file": "h1/runs-red/tablet-834x1112/01-table-columns-collapsed.png",
+      "label": "Baseline result table compresses its columns inside the narrow result panel",
+      "bytes": 109284,
+      "sha256": "7f7c3b631a5f703874601c7db12dc0179709cbbaf128694464869d760d83f360",
+      "width": 834,
+      "height": 1112
+    },
+    {
+      "file": "h1/runs-red/tablet-834x1112/03-way-equipment-card.png",
+      "label": "The way equipment card retains its phase, equipment, rating source, revision and row source",
+      "bytes": 78220,
+      "sha256": "579f92e9342a6b102a6fd5e25aa17d812a538d40664101767b0b767fcd14ce00",
+      "width": 834,
+      "height": 1112
+    }
+  ],
+  "result": "EXPECTED RED: result-table columns collapse at the compact panel width"
+}

@@ -1,0 +1,944 @@
+{
+  "schema": "xray.owner-journey-2/v1",
+  "baseUrl": "http://127.0.0.1:8081/",
+  "mode": "green",
+  "startedAt": "2026-10-25T19:38:49.961Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "Synthetic-Printed-Scale-Plan.pdf": {
+      "path": "proof/growth/2026-10-25-plan-trace-always-ask/fixture/Synthetic-Printed-Scale-Plan.pdf",
+      "sha256": "c895f828cb4d0c6391a61c57084ac7d06223dee3a6362f34f19782e6081c5198"
+    }
+  },
+  "source": {
+    "commit": "da604affecd6cbc13b9e38b36b5af747bc0f0142",
+    "subject": "feat(words): the ten words a first-time builder had to guess say what they mean, on hover and, for two, on the page",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "model": "industry worksheets: command list and reopen",
+          "steps": [
+            {
+              "id": "the-command-list-finds-electrical-by-name",
+              "pass": true,
+              "text": "first results: Estimate: Electrical worksheet Go to"
+            },
+            {
+              "id": "it-goes-to-estimate",
+              "pass": true,
+              "text": "tab: Estimate"
+            },
+            {
+              "id": "the-section-is-open-on-electrical",
+              "pass": true,
+              "text": "open true; worksheet electrical"
+            },
+            {
+              "id": "the-next-day-the-app-opens-on-estimate",
+              "pass": true,
+              "text": "tab: Estimate"
+            },
+            {
+              "id": "with-the-section-open-on-the-worksheet-last-used",
+              "pass": true,
+              "text": "open true; worksheet electrical"
+            },
+            {
+              "id": "a-worksheet-chosen-by-hand-is-remembered-too",
+              "pass": true,
+              "text": "worksheet plumbing"
+            },
+            {
+              "id": "a-section-the-person-closed-stays-closed",
+              "pass": true,
+              "text": "open false"
+            }
+          ]
+        },
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "model": "Checks with and without a drawing",
+          "steps": [
+            {
+              "id": "a-job-with-no-drawing-says-the-drawing-checks-do-not-apply",
+              "pass": true,
+              "text": "section (296x265, on screen true): ReadinessNo drawing yetnot applicableNo drawing yet, so the drawing checks do not apply. Open a drawing and the checks start. Prices and other worksheets are checked where you enter them.Go to Drawing"
+            },
+            {
+              "id": "it-does-not-list-blockers-for-steps-that-cannot-have-happened",
+              "pass": true,
+              "text": "mentions \"blockers\": false"
+            },
+            {
+              "id": "its-button-goes-to-drawings",
+              "pass": true,
+              "text": "tab: Drawings"
+            },
+            {
+              "id": "with-a-drawing-the-checks-are-listed-as-before",
+              "pass": true,
+              "text": "no-drawing section 0; blockers heading true"
+            }
+          ]
+        },
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "model": "plan trace, framing notice",
+          "steps": [
+            {
+              "id": "the-notice-is-under-the-3d-model-not-above-it",
+              "pass": true,
+              "text": "canvas 386-866; notice 1011-1058"
+            },
+            {
+              "id": "it-says-in-builder-words-how-many-walls-are-too-thick",
+              "pass": true,
+              "text": "notice: Wall framing was not drawn: No wall in this trace could be framed. 8 walls are thicker than the framing rules allow (212 mm against a limit of 200 mm), so they were not framed. 3 openings were not framed: it does not sit in or between wall pieces on one line, "
+            },
+            {
+              "id": "it-shows-no-internal-ids-and-no-and-more",
+              "pass": true,
+              "text": "ids false; \"and N more\" false"
+            },
+            {
+              "id": "it-says-the-model-is-not-affected",
+              "pass": true,
+              "text": "says so true"
+            },
+            {
+              "id": "nothing-about-framing-is-above-the-model",
+              "pass": true,
+              "text": "0 framing notice(s) above it"
+            }
+          ]
+        },
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "model": "plain words",
+          "steps": [
+            {
+              "id": "mcp-says-what-it-is",
+              "pass": true,
+              "text": "title: MCP lets another AI assistant, such as Claude Desktop or Cursor, work with this project on this computer. It is optional."
+            },
+            {
+              "id": "checks-says-what-it-is",
+              "pass": true,
+              "text": "title: Checks lists what is still open before you export: missing scale, unreviewed runs, other gaps."
+            },
+            {
+              "id": "run-says-what-it-is",
+              "pass": true,
+              "text": "title: A run is a length you measure along the plan: a wall, a fence line, a pipe."
+            },
+            {
+              "id": "gate-says-what-it-is",
+              "pass": true,
+              "text": "title: A gate is an opening you count on the plan: a gate, door or other gap in a run."
+            },
+            {
+              "id": "marker-says-what-it-is",
+              "pass": true,
+              "text": "title: A marker is a labelled point you drop on the plan to remember a spot."
+            },
+            {
+              "id": "scope-says-what-it-is",
+              "pass": true,
+              "text": "title: Scope puts a magnifier on the plan so you can place points precisely."
+            },
+            {
+              "id": "drawing-lineage-says-what-it-is",
+              "pass": true,
+              "text": "title: Drawing lineage is which drawing, revision and sheet a scale or measurement came from."
+            },
+            {
+              "id": "evidence-layers-says-what-it-is-on-the-page",
+              "pass": true,
+              "text": "line: What the project has recorded so far.; title Evidence layers counts what the project has recorded so far: measurements, takeoff evidence and review flags."
+            },
+            {
+              "id": "the-two-model-views-are-explained-on-the-page",
+              "pass": true,
+              "text": "line (on screen true): Existing building visualisation is a 3D model traced from your plan. Source-linked components are the parts read straight from a CAD drawing."
+            },
+            {
+              "id": "source-linked-components-says-what-it-is",
+              "pass": true,
+              "text": "title: Source-linked components are the parts read straight from a CAD drawing (DXF or IFC), each one tied to its place in the drawing."
+            },
+            {
+              "id": "existing-building-visualisation-says-what-it-is",
+              "pass": true,
+              "text": "title: Existing building visualisation is a 3D model traced from the walls and openings of your plan."
+            },
+            {
+              "id": "isometric-says-what-it-is",
+              "pass": true,
+              "text": "title: Isometric is a three-quarter view from above, so you see two sides and the roof."
+            },
+            {
+              "id": "regenerate-says-what-it-is",
+              "pass": true,
+              "text": "title: Regenerate from current PDF traces the plan again from the drawing as it is now."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "model": "industry worksheets: command list and reopen",
+          "steps": [
+            {
+              "id": "the-command-list-finds-electrical-by-name",
+              "pass": true,
+              "text": "first results: Estimate: Electrical worksheet Go to"
+            },
+            {
+              "id": "it-goes-to-estimate",
+              "pass": true,
+              "text": "tab: Estimate"
+            },
+            {
+              "id": "the-section-is-open-on-electrical",
+              "pass": true,
+              "text": "open true; worksheet electrical"
+            },
+            {
+              "id": "the-next-day-the-app-opens-on-estimate",
+              "pass": true,
+              "text": "tab: Estimate"
+            },
+            {
+              "id": "with-the-section-open-on-the-worksheet-last-used",
+              "pass": true,
+              "text": "open true; worksheet electrical"
+            },
+            {
+              "id": "a-worksheet-chosen-by-hand-is-remembered-too",
+              "pass": true,
+              "text": "worksheet plumbing"
+            },
+            {
+              "id": "a-section-the-person-closed-stays-closed",
+              "pass": true,
+              "text": "open false"
+            }
+          ]
+        },
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "model": "Checks with and without a drawing",
+          "steps": [
+            {
+              "id": "a-job-with-no-drawing-says-the-drawing-checks-do-not-apply",
+              "pass": true,
+              "text": "section (810x154, on screen true): ReadinessNo drawing yetnot applicableNo drawing yet, so the drawing checks do not apply. Open a drawing and the checks start. Prices and other worksheets are checked where you enter them.Go to Drawing"
+            },
+            {
+              "id": "it-does-not-list-blockers-for-steps-that-cannot-have-happened",
+              "pass": true,
+              "text": "mentions \"blockers\": false"
+            },
+            {
+              "id": "its-button-goes-to-drawings",
+              "pass": true,
+              "text": "tab: Drawings"
+            },
+            {
+              "id": "with-a-drawing-the-checks-are-listed-as-before",
+              "pass": true,
+              "text": "no-drawing section 0; blockers heading true"
+            }
+          ]
+        },
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "model": "plan trace, framing notice",
+          "steps": [
+            {
+              "id": "the-notice-is-under-the-3d-model-not-above-it",
+              "pass": true,
+              "text": "canvas 421-1088; notice 1234-1298"
+            },
+            {
+              "id": "it-says-in-builder-words-how-many-walls-are-too-thick",
+              "pass": true,
+              "text": "notice: Wall framing was not drawn: No wall in this trace could be framed. 8 walls are thicker than the framing rules allow (212 mm against a limit of 200 mm), so they were not framed. 3 openings were not framed: it does not sit in or between wall pieces on one line, "
+            },
+            {
+              "id": "it-shows-no-internal-ids-and-no-and-more",
+              "pass": true,
+              "text": "ids false; \"and N more\" false"
+            },
+            {
+              "id": "it-says-the-model-is-not-affected",
+              "pass": true,
+              "text": "says so true"
+            },
+            {
+              "id": "nothing-about-framing-is-above-the-model",
+              "pass": true,
+              "text": "0 framing notice(s) above it"
+            }
+          ]
+        },
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "model": "plain words",
+          "steps": [
+            {
+              "id": "mcp-says-what-it-is",
+              "pass": true,
+              "text": "title: MCP lets another AI assistant, such as Claude Desktop or Cursor, work with this project on this computer. It is optional."
+            },
+            {
+              "id": "checks-says-what-it-is",
+              "pass": true,
+              "text": "title: Checks lists what is still open before you export: missing scale, unreviewed runs, other gaps."
+            },
+            {
+              "id": "run-says-what-it-is",
+              "pass": true,
+              "text": "title: A run is a length you measure along the plan: a wall, a fence line, a pipe."
+            },
+            {
+              "id": "gate-says-what-it-is",
+              "pass": true,
+              "text": "title: A gate is an opening you count on the plan: a gate, door or other gap in a run."
+            },
+            {
+              "id": "marker-says-what-it-is",
+              "pass": true,
+              "text": "title: A marker is a labelled point you drop on the plan to remember a spot."
+            },
+            {
+              "id": "scope-says-what-it-is",
+              "pass": true,
+              "text": "title: Scope puts a magnifier on the plan so you can place points precisely."
+            },
+            {
+              "id": "drawing-lineage-says-what-it-is",
+              "pass": true,
+              "text": "title: Drawing lineage is which drawing, revision and sheet a scale or measurement came from."
+            },
+            {
+              "id": "evidence-layers-says-what-it-is-on-the-page",
+              "pass": true,
+              "text": "line: What the project has recorded so far.; title Evidence layers counts what the project has recorded so far: measurements, takeoff evidence and review flags."
+            },
+            {
+              "id": "the-two-model-views-are-explained-on-the-page",
+              "pass": true,
+              "text": "line (on screen true): Existing building visualisation is a 3D model traced from your plan. Source-linked components are the parts read straight from a CAD drawing."
+            },
+            {
+              "id": "source-linked-components-says-what-it-is",
+              "pass": true,
+              "text": "title: Source-linked components are the parts read straight from a CAD drawing (DXF or IFC), each one tied to its place in the drawing."
+            },
+            {
+              "id": "existing-building-visualisation-says-what-it-is",
+              "pass": true,
+              "text": "title: Existing building visualisation is a 3D model traced from the walls and openings of your plan."
+            },
+            {
+              "id": "isometric-says-what-it-is",
+              "pass": true,
+              "text": "title: Isometric is a three-quarter view from above, so you see two sides and the roof."
+            },
+            {
+              "id": "regenerate-says-what-it-is",
+              "pass": true,
+              "text": "title: Regenerate from current PDF traces the plan again from the drawing as it is now."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "Commands: typing electrical finds Estimate: Electrical worksheet",
+      "file": "runs/desktop-1280x800/01-command-list-finds-electrical.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 84954,
+      "sha256": "ee904d51081bbf0932e55f389e46578452b8f691dab9a9635c93029847864a61"
+    },
+    {
+      "kind": "The Estimate section Industry worksheets is open on the Electrical worksheet",
+      "file": "runs/desktop-1280x800/02-estimate-opens-on-the-electrical-worksheet.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 140191,
+      "sha256": "a5db522e32c74ab16dbd5c50a2d4f9d0193b70a71660ee9939f87728db6bb694"
+    },
+    {
+      "kind": "Checks on a job with no drawing: No drawing yet, so the drawing checks do not apply",
+      "file": "runs/desktop-1280x800/03-checks-without-a-drawing.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 104671,
+      "sha256": "f525d11cb4662c45e46ee23fad50cbce873a47142789dee2a80442abdcebe84e"
+    },
+    {
+      "kind": "Checks once a drawing is open: the readiness list is back",
+      "file": "runs/desktop-1280x800/04-checks-with-a-drawing.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 110429,
+      "sha256": "90baf5dd545d6c863e0388d44ec60025fb822934588baff1b7bdccb5f88f36df"
+    },
+    {
+      "kind": "The plan trace: the 3D model comes first, and the framing notice under it says how many walls are too thick",
+      "file": "runs/desktop-1280x800/05-3d-model-first-framing-notice-below.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 89881,
+      "sha256": "4a286ac61c1b3652e966e889e8f1abf23c9312666f69055bbd4166b64d76f088"
+    },
+    {
+      "kind": "Takeoff: the evidence layers line, and the tools with their one-line meanings on hover",
+      "file": "runs/desktop-1280x800/06-takeoff-plain-words.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 136100,
+      "sha256": "8ac2e607cc16d2d55f3e346290167656717ded8728a9d4f5d17ad5d26d4830a9"
+    },
+    {
+      "kind": "Visualise: a line says what the two model views are",
+      "file": "runs/desktop-1280x800/07-visualise-plain-words.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 89881,
+      "sha256": "4a286ac61c1b3652e966e889e8f1abf23c9312666f69055bbd4166b64d76f088"
+    },
+    {
+      "kind": "Commands: typing electrical finds Estimate: Electrical worksheet",
+      "file": "runs/tablet-834x1112/01-command-list-finds-electrical.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 100284,
+      "sha256": "b63ada69f846c96a47a825012f517ec8e1d90eaa08148dbcd85afcf885d29b23"
+    },
+    {
+      "kind": "The Estimate section Industry worksheets is open on the Electrical worksheet",
+      "file": "runs/tablet-834x1112/02-estimate-opens-on-the-electrical-worksheet.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 87980,
+      "sha256": "a91cfef63c671852a53242c3609ba36935d48f335fa5d2572bc9e9b3b09c2784"
+    },
+    {
+      "kind": "Checks on a job with no drawing: No drawing yet, so the drawing checks do not apply",
+      "file": "runs/tablet-834x1112/03-checks-without-a-drawing.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 62786,
+      "sha256": "0267043db1338b4ca43a94603964fa2d62553bbbb3d7bae65d9d889910e6190e"
+    },
+    {
+      "kind": "Checks once a drawing is open: the readiness list is back",
+      "file": "runs/tablet-834x1112/04-checks-with-a-drawing.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 65597,
+      "sha256": "5b31583eedc0b4457684b0f5c065baa0aaa412817b8b18796ec793fad61f6c4c"
+    },
+    {
+      "kind": "The plan trace: the 3D model comes first, and the framing notice under it says how many walls are too thick",
+      "file": "runs/tablet-834x1112/05-3d-model-first-framing-notice-below.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 102631,
+      "sha256": "39f29c8780f16c9c505a93e7d2979dec2e542e63ad8f7105d464d107e3b0daa1"
+    },
+    {
+      "kind": "Takeoff: the evidence layers line, and the tools with their one-line meanings on hover",
+      "file": "runs/tablet-834x1112/06-takeoff-plain-words.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 77831,
+      "sha256": "72ecc0d138c0823abe2c5cd9ba38cb1e2a8a14b3ffdbfb19d07d287a7b3225a3"
+    },
+    {
+      "kind": "Visualise: a line says what the two model views are",
+      "file": "runs/tablet-834x1112/07-visualise-plain-words.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 102631,
+      "sha256": "39f29c8780f16c9c505a93e7d2979dec2e542e63ad8f7105d464d107e3b0daa1"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "PASS",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "model": "industry worksheets: command list and reopen",
+      "steps": [
+        {
+          "id": "the-command-list-finds-electrical-by-name",
+          "pass": true,
+          "text": "first results: Estimate: Electrical worksheet Go to"
+        },
+        {
+          "id": "it-goes-to-estimate",
+          "pass": true,
+          "text": "tab: Estimate"
+        },
+        {
+          "id": "the-section-is-open-on-electrical",
+          "pass": true,
+          "text": "open true; worksheet electrical"
+        },
+        {
+          "id": "the-next-day-the-app-opens-on-estimate",
+          "pass": true,
+          "text": "tab: Estimate"
+        },
+        {
+          "id": "with-the-section-open-on-the-worksheet-last-used",
+          "pass": true,
+          "text": "open true; worksheet electrical"
+        },
+        {
+          "id": "a-worksheet-chosen-by-hand-is-remembered-too",
+          "pass": true,
+          "text": "worksheet plumbing"
+        },
+        {
+          "id": "a-section-the-person-closed-stays-closed",
+          "pass": true,
+          "text": "open false"
+        }
+      ]
+    },
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "model": "Checks with and without a drawing",
+      "steps": [
+        {
+          "id": "a-job-with-no-drawing-says-the-drawing-checks-do-not-apply",
+          "pass": true,
+          "text": "section (296x265, on screen true): ReadinessNo drawing yetnot applicableNo drawing yet, so the drawing checks do not apply. Open a drawing and the checks start. Prices and other worksheets are checked where you enter them.Go to Drawing"
+        },
+        {
+          "id": "it-does-not-list-blockers-for-steps-that-cannot-have-happened",
+          "pass": true,
+          "text": "mentions \"blockers\": false"
+        },
+        {
+          "id": "its-button-goes-to-drawings",
+          "pass": true,
+          "text": "tab: Drawings"
+        },
+        {
+          "id": "with-a-drawing-the-checks-are-listed-as-before",
+          "pass": true,
+          "text": "no-drawing section 0; blockers heading true"
+        }
+      ]
+    },
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "model": "plan trace, framing notice",
+      "steps": [
+        {
+          "id": "the-notice-is-under-the-3d-model-not-above-it",
+          "pass": true,
+          "text": "canvas 386-866; notice 1011-1058"
+        },
+        {
+          "id": "it-says-in-builder-words-how-many-walls-are-too-thick",
+          "pass": true,
+          "text": "notice: Wall framing was not drawn: No wall in this trace could be framed. 8 walls are thicker than the framing rules allow (212 mm against a limit of 200 mm), so they were not framed. 3 openings were not framed: it does not sit in or between wall pieces on one line, "
+        },
+        {
+          "id": "it-shows-no-internal-ids-and-no-and-more",
+          "pass": true,
+          "text": "ids false; \"and N more\" false"
+        },
+        {
+          "id": "it-says-the-model-is-not-affected",
+          "pass": true,
+          "text": "says so true"
+        },
+        {
+          "id": "nothing-about-framing-is-above-the-model",
+          "pass": true,
+          "text": "0 framing notice(s) above it"
+        }
+      ]
+    },
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "model": "plain words",
+      "steps": [
+        {
+          "id": "mcp-says-what-it-is",
+          "pass": true,
+          "text": "title: MCP lets another AI assistant, such as Claude Desktop or Cursor, work with this project on this computer. It is optional."
+        },
+        {
+          "id": "checks-says-what-it-is",
+          "pass": true,
+          "text": "title: Checks lists what is still open before you export: missing scale, unreviewed runs, other gaps."
+        },
+        {
+          "id": "run-says-what-it-is",
+          "pass": true,
+          "text": "title: A run is a length you measure along the plan: a wall, a fence line, a pipe."
+        },
+        {
+          "id": "gate-says-what-it-is",
+          "pass": true,
+          "text": "title: A gate is an opening you count on the plan: a gate, door or other gap in a run."
+        },
+        {
+          "id": "marker-says-what-it-is",
+          "pass": true,
+          "text": "title: A marker is a labelled point you drop on the plan to remember a spot."
+        },
+        {
+          "id": "scope-says-what-it-is",
+          "pass": true,
+          "text": "title: Scope puts a magnifier on the plan so you can place points precisely."
+        },
+        {
+          "id": "drawing-lineage-says-what-it-is",
+          "pass": true,
+          "text": "title: Drawing lineage is which drawing, revision and sheet a scale or measurement came from."
+        },
+        {
+          "id": "evidence-layers-says-what-it-is-on-the-page",
+          "pass": true,
+          "text": "line: What the project has recorded so far.; title Evidence layers counts what the project has recorded so far: measurements, takeoff evidence and review flags."
+        },
+        {
+          "id": "the-two-model-views-are-explained-on-the-page",
+          "pass": true,
+          "text": "line (on screen true): Existing building visualisation is a 3D model traced from your plan. Source-linked components are the parts read straight from a CAD drawing."
+        },
+        {
+          "id": "source-linked-components-says-what-it-is",
+          "pass": true,
+          "text": "title: Source-linked components are the parts read straight from a CAD drawing (DXF or IFC), each one tied to its place in the drawing."
+        },
+        {
+          "id": "existing-building-visualisation-says-what-it-is",
+          "pass": true,
+          "text": "title: Existing building visualisation is a 3D model traced from the walls and openings of your plan."
+        },
+        {
+          "id": "isometric-says-what-it-is",
+          "pass": true,
+          "text": "title: Isometric is a three-quarter view from above, so you see two sides and the roof."
+        },
+        {
+          "id": "regenerate-says-what-it-is",
+          "pass": true,
+          "text": "title: Regenerate from current PDF traces the plan again from the drawing as it is now."
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "model": "industry worksheets: command list and reopen",
+      "steps": [
+        {
+          "id": "the-command-list-finds-electrical-by-name",
+          "pass": true,
+          "text": "first results: Estimate: Electrical worksheet Go to"
+        },
+        {
+          "id": "it-goes-to-estimate",
+          "pass": true,
+          "text": "tab: Estimate"
+        },
+        {
+          "id": "the-section-is-open-on-electrical",
+          "pass": true,
+          "text": "open true; worksheet electrical"
+        },
+        {
+          "id": "the-next-day-the-app-opens-on-estimate",
+          "pass": true,
+          "text": "tab: Estimate"
+        },
+        {
+          "id": "with-the-section-open-on-the-worksheet-last-used",
+          "pass": true,
+          "text": "open true; worksheet electrical"
+        },
+        {
+          "id": "a-worksheet-chosen-by-hand-is-remembered-too",
+          "pass": true,
+          "text": "worksheet plumbing"
+        },
+        {
+          "id": "a-section-the-person-closed-stays-closed",
+          "pass": true,
+          "text": "open false"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "model": "Checks with and without a drawing",
+      "steps": [
+        {
+          "id": "a-job-with-no-drawing-says-the-drawing-checks-do-not-apply",
+          "pass": true,
+          "text": "section (810x154, on screen true): ReadinessNo drawing yetnot applicableNo drawing yet, so the drawing checks do not apply. Open a drawing and the checks start. Prices and other worksheets are checked where you enter them.Go to Drawing"
+        },
+        {
+          "id": "it-does-not-list-blockers-for-steps-that-cannot-have-happened",
+          "pass": true,
+          "text": "mentions \"blockers\": false"
+        },
+        {
+          "id": "its-button-goes-to-drawings",
+          "pass": true,
+          "text": "tab: Drawings"
+        },
+        {
+          "id": "with-a-drawing-the-checks-are-listed-as-before",
+          "pass": true,
+          "text": "no-drawing section 0; blockers heading true"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "model": "plan trace, framing notice",
+      "steps": [
+        {
+          "id": "the-notice-is-under-the-3d-model-not-above-it",
+          "pass": true,
+          "text": "canvas 421-1088; notice 1234-1298"
+        },
+        {
+          "id": "it-says-in-builder-words-how-many-walls-are-too-thick",
+          "pass": true,
+          "text": "notice: Wall framing was not drawn: No wall in this trace could be framed. 8 walls are thicker than the framing rules allow (212 mm against a limit of 200 mm), so they were not framed. 3 openings were not framed: it does not sit in or between wall pieces on one line, "
+        },
+        {
+          "id": "it-shows-no-internal-ids-and-no-and-more",
+          "pass": true,
+          "text": "ids false; \"and N more\" false"
+        },
+        {
+          "id": "it-says-the-model-is-not-affected",
+          "pass": true,
+          "text": "says so true"
+        },
+        {
+          "id": "nothing-about-framing-is-above-the-model",
+          "pass": true,
+          "text": "0 framing notice(s) above it"
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "model": "plain words",
+      "steps": [
+        {
+          "id": "mcp-says-what-it-is",
+          "pass": true,
+          "text": "title: MCP lets another AI assistant, such as Claude Desktop or Cursor, work with this project on this computer. It is optional."
+        },
+        {
+          "id": "checks-says-what-it-is",
+          "pass": true,
+          "text": "title: Checks lists what is still open before you export: missing scale, unreviewed runs, other gaps."
+        },
+        {
+          "id": "run-says-what-it-is",
+          "pass": true,
+          "text": "title: A run is a length you measure along the plan: a wall, a fence line, a pipe."
+        },
+        {
+          "id": "gate-says-what-it-is",
+          "pass": true,
+          "text": "title: A gate is an opening you count on the plan: a gate, door or other gap in a run."
+        },
+        {
+          "id": "marker-says-what-it-is",
+          "pass": true,
+          "text": "title: A marker is a labelled point you drop on the plan to remember a spot."
+        },
+        {
+          "id": "scope-says-what-it-is",
+          "pass": true,
+          "text": "title: Scope puts a magnifier on the plan so you can place points precisely."
+        },
+        {
+          "id": "drawing-lineage-says-what-it-is",
+          "pass": true,
+          "text": "title: Drawing lineage is which drawing, revision and sheet a scale or measurement came from."
+        },
+        {
+          "id": "evidence-layers-says-what-it-is-on-the-page",
+          "pass": true,
+          "text": "line: What the project has recorded so far.; title Evidence layers counts what the project has recorded so far: measurements, takeoff evidence and review flags."
+        },
+        {
+          "id": "the-two-model-views-are-explained-on-the-page",
+          "pass": true,
+          "text": "line (on screen true): Existing building visualisation is a 3D model traced from your plan. Source-linked components are the parts read straight from a CAD drawing."
+        },
+        {
+          "id": "source-linked-components-says-what-it-is",
+          "pass": true,
+          "text": "title: Source-linked components are the parts read straight from a CAD drawing (DXF or IFC), each one tied to its place in the drawing."
+        },
+        {
+          "id": "existing-building-visualisation-says-what-it-is",
+          "pass": true,
+          "text": "title: Existing building visualisation is a 3D model traced from the walls and openings of your plan."
+        },
+        {
+          "id": "isometric-says-what-it-is",
+          "pass": true,
+          "text": "title: Isometric is a three-quarter view from above, so you see two sides and the roof."
+        },
+        {
+          "id": "regenerate-says-what-it-is",
+          "pass": true,
+          "text": "title: Regenerate from current PDF traces the plan again from the drawing as it is now."
+        }
+      ]
+    }
+  ],
+  "finishedAt": "2026-10-25T19:40:43.237Z"
+}

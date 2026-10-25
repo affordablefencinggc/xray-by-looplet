@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { IndustryDraftHost } from './IndustryDraftHost';
 import { RoofingDraftPanel } from './roofing/RoofingDraftPanel';
 import { roofFormSchema, createEmptyRoofForm } from './roofing/roofForm';
@@ -20,6 +20,7 @@ import { ElectricalDraftPanel } from './electrical/ElectricalDraftPanel';
 import { electricalFormSchema, createEmptyElectricalForm } from './electrical/electricalForm';
 import { industrySourceRecordsFrom } from './sourceBinding.ts';
 import type { IndustryDraftId } from './draftStorage';
+import { OPEN_WORKSHEET_EVENT, readIndustryChoice, writeIndustryChoice } from './industryChoice';
 import './industryDrafts.css';
 
 export type IndustryDraftWorkbenchProps = {
@@ -37,16 +38,31 @@ export type IndustryDraftWorkbenchProps = {
 };
 
 export function IndustryDraftWorkbench({ projectId, documents, activeDocumentId, activeSheet, calibrations }: IndustryDraftWorkbenchProps) {
-  const [industry, setIndustry] = useState<IndustryDraftId>('roofing');
+  // The section opens on the worksheet the person last used or asked for (the command list can ask for one by name).
+  const [choice] = useState(() => readIndustryChoice(typeof localStorage === 'undefined' ? undefined : localStorage));
+  const [industry, setIndustry] = useState<IndustryDraftId>(choice?.industry ?? 'roofing');
+  const [open, setOpen] = useState(choice?.open ?? false);
+  const section = useRef<HTMLDetailsElement>(null);
+  const remember = (next: { industry: IndustryDraftId; open: boolean }) => writeIndustryChoice(typeof localStorage === 'undefined' ? undefined : localStorage, next);
+  useEffect(() => {
+    const asked = (event: Event) => {
+      const requested = (event as CustomEvent<{ industry?: IndustryDraftId }>).detail?.industry;
+      if (!requested) return;
+      setIndustry(requested); setOpen(true);
+      requestAnimationFrame(() => section.current?.scrollIntoView({ block: 'start' }));
+    };
+    window.addEventListener(OPEN_WORKSHEET_EVENT, asked);
+    return () => window.removeEventListener(OPEN_WORKSHEET_EVENT, asked);
+  }, []);
   const records = useMemo(
     () => industrySourceRecordsFrom({ projectId, documents, activeDocumentId, activeSheet, calibrations }),
     [projectId, documents, activeDocumentId, activeSheet, calibrations],
   );
-  return <details className="industry-workbench" data-topic-proof-surface="RBL.LAY.004">
+  return <details ref={section} open={open} onToggle={event => { const now = event.currentTarget.open; if (now !== open) { setOpen(now); remember({ industry, open: now }); } }} className="industry-workbench" data-topic-proof-surface="RBL.LAY.004">
     <summary aria-label="Industry worksheets" data-topic-control-id="RBL.TOP.004.WORKSHEET.TOGGLE">Industry worksheets <span>Roofing, duct material, quantity classification, residential building stages, plumbing, electrical, structural, construction and fire</span></summary>
     <div className="industry-workbench-body">
       <label className="industry-picker">Worksheet
-        <select value={industry} onChange={event => setIndustry(event.target.value as IndustryDraftId)} aria-label="Industry worksheet" data-topic-control-id="RBL.TOP.004.WORKSHEET.SELECT">
+        <select value={industry} onChange={event => { const next = event.target.value as IndustryDraftId; setIndustry(next); remember({ industry: next, open }); }} aria-label="Industry worksheet" data-topic-control-id="RBL.TOP.004.WORKSHEET.SELECT">
           <option value="roofing">Roofing areas</option>
           <option value="hvac">HVAC duct material</option>
           <option value="quantity-surveying">Quantity classification</option>

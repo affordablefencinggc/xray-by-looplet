@@ -1,0 +1,102 @@
+{
+  "schema": "xray.owner-journey-2/v1",
+  "baseUrl": "http://127.0.0.1:8081/",
+  "mode": "red",
+  "startedAt": "2026-10-25T19:19:28.875Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "fixtures": {
+    "Synthetic-Printed-Scale-Plan.pdf": {
+      "path": "proof/growth/2026-10-25-plan-trace-always-ask/fixture/Synthetic-Printed-Scale-Plan.pdf",
+      "sha256": "c895f828cb4d0c6391a61c57084ac7d06223dee3a6362f34f19782e6081c5198"
+    }
+  },
+  "source": {
+    "commit": "e1f9ec5a0c35f365501610685a0763a3a5136910",
+    "subject": "Merge feature/owner-journey: what to do next after the plan opens, project name editable in the header with a visible save state, reopen where the person was; U-13, U-11, U-02, U-01, Z-09, Q-07, Q-04, Q-12, R-08, R-07 re-proved",
+    "changes": "M src/studio/LiveWireframeViewer.tsx\n M src/studio/Studio.tsx\n M src/studio/industries/IndustryDraftWorkbench.tsx\n M src/studio/paletteCommands.ts\n M src/studio/traceFraming.ts\n?? src/studio/industries/industryChoice.ts"
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "walks": [
+        {
+          "name": "desktop-1280x800",
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          },
+          "model": "industry worksheets: command list and reopen",
+          "steps": [
+            {
+              "id": "the-command-list-finds-electrical-by-name",
+              "pass": true,
+              "text": "first results: Estimate: Electrical worksheet Go to"
+            },
+            {
+              "id": "it-goes-to-estimate",
+              "pass": true,
+              "text": "tab: Estimate"
+            },
+            {
+              "id": "the-section-is-open-on-electrical",
+              "pass": false,
+              "text": "open false; worksheet roofing"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exports": [],
+  "screenshots": [
+    {
+      "kind": "Commands: typing electrical finds Estimate: Electrical worksheet",
+      "file": "runs-red-section-opens-closed-on-roofing/desktop-1280x800/01-command-list-finds-electrical.png",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "bytes": 84954,
+      "sha256": "ee904d51081bbf0932e55f389e46578452b8f691dab9a9635c93029847864a61"
+    }
+  ],
+  "browserErrors": [],
+  "checks": [],
+  "result": "FAIL",
+  "walks": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "model": "industry worksheets: command list and reopen",
+      "steps": [
+        {
+          "id": "the-command-list-finds-electrical-by-name",
+          "pass": true,
+          "text": "first results: Estimate: Electrical worksheet Go to"
+        },
+        {
+          "id": "it-goes-to-estimate",
+          "pass": true,
+          "text": "tab: Estimate"
+        },
+        {
+          "id": "the-section-is-open-on-electrical",
+          "pass": false,
+          "text": "open false; worksheet roofing"
+        }
+      ]
+    }
+  ],
+  "failure": "desktop-1280x800: the-section-is-open-on-electrical: open false; worksheet roofing",
+  "finishedAt": "2026-10-25T19:19:36.418Z"
+}

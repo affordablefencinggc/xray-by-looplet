@@ -82,3 +82,8 @@
 .residential-service-az a:hover { color: var(--color-ink); }
 @media (max-width: 700px) { .residential-service-scope { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 900px) { .industry-workbench { margin-inline: 12px; } .industry-fields { grid-template-columns: minmax(0, 1fr); } .industry-workbench > summary span { display: block; margin: 6px 0 0 16px; } }
+.industry-workbench .electrical-result-table-wrap { display: block; width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box; overflow-x: auto; overscroll-behavior-inline: contain; }
+.industry-workbench .electrical-result-table-wrap table { width: 100%; min-width: 640px; table-layout: fixed; }
+.industry-workbench .electrical-result-table-wrap :is(th, td) { overflow-wrap: anywhere; word-break: normal; }
+.industry-workbench .electrical-result-table-wrap:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; }
+.industry-workbench [data-electrical-section="voltage-drop"] { min-width: 0; max-width: 100%; }

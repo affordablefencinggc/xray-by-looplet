@@ -1,0 +1,301 @@
+{
+  "schema": "xray.electrical.n07-width-baseline/v1",
+  "mode": "baseline-diagnostic",
+  "baseUrl": "http://127.0.0.1:8101/",
+  "startedAt": "2026-10-25T19:08:03.375Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "branch": "feature/electrical-phases",
+    "commit": "fec6e8c850a2bde8041a8fcb66be2037afabf59b"
+  },
+  "input": "Synthetic electrical worksheet only; no customer drawings, addresses, or equipment recommendations.",
+  "runs": [
+    {
+      "viewport": {
+        "name": "desktop-1280x800",
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "synthetic-board-and-way-details-rendered",
+          "pass": true,
+          "board": "DB-1",
+          "assignments": 3
+        },
+        {
+          "id": "page-has-no-horizontal-overflow",
+          "pass": true,
+          "width": 1280,
+          "documentWidth": 1280
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "h1/runs-baseline/desktop-1280x800/table-1.png",
+          "bytes": 149052,
+          "sha256": "5c7b717b9e703036a221a1e1b038f23da6382e55e42f9a2cae0465a79e0e1b05",
+          "width": 1280,
+          "height": 800,
+          "wrapper": {
+            "clientWidth": 496,
+            "scrollWidth": 496,
+            "scrollLeft": 0
+          }
+        },
+        {
+          "file": "h1/runs-baseline/desktop-1280x800/board-way-cards.png",
+          "bytes": 113975,
+          "sha256": "5241c44215284af2735951ba6e802ed503d5031c2da17ad85c5321c672e1cd14",
+          "width": 1280,
+          "height": 800
+        }
+      ],
+      "tables": [
+        {
+          "section": "voltage-drop",
+          "wrapperClientWidth": 496,
+          "wrapperScrollWidth": 496,
+          "tableWidth": 496,
+          "computedMinWidth": "0px",
+          "header": [
+            {
+              "label": "Circuit",
+              "width": 262
+            },
+            {
+              "label": "Drop (V)",
+              "width": 46
+            },
+            {
+              "label": "Drop (%)",
+              "width": 49
+            },
+            {
+              "label": "Your limit (%)",
+              "width": 65
+            },
+            {
+              "label": "Within your limit",
+              "width": 74
+            }
+          ],
+          "cells": [
+            {
+              "label": "SYNTH-CIRCUIT-IDENTIFIER-THAT-EXCEEDS-NORMAL-WIDTH-0123456789",
+              "width": 262
+            },
+            {
+              "label": "5.5",
+              "width": 46
+            },
+            {
+              "label": "2.391",
+              "width": 49
+            },
+            {
+              "label": "5",
+              "width": 65
+            },
+            {
+              "label": "Yes",
+              "width": 74
+            }
+          ]
+        }
+      ],
+      "scheduleCards": [
+        {
+          "section": "board-schedule",
+          "width": 496,
+          "scrollWidth": 494,
+          "text": "Board DB-1 Total ways 6 Used 3 Spare 3 Spare way numbers 4, 5, 6"
+        },
+        {
+          "section": "board-schedule",
+          "width": 496,
+          "scrollWidth": 494,
+          "text": "DB-1 way 1 - C1 Phase L1 Device CB-SYN-1 Rating (A) 37 Rating source SYNTHETIC TEST TABLE - not a standard; Imported from pasted CSV 1, line 2 Revision SYNTH-REV-A Row source Imported from pasted CSV 1, line 2"
+        },
+        {
+          "section": "board-schedule",
+          "width": 496,
+          "scrollWidth": 494,
+          "text": "DB-1 way 2 - C2 Phase L2 Device Not supplied Rating (A) Not supplied Rating source Not supplied Revision Not supplied Row source Imported from pasted CSV 1, line 3"
+        },
+        {
+          "section": "board-schedule",
+          "width": 496,
+          "scrollWidth": 494,
+          "text": "DB-1 way 3 - C3 Phase L3 Device Not supplied Rating (A) Not supplied Rating source Not supplied Revision Not supplied Row source Imported from pasted CSV 1, line 4"
+        }
+      ],
+      "resultText": "Draft — not electrical engineering sign-off Draft arithmetic over the values you supplied. Not a cable selection, a protection design, or a compliance statement. The worksheet uses supplied records only. Demand uses only the diversity factors you provide and stays Unknown if any factor is missing. Per-phase estimates use the stated circuit phase; a 3-phase load is split evenly across L1, L2 and L3. The imbalance is (heaviest minus lightest) / heaviest x 100 and is compared only with your threshold and its source. An unstated phase stays Unknown. These checks do not size cables, select protection or establish compliance with a wiring standard; a licensed electrical designer must review before issue. Voltage drop Drop for each circuit against the limit you entered Circuit Drop (V) Drop (%) Your limit (%) Within your limit SYNTH-CIRCUIT-IDENTIFIER-THAT-EXCEEDS-NORMAL-WIDTH-0123456789 5.5 2.391 5 Yes Within your limit is not compliance with a wiring standard. Not included: cable selection, current-carrying capacity, temperature correction, grouping, fault loop impedance, start-up current. Load schedule The cards show connected load, demand, every stated phase total and the user-sourced balance threshold. Demand is shown only where every circuit on the board has a diversity factor you entered. Otherwise it is Unknown, not zero. A 3-phase circuit is split evenly across L1, L2 and L3 for this estimate; this does not prove actual phase loading or compliance with a wiring standard. No issues reported by this check. Board DB-1 Circuits C1, C2, C3 Connected load 18 kW Demand Unknown L1 connected 9 kW L2 connected 3 kW L3 connected 6 kW Largest imbalance 66.7% (L1 to L2) Your threshold Not supplied Threshold source Not supplied Within threshold Not judged All boards total Connected load 18 kW Demand Unknown L1 connected 9 kW L2 connected 3 kW L3 connected 6 kW Board ways and spares Board DB-1 Total ways 6 Used 3 Spare 3 Spare way numbers 4, 5, 6 Recorded phase and equipment by way Each card shows its recorded way, phase, equipment details and row source as entered. DB-1 way 1 - C1 Phase L1 Device CB-SYN-1 Rating (A) 37 Rating source SYNTHETIC TEST TABLE - not a standard; Imported from pasted CSV 1, line 2 Revision SYNTH-REV-A Row source Imported from pasted CSV 1, line 2 DB-1 way 2 - C2 Phase L2 Device Not supplied Rating (A) Not supplied Rating source Not supplied Revision Not supplied Row source Imported from pasted CSV 1, line 3 DB-1 way 3 - C3 Phase L3 Device Not supplied Rating (A) Not supplied Rating source Not supplied Revision Not supplied Row source Imported from pasted CSV 1, line 4 No issues reported by this check. Circuits against board ways The load schedule and the board schedule name the same circuits on the same boards, and the stated circuit and way phases agree. No issues reported by this check. This compares the circuits you listed with the ways you gave them. Way numbers and clashes are checked in the board section."
+    },
+    {
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "synthetic-board-and-way-details-rendered",
+          "pass": true,
+          "board": "DB-1",
+          "assignments": 3
+        },
+        {
+          "id": "page-has-no-horizontal-overflow",
+          "pass": true,
+          "width": 834,
+          "documentWidth": 834
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "h1/runs-baseline/tablet-834x1112/table-1.png",
+          "bytes": 106670,
+          "sha256": "f553cfc3e337ef9de72f3f6cb5ddc54b019b530ad6164bb04afae051840ebdec",
+          "width": 834,
+          "height": 1112,
+          "wrapper": {
+            "clientWidth": 726,
+            "scrollWidth": 726,
+            "scrollLeft": 0
+          }
+        },
+        {
+          "file": "h1/runs-baseline/tablet-834x1112/board-way-cards.png",
+          "bytes": 87118,
+          "sha256": "b385bbec42fb486c795060e8de55deb9c046e0037fa84f8e58969a55c63fb8ac",
+          "width": 834,
+          "height": 1112
+        }
+      ],
+      "tables": [
+        {
+          "section": "voltage-drop",
+          "wrapperClientWidth": 726,
+          "wrapperScrollWidth": 726,
+          "tableWidth": 726,
+          "computedMinWidth": "0px",
+          "header": [
+            {
+              "label": "Circuit",
+              "width": 412
+            },
+            {
+              "label": "Drop (V)",
+              "width": 60
+            },
+            {
+              "label": "Drop (%)",
+              "width": 63
+            },
+            {
+              "label": "Your limit (%)",
+              "width": 88
+            },
+            {
+              "label": "Within your limit",
+              "width": 103
+            }
+          ],
+          "cells": [
+            {
+              "label": "SYNTH-CIRCUIT-IDENTIFIER-THAT-EXCEEDS-NORMAL-WIDTH-0123456789",
+              "width": 412
+            },
+            {
+              "label": "5.5",
+              "width": 60
+            },
+            {
+              "label": "2.391",
+              "width": 63
+            },
+            {
+              "label": "5",
+              "width": 88
+            },
+            {
+              "label": "Yes",
+              "width": 103
+            }
+          ]
+        }
+      ],
+      "scheduleCards": [
+        {
+          "section": "board-schedule",
+          "width": 726,
+          "scrollWidth": 724,
+          "text": "Board DB-1 Total ways 6 Used 3 Spare 3 Spare way numbers 4, 5, 6"
+        },
+        {
+          "section": "board-schedule",
+          "width": 726,
+          "scrollWidth": 724,
+          "text": "DB-1 way 1 - C1 Phase L1 Device CB-SYN-1 Rating (A) 37 Rating source SYNTHETIC TEST TABLE - not a standard; Imported from pasted CSV 1, line 2 Revision SYNTH-REV-A Row source Imported from pasted CSV 1, line 2"
+        },
+        {
+          "section": "board-schedule",
+          "width": 726,
+          "scrollWidth": 724,
+          "text": "DB-1 way 2 - C2 Phase L2 Device Not supplied Rating (A) Not supplied Rating source Not supplied Revision Not supplied Row source Imported from pasted CSV 1, line 3"
+        },
+        {
+          "section": "board-schedule",
+          "width": 726,
+          "scrollWidth": 724,
+          "text": "DB-1 way 3 - C3 Phase L3 Device Not supplied Rating (A) Not supplied Rating source Not supplied Revision Not supplied Row source Imported from pasted CSV 1, line 4"
+        }
+      ],
+      "resultText": "Draft — not electrical engineering sign-off Draft arithmetic over the values you supplied. Not a cable selection, a protection design, or a compliance statement. The worksheet uses supplied records only. Demand uses only the diversity factors you provide and stays Unknown if any factor is missing. Per-phase estimates use the stated circuit phase; a 3-phase load is split evenly across L1, L2 and L3. The imbalance is (heaviest minus lightest) / heaviest x 100 and is compared only with your threshold and its source. An unstated phase stays Unknown. These checks do not size cables, select protection or establish compliance with a wiring standard; a licensed electrical designer must review before issue. Voltage drop Drop for each circuit against the limit you entered Circuit Drop (V) Drop (%) Your limit (%) Within your limit SYNTH-CIRCUIT-IDENTIFIER-THAT-EXCEEDS-NORMAL-WIDTH-0123456789 5.5 2.391 5 Yes Within your limit is not compliance with a wiring standard. Not included: cable selection, current-carrying capacity, temperature correction, grouping, fault loop impedance, start-up current. Load schedule The cards show connected load, demand, every stated phase total and the user-sourced balance threshold. Demand is shown only where every circuit on the board has a diversity factor you entered. Otherwise it is Unknown, not zero. A 3-phase circuit is split evenly across L1, L2 and L3 for this estimate; this does not prove actual phase loading or compliance with a wiring standard. No issues reported by this check. Board DB-1 Circuits C1, C2, C3 Connected load 18 kW Demand Unknown L1 connected 9 kW L2 connected 3 kW L3 connected 6 kW Largest imbalance 66.7% (L1 to L2) Your threshold Not supplied Threshold source Not supplied Within threshold Not judged All boards total Connected load 18 kW Demand Unknown L1 connected 9 kW L2 connected 3 kW L3 connected 6 kW Board ways and spares Board DB-1 Total ways 6 Used 3 Spare 3 Spare way numbers 4, 5, 6 Recorded phase and equipment by way Each card shows its recorded way, phase, equipment details and row source as entered. DB-1 way 1 - C1 Phase L1 Device CB-SYN-1 Rating (A) 37 Rating source SYNTHETIC TEST TABLE - not a standard; Imported from pasted CSV 1, line 2 Revision SYNTH-REV-A Row source Imported from pasted CSV 1, line 2 DB-1 way 2 - C2 Phase L2 Device Not supplied Rating (A) Not supplied Rating source Not supplied Revision Not supplied Row source Imported from pasted CSV 1, line 3 DB-1 way 3 - C3 Phase L3 Device Not supplied Rating (A) Not supplied Rating source Not supplied Revision Not supplied Row source Imported from pasted CSV 1, line 4 No issues reported by this check. Circuits against board ways The load schedule and the board schedule name the same circuits on the same boards, and the stated circuit and way phases agree. No issues reported by this check. This compares the circuits you listed with the ways you gave them. Way numbers and clashes are checked in the board section."
+    }
+  ],
+  "browserErrors": [],
+  "finishedAt": "2026-10-25T19:08:09.606Z",
+  "screenshots": [
+    {
+      "file": "h1/runs-baseline/desktop-1280x800/table-1.png",
+      "bytes": 149052,
+      "sha256": "5c7b717b9e703036a221a1e1b038f23da6382e55e42f9a2cae0465a79e0e1b05",
+      "width": 1280,
+      "height": 800,
+      "wrapper": {
+        "clientWidth": 496,
+        "scrollWidth": 496,
+        "scrollLeft": 0
+      }
+    },
+    {
+      "file": "h1/runs-baseline/desktop-1280x800/board-way-cards.png",
+      "bytes": 113975,
+      "sha256": "5241c44215284af2735951ba6e802ed503d5031c2da17ad85c5321c672e1cd14",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "file": "h1/runs-baseline/tablet-834x1112/table-1.png",
+      "bytes": 106670,
+      "sha256": "f553cfc3e337ef9de72f3f6cb5ddc54b019b530ad6164bb04afae051840ebdec",
+      "width": 834,
+      "height": 1112,
+      "wrapper": {
+        "clientWidth": 726,
+        "scrollWidth": 726,
+        "scrollLeft": 0
+      }
+    },
+    {
+      "file": "h1/runs-baseline/tablet-834x1112/board-way-cards.png",
+      "bytes": 87118,
+      "sha256": "b385bbec42fb486c795060e8de55deb9c046e0037fa84f8e58969a55c63fb8ac",
+      "width": 834,
+      "height": 1112
+    }
+  ]
+}

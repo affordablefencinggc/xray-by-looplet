@@ -1,6 +1,7 @@
 ﻿import { useState } from 'react';
 import { Plug, RefreshCw, Copy } from 'lucide-react';
 import { WorkspaceDialog } from './WorkspaceDialog';
+import { GLOSSARY } from "./glossary";
 
 export function McpConnectionButton() {
   const [open, setOpen] = useState(false), [checking, setChecking] = useState(false);
@@ -24,7 +25,7 @@ export function McpConnectionButton() {
     finally { setChecking(false); }
   }
   return <>
-    <button type="button" className="pill" aria-label="MCP connections" title="Connect external models to X-Ray" onClick={() => { setOpen(true); void load(); }}><Plug size={16} /> MCP</button>
+    <button type="button" className="pill" aria-label="MCP connections" title={GLOSSARY.mcp} onClick={() => { setOpen(true); void load(); }}><Plug size={16} /> MCP</button>
     {open && <WorkspaceDialog title="External model connections" onClose={() => setOpen(false)}>
       <div className="mcp-connection-body">
         <p>Connect Claude Desktop, Cursor or another MCP-compatible client to the X-Ray engine on this computer. Your external model launches the server when it connects.</p>
