@@ -1181,6 +1181,7 @@ export const rows = {
       "`src/studio/SourceBuildingViewer.tsx`: the viewer publishes the selected part with the camera.",
       "`src/studio/RenderStudio.tsx`: the Snapshot note field, the recorded selection and note readout.",
       "`src/studio/modelViewSnapshot.test.ts` and `src/studio/assistant/renderTool.test.ts`: the new behaviour and the new snapshot shape.",
+      "Re-proof 2026-10-25: the browser harness no longer asserts that a designed model holds no snapshot. The designed scene does publish a model view (documentId designed), and whether that view is gone when the harness looks was a race with the active-document invalidation, so the check failed on an unchanged build. It now asserts the real invariant: recording a camera for the open source drawing, or for any other identity, is refused with the existing message (Open the matching source in Model before recording its camera.) and nothing is recorded. `modelViewSnapshot.test.ts` gains the same invariant as a unit test. No application code changed.",
     ],
     code: ["src/studio/modelViewSnapshot.ts", "src/studio/SourceBuildingViewer.tsx", "src/studio/RenderStudio.tsx", "src/studio/modelViewSnapshot.test.ts", "src/studio/assistant/renderTool.test.ts"],
     suites: [{ name: "viewpoint snapshot", log: "tests/viewpoint-snapshot-suite.log", note: "modelViewSnapshot.test.ts and renderTool.test.ts" }],
