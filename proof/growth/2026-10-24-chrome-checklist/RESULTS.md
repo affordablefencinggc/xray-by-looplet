@@ -1376,3 +1376,199 @@ What I could not verify:
 - Jev review is pending; no approval is claimed.
 
 Captures (opened): screens/w38-wide-labels-cut-tablet.png, w38-wide-labels-cut-desktop.png.
+
+## Walk 39: an electrician with a small job and no plans (integration 6c09fea4; headless Playwright only; own clone and dev server on port 8121, stopped afterwards; evidence only)
+
+The person: an electrician who has never seen the app and has no plans. The job is a house with:
+- a main switchboard MB-1 and a sub-board SB-2, with a 3-phase supply to SB-2;
+- 6 circuits: lighting LT1 and LT2 and power PW1 on MB-1; power PW2, a 3-phase range RG1 (7.2 kW, ways 2 to 4) and a hot water unit HW1 (3.6 kW) on SB-2.
+
+All names and figures are synthetic and typed by me.
+
+The tasks:
+- (a) find the electrical worksheet;
+- (b) list the boards and circuits;
+- (c) enter the loads and see the totals and phase balance;
+- (d) get the single-line diagram and understand what it shows and leaves out;
+- (e) check a voltage drop on the longest run with my own cable figures;
+- (f) come back the next day and find the work;
+- (g) get something to give the customer or the inspector.
+
+How it was walked: the same method as Walk 37.
+- **Desktop 1280x800, first time.** walk-39/driver.mjs keeps one headless page open, and I chose each action only from what the previous screen showed. Record: walk-39/journey-desktop.json, 39 actions. Actions #018, #029 and #031 were slow because of my own harness (each note says why), not the app.
+- **Tablet 834x1112, a replay** of the found route in a fresh profile (walk-39/replay.mjs). Record: walk-39/replay-tablet.json.
+- **"Screens read"** stands in for looking time.
+- **The next day** is a reload, then a new browser context given only the stored data of the first.
+
+Each finding is labelled **wording** (the feature is there; the words, order or placement lose the person) or **missing feature** (the job cannot be done without new work). This is for Codex's electrical queue.
+
+| Goal | Clicks and typed fields (desktop, first time) | Screens read | Expected | What happened |
+|---|---|---|---|---|
+| (a) Find the worksheet | 3 clicks, after 2 dead ends | 5 | "Electrical" on the first screen or in Commands | Commands "electrical" gives "No command matches"; Design never mentions it. It is at Estimate > Costs & pricing > the closed "Industry worksheets", whose select opens on "Roofing areas" and lists Electrical 9th of 9 (L1). |
+| (b) Boards and circuits | 16 clicks, 62 typed fields | 3 | One list: circuit, board, way, phase, load | Each circuit is typed in three sections: Circuit identity (6 rows x 4 fields), Load schedule (below) and Board ways (8 rows x 4 fields; the range takes 3 ways). The boards take 2 rows x 3 fields. A board cannot be fed from another board (L2). |
+| (c) Loads, totals, phase balance | 7 clicks, 30 typed fields | 2 | Totals per board and phase | **Correct against my hand sums.** MB-1 3.8 kW: L1 0.8, L2 0.6, L3 2.4, imbalance 75%. SB-2 13.2 kW: L1 4.8, L2 6.0, L3 2.4, imbalance 60%. All boards 17 kW: L1 5.6, L2 6.6, L3 4.8. The 3-phase range is split 2.4 kW per phase. Spare ways are right (MB-1 4 to 12, SB-2 6 to 12), and "Circuits against board ways: No issues". Demand stays "Unknown" without a diversity factor per circuit; the threshold shows "Not supplied / Not judged" without a limit and source per board. Both are said on screen. |
+| (d) Single-line diagram | 0 (it comes with the result), then sideways scrolling | 2 | Supply, main board, submain, sub-board, circuits | 26 boxes: 2 boards, 6 "Source - <circuit>" boxes, 6 ways, 6 circuits and 6 loads, with "Diagram load total 17 kW; load schedule total 17 kW. Totals match." The two boards are drawn side by side and not connected. Desktop shows 494 of the 1100 px diagram; tablet shows 724 (S3, L2). |
+| (e) Voltage drop on the longest run | 3 clicks (Calculate x3), 11 typed fields | 3 | Type length, current and cable figure, get V and % | Refused until every one of the 5 values has a source reference, one field named per refusal; each refusal removes the totals and diagram already shown (B2). Then **correct**: RG1 1.664 V, 0.416% of 400 V (5.0 x 10.4 x 32 / 1000). I worked out the current myself (7.2 kW / (1.732 x 400 V) = 10.4 A). A second run for the MB-1 to SB-2 submain is listed separately (1.25 V) and not added to RG1's drop (S2). |
+| (f) Come back the next day | 3 clicks | 3 | Reopen the job where I left it | After a reload and in a new browser context everything came back: 2 boards, 6 listed circuits, 6 loads, 8 ways, 2 voltage-drop runs, the result, the diagram, 17 kW. But the app reopens on Drawings, "Open a drawing" / "This project starts empty", with Industry worksheets closed and set to Roofing areas (L4). |
+| (g) Something for the customer or inspector | about 10 clicks tried; nothing usable | 7 | A printable board and circuit schedule or a handover pack | Blocked (B1). |
+
+The main route (find the worksheet, enter the job, see the totals, diagram and one voltage drop) took 29 clicks and 103 typed fields. I did not use the CSV boxes, because I had no file.
+
+### Ranked confusions (desktop first time; the tablet replay showed the same points)
+
+**Blocked (could not continue):**
+- **B1. Nothing to hand over (missing feature).**
+  - The "Test records and handover" section only takes input (Add required test, Add test result, Import test results, Add instrument); it makes no handover.
+  - Commands "handover", "print", "report", "test" and "certificate" find nothing. "export" goes to Checks: Evidence & exports, whose "Export current manifest" gives xray-evidence.json (2,105 bytes) with nothing electrical in it (no MB-1, no RG1, no "electric").
+  - Estimate offers no quote without a priced line.
+  - "Export diagram SVG" gives electrical-single-line.svg (1100 x 676). It has no job name, no date, no phase totals and no voltage drop, and it is not listed under "Exports from this project", which still says "1 recorded" (the manifest) and "Job revision 1".
+  - The browser's print (A4) gives 1 page: the app header and the top of the Voltage drop form, cut at "Route length (m)". No totals, phase balance or diagram (walk-39/print-desktop.pdf).
+  - Captures: screens/w39-blocked-exports-carry-no-electrical-desktop.png and walk-39/print-desktop.pdf.
+- **B2. One missing source reference stops the voltage drop and hides everything (wording and behaviour, not a missing feature).**
+  - "Run 1 nominal voltage: enter the source reference for this value." appears beside Calculate, at the bottom of a 5,821 px form, far below the field. It names one field per refusal (I saw two in turn: nominal voltage, then load current), so following the messages literally can take up to 5 refused Calculates.
+  - Each refusal removes the totals and diagram that were on screen.
+  - An electrician typing their own figures has no "reference" for 400 V; I typed "supply authority", "my calc", "paced on site", "my cable data sheet" and "my allowance" to get past it.
+  - Captures: screens/w39-blocked-vd-source-refs-result-gone-desktop.png and w39-blocked-vd-source-refs-result-gone-tablet.png.
+
+**Lost (found only by trying everything):**
+- **L1. The worksheet is hard to find (wording and placement).**
+  - Commands "electrical" says "No command matches "electrical". Try a tab name such as Takeoff, Estimate or Checks."
+  - The first screen and Design never mention electrical.
+  - The worksheet sits under Estimate > Costs & pricing, inside a closed "Industry worksheets". Its select opens on "Roofing areas", and Electrical is last, after long labels such as "Residential building - site, survey, excavation and underground services (RBL.TOP.002 / ...)".
+  - Captures: screens/w39-lost-commands-no-electrical-desktop.png and w39-lost-worksheet-defaults-to-roofing-desktop.png.
+- **L2. No supply, no main/sub relationship and no submain (missing feature).**
+  - A Board row has Board, Total ways, a source and an imbalance limit; nothing says SB-2 is fed from MB-1, what the supply is, or what the submain cable is.
+  - As a result:
+    - MB-1's card shows 3.8 kW and a 75% imbalance. Counting the SB-2 load it carries, MB-1 would be 17 kW at L1 5.6 / L2 6.6 / L3 4.8, a 27% imbalance (my hand figure).
+    - The diagram has no supply and two unconnected boards.
+    - The voltage drop cannot add the submain.
+  - Captures: screens/w39-missing-board-has-no-fed-from-desktop.png, w39-lost-diagram-no-supply-or-submain-desktop.png and w39-lost-diagram-no-supply-or-submain-tablet.png.
+- **L3. The identity check says every circuit is missing (wording).**
+  - It reports "6 circuits in the list. The drawings, schedules and circuit list do not all agree." and then 12 lines: "Circuit LT1 does not appear on any drawing." and "Circuit LT1 does not appear on any schedule." for each circuit. I had just entered all six in the Load schedule and Board ways.
+  - "Schedule" here means a document added with "Add drawing or schedule" in Circuit identity. For a job with no plans it should say that this check needs such a document, not report every circuit.
+  - Capture: screens/w39-lost-identity-says-not-on-any-schedule-desktop.png.
+- **L4. The next day looks empty (wording and navigation).**
+  - After a reload the app opens on Drawings with "Open a drawing" and "This project starts empty. Nothing you see is an example". The header still reads "New project".
+  - Nothing points to the electrical work, although it is all there 3 clicks away.
+  - Capture: screens/w39-lost-next-day-opens-empty-first-screen-desktop.png.
+- **L5. Checks says BLOCKED for plan steps (wording).**
+  - Checks opens on "Canonical readiness, 3 blockers, BLOCKED": "Import or select a source document", "Confirm and lock the drawing scale for sheet 1", "Trace at least one takeoff run".
+  - None of these applies to a job with no plans, and nothing in Checks mentions the electrical worksheet.
+  - Capture: screens/w39-lost-checks-blocked-on-plan-items-desktop.png.
+
+**Slowed (found, but late or after doubt):**
+- **S1. Each circuit is typed three times (missing feature: one circuit entry that feeds the others).**
+  - 6 circuits needed 20 rows in three sections far apart: Load schedule is section 2 of 15, Board ways section 4 and Circuit identity section 12.
+  - The loads-and-ways CSV would cover two of the three, but only for someone who already has a CSV.
+- **S2. The voltage drop needs hand work (missing features).**
+  - The load current is not taken from the load schedule, although RG1's 7.2 kW 3-phase load is there.
+  - There is no single-phase or 3-phase choice; I had to know to type 400 V and a 3-phase mV/A/m figure.
+  - Drops along the submain are not added. RG1 from MB-1 would be 1.664 + 1.25 = 2.914 V (0.729%), and that figure appears nowhere.
+  - A run for a circuit that is not in the list (my SUB-SB2) is accepted without a note.
+  - Capture: screens/w39-slowed-vd-drops-not-added-desktop.png.
+- **S3. The diagram is narrow and its words mislead (wording).**
+  - On desktop it shows 494 of 1100 px between the Project sheets and Project pricing panels, so it must be scrolled sideways; on tablet it shows 724.
+  - "Source - LT1" boxes with arrows into "Board MB-1" read as if the circuits supply the board. In a single-line diagram "source" means the supply; here it means the circuit's source reference.
+  - "Ways SB-2 2, SB-2... - RG1" is cut where "Ways 2, 3, 4" would fit.
+- **S4. A long form with unrelated panels (wording and layout).**
+  - The worksheet has 15 sections (5,821 px on desktop, 5,893 px on tablet). Voltage drop comes first; Lighting, Protection, Earthing and bonding, Solar, battery and EV charging, and Containment routes sit between the parts I needed.
+  - The right column shows "Project pricing", "Plan preview unavailable" and a 3D measured model the whole time.
+
+### Wording or missing feature, for Codex's queue
+
+| Item | Kind | Point |
+|---|---|---|
+| Commands finds the electrical worksheet; Electrical is easier to choose in the select | wording | L1 |
+| Voltage-drop refusal names every missing reference at once, next to the run, and keeps the last result | wording and behaviour | B2 |
+| The identity check explains the no-plan case instead of reporting 12 misses | wording | L3 |
+| Diagram: rename the "Source" boxes; shorter way labels | wording | S3 |
+| Reopen the job where it was left, or show its worksheets on the first screen | wording and navigation | L4 |
+| Checks for a no-plan job, and the electrical worksheet in Checks | wording | L5 |
+| A board fed from another board (supply, submain, main/sub), carried into totals, phase balance, diagram and voltage drop | missing feature | L2, S2 |
+| One circuit entry feeding identity, loads and ways | missing feature | S1 |
+| Voltage drop: current from the load, phase choice, cumulative drop from the supply | missing feature | S2 |
+| Something to hand over: a printable or PDF board and circuit schedule with job name and date, totals, phase balance, voltage drops and the diagram; a print layout; electrical work in the manifest; the diagram export listed under Exports | missing feature | B1 |
+
+Words I had to guess: Industry worksheets, Listed circuit, Circuit identity, mention, Board ways and spares, Way phase versus Circuit phase, Way equipment device, Equipment revision, Row source "Typed entry", source reference (asked for every value), Diversity factor, Largest connected-phase imbalance limit, Not judged, Containment routes, "Source" (diagram box), Evidence & exports, Proof manifest, Canonical readiness, MCP.
+
+Messages that did not tell me what to do:
+- "Run 1 nominal voltage: enter the source reference for this value." (one field at a time, far from the field, and the result disappears).
+- "Circuit LT1 does not appear on any schedule." and "... on any drawing." (12 lines for a job with no drawings).
+- "No command matches "electrical". Try a tab name such as Takeoff, Estimate or Checks." (Estimate is right, but nothing says it is there).
+- "Canonical readiness, 3 blockers, BLOCKED" (plan steps on a job with no plans).
+- "This project starts empty. Nothing you see is an example" (on the next day, with the work saved).
+- "Plan preview unavailable. Import a PDF, DXF or SVG plan to view its source here." (beside the worksheet the whole time).
+
+Top-level controls on screen (buttons, tabs, links, selects and summaries in the window and not covered), desktop first-time run:
+
+| Point in the journey | Controls |
+|---|---|
+| First screen | 21 |
+| Commands open | 1 |
+| Design | 30 |
+| Estimate | 38 |
+| Industry worksheets open | 34 |
+| Electrical chosen | 34 |
+| Boards added | 33 |
+| Listed circuits added | 37 |
+| Loads added | 34 |
+| Ways added | 36 |
+| Result | 32 |
+| Diagram | 32 |
+| Voltage drop refused | 39 |
+| Voltage drop result | 32 |
+| After reload | 21 |
+| Back on the worksheet | 32 |
+| New browser context | 34 |
+| Test records and handover | 35 |
+| Checks | 28 |
+| Evidence & exports | 27 |
+
+Tablet replay at the same steps:
+
+| Step | Controls |
+|---|---|
+| First screen | 25 |
+| Electrical worksheet open | 20 |
+| Boards | 19 |
+| Listed circuits | 20 |
+| Loads | 21 |
+| Ways | 22 |
+| Result | 18 |
+| Diagram | 18 |
+| Voltage drop refused | 25 |
+| Voltage drop result | 18 |
+| Export SVG | 19 |
+| Print | 19 |
+| After reload | 20 |
+| New browser context | 20 |
+
+Tablet (replay, knowing the way): all 14 steps worked in a fresh profile. The totals, the voltage drop and the refusal message were the same. The worksheet is 752 px wide and 5,893 px tall, the diagram shows 724 of 1100 px, and print also gives 1 page. No new blocked or lost point.
+
+No page or console errors at either size.
+
+What I could not verify or did not try:
+- A real person's looking time ("screens read" stands in).
+- The Live assistant as a way out.
+- The CSV imports as a shorter route.
+- The Lighting, Protection, Earthing and bonding, and Solar, battery and EV charging sections.
+- The device and rating fields on a way, and the test-record path.
+- How the SVG looks in another viewer.
+- A screen reader.
+- Jev review is pending; no approval is claimed.
+
+Evidence: walk-39/journey-desktop.json (39 actions), walk-39/replay-tablet.json, walk-39/replay.mjs, walk-39/driver.mjs, walk-39/act.mjs, walk-39/electrical-single-line.svg (the exported diagram), walk-39/print-desktop.pdf (the 1-page print).
+
+Captures (opened):
+- screens/w39-blocked-exports-carry-no-electrical-desktop.png
+- w39-blocked-vd-source-refs-result-gone-desktop.png
+- w39-blocked-vd-source-refs-result-gone-tablet.png
+- w39-lost-commands-no-electrical-desktop.png
+- w39-lost-worksheet-defaults-to-roofing-desktop.png
+- w39-missing-board-has-no-fed-from-desktop.png
+- w39-lost-diagram-no-supply-or-submain-desktop.png
+- w39-lost-diagram-no-supply-or-submain-tablet.png
+- w39-lost-identity-says-not-on-any-schedule-desktop.png
+- w39-lost-next-day-opens-empty-first-screen-desktop.png
+- w39-lost-checks-blocked-on-plan-items-desktop.png
+- w39-slowed-vd-drops-not-added-desktop.png
