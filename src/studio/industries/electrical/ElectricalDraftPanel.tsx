@@ -163,7 +163,7 @@ export function ElectricalDraftPanel({ value, onChange, disabled }: IndustryDraf
         <button type="button" onClick={() => change({ ...value, boards: value.boards.filter((_, i) => i !== index) })}>Remove board {index + 1}</button>
       </fieldset>)}
       <div className="industry-actions"><button type="button" disabled={value.boards.length >= 100} onClick={() => change({ ...value, boards: [...value.boards, createEmptyElectricalBoard()] })}>Add board</button></div>
-      <CsvImportBox marker="board-import" legend="Import boards and their ways from a CSV" pasteLabel="Boards CSV (paste)" uploadLabel="Or upload a boards CSV file" buttonLabel="Import boards" maxChars={MAX_BOARD_IMPORT_CHARS}
+      <CsvImportBox marker="board-import" legend="Import boards and their ways from a CSV" pasteLabel="Boards CSV (paste)" uploadLabel="Or upload a boards CSV file" buttonLabel="Import boards" maxChars={MAX_BOARD_IMPORT_CHARS} existingSources={value.boards.map(row => row.sourceReference)}
         note={`Columns: ${BOARD_IMPORT_COLUMNS.join(", ")}. One row is one board and its number of ways. A blank or non-whole count is refused, not read as zero. If any row is wrong nothing is imported. Each way count keeps its file and line as its source. This reads a table you supply: it applies no standard and no column alias.`}
         run={(text, fileName) => {
           const result = parseBoardCsv(text, { fileName, existingSources: value.boards.map(row => row.sourceReference) });
@@ -307,7 +307,7 @@ export function ElectricalDraftPanel({ value, onChange, disabled }: IndustryDraf
         <button type="button" onClick={() => change({ ...value, testResults: value.testResults.filter((_, i) => i !== index) })}>Remove test result {index + 1}</button>
       </fieldset>)}
       <div className="industry-actions"><button type="button" disabled={value.testResults.length >= 2000} onClick={() => change({ ...value, testResults: [...value.testResults, createEmptyElectricalTestResult()] })}>Add test result</button></div>
-      <TestResultImportBox existingResultIds={value.testResults.map(row => row.resultId)} onImport={rows => change({ ...value, testResults: [...value.testResults, ...rows.map(row => ({ ...createEmptyElectricalTestResult(), ...row }))] })} />
+      <TestResultImportBox existingResultIds={value.testResults.map(row => row.resultId)} existingSources={value.testResults.map(row => row.sourceReference ?? "")} onImport={rows => change({ ...value, testResults: [...value.testResults, ...rows.map(row => ({ ...createEmptyElectricalTestResult(), ...row }))] })} />
       {value.testInstruments.map((entry, index) => <fieldset key={index}>
         <legend>Instrument {index + 1}</legend>
         <div className="industry-fields">
@@ -408,7 +408,7 @@ export function ElectricalDraftPanel({ value, onChange, disabled }: IndustryDraf
         </fieldset>;
       })}
       <div className="industry-actions"><button type="button" disabled={value.identityReferences.length >= 10000} onClick={() => change({ ...value, identityReferences: [...value.identityReferences, createEmptyElectricalIdentityReference()] })}>Add mention</button></div>
-      <CsvImportBox marker="mention-import" legend="Import circuit mentions from a CSV" pasteLabel="Mentions CSV (paste)" uploadLabel="Or upload a mentions CSV file" buttonLabel="Import mentions" maxChars={MAX_MENTION_IMPORT_CHARS}
+      <CsvImportBox marker="mention-import" legend="Import circuit mentions from a CSV" pasteLabel="Mentions CSV (paste)" uploadLabel="Or upload a mentions CSV file" buttonLabel="Import mentions" maxChars={MAX_MENTION_IMPORT_CHARS} existingSources={value.identityReferences.map(row => row.sourceReference ?? "")}
         note={`Columns: ${MENTION_IMPORT_COLUMNS.join(", ")}. One row is one mention: this drawing or schedule names this circuit on this board. A blank cell is refused, not guessed. If any row is wrong nothing is imported. Each mention keeps its file and line as its source. The circuits and the drawings and schedules above are still listed by you. This reads a table you supply: it applies no standard and no column alias.`}
         run={(text, fileName) => {
           const result = parseMentionCsv(text, { fileName, existingSources: value.identityReferences.map(row => row.sourceReference ?? "") });
@@ -441,7 +441,7 @@ export function ElectricalDraftPanel({ value, onChange, disabled }: IndustryDraf
         <button type="button" onClick={() => change({ ...value, containmentSegments: value.containmentSegments.filter((_, i) => i !== index) })}>Remove segment {index + 1}</button>
       </fieldset>)}
       <div className="industry-actions"><button type="button" disabled={value.containmentSegments.length >= 5000} onClick={() => change({ ...value, containmentSegments: [...value.containmentSegments, createEmptyElectricalContainmentSegment()] })}>Add segment</button></div>
-      <CsvImportBox marker="containment-import" legend="Import containment routes and segments from a CSV" pasteLabel="Containment CSV (paste)" uploadLabel="Or upload a containment CSV file" buttonLabel="Import containment routes" maxChars={MAX_CONTAINMENT_IMPORT_CHARS}
+      <CsvImportBox marker="containment-import" legend="Import containment routes and segments from a CSV" pasteLabel="Containment CSV (paste)" uploadLabel="Or upload a containment CSV file" buttonLabel="Import containment routes" maxChars={MAX_CONTAINMENT_IMPORT_CHARS} existingSources={value.containmentSegments.map(row => row.lengthM.sourceReference)}
         note={`Columns: ${CONTAINMENT_IMPORT_COLUMNS.join(", ")}; optionally ${OPTIONAL_CONTAINMENT_IMPORT_COLUMNS.join(", ")}. One row is one straight segment; put a route's circuits (separated by commas, quoted) and its allowance on each of its rows, and they must agree. A blank or Unknown length is refused, not read as zero; a blank allowance means none supplied. If any row is wrong nothing is imported. Each length keeps its file and line as its source. This reads a table you supply: it applies no standard and no column alias.`}
         run={(text, fileName) => {
           const result = parseContainmentCsv(text, { fileName, existingRouteIds: value.containmentRoutes.map(row => row.routeId.trim()), existingSegmentSources: value.containmentSegments.map(row => row.lengthM.sourceReference) });
