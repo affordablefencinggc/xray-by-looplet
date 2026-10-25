@@ -4,6 +4,7 @@ import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from "pdf
 import { priceBookLibrarySchema, pricedWorksheetTotals, resolvePricedLine, type PriceBookLibrary } from "./priceBooks.ts";
 import { quoteRecordSchema, quoteRate, quoteTaxLabel, type QuoteDraft } from "./quoteRecord.ts";
 import { materialPriceCoverage, type BomPricingSource } from "./bomPricing.ts";
+import { isTypedRateSupplier } from "./typedRate.ts";
 export type { QuoteDraft } from "./quoteRecord.ts";
 
 export type QuoteDraftDetails = {
@@ -53,7 +54,10 @@ export function buildQuoteDraft(library: PriceBookLibrary, details: QuoteDraftDe
     return { currency: total.currency, amount: total.amount, taxAmount, totalWithTax: taxAmount ? addDecimal(total.amount, taxAmount, total.decimals) : null,
       taxLabel: quoteTaxLabel(total.taxBasis, total.taxPercent) };
   });
-  const books = [...new Set(library.worksheet.map(line => { const r = resolvePricedLine(library, line); return `${r.book.name} revision ${line.bookRevision} · ${r.revision.metadata.supplier} · effective ${r.revision.metadata.effectiveDate} · ${r.revision.source.fileName} SHA-256 ${r.revision.source.sha256.slice(0, 16)}…`; }))];
+  const books = [...new Set(library.worksheet.map(line => { const r = resolvePricedLine(library, line);
+    // A rate the estimator typed has no supplier, file or hash worth showing a customer; say what it is.
+    if (isTypedRateSupplier(r.revision.metadata.supplier)) return `${r.book.name.replace(/ #[0-9a-f]{6} \(/, " (")} revision ${line.bookRevision} · rate entered by the estimator, effective ${r.revision.metadata.effectiveDate}; not from a supplier price sheet`;
+    return `${r.book.name} revision ${line.bookRevision} · ${r.revision.metadata.supplier} · effective ${r.revision.metadata.effectiveDate} · ${r.revision.source.fileName} SHA-256 ${r.revision.source.sha256.slice(0, 16)}…`; }))];
   const provenance = [...books, ...(linked.length ? [`Quantities for ${linked.length} line(s) from material register ${register!.commitRevision}; other quantities entered by the estimator.`] : ["All quantities entered by the estimator."])];
   const basis = [...new Map(library.worksheet.map(line => {
     const { book, revision } = resolvePricedLine(library, line);
@@ -79,8 +83,18 @@ export function issueQuote(library: PriceBookLibrary, details: QuoteDraftDetails
 }
 
 const PAGE = { width: 595.28, height: 841.89, margin: 48 };
+const two = (n: number) => String(n).padStart(2, "0");
+/** The reader's own calendar day for a stored UTC instant; the exact UTC instant stays in the record details at the end. */
+const localDay = (iso: string) => { const d = new Date(iso); return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`; };
 function wrap(text: string, font: PDFFont, size: number, width: number): string[] {
-  const words = text.replace(/\s+/g, " ").split(" "), out: string[] = [];
+  // A word wider than the whole column (a long code or an unbroken run of letters) is broken at the column edge instead of running off the page.
+  const words = text.replace(/\s+/g, " ").split(" ").flatMap(word => {
+    if (font.widthOfTextAtSize(word, size) <= width) return [word];
+    const pieces: string[] = []; let piece = "";
+    for (const ch of word) { if (piece && font.widthOfTextAtSize(piece + ch, size) > width) { pieces.push(piece); piece = ch; } else piece += ch; }
+    if (piece) pieces.push(piece);
+    return pieces;
+  }), out: string[] = [];
   let line = "";
   for (const word of words) {
     const next = line ? `${line} ${word}` : word;
@@ -108,10 +122,10 @@ export async function quoteDraftPdf(draft: QuoteDraft): Promise<Uint8Array> {
   text(issued ? "ISSUED QUOTE" : "DRAFT QUOTE", PAGE.margin, 20, bold); text(issued ? "Frozen issue record" : "For review - not sent to the customer", PAGE.margin + 175, 10, regular, rgb(0.7, 0.1, 0.1)); y -= 28;
   para(draft.from, 12, bold); y -= 6;
   for (const [label, value] of [["Customer", draft.customer], ["Site", draft.siteAddress || "Not recorded"], ["Reference", draft.reference],
-    ["Prepared", draft.preparedAt.slice(0, 10)], ["Valid for", `${draft.validDays} days from the prepared date`]] as const) {
+    ["Prepared", localDay(draft.preparedAt)], ["Valid for", `${draft.validDays} days from the prepared date`]] as const) {
     ensure(14); text(`${label}:`, PAGE.margin, 10, bold); for (const [i, line] of wrap(safe(value), regular, 10, width - 80).entries()) { if (i) { y -= 14; ensure(14); } text(line, PAGE.margin + 80, 10); } y -= 14;
   }
-  if (draft.issue) { para(`Issued: ${draft.issue.issuedAt}`); para(`Issue ID: ${draft.issue.id}`, 8); }
+  if (draft.issue) para(`Issued: ${localDay(draft.issue.issuedAt)}`);
   y -= 10;
   const cols = [{ x: PAGE.margin, w: 250, label: "Description" }, { x: PAGE.margin + 255, w: 50, label: "Qty" }, { x: PAGE.margin + 310, w: 35, label: "Unit" },
     { x: PAGE.margin + 350, w: 65, label: "Rate" }, { x: PAGE.margin + 420, w: 79, label: "Amount" }];
@@ -125,26 +139,32 @@ export async function quoteDraftPdf(draft: QuoteDraft): Promise<Uint8Array> {
     y -= 12; text(line.source, cols[0].x, 7, regular, grey); y -= 13;
   }
   y -= 4; ensure(20); page.drawLine({ start: { x: PAGE.margin, y: y + 8 }, end: { x: PAGE.margin + width, y: y + 8 }, thickness: 0.7, color: grey });
-  if (!draft.seal) for (const total of draft.totals) {
-    ensure(48); text(`Subtotal (${total.taxLabel})`, cols[3].x - 130, 10, bold); text(`${total.currency} ${total.amount}`, cols[4].x, 10, bold); y -= 14;
-    if (total.taxAmount && total.totalWithTax) { text("Tax", cols[3].x - 130, 10); text(`${total.currency} ${total.taxAmount}`, cols[4].x, 10); y -= 14; text("Total", cols[3].x - 130, 11, bold); text(`${total.currency} ${total.totalWithTax}`, cols[4].x, 11, bold); y -= 16; }
+  if (!draft.seal) {
+    const several = draft.totals.length > 1;
+    if (several) para("Totals by tax treatment. These groups are not added together because the lines are taxed differently.", 9, bold);
+    for (const total of draft.totals) {
+      const withTax = !!(total.taxAmount && total.totalWithTax);
+      ensure(48);
+      if (withTax) { text(`Subtotal (${total.taxLabel})`, cols[3].x - 130, 10, bold); text(`${total.currency} ${total.amount}`, cols[4].x, 10, bold); y -= 14; }
+      else { text(`${several ? "Subtotal" : "Total"} (${total.taxLabel})`, cols[3].x - 130, 10, bold); text(`${total.currency} ${total.amount}`, cols[4].x, 10, bold); y -= 14; }
+      if (withTax) { text("Tax", cols[3].x - 130, 10); text(`${total.currency} ${total.taxAmount}`, cols[4].x, 10); y -= 14; text(several ? "Total with tax (these lines)" : "Total", cols[3].x - 130, 11, bold); text(`${total.currency} ${total.totalWithTax}`, cols[4].x, 11, bold); y -= 16; }
+    }
   }
   y -= 8;
   if (draft.seal) {
     para(`Approved estimate - ${draft.seal.revisionLabel}`, 11, bold);
+    const severalGroups = draft.seal.composed.groups.length > 1;
+    if (severalGroups) para("Totals by currency and tax treatment. These groups are not added together.", 9, bold);
     for (const group of draft.seal.composed.groups) {
       const { rows } = breakdownRows(group);
       for (const row of rows) { ensure(14); text(row.label, PAGE.margin, 9); text(`${group.currency} ${row.amount}`, cols[4].x, 9); y -= 13; }
       ensure(18); page.drawLine({ start: { x: PAGE.margin, y: y + 8 }, end: { x: PAGE.margin + width, y: y + 8 }, thickness: 0.7, color: grey });
-      text(`Total ${group.currency}`, PAGE.margin, 11, bold); text(`${group.currency} ${group.total}`, cols[4].x, 11, bold); y -= 18;
+      text(`Total ${group.currency}${severalGroups ? ` (${quoteTaxLabel(group.taxBasis as "inclusive" | "exclusive" | "unspecified", group.taxPercent)})` : ""}`, PAGE.margin, 11, bold); text(`${group.currency} ${group.total}`, cols[4].x, 11, bold); y -= 18;
     }
     for (const line of draft.seal.composed.unconverted) para(`${line.currency} ${line.amount} is shown separately. ${line.reason}`, 9);
-    para("Order applied: " + draft.seal.composed.order.join(", then ") + ".", 8, regular, grey);
     para("Exclusions", 10, bold);
     for (const line of draft.seal.exclusions) para(`- ${line}`, 9);
-    para(`Approved by ${draft.seal.approval.approvedBy} on ${draft.seal.approval.approvedAt}.${draft.seal.approval.basis ? " Basis: " + draft.seal.approval.basis : ""}`, 9);
-    para(`Content hash (SHA-256): ${draft.seal.delivery.contentSha256}`, 7, regular, grey);
-    para("This seal shows the content has not changed since it was approved. It does not prove who approved it: integrity, not identity.", 7, regular, grey);
+    para(`Approved by ${draft.seal.approval.approvedBy} on ${localDay(draft.seal.approval.approvedAt)}.${draft.seal.approval.basis ? " Basis: " + draft.seal.approval.basis : ""}`, 9);
     y -= 6;
   }
   const excluded = draft.materialCoverage?.lines.filter(line => line.status !== "priced") ?? [];
@@ -157,7 +177,19 @@ export async function quoteDraftPdf(draft: QuoteDraft): Promise<Uint8Array> {
   para(issued ? "Basis of this issued quote" : "Basis of this draft", 10, bold);
   para(`Price library revision: ${draft.pricingBasis.libraryRevision}`, 8, regular, grey);
   for (const line of draft.provenance) para(`- ${line}`, 8, regular, grey);
-  para("- No waste, delivery, labour, margin or site conditions are added unless listed above. Quantities come from drawing takeoff and require site verification. This quote is not an engineering or compliance approval.", 8, regular, grey);
+  const fromRegister = draft.lines.some(line => line.source !== "entered"), entered = draft.lines.some(line => line.source === "entered");
+  const quantityBasis = fromRegister && entered ? "Quantities for material-register lines come from drawing takeoff and the others were entered by the estimator; all require site verification."
+    : fromRegister ? "Quantities come from drawing takeoff and require site verification." : "Quantities were entered by the estimator and require site verification.";
+  para(`- No waste, delivery, labour, margin or site conditions are added unless listed above. ${quantityBasis} This quote is not an engineering or compliance approval.`, 8, regular, grey);
+  if (draft.issue || draft.seal) {
+    y -= 6; para("Record details (for your files; not needed to read the quote)", 8, bold, grey);
+    if (draft.issue) { para(`Issue ID: ${draft.issue.id}`, 7, regular, grey); para(`Issued at (UTC): ${draft.issue.issuedAt}`, 7, regular, grey); }
+    if (draft.seal) {
+      para("Order applied: " + draft.seal.composed.order.join(", then ") + ".", 7, regular, grey);
+      para(`Content hash (SHA-256): ${draft.seal.delivery.contentSha256}`, 7, regular, grey);
+      para("This seal shows the content has not changed since it was approved. It does not prove who approved it: integrity, not identity.", 7, regular, grey);
+    }
+  }
   const pages = pdf.getPages();
   pages.forEach((p, i) => p.drawText(safe(`${title} ${draft.reference} - page ${i + 1} of ${pages.length}`), { x: PAGE.margin, y: 24, size: 8, font: regular, color: grey }));
   return pdf.save();

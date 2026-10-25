@@ -38,7 +38,7 @@ evidence.source = (() => {
 })();
 
 async function shot(page, run, file, kind) {
-  await page.evaluate(() => document.querySelector("[data-save-state]")?.scrollIntoView({ block: "center" }));
+  await page.evaluate(() => document.querySelector('section[aria-label="Project price books"] [data-save-state]')?.scrollIntoView({ block: "center" }));
   await page.waitForTimeout(250);
   const relative = "runs/" + run + "/" + file, path = join(packageDir, relative);
   mkdirSync(dirname(path), { recursive: true });
@@ -52,7 +52,8 @@ const stored = (page, id) => page.evaluate(async (jobId) => {
   const s = readBrowserPriceBooks(jobId), l = s.value;
   return { blocked: s.blocked, revision: l.revision, books: l.books.length, lines: l.worksheet.length };
 }, id);
-const status = async (page) => clean(await page.locator("[data-save-state]").first().innerText());
+// The project header now has its own data-save-state line, so the price book status is addressed inside the price book section.
+const status = async (page) => clean(await page.locator('section[aria-label="Project price books"] [data-save-state]').first().innerText());
 const breakStorage = (page, mode) => page.evaluate((m) => {
   window.__origSetItem = window.__origSetItem ?? Storage.prototype.setItem;
   Storage.prototype.setItem = function (k, v) {
@@ -146,7 +147,7 @@ try {
     await section.getByRole("button", { name: /Priced worksheet/ }).click();
     await page.waitForTimeout(600);
     assert.match(clean(await section.innerText()), /Priced worksheet \(1\)/);
-    assert.equal(await page.locator("[data-save-state]").count(), 0, "the status resets on reload");
+    assert.equal(await page.locator('section[aria-label="Project price books"] [data-save-state]').count(), 0, "the status resets on reload");
 
     evidence.runs.push({ name: vp.name, viewport: { width: vp.width, height: vp.height }, jobId, browserErrors: errors.map(clean) });
     evidence.browserErrors.push(...errors.map((e) => vp.name + ": " + clean(e)));

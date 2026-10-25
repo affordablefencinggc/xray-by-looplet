@@ -44,9 +44,22 @@ const ROW_HEIGHT = 96;
 const NODE_HEIGHT = 62;
 const NODE_X = { source: 20, board: 245, way: 435, circuit: 652, load: 872 } as const;
 const NODE_WIDTH = { source: 198, board: 155, way: 200, circuit: 185, load: 220 } as const;
-// The checker labels average about 0.51 em in SVG Arial; 0.53 em leaves room for wider glyph mixes.
-const SVG_AVERAGE_GLYPH_WIDTH_EM = 0.53;
-const SVG_TEXT_MARGIN_PX = 4;
+// Adobe Helvetica AFM StandardEncoding advances are in 1/1000 em; Arial is the metric-compatible SVG fallback.
+// Unknown code points conservatively use 1000/1000 em so unlisted glyphs never understate line width.
+const SVG_GLYPH_ADVANCE_1000: Readonly<Record<string, number>> = Object.freeze({
+  " ": 278, "!": 278, "\"": 355, "#": 556, "$": 556, "%": 889, "&": 667, "'": 191, "(": 333, ")": 333, "*": 389,
+  "+": 584, ",": 278, "-": 333, ".": 278, "/": 278,
+  "0": 556, "1": 556, "2": 556, "3": 556, "4": 556, "5": 556, "6": 556, "7": 556, "8": 556, "9": 556,
+  ":": 278, ";": 278, "<": 584, "=": 584, ">": 584, "?": 556, "@": 1015,
+  A: 667, B: 667, C: 722, D: 722, E: 667, F: 611, G: 778, H: 722, I: 278, J: 500, K: 667, L: 556, M: 833,
+  N: 722, O: 778, P: 667, Q: 778, R: 722, S: 667, T: 611, U: 722, V: 667, W: 944, X: 667, Y: 667, Z: 611,
+  "[": 278, "\\": 278, "]": 278, "^": 469, _: 556, "`": 333,
+  a: 556, b: 556, c: 500, d: 556, e: 556, f: 278, g: 556, h: 556, i: 222, j: 222, k: 500, l: 222, m: 833,
+  n: 556, o: 556, p: 556, q: 556, r: 333, s: 500, t: 278, u: 556, v: 500, w: 722, x: 500, y: 500, z: 500,
+  "{": 334, "|": 260, "}": 334, "~": 584,
+});
+const SVG_TEXT_HORIZONTAL_INSET_PX = 10;
+const SVG_TEXT_METRIC_SAFETY_PX = 4;
 
 type NodeKind = keyof typeof NODE_X;
 type Parsed = z.infer<typeof electricalSingleLineInputSchema>;
@@ -61,6 +74,13 @@ type Branch = {
   loads: Parsed["loads"];
   referencedBoardIds: Set<string>;
 };
+type SvgLabelPriority = {
+  primary: string;
+  identity: string;
+  identitySeparator?: string;
+  context?: string;
+  trailing?: string;
+};
 
 function escapeXml(value: string): string {
   return value.replace(/[&<>"']/g, character => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&apos;" })[character]!);
@@ -70,45 +90,115 @@ function short(value: string, limit = 28): string {
   return value.length <= limit ? value : value.slice(0, limit - 3) + "...";
 }
 
-function estimatedSvgTextWidth(value: string, fontSize: number): number {
-  return Array.from(value).length * fontSize * SVG_AVERAGE_GLYPH_WIDTH_EM;
+function measuredSvgTextWidth(value: string, fontSize: number): number {
+  const advances = Array.from(value).reduce((sum, character) => sum + (SVG_GLYPH_ADVANCE_1000[character] ?? 1000), 0);
+  return advances * fontSize / 1000;
 }
 
 function prefixWithinSvgWidth(value: string, maximumWidth: number, fontSize: number): string {
-  const averageGlyphWidth = fontSize * SVG_AVERAGE_GLYPH_WIDTH_EM;
-  const maxGlyphs = Math.max(0, Math.floor(maximumWidth / averageGlyphWidth));
-  return Array.from(value).slice(0, maxGlyphs).join("").trimEnd();
+  let prefix = "";
+  for (const character of Array.from(value)) {
+    if (measuredSvgTextWidth(prefix + character + "...", fontSize) > maximumWidth) break;
+    prefix += character;
+  }
+  return prefix.trimEnd();
 }
 
-function shortNodeText(value: string, width: number, fontSize: number, id: string): string {
-  const maximumTextWidth = width - 18 - SVG_TEXT_MARGIN_PX;
-  if (estimatedSvgTextWidth(value, fontSize) <= maximumTextWidth) return value;
+function shortenSvgIdentity(identity: string, maximumWidth: number, fontSize: number): string {
+  if (measuredSvgTextWidth(identity, fontSize) <= maximumWidth) return identity;
+  const characters = Array.from(identity);
+  const ellipsisWidth = measuredSvgTextWidth("...", fontSize);
+  if (maximumWidth <= ellipsisWidth) return "...";
 
-  const suffix = id && value.endsWith(" - " + id) ? " - " + id : id && value === id ? id : "";
-  const ellipsisWidth = fontSize * SVG_AVERAGE_GLYPH_WIDTH_EM * 3;
-  if (suffix && estimatedSvgTextWidth(suffix, fontSize) + ellipsisWidth <= maximumTextWidth) {
-    const description = value.slice(0, value.length - suffix.length);
-    const prefixWidth = maximumTextWidth - estimatedSvgTextWidth(suffix, fontSize) - ellipsisWidth;
-    return prefixWithinSvgWidth(description, prefixWidth, fontSize) + "..." + suffix;
+  const halfWidth = (maximumWidth - ellipsisWidth) / 2;
+  const head: string[] = [];
+  const tail: string[] = [];
+  let headIndex = 0;
+  let tailIndex = characters.length - 1;
+  let headWidth = 0;
+  let tailWidth = 0;
+  while (headIndex <= tailIndex) {
+    let progressed = false;
+    const nextHead = characters[headIndex];
+    const nextHeadWidth = measuredSvgTextWidth(nextHead, fontSize);
+    if (headWidth + nextHeadWidth <= halfWidth) {
+      head.push(nextHead);
+      headWidth += nextHeadWidth;
+      headIndex += 1;
+      progressed = true;
+    }
+    const nextTail = characters[tailIndex];
+    const nextTailWidth = measuredSvgTextWidth(nextTail, fontSize);
+    if (headIndex <= tailIndex && tailWidth + nextTailWidth <= halfWidth) {
+      tail.unshift(nextTail);
+      tailWidth += nextTailWidth;
+      tailIndex -= 1;
+      progressed = true;
+    }
+    if (!progressed) break;
   }
 
-  const prefixWidth = maximumTextWidth - ellipsisWidth;
-  return prefixWithinSvgWidth(value, prefixWidth, fontSize) + "...";
+  return `${head.join("")}...${tail.join("")}`;
+}
+
+function shortPriorityNodeText(maximumWidth: number, fontSize: number, priority: SvgLabelPriority): string {
+  const separator = priority.identitySeparator ?? " - ";
+  const full = `${priority.primary}${priority.context ? ` ${priority.context}` : ""}${separator}${priority.identity}${priority.trailing ?? ""}`;
+  if (measuredSvgTextWidth(full, fontSize) <= maximumWidth) return full;
+
+  // Keep load quantity/units or way numbers first, then the circuit identity; the board hint is expendable.
+  const withoutContext = `${priority.primary}${separator}${priority.identity}${priority.trailing ?? ""}`;
+  if (measuredSvgTextWidth(withoutContext, fontSize) <= maximumWidth) return withoutContext;
+
+  const withTrailingPrefix = priority.primary + separator;
+  const trailingWidth = measuredSvgTextWidth(priority.trailing ?? "", fontSize);
+  const identityWidth = maximumWidth - measuredSvgTextWidth(withTrailingPrefix, fontSize) - trailingWidth;
+  const shortenedIdentity = shortenSvgIdentity(priority.identity, identityWidth, fontSize);
+  const shortenedWithTrailing = `${withTrailingPrefix}${shortenedIdentity}${priority.trailing ?? ""}`;
+  if (measuredSvgTextWidth(shortenedWithTrailing, fontSize) <= maximumWidth) return shortenedWithTrailing;
+
+  const withoutTrailingWidth = maximumWidth - measuredSvgTextWidth(withTrailingPrefix, fontSize);
+  const shortenedWithoutTrailing = `${withTrailingPrefix}${shortenSvgIdentity(priority.identity, withoutTrailingWidth, fontSize)}`;
+  if (measuredSvgTextWidth(shortenedWithoutTrailing, fontSize) <= maximumWidth) return shortenedWithoutTrailing;
+
+  // Extremely long high-priority prefixes remain intact; the final SVG textLength clamp is the last safety net.
+  return priority.primary;
+}
+
+function shortNodeText(value: string, maximumWidth: number, fontSize: number, priority?: SvgLabelPriority): string {
+  if (measuredSvgTextWidth(value, fontSize) <= maximumWidth) return value;
+  if (priority) return shortPriorityNodeText(maximumWidth, fontSize, priority);
+  return prefixWithinSvgWidth(value, maximumWidth, fontSize) + "...";
+}
+
+function svgTextFitAttributes(value: string, maximumWidth: number, fontSize: number): string {
+  const measuredWidth = measuredSvgTextWidth(value, fontSize);
+  if (measuredWidth <= maximumWidth) return "";
+  const textLength = Math.min(measuredWidth, maximumWidth);
+  return ` textLength="${Number(textLength.toFixed(3))}" lengthAdjust="spacingAndGlyphs"`;
 }
 
 function kw(value: number): string {
   return Number(value.toFixed(3)).toString();
 }
 
-function node(kind: NodeKind, id: string, y: number, label: string, detail: string, title: string): string {
+function node(kind: NodeKind, id: string, y: number, label: string, detail: string, title: string, labelPriority?: SvgLabelPriority): string {
   const x = NODE_X[kind];
   const width = NODE_WIDTH[kind];
+  const labelMaximumWidth = width - SVG_TEXT_HORIZONTAL_INSET_PX * 2;
+  const detailMaximumWidth = labelMaximumWidth;
+  const labelSizingWidth = Math.max(0, labelMaximumWidth - SVG_TEXT_METRIC_SAFETY_PX);
+  const detailSizingWidth = Math.max(0, detailMaximumWidth - SVG_TEXT_METRIC_SAFETY_PX);
+  const visibleLabel = shortNodeText(label, labelSizingWidth, 12, labelPriority);
+  const visibleDetail = shortNodeText(detail, detailSizingWidth, 10);
   const idAttribute = kind === "board"
     ? `data-board-id="${escapeXml(id)}"`
     : `data-circuit-id="${escapeXml(id)}"`;
   const labelClip = `diagram-label-${kind}-${y}`;
   const detailClip = `diagram-detail-${kind}-${y}`;
-  return `<g data-node-kind="${kind}" ${idAttribute} aria-label="${escapeXml(title)}"><title>${escapeXml(title)}</title><defs><clipPath id="${labelClip}"><rect x="${x + 8}" y="${y + 7}" width="${width - 16}" height="20"/></clipPath><clipPath id="${detailClip}"><rect x="${x + 8}" y="${y + 30}" width="${width - 16}" height="18"/></clipPath></defs><rect class="node-shape ${kind}-shape" x="${x}" y="${y}" width="${width}" height="${NODE_HEIGHT}" rx="8"/><text class="node-label" clip-path="url(#${labelClip})" x="${x + 10}" y="${y + 24}">${escapeXml(shortNodeText(label, width, 12, id))}</text><text class="node-detail" clip-path="url(#${detailClip})" x="${x + 10}" y="${y + 44}">${escapeXml(shortNodeText(detail, width, 10, id))}</text></g>`;
+  const labelFit = svgTextFitAttributes(visibleLabel, labelMaximumWidth, 12);
+  const detailFit = svgTextFitAttributes(visibleDetail, detailMaximumWidth, 10);
+  return `<g data-node-kind="${kind}" ${idAttribute} aria-label="${escapeXml(title)}"><title>${escapeXml(title)}</title><defs><clipPath id="${labelClip}"><rect x="${x + 8}" y="${y + 7}" width="${width - 16}" height="20"/></clipPath><clipPath id="${detailClip}"><rect x="${x + 8}" y="${y + 30}" width="${width - 16}" height="18"/></clipPath></defs><rect class="node-shape ${kind}-shape" x="${x}" y="${y}" width="${width}" height="${NODE_HEIGHT}" rx="8"/><text class="node-label" clip-path="url(#${labelClip})" x="${x + SVG_TEXT_HORIZONTAL_INSET_PX}" y="${y + 24}"${labelFit}>${escapeXml(visibleLabel)}</text><text class="node-detail" clip-path="url(#${detailClip})" x="${x + SVG_TEXT_HORIZONTAL_INSET_PX}" y="${y + 44}"${detailFit}>${escapeXml(visibleDetail)}</text></g>`;
 }
 
 function arrowLine(x1: number, y1: number, x2: number, y2: number, circuitId: string): string {
@@ -285,7 +375,15 @@ export function buildElectricalSingleLineDiagram(input: unknown): ElectricalSing
     const boardDetail = group.board
       ? `${group.board.totalWays} ways; ${group.board.sourceReference}`
       : "No board record is listed";
-    nodes.push(node("board", group.boardId, boardCenter - NODE_HEIGHT / 2, `Board ${group.boardId}`, boardDetail, `Board ${group.boardId}. ${boardDetail}`));
+    nodes.push(node(
+      "board",
+      group.boardId,
+      boardCenter - NODE_HEIGHT / 2,
+      `Board ${group.boardId}`,
+      boardDetail,
+      `Board ${group.boardId}. ${boardDetail}`,
+      { primary: "Board", identity: group.boardId, identitySeparator: " " },
+    ));
 
     if (group.branches.length === 0) {
       const yCenter = boardCenter;
@@ -314,7 +412,15 @@ export function buildElectricalSingleLineDiagram(input: unknown): ElectricalSing
       const sourceTitle = branch.registered
         ? `Source reference for circuit ${branch.circuitId}: ${branch.sourceReference}`
         : `Unlisted circuit ${branch.circuitId} is not in the circuit list. This branch uses load and way schedule records only.`;
-      nodes.push(node("source", branch.circuitId, yCenter - NODE_HEIGHT / 2, sourceLabel, sourceDetail, sourceTitle));
+      nodes.push(node(
+        "source",
+        branch.circuitId,
+        yCenter - NODE_HEIGHT / 2,
+        sourceLabel,
+        sourceDetail,
+        sourceTitle,
+        { primary: branch.registered ? "Source" : "Source not listed", identity: branch.circuitId },
+      ));
 
       const ways = branch.assignments;
       const wayLabel = ways.length === 0
@@ -322,6 +428,15 @@ export function buildElectricalSingleLineDiagram(input: unknown): ElectricalSing
         : ways.length === 1
           ? `Way ${ways[0].wayNumber} on ${ways[0].boardId} - ${branch.circuitId}`
           : `Ways ${ways.map(way => `${way.boardId} ${way.wayNumber}`).join(", ")} - ${branch.circuitId}`;
+      const wayPriority: SvgLabelPriority = ways.length === 0
+        ? { primary: "Way not assigned", identity: branch.circuitId }
+        : ways.length === 1
+          ? { primary: `Way ${ways[0].wayNumber}`, context: `on ${ways[0].boardId}`, identity: branch.circuitId }
+          : {
+            primary: `Ways ${ways.map(way => way.wayNumber).join(", ")}`,
+            context: `on ${[...new Set(ways.map(way => way.boardId))].join(", ")}`,
+            identity: branch.circuitId,
+          };
       const phases = [...new Set(ways.map(way => way.phase ?? "not stated"))];
       const waySources = [...new Set(ways.map(way => way.sourceReference).filter((reference): reference is string => Boolean(reference)))];
       const wayDetail = ways.length === 0
@@ -330,28 +445,45 @@ export function buildElectricalSingleLineDiagram(input: unknown): ElectricalSing
       const wayTitle = ways.length === 0
         ? `No way assignment is supplied for circuit ${branch.circuitId}.`
         : `${wayLabel}. ${wayDetail}. Registry board ${branch.boardId}.`;
-      nodes.push(node("way", branch.circuitId, yCenter - NODE_HEIGHT / 2, wayLabel, wayDetail, wayTitle));
+      nodes.push(node("way", branch.circuitId, yCenter - NODE_HEIGHT / 2, wayLabel, wayDetail, wayTitle, wayPriority));
 
       const circuitLabel = branch.registered ? `Circuit ${branch.circuitId}` : `Circuit ${branch.circuitId} (unlisted)`;
       const circuitDetail = branch.description || (branch.registered ? "Description not supplied" : "Not in the circuit list");
       const circuitTitle = branch.registered
         ? `Circuit ${branch.circuitId}. ${circuitDetail}`
         : `Unlisted circuit ${branch.circuitId} is not in the circuit list. Its schedule load and ways are shown; no circuit description or source record is supplied.`;
-      nodes.push(node("circuit", branch.circuitId, yCenter - NODE_HEIGHT / 2, circuitLabel, circuitDetail, circuitTitle));
+      nodes.push(node(
+        "circuit",
+        branch.circuitId,
+        yCenter - NODE_HEIGHT / 2,
+        circuitLabel,
+        circuitDetail,
+        circuitTitle,
+        { primary: "Circuit", identity: branch.circuitId, identitySeparator: " ", trailing: branch.registered ? undefined : " (unlisted)" },
+      ));
 
       const loads = branch.loads;
       const loadTotal = loads.reduce((sum, load) => sum + load.connectedKw, 0);
       const loadBoards = [...new Set(loads.map(load => load.boardId))];
       const loadPhases = [...new Set(loads.map(load => load.phase ?? "not stated"))];
       const loadSources = [...new Set(loads.map(load => load.sourceReference))];
-      const loadLabel = loads.length > 0 ? `${kw(loadTotal)} kW on ${loadBoards.join(", ")} - ${branch.circuitId}` : `Load not supplied - ${branch.circuitId}`;
+      const loadQuantity = loads.length > 0 ? `${kw(loadTotal)} kW` : "Load not supplied";
+      const loadLabel = loads.length > 0 ? `${loadQuantity} on ${loadBoards.join(", ")} - ${branch.circuitId}` : `${loadQuantity} - ${branch.circuitId}`;
       const loadDetail = loads.length > 0
         ? `Phase ${loadPhases.join(", ")}; ${loadSources.join(", ")}`
         : "Connected load is unknown";
       const loadTitle = loads.length > 0
         ? `Load for circuit ${branch.circuitId}: ${loads.map(load => `${kw(load.connectedKw)} kW on ${load.boardId}; phase ${load.phase ?? "not stated"}; source ${load.sourceReference}`).join(". ")}.`
         : `No connected load is supplied for circuit ${branch.circuitId}.`;
-      nodes.push(node("load", branch.circuitId, yCenter - NODE_HEIGHT / 2, loadLabel, loadDetail, loadTitle));
+      nodes.push(node(
+        "load",
+        branch.circuitId,
+        yCenter - NODE_HEIGHT / 2,
+        loadLabel,
+        loadDetail,
+        loadTitle,
+        { primary: loadQuantity, context: loads.length > 0 ? `on ${loadBoards.join(", ")}` : undefined, identity: branch.circuitId },
+      ));
     }
   }
 
