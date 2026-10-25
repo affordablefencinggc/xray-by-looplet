@@ -248,7 +248,7 @@ test("every persisted data store has an adversarial adapter: a new key family fa
     "xray:scale-recovery", "xray:project-shelf", "xray:reference-price-sheet", "xray:connection-trial", "xray:bom-state", "xray:migration-audit", "xray:project-workspace-settings", "xray:model-view-record", "xray:building-appearance", "xray:framing-defaults", "xray:fencing-recipe-state", "xray:export-log", "xray:sheet-references"]);
   // Layout, preference, event and marker keys: losing or corrupting one costs a panel position, not work.
   const notDataStores = new Set([
-    "xray:rail-layout", "xray:expand-top-row", "xray:open-project-menu", "xray:last-pane", "xray:open-worksheet", "xray:industry-worksheet", "xray:next-steps-hidden", "xray:monkey-tab", "xray:monkey", "xray:visual-settings-width", "xray:editing-workspace", "xray:draftsman-dock", "xray:assistant-rail",
+    "xray:rail-layout", "xray:expand-top-row", "xray:open-project-menu", "xray:last-pane", "xray:design-mode", "xray:open-worksheet", "xray:industry-worksheet", "xray:next-steps-hidden", "xray:monkey-tab", "xray:monkey", "xray:visual-settings-width", "xray:editing-workspace", "xray:draftsman-dock", "xray:assistant-rail",
     "xray:assistant-rail-toggle", "xray:assistant-panel", "xray:assistant-project-tabs", "xray:top-row", "xray:plan-model-split", "xray:assistant-tab-ui", "xray:assistant-project-ui",
     "xray:assistant-execution-budget", "xray:assistant-diagrams", "xray:assistant-developer-mode", "xray:assistant-cost-rate", "xray:assistant-permissions", "xray:assistant-provider",
     "xray:assistant-context-floor", "xray:workspace-lock", "xray:site-ack", "xray:quote-from", "xray:ncc-reference-library",

@@ -81,6 +81,7 @@ import { PlanModelSplit } from './PlanModelSplit';
 import { ArchitectInspector, NumberField } from "./ArchitectInspector";
 import { revealCanvas } from "../orbitKeyboard";
 import "./architect.css";
+import { projectNameLabel } from "../projectIdentity";
 type Tool =
   | "select"
   | "wall"
@@ -141,6 +142,7 @@ export function architectSessionForJob<T extends { value: { id: string } }>(
 export function ArchitectWorkspace() {
   const { confirmDesign, confirmation } = useDesignConfirmation();
   const jobId = useStudio((s) => s.job.id),
+    projectName = useStudio((s) => s.job.name),
     [session, setSession] = useState<ArchitectSession>(() => ({
       value: emptyProject(jobId),
       raw: null,
@@ -714,7 +716,8 @@ export function ArchitectWorkspace() {
       <header className="architect-header">
         <div>
           <span className="kicker">ARCHITECTURAL SKETCH · MILLIMETRES</span>
-          <h1>{p.name}</h1>
+          <h1>{projectNameLabel(projectName).text}</h1>
+          <p className="arch-design-name" data-testid="design-name">Design: {p.name}</p>
           <p>
             {p.walls.length} walls · {p.openings.length} openings · {p.levels.length} levels{" "}
             <span className="arch-saved">{notice || "Saved design workspace"}</span>
