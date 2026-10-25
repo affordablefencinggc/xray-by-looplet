@@ -979,3 +979,64 @@ What I could not verify:
 - Jev review is pending; no approval is claimed.
 
 Captures (opened): screens/r08-back-to-first-drawing-record-gone-desktop.png, r08-angle-bracket-note-tablet.png, r08-clean-profile-after-restore-desktop.png. I also opened the restored-model capture (it shows the bundled sample's source sheet with a title block) and the exported PNG (the sample's reconstruction). Neither is synthetic, so I did not commit them. The numbers above are from walk-31/r08-walk.json.
+
+## Re-walk 32: Codex's N-01 fixes for the re-walk 27 diagram findings (merged b6aeb821), independent check (headless Playwright only; own clone at b6aeb821, own dev server on port 8121, stopped afterwards; evidence only)
+
+Desktop 1280x800 and tablet 834x1112, a fresh headless Chromium context per scenario, real clicks, typing (character by character), pastes, a file upload and reloads. Read first: proof/growth/2026-10-26-n01-ambiguous-rename-followup/steps/N-01.md and proof/growth/2026-10-25-n01-edge-case-followup/steps/N-01.md (the folder named 2026-10-26-n01-diagram-edge-cases does not exist). Where: Estimate > Costs & pricing > Industry worksheets > electrical.
+
+My data is re-walk 27's, entered by hand, none of Codex's files:
+- Boards: MB-1 (8 ways) and SB-2 (6 ways) by a pasted boards CSV, plus a board DB-9 (4 ways) that has no listed circuit.
+- Listed circuits: KIT-1, LGT-2, PMP-3 and SPR-4, typed.
+- Loads and ways by a pasted CSV: KIT-1 6 kW way 1 L1, LGT-2 1.5 kW way 2 L2, PMP-3 3.2 kW SB-2 way 1 L3, and X-9 0.8 kW SB-2 way 5 L1. X-9 is in the schedules only.
+- A typed second way for LGT-2 (MB-1 way 3, L2).
+- Drawing DWG-1 with a typed mention of KIT-1, and dwg-mentions.csv uploaded.
+
+Scenarios:
+- S2 adds, for KIT-1, a protected circuit, a device, an earthed circuit, a required test, a test result, a voltage-drop run and a containment route "KIT-1, PMP-3, KIT-10".
+- S5 adds MTR-5, 9 kW, 3-phase, on SB-2 way 2 (way phase not stated).
+
+The harness is walk-32/n01-walk.mjs. Results are in walk-32/, one file per run: run1 (S1 to S4), run2 (S2, S4, S5), run3 (S5 load lines) and run4 (S1, S3 with the message hit test).
+
+| Check | Desktop | Tablet | Measured |
+|---|---|---|---|
+| 1. Rename LGT-2 to an existing id (PMP-3) | PARTIAL | PARTIAL | Refused. The message reads "Circuit id PMP-3 already exists. The previous id and linked records were kept.", the box goes back to LGT-2, and the registry, the 4 load rows and the 5 way rows are unchanged. After Calculate the totals are unchanged (11.5 and 11.5). Enter instead of leaving the box gives the same refusal. BUT when the rename is committed by leaving the box (Tab or a click elsewhere), the message is not seen: it sits at the top of the Circuit identity section, 340 px (desktop) and 499 px (tablet) above the field, under the sticky header. A hit test at its centre finds the header, not the message (screens/n01-refused-rename-message-hidden-desktop.png, n01-refused-rename-message-hidden-tablet.png). So the person sees the typed id snap back with no visible reason. With Enter the message was seen at both sizes. |
+| 2. Rename to an empty id, and to spaces only | PARTIAL | PARTIAL | Refused with "Circuit id cannot be empty. The previous id and linked records were kept."; nothing blanked, all linked ids unchanged. Same visibility problem as row 1. |
+| 3. A circuit on two ways: load drawn once; kW labels against the schedule | PASS | PASS | LGT-2 has one load node, "1.5 kW on MB-1 - LGT-2", and one way node, "Ways MB-1 2, MB-1 3 - LGT-2". The load labels sum to 11.5 kW (KIT-1 6, LGT-2 1.5, PMP-3 3.2, X-9 0.8; the listed circuits alone are 10.7). The diagram says "Diagram load total 11.5 kW; load schedule total 11.5 kW. Totals match." Each board is drawn once (MB-1, SB-2, DB-9: 3 board nodes, 24 nodes in all). |
+| 4. X-9 (schedules only) and DB-9 (no listed circuit) said in words | PASS | PASS | Notes: "1 schedule circuit is not in the circuit list: X-9. Each available load is drawn once; registry descriptions and source references are unavailable." and "Board DB-9 has no listed circuit; its board record is shown once without a circuit branch." X-9 is drawn as "Source not listed - X-9", "Circuit X-9 (unlisted) / Not in the circuit list" and "0.8 kW on SB-2 - X-9"; DB-9 as "Board DB-9" leading to "No listed circuit / Board record only". |
+| 5. A 37-character id (KITCHEN-RANGE-OVEN-CIRCUIT-LONG-ID-01) | PARTIAL | PARTIAL | Labels now end in "..." ("Source - KITCHEN-RANGE-OV...", "Way 1 on MB-1 - KITCHEN-R...", "Circuit KITCHEN-RANGE-OVE...", "6 kW on MB-1 - KITCHEN-RA..."), and every node's hover title has the full id. Re-walk 27's labels ran 84 to 157 px past their boxes; now the label's right edge passes its box by 12 px (way), 6 px (circuit) and 2 px (source), and the load label fits. The ordinary label "Ways MB-1 2, MB-1 3 - LGT-2" also passes its box by 5 px (screens/n01-long-id-and-scroll-note-tablet.png). After a reload the long id is still in the registry, loads and ways, and the diagram is the same 24 nodes. |
+| 6. Width | PASS | PASS | The diagram is 1100 px wide in a scroller of 494 px (desktop) and 724 px (tablet), with "Scroll sideways inside this diagram to see every node." above it at both sizes. No page-wide sideways overflow (0 px). The summary notes are SVG text inside the scroller, so at 834 px the X-9 note is cut at the scroller's edge rather than ending in "..." (its hover title has the full text). |
+| 7. Two registry rows with the same id | PARTIAL | PARTIAL | The page does not let you make one: a new row typed KIT-1 is refused ("Circuit id KIT-1 already exists...") and the row goes back to empty, but the message is 1,111 px (desktop) and 1,747 px (tablet) above the field, out of the window. To test old data I edited the saved worksheet JSON so that rows 2 and 3 are both PMP-3 (as an older build could leave it) and reloaded. It loads without error. The check says "Circuit PMP-3 is listed more than once. Only the first entry is used.", the diagram says "Duplicate circuit registry records were not drawn twice: PMP-3.", and LGT-2's records show as unlisted. Renaming either row is refused: "Circuit id PMP-3 appears more than once, so it cannot be renamed without ambiguity." That is correct, but the message does not say what to do (remove one of the rows), and it was not seen at either size (above the field or under the header). |
+| 7b. Case-only difference (rename LGT-2 to pmp-3 while PMP-3 exists) | note | note | Accepted with no message. pmp-3 takes LGT-2's load and both ways, and the diagram draws pmp-3 and PMP-3 as two separate circuits. Nothing flags two ids that differ only in letter case. |
+| 8a. Rename an id used everywhere (KIT-1 to OVEN-7) | PASS | PASS | The load, the way, the protected circuit, the device's "Protects circuit", the earthed circuit, the required test, the test result, the voltage-drop run and the typed mention all became OVEN-7. The route "KIT-1, PMP-3, KIT-10" became "OVEN-7, PMP-3, KIT-10", so KIT-10 is untouched. The mention imported from dwg-mentions.csv keeps KIT-1, as the page says it will. Calculate was then refused only because my voltage-drop run had no voltage: "Voltage drop run 1 nominal voltage: enter the value." That run is the second Run box on screen (legend "Run 2"; Run 1 is the empty default row, which S1 calculates with), so the number in the message does not match the legend. I did not check this further. |
+| 8b. A 3-phase circuit drawn | PASS, with a note | PASS, with a note | MTR-5 is drawn as one branch: way "Way 2 on SB-2 - MTR-5 / Phase not stated ...", load "9 kW on SB-2 - MTR-5 / Phase 3-phase; Imported f...". Totals 20.5 and 20.5 match (screens/n01-three-phase-load-column-tablet.png). It is not drawn across three phases, and nothing on the diagram mentions a 3-phase circuit sitting on one way with no stated phase. |
+| 9. Typing the new id character by character | PASS | PASS | LGT-2 to KIT-10, one key at a time, read after each key: K, KI, KIT, KIT- and KIT-1 (an existing id) left the 4 load rows and 5 way rows unchanged; only the box showed the draft. On leaving the box KIT-10 was taken, and KIT-1's records were untouched. Typing "PMP-" (the way to PMP-3) also changed nothing until the box was left. Nothing is renamed mid-typing. |
+| 10. Rename onto an id that exists only in the schedules (LGT-2 to X-9) | FAIL | FAIL | Accepted with no message, although X-9 already has its own load (0.8 kW on SB-2) and way (SB-2 way 5). LGT-2's load and two ways are merged into X-9: one node "2.3 kW on MB-1, SB-2 - X-9", "Circuit X-9 has 3 way records", "Circuit X-9 has 2 load schedule records; their values are summed once in its single load node", and the check says "Circuit X-9 is listed more than once" (screens/n01-renamed-onto-schedule-only-X-9-tablet.png). Totals still match (11.5), so nothing looks wrong at a glance. Renaming back to LGT-2 does not undo it: all X-9 records become LGT-2, including the original X-9 load and way ("2.3 kW on MB-1, SB-2 - LGT-2"), and X-9 is gone. The duplicate check looks only at the circuit list, not at ids already used in the load and way schedules. |
+| Browser errors | none | none | No page or console errors and no dialogs in any scenario. |
+
+Still wrong:
+1. A refused rename is effectively silent on screen when the box is left with Tab or a click: the message is above the field, under the sticky header or out of the window (7 of 7 such refusals at both sizes). Only Enter showed it.
+2. Renaming onto an id that already exists in the load or way schedule (but not in the circuit list) merges two circuits on different boards without a word, and renaming back cannot separate them (row 10).
+3. Long labels still pass their boxes by up to 12 px, and an ordinary two-way label by 5 px.
+4. The ambiguity refusal does not say how to get out of it (remove one of the duplicate rows).
+5. Ids that differ only in letter case are accepted as different circuits without a note.
+6. A 3-phase circuit on one way with no way phase is drawn without comment (the same point as re-walk 28).
+
+Fixed since re-walk 27, as claimed:
+- duplicate, empty and spaces-only renames are refused and nothing changes;
+- each load is drawn once and each board once;
+- the diagram and schedule totals are compared in words;
+- unlisted circuits and boards without a listed circuit are named;
+- long ids are cut with "..." and keep the full id in the title;
+- the sideways-scroll note is shown;
+- every linked record follows a rename;
+- the source boxes are explained ("Source nodes show each circuit source reference").
+
+What I could not verify:
+- A duplicate registry made by a real older build: mine was made by editing the saved JSON.
+- The Export diagram SVG file.
+- Renames reaching rows imported through the containment and test-result CSV boxes (mine were typed).
+- A screen reader announcing the refusal (the message has role status and aria-live polite).
+- More than 6 circuits, other widths, and qualified electrical review.
+- Jev review is pending; no approval is claimed.
+
+Captures (opened): screens/n01-refused-rename-message-hidden-desktop.png, n01-refused-rename-message-hidden-tablet.png, n01-long-id-and-scroll-note-tablet.png, n01-three-phase-load-column-tablet.png, n01-renamed-onto-schedule-only-X-9-tablet.png. The other captures from these runs are not committed.
