@@ -1,0 +1,179 @@
+{
+  "schema": "xray.electrical.n02-phase-balance/v1",
+  "mode": "expect-red",
+  "baseUrl": "http://127.0.0.1:8101/",
+  "startedAt": "2026-10-25T09:57:29.954Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "branch": "feature/electrical-phases",
+    "commit": "ceefa8ad2e2aac772324a3aab9861e3401f82d6d",
+    "checkedOutBaseline": true
+  },
+  "input": "Synthetic DB-1 and three circuit CSV rows only. No customer or standards data.",
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "checks": [
+        {
+          "id": "synthetic-board-imported",
+          "pass": true,
+          "boardId": "DB-1",
+          "totalWays": 6
+        },
+        {
+          "id": "synthetic-phase-load-rows-imported",
+          "pass": true,
+          "circuits": [
+            "C1",
+            "C2",
+            "C3"
+          ],
+          "phases": [
+            "L1",
+            "L2",
+            "L3"
+          ],
+          "fileLineSourcesRetained": true
+        },
+        {
+          "id": "baseline-lacks-phase-load-balance",
+          "pass": true,
+          "importedPhases": [
+            "L1",
+            "L2",
+            "L3"
+          ],
+          "phaseTableCount": 0,
+          "thresholdControlCount": 0
+        },
+        {
+          "id": "no-page-width-horizontal-overflow",
+          "pass": true,
+          "overflow": false,
+          "viewport": {
+            "name": "desktop-1280x800",
+            "width": 1280,
+            "height": 800
+          }
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-red-n02/desktop-1280x800/01-phase-balance-unavailable.png",
+          "label": "The N-07 baseline imports phases but has no phase totals or balance threshold",
+          "bytes": 129733,
+          "sha256": "f233606b45393ab585671a22b5f3c3d0516a0cfd366a79cda28b93e9eb8fffbc",
+          "width": 1280,
+          "height": 800,
+          "scroll": {
+            "clientWidth": 496,
+            "scrollWidth": 496,
+            "scrollLeft": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "checks": [
+        {
+          "id": "synthetic-board-imported",
+          "pass": true,
+          "boardId": "DB-1",
+          "totalWays": 6
+        },
+        {
+          "id": "synthetic-phase-load-rows-imported",
+          "pass": true,
+          "circuits": [
+            "C1",
+            "C2",
+            "C3"
+          ],
+          "phases": [
+            "L1",
+            "L2",
+            "L3"
+          ],
+          "fileLineSourcesRetained": true
+        },
+        {
+          "id": "baseline-lacks-phase-load-balance",
+          "pass": true,
+          "importedPhases": [
+            "L1",
+            "L2",
+            "L3"
+          ],
+          "phaseTableCount": 0,
+          "thresholdControlCount": 0
+        },
+        {
+          "id": "no-page-width-horizontal-overflow",
+          "pass": true,
+          "overflow": false,
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          }
+        }
+      ],
+      "screenshots": [
+        {
+          "file": "runs-red-n02/tablet-834x1112/01-phase-balance-unavailable.png",
+          "label": "The N-07 baseline imports phases but has no phase totals or balance threshold",
+          "bytes": 97708,
+          "sha256": "deb9c1a344e5ba4f7d68abae49b3c48b9bc8499126fcf81090942829905bcd0c",
+          "width": 834,
+          "height": 1112,
+          "scroll": {
+            "clientWidth": 726,
+            "scrollWidth": 726,
+            "scrollLeft": 0
+          }
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "result": "EXPECTED RED: baseline has no phase load totals or sourced imbalance threshold",
+  "finishedAt": "2026-10-25T09:57:48.381Z",
+  "screenshots": [
+    {
+      "file": "runs-red-n02/desktop-1280x800/01-phase-balance-unavailable.png",
+      "label": "The N-07 baseline imports phases but has no phase totals or balance threshold",
+      "bytes": 129733,
+      "sha256": "f233606b45393ab585671a22b5f3c3d0516a0cfd366a79cda28b93e9eb8fffbc",
+      "width": 1280,
+      "height": 800,
+      "scroll": {
+        "clientWidth": 496,
+        "scrollWidth": 496,
+        "scrollLeft": 0
+      }
+    },
+    {
+      "file": "runs-red-n02/tablet-834x1112/01-phase-balance-unavailable.png",
+      "label": "The N-07 baseline imports phases but has no phase totals or balance threshold",
+      "bytes": 97708,
+      "sha256": "deb9c1a344e5ba4f7d68abae49b3c48b9bc8499126fcf81090942829905bcd0c",
+      "width": 834,
+      "height": 1112,
+      "scroll": {
+        "clientWidth": 726,
+        "scrollWidth": 726,
+        "scrollLeft": 0
+      }
+    }
+  ]
+}
