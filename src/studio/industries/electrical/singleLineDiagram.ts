@@ -77,7 +77,9 @@ function node(kind: NodeKind, id: string, y: number, label: string, detail: stri
   const idAttribute = kind === "board"
     ? `data-board-id="${escapeXml(id)}"`
     : `data-circuit-id="${escapeXml(id)}"`;
-  return `<g data-node-kind="${kind}" ${idAttribute} aria-label="${escapeXml(title)}"><title>${escapeXml(title)}</title><rect class="node-shape ${kind}-shape" x="${x}" y="${y}" width="${width}" height="${NODE_HEIGHT}" rx="8"/><text class="node-label" x="${x + 10}" y="${y + 24}">${escapeXml(short(label))}</text><text class="node-detail" x="${x + 10}" y="${y + 44}">${escapeXml(short(detail))}</text></g>`;
+  const labelClip = `diagram-label-${kind}-${y}`;
+  const detailClip = `diagram-detail-${kind}-${y}`;
+  return `<g data-node-kind="${kind}" ${idAttribute} aria-label="${escapeXml(title)}"><title>${escapeXml(title)}</title><defs><clipPath id="${labelClip}"><rect x="${x + 8}" y="${y + 7}" width="${width - 16}" height="20"/></clipPath><clipPath id="${detailClip}"><rect x="${x + 8}" y="${y + 30}" width="${width - 16}" height="18"/></clipPath></defs><rect class="node-shape ${kind}-shape" x="${x}" y="${y}" width="${width}" height="${NODE_HEIGHT}" rx="8"/><text class="node-label" clip-path="url(#${labelClip})" x="${x + 10}" y="${y + 24}">${escapeXml(short(label))}</text><text class="node-detail" clip-path="url(#${detailClip})" x="${x + 10}" y="${y + 44}">${escapeXml(short(detail))}</text></g>`;
 }
 
 function arrowLine(x1: number, y1: number, x2: number, y2: number, circuitId: string): string {

@@ -621,12 +621,12 @@ export function calculateElectricalForm(form: unknown): ElectricalFormResult {
   return {
     voltageDrop: voltageRuns.length === 0 ? null : calculateVoltageDropDraft({
       runs: voltageRuns.map((run, index) => ({
-        circuitId: requiredText(run.circuitId, `Voltage drop run ${index + 1} circuit`),
-        nominalVoltageV: operandFrom(run.nominalVoltageV, `Voltage drop run ${index + 1} nominal voltage`),
-        loadCurrentA: operandFrom(run.loadCurrentA, `Voltage drop run ${index + 1} load current`),
-        routeLengthM: operandFrom(run.routeLengthM, `Voltage drop run ${index + 1} route length`),
-        cableMvPerAmpM: operandFrom(run.cableMvPerAmpM, `Voltage drop run ${index + 1} cable mV/A.m`),
-        maxDropPercent: operandFrom(run.maxDropPercent, `Voltage drop run ${index + 1} allowed drop`),
+        circuitId: requiredText(run.circuitId, `Run ${index + 1} circuit`),
+        nominalVoltageV: operandFrom(run.nominalVoltageV, `Run ${index + 1} nominal voltage`),
+        loadCurrentA: operandFrom(run.loadCurrentA, `Run ${index + 1} load current`),
+        routeLengthM: operandFrom(run.routeLengthM, `Run ${index + 1} route length`),
+        cableMvPerAmpM: operandFrom(run.cableMvPerAmpM, `Run ${index + 1} cable mV/A.m`),
+        maxDropPercent: operandFrom(run.maxDropPercent, `Run ${index + 1} allowed drop`),
       })),
     }),
     loadSchedule: loads.length === 0 ? null : calculateLoadScheduleDraft({

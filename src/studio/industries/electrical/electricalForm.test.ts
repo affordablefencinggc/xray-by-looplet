@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { electricalCircuitRenameError, renameElectricalCircuit } from "./electricalCircuitRename.ts";
 import {
   calculateElectricalForm,
+  createEmptyElectricalTestRequirement,
+  createEmptyElectricalTestResult,
   createEmptyElectricalAssignment,
   createEmptyElectricalBoard,
   createEmptyElectricalContainmentRoute,
@@ -31,6 +34,56 @@ const voltageRun = (over: Partial<ReturnType<typeof createEmptyElectricalVoltage
 });
 const form = (over: Partial<ElectricalForm> = {}): ElectricalForm => ({ ...createEmptyElectricalForm(), voltageRuns: [], ...over });
 
+test("N-01 circuit ids collide with local records, including loaded saved JSON and new rows", () => {
+  const registered = { ...createEmptyElectricalIdentityCircuit(), circuitId: "LGT-1", boardId: "DB-1", description: "Synthetic light", sourceReference: "Synthetic register row" };
+  const collisionPatches: Partial<ElectricalForm>[] = [
+    { loads: [{ ...createEmptyElectricalLoad(), circuitId: "LGT-2", boardId: "DB-1" }] },
+    { assignments: [{ ...createEmptyElectricalAssignment(), circuitId: "LGT-2", boardId: "DB-1", wayNumber: "1" }] },
+    { voltageRuns: [voltageRun({ circuitId: "LGT-2" })] },
+    { protectionCircuits: [{ ...createEmptyElectricalProtectionCircuit(), circuitId: "LGT-2" }] },
+    { protectionDevices: [{ ...createEmptyElectricalProtectionDevice(), circuitId: "LGT-2" }] },
+    { earthingCircuits: [{ ...createEmptyElectricalEarthingCircuit(), circuitId: "LGT-2" }] },
+    { testRequirements: [{ ...createEmptyElectricalTestRequirement(), circuitId: "LGT-2" }] },
+    { testResults: [{ ...createEmptyElectricalTestResult(), circuitId: "LGT-2" }] },
+    { containmentRoutes: [{ ...createEmptyElectricalContainmentRoute(), circuitIds: "LGT-2" }] },
+    { identityReferences: [{ ...createEmptyElectricalIdentityReference(), documentId: "SYNTH-DWG-1", circuitId: "LGT-2", boardId: "DB-1", importedFromCsv: false }] },
+  ];
+  for (const patch of collisionPatches) {
+    const current = form({ ...patch, identityCircuits: [registered] });
+    const refusal = electricalCircuitRenameError(current, 0, "LGT-1", "lgt-2");
+    assert.match(refusal ?? "", /already appears|already exists/i);
+    assert.match(refusal ?? "", /remove or rename one of the rows/i);
+    assert.strictEqual(renameElectricalCircuit(current, 0, "LGT-1", "lgt-2"), current);
+  }
+
+  const newRow = form({ identityCircuits: [createEmptyElectricalIdentityCircuit()], loads: [{ ...createEmptyElectricalLoad(), circuitId: "LGT-2", boardId: "DB-1" }] });
+  const newRowRefusal = electricalCircuitRenameError(newRow, 0, "", "LGT-2");
+  assert.match(newRowRefusal ?? "", /remove or rename one of the rows/i);
+  assert.strictEqual(renameElectricalCircuit(newRow, 0, "", "LGT-2"), newRow);
+
+  const persisted = electricalFormSchema.parse(JSON.parse(JSON.stringify(form({ identityCircuits: [registered], loads: [{ ...createEmptyElectricalLoad(), circuitId: "LGT-2", boardId: "DB-1" }] }))));
+  assert.match(electricalCircuitRenameError(persisted, 0, "LGT-1", "LGT-2") ?? "", /remove or rename one of the rows/i);
+});
+
+test("N-01 circuit id duplicates compare without case but imported mentions remain external facts", () => {
+  const registered = { ...createEmptyElectricalIdentityCircuit(), circuitId: "PMP-1", boardId: "DB-1", description: "Synthetic pump", sourceReference: "Synthetic register row" };
+  const caseCollision = form({ identityCircuits: [registered], loads: [{ ...createEmptyElectricalLoad(), circuitId: "pMp-3", boardId: "DB-1" }] });
+  assert.match(electricalCircuitRenameError(caseCollision, 0, "PMP-1", "PMP-3") ?? "", /remove or rename one of the rows/i);
+  const registryCollision = form({ identityCircuits: [registered, { ...createEmptyElectricalIdentityCircuit(), circuitId: "pmp-3", boardId: "DB-1", description: "Synthetic duplicate", sourceReference: "Synthetic register row 2" }] });
+  assert.match(electricalCircuitRenameError(registryCollision, 0, "PMP-1", "PMP-3") ?? "", /remove or rename one of the rows/i);
+  const importedMention = form({ identityCircuits: [registered], identityReferences: [{ ...createEmptyElectricalIdentityReference(), documentId: "SYNTH-DWG-1", circuitId: "PMP-3", boardId: "DB-1", importedFromCsv: true, sourceReference: "Imported from SYNTH-DWG.csv, line 2" }] });
+  assert.equal(electricalCircuitRenameError(importedMention, 0, "PMP-1", "PMP-3"), null);
+  const renamed = renameElectricalCircuit(importedMention, 0, "PMP-1", "PMP-3");
+  assert.equal(renamed.identityCircuits[0].circuitId, "PMP-3");
+  assert.equal(renamed.identityReferences[0].circuitId, "PMP-3");
+});
+
+test("a voltage-drop refusal names the visible second run", () => {
+  const result = evaluateElectricalForm(form({ voltageRuns: [voltageRun(), voltageRun({ circuitId: "C2", routeLengthM: op("") })] }));
+  assert.equal(result.result, null);
+  assert.match(result.error, /Run 2 route length: enter the value/);
+  assert.doesNotMatch(result.error, /Run 1/);
+});
 test("an empty worksheet reports nothing at all, not a zero", () => {
   const result = calculateElectricalForm(createEmptyElectricalForm());
   assert.deepEqual(result, { voltageDrop: null, loadSchedule: null, boardSchedule: null, lighting: null, protection: null, earthing: null, testHandover: null, energySystem: null, containment: null, circuitBoardJoin: null, circuitIdentity: null, singleLineDiagram: null });
@@ -38,7 +91,7 @@ test("an empty worksheet reports nothing at all, not a zero", () => {
 
 test("a blank row is skipped, a half-filled row is an error naming the row and the field", () => {
   assert.equal(calculateElectricalForm(form({ voltageRuns: [createEmptyElectricalVoltageRun()] })).voltageDrop, null);
-  assert.throws(() => calculateElectricalForm(form({ voltageRuns: [voltageRun({ routeLengthM: op("") })] })), /Voltage drop run 1 route length: enter the value\./);
+  assert.throws(() => calculateElectricalForm(form({ voltageRuns: [voltageRun({ routeLengthM: op("") })] })), /Run 1 route length: enter the value\./);
 });
 
 test("blank load, board and way rows are skipped in every section, not reported", () => {
@@ -62,7 +115,7 @@ test("the voltage drop worksheet reports the drop in volts and percent against t
 
 test("zero, negative, signed and non-decimal values are refused in plain words", () => {
   for (const bad of ["0", "-5", "+5", "1e3", "abc", "5,5"]) {
-    assert.throws(() => calculateElectricalForm(form({ voltageRuns: [voltageRun({ loadCurrentA: op(bad) })] })), /Voltage drop run 1 load current:/, `value "${bad}" should be refused`);
+    assert.throws(() => calculateElectricalForm(form({ voltageRuns: [voltageRun({ loadCurrentA: op(bad) })] })), /Run 1 load current:/, `value "${bad}" should be refused`);
   }
 });
 
@@ -129,7 +182,7 @@ test("the screen helper never throws and returns the same result as the calculat
   assert.equal(good.result!.voltageDrop!.runs[0].dropV, 4);
   const bad = evaluateElectricalForm(form({ voltageRuns: [voltageRun({ circuitId: "" })] }));
   assert.equal(bad.result, null);
-  assert.match(bad.error, /Voltage drop run 1 circuit: enter the identifier\./);
+  assert.match(bad.error, /Run 1 circuit: enter the identifier\./);
 });
 
 test("calculating does not change the form it is given", () => {

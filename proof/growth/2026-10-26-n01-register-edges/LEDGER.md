@@ -29,15 +29,15 @@ DONE (machine): Red-first tests fail on baseline and pass after changes; typeche
 DONE (human): At desktop 1280x800 and tablet 834x1112, duplicate, empty, new-row, case-only, Tab, click, blur, and Enter paths retain original records and show the inline alert in view.
 Files: electricalCircuitRename.ts, ElectricalDraftPanel.tsx, electricalForm.test.ts
 Depends on: SC-01
-Notes: H0 pending.
+Notes: Baseline red focused tests: 54 total, 4 expected failures. Green focused tests: 54/54. Full source suite: 4156 passed, 1 skipped, 0 failed of 4157; TypeScript check clean. Browser checks are pending.
 Commit: -
 
-## SC-03 - Bound SVG text and align run labels [pending]
+## SC-03 - Bound SVG text and align run labels [in-progress]
 DONE (machine): Tests prove label and detail clip bounds do not exceed node bounds; second-run validation names `Run 2`.
 DONE (human): Browser captures show long labels contained and the complete label available by SVG title.
 Files: singleLineDiagram.ts, singleLineDiagram.test.ts, electricalForm.ts, electricalForm.test.ts
 Depends on: SC-01
-Notes: H0 pending.
+Notes: Baseline red focused tests: 54 total, 4 expected failures. Green focused tests: 54/54. Full source suite: 4156 passed, 1 skipped, 0 failed of 4157; TypeScript check clean. Browser checks are pending.
 Commit: -
 
 ## SC-04 - H1 proof and honest N-01 row update [pending]

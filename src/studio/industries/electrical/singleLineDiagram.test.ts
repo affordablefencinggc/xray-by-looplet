@@ -167,7 +167,7 @@ test("ambiguous existing circuit id rename is refused without changing registry 
   form.containmentRoutes = [{ ...createEmptyElectricalContainmentRoute(), routeId: "R-1", circuitIds: "DUP-1, DUP-10" }];
   form.calculated = true;
   const before = structuredClone(form);
-  const message = "Circuit id DUP-1 appears more than once, so it cannot be renamed without ambiguity.";
+  const message = "Circuit id DUP-1 appears more than once in the circuit list (ids ignore case), so it cannot be renamed without ambiguity. Remove or rename one of the rows first.";
 
   assert.equal(electricalCircuitRenameError(form, 0, "DUP-1", "UNIQUE-1"), message);
   const renamed = renameElectricalCircuit(form, 0, "DUP-1", "UNIQUE-1");
@@ -215,6 +215,38 @@ test("diagram draws each circuit and load once, shows each board once, and names
   assert.match(result.svg, /Unlisted circuit X-9 is not in the circuit list/);
   assert.match(result.svg, /Board DB-2 has no listed circuit/);
   assert.match(result.svg, /3PH-1[^<]*phase 3-phase/);
-  assert.match(result.svg, new RegExp(`<title>[^<]*${longId}[^<]*<\\/title>`));
+  assert.match(result.svg, new RegExp(`<title>[^<]*${longId}[^<]*<\/title>`));
   assert.match(result.svg, /CIRCUIT-IDENTIFIER-01234567890123456789/);
+});
+
+test("long diagram labels and details are clipped inside their node and retain the full SVG title", () => {
+  const longId = "SYNTHETIC-CIRCUIT-" + "W".repeat(80);
+  const result = buildElectricalSingleLineDiagram({
+    circuits: [{ circuitId: longId, boardId: "DB-1", description: "Synthetic long id", sourceReference: "Synthetic circuit register row" }],
+    boards: [{ boardId: "DB-1", totalWays: 6, sourceReference: "Synthetic board schedule row" }],
+    assignments: [{ boardId: "DB-1", circuitId: longId, wayNumber: 1, phase: "L1", sourceReference: "Synthetic way schedule row" }],
+    loads: [{ circuitId: longId, boardId: "DB-1", connectedKw: 1, phase: "L1", sourceReference: "Synthetic load schedule row" }],
+  });
+  assert.equal(result.status, "ready");
+  if (result.status !== "ready") return;
+  const labels = [...result.svg.matchAll(/<text class="node-label"[^>]*>/g)].map(match => match[0]);
+  const details = [...result.svg.matchAll(/<text class="node-detail"[^>]*>/g)].map(match => match[0]);
+  assert.equal(labels.length, 5);
+  assert.equal(details.length, 5);
+  const nodeX: Record<string, number> = { source: 20, board: 245, way: 435, circuit: 640, load: 860 };
+  const nodeWidth: Record<string, number> = { source: 190, board: 155, way: 170, circuit: 185, load: 220 };
+  for (const textTag of [...labels, ...details]) {
+    const clipId = textTag.match(/clip-path="url\(#([^)]+)\)"/)?.[1];
+    assert.ok(clipId, "node label and detail text has a clip path");
+    const kind = clipId.match(/^diagram-(?:label|detail)-([a-z]+)-/)?.[1];
+    assert.ok(kind && nodeX[kind] !== undefined, `known node kind in ${clipId}`);
+    const escapedId = clipId.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const clip = result.svg.match(new RegExp(`<clipPath id="${escapedId}"><rect x="(\\d+)" y="(\\d+)" width="(\\d+)" height="(\\d+)"\\/><\\/clipPath>`));
+    assert.ok(clip, `clip rectangle exists for ${clipId}`);
+    const [, clipX, , clipWidth] = clip;
+    assert.ok(Number(clipX) >= nodeX[kind], `${clipId} starts inside its node`);
+    assert.ok(Number(clipX) + Number(clipWidth) <= nodeX[kind] + nodeWidth[kind], `${clipId} ends inside its node`);
+  }
+  const titles = [...result.svg.matchAll(/<title>(.*?)<\/title>/g)].map(match => match[1]);
+  assert.ok(titles.some(title => title.includes(longId)), "the full id remains available in an SVG title");
 });

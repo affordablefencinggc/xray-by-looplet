@@ -1,0 +1,147 @@
+Baseline: fe76d7cfc22e8141fd3e75c485dce94f6ec1d857
+Command: node --experimental-strip-types --test src/studio/industries/electrical/electricalForm.test.ts src/studio/industries/electrical/singleLineDiagram.test.ts
+Expected: non-zero; new N-01 assertions should expose current defects.
+
+? N-01 circuit ids collide with local records, including loaded saved JSON and new rows (2.1061ms)
+? N-01 circuit id duplicates compare without case but imported mentions remain external facts (0.4032ms)
+? a voltage-drop refusal names the visible second run (4.848ms)
+? an empty worksheet reports nothing at all, not a zero (0.8565ms)
+? a blank row is skipped, a half-filled row is an error naming the row and the field (0.4297ms)
+? blank load, board and way rows are skipped in every section, not reported (1.1456ms)
+? a value with no source reference is refused rather than calculated (0.1648ms)
+? the voltage drop worksheet reports the drop in volts and percent against the entered limit (0.862ms)
+? zero, negative, signed and non-decimal values are refused in plain words (0.5168ms)
+? a blank diversity factor leaves demand unknown, never zero; a reference with no value is refused (0.9988ms)
+? N-07 form phases reconcile circuit and way and retain sourced equipment on the way (1.8635ms)
+? a diversity factor above 1 is refused by the engine and reported as one plain sentence by the screen helper (0.5671ms)
+? the board schedule reports spare ways and flags a way used twice; ways must be whole numbers (0.5698ms)
+? listing circuit ways with no board is refused, and a board needs its source reference (0.1687ms)
+? the stored form schema is strict: extra keys and numbers in place of text are refused (0.5736ms)
+? the screen helper never throws and returns the same result as the calculation (0.2961ms)
+? calculating does not change the form it is given (0.2085ms)
+? the lighting section reports the average against the target, with the target carried in the result (2.1774ms)
+? a blank factor leaves the lighting average unknown, never assumed to be 1; a reference with no value is refused (0.5982ms)
+? zero fixtures is a real answer (0 lux, below target), not an error and not blank (0.3403ms)
+? lighting inputs that are wrong are refused in plain words naming the room and the field (0.8841ms)
+? rooms need fixture types and fixture types need rooms; blank lighting rows are skipped (0.2117ms)
+? a draft saved before the lighting sections existed still opens, with those sections empty (0.1552ms)
+? the protection section is consistent when the figures sit inside the limits entered, and says what it is not (1.1436ms)
+? protection figures that disagree are reported by the engine, and a blank upstream means no upstream device (0.3924ms)
+? a half-filled protection row is refused in plain words; circuits need devices and devices need circuits (0.3504ms)
+? blank protection rows are skipped, and a draft saved before the protection arrays existed still opens (0.1966ms)
+? the earthing section compares conductor size, electrode resistance and the bond lists with what was entered (1.0969ms)
+? a blank conductor size means none recorded, reported and never taken as adequate (0.1596ms)
+? half-filled earthing rows are refused in plain words, and blank rows and bond names are skipped (0.242ms)
+? bond lists alone are enough to run the earthing section, and a draft from before the earthing arrays still opens (0.1737ms)
+? containment totals segments plus the supplied allowance and gives each circuit a cable length rounded up (1.1317ms)
+? a segment length of 1.005 is read exactly and rounds up (0.1782ms)
+? bad containment values are refused in plain words naming the row and field (0.6365ms)
+? blank containment rows are skipped and an older saved draft without them still opens (0.1746ms)
+? the load schedule and the board ways are compared with no extra input (0.6731ms)
+? N-02 form calculates stated-phase connected totals against the sourced threshold and way schedule (0.6949ms)
+? N-02 threshold accepts zero with a source and refuses a value without a source (0.4576ms)
+? the join runs only when there are both loads and ways (0.1679ms)
+? circuit identity agrees when every drawing and schedule names the same circuits on the same boards (2.7952ms)
+? circuit identity reports a mismatch, an unknown circuit, a repeat and a circuit on no drawing or schedule (1.7047ms)
+? bad identity values are refused in plain words naming the row and field (0.6442ms)
+? blank identity rows are skipped and an older saved draft without them still opens (0.1461ms)
+? legacy circuit and way records open with phase and equipment marked not stated (0.3851ms)
+? single-line SVG contains sourced source, board, way, circuit and load nodes labelled by circuit id (3.4759ms)
+? single-line SVG escapes user text and marks missing ways and loads as unknown (0.2746ms)
+? renaming a registry circuit updates locally owned schedules and typed mentions but preserves imported CSV mentions (0.9756ms)
+? single-line diagram refuses more than 300 unique circuit or board rows with a plain limit (3.5356ms)
+? stale imported mention names its CSV source after registry rename and recalculation (7.4143ms)
+? blank circuit rename is refused without changing the registry or linked records (0.1779ms)
+? duplicate circuit rename is refused without overwriting linked records or totals (0.5973ms)
+? ambiguous existing circuit id rename is refused without changing registry or linked records (0.2123ms)
+? diagram draws each circuit and load once, shows each board once, and names unlisted records (0.4048ms)
+? long diagram labels and details are clipped inside their node and retain the full SVG title (0.686ms)
+? tests 54
+? suites 0
+? pass 50
+? fail 4
+? cancelled 0
+? skipped 0
+? todo 0
+? duration_ms 225.6405
+
+? failing tests:
+
+test at src\studio\industries\electrical\electricalForm.test.ts:37:1
+? N-01 circuit ids collide with local records, including loaded saved JSON and new rows (2.1061ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /already appears|already exists/i. Input:
+  
+  ''
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-t2/src/studio/industries/electrical/electricalForm.test.ts:54:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '',
+    expected: /already appears|already exists/i,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at src\studio\industries\electrical\electricalForm.test.ts:68:1
+? N-01 circuit id duplicates compare without case but imported mentions remain external facts (0.4032ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /remove or rename one of the rows/i. Input:
+  
+  ''
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-t2/src/studio/industries/electrical/electricalForm.test.ts:71:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '',
+    expected: /remove or rename one of the rows/i,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at src\studio\industries\electrical\electricalForm.test.ts:81:1
+? a voltage-drop refusal names the visible second run (4.848ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /Run 2 route length: enter the value/. Input:
+  
+  'Voltage drop run 2 route length: enter the value.'
+  
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-t2/src/studio/industries/electrical/electricalForm.test.ts:84:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Voltage drop run 2 route length: enter the value.',
+    expected: /Run 2 route length: enter the value/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at src\studio\industries\electrical\singleLineDiagram.test.ts:222:1
+? long diagram labels and details are clipped inside their node and retain the full SVG title (0.686ms)
+  AssertionError [ERR_ASSERTION]: node label and detail text has a clip path
+      at TestContext.<anonymous> (file:///C:/repos/xray-engine-codex-t2/src/studio/industries/electrical/singleLineDiagram.test.ts:240:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
