@@ -1182,3 +1182,48 @@ What I could not verify:
 - Jev review is pending; no approval is claimed.
 
 Captures (opened): screens/w35-not-calculated-near-button-desktop.png, w35-labels-shortened-tablet.png.
+
+## Re-walk 36: R-02 walk and fly (ticked verified by chat 89) and R-14(b) Design PNG, independent check on integration 33a8f43c (headless Playwright only; own clone and dev server on port 8121, stopped afterwards; evidence only)
+
+Desktop 1280x800 and tablet 834x1112, a fresh headless Chromium context per scenario, real clicks, held keys, drags and downloads. The controller's telemetry on the canvas (data-navigation, data-walk-feet, data-navigation-blocked, data-walk-door-open) is read, never set. Read first: proof/growth/2026-10-25-r02-fly-walk/steps/R-02.md and its harness (used for the screens only).
+
+My fixture, built in the page:
+- the demonstration design renamed "Checker walk 36 house";
+- a Level 1 added with the Level button, then its FFL changed from the default 3000 to 3200 mm in "Level FFL mm";
+- a Level 1 slab of my own outline (x 2 to 7 m, z 1 to 4 m), drawn with the Slab tool and Finish boundary.
+
+My own starts and approaches:
+- outside the slab, east of the building on desktop and south of it on tablet;
+- inside the west wall;
+- the north window from x 2.5 m;
+- the internal door D02 from both sides, the workshop side being the side the R-02 note did not walk.
+
+Harnesses walk-36/r02-walk.mjs and walk-36/door-probe.mjs; results walk-36/r02-walk-run.json and walk-36/door-probe-run.json.
+
+| Check | Desktop | Tablet | Measured |
+|---|---|---|---|
+| (1) Second level: Level button, FFL, Slab tool | PASS | PASS | The level control reads "Level 1 - FFL 3.000" when added and "Level 1 - FFL 3.200" after my change. With only Level 1 in the 3D view the picker offers one floor, "1. Level 1 Elevation 3.20 m", and says "Ground is not in the 3D view. Turn on All levels in 3D to walk it." (screens/w36-picker-level-1-only-tablet.png). Walking Level 1 at (4.5, 2.5) puts the feet at y 3.200. Walking north, the feet stop on the slab at z 1.27 (edge at z 1.0), still at 3.200, blocked for 8 identical samples. |
+| (1b) All levels in 3D | PASS, with a note | PASS, with a note | The picker offers both floors, "1. Ground Elevation 0.00 m" and "2. Level 1 Elevation 3.20 m". With the roof hidden, Ground walks at y 0.000 and Level 1 at y 3.200, each on its own floor. With the roof shown (as the page comes), a Level 1 start on the slab is refused with "This walking start has no clear, supported landing. Choose another start.". That is the limit the note states (the Ground roof passes through Level 1), but the sentence does not say the roof is the cause or that hiding it would help. |
+| (2) Refused starts are on screen, not under the legend | PASS | PASS | Outside the slab (desktop x 9.7 m east; tablet x 7.5, z 6.35 south) and inside the west wall: "This walking start has no clear, supported landing. Choose another start.", the view stays in orbit, overlap with the lifecycle legend 0 px2. Desktop: at the top of the 3D view (y 302). Tablet: at the top of the 3D view, which sits under the plan, at y 1014-1043, just above the Live assistant bar (screens/w36-refusal-outside-slab-desktop.png, w36-refusal-outside-slab-tablet.png). |
+| (3) Window blocks; closed door blocks; E opens; walk through | PASS | PASS | North window: from z 1.99, W stops the feet at z 0.348 (wall on z 0), 8 identical blocked samples. Door D02 from the studio side (walking east): blocked at x 5.71, prompt "Open door ... Approach and press E", E opens it, and the feet reach x 8.70. Door D02 from the workshop side (walking west, which the note had not walked): blocked at x 6.29 with the prompt "Step back to open the door.". E does nothing against the door. After stepping back about 0.8 m (to x 7.1) the prompt changes to "Approach and press E", E opens it, and the feet reach x 2.43 in the studio. Stepping back further, 1.25 m in one hold, removes the prompt altogether, so a person who backs off too far is left with no prompt. |
+| (4) The walk strip names the floor; the elevation line is legible | PASS | PASS | "Walking on Level 1 - floor at 3.200 m" and "Walking on Ground - floor at 0.000 m". The selected floor's "Elevation 3.20 m" reads at a contrast of 5.18 to 1 on its button. |
+| (5) Visualise: Authored design flies and walks; Ruffles flies, walk refused | PASS | PASS | Authored design: Fly starts and W moves the camera; Escape returns to orbit; the picker lists "1. Ground Elevation 0.00 m"; Start walking puts the feet at y 0; W walks (feet moved about 1.4 m). Ruffles: Fly starts and moves. The walk picker says "This model has no supported floor elevations for walking. Use orbit navigation to inspect it.", Start walking here is off, and the view stays in orbit. |
+| (6) R-14(b) Design 3D PNG | PASS, with a note | PASS, with a note | Download design PNG gives "Checker-walk-36-house-3d-view.png": 472x462 on desktop (canvas 472x400 plus a 62 px footer) and 583x381 on tablet (canvas 583x319). Footer: "Checker walk 36 house / drawing revision A", "Ground (FFL 0.000 m) / 5 walls, 3 openings / roof shown", "Authored design / inferred geometry / not for construction or verified quantities" (screens/w36-design-png-ground-desktop.png). The picture matches the live canvas: 24 sampled colours in both at opening, 31 after Fit. Note: after leaving a walk with Escape, the 3D view is left at the walk position and shows one flat colour until Fit. A PNG taken then is a blank sky and ground with a correct footer (screens/w36-design-png-after-walk-blank-desktop.png), and nothing warns that the picture is empty. |
+| (7) Orbit key hint not behind the fly and walk strip | PASS | PASS | In Fly and Walk, in Design and in Visualise, with the canvas focused, the orbit key hint is hidden. The viewer's own strip shows ("WASD move - mouse look - ..."). |
+| Browser errors | none | none | No page or console errors in the final runs. In one desktop debug run Ruffles logged "Failed to load resource: net::ERR_NO_BUFFER_SPACE" once, which did not recur. |
+
+Claims in R-02.md I could not reproduce: none. Every check I ran on my own fixture matched. I add the workshop-side door, which the note lists as not walked: it works, but only after stepping back about 0.8 m as the prompt says.
+
+Should R-02 stay verified? Yes. Movement, collision and floor level match the visible controls on my own two-level fixture at both sizes, and the refusals and limits are stated in words. Still worth fixing, none of which makes the acceptance untrue:
+1. The roof-shown Level 1 refusal does not name the roof.
+2. Backing off too far from a door that swings toward you removes the prompt.
+3. The 3D view after leaving a walk is blank until Fit, so a PNG taken then is blank without warning.
+
+What I did not re-verify:
+- A and D strafing and drag-look direction (the R-02 harness's own checks; my walks used W, S and E).
+- Stairs between levels (none built; the note says so).
+- Touch, and pointer lock (not available headless).
+- Other widths, and production or native builds.
+- Jev review is pending; no approval is claimed.
+
+Captures (opened): screens/w36-picker-level-1-only-tablet.png, w36-refusal-outside-slab-desktop.png, w36-refusal-outside-slab-tablet.png, w36-design-png-ground-desktop.png, w36-design-png-after-walk-blank-desktop.png.
