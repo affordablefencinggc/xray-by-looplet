@@ -691,9 +691,8 @@ export function Architect3D({
         if (scopeIsCurrentRef.current(walkPicker)) setWalkPickerState(null);
       }}
       onStart={(point) => {
-        if (!scopeIsCurrentRef.current(walkPicker)) return;
-        setWalkFloorState({ projectId: project.id, value: `${project.levels.find((level) => level.id === point.level)?.name ?? "this floor"} · floor at ${point.elevation.toFixed(3)} m` });
-        navigate("walk", point);
+        if (scopeIsCurrentRef.current(walkPicker)) setWalkFloorState({ projectId: project.id, value: `${project.levels.find((level) => level.id === point.level)?.name ?? "this floor"} · floor at ${point.elevation.toFixed(3)} m` });
+        if (scopeIsCurrentRef.current(walkPicker)) navigate("walk", point);
       }}
     />}
   </div>;
