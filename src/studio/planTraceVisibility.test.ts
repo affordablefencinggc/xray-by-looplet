@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { toggleHiddenKind, traceKindLabel, traceKinds, visibleIdentities } from "./planTraceVisibility.ts";
-import { firstVisible, PICK_ASSIST_RADII, pickWithAssist, ringOffsets } from "./pickAssist.ts";
+import { DRAG_PX, firstVisible, movedLikeADrag, PICK_ASSIST_RADII, pickWithAssist, ringOffsets } from "./pickAssist.ts";
 
 const parts = [
   { nodeId: "w1", type: "wall" }, { nodeId: "w2", type: "wall" }, { nodeId: "o1", type: "opening" }, { nodeId: "r1", type: "roof" },
@@ -77,4 +77,14 @@ test("hidden parts in front of a visible one are passed over, nearest visible hi
   assert.equal(firstVisible(["roof", "wall-1"], idOf, visible), null);
   assert.equal(firstVisible([], idOf, visible), null);
   assert.equal(firstVisible([null, "wall-3"], idOf, visible), "wall-3");
+});
+
+test("a press and release that travel further than the click distance are a drag, so nothing is selected", () => {
+  assert.equal(movedLikeADrag({ x: 100, y: 100 }, { x: 100, y: 100 }), false);
+  assert.equal(movedLikeADrag({ x: 100, y: 100 }, { x: 100 + DRAG_PX, y: 100 }), false);
+  assert.equal(movedLikeADrag({ x: 100, y: 100 }, { x: 100 + DRAG_PX + 1, y: 100 }), true);
+  assert.equal(movedLikeADrag({ x: 100, y: 100 }, { x: 103, y: 104 }), false);
+  assert.equal(movedLikeADrag({ x: 100, y: 100 }, { x: 160, y: 140 }), true);
+  // No recorded press (a keyboard-activated click) is never a drag.
+  assert.equal(movedLikeADrag(null, { x: 5, y: 5 }), false);
 });

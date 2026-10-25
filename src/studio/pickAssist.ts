@@ -37,3 +37,11 @@ export function firstVisible<T>(hits: readonly T[], idOf: (hit: T) => string | n
   }
   return null;
 }
+
+/** How far (screen pixels) the pointer may travel between press and release and still count as a click. Further than that is an orbit or pan drag. */
+export const DRAG_PX = 5;
+
+/** True when the pointer moved far enough between press and release that the gesture was a drag, which must not select anything under the release point. */
+export function movedLikeADrag(down: { x: number; y: number } | null, up: { x: number; y: number }, threshold = DRAG_PX): boolean {
+  return down !== null && Math.hypot(up.x - down.x, up.y - down.y) > threshold;
+}
