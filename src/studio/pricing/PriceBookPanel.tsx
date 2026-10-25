@@ -20,7 +20,7 @@ import { workbookPriceTable, type PriceWorkbook } from "./priceWorkbookTable.ts"
 import { readPriceWorkbookInWorker } from "./priceWorkbookClient.ts";
 import { PricingResearchPanel } from "./PricingResearchPanel.tsx";
 import { TypedRateForm } from "./TypedRateForm.tsx";
-import { addTypedPricedLine, localDate, type TypedRateInput } from "./typedRate.ts";
+import { addTypedPricedLine, isTypedRateSupplier, localDate, type TypedRateInput } from "./typedRate.ts";
 import { clearBomMapping, setBomMapping, setBomNoRate, materialPriceCoverage, syncBomPricedLines, type BomPricingChange, type BomPricingSource } from "./bomPricing.ts";
 import { priceBookLibrarySchema } from "./priceBooks.ts";
 import { buildQuoteDraft, issueQuote, quoteDraftPdf, type QuoteDraft, type QuoteRegister } from "./quotePdf.ts";
@@ -46,7 +46,7 @@ function download(text: string, name: string) {
   const url = URL.createObjectURL(new Blob([text], { type: "text/csv;charset=utf-8" }));
   const link = document.createElement("a"); link.href = url; link.download = name; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
-const taxLabel = (basis: string) => basis === "inclusive" ? "tax included" : basis === "exclusive" ? "tax excluded" : "tax unspecified";
+const taxLabel = (basis: string) => basis === "inclusive" ? "tax included" : basis === "exclusive" ? "tax excluded" : "tax not stated";
 
 /** Project-local supplier imports and explicitly priced worksheet. Existing takeoff and quote rates are untouched. */
 export function PriceBookPanel({ jobId, onSessionChange, bom: materialBom = null, stockRequest = null }: { jobId: string; onSessionChange?: (session: PriceBookSession | null) => void; bom?: PriceBookBomSource | null; stockRequest?: BomBuildRequest | null }) {
@@ -185,7 +185,7 @@ export function PriceBookPanel({ jobId, onSessionChange, bom: materialBom = null
   const typedCurrency = value?.books.at(-1)?.revisions.at(-1)?.metadata.currency ?? "AUD";
   function chooseRate(b: PriceBook, rev: number, sourceLine: number) { setSelection({ bookId: b.id, revision: rev, sourceLine }); setQuantity(""); setTab("worksheet"); setNotice(""); }
   const disabled = busy || !value || session?.blocked;
-  const savedNote = <p className="price-help">Saved with this project on this device. Your existing reference sheet remains available in Settings. Map material-register items to rates once and their priced lines follow each new material build; other worksheet quantities are entered by you.</p>;
+  const savedNote = <p className="price-help">Rates you type or import are saved with this project on this device (see the Library tab). The reference price sheet in Settings is a separate list. Map material-register items to rates once and their priced lines follow each new material build; other worksheet quantities are entered by you.</p>;
   const statusNodes = saveState ? <p role="status" data-save-state={saveState.kind} className={saveState.kind === "failed" ? "price-warning" : "price-help"}>{describeSaveState(saveState)}{saveState.kind === "failed" && lastAttempt.current && <> <button className="pill" disabled={busy} onClick={() => { const a = lastAttempt.current; if (a) void save(a.next, a.message).then(ok => { if (ok) setSelection(null); }); }}>Retry save</button></>}</p> : null;
   return <section className="price-books" aria-label="Project price books" data-price-import-state={readingWorkbook ? "loading" : review ? "review" : file ? parseError || rows?.errors.length ? "invalid" : table && mapping ? "ready" : "choose-sheet" : "idle"} data-price-import-rows={rows?.rows.length ?? 0}>
     <header><div><h2>Price books</h2><p>Import supplier sheets, preserve revisions and apply chosen rates to a priced worksheet.</p></div>
@@ -254,7 +254,7 @@ export function PriceBookPanel({ jobId, onSessionChange, bom: materialBom = null
         if (line.bom?.normalization) try { basis = normalizeMaterialQuantity({ quantity: line.bom.bomQuantity, materialUnit: line.bom.unit, supplierUnit: resolved.row.unit,
           normalization: line.bom.normalization, rounding: line.bom.rounding }).basis; }
         catch { basis = "Saved conversion basis no longer matches the source units; review this mapping."; }
-        return <article className="price-book-card" key={line.id}><h3>{resolved.row.description}</h3><p>{line.quantity} {resolved.row.unit} × {quoteRate(resolved.row.rate)} = <strong>{resolved.revision.metadata.currency} {resolved.amount}</strong> · {taxLabel(resolved.revision.metadata.taxBasis)}</p><p className="price-help">{resolved.book.name} · revision {line.bookRevision} · source line {line.sourceLine} · {resolved.revision.metadata.supplier} · effective {resolved.revision.metadata.effectiveDate}</p><p className="price-help">{resolved.revision.metadata.sourceReference}</p>{resolved.outdated && <p>Newer pricing is available. This applied line retains its original rate.</p>}{line.bom ? <p className="price-help" data-bom-linked={line.bom.key}>{line.bom.normalization ? <>Material register {line.bom.commitRevision}: {line.bom.key}. Dimensional basis: {basis}</> : <>Material register {line.bom.commitRevision}: {line.bom.key} {line.bom.bomQuantity} {line.bom.unit} × {line.bom.factor ?? "?"}{line.bom.rounding === "up" ? ", rounded up" : ""}. Legacy factor has no saved dimensional basis; review and re-save the mapping.</>} Change or clear its mapping above to change this line.</p> : <details><summary>Remove this priced line</summary><p>This removes the worksheet line. The source price book remains.</p><button className="pill" disabled={disabled} onClick={() => { try { void save(removePricedLine(value, line.id), "Priced line removed; source rates preserved."); } catch (error) { setNotice(priceBookError(error)); } }}>Confirm remove priced line</button></details>}</article>;
+        return <article className="price-book-card" key={line.id}><h3>{resolved.row.description}</h3><p>{line.quantity} {resolved.row.unit} × {quoteRate(resolved.row.rate)} = <strong>{resolved.revision.metadata.currency} {resolved.amount}</strong> · {taxLabel(resolved.revision.metadata.taxBasis)}</p><p className="price-help">{resolved.book.name} · revision {line.bookRevision}{isTypedRateSupplier(resolved.revision.metadata.supplier) ? "" : ` · source line ${line.sourceLine}`} · {resolved.revision.metadata.supplier} · effective {resolved.revision.metadata.effectiveDate}</p><p className="price-help">{resolved.revision.metadata.sourceReference}</p>{resolved.outdated && <p>Newer pricing is available. This applied line retains its original rate.</p>}{line.bom ? <p className="price-help" data-bom-linked={line.bom.key}>{line.bom.normalization ? <>Material register {line.bom.commitRevision}: {line.bom.key}. Dimensional basis: {basis}</> : <>Material register {line.bom.commitRevision}: {line.bom.key} {line.bom.bomQuantity} {line.bom.unit} × {line.bom.factor ?? "?"}{line.bom.rounding === "up" ? ", rounded up" : ""}. Legacy factor has no saved dimensional basis; review and re-save the mapping.</>} Change or clear its mapping above to change this line.</p> : <details><summary>Remove this priced line</summary><p>This removes the worksheet line. The source price book remains.</p><button className="pill" disabled={disabled} onClick={() => { try { void save(removePricedLine(value, line.id), "Priced line removed; source rates preserved."); } catch (error) { setNotice(priceBookError(error)); } }}>Confirm remove priced line</button></details>}</article>;
       })}
       {!!value?.worksheet.length && <><button className="pill" onClick={() => { const csv = pricedWorksheetCsv(value); download(csv, "project-priced-worksheet.csv"); logExport("priced-worksheet-csv", value.jobId, "project-priced-worksheet.csv", value.revision, csv); }}><Download size={16} />Export priced worksheet CSV</button>
         <div className="price-review"><h3>Worksheet subtotals</h3>{pricedWorksheetTotals(value).map((total, i) => <p key={i}><strong>{total.currency} {total.amount}</strong> · {taxLabel(total.taxBasis)}{total.taxPercent !== null ? ` (${total.taxPercent}%)` : ""} · {total.count} {total.count === 1 ? "line" : "lines"}</p>)}<p className="price-help">Subtotals sum rounded line amounts. Different currencies, tax bases and amount precisions stay separate.</p></div></>}
@@ -494,11 +494,12 @@ function BreakdownTable({ group }: { group: ComposedGroup }) {
 function SealSummary({ quote }: { quote: IssuedQuote }) {
   const seal = quote.seal!, check = verifyIssuedQuote(quote);
   return <div className="price-review" aria-label="Sealed approval"><h3>Approved estimate | {seal.revisionLabel}</h3>
+    {seal.composed.groups.length > 1 && <p className="price-help">Totals by currency and tax treatment. These groups are not added together.</p>}
     {seal.composed.groups.map((g, i) => <BreakdownTable key={i} group={g} />)}
     {seal.composed.unconverted.map((u, i) => <p key={i}>{u.currency} {u.amount}: {u.reason}</p>)}
     <p className="price-help">Order applied: {seal.composed.order.join(", then ")}.</p>
     <p>Exclusions: {seal.exclusions.join("; ")}</p>
-    <p>Approved by {seal.approval.approvedBy} at {seal.approval.approvedAt}{seal.approval.basis ? `. Basis: ${seal.approval.basis}` : ""}</p>
+    <p>Approved by {seal.approval.approvedBy} on {new Date(seal.approval.approvedAt).toLocaleString()}{seal.approval.basis ? `. Basis: ${seal.approval.basis}` : ""}</p>
     <p className="price-help">Frozen: {seal.frozenSets.escalations.length} escalation(s), {seal.frozenSets.conversions.length} conversion(s), adjustments {seal.frozenSets.adjustments ? `${seal.frozenSets.adjustments.discountPercent}% / ${seal.frozenSets.adjustments.contingencyPercent}% / ${seal.frozenSets.adjustments.marginPercent}%` : "none"}. Revision {seal.delivery.revision}, {seal.delivery.state.replace(/-/g, " ")}.</p>
     <p className="price-help">Content hash (SHA-256): <code>{seal.delivery.contentSha256}</code></p>
     <p role="status">{check.ok ? "Seal verified: the content still matches its hash and the total reconciles." : `Seal check failed: ${check.problems.join(" ")}`}</p></div>;
@@ -510,7 +511,7 @@ function QuoteSummary({ quote, hideTotals = false }: { quote: QuoteDraft; hideTo
     {quote.issue && <p>Issued <time dateTime={quote.issue.issuedAt}>{new Date(quote.issue.issuedAt).toLocaleString()}</time></p>}
     {quote.issue && quote.seal && <SealSummary quote={quote as IssuedQuote} />}
     <p className="price-help">Price library revision {quote.pricingBasis.libraryRevision}. {quote.pricingBasis.books.map(b => `${b.name} revision ${b.revision}`).join("; ")}</p>
-    <div className="price-table-wrap"><table><thead><tr><th>Description</th><th>Quantity</th><th>Rate</th><th>Amount</th></tr></thead><tbody>
+    <div className="price-table-wrap"><table><thead><tr><th>Description</th><th className="price-scalar">Quantity</th><th className="price-scalar">Rate</th><th className="price-scalar">Amount</th></tr></thead><tbody>
       {quote.lines.map((line, i) => <tr key={i}><td>{line.description}</td><td className="price-scalar">{line.quantity} {line.unit}</td><td className="price-scalar">{line.rate}</td><td className="price-scalar">{line.currency} {line.amount}</td></tr>)}
     </tbody></table></div>
     {!hideTotals && !quote.seal && quote.totals.length > 1 && <p className="price-help">Totals by tax treatment. These groups are not added together because the lines are taxed differently.</p>}

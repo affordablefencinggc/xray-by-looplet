@@ -153,11 +153,13 @@ export async function quoteDraftPdf(draft: QuoteDraft): Promise<Uint8Array> {
   y -= 8;
   if (draft.seal) {
     para(`Approved estimate - ${draft.seal.revisionLabel}`, 11, bold);
+    const severalGroups = draft.seal.composed.groups.length > 1;
+    if (severalGroups) para("Totals by currency and tax treatment. These groups are not added together.", 9, bold);
     for (const group of draft.seal.composed.groups) {
       const { rows } = breakdownRows(group);
       for (const row of rows) { ensure(14); text(row.label, PAGE.margin, 9); text(`${group.currency} ${row.amount}`, cols[4].x, 9); y -= 13; }
       ensure(18); page.drawLine({ start: { x: PAGE.margin, y: y + 8 }, end: { x: PAGE.margin + width, y: y + 8 }, thickness: 0.7, color: grey });
-      text(`Total ${group.currency}`, PAGE.margin, 11, bold); text(`${group.currency} ${group.total}`, cols[4].x, 11, bold); y -= 18;
+      text(`Total ${group.currency}${severalGroups ? ` (${quoteTaxLabel(group.taxBasis as "inclusive" | "exclusive" | "unspecified", group.taxPercent)})` : ""}`, PAGE.margin, 11, bold); text(`${group.currency} ${group.total}`, cols[4].x, 11, bold); y -= 18;
     }
     for (const line of draft.seal.composed.unconverted) para(`${line.currency} ${line.amount} is shown separately. ${line.reason}`, 9);
     para("Exclusions", 10, bold);

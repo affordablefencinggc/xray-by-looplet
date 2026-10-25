@@ -259,3 +259,15 @@ test("a description with no spaces is broken inside its column on the quote, not
   const text = await pdfPages(await quoteDraftPdf(draft));
   assert.doesNotMatch(text, /#[0-9a-f]{6}/, "the internal fingerprint of a long book name is not printed");
 });
+
+test("a sealed quote over lines taxed differently also labels each total and says the groups are not added together", async () => {
+  const o = opts();
+  let library = (await addTypedPricedLine(emptyPriceBookLibrary("job"), { ...walls, description: "Framing", unit: "m", rate: "100", quantity: "2", taxBasis: "exclusive", taxPercent: "10" }, o)).library;
+  library = (await addTypedPricedLine(library, { ...walls, description: "Lining", unit: "m2", rate: "50", quantity: "4" }, o)).library;
+  const seal = { approvedBy: "Synthetic Approver", basis: "", exclusions: ["Site clearing"], revisionLabel: "Rev A", targetCurrency: null };
+  const issued = issueQuote(library, quoteDetails, null, new Date(2026, 9, 26, 9, 0), () => "00000000-0000-4000-8000-0000000000bb", seal).issuedQuotes![0];
+  const text = await pdfPages(await quoteDraftPdf(issued));
+  assert.match(text, /Totals by currency and tax treatment\. These groups are not added together\./);
+  assert.match(text, /Total AUD \(plus tax 10%\)\s+AUD 220\.00/);
+  assert.match(text, /Total AUD \(tax basis not stated\)\s+AUD 200\.00/);
+});
