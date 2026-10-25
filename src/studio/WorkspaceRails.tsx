@@ -21,6 +21,7 @@ import {
   assistantRailBox,
   assistantRailDockReady,
   assistantRailVars,
+  assistantReservesColumn,
   nextRailState,
   needsSyntheticRightControl,
   readAssistantRail,
@@ -120,6 +121,8 @@ export function WorkspaceRails({ children, pane }: { children: ReactNode; pane: 
   }, [rightCollapsed]);
   // Assistant rail mode: the right menu's box becomes the Live assistant (assistantRailMode.ts).
   const [railMode, setRailMode] = useState(true);
+  // Whether the pane has an inspector of its own (measured), as opposed to the synthetic right control an open assistant gets on Drawings and Visualise.
+  const [nativeRight, setNativeRight] = useState(true);
   const [dock, setDock] = useState<DockSnapshot | null>(null);
   const assistantOpen = useLiveAssistant(s => s.open);
   const assistantWasOpen = useRef(false);
@@ -292,6 +295,8 @@ export function WorkspaceRails({ children, pane }: { children: ReactNode; pane: 
                 });
             }
           }
+        const hasNativeRight = next.some(r => r.side === "right");
+        setNativeRight(current => (current === hasNativeRight ? current : hasNativeRight));
         // Drawings has no inspector DOM. Only an open assistant or an explicitly
         // collapsed rail needs synthetic seam controls; the closed bottom launcher
         // alone must not leave a floating divider button over the drawing canvas.
@@ -379,6 +384,7 @@ export function WorkspaceRails({ children, pane }: { children: ReactNode; pane: 
       data-right-collapsed={rightCollapsed}
       data-assistant-rail={Boolean(currentDock)}
       data-assistant-open={assistantOpen}
+      data-assistant-reserve={assistantReservesColumn({ rail: railMode, rightCollapsed, assistantOpen, nativeRight })}
       data-canvas-focus={canvasFocus}
       style={
         {

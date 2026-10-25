@@ -43,6 +43,15 @@ export function needsSyntheticRightControl(state: RailState & { assistantOpen: b
   return state.rightCollapsed || (state.assistantOpen && state.rail);
 }
 
+/**
+ * An open docked assistant stands in for the right-hand menu. A pane with an inspector of its own already holds that column (the assistant is docked
+ * over the hidden inspector). A pane without one (Drawings, Visualise) has no column to dock into, so its content must make room instead of
+ * running under the panel.
+ */
+export function assistantReservesColumn(state: RailState & { assistantOpen: boolean; nativeRight: boolean }): boolean {
+  return state.rail && state.assistantOpen && !state.rightCollapsed && !state.nativeRight;
+}
+
 export function readAssistantRail(raw: string | null): boolean {
   // The right column is the assistant unless the user has chosen the floating panel.
   if (raw === null || raw === "") return true;
