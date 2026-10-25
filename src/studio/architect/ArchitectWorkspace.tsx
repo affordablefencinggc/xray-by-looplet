@@ -709,7 +709,7 @@ export function ArchitectWorkspace() {
         }
       }}
     >
-      <AdjustableTopRow id="design-header" label="Design header" minHeight={48}>
+      <AdjustableTopRow id="design-header" label="Design header" minHeight={48} contains="Load demonstration, Backup, Restore">
       <header className="architect-header">
         <div>
           <span className="kicker">ARCHITECTURAL SKETCH · MILLIMETRES</span>
@@ -865,7 +865,7 @@ export function ArchitectWorkspace() {
       <AlterationStagePreview project={p} onChange={commit} />
       {panel === "draw" && (
         <>
-          <AdjustableTopRow id="design-tools" label="Drawing tools" minHeight={48}>
+          <AdjustableTopRow id="design-tools" label="Drawing tools" minHeight={48} contains="Select, Wall, Door, Window, Slab, Roof, Line, Circle, Dimension, Free dimension, Room tag, Section, Grid, Undo, Redo, Fit, tracking and exact entry">
           <div className="arch-toolbar" aria-label="Architectural drawing tools">
             {(Object.keys(toolNames) as Tool[]).map((t) => (
               <button

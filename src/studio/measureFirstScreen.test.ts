@@ -43,7 +43,7 @@ test("Takeoff > Measure uses one notice, keeps the printed-ratio card in the Cal
   const studio = read("./Studio.tsx");
   assert.match(studio, /<PrintedScaleAction part="ready" \/>/, "only the Scale set card stays above the plan");
   assert.match(studio, /<PrintedScaleAction part="apply" \/>/, "the ratio card is in the inspector");
-  assert.match(studio, /<AdjustableTopRow id="measure-tools" label="Measurement tools" minHeight=\{34\} defaultCollapsed=\{!calibration\.locked\}>/);
+  assert.match(studio, /<AdjustableTopRow id="measure-tools" label="Measurement tools" minHeight=\{34\} defaultCollapsed=\{!calibration\.locked\} contains="[^"]+">/);
   assert.match(studio, /measureNotice\(calibrationLineage\.measurementIssue, !calibration\.locked\)/);
   assert.doesNotMatch(studio, /<strong>Measurement paused · drawing lineage needs attention<\/strong>/, "the separate paused card is gone");
   assert.match(studio, /detail: "measure-tools"/, "locking the scale opens the tool row");

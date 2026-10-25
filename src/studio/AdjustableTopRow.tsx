@@ -5,8 +5,8 @@ import { resolveCollapsed, topRowStorageKey } from "./topRowPersistence";
 import "./adjustableTopRow.css";
 
 /** Shared chrome for top menus. Keep content mounted while its row is collapsed. */
-export function AdjustableTopRow({ id, label, minHeight, compact = false, defaultCollapsed = false, children }: {
-  id: string; label: string; minHeight: number; compact?: boolean; defaultCollapsed?: boolean; children: ReactNode;
+export function AdjustableTopRow({ id, label, minHeight, compact = false, defaultCollapsed = false, contains, children }: {
+  id: string; label: string; minHeight: number; compact?: boolean; defaultCollapsed?: boolean; /** What is inside, shown on the collapsed bar so a hidden control is not mistaken for a missing one. */ contains?: string; children: ReactNode;
 }) {
   const projectId = useStudio(state => state.job.id);
   const [collapsed, setCollapsed] = useState(false);
@@ -59,8 +59,8 @@ export function AdjustableTopRow({ id, label, minHeight, compact = false, defaul
     <div id={`top-row-${id}`} className="adjustable-top-content" hidden={visibleCollapsed}
       style={{ minHeight: visibleCollapsed ? undefined : expandedMinimum }}>{children}</div>
     {visibleCollapsed ? <button type="button" className="top-row-expand" aria-label={`Expand ${label.toLowerCase()}`}
-      aria-expanded={false} aria-controls={`top-row-${id}`} onClick={() => setCollapsed(false)}>
-      <span className="top-row-caption">{label}</span><ChevronDown className="top-row-chevron" size={12} />
+      aria-expanded={false} aria-controls={`top-row-${id}`} aria-description={contains ? `Holds ${contains}` : undefined} onClick={() => setCollapsed(false)}>
+      <span className="top-row-caption">{label}{contains ? <span className="top-row-contains" data-testid="top-row-contains"> · {contains}</span> : null}</span><ChevronDown className="top-row-chevron" size={12} />
     </button> : <button type="button" className="top-row-toggle" aria-label={`Collapse ${label.toLowerCase()}`}
       aria-expanded={true} aria-controls={`top-row-${id}`} title={`Collapse ${label.toLowerCase()}`}
       onClick={() => setCollapsed(true)}><ChevronUp size={12} /></button>}

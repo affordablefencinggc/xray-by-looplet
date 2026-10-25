@@ -567,7 +567,7 @@ function MeasurePane() {
         <EvidenceHighlightNotice />
         <LineworkStatus />
         {s.historyNote ? <p className="linework-status text-muted" role="status" data-state="history">{s.historyNote}</p> : null}
-        <AdjustableTopRow id="measure-tools" label="Measurement tools" minHeight={34} defaultCollapsed={!calibration.locked}>
+        <AdjustableTopRow id="measure-tools" label="Measurement tools" minHeight={34} defaultCollapsed={!calibration.locked} contains="Run, Area, Gate, Marker, Rectangle, Circle, Arc, Angle, Snap">
           <fieldset className="measure-tools" aria-label="Measurement tools" title={measuringBlockedReason(calibration.locked, calibrationLineage.measurementIssue) ?? undefined} disabled={!sourceReady || !sourceIdentityReady || legacyReadOnly || !calibration.locked || Boolean(calibrationLineage.measurementIssue)}>
             <button type="button" className="pill" aria-pressed={s.tool === "length"} onClick={() => s.setTool("length")}>Run <kbd>L</kbd></button>
             <button type="button" className="pill" aria-pressed={s.tool === "area"} onClick={() => s.setTool("area")}>Area <kbd>A</kbd></button>
