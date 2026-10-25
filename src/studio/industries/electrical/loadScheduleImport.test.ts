@@ -13,11 +13,11 @@ test("N-02/N-07: a well-formed file becomes one load and one way per row, each v
   assert.equal(r.ok, true);
   if (!r.ok) return;
   assert.deepEqual(r.loads[0], {
-    circuitId: "C1", boardId: "DB-1",
+    circuitId: "C1", boardId: "DB-1", phase: "not stated",
     connectedKw: { value: "2.5", sourceReference: "Imported from synthetic-loads.csv, line 2" },
     diversityFactor: { value: "0.8", sourceReference: "Imported from synthetic-loads.csv, line 2" },
   });
-  assert.deepEqual(r.ways[0], { boardId: "DB-1", circuitId: "C1", wayNumber: "1" });
+  assert.deepEqual(r.ways[0], { boardId: "DB-1", circuitId: "C1", wayNumber: "1", phase: "not stated", deviceId: "", equipmentRevision: "", sourceReference: "Imported from synthetic-loads.csv, line 2" });
   assert.deepEqual(r.loads[1].diversityFactor, { value: "", sourceReference: "" }, "a blank diversity is not supplied: never 1, never zero");
   assert.equal(r.loads.length, 3);
   assert.equal(r.ways.length, 3);
@@ -92,4 +92,48 @@ test("N-02/N-07: imported rows are judged by the same schedules and join as type
   assert.deepEqual(a.loadSchedule!.boards, b.loadSchedule!.boards, "per-board connected load and demand identical");
   assert.equal(a.loadSchedule!.demandKw, null, "C2 has no diversity, so total demand is Unknown for imported rows, exactly as for typed ones");
   assert.equal(b.loadSchedule!.demandKw, null);
+});
+
+
+test("an old load CSV imports phases as not stated and never guesses them", () => {
+  const old = parseLoadScheduleCsv("circuit,board,way,load kw\nC1,DB-1,1,7.1", opts());
+  assert.equal(old.ok, true);
+  if (!old.ok) return;
+  assert.equal(old.loads[0].phase, "not stated");
+  assert.equal(old.ways[0].phase, "not stated");
+  assert.equal(old.ways[0].deviceId, "");
+  assert.equal(old.ways[0].equipmentRatingA, undefined);
+  assert.equal(old.ways[0].equipmentRevision, "");
+  assert.equal(old.ways[0].sourceReference, "Imported from synthetic-loads.csv, line 2");
+});
+
+test("new load CSV columns retain the circuit phase, way phase, equipment revision and both source references", () => {
+  const csv = [
+    "circuit,board,way,load kw,circuit phase,way phase,device,rating a,rating source,revision",
+    "C1,DB-1,4,7.1,L1,L1,CB-SYN-1,37,SYNTHETIC TEST TABLE - not a standard - revision A,SYNTH-REV-A",
+  ].join("\n");
+  const imported = parseLoadScheduleCsv(csv, opts());
+  assert.equal(imported.ok, true);
+  if (!imported.ok) return;
+  assert.equal(imported.loads[0].phase, "L1");
+  assert.deepEqual(imported.ways[0], {
+    boardId: "DB-1", circuitId: "C1", wayNumber: "4",
+    phase: "L1", deviceId: "CB-SYN-1",
+    equipmentRatingA: {
+      value: "37",
+      sourceReference: "SYNTHETIC TEST TABLE - not a standard - revision A; Imported from synthetic-loads.csv, line 2",
+    },
+    equipmentRevision: "SYNTH-REV-A",
+    sourceReference: "Imported from synthetic-loads.csv, line 2",
+  });
+});
+
+test("invalid phase and incomplete equipment rows are refused all or nothing with their line", () => {
+  const head = "circuit,board,way,load kw,circuit phase,way phase,device,rating a,rating source,revision";
+  const badPhase = parseLoadScheduleCsv([head, "C1,DB-1,1,2,L4,L1,CB-1,37,SYNTHETIC,REV-A"].join("\n"), opts());
+  assert.equal(badPhase.ok, false);
+  if (!badPhase.ok) assert.match(badPhase.problems[0], /^Line 2: the circuit phase "L4" is not one of L1, L2, L3, 3-phase, not stated/);
+  const incomplete = parseLoadScheduleCsv([head, "C1,DB-1,1,2,L1,L1,CB-1,,,"].join("\n"), opts());
+  assert.equal(incomplete.ok, false);
+  if (!incomplete.ok) assert.match(incomplete.problems[0], /^Line 2: the device, rating, rating source and revision must either all be filled or all be blank/);
 });

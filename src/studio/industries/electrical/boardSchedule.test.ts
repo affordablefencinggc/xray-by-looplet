@@ -52,3 +52,43 @@ test("zero or fractional ways, empty boards and extra keys are rejected, input u
   checkBoardSchedule(input);
   assert.equal(JSON.stringify(input), snapshot);
 });
+
+
+test("N-07 keeps phase and equipment recorded on each assigned way and leaves old values unstated", () => {
+  const result = checkBoardSchedule({
+    boards: [board("DB-1", 4)],
+    assignments: [{
+      ...way("DB-1", "C1", 2),
+      phase: "L1",
+      deviceId: "CB-SYN-1",
+      equipmentRatingA: { value: 37, sourceReference: "SYNTHETIC TEST TABLE - not a standard, revision A" },
+      equipmentRevision: "SYNTH-REV-A",
+      sourceReference: "Synthetic board import, line 2",
+    }],
+  });
+  assert.deepEqual(result.assignments[0], {
+    boardId: "DB-1", circuitId: "C1", wayNumber: 2, phase: "L1",
+    deviceId: "CB-SYN-1",
+    equipmentRatingA: { value: 37, sourceReference: "SYNTHETIC TEST TABLE - not a standard, revision A" },
+    equipmentRevision: "SYNTH-REV-A",
+    sourceReference: "Synthetic board import, line 2",
+  });
+
+  const old = checkBoardSchedule({ boards: [board("DB-1", 4)], assignments: [way("DB-1", "C2", 3)] });
+  assert.equal(old.assignments[0].phase, "not stated");
+  assert.equal(old.assignments[0].deviceId, "");
+  assert.equal(old.assignments[0].equipmentRatingA, undefined);
+  assert.equal(old.assignments[0].equipmentRevision, "");
+});
+
+test("an equipment record with missing details is reported and an invalid phase is refused", () => {
+  const incomplete = checkBoardSchedule({
+    boards: [board("DB-1", 4)],
+    assignments: [{ ...way("DB-1", "C1", 1), phase: "L2", deviceId: "CB-SYN-1" }],
+  });
+  assert.deepEqual(incomplete.issues, [{ kind: "equipment-details-incomplete", boardId: "DB-1", circuitId: "C1", wayNumber: 1 }]);
+  assert.throws(() => checkBoardSchedule({
+    boards: [board("DB-1", 4)],
+    assignments: [{ ...way("DB-1", "C1", 1), phase: "L4" }],
+  }));
+});

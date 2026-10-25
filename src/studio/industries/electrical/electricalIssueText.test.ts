@@ -102,3 +102,19 @@ test("each circuit identity issue reads as one plain sentence", () => {
   assert.equal(electricalIssueSentence({ kind: "not-on-any-drawing", circuitId: "C2" }), "Circuit C2 does not appear on any drawing.");
   assert.equal(electricalIssueSentence({ kind: "not-on-any-schedule", circuitId: "C2" }), "Circuit C2 does not appear on any schedule.");
 });
+
+
+test("phase reconciliation issues name the circuit, board, way and phase in one sentence", () => {
+  assert.equal(
+    electricalIssueSentence({ kind: "way-phase-mismatch", circuitId: "C1", boardId: "DB-1", wayNumber: 4, circuitPhase: "L1", wayPhase: "L2" }),
+    "Circuit C1 is marked L1, but DB-1 way 4 is marked L2.",
+  );
+  assert.equal(
+    electricalIssueSentence({ kind: "three-phase-way-missing", circuitId: "C3", boardId: "DB-1", missingPhase: "L2" }),
+    "Three-phase circuit C3 has no way recorded for phase L2 on board DB-1.",
+  );
+  assert.equal(
+    electricalIssueSentence({ kind: "equipment-details-incomplete", circuitId: "C1", boardId: "DB-1", wayNumber: 4 }),
+    "Circuit C1 on DB-1 way 4 needs a device, a cited rating and a revision together.",
+  );
+});

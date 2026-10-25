@@ -44,3 +44,36 @@ test("empty registry, malformed ways and extra keys are rejected, input unchange
   joinCircuitsToBoards(input);
   assert.equal(JSON.stringify(input), snapshot);
 });
+
+
+test("a circuit phase mismatch names the exact board way and both phases", () => {
+  const result = joinCircuitsToBoards({
+    circuits: [{ ...circuit("C1"), phase: "L1" }],
+    assignments: [{ ...way("C1", 4), phase: "L2" }],
+  });
+  assert.deepEqual(result.issues, [{
+    kind: "way-phase-mismatch", circuitId: "C1", boardId: "DB-1", wayNumber: 4, circuitPhase: "L1", wayPhase: "L2",
+  }]);
+  assert.equal(result.phaseReconciled, false);
+});
+
+test("a three-phase circuit needs one assigned way on each stated phase", () => {
+  const result = joinCircuitsToBoards({
+    circuits: [{ ...circuit("C3"), phase: "3-phase" }],
+    assignments: [
+      { ...way("C3", 1), phase: "L1" },
+      { ...way("C3", 2), phase: "L1" },
+      { ...way("C3", 3), phase: "L3" },
+    ],
+  });
+  assert.deepEqual(result.issues, [{
+    kind: "three-phase-way-missing", circuitId: "C3", boardId: "DB-1", missingPhase: "L2",
+  }]);
+  assert.equal(result.phaseReconciled, false);
+});
+
+test("legacy phase records remain explicitly unknown instead of being guessed", () => {
+  const result = joinCircuitsToBoards({ circuits: [circuit("C1")], assignments: [way("C1", 1)] });
+  assert.deepEqual(result.issues, []);
+  assert.equal(result.phaseReconciled, null);
+});

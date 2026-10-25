@@ -13,6 +13,12 @@ export function electricalIssueSentence(issue: Issue): string {
       return `Way ${num(issue.wayNumber)} on board ${num(issue.boardId)} is given to circuit ${num(issue.circuitId)}, which is not in the load schedule.`;
     case "assigned-to-other-board":
       return `Circuit ${num(issue.circuitId)} belongs to board ${num(issue.registryBoardId)} in the load schedule, but way ${num(issue.wayNumber)} on board ${num(issue.assignedBoardId)} is given to it.`;
+    case "way-phase-mismatch":
+      return "Circuit " + num(issue.circuitId) + " is marked " + num(issue.circuitPhase) + ", but " + num(issue.boardId) + " way " + num(issue.wayNumber) + " is marked " + num(issue.wayPhase) + ".";
+    case "three-phase-way-missing":
+      return "Three-phase circuit " + num(issue.circuitId) + " has no way recorded for phase " + num(issue.missingPhase) + " on board " + num(issue.boardId) + ".";
+    case "equipment-details-incomplete":
+      return "Circuit " + num(issue.circuitId) + " on " + num(issue.boardId) + " way " + num(issue.wayNumber) + " needs a device, a cited rating and a revision together.";
     case "circuit-has-no-way":
       return `Circuit ${num(issue.circuitId)} is on board ${num(issue.boardId)} in the load schedule but has no way in the board schedule.`;
     case "duplicate-reference":

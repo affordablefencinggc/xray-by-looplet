@@ -2780,12 +2780,21 @@
           "id": "N-04",
           "name": "Protection and fault coordination",
           "acceptance": "Device curves and fault assumptions are version-bound",
-          "state": "gap",
+          "state": "partial",
           "delivery": "open",
-          "evidence": [],
-          "code": [],
+          "evidence": [
+            "proof/growth/2026-10-25-n-review/REVIEW.md"
+          ],
+          "code": [
+            "src/studio/industries/electrical/protectionCheck.ts",
+            "src/studio/industries/electrical/electricalForm.ts",
+            "src/studio/industries/electrical/ElectricalDraftPanel.tsx",
+            "src/studio/industries/electrical/ElectricalDraftResult.tsx",
+            "src/studio/industries/electrical/protectionCheck.test.ts",
+            "src/studio/industries/electrical/electricalForm.test.ts"
+          ],
           "checked": false,
-          "assessmentText": "State: gap (assessed 2026-09-10). No electrical, controls or communications engine exists. Electrical appears only as a trade label on takeoff categories, with no circuits, loads, cables or network topology. Recorded as a gap on 2026-09-10 after a code search confirmed the discipline words in the source are labels and categories, not a validated engine. Any future assessment of this category requires a separately validated solver or a licensed adapter, plus qualified review, per this register’s delivery sequence. — moved to POST-V1-BACKLOG (v1 scope freeze 2026-09-24)."
+          "assessmentText": "State: partial (assessed 2026-10-25; Jev review pending). The protection checker compares supplied design current, cable capacity, device rating and prospective fault level, and requires a source reference for each numeric input. It checks that a downstream device rating is strictly below its named upstream device rating. Remaining: no device curves or revision-bound curve table, no discrimination or back-up proof, no earth fault loop impedance check and no device selection. This compares supplied values; it is not a coordination study or compliance finding. No standard is encoded and no qualified electrical review has been done. No production, native or hardware claim. Code commit e028f180. Code: src/studio/industries/electrical/protectionCheck.ts; src/studio/industries/electrical/electricalForm.ts; src/studio/industries/electrical/ElectricalDraftPanel.tsx; src/studio/industries/electrical/ElectricalDraftResult.tsx; src/studio/industries/electrical/protectionCheck.test.ts; src/studio/industries/electrical/electricalForm.test.ts. Review and test evidence: proof/growth/2026-10-25-n-review/REVIEW.md."
         },
         {
           "id": "N-05",
@@ -2832,19 +2841,20 @@
           "state": "partial",
           "delivery": "open",
           "evidence": [
-            "proof/growth/2026-10-22-n07-boards-import/steps/N-07-boards-import.md",
-            "proof/growth/2026-10-22-n02-n07-load-board-import/steps/N-02-N-07-import.md",
-            "proof/growth/2026-10-24-n-rows-electrical/steps/N-07.md"
+            "proof/growth/2026-10-25-n-phases/steps/N-07.md",
+            "proof/growth/2026-10-22-n07-boards-import/steps/N-07-boards-import.md"
           ],
           "code": [
             "src/studio/industries/electrical/boardSchedule.ts",
             "src/studio/industries/electrical/electricalForm.ts",
             "src/studio/industries/electrical/ElectricalDraftPanel.tsx",
             "src/studio/industries/electrical/ElectricalDraftResult.tsx",
-            "src/studio/industries/electrical/electricalForm.test.ts"
+            "src/studio/industries/electrical/loadScheduleImport.ts",
+            "src/studio/industries/electrical/circuitBoardJoin.ts",
+            "src/studio/industries/industryDrafts.css"
           ],
           "checked": false,
-          "assessmentText": "State: partial (assessed 2026-10-24; Jev review pending). The board ways section shows used and spare ways and the spare way numbers for each board and says in words when a way is used twice or out of range. The circuit-to-board comparison (commit ae5aeff3) reports a circuit whose way is on a different board than the load schedule says, or has no way. Remaining: Phases are not modelled, so phase balance is not checked, and the equipment on a way is not recorded. Boards, ways and circuits can all be imported from plain CSV files (the boards file has board and total ways, each way count sourced to its file and line, all or nothing, judged by the same checks as typed boards; proof `proof/growth/2026-10-22-n07-boards-import/steps/N-07-boards-import.md`) but are not read from a switchboard drawing. Loads and ways can now be pasted or uploaded as a plain CSV (circuit, board, way, load kw, optionally diversity): every problem is a sentence naming its line, a blank or Unknown load is refused and never read as zero, a blank diversity stays not supplied so demand reads Unknown, the import is all or nothing, each imported value keeps its file and line as its source and the schedules and the circuit-to-board join judge it exactly as typed rows (code commit `c3cbcb4d`; browser proof at desktop 1280x800 and tablet 834x1112 with a real file chooser, synthetic file, `proof/growth/2026-10-22-n02-n07-load-board-import/steps/N-02-N-07-import.md`). It reads a plain table: no diagram, calculation export or standard. No standard is encoded, no qualified review has been done and Jev review is pending; no production, native or hardware claim. Code commit `96a12fce`. Code: `src/studio/industries/electrical/boardSchedule.ts`; `src/studio/industries/electrical/electricalForm.ts`; `src/studio/industries/electrical/ElectricalDraftPanel.tsx`; `src/studio/industries/electrical/ElectricalDraftResult.tsx`; `src/studio/industries/electrical/electricalForm.test.ts`. Proof: `proof/growth/2026-10-24-n-rows-electrical/steps/N-07.md`."
+          "assessmentText": "State: partial (reviewed 2026-10-25). The worksheet records circuit phase and per-way phase, device, rating, rating source and revision; legacy data without phase stays not stated. Optional CSV phase/equipment columns import all-or-nothing and retain the source file and line. Board totals show used and spare ways; the way schedule shows the imported phase and equipment details as entered; a circuit/way phase mismatch names the circuit, board, way and both phases. H0 code checkpoint e70bbc0d; H1 browser proof at proof/growth/2026-10-25-n-phases/steps/N-07.md, with green desktop 1280x800, tablet 834x1112 and phone 390x844 runs, reload persistence, and an expected-red desktop/tablet baseline on 01621558. Earlier board CSV import proof remains at proof/growth/2026-10-22-n07-boards-import/steps/N-07-boards-import.md. Remaining: no phase-load balance (N-02), no schedule derived from a drawing, no wiring standard, no equipment selection or discrimination study, and no qualified review. Synthetic test rating only; this worksheet does not design or certify an installation. Code: src/studio/industries/electrical/boardSchedule.ts; src/studio/industries/electrical/electricalForm.ts; src/studio/industries/electrical/ElectricalDraftPanel.tsx; src/studio/industries/electrical/ElectricalDraftResult.tsx; src/studio/industries/electrical/loadScheduleImport.ts; src/studio/industries/electrical/circuitBoardJoin.ts; src/studio/industries/industryDrafts.css. Proof: proof/growth/2026-10-25-n-phases/steps/N-07.md"
         },
         {
           "id": "N-08",
@@ -2872,10 +2882,12 @@
           "acceptance": "Each tag maps consistently to device, terminal and channel",
           "state": "gap",
           "delivery": "open",
-          "evidence": [],
+          "evidence": [
+            "proof/growth/2026-10-25-n-review/REVIEW.md"
+          ],
           "code": [],
           "checked": false,
-          "assessmentText": "State: gap (assessed 2026-09-10). No electrical, controls or communications engine exists. Electrical appears only as a trade label on takeoff categories, with no circuits, loads, cables or network topology. Recorded as a gap on 2026-09-10 after a code search confirmed the discipline words in the source are labels and categories, not a validated engine. Any future assessment of this category requires a separately validated solver or a licensed adapter, plus qualified review, per this register’s delivery sequence. — moved to POST-V1-BACKLOG (v1 scope freeze 2026-09-24)."
+          "assessmentText": "State: gap (assessed 2026-10-25; Jev review pending). The electrical module has no controls tag schedule, device-terminal-channel mapping or checks for duplicates and unmapped channels, and no CSV importer for these records. Other electrical checks exist; this gap is limited to the controls, PLC and I/O capability in this row. No qualified review has been done. Review evidence: proof/growth/2026-10-25-n-review/REVIEW.md."
         },
         {
           "id": "N-10",
@@ -2883,10 +2895,12 @@
           "acceptance": "Ports, fibres, splices and loss budgets remain traceable",
           "state": "gap",
           "delivery": "open",
-          "evidence": [],
+          "evidence": [
+            "proof/growth/2026-10-25-n-review/REVIEW.md"
+          ],
           "code": [],
           "checked": false,
-          "assessmentText": "State: gap (assessed 2026-09-10). No electrical, controls or communications engine exists. Electrical appears only as a trade label on takeoff categories, with no circuits, loads, cables or network topology. Recorded as a gap on 2026-09-10 after a code search confirmed the discipline words in the source are labels and categories, not a validated engine. Any future assessment of this category requires a separately validated solver or a licensed adapter, plus qualified review, per this register’s delivery sequence. — moved to POST-V1-BACKLOG (v1 scope freeze 2026-09-24)."
+          "assessmentText": "State: gap (assessed 2026-10-25; Jev review pending). The electrical module has no ports, fibres, splices or loss-budget schedule, no checks linking those records and no CSV importer for this capability. No qualified review has been done. Review evidence: proof/growth/2026-10-25-n-review/REVIEW.md."
         },
         {
           "id": "N-11",
@@ -2894,10 +2908,12 @@
           "acceptance": "Device coverage and restricted credentials stay separate",
           "state": "gap",
           "delivery": "open",
-          "evidence": [],
+          "evidence": [
+            "proof/growth/2026-10-25-n-review/REVIEW.md"
+          ],
           "code": [],
           "checked": false,
-          "assessmentText": "State: gap (assessed 2026-09-10). No electrical, controls or communications engine exists. Electrical appears only as a trade label on takeoff categories, with no circuits, loads, cables or network topology. Recorded as a gap on 2026-09-10 after a code search confirmed the discipline words in the source are labels and categories, not a validated engine. Any future assessment of this category requires a separately validated solver or a licensed adapter, plus qualified review, per this register’s delivery sequence. — moved to POST-V1-BACKLOG (v1 scope freeze 2026-09-24)."
+          "assessmentText": "State: gap (assessed 2026-10-25; Jev review pending). The electrical module has no security device coverage schedule or cross-checks, and no model that separates coverage records from restricted credentials. No credentials are stored by this worksheet. No qualified review has been done. Review evidence: proof/growth/2026-10-25-n-review/REVIEW.md."
         },
         {
           "id": "N-12",
@@ -2924,10 +2940,12 @@
           "acceptance": "Tag and loop changes propagate through affected documents",
           "state": "gap",
           "delivery": "open",
-          "evidence": [],
+          "evidence": [
+            "proof/growth/2026-10-25-n-review/REVIEW.md"
+          ],
           "code": [],
           "checked": false,
-          "assessmentText": "State: gap (assessed 2026-09-10). No electrical, controls or communications engine exists. Electrical appears only as a trade label on takeoff categories, with no circuits, loads, cables or network topology. Recorded as a gap on 2026-09-10 after a code search confirmed the discipline words in the source are labels and categories, not a validated engine. Any future assessment of this category requires a separately validated solver or a licensed adapter, plus qualified review, per this register’s delivery sequence. — moved to POST-V1-BACKLOG (v1 scope freeze 2026-09-24)."
+          "assessmentText": "State: gap (assessed 2026-10-25; Jev review pending). The electrical module has no instrumentation tag or loop register, loop diagram, document-reference list or change propagation check, and no CSV importer for this capability. No qualified review has been done. Review evidence: proof/growth/2026-10-25-n-review/REVIEW.md."
         },
         {
           "id": "N-14",
@@ -10279,5 +10297,5 @@
       }
     ]
   },
-  "revision": "0949e33e21b2917a"
+  "revision": "65a355b74ba32ca1"
 }

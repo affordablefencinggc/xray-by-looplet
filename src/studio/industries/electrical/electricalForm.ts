@@ -1,7 +1,7 @@
 import { z, ZodError } from "zod";
 import { calculateVoltageDropDraft } from "./voltageDrop.ts";
 import { calculateLoadScheduleDraft } from "./loadSchedule.ts";
-import { checkBoardSchedule } from "./boardSchedule.ts";
+import { checkBoardSchedule, circuitPhaseSchema, wayPhaseSchema } from "./boardSchedule.ts";
 import { joinCircuitsToBoards } from "./circuitBoardJoin.ts";
 import { checkCircuitIdentity } from "./circuitRegistry.ts";
 import { calculateContainmentDraft } from "./containmentRoute.ts";
@@ -30,13 +30,23 @@ const voltageRunForm = z.object({
 const loadForm = z.object({
   circuitId: text,
   boardId: text,
+  phase: circuitPhaseSchema.default("not stated"),
   connectedKw: operandForm,
   /** Optional: an empty value means "not supplied", which makes demand unknown, never zero. */
   diversityFactor: operandForm.optional(),
 }).strict();
 
 const boardForm = z.object({ boardId: text, totalWays: numericText, sourceReference: text }).strict();
-const assignmentForm = z.object({ boardId: text, circuitId: text, wayNumber: numericText }).strict();
+const assignmentForm = z.object({
+  boardId: text,
+  circuitId: text,
+  wayNumber: numericText,
+  phase: wayPhaseSchema.default("not stated"),
+  deviceId: z.string().trim().max(200).default(""),
+  equipmentRatingA: operandForm.default(() => ({ value: "", sourceReference: "" })),
+  equipmentRevision: z.string().trim().max(200).default(""),
+  sourceReference: z.string().trim().max(200).default(""),
+}).strict();
 
 const fixtureTypeForm = z.object({ fixtureTypeId: text, luminousFluxLm: operandForm }).strict();
 const roomForm = z.object({
@@ -170,9 +180,9 @@ export const createEmptyElectricalVoltageRun = (): ElectricalVoltageRunForm => (
   circuitId: "", nominalVoltageV: emptyOperand(), loadCurrentA: emptyOperand(), routeLengthM: emptyOperand(),
   cableMvPerAmpM: emptyOperand(), maxDropPercent: emptyOperand(),
 });
-export const createEmptyElectricalLoad = (): ElectricalLoadForm => ({ circuitId: "", boardId: "", connectedKw: emptyOperand(), diversityFactor: emptyOperand() });
+export const createEmptyElectricalLoad = (): ElectricalLoadForm => ({ circuitId: "", boardId: "", phase: "not stated", connectedKw: emptyOperand(), diversityFactor: emptyOperand() });
 export const createEmptyElectricalBoard = (): ElectricalBoardForm => ({ boardId: "", totalWays: "", sourceReference: "" });
-export const createEmptyElectricalAssignment = (): ElectricalAssignmentForm => ({ boardId: "", circuitId: "", wayNumber: "" });
+export const createEmptyElectricalAssignment = (): ElectricalAssignmentForm => ({ boardId: "", circuitId: "", wayNumber: "", phase: "not stated", deviceId: "", equipmentRatingA: emptyOperand(), equipmentRevision: "", sourceReference: "" });
 export const createEmptyElectricalFixtureType = (): ElectricalFixtureTypeForm => ({ fixtureTypeId: "", luminousFluxLm: emptyOperand() });
 export const createEmptyElectricalRoom = (): ElectricalRoomForm => ({
   roomId: "", areaM2: emptyOperand(), targetLux: emptyOperand(), fixtureTypeId: "", fixtureCount: "",
@@ -249,6 +259,7 @@ function optionalOperandFrom(form: OperandForm | undefined, label: string): { va
   }
   return operandFrom(form, label);
 }
+
 
 /** A supplied operand that must be a whole number (a lumen output, a target in lux). */
 function wholeOperandFrom(form: OperandForm, label: string): { value: number; sourceReference: string } {
@@ -367,9 +378,9 @@ export type ElectricalFormResult = {
 export function calculateElectricalForm(form: unknown): ElectricalFormResult {
   const parsed = electricalFormSchema.parse(form);
   const voltageRuns = parsed.voltageRuns.filter((run) => !rowIsBlank([run.circuitId, run.nominalVoltageV, run.loadCurrentA, run.routeLengthM, run.cableMvPerAmpM, run.maxDropPercent]));
-  const loads = parsed.loads.filter((load) => !rowIsBlank([load.circuitId, load.boardId, load.connectedKw, load.diversityFactor]));
+  const loads = parsed.loads.filter((load) => !rowIsBlank([load.circuitId, load.boardId, load.phase === "not stated" ? "" : load.phase, load.connectedKw, load.diversityFactor]));
   const boards = parsed.boards.filter((board) => !rowIsBlank([board.boardId, board.totalWays, board.sourceReference]));
-  const assignments = parsed.assignments.filter((entry) => !rowIsBlank([entry.boardId, entry.circuitId, entry.wayNumber]));
+  const assignments = parsed.assignments.filter((entry) => !rowIsBlank([entry.boardId, entry.circuitId, entry.wayNumber, entry.phase === "not stated" ? "" : entry.phase, entry.deviceId, entry.equipmentRatingA, entry.equipmentRevision, entry.sourceReference]));
   const fixtureTypes = parsed.fixtureTypes.filter((type) => !rowIsBlank([type.fixtureTypeId, type.luminousFluxLm]));
   const rooms = parsed.rooms.filter((room) => !rowIsBlank([room.roomId, room.areaM2, room.targetLux, room.fixtureTypeId, room.fixtureCount, room.utilisationFactor, room.maintenanceFactor]));
   const protectionCircuits = parsed.protectionCircuits.filter((entry) => !rowIsBlank([entry.circuitId, entry.designCurrentA, entry.cableCapacityA, entry.prospectiveFaultKa]));
@@ -594,11 +605,11 @@ export function calculateElectricalForm(form: unknown): ElectricalFormResult {
     }),
     loadSchedule: loads.length === 0 ? null : calculateLoadScheduleDraft({
       loads: loads.map((load, index) => {
-        const diversity = optionalOperandFrom(load.diversityFactor, `Load ${index + 1} diversity factor`);
+        const diversity = optionalOperandFrom(load.diversityFactor, "Load " + (index + 1) + " diversity factor");
         return {
-          circuitId: requiredText(load.circuitId, `Load ${index + 1} circuit`),
-          boardId: requiredText(load.boardId, `Load ${index + 1} board`),
-          connectedKw: operandFrom(load.connectedKw, `Load ${index + 1} connected load`),
+          circuitId: requiredText(load.circuitId, "Load " + (index + 1) + " circuit"),
+          boardId: requiredText(load.boardId, "Load " + (index + 1) + " board"),
+          connectedKw: operandFrom(load.connectedKw, "Load " + (index + 1) + " connected load"),
           ...(diversity === undefined ? {} : { diversityFactor: diversity }),
         };
       }),
@@ -613,11 +624,19 @@ export function calculateElectricalForm(form: unknown): ElectricalFormResult {
           return reference;
         })(),
       })),
-      assignments: assignments.map((entry, index) => ({
-        boardId: requiredText(entry.boardId, `Way ${index + 1} board`),
-        circuitId: requiredText(entry.circuitId, `Way ${index + 1} circuit`),
-        wayNumber: wholeNumber(entry.wayNumber, `Way ${index + 1} number`),
-      })),
+      assignments: assignments.map((entry, index) => {
+        const equipmentRatingA = optionalOperandFrom(entry.equipmentRatingA, "Way " + (index + 1) + " equipment rating");
+        return {
+          boardId: requiredText(entry.boardId, `Way ${index + 1} board`),
+          circuitId: requiredText(entry.circuitId, `Way ${index + 1} circuit`),
+          wayNumber: wholeNumber(entry.wayNumber, "Way " + (index + 1) + " number"),
+          phase: entry.phase,
+          deviceId: entry.deviceId.trim(),
+          ...(equipmentRatingA === undefined ? {} : { equipmentRatingA }),
+          equipmentRevision: entry.equipmentRevision.trim(),
+          sourceReference: entry.sourceReference.trim(),
+        };
+      }),
     }),
     lighting: lighting(),
     protection: protection(),
@@ -629,11 +648,12 @@ export function calculateElectricalForm(form: unknown): ElectricalFormResult {
     // The load schedule says which board owns each circuit; the board schedule says which ways they sit on. Both are
     // already entered above, so this compares them and asks for nothing new.
     circuitBoardJoin: loads.length === 0 || assignments.length === 0 ? null : joinCircuitsToBoards({
-      circuits: loads.map((load, index) => ({ id: requiredText(load.circuitId, `Load ${index + 1} circuit`), boardId: requiredText(load.boardId, `Load ${index + 1} board`) })),
+      circuits: loads.map((load, index) => ({ id: requiredText(load.circuitId, "Load " + (index + 1) + " circuit"), boardId: requiredText(load.boardId, "Load " + (index + 1) + " board"), phase: load.phase })),
       assignments: assignments.map((entry, index) => ({
         boardId: requiredText(entry.boardId, `Way ${index + 1} board`),
         circuitId: requiredText(entry.circuitId, `Way ${index + 1} circuit`),
-        wayNumber: wholeNumber(entry.wayNumber, `Way ${index + 1} number`),
+        wayNumber: wholeNumber(entry.wayNumber, "Way " + (index + 1) + " number"),
+        phase: entry.phase,
       })),
     }),
   };
