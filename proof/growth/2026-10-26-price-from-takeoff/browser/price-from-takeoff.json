@@ -1,0 +1,283 @@
+{
+  "schema": "xray.pricing.price-from-takeoff/v1",
+  "baseUrl": "http://127.0.0.1:8084/",
+  "mode": "green",
+  "startedAt": "2026-10-25T21:36:58.857Z",
+  "host": "Daniels",
+  "node": "v24.19.0",
+  "source": {
+    "commit": "85fee39c0d938982d862501360d7d794983360e5",
+    "changes": ""
+  },
+  "runs": [
+    {
+      "name": "desktop-1280x800",
+      "checks": [
+        {
+          "id": "takeoff-item-is-offered-in-the-form",
+          "pass": true,
+          "detail": {
+            "waitedMs": 11,
+            "options": [
+              "Type it myself",
+              "Pool fence: 38 m"
+            ]
+          }
+        },
+        {
+          "id": "choosing-fills-what-quantity-unit",
+          "pass": true,
+          "detail": {
+            "what": "Pool fence",
+            "qty": "38",
+            "unit": "m"
+          }
+        },
+        {
+          "id": "line-priced-and-linked",
+          "pass": true,
+          "detail": {
+            "card": "Pool fence 38 m \u00d7 165.00 = AUD 6270.00 \u00b7 tax not stated Typed rate: Pool fence (m) \u00b7 revision 1 \u00b7 Entered by the estimator \u00b7 effective 2026-10-26 Typed in X-Ray on 2026-10-26; not from a supplier price sheet Quantity from the takeoff item Pool fence; it still matches. Remove this priced line",
+            "strip": "1 priced line AUD 6270.00 \u00b7 tax not stated Go to sections"
+          }
+        },
+        {
+          "id": "quote-made-while-the-line-matches",
+          "pass": true,
+          "detail": {
+            "downloaded": true
+          }
+        },
+        {
+          "id": "changed-takeoff-marks-the-line",
+          "pass": true,
+          "detail": {
+            "stale": "The takeoff now says 39.9 m for Pool fence; this line is priced at 38 m. Update to 39.9 m Keep my quantity",
+            "strip": "1 priced line 1 line is out of date with the takeoff AUD 6270.00 \u00b7 tax not stated Go to sections"
+          }
+        },
+        {
+          "id": "quote-refused-while-the-line-is-out-of-date",
+          "pass": true,
+          "detail": {
+            "downloaded": false,
+            "msgOnScreen": true,
+            "noticeText": "The takeoff changed after this line was priced (Pool fence). Open Estimate > Priced worksheet and update it to the takeoff quantity, then prepare the quote."
+          }
+        },
+        {
+          "id": "update-brings-the-line-to-the-takeoff",
+          "pass": true,
+          "detail": {
+            "card": "Pool fence 39.9 m \u00d7 165.00 = AUD 6583.50 \u00b7 tax not stated Typed rate: Pool fence (m) \u00b7 revision 1 \u00b7 Entered by the estimator \u00b7 effective 2026-10-26 Typed in X-Ray on 2026-10-26; not from a supplier price sheet Quantity from the takeoff item Pool fence; it still matches. Remove this priced line",
+            "strip": "1 priced line AUD 6583.50 \u00b7 tax not stated Go to sections"
+          }
+        },
+        {
+          "id": "quote-made-again-after-the-update",
+          "pass": true,
+          "detail": {
+            "downloaded": true
+          }
+        },
+        {
+          "id": "typed-over-quantity-is-not-linked",
+          "pass": true,
+          "detail": {
+            "card": "Pool fence 30 m \u00d7 10.00 = AUD 300.00 \u00b7 tax not stated Typed rate: Pool fence (m) \u00b7 revision 2 \u00b7 Entered by the estimator \u00b7 effective 2026-10-26 Typed in X-Ray on 2026-10-26; not from a supplier price sheet Remove this priced line"
+          }
+        },
+        {
+          "id": "two-linked-lines-both-marked",
+          "pass": true,
+          "detail": {
+            "strip": "3 priced lines 2 lines are out of date with the takeoff AUD 7681.50 \u00b7 tax not stated Go to sections"
+          }
+        },
+        {
+          "id": "keep-my-quantity-ends-the-warning-for-that-line",
+          "pass": true,
+          "detail": {
+            "strip": "3 priced lines 1 line is out of date with the takeoff AUD 7681.50 \u00b7 tax not stated Go to sections"
+          }
+        },
+        {
+          "id": "link-and-warning-survive-reload",
+          "pass": true,
+          "detail": {
+            "strip": "3 priced lines 1 line is out of date with the takeoff AUD 7681.50 \u00b7 tax not stated Go to sections"
+          }
+        },
+        {
+          "id": "no-horizontal-overflow",
+          "pass": true,
+          "detail": {
+            "scrollWidth": 1280,
+            "innerWidth": 1280
+          }
+        }
+      ],
+      "pageErrors": []
+    },
+    {
+      "name": "tablet-834x1112",
+      "checks": [
+        {
+          "id": "takeoff-item-is-offered-in-the-form",
+          "pass": true,
+          "detail": {
+            "waitedMs": 12,
+            "options": [
+              "Type it myself",
+              "Pool fence: 38 m"
+            ]
+          }
+        },
+        {
+          "id": "choosing-fills-what-quantity-unit",
+          "pass": true,
+          "detail": {
+            "what": "Pool fence",
+            "qty": "38",
+            "unit": "m"
+          }
+        },
+        {
+          "id": "line-priced-and-linked",
+          "pass": true,
+          "detail": {
+            "card": "Pool fence 38 m \u00d7 165.00 = AUD 6270.00 \u00b7 tax not stated Typed rate: Pool fence (m) \u00b7 revision 1 \u00b7 Entered by the estimator \u00b7 effective 2026-10-26 Typed in X-Ray on 2026-10-26; not from a supplier price sheet Quantity from the takeoff item Pool fence; it still matches. Remove this priced line",
+            "strip": "1 priced line AUD 6270.00 \u00b7 tax not stated Go to sections"
+          }
+        },
+        {
+          "id": "quote-made-while-the-line-matches",
+          "pass": true,
+          "detail": {
+            "downloaded": true
+          }
+        },
+        {
+          "id": "changed-takeoff-marks-the-line",
+          "pass": true,
+          "detail": {
+            "stale": "The takeoff now says 39.9 m for Pool fence; this line is priced at 38 m. Update to 39.9 m Keep my quantity",
+            "strip": "1 priced line 1 line is out of date with the takeoff AUD 6270.00 \u00b7 tax not stated Go to sections"
+          }
+        },
+        {
+          "id": "quote-refused-while-the-line-is-out-of-date",
+          "pass": true,
+          "detail": {
+            "downloaded": false,
+            "msgOnScreen": true,
+            "noticeText": "The takeoff changed after this line was priced (Pool fence). Open Estimate > Priced worksheet and update it to the takeoff quantity, then prepare the quote."
+          }
+        },
+        {
+          "id": "update-brings-the-line-to-the-takeoff",
+          "pass": true,
+          "detail": {
+            "card": "Pool fence 39.9 m \u00d7 165.00 = AUD 6583.50 \u00b7 tax not stated Typed rate: Pool fence (m) \u00b7 revision 1 \u00b7 Entered by the estimator \u00b7 effective 2026-10-26 Typed in X-Ray on 2026-10-26; not from a supplier price sheet Quantity from the takeoff item Pool fence; it still matches. Remove this priced line",
+            "strip": "1 priced line AUD 6583.50 \u00b7 tax not stated Go to sections"
+          }
+        },
+        {
+          "id": "quote-made-again-after-the-update",
+          "pass": true,
+          "detail": {
+            "downloaded": true
+          }
+        },
+        {
+          "id": "typed-over-quantity-is-not-linked",
+          "pass": true,
+          "detail": {
+            "card": "Pool fence 30 m \u00d7 10.00 = AUD 300.00 \u00b7 tax not stated Typed rate: Pool fence (m) \u00b7 revision 2 \u00b7 Entered by the estimator \u00b7 effective 2026-10-26 Typed in X-Ray on 2026-10-26; not from a supplier price sheet Remove this priced line"
+          }
+        },
+        {
+          "id": "two-linked-lines-both-marked",
+          "pass": true,
+          "detail": {
+            "strip": "3 priced lines 2 lines are out of date with the takeoff AUD 7681.50 \u00b7 tax not stated Go to sections"
+          }
+        },
+        {
+          "id": "keep-my-quantity-ends-the-warning-for-that-line",
+          "pass": true,
+          "detail": {
+            "strip": "3 priced lines 1 line is out of date with the takeoff AUD 7681.50 \u00b7 tax not stated Go to sections"
+          }
+        },
+        {
+          "id": "link-and-warning-survive-reload",
+          "pass": true,
+          "detail": {
+            "strip": "3 priced lines 1 line is out of date with the takeoff AUD 7681.50 \u00b7 tax not stated Go to sections"
+          }
+        },
+        {
+          "id": "no-horizontal-overflow",
+          "pass": true,
+          "detail": {
+            "scrollWidth": 834,
+            "innerWidth": 834
+          }
+        }
+      ],
+      "pageErrors": []
+    }
+  ],
+  "screenshots": [
+    {
+      "file": "runs/desktop-1280x800/01-line-from-the-takeoff.png",
+      "label": "A priced line started from the takeoff item: 38 m at 165 is AUD 6270.00 and says where the quantity came from",
+      "bytes": 124654,
+      "sha256": "f344db6b0e5c32f7ae9ea266a66b2b9b9c07c6bc826c887cbf44d57d902e70c0"
+    },
+    {
+      "file": "runs/desktop-1280x800/02-takeoff-changed.png",
+      "label": "The takeoff now reads 39.9 m: the line says it is priced at 38 m and offers Update or Keep my quantity",
+      "bytes": 132193,
+      "sha256": "7340e84b4baad251b811ce228d0988a431c72217eb749d21d19614343e0270f1"
+    },
+    {
+      "file": "runs/desktop-1280x800/03-quote-refused.png",
+      "label": "The draft quote is refused with a sentence that names the item and the way out",
+      "bytes": 119736,
+      "sha256": "b19539e60d8f1a36c7b0af7a9454ea49b0a19aca002d868bfb5b71c363f535bf"
+    },
+    {
+      "file": "runs/desktop-1280x800/04-one-line-kept-one-marked.png",
+      "label": "Keep my quantity ended the warning on one line; the other is still marked",
+      "bytes": 130891,
+      "sha256": "d4df352f3246b542d6ecbf763093081f3aa95c008e987e72a205e41de912b4ab"
+    },
+    {
+      "file": "runs/tablet-834x1112/01-line-from-the-takeoff.png",
+      "label": "A priced line started from the takeoff item: 38 m at 165 is AUD 6270.00 and says where the quantity came from",
+      "bytes": 94407,
+      "sha256": "146c1c0075665a9147b3a5273a44400cb3623d87107fa5d1315e76c1ecaeadea"
+    },
+    {
+      "file": "runs/tablet-834x1112/02-takeoff-changed.png",
+      "label": "The takeoff now reads 39.9 m: the line says it is priced at 38 m and offers Update or Keep my quantity",
+      "bytes": 94865,
+      "sha256": "ba8f29c57f8a63150a2543286202366db1153ff5c78691a73735c06b2c68c989"
+    },
+    {
+      "file": "runs/tablet-834x1112/03-quote-refused.png",
+      "label": "The draft quote is refused with a sentence that names the item and the way out",
+      "bytes": 106102,
+      "sha256": "1b97149fd4cc1ca0add0a4d256a3de214f127745c969c5eaf996e4c551c47d7a"
+    },
+    {
+      "file": "runs/tablet-834x1112/04-one-line-kept-one-marked.png",
+      "label": "Keep my quantity ended the warning on one line; the other is still marked",
+      "bytes": 92850,
+      "sha256": "04c09c43cb6fba3fe4c4657f5a1be74c4cc0419934bfb1918473fd99fb088639"
+    }
+  ],
+  "finishedAt": "2026-10-25T21:38:42.953Z"
+}
